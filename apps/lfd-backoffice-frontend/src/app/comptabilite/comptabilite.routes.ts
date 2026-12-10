@@ -1,6 +1,7 @@
 import { type Routes } from '@angular/router';
 
 import { permissionGuard } from '../auth/permission.guard';
+import { LEGACY_FINANCE_REDIRECTS } from '../finance/legacy-finance.redirect';
 import { legacyAdjustmentsRedirect } from './rattrapages/rattrapages-page/legacy-adjustments.redirect';
 
 /**
@@ -25,6 +26,9 @@ export const comptabiliteRoutes: Routes = [
       import('./comptabilite-page/comptabilite-page').then((m) => m.ComptabilitePage),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
+      // Les vues de la société, parties dans l'espace Finance : leurs
+      // anciennes adresses y mènent, paramètres et requête compris.
+      ...LEGACY_FINANCE_REDIRECTS,
       {
         // LA PORTE DE L'ESPACE. Elle ouvrait sur les entités juridiques — un
         // écran de RÉGLAGE, qu'on visite trois fois dans une vie. Arriver là
@@ -36,14 +40,6 @@ export const comptabiliteRoutes: Routes = [
           import('./tableau-de-bord/tableau-de-bord-page').then((m) => m.TableauDeBordPage),
       },
       {
-        path: 'entites-juridiques',
-        title: 'Entités juridiques — LFC B2B admin',
-        loadComponent: () =>
-          import('./entites-juridiques/entites-juridiques-page').then(
-            (m) => m.EntitesJuridiquesPage,
-          ),
-      },
-      {
         // Les clients au crédit mensuel, et leur prélèvement bloqué ou non.
         // L'ÉCRITURE demande `b2b_accounting:write` : l'écran masque ses
         // gestes sans ce droit, et le serveur refuse de toute façon.
@@ -52,16 +48,6 @@ export const comptabiliteRoutes: Routes = [
         loadComponent: () =>
           import('./blocages-prelevement/blocages-prelevement-page').then(
             (m) => m.BlocagesPrelevementPage,
-          ),
-      },
-      {
-        // Les pièces émises d'un mois, toutes sociétés : client, période,
-        // TTC, moyen de paiement, cycle de prélèvement et PDF. Une lecture.
-        path: 'recap-des-factures',
-        title: 'Récap des factures — LFC B2B admin',
-        loadComponent: () =>
-          import('./recap-des-factures/recap-des-factures-page').then(
-            (m) => m.RecapDesFacturesPage,
           ),
       },
       {
@@ -102,15 +88,6 @@ export const comptabiliteRoutes: Routes = [
         path: 'rattrapages',
         pathMatch: 'full',
         redirectTo: legacyAdjustmentsRedirect,
-      },
-      {
-        // Les factures d'organismes publics à déposer sur Chorus Pro, puis
-        // déposées (plan plan-clients-publics-chorus.md, § 6 quinquies). Les
-        // gestes demandent `b2b_accounting:write` ; l'écran les masque sans.
-        path: 'chorus-pro',
-        title: 'Chorus Pro — LFC B2B admin',
-        loadComponent: () =>
-          import('./chorus-pro/chorus-pro-page/chorus-pro-page').then((m) => m.ChorusProPage),
       },
       {
         // LES PROCÉDURES DE PRÉLÈVEMENT — une ligne par clôture : ouvertes, à
@@ -161,18 +138,6 @@ export const comptabiliteRoutes: Routes = [
           ),
       },
       {
-        // LE LIEN DE PAIEMENT D'ESSAI — 1 € à un membre du staff, encaissé puis
-        // remboursé. Sous `pay_link_test` ; envoyer demande `pay_link_test:write`.
-        // Doc : documentation/payment/les-liens-de-paiement.md, § 4 bis.
-        path: 'lien-de-paiement-d-essai',
-        canActivate: [permissionGuard('pay_link_test:read')],
-        title: "Lien de paiement d'essai — LFC B2B admin",
-        loadComponent: () =>
-          import('./lien-de-paiement-d-essai/lien-de-paiement-d-essai-page').then(
-            (m) => m.LienDePaiementDEssaiPage,
-          ),
-      },
-      {
         // NOS ÉTABLISSEMENTS — les sociétés à nous (Q1), et la décision écrite
         // de pré-notification (Q6). Même garde que l'outil d'essai.
         path: 'nos-etablissements',
@@ -187,14 +152,6 @@ export const comptabiliteRoutes: Routes = [
       // est retiré le 2026-10-24, sans renvoi (Hugo : « tu dégages son ancienne
       // adresse ») : la procédure de prélèvement en reprend tout.
       {
-        // UNE facture émise, figée (facture-emise.md),
-        // ouverte depuis l'onglet « Facturation » de la fiche client.
-        path: 'factures/:id',
-        title: 'Facture — LFC B2B admin',
-        loadComponent: () =>
-          import('./facture-emise/facture-emise-page').then((m) => m.FactureEmisePage),
-      },
-      {
         // Le dossier d'UNE ligne de prélèvement : son arrêté figé, ouvert
         // depuis le lot. Sous `b2b_accounting`, comme la coquille ; la route
         // serveur n'admet que ce droit, en lecture.
@@ -205,15 +162,6 @@ export const comptabiliteRoutes: Routes = [
           import('./arrete-de-facturation/arrete-de-facturation-page').then(
             (m) => m.ArreteDeFacturationPage,
           ),
-      },
-      {
-        // Faire régler par carte : commandes impayées et liens libres. Les
-        // gestes (renvoyer, créer, annuler, plafond) demandent
-        // `b2b_accounting:write` ; l'écran les masque sans ce droit.
-        path: 'liens-de-paiement',
-        title: 'Liens de paiement — LFC B2B admin',
-        loadComponent: () =>
-          import('./liens-de-paiement/liens-de-paiement-page').then((m) => m.LiensDePaiementPage),
       },
       // La FIDÉLITÉ a quitté cet espace le 2026-10-16 pour Gestion Boutique,
       // sous son droit `lfc_loyalty` : son écran est `/fidelite`.
@@ -251,17 +199,6 @@ export const comptabiliteRoutes: Routes = [
         loadComponent: () =>
           import('./document-specimens/document-specimens-page').then(
             (m) => m.DocumentSpecimensPage,
-          ),
-      },
-      {
-        // La FICHE d'une entité — tout ce qui se règle sur un émetteur. Elle
-        // n'a pas de garde propre pour la raison écrite en tête de fichier :
-        // elle parle de la même ressource que la liste dont elle vient.
-        path: 'entites-juridiques/:id',
-        title: 'Entité juridique — LFC B2B admin',
-        loadComponent: () =>
-          import('./entites-juridiques/detail/legal-entity-detail-page').then(
-            (m) => m.LegalEntityDetailPage,
           ),
       },
     ],

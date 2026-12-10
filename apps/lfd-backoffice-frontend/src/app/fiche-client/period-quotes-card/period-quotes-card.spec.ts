@@ -205,6 +205,6 @@ describe('PeriodQuotesCard', () => {
 
     const notice = root(fixture).querySelector('[data-period-quote-issued]');
     expect(notice?.textContent).toContain('FA-LFD-2026-000009');
-    expect(notice?.querySelector('a')?.getAttribute('href')).toBe('/comptabilite/factures/inv_9');
+    expect(notice?.querySelector('a')?.getAttribute('href')).toBe('/finance/factures/inv_9');
   });
 });

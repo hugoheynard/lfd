@@ -173,3 +173,8 @@ fold-app-shell.is-mobile .app-hamburger {
   font-weight: var(--fold-weight-semibold);
   color: var(--fold-color-alert-text);
 }
+
+/* Le sélecteur d'espace, en tête du lanceur : une ligne entière de la grille. */
+.launcher-space-switcher {
+  grid-column: 1 / -1;
+}

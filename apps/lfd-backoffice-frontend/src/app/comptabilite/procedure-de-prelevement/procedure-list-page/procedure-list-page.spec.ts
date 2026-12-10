@@ -273,7 +273,7 @@ describe('la table « Procédure de prélèvement »', () => {
     const callout = root(fixture).querySelector('[data-cutoff-missing]');
     expect(callout?.textContent).toContain('La limite de dépôt n’est pas réglée');
     expect(callout?.querySelector('a')?.getAttribute('href')).toBe(
-      '/comptabilite/entites-juridiques/le1#limite-de-depot',
+      '/finance/entites-juridiques/le1#limite-de-depot',
     );
   });
 

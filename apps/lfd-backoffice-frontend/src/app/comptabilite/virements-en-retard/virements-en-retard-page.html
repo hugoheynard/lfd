@@ -39,7 +39,7 @@
           </a>
         </ng-template>
         <ng-template foldCell="invoice" let-row>
-          <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{ of(row).number }}</a>
+          <a [routerLink]="['/finance/factures', of(row).invoiceId]">{{ of(row).number }}</a>
         </ng-template>
         <ng-template foldCell="entity" let-row>{{ of(row).legalEntityName }}</ng-template>
         <ng-template foldCell="due" let-row>{{

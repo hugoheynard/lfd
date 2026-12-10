@@ -89,7 +89,7 @@ export class EntitesJuridiquesPage {
 
   /** La ligne entière ouvre la fiche — le nom n'est plus une cible à viser. */
   protected open(entity: LegalEntityView): void {
-    void this.router.navigate(['/comptabilite/entites-juridiques', entity.id]);
+    void this.router.navigate(['/finance/entites-juridiques', entity.id]);
   }
 
   /**

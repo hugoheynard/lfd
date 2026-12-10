@@ -87,22 +87,14 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // La coquille porte le mur ; la vue hérite, comme dans l'espace B2B.
   comptabilite: 'b2b_accounting:read',
   'comptabilite/tableau-de-bord': null,
-  'comptabilite/entites-juridiques': null,
-  'comptabilite/entites-juridiques/:id': null,
   'comptabilite/blocages-prelevement': null,
-  'comptabilite/recap-des-factures': null,
   'comptabilite/virements-en-retard': null,
-  'comptabilite/chorus-pro': null,
-  'comptabilite/liens-de-paiement': null,
   'comptabilite/procedure-de-prelevement': null,
   'comptabilite/procedure-de-prelevement/:id': null,
   'comptabilite/arretes-de-facturation/:id': null,
-  'comptabilite/factures/:id': null,
   // Le prélèvement d'essai et nos établissements (2026-10-22, plan-prelevement-d-essai.md).
   'comptabilite/prelevement-d-essai': 'collection_test:read',
   'comptabilite/nos-etablissements': 'collection_test:read',
-  // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.
-  'comptabilite/lien-de-paiement-d-essai': 'pay_link_test:read',
   // Le pointage (comptabilite/facturation/le-pointage-et-les-rattrapages.md), son propre droit.
   // L'ancienne adresse `comptabilite/rattrapages` n'est plus qu'une redirection.
   'comptabilite/pointage': 'b2b_accounting_adjustments:read',
@@ -112,6 +104,18 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/surtaxe-de-retard': 'b2b_late_fee:read',
   'comptabilite/dossier-de-facturation': null,
   'comptabilite/planche-des-documents': null,
+
+  // FINANCE — la société (plan-espace-lfd-et-espace-lfc.md, § 2.9) : les mêmes
+  // écrans et les mêmes gardes que sous `/comptabilite`, d'où ils viennent.
+  finance: 'b2b_accounting:read',
+  'finance/entites-juridiques': null,
+  'finance/entites-juridiques/:id': null,
+  'finance/recap-des-factures': null,
+  'finance/factures/:id': null,
+  'finance/chorus-pro': null,
+  'finance/liens-de-paiement': null,
+  // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.
+  'finance/lien-de-paiement-d-essai': 'pay_link_test:read',
 
   'comptes-clients/:id': 'b2b_companies:read',
   'comptes-clients/:id/dashboard': null,

@@ -20,478 +20,487 @@
   >
     <!-- Rail primaire — le menu de l'app. Déployé par défaut, repliable. -->
     <fold-menu railPrimary collapsible tint="follow" level="primary" [(expanded)]="menuExpanded">
-      <a header class="rail-brand" routerLink="/" aria-label="LFC B2B admin — accueil">
-        <!-- LFC, l'enseigne — pas « B2B », qui nommait un canal parmi d'autres.
+      <!-- La marque DEVIENT le sélecteur d'espace quand deux espaces sont
+           ouverts (plan-espace-lfd-et-espace-lfc.md, § 2.4) ; sinon elle reste. -->
+      @if (canSwitchSpace()) {
+        <app-space-switcher header [expanded]="menuExpanded() === true" />
+      } @else {
+        <a header class="rail-brand" routerLink="/" aria-label="LFC B2B admin — accueil">
+          <!-- LFC, l'enseigne — pas « B2B », qui nommait un canal parmi d'autres.
              L'outil sert le PIM, la production, le commercial et la plateforme
              pro : la pastille doit nommer la maison, pas l'une de ses portes. -->
-        <span class="brand-mark" aria-hidden="true">LFC</span>
-        @if (menuExpanded()) {
-          <span class="rail-wordmark">Admin</span>
+          <span class="brand-mark" aria-hidden="true">LFC</span>
+          @if (menuExpanded()) {
+            <span class="rail-wordmark">Admin</span>
+          }
+        </a>
+      }
+
+      <!-- L'ESPACE LA FOLIE COFFEE — l'application : ce qu'on vend, fabrique,
+           livre, et sa comptabilité client. -->
+      @if (space() === 'lfc') {
+        @if (canSeeCommercial()) {
+          <a
+            fold-menu-item
+            icon="calendar"
+            label="Commercial"
+            [badge]="companyBadge()"
+            badgeTone="accent"
+            routerLink="/commercial"
+            routerLinkActive
+            #commercialRla="routerLinkActive"
+            [active]="commercialRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
         }
-      </a>
 
-      @if (canSeeCommercial()) {
-        <a
-          fold-menu-item
-          icon="calendar"
-          label="Commercial"
-          [badge]="companyBadge()"
-          badgeTone="accent"
-          routerLink="/commercial"
-          routerLinkActive
-          #commercialRla="routerLinkActive"
-          [active]="commercialRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-
-      @if (canSeeOrders()) {
-        <!-- COMMANDES — toutes, pro et particuliers (Hugo, 2026-10-12 : « dans le
+        @if (canSeeOrders()) {
+          <!-- COMMANDES — toutes, pro et particuliers (Hugo, 2026-10-12 : « dans le
              primary menu »). La même entrée est aux tuiles plus bas. -->
-        <a
-          fold-menu-item
-          icon="shopping-cart"
-          label="Commandes"
-          routerLink="/commandes"
-          routerLinkActive
-          #ordersRla="routerLinkActive"
-          [active]="ordersRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-        <!-- Les reliquats ouverts, sous les commandes. La même entrée est aux tuiles. -->
-        <a
-          fold-menu-item
-          icon="package-return"
-          label="Reliquats à traiter"
-          routerLink="/reliquats"
-          routerLinkActive
-          #backordersRla="routerLinkActive"
-          [active]="backordersRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeUnroutedColumns()) {
-        <!-- Les commandes planifiées à reprendre. La même entrée est aux tuiles. -->
-        <a
-          fold-menu-item
-          icon="calendar"
-          label="Commandes à reprendre"
-          routerLink="/commandes/a-reprendre"
-          routerLinkActive
-          #unroutedRla="routerLinkActive"
-          [active]="unroutedRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
+          <a
+            fold-menu-item
+            icon="shopping-cart"
+            label="Commandes"
+            routerLink="/commandes"
+            routerLinkActive
+            #ordersRla="routerLinkActive"
+            [active]="ordersRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <!-- Les reliquats ouverts, sous les commandes. La même entrée est aux tuiles. -->
+          <a
+            fold-menu-item
+            icon="package-return"
+            label="Reliquats à traiter"
+            routerLink="/reliquats"
+            routerLinkActive
+            #backordersRla="routerLinkActive"
+            [active]="backordersRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeUnroutedColumns()) {
+          <!-- Les commandes planifiées à reprendre. La même entrée est aux tuiles. -->
+          <a
+            fold-menu-item
+            icon="calendar"
+            label="Commandes à reprendre"
+            routerLink="/commandes/a-reprendre"
+            routerLinkActive
+            #unroutedRla="routerLinkActive"
+            [active]="unroutedRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
 
-      @if (canSeeOperationsApps()) {
-        <!-- APP EXPLOITATION — les postes du jour, de la supervision au
+        @if (canSeeOperationsApps()) {
+          <!-- APP EXPLOITATION — les postes du jour, de la supervision au
              coursier (Hugo, 2026-10-12), en vert pomme : on y vient pour
              TRAVAILLER, pas pour régler. La section n'existe que si l'une au
              moins de ses entrées est ouverte. Le lanceur mobile range les mêmes
              tuiles sous la même section, de la même teinte (fold 0.33,
              2026-10-20). -->
-        <fold-menu-section
-          label="App exploitation"
-          icon="wrench"
-          [color]="operationsTint"
-          collapsible
-          [collapsed]="menuFolded('operations')"
-          (collapsedChange)="foldMenu('operations', $event)"
-        >
-          @if (canSeeSupervision()) {
-            <!-- LA SUPERVISION DU JOUR — une vue, à part des espaces de travail :
+          <fold-menu-section
+            label="App exploitation"
+            icon="wrench"
+            [color]="operationsTint"
+            collapsible
+            [collapsed]="menuFolded('operations')"
+            (collapsedChange)="foldMenu('operations', $event)"
+          >
+            @if (canSeeSupervision()) {
+              <!-- LA SUPERVISION DU JOUR — une vue, à part des espaces de travail :
                celui qui regarde l'ensemble, pas celui qui fait. Revenue au premier
                niveau le 2026-10-06, avant l'Exploitation qu'elle surplombe. -->
-            <a
-              fold-menu-item
-              icon="eye"
-              label="Supervision"
-              routerLink="/supervision"
-              routerLinkActive
-              #supervisionRla="routerLinkActive"
-              [active]="supervisionRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="eye"
+                label="Supervision"
+                routerLink="/supervision"
+                routerLinkActive
+                #supervisionRla="routerLinkActive"
+                [active]="supervisionRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeeProdManager()) {
-            <!-- PROD MANAGER — le prévisionnel, sorti de l'Exploitation (2026-10-10)
+            @if (canSeeProdManager()) {
+              <!-- PROD MANAGER — le prévisionnel, sorti de l'Exploitation (2026-10-10)
                et rangé au-dessus du Fournil : la semaine avant la fournée. -->
-            <a
-              fold-menu-item
-              icon="calendar"
-              label="Prod manager"
-              routerLink="/prod-manager"
-              routerLinkActive
-              #prodManagerRla="routerLinkActive"
-              [active]="prodManagerRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="calendar"
+                label="Prod manager"
+                routerLink="/prod-manager"
+                routerLinkActive
+                #prodManagerRla="routerLinkActive"
+                [active]="prodManagerRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeeEvents()) {
-            <!-- ÉVÉNEMENTS — les journées d'événement et leurs fiches de fonction,
+            @if (canSeeEvents()) {
+              <!-- ÉVÉNEMENTS — les journées d'événement et leurs fiches de fonction,
                à côté de la production (evenements/plan-evenements.md). La même
                entrée existe aux tuiles. -->
-            <a
-              fold-menu-item
-              icon="planning"
-              label="Événements"
-              routerLink="/evenements"
-              routerLinkActive
-              #eventsRla="routerLinkActive"
-              [active]="eventsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="planning"
+                label="Événements"
+                routerLink="/evenements"
+                routerLinkActive
+                #eventsRla="routerLinkActive"
+                [active]="eventsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeeTourManager()) {
-            <!-- TOUR MANAGER — l'organisation des tournées, sortie de la Livraison
+            @if (canSeeTourManager()) {
+              <!-- TOUR MANAGER — l'organisation des tournées, sortie de la Livraison
                (2026-10-10, Hugo) et rangée sous Prod manager. -->
-            <a
-              fold-menu-item
-              icon="places"
-              label="Tour manager"
-              routerLink="/tour-manager"
-              routerLinkActive
-              #tourManagerRla="routerLinkActive"
-              [active]="tourManagerRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="places"
+                label="Tour manager"
+                routerLink="/tour-manager"
+                routerLinkActive
+                #tourManagerRla="routerLinkActive"
+                [active]="tourManagerRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeeBakehouse()) {
-            <!-- FOURNIL — la fournée du jour, sortie de la production (2026-10-06)
+            @if (canSeeBakehouse()) {
+              <!-- FOURNIL — la fournée du jour, sortie de la production (2026-10-06)
                comme le colisage : un poste, pas une vue d'espace. -->
-            <a
-              fold-menu-item
-              icon="croissant"
-              label="Fournil"
-              routerLink="/fournil"
-              routerLinkActive
-              #bakehouseRla="routerLinkActive"
-              [active]="bakehouseRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="croissant"
+                label="Fournil"
+                routerLink="/fournil"
+                routerLinkActive
+                #bakehouseRla="routerLinkActive"
+                [active]="bakehouseRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeePacking()) {
-            <!-- COLISAGE — un poste à part de la production (2026-10-04) : ses
+            @if (canSeePacking()) {
+              <!-- COLISAGE — un poste à part de la production (2026-10-04) : ses
                données restent au fournil, son geste a son entrée. -->
-            <a
-              fold-menu-item
-              icon="package"
-              label="Colisage"
-              routerLink="/colisage"
-              routerLinkActive
-              #packingRla="routerLinkActive"
-              [active]="packingRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="package"
+                label="Colisage"
+                routerLink="/colisage"
+                routerLinkActive
+                #packingRla="routerLinkActive"
+                [active]="packingRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeeCounter()) {
-            <!-- LE COMPTOIR — la file de retrait et la commande pro. Juste après la
+            @if (canSeeCounter()) {
+              <!-- LE COMPTOIR — la file de retrait et la commande pro. Juste après la
                production parce que c'est la suite du même flux : on fabrique, on
                rend. Ses deux vues ont chacune leur droit depuis le 2026-10-01. -->
-            <a
-              fold-menu-item
-              icon="package-check"
-              label="Comptoir"
-              routerLink="/comptoir"
-              routerLinkActive
-              #comptoirRla="routerLinkActive"
-              [active]="comptoirRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
+              <a
+                fold-menu-item
+                icon="package-check"
+                label="Comptoir"
+                routerLink="/comptoir"
+                routerLinkActive
+                #comptoirRla="routerLinkActive"
+                [active]="comptoirRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
 
-          @if (canSeeCourier()) {
-            <!-- COURSIER — la page du livreur : sa tournée, son chargement. Un
+            @if (canSeeCourier()) {
+              <!-- COURSIER — la page du livreur : sa tournée, son chargement. Un
                espace à part (2026-10-03), que le livreur voit sans la Livraison. -->
-            <a
-              fold-menu-item
-              icon="map-pin"
-              label="Coursier"
-              routerLink="/coursier"
-              routerLinkActive
-              #courierRla="routerLinkActive"
-              [active]="courierRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-menu-section>
-      }
+              <a
+                fold-menu-item
+                icon="map-pin"
+                label="Coursier"
+                routerLink="/coursier"
+                routerLinkActive
+                #courierRla="routerLinkActive"
+                [active]="courierRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-menu-section>
+        }
 
-      @if (canSeePim()) {
-        <!-- LE CATALOGUE (le PIM), à la place que ce rail lui gardait depuis le
+        @if (canSeePim()) {
+          <!-- LE CATALOGUE (le PIM), à la place que ce rail lui gardait depuis le
              début : entre la production et l'administration. Il fut une app à
              part, ouverte en iframe ; il est un module d'ici. Il s'appelle
              « Catalogue » à l'écran depuis le 2026-10-10 (Hugo) ; la clé et les
              adresses `/pim` restent, elles vivent dans des favoris. -->
-        <a
-          fold-menu-item
-          icon="catalog"
-          label="Catalogue"
-          routerLink="/pim"
-          routerLinkActive
-          #pimRla="routerLinkActive"
-          [active]="pimRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
+          <a
+            fold-menu-item
+            icon="catalog"
+            label="Catalogue"
+            routerLink="/pim"
+            routerLinkActive
+            #pimRla="routerLinkActive"
+            [active]="pimRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
 
-      @if (canSeeAllergenMatrix()) {
-        <!-- LA MATRICE DES ALLERGÈNES — entrée à part, juste sous le Catalogue
+        @if (canSeeAllergenMatrix()) {
+          <!-- LA MATRICE DES ALLERGÈNES — entrée à part, juste sous le Catalogue
              (Hugo, 2026-10-20, « pour le moment »), sous SON droit
              `allergen_matrix:read` : on l'affiche au comptoir sans rédiger de
              fiche. La même entrée existe aux tuiles, plus bas. -->
-        <a
-          fold-menu-item
-          icon="grid"
-          label="Matrice des allergènes"
-          routerLink="/matrice-allergenes"
-          routerLinkActive
-          #allergenMatrixRla="routerLinkActive"
-          [active]="allergenMatrixRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
+          <a
+            fold-menu-item
+            icon="grid"
+            label="Matrice des allergènes"
+            routerLink="/matrice-allergenes"
+            routerLinkActive
+            #allergenMatrixRla="routerLinkActive"
+            [active]="allergenMatrixRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
 
-      @if (canSeeShopManagement()) {
-        <!-- GESTION BOUTIQUE — ce qu'on vend, ce qu'on met en avant, et quand
+        @if (canSeeShopManagement()) {
+          <!-- GESTION BOUTIQUE — ce qu'on vend, ce qu'on met en avant, et quand
              (Hugo, 2026-10-13 ; le catalogue publié depuis le 2026-10-15) : les opérations datées, venues du rail du Catalogue,
              et les promotions (l'ancienne « Tarification B2B »), venues de
              celui de l'E-commerce. Chaque entrée garde le droit de sa route ;
              les anciennes adresses `/pim/operations` et `/b2b/tarification`
              redirigent, elles vivent dans des favoris. -->
-        <fold-menu-section
-          label="Gestion Boutique"
-          icon="tag"
-          [color]="shopManagementTint"
-          collapsible
-          [collapsed]="menuFolded('shop-management')"
-          (collapsedChange)="foldMenu('shop-management', $event)"
-        >
-          @if (canSeeSettings()) {
-            <!-- Le CATALOGUE PUBLIÉ, venu du rail de l'E-commerce le 2026-10-15
+          <fold-menu-section
+            label="Gestion Boutique"
+            icon="tag"
+            [color]="shopManagementTint"
+            collapsible
+            [collapsed]="menuFolded('shop-management')"
+            (collapsedChange)="foldMenu('shop-management', $event)"
+          >
+            @if (canSeeSettings()) {
+              <!-- Le CATALOGUE PUBLIÉ, venu du rail de l'E-commerce le 2026-10-15
                  (H9) : ce qu'on vend, avant ce qu'on met en avant. -->
-            <a
-              fold-menu-item
-              icon="package"
-              label="Catalogue publié"
-              routerLink="/catalogue-publie"
-              routerLinkActive
-              #publishedRla="routerLinkActive"
-              [active]="publishedRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeFeatured()) {
-            <!-- La MISE EN AVANT — les incontournables, par audience (Hugo,
+              <a
+                fold-menu-item
+                icon="package"
+                label="Catalogue publié"
+                routerLink="/catalogue-publie"
+                routerLinkActive
+                #publishedRla="routerLinkActive"
+                [active]="publishedRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeFeatured()) {
+              <!-- La MISE EN AVANT — les incontournables, par audience (Hugo,
                  2026-10-18), sous `lfc_catalog`. -->
-            <a
-              fold-menu-item
-              icon="award"
-              label="Mise en avant"
-              routerLink="/mise-en-avant"
-              routerLinkActive
-              #featuredRla="routerLinkActive"
-              [active]="featuredRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeCommerceOperations()) {
-            <a
-              fold-menu-item
-              icon="gift"
-              label="Opérations"
-              routerLink="/operations"
-              routerLinkActive
-              #commerceOperationsRla="routerLinkActive"
-              [active]="commerceOperationsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeSettings()) {
-            <a
-              fold-menu-item
-              icon="tag"
-              label="Règles de prix"
-              routerLink="/promotions"
-              routerLinkActive
-              #promotionsRla="routerLinkActive"
-              [active]="promotionsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeTargetedPromotions()) {
-            <!-- Les PROMOTIONS (plan des promotions, L7-L8) : par public,
+              <a
+                fold-menu-item
+                icon="award"
+                label="Mise en avant"
+                routerLink="/mise-en-avant"
+                routerLinkActive
+                #featuredRla="routerLinkActive"
+                [active]="featuredRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeCommerceOperations()) {
+              <a
+                fold-menu-item
+                icon="gift"
+                label="Opérations"
+                routerLink="/operations"
+                routerLinkActive
+                #commerceOperationsRla="routerLinkActive"
+                [active]="commerceOperationsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeSettings()) {
+              <a
+                fold-menu-item
+                icon="tag"
+                label="Règles de prix"
+                routerLink="/promotions"
+                routerLinkActive
+                #promotionsRla="routerLinkActive"
+                [active]="promotionsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeTargetedPromotions()) {
+              <!-- Les PROMOTIONS (plan des promotions, L7-L8) : par public,
                  acheminement et portée. Sous b2b_pricing OU lfc_site_settings.
                  L'entrée d'avant, la grille des règles, s'appelle « Règles de
                  prix » depuis la bascule (décision de Hugo, 2026-10-30). -->
-            <a
-              fold-menu-item
-              icon="tag"
-              label="Promotions"
-              routerLink="/promotions-ciblees"
-              routerLinkActive
-              #targetedPromotionsRla="routerLinkActive"
-              [active]="targetedPromotionsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeLoyalty()) {
-            <!-- La FIDÉLITÉ, venue de la Comptabilité le 2026-10-16 (Hugo), sous
+              <a
+                fold-menu-item
+                icon="tag"
+                label="Promotions"
+                routerLink="/promotions-ciblees"
+                routerLinkActive
+                #targetedPromotionsRla="routerLinkActive"
+                [active]="targetedPromotionsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeLoyalty()) {
+              <!-- La FIDÉLITÉ, venue de la Comptabilité le 2026-10-16 (Hugo), sous
                  son droit `lfc_loyalty`. -->
-            <a
-              fold-menu-item
-              icon="star"
-              label="Fidélité"
-              routerLink="/fidelite"
-              routerLinkActive
-              #loyaltyRla="routerLinkActive"
-              [active]="loyaltyRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeSuggestions()) {
-            <!-- Les SUGGESTIONS décidées par l'équipe (2026-10-18, RS1), sous
+              <a
+                fold-menu-item
+                icon="star"
+                label="Fidélité"
+                routerLink="/fidelite"
+                routerLinkActive
+                #loyaltyRla="routerLinkActive"
+                [active]="loyaltyRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeSuggestions()) {
+              <!-- Les SUGGESTIONS décidées par l'équipe (2026-10-18, RS1), sous
                  leur droit `lfc_suggestions`. -->
-            <a
-              fold-menu-item
-              icon="lightning"
-              label="Suggestions"
-              routerLink="/suggestions"
-              routerLinkActive
-              #suggestionsRla="routerLinkActive"
-              [active]="suggestionsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeBundles()) {
-            <!-- Les FORMULES (2026-10-19, F2a), sous leur droit `shop_bundles`. -->
-            <a
-              fold-menu-item
-              icon="basket"
-              label="Formules"
-              routerLink="/formules"
-              routerLinkActive
-              #bundlesRla="routerLinkActive"
-              [active]="bundlesRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeePriceLimits()) {
-            <!-- Les LIMITES DE PRIX, venues de la Comptabilité le 2026-10-26
+              <a
+                fold-menu-item
+                icon="lightning"
+                label="Suggestions"
+                routerLink="/suggestions"
+                routerLinkActive
+                #suggestionsRla="routerLinkActive"
+                [active]="suggestionsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeBundles()) {
+              <!-- Les FORMULES (2026-10-19, F2a), sous leur droit `shop_bundles`. -->
+              <a
+                fold-menu-item
+                icon="basket"
+                label="Formules"
+                routerLink="/formules"
+                routerLinkActive
+                #bundlesRla="routerLinkActive"
+                [active]="bundlesRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeePriceLimits()) {
+              <!-- Les LIMITES DE PRIX, venues de la Comptabilité le 2026-10-26
                  (décision de Hugo), sous leur droit `lfc_price_limits`. -->
-            <a
-              fold-menu-item
-              icon="shield"
-              label="Limites de prix"
-              routerLink="/limites-de-prix"
-              routerLinkActive
-              #priceLimitsRla="routerLinkActive"
-              [active]="priceLimitsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-menu-section>
-      }
+              <a
+                fold-menu-item
+                icon="shield"
+                label="Limites de prix"
+                routerLink="/limites-de-prix"
+                routerLinkActive
+                #priceLimitsRla="routerLinkActive"
+                [active]="priceLimitsRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-menu-section>
+        }
 
-      @if (canSeeCommunication()) {
-        <!-- COMMUNICATION — ce que la boutique MONTRE et ce qu'elle DIT : sa
+        @if (canSeeCommunication()) {
+          <!-- COMMUNICATION — ce que la boutique MONTRE et ce qu'elle DIT : sa
              vitrine, et ses textes (la Médiathèque en est sortie le
              2026-10-13, Hugo). Une section du rail principal plutôt qu'un
              recoin de l'E-commerce (Hugo, 2026-10-12) : on y vient pour écrire,
              pas pour régler ce qu'on vend. Sous le droit de la vitrine ; le
              pied de page et le contact l'ont rejointe le 2026-10-15 (Hugo),
              chacun sous son droit. -->
-        <!-- Le rose (Hugo, 2026-10-12 : « un rose pâle ») : fold n'en a pas ; il
+          <!-- Le rose (Hugo, 2026-10-12 : « un rose pâle ») : fold n'en a pas ; il
              se compose du rouge et du violet de la marque, et ressort PÂLE là
              où fold le dilue — survol, sélection — tout en restant lisible
              sur le trait de la section. -->
-        <fold-menu-section
-          label="Communication"
-          icon="edit"
-          [color]="communicationTint"
-          collapsible
-          [collapsed]="menuFolded('communication')"
-          (collapsedChange)="foldMenu('communication', $event)"
-        >
-          @if (canSeeStorefront()) {
-            <a
-              fold-menu-item
-              icon="view"
-              label="Vitrine boutique"
-              routerLink="/vitrine"
-              routerLinkActive
-              #vitrineRla="routerLinkActive"
-              [active]="vitrineRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-menu-item
-              icon="edit"
-              label="Textes de la boutique"
-              routerLink="/textes-boutique"
-              routerLinkActive
-              #copyRla="routerLinkActive"
-              [active]="copyRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeSettings()) {
-            <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous le
+          <fold-menu-section
+            label="Communication"
+            icon="edit"
+            [color]="communicationTint"
+            collapsible
+            [collapsed]="menuFolded('communication')"
+            (collapsedChange)="foldMenu('communication', $event)"
+          >
+            @if (canSeeStorefront()) {
+              <a
+                fold-menu-item
+                icon="view"
+                label="Vitrine boutique"
+                routerLink="/vitrine"
+                routerLinkActive
+                #vitrineRla="routerLinkActive"
+                [active]="vitrineRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+              <a
+                fold-menu-item
+                icon="edit"
+                label="Textes de la boutique"
+                routerLink="/textes-boutique"
+                routerLinkActive
+                #copyRla="routerLinkActive"
+                [active]="copyRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeSettings()) {
+              <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous le
                  même droit que là-bas, `b2b_settings:read`. -->
-            <a
-              fold-menu-item
-              icon="grid"
-              label="Pied de page"
-              routerLink="/pied-de-page"
-              routerLinkActive
-              #footerRla="routerLinkActive"
-              [active]="footerRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeContact()) {
-            <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous son
+              <a
+                fold-menu-item
+                icon="grid"
+                label="Pied de page"
+                routerLink="/pied-de-page"
+                routerLinkActive
+                #footerRla="routerLinkActive"
+                [active]="footerRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeContact()) {
+              <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous son
                  droit, `b2b_contact:read`. -->
-            <a
-              fold-menu-item
-              icon="mail"
-              label="Contact"
-              routerLink="/contact"
-              routerLinkActive
-              #contactRla="routerLinkActive"
-              [active]="contactRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-menu-section>
-      }
+              <a
+                fold-menu-item
+                icon="mail"
+                label="Contact"
+                routerLink="/contact"
+                routerLinkActive
+                #contactRla="routerLinkActive"
+                [active]="contactRla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-menu-section>
+        }
 
-      @if (canSeeMailEditor()) {
-        <!-- LES E-MAILS — l'éditeur par blocs (plan-editeur-par-blocs.md, § 6,
+        @if (canSeeMailEditor()) {
+          <!-- LES E-MAILS — l'éditeur par blocs (plan-editeur-par-blocs.md, § 6,
              S5a) : entrée de premier niveau, juste au-dessus de la
              Médiathèque, avec sa propre icône. Visible avec `mail_templates:read`
              ou `mail_sends:read` ; sans le premier, elle mène au suivi. -->
-        <a
-          fold-menu-item
-          icon="inbox"
-          label="Email Templates"
-          [routerLink]="mailEditorLink()"
-          routerLinkActive
-          #mailEditorRla="routerLinkActive"
-          [active]="mailEditorRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
+          <a
+            fold-menu-item
+            icon="inbox"
+            label="Email Templates"
+            [routerLink]="mailEditorLink()"
+            routerLinkActive
+            #mailEditorRla="routerLinkActive"
+            [active]="mailEditorRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
 
-      @if (canSeeMedia()) {
-        <!-- LA MÉDIATHÈQUE — le fonds d'images, indépendamment de ce qui
+        @if (canSeeMedia()) {
+          <!-- LA MÉDIATHÈQUE — le fonds d'images, indépendamment de ce qui
              l'affiche : la bibliothèque n'appartient à aucun référentiel — les
              fiches en portent, les familles aussi, les contenus de la vitrine
              en porteront. Sortie de la section Communication le 2026-10-13
@@ -501,147 +510,167 @@
              `media_library:read`, le mur que la route serveur oppose
              (`@AdminSurface("media_library")`, depuis le 2026-09-23 ; garde
              réaligné le 2026-10-02 — il demandait encore `pim_catalog`). -->
-        <a
-          fold-menu-item
-          icon="image"
-          label="Médiathèque"
-          routerLink="/mediatheque"
-          routerLinkActive
-          #mediaRla="routerLinkActive"
-          [active]="mediaRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
+          <a
+            fold-menu-item
+            icon="image"
+            label="Médiathèque"
+            routerLink="/mediatheque"
+            routerLinkActive
+            #mediaRla="routerLinkActive"
+            [active]="mediaRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
 
-      @if (canSeeAccounting()) {
-        <!-- COMPTABILITÉ — qui encaisse, sous quelle identité. Juste après le
+        @if (canSeeAccounting()) {
+          <!-- COMPTABILITÉ — qui encaisse, sous quelle identité. Juste après le
              B2B, et avant l'Admin : on descend de ce qu'on vend vers qui
              l'encaisse, puis vers qui tient l'outil. Son droit lui est propre —
              l'ICS et le compte créancier ne se règlent pas avec les heures de
              retrait. -->
-        <a
-          fold-menu-item
-          icon="receipt"
-          label="Comptabilité"
-          routerLink="/comptabilite"
-          routerLinkActive
-          #comptaRla="routerLinkActive"
-          [active]="comptaRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
+          <a
+            fold-menu-item
+            icon="receipt"
+            label="Comptabilité"
+            routerLink="/comptabilite"
+            routerLinkActive
+            #comptaRla="routerLinkActive"
+            [active]="comptaRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+
+        @if (canSeeAnalytics()) {
+          <!-- ANALYTICS — ce que le parc raconte, par opposition à ce qu'on lui
+             fait. La croissance y a été sortie de Commercial : on l'ouvrait au
+             milieu du cockpit et des prospects, alors qu'on ne la consulte pas
+             pour agir sur un dossier mais pour comprendre un mouvement. -->
+          <!-- Une section depuis le 2026-10-18 : les AUDIENCES de la clientèle
+             (plan-audiences.md, A1) en sont la deuxième vue, sous le même droit.
+             La croissance garde son adresse `/analytics` ; `exact` l'éteint
+             quand on est sur les audiences, qui vivent sous elle. -->
+          <fold-menu-section
+            label="Analytics"
+            icon="stats"
+            collapsible
+            [collapsed]="menuFolded('analytics')"
+            (collapsedChange)="foldMenu('analytics', $event)"
+          >
+            <a
+              fold-menu-item
+              icon="stats"
+              label="Croissance"
+              routerLink="/analytics"
+              routerLinkActive
+              [routerLinkActiveOptions]="{ exact: true }"
+              #analyticsRla="routerLinkActive"
+              [active]="analyticsRla.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
+            <a
+              fold-menu-item
+              icon="team"
+              label="Audiences"
+              routerLink="/analytics/audiences"
+              routerLinkActive
+              #audiencesRla="routerLinkActive"
+              [active]="audiencesRla.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
+            <a
+              fold-menu-item
+              icon="star"
+              label="Sur mesure"
+              routerLink="/analytics/sur-mesure"
+              routerLinkActive
+              #madeToOrderRla="routerLinkActive"
+              [active]="madeToOrderRla.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
+            <a
+              fold-menu-item
+              icon="store"
+              label="À régler en boutique"
+              routerLink="/analytics/a-regler-en-boutique"
+              routerLinkActive
+              #shopTillRla="routerLinkActive"
+              [active]="shopTillRla.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
+          </fold-menu-section>
+        }
+
+        @if (canSeeExports()) {
+          <!-- EXPORT DES VENTES — les clés avec lesquelles la Direction lit les
+             ventes. Juste sous Analytics : on y règle QUI lit les chiffres. -->
+          <a
+            fold-menu-item
+            icon="download"
+            label="Export des ventes"
+            routerLink="/export-des-ventes"
+            routerLinkActive
+            #exportsRla="routerLinkActive"
+            [active]="exportsRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+
+        @if (canSeeOps()) {
+          <!-- OPS dans le CORPS, plus au pied. Il y était rangé avec les réglages,
+             au motif qu'on n'y va pas pour travailler — c'était vrai d'un écran
+             de santé, ça ne l'est plus d'un module qui porte le trafic, la
+             charge par requête, le forfait consommé et le retour du courrier.
+             On y va pour savoir, pas seulement quand ça casse. -->
+          <a
+            fold-menu-item
+            icon="ops"
+            label="OPS"
+            routerLink="/sante"
+            routerLinkActive
+            #opsRla="routerLinkActive"
+            [active]="opsRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
       }
 
-      @if (canSeeAdmin()) {
-        <!-- ADMIN — ce qui se règle sur les GENS : qui entre (les accès à
+      <!-- L'ESPACE FINANCE — la société : sa comptabilité, et son personnel
+           (l'Admin, décidé par Hugo le 2026-12-10). -->
+      @if (space() === 'finance') {
+        @if (canSeeAccounting()) {
+          <!-- COMPTABILITÉ de la société : ses entités, ses factures, Chorus
+             Pro, ses liens de paiement. -->
+          <a
+            fold-menu-item
+            icon="receipt"
+            label="Comptabilité"
+            routerLink="/finance"
+            routerLinkActive
+            #financeRla="routerLinkActive"
+            [active]="financeRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeAdmin()) {
+          <!-- ADMIN — ce qui se règle sur les GENS : qui entre (les accès à
              remettre) et qui tient l'outil (l'annuaire de l'équipe). Une
              entrée pour les deux, parce qu'aucune ne mérite la sienne : l'une
              est un geste rare, l'autre se règle une fois par embauche. La
              pastille du canal de secours remonte ici — rien ne se perd à
              l'avoir rangé d'un cran plus bas. -->
-        <a
-          fold-menu-item
-          icon="shield"
-          label="Admin"
-          [badge]="accessBadge()"
-          badgeTone="warning"
-          routerLink="/admin"
-          routerLinkActive
-          #adminRla="routerLinkActive"
-          [active]="adminRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeAnalytics()) {
-        <!-- ANALYTICS — ce que le parc raconte, par opposition à ce qu'on lui
-             fait. La croissance y a été sortie de Commercial : on l'ouvrait au
-             milieu du cockpit et des prospects, alors qu'on ne la consulte pas
-             pour agir sur un dossier mais pour comprendre un mouvement. -->
-        <!-- Une section depuis le 2026-10-18 : les AUDIENCES de la clientèle
-             (plan-audiences.md, A1) en sont la deuxième vue, sous le même droit.
-             La croissance garde son adresse `/analytics` ; `exact` l'éteint
-             quand on est sur les audiences, qui vivent sous elle. -->
-        <fold-menu-section
-          label="Analytics"
-          icon="stats"
-          collapsible
-          [collapsed]="menuFolded('analytics')"
-          (collapsedChange)="foldMenu('analytics', $event)"
-        >
           <a
             fold-menu-item
-            icon="stats"
-            label="Croissance"
-            routerLink="/analytics"
+            icon="shield"
+            label="Admin"
+            [badge]="accessBadge()"
+            badgeTone="warning"
+            routerLink="/admin"
             routerLinkActive
-            [routerLinkActiveOptions]="{ exact: true }"
-            #analyticsRla="routerLinkActive"
-            [active]="analyticsRla.isActive"
+            #adminRla="routerLinkActive"
+            [active]="adminRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
-          <a
-            fold-menu-item
-            icon="team"
-            label="Audiences"
-            routerLink="/analytics/audiences"
-            routerLinkActive
-            #audiencesRla="routerLinkActive"
-            [active]="audiencesRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-          <a
-            fold-menu-item
-            icon="star"
-            label="Sur mesure"
-            routerLink="/analytics/sur-mesure"
-            routerLinkActive
-            #madeToOrderRla="routerLinkActive"
-            [active]="madeToOrderRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-          <a
-            fold-menu-item
-            icon="store"
-            label="À régler en boutique"
-            routerLink="/analytics/a-regler-en-boutique"
-            routerLinkActive
-            #shopTillRla="routerLinkActive"
-            [active]="shopTillRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-        </fold-menu-section>
-      }
-
-      @if (canSeeExports()) {
-        <!-- EXPORT DES VENTES — les clés avec lesquelles la Direction lit les
-             ventes. Juste sous Analytics : on y règle QUI lit les chiffres. -->
-        <a
-          fold-menu-item
-          icon="download"
-          label="Export des ventes"
-          routerLink="/export-des-ventes"
-          routerLinkActive
-          #exportsRla="routerLinkActive"
-          [active]="exportsRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-
-      @if (canSeeOps()) {
-        <!-- OPS dans le CORPS, plus au pied. Il y était rangé avec les réglages,
-             au motif qu'on n'y va pas pour travailler — c'était vrai d'un écran
-             de santé, ça ne l'est plus d'un module qui porte le trafic, la
-             charge par requête, le forfait consommé et le retour du courrier.
-             On y va pour savoir, pas seulement quand ça casse. -->
-        <a
-          fold-menu-item
-          icon="ops"
-          label="OPS"
-          routerLink="/sante"
-          routerLinkActive
-          #opsRla="routerLinkActive"
-          [active]="opsRla.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
+        }
       }
 
       <!-- L'OUTILLAGE DE DÉVELOPPEMENT, et rien d'autre pour l'instant. La
@@ -921,523 +950,548 @@
       heading="Admin"
       glass
     >
-      @if (canSeeCommercial()) {
-        <fold-nav-group
-          icon="calendar"
-          label="Commercial"
-          [badge]="companyBadge()"
-          badgeTone="accent"
-          [entryCountLabel]="entriesLabel"
-        >
-          @for (view of commercialViews(); track view.key) {
-            <a
-              fold-nav-tile
-              [icon]="view.icon"
-              [label]="view.label"
-              [badge]="view.badge"
-              [routerLink]="view.link"
-              routerLinkActive
-              #rla="routerLinkActive"
-              [active]="rla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-group>
+      <!-- Le MÊME sélecteur qu'au rail, en tête des tuiles. -->
+      @if (canSwitchSpace()) {
+        <app-space-switcher class="launcher-space-switcher" (chosen)="mobileNavOpen.set(false)" />
       }
-      @if (canSeeOrders()) {
-        <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-        <a
-          fold-nav-tile
-          icon="shopping-cart"
-          label="Commandes"
-          routerLink="/commandes"
-          routerLinkActive
-          #ordersTile="routerLinkActive"
-          [active]="ordersTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-        <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-        <a
-          fold-nav-tile
-          icon="package-return"
-          label="Reliquats à traiter"
-          routerLink="/reliquats"
-          routerLinkActive
-          #backordersTile="routerLinkActive"
-          [active]="backordersTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeUnroutedColumns()) {
-        <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-        <a
-          fold-nav-tile
-          icon="calendar"
-          label="Commandes à reprendre"
-          routerLink="/commandes/a-reprendre"
-          routerLinkActive
-          #unroutedTile="routerLinkActive"
-          [active]="unroutedTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeOperationsApps()) {
-        <!-- La MÊME section qu'au rail, même teinte (fold 0.33). -->
-        <fold-nav-section label="App exploitation" icon="wrench" [color]="operationsTint">
-          @if (canSeeSupervision()) {
-            <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-            <a
-              fold-nav-tile
-              icon="eye"
-              label="Supervision"
-              routerLink="/supervision"
-              routerLinkActive
-              #supervisionTile="routerLinkActive"
-              [active]="supervisionTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeProdManager()) {
-            <!-- La MÊME entrée qu'au rail, au-dessus du Fournil. -->
-            <a
-              fold-nav-tile
-              icon="calendar"
-              label="Prod manager"
-              routerLink="/prod-manager"
-              routerLinkActive
-              #prodManagerTile="routerLinkActive"
-              [active]="prodManagerTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeEvents()) {
-            <!-- La MÊME entrée qu'au rail, sous Prod manager. -->
-            <a
-              fold-nav-tile
-              icon="planning"
-              label="Événements"
-              routerLink="/evenements"
-              routerLinkActive
-              #eventsTile="routerLinkActive"
-              [active]="eventsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeTourManager()) {
-            <!-- La MÊME entrée qu'au rail, sous Prod manager. -->
-            <a
-              fold-nav-tile
-              icon="places"
-              label="Tour manager"
-              routerLink="/tour-manager"
-              routerLinkActive
-              #tourManagerTile="routerLinkActive"
-              [active]="tourManagerTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeBakehouse()) {
-            <!-- La MÊME entrée qu'au rail, en tuile simple comme le Colisage. -->
-            <a
-              fold-nav-tile
-              icon="croissant"
-              label="Fournil"
-              routerLink="/fournil"
-              routerLinkActive
-              #bakehouseTile="routerLinkActive"
-              [active]="bakehouseTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeePacking()) {
-            <!-- La MÊME entrée qu'au rail, en tuile simple comme le Coursier. -->
-            <a
-              fold-nav-tile
-              icon="package"
-              label="Colisage"
-              routerLink="/colisage"
-              routerLinkActive
-              #packingTile="routerLinkActive"
-              [active]="packingTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeCounter()) {
-            <!-- La MÊME entrée qu'au rail. Une tuile simple vers le comptoir : ses
+      @if (space() === 'lfc') {
+        @if (canSeeCommercial()) {
+          <fold-nav-group
+            icon="calendar"
+            label="Commercial"
+            [badge]="companyBadge()"
+            badgeTone="accent"
+            [entryCountLabel]="entriesLabel"
+          >
+            @for (view of commercialViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
+        }
+        @if (canSeeOrders()) {
+          <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+          <a
+            fold-nav-tile
+            icon="shopping-cart"
+            label="Commandes"
+            routerLink="/commandes"
+            routerLinkActive
+            #ordersTile="routerLinkActive"
+            [active]="ordersTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+          <a
+            fold-nav-tile
+            icon="package-return"
+            label="Reliquats à traiter"
+            routerLink="/reliquats"
+            routerLinkActive
+            #backordersTile="routerLinkActive"
+            [active]="backordersTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeUnroutedColumns()) {
+          <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+          <a
+            fold-nav-tile
+            icon="calendar"
+            label="Commandes à reprendre"
+            routerLink="/commandes/a-reprendre"
+            routerLinkActive
+            #unroutedTile="routerLinkActive"
+            [active]="unroutedTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeOperationsApps()) {
+          <!-- La MÊME section qu'au rail, même teinte (fold 0.33). -->
+          <fold-nav-section label="App exploitation" icon="wrench" [color]="operationsTint">
+            @if (canSeeSupervision()) {
+              <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+              <a
+                fold-nav-tile
+                icon="eye"
+                label="Supervision"
+                routerLink="/supervision"
+                routerLinkActive
+                #supervisionTile="routerLinkActive"
+                [active]="supervisionTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeProdManager()) {
+              <!-- La MÊME entrée qu'au rail, au-dessus du Fournil. -->
+              <a
+                fold-nav-tile
+                icon="calendar"
+                label="Prod manager"
+                routerLink="/prod-manager"
+                routerLinkActive
+                #prodManagerTile="routerLinkActive"
+                [active]="prodManagerTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeEvents()) {
+              <!-- La MÊME entrée qu'au rail, sous Prod manager. -->
+              <a
+                fold-nav-tile
+                icon="planning"
+                label="Événements"
+                routerLink="/evenements"
+                routerLinkActive
+                #eventsTile="routerLinkActive"
+                [active]="eventsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeTourManager()) {
+              <!-- La MÊME entrée qu'au rail, sous Prod manager. -->
+              <a
+                fold-nav-tile
+                icon="places"
+                label="Tour manager"
+                routerLink="/tour-manager"
+                routerLinkActive
+                #tourManagerTile="routerLinkActive"
+                [active]="tourManagerTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeBakehouse()) {
+              <!-- La MÊME entrée qu'au rail, en tuile simple comme le Colisage. -->
+              <a
+                fold-nav-tile
+                icon="croissant"
+                label="Fournil"
+                routerLink="/fournil"
+                routerLinkActive
+                #bakehouseTile="routerLinkActive"
+                [active]="bakehouseTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeePacking()) {
+              <!-- La MÊME entrée qu'au rail, en tuile simple comme le Coursier. -->
+              <a
+                fold-nav-tile
+                icon="package"
+                label="Colisage"
+                routerLink="/colisage"
+                routerLinkActive
+                #packingTile="routerLinkActive"
+                [active]="packingTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeCounter()) {
+              <!-- La MÊME entrée qu'au rail. Une tuile simple vers le comptoir : ses
                vues sont des onglets de sa bande, et un groupe les déclarerait
                deux fois (Hugo, 2026-11-21). -->
-            <a
-              fold-nav-tile
-              icon="package-check"
-              label="Comptoir"
-              routerLink="/comptoir"
-              routerLinkActive
-              #comptoirTile="routerLinkActive"
-              [active]="comptoirTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeCourier()) {
-            <!-- La MÊME entrée qu'au rail. Une tuile simple, comme le Fournil :
+              <a
+                fold-nav-tile
+                icon="package-check"
+                label="Comptoir"
+                routerLink="/comptoir"
+                routerLinkActive
+                #comptoirTile="routerLinkActive"
+                [active]="comptoirTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeCourier()) {
+              <!-- La MÊME entrée qu'au rail. Une tuile simple, comme le Fournil :
                l'espace n'a qu'une vue, un groupe d'une tuile la déclarerait deux fois. -->
-            <a
-              fold-nav-tile
-              icon="map-pin"
-              label="Coursier"
-              routerLink="/coursier"
-              routerLinkActive
-              #courierTile="routerLinkActive"
-              [active]="courierTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-section>
-      }
-      @if (canSeePim()) {
-        <fold-nav-group icon="catalog" label="Catalogue" [entryCountLabel]="entriesLabel">
-          @for (view of pimViews(); track view.key) {
-            <a
-              fold-nav-tile
-              [icon]="view.icon"
-              [label]="view.label"
-              [badge]="view.badge"
-              [routerLink]="view.link"
-              routerLinkActive
-              #rla="routerLinkActive"
-              [active]="rla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-group>
-      }
-      @if (canSeeAllergenMatrix()) {
-        <!-- La MÊME entrée qu'au rail, juste sous le Catalogue : deux arbres,
+              <a
+                fold-nav-tile
+                icon="map-pin"
+                label="Coursier"
+                routerLink="/coursier"
+                routerLinkActive
+                #courierTile="routerLinkActive"
+                [active]="courierTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-section>
+        }
+        @if (canSeePim()) {
+          <fold-nav-group icon="catalog" label="Catalogue" [entryCountLabel]="entriesLabel">
+            @for (view of pimViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
+        }
+        @if (canSeeAllergenMatrix()) {
+          <!-- La MÊME entrée qu'au rail, juste sous le Catalogue : deux arbres,
              deux modèles, une entrée posée d'un seul côté est invisible de
              l'autre. -->
-        <a
-          fold-nav-tile
-          icon="grid"
-          label="Matrice des allergènes"
-          routerLink="/matrice-allergenes"
-          routerLinkActive
-          #allergenMatrixTile="routerLinkActive"
-          [active]="allergenMatrixTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
+          <a
+            fold-nav-tile
+            icon="grid"
+            label="Matrice des allergènes"
+            routerLink="/matrice-allergenes"
+            routerLinkActive
+            #allergenMatrixTile="routerLinkActive"
+            [active]="allergenMatrixTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
 
-      @if (canSeeShopManagement()) {
-        <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-        <fold-nav-section label="Gestion Boutique" icon="tag" [color]="shopManagementTint">
-          @if (canSeeSettings()) {
-            <a
-              fold-nav-tile
-              icon="package"
-              label="Catalogue publié"
-              routerLink="/catalogue-publie"
-              routerLinkActive
-              #publishedTile="routerLinkActive"
-              [active]="publishedTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeFeatured()) {
-            <!-- La MISE EN AVANT : la même entrée qu'au rail (deux arbres). -->
-            <a
-              fold-nav-tile
-              icon="award"
-              label="Mise en avant"
-              routerLink="/mise-en-avant"
-              routerLinkActive
-              #featuredTile="routerLinkActive"
-              [active]="featuredTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeCommerceOperations()) {
-            <a
-              fold-nav-tile
-              icon="gift"
-              label="Opérations"
-              routerLink="/operations"
-              routerLinkActive
-              #commerceOperationsTile="routerLinkActive"
-              [active]="commerceOperationsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeSettings()) {
-            <a
-              fold-nav-tile
-              icon="tag"
-              label="Règles de prix"
-              routerLink="/promotions"
-              routerLinkActive
-              #promotionsTile="routerLinkActive"
-              [active]="promotionsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeTargetedPromotions()) {
-            <a
-              fold-nav-tile
-              icon="tag"
-              label="Promotions"
-              routerLink="/promotions-ciblees"
-              routerLinkActive
-              #targetedPromotionsTile="routerLinkActive"
-              [active]="targetedPromotionsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeLoyalty()) {
-            <!-- La FIDÉLITÉ, venue de la Comptabilité le 2026-10-16 (Hugo), sous
+        @if (canSeeShopManagement()) {
+          <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+          <fold-nav-section label="Gestion Boutique" icon="tag" [color]="shopManagementTint">
+            @if (canSeeSettings()) {
+              <a
+                fold-nav-tile
+                icon="package"
+                label="Catalogue publié"
+                routerLink="/catalogue-publie"
+                routerLinkActive
+                #publishedTile="routerLinkActive"
+                [active]="publishedTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeFeatured()) {
+              <!-- La MISE EN AVANT : la même entrée qu'au rail (deux arbres). -->
+              <a
+                fold-nav-tile
+                icon="award"
+                label="Mise en avant"
+                routerLink="/mise-en-avant"
+                routerLinkActive
+                #featuredTile="routerLinkActive"
+                [active]="featuredTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeCommerceOperations()) {
+              <a
+                fold-nav-tile
+                icon="gift"
+                label="Opérations"
+                routerLink="/operations"
+                routerLinkActive
+                #commerceOperationsTile="routerLinkActive"
+                [active]="commerceOperationsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeSettings()) {
+              <a
+                fold-nav-tile
+                icon="tag"
+                label="Règles de prix"
+                routerLink="/promotions"
+                routerLinkActive
+                #promotionsTile="routerLinkActive"
+                [active]="promotionsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeTargetedPromotions()) {
+              <a
+                fold-nav-tile
+                icon="tag"
+                label="Promotions"
+                routerLink="/promotions-ciblees"
+                routerLinkActive
+                #targetedPromotionsTile="routerLinkActive"
+                [active]="targetedPromotionsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeLoyalty()) {
+              <!-- La FIDÉLITÉ, venue de la Comptabilité le 2026-10-16 (Hugo), sous
                  son droit `lfc_loyalty`. -->
+              <a
+                fold-nav-tile
+                icon="star"
+                label="Fidélité"
+                routerLink="/fidelite"
+                routerLinkActive
+                #loyaltyTile="routerLinkActive"
+                [active]="loyaltyTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeSuggestions()) {
+              <!-- Les SUGGESTIONS : la même entrée qu'au rail (deux arbres). -->
+              <a
+                fold-nav-tile
+                icon="lightning"
+                label="Suggestions"
+                routerLink="/suggestions"
+                routerLinkActive
+                #suggestionsTile="routerLinkActive"
+                [active]="suggestionsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeBundles()) {
+              <!-- Les FORMULES : la même entrée qu'au rail (deux arbres). -->
+              <a
+                fold-nav-tile
+                icon="basket"
+                label="Formules"
+                routerLink="/formules"
+                routerLinkActive
+                #bundlesTile="routerLinkActive"
+                [active]="bundlesTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeePriceLimits()) {
+              <!-- Les LIMITES DE PRIX : la même entrée qu'au rail (deux arbres). -->
+              <a
+                fold-nav-tile
+                icon="shield"
+                label="Limites de prix"
+                routerLink="/limites-de-prix"
+                routerLinkActive
+                #priceLimitsTile="routerLinkActive"
+                [active]="priceLimitsTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-section>
+        }
+        @if (canSeeCommunication()) {
+          <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+          <fold-nav-section label="Communication" icon="edit" [color]="communicationTint">
+            @if (canSeeStorefront()) {
+              <a
+                fold-nav-tile
+                icon="view"
+                label="Vitrine boutique"
+                routerLink="/vitrine"
+                routerLinkActive
+                #vitrineTile="routerLinkActive"
+                [active]="vitrineTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+              <a
+                fold-nav-tile
+                icon="edit"
+                label="Textes de la boutique"
+                routerLink="/textes-boutique"
+                routerLinkActive
+                #copyTile="routerLinkActive"
+                [active]="copyTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeSettings()) {
+              <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous le
+                 même droit que là-bas, `b2b_settings:read`. -->
+              <a
+                fold-nav-tile
+                icon="grid"
+                label="Pied de page"
+                routerLink="/pied-de-page"
+                routerLinkActive
+                #footerTile="routerLinkActive"
+                [active]="footerTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+            @if (canSeeContact()) {
+              <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous son
+                 droit, `b2b_contact:read`. -->
+              <a
+                fold-nav-tile
+                icon="mail"
+                label="Contact"
+                routerLink="/contact"
+                routerLinkActive
+                #contactTile="routerLinkActive"
+                [active]="contactTile.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-section>
+        }
+        @if (canSeeMailEditor()) {
+          <!-- La MÊME entrée qu'au rail (S5a) : posée des deux côtés. -->
+          <a
+            fold-nav-tile
+            icon="inbox"
+            label="Email Templates"
+            [routerLink]="mailEditorLink()"
+            routerLinkActive
+            #mailEditorTile="routerLinkActive"
+            [active]="mailEditorTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeMedia()) {
+          <!-- La MÊME entrée qu'au rail, de premier niveau depuis le 2026-10-13
+             (Hugo). Deux arbres, deux modèles : une entrée posée d'un seul côté
+             est invisible de l'autre, et c'est déjà arrivé. -->
+          <a
+            fold-nav-tile
+            icon="image"
+            label="Médiathèque"
+            routerLink="/mediatheque"
+            routerLinkActive
+            #mediaTile="routerLinkActive"
+            [active]="mediaTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeAccounting()) {
+          <fold-nav-group icon="receipt" label="Comptabilité" [entryCountLabel]="entriesLabel">
+            @for (view of comptabiliteViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
+        }
+        @if (canSeeAnalytics()) {
+          <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+          <fold-nav-section label="Analytics" icon="stats">
+            <a
+              fold-nav-tile
+              icon="stats"
+              label="Croissance"
+              routerLink="/analytics"
+              routerLinkActive
+              [routerLinkActiveOptions]="{ exact: true }"
+              #analyticsTile="routerLinkActive"
+              [active]="analyticsTile.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
+            <a
+              fold-nav-tile
+              icon="team"
+              label="Audiences"
+              routerLink="/analytics/audiences"
+              routerLinkActive
+              #audiencesTile="routerLinkActive"
+              [active]="audiencesTile.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
             <a
               fold-nav-tile
               icon="star"
-              label="Fidélité"
-              routerLink="/fidelite"
+              label="Sur mesure"
+              routerLink="/analytics/sur-mesure"
               routerLinkActive
-              #loyaltyTile="routerLinkActive"
-              [active]="loyaltyTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeSuggestions()) {
-            <!-- Les SUGGESTIONS : la même entrée qu'au rail (deux arbres). -->
-            <a
-              fold-nav-tile
-              icon="lightning"
-              label="Suggestions"
-              routerLink="/suggestions"
-              routerLinkActive
-              #suggestionsTile="routerLinkActive"
-              [active]="suggestionsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeBundles()) {
-            <!-- Les FORMULES : la même entrée qu'au rail (deux arbres). -->
-            <a
-              fold-nav-tile
-              icon="basket"
-              label="Formules"
-              routerLink="/formules"
-              routerLinkActive
-              #bundlesTile="routerLinkActive"
-              [active]="bundlesTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeePriceLimits()) {
-            <!-- Les LIMITES DE PRIX : la même entrée qu'au rail (deux arbres). -->
-            <a
-              fold-nav-tile
-              icon="shield"
-              label="Limites de prix"
-              routerLink="/limites-de-prix"
-              routerLinkActive
-              #priceLimitsTile="routerLinkActive"
-              [active]="priceLimitsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-section>
-      }
-      @if (canSeeCommunication()) {
-        <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-        <fold-nav-section label="Communication" icon="edit" [color]="communicationTint">
-          @if (canSeeStorefront()) {
-            <a
-              fold-nav-tile
-              icon="view"
-              label="Vitrine boutique"
-              routerLink="/vitrine"
-              routerLinkActive
-              #vitrineTile="routerLinkActive"
-              [active]="vitrineTile.isActive"
+              #madeToOrderTile="routerLinkActive"
+              [active]="madeToOrderTile.isActive"
               (click)="mobileNavOpen.set(false)"
             ></a>
             <a
               fold-nav-tile
-              icon="edit"
-              label="Textes de la boutique"
-              routerLink="/textes-boutique"
+              icon="store"
+              label="À régler en boutique"
+              routerLink="/analytics/a-regler-en-boutique"
               routerLinkActive
-              #copyTile="routerLinkActive"
-              [active]="copyTile.isActive"
+              #shopTillTile="routerLinkActive"
+              [active]="shopTillTile.isActive"
               (click)="mobileNavOpen.set(false)"
             ></a>
-          }
-          @if (canSeeSettings()) {
-            <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous le
-                 même droit que là-bas, `b2b_settings:read`. -->
-            <a
-              fold-nav-tile
-              icon="grid"
-              label="Pied de page"
-              routerLink="/pied-de-page"
-              routerLinkActive
-              #footerTile="routerLinkActive"
-              [active]="footerTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-          @if (canSeeContact()) {
-            <!-- Parti de l'espace E-commerce le 2026-10-15 (Hugo), sous son
-                 droit, `b2b_contact:read`. -->
-            <a
-              fold-nav-tile
-              icon="mail"
-              label="Contact"
-              routerLink="/contact"
-              routerLinkActive
-              #contactTile="routerLinkActive"
-              [active]="contactTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-section>
-      }
-      @if (canSeeMailEditor()) {
-        <!-- La MÊME entrée qu'au rail (S5a) : posée des deux côtés. -->
-        <a
-          fold-nav-tile
-          icon="inbox"
-          label="Email Templates"
-          [routerLink]="mailEditorLink()"
-          routerLinkActive
-          #mailEditorTile="routerLinkActive"
-          [active]="mailEditorTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeMedia()) {
-        <!-- La MÊME entrée qu'au rail, de premier niveau depuis le 2026-10-13
-             (Hugo). Deux arbres, deux modèles : une entrée posée d'un seul côté
-             est invisible de l'autre, et c'est déjà arrivé. -->
-        <a
-          fold-nav-tile
-          icon="image"
-          label="Médiathèque"
-          routerLink="/mediatheque"
-          routerLinkActive
-          #mediaTile="routerLinkActive"
-          [active]="mediaTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeAccounting()) {
-        <fold-nav-group icon="receipt" label="Comptabilité" [entryCountLabel]="entriesLabel">
-          @for (view of comptabiliteViews(); track view.key) {
-            <a
-              fold-nav-tile
-              [icon]="view.icon"
-              [label]="view.label"
-              [badge]="view.badge"
-              [routerLink]="view.link"
-              routerLinkActive
-              #rla="routerLinkActive"
-              [active]="rla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-group>
-      }
-      @if (canSeeAdmin()) {
-        <fold-nav-group
-          icon="shield"
-          label="Admin"
-          [badge]="accessBadge()"
-          badgeTone="warning"
-          [entryCountLabel]="entriesLabel"
-        >
-          @for (view of adminViews(); track view.key) {
-            <a
-              fold-nav-tile
-              [icon]="view.icon"
-              [label]="view.label"
-              [badge]="view.badge"
-              [routerLink]="view.link"
-              routerLinkActive
-              #rla="routerLinkActive"
-              [active]="rla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          }
-        </fold-nav-group>
-      }
-      @if (canSeeAnalytics()) {
-        <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-        <fold-nav-section label="Analytics" icon="stats">
+          </fold-nav-section>
+        }
+        @if (canSeeExports()) {
+          <!-- La MÊME entrée qu'au rail : deux arbres, deux modèles. -->
           <a
             fold-nav-tile
-            icon="stats"
-            label="Croissance"
-            routerLink="/analytics"
+            icon="download"
+            label="Export des ventes"
+            routerLink="/export-des-ventes"
             routerLinkActive
-            [routerLinkActiveOptions]="{ exact: true }"
-            #analyticsTile="routerLinkActive"
-            [active]="analyticsTile.isActive"
+            #exportsTile="routerLinkActive"
+            [active]="exportsTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
+        }
+        @if (canSeeOps()) {
           <a
             fold-nav-tile
-            icon="team"
-            label="Audiences"
-            routerLink="/analytics/audiences"
+            icon="ops"
+            label="OPS"
+            routerLink="/sante"
             routerLinkActive
-            #audiencesTile="routerLinkActive"
-            [active]="audiencesTile.isActive"
+            #santeTile="routerLinkActive"
+            [active]="santeTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
-          <a
-            fold-nav-tile
-            icon="star"
-            label="Sur mesure"
-            routerLink="/analytics/sur-mesure"
-            routerLinkActive
-            #madeToOrderTile="routerLinkActive"
-            [active]="madeToOrderTile.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-          <a
-            fold-nav-tile
-            icon="store"
-            label="À régler en boutique"
-            routerLink="/analytics/a-regler-en-boutique"
-            routerLinkActive
-            #shopTillTile="routerLinkActive"
-            [active]="shopTillTile.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-        </fold-nav-section>
+        }
       }
-      @if (canSeeExports()) {
-        <!-- La MÊME entrée qu'au rail : deux arbres, deux modèles. -->
-        <a
-          fold-nav-tile
-          icon="download"
-          label="Export des ventes"
-          routerLink="/export-des-ventes"
-          routerLinkActive
-          #exportsTile="routerLinkActive"
-          [active]="exportsTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
-      }
-      @if (canSeeOps()) {
-        <a
-          fold-nav-tile
-          icon="ops"
-          label="OPS"
-          routerLink="/sante"
-          routerLinkActive
-          #santeTile="routerLinkActive"
-          [active]="santeTile.isActive"
-          (click)="mobileNavOpen.set(false)"
-        ></a>
+      @if (space() === 'finance') {
+        @if (canSeeAccounting()) {
+          <fold-nav-group icon="receipt" label="Comptabilité" [entryCountLabel]="entriesLabel">
+            @for (view of financeViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
+        }
+        @if (canSeeAdmin()) {
+          <fold-nav-group
+            icon="shield"
+            label="Admin"
+            [badge]="accessBadge()"
+            badgeTone="warning"
+            [entryCountLabel]="entriesLabel"
+          >
+            @for (view of adminViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
+        }
       }
       <!-- La documentation est un GROUPE depuis qu'elle a des sections : une
            tuile unique ramenait sur la première page, et le lanceur est

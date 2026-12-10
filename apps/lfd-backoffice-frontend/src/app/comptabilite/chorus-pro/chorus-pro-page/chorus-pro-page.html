@@ -49,9 +49,7 @@
                 </a>
               </ng-template>
               <ng-template foldCell="invoice" let-row>
-                <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{
-                  of(row).number
-                }}</a>
+                <a [routerLink]="['/finance/factures', of(row).invoiceId]">{{ of(row).number }}</a>
               </ng-template>
               <ng-template foldCell="issued" let-row>{{ day(of(row).issuedOn) }}</ng-template>
               <ng-template foldCell="commitment" let-row>{{ commitmentOf(of(row)) }}</ng-template>
@@ -110,9 +108,7 @@
                 </a>
               </ng-template>
               <ng-template foldCell="invoice" let-row>
-                <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{
-                  of(row).number
-                }}</a>
+                <a [routerLink]="['/finance/factures', of(row).invoiceId]">{{ of(row).number }}</a>
               </ng-template>
               <ng-template foldCell="deposited" let-row>
                 {{ dayOrDash(of(row).chorus.depositedOn) }}

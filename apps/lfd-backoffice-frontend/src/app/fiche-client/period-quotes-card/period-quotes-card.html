@@ -24,9 +24,7 @@
       @if (issued(); as notice) {
         <fold-callout variant="success" announce data-period-quote-issued>
           Engagement enregistré sur le devis {{ notice.quoteNumber }} : la facture
-          <a [routerLink]="['/comptabilite/factures', notice.invoiceId]">{{
-            notice.invoiceNumber
-          }}</a>
+          <a [routerLink]="['/finance/factures', notice.invoiceId]">{{ notice.invoiceNumber }}</a>
           est émise.
         </fold-callout>
       }
@@ -45,9 +43,7 @@
           @if (row.quote.invoice; as invoice) {
             <p class="meta" data-period-quote-invoice>
               Facture
-              <a [routerLink]="['/comptabilite/factures', invoice.invoiceId]">{{
-                invoice.number
-              }}</a>
+              <a [routerLink]="['/finance/factures', invoice.invoiceId]">{{ invoice.number }}</a>
             </p>
           }
           <div class="actions">

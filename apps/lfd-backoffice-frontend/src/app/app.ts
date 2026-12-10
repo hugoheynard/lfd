@@ -56,6 +56,8 @@ import { groupRailItems, WorkspaceRailStore } from './shared/workspace-rail/work
 import { WorkspaceCatalogue, isExploitationUrl } from './shared/workspace-rail/workspaces';
 import { publishAppHeaderBottom } from './shared/viewport/app-header-bottom';
 import { UserMenu } from './shared/user-menu/user-menu';
+import { AppSpaceStore } from './shared/app-spaces/app-space.store';
+import { AppSpaceSwitcher } from './shared/app-space-switcher/app-space-switcher';
 
 /**
  * Racine de l'app **B2B admin** (staff) : un rail de navigation + le contenu
@@ -76,6 +78,7 @@ import { UserMenu } from './shared/user-menu/user-menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     UserMenu,
+    AppSpaceSwitcher,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -168,6 +171,7 @@ export class App {
   protected readonly pimViews = this.catalogue.views('pim');
   protected readonly adminViews = this.catalogue.views('admin');
   protected readonly comptabiliteViews = this.catalogue.views('comptabilite');
+  protected readonly financeViews = this.catalogue.views('finance');
   protected readonly documentationViews = this.catalogue.views('documentation');
 
   /** « 7 entrées » — le lanceur de fold parle anglais par défaut. */
@@ -483,6 +487,42 @@ export class App {
    */
   protected readonly canSeeOps = computed(() => this.permissions.can('ops_health:read'));
 
+  private readonly spaces = inject(AppSpaceStore);
+  /** L'espace dont le menu s'affiche — lu sur l'adresse (`AppSpaceStore`). */
+  protected readonly space = this.spaces.space;
+  /** Deux espaces ouverts : la marque devient le sélecteur. */
+  protected readonly canSwitchSpace = this.spaces.canSwitch;
+
+  /**
+   * Une entrée LFC au moins — les entrées de pied (documentation, réglages,
+   * app mobile, outils agent) sont communes aux deux espaces et ne comptent pas.
+   */
+  private readonly canSeeLfc = computed(
+    () =>
+      this.canSeeCommercial() ||
+      this.canSeeOrders() ||
+      this.canSeeUnroutedColumns() ||
+      this.canSeeOperationsApps() ||
+      this.canSeePim() ||
+      this.canSeeAllergenMatrix() ||
+      this.canSeeShopManagement() ||
+      this.canSeeCommunication() ||
+      this.canSeeMailEditor() ||
+      this.canSeeMedia() ||
+      this.canSeeAccounting() ||
+      this.canSeeAnalytics() ||
+      this.canSeeExports() ||
+      this.canSeeOps(),
+  );
+
+  /**
+   * L'atterrissage Finance : ses vues s'ouvrent sous `b2b_accounting:read`
+   * (la garde de `/finance`) ; sans lui, l'Admin seule.
+   */
+  private readonly financeEntry = computed(() =>
+    this.canSeeAccounting() ? '/finance' : this.canSeeAdmin() ? '/admin' : null,
+  );
+
   /**
    * Connecté, mais l'annuaire ne nous connaît pas — ou plus. On le **dit** :
    * une coquille vide et un menu sans entrées ressembleraient à une panne, et
@@ -611,6 +651,11 @@ export class App {
   );
 
   constructor() {
+    this.spaces.bindAccess({
+      lfc: () => (this.canSeeLfc() ? '/' : null),
+      finance: () => this.financeEntry(),
+    });
+
     // Les feuilles du bas montent jusqu'à la barre (Hugo, 2026-11-03).
     publishAppHeaderBottom();
 

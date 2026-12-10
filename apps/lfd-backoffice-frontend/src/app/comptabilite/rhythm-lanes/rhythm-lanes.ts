@@ -15,7 +15,7 @@ const DAYS_PER_WEEK = 7;
 const MINUTES_PER_DAY = 1440;
 const MINUTES_PER_HOUR = 60;
 const PROCEDURE_ROUTE = '/comptabilite/procedure-de-prelevement';
-const ENTITY_ROUTE = '/comptabilite/entites-juridiques';
+const ENTITY_ROUTE = '/finance/entites-juridiques';
 
 /** Les quatre jalons d'une période, dans l'ordre où ils arrivent. */
 export type RhythmMarkKind = 'closure' | 'notice' | 'deposit' | 'collection';

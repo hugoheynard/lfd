@@ -865,25 +865,10 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
-    key: 'entites-juridiques',
-    label: 'Entités juridiques',
-    link: '/comptabilite/entites-juridiques',
-    icon: 'company',
-    needs: 'b2b_accounting:read',
-  },
-  {
     key: 'blocages-prelevement',
     label: 'Blocages du prélèvement',
     link: '/comptabilite/blocages-prelevement',
     icon: 'lock',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    // Les pièces émises d'un mois, toutes sociétés, et leur PDF.
-    key: 'recap-des-factures',
-    label: 'Récap des factures',
-    link: '/comptabilite/recap-des-factures',
-    icon: 'receipt',
     needs: 'b2b_accounting:read',
   },
   {
@@ -905,14 +890,6 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting_adjustments:read',
   },
   {
-    // Les factures d'organismes publics à déposer sur Chorus Pro, à la main.
-    key: 'chorus-pro',
-    label: 'Chorus Pro',
-    link: '/comptabilite/chorus-pro',
-    icon: 'receipt',
-    needs: 'b2b_accounting:read',
-  },
-  {
     // Le fil d'une clôture, de ses factures à ses retours ; il a repris
     // « Prélèvement du mois », retiré le 2026-10-24 (plan
     // `plan-page-procedure-de-prelevement.md`, § 12).
@@ -932,27 +909,12 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'collection_test:read',
   },
   {
-    // Son propre droit : `pay_link_test` (doc `payment/les-liens-de-paiement.md`, § 4 bis).
-    key: 'lien-de-paiement-d-essai',
-    label: "Lien de paiement d'essai",
-    link: '/comptabilite/lien-de-paiement-d-essai',
-    icon: 'credit-card',
-    needs: 'pay_link_test:read',
-  },
-  {
     // Les sociétés à nous, seules visées par l'essai — même droit (Q1).
     key: 'nos-etablissements',
     label: 'Nos établissements',
     link: '/comptabilite/nos-etablissements',
     icon: 'company',
     needs: 'collection_test:read',
-  },
-  {
-    key: 'liens-de-paiement',
-    label: 'Liens de paiement',
-    link: '/comptabilite/liens-de-paiement',
-    icon: 'credit-card',
-    needs: 'b2b_accounting:read',
   },
   // « Fidélité » est partie en Gestion Boutique le 2026-10-16 (Hugo), sous
   // son droit `lfc_loyalty` : elle est au rail principal et au lanceur mobile,
@@ -988,6 +950,53 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     link: '/comptabilite/planche-des-documents',
     icon: 'eye',
     needs: 'b2b_accounting:read',
+  },
+];
+
+/**
+ * Les vues de l'**espace Finance** — la société : qui émet, ce qui est émis,
+ * et comment on se fait régler. Mêmes droits que leurs routes
+ * (`finance/finance.routes.ts`) ; venues de la Comptabilité, dont les
+ * anciennes adresses redirigent ici.
+ */
+export const FINANCE_VIEWS: readonly WorkspaceView[] = [
+  {
+    key: 'entites-juridiques',
+    label: 'Entités juridiques',
+    link: '/finance/entites-juridiques',
+    icon: 'company',
+    needs: 'b2b_accounting:read',
+  },
+  {
+    // Les pièces émises d'un mois, toutes sociétés, et leur PDF.
+    key: 'recap-des-factures',
+    label: 'Récap des factures',
+    link: '/finance/recap-des-factures',
+    icon: 'receipt',
+    needs: 'b2b_accounting:read',
+  },
+  {
+    // Les factures d'organismes publics à déposer sur Chorus Pro, à la main.
+    key: 'chorus-pro',
+    label: 'Chorus Pro',
+    link: '/finance/chorus-pro',
+    icon: 'receipt',
+    needs: 'b2b_accounting:read',
+  },
+  {
+    key: 'liens-de-paiement',
+    label: 'Liens de paiement',
+    link: '/finance/liens-de-paiement',
+    icon: 'credit-card',
+    needs: 'b2b_accounting:read',
+  },
+  {
+    // Son propre droit : `pay_link_test` (doc `payment/les-liens-de-paiement.md`, § 4 bis).
+    key: 'lien-de-paiement-d-essai',
+    label: "Lien de paiement d'essai",
+    link: '/finance/lien-de-paiement-d-essai',
+    icon: 'credit-card',
+    needs: 'pay_link_test:read',
   },
 ];
 
@@ -1104,6 +1113,8 @@ export const WORKSPACES = {
     icon: 'receipt',
     views: COMPTABILITE_VIEWS,
   },
+  // Le même titre que son entrée au menu de l'espace Finance.
+  finance: { key: 'finance', title: 'Comptabilité', icon: 'receipt', views: FINANCE_VIEWS },
   admin: { key: 'admin', title: 'Admin', icon: 'shield', views: ADMIN_VIEWS },
   documentation: {
     key: 'documentation',

@@ -283,6 +283,40 @@ les e2e existants des écrans déplacés restent verts sans modification.
 - **Q5 — le Catalogue** : **La Folie Coffee** pour le moment, seule application
   qui a un catalogue.
 
+### 2.9 Conception arrêtée pour L1 + L2 (2026-12-10)
+
+Bâtis ensemble : un sélecteur sans espace Finance n'aurait rien à proposer.
+
+- **Rayon réduit** (décision de conception, 2026-12-10) : le menu écrit à la
+  main dans `app.html` **reste écrit à la main**. Le réécrire en table
+  (~1 500 lignes, rail et lanceur) toucherait chaque entrée qui marche pour un
+  gain qui n'est pas celui du chantier ; c'est la dette « deux arbres de
+  navigation », qui reste ouverte. L1 **range** les entrées existantes sous
+  deux blocs `@if (space() === …)`.
+- **`apps/lfd-backoffice-frontend/src/app/shared/app-spaces/app-spaces.ts`** : la table `APP_SPACES` —
+  `{ key: 'lfc' | 'finance', label, mark, landing, prefixes }` — et
+  `spaceOfUrl(url)`, le plus long préfixe gagne, `lfc` par défaut.
+  Finance : `/finance`, `/admin`. Un spec : chaque préfixe n'appartient qu'à
+  un espace, et chaque ancienne adresse Finance redirige.
+- **`AppSpaceStore`** : l'espace actif, **dérivé de l'URL** du routeur
+  (jamais mémorisé) ; la liste des espaces ouverts à l'utilisateur (Finance si
+  une vue Finance ou l'Admin est ouverte ; LFC si une entrée LFC l'est).
+- **Le sélecteur** (`shared/app-space-switcher/`) remplace
+  `<a header class="rail-brand">` quand deux espaces sont ouverts ; sinon la
+  marque reste telle quelle. `fold-dropdown` + bouton `foldPopoverTrigger="menu"`
+  (§ 2.4). Même composant en tête du lanceur mobile.
+- **Menu Finance** : « Comptabilité » → `/finance` (rail secondaire
+  `FINANCE_VIEWS`), « Admin » → `/admin`. **Menu LFC** : tout le reste, dont
+  « Comptabilité » → `/comptabilite`, réduit aux vues LFC.
+- **Routes** `apps/lfd-backoffice-frontend/src/app/finance/finance.routes.ts` : `entites-juridiques` (+ `:id`),
+  `recap-des-factures`, `factures/:id`, `chorus-pro`, `liens-de-paiement`,
+  `lien-de-paiement-d-essai` — **mêmes composants, mêmes gardes** qu'aujourd'hui
+  (`b2b_accounting:read` à l'entrée, `pay_link_test:read` sur l'essai).
+  `/finance` mène aux entités juridiques jusqu'à L4. Les anciennes adresses
+  `/comptabilite/<vue>` redirigent, paramètres et requête compris.
+- Les `routerLink` internes vers ces vues passent à `/finance/…` ; les deux
+  constantes de notification de l'API aussi (§ 2.5).
+
 ## 3. Objections de `vitruve` (2026-12-10) et leur sort
 
 | Objection                                                                                              | Sort                                                                                                                               |

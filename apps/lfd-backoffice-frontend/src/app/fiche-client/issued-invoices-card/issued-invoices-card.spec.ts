@@ -71,7 +71,7 @@ describe('IssuedInvoicesCard', () => {
       .nativeElement as HTMLElement;
 
     const row = host.querySelector('[data-issued-invoice="inv_1"]');
-    expect(row?.querySelector('a')?.getAttribute('href')).toBe('/comptabilite/factures/inv_1');
+    expect(row?.querySelector('a')?.getAttribute('href')).toBe('/finance/factures/inv_1');
     expect(row?.textContent).toContain('septembre 2026');
     expect(row?.textContent).toMatch(/105,50/u);
     expect(host.querySelector('[data-issued-invoice="cn_1"]')?.textContent).toContain(

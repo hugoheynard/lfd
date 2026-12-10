@@ -15,7 +15,7 @@
     <div class="body">
       @for (invoice of list; track invoice.invoiceId) {
         <p class="row" [attr.data-issued-invoice]="invoice.invoiceId">
-          <a [routerLink]="['/comptabilite/factures', invoice.invoiceId]">{{ invoice.number }}</a>
+          <a [routerLink]="['/finance/factures', invoice.invoiceId]">{{ invoice.number }}</a>
           <span class="meta">
             {{ kind(invoice.kind) }} du {{ day(invoice.issuedOn) }}
             @if (invoice.period; as month) {

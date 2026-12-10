@@ -42,7 +42,7 @@ describe('l’entité émettrice', () => {
     expect(declared.segments).toContainEqual({
       kind: 'subject',
       text: ENTITY,
-      route: '/comptabilite/entites-juridiques/le_1',
+      route: '/finance/entites-juridiques/le_1',
     });
     expect(declared.detail).toEqual([]);
   });

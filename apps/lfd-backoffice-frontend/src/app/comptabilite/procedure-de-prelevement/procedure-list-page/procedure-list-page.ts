@@ -118,7 +118,7 @@ export class ProcedureListPage {
   );
   protected readonly depositAnchor = DEPOSIT_CUTOFF_ANCHOR;
   protected readonly entityRoute = (entityId: string): string =>
-    `/comptabilite/entites-juridiques/${entityId}`;
+    `/finance/entites-juridiques/${entityId}`;
   protected readonly orderCountLabel = (row: CollectionProcedureRowView): string =>
     row.orderCount === null ? '—' : String(row.orderCount);
 

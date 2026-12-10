@@ -1,0 +1,24 @@
+@if (current(); as here) {
+  <fold-dropdown ariaLabel="Changer d’espace">
+    <button
+      type="button"
+      class="switcher-trigger"
+      foldPopoverTrigger="menu"
+      [attr.aria-label]="'Espace ' + here.label + ' — changer d’espace'"
+    >
+      <span class="switcher-mark" aria-hidden="true">{{ here.mark }}</span>
+      @if (expanded()) {
+        <span class="switcher-label" aria-hidden="true">{{ here.label }}</span>
+      }
+    </button>
+    @for (space of spaces(); track space.key) {
+      @if (space.key === active()) {
+        <fold-dropdown-item icon="check" (selected)="choose(space)">
+          {{ space.label }}<span class="switcher-hint">, espace ouvert</span>
+        </fold-dropdown-item>
+      } @else {
+        <fold-dropdown-item (selected)="choose(space)">{{ space.label }}</fold-dropdown-item>
+      }
+    }
+  </fold-dropdown>
+}

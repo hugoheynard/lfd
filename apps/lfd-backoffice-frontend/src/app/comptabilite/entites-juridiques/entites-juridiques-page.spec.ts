@@ -188,7 +188,7 @@ describe('EntitesJuridiquesPage', () => {
     const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('tbody tr');
     row?.click();
 
-    expect(navigate).toHaveBeenCalledWith(['/comptabilite/entites-juridiques', 'le1']);
+    expect(navigate).toHaveBeenCalledWith(['/finance/entites-juridiques', 'le1']);
     expect((fixture.nativeElement as HTMLElement).querySelector('a[href]')).toBeNull();
   });
 

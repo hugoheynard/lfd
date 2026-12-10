@@ -18,7 +18,7 @@ const ROUTES: Readonly<Record<string, (id: string) => string | null>> = {
   pickup_address: (id) => `/reglages/sites/${encodeURIComponent(id)}`,
   staff_role: (id) => `/admin/roles/${encodeURIComponent(id)}`,
   order: (id) => `/commandes/${encodeURIComponent(id)}`,
-  legal_entity: (id) => `/comptabilite/entites-juridiques/${encodeURIComponent(id)}`,
+  legal_entity: (id) => `/finance/entites-juridiques/${encodeURIComponent(id)}`,
 };
 
 /** L'adresse de la fiche du sujet, ou `null` s'il n'en a pas. */

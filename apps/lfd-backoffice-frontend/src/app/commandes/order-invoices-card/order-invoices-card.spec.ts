@@ -72,7 +72,7 @@ describe('OrderInvoicesCard', () => {
 
     const rows = element.querySelectorAll('[data-order-invoice]');
     expect(rows).toHaveLength(2);
-    expect(rows[0]?.querySelector('a')?.getAttribute('href')).toBe('/comptabilite/factures/inv_1');
+    expect(rows[0]?.querySelector('a')?.getAttribute('href')).toBe('/finance/factures/inv_1');
     expect(rows[1]?.textContent).toContain('corrige FA-LFD-2026-000007');
     expect(rows[1]?.textContent).toContain('4,00');
   });

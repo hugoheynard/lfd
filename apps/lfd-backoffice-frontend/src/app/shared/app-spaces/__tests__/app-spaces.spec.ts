@@ -1,0 +1,86 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { describe, expect, it } from 'vitest';
+
+import { comptabiliteRoutes } from '../../../comptabilite/comptabilite.routes';
+import { financeRoutes } from '../../../finance/finance.routes';
+import {
+  LEGACY_FINANCE_PATHS,
+  LEGACY_FINANCE_REDIRECTS,
+} from '../../../finance/legacy-finance.redirect';
+import { FINANCE_VIEWS } from '../../workspace-rail/workspaces';
+import { APP_SPACES, spaceOfUrl } from '../app-spaces';
+
+@Component({ standalone: true, template: '' })
+class Blank {}
+
+describe('la table des espaces', () => {
+  it('range chaque préfixe dans un seul espace', () => {
+    const prefixes = APP_SPACES.flatMap((space) => space.prefixes);
+    expect(new Set(prefixes).size).toBe(prefixes.length);
+  });
+
+  it('range chaque vue Finance dans l’espace Finance', () => {
+    for (const view of FINANCE_VIEWS) {
+      expect(spaceOfUrl(view.link)).toBe('finance');
+    }
+  });
+
+  it('range l’Admin en Finance, et la Comptabilité LFC en LFC', () => {
+    expect(spaceOfUrl('/admin/utilisateurs')).toBe('finance');
+    expect(spaceOfUrl('/finance/factures/inv_1?x=1#a')).toBe('finance');
+    expect(spaceOfUrl('/comptabilite/pointage')).toBe('lfc');
+    expect(spaceOfUrl('/documentation')).toBe('lfc');
+    expect(spaceOfUrl('/')).toBe('lfc');
+  });
+
+  it('ne reconnaît qu’un segment entier', () => {
+    expect(spaceOfUrl('/financement')).toBe('lfc');
+    expect(spaceOfUrl('/administration')).toBe('lfc');
+  });
+});
+
+describe('les anciennes adresses Finance', () => {
+  it('ont chacune leur route Finance', () => {
+    const finance = financeRoutes[0]?.children?.map((child) => child.path) ?? [];
+    for (const path of LEGACY_FINANCE_PATHS) {
+      expect(finance).toContain(path);
+    }
+  });
+
+  it('sont toutes renvoyées depuis /comptabilite, et aucune n’y a plus d’écran', () => {
+    const children = comptabiliteRoutes[0]?.children ?? [];
+    for (const path of LEGACY_FINANCE_PATHS) {
+      const routes = children.filter((child) => child.path === path);
+      expect(routes).toHaveLength(1);
+      expect(routes[0]?.loadComponent).toBeUndefined();
+      expect(typeof routes[0]?.redirectTo).toBe('function');
+    }
+  });
+
+  it.each([
+    ['/comptabilite/entites-juridiques', '/finance/entites-juridiques'],
+    [
+      '/comptabilite/entites-juridiques/le1#limite-de-depot',
+      '/finance/entites-juridiques/le1#limite-de-depot',
+    ],
+    ['/comptabilite/recap-des-factures?mois=2026-11', '/finance/recap-des-factures?mois=2026-11'],
+    ['/comptabilite/factures/inv_1', '/finance/factures/inv_1'],
+    ['/comptabilite/chorus-pro', '/finance/chorus-pro'],
+    ['/comptabilite/liens-de-paiement?onglet=libres', '/finance/liens-de-paiement?onglet=libres'],
+    ['/comptabilite/lien-de-paiement-d-essai', '/finance/lien-de-paiement-d-essai'],
+  ])('%s mène à %s', async (from, to) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'comptabilite', children: LEGACY_FINANCE_REDIRECTS },
+          { path: 'finance', children: [{ path: '**', component: Blank }] },
+        ]),
+      ],
+    });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(from);
+    expect(router.url).toBe(to);
+  });
+});

@@ -102,9 +102,7 @@
           <ng-template foldCell="invoice" let-row>
             <span class="invoice-ref">
               <span class="two-lines">
-                <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{
-                  of(row).number
-                }}</a>
+                <a [routerLink]="['/finance/factures', of(row).invoiceId]">{{ of(row).number }}</a>
                 <span class="secondary">{{ kindLabel(of(row).kind) }}</span>
               </span>
               @if (of(row).documentAvailable) {
