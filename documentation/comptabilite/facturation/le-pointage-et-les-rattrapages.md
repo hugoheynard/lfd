@@ -167,9 +167,12 @@ clôture, qui ne prend que des bons soldés ou remis.
   chaque commande est reçue à son propre jour, heure non connue — un instant
   d'un jour ne décide jamais par mégarde de la facture d'une commande prévue
   un autre jour.
-- L'envoi part **par tranches de 50**, une à une, chacune avec sa clé
+- L'envoi part **par tranches de dix**, une à une, chacune avec sa clé
   d'intention fabriquée à l'ouverture de la boîte ; la boîte montre
-  l'avancement (« 50 / 120 »). Chaque commande est jugée pour elle seule.
+  l'avancement (« 10 / 23 »), avec une barre et un indicateur qui tourne, et
+  demande de garder la page ouverte. Dix plutôt que les 50 que la route
+  accepte : l'avancement ne bouge qu'entre deux tranches. Chaque commande
+  est jugée pour elle seule.
 - Au retour, la table se relit. Les commandes **enregistrées** sortent ;
   celles qu'un autre geste enregistre déjà se décochent ; une commande
   **refusée reste cochée**, avec sous sa ligne la phrase que le geste unitaire

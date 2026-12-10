@@ -71,7 +71,11 @@
 
     @if (saving()) {
       <fold-callout appearance="inset" variant="info" announce data-batch-progress>
-        Enregistrement : {{ sent() }} / {{ total() }}
+        <span class="hbd-progress">
+          <fold-spinner size="sm" />
+          <span>Enregistrement : {{ sent() }} / {{ total() }}. Gardez la page ouverte.</span>
+        </span>
+        <fold-meter label="Commandes enregistrées" [value]="sent()" [max]="total()" />
       </fold-callout>
     }
 

@@ -13,7 +13,7 @@ import { HandoverBatchDialog, type HandoverBatchDialogData } from './handover-ba
 /**
  * Ce que ces cas tiennent : la liste se replie au-delà de cinq ; le jour et
  * l'heure ne s'offrent que sur un jour prévu commun, sinon « chacune à son
- * jour prévu » ; l'envoi se fait par tranches de 50, chacune sa clé ; un 400
+ * jour prévu » ; l'envoi se fait par tranches de dix, chacune sa clé ; un 400
  * garde la boîte ouverte ; une coupure arrête les tranches et le rend.
  *
  * L'instant présent est injecté : aucune date n'est comparée au mur.
@@ -132,8 +132,8 @@ describe('HandoverBatchDialog', () => {
     );
   });
 
-  it('120 commandes partent en trois tranches, une clé chacune, et rendent tous les sorts', async () => {
-    const { fixture, http, closed, page } = open(many(120));
+  it('25 commandes partent en trois tranches, une clé chacune, et rendent tous les sorts', async () => {
+    const { fixture, http, closed, page } = open(many(25));
     choose(fixture, 'scan_missed');
 
     submit(page);
@@ -156,14 +156,18 @@ describe('HandoverBatchDialog', () => {
     }
     await settle(fixture);
 
-    expect(sizes).toEqual([50, 50, 20]);
+    expect(sizes).toEqual([10, 10, 5]);
     expect(new Set(keys).size).toBe(3);
     expect(closed.value).toMatchObject({ interrupted: false });
-    expect((closed.value as { results: unknown[] }).results).toHaveLength(120);
+    expect((closed.value as { results: unknown[] }).results).toHaveLength(25);
   });
 
-  it('l’avancement se dit pendant l’envoi : « 50 / 120 »', async () => {
-    const { fixture, http, page } = open(many(120));
+  /**
+   * Régression : jusqu'à 50 commandes, tout partait en une seule requête et
+   * l'écran restait à « 0 / N » jusqu'à la fin, sans rien qui bouge.
+   */
+  it('l’avancement bouge dès la première tranche, même sous cinquante commandes : « 10 / 23 »', async () => {
+    const { fixture, http, page } = open(many(23));
     choose(fixture, 'scan_missed');
 
     submit(page);
@@ -176,13 +180,14 @@ describe('HandoverBatchDialog', () => {
     await settle(fixture);
     fixture.detectChanges();
 
-    expect(page.querySelector('[data-batch-progress]')?.textContent).toContain('50 / 120');
+    expect(page.querySelector('[data-batch-progress]')?.textContent).toContain('10 / 23');
+    expect(page.querySelector('[data-batch-progress] fold-spinner')).not.toBeNull();
     http.expectOne(URL).flush({ results: [] }, { status: 503, statusText: 'Unavailable' });
     await settle(fixture);
   });
 
   it('une coupure arrête les tranches restantes et rend ce qui est passé', async () => {
-    const { fixture, http, closed, page } = open(many(120));
+    const { fixture, http, closed, page } = open(many(25));
     choose(fixture, 'scan_missed');
 
     submit(page);
@@ -198,7 +203,7 @@ describe('HandoverBatchDialog', () => {
 
     http.expectNone(URL);
     expect(closed.value).toMatchObject({ interrupted: true });
-    expect((closed.value as { results: unknown[] }).results).toHaveLength(50);
+    expect((closed.value as { results: unknown[] }).results).toHaveLength(10);
   });
 
   it('un 400 sur la première tranche n’a rien écrit : le message s’affiche, la boîte reste ouverte', async () => {

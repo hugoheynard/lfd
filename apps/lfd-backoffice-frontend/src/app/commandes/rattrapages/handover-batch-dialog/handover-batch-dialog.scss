@@ -17,3 +17,10 @@
   flex-wrap: wrap;
   gap: var(--fold-space-md);
 }
+
+.hbd-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  margin-block-end: var(--fold-space-sm);
+}

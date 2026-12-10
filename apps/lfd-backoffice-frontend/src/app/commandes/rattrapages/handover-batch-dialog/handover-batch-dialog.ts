@@ -16,10 +16,12 @@ import {
   FoldDateComponent,
   FoldDisclosureComponent,
   FoldListboxComponent,
+  FoldMeterComponent,
   FoldPanelBodyComponent,
   FoldPanelFooterComponent,
   FoldPanelHeaderComponent,
   FoldPanelRef,
+  FoldSpinnerComponent,
   FoldTextareaComponent,
   FoldTimeComponent,
   type FoldPanelContent,
@@ -73,6 +75,14 @@ const OTHER: HandoverAdjustmentReasonCode = 'other';
 /** Au-delà, la liste des commandes visées se replie. */
 const LIST_FOLD_AT = 5;
 
+/**
+ * La taille d'une tranche envoyée par l'écran, sous la borne du serveur
+ * (`HANDOVER_BATCH_MAX_ORDERS`). Petite exprès : l'avancement ne bouge qu'entre
+ * deux tranches, et une tranche de 50 laissait « 0 / N » à l'écran pendant tout
+ * l'enregistrement.
+ */
+export const BATCH_PROGRESS_STEP = Math.min(10, HANDOVER_BATCH_MAX_ORDERS);
+
 /** Le statut HTTP d'un lot mal formé ou d'un motif invalide : rien n'a été écrit. */
 const BAD_REQUEST = 400;
 
@@ -91,7 +101,7 @@ const BAD_REQUEST = 400;
  * partagent — les motifs, la lecture de l'heure, la phrase du jour — vient des
  * mêmes sources.
  *
- * L'envoi se fait par tranches de `HANDOVER_BATCH_MAX_ORDERS`, une à une,
+ * L'envoi se fait par tranches de {@link BATCH_PROGRESS_STEP}, une à une,
  * chacune avec sa clé d'intention fabriquée à l'ouverture : un double clic ne
  * double rien, une boîte rouverte est une intention neuve. Un 400 sur la
  * première tranche n'a rien écrit : son message s'affiche, la boîte reste
@@ -107,9 +117,11 @@ const BAD_REQUEST = 400;
     FoldDateComponent,
     FoldDisclosureComponent,
     FoldListboxComponent,
+    FoldMeterComponent,
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
+    FoldSpinnerComponent,
     FoldTextareaComponent,
     FoldTimeComponent,
   ],
@@ -231,7 +243,7 @@ export class HandoverBatchDialog implements FoldPanelContent<HandoverBatchDialog
   private readonly chunks = computed<readonly BatchChunk[]>(() =>
     chunksOf(
       this.data().orders.map((order) => order.orderId),
-      HANDOVER_BATCH_MAX_ORDERS,
+      BATCH_PROGRESS_STEP,
     ).map((orderIds) => ({ orderIds, intentKey: crypto.randomUUID() })),
   );
 
