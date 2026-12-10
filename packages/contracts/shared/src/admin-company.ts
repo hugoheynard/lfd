@@ -105,6 +105,13 @@ export interface AdminCompanyView {
    */
   readonly parent: CompanyRefView | null;
   /**
+   * Vrai quand ce sous-compte suit la facturation d'un principal actif : son
+   * identité légale (SIRET, KBIS) est celle du principal, il n'a rien à
+   * fournir (sous-comptes §2.1 bis). La liste en fait « non concerné ».
+   * Facultatif : un front en ligne lit la vue avant que le serveur la serve.
+   */
+  readonly legalIdentityCarriedByParent?: boolean;
+  /**
    * Par qui la société a été déclarée : `self` = le client par la porte pro,
    * `staff` = le back-office. `null` = inconnu — une société dont le fait de
    * déclaration n'a jamais atteint le journal, que la migration n'a donc pas

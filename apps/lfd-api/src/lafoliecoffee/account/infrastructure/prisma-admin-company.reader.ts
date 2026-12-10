@@ -26,7 +26,7 @@ import { isPublicFormeJuridique } from "../domain/value-objects/public-nature.js
 import { projectContacts } from "./company-contacts.projection.js";
 import { holderEmailOf } from "./holder-email.projection.js";
 import { CHORUS_SERVICE_SELECT, chorusServiceView } from "./chorus-service.projection.js";
-import { readHierarchy } from "./company-hierarchy.projection.js";
+import { billingCarriedAt, readHierarchy } from "./company-hierarchy.projection.js";
 
 /** Colonnes lues pour une vue admin — partagées par la liste et la fiche. */
 const COMPANY_SELECT = {
@@ -385,6 +385,7 @@ function toView(company: CompanyRow, now: Date, ledger: WarningLedger): AdminCom
       company.parentCompany === null
         ? null
         : { id: company.parentCompany.id, enseigne: company.parentCompany.enseigne },
+    legalIdentityCarriedByParent: billingCarriedAt(company.parentCompany, company.follows, now),
     declaredVia: company.declaredVia,
     archivedAt: company.archivedAt?.toISOString() ?? null,
     piecesReached: dossierPieces({

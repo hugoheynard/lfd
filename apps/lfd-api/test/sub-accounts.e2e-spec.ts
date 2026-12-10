@@ -186,6 +186,12 @@ describe("Créer un sous-compte", () => {
   });
 });
 
+/** La ligne d'une société dans la liste du back-office. */
+async function listed(companyId: string): Promise<AdminCompanyView | undefined> {
+  const list = jsonBody<AdminCompanyView[]>(await admin().get("/admin/companies").expect(200));
+  return list.find((company) => company.id === companyId);
+}
+
 describe("Le chalet sans SIRET (sous-comptes §2.1 bis)", () => {
   it("s'active en suivant la facturation, puis cesser de la suivre ramène l'identité manquante", async () => {
     const groupe = await principal();
@@ -208,6 +214,9 @@ describe("Le chalet sans SIRET (sous-comptes §2.1 bis)", () => {
     expect((await ctx.prisma.company.findUniqueOrThrow({ where: { id: chalet } })).status).toBe(
       "active",
     );
+    // La liste dit « non concerné » pour son SIRET et son KBIS.
+    expect((await listed(chalet))?.legalIdentityCarriedByParent).toBe(true);
+    expect((await listed(groupe))?.legalIdentityCarriedByParent).toBe(false);
 
     await admin()
       .post(`/admin/companies/${chalet}/follows/stop`)
@@ -217,6 +226,7 @@ describe("Le chalet sans SIRET (sous-comptes §2.1 bis)", () => {
     const after = await fiche(chalet);
     expect(after.hierarchy.follows).toEqual([]);
     expect(after.gate.blocking).toEqual(expect.arrayContaining(["identite_legale", "detenteur"]));
+    expect((await listed(chalet))?.legalIdentityCarriedByParent).toBe(false);
   });
 
   it("refuse de suivre la facturation d'un principal en attente", async () => {
