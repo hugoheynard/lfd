@@ -20,6 +20,23 @@ export function kbisAgeNote(age: KbisAge): string | null {
   }
 }
 
+/**
+ * La même chose en court, pour la case de la liste où la largeur compte
+ * (décidé par Hugo le 2026-12-10) ; la phrase entière reste en infobulle.
+ */
+export function kbisAgeShortNote(age: KbisAge): string | null {
+  switch (age) {
+    case 'fresh':
+      return null;
+    case 'aging':
+      return '> 3 mois';
+    case 'stale':
+      return '> 1 an';
+    case 'undated':
+      return 'Non daté';
+  }
+}
+
 /** Le ton d'alerte d'un âge — `null` quand l'extrait est récent. */
 export function kbisAgeTone(age: KbisAge): 'warning' | 'alert' | null {
   if (age === 'fresh') {

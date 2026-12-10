@@ -1,0 +1,13 @@
+@if (carried()) {
+  <fold-icon
+    name="not-applicable"
+    class="sc-not-applicable"
+    aria-label="Non concerné : SIRET du compte principal"
+    title="Non concerné : SIRET du compte principal"
+    data-siret-not-applicable
+  />
+} @else if (value() !== '') {
+  <span class="sc-siret" data-siret>{{ value() }}</span>
+} @else {
+  <span class="sc-missing" aria-label="SIRET manquant" data-siret-missing>—</span>
+}

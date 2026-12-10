@@ -1,0 +1,25 @@
+<fold-panel-header title="À traiter" [subtitle]="subtitle()" />
+
+<fold-panel-body>
+  <ul class="cards">
+    @for (card of cards(); track card.key) {
+      <li class="card" [class]="'is-' + card.tone" data-warning-card>
+        <a class="card-link" [routerLink]="['/comptes-clients', card.companyId]" (click)="close()">
+          <span class="card-head">
+            <fold-icon name="alert" [size]="15" />
+            <span class="card-title">{{ card.title }}</span>
+          </span>
+          <span class="card-company">{{ card.companyName }}</span>
+          <span class="card-detail">{{ card.detail }}</span>
+          @if (card.age) {
+            <span class="card-age">{{ card.age }}</span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="close()">Fermer</button>
+</fold-panel-footer>

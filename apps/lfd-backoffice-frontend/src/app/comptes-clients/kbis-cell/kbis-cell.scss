@@ -21,3 +21,7 @@
   font-size: var(--fold-text-xs);
   color: var(--fold-color-text-secondary);
 }
+
+.not-applicable {
+  color: var(--fold-color-text-muted);
+}

@@ -1,4 +1,14 @@
-<fold-badge [variant]="badge().variant" [content]="badge().label" />
-@if (ageNote(); as note) {
-  <span class="age">{{ note }}</span>
+@if (carried()) {
+  <fold-icon
+    name="not-applicable"
+    class="not-applicable"
+    aria-label="Non concerné : KBIS du compte principal"
+    title="Non concerné : KBIS du compte principal"
+    data-kbis-not-applicable
+  />
+} @else {
+  <fold-badge [variant]="badge().variant" [content]="badge().label" />
+  @if (ageShort(); as note) {
+    <span class="age">{{ note }}</span>
+  }
 }

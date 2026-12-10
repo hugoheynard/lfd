@@ -1,0 +1,9 @@
+.sc-siret {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sc-not-applicable,
+.sc-missing {
+  color: var(--fold-color-text-muted);
+}

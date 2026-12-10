@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -25,14 +25,17 @@ import {
   type FoldTableColumn,
   type FoldTableEmpty,
   type FoldViewToggleOption,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { providePageHeader } from '../commercial/page-header.store';
 import { PendingAlertsService } from '../shared/alerts/pending-alerts.service';
 import { PortfolioBar } from './portfolio-bar/portfolio-bar';
-import { WarningsGallery } from './warnings-gallery/warnings-gallery';
+import { warningCards } from './warnings-gallery/warnings-gallery.model';
+import { WarningsPanel, type WarningsPanelData } from './warnings-panel/warnings-panel';
 import { SubAccountBadge } from './sub-account-badge/sub-account-badge';
 import { KbisCell } from './kbis-cell/kbis-cell';
+import { SiretCell } from '../shared/siret-cell/siret-cell';
 import { parisToday } from '../shared/paris-today';
 import { SelfSignupPipeline } from './self-signup-pipeline/self-signup-pipeline';
 import { PortfolioMetricsService } from './portfolio-metrics.service';
@@ -99,6 +102,9 @@ function isFilterValue(value: string): value is FilterValue {
   return (FILTER_ORDER as readonly string[]).includes(value);
 }
 
+/** Le paramètre d'adresse qui porte la recherche. */
+const SEARCH_PARAM = 'q';
+
 /**
  * Onglet **Comptes clients** (commercial) : la liste cross-tenant des sociétés,
  * lue depuis `GET /admin/companies`, présentée dans une **fold data-table**.
@@ -121,6 +127,7 @@ function isFilterValue(value: string): value is FilterValue {
     FoldDataTableComponent,
     FoldDataTableCellDirective,
     KbisCell,
+    SiretCell,
     FoldDataTableRowCardDirective,
     FoldElementTitleComponent,
     FoldSearchComponent,
@@ -128,7 +135,6 @@ function isFilterValue(value: string): value is FilterValue {
     FoldViewToggleComponent,
     FoldPaginatorComponent,
     PortfolioBar,
-    WarningsGallery,
     SubAccountBadge,
     SelfSignupPipeline,
     RouterLink,
@@ -157,10 +163,12 @@ export class ComptesClientsPage {
   );
 
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly service = inject(CompanyListStore);
   private readonly api = inject(AdminCompaniesService);
   private readonly alerts = inject(PendingAlertsService);
   private readonly portfolio = inject(PortfolioMetricsService);
+  private readonly panels = inject(FoldPanelHostService);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly companies = signal<readonly AdminCompany[]>([]);
@@ -177,8 +185,14 @@ export class ComptesClientsPage {
   protected readonly loadedAt = signal(new Date());
   protected readonly filter = signal<FilterValue>('all');
   protected readonly hierarchy = signal<HierarchyValue>('all');
-  /** Le terme cherché — société, SIRET, ou propriétaire de l'espace. */
-  protected readonly search = signal('');
+  /**
+   * Le terme cherché — société, SIRET, ou propriétaire de l'espace. Il vit
+   * aussi dans l'adresse (`?q=`, décidé par Hugo le 2026-12-10) : revenir d'une
+   * fiche, recharger ou partager le lien retrouve la même liste.
+   */
+  protected readonly search = signal(
+    this.route.snapshot.queryParamMap.get(SEARCH_PARAM)?.trim() ?? '',
+  );
   /**
    * Les alertes qui attendent, par société. Vide tant qu'on ne sait pas — et
    * vide aussi si la lecture échoue : la pastille est un **rappel**, pas la
@@ -203,7 +217,7 @@ export class ComptesClientsPage {
     { key: 'raisonSociale', label: 'Société' },
     { key: 'siret', label: 'SIRET', width: '11rem' },
     { key: 'status', label: 'Statut', width: '8rem' },
-    { key: 'kbis', label: 'KBIS', width: '9rem' },
+    { key: 'kbis', label: 'KBIS', width: '7rem' },
     { key: 'contact', label: 'Contact' },
     { key: 'owner', label: 'Espace client' },
     { key: 'createdAt', label: 'Créé le', width: '7rem', align: 'right' },
@@ -369,6 +383,22 @@ export class ComptesClientsPage {
    */
   protected readonly displayName = companyDisplayName;
 
+  /**
+   * Un sous-compte qui suit la facturation de son principal n'a ni SIRET ni
+   * KBIS à fournir (sous-comptes §2.1 bis) : ses deux cases disent « non
+   * concerné ».
+   */
+  /**
+   * Ce que dit la case « Espace client » sans propriétaire propre. Les membres
+   * du principal ont un rôle sur ses sous-comptes (sous-comptes, rôle
+   * effectif) : « Aucun » ferait croire à un site que personne n'atteint.
+   */
+  protected readonly ownerAbsence = (company: AdminCompany): string =>
+    company.parent === null ? 'Aucun' : 'Via le principal';
+
+  protected readonly legalIdentityCarried = (company: AdminCompany): boolean =>
+    company.legalIdentityCarriedByParent === true;
+
   /** Identité stable d'une ligne pour la data-table. */
   protected readonly rowKey = (company: AdminCompany): string => company.id;
 
@@ -462,10 +492,29 @@ export class ComptesClientsPage {
     }
   }
 
+  /** Ce qui appelle un geste — le compte du bouton « À traiter ». */
+  protected readonly warningCount = computed(
+    () => warningCards(this.companies(), this.loadedAt()).length,
+  );
+
+  /** Ouvre « À traiter » dans un panneau à droite. */
+  protected openWarnings(): void {
+    const data: WarningsPanelData = { companies: this.companies(), now: this.loadedAt() };
+    this.panels.open<WarningsPanelData>(WarningsPanel, { data });
+  }
+
   /** Chercher, c'est repartir du début : la page 3 d'un autre résultat n'a pas de sens. */
   protected onSearchChange(term: string): void {
     this.search.set(term);
     this.page.set(1);
+    // `replaceUrl` : une frappe n'est pas une étape de l'historique, « Retour »
+    // ramène à l'écran d'avant, pas à la lettre d'avant.
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [SEARCH_PARAM]: term.trim() === '' ? null : term },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected onPageSizeChange(size: number): void {

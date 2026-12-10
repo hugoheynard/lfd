@@ -10,13 +10,13 @@
    Le rembourrage HAUT et les gouttières sont partis avec le `<header>` : c'est
    `fold-page-layout` qui les porte désormais, et les redoubler écarterait la
    liste de la bande qui la coiffe. Reste ce qui lui est propre — le rythme
-   entre ses blocs, la respiration du bas, et la largeur de lecture. */
+   entre ses blocs et la respiration du bas. La page prend toute la largeur
+   disponible : la table a beaucoup de colonnes (décidé par Hugo le 2026-12-10). */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-xl);
   padding-bottom: var(--fold-space-2xl);
-  max-width: 78rem;
 }
 
 // La référence ouvre la fiche détail. Chiffres tabulaires : une colonne de
@@ -91,7 +91,6 @@
 /* Typographie des cellules — la data-table fold porte la grille, ces classes
    n'habillent que le contenu projeté dans chaque cellule. */
 .ref,
-.siret,
 .date {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -113,6 +112,13 @@
   display: block;
   color: var(--fold-color-text-muted);
   font-size: 0.82rem;
+}
+
+/* Un e-mail est un seul mot : sans coupure, sa longueur élargit la table au-delà
+   de l'écran, et la colonne Référence, figée, recouvre alors la Société. */
+.contact,
+.contact-email {
+  overflow-wrap: anywhere;
 }
 
 .contact {

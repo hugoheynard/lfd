@@ -1,46 +1,14 @@
-.gallery {
+/* Une colonne : le panneau se lit de haut en bas, la gravité au liseré. */
+.cards {
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-sm);
-}
-
-.gallery-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--fold-space-xs);
-
-  h2 {
-    margin: 0;
-    font-size: var(--fold-text-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--fold-color-text-muted);
-  }
-}
-
-.count {
-  font-size: var(--fold-text-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--fold-color-text-secondary);
-}
-
-/* La rangée : un seul axe, et le débordement se parcourt. `scroll-snap` cale
-   chaque carte sur le bord — sans lui, on s'arrête toujours au milieu d'une. */
-.strip {
-  display: flex;
-  gap: var(--fold-space-sm);
   margin: 0;
-  padding: 0 0 var(--fold-space-xs);
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
 }
 
 .card {
-  flex: 0 0 min(20rem, 78%);
-  scroll-snap-align: start;
   border: 1px solid var(--fold-color-border-subtle);
   border-radius: var(--fold-radius-md);
   background: var(--fold-color-surface-card);

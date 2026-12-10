@@ -64,6 +64,7 @@ async function setup(
   companies: readonly AdminCompany[] = COMPANIES,
   counts: Promise<Readonly<Record<string, number>>> = Promise.resolve({}),
   archived: readonly AdminCompany[] = [],
+  url = '/',
 ): Promise<ComptesClientsPage> {
   TestBed.configureTestingModule({
     providers: [
@@ -89,6 +90,7 @@ async function setup(
       },
     ],
   });
+  await TestBed.inject(Router).navigateByUrl(url);
   const page = TestBed.createComponent(ComptesClientsPage).componentInstance;
   await Promise.resolve();
   await Promise.resolve();
@@ -193,6 +195,32 @@ describe('ComptesClientsPage', () => {
     const page = await setup([...COMPANIES, sub('6'), sub('7')]);
     expect(page['subAccountsOf'](makeCompany('3', 'active'))).toBe(2);
     expect(page['subAccountsOf'](makeCompany('1', 'pending'))).toBe(0);
+  });
+
+  it('sans propriétaire propre, un sous-compte dit « Via le principal », un compte « Aucun »', async () => {
+    const page = await setup();
+    const sub: AdminCompany = {
+      ...makeCompany('6', 'active'),
+      parent: { id: '3', enseigne: 'Principal' },
+    };
+    expect(page['ownerAbsence'](sub)).toBe('Via le principal');
+    expect(page['ownerAbsence'](makeCompany('1', 'pending'))).toBe('Aucun');
+  });
+
+  it('la recherche s’écrit dans l’adresse (?q=), et s’en retire quand on vide le champ', async () => {
+    const page = await setup();
+    const router = TestBed.inject(Router);
+
+    page['onSearchChange']('chalet');
+    await vi.waitFor(() => expect(router.url).toContain('q=chalet'));
+
+    page['onSearchChange']('');
+    await vi.waitFor(() => expect(router.url).not.toContain('q='));
+  });
+
+  it('la recherche se relit depuis l’adresse en arrivant sur l’écran', async () => {
+    const page = await setup(COMPANIES, Promise.resolve({}), [], '/comptes-clients?q=bastille');
+    expect(page['search']()).toBe('bastille');
   });
 
   it('ignore une valeur de filtre inconnue', async () => {

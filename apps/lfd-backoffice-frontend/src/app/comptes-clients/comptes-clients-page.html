@@ -14,6 +14,20 @@
       <fold-badge variant="info" [content]="assistanceCount() + ' assistance'" />
     }
   }
+  <!-- Ce qui appelle un geste, en panneau : la table garde la hauteur
+       (décidé par Hugo le 2026-12-10). -->
+  @if (state() === 'ready' && warningCount() > 0) {
+    <button
+      foldButton
+      emphasis="outline"
+      intent="neutral"
+      icon="alert"
+      (click)="openWarnings()"
+      data-open-warnings
+    >
+      À traiter · {{ warningCount() }}
+    </button>
+  }
   <!-- Une PAGE, pas un tiroir : on ouvre un compte pendant un appel, on y
        revient, on le garde à l'écran — un tiroir se ferme au premier clic à
        côté et emporte la saisie. -->
@@ -32,12 +46,6 @@
 </ng-template>
 
 <section class="page">
-  @if (state() === 'ready') {
-    <!-- Ce qui appelle un geste, avant la liste : on ouvre cet écran pour
-         travailler, pas pour contempler 250 lignes. -->
-    <app-warnings-gallery [companies]="companies()" [now]="loadedAt()" />
-  }
-
   @if (state() === 'error') {
     <fold-empty-state tone="alert" title="Impossible de charger les comptes clients">
       <button foldButton (click)="load()">Réessayer</button>
@@ -74,6 +82,7 @@
         class="search"
         size="sm"
         placeholder="Société, SIRET, propriétaire de l’espace…"
+        [value]="search()"
         (searchChange)="onSearchChange($event)"
       />
     </div>
@@ -171,7 +180,7 @@
         </ng-template>
 
         <ng-template foldCell="siret" let-row>
-          <span class="siret">{{ row.siret }}</span>
+          <app-siret-cell [siret]="row.siret" [carried]="legalIdentityCarried(row)" />
         </ng-template>
 
         <ng-template foldCell="status" let-row>
@@ -185,7 +194,7 @@
         <!-- Absent, déposé ou certifié — et l'âge d'un extrait certifié, en
            fond de case ET en toutes lettres. -->
         <ng-template foldCell="kbis" let-row>
-          <app-kbis-cell [kbis]="row.kbis" [today]="today" />
+          <app-kbis-cell [kbis]="row.kbis" [today]="today" [carried]="legalIdentityCarried(row)" />
         </ng-template>
 
         <ng-template foldCell="contact" let-row>
@@ -201,7 +210,7 @@
           @if (ownerName(row); as name) {
             <span class="contact">{{ name }}</span>
           } @else {
-            <span class="owner-none">Aucun</span>
+            <span class="owner-none">{{ ownerAbsence(row) }}</span>
           }
         </ng-template>
 
