@@ -97,16 +97,18 @@
   white-space: nowrap;
 }
 
-/* `inline-flex` pour porter la pastille d'alertes à côté du nom ; l'enseigne,
-   elle, reste `block` et passe donc bien à la ligne. */
-.raison {
+/* Les pastilles (alertes, sous-comptes) sous les deux lignes du nom. */
+.raison-badges {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--fold-space-sm);
-  font-weight: 600;
 }
 
-.enseigne,
+.raison-badges:empty {
+  display: none;
+}
+
 .contact-email {
   display: block;
   color: var(--fold-color-text-muted);

@@ -130,45 +130,44 @@
         </ng-template>
 
         <ng-template foldCell="raisonSociale" let-row>
-          <span class="raison">
-            {{ displayName(row) }}
-            <!-- La pastille mène DIRECTEMENT à l'onglet Alertes : sans ça, la
+          <app-company-cell
+            [tradeName]="displayName(row)"
+            [legalName]="row.raisonSociale"
+            [companyId]="row.id"
+          >
+            <span class="raison-badges">
+              <!-- La pastille mène DIRECTEMENT à l'onglet Alertes : sans ça, la
                seule chose actionnable de la ligne demanderait deux clics et de
                savoir où regarder. -->
-            @if (pendingAlertsOf(row); as pending) {
-              <!-- 🔴 `stopPropagation` : fold n'exclut pas les contrôles internes
+              @if (pendingAlertsOf(row); as pending) {
+                <!-- 🔴 `stopPropagation` : fold n'exclut pas les contrôles internes
                  du clic de ligne (il ne le fait qu'au clavier). Sans ça, le clic
                  remonterait et la ligne ouvrirait la vue d'ensemble PAR-DESSUS
                  les alertes — la pastille deviendrait inatteignable. -->
-              <a
-                class="alert-pill"
-                [routerLink]="['/comptes-clients', row.id, 'alertes']"
-                [title]="pending + ' alerte' + (pending > 1 ? 's' : '') + ' en attente'"
-                (click)="$event.stopPropagation()"
-              >
-                <fold-badge variant="warning" [content]="pending + ' à voir'" />
-              </a>
-            }
-            <!-- Le principal, s'il y en a un : un sous-compte reste une ligne à
+                <a
+                  class="alert-pill"
+                  [routerLink]="['/comptes-clients', row.id, 'alertes']"
+                  [title]="pending + ' alerte' + (pending > 1 ? 's' : '') + ' en attente'"
+                  (click)="$event.stopPropagation()"
+                >
+                  <fold-badge variant="warning" [content]="pending + ' à voir'" />
+                </a>
+              }
+              <!-- Le principal, s'il y en a un : un sous-compte reste une ligne à
                part entière (R9), et ce badge mène à la fiche de son principal. -->
-            @if (row.parent; as parent) {
-              <app-sub-account-badge [parent]="parent" />
-            }
-            <!-- Un principal le dit, avec son nombre de sous-comptes. -->
-            @if (subAccountsOf(row); as count) {
-              <fold-badge
-                variant="info"
-                [content]="count + ' sous-compte' + (count > 1 ? 's' : '')"
-                data-sub-account-count
-              />
-            }
-          </span>
-          <!-- En second : la dénomination du greffe, quand elle diffère du nom
-             d'usage. Elle sert à retrouver un dossier, pas à reconnaître un
-             client. -->
-          @if (row.raisonSociale && row.raisonSociale !== displayName(row)) {
-            <span class="enseigne">{{ row.raisonSociale }}</span>
-          }
+              @if (row.parent; as parent) {
+                <app-sub-account-badge [parent]="parent" />
+              }
+              <!-- Un principal le dit, avec son nombre de sous-comptes. -->
+              @if (subAccountsOf(row); as count) {
+                <fold-badge
+                  variant="info"
+                  [content]="count + ' sous-compte' + (count > 1 ? 's' : '')"
+                  data-sub-account-count
+                />
+              }
+            </span>
+          </app-company-cell>
         </ng-template>
 
         <ng-template foldCell="siret" let-row>

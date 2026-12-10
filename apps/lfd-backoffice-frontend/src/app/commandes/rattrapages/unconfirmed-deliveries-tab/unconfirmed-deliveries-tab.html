@@ -90,12 +90,12 @@
           {{ of(row).order.orderNumber }}
         </fold-link>
       </ng-template>
-      <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la fiche »
-           en petit (décidé par Hugo le 2026-11-30). -->
       <ng-template foldCell="company" let-row>
-        <span class="udt-client">
-          <span class="udt-client-name" data-client-name>{{ of(row).clientName }}</span>
-          <span class="udt-client-legal" data-client-legal>{{ of(row).legalName }}</span>
+        <app-company-cell
+          [tradeName]="of(row).order.companyTradeName"
+          [legalName]="of(row).order.companyName"
+          [companyId]="of(row).order.companyId"
+        >
           @if (of(row).order.parentCompanyName; as parent) {
             <!-- Un sous-compte se rattache à son principal (Hugo, 2026-11-30). -->
             <fold-badge
@@ -104,14 +104,7 @@
               data-sub-account-of
             />
           }
-          <a
-            class="udt-client-sheet"
-            [routerLink]="['/comptes-clients', of(row).order.companyId]"
-            data-client-sheet
-          >
-            Voir la fiche
-          </a>
-        </span>
+        </app-company-cell>
       </ng-template>
       <ng-template foldCell="day" let-row>
         {{ of(row).day }}

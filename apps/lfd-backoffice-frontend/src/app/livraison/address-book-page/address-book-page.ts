@@ -1,3 +1,4 @@
+import { CompanyCell } from '../../shared/company-cell/company-cell';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { DeliveryAddressBookRow, DeliveryDayAddressOrder } from '@lfd/backoffice-contracts';
@@ -121,6 +122,7 @@ type AddressBookState =
   selector: 'app-address-book-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CompanyCell,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldDataTableCellDirective,

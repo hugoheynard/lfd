@@ -168,28 +168,15 @@
                      règlement (prélèvement et son mandat, ou virement) et « Voir
                      la fiche » en petit (décidé par Hugo le 2026-11-30). -->
                     <ng-template foldCell="payer" let-row>
-                      <div class="clt-payer">
-                        <span class="clt-name" data-client-name>{{
-                          of(row).group.payerTradeName ?? of(row).group.payerName
-                        }}</span>
-                        @if (of(row).group.payerTradeName) {
-                          <span class="clt-legal" data-client-legal>{{
-                            of(row).group.payerName
-                          }}</span>
+                      <app-company-cell
+                        [tradeName]="of(row).group.payerTradeName"
+                        [legalName]="of(row).group.payerName"
+                        [companyId]="of(row).group.payerCompanyId"
+                      >
+                        @if (of(row).qualifier; as qualifier) {
+                          <span class="clt-qualifier" data-client-settlement>{{ qualifier }}</span>
                         }
-                        <span class="clt-qualifier">
-                          @if (of(row).qualifier; as qualifier) {
-                            <span data-client-settlement>{{ qualifier }}</span> ·
-                          }
-                          <a
-                            class="clt-sheet"
-                            [routerLink]="['/comptes-clients', of(row).group.payerCompanyId]"
-                            (click)="$event.stopPropagation()"
-                            data-client-sheet
-                            >Voir la fiche</a
-                          >
-                        </span>
-                      </div>
+                      </app-company-cell>
                     </ng-template>
                     <ng-template foldCell="period" let-row>{{ of(row).period }}</ng-template>
                     <ng-template foldCell="orders" let-row>{{

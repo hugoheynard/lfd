@@ -1,0 +1,17 @@
+<span class="cc-names">
+  <span class="cc-name" data-client-name>{{ displayName() }}</span>
+  <span class="cc-legal" data-client-legal>{{ legalName() }}</span>
+  <ng-content />
+</span>
+@if (companyId(); as id) {
+  <a
+    class="cc-sheet"
+    [routerLink]="['/comptes-clients', id]"
+    [attr.aria-label]="sheetLabel()"
+    [attr.title]="sheetLabel()"
+    (click)="$event.stopPropagation()"
+    data-client-sheet
+  >
+    <fold-icon name="arrow-right" size="sm" />
+  </a>
+}

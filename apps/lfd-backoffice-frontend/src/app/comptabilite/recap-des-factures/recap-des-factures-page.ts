@@ -1,3 +1,4 @@
+import { CompanyCell } from '../../shared/company-cell/company-cell';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -107,6 +108,7 @@ const downloadSubject = (ids: readonly string[]): string => `download:${[...ids]
   selector: 'app-recap-des-factures-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CompanyCell,
     RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,

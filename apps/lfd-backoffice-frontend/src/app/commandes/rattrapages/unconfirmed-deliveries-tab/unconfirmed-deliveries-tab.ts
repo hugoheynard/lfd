@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { CompanyCell } from '../../../shared/company-cell/company-cell';
 import type { RecordHandoverBatchResult } from '@lfd/contracts';
 import type { UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import {
@@ -137,7 +137,7 @@ interface UnconfirmedRow {
   selector: 'app-unconfirmed-deliveries-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    CompanyCell,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -454,7 +454,7 @@ function sortRows(rows: readonly UnconfirmedRow[], sort: FoldTableSort): readonl
 /**
  * Les trois lignes du client, toujours (décidé par Hugo le 2026-11-30) :
  * l'enseigne en gras — la raison sociale quand il n'y en a pas —, puis la
- * raison sociale, puis « Voir la fiche ».
+ * raison sociale, puis la flèche vers la fiche (`app-company-cell`).
  */
 function clientOf(order: UnconfirmedDeliveryView): {
   readonly clientName: string;

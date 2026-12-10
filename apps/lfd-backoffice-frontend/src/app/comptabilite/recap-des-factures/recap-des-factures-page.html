@@ -95,12 +95,7 @@
           </ng-template>
           <ng-template foldCell="issued" let-row>{{ day(of(row).issuedOn) }}</ng-template>
           <ng-template foldCell="client" let-row>
-            <span class="two-lines">
-              <strong>{{ of(row).clientName ?? of(row).legalName }}</strong>
-              @if (of(row).clientName !== null) {
-                <span class="secondary">{{ of(row).legalName }}</span>
-              }
-            </span>
+            <app-company-cell [tradeName]="of(row).clientName" [legalName]="of(row).legalName" />
           </ng-template>
           <ng-template foldCell="invoice" let-row>
             <span class="invoice-ref">

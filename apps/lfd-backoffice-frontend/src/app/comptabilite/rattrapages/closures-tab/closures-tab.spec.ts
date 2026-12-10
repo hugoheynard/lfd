@@ -416,11 +416,11 @@ describe('ClosuresTab', () => {
     expect(page.querySelector('[data-closures-no-match]')).not.toBeNull();
   });
 
-  it('sans enseigne, la raison sociale seule, en gras', async () => {
+  it('sans enseigne, toujours deux lignes : la raison sociale en gras, puis dessous', async () => {
     const { page } = await render({ views: [viewOf([upcoming()])] });
 
     expect(page.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Café des Arts');
-    expect(page.querySelector('[data-client-legal]')).toBeNull();
+    expect(page.querySelector('[data-client-legal]')?.textContent?.trim()).toBe('Café des Arts');
   });
 
   it('une clôture passée retenue passe en tête, marquée « retenue », avec sa date limite', async () => {

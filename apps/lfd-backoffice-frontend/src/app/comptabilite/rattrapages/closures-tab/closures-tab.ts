@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { CompanyCell } from '../../../shared/company-cell/company-cell';
 import { addDays, type LegalEntityView } from '@lfd/contracts';
 import {
   POINTAGE_MAX_CLOSURES,
@@ -241,7 +241,7 @@ interface ClosureCard {
     OrderAdjustmentGestures,
     PointageCalendar,
     PointageHoldCard,
-    RouterLink,
+    CompanyCell,
   ],
   templateUrl: './closures-tab.html',
   styleUrl: './closures-tab.scss',

@@ -1,3 +1,4 @@
+import { CompanyCell } from '../shared/company-cell/company-cell';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -114,6 +115,7 @@ function isFilterValue(value: string): value is FilterValue {
   selector: 'app-comptes-clients-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CompanyCell,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldDataTableComponent,

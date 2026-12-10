@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
@@ -61,6 +62,7 @@ async function boot(canReadProcedure = true): Promise<{
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       provideHttpClient(),
       provideHttpClientTesting(),
       {
@@ -140,18 +142,22 @@ describe('AddressBookPage', () => {
     http.verify();
   });
 
-  it('met l’enseigne en gras, la raison sociale dessous, et la raison sociale seule à défaut', async () => {
+  it('met l’enseigne en gras, la raison sociale dessous, et la raison sociale deux fois à défaut', async () => {
     const { fixture, element, http } = await boot();
     http.expectOne(URL).flush(VIEW);
     await settle(fixture);
 
     const [withTrade, without] = Array.from(element.querySelectorAll('[data-customer]'));
-    expect(withTrade?.querySelector('strong')?.textContent?.trim()).toBe('Hôtel du Parc');
-    expect(withTrade?.querySelector('[data-legal-name]')?.textContent?.trim()).toBe(
+    expect(withTrade?.querySelector('[data-client-name]')?.textContent?.trim()).toBe(
+      'Hôtel du Parc',
+    );
+    expect(withTrade?.querySelector('[data-client-legal]')?.textContent?.trim()).toBe(
       'Hôtel du Parc SAS',
     );
-    expect(without?.querySelector('[data-trade-name]')).toBeNull();
-    expect(without?.querySelector('strong')?.textContent?.trim()).toBe('Café Bastille');
+    expect(without?.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Café Bastille');
+    expect(without?.querySelector('[data-client-legal]')?.textContent?.trim()).toBe(
+      'Café Bastille',
+    );
   });
 
   it('dit l’échec et relit au « Réessayer »', async () => {
