@@ -156,7 +156,7 @@ export const TEAM_SPECIMENS: Pick<
       payerLabel: COMPANY,
       applicationLabel: "La Folie Coffee",
       settledLabel: `Paiement libre — ${SPECIMEN_MARK}`,
-      screenPath: "/comptabilite/liens-de-paiement",
+      screenPath: "/finance/liens-de-paiement",
       linkCreatedOn: "mardi 13 octobre à 10:00",
       linkCreatedAutomatically: false,
       linkAuthorName: PERSON,

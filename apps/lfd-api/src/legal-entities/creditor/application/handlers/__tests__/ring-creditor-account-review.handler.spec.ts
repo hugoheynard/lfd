@@ -83,7 +83,7 @@ describe("RingCreditorAccountReview", () => {
       expect(notices).toEqual([
         expect.objectContaining({
           kind,
-          link: "/comptabilite/entites-juridiques/le1",
+          link: "/finance/entites-juridiques/le1",
           idempotencyKey: `notification:${kind}:pending_1`,
           occurredAt: AT,
           audience: "b2b_accounting:read",

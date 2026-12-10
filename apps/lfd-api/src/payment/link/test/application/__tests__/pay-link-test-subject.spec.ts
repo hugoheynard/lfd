@@ -94,7 +94,7 @@ describe("l'essai, sujet de l'encaissement", () => {
     const w = await seeded();
     expect(await w.settlement.describe()).toEqual({
       label: "ESSAI — lien de paiement de 1 €",
-      link: "/comptabilite/lien-de-paiement-d-essai",
+      link: "/finance/lien-de-paiement-d-essai",
     });
     expect(await w.settlement.claim()).toBeNull();
     expect(await w.settlement.referencesSince()).toEqual([]);
@@ -156,7 +156,7 @@ describe("l'issue du remboursement d'un essai", () => {
     expect(w.notifier.notices).toMatchObject([
       {
         kind: "pay_link_test.refund_failed",
-        link: "/comptabilite/lien-de-paiement-d-essai",
+        link: "/finance/lien-de-paiement-d-essai",
         idempotencyKey: "notification:pay_link_test.refund_failed:plt_1:rf_1",
       },
     ]);

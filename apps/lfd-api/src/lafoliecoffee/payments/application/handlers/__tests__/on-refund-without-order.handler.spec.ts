@@ -68,7 +68,7 @@ describe("OnRefundWithoutOrder", () => {
     expect(notifier.notices).toEqual([
       expect.objectContaining({
         kind: "payment_refund.unmatched",
-        link: "/comptabilite/liens-de-paiement",
+        link: "/finance/liens-de-paiement",
         idempotencyKey: "notification:payment_refund.unmatched:re_libre",
       }) as StaffNotice,
     ]);

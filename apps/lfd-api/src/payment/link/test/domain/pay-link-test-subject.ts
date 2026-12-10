@@ -21,7 +21,7 @@ export const PAY_LINK_TEST_PAYER_LABEL = "Essai du paiement par lien";
 export const PAY_LINK_TEST_DESCRIPTION = "ESSAI — lien de paiement de 1 €";
 
 /** L'écran du back-office qui liste les essais. */
-export const PAY_LINK_TEST_SCREEN = "/comptabilite/lien-de-paiement-d-essai";
+export const PAY_LINK_TEST_SCREEN = "/finance/lien-de-paiement-d-essai";
 
 /** L'essai, tel que le canal le passe : un sujet. */
 export function payLinkTestSubject(testId: string): CardSubject {

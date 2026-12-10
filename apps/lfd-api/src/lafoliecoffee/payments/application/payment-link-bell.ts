@@ -6,7 +6,7 @@ import type { PaymentLink } from "../domain/entities/payment-link.js";
 import { PaymentLinkCompanyReader } from "../domain/ports/payment-link-company.reader.js";
 
 /** Où l'équipe ouvre les liens libres. */
-export const PAYMENT_LINKS_SCREEN = "/comptabilite/liens-de-paiement";
+export const PAYMENT_LINKS_SCREEN = "/finance/liens-de-paiement";
 
 /** Comment une cloche désigne la demande de paiement libre qui a sonné. */
 export interface RingingPaymentLink {

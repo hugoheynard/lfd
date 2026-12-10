@@ -13,9 +13,7 @@ import {
 } from "../../../../platform/outbox/durable-handler.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { StaffNotifier } from "../../../../staff/notifications/domain/ports/staff-notifier.js";
-
-/** Où l'équipe ouvre les liens libres. */
-const PAYMENT_LINKS_SCREEN = "/comptabilite/liens-de-paiement";
+import { PAYMENT_LINKS_SCREEN } from "../payment-link-bell.js";
 
 /** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */
 export const ON_REFUND_WITHOUT_ORDER = "b2b.payments.refund-without-order";

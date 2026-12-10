@@ -55,7 +55,7 @@ export class RingCreditorAccountReview implements IEventHandler<CreditorAccountR
           kind: bell.kind,
           subject: bell.subject,
           body: bell.body,
-          link: `/comptabilite/entites-juridiques/${event.entity.id}`,
+          link: `/finance/entites-juridiques/${event.entity.id}`,
           idempotencyKey: `notification:${bell.kind}:${event.pending.id}`,
           occurredAt: event.at,
           audience: staffPermission("b2b_accounting", "read"),

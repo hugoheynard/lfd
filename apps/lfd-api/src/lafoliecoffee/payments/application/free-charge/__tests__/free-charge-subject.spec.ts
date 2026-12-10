@@ -137,7 +137,7 @@ describe("FreeChargeSettlement — les dix membres", () => {
     const { settlement } = await scene();
     expect(await settlement.describe(SUBJECT)).toEqual({
       label: "Régularisation — Régularisation août",
-      link: "/comptabilite/liens-de-paiement",
+      link: "/finance/liens-de-paiement",
     });
     await expect(settlement.lockSubject(SUBJECT)).resolves.toBeUndefined();
     await expect(

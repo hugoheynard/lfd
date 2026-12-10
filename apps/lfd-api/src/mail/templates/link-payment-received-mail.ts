@@ -21,7 +21,7 @@ export interface LinkPaymentReceivedMailData {
   readonly applicationLabel: string;
   /** Ce que le paiement règle, tel que le sujet le décrit. */
   readonly settledLabel: string;
-  /** Le chemin de l'écran du back-office qui ouvre le sujet (« /comptabilite/… »). */
+  /** Le chemin de l'écran du back-office qui ouvre le sujet (« /finance/… »). */
   readonly screenPath: string;
   /** La création du lien, déjà mise en forme (heure de Paris). */
   readonly linkCreatedOn: string;
