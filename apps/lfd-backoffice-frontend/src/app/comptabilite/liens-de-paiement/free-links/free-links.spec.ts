@@ -72,7 +72,11 @@ class FakeApi {
 
 async function render(
   api: FakeApi,
-  permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'b2b_accounting:write'],
+  permissions: readonly StaffPermission[] = [
+    'b2b_accounting:read',
+    'b2b_accounting:write',
+    'b2b_companies:read',
+  ],
   opened: unknown[] = [],
 ): Promise<ComponentFixture<FreeLinks>> {
   TestBed.configureTestingModule({
@@ -185,6 +189,13 @@ describe('FreeLinks', () => {
     expect(buttons(fixture, 'Enregistrer le plafond')).toHaveLength(0);
     // Copier reste offert sans droit d'écriture, pour le seul lien qui a une URL.
     expect(buttons(fixture, 'Copier le lien')).toHaveLength(1);
+  });
+
+  it('sans lecture des comptes clients, « Nouveau lien » ne s’offre pas', async () => {
+    const fixture = await render(new FakeApi(), ['company_finance:read', 'company_finance:write']);
+
+    expect(buttons(fixture, 'Nouveau lien')).toHaveLength(0);
+    expect(buttons(fixture, 'Annuler')).toHaveLength(1);
   });
 
   it('« Annuler » confirme, écrit, puis relit la liste', async () => {

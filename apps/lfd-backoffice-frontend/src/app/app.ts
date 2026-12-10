@@ -56,6 +56,7 @@ import { groupRailItems, WorkspaceRailStore } from './shared/workspace-rail/work
 import { WorkspaceCatalogue, isExploitationUrl } from './shared/workspace-rail/workspaces';
 import { publishAppHeaderBottom } from './shared/viewport/app-header-bottom';
 import { UserMenu } from './shared/user-menu/user-menu';
+import { FINANCE_GATE, financeSpaceEntry } from './shared/app-spaces/finance-entry';
 import { AppSpaceStore } from './shared/app-spaces/app-space.store';
 import { AppSpaceSwitcher } from './shared/app-space-switcher/app-space-switcher';
 
@@ -516,11 +517,24 @@ export class App {
   );
 
   /**
-   * L'atterrissage Finance : ses vues s'ouvrent sous `b2b_accounting:read`
-   * (la garde de `/finance`) ; sans lui, l'Admin seule.
+   * La **Comptabilité de la société** (espace Finance) : `company_finance` OU
+   * `b2b_accounting`, la garde de `/finance`. Chaque vue garde ensuite le droit
+   * exact des routes d'API qu'elle lit (`FINANCE_VIEWS`).
+   */
+  protected readonly canSeeFinance = computed(() =>
+    FINANCE_GATE.some((permission) => this.permissions.can(permission)),
+  );
+
+  /**
+   * L'atterrissage Finance : la première vue Finance ouverte, derrière la
+   * garde de `/finance` ; sinon l'Admin seule (`financeSpaceEntry`).
    */
   private readonly financeEntry = computed(() =>
-    this.canSeeAccounting() ? '/finance' : this.canSeeAdmin() ? '/admin' : null,
+    financeSpaceEntry(
+      (permission) => this.permissions.can(permission),
+      this.financeViews(),
+      this.canSeeAdmin(),
+    ),
   );
 
   /**

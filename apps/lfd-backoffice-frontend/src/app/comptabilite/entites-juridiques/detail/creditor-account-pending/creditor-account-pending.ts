@@ -46,6 +46,9 @@ export class CreditorAccountPending {
   private readonly api = inject(LegalEntitiesService);
   private readonly permissions = inject(PermissionsStore);
 
+  /** Confirmer ou annuler s'écrit sur `admin/accounting/legal-entities` : `b2b_accounting:write` seul. */
+  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
+
   readonly entityId = input.required<string>();
   readonly pending = input.required<PendingCreditorAccountView>();
   readonly busy = input(false);

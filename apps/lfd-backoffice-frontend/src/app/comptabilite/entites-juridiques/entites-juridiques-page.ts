@@ -23,6 +23,7 @@ import { LegalEntityRecordsService } from '../legal-entity-records.service';
 import { legalEntityStateLabel, legalEntityStateVariant } from '../legal-entity-state';
 import { DeclarePanel } from './declare-panel/declare-panel';
 import { GestureIntents } from '../../shared/gesture-intents';
+import { PermissionsStore } from '../../auth/permissions.store';
 
 /**
  * **Comptabilité › Entités juridiques** — la liste de qui encaisse.
@@ -72,6 +73,14 @@ export class EntitesJuridiquesPage {
   private readonly router = inject(Router);
   private readonly panels = inject(FoldPanelHostService);
   private readonly toasts = inject(FoldToastService);
+  private readonly permissions = inject(PermissionsStore);
+
+  /**
+   * Les gestes de la liste partent sur `admin/accounting/legal-entities`, qui
+   * n'accepte que `b2b_accounting:write` : `company_finance` ouvre la lecture
+   * (`admin/legal-entities`), pas encore ces écritures.
+   */
+  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
 
   protected readonly entities = signal<readonly LegalEntityRecordView[]>([]);
   protected readonly loading = signal(true);

@@ -44,7 +44,10 @@ function boot(
   TestBed.configureTestingModule({
     imports: [CreditorAccountPending],
     providers: [
-      { provide: PermissionsStore, useValue: { identity: () => ({ id: me }) } },
+      {
+        provide: PermissionsStore,
+        useValue: { identity: () => ({ id: me }), can: () => true },
+      },
       {
         provide: LegalEntitiesService,
         useValue: {

@@ -1,0 +1,8 @@
+// Les cartes en grille : une colonne étroite sur mobile, plusieurs dès que la
+// largeur le permet. Le `gap` porte l'espacement.
+.fd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--fold-page-gap);
+  align-items: start;
+}

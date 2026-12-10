@@ -120,7 +120,20 @@ export class FreeLinks {
   protected readonly savingCap = signal(false);
   protected readonly capError = signal<string | null>(null);
 
-  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
+  /** Le contrôleur accepte l'une OU l'autre ressource (`@AdminSurface` à liste). */
+  protected readonly canWrite = computed(
+    () =>
+      this.permissions.can('company_finance:write') || this.permissions.can('b2b_accounting:write'),
+  );
+
+  /**
+   * Créer un lien demande aussi de choisir la société, donc de lire les
+   * comptes clients (`admin/companies`, `b2b_companies:read`) : sans ce droit,
+   * le panneau ne pourrait que refuser.
+   */
+  protected readonly canCreate = computed(
+    () => this.canWrite() && this.permissions.can('b2b_companies:read'),
+  );
 
   protected readonly columns = computed<readonly FoldTableColumn[]>(() =>
     this.canWrite() ? [...BASE_COLUMNS, { key: 'actions', label: '' }] : BASE_COLUMNS,

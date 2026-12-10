@@ -1,0 +1,97 @@
+<fold-page-layout title="Tableau de bord" separator>
+  <p description>
+    Ce qui attend un geste dans la société&nbsp;: les entités qui ne peuvent pas encore encaisser,
+    les comptes créanciers à revoir, les factures à déposer sur Chorus Pro et les paiements en
+    attente.
+  </p>
+
+  <!-- Les lectures secondaires tombées seules : le reste de la page demeure. -->
+  @for (message of partialErrors(); track message) {
+    <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+  }
+
+  @if (loading()) {
+    <fold-loading message="Lecture du tableau de bord…" />
+  } @else if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Tableau de bord illisible" [subtitle]="message">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else {
+    <!-- Une grille : chaque carte répond à sa propre question, et le `gap`
+         porte l'espacement — aucune carte ne pose sa marge. -->
+    <div class="fd-cards">
+      @for (entity of activeEntities(); track entity.id) {
+        <fold-card>
+          <fold-element-title
+            variant="title"
+            [title]="entity.name"
+            [subtitle]="'SIREN ' + entity.siren"
+          >
+            <a
+              titleAction
+              foldButton
+              size="sm"
+              emphasis="outline"
+              [routerLink]="['/finance/entites-juridiques', entity.id]"
+            >
+              Ouvrir la fiche
+            </a>
+          </fold-element-title>
+
+          <fold-field-list>
+            <fold-field label="Encaissement">
+              <fold-badge [content]="stateLabel(entity)" [variant]="stateVariant(entity)" />
+            </fold-field>
+            <fold-field label="Compte créancier">
+              @if (entity.pendingCreditorAccount !== null) {
+                <fold-badge content="Modification à revoir" variant="warning" />
+              } @else {
+                Rien en attente
+              }
+            </fold-field>
+            @let pending = toDepositFor(entity);
+            <fold-field label="Chorus Pro" [empty]="pending === null">
+              @if (pending === 0) {
+                Aucune facture à déposer
+              } @else if (pending !== null) {
+                <a routerLink="/finance/chorus-pro" data-chorus-link>
+                  {{ pending }} {{ pending === 1 ? 'facture' : 'factures' }} à déposer
+                </a>
+              }
+            </fold-field>
+          </fold-field-list>
+        </fold-card>
+      } @empty {
+        <fold-empty-state
+          icon="company"
+          title="Aucune entité en service"
+          subtitle="Rien ne peut être facturé ni encaissé tant qu'aucune entité n'est déclarée."
+        >
+          <a foldButton routerLink="/finance/entites-juridiques">Entités juridiques</a>
+        </fold-empty-state>
+      }
+
+      @if (pendingPayments(); as pending) {
+        <fold-card>
+          <fold-element-title variant="title" title="Liens de paiement">
+            <a
+              titleAction
+              foldButton
+              size="sm"
+              emphasis="outline"
+              routerLink="/finance/liens-de-paiement"
+            >
+              Ouvrir
+            </a>
+          </fold-element-title>
+          <fold-field-list>
+            <fold-field label="Liens ouverts">{{ pending.openLinks }}</fold-field>
+            <fold-field label="Commandes à régler par carte">{{
+              pending.ordersAwaiting
+            }}</fold-field>
+          </fold-field-list>
+        </fold-card>
+      }
+    </div>
+  }
+</fold-page-layout>

@@ -956,19 +956,29 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
 /**
  * Les vues de l'**espace Finance** — la société : qui émet, ce qui est émis,
  * et comment on se fait régler. Mêmes droits que leurs routes
- * (`finance/finance.routes.ts`) ; venues de la Comptabilité, dont les
- * anciennes adresses redirigent ici.
+ * (`finance/finance.routes.ts`), donc que les routes d'API qu'elles lisent :
+ * `company_finance` OU `b2b_accounting` là où tout est Finance seul
+ * (`plan-espace-lfd-et-espace-lfc.md`, § 2.10).
  */
 export const FINANCE_VIEWS: readonly WorkspaceView[] = [
+  {
+    // L'atterrissage de `/finance` : ce qui attend un geste, entité par entité.
+    key: 'tableau-de-bord',
+    label: 'Tableau de bord',
+    link: '/finance/tableau-de-bord',
+    icon: 'dashboard',
+    needsAny: ['company_finance:read', 'b2b_accounting:read'],
+  },
   {
     key: 'entites-juridiques',
     label: 'Entités juridiques',
     link: '/finance/entites-juridiques',
     icon: 'company',
-    needs: 'b2b_accounting:read',
+    needsAny: ['company_finance:read', 'b2b_accounting:read'],
   },
   {
-    // Les pièces émises d'un mois, toutes sociétés, et leur PDF.
+    // Les pièces émises d'un mois, toutes sociétés, et leur PDF. Ses routes
+    // sont partagées avec La Folie Coffee : `b2b_accounting` seul.
     key: 'recap-des-factures',
     label: 'Récap des factures',
     link: '/finance/recap-des-factures',
@@ -981,14 +991,14 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     label: 'Chorus Pro',
     link: '/finance/chorus-pro',
     icon: 'receipt',
-    needs: 'b2b_accounting:read',
+    needsAny: ['company_finance:read', 'b2b_accounting:read'],
   },
   {
     key: 'liens-de-paiement',
     label: 'Liens de paiement',
     link: '/finance/liens-de-paiement',
     icon: 'credit-card',
-    needs: 'b2b_accounting:read',
+    needsAny: ['company_finance:read', 'b2b_accounting:read'],
   },
   {
     // Son propre droit : `pay_link_test` (doc `payment/les-liens-de-paiement.md`, § 4 bis).

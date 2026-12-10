@@ -106,13 +106,16 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/dossier-de-facturation': null,
   'comptabilite/planche-des-documents': null,
 
-  // FINANCE — la société (plan-espace-lfd-et-espace-lfc.md, § 2.9) : les mêmes
-  // écrans et les mêmes gardes que sous `/comptabilite`, d'où ils viennent.
-  finance: 'b2b_accounting:read',
+  // FINANCE — la société (plan-espace-lfd-et-espace-lfc.md, § 2.10) : chaque
+  // écran exige ce qu'exigent ses routes d'API. `company_finance` OU
+  // `b2b_accounting` à l'entrée ; le récap et la fiche d'une facture lisent des
+  // routes partagées avec La Folie Coffee, `b2b_accounting` seul.
+  finance: { anyOf: ['company_finance:read', 'b2b_accounting:read'] },
+  'finance/tableau-de-bord': null,
   'finance/entites-juridiques': null,
   'finance/entites-juridiques/:id': null,
-  'finance/recap-des-factures': null,
-  'finance/factures/:id': null,
+  'finance/recap-des-factures': 'b2b_accounting:read',
+  'finance/factures/:id': 'b2b_accounting:read',
   'finance/chorus-pro': null,
   'finance/liens-de-paiement': null,
   // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.

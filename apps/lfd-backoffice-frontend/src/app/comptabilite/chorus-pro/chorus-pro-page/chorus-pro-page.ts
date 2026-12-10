@@ -112,7 +112,11 @@ export class ChorusProPage {
   protected readonly downloading = signal<string | null>(null);
   protected readonly tab = signal<ChorusQueue>('to-deposit');
 
-  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
+  /** Le contrôleur accepte l'une OU l'autre ressource (`@AdminSurface` à liste). */
+  protected readonly canWrite = computed(
+    () =>
+      this.permissions.can('company_finance:write') || this.permissions.can('b2b_accounting:write'),
+  );
   protected readonly tabs = computed<readonly FoldTabItem<ChorusQueue>[]>(() => [
     { key: 'to-deposit', label: 'À déposer', badge: this.toDeposit().length },
     { key: 'deposited', label: 'Déposées', badge: this.deposited().length },

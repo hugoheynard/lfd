@@ -5,6 +5,7 @@ import { FoldInputComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { LegalEntitiesService } from '../../../legal-entities.service';
+import { PermissionsStore } from '../../../../auth/permissions.store';
 import { CreditorAccountCard } from './creditor-account-card';
 
 /**
@@ -95,6 +96,7 @@ interface Wire {
 function boot(
   row: LegalEntityView,
   fail = false,
+  writable = true,
 ): {
   fixture: ComponentFixture<CreditorAccountCard>;
   wire: Wire;
@@ -104,6 +106,13 @@ function boot(
   TestBed.configureTestingModule({
     imports: [CreditorAccountCard],
     providers: [
+      {
+        provide: PermissionsStore,
+        useValue: {
+          can: (permission: string) => writable && permission === 'b2b_accounting:write',
+          identity: () => ({ id: 's-me' }),
+        },
+      },
       {
         provide: LegalEntitiesService,
         useValue: {
@@ -280,5 +289,14 @@ describe('CreditorAccountCard', () => {
 
     expect(field(fixture, 'IBAN').value()).toBe('FR1420041010050500013M02606');
     expect(field(fixture, 'BIC').value()).toBe('AUTREBIC');
+  });
+
+  it('sans `b2b_accounting:write`, montre le compte sans offrir de le changer', () => {
+    const { fixture } = boot(entity({ creditorAccountLast4: '2606' }), false, false);
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('•••• 2606');
+    expect(fixture.debugElement.queryAll(By.directive(FoldInputComponent))).toHaveLength(0);
+    expect(host.querySelector('button')).toBeNull();
   });
 });

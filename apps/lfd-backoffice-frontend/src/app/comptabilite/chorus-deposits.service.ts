@@ -15,8 +15,8 @@ export type ChorusQueue = 'to-deposit' | 'deposited';
 
 /**
  * **Le dépôt sur Chorus Pro, à la main** (plan
- * `plan-clients-publics-chorus.md`, § 6 quinquies). Lire : `b2b_accounting:read` ;
- * noter un geste : `b2b_accounting:write`. Les trois gestes sont idempotents
+ * `plan-clients-publics-chorus.md`, § 6 quinquies). Lire : `company_finance:read`
+ * ou `b2b_accounting:read` ; noter un geste : `:write` sur l'une ou l'autre. Les trois gestes sont idempotents
  * côté serveur (l'agrégat refuse un second dépôt ou rejet) : pas de clé
  * d'intention.
  */

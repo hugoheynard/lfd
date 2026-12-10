@@ -97,24 +97,26 @@
           <fold-field label="Capital social">{{ euros(entity.shareCapitalCents) }}</fold-field>
         </fold-field-list>
 
-        <!-- Le geste part au clic, comme l'ICS : \`foldButton\` rend un
-             \`type="button"\`, qui n'envoie pas de formulaire. -->
-        <div class="ej-row">
-          <fold-input
-            label="Numéro de TVA intracommunautaire"
-            placeholder="FR00123456789"
-            [value]="vatDraft() ?? entity.vatNumber"
-            (valueChange)="vatDraft.set($event)"
-          />
-          <button
-            foldButton
-            emphasis="outline"
-            [disabled]="busy() || (vatDraft() ?? entity.vatNumber).trim() === entity.vatNumber"
-            (click)="saveVat(entity)"
-          >
-            Enregistrer la TVA
-          </button>
-        </div>
+        @if (canWrite()) {
+          <!-- Le geste part au clic, comme l'ICS : \`foldButton\` rend un
+               \`type="button"\`, qui n'envoie pas de formulaire. -->
+          <div class="ej-row">
+            <fold-input
+              label="Numéro de TVA intracommunautaire"
+              placeholder="FR00123456789"
+              [value]="vatDraft() ?? entity.vatNumber"
+              (valueChange)="vatDraft.set($event)"
+            />
+            <button
+              foldButton
+              emphasis="outline"
+              [disabled]="busy() || (vatDraft() ?? entity.vatNumber).trim() === entity.vatNumber"
+              (click)="saveVat(entity)"
+            >
+              Enregistrer la TVA
+            </button>
+          </div>
+        }
       </fold-page-section>
     </fold-card>
 
@@ -136,24 +138,28 @@
             Attribué par la Banque de France via la banque, souvent plusieurs semaines après la
             déclaration. <strong>Une seule saisie</strong>&nbsp;: il ne pourra plus changer.
           </p>
-          <div class="ej-row">
-            <fold-input
-              label="ICS"
-              hideLabel
-              placeholder="FR72ZZZ123456"
-              [value]="icsDraft()"
-              (valueChange)="icsDraft.set($event)"
-            />
-            <!-- Une confirmation en ligne, comme partout ailleurs dans ce
-               back-office : le geste est sans retour, et il n'y a rien à
-               défaire ensuite. -->
-            <fold-inline-confirm
-              [labels]="{ confirm: 'Attribuer définitivement' }"
-              (confirmed)="assignIcs(entity)"
-            >
-              <button foldButton [disabled]="icsDraft().trim() === '' || busy()">Attribuer</button>
-            </fold-inline-confirm>
-          </div>
+          @if (canWrite()) {
+            <div class="ej-row">
+              <fold-input
+                label="ICS"
+                hideLabel
+                placeholder="FR72ZZZ123456"
+                [value]="icsDraft()"
+                (valueChange)="icsDraft.set($event)"
+              />
+              <!-- Une confirmation en ligne, comme partout ailleurs dans ce
+                 back-office : le geste est sans retour, et il n'y a rien à
+                 défaire ensuite. -->
+              <fold-inline-confirm
+                [labels]="{ confirm: 'Attribuer définitivement' }"
+                (confirmed)="assignIcs(entity)"
+              >
+                <button foldButton [disabled]="icsDraft().trim() === '' || busy()">
+                  Attribuer
+                </button>
+              </fold-inline-confirm>
+            </div>
+          }
         }
       </fold-page-section>
     </fold-card>
@@ -172,72 +178,76 @@
          c'est justement ce qu'il faut quand l'entité est la dernière en
          service. La confirmation est donc projetée, avec le même
          `fold-inline-confirm intent="danger"` que la zone ouvre elle-même. -->
-    @if (entity.archivedAt === null) {
-      <fold-danger-zone appearance="section" title="Archiver cette entité">
-        <p class="ej-said">
-          Archiver n'efface rien&nbsp;: l'entité reste lisible pour les documents qui la citent, et
-          les mandats déjà signés gardent leur valeur. Elle cesse simplement d'émettre&nbsp;— plus
-          aucune facture, plus aucun lot de prélèvement ne partira sous son nom.
-        </p>
-
-        @if (entity.isLastActive) {
-          <!-- Le serveur refuse en 409. Le bouton reste VISIBLE mais inactif :
-               le faire disparaître cacherait où vit le geste, et la sortie est
-               écrite juste à côté plutôt que découverte après un refus. -->
-          <fold-callout appearance="inset" variant="warning">
-            <strong>C'est la seule entité en service.</strong> L'archiver laisserait la comptabilité
-            sans émetteur&nbsp;: plus rien ne pourrait être facturé ni prélevé. Déclarez d'abord
-            celle qui la remplace&nbsp;; l'archivage s'ouvrira ensuite.
-          </fold-callout>
-        }
-
-        <div class="ej-row">
-          <fold-inline-confirm
-            intent="danger"
-            confirmIcon="archive"
-            message="Archiver cette entité ? Elle cessera d'émettre immédiatement."
-            [labels]="{ confirm: 'Archiver' }"
-            (confirmed)="setArchived(entity, true)"
-          >
-            <button
-              foldButton
-              intent="danger"
-              icon="archive"
-              [disabled]="entity.isLastActive || busy()"
-            >
-              Archiver l'entité
-            </button>
-          </fold-inline-confirm>
+    <!-- Archiver et remettre en service sont des gestes : sans le droit
+         d'écrire, la section n'a rien à offrir. -->
+    @if (canWrite()) {
+      @if (entity.archivedAt === null) {
+        <fold-danger-zone appearance="section" title="Archiver cette entité">
+          <p class="ej-said">
+            Archiver n'efface rien&nbsp;: l'entité reste lisible pour les documents qui la citent,
+            et les mandats déjà signés gardent leur valeur. Elle cesse simplement d'émettre&nbsp;—
+            plus aucune facture, plus aucun lot de prélèvement ne partira sous son nom.
+          </p>
 
           @if (entity.isLastActive) {
-            <button foldButton emphasis="outline" [loading]="busy()" (click)="declare()">
-              Déclarer une entité
-            </button>
+            <!-- Le serveur refuse en 409. Le bouton reste VISIBLE mais inactif :
+                 le faire disparaître cacherait où vit le geste, et la sortie est
+                 écrite juste à côté plutôt que découverte après un refus. -->
+            <fold-callout appearance="inset" variant="warning">
+              <strong>C'est la seule entité en service.</strong> L'archiver laisserait la
+              comptabilité sans émetteur&nbsp;: plus rien ne pourrait être facturé ni prélevé.
+              Déclarez d'abord celle qui la remplace&nbsp;; l'archivage s'ouvrira ensuite.
+            </fold-callout>
           }
-        </div>
-      </fold-danger-zone>
-    } @else {
-      <fold-card>
-        <fold-page-section title="Mise en service">
-          <p class="ej-said">
-            La remettre en service ne fait qu'AJOUTER un émetteur&nbsp;: rien de ce qui a été émis
-            ne change, et son ICS comme ses mandats sont ceux qu'elle avait.
-          </p>
-          <!-- `intent="primary"` EXPLICITE, parce que le défaut de
-               `fold-inline-confirm` est `danger` : sans cette ligne, la
-               confirmation sortait rouge pour un geste qui ne fait qu'ajouter un
-               émetteur. Un rouge posé sur ce qui ne détruit rien use le rouge —
-               et c'est celui de l'archivage, deux cartes plus haut, qui perd de
-               sa force (vérifié le 2026-09-10 dans `fold-ng.d.ts`). -->
-          <fold-inline-confirm
-            intent="primary"
-            [labels]="{ confirm: 'Remettre en service' }"
-            (confirmed)="setArchived(entity, false)"
-          >
-            <button foldButton emphasis="outline" [disabled]="busy()">Remettre en service</button>
-          </fold-inline-confirm>
-        </fold-page-section>
-      </fold-card>
+
+          <div class="ej-row">
+            <fold-inline-confirm
+              intent="danger"
+              confirmIcon="archive"
+              message="Archiver cette entité ? Elle cessera d'émettre immédiatement."
+              [labels]="{ confirm: 'Archiver' }"
+              (confirmed)="setArchived(entity, true)"
+            >
+              <button
+                foldButton
+                intent="danger"
+                icon="archive"
+                [disabled]="entity.isLastActive || busy()"
+              >
+                Archiver l'entité
+              </button>
+            </fold-inline-confirm>
+
+            @if (entity.isLastActive) {
+              <button foldButton emphasis="outline" [loading]="busy()" (click)="declare()">
+                Déclarer une entité
+              </button>
+            }
+          </div>
+        </fold-danger-zone>
+      } @else {
+        <fold-card>
+          <fold-page-section title="Mise en service">
+            <p class="ej-said">
+              La remettre en service ne fait qu'AJOUTER un émetteur&nbsp;: rien de ce qui a été émis
+              ne change, et son ICS comme ses mandats sont ceux qu'elle avait.
+            </p>
+            <!-- `intent="primary"` EXPLICITE, parce que le défaut de
+                 `fold-inline-confirm` est `danger` : sans cette ligne, la
+                 confirmation sortait rouge pour un geste qui ne fait qu'ajouter un
+                 émetteur. Un rouge posé sur ce qui ne détruit rien use le rouge —
+                 et c'est celui de l'archivage, deux cartes plus haut, qui perd de
+                 sa force (vérifié le 2026-09-10 dans `fold-ng.d.ts`). -->
+            <fold-inline-confirm
+              intent="primary"
+              [labels]="{ confirm: 'Remettre en service' }"
+              (confirmed)="setArchived(entity, false)"
+            >
+              <button foldButton emphasis="outline" [disabled]="busy()">Remettre en service</button>
+            </fold-inline-confirm>
+          </fold-page-section>
+        </fold-card>
+      }
     }
   }
 </fold-page-layout>

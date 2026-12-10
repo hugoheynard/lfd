@@ -8,7 +8,7 @@
   <!-- Le bouton n'est ici QUE s'il y a déjà quelque chose à lire. Sur une liste
        vide, il est projeté dans l'empty state, où il est le seul geste possible
        et se lit sous la phrase qui l'explique. -->
-  @if (!empty()) {
+  @if (!empty() && canWrite()) {
     <button pageActions foldButton [loading]="busy()" (click)="declare()">
       Déclarer une entité
     </button>
@@ -38,7 +38,9 @@
       title="Aucune entité déclarée"
       subtitle="Tant qu'aucune personne morale n'est déclarée, rien ne peut être facturé ni prélevé : un document a besoin d'un émetteur."
     >
-      <button foldButton [loading]="busy()" (click)="declare()">Déclarer une entité</button>
+      @if (canWrite()) {
+        <button foldButton [loading]="busy()" (click)="declare()">Déclarer une entité</button>
+      }
     </fold-empty-state>
   } @else {
     <fold-card>

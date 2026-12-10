@@ -57,6 +57,9 @@ const LANDINGS: readonly {
   { permission: 'mail_templates:read', path: '/emails' },
   { permission: 'media_library:read', path: '/mediatheque' },
   { permission: 'exports:read', path: '/export-des-ventes' },
+  // Finance (plan-espace-lfd-et-espace-lfc.md, § 2.10) : qui ne tient que
+  // `company_finance` atterrit sur son tableau de bord.
+  { permission: 'company_finance:read', path: '/finance' },
 ];
 
 /**

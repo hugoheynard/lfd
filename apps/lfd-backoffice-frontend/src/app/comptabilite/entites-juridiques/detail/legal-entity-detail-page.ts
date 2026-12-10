@@ -128,6 +128,13 @@ export class LegalEntityDetailPage {
   protected readonly canSeeCollection = computed(() => this.permissions.can('b2b_accounting:read'));
 
   /**
+   * Les gestes de la fiche partent sur `admin/accounting/legal-entities`, qui
+   * n'accepte que `b2b_accounting:write` : `company_finance` ouvre la lecture
+   * (`admin/legal-entities`), pas encore ces écritures.
+   */
+  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
+
+  /**
    * L'état affiché à côté du titre — la MÊME formulation que la colonne « État »
    * de la liste, parce qu'elle vient du même endroit.
    */

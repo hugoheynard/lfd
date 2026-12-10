@@ -46,87 +46,89 @@
       />
     }
 
-    <!-- 🔴 L'IBAN est toujours vide à l'ouverture, même quand un compte
-       existe : il ne revient d'aucune route, et ne se vide qu'après un succès. Tout le reste se réaffiche —
-       rien de cela n'est un secret, et le relire est justement ce qu'on
-       veut avant d'imprimer un mandat. -->
-    <div class="ca-row">
-      <fold-input
-        label="Titulaire du compte"
-        placeholder="Crazeativity"
-        [disabled]="entity().creditorIdentityFrozen"
-        [value]="holderDraft()"
-        (valueChange)="edit(holderDraft, $event)"
-      />
-    </div>
-    <div class="ca-row">
-      <fold-input
-        label="Adresse"
-        placeholder="Route de la Balme"
-        [disabled]="entity().creditorIdentityFrozen"
-        [value]="line1Draft()"
-        (valueChange)="edit(line1Draft, $event)"
-      />
-      <fold-input
-        label="Complément"
-        placeholder="Bâtiment, étage…"
-        [disabled]="entity().creditorIdentityFrozen"
-        [value]="line2Draft()"
-        (valueChange)="edit(line2Draft, $event)"
-      />
-    </div>
-    <div class="ca-row">
-      <fold-input
-        label="Code postal"
-        placeholder="73150"
-        [disabled]="entity().creditorIdentityFrozen"
-        [value]="postalCodeDraft()"
-        (valueChange)="edit(postalCodeDraft, $event)"
-      />
-      <fold-input
-        label="Ville"
-        placeholder="Val d’Isère"
-        [disabled]="entity().creditorIdentityFrozen"
-        [value]="cityDraft()"
-        (valueChange)="edit(cityDraft, $event)"
-      />
-      <fold-input
-        label="Pays"
-        placeholder="FR"
-        [disabled]="entity().creditorIdentityFrozen"
-        [value]="countryDraft()"
-        (valueChange)="edit(countryDraft, $event)"
-      />
-    </div>
-    <div class="ca-row">
-      <fold-input
-        label="IBAN"
-        placeholder="FR14 2004 1010 0505 0001 3M02 606"
-        hint="Saisi une fois. Il ne sera plus jamais réaffiché."
-        [value]="ibanDraft()"
-        (valueChange)="edit(ibanDraft, $event)"
-      />
-      <fold-input
-        label="BIC"
-        placeholder="CEPAFRPP751"
-        hint="Sur le même RIB que l'IBAN."
-        [value]="bicDraft()"
-        (valueChange)="edit(bicDraft, $event)"
-      />
-    </div>
-    <div class="ca-row">
-      <button foldButton [disabled]="!accountComplete() || busy()" (click)="save()">
-        {{ proposing() ? 'Proposer la modification' : 'Enregistrer' }}
-      </button>
-    </div>
-    <p class="ca-said">
-      Le RIB se recopie <strong>en entier</strong>&nbsp;: un compte à moitié saisi ne se
-      découvrirait qu'au rejet du lot, cinq jours après l'envoi.
-      @if (proposing()) {
-        Ce compte s'imprime sur les factures comme le compte à payer&nbsp;: une modification n'est
-        prise qu'après la confirmation d'un autre membre de la comptabilité, qui ressaisit l'IBAN
-        depuis le RIB de la banque.
-      }
-    </p>
+    @if (canWrite()) {
+      <!-- 🔴 L'IBAN est toujours vide à l'ouverture, même quand un compte
+         existe : il ne revient d'aucune route, et ne se vide qu'après un succès. Tout le reste se réaffiche —
+         rien de cela n'est un secret, et le relire est justement ce qu'on
+         veut avant d'imprimer un mandat. -->
+      <div class="ca-row">
+        <fold-input
+          label="Titulaire du compte"
+          placeholder="Crazeativity"
+          [disabled]="entity().creditorIdentityFrozen"
+          [value]="holderDraft()"
+          (valueChange)="edit(holderDraft, $event)"
+        />
+      </div>
+      <div class="ca-row">
+        <fold-input
+          label="Adresse"
+          placeholder="Route de la Balme"
+          [disabled]="entity().creditorIdentityFrozen"
+          [value]="line1Draft()"
+          (valueChange)="edit(line1Draft, $event)"
+        />
+        <fold-input
+          label="Complément"
+          placeholder="Bâtiment, étage…"
+          [disabled]="entity().creditorIdentityFrozen"
+          [value]="line2Draft()"
+          (valueChange)="edit(line2Draft, $event)"
+        />
+      </div>
+      <div class="ca-row">
+        <fold-input
+          label="Code postal"
+          placeholder="73150"
+          [disabled]="entity().creditorIdentityFrozen"
+          [value]="postalCodeDraft()"
+          (valueChange)="edit(postalCodeDraft, $event)"
+        />
+        <fold-input
+          label="Ville"
+          placeholder="Val d’Isère"
+          [disabled]="entity().creditorIdentityFrozen"
+          [value]="cityDraft()"
+          (valueChange)="edit(cityDraft, $event)"
+        />
+        <fold-input
+          label="Pays"
+          placeholder="FR"
+          [disabled]="entity().creditorIdentityFrozen"
+          [value]="countryDraft()"
+          (valueChange)="edit(countryDraft, $event)"
+        />
+      </div>
+      <div class="ca-row">
+        <fold-input
+          label="IBAN"
+          placeholder="FR14 2004 1010 0505 0001 3M02 606"
+          hint="Saisi une fois. Il ne sera plus jamais réaffiché."
+          [value]="ibanDraft()"
+          (valueChange)="edit(ibanDraft, $event)"
+        />
+        <fold-input
+          label="BIC"
+          placeholder="CEPAFRPP751"
+          hint="Sur le même RIB que l'IBAN."
+          [value]="bicDraft()"
+          (valueChange)="edit(bicDraft, $event)"
+        />
+      </div>
+      <div class="ca-row">
+        <button foldButton [disabled]="!accountComplete() || busy()" (click)="save()">
+          {{ proposing() ? 'Proposer la modification' : 'Enregistrer' }}
+        </button>
+      </div>
+      <p class="ca-said">
+        Le RIB se recopie <strong>en entier</strong>&nbsp;: un compte à moitié saisi ne se
+        découvrirait qu'au rejet du lot, cinq jours après l'envoi.
+        @if (proposing()) {
+          Ce compte s'imprime sur les factures comme le compte à payer&nbsp;: une modification n'est
+          prise qu'après la confirmation d'un autre membre de la comptabilité, qui ressaisit l'IBAN
+          depuis le RIB de la banque.
+        }
+      </p>
+    }
   </div>
 </fold-page-section>

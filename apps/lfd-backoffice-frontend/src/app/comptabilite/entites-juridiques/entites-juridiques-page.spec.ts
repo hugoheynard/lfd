@@ -6,6 +6,7 @@ import type { LegalEntityView } from '@lfd/contracts';
 
 import { LegalEntitiesService } from '../legal-entities.service';
 import { LegalEntityRecordsService } from '../legal-entity-records.service';
+import { PermissionsStore } from '../../auth/permissions.store';
 import { EntitesJuridiquesPage } from './entites-juridiques-page';
 
 /**
@@ -103,12 +104,22 @@ class FakeLegalEntities {
   }
 }
 
-async function render(api: FakeLegalEntities): Promise<ComponentFixture<EntitesJuridiquesPage>> {
+async function render(
+  api: FakeLegalEntities,
+  writable = true,
+): Promise<ComponentFixture<EntitesJuridiquesPage>> {
   TestBed.configureTestingModule({
     imports: [EntitesJuridiquesPage],
     providers: [
       { provide: LegalEntitiesService, useValue: api },
       { provide: LegalEntityRecordsService, useValue: api },
+      // Déclarer s'écrit sur `admin/accounting/legal-entities` : `b2b_accounting:write`.
+      {
+        provide: PermissionsStore,
+        useValue: {
+          can: (permission: string) => writable && permission === 'b2b_accounting:write',
+        },
+      },
       provideRouter([]),
     ],
   });
@@ -219,5 +230,16 @@ describe('EntitesJuridiquesPage', () => {
 
     expect(host.querySelector('[pageActions]')?.textContent).toContain('Déclarer une entité');
     expect(text(fixture)).not.toContain('Aucune entité déclarée');
+  });
+
+  it('sans `b2b_accounting:write` (company_finance seul), aucun geste de déclaration', async () => {
+    const empty = new FakeLegalEntities();
+    empty.rows = [];
+    const host = (await render(empty, false)).nativeElement as HTMLElement;
+    expect(host.querySelectorAll('button')).toHaveLength(0);
+
+    TestBed.resetTestingModule();
+    const listed = (await render(new FakeLegalEntities(), false)).nativeElement as HTMLElement;
+    expect(listed.querySelector('[pageActions]')).toBeNull();
   });
 });

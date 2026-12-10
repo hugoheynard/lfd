@@ -17,6 +17,7 @@ import {
   FoldPageSectionComponent,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../../../auth/permissions.store';
 import { LegalEntitiesService } from '../../../legal-entities.service';
 import { CreditorAccountPending } from '../creditor-account-pending/creditor-account-pending';
 
@@ -55,6 +56,10 @@ import { CreditorAccountPending } from '../creditor-account-pending/creditor-acc
 })
 export class CreditorAccountCard {
   private readonly api = inject(LegalEntitiesService);
+  private readonly permissions = inject(PermissionsStore);
+
+  /** Le compte s'écrit sur `admin/accounting/legal-entities` : `b2b_accounting:write` seul. */
+  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
 
   readonly entity = input.required<LegalEntityRecordView>();
   readonly busy = input(false);

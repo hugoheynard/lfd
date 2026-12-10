@@ -637,7 +637,7 @@
       <!-- L'ESPACE FINANCE — la société : sa comptabilité, et son personnel
            (l'Admin, décidé par Hugo le 2026-12-10). -->
       @if (space() === 'finance') {
-        @if (canSeeAccounting()) {
+        @if (canSeeFinance()) {
           <!-- COMPTABILITÉ de la société : ses entités, ses factures, Chorus
              Pro, ses liens de paiement. -->
           <a
@@ -1452,7 +1452,7 @@
         }
       }
       @if (space() === 'finance') {
-        @if (canSeeAccounting()) {
+        @if (canSeeFinance()) {
           <fold-nav-group icon="receipt" label="Comptabilité" [entryCountLabel]="entriesLabel">
             @for (view of financeViews(); track view.key) {
               <a

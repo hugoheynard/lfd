@@ -1,25 +1,36 @@
 import { type Routes } from '@angular/router';
 
-import { permissionGuard } from '../auth/permission.guard';
+import { anyPermissionGuard, permissionGuard } from '../auth/permission.guard';
 
 /**
  * Les routes de l'**espace Finance** — la société : ses entités, ses factures,
  * Chorus Pro, ses liens de paiement.
  *
- * Mêmes écrans et mêmes gardes que sous `/comptabilite`, d'où ils viennent
- * (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.9) :
- * `b2b_accounting:read` à l'entrée, `pay_link_test:read` en plus sur l'essai.
- * Les anciennes adresses redirigent (`legacy-finance.redirect.ts`).
+ * Chaque écran exige exactement ce qu'exigent les routes d'API qu'il lit
+ * (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.10) :
+ * `company_finance:read` OU `b2b_accounting:read` à l'entrée — le tableau de
+ * bord, les entités, Chorus Pro et les liens de paiement ne lisent que des
+ * contrôleurs Finance seuls ; `b2b_accounting:read` seul sur le récap et la
+ * fiche d'une facture, dont les routes sont partagées avec La Folie Coffee ;
+ * `pay_link_test:read` en plus sur l'essai. Les anciennes adresses redirigent
+ * (`legacy-finance.redirect.ts`).
  */
 export const financeRoutes: Routes = [
   {
     path: 'finance',
-    canActivate: [permissionGuard('b2b_accounting:read')],
+    canActivate: [anyPermissionGuard('company_finance:read', 'b2b_accounting:read')],
     title: 'Finance — LFC B2B admin',
     loadComponent: () => import('./finance-page/finance-page').then((m) => m.FinancePage),
     children: [
-      // Les entités juridiques, jusqu'au tableau de bord Finance (L4).
-      { path: '', pathMatch: 'full', redirectTo: 'entites-juridiques' },
+      { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
+      {
+        path: 'tableau-de-bord',
+        title: 'Tableau de bord Finance — LFC B2B admin',
+        loadComponent: () =>
+          import('./finance-dashboard-page/finance-dashboard-page').then(
+            (m) => m.FinanceDashboardPage,
+          ),
+      },
       {
         path: 'entites-juridiques',
         title: 'Entités juridiques — LFC B2B admin',
@@ -40,6 +51,8 @@ export const financeRoutes: Routes = [
       },
       {
         path: 'recap-des-factures',
+        // Routes d'API partagées avec La Folie Coffee : `b2b_accounting` seul.
+        canActivate: [permissionGuard('b2b_accounting:read')],
         title: 'Récap des factures — LFC B2B admin',
         loadComponent: () =>
           import('../comptabilite/recap-des-factures/recap-des-factures-page').then(
@@ -48,6 +61,8 @@ export const financeRoutes: Routes = [
       },
       {
         path: 'factures/:id',
+        // Routes d'API partagées avec La Folie Coffee : `b2b_accounting` seul.
+        canActivate: [permissionGuard('b2b_accounting:read')],
         title: 'Facture — LFC B2B admin',
         loadComponent: () =>
           import('../comptabilite/facture-emise/facture-emise-page').then(
