@@ -68,7 +68,7 @@ export function declarationLabel(state: 'unpaid' | 'paid'): string {
   return state === 'unpaid' ? 'Déclarée impayée' : 'Déclarée payée';
 }
 
-/** La clé de regroupement d'un cycle ; les pièces sans cycle se groupent sous « sans cycle ». */
+/** La clé de regroupement d'un lot de prélèvement ; les pièces sans lot se groupent sous « — ». */
 export const NO_CYCLE = '—';
 export function cycleKey(row: InvoiceRecapRowView): string {
   return row.cycle?.code ?? NO_CYCLE;

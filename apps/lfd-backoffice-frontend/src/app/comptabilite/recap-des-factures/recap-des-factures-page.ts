@@ -76,7 +76,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'period', label: 'Période facturée' },
   { key: 'means', label: 'Moyen de paiement' },
   { key: 'unpaid', label: 'État' },
-  { key: 'cycle', label: 'Cycle de prélèvement' },
+  { key: 'cycle', label: 'Lot de prélèvement' },
 ];
 
 /** Au-delà de tant de mois d'affilée sans pièce, la liste s'arrête : rien n'a été émis avant. */
@@ -98,7 +98,7 @@ const downloadSubject = (ids: readonly string[]): string => `download:${[...ids]
  * mois en cours, puis le précédent à chaque « Charger plus » ou quand le bas
  * de la liste paraît, et filtre les mois chargés — période, moyen, état,
  * client, gardés dans l'adresse — le client (enseigne, puis raison sociale), la période,
- * le TTC, le moyen de paiement, l'impayé, le cycle de prélèvement et le PDF.
+ * le TTC, le moyen de paiement, l'impayé, le lot de prélèvement et le PDF.
  *
  * Le règlement est OPTIMISTE : payée sauf signal contraire. Le staff déclare
  * une pièce impayée, puis de nouveau payée ; chaque geste s'inscrit au
@@ -220,12 +220,12 @@ export class RecapDesFacturesPage {
   });
   protected readonly canLoadMore = computed(() => this.endReason() === null);
   protected readonly oldestLoaded = computed(() => this.months().at(-1)?.month ?? null);
-  /** Les cycles des pièces affichées, dans l'ordre d'apparition — la sélection par cycle. */
+  /** Les lots de prélèvement des pièces affichées, dans l'ordre d'apparition — la sélection par lot. */
   protected readonly cycleOptions = computed(() => [
     { value: 'all', label: 'Toutes les factures au PDF produit' },
     ...[...new Set(this.rows().map((row) => cycleKey(row)))].map((cycle) => ({
       value: cycle,
-      label: cycle === NO_CYCLE ? 'Sans cycle de prélèvement' : `Cycle ${cycle}`,
+      label: cycle === NO_CYCLE ? 'Sans lot de prélèvement' : `Lot ${cycle}`,
     })),
     { value: 'none', label: 'Aucune' },
   ]);
@@ -316,7 +316,7 @@ export class RecapDesFacturesPage {
     });
   }
 
-  /** Coche les pièces affichées d'un cycle (ou toutes, ou aucune) parmi celles qui se cochent. */
+  /** Coche les pièces affichées d'un lot de prélèvement (ou toutes, ou aucune) parmi celles qui se cochent. */
   protected selectCycle(choice: string): void {
     const pool = this.selectable();
     if (choice === 'none') {
