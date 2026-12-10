@@ -240,9 +240,14 @@ Les lots 1, 2 et 4 ferment le cas réel ; 3 le rend lisible.
 
 **Écarts du bâti (2026-12-10).**
 
-- Le formulaire de création d'un site n'a pas de champ de contact : un site
-  neuf n'est jamais joignable, et le déclencheur de création ne s'allume pas
-  seul. Le cas réel se ferme au contact que l'équipe saisit ensuite.
+- Le formulaire de création d'un site porte un bloc « Contact du site »
+  facultatif (décidé par Hugo le 2026-12-10) : e-mail et téléphone, exigés
+  ensemble dès que le bloc est entamé, prénom et nom facultatifs. Rempli, il
+  devient le contact principal du site (`contact` de
+  `createSubAccountPayloadSchema`, validé par `ContactDetails`) : un site qui
+  suit `billing` d'un principal actif est alors joignable et s'active à sa
+  création. Sans lui, le site naît en attente et s'active au contact que
+  l'équipe saisit ensuite.
 - La règle « peut régler au compte » (`accountStanding`, `settlingStatusOf`,
   `creditStandingOf`) vit dans `src/lafoliecoffee/shared/account-settlement/`,
   lue par `orders` et par la fiche servie à la boutique : une seule règle, et

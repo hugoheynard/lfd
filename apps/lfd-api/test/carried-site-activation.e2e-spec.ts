@@ -178,6 +178,31 @@ describe("un site porté par son principal actif", () => {
     expect(activated?.carriedBy).toEqual({ id: parent, name: "Purple Ski" });
   });
 
+  it("créé avec un e-mail et un téléphone, naît actif, porté", async () => {
+    const parent = await principal();
+
+    const response = await admin()
+      .post(`/admin/companies/${parent}/sub-accounts`)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        enseigne: "Matcha",
+        follows: ["billing"],
+        contact: { email: "reception@matcha.test", phone: "06 11 22 33 44" },
+      })
+      .expect(201);
+    const matcha = jsonBody<CreatedIdResponse>(response).id;
+
+    const row = await ctx.prisma.company.findUniqueOrThrow({
+      where: { id: matcha },
+      select: { status: true, activationMode: true, contactEmail: true },
+    });
+    expect(row).toEqual({
+      status: "active",
+      activationMode: "carried",
+      contactEmail: "reception@matcha.test",
+    });
+  });
+
   it("sans numéro, reste en attente : la boutique ne propose pas le compte, la passation le refuse", async () => {
     const parent = await principal();
     const matcha = await site(parent);

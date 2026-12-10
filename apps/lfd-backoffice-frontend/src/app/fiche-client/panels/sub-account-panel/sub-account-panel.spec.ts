@@ -80,6 +80,17 @@ function name(fixture: ComponentFixture<SubAccountPanel>, value: string): void {
   fixture.detectChanges();
 }
 
+function typeInto(fixture: ComponentFixture<SubAccountPanel>, field: string, value: string): void {
+  const input = fixture.debugElement
+    .queryAll(By.directive(FoldInputComponent))
+    .find(
+      (element) =>
+        element.nativeElement instanceof HTMLElement && element.nativeElement.hasAttribute(field),
+    );
+  (input?.componentInstance as FoldInputComponent).value.set(value);
+  fixture.detectChanges();
+}
+
 function submitButton(fixture: ComponentFixture<SubAccountPanel>): HTMLButtonElement {
   const buttons = host(fixture).querySelectorAll<HTMLButtonElement>('fold-panel-footer button');
   return buttons.item(buttons.length - 1);
@@ -175,5 +186,52 @@ describe('SubAccountPanel', () => {
 
     expect(wire.keys).toHaveLength(2);
     expect(wire.keys[0]).toBe(wire.keys[1]);
+  });
+
+  it('le contact du site part quand e-mail et téléphone sont saisis', async () => {
+    const { fixture, wire } = boot();
+    choose(fixture, 'site');
+    name(fixture, 'Chalet des Cimes');
+    expect(host(fixture).querySelector('[data-contact]')?.textContent).toContain(
+      's’active dès sa création',
+    );
+    typeInto(fixture, 'data-contact-email', ' reception@cimes.fr ');
+    typeInto(fixture, 'data-contact-phone', '06 11 22 33 44');
+    typeInto(fixture, 'data-contact-first-name', 'Paul');
+    submitButton(fixture).click();
+    await settle(fixture);
+
+    expect(wire.sent[0]?.contact).toEqual({
+      email: 'reception@cimes.fr',
+      phone: '06 11 22 33 44',
+      firstName: 'Paul',
+      lastName: '',
+    });
+  });
+
+  it('un contact entamé exige l’e-mail ET le téléphone', () => {
+    const { fixture } = boot();
+    choose(fixture, 'site');
+    name(fixture, 'Chalet des Cimes');
+    typeInto(fixture, 'data-contact-phone', '06 11 22 33 44');
+
+    expect(host(fixture).querySelector('[data-issue]')?.textContent).toContain('e-mail');
+    expect(submitButton(fixture).disabled).toBe(true);
+
+    typeInto(fixture, 'data-contact-phone', '');
+    typeInto(fixture, 'data-contact-email', 'reception@cimes.fr');
+    expect(host(fixture).querySelector('[data-issue]')?.textContent).toContain('téléphone');
+    expect(submitButton(fixture).disabled).toBe(true);
+  });
+
+  it('sans contact, rien ne part : ni le prénom seul', async () => {
+    const { fixture, wire } = boot();
+    choose(fixture, 'site');
+    name(fixture, 'Chalet des Cimes');
+    typeInto(fixture, 'data-contact-first-name', 'Paul');
+    submitButton(fixture).click();
+    await settle(fixture);
+
+    expect(wire.sent[0]?.contact).toBeUndefined();
   });
 });

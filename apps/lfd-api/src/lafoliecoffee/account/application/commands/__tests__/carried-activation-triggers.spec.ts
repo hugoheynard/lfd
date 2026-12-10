@@ -11,6 +11,7 @@ import {
   chaletCompany,
   principalCompany,
 } from "../../../domain/entities/__tests__/company-hierarchy-fixtures.js";
+import { InvalidEmailError } from "../../../domain/errors/account-errors.js";
 import { ContactDetails } from "../../../domain/value-objects/contact-details.js";
 import { CompanyContactBook } from "../../services/company-contact-book.service.js";
 import { CarriedSitesCascade } from "../../services/carried-sites-cascade.js";
@@ -117,8 +118,14 @@ function world(input: {
 }
 type World = ReturnType<typeof world>;
 
-function payload(follows: CreateSubAccountPayload["follows"]): CreateSubAccountPayload {
+type SiteContact = CreateSubAccountPayload["contact"];
+
+function payload(
+  follows: CreateSubAccountPayload["follows"],
+  contact?: SiteContact,
+): CreateSubAccountPayload {
   return {
+    ...(contact === undefined ? {} : { contact }),
     raisonSociale: "",
     enseigne: "Chalet Edelweiss",
     formeJuridique: "",
@@ -129,7 +136,11 @@ function payload(follows: CreateSubAccountPayload["follows"]): CreateSubAccountP
   };
 }
 
-function createSubAccount(w: World, follows: CreateSubAccountPayload["follows"]): Promise<string> {
+function createSubAccount(
+  w: World,
+  follows: CreateSubAccountPayload["follows"],
+  contact?: SiteContact,
+): Promise<string> {
   return new CreateSubAccountHandler(
     w.companies,
     new InMemoryAddresses(),
@@ -144,7 +155,9 @@ function createSubAccount(w: World, follows: CreateSubAccountPayload["follows"])
     STAFF,
     new KnownInHousePayers(),
     w.activation,
-  ).execute(new CreateSubAccountCommand("groupe", payload(follows), false, "staff_1", "k-1"));
+  ).execute(
+    new CreateSubAccountCommand("groupe", payload(follows, contact), false, "staff_1", "k-1"),
+  );
 }
 
 function statusOf(w: World, id: string): Promise<string | undefined> {
@@ -180,6 +193,46 @@ describe("Créer un site", () => {
 
     expect(await statusOf(w, "sub_new")).toBe("pending");
     expect(w.events.factTypes()).not.toContain("company.activated");
+  });
+
+  it("avec un contact saisi : il devient le contact principal du site", async () => {
+    const w = world({});
+
+    await createSubAccount(w, ["billing"], {
+      email: "paul@chalet.fr",
+      phone: "06 00 00 00 00",
+      firstName: "Paul",
+      lastName: "",
+    });
+
+    const site = await w.companies.load("sub_new");
+    expect(site?.toPersistence().contact).toMatchObject({
+      firstName: "Paul",
+      email: "paul@chalet.fr",
+      phone: "06 00 00 00 00",
+    });
+  });
+
+  it("sans contact saisi : le site n'a pas de contact principal", async () => {
+    const w = world({});
+
+    await createSubAccount(w, ["billing"]);
+
+    expect((await w.companies.load("sub_new"))?.contact).toBeNull();
+  });
+
+  it("refuse un e-mail de contact invalide, au domaine", async () => {
+    const w = world({});
+
+    await expect(
+      createSubAccount(w, ["billing"], {
+        email: "pas-un-mail",
+        phone: "06 00 00 00 00",
+        firstName: "",
+        lastName: "",
+      }),
+    ).rejects.toBeInstanceOf(InvalidEmailError);
+    expect(w.events.factTypes()).toEqual([]);
   });
 });
 

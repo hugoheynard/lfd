@@ -24,6 +24,7 @@ import { InHousePayerReader } from "../../domain/ports/in-house-payer.reader.js"
 import { PricingFollowJournal } from "../../domain/ports/pricing-follow.journal.js";
 import { StaffDirectory } from "../../domain/ports/staff-directory.js";
 import { ensureBillingFollowKeepsInHouse } from "../../domain/services/in-house-billing-follow.js";
+import { ContactDetails } from "../../domain/value-objects/contact-details.js";
 import { CompanyOpening } from "../../domain/value-objects/company-opening.js";
 import { loadCompany, named } from "../services/account-hierarchy-support.js";
 import { CarriedSiteActivation } from "../services/carried-site-activation.js";
@@ -90,7 +91,12 @@ export class CreateSubAccountHandler implements ICommandHandler<CreateSubAccount
       throw new PricingFollowNotAllowedError();
     }
     const author = await staffTraceOf(this.staff, command.staffUserId);
-    const company = Company.declare(command.payload, null, "staff", siteOpenedBy(author));
+    const company = Company.declare(
+      command.payload,
+      siteContactOf(command),
+      "staff",
+      siteOpenedBy(author),
+    );
     const siret = company.siret;
     if (siret !== null && (await this.companies.existsBySiret(siret.value))) {
       throw new SiretAlreadyRegisteredError(siret.value);
@@ -170,4 +176,14 @@ function siteOpenedBy(author: StaffTrace): CompanyOpening {
     staffUserId: author.staffUserId,
     name: author.name === "" ? null : author.name,
   });
+}
+
+/**
+ * Le contact saisi à la création devient le contact principal du site, par
+ * le value object qui en tient les règles. Absent, c'est `null` — pas un
+ * contact aux champs vides : le site naît alors injoignable.
+ */
+function siteContactOf(command: CreateSubAccountCommand): ContactDetails | null {
+  const contact = command.payload.contact;
+  return contact === undefined ? null : ContactDetails.create({ ...contact, fonction: "" });
 }

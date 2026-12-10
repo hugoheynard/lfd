@@ -36,11 +36,44 @@
   @if (kind() !== null) {
     <fold-input
       [label]="kind() === 'site' ? 'Nom du site' : 'Nom de l’entité'"
-      hint="Son enseigne. Adresse, contacts et le reste se complètent sur sa fiche."
+      hint="Son enseigne. Adresse et le reste se complètent sur sa fiche."
       [value]="name()"
       (valueChange)="name.set($event)"
       data-name
     />
+
+    <fold-fieldset legend="Contact du site (facultatif)" data-contact>
+      <p class="contact-help">
+        Avec un e-mail et un téléphone, un site qui suit la facturation d’un principal actif
+        s’active dès sa création.
+      </p>
+      <fold-input
+        label="E-mail"
+        type="email"
+        [value]="contactEmail()"
+        (valueChange)="contactEmail.set($event)"
+        data-contact-email
+      />
+      <fold-input
+        label="Téléphone"
+        type="tel"
+        [value]="contactPhone()"
+        (valueChange)="contactPhone.set($event)"
+        data-contact-phone
+      />
+      <fold-input
+        label="Prénom"
+        [value]="contactFirstName()"
+        (valueChange)="contactFirstName.set($event)"
+        data-contact-first-name
+      />
+      <fold-input
+        label="Nom"
+        [value]="contactLastName()"
+        (valueChange)="contactLastName.set($event)"
+        data-contact-last-name
+      />
+    </fold-fieldset>
   }
 
   @if (refusal(); as refusal) {

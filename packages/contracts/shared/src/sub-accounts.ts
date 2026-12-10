@@ -125,6 +125,20 @@ export const createSubAccountPayloadSchema = z.strictObject({
    */
   deliveryAddress: deliveryAddressPayloadSchema.optional(),
   follows: z.array(companyFollowAspectSchema).default([]),
+  /**
+   * Le contact du site, facultatif (décidé par Hugo le 2026-12-10). Rempli,
+   * il devient le contact principal : un site qui suit `billing` d'un
+   * principal actif est alors joignable et s'active à sa création. Les règles
+   * (e-mail valide, téléphone) restent au domaine.
+   */
+  contact: z
+    .strictObject({
+      email: z.string().min(1),
+      phone: z.string().min(1),
+      firstName: z.string().default(""),
+      lastName: z.string().default(""),
+    })
+    .optional(),
 });
 export type CreateSubAccountPayload = z.infer<typeof createSubAccountPayloadSchema>;
 

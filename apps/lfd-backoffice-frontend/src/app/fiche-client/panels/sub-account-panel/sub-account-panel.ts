@@ -51,11 +51,12 @@ const KIND_OPTIONS: readonly FoldViewToggleOption[] = [
 ];
 
 /**
- * **Créer un sous-compte** — la sorte et le nom, rien d'autre (décision de
- * Hugo, 2026-10-05). Il naît en attente, et l'écran ouvre aussitôt sa fiche
- * (Informations) : adresse, identité légale d'une entité, contacts se
- * complètent par les écrans existants, et les cases « Suivre » dans leurs
- * onglets. L'activation, elle, garde toutes ses exigences.
+ * **Créer un sous-compte** — la sorte et le nom (décision de Hugo,
+ * 2026-10-05), et un contact facultatif (décidé par Hugo le 2026-12-10) :
+ * avec un e-mail et un téléphone, un site qui suit la facturation d'un
+ * principal actif s'active dès sa création ; sinon il naît en attente.
+ * L'écran ouvre aussitôt sa fiche (Informations) : adresse, identité légale
+ * d'une entité, autres contacts se complètent par les écrans existants.
  */
 @Component({
   selector: 'app-sub-account-panel',
@@ -93,6 +94,11 @@ export class SubAccountPanel {
   protected readonly kind = signal<SubAccountKind | null>(null);
   /** L'enseigne : le nom du site, ou celui de l'entité. */
   protected readonly name = signal('');
+  /** Le contact du site, facultatif : vide, rien ne part. */
+  protected readonly contactEmail = signal('');
+  protected readonly contactPhone = signal('');
+  protected readonly contactFirstName = signal('');
+  protected readonly contactLastName = signal('');
   protected readonly submitting = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
@@ -115,7 +121,28 @@ export class SubAccountPanel {
     if (this.kind() === null) {
       return 'Choisissez d’abord : un site de cette société, ou une entité distincte.';
     }
-    return this.name().trim() === '' ? 'Saisissez son nom.' : '';
+    if (this.name().trim() === '') {
+      return 'Saisissez son nom.';
+    }
+    return this.contactIssue();
+  });
+
+  /**
+   * Le contact est facultatif, mais entamé il se complète : sans e-mail ET
+   * téléphone, le site ne serait pas joignable (décidé par Hugo le 2026-12-10).
+   */
+  private readonly contactIssue = computed(() => {
+    const email = this.contactEmail().trim();
+    const phone = this.contactPhone().trim();
+    if (email === '' && phone === '') {
+      return '';
+    }
+    if (email === '') {
+      return 'Le contact du site demande aussi un e-mail, ou videz son téléphone.';
+    }
+    return phone === ''
+      ? 'Le contact du site demande aussi un téléphone, ou videz son e-mail.'
+      : '';
   });
 
   protected chooseKind(value: string): void {
@@ -161,6 +188,24 @@ export class SubAccountPanel {
       vatNumber: '',
       // Un site suit la facturation dès sa naissance : c'est ce que veut dire « site ».
       follows: this.kind() === 'site' ? ['billing'] : [],
+      ...this.contactPayload(),
+    };
+  }
+
+  /** Le contact ne part que s'il a été entamé ; `issue` a déjà exigé les deux. */
+  private contactPayload(): Pick<CreateSubAccountPayload, 'contact'> {
+    const email = this.contactEmail().trim();
+    const phone = this.contactPhone().trim();
+    if (email === '' && phone === '') {
+      return {};
+    }
+    return {
+      contact: {
+        email,
+        phone,
+        firstName: this.contactFirstName().trim(),
+        lastName: this.contactLastName().trim(),
+      },
     };
   }
 }
