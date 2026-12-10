@@ -264,8 +264,27 @@ describe('PanierCommande — l’estimation (lot P2)', () => {
       refusal: { code: 'orders.cutoff.past', message: 'L’heure limite est passée.' },
     };
     const { host } = mountFull(filledCart(), { estimate: refused });
-    expect(host.querySelector('.pan-actions')?.textContent).toContain('L’heure limite est passée.');
+    expect(host.querySelector('.pan-actions')?.textContent).toContain(
+      'Il est trop tard pour être servi',
+    );
     expect(validate(host)).toBeUndefined();
+  });
+
+  it('« trop tard » nomme le jour et « Changer la date » ouvre le paramétrage', () => {
+    const draft = readyDraft();
+    draft.requestedDate.set('2026-12-10');
+    const refused = {
+      ...ESTIMATE,
+      amounts: null,
+      refusal: { code: 'orders.cutoff.past', message: 'L’heure limite est passée.' },
+    };
+    const { fixture, host, component } = mountFull(filledCart(), { estimate: refused, draft });
+    expect(host.textContent).toContain('Il est trop tard pour être servi le jeudi 10 décembre.');
+    component.view.set('lines');
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('[data-change-date]')?.click();
+    fixture.detectChanges();
+    expect(component.view()).toBe('settings');
   });
 
   it('un avertissement se dit sans retenir la validation', () => {

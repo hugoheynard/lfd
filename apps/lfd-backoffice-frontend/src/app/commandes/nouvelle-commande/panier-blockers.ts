@@ -14,6 +14,30 @@ export type PanierView = 'settings' | 'lines';
 export interface PanierBlocker {
   readonly text: string;
   readonly view: PanierView | null;
+  /** Le geste qui le lève, nommé sur un bouton plutôt qu'une flèche. */
+  readonly action?: 'change-date';
+}
+
+/** Le refus « limite et rattrapage passés » : personne ne sert ce jour-là. */
+const CUTOFF_PAST = 'orders.cutoff.past';
+
+const SERVICE_DAY = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+/**
+ * « Il est trop tard pour être servi le jeudi 10 décembre. » — le jour vient
+ * de la saisie : le refus du serveur ne le nomme pas, et un brouillon repris
+ * peut garder un jour déjà fermé sans que rien à l'écran ne le montre.
+ */
+export function cutoffPastText(requestedDate: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
+    ? `le ${SERVICE_DAY.format(new Date(`${requestedDate}T00:00:00Z`))}`
+    : 'à cette date';
+  return `Il est trop tard pour être servi ${day}. Changez la date de la commande.`;
 }
 
 /** Ce que la colonne sait au moment de juger si la commande peut partir. */
@@ -74,9 +98,17 @@ export function panierBlockersOf(facts: PanierBlockerFacts): readonly PanierBloc
     issues.push({ text: gap, view: 'settings' });
   }
   if (facts.refusal !== null && isBlockingRefusal(facts.refusal)) {
-    issues.push({ text: facts.refusal.message, view: refusalViewOf(facts.refusal.code) });
+    issues.push(refusalBlockerOf(facts.refusal, facts.requestedDate));
   }
   return issues;
+}
+
+/** Le refus du serveur ; « trop tard » nomme le jour et propose d'en changer. */
+function refusalBlockerOf(refusal: AdminOrderEstimateNotice, requestedDate: string): PanierBlocker {
+  if (refusal.code === CUTOFF_PAST) {
+    return { text: cutoffPastText(requestedDate), view: 'settings', action: 'change-date' };
+  }
+  return { text: refusal.message, view: refusalViewOf(refusal.code) };
 }
 
 /** Les refus du règlement : un mode qui n'est pas proposé, ou un compte fermé. */

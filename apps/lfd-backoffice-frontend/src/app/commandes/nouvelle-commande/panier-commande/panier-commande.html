@@ -59,7 +59,11 @@
     <fold-callout variant="warning">
       <div class="pan-blocker">
         <span>{{ blocker.text }}</span>
-        @if (!split() && blocker.view !== null && blocker.view !== view()) {
+        @if (blocker.action === 'change-date') {
+          <button foldButton size="sm" emphasis="outline" data-change-date (click)="changeDate()">
+            Changer la date
+          </button>
+        } @else if (!split() && blocker.view !== null && blocker.view !== view()) {
           <!-- Une flèche sur la ligne du refus (Hugo, 2026-11-03) : le libellé
                complet ne tenait pas en mobile. -->
           <fold-button-icon
@@ -223,7 +227,12 @@
     } @else if (!immediate()) {
       <label class="pan-field">
         <span class="pan-label">{{ dateLabel() }}</span>
-        <input type="date" [value]="requestedDate()" (change)="onDate($any($event.target).value)" />
+        <input
+          #dateInput
+          type="date"
+          [value]="requestedDate()"
+          (change)="onDate($any($event.target).value)"
+        />
         @if (draft().dateProposed()) {
           <span class="pan-proposed" data-date-proposed>
             Proposée : demain. À confirmer avec le client.

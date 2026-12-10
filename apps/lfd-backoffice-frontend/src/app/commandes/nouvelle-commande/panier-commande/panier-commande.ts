@@ -1,13 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  type ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import {
   FoldButtonComponent,
@@ -450,6 +454,18 @@ export class PanierCommande {
     { key: 'lines', label: 'Voir le panier', icon: 'list' },
   ];
   readonly view = signal<PanierView>('settings');
+
+  private readonly injector = inject(Injector);
+  private readonly dateInput = viewChild<ElementRef<HTMLInputElement>>('dateInput');
+
+  /**
+   * « Changer la date », depuis le refus « trop tard » : la vue du paramétrage,
+   * et le curseur sur le jour — le champ n'existe qu'une fois la vue rendue.
+   */
+  protected changeDate(): void {
+    this.view.set('settings');
+    afterNextRender(() => this.dateInput()?.nativeElement.focus(), { injector: this.injector });
+  }
 
   /** Sous cette largeur, le tiroir est trop étroit pour deux colonnes. */
   protected readonly handheld = narrowViewport(SPLIT_MIN_MEDIA);
