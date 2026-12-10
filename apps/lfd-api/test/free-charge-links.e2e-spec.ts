@@ -296,7 +296,7 @@ describe("l'avis à l'équipe d'un paiement par lien", () => {
       channelLabel: "lfc-stripe (Stripe)",
       applicationLabel: "La Folie Coffee",
       settledLabel: "Régularisation — Régularisation août",
-      screenPath: "/comptabilite/liens-de-paiement",
+      screenPath: "/finance/liens-de-paiement",
       linkCreatedAutomatically: false,
       linkAuthorName: "Opérateur E2E",
       refused: false,
