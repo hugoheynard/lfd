@@ -10587,6 +10587,20 @@
           "variables": []
         },
         {
+          "key": "account.deliveryForm.specs.exactTimesLegend",
+          "fr": "Heure précise",
+          "en": "Exact time",
+          "it": "Orario preciso",
+          "variables": []
+        },
+        {
+          "key": "account.deliveryForm.specs.exactTimesReserved",
+          "fr": "Ces heures se règlent avec votre commercial.",
+          "en": "These times are set with your sales contact.",
+          "it": "Questi orari si concordano con il vostro referente commerciale.",
+          "variables": []
+        },
+        {
           "key": "account.deliveryForm.specs.deadlinesLegend",
           "fr": "Échéances préférées",
           "en": "Preferred deadlines",

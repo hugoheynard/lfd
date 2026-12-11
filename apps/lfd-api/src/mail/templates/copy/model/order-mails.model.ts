@@ -41,6 +41,8 @@ export interface OrderPlacedCopy {
   readonly windowBetween: string;
   /** Le créneau sans borne basse. */
   readonly windowBefore: string;
+  /** L'heure précise d'une livraison. `{end}`. */
+  readonly windowExact: string;
   /** Libellé de la ligne de total, selon le même régime. */
   readonly totalLabel: OrderSettlementCopy;
   /**
@@ -217,6 +219,8 @@ export interface DeliveryEnRouteCopy {
   readonly windowBetween: string;
   /** Le créneau « avant ». `{end}`. */
   readonly windowBefore: string;
+  /** L'heure précise d'une livraison. `{end}`. */
+  readonly windowExact: string;
   readonly cta: string;
 }
 

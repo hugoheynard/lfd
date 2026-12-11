@@ -142,13 +142,19 @@ export function fulfillmentLines(fulfillment: SheetFulfillment): readonly string
       ? []
       : [address.ligne1, address.ligne2, `${address.codePostal} ${address.ville}`]),
     // `start` peut manquer — « avant 8 h » est une fenêtre valide.
-    ...(window === null
-      ? []
-      : [window.start === null ? `Avant ${window.end}` : `${window.start} – ${window.end}`]),
+    ...(window === null ? [] : [windowLine(window)]),
     ...(fulfillment.contact === null
       ? []
       : [`${fulfillment.contact.name} · ${fulfillment.contact.phone}`]),
   ].filter((line) => line !== "");
+}
+
+/** « 07:00 – 08:00 », « Avant 08:00 », ou « À 07:00 précises » pour une heure précise. */
+function windowLine(window: { readonly start: string | null; readonly end: string }): string {
+  if (window.start === window.end) {
+    return `À ${window.end} précises`;
+  }
+  return window.start === null ? `Avant ${window.end}` : `${window.start} – ${window.end}`;
 }
 
 /**

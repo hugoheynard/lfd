@@ -23,14 +23,39 @@ export const WINDOW_MODES = ["slot", "deadline"] as const;
 export type WindowMode = (typeof WINDOW_MODES)[number];
 
 /**
+ * Les modes d'une ADRESSE : les deux du réglage global, et **l'heure précise**
+ * (`exact`, décidé par Hugo le 2026-12-11) — ni avant, ni après. Posé par
+ * l'équipe seulement, et jamais un défaut général : c'est pourquoi le global
+ * garde sa propre liste.
+ */
+export const ADDRESS_WINDOW_MODES = [...WINDOW_MODES, "exact"] as const;
+export type AddressWindowMode = (typeof ADDRESS_WINDOW_MODES)[number];
+
+/** Les bornes d'une fenêtre, quel que soit le contrat qui la porte. */
+interface WindowBounds {
+  readonly start: string | null;
+  readonly end: string;
+}
+
+/** La fenêtre d'une heure précise : sans largeur, elle commence et finit à la même heure. */
+export function exactWindowOf(time: string): { readonly start: string; readonly end: string } {
+  return { start: time, end: time };
+}
+
+/** Cette fenêtre est-elle une heure précise ? */
+export function isExactWindow(window: WindowBounds): boolean {
+  return window.start !== null && window.start === window.end;
+}
+
+/**
  * Le mode qui s'applique à une livraison : celui de l'adresse s'il est posé,
  * sinon le réglage global. `null`/absent = l'adresse hérite — même motif que
  * `stopMinutes` et la signature.
  */
 export function resolveWindowMode(
-  addressMode: WindowMode | null | undefined,
+  addressMode: AddressWindowMode | null | undefined,
   globalMode: WindowMode,
-): WindowMode {
+): AddressWindowMode {
   return addressMode ?? globalMode;
 }
 

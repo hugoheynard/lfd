@@ -1,3 +1,4 @@
+import { isExactWindow } from '@lfd/contracts';
 import type { DeliverySlot, PreferredDeadlines, PreferredSlots } from '@lfd/contracts';
 import type {
   DeliveryAddressBookRow,
@@ -36,7 +37,7 @@ const WEEKDAY_LABELS = [
 
 /** Ce que la colonne « Livraison » dit d'une adresse. */
 export interface DeliveryTimes {
-  /** « Échéances », « Créneaux », ou « Réglage global ». */
+  /** « Échéances », « Créneaux », « Heure précise », ou « Réglage global ». */
   readonly mode: string;
   /** « Tous les jours : 06:00 · 11:00 », ou une ligne par jour servi ; vide : aucune. */
   readonly lines: readonly string[];
@@ -82,6 +83,9 @@ export function deliveryTimesOf(row: DeliveryAddressBookRow): DeliveryTimes {
   if (row.windowMode === 'deadline') {
     return { mode: 'Échéances', lines: deadlineLines(row.deadlines) };
   }
+  if (row.windowMode === 'exact') {
+    return { mode: 'Heure précise', lines: deadlineLines(row.deadlines) };
+  }
   if (row.windowMode === 'slot') {
     return { mode: 'Créneaux', lines: slotLines(row.slots) };
   }
@@ -93,6 +97,9 @@ export function deliveryTimesOf(row: DeliveryAddressBookRow): DeliveryTimes {
 export function windowLabelOf(window: DeliveryDayWindow | null): string {
   if (window === null) {
     return 'Sans heure';
+  }
+  if (isExactWindow(window)) {
+    return `à ${window.end} précises`;
   }
   return window.start === null ? `avant ${window.end}` : `${window.start}–${window.end}`;
 }

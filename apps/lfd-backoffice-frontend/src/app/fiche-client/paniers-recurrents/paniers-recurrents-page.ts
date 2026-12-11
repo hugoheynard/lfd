@@ -1,3 +1,4 @@
+import { isExactWindow } from '@lfd/contracts';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -141,6 +142,9 @@ export class ClientPaniersRecurrentsPage {
     const window = row.requestedWindow;
     if (window === null) {
       return 'Aucun créneau demandé';
+    }
+    if (isExactWindow(window)) {
+      return `À ${window.end} précises`;
     }
     return window.start === null ? `Avant ${window.end}` : `De ${window.start} à ${window.end}`;
   }

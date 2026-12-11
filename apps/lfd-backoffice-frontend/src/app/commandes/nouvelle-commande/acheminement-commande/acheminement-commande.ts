@@ -28,6 +28,7 @@ import {
 import {
   deadlinesFor,
   deliveryOpenTo,
+  exactWindowOf,
   pickupSlots,
   preselectedPickupId,
   resolveWindowMode,
@@ -37,6 +38,7 @@ import {
 import { fulfillmentWindowLabel } from '../../../shared/window-label';
 import { ZONE_DAY_WINDOWS } from '../zone-day-windows.reader';
 import type {
+  AddressWindowMode,
   BillingAddressPayload,
   CustomerAudience,
   DeliveryAddressView,
@@ -47,7 +49,6 @@ import type {
   FulfillmentWindow,
   PickupAddressView,
   PickupSlot,
-  WindowMode,
 } from '@lfd/contracts';
 
 /** La valeur du choix « Retrait boutique sur stock » : jamais un mode d'acheminement. */
@@ -478,8 +479,8 @@ export class AcheminementCommande {
     () => this.addresses().find((entry) => entry.id === this.addressId()) ?? null,
   );
 
-  /** Créneau ou échéance : celui de l'adresse, sinon le réglage général. */
-  protected readonly windowMode = computed<WindowMode>(() =>
+  /** Créneau, échéance ou heure précise : celui de l'adresse, sinon le réglage général. */
+  protected readonly windowMode = computed<AddressWindowMode>(() =>
     resolveWindowMode(this.bookEntry()?.specs.windowMode, this.deliveryAvailability().windowMode),
   );
 
@@ -510,8 +511,12 @@ export class AcheminementCommande {
    * La grille de la zone livrée ce jour-là quand elle génère ses fenêtres, sinon
    * `null`. Elle **remplace** les fenêtres du carnet : le serveur ne juge plus
    * que la grille, pour tout requérant (plan `plan-fenetres-par-zone.md`, D2).
+   * Sauf à heure précise : l'adresse garde ses heures.
    */
   protected readonly zoneGrid = computed<GeneratedDayWindows | null>(() => {
+    if (this.windowMode() === 'exact') {
+      return null;
+    }
     const asked = this.zoneDayAsked();
     const answer = this.zoneDayAnswer();
     if (asked === null || answer === null || answer.key !== zoneDayKey(asked)) {
@@ -524,6 +529,7 @@ export class AcheminementCommande {
    * Les créneaux proposés pour le jour livré : ceux de la zone quand elle les
    * génère, sinon ceux que le CARNET déclare (CA3b, plan composition
    * automatique §14.1) — plusieurs possibles, la commande n'en porte qu'un.
+   * Une heure précise s'y choisit comme un créneau sans largeur.
    */
   private readonly bookSlots = computed<readonly FulfillmentWindow[]>(() => {
     const grid = this.zoneGrid();
@@ -531,7 +537,12 @@ export class AcheminementCommande {
       return grid.slots;
     }
     const specs = this.bookEntry()?.specs;
-    return specs === undefined ? [] : slotsFor(specs, this.deliveryDay());
+    if (specs === undefined) {
+      return [];
+    }
+    return this.windowMode() === 'exact'
+      ? deadlinesFor(specs.deadlines, this.deliveryDay()).map(exactWindowOf)
+      : slotsFor(specs, this.deliveryDay());
   });
 
   /**
@@ -544,6 +555,13 @@ export class AcheminementCommande {
     return slots.length === 0
       ? []
       : slots.map((slot) => ({ value: idOf(slot), label: fulfillmentWindowLabel(slot) }));
+  });
+
+  protected readonly slotPlaceholder = computed(() => {
+    if (this.windowMode() === 'exact') {
+      return 'À quelle heure précise ?';
+    }
+    return this.zoneGrid() === null ? 'Quel créneau de l’adresse ?' : 'Quel créneau de la zone ?';
   });
 
   /** Le créneau du carnet retenu, ou `''`. */
@@ -667,6 +685,9 @@ export class AcheminementCommande {
           'Échéance de livraison à choisir — une de l’adresse, ou une autre heure. Une livraison ne part plus sans heure.',
       };
     }
+    if (this.windowMode() === 'exact') {
+      return this.exactWindow(window);
+    }
     // Même le seul créneau du carnet se choisit : le serveur ne le reprend
     // plus en silence (Hugo, 2026-10-14 : « pas de commande sans créneau »).
     if (this.bookSlots().length > 0) {
@@ -685,6 +706,23 @@ export class AcheminementCommande {
           issue:
             'Créneau de livraison à convenir — l’adresse n’en déclare aucun pour ce jour. Une livraison ne part plus sans heure.',
         };
+  }
+
+  /** À heure précise, l'une des heures de l'adresse ce jour-là, rien d'autre. */
+  private exactWindow(window: FulfillmentWindow | null): {
+    window: FulfillmentWindow | null;
+    issue: string | null;
+  } {
+    if (this.bookSlotChoice() !== '') {
+      return { window, issue: null };
+    }
+    return {
+      window: null,
+      issue:
+        this.bookSlots().length > 0
+          ? 'Heure de livraison à choisir parmi celles de l’adresse, livrée à heure précise.'
+          : 'Cette adresse est livrée à heure précise, et n’a aucune heure ce jour-là — choisissez un autre jour, ou ajoutez l’heure sur la fiche du client.',
+    };
   }
 
   /**

@@ -4,7 +4,13 @@ import type { AddressPointKind, CrateDelivery, DoorstepRule } from "@lfd/backoff
 import { CompanyAddressNotFoundError } from "../errors/account-errors.js";
 import { addressPointOf } from "../value-objects/address-point.js";
 import { crateDeliveryOf } from "../value-objects/crate-delivery.js";
-import { linesOf, type PostalLines, specsOf } from "./delivery-address-payload.js";
+import {
+  canonical,
+  ensureCustomerKeepsExactTime,
+  linesOf,
+  type PostalLines,
+  specsOf,
+} from "./delivery-address-payload.js";
 
 export type { PostalLines } from "./delivery-address-payload.js";
 
@@ -149,6 +155,16 @@ export class DeliveryAddressBook {
   }
 
   /**
+   * {@link add}, demandé par le client lui-même : l'heure précise ne s'y pose pas.
+   *
+   * @throws {ExactDeliveryTimeReservedError} la charge demande une heure précise.
+   */
+  addByCustomer(id: string, payload: DeliveryAddressPayload, createdAt: Date): void {
+    ensureCustomerKeepsExactTime(payload, null);
+    this.add(id, payload, createdAt);
+  }
+
+  /**
    * Remplace une adresse du carnet.
    *
    * La charge ne peut que **promouvoir** : `isDefault: false` sur l'adresse par
@@ -178,6 +194,17 @@ export class DeliveryAddressBook {
       this.defaultIdValue = addressId;
     }
     return true;
+  }
+
+  /**
+   * {@link edit}, demandé par le client lui-même : l'heure précise reste celle
+   * que l'équipe a réglée.
+   *
+   * @throws {ExactDeliveryTimeReservedError} la charge touche à l'heure précise.
+   */
+  editByCustomer(addressId: string, payload: DeliveryAddressPayload): boolean {
+    ensureCustomerKeepsExactTime(payload, this.require(addressId).specs);
+    return this.edit(addressId, payload);
   }
 
   /**
@@ -323,18 +350,4 @@ interface BookEntry {
   parking: GpsPoint | null;
   readonly createdAt: Date;
   archivedAt: Date | null;
-}
-
-/**
- * Une valeur en JSON aux clés triées : deux objets égaux champ par champ
- * donnent la même chaîne, quel que soit l'ordre où leurs clés ont été posées.
- */
-function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, inner: unknown) =>
-    inner !== null && typeof inner === "object" && !Array.isArray(inner)
-      ? Object.fromEntries(
-          Object.entries(inner).sort(([left], [right]) => left.localeCompare(right)),
-        )
-      : inner,
-  );
 }

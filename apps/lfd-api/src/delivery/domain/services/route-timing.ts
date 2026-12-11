@@ -61,7 +61,8 @@ export interface TimedRoute {
  * **Le départ au plus tard d'une tournée** (CA2, CA-D1 — Hugo, 2026-10-03 :
  * « tout le monde est servi avant son échéance ») : passe arrière, du retour
  * au premier arrêt. Chaque arrêt doit être atteint avant la fin de sa fenêtre
- * (moins la marge, sans descendre sous son début), ET assez tôt pour que la
+ * (moins la marge, sans descendre sous son début — sauf à heure précise, où
+ * l'on arrive la marge en avance et l'on attend), ET assez tôt pour que la
  * suite tienne ; le retour, avant `returnBy` — le départ au plus tard du
  * passage suivant du même véhicule.
  *
@@ -90,11 +91,24 @@ export function latestDeparture(
     }
     const leaveBy = latest - cost.seconds(stop.id, next) - (stop.stopSeconds ?? clock.stopSeconds);
     const opens = stop.window?.start ?? -Infinity;
-    const end = stop.window === null ? Infinity : Math.max(opens, stop.window.end - margin);
-    latest = Math.min(end, Math.max(leaveBy, opens));
+    latest = Math.min(latestArrival(stop, margin), Math.max(leaveBy, opens));
     next = stop.id;
   }
   return stops.length === 0 ? returnBy : latest - cost.seconds(depotId, next);
+}
+
+/**
+ * L'heure visée au plus tard à un arrêt. Une heure précise n'a pas de largeur :
+ * viser l'heure même ne laisserait aucune marge, et le moindre ralentissement
+ * ferait un retard. On vise la marge avant ; l'attente à la porte fait le reste.
+ */
+function latestArrival(stop: RoutingStop, margin: number): number {
+  const window = stop.window;
+  if (window === null) {
+    return Infinity;
+  }
+  const safe = window.end - margin;
+  return window.start === window.end ? safe : Math.max(window.start ?? -Infinity, safe);
 }
 
 /**

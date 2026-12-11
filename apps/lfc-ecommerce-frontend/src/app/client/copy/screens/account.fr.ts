@@ -287,6 +287,8 @@ export const ACCOUNT_FR: AccountCopy = {
       windowModeDeadlineLower: 'échéance',
       windowModeSlot: 'Créneau',
       windowModeDeadline: 'Échéance',
+      exactTimesLegend: 'Heure précise',
+      exactTimesReserved: 'Ces heures se règlent avec votre commercial.',
       deadlinesLegend: 'Échéances préférées',
       sameDeadlinesEveryDay: 'Les mêmes échéances tous les jours',
       sameDeadlinesEveryDayHint: 'décochez pour définir des échéances par jour',

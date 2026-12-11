@@ -1,7 +1,9 @@
+import { isExactWindow } from '@lfd/contracts';
+
 /**
  * **La fenêtre d'acheminement telle qu'on la lit**, partout dans le
- * back-office : « 8 h 00 – 10 h 00 », ou « avant 10 h 00 » quand elle n'a pas
- * de début.
+ * back-office : « 8 h 00 – 10 h 00 », « avant 10 h 00 » quand elle n'a pas de
+ * début, « à 7 h 00 précises » quand le début est la fin.
  *
  * Un seul formateur pour l'app (plan composition automatique, CA3) : une
  * échéance s'écrit « avant HH:MM » sur la feuille de route, au Coursier, dans
@@ -25,8 +27,11 @@ export function timeLabel(time: string): string {
   return match === null ? time : `${String(Number(match[1]))} h ${match[2] ?? '00'}`;
 }
 
-/** « 8 h 00 – 10 h 00 », ou « avant 10 h 00 » sans début. */
+/** « 8 h 00 – 10 h 00 », « avant 10 h 00 » sans début, « à 7 h 00 précises ». */
 export function fulfillmentWindowLabel(window: WindowBounds): string {
+  if (isExactWindow(window)) {
+    return `à ${timeLabel(window.end)} précises`;
+  }
   return window.start === null
     ? `avant ${timeLabel(window.end)}`
     : `${timeLabel(window.start)} – ${timeLabel(window.end)}`;

@@ -71,6 +71,7 @@ interface Mounted {
 async function courier(
   answer: DeliveryDayWindowsView | 'failure',
   settings: DeliveryAvailabilityView = SLOT_MODE,
+  address: DeliveryAddressView = STATION,
 ): Promise<Mounted> {
   const asked: { postalCode: string; day: string }[] = [];
   const reader: ZoneDayWindowsReader = (postalCode, day) => {
@@ -84,7 +85,7 @@ async function courier(
   const draft = new DraftStore();
   fixture.componentRef.setInput('draft', draft);
   fixture.componentRef.setInput('pickups', []);
-  fixture.componentRef.setInput('addresses', [STATION]);
+  fixture.componentRef.setInput('addresses', [address]);
   fixture.componentRef.setInput('zones', [ZONE_73]);
   fixture.componentRef.setInput('deliveryAvailability', settings);
   fixture.componentRef.setInput('audience', 'b2b');
@@ -180,5 +181,38 @@ describe('AcheminementCommande — fenêtres générées par la zone', () => {
     expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
       '07:25-07:30',
     ]);
+  });
+});
+
+describe('AcheminementCommande — adresse livrée à heure précise', () => {
+  const exactAt = (times: string[]): DeliveryAddressView => ({
+    ...STATION,
+    specs: {
+      ...STATION.specs,
+      windowMode: 'exact',
+      ...(times.length === 0 ? {} : { deadlines: { mode: 'everyday', times } }),
+    },
+  });
+
+  it('propose ses heures, même en zone générée, et envoie une fenêtre sans largeur', async () => {
+    const { fixture, choice } = await courier(GENERATED, SLOT_MODE, exactAt(['07:00']));
+
+    expect(fixture.componentInstance['bookSlotOptions']()).toEqual([
+      { value: '07:00-07:00', label: 'à 7 h 00 précises' },
+    ]);
+    expect(choice().issue).toContain('heure précise');
+    fixture.componentInstance['onBookSlot']('07:00-07:00');
+    fixture.detectChanges();
+    expect(choice().window).toEqual({ start: '07:00', end: '07:00' });
+    expect(choice().issue).toBeNull();
+  });
+
+  it('sans heure ce jour-là, ne laisse rien taper', async () => {
+    const { fixture, choice } = await courier(GENERATED, SLOT_MODE, exactAt([]));
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('[data-exact-none]')).not.toBeNull();
+    expect(root.querySelector('[data-slot-start]')).toBeNull();
+    expect(choice().issue).toContain('aucune heure ce jour-là');
   });
 });

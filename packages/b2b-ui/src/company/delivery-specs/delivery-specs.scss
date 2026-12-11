@@ -27,3 +27,13 @@
   font-size: var(--fold-text-sm, 0.875rem);
   color: var(--fold-color-alert);
 }
+
+// Les heures précises en lecture, et la phrase qui dit qui les règle.
+.exact-row,
+.exact-note {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+}
+.exact-note {
+  color: var(--fold-color-text-muted);
+}

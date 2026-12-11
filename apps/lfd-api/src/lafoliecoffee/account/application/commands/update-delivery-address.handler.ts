@@ -47,7 +47,7 @@ export class UpdateDeliveryAddressHandler implements ICommandHandler<
 
     const book = await this.addresses.loadDeliveryBook(command.companyId);
     // Rejouer le geste ne change rien : ni écriture, ni fait au journal.
-    if (!book.edit(command.addressId, command.payload)) {
+    if (!book.editByCustomer(command.addressId, command.payload)) {
       return;
     }
     const company = await this.names.company(command.companyId);

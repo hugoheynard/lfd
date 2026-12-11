@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { WINDOW_MODES } from "./delivery-availability.values.js";
+import { ADDRESS_WINDOW_MODES } from "./delivery-availability.values.js";
 
 /**
  * Contrat de fil des **adresses** d'une entreprise B2B.
@@ -52,6 +52,9 @@ export type DeliverySlot = z.infer<typeof deliverySlotSchema>;
  *
  * Retrait et livraison la partagent : ce que le client demande a la même forme
  * des deux côtés, seule la façon de la contraindre diffère.
+ *
+ * Une **heure précise** est la fenêtre sans largeur (`07:00`→`07:00`). La forme
+ * l'admet ; c'est la passation qui la réserve aux adresses réglées ainsi.
  */
 export const fulfillmentWindowSchema = z
   .object({
@@ -59,18 +62,18 @@ export const fulfillmentWindowSchema = z
     start: z.string().regex(TIME_HHMM, "heure attendue au format HH:mm").nullable().default(null),
     end: z.string().regex(TIME_HHMM, "heure attendue au format HH:mm"),
   })
-  .refine((window) => window.start === null || window.start < window.end, {
-    message: "la fin de la fenêtre doit suivre le début",
+  .refine((window) => window.start === null || window.start <= window.end, {
+    message: "la fin de la fenêtre ne peut pas précéder le début",
     path: ["end"],
   });
 export type FulfillmentWindow = z.infer<typeof fulfillmentWindowSchema>;
 
 /**
- * **Créneau ou échéance** (CA-D2). Les valeurs, le type et la résolution vivent
+ * **Créneau, échéance ou heure précise**, le mode d'une adresse. Les valeurs, le type et la résolution vivent
  * sans zod dans `delivery-availability.values.ts` : la boutique les lit au
  * démarrage.
  */
-export const windowModeSchema = z.enum(WINDOW_MODES);
+export const windowModeSchema = z.enum(ADDRESS_WINDOW_MODES);
 
 /** Vrai quand `inner` tient entièrement dans `outer`. Une borne basse absente vaut « dès l'ouverture ». */
 export function windowContains(outer: FulfillmentWindow, inner: FulfillmentWindow): boolean {
@@ -218,13 +221,14 @@ export const deliverySpecsSchema = z.object({
    */
   stopMinutes: z.number().int().nullable().optional(),
   /**
-   * **Créneau ou échéance** pour CETTE adresse (CA-D2). Absent ou `null` :
+   * **Créneau, échéance ou heure précise** pour CETTE adresse (CA-D2). Absent ou `null` :
    * elle hérite du réglage global de livraison. Facultatif : les adresses
    * rangées avant le 2026-10-03 n'en portent pas, et héritent.
    */
   windowMode: windowModeSchema.nullable().optional(),
   /**
-   * Les **échéances préférées** de CETTE adresse, lues en mode échéance. Absent
+   * Les **échéances préférées** de CETTE adresse, lues en mode échéance — et
+   * ses heures précises en mode `exact` : la même liste, lue autrement. Absent
    * ou `null` : aucune. Les créneaux `slotList` restent ceux du mode créneau.
    */
   deadlines: preferredDeadlinesSchema.nullable().optional(),

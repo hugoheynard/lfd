@@ -4,25 +4,38 @@
      de livraison préférés » sous « Détail de livraison » disait deux fois le
      même mot. -->
 <fold-fieldset [legend]="labels().detailLegend" legendVariant="heading" appearance="border">
-  <!-- Créneau ou échéance (CA-D2) : trois réponses, comme la signature —
-       « comme d'habitude » n'est pas « créneau », et le confondre figerait
-       l'adresse le jour où le commerce change de réglage. -->
-  <fold-listbox
-    [label]="labels().windowMode"
-    [hint]="labels().windowModeHint"
-    [options]="windowModeOptions()"
-    [value]="windowModeChoice()"
-    (selectionChange)="setWindowMode($event)"
-    data-window-mode
-  />
+  @if (exactReserved()) {
+    <!-- Réglée par l'équipe : le client lit ses heures, il ne change ni le
+         mode ni les heures (le serveur le refuserait). -->
+    <fold-fieldset class="slots" [legend]="labels().exactTimesLegend" legendVariant="heading">
+      @for (row of exactRows(); track row.key) {
+        <p class="exact-row" data-exact-row>{{ row.label }} · {{ row.text }}</p>
+      }
+      <p class="exact-note">{{ labels().exactTimesReserved }}</p>
+    </fold-fieldset>
+  } @else {
+    <!-- Créneau ou échéance (CA-D2) : trois réponses, comme la signature —
+         « comme d'habitude » n'est pas « créneau », et le confondre figerait
+         l'adresse le jour où le commerce change de réglage. -->
+    <fold-listbox
+      [label]="labels().windowMode"
+      [hint]="windowModeHint()"
+      [options]="windowModeOptions()"
+      [value]="windowModeChoice()"
+      (selectionChange)="setWindowMode($event)"
+      data-window-mode
+    />
+  }
 
-  @if (effectiveWindowMode() === 'deadline') {
+  @if (exactReserved()) {
+    <!-- Déjà dit au-dessus : rien à saisir. -->
+  } @else if (effectiveWindowMode() !== 'slot') {
     <!-- Plusieurs échéances par adresse (Hugo, 2026-10-03) : 6 h le pain,
          11 h le déjeuner. La commande, elle, n'en choisit qu'une. -->
-    <fold-fieldset class="slots" [legend]="labels().deadlinesLegend" legendVariant="heading">
+    <fold-fieldset class="slots" [legend]="timesText().legend" legendVariant="heading">
       <fold-checkbox
-        [label]="labels().sameDeadlinesEveryDay"
-        [hint]="labels().sameDeadlinesEveryDayHint"
+        [label]="timesText().same"
+        [hint]="timesText().sameHint"
         [checked]="value().sameDeadlinesEveryDay"
         (checkedChange)="set('sameDeadlinesEveryDay', $event)"
       />

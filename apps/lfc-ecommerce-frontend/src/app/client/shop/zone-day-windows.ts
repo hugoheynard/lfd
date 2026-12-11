@@ -72,6 +72,17 @@ export function generatedGrid(view: DeliveryDayWindowsView | null): GeneratedDay
   return view !== null && view.source === 'generated' ? view : null;
 }
 
+/**
+ * La grille qui s'impose à cette adresse. Une adresse livrée à heure précise
+ * garde ses heures : la zone n'en génère pas, et la passation les juge seules.
+ */
+export function gridFor(
+  view: DeliveryDayWindowsView | null,
+  address: DeliveryAddressView | null,
+): GeneratedDayWindows | null {
+  return address?.specs.windowMode === 'exact' ? null : generatedGrid(view);
+}
+
 /** Les échéances proposées ce jour : celles de la grille de la zone, sinon celles de l'adresse. */
 export function proposedDeadlines(
   grid: GeneratedDayWindows | null,
@@ -98,7 +109,7 @@ export function generatedAddressIds(
 ): ReadonlySet<string> {
   return new Set(
     addresses
-      .filter((address) => generatedGrid(zones.answer(address.codePostal, day)) !== null)
+      .filter((address) => gridFor(zones.answer(address.codePostal, day), address) !== null)
       .map((address) => address.id),
   );
 }

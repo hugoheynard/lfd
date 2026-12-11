@@ -80,6 +80,10 @@ export const ORDER_CASE_TABLES: Pick<
         ...data,
         window: { start: null, end: "08:00" },
       })),
+      variantCase("customer.delivery-en-route", "exact", "Livrée à heure précise", (data) => ({
+        ...data,
+        window: { start: "07:00", end: "07:00" },
+      })),
       variantCase("customer.delivery-en-route", "no-window", "Sans créneau ni adresse", (data) => ({
         ...data,
         window: null,
@@ -89,9 +93,16 @@ export const ORDER_CASE_TABLES: Pick<
     axes: [
       {
         id: "window",
-        values: ["between", "before", "none"],
-        of: (data) =>
-          data.window === null ? "none" : data.window.start === null ? "before" : "between",
+        values: ["between", "before", "exact", "none"],
+        of: (data) => {
+          if (data.window === null) {
+            return "none";
+          }
+          if (data.window.start === null) {
+            return "before";
+          }
+          return data.window.start === data.window.end ? "exact" : "between";
+        },
       },
       { id: "address", values: PRESENCE, of: (data) => presence(data.addressLines.join("")) },
     ],

@@ -23,9 +23,12 @@ export function formatHour(time: string): string {
 /**
  * `07:00`→`08:00` = « 7 h – 8 h ». Une borne basse absente donne « avant 8 h » :
  * le point n'a pas déclaré son ouverture, et inventer « 0 h – 8 h » ouvrirait la
- * nuit.
+ * nuit. Une **heure précise** (début et fin égaux) se lit seule : « 7 h ».
  */
 export function formatWindow(start: string | null, end: string, before: string): string {
+  if (start === end) {
+    return formatHour(end);
+  }
   return start === null
     ? `${before} ${formatHour(end)}`
     : `${formatHour(start)}${NBSP}– ${formatHour(end)}`;

@@ -286,6 +286,8 @@ export const ACCOUNT_IT: AccountCopy = {
       windowModeDeadlineLower: 'scadenza',
       windowModeSlot: 'Fascia',
       windowModeDeadline: 'Scadenza',
+      exactTimesLegend: 'Orario preciso',
+      exactTimesReserved: 'Questi orari si concordano con il vostro referente commerciale.',
       deadlinesLegend: 'Scadenze preferite',
       sameDeadlinesEveryDay: 'Le stesse scadenze ogni giorno',
       sameDeadlinesEveryDayHint: 'deselezionate per definire scadenze per giorno',

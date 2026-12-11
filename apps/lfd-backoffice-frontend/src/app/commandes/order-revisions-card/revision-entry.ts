@@ -1,3 +1,4 @@
+import { isExactWindow } from '@lfd/contracts';
 import {
   formatCents,
   formatMillicents,
@@ -141,6 +142,10 @@ function whenOf(replaced: ReplacedCompositionView): string {
   if (window === null) {
     return day;
   }
-  const slot = window.start === null ? `avant ${window.end}` : `${window.start} – ${window.end}`;
+  const slot = isExactWindow(window)
+    ? `à ${window.end} précises`
+    : window.start === null
+      ? `avant ${window.end}`
+      : `${window.start} – ${window.end}`;
   return `${day}, ${slot}`;
 }

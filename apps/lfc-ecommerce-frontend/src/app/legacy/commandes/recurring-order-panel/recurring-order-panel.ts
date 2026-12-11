@@ -117,6 +117,9 @@ export class RecurringOrderPanel {
     if (window === null) {
       return null;
     }
+    if (window.start === window.end) {
+      return `à ${window.end}`;
+    }
     return window.start === null ? `avant ${window.end}` : `${window.start} – ${window.end}`;
   });
 

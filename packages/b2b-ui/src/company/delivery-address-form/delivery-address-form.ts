@@ -73,6 +73,9 @@ export class DeliveryAddressForm {
   /** Le réglage général « créneau ou échéance », dont l'adresse hérite (CA-D2). */
   readonly globalWindowMode = input<WindowMode>('deadline');
 
+  /** L'heure précise se pose-t-elle ici ? L'équipe seulement ; faux par défaut. */
+  readonly offersExact = input(false);
+
   protected readonly stopMinutesMin = STOP_MINUTES_MIN;
   protected readonly stopMinutesMax = STOP_MINUTES_MAX;
   protected readonly stopMinutesError = computed(() => stopMinutesIssueOf(this.value()));

@@ -25,6 +25,7 @@ import type { PostalAddress } from '../../address/address.model';
 import { postalFrom } from '../postal-draft.model';
 import {
   deadlineRows,
+  exactTimeRows,
   formatDeliveryContact,
   formatGps,
   gpsMapUrl,
@@ -181,9 +182,21 @@ export class CompanyAddressesCard {
     return (address.specs.windowMode ?? this.globalWindowMode()) === 'deadline';
   }
 
-  /** Ses fenêtres sont-elles remplacées par celles de sa zone ? */
+  /** L'adresse est-elle livrée à heure précise ? */
+  protected atExactTime(address: DeliveryAddressView): boolean {
+    return address.specs.windowMode === 'exact';
+  }
+
+  protected exactTimes(address: DeliveryAddressView): readonly WindowRow[] {
+    return exactTimeRows(address.specs.deadlines);
+  }
+
+  /**
+   * Ses fenêtres sont-elles remplacées par celles de sa zone ? Jamais ses
+   * heures précises : la zone n'en génère pas.
+   */
   protected windowsReplaced(address: DeliveryAddressView): boolean {
-    return this.replacedWindowsAddressIds().has(address.id);
+    return !this.atExactTime(address) && this.replacedWindowsAddressIds().has(address.id);
   }
 
   protected deadlines(address: DeliveryAddressView): readonly WindowRow[] {

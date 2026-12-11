@@ -106,3 +106,31 @@ describe("chronométrer une tournée (L7-C15)", () => {
     expect(route.meters).toBe(0);
   });
 });
+
+/** Une heure précise : ni avant, ni après (Hugo, 2026-12-11) — une fenêtre sans largeur. */
+describe("un arrêt à heure précise", () => {
+  const eight = 8 * 3600;
+  const exact = { id: "a", window: { start: eight, end: eight } };
+
+  it("arrive la marge en avance, attend l'heure, et ne compte aucun retard", () => {
+    const clock: RouteClock = {
+      earliestDeparture: SIX,
+      stopSeconds: 5 * MINUTE,
+      safetySeconds: 10 * MINUTE,
+    };
+    const route = timeRoute("depot", [exact, { id: "b", window: null }], cost, clock);
+
+    expect(route.arrivals[0]).toBe(eight - 10 * MINUTE);
+    // Servi à 8 h pile, 5 min sur place, 10 min de route.
+    expect(route.arrivals[1]).toBe(eight + 15 * MINUTE);
+    expect(route.missed).toEqual([false, false]);
+  });
+
+  it("est en retard dès la première minute après l'heure", () => {
+    const clock: RouteClock = { earliestDeparture: eight - 9 * MINUTE, stopSeconds: 0 };
+    const route = timeRoute("depot", [exact], cost, clock);
+
+    expect(route.missed).toEqual([true]);
+    expect(route.lateSeconds).toBe(MINUTE);
+  });
+});

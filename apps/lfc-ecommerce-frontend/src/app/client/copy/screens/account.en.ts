@@ -284,6 +284,8 @@ export const ACCOUNT_EN: AccountCopy = {
       windowModeDeadlineLower: 'deadline',
       windowModeSlot: 'Slot',
       windowModeDeadline: 'Deadline',
+      exactTimesLegend: 'Exact time',
+      exactTimesReserved: 'These times are set with your sales contact.',
       deadlinesLegend: 'Preferred deadlines',
       sameDeadlinesEveryDay: 'Same deadlines every day',
       sameDeadlinesEveryDayHint: 'untick to set deadlines per day',

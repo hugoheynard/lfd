@@ -64,6 +64,9 @@ describe("orderPlacedRouteRows", () => {
     expect(rows(null, { ...DELIVERY, window: { start: null, end: "08:00" } })).toEqual([
       ["Livraison", "Val d'Isère avant 08:00"],
     ]);
+    expect(rows(null, { ...DELIVERY, window: { start: "07:00", end: "07:00" } })).toEqual([
+      ["Livraison", "Val d'Isère à 07:00 précises"],
+    ]);
   });
 
   it("sans jour, la ligne du jour se tait", () => {

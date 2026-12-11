@@ -3,6 +3,7 @@ import {
   type FulfillmentWindow,
   type OrderFulfillment,
   type PickupOpening,
+  isExactWindow,
   pickupWindows,
   windowContains,
 } from "@lfd/contracts";
@@ -30,6 +31,8 @@ export interface FulfillmentDefaults {
    * `window` : l'adresse en propose plusieurs, la commande en choisit une.
    */
   readonly deadlines?: readonly string[] | undefined;
+  /** Les heures précises de l'adresse pour le jour servi : même règle de reprise. */
+  readonly exactTimes?: readonly string[] | undefined;
 }
 
 /**
@@ -67,7 +70,7 @@ function sameWindow(a: FulfillmentWindow | null, b: FulfillmentWindow | null): b
   return a.start === b.start && a.end === b.end;
 }
 
-/** `default` quand la fenêtre est celle du réglage, ou l'une de ses échéances. */
+/** `default` quand la fenêtre est celle du réglage, une de ses échéances ou heures précises. */
 function windowSource(
   window: FulfillmentWindow | null,
   defaults: FulfillmentDefaults,
@@ -75,9 +78,12 @@ function windowSource(
   if (sameWindow(window, defaults.window)) {
     return "default";
   }
-  const listed =
-    window !== null && window.start === null && (defaults.deadlines ?? []).includes(window.end);
-  return listed ? "default" : "override";
+  if (window === null) {
+    return "override";
+  }
+  const times =
+    window.start === null ? defaults.deadlines : isExactWindow(window) ? defaults.exactTimes : [];
+  return (times ?? []).includes(window.end) ? "default" : "override";
 }
 
 /**

@@ -98,8 +98,11 @@ function contactLine(
   return parts.filter((part) => part !== "").join(" · ");
 }
 
-/** « 8 h 00 – 10 h 00 », ou « avant 10 h 00 » sans début — l'écriture du back-office. */
+/** « 8 h 00 – 10 h 00 », « avant 10 h 00 » sans début, « à 7 h 00 précises » — l'écriture du back-office. */
 function windowLabel(window: { readonly start: string | null; readonly end: string }): string {
+  if (window.start === window.end) {
+    return `à ${timeLabel(window.end)} précises`;
+  }
   return window.start === null
     ? `avant ${timeLabel(window.end)}`
     : `${timeLabel(window.start)} – ${timeLabel(window.end)}`;

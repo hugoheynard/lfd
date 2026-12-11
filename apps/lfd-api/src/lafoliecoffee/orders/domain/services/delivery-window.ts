@@ -1,6 +1,9 @@
 import {
+  type AddressWindowMode,
+  exactWindowOf,
   type FulfillmentMethod,
   type FulfillmentWindow,
+  isExactWindow,
   type OrderFulfillment,
   resolveWindowMode,
   type WindowMode,
@@ -9,6 +12,8 @@ import {
 import {
   DeadlineNotRegisteredError,
   DeadlineWindowHasStartError,
+  ExactTimeNotRegisteredError,
+  ExactWindowNotOfferedError,
   FulfillmentWindowRequiredError,
   SlotNotRegisteredError,
 } from "../errors/order-errors.js";
@@ -17,9 +22,10 @@ import { COMMERCIAL_ZONE_WINDOWS, type ZoneWindowsOfDay } from "../ports/zone-wi
 import { agreeFulfillment, type FulfillmentRequest } from "./agreed-fulfillment.js";
 
 /**
- * **La fenêtre d'une livraison** — créneau ou échéance (plan composition
- * automatique, CA-D2 et CA1b). Règles pures, hors du service de passation :
- * la saisie staff et la boutique les appliquent par le même chemin.
+ * **La fenêtre d'une livraison** — créneau, échéance ou heure précise (plan
+ * composition automatique, CA-D2 et CA1b ; heure précise :
+ * `documentation/livraisons/livrer-a-heure-precise.md`). Règles pures, hors du
+ * service de passation : la saisie staff et la boutique les appliquent par le même chemin.
  */
 
 /**
@@ -29,9 +35,10 @@ import { agreeFulfillment, type FulfillmentRequest } from "./agreed-fulfillment.
  * préférée si elle est **seule** ce jour-là. Quand l'adresse en porte
  * plusieurs (le pain à 06:00, le déjeuner à 11:00), choisir à la place du
  * client serait inventer : rien n'est proposé, et la commande doit dire laquelle.
+ * En heure précise : la même règle, sur la même liste, en fenêtre sans largeur.
  */
 export function preferredWindowOf(
-  mode: WindowMode,
+  mode: AddressWindowMode,
   slot: FulfillmentWindow | null,
   deadlines: readonly string[],
 ): FulfillmentWindow | null {
@@ -39,7 +46,10 @@ export function preferredWindowOf(
     return slot;
   }
   const only = deadlines.length === 1 ? deadlines[0] : undefined;
-  return only === undefined ? null : { start: null, end: only };
+  if (only === undefined) {
+    return null;
+  }
+  return mode === "exact" ? exactWindowOf(only) : { start: null, end: only };
 }
 
 /**
@@ -96,11 +106,13 @@ export function windowRequesterOf(companyId: string | null, byStaff: boolean): W
  *   — ou par quiconque en zone générée — qui n'est pas dans la liste du jour.
  * @throws {SlotNotRegisteredError} un créneau demandé par un client pro — ou
  *   par quiconque en zone générée — qui n'est pas dans la liste du jour.
+ * @throws {ExactTimeNotRegisteredError} une autre heure que celles de l'adresse
+ *   réglée à heure précise.
  * @throws {FulfillmentWindowRequiredError} une livraison sans fenêtre.
  */
 export function ensureDeliveryWindow(input: {
   readonly method: FulfillmentMethod;
-  readonly mode: WindowMode;
+  readonly mode: AddressWindowMode;
   readonly requested: FulfillmentWindow | null | undefined;
   readonly agreed: FulfillmentWindow | null;
   /** Les échéances inscrites de l'adresse pour le jour servi. */
@@ -148,7 +160,7 @@ function slotLabel(slot: FulfillmentWindow): string {
  * de la liste.
  */
 function ensureRegisteredWindow(input: {
-  readonly mode: WindowMode;
+  readonly mode: AddressWindowMode;
   readonly requested: FulfillmentWindow | null | undefined;
   readonly deadlines: readonly string[];
   readonly slots: readonly FulfillmentWindow[];
@@ -156,6 +168,13 @@ function ensureRegisteredWindow(input: {
   readonly zoneGenerated?: boolean;
 }): void {
   const requested = input.requested;
+  if (input.mode === "exact" && requested != null) {
+    // Une adresse à heure précise n'admet que ses heures, qui que l'on soit.
+    if (!isExactWindow(requested) || !input.deadlines.includes(requested.end)) {
+      throw new ExactTimeNotRegisteredError(input.deadlines);
+    }
+    return;
+  }
   const judged = input.requestedBy === "pro" || input.zoneGenerated === true;
   if (!judged || requested == null) {
     return;
@@ -193,6 +212,26 @@ export function ensureWindowChosen(
 }
 
 /**
+ * Une fenêtre sans largeur n'existe qu'à l'adresse que l'équipe a réglée à
+ * heure précise : ni au retrait, ni en créneau, ni pour un particulier libre
+ * de l'heure. Le panier récurrent garde la sienne ({@link SUBSCRIPTION_WINDOW}).
+ *
+ * @throws {ExactWindowNotOfferedError} une heure précise demandée ailleurs.
+ */
+function ensureExactOffered(
+  window: FulfillmentWindow,
+  method: FulfillmentMethod,
+  mode: AddressWindowMode,
+  requestedBy: WindowRequester,
+): void {
+  const offered =
+    method === "delivery" && (mode === "exact" || requestedBy === SUBSCRIPTION_WINDOW);
+  if (isExactWindow(window) && !offered) {
+    throw new ExactWindowNotOfferedError();
+  }
+}
+
+/**
  * L'acheminement convenu, **créneau compris** : la commande doit l'avoir
  * choisi ({@link ensureWindowChosen}) ; en livraison, le mode est celui de
  * l'adresse, sinon le global, et un début en échéance est refusé. La
@@ -215,6 +254,7 @@ export function agreeWithWindow(
   const window = ensureWindowChosen(request.method, request.window);
   const defaults = windowsOfDay(addressDefaults, zone);
   const mode = resolveWindowMode(defaults.windowMode, globalMode ?? "deadline");
+  ensureExactOffered(window, request.method, mode, requestedBy);
   const agreed = agreeFulfillment(
     { ...request, window },
     {
@@ -223,6 +263,7 @@ export function agreeWithWindow(
       window: preferredWindowOf(mode, defaults.window, defaults.deadlines),
       // Les échéances ne valent reprise qu'en mode échéance.
       deadlines: mode === "deadline" ? defaults.deadlines : [],
+      exactTimes: mode === "exact" ? defaults.deadlines : [],
     },
   );
   ensureDeliveryWindow({
@@ -244,9 +285,12 @@ export function agreeWithWindow(
  * préféré quand il est seul ce jour-là — la règle même qu'une adresse suit
  * pour ses créneaux inscrits. Le contact, la signature et le mode restent
  * ceux de l'adresse ; ses fenêtres inscrites ne sont ni lues ni touchées (D3).
+ *
+ * Une adresse **à heure précise** garde les siennes : c'est un engagement pris
+ * avec ce client, et une grille de zone n'en génère pas.
  */
 export function windowsOfDay(defaults: DeliveryDefaults, zone: ZoneWindowsOfDay): DeliveryDefaults {
-  if (zone.source === "commercial") {
+  if (zone.source === "commercial" || defaults.windowMode === "exact") {
     return defaults;
   }
   return {

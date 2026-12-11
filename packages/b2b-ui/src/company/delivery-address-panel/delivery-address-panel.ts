@@ -51,6 +51,8 @@ export interface DeliveryAddressPanelData {
    * d'héritage. Absent = `slot`, le défaut du commerce.
    */
   readonly globalWindowMode?: WindowMode;
+  /** L'heure précise s'y pose — le back-office seulement. */
+  readonly offersExact?: boolean;
 }
 
 /**

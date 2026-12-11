@@ -1,3 +1,4 @@
+import { isExactWindow } from '@lfd/contracts';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import type { OrderDraftSummaryView, PickupAddressView } from '@lfd/contracts';
@@ -125,6 +126,9 @@ export class OrderDraftsList {
     const window = draft.content?.requestedWindow ?? null;
     if (window === null) {
       return null;
+    }
+    if (isExactWindow(window)) {
+      return `à ${window.end} précises`;
     }
     return window.start === null ? `avant ${window.end}` : `${window.start} – ${window.end}`;
   }

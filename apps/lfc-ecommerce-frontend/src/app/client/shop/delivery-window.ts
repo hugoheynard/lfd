@@ -1,4 +1,6 @@
+import { exactWindowOf } from '@lfd/contracts/shop-values';
 import type {
+  AddressWindowMode,
   DeliveryAddressView,
   FulfillmentWindow,
   PreferredDeadlines,
@@ -45,6 +47,7 @@ export function deadlinesOfDay(
  * Les créneaux que le CARNET déclare pour ce jour — la même lecture que
  * `slotsFor` du contrat (CA3b, plan composition automatique §14.1). Ne lit
  * que `slotList` depuis le retrait de l'ancien créneau unique (`plan-retrait-slots.md`).
+ * À **heure précise**, ce sont ses heures, en créneaux sans largeur.
  */
 export function bookSlotsOfDay(
   address: DeliveryAddressView | null,
@@ -52,6 +55,9 @@ export function bookSlotsOfDay(
 ): readonly FulfillmentWindow[] {
   if (address === null) {
     return [];
+  }
+  if (address.specs.windowMode === 'exact') {
+    return deadlinesOfDay(address.specs.deadlines, day).map(exactWindowOf);
   }
   const list = address.specs.slotList;
   if (list.mode === 'everyday') {
@@ -74,7 +80,7 @@ export function isClockTime(time: string): boolean {
  * La fenêtre qu'une livraison enverra, ou `undefined` tant qu'il en manque une.
  *
  * - **échéance** : l'heure choisie, sans début ;
- * - **créneau** : celui choisi parmi ceux du carnet (`slot`, sa
+ * - **créneau**, ou **heure précise** : celui choisi parmi ceux du carnet (`slot`, sa
  *   {@link slotKey}) ; aucun au carnet, le créneau tapé, complet (CA3b).
  *
  * 🔴 **Plus de reprise silencieuse** (Hugo, 2026-10-14 : « pas de commande
@@ -83,7 +89,7 @@ export function isClockTime(time: string): boolean {
  * avoir rien choisi. Il la choisit maintenant dans la liste, même seule.
  */
 export function deliveryWindowOf(input: {
-  readonly mode: 'slot' | 'deadline';
+  readonly mode: AddressWindowMode;
   readonly daySlots: readonly FulfillmentWindow[];
   readonly deadline: string;
   readonly slot: string;

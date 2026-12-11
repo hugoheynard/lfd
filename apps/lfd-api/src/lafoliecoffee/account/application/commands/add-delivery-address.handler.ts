@@ -91,7 +91,7 @@ export class AddDeliveryAddressHandler implements ICommandHandler<
   ): Promise<string> {
     const book = await this.addresses.loadDeliveryBook(command.companyId);
     const addressId = this.ids.next();
-    book.add(addressId, command.payload, this.clock.now());
+    book.addByCustomer(addressId, command.payload, this.clock.now());
     const company = await this.names.company(command.companyId);
     await this.uow.run(async () => {
       await this.addresses.saveDeliveryBook(book);

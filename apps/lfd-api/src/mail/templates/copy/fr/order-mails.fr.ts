@@ -14,6 +14,7 @@ export const ORDER_MAILS_FR: OrderMailsCopy = {
     intro: "Votre commande {ref} a bien été prise en compte par nos services.",
     windowBetween: "entre {start} et {end}",
     windowBefore: "avant {end}",
+    windowExact: "à {end} précises",
     totalLabel: {
       paid: "Réglé en ligne",
       due: "Reste à régler",
@@ -75,6 +76,7 @@ export const ORDER_MAILS_FR: OrderMailsCopy = {
     addressLabel: "Livrée à",
     windowBetween: "entre {start} et {end}",
     windowBefore: "avant {end}",
+    windowExact: "à {end} précises",
     cta: "Voir ma commande",
   },
   "customer.order-delayed": {

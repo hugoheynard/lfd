@@ -63,6 +63,10 @@ export interface DeliverySpecsLabels {
   readonly windowModeDeadlineLower: string;
   readonly windowModeSlot: string;
   readonly windowModeDeadline: string;
+  /** « Heure précise » : le titre des heures posées par l'équipe. */
+  readonly exactTimesLegend: string;
+  /** Dit au client que ces heures se règlent avec l'équipe. */
+  readonly exactTimesReserved: string;
   readonly deadlinesLegend: string;
   readonly sameDeadlinesEveryDay: string;
   readonly sameDeadlinesEveryDayHint: string;
@@ -123,6 +127,8 @@ export const DELIVERY_SPECS_LABELS_FR: DeliverySpecsLabels = {
   windowModeDeadlineLower: 'échéance',
   windowModeSlot: 'Créneau',
   windowModeDeadline: 'Échéance',
+  exactTimesLegend: 'Heure précise',
+  exactTimesReserved: 'Ces heures se règlent avec votre commercial.',
   deadlinesLegend: 'Échéances préférées',
   sameDeadlinesEveryDay: 'Les mêmes échéances tous les jours',
   sameDeadlinesEveryDayHint: 'décochez pour définir des échéances par jour',
@@ -133,10 +139,27 @@ export const DELIVERY_SPECS_LABELS_FR: DeliverySpecsLabels = {
   deadlinesNone: 'Aucune échéance',
 };
 
-/** Les trois réponses à « créneau ou échéance ? » — l'héritage DIT ce dont il hérite. */
+/**
+ * Les mots de l'heure précise à la SAISIE — hors de {@link DeliverySpecsLabels} :
+ * seule l'équipe la pose, le client ne les voit jamais.
+ */
+export const EXACT_TIMES_ENTRY_FR = {
+  hint: 'un créneau a un début et une fin ; une échéance, seulement une heure limite ; une heure précise, ni avant ni après',
+  sameEveryDay: 'Les mêmes heures tous les jours',
+  sameEveryDayHint: 'décochez pour définir des heures par jour',
+  at: 'à',
+  newTime: 'Nouvelle heure',
+  none: 'Aucune heure',
+} as const;
+
+/**
+ * Les réponses à « créneau ou échéance ? » — l'héritage DIT ce dont il hérite.
+ * L'heure précise ne s'offre qu'à l'équipe (`offersExact`).
+ */
 export function windowModeOptionsOf(
   labels: DeliverySpecsLabels,
   globalMode: WindowMode,
+  offersExact = false,
 ): readonly { readonly value: string; readonly label: string }[] {
   const inherited =
     globalMode === 'deadline' ? labels.windowModeDeadlineLower : labels.windowModeSlotLower;
@@ -144,6 +167,7 @@ export function windowModeOptionsOf(
     { value: 'inherit', label: labels.windowModeInherit.replace('{mode}', inherited) },
     { value: 'slot', label: labels.windowModeSlot },
     { value: 'deadline', label: labels.windowModeDeadline },
+    ...(offersExact ? [{ value: 'exact', label: labels.exactTimesLegend }] : []),
   ];
 }
 

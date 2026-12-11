@@ -273,6 +273,8 @@ function deliveryData(
     // Réglage d'organisation (L7b-C4) : le staff le voit, le client jamais.
     showStopMinutes: true,
     globalWindowMode,
+    // L'heure précise se règle par l'équipe (Hugo, 2026-12-11).
+    offersExact: true,
   };
 }
 

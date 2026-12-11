@@ -1,4 +1,4 @@
-import type { DeliveryContact, FulfillmentWindow, WindowMode } from "@lfd/contracts";
+import type { AddressWindowMode, DeliveryContact, FulfillmentWindow } from "@lfd/contracts";
 
 /**
  * Les **réglages d'une adresse du carnet** qui préremplissent une commande :
@@ -14,15 +14,16 @@ export interface DeliveryDefaults {
   readonly signatureRequired: boolean;
   readonly window: FulfillmentWindow | null;
   /**
-   * Créneau ou échéance pour CETTE adresse ; `null` = elle hérite du réglage
+   * Créneau, échéance ou heure précise pour CETTE adresse ; `null` = elle hérite du réglage
    * global de livraison (CA-D2). La résolution se fait à la passation, avec le
    * global : une adresse dictée n'a pas de carnet, mais a un mode.
    */
-  readonly windowMode: WindowMode | null;
+  readonly windowMode: AddressWindowMode | null;
   /**
    * Les échéances préférées de l'adresse **pour le jour servi**, triées. Une
    * échéance de cette liste demandée par la commande est une reprise
-   * (`default`), toute autre heure un choix (`override`).
+   * (`default`), toute autre heure un choix (`override`). En heure précise, ce
+   * sont les heures précises.
    */
   readonly deadlines: readonly string[];
   /**

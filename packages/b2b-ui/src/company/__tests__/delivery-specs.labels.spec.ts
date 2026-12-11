@@ -143,4 +143,11 @@ describe('créneau ou échéance', () => {
       'Comme le réglage général (créneau)',
     );
   });
+
+  it('n’offre l’heure précise qu’à l’équipe', () => {
+    const values = (offersExact?: boolean) =>
+      windowModeOptionsOf(DELIVERY_SPECS_LABELS_FR, 'slot', offersExact).map(({ value }) => value);
+    expect(values()).not.toContain('exact');
+    expect(values(true)).toEqual(['inherit', 'slot', 'deadline', 'exact']);
+  });
 });

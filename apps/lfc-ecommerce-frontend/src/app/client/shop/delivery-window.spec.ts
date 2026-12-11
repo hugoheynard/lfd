@@ -98,3 +98,27 @@ describe('la fenêtre d’une livraison à la passation', () => {
     ).toEqual(['06:00']);
   });
 });
+
+describe('une adresse livrée à heure précise', () => {
+  const address = {
+    specs: {
+      windowMode: 'exact',
+      slotList: { mode: 'everyday', slots: [{ start: '06:00', end: '08:00' }] },
+      deadlines: { mode: 'everyday', times: ['07:00', '11:30'] },
+    },
+  } as DeliveryAddressView;
+
+  it('propose ses heures, pas les créneaux d’avant, et envoie celle choisie', () => {
+    const daySlots = bookSlotsOfDay(address, 'mon');
+    expect(daySlots).toEqual([
+      { start: '07:00', end: '07:00' },
+      { start: '11:30', end: '11:30' },
+    ]);
+    const picked = { mode: 'exact', daySlots, deadline: '', slotStart: '', slotEnd: '' } as const;
+    expect(deliveryWindowOf({ ...picked, slot: '' })).toBeUndefined();
+    expect(deliveryWindowOf({ ...picked, slot: '07:00-07:00' })).toEqual({
+      start: '07:00',
+      end: '07:00',
+    });
+  });
+});

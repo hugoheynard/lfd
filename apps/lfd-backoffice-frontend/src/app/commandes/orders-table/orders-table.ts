@@ -1,3 +1,4 @@
+import { isExactWindow } from '@lfd/contracts';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
   FoldBadgeComponent,
@@ -218,6 +219,9 @@ export class OrdersTable {
     const window = row.fulfillmentWindow;
     if (window === null) {
       return null;
+    }
+    if (isExactWindow(window)) {
+      return `à ${window.end} précises`;
     }
     return window.start === null ? `avant ${window.end}` : `${window.start} – ${window.end}`;
   }

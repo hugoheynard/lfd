@@ -113,6 +113,8 @@ export const GLOSSARY_D_H: Readonly<Record<string, string>> = {
   eventTitle: 'Événement — titre',
   events: 'Événements',
   everyDay: 'Tous les jours',
+  exactTimesLegend: 'Heure précise de livraison',
+  exactTimesReserved: 'Heure précise — réglée avec le commercial',
   excludedLineAria: 'Article hors remise retrait — lecteur d’écran',
   excludedNote: 'Note — hors remise retrait',
   expand: 'Déplier la commande',

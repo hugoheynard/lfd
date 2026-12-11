@@ -54,6 +54,9 @@ const NOT_SHOWN_AS_TEXT = new Set([
   // `order-placed-route-rows.spec.ts` le parcourt, aucun cas de l'empreinte.
   "customer.order-placed|windowBetween",
   "customer.order-placed|windowBefore",
+  "customer.order-placed|windowExact",
+  // L'heure précise d'une livraison : `delivery-en-route-mail.spec.ts` la rend.
+  "customer.delivery-en-route|windowExact",
   // Une ligne au poids (`vente-au-poids.md`, P3) : aucun cas de
   // l'empreinte n'en porte — les empreintes à la pièce restent celles d'avant ;
   // `order-mail-content.spec.ts` et `order-placed-mail.spec.ts` les parcourent.

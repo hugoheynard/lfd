@@ -1,5 +1,10 @@
-import type { DeliveryContact, GpsPoint, PreferredDeadlines, PreferredSlots } from "@lfd/contracts";
-import type { WindowMode } from "@lfd/contracts";
+import type {
+  AddressWindowMode,
+  DeliveryContact,
+  GpsPoint,
+  PreferredDeadlines,
+  PreferredSlots,
+} from "@lfd/contracts";
 
 /**
  * **Une adresse de livraison du carnet, vue de Tour manager** — onglet
@@ -49,13 +54,13 @@ export interface DeliveryAddressBookRow {
   /** Une procédure de livraison (étapes photo) est rangée pour l'adresse. */
   readonly hasProcedure: boolean;
   /**
-   * Créneau ou échéance pour CETTE adresse ; `null` : elle suit le réglage
+   * Créneau, échéance ou heure précise pour CETTE adresse ; `null` : elle suit le réglage
    * global de livraison.
    */
-  readonly windowMode: WindowMode | null;
+  readonly windowMode: AddressWindowMode | null;
   /** Ses créneaux préférés (lus en mode créneau) ; « aucun » = liste vide. */
   readonly slots: PreferredSlots;
-  /** Ses échéances préférées (lues en mode échéance), ou `null` : aucune. */
+  /** Ses échéances préférées (lues en mode échéance, ou comme heures précises en mode `exact`), ou `null` : aucune. */
   readonly deadlines: PreferredDeadlines | null;
 }
 

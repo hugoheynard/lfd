@@ -121,16 +121,18 @@
     <!-- Les créneaux du carnet ce jour-là (CA3b), ou ceux de la zone quand elle
          les génère : la commande en porte un, choisi. -->
     <fold-listbox
-      label="Créneau de livraison"
+      [label]="windowMode() === 'exact' ? 'Heure de livraison' : 'Créneau de livraison'"
       required
-      [placeholder]="
-        zoneGrid() === null ? 'Quel créneau de l’adresse ?' : 'Quel créneau de la zone ?'
-      "
+      [placeholder]="slotPlaceholder()"
       [options]="bookSlotOptions()"
       [value]="bookSlotChoice()"
       (selectionChange)="onBookSlot($event)"
       data-book-slot
     />
+  } @else if (windowMode() === 'exact') {
+    <p class="ach-line" data-exact-none>
+      Cette adresse est livrée à heure précise, et n’a aucune heure ce jour-là.
+    </p>
   } @else if (zoneGrid() !== null) {
     <!-- Zone générée sans créneau ce jour-là : rien à taper, le serveur
          refuserait toute heure hors de la grille. -->

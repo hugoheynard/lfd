@@ -293,6 +293,9 @@ describe("libellés du papier", () => {
     expect(windowPaperLabel({ start: null, end: "10:00", source: "default" })).toBe(
       "avant 10 h 00",
     );
+    expect(windowPaperLabel({ start: "07:00", end: "07:00", source: "default" })).toBe(
+      "à 7 h 00 précises",
+    );
     expect(windowPaperLabel(null)).toBe("Sans créneau");
   });
 

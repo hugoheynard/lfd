@@ -43,6 +43,9 @@ describe("le courriel « votre livraison est en route »", () => {
     expect(render({ window: { start: null, end: "08:00" } }).html).toContain(
       "73150 Val d&#39;Isère, avant 08:00",
     );
+    expect(render({ window: { start: "07:00", end: "07:00" } }).html).toContain(
+      "73150 Val d&#39;Isère, à 07:00 précises",
+    );
   });
 
   it("ne dit ni le Labo, ni le recours de l'administrateur", () => {

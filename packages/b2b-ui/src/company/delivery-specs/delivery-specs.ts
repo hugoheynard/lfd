@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import type { DeliveryContact, DeliverySlot, WindowMode } from '@lfd/contracts';
+import type { AddressWindowMode, DeliveryContact, DeliverySlot, WindowMode } from '@lfd/contracts';
 import {
   FoldCheckboxComponent,
   FoldFieldsetComponent,
@@ -9,6 +9,7 @@ import {
 } from 'fold-ng';
 
 import {
+  buildDeadlines,
   contactIssueOf,
   type DeliveryDraft,
   type DraftDayDeadlines,
@@ -19,12 +20,13 @@ import {
   DeadlineListField,
   type DeadlineListFieldLabels,
 } from '../deadline-list-field/deadline-list-field';
-import { formatDeliveryContact, WEEKDAYS } from '../delivery-format';
+import { exactTimeRows, formatDeliveryContact, WEEKDAYS } from '../delivery-format';
 import { SlotListField, type SlotListFieldLabels } from '../slot-list-field/slot-list-field';
 import { withKnownContact } from '../delivery-address-form/delivery-address-form.model';
 import {
   DELIVERY_SPECS_LABELS_FR,
   type DeliverySpecsLabels,
+  EXACT_TIMES_ENTRY_FR,
   signatureOptionsOf,
   windowModeOptionsOf,
 } from './delivery-specs.labels';
@@ -83,24 +85,73 @@ export class DeliverySpecs {
    */
   readonly globalWindowMode = input<WindowMode>('deadline');
 
+  /**
+   * L'heure précise se pose-t-elle ici ? Faux par défaut : c'est un réglage de
+   * l'équipe (Hugo, 2026-12-11), et le serveur refuse le client qui y touche.
+   * Le client voit alors ses heures, sans le choix du mode.
+   */
+  readonly offersExact = input(false);
+
+  /** L'adresse est à heure précise, et celui qui regarde ne la règle pas. */
+  protected readonly exactReserved = computed(
+    () => !this.offersExact() && this.value().windowMode === 'exact',
+  );
+
+  /** Les heures précises à lire, par jour — montrées quand elles ne s'éditent pas. */
+  protected readonly exactRows = computed(() =>
+    exactTimeRows(buildDeadlines(this.value()), this.labels()).filter((row) => row.text !== ''),
+  );
+
+  protected readonly exactEntry = computed(() => this.effectiveWindowMode() === 'exact');
+
+  protected readonly windowModeHint = computed(() =>
+    this.offersExact() ? EXACT_TIMES_ENTRY_FR.hint : this.labels().windowModeHint,
+  );
+
+  /** Les mots de la liste d'heures : échéances, ou heures précises. */
+  protected readonly timesText = computed(() => {
+    const labels = this.labels();
+    return this.exactEntry()
+      ? {
+          legend: labels.exactTimesLegend,
+          same: EXACT_TIMES_ENTRY_FR.sameEveryDay,
+          sameHint: EXACT_TIMES_ENTRY_FR.sameEveryDayHint,
+        }
+      : {
+          legend: labels.deadlinesLegend,
+          same: labels.sameDeadlinesEveryDay,
+          sameHint: labels.sameDeadlinesEveryDayHint,
+        };
+  });
+
   /** Le mode qui s'applique à cette adresse : le sien, sinon le général. */
-  protected readonly effectiveWindowMode = computed<WindowMode>(
+  protected readonly effectiveWindowMode = computed<AddressWindowMode>(
     () => this.value().windowMode ?? this.globalWindowMode(),
   );
 
   protected readonly windowModeOptions = computed(() =>
-    windowModeOptionsOf(this.labels(), this.globalWindowMode()),
+    windowModeOptionsOf(this.labels(), this.globalWindowMode(), this.offersExact()),
   );
 
   protected readonly windowModeChoice = computed(() => this.value().windowMode ?? 'inherit');
 
   protected setWindowMode(choice: string): void {
-    const mode: WindowMode | null = choice === 'slot' || choice === 'deadline' ? choice : null;
+    const mode: AddressWindowMode | null =
+      choice === 'slot' || choice === 'deadline' || choice === 'exact' ? choice : null;
     this.set('windowMode', mode);
   }
 
   protected readonly deadlineLabels = computed<DeadlineListFieldLabels>(() => {
     const labels = this.labels();
+    if (this.exactEntry()) {
+      return {
+        before: EXACT_TIMES_ENTRY_FR.at,
+        add: labels.deadlineAdd,
+        newDeadline: EXACT_TIMES_ENTRY_FR.newTime,
+        remove: labels.deadlineRemove,
+        none: EXACT_TIMES_ENTRY_FR.none,
+      };
+    }
     return {
       before: labels.deadlineBefore,
       add: labels.deadlineAdd,

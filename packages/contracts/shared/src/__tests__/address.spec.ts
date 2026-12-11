@@ -1,9 +1,11 @@
 import {
   deliveryAddressPayloadSchema,
   deliverySlotSchema,
+  fulfillmentWindowSchema,
   preferredSlotsSchema,
   gpsPointSchema,
 } from "../address.js";
+import { pickupOpeningSchema } from "../pickup.js";
 
 describe("contrat des créneaux de livraison", () => {
   it("accepte un créneau bien ordonné", () => {
@@ -126,5 +128,20 @@ describe("contrat d'une adresse de livraison", () => {
       specs: { slotList: { mode: "everyday", slots: [] }, deliveryContact: null, gps: null },
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("une heure précise, la fenêtre sans largeur", () => {
+  const SEVEN = { start: "07:00", end: "07:00" };
+
+  it("est une fenêtre d'acheminement, mais ni une fenêtre à l'envers ni un créneau inscrit", () => {
+    expect(fulfillmentWindowSchema.safeParse(SEVEN).success).toBe(true);
+    expect(fulfillmentWindowSchema.safeParse({ start: "08:00", end: "07:00" }).success).toBe(false);
+    expect(deliverySlotSchema.safeParse(SEVEN).success).toBe(false);
+  });
+
+  it("n'est jamais une heure d'ouverture", () => {
+    expect(pickupOpeningSchema.safeParse({ publicOpening: SEVEN }).success).toBe(false);
+    expect(pickupOpeningSchema.safeParse({ proPickup: SEVEN }).success).toBe(false);
   });
 });

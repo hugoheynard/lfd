@@ -44,6 +44,7 @@ import {
   bookLineWindow,
   followZoneDayWindows,
   generatedGrid,
+  gridFor,
   proposedDeadlines,
   proposedSlots,
 } from '../zone-day-windows';
@@ -323,7 +324,7 @@ export class DeliveryAddressDialog {
    * REMPLACE celles de l'adresse et ferme la saisie libre — la passation
    * refuse toute autre heure, pour le pro comme pour le particulier (D2).
    */
-  protected readonly zoneGrid = computed(() => generatedGrid(this.zoneView()));
+  protected readonly zoneGrid = computed(() => gridFor(this.zoneView(), this.bookAddress()));
 
   /** On sait ce que la zone impose — ou il n'y a pas encore de lieu à demander. */
   private readonly zoneKnown = computed(() => this.zoneCode() === null || this.zoneView() !== null);
@@ -331,7 +332,7 @@ export class DeliveryAddressDialog {
   /** L'heure se TAPE : saisie libre hors zone générée seulement. */
   protected readonly typesWindow = computed(() => this.freeEntry() && this.zoneGrid() === null);
 
-  /** Créneau ou échéance : celui de l'adresse, sinon le réglage général. */
+  /** Créneau, échéance ou heure précise : celui de l'adresse, sinon le réglage général. */
   protected readonly windowMode = computed(() =>
     resolveWindowMode(
       this.bookAddress()?.specs.windowMode,
@@ -392,7 +393,7 @@ export class DeliveryAddressDialog {
   protected readonly slotOptions = computed(() => {
     const slots = this.daySlots();
     const before = this.c().when.before;
-    return this.windowMode() !== 'slot' || slots.length === 0
+    return this.windowMode() === 'deadline' || slots.length === 0
       ? []
       : slots.map((slot) => ({
           value: slotKey(slot),

@@ -346,3 +346,88 @@ describe("plusieurs créneaux par adresse (CA3b, §14.1)", () => {
     });
   });
 });
+
+/** L'heure précise (Hugo, 2026-12-11) : posée par l'équipe, dans la vraie base. */
+describe("livraison à heure précise", () => {
+  const SEVEN = { start: "07:00", end: "07:00" };
+
+  async function exactAddressByStaff(): Promise<string> {
+    const created = await ctx
+      .asSub(E2E_STAFF_SUB)
+      .post(`/admin/companies/${companyId}/delivery-addresses`)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        ...POSTAL,
+        isDefault: true,
+        specs: {
+          signatureRequired: null,
+          note: "",
+          slotList: { mode: "everyday", slots: [] },
+          deliveryContact: null,
+          gps: null,
+          windowMode: "exact",
+          deadlines: { mode: "everyday", times: ["07:00"] },
+        },
+      })
+      .expect(201);
+    return jsonBody<{ id: string }>(created).id;
+  }
+
+  it("fige « 07:00 » sur la commande du client", async () => {
+    const addressId = await exactAddressByStaff();
+
+    const placed = await ctx
+      .asSub(OWNER)
+      .post("/orders")
+      .send(deliveryOrder(addressId, SEVEN))
+      .expect(201);
+
+    expect((await agreedOf(jsonBody<{ id: string }>(placed).id)).window).toEqual({
+      value: SEVEN,
+      source: "default",
+    });
+  });
+
+  it("refuse une autre heure, et « 07:00 » à une adresse en créneau", async () => {
+    const exact = await exactAddressByStaff();
+    const other = await ctx
+      .asSub(OWNER)
+      .post("/orders")
+      .send(deliveryOrder(exact, { start: "08:00", end: "08:00" }))
+      .expect(409);
+    expect(JSON.stringify(other.body)).toContain("orders.fulfillment.exact_time_not_registered");
+
+    const slot = await bookAddress({ windowMode: "slot" });
+    const elsewhere = await ctx
+      .asSub(OWNER)
+      .post("/orders")
+      .send(deliveryOrder(slot, SEVEN))
+      .expect(400);
+    expect(JSON.stringify(elsewhere.body)).toContain("orders.fulfillment.exact_not_offered");
+    expect(await ctx.prisma.order.count()).toBe(0);
+  });
+
+  it("le client ne la pose pas lui-même", async () => {
+    const refused = await ctx
+      .asSub(OWNER)
+      .post(`/companies/${companyId}/delivery-addresses`)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        ...POSTAL,
+        isDefault: true,
+        specs: {
+          signatureRequired: null,
+          note: "",
+          slotList: { mode: "everyday", slots: [] },
+          deliveryContact: null,
+          gps: null,
+          windowMode: "exact",
+          deadlines: { mode: "everyday", times: ["07:00"] },
+        },
+      })
+      .expect(409);
+
+    expect(JSON.stringify(refused.body)).toContain("account.address.exact_time_reserved");
+    expect(await ctx.prisma.address.count({ where: { companyId, kind: "delivery" } })).toBe(0);
+  });
+});

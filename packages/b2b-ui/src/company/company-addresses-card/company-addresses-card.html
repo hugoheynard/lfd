@@ -130,7 +130,21 @@
 
                   @if (expandedId() === a.id) {
                     <div class="detail-body">
-                      @if (byDeadline(a)) {
+                      @if (atExactTime(a)) {
+                        <div class="detail-block" data-exact-times>
+                          <p class="detail-title">
+                            <fold-icon name="clock" [size]="15" />
+                            Livraison à heure précise
+                          </p>
+                          @for (row of exactTimes(a); track row.key) {
+                            <p class="detail-line">
+                              <span>{{ row.label }} · {{ row.text || '—' }}</span>
+                            </p>
+                          } @empty {
+                            <p class="detail-line"><span>Aucune heure posée</span></p>
+                          }
+                        </div>
+                      } @else if (byDeadline(a)) {
                         <div
                           class="detail-block"
                           [class.is-replaced]="windowsReplaced(a)"

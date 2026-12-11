@@ -8,6 +8,7 @@ import {
   gpsPointSchema,
 } from "./address.js";
 import { cartAdjustmentSchema } from "./cart-adjustment.js";
+import { isExactWindow } from "./delivery-availability.values.js";
 import { minutesOfDay, timeOfMinutes } from "./paris-time.js";
 import { ALL_DISCOUNT_AUDIENCES } from "./pickup-discount-audiences.js";
 import {
@@ -78,6 +79,12 @@ export const pickupDiscountsSchema = z.object({
  * quand la commande est retirée là.
  */
 
+/** Des heures d'ouverture ont une durée : seule une livraison se demande à heure précise. */
+const openingWindowSchema = fulfillmentWindowSchema.refine((window) => !isExactWindow(window), {
+  message: "la fin de la fenêtre doit suivre le début",
+  path: ["end"],
+});
+
 /**
  * Les heures où un professionnel peut venir chercher sa commande.
  *
@@ -91,9 +98,9 @@ export const pickupDiscountsSchema = z.object({
  */
 export const pickupOpeningSchema = z.object({
   /** Ouverture au public. `null` = le point ne reçoit pas de public. */
-  publicOpening: fulfillmentWindowSchema.nullable().default(null),
+  publicOpening: openingWindowSchema.nullable().default(null),
   /** Créneau réservé au retrait pro. `null` = pas de créneau dédié. */
-  proPickup: fulfillmentWindowSchema.nullable().default(null),
+  proPickup: openingWindowSchema.nullable().default(null),
 });
 export type PickupOpening = z.infer<typeof pickupOpeningSchema>;
 

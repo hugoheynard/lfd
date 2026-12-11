@@ -1305,13 +1305,17 @@ export { PERSONAL_WORKSPACE, WORKSPACE_HEADER } from "./account.js";
 export { audienceOf } from "./customer-audience.js";
 export type { CustomerAudience } from "./customer-audience.js";
 export {
+  ADDRESS_WINDOW_MODES,
   DEFAULT_DELIVERY_AVAILABILITY,
   DELIVERY_CLOSED_FOR_AUDIENCE,
   deliveryOpenTo,
+  exactWindowOf,
+  isExactWindow,
   resolveWindowMode,
   WINDOW_MODES,
 } from "./delivery-availability.values.js";
 export type {
+  AddressWindowMode,
   WindowMode,
   DeliveryAvailabilityView,
   PublicDeliveryAvailabilityView,

@@ -61,7 +61,11 @@ export const ORDER_MAIL_LAYOUTS: Readonly<
         texts: [
           ...texts("recapExternalOrderNumber", "recapDay"),
           ...variants({ recapPickup: "En retrait", recapDelivery: "En livraison" }),
-          ...variants({ windowBetween: "Créneau borné", windowBefore: "Créneau « avant »" }),
+          ...variants({
+            windowBetween: "Créneau borné",
+            windowBefore: "Créneau « avant »",
+            windowExact: "Heure précise",
+          }),
           ...texts(
             "recapContent",
             "recapPieces",
@@ -127,7 +131,11 @@ export const ORDER_MAIL_LAYOUTS: Readonly<
         id: "summary",
         texts: [
           ...texts("referenceLabel", "addressLabel"),
-          ...variants({ windowBetween: "Créneau borné", windowBefore: "Créneau « avant »" }),
+          ...variants({
+            windowBetween: "Créneau borné",
+            windowBefore: "Créneau « avant »",
+            windowExact: "Heure précise",
+          }),
         ],
       },
       { id: "cta", texts: texts("cta") },

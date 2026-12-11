@@ -1,5 +1,6 @@
 import { slotsFor } from '@lfd/contracts';
 import type {
+  AddressWindowMode,
   DeliveryAddressPayload,
   DeliveryAddressView,
   DeliveryContact,
@@ -9,7 +10,6 @@ import type {
   PreferredDeadlines,
   PreferredSlots,
   Weekday,
-  WindowMode,
 } from '@lfd/contracts';
 
 import {
@@ -61,7 +61,7 @@ export interface DeliverySpecsDraft {
    * général de livraison — l'état d'une adresse neuve, pour la même raison que
    * la signature : ne pas figer ce que le commerce décidera demain.
    */
-  readonly windowMode: WindowMode | null;
+  readonly windowMode: AddressWindowMode | null;
   /** Les mêmes échéances tous les jours, ou une liste par jour. */
   readonly sameDeadlinesEveryDay: boolean;
   /** Les échéances de tous les jours — triées, sans doublon. */
@@ -368,7 +368,7 @@ function withDeadlines(deadlines: PreferredDeadlines | null): { deadlines?: Pref
  * Les échéances du brouillon, ou `null` quand il n'y en a aucune — le contrat
  * refuse une liste vide (`deadlineListSchema`, au moins une).
  */
-function buildDeadlines(draft: DeliverySpecsDraft): PreferredDeadlines | null {
+export function buildDeadlines(draft: DeliverySpecsDraft): PreferredDeadlines | null {
   if (draft.sameDeadlinesEveryDay) {
     return draft.everyDeadlines.length === 0
       ? null

@@ -564,6 +564,35 @@ export class DeadlineNotRegisteredError extends BusinessError {
 }
 
 /**
+ * Une adresse réglée à **heure précise** n'est livrée qu'à ses heures : toute
+ * autre fenêtre est refusée, y compris à l'équipe qui saisit pour le client.
+ * Le réglage est à la main de l'équipe : la sortie est la commerciale.
+ */
+export class ExactTimeNotRegisteredError extends BusinessError {
+  constructor(admitted: readonly string[]) {
+    super(
+      "orders.fulfillment.exact_time_not_registered",
+      admitted.length === 0
+        ? "Cette adresse est livrée à heure précise, et n'a aucune heure pour ce jour : " +
+            "voyez avec votre commercial pour en inscrire une, ou choisissez un autre jour."
+        : "Cette adresse est livrée à heure précise. Heures admises ce jour-là : " +
+            `${admitted.join(", ")}. Choisissez-en une, puis validez de nouveau la commande.`,
+    );
+  }
+}
+
+/** Une heure précise demandée là où elle n'est pas réglée (retrait, créneau, échéance). */
+export class ExactWindowNotOfferedError extends DomainError {
+  constructor() {
+    super(
+      "orders.fulfillment.exact_not_offered",
+      "La livraison à heure précise se règle sur l'adresse du client, par l'équipe : " +
+        "choisissez un créneau ou une heure limite, puis validez de nouveau la commande.",
+    );
+  }
+}
+
+/**
  * La boutique a demandé, en mode créneau, un créneau qui n'est pas inscrit sur
  * l'adresse pour ce jour (décision Hugo du 2026-10-12 : en livraison, on
  * dépend des créneaux définis avec le commercial). Le refus nomme ceux qui le

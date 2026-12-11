@@ -19,4 +19,8 @@ describe('les heures telles qu’on les lit', () => {
   it('dit « avant » quand la borne basse manque', () => {
     expect(formatWindow(null, '08:00', 'avant')).toBe(`avant 8${NBSP}h`);
   });
+
+  it('dit une heure précise seule', () => {
+    expect(formatWindow('07:00', '07:00', 'avant')).toBe(`7${NBSP}h`);
+  });
 });

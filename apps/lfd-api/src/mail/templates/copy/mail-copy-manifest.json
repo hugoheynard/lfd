@@ -50,6 +50,15 @@
         ],
         "fr": "avant {end}"
       },
+      "windowExact": {
+        "variables": [
+          "end"
+        ],
+        "required": [
+          "end"
+        ],
+        "fr": "à {end} précises"
+      },
       "totalLabel.paid": {
         "variables": [],
         "required": [],
@@ -390,6 +399,15 @@
           "end"
         ],
         "fr": "avant {end}"
+      },
+      "windowExact": {
+        "variables": [
+          "end"
+        ],
+        "required": [
+          "end"
+        ],
+        "fr": "à {end} précises"
       },
       "cta": {
         "variables": [],

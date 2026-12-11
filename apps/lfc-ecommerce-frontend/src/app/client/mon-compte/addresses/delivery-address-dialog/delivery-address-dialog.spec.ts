@@ -331,3 +331,31 @@ describe('DeliveryAddressDialog', () => {
     });
   });
 });
+
+/** L'heure précise se règle par l'équipe (Hugo, 2026-12-11) : le client la lit. */
+describe('une adresse livrée à heure précise', () => {
+  const EXACT: DeliveryAddressView = {
+    ...CHALET,
+    specs: {
+      ...CHALET.specs,
+      windowMode: 'exact',
+      deadlines: { mode: 'everyday', times: ['07:00'] },
+    },
+  };
+
+  it('montre l’heure sans proposer d’en changer', () => {
+    const host = boot({ ...CREATE, address: EXACT }).nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-exact-row]')?.textContent).toContain('07:00');
+    expect(host.textContent).toContain(FR.account.deliveryForm.specs.exactTimesReserved);
+    expect(host.querySelector('[data-window-mode]')).toBeNull();
+    expect(host.querySelector('lfd-deadline-list-field')).toBeNull();
+  });
+
+  it('ne propose pas l’heure précise à une autre adresse', () => {
+    const host = boot({ ...CREATE, address: CHALET }).nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-window-mode]')).not.toBeNull();
+    expect(host.textContent).not.toContain(FR.account.deliveryForm.specs.exactTimesLegend);
+  });
+});

@@ -76,6 +76,30 @@ export function deadlineRows(
   }));
 }
 
+/**
+ * Les heures précises d'une adresse, en lignes (`07:00 · 11:30`) : la même
+ * liste que les échéances, sans le mot « avant ». Les jours se nomment dans la
+ * langue passée ; en français par défaut.
+ */
+export function exactTimeRows(
+  times: PreferredDeadlines | null | undefined,
+  words?: { readonly everyDay: string; readonly weekdays: Readonly<Record<Weekday, string>> },
+): readonly WindowRow[] {
+  if (times === null || times === undefined) {
+    return [];
+  }
+  if (times.mode === 'everyday') {
+    return [
+      { key: 'every', label: words?.everyDay ?? 'Tous les jours', text: times.times.join(' · ') },
+    ];
+  }
+  return WEEKDAYS.map((day) => ({
+    key: day.value,
+    label: words?.weekdays[day.value] ?? day.label,
+    text: (times.byDay[day.value] ?? []).join(' · '),
+  }));
+}
+
 /** Une adresse en mode échéance est commandable dès qu'elle en porte au moins une. */
 export function hasPreferredDeadline(deadlines: PreferredDeadlines | null | undefined): boolean {
   return deadlineRows(deadlines).some((row) => row.text !== '');

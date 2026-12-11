@@ -142,6 +142,9 @@ export function windowPaperLabel(window: DepartureWindow | null): string {
   if (window === null) {
     return "Sans créneau";
   }
+  if (window.start === window.end) {
+    return `à ${timeLabel(window.end)} précises`;
+  }
   const bounds =
     window.start === null
       ? `avant ${timeLabel(window.end)}`
