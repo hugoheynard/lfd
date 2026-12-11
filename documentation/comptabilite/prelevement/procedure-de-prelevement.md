@@ -270,14 +270,17 @@ Qui : la comptabilité. Où : Procédure de prélèvement › onglet « Fichier 
   un débiteur par ligne, montants égaux à la somme TTC de ses factures,
   échéance.
 - Relire les **exclusions** (sans mandat, payeur détaché, mandat ponctuel déjà
-  débité, créancier ambigu…) et les **sociétés sans mandat** : elles bloquent
-  le dépôt (`BatchHasUnmandatedCompaniesError`, `collection-batch.ts:240`).
+  débité, créancier ambigu…). Une **société sans mandat** ne bloque pas le
+  dépôt (décidé par Hugo le 2026-12-01) : ses bons sont écartés `no_mandate`,
+  restent dus, et le lot suivant les reprend. Le lot la nomme « reportée au
+  lot suivant » : faire signer son mandat.
   Pour une commande à sortir du prélèvement : « Marquer réglée » (réglée
   autrement, avec une note ; `POST orders/:orderId/settle-otherwise`,
   `http/admin-collection-batches.controller.ts:150`).
-- Comparer le total aux **plafonds** communiqués à la banque (§ 0.2). ⛔ Aucun
-  avertissement dans l'outil ; au-delà, la banque **appelle** (réponse 2), elle
-  ne rejette pas.
+- Lire les **avertissements de plafond** : l'outil compare le lot aux plafonds
+  notés sur l'entité (`bank-limit-warnings.ts`), s'ils l'ont été (§ 0.2). Il
+  avertit sans bloquer ; au-delà, la banque **appelle** (réponse 2), elle ne
+  rejette pas.
 - Vérifier que chaque débiteur a son compte et son mandat **importés** chez
   la banque (§ 1.6). ✅ Depuis le 2026-10-24, l'onglet 3 de la page
   « Procédure de prélèvement » nomme chaque débiteur du lot à qui il en manque
@@ -361,8 +364,8 @@ fait donc le geste de l'outil **pendant que la remise est encore annulable**.
 - Bouton « Marquer déposé » (`POST batches/:id/deposit`,
   `http/admin-collection-batches.controller.ts:102` ;
   `CollectionBatch.markDeposited`, `collection-batch.ts:233`). Il relit tout et
-  **refuse en nommant le cas** : société sans mandat, avis pas `envoyé`, mandat
-  révoqué, IBAN changé, commande annulée (`DepositRecheckFailedError`, `:256`).
+  **refuse en nommant le cas** : avis pas `envoyé`, mandat révoqué, IBAN
+  changé, commande annulée (`DepositRecheckFailedError`, `:256`).
 - Refusé aussi, depuis le 2026-10-23, tant que le fichier de **ce** lot n'a
   jamais été téléchargé (`BatchNeverDownloadedError`, 409) : l'écran garde
   le bouton fermé et dit « Téléchargez d'abord le fichier de remise ».
