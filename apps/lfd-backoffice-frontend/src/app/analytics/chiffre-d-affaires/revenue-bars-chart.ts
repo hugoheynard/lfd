@@ -1,5 +1,6 @@
 import type { RevenueBarsView } from '@lfd/backoffice-contracts';
 import type { EChartsOption } from 'echarts';
+import { foldIsoWeek } from 'fold-ng';
 
 import { bucketAxis } from '../croissance/sector-grain';
 
@@ -46,14 +47,27 @@ export function revenueBarsOption(view: RevenueBarsView, split: boolean): EChart
     },
     xAxis: {
       type: 'category',
-      // Sur sa propre ligne : à côté, le libellé élargi en masquerait d'autres.
-      data: labels.map((label, index) =>
-        index === labels.length - 1 ? `${label}\nen cours` : label,
-      ),
+      data: labels.map((label, index) => {
+        const note = noteUnder(view, index);
+        return note === null ? label : `${label}\n${note}`;
+      }),
     },
     yAxis: { type: 'value', name: '€ HT' },
     series,
   };
+}
+
+/**
+ * Ce qui s'écrit sous la date, sur sa propre ligne (à côté, le libellé élargi
+ * en masquerait d'autres) : « en cours » pour la dernière barre, sinon le numéro
+ * de semaine ISO au pas de la semaine.
+ */
+function noteUnder({ bars, grain }: RevenueBarsView, index: number): string | null {
+  const item = bars[index];
+  if (item === undefined || index === bars.length - 1) {
+    return 'en cours';
+  }
+  return grain === 'week' ? `S${String(foldIsoWeek(item.from))}` : null;
 }
 
 function bar(

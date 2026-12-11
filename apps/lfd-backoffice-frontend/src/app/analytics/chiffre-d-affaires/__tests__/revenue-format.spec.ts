@@ -84,6 +84,24 @@ describe('revenueBarsOption', () => {
     expect(revenueBarsOption(view, false).series).toHaveLength(1);
   });
 
+  it('numérote les semaines sous leur date, sauf celle en cours', () => {
+    const week = (from: string) => ({
+      from,
+      to: from,
+      orders: 0,
+      revenueHtCents: 0,
+      byClienteleHtCents: { pro: 0, public: 0, unknown: 0 },
+    });
+    // 2026 a 53 semaines : le 28 décembre est en S53, le 4 janvier en S1.
+    const weeks: RevenueBarsView = {
+      grain: 'week',
+      bars: ['2026-11-30', '2026-12-28', '2027-01-04', '2027-01-11'].map(week),
+    };
+    expect(revenueBarsOption(weeks, false).xAxis).toMatchObject({
+      data: ['30/11\nS49', '28/12\nS53', '04/01\nS1', '11/01\nen cours'],
+    });
+  });
+
   it('dit que la dernière barre est en cours', () => {
     expect(revenueBarsOption(view, false).xAxis).toMatchObject({
       data: ['nov. 2026', 'déc. 2026\nen cours'],
