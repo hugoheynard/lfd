@@ -140,9 +140,9 @@ sequenceDiagram
   `CHECK invoice_issuing_application_known`, qu'une application nouvelle
   étend par migration. Ni imprimée ni dans le Factur-X : c'est une donnée
   de gestion, que l'export comptable lit (`EntityMonthLedger`). Un avoir
-  porte celle de la facture qu'il corrige. La colonne garde un défaut
-  `lafoliecoffee` le temps de la bascule ; il sera retiré par une migration
-  suivante, après quoi une émission qui l'oublierait échouera en base.
+  porte celle de la facture qu'il corrige. La colonne n'a pas de défaut : une
+  émission qui l'oublierait échoue en base, au lieu d'être classée en
+  silence.
 - **Les refus** sont des codes (`seller_incomplete:vat_number`…), tous
   ensemble, dans une `InvoiceRequestRefusedError` (409). Les phrases sont à
   l'application, qui les traduit.

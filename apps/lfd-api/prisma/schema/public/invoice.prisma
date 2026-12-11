@@ -85,9 +85,8 @@ model Invoice {
   /// L'application qui a vendu la pièce (`lafoliecoffee`), opaque pour
   /// `invoicing` : il la recopie de la demande, l'avoir hérite de celle de la
   /// facture corrigée. La liste admise est `CHECK invoice_issuing_application_known`.
-  /// Le défaut ne sert qu'à la bascule (migration `20261210150000`) et sera
-  /// retiré : le code pose la valeur lui-même.
-  issuingApplication String @default("lafoliecoffee") @map("issuing_application")
+  /// Sans défaut : une émission qui l'oublierait échoue en base.
+  issuingApplication String @map("issuing_application")
 
   /// « Rien à payer » (plan des commandes à zéro, § 2.4) : une facture (380) à
   /// total nul, sans échéance ni moyen (`CHECK invoice_nothing_due_shape`).

@@ -12,7 +12,7 @@ import { toInvoiceCreate } from "../invoice.mapper.js";
 import { recordOf } from "./invoice-rows.js";
 
 /**
- * L'application émettrice (`plan-application-emettrice.md`, § 2) : la demande
+ * L'application émettrice (`le-bloc-invoicing.md`) : la demande
  * la pose, la ligne l'écrit, le canal la rend, et l'avoir hérite de celle de
  * la facture qu'il corrige — la demande d'avoir ne la porte pas.
  */
