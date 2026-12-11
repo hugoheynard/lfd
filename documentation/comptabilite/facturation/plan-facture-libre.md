@@ -501,7 +501,25 @@ compte. Rien n'est réécrit : ses factures sont figées.
 - **Les motifs des remises et frais de document** sont rangés dans le corps
   v3 par la clé de leur part ; `@lfd/money` ne change pas.
 - **L'unité par défaut d'une ligne libre** est `H87` (la pièce), déjà admise ;
-  `C62` n'est pas ajoutée.
+  `KGM` l'est aussi, pour une quantité fractionnaire ; `C62` n'est pas
+  ajoutée. Une pièce en quantité fractionnaire est refusée.
+
+### 2.12 ter Tranché en bâtissant L2 (2026-12-11)
+
+- Une **remise de ligne en montant** est un rabais unitaire (BT-147), en
+  millicentimes par unité ; une remise de groupe ou de facture en montant est
+  en centimes.
+- Un **pourcentage de groupe** s'applique au sous-total du groupe, arrondi une
+  fois, puis se répartit sur ses lignes.
+- Une remise qui vaut 0 € une fois arrondie est **refusée**, jamais ignorée.
+- Une ligne à prix nul, sans remise, est admise.
+- **La facture offerte** ne passe pas par les remises (le § 2.9 refuse un taux
+  remis à zéro) : elle a son propre chemin en L4, une facture « rien à payer »
+  (`nothing_due`), ses lignes à leur prix et une remise de 100 % qui ne
+  s'applique qu'à elle.
+- Les motifs imprimés : « Remise de 10 % », « Remise du groupe … », « Remise
+  sur la facture (5 %) », « Livraison » ; un frais libre porte son intitulé.
+  Clés des parts : `document_discount`, `delivery`, `fee_<n>`.
 
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
