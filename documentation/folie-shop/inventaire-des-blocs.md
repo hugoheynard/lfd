@@ -127,12 +127,25 @@ compte les `.ts` hors tests, le 2026-12-12.
    carte à elle dans `payment`.
 3. **Retrait en boutique et expédition.** Le retrait reprend `handover` ;
    l'expédition par transporteur est à écrire.
-4. **Un référentiel qu'on compose.** Plutôt qu'un référentiel neuf, ou que
-   d'étendre celui de La Folie Coffee : **extraire ce qui est commun** (fiche,
-   déclinaisons, catégories, médias, révisions, publication, TVA, journal) et
-   **composer** chaque référentiel avec ses parties propres — la fiche
-   réglementaire alimentaire d'un côté, la composition et l'entretien du textile
-   de l'autre, chacun avec son canal de diffusion.
+4. **Un catalogue textile neuf, des services communs repris.** Le
+   référentiel, le stock, la commande, l'expédition et les comptes clients du
+   textile s'écrivent à neuf, dans de nouveaux blocs de la même API. Ils peuvent
+   partir d'une copie de ce qui existe (déclinaisons, révisions, publication),
+   copie assumée qui vit sa vie, sans code partagé avec `pim`. Les services qui
+   ne savent pas ce qu'on vend se reprennent : encaissement, facture, société,
+   e-mails, équipe et droits, médiathèque, Ops, passerelle, fold-ng. Le textile
+   s'y branche par leurs canaux, et prend son espace au sélecteur du
+   back-office.
 
-La quatrième demande un plan à elle : c'est un déplacement de frontière dans un
-bloc en production (`pim`, 516 fichiers), qui touchera son schéma.
+**Pas de « kit de catalogue » pour l'instant.** Un catalogue qu'on composerait
+à partir de briques, voire qu'un générateur produirait, a été envisagé et écarté
+le 2026-12-12 : avec un seul exemple réel, l'abstraction serait dessinée sur la
+boulangerie en devinant le textile. On abstrait au troisième exemple, pas au
+premier — la règle même de `lafoliecoffee/shared/` (CLAUDE.md, § 3 : « deux
+usages qui divergeront se dupliquent »). **Quand deux catalogues tourneront**,
+on regardera ce qui leur est réellement commun, et on ne l'extraira que si ça
+vaut son prix.
+
+Un listing immobilier, évoqué au même moment, est un autre métier : une autre
+application, peut-être un autre dépôt, qui ne reprendrait que l'outillage
+technique.
