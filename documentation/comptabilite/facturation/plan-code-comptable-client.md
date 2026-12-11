@@ -53,6 +53,10 @@ figés. « Figer les codes », après confirmation,
 fige toutes les lignes remplies ; une ligne vide reste à faire. La saisie suit la même forme :
 `C-` puis `A-Z0-9`, avec un suffixe facultatif, dans la longueur admise.
 
+- **Avertissements**, sur la ligne et rappelés à la confirmation : un autre
+  compte au même SIREN (figé ou à valider), cité avec son code ; un autre
+  client au même nom avec un SIREN différent ou manquant. Ils ne bloquent pas,
+  les deux cas peuvent être voulus (Hugo, 2026-12-11).
 - Droit : `company_finance:write`. Qui n'a que la lecture voit la liste, sans
   le bouton, avec la phrase qui dit quel droit il faut.
 - Chaque code validé écrit un fait au journal dans la même transaction : le

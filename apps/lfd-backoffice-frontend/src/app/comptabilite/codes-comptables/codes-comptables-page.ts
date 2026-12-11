@@ -13,6 +13,7 @@ import {
   FoldCardComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldDataTableRowNoteDirective,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
@@ -27,6 +28,7 @@ import { blobRefusalMessage } from '../../shared/download/blob-refusal';
 import { saveBlob } from '../../shared/download/save-blob';
 import { GestureIntents, sentOnce } from '../../shared/gesture-intents';
 import { LedgerAccountsService } from '../ledger-accounts.service';
+import { ledgerAccountWarnings } from './ledger-account-warnings';
 
 const CLIENT_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'name', label: 'Client' },
@@ -54,6 +56,7 @@ const ASSIGN_INTENT = 'ledger-accounts';
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
+    FoldDataTableRowNoteDirective,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
@@ -97,6 +100,19 @@ export class CodesComptablesPage {
   protected readonly canAssign = computed(
     () => this.canWrite() && this.toAssign().length > 0 && !this.hasProblem() && !this.saving(),
   );
+
+  /** Même entreprise ou même nom qu'un autre client : à regarder, sans rien retenir. */
+  private readonly warnings = computed(() =>
+    ledgerAccountWarnings({ pending: this.pending(), assigned: this.assigned() }, (row) =>
+      this.codeOf(row),
+    ),
+  );
+  protected readonly toCheck = computed(
+    () =>
+      this.toAssign().filter(({ payerCompanyId }) => this.warnings().has(payerCompanyId)).length,
+  );
+  protected readonly hasWarning = (row: PendingLedgerAccountView): boolean =>
+    this.warnings().has(row.payerCompanyId);
 
   protected readonly rowKey = (row: PendingLedgerAccountView | AssignedLedgerAccountView): string =>
     row.payerCompanyId;
@@ -144,6 +160,10 @@ export class CodesComptablesPage {
     return twice || this.assigned().some((account) => account.code === code)
       ? 'Ce code est déjà celui d’un autre client.'
       : null;
+  }
+
+  protected warningsOf(row: PendingLedgerAccountView): readonly string[] {
+    return this.warnings().get(row.payerCompanyId) ?? [];
   }
 
   protected async assign(): Promise<void> {

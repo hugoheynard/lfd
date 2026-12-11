@@ -38,6 +38,7 @@ const VIEW: LedgerAccountsView = {
 async function render(
   canWrite: boolean,
   sent: AssignLedgerAccountsPayload[] = [],
+  view: LedgerAccountsView = VIEW,
 ): Promise<ComponentFixture<CodesComptablesPage>> {
   TestBed.configureTestingModule({
     imports: [CodesComptablesPage],
@@ -47,7 +48,7 @@ async function render(
       {
         provide: LedgerAccountsService,
         useValue: {
-          list: () => Promise.resolve(VIEW),
+          list: () => Promise.resolve(view),
           assign: (payload: AssignLedgerAccountsPayload) => {
             sent.push(payload);
             return Promise.resolve();
@@ -104,6 +105,21 @@ describe('CodesComptablesPage', () => {
     await type(fixture, 'C-LECHALET');
     expect(button()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('déjà celui d’un autre client');
+  });
+
+  it('avertit d’un même SIREN sur la ligne puis à la confirmation, sans retenir la validation', async () => {
+    const sent: AssignLedgerAccountsPayload[] = [];
+    const sameSiren = VIEW.pending.map((row) => ({ ...row, siren: '732829320' })).slice(0, 1);
+    const fixture = await render(true, sent, { ...VIEW, pending: sameSiren });
+
+    expect(element(fixture, '[data-ledger-account-warning]')?.textContent).toContain('C-LECHALET');
+    element(fixture, '[data-ledger-accounts-assign]')?.click();
+    fixture.detectChanges();
+    expect(element(fixture, '[data-ledger-accounts-to-check]')?.textContent).toContain('1');
+
+    element(fixture, '[data-ledger-accounts-confirm]')?.click();
+    await fixture.whenStable();
+    expect(sent).toHaveLength(1);
   });
 
   it('sans le droit d’écriture : la liste se lit, aucun champ ni bouton', async () => {

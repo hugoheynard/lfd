@@ -39,7 +39,15 @@
             [columns]="columns"
             [rows]="pending()"
             [rowKey]="rowKey"
+            [rowNote]="hasWarning"
           >
+            <ng-template foldRowNote let-row>
+              @for (warning of warningsOf(pendingOf(row)); track warning) {
+                <fold-callout appearance="inset" variant="warning" data-ledger-account-warning>
+                  {{ warning }}
+                </fold-callout>
+              }
+            </ng-template>
             <ng-template foldCell="name" let-row>
               <a [routerLink]="['/comptes-clients', pendingOf(row).payerCompanyId, 'facturation']">
                 {{ pendingOf(row).legalName || 'Sans raison sociale' }}
@@ -73,6 +81,11 @@
             <fold-callout variant="warning" announce>
               {{ toAssign().length }} code(s) seront figés définitivement. Vérifiez-les avec le
               cabinet avant.
+              @if (toCheck() > 0) {
+                <strong data-ledger-accounts-to-check>
+                  {{ toCheck() }} portent un avertissement (même SIREN ou même nom).
+                </strong>
+              }
               <div actions class="actions">
                 <button
                   foldButton
