@@ -1,6 +1,6 @@
 # Le chiffre d'affaires — la première vue d'Analytics
 
-> 🟦 **Bâti sur dev le 2026-12-11** (demandé par Hugo : « que la première page
+> ✅ **En production depuis le 2026-12-11** (demandé par Hugo : « que la première page
 > soit dédiée au CA »).
 
 ## Partie 1 — l'idée, simplement

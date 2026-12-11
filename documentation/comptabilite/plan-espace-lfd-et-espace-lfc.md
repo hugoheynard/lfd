@@ -7,7 +7,7 @@
 > `b2b_accounting` (routes partagées avec La Folie Coffee). Ce plan devient
 > une doc d'état.
 
-> 🟦 **Un troisième espace, Analytics, bâti sur dev le 2026-12-11** (demandé par
+> ✅ **Un troisième espace, Analytics, en production depuis le 2026-12-11** (demandé par
 > Hugo) : voir § 2.11.
 
 ## Partie 1 — l'idée, simplement
