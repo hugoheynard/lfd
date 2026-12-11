@@ -14,6 +14,7 @@ import { buyerJson, sellerJson, vatBreakdownJson } from "./invoice-parties-json.
 import { addressLinesJson, mentionsJson, paymentMeansJson } from "./invoice-json.js";
 import {
   addressLinesSchema,
+  invoiceBuyerKindSchema,
   invoiceBuyerSchema,
   invoiceMentionsSchema,
   invoicePaymentMeansSchema,
@@ -61,6 +62,7 @@ export interface InvoiceSource {
   readonly corrects: { readonly number: string } | null;
   readonly legalEntityId: string;
   readonly issuingApplication: string;
+  readonly buyerKind: string;
   readonly issuedOn: Date;
   readonly dueOn: Date | null;
   readonly seller: unknown;
@@ -103,6 +105,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     id: state.id,
     legalEntityId: state.legalEntityId,
     issuingApplication: state.issuingApplication,
+    buyerKind: state.buyerKind,
     number: state.number,
     invoicePrefix: number.prefix,
     year: number.year,
@@ -194,6 +197,7 @@ function toInvoiceHead(row: InvoiceSource): InvoiceHead {
     correctedInvoiceNumber: row.corrects?.number ?? null,
     legalEntityId: row.legalEntityId,
     issuingApplication: row.issuingApplication,
+    buyerKind: read(invoiceBuyerKindSchema, row.buyerKind, "buyer_kind"),
     issuedOn: dayOf(row.issuedOn),
     dueOn: row.dueOn === null ? null : dayOf(row.dueOn),
     seller: read(invoiceSellerSchema, row.seller, "seller"),

@@ -22,6 +22,21 @@ export class LedgerCodeRegisterOutsideTransactionError extends TechnicalError {
   }
 }
 
+/**
+ * Un code sans SIREN — celui d'un particulier (`payer_kind = 'one_off'`,
+ * `plan-facture-libre.md`, § 2.10). Le registre et ses vues ne savent pas
+ * encore le lire : l'émission d'une facture libre, qui en inscrit, les
+ * élargit dans le même lot. Aucun tel code n'existe avant elle.
+ */
+export class LedgerAccountWithoutSirenError extends TechnicalError {
+  constructor(code: string) {
+    super(
+      "accounting.ledger_account.without_siren",
+      `Le code comptable ${code} n'a pas de SIREN (acheteur ponctuel) et cette version ne sait pas le lire : déployer la version qui émet les factures libres.`,
+    );
+  }
+}
+
 @Injectable()
 export class PrismaLedgerAccountsReader extends LedgerAccountsReader {
   constructor(private readonly prisma: PrismaService) {
@@ -33,7 +48,12 @@ export class PrismaLedgerAccountsReader extends LedgerAccountsReader {
       select: { payerCompanyId: true, code: true, sourceName: true, siren: true },
       orderBy: { code: "asc" },
     });
-    return rows.map(({ sourceName, ...row }) => ({ ...row, legalName: sourceName }));
+    return rows.map(({ sourceName, siren, ...row }) => {
+      if (siren === null) {
+        throw new LedgerAccountWithoutSirenError(row.code);
+      }
+      return { ...row, siren, legalName: sourceName };
+    });
   }
 }
 

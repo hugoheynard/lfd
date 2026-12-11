@@ -115,6 +115,7 @@ export class Invoice {
         correctedInvoiceNumber: null,
         legalEntityId,
         issuingApplication: IssuingApplication.of(input.issuingApplication).value,
+        buyerKind: input.buyerKind,
         issuedOn: input.issuedOn,
         dueOn: input.dueOn,
         ...parties,

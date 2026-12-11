@@ -1,4 +1,8 @@
-import type { Invoice, IssueInvoiceInput } from "../../../../invoicing/channels/body/index.js";
+import {
+  COMPANY_BUYER_KIND,
+  type Invoice,
+  type IssueInvoiceInput,
+} from "../../../../invoicing/channels/body/index.js";
 import { specimenInvoice } from "../../../../invoicing/channels/documents/index.js";
 import {
   partyRefusals,
@@ -23,7 +27,7 @@ import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "./issuing-application.js";
  */
 export type InvoiceFromDossierInput = Omit<
   IssueInvoiceInput,
-  "lines" | "vat" | "orders" | "issuingApplication"
+  "lines" | "vat" | "orders" | "issuingApplication" | "buyerKind"
 > & {
   /** Les bons cités, leurs gardes jugées sur le chemin de l'émetteur (`guardOrders`). */
   readonly orders: GuardedOrderReferences;
@@ -45,9 +49,10 @@ export type DossierRequestInput = Omit<
 
 /**
  * Une demande de facture telle que l'application la compose : sans
- * l'application émettrice, que `OrderInvoiceRequests` pose à la porte.
+ * l'application émettrice ni la sorte d'acheteur, que `OrderInvoiceRequests`
+ * pose à la porte — une facture de bons est toujours à une société.
  */
-export type ApplicationInvoiceRequest = Omit<InvoiceRequest, "issuingApplication">;
+export type ApplicationInvoiceRequest = Omit<InvoiceRequest, "issuingApplication" | "buyerKind">;
 
 /**
  * Une demande de facture de l'application : ce que l'émission reçoit, et les
@@ -131,6 +136,7 @@ export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
     return specimenInvoice({
       ...request,
       issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
+      buyerKind: COMPANY_BUYER_KIND,
       number,
       seller,
       sellerFacts,

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { INVOICE_BUYER_KINDS } from "../domain/entities/invoice.types.js";
+
 /*
  * La RELECTURE des colonnes JSON de la facture émise — le miroir de
  * `invoice-json.ts` et `invoice-parties-json.ts`.
@@ -33,6 +35,9 @@ export const invoiceBuyerSchema = z.object({
   vatNumber: z.string(),
   billingAddressLines: z.array(z.string()),
 });
+
+/** La sorte d'acheteur (`invoice.buyer_kind`) ; une valeur inconnue est illisible. */
+export const invoiceBuyerKindSchema = z.enum(INVOICE_BUYER_KINDS);
 
 /** `label` : le libellé figé d'une remise de promotion. */
 const part = z.object({ key: z.string(), amountCents: cents, label: z.string().optional() });

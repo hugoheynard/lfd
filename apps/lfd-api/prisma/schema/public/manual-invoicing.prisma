@@ -1,0 +1,120 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// La facture libre — plan
+// `documentation/comptabilite/facturation/plan-facture-libre.md` (§ 2.3, § 2.6 ter,
+// § 2.8, § 2.10).
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/lafoliecoffee/accounting/manual-invoicing/`. Aucune clé
+// étrangère ne sort vers un autre bloc : la facture et la société émettrice
+// sont des identifiants opaques.
+//
+// 🔴 Contraintes INVISIBLES ici — elles vivent dans la migration
+// `20261212090000_les_activites_et_les_articles` :
+//   · un compte daté d'activité ne se modifie ni ne s'efface
+//     (déclencheur `accounting_activity_accounts_immutable`) ;
+//   · un acheteur ponctuel ne se supprime pas (`one_off_buyer_kept`) ;
+//   · formes : compte `70xxxx`, code article, unités `H87`/`KGM`, sorte
+//     d'acheteur et son identité (`one_off_buyer_kind_identity`), bornes des
+//     réglages.
+
+/// Une activité : un découpage comptable des ventes de l'application.
+/// « BTOB - ventes PF » (`btob-sales-pf`) est semée par la migration.
+model AccountingActivity {
+  id        String   @id
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  accounts       AccountingActivityAccount[]
+  articles       ManualInvoiceArticle[]
+  manualInvoices ManualInvoice[]
+
+  @@map("accounting_activity")
+  @@schema("public")
+}
+
+/// Le compte de produit d'une activité à un taux, en vigueur depuis un jour.
+/// Figé : un changement ajoute une version.
+model AccountingActivityAccount {
+  activityId        String             @map("activity_id")
+  activity          AccountingActivity @relation(fields: [activityId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "accounting_activity_accounts_activity_fkey")
+  vatRatePercent    Decimal            @map("vat_rate_percent") @db.Decimal(5, 2)
+  effectiveFrom     DateTime           @map("effective_from") @db.Date
+  account           String
+  recordedAt        DateTime           @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  /// NULL : semé par une migration.
+  recordedByStaffId String?            @map("recorded_by_staff_id")
+
+  @@id([activityId, vatRatePercent, effectiveFrom])
+  @@map("accounting_activity_accounts")
+  @@schema("public")
+}
+
+/// Un article de la facture libre : un bien, qui pré-remplit une ligne.
+model ManualInvoiceArticle {
+  id                         String             @id
+  code                       String             @unique
+  label                      String
+  /// `H87` (pièce) ou `KGM` (kilogramme).
+  unitCode                   String             @map("unit_code")
+  defaultUnitPriceMillicents Int                @map("default_unit_price_millicents")
+  vatRatePercent             Decimal            @map("vat_rate_percent") @db.Decimal(5, 2)
+  activityId                 String             @map("activity_id")
+  activity                   AccountingActivity @relation(fields: [activityId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "manual_invoice_article_activity_fkey")
+  createdAt                  DateTime           @map("created_at") @db.Timestamptz(3)
+  createdByStaffId           String             @map("created_by_staff_id")
+  archivedAt                 DateTime?          @map("archived_at") @db.Timestamptz(3)
+
+  @@map("manual_invoice_article")
+  @@schema("public")
+}
+
+/// Une facture libre et son activité. `invoiceId` est OPAQUE (bloc `invoicing`).
+model ManualInvoice {
+  invoiceId  String             @id @map("invoice_id")
+  activityId String             @map("activity_id")
+  activity   AccountingActivity @relation(fields: [activityId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "manual_invoice_activity_fkey")
+  createdAt  DateTime           @map("created_at") @db.Timestamptz(3)
+
+  @@index([activityId])
+  @@map("manual_invoice")
+  @@schema("public")
+}
+
+/// Un acheteur hors annuaire : un pro (`business`) ou un particulier (`person`).
+/// Son id est le `payer_company_id` de ses factures.
+model OneOffBuyer {
+  id               String   @id
+  kind             String
+  name             String
+  legalForm        String?  @map("legal_form")
+  siren            String?
+  vatNumber        String?  @map("vat_number")
+  addressLines     String[] @map("address_lines")
+  /// ISO 3166-1 alpha-2.
+  countryCode      String   @map("country_code")
+  legalEntityId    String   @map("legal_entity_id")
+  /// `common` (clients divers) ou `own` (un code à lui).
+  ledgerChoice     String   @map("ledger_choice")
+  createdAt        DateTime @map("created_at") @db.Timestamptz(3)
+  createdByStaffId String   @map("created_by_staff_id")
+
+  @@index([legalEntityId])
+  @@map("one_off_buyer")
+  @@schema("public")
+}
+
+/// Les réglages de la facture libre d'une société émettrice ; absente = défauts.
+model ManualInvoiceSettings {
+  legalEntityId             String   @id @map("legal_entity_id")
+  paymentDueDays            Int      @map("payment_due_days")
+  /// `transfer` | `link` | `on_account` | `offered`.
+  defaultPaymentChoice      String   @map("default_payment_choice")
+  quoteValidityDays         Int      @map("quote_validity_days")
+  /// NULL tant que la comptabilité ne l'a pas donné.
+  sundryCustomersLedgerCode String?  @map("sundry_customers_ledger_code")
+  updatedAt                 DateTime @map("updated_at") @db.Timestamptz(3)
+  updatedByStaffId          String   @map("updated_by_staff_id")
+
+  @@map("manual_invoice_settings")
+  @@schema("public")
+}

@@ -61,6 +61,19 @@ export interface InvoiceBuyer {
 }
 
 /**
+ * **La sorte d'acheteur** (`plan-facture-libre.md`, § 2.3) : une société de
+ * l'annuaire, ou un acheteur ponctuel — un pro hors annuaire, ou un
+ * particulier. Elle dit où relire `buyer.companyId`, l'identifiant OPAQUE du
+ * payeur. Une VALEUR écrite (`invoice.buyer_kind`) : elle ne se renomme que
+ * par migration.
+ */
+export const INVOICE_BUYER_KINDS = ["company", "one_off_business", "one_off_person"] as const;
+export type InvoiceBuyerKind = (typeof INVOICE_BUYER_KINDS)[number];
+
+/** Une société de l'annuaire : la sorte de toute facture de bons. */
+export const COMPANY_BUYER_KIND = "company" satisfies InvoiceBuyerKind;
+
+/**
  * Les mentions de la facture, toutes **renseignées** : l'émission refuse tant
  * qu'une manque (`invoiceIssuanceBlockers`). Copiées de l'entité, jamais
  * relues.
@@ -246,6 +259,8 @@ export interface InvoiceHead {
    * demande ; un avoir porte celle de la facture qu'il corrige.
    */
   readonly issuingApplication: string;
+  /** La sorte d'acheteur ; un avoir porte celle de la facture qu'il corrige. */
+  readonly buyerKind: InvoiceBuyerKind;
   /** `AAAA-MM-JJ`. */
   readonly issuedOn: string;
   /** `AAAA-MM-JJ` ; `null` pour un avoir ou une facture rien à payer (`nothingDue`). */

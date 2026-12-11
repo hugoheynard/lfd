@@ -521,6 +521,59 @@ compte. Rien n'est réécrit : ses factures sont figées.
   sur la facture (5 %) », « Livraison » ; un frais libre porte son intitulé.
   Clés des parts : `document_discount`, `delivery`, `fee_<n>`.
 
+### 2.12 quater Tranché en bâtissant L3, et le recensement des lecteurs (2026-12-11)
+
+**Les tables** (migrations `20261212090000` à `20261212090200`, additives) :
+
+- `accounting_activity` et `accounting_activity_accounts` (clé
+  `activity_id, vat_rate_percent, effective_from`, compte `70xxxx`,
+  déclencheur `accounting_activity_accounts_immutable`). L'activité semée a
+  l'identifiant `btob-sales-pf` (`BTOB_SALES_ACTIVITY_ID`), ses trois comptes
+  datés du 2000-01-01. Le harnais e2e préserve les deux tables, comme les
+  allergènes : un `TRUNCATE` passe sous le déclencheur.
+- `manual_invoice_article` **sans** `legal_entity_id` : l'article et son
+  activité sont de l'application, l'entité se choisit à la saisie. Une
+  colonne nullable s'ajoutera si un article devient propre à une entité.
+- `manual_invoice` (`invoice_id` opaque → `activity_id`), `one_off_buyer`
+  (CHECK : un pro porte un SIREN de neuf chiffres, un particulier ni SIREN,
+  ni TVA, ni forme ; déclencheur `one_off_buyer_kept` contre le DELETE),
+  `manual_invoice_settings` (une ligne par entité, absente = défauts J+30,
+  virement, devis à 30 jours ; `sundry_customers_ledger_code` nullable).
+- `invoice.buyer_kind`, défaut `company` : porté par la **tête** de la pièce
+  (`InvoiceHead.buyerKind`, comme `issuingApplication`), écrit en colonne et
+  relu de la colonne ; le JSON `buyer` ne change pas. `OrderInvoiceRequests`
+  et le spécimen posent `company` ; l'avoir hérite de sa facture.
+- `payer_ledger_account.payer_kind` (`company` | `one_off`, défaut `company`)
+  et `siren` nullable, avec `CHECK payer_ledger_account_company_siren` : la
+  table ne sait pas qui est une société, la colonne le lui dit.
+
+**Le recensement** — les lecteurs qui prennent `invoice.payer_company_id`
+(ou `payerCompanyId` d'une pièce) pour l'id d'une société, dans
+`apps/lfd-api/src` entier (vérifié le 2026-12-11) :
+
+| Lecteur                                                                                                                                                                                                                                          | Ce qu'il en fait                                                               | Une pièce de ponctuel                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounting/infrastructure/prisma-invoice-recap.reader.ts` (`tradeNamesOf`)                                                                                                                                                                      | enseigne de `company`                                                          | aucune enseigne : `null`, le nom figé du `buyer` reste                                                                                                    |
+| `accounting/infrastructure/transfer-trace.sql.ts`, `prisma-unpaid-transfer-invoices.reader.ts`, `prisma-transfer-invoices.reader.ts`                                                                                                             | moyen du payeur et mandat actif (`payer_collection_means`, `payment_mandates`) | aucun moyen ni mandat : « passé au virement » est faux ; la pièce au `58` doit y entrer par son propre moyen — **à vérifier en L4**                       |
+| `invoicing/invoice/infrastructure/prisma-invoiced-payers.ts` → `accounting/application/queries/list-ledger-accounts.handler.ts`                                                                                                                  | payeurs à coder, noms et références de société                                 | un ponctuel apparaît à coder, `common` compris ; noms et référence absents (repli sur le nom figé). **L4** filtre par `buyer_kind` et `ledger_choice`     |
+| `accounting/application/commands/assign-ledger-accounts.handler.ts`                                                                                                                                                                              | inscrit le code avec le SIREN du `buyer`                                       | un particulier écrirait un SIREN vide sous `payer_kind = 'company'`. **L4** inscrit `one_off` et `siren` nul                                              |
+| `accounting/infrastructure/prisma-ledger-code-register.repository.ts` (`all`)                                                                                                                                                                    | relit les codes, SIREN compris                                                 | un code sans SIREN lève `LedgerAccountWithoutSirenError` (aucun n'existe avant L4) ; **L4** élargit `LedgerAccount` et la vue `@lfd/backoffice-contracts` |
+| `invoicing/invoice/infrastructure/prisma-entity-month-ledger.ts` → `accounting/application/queries/export-ledger.handler.ts`                                                                                                                     | code comptable du payeur                                                       | un ponctuel `common` n'a pas de code : `MissingLedgerCodesError`. **L4** lit le compte « clients divers » de l'entité                                     |
+| `accounting/application/issued-invoice-view-support.ts`, `accounting/infrastructure/prisma-company-invoices.reader.ts`                                                                                                                           | factures d'une société, mur de « Mes factures »                                | invisible (un ULID ne rencontre pas l'id d'une société) ; **L7** ajoute les ponctuels rattachés                                                           |
+| `reporting/application/queries/get-sales-export.handler.ts`, `sales-export-orders.mapping.ts`                                                                                                                                                    | nom de société d'un avoir (`identitiesOf`)                                     | `companyName` nul pour l'avoir d'un ponctuel. **L5** le lit dans le `buyer` figé                                                                          |
+| `accounting/application/queries/get-closure-invoices-table.handler.ts`, `accounting/infrastructure/prisma-collection-batch.reader.ts`, `prisma-invoice-site-contacts.reader.ts`, `invoicing/transmission/domain/events/chorus-deposit.events.ts` | noms d'une clôture, lot de prélèvement, contacts des sites, dépôt Chorus       | hors d'atteinte : une facture libre n'entre ni dans une clôture, ni au prélèvement (§ 2.5), n'a pas de bon ni de dépôt Chorus                             |
+| `accounting/domain/entities/received-bank-transfer.ts`, `accounting/application/bank-transfer-recording.ts`, `accounting/application/invoice-recap-support.ts`, `invoicing/invoice/infrastructure/prisma-transfer-invoice-candidates.ts`         | chaîne opaque (garde des deux payeurs, `payerRef`, clé du récap)               | inchangé, comme le § 2.3 le prévoit                                                                                                                       |
+
+`dev/seeding/invoices.seed.ts` lit aussi la colonne, pour le semis seulement.
+
+**Tranché à la relecture de L3 (2026-12-12).** Une version de comptes d'une
+activité ne s'antidate pas : `effective_from` est au plus tôt aujourd'hui
+(heure de Paris, `Clock`), sinon un mois déjà exporté changerait. Le refus
+vit avec le geste qui crée une version (L4, L6). `buyerKind` est porté par
+la tête de la pièce, en colonne, comme `issuingApplication`, et non dans le
+JSON de l'acheteur : une seule source. Le registre RGPD recevra les données
+d'un particulier (`one_off_buyer`) avant la première saisie (L4).
+
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
 - **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`

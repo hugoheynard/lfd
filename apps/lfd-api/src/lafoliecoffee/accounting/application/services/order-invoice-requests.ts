@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { Invoice } from "../../../../invoicing/channels/body/index.js";
+import { COMPANY_BUYER_KIND, type Invoice } from "../../../../invoicing/channels/body/index.js";
 import type { InvoiceRequest } from "../../../../invoicing/channels/requests/index.js";
 import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
 import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
@@ -148,7 +148,14 @@ export class OrderInvoiceRequests {
   }
 }
 
-/** La demande telle que l'émetteur la reçoit : vendue par La Folie Coffee. */
+/**
+ * La demande telle que l'émetteur la reçoit : vendue par La Folie Coffee, à
+ * une société de l'annuaire — une facture de bons n'a pas d'acheteur ponctuel.
+ */
 function issuedByThisApplication(request: ApplicationInvoiceRequest): InvoiceRequest {
-  return { ...request, issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION };
+  return {
+    ...request,
+    issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
+    buyerKind: COMPANY_BUYER_KIND,
+  };
 }

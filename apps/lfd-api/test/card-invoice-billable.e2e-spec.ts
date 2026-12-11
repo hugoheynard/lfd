@@ -312,6 +312,7 @@ describe("la non-régression du contenu (lot F, § 3.3)", () => {
         Invoice.issue({
           ...request,
           issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
+          buyerKind: "company",
           number,
           sellerFacts: seller.facts,
           seller: seller.seller,

@@ -14,7 +14,11 @@ model PayerLedgerAccount {
   code              String   @unique
   /// La raison sociale lue sur la plus ancienne facture, dont le code est tiré.
   sourceName        String   @map("source_name")
-  siren             String
+  /// `company` | `one_off` (un acheteur ponctuel, `one_off_buyer`).
+  payerKind         String   @default("company") @map("payer_kind")
+  /// Toujours présent pour une société (`CHECK payer_ledger_account_company_siren`) ;
+  /// NULL pour un particulier.
+  siren             String?
   assignedAt        DateTime @map("assigned_at") @db.Timestamptz(3)
   assignedByStaffId String   @map("assigned_by_staff_id")
 

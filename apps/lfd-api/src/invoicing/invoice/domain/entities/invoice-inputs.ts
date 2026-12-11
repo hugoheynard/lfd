@@ -14,6 +14,7 @@ import type {
 import type { Invoice } from "./invoice.js";
 import type {
   InvoiceBuyer,
+  InvoiceBuyerKind,
   InvoiceOrderReference,
   InvoicePaymentMeans,
   InvoicePrepayment,
@@ -35,6 +36,12 @@ export interface IssueInvoiceInput {
    * requise : une pièce ne dira jamais ce qu'elle n'a pas dit à l'émission.
    */
   readonly issuingApplication: string;
+  /**
+   * La sorte d'acheteur (§ 2.3 de `plan-facture-libre.md`) : une application
+   * qui facture des bons passe toujours `company` — c'est sa garde, pas
+   * celle du bloc.
+   */
+  readonly buyerKind: InvoiceBuyerKind;
   readonly issuedOn: string;
   /** `null` seulement quand la facture ne doit rien (`nothingDue`). */
   readonly dueOn: string | null;

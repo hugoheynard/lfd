@@ -8,6 +8,7 @@ const COLUMNS = {
   type: "380",
   legalEntityId: "le_1",
   issuingApplication: "lafoliecoffee",
+  buyerKind: "company",
   payerCompanyId: "co_1",
   issuedOn: DAY,
   dueOn: null,

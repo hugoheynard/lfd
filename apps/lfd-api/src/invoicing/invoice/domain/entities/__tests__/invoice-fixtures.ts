@@ -148,6 +148,7 @@ function baseIssueInput(overrides: IssueInputOverrides): Omit<
     id: "inv_1",
     number: InvoiceNumber.compose("LFD", 2026, 1),
     issuingApplication: "lafoliecoffee",
+    buyerKind: "company",
     issuedOn: ISSUED_ON,
     dueOn: DUE_ON,
     sellerFacts: SELLER_FACTS,

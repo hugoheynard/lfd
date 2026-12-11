@@ -85,6 +85,7 @@ export function standaloneInput(
     id: "inv_free_1",
     number: InvoiceNumber.compose("LFD", 2026, 1),
     issuingApplication: "lafoliecoffee",
+    buyerKind: "company",
     issuedOn: ISSUED_ON,
     dueOn: DUE_ON,
     sellerFacts: SELLER_FACTS,

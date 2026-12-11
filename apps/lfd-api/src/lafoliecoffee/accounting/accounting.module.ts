@@ -32,6 +32,7 @@ import {
   LEDGER_ACCOUNT_PROVIDERS,
 } from "./ledger-account.providers.js";
 import { LEDGER_EXPORT_PROVIDERS } from "./ledger-export.providers.js";
+import { MANUAL_INVOICING_PROVIDERS } from "./manual-invoicing.providers.js";
 import { AdminLedgerExportController } from "./http/admin-ledger-export.controller.js";
 import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.js";
 import { Module } from "@nestjs/common";
@@ -365,6 +366,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...ISSUED_INVOICE_PROVIDERS,
     ...LEDGER_EXPORT_PROVIDERS,
     ...LEDGER_ACCOUNT_PROVIDERS,
+    ...MANUAL_INVOICING_PROVIDERS,
     ...INVOICE_NOTICE_HOLD_PROVIDERS,
     ...CARD_INVOICE_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,

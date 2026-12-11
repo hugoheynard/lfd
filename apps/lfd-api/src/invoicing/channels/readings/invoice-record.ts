@@ -18,6 +18,11 @@ export interface InvoiceHeader {
    * bloc ; un avoir porte celle de la facture qu'il corrige.
    */
   readonly issuingApplication: string;
+  /**
+   * `company` | `one_off_business` | `one_off_person` : où relire
+   * `payerCompanyId`, qui n'est l'id d'une société que pour `company`.
+   */
+  readonly buyerKind: string;
   /** Le payeur légal, identifiant opaque (`buyer.companyId`). */
   readonly payerCompanyId: string;
   readonly issuedOn: Date;

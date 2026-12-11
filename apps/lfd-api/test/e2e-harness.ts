@@ -707,6 +707,11 @@ const PRESERVED_TABLES = [
   "sales_context",
   "allergen_category",
   "allergen_entry",
+  // L'activité « BTOB - ventes PF » et ses comptes datés, semés par la
+  // migration `20261212090000` et figés par un déclencheur qui ne voit pas le
+  // TRUNCATE : vidés, ils ne reviendraient plus. Une suite n'y écrit pas.
+  "accounting_activity",
+  "accounting_activity_accounts",
 ] as const;
 
 /**

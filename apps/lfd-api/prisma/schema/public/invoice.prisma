@@ -65,8 +65,13 @@ model Invoice {
   /// Identités figées — `body_version` en dit la forme.
   seller         Json
   buyer          Json
-  /// Le payeur légal (`buyer.companyId`) — opaque, la clé de « ses factures ».
+  /// L'identifiant OPAQUE du payeur (`buyer.companyId`), la clé de « ses
+  /// factures » : une société de l'annuaire, ou un acheteur ponctuel
+  /// (`one_off_buyer`) — `buyerKind` dit lequel. Le nom de colonne reste.
   payerCompanyId String @map("payer_company_id")
+  /// `company` | `one_off_business` | `one_off_person`
+  /// (`CHECK invoice_buyer_kind_known`). L'avoir hérite de celui de sa facture.
+  buyerKind      String @default("company") @map("buyer_kind")
   mentions       Json
   lines          Json
   vatBreakdown   Json   @map("vat_breakdown")

@@ -30,6 +30,8 @@ const fixtureRowSchema = z
     legalEntityId: z.string(),
     // Les pièces de la fixture précèdent la colonne : La Folie Coffee, la seule.
     issuingApplication: z.string().default("lafoliecoffee"),
+    // Les pièces de la fixture précèdent la sorte d'acheteur : toutes à une société.
+    buyerKind: z.string().default("company"),
     number: z.string(),
     invoicePrefix: z.string(),
     year: z.number().int(),

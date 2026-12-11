@@ -22,6 +22,7 @@ function facturXOf(input: ManualInvoiceInput): string {
     id: "inv_manual_1",
     number: issueInput().number,
     issuingApplication: "lafoliecoffee",
+    buyerKind: "company",
     issuedOn: ISSUED_ON,
     dueOn: DUE_ON,
     sellerFacts: SELLER_FACTS,
