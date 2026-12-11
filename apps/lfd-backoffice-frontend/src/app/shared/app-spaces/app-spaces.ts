@@ -52,7 +52,8 @@ export const APP_SPACES: readonly AppSpace[] = [
   },
   {
     key: 'finance',
-    label: 'Finance',
+    // Nommé Comptabilité par Hugo le 2026-12-11 ; la clé et `/finance` restent.
+    label: 'Comptabilité',
     description: 'Société, factures',
     icon: 'company',
     tint: 'var(--fold-ref-teal-600)',

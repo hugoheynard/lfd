@@ -1,13 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { provideWorkspaceRail } from '../../shared/workspace-rail/workspace-rail.store';
-import { WorkspaceCatalogue } from '../../shared/workspace-rail/workspaces';
-
 /**
- * **L'hôte de l'espace Finance** : il publie le rail secondaire et rend la
- * vue. Pas de `fold-page-layout` ici : chaque vue porte le sien, comme sous
- * la coquille de la Comptabilité.
+ * **L'hôte de l'espace Comptabilité** (la société, adresses `/finance`) : il
+ * rend la vue. Pas de rail secondaire : depuis que l'Admin a son espace, les
+ * vues sont au menu principal (décidé par Hugo le 2026-12-11). Pas de
+ * `fold-page-layout` ici : chaque vue porte le sien.
  */
 @Component({
   selector: 'app-finance-page',
@@ -15,10 +13,4 @@ import { WorkspaceCatalogue } from '../../shared/workspace-rail/workspaces';
   imports: [RouterOutlet],
   templateUrl: './finance-page.html',
 })
-export class FinancePage {
-  private readonly catalogue = inject(WorkspaceCatalogue);
-
-  constructor() {
-    provideWorkspaceRail(this.catalogue.rail('finance'));
-  }
-}
+export class FinancePage {}

@@ -533,21 +533,23 @@
         }
       }
 
-      <!-- L'ESPACE FINANCE — la société : sa comptabilité. -->
+      <!-- L'ESPACE COMPTABILITÉ — la société (adresses `/finance`) : ses vues au
+           menu principal, sans rail secondaire (décidé par Hugo le 2026-12-11). -->
       @if (space() === 'finance') {
         @if (canSeeFinance()) {
-          <!-- COMPTABILITÉ de la société : ses entités, ses factures, Chorus
-             Pro, ses liens de paiement. -->
-          <a
-            fold-menu-item
-            icon="receipt"
-            label="Comptabilité"
-            routerLink="/finance"
-            routerLinkActive
-            #financeRla="routerLinkActive"
-            [active]="financeRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
+          @for (view of financeViews(); track view.key) {
+            <a
+              fold-menu-item
+              [icon]="view.icon"
+              [label]="view.label"
+              [badge]="view.badge"
+              [routerLink]="view.link"
+              routerLinkActive
+              #rla="routerLinkActive"
+              [active]="rla.isActive"
+              (click)="mobileNavOpen.set(false)"
+            ></a>
+          }
         }
       }
 

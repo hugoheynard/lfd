@@ -487,6 +487,10 @@ Coffee et de Finance, et prennent chacune leur espace au sélecteur.
   qui n'a que la Médiathèque n'atterrit pas sur un menu LFC vide.
 - Le menu de chaque espace porte son entrée dans les deux arbres, le rail et le
   lanceur mobile.
+- **Finance s'appelle « Comptabilité »** au sélecteur (décidé par Hugo le
+  2026-12-11) ; sa clé `finance` et ses adresses `/finance` restent. L'Admin
+  partie, ses vues (`FINANCE_VIEWS`) sont **au menu principal**, chacune selon
+  son droit, et l'espace ne publie plus de rail secondaire (`FinancePage`).
 
 ## 3. Objections de `vitruve` (2026-12-10) et leur sort
 

@@ -37,7 +37,7 @@ describe('AppSpaceSwitcher', () => {
   it("dit l'espace ouvert : sa tuile, et son nom menu déployé", () => {
     const host: HTMLElement = render().nativeElement;
     expect(trigger(host)?.querySelector('.space-tile')).not.toBeNull();
-    expect(trigger(host)?.querySelector('.space-label')?.textContent?.trim()).toBe('Finance');
+    expect(trigger(host)?.querySelector('.space-label')?.textContent?.trim()).toBe('Comptabilité');
     expect(host.querySelector('button')?.getAttribute('aria-haspopup')).toBe('menu');
   });
 
@@ -61,7 +61,7 @@ describe('AppSpaceSwitcher', () => {
       ]),
     ).toEqual([
       ['La Folie Coffee', 'Ventes, production, livraison', null, false],
-      ['Finance', 'Société, factures', ', espace ouvert', true],
+      ['Comptabilité', 'Société, factures', ', espace ouvert', true],
     ]);
   });
 

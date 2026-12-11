@@ -20,7 +20,7 @@ export const financeRoutes: Routes = [
   {
     path: 'finance',
     canActivate: [anyPermissionGuard('company_finance:read', 'b2b_accounting:read')],
-    title: 'Finance — LFC B2B admin',
+    title: 'Comptabilité — LFC B2B admin',
     loadComponent: () => import('./finance-page/finance-page').then((m) => m.FinancePage),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
