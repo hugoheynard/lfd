@@ -986,6 +986,14 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
+    // Le code de chaque client facturé, pour le cabinet : validé une fois, figé.
+    key: 'codes-comptables',
+    label: 'Codes comptables',
+    link: '/finance/codes-comptables',
+    icon: 'receipt',
+    needs: 'company_finance:read',
+  },
+  {
     // Les factures d'organismes publics à déposer sur Chorus Pro, à la main.
     key: 'chorus-pro',
     label: 'Chorus Pro',

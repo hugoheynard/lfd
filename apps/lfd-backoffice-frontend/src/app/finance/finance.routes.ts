@@ -64,6 +64,15 @@ export const financeRoutes: Routes = [
           ),
       },
       {
+        path: 'codes-comptables',
+        canActivate: [permissionGuard('company_finance:read')],
+        title: 'Codes comptables — LFC B2B admin',
+        loadComponent: () =>
+          import('../comptabilite/codes-comptables/codes-comptables-page').then(
+            (m) => m.CodesComptablesPage,
+          ),
+      },
+      {
         path: 'factures/:id',
         // Routes d'API partagées avec La Folie Coffee : `b2b_accounting` seul.
         canActivate: [permissionGuard('b2b_accounting:read')],

@@ -116,6 +116,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'finance/entites-juridiques/:id': 'company_finance:read',
   'finance/recap-des-factures': 'b2b_accounting:read',
   'finance/factures/:id': 'b2b_accounting:read',
+  'finance/codes-comptables': 'company_finance:read',
   'finance/chorus-pro': 'company_finance:read',
   'finance/liens-de-paiement': 'company_finance:read',
   // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.

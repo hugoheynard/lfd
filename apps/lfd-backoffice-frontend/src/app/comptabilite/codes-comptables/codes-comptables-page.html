@@ -1,0 +1,150 @@
+<fold-page-layout title="Codes comptables" separator>
+  <p description>
+    Un code par client facturé, pour le cabinet. Une fois figé, un code ne change plus, même si la
+    raison sociale change. L'export VE3 utilise encore CLFCBTOB.
+  </p>
+
+  @if (loadError(); as message) {
+    <fold-empty-state
+      tone="alert"
+      title="Impossible de lire les codes comptables"
+      [subtitle]="message"
+    >
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (loading() && empty()) {
+    <fold-loading message="Lecture des codes comptables…" />
+  } @else if (empty()) {
+    <fold-empty-state
+      title="Aucun client facturé"
+      subtitle="Un client apparaît ici dès sa première facture."
+    >
+      <fold-icon empty-icon name="receipt" />
+    </fold-empty-state>
+  } @else {
+    <div class="sections">
+      @if (gestureError(); as message) {
+        <fold-callout variant="alert" announce data-ledger-accounts-error>{{
+          message
+        }}</fold-callout>
+      }
+
+      @if (pending().length > 0) {
+        <fold-card>
+          <fold-element-title [title]="'À valider (' + pending().length + ')'" />
+          <fold-data-table
+            caption="Clients facturés sans code comptable"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="pending()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="name" let-row>
+              <a [routerLink]="['/comptes-clients', pendingOf(row).payerCompanyId, 'facturation']">
+                {{ pendingOf(row).legalName || 'Sans raison sociale' }}
+              </a>
+            </ng-template>
+            <ng-template foldCell="siren" let-row>{{ pendingOf(row).siren || '—' }}</ng-template>
+            <ng-template foldCell="reference" let-row>
+              {{ pendingOf(row).reference ?? '—' }}
+            </ng-template>
+            <ng-template foldCell="code" let-row>
+              @if (canWrite()) {
+                <fold-input
+                  size="sm"
+                  placeholder="C-"
+                  [ariaLabel]="'Code comptable de ' + pendingOf(row).legalName"
+                  [hint]="problemOf(pendingOf(row)) ?? undefined"
+                  [value]="codeOf(pendingOf(row))"
+                  (valueChange)="setCode(pendingOf(row), $event)"
+                />
+              } @else {
+                {{ codeOf(pendingOf(row)) || '—' }}
+              }
+            </ng-template>
+          </fold-data-table>
+
+          @if (!canWrite()) {
+            <fold-callout variant="info">
+              Figer les codes demande le droit d'écriture «&nbsp;Finance de la société&nbsp;».
+            </fold-callout>
+          } @else if (confirming()) {
+            <fold-callout variant="warning" announce>
+              {{ toAssign().length }} code(s) seront figés définitivement. Vérifiez-les avec le
+              cabinet avant.
+              <div actions class="actions">
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="neutral"
+                  (click)="confirming.set(false)"
+                >
+                  Annuler
+                </button>
+                <button
+                  foldButton
+                  size="sm"
+                  data-ledger-accounts-confirm
+                  [disabled]="!canAssign()"
+                  [loading]="saving()"
+                  (click)="assign()"
+                >
+                  Figer définitivement
+                </button>
+              </div>
+            </fold-callout>
+          } @else {
+            <div class="actions">
+              <button
+                foldButton
+                data-ledger-accounts-assign
+                [disabled]="!canAssign()"
+                (click)="confirming.set(true)"
+              >
+                Figer les codes
+              </button>
+            </div>
+          }
+        </fold-card>
+      }
+
+      @if (assigned().length > 0) {
+        <fold-card>
+          <fold-element-title [title]="'Figés (' + assigned().length + ')'" />
+          <fold-data-table
+            caption="Codes comptables figés"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="assigned()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="name" let-row>
+              <a [routerLink]="['/comptes-clients', assignedOf(row).payerCompanyId, 'facturation']">
+                {{ assignedOf(row).legalName }}
+              </a>
+            </ng-template>
+            <ng-template foldCell="siren" let-row>{{ assignedOf(row).siren || '—' }}</ng-template>
+            <ng-template foldCell="reference" let-row>
+              {{ assignedOf(row).reference ?? '—' }}
+            </ng-template>
+            <ng-template foldCell="code" let-row>{{ assignedOf(row).code }}</ng-template>
+          </fold-data-table>
+          <div class="actions">
+            <button
+              foldButton
+              emphasis="outline"
+              data-ledger-accounts-export
+              [loading]="exporting()"
+              (click)="exportCsv()"
+            >
+              <fold-icon name="download" /> Télécharger la correspondance
+            </button>
+          </div>
+        </fold-card>
+      }
+    </div>
+  }
+</fold-page-layout>

@@ -62,7 +62,13 @@ function guardsOf(route: Route | undefined): readonly (readonly StaffPermission[
   });
 }
 
-const FINANCE_ONLY = ['tableau-de-bord', 'entites-juridiques', 'chorus-pro', 'liens-de-paiement'];
+const FINANCE_ONLY = [
+  'tableau-de-bord',
+  'entites-juridiques',
+  'codes-comptables',
+  'chorus-pro',
+  'liens-de-paiement',
+];
 
 describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
   it('company_finance seul : les vues Finance seules, et le tableau de bord pour atterrir', () => {
