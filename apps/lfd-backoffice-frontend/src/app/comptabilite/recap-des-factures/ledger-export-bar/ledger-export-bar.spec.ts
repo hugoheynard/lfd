@@ -1,5 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { LEDGER_EXPORT_MISSING_CODES } from '@lfd/backoffice-contracts';
 import type { LegalEntityView } from '@lfd/contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,6 +34,7 @@ async function mount(
   TestBed.configureTestingModule({
     imports: [LedgerExportBar],
     providers: [
+      provideRouter([]),
       { provide: LegalEntitiesService, useValue: { list: () => Promise.resolve(entities) } },
       { provide: IssuedInvoicesService, useValue: { ledgerExport } },
     ],
@@ -93,9 +96,12 @@ describe('LedgerExportBar', () => {
   it('affiche au personnel le refus du serveur arrivé en Blob', async () => {
     const refusal = new HttpErrorResponse({
       status: 409,
-      error: new Blob([JSON.stringify({ message: 'FA-0042 porte un taux de TVA inconnu.' })], {
-        type: 'application/json',
-      }),
+      error: new Blob(
+        [JSON.stringify({ code: 'autre', message: 'FA-0042 porte un taux de TVA inconnu.' })],
+        {
+          type: 'application/json',
+        },
+      ),
     });
     const fixture = await mount([entity('le1', 'La Folie Douce')], () => Promise.reject(refusal));
     button(fixture).click();
@@ -108,5 +114,34 @@ describe('LedgerExportBar', () => {
     expect(error instanceof HTMLElement ? error.textContent : '').toContain(
       'FA-0042 porte un taux de TVA inconnu.',
     );
+  });
+
+  it('mène aux codes comptables quand un client n’en a pas, et seulement alors', async () => {
+    let code = LEDGER_EXPORT_MISSING_CODES;
+    const fixture = await mount([entity('le1', 'La Folie Douce')], () =>
+      Promise.reject(
+        new HttpErrorResponse({
+          status: 409,
+          error: new Blob([JSON.stringify({ code, message: 'refusé' })]),
+        }),
+      ),
+    );
+    const link = (): Element | null =>
+      fixture.nativeElement.querySelector('[data-ledger-export-codes]');
+    const click = async (): Promise<void> => {
+      button(fixture).click();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(button(fixture).disabled).toBe(false);
+        expect(fixture.nativeElement.querySelector('[data-ledger-export-error]')).not.toBeNull();
+      });
+    };
+
+    await click();
+    expect(link()?.getAttribute('href')).toBe('/finance/codes-comptables');
+
+    code = 'accounting.ledger_export.unknown_vat_rate';
+    await click();
+    expect(link()).toBeNull();
   });
 });

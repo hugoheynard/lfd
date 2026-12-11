@@ -15,6 +15,9 @@ export const LEDGER_CODE_PATTERN = /^C-[A-Z0-9]+(?:-\d+)?$/;
  */
 export const LEDGER_CODE_MAX_LENGTH = 32;
 
+/** Le code du refus de l'export VE3 quand des clients du mois n'ont pas de code figé. */
+export const LEDGER_EXPORT_MISSING_CODES = "accounting.ledger_export.missing_codes";
+
 /** Ce qu'une validation accepte d'un coup : tous les clients facturés, avec de la marge. */
 export const LEDGER_ACCOUNTS_MAX = 1000;
 

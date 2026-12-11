@@ -34,6 +34,13 @@
     </fold-callout>
   }
   @if (exportError(); as message) {
-    <fold-callout variant="alert" announce data-ledger-export-error>{{ message }}</fold-callout>
+    <fold-callout variant="alert" announce data-ledger-export-error>
+      {{ message }}
+      @if (codesMissing()) {
+        <a actions routerLink="/finance/codes-comptables" data-ledger-export-codes>
+          Ouvrir les codes comptables
+        </a>
+      }
+    </fold-callout>
   }
 </div>

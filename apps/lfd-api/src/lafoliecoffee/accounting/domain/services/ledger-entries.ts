@@ -26,6 +26,8 @@ export interface LedgerDocument {
   readonly number: string;
   /** Jour d'émission, `AAAA-MM-JJ`. */
   readonly issuedOn: string;
+  /** Le compte du client (`C-LAFOLIEDOUCE`), figé. */
+  readonly customerAccount: string;
   readonly buyerName: string;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
@@ -83,11 +85,7 @@ export function documentEntries(document: LedgerDocument): readonly LedgerLine[]
   const vat = accounts
     .filter(({ category }) => category.vatCents !== 0)
     .map(({ vat: account, category }) => line(account, revenueSide, category.vatCents));
-  return [
-    line(LFC_BTOB_SALES_ACCOUNTS.customer, customerSide, document.totalTtcCents),
-    ...sales,
-    ...vat,
-  ];
+  return [line(document.customerAccount, customerSide, document.totalTtcCents), ...sales, ...vat];
 }
 
 type Side = "debit" | "credit";

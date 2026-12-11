@@ -15,7 +15,7 @@ mois. Chaque facture ou avoir émis ce mois-là y devient une **écriture
 ```mermaid
 flowchart LR
     F[Factures et avoirs émis du mois] --> E[Une écriture par pièce]
-    E --> C["CLFCBTOB : TTC"]
+    E --> C["C-CLIENT : TTC"]
     E --> P["70140x : HT par taux"]
     E --> T["44570x : TVA par taux"]
     C --> X[CSV VE3-AAAA-MM.csv]
@@ -25,11 +25,11 @@ flowchart LR
 
 Exemple, une facture de 100 € HT à 20 % :
 
-| Journal | Date       | N° pièce         | Compte   | Libellé            | Débit  | Crédit |
-| ------- | ---------- | ---------------- | -------- | ------------------ | ------ | ------ |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | CLFCBTOB | JACQUES CHIRAC SAS | 120,00 |        |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | 701400   | JACQUES CHIRAC SAS |        | 100,00 |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | 445700   | JACQUES CHIRAC SAS |        | 20,00  |
+| Journal | Date       | N° pièce         | Compte          | Libellé            | Débit  | Crédit |
+| ------- | ---------- | ---------------- | --------------- | ------------------ | ------ | ------ |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | C-JACQUESCHIRAC | JACQUES CHIRAC SAS | 120,00 |        |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | 701400          | JACQUES CHIRAC SAS |        | 100,00 |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | 445700          | JACQUES CHIRAC SAS |        | 20,00  |
 
 Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 
@@ -43,9 +43,10 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 | 10 %  | 701401                     | 445701        |
 | 5,5 % | 701402                     | 445702        |
 
-- **Compte client** : `CLFCBTOB`, unique. Le compte par client est laissé au
-  cabinet (décidé par Hugo le 2026-12-04) : le libellé porte la raison
-  sociale pour qu'il ventile.
+- **Compte client** : le code figé du payeur
+  ([`codes-comptables-des-clients.md`](codes-comptables-des-clients.md)), jamais
+  recalculé de la raison sociale. Un client du mois sans code refuse l'export
+  (409, les clients nommés).
 - **Livraison** : dans le 70140x de son taux, avec les marchandises.
 - Les tables sont une constante du domaine
   (`lafoliecoffee/accounting/domain/services/ledger-accounts.ts`). Rien ne les
@@ -55,11 +56,12 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
   compare en pourcentage tel qu'écrit (`20`, `10`, `5.5`).
 - **Qui décide de quel compte** :
 
-  | Compte                   | Décidé par               | Constante                 |
-  | ------------------------ | ------------------------ | ------------------------- |
-  | `44570x` (TVA collectée) | la société               | `ENTITY_VAT_ACCOUNTS`     |
-  | `VE3` (journal)          | la société et le cabinet | `ENTITY_VAT_ACCOUNTS`     |
-  | `70140x`, `CLFCBTOB`     | l'application            | `LFC_BTOB_SALES_ACCOUNTS` |
+  | Compte                   | Décidé par                 | Constante                    |
+  | ------------------------ | -------------------------- | ---------------------------- |
+  | `44570x` (TVA collectée) | la société                 | `ENTITY_VAT_ACCOUNTS`        |
+  | `VE3` (journal)          | la société et le cabinet   | `ENTITY_VAT_ACCOUNTS`        |
+  | `70140x`                 | l'application              | `LFC_BTOB_SALES_ACCOUNTS`    |
+  | `C-…` (client)           | la comptabilité, à l'écran | table `payer_ledger_account` |
 
   `invoicing` n'en porte aucun. **Dette datée du 2026-12-04** : le jour où une
   seconde application émet sous la même entité, la TVA et le journal passent
@@ -129,7 +131,7 @@ sequenceDiagram
 - **HTTP** : `admin-ledger-export.controller.ts`, `@AdminSurface("b2b_accounting")`.
   L'en-tête `text/csv` n'est posé qu'après le succès : un refus part en JSON.
   Refus : 400 mois mal formé, 403 sans la permission, 404 entité inconnue,
-  409 taux sans compte, 500 pièce abîmée.
+  409 taux ou client sans compte, 500 pièce abîmée.
 - **Back-office** : `comptabilite/recap-des-factures/ledger-export-bar/`, choix
   de l'entité (présélectionnée s'il n'y en a qu'une) et du mois (le précédent
   d'abord) ; un refus affiche le message du serveur.

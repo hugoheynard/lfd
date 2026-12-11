@@ -20,6 +20,7 @@ const LEDGER_SELECT = {
   number: true,
   type: true,
   issuedOn: true,
+  payerCompanyId: true,
   buyer: true,
   totalHtCents: true,
   totalVatCents: true,
@@ -32,6 +33,7 @@ interface LedgerRow {
   readonly number: string;
   readonly type: string;
   readonly issuedOn: Date;
+  readonly payerCompanyId: string;
   readonly buyer: unknown;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
@@ -87,6 +89,7 @@ function ledgerPieceOf(row: LedgerRow): LedgerPiece {
     number: row.number,
     type: type.data,
     issuedOn: row.issuedOn.toISOString().slice(0, ISO_DAY_LENGTH),
+    payerCompanyId: row.payerCompanyId,
     buyerName: buyer.data.name,
     totalHtCents: row.totalHtCents,
     totalVatCents: row.totalVatCents,

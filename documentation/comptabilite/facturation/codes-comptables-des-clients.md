@@ -1,14 +1,12 @@
-# Plan — un code comptable par client dans l'export VE3
+# Les codes comptables des clients
 
-> 🟡 Demandé par Hugo le 2026-12-11. **C1 est bâti, pas encore déployé** : la
-> table, les propositions, l'écran Finance › Codes comptables et la
-> correspondance. **C2 reste à faire** : l'export VE3 porte toujours
-> `CLFCBTOB` ([`export-comptable-ve3.md`](export-comptable-ve3.md), § 2.1).
+> ✅ Demandé par Hugo le 2026-12-11. Les codes se figent en production depuis ce
+> jour-là ; l'export VE3 les lit sur `dev`, **pas encore déployé**. Necoh n'a
+> pas encore répondu sur la forme d'un compte (§ 4).
 
 ## 1. En deux mots
 
-Aujourd'hui toutes les factures de l'export vont dans un seul compte client,
-`CLFCBTOB`. Demain chaque client facturé a le sien : `C-LAFOLIEDOUCE`.
+Chaque client facturé a son compte dans l'export VE3 : `C-LAFOLIEDOUCE`.
 
 Le système **propose** le code à partir de la raison sociale, la comptabilité
 le **valide** une fois, et il est **figé**. L'export relit le code figé et ne
@@ -91,38 +89,28 @@ l'accord du cabinet.
 ### 2.5 À l'export
 
 Un client sans code refuse le mois entier (409, code d'erreur dédié) ; le
-message nomme les clients et renvoie à l'écran « Codes comptables ». Jamais de
-repli sur `CLFCBTOB`. L'émission des factures n'est pas touchée.
+message nomme les clients et renvoie à l'écran « Codes comptables ». Aucun
+compte par défaut. L'émission des factures n'est pas touchée.
 
-Les colonnes du CSV ne changent pas : le code remplace `CLFCBTOB` dans
-« Compte ». Les comptes de produit et de TVA ne changent pas.
+## 3. Où ça vit
 
-## 3. Les lots, dans cet ordre
+- **Calcul** : `lafoliecoffee/accounting/domain/value-objects/ledger-code.ts`
+  (la proposition et la forme), `domain/entities/ledger-code-register.ts`
+  (un client, un code).
+- **Lectures** : `InvoicedPayers` (canal `invoicing`) rend les payeurs facturés
+  sous le nom de leur plus ancienne pièce ; `EntityMonthLedger` rend le payeur
+  de chaque pièce ; l'export joint les deux en mémoire.
+- **HTTP** : `admin-ledger-accounts.controller.ts` (`GET`, `POST`, `GET export`).
+- **Écran** : `comptabilite/codes-comptables/`, sous Finance.
+- **Tests** : `ledger-code.spec.ts`, `ledger-code-register.spec.ts`,
+  `assign-ledger-accounts.handler.spec.ts`, e2e `accounting-ledger-accounts` et
+  `accounting-ledger-export`.
 
-1. ✅ **C1** : la table (migration additive et son retour arrière), la
-   proposition, l'écran de validation et l'export de la correspondance. Une
-   lecture nommée du canal `invoicing` rend les payeurs facturés d'une
-   application avec le nom et le SIREN de leur plus ancienne pièce.
-   L'export VE3 garde `CLFCBTOB`.
-2. **En production** : la comptabilité et le cabinet relisent, puis valident
-   tous les codes.
-3. **C2** : `LedgerPiece` gagne `payerCompanyId`, l'export lit les codes en une
-   requête, `CLFCBTOB` disparaît. Déployé quand aucun client facturé n'est sans
-   code : l'export ne s'interrompt pas.
+## 4. Reste à faire
 
-Tests : la proposition cas par cas, les homonymes, deux validations
-simultanées, le rejeu, le refus d'`UPDATE` en base, et : **raison sociale
-corrigée entre deux exports, le même mois ressort à l'identique**. Les specs
-`ledger-*`, `export-ledger.handler` et l'e2e `accounting-ledger-export`
-attendent `CLFCBTOB` et changent avec C2.
-
-## 4. À décider
-
-- ✅ **Aucun fichier VE3 n'est importé chez Necoh** (Hugo, 2026-12-11) : en C2,
-  tous les mois sortent avec les nouveaux codes, sans mois de bascule ni
-  écriture de reprise.
-- **Necoh, avant la validation des codes** : la longueur maximale d'un compte
-  dans INGENEO, si le tiret est accepté, et si les comptes doivent exister
-  avant l'import.
-  La borne posée en C1 (`LEDGER_CODE_MAX_LENGTH`, 32 caractères) est technique :
-  elle se règle sur la réponse de Necoh **avant** de figer le premier code.
+- **Necoh** : la longueur maximale d'un compte dans INGENEO, si le tiret est
+  accepté, et si les comptes doivent exister avant l'import. La borne actuelle
+  (`LEDGER_CODE_MAX_LENGTH`, 32 caractères) est technique. Des codes sont déjà
+  figés : si la réponse les contredit, les corriger demande une migration.
+- **Aucun fichier VE3 n'est importé chez Necoh** (Hugo, 2026-12-11) : tous les
+  mois sortent avec ces codes, sans écriture de reprise.

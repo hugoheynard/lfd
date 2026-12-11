@@ -24,6 +24,23 @@ export async function blobRefusalMessage(error: unknown): Promise<string> {
   return httpErrorMessage(error);
 }
 
+/** Le code d'un refus arrivé en `Blob` ; `null` s'il n'en porte pas. */
+export async function blobRefusalCode(error: unknown): Promise<string | null> {
+  if (typeof error !== 'object' || error === null || !('error' in error)) return null;
+  if (!(error.error instanceof Blob)) return null;
+  try {
+    const body: unknown = JSON.parse(await textOf(error.error));
+    return typeof body === 'object' &&
+      body !== null &&
+      'code' in body &&
+      typeof body.code === 'string'
+      ? body.code
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /** `FileReader` plutôt que `Blob.text()` : le second manque à jsdom, où les suites tournent. */
 function textOf(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

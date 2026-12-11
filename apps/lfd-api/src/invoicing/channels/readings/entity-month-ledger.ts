@@ -15,6 +15,8 @@ export interface LedgerPiece {
   readonly type: "380" | "381";
   /** Jour d'émission, `AAAA-MM-JJ` (la colonne `DATE`, déjà un jour de Paris). */
   readonly issuedOn: string;
+  /** Le payeur, dont l'application tire le compte client. */
+  readonly payerCompanyId: string;
   /** La raison sociale de l'acheteur figée sur la pièce. */
   readonly buyerName: string;
   readonly totalHtCents: number;

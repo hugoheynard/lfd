@@ -7,6 +7,8 @@ import {
 import { EntityNames } from "../../../../legal-entities/channels/readings/index.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
 import { ledgerCsv } from "../../domain/services/ledger-csv.js";
+import { MissingLedgerCodesError } from "../../domain/errors/ledger-export-errors.js";
+import { LedgerAccountsReader } from "../../domain/ports/ledger-code-register.repository.js";
 import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../../domain/services/issuing-application.js";
 import { ledgerEntries, type LedgerDocument } from "../../domain/services/ledger-entries.js";
 import { ExportLedgerQuery } from "./ledger-export-queries.js";
@@ -29,12 +31,14 @@ export interface LedgerFile {
  * vide qu'on prendrait pour un mois calme.
  *
  * @throws {LegalEntityNotFoundError} l'identifiant ne désigne aucune société.
+ * @throws {MissingLedgerCodesError} un client du mois n'a pas de code figé.
  */
 @QueryHandler(ExportLedgerQuery)
 export class ExportLedgerHandler implements IQueryHandler<ExportLedgerQuery, LedgerFile> {
   constructor(
     private readonly entities: EntityNames,
     private readonly ledger: EntityMonthLedger,
+    private readonly accounts: LedgerAccountsReader,
   ) {}
 
   async execute(query: ExportLedgerQuery): Promise<LedgerFile> {
@@ -42,22 +46,47 @@ export class ExportLedgerHandler implements IQueryHandler<ExportLedgerQuery, Led
     if (!names.has(query.legalEntityId)) {
       throw new LegalEntityNotFoundError(query.legalEntityId);
     }
-    const pieces = await this.ledger.of(
-      query.legalEntityId,
-      LAFOLIECOFFEE_ISSUING_APPLICATION,
-      query.year,
-      query.month,
-    );
+    const [pieces, accounts] = await Promise.all([
+      this.ledger.of(
+        query.legalEntityId,
+        LAFOLIECOFFEE_ISSUING_APPLICATION,
+        query.year,
+        query.month,
+      ),
+      this.accounts.all(),
+    ]);
+    const codes = new Map(accounts.map((account) => [account.payerCompanyId, account.code]));
     const monthTag = `${String(query.year)}-${String(query.month).padStart(2, "0")}`;
     return {
-      csv: ledgerCsv(ledgerEntries(pieces.map(ledgerDocumentOf))),
+      csv: ledgerCsv(ledgerEntries(ledgerDocuments(pieces, codes))),
       fileName: `VE3-${monthTag}.csv`,
     };
   }
 }
 
-function ledgerDocumentOf(piece: LedgerPiece): LedgerDocument {
+/** Les pièces, chacune sous le code figé de son payeur — jamais recalculé du nom. */
+function ledgerDocuments(
+  pieces: readonly LedgerPiece[],
+  codes: ReadonlyMap<string, string>,
+): readonly LedgerDocument[] {
+  const missing = new Map<string, string>();
+  const documents = pieces.flatMap((piece) => {
+    const code = codes.get(piece.payerCompanyId);
+    if (code === undefined) {
+      missing.set(piece.payerCompanyId, piece.buyerName);
+      return [];
+    }
+    return [ledgerDocumentOf(piece, code)];
+  });
+  if (missing.size > 0) {
+    throw new MissingLedgerCodesError([...missing.values()]);
+  }
+  return documents;
+}
+
+function ledgerDocumentOf(piece: LedgerPiece, customerAccount: string): LedgerDocument {
   return {
+    customerAccount,
     kind: piece.type === CREDIT_NOTE ? "credit_note" : "invoice",
     number: piece.number,
     issuedOn: piece.issuedOn,

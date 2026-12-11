@@ -1,3 +1,5 @@
+import { LEDGER_EXPORT_MISSING_CODES } from "@lfd/backoffice-contracts";
+
 import { BusinessError, TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
@@ -48,6 +50,19 @@ export class InvalidLedgerDayError extends TechnicalError {
     super(
       "accounting.ledger_export.invalid_day",
       `La pièce ${documentNumber} porte un jour d'émission illisible (« ${day} ») : l'export du mois est refusé en entier. Signaler la pièce à l'équipe technique.`,
+    );
+  }
+}
+
+/**
+ * Des clients facturés dans le mois n'ont pas de code comptable figé. Aucun
+ * compte par défaut : leurs factures partiraient sur un compte faux.
+ */
+export class MissingLedgerCodesError extends BusinessError {
+  constructor(readonly payerNames: readonly string[]) {
+    super(
+      LEDGER_EXPORT_MISSING_CODES,
+      `Sans code comptable : ${payerNames.map((name) => `« ${name} »`).join(", ")}. L'export du mois est refusé en entier. Figer ${payerNames.length === 1 ? "son code" : "leurs codes"} dans Finance › Codes comptables, puis relancer l'export.`,
     );
   }
 }

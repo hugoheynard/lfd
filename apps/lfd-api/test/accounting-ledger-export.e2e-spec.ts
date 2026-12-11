@@ -36,6 +36,8 @@ const SEPTEMBER = "2026-09";
 const OCTOBER = "2026-10";
 const NOVEMBER = "2026-11";
 
+const CUSTOMER = "C-LECLIENT";
+
 const PAIN = line("PAIN", 5.5, 1_000, 2);
 const JUS = line("JUS", 20, 500);
 
@@ -153,6 +155,15 @@ async function creditNote(
   });
 }
 
+/** Fige le code du seul payeur des pièces de la suite. */
+async function freezeCode(): Promise<void> {
+  await staff()
+    .post("/admin/accounting/ledger-accounts")
+    .set(INTENT_KEY, freshIntent())
+    .send({ accounts: [{ payerCompanyId: BUYER.companyId, code: CUSTOMER }] })
+    .expect(204);
+}
+
 async function exportOf(entity: string, month: string): Promise<string> {
   const response = await staff().get(EXPORT).query({ entity, month }).expect(200);
   expect(response.headers["content-type"]).toContain("text/csv");
@@ -221,6 +232,8 @@ describe("GET /admin/accounting/ledger-export — le journal VE3 du mois", () =>
     const other = await invoice(second, "AUTRE CLIENT", `${SEPTEMBER}-12`);
     const sameMonth = await creditNote(sold, [], JUS, `${SEPTEMBER}-20`);
     const nextMonth = await creditNote(sold, [sameMonth], PAIN, `${OCTOBER}-05`);
+    await staff().get(EXPORT).query({ entity: first, month: SEPTEMBER }).expect(409);
+    await freezeCode();
     const row = (piece: Invoice, account: string, debit: string, credit: string): string => {
       const { number, issuedOn, buyer } = piece.toState();
       return `"VE3";"${frenchDay(issuedOn)}";"${number}";"${account}";"${buyer.name}";${debit};${credit}`;
@@ -229,12 +242,12 @@ describe("GET /admin/accounting/ledger-export — le journal VE3 du mois", () =>
     const september = entriesOf(await exportOf(first, SEPTEMBER));
     expect([...september].sort()).toEqual(
       [
-        row(sold, "CLFCBTOB", "16,55", ""),
+        row(sold, CUSTOMER, "16,55", ""),
         row(sold, "701402", "", "10,00"),
         row(sold, "701400", "", "5,00"),
         row(sold, "445702", "", "0,55"),
         row(sold, "445700", "", "1,00"),
-        row(sameMonth, "CLFCBTOB", "", "6,00"),
+        row(sameMonth, CUSTOMER, "", "6,00"),
         row(sameMonth, "701400", "5,00", ""),
         row(sameMonth, "445700", "1,00", ""),
       ].sort(),
@@ -243,7 +256,7 @@ describe("GET /admin/accounting/ledger-export — le journal VE3 du mois", () =>
     expect(september.join("\n")).not.toContain(nextMonth.toState().number);
 
     expect(entriesOf(await exportOf(first, OCTOBER))).toEqual([
-      row(nextMonth, "CLFCBTOB", "", "10,55"),
+      row(nextMonth, CUSTOMER, "", "10,55"),
       row(nextMonth, "701402", "10,00", ""),
       row(nextMonth, "445702", "0,55", ""),
     ]);

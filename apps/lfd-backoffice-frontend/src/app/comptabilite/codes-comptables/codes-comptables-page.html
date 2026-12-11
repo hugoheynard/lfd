@@ -1,7 +1,7 @@
 <fold-page-layout title="Codes comptables" separator>
   <p description>
     Un code par client facturé, pour le cabinet. Une fois figé, un code ne change plus, même si la
-    raison sociale change. L'export VE3 utilise encore CLFCBTOB.
+    raison sociale change. L'export VE3 refuse un mois tant qu'un de ses clients n'a pas de code.
   </p>
 
   @if (loadError(); as message) {
@@ -30,133 +30,141 @@
       }
 
       @if (pending().length > 0) {
-        <fold-card>
-          <fold-element-title [title]="'À valider (' + pending().length + ')'" />
-          <fold-data-table
-            caption="Clients facturés sans code comptable"
-            narrowLayout="cards"
-            zebra
-            [columns]="columns"
-            [rows]="pending()"
-            [rowKey]="rowKey"
-            [rowNote]="hasWarning"
-          >
-            <ng-template foldRowNote let-row>
-              @for (warning of warningsOf(pendingOf(row)); track warning) {
-                <fold-callout appearance="inset" variant="warning" data-ledger-account-warning>
-                  {{ warning }}
-                </fold-callout>
-              }
-            </ng-template>
-            <ng-template foldCell="name" let-row>
-              <a [routerLink]="['/comptes-clients', pendingOf(row).payerCompanyId, 'facturation']">
-                {{ pendingOf(row).legalName || 'Sans raison sociale' }}
-              </a>
-            </ng-template>
-            <ng-template foldCell="siren" let-row>{{ pendingOf(row).siren || '—' }}</ng-template>
-            <ng-template foldCell="reference" let-row>
-              {{ pendingOf(row).reference ?? '—' }}
-            </ng-template>
-            <ng-template foldCell="code" let-row>
-              @if (canWrite()) {
-                <fold-input
-                  size="sm"
-                  placeholder="C-"
-                  [ariaLabel]="'Code comptable de ' + pendingOf(row).legalName"
-                  [hint]="problemOf(pendingOf(row)) ?? undefined"
-                  [value]="codeOf(pendingOf(row))"
-                  (valueChange)="setCode(pendingOf(row), $event)"
-                />
-              } @else {
-                {{ codeOf(pendingOf(row)) || '—' }}
-              }
-            </ng-template>
-          </fold-data-table>
+        <fold-card
+          ><div class="stack">
+            <fold-element-title [title]="'À valider (' + pending().length + ')'" />
+            <fold-data-table
+              caption="Clients facturés sans code comptable"
+              narrowLayout="cards"
+              zebra
+              [columns]="columns"
+              [rows]="pending()"
+              [rowKey]="rowKey"
+              [rowNote]="hasWarning"
+            >
+              <ng-template foldRowNote let-row>
+                @for (warning of warningsOf(pendingOf(row)); track warning) {
+                  <fold-callout appearance="inset" variant="warning" data-ledger-account-warning>
+                    {{ warning }}
+                  </fold-callout>
+                }
+              </ng-template>
+              <ng-template foldCell="name" let-row>
+                <a
+                  [routerLink]="['/comptes-clients', pendingOf(row).payerCompanyId, 'facturation']"
+                >
+                  {{ pendingOf(row).legalName || 'Sans raison sociale' }}
+                </a>
+              </ng-template>
+              <ng-template foldCell="siren" let-row>{{ pendingOf(row).siren || '—' }}</ng-template>
+              <ng-template foldCell="reference" let-row>
+                {{ pendingOf(row).reference ?? '—' }}
+              </ng-template>
+              <ng-template foldCell="code" let-row>
+                @if (canWrite()) {
+                  <fold-input
+                    size="sm"
+                    placeholder="C-"
+                    [ariaLabel]="'Code comptable de ' + pendingOf(row).legalName"
+                    [hint]="problemOf(pendingOf(row)) ?? undefined"
+                    [value]="codeOf(pendingOf(row))"
+                    (valueChange)="setCode(pendingOf(row), $event)"
+                  />
+                } @else {
+                  {{ codeOf(pendingOf(row)) || '—' }}
+                }
+              </ng-template>
+            </fold-data-table>
 
-          @if (!canWrite()) {
-            <fold-callout variant="info">
-              Figer les codes demande le droit d'écriture «&nbsp;Finance de la société&nbsp;».
-            </fold-callout>
-          } @else if (confirming()) {
-            <fold-callout variant="warning" announce>
-              {{ toAssign().length }} code(s) seront figés définitivement. Vérifiez-les avec le
-              cabinet avant.
-              @if (toCheck() > 0) {
-                <strong data-ledger-accounts-to-check>
-                  {{ toCheck() }} portent un avertissement (même SIREN ou même nom).
-                </strong>
-              }
-              <div actions class="actions">
+            @if (!canWrite()) {
+              <fold-callout variant="info">
+                Figer les codes demande le droit d'écriture «&nbsp;Finance de la société&nbsp;».
+              </fold-callout>
+            } @else if (confirming()) {
+              <fold-callout variant="warning" announce>
+                {{ toAssign().length }} code(s) seront figés définitivement. Vérifiez-les avec le
+                cabinet avant.
+                @if (toCheck() > 0) {
+                  <strong data-ledger-accounts-to-check>
+                    {{ toCheck() }} portent un avertissement (même SIREN ou même nom).
+                  </strong>
+                }
+                <div actions class="actions">
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    (click)="confirming.set(false)"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    foldButton
+                    size="sm"
+                    data-ledger-accounts-confirm
+                    [disabled]="!canAssign()"
+                    [loading]="saving()"
+                    (click)="assign()"
+                  >
+                    Figer définitivement
+                  </button>
+                </div>
+              </fold-callout>
+            } @else {
+              <div class="actions">
                 <button
                   foldButton
-                  size="sm"
-                  emphasis="outline"
-                  intent="neutral"
-                  (click)="confirming.set(false)"
-                >
-                  Annuler
-                </button>
-                <button
-                  foldButton
-                  size="sm"
-                  data-ledger-accounts-confirm
+                  data-ledger-accounts-assign
                   [disabled]="!canAssign()"
-                  [loading]="saving()"
-                  (click)="assign()"
+                  (click)="confirming.set(true)"
                 >
-                  Figer définitivement
+                  Figer les codes
                 </button>
               </div>
-            </fold-callout>
-          } @else {
-            <div class="actions">
-              <button
-                foldButton
-                data-ledger-accounts-assign
-                [disabled]="!canAssign()"
-                (click)="confirming.set(true)"
-              >
-                Figer les codes
-              </button>
-            </div>
-          }
-        </fold-card>
+            }
+          </div></fold-card
+        >
       }
 
       @if (assigned().length > 0) {
-        <fold-card>
-          <fold-element-title [title]="'Figés (' + assigned().length + ')'" />
-          <fold-data-table
-            caption="Codes comptables figés"
-            narrowLayout="cards"
-            zebra
-            [columns]="columns"
-            [rows]="assigned()"
-            [rowKey]="rowKey"
-          >
-            <ng-template foldCell="name" let-row>
-              <a [routerLink]="['/comptes-clients', assignedOf(row).payerCompanyId, 'facturation']">
-                {{ assignedOf(row).legalName }}
-              </a>
-            </ng-template>
-            <ng-template foldCell="siren" let-row>{{ assignedOf(row).siren || '—' }}</ng-template>
-            <ng-template foldCell="reference" let-row>
-              {{ assignedOf(row).reference ?? '—' }}
-            </ng-template>
-            <ng-template foldCell="code" let-row>{{ assignedOf(row).code }}</ng-template>
-          </fold-data-table>
-          <div class="actions">
-            <button
-              foldButton
-              emphasis="outline"
-              data-ledger-accounts-export
-              [loading]="exporting()"
-              (click)="exportCsv()"
+        <fold-card
+          ><div class="stack">
+            <fold-element-title [title]="'Figés (' + assigned().length + ')'" />
+            <fold-data-table
+              caption="Codes comptables figés"
+              narrowLayout="cards"
+              zebra
+              [columns]="columns"
+              [rows]="assigned()"
+              [rowKey]="rowKey"
             >
-              <fold-icon name="download" /> Télécharger la correspondance
-            </button>
-          </div>
-        </fold-card>
+              <ng-template foldCell="name" let-row>
+                <a
+                  [routerLink]="['/comptes-clients', assignedOf(row).payerCompanyId, 'facturation']"
+                >
+                  {{ assignedOf(row).legalName }}
+                </a>
+              </ng-template>
+              <ng-template foldCell="siren" let-row>{{ assignedOf(row).siren || '—' }}</ng-template>
+              <ng-template foldCell="reference" let-row>
+                {{ assignedOf(row).reference ?? '—' }}
+              </ng-template>
+              <ng-template foldCell="code" let-row>{{ assignedOf(row).code }}</ng-template>
+            </fold-data-table>
+            <div class="actions">
+              <button
+                foldButton
+                emphasis="outline"
+                data-ledger-accounts-export
+                [loading]="exporting()"
+                (click)="exportCsv()"
+              >
+                <fold-icon name="download" /> Télécharger la correspondance
+              </button>
+            </div>
+          </div></fold-card
+        >
       }
     </div>
   }

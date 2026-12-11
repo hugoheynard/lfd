@@ -4,6 +4,12 @@
   gap: var(--fold-space-lg);
 }
 
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

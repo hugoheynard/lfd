@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LEDGER_EXPORT_MISSING_CODES } from '@lfd/backoffice-contracts';
 import type { LegalEntityView } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
@@ -8,7 +10,7 @@ import {
   FoldListboxComponent,
 } from 'fold-ng';
 
-import { blobRefusalMessage } from '../../../shared/download/blob-refusal';
+import { blobRefusalCode, blobRefusalMessage } from '../../../shared/download/blob-refusal';
 import { saveBlob } from '../../../shared/download/save-blob';
 import { periodLabel } from '../../issued-invoice-format';
 import { IssuedInvoicesService } from '../../issued-invoices.service';
@@ -28,7 +30,13 @@ export const LEDGER_EXPORT_MONTHS = 24;
 @Component({
   selector: 'app-ledger-export-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldCalloutComponent, FoldIconComponent, FoldListboxComponent],
+  imports: [
+    RouterLink,
+    FoldButtonComponent,
+    FoldCalloutComponent,
+    FoldIconComponent,
+    FoldListboxComponent,
+  ],
   templateUrl: './ledger-export-bar.html',
   styleUrl: './ledger-export-bar.scss',
 })
@@ -44,6 +52,8 @@ export class LedgerExportBar {
   protected readonly month = signal(shiftMonth(this.currentMonth, -1));
   protected readonly busy = signal(false);
   protected readonly exportError = signal<string | null>(null);
+  /** Le refus vient de clients sans code : on y mène. */
+  protected readonly codesMissing = signal(false);
 
   protected readonly entityOptions = computed(() =>
     this.entities().map((entity) => ({ value: entity.id, label: entity.name })),
@@ -89,7 +99,12 @@ export class LedgerExportBar {
       const file = await this.invoices.ledgerExport(entityId, month);
       saveBlob(file.blob, file.fileName ?? `VE3-${month}.csv`);
     } catch (error) {
-      this.exportError.set(await blobRefusalMessage(error));
+      const [code, message] = await Promise.all([
+        blobRefusalCode(error),
+        blobRefusalMessage(error),
+      ]);
+      this.codesMissing.set(code === LEDGER_EXPORT_MISSING_CODES);
+      this.exportError.set(message);
     } finally {
       this.busy.set(false);
     }

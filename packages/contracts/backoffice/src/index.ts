@@ -259,6 +259,7 @@ export {
   LEDGER_ACCOUNTS_MAX,
   LEDGER_CODE_MAX_LENGTH,
   LEDGER_CODE_PATTERN,
+  LEDGER_EXPORT_MISSING_CODES,
   type AssignedLedgerAccountView,
   type AssignLedgerAccountsPayload,
   type LedgerAccountsView,

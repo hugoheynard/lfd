@@ -10,7 +10,7 @@ function line(overrides: Partial<LedgerLine> = {}): LedgerLine {
     journal: "VE3",
     issuedOn: "2026-12-02",
     documentNumber: "FA-LFC-2026-000123",
-    account: "CLFCBTOB",
+    account: "C-JACQUESCHIRAC",
     label: "JACQUES CHIRAC SAS",
     debitCents: 12_000,
     creditCents: null,
@@ -30,7 +30,7 @@ describe("ledgerCsv — le journal VE3 au format du cabinet", () => {
     ]);
 
     expect(csv.split("\r\n").slice(1, 3)).toEqual([
-      '"VE3";"02/12/2026";"FA-LFC-2026-000123";"CLFCBTOB";"JACQUES CHIRAC SAS";120,00;',
+      '"VE3";"02/12/2026";"FA-LFC-2026-000123";"C-JACQUESCHIRAC";"JACQUES CHIRAC SAS";120,00;',
       '"VE3";"02/12/2026";"FA-LFC-2026-000123";"701400";"JACQUES CHIRAC SAS";;100,00',
     ]);
   });

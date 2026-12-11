@@ -16,6 +16,7 @@ function document(overrides: Partial<LedgerDocument> = {}): LedgerDocument {
     kind: "invoice",
     number: "FA-LFC-2026-000123",
     issuedOn: "2026-12-02",
+    customerAccount: "C-JACQUESCHIRAC",
     buyerName: BUYER,
     totalHtCents: 10_000,
     totalVatCents: 2_000,
@@ -37,7 +38,7 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
     const lines = documentEntries(document());
 
     expect(legs(lines)).toEqual([
-      ["CLFCBTOB", 12_000, null],
+      ["C-JACQUESCHIRAC", 12_000, null],
       ["701400", null, 10_000],
       ["445700", null, 2_000],
     ]);
@@ -49,7 +50,7 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
     const lines = documentEntries(document({ kind: "credit_note", number: "AV-LFC-2026-000004" }));
 
     expect(legs(lines)).toEqual([
-      ["CLFCBTOB", null, 12_000],
+      ["C-JACQUESCHIRAC", null, 12_000],
       ["701400", 10_000, null],
       ["445700", 2_000, null],
     ]);
@@ -70,7 +71,7 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
     );
 
     expect(legs(lines)).toEqual([
-      ["CLFCBTOB", null, 3_586],
+      ["C-JACQUESCHIRAC", null, 3_586],
       ["701402", 1_818, null],
       ["701401", 1_518, null],
       ["445702", 100, null],
@@ -94,7 +95,7 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
     );
 
     expect(legs(lines)).toEqual([
-      ["CLFCBTOB", 22_010, null],
+      ["C-JACQUESCHIRAC", 22_010, null],
       ["701400", null, 12_000],
       ["701401", null, 5_000],
       ["701402", null, 2_000],
@@ -114,7 +115,11 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
       }),
     );
 
-    expect(legs(lines).map(([account]) => account)).toEqual(["CLFCBTOB", "701400", "445700"]);
+    expect(legs(lines).map(([account]) => account)).toEqual([
+      "C-JACQUESCHIRAC",
+      "701400",
+      "445700",
+    ]);
   });
 
   it("écrit la seule ligne client à 0,00 au débit pour une pièce à 0 €", () => {
@@ -127,7 +132,7 @@ describe("ledgerEntries — une pièce devient une écriture VE3", () => {
       }),
     );
 
-    expect(legs(lines)).toEqual([["CLFCBTOB", 0, null]]);
+    expect(legs(lines)).toEqual([["C-JACQUESCHIRAC", 0, null]]);
   });
 
   it("refuse tout l'export sur un taux sans compte, en nommant la pièce et le taux", () => {

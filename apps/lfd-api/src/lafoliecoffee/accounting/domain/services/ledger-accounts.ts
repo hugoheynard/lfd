@@ -3,8 +3,9 @@
  * 2026-12-04 avec le cabinet.
  *
  * Deux constantes parce que deux propriétaires : la TVA collectée et le
- * journal sont une règle de la SOCIÉTÉ, les comptes de produit et le compte
- * client sont ceux de l'APPLICATION. Le jour où une seconde application émet
+ * journal sont une règle de la SOCIÉTÉ, les comptes de produit ceux de
+ * l'APPLICATION. Le compte client n'est pas ici : chaque client a le sien,
+ * figé (`payer_ledger_account`). Le jour où une seconde application émet
  * sous la même entité, la première passe à `legal-entities` et la seconde
  * reste ici.
  *
@@ -32,19 +33,16 @@ export const ENTITY_VAT_ACCOUNTS = {
 };
 
 /**
- * Les comptes de La Folie Coffee (BTOB - ventes PF) : un compte client unique,
- * la raison sociale au libellé pour que le cabinet ventile ; la livraison dans
- * le compte de produit de son taux.
+ * Les comptes de produit de La Folie Coffee (BTOB - ventes PF) ; la livraison
+ * va dans celui de son taux.
  */
 export const LFC_BTOB_SALES_ACCOUNTS = {
-  customer: "CLFCBTOB",
   salesByRate: [
     { ratePercent: 20, account: "701400" },
     { ratePercent: 10, account: "701401" },
     { ratePercent: 5.5, account: "701402" },
   ],
 } as const satisfies {
-  readonly customer: string;
   readonly salesByRate: readonly RateAccount[];
 };
 
