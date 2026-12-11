@@ -15,6 +15,7 @@ export { IssuerOpening } from "./issuer-opening.js";
 export type {
   CreditNoteRequest,
   InvoiceRequest,
+  StandaloneInvoiceRequest,
 } from "../../invoice/domain/entities/invoice-request.js";
 export { InvoiceRequestRefusedError } from "../../invoice/domain/errors/invoice-request-refused.error.js";
 export {

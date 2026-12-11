@@ -1,7 +1,17 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
+
 import { InvalidInvoiceError } from "../../../invoice/domain/errors/invoice-errors.js";
 import { InvoiceQuantity } from "../../../invoice/domain/value-objects/invoice-quantity.js";
-import type { InvoiceDocumentLine } from "./invoice-document.types.js";
-import type { InvoiceState } from "../../../invoice/domain/entities/invoice.types.js";
+import type {
+  InvoiceAllowanceChargeReason,
+  InvoiceDocumentLine,
+  InvoiceDocumentLineV3,
+} from "./invoice-document.types.js";
+import {
+  INVOICE_BODY_V3,
+  type InvoiceState,
+} from "../../../invoice/domain/entities/invoice.types.js";
+import { assertBodyV3Additions } from "./invoice-document-v3-invariants.js";
 
 /**
  * Les invariants des lignes v2 (`le-bloc-invoicing.md`, § 5), dits sur la
@@ -10,9 +20,23 @@ import type { InvoiceState } from "../../../invoice/domain/entities/invoice.type
  * de ligne complète ou absente, des textes non vides quand ils sont là.
  */
 
-/** Les lignes d'une pièce relue. @throws {InvalidInvoiceError} */
+/** Les lignes d'une pièce relue, selon son corps. @throws {InvalidInvoiceError} */
 export function assertStoredLines(state: InvoiceState): void {
+  if (state.bodyVersion === INVOICE_BODY_V3) {
+    assertDocumentBodyV3(state.lines, state.allowanceChargeReasons, state.vat);
+    return;
+  }
   assertDocumentLines(state.lines);
+}
+
+/** Les lignes v3 et les motifs de document d'une pièce sans bon. @throws {InvalidInvoiceError} */
+export function assertDocumentBodyV3(
+  lines: readonly InvoiceDocumentLineV3[],
+  reasons: readonly InvoiceAllowanceChargeReason[],
+  vat: InvoiceVatBreakdown,
+): void {
+  assertDocumentLines(lines);
+  assertBodyV3Additions(lines, reasons, vat);
 }
 
 /** @throws {InvalidInvoiceError} */

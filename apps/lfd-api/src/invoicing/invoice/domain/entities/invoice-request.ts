@@ -1,4 +1,4 @@
-import type { Invoice, IssueInvoiceInput } from "./invoice.js";
+import type { Invoice, IssueInvoiceInput, IssueStandaloneInvoiceInput } from "./invoice.js";
 import type { InvoiceOrderReference } from "./invoice.types.js";
 
 /**
@@ -8,6 +8,19 @@ import type { InvoiceOrderReference } from "./invoice.types.js";
  * dans la séquence de l'entité. Les gardes de bons ont été jugées avant.
  */
 export type InvoiceRequest = Omit<IssueInvoiceInput, "number" | "sellerFacts" | "seller"> & {
+  readonly legalEntityId: string;
+};
+
+/**
+ * **Ce qu'une application demande pour une facture SANS BON**
+ * (`plan-facture-libre.md`, § 2.12) : la même demande, sans pièce citée, au
+ * corps v3 — groupes titrés, remises de ligne en montant, motifs des remises
+ * et frais de document. Réservée à la facture libre.
+ */
+export type StandaloneInvoiceRequest = Omit<
+  IssueStandaloneInvoiceInput,
+  "number" | "sellerFacts" | "seller"
+> & {
   readonly legalEntityId: string;
 };
 

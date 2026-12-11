@@ -8,6 +8,7 @@ import { drawOrderCorrespondence } from "./invoice-pdf-correspondence.js";
 import { drawHeader, drawParties } from "./invoice-pdf-header.js";
 import { invoiceDocumentOf } from "./invoice-document-of.js";
 import { drawLines } from "./invoice-pdf-lines.js";
+import { drawDocumentAllowanceCharges } from "./invoice-pdf-allowance-charges.js";
 import { InvoiceSheet, LEFT, MUTED } from "./invoice-pdf-sheet.js";
 import { drawFooters, drawMentions, drawTotals, drawVatBreakdown } from "./invoice-pdf-summary.js";
 import { documentTitle } from "./invoice-pdf-wording.js";
@@ -59,6 +60,7 @@ export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
       drawHeader(sheet, state, input.logo);
       drawParties(sheet, state);
       drawLines(sheet, state);
+      drawDocumentAllowanceCharges(sheet, state);
       drawVatBreakdown(sheet, state);
       drawTotals(sheet, state);
       drawMentions(sheet, state);

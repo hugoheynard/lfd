@@ -87,18 +87,21 @@ export interface InvoiceV2FixtureCase {
 
 /** Tous les cas, par nom. */
 export function invoiceV2FixtureCases(): readonly InvoiceV2FixtureCase[] {
-  return readdirSync(INVOICE_V2_FIXTURE_DIRECTORY)
+  return fixtureCasesIn(INVOICE_V2_FIXTURE_DIRECTORY);
+}
+
+/** Les cas d'un dossier de fixture : un `.json` par cas, et le `.pdf` du même nom. */
+export function fixtureCasesIn(directory: string): readonly InvoiceV2FixtureCase[] {
+  return readdirSync(directory)
     .filter((file) => file.endsWith(".json"))
     .sort()
     .map((file) => {
       const name = file.replace(/\.json$/u, "");
-      const json: unknown = JSON.parse(
-        readFileSync(join(INVOICE_V2_FIXTURE_DIRECTORY, file), "utf8"),
-      );
+      const json: unknown = JSON.parse(readFileSync(join(directory, file), "utf8"));
       return {
         name,
         row: fixtureRowSchema.parse(json),
-        pdf: readFileSync(join(INVOICE_V2_FIXTURE_DIRECTORY, `${name}.pdf`)),
+        pdf: readFileSync(join(directory, `${name}.pdf`)),
       };
     });
 }

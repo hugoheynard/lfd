@@ -1,5 +1,9 @@
 import type { Invoice } from "../../../invoice/domain/entities/invoice.js";
-import type { InvoiceDocument, InvoiceDocumentLine } from "../entities/invoice-document.types.js";
+import type {
+  InvoiceDocument,
+  InvoiceDocumentLine,
+  InvoiceDocumentLineV3,
+} from "../entities/invoice-document.types.js";
 import type { InvoiceHead } from "../../../invoice/domain/entities/invoice.types.js";
 import {
   centsAmount,
@@ -43,7 +47,7 @@ export function renderFacturXml(invoice: Invoice): string {
   return renderDocumentXml(invoiceDocumentOf(invoice.toState()));
 }
 
-/** Le même XML, sur le corps v2 lui-même : le rendu ne lit que lui. */
+/** Le même XML, sur le corps lui-même (v2 ou v3) : le rendu ne lit que lui. */
 export function renderDocumentXml(state: InvoiceDocument): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -123,9 +127,11 @@ function exchangedDocument(state: InvoiceHead): string {
 
 /**
  * BG-25 — BT-126 n°, BT-155 référence, BT-153 nom, BT-146 prix net, BT-129
- * quantité et BT-130 unité, BG-30 TVA, BT-131 montant net repris du bon (F6).
+ * quantité et BT-130 unité, BG-30 TVA, BG-27 remise de ligne en montant (corps
+ * v3), BT-131 montant net repris du bon (F6). Le groupe titré d'un corps v3
+ * n'existe pas ici : chaque ligne reste une ligne.
  */
-function lineItem(line: InvoiceDocumentLine, index: number): string {
+function lineItem(line: InvoiceDocumentLineV3, index: number): string {
   return [
     "<ram:IncludedSupplyChainTradeLineItem>",
     `<ram:AssociatedDocumentLineDocument>${textElement("ram:LineID", String(index + 1))}${lineNote(line)}</ram:AssociatedDocumentLineDocument>`,
@@ -147,6 +153,7 @@ function lineItem(line: InvoiceDocumentLine, index: number): string {
     "</ram:SpecifiedLineTradeDelivery>",
     "<ram:SpecifiedLineTradeSettlement>",
     lineTradeTax(line.vatRate),
+    lineAllowanceAmount(line),
     "<ram:SpecifiedTradeSettlementLineMonetarySummation>",
     textElement("ram:LineTotalAmount", centsAmount(line.amountCents)),
     "</ram:SpecifiedTradeSettlementLineMonetarySummation>",
@@ -184,6 +191,26 @@ function grossPrice(line: InvoiceDocumentLine): string {
     textElement("ram:ActualAmount", millicentsPrice(gross - line.unitPriceMillicents)),
     "</ram:AppliedTradeAllowanceCharge>",
     "</ram:GrossPriceProductTradePrice>",
+  ].join("");
+}
+
+/**
+ * BG-27 — **la remise de ligne en montant** du corps v3 (`plan-facture-libre.md`,
+ * § 2.9) : BT-136 et son motif BT-139, après la TVA de la ligne (ordre du
+ * XSD CII). BT-146 reste le prix net du rabais unitaire BT-147, et BT-131 est
+ * déjà net de BT-136. Rien sur une ligne qui n'en porte pas — toute ligne v2.
+ */
+function lineAllowanceAmount(line: InvoiceDocumentLineV3): string {
+  const allowance = line.lineAllowance;
+  if (allowance === undefined) {
+    return "";
+  }
+  return [
+    "<ram:SpecifiedTradeAllowanceCharge>",
+    "<ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>",
+    textElement("ram:ActualAmount", centsAmount(allowance.amountCents)),
+    textElement("ram:Reason", allowance.reason),
+    "</ram:SpecifiedTradeAllowanceCharge>",
   ].join("");
 }
 

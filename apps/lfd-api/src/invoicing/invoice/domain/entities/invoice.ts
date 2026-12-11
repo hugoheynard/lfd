@@ -5,7 +5,12 @@ import {
 import { settlementKindOf } from "../services/invoice-request-refusals.js";
 import { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
 import { IssuingApplication } from "../value-objects/issuing-application.js";
-import type { IssueCreditNoteInput, IssueInvoiceInput } from "./invoice-inputs.js";
+import type {
+  IssueCreditNoteInput,
+  IssueInvoiceInput,
+  IssueStandaloneInvoiceInput,
+} from "./invoice-inputs.js";
+import { standaloneInvoiceState } from "./invoice-standalone.js";
 import {
   assertNothingDueAtIssue,
   assertNothingDueShape,
@@ -34,10 +39,15 @@ import {
   COMMERCIAL_INVOICE,
   CREDIT_NOTE,
   INVOICE_BODY_V2,
+  invoiceHeadOf,
   type InvoiceState,
 } from "./invoice.types.js";
 
-export type { IssueCreditNoteInput, IssueInvoiceInput } from "./invoice-inputs.js";
+export type {
+  IssueCreditNoteInput,
+  IssueInvoiceInput,
+  IssueStandaloneInvoiceInput,
+} from "./invoice-inputs.js";
 
 /**
  * **La facture émise** — 380, ou l'avoir 381 qui en corrige une (plan
@@ -125,6 +135,16 @@ export class Invoice {
   }
 
   /**
+   * Émet une facture (380) **sans bon** (`plan-facture-libre.md`, § 2.12),
+   * au corps v3 : ni BT-13 ni bon de livraison, donc ni la garde « au moins
+   * un bon » ni l'égalité des HT des bons. Les autres gardes de `issue`
+   * tiennent (`standaloneInvoiceState`, qui dit ce qu'il lève).
+   */
+  static issueStandalone(input: IssueStandaloneInvoiceInput): Invoice {
+    return new Invoice(standaloneInvoiceState(input), null, null);
+  }
+
+  /**
    * Émet un avoir sur une facture : mêmes parties et mentions que la facture
    * corrigée, montants positifs (le sens est porté par le type 381), et rien
    * au-delà de ce qui reste à corriger, taux par taux.
@@ -149,7 +169,7 @@ export class Invoice {
     assertWithinCorrected(corrected, prior, input.vat);
     // La tête recopiée porte l'application de la facture corrigée : un avoir
     // est vendu par qui a vendu la facture, la demande ne la porte pas.
-    const { bodyVersion: _version, lines: _lines, ...head } = corrected;
+    const head = invoiceHeadOf(corrected);
     return new Invoice(
       {
         ...head,
@@ -179,7 +199,7 @@ export class Invoice {
   }
 
   /**
-   * Relit une pièce persistée (E2), au corps v2. Revalide la forme et les totaux ; ne
+   * Relit une pièce persistée (E2), au corps v2 ou v3. Revalide la forme et les totaux ; ne
    * rejuge PAS les parties — une facture émise reste émise même si la fiche
    * du client a perdu son SIREN depuis.
    */

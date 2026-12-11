@@ -2,7 +2,11 @@ import type { z } from "zod";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { Invoice } from "../domain/entities/invoice.js";
-import type { InvoiceHead, InvoiceState } from "../domain/entities/invoice.types.js";
+import {
+  INVOICE_BODY_V3,
+  type InvoiceHead,
+  type InvoiceState,
+} from "../domain/entities/invoice.types.js";
 import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
 import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
 import { InvoiceNumber } from "../../numbering/domain/value-objects/invoice-number.js";
@@ -22,6 +26,11 @@ import {
   invoiceDocumentLinesJson,
   invoiceDocumentLinesOf,
 } from "../../documents/infrastructure/invoice-document-json.js";
+import {
+  INVOICE_BODY_VERSION_V3,
+  invoiceDocumentBodyV3Json,
+  invoiceDocumentBodyV3Of,
+} from "../../documents/infrastructure/invoice-document-json-v3.js";
 import {
   citedOrdersOf,
   invoiceReferenceCreates,
@@ -106,7 +115,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     buyer: buyerJson(state.buyer),
     payerCompanyId: state.buyer.companyId,
     mentions: mentionsJson(state.mentions),
-    lines: invoiceDocumentLinesJson(state.lines),
+    lines: bodyJsonOf(state),
     vatBreakdown: vatBreakdownJson(state.vat),
     totalHtCents: state.vat.taxableBaseCents,
     totalVatCents: state.vat.vatCents,
@@ -121,7 +130,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     budgetCommitmentNumber: nullIfEmpty(state.budgetCommitment?.number),
     budgetCommitmentServiceCode: nullIfEmpty(state.budgetCommitment?.serviceCode),
     paidOn: state.prepayment === null ? null : dayColumn(state.prepayment.paidOn),
-    bodyVersion: INVOICE_BODY_VERSION_V2,
+    bodyVersion: state.bodyVersion,
     documentKey: state.documentKey,
     documentSha256: state.documentSha256,
     // Les pièces citées s'écrivent ici, dans la transaction de l'émission :
@@ -139,9 +148,16 @@ export function toInvoice(row: InvoiceSource): Invoice {
   return Invoice.restore(toInvoiceState(row));
 }
 
+/** Le corps de la pièce → colonne `lines`, au format de sa version. */
+function bodyJsonOf(state: InvoiceState): Prisma.InputJsonValue {
+  return state.bodyVersion === INVOICE_BODY_V3
+    ? invoiceDocumentBodyV3Json(state)
+    : invoiceDocumentLinesJson(state.lines);
+}
+
 /**
- * Ligne → état. Seul le corps v2 se lit (`CHECK invoice_body_version_v2`) ;
- * toute autre forme est illisible plutôt que devinée.
+ * Ligne → état. Le corps v2 et le corps v3 se lisent, chacun à son schéma
+ * strict ; toute autre forme est illisible plutôt que devinée.
  */
 export function toInvoiceState(row: InvoiceSource): InvoiceState {
   const head = toInvoiceHead(row);
@@ -151,6 +167,13 @@ export function toInvoiceState(row: InvoiceSource): InvoiceState {
       throw new UnreadableInvoiceError(row.id, "colonne lines hors schéma v2");
     }
     return { ...head, bodyVersion: INVOICE_BODY_VERSION_V2, lines };
+  }
+  if (row.bodyVersion === INVOICE_BODY_VERSION_V3) {
+    const body = invoiceDocumentBodyV3Of(row.lines);
+    if (body === null) {
+      throw new UnreadableInvoiceError(row.id, "colonne lines hors schéma v3");
+    }
+    return { ...head, bodyVersion: INVOICE_BODY_V3, ...body };
   }
   throw new UnreadableInvoiceError(row.id, `forme ${String(row.bodyVersion)} inconnue`);
 }

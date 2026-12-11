@@ -417,6 +417,27 @@ forme qui existe — `CHECK invoice_body_version_v2` (migration
 mapper (`invoice/infrastructure/invoice.mapper.ts`) tient toute autre
 forme pour illisible. Le rendu ne connaît que la v2.
 
+### 5.0 Le corps v3 : la facture sans bon
+
+Une facture sans bon (`Invoice.issueStandalone`, demandée par
+`Invoices.issueStandalone`, que seule la facture libre appellera) porte le
+**corps v3** ; toute autre pièce garde le v2, rendu à l'identique. Le
+`CHECK invoice_body_version_known` admet 2 et 3. Le v3 ajoute :
+
+- les **groupes** : un intitulé par ligne (`heading`), lignes contiguës, un
+  sous-total HT imprimé ; le Factur-X n'en sait rien, chaque ligne reste une
+  ligne ;
+- la **remise de ligne en montant** (BG-27 : BT-136 et son motif BT-139), à
+  côté du rabais unitaire BT-147 ;
+- les **motifs des remises et frais de document** (BG-20, BG-21), rangés par
+  la clé de leur part dans la ventilation.
+
+Une ligne qui porte une BG-27 doit tomber juste au centime :
+`BT-131 = arrondi(BT-129 × BT-146) − BT-136`, l'arrondi pris avant la
+soustraction (`facturx-arithmetic.ts`). Une ligne sans BG-27 n'y est pas
+soumise : le HT d'un bon tiré d'une étiquette TTC s'écarte par conception du
+produit quantité × prix net (tolérance R120).
+
 ### 5.1 La conversion des pièces v1
 
 La facture légale est le PDF/A-3 archivé (`document_key`,

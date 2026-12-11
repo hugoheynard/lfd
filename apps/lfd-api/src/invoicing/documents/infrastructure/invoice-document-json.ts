@@ -17,30 +17,36 @@ import { INVOICE_UNIT_CODES } from "../../invoice/domain/value-objects/invoice-u
 /** Le `body_version` des pièces au corps générique. */
 export const INVOICE_BODY_VERSION_V2 = 2;
 
-export const invoiceDocumentLinesSchema = z.array(
-  z
-    .object({
-      label: z.string(),
-      itemReference: z.string().optional(),
-      unitCode: z.enum(INVOICE_UNIT_CODES),
-      quantityThousandths: z.number().int(),
-      unitPriceMillicents: z.number().int(),
-      vatRate: z.number(),
-      amountCents: z.number().int(),
-      grossUnitPriceMillicents: z.number().int().optional(),
-      allowanceReasons: z.array(z.string()).optional(),
-      note: z.string().optional(),
-      group: z.string().optional(),
-      printedGroupMention: z.string().optional(),
-    })
-    .strict(),
-);
+/** Une ligne v2, stricte ; le corps v3 l'étend. */
+export const invoiceDocumentLineSchema = z
+  .object({
+    label: z.string(),
+    itemReference: z.string().optional(),
+    unitCode: z.enum(INVOICE_UNIT_CODES),
+    quantityThousandths: z.number().int(),
+    unitPriceMillicents: z.number().int(),
+    vatRate: z.number(),
+    amountCents: z.number().int(),
+    grossUnitPriceMillicents: z.number().int().optional(),
+    allowanceReasons: z.array(z.string()).optional(),
+    note: z.string().optional(),
+    group: z.string().optional(),
+    printedGroupMention: z.string().optional(),
+  })
+  .strict();
+
+export const invoiceDocumentLinesSchema = z.array(invoiceDocumentLineSchema);
 
 /** Lignes v2 → colonne ; une clé absente n'est pas écrite. */
 export function invoiceDocumentLinesJson(
   lines: readonly InvoiceDocumentLine[],
 ): Prisma.InputJsonValue {
-  return lines.map((line) => ({
+  return lines.map(invoiceDocumentLineJson);
+}
+
+/** Une ligne v2 → objet de la colonne ; le corps v3 la reprend telle quelle. */
+export function invoiceDocumentLineJson(line: InvoiceDocumentLine): Prisma.InputJsonObject {
+  return {
     label: line.label,
     ...(line.itemReference === undefined ? {} : { itemReference: line.itemReference }),
     unitCode: line.unitCode,
@@ -59,7 +65,7 @@ export function invoiceDocumentLinesJson(
     ...(line.printedGroupMention === undefined
       ? {}
       : { printedGroupMention: line.printedGroupMention }),
-  }));
+  };
 }
 
 /** Colonne → lignes v2 ; `null` si elle sort du schéma. */
@@ -68,23 +74,26 @@ export function invoiceDocumentLinesOf(column: unknown): InvoiceDocumentLine[] |
   if (!parsed.success) {
     return null;
   }
-  return parsed.data.map(
-    ({
-      itemReference,
-      grossUnitPriceMillicents,
-      allowanceReasons,
-      note,
-      group,
-      printedGroupMention,
-      ...line
-    }) => ({
-      ...line,
-      ...(itemReference === undefined ? {} : { itemReference }),
-      ...(grossUnitPriceMillicents === undefined ? {} : { grossUnitPriceMillicents }),
-      ...(allowanceReasons === undefined ? {} : { allowanceReasons }),
-      ...(note === undefined ? {} : { note }),
-      ...(group === undefined ? {} : { group }),
-      ...(printedGroupMention === undefined ? {} : { printedGroupMention }),
-    }),
-  );
+  return parsed.data.map(documentLineOf);
+}
+
+/** Une ligne lue → ligne v2 : une clé facultative absente n'est pas posée à `undefined`. */
+export function documentLineOf({
+  itemReference,
+  grossUnitPriceMillicents,
+  allowanceReasons,
+  note,
+  group,
+  printedGroupMention,
+  ...line
+}: z.infer<typeof invoiceDocumentLineSchema>): InvoiceDocumentLine {
+  return {
+    ...line,
+    ...(itemReference === undefined ? {} : { itemReference }),
+    ...(grossUnitPriceMillicents === undefined ? {} : { grossUnitPriceMillicents }),
+    ...(allowanceReasons === undefined ? {} : { allowanceReasons }),
+    ...(note === undefined ? {} : { note }),
+    ...(group === undefined ? {} : { group }),
+    ...(printedGroupMention === undefined ? {} : { printedGroupMention }),
+  };
 }

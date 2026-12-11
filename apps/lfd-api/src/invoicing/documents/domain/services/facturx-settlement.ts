@@ -8,6 +8,10 @@ import {
 import { centsAmount, dateElement, ratePercent, textElement } from "./facturx-format.js";
 import { dueFactsOf, paymentTermsDescription } from "./facturx-mentions.js";
 import { publicDeadlineDaysOf } from "./public-invoice-due.js";
+import type {
+  InvoiceAllowanceChargeReason,
+  InvoiceDocument,
+} from "../entities/invoice-document.types.js";
 import {
   BASKET_PROMOTION_PREFIX,
   COMPANY_DISCOUNT,
@@ -68,8 +72,12 @@ export function lineTradeTax(rate: number): string {
   ].join("");
 }
 
-/** Le règlement de l'en-tête, en entier. */
-export function headerSettlement(state: InvoiceHead): string {
+/**
+ * Le règlement de l'en-tête, en entier. Les motifs de document d'un corps v3
+ * nomment ses remises et frais ; une pièce v2 n'en porte pas.
+ */
+export function headerSettlement(state: InvoiceDocument): string {
+  const reasons = state.allowanceChargeReasons ?? [];
   return [
     "<ram:ApplicableHeaderTradeSettlement>",
     mandateReferenceOf(state.paymentMeans) === null
@@ -80,7 +88,7 @@ export function headerSettlement(state: InvoiceHead): string {
     paymentMeans(state),
     ...state.vat.categories.map(headerTradeTax),
     billingPeriod(state),
-    ...state.vat.categories.flatMap(allowanceCharges),
+    ...state.vat.categories.flatMap((category) => allowanceCharges(category, reasons)),
     paymentTerms(state),
     monetarySummation(state),
     correctedInvoice(state.correctedInvoiceNumber),
@@ -169,23 +177,29 @@ function headerTradeTax(category: InvoiceVatCategory): string {
   ].join("");
 }
 
-function allowanceCharges(category: InvoiceVatCategory): readonly string[] {
-  const allowances = category.allowances
-    .filter((part) => part.amountCents !== 0)
-    .map((part) => allowanceCharge(false, part, category.rate));
-  const charges = category.charges
-    .filter((part) => part.amountCents !== 0)
-    .map((part) => allowanceCharge(true, part, category.rate));
-  return [...allowances, ...charges];
+function allowanceCharges(
+  category: InvoiceVatCategory,
+  reasons: readonly InvoiceAllowanceChargeReason[],
+): readonly string[] {
+  const written = (isCharge: boolean, parts: readonly InvoiceVatPart[]): readonly string[] =>
+    parts
+      .filter((part) => part.amountCents !== 0)
+      .map((part) => allowanceCharge(isCharge, part, category.rate, reasons));
+  return [...written(false, category.allowances), ...written(true, category.charges)];
 }
 
 /** BG-20 (remise, `false`) ou BG-21 (frais, `true`), sur UN taux. */
-function allowanceCharge(isCharge: boolean, part: InvoiceVatPart, rate: number): string {
+function allowanceCharge(
+  isCharge: boolean,
+  part: InvoiceVatPart,
+  rate: number,
+  reasons: readonly InvoiceAllowanceChargeReason[],
+): string {
   return [
     "<ram:SpecifiedTradeAllowanceCharge>",
     `<ram:ChargeIndicator><udt:Indicator>${String(isCharge)}</udt:Indicator></ram:ChargeIndicator>`,
     textElement("ram:ActualAmount", centsAmount(part.amountCents)),
-    textElement("ram:Reason", reasonOf(part)),
+    textElement("ram:Reason", documentPartReason(isCharge, part, reasons)),
     "<ram:CategoryTradeTax>",
     textElement("ram:TypeCode", VAT_TYPE),
     textElement("ram:CategoryCode", STANDARD_CATEGORY),
@@ -196,7 +210,21 @@ function allowanceCharge(isCharge: boolean, part: InvoiceVatPart, rate: number):
 }
 
 /**
- * Le libellé figé d'abord (une remise de promotion, lot M5) ; sinon celui de
+ * Le motif d'une remise (BT-97) ou d'un frais (BT-104) de document, commun au
+ * Factur-X et au PDF : celui que le corps v3 donne à sa clé, sinon
+ * {@link reasonOf}.
+ */
+export function documentPartReason(
+  isCharge: boolean,
+  part: InvoiceVatPart,
+  reasons: readonly InvoiceAllowanceChargeReason[],
+): string {
+  const given = reasons.find((reason) => reason.isCharge === isCharge && reason.key === part.key);
+  return given?.reason ?? reasonOf(part);
+}
+
+/**
+ * Sans motif de document (toute pièce v2) : le libellé figé d'abord (une remise de promotion, lot M5) ; sinon celui de
  * la clé. Une clé inconnue s'écrit telle quelle : un libellé brut vaut mieux
  * qu'un libellé deviné.
  */

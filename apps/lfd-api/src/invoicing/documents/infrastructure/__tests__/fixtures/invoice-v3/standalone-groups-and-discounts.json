@@ -1,0 +1,162 @@
+{
+  "id": "inv_free_1",
+  "legalEntityId": "le_1",
+  "issuingApplication": "lafoliecoffee",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-09-30T00:00:00.000Z",
+  "dueOn": "2026-10-14T00:00:00.000Z",
+  "seller": {
+    "legalEntityId": "le_1",
+    "name": "Crazeativity",
+    "legalForm": "SAS",
+    "siren": "900000001",
+    "vatNumber": "",
+    "rcs": "Chambéry",
+    "shareCapitalCents": 1000000,
+    "addressLines": ["Route de la Balme"],
+    "ics": "FR00ZZZ900001",
+    "creditorIban": "FR7630006000011234567890189",
+    "creditorBic": "CEPAFRPP751"
+  },
+  "buyer": {
+    "companyId": "c_port",
+    "name": "Boulangerie du Port",
+    "legalForm": "SARL",
+    "siret": "55210055400013",
+    "siren": "552100554",
+    "vatNumber": "FR89552100554",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "c_port",
+  "mentions": {
+    "latePenaltyRateBasisPoints": 1415,
+    "recoveryIndemnityCents": 4000,
+    "earlyPaymentDiscount": "Pas d'escompte pour paiement anticipé.",
+    "operationCategory": "goods",
+    "vatOnDebits": false
+  },
+  "lines": {
+    "lines": [
+      {
+        "label": "Croissant",
+        "unitCode": "H87",
+        "quantityThousandths": 10000,
+        "unitPriceMillicents": 135000,
+        "vatRate": 5.5,
+        "amountCents": 1230,
+        "grossUnitPriceMillicents": 150000,
+        "allowanceReasons": ["Prix de saison"],
+        "heading": "Viennoiseries",
+        "lineAllowance": {
+          "amountCents": 120,
+          "reason": "Remise du groupe Viennoiseries"
+        }
+      },
+      {
+        "label": "Pain au chocolat",
+        "itemReference": "VIE-002",
+        "unitCode": "H87",
+        "quantityThousandths": 4000,
+        "unitPriceMillicents": 160000,
+        "vatRate": 5.5,
+        "amountCents": 583,
+        "heading": "Viennoiseries",
+        "lineAllowance": {
+          "amountCents": 57,
+          "reason": "Remise du groupe Viennoiseries"
+        }
+      },
+      {
+        "label": "Mug La Folie",
+        "unitCode": "H87",
+        "quantityThousandths": 2000,
+        "unitPriceMillicents": 900000,
+        "vatRate": 20,
+        "amountCents": 1800,
+        "heading": "Objets"
+      }
+    ],
+    "allowanceChargeReasons": [
+      {
+        "isCharge": false,
+        "key": "document_discount",
+        "reason": "Remise commerciale 5 %"
+      },
+      {
+        "isCharge": true,
+        "key": "delivery_standard",
+        "reason": "Livraison à la salle des fêtes"
+      }
+    ]
+  },
+  "vatBreakdown": {
+    "categories": [
+      {
+        "rate": 5.5,
+        "goodsHtCents": 1813,
+        "allowances": [
+          {
+            "key": "document_discount",
+            "amountCents": 91
+          }
+        ],
+        "charges": [
+          {
+            "key": "delivery_standard",
+            "amountCents": 0
+          }
+        ],
+        "taxableBaseCents": 1722,
+        "vatCents": 95
+      },
+      {
+        "rate": 20,
+        "goodsHtCents": 1800,
+        "allowances": [
+          {
+            "key": "document_discount",
+            "amountCents": 90
+          }
+        ],
+        "charges": [
+          {
+            "key": "delivery_standard",
+            "amountCents": 1500
+          }
+        ],
+        "taxableBaseCents": 3210,
+        "vatCents": 642
+      }
+    ],
+    "goodsHtCents": 3613,
+    "allowancesCents": 181,
+    "chargesCents": 1500,
+    "taxableBaseCents": 4932,
+    "vatCents": 737,
+    "totalCents": 5669
+  },
+  "totalHtCents": 4932,
+  "totalVatCents": 737,
+  "totalTtcCents": 5669,
+  "deliveryAddress": ["Salle des fêtes", "73000 Chambéry", "France"],
+  "paymentMeans": {
+    "code": "58"
+  },
+  "nothingDue": false,
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 3,
+  "documentKey": "invoices/le_1/FA-LFD-2026-000001.pdf",
+  "documentSha256": "572992e0fde01055b239c4d5e40cf86b42af812d30c018eea6d16d7d7ea0940b",
+  "createdAt": "2026-12-11T09:00:00.000Z",
+  "orders": [],
+  "references": [],
+  "corrects": null
+}

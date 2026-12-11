@@ -5,7 +5,11 @@
  * lui-même), PAS pour un XML venu d'ailleurs.
  *
  * Ce qui est rejoué : BR-CO-10 à BR-CO-16 (BT-114, l'arrondi, jamais écrit), BR-S-08 et BR-S-09 (arrondi au
- * centime près, quel que soit le sens d'arrondi). Ce qui ne l'est PAS
+ * centime près, quel que soit le sens d'arrondi), et, sur une ligne qui porte
+ * une remise en montant (BG-27), `BT-131 = arrondi(BT-129 × BT-146) − BT-136`
+ * au centime exact. Une ligne sans BG-27 n'y est pas soumise : le HT d'un bon
+ * tiré d'une étiquette TTC s'écarte par conception du produit quantité × prix
+ * net (tolérance R120, `invoice-net-price.ts`). Ce qui ne l'est PAS
  * (2026-10-08) : tout le reste du Schematron CEN — présence et cardinalité
  * des éléments, listes de codes, identifiants, cohérence des catégories de
  * TVA avec les numéros de TVA (BR-S-02…), et le schéma XSD lui-même. Ils
@@ -48,8 +52,12 @@ export function facturXArithmeticViolations(xml: string): readonly string[] {
         : read.cents(totals, "ram:TotalPrepaidAmount"),
     due: read.cents(totals, "ram:DuePayableAmount"),
   };
+  const lineAllowanceViolations = blocks(xml, "ram:IncludedSupplyChainTradeLineItem").flatMap(
+    (item, index) => lineAllowanceRule(item, index, read),
+  );
   return [
     ...read.errors,
+    ...lineAllowanceViolations,
     ...documentRules(sums, lines, parts, taxes),
     ...taxes.flatMap((tax) => rateRules(tax, lines, parts)),
   ];
@@ -139,6 +147,53 @@ function rateRules(
     );
   }
   return violations;
+}
+
+/** Un millième de quantité × un cent-millième d'euro = 10⁻⁸ € ; un centime = 10⁶ de ces unités. */
+const LINE_PRODUCT_PER_CENT = 1_000_000n;
+
+/**
+ * La ligne qui porte une remise en montant : son HT est le produit arrondi
+ * au centime, demi vers le haut, moins la remise (BR-DEC-23 : deux
+ * décimales).
+ */
+function lineAllowanceRule(item: string, index: number, read: AmountReader): readonly string[] {
+  const settlement = blocks(item, "ram:SpecifiedLineTradeSettlement")[0] ?? "";
+  const allowances = blocks(settlement, "ram:SpecifiedTradeAllowanceCharge");
+  if (allowances.length === 0) {
+    return [];
+  }
+  const quantity = fixed(valueOf(item, "ram:BilledQuantity"), 3);
+  const netPrice = fixed(
+    valueOf(blocks(item, "ram:NetPriceProductTradePrice")[0] ?? "", "ram:ChargeAmount"),
+    5,
+  );
+  if (quantity === null || netPrice === null) {
+    return [`ligne ${String(index + 1)} : BT-129 ou BT-146 illisible`];
+  }
+  const product = quantity * netPrice;
+  const roundedCents = Number((product + LINE_PRODUCT_PER_CENT / 2n) / LINE_PRODUCT_PER_CENT);
+  const discount = total(allowances.map((part) => read.cents(part, "ram:ActualAmount")));
+  const expected = roundedCents - discount;
+  const written = read.cents(settlement, "ram:LineTotalAmount");
+  return expected === written
+    ? []
+    : [
+        `BT-131 ligne ${String(index + 1)} : attendu arrondi(BT-129 × BT-146) − BT-136 = ${String(expected)} c, écrit ${String(written)} c`,
+      ];
+}
+
+/** Un décimal positif lu en entier à `digits` décimales, sans flottant ; `null` s'il est illisible. */
+function fixed(raw: string | null, digits: number): bigint | null {
+  const match = /^(\d+)(?:\.(\d+))?$/u.exec(raw ?? "");
+  if (match === null) {
+    return null;
+  }
+  const decimals = match[2] ?? "";
+  if (decimals.length > digits) {
+    return null;
+  }
+  return BigInt(`${match[1] ?? "0"}${decimals.padEnd(digits, "0")}`);
 }
 
 function amountsOf(parts: readonly AllowanceCharge[], isCharge: boolean): readonly number[] {

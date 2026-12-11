@@ -8,7 +8,11 @@ import { Clock } from "../../../platform/time/clock.js";
 import { Invoices } from "../../channels/requests/invoices.js";
 import { Invoice } from "../domain/entities/invoice.js";
 import { partyRefusals } from "../domain/entities/invoice-parties.js";
-import type { CreditNoteRequest, InvoiceRequest } from "../domain/entities/invoice-request.js";
+import type {
+  CreditNoteRequest,
+  InvoiceRequest,
+  StandaloneInvoiceRequest,
+} from "../domain/entities/invoice-request.js";
 import { LegalEntityNotFoundError } from "../../issuer/domain/errors/issuer-errors.js";
 import { CreditNoteIssuedFact } from "../domain/events/credit-note-issued.fact.js";
 import { InvoiceRequestRefusedError } from "../domain/errors/invoice-request-refused.error.js";
@@ -71,12 +75,44 @@ export class InvoiceIssuer extends Invoices {
    * @throws ce que l'agrégat refuse d'autre — sans numéro consommé.
    */
   async issue(request: InvoiceRequest): Promise<Invoice> {
+    return this.emit(request, (seller, numberOf) => this.draft(request, seller, numberOf));
+  }
+
+  /**
+   * La facture sans bon (`plan-facture-libre.md`, § 2.12) : le même chemin
+   * que `issue` — jugée à blanc, puis numérotée, écrite et annoncée —, par
+   * `Invoice.issueStandalone`.
+   *
+   * @throws {InvoiceRequestRefusedError} les refus des parties — sans numéro consommé.
+   * @throws ce que l'agrégat refuse d'autre — sans numéro consommé.
+   */
+  async issueStandalone(request: StandaloneInvoiceRequest): Promise<Invoice> {
+    return this.emit(request, (seller, numberOf) => {
+      const { legalEntityId: _entity, ...input } = request;
+      return Invoice.issueStandalone({
+        ...input,
+        number: numberOf(prefixOrRefusal(request, seller, []), yearOf(request.issuedOn)),
+        sellerFacts: seller.facts,
+        seller: seller.seller,
+      });
+    });
+  }
+
+  /**
+   * Juge la pièce à blanc sous un numéro d'essai, prend le numéro, la
+   * reconstruit sous lui, l'écrit et pose ses faits — dans l'unité de travail
+   * de l'appelant.
+   */
+  private async emit(
+    request: Pick<InvoiceRequest, "legalEntityId" | "issuedOn">,
+    build: (seller: ComposedInvoiceSeller, numberOf: NumberOf) => Invoice,
+  ): Promise<Invoice> {
     const at = this.clock.now();
     return this.uow.run(async () => {
       const seller = await this.sellerOf(request.legalEntityId);
-      this.draft(request, seller, trialNumberOf);
+      build(seller, trialNumberOf);
       const number = await this.numbering.next(request.legalEntityId, request.issuedOn);
-      const invoice = this.draft(request, seller, () => number);
+      const invoice = build(seller, () => number);
       await this.invoices.insert(invoice);
       await this.events.publishTraced(new InvoiceIssuedEvent(invoice, at));
       await this.durable.publish(new InvoiceIssuedFact(invoice.id).durableFact());
@@ -129,32 +165,47 @@ export class InvoiceIssuer extends Invoices {
   private draft(
     request: InvoiceRequest,
     seller: ComposedInvoiceSeller,
-    numberOf: (prefix: string, year: number) => InvoiceNumber,
+    numberOf: NumberOf,
   ): Invoice {
     const { legalEntityId: _entity, ...input } = request;
-    const prefix = seller.facts.invoicePrefix;
-    if (prefix === null) {
-      // Sans préfixe, pas même un numéro d'essai : les refus se disent seuls.
-      throw new InvoiceRequestRefusedError(
-        partyRefusals(
-          seller.facts,
-          request.buyer,
-          settlementKindOf(request.paymentMeans, request.nothingDue ?? false),
-          {
-            requirement: request.commitmentRequirement ?? null,
-            commitment: request.budgetCommitment ?? null,
-          },
-          request.orders.map((order) => order.reference),
-        ),
-      );
-    }
+    const references = request.orders.map((order) => order.reference);
     return Invoice.issue({
       ...input,
-      number: numberOf(prefix, Number(request.issuedOn.slice(0, 4))),
+      number: numberOf(prefixOrRefusal(request, seller, references), yearOf(request.issuedOn)),
       sellerFacts: seller.facts,
       seller: seller.seller,
     });
   }
+}
+
+type NumberOf = (prefix: string, year: number) => InvoiceNumber;
+
+/** Le préfixe de l'entité. Sans lui, pas même un numéro d'essai : les refus se disent seuls. */
+function prefixOrRefusal(
+  request: Omit<InvoiceRequest, "orders" | "lines">,
+  seller: ComposedInvoiceSeller,
+  references: readonly string[],
+): string {
+  const prefix = seller.facts.invoicePrefix;
+  if (prefix !== null) {
+    return prefix;
+  }
+  throw new InvoiceRequestRefusedError(
+    partyRefusals(
+      seller.facts,
+      request.buyer,
+      settlementKindOf(request.paymentMeans, request.nothingDue ?? false),
+      {
+        requirement: request.commitmentRequirement ?? null,
+        commitment: request.budgetCommitment ?? null,
+      },
+      references,
+    ),
+  );
+}
+
+function yearOf(issuedOn: string): number {
+  return Number(issuedOn.slice(0, 4));
 }
 
 /** Un numéro d'essai : la bonne année, le préfixe de l'entité, le premier rang. */

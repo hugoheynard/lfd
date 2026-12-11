@@ -2,6 +2,7 @@ import type { Invoice } from "../../invoice/domain/entities/invoice.js";
 import type {
   CreditNoteRequest,
   InvoiceRequest,
+  StandaloneInvoiceRequest,
 } from "../../invoice/domain/entities/invoice-request.js";
 
 /**
@@ -27,6 +28,16 @@ export abstract class Invoices {
    * @throws {InvoiceRequestRefusedError} les refus des parties — sans numéro consommé.
    */
   abstract issue(request: InvoiceRequest): Promise<Invoice>;
+
+  /**
+   * Émet une facture (380) **sans bon** — ni référence de bon, ni bon de
+   * livraison —, au corps v3, et pose `invoice.issued`, comme `issue`.
+   * Réservée à la facture libre (`plan-facture-libre.md`, § 2.12) : une
+   * application qui facture des bons passe par `issue`, qui garde les bons.
+   *
+   * @throws {InvoiceRequestRefusedError} les refus des parties — sans numéro consommé.
+   */
+  abstract issueStandalone(request: StandaloneInvoiceRequest): Promise<Invoice>;
 
   /**
    * Émet l'avoir d'un remboursement (381), ventilé par le bloc.

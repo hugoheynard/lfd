@@ -17,6 +17,9 @@ import {
 import { SequentialIds } from "../../../channels/__tests__/invoices-doubles.js";
 import { InvoiceIssuer } from "../invoice-issuer.js";
 import { FixedSellerSource, requestOf } from "../../../channels/__tests__/invoices-doubles.js";
+import type { StandaloneInvoiceRequest } from "../../../channels/requests/index.js";
+import type { IssueStandaloneInvoiceInput } from "../../domain/entities/invoice.js";
+import { standaloneInput } from "../../domain/entities/__tests__/invoice-standalone-fixtures.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-08T09:00:00.000Z");
@@ -194,5 +197,43 @@ describe("InvoiceIssuer — numéroter, écrire, journaliser en une transaction"
       }),
     ).rejects.toBeInstanceOf(CreditNoteRequestRefusedError);
     expect(h.steps.log.length).toBe(before);
+  });
+});
+
+/** La facture sans bon des specs, en demande : sans numéro ni vendeur, avec l'entité. */
+function standaloneRequest(
+  overrides: Partial<IssueStandaloneInvoiceInput> = {},
+): StandaloneInvoiceRequest {
+  const { number: _number, sellerFacts: _facts, seller, ...rest } = standaloneInput(overrides);
+  return { ...rest, legalEntityId: seller.legalEntityId };
+}
+
+describe("InvoiceIssuer — la facture sans bon", () => {
+  it("suit le chemin de l'émission : numéro, pièce v3 sans bon, faits, dans l'unité de travail", async () => {
+    const h = harness();
+
+    const invoice = await h.issuer.issueStandalone(standaloneRequest());
+
+    expect(h.steps.log).toEqual([
+      "uow:begin",
+      `number:${ENTITY}:2026`,
+      "insert:FA-LFD-2026-000001",
+      "journal:invoice.issued",
+      `durable:invoice.issued:${invoice.id}`,
+      "uow:end",
+    ]);
+    expect(invoice.toState()).toMatchObject({ bodyVersion: 3, orders: [] });
+    expect(h.events.traced[0]?.journalFact()).toMatchObject({ payload: { orderCount: 0 } });
+  });
+
+  it("refuse avant de prendre un numéro, et n'écrit rien", async () => {
+    const h = harness();
+
+    await expect(
+      h.issuer.issueStandalone(standaloneRequest({ buyer: null })),
+    ).rejects.toBeInstanceOf(InvoiceRequestRefusedError);
+    expect(h.steps.log).toEqual(["uow:begin"]);
+    expect(h.invoices.inserted).toEqual([]);
+    expect(h.durable.facts).toEqual([]);
   });
 });

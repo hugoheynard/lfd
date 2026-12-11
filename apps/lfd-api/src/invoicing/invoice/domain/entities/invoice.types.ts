@@ -4,7 +4,11 @@ import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-co
 
 import type { InvoicePriceDiscount } from "../../../documents/domain/services/invoice-price-discount.js";
 import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
-import type { InvoiceDocumentLine } from "../../../documents/domain/entities/invoice-document.types.js";
+import type {
+  InvoiceAllowanceChargeReason,
+  InvoiceDocumentLine,
+  InvoiceDocumentLineV3,
+} from "../../../documents/domain/entities/invoice-document.types.js";
 
 /**
  * Les types de **l'agrégat `Invoice`** (plan
@@ -281,8 +285,42 @@ export interface InvoiceStateV2 extends InvoiceHead {
   readonly lines: readonly InvoiceDocumentLine[];
 }
 
-/** Tout ce que la facture fige — la forme persistée et relue, au corps v2 seul. */
-export type InvoiceState = InvoiceStateV2;
+/**
+ * Le format du corps de la facture émise sans bon (`plan-facture-libre.md`,
+ * § 2.9) : groupes titrés, remise de ligne en montant, motifs des remises et
+ * frais de document. Le v2 reste figé par sa fixture ; un sous-total de
+ * groupe imprimé est un nouveau format, pas une retouche.
+ */
+export const INVOICE_BODY_V3 = 3;
+
+/** Une pièce au corps v3 : les lignes v3 et les motifs de document. */
+export interface InvoiceStateV3 extends InvoiceHead {
+  readonly bodyVersion: typeof INVOICE_BODY_V3;
+  readonly lines: readonly InvoiceDocumentLineV3[];
+  readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
+}
+
+/** Tout ce que la facture fige — la forme persistée et relue, au corps v2 ou v3. */
+export type InvoiceState = InvoiceStateV2 | InvoiceStateV3;
+
+/**
+ * La tête d'une pièce, sans son corps : ce qu'un avoir recopie de la facture
+ * qu'il corrige. Les motifs de document d'un corps v3 sont du corps, et
+ * n'entrent pas dans un avoir au corps v2.
+ */
+export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
+  if (state.bodyVersion === INVOICE_BODY_V3) {
+    const {
+      bodyVersion: _version,
+      lines: _lines,
+      allowanceChargeReasons: _reasons,
+      ...head
+    } = state;
+    return head;
+  }
+  const { bodyVersion: _version, lines: _lines, ...head } = state;
+  return head;
+}
 
 /**
  * Le type de sujet sous lequel une facture est réglée par le bloc `payment`

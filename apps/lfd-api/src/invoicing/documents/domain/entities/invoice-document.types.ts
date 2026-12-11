@@ -38,7 +38,54 @@ export interface InvoiceDocumentLine {
   readonly printedGroupMention?: string;
 }
 
-/** Ce que le rendu lit : la tête de la pièce et ses lignes v2. */
+/**
+ * BG-27 — **la remise de ligne en montant** (BT-136, motif BT-139), propre
+ * au corps v3 (`plan-facture-libre.md`, § 2.9) : la part d'une remise de
+ * groupe portée par une ligne. Elle s'ajoute au rabais unitaire BT-147 : une
+ * part en centimes divisée par une quantité en millièmes ne tombe pas juste
+ * en prix net, d'où un montant. `amountCents` de la ligne (BT-131) est déjà
+ * net de cette remise.
+ */
+export interface InvoiceLineAllowance {
+  /** BT-136, en centimes entiers strictement positifs. */
+  readonly amountCents: number;
+  /** BT-139 — le motif, jamais vide (« Remise du groupe … »). */
+  readonly reason: string;
+}
+
+/**
+ * **Une ligne du corps v3** : la ligne v2 et ce que la facture libre y ajoute
+ * — son groupe titré et sa remise de ligne en montant. Le Factur-X ignore le
+ * groupe : chaque ligne y reste une ligne.
+ */
+export interface InvoiceDocumentLineV3 extends InvoiceDocumentLine {
+  /**
+   * L'intitulé du groupe de lignes : les lignes d'un groupe se suivent, et
+   * leur sous-total HT (Σ BT-131) s'imprime sous la dernière.
+   */
+  readonly heading?: string;
+  readonly lineAllowance?: InvoiceLineAllowance;
+}
+
+/**
+ * Le motif d'une remise (BG-20, BT-97) ou d'un frais (BG-21, BT-104) de
+ * document, par la clé de sa part dans la ventilation : la ventilation ne
+ * porte pas de libellé de frais, et une remise ou un frais saisi à la main
+ * n'a pas de clé que le rendu saurait nommer.
+ */
+export interface InvoiceAllowanceChargeReason {
+  readonly isCharge: boolean;
+  readonly key: string;
+  readonly reason: string;
+}
+
+/**
+ * Ce que le rendu lit : la tête de la pièce et ses lignes. Une pièce v2 n'a
+ * ni groupe titré, ni remise de ligne en montant, ni motif de document : son
+ * rendu ne change pas.
+ */
 export interface InvoiceDocument extends InvoiceHead {
-  readonly lines: readonly InvoiceDocumentLine[];
+  readonly lines: readonly InvoiceDocumentLineV3[];
+  /** Les motifs des remises et frais de document ; absent sur une pièce v2. */
+  readonly allowanceChargeReasons?: readonly InvoiceAllowanceChargeReason[];
 }

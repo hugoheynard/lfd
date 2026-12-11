@@ -6,7 +6,11 @@ import type {
 } from "../services/invoice-request-refusals.js";
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import type { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
-import type { InvoiceDocumentLine } from "../../../documents/domain/entities/invoice-document.types.js";
+import type {
+  InvoiceAllowanceChargeReason,
+  InvoiceDocumentLine,
+  InvoiceDocumentLineV3,
+} from "../../../documents/domain/entities/invoice-document.types.js";
 import type { Invoice } from "./invoice.js";
 import type {
   InvoiceBuyer,
@@ -64,6 +68,19 @@ export interface IssueInvoiceInput {
   readonly budgetCommitment?: InvoiceBudgetCommitment | null;
   /** Ce que la fiche Chorus du payeur exige (E7) ; absent ou `null` : rien. */
   readonly commitmentRequirement?: PayerCommitmentRequirement | null;
+}
+
+/**
+ * **Ce que l'émission d'une facture SANS BON reçoit** (`plan-facture-libre.md`,
+ * § 2.12) : celle d'une facture, sans pièce citée — ni référence de bon
+ * (BT-13), ni bon de livraison, ni HT de bon à recomposer —, au corps v3.
+ * L'adresse de livraison est celle que l'appelant a saisie.
+ */
+export interface IssueStandaloneInvoiceInput extends Omit<IssueInvoiceInput, "orders" | "lines"> {
+  /** Les lignes du corps v3 : groupes titrés et remises de ligne en montant compris. */
+  readonly lines: readonly InvoiceDocumentLineV3[];
+  /** Les motifs des remises et frais de document (BG-20, BG-21) ; vide s'il n'y en a pas. */
+  readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
 }
 
 /** Ce que l'émission d'un avoir (381) reçoit. */

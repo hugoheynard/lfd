@@ -1,4 +1,8 @@
-import type { InvoiceDocument, InvoiceDocumentLine } from "../entities/invoice-document.types.js";
+import type {
+  InvoiceDocument,
+  InvoiceDocumentLine,
+  InvoiceDocumentLineV3,
+} from "../entities/invoice-document.types.js";
 import { type InvoiceSheet, LEFT, MM, MUTED, type TextStyle } from "./invoice-pdf-sheet.js";
 import { euros, quantityLabel, unitPrice, vatRateLabel } from "./invoice-pdf-wording.js";
 import { lineAllowanceNote } from "./invoice-line-allowance.js";
@@ -16,6 +20,11 @@ import { lineAllowanceNote } from "./invoice-line-allowance.js";
  * Les lignes d'un groupe se suivent ; sous la dernière, la mention du groupe
  * telle que la pièce l'a figée (`printedGroupMention`) — un remplacement
  * d'article et la remise qui l'a ramené au prix commandé, par exemple.
+ *
+ * Corps v3 : un groupe titré imprime son intitulé au-dessus de sa première
+ * ligne et son sous-total HT (Σ des montants HT de ses lignes) sous la
+ * dernière ; une remise de ligne en montant (BG-27) s'imprime sous la
+ * désignation, avec son motif. Une ligne v2 n'a ni l'un ni l'autre.
  *
  * Une page qui déborde rouvre l'en-tête des colonnes : une ligne lue seule
  * en haut d'une page deux doit dire ce que sont ses nombres.
@@ -46,6 +55,8 @@ const HEAD: TextStyle = { size: 8, bold: true, color: MUTED };
 const CELL: TextStyle = { size: 9 };
 const REFERENCE: TextStyle = { size: 7, color: MUTED };
 const MENTION: TextStyle = { size: 8, color: MUTED };
+const HEADING: TextStyle = { size: 9, bold: true };
+const SUBTOTAL: TextStyle = { size: 9, bold: true };
 const ROW_GAP = 1.5 * MM;
 /** La hauteur gardée pour l'en-tête des colonnes et une première ligne. */
 const HEAD_RESERVE = 12 * MM;
@@ -74,8 +85,11 @@ function drawHead(sheet: InvoiceSheet): void {
   sheet.advance(height + ROW_GAP + 1);
 }
 
-/** Sous la désignation : la référence de l'article, puis la remise de ligne s'il y en a une. */
-function detailOf(line: InvoiceDocumentLine): string {
+/**
+ * Sous la désignation : la référence de l'article, puis la remise de ligne
+ * s'il y en a une, puis la remise de ligne en montant (v3).
+ */
+function detailOf(line: InvoiceDocumentLineV3): string {
   const reference = line.itemReference === undefined ? null : `Réf. ${line.itemReference}`;
   const allowance = lineAllowanceNote(line);
   const gross = line.grossUnitPriceMillicents;
@@ -83,10 +97,14 @@ function detailOf(line: InvoiceDocumentLine): string {
     allowance === null || gross === undefined
       ? null
       : `Prix brut HT ${unitPrice(gross)} · ${allowance}`;
-  return [reference, discount].filter((part): part is string => part !== null).join("\n");
+  const amount =
+    line.lineAllowance === undefined
+      ? null
+      : `${line.lineAllowance.reason} : −${euros(line.lineAllowance.amountCents)}`;
+  return [reference, discount, amount].filter((part): part is string => part !== null).join("\n");
 }
 
-function rowHeight(sheet: InvoiceSheet, line: InvoiceDocumentLine): number {
+function rowHeight(sheet: InvoiceSheet, line: InvoiceDocumentLineV3): number {
   const [label] = COLUMNS;
   const width = (label?.width ?? 0) - GUTTER;
   return (
@@ -95,7 +113,7 @@ function rowHeight(sheet: InvoiceSheet, line: InvoiceDocumentLine): number {
   );
 }
 
-function drawRow(sheet: InvoiceSheet, line: InvoiceDocumentLine): void {
+function drawRow(sheet: InvoiceSheet, line: InvoiceDocumentLineV3): void {
   const height = rowHeight(sheet, line);
   if (!sheet.fits(height + ROW_GAP)) {
     sheet.ensure(HEAD_RESERVE + height + ROW_GAP);
@@ -124,6 +142,40 @@ function drawGroupMention(sheet: InvoiceSheet, mention: string): void {
   sheet.advance(height + ROW_GAP);
 }
 
+/** L'intitulé d'un groupe titré (v3), au-dessus de sa première ligne. */
+function drawHeading(sheet: InvoiceSheet, heading: string): void {
+  const style = { ...HEADING, width: CONTENT_WIDTH_OF_TABLE };
+  const height = sheet.heightOf(heading, style);
+  sheet.ensure(height + ROW_GAP + HEAD_RESERVE);
+  sheet.put(heading, LEFT, sheet.y, style);
+  sheet.advance(height + ROW_GAP);
+}
+
+/** Sous la dernière ligne d'un groupe titré (v3) : son sous-total HT. */
+function drawSubtotal(
+  sheet: InvoiceSheet,
+  heading: string,
+  lines: readonly InvoiceDocumentLineV3[],
+): void {
+  const cents = lines
+    .filter((line) => line.heading === heading)
+    .reduce((total, line) => total + line.amountCents, 0);
+  const amountColumn = COLUMNS.length - 1;
+  const labelWidth = columnX(amountColumn) - LEFT - GUTTER;
+  const amountWidth = (COLUMNS[amountColumn]?.width ?? 0) - GUTTER;
+  const label = `Sous-total HT — ${heading}`;
+  const height = sheet.heightOf(label, { ...SUBTOTAL, width: labelWidth });
+  sheet.ensure(height + ROW_GAP);
+  const top = sheet.y;
+  sheet.put(label, LEFT, top, { ...SUBTOTAL, width: labelWidth, align: "right" });
+  sheet.put(euros(cents), columnX(amountColumn), top, {
+    ...SUBTOTAL,
+    width: amountWidth,
+    align: "right",
+  });
+  sheet.advance(height + ROW_GAP);
+}
+
 /** La mention à imprimer sous cette ligne : la ligne suivante n'est plus du même groupe. */
 function closingMentionOf(
   line: InvoiceDocumentLine,
@@ -142,14 +194,20 @@ export function drawLines(sheet: InvoiceSheet, state: InvoiceDocument): void {
 }
 
 /** Le même tableau, sur des lignes qui ne sont pas encore une pièce (le devis de période). */
-export function drawLineTable(sheet: InvoiceSheet, lines: readonly InvoiceDocumentLine[]): void {
+export function drawLineTable(sheet: InvoiceSheet, lines: readonly InvoiceDocumentLineV3[]): void {
   sheet.ensure(HEAD_RESERVE * 3);
   drawHead(sheet);
   lines.forEach((line, index) => {
+    if (line.heading !== undefined && lines[index - 1]?.heading !== line.heading) {
+      drawHeading(sheet, line.heading);
+    }
     drawRow(sheet, line);
     const mention = closingMentionOf(line, lines[index + 1]);
     if (mention !== null) {
       drawGroupMention(sheet, mention);
+    }
+    if (line.heading !== undefined && lines[index + 1]?.heading !== line.heading) {
+      drawSubtotal(sheet, line.heading, lines);
     }
   });
   sheet.rule(sheet.y - ROW_GAP / 2);

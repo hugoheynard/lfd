@@ -9,7 +9,8 @@
  *
  * Le rejeu se fait par un client `pg` à part, dans une transaction annulée
  * à la fin : le retour arrière (`prisma/rollback/…`) rend l'état d'avant le
- * nettoyage, puis le fichier de migration est joué tel quel. Seule la scène
+ * nettoyage (après celui des migrations postérieures qui touchent le même
+ * CHECK), puis le fichier de migration est joué tel quel. Seule la scène
  * du refus fabrique une pièce v1, déclencheur d'immuabilité suspendu dans
  * cette même transaction — c'est son sujet, et plus rien d'autre ne sait en
  * écrire.
@@ -36,6 +37,10 @@ import { testDatabaseUrl } from "./setup-env.js";
 const NAME = "20261204140000_le_nettoyage_des_pieces_v1";
 const MIGRATION = join(process.cwd(), `prisma/migrations/${NAME}/migration.sql`);
 const ROLLBACK = join(process.cwd(), `prisma/rollback/${NAME}.sql`);
+/** Les migrations postérieures qui touchent le même CHECK : défaites d'abord, la plus récente en tête. */
+const LATER_ROLLBACKS = ["20261211230000_le_corps_v3_de_la_facture"].map((later) =>
+  join(process.cwd(), `prisma/rollback/${later}.sql`),
+);
 const SETTING = ["lfd", "invoice_body_conversion"].join(".");
 
 let ctx: E2eContext;
@@ -66,6 +71,9 @@ async function replayCleanup(prepare: (client: Client) => Promise<void>): Promis
   await client.connect();
   try {
     await client.query("BEGIN");
+    for (const later of LATER_ROLLBACKS) {
+      await client.query(readFileSync(later, "utf8"));
+    }
     await client.query(readFileSync(ROLLBACK, "utf8"));
     await prepare(client);
     try {
@@ -145,6 +153,6 @@ describe("l'immuabilité stricte", () => {
           },
         });
       }),
-    ).rejects.toThrow(/invoice_body_version_v2/u);
+    ).rejects.toThrow(/invoice_body_version_known/u);
   });
 });
