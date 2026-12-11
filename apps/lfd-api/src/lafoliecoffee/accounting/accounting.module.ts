@@ -27,6 +27,10 @@ import {
 import { COLLECTION_RETURN_PROVIDERS } from "./collection-return.providers.js";
 import { AdminCollectionReturnsController } from "./http/admin-collection-returns.controller.js";
 import { ISSUED_INVOICE_PROVIDERS } from "./issued-invoice.providers.js";
+import {
+  LEDGER_ACCOUNT_CONTROLLERS,
+  LEDGER_ACCOUNT_PROVIDERS,
+} from "./ledger-account.providers.js";
 import { LEDGER_EXPORT_PROVIDERS } from "./ledger-export.providers.js";
 import { AdminLedgerExportController } from "./http/admin-ledger-export.controller.js";
 import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.js";
@@ -272,6 +276,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CompanyInvoicesController,
     ...BILLING_MODE_CONTROLLERS,
     ...BANK_TRANSFER_CONTROLLERS,
+    ...LEDGER_ACCOUNT_CONTROLLERS,
     ...COLLECTION_PROCEDURE_CONTROLLERS,
     ...COLLECTION_TEST_CONTROLLERS,
     ...ACCOUNT_BANK_EXPORT_CONTROLLERS,
@@ -359,6 +364,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SendCollectionNotice,
     ...ISSUED_INVOICE_PROVIDERS,
     ...LEDGER_EXPORT_PROVIDERS,
+    ...LEDGER_ACCOUNT_PROVIDERS,
     ...INVOICE_NOTICE_HOLD_PROVIDERS,
     ...CARD_INVOICE_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,

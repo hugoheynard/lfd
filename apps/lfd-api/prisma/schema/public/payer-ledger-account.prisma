@@ -1,0 +1,23 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Le code comptable d'un client facturé.
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/lafoliecoffee/accounting/`. Validé une fois par la
+// comptabilité, puis figé : aucune ligne ne se modifie ni ne s'efface
+// (déclencheur `payer_ledger_account_immutable`). La forme du code est tenue
+// par `CHECK payer_ledger_account_code_shape`.
+
+/// Un payeur, un code, pour toujours.
+model PayerLedgerAccount {
+  /// La société payeuse, OPAQUE : le code survit à sa fiche.
+  payerCompanyId    String   @id @map("payer_company_id")
+  code              String   @unique
+  /// La raison sociale lue sur la plus ancienne facture, dont le code est tiré.
+  sourceName        String   @map("source_name")
+  siren             String
+  assignedAt        DateTime @map("assigned_at") @db.Timestamptz(3)
+  assignedByStaffId String   @map("assigned_by_staff_id")
+
+  @@map("payer_ledger_account")
+  @@schema("public")
+}

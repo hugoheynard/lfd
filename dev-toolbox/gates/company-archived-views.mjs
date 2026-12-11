@@ -48,6 +48,14 @@ const SKIP_DIRS = new Set(["node_modules", "client", "__tests__"]);
  */
 export const ADMITTED = new Map([
   [
+    "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-payer-references.reader.ts",
+    {
+      calls: 1,
+      reason:
+        "donne par identifiant la référence des payeurs déjà facturés : un compte supprimé garde son code comptable, sa référence reste à dire",
+    },
+  ],
+  [
     "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-payer-names.reader.ts",
     {
       calls: 1,

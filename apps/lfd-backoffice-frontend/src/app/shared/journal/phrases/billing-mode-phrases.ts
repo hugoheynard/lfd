@@ -205,8 +205,24 @@ const payerCollectionMeansChanged: Phrase = (fact) => {
   );
 };
 
+/** « a figé le code comptable de « Le Bistrot » : C-LEBISTROT ». */
+const payerLedgerCodeAssigned: Phrase = (fact) => {
+  const code = fact.payload['code'];
+  return byActor(
+    fact,
+    [
+      text('a figé le code comptable de '),
+      ...payer(fact),
+      text(' : '),
+      value(typeof code === 'string' ? code : '—'),
+    ],
+    ['subjectLabel', 'code'],
+  );
+};
+
 export const BILLING_MODE_PHRASES = {
   'legal_entity.billing_mode_dates_changed': billingModeDatesChanged,
   'payer.billing_mode_changed': payerBillingModeChanged,
   'payer.collection_means_changed': payerCollectionMeansChanged,
+  'payer.ledger_code_assigned': payerLedgerCodeAssigned,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

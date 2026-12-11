@@ -137,6 +137,7 @@
   "packages/contracts/backoffice/src/journal-facts/tax-regime-retired.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/team.ts": "backoffice",
   "packages/contracts/backoffice/src/kbis-age.ts": "backoffice",
+  "packages/contracts/backoffice/src/ledger-accounts.ts": "backoffice",
   "packages/contracts/backoffice/src/made-to-order-reports.ts": "backoffice",
   "packages/contracts/backoffice/src/mail-copy.ts": "backoffice",
   "packages/contracts/backoffice/src/mail-preferences.ts": "backoffice",

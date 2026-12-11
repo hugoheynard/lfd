@@ -14,6 +14,7 @@
   "test/accounting-adjustments-batch.e2e-spec.ts": 13815,
   "test/accounting-adjustments.e2e-spec.ts": 19347,
   "test/accounting-flow-rate.e2e-spec.ts": 19213,
+  "test/accounting-ledger-accounts.e2e-spec.ts": 11057,
   "test/accounting-ledger-export.e2e-spec.ts": 12085,
   "test/accounting-legal-entity.e2e-spec.ts": 7132,
   "test/accounting-order-adjustment-state.e2e-spec.ts": 22808,

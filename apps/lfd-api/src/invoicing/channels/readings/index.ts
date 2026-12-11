@@ -8,6 +8,7 @@
  * - `PayerInvoices` — les pièces d'un payeur ∪ celles que l'appelant ajoute ;
  * - `EntityYearInvoices` — la suite des pièces d'une société pour une année ;
  * - `EntityMonthLedger` — les pièces d'une société pour un mois, ventilées par taux ;
+ * - `InvoicedPayers` — les payeurs facturés par une application, nommés par leur plus ancienne pièce ;
  * - `InvoiceRecap` — les pièces émises entre deux jours ;
  * - `IssuedCreditNotes` — les avoirs émis dans une période ;
  * - `IssuerSettings` — les réglages d'émission de plusieurs sociétés ;
@@ -25,6 +26,7 @@ export { ChorusStandings } from "./chorus-standings.js";
 export { EntityMonthLedger, type LedgerPiece, type LedgerVatShare } from "./entity-month-ledger.js";
 export { EntityYearInvoices } from "./entity-year-invoices.js";
 export { InvoiceDownloads, type InvoiceDownloadEntry } from "./invoice-downloads.js";
+export { InvoicedPayers, type InvoicedPayer } from "./invoiced-payers.js";
 export { InvoiceById } from "./invoice-by-id.js";
 export { InvoiceHeaders } from "./invoice-headers.js";
 export { InvoiceRecap } from "./invoice-recap.js";

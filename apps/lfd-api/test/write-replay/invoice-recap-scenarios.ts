@@ -34,4 +34,16 @@ export const INVOICE_RECAP_SCENARIOS: ScenarioSet = {
       body: { state: "unpaid" },
     };
   },
+
+  // Rejoué, le code n'est ni réécrit ni refusé comme « déjà figé ».
+  [routeKey("lafoliecoffee/accounting/http/admin-ledger-accounts.controller.ts", "assign")]: async (
+    world,
+  ) => {
+    const { payerId } = await invoicedWorld(world);
+    return {
+      sub: STAFF,
+      path: "/admin/accounting/ledger-accounts",
+      body: { accounts: [{ payerCompanyId: payerId, code: "C-REJEU" }] },
+    };
+  },
 };

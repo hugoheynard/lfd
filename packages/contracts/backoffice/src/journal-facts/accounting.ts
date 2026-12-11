@@ -197,6 +197,8 @@ export const ACCOUNTING_FACTS = {
       reason: z.string().nullable(),
     }),
   ),
+  /** Le code comptable d'un payeur est validé, et figé ; sujet : le payeur. */
+  "payer.ledger_code_assigned": fact(payload({ subjectLabel: subjectLabel(), code: z.string() })),
   /**
    * Un VIREMENT REÇU saisi depuis le relevé (plan
    * `le-paiement-par-virement.md`, V7) ; sujet : le payeur.
