@@ -3,7 +3,11 @@
 > 🧭 **Rattaché à la [carte cible](carte-cible-facturation.md)**, qui prime
 > sur ce plan là où ils divergent (§ 4 de la carte).
 
-> 📝 **Plan à valider par Hugo** (écrit le 2026-12-02). Aucune ligne n'est
+> 📝 **Plan à valider par Hugo** (écrit le 2026-12-02 ; **v5 le 2026-12-11** :
+> articles, activités, groupes, remises et frais, acheteur ponctuel au
+> journal VE3 et son rapprochement — § 2.8 à § 2.11, qui priment sur le reste
+> du plan là où ils divergent ; § 2.12 dit ce que la contradiction du
+> 2026-12-11 a changé). Aucune ligne n'est
 > bâtie. Il touche l'argent, la TVA et une migration : il passe par `vitruve`
 > avant Hugo (CLAUDE.md, § 9 bis). **v3 (même jour)** : posée sur le bloc
 > `invoicing` ([`le-bloc-invoicing.md`](le-bloc-invoicing.md)), dont elle
@@ -322,6 +326,191 @@ nonies A ; BT-72 en Factur-X). Une facture de bons la tire des bons
 jour de la facture. Sans elle, la facture libre serait moins juste que celle
 du mois.
 
+### 2.8 Les articles et les activités (décidé par Hugo le 2026-12-11)
+
+**L'article** : un code article, un intitulé, une unité, un prix unitaire HT
+par défaut, un taux de TVA, une **nature** (`goods` | `services`) et une
+**activité**. Choisi sur une ligne, il la pré-remplit ; la ligne reste
+modifiable, et la facture fige ce qu'elle imprime. Le code article est la
+référence de la ligne (`itemReference`, BT-155, déjà facultative dans le
+corps v2). Un article s'archive, il ne se supprime pas. Table
+`manual_invoice_article`, propriétaire `lafoliecoffee/accounting/manual-invoicing/`.
+
+**La nature décide des mentions.** `InvoiceMentions` porte aujourd'hui en dur
+`operationCategory: "goods"` et `vatOnDebits: false` (`invoice.types.ts:68-71`).
+La facture libre les **dérive de ses lignes** : que des biens → `goods` ;
+que des services → `services` ; les deux → `mixed`. La TVA d'une prestation
+est exigible à l'encaissement, sauf option pour les débits prise par l'entité.
+Le bloc élargit les deux types ; les factures de bons restent `goods`.
+
+`goods` est écrit en dur à cinq endroits, tous élargis ensemble : le type
+(`invoice.types.ts:69`), le cadre de facturation BT-23
+(`facturx-xml.ts:79-81`, B1/B2 pour des biens, S1/S2 pour une prestation,
+M1/M2 pour du mixte), les libellés (`facturx-mentions.ts:31-33`), le schéma
+de relecture persisté (`invoice-json.schema.ts:64-65`) et ses fixtures, une
+par cadre. **Le schéma de relecture s'élargit dans un déploiement qui
+précède la première pièce de prestation** : sinon une pièce émise devient
+illisible au déploiement suivant ou après un retour arrière.
+
+🔴 **Q7 bloque F1.** Une TVA exigible à l'encaissement ne se passe pas au
+4457 à l'émission : elle va en TVA en attente (4458x) et bascule au
+règlement, et l'export VE3 l'écrit aujourd'hui sans condition au 44570x
+(`ledger-entries.ts:100-101`). Deux issues, au cabinet de trancher avant F1 :
+l'entité a opté pour la TVA sur les débits (alors rien ne change dans
+l'export), ou l'export apprend la TVA en attente par taux et l'écriture de
+bascule au règlement (un lot de plus, F7).
+
+**L'activité a ses propres comptes de produit** (Hugo, 2026-12-11). Table
+`accounting_activity`, propriétaire `lafoliecoffee/accounting/` : un nom, et
+ses comptes de produit **par taux** (`70xxxx`). La TVA collectée et le
+journal restent ceux de l'entité (`ENTITY_VAT_ACCOUNTS`). L'activité
+d'aujourd'hui, « BTOB - ventes PF » (`LFC_BTOB_SALES_ACCOUNTS`,
+`ledger-accounts.ts`), devient la première ligne de la table, et les
+factures de bons y vont toujours.
+
+- **Une activité par facture libre**, pas par ligne : l'écran refuse de mêler
+  deux activités. L'activité est figée sur la pièce dans une table de
+  l'application, `manual_invoice` (`invoice_id` → `activity_id`), écrite dans
+  la transaction de l'émission. Le corps de la facture ne la porte pas : ce
+  n'est pas une mention.
+- **Un avoir porte l'activité de la facture qu'il corrige**, écrite dans la
+  même table à l'émission de l'avoir.
+- **L'export VE3** demande au commerce l'activité de chaque pièce du mois
+  (une lecture nommée par lot d'identifiants de pièce, jamais une jointure
+  avec le schéma de la facture) ; une pièce absente de `manual_invoice` est
+  une pièce de bons et prend « BTOB - ventes PF ». `categoryAccounts`
+  (`ledger-entries.ts:100`) reçoit les comptes de l'activité au lieu de lire
+  la constante. Un taux sans compte refuse le mois, comme aujourd'hui.
+- **L'application émettrice** reste `lafoliecoffee` : l'activité est un
+  découpage comptable dans l'application, pas une application qui émet.
+- Ajouter une activité ou ses comptes se fait à l'écran (Finance). **Les
+  comptes d'une activité sont datés** (`effective_from`) et ne se modifient
+  pas : un changement ajoute une version, et l'export prend la version en
+  vigueur au jour d'émission de la pièce. Un mois réexporté reste donc
+  identique. Un déclencheur refuse UPDATE et DELETE, comme sur
+  `payer_ledger_account`.
+
+### 2.9 Les groupes, les remises et les frais
+
+**Le corps v3.** Le corps v2 est figé par sa fixture
+(`invoice-document.types.ts`, en tête) : un sous-total de groupe, une remise
+de groupe et un frais libre imprimés sont un nouveau format. Le lot F1
+déclare un **corps v3**, sa fixture et son rendu ; les pièces v2 se rendent
+toujours en v2.
+
+**Les groupes** : un intitulé, ses lignes, un sous-total HT imprimé. Le
+Factur-X n'en sait rien : chaque ligne reste une ligne.
+
+**Les remises, en % ou en montant, dans cet ordre de calcul :**
+
+1. **la ligne** : le rabais unitaire BT-147 existant (prix brut, prix net) ;
+2. **le groupe** : la remise est répartie **par ligne** au prorata de leur HT
+   après l'étape 1, par une fonction neuve indexée par ligne
+   (`splitCents` est indexé par taux et ne convient pas). Le reste de
+   l'arrondi va à la ligne de plus fort reste, puis à la première. Chaque
+   ligne la porte en **remise de ligne en montant** (BG-27, BT-136), et non
+   en prix net : une part en centimes divisée par une quantité en millièmes
+   ne tombe pas juste. Le bloc écrit BG-27 avec son motif
+   (BT-139, « Remise du groupe … ») et contrôle, pour toute pièce,
+   `BT-131 = arrondi(BT-129 × BT-146) − BT-136`, l'arrondi au centime demi
+   vers le haut étant pris **avant** la soustraction (BR-DEC-23). Le contrôle
+   vit dans `facturx-arithmetic.ts`, qui apprend à lire les BG-27 de ligne ;
+   une fixture porte une ligne à la fois BT-147 et BG-27 ;
+3. **la facture** : une remise de document par taux (BG-20), au prorata de la
+   base de chaque taux après les étapes 1 et 2. Un pourcentage s'applique
+   **par taux**, puis s'arrondit par taux : le total de la remise est la
+   somme des parts.
+
+**Les frais** (BG-21), après les remises :
+
+- **la livraison** : au prorata de la base de chaque taux après les étapes 1
+  à 3, le reste d'arrondi au taux de plus fort reste (`splitCents`) ;
+- **un frais libre** (intitulé, montant HT) : à un **taux choisi**, ou **au
+  prorata** de la même assiette.
+
+Un frais au prorata sur une assiette nulle (aucune marchandise, ou tout
+remisé à 100 %) est **refusé** : la saisie demande un taux.
+
+**Les refus, nommés.** Un value object `ManualAmount` (pourcentage ou montant)
+refuse une valeur ≤ 0, et l'assemblage refuse une remise qui rendrait une
+ligne, un groupe ou un taux négatif, par une `BusinessError` qui nomme la
+ligne, le groupe ou le taux. Rien ne passe par `splitOrderByRate`, qui borne
+une remise en silence.
+
+**Le devis fige des montants.** Un devis enregistre les montants calculés de
+chaque étape, pas seulement les pourcentages saisis. « Facturer ce devis »
+recopie ces montants sans rien recalculer, même si un article ou un taux a
+changé depuis ; l'agrégat de la facture revérifie que lignes, remises,
+frais et totaux s'accordent, et refuse en le nommant sinon. Le devis envoyé
+et la facture tombent donc au centime.
+
+### 2.10 L'acheteur ponctuel au journal VE3 (décidé par Hugo le 2026-12-11)
+
+L'export refuse le mois si un payeur n'a pas de code comptable figé
+(`MissingLedgerCodesError`). Un acheteur ponctuel a un identifiant propre
+(§ 2.3) : à sa création, la comptabilité choisit
+
+- **« clients divers »**, un compte commun aux ponctuels, réglé sur l'entité
+  (son code est à confirmer avec Necoh, Q8) ; défaut pour un particulier ;
+- **ou un code à lui**, proposé depuis son nom par la même règle que les
+  clients (`LedgerCode.propose`). `payer_ledger_account` exige un SIREN, qu'un
+  particulier n'a pas : la colonne `siren` devient nullable pour un payeur
+  ponctuel (migration additive : un `CHECK` l'exige toujours d'une société).
+  Le code reste unique parmi tous les payeurs.
+
+Le choix est fait avant l'émission : une facture libre ne part pas sans que
+son acheteur ait un compte. L'export lit le code du payeur, ou le compte
+commun pour un ponctuel qui l'a choisi.
+
+### 2.11 Le rapprochement d'un acheteur ponctuel (décidé par Hugo le 2026-12-11)
+
+Un acheteur ponctuel qui devient un compte client se **rattache** à ce
+compte. Rien n'est réécrit : ses factures sont figées.
+
+- Ses factures passées s'affichent sur la fiche du compte client et dans
+  « Mes factures » : ces lectures prennent aussi les pièces des ponctuels
+  rattachés.
+- Les factures suivantes sont émises au nom du compte client.
+- **Code à lui** : le code appartient au payeur ponctuel et ne bouge pas.
+  Si le compte client n'a pas encore de code, une table d'**alias**
+  `ledger_account_alias` (`payer_company_id` → `source_payer_id`) lui fait
+  utiliser celui du ponctuel : l'export lit le code du payeur, sinon celui de
+  son alias. Le cabinet garde un seul compte, avant et après. S'il a déjà un
+  code, les deux restent, et l'écran le dit.
+- **Clients divers** : le passé y reste, son lettrage est fait. Les factures
+  suivantes partent sur le code du client.
+- **Le rattachement est historisé** : table `one_off_buyer_link`
+  (`one_off_buyer_id`, `company_id`, `linked_at`, `unlinked_at`, auteur,
+  motif), faits `one_off_buyer.linked` / `one_off_buyer.unlinked` au journal,
+  sous un droit Finance. Détacher retire les pièces du ponctuel de la vue de
+  la société : c'est pourquoi le geste exige un motif. Un alias créé par le
+  rattachement ne se retire pas : le code a pu être exporté.
+- **Le mur de « Mes factures »** : une pièce de ponctuel porte l'id du
+  ponctuel dans `payerCompanyId` (§ 2.3). La lecture murée fait deux
+  lectures, jamais une jointure : le commerce lit les ponctuels rattachés à
+  la société de l'appelant (`company_id` = celle du `Principal`, dans le
+  `where`), puis demande au bloc les pièces de cette société **et** de ces
+  ponctuels. Un e2e prouve que la société A ne voit pas un ponctuel rattaché
+  à B.
+
+### 2.12 Ce que la contradiction du 2026-12-11 a changé
+
+- **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`
+  appelle `assertIssuedOrders` et `assertOrdersPretax` (`invoice.ts:91-94`,
+  `invoice-shape.ts:52-57`). F1 ajoute une fabrique `Invoice.issueStandalone`
+  sans bon : ni BT-13, ni bons de livraison ; l'adresse de livraison est
+  celle saisie.
+- **L'avoir d'une facture libre au virement** n'a pas de chemin :
+  `creditNoteVentilationOf` refuse une facture non acquittée
+  (`credit-note-request.ts`). F3 ajoute l'avoir d'une facture libre : un
+  montant TTC ventilé au prorata des bases de chaque taux, remises et frais
+  compris ; un avoir total reprend la pièce à l'identique.
+- **Ce qui est déjà bâti** sort de F1 : la ligne sans référence
+  (`itemReference` facultatif, `facturx-xml.ts`), et le type `InvoiceBuyer`
+  propre à la facture (`invoice.types.ts`). Les numéros de ligne cités aux
+  § 1 à § 2.6 datent du 2026-12-02 ; ceux des § 2.8 à § 2.12 ont été
+  vérifiés le 2026-12-11.
+
 ### 2.7 L'écran et l'API
 
 - Routes `POST /admin/accounting/manual-invoices` (émettre),
@@ -360,10 +549,13 @@ du mois.
 
 ## 5. Questions
 
-| #   | Question                                                                         | Qui     | Défaut du plan           |
-| --- | -------------------------------------------------------------------------------- | ------- | ------------------------ |
-| Q1  | Code Factur-X d'une facture **à payer** par carte                                | cabinet | `48`, sans prépaiement   |
-| Q2  | Factur-X ou PDF simple pour un particulier                                       | cabinet | Factur-X                 |
-| Q3  | Une facture offerte à 0 € : utile, ou un simple bon suffit ?                     | Hugo    | facture à 0 €            |
-| Q4  | ~~Échéance par défaut~~ — tranché le 2026-12-02 : réglage par entité (§ 2.6 ter) | Hugo    | —                        |
-| Q5  | Un acheteur ponctuel qui revient : proposer de le créer comme client ?           | Hugo    | non, saisi à chaque fois |
+| #   | Question                                                                                                        | Qui     | Défaut du plan           |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------- | ------------------------ |
+| Q1  | Code Factur-X d'une facture **à payer** par carte                                                               | cabinet | `48`, sans prépaiement   |
+| Q2  | Factur-X ou PDF simple pour un particulier                                                                      | cabinet | Factur-X                 |
+| Q3  | Une facture offerte à 0 € : utile, ou un simple bon suffit ?                                                    | Hugo    | facture à 0 €            |
+| Q4  | ~~Échéance par défaut~~ — tranché le 2026-12-02 : réglage par entité (§ 2.6 ter)                                | Hugo    | —                        |
+| Q5  | Un acheteur ponctuel qui revient : proposer de le créer comme client ?                                          | Hugo    | non, saisi à chaque fois |
+| Q6  | ~~Une activité, une application ?~~ — tranché le 2026-12-11 : des comptes de produit dans l'application (§ 2.8) | Hugo    | —                        |
+| Q7  | 🔴 Bloque F1 : l'entité a-t-elle opté pour la TVA sur les débits ? Sinon, TVA en attente au VE3                 | cabinet | à trancher               |
+| Q8  | Le code du compte « clients divers »                                                                            | Necoh   | à recevoir               |
