@@ -1,6 +1,6 @@
 # Livrer à heure précise
 
-> 🟦 **Bâti sur `dev` le 2026-12-11, non déployé.** Demandé par Hugo :
+> ✅ **En production depuis le 2026-12-11.** Demandé par Hugo :
 > « certains clients ont besoin d'une livraison à heure précise, exemple 7 h 00
 > pile ». Décisions de Hugo le même jour : **zéro marge**, un **troisième
 > mode** avec une ou plusieurs heures par jour, posé **par l'équipe

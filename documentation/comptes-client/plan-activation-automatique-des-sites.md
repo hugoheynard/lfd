@@ -1,6 +1,6 @@
 # Plan — l'activation automatique des sites portés par leur principal
 
-> 🟦 Bâti sur dev le 2026-12-10 (lots 1 à 5), non déployé. Demandé par Hugo à
+> ✅ En production depuis le 2026-12-10 (lots 1 à 5). Demandé par Hugo à
 > partir de deux commandes réelles (ORD-424, ORD-459).
 
 ## Partie 1 — l'explication simple
