@@ -879,6 +879,11 @@ model ProductionDisplaySettings {
   /// `shelf` (mode boutique, par rayon) ou `workstation` (mode prod, par
   /// poste) — CHECK en base. Ligne absente : `shelf`.
   grouping          String   @default("shelf")
+  /// L'ordre des produits dans une catégorie du dossier du jour : `quantity`
+  /// (le plus gros d'abord) ou `alphabetical` — CHECK en base.
+  dossierLineOrder  String   @default("quantity") @map("dossier_line_order")
+  /// Le dossier du jour porte-t-il ses pages « par tranche horaire » ?
+  dossierCalendar   Boolean  @default(true) @map("dossier_calendar")
   updatedAt         DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
   updatedByStaffId  String   @map("updated_by_staff_id")

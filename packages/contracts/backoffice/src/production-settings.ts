@@ -76,20 +76,41 @@ export interface ProductionDisplayView {
    * les fixtures ; le serveur l'émet toujours.
    */
   readonly grouping?: ProductionGrouping;
+  /**
+   * L'ordre des produits dans chaque catégorie du dossier du jour. Sans
+   * réglage enregistré : `quantity`. Facultatif dans le TYPE pour les
+   * fixtures ; le serveur l'émet toujours.
+   */
+  readonly dossierLineOrder?: DossierLineOrder;
+  /**
+   * Le dossier du jour porte ses pages « par tranche horaire ». Sans réglage
+   * enregistré : `true`. Facultatif dans le TYPE pour les fixtures ; le
+   * serveur l'émet toujours.
+   */
+  readonly dossierCalendar?: boolean;
 }
+
+/**
+ * L'ordre des produits dans une catégorie du dossier : la plus grosse
+ * quantité d'abord, ou l'alphabet.
+ */
+export const DOSSIER_LINE_ORDERS = ["quantity", "alphabetical"] as const;
+export type DossierLineOrder = (typeof DOSSIER_LINE_ORDERS)[number];
 
 /** Les deux rangements du fournil : par rayon de boutique, ou par poste. */
 export const PRODUCTION_GROUPINGS = ["shelf", "workstation"] as const;
 export type ProductionGrouping = (typeof PRODUCTION_GROUPINGS)[number];
 
 /**
- * `PUT /admin/production/settings/display` — la forme. `grouping` absent :
- * le rangement en vigueur ne change pas.
+ * `PUT /admin/production/settings/display` — la forme. Un champ
+ * facultatif absent : sa valeur en vigueur ne change pas.
  */
 export const productionDisplayPayloadSchema = z
   .object({
     showSubcategories: z.boolean(),
     grouping: z.enum(PRODUCTION_GROUPINGS).optional(),
+    dossierLineOrder: z.enum(DOSSIER_LINE_ORDERS).optional(),
+    dossierCalendar: z.boolean().optional(),
   })
   .strict();
 export type ProductionDisplayPayload = z.infer<typeof productionDisplayPayloadSchema>;

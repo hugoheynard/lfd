@@ -42,7 +42,12 @@ describe("GetProductionSettingsHandler", () => {
       automaticClose: null,
       closedDays: [],
       tranches: { mode: "computed", fixedTranches: [] },
-      display: { showSubcategories: false, grouping: "shelf" },
+      display: {
+        showSubcategories: false,
+        grouping: "shelf",
+        dossierLineOrder: "quantity",
+        dossierCalendar: true,
+      },
       dossierCopies: {
         cover: 1,
         recap: 1,
@@ -72,7 +77,12 @@ describe("GetProductionSettingsHandler", () => {
       automaticClose: { daysBefore: 1, time: "23:15" },
       closedDays: [TODAY, addDays(TODAY, 5)],
       tranches: { mode: "computed", fixedTranches: [] },
-      display: { showSubcategories: false, grouping: "shelf" },
+      display: {
+        showSubcategories: false,
+        grouping: "shelf",
+        dossierLineOrder: "quantity",
+        dossierCalendar: true,
+      },
       dossierCopies: {
         cover: 1,
         recap: 1,
@@ -92,6 +102,8 @@ describe("GetProductionSettingsHandler", () => {
 
     expect((await handler.execute()).display).toEqual({
       showSubcategories: true,
+      dossierLineOrder: "quantity",
+      dossierCalendar: true,
       grouping: "shelf",
     });
   });

@@ -29,7 +29,8 @@ export class ProductionDisplaySettingsController {
 
   /**
    * Afficher ou non les sous-catégories en intertitres, et ranger par rayon
-   * (mode boutique) ou par poste (mode prod). `grouping` absent : inchangé.
+   * (mode boutique) ou par poste (mode prod) ; l'ordre des produits et les
+   * pages « par tranche horaire » du dossier. Un champ absent : inchangé.
    */
   @Put("display")
   @Idempotent(
@@ -41,7 +42,10 @@ export class ProductionDisplaySettingsController {
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<SetProductionDisplayCommand, void>(
-      new SetProductionDisplayCommand(body.showSubcategories, staffUserId, body.grouping),
+      new SetProductionDisplayCommand(body.showSubcategories, staffUserId, body.grouping, {
+        lineOrder: body.dossierLineOrder,
+        calendar: body.dossierCalendar,
+      }),
     );
   }
 }

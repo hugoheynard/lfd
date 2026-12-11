@@ -91,6 +91,12 @@ export interface ProductionPrintOptionsView {
    * les fixtures ; le serveur l'émet toujours.
    */
   readonly defaultCopies?: Readonly<Record<ProductionDossierPart, number>>;
+  /**
+   * Les parties du dossier de la maison (Réglages › Production) : la fenêtre
+   * les coche à l'ouverture, et un tirage qui s'en écarte est un extrait.
+   * Facultatif dans le TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly defaultParts?: readonly ProductionDossierPart[];
 }
 
 /** Les commandes d'une impression provisoire : toutes, depuis le tirage `run`, ou cochées. */

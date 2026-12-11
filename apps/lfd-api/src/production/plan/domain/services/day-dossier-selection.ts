@@ -57,9 +57,12 @@ export const MAX_DOSSIER_COPIES = 5;
  * **Ce qu'on tire du dossier.** `groups` nomme des rayons ou des postes par
  * leur libellé — c'est la clé que la page « par tranche horaire » partage
  * avec son total ; `orders` nomme des commandes par leur identifiant.
+ * `parts` vaut `"house"` quand personne n'a choisi : ce sont alors les
+ * parties réglées pour la maison ({@link housePartsOf}). Les nommer toutes
+ * n'est pas la même chose : c'est demander aussi celles que la maison retire.
  */
 export interface DossierSelection {
-  readonly parts: ReadonlySet<DossierPart>;
+  readonly parts: ReadonlySet<DossierPart> | "house";
   readonly groups: ReadonlySet<string> | "all";
   readonly orders: ReadonlySet<string> | "all";
   /** Absent : les nombres par défaut. */
@@ -71,9 +74,24 @@ export function copiesOf(selection: DossierSelection, part: DossierPart): number
   return selection.copies?.[part] ?? DEFAULT_DOSSIER_COPIES[part];
 }
 
+const ALL_PARTS: ReadonlySet<DossierPart> = new Set(DOSSIER_PARTS);
+
+/** Les parties du dossier de la maison : sans les pages « par tranche horaire » si le réglage les retire. */
+export function housePartsOf(calendar: boolean): ReadonlySet<DossierPart> {
+  return calendar ? ALL_PARTS : new Set(DOSSIER_PARTS.filter((part) => part !== "calendar"));
+}
+
+/** Les parties de ce tirage : celles qu'il nomme, ou celles de la maison. */
+export function partsOf(
+  selection: DossierSelection,
+  houseParts: ReadonlySet<DossierPart> = ALL_PARTS,
+): ReadonlySet<DossierPart> {
+  return selection.parts === "house" ? houseParts : selection.parts;
+}
+
 /** Le dossier entier : le papier de l'arrêt, celui qu'on archive. */
 export const WHOLE_DOSSIER: DossierSelection = {
-  parts: new Set(DOSSIER_PARTS),
+  parts: "house",
   groups: "all",
   orders: "all",
 };
@@ -90,18 +108,22 @@ export function withHouseCopies(
 }
 
 /**
- * Vrai quand la sélection rend le dossier entier, aux nombres de la maison
- * (`house`) — et donc le papier archivable : un tirage à trois BL quand la
- * maison en dit deux n'est pas le papier rangé.
+ * Vrai quand la sélection rend le dossier entier, aux nombres (`house`) et
+ * aux parties (`houseParts`) de la maison — et donc le papier archivable : un
+ * tirage à trois BL quand la maison en dit deux, ou avec les pages par tranche
+ * horaire quand elle les retire, n'est pas le papier rangé.
  */
 export function isWholeDossier(
   selection: DossierSelection,
   house: Readonly<Record<DossierPart, number>> = DEFAULT_DOSSIER_COPIES,
+  houseParts: ReadonlySet<DossierPart> = ALL_PARTS,
 ): boolean {
+  const parts = partsOf(selection, houseParts);
   return (
     DOSSIER_PARTS.every(
       (part) =>
-        selection.parts.has(part) && (selection.copies?.[part] ?? house[part]) === house[part],
+        parts.has(part) === houseParts.has(part) &&
+        (!parts.has(part) || (selection.copies?.[part] ?? house[part]) === house[part]),
     ) &&
     selection.groups === "all" &&
     selection.orders === "all"

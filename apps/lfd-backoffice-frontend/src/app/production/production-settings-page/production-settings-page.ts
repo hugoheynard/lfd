@@ -23,6 +23,7 @@ import { parisToday } from '../../shared/paris-today';
 import { DossierRecipientsCard } from '../dossier-recipients-card/dossier-recipients-card';
 import { ProductionSettingsService } from '../production-settings.service';
 import { DossierCopiesCard } from '../dossier-copies-card/dossier-copies-card';
+import { DossierContentCard } from '../dossier-content-card/dossier-content-card';
 import { ProductionDisplayCard } from '../production-display-card/production-display-card';
 import { ProductionTranchesCard } from '../production-tranches-card/production-tranches-card';
 import { ResupplySwitchCard } from '../resupply-switch-card/resupply-switch-card';
@@ -87,6 +88,7 @@ export function automaticCloseLabel(close: ProductionAutomaticCloseView): string
     FoldIconComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    DossierContentCard,
     DossierCopiesCard,
     ProductionDisplayCard,
     ProductionTranchesCard,

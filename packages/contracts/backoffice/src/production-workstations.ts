@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CatalogFamilyView } from "@lfd/contracts";
 import { serviceDaySchema } from "./day-version.js";
 import {
+  type DossierLineOrder,
   PRODUCTION_GROUPINGS,
   PRODUCTION_TRACKING_LEVELS,
   type ProductionGrouping,
@@ -257,6 +258,12 @@ export interface ProductionGroupingView {
   /** Le mode du réglage, appliqué ici. */
   readonly mode: ProductionGrouping;
   readonly showSubcategories: boolean;
+  /**
+   * L'ordre des produits dans chaque groupe du dossier du jour — son aperçu à
+   * l'écran le suit, le prévisionnel non. Facultatif dans le TYPE pour les
+   * fixtures ; le serveur l'émet toujours.
+   */
+  readonly dossierLineOrder?: DossierLineOrder;
   /** `false` : les rayons n'ont pas pu être lus — tout est en « Rayon inconnu ». */
   readonly shelvesKnown: boolean;
   /** `false` : en mode prod, les postes n'ont pas pu être lus — rangé par rayon. */

@@ -23,6 +23,7 @@ import {
   type DossierSelection,
   WHOLE_DOSSIER,
   copiesOf,
+  partsOf,
   selectedRecap,
 } from "./day-dossier-selection.js";
 import {
@@ -122,7 +123,7 @@ export async function renderDayDossierPdf(
   extract: DossierExtract = WHOLE_EXTRACT,
 ): Promise<Buffer> {
   const { selection } = extract;
-  const { parts } = selection;
+  const parts = partsOf(selection);
   /** Les exemplaires d'une partie, 0 quand elle n'est pas cochée. */
   const copies = (part: DossierPart): number => (parts.has(part) ? copiesOf(selection, part) : 0);
   let overlays: readonly PdfOverlay[] = [];

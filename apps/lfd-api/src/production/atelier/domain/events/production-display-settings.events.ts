@@ -27,14 +27,12 @@ export class ProductionDisplaySettingsUpdatedEvent implements JournaledEvent {
       type: PRODUCTION_DISPLAY_SETTINGS_FACTS.updated,
       subjectType: "production_display_settings",
       subjectId: PRODUCTION_DISPLAY_SETTINGS_SUBJECT,
-      payload: {
-        showSubcategories: this.next.showSubcategories,
-        grouping: this.next.grouping,
-        previous: {
-          showSubcategories: this.previous.showSubcategories,
-          grouping: this.previous.grouping,
-        },
-      },
+      payload: { ...chargeOf(this.next), previous: chargeOf(this.previous) },
     };
   }
+}
+
+function chargeOf(state: ProductionDisplaySettingsState) {
+  const { showSubcategories, grouping, dossierLineOrder, dossierCalendar } = state;
+  return { showSubcategories, grouping, dossierLineOrder, dossierCalendar };
 }

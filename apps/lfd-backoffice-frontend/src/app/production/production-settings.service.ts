@@ -69,7 +69,7 @@ export class ProductionSettingsService {
     await firstValueFrom(this.http.put<void>(`${SETTINGS}/tranches`, payload));
   }
 
-  /** Le rangement du fournil : afficher ou non les sous-catégories (2026-10-30). */
+  /** Le rangement du fournil et le contenu du dossier ; un champ facultatif absent ne change pas. */
   async saveDisplay(payload: ProductionDisplayPayload): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${SETTINGS}/display`, payload));
   }

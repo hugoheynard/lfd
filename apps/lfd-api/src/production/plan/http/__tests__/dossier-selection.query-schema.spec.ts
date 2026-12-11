@@ -2,13 +2,12 @@ import {
   dossierSelectionOf,
   dossierSelectionQuerySchema,
 } from "../dossier-selection.query-schema.js";
-import { DOSSIER_PARTS } from "../../domain/services/day-dossier-selection.js";
 
 /** La forme de `?parts=&groups=&orders=` sur le dossier du jour. */
 describe("dossierSelectionQuerySchema", () => {
-  it("sans paramètre, rend le dossier entier", () => {
+  it("sans paramètre, rend le dossier entier, aux parties de la maison", () => {
     const selection = dossierSelectionOf(dossierSelectionQuerySchema.parse({}));
-    expect([...selection.parts]).toEqual([...DOSSIER_PARTS]);
+    expect(selection.parts).toBe("house");
     expect(selection.groups).toBe("all");
     expect(selection.orders).toBe("all");
   });
@@ -17,7 +16,7 @@ describe("dossierSelectionQuerySchema", () => {
     const selection = dossierSelectionOf(
       dossierSelectionQuerySchema.parse({ parts: "orders, deliveryNotes", orders: ["a", "b,c"] }),
     );
-    expect([...selection.parts]).toEqual(["orders", "deliveryNotes"]);
+    expect(selection.parts).toEqual(new Set(["orders", "deliveryNotes"]));
     expect(selection.orders).toEqual(new Set(["a", "b", "c"]));
   });
 

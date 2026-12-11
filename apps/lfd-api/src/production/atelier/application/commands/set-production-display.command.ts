@@ -1,8 +1,15 @@
-import type { ProductionGrouping } from "@lfd/backoffice-contracts";
+import type { DossierLineOrder, ProductionGrouping } from "@lfd/backoffice-contracts";
+
+/** Ce qui règle le dossier du jour ; un champ absent ne change pas. */
+export interface DossierContentInput {
+  readonly lineOrder?: DossierLineOrder | undefined;
+  readonly calendar?: boolean | undefined;
+}
 
 /**
  * Poser le rangement du fournil (Réglages › Production, 2026-10-30) — afficher
- * ou non les sous-catégories, et ranger par rayon ou par poste. Acte
+ * ou non les sous-catégories, ranger par rayon ou par poste, et régler le
+ * contenu du dossier du jour. Acte
  * **staff** : l'auteur est figé dans la ligne.
  */
 export class SetProductionDisplayCommand {
@@ -11,5 +18,6 @@ export class SetProductionDisplayCommand {
     readonly staffUserId: string,
     /** `undefined` : le rangement en vigueur ne change pas. */
     readonly grouping?: ProductionGrouping,
+    readonly dossier: DossierContentInput = {},
   ) {}
 }

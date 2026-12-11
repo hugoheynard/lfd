@@ -26,6 +26,7 @@ import {
 import type { WorkstationOfProducts } from "../../../../workstations/index.js";
 import { FixedTrancheReading } from "../../__tests__/tranche-reading-doubles.js";
 import { GroupingSourceReading } from "../../../../workstations/index.js";
+import { DOSSIER_PARTS, WHOLE_DOSSIER } from "../../../domain/services/day-dossier-selection.js";
 import { ProductionPaperRenderer } from "../production-paper.service.js";
 
 /**
@@ -59,6 +60,7 @@ function renderer(
   grouping: "shelf" | "workstation",
   workstations: WorkstationOfProducts,
   tranches = new FixedTrancheReading(),
+  dossierCalendar = true,
 ) {
   const shelves = new FixedProductionArticles([UNSOLD_CROISSANT]);
   const papers = new ProductionPaperRenderer(
@@ -68,7 +70,7 @@ function renderer(
     new FixedPaperLogo(),
     FixedPlannedDeliveryNotes.forEveryOrder(),
     new InMemoryDisplaySettings(
-      ProductionDisplaySettings.of({ showSubcategories: false, grouping }),
+      ProductionDisplaySettings.of({ showSubcategories: false, grouping, dossierCalendar }),
     ).reader(),
     tranches,
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
@@ -169,5 +171,34 @@ describe("ProductionPaperRenderer — le dossier selon le mode", () => {
     expect(logs.warnings).toEqual([
       expect.stringContaining("(incomplet : 1 bon(s) de livraison pas encore né(s))"),
     ]);
+  });
+
+  describe("sans les pages « par tranche horaire »", () => {
+    const withoutCalendar = (tranches = new FixedTrancheReading()) =>
+      renderer("shelf", new UnreadWorkstationOfProducts(), tranches, false).papers;
+
+    it("le dossier de la maison ne les porte pas, et reste archivable", async () => {
+      const paper = await withoutCalendar().dossierOf(theDay());
+
+      expect(pdfPages(paper.bytes).join("")).not.toContain("par tranche horaire");
+      expect(paper.archivable).toBe(true);
+    });
+
+    it("des tranches illisibles ne retiennent pas un dossier qui n'en a pas besoin", async () => {
+      const paper = await withoutCalendar(new FixedTrancheReading(null)).dossierOf(theDay());
+
+      expect(paper.archivable).toBe(true);
+      expect(logs.warnings).toEqual([]);
+    });
+
+    it("les redemander pour un tirage les imprime, sans ranger ce papier", async () => {
+      const paper = await withoutCalendar().dossierOf(theDay(), {
+        ...WHOLE_DOSSIER,
+        parts: new Set(DOSSIER_PARTS),
+      });
+
+      expect(pdfPages(paper.bytes).join("")).toContain("par tranche horaire");
+      expect(paper.archivable).toBe(false);
+    });
   });
 });

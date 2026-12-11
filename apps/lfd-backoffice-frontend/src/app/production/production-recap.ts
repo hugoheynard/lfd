@@ -74,9 +74,10 @@ interface Tally {
 /**
  * Agrège les lignes d'un lot, groupées par le rangement servi.
  *
- * Les groupes sortent dans l'ordre du serveur. À l'intérieur d'un groupe, la
- * **quantité décroissante** — c'est par le plus gros que le fournil commence.
- * À quantité égale, par nom, pour que deux tirages rendent la même feuille.
+ * Les groupes sortent dans l'ordre du serveur. À l'intérieur d'un groupe,
+ * l'ordre réglé pour le dossier, le même que sur le papier (`day-dossier.ts`) :
+ * la **quantité décroissante** — c'est par le plus gros que le fournil
+ * commence ; à quantité égale, par nom —, ou l'**alphabet**.
  */
 export function productionRecap(
   sheets: readonly AtelierSheet[],
@@ -89,9 +90,8 @@ export function productionRecap(
   resupplies: readonly ProductionDayResupply[] = [],
 ): readonly ProductionRecapGroup[] {
   const tallied = talliesOf(sheets, resupplies);
-  const biggestFirst = (a: ProductionRecapLine, b: ProductionRecapLine): number =>
-    recapPieces(b) - recapPieces(a) || a.productName.localeCompare(b.productName, 'fr');
-  return servedGroups(tallied, grouping, biggestFirst).map((group) => ({
+  const compare = grouping?.dossierLineOrder === 'alphabetical' ? alphabetical : biggestFirst;
+  return servedGroups(tallied, grouping, compare).map((group) => ({
     key: group.key,
     label: group.title,
     quantity: group.lines.reduce((sum, line) => sum + recapPieces(line), 0),
@@ -100,6 +100,15 @@ export function productionRecap(
     intertitles: group.intertitles,
     roles: group.roles,
   }));
+}
+
+function biggestFirst(a: ProductionRecapLine, b: ProductionRecapLine): number {
+  return recapPieces(b) - recapPieces(a) || a.productName.localeCompare(b.productName, 'fr');
+}
+
+/** Par nom ; le SKU départage deux noms égaux, comme sur le papier. */
+function alphabetical(a: ProductionRecapLine, b: ProductionRecapLine): number {
+  return a.productName.localeCompare(b.productName, 'fr') || (a.sku < b.sku ? -1 : 1);
 }
 
 /** Les SKU qu'un lot et ses réassorts font afficher — ceux qu'on fait ranger. */

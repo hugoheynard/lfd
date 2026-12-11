@@ -8,7 +8,7 @@ import { ProductionPaperArchive, type ProductionPaper } from "../../../shared/pr
 import { ProductionPaperRenderer, dayDossierSlotOf } from "../services/production-paper.service.js";
 import { closedSnapshotOf } from "../services/production-paper-slots.js";
 import { DossierDeliveryNotesPendingError } from "../../domain/errors/dossier-delivery-notes-errors.js";
-import { isWholeDossier } from "../../domain/services/day-dossier-selection.js";
+import { partsOf } from "../../domain/services/day-dossier-selection.js";
 import { GetDayDossierPdfQuery } from "./get-day-dossier-pdf.query.js";
 
 /**
@@ -44,7 +44,7 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
   async execute(query: GetDayDossierPdfQuery): Promise<ProductionPaper> {
     const day = await this.days.load(ServiceDay.of(query.serviceDay));
     const slot = dayDossierSlotOf(day);
-    if (isWholeDossier(query.selection, await this.renderer.houseCopies())) {
+    if (await this.renderer.isHouseDossier(query.selection)) {
       return this.archive.storedOr(slot, async () => {
         await this.ensureNotesBorn(day);
         return this.renderer.dossierOf(day);
@@ -52,7 +52,7 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
     }
     // Tiré d'abord : une sélection fausse est refusée pour ce qu'elle est.
     const { bytes } = await this.renderer.dossierOf(day, query.selection);
-    if (query.selection.parts.has("deliveryNotes")) {
+    if (partsOf(query.selection).has("deliveryNotes")) {
       await this.ensureNotesBorn(day);
     }
     return { bytes, fileName: slot.fileName.replace(/\.pdf$/u, "-extrait.pdf") };

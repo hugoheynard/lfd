@@ -2,6 +2,7 @@ import {
   MAX_DOSSIER_COPIES,
   type ProductionDossierCopyCounts,
   type ProductionDossierPart,
+  type ProductionPrintOptionsView,
 } from '@lfd/backoffice-contracts';
 
 /** Les parties du dossier, dans l'ordre du papier, et leur nom à l'écran. */
@@ -18,6 +19,24 @@ export const DOSSIER_PART_LABELS: readonly {
   { part: 'functionSheets', label: 'Fiches de fonction' },
   { part: 'crates', label: 'Récupération de contenant' },
 ];
+
+const ALL_PARTS: readonly ProductionDossierPart[] = DOSSIER_PART_LABELS.map(({ part }) => part);
+
+/** Les parties que la journée peut imprimer, dans l'ordre du papier : sans fiche de fonction, pas sa partie. */
+export function availableParts(hasFunctionSheets: boolean): readonly ProductionDossierPart[] {
+  return hasFunctionSheets ? ALL_PARTS : ALL_PARTS.filter((part) => part !== 'functionSheets');
+}
+
+/**
+ * Les parties réglées pour la maison, parmi celles que la journée peut
+ * imprimer. Un serveur qui ne sert pas encore ce réglage les tire toutes.
+ */
+export function housePartsOf(
+  options: Pick<ProductionPrintOptionsView, 'defaultParts' | 'functionSheets'>,
+): readonly ProductionDossierPart[] {
+  const house = options.defaultParts ?? ALL_PARTS;
+  return availableParts(options.functionSheets.length > 0).filter((part) => house.includes(part));
+}
 
 /**
  * Les exemplaires d'un serveur qui ne sert pas encore le réglage de la

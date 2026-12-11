@@ -132,4 +132,49 @@ describe("SetProductionDisplayHandler", () => {
     expect(settings.posed?.grouping).toBe("workstation");
     expect(settings.posed?.showSubcategories).toBe(true);
   });
+
+  it("règle l'ordre et les pages du dossier sans toucher au reste, et journalise l'avant et l'après", async () => {
+    const { handler, settings, events } = subject(
+      ProductionDisplaySettings.of({ showSubcategories: true, grouping: "workstation" }),
+    );
+
+    await handler.execute(
+      new SetProductionDisplayCommand(true, "staff-1", undefined, {
+        lineOrder: "alphabetical",
+        calendar: false,
+      }),
+    );
+
+    expect(settings.posed).toMatchObject({
+      showSubcategories: true,
+      grouping: "workstation",
+      dossierLineOrder: "alphabetical",
+      dossierCalendar: false,
+    });
+    expect(events.traced[0]?.journalFact()).toMatchObject({
+      payload: {
+        dossierLineOrder: "alphabetical",
+        dossierCalendar: false,
+        previous: { dossierLineOrder: "quantity", dossierCalendar: true },
+      },
+    });
+  });
+
+  it("un écran qui n'envoie pas le contenu du dossier garde celui en vigueur", async () => {
+    const { handler, settings } = subject(
+      ProductionDisplaySettings.of({
+        showSubcategories: false,
+        grouping: "shelf",
+        dossierLineOrder: "alphabetical",
+        dossierCalendar: false,
+      }),
+    );
+
+    await handler.execute(new SetProductionDisplayCommand(true, "staff-1"));
+
+    expect(settings.posed).toMatchObject({
+      dossierLineOrder: "alphabetical",
+      dossierCalendar: false,
+    });
+  });
 });

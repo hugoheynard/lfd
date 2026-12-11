@@ -173,6 +173,35 @@ describe('le rangement du fournil (production_display_settings.updated)', () => 
   });
 });
 
+describe('le contenu du dossier (production_display_settings.updated)', () => {
+  const base = { showSubcategories: false, grouping: 'shelf' };
+
+  it('dit l’ordre alphabétique, sans parler des sous-catégories', () => {
+    const sorted = fact('production_display_settings.updated', {
+      ...base,
+      dossierLineOrder: 'alphabetical',
+      dossierCalendar: true,
+      previous: { ...base, dossierLineOrder: 'quantity', dossierCalendar: true },
+    });
+    expect(sentence(sorted)).toBe(
+      'Colette Martin a classé les produits du dossier par ordre alphabétique',
+    );
+    expect(renderFact(sorted).detail).toEqual([]);
+  });
+
+  it('dit les pages par tranche horaire retirées', () => {
+    const removed = fact('production_display_settings.updated', {
+      ...base,
+      dossierLineOrder: 'quantity',
+      dossierCalendar: false,
+      previous: { ...base, dossierLineOrder: 'quantity', dossierCalendar: true },
+    });
+    expect(sentence(removed)).toBe(
+      'Colette Martin a retiré du dossier les pages par tranche horaire',
+    );
+  });
+});
+
 describe('le suivi du fournil (production_tracking_settings.updated)', () => {
   it('dit le niveau et la marge, avant et après', () => {
     const changed = fact('production_tracking_settings.updated', {

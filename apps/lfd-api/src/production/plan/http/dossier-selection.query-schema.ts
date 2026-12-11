@@ -23,7 +23,8 @@ import {
  *   (`?copies=deliveryNotes:3,orders:2`) ; une partie absente garde son
  *   nombre par défaut.
  *
- * Un paramètre absent vaut « tout » ; présent mais vide, il est refusé — une
+ * Un paramètre absent vaut « tout » (`parts` : les parties réglées pour la
+ * maison) ; présent mais vide, il est refusé — une
  * fenêtre qui n'a rien coché n'a rien à imprimer.
  */
 const listed = z
@@ -83,10 +84,10 @@ export const dossierSelectionQuerySchema = z.object({
 
 export type DossierSelectionQuery = z.infer<typeof dossierSelectionQuerySchema>;
 
-/** La sélection du domaine : un paramètre absent vaut « tout ». */
+/** La sélection du domaine : un paramètre absent vaut « tout », et `parts` absent, les parties de la maison. */
 export function dossierSelectionOf(query: DossierSelectionQuery): DossierSelection {
   return {
-    parts: new Set<DossierPart>(query.parts ?? DOSSIER_PARTS),
+    parts: query.parts === undefined ? "house" : new Set<DossierPart>(query.parts),
     groups: query.groups === undefined ? "all" : new Set(query.groups),
     orders: query.orders === undefined ? "all" : new Set(query.orders),
     ...(query.copies === undefined ? {} : { copies: query.copies }),

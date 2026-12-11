@@ -78,4 +78,11 @@ describe('DossierWhole', () => {
     await whole.pdf('2026-11-29');
     expect(calls.drawn[0]?.parts).toContain('functionSheets');
   });
+
+  it('suit les parties de la maison : sans les pages par tranche horaire retirées au réglage', async () => {
+    const { whole, calls } = setup({ arrested: false, defaultParts: ['cover', 'recap', 'orders'] });
+
+    await whole.pdf('2026-11-29');
+    expect(calls.drawn[0]?.parts).toEqual(['cover', 'recap', 'orders']);
+  });
 });

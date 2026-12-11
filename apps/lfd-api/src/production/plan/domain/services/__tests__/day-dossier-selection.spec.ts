@@ -6,6 +6,9 @@ import { dayDossierOf } from "../day-dossier.js";
 import { dossierCalendarOf } from "../day-dossier-calendar.js";
 import { type DossierExtract, renderDayDossierPdf } from "../day-dossier-pdf.js";
 import {
+  DOSSIER_PARTS,
+  housePartsOf,
+  partsOf,
   type DossierPart,
   type DossierSelection,
   WHOLE_DOSSIER,
@@ -117,6 +120,18 @@ describe("la sélection d'un tirage du dossier", () => {
     expect(isWholeDossier(WHOLE_DOSSIER, house)).toBe(true);
     expect(isWholeDossier(selection({ copies: { deliveryNotes: 3 } }), house)).toBe(true);
     expect(isWholeDossier(selection({ copies: { deliveryNotes: 2 } }), house)).toBe(false);
+  });
+
+  it("se juge aux parties de la maison : pages par tranche retirées, les redemander est un extrait", () => {
+    const without = housePartsOf(false);
+    expect(partsOf(WHOLE_DOSSIER, without).has("calendar")).toBe(false);
+    expect(isWholeDossier(WHOLE_DOSSIER, DEFAULT_DOSSIER_COPIES, without)).toBe(true);
+    expect(isWholeDossier(selection({ parts: without }), DEFAULT_DOSSIER_COPIES, without)).toBe(
+      true,
+    );
+    expect(
+      isWholeDossier(selection({ parts: new Set(DOSSIER_PARTS) }), DEFAULT_DOSSIER_COPIES, without),
+    ).toBe(false);
   });
 
   it("complète le tirage par les nombres de la maison, le choix du tirage l'emporte", () => {

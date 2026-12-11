@@ -1,5 +1,9 @@
 import { type CatalogFamilyView } from "@lfd/contracts";
-import { type WorkshopLineRole, resupplyTitleOf } from "@lfd/backoffice-contracts";
+import {
+  type DossierLineOrder,
+  type WorkshopLineRole,
+  resupplyTitleOf,
+} from "@lfd/backoffice-contracts";
 import type { SaleUnit } from "@lfd/money";
 
 import type {
@@ -22,7 +26,8 @@ import {
  * C'est le même papier que l'impression de l'écran
  * (`lfd-backoffice-frontend/…/previsionnel/dossier-du-jour/`, recopié le
  * 2026-10-06 de `production-recap.ts`) : mêmes rayons dans l'ordre du
- * référentiel, le plus gros d'abord dans un rayon, à quantité égale par nom.
+ * référentiel, et dans un rayon l'ordre du réglage ({@link DossierLineOrder}) :
+ * le plus gros d'abord, à quantité égale par nom, ou l'alphabet.
  * Une différence, voulue : il se lit dans ce que la journée a **figé**, pas
  * dans le lot vivant du commerce — le papier envoyé à l'arrêt doit dire ce
  * qu'on a arrêté.
@@ -137,9 +142,11 @@ export function dayDossierFrom(
   source: GroupingSource,
   resupplies: readonly ProductionResupplySnapshot[] = [],
   showSubcategories = false,
+  lineOrder: DossierLineOrder = "quantity",
 ): DayDossier {
   const tallies = talliesOf(orders, resupplies);
-  const recap = recapOf(tallies, source, showSubcategories);
+  const compare = LINE_ORDERS[lineOrder];
+  const recap = recapOf(tallies, source, showSubcategories, compare);
   return {
     recap,
     sheets: [...orders].sort((left, right) => compareCodes(left.reference, right.reference)),
@@ -207,6 +214,7 @@ function recapOf(
   lines: readonly DossierRecapLine[],
   source: GroupingSource,
   showSubcategories: boolean,
+  compare: LineCompare,
 ): readonly DossierRecapGroup[] {
   const groups = groupingOf(lines, (line) => line.sku, source);
   const stations = new Map<string, number>();
@@ -216,7 +224,7 @@ function recapOf(
     }
   }
   return groups.map((group) => ({
-    ...recapGroupOf(group, showSubcategories),
+    ...recapGroupOf(group, showSubcategories, compare),
     roles: new Map([...group.roles].filter(([sku]) => (stations.get(sku) ?? 0) > 1)),
   }));
 }
@@ -225,19 +233,20 @@ function recapOf(
 function recapGroupOf(
   group: ProductionGroup<DossierRecapLine>,
   showSubcategories: boolean,
+  compare: LineCompare,
 ): Omit<DossierRecapGroup, "roles"> {
   if (!showSubcategories || group.kind === "off_catalog") {
-    return groupOf(group.title, group.lines);
+    return groupOf(group.title, [...group.lines].sort(compare));
   }
-  const ordered = sectionOrdered(group.sections, biggestFirst);
+  const ordered = sectionOrdered(group.sections, compare);
   const intertitles = new Map<string, string>();
   for (const section of group.sections) {
-    const first = [...section.items].sort(biggestFirst)[0];
+    const first = [...section.items].sort(compare)[0];
     if (section.family !== null && first !== undefined) {
       intertitles.set(first.sku, section.family.name);
     }
   }
-  return { ...groupOf(group.title, ordered, false), intertitles };
+  return { ...groupOf(group.title, ordered), intertitles };
 }
 
 /**
@@ -252,13 +261,26 @@ function biggestFirst(left: DossierRecapLine, right: DossierRecapLine): number {
   );
 }
 
-/** Une fiche de poste ; `sort: false` garde l'ordre déjà rangé par sous-catégorie. */
+/** Par nom, accents et casse du français ; le SKU départage deux noms égaux. */
+function alphabetical(left: DossierRecapLine, right: DossierRecapLine): number {
+  return (
+    left.productName.localeCompare(right.productName, "fr") || compareCodes(left.sku, right.sku)
+  );
+}
+
+type LineCompare = (left: DossierRecapLine, right: DossierRecapLine) => number;
+
+/** L'ordre d'un rayon, ou d'une sous-catégorie quand elles s'affichent. */
+const LINE_ORDERS: Readonly<Record<DossierLineOrder, LineCompare>> = {
+  quantity: biggestFirst,
+  alphabetical,
+};
+
+/** Une fiche de poste ; `sorted` est déjà dans l'ordre du papier. */
 function groupOf(
   label: string,
-  lines: readonly DossierRecapLine[],
-  sort = true,
+  sorted: readonly DossierRecapLine[],
 ): Omit<DossierRecapGroup, "roles"> {
-  const sorted = sort ? [...lines].sort(biggestFirst) : lines;
   return {
     label,
     quantity: sorted.reduce((sum, line) => sum + recapPieces(line), 0),

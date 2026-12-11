@@ -550,3 +550,44 @@ describe('DossierPrintDialog — les exemplaires de la maison', () => {
     expect(api.frozen[0]).toEqual({ copies: { deliveryNotes: 2 } });
   });
 });
+
+describe('DossierPrintDialog — les pages par tranche horaire retirées au réglage', () => {
+  const arrested: ProductionPrintOptionsView = {
+    ...OPEN_DAY,
+    arrested: true,
+    prints: [],
+    changedSinceLast: false,
+    defaultParts: ['cover', 'recap', 'orders', 'deliveryNotes', 'resupplies', 'crates'],
+  };
+
+  it('s’ouvre décochées, et « Imprimer » sans rien toucher rend le dossier archivé', async () => {
+    const api = new FakeApi();
+    api.views = [arrested];
+    const dialog = await render(api);
+
+    expect(checkbox(dialog.el(), 'Calendriers').checked).toBe(false);
+    dialog.printButton().click();
+    await dialog.settle();
+    expect(api.frozen).toEqual([{}]);
+  });
+
+  it('se recochent pour un tirage : les parties partent alors nommées', async () => {
+    const api = new FakeApi();
+    api.views = [arrested];
+    const dialog = await render(api);
+
+    checkbox(dialog.el(), 'Calendriers').click();
+    await dialog.settle();
+    dialog.printButton().click();
+    await dialog.settle();
+    expect(api.frozen[0]?.parts).toEqual([
+      'cover',
+      'recap',
+      'calendar',
+      'orders',
+      'deliveryNotes',
+      'resupplies',
+      'crates',
+    ]);
+  });
+});

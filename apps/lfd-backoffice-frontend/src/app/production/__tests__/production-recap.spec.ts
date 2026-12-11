@@ -66,6 +66,24 @@ const CATALOGUE: readonly CatalogItemView[] = [
 ];
 
 describe('le récapitulatif de production', () => {
+  it('suit l’ordre réglé pour le dossier : l’alphabet dans chaque rayon, accents compris', () => {
+    const sheets = [
+      sheet('C-1', [
+        ['PAC', 'Pain au chocolat', 90],
+        ['CRO', 'Éclair', 5],
+      ]),
+    ];
+    const grouping = shelfGrouping(recapSkus(sheets, []), CATALOGUE);
+    const names = (view: typeof grouping) =>
+      servedRecap(sheets, view)[0]?.lines.map((line) => line.productName);
+
+    expect(names(grouping)).toEqual(['Pain au chocolat', 'Éclair']);
+    expect(names({ ...grouping, dossierLineOrder: 'alphabetical' })).toEqual([
+      'Éclair',
+      'Pain au chocolat',
+    ]);
+  });
+
   it('additionne un même produit à travers les commandes', () => {
     const recap = productionRecap(
       [sheet('C-1', [['CRO', 'Croissant', 40]]), sheet('C-2', [['CRO', 'Croissant', 200]])],

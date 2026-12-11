@@ -120,6 +120,8 @@
           (saved)="retry()"
         />
 
+        <app-dossier-content-card [display]="display()" [canWrite]="canWrite()" (saved)="retry()" />
+
         @if (dossierCopies(); as copies) {
           <app-dossier-copies-card [copies]="copies" [canWrite]="canWrite()" (saved)="retry()" />
         }

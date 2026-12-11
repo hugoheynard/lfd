@@ -24,6 +24,8 @@ import { freshIntent, INTENT_KEY } from "./intent-key.js";
 const SETTINGS = "/admin/production/settings";
 const DISPLAY = `${SETTINGS}/display`;
 const DAY = serviceDay();
+/** Le contenu du dossier que personne n'a réglé. */
+const DOSSIER = { dossierLineOrder: "quantity", dossierCalendar: true };
 
 const stubAdminVerifier = {
   verify: (token: string): Promise<{ subject: string; scopes: string[] }> =>
@@ -60,14 +62,22 @@ async function forecast(): Promise<ProductionForecastView> {
 
 describe("Réglages › Production › Rangement des fiches", () => {
   it("sans réglage : les sous-catégories ne s'affichent pas, au réglage comme au prévisionnel", async () => {
-    expect((await settings()).display).toEqual({ showSubcategories: false, grouping: "shelf" });
+    expect((await settings()).display).toEqual({
+      ...DOSSIER,
+      showSubcategories: false,
+      grouping: "shelf",
+    });
     expect((await forecast()).showSubcategories).toBe(false);
   });
 
   it("affiche les sous-catégories, fige l'auteur et journalise dans la même transaction", async () => {
     await staff().put(DISPLAY).send({ showSubcategories: true }).expect(204);
 
-    expect((await settings()).display).toEqual({ showSubcategories: true, grouping: "shelf" });
+    expect((await settings()).display).toEqual({
+      ...DOSSIER,
+      showSubcategories: true,
+      grouping: "shelf",
+    });
     expect((await forecast()).showSubcategories).toBe(true);
     const row = await ctx.prisma.productionDisplaySettings.findUniqueOrThrow({
       where: { key: "house" },
@@ -78,9 +88,10 @@ describe("Réglages › Production › Rangement des fiches", () => {
     });
     expect(facts.map((fact) => fact.payload)).toEqual([
       {
+        ...DOSSIER,
         showSubcategories: true,
         grouping: "shelf",
-        previous: { showSubcategories: false, grouping: "shelf" },
+        previous: { ...DOSSIER, showSubcategories: false, grouping: "shelf" },
       },
     ]);
   });
@@ -121,6 +132,7 @@ describe("Réglages › Production › Rangement des fiches", () => {
       .expect(204);
 
     expect((await settings()).display).toEqual({
+      ...DOSSIER,
       showSubcategories: false,
       grouping: "workstation",
     });
@@ -130,5 +142,38 @@ describe("Réglages › Production › Rangement des fiches", () => {
     await staff().put(DISPLAY).send({ showSubcategories: false, grouping: "family" }).expect(400);
 
     expect(await ctx.prisma.productionDisplaySettings.count()).toBe(0);
+  });
+
+  it("règle le contenu du dossier, et le garde quand un autre réglage est posé", async () => {
+    const content = { dossierLineOrder: "alphabetical", dossierCalendar: false };
+    await staff()
+      .put(DISPLAY)
+      .send({ showSubcategories: false, ...content })
+      .expect(204);
+    await staff().put(DISPLAY).send({ showSubcategories: true }).expect(204);
+
+    expect((await settings()).display).toEqual({
+      ...content,
+      showSubcategories: true,
+      grouping: "shelf",
+    });
+  });
+
+  it("refuse un ordre inconnu : en 400 à la route, par la contrainte en base", async () => {
+    await staff()
+      .put(DISPLAY)
+      .send({ showSubcategories: false, dossierLineOrder: "price" })
+      .expect(400);
+
+    await expect(
+      ctx.prisma.productionDisplaySettings.create({
+        data: {
+          key: "house",
+          dossierLineOrder: "price",
+          updatedAt: new Date(),
+          updatedByStaffId: E2E_STAFF_ID,
+        },
+      }),
+    ).rejects.toThrow(/production_display_settings_dossier_line_order/u);
   });
 });

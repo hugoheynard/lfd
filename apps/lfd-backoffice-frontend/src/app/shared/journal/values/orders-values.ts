@@ -295,6 +295,12 @@ export const PRODUCTION_GROUPING = domain('rangement du fournil', {
   workstation: 'Par poste (mode prod)',
 });
 
+/** L'ordre des produits du dossier du jour (`production_display_settings.updated`). */
+export const DOSSIER_LINE_ORDER = domain('ordre des produits du dossier', {
+  quantity: 'Par quantité',
+  alphabetical: 'Alphabétique',
+});
+
 /**
  * Le niveau de suivi du fournil ou d'un poste (`production_tracking_settings.updated`,
  * `production_workstation.tracking_level_set`).
@@ -416,6 +422,7 @@ export const ORDERS_VALUES: ValueFamily = {
     CONTAINER_NATURE,
     PRODUCTION_CLOSE_MODE,
     PRODUCTION_GROUPING,
+    DOSSIER_LINE_ORDER,
     PRODUCTION_TRACKING_LEVEL,
     PRODUCTION_TRANCHE_MODE,
     DOSSIER_RECIPIENT_KIND,

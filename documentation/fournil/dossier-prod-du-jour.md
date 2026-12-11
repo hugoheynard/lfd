@@ -87,6 +87,28 @@ rangé (`?copies=deliveryNotes:3,orders:2`, ou `copies` dans le corps d'une
 impression provisoire). Un dossier déjà rangé garde les nombres de son
 premier tirage, comme ses rayons.
 
+**Le contenu se règle pour la maison** (décidé par Hugo le 2026-12-11).
+Réglages › Production › « Contenu du dossier » porte deux cases :
+
+- **« Classer les produits par ordre alphabétique »** — dans chaque catégorie
+  (ou poste), et dans chaque sous-catégorie quand elles s'affichent. Décochée
+  (par défaut) : la plus grosse quantité d'abord. L'ordre vaut pour les totaux,
+  leur calendrier et l'aperçu à l'écran ; ni le prévisionnel, ni la fiche
+  d'atelier, ni les lignes d'un bon de commande ne le suivent.
+- **« Inclure les pages « par tranche horaire » »** — cochée par défaut.
+  Décochée, le dossier rangé à l'arrêt, celui de l'e-mail et l'impression
+  directe partent sans ces pages ; la fenêtre d'impression s'ouvre avec
+  « Calendriers » décoché, et le recocher les sort pour ce tirage seulement
+  (un extrait, jamais rangé).
+
+Comme les exemplaires, ces réglages ne changent pas un dossier déjà rangé.
+Ils vivent sur la ligne du rangement du fournil
+(`production_display_settings.dossier_line_order` et `dossier_calendar`,
+`PUT admin/production/settings/display`). Un tirage sans `?parts=` prend les
+parties de la maison (`housePartsOf`, `day-dossier-selection.ts`) ; les nommer
+toutes demande aussi celles que le réglage retire. La simulation du catalogue
+ne lit pas ces deux réglages.
+
 ```mermaid
 flowchart LR
   F[Fenêtre d'impression] --> Q{Plan arrêté ?}
@@ -107,7 +129,7 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    lot compté, les commandes par acheminement, les rayons et leur total, les
    réassorts. Rien que les pages suivantes ne détaillent.
 2. **Un rayon par page** — « Viennoiseries — total à produire ».
-   **Suivi de son calendrier** — « Viennoiseries — par tranche horaire »,
+   **Suivi de son calendrier**, sauf réglage contraire — « Viennoiseries — par tranche horaire »,
    **tournée d'un quart de tour sur une feuille A4 portrait** : une vraie page
    paysage au milieu du dossier ferait poser la question du sens à
    l'impression (décidé par Hugo le 2026-11-02) ; on la lit en tournant la
@@ -125,7 +147,8 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    que la fiche : `trancheThresholdsBySku`), le reste
    en « Sans heure » — la somme d'une ligne est toujours le total. Des
    échéances qui dépassent le total ne répartissent rien, et la ligne le dit.
-   Tranches illisibles : le dossier part sans calendrier, **non archivé**.
+   Tranches illisibles : le dossier part sans calendrier, **non archivé** —
+   sauf si le réglage retire ces pages : elles ne sont alors pas lues.
 3. **Une fiche par commande** — « ORD-… — Fiche de commande ». L'acheminement
    s'écrit « Retrait <site> · pro / particulier » ou « Livraison · … », derrière
    le carré de la couleur de la commande (`OrderPrintColorsReader`).
@@ -203,7 +226,7 @@ Les tableaux ci-dessous décrivent ce que chaque page dit.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | « Lot pour le mercredi 7 octobre 2026 » (le jour de retrait/livraison), « N commandes (R en retrait, L en livraison) · P pièces » — une part à zéro ne s'écrit pas : « 3 commandes (3 en retrait) » | les commandes figées à l'arrêt (fournil, `production_order`)                                                                                       |
 | Les rayons, dans l'ordre du catalogue                                                                                                                                                               | le **catalogue d'aujourd'hui**, lu au commerce au premier tirage (`ProductionArticlesReader`, sans les filtres de vente), puis figé dans l'archive |
-| Par rayon, chaque produit : quantité, nom, SKU, nombre de commandes ; le plus gros d'abord                                                                                                          | les lignes figées des commandes (quantité, nom et SKU copiés à l'arrêt)                                                                            |
+| Par rayon, chaque produit : quantité, nom, SKU, nombre de commandes ; le plus gros d'abord, ou par ordre alphabétique (réglage)                                                                     | les lignes figées des commandes (quantité, nom et SKU copiés à l'arrêt)                                                                            |
 | « Hors catalogue »                                                                                                                                                                                  | un SKU absent du miroir du catalogue (masqué, réservé ou retiré, il garde son rayon)                                                               |
 | « Rayon inconnu »                                                                                                                                                                                   | la lecture des rayons a échoué : le dossier est servi quand même, **mais pas archivé**, pour qu'un tirage suivant ait les rayons                   |
 

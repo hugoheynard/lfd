@@ -37,7 +37,13 @@ import {
 } from 'fold-ng';
 
 import { DossierPrintService, type FrozenDossierSelection } from '../../../dossier-print.service';
-import { DOSSIER_PART_LABELS, FALLBACK_COPIES, isCopyCount } from '../../../dossier-parts';
+import {
+  availableParts,
+  DOSSIER_PART_LABELS,
+  FALLBACK_COPIES,
+  housePartsOf,
+  isCopyCount,
+} from '../../../dossier-parts';
 import { serverMessageOf } from '../../../server-message';
 import { blobRefusalMessage } from '../../../../shared/download/blob-refusal';
 import { GestureIntents } from '../../../../shared/gesture-intents';
@@ -61,8 +67,6 @@ export interface DossierPrintDialogData {
  */
 export type OrdersMode = 'list' | 'since';
 
-const ALL_PARTS: readonly ProductionDossierPart[] = DOSSIER_PART_LABELS.map(({ part }) => part);
-
 /** L'heure d'un tirage, à l'heure de Paris — celle du bandeau imprimé. */
 const PRINT_TIME = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
@@ -83,7 +87,8 @@ type LoadState = 'loading' | 'ready' | 'error';
  *
  * Avant l'arrêt, elle tire une **impression provisoire** numérotée, des
  * commandes en direct ; après, elle réimprime des parties du dossier figé,
- * sans numéro. Tout est coché à l'ouverture : « Imprimer » sans rien toucher
+ * sans numéro. Les parties réglées pour la maison sont cochées à l'ouverture
+ * (Réglages › Production) : « Imprimer » sans rien toucher
  * rend le dossier entier (archivé, après l'arrêt).
  *
  * Elle reste ouverte après un tirage et se relit : le nouveau numéro entre
@@ -126,7 +131,7 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   protected readonly state = signal<LoadState>('loading');
   protected readonly options = signal<ProductionPrintOptionsView | null>(null);
 
-  protected readonly parts = signal<ReadonlySet<ProductionDossierPart>>(new Set(ALL_PARTS));
+  protected readonly parts = signal<ReadonlySet<ProductionDossierPart>>(new Set());
   /** Les exemplaires de chaque partie ; `null` : le champ est vide, le tirage attend. */
   protected readonly copies =
     signal<Readonly<Record<ProductionDossierPart, number | null>>>(FALLBACK_COPIES);
@@ -159,9 +164,7 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   });
   /** Les parties que la journée peut imprimer, dans l'ordre du papier. */
   private readonly availableParts = computed(() =>
-    this.functionSheets().length > 0
-      ? ALL_PARTS
-      : ALL_PARTS.filter((part) => part !== 'functionSheets'),
+    availableParts(this.functionSheets().length > 0),
   );
   protected readonly orders = computed(() => this.options()?.orders ?? []);
   /** Les commandes que la recherche laisse voir (référence ou client, sans appel serveur). */
@@ -226,7 +229,10 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
       const hadSheets = (this.options()?.functionSheets.length ?? 0) > 0;
       this.options.set(options);
       // À l'ouverture seulement : une relecture après un tirage garde la saisie.
-      if (firstLoad) this.copies.set(options.defaultCopies ?? FALLBACK_COPIES);
+      if (firstLoad) {
+        this.copies.set(options.defaultCopies ?? FALLBACK_COPIES);
+        this.parts.set(new Set(housePartsOf(options)));
+      }
       if (everyChosen) this.chosen.set(new Set(options.orders.map((order) => order.orderId)));
       if (options.functionSheets.length === 0) {
         this.togglePart('functionSheets', false);
@@ -366,12 +372,14 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
     return this.allChosen() ? { kind: 'all' } : { kind: 'chosen', orderIds: this.checkedOrders() };
   }
 
-  /** Après l'arrêt : seul ce qui est décoché part en paramètre ; rien → le dossier archivé. */
+  /** Après l'arrêt : seul ce qui s'écarte des réglages part en paramètre ; rien → le dossier archivé. */
   private frozenSelection(): FrozenDossierSelection {
-    const available = this.availableParts();
-    const parts = available.filter((part) => this.parts().has(part));
+    const options = this.options();
+    const house = options === null ? [] : housePartsOf(options);
+    const parts = this.availableParts().filter((part) => this.parts().has(part));
+    const asHouse = parts.length === house.length && parts.every((part) => house.includes(part));
     return {
-      ...(parts.length < available.length ? { parts } : {}),
+      ...(asHouse ? {} : { parts }),
       ...(this.allGroups() ? {} : { groups: this.checkedGroups() }),
       ...(this.ordersMode() === 'list' && !this.allChosen()
         ? { orders: this.checkedOrders() }

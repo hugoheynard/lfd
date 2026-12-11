@@ -41,29 +41,46 @@ function closeTerms(raw: unknown): Segment[] {
 }
 
 /**
- * « a rangé le fournil par poste (mode prod) », ou ce qui a changé des
- * sous-catégories, ou les deux. Un fait écrit avant les postes n'a pas de
- * `grouping` : il valait le mode boutique, et ne parle que des sous-catégories.
+ * Ce qui a changé du rangement du fournil : le mode, les sous-catégories,
+ * l'ordre des produits du dossier, ses pages « par tranche horaire ». Un champ
+ * absent d'un fait ancien valait son défaut. Sans rien d'autre de changé, la
+ * phrase dit les sous-catégories.
  */
 function displayTerms(payload: Payload): Segment[] {
   const previous = recordOf(payload['previous']);
-  const grouping = payload['grouping'] ?? 'shelf';
-  const groupingChanged = grouping !== (previous?.['grouping'] ?? 'shelf');
-  const subcategories = text(
-    payload['showSubcategories'] === true
-      ? 'a affiché les sous-catégories au fournil'
-      : 'a masqué les sous-catégories au fournil',
-  );
-  if (!groupingChanged) {
-    return [subcategories];
+  const changed = (key: string, fallback: unknown): boolean =>
+    (payload[key] ?? fallback) !== (previous?.[key] ?? fallback);
+  const terms = [
+    ...(changed('grouping', 'shelf')
+      ? [
+          payload['grouping'] === 'workstation'
+            ? 'a rangé le fournil par poste (mode prod)'
+            : 'a rangé le fournil par rayon (mode boutique)',
+        ]
+      : []),
+    ...(changed('dossierLineOrder', 'quantity')
+      ? [
+          payload['dossierLineOrder'] === 'alphabetical'
+            ? 'a classé les produits du dossier par ordre alphabétique'
+            : 'a classé les produits du dossier par quantité',
+        ]
+      : []),
+    ...(changed('dossierCalendar', true)
+      ? [
+          payload['dossierCalendar'] === false
+            ? 'a retiré du dossier les pages par tranche horaire'
+            : 'a remis au dossier les pages par tranche horaire',
+        ]
+      : []),
+  ];
+  if (terms.length === 0 || changed('showSubcategories', false)) {
+    terms.push(
+      payload['showSubcategories'] === true
+        ? 'a affiché les sous-catégories au fournil'
+        : 'a masqué les sous-catégories au fournil',
+    );
   }
-  const mode = text(
-    grouping === 'workstation'
-      ? 'a rangé le fournil par poste (mode prod)'
-      : 'a rangé le fournil par rayon (mode boutique)',
-  );
-  const subcategoriesChanged = payload['showSubcategories'] !== previous?.['showSubcategories'];
-  return subcategoriesChanged ? [mode, text(' et '), subcategories] : [mode];
+  return [text(terms.join(' et '))];
 }
 
 /** « toujours vert, marge de 15 min ». */
@@ -267,7 +284,13 @@ export const PRODUCTION_SETTINGS_PHRASES = {
       [...DOSSIER_COPY_PARTS.map(([part]) => part), 'previous'],
     ),
   'production_display_settings.updated': (fact) =>
-    byActor(fact, displayTerms(fact.payload), ['showSubcategories', 'grouping', 'previous']),
+    byActor(fact, displayTerms(fact.payload), [
+      'showSubcategories',
+      'grouping',
+      'dossierLineOrder',
+      'dossierCalendar',
+      'previous',
+    ]),
   'production_tracking_settings.updated': (fact) =>
     byActor(
       fact,

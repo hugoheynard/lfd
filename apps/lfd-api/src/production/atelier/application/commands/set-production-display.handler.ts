@@ -44,6 +44,8 @@ export class SetProductionDisplayHandler implements ICommandHandler<
       const next = ProductionDisplaySettings.of({
         showSubcategories: command.showSubcategories,
         grouping: command.grouping ?? previous.grouping,
+        dossierLineOrder: command.dossier.lineOrder ?? previous.dossierLineOrder,
+        dossierCalendar: command.dossier.calendar ?? previous.dossierCalendar,
       });
       if (previous.equals(next)) {
         return;

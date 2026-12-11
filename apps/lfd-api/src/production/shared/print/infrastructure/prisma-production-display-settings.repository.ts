@@ -21,6 +21,8 @@ export class PrismaProductionDisplaySettingsRepository extends ProductionDisplay
     const row = {
       showSubcategories: settings.showSubcategories,
       grouping: settings.grouping,
+      dossierLineOrder: settings.dossierLineOrder,
+      dossierCalendar: settings.dossierCalendar,
       updatedAt: at,
       updatedByStaffId: author.staffUserId,
       updatedByName: author.name,

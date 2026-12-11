@@ -39,9 +39,12 @@ import { GroupingSourceReading } from "../../../workstations/index.js";
 import { type DossierStamp, renderDayDossierPdf } from "../../domain/services/day-dossier-pdf.js";
 import type { ProvisionalStamp } from "../../domain/services/provisional-stamp.js";
 import {
+  type DossierPart,
   type DossierSelection,
   WHOLE_DOSSIER,
+  housePartsOf,
   isWholeDossier,
+  partsOf,
   withHouseCopies,
   selectedOrders,
   selectionNotice,
@@ -72,7 +75,7 @@ interface DossierInputs {
   readonly deliveryNotes: ReadonlyMap<string, DeliveryNoteDrawing> | null;
   /** Les commandes du papier sans BL vivant : un dossier qui en a n'est pas archivé. */
   readonly missingDeliveryNotes: number;
-  readonly showSubcategories: boolean;
+  /** `null` : illisibles ; vide quand les pages par tranche ne sont pas tirées. */
   readonly tranches: Awaited<ReturnType<DossierDeadlinesReading["read"]>>;
   /** `null` : illisibles ; vide quand la partie n'est pas cochée. */
   readonly functionSheets: readonly PreparedEventSheets[] | null;
@@ -82,6 +85,12 @@ interface DossierInputs {
 export interface ProvisionalPaper {
   readonly bytes: Buffer;
   readonly functionSheetIds: readonly string[];
+}
+
+/** Les réglages de la maison qui font le dossier, lus une fois par tirage. */
+interface HouseSettings {
+  readonly copies: DossierCopyCounts;
+  readonly display: ProductionDisplaySettings;
 }
 
 /**
@@ -110,9 +119,18 @@ export class ProductionPaperRenderer {
     private readonly copies: DossierCopySettingsReader,
   ) {}
 
-  /** Les exemplaires de la maison, défauts compris. */
-  async houseCopies(): Promise<DossierCopyCounts> {
-    return ((await this.copies.current()) ?? DossierCopySettings.defaults()).copies;
+  /** Ce tirage est-il le dossier de la maison, celui qu'on range ? */
+  async isHouseDossier(selection: DossierSelection): Promise<boolean> {
+    return wholeFor(selection, await this.house());
+  }
+
+  /** Les réglages en vigueur, défauts compris. */
+  private async house(): Promise<HouseSettings> {
+    const [copies, display] = await Promise.all([this.copies.current(), this.display.current()]);
+    return {
+      copies: (copies ?? DossierCopySettings.defaults()).copies,
+      display: display ?? ProductionDisplaySettings.defaults(),
+    };
   }
 
   /**
@@ -171,7 +189,7 @@ export class ProductionPaperRenderer {
       orders: whole.orders,
       resupplies: whole.resupplies ?? [],
     };
-    const house = await this.houseCopies();
+    const house = await this.house();
     const { bytes, inputs } = await this.drawn(
       content,
       {
@@ -182,10 +200,10 @@ export class ProductionPaperRenderer {
         retakenByName: whole.retakenByName,
         printRun: whole.retakeCount === undefined ? 1 : whole.retakeCount + 1,
       },
-      withHouseCopies(selection, house),
+      selection,
+      house,
     );
-    const archivable =
-      isWholeDossier(selection, house) && this.archivable(whole.serviceDay, inputs);
+    const archivable = wholeFor(selection, house) && this.archivable(whole.serviceDay, inputs);
     return { bytes, archivable };
   }
 
@@ -214,24 +232,32 @@ export class ProductionPaperRenderer {
         printRun: provisional.run,
         provisional,
       },
-      withHouseCopies(selection, await this.houseCopies()),
+      selection,
+      await this.house(),
     );
     return { bytes, functionSheetIds: printedSheetIdsOf(inputs.functionSheets ?? []) };
   }
 
-  /** Monte et rend le dossier d'un contenu, les commandes choisies avant le montage. */
+  /**
+   * Monte et rend le dossier d'un contenu, les commandes choisies avant le
+   * montage ; ce que le tirage n'a pas choisi vient des réglages de la maison.
+   */
   private async drawn(
     content: DossierContent,
     stamp: DossierStamp,
-    selection: DossierSelection,
+    chosen: DossierSelection,
+    house: HouseSettings,
   ): Promise<{ readonly bytes: Buffer; readonly inputs: DossierInputs }> {
+    const parts = partsOf(chosen, housePartsOf(house.display.dossierCalendar));
+    const selection = { ...withHouseCopies(chosen, house.copies), parts };
     const picked = { ...content, orders: selectedOrders(content.orders, selection) };
-    const inputs = await this.dossierInputsOf(picked, selection);
+    const inputs = await this.dossierInputsOf(picked, parts, house.display);
     const dossier = dayDossierFrom(
       picked.orders,
       inputs.grouping.source,
       picked.resupplies,
-      inputs.showSubcategories,
+      house.display.showSubcategories,
+      house.display.dossierLineOrder,
     );
     const calendar: readonly CalendarPage[] =
       inputs.tranches === null ? [] : dossierCalendarOf(dossier.recap, inputs.tranches);
@@ -275,7 +301,8 @@ export class ProductionPaperRenderer {
 
   private async dossierInputsOf(
     snapshot: DossierContent,
-    selection: DossierSelection,
+    parts: ReadonlySet<DossierPart>,
+    settings: ProductionDisplaySettings,
   ): Promise<DossierInputs> {
     const { resupplies } = snapshot;
     const lines = [
@@ -283,29 +310,28 @@ export class ProductionPaperRenderer {
       ...resupplies.flatMap((resupply) => resupply.lines),
     ];
     const orderIds = snapshot.orders.map((order) => order.orderId);
-    const withSheets = selection.parts.has("functionSheets");
-    const [marks, resupplyColors, logo, deliveryNotes, display, tranches, functionSheets] =
+    const withSheets = parts.has("functionSheets");
+    const [marks, resupplyColors, logo, deliveryNotes, tranches, functionSheets] =
       await Promise.all([
         this.sheets.marksOf(orderIds),
         this.resupplyColors.colorsOf([...new Set(resupplies.map((resupply) => resupply.siteId))]),
         this.logo.load(),
         this.deliveryNotesOrNull(snapshot.serviceDay, orderIds),
-        this.display.current(),
         // Le calendrier par tranche : les tranches de la fiche d'atelier.
         // Illisibles, le dossier part sans calendrier et n'est pas archivé.
-        this.tranches.read(ServiceDay.of(snapshot.serviceDay)),
+        parts.has("calendar")
+          ? this.tranches.read(ServiceDay.of(snapshot.serviceDay))
+          : Promise.resolve(new Map()),
         withSheets ? this.functionSheets.read(snapshot.serviceDay) : Promise.resolve([]),
       ]);
     // Le rangement (mode, sous-catégories, postes) est lu au tirage et figé
     // avec le papier archivé, comme les rayons.
-    const settings = display ?? ProductionDisplaySettings.defaults();
     // Les SKU du jour — commandes ET réassorts, qui vont sur les mêmes fiches.
     const grouping = await this.grouping.read(
       lines.map((line) => line.sku),
       settings.grouping,
       `Dossier du ${snapshot.serviceDay}`,
     );
-    const { showSubcategories } = settings;
     return {
       grouping,
       marks,
@@ -316,7 +342,6 @@ export class ProductionPaperRenderer {
         deliveryNotes === null
           ? 0
           : orderIds.filter((orderId) => !deliveryNotes.has(orderId)).length,
-      showSubcategories,
       tranches,
       functionSheets,
     };
@@ -341,4 +366,8 @@ export class ProductionPaperRenderer {
       return null;
     }
   }
+}
+
+function wholeFor(selection: DossierSelection, house: HouseSettings): boolean {
+  return isWholeDossier(selection, house.copies, housePartsOf(house.display.dossierCalendar));
 }

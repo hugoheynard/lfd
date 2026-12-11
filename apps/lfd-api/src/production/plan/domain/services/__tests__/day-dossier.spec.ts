@@ -2,7 +2,7 @@ import { type CatalogFamilyView } from "@lfd/contracts";
 import { SHELF_LABEL_OFF_CATALOG, SHELF_LABEL_UNKNOWN } from "@lfd/backoffice-contracts";
 
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
-import { dayDossierOf } from "../day-dossier.js";
+import { dayDossierFrom, dayDossierOf } from "../day-dossier.js";
 
 /**
  * **Le dossier du jour, monté** — récapitulatif par rayon et pile de bons, en
@@ -280,6 +280,60 @@ describe("dayDossierOf", () => {
       expect([...(dossier.recap[0]?.intertitles ?? new Map())]).toEqual([
         ["VIE-002", "Viennoiserie fine"],
       ]);
+    });
+  });
+
+  describe("l'ordre des produits dans une catégorie", () => {
+    const FINE: CatalogFamilyView = {
+      id: "fam-fine",
+      name: "Viennoiserie fine",
+      position: 1,
+      root: { id: "fam-vien", name: "Viennoiseries", position: 0 },
+    };
+    const BATCH = [
+      order("ORD-0001", [
+        ["VIE-003", "Pain au lait", 90],
+        ["VIE-002", "Éclair", 5],
+        ["VIE-001", "Croissant", 40],
+        ["FIN-002", "Roulé", 70],
+        ["FIN-001", "Brioche", 1],
+      ]),
+    ];
+    const SOURCE = {
+      mode: "shelf" as const,
+      shelves: new Map([
+        ["VIE-001", VIENNOISERIES],
+        ["VIE-002", VIENNOISERIES],
+        ["VIE-003", VIENNOISERIES],
+        ["FIN-001", FINE],
+        ["FIN-002", FINE],
+      ]),
+    };
+    const names = (showSubcategories: boolean, lineOrder?: "quantity" | "alphabetical") =>
+      dayDossierFrom(BATCH, SOURCE, [], showSubcategories, lineOrder).recap.map((group) =>
+        group.lines.map((line) => line.productName),
+      );
+
+    it("sans réglage, la plus grosse quantité d'abord", () => {
+      expect(names(false)).toEqual([["Pain au lait", "Roulé", "Croissant", "Éclair", "Brioche"]]);
+    });
+
+    it("par ordre alphabétique, accents compris", () => {
+      expect(names(false, "alphabetical")).toEqual([
+        ["Brioche", "Croissant", "Éclair", "Pain au lait", "Roulé"],
+      ]);
+    });
+
+    it("sous-catégories affichées : l'alphabet dans chacune, l'intertitre sur sa première ligne", () => {
+      const [group] = dayDossierFrom(BATCH, SOURCE, [], true, "alphabetical").recap;
+      expect(group?.lines.map((line) => line.productName)).toEqual([
+        "Croissant",
+        "Éclair",
+        "Pain au lait",
+        "Brioche",
+        "Roulé",
+      ]);
+      expect(group?.intertitles?.get("FIN-001")).toBe("Viennoiserie fine");
     });
   });
 });

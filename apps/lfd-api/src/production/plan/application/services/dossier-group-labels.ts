@@ -7,6 +7,7 @@ import {
 } from "../../../shared/print/index.js";
 import { GroupingSourceReading } from "../../../workstations/index.js";
 import { dayDossierFrom } from "../../domain/services/day-dossier.js";
+import { type DossierPart, housePartsOf } from "../../domain/services/day-dossier-selection.js";
 import type { DossierContent } from "./production-paper.service.js";
 
 /** Les rayons, ou les postes, que le dossier d'un contenu porterait. */
@@ -14,6 +15,8 @@ export interface DossierGroupLabels {
   readonly grouping: ProductionGrouping;
   /** Leurs libellés, dans l'ordre du dossier : la clé d'une sélection. */
   readonly labels: readonly string[];
+  /** Les parties que la maison tire (Réglages › Production), dans l'ordre du papier. */
+  readonly houseParts: readonly DossierPart[];
 }
 
 /**
@@ -45,6 +48,10 @@ export class DossierGroupLabelsReading {
       content.resupplies,
       settings.showSubcategories,
     );
-    return { grouping: settings.grouping, labels: dossier.recap.map((group) => group.label) };
+    return {
+      grouping: settings.grouping,
+      labels: dossier.recap.map((group) => group.label),
+      houseParts: [...housePartsOf(settings.dossierCalendar)],
+    };
   }
 }

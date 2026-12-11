@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { PRODUCTION_GROUPINGS, PRODUCTION_TRACKING_LEVELS } from "../production-settings.js";
+import {
+  DOSSIER_LINE_ORDERS,
+  PRODUCTION_GROUPINGS,
+  PRODUCTION_TRACKING_LEVELS,
+} from "../production-settings.js";
 import { clockTime, count, day, fact, payload, retired, subjectLabel } from "./fact.js";
 
 /**
@@ -34,6 +38,18 @@ const closeSettings = () =>
 
 /** Le rangement du fournil : par rayon de boutique ou par poste. */
 const grouping = () => z.enum(PRODUCTION_GROUPINGS);
+
+/**
+ * Le rangement du fournil. Les trois champs facultatifs sont absents des faits
+ * écrits avant qu'ils existent : ils valaient alors `shelf`, `quantity` et `true`.
+ */
+const displaySettings = () =>
+  payload({
+    showSubcategories: z.boolean(),
+    grouping: grouping().optional(),
+    dossierLineOrder: z.enum(DOSSIER_LINE_ORDERS).optional(),
+    dossierCalendar: z.boolean().optional(),
+  });
 
 /** Le niveau de suivi du fournil et sa marge, en minutes. */
 const trackingSettings = () =>
@@ -103,21 +119,13 @@ export const PRODUCTION_SETTINGS_FACTS = {
     }),
   ),
   /**
-   * Le rangement du fournil (2026-10-30) : « Afficher les sous-catégories »,
-   * l'état posé et celui qu'il remplace, défaut compris. Un réglage unique,
-   * sans `subjectLabel`.
-   */
-  /**
-   * Le rangement du fournil. `grouping` (rayon ou poste, plan
-   * `documentation/fournil/les-postes-du-fournil.md`) est absent des faits écrits avant
-   * qu'il existe : ils valaient tous `shelf`.
+   * Le rangement du fournil : sous-catégories, rayon ou poste
+   * (`documentation/fournil/les-postes-du-fournil.md`), ordre des produits et
+   * pages « par tranche horaire » du dossier. L'état posé et celui qu'il
+   * remplace, défauts compris. Un réglage unique, sans `subjectLabel`.
    */
   "production_display_settings.updated": fact(
-    payload({
-      showSubcategories: z.boolean(),
-      grouping: grouping().optional(),
-      previous: payload({ showSubcategories: z.boolean(), grouping: grouping().optional() }),
-    }),
+    payload({ ...displaySettings().shape, previous: displaySettings() }),
   ),
   /**
    * Les exemplaires du dossier du jour (Réglages › Production, 2026-11-29) :
