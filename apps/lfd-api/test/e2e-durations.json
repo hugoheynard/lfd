@@ -163,6 +163,7 @@
   "test/company-deletion.e2e-spec.ts": 7978,
   "test/company-finance-access.e2e-spec.ts": 5662,
   "test/company-naf-race.e2e-spec.ts": 2849,
+  "test/company-naf-sweep.e2e-spec.ts": 10036,
   "test/company-openers-backfill.e2e-spec.ts": 5658,
   "test/company-order-summary-in-house.e2e-spec.ts": 8000,
   "test/company-order-summary.e2e-spec.ts": 8474,

@@ -117,7 +117,9 @@ l'a fait, et refusait alors une ouverture que le domaine autorisait.
 - le **code NAF** se résout depuis le SIRET auprès de l'annuaire des
   entreprises, à la déclaration **et** à chaque SIRET posé ou corrigé ensuite
   (`CompanySiretSetEvent`) : une société déclarée depuis la boutique naît sans
-  SIRET.
+  SIRET. Si l'annuaire n'a pas répondu, la passe nocturne reprend les sociétés
+  qui ont un SIRET et pas de code (`SweepMissingNafHandler`), cinquante par nuit
+  en tournant. Un SIRET inconnu de l'annuaire reste sans code.
 
 Ne sont pas vérifiés : l'existence du SIRET à l'annuaire, l'état actif de
 l'établissement, la concordance de la raison sociale (une alerte sans blocage

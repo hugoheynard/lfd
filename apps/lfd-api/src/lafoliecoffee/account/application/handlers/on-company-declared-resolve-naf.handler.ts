@@ -15,7 +15,7 @@ import { BackgroundWork } from "../../../../platform/events/background-work.js";
  * donne son NAF. Découplé de la
  * transaction de déclaration (l'appel externe ne doit pas la ralentir/faire
  * échouer). **Best-effort** : SIRET introuvable ou API indisponible ⇒ on ne
- * touche à rien (le `nafCode` reste vide, rattrapé par le backfill).
+ * touche à rien (le `nafCode` reste vide, repris la nuit par `SweepMissingNafHandler`).
  *
  * 🔴 **Il n'écrit QUE le NAF** ({@link CompanyNafWriter}), jamais l'agrégat
  * entier. L'agrégat chargé AVANT l'appel réseau est périmé quand la réponse

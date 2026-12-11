@@ -41,6 +41,10 @@ describe("la passe nocturne des balayages", () => {
     );
   });
 
+  it("finit par le rattrapage des codes NAF : un annuaire lent ne retarde aucune purge", () => {
+    expect(nightlyPaths().at(-1)).toBe("admin/company-naf/sweep");
+  });
+
   it("chaque route de la passe est postée par la boucle", () => {
     expect(bodyOf("triggerQualityUploadSweep")).toContain("await postSweep(env, token, path);");
   });

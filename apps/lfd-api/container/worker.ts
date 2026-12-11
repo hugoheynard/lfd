@@ -484,7 +484,7 @@ async function triggerSettlementReminders(env: Env): Promise<void> {
  * et l'effacement des positions relevées au geste à 60 jours
  * (`documentation/livraisons/livreur/gps-y-aller-et-position.md`), et
  * l'anonymisation des messages « Nous écrire » traités depuis douze mois, et
- * le contrôle de cohérence du virement reçu.
+ * le contrôle de cohérence du virement reçu, et le rattrapage des codes NAF.
  *
  * Même porte et même jeton que le recompute. Idempotent : un tour manqué est
  * rattrapé au suivant, et une photo abandonnée ne coûte qu'une nuit de stockage.
@@ -532,6 +532,10 @@ async function triggerQualityUploadSweep(env: Env): Promise<void> {
     // la trace de la facturation comparée au bloc `payment`, chaque nuit.
     // Il ne corrige rien ; un écart sonne la cloche.
     "admin/accounting/bank-transfers/consistency",
+    // Le rattrapage des codes NAF que l'annuaire n'a pas rendus à la
+    // déclaration. En DERNIER : il attend un tiers, et un annuaire en panne ne
+    // doit retarder aucune des purges ci-dessus.
+    "admin/company-naf/sweep",
   ]) {
     await postSweep(env, token, path);
   }

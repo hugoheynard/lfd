@@ -179,6 +179,10 @@ import { PrismaDeliveryDoorstepRuleReader } from "./infrastructure/prisma-delive
 import { PrismaCompanyAddressRepository } from "./infrastructure/prisma-company-address.repository.js";
 import { PrismaCompanyContactRepository } from "./infrastructure/prisma-company-contact.repository.js";
 import { PrismaCompanyRepository } from "./infrastructure/prisma-company.repository.js";
+import { CompanyNafSweepController } from "./http/company-naf-sweep.controller.js";
+import { SweepMissingNafHandler } from "./application/commands/sweep-missing-naf.handler.js";
+import { CompaniesWithoutNafReader } from "./domain/ports/companies-without-naf.reader.js";
+import { PrismaCompaniesWithoutNafReader } from "./infrastructure/prisma-companies-without-naf.reader.js";
 import { CompanyNafWriter } from "./domain/ports/company-naf.writer.js";
 import { PrismaCompanyNafWriter } from "./infrastructure/prisma-company-naf.writer.js";
 import { StaffBlockDirectory } from "./infrastructure/staff-block-directory.js";
@@ -368,6 +372,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // (`PickupPointNames`, §7 du plan des phrases, 2026-10-30).
   imports: [CompanySnapshotModule, PickupAddressesModule],
   controllers: [
+    CompanyNafSweepController,
     MeController,
     MeMarketingController,
     CompaniesController,
@@ -661,6 +666,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: SupportRequestReader, useClass: PrismaSupportRequestReader },
     SupportRequestedMail,
     OnCompanyDeclaredResolveNaf,
+    SweepMissingNafHandler,
+    { provide: CompaniesWithoutNafReader, useClass: PrismaCompaniesWithoutNafReader },
     { provide: CompanyNafWriter, useClass: PrismaCompanyNafWriter },
     { provide: EstablishmentDirectory, useClass: RechercheEntreprisesEstablishmentDirectory },
     // **Le port de résolution du principal**, tenu par ce domaine. C'est lui qui

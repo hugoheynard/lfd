@@ -378,6 +378,12 @@
       "effects": ["creates"],
       "reason": "par expectedRevision, obligatoire au corps et rejugé sous le verrou de la commande : rejouée, la révision l'a fait monter et la modification est refusée (409 OrderRevisedElsewhereError) avant toute écriture ; les identifiants tirés sont ceux des traces de dépassement de limite de produit, écrites dans la même transaction que la révision, après elle",
       "verified": "2026-11-19"
+    },
+    {
+      "route": "apps/lfd-api/src/lafoliecoffee/account/http/company-naf-sweep.controller.ts#sweep",
+      "effects": ["network"],
+      "reason": "le réseau est une LECTURE de l'annuaire public (EstablishmentDirectory.resolveNaf, un GET) : rien n'est créé chez un tiers. Appelée par la machine (RecomputeGuard), elle ne reprend que les sociétés au code NAF vide ; rejouée, elle ne retrouve plus celles qu'elle a remplies",
+      "verified": "2026-12-11"
     }
   ]
 }
