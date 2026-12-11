@@ -137,9 +137,9 @@ neuve, aucun droit écrit en migration. A1 n'avait **aucune migration** ; A3
 en ajoute une, additive (`20261018210000_la_langue_de_la_commande`) — une
 colonne sur la COMMANDE, rien par personne.
 
-L'écran est la deuxième vue d'Analytics : le rail et le lanceur mobile en font
-une section (Croissance, Audiences) ; la croissance garde son adresse
-`/analytics`, les audiences sont sous `/analytics/audiences`.
+L'écran est la deuxième vue de l'espace Analytics, entrée « La Folie Coffee » :
+le rail secondaire et le lanceur mobile lisent la même table
+(`ANALYTICS_VIEWS`). Son adresse est `/analytics/audiences`.
 
 ## 6. Ce que ça ne fait pas
 

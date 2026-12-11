@@ -1011,6 +1011,42 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
 ];
 
 /**
+ * Les vues de l'**analytics de La Folie Coffee**, au rail secondaire de
+ * l'espace Analytics. Le droit est celui de la coquille `/analytics`
+ * (`analytics/analytics.routes.ts`), dont chaque vue hérite.
+ */
+export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
+  {
+    key: 'croissance',
+    label: 'Croissance',
+    link: '/analytics/croissance',
+    icon: 'stats',
+    needs: 'b2b_growth:read',
+  },
+  {
+    key: 'audiences',
+    label: 'Audiences',
+    link: '/analytics/audiences',
+    icon: 'team',
+    needs: 'b2b_growth:read',
+  },
+  {
+    key: 'sur-mesure',
+    label: 'Sur mesure',
+    link: '/analytics/sur-mesure',
+    icon: 'star',
+    needs: 'b2b_growth:read',
+  },
+  {
+    key: 'a-regler-en-boutique',
+    label: 'À régler en boutique',
+    link: '/analytics/a-regler-en-boutique',
+    icon: 'store',
+    needs: 'b2b_growth:read',
+  },
+];
+
+/**
  * Les vues de la **documentation**, en sections.
  *
  * C'est le seul espace dont les vues ne portent AUCUN droit, et ce n'est pas un
@@ -1125,6 +1161,8 @@ export const WORKSPACES = {
   },
   // Le même titre que son entrée au menu de l'espace Finance.
   finance: { key: 'finance', title: 'Comptabilité', icon: 'receipt', views: FINANCE_VIEWS },
+  // Le même titre que son entrée au menu de l'espace Analytics.
+  analytics: { key: 'analytics', title: 'La Folie Coffee', icon: 'stats', views: ANALYTICS_VIEWS },
   admin: { key: 'admin', title: 'Admin', icon: 'shield', views: ADMIN_VIEWS },
   documentation: {
     key: 'documentation',

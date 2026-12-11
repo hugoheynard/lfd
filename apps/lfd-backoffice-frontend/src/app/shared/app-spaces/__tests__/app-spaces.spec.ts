@@ -3,13 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
+import { analyticsRoutes } from '../../../analytics/analytics.routes';
 import { comptabiliteRoutes } from '../../../comptabilite/comptabilite.routes';
 import { financeRoutes } from '../../../finance/finance.routes';
 import {
   LEGACY_FINANCE_PATHS,
   LEGACY_FINANCE_REDIRECTS,
 } from '../../../finance/legacy-finance.redirect';
-import { FINANCE_VIEWS } from '../../workspace-rail/workspaces';
+import { ANALYTICS_VIEWS, FINANCE_VIEWS } from '../../workspace-rail/workspaces';
 import { APP_SPACES, spaceOfUrl } from '../app-spaces';
 
 @Component({ standalone: true, template: '' })
@@ -25,6 +26,20 @@ describe('la table des espaces', () => {
     for (const view of FINANCE_VIEWS) {
       expect(spaceOfUrl(view.link)).toBe('finance');
     }
+  });
+
+  it('range chaque vue Analytics dans l’espace Analytics, et chacune a sa route', () => {
+    const paths = analyticsRoutes[0]?.children?.map((child) => child.path) ?? [];
+    for (const view of ANALYTICS_VIEWS) {
+      expect(spaceOfUrl(view.link)).toBe('analytics');
+      expect(paths).toContain(view.key);
+    }
+  });
+
+  it('garde l’adresse /analytics, qui mène à la croissance', () => {
+    const landing = analyticsRoutes[0]?.children?.find((child) => child.path === '');
+    expect(landing?.redirectTo).toBe('croissance');
+    expect(spaceOfUrl('/analytics')).toBe('analytics');
   });
 
   it('range l’Admin en Finance, et la Comptabilité LFC en LFC', () => {

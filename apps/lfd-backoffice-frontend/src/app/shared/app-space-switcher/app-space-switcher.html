@@ -1,24 +1,44 @@
 @if (current(); as here) {
-  <fold-dropdown ariaLabel="Changer d’espace">
+  <fold-dropdown ariaLabel="Changer d’espace" [(open)]="open">
     <button
       type="button"
       class="switcher-trigger"
+      [class.is-compact]="!expanded()"
       foldPopoverTrigger="menu"
       [attr.aria-label]="'Espace ' + here.label + ' — changer d’espace'"
     >
-      <span class="switcher-mark" aria-hidden="true">{{ here.mark }}</span>
+      <span class="space-tile" [style.--space-tint]="here.tint" aria-hidden="true">
+        <fold-icon [name]="here.icon" size="sm" />
+      </span>
       @if (expanded()) {
-        <span class="switcher-label" aria-hidden="true">{{ here.label }}</span>
+        <span class="space-text" aria-hidden="true">
+          <span class="switcher-eyebrow">Espace</span>
+          <span class="space-label">{{ here.label }}</span>
+        </span>
+        <fold-icon
+          class="switcher-chevron"
+          [class.is-open]="open()"
+          name="chevron-down"
+          size="xs"
+        />
       }
     </button>
     @for (space of spaces(); track space.key) {
-      @if (space.key === active()) {
-        <fold-dropdown-item icon="check" (selected)="choose(space)">
-          {{ space.label }}<span class="switcher-hint">, espace ouvert</span>
-        </fold-dropdown-item>
-      } @else {
-        <fold-dropdown-item (selected)="choose(space)">{{ space.label }}</fold-dropdown-item>
-      }
+      <fold-dropdown-item (selected)="choose(space)">
+        <span class="space-row">
+          <span class="space-tile" [style.--space-tint]="space.tint" aria-hidden="true">
+            <fold-icon [name]="space.icon" size="sm" />
+          </span>
+          <span class="space-text">
+            <span class="space-label">{{ space.label }}</span>
+            <span class="space-description">{{ space.description }}</span>
+          </span>
+          @if (space.key === active()) {
+            <span class="switcher-hint">, espace ouvert</span>
+            <fold-icon class="space-check" name="check" size="sm" />
+          }
+        </span>
+      </fold-dropdown-item>
     }
   </fold-dropdown>
 }

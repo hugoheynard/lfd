@@ -7,11 +7,9 @@
   cliquable et ne le disait pas : un support qui réagit au survol n'est pas une
   promesse de destination, et rien n'annonçait où l'on atterrirait.
 
-  🔴 Les trois destinations sont ABSOLUES. La version précédente écrivait
-  `routerLink="../croissance"` depuis `/commercial/cockpit`, donc
-  `/commercial/croissance` — une route qui n'existe plus depuis que la
-  croissance est sortie du poste commercial pour `/analytics`. Un lien relatif
-  survit à un déplacement sans rien dire ; il ne tombe qu'à l'usage.
+  🔴 Les trois destinations sont ABSOLUES. La croissance vit dans l'espace
+  Analytics, pas sous `/commercial` : un lien relatif survivrait à un
+  déplacement sans rien dire, et ne tomberait qu'à l'usage.
 -->
 <section class="cb" aria-label="L'essentiel du jour">
   <article class="cb-card">
@@ -116,7 +114,7 @@
       <p class="cb-value cb-unknown">—</p>
       <p class="cb-note">Statistiques indisponibles</p>
     }
-    <a class="cb-link" routerLink="/analytics">
+    <a class="cb-link" routerLink="/analytics/croissance">
       Analyser la croissance <span class="cb-arrow" aria-hidden="true">→</span>
     </a>
   </article>

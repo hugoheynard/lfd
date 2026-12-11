@@ -11,6 +11,7 @@ import { prodManagerLanding } from './production/prod-manager/prod-manager-views
 import { pendingChangesGuard } from './pim/catalogue/product-form/pending-changes.guard';
 import { DEV_TOOLS_ROUTES } from './dev/dev-tools';
 import { adminRoutes } from './admin/admin.routes';
+import { analyticsRoutes } from './analytics/analytics.routes';
 import { commercialRoutes } from './commercial/commercial.routes';
 import { ficheClientRoutes, nouveauCompteRoutes } from './fiche-client/fiche-client.routes';
 import { b2bRoutes } from './b2b/b2b.routes';
@@ -673,63 +674,6 @@ export const routes: Routes = [
   ...adminRoutes,
   ...reglagesRoutes,
   {
-    // Les AUDIENCES de la clientèle (plan-audiences.md, A1, 2026-10-18) — la
-    // deuxième vue d'Analytics, sous le même droit que la croissance : des
-    // chiffres agrégés, lus pour comprendre. Déclarée AVANT `analytics`, qui
-    // n'a pas d'enfant : la croissance garde son adresse, et c'est le rail
-    // qui en fait une section.
-    path: 'analytics/audiences',
-    canActivate: [permissionGuard('b2b_growth:read')],
-    title: 'Audiences — LFC B2B admin',
-    loadComponent: () =>
-      import('./analytics/audiences/audiences-page/audiences-page').then((m) => m.AudiencesPage),
-  },
-  {
-    // LES COMMANDES À RÉGLER EN BOUTIQUE
-    // (`commande-particulier-reglee-en-boutique.md`, § 4.2) — un suivi À
-    // PART du CA web, sous le même droit. Déclarée avant `analytics`.
-    path: 'analytics/a-regler-en-boutique',
-    canActivate: [permissionGuard('b2b_growth:read')],
-    title: 'À régler en boutique — LFC B2B admin',
-    loadComponent: () =>
-      import('./analytics/a-regler-en-boutique/shop-till-orders-page/shop-till-orders-page').then(
-        (m) => m.ShopTillOrdersPage,
-      ),
-  },
-  {
-    // LE SUR MESURE (plan-sur-mesure-partout.md, lot R, 2026-10-30) — la
-    // troisième vue d'Analytics, sous le même droit : des ventes lues pour
-    // comprendre. Déclarée avant `analytics`, comme les audiences.
-    path: 'analytics/sur-mesure',
-    canActivate: [permissionGuard('b2b_growth:read')],
-    title: 'Sur mesure — LFC B2B admin',
-    loadComponent: () =>
-      import('./analytics/sur-mesure/made-to-order-page/made-to-order-page').then(
-        (m) => m.MadeToOrderPage,
-      ),
-  },
-  {
-    // ANALYTICS — le module qui lit ce que le parc raconte.
-    //
-    // La croissance en est la première vue, sortie de Commercial : elle y était
-    // rangée avec le travail du commercial (son cockpit, ses prospects, son
-    // calendrier), alors qu'elle ne se consulte pas pour agir sur un dossier
-    // mais pour comprendre un mouvement. Deux gestes différents, deux endroits.
-    //
-    // Une section à part et non une page : ce qui viendra ensuite — cohortes,
-    // marges, saisonnalité — sont des VUES de la même question, et elles
-    // demanderont des onglets plutôt qu'une entrée de rail chacune.
-    // PLAT tant qu'il n'y a qu'une vue. Un shell à onglets pour un seul onglet
-    // serait une coquille : il deviendra une section — comme Commercial —
-    // quand la deuxième vue arrivera (cohortes, marges, saisonnalité), et pas
-    // avant. Généraliser au SECOND usage, ici comme ailleurs.
-    path: 'analytics',
-    canActivate: [permissionGuard('b2b_growth:read')],
-    title: 'Analytics — LFC B2B admin',
-    loadComponent: () =>
-      import('./analytics/croissance/croissance-page').then((m) => m.CroissancePage),
-  },
-  {
     // L'EXPORT DES VENTES — les clés de lecture que le script de la Direction
     // présente (plan-export-des-ventes.md, § 6.1). Son droit à lui, `exports`,
     // celui que le serveur oppose (`@AdminSurface("exports")`).
@@ -743,6 +687,7 @@ export const routes: Routes = [
   ...b2bRoutes,
   ...comptabiliteRoutes,
   ...financeRoutes,
+  ...analyticsRoutes,
 
   {
     // LA DOCUMENTATION — au pied du menu, avec les Réglages : on ne l'ouvre pas

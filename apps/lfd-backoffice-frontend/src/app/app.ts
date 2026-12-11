@@ -173,6 +173,7 @@ export class App {
   protected readonly adminViews = this.catalogue.views('admin');
   protected readonly comptabiliteViews = this.catalogue.views('comptabilite');
   protected readonly financeViews = this.catalogue.views('finance');
+  protected readonly analyticsViews = this.catalogue.views('analytics');
   protected readonly documentationViews = this.catalogue.views('documentation');
 
   /** « 7 entrées » — le lanceur de fold parle anglais par défaut. */
@@ -212,7 +213,7 @@ export class App {
   );
   /** Le fournil lit les commandes ; il n'a rien à voir avec le commercial. */
   /**
-   * Analytics lit le même droit que Commercial (`growth:read`) — c'est la même
+   * L'espace Analytics lit le même droit que Commercial (`growth:read`) — c'est la même
    * matière, lue pour comprendre plutôt que pour agir. Un droit à part
    * n'aurait de sens que le jour où l'on montrera des chiffres qu'un
    * commercial ne doit pas voir.
@@ -496,7 +497,7 @@ export class App {
 
   /**
    * Une entrée LFC au moins — les entrées de pied (documentation, réglages,
-   * app mobile, outils agent) sont communes aux deux espaces et ne comptent pas.
+   * app mobile, outils agent) sont communes aux espaces et ne comptent pas.
    */
   private readonly canSeeLfc = computed(
     () =>
@@ -511,7 +512,6 @@ export class App {
       this.canSeeMailEditor() ||
       this.canSeeMedia() ||
       this.canSeeAccounting() ||
-      this.canSeeAnalytics() ||
       this.canSeeExports() ||
       this.canSeeOps(),
   );
@@ -668,6 +668,7 @@ export class App {
     this.spaces.bindAccess({
       lfc: () => (this.canSeeLfc() ? '/' : null),
       finance: () => this.financeEntry(),
+      analytics: () => (this.canSeeAnalytics() ? '/analytics' : null),
     });
 
     // Les feuilles du bas montent jusqu'à la barre (Hugo, 2026-11-03).

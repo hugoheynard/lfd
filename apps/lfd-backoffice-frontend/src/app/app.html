@@ -540,69 +540,9 @@
           ></a>
         }
 
-        @if (canSeeAnalytics()) {
-          <!-- ANALYTICS — ce que le parc raconte, par opposition à ce qu'on lui
-             fait. La croissance y a été sortie de Commercial : on l'ouvrait au
-             milieu du cockpit et des prospects, alors qu'on ne la consulte pas
-             pour agir sur un dossier mais pour comprendre un mouvement. -->
-          <!-- Une section depuis le 2026-10-18 : les AUDIENCES de la clientèle
-             (plan-audiences.md, A1) en sont la deuxième vue, sous le même droit.
-             La croissance garde son adresse `/analytics` ; `exact` l'éteint
-             quand on est sur les audiences, qui vivent sous elle. -->
-          <fold-menu-section
-            label="Analytics"
-            icon="stats"
-            collapsible
-            [collapsed]="menuFolded('analytics')"
-            (collapsedChange)="foldMenu('analytics', $event)"
-          >
-            <a
-              fold-menu-item
-              icon="stats"
-              label="Croissance"
-              routerLink="/analytics"
-              routerLinkActive
-              [routerLinkActiveOptions]="{ exact: true }"
-              #analyticsRla="routerLinkActive"
-              [active]="analyticsRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-menu-item
-              icon="team"
-              label="Audiences"
-              routerLink="/analytics/audiences"
-              routerLinkActive
-              #audiencesRla="routerLinkActive"
-              [active]="audiencesRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-menu-item
-              icon="star"
-              label="Sur mesure"
-              routerLink="/analytics/sur-mesure"
-              routerLinkActive
-              #madeToOrderRla="routerLinkActive"
-              [active]="madeToOrderRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-menu-item
-              icon="store"
-              label="À régler en boutique"
-              routerLink="/analytics/a-regler-en-boutique"
-              routerLinkActive
-              #shopTillRla="routerLinkActive"
-              [active]="shopTillRla.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          </fold-menu-section>
-        }
-
         @if (canSeeExports()) {
           <!-- EXPORT DES VENTES — les clés avec lesquelles la Direction lit les
-             ventes. Juste sous Analytics : on y règle QUI lit les chiffres. -->
+             ventes : on y règle QUI lit les chiffres. -->
           <a
             fold-menu-item
             icon="download"
@@ -668,6 +608,23 @@
             routerLinkActive
             #adminRla="routerLinkActive"
             [active]="adminRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+
+      <!-- L'ESPACE ANALYTICS — une entrée par application dont on lit les
+           chiffres ; ses vues sont au rail secondaire (`ANALYTICS_VIEWS`). -->
+      @if (space() === 'analytics') {
+        @if (canSeeAnalytics()) {
+          <a
+            fold-menu-item
+            icon="stats"
+            label="La Folie Coffee"
+            routerLink="/analytics"
+            routerLinkActive
+            #analyticsRla="routerLinkActive"
+            [active]="analyticsRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
@@ -1379,52 +1336,6 @@
             }
           </fold-nav-group>
         }
-        @if (canSeeAnalytics()) {
-          <!-- La MÊME section qu'au rail : les deux arbres ne partagent pas leur modèle. -->
-          <fold-nav-section label="Analytics" icon="stats">
-            <a
-              fold-nav-tile
-              icon="stats"
-              label="Croissance"
-              routerLink="/analytics"
-              routerLinkActive
-              [routerLinkActiveOptions]="{ exact: true }"
-              #analyticsTile="routerLinkActive"
-              [active]="analyticsTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-nav-tile
-              icon="team"
-              label="Audiences"
-              routerLink="/analytics/audiences"
-              routerLinkActive
-              #audiencesTile="routerLinkActive"
-              [active]="audiencesTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-nav-tile
-              icon="star"
-              label="Sur mesure"
-              routerLink="/analytics/sur-mesure"
-              routerLinkActive
-              #madeToOrderTile="routerLinkActive"
-              [active]="madeToOrderTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-            <a
-              fold-nav-tile
-              icon="store"
-              label="À régler en boutique"
-              routerLink="/analytics/a-regler-en-boutique"
-              routerLinkActive
-              #shopTillTile="routerLinkActive"
-              [active]="shopTillTile.isActive"
-              (click)="mobileNavOpen.set(false)"
-            ></a>
-          </fold-nav-section>
-        }
         @if (canSeeExports()) {
           <!-- La MÊME entrée qu'au rail : deux arbres, deux modèles. -->
           <a
@@ -1449,6 +1360,25 @@
             [active]="santeTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
+        }
+      }
+      @if (space() === 'analytics') {
+        @if (canSeeAnalytics()) {
+          <fold-nav-group icon="stats" label="La Folie Coffee" [entryCountLabel]="entriesLabel">
+            @for (view of analyticsViews(); track view.key) {
+              <a
+                fold-nav-tile
+                [icon]="view.icon"
+                [label]="view.label"
+                [badge]="view.badge"
+                [routerLink]="view.link"
+                routerLinkActive
+                #rla="routerLinkActive"
+                [active]="rla.isActive"
+                (click)="mobileNavOpen.set(false)"
+              ></a>
+            }
+          </fold-nav-group>
         }
       }
       @if (space() === 'finance') {

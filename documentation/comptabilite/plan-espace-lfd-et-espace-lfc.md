@@ -7,6 +7,9 @@
 > `b2b_accounting` (routes partagées avec La Folie Coffee). Ce plan devient
 > une doc d'état.
 
+> 🟦 **Un troisième espace, Analytics, bâti sur dev le 2026-12-11** (demandé par
+> Hugo) : voir § 2.11.
+
 ## Partie 1 — l'idée, simplement
 
 Aujourd'hui le back-office est **une seule application** : tout ce qu'on voit
@@ -53,8 +56,9 @@ Trois règles simples :
    adresse `/comptabilite/…` redirige pour toujours : un lien déjà parti (une
    notification de la cloche, un favori) continue de marcher. Le sélecteur se
    règle tout seul d'après l'adresse ouverte.
-3. **Qui n'a accès qu'à un côté ne voit pas de sélecteur.** Le commercial ne
-   quitte jamais La Folie Coffee ; la comptable vit surtout dans Finance.
+3. **Qui n'a accès qu'à un côté ne voit pas de sélecteur.** Le commercial
+   travaille dans La Folie Coffee et lit ses chiffres dans Analytics (§ 2.11) ;
+   la comptable vit surtout dans Finance.
 
 ### Ce que la vérification a appris (et qui limite le premier pas)
 
@@ -438,6 +442,27 @@ permission explicite par méthode :
 
 La porte `admin-surface-write-not-read` refuse, sur un contrôleur à plusieurs
 ressources, une écriture dont la permission explicite demande `:read`.
+
+### 2.11 L'espace Analytics (2026-12-11)
+
+Les chiffres sortent du menu de La Folie Coffee et prennent leur espace au
+sélecteur (tuile violette, préfixe `/analytics`).
+
+- **Le sélecteur** montre, pour chaque espace, une tuile colorée à son icône,
+  son nom et ce qu'on y trouve (`description`, `icon`, `tint` dans
+  `APP_SPACES`) ; ils remplacent les pastilles de trois lettres du § 2.4.
+- **Le menu principal porte une entrée par application** dont on lit les
+  chiffres : « La Folie Coffee » seule aujourd'hui. Ses vues — Croissance,
+  Audiences, Sur mesure, À régler en boutique — sont au **rail secondaire**
+  (`ANALYTICS_VIEWS`), et aux tuiles du lanceur mobile, lues de la même table.
+- **Routes** : `apps/lfd-backoffice-frontend/src/app/analytics/analytics.routes.ts`,
+  une coquille gardée par `b2b_growth:read`, dont les vues héritent. La
+  croissance est à `/analytics/croissance` ; `/analytics` y mène, les autres
+  adresses n'ont pas changé.
+- **Droit inchangé** : qui a `b2b_growth:read` ouvre l'espace, et voit donc le
+  sélecteur — le commercial compris.
+- **« Export des ventes » reste dans La Folie Coffee** : on y règle des clés de
+  lecture, sous son propre droit (`exports`).
 
 ## 3. Objections de `vitruve` (2026-12-10) et leur sort
 

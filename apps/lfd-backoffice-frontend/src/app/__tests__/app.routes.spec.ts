@@ -492,14 +492,16 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // La synthèse du jour lit les commandes, sous le droit de leur route serveur.
   'commercial/synthese-du-jour': 'b2b_orders:read',
   'commercial/prospects': 'b2b_growth:read',
+  // L'espace Analytics : un droit à l'entrée, dont chaque vue hérite.
   analytics: 'b2b_growth:read',
+  'analytics/croissance': null,
   // Les audiences de la clientèle (plan-audiences.md, A1, 2026-10-18).
-  'analytics/audiences': 'b2b_growth:read',
+  'analytics/audiences': null,
   // Les rapports du sur mesure (plan-sur-mesure-partout.md, lot R, 2026-10-30).
-  'analytics/sur-mesure': 'b2b_growth:read',
+  'analytics/sur-mesure': null,
   // Les commandes à régler en boutique, à part du CA web, sous le même droit
   // (commande-particulier-reglee-en-boutique.md, § 4.2).
-  'analytics/a-regler-en-boutique': 'b2b_growth:read',
+  'analytics/a-regler-en-boutique': null,
   // Les clés de l'export des ventes (plan-export-des-ventes.md, § 6.1).
   'export-des-ventes': 'exports:read',
   'commercial/calendrier': 'b2b_growth:read',

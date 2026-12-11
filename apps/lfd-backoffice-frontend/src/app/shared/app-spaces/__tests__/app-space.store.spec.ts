@@ -11,18 +11,24 @@ class Blank {}
 describe('AppSpaceStore', () => {
   const lfc = signal<string | null>('/');
   const finance = signal<string | null>('/finance');
+  const analytics = signal<string | null>(null);
   let store: AppSpaceStore;
   let router: Router;
 
   beforeEach(() => {
     lfc.set('/');
     finance.set('/finance');
+    analytics.set(null);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '**', component: Blank }])],
     });
     store = TestBed.inject(AppSpaceStore);
     router = TestBed.inject(Router);
-    store.bindAccess({ lfc: () => lfc(), finance: () => finance() });
+    store.bindAccess({
+      lfc: () => lfc(),
+      finance: () => finance(),
+      analytics: () => analytics(),
+    });
   });
 
   it("déduit l'espace de l'adresse, à chaque navigation", async () => {
@@ -46,6 +52,13 @@ describe('AppSpaceStore', () => {
     finance.set(null);
     expect(store.openSpaces().map((space) => space.key)).toEqual(['lfc']);
     expect(store.canSwitch()).toBe(false);
+  });
+
+  it("ouvre Analytics à qui en a l'entrée, et affiche son menu sur ses adresses", async () => {
+    analytics.set('/analytics');
+    expect(store.openSpaces().map((space) => space.key)).toEqual(['lfc', 'finance', 'analytics']);
+    await router.navigateByUrl('/analytics/croissance');
+    expect(store.space()).toBe('analytics');
   });
 
   it("mène Finance à l'Admin pour qui n'a que l'Admin", () => {

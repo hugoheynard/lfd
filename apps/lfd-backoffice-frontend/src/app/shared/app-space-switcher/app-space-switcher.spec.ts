@@ -14,7 +14,11 @@ describe('AppSpaceSwitcher', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '**', component: Blank }])],
     });
-    TestBed.inject(AppSpaceStore).bindAccess({ lfc: () => '/', finance: () => '/finance' });
+    TestBed.inject(AppSpaceStore).bindAccess({
+      lfc: () => '/',
+      finance: () => '/finance',
+      analytics: () => null,
+    });
     await TestBed.inject(Router).navigateByUrl('/finance/chorus-pro');
   });
 
@@ -25,25 +29,36 @@ describe('AppSpaceSwitcher', () => {
     return fixture;
   }
 
-  it("dit l'espace ouvert : sa pastille, et son nom menu déployé", () => {
+  const trigger = (host: HTMLElement) => host.querySelector('.switcher-trigger');
+
+  it("dit l'espace ouvert : sa tuile, et son nom menu déployé", () => {
     const host: HTMLElement = render().nativeElement;
-    expect(host.querySelector('.switcher-mark')?.textContent?.trim()).toBe('FIN');
-    expect(host.querySelector('.switcher-label')?.textContent?.trim()).toBe('Finance');
+    expect(trigger(host)?.querySelector('.space-tile')).not.toBeNull();
+    expect(trigger(host)?.querySelector('.space-label')?.textContent?.trim()).toBe('Finance');
     expect(host.querySelector('button')?.getAttribute('aria-haspopup')).toBe('menu');
   });
 
-  it('ne garde que la pastille, menu replié', () => {
+  it('ne garde que la tuile, menu replié', () => {
     const host: HTMLElement = render(false).nativeElement;
-    expect(host.querySelector('.switcher-mark')).not.toBeNull();
-    expect(host.querySelector('.switcher-label')).toBeNull();
+    expect(trigger(host)?.querySelector('.space-tile')).not.toBeNull();
+    expect(trigger(host)?.querySelector('.space-label')).toBeNull();
   });
 
   it("marque l'espace ouvert, pour l'œil et pour la lecture", () => {
     const host: HTMLElement = render().nativeElement;
     const items = [...host.querySelectorAll('fold-dropdown-item')];
-    expect(items.map((item) => item.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'La Folie Coffee',
-      'Finance, espace ouvert',
+    const text = (item: Element, selector: string) =>
+      item.querySelector(selector)?.textContent?.trim() ?? null;
+    expect(
+      items.map((item) => [
+        text(item, '.space-label'),
+        text(item, '.space-description'),
+        text(item, '.switcher-hint'),
+        item.querySelector('.space-check') !== null,
+      ]),
+    ).toEqual([
+      ['La Folie Coffee', 'Ventes, production, livraison', null, false],
+      ['Finance', 'Société, factures, équipe', ', espace ouvert', true],
     ]);
   });
 

@@ -274,8 +274,8 @@ ressource neuve, **aucune migration de droits**. ⚠️ Le rapport par client
 nomme les clients, là où les audiences s'interdisent toute case de moins de
 cinq : ce seuil est une règle du tableau des audiences, pas du droit.
 
-**Écran.** Analytics › Sur mesure (`/analytics/sur-mesure`), troisième vue de
-la section, aux deux arbres de navigation. Pas d'export CSV : aucune vue
+**Écran.** Analytics › Sur mesure (`/analytics/sur-mesure`), troisième vue du
+rail secondaire de l'espace Analytics, et du lanceur mobile. Pas d'export CSV : aucune vue
 d'Analytics n'en a.
 
 ## 6. Questions ouvertes
