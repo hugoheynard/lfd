@@ -26,7 +26,7 @@ export interface LedgerDocument {
   readonly number: string;
   /** Jour d'émission, `AAAA-MM-JJ`. */
   readonly issuedOn: string;
-  /** Le compte du client (`C-LAFOLIEDOUCE`), figé. */
+  /** Le compte du client (`CLAFOLIEDOUCE`), figé. */
   readonly customerAccount: string;
   readonly buyerName: string;
   readonly totalHtCents: number;

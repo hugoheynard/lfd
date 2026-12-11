@@ -2,7 +2,7 @@ import { LEDGER_CODE_MAX_LENGTH, LEDGER_CODE_PATTERN } from "@lfd/backoffice-con
 
 import { InvalidLedgerCodeError } from "../errors/ledger-account-errors.js";
 
-const PREFIX = "C-";
+const PREFIX = "C";
 
 /** Le premier rang d'un homonyme : le premier client garde le code nu. */
 const FIRST_HOMONYM_RANK = 2;
@@ -31,7 +31,7 @@ const LEADING_FORM = new RegExp(`^(?:${ANY_FORM})(?=[\\s,]|$)`, "u");
 const TRAILING_FORM = new RegExp(`(?:^|[\\s,(])(?:${ANY_FORM})\\)?$`, "u");
 
 /**
- * Le **code comptable** d'un client (`C-LAFOLIEDOUCE`), immuable et toujours
+ * Le **code comptable** d'un client (`CLAFOLIEDOUCE`), immuable et toujours
  * bien formé.
  */
 export class LedgerCode {

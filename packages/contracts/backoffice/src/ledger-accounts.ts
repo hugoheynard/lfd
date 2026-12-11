@@ -6,11 +6,11 @@
 
 import { z } from "zod";
 
-/** `C-`, des lettres et des chiffres, et un rang facultatif pour un homonyme (`C-LECHALET-2`). */
-export const LEDGER_CODE_PATTERN = /^C-[A-Z0-9]+(?:-\d+)?$/;
+/** `C`, des lettres et des chiffres, et un rang facultatif pour un homonyme (`CLECHALET-2`). */
+export const LEDGER_CODE_PATTERN = /^C[A-Z0-9]+(?:-\d+)?$/;
 
 /**
- * La longueur admise, `C-` et rang compris. Une borne technique : la limite du
+ * La longueur admise, `C` et rang compris. Une borne technique : la limite du
  * logiciel du cabinet n'est pas connue, et se pose ici avant de figer un code.
  */
 export const LEDGER_CODE_MAX_LENGTH = 32;

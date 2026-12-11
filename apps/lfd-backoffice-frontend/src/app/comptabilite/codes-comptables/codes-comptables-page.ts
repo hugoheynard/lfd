@@ -150,7 +150,7 @@ export class CodesComptablesPage {
   protected problemOf(row: PendingLedgerAccountView): string | null {
     const code = this.codeOf(row);
     if (code === '') return null;
-    if (!LEDGER_CODE_PATTERN.test(code)) return 'C- puis des lettres sans accent et des chiffres.';
+    if (!LEDGER_CODE_PATTERN.test(code)) return 'C puis des lettres sans accent et des chiffres.';
     if (code.length > LEDGER_CODE_MAX_LENGTH) {
       return `Au plus ${String(LEDGER_CODE_MAX_LENGTH)} caractères.`;
     }

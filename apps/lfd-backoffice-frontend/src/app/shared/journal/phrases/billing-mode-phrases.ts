@@ -205,7 +205,7 @@ const payerCollectionMeansChanged: Phrase = (fact) => {
   );
 };
 
-/** « a figé le code comptable de « Le Bistrot » : C-LEBISTROT ». */
+/** « a figé le code comptable de « Le Bistrot » : CLEBISTROT ». */
 const payerLedgerCodeAssigned: Phrase = (fact) => {
   const code = fact.payload['code'];
   return byActor(

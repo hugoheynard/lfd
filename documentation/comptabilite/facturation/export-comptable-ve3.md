@@ -15,7 +15,7 @@ mois. Chaque facture ou avoir émis ce mois-là y devient une **écriture
 ```mermaid
 flowchart LR
     F[Factures et avoirs émis du mois] --> E[Une écriture par pièce]
-    E --> C["C-CLIENT : TTC"]
+    E --> C["CCLIENT : TTC"]
     E --> P["70140x : HT par taux"]
     E --> T["44570x : TVA par taux"]
     C --> X[CSV VE3-AAAA-MM.csv]
@@ -25,11 +25,11 @@ flowchart LR
 
 Exemple, une facture de 100 € HT à 20 % :
 
-| Journal | Date       | N° pièce         | Compte          | Libellé            | Débit  | Crédit |
-| ------- | ---------- | ---------------- | --------------- | ------------------ | ------ | ------ |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | C-JACQUESCHIRAC | JACQUES CHIRAC SAS | 120,00 |        |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | 701400          | JACQUES CHIRAC SAS |        | 100,00 |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | 445700          | JACQUES CHIRAC SAS |        | 20,00  |
+| Journal | Date       | N° pièce         | Compte         | Libellé            | Débit  | Crédit |
+| ------- | ---------- | ---------------- | -------------- | ------------------ | ------ | ------ |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | CJACQUESCHIRAC | JACQUES CHIRAC SAS | 120,00 |        |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | 701400         | JACQUES CHIRAC SAS |        | 100,00 |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | 445700         | JACQUES CHIRAC SAS |        | 20,00  |
 
 Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 
@@ -61,7 +61,7 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
   | `44570x` (TVA collectée) | la société                 | `ENTITY_VAT_ACCOUNTS`        |
   | `VE3` (journal)          | la société et le cabinet   | `ENTITY_VAT_ACCOUNTS`        |
   | `70140x`                 | l'application              | `LFC_BTOB_SALES_ACCOUNTS`    |
-  | `C-…` (client)           | la comptabilité, à l'écran | table `payer_ledger_account` |
+  | `C…` (client)            | la comptabilité, à l'écran | table `payer_ledger_account` |
 
   `invoicing` n'en porte aucun. **Dette datée du 2026-12-04** : le jour où une
   seconde application émet sous la même entité, la TVA et le journal passent

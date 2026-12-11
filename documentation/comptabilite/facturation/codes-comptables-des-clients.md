@@ -6,7 +6,7 @@
 
 ## 1. En deux mots
 
-Chaque client facturé a son compte dans l'export VE3 : `C-LAFOLIEDOUCE`.
+Chaque client facturé a son compte dans l'export VE3 : `CLAFOLIEDOUCE`.
 
 Le système **propose** le code à partir de la raison sociale, la comptabilité
 le **valide** une fois, et il est **figé**. L'export relit le code figé et ne
@@ -15,7 +15,7 @@ nouvelles factures change, pas le code.
 
 ```mermaid
 flowchart LR
-    F[Client facturé sans code] --> P["Proposition : C-LAFOLIEDOUCE"]
+    F[Client facturé sans code] --> P["Proposition : CLAFOLIEDOUCE"]
     P -->|la comptabilité valide ou corrige| C[Code figé]
     R[La raison sociale change] -.->|aucun effet| C
     C --> X[Exports du journal VE3]
@@ -25,16 +25,16 @@ flowchart LR
 
 ### 2.1 La proposition
 
-`C-` puis la raison sociale de la **plus ancienne facture** du client :
+`C` puis la raison sociale de la **plus ancienne facture** du client :
 majuscules, accents et ligatures convertis (`É→E`, `Œ→OE`, `Æ→AE`, `ß→SS`),
 forme juridique retirée, seulement `A-Z` et `0-9`.
 
-| Raison sociale         | Proposition         |
-| ---------------------- | ------------------- |
-| La Folie Douce SAS     | `C-LAFOLIEDOUCE`    |
-| S.A.R.L. L'Étoile & Co | `C-LETOILECO`       |
-| Cœur des Alpes         | `C-COEURDESALPES`   |
-| Commune de Megève      | `C-COMMUNEDEMEGEVE` |
+| Raison sociale         | Proposition        |
+| ---------------------- | ------------------ |
+| La Folie Douce SAS     | `CLAFOLIEDOUCE`    |
+| S.A.R.L. L'Étoile & Co | `CLETOILECO`       |
+| Cœur des Alpes         | `CCOEURDESALPES`   |
+| Commune de Megève      | `CCOMMUNEDEMEGEVE` |
 
 - La forme juridique se retire comme **mot entier**, une fois au début et une
   fois à la fin, avec ou sans points : `SAS`, `SASU`, `SARL`, `EURL`, `SA`,
@@ -49,7 +49,7 @@ Un écran « Codes comptables », dans Finance, montre les clients facturés san
 code (raison sociale, SIREN, référence, proposition modifiable) puis les codes
 figés. « Figer les codes », après confirmation,
 fige toutes les lignes remplies ; une ligne vide reste à faire. La saisie suit la même forme :
-`C-` puis `A-Z0-9`, avec un suffixe facultatif, dans la longueur admise.
+`C` puis `A-Z0-9`, avec un suffixe facultatif, dans la longueur admise.
 
 - **Avertissements**, sur la ligne et rappelés à la confirmation : un autre
   compte au même SIREN (figé ou à valider), cité avec son code ; un autre
@@ -75,8 +75,8 @@ par compte », Hugo, 2026-12-11) ; le SIREN affiché permet de les voir.
 Seules les pièces de `lafoliecoffee` comptent. Les particuliers n'ont pas de
 facture dans cet export et n'ont donc pas de code.
 
-Le code n'est pas la référence du compte (`C-9P2X4B`), qui commence aussi par
-`C-` : l'écran écrit toujours « Code comptable ».
+Le code n'est pas la référence du compte (`C-9P2X4B`), que l'écran montre à côté :
+il écrit toujours « Code comptable ».
 
 ### 2.4 Le code ne bouge plus
 
@@ -110,7 +110,8 @@ compte par défaut. L'émission des factures n'est pas touchée.
 
 - **Necoh** : la longueur maximale d'un compte dans INGENEO, si le tiret est
   accepté, et si les comptes doivent exister avant l'import. La borne actuelle
-  (`LEDGER_CODE_MAX_LENGTH`, 32 caractères) est technique. Des codes sont déjà
-  figés : si la réponse les contredit, les corriger demande une migration.
+  (`LEDGER_CODE_MAX_LENGTH`, 32 caractères) est technique. Pas de tiret après
+  le `C` (Hugo, 2026-12-11, migration `20261211190000`) ; le rang d'un homonyme
+  garde le sien (`CLECHALET-2`). Des codes sont déjà figés : si la réponse les contredit, les corriger demande une migration.
 - **Aucun fichier VE3 n'est importé chez Necoh** (Hugo, 2026-12-11) : tous les
   mois sortent avec ces codes, sans écriture de reprise.

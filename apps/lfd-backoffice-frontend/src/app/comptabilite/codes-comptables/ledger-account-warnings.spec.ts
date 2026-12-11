@@ -21,7 +21,7 @@ const FROZEN = {
   reference: null,
   legalName: 'Le Chalet',
   siren: '552100554',
-  code: 'C-LECHALET',
+  code: 'CLECHALET',
 };
 
 const warnings = (
@@ -32,35 +32,35 @@ const warnings = (
 
 describe('ledgerAccountWarnings', () => {
   it('cite le compte déjà figé sur le même SIREN, même sous un autre nom', () => {
-    const found = warnings([row('a', 'Refuge du Lac', '552100554', 'C-REFUGEDULAC')], [FROZEN]);
+    const found = warnings([row('a', 'Refuge du Lac', '552100554', 'CREFUGEDULAC')], [FROZEN]);
 
     expect(found.get('a')).toEqual([
-      "Même SIREN (552100554) que « Le Chalet » (C-LECHALET, déjà figé) : c'est la même entreprise. Vérifiez qu'elle doit bien avoir plusieurs comptes.",
+      "Même SIREN (552100554) que « Le Chalet » (CLECHALET, déjà figé) : c'est la même entreprise. Vérifiez qu'elle doit bien avoir plusieurs comptes.",
     ]);
   });
 
   it('prévient les deux lignes quand aucun des deux codes n’est figé', () => {
     const found = warnings([
-      row('a', 'Le Chalet', '552100554', 'C-LECHALET'),
-      row('b', 'Le Chalet', '552100554', 'C-LECHALET-2'),
+      row('a', 'Le Chalet', '552100554', 'CLECHALET'),
+      row('b', 'Le Chalet', '552100554', 'CLECHALET-2'),
     ]);
 
     expect([...found.keys()]).toEqual(['a', 'b']);
     // Même SIREN ET même nom : un seul avertissement, celui du SIREN.
     expect(found.get('b')).toHaveLength(1);
-    expect(found.get('b')?.[0]).toContain('(C-LECHALET, à valider aussi)');
+    expect(found.get('b')?.[0]).toContain('(CLECHALET, à valider aussi)');
   });
 
   it('distingue deux entreprises au même nom', () => {
-    const found = warnings([row('a', 'Le Chalet SAS', '732829320', 'C-LECHALET-2')], [FROZEN]);
+    const found = warnings([row('a', 'Le Chalet SAS', '732829320', 'CLECHALET-2')], [FROZEN]);
 
     expect(found.get('a')?.[0]).toContain('Même nom que « Le Chalet »');
     expect(found.get('a')?.[0]).toContain('le SIREN est différent');
   });
 
   it('un SIREN manquant ne rapproche personne, mais se dit sur un même nom', () => {
-    expect(warnings([row('a', 'Un', '', 'C-UN'), row('b', 'Deux', '', 'C-DEUX')]).size).toBe(0);
-    expect(warnings([row('a', 'Le Chalet', '', 'C-LECHALET-2')], [FROZEN]).get('a')?.[0]).toContain(
+    expect(warnings([row('a', 'Un', '', 'CUN'), row('b', 'Deux', '', 'CDEUX')]).size).toBe(0);
+    expect(warnings([row('a', 'Le Chalet', '', 'CLECHALET-2')], [FROZEN]).get('a')?.[0]).toContain(
       'un SIREN manque',
     );
   });

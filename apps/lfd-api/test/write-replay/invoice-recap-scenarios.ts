@@ -43,7 +43,7 @@ export const INVOICE_RECAP_SCENARIOS: ScenarioSet = {
     return {
       sub: STAFF,
       path: "/admin/accounting/ledger-accounts",
-      body: { accounts: [{ payerCompanyId: payerId, code: "C-REJEU" }] },
+      body: { accounts: [{ payerCompanyId: payerId, code: "CREJEU" }] },
     };
   },
 };

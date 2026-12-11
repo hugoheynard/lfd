@@ -14,7 +14,7 @@ const VIEW: LedgerAccountsView = {
       reference: 'C-9P2X4B',
       legalName: 'La Folie Douce SAS',
       siren: '552100554',
-      proposedCode: 'C-LAFOLIEDOUCE',
+      proposedCode: 'CLAFOLIEDOUCE',
     },
     {
       payerCompanyId: 'co_2',
@@ -30,7 +30,7 @@ const VIEW: LedgerAccountsView = {
       reference: 'C-7K2M9P',
       legalName: 'Le Chalet',
       siren: '732829320',
-      code: 'C-LECHALET',
+      code: 'CLECHALET',
     },
   ],
 };
@@ -90,7 +90,7 @@ describe('CodesComptablesPage', () => {
 
     element(fixture, '[data-ledger-accounts-confirm]')?.click();
     await fixture.whenStable();
-    expect(sent).toEqual([{ accounts: [{ payerCompanyId: 'co_1', code: 'C-LAFOLIEDOUCE' }] }]);
+    expect(sent).toEqual([{ accounts: [{ payerCompanyId: 'co_1', code: 'CLAFOLIEDOUCE' }] }]);
   });
 
   it('retient la validation pour un code mal formé ou déjà figé', async () => {
@@ -99,10 +99,10 @@ describe('CodesComptablesPage', () => {
       element<HTMLButtonElement>(fixture, '[data-ledger-accounts-assign]')?.disabled;
     expect(button()).toBe(false);
 
-    await type(fixture, 'C-LA FOLIE');
+    await type(fixture, 'CLA FOLIE');
     expect(button()).toBe(true);
 
-    await type(fixture, 'C-LECHALET');
+    await type(fixture, 'CLECHALET');
     expect(button()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('déjà celui d’un autre client');
   });
@@ -112,7 +112,7 @@ describe('CodesComptablesPage', () => {
     const sameSiren = VIEW.pending.map((row) => ({ ...row, siren: '732829320' })).slice(0, 1);
     const fixture = await render(true, sent, { ...VIEW, pending: sameSiren });
 
-    expect(element(fixture, '[data-ledger-account-warning]')?.textContent).toContain('C-LECHALET');
+    expect(element(fixture, '[data-ledger-account-warning]')?.textContent).toContain('CLECHALET');
     element(fixture, '[data-ledger-accounts-assign]')?.click();
     fixture.detectChanges();
     expect(element(fixture, '[data-ledger-accounts-to-check]')?.textContent).toContain('1');
@@ -125,7 +125,7 @@ describe('CodesComptablesPage', () => {
   it('sans le droit d’écriture : la liste se lit, aucun champ ni bouton', async () => {
     const fixture = await render(false);
 
-    expect(fixture.nativeElement.textContent).toContain('C-LAFOLIEDOUCE');
+    expect(fixture.nativeElement.textContent).toContain('CLAFOLIEDOUCE');
     expect(element(fixture, 'fold-input')).toBeNull();
     expect(element(fixture, '[data-ledger-accounts-assign]')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain("droit d'écriture");

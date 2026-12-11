@@ -36,7 +36,7 @@ const SEPTEMBER = "2026-09";
 const OCTOBER = "2026-10";
 const NOVEMBER = "2026-11";
 
-const CUSTOMER = "C-LECLIENT";
+const CUSTOMER = "CLECLIENT";
 
 const PAIN = line("PAIN", 5.5, 1_000, 2);
 const JUS = line("JUS", 20, 500);

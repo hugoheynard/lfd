@@ -154,15 +154,15 @@ describe("/admin/accounting/ledger-accounts — les codes comptables des clients
 
     const before = await accounts();
     expect(before.pending.map((row) => [row.legalName, row.proposedCode])).toEqual([
-      ["Le Chalet SAS", "C-LECHALET"],
-      ["SARL Le Chalet", "C-LECHALET-2"],
+      ["Le Chalet SAS", "CLECHALET"],
+      ["SARL Le Chalet", "CLECHALET-2"],
     ]);
 
-    await assign(CHALET.companyId, "C-LECHALET").expect(204);
+    await assign(CHALET.companyId, "CLECHALET").expect(204);
 
     const after = await accounts();
-    expect(after.assigned.map((row) => row.code)).toEqual(["C-LECHALET"]);
-    expect(after.pending.map((row) => row.proposedCode)).toEqual(["C-LECHALET-2"]);
+    expect(after.assigned.map((row) => row.code)).toEqual(["CLECHALET"]);
+    expect(after.pending.map((row) => row.proposedCode)).toEqual(["CLECHALET-2"]);
     expect(
       await ctx.prisma.activityEvent.count({
         where: { subjectId: CHALET.companyId, type: "payer.ledger_code_assigned" },
@@ -171,19 +171,19 @@ describe("/admin/accounting/ledger-accounts — les codes comptables des clients
 
     const file = await staff().get(`${ACCOUNTS}/export`).expect(200);
     expect(file.headers["content-type"]).toContain("text/csv");
-    expect(file.text).toContain('"C-LECHALET";"Le Chalet SAS"');
+    expect(file.text).toContain('"CLECHALET";"Le Chalet SAS"');
   });
 
   it("refuse un code pris, un second code et un client jamais facturé, sans rien figer", async () => {
     const entityId = await declareEntity("La Folie Douce", "552100554", "LFD");
     await invoice(entityId, CHALET, "2026-09-10");
     await invoice(entityId, TWIN, "2026-09-12");
-    await assign(CHALET.companyId, "C-LECHALET").expect(204);
+    await assign(CHALET.companyId, "CLECHALET").expect(204);
 
-    await assign(TWIN.companyId, "C-LECHALET").expect(409);
-    await assign(CHALET.companyId, "C-AUTRE").expect(409);
-    await assign("co_inconnu", "C-INCONNU").expect(409);
-    await assign(TWIN.companyId, "C-LE CHALET").expect(400);
+    await assign(TWIN.companyId, "CLECHALET").expect(409);
+    await assign(CHALET.companyId, "CAUTRE").expect(409);
+    await assign("co_inconnu", "CINCONNU").expect(409);
+    await assign(TWIN.companyId, "CLE CHALET").expect(400);
 
     expect((await accounts()).assigned).toHaveLength(1);
   });
@@ -193,8 +193,8 @@ describe("/admin/accounting/ledger-accounts — les codes comptables des clients
     await invoice(entityId, CHALET, "2026-09-10");
 
     const responses = await Promise.all([
-      assign(CHALET.companyId, "C-UN"),
-      assign(CHALET.companyId, "C-DEUX"),
+      assign(CHALET.companyId, "CUN"),
+      assign(CHALET.companyId, "CDEUX"),
     ]);
 
     expect(responses.map((response) => response.status).sort()).toEqual([204, 409]);
@@ -204,11 +204,11 @@ describe("/admin/accounting/ledger-accounts — les codes comptables des clients
   it("un code figé ne se modifie ni ne s'efface, même en base", async () => {
     const entityId = await declareEntity("La Folie Douce", "552100554", "LFD");
     await invoice(entityId, CHALET, "2026-09-10");
-    await assign(CHALET.companyId, "C-LECHALET").expect(204);
+    await assign(CHALET.companyId, "CLECHALET").expect(204);
 
     const where = { payerCompanyId: CHALET.companyId };
     await expect(
-      ctx.prisma.payerLedgerAccount.update({ where, data: { code: "C-AUTRE" } }),
+      ctx.prisma.payerLedgerAccount.update({ where, data: { code: "CAUTRE" } }),
     ).rejects.toThrow("payer_ledger_account_immutable");
     await expect(ctx.prisma.payerLedgerAccount.delete({ where })).rejects.toThrow(
       "payer_ledger_account_immutable",

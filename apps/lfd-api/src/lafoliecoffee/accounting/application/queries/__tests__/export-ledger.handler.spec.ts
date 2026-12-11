@@ -59,7 +59,7 @@ class FrozenCodes extends LedgerAccountsReader {
         payerCompanyId: "co_chirac",
         legalName: "JACQUES CHIRAC SAS",
         siren: "552100554",
-        code: "C-JACQUESCHIRAC",
+        code: "CJACQUESCHIRAC",
       },
     ]);
   }
@@ -141,10 +141,10 @@ describe("ExportLedgerHandler", () => {
     const { csv } = await subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3));
 
     expect(csv.split("\r\n").slice(1, -1)).toEqual([
-      `"VE3";"02/03/2026";"FA-2026-000001";"C-JACQUESCHIRAC";"JACQUES CHIRAC SAS";120,00;`,
+      `"VE3";"02/03/2026";"FA-2026-000001";"CJACQUESCHIRAC";"JACQUES CHIRAC SAS";120,00;`,
       `"VE3";"02/03/2026";"FA-2026-000001";"701400";"JACQUES CHIRAC SAS";;100,00`,
       `"VE3";"02/03/2026";"FA-2026-000001";"445700";"JACQUES CHIRAC SAS";;20,00`,
-      `"VE3";"02/03/2026";"AV-2026-000002";"C-JACQUESCHIRAC";"JACQUES CHIRAC SAS";;12,00`,
+      `"VE3";"02/03/2026";"AV-2026-000002";"CJACQUESCHIRAC";"JACQUES CHIRAC SAS";;12,00`,
       `"VE3";"02/03/2026";"AV-2026-000002";"701400";"JACQUES CHIRAC SAS";10,00;`,
       `"VE3";"02/03/2026";"AV-2026-000002";"445700";"JACQUES CHIRAC SAS";2,00;`,
     ]);
@@ -155,7 +155,7 @@ describe("ExportLedgerHandler", () => {
 
     const { csv } = await subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3));
 
-    expect(csv).toContain('"C-JACQUESCHIRAC";"CHIRAC ET FILS"');
+    expect(csv).toContain('"CJACQUESCHIRAC";"CHIRAC ET FILS"');
   });
 
   it("refuse le mois entier quand un client n'a pas de code, et le nomme une fois", async () => {

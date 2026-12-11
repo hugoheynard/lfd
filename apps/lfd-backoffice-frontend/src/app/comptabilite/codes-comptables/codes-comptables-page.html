@@ -64,7 +64,7 @@
                 @if (canWrite()) {
                   <fold-input
                     size="sm"
-                    placeholder="C-"
+                    placeholder="C"
                     [ariaLabel]="'Code comptable de ' + pendingOf(row).legalName"
                     [hint]="problemOf(pendingOf(row)) ?? undefined"
                     [value]="codeOf(pendingOf(row))"

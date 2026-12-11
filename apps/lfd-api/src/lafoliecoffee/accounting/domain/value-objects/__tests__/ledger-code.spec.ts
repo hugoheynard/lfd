@@ -7,21 +7,21 @@ const FREE: ReadonlySet<string> = new Set();
 
 describe("LedgerCode.propose", () => {
   it.each([
-    ["La Folie Douce SAS", "C-LAFOLIEDOUCE"],
-    ["S.A.R.L. L'Étoile & Co", "C-LETOILECO"],
-    ["SASU Café des Arts", "C-CAFEDESARTS"],
-    ["Cœur des Alpes", "C-COEURDESALPES"],
-    ["Commune de Megève", "C-COMMUNEDEMEGEVE"],
-    ["Dupont, S.A.S.", "C-DUPONT"],
-    ["Dupont (SARL)", "C-DUPONT"],
-    ["Straße 12", "C-STRASSE12"],
+    ["La Folie Douce SAS", "CLAFOLIEDOUCE"],
+    ["S.A.R.L. L'Étoile & Co", "CLETOILECO"],
+    ["SASU Café des Arts", "CCAFEDESARTS"],
+    ["Cœur des Alpes", "CCOEURDESALPES"],
+    ["Commune de Megève", "CCOMMUNEDEMEGEVE"],
+    ["Dupont, S.A.S.", "CDUPONT"],
+    ["Dupont (SARL)", "CDUPONT"],
+    ["Straße 12", "CSTRASSE12"],
     // Un sigle ne se retire que comme mot entier.
-    ["Sasha", "C-SASHA"],
-    ["Sarlat Traiteur", "C-SARLATTRAITEUR"],
-    ["Maison Visa", "C-MAISONVISA"],
+    ["Sasha", "CSASHA"],
+    ["Sarlat Traiteur", "CSARLATTRAITEUR"],
+    ["Maison Visa", "CMAISONVISA"],
     // Un nom qui n'est qu'un sigle reste entier.
-    ["SAS", "C-SAS"],
-    ["S.A.", "C-SA"],
+    ["SAS", "CSAS"],
+    ["S.A.", "CSA"],
   ])("« %s » donne %s", (name, code) => {
     expect(LedgerCode.propose(name, FREE)?.value).toBe(code);
   });
@@ -31,9 +31,9 @@ describe("LedgerCode.propose", () => {
   });
 
   it("donne le premier rang libre à un homonyme", () => {
-    expect(LedgerCode.propose("Le Chalet", new Set(["C-LECHALET"]))?.value).toBe("C-LECHALET-2");
-    expect(LedgerCode.propose("Le Chalet", new Set(["C-LECHALET", "C-LECHALET-2"]))?.value).toBe(
-      "C-LECHALET-3",
+    expect(LedgerCode.propose("Le Chalet", new Set(["CLECHALET"]))?.value).toBe("CLECHALET-2");
+    expect(LedgerCode.propose("Le Chalet", new Set(["CLECHALET", "CLECHALET-2"]))?.value).toBe(
+      "CLECHALET-3",
     );
   });
 
@@ -51,10 +51,10 @@ describe("LedgerCode.propose", () => {
 
 describe("LedgerCode.of", () => {
   it("accepte un code corrigé à la main", () => {
-    expect(LedgerCode.of(" C-CHALET73 ").value).toBe("C-CHALET73");
+    expect(LedgerCode.of(" CCHALET73 ").value).toBe("CCHALET73");
   });
 
-  it.each(["", "C-", "LECHALET", "C-le", "C-LE CHALET", "C-LÉ", "C-LE-CHALET", "C-LE-"])(
+  it.each(["", "C", "C-LECHALET", "LECHALET", "Cle", "CLE CHALET", "CLÉ", "CLE-CHALET", "CLE-"])(
     "refuse « %s »",
     (raw) => {
       expect(() => LedgerCode.of(raw)).toThrow(InvalidLedgerCodeError);
@@ -62,7 +62,7 @@ describe("LedgerCode.of", () => {
   );
 
   it("refuse un code trop long", () => {
-    expect(() => LedgerCode.of(`C-${"A".repeat(LEDGER_CODE_MAX_LENGTH)}`)).toThrow(
+    expect(() => LedgerCode.of(`C${"A".repeat(LEDGER_CODE_MAX_LENGTH)}`)).toThrow(
       InvalidLedgerCodeError,
     );
   });

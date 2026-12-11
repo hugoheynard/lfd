@@ -71,14 +71,14 @@ describe("AssignLedgerAccountsHandler", () => {
 
     await w.handler.execute(
       command([
-        { payerCompanyId: "a", code: "C-LECHALET" },
-        { payerCompanyId: "b", code: "C-REFUGE73" },
+        { payerCompanyId: "a", code: "CLECHALET" },
+        { payerCompanyId: "b", code: "CREFUGE73" },
       ]),
     );
 
     expect(w.register.stored).toEqual([
-      { ...PAYERS[0], code: "C-LECHALET" },
-      { ...PAYERS[1], code: "C-REFUGE73" },
+      { ...PAYERS[0], code: "CLECHALET" },
+      { ...PAYERS[1], code: "CREFUGE73" },
     ]);
     expect(w.events.factTypes()).toEqual([
       "payer.ledger_code_assigned",
@@ -92,8 +92,8 @@ describe("AssignLedgerAccountsHandler", () => {
     await expect(
       w.handler.execute(
         command([
-          { payerCompanyId: "a", code: "C-X" },
-          { payerCompanyId: "b", code: "C-X" },
+          { payerCompanyId: "a", code: "CX" },
+          { payerCompanyId: "b", code: "CX" },
         ]),
       ),
     ).rejects.toBeInstanceOf(LedgerCodeTakenError);
@@ -105,7 +105,7 @@ describe("AssignLedgerAccountsHandler", () => {
     const w = world();
 
     await expect(
-      w.handler.execute(command([{ payerCompanyId: "inconnu", code: "C-X" }])),
+      w.handler.execute(command([{ payerCompanyId: "inconnu", code: "CX" }])),
     ).rejects.toBeInstanceOf(PayerNeverInvoicedError);
   });
 });

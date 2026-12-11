@@ -63,7 +63,7 @@ function warningsOf(
   ];
 }
 
-/** Les clients au même nom, rang d'homonyme mis à part (`C-LECHALET` et `C-LECHALET-2`). */
+/** Les clients au même nom, rang d'homonyme mis à part (`CLECHALET` et `CLECHALET-2`). */
 function namesakeIds(row: PendingLedgerAccountView, view: LedgerAccountsView): ReadonlySet<string> {
   const name = withoutRank(row.proposedCode);
   if (name === null) return new Set();
@@ -83,7 +83,7 @@ function frozenAccount(account: AssignedLedgerAccountView): OtherAccount {
   return { ...account, frozen: true };
 }
 
-/** « Le Chalet » (C-LECHALET, déjà figé). */
+/** « Le Chalet » (CLECHALET, déjà figé). */
 function cited(other: OtherAccount): string {
   const code = other.code === '' ? 'sans code' : other.code;
   return `« ${other.legalName} » (${code}${other.frozen ? ', déjà figé' : ', à valider aussi'})`;

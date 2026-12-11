@@ -1,11 +1,11 @@
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 
-/** Un code hors de la forme `C-LAFOLIEDOUCE`, ou trop long. */
+/** Un code hors de la forme `CLAFOLIEDOUCE`, ou trop long. */
 export class InvalidLedgerCodeError extends DomainError {
   constructor(readonly raw: string) {
     super(
       "accounting.ledger_account.invalid_code",
-      `Code comptable « ${raw} » invalide : il s'écrit C- puis des majuscules sans accent et des chiffres, sans espace, avec un rang facultatif (C-LECHALET-2). Corriger la ligne, puis valider à nouveau.`,
+      `Code comptable « ${raw} » invalide : il s'écrit C puis des majuscules sans accent et des chiffres, sans espace, avec un rang facultatif (CLECHALET-2). Corriger la ligne, puis valider à nouveau.`,
     );
   }
 }
