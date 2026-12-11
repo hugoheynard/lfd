@@ -1,8 +1,8 @@
 # Les codes comptables des clients
 
-> ✅ Demandé par Hugo le 2026-12-11. Les codes se figent en production depuis ce
-> jour-là ; l'export VE3 les lit sur `dev`, **pas encore déployé**. Necoh n'a
-> pas encore répondu sur la forme d'un compte (§ 4).
+> ✅ En production depuis le 2026-12-11 (demandé par Hugo le même jour) : les
+> codes se figent à l'écran et l'export VE3 les porte. Necoh n'a pas encore
+> répondu sur la forme d'un compte (§ 4).
 
 ## 1. En deux mots
 
