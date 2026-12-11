@@ -4,7 +4,7 @@
 > sur ce plan là où ils divergent (§ 4 de la carte).
 
 > 📝 **Plan à valider par Hugo** (écrit le 2026-12-02 ; **v5 le 2026-12-11** :
-> articles, activités, groupes, remises et frais, acheteur ponctuel au
+> biens seulement, articles, activités, groupes, remises et frais, acheteur ponctuel au
 > journal VE3 et son rapprochement — § 2.8 à § 2.11, qui priment sur le reste
 > du plan là où ils divergent ; § 2.12 dit ce que la contradiction du
 > 2026-12-11 a changé). Aucune ligne n'est
@@ -213,9 +213,9 @@ Ce qu'il faut changer :
   `reporting/` à vérifier) entre dans le plan avant validation.
 
 ⚠️ **Particulier et Factur-X** : la réforme de la facturation électronique
-vise le B2B ; une facture à un particulier relève de l'e-reporting. Question
-au cabinet comptable : faut-il quand même le Factur-X (PDF/A-3 + XML) pour un
-particulier, ou un PDF simple ? Par défaut du plan : on garde le Factur-X
+vise le B2B ; une facture à un particulier relève de l'e-reporting. Toutes les
+pièces sont en Factur-X, particuliers compris (décidé par Hugo le
+2026-12-11) : on garde le Factur-X
 (EN 16931 n'exige pas de SIREN acheteur ; BR-10/BR-11 n'exigent que nom et
 pays), ce qui ne coûte rien et reste valide. Le pays est aujourd'hui
 **deviné** dans les lignes d'adresse (`facturx-parties.ts:100-108`,
@@ -329,36 +329,37 @@ du mois.
 ### 2.8 Les articles et les activités (décidé par Hugo le 2026-12-11)
 
 **L'article** : un code article, un intitulé, une unité, un prix unitaire HT
-par défaut, un taux de TVA, une **nature** (`goods` | `services`) et une
-**activité**. Choisi sur une ligne, il la pré-remplit ; la ligne reste
+par défaut, un taux de TVA et une **activité**. Choisi sur une ligne, il la pré-remplit ; la ligne reste
 modifiable, et la facture fige ce qu'elle imprime. Le code article est la
 référence de la ligne (`itemReference`, BT-155, déjà facultative dans le
 corps v2). Un article s'archive, il ne se supprime pas. Table
 `manual_invoice_article`, propriétaire `lafoliecoffee/accounting/manual-invoicing/`.
 
-**La nature décide des mentions.** `InvoiceMentions` porte aujourd'hui en dur
-`operationCategory: "goods"` et `vatOnDebits: false` (`invoice.types.ts:68-71`).
-La facture libre les **dérive de ses lignes** : que des biens → `goods` ;
-que des services → `services` ; les deux → `mixed`. La TVA d'une prestation
-est exigible à l'encaissement, sauf option pour les débits prise par l'entité.
-Le bloc élargit les deux types ; les factures de bons restent `goods`.
+**Des biens seulement, pour commencer** (décidé par Hugo le 2026-12-11).
+La facture libre ne vend que des biens : ses mentions restent celles des
+factures de bons (`operationCategory: "goods"`, `vatOnDebits: false`,
+`invoice.types.ts:68-71`), et l'article n'a pas encore de nature. Le module
+de facturation et l'export ne changent pas sur ce point.
 
-`goods` est écrit en dur à cinq endroits, tous élargis ensemble : le type
-(`invoice.types.ts:69`), le cadre de facturation BT-23
-(`facturx-xml.ts:79-81`, B1/B2 pour des biens, S1/S2 pour une prestation,
-M1/M2 pour du mixte), les libellés (`facturx-mentions.ts:31-33`), le schéma
-de relecture persisté (`invoice-json.schema.ts:64-65`) et ses fixtures, une
-par cadre. **Le schéma de relecture s'élargit dans un déploiement qui
-précède la première pièce de prestation** : sinon une pièce émise devient
+**Les prestations, plus tard — ce qu'il faudra.** Un article portera une
+nature (`goods` | `services`) et la facture dérivera ses mentions de ses
+lignes : biens, prestation ou mixte. `goods` est écrit en dur à cinq
+endroits, à élargir ensemble : le type (`invoice.types.ts:69`), le cadre de
+facturation BT-23 (`facturx-xml.ts:79-81` : B pour des biens, S pour une
+prestation, M pour du mixte), les libellés (`facturx-mentions.ts:31-33`), le
+schéma de relecture persisté (`invoice-json.schema.ts:64-65`) et ses
+fixtures. Le schéma de relecture s'élargit dans un déploiement **qui
+précède** la première pièce de prestation, sinon une pièce émise devient
 illisible au déploiement suivant ou après un retour arrière.
 
-🔴 **Q7 bloque F1.** Une TVA exigible à l'encaissement ne se passe pas au
-4457 à l'émission : elle va en TVA en attente (4458x) et bascule au
-règlement, et l'export VE3 l'écrit aujourd'hui sans condition au 44570x
-(`ledger-entries.ts:100-101`). Deux issues, au cabinet de trancher avant F1 :
-l'entité a opté pour la TVA sur les débits (alors rien ne change dans
-l'export), ou l'export apprend la TVA en attente par taux et l'écriture de
-bascule au règlement (un lot de plus, F7).
+🔴 **Ce qui bloque les prestations : Q7, au cabinet.** Une TVA exigible à
+l'encaissement ne se passe pas au 4457 à l'émission : elle va en TVA en
+attente (4458x) et bascule au règlement, alors que l'export VE3 l'écrit
+aujourd'hui sans condition au 44570x (`ledger-entries.ts:100-101`). Si
+l'entité a opté pour la TVA sur les débits, l'export ne change pas ; sinon,
+il apprend la TVA en attente par taux et l'écriture de bascule au
+règlement. Tant que Q7 n'est pas tranchée, la saisie n'offre pas de
+prestation.
 
 **L'activité a ses propres comptes de produit** (Hugo, 2026-12-11). Table
 `accounting_activity`, propriétaire `lafoliecoffee/accounting/` : un nom, et
@@ -549,13 +550,13 @@ compte. Rien n'est réécrit : ses factures sont figées.
 
 ## 5. Questions
 
-| #   | Question                                                                                                        | Qui     | Défaut du plan           |
-| --- | --------------------------------------------------------------------------------------------------------------- | ------- | ------------------------ |
-| Q1  | Code Factur-X d'une facture **à payer** par carte                                                               | cabinet | `48`, sans prépaiement   |
-| Q2  | Factur-X ou PDF simple pour un particulier                                                                      | cabinet | Factur-X                 |
-| Q3  | Une facture offerte à 0 € : utile, ou un simple bon suffit ?                                                    | Hugo    | facture à 0 €            |
-| Q4  | ~~Échéance par défaut~~ — tranché le 2026-12-02 : réglage par entité (§ 2.6 ter)                                | Hugo    | —                        |
-| Q5  | Un acheteur ponctuel qui revient : proposer de le créer comme client ?                                          | Hugo    | non, saisi à chaque fois |
-| Q6  | ~~Une activité, une application ?~~ — tranché le 2026-12-11 : des comptes de produit dans l'application (§ 2.8) | Hugo    | —                        |
-| Q7  | 🔴 Bloque F1 : l'entité a-t-elle opté pour la TVA sur les débits ? Sinon, TVA en attente au VE3                 | cabinet | à trancher               |
-| Q8  | Le code du compte « clients divers »                                                                            | Necoh   | à recevoir               |
+| #   | Question                                                                                                                                  | Qui     | Défaut du plan           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------ |
+| Q1  | Code Factur-X d'une facture **à payer** par carte                                                                                         | cabinet | `48`, sans prépaiement   |
+| Q2  | ~~Factur-X ou PDF simple pour un particulier~~ — tranché le 2026-12-11 : Factur-X pour toutes les pièces                                  | Hugo    | —                        |
+| Q3  | Une facture offerte à 0 € : utile, ou un simple bon suffit ?                                                                              | Hugo    | facture à 0 €            |
+| Q4  | ~~Échéance par défaut~~ — tranché le 2026-12-02 : réglage par entité (§ 2.6 ter)                                                          | Hugo    | —                        |
+| Q5  | Un acheteur ponctuel qui revient : proposer de le créer comme client ?                                                                    | Hugo    | non, saisi à chaque fois |
+| Q6  | ~~Une activité, une application ?~~ — tranché le 2026-12-11 : des comptes de produit dans l'application (§ 2.8)                           | Hugo    | —                        |
+| Q7  | Bloque les prestations (pas la facture libre de biens) : l'entité a-t-elle opté pour la TVA sur les débits ? Sinon, TVA en attente au VE3 | cabinet | biens seulement d'ici là |
+| Q8  | Le code du compte « clients divers »                                                                                                      | Necoh   | à recevoir               |
