@@ -117,11 +117,22 @@ compte les `.ts` hors tests, le 2026-12-12.
 | `apps/lfd-backoffice-frontend`                                    | ✅      | Le back-office se range déjà en espaces au sélecteur (Comptabilité, Analytics, Médiathèque, Ops, Admin) : le textile serait un espace de plus, et une entrée de plus dans Analytics.                             |
 | `apps/lfc-ecommerce-frontend`                                     | 🟡      | Le parcours et le compte client servent de modèle, mais la boutique est construite autour du jour, du créneau et de l'heure limite. Une boutique textile serait plutôt une app neuve qui reprend ses composants. |
 
-## 4. Ce qui reste à trancher, avant tout plan
+## 4. Les décisions de Hugo (2026-12-12)
 
-1. **Un compte client commun aux deux boutiques, ou deux ?** (§ 2, « Les comptes clients »)
-2. **La même société émettrice, ou une autre ?** Elle décide de la suite des numéros
-   de facture et du compte Stripe.
-3. **Retrait en boutique, ou expédition seule ?** Le retrait reprendrait `handover`.
-4. **Un référentiel commun, ou deux ?** Étendre `pim` à des fiches textile coûte un canal
-   et une fiche réglementaire à part ; un référentiel neuf coûte tout le reste.
+1. **Un compte client à part.** Le client textile a son propre compte, distinct
+   de celui de La Folie Coffee : les comptes clients sont à écrire pour le
+   textile (§ 2, « Les comptes clients »).
+2. **Une autre société, qui encaisse par Stripe.** Elle se déclare dans
+   `legal-entities` et a sa propre suite de numéros de facture ; un compte de
+   carte à elle dans `payment`.
+3. **Retrait en boutique et expédition.** Le retrait reprend `handover` ;
+   l'expédition par transporteur est à écrire.
+4. **Un référentiel qu'on compose.** Plutôt qu'un référentiel neuf, ou que
+   d'étendre celui de La Folie Coffee : **extraire ce qui est commun** (fiche,
+   déclinaisons, catégories, médias, révisions, publication, TVA, journal) et
+   **composer** chaque référentiel avec ses parties propres — la fiche
+   réglementaire alimentaire d'un côté, la composition et l'entretien du textile
+   de l'autre, chacun avec son canal de diffusion.
+
+La quatrième demande un plan à elle : c'est un déplacement de frontière dans un
+bloc en production (`pim`, 516 fichiers), qui touchera son schéma.
