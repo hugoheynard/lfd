@@ -1017,6 +1017,13 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
  */
 export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
   {
+    key: 'chiffre-d-affaires',
+    label: 'Chiffre d’affaires',
+    link: '/analytics/chiffre-d-affaires',
+    icon: 'receipt',
+    needs: 'b2b_growth:read',
+  },
+  {
     key: 'croissance',
     label: 'Croissance',
     link: '/analytics/croissance',

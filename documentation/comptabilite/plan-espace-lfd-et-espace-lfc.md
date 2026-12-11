@@ -452,13 +452,14 @@ sélecteur (tuile violette, préfixe `/analytics`).
   son nom et ce qu'on y trouve (`description`, `icon`, `tint` dans
   `APP_SPACES`) ; ils remplacent les pastilles de trois lettres du § 2.4.
 - **Le menu principal porte une entrée par application** dont on lit les
-  chiffres : « La Folie Coffee » seule aujourd'hui. Ses vues — Croissance,
-  Audiences, Sur mesure, À régler en boutique — sont au **rail secondaire**
+  chiffres : « La Folie Coffee » seule aujourd'hui. Ses vues — Chiffre
+  d'affaires, Croissance, Audiences, Sur mesure, À régler en boutique — sont au **rail secondaire**
   (`ANALYTICS_VIEWS`), et aux tuiles du lanceur mobile, lues de la même table.
 - **Routes** : `apps/lfd-backoffice-frontend/src/app/analytics/analytics.routes.ts`,
-  une coquille gardée par `b2b_growth:read`, dont les vues héritent. La
-  croissance est à `/analytics/croissance` ; `/analytics` y mène, les autres
-  adresses n'ont pas changé.
+  une coquille gardée par `b2b_growth:read`, dont les vues héritent. `/analytics`
+  mène au chiffre d'affaires
+  ([`le-chiffre-d-affaires.md`](../commandes/le-chiffre-d-affaires.md)) ; la
+  croissance est à `/analytics/croissance`, les autres adresses n'ont pas changé.
 - **Droit inchangé** : qui a `b2b_growth:read` ouvre l'espace, et voit donc le
   sélecteur — le commercial compris.
 - **« Export des ventes » reste dans La Folie Coffee** : on y règle des clés de

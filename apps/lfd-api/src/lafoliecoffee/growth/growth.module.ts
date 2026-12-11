@@ -99,6 +99,11 @@ import { AdminAvailabilityController } from "./http/admin-availability.controlle
 import { AppointmentsController } from "./http/appointments.controller.js";
 import { AdminCockpitController } from "./http/admin-cockpit.controller.js";
 import { AdminGrowthController } from "./http/admin-growth.controller.js";
+import { AdminRevenueReportController } from "./http/admin-revenue-report.controller.js";
+import { GetRevenueBarsHandler } from "./application/queries/get-revenue-bars.handler.js";
+import { GetRevenueReportHandler } from "./application/queries/get-revenue-report.handler.js";
+import { RevenueReportReader } from "./domain/ports/revenue-report.reader.js";
+import { PrismaRevenueReportReader } from "./infrastructure/prisma-revenue-report.reader.js";
 import { AdminMadeToOrderReportsController } from "./http/admin-made-to-order-reports.controller.js";
 import { AdminShopTillOrdersController } from "./http/admin-shop-till-orders.controller.js";
 import { GetShopTillOrdersReportHandler } from "./application/queries/get-shop-till-orders-report.handler.js";
@@ -175,6 +180,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminLeadsController,
     AdminGrowthController,
     AdminMadeToOrderReportsController,
+    AdminRevenueReportController,
     AdminShopTillOrdersController,
     AdminMarketController,
     AdminAppointmentsController,
@@ -225,6 +231,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: PortfolioMetricsReader, useClass: PrismaPortfolioMetricsReader },
     { provide: AcquisitionMetricsReader, useClass: PrismaAcquisitionMetricsReader },
     { provide: SectorRevenueReader, useClass: PrismaSectorRevenueReader },
+    { provide: RevenueReportReader, useClass: PrismaRevenueReportReader },
     { provide: MadeToOrderMonthlyReader, useClass: PrismaMadeToOrderMonthlyReader },
     { provide: MadeToOrderClientReader, useClass: PrismaMadeToOrderClientReader },
     { provide: ShopTillOrdersReader, useClass: PrismaShopTillOrdersReader },
@@ -248,6 +255,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetAcquisitionMetricsHandler,
     GetSectorRevenueHandler,
     GetMadeToOrderMonthlyHandler,
+    GetRevenueReportHandler,
+    GetRevenueBarsHandler,
     GetMadeToOrderByClientHandler,
     GetShopTillOrdersReportHandler,
     GetTerminationStatsHandler,

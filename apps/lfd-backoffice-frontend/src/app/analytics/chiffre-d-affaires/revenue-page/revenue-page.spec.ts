@@ -1,0 +1,121 @@
+import { Component, input } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import type { RevenuePeriodKey, RevenueReportView } from '@lfd/backoffice-contracts';
+import { describe, expect, it } from 'vitest';
+
+import { RevenueBarsCard } from '../revenue-bars-card/revenue-bars-card';
+import { Chart, type ChartOption } from '../../../shared/chart/chart';
+import { RevenueService } from '../revenue.service';
+import { RevenuePage } from './revenue-page';
+
+/** jsdom n'a pas de canvas : le graphe est doublé, son option est éprouvée à part. */
+@Component({ selector: 'app-chart', template: '' })
+class ChartStub {
+  readonly option = input.required<ChartOption>();
+  readonly height = input('');
+}
+
+/** La carte des barres a sa propre lecture, et sa propre suite. */
+@Component({ selector: 'app-revenue-bars-card', template: '' })
+class BarsStub {}
+
+function reportOf(period: RevenuePeriodKey): RevenueReportView {
+  return {
+    period,
+    current: {
+      from: '2026-12-01',
+      to: '2026-12-01',
+      orders: 2,
+      revenueHtCents: 15_000,
+      revenueTtcCents: 15_825,
+      averageBasketHtCents: 7_500,
+      days: [{ day: '2026-12-01', revenueHtCents: 15_000 }],
+    },
+    previous: {
+      from: '2026-11-01',
+      to: '2026-11-01',
+      orders: 1,
+      revenueHtCents: 10_000,
+      revenueTtcCents: 10_550,
+      averageBasketHtCents: 10_000,
+      days: [{ day: '2026-11-01', revenueHtCents: 10_000 }],
+    },
+    byClientele: [
+      { key: 'pro', orders: 2, revenueHtCents: 15_000, previousRevenueHtCents: 10_000 },
+      { key: 'public', orders: 0, revenueHtCents: 0, previousRevenueHtCents: 0 },
+    ],
+    byFulfillment: [],
+    topClients: [
+      {
+        clientKey: 'company:a',
+        kind: 'company',
+        companyId: 'a',
+        name: 'Hôtel des Cimes',
+        orders: 2,
+        revenueHtCents: 15_000,
+      },
+    ],
+  };
+}
+
+class FakeApi {
+  readonly asked: RevenuePeriodKey[] = [];
+  failing = false;
+  read(period: RevenuePeriodKey): Promise<RevenueReportView> {
+    this.asked.push(period);
+    return this.failing ? Promise.reject(new Error('panne')) : Promise.resolve(reportOf(period));
+  }
+}
+
+async function render(api: FakeApi) {
+  TestBed.configureTestingModule({
+    imports: [RevenuePage],
+    providers: [provideRouter([]), { provide: RevenueService, useValue: api }],
+  });
+  TestBed.overrideComponent(RevenuePage, {
+    remove: { imports: [Chart, RevenueBarsCard] },
+    add: { imports: [ChartStub, BarsStub] },
+  });
+  const fixture = TestBed.createComponent(RevenuePage);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const host: HTMLElement = fixture.nativeElement;
+  return { fixture, host, text: () => (host.textContent ?? '').replace(/\s+/gu, ' ') };
+}
+
+describe('RevenuePage', () => {
+  it('ouvre sur le mois en cours, comparé, et lie une société à sa fiche', async () => {
+    const api = new FakeApi();
+    const { host, text } = await render(api);
+    expect(api.asked).toEqual(['month']);
+    expect(text()).toContain('150,00 €');
+    expect(text()).toContain('+50 %');
+    expect(text()).toContain('Du 01/12/2026 au 01/12/2026');
+    expect(host.querySelector('a[href="/comptes-clients/a"]')?.textContent).toContain(
+      'Hôtel des Cimes',
+    );
+  });
+
+  it('garde les cartes en place quand la période change', async () => {
+    const api = new FakeApi();
+    const { fixture, host } = await render(api);
+    const bars = host.querySelector('app-revenue-bars-card');
+    [...host.querySelectorAll<HTMLElement>('fold-view-toggle button')]
+      .find((button) => button.textContent?.includes('90 jours'))
+      ?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(api.asked).toEqual(['month', '90']);
+    expect(bars).not.toBeNull();
+    expect(host.querySelector('app-revenue-bars-card')).toBe(bars);
+  });
+
+  it('dit la panne au lieu de montrer un CA à zéro', async () => {
+    const api = new FakeApi();
+    api.failing = true;
+    const { text } = await render(api);
+    expect(text()).toContain('Impossible de charger le chiffre d’affaires');
+    expect(text()).not.toContain('0,00 €');
+  });
+});

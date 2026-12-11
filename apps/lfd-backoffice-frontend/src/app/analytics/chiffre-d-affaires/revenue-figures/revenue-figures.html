@@ -1,0 +1,14 @@
+@for (figure of figures(); track figure.label) {
+  <fold-card>
+    <div class="figure" [class.is-lead]="$first">
+      <span class="figure-label">{{ figure.label }}</span>
+      <span class="figure-value">{{ figure.value }}</span>
+      <span class="figure-foot">
+        <span class="figure-delta" [attr.data-tone]="figure.delta.tone">{{
+          figure.delta.label
+        }}</span>
+        {{ figure.hint }}
+      </span>
+    </div>
+  </fold-card>
+}

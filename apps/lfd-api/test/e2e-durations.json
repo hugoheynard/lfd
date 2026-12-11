@@ -718,6 +718,7 @@
   "test/resupply-transfer.e2e-spec.ts": 4014,
   "test/resupply-village-flow.e2e-spec.ts": 3334,
   "test/retention-purges.e2e-spec.ts": 4073,
+  "test/revenue-report.e2e-spec.ts": 11948,
   "test/road-routing-readiness.e2e-spec.ts": 5000,
   "test/sale-reference-usage.e2e-spec.ts": 2276,
   "test/sale-unit-change.e2e-spec.ts": 3882,

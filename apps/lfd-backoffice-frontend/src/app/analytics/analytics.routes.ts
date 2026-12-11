@@ -6,10 +6,10 @@ import { permissionGuard } from '../auth/permission.guard';
  * Les routes de l'**espace Analytics** — ce que les ventes racontent, lu pour
  * comprendre et non pour agir sur un dossier.
  *
- * Un seul droit, à l'entrée (`b2b_growth:read`) : les quatre vues lisent des
- * chiffres de la même matière, et en héritent. `/analytics` mène à la
- * croissance, qui a sa propre adresse pour que son entrée du rail ne reste pas
- * allumée sur les vues voisines.
+ * Un seul droit, à l'entrée (`b2b_growth:read`) : toutes les vues lisent des
+ * chiffres de la même matière, et en héritent. `/analytics` mène au
+ * chiffre d'affaires, qui a sa propre adresse pour que son entrée du rail ne
+ * reste pas allumée sur les vues voisines.
  */
 export const analyticsRoutes: Routes = [
   {
@@ -18,7 +18,14 @@ export const analyticsRoutes: Routes = [
     title: 'Analytics — LFC B2B admin',
     loadComponent: () => import('./analytics-page/analytics-page').then((m) => m.AnalyticsPage),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'croissance' },
+      { path: '', pathMatch: 'full', redirectTo: 'chiffre-d-affaires' },
+      {
+        // Ce qu'on vient voir d'abord (décidé par Hugo le 2026-12-11).
+        path: 'chiffre-d-affaires',
+        title: "Chiffre d'affaires — LFC B2B admin",
+        loadComponent: () =>
+          import('./chiffre-d-affaires/revenue-page/revenue-page').then((m) => m.RevenuePage),
+      },
       {
         path: 'croissance',
         title: 'Croissance — LFC B2B admin',

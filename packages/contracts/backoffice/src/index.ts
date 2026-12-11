@@ -1681,6 +1681,28 @@ export {
   type ShopTillOrdersReportView,
 } from "./shop-till-orders-report.js";
 export {
+  DEFAULT_REVENUE_GRAIN,
+  DEFAULT_REVENUE_PERIOD,
+  REVENUE_BAR_COUNTS,
+  REVENUE_GRAINS,
+  REVENUE_PERIODS,
+  revenueBarsQuerySchema,
+  revenueReportQuerySchema,
+  type RevenueBar,
+  type RevenueBarsQuery,
+  type RevenueBarsView,
+  type RevenueClient,
+  type RevenueClientele,
+  type RevenueFulfillment,
+  type RevenueGrain,
+  type RevenuePeriodKey,
+  type RevenuePeriodView,
+  type RevenueReportQuery,
+  type RevenueReportView,
+  type RevenueShare,
+  type RevenueTotals,
+} from "./revenue-report.js";
+export {
   DEFAULT_MADE_TO_ORDER_MONTH_WINDOW,
   MADE_TO_ORDER_MAX_PERIOD_DAYS,
   MADE_TO_ORDER_MONTH_WINDOWS,

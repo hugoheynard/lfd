@@ -1,0 +1,53 @@
+<fold-page-layout icon="receipt" title="Chiffre d’affaires">
+  <p description>Combien on vend, si ça monte, et qui le porte.</p>
+
+  <div pageActions>
+    <fold-view-toggle
+      ariaLabel="Période du chiffre d’affaires"
+      size="sm"
+      [options]="periodOptions"
+      [value]="period()"
+      (valueChange)="choosePeriod($event)"
+    />
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du chiffre d’affaires…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le chiffre d’affaires">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (report(); as view) {
+        <div class="sections">
+          <app-revenue-figures [report]="view" />
+
+          <fold-card>
+            <fold-element-title variant="title" title="Évolution" [subtitle]="span()">
+              <fold-info
+                titleAction
+                label="Ce que compte le chiffre d’affaires"
+                text="Les commandes passées sur la période, au compte ou payées par carte, HT, livraison comprise, au jour de passation à Paris. N’y sont pas : les brouillons, les annulées, les cartes non encaissées, les commandes offertes, et celles réglées à la caisse de la boutique. Un remboursement partiel n’est pas déduit."
+              />
+            </fold-element-title>
+            @if (chart(); as option) {
+              <app-chart [option]="option" height="300px" />
+            }
+          </fold-card>
+
+          <app-revenue-bars-card />
+
+          <div class="shares">
+            <app-revenue-share-card title="Pros et particuliers" [rows]="clientele()" />
+            <app-revenue-share-card title="Retrait ou livraison" [rows]="fulfillment()" />
+          </div>
+
+          <app-revenue-clients-card [report]="view" />
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

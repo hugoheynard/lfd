@@ -1,0 +1,26 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Premiers clients"
+    subtitle="Les dix qui pèsent le plus sur la période."
+  />
+  <fold-data-table
+    narrowLayout="cards"
+    caption="Premiers clients"
+    [columns]="columns"
+    [rows]="rows()"
+    [rowKey]="rowKey"
+    [empty]="empty"
+  >
+    <ng-template foldCell="name" let-row>
+      @if (row.companyId; as id) {
+        <a [routerLink]="['/comptes-clients', id]">{{ row.name }}</a>
+      } @else {
+        {{ row.name }}
+      }
+    </ng-template>
+    <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
+    <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
+    <ng-template foldCell="percent" let-row>{{ row.percent }}</ng-template>
+  </fold-data-table>
+</fold-card>

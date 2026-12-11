@@ -1,0 +1,73 @@
+# Le chiffre d'affaires — la première vue d'Analytics
+
+> 🟦 **Bâti sur dev le 2026-12-11** (demandé par Hugo : « que la première page
+> soit dédiée au CA »).
+
+## Partie 1 — l'idée, simplement
+
+En ouvrant Analytics › La Folie Coffee, on voit d'abord **combien on vend, si ça
+monte, et qui le porte**. On choisit une période, et chaque chiffre est comparé à
+la période d'avant.
+
+```mermaid
+flowchart LR
+  P["Période choisie<br/>ce mois, 30 jours, 90 jours, 12 mois"] --> C["Les commandes qui comptent"]
+  A["Période d'avant,<br/>de même longueur"] --> C
+  C --> K["CA HT, commandes,<br/>panier moyen"]
+  C --> G["Jour par jour"]
+  C --> V["Pro / particulier<br/>Retrait / livraison"]
+  C --> T["Dix premiers clients"]
+```
+
+- **« Ce mois »** se compare aux mêmes jours du mois d'avant : le 11, du 1er
+  au 11. Comparé au mois entier, chaque début de mois montrerait une chute.
+- **30, 90 jours, 12 mois** se comparent aux jours qui précèdent. La journée en
+  cours compte, alors qu'elle n'est pas finie.
+- **Sans rien avant**, l'écran dit « Rien à comparer », jamais un pourcentage.
+
+### Deux diagrammes, deux questions
+
+| Diagramme                     | Question                        | Réglage                         |
+| ----------------------------- | ------------------------------- | ------------------------------- |
+| Évolution (courbes)           | est-ce que ça monte ?           | la période, en haut de la page  |
+| CA HT par jour, semaine, mois | combien à chaque pas de temps ? | 31 jours, 8 semaines ou 12 mois |
+
+Les barres ne suivent pas la période du haut : elles ont leur propre fenêtre. La
+case **« B2B et B2C à côté »** ajoute, près de chaque total, la barre des pros et
+celle des particuliers. La semaine commence le lundi ; la dernière barre, en
+cours, est plus pâle.
+
+### Ce qui compte, et ce qui ne compte pas
+
+| Compté                                                      | Pas compté                                  |
+| ----------------------------------------------------------- | ------------------------------------------- |
+| commandes au compte, ou payées par carte                    | brouillons, annulées, cartes non encaissées |
+| la livraison et la surtaxe de retard (dans le HT et le TTC) | commandes offertes                          |
+|                                                             | commandes réglées à la caisse (vue à part)  |
+
+Un **remboursement partiel n'est pas déduit** : même règle que les autres vues de
+la croissance. Ce chiffre est celui des **commandes passées** ; il ne remplace ni
+les factures ni la comptabilité.
+
+## Partie 2 — technique
+
+- **Route** : `GET /admin/growth/revenue?period=month|30|90|365`, sous
+  `b2b_growth:read`, contrat `packages/contracts/backoffice/src/revenue-report.ts`.
+- **Barres** : `GET /admin/growth/revenue/bars?grain=day|week|month`, une seule
+  requête, les mêmes cases que le rapport (`domain/revenue/revenue-bars.ts`).
+- **Périmètre** : les constantes de
+  `apps/lfd-api/src/lafoliecoffee/growth/domain/revenue-scope.ts`, les mêmes que
+  les autres lecteurs de CA. Le HT est le TTC moins la TVA, comme l'export des
+  ventes ; le panier moyen se calcule sur les marchandises, sans port ni surtaxe.
+- **Deux requêtes** par affichage, additionnées en base
+  (`prisma-revenue-report.reader.ts`) : les cases par jour, clientèle et
+  acheminement des deux périodes, puis les premiers clients. Les ventilations
+  viennent des mêmes cases que le total : leur somme le redonne au centime.
+- **Jour** : celui de la passation, à Paris. Les graphes de « Croissance »
+  rangent encore les leurs au jour UTC : une commande passée entre minuit et une
+  ou deux heures peut y tomber la veille.
+- **Écran** : `apps/lfd-backoffice-frontend/src/app/analytics/chiffre-d-affaires/`.
+  `/analytics` y mène. Au-delà de 92 jours, le graphe passe à la semaine.
+
+L'onglet « Volume / CA » de Croissance reste : secteurs NAF, concentration,
+récurrent ou ponctuel, en TTC sur treize semaines.

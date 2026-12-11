@@ -36,9 +36,9 @@ describe('la table des espaces', () => {
     }
   });
 
-  it('garde l’adresse /analytics, qui mène à la croissance', () => {
+  it('garde l’adresse /analytics, qui mène au chiffre d’affaires', () => {
     const landing = analyticsRoutes[0]?.children?.find((child) => child.path === '');
-    expect(landing?.redirectTo).toBe('croissance');
+    expect(landing?.redirectTo).toBe('chiffre-d-affaires');
     expect(spaceOfUrl('/analytics')).toBe('analytics');
   });
 

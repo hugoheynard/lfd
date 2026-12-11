@@ -1,0 +1,164 @@
+/**
+ * E2E du **chiffre d'affaires** (`documentation/commandes/le-chiffre-d-affaires.md`).
+ *
+ * Ce que seul le vrai Postgres prouve : les sommes SQL égales à ce que les
+ * commandes portent, le jour lu à l'heure de Paris, une commande annulée hors
+ * du CA, le classement des clients — et le mur `b2b_growth`.
+ */
+import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
+import type { RevenueBarsView, RevenueReportView } from "@lfd/backoffice-contracts";
+
+import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
+import { CustomerRole } from "../src/platform/database/client/client.js";
+import { Clock } from "../src/platform/time/clock.js";
+import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { attachTo, createCompany, createUser } from "./factories.js";
+import { staffWith, stubAdminVerifier } from "./operations-at-commerce-scene.js";
+import { pickupSite, placeOrder, type PlacedTestOrder } from "./order-factory.js";
+
+const REVENUE = "/admin/growth/revenue";
+const STAFF = "staff-e2e";
+const SKU = "PAI-001-1";
+
+let ctx: E2eContext;
+let seq = 0;
+
+beforeAll(async () => {
+  ctx = await bootstrapE2e({
+    overrides: [{ token: AdminTokenVerifier, value: stubAdminVerifier }],
+  });
+});
+
+afterAll(async () => {
+  await ctx.close();
+});
+
+beforeEach(async () => {
+  await ctx.reset();
+});
+
+function dayAgo(days: number): string {
+  return addDays(instantToLocal(ctx.app.get(Clock).now()).day, -days);
+}
+
+async function orderOf(
+  enseigne: string,
+  day: string,
+  time: string,
+  quantity: number,
+): Promise<PlacedTestOrder> {
+  seq += 1;
+  const buyer = await createUser(ctx.prisma, {
+    auth0Sub: `auth0|revenue-${String(seq)}`,
+    email: `revenue-${String(seq)}@example.test`,
+  });
+  const company = await createCompany(ctx.prisma, { enseigne });
+  await ctx.prisma.company.update({
+    where: { id: company.id },
+    data: { grantedTerms: ["monthly"] },
+  });
+  await attachTo(ctx.prisma, buyer.id, company.id, CustomerRole.owner);
+  const placedAt = localToInstant(day, time);
+  if (placedAt === null) {
+    throw new Error(`${time} existe tous les jours à Paris`);
+  }
+  return placeOrder(ctx, {
+    buyerUserId: buyer.id,
+    companyId: company.id,
+    settlement: "account",
+    placedAt,
+    fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
+    lines: [{ sku: SKU, quantity }],
+  });
+}
+
+async function amountsOf(order: PlacedTestOrder): Promise<{ ht: number; ttc: number }> {
+  const row = await ctx.prisma.order.findUniqueOrThrow({
+    where: { id: order.id },
+    select: { totalCents: true, vatCents: true },
+  });
+  return { ht: row.totalCents - row.vatCents, ttc: row.totalCents };
+}
+
+async function report(): Promise<RevenueReportView> {
+  return jsonBody<RevenueReportView>(
+    await ctx.asSub(STAFF).get(`${REVENUE}?period=30`).expect(200),
+  );
+}
+
+it("additionne les commandes de chaque période, au jour de Paris, et classe les clients", async () => {
+  // 0 h 30 à Paris est encore la veille en UTC : le jour doit rester celui de Paris.
+  const small = await amountsOf(await orderOf("Petit Chalet", dayAgo(2), "00:30", 1));
+  const big = await amountsOf(await orderOf("Hôtel des Cimes", dayAgo(1), "08:30", 5));
+  const before = await amountsOf(await orderOf("Ancien Client", dayAgo(35), "08:30", 2));
+
+  const view = await report();
+
+  expect(view.current).toMatchObject({
+    from: dayAgo(29),
+    to: dayAgo(0),
+    orders: 2,
+    revenueHtCents: small.ht + big.ht,
+    revenueTtcCents: small.ttc + big.ttc,
+  });
+  expect(view.previous).toMatchObject({ orders: 1, revenueHtCents: before.ht });
+  expect(view.current.days.filter((day) => day.revenueHtCents > 0)).toEqual([
+    { day: dayAgo(2), revenueHtCents: small.ht },
+    { day: dayAgo(1), revenueHtCents: big.ht },
+  ]);
+  expect(view.byFulfillment).toEqual([
+    {
+      key: "pickup",
+      orders: 2,
+      revenueHtCents: small.ht + big.ht,
+      previousRevenueHtCents: before.ht,
+    },
+    { key: "delivery", orders: 0, revenueHtCents: 0, previousRevenueHtCents: 0 },
+  ]);
+  expect(view.topClients.map((client) => [client.name, client.revenueHtCents])).toEqual([
+    ["Hôtel des Cimes", big.ht],
+    ["Petit Chalet", small.ht],
+  ]);
+});
+
+it("ne compte pas une commande annulée", async () => {
+  const order = await orderOf("Client Parti", dayAgo(1), "08:30", 1);
+  await ctx.prisma.order.update({ where: { id: order.id }, data: { status: "cancelled" } });
+
+  const view = await report();
+
+  expect(view.current.orders).toBe(0);
+  expect(view.topClients).toEqual([]);
+});
+
+it("rend le même CA en barres, par jour, semaine et mois, réparti par clientèle", async () => {
+  const order = await amountsOf(await orderOf("Hôtel des Cimes", dayAgo(1), "08:30", 3));
+
+  for (const [grain, count] of [
+    ["day", 31],
+    ["week", 8],
+    ["month", 12],
+  ] as const) {
+    const view = jsonBody<RevenueBarsView>(
+      await ctx.asSub(STAFF).get(`${REVENUE}/bars?grain=${grain}`).expect(200),
+    );
+    expect(view.bars).toHaveLength(count);
+    expect(view.bars.at(-1)?.to).toBe(dayAgo(0));
+    expect(view.bars.filter((bar) => bar.revenueHtCents > 0)).toEqual([
+      expect.objectContaining({
+        revenueHtCents: order.ht,
+        byClienteleHtCents: { pro: order.ht, public: 0, unknown: 0 },
+      }),
+    ]);
+  }
+});
+
+it("refuse une période inconnue, et se ferme à qui n'a pas b2b_growth", async () => {
+  await ctx.asSub(STAFF).get(`${REVENUE}?period=7`).expect(400);
+  const outsider = await staffWith(ctx, "sans-croissance", [
+    { resource: "b2b_orders", action: "read" },
+  ]);
+  await ctx.asSub(outsider).get(REVENUE).expect(403);
+  await ctx.asSub(outsider).get(`${REVENUE}/bars`).expect(403);
+  await ctx.asSub(STAFF).get(`${REVENUE}/bars?grain=year`).expect(400);
+});

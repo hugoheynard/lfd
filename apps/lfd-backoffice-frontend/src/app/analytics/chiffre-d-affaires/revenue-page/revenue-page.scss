@@ -1,0 +1,11 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.shares {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--fold-space-md);
+}
