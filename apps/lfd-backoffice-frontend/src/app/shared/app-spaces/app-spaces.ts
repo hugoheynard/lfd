@@ -1,15 +1,17 @@
 import type { FoldIconName } from 'fold-ng';
 
 /** Les espaces du back-office — fermés, donc une faute de frappe ne compile pas. */
-export type AppSpaceKey = 'lfc' | 'finance' | 'analytics';
+export type AppSpaceKey = 'lfc' | 'finance' | 'analytics' | 'media' | 'ops' | 'admin';
 
 /**
  * Un **espace** du back-office : un menu principal à lui, et les adresses qui
  * l'ouvrent.
  *
- * Finance est la société — ses entités, ses factures, son personnel ; La Folie
+ * Finance est la société — ses entités, ses factures ; La Folie
  * Coffee est l'application qu'elle exploite ; Analytics lit les chiffres de ses
- * applications, une entrée de menu par application. L'espace ouvert se lit sur
+ * applications, une entrée de menu par application. La Médiathèque est le fonds
+ * d'images, qu'aucune application ne possède ; Ops observe la flotte ; l'Admin règle
+ * qui entre et qui peut quoi. L'espace ouvert se lit sur
  * l'adresse, jamais dans un état retenu : un lien collé, une notification de
  * la cloche ou le bouton « précédent » ouvrent le bon menu sans rien savoir du
  * sélecteur (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.4).
@@ -51,13 +53,11 @@ export const APP_SPACES: readonly AppSpace[] = [
   {
     key: 'finance',
     label: 'Finance',
-    description: 'Société, factures, équipe',
+    description: 'Société, factures',
     icon: 'company',
     tint: 'var(--fold-ref-teal-600)',
     landing: '/finance',
-    // L'Admin y est rangée parce que le personnel est celui de la société
-    // (décidé par Hugo le 2026-12-10, Q2) ; ses adresses ne bougent pas.
-    prefixes: ['/finance', '/admin'],
+    prefixes: ['/finance'],
   },
   {
     key: 'analytics',
@@ -67,6 +67,40 @@ export const APP_SPACES: readonly AppSpace[] = [
     tint: 'var(--fold-ref-grape-600)',
     landing: '/analytics',
     prefixes: ['/analytics'],
+  },
+  {
+    // Le fonds d'images : les fiches, les familles et la vitrine en portent,
+    // aucune ne le possède (décidé par Hugo le 2026-12-11).
+    key: 'media',
+    label: 'Médiathèque',
+    description: 'Le fonds d’images',
+    icon: 'image',
+    tint: 'var(--fold-ref-amber-600)',
+    landing: '/mediatheque',
+    prefixes: ['/mediatheque'],
+  },
+  {
+    // La santé de la flotte : on y va pour savoir, pas pour vendre (décidé
+    // par Hugo le 2026-12-11). Les opérations après déploiement en sont.
+    key: 'ops',
+    label: 'Ops',
+    description: 'Santé, trafic, déploiements',
+    icon: 'ops',
+    tint: 'var(--fold-ref-steel-600)',
+    landing: '/sante',
+    prefixes: ['/sante'],
+  },
+  {
+    // Qui entre et qui peut quoi : l'équipe, ses rôles, ses accès, le
+    // journal. Sorti de Finance (décidé par Hugo le 2026-12-11) ; ses
+    // adresses ne bougent pas.
+    key: 'admin',
+    label: 'Admin',
+    description: 'Équipe, rôles, accès',
+    icon: 'shield',
+    tint: 'var(--fold-ref-slate-600)',
+    landing: '/admin',
+    prefixes: ['/admin'],
   },
 ];
 

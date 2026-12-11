@@ -42,12 +42,21 @@ describe('la table des espaces', () => {
     expect(spaceOfUrl('/analytics')).toBe('analytics');
   });
 
-  it('range l’Admin en Finance, et la Comptabilité LFC en LFC', () => {
-    expect(spaceOfUrl('/admin/utilisateurs')).toBe('finance');
+  it('range l’Admin dans son espace, et la Comptabilité LFC en LFC', () => {
+    expect(spaceOfUrl('/admin/utilisateurs')).toBe('admin');
     expect(spaceOfUrl('/finance/factures/inv_1?x=1#a')).toBe('finance');
     expect(spaceOfUrl('/comptabilite/pointage')).toBe('lfc');
     expect(spaceOfUrl('/documentation')).toBe('lfc');
     expect(spaceOfUrl('/')).toBe('lfc');
+  });
+
+  it('range la Médiathèque et Ops chacune dans son espace, sous-pages comprises', () => {
+    expect(spaceOfUrl('/mediatheque')).toBe('media');
+    expect(spaceOfUrl('/mediatheque?image=img_1')).toBe('media');
+    expect(spaceOfUrl('/sante')).toBe('ops');
+    expect(spaceOfUrl('/sante/apres-deploiement')).toBe('ops');
+    // La page d'aide sur la médiathèque reste de la documentation.
+    expect(spaceOfUrl('/documentation/mediatheque')).toBe('lfc');
   });
 
   it('ne reconnaît qu’un segment entier', () => {

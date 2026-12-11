@@ -13,7 +13,7 @@ export const FINANCE_GATE: readonly StaffPermission[] = [
 
 /**
  * Où mène l'espace Finance : la **première vue Finance ouverte**, si la garde
- * de `/finance` est franchie ; sinon l'Admin si elle est ouverte ; sinon rien.
+ * de `/finance` est franchie ; sinon rien.
  *
  * Les vues arrivent déjà filtrées par leurs propres droits (`FINANCE_VIEWS`) :
  * atterrir sur la première, c'est ne jamais atterrir sur une vue qui
@@ -22,11 +22,7 @@ export const FINANCE_GATE: readonly StaffPermission[] = [
 export function financeSpaceEntry(
   can: (permission: StaffPermission) => boolean,
   openViews: readonly { readonly link: string }[],
-  adminOpen: boolean,
 ): string | null {
   const first = FINANCE_GATE.some(can) ? openViews[0] : undefined;
-  if (first !== undefined) {
-    return first.link;
-  }
-  return adminOpen ? '/admin' : null;
+  return first?.link ?? null;
 }

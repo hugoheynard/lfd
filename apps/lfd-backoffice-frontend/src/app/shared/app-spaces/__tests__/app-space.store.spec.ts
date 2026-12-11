@@ -12,6 +12,9 @@ describe('AppSpaceStore', () => {
   const lfc = signal<string | null>('/');
   const finance = signal<string | null>('/finance');
   const analytics = signal<string | null>(null);
+  const media = signal<string | null>(null);
+  const ops = signal<string | null>(null);
+  const admin = signal<string | null>(null);
   let store: AppSpaceStore;
   let router: Router;
 
@@ -19,6 +22,9 @@ describe('AppSpaceStore', () => {
     lfc.set('/');
     finance.set('/finance');
     analytics.set(null);
+    media.set(null);
+    ops.set(null);
+    admin.set(null);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '**', component: Blank }])],
     });
@@ -28,6 +34,9 @@ describe('AppSpaceStore', () => {
       lfc: () => lfc(),
       finance: () => finance(),
       analytics: () => analytics(),
+      media: () => media(),
+      ops: () => ops(),
+      admin: () => admin(),
     });
   });
 
@@ -36,8 +45,9 @@ describe('AppSpaceStore', () => {
     expect(store.space()).toBe('finance');
     await router.navigateByUrl('/comptabilite/pointage');
     expect(store.space()).toBe('lfc');
+    admin.set('/admin');
     await router.navigateByUrl('/admin/roles');
-    expect(store.space()).toBe('finance');
+    expect(store.space()).toBe('admin');
   });
 
   it('propose les deux espaces, avec leur atterrissage, quand les deux sont ouverts', () => {
@@ -61,9 +71,13 @@ describe('AppSpaceStore', () => {
     expect(store.space()).toBe('analytics');
   });
 
-  it("mène Finance à l'Admin pour qui n'a que l'Admin", () => {
-    finance.set('/admin');
-    expect(store.openSpaces().find((space) => space.key === 'finance')?.entry).toBe('/admin');
+  it("n'ouvre que l'Admin à qui n'a que l'Admin", () => {
+    lfc.set(null);
+    finance.set(null);
+    admin.set('/admin');
+    expect(store.openSpaces().map((space) => [space.key, space.entry])).toEqual([
+      ['admin', '/admin'],
+    ]);
   });
 
   it("garde le menu d'un espace ouvert sur une adresse d'un espace fermé", async () => {
@@ -71,5 +85,20 @@ describe('AppSpaceStore', () => {
     await router.navigateByUrl('/documentation');
     expect(store.urlSpace()).toBe('lfc');
     expect(store.space()).toBe('finance');
+  });
+
+  it('ouvre la Médiathèque et Ops à qui en a l’entrée, chacune avec son menu', async () => {
+    media.set('/mediatheque');
+    ops.set('/sante');
+    expect(store.openSpaces().map((space) => [space.key, space.entry])).toEqual([
+      ['lfc', '/'],
+      ['finance', '/finance'],
+      ['media', '/mediatheque'],
+      ['ops', '/sante'],
+    ]);
+    await router.navigateByUrl('/mediatheque');
+    expect(store.space()).toBe('media');
+    await router.navigateByUrl('/sante/apres-deploiement');
+    expect(store.space()).toBe('ops');
   });
 });

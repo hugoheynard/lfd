@@ -132,7 +132,7 @@ Bloc = celui qui sert la route principale de la vue aujourd'hui.
 | `planche-des-documents`                                  | sept blocs (`admin/document-specimens`)                               | **LFC**                 | bons LFC surtout ; la facture Factur-X y figure aussi                                                                            |
 | `tableau-de-bord`                                        | `lafoliecoffee/accounting`                                            | **LFC**, puis à scinder | un tableau de bord Finance naîtra avec l'espace, sur des lectures déjà publiées                                                  |
 | Réglages › facturation automatique                       | `lafoliecoffee/accounting` (`monthly-invoices/autopilot`)             | **LFC**                 | reste dans Réglages                                                                                                              |
-| Admin (staff, rôles, journal…)                           | `staff`                                                               | **Finance**             | le personnel est celui de la société — décidé par Hugo le 2026-12-10 (Q2) ; adresses `/admin/…` inchangées                       |
+| Admin (staff, rôles, journal…)                           | `staff`                                                               | **Admin**               | son propre espace depuis le 2026-12-11 (§ 2.12) ; adresses `/admin/…` inchangées                                                 |
 
 ### 2.3 La fiche d'une entité, coupée en deux
 
@@ -302,9 +302,9 @@ les e2e existants des écrans déplacés restent verts sans modification.
 ### 2.8 Décisions de Hugo (2026-12-10)
 
 - **Q1 — le nom** : **Finance**. Préfixe d'adresse `/finance/…`.
-- **Q2 — l'Admin** (staff, rôles, journal) **passe dans Finance** : le
-  personnel appartient à la société, pas à l'application. Ses adresses
-  `/admin/…` restent ; seul le menu les range sous Finance.
+- **Q2 — l'Admin** (staff, rôles, journal) : rangée d'abord dans Finance, elle
+  a son propre espace depuis le 2026-12-11 (§ 2.12). Ses adresses `/admin/…`
+  restent ; seul le menu change.
 - **Q3 — un droit propre** : **`company_finance`** (§ 2.6, L5).
 - **Q4 — les liens de paiement** : **Finance**, puisqu'un lien recevra une
   destination au choix. La destination n'est pas bâtie : la vue déménage,
@@ -464,6 +464,29 @@ sélecteur (tuile violette, préfixe `/analytics`).
   sélecteur — le commercial compris.
 - **« Export des ventes » reste dans La Folie Coffee** : on y règle des clés de
   lecture, sous son propre droit (`exports`).
+
+### 2.12 Les espaces Médiathèque, Ops et Admin (2026-12-11)
+
+Décidé par Hugo le 2026-12-11 : trois entrées quittent les menus de La Folie
+Coffee et de Finance, et prennent chacune leur espace au sélecteur.
+
+| Espace      | Tuile   | Préfixe        | Atterrissage   | Ouvert par                                |
+| ----------- | ------- | -------------- | -------------- | ----------------------------------------- |
+| Médiathèque | ambre   | `/mediatheque` | `/mediatheque` | `media_library:read`                      |
+| Ops         | acier   | `/sante`       | `/sante`       | `ops_health:read`                         |
+| Admin       | ardoise | `/admin`       | `/admin`       | les droits des vues Admin (`canSeeAdmin`) |
+
+- **Les adresses ne changent pas**, les droits non plus : seul le menu qui
+  s'affiche change. `/sante/apres-deploiement` est dans Ops ;
+  `/documentation/mediatheque` reste de la documentation, dans La Folie Coffee.
+- **L'Admin n'est plus dans Finance**, qui ne garde que la comptabilité de la
+  société : l'atterrissage de Finance (`financeSpaceEntry`) ne mène plus à
+  `/admin`, et qui n'a que l'Admin n'ouvre que l'espace Admin. Cela revient sur
+  la décision Q2 du 2026-12-10 (l'Admin rangée en Finance).
+- **La Folie Coffee ne compte plus ces entrées** pour s'ouvrir (`canSeeLfc`) :
+  qui n'a que la Médiathèque n'atterrit pas sur un menu LFC vide.
+- Le menu de chaque espace porte son entrée dans les deux arbres, le rail et le
+  lanceur mobile.
 
 ## 3. Objections de `vitruve` (2026-12-10) et leur sort
 

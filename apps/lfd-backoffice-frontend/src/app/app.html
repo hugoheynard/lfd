@@ -499,29 +499,6 @@
           ></a>
         }
 
-        @if (canSeeMedia()) {
-          <!-- LA MÉDIATHÈQUE — le fonds d'images, indépendamment de ce qui
-             l'affiche : la bibliothèque n'appartient à aucun référentiel — les
-             fiches en portent, les familles aussi, les contenus de la vitrine
-             en porteront. Sortie de la section Communication le 2026-10-13
-             (Hugo) : entrée de premier niveau, juste au-dessus de la
-             Comptabilité.
-
-             `media_library:read`, le mur que la route serveur oppose
-             (`@AdminSurface("media_library")`, depuis le 2026-09-23 ; garde
-             réaligné le 2026-10-02 — il demandait encore `pim_catalog`). -->
-          <a
-            fold-menu-item
-            icon="image"
-            label="Médiathèque"
-            routerLink="/mediatheque"
-            routerLinkActive
-            #mediaRla="routerLinkActive"
-            [active]="mediaRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-        }
-
         @if (canSeeAccounting()) {
           <!-- COMPTABILITÉ — qui encaisse, sous quelle identité. Juste après le
              B2B, et avant l'Admin : on descend de ce qu'on vend vers qui
@@ -554,28 +531,9 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
-
-        @if (canSeeOps()) {
-          <!-- OPS dans le CORPS, plus au pied. Il y était rangé avec les réglages,
-             au motif qu'on n'y va pas pour travailler — c'était vrai d'un écran
-             de santé, ça ne l'est plus d'un module qui porte le trafic, la
-             charge par requête, le forfait consommé et le retour du courrier.
-             On y va pour savoir, pas seulement quand ça casse. -->
-          <a
-            fold-menu-item
-            icon="ops"
-            label="OPS"
-            routerLink="/sante"
-            routerLinkActive
-            #opsRla="routerLinkActive"
-            [active]="opsRla.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-        }
       }
 
-      <!-- L'ESPACE FINANCE — la société : sa comptabilité, et son personnel
-           (l'Admin, décidé par Hugo le 2026-12-10). -->
+      <!-- L'ESPACE FINANCE — la société : sa comptabilité. -->
       @if (space() === 'finance') {
         @if (canSeeFinance()) {
           <!-- COMPTABILITÉ de la société : ses entités, ses factures, Chorus
@@ -591,6 +549,11 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
+      }
+
+      <!-- L'ESPACE ADMIN — qui entre et qui peut quoi, sorti de Finance
+           (décidé par Hugo le 2026-12-11). -->
+      @if (space() === 'admin') {
         @if (canSeeAdmin()) {
           <!-- ADMIN — ce qui se règle sur les GENS : qui entre (les accès à
              remettre) et qui tient l'outil (l'annuaire de l'équipe). Une
@@ -625,6 +588,38 @@
             routerLinkActive
             #analyticsRla="routerLinkActive"
             [active]="analyticsRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+
+      <!-- LES ESPACES MÉDIATHÈQUE ET OPS — une entrée chacun : le fonds
+           d'images, qu'aucune application ne possède, et la santé de la
+           flotte, qu'on ouvre pour savoir (décidé par Hugo le 2026-12-11). -->
+      @if (space() === 'media') {
+        @if (canSeeMedia()) {
+          <a
+            fold-menu-item
+            icon="image"
+            label="Médiathèque"
+            routerLink="/mediatheque"
+            routerLinkActive
+            #mediaRla="routerLinkActive"
+            [active]="mediaRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+      @if (space() === 'ops') {
+        @if (canSeeOps()) {
+          <a
+            fold-menu-item
+            icon="ops"
+            label="Santé de l’écosystème"
+            routerLink="/sante"
+            routerLinkActive
+            #opsRla="routerLinkActive"
+            [active]="opsRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
@@ -1304,21 +1299,6 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
-        @if (canSeeMedia()) {
-          <!-- La MÊME entrée qu'au rail, de premier niveau depuis le 2026-10-13
-             (Hugo). Deux arbres, deux modèles : une entrée posée d'un seul côté
-             est invisible de l'autre, et c'est déjà arrivé. -->
-          <a
-            fold-nav-tile
-            icon="image"
-            label="Médiathèque"
-            routerLink="/mediatheque"
-            routerLinkActive
-            #mediaTile="routerLinkActive"
-            [active]="mediaTile.isActive"
-            (click)="mobileNavOpen.set(false)"
-          ></a>
-        }
         @if (canSeeAccounting()) {
           <fold-nav-group icon="receipt" label="Comptabilité" [entryCountLabel]="entriesLabel">
             @for (view of comptabiliteViews(); track view.key) {
@@ -1349,11 +1329,27 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
+      }
+      @if (space() === 'media') {
+        @if (canSeeMedia()) {
+          <a
+            fold-nav-tile
+            icon="image"
+            label="Médiathèque"
+            routerLink="/mediatheque"
+            routerLinkActive
+            #mediaTile="routerLinkActive"
+            [active]="mediaTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+      @if (space() === 'ops') {
         @if (canSeeOps()) {
           <a
             fold-nav-tile
             icon="ops"
-            label="OPS"
+            label="Santé de l’écosystème"
             routerLink="/sante"
             routerLinkActive
             #santeTile="routerLinkActive"
@@ -1399,6 +1395,8 @@
             }
           </fold-nav-group>
         }
+      }
+      @if (space() === 'admin') {
         @if (canSeeAdmin()) {
           <fold-nav-group
             icon="shield"

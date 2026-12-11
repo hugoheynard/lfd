@@ -510,10 +510,8 @@ export class App {
       this.canSeeShopManagement() ||
       this.canSeeCommunication() ||
       this.canSeeMailEditor() ||
-      this.canSeeMedia() ||
       this.canSeeAccounting() ||
-      this.canSeeExports() ||
-      this.canSeeOps(),
+      this.canSeeExports(),
   );
 
   /**
@@ -530,11 +528,7 @@ export class App {
    * garde de `/finance` ; sinon l'Admin seule (`financeSpaceEntry`).
    */
   private readonly financeEntry = computed(() =>
-    financeSpaceEntry(
-      (permission) => this.permissions.can(permission),
-      this.financeViews(),
-      this.canSeeAdmin(),
-    ),
+    financeSpaceEntry((permission) => this.permissions.can(permission), this.financeViews()),
   );
 
   /**
@@ -669,6 +663,9 @@ export class App {
       lfc: () => (this.canSeeLfc() ? '/' : null),
       finance: () => this.financeEntry(),
       analytics: () => (this.canSeeAnalytics() ? '/analytics' : null),
+      media: () => (this.canSeeMedia() ? '/mediatheque' : null),
+      ops: () => (this.canSeeOps() ? '/sante' : null),
+      admin: () => (this.canSeeAdmin() ? '/admin' : null),
     });
 
     // Les feuilles du bas montent jusqu'à la barre (Hugo, 2026-11-03).

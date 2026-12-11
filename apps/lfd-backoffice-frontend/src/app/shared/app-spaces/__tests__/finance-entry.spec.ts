@@ -13,10 +13,10 @@ import { WorkspaceCatalogue } from '../../workspace-rail/workspaces';
 import { financeSpaceEntry } from '../finance-entry';
 
 /** Les vues Finance qu'une personne voit, et où l'espace la mène. */
-function finance(
-  granted: readonly StaffPermission[],
-  adminOpen = false,
-): { readonly views: readonly string[]; readonly entry: string | null } {
+function finance(granted: readonly StaffPermission[]): {
+  readonly views: readonly string[];
+  readonly entry: string | null;
+} {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -40,7 +40,7 @@ function finance(
   const views = TestBed.inject(WorkspaceCatalogue).views('finance')();
   return {
     views: views.map((view) => view.key),
-    entry: financeSpaceEntry((permission) => granted.includes(permission), views, adminOpen),
+    entry: financeSpaceEntry((permission) => granted.includes(permission), views),
   };
 }
 
@@ -93,8 +93,7 @@ describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
     ]);
   });
 
-  it("aucun : l'Admin si elle est ouverte, sinon pas d'espace Finance", () => {
-    expect(finance([], true).entry).toBe('/admin');
+  it("aucun : pas d'espace Finance, même avec l'Admin, qui a le sien", () => {
     expect(finance([]).entry).toBeNull();
   });
 

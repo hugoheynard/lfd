@@ -18,6 +18,9 @@ describe('AppSpaceSwitcher', () => {
       lfc: () => '/',
       finance: () => '/finance',
       analytics: () => null,
+      media: () => null,
+      ops: () => null,
+      admin: () => null,
     });
     await TestBed.inject(Router).navigateByUrl('/finance/chorus-pro');
   });
@@ -58,7 +61,7 @@ describe('AppSpaceSwitcher', () => {
       ]),
     ).toEqual([
       ['La Folie Coffee', 'Ventes, production, livraison', null, false],
-      ['Finance', 'Société, factures, équipe', ', espace ouvert', true],
+      ['Finance', 'Société, factures', ', espace ouvert', true],
     ]);
   });
 
