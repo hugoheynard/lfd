@@ -3,7 +3,19 @@ import { describe, expect, it } from 'vitest';
 
 import { revenueBarsOption } from '../revenue-bars-chart';
 import { revenueChartOption } from '../revenue-chart';
-import { deltaOf, percentOf } from '../revenue-format';
+import { deltaOf, percentOf, shortEuros } from '../revenue-format';
+
+const NO_DELIVERY = {
+  orders: 0,
+  revenueHtCents: 0,
+  feesHtCents: 0,
+  offeredOrders: 0,
+  offeredClients: 0,
+  offeredCompanies: 0,
+  waivedHtCents: 0,
+  waivedByThresholdHtCents: 0,
+  waivedByPromotionHtCents: 0,
+};
 
 describe('deltaOf', () => {
   it('dit le sens par le signe', () => {
@@ -23,9 +35,25 @@ it('percentOf rend un tiret quand le total est nul', () => {
   expect(percentOf(1, 4)).toBe('25 %');
 });
 
+it.each([
+  [0, ''],
+  [949.6, '950 €'],
+  [999.6, '1 k€'],
+  [4_126.4, '4,1 k€'],
+  [16_700, '16,7 k€'],
+  [999_960, '1 M€'],
+  [1_234_567, '1,2 M€'],
+])('shortEuros(%s) tient sur une barre : %s', (euros, label) => {
+  expect(shortEuros(euros)).toBe(label);
+});
+
 describe('revenueChartOption', () => {
   const totals = { orders: 0, revenueHtCents: 0, revenueTtcCents: 0, averageBasketHtCents: null };
-  const point = (day: string, revenueHtCents: number) => ({ day, revenueHtCents });
+  const point = (day: string, cumulativeHtCents: number) => ({
+    day,
+    revenueHtCents: 0,
+    cumulativeHtCents,
+  });
 
   it("arrête la période d'avant plus courte au lieu de la faire tomber à zéro", () => {
     const view: RevenueReportView = {
@@ -34,22 +62,26 @@ describe('revenueChartOption', () => {
         ...totals,
         from: '2027-03-01',
         to: '2027-03-02',
-        days: [point('2027-03-01', 1_050), point('2027-03-02', 0)],
+        days: [point('2027-03-01', 1_050), point('2027-03-02', 2_050)],
       },
       previous: {
         ...totals,
+        revenueHtCents: 200,
         from: '2027-02-01',
         to: '2027-02-01',
         days: [point('2027-02-01', 200)],
       },
       byClientele: [],
       byFulfillment: [],
+      deliveryFees: { current: NO_DELIVERY, previous: NO_DELIVERY },
       topClients: [],
     };
     expect(revenueChartOption(view).series).toMatchObject([
-      { data: [10.5, 0] },
+      { data: [10.5, 20.5] },
       { data: [2, null] },
     ]);
+    const nothingBefore = { ...view, previous: { ...view.previous, revenueHtCents: 0 } };
+    expect(revenueChartOption(nothingBefore).series).toHaveLength(1);
   });
 });
 
@@ -75,13 +107,13 @@ describe('revenueBarsOption', () => {
   };
 
   it('montre ce qui manque au B2B + B2C au lieu de le taire', () => {
-    expect(revenueBarsOption(view, true).series).toMatchObject([
+    expect(revenueBarsOption(view, true, true).series).toMatchObject([
       { name: 'Total' },
       { name: 'B2B' },
       { name: 'B2C' },
       { name: 'Non renseigné' },
     ]);
-    expect(revenueBarsOption(view, false).series).toHaveLength(1);
+    expect(revenueBarsOption(view, false, true).series).toHaveLength(1);
   });
 
   it('numérote les semaines sous leur date, sauf celle en cours', () => {
@@ -97,13 +129,22 @@ describe('revenueBarsOption', () => {
       grain: 'week',
       bars: ['2026-11-30', '2026-12-28', '2027-01-04', '2027-01-11'].map(week),
     };
-    expect(revenueBarsOption(weeks, false).xAxis).toMatchObject({
+    expect(revenueBarsOption(weeks, false, true).xAxis).toMatchObject({
       data: ['30/11\nS49', '28/12\nS53', '04/01\nS1', '11/01\nen cours'],
     });
   });
 
+  it("n'écrit le montant qu'au-dessus du total", () => {
+    const labels = (amounts: boolean) => {
+      const { series } = revenueBarsOption(view, true, amounts);
+      return (Array.isArray(series) ? series : []).map((one) => 'label' in one);
+    };
+    expect(labels(true)).toEqual([true, false, false, false]);
+    expect(labels(false)).toEqual([false, false, false, false]);
+  });
+
   it('dit que la dernière barre est en cours', () => {
-    expect(revenueBarsOption(view, false).xAxis).toMatchObject({
+    expect(revenueBarsOption(view, false, true).xAxis).toMatchObject({
       data: ['nov. 2026', 'déc. 2026\nen cours'],
     });
   });

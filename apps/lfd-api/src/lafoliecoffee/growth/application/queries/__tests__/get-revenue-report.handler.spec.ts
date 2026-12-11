@@ -4,7 +4,7 @@ import type { RevenueClient } from "@lfd/backoffice-contracts";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { RevenueReportReader } from "../../../domain/ports/revenue-report.reader.js";
 import type { DaySpan } from "../../../domain/revenue/revenue-periods.js";
-import type { RevenueTally } from "../../../domain/revenue/revenue-report.js";
+import type { DeliveryFeeTally, RevenueTally } from "../../../domain/revenue/revenue-report.js";
 import { GetRevenueReportHandler } from "../get-revenue-report.handler.js";
 import { GetRevenueReportQuery } from "../get-revenue-report.query.js";
 
@@ -12,6 +12,9 @@ class FakeReader extends RevenueReportReader {
   readonly spans: DaySpan[] = [];
   tallies(span: DaySpan): Promise<readonly RevenueTally[]> {
     this.spans.push(span);
+    return Promise.resolve([]);
+  }
+  deliveryFees(): Promise<readonly DeliveryFeeTally[]> {
     return Promise.resolve([]);
   }
   topClients(span: DaySpan): Promise<readonly RevenueClient[]> {

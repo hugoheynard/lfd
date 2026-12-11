@@ -26,7 +26,7 @@
           <app-revenue-figures [report]="view" />
 
           <fold-card>
-            <fold-element-title variant="title" title="Évolution" [subtitle]="span()">
+            <fold-element-title variant="title" [title]="progressTitle()" [subtitle]="span()">
               <fold-info
                 titleAction
                 label="Ce que compte le chiffre d’affaires"
@@ -44,6 +44,8 @@
             <app-revenue-share-card title="Pros et particuliers" [rows]="clientele()" />
             <app-revenue-share-card title="Retrait ou livraison" [rows]="fulfillment()" />
           </div>
+
+          <app-revenue-delivery-card [fees]="view.deliveryFees" />
 
           <app-revenue-clients-card [report]="view" />
         </div>

@@ -4,8 +4,8 @@ import { Injectable } from "@nestjs/common";
 import { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { RevenueReportReader } from "../domain/ports/revenue-report.reader.js";
-import type { DaySpan } from "../domain/revenue/revenue-periods.js";
-import type { RevenueTally } from "../domain/revenue/revenue-report.js";
+import type { DaySpan, RevenuePeriods } from "../domain/revenue/revenue-periods.js";
+import type { DeliveryFeeTally, RevenueTally } from "../domain/revenue/revenue-report.js";
 import { REVENUE_ORDER_STATUSES, REVENUE_PAYMENT_STATUSES } from "../domain/revenue-scope.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
 
@@ -33,7 +33,7 @@ function revenueScope(span: DaySpan): Prisma.Sql {
 }
 
 /**
- * Le CA par jour et ses premiers clients : deux requêtes, des `GROUP BY` côté
+ * Le CA par jour, ses livraisons et ses premiers clients : trois requêtes, des `GROUP BY` côté
  * base — une année de commandes n'est jamais chargée ligne à ligne.
  */
 @Injectable()
@@ -56,6 +56,34 @@ export class PrismaRevenueReportReader extends RevenueReportReader {
       ${revenueScope(span)}
       GROUP BY 1, 2, 3
       ORDER BY 1, 2, 3`);
+  }
+
+  deliveryFees({ current, previous }: RevenuePeriods): Promise<readonly DeliveryFeeTally[]> {
+    // La livraison offerte est figée sur la commande : `waived` présent = offerte,
+    // par la promotion si elle est nommée, par le seuil de la zone sinon.
+    const offered = Prisma.sql`"o"."free_delivery_waived_cents" IS NOT NULL`;
+    const promoted = Prisma.sql`"o"."free_delivery_promotion_id" IS NOT NULL`;
+    const waived = Prisma.sql`"o"."free_delivery_waived_cents"`;
+    return this.prisma.$queryRaw<DeliveryFeeTally[]>(Prisma.sql`
+      SELECT
+        CASE WHEN ${LOCAL_PLACED_AT}::date >= ${current.from}::date
+          THEN 'current' ELSE 'previous' END AS "period",
+        COUNT(*)::int AS "orders",
+        ${REVENUE_HT} AS "revenueHtCents",
+        SUM("o"."delivery_fee_cents")::int AS "feesHtCents",
+        (COUNT(*) FILTER (WHERE ${offered}))::int AS "offeredOrders",
+        (COUNT(DISTINCT COALESCE('company:' || "o"."company_id", 'person:' || "o"."placed_by_user_id"))
+          FILTER (WHERE ${offered}))::int AS "offeredClients",
+        (COUNT(DISTINCT "o"."company_id") FILTER (WHERE ${offered}))::int AS "offeredCompanies",
+        COALESCE(SUM(${waived}), 0)::int AS "waivedHtCents",
+        COALESCE(SUM(${waived}) FILTER (WHERE NOT (${promoted})), 0)::int AS "waivedByThresholdHtCents",
+        COALESCE(SUM(${waived}) FILTER (WHERE ${promoted}), 0)::int AS "waivedByPromotionHtCents"
+      FROM "orders" "o"
+      ${revenueScope({ from: previous.from, to: current.to })}
+        AND "o"."fulfillment_method"::text = 'delivery'
+        AND (${LOCAL_PLACED_AT}::date >= ${current.from}::date
+          OR ${LOCAL_PLACED_AT}::date <= ${previous.to}::date)
+      GROUP BY 1`);
   }
 
   topClients(span: DaySpan, limit: number): Promise<readonly RevenueClient[]> {

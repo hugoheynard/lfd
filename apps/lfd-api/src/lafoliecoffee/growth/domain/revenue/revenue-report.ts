@@ -1,6 +1,8 @@
 import type {
+  DeliveryFeeTotals,
   RevenueClient,
   RevenueClientele,
+  RevenueDay,
   RevenueFulfillment,
   RevenuePeriodKey,
   RevenuePeriodView,
@@ -21,6 +23,11 @@ export interface RevenueTally {
   readonly goodsHtCents: number;
 }
 
+/** Les livraisons d'une des deux périodes, additionnées en base. */
+export interface DeliveryFeeTally extends DeliveryFeeTotals {
+  readonly period: "current" | "previous";
+}
+
 const CLIENTELES: readonly RevenueClientele[] = ["pro", "public", "unknown"];
 const FULFILLMENTS: readonly RevenueFulfillment[] = ["pickup", "delivery"];
 
@@ -35,6 +42,7 @@ export function revenueReportOf(
   period: RevenuePeriodKey,
   periods: RevenuePeriods,
   tallies: readonly RevenueTally[],
+  deliveryFees: readonly DeliveryFeeTally[],
   topClients: readonly RevenueClient[],
 ): RevenueReportView {
   const current = within(tallies, periods.current);
@@ -51,8 +59,36 @@ export function revenueReportOf(
     byFulfillment: FULFILLMENTS.map((key) =>
       shareOf(key, current, previous, (tally) => tally.fulfillment === key),
     ),
+    deliveryFees: {
+      current: feesOf(deliveryFees, "current"),
+      previous: feesOf(deliveryFees, "previous"),
+    },
     topClients,
   };
+}
+
+const NO_DELIVERY: DeliveryFeeTotals = {
+  orders: 0,
+  revenueHtCents: 0,
+  feesHtCents: 0,
+  offeredOrders: 0,
+  offeredClients: 0,
+  offeredCompanies: 0,
+  waivedHtCents: 0,
+  waivedByThresholdHtCents: 0,
+  waivedByPromotionHtCents: 0,
+};
+
+function feesOf(
+  tallies: readonly DeliveryFeeTally[],
+  period: DeliveryFeeTally["period"],
+): DeliveryFeeTotals {
+  const found = tallies.find((tally) => tally.period === period);
+  if (found === undefined) {
+    return NO_DELIVERY;
+  }
+  const { period: _period, ...totals } = found;
+  return totals;
 }
 
 function within(tallies: readonly RevenueTally[], span: DaySpan): readonly RevenueTally[] {
@@ -72,8 +108,21 @@ function periodView(span: DaySpan, tallies: readonly RevenueTally[]): RevenuePer
     revenueTtcCents: sum(tallies, (tally) => tally.revenueTtcCents),
     averageBasketHtCents:
       orders === 0 ? null : Math.round(sum(tallies, (tally) => tally.goodsHtCents) / orders),
-    days: daysOf(span).map((day) => ({ day, revenueHtCents: byDay.get(day) ?? 0 })),
+    days: accumulate(daysOf(span), byDay),
   };
+}
+
+/** Le CA de chaque jour et son cumul : le dernier jour porte le total de la période. */
+function accumulate(
+  days: readonly string[],
+  byDay: ReadonlyMap<string, number>,
+): readonly RevenueDay[] {
+  let cumulativeHtCents = 0;
+  return days.map((day) => {
+    const revenueHtCents = byDay.get(day) ?? 0;
+    cumulativeHtCents += revenueHtCents;
+    return { day, revenueHtCents, cumulativeHtCents };
+  });
 }
 
 function shareOf<Key extends string>(

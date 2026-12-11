@@ -1706,6 +1706,7 @@ export {
   type RevenueBarsView,
   type RevenueClient,
   type RevenueClientele,
+  type RevenueDay,
   type RevenueFulfillment,
   type RevenueGrain,
   type RevenuePeriodKey,

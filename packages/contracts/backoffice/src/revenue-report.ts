@@ -32,11 +32,18 @@ export interface RevenueTotals {
   readonly averageBasketHtCents: number | null;
 }
 
+/** Un jour de la période, et le CA HT accumulé depuis son premier jour. */
+export interface RevenueDay {
+  readonly day: string;
+  readonly revenueHtCents: number;
+  readonly cumulativeHtCents: number;
+}
+
 /** Une période : ses bornes `AAAA-MM-JJ` comprises, ses totaux, et son HT jour par jour. */
 export interface RevenuePeriodView extends RevenueTotals {
   readonly from: string;
   readonly to: string;
-  readonly days: readonly { readonly day: string; readonly revenueHtCents: number }[];
+  readonly days: readonly RevenueDay[];
 }
 
 /** `unknown` : les commandes d'avant la distinction pro / particulier. */
@@ -62,12 +69,39 @@ export interface RevenueClient {
   readonly revenueHtCents: number;
 }
 
+/**
+ * Les commandes **livrées** d'une période et ce que rapporte leur transport.
+ *
+ * Une livraison est « offerte » quand la commande porte ce qu'elle aurait
+ * coûté : le panier a dépassé le seuil de la zone, ou une promotion l'offrait.
+ * Ce montant est figé à la passation — un tarif changé depuis ne le réécrit pas.
+ */
+export interface DeliveryFeeTotals {
+  readonly orders: number;
+  /** HT des commandes livrées, frais compris. */
+  readonly revenueHtCents: number;
+  readonly feesHtCents: number;
+  readonly offeredOrders: number;
+  /** Les clients distincts qui ont eu au moins une livraison offerte. */
+  readonly offeredClients: number;
+  /** Parmi eux, les sociétés ; le reste est des particuliers. */
+  readonly offeredCompanies: number;
+  /** Ce que les livraisons offertes auraient rapporté, HT. */
+  readonly waivedHtCents: number;
+  readonly waivedByThresholdHtCents: number;
+  readonly waivedByPromotionHtCents: number;
+}
+
 export interface RevenueReportView {
   readonly period: RevenuePeriodKey;
   readonly current: RevenuePeriodView;
   readonly previous: RevenuePeriodView;
   readonly byClientele: readonly RevenueShare<RevenueClientele>[];
   readonly byFulfillment: readonly RevenueShare<RevenueFulfillment>[];
+  readonly deliveryFees: {
+    readonly current: DeliveryFeeTotals;
+    readonly previous: DeliveryFeeTotals;
+  };
   /** Les dix premiers clients de la période, par HT décroissant. */
   readonly topClients: readonly RevenueClient[];
 }

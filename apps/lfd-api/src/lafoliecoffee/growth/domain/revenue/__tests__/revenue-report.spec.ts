@@ -18,7 +18,8 @@ function tally(over: Partial<RevenueTally>): RevenueTally {
   };
 }
 
-const report = (tallies: readonly RevenueTally[]) => revenueReportOf("month", PERIODS, tallies, []);
+const report = (tallies: readonly RevenueTally[]) =>
+  revenueReportOf("month", PERIODS, tallies, [], []);
 
 describe("revenueReportOf", () => {
   it("sépare les deux périodes et ignore les jours entre elles", () => {
@@ -31,11 +32,11 @@ describe("revenueReportOf", () => {
     expect(view.previous.revenueHtCents).toBe(400);
   });
 
-  it("remplit à zéro les jours sans vente", () => {
+  it("remplit à zéro les jours sans vente, et y garde le cumul", () => {
     expect(report([tally({ day: "2026-12-02" })]).current.days).toEqual([
-      { day: "2026-12-01", revenueHtCents: 0 },
-      { day: "2026-12-02", revenueHtCents: 1_000 },
-      { day: "2026-12-03", revenueHtCents: 0 },
+      { day: "2026-12-01", revenueHtCents: 0, cumulativeHtCents: 0 },
+      { day: "2026-12-02", revenueHtCents: 1_000, cumulativeHtCents: 1_000 },
+      { day: "2026-12-03", revenueHtCents: 0, cumulativeHtCents: 1_000 },
     ]);
   });
 
@@ -55,6 +56,29 @@ describe("revenueReportOf", () => {
     const view = report([tally({ orders: 2, goodsHtCents: 901 })]);
     expect(view.current.averageBasketHtCents).toBe(451);
     expect(view.previous.averageBasketHtCents).toBeNull();
+  });
+
+  it("rend des zéros pour une période sans livraison, jamais un trou", () => {
+    const totals = {
+      orders: 3,
+      revenueHtCents: 9_000,
+      feesHtCents: 500,
+      offeredOrders: 1,
+      offeredClients: 1,
+      offeredCompanies: 1,
+      waivedHtCents: 250,
+      waivedByThresholdHtCents: 250,
+      waivedByPromotionHtCents: 0,
+    };
+    const { deliveryFees } = revenueReportOf(
+      "month",
+      PERIODS,
+      [],
+      [{ period: "current", ...totals }],
+      [],
+    );
+    expect(deliveryFees.current).toEqual(totals);
+    expect(deliveryFees.previous).toMatchObject({ orders: 0, waivedHtCents: 0 });
   });
 
   it("ne montre la clientèle inconnue que si elle a vendu", () => {

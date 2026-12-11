@@ -14,6 +14,7 @@ import { Clock } from "../src/platform/time/clock.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
 import { staffWith, stubAdminVerifier } from "./operations-at-commerce-scene.js";
+import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { pickupSite, placeOrder, type PlacedTestOrder } from "./order-factory.js";
 
 const REVENUE = "/admin/growth/revenue";
@@ -41,35 +42,98 @@ function dayAgo(days: number): string {
   return addDays(instantToLocal(ctx.app.get(Clock).now()).day, -days);
 }
 
+interface Pro {
+  readonly companyId: string;
+  readonly buyerId: string;
+  readonly buyerSub: string;
+}
+
+async function proCompany(enseigne: string): Promise<Pro> {
+  seq += 1;
+  const buyerSub = `auth0|revenue-${String(seq)}`;
+  const buyer = await createUser(ctx.prisma, {
+    auth0Sub: buyerSub,
+    email: `revenue-${String(seq)}@example.test`,
+  });
+  const company = await createCompany(ctx.prisma, { enseigne });
+  await ctx.prisma.company.update({
+    where: { id: company.id },
+    data: { grantedTerms: ["monthly"], status: "active" },
+  });
+  await attachTo(ctx.prisma, buyer.id, company.id, CustomerRole.owner);
+  return { companyId: company.id, buyerId: buyer.id, buyerSub };
+}
+
+function at(day: string, time: string): Date {
+  const instant = localToInstant(day, time);
+  if (instant === null) {
+    throw new Error(`${time} existe tous les jours à Paris`);
+  }
+  return instant;
+}
+
 async function orderOf(
   enseigne: string,
   day: string,
   time: string,
   quantity: number,
 ): Promise<PlacedTestOrder> {
-  seq += 1;
-  const buyer = await createUser(ctx.prisma, {
-    auth0Sub: `auth0|revenue-${String(seq)}`,
-    email: `revenue-${String(seq)}@example.test`,
-  });
-  const company = await createCompany(ctx.prisma, { enseigne });
-  await ctx.prisma.company.update({
-    where: { id: company.id },
-    data: { grantedTerms: ["monthly"] },
-  });
-  await attachTo(ctx.prisma, buyer.id, company.id, CustomerRole.owner);
-  const placedAt = localToInstant(day, time);
-  if (placedAt === null) {
-    throw new Error(`${time} existe tous les jours à Paris`);
-  }
+  const pro = await proCompany(enseigne);
   return placeOrder(ctx, {
-    buyerUserId: buyer.id,
-    companyId: company.id,
+    buyerUserId: pro.buyerId,
+    companyId: pro.companyId,
     settlement: "account",
-    placedAt,
+    placedAt: at(day, time),
     fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
     lines: [{ sku: SKU, quantity }],
   });
+}
+
+const ADDRESS = {
+  label: "",
+  ligne1: "12 rue du Test",
+  ligne2: "",
+  codePostal: "73150",
+  ville: "Val d'Isère",
+  pays: "France",
+};
+
+/** Hier matin, livrée à Val d'Isère. Un pro ne l'est qu'à une heure inscrite sur son adresse. */
+async function deliveredOrder(enseigne: string): Promise<{ ht: number; ttc: number }> {
+  const pro = await proCompany(enseigne);
+  const created = await ctx
+    .asSub(pro.buyerSub)
+    .post(`/companies/${pro.companyId}/delivery-addresses`)
+    .set(INTENT_KEY, freshIntent())
+    .send({
+      ...ADDRESS,
+      label: "Hôtel",
+      isDefault: true,
+      specs: {
+        signatureRequired: null,
+        note: "",
+        slotList: { mode: "everyday", slots: [] },
+        deliveryContact: null,
+        gps: null,
+        windowMode: "deadline",
+        deadlines: { mode: "everyday", times: ["10:00"] },
+      },
+    })
+    .expect(201);
+  const order = await placeOrder(ctx, {
+    buyerUserId: pro.buyerId,
+    companyId: pro.companyId,
+    settlement: "account",
+    placedAt: at(dayAgo(1), "08:30"),
+    fulfillment: {
+      method: "delivery",
+      address: ADDRESS,
+      addressId: jsonBody<{ id: string }>(created).id,
+    },
+    window: { start: null, end: "10:00" },
+    lines: [{ sku: SKU, quantity: 2 }],
+  });
+  return amountsOf(order);
 }
 
 async function amountsOf(order: PlacedTestOrder): Promise<{ ht: number; ttc: number }> {
@@ -103,8 +167,8 @@ it("additionne les commandes de chaque période, au jour de Paris, et classe les
   });
   expect(view.previous).toMatchObject({ orders: 1, revenueHtCents: before.ht });
   expect(view.current.days.filter((day) => day.revenueHtCents > 0)).toEqual([
-    { day: dayAgo(2), revenueHtCents: small.ht },
-    { day: dayAgo(1), revenueHtCents: big.ht },
+    { day: dayAgo(2), revenueHtCents: small.ht, cumulativeHtCents: small.ht },
+    { day: dayAgo(1), revenueHtCents: big.ht, cumulativeHtCents: small.ht + big.ht },
   ]);
   expect(view.byFulfillment).toEqual([
     {
@@ -119,6 +183,41 @@ it("additionne les commandes de chaque période, au jour de Paris, et classe les
     ["Hôtel des Cimes", big.ht],
     ["Petit Chalet", small.ht],
   ]);
+});
+
+it("sépare les frais facturés des livraisons offertes, et compte les clients exemptés", async () => {
+  await ctx
+    .asSub(STAFF)
+    .post("/admin/delivery-zones")
+    .set(INTENT_KEY, freshIntent())
+    .send({
+      label: "Val d'Isère",
+      postalPrefixes: ["73150"],
+      fee: { mode: "amount", cents: 2_000 },
+    })
+    .expect(201);
+  const charged = await deliveredOrder("Payeur");
+  await ctx
+    .asSub(STAFF)
+    .patch("/admin/delivery-pricing")
+    .send({ b2b: { freeDeliveryThresholdCents: 1 } })
+    .expect(204);
+  const offered = await deliveredOrder("Exempté");
+
+  const { deliveryFees } = await report();
+
+  expect(deliveryFees.current).toEqual({
+    orders: 2,
+    revenueHtCents: charged.ht + offered.ht,
+    feesHtCents: 2_000,
+    offeredOrders: 1,
+    offeredClients: 1,
+    offeredCompanies: 1,
+    waivedHtCents: 2_000,
+    waivedByThresholdHtCents: 2_000,
+    waivedByPromotionHtCents: 0,
+  });
+  expect(deliveryFees.previous.orders).toBe(0);
 });
 
 it("ne compte pas une commande annulée", async () => {

@@ -9,6 +9,18 @@ import { Chart, type ChartOption } from '../../../shared/chart/chart';
 import { RevenueService } from '../revenue.service';
 import { RevenuePage } from './revenue-page';
 
+const NO_DELIVERY = {
+  orders: 0,
+  revenueHtCents: 0,
+  feesHtCents: 0,
+  offeredOrders: 0,
+  offeredClients: 0,
+  offeredCompanies: 0,
+  waivedHtCents: 0,
+  waivedByThresholdHtCents: 0,
+  waivedByPromotionHtCents: 0,
+};
+
 /** jsdom n'a pas de canvas : le graphe est doublé, son option est éprouvée à part. */
 @Component({ selector: 'app-chart', template: '' })
 class ChartStub {
@@ -30,7 +42,7 @@ function reportOf(period: RevenuePeriodKey): RevenueReportView {
       revenueHtCents: 15_000,
       revenueTtcCents: 15_825,
       averageBasketHtCents: 7_500,
-      days: [{ day: '2026-12-01', revenueHtCents: 15_000 }],
+      days: [{ day: '2026-12-01', revenueHtCents: 15_000, cumulativeHtCents: 15_000 }],
     },
     previous: {
       from: '2026-11-01',
@@ -39,13 +51,14 @@ function reportOf(period: RevenuePeriodKey): RevenueReportView {
       revenueHtCents: 10_000,
       revenueTtcCents: 10_550,
       averageBasketHtCents: 10_000,
-      days: [{ day: '2026-11-01', revenueHtCents: 10_000 }],
+      days: [{ day: '2026-11-01', revenueHtCents: 10_000, cumulativeHtCents: 10_000 }],
     },
     byClientele: [
       { key: 'pro', orders: 2, revenueHtCents: 15_000, previousRevenueHtCents: 10_000 },
       { key: 'public', orders: 0, revenueHtCents: 0, previousRevenueHtCents: 0 },
     ],
     byFulfillment: [],
+    deliveryFees: { current: NO_DELIVERY, previous: NO_DELIVERY },
     topClients: [
       {
         clientKey: 'company:a',
@@ -91,7 +104,7 @@ describe('RevenuePage', () => {
     expect(api.asked).toEqual(['month']);
     expect(text()).toContain('150,00 €');
     expect(text()).toContain('+50 %');
-    expect(text()).toContain('Du 01/12/2026 au 01/12/2026');
+    expect(text()).toContain('CA HT cumulé du 01/12/2026 au 01/12/2026');
     expect(host.querySelector('a[href="/comptes-clients/a"]')?.textContent).toContain(
       'Hôtel des Cimes',
     );

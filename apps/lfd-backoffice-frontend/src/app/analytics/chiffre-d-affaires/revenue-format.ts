@@ -44,6 +44,43 @@ export function dayLabel(day: string): string {
   return day.split('-').reverse().join('/');
 }
 
+/** « 2026-12-11 » → « 11/12 ». */
+export function shortDay(day: string): string {
+  return day.slice(5).split('-').reverse().join('/');
+}
+
+/** Le titre du cumul, qui nomme ce à quoi la période se compare. */
+export const PROGRESS_TITLES: Readonly<Record<RevenuePeriodKey, string>> = {
+  month: 'Où en est-on par rapport au mois d’avant ?',
+  '30': 'Où en est-on par rapport aux 30 jours d’avant ?',
+  '90': 'Où en est-on par rapport aux 90 jours d’avant ?',
+  '365': 'Où en est-on par rapport aux 12 mois d’avant ?',
+};
+
+const THOUSAND = 1_000;
+const MILLION = 1_000_000;
+
+/**
+ * Un montant assez court pour tenir sur une barre : « 950 € », « 4,1 k€ »,
+ * « 1,2 M€ ». Rien pour zéro : une rangée de « 0 € » ne dirait rien de plus que
+ * l'absence de barre. Le montant exact est dans l'infobulle.
+ */
+export function shortEuros(euros: number): string {
+  const rounded = Math.round(euros);
+  if (rounded === 0) {
+    return '';
+  }
+  // 999 960 € s'arrondirait à « 1 000 k€ » : il passe au million.
+  if (rounded >= MILLION - THOUSAND / 20) {
+    return `${oneDecimal(rounded / MILLION)} M€`;
+  }
+  return rounded >= THOUSAND ? `${oneDecimal(rounded / THOUSAND)} k€` : `${String(rounded)} €`;
+}
+
+function oneDecimal(value: number): string {
+  return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+}
+
 /** Une évolution, mise en mots ; le sens est dans le signe, la couleur ne fait que l'appuyer. */
 export interface Delta {
   readonly label: string;

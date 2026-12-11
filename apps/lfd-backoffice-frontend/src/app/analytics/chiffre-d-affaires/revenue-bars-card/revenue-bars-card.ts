@@ -15,6 +15,7 @@ import {
 } from 'fold-ng';
 
 import { Chart } from '../../../shared/chart/chart';
+import { narrowViewport } from '../../../shared/viewport/narrow-viewport';
 import { revenueBarsOption } from '../revenue-bars-chart';
 import { REVENUE_GRAIN_OPTIONS, revenueGrainOf } from '../revenue-format';
 import { RevenueService } from '../revenue.service';
@@ -51,9 +52,16 @@ export class RevenueBarsCard {
   protected readonly state = signal<LoadState>('loading');
   private readonly view = signal<RevenueBarsView | null>(null);
 
+  private readonly narrow = narrowViewport();
+
   protected readonly chart = computed(() => {
     const view = this.view();
-    return view === null ? null : revenueBarsOption(view, this.split());
+    if (view === null) {
+      return null;
+    }
+    // 31 barres sur un téléphone : pas la place d'un montant, l'infobulle le dit.
+    const amounts = !(this.narrow() && view.grain === 'day');
+    return revenueBarsOption(view, this.split(), amounts);
   });
 
   constructor() {

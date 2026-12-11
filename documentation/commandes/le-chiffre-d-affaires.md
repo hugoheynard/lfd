@@ -27,15 +27,36 @@ flowchart LR
 
 ### Deux diagrammes, deux questions
 
-| Diagramme                     | Question                        | Réglage                         |
-| ----------------------------- | ------------------------------- | ------------------------------- |
-| Évolution (courbes)           | est-ce que ça monte ?           | la période, en haut de la page  |
-| CA HT par jour, semaine, mois | combien à chaque pas de temps ? | 31 jours, 8 semaines ou 12 mois |
+| Diagramme                     | Question                                        | Réglage                         |
+| ----------------------------- | ----------------------------------------------- | ------------------------------- |
+| Où en est-on ? (cumul)        | en avance ou en retard sur la période d'avant ? | la période, en haut de la page  |
+| CA HT par jour, semaine, mois | combien à chaque pas de temps ?                 | 31 jours, 8 semaines ou 12 mois |
+
+Le cumul additionne le CA depuis le premier jour : la courbe bleue au-dessus de
+la pointillée, on est en avance. Sans aucune vente avant, il n'y a pas de
+pointillée.
 
 Les barres ne suivent pas la période du haut : elles ont leur propre fenêtre. La
 case **« B2B et B2C à côté »** ajoute, près de chaque total, la barre des pros et
 celle des particuliers. La semaine commence le lundi ; la dernière barre, en
-cours, est plus pâle.
+cours, est plus pâle. Le montant abrégé (« 16,7 k€ ») est écrit au-dessus du
+total, le montant exact dans l'infobulle ; sur un téléphone, la vue par jour n'a
+que l'infobulle. Les semaines portent leur numéro ISO (« S49 »).
+
+### Les frais de livraison
+
+Un tableau rapporte les frais facturés au **CA des commandes livrées** (frais
+compris), puis dit ce qui a été offert : combien de livraisons, combien de
+clients, et le **manque à gagner**, réparti entre le seuil de la zone et les
+promotions.
+
+- **Aucune exemption n'est attachée à un compte** : une livraison est offerte
+  parce que le panier dépasse le seuil de la zone, ou par une promotion. Un
+  « client exempté » est donc un client qui a eu au moins une livraison offerte
+  sur la période ; il a pu en payer d'autres.
+- Le montant est celui **figé sur la commande** le jour de la passation.
+- Ce n'est pas une perte certaine : sans livraison offerte, certains auraient
+  commandé moins. Une zone dont le tarif est à zéro n'y figure pas.
 
 ### Ce qui compte, et ce qui ne compte pas
 
@@ -53,21 +74,24 @@ les factures ni la comptabilité.
 
 - **Route** : `GET /admin/growth/revenue?period=month|30|90|365`, sous
   `b2b_growth:read`, contrat `packages/contracts/backoffice/src/revenue-report.ts`.
+- **Cumul** : calculé par le serveur (`cumulativeHtCents` de chaque jour), jamais
+  additionné par l'écran.
 - **Barres** : `GET /admin/growth/revenue/bars?grain=day|week|month`, une seule
   requête, les mêmes cases que le rapport (`domain/revenue/revenue-bars.ts`).
 - **Périmètre** : les constantes de
   `apps/lfd-api/src/lafoliecoffee/growth/domain/revenue-scope.ts`, les mêmes que
   les autres lecteurs de CA. Le HT est le TTC moins la TVA, comme l'export des
   ventes ; le panier moyen se calcule sur les marchandises, sans port ni surtaxe.
-- **Deux requêtes** par affichage, additionnées en base
+- **Trois requêtes** par affichage, additionnées en base
   (`prisma-revenue-report.reader.ts`) : les cases par jour, clientèle et
-  acheminement des deux périodes, puis les premiers clients. Les ventilations
+  acheminement des deux périodes, les livraisons (`free_delivery_waived_cents`),
+  puis les premiers clients. Les ventilations
   viennent des mêmes cases que le total : leur somme le redonne au centime.
 - **Jour** : celui de la passation, à Paris. Les graphes de « Croissance »
   rangent encore les leurs au jour UTC : une commande passée entre minuit et une
   ou deux heures peut y tomber la veille.
 - **Écran** : `apps/lfd-backoffice-frontend/src/app/analytics/chiffre-d-affaires/`.
-  `/analytics` y mène. Au-delà de 92 jours, le graphe passe à la semaine.
+  `/analytics` y mène.
 
 L'onglet « Volume / CA » de Croissance reste : secteurs NAF, concentration,
 récurrent ou ponctuel, en TTC sur treize semaines.
