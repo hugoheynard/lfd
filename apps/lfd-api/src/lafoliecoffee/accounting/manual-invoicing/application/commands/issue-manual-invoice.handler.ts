@@ -14,6 +14,7 @@ import {
 import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderInvoiceRequests } from "../../../application/services/order-invoice-requests.js";
 import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
+import { InvoiceNoticeHolder } from "../../../domain/ports/invoice-notice-holds.js";
 import type { AccountingActivity } from "../../domain/entities/accounting-activity.js";
 import { ManualInvoiceActivityNotFoundError } from "../../domain/errors/manual-invoice-issuance-errors.js";
 import { ManualInvoiceIssuedEvent } from "../../domain/events/manual-invoice-issued.event.js";
@@ -74,6 +75,11 @@ interface PreparedManualInvoice {
  * journal et le sceau de l'intention. Tout ce qui peut refuser se juge avant
  * le numéro : un refus de l'émission défait l'acheteur avec elle.
  *
+ * **L'e-mail « Votre facture »** suit le réglage de l'entité (§ 2.12 nonies) :
+ * en envoi manuel (le défaut), la retenue s'écrit dans la même transaction,
+ * et l'abonné de `invoice.issued` ne fait que rendre le PDF ; « Envoyer la
+ * facture » la fait partir. En envoi automatique, l'abonné envoie.
+ *
  * La date (ou la période) de livraison est exigée et figée au corps v3 :
  * BT-72 pour un jour, BG-14 pour une période, et sur le PDF.
  *
@@ -96,6 +102,7 @@ export class IssueManualInvoiceHandler implements ICommandHandler<
     private readonly buyers: ManualInvoiceBuyers,
     private readonly terms: ManualInvoiceTerms,
     private readonly recorder: ManualInvoiceActivityRecorder,
+    private readonly holder: InvoiceNoticeHolder,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly intents: OncePerIntent,
@@ -163,6 +170,14 @@ export class IssueManualInvoiceHandler implements ICommandHandler<
         activityId: prepared.activity.id,
         recordedAt: at,
       });
+      if (settings.noticeSending === "manual") {
+        await this.holder.hold({
+          invoiceId: id,
+          legalEntityId: payload.legalEntityId,
+          periodClosesAt: null,
+          heldAt: at,
+        });
+      }
       await this.events.publishTraced(issuedEvent(invoice, payload, prepared, buyer.kind, at));
       await seal(id);
     });

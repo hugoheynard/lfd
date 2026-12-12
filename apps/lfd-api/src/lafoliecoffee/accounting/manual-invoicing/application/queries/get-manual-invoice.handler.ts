@@ -15,6 +15,7 @@ import {
   ManualInvoicePieces,
 } from "../../domain/ports/manual-invoice-activities.js";
 import { manualCalculationViewOf } from "../manual-invoice-calculation-view.js";
+import { ManualInvoiceNoticeStatus } from "../manual-invoice-notice-status.js";
 import { manualInvoiceSummariesOf } from "../manual-invoice-summaries.js";
 import { GetManualInvoiceQuery } from "./get-manual-invoice.query.js";
 
@@ -23,8 +24,8 @@ const INVOICE_TYPE = "380";
 
 /**
  * **Une facture libre** (`plan-facture-libre.md`, § 2.7) : sa ligne de la
- * liste, sa livraison, et son calcul tel qu'il est figé — lignes, remises et
- * frais de document, ventilation. Une pièce absente de `manual_invoice`, ou
+ * liste, sa livraison, son calcul tel qu'il est figé — lignes, remises et
+ * frais de document, ventilation — et l'état de son e-mail « Votre facture ». Une pièce absente de `manual_invoice`, ou
  * un avoir, n'est pas une facture libre : 404.
  *
  * @throws {ManualInvoiceNotFoundError}
@@ -41,6 +42,7 @@ export class GetManualInvoiceHandler implements IQueryHandler<
     private readonly headers: SelectedInvoiceHeaders,
     private readonly activities: AccountingActivitiesReader,
     private readonly entities: EntityNames,
+    private readonly notices: ManualInvoiceNoticeStatus,
   ) {}
 
   async execute({ invoiceId }: GetManualInvoiceQuery): Promise<ManualInvoiceDetailView> {
@@ -76,6 +78,7 @@ export class GetManualInvoiceHandler implements IQueryHandler<
         allowanceChargeReasons: v3?.allowanceChargeReasons ?? [],
         vat: state.vat,
       }),
+      notice: await this.notices.of(invoice),
     };
   }
 }

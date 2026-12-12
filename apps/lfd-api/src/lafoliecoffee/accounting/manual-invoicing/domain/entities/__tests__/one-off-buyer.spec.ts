@@ -13,6 +13,7 @@ function business(overrides: Partial<OneOffBuyerState> = {}): OneOffBuyerState {
     vatNumber: "",
     addressLines: ["1 place de l'Hôtel de ville", "  ", "73000 Chambéry"],
     countryCode: "fr",
+    email: null,
     legalEntityId: "le_1",
     ledgerChoice: "own",
     createdAt: AT,
@@ -57,7 +58,16 @@ describe("un acheteur ponctuel", () => {
     ["un nom vide", business({ name: " " })],
     ["une adresse vide", business({ addressLines: ["  "] })],
     ["un pays deviné en toutes lettres", business({ countryCode: "France" })],
+    ["une adresse e-mail sans arobase", person({ email: "camille.martin.test" })],
+    ["une adresse e-mail à blanc intérieur", person({ email: "camille martin@test.fr" })],
   ])("refuse %s", (_case, state) => {
     expect(() => OneOffBuyer.register(state)).toThrow(InvalidManualInvoicingReferenceError);
+  });
+
+  it("son adresse e-mail est facultative : vide, elle s'écrit null ; saisie, elle se range sans blanc", () => {
+    expect(OneOffBuyer.register(person({ email: "  " })).toState().email).toBeNull();
+    expect(OneOffBuyer.register(person({ email: " camille@martin.fr " })).toState().email).toBe(
+      "camille@martin.fr",
+    );
   });
 });

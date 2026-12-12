@@ -43,6 +43,14 @@
           [disabled]="!canWrite()"
           [(value)]="sundryCode"
         />
+        <fold-listbox
+          label="Envoi des factures libres"
+          hint="Manuel : rien ne part sans le bouton. Un acheteur sans adresse ne reçoit rien : son PDF se remet à la main."
+          data-settings-notice-sending
+          [disabled]="!canWrite()"
+          [options]="noticeSendings"
+          [(value)]="noticeSending"
+        />
       </div>
       @if (saveError(); as message) {
         <fold-callout appearance="inset" variant="alert" announce data-settings-error>{{

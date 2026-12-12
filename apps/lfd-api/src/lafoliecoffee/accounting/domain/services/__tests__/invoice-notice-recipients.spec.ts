@@ -1,4 +1,4 @@
-import { invoiceNoticeRecipients } from "../invoice-notice-recipients.js";
+import { invoiceNoticeRecipients, oneOffNoticeRecipients } from "../invoice-notice-recipients.js";
 
 const contact = (n: number, email: string) => ({ id: `contact:${String(n)}`, email });
 const site = (n: number, email: string) => ({ id: `user:${String(n)}`, email });
@@ -58,5 +58,17 @@ describe("à qui part « Votre facture » (Q3)", () => {
     expect(invoiceNoticeRecipients(undefined, [site(2, "compta@chalet.test")])).toEqual([
       { id: "user:2", email: "compta@chalet.test", source: "site_billing" },
     ]);
+  });
+});
+
+describe("à qui part la facture d'un acheteur ponctuel", () => {
+  it("à son adresse, sous son identifiant, jamais sous l'adresse", () => {
+    expect(oneOffNoticeRecipients("oob_1", " camille@martin.fr ")).toEqual([
+      { id: "one_off_buyer:oob_1", email: "camille@martin.fr", source: "one_off_buyer" },
+    ]);
+  });
+
+  it.each([null, "", "  "])("sans adresse (%p) : personne", (email) => {
+    expect(oneOffNoticeRecipients("oob_1", email)).toEqual([]);
   });
 });

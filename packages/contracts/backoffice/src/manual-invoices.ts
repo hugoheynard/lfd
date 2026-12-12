@@ -58,6 +58,8 @@ export const oneOffBuyerPayloadSchema = z.object({
   addressLines: z.array(z.string().max(TEXT_MAX)).max(ADDRESS_LINES_MAX),
   /** ISO 3166-1 alpha-2. */
   countryCode: z.string().max(2),
+  /** Facultative : l'adresse où part sa facture. Absente, le PDF se télécharge. */
+  email: z.string().max(TEXT_MAX).optional(),
   /** `common` : « clients divers » ; `own` : un code à lui, proposé depuis son nom. */
   ledgerChoice: z.enum(["common", "own"]),
 });
@@ -238,10 +240,31 @@ export interface ManualInvoicesView {
   readonly invoices: readonly ManualInvoiceSummaryView[];
 }
 
+/**
+ * L'état de l'e-mail « Votre facture » d'une facture libre :
+ *
+ * - `sent` : demandé au service d'e-mails (`sentAt`, la première demande) ;
+ * - `held` : retenu (envoi manuel), « Envoyer la facture » le fait partir ;
+ * - `no_recipient` : personne à qui l'envoyer — un ponctuel sans adresse, ou
+ *   un client sans contact de facturation ; le PDF se remet à la main ;
+ * - `pending` : envoi automatique en cours, pas encore demandé.
+ */
+export const MANUAL_INVOICE_NOTICE_STATES = ["sent", "held", "no_recipient", "pending"] as const;
+export type ManualInvoiceNoticeState = (typeof MANUAL_INVOICE_NOTICE_STATES)[number];
+
+export interface ManualInvoiceNoticeView {
+  readonly state: ManualInvoiceNoticeState;
+  /** ISO 8601 ; `null` hors `sent`. */
+  readonly sentAt: string | null;
+  /** Les adresses que l'e-mail vise aujourd'hui (vide : personne). */
+  readonly recipients: readonly string[];
+}
+
 /** Une facture libre, et ce qu'elle a figé. */
 export interface ManualInvoiceDetailView extends ManualInvoiceSummaryView {
   readonly deliveryPeriod: { readonly start: string; readonly end: string } | null;
   readonly calculation: ManualInvoiceCalculationView;
+  readonly notice: ManualInvoiceNoticeView;
 }
 
 /** Un acheteur ponctuel déjà saisi, pour pré-remplir une saisie. */
@@ -254,6 +277,8 @@ export interface OneOffBuyerView {
   readonly vatNumber: string | null;
   readonly addressLines: readonly string[];
   readonly countryCode: string;
+  /** `null` : sans adresse, sa facture ne part pas par e-mail. */
+  readonly email: string | null;
   readonly legalEntityId: string;
   readonly ledgerChoice: "common" | "own";
   readonly createdAt: string;

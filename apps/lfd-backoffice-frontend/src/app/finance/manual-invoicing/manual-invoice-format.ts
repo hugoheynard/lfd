@@ -61,6 +61,15 @@ export function parisDay(instant: Date): string {
   }).format(instant);
 }
 
+/** `2026-12-12T09:05:00Z` → « 12 décembre 2026 à 10:05 », à l'heure de Paris. */
+export function parisDateTime(iso: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris',
+    dateStyle: 'long',
+    timeStyle: 'short',
+  }).format(new Date(iso));
+}
+
 /** Les taux d'une activité qui ont un compte, du plus petit au plus grand. */
 export function ratesOf(activity: {
   readonly accounts: readonly { readonly ratePercent: number }[];

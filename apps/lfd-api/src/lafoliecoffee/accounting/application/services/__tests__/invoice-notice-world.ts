@@ -16,7 +16,9 @@ import type {
   NoticeAddress,
   PayerNoticeContacts,
 } from "../../../domain/services/collection-notice-recipient.js";
+import { InvoiceNoticeAddressees } from "../invoice-notice-addressees.js";
 import { InvoiceNoticeSender } from "../invoice-notice-sender.js";
+import { FixedOneOffBuyers } from "./one-off-buyer-doubles.js";
 import { MemoryInvoiceNoticeHolds } from "./invoice-notice-hold-doubles.js";
 import { linkOrders, MemoryInvoiceOrderIds } from "./invoice-issuer-doubles.js";
 import {
@@ -71,8 +73,11 @@ export function noticeWorld(options: { readonly contacts?: PayerNoticeContacts }
   const sender = new InvoiceNoticeSender(
     invoices,
     new FixedInvoicePeriods(new Map([[invoice.id, SEPTEMBER_2026]])),
-    new FixedPayerContacts(new Map([[payerId, options.contacts ?? ONE_CONTACT]])),
-    new NoSites(),
+    new InvoiceNoticeAddressees(
+      new FixedPayerContacts(new Map([[payerId, options.contacts ?? ONE_CONTACT]])),
+      new NoSites(),
+      new FixedOneOffBuyers(),
+    ),
     new MemoryInvoiceOrderIds(),
     new Origins(),
     clock,

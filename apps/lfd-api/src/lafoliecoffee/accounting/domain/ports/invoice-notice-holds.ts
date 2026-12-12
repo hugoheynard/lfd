@@ -6,16 +6,23 @@
  * encore DEMANDÉ au bloc `mail` (`sent_at` nul), que le clic ait eu lieu ou
  * non : une demande perdue reste visible, et le bouton la redemande.
  *
- * Quatre ports, un par geste (ISP) : l'émission retient, le clic demande,
- * l'envoi marque, l'abonné lit.
+ * Une facture LIBRE émise en envoi manuel est retenue de même, sans clôture :
+ * elle part au bouton « Envoyer la facture » de son détail
+ * (`plan-facture-libre.md`, § 2.12 nonies).
+ *
+ * Un port par geste (ISP) : l'émission retient, le clic demande (une clôture,
+ * ou une facture), l'envoi marque, l'abonné lit.
  */
 
 /** Une retenue neuve : la facture et la clôture de son issue. */
 export interface InvoiceNoticeHold {
   readonly invoiceId: string;
   readonly legalEntityId: string;
-  /** Recopiée de `MonthlyInvoiceOutcomeKey.periodClosesAt` : la clé de l'envoi. */
-  readonly periodClosesAt: Date;
+  /**
+   * Recopiée de `MonthlyInvoiceOutcomeKey.periodClosesAt` : la clé de l'envoi
+   * d'une clôture ; `null` pour une facture libre, qui part seule.
+   */
+  readonly periodClosesAt: Date | null;
   readonly heldAt: Date;
 }
 
@@ -44,6 +51,22 @@ export interface InvoiceNoticeSendRequest {
 export abstract class InvoiceNoticeSendRequests {
   /** @returns les factures dont l'envoi est demandé (vide : rien n'attendait). */
   abstract requestSend(request: InvoiceNoticeSendRequest): Promise<readonly string[]>;
+}
+
+/** Le clic « Envoyer la facture » d'une facture libre retenue. */
+export interface SingleInvoiceNoticeSendRequest {
+  readonly invoiceId: string;
+  readonly staffUserId: string;
+  readonly at: Date;
+}
+
+/**
+ * Poser la demande d'envoi sur la retenue d'UNE facture — même écriture
+ * conditionnée que {@link InvoiceNoticeSendRequests}, pour la même raison.
+ */
+export abstract class SingleInvoiceNoticeSendRequests {
+  /** @returns `false` : aucune retenue non envoyée pour cette facture. */
+  abstract requestSendOf(request: SingleInvoiceNoticeSendRequest): Promise<boolean>;
 }
 
 /**

@@ -408,6 +408,7 @@
   "test/mandate-scheme.e2e-spec.ts": 5812,
   "test/mandate.e2e-spec.ts": 3794,
   "test/manual-invoice-credit-notes.e2e-spec.ts": 12000,
+  "test/manual-invoice-notices.e2e-spec.ts": 10000,
   "test/manual-invoice-readings.e2e-spec.ts": 8478,
   "test/manual-invoices.e2e-spec.ts": 14291,
   "test/manual-invoicing-reference-routes.e2e-spec.ts": 10931,

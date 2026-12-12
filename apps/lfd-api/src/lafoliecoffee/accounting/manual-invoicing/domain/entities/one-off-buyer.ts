@@ -14,6 +14,10 @@ export type OneOffLedgerChoice = (typeof ONE_OFF_LEDGER_CHOICES)[number];
 
 const SIREN_PATTERN = /^[0-9]{9}$/u;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/u;
+/** Une adresse e-mail plausible : une arobase, un domaine à point, aucun blanc. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+/** La longueur maximale d'une adresse (RFC 5321). */
+const EMAIL_MAX_LENGTH = 254;
 
 /** L'identité saisie d'un acheteur ponctuel, et le choix de son compte. */
 export interface OneOffBuyerState {
@@ -30,6 +34,11 @@ export interface OneOffBuyerState {
   readonly addressLines: readonly string[];
   /** ISO 3166-1 alpha-2 (`FR`), saisi en champ — jamais deviné de l'adresse. */
   readonly countryCode: string;
+  /**
+   * L'adresse où part l'e-mail « Votre facture » ; `null` : facultative, et
+   * sans elle rien ne part — la comptabilité remet le PDF.
+   */
+  readonly email: string | null;
   readonly legalEntityId: string;
   readonly ledgerChoice: OneOffLedgerChoice;
   readonly createdAt: Date;
@@ -99,7 +108,17 @@ function validated(state: OneOffBuyerState): OneOffBuyerState {
     throw refused("choisir son compte : « clients divers » ou un code à lui.");
   }
   const identity = state.kind === "business" ? businessIdentity(state) : personIdentity(state);
-  return { ...state, ...identity, name, addressLines, countryCode };
+  return { ...state, ...identity, name, addressLines, countryCode, email: emailOf(state.email) };
+}
+
+function emailOf(entered: string | null): string | null {
+  const email = optional(entered);
+  if (email !== null && (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email))) {
+    throw refused(
+      `« ${email} » n'est pas une adresse e-mail : la corriger, ou la laisser vide (le PDF se remettra à la main).`,
+    );
+  }
+  return email;
 }
 
 function businessIdentity(

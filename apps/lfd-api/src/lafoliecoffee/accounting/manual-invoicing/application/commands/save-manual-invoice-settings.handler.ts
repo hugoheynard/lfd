@@ -21,15 +21,17 @@ function sameSettings(left: ManualInvoiceSettings, right: ManualInvoiceSettings)
     left.paymentDueDays === right.paymentDueDays &&
     left.defaultPaymentChoice === right.defaultPaymentChoice &&
     left.quoteValidityDays === right.quoteValidityDays &&
-    left.sundryCustomersLedgerCode === right.sundryCustomersLedgerCode
+    left.sundryCustomersLedgerCode === right.sundryCustomersLedgerCode &&
+    left.noticeSending === right.noticeSending
   );
 }
 
 /**
  * **Règle la facture libre d'une société** (`plan-facture-libre.md`,
  * § 2.6 ter, § 2.10) : délai d'échéance, moyen proposé, validité d'un
- * devis, code « clients divers ». Des défauts : une facture émise garde son
- * échéance. Les réglages et leur fait au journal partent dans une
+ * devis, code « clients divers », envoi des factures (automatique ou
+ * manuel ; absent de la saisie, celui en place est gardé). Des défauts : une
+ * facture émise garde son échéance et sa retenue. Les réglages et leur fait au journal partent dans une
  * transaction ; des valeurs inchangées n'écrivent rien.
  *
  * @throws {LegalEntityNotFoundError}
@@ -56,10 +58,16 @@ export class SaveManualInvoiceSettingsHandler implements ICommandHandler<
     if (entityName === undefined) {
       throw new LegalEntityNotFoundError(legalEntityId);
     }
-    const next = enteredManualInvoiceSettings({ legalEntityId, ...command.payload });
     const at = this.clock.now();
     await this.uow.run(async () => {
-      if (sameSettings(await this.current.of(legalEntityId), next)) {
+      const current = await this.current.of(legalEntityId);
+      const { noticeSending, ...payload } = command.payload;
+      const next = enteredManualInvoiceSettings({
+        legalEntityId,
+        ...payload,
+        noticeSending: noticeSending ?? current.noticeSending,
+      });
+      if (sameSettings(current, next)) {
         return;
       }
       await this.settings.save(next, { staffId: command.staffId, at });

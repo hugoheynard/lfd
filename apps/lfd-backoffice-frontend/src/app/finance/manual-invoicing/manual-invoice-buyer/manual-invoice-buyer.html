@@ -48,6 +48,11 @@
         <fold-callout appearance="inset" variant="info" data-picked-ledger>
           Au journal&nbsp;:
           {{ chosen.ledgerChoice === 'common' ? 'clients divers' : 'son propre code' }}.
+          @if (chosen.email !== null) {
+            Sa facture part à {{ chosen.email }}.
+          } @else {
+            Sans adresse e-mail&nbsp;: le PDF se remet à la main.
+          }
         </fold-callout>
       }
     }
@@ -96,6 +101,16 @@
           hint="Code à deux lettres."
           [value]="draft.countryCode"
           (valueChange)="setNew('countryCode', $event)"
+        />
+        <fold-input
+          label="E-mail"
+          type="email"
+          optional
+          autocomplete="off"
+          hint="Sa facture y part. Vide : le PDF se remet à la main."
+          data-one-off-email
+          [value]="draft.email"
+          (valueChange)="setNew('email', $event)"
         />
       </div>
       <fold-textarea

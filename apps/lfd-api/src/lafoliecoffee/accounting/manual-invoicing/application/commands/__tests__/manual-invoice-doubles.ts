@@ -27,6 +27,7 @@ import type { PayerMeansEntry } from "../../../../domain/services/collection-mea
 import { CREDITOR } from "../../../../domain/services/__tests__/collection-fixtures.js";
 import { memoryRequests } from "../../../../application/services/__tests__/invoice-issuer-doubles.js";
 import { RecordingDurable } from "../../../../application/commands/__tests__/notice-doubles.js";
+import { MemoryInvoiceNoticeHolds } from "../../../../application/services/__tests__/invoice-notice-hold-doubles.js";
 import {
   AccountingActivity,
   BTOB_SALES_ACTIVITY_ID,
@@ -48,6 +49,7 @@ import {
 import {
   defaultManualInvoiceSettings,
   type ManualInvoiceSettings,
+  type ManualNoticeSending,
 } from "../../../domain/value-objects/manual-invoice-settings.js";
 import { ManualInvoiceBuyers } from "../../manual-invoice-buyers.js";
 import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
@@ -104,10 +106,12 @@ class Articles extends ManualInvoiceArticlesReader {
 
 export class Settings extends ManualInvoiceSettingsReader {
   sundryCode: string | null = "CDIVERS";
+  noticeSending: ManualNoticeSending = "manual";
   of(legalEntityId: string): Promise<ManualInvoiceSettings> {
     return Promise.resolve({
       ...defaultManualInvoiceSettings(legalEntityId),
       sundryCustomersLedgerCode: this.sundryCode,
+      noticeSending: this.noticeSending,
     });
   }
 }
@@ -137,7 +141,7 @@ export class MemoryOneOffs extends OneOffBuyerRepository {
 }
 
 /** Les ponctuels, relus dans ce que la création a écrit. */
-class CreatedOneOffs extends OneOffBuyersReader {
+export class CreatedOneOffs extends OneOffBuyersReader {
   constructor(private readonly memory: MemoryOneOffs) {
     super();
   }
@@ -182,7 +186,7 @@ export class MemoryRecorder extends ManualInvoiceActivityRecorder {
 }
 
 /** L'activité des pièces, relue dans ce que l'inscription a écrit. */
-class RecordedActivities extends ManualInvoiceActivitiesReader {
+export class RecordedActivities extends ManualInvoiceActivitiesReader {
   constructor(private readonly recorder: MemoryRecorder) {
     super();
   }
@@ -209,6 +213,7 @@ export function manualWorld() {
   const means = new PayerMeans();
   const recorder = new MemoryRecorder();
   const ids = new SequentialIds();
+  const holds = new MemoryInvoiceNoticeHolds();
   const requests = memoryRequests({
     numbering: new CountingNumbering(),
     invoices,
@@ -226,6 +231,7 @@ export function manualWorld() {
     new ManualInvoiceBuyers(new Companies(), oneOffs, new CreatedOneOffs(oneOffs), register, ids),
     new ManualInvoiceTerms(means, new Creditors()),
     recorder,
+    holds,
     events,
     uow,
     new OncePerIntent(new InMemoryGestureIntentLedger(), clock),
@@ -242,5 +248,16 @@ export function manualWorld() {
     clock,
     ids,
   );
-  return { handler, credit, invoices, settings, oneOffs, register, means, recorder, events };
+  return {
+    handler,
+    credit,
+    invoices,
+    settings,
+    oneOffs,
+    register,
+    means,
+    recorder,
+    events,
+    holds,
+  };
 }

@@ -8,13 +8,15 @@ import {
   InvoiceNoticeHoldReader,
   InvoiceNoticeSendRequests,
   InvoiceNoticeSentMarks,
+  SingleInvoiceNoticeSendRequests,
 } from "./domain/ports/invoice-notice-holds.js";
 import { PrismaInvoiceNoticeHolds } from "./infrastructure/prisma-invoice-notice-holds.js";
 
 /**
  * Émettre, puis envoyer (plan `plan-page-procedure-de-prelevement.md`, § 14) :
  * la retenue de l'e-mail « Votre facture » hors du mode automatique, le clic
- * « Envoyer aux clients » et son abonné. Une table, quatre ports.
+ * « Envoyer aux clients » et son abonné. Une table, cinq ports (le cinquième :
+ * « Envoyer la facture » d'une facture libre).
  */
 export const INVOICE_NOTICE_HOLD_PROVIDERS: readonly Provider[] = [
   PrismaInvoiceNoticeHolds,
@@ -22,6 +24,7 @@ export const INVOICE_NOTICE_HOLD_PROVIDERS: readonly Provider[] = [
   { provide: InvoiceNoticeHolder, useExisting: PrismaInvoiceNoticeHolds },
   { provide: InvoiceNoticeSendRequests, useExisting: PrismaInvoiceNoticeHolds },
   { provide: InvoiceNoticeSentMarks, useExisting: PrismaInvoiceNoticeHolds },
+  { provide: SingleInvoiceNoticeSendRequests, useExisting: PrismaInvoiceNoticeHolds },
   InvoiceNoticeHolding,
   RequestClosureInvoiceNoticesHandler,
   SendHeldInvoiceNotice,

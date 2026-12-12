@@ -27,6 +27,8 @@ export interface NewBuyerDraft {
   readonly address: string;
   /** ISO 3166-1 alpha-2. */
   readonly countryCode: string;
+  /** Facultatif : sa facture y part ; vide, le PDF se remet à la main. */
+  readonly email: string;
   readonly ledgerChoice: 'common' | 'own';
 }
 
@@ -67,6 +69,7 @@ export function blankNewBuyer(kind: NewBuyerDraft['kind']): NewBuyerDraft {
     vatNumber: '',
     address: '',
     countryCode: 'FR',
+    email: '',
     ledgerChoice: kind === 'person' ? 'common' : 'own',
   };
 }
@@ -111,6 +114,7 @@ function newBuyerOf(draft: NewBuyerDraft): Translated<ManualInvoiceBuyerPayload>
         ...business,
         addressLines,
         countryCode,
+        ...(draft.email.trim() === '' ? {} : { email: draft.email.trim() }),
         ledgerChoice: draft.ledgerChoice,
       },
     },

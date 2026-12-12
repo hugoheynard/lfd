@@ -29,6 +29,13 @@ import { ManualInvoicingReferencesService } from '../../../../finance/manual-inv
 import { NotifyService } from '../../../../notify.service';
 
 type PaymentChoice = ManualInvoiceSettingsPayload['defaultPaymentChoice'];
+type NoticeSending = ManualInvoiceSettingsView['noticeSending'];
+
+/** L'envoi des factures libres ; écrit ici pour la même raison que {@link CHOICES}. */
+const NOTICE_SENDINGS: readonly { readonly value: NoticeSending; readonly label: string }[] = [
+  { value: 'manual', label: 'Manuel — « Envoyer la facture » depuis son détail' },
+  { value: 'automatic', label: 'Automatique — à l’émission' },
+];
 
 /**
  * Les moyens proposables, dans l'ordre de la liste. Écrits ici plutôt que lus
@@ -38,10 +45,21 @@ type PaymentChoice = ManualInvoiceSettingsPayload['defaultPaymentChoice'];
  */
 const CHOICES: readonly PaymentChoice[] = ['transfer', 'link', 'on_account', 'offered'];
 
+function payloadOf(draft: ManualInvoiceSettingsView): ManualInvoiceSettingsPayload {
+  return {
+    paymentDueDays: draft.paymentDueDays,
+    defaultPaymentChoice: draft.defaultPaymentChoice,
+    quoteValidityDays: draft.quoteValidityDays,
+    sundryCustomersLedgerCode: draft.sundryCustomersLedgerCode,
+    noticeSending: draft.noticeSending,
+  };
+}
+
 /**
  * **Les réglages de la facture libre** d'une entité (`plan-facture-libre.md`,
  * § 2.6 ter, § 2.10) : le délai d'échéance par défaut, le moyen proposé, la
- * validité d'un devis, et le code du compte « clients divers ». La saisie
+ * validité d'un devis, le code du compte « clients divers », et l'envoi de
+ * l'e-mail « Votre facture » — manuel (le défaut) ou automatique. La saisie
  * part de ces défauts ; une facture fige son échéance à l'émission, et
  * changer un réglage ne réécrit rien.
  *
@@ -75,6 +93,8 @@ export class ManualInvoiceSettingsCard {
     label: PAYMENT_CHOICE_LABELS[value],
   }));
 
+  protected readonly noticeSendings = NOTICE_SENDINGS;
+
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   private readonly saved = signal<ManualInvoiceSettingsView | null>(null);
@@ -83,10 +103,11 @@ export class ManualInvoiceSettingsCard {
   protected readonly choice = signal<PaymentChoice>('transfer');
   protected readonly quoteDays = signal<number | null>(null);
   protected readonly sundryCode = signal('');
+  protected readonly noticeSending = signal<NoticeSending>('manual');
   protected readonly saving = signal(false);
   protected readonly saveError = signal<string | null>(null);
 
-  protected readonly draft = computed<ManualInvoiceSettingsPayload | null>(() => {
+  protected readonly draft = computed<ManualInvoiceSettingsView | null>(() => {
     const paymentDueDays = this.dueDays();
     const quoteValidityDays = this.quoteDays();
     if (paymentDueDays === null || quoteValidityDays === null) {
@@ -94,10 +115,12 @@ export class ManualInvoiceSettingsCard {
     }
     const code = this.sundryCode().trim();
     return {
+      legalEntityId: this.legalEntityId(),
       paymentDueDays,
       defaultPaymentChoice: this.choice(),
       quoteValidityDays,
       sundryCustomersLedgerCode: code === '' ? null : code,
+      noticeSending: this.noticeSending(),
     };
   });
 
@@ -111,7 +134,8 @@ export class ManualInvoiceSettingsCard {
       (draft.paymentDueDays !== saved.paymentDueDays ||
         draft.defaultPaymentChoice !== saved.defaultPaymentChoice ||
         draft.quoteValidityDays !== saved.quoteValidityDays ||
-        draft.sundryCustomersLedgerCode !== saved.sundryCustomersLedgerCode)
+        draft.sundryCustomersLedgerCode !== saved.sundryCustomersLedgerCode ||
+        draft.noticeSending !== saved.noticeSending)
     );
   });
 
@@ -145,8 +169,8 @@ export class ManualInvoiceSettingsCard {
     this.saving.set(true);
     this.saveError.set(null);
     try {
-      await this.api.saveSettings(id, draft);
-      this.apply({ legalEntityId: id, ...draft });
+      await this.api.saveSettings(id, payloadOf(draft));
+      this.apply({ ...draft, legalEntityId: id });
       this.notify.success('Réglages de la facture libre enregistrés.');
     } catch (caught) {
       this.saveError.set(httpErrorMessage(caught, "Les réglages n'ont pas pu être enregistrés."));
@@ -161,5 +185,6 @@ export class ManualInvoiceSettingsCard {
     this.choice.set(settings.defaultPaymentChoice);
     this.quoteDays.set(settings.quoteValidityDays);
     this.sundryCode.set(settings.sundryCustomersLedgerCode ?? '');
+    this.noticeSending.set(settings.noticeSending);
   }
 }

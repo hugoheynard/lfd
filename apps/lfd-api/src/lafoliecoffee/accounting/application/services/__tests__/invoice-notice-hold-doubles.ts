@@ -4,6 +4,7 @@ import {
   type InvoiceNoticeHold,
   InvoiceNoticeHoldReader,
   type InvoiceNoticeSendRequest,
+  type SingleInvoiceNoticeSendRequest,
 } from "../../../domain/ports/invoice-notice-holds.js";
 import { InvoiceNoticeHolding } from "../invoice-notice-holding.js";
 
@@ -15,7 +16,7 @@ export interface StoredHold extends InvoiceNoticeHold {
 }
 
 /**
- * La table `invoice_notice_hold` en mémoire, pour les quatre ports : elle
+ * La table `invoice_notice_hold` en mémoire, pour les cinq ports : elle
  * tient les mêmes conditions que l'adaptateur (`sent_at IS NULL`).
  */
 export class MemoryInvoiceNoticeHolds extends InvoiceNoticeHoldReader {
@@ -38,7 +39,7 @@ export class MemoryInvoiceNoticeHolds extends InvoiceNoticeHoldReader {
     for (const row of this.rows.values()) {
       if (
         row.legalEntityId === request.legalEntityId &&
-        row.periodClosesAt.getTime() === request.periodClosesAt.getTime() &&
+        row.periodClosesAt?.getTime() === request.periodClosesAt.getTime() &&
         row.sentAt === null
       ) {
         row.sendRequestedAt = request.at;
@@ -47,6 +48,16 @@ export class MemoryInvoiceNoticeHolds extends InvoiceNoticeHoldReader {
       }
     }
     return Promise.resolve(touched.sort());
+  }
+
+  requestSendOf(request: SingleInvoiceNoticeSendRequest): Promise<boolean> {
+    const row = this.rows.get(request.invoiceId);
+    if (row === undefined || row.sentAt !== null) {
+      return Promise.resolve(false);
+    }
+    row.sendRequestedAt = request.at;
+    row.sendRequestedBy = request.staffUserId;
+    return Promise.resolve(true);
   }
 
   markSent(invoiceId: string, at: Date): Promise<void> {

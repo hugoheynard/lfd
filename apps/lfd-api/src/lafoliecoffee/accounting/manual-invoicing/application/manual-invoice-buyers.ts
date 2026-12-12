@@ -93,6 +93,7 @@ export class ManualInvoiceBuyers {
       vatNumber: entered.vatNumber ?? null,
       addressLines: entered.addressLines,
       countryCode: entered.countryCode,
+      email: entered.email ?? null,
       legalEntityId,
       ledgerChoice: entered.ledgerChoice,
       createdAt: context.at,

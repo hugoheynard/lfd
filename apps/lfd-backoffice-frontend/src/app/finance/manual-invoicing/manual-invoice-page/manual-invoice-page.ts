@@ -28,10 +28,10 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { day, euros } from '../../../comptabilite/invoice-dossier-format';
 import { downloadIssuedInvoicePdf } from '../../../comptabilite/issued-invoice-pdf';
-import { IssuedInvoicesService } from '../../../comptabilite/issued-invoices.service';
 import { NotifyService } from '../../../notify.service';
 import { CreditNotePanel, type CreditNotePanelData } from '../credit-note-panel/credit-note-panel';
 import { ManualInvoiceCalculation } from '../manual-invoice-calculation/manual-invoice-calculation';
+import { ManualInvoiceNotice } from '../manual-invoice-notice/manual-invoice-notice';
 import { BUYER_KIND_LABELS } from '../manual-invoice-format';
 import { ManualInvoicesService } from '../manual-invoices.service';
 
@@ -41,16 +41,19 @@ const CREDIT_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'number', label: 'Avoir' },
   { key: 'issuedOn', label: 'Émis le' },
   { key: 'total', label: 'TTC', numeric: true },
+  { key: 'pdf', label: 'PDF' },
 ];
 
 /**
- * **Une facture libre** (`plan-facture-libre.md`, § 2.12 septies) : ses
- * parties, son calcul figé, ses avoirs, son PDF, et le geste « Émettre un
+ * **Une facture libre** (`plan-facture-libre.md`, § 2.12 septies et nonies) :
+ * ses parties, l'état de son e-mail, son calcul figé, ses avoirs, son PDF et
+ * celui de chaque avoir, et les gestes « Envoyer la facture » et « Émettre un
  * avoir ».
  *
- * Le PDF est servi par la route des pièces émises, sous `b2b_accounting:read` :
- * sans ce droit, le bouton n'est pas offert. L'avoir demande
- * `manual_invoices:write`, et qu'il reste quelque chose à reprendre.
+ * Les PDF sont servis sous le droit des factures libres
+ * (`manual_invoices:read`, celui de l'écran), limités aux pièces libres.
+ * Envoyer et émettre un avoir demandent `manual_invoices:write` ; l'avoir,
+ * qu'il reste quelque chose à reprendre.
  */
 @Component({
   selector: 'app-manual-invoice-page',
@@ -68,13 +71,13 @@ const CREDIT_COLUMNS: readonly FoldTableColumn[] = [
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     ManualInvoiceCalculation,
+    ManualInvoiceNotice,
   ],
   templateUrl: './manual-invoice-page.html',
   styleUrl: './manual-invoice-page.scss',
 })
 export class ManualInvoicePage {
   private readonly api = inject(ManualInvoicesService);
-  private readonly pieces = inject(IssuedInvoicesService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
@@ -84,14 +87,16 @@ export class ManualInvoicePage {
 
   protected readonly state = signal<PageState>('loading');
   protected readonly invoice = signal<ManualInvoiceDetailView | null>(null);
-  protected readonly downloading = signal(false);
+  /** La pièce dont le PDF se télécharge (la facture ou un avoir) ; `null` : aucune. */
+  protected readonly downloading = signal<string | null>(null);
 
   protected readonly title = computed(() => {
     const invoice = this.invoice();
     return invoice === null ? 'Facture libre' : `Facture ${invoice.number}`;
   });
 
-  protected readonly canDownload = computed(() => this.permissions.can('b2b_accounting:read'));
+  protected readonly canDownload = computed(() => this.permissions.can('manual_invoices:read'));
+  protected readonly canSend = computed(() => this.permissions.can('manual_invoices:write'));
   protected readonly canCredit = computed(
     () =>
       this.permissions.can('manual_invoices:write') &&
@@ -133,17 +138,14 @@ export class ManualInvoicePage {
       : `Du ${day(period.start)} au ${day(period.end)}`;
   }
 
-  protected async download(): Promise<void> {
-    const invoice = this.invoice();
-    if (invoice === null) {
-      return;
-    }
-    this.downloading.set(true);
-    await downloadIssuedInvoicePdf(this.pieces, this.notify, {
-      invoiceId: invoice.id,
-      number: invoice.number,
+  /** Le PDF d'une pièce libre : la facture, ou un de ses avoirs. */
+  protected async download(piece: { readonly id: string; readonly number: string }): Promise<void> {
+    this.downloading.set(piece.id);
+    await downloadIssuedInvoicePdf(this.api, this.notify, {
+      invoiceId: piece.id,
+      number: piece.number,
     });
-    this.downloading.set(false);
+    this.downloading.set(null);
   }
 
   protected async credit(): Promise<void> {

@@ -3753,6 +3753,15 @@
       "information": false
     },
     {
+      "colonne": "public.one_off_buyer.email",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.12 nonies) — un particulier, ou un pro hors annuaire. Son adresse e-mail, facultative : celle où part l'e-mail « Votre facture », PDF joint. Vide : rien ne part, la comptabilité remet le PDF. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.one_off_buyer.address_lines",
       "personne": "client",
       "categorie": "coordonnees",

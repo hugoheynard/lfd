@@ -38,6 +38,23 @@ describe("régler la facture libre d'une société", () => {
     expect(w.events.factTypes()).toEqual(["legal_entity.manual_invoice_settings_changed"]);
   });
 
+  it("l'envoi des factures : absent de la saisie, celui en place est gardé ; changé, il est journalisé", async () => {
+    const { w, save } = handler();
+
+    await save.execute(
+      new SaveManualInvoiceSettingsCommand(
+        REF_ENTITY,
+        { ...SETTINGS, noticeSending: "automatic" },
+        "staff_1",
+      ),
+    );
+    await save.execute(new SaveManualInvoiceSettingsCommand(REF_ENTITY, SETTINGS, "staff_1"));
+
+    await expect(w.settings.of(REF_ENTITY)).resolves.toMatchObject({ noticeSending: "automatic" });
+    expect(w.events.factTypes()).toEqual(["legal_entity.manual_invoice_settings_changed"]);
+    expect(w.events.traced[0]?.journalFact().payload).toMatchObject({ noticeSending: "automatic" });
+  });
+
   it("refuse un code « clients divers » hors de la forme C…", async () => {
     const { w, save } = handler();
 

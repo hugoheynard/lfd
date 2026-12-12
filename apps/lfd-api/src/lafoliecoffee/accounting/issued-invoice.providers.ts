@@ -13,6 +13,7 @@ import { GetMyCompanyInvoiceHandler } from "./application/queries/get-my-company
 import { ListCompanyInvoicesHandler } from "./application/queries/list-company-invoices.handler.js";
 import { ListMyCompanyInvoicesHandler } from "./application/queries/list-my-company-invoices.handler.js";
 import { InvoiceNoticeSender } from "./application/services/invoice-notice-sender.js";
+import { InvoiceNoticeAddressees } from "./application/services/invoice-notice-addressees.js";
 import { CompanyInvoicesReader } from "./domain/ports/company-invoices.reader.js";
 import { CompanyLabelReader } from "./domain/ports/company-label.reader.js";
 import { StoredZipWriter } from "./domain/ports/stored-zip-writer.js";
@@ -65,6 +66,7 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
     }),
   },
   InvoiceNoticeSender,
+  InvoiceNoticeAddressees,
   SendInvoiceNotice,
   ResendInvoiceNoticeHandler,
   GetMyCompanyInvoiceDocumentHandler,

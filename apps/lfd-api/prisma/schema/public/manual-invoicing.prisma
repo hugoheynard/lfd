@@ -92,6 +92,8 @@ model OneOffBuyer {
   addressLines     String[] @map("address_lines")
   /// ISO 3166-1 alpha-2.
   countryCode      String   @map("country_code")
+  /// L'adresse e-mail où part sa facture ; NULL : rien ne part, le PDF se télécharge.
+  email            String?
   legalEntityId    String   @map("legal_entity_id")
   /// `common` (clients divers) ou `own` (un code à lui).
   ledgerChoice     String   @map("ledger_choice")
@@ -112,6 +114,8 @@ model ManualInvoiceSettings {
   quoteValidityDays         Int      @map("quote_validity_days")
   /// NULL tant que la comptabilité ne l'a pas donné.
   sundryCustomersLedgerCode String?  @map("sundry_customers_ledger_code")
+  /// `automatic` | `manual` (défaut : rien ne part sans qu'on l'ait choisi).
+  noticeSending             String   @default("manual") @map("notice_sending")
   updatedAt                 DateTime @map("updated_at") @db.Timestamptz(3)
   updatedByStaffId          String   @map("updated_by_staff_id")
 

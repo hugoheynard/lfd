@@ -26,6 +26,7 @@ export class ManualInvoiceSettingsChangedEvent implements JournaledEvent {
         defaultPaymentChoice: settings.defaultPaymentChoice,
         quoteValidityDays: settings.quoteValidityDays,
         sundryCustomersLedgerCode: settings.sundryCustomersLedgerCode,
+        noticeSending: settings.noticeSending,
       },
     };
   }

@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { MANUAL_PAYMENT_CHOICE_VALUES } from "../manual-invoicing-references.js";
+import {
+  MANUAL_NOTICE_SENDING_VALUES,
+  MANUAL_PAYMENT_CHOICE_VALUES,
+} from "../manual-invoicing-references.js";
 import {
   day,
   days,
@@ -63,6 +66,8 @@ export const MANUAL_INVOICING_FACTS = {
       defaultPaymentChoice: z.enum(MANUAL_PAYMENT_CHOICE_VALUES),
       quoteValidityDays: days(),
       sundryCustomersLedgerCode: z.string().min(1).nullable(),
+      /** Absent des faits écrits avant le réglage de l'envoi. */
+      noticeSending: z.enum(MANUAL_NOTICE_SENDING_VALUES).optional(),
     }),
   ),
 } as const satisfies JournalFactFamily;

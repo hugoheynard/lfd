@@ -23,6 +23,7 @@ const FOUND: OneOffBuyerView = {
   vatNumber: null,
   addressLines: ['1 rue du Lac'],
   countryCode: 'FR',
+  email: 'jeanne@martin.test',
   legalEntityId: 'le1',
   ledgerChoice: 'common',
   createdAt: '2026-12-01T09:00:00.000Z',
@@ -98,6 +99,22 @@ describe('ManualInvoiceBuyer', () => {
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('[data-picked-ledger]')?.textContent,
     ).toContain('clients divers');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-picked-ledger]')?.textContent,
+    ).toContain('Sa facture part à jeanne@martin.test');
+  });
+
+  it('saisit l’adresse e-mail, facultative, et la garde quand la sorte change', async () => {
+    const { fixture } = await render('one_off_new', false);
+    fixture.debugElement
+      .query(By.css('[data-one-off-email]'))
+      .triggerEventHandler('valueChange', 'jeanne@martin.test');
+    fixture.debugElement
+      .queryAll(By.css('fold-listbox'))[0]
+      ?.triggerEventHandler('selectionChange', 'person');
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.buyer().newBuyer.email).toBe('jeanne@martin.test');
   });
 
   it('repart d’un particulier sans SIREN ni TVA, en clients divers', async () => {

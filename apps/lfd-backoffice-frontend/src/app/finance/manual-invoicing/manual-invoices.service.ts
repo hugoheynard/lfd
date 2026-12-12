@@ -21,8 +21,8 @@ const URL = `${B2B_API_BASE}/admin/accounting/manual-invoices`;
 
 /**
  * **Les factures libres** (`plan-facture-libre.md`, § 2.12 septies) :
- * lire, calculer une saisie, émettre, émettre un avoir, et chercher un
- * acheteur ponctuel déjà saisi. Transport pur : chaque refus est celui du
+ * lire, calculer une saisie, émettre, émettre un avoir, envoyer l'e-mail
+ * retenu, télécharger un PDF, et chercher un acheteur ponctuel déjà saisi. Transport pur : chaque refus est celui du
  * serveur, qui le nomme.
  */
 @Injectable({ providedIn: 'root' })
@@ -73,6 +73,24 @@ export class ManualInvoicesService {
       ),
     );
     return created.id;
+  }
+
+  /** « Envoyer la facture » : l'e-mail retenu part. Par intention : un double clic ne l'envoie qu'une fois. */
+  async sendNotice(invoiceId: string, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${URL}/${encodeURIComponent(invoiceId)}/notice`,
+        null,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** Le PDF d'une facture libre ou d'un de ses avoirs, sous le droit des factures libres. */
+  async document(invoiceId: string): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${URL}/${encodeURIComponent(invoiceId)}/pdf`, { responseType: 'blob' }),
+    );
   }
 
   /** Les acheteurs ponctuels dont le nom contient `q`, dans une entité si elle est donnée. */

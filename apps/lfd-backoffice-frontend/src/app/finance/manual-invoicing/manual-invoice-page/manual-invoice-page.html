@@ -6,17 +6,19 @@
     routerLink="/finance/factures-libres"
   />
 
-  @if (invoice() !== null && canDownload()) {
-    <button
-      pageActions
-      foldButton
-      icon="download"
-      data-manual-invoice-pdf
-      [loading]="downloading()"
-      (click)="download()"
-    >
-      Télécharger le PDF
-    </button>
+  @if (invoice(); as shown) {
+    @if (canDownload()) {
+      <button
+        pageActions
+        foldButton
+        icon="download"
+        data-manual-invoice-pdf
+        [loading]="downloading() === shown.id"
+        (click)="download(shown)"
+      >
+        Télécharger le PDF
+      </button>
+    }
   }
   @if (canCredit()) {
     <button pageActions foldButton emphasis="outline" data-manual-invoice-credit (click)="credit()">
@@ -67,6 +69,12 @@
             </fold-field-list>
           </fold-card>
 
+          <app-manual-invoice-notice
+            [invoice]="bill"
+            [canSend]="canSend()"
+            (sent)="load(bill.id)"
+          />
+
           <fold-card>
             <fold-element-title variant="title" title="Le calcul" subtitle="Figé à l'émission" />
             <app-manual-invoice-calculation [calculation]="bill.calculation" />
@@ -90,6 +98,20 @@
                 <ng-template foldCell="number" let-row>{{ row.number }}</ng-template>
                 <ng-template foldCell="issuedOn" let-row>{{ day(row.issuedOn) }}</ng-template>
                 <ng-template foldCell="total" let-row>{{ euros(row.totalTtcCents) }}</ng-template>
+                <ng-template foldCell="pdf" let-row>
+                  <button
+                    foldButton
+                    emphasis="soft"
+                    size="sm"
+                    icon="download"
+                    data-credit-note-pdf
+                    [attr.aria-label]="'Télécharger le PDF de l’avoir ' + row.number"
+                    [loading]="downloading() === row.id"
+                    (click)="download(row)"
+                  >
+                    PDF
+                  </button>
+                </ng-template>
               </fold-data-table>
             }
           </fold-card>

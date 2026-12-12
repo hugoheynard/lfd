@@ -280,8 +280,9 @@ model InvoiceMonthlyOutcome {
 model InvoiceNoticeHold {
   invoiceId       String    @id @map("invoice_id")
   legalEntityId   String    @map("legal_entity_id")
-  /// La clôture de l'issue (`MonthlyInvoiceOutcomeKey.periodClosesAt`) : la clé de l'envoi.
-  periodClosesAt  DateTime  @map("period_closes_at") @db.Timestamptz(3)
+  /// La clôture de l'issue (`MonthlyInvoiceOutcomeKey.periodClosesAt`) : la clé de l'envoi ;
+  /// NULL pour une facture libre, qui part au bouton « Envoyer la facture ».
+  periodClosesAt  DateTime? @map("period_closes_at") @db.Timestamptz(3)
   heldAt          DateTime  @map("held_at") @db.Timestamptz(3)
   /// « Envoyer aux clients » : le clic et son auteur, posés ensemble.
   sendRequestedAt DateTime? @map("send_requested_at") @db.Timestamptz(3)

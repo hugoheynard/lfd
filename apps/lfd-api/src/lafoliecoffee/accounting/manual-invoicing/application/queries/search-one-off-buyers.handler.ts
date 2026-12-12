@@ -35,6 +35,7 @@ export class SearchOneOffBuyersHandler implements IQueryHandler<
         vatNumber: buyer.vatNumber,
         addressLines: buyer.addressLines,
         countryCode: buyer.countryCode,
+        email: buyer.email,
         legalEntityId: buyer.legalEntityId,
         ledgerChoice: buyer.ledgerChoice,
         createdAt: buyer.createdAt.toISOString(),

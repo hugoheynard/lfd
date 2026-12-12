@@ -1,0 +1,33 @@
+<fold-card>
+  <fold-element-title variant="title" title="L’e-mail « Votre facture »" />
+  <fold-field-list>
+    <fold-field label="État" data-notice-state>{{ stateLabel() }}</fold-field>
+    <fold-field label="Destinataires" data-notice-recipients>
+      {{ notice().recipients.length === 0 ? 'Aucun' : notice().recipients.join(', ') }}
+    </fold-field>
+  </fold-field-list>
+  @if (unreachable(); as reason) {
+    <fold-callout appearance="inset" variant="info" data-notice-unreachable>{{
+      reason
+    }}</fold-callout>
+  }
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-notice-error>{{
+      message
+    }}</fold-callout>
+  }
+  @if (offersSend()) {
+    <div class="min-actions">
+      <button
+        foldButton
+        icon="mail"
+        data-notice-send
+        [disabled]="notice().state !== 'held'"
+        [loading]="sending()"
+        (click)="send()"
+      >
+        Envoyer la facture
+      </button>
+    </div>
+  }
+</fold-card>

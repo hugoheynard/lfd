@@ -15,7 +15,9 @@ import { InvoiceMailOrigins } from "../../../domain/ports/invoice-mail-origins.j
 import { InvoiceSiteContactsReader } from "../../../domain/ports/invoice-site-contacts.reader.js";
 import type { PayerNoticeContacts } from "../../../domain/services/collection-notice-recipient.js";
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
+import { InvoiceNoticeAddressees } from "../invoice-notice-addressees.js";
 import { InvoiceNoticeSender } from "../invoice-notice-sender.js";
+import { FixedOneOffBuyers } from "./one-off-buyer-doubles.js";
 import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,
@@ -89,18 +91,21 @@ function setup(
   const sender = new InvoiceNoticeSender(
     new MemoryInvoiceById([invoice]),
     new FixedInvoicePeriods(new Map([[invoice.id, options.period ?? SEPTEMBER_2026]])),
-    new FixedPayerContacts(
-      new Map([
-        [
-          payerId,
-          options.payer ?? {
-            billingContacts: [{ id: "contact:1", email: "compta@port.test" }],
-            owner: { id: "user:owner", email: "patron@port.test" },
-          },
-        ],
-      ]),
+    new InvoiceNoticeAddressees(
+      new FixedPayerContacts(
+        new Map([
+          [
+            payerId,
+            options.payer ?? {
+              billingContacts: [{ id: "contact:1", email: "compta@port.test" }],
+              owner: { id: "user:owner", email: "patron@port.test" },
+            },
+          ],
+        ]),
+      ),
+      sites,
+      new FixedOneOffBuyers(),
     ),
-    sites,
     new MemoryInvoiceOrderIds(),
     new FixedOrigins(options.origin === undefined ? "https://boutique.test" : options.origin),
     new FixedClock(NOW),

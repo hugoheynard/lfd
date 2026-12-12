@@ -158,6 +158,32 @@ describe('issueOf', () => {
     expect(result.ok && 'offered' in result.value).toBe(false);
   });
 
+  it('ne fait partir l’adresse e-mail d’un nouveau ponctuel que si elle est saisie', () => {
+    const base = {
+      legalEntityId: 'le1',
+      payment: { choice: 'transfer' as const, dueOn: '' },
+      delivery: { deliveredOn: '2026-12-12', deliveredUntil: '', address: '' },
+      calculation: calculationOf(draft()),
+    };
+    const person = { ...blankNewBuyer('person'), name: 'Jeanne', address: '1 rue' };
+    const buyer = (email: string) => ({
+      mode: 'one_off_new' as const,
+      companyId: null,
+      oneOffBuyerId: null,
+      newBuyer: { ...person, email },
+    });
+
+    const withEmail = issueOf({ ...base, buyer: buyer(' jeanne@martin.test ') });
+    const without = issueOf({ ...base, buyer: buyer('  ') });
+
+    expect(withEmail.ok && withEmail.value.buyer).toMatchObject({
+      buyer: { email: 'jeanne@martin.test' },
+    });
+    expect(
+      without.ok && without.value.buyer.kind === 'one_off' && 'email' in without.value.buyer.buyer,
+    ).toBe(false);
+  });
+
   it('dit ce qui manque, l’entité d’abord', () => {
     const result = issueOf({
       legalEntityId: null,

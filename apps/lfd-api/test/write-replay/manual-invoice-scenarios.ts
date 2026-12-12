@@ -108,6 +108,40 @@ export const MANUAL_INVOICE_SCENARIOS: ScenarioSet = {
     };
   },
 
+  /**
+   * Rejoué avec la même intention, « Envoyer la facture » ne demande l'envoi
+   * qu'une fois : un seul fait `invoice.notice_send_requested`. La facture
+   * part retenue (envoi manuel, le défaut d'une entité) à un ponctuel qui a
+   * une adresse.
+   */
+  [routeKey(CONTROLLER, "sendNotice")]: async (world) => {
+    const entityId = await completeEntity(world.ctx);
+    const response = await world.ctx
+      .asSub(STAFF)
+      .post(ROUTE)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        ...invoiceBody(world, entityId, ""),
+        buyer: {
+          kind: "one_off",
+          buyer: {
+            kind: "business",
+            name: "Traiteur Martin",
+            legalForm: "SAS",
+            siren: "732829320",
+            vatNumber: "FR40732829320",
+            addressLines: ["4 place du Marché", "73000 Chambéry"],
+            countryCode: "FR",
+            email: "compta@traiteur-martin.test",
+            ledgerChoice: "own",
+          },
+        },
+      })
+      .expect(201);
+    const { id } = jsonBody<{ id: string }>(response);
+    return { sub: STAFF, path: `${ROUTE}/${id}/notice` };
+  },
+
   /** Rejouée, l'ouverture rend la même activité : une seule ligne, un seul fait. */
   [routeKey(ACTIVITIES_CONTROLLER, "create")]: () =>
     Promise.resolve({ sub: STAFF, path: ACTIVITIES, body: { name: activityName() } }),

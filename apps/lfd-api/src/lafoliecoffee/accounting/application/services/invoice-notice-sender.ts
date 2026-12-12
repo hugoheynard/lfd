@@ -13,21 +13,18 @@ import { InvoiceNoticeEvent } from "../../domain/events/invoice-notice.events.js
 import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
-import { InvoiceSiteContactsReader } from "../../domain/ports/invoice-site-contacts.reader.js";
 import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
-import { PayerNoticeContactsReader } from "../../domain/ports/payer-notice-contacts.reader.js";
-import {
-  invoiceNoticeRecipients,
-  type InvoiceRecipient,
-} from "../../domain/services/invoice-notice-recipients.js";
+import { COMPANY_BUYER_KIND } from "../../../../invoicing/channels/body/index.js";
+import type { InvoiceRecipient } from "../../domain/services/invoice-notice-recipients.js";
+import { InvoiceNoticeAddressees } from "./invoice-notice-addressees.js";
 import { invoiceNoticeContent } from "../../domain/services/invoice-notice-wording.js";
 import type { InvoiceDocument } from "../../../../invoicing/channels/documents/index.js";
 
 /** Longueur gardée d'un refus du fournisseur : un témoin, pas une pile. */
 const MAX_FAILURE_LENGTH = 500;
 
-/** Le modèle de l'e-mail. */
-const TEMPLATE = "customer.invoice-issued";
+/** Le modèle de l'e-mail « Votre facture ». */
+export const INVOICE_NOTICE_TEMPLATE = "customer.invoice-issued";
 
 /** L'ancre de « Mes factures » dans `/mon-compte`. */
 export const INVOICES_PATH = "/mon-compte#compte-invoices";
@@ -55,7 +52,10 @@ interface NoticeSubject {
 /**
  * **Prévient de l'émission d'une facture** (plan
  * `facture-emise.md`, Q3) : un e-mail par adresse, puis
- * l'issue au journal.
+ * l'issue au journal. Les adresses suivent la sorte d'acheteur
+ * (`InvoiceNoticeAddressees`) : un acheteur ponctuel sans adresse ne reçoit
+ * rien et rien n'est journalisé ; sans espace client, son e-mail ne porte
+ * pas le lien « Mes factures ».
  *
  * **L'envoi d'origine DEMANDE** (`send`, plan service d'e-mails, S2d) : les
  * demandes et le fait `invoice.notice_sent` s'écrivent dans une même
@@ -79,8 +79,7 @@ export class InvoiceNoticeSender {
   constructor(
     private readonly invoices: InvoiceById,
     private readonly periods: InvoicePeriodsReader,
-    private readonly payers: PayerNoticeContactsReader,
-    private readonly sites: InvoiceSiteContactsReader,
+    private readonly addressees: InvoiceNoticeAddressees,
     private readonly orderIds: InvoiceOrderIdsReader,
     private readonly origins: InvoiceMailOrigins,
     private readonly clock: Clock,
@@ -111,6 +110,11 @@ export class InvoiceNoticeSender {
       return null;
     }
     const { invoice, content, recipients, orderIds } = subject;
+    if (recipients.length === 0 && !isCompanyBuyer(invoice)) {
+      // Un acheteur ponctuel sans adresse : rien ne part, et ce n'est pas un
+      // échec — le détail de la facture dit « pas d'adresse : télécharger le PDF ».
+      return recipients;
+    }
     const key = document === null ? null : invoice.toState().documentKey;
     const data = {
       ...content,
@@ -125,7 +129,7 @@ export class InvoiceNoticeSender {
     await this.uow.run(async () => {
       for (const recipient of recipients) {
         await this.mail.send({
-          template: TEMPLATE,
+          template: INVOICE_NOTICE_TEMPLATE,
           to: recipient.email,
           data,
           subjects: invoiceMailSubjects(invoice, orderIds),
@@ -219,7 +223,7 @@ export class InvoiceNoticeSender {
       return null;
     }
     const orderIds = (await this.orderIds.orderIdsOf([invoice.id])).get(invoice.id) ?? [];
-    return { invoice, content, orderIds, recipients: await this.recipientsOf(invoice, orderIds) };
+    return { invoice, content, orderIds, recipients: await this.addressees.of(invoice, orderIds) };
   }
 
   /** Les mots de l'e-mail ; `null` pour un avoir (Q3 ne prévient qu'à la facture). */
@@ -230,7 +234,8 @@ export class InvoiceNoticeSender {
     const period = (await this.periods.periodsOf([state.id])).get(state.id) ?? null;
     // La période du payeur, rangée à l'émission (M4a) : « commandes du 5 au
     // 11 octobre 2026 ».
-    const client = this.origins.clientBaseUrl();
+    // Un acheteur ponctuel n'a pas d'espace client : pas de lien « Mes factures ».
+    const client = isCompanyBuyer(invoice) ? this.origins.clientBaseUrl() : null;
     const content = invoiceNoticeContent(
       state,
       period,
@@ -241,16 +246,6 @@ export class InvoiceNoticeSender {
     }
     // Aucune langue de destinataire n'existe encore (cf. `mail-copy.ts`).
     return { ...content, locale: DEFAULT_MAIL_LOCALE };
-  }
-
-  private async recipientsOf(
-    invoice: Invoice,
-    orderIds: readonly string[],
-  ): Promise<readonly InvoiceRecipient[]> {
-    const payerId = invoice.toState().buyer.companyId;
-    const payer = (await this.payers.contactsOf([payerId])).get(payerId);
-    const sites = await this.sites.billingContactsOf(orderIds, payerId);
-    return invoiceNoticeRecipients(payer, sites);
   }
 
   /** @returns `null` si le fournisseur a tout accepté, sinon ses refus. */
@@ -264,7 +259,7 @@ export class InvoiceNoticeSender {
     for (const recipient of recipients) {
       try {
         await this.mail.sendAndAwaitReceipt({
-          template: TEMPLATE,
+          template: INVOICE_NOTICE_TEMPLATE,
           to: recipient.email,
           data,
           subjects,
@@ -284,9 +279,13 @@ export class InvoiceNoticeSender {
   }
 }
 
+function isCompanyBuyer(invoice: Invoice): boolean {
+  return invoice.toState().buyerKind === COMPANY_BUYER_KIND;
+}
+
 /**
- * Les sujets d'un avis de facture : la facture, sa société payeuse et CHACUNE
- * de ses commandes — la fiche d'une commande retrouve ainsi sa facture (plan
+ * Les sujets d'un avis de facture : la facture, sa société payeuse (pas un
+ * acheteur ponctuel) et CHACUNE de ses commandes — la fiche d'une commande retrouve ainsi sa facture (plan
  * `le-sujet-des-e-mails.md`, règle 2).
  */
 export function invoiceMailSubjects(
@@ -294,9 +293,13 @@ export function invoiceMailSubjects(
   orderIds: readonly string[],
 ): readonly MailSubject[] {
   const state = invoice.toState();
+  // Un acheteur ponctuel n'est pas une société : son identifiant n'est pas un sujet `company`.
+  const payer: readonly MailSubject[] = isCompanyBuyer(invoice)
+    ? [{ type: "company", id: state.buyer.companyId }]
+    : [];
   return [
     { type: "invoice", id: state.id },
-    { type: "company", id: state.buyer.companyId },
+    ...payer,
     ...orderIds.map((id) => ({ type: "order" as const, id })),
   ];
 }

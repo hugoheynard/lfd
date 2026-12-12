@@ -711,9 +711,8 @@ Les écrans, dans Comptabilité (`apps/lfd-backoffice-frontend/src/app/finance/m
   que sous ce droit, et la recherche d'un client sous `b2b_companies:read` ;
   sans lui, la saisie ne propose pas « client existant ». `manual_invoices:read`
   ouvre l'espace Comptabilité (`FINANCE_GATE`).
-- **Le PDF** d'une facture libre est servi par la route des pièces émises
-  (`GET admin/accounting/invoices/:id/pdf`, `b2b_accounting:read`) : le bouton
-  ne s'offre qu'à qui a ce droit.
+- **Le PDF** d'une facture libre et de ses avoirs se lit sous le droit de
+  l'écran (§ 2.12 nonies).
 - **Aucun montant n'est calculé à l'écran.** La saisie traduit ses champs en
   entiers sans flottant (millièmes, millicentimes, centimes, points de base)
   et nomme le premier champ illisible ; l'aperçu part 400 ms après la
@@ -732,7 +731,61 @@ Les écrans, dans Comptabilité (`apps/lfd-backoffice-frontend/src/app/finance/m
   n'étant pas encore offert (L8).
 - **La facture offerte** masque remise, livraison et frais (refusés par le
   serveur, § 2.12 quinquies) et demande l'aperçu avec `offered`.
-- **Reste à faire** : l'e-mail « votre facture » prévu au lot.
+
+### 2.12 nonies Tranché en bâtissant L6c (2026-12-12)
+
+L'e-mail « Votre facture » et le PDF de la facture libre (décidé par Hugo le
+2026-12-12).
+
+| Route (sous `/admin/accounting/manual-invoices`) | Droit                   | Rejeu     | Ce qu'elle fait                                              |
+| ------------------------------------------------ | ----------------------- | --------- | ------------------------------------------------------------ |
+| `GET :invoiceId/pdf`                             | `manual_invoices:read`  | —         | le PDF rangé d'une pièce libre (facture ou avoir), sinon 404 |
+| `POST :invoiceId/notice`                         | `manual_invoices:write` | intention | « Envoyer la facture » d'une facture retenue (204, 409)      |
+
+- **L'adresse d'un acheteur ponctuel** : `one_off_buyer.email`, facultative,
+  au registre RGPD ; l'entité refuse une adresse mal formée et range le vide
+  en `null`. Reprendre un ponctuel (`one_off_existing`) garde la sienne : elle
+  ne se modifie pas après la saisie.
+- **Le réglage** `manual_invoice_settings.notice_sending`, `automatic` |
+  `manual`, défaut `manual` en base et dans le code (une entité sans ligne de
+  réglages est en manuel). Absent du `PUT` (un écran d'avant), le réglage en
+  place est gardé ; changé, il entre au fait
+  `legal_entity.manual_invoice_settings_changed` (champ facultatif pour les
+  faits déjà écrits).
+- **Le chemin est celui des factures de clôture** : en manuel, l'émission
+  écrit une retenue dans `invoice_notice_hold` dans sa transaction, **sans
+  clôture** (`period_closes_at` devient nullable : la liste d'une clôture lit
+  l'égalité, qu'un `NULL` ne satisfait jamais) ; l'abonné de `invoice.issued`
+  ne fait que rendre le PDF. « Envoyer la facture » pose la demande sous
+  `sent_at IS NULL` et publie `invoice.notice_send_requested` ; l'abonné
+  `SendHeldInvoiceNotice` envoie, PDF joint par référence, et journalise
+  `invoice.notice_sent`. En automatique, l'abonné de `invoice.issued` envoie
+  comme pour toute facture. Aucun nouveau fait au journal.
+- **À qui** (`InvoiceNoticeAddressees`, partagé par l'envoi et le détail) :
+  un client → ses destinataires habituels (contact de facturation, à défaut
+  le détenteur) ; un ponctuel → son adresse, sous la clé
+  `one_off_buyer:<id>`. Un ponctuel sans adresse : rien ne part et **rien
+  n'est journalisé** (ce n'est pas un échec) ; son e-mail ne porte ni le lien
+  « Mes factures » (il n'a pas d'espace client) ni de sujet `company`.
+- **L'état au détail** (`notice` de `ManualInvoiceDetailView`) : `sent` dès
+  qu'une demande `customer.invoice-issued` existe au suivi des e-mails (sa
+  première date), sinon `no_recipient`, sinon `held` (retenue), sinon
+  `pending` (automatique en cours). Les adresses montrées sont celles que
+  l'envoi viserait aujourd'hui : le suivi ne rend jamais une adresse.
+- **Le bouton** : « Envoyer la facture » sur une retenue, sous
+  `manual_invoices:write` ; sans adresse, désactivé avec « Pas d'adresse
+  e-mail : télécharger le PDF ». Refus nommés :
+  `accounting.manual_invoice.notice_no_recipient`,
+  `accounting.manual_invoice.notice_not_held` (déjà partie, ou émise en
+  automatique).
+- **Le PDF** se télécharge depuis le détail (facture et chaque avoir) sous
+  `manual_invoices:read` ; la route ne sert que les pièces de `manual_invoice`.
+- **Pas fait, à trancher** : l'e-mail d'un **avoir** libre. Le chemin
+  existant n'envoie qu'une facture (Q3 de `facture-emise.md` : un avoir ne
+  publie pas `invoice.issued`, le renvoi le refuse) et le service d'e-mails
+  n'a pas de modèle « Votre avoir » ; en bâtir un est une décision de mots
+  destinés au client. De même, le pied de l'e-mail « Votre facture » parle
+  de l'espace client, qu'un ponctuel n'a pas (le lien, lui, est retiré).
 
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
@@ -773,19 +826,19 @@ Découpage du 2026-12-11 (v5, biens seulement). Un lot à la fois, chacun
 vérifié (tests ciblés, portes, typechecks) et commité avant le suivant. Les
 anciens lots F0 à F6 y sont redistribués.
 
-| Lot    | Contenu                                                                                                                                                                                                                                                                                                                                                                                          | Dépend de |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| L1 ✅  | **Bâti le 2026-12-11.** **Le bloc `invoicing` émet une facture sans bon.** `Invoice.issueStandalone` (ni BT-13 ni garde des bons, § 2.12) ; le **corps v3** : groupes et sous-totaux, remise de ligne en montant (BG-27 + motif), motifs des remises et frais de document ; le contrôle `BT-131` dans `facturx-arithmetic.ts` ; fixtures v3 ; les pièces v2 se rendent toujours en v2            | —         |
-| L2     | **Le calcul de la facture libre**, pur, dans l'application : lignes, groupes, remises en % ou montant aux trois niveaux, livraison au prorata, frais à taux choisi ou au prorata, refus nommés (`ManualAmount`) ; il rend la demande que L1 émet ; tests de tous les arrondis                                                                                                                    | L1        |
-| L3     | **Les tables**, migrations additives : `manual_invoice_article`, `accounting_activity` et ses comptes datés (première ligne « BTOB - ventes PF »), `manual_invoice` (pièce → activité), `one_off_buyer`, `invoice.buyer_kind`, `payer_ledger_account.siren` nullable pour un ponctuel, réglages de l'entité ; recensement des lecteurs qui joignent `company` sur `payer_company_id` (ex-F0)     | L2        |
-| L4     | **L'émission par le staff** : handler par intention, entité choisie, acheteur client ou ponctuel (clients divers ou code à lui), virement / au compte au virement / offerte ; route ; **l'export VE3 par activité** et pour les ponctuels ; e2e                                                                                                                                                  | L3        |
-| L5 ✅  | **Bâti le 2026-12-12.** **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                           | L4        |
-| L6a ✅ | **Bâti le 2026-12-12.** **Les routes de l'écran** (§ 2.12 septies) : contrats de la saisie et des vues dans `@lfd/backoffice-contracts`, activités et comptes datés (Finance), articles, réglages de l'entité, aperçu, liste et détail des factures libres, recherche d'acheteur ponctuel ; e2e                                                                                                  | L4        |
-| L6b ✅ | **Bâti le 2026-12-12** (§ 2.12 octies). **Le back-office** : les écrans de L6a — articles et activités (Finance), saisie avec aperçu, liste, détail et avoir, réglages de l'entité. L'e-mail « votre facture » n'y est pas : il reste à faire                                                                                                                                                    | L6a       |
-| L6c    | **L'e-mail « votre facture » et le PDF** (décidé par Hugo le 2026-12-12) : l'adresse e-mail d'un acheteur ponctuel (facultative) ; un réglage par entité, envoi **automatique ou manuel** ; en automatique, l'e-mail part à l'émission, l'avoir aussi ; en manuel, le détail porte « Envoyer la facture », par intention ; le PDF se télécharge depuis le détail sous le droit `manual_invoices` | L6b       |
-| L7     | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                     | L4        |
-| L8     | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                      | L4, Q1    |
-| L9     | **Le devis libre** — juste après L6c (Hugo, 2026-12-12), biens seulement ; les prestations viendront ensemble sur la facture et le devis                                                                                                                                                                                                                                                         | L4        |
+| Lot    | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Dépend de |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| L1 ✅  | **Bâti le 2026-12-11.** **Le bloc `invoicing` émet une facture sans bon.** `Invoice.issueStandalone` (ni BT-13 ni garde des bons, § 2.12) ; le **corps v3** : groupes et sous-totaux, remise de ligne en montant (BG-27 + motif), motifs des remises et frais de document ; le contrôle `BT-131` dans `facturx-arithmetic.ts` ; fixtures v3 ; les pièces v2 se rendent toujours en v2                                                                              | —         |
+| L2     | **Le calcul de la facture libre**, pur, dans l'application : lignes, groupes, remises en % ou montant aux trois niveaux, livraison au prorata, frais à taux choisi ou au prorata, refus nommés (`ManualAmount`) ; il rend la demande que L1 émet ; tests de tous les arrondis                                                                                                                                                                                      | L1        |
+| L3     | **Les tables**, migrations additives : `manual_invoice_article`, `accounting_activity` et ses comptes datés (première ligne « BTOB - ventes PF »), `manual_invoice` (pièce → activité), `one_off_buyer`, `invoice.buyer_kind`, `payer_ledger_account.siren` nullable pour un ponctuel, réglages de l'entité ; recensement des lecteurs qui joignent `company` sur `payer_company_id` (ex-F0)                                                                       | L2        |
+| L4     | **L'émission par le staff** : handler par intention, entité choisie, acheteur client ou ponctuel (clients divers ou code à lui), virement / au compte au virement / offerte ; route ; **l'export VE3 par activité** et pour les ponctuels ; e2e                                                                                                                                                                                                                    | L3        |
+| L5 ✅  | **Bâti le 2026-12-12.** **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                                                                                             | L4        |
+| L6a ✅ | **Bâti le 2026-12-12.** **Les routes de l'écran** (§ 2.12 septies) : contrats de la saisie et des vues dans `@lfd/backoffice-contracts`, activités et comptes datés (Finance), articles, réglages de l'entité, aperçu, liste et détail des factures libres, recherche d'acheteur ponctuel ; e2e                                                                                                                                                                    | L4        |
+| L6b ✅ | **Bâti le 2026-12-12** (§ 2.12 octies). **Le back-office** : les écrans de L6a — articles et activités (Finance), saisie avec aperçu, liste, détail et avoir, réglages de l'entité. L'e-mail « votre facture » n'y est pas : il reste à faire                                                                                                                                                                                                                      | L6a       |
+| L6c ✅ | **Bâti le 2026-12-12** (§ 2.12 nonies, sauf l'e-mail de l'avoir). **L'e-mail « votre facture » et le PDF** (décidé par Hugo le 2026-12-12) : l'adresse e-mail d'un acheteur ponctuel (facultative) ; un réglage par entité, envoi **automatique ou manuel** ; en automatique, l'e-mail part à l'émission, l'avoir aussi ; en manuel, le détail porte « Envoyer la facture », par intention ; le PDF se télécharge depuis le détail sous le droit `manual_invoices` | L6b       |
+| L7     | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                                                                                       | L4        |
+| L8     | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                                                                                        | L4, Q1    |
+| L9     | **Le devis libre** — juste après L6c (Hugo, 2026-12-12), biens seulement ; les prestations viendront ensemble sur la facture et le devis                                                                                                                                                                                                                                                                                                                           | L4        |
 
 ## 4. Hors plan, nommé
 

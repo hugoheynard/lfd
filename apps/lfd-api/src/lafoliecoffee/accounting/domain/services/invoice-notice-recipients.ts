@@ -2,7 +2,7 @@ import type { NoticeAddress, PayerNoticeContacts } from "./collection-notice-rec
 import { payerNoticeRecipientOf } from "./collection-notice-recipient.js";
 
 /** D'où vient une adresse — jamais l'adresse elle-même dans le journal. */
-export type InvoiceRecipientSource = "billing_contact" | "owner" | "site_billing";
+export type InvoiceRecipientSource = "billing_contact" | "owner" | "site_billing" | "one_off_buyer";
 
 export interface InvoiceRecipient {
   /**
@@ -51,4 +51,21 @@ export function invoiceNoticeRecipients(
     add(contact, "site_billing");
   }
   return recipients;
+}
+
+/**
+ * **À qui part la facture d'un acheteur ponctuel** (`plan-facture-libre.md`,
+ * § 2.12 nonies) : à l'adresse saisie avec lui, s'il en a une — sous son
+ * identifiant (`one_off_buyer:<id>`), jamais son adresse. Sans adresse :
+ * personne, et la comptabilité remet le PDF.
+ */
+export function oneOffNoticeRecipients(
+  oneOffBuyerId: string,
+  email: string | null,
+): readonly InvoiceRecipient[] {
+  const trimmed = email?.trim() ?? "";
+  if (trimmed.length === 0 || !trimmed.includes("@")) {
+    return [];
+  }
+  return [{ id: `one_off_buyer:${oneOffBuyerId}`, email: trimmed, source: "one_off_buyer" }];
 }

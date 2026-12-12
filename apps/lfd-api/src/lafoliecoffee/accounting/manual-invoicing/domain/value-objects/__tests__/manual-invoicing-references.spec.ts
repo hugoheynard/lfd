@@ -31,13 +31,14 @@ describe("les valeurs du référentiel de la facture libre", () => {
     );
   });
 
-  it("les réglages par défaut : J+30, virement, devis à 30 jours, sans compte commun", () => {
+  it("les réglages par défaut : J+30, virement, devis à 30 jours, sans compte commun, envoi manuel", () => {
     expect(defaultManualInvoiceSettings("le_1")).toEqual({
       legalEntityId: "le_1",
       paymentDueDays: 30,
       defaultPaymentChoice: "transfer",
       quoteValidityDays: 30,
       sundryCustomersLedgerCode: null,
+      noticeSending: "manual",
     });
   });
 

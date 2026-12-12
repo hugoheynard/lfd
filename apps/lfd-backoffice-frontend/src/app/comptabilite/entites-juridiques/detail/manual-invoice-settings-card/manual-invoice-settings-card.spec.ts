@@ -23,6 +23,7 @@ const SETTINGS: ManualInvoiceSettingsView = {
   defaultPaymentChoice: 'transfer',
   quoteValidityDays: 30,
   sundryCustomersLedgerCode: 'CDIVERS',
+  noticeSending: 'manual',
 };
 
 class FakeApi {
@@ -84,8 +85,22 @@ describe('ManualInvoiceSettingsCard', () => {
         defaultPaymentChoice: 'transfer',
         quoteValidityDays: 30,
         sundryCustomersLedgerCode: null,
+        noticeSending: 'manual',
       },
     ]);
+  });
+
+  it('règle l’envoi des factures libres sur automatique', async () => {
+    const api = new FakeApi();
+    const fixture = await render(api, true);
+    fixture.debugElement
+      .query(By.css('[data-settings-notice-sending]'))
+      .triggerEventHandler('valueChange', 'automatic');
+    await settle(fixture);
+    save(fixture)?.click();
+    await settle(fixture);
+
+    expect(api.saved).toEqual([expect.objectContaining({ noticeSending: 'automatic' })]);
   });
 
   it('affiche le refus du serveur', async () => {

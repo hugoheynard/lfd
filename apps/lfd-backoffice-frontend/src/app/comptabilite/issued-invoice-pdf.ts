@@ -5,11 +5,12 @@ import type { IssuedInvoicesService } from './issued-invoices.service';
 /**
  * **Télécharge le PDF/A-3 Factur-X d'une pièce émise** (plan
  * `facture-emise.md`), nommé d'après son numéro — le
- * geste commun de la fiche client et de la pièce en comptabilité. Un échec
+ * geste commun de la fiche client, de la pièce en comptabilité et de la
+ * facture libre (chacune lit le PDF sur sa route, sous son droit). Un échec
  * se dit par une notification ; la pièce reste lisible à l'écran.
  */
 export async function downloadIssuedInvoicePdf(
-  api: IssuedInvoicesService,
+  api: Pick<IssuedInvoicesService, 'document'>,
   notify: NotifyService,
   invoice: { readonly invoiceId: string; readonly number: string },
 ): Promise<void> {

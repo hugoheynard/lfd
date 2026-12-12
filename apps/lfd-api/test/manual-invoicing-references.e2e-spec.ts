@@ -90,6 +90,7 @@ describe("le référentiel de la facture libre en base", () => {
       vatNumber: null,
       addressLines: ["3 rue de Boigne", "73000 Chambéry"],
       countryCode: "FR",
+      email: null,
       legalEntityId: "le_e2e",
       ledgerChoice: "common",
       createdAt: AT,

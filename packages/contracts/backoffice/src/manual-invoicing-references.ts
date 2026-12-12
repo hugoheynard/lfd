@@ -99,6 +99,13 @@ export interface ManualInvoiceArticlesView {
 export const MANUAL_PAYMENT_CHOICE_VALUES = ["transfer", "link", "on_account", "offered"] as const;
 
 /**
+ * L'envoi des factures libres d'une société : à l'émission (`automatic`), ou
+ * au bouton « Envoyer la facture » (`manual`, le défaut).
+ */
+export const MANUAL_NOTICE_SENDING_VALUES = ["automatic", "manual"] as const;
+export type ManualNoticeSending = (typeof MANUAL_NOTICE_SENDING_VALUES)[number];
+
+/**
  * `PUT admin/accounting/manual-invoice-settings/:legalEntityId` — les
  * défauts de la saisie pour une société. `sundryCustomersLedgerCode` : le
  * code du compte « clients divers » (`C…`), `null` tant qu'il n'est pas donné.
@@ -108,9 +115,12 @@ export const manualInvoiceSettingsPayloadSchema = z.object({
   defaultPaymentChoice: z.enum(MANUAL_PAYMENT_CHOICE_VALUES),
   quoteValidityDays: z.number().int(),
   sundryCustomersLedgerCode: z.string().max(CODE_MAX).nullable(),
+  /** Absent (un écran d'avant l'envoi) : le réglage en place est gardé. */
+  noticeSending: z.enum(MANUAL_NOTICE_SENDING_VALUES).optional(),
 });
 export type ManualInvoiceSettingsPayload = z.infer<typeof manualInvoiceSettingsPayloadSchema>;
 
 export interface ManualInvoiceSettingsView extends ManualInvoiceSettingsPayload {
   readonly legalEntityId: string;
+  readonly noticeSending: ManualNoticeSending;
 }

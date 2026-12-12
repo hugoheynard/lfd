@@ -8,6 +8,7 @@ import {
 } from "../domain/ports/manual-invoice-settings.repository.js";
 import {
   defaultManualInvoiceSettings,
+  MANUAL_NOTICE_SENDINGS,
   MANUAL_PAYMENT_CHOICES,
   manualInvoiceSettingsOf,
   type ManualInvoiceSettings,
@@ -28,12 +29,17 @@ export class PrismaManualInvoiceSettingsReader extends ManualInvoiceSettingsRead
     if (choice === undefined) {
       throw new CorruptedRecordError("manual_invoice_settings.default_payment_choice");
     }
+    const noticeSending = MANUAL_NOTICE_SENDINGS.find((known) => known === row.noticeSending);
+    if (noticeSending === undefined) {
+      throw new CorruptedRecordError("manual_invoice_settings.notice_sending");
+    }
     return {
       legalEntityId,
       paymentDueDays: row.paymentDueDays,
       defaultPaymentChoice: choice,
       quoteValidityDays: row.quoteValidityDays,
       sundryCustomersLedgerCode: row.sundryCustomersLedgerCode,
+      noticeSending,
     };
   }
 }

@@ -160,6 +160,7 @@ function commonPerson(id: string): OneOffBuyerState {
     vatNumber: null,
     addressLines: ["3 rue des Lilas", "73000 Chambéry"],
     countryCode: "FR",
+    email: null,
     legalEntityId: ENTITY,
     ledgerChoice: "common",
     createdAt: new Date(0),

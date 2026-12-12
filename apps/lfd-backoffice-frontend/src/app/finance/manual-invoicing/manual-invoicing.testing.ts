@@ -57,6 +57,7 @@ export function detail(over: Partial<ManualInvoiceDetailView> = {}): ManualInvoi
     remainingCreditableCents: 1757,
     deliveryPeriod: { start: '2026-12-10', end: '2026-12-11' },
     calculation: CALCULATION,
+    notice: { state: 'held', sentAt: null, recipients: ['jeanne@martin.test'] },
     ...over,
   };
 }

@@ -9,6 +9,17 @@ import { InvalidManualInvoicingReferenceError } from "../errors/manual-invoicing
 export const MANUAL_PAYMENT_CHOICES = ["transfer", "link", "on_account", "offered"] as const;
 export type ManualPaymentChoice = (typeof MANUAL_PAYMENT_CHOICES)[number];
 
+/**
+ * L'envoi de l'e-mail « Votre facture » d'une facture libre : à l'émission,
+ * ou au bouton « Envoyer la facture ». Des VALEURS écrites
+ * (`manual_invoice_settings.notice_sending`).
+ */
+export const MANUAL_NOTICE_SENDINGS = ["automatic", "manual"] as const;
+export type ManualNoticeSending = (typeof MANUAL_NOTICE_SENDINGS)[number];
+
+/** Rien ne part sans qu'on l'ait choisi (décidé par Hugo le 2026-12-12). */
+export const DEFAULT_NOTICE_SENDING: ManualNoticeSending = "manual";
+
 const MAX_DUE_DAYS = 365;
 const MAX_QUOTE_VALIDITY_DAYS = 365;
 
@@ -31,6 +42,8 @@ export interface ManualInvoiceSettings {
    * l'a pas donné (Q8) — une facture à un ponctuel `common` est alors refusée.
    */
   readonly sundryCustomersLedgerCode: string | null;
+  /** L'envoi de ses factures libres et de leurs avoirs. */
+  readonly noticeSending: ManualNoticeSending;
 }
 
 /** Les défauts d'une société qui n'a rien réglé (J+30, virement, devis à 30 jours). */
@@ -44,6 +57,7 @@ export function defaultManualInvoiceSettings(legalEntityId: string): ManualInvoi
     defaultPaymentChoice: "transfer",
     quoteValidityDays: DEFAULT_QUOTE_VALIDITY_DAYS,
     sundryCustomersLedgerCode: null,
+    noticeSending: DEFAULT_NOTICE_SENDING,
   };
 }
 
@@ -55,6 +69,12 @@ export function manualInvoiceSettingsOf(settings: ManualInvoiceSettings): Manual
     throw new InvalidManualInvoicingReferenceError(
       "moyen par défaut",
       `${String(settings.defaultPaymentChoice)} n'est pas un moyen : choisir virement, lien, au compte ou offerte.`,
+    );
+  }
+  if (!MANUAL_NOTICE_SENDINGS.includes(settings.noticeSending)) {
+    throw new InvalidManualInvoicingReferenceError(
+      "envoi des factures",
+      `${String(settings.noticeSending)} n'est pas un envoi : choisir automatique ou manuel.`,
     );
   }
   const code = settings.sundryCustomersLedgerCode?.trim() ?? "";

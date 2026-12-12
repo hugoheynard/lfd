@@ -67,7 +67,9 @@ function modeOf(value: string): BuyerMode | null {
  * **L'acheteur d'une facture libre** (`plan-facture-libre.md`, § 2.3, § 2.10,
  * § 2.12 septies) : un client de l'annuaire, un acheteur ponctuel déjà saisi
  * — le même payeur, son choix comptable et son code —, ou un nouveau, pro ou
- * particulier, avec son compte : « clients divers » ou un code à lui.
+ * particulier, avec son compte : « clients divers » ou un code à lui, et
+ * son adresse e-mail, facultative — celle où part sa facture. Un ponctuel
+ * repris garde la sienne.
  *
  * Les clients sont lus sous `b2b_companies:read` : sans ce droit, le choix
  * « client existant » n'est pas offert. Les ponctuels se cherchent dans
@@ -171,6 +173,7 @@ export class ManualInvoiceBuyer {
         name: buyer.newBuyer.name,
         address: buyer.newBuyer.address,
         countryCode: buyer.newBuyer.countryCode,
+        email: buyer.newBuyer.email,
       },
     }));
   }

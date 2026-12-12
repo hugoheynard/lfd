@@ -12,9 +12,22 @@ import {
   type ManualInvoicesView,
   type PreviewManualInvoicePayload,
 } from "@lfd/backoffice-contracts";
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Res,
+  StreamableFile,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import type { Response } from "express";
 
+import type { InvoiceDocument } from "../../../../invoicing/channels/documents/index.js";
 import {
   AdminSurface,
   RequirePermission,
@@ -25,9 +38,12 @@ import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { CreditManualInvoiceCommand } from "../application/commands/credit-manual-invoice.command.js";
 import { IssueManualInvoiceCommand } from "../application/commands/issue-manual-invoice.command.js";
+import { SendManualInvoiceNoticeCommand } from "../application/commands/send-manual-invoice-notice.command.js";
+import { GetManualInvoiceDocumentQuery } from "../application/queries/get-manual-invoice-document.query.js";
 import { GetManualInvoiceQuery } from "../application/queries/get-manual-invoice.query.js";
 import { ListManualInvoicesQuery } from "../application/queries/list-manual-invoices.query.js";
 import { PreviewManualInvoiceQuery } from "../application/queries/preview-manual-invoice.query.js";
+import { invoicePdfResponse } from "../../http/invoice-pdf-response.js";
 
 /** Surface **staff** de la facture libre (`plan-facture-libre.md`, § 2.7). */
 @Controller("admin/accounting/manual-invoices")
@@ -70,6 +86,39 @@ export class AdminManualInvoicesController {
   detail(@Param("invoiceId") invoiceId: string): Promise<ManualInvoiceDetailView> {
     return this.queries.execute<GetManualInvoiceQuery, ManualInvoiceDetailView>(
       new GetManualInvoiceQuery(invoiceId),
+    );
+  }
+
+  /**
+   * Le PDF/A-3 Factur-X rangé d'une facture libre ou d'un de ses avoirs,
+   * sous ce droit-ci : une pièce de bons répond 404. 404 nommé tant que le
+   * rendu n'est pas fait. `attachment` toujours — une facture se garde.
+   */
+  @Get(":invoiceId/pdf")
+  async document(
+    @Param("invoiceId") invoiceId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const document = await this.queries.execute<GetManualInvoiceDocumentQuery, InvoiceDocument>(
+      new GetManualInvoiceDocumentQuery(invoiceId),
+    );
+    return invoicePdfResponse(document, response);
+  }
+
+  /**
+   * « Envoyer la facture » : fait partir l'e-mail retenu d'une facture libre
+   * émise en envoi manuel. Par intention : un double clic ne l'envoie qu'une
+   * fois. Refus nommés : personne à qui l'envoyer, déjà envoyée (409).
+   */
+  @Post(":invoiceId/notice")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async sendNotice(
+    @Param("invoiceId") invoiceId: string,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    await this.commands.execute<SendManualInvoiceNoticeCommand, void>(
+      new SendManualInvoiceNoticeCommand(invoiceId, staffUserId, intentKey),
     );
   }
 
