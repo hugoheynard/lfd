@@ -244,6 +244,10 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // sous `b2b_collection_means` (plan paiement au compte par virement, T1).
     "payer.collection_means",
     "payer.ledger_code",
+    // Le référentiel de la facture libre : les activités et leurs comptes
+    // datés, les articles (plan-facture-libre.md, § 2.8).
+    "accounting_activity.",
+    "manual_invoice_article.",
     // Le virement reçu qui règle des factures au virement (plan virement, T3).
     "bank_transfer.",
     // Les liens de paiement libres, créés et annulés sous `b2b_accounting`

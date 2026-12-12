@@ -41,6 +41,15 @@ const ROLLBACK = join(process.cwd(), `prisma/rollback/${NAME}.sql`);
 const LATER_ROLLBACKS = ["20261211230000_le_corps_v3_de_la_facture"].map((later) =>
   join(process.cwd(), `prisma/rollback/${later}.sql`),
 );
+/**
+ * Un retour arrière qui ouvre sa propre transaction (`BEGIN;` … `COMMIT;`)
+ * validerait celle du test, toujours annulée : ses bornes sont retirées, il
+ * s'exécute dans la transaction de l'appelant.
+ */
+function withinCallerTransaction(sql: string): string {
+  return sql.replace(/^\s*(BEGIN|COMMIT);\s*$/gmu, "");
+}
+
 const SETTING = ["lfd", "invoice_body_conversion"].join(".");
 
 let ctx: E2eContext;
@@ -72,7 +81,7 @@ async function replayCleanup(prepare: (client: Client) => Promise<void>): Promis
   try {
     await client.query("BEGIN");
     for (const later of LATER_ROLLBACKS) {
-      await client.query(readFileSync(later, "utf8"));
+      await client.query(withinCallerTransaction(readFileSync(later, "utf8")));
     }
     await client.query(readFileSync(ROLLBACK, "utf8"));
     await prepare(client);
