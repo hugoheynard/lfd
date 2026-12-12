@@ -76,8 +76,13 @@ export function dueFactsOf(state: InvoiceHead): DueInvoiceFacts {
   };
 }
 
-/** BG-1 — les mentions légales et la liste des bons couverts. */
-export function documentNotes(state: InvoiceHead): string {
+/** « Motif de l'avoir : … » — la même phrase sur le XML (BG-1, `AAI`) et le PDF. */
+export function creditReasonText(reason: string): string {
+  return `Motif de l'avoir : ${reason}`;
+}
+
+/** BG-1 — les mentions légales, la liste des bons couverts et le motif d'un avoir v3. */
+export function documentNotes(state: InvoiceHead & { readonly creditReason?: string }): string {
   return [
     note(latePenaltiesText(state), SUBJECT_LATE_PENALTIES),
     note(recoveryIndemnityText(state), SUBJECT_RECOVERY_INDEMNITY),
@@ -85,6 +90,9 @@ export function documentNotes(state: InvoiceHead): string {
     note(operationText(state), SUBJECT_GENERAL),
     note(ordersText(state.orders), SUBJECT_GENERAL),
     ...freeDeliveryTexts(state.orders).map((text) => note(text, SUBJECT_GENERAL)),
+    ...(state.creditReason === undefined
+      ? []
+      : [note(creditReasonText(state.creditReason), SUBJECT_GENERAL)]),
   ].join("");
 }
 

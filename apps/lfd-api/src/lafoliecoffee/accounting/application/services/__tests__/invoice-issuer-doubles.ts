@@ -9,6 +9,7 @@ import {
   FixedSellerSource,
   memoryInvoices,
   memoryReadiness,
+  memoryStandaloneCreditNotes,
   requestOf,
   type MemoryIssuancePorts as ChannelIssuancePorts,
 } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
@@ -96,5 +97,6 @@ export function memoryRequests(ports: MemoryIssuancePorts): OrderInvoiceRequests
     new MemoryInvoiceOrderLinks(),
     memoryReadiness(ports.sellers),
     memoryNothingDue(),
+    memoryStandaloneCreditNotes(ports),
   );
 }

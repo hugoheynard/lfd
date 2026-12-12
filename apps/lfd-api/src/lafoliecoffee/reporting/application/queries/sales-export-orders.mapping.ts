@@ -137,7 +137,10 @@ export function lineViewOf(
   };
 }
 
-/** Un avoir, ses montants lus tels quels, nommé par l'enseigne d'aujourd'hui (§ 10). */
+/**
+ * Un avoir, ses montants lus tels quels, nommé par l'enseigne d'aujourd'hui
+ * (§ 10) — ou, pour un acheteur ponctuel, par le nom figé sur la pièce.
+ */
 export function creditNoteViewOf(
   note: IssuedCreditNote,
   lookups: SalesExportLookups,
@@ -145,7 +148,7 @@ export function creditNoteViewOf(
   return {
     number: note.number,
     issuedOn: note.issuedOn,
-    companyName: lookups.companies.get(note.payerCompanyId)?.name ?? null,
+    companyName: lookups.companies.get(note.payerCompanyId)?.name ?? note.oneOffBuyerName ?? null,
     ht: eurosOfCents(note.totalHtCents),
     vat: eurosOfCents(note.totalVatCents),
     ttc: eurosOfCents(note.totalTtcCents),

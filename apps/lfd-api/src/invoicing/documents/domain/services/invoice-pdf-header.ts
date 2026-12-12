@@ -11,7 +11,7 @@ import {
   RIGHT,
   type TextStyle,
 } from "./invoice-pdf-sheet.js";
-import { dueFactsOf } from "./facturx-mentions.js";
+import { creditReasonText, dueFactsOf } from "./facturx-mentions.js";
 import { day, documentTitle, euros } from "./invoice-pdf-wording.js";
 import { publicDeadlineDaysOf, publicPaymentConditionText } from "./public-invoice-due.js";
 
@@ -67,6 +67,7 @@ function pieceLines(state: InvoiceDocument): readonly string[] {
     ...(state.correctedInvoiceNumber === null
       ? []
       : [`Avoir sur la facture ${state.correctedInvoiceNumber}`]),
+    ...(state.creditReason === undefined ? [] : [creditReasonText(state.creditReason)]),
     ...budgetCommitmentLines(state),
   ];
 }

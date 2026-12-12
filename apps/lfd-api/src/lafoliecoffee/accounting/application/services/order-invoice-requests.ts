@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { COMPANY_BUYER_KIND, type Invoice } from "../../../../invoicing/channels/body/index.js";
-import type {
-  InvoiceRequest,
-  StandaloneInvoiceRequest,
+import {
+  StandaloneCreditNotes,
+  type InvoiceRequest,
+  type StandaloneCreditNoteRequest,
+  type StandaloneInvoiceRequest,
 } from "../../../../invoicing/channels/requests/index.js";
 import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
 import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
@@ -84,6 +86,7 @@ export class OrderInvoiceRequests {
     private readonly links: InvoiceOrderLinks,
     private readonly readiness: IssuanceReadiness,
     private readonly nothingDue: NothingDueRecording,
+    private readonly standaloneCredits: StandaloneCreditNotes,
   ) {}
 
   /**
@@ -153,6 +156,17 @@ export class OrderInvoiceRequests {
     } catch (error: unknown) {
       throw translatedRefusal(error);
     }
+  }
+
+  /**
+   * Émet l'avoir d'une facture **sans bon** — la facture libre
+   * (`plan-facture-libre.md`, § 2.6 bis) : aucun bon à lier. Ses refus
+   * restent des codes : le geste qui le demande les dit dans ses mots.
+   *
+   * @throws {StandaloneCreditNoteRefusedError} par code.
+   */
+  creditStandalone(request: StandaloneCreditNoteRequest): Promise<Invoice> {
+    return this.standaloneCredits.credit(request);
   }
 
   /** @throws ce que l'émission refuse d'autre que les deux codes de l'avoir. */

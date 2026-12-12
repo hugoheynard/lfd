@@ -90,6 +90,8 @@ export interface InvoiceDocument extends InvoiceHead {
   readonly allowanceChargeReasons?: readonly InvoiceAllowanceChargeReason[];
   /** La date ou la période de livraison d'une pièce sans bon ; absente sur une pièce v2. */
   readonly deliveryPeriod?: InvoiceDeliveryPeriod;
+  /** Le motif d'un avoir au corps v3 ; absent ailleurs. */
+  readonly creditReason?: string;
 }
 
 /**

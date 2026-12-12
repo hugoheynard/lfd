@@ -106,3 +106,22 @@ export interface IssueCreditNoteInput {
   readonly lines: readonly InvoiceDocumentLine[];
   readonly vat: InvoiceVatBreakdown;
 }
+
+/**
+ * Ce que l'émission de l'avoir d'une facture SANS BON reçoit
+ * (`plan-facture-libre.md`, § 2.6 bis) : un corps v3 ventilé par
+ * `standaloneCreditNoteBodyOf`, et le motif imprimé.
+ */
+export interface IssueStandaloneCreditNoteInput {
+  readonly id: string;
+  readonly number: InvoiceNumber;
+  readonly issuedOn: string;
+  readonly corrected: Invoice;
+  /** Les avoirs DÉJÀ émis sur la même facture : le plafond est ce qui reste. */
+  readonly priorCreditNotes: readonly Invoice[];
+  readonly lines: readonly InvoiceDocumentLineV3[];
+  readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
+  readonly vat: InvoiceVatBreakdown;
+  /** Imprimé sur l'avoir (BG-1 et PDF) ; jamais vide. */
+  readonly reason: string;
+}

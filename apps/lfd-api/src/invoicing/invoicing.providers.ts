@@ -3,6 +3,7 @@ import type { Provider } from "@nestjs/common";
 import { InvoiceDocuments } from "./channels/documents/invoice-documents.js";
 import { InvoiceSettlements } from "./channels/requests/invoice-settlements.js";
 import { Invoices } from "./channels/requests/invoices.js";
+import { StandaloneCreditNotes } from "./channels/requests/standalone-credit-notes.js";
 import { IssuerOpening } from "./channels/requests/issuer-opening.js";
 import { SettingsIssuerOpening } from "./issuer/application/settings-issuer-opening.js";
 import { GetIssuedInvoiceDocumentHandler } from "./documents/application/queries/get-issued-invoice-document.handler.js";
@@ -13,6 +14,9 @@ import { DiskInvoiceFontSource } from "./documents/infrastructure/disk-invoice-f
 import { DeclareInvoicePaymentHandler } from "./invoice/application/commands/declare-invoice-payment.handler.js";
 import { RecordInvoiceDownloadHandler } from "./invoice/application/commands/record-invoice-download.handler.js";
 import { InvoiceIssuer } from "./invoice/application/invoice-issuer.js";
+import { StandaloneCreditNoteIssuer } from "./invoice/application/standalone-credit-note-issuer.js";
+import { CreditableInvoiceReader } from "./invoice/domain/ports/creditable-invoice.reader.js";
+import { PrismaCreditableInvoiceReader } from "./invoice/infrastructure/prisma-creditable-invoice.reader.js";
 import { InvoiceDownloadLog } from "./invoice/domain/ports/invoice-download-log.js";
 import {
   InvoicePaymentDeclarationLog,
@@ -49,6 +53,7 @@ export const INVOICING_PORTS: readonly Provider[] = [
   { provide: InvoiceNumbering, useClass: PrismaInvoiceNumbering },
   { provide: InvoiceRepository, useClass: PrismaInvoiceRepository },
   { provide: InvoiceReader, useClass: PrismaInvoiceReader },
+  { provide: CreditableInvoiceReader, useClass: PrismaCreditableInvoiceReader },
   { provide: InvoiceSellerSource, useClass: PrismaInvoiceSellerSource },
   { provide: InvoiceFontSource, useClass: DiskInvoiceFontSource },
   { provide: InvoiceDownloadLog, useClass: PrismaInvoiceDownloadLog },
@@ -62,6 +67,7 @@ export const INVOICING_PORTS: readonly Provider[] = [
 /** L'émission et le rendu, puis les gestes du bloc et la lecture de son PDF. */
 export const INVOICING_HANDLERS: readonly Provider[] = [
   InvoiceIssuer,
+  StandaloneCreditNoteIssuer,
   InvoiceDocumentRenderer,
   SetInvoicePrefixHandler,
   SetInvoicePaymentTermsHandler,
@@ -76,11 +82,12 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
 /**
  * **Ce que le canal publie en ports** — chacun résolu par le bloc, et le seul
  * que les applications injectent : les demandes (`Invoices`,
- * `IssuerOpening`, `InvoiceSettlements`), le PDF d'une pièce (`InvoiceDocuments`), les déclarations de règlement, et les polices
+ * `StandaloneCreditNotes`, `IssuerOpening`, `InvoiceSettlements`), le PDF d'une pièce (`InvoiceDocuments`), les déclarations de règlement, et les polices
  * que la planche d'un devis partage avec la facture.
  */
 export const INVOICING_CHANNEL_PORTS: readonly Provider[] = [
   { provide: Invoices, useExisting: InvoiceIssuer },
+  { provide: StandaloneCreditNotes, useExisting: StandaloneCreditNoteIssuer },
   { provide: IssuerOpening, useClass: SettingsIssuerOpening },
   { provide: InvoiceDocuments, useExisting: InvoiceDocumentRenderer },
   { provide: InvoiceSettlements, useClass: PrismaInvoiceSettlements },
@@ -89,6 +96,7 @@ export const INVOICING_CHANNEL_PORTS: readonly Provider[] = [
 /** Les jetons que le module exporte : les ports du canal et ceux qu'il relaie. */
 export const INVOICING_CHANNEL_EXPORTS = [
   Invoices,
+  StandaloneCreditNotes,
   InvoiceSettlements,
   IssuerOpening,
   InvoiceDocuments,

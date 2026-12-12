@@ -217,6 +217,22 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
   /**
+   * L'AVOIR D'UNE FACTURE LIBRE est émis par le staff
+   * (`plan-facture-libre.md`, § 2.6 bis) ; sujet : l'avoir, nommé par son
+   * numéro. `invoice` : la facture qu'il corrige. `scope` : `total` (tout ce
+   * qui restait), `partial` (un montant saisi). `reason` : le motif imprimé.
+   */
+  "invoice.manual_credit_note_issued": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      invoice: named("invoice"),
+      buyerName: z.string().min(1),
+      scope: z.enum(["total", "partial"]),
+      reason: z.string().min(1),
+      totalCents: cents(),
+    }),
+  ),
+  /**
    * Un VIREMENT REÇU saisi depuis le relevé (plan
    * `le-paiement-par-virement.md`, V7) ; sujet : le payeur.
    * `reference` : ce que le relevé porte, tel que le client l'a écrit.

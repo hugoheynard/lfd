@@ -18,6 +18,7 @@ import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import { RecordingDurable } from "../../commands/__tests__/notice-doubles.js";
 import {
   memoryInvoices,
+  memoryStandaloneCreditNotes,
   memoryReadiness,
 } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
@@ -49,15 +50,15 @@ function harness() {
   const invoices = new MemoryInvoices();
   const ids = new CountedIds();
   const numbering = new CountingNumbering();
-  const issuer = memoryInvoices({
+  const ports = {
     numbering,
     invoices,
     clock: new FixedClock(NOW),
     events: new RecordingPublisher(),
     uow: new DirectUnitOfWork(),
     durable: new RecordingDurable(),
-    ids,
-  });
+  };
+  const issuer = memoryInvoices({ ...ports, ids });
   return {
     invoices,
     ids,
@@ -67,6 +68,7 @@ function harness() {
       new MemoryInvoiceOrderLinks(),
       memoryReadiness(),
       memoryNothingDue(),
+      memoryStandaloneCreditNotes(ports),
     ),
   };
 }

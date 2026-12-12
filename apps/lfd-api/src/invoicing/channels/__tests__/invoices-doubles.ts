@@ -4,6 +4,12 @@ import { IdGenerator } from "../../../platform/id/id-generator.js";
 import type { DurablePublisher } from "../../../platform/outbox/durable-publisher.js";
 import type { Clock } from "../../../platform/time/clock.js";
 import { InvoiceIssuer } from "../../invoice/application/invoice-issuer.js";
+import { StandaloneCreditNoteIssuer } from "../../invoice/application/standalone-credit-note-issuer.js";
+import {
+  CreditableInvoiceReader,
+  type CreditableInvoice,
+} from "../../invoice/domain/ports/creditable-invoice.reader.js";
+import type { StandaloneCreditNotes } from "../requests/standalone-credit-notes.js";
 import type { Invoice, IssueInvoiceInput } from "../../invoice/domain/entities/invoice.js";
 import type { InvoiceRequest } from "../../invoice/domain/entities/invoice-request.js";
 import { SELLER, SELLER_FACTS } from "../../invoice/domain/entities/__tests__/invoice-fixtures.js";
@@ -33,6 +39,23 @@ export class MemoryInvoices extends InvoiceRepository {
   }
   attachDocument(): Promise<void> {
     return Promise.resolve();
+  }
+}
+
+/** La facture et ses avoirs, relus dans les pièces écrites en mémoire. */
+export class MemoryCreditableInvoices extends CreditableInvoiceReader {
+  constructor(private readonly pieces: MemoryInvoices) {
+    super();
+  }
+  withCreditNotes(invoiceId: string): Promise<CreditableInvoice | null> {
+    const invoice = this.pieces.inserted.find((piece) => piece.id === invoiceId);
+    if (invoice === undefined) {
+      return Promise.resolve(null);
+    }
+    const creditNotes = this.pieces.inserted.filter(
+      (piece) => piece.toState().correctedInvoiceId === invoiceId,
+    );
+    return Promise.resolve({ invoice, creditNotes });
   }
 }
 
@@ -117,6 +140,25 @@ export function memoryInvoices(ports: MemoryIssuancePorts): Invoices {
     uow,
     durable,
     ids,
+  );
+}
+
+/**
+ * L'avoir d'une facture sans bon des specs : l'émission réelle, relisant les
+ * pièces de `invoices` quand c'est une mémoire.
+ */
+export function memoryStandaloneCreditNotes(
+  ports: Omit<MemoryIssuancePorts, "ids" | "sellers">,
+): StandaloneCreditNotes {
+  const pieces = ports.invoices instanceof MemoryInvoices ? ports.invoices : new MemoryInvoices();
+  return new StandaloneCreditNoteIssuer(
+    new MemoryCreditableInvoices(pieces),
+    ports.numbering,
+    ports.invoices,
+    ports.clock,
+    ports.events,
+    ports.uow,
+    ports.durable,
   );
 }
 

@@ -1,4 +1,5 @@
 import type { Invoice, IssueInvoiceInput, IssueStandaloneInvoiceInput } from "./invoice.js";
+import type { StandaloneCreditAmount } from "../services/standalone-credit-note.js";
 import type { InvoiceOrderReference } from "./invoice.types.js";
 
 /**
@@ -37,4 +38,21 @@ export interface CreditNoteRequest {
   readonly priorCreditNotes: readonly Invoice[];
   readonly orders: readonly InvoiceOrderReference[];
   readonly amountCents: number;
+}
+
+/**
+ * **Ce qu'une application demande pour l'avoir d'une facture SANS BON**
+ * (`plan-facture-libre.md`, § 2.6 bis) : la facture, par son identifiant —
+ * le bloc relit elle et ses avoirs dans la transaction —, un montant TTC ou
+ * « tout ce qui reste », et le motif imprimé. La ventilation est au bloc
+ * (`standaloneCreditNoteBodyOf`).
+ */
+export interface StandaloneCreditNoteRequest {
+  /** L'identifiant de l'avoir, assigné par l'appelant. */
+  readonly id: string;
+  /** `AAAA-MM-JJ`. */
+  readonly issuedOn: string;
+  readonly correctedInvoiceId: string;
+  readonly amount: StandaloneCreditAmount;
+  readonly reason: string;
 }

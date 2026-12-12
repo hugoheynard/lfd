@@ -598,6 +598,49 @@ d'un particulier (`one_off_buyer`) avant la première saisie (L4).
   saisie la donne par `deliveredOn` et, pour une période, `deliveredUntil` ;
   l'offerte aussi.
 
+### 2.12 sexies Tranché en bâtissant L5 (2026-12-12)
+
+- **La ventilation vit dans le bloc `invoicing`**, agnostique :
+  `standaloneCreditNoteBodyOf` (`apps/lfd-api/src/invoicing/invoice/domain/services/standalone-credit-note.ts`)
+  et la demande `StandaloneCreditNotes.credit` du canal des demandes, à
+  part de `Invoices.credit` (l'avoir d'un remboursement carte, qui rend un
+  signal et dont le chemin ne change pas). `OrderInvoiceRequests` reste la
+  seule porte (`creditStandalone`). Refus par codes
+  (`StandaloneCreditNoteRefusedError`), traduits par la comptabilité.
+- **Un montant** se ventile au prorata de ce qui reste sur chaque taux
+  (`refundCreditNote`, réutilisé) : bases imposables, donc remises et frais
+  compris ; une ligne « Avoir sur la facture … » par taux, sans remise ni
+  frais de document ; le solde prend le reste exact.
+- **L'avoir total** d'une facture encore entière (aucun avoir avant, ou un
+  montant égal à son TTC) reprend la pièce à l'identique : lignes, groupes,
+  remises de ligne, remises et frais de document et leurs motifs,
+  ventilation. **Après un avoir partiel**, « total » est le solde du reste,
+  taux par taux : la pièce entière n'est plus à reprendre.
+- **Le corps v3 d'un avoir** : ses lignes, ses motifs de document, et
+  `creditReason`, le motif imprimé (« Motif de l'avoir : … » en tête du PDF
+  et en note BG-1 `AAI`) ; **pas** de `deliveryPeriod` — l'avoir cite la
+  facture (BT-25), qui la porte. Les deux champs sont facultatifs au schéma
+  v3 : une pièce v3 déjà écrite se relit à l'identique.
+- **La concurrence** : la facture et ses avoirs sont relus une seconde fois
+  APRÈS la prise du numéro, qui verrouille le compteur de l'entité ; un
+  second avoir concurrent voit le reste du premier, et un refus à ce moment
+  défait la transaction, numéro compris.
+- **« Facture libre »** se lit sur `manual_invoice` : une pièce sans
+  activité est une facture de bons (refus 404, comme une pièce inconnue).
+  L'avoir reçoit l'activité de sa facture dans la même transaction.
+- **Le fait** `invoice.manual_credit_note_issued` (sujet : l'avoir ;
+  `invoice`, `buyerName`, `scope` total | partiel, `reason`, `totalCents`),
+  à côté de `invoice.credit_note_issued` que le bloc pose. Geste
+  `accounting.manual-invoice.credit`, route
+  `POST /admin/accounting/manual-invoices/:invoiceId/credit-notes`,
+  corps `{ amountCents, reason } | { total: true, reason }`, droit
+  `manual_invoices`.
+- **L'export des ventes** nomme l'avoir d'un ponctuel par le `buyer` figé
+  (`IssuedCreditNote.oneOffBuyerName`), comme le recensement de L3 le
+  prévoyait.
+- **Un avoir total sur une facture par lien révoque le lien** (§ 2.6 bis) :
+  hors L5, le lien n'existe pas encore (L8).
+
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
 - **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`
@@ -643,7 +686,7 @@ anciens lots F0 à F6 y sont redistribués.
 | L2    | **Le calcul de la facture libre**, pur, dans l'application : lignes, groupes, remises en % ou montant aux trois niveaux, livraison au prorata, frais à taux choisi ou au prorata, refus nommés (`ManualAmount`) ; il rend la demande que L1 émet ; tests de tous les arrondis                                                                                                                | L1        |
 | L3    | **Les tables**, migrations additives : `manual_invoice_article`, `accounting_activity` et ses comptes datés (première ligne « BTOB - ventes PF »), `manual_invoice` (pièce → activité), `one_off_buyer`, `invoice.buyer_kind`, `payer_ledger_account.siren` nullable pour un ponctuel, réglages de l'entité ; recensement des lecteurs qui joignent `company` sur `payer_company_id` (ex-F0) | L2        |
 | L4    | **L'émission par le staff** : handler par intention, entité choisie, acheteur client ou ponctuel (clients divers ou code à lui), virement / au compte au virement / offerte ; route ; **l'export VE3 par activité** et pour les ponctuels ; e2e                                                                                                                                              | L3        |
-| L5    | **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                                               | L4        |
+| L5 ✅ | **Bâti le 2026-12-12.** **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                       | L4        |
 | L6    | **Le back-office** : articles et activités (Finance), saisie avec aperçu, liste, réglages de l'entité, e-mail « votre facture »                                                                                                                                                                                                                                                              | L4        |
 | L7    | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                 | L4        |
 | L8    | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                  | L4, Q1    |

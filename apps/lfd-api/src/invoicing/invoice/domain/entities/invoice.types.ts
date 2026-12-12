@@ -309,12 +309,20 @@ export interface InvoiceStateV2 extends InvoiceHead {
  */
 export const INVOICE_BODY_V3 = 3;
 
-/** Une pièce au corps v3 : les lignes v3, les motifs de document et la livraison. */
+/**
+ * Une pièce au corps v3 : les lignes v3, les motifs de document, et — sur la
+ * facture — la livraison, ou — sur l'avoir — son motif. L'avoir d'une facture
+ * libre ne redit pas la livraison : il cite la facture qu'il corrige
+ * (`plan-facture-libre.md`, § 2.12 sexies).
+ */
 export interface InvoiceStateV3 extends InvoiceHead {
   readonly bodyVersion: typeof INVOICE_BODY_V3;
   readonly lines: readonly InvoiceDocumentLineV3[];
   readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
-  readonly deliveryPeriod: InvoiceDeliveryPeriod;
+  /** Présente sur une facture (380) ; absente sur un avoir (381). */
+  readonly deliveryPeriod?: InvoiceDeliveryPeriod;
+  /** Le motif imprimé d'un avoir (381) ; absent sur une facture. */
+  readonly creditReason?: string;
 }
 
 /** Tout ce que la facture fige — la forme persistée et relue, au corps v2 ou v3. */
@@ -323,7 +331,7 @@ export type InvoiceState = InvoiceStateV2 | InvoiceStateV3;
 /**
  * La tête d'une pièce, sans son corps : ce qu'un avoir recopie de la facture
  * qu'il corrige. Les motifs de document et la livraison d'un corps v3 sont
- * du corps, et n'entrent pas dans un avoir au corps v2.
+ * du corps : l'avoir les reprend ou non selon son propre corps.
  */
 export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
   if (state.bodyVersion === INVOICE_BODY_V3) {
@@ -332,6 +340,7 @@ export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
       lines: _lines,
       allowanceChargeReasons: _reasons,
       deliveryPeriod: _delivery,
+      creditReason: _reason,
       ...head
     } = state;
     return head;

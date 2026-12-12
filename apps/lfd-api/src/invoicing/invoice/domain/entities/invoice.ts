@@ -8,9 +8,11 @@ import { IssuingApplication } from "../value-objects/issuing-application.js";
 import type {
   IssueCreditNoteInput,
   IssueInvoiceInput,
+  IssueStandaloneCreditNoteInput,
   IssueStandaloneInvoiceInput,
 } from "./invoice-inputs.js";
 import { standaloneInvoiceState } from "./invoice-standalone.js";
+import { standaloneCreditNoteState } from "./invoice-standalone-credit-note.js";
 import {
   assertNothingDueAtIssue,
   assertNothingDueShape,
@@ -46,6 +48,7 @@ import {
 export type {
   IssueCreditNoteInput,
   IssueInvoiceInput,
+  IssueStandaloneCreditNoteInput,
   IssueStandaloneInvoiceInput,
 } from "./invoice-inputs.js";
 
@@ -197,6 +200,11 @@ export class Invoice {
       null,
       null,
     );
+  }
+
+  /** L'avoir d'une facture sans bon, au corps v3 (`standaloneCreditNoteState` dit ce qu'il lève). */
+  static standaloneCreditNote(input: IssueStandaloneCreditNoteInput): Invoice {
+    return new Invoice(standaloneCreditNoteState(input), null, null);
   }
 
   /**

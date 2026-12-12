@@ -16,7 +16,8 @@ import {
  * **La colonne `lines` au format v3** (`plan-facture-libre.md`, § 2.9) : un
  * objet, et non plus un tableau — les lignes v3, les motifs des remises et
  * frais de document, qui sont du corps et non de la ventilation, et la date
- * ou la période de livraison (§ 2.6 quater). Écrite et
+ * ou la période de livraison (§ 2.6 quater) d'une facture, ou le motif d'un
+ * avoir (§ 2.12 sexies). Écrite et
  * relue champ à champ, au schéma **strict** comme le v2 : une clé inconnue
  * rend la pièce illisible plutôt qu'ignorée.
  */
@@ -40,7 +41,8 @@ export const invoiceDocumentBodyV3Schema = z
     allowanceChargeReasons: z.array(
       z.object({ isCharge: z.boolean(), key: z.string(), reason: z.string() }).strict(),
     ),
-    deliveryPeriod: z.object({ start: z.iso.date(), end: z.iso.date() }).strict(),
+    deliveryPeriod: z.object({ start: z.iso.date(), end: z.iso.date() }).strict().optional(),
+    creditReason: z.string().optional(),
   })
   .strict();
 
@@ -48,7 +50,10 @@ export const invoiceDocumentBodyV3Schema = z
 export interface InvoiceDocumentBodyV3 {
   readonly lines: readonly InvoiceDocumentLineV3[];
   readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
-  readonly deliveryPeriod: InvoiceDeliveryPeriod;
+  /** Sur une facture ; absente sur un avoir. */
+  readonly deliveryPeriod?: InvoiceDeliveryPeriod;
+  /** Sur un avoir ; absent sur une facture. */
+  readonly creditReason?: string;
 }
 
 /** Corps v3 → colonne ; une clé absente n'est pas écrite. */
@@ -71,7 +76,10 @@ export function invoiceDocumentBodyV3Json(body: InvoiceDocumentBodyV3): Prisma.I
       key,
       reason,
     })),
-    deliveryPeriod: { start: body.deliveryPeriod.start, end: body.deliveryPeriod.end },
+    ...(body.deliveryPeriod === undefined
+      ? {}
+      : { deliveryPeriod: { start: body.deliveryPeriod.start, end: body.deliveryPeriod.end } }),
+    ...(body.creditReason === undefined ? {} : { creditReason: body.creditReason }),
   };
 }
 
@@ -88,6 +96,9 @@ export function invoiceDocumentBodyV3Of(column: unknown): InvoiceDocumentBodyV3 
       ...(lineAllowance === undefined ? {} : { lineAllowance }),
     })),
     allowanceChargeReasons: parsed.data.allowanceChargeReasons,
-    deliveryPeriod: parsed.data.deliveryPeriod,
+    ...(parsed.data.deliveryPeriod === undefined
+      ? {}
+      : { deliveryPeriod: parsed.data.deliveryPeriod }),
+    ...(parsed.data.creditReason === undefined ? {} : { creditReason: parsed.data.creditReason }),
   };
 }

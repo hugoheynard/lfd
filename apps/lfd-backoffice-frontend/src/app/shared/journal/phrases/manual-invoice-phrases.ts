@@ -12,7 +12,11 @@ import {
   type Noun,
   type Phrase,
 } from '../phrase';
-import { MANUAL_INVOICE_BUYER_KIND, MANUAL_INVOICE_SETTLEMENT } from '../values/accounting-values';
+import {
+  MANUAL_CREDIT_NOTE_SCOPE,
+  MANUAL_INVOICE_BUYER_KIND,
+  MANUAL_INVOICE_SETTLEMENT,
+} from '../values/accounting-values';
 
 /**
  * **La facture libre** (`documentation/comptabilite/facturation/plan-facture-libre.md`) :
@@ -21,6 +25,7 @@ import { MANUAL_INVOICE_BUYER_KIND, MANUAL_INVOICE_SETTLEMENT } from '../values/
  */
 
 const ENTITY: Noun = { the: 'l’entité émettrice', a: 'une entité émettrice' };
+const ON_INVOICE: Noun = { the: 'sur la facture libre', a: 'sur une facture libre' };
 
 /** « a émis la facture libre « FA-… » à Jeanne Martin (particulier), au virement, activité …, chez l'entité … — 42,20 € ». */
 const manuallyIssued: Phrase = (fact) => {
@@ -59,6 +64,34 @@ const manuallyIssued: Phrase = (fact) => {
   );
 };
 
+/** « a émis l'avoir « FA-… » (partiel) sur la facture libre « FA-… », pour Jeanne Martin — motif : … — 12,00 € ». */
+const manualCreditNoteIssued: Phrase = (fact) => {
+  const label = subjectLabelOf(fact);
+  const buyer = fact.payload['buyerName'];
+  const reason = fact.payload['reason'];
+  return byActor(
+    fact,
+    [
+      text('a émis '),
+      ...(label === null
+        ? [text('un avoir')]
+        : [text('l’avoir « '), subject(fact, label), text(' »')]),
+      text(' ('),
+      valueIn(MANUAL_CREDIT_NOTE_SCOPE, fact.payload['scope'], { inSentence: true }),
+      text(') '),
+      ...cite(ON_INVOICE, fact.payload['invoice']),
+      text(', pour '),
+      value(typeof buyer === 'string' ? buyer : '—'),
+      text(' — motif : '),
+      value(typeof reason === 'string' ? reason : '—'),
+      text(' — '),
+      inUnit('cents', fact.payload['totalCents']),
+    ],
+    ['subjectLabel', 'invoice', 'buyerName', 'scope', 'reason', 'totalCents'],
+  );
+};
+
 export const MANUAL_INVOICE_PHRASES = {
   'invoice.manually_issued': manuallyIssued,
+  'invoice.manual_credit_note_issued': manualCreditNoteIssued,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

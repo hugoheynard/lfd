@@ -12,6 +12,11 @@ export interface IssuedCreditNote {
    * l'export nomme la société par son enseigne d'aujourd'hui.
    */
   readonly payerCompanyId: string;
+  /**
+   * Le nom figé d'un acheteur ponctuel (`payerCompanyId` est alors son id,
+   * pas celui d'une société) ; absent pour une société.
+   */
+  readonly oneOffBuyerName?: string;
   readonly totalHtCents: number;
   readonly totalVatCents: number;
   readonly totalTtcCents: number;

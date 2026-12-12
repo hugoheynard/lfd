@@ -35,6 +35,7 @@ import type { ManualInvoiceArticleState } from "../../../domain/entities/manual-
 import type { OneOffBuyer, OneOffBuyerState } from "../../../domain/entities/one-off-buyer.js";
 import { AccountingActivitiesReader } from "../../../domain/ports/accounting-activity.repository.js";
 import {
+  ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
   type ManualInvoiceActivity,
 } from "../../../domain/ports/manual-invoice-activities.js";
@@ -47,6 +48,7 @@ import {
 } from "../../../domain/value-objects/manual-invoice-settings.js";
 import { ManualInvoiceBuyers } from "../../manual-invoice-buyers.js";
 import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
+import { CreditManualInvoiceHandler } from "../credit-manual-invoice.handler.js";
 import { IssueManualInvoiceHandler } from "../issue-manual-invoice.handler.js";
 
 /**
@@ -166,6 +168,22 @@ export class MemoryRecorder extends ManualInvoiceActivityRecorder {
   }
 }
 
+/** L'activité des pièces, relue dans ce que l'inscription a écrit. */
+class RecordedActivities extends ManualInvoiceActivitiesReader {
+  constructor(private readonly recorder: MemoryRecorder) {
+    super();
+  }
+  activitiesOf(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(
+      new Map(
+        this.recorder.recorded
+          .filter((entry) => invoiceIds.includes(entry.invoiceId))
+          .map((entry) => [entry.invoiceId, entry.activityId]),
+      ),
+    );
+  }
+}
+
 /** Tout câblé sur les mêmes mémoires. */
 export function manualWorld() {
   const clock = new FixedClock(NOW);
@@ -201,5 +219,15 @@ export function manualWorld() {
     clock,
     ids,
   );
-  return { handler, invoices, settings, oneOffs, register, means, recorder, events };
+  const credit = new CreditManualInvoiceHandler(
+    requests,
+    new RecordedActivities(recorder),
+    recorder,
+    events,
+    uow,
+    new OncePerIntent(new InMemoryGestureIntentLedger(), clock),
+    clock,
+    ids,
+  );
+  return { handler, credit, invoices, settings, oneOffs, register, means, recorder, events };
 }

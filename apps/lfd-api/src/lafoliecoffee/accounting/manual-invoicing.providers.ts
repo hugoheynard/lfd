@@ -1,5 +1,6 @@
 import type { Provider, Type } from "@nestjs/common";
 
+import { CreditManualInvoiceHandler } from "./manual-invoicing/application/commands/credit-manual-invoice.handler.js";
 import { IssueManualInvoiceHandler } from "./manual-invoicing/application/commands/issue-manual-invoice.handler.js";
 import { ManualInvoiceBuyers } from "./manual-invoicing/application/manual-invoice-buyers.js";
 import { ManualInvoiceTerms } from "./manual-invoicing/application/manual-invoice-terms.js";
@@ -65,7 +66,8 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   ManualInvoiceBuyers,
   ManualInvoiceTerms,
   IssueManualInvoiceHandler,
+  CreditManualInvoiceHandler,
 ];
 
-/** L'émission par le staff. */
+/** L'émission et l'avoir par le staff. */
 export const MANUAL_INVOICING_CONTROLLERS: readonly Type[] = [AdminManualInvoicesController];

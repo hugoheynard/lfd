@@ -124,7 +124,7 @@ function exchangedDocumentContext(state: InvoiceHead): string {
 }
 
 /** BT-1 numéro, BT-3 type, BT-2 date, BG-1 notes. */
-function exchangedDocument(state: InvoiceHead): string {
+function exchangedDocument(state: InvoiceDocument): string {
   return [
     "<rsm:ExchangedDocument>",
     textElement("ram:ID", state.number),

@@ -122,6 +122,12 @@ export const MANUAL_INVOICE_SETTLEMENT = domain('moyen de la facture libre', {
   offered: 'Offerte',
 });
 
+/** L'étendue de l'avoir d'une facture libre (même plan, § 2.6 bis). */
+export const MANUAL_CREDIT_NOTE_SCOPE = domain('étendue de l’avoir', {
+  total: 'Total',
+  partial: 'Partiel',
+});
+
 /** La sorte d'une pièce émise dont le PDF Factur-X est rendu ou en échec (E3b, 2026-10-08). */
 export const ISSUED_PIECE_KIND = domain('sorte de pièce émise', {
   invoice: 'Facture',
@@ -227,6 +233,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     ISSUED_PIECE_KIND,
     MANUAL_INVOICE_BUYER_KIND,
     MANUAL_INVOICE_SETTLEMENT,
+    MANUAL_CREDIT_NOTE_SCOPE,
     COLLECTION_RETURN_KIND,
     COLLECTION_RETURN_SOURCE,
     COLLECTION_RETURN_RESOLUTION,
