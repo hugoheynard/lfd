@@ -1,4 +1,5 @@
 import {
+  type ManualInvoicingCreatedView,
   addActivityAccountPayloadSchema,
   createAccountingActivityPayloadSchema,
   type AccountingActivitiesView,
@@ -44,7 +45,7 @@ export class AdminAccountingActivitiesController {
     payload: CreateAccountingActivityPayload,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<ManualInvoicingCreatedView> {
     const id = await this.commands.execute<CreateAccountingActivityCommand, string>(
       new CreateAccountingActivityCommand(payload.name, staffUserId, intentKey),
     );

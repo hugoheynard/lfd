@@ -8,6 +8,7 @@ import type {
   CreateAccountingActivityPayload,
   CreateManualInvoiceArticlePayload,
   ManualInvoiceArticlesView,
+  ManualInvoicingCreatedView,
   ManualInvoiceSettingsPayload,
   ManualInvoiceSettingsView,
   ReviseManualInvoiceArticlePayload,
@@ -34,7 +35,11 @@ export class ManualInvoicingReferencesService {
 
   async createActivity(payload: CreateAccountingActivityPayload, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(`${BASE}/activities`, payload, intentOptions(intentKey)),
+      this.http.post<ManualInvoicingCreatedView>(
+        `${BASE}/activities`,
+        payload,
+        intentOptions(intentKey),
+      ),
     );
   }
 
@@ -45,7 +50,7 @@ export class ManualInvoicingReferencesService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(
+      this.http.post<void>(
         `${BASE}/activities/${encodeURIComponent(activityId)}/accounts`,
         payload,
         intentOptions(intentKey),
@@ -67,7 +72,11 @@ export class ManualInvoicingReferencesService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(`${BASE}/manual-invoice-articles`, payload, intentOptions(intentKey)),
+      this.http.post<ManualInvoicingCreatedView>(
+        `${BASE}/manual-invoice-articles`,
+        payload,
+        intentOptions(intentKey),
+      ),
     );
   }
 
@@ -77,7 +86,7 @@ export class ManualInvoicingReferencesService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.put<unknown>(
+      this.http.put<void>(
         `${BASE}/manual-invoice-articles/${encodeURIComponent(articleId)}`,
         payload,
         intentOptions(intentKey),
@@ -87,7 +96,7 @@ export class ManualInvoicingReferencesService {
 
   async archiveArticle(articleId: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(
+      this.http.post<void>(
         `${BASE}/manual-invoice-articles/${encodeURIComponent(articleId)}/archive`,
         {},
         intentOptions(intentKey),
@@ -97,7 +106,7 @@ export class ManualInvoicingReferencesService {
 
   async restoreArticle(articleId: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(
+      this.http.post<void>(
         `${BASE}/manual-invoice-articles/${encodeURIComponent(articleId)}/restore`,
         {},
         intentOptions(intentKey),
@@ -116,7 +125,7 @@ export class ManualInvoicingReferencesService {
   /** Pose les réglages ; reposés à l'identique, le serveur n'écrit rien. */
   async saveSettings(legalEntityId: string, payload: ManualInvoiceSettingsPayload): Promise<void> {
     await firstValueFrom(
-      this.http.put<unknown>(
+      this.http.put<void>(
         `${BASE}/manual-invoice-settings/${encodeURIComponent(legalEntityId)}`,
         payload,
       ),

@@ -1,4 +1,5 @@
 import {
+  type ManualInvoicingCreatedView,
   creditManualInvoicePayloadSchema,
   issueManualInvoicePayloadSchema,
   manualInvoicesQuerySchema,
@@ -82,7 +83,7 @@ export class AdminManualInvoicesController {
     @Body(new ZodBody(issueManualInvoicePayloadSchema)) payload: IssueManualInvoicePayload,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<ManualInvoicingCreatedView> {
     const id = await this.commands.execute<IssueManualInvoiceCommand, string>(
       new IssueManualInvoiceCommand(payload, staffUserId, intentKey),
     );
@@ -102,7 +103,7 @@ export class AdminManualInvoicesController {
     @Body(new ZodBody(creditManualInvoicePayloadSchema)) payload: CreditManualInvoicePayload,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<ManualInvoicingCreatedView> {
     const id = await this.commands.execute<CreditManualInvoiceCommand, string>(
       new CreditManualInvoiceCommand(invoiceId, payload, staffUserId, intentKey),
     );

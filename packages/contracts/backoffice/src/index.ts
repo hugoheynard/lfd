@@ -2230,6 +2230,7 @@ export type {
 } from "./auto-invoicing.js";
 
 export type { HolderTransferredView } from "./holder-transfer.js";
+export type { ManualInvoicingCreatedView } from "./manual-invoices.js";
 export {
   creditManualInvoicePayloadSchema,
   issueManualInvoicePayloadSchema,

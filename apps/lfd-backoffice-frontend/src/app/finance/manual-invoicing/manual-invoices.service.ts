@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  ManualInvoicingCreatedView,
   CreditManualInvoicePayload,
   IssueManualInvoicePayload,
   ManualInvoiceCalculationView,
@@ -53,7 +54,7 @@ export class ManualInvoicesService {
   /** Émet la facture et rend son identifiant. Par intention : un double clic n'en émet qu'une. */
   async issue(payload: IssueManualInvoicePayload, intentKey: string): Promise<string> {
     const created = await firstValueFrom(
-      this.http.post<{ readonly id: string }>(URL, payload, intentOptions(intentKey)),
+      this.http.post<ManualInvoicingCreatedView>(URL, payload, intentOptions(intentKey)),
     );
     return created.id;
   }
@@ -65,7 +66,7 @@ export class ManualInvoicesService {
     intentKey: string,
   ): Promise<string> {
     const created = await firstValueFrom(
-      this.http.post<{ readonly id: string }>(
+      this.http.post<ManualInvoicingCreatedView>(
         `${URL}/${encodeURIComponent(invoiceId)}/credit-notes`,
         payload,
         intentOptions(intentKey),

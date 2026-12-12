@@ -262,3 +262,8 @@ export interface OneOffBuyerView {
 export interface OneOffBuyersView {
   readonly buyers: readonly OneOffBuyerView[];
 }
+
+/** Ce que rend une création de la facture libre (facture, avoir, activité, article) : l'identifiant créé. */
+export interface ManualInvoicingCreatedView {
+  readonly id: string;
+}

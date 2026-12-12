@@ -1,4 +1,5 @@
 import {
+  type ManualInvoicingCreatedView,
   createManualInvoiceArticlePayloadSchema,
   manualInvoiceArticlesQuerySchema,
   reviseManualInvoiceArticlePayloadSchema,
@@ -57,7 +58,7 @@ export class AdminManualInvoiceArticlesController {
     payload: CreateManualInvoiceArticlePayload,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<ManualInvoicingCreatedView> {
     const id = await this.commands.execute<CreateManualInvoiceArticleCommand, string>(
       new CreateManualInvoiceArticleCommand(payload, staffUserId, intentKey),
     );
