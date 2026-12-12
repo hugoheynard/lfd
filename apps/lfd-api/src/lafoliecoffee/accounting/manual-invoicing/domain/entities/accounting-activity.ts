@@ -1,5 +1,6 @@
 import {
   ActivityAccountAlreadyDatedError,
+  ActivityAccountBackdatedError,
   InvalidManualInvoicingReferenceError,
 } from "../errors/manual-invoicing-reference-errors.js";
 import { assertCalendarDay } from "../value-objects/calendar-day.js";
@@ -84,6 +85,24 @@ export class AccountingActivity {
     }
     this.versions.push(added);
     this.additions.push(added);
+  }
+
+  /**
+   * **Le geste de la comptabilité** : ajoute une version qui ne s'antidate
+   * pas — en vigueur aujourd'hui au plus tôt, sinon un mois déjà exporté
+   * changerait (décidé par Hugo le 2026-12-12). `today` est le jour de
+   * Paris, lu par l'appelant sur l'horloge.
+   *
+   * @throws {ActivityAccountBackdatedError} une date d'effet antérieure à aujourd'hui.
+   * @throws {InvalidManualInvoicingReferenceError} taux, compte ou jour mal formé.
+   * @throws {ActivityAccountAlreadyDatedError} ce taux a déjà une version ce jour-là.
+   */
+  scheduleAccount(version: DatedProductAccount, today: string): void {
+    const effectiveFrom = assertCalendarDay("date d'effet du compte", version.effectiveFrom);
+    if (effectiveFrom < today) {
+      throw new ActivityAccountBackdatedError(this.name, effectiveFrom, today);
+    }
+    this.addAccount(version);
   }
 
   /**

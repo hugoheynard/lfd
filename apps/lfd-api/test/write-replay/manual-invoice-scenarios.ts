@@ -7,6 +7,45 @@ import { completeEntity, today } from "./seeds.js";
 const CONTROLLER =
   "lafoliecoffee/accounting/manual-invoicing/http/admin-manual-invoices.controller.ts";
 const ROUTE = "/admin/accounting/manual-invoices";
+const ACTIVITIES_CONTROLLER =
+  "lafoliecoffee/accounting/manual-invoicing/http/admin-accounting-activities.controller.ts";
+const ACTIVITIES = "/admin/accounting/activities";
+const ARTICLES_CONTROLLER =
+  "lafoliecoffee/accounting/manual-invoicing/http/admin-manual-invoice-articles.controller.ts";
+const ARTICLES = "/admin/accounting/manual-invoice-articles";
+
+/**
+ * Un nom d'activité neuf à chaque passage : la table est préservée par le
+ * harnais (ses comptes sont figés), un nom fixe serait pris au second.
+ */
+const activityName = (): string => `Rejeu ${freshIntent()}`;
+
+const ARTICLE = {
+  label: "Coffret",
+  unitCode: "H87",
+  defaultUnitPriceMillicents: 2_000_000,
+  vatRatePercent: 5.5,
+  activityId: "btob-sales-pf",
+};
+
+/** Un article créé par sa route, à reprendre. */
+async function seededArticle(world: ReplayWorld, archived: boolean): Promise<string> {
+  const response = await world.ctx
+    .asSub(STAFF)
+    .post(ARTICLES)
+    .set(INTENT_KEY, freshIntent())
+    .send({ code: "COFFRET", ...ARTICLE })
+    .expect(201);
+  const { id } = jsonBody<{ id: string }>(response);
+  if (archived) {
+    await world.ctx
+      .asSub(STAFF)
+      .post(`${ARTICLES}/${id}/archive`)
+      .set(INTENT_KEY, freshIntent())
+      .expect(204);
+  }
+  return id;
+}
 
 /** Une entité complète et un client au virement, prêts à recevoir une facture libre. */
 async function issuableWorld(world: ReplayWorld): Promise<{ entityId: string; companyId: string }> {
@@ -68,4 +107,43 @@ export const MANUAL_INVOICE_SCENARIOS: ScenarioSet = {
       body: { amountCents: 500, reason: "Geste commercial" },
     };
   },
+
+  /** Rejouée, l'ouverture rend la même activité : une seule ligne, un seul fait. */
+  [routeKey(ACTIVITIES_CONTROLLER, "create")]: () =>
+    Promise.resolve({ sub: STAFF, path: ACTIVITIES, body: { name: activityName() } }),
+
+  /** Rejouée, la version de compte n'est ajoutée qu'une fois. */
+  [routeKey(ACTIVITIES_CONTROLLER, "addAccount")]: async (world) => {
+    const response = await world.ctx
+      .asSub(STAFF)
+      .post(ACTIVITIES)
+      .set(INTENT_KEY, freshIntent())
+      .send({ name: activityName() })
+      .expect(201);
+    const { id } = jsonBody<{ id: string }>(response);
+    return {
+      sub: STAFF,
+      path: `${ACTIVITIES}/${id}/accounts`,
+      body: { ratePercent: 20, account: "706100", effectiveFrom: today(world) },
+    };
+  },
+
+  [routeKey(ARTICLES_CONTROLLER, "create")]: () =>
+    Promise.resolve({ sub: STAFF, path: ARTICLES, body: { code: "COFFRET", ...ARTICLE } }),
+
+  [routeKey(ARTICLES_CONTROLLER, "revise")]: async (world) => ({
+    sub: STAFF,
+    path: `${ARTICLES}/${await seededArticle(world, false)}`,
+    body: { ...ARTICLE, label: "Coffret garni" },
+  }),
+
+  [routeKey(ARTICLES_CONTROLLER, "archive")]: async (world) => ({
+    sub: STAFF,
+    path: `${ARTICLES}/${await seededArticle(world, false)}/archive`,
+  }),
+
+  [routeKey(ARTICLES_CONTROLLER, "restore")]: async (world) => ({
+    sub: STAFF,
+    path: `${ARTICLES}/${await seededArticle(world, true)}/restore`,
+  }),
 };

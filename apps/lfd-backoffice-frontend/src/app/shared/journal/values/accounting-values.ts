@@ -122,6 +122,20 @@ export const MANUAL_INVOICE_SETTLEMENT = domain('moyen de la facture libre', {
   offered: 'Offerte',
 });
 
+/** L'unité d'un article de la facture libre (même plan, § 2.8). */
+export const MANUAL_ARTICLE_UNIT = domain('unité d’un article', {
+  H87: 'Pièce',
+  KGM: 'Kilogramme',
+});
+
+/** Le moyen proposé par défaut à la saisie d'une facture libre (même plan, § 2.6 ter). */
+export const MANUAL_DEFAULT_PAYMENT = domain('moyen proposé par défaut', {
+  transfer: 'Virement',
+  link: 'Lien de paiement',
+  on_account: 'Au compte',
+  offered: 'Offerte',
+});
+
 /** L'étendue de l'avoir d'une facture libre (même plan, § 2.6 bis). */
 export const MANUAL_CREDIT_NOTE_SCOPE = domain('étendue de l’avoir', {
   total: 'Total',
@@ -234,6 +248,8 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     MANUAL_INVOICE_BUYER_KIND,
     MANUAL_INVOICE_SETTLEMENT,
     MANUAL_CREDIT_NOTE_SCOPE,
+    MANUAL_ARTICLE_UNIT,
+    MANUAL_DEFAULT_PAYMENT,
     COLLECTION_RETURN_KIND,
     COLLECTION_RETURN_SOURCE,
     COLLECTION_RETURN_RESOLUTION,

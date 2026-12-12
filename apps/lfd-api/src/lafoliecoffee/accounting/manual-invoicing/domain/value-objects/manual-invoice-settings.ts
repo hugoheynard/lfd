@@ -1,3 +1,4 @@
+import { LedgerCode } from "../../../domain/value-objects/ledger-code.js";
 import { InvalidManualInvoicingReferenceError } from "../errors/manual-invoicing-reference-errors.js";
 
 /**
@@ -58,6 +59,26 @@ export function manualInvoiceSettingsOf(settings: ManualInvoiceSettings): Manual
   }
   const code = settings.sundryCustomersLedgerCode?.trim() ?? "";
   return { ...settings, sundryCustomersLedgerCode: code === "" ? null : code };
+}
+
+/**
+ * **Les réglages que la comptabilité saisit** : ceux de
+ * {@link manualInvoiceSettingsOf}, et le code « clients divers » à la forme
+ * d'un code comptable (`C…`, `LedgerCode`) — celle que l'export écrit pour
+ * le cabinet.
+ *
+ * @throws {InvalidManualInvoicingReferenceError} un délai hors bornes, un moyen inconnu.
+ * @throws {InvalidLedgerCodeError} un code « clients divers » hors de la forme `C…`.
+ */
+export function enteredManualInvoiceSettings(
+  settings: ManualInvoiceSettings,
+): ManualInvoiceSettings {
+  const shaped = manualInvoiceSettingsOf(settings);
+  const code = shaped.sundryCustomersLedgerCode;
+  return {
+    ...shaped,
+    sundryCustomersLedgerCode: code === null ? null : LedgerCode.of(code).value,
+  };
 }
 
 function assertDays(subject: string, days: number, min: number, max: number): void {

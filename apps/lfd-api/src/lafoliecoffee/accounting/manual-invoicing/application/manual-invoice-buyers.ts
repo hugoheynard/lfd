@@ -12,16 +12,20 @@ import { LedgerCode } from "../../domain/value-objects/ledger-code.js";
 import { OneOffBuyer } from "../domain/entities/one-off-buyer.js";
 import {
   ManualInvoiceCompanyNotFoundError,
+  OneOffBuyerNotFoundError,
   OneOffLedgerCodeUnproposableError,
   SundryCustomersCodeMissingError,
 } from "../domain/errors/manual-invoice-issuance-errors.js";
-import { OneOffBuyerRepository } from "../domain/ports/one-off-buyer.repository.js";
+import {
+  OneOffBuyerRepository,
+  OneOffBuyersReader,
+} from "../domain/ports/one-off-buyer.repository.js";
 import type { ManualInvoiceSettings } from "../domain/value-objects/manual-invoice-settings.js";
 import {
   invoiceBuyerKindOf,
   oneOffInvoiceBuyer,
 } from "../domain/services/one-off-invoice-buyer.js";
-import type { ManualInvoiceBuyerPayload } from "./issue-manual-invoice.payload.js";
+import type { ManualInvoiceBuyerPayload } from "@lfd/backoffice-contracts";
 
 /** L'acheteur que la facture fige, et sa sorte. */
 export interface ResolvedManualBuyer {
@@ -52,6 +56,7 @@ export class ManualInvoiceBuyers {
   constructor(
     private readonly companies: StatementBuyerReader,
     private readonly oneOffs: OneOffBuyerRepository,
+    private readonly knownOneOffs: OneOffBuyersReader,
     private readonly registers: LedgerCodeRegisterRepository,
     private readonly ids: IdGenerator,
   ) {}
@@ -61,6 +66,7 @@ export class ManualInvoiceBuyers {
    * @throws {InvalidManualInvoicingReferenceError} l'acheteur saisi est incomplet.
    * @throws {SundryCustomersCodeMissingError} « clients divers » sans code réglé.
    * @throws {OneOffLedgerCodeUnproposableError} le nom ne donne aucun code.
+   * @throws {OneOffBuyerNotFoundError} le ponctuel repris est inconnu, ou d'une autre société.
    */
   async resolve(
     payload: ManualInvoiceBuyerPayload,
@@ -73,6 +79,9 @@ export class ManualInvoiceBuyers {
         throw new ManualInvoiceCompanyNotFoundError(payload.companyId);
       }
       return { buyer, kind: COMPANY_BUYER_KIND };
+    }
+    if (payload.kind === "one_off_existing") {
+      return this.existing(payload.oneOffBuyerId, legalEntityId, context);
     }
     const entered = payload.buyer;
     const oneOff = OneOffBuyer.register({
@@ -96,6 +105,25 @@ export class ManualInvoiceBuyers {
     await this.oneOffs.create(oneOff);
     if (state.ledgerChoice === "own") {
       await this.registerOwnCode(oneOff, context);
+    }
+    return { buyer: oneOffInvoiceBuyer(state), kind: invoiceBuyerKindOf(state) };
+  }
+
+  /**
+   * Un ponctuel déjà saisi, repris tel quel : le même payeur, donc le même
+   * code comptable — rien n'est créé, rien n'est inscrit au registre.
+   */
+  private async existing(
+    oneOffBuyerId: string,
+    legalEntityId: string,
+    context: BuyerResolutionContext,
+  ): Promise<ResolvedManualBuyer> {
+    const [state] = await this.knownOneOffs.byIds([oneOffBuyerId]);
+    if (state === undefined || state.legalEntityId !== legalEntityId) {
+      throw new OneOffBuyerNotFoundError(oneOffBuyerId);
+    }
+    if (state.ledgerChoice === "common" && context.settings.sundryCustomersLedgerCode === null) {
+      throw new SundryCustomersCodeMissingError(context.entityName);
     }
     return { buyer: oneOffInvoiceBuyer(state), kind: invoiceBuyerKindOf(state) };
   }

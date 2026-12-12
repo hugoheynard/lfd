@@ -11,7 +11,9 @@ import {
 } from "../domain/entities/one-off-buyer.js";
 import {
   OneOffBuyerRepository,
+  OneOffBuyerSearch,
   OneOffBuyersReader,
+  type OneOffBuyerSearchQuery,
 } from "../domain/ports/one-off-buyer.repository.js";
 
 function stateOf(row: OneOffBuyerRow): OneOffBuyerState {
@@ -51,6 +53,25 @@ export class PrismaOneOffBuyersReader extends OneOffBuyersReader {
       return [];
     }
     const rows = await this.prisma.oneOffBuyer.findMany({ where: { id: { in: [...ids] } } });
+    return rows.map(stateOf);
+  }
+}
+
+@Injectable()
+export class PrismaOneOffBuyerSearch extends OneOffBuyerSearch {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async byName(query: OneOffBuyerSearchQuery): Promise<readonly OneOffBuyerState[]> {
+    const rows = await this.prisma.oneOffBuyer.findMany({
+      where: {
+        name: { contains: query.text, mode: "insensitive" },
+        ...(query.legalEntityId === undefined ? {} : { legalEntityId: query.legalEntityId }),
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: query.limit,
+    });
     return rows.map(stateOf);
   }
 }

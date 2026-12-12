@@ -25,6 +25,7 @@ import { InvoiceTransferSettlements } from "./channels/readings/invoice-transfer
 import { IssuedCreditNotes } from "./channels/readings/issued-credit-notes.js";
 import { IssuerSettings } from "./channels/readings/issuer-settings.js";
 import { IssuanceReadiness } from "./channels/readings/issuance-readiness.js";
+import { SelectedInvoiceHeaders } from "./channels/readings/selected-invoice-headers.js";
 import { SellerIssuanceReadiness } from "./invoice/application/seller-issuance-readiness.js";
 import { PayerInvoices } from "./channels/readings/payer-invoices.js";
 import { TransferInvoiceCandidates } from "./channels/readings/transfer-invoice-candidates.js";
@@ -39,6 +40,7 @@ import { PrismaInvoiceTransferSettlements } from "./invoice/infrastructure/prism
 import { PrismaIssuedCreditNotes } from "./invoice/infrastructure/prisma-issued-credit-notes.js";
 import { PrismaIssuerSettings } from "./invoice/infrastructure/prisma-issuer-settings.js";
 import { PrismaPayerInvoices } from "./invoice/infrastructure/prisma-payer-invoices.js";
+import { PrismaSelectedInvoiceHeaders } from "./invoice/infrastructure/prisma-selected-invoice-headers.js";
 import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma-transfer-invoice-candidates.js";
 
 /**
@@ -60,6 +62,7 @@ import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma
 const READINGS = [
   { provide: InvoiceById, useClass: PrismaInvoiceById },
   { provide: InvoiceHeaders, useClass: PrismaInvoiceHeaders },
+  { provide: SelectedInvoiceHeaders, useClass: PrismaSelectedInvoiceHeaders },
   { provide: PayerInvoices, useClass: PrismaPayerInvoices },
   { provide: EntityYearInvoices, useClass: PrismaEntityYearInvoices },
   { provide: EntityMonthLedger, useClass: PrismaEntityMonthLedger },

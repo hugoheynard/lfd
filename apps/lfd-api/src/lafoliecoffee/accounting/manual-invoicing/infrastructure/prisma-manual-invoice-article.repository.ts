@@ -16,6 +16,7 @@ import {
 } from "../domain/entities/manual-invoice-article.js";
 import { ManualInvoiceArticleCodeTakenError } from "../domain/errors/manual-invoicing-reference-errors.js";
 import {
+  ManualInvoiceArticleList,
   ManualInvoiceArticleRepository,
   ManualInvoiceArticlesReader,
 } from "../domain/ports/manual-invoice-article.repository.js";
@@ -82,6 +83,21 @@ export class PrismaManualInvoiceArticlesReader extends ManualInvoiceArticlesRead
   async active(): Promise<readonly ManualInvoiceArticleState[]> {
     const rows = await this.prisma.manualInvoiceArticle.findMany({
       where: { archivedAt: null },
+      orderBy: { code: "asc" },
+    });
+    return rows.map(stateOf);
+  }
+}
+
+@Injectable()
+export class PrismaManualInvoiceArticleList extends ManualInvoiceArticleList {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async listed(includeArchived: boolean): Promise<readonly ManualInvoiceArticleState[]> {
+    const rows = await this.prisma.manualInvoiceArticle.findMany({
+      where: includeArchived ? {} : { archivedAt: null },
       orderBy: { code: "asc" },
     });
     return rows.map(stateOf);

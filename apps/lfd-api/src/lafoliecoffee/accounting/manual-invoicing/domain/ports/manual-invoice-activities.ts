@@ -27,3 +27,18 @@ export abstract class ManualInvoiceActivitiesReader {
   /** Pièce → activité, pour les pièces libres parmi celles demandées. */
   abstract activitiesOf(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }
+
+/** Une pièce libre et son activité. */
+export interface ManualInvoicePiece {
+  readonly invoiceId: string;
+  readonly activityId: string;
+}
+
+/**
+ * Les pièces libres — factures et avoirs —, pour la liste des factures
+ * libres : leurs identifiants, que le bloc `invoicing` relit ensuite.
+ */
+export abstract class ManualInvoicePieces {
+  /** Toutes, ou celles d'une activité. */
+  abstract pieces(activityId?: string): Promise<readonly ManualInvoicePiece[]>;
+}

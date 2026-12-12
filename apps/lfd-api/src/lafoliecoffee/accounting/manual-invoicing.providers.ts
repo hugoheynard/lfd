@@ -1,10 +1,28 @@
 import type { Provider, Type } from "@nestjs/common";
 
+import { AddActivityAccountHandler } from "./manual-invoicing/application/commands/add-activity-account.handler.js";
+import { ArchiveManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/archive-manual-invoice-article.handler.js";
+import { CreateAccountingActivityHandler } from "./manual-invoicing/application/commands/create-accounting-activity.handler.js";
+import { CreateManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/create-manual-invoice-article.handler.js";
 import { CreditManualInvoiceHandler } from "./manual-invoicing/application/commands/credit-manual-invoice.handler.js";
 import { IssueManualInvoiceHandler } from "./manual-invoicing/application/commands/issue-manual-invoice.handler.js";
+import { RestoreManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/restore-manual-invoice-article.handler.js";
+import { ReviseManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/revise-manual-invoice-article.handler.js";
+import { SaveManualInvoiceSettingsHandler } from "./manual-invoicing/application/commands/save-manual-invoice-settings.handler.js";
 import { ManualInvoiceBuyers } from "./manual-invoicing/application/manual-invoice-buyers.js";
 import { ManualInvoiceTerms } from "./manual-invoicing/application/manual-invoice-terms.js";
+import { GetManualInvoiceSettingsHandler } from "./manual-invoicing/application/queries/get-manual-invoice-settings.handler.js";
+import { GetManualInvoiceHandler } from "./manual-invoicing/application/queries/get-manual-invoice.handler.js";
+import { ListAccountingActivitiesHandler } from "./manual-invoicing/application/queries/list-accounting-activities.handler.js";
+import { ListManualInvoiceArticlesHandler } from "./manual-invoicing/application/queries/list-manual-invoice-articles.handler.js";
+import { ListManualInvoicesHandler } from "./manual-invoicing/application/queries/list-manual-invoices.handler.js";
+import { PreviewManualInvoiceHandler } from "./manual-invoicing/application/queries/preview-manual-invoice.handler.js";
+import { SearchOneOffBuyersHandler } from "./manual-invoicing/application/queries/search-one-off-buyers.handler.js";
+import { AdminAccountingActivitiesController } from "./manual-invoicing/http/admin-accounting-activities.controller.js";
+import { AdminManualInvoiceArticlesController } from "./manual-invoicing/http/admin-manual-invoice-articles.controller.js";
+import { AdminManualInvoiceSettingsController } from "./manual-invoicing/http/admin-manual-invoice-settings.controller.js";
 import { AdminManualInvoicesController } from "./manual-invoicing/http/admin-manual-invoices.controller.js";
+import { AdminOneOffBuyersController } from "./manual-invoicing/http/admin-one-off-buyers.controller.js";
 
 import {
   AccountingActivitiesReader,
@@ -13,8 +31,10 @@ import {
 import {
   ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
+  ManualInvoicePieces,
 } from "./manual-invoicing/domain/ports/manual-invoice-activities.js";
 import {
+  ManualInvoiceArticleList,
   ManualInvoiceArticleRepository,
   ManualInvoiceArticlesReader,
 } from "./manual-invoicing/domain/ports/manual-invoice-article.repository.js";
@@ -24,6 +44,7 @@ import {
 } from "./manual-invoicing/domain/ports/manual-invoice-settings.repository.js";
 import {
   OneOffBuyerRepository,
+  OneOffBuyerSearch,
   OneOffBuyersReader,
 } from "./manual-invoicing/domain/ports/one-off-buyer.repository.js";
 import {
@@ -33,8 +54,10 @@ import {
 import {
   PrismaManualInvoiceActivitiesReader,
   PrismaManualInvoiceActivityRecorder,
+  PrismaManualInvoicePieces,
 } from "./manual-invoicing/infrastructure/prisma-manual-invoice-activities.js";
 import {
+  PrismaManualInvoiceArticleList,
   PrismaManualInvoiceArticleRepository,
   PrismaManualInvoiceArticlesReader,
 } from "./manual-invoicing/infrastructure/prisma-manual-invoice-article.repository.js";
@@ -44,6 +67,7 @@ import {
 } from "./manual-invoicing/infrastructure/prisma-manual-invoice-settings.repository.js";
 import {
   PrismaOneOffBuyerRepository,
+  PrismaOneOffBuyerSearch,
   PrismaOneOffBuyersReader,
 } from "./manual-invoicing/infrastructure/prisma-one-off-buyer.repository.js";
 
@@ -57,17 +81,40 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   { provide: AccountingActivitiesReader, useClass: PrismaAccountingActivitiesReader },
   { provide: ManualInvoiceArticleRepository, useClass: PrismaManualInvoiceArticleRepository },
   { provide: ManualInvoiceArticlesReader, useClass: PrismaManualInvoiceArticlesReader },
+  { provide: ManualInvoiceArticleList, useClass: PrismaManualInvoiceArticleList },
   { provide: OneOffBuyerRepository, useClass: PrismaOneOffBuyerRepository },
   { provide: OneOffBuyersReader, useClass: PrismaOneOffBuyersReader },
+  { provide: OneOffBuyerSearch, useClass: PrismaOneOffBuyerSearch },
   { provide: ManualInvoiceActivityRecorder, useClass: PrismaManualInvoiceActivityRecorder },
   { provide: ManualInvoiceActivitiesReader, useClass: PrismaManualInvoiceActivitiesReader },
+  { provide: ManualInvoicePieces, useClass: PrismaManualInvoicePieces },
   { provide: ManualInvoiceSettingsReader, useClass: PrismaManualInvoiceSettingsReader },
   { provide: ManualInvoiceSettingsRepository, useClass: PrismaManualInvoiceSettingsRepository },
   ManualInvoiceBuyers,
   ManualInvoiceTerms,
   IssueManualInvoiceHandler,
   CreditManualInvoiceHandler,
+  PreviewManualInvoiceHandler,
+  ListManualInvoicesHandler,
+  GetManualInvoiceHandler,
+  SearchOneOffBuyersHandler,
+  CreateAccountingActivityHandler,
+  AddActivityAccountHandler,
+  ListAccountingActivitiesHandler,
+  CreateManualInvoiceArticleHandler,
+  ReviseManualInvoiceArticleHandler,
+  ArchiveManualInvoiceArticleHandler,
+  RestoreManualInvoiceArticleHandler,
+  ListManualInvoiceArticlesHandler,
+  SaveManualInvoiceSettingsHandler,
+  GetManualInvoiceSettingsHandler,
 ];
 
-/** L'émission et l'avoir par le staff. */
-export const MANUAL_INVOICING_CONTROLLERS: readonly Type[] = [AdminManualInvoicesController];
+/** L'émission, l'avoir, la liste et l'aperçu ; le référentiel et les réglages. */
+export const MANUAL_INVOICING_CONTROLLERS: readonly Type[] = [
+  AdminManualInvoicesController,
+  AdminOneOffBuyersController,
+  AdminAccountingActivitiesController,
+  AdminManualInvoiceArticlesController,
+  AdminManualInvoiceSettingsController,
+];

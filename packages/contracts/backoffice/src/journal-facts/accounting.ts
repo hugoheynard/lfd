@@ -8,6 +8,7 @@ import { freeChargeNatureSchema } from "../payment-link.js";
 import { COLLECTION_FACTS } from "./collection.js";
 import { COLLECTION_TEST_FACTS } from "./collection-test.js";
 import { CARD_PAYMENT_FACTS } from "./card-payment.js";
+import { MANUAL_INVOICING_FACTS } from "./manual-invoicing.js";
 import { PAYMENT_REFUND_FACTS } from "./order-refunds.js";
 import {
   basisPoints,
@@ -616,4 +617,6 @@ export const ACCOUNTING_FACTS = {
   ...PAYMENT_REFUND_FACTS,
   /** L'encaissement par carte et ses remboursements (plan M2, lot P1.b) — `card-payment.ts`. */
   ...CARD_PAYMENT_FACTS,
+  /** Le référentiel de la facture libre — `manual-invoicing.ts`. */
+  ...MANUAL_INVOICING_FACTS,
 } as const satisfies JournalFactFamily;

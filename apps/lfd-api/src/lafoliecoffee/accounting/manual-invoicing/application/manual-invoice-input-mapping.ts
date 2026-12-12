@@ -2,7 +2,7 @@ import type {
   IssueManualInvoicePayload,
   ManualAmountPayload,
   ManualLinePayload,
-} from "./issue-manual-invoice.payload.js";
+} from "@lfd/backoffice-contracts";
 
 import type { AccountingActivity } from "../domain/entities/accounting-activity.js";
 import type { ManualInvoiceArticleState } from "../domain/entities/manual-invoice-article.js";
@@ -16,6 +16,12 @@ import type {
 } from "../domain/services/manual-invoice-input.js";
 import { ManualAmount } from "../domain/value-objects/manual-amount.js";
 
+/** Ce que le calcul lit de la saisie — l'émission comme l'aperçu. */
+export type ManualCalculationPayload = Pick<
+  IssueManualInvoicePayload,
+  "entries" | "documentDiscount" | "deliveryCents" | "fees"
+>;
+
 /**
  * **La saisie reçue, traduite pour le calcul** (`plan-facture-libre.md`,
  * § 2.8, § 2.9). Un article choisi sur une ligne donne sa référence (BT-155)
@@ -28,7 +34,7 @@ import { ManualAmount } from "../domain/value-objects/manual-amount.js";
  * @throws {InvalidManualAmountError} une remise nulle ou négative.
  */
 export function manualInvoiceInputOf(
-  payload: IssueManualInvoicePayload,
+  payload: ManualCalculationPayload,
   activity: AccountingActivity,
   articles: readonly ManualInvoiceArticleState[],
 ): ManualInvoiceInput {

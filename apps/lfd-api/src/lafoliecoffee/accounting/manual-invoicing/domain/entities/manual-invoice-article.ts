@@ -5,6 +5,8 @@ import {
 import {
   InvalidManualInvoicingReferenceError,
   ManualInvoiceArticleAlreadyArchivedError,
+  ManualInvoiceArticleArchivedError,
+  ManualInvoiceArticleNotArchivedError,
 } from "../errors/manual-invoicing-reference-errors.js";
 import { ArticleCode } from "../value-objects/article-code.js";
 import { VatRatePercent } from "../value-objects/vat-rate-percent.js";
@@ -28,6 +30,12 @@ export interface ManualInvoiceArticleState {
 
 /** Ce que la comptabilité saisit pour un article. */
 export type ManualInvoiceArticleDraft = Omit<ManualInvoiceArticleState, "archivedAt">;
+
+/** Ce qu'une modification change : tout sauf le code, l'auteur et l'archivage. */
+export type ManualInvoiceArticleRevision = Pick<
+  ManualInvoiceArticleState,
+  "label" | "unitCode" | "defaultUnitPriceMillicents" | "vatRatePercent" | "activityId"
+>;
 
 /**
  * **Un article de la facture libre** (`plan-facture-libre.md`, § 2.8) : un
@@ -60,6 +68,32 @@ export class ManualInvoiceArticle {
       throw new ManualInvoiceArticleAlreadyArchivedError(this.state.code);
     }
     this.state = { ...this.state, archivedAt: at };
+  }
+
+  /**
+   * Change ce que l'article pré-remplit ; son code, référence imprimée des
+   * pièces déjà émises, ne change pas. Les pièces émises ne changent pas.
+   *
+   * @throws {ManualInvoiceArticleArchivedError} un article archivé se restaure d'abord.
+   * @throws {InvalidManualInvoicingReferenceError} une donnée mal formée, nommée.
+   */
+  revise(revision: ManualInvoiceArticleRevision): void {
+    if (this.state.archivedAt !== null) {
+      throw new ManualInvoiceArticleArchivedError(this.state.code);
+    }
+    this.state = validated({ ...this.state, ...revision });
+  }
+
+  /**
+   * Remet l'article à la saisie.
+   *
+   * @throws {ManualInvoiceArticleNotArchivedError}
+   */
+  reinstate(): void {
+    if (this.state.archivedAt === null) {
+      throw new ManualInvoiceArticleNotArchivedError(this.state.code);
+    }
+    this.state = { ...this.state, archivedAt: null };
   }
 
   get id(): string {

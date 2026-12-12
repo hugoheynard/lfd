@@ -5,6 +5,7 @@
  *
  * - `InvoiceById` — le corps entier d'une pièce, ou de plusieurs ;
  * - `InvoiceHeaders` — la tête de plusieurs pièces, par identifiant ;
+ * - `SelectedInvoiceHeaders` — parmi des identifiants, la tête de celles d'une sorte, d'une société, d'une période, d'un payeur ;
  * - `PayerInvoices` — les pièces d'un payeur ∪ celles que l'appelant ajoute ;
  * - `EntityYearInvoices` — la suite des pièces d'une société pour une année ;
  * - `EntityMonthLedger` — les pièces d'une société pour un mois, ventilées par taux ;
@@ -37,6 +38,7 @@ export {
 export { IssuanceReadiness, type IssuanceReadinessQuery } from "./issuance-readiness.js";
 export type { InvoiceHeader, InvoiceRecord, InvoiceReferenceRecord } from "./invoice-record.js";
 export { IssuedCreditNotes } from "./issued-credit-notes.js";
+export { SelectedInvoiceHeaders, type InvoiceHeaderSelection } from "./selected-invoice-headers.js";
 export { IssuerSettings, type IssuerSettingsRecord } from "./issuer-settings.js";
 export { PayerInvoices, type PayerInvoicesQuery } from "./payer-invoices.js";
 export {

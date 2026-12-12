@@ -1,12 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
 import type { Prisma } from "../../../../platform/database/client/client.js";
+import { isUniqueViolation } from "../../../../platform/database/json-columns.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { AccountingActivity } from "../domain/entities/accounting-activity.js";
 import {
   AccountingActivitiesReader,
   AccountingActivityRepository,
 } from "../domain/ports/accounting-activity.repository.js";
+import {
+  AccountingActivityNameTakenError,
+  ActivityAccountAlreadyDatedError,
+} from "../domain/errors/manual-invoicing-reference-errors.js";
 import { VatRatePercent } from "../domain/value-objects/vat-rate-percent.js";
 
 const ACTIVITY_INCLUDE = {
@@ -46,24 +51,57 @@ export class PrismaAccountingActivityRepository extends AccountingActivityReposi
     return row === null ? null : toActivity(row);
   }
 
+  /**
+   * Une course entre deux écrans se tranche en base : le nom unique, la clé
+   * (activité, taux, date d'effet) — traduites dans les refus du domaine.
+   */
   async save(activity: AccountingActivity, by: { readonly staffId: string }): Promise<void> {
     if (activity.isNew) {
-      await this.prisma.accountingActivity.create({
-        data: { id: activity.id, name: activity.name },
-      });
+      await this.refusingDuplicate(
+        () =>
+          this.prisma.accountingActivity.create({
+            data: { id: activity.id, name: activity.name },
+          }),
+        () => new AccountingActivityNameTakenError(activity.name),
+      );
     }
-    if (activity.added.length === 0) {
+    const [first] = activity.added;
+    if (first === undefined) {
       return;
     }
-    await this.prisma.accountingActivityAccount.createMany({
-      data: activity.added.map((version) => ({
-        activityId: activity.id,
-        vatRatePercent: VatRatePercent.of(version.ratePercent).toColumn(),
-        effectiveFrom: dayColumn(version.effectiveFrom),
-        account: version.account,
-        recordedByStaffId: by.staffId,
-      })),
-    });
+    await this.refusingDuplicate(
+      () =>
+        this.prisma.accountingActivityAccount.createMany({
+          data: activity.added.map((version) => ({
+            activityId: activity.id,
+            vatRatePercent: VatRatePercent.of(version.ratePercent).toColumn(),
+            effectiveFrom: dayColumn(version.effectiveFrom),
+            account: version.account,
+            recordedByStaffId: by.staffId,
+          })),
+        }),
+      () =>
+        new ActivityAccountAlreadyDatedError(
+          activity.name,
+          first.ratePercent,
+          first.effectiveFrom,
+          first.account,
+        ),
+    );
+  }
+
+  private async refusingDuplicate(
+    write: () => Promise<unknown>,
+    refusal: () => Error,
+  ): Promise<void> {
+    try {
+      await write();
+    } catch (error: unknown) {
+      if (isUniqueViolation(error)) {
+        throw refusal();
+      }
+      throw error;
+    }
   }
 }
 

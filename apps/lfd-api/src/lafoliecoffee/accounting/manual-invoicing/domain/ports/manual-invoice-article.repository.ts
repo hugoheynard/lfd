@@ -20,3 +20,9 @@ export abstract class ManualInvoiceArticlesReader {
   /** Ceux qui ne sont pas archivés, par code : ce que la saisie propose. */
   abstract active(): Promise<readonly ManualInvoiceArticleState[]>;
 }
+
+/** La liste des articles, pour leur écran — archivés compris sur demande. */
+export abstract class ManualInvoiceArticleList {
+  /** Par code ; `includeArchived` : les archivés aussi. */
+  abstract listed(includeArchived: boolean): Promise<readonly ManualInvoiceArticleState[]>;
+}

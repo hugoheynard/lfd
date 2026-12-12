@@ -1,4 +1,8 @@
-import { BusinessError, DomainError } from "../../../../../platform/shared/errors/app-error.js";
+import {
+  BusinessError,
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../../platform/shared/errors/app-error.js";
 
 /**
  * Les refus du **référentiel de la facture libre** — activités et leurs
@@ -43,6 +47,56 @@ export class ManualInvoiceArticleCodeTakenError extends BusinessError {
     super(
       "accounting.manual_invoice_article.code_taken",
       `Le code article ${code} est déjà pris (un article archivé garde le sien) : choisir un autre code.`,
+    );
+  }
+}
+
+/** Une version de compte datée d'avant aujourd'hui. */
+export class ActivityAccountBackdatedError extends DomainError {
+  constructor(activity: string, effectiveFrom: string, today: string) {
+    super(
+      "accounting.activity.account_backdated",
+      `Le compte de l'activité « ${activity} » ne peut pas prendre effet le ${effectiveFrom} : une version ne s'antidate pas, un mois déjà exporté changerait. Choisir une date à partir d'aujourd'hui (${today}).`,
+    );
+  }
+}
+
+/** Le nom d'activité est déjà pris. */
+export class AccountingActivityNameTakenError extends BusinessError {
+  constructor(name: string) {
+    super(
+      "accounting.activity.name_taken",
+      `Une activité s'appelle déjà « ${name} » : lui ajouter des comptes, ou choisir un autre nom.`,
+    );
+  }
+}
+
+/** L'article n'existe pas. */
+export class ManualInvoiceArticleNotFoundError extends ResourceNotFoundError {
+  constructor(articleId: string) {
+    super(
+      "accounting.manual_invoice_article.not_found",
+      `L'article ${articleId} est introuvable : recharger la liste des articles.`,
+    );
+  }
+}
+
+/** Un article archivé ne se modifie pas. */
+export class ManualInvoiceArticleArchivedError extends BusinessError {
+  constructor(code: string) {
+    super(
+      "accounting.manual_invoice_article.archived",
+      `L'article ${code} est archivé : le restaurer avant de le modifier.`,
+    );
+  }
+}
+
+/** L'article n'est pas archivé : rien à restaurer. */
+export class ManualInvoiceArticleNotArchivedError extends BusinessError {
+  constructor(code: string) {
+    super(
+      "accounting.manual_invoice_article.not_archived",
+      `L'article ${code} est déjà proposé à la saisie : rien à restaurer.`,
     );
   }
 }

@@ -589,8 +589,8 @@ d'un particulier (`one_off_buyer`) avant la première saisie (L4).
 - **Le code d'un ponctuel `own`** s'inscrit au registre sans fait propre
   (`payer.ledger_code_assigned` a pour sujet une société) : le fait
   `invoice.manually_issued` le trace (confirmé par Hugo le 2026-12-12).
-- **Le schéma de la saisie** vit dans l'API (`apps/lfd-api/src/lafoliecoffee/accounting/manual-invoicing/application/issue-manual-invoice.payload.ts`)
-  tant que seul l'API le lit ; il passera aux contrats avec l'écran (L6).
+- **Le schéma de la saisie** vit dans les contrats du back-office
+  (`packages/contracts/backoffice/src/manual-invoices.ts`, depuis L6a).
 - **La date de livraison** (§ 2.6 quater) est au corps v3 (décidé par Hugo le
   2026-12-12 : aucune pièce v3 n'existait) : `deliveryPeriod { start, end }`,
   requis, un seul jour admis ; BT-72 pour un jour, BG-14 (BT-73, BT-74) pour
@@ -641,6 +641,57 @@ d'un particulier (`one_off_buyer`) avant la première saisie (L4).
 - **Un avoir total sur une facture par lien révoque le lien** (§ 2.6 bis) :
   hors L5, le lien n'existe pas encore (L8).
 
+### 2.12 septies Tranché en bâtissant L6a (2026-12-12)
+
+Les routes que l'écran lira (L6b). Toutes sous `/admin/accounting/`, le
+contrôleur n'injecte que les bus.
+
+| Route                                                                         | Droit                  | Rejeu                  | Fait au journal                                              |
+| ----------------------------------------------------------------------------- | ---------------------- | ---------------------- | ------------------------------------------------------------ |
+| `GET activities`, `POST activities`                                           | `company_finance`      | intention              | `accounting_activity.opened`                                 |
+| `POST activities/:activityId/accounts`                                        | `company_finance`      | intention              | `accounting_activity.account_added`                          |
+| `GET manual-invoice-articles?archived=true`, `POST`                           | `manual_invoices`      | intention              | `manual_invoice_article.created`                             |
+| `PUT manual-invoice-articles/:id`, `POST …/:id/archive`, `POST …/:id/restore` | `manual_invoices`      | intention              | `manual_invoice_article.revised` / `.archived` / `.restored` |
+| `GET` / `PUT manual-invoice-settings/:legalEntityId`                          | `company_finance`      | `@Idempotent` (PUT)    | `legal_entity.manual_invoice_settings_changed`               |
+| `POST manual-invoices/preview`                                                | `manual_invoices:read` | `@Idempotent` (calcul) | —                                                            |
+| `GET manual-invoices`, `GET manual-invoices/:invoiceId`                       | `manual_invoices`      | —                      | —                                                            |
+| `GET one-off-buyers?q=&legalEntityId=`                                        | `manual_invoices`      | —                      | —                                                            |
+
+- **Une version de compte ne s'antidate pas** : `AccountingActivity.scheduleAccount(version, today)`
+  refuse une date d'effet antérieure au jour de Paris de l'horloge
+  (`accounting.activity.account_backdated`, 400) ; la même version du même
+  taux le même jour reste refusée (409). `addAccount` reste le geste bas
+  niveau, sans garde de date, pour la relecture et les semis.
+- **Un nom d'activité est unique** (index existant) : 409 nommé. L'identifiant
+  d'une activité ouverte à l'écran est un ULID.
+- **Un article se modifie** (`revise`) sauf son code ; un article archivé se
+  restaure avant d'être modifié ; restaurer un article proposé est refusé.
+- **Les réglages** : des valeurs reposées à l'identique n'écrivent ni ne
+  journalisent rien (d'où `@Idempotent`). Le code « clients divers » saisi à
+  l'écran a la forme d'un code comptable (`C…`, `LedgerCode`,
+  `enteredManualInvoiceSettings`) ; le dépôt, lui, garde la garde de forme de
+  L3 (délais, moyen) — un e2e de L3 y écrit `C-DIVERS`, que la forme refuse.
+- **L'aperçu** prend l'activité, les lignes, les remises et les frais, et
+  `offered` ; il rend le calcul de l'émission (lignes, remises et frais de
+  document tous taux confondus avec leur motif, ventilation, totaux) ou le
+  refus nommé. L'acheteur, l'entité et le moyen ne changent pas les montants :
+  leurs refus restent ceux de l'émission.
+- **La liste** lit les pièces libres dans `manual_invoice`, puis leurs têtes au
+  bloc par une lecture neuve, `SelectedInvoiceHeaders` (parmi des
+  identifiants : sorte, société, période incluse, payeur, avoirs de telles
+  factures), en une requête. Filtres : société, `from`/`to`, `buyerId`
+  (client ou ponctuel), activité. « Reste avoirable » = TTC − Σ TTC des
+  avoirs ; 0 pour une offerte. Le détail ajoute la livraison et le calcul
+  figé ; une pièce de bons ou un avoir répond 404.
+- **La recherche d'acheteur ponctuel** rend les 20 plus récents dont le nom
+  contient le texte. **Réutiliser un ponctuel, c'est reprendre le même
+  acheteur** (décidé par Hugo le 2026-12-12, Q5) : la saisie d'émission
+  accepte `{ kind: "one_off_existing", oneOffBuyerId }` ; le handler relit
+  l'acheteur (404 `one_off_buyer_not_found` s'il est inconnu ou d'une autre
+  entité), émet à son identifiant comme payeur, ne crée rien et garde son
+  choix comptable et son code — un client qui revient ne prend jamais un
+  code homonyme.
+
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
 - **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`
@@ -680,17 +731,18 @@ Découpage du 2026-12-11 (v5, biens seulement). Un lot à la fois, chacun
 vérifié (tests ciblés, portes, typechecks) et commité avant le suivant. Les
 anciens lots F0 à F6 y sont redistribués.
 
-| Lot   | Contenu                                                                                                                                                                                                                                                                                                                                                                                      | Dépend de |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| L1 ✅ | **Bâti le 2026-12-11.** **Le bloc `invoicing` émet une facture sans bon.** `Invoice.issueStandalone` (ni BT-13 ni garde des bons, § 2.12) ; le **corps v3** : groupes et sous-totaux, remise de ligne en montant (BG-27 + motif), motifs des remises et frais de document ; le contrôle `BT-131` dans `facturx-arithmetic.ts` ; fixtures v3 ; les pièces v2 se rendent toujours en v2        | —         |
-| L2    | **Le calcul de la facture libre**, pur, dans l'application : lignes, groupes, remises en % ou montant aux trois niveaux, livraison au prorata, frais à taux choisi ou au prorata, refus nommés (`ManualAmount`) ; il rend la demande que L1 émet ; tests de tous les arrondis                                                                                                                | L1        |
-| L3    | **Les tables**, migrations additives : `manual_invoice_article`, `accounting_activity` et ses comptes datés (première ligne « BTOB - ventes PF »), `manual_invoice` (pièce → activité), `one_off_buyer`, `invoice.buyer_kind`, `payer_ledger_account.siren` nullable pour un ponctuel, réglages de l'entité ; recensement des lecteurs qui joignent `company` sur `payer_company_id` (ex-F0) | L2        |
-| L4    | **L'émission par le staff** : handler par intention, entité choisie, acheteur client ou ponctuel (clients divers ou code à lui), virement / au compte au virement / offerte ; route ; **l'export VE3 par activité** et pour les ponctuels ; e2e                                                                                                                                              | L3        |
-| L5 ✅ | **Bâti le 2026-12-12.** **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                       | L4        |
-| L6    | **Le back-office** : articles et activités (Finance), saisie avec aperçu, liste, réglages de l'entité, e-mail « votre facture »                                                                                                                                                                                                                                                              | L4        |
-| L7    | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                 | L4        |
-| L8    | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                  | L4, Q1    |
-| L9    | **Le devis libre**                                                                                                                                                                                                                                                                                                                                                                           | L4        |
+| Lot    | Contenu                                                                                                                                                                                                                                                                                                                                                                                      | Dépend de |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| L1 ✅  | **Bâti le 2026-12-11.** **Le bloc `invoicing` émet une facture sans bon.** `Invoice.issueStandalone` (ni BT-13 ni garde des bons, § 2.12) ; le **corps v3** : groupes et sous-totaux, remise de ligne en montant (BG-27 + motif), motifs des remises et frais de document ; le contrôle `BT-131` dans `facturx-arithmetic.ts` ; fixtures v3 ; les pièces v2 se rendent toujours en v2        | —         |
+| L2     | **Le calcul de la facture libre**, pur, dans l'application : lignes, groupes, remises en % ou montant aux trois niveaux, livraison au prorata, frais à taux choisi ou au prorata, refus nommés (`ManualAmount`) ; il rend la demande que L1 émet ; tests de tous les arrondis                                                                                                                | L1        |
+| L3     | **Les tables**, migrations additives : `manual_invoice_article`, `accounting_activity` et ses comptes datés (première ligne « BTOB - ventes PF »), `manual_invoice` (pièce → activité), `one_off_buyer`, `invoice.buyer_kind`, `payer_ledger_account.siren` nullable pour un ponctuel, réglages de l'entité ; recensement des lecteurs qui joignent `company` sur `payer_company_id` (ex-F0) | L2        |
+| L4     | **L'émission par le staff** : handler par intention, entité choisie, acheteur client ou ponctuel (clients divers ou code à lui), virement / au compte au virement / offerte ; route ; **l'export VE3 par activité** et pour les ponctuels ; e2e                                                                                                                                              | L3        |
+| L5 ✅  | **Bâti le 2026-12-12.** **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                       | L4        |
+| L6a ✅ | **Bâti le 2026-12-12.** **Les routes de l'écran** (§ 2.12 septies) : contrats de la saisie et des vues dans `@lfd/backoffice-contracts`, activités et comptes datés (Finance), articles, réglages de l'entité, aperçu, liste et détail des factures libres, recherche d'acheteur ponctuel ; e2e                                                                                              | L4        |
+| L6b    | **Le back-office** : les écrans de L6a — articles et activités (Finance), saisie avec aperçu, liste, réglages de l'entité — et l'e-mail « votre facture »                                                                                                                                                                                                                                    | L6a       |
+| L7     | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                 | L4        |
+| L8     | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                  | L4, Q1    |
+| L9     | **Le devis libre**                                                                                                                                                                                                                                                                                                                                                                           | L4        |
 
 ## 4. Hors plan, nommé
 
@@ -703,13 +755,13 @@ anciens lots F0 à F6 y sont redistribués.
 
 ## 5. Questions
 
-| #   | Question                                                                                                                                  | Qui     | Défaut du plan           |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------ |
-| Q1  | Code Factur-X d'une facture **à payer** par carte                                                                                         | cabinet | `48`, sans prépaiement   |
-| Q2  | ~~Factur-X ou PDF simple pour un particulier~~ — tranché le 2026-12-11 : Factur-X pour toutes les pièces                                  | Hugo    | —                        |
-| Q3  | Une facture offerte à 0 € : utile, ou un simple bon suffit ?                                                                              | Hugo    | facture à 0 €            |
-| Q4  | ~~Échéance par défaut~~ — tranché le 2026-12-02 : réglage par entité (§ 2.6 ter)                                                          | Hugo    | —                        |
-| Q5  | Un acheteur ponctuel qui revient : proposer de le créer comme client ?                                                                    | Hugo    | non, saisi à chaque fois |
-| Q6  | ~~Une activité, une application ?~~ — tranché le 2026-12-11 : des comptes de produit dans l'application (§ 2.8)                           | Hugo    | —                        |
-| Q7  | Bloque les prestations (pas la facture libre de biens) : l'entité a-t-elle opté pour la TVA sur les débits ? Sinon, TVA en attente au VE3 | cabinet | biens seulement d'ici là |
-| Q8  | Le code du compte « clients divers »                                                                                                      | Necoh   | à recevoir               |
+| #   | Question                                                                                                                                                 | Qui     | Défaut du plan           |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------ |
+| Q1  | Code Factur-X d'une facture **à payer** par carte                                                                                                        | cabinet | `48`, sans prépaiement   |
+| Q2  | ~~Factur-X ou PDF simple pour un particulier~~ — tranché le 2026-12-11 : Factur-X pour toutes les pièces                                                 | Hugo    | —                        |
+| Q3  | Une facture offerte à 0 € : utile, ou un simple bon suffit ?                                                                                             | Hugo    | facture à 0 €            |
+| Q4  | ~~Échéance par défaut~~ — tranché le 2026-12-02 : réglage par entité (§ 2.6 ter)                                                                         | Hugo    | —                        |
+| Q5  | ~~Un acheteur ponctuel qui revient~~ — tranché le 2026-12-12 : on reprend le même acheteur (§ 2.12 septies) , son rattachement à un compte client est L7 | Hugo    | —                        |
+| Q6  | ~~Une activité, une application ?~~ — tranché le 2026-12-11 : des comptes de produit dans l'application (§ 2.8)                                          | Hugo    | —                        |
+| Q7  | Bloque les prestations (pas la facture libre de biens) : l'entité a-t-elle opté pour la TVA sur les débits ? Sinon, TVA en attente au VE3                | cabinet | biens seulement d'ici là |
+| Q8  | Le code du compte « clients divers »                                                                                                                     | Necoh   | à recevoir               |

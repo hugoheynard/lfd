@@ -41,7 +41,10 @@ import {
 } from "../../../domain/ports/manual-invoice-activities.js";
 import { ManualInvoiceArticlesReader } from "../../../domain/ports/manual-invoice-article.repository.js";
 import { ManualInvoiceSettingsReader } from "../../../domain/ports/manual-invoice-settings.repository.js";
-import { OneOffBuyerRepository } from "../../../domain/ports/one-off-buyer.repository.js";
+import {
+  OneOffBuyerRepository,
+  OneOffBuyersReader,
+} from "../../../domain/ports/one-off-buyer.repository.js";
 import {
   defaultManualInvoiceSettings,
   type ManualInvoiceSettings,
@@ -133,6 +136,16 @@ export class MemoryOneOffs extends OneOffBuyerRepository {
   }
 }
 
+/** Les ponctuels, relus dans ce que la création a écrit. */
+class CreatedOneOffs extends OneOffBuyersReader {
+  constructor(private readonly memory: MemoryOneOffs) {
+    super();
+  }
+  byIds(ids: readonly string[]): Promise<readonly OneOffBuyerState[]> {
+    return Promise.resolve(this.memory.created.filter((buyer) => ids.includes(buyer.id)));
+  }
+}
+
 export class MemoryRegister extends LedgerCodeRegisterRepository {
   readonly stored: LedgerAccount[] = [];
   loadForUpdate(): Promise<LedgerCodeRegister> {
@@ -210,7 +223,7 @@ export function manualWorld() {
     new Articles(),
     settings,
     new Names(),
-    new ManualInvoiceBuyers(new Companies(), oneOffs, register, ids),
+    new ManualInvoiceBuyers(new Companies(), oneOffs, new CreatedOneOffs(oneOffs), register, ids),
     new ManualInvoiceTerms(means, new Creditors()),
     recorder,
     events,

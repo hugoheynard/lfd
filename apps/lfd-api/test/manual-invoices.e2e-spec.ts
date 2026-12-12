@@ -209,6 +209,35 @@ describe("POST /admin/accounting/manual-invoices — la facture libre", () => {
     ).resolves.toMatchObject({ code: "CTRAITEURMARTIN", payerKind: "one_off", siren: "732829320" });
   });
 
+  it("reprend un pro ponctuel déjà saisi : deux pièces au même payeur, un seul code, un compte au VE3", async () => {
+    const entityId = await setUpEntity(staff);
+    const first = await issue(body(entityId, { buyer: { kind: "one_off", buyer: PRO } }));
+    const buyerId = (await issued(first.id)).payerCompanyId;
+
+    const second = await issue(
+      body(entityId, { buyer: { kind: "one_off_existing", oneOffBuyerId: buyerId } }),
+    );
+
+    expect((await issued(second.id)).payerCompanyId).toBe(buyerId);
+    await expect(ctx.prisma.oneOffBuyer.count()).resolves.toBe(1);
+    await expect(ctx.prisma.payerLedgerAccount.count()).resolves.toBe(1);
+    const month = (await issued(second.id)).issuedOn.toISOString().slice(0, 7);
+    const response = await staff().get(EXPORT).query({ entity: entityId, month }).expect(200);
+    const codes = new Set(response.text.match(/"CTRAITEURMARTIN[^"]*"/gu));
+    expect([...codes]).toEqual(['"CTRAITEURMARTIN"']);
+  });
+
+  it("refuse de reprendre un ponctuel inconnu (404)", async () => {
+    const entityId = await setUpEntity(staff);
+
+    const refusal = await issue(
+      body(entityId, { buyer: { kind: "one_off_existing", oneOffBuyerId: "inconnu" } }),
+      404,
+    );
+
+    expect(refusal.code).toBe("accounting.manual_invoice.one_off_buyer_not_found");
+  });
+
   it("émet à un particulier « clients divers », sans SIREN ni code à lui", async () => {
     const entityId = await setUpEntity(staff);
     await sundryCode(entityId);

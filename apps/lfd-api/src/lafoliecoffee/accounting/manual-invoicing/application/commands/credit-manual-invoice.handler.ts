@@ -23,7 +23,7 @@ import {
   ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
 } from "../../domain/ports/manual-invoice-activities.js";
-import type { CreditManualInvoicePayload } from "../credit-manual-invoice.payload.js";
+import type { CreditManualInvoicePayload } from "@lfd/backoffice-contracts";
 import { manualCreditRefusal } from "../manual-credit-refusals.js";
 import { CreditManualInvoiceCommand } from "./credit-manual-invoice.command.js";
 

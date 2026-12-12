@@ -1,4 +1,4 @@
-import type { IssueManualInvoicePayload } from "../issue-manual-invoice.payload.js";
+import type { IssueManualInvoicePayload } from "@lfd/backoffice-contracts";
 
 /**
  * Émettre une facture libre. Rend l'identifiant de la facture.

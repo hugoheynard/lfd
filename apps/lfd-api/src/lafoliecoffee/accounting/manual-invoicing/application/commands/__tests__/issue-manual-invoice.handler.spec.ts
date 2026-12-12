@@ -6,12 +6,10 @@ import {
   OfferedInvoiceAdjustmentError,
   OnAccountDirectDebitPayerError,
   OnAccountWithoutCompanyError,
+  OneOffBuyerNotFoundError,
   SundryCustomersCodeMissingError,
 } from "../../../domain/errors/manual-invoice-issuance-errors.js";
-import type {
-  IssueManualInvoicePayload,
-  OneOffBuyerPayload,
-} from "../../issue-manual-invoice.payload.js";
+import type { IssueManualInvoicePayload, OneOffBuyerPayload } from "@lfd/backoffice-contracts";
 import { IssueManualInvoiceCommand } from "../issue-manual-invoice.command.js";
 import {
   ARTICLE,
@@ -155,6 +153,37 @@ describe("IssueManualInvoiceHandler", () => {
     const state = w.invoices.inserted[0]?.toState();
     expect(state?.buyerKind).toBe("one_off_business");
     expect(state?.buyer).toMatchObject({ companyId: created?.id, siren: "732829320" });
+  });
+
+  it("reprend un ponctuel déjà saisi : le même payeur, le même code, rien de créé", async () => {
+    const w = manualWorld();
+    await w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: PRO } })));
+    const oneOffBuyerId = w.oneOffs.created[0]?.id ?? "";
+
+    await w.handler.execute(
+      command(payload({ buyer: { kind: "one_off_existing", oneOffBuyerId } })),
+    );
+
+    expect(w.oneOffs.created).toHaveLength(1);
+    expect(w.register.stored).toHaveLength(1);
+    const payers = w.invoices.inserted.map((invoice) => invoice.toState().buyer.companyId);
+    expect(payers).toEqual([oneOffBuyerId, oneOffBuyerId]);
+    expect(w.invoices.inserted[1]?.toState().buyerKind).toBe("one_off_business");
+  });
+
+  it("refuse de reprendre un ponctuel inconnu, ou saisi pour une autre société", async () => {
+    const w = manualWorld();
+    await w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: PRO } })));
+    const created = w.oneOffs.created[0];
+    if (created === undefined) throw new Error("test : ponctuel non créé");
+    w.oneOffs.created.push({ ...created, id: "oob_autre", legalEntityId: "le_autre" });
+
+    for (const oneOffBuyerId of ["inconnu", "oob_autre"]) {
+      await expect(
+        w.handler.execute(command(payload({ buyer: { kind: "one_off_existing", oneOffBuyerId } }))),
+      ).rejects.toThrow(OneOffBuyerNotFoundError);
+    }
+    expect(w.invoices.inserted).toHaveLength(1);
   });
 
   it("émet à un particulier « clients divers » sans SIREN, son pays en fin d'adresse", async () => {

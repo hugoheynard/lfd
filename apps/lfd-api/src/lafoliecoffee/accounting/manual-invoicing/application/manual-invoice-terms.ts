@@ -18,7 +18,7 @@ import {
 } from "../domain/errors/manual-invoice-issuance-errors.js";
 import { assertCalendarDay } from "../domain/value-objects/calendar-day.js";
 import type { ManualInvoiceSettings } from "../domain/value-objects/manual-invoice-settings.js";
-import type { ManualPaymentPayload } from "./issue-manual-invoice.payload.js";
+import type { ManualPaymentPayload } from "@lfd/backoffice-contracts";
 import type { ResolvedManualBuyer } from "./manual-invoice-buyers.js";
 
 /** L'échéance, le moyen et « rien à payer » que la facture fige. */

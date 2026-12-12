@@ -25,7 +25,7 @@ import { calculateManualInvoice } from "../../domain/services/manual-invoice-cal
 import type { ManualInvoiceBody } from "../../domain/services/manual-invoice-input.js";
 import { offeredManualInvoice } from "../../domain/services/offered-manual-invoice.js";
 import { assertCalendarDay } from "../../domain/value-objects/calendar-day.js";
-import type { IssueManualInvoicePayload } from "../issue-manual-invoice.payload.js";
+import type { IssueManualInvoicePayload } from "@lfd/backoffice-contracts";
 import { ManualInvoiceBuyers } from "../manual-invoice-buyers.js";
 import { manualInvoiceInputOf } from "../manual-invoice-input-mapping.js";
 import { ManualInvoiceTerms } from "../manual-invoice-terms.js";

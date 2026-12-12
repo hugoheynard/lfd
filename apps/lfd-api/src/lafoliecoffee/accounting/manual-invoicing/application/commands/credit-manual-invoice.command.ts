@@ -1,4 +1,4 @@
-import type { CreditManualInvoicePayload } from "../credit-manual-invoice.payload.js";
+import type { CreditManualInvoicePayload } from "@lfd/backoffice-contracts";
 
 /**
  * Émettre l'avoir d'une facture libre. Rend l'identifiant de l'avoir.

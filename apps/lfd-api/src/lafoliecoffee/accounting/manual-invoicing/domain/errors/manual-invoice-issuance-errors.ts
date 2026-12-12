@@ -119,3 +119,23 @@ export class ManualInvoiceDueBeforeIssueError extends DomainError {
     );
   }
 }
+
+/** La pièce demandée n'est pas une facture libre (inconnue, de bons, ou un avoir). */
+export class ManualInvoiceNotFoundError extends ResourceNotFoundError {
+  constructor(invoiceId: string) {
+    super(
+      "accounting.manual_invoice.not_found",
+      `La facture libre ${invoiceId} est introuvable : la rechercher dans la liste des factures libres (une facture de bons se lit dans la liste des factures).`,
+    );
+  }
+}
+
+/** L'acheteur ponctuel repris n'existe pas, ou a été saisi pour une autre société. */
+export class OneOffBuyerNotFoundError extends ResourceNotFoundError {
+  constructor(oneOffBuyerId: string) {
+    super(
+      "accounting.manual_invoice.one_off_buyer_not_found",
+      `L'acheteur ponctuel ${oneOffBuyerId} est introuvable pour cette entité émettrice : le rechercher à nouveau, ou le saisir sur place.`,
+    );
+  }
+}

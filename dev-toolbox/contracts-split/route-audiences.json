@@ -31,5 +31,13 @@
   "packages/contracts/shared/src/product-audience.ts": {
     "audiences": ["shop", "backoffice"],
     "route": "POST /shop/audience (la boutique) et GET /admin/product-audience (l'équipe)"
+  },
+  "packages/contracts/backoffice/src/manual-invoices.ts": {
+    "audiences": ["backoffice"],
+    "route": "/admin/accounting/manual-invoices et /admin/accounting/one-off-buyers — la facture libre ; l'écran du back-office viendra"
+  },
+  "packages/contracts/backoffice/src/manual-invoicing-references.ts": {
+    "audiences": ["backoffice"],
+    "route": "/admin/accounting/activities, /manual-invoice-articles, /manual-invoice-settings — le référentiel de la facture libre ; l'écran du back-office viendra"
   }
 }

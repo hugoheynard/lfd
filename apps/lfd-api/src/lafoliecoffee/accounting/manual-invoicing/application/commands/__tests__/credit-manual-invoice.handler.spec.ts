@@ -7,8 +7,10 @@ import {
   ManualInvoiceToCreditNotFoundError,
   OfferedManualInvoiceCreditError,
 } from "../../../domain/errors/manual-credit-note-errors.js";
-import type { CreditManualInvoicePayload } from "../../credit-manual-invoice.payload.js";
-import type { IssueManualInvoicePayload } from "../../issue-manual-invoice.payload.js";
+import type {
+  CreditManualInvoicePayload,
+  IssueManualInvoicePayload,
+} from "@lfd/backoffice-contracts";
 import { CreditManualInvoiceCommand } from "../credit-manual-invoice.command.js";
 import { IssueManualInvoiceCommand } from "../issue-manual-invoice.command.js";
 import { ENTITY, EVENTS_ACTIVITY, NOW, TODAY, manualWorld } from "./manual-invoice-doubles.js";

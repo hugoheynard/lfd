@@ -4,7 +4,9 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import {
   ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
+  ManualInvoicePieces,
   type ManualInvoiceActivity,
+  type ManualInvoicePiece,
 } from "../domain/ports/manual-invoice-activities.js";
 
 @Injectable()
@@ -39,5 +41,20 @@ export class PrismaManualInvoiceActivitiesReader extends ManualInvoiceActivities
       select: { invoiceId: true, activityId: true },
     });
     return new Map(rows.map((row) => [row.invoiceId, row.activityId]));
+  }
+}
+
+@Injectable()
+export class PrismaManualInvoicePieces extends ManualInvoicePieces {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async pieces(activityId?: string): Promise<readonly ManualInvoicePiece[]> {
+    return this.prisma.manualInvoice.findMany({
+      where: activityId === undefined ? {} : { activityId },
+      select: { invoiceId: true, activityId: true },
+      orderBy: { createdAt: "desc" },
+    });
   }
 }
