@@ -1,0 +1,89 @@
+<div class="mie-stack">
+  @for (item of ranked(); track keyOf(item.entry)) {
+    @if (item.entry.kind === 'line') {
+      <fold-card>
+        <app-manual-invoice-line
+          [line]="item.entry.line"
+          [name]="lineName(item.firstRank)"
+          [articles]="articles()"
+          [rates]="rates()"
+          (lineChange)="setLine(item.index, $event)"
+          (removed)="removeEntry(item.index)"
+        />
+      </fold-card>
+    } @else {
+      @let group = item.entry.group;
+      <fold-card>
+        <fold-element-title variant="title" title="Groupe" [subtitle]="group.heading">
+          <button
+            titleAction
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="danger"
+            icon="bin"
+            (click)="removeEntry(item.index)"
+          >
+            Retirer le groupe
+          </button>
+        </fold-element-title>
+        <div class="mie-group">
+          <div class="mie-row">
+            <fold-input
+              label="Intitulé du groupe"
+              required
+              [value]="group.heading"
+              (valueChange)="setHeading(item.index, group, $event)"
+            />
+            <fold-listbox
+              label="Remise du groupe"
+              [options]="discountKinds"
+              [value]="group.discount.kind"
+              (selectionChange)="setGroupDiscountKind(item.index, group, $event)"
+            />
+            @if (group.discount.kind !== 'none') {
+              <fold-input
+                [label]="group.discount.kind === 'percent' ? 'Remise (%)' : 'Remise (€ HT)'"
+                required
+                [value]="group.discount.value"
+                (valueChange)="setGroupDiscountValue(item.index, group, $event)"
+              />
+            }
+          </div>
+          @for (line of group.lines; track line.key; let at = $index) {
+            <div class="mie-line">
+              <app-manual-invoice-line
+                [line]="line"
+                [name]="lineName(item.firstRank + at)"
+                [articles]="articles()"
+                [rates]="rates()"
+                (lineChange)="setGroupLine(item.index, group, at, $event)"
+                (removed)="removeGroupLine(item.index, group, at)"
+              />
+            </div>
+          }
+          <div class="mie-actions">
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              icon="plus"
+              (click)="addGroupLine(item.index, group)"
+            >
+              Ligne dans le groupe
+            </button>
+          </div>
+        </div>
+      </fold-card>
+    }
+  }
+
+  <div class="mie-actions">
+    <button foldButton emphasis="outline" icon="plus" data-add-line (click)="addLine()">
+      Ajouter une ligne
+    </button>
+    <button foldButton emphasis="outline" icon="plus" data-add-group (click)="addGroup()">
+      Ajouter un groupe
+    </button>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+.mie-stack,
+.mie-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.mie-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--fold-space-sm);
+  align-items: start;
+}
+
+.mie-line {
+  padding-top: var(--fold-space-md);
+  border-top: 1px solid var(--fold-color-border);
+}
+
+.mie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

@@ -1,0 +1,16 @@
+.mil-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--fold-space-sm);
+  align-items: start;
+}
+
+.mil-wide {
+  grid-column: 1 / -1;
+}
+
+.mil-remove {
+  display: flex;
+  justify-content: flex-end;
+  align-self: end;
+}

@@ -13,13 +13,18 @@ import { anyPermissionGuard, permissionGuard } from '../auth/permission.guard';
  * les liens de paiement, qui ne lisent que des contrôleurs Finance seuls ;
  * `b2b_accounting:read` sur le récap et la fiche d'une facture, dont les
  * routes sont partagées avec La Folie Coffee ;
- * `pay_link_test:read` en plus sur l'essai. Les anciennes adresses redirigent
+ * `pay_link_test:read` en plus sur l'essai ; `manual_invoices` sur les factures
+ * libres et leurs articles (`plan-facture-libre.md`, § 2.12 septies), plus
+ * `company_finance:read` là où l'écran lit les entités ou les activités. Les
+ * anciennes adresses redirigent
  * (`legacy-finance.redirect.ts`).
  */
 export const financeRoutes: Routes = [
   {
     path: 'finance',
-    canActivate: [anyPermissionGuard('company_finance:read', 'b2b_accounting:read')],
+    canActivate: [
+      anyPermissionGuard('company_finance:read', 'b2b_accounting:read', 'manual_invoices:read'),
+    ],
     title: 'Comptabilité — LFC B2B admin',
     loadComponent: () => import('./finance-page/finance-page').then((m) => m.FinancePage),
     children: [
@@ -80,6 +85,57 @@ export const financeRoutes: Routes = [
         loadComponent: () =>
           import('../comptabilite/facture-emise/facture-emise-page').then(
             (m) => m.FactureEmisePage,
+          ),
+      },
+      {
+        path: 'factures-libres',
+        canActivate: [permissionGuard('manual_invoices:read')],
+        title: 'Factures libres — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/manual-invoices-page/manual-invoices-page').then(
+            (m) => m.ManualInvoicesPage,
+          ),
+      },
+      {
+        // Avant `:id`. La saisie lit les entités et les activités (`company_finance`).
+        path: 'factures-libres/nouvelle',
+        canActivate: [
+          permissionGuard('manual_invoices:write'),
+          permissionGuard('company_finance:read'),
+        ],
+        title: 'Nouvelle facture libre — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/new-manual-invoice-page/new-manual-invoice-page').then(
+            (m) => m.NewManualInvoicePage,
+          ),
+      },
+      {
+        path: 'factures-libres/:id',
+        canActivate: [permissionGuard('manual_invoices:read')],
+        title: 'Facture libre — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/manual-invoice-page/manual-invoice-page').then(
+            (m) => m.ManualInvoicePage,
+          ),
+      },
+      {
+        // Les articles nomment leur activité (`company_finance`).
+        path: 'articles',
+        canActivate: [
+          permissionGuard('manual_invoices:read'),
+          permissionGuard('company_finance:read'),
+        ],
+        title: 'Articles — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/articles-page/articles-page').then((m) => m.ArticlesPage),
+      },
+      {
+        path: 'activites',
+        canActivate: [permissionGuard('company_finance:read')],
+        title: 'Activités — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/activities-page/activities-page').then(
+            (m) => m.ActivitiesPage,
           ),
       },
       {

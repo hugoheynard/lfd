@@ -1,0 +1,70 @@
+<fold-page-layout title="Activités" separator>
+  <p description>
+    Le découpage comptable des ventes&nbsp;: chaque activité a ses comptes de produit par taux. Un
+    changement de compte ajoute une version datée&nbsp;; l'export prend celle en vigueur au jour
+    d'émission de la pièce.
+  </p>
+
+  @if (canWrite() && !loading() && loadError() === null) {
+    <button pageActions foldButton icon="plus" data-activity-new (click)="openActivity()">
+      Nouvelle activité
+    </button>
+  }
+
+  @if (loading()) {
+    <fold-loading message="Lecture des activités…" />
+  } @else if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire les activités" [subtitle]="message">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (activities().length === 0) {
+    <fold-empty-state
+      title="Aucune activité"
+      subtitle="Une activité range les ventes sous ses propres comptes de produit."
+    >
+      <fold-icon empty-icon name="list" />
+    </fold-empty-state>
+  } @else {
+    <div class="acp-stack">
+      @for (activity of activities(); track activity.id) {
+        <fold-card>
+          <fold-element-title
+            variant="title"
+            [title]="activity.name"
+            [subtitle]="
+              activity.accounts.length === 0
+                ? 'Aucun compte : elle ne peut pas encore facturer'
+                : ''
+            "
+          >
+            @if (canWrite()) {
+              <button
+                titleAction
+                foldButton
+                size="sm"
+                emphasis="outline"
+                icon="plus"
+                (click)="addAccount(activity)"
+              >
+                Ajouter une version
+              </button>
+            }
+          </fold-element-title>
+          @if (activity.accounts.length > 0) {
+            <fold-data-table
+              [caption]="'Comptes de ' + activity.name"
+              narrowLayout="cards"
+              [columns]="columns"
+              [rows]="activity.accounts"
+              [rowKey]="rowKey"
+            >
+              <ng-template foldCell="rate" let-row>{{ rate(row.ratePercent) }}</ng-template>
+              <ng-template foldCell="account" let-row>{{ row.account }}</ng-template>
+              <ng-template foldCell="from" let-row>{{ day(row.effectiveFrom) }}</ng-template>
+            </fold-data-table>
+          }
+        </fold-card>
+      }
+    </div>
+  }
+</fold-page-layout>

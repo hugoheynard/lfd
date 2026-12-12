@@ -1,0 +1,113 @@
+<fold-page-layout title="Factures libres" separator>
+  <p description>
+    Les factures saisies à la main, hors bons de commande, et leurs avoirs. Une facture émise ne se
+    retire pas&nbsp;: un avoir la corrige.
+  </p>
+
+  @if (canIssue()) {
+    <a pageActions foldButton icon="plus" routerLink="/finance/factures-libres/nouvelle">
+      Nouvelle facture libre
+    </a>
+  }
+
+  <div class="mis-stack">
+    <fold-card>
+      <div class="mis-filters">
+        @if (canFinance()) {
+          <fold-listbox
+            label="Entité"
+            placeholder="Toutes"
+            allowClear
+            [options]="entityOptions()"
+            [(value)]="legalEntityId"
+          />
+          <fold-listbox
+            label="Activité"
+            placeholder="Toutes"
+            allowClear
+            [options]="activityOptions()"
+            [(value)]="activityId"
+          />
+        }
+        <fold-date label="Émises à partir du" [(value)]="from" />
+        <fold-date label="Jusqu'au" [(value)]="to" />
+        <fold-combobox
+          label="Acheteur"
+          placeholder="Nom d'un client ou d'un acheteur ponctuel"
+          filter="none"
+          emptyText="Aucun acheteur ne correspond."
+          [loading]="searchingBuyers()"
+          [options]="buyerOptions()"
+          [(value)]="buyerId"
+          (searchChange)="searchBuyers($event)"
+        />
+      </div>
+      @if (filtersError(); as message) {
+        <fold-callout appearance="inset" variant="alert">{{ message }}</fold-callout>
+      }
+    </fold-card>
+
+    @if (loading()) {
+      <fold-loading message="Lecture des factures libres…" />
+    } @else if (loadError(); as message) {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de lire les factures libres"
+        [subtitle]="message"
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else if (rows().length === 0) {
+      @if (filtered()) {
+        <fold-empty-state
+          title="Aucune facture libre pour ces filtres"
+          subtitle="Élargissez la période ou retirez un filtre."
+        >
+          <fold-icon empty-icon name="receipt" />
+          <button foldButton emphasis="outline" (click)="clearFilters()">
+            Retirer les filtres
+          </button>
+        </fold-empty-state>
+      } @else {
+        <fold-empty-state
+          title="Aucune facture libre"
+          subtitle="Une facture libre se saisit à la main : l'entité, l'acheteur, les lignes et le moyen choisis."
+        >
+          <fold-icon empty-icon name="receipt" />
+        </fold-empty-state>
+      }
+    } @else {
+      <fold-card>
+        <fold-data-table
+          caption="Factures libres"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldCell="number" let-row>
+            <a [routerLink]="['/finance/factures-libres', row.id]">{{ row.number }}</a>
+          </ng-template>
+          <ng-template foldCell="issuedOn" let-row>{{ day(row.issuedOn) }}</ng-template>
+          <ng-template foldCell="buyer" let-row>
+            <span class="mis-cell">
+              <span>{{ row.buyerName }}</span>
+              <span class="mis-muted">{{ kindLabel(row) }}</span>
+            </span>
+          </ng-template>
+          <ng-template foldCell="activity" let-row>{{
+            row.activity.name ?? row.activity.id
+          }}</ng-template>
+          <ng-template foldCell="total" let-row>
+            {{ row.nothingDue ? 'Offerte' : euros(row.totalTtcCents) }}
+          </ng-template>
+          <ng-template foldCell="credits" let-row>{{ creditsOf(row) }}</ng-template>
+          <ng-template foldCell="remaining" let-row>{{
+            euros(row.remainingCreditableCents)
+          }}</ng-template>
+        </fold-data-table>
+      </fold-card>
+    }
+  </div>
+</fold-page-layout>

@@ -65,6 +65,7 @@ function guardsOf(route: Route | undefined): readonly (readonly StaffPermission[
 const FINANCE_ONLY = [
   'tableau-de-bord',
   'entites-juridiques',
+  'activites',
   'codes-comptables',
   'chorus-pro',
   'liens-de-paiement',
@@ -93,6 +94,13 @@ describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
     ]);
   });
 
+  it('manual_invoices seul : les factures libres, sans les articles qui nomment leur activité', () => {
+    expect(finance(['manual_invoices:read'])).toEqual({
+      views: ['factures-libres'],
+      entry: '/finance/factures-libres',
+    });
+  });
+
   it("aucun : pas d'espace Finance, même avec l'Admin, qui a le sien", () => {
     expect(finance([]).entry).toBeNull();
   });
@@ -104,6 +112,7 @@ describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
   const alone: readonly (readonly StaffPermission[])[] = [
     ['company_finance:read'],
     ['b2b_accounting:read'],
+    ['manual_invoices:read'],
   ];
   for (const granted of alone) {
     it(`${granted.join(', ')} seul ne voit aucune vue dont la route lui serait fermée`, () => {

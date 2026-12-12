@@ -1,0 +1,100 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Factures libres"
+    routerLink="/finance/factures-libres"
+  />
+
+  @if (invoice() !== null && canDownload()) {
+    <button
+      pageActions
+      foldButton
+      icon="download"
+      data-manual-invoice-pdf
+      [loading]="downloading()"
+      (click)="download()"
+    >
+      Télécharger le PDF
+    </button>
+  }
+  @if (canCredit()) {
+    <button pageActions foldButton emphasis="outline" data-manual-invoice-credit (click)="credit()">
+      Émettre un avoir
+    </button>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture de la facture…" />
+    }
+    @case ('not-found') {
+      <fold-empty-state
+        tone="alert"
+        title="Facture libre introuvable"
+        subtitle="Aucune facture libre ne porte cet identifiant. Rouvrez-la depuis la liste."
+      />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de lire la facture">
+        <button foldButton (click)="load(id())">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      @if (invoice(); as bill) {
+        <div class="mip-stack">
+          <fold-card>
+            <fold-element-title variant="title" title="La facture" />
+            <fold-field-list>
+              <fold-field label="Entité">{{
+                bill.legalEntity.name ?? bill.legalEntity.id
+              }}</fold-field>
+              <fold-field label="Acheteur">
+                {{ bill.buyerName }} · {{ buyerKinds[bill.buyerKind] }}
+              </fold-field>
+              <fold-field label="Activité">{{ bill.activity.name ?? bill.activity.id }}</fold-field>
+              <fold-field label="Émise le">{{ day(bill.issuedOn) }}</fold-field>
+              <fold-field label="Échéance">
+                {{ bill.dueOn === null ? 'Rien à payer' : day(bill.dueOn) }}
+              </fold-field>
+              @if (bill.deliveryPeriod !== null) {
+                <fold-field label="Livraison">{{ deliveryLabel(bill) }}</fold-field>
+              }
+              <fold-field label="Total TTC">{{ euros(bill.totalTtcCents) }}</fold-field>
+              <fold-field label="Reste avoirable">{{
+                euros(bill.remainingCreditableCents)
+              }}</fold-field>
+            </fold-field-list>
+          </fold-card>
+
+          <fold-card>
+            <fold-element-title variant="title" title="Le calcul" subtitle="Figé à l'émission" />
+            <app-manual-invoice-calculation [calculation]="bill.calculation" />
+          </fold-card>
+
+          <fold-card>
+            <fold-element-title variant="title" title="Avoirs" />
+            @if (bill.creditNotes.length === 0) {
+              <fold-empty-state
+                title="Aucun avoir"
+                subtitle="Un avoir corrige la facture sans la retirer : elle garde son numéro."
+              />
+            } @else {
+              <fold-data-table
+                caption="Avoirs de la facture"
+                narrowLayout="cards"
+                [columns]="creditColumns"
+                [rows]="bill.creditNotes"
+                [rowKey]="creditKey"
+              >
+                <ng-template foldCell="number" let-row>{{ row.number }}</ng-template>
+                <ng-template foldCell="issuedOn" let-row>{{ day(row.issuedOn) }}</ng-template>
+                <ng-template foldCell="total" let-row>{{ euros(row.totalTtcCents) }}</ng-template>
+              </fold-data-table>
+            }
+          </fold-card>
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

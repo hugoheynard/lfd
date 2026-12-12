@@ -692,6 +692,48 @@ contrôleur n'injecte que les bus.
   choix comptable et son code — un client qui revient ne prend jamais un
   code homonyme.
 
+### 2.12 octies Tranché en bâtissant L6b (2026-12-12)
+
+Les écrans, dans Comptabilité (`apps/lfd-backoffice-frontend/src/app/finance/manual-invoicing/`) :
+
+| Écran                           | Adresse                             | Garde                                            |
+| ------------------------------- | ----------------------------------- | ------------------------------------------------ |
+| Factures libres (liste)         | `/finance/factures-libres`          | `manual_invoices:read`                           |
+| Nouvelle facture libre          | `/finance/factures-libres/nouvelle` | `manual_invoices:write` + `company_finance:read` |
+| Une facture libre, PDF et avoir | `/finance/factures-libres/:id`      | `manual_invoices:read`                           |
+| Articles                        | `/finance/articles`                 | `manual_invoices:read` + `company_finance:read`  |
+| Activités                       | `/finance/activites`                | `company_finance:read`                           |
+| Réglages de la facture libre    | carte de la fiche d'une entité      | `company_finance` (lire, écrire)                 |
+
+- **La garde suit les routes lues.** La saisie et les articles lisent les
+  entités ou les activités, servies sous `company_finance:read` : la garde
+  le demande en plus. La liste n'offre ses filtres d'entité et d'activité
+  que sous ce droit, et la recherche d'un client sous `b2b_companies:read` ;
+  sans lui, la saisie ne propose pas « client existant ». `manual_invoices:read`
+  ouvre l'espace Comptabilité (`FINANCE_GATE`).
+- **Le PDF** d'une facture libre est servi par la route des pièces émises
+  (`GET admin/accounting/invoices/:id/pdf`, `b2b_accounting:read`) : le bouton
+  ne s'offre qu'à qui a ce droit.
+- **Aucun montant n'est calculé à l'écran.** La saisie traduit ses champs en
+  entiers sans flottant (millièmes, millicentimes, centimes, points de base)
+  et nomme le premier champ illisible ; l'aperçu part 400 ms après la
+  dernière frappe, et c'est lui qui affiche lignes, remises, frais,
+  ventilation et totaux. « Émettre » n'est cliquable que sur un aperçu rendu.
+- **La clé d'intention de l'émission est celle de son contenu** : la même
+  saisie rejouée est la même intention, une saisie modifiée en est une neuve.
+- **Les taux proposés** (ligne, article, frais à taux choisi) sont ceux pour
+  lesquels l'activité a un compte ; une ligne ne propose que les articles de
+  l'activité choisie, qui se choisit avant les lignes.
+- **Un nouveau ponctuel** part en « clients divers » s'il est particulier,
+  en « un code à lui » s'il est pro ; la comptabilité change l'un ou l'autre
+  avant d'émettre.
+- **Au compte** n'est proposé que pour un client de l'annuaire ; un réglage
+  d'entité dont le moyen par défaut est le lien propose le virement, le lien
+  n'étant pas encore offert (L8).
+- **La facture offerte** masque remise, livraison et frais (refusés par le
+  serveur, § 2.12 quinquies) et demande l'aperçu avec `offered`.
+- **Reste à faire** : l'e-mail « votre facture » prévu au lot.
+
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
 - **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`
@@ -739,7 +781,7 @@ anciens lots F0 à F6 y sont redistribués.
 | L4     | **L'émission par le staff** : handler par intention, entité choisie, acheteur client ou ponctuel (clients divers ou code à lui), virement / au compte au virement / offerte ; route ; **l'export VE3 par activité** et pour les ponctuels ; e2e                                                                                                                                              | L3        |
 | L5 ✅  | **Bâti le 2026-12-12.** **L'avoir d'une facture libre** : montant TTC ventilé au prorata des bases, remises et frais compris ; il porte l'activité de sa facture ; e2e                                                                                                                                                                                                                       | L4        |
 | L6a ✅ | **Bâti le 2026-12-12.** **Les routes de l'écran** (§ 2.12 septies) : contrats de la saisie et des vues dans `@lfd/backoffice-contracts`, activités et comptes datés (Finance), articles, réglages de l'entité, aperçu, liste et détail des factures libres, recherche d'acheteur ponctuel ; e2e                                                                                              | L4        |
-| L6b    | **Le back-office** : les écrans de L6a — articles et activités (Finance), saisie avec aperçu, liste, réglages de l'entité — et l'e-mail « votre facture »                                                                                                                                                                                                                                    | L6a       |
+| L6b ✅ | **Bâti le 2026-12-12** (§ 2.12 octies). **Le back-office** : les écrans de L6a — articles et activités (Finance), saisie avec aperçu, liste, détail et avoir, réglages de l'entité. L'e-mail « votre facture » n'y est pas : il reste à faire                                                                                                                                                | L6a       |
 | L7     | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                 | L4        |
 | L8     | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                  | L4, Q1    |
 | L9     | **Le devis libre**                                                                                                                                                                                                                                                                                                                                                                           | L4        |

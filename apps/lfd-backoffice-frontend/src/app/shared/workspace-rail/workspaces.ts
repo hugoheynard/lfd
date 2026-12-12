@@ -986,6 +986,30 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
+    // Les factures saisies à la main, et leurs avoirs (plan `plan-facture-libre.md`).
+    key: 'factures-libres',
+    label: 'Factures libres',
+    link: '/finance/factures-libres',
+    icon: 'file-add',
+    needs: 'manual_invoices:read',
+  },
+  {
+    // Ce qu'une ligne de facture libre pré-remplit ; nomme son activité.
+    key: 'articles',
+    label: 'Articles',
+    link: '/finance/articles',
+    icon: 'list',
+    needs: ['manual_invoices:read', 'company_finance:read'],
+  },
+  {
+    // Les comptes de produit par taux, en versions datées.
+    key: 'activites',
+    label: 'Activités',
+    link: '/finance/activites',
+    icon: 'folder',
+    needs: 'company_finance:read',
+  },
+  {
     // Le code de chaque client facturé, pour le cabinet : validé une fois, figé.
     key: 'codes-comptables',
     label: 'Codes comptables',

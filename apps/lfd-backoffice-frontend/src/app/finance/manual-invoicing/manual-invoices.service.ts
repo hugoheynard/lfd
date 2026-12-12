@@ -1,0 +1,89 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import type {
+  CreditManualInvoicePayload,
+  IssueManualInvoicePayload,
+  ManualInvoiceCalculationView,
+  ManualInvoiceDetailView,
+  ManualInvoicesQuery,
+  ManualInvoicesView,
+  OneOffBuyersView,
+  PreviewManualInvoicePayload,
+} from '@lfd/backoffice-contracts';
+
+import { B2B_API_BASE } from '../../api/api-config';
+import { intentOptions } from '../../shared/gesture-intents';
+
+const URL = `${B2B_API_BASE}/admin/accounting/manual-invoices`;
+
+/**
+ * **Les factures libres** (`plan-facture-libre.md`, § 2.12 septies) :
+ * lire, calculer une saisie, émettre, émettre un avoir, et chercher un
+ * acheteur ponctuel déjà saisi. Transport pur : chaque refus est celui du
+ * serveur, qui le nomme.
+ */
+@Injectable({ providedIn: 'root' })
+export class ManualInvoicesService {
+  private readonly http = inject(HttpClient);
+
+  /** `GET` — les filtres absents ne partent pas. */
+  async list(filters: ManualInvoicesQuery): Promise<ManualInvoicesView> {
+    const params: Record<string, string> = {};
+    for (const [key, value] of Object.entries(filters)) {
+      if (typeof value === 'string' && value !== '') {
+        params[key] = value;
+      }
+    }
+    return firstValueFrom(this.http.get<ManualInvoicesView>(URL, { params }));
+  }
+
+  async one(invoiceId: string): Promise<ManualInvoiceDetailView> {
+    return firstValueFrom(
+      this.http.get<ManualInvoiceDetailView>(`${URL}/${encodeURIComponent(invoiceId)}`),
+    );
+  }
+
+  /** Le calcul de la saisie, par l'arithmétique qui facturera ; n'écrit rien. */
+  async preview(payload: PreviewManualInvoicePayload): Promise<ManualInvoiceCalculationView> {
+    return firstValueFrom(this.http.post<ManualInvoiceCalculationView>(`${URL}/preview`, payload));
+  }
+
+  /** Émet la facture et rend son identifiant. Par intention : un double clic n'en émet qu'une. */
+  async issue(payload: IssueManualInvoicePayload, intentKey: string): Promise<string> {
+    const created = await firstValueFrom(
+      this.http.post<{ readonly id: string }>(URL, payload, intentOptions(intentKey)),
+    );
+    return created.id;
+  }
+
+  /** Émet l'avoir d'une facture libre et rend son identifiant. */
+  async credit(
+    invoiceId: string,
+    payload: CreditManualInvoicePayload,
+    intentKey: string,
+  ): Promise<string> {
+    const created = await firstValueFrom(
+      this.http.post<{ readonly id: string }>(
+        `${URL}/${encodeURIComponent(invoiceId)}/credit-notes`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+    return created.id;
+  }
+
+  /** Les acheteurs ponctuels dont le nom contient `q`, dans une entité si elle est donnée. */
+  async searchOneOffBuyers(q: string, legalEntityId: string | null): Promise<OneOffBuyersView> {
+    const params: Record<string, string> = { q };
+    if (legalEntityId !== null) {
+      params['legalEntityId'] = legalEntityId;
+    }
+    return firstValueFrom(
+      this.http.get<OneOffBuyersView>(`${B2B_API_BASE}/admin/accounting/one-off-buyers`, {
+        params,
+      }),
+    );
+  }
+}

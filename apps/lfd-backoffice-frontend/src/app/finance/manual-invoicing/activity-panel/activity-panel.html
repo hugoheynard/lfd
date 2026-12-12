@@ -1,0 +1,24 @@
+<fold-panel-header title="Nouvelle activité" subtitle="Ses comptes de produit s'ajoutent ensuite" />
+
+<div class="body">
+  <fold-input label="Nom" required placeholder="Événements - ventes PF" [(value)]="name" />
+
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-activity-error>{{
+      message
+    }}</fold-callout>
+  }
+</div>
+
+<footer class="foot">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    data-activity-save
+    [disabled]="!canSave()"
+    [loading]="saving()"
+    (click)="save()"
+  >
+    Ouvrir l'activité
+  </button>
+</footer>

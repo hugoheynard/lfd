@@ -1,0 +1,97 @@
+<fold-page-layout title="Articles" separator>
+  <p description>
+    Ce qu'une ligne de facture libre peut pré-remplir&nbsp;: un code, un intitulé, une unité, un PU
+    HT, un taux et une activité. La ligne reste modifiable.
+  </p>
+
+  @if (canWrite() && !loading() && loadError() === null) {
+    <button pageActions foldButton icon="plus" data-article-new (click)="open(null)">
+      Nouvel article
+    </button>
+  }
+
+  @if (loading()) {
+    <fold-loading message="Lecture des articles…" />
+  } @else if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire les articles" [subtitle]="message">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else {
+    <div class="ap-stack">
+      <fold-checkbox
+        label="Montrer les articles archivés"
+        [checked]="withArchived()"
+        (checkedChange)="toggleArchived($event)"
+      />
+
+      @if (actionError(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+      }
+
+      @if (rows().length === 0) {
+        <fold-empty-state
+          title="Aucun article"
+          subtitle="Un article pré-remplit une ligne de facture libre. Une ligne libre s'en passe."
+        >
+          <fold-icon empty-icon name="list" />
+        </fold-empty-state>
+      } @else {
+        <fold-card>
+          <fold-data-table
+            caption="Articles de la facture libre"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns()"
+            [rows]="rows()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="code" let-row>
+              <span class="ap-code">
+                <span>{{ row.code }}</span>
+                @if (row.archivedAt !== null) {
+                  <fold-badge variant="neutral" content="Archivé" />
+                }
+              </span>
+            </ng-template>
+            <ng-template foldCell="label" let-row>{{ row.label }}</ng-template>
+            <ng-template foldCell="unit" let-row>{{ unitLabel(row.unitCode) }}</ng-template>
+            <ng-template foldCell="price" let-row>{{
+              unitPrice(row.defaultUnitPriceMillicents)
+            }}</ng-template>
+            <ng-template foldCell="rate" let-row>{{ rate(row.vatRatePercent) }}</ng-template>
+            <ng-template foldCell="activity" let-row>{{ activityOf(row) }}</ng-template>
+            <ng-template foldCell="actions" let-row>
+              <span class="ap-actions">
+                @if (row.archivedAt === null) {
+                  <button foldButton size="sm" emphasis="outline" (click)="open(row)">
+                    Modifier
+                  </button>
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    [loading]="pending() === row.id"
+                    (click)="archive(row)"
+                  >
+                    Archiver
+                  </button>
+                } @else {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    [loading]="pending() === row.id"
+                    (click)="restore(row)"
+                  >
+                    Restaurer
+                  </button>
+                }
+              </span>
+            </ng-template>
+          </fold-data-table>
+        </fold-card>
+      }
+    </div>
+  }
+</fold-page-layout>

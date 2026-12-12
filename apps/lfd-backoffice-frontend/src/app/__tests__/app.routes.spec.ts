@@ -110,13 +110,20 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // écran exige ce qu'exigent ses routes d'API. L'un ou l'autre à l'entrée ;
   // `company_finance` sur les vues Finance seules ; le récap et la fiche d'une
   // facture lisent des routes partagées avec La Folie Coffee, `b2b_accounting`.
-  finance: { anyOf: ['company_finance:read', 'b2b_accounting:read'] },
+  finance: { anyOf: ['company_finance:read', 'b2b_accounting:read', 'manual_invoices:read'] },
   'finance/tableau-de-bord': 'company_finance:read',
   'finance/entites-juridiques': 'company_finance:read',
   'finance/entites-juridiques/:id': 'company_finance:read',
   'finance/recap-des-factures': 'b2b_accounting:read',
   'finance/factures/:id': 'b2b_accounting:read',
   'finance/codes-comptables': 'company_finance:read',
+  // La facture libre (plan-facture-libre.md, § 2.12 septies) : la saisie et
+  // les articles lisent aussi les entités ou les activités, Finance seules.
+  'finance/factures-libres': 'manual_invoices:read',
+  'finance/factures-libres/nouvelle': ['manual_invoices:write', 'company_finance:read'],
+  'finance/factures-libres/:id': 'manual_invoices:read',
+  'finance/articles': ['manual_invoices:read', 'company_finance:read'],
+  'finance/activites': 'company_finance:read',
   'finance/chorus-pro': 'company_finance:read',
   'finance/liens-de-paiement': 'company_finance:read',
   // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.

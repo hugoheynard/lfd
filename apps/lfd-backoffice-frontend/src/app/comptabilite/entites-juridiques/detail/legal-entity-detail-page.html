@@ -168,6 +168,15 @@
       <app-creditor-account-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
     </fold-card>
 
+    <!-- Les défauts de la facture libre, servis sous `company_finance` comme
+         la fiche (plan-facture-libre.md, § 2.6 ter). -->
+    <fold-card>
+      <app-manual-invoice-settings-card
+        [legalEntityId]="entity.id"
+        [canWrite]="canWriteFinance()"
+      />
+    </fold-card>
+
     <!-- Le logo et l'émetteur des factures : servis sous `b2b_accounting`
          seul. Sans ce droit, ni carte ni appel. -->
     @if (canReadAccounting()) {

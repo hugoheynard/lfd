@@ -1,0 +1,63 @@
+<fold-panel-header
+  [title]="editing() ? 'Modifier l’article' : 'Nouvel article'"
+  subtitle="Il pré-remplit une ligne ; la facture fige ce qu'elle imprime"
+/>
+
+<div class="body">
+  <fold-input
+    label="Code article"
+    required
+    placeholder="PF-BRIOCHE"
+    [hint]="
+      editing()
+        ? 'Le code ne change plus : il est la référence de la ligne.'
+        : 'Imprimé comme référence de la ligne.'
+    "
+    [disabled]="editing()"
+    [(value)]="code"
+  />
+  <fold-input label="Intitulé" required [(value)]="label" />
+  <fold-listbox label="Unité" [options]="units" [(value)]="unitCode" />
+  <fold-input
+    label="PU HT par défaut (€)"
+    required
+    placeholder="2,13456"
+    [hint]="priceInvalid() ? 'Un prix positif, cinq décimales au plus.' : 'Cinq décimales au plus.'"
+    [(value)]="price"
+  />
+  <fold-listbox
+    label="Activité"
+    required
+    placeholder="Choisir l'activité"
+    [options]="activityOptions()"
+    [value]="activityId()"
+    (valueChange)="setActivity($event)"
+  />
+  <fold-listbox
+    label="TVA"
+    required
+    placeholder="Taux"
+    hint="Les taux pour lesquels l'activité a un compte."
+    [options]="rateOptions()"
+    [(value)]="vatRate"
+  />
+
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-article-error>{{
+      message
+    }}</fold-callout>
+  }
+</div>
+
+<footer class="foot">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    data-article-save
+    [disabled]="!canSave()"
+    [loading]="saving()"
+    (click)="save()"
+  >
+    Enregistrer
+  </button>
+</footer>

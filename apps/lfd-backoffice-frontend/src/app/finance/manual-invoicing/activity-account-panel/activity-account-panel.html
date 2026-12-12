@@ -1,0 +1,50 @@
+<fold-panel-header title="Ajouter une version de compte" [subtitle]="data()?.activityName ?? ''" />
+
+<div class="body">
+  <fold-callout appearance="inset" variant="info">
+    Une version ne se modifie pas et ne s'antidate pas&nbsp;: l'export prend celle en vigueur au
+    jour d'émission de chaque pièce, et un mois déjà exporté reste identique.
+  </fold-callout>
+
+  <fold-number-input
+    label="Taux de TVA (%)"
+    required
+    [min]="0"
+    [decimals]="2"
+    [value]="ratePercent()"
+    (valueChange)="ratePercent.set($event)"
+  />
+  <fold-input
+    label="Compte de produit"
+    required
+    placeholder="706100"
+    hint="Un compte 70xxxx."
+    [(value)]="account"
+  />
+  <fold-date
+    label="En vigueur à partir du"
+    required
+    hint="Aujourd'hui au plus tôt."
+    [min]="today"
+    [(value)]="effectiveFrom"
+  />
+
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-account-error>{{
+      message
+    }}</fold-callout>
+  }
+</div>
+
+<footer class="foot">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    data-account-save
+    [disabled]="!canSave()"
+    [loading]="saving()"
+    (click)="save()"
+  >
+    Ajouter la version
+  </button>
+</footer>

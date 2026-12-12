@@ -1,0 +1,43 @@
+<div class="mic-stack">
+  <fold-data-table
+    caption="Lignes de la facture"
+    narrowLayout="cards"
+    zebra
+    [columns]="columns"
+    [rows]="rows()"
+    [rowKey]="rowKey"
+  >
+    <ng-template foldCell="label" let-row>
+      <span class="mic-label">
+        <span>{{ row.label }}</span>
+        @if (row.heading !== null) {
+          <span class="mic-muted">{{ row.heading }}</span>
+        }
+        @for (reason of row.allowanceReasons; track $index) {
+          <span class="mic-muted">{{ reason }}</span>
+        }
+      </span>
+    </ng-template>
+    <ng-template foldCell="quantity" let-row>{{ quantity(row) }}</ng-template>
+    <ng-template foldCell="unit" let-row>{{ unitPrice(row.unitPriceMillicents) }}</ng-template>
+    <ng-template foldCell="rate" let-row>{{ rate(row.vatRate) }}</ng-template>
+    <ng-template foldCell="amount" let-row>{{ euros(row.amountCents) }}</ng-template>
+  </fold-data-table>
+
+  <dl class="mic-calc" data-calculation-totals>
+    <dt>Marchandises HT</dt>
+    <dd>{{ euros(calculation().goodsHtCents) }}</dd>
+    @for (part of calculation().adjustments; track part.key) {
+      <dt>{{ part.reason }}</dt>
+      <dd>{{ part.isCharge ? '' : '−' }}{{ euros(part.amountCents) }}</dd>
+    }
+    <dt>Total HT</dt>
+    <dd>{{ euros(calculation().taxableBaseCents) }}</dd>
+    @for (category of calculation().categories; track category.rate) {
+      <dt>TVA {{ rate(category.rate) }} sur {{ euros(category.taxableBaseCents) }}</dt>
+      <dd>{{ euros(category.vatCents) }}</dd>
+    }
+    <dt class="mic-total">Total TTC</dt>
+    <dd class="mic-total" data-calculation-ttc>{{ euros(calculation().totalCents) }}</dd>
+  </dl>
+</div>

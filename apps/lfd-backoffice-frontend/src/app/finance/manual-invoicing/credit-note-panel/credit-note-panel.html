@@ -1,0 +1,55 @@
+<fold-panel-header
+  title="Émettre un avoir"
+  [subtitle]="'Sur la facture ' + (data()?.number ?? '') + ' — reste ' + remaining()"
+/>
+
+<div class="body">
+  <fold-callout appearance="inset" variant="info">
+    Un avoir émis ne se retire pas&nbsp;: il reçoit un numéro, part au journal et à l'export
+    comptable.
+  </fold-callout>
+
+  <fold-view-toggle ariaLabel="Ce que reprend l'avoir" [options]="scopes" [(value)]="scope" />
+
+  @if (scope() === 'amount') {
+    <fold-input
+      label="Montant TTC (€)"
+      placeholder="120,00"
+      required
+      [hint]="
+        amountInvalid()
+          ? 'Un montant positif, au centime près.'
+          : 'Ventilé par taux au prorata de ce qui reste. Au plus ' + remaining() + '.'
+      "
+      [(value)]="amount"
+    />
+  }
+
+  <fold-textarea
+    label="Motif"
+    required
+    placeholder="Erreur de quantité sur la livraison du 3"
+    [hint]="reasonTooLong() ? 'Au plus 300 caractères.' : 'Imprimé sur l’avoir.'"
+    [rows]="3"
+    [(value)]="reason"
+  />
+
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-credit-error>{{
+      message
+    }}</fold-callout>
+  }
+</div>
+
+<footer class="foot">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    data-credit-submit
+    [disabled]="payload() === null"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Émettre l'avoir
+  </button>
+</footer>

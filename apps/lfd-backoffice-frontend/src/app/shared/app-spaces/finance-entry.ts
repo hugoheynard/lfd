@@ -4,11 +4,12 @@ import type { StaffPermission } from '@lfd/backoffice-contracts';
  * Les droits qui ouvrent `/finance` — sa garde : ceux d'au moins une vue
  * Finance. `company_finance` ouvre les vues Finance seules, `b2b_accounting` le
  * récap et la fiche des factures, dont les routes sont partagées avec La Folie
- * Coffee.
+ * Coffee, `manual_invoices` les factures libres.
  */
 export const FINANCE_GATE: readonly StaffPermission[] = [
   'company_finance:read',
   'b2b_accounting:read',
+  'manual_invoices:read',
 ];
 
 /**

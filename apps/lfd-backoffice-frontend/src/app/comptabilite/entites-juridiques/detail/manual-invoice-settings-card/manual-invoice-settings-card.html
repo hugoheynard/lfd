@@ -1,0 +1,67 @@
+<fold-page-section
+  title="Facture libre"
+  description="Les défauts de la saisie pour cette entité. Une facture fige son échéance à l'émission : changer un réglage ne réécrit rien."
+  separator
+>
+  @if (loading()) {
+    <fold-loading message="Lecture des réglages de la facture libre…" />
+  } @else if (loadError(); as message) {
+    <fold-callout appearance="inset" variant="alert">{{ message }}</fold-callout>
+    <div class="mis-actions">
+      <button foldButton emphasis="outline" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="mis-stack">
+      <div class="mis-grid">
+        <fold-number-input
+          label="Échéance (jours après l'émission)"
+          integer
+          [min]="0"
+          [readOnly]="!canWrite()"
+          [value]="dueDays()"
+          (valueChange)="dueDays.set($event)"
+        />
+        <fold-listbox
+          label="Moyen proposé"
+          [disabled]="!canWrite()"
+          [options]="choices"
+          [(value)]="choice"
+        />
+        <fold-number-input
+          label="Validité d'un devis (jours)"
+          integer
+          [min]="1"
+          [readOnly]="!canWrite()"
+          [value]="quoteDays()"
+          (valueChange)="quoteDays.set($event)"
+        />
+        <fold-input
+          label="Code « clients divers »"
+          optional
+          placeholder="CDIVERS"
+          hint="Le compte commun des acheteurs ponctuels, au journal des ventes."
+          [disabled]="!canWrite()"
+          [(value)]="sundryCode"
+        />
+      </div>
+      @if (saveError(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-settings-error>{{
+          message
+        }}</fold-callout>
+      }
+      @if (canWrite()) {
+        <div class="mis-actions">
+          <button
+            foldButton
+            data-settings-save
+            [disabled]="!dirty()"
+            [loading]="saving()"
+            (click)="save()"
+          >
+            Enregistrer
+          </button>
+        </div>
+      }
+    </div>
+  }
+</fold-page-section>

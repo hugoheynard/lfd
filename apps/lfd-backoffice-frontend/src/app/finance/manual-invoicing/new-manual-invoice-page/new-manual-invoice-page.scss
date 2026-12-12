@@ -1,0 +1,28 @@
+.nmi-stack,
+.nmi-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.nmi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--fold-space-sm);
+  align-items: start;
+}
+
+.nmi-fee {
+  padding-top: var(--fold-space-md);
+  border-top: 1px solid var(--fold-color-border);
+}
+
+.nmi-end {
+  display: flex;
+  justify-content: flex-end;
+  align-self: end;
+}
+
+.nmi-row {
+  display: flex;
+}

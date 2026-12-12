@@ -41,6 +41,7 @@ import { CreditorAccountCard } from './creditor-account-card/creditor-account-ca
 import { InvoicePrefixCard } from './invoice-prefix-card/invoice-prefix-card';
 import { InvoiceTermsCard } from './invoice-terms-card/invoice-terms-card';
 import { LegalEntityLogoCard } from './legal-entity-logo-card/legal-entity-logo-card';
+import { ManualInvoiceSettingsCard } from './manual-invoice-settings-card/manual-invoice-settings-card';
 import { RouterLink } from '@angular/router';
 import { legalEntityStateLabel, legalEntityStateVariant } from '../../legal-entity-state';
 import { GestureIntents } from '../../../shared/gesture-intents';
@@ -109,6 +110,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
     InvoicePrefixCard,
     InvoiceTermsCard,
     LegalEntityLogoCard,
+    ManualInvoiceSettingsCard,
     RouterLink,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
@@ -159,6 +161,11 @@ export class LegalEntityDetailPage {
    * (`admin/legal-entities`), pas encore ces écritures.
    */
   protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
+
+  /** Les réglages de la facture libre s'écrivent sous `company_finance:write`. */
+  protected readonly canWriteFinance = computed(() =>
+    this.permissions.can('company_finance:write'),
+  );
 
   /**
    * L'état affiché à côté du titre — la MÊME formulation que la colonne « État »

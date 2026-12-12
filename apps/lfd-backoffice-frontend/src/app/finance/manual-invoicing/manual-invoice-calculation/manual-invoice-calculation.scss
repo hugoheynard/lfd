@@ -1,0 +1,37 @@
+.mic-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.mic-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.mic-muted {
+  color: var(--fold-color-text-muted);
+}
+
+.mic-calc {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--fold-space-md);
+  row-gap: var(--fold-space-xs);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+
+  dt {
+    color: var(--fold-color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.mic-total {
+  font-weight: var(--fold-weight-semibold);
+}

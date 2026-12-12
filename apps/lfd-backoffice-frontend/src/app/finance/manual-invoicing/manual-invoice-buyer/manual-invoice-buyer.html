@@ -1,0 +1,118 @@
+<div class="mib-stack">
+  <fold-view-toggle
+    ariaLabel="Qui achète"
+    [options]="modes()"
+    [value]="buyer().mode"
+    (valueChange)="setMode($event)"
+  />
+
+  @switch (buyer().mode) {
+    @case ('company') {
+      @if (companiesError(); as message) {
+        <fold-callout appearance="inset" variant="alert">{{ message }}</fold-callout>
+        <div class="mib-row">
+          <button foldButton emphasis="outline" (click)="loadCompanies()">Réessayer</button>
+        </div>
+      } @else {
+        <fold-combobox
+          label="Client"
+          required
+          placeholder="Raison sociale ou enseigne"
+          emptyText="Aucun client ne correspond."
+          loadingText="Lecture des comptes clients…"
+          [loading]="loadingCompanies()"
+          [options]="companyOptions()"
+          [value]="buyer().companyId"
+          (valueChange)="setCompany($event)"
+        />
+      }
+    }
+    @case ('one_off_existing') {
+      <fold-combobox
+        label="Acheteur déjà saisi"
+        required
+        placeholder="Son nom"
+        filter="none"
+        emptyText="Aucun acheteur de cette entité ne porte ce nom."
+        hint="Le même acheteur : son compte et son code restent les siens."
+        [loading]="searching()"
+        [options]="oneOffOptions()"
+        [value]="buyer().oneOffBuyerId"
+        (valueChange)="setOneOff($event)"
+        (searchChange)="search($event)"
+      />
+      @if (searchError(); as message) {
+        <fold-callout appearance="inset" variant="alert">{{ message }}</fold-callout>
+      }
+      @if (picked(); as chosen) {
+        <fold-callout appearance="inset" variant="info" data-picked-ledger>
+          Au journal&nbsp;:
+          {{ chosen.ledgerChoice === 'common' ? 'clients divers' : 'son propre code' }}.
+        </fold-callout>
+      }
+    }
+    @case ('one_off_new') {
+      @let draft = buyer().newBuyer;
+      <div class="mib-grid">
+        <fold-listbox
+          label="Sorte"
+          [options]="kindOptions"
+          [value]="draft.kind"
+          (selectionChange)="setKind($event)"
+        />
+        <fold-input
+          [label]="draft.kind === 'person' ? 'Nom' : 'Raison sociale'"
+          required
+          [value]="draft.name"
+          (valueChange)="setNew('name', $event)"
+        />
+        @if (draft.kind === 'business') {
+          <fold-input
+            label="Forme juridique"
+            optional
+            placeholder="SAS"
+            [value]="draft.legalForm"
+            (valueChange)="setNew('legalForm', $event)"
+          />
+          <fold-input
+            label="SIREN"
+            placeholder="552 100 554"
+            hint="Neuf chiffres, exigés d'un pro."
+            [value]="draft.siren"
+            (valueChange)="setNew('siren', $event)"
+          />
+          <fold-input
+            label="TVA intracommunautaire"
+            optional
+            placeholder="FR89552100554"
+            [value]="draft.vatNumber"
+            (valueChange)="setNew('vatNumber', $event)"
+          />
+        }
+        <fold-input
+          label="Pays"
+          required
+          placeholder="FR"
+          hint="Code à deux lettres."
+          [value]="draft.countryCode"
+          (valueChange)="setNew('countryCode', $event)"
+        />
+      </div>
+      <fold-textarea
+        label="Adresse"
+        required
+        placeholder="12 rue du Lac&#10;73000 Chambéry"
+        hint="Une ligne par ligne d'adresse."
+        [rows]="3"
+        [value]="draft.address"
+        (valueChange)="setNew('address', $event)"
+      />
+      <fold-listbox
+        label="Au journal des ventes"
+        [options]="ledgerOptions"
+        [value]="draft.ledgerChoice"
+        (selectionChange)="setNew('ledgerChoice', $event)"
+      />
+    }
+  }
+</div>

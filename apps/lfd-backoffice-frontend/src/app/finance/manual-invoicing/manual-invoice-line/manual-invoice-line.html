@@ -1,0 +1,76 @@
+<div class="mil-grid">
+  @if (articleOptions().length > 0) {
+    <fold-combobox
+      class="mil-wide"
+      label="Article"
+      optional
+      placeholder="Code ou intitulé"
+      emptyText="Aucun article ne correspond."
+      [options]="articleOptions()"
+      [value]="line().articleId"
+      (valueChange)="pickArticle($event)"
+    />
+  }
+  <fold-input
+    class="mil-wide"
+    label="Intitulé"
+    required
+    [value]="line().label"
+    (valueChange)="set('label', $event)"
+  />
+  <fold-input
+    label="Quantité"
+    required
+    [value]="line().quantity"
+    (valueChange)="set('quantity', $event)"
+  />
+  <fold-listbox
+    label="Unité"
+    [options]="units"
+    [value]="line().unitCode"
+    (selectionChange)="setUnit($event)"
+  />
+  <fold-input
+    label="PU HT (€)"
+    required
+    placeholder="2,13456"
+    hint="Cinq décimales au plus."
+    [value]="line().unitPrice"
+    (valueChange)="set('unitPrice', $event)"
+  />
+  <fold-listbox
+    label="TVA"
+    required
+    placeholder="Taux"
+    [options]="rateOptions()"
+    [value]="line().vatRate"
+    (selectionChange)="set('vatRate', $event)"
+  />
+  <fold-listbox
+    label="Remise"
+    [options]="discountKinds"
+    [value]="line().discount.kind"
+    (selectionChange)="setDiscountKind($event)"
+  />
+  @if (line().discount.kind !== 'none') {
+    <fold-input
+      [label]="discountLabel()"
+      required
+      [value]="line().discount.value"
+      (valueChange)="setDiscountValue($event)"
+    />
+  }
+  <div class="mil-remove">
+    <button
+      foldButton
+      size="sm"
+      emphasis="outline"
+      intent="danger"
+      icon="bin"
+      [attr.aria-label]="'Retirer ' + name()"
+      (click)="removed.emit()"
+    >
+      Retirer
+    </button>
+  </div>
+</div>
