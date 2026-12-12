@@ -29,6 +29,23 @@ export const BILLING_MAILS_EN: BillingMailsCopy = {
       "This invoice is available at any time in your customer area, under “My invoices”. For any question, reply to this message.",
     accountlessFooter: "For any question, reply to this e-mail.",
   },
+  "customer.quote-sent": {
+    kicker: "Your quote",
+    title: "Your quote {number}",
+    subject: "{title} — {seller}",
+    greeting: "Hello,",
+    intro:
+      "{seller} sends you quote {number}, drawn up for {buyer}, for {total} including VAT, valid until {validUntil}.",
+    attachedNote: "It is attached to this message as a PDF.",
+    quoteLabel: "Quote",
+    dateLabel: "Date",
+    validUntilLabel: "Valid until",
+    addressedToLabel: "Addressed to",
+    totalLabel: "Total incl. VAT",
+    footer:
+      "To accept this quote, reply to this message. Your invoices remain available in your customer area, under “My invoices”.",
+    accountlessFooter: "To accept this quote or for any question, reply to this e-mail.",
+  },
   "customer.credit-note-issued": {
     kicker: "Your credit note",
     title: "Your credit note {number}",

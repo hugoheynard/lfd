@@ -119,6 +119,51 @@ export const financeRoutes: Routes = [
           ),
       },
       {
+        path: 'devis',
+        canActivate: [permissionGuard('manual_invoices:read')],
+        title: 'Devis — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/manual-quotes-page/manual-quotes-page').then(
+            (m) => m.ManualQuotesPage,
+          ),
+      },
+      {
+        // Avant `:id`. La saisie du devis est celle de la facture libre (`company_finance`).
+        path: 'devis/nouveau',
+        canActivate: [
+          permissionGuard('manual_invoices:write'),
+          permissionGuard('company_finance:read'),
+        ],
+        data: { mode: 'quote' },
+        title: 'Nouveau devis — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/new-manual-invoice-page/new-manual-invoice-page').then(
+            (m) => m.NewManualInvoicePage,
+          ),
+      },
+      {
+        path: 'devis/:id/modifier',
+        canActivate: [
+          permissionGuard('manual_invoices:write'),
+          permissionGuard('company_finance:read'),
+        ],
+        data: { mode: 'quote' },
+        title: 'Modifier le devis — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/new-manual-invoice-page/new-manual-invoice-page').then(
+            (m) => m.NewManualInvoicePage,
+          ),
+      },
+      {
+        path: 'devis/:id',
+        canActivate: [permissionGuard('manual_invoices:read')],
+        title: 'Devis — LFC B2B admin',
+        loadComponent: () =>
+          import('./manual-invoicing/manual-quote-page/manual-quote-page').then(
+            (m) => m.ManualQuotePage,
+          ),
+      },
+      {
         // Les articles nomment leur activité (`company_finance`).
         path: 'articles',
         canActivate: [

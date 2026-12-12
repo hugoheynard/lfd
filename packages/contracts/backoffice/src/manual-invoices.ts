@@ -91,8 +91,11 @@ export const manualFeePayloadSchema = z.object({
   vatRate: z.number().optional(),
 });
 
-/** Ce que le calcul lit : l'activité, les lignes, les remises et les frais. */
-const calculationShape = {
+/**
+ * Ce que le calcul lit : l'activité, les lignes, les remises et les frais.
+ * Partagé par la facture libre et son devis (`manual-quotes.ts`).
+ */
+export const manualCalculationShape = {
   activityId: z.string().min(1),
   entries: z.array(manualEntryPayloadSchema).min(1).max(MANUAL_INVOICE_LINES_MAX),
   documentDiscount: manualAmountPayloadSchema.optional(),
@@ -111,7 +114,7 @@ export const issueManualInvoicePayloadSchema = z.object({
   /** L'adresse de livraison, si elle diffère de celle de facturation. */
   deliveryAddressLines: z.array(z.string().max(TEXT_MAX)).max(ADDRESS_LINES_MAX).optional(),
   payment: manualPaymentPayloadSchema,
-  ...calculationShape,
+  ...manualCalculationShape,
 });
 export type IssueManualInvoicePayload = z.infer<typeof issueManualInvoicePayloadSchema>;
 
@@ -121,7 +124,7 @@ export type IssueManualInvoicePayload = z.infer<typeof issueManualInvoicePayload
  * offerte (lignes à leur prix, remise de 100 %).
  */
 export const previewManualInvoicePayloadSchema = z.object({
-  ...calculationShape,
+  ...manualCalculationShape,
   offered: z.boolean().optional(),
 });
 export type PreviewManualInvoicePayload = z.infer<typeof previewManualInvoicePayloadSchema>;

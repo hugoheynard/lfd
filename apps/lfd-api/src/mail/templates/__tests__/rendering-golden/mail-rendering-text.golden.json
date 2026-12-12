@@ -478,5 +478,13 @@
     "accountless": {
       "textSha256": "96e247e7c0f158922a8f6f45b854d353a69491f1d24a6ec6943877f65bb25aaa"
     }
+  },
+  "customer.quote-sent": {
+    "full": {
+      "textSha256": "3892bf3ccec23fafd32b5ee09e40fffea6569c02d53125669a53e803ba353809"
+    },
+    "accountless": {
+      "textSha256": "6b5a84dcf3278da9f844284d7c8e1b293c03b906f4217816004e2b9c7b1c8804"
+    }
   }
 }

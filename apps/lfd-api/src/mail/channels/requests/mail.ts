@@ -125,6 +125,8 @@ type OpenedByReference =
   | "customer.invoice-issued"
   // L'avoir d'une facture libre, rangé comme la facture sous son `documentKey`.
   | "customer.credit-note-issued"
+  // Le devis libre, rangé sous `manual-quotes/<société>/<numéro>-r<révision>.pdf`.
+  | "customer.quote-sent"
   | "customer.period-quote"
   // Le récapitulatif des BL d'un restaurant maison, rangé sous
   // `in-house-recaps/<payeur>/<numéro>.pdf` (`restaurants-maison.md`).

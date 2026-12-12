@@ -136,6 +136,12 @@ export const MANUAL_DEFAULT_PAYMENT = domain('moyen proposé par défaut', {
   offered: 'Offerte',
 });
 
+/** L'envoi des e-mails de la facture libre et du devis d'une entité (même plan, § 2.12 nonies). */
+export const MANUAL_NOTICE_SENDING = domain('envoi des e-mails', {
+  automatic: 'Automatique',
+  manual: 'Manuel',
+});
+
 /** L'étendue de l'avoir d'une facture libre (même plan, § 2.6 bis). */
 export const MANUAL_CREDIT_NOTE_SCOPE = domain('étendue de l’avoir', {
   total: 'Total',
@@ -250,6 +256,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     MANUAL_CREDIT_NOTE_SCOPE,
     MANUAL_ARTICLE_UNIT,
     MANUAL_DEFAULT_PAYMENT,
+    MANUAL_NOTICE_SENDING,
     COLLECTION_RETURN_KIND,
     COLLECTION_RETURN_SOURCE,
     COLLECTION_RETURN_RESOLUTION,

@@ -10,6 +10,7 @@ export type SpecimenKey =
   | 'invoice'
   | 'invoice-bank-transfer'
   | 'period-quote'
+  | 'manual-quote'
   | 'sepa-mandate-b2b'
   | 'sepa-mandate-core'
   | 'order-summary'
@@ -35,6 +36,7 @@ export const SPECIMEN_LABELS: Readonly<Record<SpecimenKey, string>> = {
   invoice: 'Facture Factur-X',
   'invoice-bank-transfer': 'Facture Factur-X — virement',
   'period-quote': 'Devis de période (organisme public)',
+  'manual-quote': 'Devis libre',
   'sepa-mandate-b2b': 'Mandat SEPA interentreprises (B2B)',
   'sepa-mandate-core': 'Mandat SEPA CORE',
   'order-summary': 'Récapitulatif de commandes',
@@ -89,7 +91,7 @@ export const SPECIMEN_GROUPS: readonly SpecimenGroup[] = [
     'production-simulation',
   ]),
   group('Factures', ['invoice', 'invoice-bank-transfer']),
-  group('Devis', ['period-quote']),
+  group('Devis', ['period-quote', 'manual-quote']),
   group('Mandats', ['sepa-mandate-b2b', 'sepa-mandate-core']),
   group('Récapitulatifs', ['order-summary', 'in-house-recap']),
   group('Catalogue', ['allergen-matrix']),

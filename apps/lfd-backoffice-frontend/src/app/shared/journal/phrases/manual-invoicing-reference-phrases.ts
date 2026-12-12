@@ -14,7 +14,11 @@ import {
   type PhraseFact,
   type Segment,
 } from '../phrase';
-import { MANUAL_ARTICLE_UNIT, MANUAL_DEFAULT_PAYMENT } from '../values/accounting-values';
+import {
+  MANUAL_ARTICLE_UNIT,
+  MANUAL_DEFAULT_PAYMENT,
+  MANUAL_NOTICE_SENDING,
+} from '../values/accounting-values';
 
 /**
  * **Le référentiel de la facture libre**
@@ -112,6 +116,12 @@ const settingsChanged: Phrase = (fact) => {
       inUnit('days', fact.payload['quoteValidityDays']),
       text(', clients divers '),
       value(typeof code === 'string' ? code : 'non réglé'),
+      ...(fact.payload['noticeSending'] === undefined
+        ? []
+        : [
+            text(', envoi des e-mails '),
+            valueIn(MANUAL_NOTICE_SENDING, fact.payload['noticeSending'], { inSentence: true }),
+          ]),
     ],
     [
       'subjectLabel',
@@ -119,6 +129,7 @@ const settingsChanged: Phrase = (fact) => {
       'defaultPaymentChoice',
       'quoteValidityDays',
       'sundryCustomersLedgerCode',
+      'noticeSending',
     ],
   );
 };

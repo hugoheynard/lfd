@@ -9,6 +9,7 @@ import { COLLECTION_FACTS } from "./collection.js";
 import { COLLECTION_TEST_FACTS } from "./collection-test.js";
 import { CARD_PAYMENT_FACTS } from "./card-payment.js";
 import { MANUAL_INVOICING_FACTS } from "./manual-invoicing.js";
+import { MANUAL_QUOTE_FACTS } from "./manual-quotes.js";
 import { PAYMENT_REFUND_FACTS } from "./order-refunds.js";
 import {
   basisPoints,
@@ -619,4 +620,6 @@ export const ACCOUNTING_FACTS = {
   ...CARD_PAYMENT_FACTS,
   /** Le référentiel de la facture libre — `manual-invoicing.ts`. */
   ...MANUAL_INVOICING_FACTS,
+  /** Le devis libre — `manual-quotes.ts`. */
+  ...MANUAL_QUOTE_FACTS,
 } as const satisfies JournalFactFamily;

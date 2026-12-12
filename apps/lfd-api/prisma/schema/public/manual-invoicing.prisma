@@ -27,6 +27,7 @@ model AccountingActivity {
   accounts       AccountingActivityAccount[]
   articles       ManualInvoiceArticle[]
   manualInvoices ManualInvoice[]
+  manualQuotes   ManualQuote[]
 
   @@map("accounting_activity")
   @@schema("public")
@@ -120,5 +121,68 @@ model ManualInvoiceSettings {
   updatedByStaffId          String   @map("updated_by_staff_id")
 
   @@map("manual_invoice_settings")
+  @@schema("public")
+}
+
+/// Un devis libre (`plan-facture-libre.md`, § 2.6, § 2.12 decies) : la saisie
+/// et les MONTANTS qu'il fige, que « Facturer ce devis » recopie sans
+/// recalculer. `expired` n'est pas un état écrit : il se juge à la lecture
+/// contre `valid_until`. Ne se supprime pas (`manual_quote_kept`).
+model ManualQuote {
+  id                   String             @id
+  /// `DV-<préfixe>-<année>-<rang>`, du compteur `manual_quote_counter`.
+  number               String             @unique
+  legalEntityId        String             @map("legal_entity_id")
+  activityId           String             @map("activity_id")
+  activity             AccountingActivity @relation(fields: [activityId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "manual_quote_activity_fkey")
+  /// `draft` | `sent` | `invoiced` | `declined`.
+  state                String
+  /// Avance à chaque modification du brouillon : la clé de son PDF.
+  revision             Int                @default(1)
+  /// `company` | `one_off_business` | `one_off_person`.
+  buyerKind            String             @map("buyer_kind")
+  /// L'id d'un client, ou celui d'un acheteur ponctuel — opaque.
+  buyerId              String             @map("buyer_id")
+  buyerName            String             @map("buyer_name")
+  /// `transfer` | `on_account` | `offered`.
+  paymentChoice        String             @map("payment_choice")
+  deliveredOn          DateTime           @map("delivered_on") @db.Date
+  deliveredUntil       DateTime           @map("delivered_until") @db.Date
+  deliveryAddressLines String[]           @default([]) @map("delivery_address_lines")
+  validUntil           DateTime           @map("valid_until") @db.Date
+  /// La saisie : entrées, remises, livraison, frais — pour modifier et dupliquer.
+  entry                Json
+  /// Le calcul figé : lignes, motifs, ventilation — ce que la facture recopie.
+  amounts              Json
+  totalHtCents         Int                @map("total_ht_cents")
+  totalTtcCents        Int                @map("total_ttc_cents")
+  /// La facture émise de ce devis — OPAQUE (bloc `invoicing`) ; une seule.
+  invoiceId            String?            @unique @map("invoice_id")
+  declineReason        String?            @map("decline_reason")
+  duplicatedFromId     String?            @map("duplicated_from_id")
+  createdAt            DateTime           @map("created_at") @db.Timestamptz(3)
+  createdByStaffId     String             @map("created_by_staff_id")
+  updatedAt            DateTime           @map("updated_at") @db.Timestamptz(3)
+  sentAt               DateTime?          @map("sent_at") @db.Timestamptz(3)
+  /// L'e-mail « Votre devis » est demandé (automatique, ou « Envoyer le devis »).
+  noticeRequestedAt    DateTime?          @map("notice_requested_at") @db.Timestamptz(3)
+  /// Facturé ou refusé.
+  closedAt             DateTime?          @map("closed_at") @db.Timestamptz(3)
+
+  @@index([legalEntityId])
+  @@index([createdAt])
+  @@map("manual_quote")
+  @@schema("public")
+}
+
+/// Le rang des devis libres d'une société par année : une suite stable, à
+/// part de celle des factures (un devis n'oblige pas à une suite sans trou).
+model ManualQuoteCounter {
+  legalEntityId String @map("legal_entity_id")
+  year          Int
+  lastRank      Int    @map("last_rank")
+
+  @@id([legalEntityId, year])
+  @@map("manual_quote_counter")
   @@schema("public")
 }

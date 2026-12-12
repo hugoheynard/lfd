@@ -80,6 +80,11 @@ const DECLARED_VARIABLES = {
     publicDue: ["days"],
     publicBankTransfer: ["number"],
   },
+  "customer.quote-sent": {
+    title: ["number"],
+    subject: ["title", "seller"],
+    intro: ["seller", "number", "buyer", "total", "validUntil"],
+  },
   "customer.credit-note-issued": {
     title: ["number"],
     subject: ["title", "seller"],

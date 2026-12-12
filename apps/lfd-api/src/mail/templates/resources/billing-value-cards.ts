@@ -24,6 +24,7 @@ export const BILLING_VALUE_CARDS: Pick<
   | "statement"
   | "title"
   | "total"
+  | "validUntil"
 > = {
   amount: {
     label: "Montant du prélèvement",
@@ -75,6 +76,11 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "EXEMPLE — SAS des Trois Ponts",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.quote-sent": {
+        label: "Destinataire du devis",
+        description: "Le nom du client ou de l'acheteur à qui le devis est adressé.",
+        example: "EXEMPLE — SAS des Trois Ponts",
+      },
       "customer.credit-note-issued": SAME_SENSE,
       "customer.period-quote": {
         label: "Organisme destinataire",
@@ -150,6 +156,11 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "EXEMPLE-FA-0001",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.quote-sent": {
+        label: "Numéro du devis",
+        description: "Le numéro du devis libre, dans la suite des devis de la société.",
+        example: "EXEMPLE-DV-0001",
+      },
       "customer.credit-note-issued": {
         label: "Numéro de l'avoir",
         description: "Le numéro de l'avoir, dans la suite des factures de la société.",
@@ -211,6 +222,7 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "EXEMPLE — CRAZEATIVITY",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.quote-sent": SAME_SENSE,
       "customer.credit-note-issued": SAME_SENSE,
       "customer.period-quote": {
         label: "Vendeur",
@@ -230,6 +242,11 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "Votre facture EXEMPLE-FA-0001",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.quote-sent": {
+        label: "Titre du devis",
+        description: "« Votre devis » suivi de son numéro, repris dans l'objet.",
+        example: "Votre devis EXEMPLE-DV-0001",
+      },
       "customer.credit-note-issued": {
         label: "Titre de l'avoir",
         description: "« Votre avoir » suivi de son numéro, repris dans l'objet.",
@@ -263,12 +280,22 @@ export const BILLING_VALUE_CARDS: Pick<
       },
     },
   },
+  validUntil: {
+    label: "Validité du devis",
+    description: "Le dernier jour où le devis vaut ; passé ce jour, il ne se facture plus.",
+    example: "vendredi 30 octobre 2026",
+  },
   total: {
     label: "Total TTC de la facture",
     description: "Le montant TTC de la facture.",
     example: "1 234,56 €",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.quote-sent": {
+        label: "Montant du devis",
+        description: "Le total TTC du devis, que la facture reprendra.",
+        example: "123,45 €",
+      },
       "customer.credit-note-issued": {
         label: "Montant de l'avoir",
         description: "Le total TTC de l'avoir.",

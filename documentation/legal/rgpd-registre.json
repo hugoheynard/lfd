@@ -1449,6 +1449,15 @@
       "information": false
     },
     {
+      "colonne": "public.manual_quote.created_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a créé un devis libre (`manual_quote`).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.one_off_buyer.created_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   untracked,
 } from '@angular/core';
@@ -68,6 +69,8 @@ import {
   type PaymentChoice,
 } from '../manual-invoice-issue';
 import { ManualInvoicesService } from '../manual-invoices.service';
+import { quoteFieldsOf, quotePayloadOf, type QuoteFields } from '../manual-quote-entry';
+import { ManualQuotesService } from '../manual-quotes.service';
 import { ManualInvoicingReferencesService } from '../manual-invoicing-references.service';
 
 /** Le temps laissé à la frappe avant de demander l'aperçu. */
@@ -124,7 +127,13 @@ type Preview =
   styleUrl: './new-manual-invoice-page.scss',
 })
 export class NewManualInvoicePage {
+  /** `quote` : la saisie d'un devis (route `data`), sans échéance, avec sa validité. */
+  readonly mode = input<'invoice' | 'quote'>('invoice');
+  /** Le brouillon de devis à modifier (`/finance/devis/:id/modifier`) ; absent : une saisie neuve. */
+  readonly id = input<string | undefined>(undefined);
+
   private readonly api = inject(ManualInvoicesService);
+  private readonly quotesApi = inject(ManualQuotesService);
   private readonly references = inject(ManualInvoicingReferencesService);
   private readonly entitiesApi = inject(LegalEntityRecordsService);
   private readonly permissions = inject(PermissionsStore);
@@ -161,6 +170,23 @@ export class NewManualInvoicePage {
   protected readonly deliveredOn = signal(parisDay(new Date()));
   protected readonly deliveredUntil = signal('');
   protected readonly deliveryAddress = signal('');
+  /** La validité d'un devis ; vide : celle de l'entité. */
+  protected readonly validUntil = signal('');
+  protected readonly validityDays = signal<number | null>(null);
+  protected readonly isQuote = computed(() => this.mode() === 'quote');
+  protected readonly pageTitle = computed(() =>
+    this.isQuote()
+      ? this.id() === undefined
+        ? 'Nouveau devis'
+        : 'Modifier le devis'
+      : 'Nouvelle facture libre',
+  );
+  protected readonly validityHint = computed(() => {
+    const days = this.validityDays();
+    return days === null
+      ? "Vide : la validité de l'entité."
+      : `Vide : ${String(days)} jours, la validité de l'entité.`;
+  });
 
   protected readonly preview = signal<Preview>({ state: 'incomplete', problem: '' });
   protected readonly issuing = signal(false);
@@ -281,6 +307,10 @@ export class NewManualInvoicePage {
         this.references.activities(),
         this.references.articles(false),
       ]);
+      const quoteId = this.id();
+      if (this.isQuote() && quoteId !== undefined) {
+        this.applyQuote(quoteFieldsOf((await this.quotesApi.one(quoteId)).payload));
+      }
       this.entities.set(entities);
       this.activities.set(activities.activities);
       this.articles.set(articles.articles);
@@ -291,7 +321,7 @@ export class NewManualInvoicePage {
       if (activities.activities.length === 1 && this.activityId() === null) {
         this.activityId.set(activities.activities[0]?.id ?? null);
       }
-      if (this.canCompanies()) {
+      if (this.canCompanies() && this.id() === undefined) {
         this.buyer.update((buyer) => ({ ...buyer, mode: 'company' }));
       }
       this.loadState.set('ready');
@@ -337,6 +367,10 @@ export class NewManualInvoicePage {
     if (!issue.ok || !this.canIssue()) {
       return;
     }
+    if (this.isQuote()) {
+      await this.saveQuote(issue.value);
+      return;
+    }
     const payload: IssueManualInvoicePayload = issue.value;
     // Une clé par contenu : le même contenu rejoué est la même intention.
     const subject = JSON.stringify(payload);
@@ -363,7 +397,11 @@ export class NewManualInvoicePage {
         return;
       }
       this.dueDays.set(settings.paymentDueDays);
+      this.validityDays.set(settings.quoteValidityDays);
       // Le lien de paiement n'est pas encore offert (L8) : le virement le remplace.
+      if (this.id() !== undefined) {
+        return;
+      }
       this.paymentChoice.set(
         settings.defaultPaymentChoice === 'link' ? 'transfer' : settings.defaultPaymentChoice,
       );
@@ -375,6 +413,47 @@ export class NewManualInvoicePage {
         ),
       );
     }
+  }
+
+  /** Crée le brouillon de devis, ou modifie celui qu'on a ouvert ; puis son détail. */
+  private async saveQuote(issue: IssueManualInvoicePayload): Promise<void> {
+    const payload = quotePayloadOf(issue, this.validUntil());
+    const quoteId = this.id();
+    const subject = `${quoteId ?? 'new'}:${JSON.stringify(payload)}`;
+    this.issuing.set(true);
+    this.issueError.set(null);
+    try {
+      const key = this.intents.keyFor(subject);
+      let id = quoteId;
+      if (id === undefined) {
+        id = await this.quotesApi.create(payload, key);
+      } else {
+        await this.quotesApi.revise(id, payload, key);
+      }
+      this.intents.done(subject);
+      this.notify.success('Devis enregistré.');
+      await this.router.navigate(['/finance/devis', id]);
+    } catch (caught) {
+      this.issueError.set(httpErrorMessage(caught, "Le devis n'a pas pu être enregistré."));
+    } finally {
+      this.issuing.set(false);
+    }
+  }
+
+  /** Un brouillon gardé, remis dans les champs. */
+  private applyQuote(fields: QuoteFields): void {
+    this.legalEntityId.set(fields.legalEntityId);
+    this.activityId.set(fields.activityId);
+    this.buyer.set(fields.buyer);
+    this.entries.set(fields.entries);
+    this.documentDiscount.set(fields.documentDiscount);
+    this.delivery.set(fields.delivery);
+    this.fees.set(fields.fees);
+    this.paymentChoice.set(fields.paymentChoice);
+    this.deliveredOn.set(fields.deliveredOn);
+    this.deliveredUntil.set(fields.deliveredUntil);
+    this.deliveryAddress.set(fields.deliveryAddress);
+    this.validUntil.set(fields.validUntil);
   }
 
   private schedulePreview(calculation: Translated<PreviewManualInvoicePayload>): void {

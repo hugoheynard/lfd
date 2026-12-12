@@ -2238,6 +2238,7 @@ export {
   MANUAL_INVOICE_LINES_MAX,
   MANUAL_INVOICE_NOTICE_STATES,
   manualAmountPayloadSchema,
+  manualCalculationShape,
   manualEntryPayloadSchema,
   manualFeePayloadSchema,
   manualInvoiceBuyerPayloadSchema,
@@ -2272,6 +2273,22 @@ export {
   type OneOffBuyerView,
   type PreviewManualInvoicePayload,
 } from "./manual-invoices.js";
+export {
+  declineManualQuotePayloadSchema,
+  MANUAL_QUOTE_STATES,
+  manualQuotePaymentPayloadSchema,
+  manualQuotePayloadSchema,
+  manualQuotesQuerySchema,
+  type DeclineManualQuotePayload,
+  type ManualQuoteCreatedView,
+  type ManualQuoteDetailView,
+  type ManualQuotePaymentPayload,
+  type ManualQuotePayload,
+  type ManualQuoteState,
+  type ManualQuoteSummaryView,
+  type ManualQuotesQuery,
+  type ManualQuotesView,
+} from "./manual-quotes.js";
 export {
   addActivityAccountPayloadSchema,
   createAccountingActivityPayloadSchema,

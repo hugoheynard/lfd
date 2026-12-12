@@ -1,0 +1,180 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link pageEyebrow icon="arrow-back" label="Devis" routerLink="/finance/devis" />
+
+  @if (quote(); as shown) {
+    <button
+      pageActions
+      foldButton
+      icon="download"
+      data-quote-pdf
+      [loading]="busy() === 'pdf'"
+      (click)="download(shown)"
+    >
+      Télécharger le PDF
+    </button>
+  }
+  @if (canWrite() && quote() !== null) {
+    <button
+      pageActions
+      foldButton
+      emphasis="outline"
+      icon="copy"
+      data-quote-duplicate
+      [loading]="busy() === 'duplicate'"
+      (click)="derive('duplicate')"
+    >
+      Dupliquer
+    </button>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture du devis…" />
+    }
+    @case ('not-found') {
+      <fold-empty-state
+        tone="alert"
+        title="Devis introuvable"
+        subtitle="Aucun devis ne porte cet identifiant. Rouvrez-le depuis la liste."
+      />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de lire le devis">
+        <button foldButton (click)="load(id())">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      @if (quote(); as q) {
+        <div class="mqp-stack">
+          <fold-card>
+            <fold-element-title variant="title" title="Le devis" />
+            <fold-field-list>
+              <fold-field label="État" data-quote-state>{{ states[q.state] }}</fold-field>
+              <fold-field label="Entité">{{ q.legalEntity.name ?? q.legalEntity.id }}</fold-field>
+              <fold-field label="Acheteur">
+                {{ q.buyerName }} · {{ buyerKinds[q.buyerKind] }}
+              </fold-field>
+              <fold-field label="Activité">{{ q.activity.name ?? q.activity.id }}</fold-field>
+              <fold-field label="Établi le">{{ day(q.createdOn) }}</fold-field>
+              <fold-field label="Valable jusqu'au">{{ day(q.validUntil) }}</fold-field>
+              <fold-field label="Livraison">{{ deliveryLabel(q) }}</fold-field>
+              <fold-field label="Total TTC">{{ euros(q.totalTtcCents) }}</fold-field>
+              @if (q.invoice; as invoice) {
+                <fold-field label="Facture">
+                  <a data-quote-invoice [routerLink]="['/finance/factures-libres', invoice.id]">{{
+                    invoice.number ?? invoice.id
+                  }}</a>
+                </fold-field>
+              }
+              @if (q.declineReason !== null) {
+                <fold-field label="Motif du refus">{{ q.declineReason }}</fold-field>
+              }
+              @if (q.duplicatedFrom; as source) {
+                <fold-field label="Dupliqué de">
+                  <a [routerLink]="['/finance/devis', source.id]">{{ source.number }}</a>
+                </fold-field>
+              }
+            </fold-field-list>
+          </fold-card>
+
+          @if (error(); as message) {
+            <fold-callout appearance="inset" variant="alert" announce data-quote-error>{{
+              message
+            }}</fold-callout>
+          }
+
+          @if (canWrite() && isDraft()) {
+            <fold-card>
+              <fold-element-title variant="title" title="Brouillon" />
+              <div class="mqp-actions">
+                <a
+                  foldButton
+                  emphasis="outline"
+                  icon="edit"
+                  [routerLink]="['/finance/devis', q.id, 'modifier']"
+                >
+                  Modifier
+                </a>
+                <fold-inline-confirm
+                  message="Envoyé, le devis ne se modifie plus. Son e-mail suit le réglage de l'entité."
+                  [labels]="{ confirm: 'Envoyer' }"
+                  [loading]="busy() === 'send'"
+                  (confirmed)="act('send')"
+                >
+                  <button foldButton icon="mail" data-quote-send>Envoyer le devis</button>
+                </fold-inline-confirm>
+              </div>
+            </fold-card>
+          }
+
+          @if (canWrite() && isOpen()) {
+            <fold-card>
+              <fold-element-title variant="title" title="Réponse du client" />
+              <div class="mqp-actions">
+                <fold-inline-confirm
+                  message="La facture reprend les montants du devis, au centime, et reçoit son numéro."
+                  [labels]="{ confirm: 'Facturer' }"
+                  [loading]="busy() === 'invoice'"
+                  (confirmed)="derive('invoice')"
+                >
+                  <button foldButton icon="receipt" data-quote-invoice-action>
+                    Facturer ce devis
+                  </button>
+                </fold-inline-confirm>
+                <fold-input label="Motif du refus" [(value)]="reason" />
+                <button
+                  foldButton
+                  emphasis="outline"
+                  intent="danger"
+                  data-quote-decline
+                  [disabled]="reason().trim() === ''"
+                  [loading]="busy() === 'decline'"
+                  (click)="act('decline')"
+                >
+                  Refusé par le client
+                </button>
+              </div>
+            </fold-card>
+          }
+
+          @if (q.notice; as notice) {
+            <fold-card>
+              <fold-element-title variant="title" title="E-mail « Votre devis »" />
+              <fold-field-list>
+                <fold-field label="État" data-quote-notice>{{ notices[notice.state] }}</fold-field>
+                @if (notice.sentAt !== null) {
+                  <fold-field label="Demandé le">{{ dateTime(notice.sentAt) }}</fold-field>
+                }
+                <fold-field label="Destinataires">
+                  {{ notice.recipients.length === 0 ? 'Aucun' : notice.recipients.join(', ') }}
+                </fold-field>
+              </fold-field-list>
+              @if (canWrite() && isOpen() && notice.state === 'held') {
+                <div class="mqp-actions">
+                  <button
+                    foldButton
+                    icon="mail"
+                    data-quote-notice-send
+                    [loading]="busy() === 'notice'"
+                    (click)="act('notice')"
+                  >
+                    Envoyer l'e-mail du devis
+                  </button>
+                </div>
+              }
+            </fold-card>
+          }
+
+          <fold-card>
+            <fold-element-title
+              variant="title"
+              title="Les montants"
+              subtitle="Figés : la facture les recopie"
+            />
+            <app-manual-invoice-calculation [calculation]="q.calculation" />
+          </fold-card>
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

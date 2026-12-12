@@ -1,13 +1,18 @@
-<fold-page-layout title="Nouvelle facture libre" separator>
+<fold-page-layout [title]="pageTitle()" separator>
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
-    label="Factures libres"
-    routerLink="/finance/factures-libres"
+    [label]="isQuote() ? 'Devis' : 'Factures libres'"
+    [routerLink]="isQuote() ? '/finance/devis' : '/finance/factures-libres'"
   />
   <p description>
-    Une facture saisie à la main, hors bons de commande. Les totaux sont calculés par le serveur,
-    par l'arithmétique qui facturera.
+    @if (isQuote()) {
+      Un devis saisi comme une facture libre, avec sa validité. Ses montants, calculés par le
+      serveur, sont ceux que la facture reprendra.
+    } @else {
+      Une facture saisie à la main, hors bons de commande. Les totaux sont calculés par le serveur,
+      par l'arithmétique qui facturera.
+    }
   </p>
 
   @switch (loadState()) {
@@ -162,7 +167,15 @@
               </fold-callout>
             }
             <div class="nmi-grid">
-              @if (paymentChoice() === 'transfer') {
+              @if (isQuote()) {
+                <fold-date
+                  label="Valable jusqu'au"
+                  optional
+                  data-quote-valid-until
+                  [hint]="validityHint()"
+                  [(value)]="validUntil"
+                />
+              } @else if (paymentChoice() === 'transfer') {
                 <fold-date label="Échéance" optional [hint]="dueHint()" [(value)]="dueOn" />
               }
               <fold-date label="Livrée le" required [(value)]="deliveredOn" />
@@ -224,16 +237,29 @@
         }
 
         <div class="nmi-row">
-          <fold-inline-confirm
-            message="Une facture émise ne se retire pas : elle reçoit son numéro, et seul un avoir la corrige."
-            [labels]="{ confirm: 'Émettre' }"
-            [loading]="issuing()"
-            (confirmed)="emit()"
-          >
-            <button foldButton icon="receipt" data-issue [disabled]="!canIssue()">
-              Émettre la facture
+          @if (isQuote()) {
+            <button
+              foldButton
+              icon="receipt"
+              data-quote-save
+              [disabled]="!canIssue()"
+              [loading]="issuing()"
+              (click)="emit()"
+            >
+              Enregistrer le brouillon
             </button>
-          </fold-inline-confirm>
+          } @else {
+            <fold-inline-confirm
+              message="Une facture émise ne se retire pas : elle reçoit son numéro, et seul un avoir la corrige."
+              [labels]="{ confirm: 'Émettre' }"
+              [loading]="issuing()"
+              (confirmed)="emit()"
+            >
+              <button foldButton icon="receipt" data-issue [disabled]="!canIssue()">
+                Émettre la facture
+              </button>
+            </fold-inline-confirm>
+          }
         </div>
       </div>
     }

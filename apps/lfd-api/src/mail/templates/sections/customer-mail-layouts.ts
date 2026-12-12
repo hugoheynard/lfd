@@ -47,6 +47,7 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
     | "customer.collection-notice"
     | "customer.invoice-issued"
     | "customer.credit-note-issued"
+    | "customer.quote-sent"
     | "customer.period-quote"
     | "customer.in-house-recap"
     | "customer.mandate-to-sign"
@@ -148,6 +149,34 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
         texts: [
           ...texts("footer"),
           ...variants({ accountlessFooter: "Acheteur sans espace client (facture libre)" }),
+        ],
+      },
+    ],
+  },
+  "customer.quote-sent": {
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      {
+        id: "body",
+        texts: [...texts("greeting", "intro"), ...variants({ attachedNote: "PDF joint" })],
+      },
+      {
+        id: "summary",
+        texts: texts(
+          "quoteLabel",
+          "dateLabel",
+          "validUntilLabel",
+          "addressedToLabel",
+          "totalLabel",
+        ),
+      },
+      {
+        id: "footer",
+        texts: [
+          ...texts("footer"),
+          ...variants({ accountlessFooter: "Acheteur sans espace client" }),
         ],
       },
     ],

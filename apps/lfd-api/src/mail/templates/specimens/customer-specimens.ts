@@ -14,6 +14,7 @@ const CREDITOR_ID = "FR00ZZZ000000";
 const MANDATE = `${SPECIMEN_MARK}-RUM-0001`;
 const INVOICE = `${SPECIMEN_MARK}-FA-0001`;
 const CREDIT_NOTE = `${SPECIMEN_MARK}-AV-0001`;
+const MANUAL_QUOTE = `${SPECIMEN_MARK}-DV-0001`;
 const QUOTE = `${SPECIMEN_MARK}-D-20261031-1`;
 const PUBLIC_PAYER = `${SPECIMEN_MARK} — Caserne des Alpes`;
 const IN_HOUSE_RESTAURANT = `${SPECIMEN_MARK} — Restaurant du Port`;
@@ -27,6 +28,7 @@ export const CUSTOMER_SPECIMENS: Pick<
   | "customer.collection-notice"
   | "customer.invoice-issued"
   | "customer.credit-note-issued"
+  | "customer.quote-sent"
   | "customer.period-quote"
   | "customer.in-house-recap"
   | "customer.mandate-to-sign"
@@ -71,6 +73,20 @@ export const CUSTOMER_SPECIMENS: Pick<
       bankTransferReference: null,
       invoicesUrl: `${SPECIMEN_URL}/mes-factures`,
       document: { fileName: `${INVOICE}.pdf`, pdfBase64: SPECIMEN_PDF_BASE64 },
+      locale,
+    }),
+  },
+  "customer.quote-sent": {
+    family: "billing",
+    data: (locale) => ({
+      quoteNumber: MANUAL_QUOTE,
+      sellerName: CREDITOR,
+      buyerName: LEGAL_NAME,
+      issuedOn: "mercredi 30 septembre 2026",
+      validUntil: "vendredi 30 octobre 2026",
+      total: "123,45 €",
+      document: { fileName: `${MANUAL_QUOTE}.pdf`, pdfBase64: SPECIMEN_PDF_BASE64 },
+      accountless: false,
       locale,
     }),
   },

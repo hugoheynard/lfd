@@ -105,6 +105,13 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "La facturation du payeur et des sous-comptes",
     moment: "à l’émission de la facture",
   },
+  "customer.quote-sent": {
+    title: "Devis libre envoyé",
+    recipient:
+      "La facturation du client (contact de facturation, sinon le détenteur), ou l’adresse de l’acheteur ponctuel",
+    moment:
+      "à l’envoi d’un devis libre en envoi automatique, ou au clic « Envoyer le devis » en envoi manuel",
+  },
   "customer.credit-note-issued": {
     title: "Avoir émis (facture libre)",
     recipient:

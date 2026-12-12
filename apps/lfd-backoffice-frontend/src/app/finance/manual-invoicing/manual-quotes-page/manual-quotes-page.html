@@ -1,0 +1,72 @@
+<fold-page-layout title="Devis" separator>
+  <p description>
+    Les devis libres&nbsp;: un brouillon se modifie, un devis envoyé se facture aux montants qu'il
+    fige, se refuse ou se duplique. Passé sa validité, il expire.
+  </p>
+
+  @if (canCreate()) {
+    <a pageActions foldButton icon="plus" routerLink="/finance/devis/nouveau">Nouveau devis</a>
+  }
+
+  <div class="mqs-stack">
+    <fold-card>
+      <div class="mqs-filters">
+        <fold-listbox
+          label="État"
+          placeholder="Tous"
+          allowClear
+          [options]="stateOptions"
+          [(value)]="stateFilter"
+        />
+      </div>
+    </fold-card>
+
+    @if (loading()) {
+      <fold-loading message="Lecture des devis…" />
+    } @else if (loadError(); as message) {
+      <fold-empty-state tone="alert" title="Impossible de lire les devis" [subtitle]="message">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else if (rows().length === 0) {
+      <fold-empty-state
+        title="Aucun devis"
+        subtitle="Un devis se saisit comme une facture libre, avec une date de validité."
+      >
+        <fold-icon empty-icon name="receipt" />
+      </fold-empty-state>
+    } @else {
+      <fold-card>
+        <fold-data-table
+          caption="Devis libres"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldCell="number" let-row>
+            <a [routerLink]="['/finance/devis', row.id]">{{ row.number }}</a>
+          </ng-template>
+          <ng-template foldCell="state" let-row>{{ stateLabel(row) }}</ng-template>
+          <ng-template foldCell="buyer" let-row>
+            <span class="mqs-cell">
+              <span>{{ row.buyerName }}</span>
+              <span class="mqs-muted">{{ kindLabel(row) }}</span>
+            </span>
+          </ng-template>
+          <ng-template foldCell="validUntil" let-row>{{ day(row.validUntil) }}</ng-template>
+          <ng-template foldCell="total" let-row>{{ euros(row.totalTtcCents) }}</ng-template>
+          <ng-template foldCell="invoice" let-row>
+            @if (row.invoice; as invoice) {
+              <a [routerLink]="['/finance/factures-libres', invoice.id]">{{
+                invoice.number ?? '—'
+              }}</a>
+            } @else {
+              —
+            }
+          </ng-template>
+        </fold-data-table>
+      </fold-card>
+    }
+  </div>
+</fold-page-layout>

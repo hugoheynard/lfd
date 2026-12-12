@@ -94,9 +94,9 @@ describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
     ]);
   });
 
-  it('manual_invoices seul : les factures libres, sans les articles qui nomment leur activité', () => {
+  it('manual_invoices seul : les factures libres et les devis, sans les articles qui nomment leur activité', () => {
     expect(finance(['manual_invoices:read'])).toEqual({
-      views: ['factures-libres'],
+      views: ['factures-libres', 'devis'],
       entry: '/finance/factures-libres',
     });
   });

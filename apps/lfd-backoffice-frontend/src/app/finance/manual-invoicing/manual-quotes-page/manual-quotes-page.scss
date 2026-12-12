@@ -1,0 +1,21 @@
+.mqs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.mqs-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--fold-space-md);
+}
+
+.mqs-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.mqs-muted {
+  color: var(--fold-color-text-muted);
+}

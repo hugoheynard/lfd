@@ -84,6 +84,7 @@ export const CUSTOMER_CASE_TABLES: Pick<
   | "customer.collection-notice"
   | "customer.invoice-issued"
   | "customer.credit-note-issued"
+  | "customer.quote-sent"
   | "customer.period-quote"
   | "customer.in-house-recap"
   | "customer.mandate-to-sign"
@@ -173,6 +174,18 @@ export const CUSTOMER_CASE_TABLES: Pick<
         "accountless",
         "Acheteur sans espace client (facture libre)",
         (data) => ({ ...data, invoicesUrl: "", accountless: true }),
+      ),
+    ],
+    axes: [{ id: "document", values: PRESENCE, of: (data) => presence(data.document?.fileName) }],
+  },
+  "customer.quote-sent": {
+    cases: [
+      specimenCase("customer.quote-sent", "Avec le devis joint"),
+      variantCase(
+        "customer.quote-sent",
+        "accountless",
+        "Acheteur sans espace client, sans pièce",
+        (data) => ({ ...data, document: null, accountless: true }),
       ),
     ],
     axes: [{ id: "document", values: PRESENCE, of: (data) => presence(data.document?.fileName) }],

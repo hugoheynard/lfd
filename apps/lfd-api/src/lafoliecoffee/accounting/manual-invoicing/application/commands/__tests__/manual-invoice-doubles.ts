@@ -52,6 +52,8 @@ import {
   type ManualNoticeSending,
 } from "../../../domain/value-objects/manual-invoice-settings.js";
 import { ManualInvoiceBuyers } from "../../manual-invoice-buyers.js";
+import { ManualInvoiceEmission } from "../../manual-invoice-emission.js";
+import { ManualInvoicePreparation } from "../../manual-invoice-preparation.js";
 import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
 import { ManualCreditNoteNotice } from "../../manual-credit-note-notice.js";
 import { CreditManualInvoiceHandler } from "../credit-manual-invoice.handler.js";
@@ -223,17 +225,26 @@ export function manualWorld() {
     uow,
     durable: new RecordingDurable(),
   });
-  const handler = new IssueManualInvoiceHandler(
+  const preparation = new ManualInvoicePreparation(new Activities(), new Articles(), new Names());
+  const buyers = new ManualInvoiceBuyers(
+    new Companies(),
+    oneOffs,
+    new CreatedOneOffs(oneOffs),
+    register,
+    ids,
+  );
+  const emission = new ManualInvoiceEmission(
     requests,
-    new Activities(),
-    new Articles(),
-    settings,
-    new Names(),
-    new ManualInvoiceBuyers(new Companies(), oneOffs, new CreatedOneOffs(oneOffs), register, ids),
+    buyers,
     new ManualInvoiceTerms(means, new Creditors()),
     recorder,
     holds,
     events,
+  );
+  const handler = new IssueManualInvoiceHandler(
+    preparation,
+    emission,
+    settings,
     uow,
     new OncePerIntent(new InMemoryGestureIntentLedger(), clock),
     clock,
@@ -253,6 +264,13 @@ export function manualWorld() {
   );
   return {
     handler,
+    preparation,
+    emission,
+    buyers,
+    clock,
+    uow,
+    ids,
+    requests,
     credit,
     invoices,
     settings,

@@ -19,6 +19,7 @@ import { renderCustomerAccessOpenedMail } from "./customer-access-opened-mail.js
 import { renderHolderTransferredMail } from "./holder-transferred-mail.js";
 import { renderInvoiceIssuedMail } from "./invoice-issued-mail.js";
 import { renderCreditNoteIssuedMail } from "./credit-note-issued-mail.js";
+import { renderQuoteSentMail } from "./quote-sent-mail.js";
 import { renderPeriodQuoteMail } from "./period-quote-mail.js";
 import { renderInHouseRecapMail } from "./in-house-recap-mail.js";
 import { renderLinkPaymentReceivedMail } from "./link-payment-received-mail.js";
@@ -381,6 +382,7 @@ export function b2bMailTemplates(brand: MailBranding): TemplateRegistry<B2bMails
     "customer.collection-notice": (data) => renderCollectionNoticeMail(data, customerMail),
     "customer.invoice-issued": (data) => renderInvoiceIssuedMail(data, customerMail),
     "customer.credit-note-issued": (data) => renderCreditNoteIssuedMail(data, customerMail),
+    "customer.quote-sent": (data) => renderQuoteSentMail(data, customerMail),
     "customer.period-quote": (data) => renderPeriodQuoteMail(data, customerMail),
     "customer.in-house-recap": (data) => renderInHouseRecapMail(data, customerMail),
     "customer.order-cancelled": (data) => renderOrderCancelledMail(data, customerMail),

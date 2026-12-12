@@ -14,6 +14,8 @@ import { ManualCreditNoteNotice } from "./manual-invoicing/application/manual-cr
 import { ManualInvoiceNoticeStatus } from "./manual-invoicing/application/manual-invoice-notice-status.js";
 import { GetManualInvoiceDocumentHandler } from "./manual-invoicing/application/queries/get-manual-invoice-document.handler.js";
 import { ManualInvoiceBuyers } from "./manual-invoicing/application/manual-invoice-buyers.js";
+import { ManualInvoiceEmission } from "./manual-invoicing/application/manual-invoice-emission.js";
+import { ManualInvoicePreparation } from "./manual-invoicing/application/manual-invoice-preparation.js";
 import { ManualInvoiceTerms } from "./manual-invoicing/application/manual-invoice-terms.js";
 import { GetManualInvoiceSettingsHandler } from "./manual-invoicing/application/queries/get-manual-invoice-settings.handler.js";
 import { GetManualInvoiceHandler } from "./manual-invoicing/application/queries/get-manual-invoice.handler.js";
@@ -96,6 +98,8 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   { provide: ManualInvoiceSettingsRepository, useClass: PrismaManualInvoiceSettingsRepository },
   ManualInvoiceBuyers,
   ManualInvoiceTerms,
+  ManualInvoicePreparation,
+  ManualInvoiceEmission,
   ManualInvoiceNoticeStatus,
   ManualCreditNoteNotice,
   IssueManualInvoiceHandler,

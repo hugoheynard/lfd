@@ -29,6 +29,24 @@ export const BILLING_MAILS_IT: BillingMailsCopy = {
       "Questa fattura è consultabile in qualsiasi momento nella sua area clienti, sezione «Le mie fatture». Per qualsiasi domanda, risponda a questo messaggio.",
     accountlessFooter: "Per qualsiasi domanda, risponda a questa e-mail.",
   },
+  "customer.quote-sent": {
+    kicker: "Il suo preventivo",
+    title: "Il suo preventivo {number}",
+    subject: "{title} — {seller}",
+    greeting: "Buongiorno,",
+    intro:
+      "{seller} le invia il preventivo {number}, intestato a {buyer}, per un importo di {total} IVA inclusa, valido fino al {validUntil}.",
+    attachedNote: "È allegato a questo messaggio in formato PDF.",
+    quoteLabel: "Preventivo",
+    dateLabel: "Data",
+    validUntilLabel: "Valido fino al",
+    addressedToLabel: "Intestato a",
+    totalLabel: "Totale IVA inclusa",
+    footer:
+      "Per accettare questo preventivo, risponda a questo messaggio. Le sue fatture restano consultabili nella sua area clienti, sezione «Le mie fatture».",
+    accountlessFooter:
+      "Per accettare questo preventivo o per qualsiasi domanda, risponda a questa e-mail.",
+  },
   "customer.credit-note-issued": {
     kicker: "La sua nota di credito",
     title: "La sua nota di credito {number}",

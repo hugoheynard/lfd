@@ -60,6 +60,31 @@ export interface InvoiceIssuedCopy {
 }
 
 /**
+ * **« Votre devis DV-… »** — le devis libre (`plan-facture-libre.md`,
+ * § 2.12 decies), calqué sur « Votre facture », sans lien : un devis n'est
+ * pas dans l'espace client. Les valeurs arrivent déjà mises en forme.
+ */
+export interface QuoteSentCopy {
+  readonly kicker: string;
+  /** `{number}` — « Votre devis DV-LFD-2026-000001 ». */
+  readonly title: string;
+  /** `{title}`, `{seller}`. */
+  readonly subject: string;
+  readonly greeting: string;
+  /** `{seller}`, `{number}`, `{buyer}`, `{total}`, `{validUntil}`. */
+  readonly intro: string;
+  readonly attachedNote: string;
+  readonly quoteLabel: string;
+  readonly dateLabel: string;
+  readonly validUntilLabel: string;
+  readonly addressedToLabel: string;
+  readonly totalLabel: string;
+  readonly footer: string;
+  /** Le pied d'un acheteur sans espace client. */
+  readonly accountlessFooter: string;
+}
+
+/**
  * **« Votre avoir AV-… »** — l'avoir d'une facture libre
  * (`plan-facture-libre.md`, § 2.12 nonies), calqué sur « Votre facture ».
  * Les valeurs arrivent déjà mises en forme : seuls les mots se traduisent.
@@ -215,6 +240,7 @@ export interface InHouseRecapCopy {
 export interface BillingMailsCopy {
   readonly "customer.invoice-issued": InvoiceIssuedCopy;
   readonly "customer.credit-note-issued": CreditNoteIssuedCopy;
+  readonly "customer.quote-sent": QuoteSentCopy;
   readonly "customer.period-quote": PeriodQuoteCopy;
   readonly "customer.in-house-recap": InHouseRecapCopy;
   readonly "customer.collection-notice": CollectionNoticeCopy;

@@ -6,6 +6,7 @@ import type { Response } from "express";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetInvoiceSpecimenQuery } from "../application/queries/get-invoice-specimen.query.js";
 import { GetPeriodQuoteSpecimenQuery } from "../application/queries/get-period-quote-specimen.query.js";
+import { GetManualQuoteSpecimenQuery } from "../manual-invoicing/application/queries/get-manual-quote-specimen.query.js";
 import type { InvoiceDocument } from "../../../invoicing/channels/documents/index.js";
 
 /**
@@ -39,12 +40,18 @@ export class AdminInvoiceSpecimenController {
     return this.serve(new GetPeriodQuoteSpecimenQuery(), response);
   }
 
+  /** Le devis libre d'exemple (`plan-facture-libre.md`, § 2.6). */
+  @Get("manual-quote.pdf")
+  manualQuote(@Res({ passthrough: true }) response: Response): Promise<StreamableFile> {
+    return this.serve(new GetManualQuoteSpecimenQuery(), response);
+  }
+
   private async serve(
-    query: GetInvoiceSpecimenQuery | GetPeriodQuoteSpecimenQuery,
+    query: GetInvoiceSpecimenQuery | GetPeriodQuoteSpecimenQuery | GetManualQuoteSpecimenQuery,
     response: Response,
   ): Promise<StreamableFile> {
     const pdf = await this.queries.execute<
-      GetInvoiceSpecimenQuery | GetPeriodQuoteSpecimenQuery,
+      GetInvoiceSpecimenQuery | GetPeriodQuoteSpecimenQuery | GetManualQuoteSpecimenQuery,
       InvoiceDocument
     >(query);
     response.setHeader("Content-Type", "application/pdf");

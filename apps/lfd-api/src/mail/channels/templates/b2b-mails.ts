@@ -7,6 +7,7 @@ import type { CustomerRequestMailData } from "../../templates/customer-request-m
 import type { DeliveryEnRouteMailData } from "../../templates/delivery-en-route-mail.js";
 import type { InvoiceIssuedMailData } from "../../templates/invoice-issued-mail.js";
 import type { CreditNoteIssuedMailData } from "../../templates/credit-note-issued-mail.js";
+import type { QuoteSentMailData } from "../../templates/quote-sent-mail.js";
 import type { PeriodQuoteMailData } from "../../templates/period-quote-mail.js";
 import type { InHouseRecapMailData } from "../../templates/in-house-recap-mail.js";
 import type { RecurringSalesTermsChangedMailData } from "../../templates/recurring-sales-terms-changed-mail.js";
@@ -46,6 +47,7 @@ import type { VitrineNoticeMailData } from "../../templates/vitrine-notice-mail.
 export type {
   InvoiceIssuedMailData,
   CreditNoteIssuedMailData,
+  QuoteSentMailData,
   PeriodQuoteMailData,
   InHouseRecapMailData,
   OrderCancelledMailData,
@@ -125,6 +127,11 @@ export interface B2bMails {
    * destinataires que sa facture. Cf. `credit-note-issued-mail.ts`.
    */
   "customer.credit-note-issued": CreditNoteIssuedMailData;
+  /**
+   * **« Votre devis DV-… »** — le devis libre, au client (contact de
+   * facturation) ou à l'acheteur ponctuel. Cf. `quote-sent-mail.ts`.
+   */
+  "customer.quote-sent": QuoteSentMailData;
   /**
    * **« Devis D-… »** — le devis de période d'un organisme public, à
    * retourner avec son numéro d'engagement (plan

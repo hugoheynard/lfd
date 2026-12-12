@@ -248,6 +248,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // datés, les articles (plan-facture-libre.md, § 2.8).
     "accounting_activity.",
     "manual_invoice_article.",
+    "manual_quote.",
     // Le virement reçu qui règle des factures au virement (plan virement, T3).
     "bank_transfer.",
     // Les liens de paiement libres, créés et annulés sous `b2b_accounting`

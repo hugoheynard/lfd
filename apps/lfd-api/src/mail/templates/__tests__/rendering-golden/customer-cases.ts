@@ -31,6 +31,18 @@ const CREDIT_NOTE: B2bMails["customer.credit-note-issued"] = {
   locale: "fr",
 };
 
+const MANUAL_QUOTE: B2bMails["customer.quote-sent"] = {
+  quoteNumber: "DV-LFD-2026-000001",
+  sellerName: "CRAZEATIVITY",
+  buyerName: "SAS des Trois Ponts",
+  issuedOn: "mercredi 30 septembre 2026",
+  validUntil: "vendredi 30 octobre 2026",
+  total: "123,45 €",
+  document: { fileName: "DV-LFD-2026-000001.pdf", pdfBase64: "JVBERi0=" },
+  accountless: false,
+  locale: "fr",
+};
+
 const INVOICE: B2bMails["customer.invoice-issued"] = {
   invoiceNumber: "FA-LFD-2026-000001",
   sellerName: "CRAZEATIVITY",
@@ -72,6 +84,7 @@ export const CUSTOMER_CASES: Pick<
   | "customer.collection-notice"
   | "customer.invoice-issued"
   | "customer.credit-note-issued"
+  | "customer.quote-sent"
   | "customer.period-quote"
   | "customer.in-house-recap"
   | "customer.mandate-to-sign"
@@ -109,6 +122,10 @@ export const CUSTOMER_CASES: Pick<
       publicPaymentDeadlineDays: 30,
     },
     accountless: { ...INVOICE, invoicesUrl: "", accountless: true },
+  },
+  "customer.quote-sent": {
+    full: MANUAL_QUOTE,
+    accountless: { ...MANUAL_QUOTE, document: null, accountless: true },
   },
   "customer.credit-note-issued": {
     full: CREDIT_NOTE,

@@ -34,6 +34,23 @@ export const BILLING_MAILS_FR: BillingMailsCopy = {
       "Cette facture est consultable à tout moment dans votre espace client, rubrique « Mes factures ». Pour toute question, répondez à ce message.",
     accountlessFooter: "Pour toute question, répondez à cet e-mail.",
   },
+  "customer.quote-sent": {
+    kicker: "Votre devis",
+    title: "Votre devis {number}",
+    subject: "{title} — {seller}",
+    greeting: "Bonjour,",
+    intro:
+      "{seller} vous adresse le devis {number}, établi pour {buyer}, d'un montant de {total} TTC, valable jusqu'au {validUntil}.",
+    attachedNote: "Il est joint à ce message au format PDF.",
+    quoteLabel: "Devis",
+    dateLabel: "Date",
+    validUntilLabel: "Valable jusqu'au",
+    addressedToLabel: "Adressé à",
+    totalLabel: "Total TTC",
+    footer:
+      "Pour accepter ce devis, répondez à ce message. Vos factures restent consultables dans votre espace client, rubrique « Mes factures ».",
+    accountlessFooter: "Pour accepter ce devis ou pour toute question, répondez à cet e-mail.",
+  },
   "customer.credit-note-issued": {
     kicker: "Votre avoir",
     title: "Votre avoir {number}",

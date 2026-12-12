@@ -738,5 +738,17 @@
       "htmlSha256": "50324e28813fa07e118f90eff0c170be8edcb2e10f7cec7e3c4f2d26329c2e5b",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
+  },
+  "customer.quote-sent": {
+    "full": {
+      "subject": "Votre devis DV-LFD-2026-000001 — CRAZEATIVITY",
+      "htmlSha256": "1391202ca91abf7c8c17de42eb4d22691226b86848b04a6ad144d3281657c74b",
+      "attachmentsSha256": "7cc0bad81bcc67c2c2b51cda570c6d5e6394e91c78767c71d079bfe3cab30825"
+    },
+    "accountless": {
+      "subject": "Votre devis DV-LFD-2026-000001 — CRAZEATIVITY",
+      "htmlSha256": "938f42432dd1d57fe7c58be8cd88e156efe6f484aab4d496eb8ca73673e5b0fd",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    }
   }
 }

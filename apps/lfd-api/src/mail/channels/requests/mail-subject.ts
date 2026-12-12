@@ -39,6 +39,9 @@ export const MAIL_SUBJECT_TYPES = [
   // Le récapitulatif des BL d'un restaurant maison (`customer.in-house-recap`) :
   // il remplace la facture, il a son propre objet.
   "in_house_recap",
+  // Le devis libre (`customer.quote-sent`) : il n'est pas encore une facture,
+  // il a son propre objet.
+  "manual_quote",
 ] as const;
 
 export type MailSubjectType = (typeof MAIL_SUBJECT_TYPES)[number];

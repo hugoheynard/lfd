@@ -797,6 +797,70 @@ L'e-mail « Votre facture » et le PDF de la facture libre (décidé par Hugo le
   « Pour toute question, répondez à cet e-mail. » (`accountlessFooter`,
   fr/en/it) ; le texte des clients ne change pas.
 
+### 2.12 decies Tranché en bâtissant L9 (2026-12-12)
+
+Le devis libre, biens seulement. Agrégat `ManualQuote`
+(`apps/lfd-api/src/lafoliecoffee/accounting/manual-invoicing/domain/entities/manual-quote.ts`),
+tables `manual_quote` et `manual_quote_counter` (migration
+`20261213090000_le_devis_libre`, additive, retour arrière dans
+`prisma/rollback/`).
+
+| Route (sous `/admin/accounting/manual-quotes`) | Droit                   | Rejeu     | Fait au journal                                       |
+| ---------------------------------------------- | ----------------------- | --------- | ----------------------------------------------------- |
+| `GET`, `GET :quoteId`, `GET :quoteId/pdf`      | `manual_invoices:read`  | —         | —                                                     |
+| `POST` (brouillon)                             | `manual_invoices:write` | intention | `manual_quote.created`                                |
+| `PUT :quoteId` (brouillon seulement)           | `manual_invoices:write` | intention | `manual_quote.revised`                                |
+| `POST :quoteId/send`                           | `manual_invoices:write` | intention | `manual_quote.sent`                                   |
+| `POST :quoteId/notice` (envoi manuel)          | `manual_invoices:write` | intention | `manual_quote.notice_requested`                       |
+| `POST :quoteId/decline` `{ reason }`           | `manual_invoices:write` | intention | `manual_quote.declined`                               |
+| `POST :quoteId/invoice` → id de la facture     | `manual_invoices:write` | intention | `manual_quote.invoiced` (+ `invoice.manually_issued`) |
+| `POST :quoteId/duplicate` → id du brouillon    | `manual_invoices:write` | intention | `manual_quote.created` (`duplicatedFrom`)             |
+
+- **Le numéro** `DV-<préfixe des factures>-<année>-<rang sur six chiffres>`
+  est pris **à la création du brouillon** (le préfixe se lit au canal
+  `IssuerSettings`, le rang à `manual_quote_counter`, sous verrou). Une
+  société sans préfixe ne crée pas de devis (`prefix_missing`, 409).
+  L'année est celle du jour de Paris de la création.
+- **L'acheteur** : un nouveau ponctuel est créé avec le brouillon (comme à
+  l'émission d'une facture, code compris) ; le devis garde ensuite un client
+  ou un ponctuel existant. « Au compte » est refusé pour un ponctuel dès le
+  devis. La société d'un devis ne change pas (son numéro porte son préfixe).
+- **Le moyen** n'a pas d'échéance : elle se calcule le jour de la
+  facturation, au délai de l'entité (ou de la forme publique au compte).
+- **La validité** : saisie, sinon `quoteValidityDays` de l'entité comptés du
+  jour de création ; jamais avant aujourd'hui (à la création, à la
+  modification, à l'envoi). Un devis envoyé dont la validité est passée se
+  **lit** `expired` (jour de Paris de l'horloge) ; rien ne l'écrit.
+  `expired` est un état final : ni facturé, ni refusé, ni son e-mail ; le geste
+  de sortie est « Dupliquer ».
+- **Les montants figés** : `amounts` (jsonb) est la sortie de L2 telle quelle
+  — lignes du corps v3, motifs, ventilation — relue sous un schéma de
+  contrôle. « Facturer ce devis » la passe à l'émission **sans rien
+  recalculer** (`ManualInvoiceEmission`, partagée avec l'émission d'une
+  saisie) ; l'agrégat de la facture revérifie. Devis verrouillé
+  (`SELECT … FOR UPDATE`), `invoice_id` unique, refus avant le numéro de
+  facture. La duplication, elle, **recalcule** (articles et taux du jour).
+- **Le PDF** : un PDF ordinaire (ni Factur-X, ni PDF/A, ni pénalités), par les
+  briques de la facture ; « BROUILLON » en filigrane sur un brouillon. Rangé
+  par l'envoi de l'e-mail sous `manual-quotes/<société>/<numéro>-r<révision>.pdf` ;
+  la route du PDF lit le rangé, sinon rend en mémoire sans rien écrire. Sur la
+  planche des documents (`manual-quote.pdf`).
+- **L'e-mail « Votre devis »** (`customer.quote-sent`, fr/en/it) : sans
+  bouton (un devis n'est pas dans l'espace client) ; pied client « Pour
+  accepter ce devis, répondez à ce message… », pied d'un ponctuel
+  `accountlessFooter`. Destinataires : le contact de facturation du client
+  (à défaut son détenteur), ou l'adresse du ponctuel. En automatique, l'envoi
+  du devis pose `notice_requested_at` et le fait durable
+  `manual_quote.notice_requested` ; l'abonné `SendManualQuoteNotice` range le
+  PDF puis demande l'e-mail. En manuel, « Envoyer l'e-mail du devis » sur le
+  détail, une fois (`notice_already_requested`), refusé sans destinataire.
+  Sujet d'e-mail neuf : `manual_quote`. État au détail : `sent` (suivi des
+  e-mails), `no_recipient`, `pending` (demandé), `held`.
+- **Les écrans** : Finance › Devis (`/finance/devis`, liste filtrée par
+  état), le détail (`/finance/devis/:id`), la saisie de la facture libre en
+  mode devis (`/finance/devis/nouveau`, `/finance/devis/:id/modifier`), avec
+  « Valable jusqu'au ». Le refus se saisit sur le détail avec son motif.
+
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
 - **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`
@@ -848,7 +912,7 @@ anciens lots F0 à F6 y sont redistribués.
 | L6c ✅ | **Bâti le 2026-12-12** (§ 2.12 nonies). **L'e-mail « votre facture » et le PDF** (décidé par Hugo le 2026-12-12) : l'adresse e-mail d'un acheteur ponctuel (facultative) ; un réglage par entité, envoi **automatique ou manuel** ; en automatique, l'e-mail part à l'émission, l'avoir aussi ; en manuel, le détail porte « Envoyer la facture », par intention ; le PDF se télécharge depuis le détail sous le droit `manual_invoices` | L6b       |
 | L7     | **Le rapprochement** d'un ponctuel avec un compte client : lien historisé, alias de code, « Mes factures » muré ; e2e du mur                                                                                                                                                                                                                                                                                                             | L4        |
 | L8     | **Le lien de paiement** d'une facture libre                                                                                                                                                                                                                                                                                                                                                                                              | L4, Q1    |
-| L9     | **Le devis libre** — juste après L6c (Hugo, 2026-12-12), biens seulement ; les prestations viendront ensemble sur la facture et le devis                                                                                                                                                                                                                                                                                                 | L4        |
+| L9 ✅  | **Bâti le 2026-12-12** (§ 2.12 decies). **Le devis libre** — biens seulement : brouillon, envoi, refus, facturation aux montants figés, duplication, PDF, e-mail « Votre devis » automatique ou manuel, écrans Finance › Devis                                                                                                                                                                                                           | L4        |
 
 ## 4. Hors plan, nommé
 

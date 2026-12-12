@@ -19,6 +19,7 @@ const ROUTES: Readonly<Record<string, (id: string) => string | null>> = {
   staff_role: (id) => `/admin/roles/${encodeURIComponent(id)}`,
   order: (id) => `/commandes/${encodeURIComponent(id)}`,
   legal_entity: (id) => `/finance/entites-juridiques/${encodeURIComponent(id)}`,
+  manual_quote: (id) => `/finance/devis/${encodeURIComponent(id)}`,
 };
 
 /** L'adresse de la fiche du sujet, ou `null` s'il n'en a pas. */

@@ -994,6 +994,14 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     needs: 'manual_invoices:read',
   },
   {
+    // Les devis libres : saisis comme une facture libre, facturés à leurs montants.
+    key: 'devis',
+    label: 'Devis',
+    link: '/finance/devis',
+    icon: 'file-add',
+    needs: 'manual_invoices:read',
+  },
+  {
     // Ce qu'une ligne de facture libre pré-remplit ; nomme son activité.
     key: 'articles',
     label: 'Articles',

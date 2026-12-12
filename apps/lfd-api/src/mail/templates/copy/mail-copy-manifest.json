@@ -1038,6 +1038,95 @@
         "fr": "Pour toute question, répondez à cet e-mail."
       }
     },
+    "customer.quote-sent": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Votre devis"
+      },
+      "title": {
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
+        "fr": "Votre devis {number}"
+      },
+      "subject": {
+        "variables": [
+          "title",
+          "seller"
+        ],
+        "required": [
+          "title",
+          "seller"
+        ],
+        "fr": "{title} — {seller}"
+      },
+      "greeting": {
+        "variables": [],
+        "required": [],
+        "fr": "Bonjour,"
+      },
+      "intro": {
+        "variables": [
+          "seller",
+          "number",
+          "buyer",
+          "total",
+          "validUntil"
+        ],
+        "required": [
+          "seller",
+          "number",
+          "buyer",
+          "total",
+          "validUntil"
+        ],
+        "fr": "{seller} vous adresse le devis {number}, établi pour {buyer}, d'un montant de {total} TTC, valable jusqu'au {validUntil}."
+      },
+      "attachedNote": {
+        "variables": [],
+        "required": [],
+        "fr": "Il est joint à ce message au format PDF."
+      },
+      "quoteLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Devis"
+      },
+      "dateLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Date"
+      },
+      "validUntilLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Valable jusqu'au"
+      },
+      "addressedToLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Adressé à"
+      },
+      "totalLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Total TTC"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Pour accepter ce devis, répondez à ce message. Vos factures restent consultables dans votre espace client, rubrique « Mes factures »."
+      },
+      "accountlessFooter": {
+        "variables": [],
+        "required": [],
+        "fr": "Pour accepter ce devis ou pour toute question, répondez à cet e-mail."
+      }
+    },
     "customer.credit-note-issued": {
       "kicker": {
         "variables": [],
