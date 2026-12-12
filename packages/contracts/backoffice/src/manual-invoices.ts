@@ -241,7 +241,8 @@ export interface ManualInvoicesView {
 }
 
 /**
- * L'état de l'e-mail « Votre facture » d'une facture libre :
+ * L'état de l'e-mail « Votre facture » d'une facture libre (ou « Votre avoir »
+ * d'un de ses avoirs) :
  *
  * - `sent` : demandé au service d'e-mails (`sentAt`, la première demande) ;
  * - `held` : retenu (envoi manuel), « Envoyer la facture » le fait partir ;
@@ -260,11 +261,17 @@ export interface ManualInvoiceNoticeView {
   readonly recipients: readonly string[];
 }
 
+/** Un avoir au détail de sa facture : l'état de son e-mail « Votre avoir ». */
+export interface ManualCreditNoteDetailView extends ManualCreditNoteView {
+  readonly notice: ManualInvoiceNoticeView;
+}
+
 /** Une facture libre, et ce qu'elle a figé. */
 export interface ManualInvoiceDetailView extends ManualInvoiceSummaryView {
   readonly deliveryPeriod: { readonly start: string; readonly end: string } | null;
   readonly calculation: ManualInvoiceCalculationView;
   readonly notice: ManualInvoiceNoticeView;
+  readonly creditNotes: readonly ManualCreditNoteDetailView[];
 }
 
 /** Un acheteur ponctuel déjà saisi, pour pré-remplir une saisie. */

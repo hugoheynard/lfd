@@ -138,6 +138,9 @@
     },
     "publicPayer": {
       "textSha256": "2a8081e9cd2571155a270a38425f491ea1875a4d1e517151e31a8f87f43777f1"
+    },
+    "accountless": {
+      "textSha256": "7906caff660db7821fcdba0770760680113bf39d73aea142551cd193f4dc7f21"
     }
   },
   "customer.period-quote": {
@@ -466,6 +469,14 @@
     },
     "withoutShop": {
       "textSha256": "1188e9ef8fbaaf5084e449f3cc70d833e41094d38fd08596c6d5e7c2541ac8ff"
+    }
+  },
+  "customer.credit-note-issued": {
+    "full": {
+      "textSha256": "97dbd626f78d5b38c65166a38f4f733d4a0359eda39dc7db427ece8131572319"
+    },
+    "accountless": {
+      "textSha256": "96e247e7c0f158922a8f6f45b854d353a69491f1d24a6ec6943877f65bb25aaa"
     }
   }
 }

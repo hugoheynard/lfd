@@ -46,6 +46,7 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
     MailLayouts,
     | "customer.collection-notice"
     | "customer.invoice-issued"
+    | "customer.credit-note-issued"
     | "customer.period-quote"
     | "customer.in-house-recap"
     | "customer.mandate-to-sign"
@@ -142,7 +143,47 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
         ],
       },
       { id: "cta", texts: texts("cta") },
-      { id: "footer", texts: texts("footer") },
+      {
+        id: "footer",
+        texts: [
+          ...texts("footer"),
+          ...variants({ accountlessFooter: "Acheteur sans espace client (facture libre)" }),
+        ],
+      },
+    ],
+  },
+  "customer.credit-note-issued": {
+    ctaDestination:
+      "la page « Mes factures » de son espace client ; absent pour un acheteur sans espace client, ou quand l'adresse de la boutique n'est pas configurée",
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: texts("title") },
+      {
+        id: "body",
+        texts: [...texts("greeting", "intro"), ...variants({ attachedNote: "PDF joint" })],
+      },
+      {
+        id: "summary",
+        texts: [
+          ...texts(
+            "creditNoteLabel",
+            "invoiceLabel",
+            "dateLabel",
+            "addressedToLabel",
+            "totalLabel",
+          ),
+          ...variants({ reasonLabel: "Avoir avec un motif" }),
+        ],
+      },
+      { id: "cta", texts: texts("cta") },
+      {
+        id: "footer",
+        texts: [
+          ...texts("footer"),
+          ...variants({ accountlessFooter: "Acheteur sans espace client" }),
+        ],
+      },
     ],
   },
   "customer.in-house-recap": {

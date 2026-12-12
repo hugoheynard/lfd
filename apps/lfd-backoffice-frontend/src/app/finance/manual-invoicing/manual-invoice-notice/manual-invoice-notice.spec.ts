@@ -40,7 +40,9 @@ async function render(
     ],
   });
   const fixture = TestBed.createComponent(ManualInvoiceNotice);
-  fixture.componentRef.setInput('invoice', invoice);
+  fixture.componentRef.setInput('piece', invoice);
+  fixture.componentRef.setInput('buyerKind', invoice.buyerKind);
+  fixture.componentRef.setInput('notice', invoice.notice);
   fixture.componentRef.setInput('canSend', canSend);
   fixture.detectChanges();
   await fixture.whenStable();
@@ -59,7 +61,7 @@ describe('ManualInvoiceNotice', () => {
     let reloaded = 0;
     fixture.componentInstance.sent.subscribe(() => (reloaded += 1));
 
-    expect(host(fixture).textContent).toContain('Retenue');
+    expect(host(fixture).textContent).toContain('Retenu');
     expect(host(fixture).textContent).toContain('jeanne@martin.test');
     button(fixture)?.click();
     await fixture.whenStable();
@@ -94,6 +96,30 @@ describe('ManualInvoiceNotice', () => {
     expect(host(fixture).querySelector('[data-notice-unreachable]')?.textContent).toContain(
       'Pas d’adresse e-mail : télécharger le PDF',
     );
+  });
+
+  it('un avoir retenu s’envoie sous « Envoyer l’avoir »', async () => {
+    const api = new FakeApi();
+    TestBed.configureTestingModule({
+      imports: [ManualInvoiceNotice],
+      providers: [
+        { provide: ManualInvoicesService, useValue: api },
+        { provide: NotifyService, useValue: { success: () => undefined } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ManualInvoiceNotice);
+    fixture.componentRef.setInput('piece', { id: 'cn1', number: 'AV-LFC-2026-0001' });
+    fixture.componentRef.setInput('kind', 'credit_note');
+    fixture.componentRef.setInput('buyerKind', 'one_off_person');
+    fixture.componentRef.setInput('notice', detail().notice);
+    fixture.componentRef.setInput('canSend', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(button(fixture)?.textContent).toContain('Envoyer l’avoir');
+    button(fixture)?.click();
+    await fixture.whenStable();
+    expect(api.sent.map((sent) => sent.invoiceId)).toEqual(['cn1']);
   });
 
   it('sans le droit d’écrire, aucun bouton', async () => {

@@ -83,6 +83,7 @@ export const CUSTOMER_CASE_TABLES: Pick<
   MailCaseTables,
   | "customer.collection-notice"
   | "customer.invoice-issued"
+  | "customer.credit-note-issued"
   | "customer.period-quote"
   | "customer.in-house-recap"
   | "customer.mandate-to-sign"
@@ -166,6 +167,24 @@ export const CUSTOMER_CASE_TABLES: Pick<
           bankTransferReference: data.invoiceNumber,
           publicPaymentDeadlineDays: 30,
         }),
+      ),
+      variantCase(
+        "customer.invoice-issued",
+        "accountless",
+        "Acheteur sans espace client (facture libre)",
+        (data) => ({ ...data, invoicesUrl: "", accountless: true }),
+      ),
+    ],
+    axes: [{ id: "document", values: PRESENCE, of: (data) => presence(data.document?.fileName) }],
+  },
+  "customer.credit-note-issued": {
+    cases: [
+      specimenCase("customer.credit-note-issued", "Avec l'avoir joint"),
+      variantCase(
+        "customer.credit-note-issued",
+        "accountless",
+        "Acheteur sans espace client, sans motif ni pièce",
+        (data) => ({ ...data, reason: null, invoicesUrl: "", document: null, accountless: true }),
       ),
     ],
     axes: [{ id: "document", values: PRESENCE, of: (data) => presence(data.document?.fileName) }],

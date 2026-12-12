@@ -14,6 +14,7 @@ import {
   FixedPayerContacts,
 } from "../../../../application/services/__tests__/issued-invoice-doubles.js";
 import { FixedOneOffBuyers } from "../../../../application/services/__tests__/one-off-buyer-doubles.js";
+import { CreditNoteNoticeSender } from "../../../../application/services/credit-note-notice-sender.js";
 import { InvoiceNoticeAddressees } from "../../../../application/services/invoice-notice-addressees.js";
 import { InvoiceNoticeSender } from "../../../../application/services/invoice-notice-sender.js";
 import { InvoiceMailOrigins } from "../../../../domain/ports/invoice-mail-origins.js";
@@ -58,6 +59,7 @@ export function manualNoticeWorld(contacts: ReadonlyMap<string, PayerNoticeConta
     invoices,
     new FixedInvoicePeriods(new Map()),
     addressees,
+    new CreditNoteNoticeSender(addressees, new Origins(), clock, journal, uow, mails),
     new MemoryInvoiceOrderIds(),
     new Origins(),
     clock,

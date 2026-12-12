@@ -16,6 +16,7 @@ import type {
   NoticeAddress,
   PayerNoticeContacts,
 } from "../../../domain/services/collection-notice-recipient.js";
+import { CreditNoteNoticeSender } from "../credit-note-notice-sender.js";
 import { InvoiceNoticeAddressees } from "../invoice-notice-addressees.js";
 import { InvoiceNoticeSender } from "../invoice-notice-sender.js";
 import { FixedOneOffBuyers } from "./one-off-buyer-doubles.js";
@@ -77,6 +78,18 @@ export function noticeWorld(options: { readonly contacts?: PayerNoticeContacts }
       new FixedPayerContacts(new Map([[payerId, options.contacts ?? ONE_CONTACT]])),
       new NoSites(),
       new FixedOneOffBuyers(),
+    ),
+    new CreditNoteNoticeSender(
+      new InvoiceNoticeAddressees(
+        new FixedPayerContacts(new Map()),
+        new NoSites(),
+        new FixedOneOffBuyers(),
+      ),
+      new Origins(),
+      clock,
+      events,
+      uow,
+      mails,
     ),
     new MemoryInvoiceOrderIds(),
     new Origins(),

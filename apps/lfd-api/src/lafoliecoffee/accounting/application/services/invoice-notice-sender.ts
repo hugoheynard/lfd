@@ -14,20 +14,21 @@ import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
 import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
-import { COMPANY_BUYER_KIND } from "../../../../invoicing/channels/body/index.js";
 import type { InvoiceRecipient } from "../../domain/services/invoice-notice-recipients.js";
+import { CreditNoteNoticeSender } from "./credit-note-notice-sender.js";
 import { InvoiceNoticeAddressees } from "./invoice-notice-addressees.js";
+import {
+  INVOICE_NOTICE_TEMPLATE,
+  INVOICES_PATH,
+  invoiceMailSubjects,
+  isCompanyBuyer,
+  storedNoticeDocument,
+} from "./invoice-notice-mail.js";
 import { invoiceNoticeContent } from "../../domain/services/invoice-notice-wording.js";
 import type { InvoiceDocument } from "../../../../invoicing/channels/documents/index.js";
 
 /** Longueur gardée d'un refus du fournisseur : un témoin, pas une pile. */
 const MAX_FAILURE_LENGTH = 500;
-
-/** Le modèle de l'e-mail « Votre facture ». */
-export const INVOICE_NOTICE_TEMPLATE = "customer.invoice-issued";
-
-/** L'ancre de « Mes factures » dans `/mon-compte`. */
-export const INVOICES_PATH = "/mon-compte#compte-invoices";
 
 const NO_RECIPIENT =
   "personne à prévenir : le payeur n'a ni contact de facturation ni détenteur joignable, " +
@@ -80,6 +81,7 @@ export class InvoiceNoticeSender {
     private readonly invoices: InvoiceById,
     private readonly periods: InvoicePeriodsReader,
     private readonly addressees: InvoiceNoticeAddressees,
+    private readonly creditNotes: CreditNoteNoticeSender,
     private readonly orderIds: InvoiceOrderIdsReader,
     private readonly origins: InvoiceMailOrigins,
     private readonly clock: Clock,
@@ -98,14 +100,23 @@ export class InvoiceNoticeSender {
    *   leur fait, quand au moins un e-mail est demandé : l'envoi d'une facture
    *   retenue y pose `sent_at` (§ 14.5, B1), jamais avant. Personne à
    *   prévenir : rien n'est demandé, il n'est pas appelé.
-   * @returns les destinataires ; `null` si rien n'était à envoyer (avoir, facture absente).
+   * Un avoir n'arrive ici que retenu — l'avoir d'une facture libre
+   * (`plan-facture-libre.md`, § 2.12 nonies) : « Votre avoir » part par
+   * `CreditNoteNoticeSender`. Un avoir de facture de bons n'a ni retenue ni
+   * fait `invoice.issued`, et n'envoie rien.
+   *
+   * @returns les destinataires ; `null` si rien n'était à envoyer (pièce absente).
    */
   async send(
     invoiceId: string,
     document: InvoiceDocument | null,
     onRequested: () => Promise<void> = () => Promise.resolve(),
   ): Promise<readonly InvoiceRecipient[] | null> {
-    const subject = await this.subjectOf(invoiceId);
+    const piece = await invoiceOfRecord(await this.invoices.byId(invoiceId));
+    if (piece?.isCreditNote === true) {
+      return this.creditNotes.send(piece, document, onRequested);
+    }
+    const subject = piece === null ? null : await this.subjectOf(piece);
     if (subject === null) {
       return null;
     }
@@ -115,17 +126,7 @@ export class InvoiceNoticeSender {
       // échec — le détail de la facture dit « pas d'adresse : télécharger le PDF ».
       return recipients;
     }
-    const key = document === null ? null : invoice.toState().documentKey;
-    const data = {
-      ...content,
-      document:
-        document === null || key === null
-          ? null
-          : {
-              fileName: document.fileName,
-              pdfStored: { store: "customer-documents" as const, key },
-            },
-    };
+    const data = { ...content, document: storedNoticeDocument(invoice, document) };
     await this.uow.run(async () => {
       for (const recipient of recipients) {
         await this.mail.send({
@@ -165,7 +166,8 @@ export class InvoiceNoticeSender {
     resendId: string,
     seal: () => Promise<void> = () => Promise.resolve(),
   ): Promise<InvoiceNoticeOutcome | null> {
-    const subject = await this.subjectOf(invoiceId);
+    const piece = await invoiceOfRecord(await this.invoices.byId(invoiceId));
+    const subject = piece === null ? null : await this.subjectOf(piece);
     if (subject === null) {
       return null;
     }
@@ -173,19 +175,7 @@ export class InvoiceNoticeSender {
     if (recipients.length === 0) {
       return { recipients, failure: NO_RECIPIENT };
     }
-    // L'exemplaire rangé à l'émission, comme au premier envoi : le renvoi joint
-    // le MÊME fichier, jamais un rendu refait (revue du service d'e-mails, cas 7).
-    const key = document === null ? null : invoice.toState().documentKey;
-    const data = {
-      ...content,
-      document:
-        document === null || key === null
-          ? null
-          : {
-              fileName: document.fileName,
-              pdfStored: { store: "customer-documents" as const, key },
-            },
-    };
+    const data = { ...content, document: storedNoticeDocument(invoice, document) };
     const failure = await this.sendEach(
       data,
       recipients,
@@ -213,11 +203,7 @@ export class InvoiceNoticeSender {
   }
 
   /** La facture, ses mots et ses destinataires ; `null` pour une pièce absente ou un avoir. */
-  private async subjectOf(invoiceId: string): Promise<NoticeSubject | null> {
-    const invoice = await invoiceOfRecord(await this.invoices.byId(invoiceId));
-    if (invoice === null) {
-      return null;
-    }
+  private async subjectOf(invoice: Invoice): Promise<NoticeSubject | null> {
     const content = await this.contentOf(invoice);
     if (content === null) {
       return null;
@@ -244,8 +230,13 @@ export class InvoiceNoticeSender {
     if (content === null) {
       return null;
     }
-    // Aucune langue de destinataire n'existe encore (cf. `mail-copy.ts`).
-    return { ...content, locale: DEFAULT_MAIL_LOCALE };
+    // Aucune langue de destinataire n'existe encore (cf. `mail-copy.ts`). Sans
+    // espace client, le pied n'en parle pas (décidé par Hugo le 2026-12-12).
+    return {
+      ...content,
+      locale: DEFAULT_MAIL_LOCALE,
+      ...(isCompanyBuyer(invoice) ? {} : { accountless: true }),
+    };
   }
 
   /** @returns `null` si le fournisseur a tout accepté, sinon ses refus. */
@@ -277,29 +268,4 @@ export class InvoiceNoticeSender {
       MAX_FAILURE_LENGTH,
     );
   }
-}
-
-function isCompanyBuyer(invoice: Invoice): boolean {
-  return invoice.toState().buyerKind === COMPANY_BUYER_KIND;
-}
-
-/**
- * Les sujets d'un avis de facture : la facture, sa société payeuse (pas un
- * acheteur ponctuel) et CHACUNE de ses commandes — la fiche d'une commande retrouve ainsi sa facture (plan
- * `le-sujet-des-e-mails.md`, règle 2).
- */
-export function invoiceMailSubjects(
-  invoice: Invoice,
-  orderIds: readonly string[],
-): readonly MailSubject[] {
-  const state = invoice.toState();
-  // Un acheteur ponctuel n'est pas une société : son identifiant n'est pas un sujet `company`.
-  const payer: readonly MailSubject[] = isCompanyBuyer(invoice)
-    ? [{ type: "company", id: state.buyer.companyId }]
-    : [];
-  return [
-    { type: "invoice", id: state.id },
-    ...payer,
-    ...orderIds.map((id) => ({ type: "order" as const, id })),
-  ];
 }

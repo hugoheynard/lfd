@@ -10,6 +10,7 @@ import { RestoreManualInvoiceArticleHandler } from "./manual-invoicing/applicati
 import { ReviseManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/revise-manual-invoice-article.handler.js";
 import { SaveManualInvoiceSettingsHandler } from "./manual-invoicing/application/commands/save-manual-invoice-settings.handler.js";
 import { SendManualInvoiceNoticeHandler } from "./manual-invoicing/application/commands/send-manual-invoice-notice.handler.js";
+import { ManualCreditNoteNotice } from "./manual-invoicing/application/manual-credit-note-notice.js";
 import { ManualInvoiceNoticeStatus } from "./manual-invoicing/application/manual-invoice-notice-status.js";
 import { GetManualInvoiceDocumentHandler } from "./manual-invoicing/application/queries/get-manual-invoice-document.handler.js";
 import { ManualInvoiceBuyers } from "./manual-invoicing/application/manual-invoice-buyers.js";
@@ -96,6 +97,7 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   ManualInvoiceBuyers,
   ManualInvoiceTerms,
   ManualInvoiceNoticeStatus,
+  ManualCreditNoteNotice,
   IssueManualInvoiceHandler,
   SendManualInvoiceNoticeHandler,
   GetManualInvoiceDocumentHandler,

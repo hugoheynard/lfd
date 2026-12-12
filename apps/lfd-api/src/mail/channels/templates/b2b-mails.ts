@@ -6,6 +6,7 @@ import type { HolderTransferredMailData } from "../../templates/holder-transferr
 import type { CustomerRequestMailData } from "../../templates/customer-request-mail.js";
 import type { DeliveryEnRouteMailData } from "../../templates/delivery-en-route-mail.js";
 import type { InvoiceIssuedMailData } from "../../templates/invoice-issued-mail.js";
+import type { CreditNoteIssuedMailData } from "../../templates/credit-note-issued-mail.js";
 import type { PeriodQuoteMailData } from "../../templates/period-quote-mail.js";
 import type { InHouseRecapMailData } from "../../templates/in-house-recap-mail.js";
 import type { RecurringSalesTermsChangedMailData } from "../../templates/recurring-sales-terms-changed-mail.js";
@@ -44,6 +45,7 @@ import type { VitrineNoticeMailData } from "../../templates/vitrine-notice-mail.
  */
 export type {
   InvoiceIssuedMailData,
+  CreditNoteIssuedMailData,
   PeriodQuoteMailData,
   InHouseRecapMailData,
   OrderCancelledMailData,
@@ -118,6 +120,11 @@ export interface B2bMails {
    * la facturation du payeur et celle des sous-comptes. Cf. `invoice-issued-mail.ts`.
    */
   "customer.invoice-issued": InvoiceIssuedMailData;
+  /**
+   * **« Votre avoir AV-… »** — l'avoir d'une facture libre, aux mêmes
+   * destinataires que sa facture. Cf. `credit-note-issued-mail.ts`.
+   */
+  "customer.credit-note-issued": CreditNoteIssuedMailData;
   /**
    * **« Devis D-… »** — le devis de période d'un organisme public, à
    * retourner avec son numéro d'engagement (plan

@@ -51,6 +51,39 @@ export interface InvoiceIssuedCopy {
   readonly totalLabel: string;
   readonly cta: string;
   readonly footer: string;
+  /**
+   * Le pied d'une facture adressée à un acheteur sans espace client (un
+   * acheteur ponctuel de la facture libre) : ni « Mes factures » ni espace
+   * client (décidé par Hugo le 2026-12-12).
+   */
+  readonly accountlessFooter: string;
+}
+
+/**
+ * **« Votre avoir AV-… »** — l'avoir d'une facture libre
+ * (`plan-facture-libre.md`, § 2.12 nonies), calqué sur « Votre facture ».
+ * Les valeurs arrivent déjà mises en forme : seuls les mots se traduisent.
+ */
+export interface CreditNoteIssuedCopy {
+  readonly kicker: string;
+  /** `{number}` — « Votre avoir AV-LFD-2026-000001 ». */
+  readonly title: string;
+  /** `{title}`, `{seller}`. */
+  readonly subject: string;
+  readonly greeting: string;
+  /** `{seller}`, `{number}`, `{invoice}` (la facture corrigée), `{buyer}`, `{total}`. */
+  readonly intro: string;
+  readonly attachedNote: string;
+  readonly creditNoteLabel: string;
+  readonly invoiceLabel: string;
+  readonly dateLabel: string;
+  readonly addressedToLabel: string;
+  readonly reasonLabel: string;
+  readonly totalLabel: string;
+  readonly cta: string;
+  readonly footer: string;
+  /** Le pied d'un acheteur sans espace client. */
+  readonly accountlessFooter: string;
 }
 
 /**
@@ -181,6 +214,7 @@ export interface InHouseRecapCopy {
 /** La famille « facturation et prélèvement », une section par clé du registre. */
 export interface BillingMailsCopy {
   readonly "customer.invoice-issued": InvoiceIssuedCopy;
+  readonly "customer.credit-note-issued": CreditNoteIssuedCopy;
   readonly "customer.period-quote": PeriodQuoteCopy;
   readonly "customer.in-house-recap": InHouseRecapCopy;
   readonly "customer.collection-notice": CollectionNoticeCopy;

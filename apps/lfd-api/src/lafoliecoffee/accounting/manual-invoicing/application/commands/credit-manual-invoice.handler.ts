@@ -24,6 +24,7 @@ import {
   ManualInvoiceActivityRecorder,
 } from "../../domain/ports/manual-invoice-activities.js";
 import type { CreditManualInvoicePayload } from "@lfd/backoffice-contracts";
+import { ManualCreditNoteNotice } from "../manual-credit-note-notice.js";
 import { manualCreditRefusal } from "../manual-credit-refusals.js";
 import { CreditManualInvoiceCommand } from "./credit-manual-invoice.command.js";
 
@@ -65,7 +66,9 @@ function creditedEvent(
  * sur chaque taux, ou l'avoir total. Quel que soit le moyen de la facture ;
  * une facture offerte ne se crédite pas. Dans UNE transaction : l'avoir
  * (numéro compris), son activité — celle de sa facture (`manual_invoice`) —,
- * le fait au journal et le sceau de l'intention.
+ * la retenue de son e-mail « Votre avoir » (et sa demande d'envoi en envoi
+ * automatique, `ManualCreditNoteNotice`), le fait au journal et le sceau de
+ * l'intention.
  *
  * La facture est une facture libre si elle a une activité : une facture de
  * bons n'en a pas, et garde son propre chemin d'avoir.
@@ -84,6 +87,7 @@ export class CreditManualInvoiceHandler implements ICommandHandler<
     private readonly requests: OrderInvoiceRequests,
     private readonly activities: ManualInvoiceActivitiesReader,
     private readonly recorder: ManualInvoiceActivityRecorder,
+    private readonly notices: ManualCreditNoteNotice,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly intents: OncePerIntent,
@@ -127,6 +131,12 @@ export class CreditManualInvoiceHandler implements ICommandHandler<
         reason: payload.reason,
       });
       await this.recorder.record({ invoiceId: id, activityId, recordedAt: at });
+      await this.notices.holdOrSend({
+        creditNoteId: id,
+        legalEntityId: note.toState().legalEntityId,
+        staffId: command.staffId,
+        at,
+      });
       await this.events.publishTraced(creditedEvent(note, invoiceId, payload, at));
       await seal(id);
     });

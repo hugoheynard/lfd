@@ -87,7 +87,13 @@ describe('ManualInvoicePage', () => {
       Promise.resolve(
         detail({
           creditNotes: [
-            { id: 'cn1', number: 'AV-LFC-2026-0001', issuedOn: '2026-12-12', totalTtcCents: 500 },
+            {
+              id: 'cn1',
+              number: 'AV-LFC-2026-0001',
+              issuedOn: '2026-12-12',
+              totalTtcCents: 500,
+              notice: { state: 'held', sentAt: null, recipients: [] },
+            },
           ],
         }),
       );

@@ -57,9 +57,9 @@ function allValueCards(): readonly (readonly [string, MailValueCard])[] {
 }
 
 describe("les fiches des valeurs", () => {
-  it("couvrent les 69 variables relevées, et aucune autre", () => {
+  it("couvrent les 70 variables relevées, et aucune autre", () => {
     expect(Object.keys(MAIL_VALUE_CARDS).sort()).toEqual([...USERS.keys()].sort());
-    expect(USERS.size).toBe(69);
+    expect(USERS.size).toBe(70);
   });
 
   it("n'ont ni nom, ni description, ni exemple vides", () => {

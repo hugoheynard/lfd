@@ -27,6 +27,27 @@ export const BILLING_MAILS_IT: BillingMailsCopy = {
     cta: "Vedi le mie fatture",
     footer:
       "Questa fattura è consultabile in qualsiasi momento nella sua area clienti, sezione «Le mie fatture». Per qualsiasi domanda, risponda a questo messaggio.",
+    accountlessFooter: "Per qualsiasi domanda, risponda a questa e-mail.",
+  },
+  "customer.credit-note-issued": {
+    kicker: "La sua nota di credito",
+    title: "La sua nota di credito {number}",
+    subject: "{title} — {seller}",
+    greeting: "Buongiorno,",
+    intro:
+      "{seller} ha emesso la nota di credito {number} sulla fattura {invoice}, intestata a {buyer}, per un importo di {total} IVA inclusa.",
+    attachedNote:
+      "È allegata a questo messaggio in formato PDF Factur-X: il suo software di contabilità può leggerne i dati.",
+    creditNoteLabel: "Nota di credito",
+    invoiceLabel: "Sulla fattura",
+    dateLabel: "Data",
+    addressedToLabel: "Intestata a",
+    reasonLabel: "Motivo",
+    totalLabel: "Totale IVA inclusa",
+    cta: "Vedi le mie fatture",
+    footer:
+      "Questa nota di credito è consultabile in qualsiasi momento nella sua area clienti, sezione «Le mie fatture». Per qualsiasi domanda, risponda a questo messaggio.",
+    accountlessFooter: "Per qualsiasi domanda, risponda a questa e-mail.",
   },
   "customer.collection-notice": {
     kicker: "Avviso di addebito",

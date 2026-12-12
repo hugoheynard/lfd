@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { ManualInvoiceDetailView } from '@lfd/backoffice-contracts';
+import type { ManualInvoiceNoticeView, ManualInvoiceSummaryView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -30,9 +30,10 @@ const NO_CONTACT =
   'Personne à prévenir : renseigner un contact de facturation sur la fiche du client, ou télécharger le PDF.';
 
 /**
- * **L'e-mail « Votre facture » d'une facture libre** (`plan-facture-libre.md`,
- * § 2.12 nonies) : envoyé (quand, à qui), retenu, impossible faute d'adresse,
- * ou en cours. Une facture retenue porte « Envoyer la facture » sous
+ * **L'e-mail « Votre facture » d'une facture libre, ou « Votre avoir » d'un
+ * de ses avoirs** (`plan-facture-libre.md`, § 2.12 nonies) : envoyé (quand,
+ * à qui), retenu, impossible faute d'adresse, ou en cours. Une pièce retenue
+ * porte « Envoyer la facture » (ou « Envoyer l'avoir ») sous
  * `manual_invoices:write`, par intention ; sans adresse, le bouton reste
  * désactivé et la carte dit de remettre le PDF. Le refus du serveur
  * s'affiche tel qu'il le nomme.
@@ -56,16 +57,27 @@ export class ManualInvoiceNotice {
   private readonly notify = inject(NotifyService);
   private readonly intents = new GestureIntents();
 
-  readonly invoice = input.required<ManualInvoiceDetailView>();
+  /** La pièce : la facture libre, ou un de ses avoirs. */
+  readonly piece = input.required<{ readonly id: string; readonly number: string }>();
+  readonly kind = input<'invoice' | 'credit_note'>('invoice');
+  readonly buyerKind = input.required<ManualInvoiceSummaryView['buyerKind']>();
+  readonly notice = input.required<ManualInvoiceNoticeView>();
   /** Envoyer (`manual_invoices:write`). */
   readonly canSend = input(false);
-  /** L'envoi est demandé : relire la facture. */
+  /** L'envoi est demandé : relire la facture et ses avoirs. */
   readonly sent = output();
 
   protected readonly sending = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly notice = computed(() => this.invoice().notice);
+  protected readonly title = computed(() =>
+    this.kind() === 'invoice'
+      ? 'L’e-mail « Votre facture »'
+      : `L’e-mail « Votre avoir » — ${this.piece().number}`,
+  );
+  protected readonly sendLabel = computed(() =>
+    this.kind() === 'invoice' ? 'Envoyer la facture' : 'Envoyer l’avoir',
+  );
 
   protected readonly stateLabel = computed(() => {
     const notice = this.notice();
@@ -73,7 +85,7 @@ export class ManualInvoiceNotice {
       case 'sent':
         return notice.sentAt === null ? 'Envoyée' : `Envoyée le ${parisDateTime(notice.sentAt)}`;
       case 'held':
-        return 'Retenue — elle part au bouton « Envoyer la facture »';
+        return `Retenu — il part au bouton « ${this.sendLabel()} »`;
       case 'pending':
         return 'Envoi automatique en cours';
       case 'no_recipient':
@@ -86,7 +98,7 @@ export class ManualInvoiceNotice {
     if (this.notice().state !== 'no_recipient') {
       return null;
     }
-    return this.invoice().buyerKind === 'company' ? NO_CONTACT : NO_ADDRESS;
+    return this.buyerKind() === 'company' ? NO_CONTACT : NO_ADDRESS;
   });
 
   /** Le bouton s'offre à une facture retenue, ou à qui ne peut rien recevoir (désactivé). */
@@ -96,7 +108,7 @@ export class ManualInvoiceNotice {
   });
 
   protected async send(): Promise<void> {
-    const invoice = this.invoice();
+    const invoice = this.piece();
     if (this.notice().state !== 'held' || this.sending()) {
       return;
     }
@@ -105,10 +117,10 @@ export class ManualInvoiceNotice {
     try {
       await this.api.sendNotice(invoice.id, this.intents.keyFor(invoice.id));
       this.intents.done(invoice.id);
-      this.notify.success(`La facture ${invoice.number} part par e-mail.`);
+      this.notify.success(`${invoice.number} part par e-mail.`);
       this.sent.emit();
     } catch (caught) {
-      this.error.set(httpErrorMessage(caught, `La facture ${invoice.number} n’est pas partie.`));
+      this.error.set(httpErrorMessage(caught, `${invoice.number} n’est pas parti par e-mail.`));
     } finally {
       this.sending.set(false);
     }

@@ -15,6 +15,7 @@ import { InvoiceMailOrigins } from "../../../domain/ports/invoice-mail-origins.j
 import { InvoiceSiteContactsReader } from "../../../domain/ports/invoice-site-contacts.reader.js";
 import type { PayerNoticeContacts } from "../../../domain/services/collection-notice-recipient.js";
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
+import { CreditNoteNoticeSender } from "../credit-note-notice-sender.js";
 import { InvoiceNoticeAddressees } from "../invoice-notice-addressees.js";
 import { InvoiceNoticeSender } from "../invoice-notice-sender.js";
 import { FixedOneOffBuyers } from "./one-off-buyer-doubles.js";
@@ -105,6 +106,18 @@ function setup(
       ),
       sites,
       new FixedOneOffBuyers(),
+    ),
+    new CreditNoteNoticeSender(
+      new InvoiceNoticeAddressees(
+        new FixedPayerContacts(new Map()),
+        sites,
+        new FixedOneOffBuyers(),
+      ),
+      new FixedOrigins(null),
+      new FixedClock(NOW),
+      events,
+      uow,
+      mails,
     ),
     new MemoryInvoiceOrderIds(),
     new FixedOrigins(options.origin === undefined ? "https://boutique.test" : options.origin),

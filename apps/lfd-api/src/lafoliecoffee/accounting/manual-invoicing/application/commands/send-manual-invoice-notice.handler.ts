@@ -24,11 +24,8 @@ import { SendManualInvoiceNoticeCommand } from "./send-manual-invoice-notice.com
 /** Le nom stable du geste, dans le registre des intentions. */
 const SEND_NOTICE_GESTURE = "accounting.manual-invoice.send-notice";
 
-/** `380` : une facture (UNTDID 1001). */
-const INVOICE_TYPE = "380";
-
 /**
- * **« Envoyer la facture »** d'une facture libre retenue
+ * **« Envoyer la facture »** (ou « Envoyer l'avoir ») d'une pièce libre retenue
  * (`plan-facture-libre.md`, § 2.12 nonies). Le même chemin que « Envoyer aux
  * clients » d'une clôture : dans UNE transaction, la demande posée sur la
  * retenue (`send_requested_*`, conditionnée à `sent_at IS NULL`) et le fait
@@ -39,7 +36,7 @@ const INVOICE_TYPE = "380";
  * Personne à qui l'envoyer se refuse AVANT d'écrire : la retenue reste, et le
  * détail dit pourquoi.
  *
- * @throws {ManualInvoiceNotFoundError} pas une facture libre (une pièce de bons, un avoir).
+ * @throws {ManualInvoiceNotFoundError} pas une pièce libre (une pièce de bons).
  * @throws {ManualInvoiceNoticeNoRecipientError} un ponctuel sans adresse, un client sans contact.
  * @throws {ManualInvoiceNoticeNotHeldError} déjà envoyée, ou émise en envoi automatique.
  */
@@ -100,12 +97,15 @@ export class SendManualInvoiceNoticeHandler implements ICommandHandler<
     });
   }
 
-  /** Une facture (380) inscrite à `manual_invoice` ; sinon le 404 d'une pièce inconnue. */
+  /**
+   * Une pièce inscrite à `manual_invoice` — une facture libre, ou un de ses
+   * avoirs (« Envoyer l'avoir ») ; sinon le 404 d'une pièce inconnue.
+   */
   private async manualInvoice(invoiceId: string): Promise<Invoice> {
     const activity = (await this.activities.activitiesOf([invoiceId])).get(invoiceId);
     const record = activity === undefined ? null : await this.invoices.byId(invoiceId);
     const invoice = await invoiceOfRecord(record);
-    if (record === null || invoice === null || record.type !== INVOICE_TYPE) {
+    if (record === null || invoice === null) {
       throw new ManualInvoiceNotFoundError(invoiceId);
     }
     return invoice;

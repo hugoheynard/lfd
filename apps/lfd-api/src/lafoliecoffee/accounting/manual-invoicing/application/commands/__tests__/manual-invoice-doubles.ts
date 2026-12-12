@@ -53,6 +53,7 @@ import {
 } from "../../../domain/value-objects/manual-invoice-settings.js";
 import { ManualInvoiceBuyers } from "../../manual-invoice-buyers.js";
 import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
+import { ManualCreditNoteNotice } from "../../manual-credit-note-notice.js";
 import { CreditManualInvoiceHandler } from "../credit-manual-invoice.handler.js";
 import { IssueManualInvoiceHandler } from "../issue-manual-invoice.handler.js";
 
@@ -238,10 +239,12 @@ export function manualWorld() {
     clock,
     ids,
   );
+  const creditDurable = new RecordingDurable();
   const credit = new CreditManualInvoiceHandler(
     requests,
     new RecordedActivities(recorder),
     recorder,
+    new ManualCreditNoteNotice(settings, holds, holds, creditDurable),
     events,
     uow,
     new OncePerIntent(new InMemoryGestureIntentLedger(), clock),
@@ -259,5 +262,6 @@ export function manualWorld() {
     recorder,
     events,
     holds,
+    creditDurable,
   };
 }

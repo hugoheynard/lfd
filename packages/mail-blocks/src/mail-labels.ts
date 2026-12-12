@@ -105,6 +105,13 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "La facturation du payeur et des sous-comptes",
     moment: "à l’émission de la facture",
   },
+  "customer.credit-note-issued": {
+    title: "Avoir émis (facture libre)",
+    recipient:
+      "Les destinataires de sa facture : la facturation du client, ou l’adresse de l’acheteur ponctuel",
+    moment:
+      "à l’émission de l’avoir d’une facture libre en envoi automatique, ou au clic « Envoyer l’avoir » ; jamais pour l’avoir d’une facture de bons",
+  },
   "customer.in-house-recap": {
     title: "Récapitulatif des BL d’un restaurant maison",
     recipient: "La facturation du restaurant, sinon son détenteur",

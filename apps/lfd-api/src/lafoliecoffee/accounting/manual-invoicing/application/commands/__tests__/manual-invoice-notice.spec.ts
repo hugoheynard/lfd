@@ -8,6 +8,7 @@ import {
   ManualInvoiceNoticeNoRecipientError,
   ManualInvoiceNoticeNotHeldError,
 } from "../../../domain/errors/manual-invoice-notice-errors.js";
+import { CreditManualInvoiceCommand } from "../credit-manual-invoice.command.js";
 import { IssueManualInvoiceCommand } from "../issue-manual-invoice.command.js";
 import { SendManualInvoiceNoticeCommand } from "../send-manual-invoice-notice.command.js";
 import { ENTITY, NOW, TODAY } from "./manual-invoice-doubles.js";
@@ -197,5 +198,91 @@ describe("« Envoyer la facture »", () => {
     const w = manualNoticeWorld();
 
     await expect(sendNotice(w, "inv_inconnue")).rejects.toBeInstanceOf(ManualInvoiceNotFoundError);
+  });
+});
+
+describe("« Votre avoir » — l'avoir d'une facture libre", () => {
+  async function credit(w: World, invoiceId: string): Promise<string> {
+    return w.credit.execute(
+      new CreditManualInvoiceCommand(
+        invoiceId,
+        { amountCents: 500, reason: "Geste commercial" },
+        "staff_1",
+        nextIntent(),
+      ),
+    );
+  }
+
+  it("en envoi manuel, l'avoir est retenu et attend « Envoyer l'avoir »", async () => {
+    const w = manualNoticeWorld();
+    const id = await issue(w, { kind: "one_off", buyer: PERSON });
+
+    const noteId = await credit(w, id);
+
+    expect(w.holds.rows.get(noteId)).toMatchObject({ periodClosesAt: null, sendRequestedAt: null });
+    expect(w.creditDurable.facts).toEqual([]);
+    await sendNotice(w, noteId);
+    expect(w.durable.facts).toEqual([expect.objectContaining({ payload: { invoiceId: noteId } })]);
+  });
+
+  it("en envoi automatique, la demande d'envoi part avec l'avoir", async () => {
+    const w = manualNoticeWorld();
+    w.settings.noticeSending = "automatic";
+    const id = await issue(w, { kind: "one_off", buyer: PERSON });
+
+    const noteId = await credit(w, id);
+
+    expect(w.holds.rows.get(noteId)).toMatchObject({ sendRequestedBy: "staff_1", sentAt: null });
+    expect(w.creditDurable.facts).toEqual([
+      expect.objectContaining({
+        type: INVOICE_NOTICE_SEND_REQUESTED,
+        payload: { invoiceId: noteId },
+      }),
+    ]);
+  });
+
+  it("l'envoi rend « Votre avoir » : sa facture, son motif, l'adresse du ponctuel, le pied sans espace client", async () => {
+    const w = manualNoticeWorld();
+    const id = await issue(w, { kind: "one_off", buyer: PERSON });
+    const noteId = await credit(w, id);
+    let marked = 0;
+
+    await w.sender.send(noteId, null, () => {
+      marked += 1;
+      return Promise.resolve();
+    });
+
+    expect(w.mails.queued).toEqual([
+      expect.objectContaining({
+        template: "customer.credit-note-issued",
+        to: "jeanne@martin.test",
+        subjects: [{ type: "invoice", id: noteId }],
+      }),
+    ]);
+    expect(w.mails.queued[0]?.data).toMatchObject({
+      reason: "Geste commercial",
+      accountless: true,
+      invoicesUrl: "",
+    });
+    expect(marked).toBe(1);
+  });
+
+  it("la facture d'un ponctuel porte le pied sans espace client ; celle d'un client, non", async () => {
+    const w = manualNoticeWorld(
+      new Map([
+        [
+          BUYER.companyId,
+          { billingContacts: [{ id: "contact:1", email: "compta@port.test" }], owner: null },
+        ],
+      ]),
+    );
+    const oneOff = await issue(w, { kind: "one_off", buyer: PERSON });
+    const company = await issue(w, { kind: "company", companyId: BUYER.companyId });
+
+    await w.sender.send(oneOff, null);
+    await w.sender.send(company, null);
+
+    expect(w.mails.queued[0]?.data).toMatchObject({ accountless: true });
+    expect(w.mails.queued[1]?.data).not.toHaveProperty("accountless");
   });
 });

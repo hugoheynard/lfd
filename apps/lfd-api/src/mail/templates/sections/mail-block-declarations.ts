@@ -26,6 +26,7 @@ const CHARTERS: PerMail<MailCharter> = {
   "customer.order-ready": "lfc",
   "customer.collection-notice": "lfc",
   "customer.invoice-issued": "lfc",
+  "customer.credit-note-issued": "lfc",
   "customer.period-quote": "lfc",
   "customer.in-house-recap": "lfc",
   "customer.delivery-en-route": "lfc",
@@ -87,6 +88,7 @@ const FOLLOWS_RECIPIENT_LOCALE: ReadonlySet<keyof B2bMails> = new Set<keyof B2bM
   "customer.order-modification-failed",
   "customer.order-revised",
   "customer.invoice-issued",
+  "customer.credit-note-issued",
   "customer.period-quote",
   "customer.in-house-recap",
   "customer.delivery-en-route",
@@ -113,6 +115,7 @@ const NATURES: PerMail<MailNature> = {
   "customer.order-ready": "transactional",
   "customer.collection-notice": "transactional",
   "customer.invoice-issued": "transactional",
+  "customer.credit-note-issued": "transactional",
   "customer.period-quote": "transactional",
   // Le récapitulatif des BL remplace la facture d'un de nos restaurants : un document dû.
   "customer.in-house-recap": "transactional",

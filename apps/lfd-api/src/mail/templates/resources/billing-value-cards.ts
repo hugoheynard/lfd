@@ -15,6 +15,7 @@ export const BILLING_VALUE_CARDS: Pick<
   | "document"
   | "days"
   | "due"
+  | "invoice"
   | "number"
   | "numbers"
   | "period"
@@ -74,6 +75,7 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "EXEMPLE — SAS des Trois Ponts",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.credit-note-issued": SAME_SENSE,
       "customer.period-quote": {
         label: "Organisme destinataire",
         description: "Le nom de l'organisme payeur à qui le devis de période est adressé.",
@@ -137,12 +139,22 @@ export const BILLING_VALUE_CARDS: Pick<
     description: "La date avant laquelle la facture au virement doit être réglée.",
     example: "jeudi 15 octobre 2026",
   },
+  invoice: {
+    label: "Facture corrigée",
+    description: "Le numéro de la facture que l'avoir corrige.",
+    example: "EXEMPLE-FA-0001",
+  },
   number: {
     label: "Numéro de facture",
     description: "Le numéro de la facture.",
     example: "EXEMPLE-FA-0001",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.credit-note-issued": {
+        label: "Numéro de l'avoir",
+        description: "Le numéro de l'avoir, dans la suite des factures de la société.",
+        example: "EXEMPLE-AV-0001",
+      },
       "customer.collection-notice": SAME_SENSE,
       "customer.in-house-recap": {
         label: "Numéro du récapitulatif",
@@ -199,6 +211,7 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "EXEMPLE — CRAZEATIVITY",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.credit-note-issued": SAME_SENSE,
       "customer.period-quote": {
         label: "Vendeur",
         description: "Le nom de la société qui adresse le devis et émettra la facture.",
@@ -217,6 +230,11 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "Votre facture EXEMPLE-FA-0001",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.credit-note-issued": {
+        label: "Titre de l'avoir",
+        description: "« Votre avoir » suivi de son numéro, repris dans l'objet.",
+        example: "Votre avoir EXEMPLE-AV-0001",
+      },
       "customer.in-house-recap": {
         label: "Titre de l'e-mail",
         description: "Le titre du récapitulatif tel que l'e-mail l'affiche, repris dans l'objet.",
@@ -251,6 +269,11 @@ export const BILLING_VALUE_CARDS: Pick<
     example: "1 234,56 €",
     senses: {
       "customer.invoice-issued": SAME_SENSE,
+      "customer.credit-note-issued": {
+        label: "Montant de l'avoir",
+        description: "Le total TTC de l'avoir.",
+        example: "123,45 €",
+      },
       "customer.period-quote": {
         label: "Total TTC du devis",
         description: "Le montant TTC de la facture que le devis annonce.",

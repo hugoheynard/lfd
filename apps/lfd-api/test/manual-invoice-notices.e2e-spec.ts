@@ -197,6 +197,58 @@ describe("envoi manuel (le défaut)", () => {
   });
 });
 
+function creditNoteMails(): readonly SentMail[] {
+  return sentMails.filter((mail) => mail.template === "customer.credit-note-issued");
+}
+
+async function credit(id: string): Promise<string> {
+  return jsonBody<{ id: string }>(
+    await staff()
+      .post(`${ROUTE}/${id}/credit-notes`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ amountCents: 1_000, reason: "Geste commercial" })
+      .expect(201),
+  ).id;
+}
+
+async function creditNoteNotice(
+  id: string,
+): Promise<ManualInvoiceDetailView["notice"] | undefined> {
+  const detail = jsonBody<ManualInvoiceDetailView>(await staff().get(`${ROUTE}/${id}`).expect(200));
+  return detail.creditNotes[0]?.notice;
+}
+
+describe("« Votre avoir »", () => {
+  it("en automatique, l'avoir part à son émission vers l'adresse du ponctuel", async () => {
+    const entityId = await setUpEntity(staff);
+    await automatic(entityId);
+    const id = await issueToPerson(entityId, EMAIL);
+    await ctx.drain();
+
+    await credit(id);
+    await ctx.drain();
+
+    expect(creditNoteMails().map((mail) => mail.to)).toEqual([EMAIL]);
+    await expect(creditNoteNotice(id)).resolves.toMatchObject({ state: "sent" });
+  });
+
+  it("en manuel, l'avoir est retenu ; « Envoyer l'avoir » le fait partir", async () => {
+    const entityId = await setUpEntity(staff);
+    const id = await issueToPerson(entityId, EMAIL);
+    const noteId = await credit(id);
+    await ctx.drain();
+
+    expect(creditNoteMails()).toEqual([]);
+    await expect(creditNoteNotice(id)).resolves.toMatchObject({ state: "held" });
+
+    await sendNotice(noteId).expect(204);
+    await ctx.drain();
+
+    expect(creditNoteMails().map((mail) => mail.to)).toEqual([EMAIL]);
+    await expect(creditNoteNotice(id)).resolves.toMatchObject({ state: "sent" });
+  });
+});
+
 describe("le PDF sous le droit des factures libres", () => {
   it("se télécharge depuis la facture libre et son avoir ; refusé sans manual_invoices (403)", async () => {
     const entityId = await setUpEntity(staff);

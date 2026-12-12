@@ -1,5 +1,5 @@
 <fold-card>
-  <fold-element-title variant="title" title="L’e-mail « Votre facture »" />
+  <fold-element-title variant="title" [title]="title()" />
   <fold-field-list>
     <fold-field label="État" data-notice-state>{{ stateLabel() }}</fold-field>
     <fold-field label="Destinataires" data-notice-recipients>
@@ -26,7 +26,7 @@
         [loading]="sending()"
         (click)="send()"
       >
-        Envoyer la facture
+        {{ sendLabel() }}
       </button>
     </div>
   }

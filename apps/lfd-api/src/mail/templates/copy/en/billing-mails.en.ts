@@ -27,6 +27,27 @@ export const BILLING_MAILS_EN: BillingMailsCopy = {
     cta: "See my invoices",
     footer:
       "This invoice is available at any time in your customer area, under “My invoices”. For any question, reply to this message.",
+    accountlessFooter: "For any question, reply to this e-mail.",
+  },
+  "customer.credit-note-issued": {
+    kicker: "Your credit note",
+    title: "Your credit note {number}",
+    subject: "{title} — {seller}",
+    greeting: "Hello,",
+    intro:
+      "{seller} has issued credit note {number} on invoice {invoice}, addressed to {buyer}, for {total} including VAT.",
+    attachedNote:
+      "It is attached to this message as a Factur-X PDF: your accounting software can read its data.",
+    creditNoteLabel: "Credit note",
+    invoiceLabel: "On invoice",
+    dateLabel: "Date",
+    addressedToLabel: "Addressed to",
+    reasonLabel: "Reason",
+    totalLabel: "Total incl. VAT",
+    cta: "See my invoices",
+    footer:
+      "This credit note is available at any time in your customer area, under “My invoices”. For any question, reply to this message.",
+    accountlessFooter: "For any question, reply to this e-mail.",
   },
   "customer.collection-notice": {
     kicker: "Direct debit notice",

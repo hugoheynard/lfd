@@ -96,6 +96,13 @@ export const MAIL_DATA_BLOCK_CARDS: { readonly [K in keyof B2bMails]: MailDataBl
         "Le numéro, la date, la période, le destinataire, l'échéance, le règlement et le total TTC.",
     },
   },
+  "customer.credit-note-issued": {
+    summary: {
+      label: "Récapitulatif de l'avoir",
+      description:
+        "Le numéro, la facture corrigée, la date, le destinataire, le motif et le total TTC.",
+    },
+  },
   "customer.in-house-recap": {
     summary: {
       label: "Récapitulatif des BL",

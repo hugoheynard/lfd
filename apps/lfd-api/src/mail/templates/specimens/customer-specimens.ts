@@ -13,6 +13,7 @@ const CREDITOR = `${SPECIMEN_MARK} — CRAZEATIVITY`;
 const CREDITOR_ID = "FR00ZZZ000000";
 const MANDATE = `${SPECIMEN_MARK}-RUM-0001`;
 const INVOICE = `${SPECIMEN_MARK}-FA-0001`;
+const CREDIT_NOTE = `${SPECIMEN_MARK}-AV-0001`;
 const QUOTE = `${SPECIMEN_MARK}-D-20261031-1`;
 const PUBLIC_PAYER = `${SPECIMEN_MARK} — Caserne des Alpes`;
 const IN_HOUSE_RESTAURANT = `${SPECIMEN_MARK} — Restaurant du Port`;
@@ -25,6 +26,7 @@ export const CUSTOMER_SPECIMENS: Pick<
   MailSpecimens,
   | "customer.collection-notice"
   | "customer.invoice-issued"
+  | "customer.credit-note-issued"
   | "customer.period-quote"
   | "customer.in-house-recap"
   | "customer.mandate-to-sign"
@@ -69,6 +71,22 @@ export const CUSTOMER_SPECIMENS: Pick<
       bankTransferReference: null,
       invoicesUrl: `${SPECIMEN_URL}/mes-factures`,
       document: { fileName: `${INVOICE}.pdf`, pdfBase64: SPECIMEN_PDF_BASE64 },
+      locale,
+    }),
+  },
+  "customer.credit-note-issued": {
+    family: "billing",
+    data: (locale) => ({
+      creditNoteNumber: CREDIT_NOTE,
+      invoiceNumber: INVOICE,
+      sellerName: CREDITOR,
+      buyerName: LEGAL_NAME,
+      issuedOn: "mercredi 30 septembre 2026",
+      total: "123,45 €",
+      reason: "Geste commercial",
+      invoicesUrl: `${SPECIMEN_URL}/mes-factures`,
+      document: { fileName: `${CREDIT_NOTE}.pdf`, pdfBase64: SPECIMEN_PDF_BASE64 },
+      accountless: false,
       locale,
     }),
   },

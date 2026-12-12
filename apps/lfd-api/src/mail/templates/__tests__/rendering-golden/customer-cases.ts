@@ -17,6 +17,20 @@ const NOTICE: B2bMails["customer.collection-notice"] = {
   previous: null,
 };
 
+const CREDIT_NOTE: B2bMails["customer.credit-note-issued"] = {
+  creditNoteNumber: "AV-LFD-2026-000001",
+  invoiceNumber: "FA-LFD-2026-000001",
+  sellerName: "CRAZEATIVITY",
+  buyerName: "SAS des Trois Ponts",
+  issuedOn: "mercredi 30 septembre 2026",
+  total: "123,45 €",
+  reason: "Geste commercial",
+  invoicesUrl: "https://shop.lfc.test/mes-factures",
+  document: { fileName: "AV-LFD-2026-000001.pdf", pdfBase64: "JVBERi0=" },
+  accountless: false,
+  locale: "fr",
+};
+
 const INVOICE: B2bMails["customer.invoice-issued"] = {
   invoiceNumber: "FA-LFD-2026-000001",
   sellerName: "CRAZEATIVITY",
@@ -57,6 +71,7 @@ export const CUSTOMER_CASES: Pick<
   MailCases,
   | "customer.collection-notice"
   | "customer.invoice-issued"
+  | "customer.credit-note-issued"
   | "customer.period-quote"
   | "customer.in-house-recap"
   | "customer.mandate-to-sign"
@@ -92,6 +107,17 @@ export const CUSTOMER_CASES: Pick<
       paymentMeans: null,
       bankTransferReference: "FA-LFD-2026-000001",
       publicPaymentDeadlineDays: 30,
+    },
+    accountless: { ...INVOICE, invoicesUrl: "", accountless: true },
+  },
+  "customer.credit-note-issued": {
+    full: CREDIT_NOTE,
+    accountless: {
+      ...CREDIT_NOTE,
+      reason: null,
+      invoicesUrl: "",
+      document: null,
+      accountless: true,
     },
   },
   "customer.in-house-recap": {

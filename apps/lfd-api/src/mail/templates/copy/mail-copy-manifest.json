@@ -1031,6 +1031,110 @@
         "variables": [],
         "required": [],
         "fr": "Cette facture est consultable à tout moment dans votre espace client, rubrique « Mes factures ». Pour toute question, répondez à ce message."
+      },
+      "accountlessFooter": {
+        "variables": [],
+        "required": [],
+        "fr": "Pour toute question, répondez à cet e-mail."
+      }
+    },
+    "customer.credit-note-issued": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Votre avoir"
+      },
+      "title": {
+        "variables": [
+          "number"
+        ],
+        "required": [
+          "number"
+        ],
+        "fr": "Votre avoir {number}"
+      },
+      "subject": {
+        "variables": [
+          "title",
+          "seller"
+        ],
+        "required": [
+          "title",
+          "seller"
+        ],
+        "fr": "{title} — {seller}"
+      },
+      "greeting": {
+        "variables": [],
+        "required": [],
+        "fr": "Bonjour,"
+      },
+      "intro": {
+        "variables": [
+          "seller",
+          "number",
+          "invoice",
+          "buyer",
+          "total"
+        ],
+        "required": [
+          "seller",
+          "number",
+          "invoice",
+          "buyer",
+          "total"
+        ],
+        "fr": "{seller} a émis l'avoir {number} sur la facture {invoice}, adressé à {buyer}, d'un montant de {total} TTC."
+      },
+      "attachedNote": {
+        "variables": [],
+        "required": [],
+        "fr": "Il est joint à ce message au format PDF Factur-X : votre logiciel comptable peut en lire les données."
+      },
+      "creditNoteLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Avoir"
+      },
+      "invoiceLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Sur la facture"
+      },
+      "dateLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Date"
+      },
+      "addressedToLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Adressé à"
+      },
+      "reasonLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Motif"
+      },
+      "totalLabel": {
+        "variables": [],
+        "required": [],
+        "fr": "Total TTC"
+      },
+      "cta": {
+        "variables": [],
+        "required": [],
+        "fr": "Voir mes factures"
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Cet avoir est consultable à tout moment dans votre espace client, rubrique « Mes factures ». Pour toute question, répondez à ce message."
+      },
+      "accountlessFooter": {
+        "variables": [],
+        "required": [],
+        "fr": "Pour toute question, répondez à cet e-mail."
       }
     },
     "customer.collection-notice": {

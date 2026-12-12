@@ -51,6 +51,12 @@ export interface InvoiceIssuedMailData {
   /** Le PDF/A-3 Factur-X de la facture, ou `null` : rendu en échec, l'e-mail part sans. */
   readonly document: InvoiceMailDocument | null;
   /**
+   * L'acheteur n'a pas d'espace client (un acheteur ponctuel de la facture
+   * libre) : le pied ne parle ni d'espace client ni de « Mes factures ».
+   * Absent d'une demande rangée avant : un client.
+   */
+  readonly accountless?: boolean;
+  /**
    * La langue des mots du gabarit. ⚠️ Rien ne choisit encore la langue d'un
    * client : l'appelant passe `DEFAULT_MAIL_LOCALE` (cf. `mail-copy.ts`).
    */
@@ -86,7 +92,7 @@ export function renderInvoiceIssuedMail(
       body: bodyOf(data, copy),
       rows: rowsOf(data, copy),
       ...(data.invoicesUrl === "" ? {} : { cta: { label: copy.cta, url: data.invoicesUrl } }),
-      footer: copy.footer,
+      footer: data.accountless === true ? copy.accountlessFooter : copy.footer,
     }),
     ...(data.document === null
       ? {}

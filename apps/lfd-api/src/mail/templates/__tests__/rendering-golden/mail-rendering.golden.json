@@ -192,6 +192,11 @@
       "subject": "Votre facture FA-LFD-2026-000001 — CRAZEATIVITY",
       "htmlSha256": "6da2a7be15ad15995d2a0a86185d92d45259ac00182dadf0a3b7603777eb9447",
       "attachmentsSha256": "1acc23c2ee05f869cce7dc3ca27107216c38c6e574509a03a31673e3174a0867"
+    },
+    "accountless": {
+      "subject": "Votre facture FA-LFD-2026-000001 — CRAZEATIVITY",
+      "htmlSha256": "4cabcda300c1a37e2be5544c1fe4206274679543066dba34fe1c6b7b616d6641",
+      "attachmentsSha256": "1acc23c2ee05f869cce7dc3ca27107216c38c6e574509a03a31673e3174a0867"
     }
   },
   "customer.period-quote": {
@@ -720,6 +725,18 @@
       "subject": "Our general terms of sale are changing",
       "htmlSha256": "5e54ccbcc18883fde43c57313677c7cde84d09cfee99ae6d6cb6de6931b1942b",
       "attachmentsSha256": "c986a3f2546828a1ddf6d1271d3630516b8b3170c1782ebc722d55eef8a27a84"
+    }
+  },
+  "customer.credit-note-issued": {
+    "full": {
+      "subject": "Votre avoir AV-LFD-2026-000001 — CRAZEATIVITY",
+      "htmlSha256": "8b5da329fb6ec937cdd9a246c75617e22816acb98181dd14f5ef79da602176b6",
+      "attachmentsSha256": "00f06e335da94aa53b2318e063c65a4ca8e0367a803f3a2769686d5e0306bdaa"
+    },
+    "accountless": {
+      "subject": "Votre avoir AV-LFD-2026-000001 — CRAZEATIVITY",
+      "htmlSha256": "50324e28813fa07e118f90eff0c170be8edcb2e10f7cec7e3c4f2d26329c2e5b",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   }
 }

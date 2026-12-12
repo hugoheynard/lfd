@@ -32,6 +32,27 @@ export const BILLING_MAILS_FR: BillingMailsCopy = {
     cta: "Voir mes factures",
     footer:
       "Cette facture est consultable à tout moment dans votre espace client, rubrique « Mes factures ». Pour toute question, répondez à ce message.",
+    accountlessFooter: "Pour toute question, répondez à cet e-mail.",
+  },
+  "customer.credit-note-issued": {
+    kicker: "Votre avoir",
+    title: "Votre avoir {number}",
+    subject: "{title} — {seller}",
+    greeting: "Bonjour,",
+    intro:
+      "{seller} a émis l'avoir {number} sur la facture {invoice}, adressé à {buyer}, d'un montant de {total} TTC.",
+    attachedNote:
+      "Il est joint à ce message au format PDF Factur-X : votre logiciel comptable peut en lire les données.",
+    creditNoteLabel: "Avoir",
+    invoiceLabel: "Sur la facture",
+    dateLabel: "Date",
+    addressedToLabel: "Adressé à",
+    reasonLabel: "Motif",
+    totalLabel: "Total TTC",
+    cta: "Voir mes factures",
+    footer:
+      "Cet avoir est consultable à tout moment dans votre espace client, rubrique « Mes factures ». Pour toute question, répondez à ce message.",
+    accountlessFooter: "Pour toute question, répondez à cet e-mail.",
   },
   "customer.collection-notice": {
     kicker: "Avis de prélèvement",

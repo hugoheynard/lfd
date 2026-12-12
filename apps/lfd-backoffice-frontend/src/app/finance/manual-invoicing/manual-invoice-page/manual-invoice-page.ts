@@ -8,7 +8,10 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { ManualCreditNoteView, ManualInvoiceDetailView } from '@lfd/backoffice-contracts';
+import type {
+  ManualCreditNoteDetailView,
+  ManualInvoiceDetailView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
@@ -46,9 +49,9 @@ const CREDIT_COLUMNS: readonly FoldTableColumn[] = [
 
 /**
  * **Une facture libre** (`plan-facture-libre.md`, § 2.12 septies et nonies) :
- * ses parties, l'état de son e-mail, son calcul figé, ses avoirs, son PDF et
- * celui de chaque avoir, et les gestes « Envoyer la facture » et « Émettre un
- * avoir ».
+ * ses parties, l'état de son e-mail et de celui de chaque avoir, son calcul
+ * figé, ses avoirs, son PDF et celui de chaque avoir, et les gestes
+ * « Envoyer la facture », « Envoyer l'avoir » et « Émettre un avoir ».
  *
  * Les PDF sont servis sous le droit des factures libres
  * (`manual_invoices:read`, celui de l'écran), limités aux pièces libres.
@@ -104,7 +107,7 @@ export class ManualInvoicePage {
   );
 
   protected readonly creditColumns = CREDIT_COLUMNS;
-  protected readonly creditKey = (row: ManualCreditNoteView): string => row.id;
+  protected readonly creditKey = (row: ManualCreditNoteDetailView): string => row.id;
   protected readonly buyerKinds = BUYER_KIND_LABELS;
   protected readonly euros = euros;
   protected readonly day = day;

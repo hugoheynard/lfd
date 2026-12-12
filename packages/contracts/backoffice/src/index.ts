@@ -2250,6 +2250,7 @@ export {
   type CreditManualInvoicePayload,
   type IssueManualInvoicePayload,
   type ManualAmountPayload,
+  type ManualCreditNoteDetailView,
   type ManualCreditNoteView,
   type ManualEntryPayload,
   type ManualInvoiceAdjustmentView,

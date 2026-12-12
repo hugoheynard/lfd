@@ -80,6 +80,11 @@ const DECLARED_VARIABLES = {
     publicDue: ["days"],
     publicBankTransfer: ["number"],
   },
+  "customer.credit-note-issued": {
+    title: ["number"],
+    subject: ["title", "seller"],
+    intro: ["seller", "number", "invoice", "buyer", "total"],
+  },
   "customer.in-house-recap": {
     title: ["number"],
     subject: ["title", "period"],

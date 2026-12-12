@@ -1,4 +1,4 @@
-import type { ManualInvoiceDetailView } from "@lfd/backoffice-contracts";
+import type { ManualInvoiceDetailView, ManualInvoiceNoticeView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { INVOICE_BODY_V3 } from "../../../../../invoicing/channels/body/index.js";
@@ -79,6 +79,21 @@ export class GetManualInvoiceHandler implements IQueryHandler<
         vat: state.vat,
       }),
       notice: await this.notices.of(invoice),
+      creditNotes: await Promise.all(
+        summary.creditNotes.map(async (note) => ({
+          ...note,
+          notice: await this.creditNoteNotice(note.id),
+        })),
+      ),
     };
+  }
+
+  /** L'état de l'e-mail d'un avoir que les têtes citent. */
+  private async creditNoteNotice(creditNoteId: string): Promise<ManualInvoiceNoticeView> {
+    const note = await invoiceOfRecord(await this.invoices.byId(creditNoteId));
+    if (note === null) {
+      throw new ManualInvoiceNotFoundError(creditNoteId);
+    }
+    return this.notices.of(note);
   }
 }
