@@ -3,6 +3,10 @@
 > 🧭 **Rattaché à la [carte cible](carte-cible-facturation.md)**, qui prime
 > sur ce plan là où ils divergent (§ 4 de la carte).
 
+> ✅ **En production depuis le 2026-12-13** (lots L1 à L6d et L9 : la facture
+> libre, son avoir, le devis, leurs e-mails et le PDF). Restent L7 (le
+> rapprochement), L8 (le lien, Q1 au cabinet) et les prestations (Q7).
+
 > 📝 **Plan à valider par Hugo** (écrit le 2026-12-02 ; **v5 le 2026-12-11** :
 > biens seulement, articles, activités, groupes, remises et frais, acheteur ponctuel au
 > journal VE3 et son rapprochement — § 2.8 à § 2.11, qui priment sur le reste
