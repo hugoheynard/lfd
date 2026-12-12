@@ -77,8 +77,8 @@ describe("AssignLedgerAccountsHandler", () => {
     );
 
     expect(w.register.stored).toEqual([
-      { ...PAYERS[0], code: "CLECHALET" },
-      { ...PAYERS[1], code: "CREFUGE73" },
+      { ...PAYERS[0], payerKind: "company", code: "CLECHALET" },
+      { ...PAYERS[1], payerKind: "company", code: "CREFUGE73" },
     ]);
     expect(w.events.factTypes()).toEqual([
       "payer.ledger_code_assigned",

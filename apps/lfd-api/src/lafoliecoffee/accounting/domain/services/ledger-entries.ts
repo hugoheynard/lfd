@@ -2,7 +2,7 @@ import {
   UnbalancedLedgerDocumentError,
   UnknownVatRateInLedgerError,
 } from "../errors/ledger-export-errors.js";
-import { ENTITY_VAT_ACCOUNTS, LFC_BTOB_SALES_ACCOUNTS, accountForRate } from "./ledger-accounts.js";
+import { ENTITY_VAT_ACCOUNTS, accountForRate, type RateAccount } from "./ledger-accounts.js";
 
 /** Facture (UNTDID 1001 : 380) ou avoir (381). */
 export type LedgerDocumentKind = "invoice" | "credit_note";
@@ -33,6 +33,11 @@ export interface LedgerDocument {
   readonly totalVatCents: number;
   readonly totalTtcCents: number;
   readonly categories: readonly LedgerVatCategory[];
+  /**
+   * Les comptes de produit de l'activité de la pièce, en vigueur à son jour
+   * d'émission ; un taux absent refuse l'export.
+   */
+  readonly salesAccounts: readonly RateAccount[];
 }
 
 /** Une ligne d'écriture. Exactement un des deux montants est non nul… sauf la pièce à 0 €. */
@@ -97,7 +102,7 @@ interface CategoryAccounts {
 }
 
 function categoryAccounts(document: LedgerDocument, category: LedgerVatCategory): CategoryAccounts {
-  const sales = accountForRate(LFC_BTOB_SALES_ACCOUNTS.salesByRate, category.ratePercent);
+  const sales = accountForRate(document.salesAccounts, category.ratePercent);
   const vat = accountForRate(ENTITY_VAT_ACCOUNTS.vatByRate, category.ratePercent);
   if (sales === null || vat === null) {
     throw new UnknownVatRateInLedgerError(document.number, category.ratePercent);

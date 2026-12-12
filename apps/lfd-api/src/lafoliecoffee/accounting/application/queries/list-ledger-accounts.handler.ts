@@ -9,7 +9,11 @@ import { PayerReferencesReader } from "../../domain/ports/payer-references.reade
 import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../../domain/services/issuing-application.js";
 import { ListLedgerAccountsQuery } from "./list-ledger-accounts.query.js";
 
-/** Les propositions sont calculées à la lecture, et n'écrivent rien. */
+/**
+ * Les propositions sont calculées à la lecture, et n'écrivent rien. Les
+ * acheteurs ponctuels n'y paraissent pas : leur compte est choisi à la
+ * création, avec la facture libre (`plan-facture-libre.md`, § 2.10).
+ */
 @QueryHandler(ListLedgerAccountsQuery)
 export class ListLedgerAccountsHandler implements IQueryHandler<
   ListLedgerAccountsQuery,
@@ -27,8 +31,12 @@ export class ListLedgerAccountsHandler implements IQueryHandler<
       this.payers.of(LAFOLIECOFFEE_ISSUING_APPLICATION),
       this.accounts.all(),
     ]);
-    const proposals = LedgerCodeRegister.of(assigned).proposalsFor(invoiced);
-    const assignedIds = assigned.map((account) => account.payerCompanyId);
+    const proposals = LedgerCodeRegister.of(assigned).proposalsFor(
+      invoiced.map((payer) => ({ ...payer, payerKind: "company" as const })),
+    );
+    const sirens = new Map(invoiced.map((payer) => [payer.payerCompanyId, payer.siren]));
+    const companies = assigned.filter((account) => account.payerKind === "company");
+    const assignedIds = companies.map((account) => account.payerCompanyId);
     const [names, references] = await Promise.all([
       this.names.ofCompanies(assignedIds),
       this.references.ofCompanies([
@@ -38,12 +46,16 @@ export class ListLedgerAccountsHandler implements IQueryHandler<
     ]);
     return {
       pending: proposals.map(({ payer, code }) => ({
-        ...payer,
+        payerCompanyId: payer.payerCompanyId,
+        legalName: payer.legalName,
+        siren: sirens.get(payer.payerCompanyId) ?? "",
         reference: references.get(payer.payerCompanyId) ?? null,
         proposedCode: code,
       })),
-      assigned: assigned.map((account) => ({
-        ...account,
+      assigned: companies.map((account) => ({
+        payerCompanyId: account.payerCompanyId,
+        siren: account.siren,
+        code: account.code,
         legalName: names.get(account.payerCompanyId)?.legalName || account.legalName,
         reference: references.get(account.payerCompanyId) ?? null,
       })),

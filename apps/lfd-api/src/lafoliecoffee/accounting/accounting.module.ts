@@ -32,7 +32,10 @@ import {
   LEDGER_ACCOUNT_PROVIDERS,
 } from "./ledger-account.providers.js";
 import { LEDGER_EXPORT_PROVIDERS } from "./ledger-export.providers.js";
-import { MANUAL_INVOICING_PROVIDERS } from "./manual-invoicing.providers.js";
+import {
+  MANUAL_INVOICING_CONTROLLERS,
+  MANUAL_INVOICING_PROVIDERS,
+} from "./manual-invoicing.providers.js";
 import { AdminLedgerExportController } from "./http/admin-ledger-export.controller.js";
 import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.js";
 import { Module } from "@nestjs/common";
@@ -278,6 +281,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...BILLING_MODE_CONTROLLERS,
     ...BANK_TRANSFER_CONTROLLERS,
     ...LEDGER_ACCOUNT_CONTROLLERS,
+    ...MANUAL_INVOICING_CONTROLLERS,
     ...COLLECTION_PROCEDURE_CONTROLLERS,
     ...COLLECTION_TEST_CONTROLLERS,
     ...ACCOUNT_BANK_EXPORT_CONTROLLERS,

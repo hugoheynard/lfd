@@ -7,7 +7,9 @@ import type {
 } from "../../../issuer/domain/value-objects/invoice-payment-terms.js";
 import {
   BANK_CARD,
+  COMPANY_BUYER_KIND,
   SEPA_CREDIT_TRANSFER,
+  type InvoiceBuyerKind,
   type InvoicePaymentMeans,
 } from "../entities/invoice.types.js";
 import { addressCountryCode } from "../../../documents/domain/services/facturx-parties.js";
@@ -159,17 +161,26 @@ export function sellerRefusals(
   return refusals;
 }
 
-/** La part de l'acheteur. `null` : absent de l'annuaire. */
-export function buyerRefusals(buyer: InvoiceBuyerFacts | null): readonly InvoiceRequestRefusal[] {
+/**
+ * La part de l'acheteur. `null` : absent de l'annuaire. Un particulier
+ * (`one_off_person`, `plan-facture-libre.md`, § 2.3) n'a ni SIREN ni numéro
+ * de TVA : ils ne sont exigés que d'une société ou d'un pro ; nom, adresse et
+ * pays le restent (BR-10, BR-11).
+ */
+export function buyerRefusals(
+  buyer: InvoiceBuyerFacts | null,
+  kind: InvoiceBuyerKind = COMPANY_BUYER_KIND,
+): readonly InvoiceRequestRefusal[] {
   if (buyer === null) {
     return [{ code: "buyer_unknown" }];
   }
   const buyerName = buyer.name;
   const refusals: InvoiceRequestRefusal[] = [];
-  if (buyer.siren.trim() === "") {
+  const person = kind === "one_off_person";
+  if (!person && buyer.siren.trim() === "") {
     refusals.push({ code: "buyer_siren_missing", buyerName });
   }
-  if (vatNumberRequired(buyer.legalForm) && buyer.vatNumber.trim() === "") {
+  if (!person && vatNumberRequired(buyer.legalForm) && buyer.vatNumber.trim() === "") {
     refusals.push({ code: "buyer_vat_missing", buyerName });
   }
   // BR-10 / BR-11 : sans adresse ou sans pays relisible, EN 16931 refuse le XML.

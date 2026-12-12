@@ -13,7 +13,9 @@ interface OldestPieceRow {
 }
 
 /**
- * `DISTINCT ON` en base : une ligne par payeur, jamais toutes ses pièces.
+ * Les sociétés seules (`buyer_kind = 'company'`) : un acheteur ponctuel reçoit
+ * son compte à la création (`plan-facture-libre.md`, § 2.10), il n'est jamais
+ * « à coder ». `DISTINCT ON` en base : une ligne par payeur, jamais toutes ses pièces.
  * `created_at` puis `id` départagent deux pièces du même jour.
  */
 @Injectable()
@@ -29,6 +31,7 @@ export class PrismaInvoicedPayers extends InvoicedPayers {
                      "id", "number", "payer_company_id", "buyer", "issued_on", "created_at"
                 FROM "public"."invoice"
                WHERE "issuing_application" = ${issuingApplication}
+                 AND "buyer_kind" = 'company'
                ORDER BY "payer_company_id", "issued_on", "created_at", "id") oldest
        ORDER BY oldest."issued_on", oldest."created_at", oldest."id"`;
     return rows.map(invoicedPayerOf);

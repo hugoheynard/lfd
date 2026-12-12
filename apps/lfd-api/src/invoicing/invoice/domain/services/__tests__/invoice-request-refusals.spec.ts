@@ -29,4 +29,19 @@ describe("les refus de la demande de facture", () => {
       { code: "buyer_address_missing", buyerName: BUYER.name },
     ]);
   });
+
+  it("n'exige d'un particulier ni SIREN ni TVA, mais toujours son adresse", () => {
+    const person = { ...BUYER, legalForm: "", siret: "", siren: "", vatNumber: "" };
+
+    expect(buyerRefusals(person, "one_off_person")).toEqual([]);
+    expect(buyerRefusals({ ...person, billingAddressLines: [] }, "one_off_person")).toEqual([
+      { code: "buyer_address_missing", buyerName: BUYER.name },
+    ]);
+  });
+
+  it("exige le SIREN d'un pro ponctuel comme d'une société", () => {
+    expect(buyerRefusals({ ...BUYER, siren: "" }, "one_off_business")).toEqual([
+      { code: "buyer_siren_missing", buyerName: BUYER.name },
+    ]);
+  });
 });

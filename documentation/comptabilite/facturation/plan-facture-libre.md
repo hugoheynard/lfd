@@ -574,6 +574,28 @@ la tête de la pièce, en colonne, comme `issuingApplication`, et non dans le
 JSON de l'acheteur : une seule source. Le registre RGPD recevra les données
 d'un particulier (`one_off_buyer`) avant la première saisie (L4).
 
+### 2.12 quinquies Tranché en bâtissant L4 (2026-12-12)
+
+- **La porte unique** : l'émission passe par `OrderInvoiceRequests.issueStandalone`
+  (le test d'architecture n'admet qu'une classe sur le canal des demandes).
+- **Le particulier** : `buyerRefusals` n'exige de `one_off_person` ni SIREN
+  ni numéro de TVA (une forme vide se lit « assujetti » : la TVA aurait été
+  exigée). Son pays s'imprime en dernière ligne d'adresse, là où le
+  Factur-X le relit.
+- **L'offerte** : lignes à leur prix, BT-147 de 100 % (prix net nul), sans
+  autre remise ni frais (refusés, nommés) ; `nothingDue`.
+- **Au compte** : un client de l'annuaire au virement seulement ; échéance de
+  sa forme publique, sinon le délai de virement de l'entité.
+- **Le code d'un ponctuel `own`** s'inscrit au registre sans fait
+  `payer.ledger_code_assigned` (son sujet est une société) ; le fait
+  `invoice.manually_issued` dit la pièce.
+- **Le schéma de la saisie** vit dans l'API (`apps/lfd-api/src/lafoliecoffee/accounting/manual-invoicing/application/issue-manual-invoice.payload.ts`)
+  tant que seul l'API le lit ; il passera aux contrats avec l'écran (L6).
+- ⚠️ **Non tranché — la date de livraison** (§ 2.6 quater) est exigée et
+  jugée, mais le corps v3 n'a aucun champ pour la porter (ni BT-72 ni
+  mention) : elle n'est ni imprimée ni gardée. À décider : un champ du corps
+  (bloc `invoicing`, nouveau format) ou une colonne de `manual_invoice`.
+
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 
 - **Le bloc refuse aujourd'hui une facture sans bon** : `Invoice.issue`

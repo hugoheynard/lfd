@@ -288,6 +288,15 @@ export const staffResourceSchema = z.enum([
    */
   "company_finance",
   /**
+   * **Les factures libres** — émettre une facture saisie à la main, entité,
+   * acheteur, lignes et moyen choisis
+   * (`documentation/comptabilite/facturation/plan-facture-libre.md`, § 2.7).
+   * Une facture émise ne se retire pas : détachée de `company_finance`.
+   * Ajoutée sans être accordée : elle s'accorde à l'écran ; la graine ne la
+   * donne qu'à l'administrateur.
+   */
+  "manual_invoices",
+  /**
    * **Les rattrapages de la comptabilité** — enregistrer après coup un geste
    * que l'équipe a oublié (un retrait d'abord), avec son motif
    * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Détachée de `b2b_accounting` : un rattrapage écrit un fait chez son
@@ -1008,6 +1017,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   b2b_payments: "Moyens de paiement",
   b2b_accounting: "Comptabilité",
   company_finance: "Finance de la société",
+  manual_invoices: "Factures libres",
   b2b_accounting_adjustments: "Rattrapages",
   b2b_accounting_adjustments_approval: "Validation des rattrapages",
   b2b_accounting_adjustments_self_approval: "Valider ses propres rattrapages",
@@ -1179,6 +1189,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-10, espace Finance, L5) : en production,
     // accordée à l'écran.
     company_finance: "write",
+    // L'administrateur seul (2026-12-12, facture libre, L4) : en production,
+    // accordée à l'écran.
+    manual_invoices: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

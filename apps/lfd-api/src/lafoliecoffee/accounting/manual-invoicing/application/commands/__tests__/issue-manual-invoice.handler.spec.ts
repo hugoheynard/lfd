@@ -1,0 +1,266 @@
+import { BUYER } from "../../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { InvoiceIssuanceBlockedError } from "../../../../domain/errors/invoice-issuance-blocked.error.js";
+import { BTOB_SALES_ACTIVITY_ID } from "../../../domain/entities/accounting-activity.js";
+import {
+  ManualInvoiceMixedActivitiesError,
+  OfferedInvoiceAdjustmentError,
+  OnAccountDirectDebitPayerError,
+  OnAccountWithoutCompanyError,
+  SundryCustomersCodeMissingError,
+} from "../../../domain/errors/manual-invoice-issuance-errors.js";
+import type {
+  IssueManualInvoicePayload,
+  OneOffBuyerPayload,
+} from "../../issue-manual-invoice.payload.js";
+import { IssueManualInvoiceCommand } from "../issue-manual-invoice.command.js";
+import {
+  ARTICLE,
+  ENTITY,
+  EVENTS_ACTIVITY,
+  NOW,
+  TODAY,
+  manualWorld,
+} from "./manual-invoice-doubles.js";
+
+const LINE = {
+  label: "Coffret",
+  quantityThousandths: 2_000,
+  unitPriceMillicents: 2_000_000,
+  vatRate: 5.5,
+};
+
+function payload(overrides: Partial<IssueManualInvoicePayload> = {}): IssueManualInvoicePayload {
+  return {
+    legalEntityId: ENTITY,
+    activityId: BTOB_SALES_ACTIVITY_ID,
+    buyer: { kind: "company", companyId: BUYER.companyId },
+    deliveredOn: TODAY,
+    payment: { choice: "transfer" },
+    entries: [{ kind: "line", line: LINE }],
+    ...overrides,
+  };
+}
+
+const PRO: OneOffBuyerPayload = {
+  kind: "business",
+  name: "Traiteur Martin SARL",
+  legalForm: "SARL",
+  siren: "732829320",
+  vatNumber: "FR40732829320",
+  addressLines: ["4 place du Marché", "73000 Chambéry"],
+  countryCode: "FR",
+  ledgerChoice: "own",
+};
+
+const PERSON: OneOffBuyerPayload = {
+  kind: "person",
+  name: "Jeanne Martin",
+  addressLines: ["3 rue des Lilas", "73000 Chambéry"],
+  countryCode: "FR",
+  ledgerChoice: "common",
+};
+
+let intent = 0;
+function command(body: IssueManualInvoicePayload): IssueManualInvoiceCommand {
+  intent += 1;
+  return new IssueManualInvoiceCommand(body, "staff_1", `intent_${String(intent)}`);
+}
+
+describe("IssueManualInvoiceHandler", () => {
+  it("émet au virement pour un client, au délai de l'entité, et range l'activité de la pièce", async () => {
+    const w = manualWorld();
+
+    const id = await w.handler.execute(command(payload()));
+
+    const [invoice] = w.invoices.inserted;
+    const state = invoice?.toState();
+    expect(state?.id).toBe(id);
+    expect(state).toMatchObject({
+      buyerKind: "company",
+      issuedOn: TODAY,
+      dueOn: "2027-01-10",
+      paymentMeans: { code: "58" },
+      nothingDue: false,
+      issuingApplication: "lafoliecoffee",
+    });
+    expect(state?.vat.totalCents).toBe(4_220);
+    expect(w.recorder.recorded).toEqual([
+      { invoiceId: id, activityId: BTOB_SALES_ACTIVITY_ID, recordedAt: NOW },
+    ]);
+    expect(w.events.factTypes()).toEqual(["invoice.issued", "invoice.manually_issued"]);
+  });
+
+  it("prend l'échéance saisie, et la référence d'un article de la même activité", async () => {
+    const w = manualWorld();
+
+    await w.handler.execute(
+      command(
+        payload({
+          payment: { choice: "transfer", dueOn: "2026-12-20" },
+          entries: [{ kind: "line", line: { ...LINE, articleId: ARTICLE.id } }],
+        }),
+      ),
+    );
+
+    const state = w.invoices.inserted[0]?.toState();
+    expect(state?.dueOn).toBe("2026-12-20");
+    expect(state?.lines[0]).toMatchObject({ itemReference: ARTICLE.code });
+  });
+
+  it("refuse une ligne d'article d'une autre activité, sans rien émettre", async () => {
+    const w = manualWorld();
+
+    await expect(
+      w.handler.execute(
+        command(
+          payload({
+            activityId: EVENTS_ACTIVITY,
+            entries: [{ kind: "line", line: { ...LINE, articleId: ARTICLE.id } }],
+          }),
+        ),
+      ),
+    ).rejects.toBeInstanceOf(ManualInvoiceMixedActivitiesError);
+    expect(w.invoices.inserted).toEqual([]);
+  });
+
+  it("crée un pro ponctuel et lui fige un code à lui, avec son SIREN", async () => {
+    const w = manualWorld();
+
+    await w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: PRO } })));
+
+    const [created] = w.oneOffs.created;
+    expect(created).toMatchObject({ kind: "business", siren: "732829320", ledgerChoice: "own" });
+    expect(w.register.stored).toEqual([
+      {
+        payerCompanyId: created?.id,
+        payerKind: "one_off",
+        legalName: "Traiteur Martin SARL",
+        siren: "732829320",
+        code: "CTRAITEURMARTIN",
+      },
+    ]);
+    const state = w.invoices.inserted[0]?.toState();
+    expect(state?.buyerKind).toBe("one_off_business");
+    expect(state?.buyer).toMatchObject({ companyId: created?.id, siren: "732829320" });
+  });
+
+  it("émet à un particulier « clients divers » sans SIREN, son pays en fin d'adresse", async () => {
+    const w = manualWorld();
+
+    await w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: PERSON } })));
+
+    expect(w.register.stored).toEqual([]);
+    const state = w.invoices.inserted[0]?.toState();
+    expect(state?.buyerKind).toBe("one_off_person");
+    expect(state?.buyer).toMatchObject({
+      name: "Jeanne Martin",
+      siren: "",
+      vatNumber: "",
+      billingAddressLines: ["3 rue des Lilas", "73000 Chambéry", "FR"],
+    });
+  });
+
+  it("refuse « clients divers » quand l'entité n'en a pas réglé le code, sans créer l'acheteur", async () => {
+    const w = manualWorld();
+    w.settings.sundryCode = null;
+
+    await expect(
+      w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: PERSON } }))),
+    ).rejects.toBeInstanceOf(SundryCustomersCodeMissingError);
+    expect(w.oneOffs.created).toEqual([]);
+    expect(w.invoices.inserted).toEqual([]);
+  });
+
+  it("refuse une SARL ponctuelle sans numéro de TVA par les refus de l'émission", async () => {
+    const w = manualWorld();
+    const proWithoutVat = { ...PRO, vatNumber: "" };
+
+    await expect(
+      w.handler.execute(command(payload({ buyer: { kind: "one_off", buyer: proWithoutVat } }))),
+    ).rejects.toBeInstanceOf(InvoiceIssuanceBlockedError);
+  });
+
+  it("émet une facture offerte : lignes à leur prix, remisées à 100 %, rien à payer", async () => {
+    const w = manualWorld();
+
+    await w.handler.execute(command(payload({ payment: { choice: "offered" } })));
+
+    const state = w.invoices.inserted[0]?.toState();
+    expect(state).toMatchObject({ nothingDue: true, dueOn: null, paymentMeans: null });
+    expect(state?.vat.totalCents).toBe(0);
+    expect(state?.lines[0]).toMatchObject({
+      grossUnitPriceMillicents: 2_000_000,
+      unitPriceMillicents: 0,
+      amountCents: 0,
+    });
+  });
+
+  it("refuse une facture offerte qui porte une remise", async () => {
+    const w = manualWorld();
+
+    await expect(
+      w.handler.execute(
+        command(
+          payload({
+            payment: { choice: "offered" },
+            documentDiscount: { kind: "percent", basisPoints: 500 },
+          }),
+        ),
+      ),
+    ).rejects.toBeInstanceOf(OfferedInvoiceAdjustmentError);
+  });
+
+  it("au compte : refuse un payeur au prélèvement, en disant de choisir le virement", async () => {
+    const w = manualWorld();
+
+    await expect(
+      w.handler.execute(command(payload({ payment: { choice: "on_account" } }))),
+    ).rejects.toBeInstanceOf(OnAccountDirectDebitPayerError);
+  });
+
+  it("au compte : un payeur au virement prend le 58 et le délai de virement de l'entité", async () => {
+    const w = manualWorld();
+    w.means.entries = [
+      {
+        id: "means_1",
+        means: "bank_transfer",
+        reason: "à sa demande",
+        effectiveFrom: new Date(0),
+        cancelledAt: null,
+        createdAt: new Date(0),
+        createdByStaffId: "staff_1",
+        cancelledByStaffId: null,
+      },
+    ];
+
+    await w.handler.execute(command(payload({ payment: { choice: "on_account" } })));
+
+    expect(w.invoices.inserted[0]?.toState()).toMatchObject({
+      paymentMeans: { code: "58" },
+      dueOn: "2026-12-26",
+    });
+  });
+
+  it("au compte : refuse un acheteur ponctuel", async () => {
+    const w = manualWorld();
+
+    await expect(
+      w.handler.execute(
+        command(
+          payload({ buyer: { kind: "one_off", buyer: PRO }, payment: { choice: "on_account" } }),
+        ),
+      ),
+    ).rejects.toBeInstanceOf(OnAccountWithoutCompanyError);
+  });
+
+  it("rejouée avec la même intention, rend la même facture sans en émettre une seconde", async () => {
+    const w = manualWorld();
+    const once = command(payload());
+
+    const first = await w.handler.execute(once);
+    const second = await w.handler.execute(once);
+
+    expect(second).toBe(first);
+    expect(w.invoices.inserted).toHaveLength(1);
+  });
+});

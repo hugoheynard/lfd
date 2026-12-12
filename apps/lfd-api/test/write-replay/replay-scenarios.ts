@@ -14,6 +14,7 @@ import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
 import { IDENTITY_SCENARIOS } from "./identity-scenarios.js";
 import { INVOICE_RECAP_SCENARIOS } from "./invoice-recap-scenarios.js";
 import { MAIL_SCENARIOS } from "./mail-scenarios.js";
+import { MANUAL_INVOICE_SCENARIOS } from "./manual-invoice-scenarios.js";
 import { MEDIA_VITRINE_SCENARIOS } from "./media-vitrine-scenarios.js";
 import { PAYMENTS_SCENARIOS } from "./payments-scenarios.js";
 import { OPS_SCENARIOS } from "./ops-scenarios.js";
@@ -42,6 +43,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...IDENTITY_SCENARIOS,
   ...INVOICE_RECAP_SCENARIOS,
   ...MAIL_SCENARIOS,
+  ...MANUAL_INVOICE_SCENARIOS,
   ...MEDIA_VITRINE_SCENARIOS,
   ...PAYMENTS_SCENARIOS,
   ...COMMERCE_SCENARIOS,

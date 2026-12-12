@@ -71,7 +71,7 @@ export class AssignLedgerAccountsHandler implements ICommandHandler<
       if (payer === undefined) {
         throw new PayerNeverInvoicedError(payerCompanyId);
       }
-      return { payer, code: LedgerCode.of(code) };
+      return { payer: { ...payer, payerKind: "company" as const }, code: LedgerCode.of(code) };
     });
     const at = this.clock.now();
     await this.uow.run(async () => {

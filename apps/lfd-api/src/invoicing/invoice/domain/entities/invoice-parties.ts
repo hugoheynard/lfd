@@ -12,7 +12,13 @@ import {
 } from "../services/invoice-request-refusals.js";
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import type { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
-import type { InvoiceBuyer, InvoiceMentions, InvoiceSeller } from "./invoice.types.js";
+import {
+  COMPANY_BUYER_KIND,
+  type InvoiceBuyer,
+  type InvoiceBuyerKind,
+  type InvoiceMentions,
+  type InvoiceSeller,
+} from "./invoice.types.js";
 
 /** Les parties d'une facture qu'on a le droit d'émettre. */
 export interface IssuableParties {
@@ -39,10 +45,11 @@ export function partyRefusals(
   settlement: InvoiceSettlementKind,
   budget: InvoiceBudget,
   references: readonly string[],
+  buyerKind: InvoiceBuyerKind = COMPANY_BUYER_KIND,
 ): readonly InvoiceRequestRefusal[] {
   return [
     ...sellerRefusals(sellerFacts),
-    ...buyerRefusals(buyer),
+    ...buyerRefusals(buyer, buyerKind),
     ...publicPayerMeansRefusals(buyer, settlement),
     ...publicCommitmentRefusals(
       buyer?.name ?? "",
@@ -70,9 +77,10 @@ export function issuableParties(
   references: readonly string[],
   settlement: InvoiceSettlementKind,
   budget: InvoiceBudget,
+  buyerKind: InvoiceBuyerKind = COMPANY_BUYER_KIND,
 ): IssuableParties {
   const legalEntityId = seller.legalEntityId;
-  const refusals = partyRefusals(sellerFacts, buyer, settlement, budget, references);
+  const refusals = partyRefusals(sellerFacts, buyer, settlement, budget, references, buyerKind);
   if (refusals.length > 0 || sellerFacts === null || buyer === null) {
     throw new InvoiceRequestRefusedError(refusals);
   }

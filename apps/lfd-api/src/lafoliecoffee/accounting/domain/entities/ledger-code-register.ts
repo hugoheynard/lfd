@@ -4,11 +4,20 @@ import {
 } from "../errors/ledger-account-errors.js";
 import { LedgerCode } from "../value-objects/ledger-code.js";
 
+/**
+ * Qui porte le code : une société de l'annuaire, ou un acheteur ponctuel
+ * (`plan-facture-libre.md`, § 2.10). Des VALEURS écrites
+ * (`payer_ledger_account.payer_kind`).
+ */
+export type LedgerPayerKind = "company" | "one_off";
+
 /** Le client, tel que sa plus ancienne facture le nomme. */
 export interface LedgerPayer {
   readonly payerCompanyId: string;
+  readonly payerKind: LedgerPayerKind;
   readonly legalName: string;
-  readonly siren: string;
+  /** `null` : un particulier, qui n'a pas de SIREN — jamais une société. */
+  readonly siren: string | null;
 }
 
 /** Un code figé, avec ce dont il est tiré. */

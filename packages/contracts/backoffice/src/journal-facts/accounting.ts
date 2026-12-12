@@ -200,6 +200,23 @@ export const ACCOUNTING_FACTS = {
   /** Le code comptable d'un payeur est validé, et figé ; sujet : le payeur. */
   "payer.ledger_code_assigned": fact(payload({ subjectLabel: subjectLabel(), code: z.string() })),
   /**
+   * Une FACTURE LIBRE est émise par le staff (`plan-facture-libre.md`, § 2.7) ;
+   * sujet : la facture, nommée par son numéro. `buyerName` : l'acheteur figé
+   * sur la pièce — un client, ou un acheteur saisi sur place. `settlement` :
+   * le moyen choisi.
+   */
+  "invoice.manually_issued": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      legalEntity: named("legal_entity"),
+      buyerName: z.string().min(1),
+      buyerKind: z.enum(["company", "one_off_business", "one_off_person"]),
+      activityName: z.string().min(1),
+      settlement: z.enum(["transfer", "on_account", "offered"]),
+      totalCents: cents(),
+    }),
+  ),
+  /**
    * Un VIREMENT REÇU saisi depuis le relevé (plan
    * `le-paiement-par-virement.md`, V7) ; sujet : le payeur.
    * `reference` : ce que le relevé porte, tel que le client l'a écrit.

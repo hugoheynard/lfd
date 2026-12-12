@@ -162,8 +162,10 @@ describe('grantGroups', () => {
    * (comptabilite/facturation/le-bloc-invoicing.md, § 9.1).
    * 88 le 2026-12-10 : `company_finance`, l'espace Finance de la société
    * (comptabilite/plan-espace-lfd-et-espace-lfc.md, § 2.10).
+   * 89 le 2026-12-12 : `manual_invoices`, la facture libre
+   * (comptabilite/facturation/plan-facture-libre.md, § 2.7).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(88);
+    expect(RESOURCE_COUNT).toBe(89);
   });
 });

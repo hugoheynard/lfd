@@ -2,12 +2,11 @@
  * Les comptes de l'export comptable (journal VE3), décidés par Hugo le
  * 2026-12-04 avec le cabinet.
  *
- * Deux constantes parce que deux propriétaires : la TVA collectée et le
- * journal sont une règle de la SOCIÉTÉ, les comptes de produit ceux de
- * l'APPLICATION. Le compte client n'est pas ici : chaque client a le sien,
- * figé (`payer_ledger_account`). Le jour où une seconde application émet
- * sous la même entité, la première passe à `legal-entities` et la seconde
- * reste ici.
+ * La TVA collectée et le journal sont une règle de la SOCIÉTÉ, constante
+ * ici. Les comptes de produit sont ceux de l'ACTIVITÉ de la pièce, datés en
+ * base (`accounting_activity_accounts`, `plan-facture-libre.md`, § 2.8). Le
+ * compte client n'est pas ici : chaque client a le sien, figé
+ * (`payer_ledger_account`).
  *
  * Rien ne les aligne sur les taux du référentiel : un taux absent refuse
  * l'export, il ne prend jamais un compte par défaut.
@@ -30,20 +29,6 @@ export const ENTITY_VAT_ACCOUNTS = {
 } as const satisfies {
   readonly journal: string;
   readonly vatByRate: readonly RateAccount[];
-};
-
-/**
- * Les comptes de produit de La Folie Coffee (BTOB - ventes PF) ; la livraison
- * va dans celui de son taux.
- */
-export const LFC_BTOB_SALES_ACCOUNTS = {
-  salesByRate: [
-    { ratePercent: 20, account: "701400" },
-    { ratePercent: 10, account: "701401" },
-    { ratePercent: 5.5, account: "701402" },
-  ],
-} as const satisfies {
-  readonly salesByRate: readonly RateAccount[];
 };
 
 /** Le compte d'un taux, ou `null` s'il n'en a pas. */

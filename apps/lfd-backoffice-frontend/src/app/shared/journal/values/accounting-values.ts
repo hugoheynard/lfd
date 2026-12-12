@@ -108,6 +108,20 @@ export const INVOICE_AUTOPILOT_OUTCOME = domain('issue du passage automatique de
   failed: 'Échec',
 });
 
+/** La sorte d'acheteur d'une facture libre (plan-facture-libre.md, 2026-12-12). */
+export const MANUAL_INVOICE_BUYER_KIND = domain('sorte d’acheteur', {
+  company: 'Client de l’annuaire',
+  one_off_business: 'Professionnel saisi sur place',
+  one_off_person: 'Particulier',
+});
+
+/** Le moyen choisi d'une facture libre (même plan). */
+export const MANUAL_INVOICE_SETTLEMENT = domain('moyen de la facture libre', {
+  transfer: 'Au virement',
+  on_account: 'Au compte',
+  offered: 'Offerte',
+});
+
 /** La sorte d'une pièce émise dont le PDF Factur-X est rendu ou en échec (E3b, 2026-10-08). */
 export const ISSUED_PIECE_KIND = domain('sorte de pièce émise', {
   invoice: 'Facture',
@@ -211,6 +225,8 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     AUTOPILOT_OUTCOME,
     INVOICE_AUTOPILOT_OUTCOME,
     ISSUED_PIECE_KIND,
+    MANUAL_INVOICE_BUYER_KIND,
+    MANUAL_INVOICE_SETTLEMENT,
     COLLECTION_RETURN_KIND,
     COLLECTION_RETURN_SOURCE,
     COLLECTION_RETURN_RESOLUTION,

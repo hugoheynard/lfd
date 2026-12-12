@@ -200,6 +200,7 @@ function prefixOrRefusal(
         commitment: request.budgetCommitment ?? null,
       },
       references,
+      request.buyerKind,
     ),
   );
 }

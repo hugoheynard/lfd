@@ -11,7 +11,7 @@ export function ledgerAccountsCsv(accounts: readonly AssignedLedgerAccountView[]
     ...accounts.map(({ code, legalName, siren, reference }) => [
       code,
       legalName,
-      siren,
+      siren ?? "",
       reference ?? "",
     ]),
   ];

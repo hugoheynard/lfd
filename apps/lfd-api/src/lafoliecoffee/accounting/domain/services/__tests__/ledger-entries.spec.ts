@@ -22,6 +22,11 @@ function document(overrides: Partial<LedgerDocument> = {}): LedgerDocument {
     totalVatCents: 2_000,
     totalTtcCents: 12_000,
     categories: [{ ratePercent: 20, taxableBaseCents: 10_000, vatCents: 2_000 }],
+    salesAccounts: [
+      { ratePercent: 20, account: "701400" },
+      { ratePercent: 10, account: "701401" },
+      { ratePercent: 5.5, account: "701402" },
+    ],
     ...overrides,
   };
 }

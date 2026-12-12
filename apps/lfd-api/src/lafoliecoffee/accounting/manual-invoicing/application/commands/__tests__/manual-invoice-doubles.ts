@@ -1,0 +1,205 @@
+import { DirectUnitOfWork } from "../../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { RecordingPublisher } from "../../../../../../platform/events/__tests__/recording-publisher.js";
+import { InMemoryGestureIntentLedger } from "../../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
+import { OncePerIntent } from "../../../../../../platform/intent/once-per-intent.js";
+import { FixedClock } from "../../../../../../platform/time/fixed-clock.js";
+import {
+  CountingNumbering,
+  MemoryInvoices,
+  SequentialIds,
+} from "../../../../../../invoicing/channels/__tests__/invoices-doubles.js";
+import {
+  BUYER,
+  SELLER,
+} from "../../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { EntityNames } from "../../../../../../legal-entities/channels/readings/index.js";
+import type { StatementBuyer } from "../../../../domain/entities/billing-statement.js";
+import {
+  LedgerCodeRegister,
+  type LedgerAccount,
+} from "../../../../domain/entities/ledger-code-register.js";
+import type { CreditorSnapshot } from "../../../../domain/creditor-snapshot.js";
+import { CreditorReader } from "../../../../domain/ports/creditor.reader.js";
+import { LedgerCodeRegisterRepository } from "../../../../domain/ports/ledger-code-register.repository.js";
+import { PayerCollectionMeansReader } from "../../../../domain/ports/payer-collection-means.reader.js";
+import { StatementBuyerReader } from "../../../../domain/ports/statement-buyer.reader.js";
+import type { PayerMeansEntry } from "../../../../domain/services/collection-means-timeline.js";
+import { CREDITOR } from "../../../../domain/services/__tests__/collection-fixtures.js";
+import { memoryRequests } from "../../../../application/services/__tests__/invoice-issuer-doubles.js";
+import { RecordingDurable } from "../../../../application/commands/__tests__/notice-doubles.js";
+import {
+  AccountingActivity,
+  BTOB_SALES_ACTIVITY_ID,
+} from "../../../domain/entities/accounting-activity.js";
+import type { ManualInvoiceArticleState } from "../../../domain/entities/manual-invoice-article.js";
+import type { OneOffBuyer, OneOffBuyerState } from "../../../domain/entities/one-off-buyer.js";
+import { AccountingActivitiesReader } from "../../../domain/ports/accounting-activity.repository.js";
+import {
+  ManualInvoiceActivityRecorder,
+  type ManualInvoiceActivity,
+} from "../../../domain/ports/manual-invoice-activities.js";
+import { ManualInvoiceArticlesReader } from "../../../domain/ports/manual-invoice-article.repository.js";
+import { ManualInvoiceSettingsReader } from "../../../domain/ports/manual-invoice-settings.repository.js";
+import { OneOffBuyerRepository } from "../../../domain/ports/one-off-buyer.repository.js";
+import {
+  defaultManualInvoiceSettings,
+  type ManualInvoiceSettings,
+} from "../../../domain/value-objects/manual-invoice-settings.js";
+import { ManualInvoiceBuyers } from "../../manual-invoice-buyers.js";
+import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
+import { IssueManualInvoiceHandler } from "../issue-manual-invoice.handler.js";
+
+/**
+ * Les doubles de l'émission d'une facture libre : l'émission réelle du bloc
+ * (`memoryRequests`), sur des mémoires, au vendeur des fixtures. Les dates
+ * ne sont comparées qu'entre elles : l'horloge est figée.
+ */
+
+export const ENTITY = SELLER.legalEntityId;
+export const EVENTS_ACTIVITY = "events";
+export const NOW = new Date("2026-12-11T09:00:00.000Z");
+export const TODAY = "2026-12-11";
+
+export const ACTIVITIES = [
+  AccountingActivity.restore({
+    id: BTOB_SALES_ACTIVITY_ID,
+    name: "BTOB - ventes PF",
+    accounts: [],
+  }),
+  AccountingActivity.restore({ id: EVENTS_ACTIVITY, name: "Événements", accounts: [] }),
+];
+
+export const ARTICLE: ManualInvoiceArticleState = {
+  id: "art_coffret",
+  code: "COFFRET",
+  label: "Coffret",
+  unitCode: "H87",
+  defaultUnitPriceMillicents: 2_000_000,
+  vatRatePercent: 5.5,
+  activityId: BTOB_SALES_ACTIVITY_ID,
+  createdAt: NOW,
+  createdByStaffId: "staff_1",
+  archivedAt: null,
+};
+
+class Activities extends AccountingActivitiesReader {
+  all(): Promise<readonly AccountingActivity[]> {
+    return Promise.resolve(ACTIVITIES);
+  }
+  byIds(ids: readonly string[]): Promise<readonly AccountingActivity[]> {
+    return Promise.resolve(ACTIVITIES.filter((activity) => ids.includes(activity.id)));
+  }
+}
+
+class Articles extends ManualInvoiceArticlesReader {
+  active(): Promise<readonly ManualInvoiceArticleState[]> {
+    return Promise.resolve([ARTICLE]);
+  }
+}
+
+export class Settings extends ManualInvoiceSettingsReader {
+  sundryCode: string | null = "CDIVERS";
+  of(legalEntityId: string): Promise<ManualInvoiceSettings> {
+    return Promise.resolve({
+      ...defaultManualInvoiceSettings(legalEntityId),
+      sundryCustomersLedgerCode: this.sundryCode,
+    });
+  }
+}
+
+class Names extends EntityNames {
+  namesOf(ids: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(
+      new Map(ids.filter((id) => id === ENTITY).map((id) => [id, SELLER.name])),
+    );
+  }
+}
+
+class Companies extends StatementBuyerReader {
+  buyersOf(ids: readonly string[]): Promise<ReadonlyMap<string, StatementBuyer>> {
+    return Promise.resolve(
+      new Map(ids.filter((id) => id === BUYER.companyId).map((id) => [id, BUYER])),
+    );
+  }
+}
+
+export class MemoryOneOffs extends OneOffBuyerRepository {
+  readonly created: OneOffBuyerState[] = [];
+  create(buyer: OneOffBuyer): Promise<void> {
+    this.created.push(buyer.toState());
+    return Promise.resolve();
+  }
+}
+
+export class MemoryRegister extends LedgerCodeRegisterRepository {
+  readonly stored: LedgerAccount[] = [];
+  loadForUpdate(): Promise<LedgerCodeRegister> {
+    return Promise.resolve(LedgerCodeRegister.of(this.stored));
+  }
+  save(register: LedgerCodeRegister): Promise<void> {
+    this.stored.push(...register.added);
+    return Promise.resolve();
+  }
+}
+
+export class PayerMeans extends PayerCollectionMeansReader {
+  entries: readonly PayerMeansEntry[] = [];
+  entriesOf(): Promise<readonly PayerMeansEntry[]> {
+    return Promise.resolve(this.entries);
+  }
+}
+
+class Creditors extends CreditorReader {
+  snapshot(): Promise<CreditorSnapshot | null> {
+    return Promise.resolve({ ...CREDITOR, legalEntityId: ENTITY });
+  }
+  soleIssuer(): Promise<CreditorSnapshot | null> {
+    return Promise.resolve(null);
+  }
+}
+
+export class MemoryRecorder extends ManualInvoiceActivityRecorder {
+  readonly recorded: ManualInvoiceActivity[] = [];
+  record(activity: ManualInvoiceActivity): Promise<void> {
+    this.recorded.push(activity);
+    return Promise.resolve();
+  }
+}
+
+/** Tout câblé sur les mêmes mémoires. */
+export function manualWorld() {
+  const clock = new FixedClock(NOW);
+  const uow = new DirectUnitOfWork();
+  const events = new RecordingPublisher();
+  const invoices = new MemoryInvoices();
+  const settings = new Settings();
+  const oneOffs = new MemoryOneOffs();
+  const register = new MemoryRegister();
+  const means = new PayerMeans();
+  const recorder = new MemoryRecorder();
+  const ids = new SequentialIds();
+  const requests = memoryRequests({
+    numbering: new CountingNumbering(),
+    invoices,
+    clock,
+    events,
+    uow,
+    durable: new RecordingDurable(),
+  });
+  const handler = new IssueManualInvoiceHandler(
+    requests,
+    new Activities(),
+    new Articles(),
+    settings,
+    new Names(),
+    new ManualInvoiceBuyers(new Companies(), oneOffs, register, ids),
+    new ManualInvoiceTerms(means, new Creditors()),
+    recorder,
+    events,
+    uow,
+    new OncePerIntent(new InMemoryGestureIntentLedger(), clock),
+    clock,
+    ids,
+  );
+  return { handler, invoices, settings, oneOffs, register, means, recorder, events };
+}

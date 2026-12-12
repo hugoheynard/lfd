@@ -7,6 +7,7 @@ import { LedgerCodeRegister, type LedgerPayer } from "../ledger-code-register.js
 
 const payer = (payerCompanyId: string, legalName: string): LedgerPayer => ({
   payerCompanyId,
+  payerKind: "company",
   legalName,
   siren: "552100554",
 });

@@ -39,6 +39,7 @@ export function standaloneInvoiceState(input: IssueStandaloneInvoiceInput): Invo
     [],
     settlementKindOf(input.paymentMeans, nothingDue),
     { requirement: input.commitmentRequirement ?? null, commitment },
+    input.buyerKind,
   );
   assertDates(input.number, input.issuedOn, input.dueOn);
   assertNothingDueAtIssue(number, { ...input, nothingDue }, input.vat);

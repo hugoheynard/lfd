@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
 import { COMPANY_BUYER_KIND, type Invoice } from "../../../../invoicing/channels/body/index.js";
-import type { InvoiceRequest } from "../../../../invoicing/channels/requests/index.js";
+import type {
+  InvoiceRequest,
+  StandaloneInvoiceRequest,
+} from "../../../../invoicing/channels/requests/index.js";
 import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
 import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
 import type {
@@ -128,6 +131,28 @@ export class OrderInvoiceRequests {
       await this.nothingDue.record(request.cited.map((order) => order.orderId));
     }
     return invoice;
+  }
+
+  /**
+   * Émet une facture **sans bon** — la facture libre
+   * (`plan-facture-libre.md`, § 2.12) —, vendue par La Folie Coffee. La sorte
+   * d'acheteur est celle de l'appelant : une société, ou un acheteur
+   * ponctuel. Aucun bon à lier, aucune ligne `nothing_due` à écrire.
+   *
+   * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses
+   *         phrases — sans numéro consommé.
+   */
+  async issueStandalone(
+    request: Omit<StandaloneInvoiceRequest, "issuingApplication">,
+  ): Promise<Invoice> {
+    try {
+      return await this.issuer.issueStandalone({
+        ...request,
+        issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
+      });
+    } catch (error: unknown) {
+      throw translatedRefusal(error);
+    }
   }
 
   /** @throws ce que l'émission refuse d'autre que les deux codes de l'avoir. */

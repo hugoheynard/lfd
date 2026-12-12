@@ -116,6 +116,9 @@ enum StaffResource {
   /// `documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md` § 2.10).
   /// Accordée à l'écran.
   company_finance
+  /// LES FACTURES LIBRES — émettre une facture saisie à la main (2026-12-12,
+  /// `plan-facture-libre.md` § 2.7). Accordée à l'écran.
+  manual_invoices
   /// LES RATTRAPAGES DE LA COMPTABILITÉ — enregistrer après coup un geste
   /// oublié (un retrait d'abord), avec son motif ; `:read` voit la page et
   /// reçoit la cloche (2026-11-29, `le-pointage-et-les-rattrapages.md`).

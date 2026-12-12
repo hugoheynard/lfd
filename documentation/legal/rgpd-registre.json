@@ -3715,6 +3715,60 @@
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
+    },
+    {
+      "colonne": "public.one_off_buyer.name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). Son nom, ou la raison sociale d'un pro, imprimé sur la facture et sur l'écriture comptable. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.one_off_buyer.legal_form",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). La forme juridique d'un pro ; vide pour un particulier. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.one_off_buyer.siren",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). Le SIREN d'un pro (celui d'un entrepreneur individuel désigne une personne) ; vide pour un particulier. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.one_off_buyer.vat_number",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). Le numéro de TVA intracommunautaire d'un pro ; vide pour un particulier. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.one_off_buyer.address_lines",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). Son adresse de facturation, imprimée sur la facture. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.one_off_buyer.country_code",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). Le pays de son adresse, saisi en champ, imprimé sur la facture et le Factur-X. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
     }
   ],
   "exclusions": [

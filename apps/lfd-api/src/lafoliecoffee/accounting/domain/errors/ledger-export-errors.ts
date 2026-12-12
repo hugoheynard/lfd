@@ -66,3 +66,30 @@ export class MissingLedgerCodesError extends BusinessError {
     );
   }
 }
+
+/**
+ * Des acheteurs ponctuels du mois vont au compte « clients divers », et la
+ * société n'en a pas réglé le code (`plan-facture-libre.md`, § 2.10).
+ */
+export class SundryCustomersLedgerCodeMissingError extends BusinessError {
+  constructor(readonly entityName: string) {
+    super(
+      "accounting.ledger_export.sundry_customers_code_missing",
+      `${entityName} a facturé ce mois des acheteurs ponctuels au compte « clients divers », qui n'a pas de code : l'export du mois est refusé en entier. Régler le code dans Comptabilité › Entités juridiques › Facture libre, puis relancer l'export.`,
+    );
+  }
+}
+
+/**
+ * L'activité d'une pièce est introuvable — « BTOB - ventes PF » est semée par
+ * une migration, et `manual_invoice` la vise par clé étrangère : la voir
+ * manquer dit une base abîmée, pas un geste du staff.
+ */
+export class LedgerActivityMissingError extends TechnicalError {
+  constructor(readonly activityId: string) {
+    super(
+      "accounting.ledger_export.activity_missing",
+      `L'activité ${activityId} est introuvable : l'export du mois est refusé en entier. Signaler l'activité à l'équipe technique.`,
+    );
+  }
+}

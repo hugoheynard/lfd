@@ -48,7 +48,8 @@ export interface AssignedLedgerAccountView {
   readonly reference: string | null;
   /** La raison sociale d'aujourd'hui, ou celle du code si la fiche est introuvable. */
   readonly legalName: string;
-  readonly siren: string;
+  /** `null` : un acheteur ponctuel particulier, qui n'a pas de SIREN. */
+  readonly siren: string | null;
   readonly code: string;
 }
 

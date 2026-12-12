@@ -165,6 +165,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Agir dans l'espace Finance là où ses adresses l'acceptent déjà. Les gestes qui ont leur propre droit le gardent.",
   },
+  manual_invoices: {
+    read: "N'ouvre rien aujourd'hui : la liste des factures demande l'espace Finance.",
+    write:
+      "Émettre une facture libre : l'entité, l'acheteur (un client, ou un acheteur saisi sur place), les lignes et le moyen choisis. Une facture émise ne se retire pas.",
+  },
   b2b_accounting_adjustments: {
     read: "Voir la page Rattrapages — les bons servis que personne n'a constatés — et recevoir la cloche de chaque rattrapage fait par l'équipe, avec son motif.",
     write:

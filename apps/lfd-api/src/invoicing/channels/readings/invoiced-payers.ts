@@ -7,7 +7,8 @@ export interface InvoicedPayer {
 }
 
 /**
- * **Les payeurs qu'une application a facturés**, toutes sociétés émettrices
+ * **Les sociétés qu'une application a facturées** — sans les acheteurs
+ * ponctuels, qui ont leur compte dès leur création —, toutes sociétés émettrices
  * confondues, du plus anciennement facturé au plus récent. L'identité est
  * celle de la pièce : elle ne suit pas la fiche du client.
  */

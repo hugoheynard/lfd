@@ -80,7 +80,7 @@ function withoutRank(code: string | null): string | null {
 }
 
 function frozenAccount(account: AssignedLedgerAccountView): OtherAccount {
-  return { ...account, frozen: true };
+  return { ...account, siren: account.siren ?? '', frozen: true };
 }
 
 /** « Le Chalet » (CLECHALET, déjà figé). */

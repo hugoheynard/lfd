@@ -1,4 +1,9 @@
-import type { Provider } from "@nestjs/common";
+import type { Provider, Type } from "@nestjs/common";
+
+import { IssueManualInvoiceHandler } from "./manual-invoicing/application/commands/issue-manual-invoice.handler.js";
+import { ManualInvoiceBuyers } from "./manual-invoicing/application/manual-invoice-buyers.js";
+import { ManualInvoiceTerms } from "./manual-invoicing/application/manual-invoice-terms.js";
+import { AdminManualInvoicesController } from "./manual-invoicing/http/admin-manual-invoices.controller.js";
 
 import {
   AccountingActivitiesReader,
@@ -57,4 +62,10 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   { provide: ManualInvoiceActivitiesReader, useClass: PrismaManualInvoiceActivitiesReader },
   { provide: ManualInvoiceSettingsReader, useClass: PrismaManualInvoiceSettingsReader },
   { provide: ManualInvoiceSettingsRepository, useClass: PrismaManualInvoiceSettingsRepository },
+  ManualInvoiceBuyers,
+  ManualInvoiceTerms,
+  IssueManualInvoiceHandler,
 ];
+
+/** L'émission par le staff. */
+export const MANUAL_INVOICING_CONTROLLERS: readonly Type[] = [AdminManualInvoicesController];
