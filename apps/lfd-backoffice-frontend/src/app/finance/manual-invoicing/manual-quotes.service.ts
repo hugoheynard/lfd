@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  DeclineManualQuotePayload,
   ManualQuoteCreatedView,
   ManualQuoteDetailView,
   ManualQuotePayload,
@@ -65,7 +66,11 @@ export class ManualQuotesService {
 
   async decline(quoteId: string, reason: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(at(quoteId, 'decline'), { reason }, intentOptions(intentKey)),
+      this.http.post<void>(
+        at(quoteId, 'decline'),
+        { reason } satisfies DeclineManualQuotePayload,
+        intentOptions(intentKey),
+      ),
     );
   }
 
