@@ -16,6 +16,14 @@
 //   · formes : compte `70xxxx`, code article, unités `H87`/`KGM`, sorte
 //     d'acheteur et son identité (`one_off_buyer_kind_identity`), bornes des
 //     réglages.
+//
+// Et dans `20261212180000_l_envoi_de_la_facture_libre` : l'envoi des factures
+// libres vaut `automatic` ou `manual` (CHECK sur `notice_sending`).
+//
+// Et dans `20261213090000_le_devis_libre` : un devis ne se supprime pas
+// (`manual_quote_kept`) ; ses états sont une liste fermée ; un motif existe si
+// et seulement s'il est refusé ; `sent_at` est absent si et seulement s'il est
+// brouillon ; une facture ne naît que d'un seul devis (`invoice_id` unique).
 
 /// Une activité : un découpage comptable des ventes de l'application.
 /// « BTOB - ventes PF » (`btob-sales-pf`) est semée par la migration.
