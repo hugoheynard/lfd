@@ -9,7 +9,7 @@
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------ |
 | Facture du mois — `customer.invoice-issued`                      | la retenue suit l'émission automatique de l'entité, et « Envoyer aux clients » | ✅           |
 | Facture libre — `customer.invoice-issued`                        | réglage de l'entité, manuel par défaut (`plan-facture-libre.md`, L6c)          | ✅ sur `dev` |
-| Avoir libre — `customer.credit-note-issued`                      | même réglage (L6d)                                                             | 🟡 en cours  |
+| Avoir libre — `customer.credit-note-issued`                      | même réglage (L6d)                                                             | ✅ sur `dev` |
 | Avis de prélèvement — `customer.collection-notice`               | à vérifier                                                                     | ❓           |
 | Devis de période — `customer.period-quote`                       | à vérifier                                                                     | ❓           |
 | Récapitulatif d'un restaurant maison — `customer.in-house-recap` | à vérifier                                                                     | ❓           |
