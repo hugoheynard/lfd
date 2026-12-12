@@ -10,10 +10,19 @@
 
 SET lock_timeout = '5s';
 
+BEGIN;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM "public"."payer_ledger_account" WHERE "payer_kind" <> 'company') THEN
+        RAISE EXCEPTION 'retour arrière refusé : un code comptable d''acheteur ponctuel existe';
+    END IF;
+END;
+$$;
 ALTER TABLE "public"."payer_ledger_account" DROP CONSTRAINT "payer_ledger_account_company_siren";
 ALTER TABLE "public"."payer_ledger_account" ALTER COLUMN "siren" SET NOT NULL;
 ALTER TABLE "public"."payer_ledger_account" DROP CONSTRAINT "payer_ledger_account_payer_kind_known";
 ALTER TABLE "public"."payer_ledger_account" DROP COLUMN "payer_kind";
+COMMIT;
 
 -- Puis retirer sa ligne de `_prisma_migrations` :
 --   DELETE FROM "_prisma_migrations"
