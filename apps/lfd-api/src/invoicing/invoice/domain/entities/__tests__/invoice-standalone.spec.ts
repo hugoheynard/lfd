@@ -153,4 +153,49 @@ describe("renderFacturXml — la facture sans bon", () => {
       ),
     ).toBe(true);
   });
+
+  describe("la date ou la période de livraison (§ 2.6 quater)", () => {
+    it("un seul jour s'écrit BT-72, sans période BG-14", () => {
+      const xml = renderFacturXml(
+        Invoice.issueStandalone(
+          standaloneInput({ deliveryPeriod: { start: "2026-09-29", end: "2026-09-29" } }),
+        ),
+      );
+
+      expect(xml).toContain(
+        '<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">20260929</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>',
+      );
+      expect(xml).not.toContain("<ram:BillingSpecifiedPeriod>");
+    });
+
+    it("une période s'écrit BG-14 (BT-73, BT-74), sans BT-72", () => {
+      const xml = renderFacturXml(Invoice.issueStandalone(standaloneInput()));
+
+      expect(xml).toContain(
+        '<ram:BillingSpecifiedPeriod><ram:StartDateTime><udt:DateTimeString format="102">20260928</udt:DateTimeString></ram:StartDateTime><ram:EndDateTime><udt:DateTimeString format="102">20260930</udt:DateTimeString></ram:EndDateTime></ram:BillingSpecifiedPeriod>',
+      );
+      expect(xml).not.toContain("<ram:ActualDeliverySupplyChainEvent>");
+    });
+
+    it("refuse une fin avant le début, ou un jour qui n'existe pas", () => {
+      expect(() =>
+        Invoice.issueStandalone(
+          standaloneInput({ deliveryPeriod: { start: "2026-09-30", end: "2026-09-28" } }),
+        ),
+      ).toThrow(InvalidInvoiceError);
+      expect(() =>
+        Invoice.issueStandalone(
+          standaloneInput({ deliveryPeriod: { start: "2026-02-30", end: "2026-02-30" } }),
+        ),
+      ).toThrow(InvalidInvoiceError);
+    });
+
+    it("se fige sur la pièce telle que saisie", () => {
+      const state = Invoice.issueStandalone(standaloneInput()).toState();
+      expect(state.bodyVersion === INVOICE_BODY_V3 && state.deliveryPeriod).toEqual({
+        start: "2026-09-28",
+        end: "2026-09-30",
+      });
+    });
+  });
 });

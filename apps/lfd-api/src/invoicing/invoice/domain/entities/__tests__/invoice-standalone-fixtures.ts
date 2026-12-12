@@ -78,6 +78,9 @@ export function standaloneBreakdown(
   });
 }
 
+/** Une prestation de trois jours, avant l'émission : la fixture imprime une période (BG-14). */
+export const STANDALONE_DELIVERY = { start: "2026-09-28", end: "2026-09-30" } as const;
+
 export function standaloneInput(
   overrides: Partial<IssueStandaloneInvoiceInput> = {},
 ): IssueStandaloneInvoiceInput {
@@ -100,6 +103,7 @@ export function standaloneInput(
     vat: standaloneBreakdown(),
     paymentMeans: { code: "58" },
     prepayment: null,
+    deliveryPeriod: STANDALONE_DELIVERY,
     ...overrides,
   };
 }

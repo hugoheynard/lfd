@@ -64,6 +64,16 @@ export function renderDocumentXml(state: InvoiceDocument): string {
   ].join("\n");
 }
 
+/** Le jour de BT-72, s'il y en a un seul. */
+function actualDeliveryDay(state: InvoiceDocument): string | null {
+  const delivery = state.deliveryPeriod;
+  if (delivery !== undefined) {
+    return delivery.start === delivery.end ? delivery.start : null;
+  }
+  const [single, ...others] = state.orders;
+  return others.length === 0 ? (single?.receivedOn ?? null) : null;
+}
+
 const NAMESPACES = [
   'xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"',
   'xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"',
@@ -255,13 +265,13 @@ function headerAgreement(state: InvoiceHead): string {
 
 /**
  * BG-13 — le lieu de livraison s'il diffère ; l'élément reste exigé par le
- * schéma. BT-72, la date de livraison réelle, quand la pièce ne couvre
- * qu'UN bon livré (la facture carte, E5a) : plusieurs bons ont plusieurs
+ * schéma. BT-72, la date de livraison réelle : celle saisie sur une pièce
+ * sans bon livrée en un seul jour (une période s'écrit BG-14), ou celle de
+ * l'UNIQUE bon livré (la facture carte, E5a) — plusieurs bons ont plusieurs
  * dates, qui restent en note.
  */
-function headerDelivery(state: InvoiceHead): string {
-  const [single, ...others] = state.orders;
-  const receivedOn = others.length === 0 ? (single?.receivedOn ?? null) : null;
+function headerDelivery(state: InvoiceDocument): string {
+  const receivedOn = actualDeliveryDay(state);
   return [
     "<ram:ApplicableHeaderTradeDelivery>",
     shipToParty(state.buyer.name, state.deliveryAddressLines),

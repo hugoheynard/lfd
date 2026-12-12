@@ -6,6 +6,7 @@ import type { InvoicePriceDiscount } from "../../../documents/domain/services/in
 import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
 import type {
   InvoiceAllowanceChargeReason,
+  InvoiceDeliveryPeriod,
   InvoiceDocumentLine,
   InvoiceDocumentLineV3,
 } from "../../../documents/domain/entities/invoice-document.types.js";
@@ -308,11 +309,12 @@ export interface InvoiceStateV2 extends InvoiceHead {
  */
 export const INVOICE_BODY_V3 = 3;
 
-/** Une pièce au corps v3 : les lignes v3 et les motifs de document. */
+/** Une pièce au corps v3 : les lignes v3, les motifs de document et la livraison. */
 export interface InvoiceStateV3 extends InvoiceHead {
   readonly bodyVersion: typeof INVOICE_BODY_V3;
   readonly lines: readonly InvoiceDocumentLineV3[];
   readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
+  readonly deliveryPeriod: InvoiceDeliveryPeriod;
 }
 
 /** Tout ce que la facture fige — la forme persistée et relue, au corps v2 ou v3. */
@@ -320,8 +322,8 @@ export type InvoiceState = InvoiceStateV2 | InvoiceStateV3;
 
 /**
  * La tête d'une pièce, sans son corps : ce qu'un avoir recopie de la facture
- * qu'il corrige. Les motifs de document d'un corps v3 sont du corps, et
- * n'entrent pas dans un avoir au corps v2.
+ * qu'il corrige. Les motifs de document et la livraison d'un corps v3 sont
+ * du corps, et n'entrent pas dans un avoir au corps v2.
  */
 export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
   if (state.bodyVersion === INVOICE_BODY_V3) {
@@ -329,6 +331,7 @@ export function invoiceHeadOf(state: InvoiceState): InvoiceHead {
       bodyVersion: _version,
       lines: _lines,
       allowanceChargeReasons: _reasons,
+      deliveryPeriod: _delivery,
       ...head
     } = state;
     return head;

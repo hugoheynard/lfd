@@ -74,8 +74,8 @@ interface PreparedManualInvoice {
  * journal et le sceau de l'intention. Tout ce qui peut refuser se juge avant
  * le numéro : un refus de l'émission défait l'acheteur avec elle.
  *
- * La date de livraison est exigée et jugée ; le corps de la facture n'a pas
- * encore où l'imprimer (voir le rapport du lot).
+ * La date (ou la période) de livraison est exigée et figée au corps v3 :
+ * BT-72 pour un jour, BG-14 pour une période, et sur le PDF.
  *
  * @throws {ManualInvoiceActivityNotFoundError} @throws {LegalEntityNotFoundError}
  * @throws {ManualInvoiceArticleUnavailableError} @throws {ManualInvoiceMixedActivitiesError}
@@ -124,6 +124,9 @@ export class IssueManualInvoiceHandler implements ICommandHandler<
     const at = this.clock.now();
     const issuedOn = instantToLocal(at).day;
     assertCalendarDay("date de livraison", payload.deliveredOn);
+    if (payload.deliveredUntil !== undefined) {
+      assertCalendarDay("fin de livraison", payload.deliveredUntil);
+    }
     const prepared = await this.prepare(payload);
     const settings = await this.settings.of(payload.legalEntityId);
     const id = this.ids.next();
@@ -150,6 +153,10 @@ export class IssueManualInvoiceHandler implements ICommandHandler<
         deliveryAddressLines: payload.deliveryAddressLines ?? null,
         ...prepared.body,
         prepayment: null,
+        deliveryPeriod: {
+          start: payload.deliveredOn,
+          end: payload.deliveredUntil ?? payload.deliveredOn,
+        },
       });
       await this.recorder.record({
         invoiceId: id,

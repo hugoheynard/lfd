@@ -6,6 +6,7 @@ import {
   InvoiceAssemblyError,
   InvoiceOrdersPretaxMismatchError,
 } from "../errors/invoice-errors.js";
+import type { InvoiceDeliveryPeriod } from "../../../documents/domain/entities/invoice-document.types.js";
 import type { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
 import { assertCalendarDate } from "./invoice-invariants.js";
 import {
@@ -46,6 +47,18 @@ export function assertDates(number: InvoiceNumber, issuedOn: string, dueOn: stri
         `le ${dueOn} précède l'émission du ${issuedOn}`,
       );
     }
+  }
+}
+
+/** La date ou la période de livraison d'une pièce sans bon : deux jours, la fin au plus tôt le début. */
+export function assertDeliveryPeriod(period: InvoiceDeliveryPeriod): void {
+  assertCalendarDate("début de livraison", period.start);
+  assertCalendarDate("fin de livraison", period.end);
+  if (period.end < period.start) {
+    throw new InvalidInvoiceError(
+      "période de livraison",
+      `la fin (${period.end}) précède le début (${period.start})`,
+    );
   }
 }
 

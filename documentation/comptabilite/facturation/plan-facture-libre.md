@@ -586,15 +586,17 @@ d'un particulier (`one_off_buyer`) avant la première saisie (L4).
   autre remise ni frais (refusés, nommés) ; `nothingDue`.
 - **Au compte** : un client de l'annuaire au virement seulement ; échéance de
   sa forme publique, sinon le délai de virement de l'entité.
-- **Le code d'un ponctuel `own`** s'inscrit au registre sans fait
-  `payer.ledger_code_assigned` (son sujet est une société) ; le fait
-  `invoice.manually_issued` dit la pièce.
+- **Le code d'un ponctuel `own`** s'inscrit au registre sans fait propre
+  (`payer.ledger_code_assigned` a pour sujet une société) : le fait
+  `invoice.manually_issued` le trace (confirmé par Hugo le 2026-12-12).
 - **Le schéma de la saisie** vit dans l'API (`apps/lfd-api/src/lafoliecoffee/accounting/manual-invoicing/application/issue-manual-invoice.payload.ts`)
   tant que seul l'API le lit ; il passera aux contrats avec l'écran (L6).
-- ⚠️ **Non tranché — la date de livraison** (§ 2.6 quater) est exigée et
-  jugée, mais le corps v3 n'a aucun champ pour la porter (ni BT-72 ni
-  mention) : elle n'est ni imprimée ni gardée. À décider : un champ du corps
-  (bloc `invoicing`, nouveau format) ou une colonne de `manual_invoice`.
+- **La date de livraison** (§ 2.6 quater) est au corps v3 (décidé par Hugo le
+  2026-12-12 : aucune pièce v3 n'existait) : `deliveryPeriod { start, end }`,
+  requis, un seul jour admis ; BT-72 pour un jour, BG-14 (BT-73, BT-74) pour
+  une période ; « Livraison le … » ou « Livraison du … au … » sur le PDF. La
+  saisie la donne par `deliveredOn` et, pour une période, `deliveredUntil` ;
+  l'offerte aussi.
 
 ### 2.12 Ce que la contradiction du 2026-12-11 a changé
 

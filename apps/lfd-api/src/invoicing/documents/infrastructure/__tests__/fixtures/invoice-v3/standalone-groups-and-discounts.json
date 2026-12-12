@@ -92,7 +92,11 @@
         "key": "delivery_standard",
         "reason": "Livraison à la salle des fêtes"
       }
-    ]
+    ],
+    "deliveryPeriod": {
+      "start": "2026-09-28",
+      "end": "2026-09-30"
+    }
   },
   "vatBreakdown": {
     "categories": [

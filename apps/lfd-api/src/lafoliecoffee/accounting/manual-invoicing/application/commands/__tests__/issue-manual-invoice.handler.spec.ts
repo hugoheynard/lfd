@@ -82,6 +82,7 @@ describe("IssueManualInvoiceHandler", () => {
       paymentMeans: { code: "58" },
       nothingDue: false,
       issuingApplication: "lafoliecoffee",
+      deliveryPeriod: { start: TODAY, end: TODAY },
     });
     expect(state?.vat.totalCents).toBe(4_220);
     expect(w.recorder.recorded).toEqual([
@@ -105,6 +106,18 @@ describe("IssueManualInvoiceHandler", () => {
     const state = w.invoices.inserted[0]?.toState();
     expect(state?.dueOn).toBe("2026-12-20");
     expect(state?.lines[0]).toMatchObject({ itemReference: ARTICLE.code });
+  });
+
+  it("fige une période de livraison saisie, du premier au dernier jour", async () => {
+    const w = manualWorld();
+
+    await w.handler.execute(
+      command(payload({ deliveredOn: "2026-12-08", deliveredUntil: "2026-12-10" })),
+    );
+
+    expect(w.invoices.inserted[0]?.toState()).toMatchObject({
+      deliveryPeriod: { start: "2026-12-08", end: "2026-12-10" },
+    });
   });
 
   it("refuse une ligne d'article d'une autre activité, sans rien émettre", async () => {
@@ -186,7 +199,12 @@ describe("IssueManualInvoiceHandler", () => {
     await w.handler.execute(command(payload({ payment: { choice: "offered" } })));
 
     const state = w.invoices.inserted[0]?.toState();
-    expect(state).toMatchObject({ nothingDue: true, dueOn: null, paymentMeans: null });
+    expect(state).toMatchObject({
+      nothingDue: true,
+      dueOn: null,
+      paymentMeans: null,
+      deliveryPeriod: { start: TODAY, end: TODAY },
+    });
     expect(state?.vat.totalCents).toBe(0);
     expect(state?.lines[0]).toMatchObject({
       grossUnitPriceMillicents: 2_000_000,

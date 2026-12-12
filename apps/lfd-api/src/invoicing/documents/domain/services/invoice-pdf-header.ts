@@ -1,6 +1,7 @@
 import type { Buffer } from "node:buffer";
 
 import type { InvoiceHead } from "../../../invoice/domain/entities/invoice.types.js";
+import type { InvoiceDocument } from "../entities/invoice-document.types.js";
 import {
   CONTENT_WIDTH,
   type InvoiceSheet,
@@ -57,16 +58,32 @@ function sellerLines(state: InvoiceHead): readonly string[] {
 }
 
 /** Le bloc de la pièce, aligné à droite : ce qu'un service comptable cherche d'abord. */
-function pieceLines(state: InvoiceHead): readonly string[] {
+function pieceLines(state: InvoiceDocument): readonly string[] {
   return [
     `N° ${state.number}`,
     `Date d'émission : ${day(state.issuedOn)}`,
+    ...deliveryLines(state),
     ...dueLines(state),
     ...(state.correctedInvoiceNumber === null
       ? []
       : [`Avoir sur la facture ${state.correctedInvoiceNumber}`]),
     ...budgetCommitmentLines(state),
   ];
+}
+
+/**
+ * « Livraison le … » ou « Livraison du … au … » : la mention qu'exige une
+ * pièce sans bon (CGI, art. 242 nonies A). Une pièce de bons la dit par ses
+ * bons ; rien ici.
+ */
+function deliveryLines(state: Pick<InvoiceDocument, "deliveryPeriod">): readonly string[] {
+  const delivery = state.deliveryPeriod;
+  if (delivery === undefined) {
+    return [];
+  }
+  return delivery.start === delivery.end
+    ? [`Livraison le ${day(delivery.start)}`]
+    : [`Livraison du ${day(delivery.start)} au ${day(delivery.end)}`];
 }
 
 /**
@@ -99,7 +116,7 @@ export function budgetCommitmentLines(
 }
 
 /** Le vendeur (sous son logo s'il existe) et la pièce, côte à côte. */
-export function drawHeader(sheet: InvoiceSheet, state: InvoiceHead, logo: Buffer | null): void {
+export function drawHeader(sheet: InvoiceSheet, state: InvoiceDocument, logo: Buffer | null): void {
   const top = sheet.y;
   let sellerY = top;
   if (logo !== null) {

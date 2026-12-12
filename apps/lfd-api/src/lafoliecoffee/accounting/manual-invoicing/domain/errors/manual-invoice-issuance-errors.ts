@@ -15,7 +15,7 @@ export class ManualInvoiceActivityNotFoundError extends ResourceNotFoundError {
   constructor(activityId: string) {
     super(
       "accounting.manual_invoice.activity_not_found",
-      `L'activité ${activityId} n'existe pas : choisir une activité dans la liste (Comptabilité › Activités).`,
+      `L'activité ${activityId} n'existe pas : choisir une activité dans la liste (Finance › Activités).`,
     );
   }
 }

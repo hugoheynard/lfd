@@ -31,6 +31,7 @@ function facturXOf(input: ManualInvoiceInput): string {
     deliveryAddressLines: null,
     paymentMeans: { code: "58" },
     prepayment: null,
+    deliveryPeriod: { start: ISSUED_ON, end: ISSUED_ON },
     ...calculateManualInvoice(input),
   });
   return renderFacturXml(invoice);

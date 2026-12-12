@@ -10,8 +10,9 @@ import { BusinessError, TechnicalError } from "../../../../platform/shared/error
  */
 
 /**
- * Une pièce porte un taux de TVA qui n'a pas de compte : le référentiel des
- * taux vit sa vie, les comptes sont une constante qu'on ne devine pas.
+ * Une pièce porte un taux de TVA qui n'a pas de compte : ni dans les comptes
+ * de produit de son activité en vigueur à son jour d'émission, ni dans la TVA
+ * collectée de la société. Les comptes ne se devinent pas.
  */
 export class UnknownVatRateInLedgerError extends BusinessError {
   constructor(
@@ -20,7 +21,7 @@ export class UnknownVatRateInLedgerError extends BusinessError {
   ) {
     super(
       "accounting.ledger_export.unknown_vat_rate",
-      `La pièce ${documentNumber} porte un taux de TVA de ${String(ratePercent).replace(".", ",")} % qui n'a pas de compte de produit ni de TVA dans l'export comptable : l'export du mois est refusé en entier. Demander au cabinet les comptes de ce taux, puis les faire ajouter à l'export.`,
+      `La pièce ${documentNumber} porte un taux de TVA de ${String(ratePercent).replace(".", ",")} % qui n'a pas de compte dans l'export comptable : l'export du mois est refusé en entier. Ajouter le compte de produit de ce taux à l'activité de la pièce (Finance › Activités), daté au plus tard du jour de la pièce, puis relancer l'export ; si c'est la TVA collectée qui manque, demander au cabinet son compte.`,
     );
   }
 }

@@ -8,6 +8,7 @@ import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-co
 import type { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
 import type {
   InvoiceAllowanceChargeReason,
+  InvoiceDeliveryPeriod,
   InvoiceDocumentLine,
   InvoiceDocumentLineV3,
 } from "../../../documents/domain/entities/invoice-document.types.js";
@@ -88,6 +89,8 @@ export interface IssueStandaloneInvoiceInput extends Omit<IssueInvoiceInput, "or
   readonly lines: readonly InvoiceDocumentLineV3[];
   /** Les motifs des remises et frais de document (BG-20, BG-21) ; vide s'il n'y en a pas. */
   readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
+  /** La date ou la période de livraison saisie : sans bon, rien d'autre ne la donne. */
+  readonly deliveryPeriod: InvoiceDeliveryPeriod;
 }
 
 /** Ce que l'émission d'un avoir (381) reçoit. */

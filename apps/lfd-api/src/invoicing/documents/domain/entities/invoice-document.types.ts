@@ -88,4 +88,19 @@ export interface InvoiceDocument extends InvoiceHead {
   readonly lines: readonly InvoiceDocumentLineV3[];
   /** Les motifs des remises et frais de document ; absent sur une pièce v2. */
   readonly allowanceChargeReasons?: readonly InvoiceAllowanceChargeReason[];
+  /** La date ou la période de livraison d'une pièce sans bon ; absente sur une pièce v2. */
+  readonly deliveryPeriod?: InvoiceDeliveryPeriod;
+}
+
+/**
+ * **La date ou la période de livraison** d'une pièce sans bon
+ * (`plan-facture-libre.md`, § 2.6 quater) : mention obligatoire quand elle
+ * diffère de la date de facture (CGI, art. 242 nonies A). Un seul jour
+ * (`start = end`) s'écrit BT-72 ; une période, BG-14 (BT-73, BT-74).
+ */
+export interface InvoiceDeliveryPeriod {
+  /** `AAAA-MM-JJ`. */
+  readonly start: string;
+  /** `AAAA-MM-JJ`, au plus tôt `start`. */
+  readonly end: string;
 }

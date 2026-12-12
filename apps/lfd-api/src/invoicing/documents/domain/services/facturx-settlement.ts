@@ -130,16 +130,21 @@ function creditTransferAccount(state: InvoiceHead): string {
 }
 
 /**
- * BG-14 — la période de facturation (BT-73, BT-74) d'une pièce qui couvre
- * PLUSIEURS bons : du premier au dernier livré. Ce que la norme prévoit pour
- * une facture récapitulative, là où BT-72 (une date de livraison unique) ne
- * peut pas l'être. L'émission refuse déjà un bon sans date réelle
+ * BG-14 — la période de facturation (BT-73, BT-74). Sur une pièce sans bon,
+ * la période de livraison saisie, quand elle couvre plus d'un jour (un seul
+ * jour s'écrit BT-72, `headerDelivery`). Sur une pièce qui couvre PLUSIEURS
+ * bons : du premier au dernier livré — ce que la norme prévoit pour une
+ * facture récapitulative, là où BT-72 (une date de livraison unique) ne peut
+ * pas l'être. L'émission refuse déjà un bon sans date réelle
  * (`InvoiceIssuanceBlockedError`, `invoice-parties.ts` — vérifié le
  * 2026-10-31) ; le type la laisse nullable, d'où le garde : une période
- * calculée sans ce bon en dirait une fausse. Une pièce d'un seul bon porte
- * déjà BT-72 (`headerDelivery`).
+ * calculée sans ce bon en dirait une fausse.
  */
-export function billingPeriod(state: InvoiceHead): string {
+export function billingPeriod(state: InvoiceDocument): string {
+  const delivery = state.deliveryPeriod;
+  if (delivery !== undefined) {
+    return delivery.start === delivery.end ? "" : periodElement(delivery.start, delivery.end);
+  }
   if (state.orders.length < 2) {
     return "";
   }
@@ -156,6 +161,10 @@ export function billingPeriod(state: InvoiceHead): string {
   if (start === undefined || end === undefined) {
     return "";
   }
+  return periodElement(start, end);
+}
+
+function periodElement(start: string, end: string): string {
   return [
     "<ram:BillingSpecifiedPeriod>",
     dateElement("ram:StartDateTime", start, "udt"),

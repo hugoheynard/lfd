@@ -83,8 +83,10 @@ export const issueManualInvoicePayloadSchema = z.object({
   legalEntityId: z.string().min(1),
   activityId: z.string().min(1),
   buyer: manualInvoiceBuyerPayloadSchema,
-  /** La date de livraison (biens), obligatoire. */
+  /** La date de livraison (biens), obligatoire ; le premier jour d'une période. */
   deliveredOn: isoDay(),
+  /** Le dernier jour d'une livraison sur plusieurs jours ; absent, un seul jour. */
+  deliveredUntil: isoDay().optional(),
   /** L'adresse de livraison, si elle diffère de celle de facturation. */
   deliveryAddressLines: z.array(z.string().max(TEXT_MAX)).max(ADDRESS_LINES_MAX).optional(),
   payment: manualPaymentPayloadSchema,

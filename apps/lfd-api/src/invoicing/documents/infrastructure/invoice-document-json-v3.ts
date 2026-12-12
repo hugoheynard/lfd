@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import type {
   InvoiceAllowanceChargeReason,
+  InvoiceDeliveryPeriod,
   InvoiceDocumentLineV3,
 } from "../domain/entities/invoice-document.types.js";
 import {
@@ -13,8 +14,9 @@ import {
 
 /**
  * **La colonne `lines` au format v3** (`plan-facture-libre.md`, § 2.9) : un
- * objet, et non plus un tableau — les lignes v3 et les motifs des remises et
- * frais de document, qui sont du corps et non de la ventilation. Écrite et
+ * objet, et non plus un tableau — les lignes v3, les motifs des remises et
+ * frais de document, qui sont du corps et non de la ventilation, et la date
+ * ou la période de livraison (§ 2.6 quater). Écrite et
  * relue champ à champ, au schéma **strict** comme le v2 : une clé inconnue
  * rend la pièce illisible plutôt qu'ignorée.
  */
@@ -38,6 +40,7 @@ export const invoiceDocumentBodyV3Schema = z
     allowanceChargeReasons: z.array(
       z.object({ isCharge: z.boolean(), key: z.string(), reason: z.string() }).strict(),
     ),
+    deliveryPeriod: z.object({ start: z.iso.date(), end: z.iso.date() }).strict(),
   })
   .strict();
 
@@ -45,6 +48,7 @@ export const invoiceDocumentBodyV3Schema = z
 export interface InvoiceDocumentBodyV3 {
   readonly lines: readonly InvoiceDocumentLineV3[];
   readonly allowanceChargeReasons: readonly InvoiceAllowanceChargeReason[];
+  readonly deliveryPeriod: InvoiceDeliveryPeriod;
 }
 
 /** Corps v3 → colonne ; une clé absente n'est pas écrite. */
@@ -67,6 +71,7 @@ export function invoiceDocumentBodyV3Json(body: InvoiceDocumentBodyV3): Prisma.I
       key,
       reason,
     })),
+    deliveryPeriod: { start: body.deliveryPeriod.start, end: body.deliveryPeriod.end },
   };
 }
 
@@ -83,5 +88,6 @@ export function invoiceDocumentBodyV3Of(column: unknown): InvoiceDocumentBodyV3 
       ...(lineAllowance === undefined ? {} : { lineAllowance }),
     })),
     allowanceChargeReasons: parsed.data.allowanceChargeReasons,
+    deliveryPeriod: parsed.data.deliveryPeriod,
   };
 }

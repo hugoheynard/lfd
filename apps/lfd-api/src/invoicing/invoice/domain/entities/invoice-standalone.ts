@@ -10,7 +10,7 @@ import {
   assertTransferPayee,
 } from "./invoice-invariants.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
-import { assertDates } from "./invoice-shape.js";
+import { assertDates, assertDeliveryPeriod } from "./invoice-shape.js";
 import { COMMERCIAL_INVOICE, INVOICE_BODY_V3, type InvoiceStateV3 } from "./invoice.types.js";
 
 /**
@@ -42,6 +42,7 @@ export function standaloneInvoiceState(input: IssueStandaloneInvoiceInput): Invo
     input.buyerKind,
   );
   assertDates(input.number, input.issuedOn, input.dueOn);
+  assertDeliveryPeriod(input.deliveryPeriod);
   assertNothingDueAtIssue(number, { ...input, nothingDue }, input.vat);
   assertDocumentBodyV3(input.lines, input.allowanceChargeReasons, input.vat);
   assertTotals(number, input.lines, input.vat);
@@ -65,6 +66,7 @@ export function standaloneInvoiceState(input: IssueStandaloneInvoiceInput): Invo
     orders: [],
     lines: [...input.lines],
     allowanceChargeReasons: [...input.allowanceChargeReasons],
+    deliveryPeriod: { start: input.deliveryPeriod.start, end: input.deliveryPeriod.end },
     vat: input.vat,
     paymentMeans: input.paymentMeans,
     nothingDue,
