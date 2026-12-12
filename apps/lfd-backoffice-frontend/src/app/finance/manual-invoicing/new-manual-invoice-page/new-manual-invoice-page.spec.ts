@@ -18,6 +18,7 @@ import { NotifyService } from '../../../notify.service';
 import { blankLine, type DraftEntry } from '../manual-invoice-draft';
 import { blankNewBuyer, type BuyerDraft } from '../manual-invoice-issue';
 import { ManualInvoicesService } from '../manual-invoices.service';
+import { ManualQuotesService } from '../manual-quotes.service';
 import { ManualInvoicingReferencesService } from '../manual-invoicing-references.service';
 import { CALCULATION } from '../manual-invoicing.testing';
 import { NewManualInvoicePage, PREVIEW_DELAY_MS } from './new-manual-invoice-page';
@@ -58,6 +59,7 @@ async function render(
   api: FakeApi,
   entities: () => Promise<unknown> = () =>
     Promise.resolve([{ id: 'le1', name: 'LFC SAS', archivedAt: null }]),
+  quote?: { readonly id: string; readonly detail: unknown },
 ): Promise<ComponentFixture<NewManualInvoicePage>> {
   const granted: readonly StaffPermission[] = ['manual_invoices:write', 'company_finance:read'];
   TestBed.configureTestingModule({
@@ -82,11 +84,16 @@ async function render(
       },
       { provide: LegalEntityRecordsService, useValue: { list: entities } },
       { provide: AdminCompaniesService, useValue: { list: () => Promise.resolve([]) } },
+      { provide: ManualQuotesService, useValue: { one: () => Promise.resolve(quote?.detail) } },
       { provide: NotifyService, useValue: { success: () => undefined } },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
   });
   const fixture = TestBed.createComponent(NewManualInvoicePage);
+  if (quote !== undefined) {
+    fixture.componentRef.setInput('mode', 'quote');
+    fixture.componentRef.setInput('id', quote.id);
+  }
   await settle(fixture);
   return fixture;
 }
@@ -196,5 +203,36 @@ describe('NewManualInvoicePage', () => {
       Promise.reject(new HttpErrorResponse({ status: 500 })),
     );
     expect(host(fixture).textContent).toContain("Impossible d'ouvrir la saisie");
+  });
+
+  /**
+   * Régression : en modifiant un brouillon de devis à acheteur ponctuel, la
+   * liste « Acheteur déjà saisi » ne montrait son nom qu'après une recherche.
+   */
+  it('nomme d’emblée l’acheteur ponctuel du brouillon rouvert', async () => {
+    const fixture = await render(new FakeApi(), undefined, {
+      id: 'q1',
+      detail: {
+        buyerId: 'ob1',
+        buyerName: 'Jeanne Martin',
+        buyerKind: 'one_off_person',
+        payload: {
+          legalEntityId: 'le1',
+          activityId: 'act',
+          buyer: { kind: 'one_off_existing', oneOffBuyerId: 'ob1' },
+          entries: [],
+          payment: { choice: 'transfer' },
+          deliveredOn: '2026-12-01',
+          validUntil: '2026-12-31',
+        },
+      },
+    });
+    const buyer = fixture.debugElement.query(By.css('app-manual-invoice-buyer'));
+    expect((buyer.componentInstance as { knownOneOff: () => unknown }).knownOneOff()).toEqual({
+      id: 'ob1',
+      name: 'Jeanne Martin',
+      kind: 'person',
+    });
+    expect(host(fixture).textContent).toContain('Jeanne Martin · particulier');
   });
 });

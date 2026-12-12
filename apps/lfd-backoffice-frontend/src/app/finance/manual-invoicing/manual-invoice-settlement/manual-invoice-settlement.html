@@ -1,0 +1,44 @@
+<fold-card>
+  <fold-element-title variant="title" title="Règlement et livraison" />
+  <div class="mis-section">
+    <fold-view-toggle
+      ariaLabel="Moyen de règlement"
+      [options]="paymentOptions()"
+      [(value)]="paymentChoice"
+    />
+    @if (offered()) {
+      <fold-callout appearance="inset" variant="info">
+        Les lignes gardent leur prix et portent une remise de 100&nbsp;%&nbsp;: rien à payer, ni
+        remise, ni livraison, ni frais.
+      </fold-callout>
+    }
+    <div class="mis-grid">
+      @if (quote()) {
+        <fold-date
+          label="Valable jusqu'au"
+          optional
+          data-quote-valid-until
+          [hint]="validityHint()"
+          [(value)]="validUntil"
+        />
+      } @else if (paymentChoice() === 'transfer') {
+        <fold-date label="Échéance" optional data-due-on [hint]="dueHint()" [(value)]="dueOn" />
+      }
+      <fold-date label="Livrée le" required [(value)]="deliveredOn" />
+      <fold-date
+        label="Jusqu'au"
+        optional
+        hint="Pour une livraison sur plusieurs jours."
+        [min]="deliveredOn()"
+        [(value)]="deliveredUntil"
+      />
+    </div>
+    <fold-textarea
+      label="Adresse de livraison"
+      optional
+      hint="Si elle diffère de l'adresse de l'acheteur. Une ligne par ligne d'adresse."
+      [rows]="3"
+      [(value)]="deliveryAddress"
+    />
+  </div>
+</fold-card>

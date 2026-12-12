@@ -8,82 +8,61 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
-import type { LegalEntityRecordView } from '@lfd/contracts';
-import type {
-  AccountingActivityView,
-  IssueManualInvoicePayload,
-  ManualInvoiceArticleView,
-  ManualInvoiceCalculationView,
-  PreviewManualInvoicePayload,
-} from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
-  FoldDateComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldInlineConfirmComponent,
-  FoldInputComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
-  FoldTextareaComponent,
-  FoldViewToggleComponent,
-  type FoldSelectOption,
-  type FoldViewToggleOption,
 } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
-import { ratePercent } from '../../../comptabilite/invoice-dossier-format';
-import { LegalEntityRecordsService } from '../../../comptabilite/legal-entity-records.service';
-import { NotifyService } from '../../../notify.service';
-import { GestureIntents } from '../../../shared/gesture-intents';
+import { ManualInvoiceAdjustments } from '../manual-invoice-adjustments/manual-invoice-adjustments';
+import {
+  ManualInvoiceBuyer,
+  type KnownOneOffBuyer,
+} from '../manual-invoice-buyer/manual-invoice-buyer';
 import {
   blankLine,
   calculationOf,
   NO_DISCOUNT,
   type DraftDiscount,
-  type DraftDiscountKind,
   type DraftEntry,
   type DraftFee,
-  type Translated,
 } from '../manual-invoice-draft';
-import { ManualInvoiceBuyer } from '../manual-invoice-buyer/manual-invoice-buyer';
-import { ManualInvoiceCalculation } from '../manual-invoice-calculation/manual-invoice-calculation';
 import { ManualInvoiceEntries } from '../manual-invoice-entries/manual-invoice-entries';
-import {
-  DOCUMENT_DISCOUNT_OPTIONS,
-  PAYMENT_CHOICE_LABELS,
-  parisDay,
-  ratesOf,
-} from '../manual-invoice-format';
+import { parisDay } from '../manual-invoice-format';
 import {
   blankNewBuyer,
   issueOf,
   type BuyerDraft,
   type PaymentChoice,
 } from '../manual-invoice-issue';
+import { ManualInvoiceEntitySettings } from '../manual-invoice-entity-settings';
+import { ManualInvoiceReferenceLists } from '../manual-invoice-reference-lists';
+import { ManualInvoicePreviewScheduler } from '../manual-invoice-preview';
+import { ManualInvoicePreviewCard } from '../manual-invoice-preview-card/manual-invoice-preview-card';
+import { ManualInvoiceSettlement } from '../manual-invoice-settlement/manual-invoice-settlement';
+import { ManualInvoiceSubmission } from '../manual-invoice-submission';
 import { ManualInvoicesService } from '../manual-invoices.service';
-import { quoteFieldsOf, quotePayloadOf, type QuoteFields } from '../manual-quote-entry';
+import {
+  knownOneOffOf,
+  quoteFieldsOf,
+  quotePayloadOf,
+  type QuoteFields,
+} from '../manual-quote-entry';
 import { ManualQuotesService } from '../manual-quotes.service';
-import { ManualInvoicingReferencesService } from '../manual-invoicing-references.service';
 
-/** Le temps laissé à la frappe avant de demander l'aperçu. */
-export const PREVIEW_DELAY_MS = 400;
+export { PREVIEW_DELAY_MS } from '../manual-invoice-preview';
 
 type LoadState = 'loading' | 'error' | 'ready';
-
-/** L'aperçu : ce qui manque, en vol, le calcul rendu, ou le refus du serveur. */
-type Preview =
-  | { readonly state: 'incomplete'; readonly problem: string }
-  | { readonly state: 'loading' }
-  | { readonly state: 'ready'; readonly calculation: ManualInvoiceCalculationView }
-  | { readonly state: 'refused'; readonly message: string };
 
 /**
  * **Comptabilité › Factures libres › Nouvelle** (`plan-facture-libre.md`,
@@ -109,19 +88,17 @@ type Preview =
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
-    FoldDateComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldInlineConfirmComponent,
-    FoldInputComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
-    FoldTextareaComponent,
-    FoldViewToggleComponent,
+    ManualInvoiceAdjustments,
     ManualInvoiceBuyer,
-    ManualInvoiceCalculation,
     ManualInvoiceEntries,
+    ManualInvoicePreviewCard,
+    ManualInvoiceSettlement,
   ],
   templateUrl: './new-manual-invoice-page.html',
   styleUrl: './new-manual-invoice-page.scss',
@@ -134,22 +111,20 @@ export class NewManualInvoicePage {
 
   private readonly api = inject(ManualInvoicesService);
   private readonly quotesApi = inject(ManualQuotesService);
-  private readonly references = inject(ManualInvoicingReferencesService);
-  private readonly entitiesApi = inject(LegalEntityRecordsService);
   private readonly permissions = inject(PermissionsStore);
-  private readonly notify = inject(NotifyService);
-  private readonly router = inject(Router);
-  private readonly intents = new GestureIntents();
+  private readonly submission = new ManualInvoiceSubmission();
+  private readonly previewer = new ManualInvoicePreviewScheduler((payload) =>
+    this.api.preview(payload),
+  );
 
   protected readonly canCompanies = computed(() => this.permissions.can('b2b_companies:read'));
 
   protected readonly loadState = signal<LoadState>('loading');
   protected readonly loadError = signal<string | null>(null);
-  private readonly entities = signal<readonly LegalEntityRecordView[]>([]);
-  private readonly activities = signal<readonly AccountingActivityView[]>([]);
-  private readonly articles = signal<readonly ManualInvoiceArticleView[]>([]);
-  protected readonly settingsError = signal<string | null>(null);
-  protected readonly dueDays = signal<number | null>(null);
+  private readonly entitySettings = new ManualInvoiceEntitySettings();
+  protected readonly settingsError = this.entitySettings.error;
+  protected readonly dueDays = this.entitySettings.dueDays;
+  protected readonly validityDays = this.entitySettings.validityDays;
 
   protected readonly legalEntityId = signal<string | null>(null);
   protected readonly buyer = signal<BuyerDraft>({
@@ -172,7 +147,6 @@ export class NewManualInvoicePage {
   protected readonly deliveryAddress = signal('');
   /** La validité d'un devis ; vide : celle de l'entité. */
   protected readonly validUntil = signal('');
-  protected readonly validityDays = signal<number | null>(null);
   protected readonly isQuote = computed(() => this.mode() === 'quote');
   protected readonly pageTitle = computed(() =>
     this.isQuote()
@@ -181,68 +155,27 @@ export class NewManualInvoicePage {
         : 'Modifier le devis'
       : 'Nouvelle facture libre',
   );
-  protected readonly validityHint = computed(() => {
-    const days = this.validityDays();
-    return days === null
-      ? "Vide : la validité de l'entité."
-      : `Vide : ${String(days)} jours, la validité de l'entité.`;
-  });
+  /** Le ponctuel du brouillon ouvert, nommé d'emblée dans la liste des acheteurs. */
+  protected readonly knownOneOff = signal<KnownOneOffBuyer | null>(null);
 
-  protected readonly preview = signal<Preview>({ state: 'incomplete', problem: '' });
-  protected readonly issuing = signal(false);
-  protected readonly issueError = signal<string | null>(null);
+  protected readonly preview = this.previewer.preview;
+  protected readonly issuing = this.submission.issuing;
+  protected readonly issueError = this.submission.error;
 
-  protected readonly discountKinds = DOCUMENT_DISCOUNT_OPTIONS;
-  private feeSequence = 0;
-
-  protected readonly entityOptions = computed(() =>
-    this.entities()
-      .filter((entity) => entity.archivedAt === null)
-      .map((entity) => ({ value: entity.id, label: entity.name })),
-  );
-  protected readonly activityOptions = computed(() =>
-    this.activities().map((activity) => ({ value: activity.id, label: activity.name })),
-  );
-  private readonly activity = computed(
-    () => this.activities().find((activity) => activity.id === this.activityId()) ?? null,
-  );
-  protected readonly rates = computed(() => {
-    const activity = this.activity();
-    return activity === null ? [] : ratesOf(activity);
-  });
-  /** Une activité par facture (§ 2.8) : seuls ses articles sont proposés. */
-  protected readonly activityArticles = computed(() =>
-    this.articles().filter((article) => article.activityId === this.activityId()),
-  );
-  protected readonly feeRateOptions = computed<readonly FoldSelectOption<number | 'prorata'>[]>(
-    () => [
-      { value: 'prorata', label: 'Au prorata des taux' },
-      ...this.rates().map((rate) => ({ value: rate, label: ratePercent(rate) })),
-    ],
-  );
-
-  protected readonly paymentOptions = computed<readonly FoldViewToggleOption[]>(() => [
-    { value: 'transfer', label: PAYMENT_CHOICE_LABELS.transfer },
-    ...(this.buyer().mode === 'company'
-      ? [{ value: 'on_account', label: PAYMENT_CHOICE_LABELS.on_account }]
-      : []),
-    { value: 'offered', label: PAYMENT_CHOICE_LABELS.offered },
-  ]);
+  private readonly lists = new ManualInvoiceReferenceLists(this.activityId);
+  protected readonly entityOptions = this.lists.entityOptions;
+  protected readonly activityOptions = this.lists.activityOptions;
+  protected readonly rates = this.lists.rates;
+  protected readonly activityArticles = this.lists.activityArticles;
+  protected readonly buyerIsCompany = computed(() => this.buyer().mode === 'company');
   private readonly payment = computed<PaymentChoice>(() => {
     const choice = this.paymentChoice();
     if (choice === 'offered') {
       return 'offered';
     }
-    return choice === 'on_account' && this.buyer().mode === 'company' ? 'on_account' : 'transfer';
+    return choice === 'on_account' && this.buyerIsCompany() ? 'on_account' : 'transfer';
   });
   protected readonly offered = computed(() => this.payment() === 'offered');
-
-  protected readonly dueHint = computed(() => {
-    const days = this.dueDays();
-    return days === null
-      ? "Vide : le délai de l'entité."
-      : `Vide : ${String(days)} jours après l'émission, le délai de l'entité.`;
-  });
 
   private readonly calculation = computed(() =>
     calculationOf({
@@ -279,15 +212,12 @@ export class NewManualInvoicePage {
     () => this.issue().ok && this.preview().state === 'ready' && !this.issuing(),
   );
 
-  private previewTimer: ReturnType<typeof setTimeout> | null = null;
-  private previewSequence = 0;
-
   constructor() {
     void this.load();
     effect(() => {
       const calculation = this.calculation();
       untracked(() => {
-        this.schedulePreview(calculation);
+        this.previewer.schedule(calculation);
       });
     });
     effect(() => {
@@ -302,24 +232,18 @@ export class NewManualInvoicePage {
     this.loadState.set('loading');
     this.loadError.set(null);
     try {
-      const [entities, activities, articles] = await Promise.all([
-        this.entitiesApi.list(),
-        this.references.activities(),
-        this.references.articles(false),
-      ]);
+      const { soleEntityId, soleActivityId } = await this.lists.load();
       const quoteId = this.id();
       if (this.isQuote() && quoteId !== undefined) {
-        this.applyQuote(quoteFieldsOf((await this.quotesApi.one(quoteId)).payload));
+        const quote = await this.quotesApi.one(quoteId);
+        this.applyQuote(quoteFieldsOf(quote.payload));
+        this.knownOneOff.set(knownOneOffOf(quote));
       }
-      this.entities.set(entities);
-      this.activities.set(activities.activities);
-      this.articles.set(articles.articles);
-      const active = entities.filter((entity) => entity.archivedAt === null);
-      if (active.length === 1 && this.legalEntityId() === null) {
-        this.legalEntityId.set(active[0]?.id ?? null);
+      if (this.legalEntityId() === null) {
+        this.legalEntityId.set(soleEntityId);
       }
-      if (activities.activities.length === 1 && this.activityId() === null) {
-        this.activityId.set(activities.activities[0]?.id ?? null);
+      if (this.activityId() === null) {
+        this.activityId.set(soleActivityId);
       }
       if (this.canCompanies() && this.id() === undefined) {
         this.buyer.update((buyer) => ({ ...buyer, mode: 'company' }));
@@ -333,110 +257,23 @@ export class NewManualInvoicePage {
     }
   }
 
-  protected setDocumentDiscountKind(kind: DraftDiscountKind): void {
-    this.documentDiscount.update((discount) => ({
-      kind,
-      value: kind === 'none' ? '' : discount.value,
-    }));
-  }
-
-  protected setDocumentDiscountValue(value: string): void {
-    this.documentDiscount.update((discount) => ({ ...discount, value }));
-  }
-
-  protected addFee(): void {
-    this.feeSequence += 1;
-    this.fees.update((fees) => [
-      ...fees,
-      { key: `fee-${String(this.feeSequence)}`, label: '', amount: '', vatRate: null },
-    ]);
-  }
-
-  protected setFee<K extends keyof DraftFee>(key: string, field: K, value: DraftFee[K]): void {
-    this.fees.update((fees) =>
-      fees.map((fee) => (fee.key === key ? { ...fee, [field]: value } : fee)),
-    );
-  }
-
-  protected removeFee(key: string): void {
-    this.fees.update((fees) => fees.filter((fee) => fee.key !== key));
-  }
-
   protected async emit(): Promise<void> {
     const issue = this.issue();
     if (!issue.ok || !this.canIssue()) {
       return;
     }
     if (this.isQuote()) {
-      await this.saveQuote(issue.value);
+      await this.submission.saveQuote(this.id(), quotePayloadOf(issue.value, this.validUntil()));
       return;
     }
-    const payload: IssueManualInvoicePayload = issue.value;
-    // Une clé par contenu : le même contenu rejoué est la même intention.
-    const subject = JSON.stringify(payload);
-    this.issuing.set(true);
-    this.issueError.set(null);
-    try {
-      const id = await this.api.issue(payload, this.intents.keyFor(subject));
-      this.intents.done(subject);
-      this.notify.success('Facture libre émise.');
-      await this.router.navigate(['/finance/factures-libres', id]);
-    } catch (caught) {
-      this.issueError.set(httpErrorMessage(caught, "La facture n'a pas pu être émise."));
-    } finally {
-      this.issuing.set(false);
-    }
+    await this.submission.issueInvoice(issue.value);
   }
 
-  /** Le moyen par défaut et le délai de l'entité choisie ; leur échec n'empêche pas la saisie. */
+  /** Le moyen par défaut de l'entité choisie, sauf sur un brouillon rouvert. */
   private async applySettings(legalEntityId: string): Promise<void> {
-    this.settingsError.set(null);
-    try {
-      const settings = await this.references.settings(legalEntityId);
-      if (this.legalEntityId() !== legalEntityId) {
-        return;
-      }
-      this.dueDays.set(settings.paymentDueDays);
-      this.validityDays.set(settings.quoteValidityDays);
-      // Le lien de paiement n'est pas encore offert (L8) : le virement le remplace.
-      if (this.id() !== undefined) {
-        return;
-      }
-      this.paymentChoice.set(
-        settings.defaultPaymentChoice === 'link' ? 'transfer' : settings.defaultPaymentChoice,
-      );
-    } catch (caught) {
-      this.settingsError.set(
-        httpErrorMessage(
-          caught,
-          "Les réglages de l'entité sont illisibles : le virement est proposé.",
-        ),
-      );
-    }
-  }
-
-  /** Crée le brouillon de devis, ou modifie celui qu'on a ouvert ; puis son détail. */
-  private async saveQuote(issue: IssueManualInvoicePayload): Promise<void> {
-    const payload = quotePayloadOf(issue, this.validUntil());
-    const quoteId = this.id();
-    const subject = `${quoteId ?? 'new'}:${JSON.stringify(payload)}`;
-    this.issuing.set(true);
-    this.issueError.set(null);
-    try {
-      const key = this.intents.keyFor(subject);
-      let id = quoteId;
-      if (id === undefined) {
-        id = await this.quotesApi.create(payload, key);
-      } else {
-        await this.quotesApi.revise(id, payload, key);
-      }
-      this.intents.done(subject);
-      this.notify.success('Devis enregistré.');
-      await this.router.navigate(['/finance/devis', id]);
-    } catch (caught) {
-      this.issueError.set(httpErrorMessage(caught, "Le devis n'a pas pu être enregistré."));
-    } finally {
-      this.issuing.set(false);
+    const choice = await this.entitySettings.read(legalEntityId, () => this.legalEntityId());
+    if (choice !== null && this.id() === undefined) {
+      this.paymentChoice.set(choice);
     }
   }
 
@@ -454,39 +291,5 @@ export class NewManualInvoicePage {
     this.deliveredUntil.set(fields.deliveredUntil);
     this.deliveryAddress.set(fields.deliveryAddress);
     this.validUntil.set(fields.validUntil);
-  }
-
-  private schedulePreview(calculation: Translated<PreviewManualInvoicePayload>): void {
-    if (this.previewTimer !== null) {
-      clearTimeout(this.previewTimer);
-      this.previewTimer = null;
-    }
-    const sequence = ++this.previewSequence;
-    if (!calculation.ok) {
-      this.preview.set({ state: 'incomplete', problem: calculation.problem });
-      return;
-    }
-    const payload = calculation.value;
-    this.preview.set({ state: 'loading' });
-    this.previewTimer = setTimeout(() => {
-      this.previewTimer = null;
-      void this.runPreview(payload, sequence);
-    }, PREVIEW_DELAY_MS);
-  }
-
-  private async runPreview(payload: PreviewManualInvoicePayload, sequence: number): Promise<void> {
-    try {
-      const calculation = await this.api.preview(payload);
-      if (sequence === this.previewSequence) {
-        this.preview.set({ state: 'ready', calculation });
-      }
-    } catch (caught) {
-      if (sequence === this.previewSequence) {
-        this.preview.set({
-          state: 'refused',
-          message: httpErrorMessage(caught, "L'aperçu n'a pas pu être calculé."),
-        });
-      }
-    }
   }
 }

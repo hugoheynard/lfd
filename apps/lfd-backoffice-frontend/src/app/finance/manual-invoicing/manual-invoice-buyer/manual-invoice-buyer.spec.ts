@@ -134,4 +134,31 @@ describe('ManualInvoiceBuyer', () => {
       ledgerChoice: 'common',
     });
   });
+
+  /**
+   * Régression : en modifiant un brouillon de devis à acheteur ponctuel, la
+   * liste « Acheteur déjà saisi » restait muette jusqu'à une recherche.
+   */
+  it('affiche d’emblée le ponctuel déjà choisi, sans recherche', async () => {
+    const { fixture, searches } = await render('one_off_existing', false);
+    fixture.componentRef.setInput('buyer', {
+      mode: 'one_off_existing',
+      companyId: null,
+      oneOffBuyerId: 'ob1',
+      newBuyer: blankNewBuyer('business'),
+    } satisfies BuyerDraft);
+    fixture.componentRef.setInput('knownOneOff', {
+      id: 'ob1',
+      name: 'Jeanne Martin',
+      kind: 'person',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const combobox = fixture.debugElement.query(By.css('fold-combobox'));
+    const options = (
+      combobox.componentInstance as { options: () => readonly { value: string; label: string }[] }
+    ).options();
+    expect(options).toEqual([{ value: 'ob1', label: 'Jeanne Martin · particulier' }]);
+    expect(searches).toEqual([]);
+  });
 });

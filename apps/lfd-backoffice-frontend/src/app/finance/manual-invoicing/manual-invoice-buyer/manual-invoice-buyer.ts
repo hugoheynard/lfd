@@ -51,6 +51,13 @@ const LEDGER_OPTIONS: readonly FoldSelectOption<NewBuyerDraft['ledgerChoice']>[]
   { value: 'own', label: 'Un code à lui, proposé depuis son nom' },
 ];
 
+/** Un acheteur ponctuel déjà nommé ailleurs (le détail d'un devis), avant toute recherche. */
+export interface KnownOneOffBuyer {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'business' | 'person';
+}
+
 /** La valeur d'un segment → le mode, sans transtypage. */
 function modeOf(value: string): BuyerMode | null {
   switch (value) {
@@ -61,6 +68,10 @@ function modeOf(value: string): BuyerMode | null {
     default:
       return null;
   }
+}
+
+function kindLabel(kind: KnownOneOffBuyer['kind']): string {
+  return kind === 'person' ? 'particulier' : 'pro';
 }
 
 /**
@@ -99,6 +110,11 @@ export class ManualInvoiceBuyer {
   readonly legalEntityId = input<string | null>(null);
   /** Lire les comptes clients (`b2b_companies:read`). */
   readonly canCompanies = input(false);
+  /**
+   * L'acheteur ponctuel déjà choisi, tel que l'appelant le connaît : son nom
+   * s'affiche d'emblée, sans attendre une recherche.
+   */
+  readonly knownOneOff = input<KnownOneOffBuyer | null>(null);
 
   protected readonly kindOptions = KIND_OPTIONS;
   protected readonly ledgerOptions = LEDGER_OPTIONS;
@@ -123,12 +139,16 @@ export class ManualInvoiceBuyer {
   protected readonly searchError = signal<string | null>(null);
   private searchSequence = 0;
 
-  protected readonly oneOffOptions = computed(() =>
-    this.found().map((buyer) => ({
+  protected readonly oneOffOptions = computed(() => {
+    const options = this.found().map((buyer) => ({
       value: buyer.id,
-      label: `${buyer.name} · ${buyer.kind === 'person' ? 'particulier' : 'pro'} · ${buyer.addressLines.join(', ')}`,
-    })),
-  );
+      label: `${buyer.name} · ${kindLabel(buyer.kind)} · ${buyer.addressLines.join(', ')}`,
+    }));
+    const known = this.knownOneOff();
+    return known === null || options.some((option) => option.value === known.id)
+      ? options
+      : [{ value: known.id, label: `${known.name} · ${kindLabel(known.kind)}` }, ...options];
+  });
 
   /** L'acheteur ponctuel choisi, pour dire son compte avant d'émettre. */
   protected readonly picked = computed(() => {

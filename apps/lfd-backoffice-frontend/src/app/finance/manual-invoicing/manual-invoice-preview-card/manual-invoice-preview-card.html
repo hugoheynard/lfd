@@ -1,0 +1,22 @@
+<fold-card>
+  <fold-element-title variant="title" title="Aperçu" subtitle="Calculé par le serveur" />
+  @let current = preview();
+  @switch (current.state) {
+    @case ('incomplete') {
+      <fold-callout appearance="inset" variant="info" data-preview-incomplete>
+        {{ current.problem }}
+      </fold-callout>
+    }
+    @case ('loading') {
+      <fold-loading message="Calcul de l'aperçu…" />
+    }
+    @case ('refused') {
+      <fold-callout appearance="inset" variant="alert" announce data-preview-refused>
+        {{ current.message }}
+      </fold-callout>
+    }
+    @case ('ready') {
+      <app-manual-invoice-calculation [calculation]="current.calculation" />
+    }
+  }
+</fold-card>

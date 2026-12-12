@@ -57,6 +57,7 @@
               [(buyer)]="buyer"
               [legalEntityId]="legalEntityId()"
               [canCompanies]="canCompanies()"
+              [knownOneOff]="knownOneOff()"
             />
           </div>
         </fold-card>
@@ -77,156 +78,29 @@
         </fold-card>
 
         @if (!offered()) {
-          <fold-card>
-            <fold-element-title
-              variant="title"
-              title="Remise, livraison et frais"
-              subtitle="Dans cet ordre, après les remises des lignes et des groupes"
-            />
-            <div class="nmi-section">
-              <div class="nmi-grid">
-                <fold-listbox
-                  label="Remise sur la facture"
-                  [options]="discountKinds"
-                  [value]="documentDiscount().kind"
-                  (selectionChange)="setDocumentDiscountKind($event)"
-                />
-                @if (documentDiscount().kind !== 'none') {
-                  <fold-input
-                    [label]="documentDiscount().kind === 'percent' ? 'Remise (%)' : 'Remise (€ HT)'"
-                    required
-                    [value]="documentDiscount().value"
-                    (valueChange)="setDocumentDiscountValue($event)"
-                  />
-                }
-                <fold-input
-                  label="Livraison (€ HT)"
-                  optional
-                  hint="Au prorata des taux."
-                  [(value)]="delivery"
-                />
-              </div>
-              @for (fee of fees(); track fee.key) {
-                <div class="nmi-grid nmi-fee">
-                  <fold-input
-                    label="Frais"
-                    required
-                    placeholder="Location de matériel"
-                    [value]="fee.label"
-                    (valueChange)="setFee(fee.key, 'label', $event)"
-                  />
-                  <fold-input
-                    label="Montant (€ HT)"
-                    required
-                    [value]="fee.amount"
-                    (valueChange)="setFee(fee.key, 'amount', $event)"
-                  />
-                  <fold-listbox
-                    label="TVA du frais"
-                    required
-                    placeholder="Taux ou prorata"
-                    [options]="feeRateOptions()"
-                    [value]="fee.vatRate"
-                    (selectionChange)="setFee(fee.key, 'vatRate', $event)"
-                  />
-                  <div class="nmi-end">
-                    <button
-                      foldButton
-                      size="sm"
-                      emphasis="outline"
-                      intent="danger"
-                      icon="bin"
-                      (click)="removeFee(fee.key)"
-                    >
-                      Retirer
-                    </button>
-                  </div>
-                </div>
-              }
-              <div class="nmi-row">
-                <button foldButton emphasis="outline" icon="plus" (click)="addFee()">
-                  Ajouter un frais
-                </button>
-              </div>
-            </div>
-          </fold-card>
+          <app-manual-invoice-adjustments
+            [(documentDiscount)]="documentDiscount"
+            [(delivery)]="delivery"
+            [(fees)]="fees"
+            [rates]="rates()"
+          />
         }
 
-        <fold-card>
-          <fold-element-title variant="title" title="Règlement et livraison" />
-          <div class="nmi-section">
-            <fold-view-toggle
-              ariaLabel="Moyen de règlement"
-              [options]="paymentOptions()"
-              [(value)]="paymentChoice"
-            />
-            @if (offered()) {
-              <fold-callout appearance="inset" variant="info">
-                Les lignes gardent leur prix et portent une remise de 100&nbsp;%&nbsp;: rien à
-                payer, ni remise, ni livraison, ni frais.
-              </fold-callout>
-            }
-            <div class="nmi-grid">
-              @if (isQuote()) {
-                <fold-date
-                  label="Valable jusqu'au"
-                  optional
-                  data-quote-valid-until
-                  [hint]="validityHint()"
-                  [(value)]="validUntil"
-                />
-              } @else if (paymentChoice() === 'transfer') {
-                <fold-date label="Échéance" optional [hint]="dueHint()" [(value)]="dueOn" />
-              }
-              <fold-date label="Livrée le" required [(value)]="deliveredOn" />
-              <fold-date
-                label="Jusqu'au"
-                optional
-                hint="Pour une livraison sur plusieurs jours."
-                [min]="deliveredOn()"
-                [(value)]="deliveredUntil"
-              />
-            </div>
-            <fold-textarea
-              label="Adresse de livraison"
-              optional
-              hint="Si elle diffère de l'adresse de l'acheteur. Une ligne par ligne d'adresse."
-              [rows]="3"
-              [(value)]="deliveryAddress"
-            />
-          </div>
-        </fold-card>
+        <app-manual-invoice-settlement
+          [(paymentChoice)]="paymentChoice"
+          [(dueOn)]="dueOn"
+          [(deliveredOn)]="deliveredOn"
+          [(deliveredUntil)]="deliveredUntil"
+          [(deliveryAddress)]="deliveryAddress"
+          [(validUntil)]="validUntil"
+          [quote]="isQuote()"
+          [onAccount]="buyerIsCompany()"
+          [offered]="offered()"
+          [dueDays]="dueDays()"
+          [validityDays]="validityDays()"
+        />
 
-        <fold-card>
-          <fold-element-title variant="title" title="Aperçu" subtitle="Calculé par le serveur" />
-          @switch (preview().state) {
-            @case ('incomplete') {
-              @let incomplete = preview();
-              @if (incomplete.state === 'incomplete') {
-                <fold-callout appearance="inset" variant="info" data-preview-incomplete>
-                  {{ incomplete.problem }}
-                </fold-callout>
-              }
-            }
-            @case ('loading') {
-              <fold-loading message="Calcul de l'aperçu…" />
-            }
-            @case ('refused') {
-              @let refused = preview();
-              @if (refused.state === 'refused') {
-                <fold-callout appearance="inset" variant="alert" announce data-preview-refused>
-                  {{ refused.message }}
-                </fold-callout>
-              }
-            }
-            @case ('ready') {
-              @let ready = preview();
-              @if (ready.state === 'ready') {
-                <app-manual-invoice-calculation [calculation]="ready.calculation" />
-              }
-            }
-          }
-        </fold-card>
+        <app-manual-invoice-preview-card [preview]="preview()" />
 
         @if (issueError(); as message) {
           <fold-callout appearance="inset" variant="alert" announce data-issue-error>

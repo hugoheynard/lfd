@@ -16,6 +16,7 @@ import {
   type DraftFee,
   type DraftLine,
 } from './manual-invoice-draft';
+import type { KnownOneOffBuyer } from './manual-invoice-buyer/manual-invoice-buyer';
 import { blankNewBuyer, type BuyerDraft } from './manual-invoice-issue';
 
 /**
@@ -142,4 +143,16 @@ export function quoteFieldsOf(payload: ManualQuoteDetailView['payload']): QuoteF
     deliveryAddress: (payload.deliveryAddressLines ?? []).join('\n'),
     validUntil: payload.validUntil,
   };
+}
+
+/** Le ponctuel d'un brouillon, nommé par son détail ; `null` pour un client de l'annuaire. */
+export function knownOneOffOf(quote: ManualQuoteDetailView): KnownOneOffBuyer | null {
+  switch (quote.buyerKind) {
+    case 'one_off_business':
+      return { id: quote.buyerId, name: quote.buyerName, kind: 'business' };
+    case 'one_off_person':
+      return { id: quote.buyerId, name: quote.buyerName, kind: 'person' };
+    default:
+      return null;
+  }
 }

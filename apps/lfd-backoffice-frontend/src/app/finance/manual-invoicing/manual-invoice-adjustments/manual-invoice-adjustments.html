@@ -1,0 +1,74 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Remise, livraison et frais"
+    subtitle="Dans cet ordre, après les remises des lignes et des groupes"
+  />
+  <div class="mia-section">
+    <div class="mia-grid">
+      <fold-listbox
+        label="Remise sur la facture"
+        [options]="discountKinds"
+        [value]="documentDiscount().kind"
+        (selectionChange)="setDocumentDiscountKind($event)"
+      />
+      @if (documentDiscount().kind !== 'none') {
+        <fold-input
+          [label]="documentDiscount().kind === 'percent' ? 'Remise (%)' : 'Remise (€ HT)'"
+          required
+          [value]="documentDiscount().value"
+          (valueChange)="setDocumentDiscountValue($event)"
+        />
+      }
+      <fold-input
+        label="Livraison (€ HT)"
+        optional
+        hint="Au prorata des taux."
+        [(value)]="delivery"
+      />
+    </div>
+    @for (fee of fees(); track fee.key) {
+      <div class="mia-grid mia-fee" data-fee>
+        <fold-input
+          label="Frais"
+          required
+          placeholder="Location de matériel"
+          [value]="fee.label"
+          (valueChange)="setFee(fee.key, 'label', $event)"
+        />
+        <fold-input
+          label="Montant (€ HT)"
+          required
+          [value]="fee.amount"
+          (valueChange)="setFee(fee.key, 'amount', $event)"
+        />
+        <fold-listbox
+          label="TVA du frais"
+          required
+          placeholder="Taux ou prorata"
+          [options]="feeRateOptions()"
+          [value]="fee.vatRate"
+          (selectionChange)="setFee(fee.key, 'vatRate', $event)"
+        />
+        <div class="mia-end">
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="danger"
+            icon="bin"
+            data-fee-remove
+            (click)="removeFee(fee.key)"
+          >
+            Retirer
+          </button>
+        </div>
+      </div>
+    }
+    <div class="mia-row">
+      <button foldButton emphasis="outline" icon="plus" data-fee-add (click)="addFee()">
+        Ajouter un frais
+      </button>
+    </div>
+  </div>
+</fold-card>
