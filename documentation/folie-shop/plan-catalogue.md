@@ -227,27 +227,27 @@ boutique n'affiche pas de choix là où il n'y en a pas, et un mug n'a rien à
 mesurer. Un produit sans axe a exactement une déclinaison, créée avec lui :
 c'est elle qui porte le SKU, le prix et le poids, comme pour un t-shirt.
 
-| Geste                                                   | Ce que l'agrégat refuse                                                                                                                                                                             |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Product.draft(nom, catégorie)`                         | un nom vide                                                                                                                                                                                         |
-| `declareAxes(grille?, couleurs?)`                       | le retrait d'un axe qu'une déclinaison utilise                                                                                                                                                      |
-| `addVariant(taille?, couleur?, prix, poids)`            | une combinaison déjà présente, une taille hors de la grille, une taille ou couleur archivée, une valeur pour un axe non déclaré, un axe déclaré laissé vide, un prix négatif                        |
-| `setDefaultVariant(id)`                                 | une déclinaison arrêtée ; l'unicité tient par construction (`defaultId`, § 3.1)                                                                                                                     |
-| `changePrice(id, prix)`                                 | un prix négatif ; le prix est **TTC en centimes**                                                                                                                                                   |
-| `discontinue(id)`                                       | la déclinaison par défaut tant qu'une autre n'a pas pris sa place                                                                                                                                   |
-| `generateVariants(tailles, couleurs, prix, poids?)`     | rien d'invalide en entrée (mêmes refus que `addVariant`) ; crée **seulement les combinaisons absentes**, laisse les existantes intactes, rend la liste créée. Rejouer le geste ne crée rien de plus |
-| `changePrices(déclinaisons, prix)`                      | une déclinaison d'un autre produit, un prix négatif ; un seul geste, un fait par déclinaison                                                                                                        |
-| `setPackage(id, poids, dimensions)`                     | un poids ou une dimension nuls ou négatifs                                                                                                                                                          |
-| `setBarcode(id, gtin)`                                  | un GTIN dont la clé de contrôle est fausse ; l'unicité dans tout le catalogue se tient en base                                                                                                      |
-| `setProductionReference(référence de modèle, atelier?)` | une référence vide ; pour ce que la Folie Shop **produit** : la référence de son modèle (patron, fiche technique)                                                                                   |
-| `setSupplierReference(id, fournisseur, référence)`      | une référence vide ; pour ce qui s'achète : un goodie, un vêtement sous-traité, ou un modèle fait chez un façonnier. Les deux références coexistent, chacune facultative                            |
-| `setGarment(composition, entretien, traçabilité)`       | une composition invalide (§ 5.5)                                                                                                                                                                    |
-| `setFit(coupe, mannequin?)`                             | une coupe hors de la liste fermée ; une taille portée par le mannequin hors de la grille du produit                                                                                                 |
-| `setColourMedia(couleur, images)`                       | une couleur que le produit ne déclare pas ; une image en double                                                                                                                                     |
-| `setGalleryMedia(images)`                               | une image en double                                                                                                                                                                                 |
-| `changeSlug(slug)`                                      | un slug mal formé ; l'unicité se tient en base, anciens slugs compris (§ 5.9)                                                                                                                       |
-| `setSeo(titre, description)`                            | un titre ou une description au-delà des longueurs que les moteurs affichent                                                                                                                         |
-| `archive()`                                             | un produit en ligne : il se dépublie d'abord                                                                                                                                                        |
+| Geste                                                        | Ce que l'agrégat refuse                                                                                                                                                                             |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product.draft(nom, catégorie)`                              | un nom vide                                                                                                                                                                                         |
+| `declareAxes(grille?, couleurs?, formats?)`                  | le retrait d'un axe qu'une déclinaison utilise                                                                                                                                                      |
+| `addVariant(taille?, couleur?, format?, prix, poids)`        | une combinaison déjà présente, une taille hors de la grille, une taille ou couleur archivée, une valeur pour un axe non déclaré, un axe déclaré laissé vide, un prix négatif                        |
+| `setDefaultVariant(id)`                                      | une déclinaison arrêtée ; l'unicité tient par construction (`defaultId`, § 3.1)                                                                                                                     |
+| `changePrice(id, prix)`                                      | un prix négatif ; le prix est **TTC en centimes**                                                                                                                                                   |
+| `discontinue(id)`                                            | la déclinaison par défaut tant qu'une autre n'a pas pris sa place                                                                                                                                   |
+| `generateVariants(tailles, couleurs, formats, prix, poids?)` | rien d'invalide en entrée (mêmes refus que `addVariant`) ; crée **seulement les combinaisons absentes**, laisse les existantes intactes, rend la liste créée. Rejouer le geste ne crée rien de plus |
+| `changePrices(déclinaisons, prix)`                           | une déclinaison d'un autre produit, un prix négatif ; un seul geste, un fait par déclinaison                                                                                                        |
+| `setPackage(id, poids, dimensions)`                          | un poids ou une dimension nuls ou négatifs                                                                                                                                                          |
+| `setBarcode(id, gtin)`                                       | un GTIN dont la clé de contrôle est fausse ; l'unicité dans tout le catalogue se tient en base                                                                                                      |
+| `setProductionReference(référence de modèle, atelier?)`      | une référence vide ; pour ce que la Folie Shop **produit** : la référence de son modèle (patron, fiche technique)                                                                                   |
+| `setSupplierReference(id, fournisseur, référence)`           | une référence vide ; pour ce qui s'achète : un goodie, un vêtement sous-traité, ou un modèle fait chez un façonnier. Les deux références coexistent, chacune facultative                            |
+| `setGarment(composition, entretien, traçabilité)`            | une composition invalide (§ 5.5)                                                                                                                                                                    |
+| `setFit(coupe, mannequin?)`                                  | une coupe hors de la liste fermée ; une taille portée par le mannequin hors de la grille du produit                                                                                                 |
+| `setColourMedia(couleur, images)`                            | une couleur que le produit ne déclare pas ; une image en double                                                                                                                                     |
+| `setGalleryMedia(images)`                                    | une image en double                                                                                                                                                                                 |
+| `changeSlug(slug)`                                           | un slug mal formé ; l'unicité se tient en base, anciens slugs compris (§ 5.9)                                                                                                                       |
+| `setSeo(titre, description)`                                 | un titre ou une description au-delà des longueurs que les moteurs affichent                                                                                                                         |
+| `archive()`                                                  | un produit en ligne : il se dépublie d'abord                                                                                                                                                        |
 
 **Générer la grille est le geste courant.** Un t-shirt en 5 tailles et 6
 couleurs se crée en un geste, avec un prix commun ; les exceptions (le XXL plus
@@ -484,7 +484,7 @@ fronts textile.
 ### 6.3 Les filtres de la boutique
 
 La liste d'une catégorie ou d'une collection se filtre par **taille, couleur,
-matière principale, coupe et fourchette de prix**, se trie (nouveautés, prix,
+matière principale, format, coupe et fourchette de prix**, se trie (nouveautés, prix,
 ordre choisi pour une collection), et rend avec les produits **le compte de
 chaque valeur de filtre** (« M (12) », « Vert (4) »).
 
@@ -610,35 +610,34 @@ appliqué à une vente se décide à la **commande**, d'après le pays de livrai
 et l'acheteur : c'est son plan qui le portera, avec la question qu'il pose (à
 taux étranger, garde-t-on le TTC affiché ou le hors taxe ?).
 
-### 9.2 La personnalisation
+### 9.2 La personnalisation — tranché
 
-Flocage, broderie d'un prénom : si elle est prévue, elle entre dans l'agrégat
-`Product` dès C4, sous forme d'options à supplément de prix. Sinon, elle est
-exclue et le plan le dit. À trancher par Hugo avant C4.
+**Exclue de la v1** (décidé par Hugo le 2026-12-13). Ni flocage ni broderie
+d'un prénom. Si elle vient, ce seront des options à supplément sur le produit,
+qui ne touchent pas la clé des déclinaisons ; elle touchera la commande et la
+facture, et aura son plan.
 
-### 9.3 Les autres axes des goodies
+### 9.3 L'axe « format » — tranché
 
-Certains goodies se déclinent sur autre chose qu'une taille ou une couleur :
-la contenance d'un mug (30 cl, 45 cl), le format d'une affiche (A3, A2), le
-poids d'un sachet de café (250 g, 1 kg). Deux voies :
+**Un troisième axe, dès C4** (décidé par Hugo le 2026-12-13). Certains
+goodies se déclinent sur autre chose qu'une taille ou une couleur : la
+contenance d'un mug (30 cl, 45 cl), le format d'une affiche (A3, A2), le poids
+d'un sachet (250 g, 1 kg). Le format est une **liste ordonnée de libellés
+déclarée par le produit** (traduisibles, § 9.4), au même rang que la taille et
+la couleur, exigée ou non par le gabarit. Une déclinaison est une combinaison
+de trois valeurs facultatives ; la clé d'unicité les porte toutes les trois
+dès la première migration de C4. La génération de la grille croise les trois
+axes déclarés, et la boutique filtre aussi par format (§ 6.3).
 
-- **un troisième axe « format »**, une liste ordonnée de libellés libres par
-  produit, au même rang que la taille et la couleur ;
-- **des produits distincts** (« Mug 30 cl », « Mug 45 cl »), sans axe de plus.
+### 9.4 La langue — tranché
 
-Proposition : le troisième axe, déclaré par le produit et exigé ou non par le
-gabarit. Il ne change pas la forme de l'agrégat (la combinaison passe de deux
-à trois valeurs) mais le fixe dès C4 : l'ajouter après coup changerait la clé
-d'unicité des déclinaisons. À trancher par Hugo avant C4.
-
-### 9.4 La langue
-
-Une boutique en français seulement, ou des noms, descriptions et textes SEO
-traduisibles dès le départ (le café a `LocalizedText`) ? Proposition :
-`LocalizedText` dès C4, le français obligatoire et les autres langues
-facultatives. Le coût est faible aujourd'hui ; l'ajouter après coup serait une
-migration de chaque colonne de texte, en trois déploiements. À trancher par
-Hugo avant C4.
+**Traduisible dès C4** (décidé par Hugo le 2026-12-13). Les textes d'une
+fiche (nom, description, coupe, libellés de format, titre et description
+SEO), d'une catégorie, d'une collection et d'une couleur sont des
+`LocalizedText` : le français obligatoire, les autres langues facultatives.
+La boutique retombe sur le français quand une traduction manque. Le **slug**
+reste unique et non traduit en v1 : une adresse par langue serait un sujet de
+référencement à part.
 
 ### 9.5 Les obligations du producteur textile
 
