@@ -189,26 +189,26 @@ describe("Product.setProductionReference", () => {
     const product = threeTees();
     product.variantDetails().setSupplierReference("v-1", SupplierReference.of("Façonnier", "F-12"));
 
-    expect(product.setProductionReference(ProductionReference.of("TS-01", "Atelier Nord"))).toBe(
-      true,
-    );
-    expect(product.setProductionReference(ProductionReference.of("TS-01", "Atelier Nord"))).toBe(
-      false,
-    );
+    expect(
+      product.presentation.setProductionReference(ProductionReference.of("TS-01", "Atelier Nord")),
+    ).toBe(true);
+    expect(
+      product.presentation.setProductionReference(ProductionReference.of("TS-01", "Atelier Nord")),
+    ).toBe(false);
     const again = reloaded(product);
-    expect(again.productionReference?.workshop).toBe("Atelier Nord");
+    expect(again.presentation.productionReference?.workshop).toBe("Atelier Nord");
     expect(again.variant("v-1").supplierReference?.supplier).toBe("Façonnier");
-    expect(product.setProductionReference(null)).toBe(true);
-    expect(product.setProductionReference(null)).toBe(false);
+    expect(product.presentation.setProductionReference(null)).toBe(true);
+    expect(product.presentation.setProductionReference(null)).toBe(false);
   });
 
   it("refuse sur un produit archivé ; un supprimé n'existe plus (404)", () => {
     const product = threeTees();
     product.archive();
 
-    expect(() => product.setProductionReference(null)).toThrow(ProductArchivedError);
+    expect(() => product.presentation.setProductionReference(null)).toThrow(ProductArchivedError);
     product.delete();
-    expect(() => product.setProductionReference(null)).toThrow(ProductNotFoundError);
+    expect(() => product.presentation.setProductionReference(null)).toThrow(ProductNotFoundError);
   });
 });
 
@@ -354,12 +354,12 @@ describe("détails — lots, doublons et rejeu", () => {
     const product = threeTees();
     const ref = ProductionReference.of("TS-01", "Atelier");
 
-    expect(product.setProductionReference(ref)).toBe(true);
-    expect(product.setProductionReference(ProductionReference.of(" TS-01 ", " Atelier "))).toBe(
-      false,
-    );
-    expect(product.setProductionReference(null)).toBe(true);
-    expect(product.setProductionReference(null)).toBe(false);
+    expect(product.presentation.setProductionReference(ref)).toBe(true);
+    expect(
+      product.presentation.setProductionReference(ProductionReference.of(" TS-01 ", " Atelier ")),
+    ).toBe(false);
+    expect(product.presentation.setProductionReference(null)).toBe(true);
+    expect(product.presentation.setProductionReference(null)).toBe(false);
   });
 });
 

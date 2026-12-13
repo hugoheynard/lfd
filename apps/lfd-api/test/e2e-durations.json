@@ -321,6 +321,7 @@
   "test/first-mandate-ledger.e2e-spec.ts": 4413,
   "test/folie-shop-categories.e2e-spec.ts": 9414,
   "test/folie-shop-product-details.e2e-spec.ts": 12400,
+  "test/folie-shop-product-garment.e2e-spec.ts": 14000,
   "test/folie-shop-products.e2e-spec.ts": 12000,
   "test/folie-shop-reference.e2e-spec.ts": 12708,
   "test/free-charge-links.e2e-spec.ts": 9000,

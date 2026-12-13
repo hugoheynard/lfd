@@ -388,7 +388,8 @@ une **galerie par couleur**, ordonnée. La boutique montre, pour la couleur
 choisie, sa galerie puis la galerie générale ; la première image d'une
 couleur sert de vignette dans les listes, et la pastille de la couleur prend
 le `HexColour` de l'agrégat `Colour`. Les images vivent dans la médiathèque :
-le produit ne garde que leurs identifiants, et implémente
+le produit ne garde que leurs adresses (l'URL est l'identité d'une image à
+la médiathèque) et vérifie qu'elles y sont déposées avant de les accrocher, et implémente
 `media/channels/carriers/` pour dire à la médiathèque qui les affiche.
 
 ### 5.9 L'adresse de la page
@@ -573,7 +574,7 @@ par lot de SKU.
 | C2  | ✅ 2026-12-13, `bcfd7110c` — `SizeChart` (guide des mesures compris) et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                 | `batisseur` |
 | C3  | ✅ 2026-12-13 — `Category`, son gabarit et son colis par défaut                                                                                                                                                                                                                                                                                                 | `batisseur` |
 | C4  | ✅ 2026-12-13 — C4a `0681da81d` (produit, axes, grille, SKU, prix et historique), C4b (colis, GTIN, références ; supprimer un produit libère ses codes) — `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7 | `batisseur` |
-| C5  | Fiche textile : composition, entretien, coupe et mannequin, traçabilité ; images générales et par couleur (`media/channels/carriers/`)                                                                                                                                                                                                                          | `batisseur` |
+| C5  | ✅ 2026-12-13 — Fiche textile : composition (ordre normalisé par part décroissante), entretien, coupe et mannequin, traçabilité ; images générales et par couleur, par URL de médiathèque (`product_media`), porteur `folie_shop_product` de `media/channels/carriers/` ; la galerie d'une couleur retirée reste rattachée sans paraître                        | `batisseur` |
 | C6  | Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                                       | `batisseur` |
 | C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                                                       | `batisseur` |
 | C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                                  | `batisseur` |
@@ -676,12 +677,25 @@ axes déclarés, et la boutique filtre aussi par format (§ 6.3).
 ### 9.4 La langue — tranché
 
 **Traduisible dès C4** (décidé par Hugo le 2026-12-13). Les textes d'une
-fiche (nom, description, coupe, libellés de format, titre et description
+fiche (nom, description, libellés de format, titre et description
 SEO), d'une catégorie, d'une collection et d'une couleur sont des
 `LocalizedText` : le français obligatoire, les autres langues facultatives.
 La boutique retombe sur le français quand une traduction manque. Le **slug**
 reste unique et non traduit en v1 : une adresse par langue serait un sujet de
-référencement à part.
+référencement à part. Les listes fermées (fibres, symboles d'entretien,
+coupes, pays) ne sont pas des textes saisis : leurs libellés sont servis en
+français par le vocabulaire du catalogue, et leur traduction viendra avec
+la boutique en langue étrangère.
+
+### 9.6 « Biologique » et les labels
+
+La composition n'emploie que les noms de fibres du règlement européen (« coton »,
+jamais « coton biologique ») : « biologique » et « recyclé » sont des
+**allégations**, pas des fibres. La part recyclée est portée par la
+traçabilité (`recycledPercent`). « Biologique », et les labels qui le
+prouvent (GOTS, OEKO-TEX…), ne sont pas modélisés : une allégation affichée
+doit pouvoir se justifier, et la forme de cette preuve (certificat, numéro,
+date de validité) reste à décider avec Hugo avant qu'un produit l'affiche.
 
 ### 9.5 Les obligations du producteur textile
 

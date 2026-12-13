@@ -1,5 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
+import { FolieShopCatalogueModule } from "../folie-shop/catalogue/catalogue.module.js";
+import { ProductMediaCarriers as FolieShopProductMediaCarriers } from "../folie-shop/catalogue/channels/media/product-media-carriers.js";
 import { CatalogModule as CommerceCatalogModule } from "../lafoliecoffee/catalog/catalog.module.js";
 import { CommerceOperationsModule } from "../lafoliecoffee/operations/operations.module.js";
 import { StorefrontModule } from "../lafoliecoffee/storefront/storefront.module.js";
@@ -33,13 +35,23 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
  * `documentation/catalogue/catalogue-synchronise.md` §6) : l'opération vit au
  * commerce.
  *
+ * Les produits de la Folie Shop répondent aussi, par l'adaptateur que leur
+ * catalogue publie (`ProductMediaCarriers`, `plan-catalogue.md`, § 5.8) : le
+ * bloc a droit à `media/channels/`, il l'implémente chez lui.
+ *
  * `@Global` pour la raison des autres fils : le consommateur du port est
  * `media/`, qui ne peut pas importer le module qui le fournit sans devenir
  * dépendant du référentiel.
  */
 @Global()
 @Module({
-  imports: [CatalogueModule, StorefrontModule, CommerceCatalogModule, CommerceOperationsModule],
+  imports: [
+    CatalogueModule,
+    StorefrontModule,
+    CommerceCatalogModule,
+    CommerceOperationsModule,
+    FolieShopCatalogueModule,
+  ],
   providers: [
     PimCatalogueMediaCarriers,
     StorefrontMediaCarriers,
@@ -57,8 +69,14 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
         pimCatalogue: PimCatalogueMediaCarriers,
         storefront: StorefrontMediaCarriers,
         commerceOperations: CommerceOperationMediaCarriers,
-      ) => new CompositeMediaCarriers([pimCatalogue, storefront, commerceOperations]),
-      inject: [PimCatalogueMediaCarriers, StorefrontMediaCarriers, CommerceOperationMediaCarriers],
+        folieShop: FolieShopProductMediaCarriers,
+      ) => new CompositeMediaCarriers([pimCatalogue, storefront, commerceOperations, folieShop]),
+      inject: [
+        PimCatalogueMediaCarriers,
+        StorefrontMediaCarriers,
+        CommerceOperationMediaCarriers,
+        FolieShopProductMediaCarriers,
+      ],
     },
   ],
   exports: [MediaCarriers],

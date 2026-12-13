@@ -15,6 +15,7 @@ describe('où mène un porteur', () => {
     expect(carrierWord(carrier('category', 'c1'))).toBe('Famille');
     expect(carrierWord(carrier('storefront', 'v'))).toBe('Vitrine');
     expect(carrierWord(carrier('operation', 'noel'))).toBe('Opération');
+    expect(carrierWord(carrier('folie_shop_product', 'p1'))).toBe('Produit Folie Shop');
   });
 
   it('mène aux fiches et aux familles du référentiel, et à la vitrine sans identifiant', () => {
@@ -22,5 +23,10 @@ describe('où mène un porteur', () => {
     expect(carrierPath(carrier('category', 'c1'))).toEqual(['/pim', 'categories', 'c1']);
     expect(carrierPath(carrier('storefront', 'v'))).toEqual(['/vitrine']);
     expect(carrierPath(carrier('operation', 'noel'))).toEqual(['/operations', 'noel']);
+    expect(carrierPath(carrier('folie_shop_product', 'p1'))).toEqual([
+      '/folie-shop',
+      'produits',
+      'p1',
+    ]);
   });
 });

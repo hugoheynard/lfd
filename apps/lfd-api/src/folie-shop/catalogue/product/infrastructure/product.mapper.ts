@@ -2,6 +2,7 @@ import type {
   FolieShopProduct as ProductRow,
   FolieShopProductColour as ProductColourRow,
   FolieShopProductFormat as ProductFormatRow,
+  FolieShopProductMedia as ProductMediaRow,
   FolieShopVariant as VariantRow,
 } from "../../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
@@ -16,12 +17,21 @@ import type { ParcelView, ProductView, VariantView } from "../domain/ports/produ
 import { effectiveParcel } from "../domain/services/effective-parcel.js";
 import { Gtin } from "../domain/value-objects/gtin.js";
 import { ProductionReference, SupplierReference } from "../domain/value-objects/references.js";
+import {
+  fittingOf,
+  fittingView,
+  galleriesOf,
+  garmentOf,
+  garmentView,
+  presentationColumns,
+} from "./presentation.mapper.js";
 
 /** Une ligne de produit avec ses axes et toutes ses déclinaisons. */
 export type ProductWithParts = ProductRow & {
   readonly variants: readonly VariantRow[];
   readonly formats: readonly ProductFormatRow[];
   readonly colours: readonly ProductColourRow[];
+  readonly media: readonly ProductMediaRow[];
 };
 
 /** Ce que l'adaptateur demande pour relire un produit entier. */
@@ -29,6 +39,7 @@ export const WITH_PARTS = {
   variants: { orderBy: { sequence: "asc" } },
   formats: true,
   colours: true,
+  media: true,
 } as const;
 
 /** Ligne → agrégat. */
@@ -74,6 +85,15 @@ export function toView(row: ProductWithParts, categoryParcel: ParcelColumns): Pr
     },
     defaultVariantId: snapshot.defaultVariantId,
     variants: snapshot.variants.flatMap((variant) => variantView(variant, categoryDefault)),
+    garment: garmentView(snapshot.garment),
+    fitting: fittingView(snapshot.fitting),
+    media: {
+      gallery: snapshot.galleries.general,
+      colours: snapshot.colourIds.flatMap((colourId) => {
+        const images = snapshot.galleries.colour(colourId);
+        return images.length === 0 ? [] : [{ colourId, images }];
+      }),
+    },
   };
 }
 
@@ -159,6 +179,9 @@ function toSnapshot(row: ProductWithParts): ProductSnapshot {
       row.productionReference === null
         ? null
         : ProductionReference.of(row.productionReference, row.workshop),
+    garment: garmentOf(row),
+    fitting: fittingOf(row),
+    galleries: galleriesOf(row.media),
   };
 }
 
@@ -213,6 +236,7 @@ export function productColumns(snapshot: ProductSnapshot) {
     status: snapshot.status,
     productionReference: snapshot.productionReference?.reference ?? null,
     workshop: snapshot.productionReference?.workshop ?? null,
+    ...presentationColumns(snapshot.garment, snapshot.fitting),
   };
 }
 

@@ -2,6 +2,8 @@ import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import type { PriceChange } from "../services/lowest-price.js";
 import type { ProductionReference } from "../value-objects/references.js";
 import type { ProductFormat } from "./product-axes.js";
+import type { ProductGalleries } from "./product-galleries.js";
+import type { Fitting, GarmentSheet } from "./product-presentation.js";
 import type { Variant } from "./variant.js";
 
 /**
@@ -41,4 +43,8 @@ export interface ProductSnapshot {
   readonly priceChanges: readonly PriceChange[];
   /** Pour ce que la Folie Shop produit ; `null` : aucune. */
   readonly productionReference: ProductionReference | null;
+  readonly garment: GarmentSheet;
+  readonly fitting: Fitting;
+  /** Galeries de couleurs retirées de l'axe comprises : elles restent rattachées (§ 5.8). */
+  readonly galleries: ProductGalleries;
 }

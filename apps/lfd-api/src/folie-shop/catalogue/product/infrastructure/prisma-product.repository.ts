@@ -11,6 +11,7 @@ import { ProductWrittenElsewhereError } from "../domain/errors/product-errors.js
 import { GtinTakenError } from "../domain/errors/detail-errors.js";
 import { CombinationTakenError } from "../domain/errors/variant-errors.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { mediaColumns } from "./presentation.mapper.js";
 import {
   formatColumns,
   productColumns,
@@ -73,6 +74,7 @@ export class PrismaProductRepository extends ProductRepository {
       await this.saveFormats(snapshot);
       await this.saveColours(snapshot);
       await this.saveVariants(snapshot);
+      await this.saveMedia(snapshot);
     } catch (error: unknown) {
       if (isUniqueViolation(error)) {
         throw uniqueRefusal(error, product.name.fr);
@@ -124,6 +126,33 @@ export class PrismaProductRepository extends ProductRepository {
         create: { productId: snapshot.id, colourId, position },
         update: { position },
       });
+    }
+  }
+
+  /**
+   * Les places des galeries, réécrites seulement si elles ont changé.
+   *
+   * Effacer puis recréer ces lignes ne détruit rien du métier : ce sont des
+   * rattachements à des images de la médiathèque (le pendant de
+   * `pim.product_media`), dont l'agrégat garde l'ordre et l'unicité. Le
+   * produit est verrouillé par `load` : aucune autre saisie ne les écrit entre
+   * la lecture et l'écriture.
+   */
+  private async saveMedia(snapshot: ProductSnapshot): Promise<void> {
+    const wanted = mediaColumns(snapshot.id, snapshot.galleries);
+    const stored = await this.prisma.folieShopProductMedia.findMany({
+      where: { productId: snapshot.id },
+      select: { colourId: true, url: true, position: true },
+    });
+    const key = (row: { colourId: string | null; url: string; position: number }) =>
+      `${row.colourId ?? ""}|${String(row.position)}|${row.url}`;
+    const before = new Set(stored.map(key));
+    if (before.size === wanted.length && wanted.every((row) => before.has(key(row)))) {
+      return;
+    }
+    await this.prisma.folieShopProductMedia.deleteMany({ where: { productId: snapshot.id } });
+    if (wanted.length > 0) {
+      await this.prisma.folieShopProductMedia.createMany({ data: wanted });
     }
   }
 

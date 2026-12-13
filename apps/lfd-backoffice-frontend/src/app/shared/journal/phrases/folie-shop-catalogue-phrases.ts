@@ -56,6 +56,13 @@ export const FOLIE_SHOP_CATALOGUE_PHRASES = {
     'a changé la référence de modèle de',
     PRODUCT,
   ),
+  'folie_shop_product.garment_changed': onSubject('a changé la fiche textile de', PRODUCT),
+  'folie_shop_product.fit_changed': onSubject('a changé la coupe de', PRODUCT),
+  'folie_shop_product.gallery_changed': onSubject('a changé la galerie de', PRODUCT),
+  'folie_shop_product.colour_media_changed': onSubject(
+    "a changé les images d'une couleur de",
+    PRODUCT,
+  ),
   'folie_shop_product.archived': onSubject('a archivé', PRODUCT),
   'folie_shop_product.restored': onSubject('a restauré', PRODUCT),
   'folie_shop_product.deleted': onSubject('a supprimé', PRODUCT),

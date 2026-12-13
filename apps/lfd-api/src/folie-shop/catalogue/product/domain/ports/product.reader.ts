@@ -2,6 +2,9 @@ import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import type { ListedProductStatus } from "../entities/product-snapshot.js";
 import type { VariantStatus } from "../entities/variant.js";
 import type { ParcelSource } from "../services/effective-parcel.js";
+import type { CareSymbol } from "../value-objects/care-instructions.js";
+import type { Fibre } from "../value-objects/composition.js";
+import type { Fit } from "../value-objects/fit.js";
 
 /** Un colis : millimètres et grammes entiers. */
 export interface ParcelView {
@@ -30,6 +33,35 @@ export interface VariantView {
   readonly supplierReference: { readonly supplier: string; readonly reference: string } | null;
 }
 
+/** La fiche textile : des codes, que `GET /garment-vocabulary` nomme en français. */
+export interface GarmentView {
+  /** Par part décroissante ; `null` : pas encore dite. */
+  readonly composition: readonly { readonly fibre: Fibre; readonly percent: number }[] | null;
+  /** Dans l'ordre de l'étiquette. */
+  readonly careInstructions: readonly CareSymbol[];
+  readonly traceability: {
+    readonly weavingCountry: string | null;
+    readonly dyeingCountry: string | null;
+    readonly makingCountry: string | null;
+    readonly recycledPercent: number | null;
+  } | null;
+}
+
+/** La coupe et ce que porte le mannequin. */
+export interface FittingView {
+  readonly fit: Fit | null;
+  readonly model: { readonly sizeId: string; readonly heightCm: number } | null;
+}
+
+/**
+ * Les galeries montrées : la générale, puis une par couleur de l'axe, dans
+ * l'ordre de l'axe. Celle d'une couleur retirée reste rangée sans paraître ici.
+ */
+export interface MediaView {
+  readonly gallery: readonly string[];
+  readonly colours: readonly { readonly colourId: string; readonly images: readonly string[] }[];
+}
+
 /** Un produit tel que l'écran d'administration le lit : ses axes et ses déclinaisons. */
 export interface ProductView {
   readonly id: string;
@@ -51,6 +83,9 @@ export interface ProductView {
   readonly defaultVariantId: string | null;
   /** Par rang de création. */
   readonly variants: readonly VariantView[];
+  readonly garment: GarmentView;
+  readonly fitting: FittingView;
+  readonly media: MediaView;
 }
 
 /** Une ligne de la liste des produits. */

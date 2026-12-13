@@ -1,0 +1,26 @@
+import { Controller, Get } from "@nestjs/common";
+import { QueryBus } from "@nestjs/cqrs";
+
+import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
+import {
+  GetGarmentVocabularyQuery,
+  type GarmentVocabulary,
+} from "../garment/get-garment-vocabulary.js";
+
+/**
+ * **Les listes fermées de la fiche textile** — fibres, symboles d'entretien,
+ * coupes, pays — avec leurs libellés français (`plan-catalogue.md`, § 5.5) :
+ * l'écran les propose telles que le domaine les tient.
+ */
+@Controller("admin/garment-vocabulary")
+@AdminSurface("folie_shop_catalogue")
+export class AdminGarmentVocabularyController {
+  constructor(private readonly queries: QueryBus) {}
+
+  @Get()
+  vocabulary(): Promise<GarmentVocabulary> {
+    return this.queries.execute<GetGarmentVocabularyQuery, GarmentVocabulary>(
+      new GetGarmentVocabularyQuery(),
+    );
+  }
+}

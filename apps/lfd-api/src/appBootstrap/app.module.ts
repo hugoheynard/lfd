@@ -105,6 +105,7 @@ import { PlanVersionPaperFeedModule } from "./plan-version-paper-feed.module.js"
 import { PackingDeliveryFeedModule } from "./packing-delivery-feed.module.js";
 import { GeneralOrderCutoffModule } from "./general-order-cutoff.module.js";
 import { SaleReferenceUsageModule } from "./sale-reference-usage.module.js";
+import { FolieShopImageLibraryModule } from "./folie-shop-image-library.module.js";
 import { ImageCatalogueModule } from "./image-catalogue.module.js";
 import { MediaLibraryCensusModule } from "./media-library-census.module.js";
 import { PostDeployOperationsModule } from "./post-deploy-operations.module.js";
@@ -250,6 +251,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // Le fil des images : le port que le référentiel déclare, branché sur
     // l'adaptateur de la médiathèque.
     ImageCatalogueModule,
+    FolieShopImageLibraryModule,
     GeneralOrderCutoffModule,
     SaleReferenceUsageModule,
     // Le même fonds, décrit aux opérations du commerce (`b2b → media` interdit).

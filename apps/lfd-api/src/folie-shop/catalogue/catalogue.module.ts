@@ -31,6 +31,16 @@ import { SetVariantPackageHandler } from "./product/details/set-variant-package.
 import { SetVariantPackagesHandler } from "./product/details/set-variant-packages.js";
 import { SetVariantSupplierReferenceHandler } from "./product/details/set-variant-supplier-reference.js";
 import { GtinHolders } from "./product/domain/ports/gtin-holders.js";
+import { ProductImageHolders } from "./product/domain/ports/product-image-holders.js";
+import { GetGarmentVocabularyHandler } from "./product/garment/get-garment-vocabulary.js";
+import { SetProductFitHandler } from "./product/garment/set-product-fit.js";
+import { SetProductGarmentHandler } from "./product/garment/set-product-garment.js";
+import { AdminGarmentVocabularyController } from "./product/http/admin-garment-vocabulary.controller.js";
+import { AdminProductPresentationController } from "./product/http/admin-product-presentation.controller.js";
+import { PrismaProductImageHolders } from "./product/infrastructure/prisma-product-image-holders.js";
+import { ProductMediaCarriers } from "./product/media/product-media-carriers.js";
+import { SetColourMediaHandler } from "./product/media/set-colour-media.js";
+import { SetProductGalleryHandler } from "./product/media/set-product-gallery.js";
 import { ProductAxisSources } from "./product/domain/ports/product-axis-sources.js";
 import { ProductCategories } from "./product/domain/ports/product-categories.js";
 import { ProductCodeAvailability } from "./product/domain/ports/product-code-availability.js";
@@ -103,8 +113,9 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
  * couleurs), ses catégories et ses produits (`plan-catalogue.md`, § 4). Les
  * contextes suivants (collection…) s'ajoutent ici.
  *
- * Aucun port n'en sort : ce que le catalogue publie aux autres passera par
- * `catalogue/channels/` (lot C8).
+ * Un seul fournisseur en sort, ce qu'il répond à la médiathèque
+ * (`ProductMediaCarriers`) ; ce que le catalogue publie aux autres passera
+ * par `catalogue/channels/` (lot C8).
  */
 @Module({
   controllers: [
@@ -114,6 +125,8 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     AdminCategoriesController,
     AdminProductsController,
     AdminProductVariantsController,
+    AdminProductPresentationController,
+    AdminGarmentVocabularyController,
   ],
   providers: [
     { provide: SizeChartRepository, useClass: PrismaSizeChartRepository },
@@ -189,6 +202,16 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     SetVariantBarcodeHandler,
     SetVariantSupplierReferenceHandler,
     SetProductionReferenceHandler,
+    SetProductGarmentHandler,
+    SetProductFitHandler,
+    GetGarmentVocabularyHandler,
+    SetProductGalleryHandler,
+    SetColourMediaHandler,
+    { provide: ProductImageHolders, useClass: PrismaProductImageHolders },
+    ProductMediaCarriers,
   ],
+  // Le seul fournisseur qui sort : ce que le catalogue répond à la médiathèque,
+  // que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`).
+  exports: [ProductMediaCarriers],
 })
 export class FolieShopCatalogueModule {}

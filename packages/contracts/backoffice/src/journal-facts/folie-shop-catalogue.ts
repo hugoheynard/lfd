@@ -6,6 +6,7 @@ import {
   fact,
   grams,
   payload,
+  percent,
   subjectLabel,
   type JournalFactFamily,
 } from "./fact.js";
@@ -128,6 +129,47 @@ export const FOLIE_SHOP_CATALOGUE_FACTS = {
   "folie_shop_product.production_reference_changed": onProduct({
     productionReference: z.string().nullable(),
     workshop: z.string().nullable(),
+  }),
+  /**
+   * L'étiquette après le geste, figée à l'écriture : `composition` en clair
+   * (« 95 % coton, 5 % élasthanne », `null` : pas dite), `fibres`
+   * et `percents` les codes et parts dans le même ordre ; `careInstructions`
+   * les codes des symboles et `care` leurs libellés ; chaque pays par code
+   * ISO et par nom, `null` : pas dit ; `recycledPercent` la part recyclée.
+   */
+  "folie_shop_product.garment_changed": onProduct({
+    composition: z.string().nullable(),
+    fibres: z.array(z.string().min(1)),
+    percents: z.array(count()),
+    careInstructions: z.array(z.string().min(1)),
+    care: z.array(z.string().min(1)),
+    weavingCountry: z.string().nullable(),
+    weavingCountryName: z.string().nullable(),
+    dyeingCountry: z.string().nullable(),
+    dyeingCountryName: z.string().nullable(),
+    makingCountry: z.string().nullable(),
+    makingCountryName: z.string().nullable(),
+    recycledPercent: percent().nullable(),
+  }),
+  /** La coupe par code et libellé, la taille du mannequin par identifiant et code, sa hauteur ; `null` : non dite. */
+  "folie_shop_product.fit_changed": onProduct({
+    fit: z.string().nullable(),
+    fitLabel: z.string().nullable(),
+    modelSizeId: z.string().nullable(),
+    modelSizeCode: z.string().nullable(),
+    modelHeightCm: count().nullable(),
+  }),
+  /** Les URL de la galerie générale après le geste, dans l'ordre ; `count` : combien. */
+  "folie_shop_product.gallery_changed": onProduct({
+    images: z.array(z.string().min(1)),
+    count: count(),
+  }),
+  /** La galerie d'une couleur après le geste : la couleur par identifiant et nom, ses URL dans l'ordre. */
+  "folie_shop_product.colour_media_changed": onProduct({
+    colourId: z.string().min(1),
+    colour: z.string().min(1),
+    images: z.array(z.string().min(1)),
+    count: count(),
   }),
   "folie_shop_product.archived": onProduct(),
   "folie_shop_product.restored": onProduct(),

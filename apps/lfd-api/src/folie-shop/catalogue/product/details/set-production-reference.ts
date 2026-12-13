@@ -37,7 +37,7 @@ export class SetProductionReferenceHandler implements ICommandHandler<
       input === null ? null : ProductionReference.of(input.reference, input.workshop);
     const writing = { products: this.products, journal: this.journal, uow: this.uow };
     await changeProduct(writing, command.productId, (product) => {
-      if (!product.setProductionReference(reference)) {
+      if (!product.presentation.setProductionReference(reference)) {
         return changed([]);
       }
       return changed([

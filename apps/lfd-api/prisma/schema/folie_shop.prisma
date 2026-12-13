@@ -61,6 +61,8 @@ model FolieShopSize {
   /// Le guide des mesures : `[{ name: { fr, … }, minMm, maxMm }]`, entiers en millimètres.
   measurements Json               @default("[]")
   variants     FolieShopVariant[]
+  /// Les produits dont le mannequin porte cette taille.
+  modelOf      FolieShopProduct[]
 
   @@unique([sizeChartId, code])
   @@map("size")
@@ -81,6 +83,7 @@ model FolieShopColour {
   status   FolieShopReferenceStatus @default(active)
   products FolieShopProductColour[]
   variants FolieShopVariant[]
+  media    FolieShopProductMedia[]
 
   @@map("colour")
   @@schema("folie_shop")
@@ -158,6 +161,38 @@ enum FolieShopProductStatus {
   @@schema("folie_shop")
 }
 
+/// La coupe d'un vêtement : une liste fermée du domaine (`FITS`).
+enum FolieShopFit {
+  fitted
+  regular
+  relaxed
+  oversized
+
+  @@map("product_fit")
+  @@schema("folie_shop")
+}
+
+/// Une image d'une galerie d'un produit, par son URL de médiathèque (son
+/// identité). `colour_id` : la galerie de cette couleur ; `null` : la
+/// galerie générale. Une galerie de couleur retirée de l'axe reste rangée.
+/// L'index sur `url` sert la médiathèque : « qui affiche cette image ? ».
+model FolieShopProductMedia {
+  id        BigInt           @id @default(autoincrement())
+  productId String           @map("product_id")
+  product   FolieShopProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  colourId  String?          @map("colour_id")
+  colour    FolieShopColour? @relation(fields: [colourId], references: [id], onDelete: Restrict)
+  url       String
+  /// L'ordre dans sa galerie, à partir de 0.
+  position  Int
+
+  @@unique([productId, colourId, position])
+  @@index([url])
+  @@index([colourId])
+  @@map("product_media")
+  @@schema("folie_shop")
+}
+
 /// Où en est une déclinaison : vendable, arrêtée (visible sur le produit,
 /// plus vendable), ou supprimée (depuis l'arrêt seulement).
 enum FolieShopVariantStatus {
@@ -193,6 +228,25 @@ model FolieShopProduct {
   productionReference String?             @map("production_reference")
   /// L'atelier qui le fabrique ; seulement avec une référence de modèle.
   workshop         String?
+  /// La composition : `[{ fibre, percent }]`, rangée par part décroissante ;
+  /// `null` : pas encore dite. Les codes de fibre sont une liste du domaine.
+  composition      Json?
+  /// Les symboles d'entretien, un par famille, dans l'ordre de l'étiquette
+  /// (`product_care_instructions_known`).
+  careInstructions String[]                 @default([]) @map("care_instructions")
+  /// La traçabilité, chaque champ facultatif : trois pays ISO 3166-1 alpha-2
+  /// et la part recyclée de 0 à 100 (`product_traceability_shape`).
+  weavingCountry   String?                  @map("weaving_country")
+  dyeingCountry    String?                  @map("dyeing_country")
+  makingCountry    String?                  @map("making_country")
+  recycledPercent  Int?                     @map("recycled_percent")
+  fit              FolieShopFit?
+  /// Ce que porte le mannequin : une taille de la grille du produit et sa
+  /// hauteur, ensemble ou aucune (`product_model_wearing_complete`).
+  modelSizeId      String?                  @map("model_size_id")
+  modelSize        FolieShopSize?           @relation(fields: [modelSizeId], references: [id], onDelete: Restrict)
+  modelHeightCm    Int?                     @map("model_height_cm")
+  media            FolieShopProductMedia[]
   variants         FolieShopVariant[]       @relation("FolieShopProductVariants")
   formats          FolieShopProductFormat[]
   colours          FolieShopProductColour[]

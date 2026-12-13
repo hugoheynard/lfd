@@ -11,11 +11,16 @@ import type { DraftProductInput, VariantsRequest } from "./product-inputs.js";
 import { ProductAxes, type AxesDeclaration } from "./product-axes.js";
 import { assertCategoryActive, ProductLifecycle } from "./product-lifecycle.js";
 import type { ProductSnapshot, ProductStatus } from "./product-snapshot.js";
+import {
+  emptyPresentation,
+  presentationOf,
+  ProductPresentation,
+  type PresentationState,
+} from "./product-presentation.js";
 import { ProductVariants } from "./product-variants.js";
-import type { ProductionReference } from "../value-objects/references.js";
 import type { Variant } from "./variant.js";
 import type { VariantPriceChanged } from "./variant-changes.js";
-import { same, VariantDetails } from "./variant-details.js";
+import { VariantDetails } from "./variant-details.js";
 
 const NAME_FIELD = "nom du produit";
 
@@ -39,7 +44,7 @@ export class Product {
     private readonly lifecycle: ProductLifecycle,
     private currentAxes: ProductAxes,
     private readonly variantSet: ProductVariants,
-    private currentProductionReference: ProductionReference | null,
+    private readonly presentationState: PresentationState,
   ) {}
 
   /**
@@ -69,7 +74,7 @@ export class Product {
       new ProductLifecycle(input.id, "draft"),
       axes ?? ProductAxes.NONE,
       variants,
-      null,
+      emptyPresentation(),
     );
   }
 
@@ -83,7 +88,7 @@ export class Product {
       new ProductLifecycle(snapshot.id, snapshot.status),
       ProductAxes.rehydrate(snapshot.sizeChartId, snapshot.colourIds, snapshot.formats),
       new ProductVariants(snapshot.variants, snapshot.defaultVariantId),
-      snapshot.productionReference,
+      presentationOf(snapshot),
     );
   }
 
@@ -99,8 +104,9 @@ export class Product {
   get axes(): ProductAxes {
     return this.currentAxes;
   }
-  get productionReference(): ProductionReference | null {
-    return this.currentProductionReference;
+  /** Référence de modèle, fiche textile, coupe, galeries : le délégué, dont chaque geste vérifie l'état. */
+  get presentation(): ProductPresentation {
+    return new ProductPresentation(this.presentationState, this);
   }
 
   /** Toutes ses déclinaisons, supprimées comprises. */
@@ -154,6 +160,7 @@ export class Product {
    */
   declareAxes(declaration: AxesDeclaration): boolean {
     this.assertEditable();
+    this.presentation.assertChartChange(declaration.sizeChart?.id ?? null);
     const next = this.currentAxes.redeclare(declaration, this.variantSet.live);
     if (next === null) {
       return false;
@@ -234,16 +241,6 @@ export class Product {
     return new VariantDetails(this.editable(), this.currentName.fr);
   }
 
-  /** @returns `false` si c'est déjà la sienne ; `null` efface. */
-  setProductionReference(reference: ProductionReference | null): boolean {
-    this.assertEditable();
-    if (same(this.currentProductionReference, reference)) {
-      return false;
-    }
-    this.currentProductionReference = reference;
-    return true;
-  }
-
   /** @returns `false` s'il l'était déjà. */
   archive(): boolean {
     return this.lifecycle.archive(this.currentName.fr);
@@ -279,7 +276,7 @@ export class Product {
       variants: this.variantSet.all,
       defaultVariantId: this.variantSet.defaultId,
       priceChanges: this.variantSet.recordedPriceChanges,
-      productionReference: this.currentProductionReference,
+      ...this.presentationState,
     };
   }
 
@@ -288,7 +285,8 @@ export class Product {
     return this.variantSet;
   }
 
-  private assertEditable(): void {
+  /** Brouillon ou en ligne : un archivé se restaure d'abord, un supprimé n'existe plus. */
+  assertEditable(): void {
     this.lifecycle.assertEditable(this.currentName.fr);
   }
 }
