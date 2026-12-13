@@ -168,6 +168,9 @@ Un t-shirt adulte, un body bébé et une casquette n'ont pas la même échelle
 | `retireSize(code)`                | rien : la taille est **archivée**, jamais supprimée        |
 | `setMeasurements(code, mesures)`  | une mesure négative ou sans unité                          |
 
+Deux grilles peuvent porter le même nom : contrairement à une couleur, une
+grille se choisit dans une liste courte, sur le produit, par son contenu.
+
 L'ordre appartient à la grille : c'est lui que la boutique affiche. Une taille
 archivée garde son sens pour les déclinaisons qui l'utilisent ; on ne peut plus
 en créer avec. Le **guide des mesures** (tour de poitrine, longueur) vit dans
@@ -439,18 +442,20 @@ relire les tables du catalogue ; un fait trop maigre obligerait plus tard à
 relire l'état courant, qui a changé depuis, ou à rejouer l'histoire.
 
 Les faits sont écrits dans la boîte d'envoi dans la même transaction que
-l'état. Leurs noms portent le préfixe du bloc dans la boîte d'envoi
-(`folie_shop.product.published`) : ce sont des valeurs écrites, elles ne se
-renommeront pas.
+l'état. Un fait s'écrit `sujet.verbe`, avec un seul point (le catalogue des
+faits du journal le refuse autrement) ; le sujet porte le préfixe du bloc :
+`folie_shop_product.published`, `folie_shop_colour.archived`. Les noms du
+tableau ci-dessus sont dits sans ce préfixe pour la lecture. Ce sont des
+valeurs écrites : elles ne se renommeront pas.
 
 ### 6.1 Le journal : le port de la plateforme
 
 Le catalogue n'a pas de journal à lui. Chaque geste écrit son fait par le port
 `Journal` de `platform/journal/`, celui que le référentiel, l'annuaire staff
 et le commerce utilisent, dans la transaction du geste : l'écriture est
-bloquante, une panne du journal annule le geste. Les faits portent le préfixe
-`folie_shop.`, et l'écran Journal du back-office filtre par application sur ce
-préfixe.
+bloquante, une panne du journal annule le geste. Chaque fait appartient au
+module `folie_shop` du journal, et l'écran Journal du back-office le filtre et
+le dit en phrase comme les autres.
 
 **Le sujet d'un fait est un texte libre.** `JournalFact.subjectType` est une
 `string`, la colonne `subject_type` de `growth.activity_events` n'a pas de
@@ -459,8 +464,14 @@ préfixe.
 `folie_shop_customer` le jour où la commande et les comptes l'émettront, sans
 rien réserver avant (vérifié au lot C1, le 2026-12-13). La seule liste fermée
 voisine est celle des **modules** du journal (`activityModuleSchema`,
-`packages/contracts/backoffice/`) : c'est elle que le filtre par application
-étendra, avec le premier fait émis (C8).
+`packages/contracts/backoffice/`) : elle porte `folie_shop` depuis C2.
+
+**Ce que le journal coûte à chaque famille de faits** : sa déclaration dans
+`packages/contracts/backoffice/src/journal-facts/`, le préfixe de son sujet
+rangé sous le module `folie_shop` (`lafoliecoffee/growth/domain/activity-module.ts`,
+où vit la table du journal), et une phrase par fait au back-office
+(`shared/journal/phrases/`). Les tests de clôture refusent un fait sans module
+ou sans phrase.
 
 La table vit dans `growth`, un schéma du café. Ce n'est pas un obstacle à
 l'extraction : le bloc ne connaît que le port, et le jour du départ
@@ -525,17 +536,17 @@ par lot de SKU.
 
 ## 8. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                                                      | Agent       |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| C1  | **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), les portes du § 8.1 | `batisseur` |
-| C2  | `SizeChart` (guide des mesures compris) et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                           | `batisseur` |
-| C3  | `Category`, son gabarit et son colis par défaut                                                                                                                                                                                                                                                                              | `batisseur` |
-| C4  | `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7                                                                                                                        | `batisseur` |
-| C5  | Fiche textile : composition, entretien, coupe et mannequin, traçabilité ; images générales et par couleur (`media/channels/carriers/`)                                                                                                                                                                                       | `batisseur` |
-| C6  | Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                    | `batisseur` |
-| C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                    | `batisseur` |
-| C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                               | `batisseur` |
-| C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                 | `pablo`     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                   | Agent       |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| C1  | ✅ 2026-12-13, `18a8d184f` — **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), les portes du § 8.1 | `batisseur` |
+| C2  | `SizeChart` (guide des mesures compris) et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                                        | `batisseur` |
+| C3  | `Category`, son gabarit et son colis par défaut                                                                                                                                                                                                                                                                                                           | `batisseur` |
+| C4  | `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7                                                                                                                                                     | `batisseur` |
+| C5  | Fiche textile : composition, entretien, coupe et mannequin, traçabilité ; images générales et par couleur (`media/channels/carriers/`)                                                                                                                                                                                                                    | `batisseur` |
+| C6  | Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                                 | `batisseur` |
+| C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                                                 | `batisseur` |
+| C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                            | `batisseur` |
+| C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                                              | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
 Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une

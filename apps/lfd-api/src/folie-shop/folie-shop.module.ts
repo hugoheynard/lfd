@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";
 
+import { FolieShopCatalogueModule } from "./catalogue/catalogue.module.js";
+
 /**
  * **La Folie Shop** — la seconde application du processus, textile et goodies
  * (`documentation/folie-shop/plan-catalogue.md`, § 2–3).
@@ -21,6 +23,9 @@ import { RouterModule } from "@nestjs/core";
  * `PimModule` le fait pour le référentiel.
  */
 @Module({
-  imports: [RouterModule.register([{ path: "folie-shop", children: [] }])],
+  imports: [
+    FolieShopCatalogueModule,
+    RouterModule.register([{ path: "folie-shop", children: [FolieShopCatalogueModule] }]),
+  ],
 })
 export class FolieShopModule {}

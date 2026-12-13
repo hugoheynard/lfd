@@ -34,11 +34,12 @@ export function intentRoutes(): readonly InventoryRoute[] {
 }
 
 /**
- * Les préfixes montés par un `RouterModule` (`pim/pim.module.ts`), que la
- * porte ne lit pas : elle ne voit que `@Controller` et le verbe (vérifié le
- * 2026-11-12, seul `PimModule` en monte).
+ * Les préfixes montés par un `RouterModule` (`pim/pim.module.ts`,
+ * `folie-shop/folie-shop.module.ts`), que la porte ne lit pas : elle ne voit
+ * que `@Controller` et le verbe (vérifié le 2026-12-13, seuls `PimModule` et
+ * `FolieShopModule` en montent).
  */
-const ROUTER_MOUNTS = ["", "/pim", "/pim/channels/b2b"] as const;
+const ROUTER_MOUNTS = ["", "/pim", "/pim/channels/b2b", "/folie-shop"] as const;
 
 /** Le chemin concret désigne-t-il bien la route de l'inventaire ? */
 export function matchesPath(pattern: string, concrete: string): boolean {

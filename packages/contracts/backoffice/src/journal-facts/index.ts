@@ -3,6 +3,7 @@ import { ACCOUNTING_FACTS } from "./accounting.js";
 import { ACCOUNTS_AND_CARTS_FACTS } from "./accounts.js";
 import { COMMERCE_FACTS } from "./commerce.js";
 import type { JournalFactEntry, JournalFactFamily } from "./fact.js";
+import { FOLIE_SHOP_CATALOGUE_FACTS } from "./folie-shop-catalogue.js";
 import { ORDERS_PRODUCTION_FACTS } from "./orders-production.js";
 import { PRICING_FACTS } from "./pricing.js";
 import { REFERENTIAL_CATALOGUE_FACTS } from "./referential-catalogue.js";
@@ -38,6 +39,7 @@ export const JOURNAL_FACT_FAMILIES = {
   pricing: PRICING_FACTS,
   accounting: ACCOUNTING_FACTS,
   team: TEAM_FACTS,
+  folieShopCatalogue: FOLIE_SHOP_CATALOGUE_FACTS,
 } as const satisfies Readonly<Record<string, JournalFactFamily>>;
 
 export const JOURNAL_FACTS = {
@@ -51,6 +53,7 @@ export const JOURNAL_FACTS = {
   ...PRICING_FACTS,
   ...ACCOUNTING_FACTS,
   ...TEAM_FACTS,
+  ...FOLIE_SHOP_CATALOGUE_FACTS,
 } as const satisfies JournalFactFamily;
 
 type Catalogue = typeof JOURNAL_FACTS;

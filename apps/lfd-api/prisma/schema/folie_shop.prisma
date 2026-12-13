@@ -12,4 +12,72 @@
 // tient les deux sens. La table, elle, n'a pas de préfixe : le schéma le porte
 // (`@@map("size_chart")`).
 //
-// Vide tant qu'aucun agrégat du bloc n'y est rangé.
+// Les agrégats y entrent lot par lot, chacun par sa migration.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Le référentiel du catalogue — grilles de tailles et couleurs (lot C2, § 5.1–5.2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Où en est une grille ou une couleur : proposée, archivée (plus proposée,
+/// les déclinaisons existantes la gardent) ou supprimée (sortie de tous les
+/// écrans, seul le journal la garde). Aucune ligne n'est jamais détruite.
+enum FolieShopReferenceStatus {
+  active
+  archived
+  deleted
+
+  @@map("reference_status")
+  @@schema("folie_shop")
+}
+
+/// Une **grille de tailles** (« XS → XXL », « 3 mois → 24 mois », « Taille
+/// unique »). Son nom est un texte traduisible, le français obligatoire.
+model FolieShopSizeChart {
+  id     String                   @id
+  /// `{ fr, en?, it? }`
+  name   Json
+  status FolieShopReferenceStatus @default(active)
+  sizes  FolieShopSize[]
+
+  @@map("size_chart")
+  @@schema("folie_shop")
+}
+
+/// Une **taille** d'une grille, en table enfant et non en JSON de la grille :
+/// les déclinaisons (lot C4) la référenceront par son identifiant, et la
+/// clé `(size_chart_id, code)` tient l'unicité du code en base. Une taille
+/// n'est jamais supprimée : `retired` la retire des nouvelles déclinaisons.
+model FolieShopSize {
+  id           String             @id
+  sizeChartId  String             @map("size_chart_id")
+  sizeChart    FolieShopSizeChart @relation(fields: [sizeChartId], references: [id], onDelete: Restrict)
+  code         String
+  /// `{ fr, en?, it? }`, ou `null` : le code suffit à la dire.
+  label        Json?
+  /// L'ordre d'affichage dans la grille, à partir de 0.
+  position     Int
+  retired      Boolean            @default(false)
+  /// Le guide des mesures : `[{ name: { fr, … }, minMm, maxMm }]`, entiers en millimètres.
+  measurements Json               @default("[]")
+
+  @@unique([sizeChartId, code])
+  @@map("size")
+  @@schema("folie_shop")
+}
+
+/// Une **couleur** du catalogue : son nom traduisible et sa pastille.
+model FolieShopColour {
+  id      String                   @id
+  /// `{ fr, en?, it? }`
+  name    Json
+  /// Le nom français réduit (minuscules, sans accents ni espaces doublés) ;
+  /// `null` pour une couleur supprimée, dont le nom redevient libre. L'unicité
+  /// tient la course entre deux saisies : deux `NULL` ne se gênent pas.
+  nameKey String?                  @unique @map("name_key")
+  /// `#RRGGBB`, en majuscules.
+  hex     String
+  status  FolieShopReferenceStatus @default(active)
+
+  @@map("colour")
+  @@schema("folie_shop")
+}

@@ -1,0 +1,75 @@
+import { Module } from "@nestjs/common";
+
+import { ArchiveColourHandler } from "./reference/colour/application/archive-colour.js";
+import { ChangeColourHexHandler } from "./reference/colour/application/change-colour-hex.js";
+import { DeclareColourHandler } from "./reference/colour/application/declare-colour.js";
+import { DeleteColourHandler } from "./reference/colour/application/delete-colour.js";
+import { GetColourHandler } from "./reference/colour/application/get-colour.js";
+import { ListColoursHandler } from "./reference/colour/application/list-colours.js";
+import { RenameColourHandler } from "./reference/colour/application/rename-colour.js";
+import { RestoreColourHandler } from "./reference/colour/application/restore-colour.js";
+import { ColourNameHolders } from "./reference/colour/domain/ports/colour-name-holders.js";
+import { ColourReader } from "./reference/colour/domain/ports/colour.reader.js";
+import { ColourRepository } from "./reference/colour/domain/ports/colour.repository.js";
+import { AdminColoursController } from "./reference/colour/http/admin-colours.controller.js";
+import { PrismaColourNameHolders } from "./reference/colour/infrastructure/prisma-colour-name-holders.js";
+import { PrismaColourReader } from "./reference/colour/infrastructure/prisma-colour.reader.js";
+import { PrismaColourRepository } from "./reference/colour/infrastructure/prisma-colour.repository.js";
+import { AddSizeHandler } from "./reference/size-chart/application/add-size.js";
+import { ArchiveSizeChartHandler } from "./reference/size-chart/application/archive-size-chart.js";
+import { DeclareSizeChartHandler } from "./reference/size-chart/application/declare-size-chart.js";
+import { DeleteSizeChartHandler } from "./reference/size-chart/application/delete-size-chart.js";
+import { GetSizeChartHandler } from "./reference/size-chart/application/get-size-chart.js";
+import { ListSizeChartsHandler } from "./reference/size-chart/application/list-size-charts.js";
+import { RenameSizeChartHandler } from "./reference/size-chart/application/rename-size-chart.js";
+import { ReorderSizesHandler } from "./reference/size-chart/application/reorder-sizes.js";
+import { RestoreSizeChartHandler } from "./reference/size-chart/application/restore-size-chart.js";
+import { RestoreSizeHandler } from "./reference/size-chart/application/restore-size.js";
+import { RetireSizeHandler } from "./reference/size-chart/application/retire-size.js";
+import { SetSizeMeasurementsHandler } from "./reference/size-chart/application/set-size-measurements.js";
+import { SizeChartReader } from "./reference/size-chart/domain/ports/size-chart.reader.js";
+import { SizeChartRepository } from "./reference/size-chart/domain/ports/size-chart.repository.js";
+import { AdminSizeChartsController } from "./reference/size-chart/http/admin-size-charts.controller.js";
+import { AdminSizesController } from "./reference/size-chart/http/admin-sizes.controller.js";
+import { PrismaSizeChartReader } from "./reference/size-chart/infrastructure/prisma-size-chart.reader.js";
+import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure/prisma-size-chart.repository.js";
+
+/**
+ * **Le catalogue de la Folie Shop** — pour l'instant son référentiel : les
+ * grilles de tailles et les couleurs (`plan-catalogue.md`, § 4, lot C2).
+ * Les contextes suivants (catégorie, produit…) s'ajoutent ici.
+ *
+ * Aucun port n'en sort : ce que le catalogue publie aux autres passera par
+ * `catalogue/channels/` (lot C8).
+ */
+@Module({
+  controllers: [AdminSizeChartsController, AdminSizesController, AdminColoursController],
+  providers: [
+    { provide: SizeChartRepository, useClass: PrismaSizeChartRepository },
+    { provide: SizeChartReader, useClass: PrismaSizeChartReader },
+    { provide: ColourRepository, useClass: PrismaColourRepository },
+    { provide: ColourReader, useClass: PrismaColourReader },
+    { provide: ColourNameHolders, useClass: PrismaColourNameHolders },
+    DeclareSizeChartHandler,
+    RenameSizeChartHandler,
+    AddSizeHandler,
+    ReorderSizesHandler,
+    RetireSizeHandler,
+    RestoreSizeHandler,
+    SetSizeMeasurementsHandler,
+    ArchiveSizeChartHandler,
+    RestoreSizeChartHandler,
+    DeleteSizeChartHandler,
+    ListSizeChartsHandler,
+    GetSizeChartHandler,
+    DeclareColourHandler,
+    RenameColourHandler,
+    ChangeColourHexHandler,
+    ArchiveColourHandler,
+    RestoreColourHandler,
+    DeleteColourHandler,
+    ListColoursHandler,
+    GetColourHandler,
+  ],
+})
+export class FolieShopCatalogueModule {}

@@ -23,6 +23,7 @@ export const MODULE_LABELS: Readonly<Record<ActivityModule, string>> = {
   production: 'Production',
   comptabilite: 'Comptabilité',
   mediatheque: 'Médiathèque',
+  folie_shop: 'Folie Shop',
 };
 
 /** Les clés que la ligne affiche hors de la phrase : le client d'une commande. */

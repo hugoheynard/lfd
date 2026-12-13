@@ -24,6 +24,10 @@ import { z } from "zod";
  * donc à qui gère le catalogue des faits d'un fonds qu'il ne gère pas. Même
  * ordre de déploiement que `comptabilite` : l'API d'abord.
  *
+ * `folie_shop` — la seconde application, textile et goodies
+ * (`documentation/folie-shop/plan-catalogue.md`, § 6.1) : ses faits portent le
+ * préfixe `folie_shop_`. Même ordre de déploiement que `mediatheque`.
+ *
  * `comptabilite` — notre entité émettrice et les mandats SEPA (Hugo,
  * 2026-09-19) : le travail de la comptabilité, pas un compte client. Même
  * déploiement que `production` : le back-office déjà servi masque la pastille
@@ -40,6 +44,7 @@ export const activityModuleSchema = z.enum([
   "production",
   "comptabilite",
   "mediatheque",
+  "folie_shop",
 ]);
 export type ActivityModule = z.infer<typeof activityModuleSchema>;
 

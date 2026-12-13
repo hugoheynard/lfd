@@ -9,6 +9,7 @@ import { COUNTER_SCENARIOS } from "./counter-scenarios.js";
 import { DELIVERED_CORRECTION_SCENARIOS } from "./delivered-correction-scenarios.js";
 import { DELIVERED_SUPPLEMENT_SCENARIOS } from "./delivered-supplement-scenarios.js";
 import { EVENTS_SCENARIOS } from "./events-scenarios.js";
+import { FOLIE_SHOP_SCENARIOS } from "./folie-shop-scenarios.js";
 import { DOCUMENTS_SCENARIOS } from "./documents-scenarios.js";
 import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
 import { IDENTITY_SCENARIOS } from "./identity-scenarios.js";
@@ -56,6 +57,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...SUBSTITUTION_SCENARIOS,
   ...DOCUMENTS_SCENARIOS,
   ...EVENTS_SCENARIOS,
+  ...FOLIE_SHOP_SCENARIOS,
   ...GROWTH_SCENARIOS,
   ...OPS_SCENARIOS,
   ...PACKING_SCENARIOS,

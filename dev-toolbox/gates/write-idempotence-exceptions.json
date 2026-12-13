@@ -384,6 +384,18 @@
       "effects": ["network"],
       "reason": "le réseau est une LECTURE de l'annuaire public (EstablishmentDirectory.resolveNaf, un GET) : rien n'est créé chez un tiers. Appelée par la machine (RecomputeGuard), elle ne reprend que les sociétés au code NAF vide ; rejouée, elle ne retrouve plus celles qu'elle a remplies",
       "verified": "2026-12-11"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-shop/catalogue/reference/colour/http/admin-colours.controller.ts#declare",
+      "effects": ["creates"],
+      "reason": "un nom par couleur non supprimée : colour_name_key_key (folie_shop.colour.name_key, dérivé par l'agrégat) ; rejouée, la déclaration bute sur la couleur créée (ColourNameTakenError, 409) avant toute écriture, et la base tranche une course",
+      "verified": "2026-12-13"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-shop/catalogue/reference/size-chart/http/admin-sizes.controller.ts#add",
+      "effects": ["creates"],
+      "reason": "un code par grille : size_size_chart_id_code_key (folie_shop.size), et SizeChart.addSize refuse un code présent même retiré ; rejouée, la requête bute sur son propre code (409) sans rien écrire",
+      "verified": "2026-12-13"
     }
   ]
 }
