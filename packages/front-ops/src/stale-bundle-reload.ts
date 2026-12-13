@@ -9,6 +9,7 @@ import {
   shouldReload,
   type ReloadGuardStore,
 } from "./stale-bundle.js";
+import { failedChunkUrlOf, StaleChunkPurge } from "./stale-chunk-purge.js";
 
 /**
  * **Un onglet resté sur une version retirée se recharge une fois, tout seul.**
@@ -26,6 +27,10 @@ import {
  * une navigation qui ne touche pas l'adresse (`reloadTargetOf`) : on recharge
  * alors ce que montre la barre. La garde anti-boucle est par adresse : au
  * second échec sur la même adresse, l'erreur suit son cours normal.
+ *
+ * Avant de recharger, l'arbre d'imports du morceau fautif est réécrit en cache
+ * (`stale-chunk-purge.ts`) : sans cela, le rechargement relirait le HTML
+ * qu'un déploiement en cours a laissé sous le nom du `.js`.
  */
 export function provideStaleBundleReload(): EnvironmentProviders {
   return provideEnvironmentInitializer(() => {
@@ -37,20 +42,24 @@ export function provideStaleBundleReload(): EnvironmentProviders {
     const skippedLocation = trackSkipLocationChange(router);
     router.events.subscribe((event) => {
       if (event instanceof NavigationError && isStaleBundleError(event.error)) {
-        reload(reloadTargetOf(event.url, skippedLocation(event.id), shownUrl()));
+        void reload(reloadTargetOf(event.url, skippedLocation(event.id), shownUrl()), event.error);
       }
     });
     window.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => {
       if (isStaleBundleError(event.reason)) {
-        reload(shownUrl());
+        void reload(shownUrl(), event.reason);
       }
     });
   });
 }
 
-function reload(target: string): void {
+async function reload(target: string, error: unknown): Promise<void> {
   if (!shouldReload(sessionStorageOrNull(), Date.now(), target)) {
     return;
+  }
+  const failed = failedChunkUrlOf(error);
+  if (failed !== null) {
+    await new StaleChunkPurge((url, init) => window.fetch(url, init)).purge(failed);
   }
   // `assign` de l'adresse affichée, à une ancre près, ne recharge rien.
   if (target === shownUrl()) {
