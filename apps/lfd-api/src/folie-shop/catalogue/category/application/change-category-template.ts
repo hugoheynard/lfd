@@ -16,8 +16,10 @@ export class ChangeCategoryTemplateCommand {
 
 /**
  * Change le gabarit de la catégorie. Rien n'est dépublié : le gabarit
- * s'applique à la prochaine publication (`plan-catalogue.md`, § 5.3). Le même
- * gabarit renvoyé ne s'écrit pas.
+ * s'applique à la prochaine publication (`plan-catalogue.md`, § 5.3). Un
+ * produit en ligne reste modifiable : la garde de publication ne refuse que
+ * ce qu'un geste casse, jamais un manque que le nouveau gabarit fait
+ * apparaître (`brokenGaps`). Le même gabarit renvoyé ne s'écrit pas.
  */
 @CommandHandler(ChangeCategoryTemplateCommand)
 export class ChangeCategoryTemplateHandler implements ICommandHandler<

@@ -51,6 +51,7 @@ async function draft(
     world.ids,
     world.clock,
     world.intents,
+    world.slugs,
   ).execute(
     new DraftProductCommand({ name: { fr: "T-shirt Folie" }, categoryId, axes }, STAFF, key),
   );
@@ -63,6 +64,7 @@ async function declareTeeAxes(world: ProductWorld, id: string): Promise<void> {
     world.journal,
     world.uow,
     world.ids,
+    world.publication,
   ).execute(
     new DeclareProductAxesCommand(id, {
       sizeChartId: "chart-adult",
@@ -85,6 +87,7 @@ function generate(
     world.uow,
     world.ids,
     world.clock,
+    world.publication,
   ).execute(
     new GenerateVariantsCommand(id, {
       sizeIds: sizeIds("S", "M"),
@@ -190,6 +193,7 @@ describe("Gestes du produit : la catégorie sous le verrou de l'arbre", () => {
       world.lock,
       world.journal,
       world.uow,
+      world.publication,
     ).execute(new MoveProductCommand(id, "cat-mugs"));
 
     expect(world.calls).toEqual([
@@ -205,9 +209,12 @@ describe("Gestes du produit : la catégorie sous le verrou de l'arbre", () => {
   it("restaurer lit la catégorie sous le verrou et refuse si elle est archivée", async () => {
     const world = productWorld();
     const id = await draft(world);
-    await new ArchiveProductHandler(world.products, world.journal, world.uow).execute(
-      new ArchiveProductCommand(id),
-    );
+    await new ArchiveProductHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
+    ).execute(new ArchiveProductCommand(id));
     world.categories.rows.set("cat-tees", { id: "cat-tees", name: "T-shirts", status: "archived" });
     world.calls.length = 0;
     const restore = new RestoreProductHandler(
@@ -216,6 +223,7 @@ describe("Gestes du produit : la catégorie sous le verrou de l'arbre", () => {
       world.lock,
       world.journal,
       world.uow,
+      world.publication,
     );
 
     await expect(restore.execute(new RestoreProductCommand(id))).rejects.toThrow(
@@ -227,10 +235,18 @@ describe("Gestes du produit : la catégorie sous le verrou de l'arbre", () => {
   it("supprimer depuis l'archive journalise la racine ; rejoué, 404", async () => {
     const world = productWorld();
     const id = await draft(world);
-    await new ArchiveProductHandler(world.products, world.journal, world.uow).execute(
-      new ArchiveProductCommand(id),
+    await new ArchiveProductHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
+    ).execute(new ArchiveProductCommand(id));
+    const remove = new DeleteProductHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
     );
-    const remove = new DeleteProductHandler(world.products, world.journal, world.uow);
 
     await remove.execute(new DeleteProductCommand(id));
 
@@ -287,6 +303,7 @@ describe("Génération et prix", () => {
       world.journal,
       world.uow,
       world.clock,
+      world.publication,
     );
     world.journal.facts.length = 0;
 
@@ -313,9 +330,12 @@ describe("Génération et prix", () => {
     const formatId = world.products.rows.get(id)?.formats[0]?.id ?? "";
     const [first] = await generate(world, id, ["Noir"], [formatId]);
 
-    await new SetDefaultVariantHandler(world.products, world.journal, world.uow).execute(
-      new SetDefaultVariantCommand(id, first ?? ""),
-    );
+    await new SetDefaultVariantHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
+    ).execute(new SetDefaultVariantCommand(id, first ?? ""));
 
     const row = world.products.rows.get(id);
     expect(row?.defaultVariantId).toBe(first);

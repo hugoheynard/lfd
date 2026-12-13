@@ -17,12 +17,15 @@ import type {
 } from "../domain/ports/product-categories.js";
 import type { ProductRepository } from "../domain/ports/product.repository.js";
 import { PRODUCT_SUBJECT, VARIANT_SUBJECT } from "../domain/product-facts.js";
+import type { PublicationCheck } from "./publication-support.js";
 
 /** Les ports qu'un geste du produit traverse pour écrire. */
 export interface ProductWriting {
   readonly products: ProductRepository;
   readonly journal: Journal;
   readonly uow: UnitOfWork;
+  /** La règle de publication, qui garde un produit en ligne. */
+  readonly publication: PublicationCheck;
 }
 
 /** Le produit, ou 404 — un produit supprimé n'existe plus pour aucun geste. */
@@ -59,6 +62,13 @@ export async function requireCategory(
  * `work` mute l'agrégat et rend les faits à écrire ; aucun fait, rien
  * d'écrit. Sinon le produit s'enregistre, puis les faits, dans la même
  * transaction : une panne du journal annule le geste (§ 6.1).
+ *
+ * **Un produit en ligne se modifie sous la règle de publication** (§ 5.6) :
+ * c'est ici, le chemin de tous les gestes, que ses manques sont relevés
+ * avant `work` et que l'agrégat refuse ensuite ce que le geste a cassé
+ * (`publication.assertKept`). Un geste neuf n'a rien à faire pour en
+ * profiter ; un geste qui écrirait le produit sans passer par ici y
+ * échapperait.
  */
 export function changeProduct<T>(
   writing: ProductWriting,
@@ -67,8 +77,12 @@ export function changeProduct<T>(
 ): Promise<T> {
   return writing.uow.run(async () => {
     const product = await requireProduct(writing.products, id);
+    const before = await writing.publication.gapsIfPublished(product);
     const change = await work(product);
     if (change.facts.length > 0) {
+      if (before !== null) {
+        product.publication.assertKept(before, await writing.publication.factsFor(product));
+      }
       await writing.products.save(product);
       await writing.journal.appendAll(change.facts);
     }

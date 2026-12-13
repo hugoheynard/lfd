@@ -4,6 +4,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { changed, changeProduct, productFact } from "../application/product-support.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 import { ProductionReference } from "../domain/value-objects/references.js";
 
@@ -29,13 +30,19 @@ export class SetProductionReferenceHandler implements ICommandHandler<
     private readonly products: ProductRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   async execute(command: SetProductionReferenceCommand): Promise<void> {
     const input = command.reference;
     const reference =
       input === null ? null : ProductionReference.of(input.reference, input.workshop);
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     await changeProduct(writing, command.productId, (product) => {
       if (!product.presentation.setProductionReference(reference)) {
         return changed([]);

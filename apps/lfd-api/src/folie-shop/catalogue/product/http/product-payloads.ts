@@ -9,7 +9,7 @@ import { localizedInputSchema } from "../../shared/http/reference-payloads.js";
  * domaine, dans ses mots.
  */
 
-/** L'onglet de la liste (brouillons par défaut, ou archivés), et une catégorie si on la choisit. */
+/** L'onglet de la liste (brouillons par défaut, en ligne, ou archivés), et une catégorie si on la choisit. */
 export const listProductsQuerySchema = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   categoryId: z.string().min(1).optional(),
@@ -26,11 +26,15 @@ export const declareProductAxesSchema = z.strictObject({
 });
 export type DeclareProductAxesBody = z.infer<typeof declareProductAxesSchema>;
 
-/** `axes` absents : un produit sans axe, qui naît avec sa déclinaison unique. */
+/**
+ * `axes` absents : un produit sans axe, qui naît avec sa déclinaison unique.
+ * `slug` absent : l'adresse se donnera plus tard, avant la publication.
+ */
 export const draftProductSchema = z.strictObject({
   name: localizedInputSchema,
   categoryId: z.string().min(1),
   axes: declareProductAxesSchema.optional(),
+  slug: z.string().optional(),
 });
 export type DraftProductBody = z.infer<typeof draftProductSchema>;
 

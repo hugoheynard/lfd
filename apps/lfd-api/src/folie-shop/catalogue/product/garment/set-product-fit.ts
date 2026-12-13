@@ -6,6 +6,7 @@ import { changed, changeProduct, productFact } from "../application/product-supp
 import type { ModelWearingInput } from "../domain/entities/product-presentation.js";
 import { ProductAxisSources } from "../domain/ports/product-axis-sources.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 import { fitOf, FITS } from "../domain/value-objects/fit.js";
 
@@ -34,11 +35,17 @@ export class SetProductFitHandler implements ICommandHandler<SetProductFitComman
     private readonly sources: ProductAxisSources,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   async execute(command: SetProductFitCommand): Promise<void> {
     const fit = command.fit === null ? null : fitOf(command.fit);
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     await changeProduct(writing, command.productId, async (product) => {
       const chartId = product.axes.sizeChartId;
       const chart =

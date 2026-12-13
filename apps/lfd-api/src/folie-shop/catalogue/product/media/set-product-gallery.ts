@@ -6,6 +6,7 @@ import { assertImagesKnown } from "../application/media-support.js";
 import { changed, changeProduct, productFact } from "../application/product-support.js";
 import { ProductImageLibrary } from "../domain/ports/product-image-library.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 
 export class SetProductGalleryCommand {
@@ -29,11 +30,17 @@ export class SetProductGalleryHandler implements ICommandHandler<SetProductGalle
     private readonly library: ProductImageLibrary,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   async execute(command: SetProductGalleryCommand): Promise<void> {
     await assertImagesKnown(this.library, command.images);
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     await changeProduct(writing, command.productId, (product) => {
       if (!product.presentation.setGallery(command.images)) {
         return changed([]);

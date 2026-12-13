@@ -147,10 +147,10 @@ describe("Product — nom et catégorie", () => {
   it("change de catégorie, rend false pour la même, refuse une archivée", () => {
     const product = draft();
 
-    expect(product.moveToCategory(TEES)).toBe(false);
-    expect(product.moveToCategory(OTHER)).toBe(true);
+    expect(product.placement.moveTo(TEES)).toBe(false);
+    expect(product.placement.moveTo(OTHER)).toBe(true);
     expect(product.categoryId).toBe("cat-mugs");
-    expect(() => product.moveToCategory({ ...ARCHIVED_CATEGORY, id: "cat-old" })).toThrow(
+    expect(() => product.placement.moveTo({ ...ARCHIVED_CATEGORY, id: "cat-old" })).toThrow(
       ProductCategoryNotActiveError,
     );
   });
@@ -297,7 +297,7 @@ describe("Product — archiver, restaurer, supprimer", () => {
     expect(product.archive()).toBe(false);
     expect(() => product.rename({ fr: "Autre" })).toThrow(ProductArchivedError);
     expect(() => product.changePrice("v-default", 100, AT)).toThrow(ProductArchivedError);
-    expect(() => product.moveToCategory(OTHER)).toThrow(ProductArchivedError);
+    expect(() => product.placement.moveTo(OTHER)).toThrow(ProductArchivedError);
     expect(product.restore(TEES)).toBe(true);
     expect(product.status).toBe("draft");
   });

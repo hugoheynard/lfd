@@ -62,8 +62,19 @@ export interface MediaView {
   readonly colours: readonly { readonly colourId: string; readonly images: readonly string[] }[];
 }
 
+/** L'adresse de la page et ses textes pour les moteurs de recherche ; `null` : non donnés. */
+export interface AddressView {
+  readonly slug: string | null;
+  /** Les anciennes adresses, qui redirigent vers la courante tant que le produit est en ligne. */
+  readonly formerSlugs: readonly string[];
+  readonly seo: {
+    readonly title: LocalizedText | null;
+    readonly description: LocalizedText | null;
+  };
+}
+
 /** Un produit tel que l'écran d'administration le lit : ses axes et ses déclinaisons. */
-export interface ProductView {
+export interface ProductView extends AddressView {
   readonly id: string;
   readonly code: string;
   readonly name: LocalizedText;

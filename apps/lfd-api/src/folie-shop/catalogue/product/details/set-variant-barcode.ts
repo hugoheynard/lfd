@@ -11,6 +11,7 @@ import {
 import { GtinHolders } from "../domain/ports/gtin-holders.js";
 import { ProductAxisSources } from "../domain/ports/product-axis-sources.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { VARIANT_FACTS } from "../domain/product-facts.js";
 import { Gtin } from "../domain/value-objects/gtin.js";
 
@@ -37,11 +38,17 @@ export class SetVariantBarcodeHandler implements ICommandHandler<SetVariantBarco
     private readonly sources: ProductAxisSources,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   async execute(command: SetVariantBarcodeCommand): Promise<void> {
     const gtin = command.gtin === null ? null : Gtin.of(command.gtin);
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     await changeProduct(writing, command.productId, async (product) => {
       const holder = gtin === null ? null : await this.holders.holderOf(gtin);
       const revision = product.variantDetails().setBarcode(command.variantId, gtin, holder);

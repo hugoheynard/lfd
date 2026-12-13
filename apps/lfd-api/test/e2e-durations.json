@@ -323,6 +323,7 @@
   "test/folie-shop-product-details.e2e-spec.ts": 12400,
   "test/folie-shop-product-garment.e2e-spec.ts": 14000,
   "test/folie-shop-products.e2e-spec.ts": 12000,
+  "test/folie-shop-publication.e2e-spec.ts": 12000,
   "test/folie-shop-reference.e2e-spec.ts": 12708,
   "test/free-charge-links.e2e-spec.ts": 9000,
   "test/free-delivery-promotion.e2e-spec.ts": 5000,

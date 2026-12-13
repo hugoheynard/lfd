@@ -1,4 +1,5 @@
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
+import type { SeoText } from "../../../shared/domain/seo-text.js";
 import type { PriceChange } from "../services/lowest-price.js";
 import type { ProductionReference } from "../value-objects/references.js";
 import type { ProductFormat } from "./product-axes.js";
@@ -10,8 +11,8 @@ import type { Variant } from "./variant.js";
  * Où en est un produit (`plan-catalogue.md`, § 5.7) :
  *
  * - `draft` : en préparation, modifiable ;
- * - `published` : en ligne. Déclaré pour le lot C6 (publier, dépublier) ;
- *   aucun geste n'y mène encore, et la base porte déjà la valeur ;
+ * - `published` : en ligne, dans la boutique ; il y entre par la règle de
+ *   publication (§ 5.6) et reste modifiable sous elle ;
  * - `archived` : fin de vie, se consulte dans l'onglet « Archivés » et se
  *   restaure en brouillon ;
  * - `deleted` : sorti de tous les écrans, depuis l'archive seulement ; seul le
@@ -47,4 +48,9 @@ export interface ProductSnapshot {
   readonly fitting: Fitting;
   /** Galeries de couleurs retirées de l'axe comprises : elles restent rattachées (§ 5.8). */
   readonly galleries: ProductGalleries;
+  /** L'adresse courante ; `null` : pas encore donnée (exigée à la publication). */
+  readonly slug: string | null;
+  /** Les adresses portées avant la courante, qui redirigent vers elle. */
+  readonly formerSlugs: readonly string[];
+  readonly seo: SeoText;
 }

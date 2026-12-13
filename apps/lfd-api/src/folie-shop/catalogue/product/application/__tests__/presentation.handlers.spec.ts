@@ -57,7 +57,7 @@ function seeded() {
 }
 
 const garmentHandler = (world: ProductWorld) =>
-  new SetProductGarmentHandler(world.products, world.journal, world.uow);
+  new SetProductGarmentHandler(world.products, world.journal, world.uow, world.publication);
 
 describe("SetProductGarmentHandler", () => {
   it("écrit la fiche et journalise l'étiquette en clair, codes et libellés", async () => {
@@ -130,7 +130,13 @@ describe("SetProductGarmentHandler", () => {
 
 describe("SetProductFitHandler", () => {
   const handler = (world: ProductWorld) =>
-    new SetProductFitHandler(world.products, world.sources, world.journal, world.uow);
+    new SetProductFitHandler(
+      world.products,
+      world.sources,
+      world.journal,
+      world.uow,
+      world.publication,
+    );
 
   it("lit la grille du produit, pose la coupe et dit la taille du mannequin par son code", async () => {
     const world = seeded();
@@ -166,7 +172,13 @@ describe("SetProductFitHandler", () => {
 
 describe("SetProductGalleryHandler", () => {
   const handler = (world: ReturnType<typeof seeded>) =>
-    new SetProductGalleryHandler(world.products, world.library, world.journal, world.uow);
+    new SetProductGalleryHandler(
+      world.products,
+      world.library,
+      world.journal,
+      world.uow,
+      world.publication,
+    );
 
   it("vérifie à la médiathèque AVANT d'ouvrir le produit, puis journalise les images", async () => {
     const world = seeded();
@@ -206,6 +218,7 @@ describe("SetColourMediaHandler", () => {
       world.sources,
       world.journal,
       world.uow,
+      world.publication,
     );
 
   it("pose la galerie de la couleur et cite la couleur par son nom", async () => {

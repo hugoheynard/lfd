@@ -22,6 +22,13 @@ import { ProductCodeAvailability } from "../../domain/ports/product-code-availab
 import { ProductRepository } from "../../domain/ports/product.repository.js";
 import type { PriceChange } from "../../domain/services/lowest-price.js";
 import type { Gtin } from "../../domain/value-objects/gtin.js";
+import { ProductSlugHolders } from "../../domain/ports/product-slug-holders.js";
+import {
+  PublicationRequirements,
+  type CategoryRequirements,
+} from "../../domain/ports/publication-requirements.js";
+import type { ProductSlugHolder } from "../../domain/services/product-slug.js";
+import { PublicationCheck } from "../publication-support.js";
 
 /**
  * Dépôt en mémoire : il range l'instantané et rend un agrégat NEUF à chaque
@@ -140,6 +147,53 @@ export class RecordingTreeLock extends CategoryTreeLock {
   }
 }
 
+/** Le gabarit des catégories doublées : rien d'exigé par défaut, chaque test pose le sien. */
+export class InMemoryRequirements extends PublicationRequirements {
+  readonly rows = new Map<string, CategoryRequirements>();
+
+  constructor(private readonly categories: InMemoryProductCategories) {
+    super();
+  }
+
+  of(categoryId: string): Promise<CategoryRequirements | null> {
+    const placed = this.categories.rows.get(categoryId);
+    if (placed === undefined) {
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(
+      this.rows.get(categoryId) ?? {
+        id: placed.id,
+        name: placed.name,
+        requiredAxes: [],
+        requiresComposition: false,
+        defaultParcel: null,
+      },
+    );
+  }
+}
+
+/** Qui tient une adresse : cherché dans les produits rangés, supprimés compris, comme en base. */
+export class InMemorySlugHolders extends ProductSlugHolders {
+  constructor(private readonly products: InMemoryProducts) {
+    super();
+  }
+
+  holderOf(slug: string): Promise<ProductSlugHolder | null> {
+    for (const row of this.products.rows.values()) {
+      if (row.slug === slug || row.formerSlugs.includes(slug)) {
+        return Promise.resolve({
+          productId: row.id,
+          name: row.name.fr,
+          status: row.status,
+          currentSlug: row.slug,
+          current: row.slug === slug,
+        });
+      }
+    }
+    return Promise.resolve(null);
+  }
+}
+
 /** Un instant de repère, sans rapport avec l'horloge murale. */
 export const NOW = new Date(0);
 
@@ -147,11 +201,17 @@ export const NOW = new Date(0);
 export function productWorld(journalFailure: Error | null = null) {
   const calls: string[] = [];
   const products = new InMemoryProducts(calls);
+  const categories = new InMemoryProductCategories(calls);
+  const sources = new InMemoryAxisSources(calls);
+  const requirements = new InMemoryRequirements(categories);
   return {
     calls,
     products,
-    categories: new InMemoryProductCategories(calls),
-    sources: new InMemoryAxisSources(calls),
+    categories,
+    sources,
+    requirements,
+    publication: new PublicationCheck(requirements, sources),
+    slugs: new InMemorySlugHolders(products),
     codes: new InMemoryProductCodes(products),
     gtins: new InMemoryGtinHolders(products),
     lock: new RecordingTreeLock(calls),

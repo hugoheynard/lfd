@@ -148,9 +148,9 @@ model FolieShopCategorySlug {
 // Les produits et leurs déclinaisons (lot C4, § 5.4, § 5.7, § 5.10, § 9.3)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Où en est un produit. `published` est déclaré pour le lot C6 (publier,
-/// dépublier) : aucun geste n'y mène encore. Aucune ligne n'est détruite :
-/// `deleted` la sort de tous les écrans, seul le journal la garde.
+/// Où en est un produit : brouillon, en ligne (par la règle de publication),
+/// archivé, supprimé. Aucune ligne n'est détruite : `deleted` la sort de tous
+/// les écrans, seul le journal la garde.
 enum FolieShopProductStatus {
   draft
   published
@@ -246,6 +246,15 @@ model FolieShopProduct {
   modelSizeId      String?                  @map("model_size_id")
   modelSize        FolieShopSize?           @relation(fields: [modelSizeId], references: [id], onDelete: Restrict)
   modelHeightCm    Int?                     @map("model_height_cm")
+  /// L'adresse courante ; elle figure aussi dans `product_slug`, qui tient
+  /// l'unicité. `null` : pas encore donnée — un produit en ligne en a une
+  /// (`product_published_has_slug`).
+  slug             String?
+  /// `{ fr, en?, it? }`, ou `null` : la boutique prend le nom.
+  seoTitle         Json?                    @map("seo_title")
+  /// `{ fr, en?, it? }`, ou `null`.
+  seoDescription   Json?                    @map("seo_description")
+  slugs            FolieShopProductSlug[]
   media            FolieShopProductMedia[]
   variants         FolieShopVariant[]       @relation("FolieShopProductVariants")
   formats          FolieShopProductFormat[]
@@ -253,6 +262,20 @@ model FolieShopProduct {
 
   @@index([categoryId, status])
   @@map("product")
+  @@schema("folie_shop")
+}
+
+/// Chaque adresse qu'un produit a portée, la courante comprise (§ 5.9). Une
+/// ligne ne se supprime jamais, même quand le produit l'est : la clé primaire
+/// sur `slug` tient qu'une adresse n'est jamais reprise par un autre produit.
+/// L'espace est celui des produits, distinct de `category_slug`.
+model FolieShopProductSlug {
+  slug      String           @id
+  productId String           @map("product_id")
+  product   FolieShopProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@map("product_slug")
   @@schema("folie_shop")
 }
 

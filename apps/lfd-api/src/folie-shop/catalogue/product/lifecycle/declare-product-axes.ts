@@ -7,6 +7,7 @@ import { readAxesDeclaration, type AxesPayload } from "../application/axes-decla
 import { changed, changeProduct, productFact } from "../application/product-support.js";
 import { ProductAxisSources } from "../domain/ports/product-axis-sources.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 
 export class DeclareProductAxesCommand {
@@ -32,10 +33,16 @@ export class DeclareProductAxesHandler implements ICommandHandler<DeclareProduct
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,
+    private readonly publication: PublicationCheck,
   ) {}
 
   execute(command: DeclareProductAxesCommand): Promise<void> {
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     return changeProduct(writing, command.productId, async (product) => {
       const declaration = await readAxesDeclaration(
         this.sources,

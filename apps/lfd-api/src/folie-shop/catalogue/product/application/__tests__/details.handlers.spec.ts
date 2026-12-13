@@ -51,7 +51,13 @@ function seeded(): ProductWorld {
 }
 
 function packageHandler(world: ProductWorld) {
-  return new SetVariantPackageHandler(world.products, world.sources, world.journal, world.uow);
+  return new SetVariantPackageHandler(
+    world.products,
+    world.sources,
+    world.journal,
+    world.uow,
+    world.publication,
+  );
 }
 
 function barcodeHandler(world: ProductWorld) {
@@ -61,6 +67,7 @@ function barcodeHandler(world: ProductWorld) {
     world.sources,
     world.journal,
     world.uow,
+    world.publication,
   );
 }
 
@@ -106,6 +113,7 @@ describe("SetVariantPackagesHandler", () => {
       world.sources,
       world.journal,
       world.uow,
+      world.publication,
     );
 
     await expect(
@@ -178,6 +186,7 @@ describe("SetVariantSupplierReferenceHandler", () => {
       world.sources,
       world.journal,
       world.uow,
+      world.publication,
     );
 
     await handler.execute(
@@ -198,7 +207,12 @@ describe("SetVariantSupplierReferenceHandler", () => {
 describe("SetProductionReferenceHandler", () => {
   it("un fait de produit avec la catégorie ; la même renvoyée n'écrit rien ; 404 sur un inconnu", async () => {
     const world = seeded();
-    const handler = new SetProductionReferenceHandler(world.products, world.journal, world.uow);
+    const handler = new SetProductionReferenceHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
+    );
     const reference = { reference: "TS-01", workshop: "Atelier Nord" };
 
     await handler.execute(new SetProductionReferenceCommand("prod-1", reference));
@@ -227,13 +241,19 @@ describe("DeleteProductHandler — les codes-barres libérés", () => {
   it("le fait cite les SKU libérés ; le code se repose ensuite sur un autre produit", async () => {
     const world = seeded();
     await barcodeHandler(world).execute(new SetVariantBarcodeCommand("prod-1", "v-1", EAN));
-    await new ArchiveProductHandler(world.products, world.journal, world.uow).execute(
-      new ArchiveProductCommand("prod-1"),
-    );
+    await new ArchiveProductHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
+    ).execute(new ArchiveProductCommand("prod-1"));
 
-    await new DeleteProductHandler(world.products, world.journal, world.uow).execute(
-      new DeleteProductCommand("prod-1"),
-    );
+    await new DeleteProductHandler(
+      world.products,
+      world.journal,
+      world.uow,
+      world.publication,
+    ).execute(new DeleteProductCommand("prod-1"));
 
     const skus = world.products.rows.get("prod-1")?.variants.map((variant) => variant.sku);
     expect(world.journal.facts.at(-1)).toMatchObject({

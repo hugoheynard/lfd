@@ -8,6 +8,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { Product } from "../domain/entities/product.js";
 import type { ProductSnapshot } from "../domain/entities/product-snapshot.js";
 import { ProductWrittenElsewhereError } from "../domain/errors/product-errors.js";
+import { ProductSlugTakenError } from "../domain/errors/publication-errors.js";
 import { GtinTakenError } from "../domain/errors/detail-errors.js";
 import { CombinationTakenError } from "../domain/errors/variant-errors.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
@@ -48,8 +49,9 @@ const MUTABLE_KEYS = Object.keys(
  * de travail du geste, il fait attendre tout autre geste sur ce produit
  * jusqu'au `COMMIT`. `save` écrit le produit entier, sans jamais détruire une
  * ligne : la déclinaison par défaut après les déclinaisons (clés croisées),
- * seules les déclinaisons neuves ou changées partent en base, et l'historique
- * des prix reçoit les lignes du geste.
+ * seules les déclinaisons neuves ou changées partent en base, l'historique
+ * des prix reçoit les lignes du geste, et les adresses que le produit ne
+ * tenait pas encore s'AJOUTENT à `product_slug` (aucune n'est retirée).
  */
 @Injectable()
 export class PrismaProductRepository extends ProductRepository {
@@ -71,6 +73,7 @@ export class PrismaProductRepository extends ProductRepository {
     const snapshot = product.toPersistence();
     try {
       await this.saveProduct(snapshot);
+      await this.saveSlugs(snapshot);
       await this.saveFormats(snapshot);
       await this.saveColours(snapshot);
       await this.saveVariants(snapshot);
@@ -99,6 +102,36 @@ export class PrismaProductRepository extends ProductRepository {
       create: { id: snapshot.id, ...columns },
       update: columns,
     });
+  }
+
+  /**
+   * Sans `skipDuplicates` : une adresse prise entre-temps par un autre
+   * produit fait sauter la clé primaire, traduite en le refus du geste.
+   */
+  private async saveSlugs(snapshot: ProductSnapshot): Promise<void> {
+    const wanted = [...(snapshot.slug === null ? [] : [snapshot.slug]), ...snapshot.formerSlugs];
+    if (wanted.length === 0) {
+      return;
+    }
+    const held = await this.prisma.folieShopProductSlug.findMany({
+      where: { productId: snapshot.id },
+      select: { slug: true },
+    });
+    const known = new Set(held.map((row) => row.slug));
+    const fresh = wanted.filter((slug) => !known.has(slug));
+    if (fresh.length === 0) {
+      return;
+    }
+    try {
+      await this.prisma.folieShopProductSlug.createMany({
+        data: fresh.map((slug) => ({ slug, productId: snapshot.id })),
+      });
+    } catch (error: unknown) {
+      if (isUniqueViolation(error)) {
+        throw new ProductSlugTakenError(snapshot.slug ?? fresh.join(", "), null);
+      }
+      throw error;
+    }
   }
 
   private async saveFormats(snapshot: ProductSnapshot): Promise<void> {
@@ -182,7 +215,8 @@ export class PrismaProductRepository extends ProductRepository {
 /**
  * Une contrainte unique qui saute : une autre saisie a écrit entre la lecture
  * et l'écriture. La combinaison et le code-barres se disent comme le refus du
- * geste ; un SKU ou une racine pris, comme une modification concurrente.
+ * geste ; un SKU ou une racine pris, comme une modification concurrente
+ * (l'adresse a son propre refus, dans `saveSlugs`).
  */
 function uniqueRefusal(
   error: unknown,

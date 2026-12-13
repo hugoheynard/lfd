@@ -30,7 +30,19 @@ import { SetVariantBarcodeHandler } from "./product/details/set-variant-barcode.
 import { SetVariantPackageHandler } from "./product/details/set-variant-package.js";
 import { SetVariantPackagesHandler } from "./product/details/set-variant-packages.js";
 import { SetVariantSupplierReferenceHandler } from "./product/details/set-variant-supplier-reference.js";
+import { PublicationCheck } from "./product/application/publication-support.js";
 import { GtinHolders } from "./product/domain/ports/gtin-holders.js";
+import { ProductSlugHolders } from "./product/domain/ports/product-slug-holders.js";
+import { ProductSlugResolver } from "./product/domain/ports/product-slug-resolver.js";
+import { PublicationRequirements } from "./product/domain/ports/publication-requirements.js";
+import { PrismaProductSlugHolders } from "./product/infrastructure/prisma-product-slug-holders.js";
+import { PrismaProductSlugResolver } from "./product/infrastructure/prisma-product-slug-resolver.js";
+import { PrismaPublicationRequirements } from "./product/infrastructure/prisma-publication-requirements.js";
+import { GetPublicationGapsHandler } from "./product/publication/get-publication-gaps.js";
+import { PublishProductHandler } from "./product/publication/publish-product.js";
+import { UnpublishProductHandler } from "./product/publication/unpublish-product.js";
+import { ChangeProductSlugHandler } from "./product/seo/change-product-slug.js";
+import { SetProductSeoHandler } from "./product/seo/set-product-seo.js";
 import { ProductImageHolders } from "./product/domain/ports/product-image-holders.js";
 import { GetGarmentVocabularyHandler } from "./product/garment/get-garment-vocabulary.js";
 import { SetProductFitHandler } from "./product/garment/set-product-fit.js";
@@ -47,6 +59,7 @@ import { ProductCodeAvailability } from "./product/domain/ports/product-code-ava
 import { ProductReader } from "./product/domain/ports/product.reader.js";
 import { ProductRepository } from "./product/domain/ports/product.repository.js";
 import { VariantPriceHistoryReader } from "./product/domain/ports/variant-price-history.reader.js";
+import { AdminProductPublicationController } from "./product/http/admin-product-publication.controller.js";
 import { AdminProductVariantsController } from "./product/http/admin-product-variants.controller.js";
 import { AdminProductsController } from "./product/http/admin-products.controller.js";
 import { PrismaGtinHolders } from "./product/infrastructure/prisma-gtin-holders.js";
@@ -126,6 +139,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     AdminProductsController,
     AdminProductVariantsController,
     AdminProductPresentationController,
+    AdminProductPublicationController,
     AdminGarmentVocabularyController,
   ],
   providers: [
@@ -209,6 +223,15 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     SetColourMediaHandler,
     { provide: ProductImageHolders, useClass: PrismaProductImageHolders },
     ProductMediaCarriers,
+    { provide: PublicationRequirements, useClass: PrismaPublicationRequirements },
+    { provide: ProductSlugHolders, useClass: PrismaProductSlugHolders },
+    { provide: ProductSlugResolver, useClass: PrismaProductSlugResolver },
+    PublicationCheck,
+    ChangeProductSlugHandler,
+    SetProductSeoHandler,
+    PublishProductHandler,
+    UnpublishProductHandler,
+    GetPublicationGapsHandler,
   ],
   // Le seul fournisseur qui sort : ce que le catalogue répond à la médiathèque,
   // que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`).

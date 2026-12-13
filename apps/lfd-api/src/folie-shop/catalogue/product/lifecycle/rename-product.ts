@@ -5,6 +5,7 @@ import { Journal } from "../../../../platform/journal/journal.js";
 import type { LocalizedInput } from "../../shared/domain/localized-text.js";
 import { changed, changeProduct, productFact } from "../application/product-support.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 
 export class RenameProductCommand {
@@ -21,10 +22,16 @@ export class RenameProductHandler implements ICommandHandler<RenameProductComman
     private readonly products: ProductRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   execute(command: RenameProductCommand): Promise<void> {
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     return changeProduct(writing, command.productId, (product) => {
       const before = product.name.fr;
       if (!product.rename(command.name)) {

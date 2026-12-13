@@ -12,6 +12,7 @@ import {
 } from "../application/product-support.js";
 import { ProductAxisSources } from "../domain/ports/product-axis-sources.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { VARIANT_FACTS } from "../domain/product-facts.js";
 
 export interface AddVariantPayload {
@@ -44,10 +45,16 @@ export class AddVariantHandler implements ICommandHandler<AddVariantCommand, str
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly publication: PublicationCheck,
   ) {}
 
   execute(command: AddVariantCommand): Promise<string> {
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     const { sizeId, colourId, formatId, priceCents } = command.payload;
     return changeProduct(writing, command.productId, async (product) => {
       const facts = await axisFactsOf(this.sources, product, listOf(colourId));

@@ -5,6 +5,7 @@ import { Journal } from "../../../../platform/journal/journal.js";
 import { changed, changeProduct, productFact } from "../application/product-support.js";
 import type { GarmentSheet } from "../domain/entities/product-presentation.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 import { CareInstructions } from "../domain/value-objects/care-instructions.js";
 import { Composition, type CompositionLineInput } from "../domain/value-objects/composition.js";
@@ -37,6 +38,7 @@ export class SetProductGarmentHandler implements ICommandHandler<SetProductGarme
     private readonly products: ProductRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   async execute(command: SetProductGarmentCommand): Promise<void> {
@@ -45,7 +47,12 @@ export class SetProductGarmentHandler implements ICommandHandler<SetProductGarme
       care: CareInstructions.of(command.careInstructions),
       traceability: command.traceability === null ? null : Traceability.of(command.traceability),
     };
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     await changeProduct(writing, command.productId, (product) => {
       if (!product.presentation.setGarment(sheet)) {
         return changed([]);

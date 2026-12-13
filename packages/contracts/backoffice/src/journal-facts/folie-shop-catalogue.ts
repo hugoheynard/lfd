@@ -14,7 +14,7 @@ import {
 /**
  * **Le catalogue de la Folie Shop** — les grilles de tailles, les couleurs,
  * les catégories, les produits et leurs déclinaisons
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.4 et § 6). Écrits
+ * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.9 et § 6). Écrits
  * par les handlers de `folie-shop/catalogue/`, par `journal.append`, dans la
  * transaction du geste.
  *
@@ -169,6 +169,32 @@ export const FOLIE_SHOP_CATALOGUE_FACTS = {
     colourId: z.string().min(1),
     colour: z.string().min(1),
     images: z.array(z.string().min(1)),
+    count: count(),
+  }),
+  /** `from` : l'ancienne adresse, qui redirige désormais vers `to` ; `null` : la première donnée. */
+  "folie_shop_product.slug_changed": onProduct({
+    from: z.string().nullable(),
+    to: z.string().min(1),
+  }),
+  /** Le titre et la description pour les moteurs de recherche après le geste, en français ; `null` : non donnés. */
+  "folie_shop_product.seo_changed": onProduct({
+    seoTitle: z.string().nullable(),
+    seoDescription: z.string().nullable(),
+  }),
+  /**
+   * La mise en ligne : l'adresse de la page, le nom français de la catégorie,
+   * et les déclinaisons mises en vente (`count`, et leurs SKU).
+   */
+  "folie_shop_product.published": onProduct({
+    slug: z.string().min(1),
+    category: z.string().min(1),
+    count: count(),
+    skus: z.array(z.string().min(1)),
+  }),
+  /** La sortie de la boutique : l'adresse, la catégorie, les déclinaisons qui étaient en vente. */
+  "folie_shop_product.unpublished": onProduct({
+    slug: z.string().min(1),
+    category: z.string().min(1),
     count: count(),
   }),
   "folie_shop_product.archived": onProduct(),

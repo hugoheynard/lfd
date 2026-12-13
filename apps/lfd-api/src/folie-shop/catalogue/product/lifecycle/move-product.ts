@@ -12,6 +12,7 @@ import {
 } from "../application/product-support.js";
 import { ProductCategories } from "../domain/ports/product-categories.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 
 export class MoveProductCommand {
@@ -34,15 +35,21 @@ export class MoveProductHandler implements ICommandHandler<MoveProductCommand, v
     private readonly lock: CategoryTreeLock,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   execute(command: MoveProductCommand): Promise<void> {
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     return underCategoryLock(this.uow, this.lock, () =>
       changeProduct(writing, command.productId, async (product) => {
         const target = await requireCategory(this.categories, command.categoryId);
         const from = await requireCategory(this.categories, product.categoryId);
-        if (!product.moveToCategory(target)) {
+        if (!product.placement.moveTo(target)) {
           return changed([]);
         }
         return changed([

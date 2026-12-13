@@ -4,6 +4,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { changed, changeProduct, productFact } from "../application/product-support.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { PRODUCT_FACTS } from "../domain/product-facts.js";
 
 export class ArchiveProductCommand {
@@ -21,10 +22,16 @@ export class ArchiveProductHandler implements ICommandHandler<ArchiveProductComm
     private readonly products: ProductRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly publication: PublicationCheck,
   ) {}
 
   execute(command: ArchiveProductCommand): Promise<void> {
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     return changeProduct(writing, command.productId, (product) =>
       changed(product.archive() ? [productFact(product, PRODUCT_FACTS.archived)] : []),
     );

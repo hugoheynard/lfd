@@ -7,7 +7,7 @@ import { onSubject } from './referential-support';
 /**
  * **Le catalogue de la Folie Shop** — grilles de tailles, couleurs,
  * catégories, produits et déclinaisons
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.4). La phrase
+ * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.9). La phrase
  * nomme le geste et son sujet (une déclinaison par son SKU) ; le code de la
  * taille, l'avant et l'après, le prix passent au détail.
  */
@@ -63,6 +63,10 @@ export const FOLIE_SHOP_CATALOGUE_PHRASES = {
     "a changé les images d'une couleur de",
     PRODUCT,
   ),
+  'folie_shop_product.slug_changed': onSubject("a changé l'adresse de", PRODUCT),
+  'folie_shop_product.seo_changed': onSubject('a changé le référencement de', PRODUCT),
+  'folie_shop_product.published': onSubject('a mis en ligne', PRODUCT),
+  'folie_shop_product.unpublished': onSubject('a dépublié', PRODUCT),
   'folie_shop_product.archived': onSubject('a archivé', PRODUCT),
   'folie_shop_product.restored': onSubject('a restauré', PRODUCT),
   'folie_shop_product.deleted': onSubject('a supprimé', PRODUCT),

@@ -330,8 +330,19 @@ liste des manques, pas un booléen :
 - un slug.
 
 `product.publish()` refuse avec cette liste (`BusinessError`, 409, chaque
-manque nommé en clair). Un brouillon incomplet s'enregistre : la règle ne
-s'applique qu'au moment de publier.
+manque nommé en clair dans le message). Les manques en données structurées
+se lisent par `GET …/publication-gaps` : une erreur HTTP ne porte que des
+faits numériques (`PublicErrorFacts`), ici leur nombre. Un brouillon
+incomplet s'enregistre : la règle ne s'applique qu'au moment de publier. Une
+déclinaison active doit avoir une valeur pour **chaque axe déclaré**, exigé
+par le gabarit ou non.
+
+**Un produit en ligne reste modifiable, sans se casser.** Tout geste sur un
+produit publié relève ses manques avant et après : il refuse
+(`PublishedProductWouldBreakError`, 409) ce qui en ajoute un (la dernière
+image d'une couleur active retirée, la composition exigée effacée…). Il
+compare avant et après plutôt que d'exiger zéro manque : un gabarit de
+catégorie changé après la publication ne fige pas le produit (§ 5.3).
 
 ### 5.7 Dépublier, archiver, restaurer, supprimer
 
@@ -357,6 +368,11 @@ stateDiagram-v2
 | **Archiver**  | une fin de vie : le produit sort du catalogue courant, se consulte dans l'onglet « Archivés »                                                            | oui, par **restaurer**                                             | un produit en ligne : il se dépublie d'abord |
 | **Restaurer** | l'archivé revient en **brouillon**, jamais directement en ligne : gabarit, prix ou images ont pu changer, il repasse par la règle de publication (§ 5.6) | —                                                                  | un produit qui n'est pas archivé             |
 | **Supprimer** | il disparaît de tous les écrans du back-office ; seul le journal le garde (`product.deleted`, SKU et nom)                                                | pas depuis l'écran : par un geste d'entretien, à partir du journal | un produit qui n'est pas archivé             |
+
+**Archiver ou restaurer ce qui l'est déjà ne fait rien** (ni écriture, ni
+fait) : un geste rejoué n'est pas une erreur. Dépublier un produit qui n'est
+pas en ligne, ou supprimer hors de l'archive, sont en revanche refusés : ils
+désignent un autre état que celui qu'on voit.
 
 **Supprimer ne se fait que depuis l'archive.** C'est le seul garde-fou, comme
 au PIM : on ne supprime pas par erreur un produit vivant, et il n'y a pas de
@@ -575,7 +591,7 @@ par lot de SKU.
 | C3  | ✅ 2026-12-13 — `Category`, son gabarit et son colis par défaut                                                                                                                                                                                                                                                                                                 | `batisseur` |
 | C4  | ✅ 2026-12-13 — C4a `0681da81d` (produit, axes, grille, SKU, prix et historique), C4b (colis, GTIN, références ; supprimer un produit libère ses codes) — `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7 | `batisseur` |
 | C5  | ✅ 2026-12-13 — Fiche textile : composition (ordre normalisé par part décroissante), entretien, coupe et mannequin, traçabilité ; images générales et par couleur, par URL de médiathèque (`product_media`), porteur `folie_shop_product` de `media/channels/carriers/` ; la galerie d'une couleur retirée reste rattachée sans paraître                        | `batisseur` |
-| C6  | Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                                       | `batisseur` |
+| C6  | ✅ 2026-12-13 — Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                       | `batisseur` |
 | C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                                                       | `batisseur` |
 | C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                                  | `batisseur` |
 | C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                                                    | `pablo`     |
@@ -696,6 +712,13 @@ traçabilité (`recycledPercent`). « Biologique », et les labels qui le
 prouvent (GOTS, OEKO-TEX…), ne sont pas modélisés : une allégation affichée
 doit pouvoir se justifier, et la forme de cette preuve (certificat, numéro,
 date de validité) reste à décider avec Hugo avant qu'un produit l'affiche.
+
+### 9.7 Un prix de 0 € est-il publiable ?
+
+Aujourd'hui oui : la règle de publication ne refuse qu'une déclinaison **sans**
+prix, et 0 est un prix (un goodie offert). Une erreur de saisie passe donc
+aussi. À trancher par Hugo : garder 0 publiable, ou l'exiger strictement
+positif pour publier (un goodie offert passerait alors par une remise).
 
 ### 9.5 Les obligations du producteur textile
 

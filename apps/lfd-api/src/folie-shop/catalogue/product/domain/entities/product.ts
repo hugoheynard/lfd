@@ -8,6 +8,13 @@ import { SingleCombinationExpectedError } from "../errors/variant-errors.js";
 import type { ProductCategoryFacts } from "../ports/product-categories.js";
 import { combinationsOf } from "../services/axis-values.js";
 import type { DraftProductInput, VariantsRequest } from "./product-inputs.js";
+import {
+  addressOf,
+  addressSnapshot,
+  newAddress,
+  ProductAddress,
+  type AddressState,
+} from "./product-address.js";
 import { ProductAxes, type AxesDeclaration } from "./product-axes.js";
 import { assertCategoryActive, ProductLifecycle } from "./product-lifecycle.js";
 import type { ProductSnapshot, ProductStatus } from "./product-snapshot.js";
@@ -17,6 +24,8 @@ import {
   ProductPresentation,
   type PresentationState,
 } from "./product-presentation.js";
+import { ProductPlacement, type PlacementState } from "./product-placement.js";
+import { ProductPublication } from "./product-publication.js";
 import { ProductVariants } from "./product-variants.js";
 import type { Variant } from "./variant.js";
 import type { VariantPriceChanged } from "./variant-changes.js";
@@ -31,20 +40,22 @@ const NAME_FIELD = "nom du produit";
  * pas, retirer un axe porté est refusé.
  *
  * Il ne voit ni sa catégorie ni le référentiel : leur état lui est APPORTÉ
- * par des ports de lecture, et c'est lui qui décide. Un produit archivé
- * refuse toute modification sauf la restauration ; un supprimé n'existe plus
- * pour aucun geste (404). Aucune ligne n'est détruite.
+ * par des ports de lecture, et c'est lui qui décide. Un produit en ligne se
+ * modifie sous la règle de publication (`publication.assertKept`) ; un
+ * archivé refuse toute modification sauf la restauration ; un supprimé
+ * n'existe plus pour aucun geste (404). Aucune ligne n'est détruite.
  */
 export class Product {
   private constructor(
     readonly id: string,
     readonly code: string,
     private currentName: LocalizedText,
-    private currentCategoryId: string,
+    private readonly placementState: PlacementState,
     private readonly lifecycle: ProductLifecycle,
     private currentAxes: ProductAxes,
     private readonly variantSet: ProductVariants,
     private readonly presentationState: PresentationState,
+    private readonly addressState: AddressState,
   ) {}
 
   /**
@@ -55,6 +66,7 @@ export class Product {
    * publication (§ 5.6), pas au brouillon.
    *
    * @throws {InvalidLocalizedTextError} un nom sans français.
+   * @throws {InvalidSlugError} une adresse donnée hors de la forme ; elle est facultative.
    * @throws {ProductCategoryNotActiveError} une catégorie archivée ou supprimée.
    * @throws les refus de `declareAxes` pour les axes donnés.
    */
@@ -70,11 +82,12 @@ export class Product {
       input.id,
       input.code,
       name,
-      input.category.id,
+      { categoryId: input.category.id },
       new ProductLifecycle(input.id, "draft"),
       axes ?? ProductAxes.NONE,
       variants,
       emptyPresentation(),
+      newAddress(input.slug ?? null),
     );
   }
 
@@ -84,11 +97,12 @@ export class Product {
       snapshot.id,
       snapshot.code,
       snapshot.name,
-      snapshot.categoryId,
+      { categoryId: snapshot.categoryId },
       new ProductLifecycle(snapshot.id, snapshot.status),
       ProductAxes.rehydrate(snapshot.sizeChartId, snapshot.colourIds, snapshot.formats),
       new ProductVariants(snapshot.variants, snapshot.defaultVariantId),
       presentationOf(snapshot),
+      addressOf(snapshot),
     );
   }
 
@@ -96,7 +110,7 @@ export class Product {
     return this.currentName;
   }
   get categoryId(): string {
-    return this.currentCategoryId;
+    return this.placementState.categoryId;
   }
   get status(): ProductStatus {
     return this.lifecycle.status;
@@ -107,6 +121,18 @@ export class Product {
   /** Référence de modèle, fiche textile, coupe, galeries : le délégué, dont chaque geste vérifie l'état. */
   get presentation(): ProductPresentation {
     return new ProductPresentation(this.presentationState, this);
+  }
+  /** Sa catégorie : la ranger ailleurs. */
+  get placement(): ProductPlacement {
+    return new ProductPlacement(this.placementState, this);
+  }
+  /** L'adresse de sa page et ses textes pour les moteurs de recherche. */
+  get address(): ProductAddress {
+    return new ProductAddress(this.addressState, this);
+  }
+  /** La règle de publication, publier, dépublier. */
+  get publication(): ProductPublication {
+    return new ProductPublication(this, this.lifecycle);
   }
 
   /** Toutes ses déclinaisons, supprimées comprises. */
@@ -132,22 +158,6 @@ export class Product {
       return false;
     }
     this.currentName = next;
-    return true;
-  }
-
-  /**
-   * Range le produit dans une autre catégorie.
-   *
-   * @throws {ProductCategoryNotActiveError} une catégorie archivée ou supprimée.
-   * @returns `false` s'il y est déjà.
-   */
-  moveToCategory(category: ProductCategoryFacts): boolean {
-    this.assertEditable();
-    if (category.id === this.currentCategoryId) {
-      return false;
-    }
-    assertCategoryActive(category);
-    this.currentCategoryId = category.id;
     return true;
   }
 
@@ -210,19 +220,15 @@ export class Product {
 
   // Les gestes sur une déclinaison : le produit vérifie son propre état,
   // l'ensemble des déclinaisons tient ses règles (`ProductVariants`).
-
   setDefaultVariant(id: string): boolean {
     return this.editable().setDefault(id);
   }
-
   discontinueVariant(id: string): Variant | null {
     return this.editable().discontinue(id);
   }
-
   reactivateVariant(id: string): Variant | null {
     return this.editable().reactivate(id);
   }
-
   deleteVariant(id: string): Variant {
     return this.editable().delete(id);
   }
@@ -241,7 +247,7 @@ export class Product {
     return new VariantDetails(this.editable(), this.currentName.fr);
   }
 
-  /** @returns `false` s'il l'était déjà. */
+  /** @throws {ProductPublishedError} un produit en ligne se dépublie d'abord. @returns `false` s'il l'était déjà. */
   archive(): boolean {
     return this.lifecycle.archive(this.currentName.fr);
   }
@@ -268,7 +274,7 @@ export class Product {
       id: this.id,
       code: this.code,
       name: this.currentName,
-      categoryId: this.currentCategoryId,
+      categoryId: this.placementState.categoryId,
       status: this.lifecycle.status,
       sizeChartId: this.currentAxes.sizeChartId,
       colourIds: this.currentAxes.colourIds,
@@ -277,6 +283,7 @@ export class Product {
       defaultVariantId: this.variantSet.defaultId,
       priceChanges: this.variantSet.recordedPriceChanges,
       ...this.presentationState,
+      ...addressSnapshot(this.addressState),
     };
   }
 

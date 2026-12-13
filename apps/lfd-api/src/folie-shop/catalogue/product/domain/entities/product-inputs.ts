@@ -16,6 +16,8 @@ export interface DraftProductInput {
   /** L'identifiant de la déclinaison créée avec lui s'il n'a pas d'axe. */
   readonly defaultVariantId: string;
   readonly at: Date;
+  /** L'adresse de sa page ; facultative au brouillon, exigée à la publication. */
+  readonly slug?: string | null | undefined;
 }
 
 /** Une ou plusieurs déclinaisons à créer, axe par axe. */

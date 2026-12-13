@@ -3,6 +3,7 @@ import type {
   FolieShopProductColour as ProductColourRow,
   FolieShopProductFormat as ProductFormatRow,
   FolieShopProductMedia as ProductMediaRow,
+  FolieShopProductSlug as ProductSlugRow,
   FolieShopVariant as VariantRow,
 } from "../../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
@@ -17,6 +18,7 @@ import type { ParcelView, ProductView, VariantView } from "../domain/ports/produ
 import { effectiveParcel } from "../domain/services/effective-parcel.js";
 import { Gtin } from "../domain/value-objects/gtin.js";
 import { ProductionReference, SupplierReference } from "../domain/value-objects/references.js";
+import { addressColumns, addressOf, addressView } from "./address.mapper.js";
 import {
   fittingOf,
   fittingView,
@@ -32,6 +34,7 @@ export type ProductWithParts = ProductRow & {
   readonly formats: readonly ProductFormatRow[];
   readonly colours: readonly ProductColourRow[];
   readonly media: readonly ProductMediaRow[];
+  readonly slugs: readonly ProductSlugRow[];
 };
 
 /** Ce que l'adaptateur demande pour relire un produit entier. */
@@ -40,6 +43,7 @@ export const WITH_PARTS = {
   formats: true,
   colours: true,
   media: true,
+  slugs: { orderBy: { slug: "asc" } },
 } as const;
 
 /** Ligne → agrégat. */
@@ -94,6 +98,7 @@ export function toView(row: ProductWithParts, categoryParcel: ParcelColumns): Pr
         return images.length === 0 ? [] : [{ colourId, images }];
       }),
     },
+    ...addressView(snapshot),
   };
 }
 
@@ -182,6 +187,7 @@ function toSnapshot(row: ProductWithParts): ProductSnapshot {
     garment: garmentOf(row),
     fitting: fittingOf(row),
     galleries: galleriesOf(row.media),
+    ...addressOf(row, row.slugs),
   };
 }
 
@@ -237,6 +243,7 @@ export function productColumns(snapshot: ProductSnapshot) {
     productionReference: snapshot.productionReference?.reference ?? null,
     workshop: snapshot.productionReference?.workshop ?? null,
     ...presentationColumns(snapshot.garment, snapshot.fitting),
+    ...addressColumns(snapshot),
   };
 }
 

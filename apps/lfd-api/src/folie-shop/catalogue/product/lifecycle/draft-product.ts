@@ -20,8 +20,10 @@ import { Product } from "../domain/entities/product.js";
 import { ProductAxisSources } from "../domain/ports/product-axis-sources.js";
 import { ProductCategories } from "../domain/ports/product-categories.js";
 import { ProductCodeAvailability } from "../domain/ports/product-code-availability.js";
+import { ProductSlugHolders } from "../domain/ports/product-slug-holders.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
 import { PRODUCT_FACTS, VARIANT_FACTS } from "../domain/product-facts.js";
+import { assertProductSlugFree } from "../domain/services/product-slug.js";
 import { proposeProductCode } from "../domain/services/sku.js";
 
 export interface DraftProductPayload {
@@ -29,6 +31,8 @@ export interface DraftProductPayload {
   readonly categoryId: string;
   /** Les axes dès la création ; absents, un produit sans axe et sa déclinaison unique. */
   readonly axes?: AxesPayload | undefined;
+  /** L'adresse de sa page ; facultative au brouillon, exigée à la publication. */
+  readonly slug?: string | undefined;
 }
 
 export class DraftProductCommand {
@@ -48,6 +52,8 @@ export class DraftProductCommand {
  * ne peut pas être archivée avant que le produit y soit rangé. La racine des
  * SKU est cherchée libre avant l'écriture ; la base reste le dernier mot. Le
  * double clic est tenu par la clé d'intention, scellée dans la transaction.
+ * Une adresse donnée doit être libre parmi celles de tous les produits,
+ * anciennes et supprimés compris (§ 5.9).
  */
 @CommandHandler(DraftProductCommand)
 export class DraftProductHandler implements ICommandHandler<DraftProductCommand, string> {
@@ -62,6 +68,7 @@ export class DraftProductHandler implements ICommandHandler<DraftProductCommand,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly intents: OncePerIntent,
+    private readonly slugs: ProductSlugHolders,
   ) {}
 
   execute(command: DraftProductCommand): Promise<string> {
@@ -96,10 +103,18 @@ export class DraftProductHandler implements ICommandHandler<DraftProductCommand,
             : await readAxesDeclaration(this.sources, this.ids, payload.axes),
         defaultVariantId,
         at: this.clock.now(),
+        slug: payload.slug ?? null,
       });
+      const { slug } = product.address;
+      if (slug !== null) {
+        assertProductSlugFree(slug, await this.slugs.holderOf(slug), product.id);
+      }
       await this.products.save(product);
       await this.journal.appendAll([
         productFact(product, PRODUCT_FACTS.drafted, { code: product.code }),
+        ...(slug === null
+          ? []
+          : [productFact(product, PRODUCT_FACTS.slugChanged, { from: null, to: slug })]),
         ...product.variants.map((variant) =>
           variantFact(product, variant, NO_AXIS_LABELS, VARIANT_FACTS.added),
         ),

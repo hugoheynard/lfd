@@ -11,6 +11,7 @@ import {
 } from "../application/product-support.js";
 import { ProductAxisSources } from "../domain/ports/product-axis-sources.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { PublicationCheck } from "../application/publication-support.js";
 import { VARIANT_FACTS } from "../domain/product-facts.js";
 
 export class ChangeVariantPriceCommand {
@@ -34,10 +35,16 @@ export class ChangeVariantPriceHandler implements ICommandHandler<ChangeVariantP
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
+    private readonly publication: PublicationCheck,
   ) {}
 
   execute(command: ChangeVariantPriceCommand): Promise<void> {
-    const writing = { products: this.products, journal: this.journal, uow: this.uow };
+    const writing = {
+      products: this.products,
+      journal: this.journal,
+      uow: this.uow,
+      publication: this.publication,
+    };
     return changeProduct(writing, command.productId, async (product) => {
       const change = product.changePrice(command.variantId, command.priceCents, this.clock.now());
       if (change === null) {
