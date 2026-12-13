@@ -79,10 +79,17 @@ plan tient dès le premier lot ce qui rend ce départ facile :
 | Entité du domaine | sans préfixe                                            | `Product`, `Variant`, `SizeChart`          |
 | Route HTTP        | sous `/folie-shop`, admin compris                       | `/folie-shop/admin/products`               |
 
-**Le schéma est unique pour le bloc**, comme `pim` porte le catalogue, les
-révisions et les options du référentiel. Le stock, la commande et les comptes
-seront des sous-contextes du même bloc, chacun avec son dossier et ses
-agrégats, dans le même schéma. L'underscore suit `legal_entities` : un tiret
+**Le schéma est unique pour le bloc.** La règle du dépôt est un schéma par
+bloc, pas par sous-contexte : tout le commerce La Folie Coffee (comptes,
+commandes, tarifs) vit dans `public`, et `pim` porte le catalogue, les
+révisions et les options du référentiel. Si le café a plusieurs schémas, c'est
+qu'il a plusieurs **métiers** (fournil, colisage, tournées, retrait), chacun
+en bloc. La Folie Shop est plus simple : un seul métier, vendre et expédier
+des articles en stock. Le catalogue, le stock, la commande, l'expédition et
+les comptes sont des sous-contextes du même bloc, chacun avec son dossier et
+ses agrégats, dans le même schéma. Un sous-contexte ne sort en bloc à lui
+(avec son schéma) que le jour où un deuxième métier réel s'en sert, par
+exemple le café qui expédierait par transporteur. L'underscore suit `legal_entities` : un tiret
 imposerait des guillemets dans tout le SQL.
 
 **Le préfixe des modèles Prisma n'est pas un choix de style.** Il n'y a qu'un
@@ -298,7 +305,8 @@ renommeront pas.
   déclinaison ne porte que le prix public TTC.
 - **Les révisions et la publication programmée** : pas au départ ; le journal
   suffit. On copiera le mécanisme du PIM quand le besoin sera là.
-- **La commande, l'expédition, les comptes clients** : un plan chacun.
+- **La commande, l'expédition, les comptes clients** : un plan chacun, des
+  sous-contextes du bloc `folie-shop` (§ 3).
 
 ---
 
