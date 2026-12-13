@@ -100,7 +100,7 @@ Tout en production (`350d78c64`).
 
 ## 2. En cours
 
-- **Le catalogue de la Folie Shop** ([`folie-shop/plan-catalogue.md`](folie-shop/plan-catalogue.md)) : C1 et C2 bâtis le 2026-12-13 ; prochain lot C3, les catégories et leur gabarit.
+- **Le catalogue de la Folie Shop** ([`folie-shop/plan-catalogue.md`](folie-shop/plan-catalogue.md)) : C1 à C6 bâtis le 2026-12-13 (jusqu'à `a3932161f`) ; prochain lot C7, les collections. Question ouverte à Hugo : un prix de 0 € est-il publiable (§ 9.7) ?
 
 ## 3. Prêts à bâtir, sans décision à prendre
 
