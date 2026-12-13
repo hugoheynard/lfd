@@ -387,6 +387,34 @@ ouvrira l'encaissement ou la facture textile, lui, y passera.
 
 ---
 
+### 8.2 Ce que le café nous a appris
+
+Chaque règle ci-dessous a coûté au café une bascule, un incident ou une
+reprise. Sur le textile, elle coûte une ligne dans un lot. Celles qui ne
+concernent pas le catalogue sont rattachées au plan qui les portera.
+
+| Leçon du café                                                                                                                     | Ce que fait la Folie Shop                                                                                                                                              | Où            |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Le prix a été saisi HT, puis ancré au TTC (`ProductVariant.priceCents`, `pricing/centime-et-tva/architecture-prix-ancre-ttc.md`). | Prix public TTC en centimes dès la première colonne. Une seule arithmétique : panier, commande et facture lisent le même calcul.                                       | C4 ; commande |
+| Des contextes en « transaction script » ont dû passer en agrégats (§ 3.1).                                                        | Aucun CRUD : chaque contexte, référentiel compris, est un agrégat chargé, muté par une méthode métier, enregistré.                                                     | C2 à C6       |
+| Des frontières ont été franchies avant que les portes existent, deux fois en SQL (CLAUDE.md, § 1).                                | Les portes connaissent le bloc avant son premier fichier ; nommage `FolieShop*` et collision de routes en plus (§ 8.1).                                                | C1            |
+| Des métiers ont lu les tables d'un autre avant la règle « le propriétaire parle de ce qui est à lui ».                            | Lectures nommées et faits publiés dès le catalogue (§ 6), faits riches pour ne jamais relire les tables.                                                               | C6            |
+| Un abonné en mémoire laisse deux blocs en désaccord après un redémarrage (`durable-cross-block`).                                 | Boîte d'envoi et `@DurableHandler` dès le premier abonné (le stock sur `variant.added`).                                                                               | C6 ; stock    |
+| Une période « pré-release » où l'on cassait, puis une remise à blanc de la production (CLAUDE.md, § 0).                           | Les règles du § 0 dès le premier client réel ; aucun outil de remise à blanc, même pour le dev.                                                                        | toujours      |
+| `@lfd/contracts` a dû être découpé par audience après coup.                                                                       | Un paquet de contrats par audience dès le premier écran.                                                                                                               | C7            |
+| La boutique du café se déploie sous un budget de poids, et une valeur du baril de contrats y a fait entrer zod.                   | Un budget mesuré sur le bundle servi, dès la première version de la boutique textile.                                                                                  | boutique      |
+| L'accessibilité est arrivée en pré-audit sur une boutique déjà en ligne.                                                          | La porte axe sur chaque écran dès C7 ; fold-ng d'abord.                                                                                                                | C7 ; boutique |
+| La base est facturée à l'opération, et c'est l'écran qui multiplie les lectures.                                                  | Une fiche produit se sert en une lecture publiée (`PublishedProductReader`), jamais une par déclinaison ; le nombre de lectures par écran se compte avant de le bâtir. | C6, C7        |
+| E-mails de la finance partis trop tôt, IBAN à tenir hors des e-mails, adresses en rebond dur perdues.                             | Interrupteur auto/manuel sur chaque e-mail d'argent, manuel par défaut ; IBAN sur la facture seulement ; essai sur une adresse de test avant tout envoi réel.          | commande      |
+| De l'observabilité et du cache bâtis à la main.                                                                                   | Les outils standards d'abord (Sentry, OpenTelemetry, `lru-cache`).                                                                                                     | toujours      |
+| Des fixtures datées en dur sont passées au rouge d'elles-mêmes (CLAUDE.md, § 5).                                                  | Port `Clock` partout, fixtures relatives (`daysAgo`).                                                                                                                  | toujours      |
+
+**Ce que l'expérience du café ne couvre pas** : le stock (réservation au
+panier, deux paniers sur la dernière pièce), les retours et échanges, et
+l'expédition par transporteur. Le café n'a jamais eu ces problèmes. Ce sont
+les trois plans qui passeront par `vitruve` : ils touchent l'argent et des
+données vivantes.
+
 ## 9. Questions ouvertes
 
 ### 9.1 La TVA
