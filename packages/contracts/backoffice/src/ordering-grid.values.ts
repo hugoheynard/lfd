@@ -293,10 +293,9 @@ function shelfReasons(
         { kind: "shelf_online", effect: "conditions" },
       ];
     case "pro_commercial":
-      // Le « Retrait boutique sur stock » : toujours ouvert au réglage près.
-      return [pickup, { kind: "shelf_staff", effect: "conditions" }];
     case "pro_counter":
-      // Le Retrait immédiat : toujours ouvert, sur le stock reçu ou ⑧.
+      // La Commande sur stock du commercial et le Retrait immédiat : toujours
+      // ouverts, sur le stock reçu ou ⑧ (décidé par Hugo le 2026-12-13).
       return [pickup, { kind: "shelf_staff", effect: "conditions" }, ...withoutStock(inputs)];
   }
 }
@@ -392,7 +391,7 @@ function sameDayReasons(
   ];
 }
 
-/** ⑧ n'élargit que le Retrait immédiat ; un point non lu ne compte pas comme ouvert. */
+/** ⑧ élargit toute saisie de l'équipe sur la vitrine ; un point non lu ne compte pas comme ouvert. */
 function withoutStock(inputs: OrderingGridInputs): readonly OrderingGridReason[] {
   const points = pointsInScope(inputs);
   if (points === null) {

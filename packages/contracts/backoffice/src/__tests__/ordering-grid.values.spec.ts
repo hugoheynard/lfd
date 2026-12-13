@@ -205,7 +205,7 @@ describe("orderingGridOf — chaque réglage fermé tour à tour", () => {
     expect(closed.today_shelf.particular_online.state).toBe("closed");
   });
 
-  it("⑧ sur un point sur deux élargit le Retrait immédiat, et lui seul", () => {
+  it("⑧ sur un point sur deux élargit les saisies de l'équipe, pas le client en ligne", () => {
     const wide = grid({
       points: [
         { id: "centre", label: "Centre", immediateWithoutStock: true },
@@ -219,7 +219,10 @@ describe("orderingGridOf — chaque réglage fermé tour à tour", () => {
       open: 1,
       total: 2,
     });
-    expect(kinds(wide.today_shelf.pro_commercial.reasons)).not.toContain(
+    expect(kinds(wide.today_shelf.pro_commercial.reasons)).toContain(
+      "counter_without_stock:conditions",
+    );
+    expect(kinds(wide.today_shelf.pro_online.reasons)).not.toContain(
       "counter_without_stock:conditions",
     );
   });
