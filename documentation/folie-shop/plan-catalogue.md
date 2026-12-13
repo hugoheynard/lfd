@@ -1,0 +1,368 @@
+# Folie Shop — plan du catalogue textile et goodies
+
+> 📝 **Plan, 2026-12-13. Rien n'est bâti.** Il fait suite à
+> [`inventaire-des-blocs.md`](inventaire-des-blocs.md) et à ses quatre décisions
+> de Hugo (2026-12-12). Les choix de ce plan ont été tranchés avec Hugo le
+> 2026-12-13, sauf les deux questions ouvertes du § 9.
+
+## 1. En deux mots
+
+La Folie Shop vend du **textile** (t-shirts, sweats, bodies, casquettes) et des
+**goodies** (mugs, tote bags, café en sachet…). Son catalogue est **neuf** : il ne
+partage pas de code avec le référentiel de La Folie Coffee (`pim`), il peut en
+copier des idées.
+
+Il vit **dans la même API**, dans un dossier à lui, une partie de la base à lui
+et des adresses à lui. Il se branche sur les services communs (encaisser,
+facturer, envoyer des e-mails, gérer l'équipe, ranger les images) sans toucher à
+La Folie Coffee, et de façon à pouvoir un jour partir dans sa propre application.
+
+```mermaid
+flowchart LR
+  subgraph FS["Folie Shop (src/folie-shop)"]
+    REF["Tailles et couleurs"]
+    CAT["Catégories et gabarits"]
+    PROD["Produits et déclinaisons"]
+    CH["Ce que le catalogue publie"]
+    ST["Stock (plus tard)"]
+    CO["Commande (plus tard)"]
+  end
+  REF --> PROD
+  CAT --> PROD
+  PROD --> CH
+  CH --> ST
+  CH --> CO
+  PROD -- images --> MEDIA["Médiathèque"]
+  CO -- encaisser --> PAY["Encaissement"]
+  CO -- facturer --> INV["Facture"]
+```
+
+Un produit a des **déclinaisons** : un t-shirt en M / Noir est une déclinaison,
+avec son code (SKU), son prix TTC et son poids. Un mug n'en a qu'une. La
+**catégorie** dit ce qu'un produit doit avoir pour être mis en ligne : un textile
+exige une taille, une couleur et une composition ; un goodie n'exige rien.
+
+---
+
+## 2. Dans le monolithe, et extractible
+
+Une deuxième application dans le même processus est la forme normale d'un
+monolithe modulaire : les services qui ne savent pas ce qu'on vend (`payment`,
+`invoicing`, `legal-entities`, `mail`, `staff`, `media`) se consomment par
+appel de méthode, dans une transaction, sans réseau entre services à versionner
+et authentifier.
+
+Ce qu'on accepte en échange, c'est un **rayon d'impact commun** : un textile qui
+empêche le démarrage arrête aussi le café, une migration textile ratée bloque le
+déploiement du café, un pic de soldes occupe les mêmes conteneurs et la même
+base. Le jour où une équipe distincte, une charge très différente ou une
+exigence d'isolement de la société textile le demandera, le bloc partira. Ce
+plan tient dès le premier lot ce qui rend ce départ facile :
+
+| Tenu dès le lot 1                                                          | Ce que ça permet le jour du départ                      |
+| -------------------------------------------------------------------------- | ------------------------------------------------------- |
+| un dossier `src/folie-shop/`, une ligne de matrice                         | on sait exactement ce qui part                          |
+| un schéma Postgres `folie_shop`, aucune clé étrangère sortante ni entrante | on déplace un schéma, pas des morceaux de tables        |
+| des routes sous `/folie-shop`                                              | la passerelle redirige un préfixe vers un autre backend |
+| un module racine `FolieShopModule` qui monte tout                          | on le monte dans un autre `main.ts`                     |
+
+---
+
+## 3. Les noms
+
+| Niveau            | Règle                                                   | Exemple                                    |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------ |
+| Dossier           | un bloc `src/folie-shop/`, un sous-contexte par dossier | `src/folie-shop/catalogue/product/`        |
+| Schéma Postgres   | **un** schéma pour tout le bloc, `folie_shop`           | `folie_shop.product`, `folie_shop.variant` |
+| Table             | sans préfixe : le schéma le porte                       | `@@map("size_chart")`                      |
+| Modèle Prisma     | **préfixé** `FolieShop`                                 | `FolieShopProduct`, `FolieShopVariant`     |
+| Entité du domaine | sans préfixe                                            | `Product`, `Variant`, `SizeChart`          |
+| Route HTTP        | sous `/folie-shop`, admin compris                       | `/folie-shop/admin/products`               |
+
+**Le schéma est unique pour le bloc**, comme `pim` porte le catalogue, les
+révisions et les options du référentiel. Le stock, la commande et les comptes
+seront des sous-contextes du même bloc, chacun avec son dossier et ses
+agrégats, dans le même schéma. L'underscore suit `legal_entities` : un tiret
+imposerait des guillemets dans tout le SQL.
+
+**Le préfixe des modèles Prisma n'est pas un choix de style.** Il n'y a qu'un
+client Prisma pour toute la base, et ses noms de modèles et d'enums sont
+globaux quel que soit le schéma. `pim` déclare déjà `Product`
+(`prisma/schema/pim/product.prisma`) et `Category`
+(`prisma/schema/pim/categories.prisma`) : un second `model Product` ne compile
+pas. Le préfixe ne sort pas de `infrastructure/` (CLAUDE.md, § 3) : le domaine
+dit `Product`.
+
+**Le préfixe des routes protège d'une collision muette.** Le commerce est monté
+à plat : `admin/…` (355 contrôleurs), `shop/…` (21), `catalogue` (11), `me`
+(10), `orders` (6), comptés le 2026-12-13. Nest ne refuse pas deux routes
+identiques : la première enregistrée gagne, l'autre se tait. Le bloc monte son
+préfixe par `RouterModule`, comme `pim/pim.module.ts`. L'admin vit sous
+`/folie-shop/admin/…` : le préfixe dit l'application, `admin` dit l'audience.
+`/folie-shop/me` résout un client textile, jamais un client La Folie Coffee (le
+compte est distinct, décision 1 de l'inventaire). Côté passerelle, rien ne
+change tant que le bloc reste dans l'API : tout ce qui commence par `/api/lfd`
+y est transmis (`gateway/src/routes.ts`, `API_PREFIXES`).
+
+**La commande textile aura ses propres tables.** La commande du café (`public`)
+est construite autour du jour servi, du créneau et de l'heure limite ; la
+partager imposerait des colonnes à moitié vides, un discriminant d'application
+dans l'agrégat, et l'écriture d'une table de `lafoliecoffee` par un autre bloc
+(`prisma-model-ownership`). Ce qui est réellement commun passe déjà par les
+services : sujet opaque de `payment`, application émettrice de `invoicing`. Une
+vue « toutes les commandes du groupe » se bâtira sur les faits publiés.
+
+---
+
+## 4. Le découpage
+
+```
+src/folie-shop/
+├── folie-shop.module.ts        monte tout le bloc sous /folie-shop
+└── catalogue/
+    ├── reference/
+    │   ├── size-chart/         agrégat SizeChart
+    │   └── colour/             agrégat Colour
+    ├── category/               agrégat Category et son gabarit
+    ├── product/                agrégat Product, déclinaisons comprises
+    │   ├── lifecycle/          créer, renommer, classer, archiver
+    │   ├── variants/           ajouter, retirer, ordonner, prix, poids
+    │   ├── garment/            composition, entretien, origine
+    │   ├── media/              implémente media/channels/carriers/
+    │   └── publication/        publier, dépublier, « est-il publiable ? »
+    ├── journal/                qui a changé quoi
+    └── channels/               ce que le catalogue sait répondre, ses faits
+```
+
+Les quatre couches du § 3 dans chaque contexte (`domain/`, `application/`,
+`infrastructure/`, `http/`), le style **colocalisé** du PIM (un fichier par cas :
+la commande ou la requête et son handler), les tests dans `__tests__/` à côté.
+
+Aucun contexte n'est un CRUD : chacun porte ses règles dans un agrégat, chargé,
+muté par une méthode métier, puis enregistré (§ 3.1).
+
+---
+
+## 5. Les agrégats et leurs règles
+
+### 5.1 `SizeChart` — la grille de tailles
+
+Un t-shirt adulte, un body bébé et une casquette n'ont pas la même échelle
+(« XS → XXL », « 3 mois → 24 mois », « Taille unique »).
+
+| Geste                             | Ce que l'agrégat refuse                                    |
+| --------------------------------- | ---------------------------------------------------------- |
+| `SizeChart.declare(nom, tailles)` | une grille vide, un code de taille en double, un nom vide  |
+| `addSize(code, après)`            | un code déjà présent, même archivé                         |
+| `reorder(codes)`                  | une liste qui n'est pas une permutation exacte des tailles |
+| `retireSize(code)`                | rien : la taille est **archivée**, jamais supprimée        |
+| `setMeasurements(code, mesures)`  | une mesure négative ou sans unité                          |
+
+L'ordre appartient à la grille : c'est lui que la boutique affiche. Une taille
+archivée garde son sens pour les déclinaisons qui l'utilisent ; on ne peut plus
+en créer avec. Le **guide des mesures** (tour de poitrine, longueur) vit dans
+la grille, pas dans le produit.
+
+### 5.2 `Colour` — une couleur
+
+| Geste                      | Ce que l'agrégat refuse                     |
+| -------------------------- | ------------------------------------------- |
+| `Colour.declare(nom, hex)` | un nom vide, un hex mal formé (`HexColour`) |
+| `rename(nom)`              | un nom vide                                 |
+| `archive()`                | rien : archivage, jamais de suppression     |
+
+L'unicité du nom se dit dans le domaine pour un refus lisible (« La couleur
+« Noir » existe déjà : modifiez-la plutôt que d'en créer une autre ») et se
+tient en base par une contrainte unique, pour la course entre deux saisies.
+
+### 5.3 `Category` — la catégorie et son gabarit
+
+Le **gabarit** dit ce que la catégorie exige d'un produit pour qu'il soit mis
+en ligne : quels axes (taille, couleur), une composition ou non, le taux de TVA
+(§ 9.1).
+
+| Geste                                    | Ce que l'agrégat refuse                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Category.declare(nom, parent, gabarit)` | un parent archivé, un nom vide                                                                          |
+| `move(parent)`                           | un cycle (une catégorie sous l'une de ses descendantes)                                                 |
+| `changeTemplate(gabarit)`                | rien ; les produits déjà en ligne ne sont pas dépubliés, la règle s'applique à la prochaine publication |
+| `archive()`                              | une catégorie qui a encore des sous-catégories actives                                                  |
+
+Le cycle se vérifie sur l'arbre : le port d'écriture charge les ancêtres du
+nouveau parent, la méthode refuse.
+
+### 5.4 `Product` — le produit, déclinaisons comprises
+
+**Les déclinaisons sont dans l'agrégat**, parce que les règles qui comptent
+portent sur leur ensemble. Un t-shirt en 5 tailles et 6 couleurs, c'est 30
+lignes à charger : rien de lourd.
+
+Le produit déclare ses **axes** : aucun, une grille de tailles, une liste de
+couleurs, ou les deux. Les deux axes sont indépendants :
+
+| Produit                  | Axes                               | Déclinaisons             |
+| ------------------------ | ---------------------------------- | ------------------------ |
+| t-shirt                  | grille « XS → XXL », couleurs      | une par taille × couleur |
+| casquette ajustable      | grille « Taille unique », couleurs | une par couleur          |
+| mug en noir ou blanc     | couleurs                           | une par couleur          |
+| tote bag, café en sachet | aucun                              | une seule                |
+
+**« Taille unique » est une grille, pas une absence d'axe.** Pour un textile,
+elle dit quelque chose au client (la casquette s'ajuste, de 54 à 60 cm de tour
+de tête) et porte un guide des mesures ; le gabarit « Textile » exige un axe
+taille, et la casquette le remplit. Un goodie n'a **pas d'axe taille** : la
+boutique n'affiche pas de choix là où il n'y en a pas, et un mug n'a rien à
+mesurer. Un produit sans axe a exactement une déclinaison, créée avec lui :
+c'est elle qui porte le SKU, le prix et le poids, comme pour un t-shirt.
+
+| Geste                                         | Ce que l'agrégat refuse                                                                                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product.draft(nom, catégorie)`               | un nom vide                                                                                                                                                                  |
+| `declareAxes(grille?, couleurs?)`             | le retrait d'un axe qu'une déclinaison utilise                                                                                                                               |
+| `addVariant(taille?, couleur?, prix, poids)`  | une combinaison déjà présente, une taille hors de la grille, une taille ou couleur archivée, une valeur pour un axe non déclaré, un axe déclaré laissé vide, un prix négatif |
+| `setDefaultVariant(id)`                       | une déclinaison arrêtée ; l'unicité tient par construction (`defaultId`, § 3.1)                                                                                              |
+| `changePrice(id, prix)`                       | un prix négatif ; le prix est **TTC en centimes**                                                                                                                            |
+| `discontinue(id)`                             | la déclinaison par défaut tant qu'une autre n'a pas pris sa place                                                                                                            |
+| `setGarment(composition, entretien, origine)` | une composition invalide (§ 5.5)                                                                                                                                             |
+| `archive()`                                   | un produit en ligne : il se dépublie d'abord                                                                                                                                 |
+
+Le **SKU** est assigné à la création de la déclinaison, par un générateur du
+domaine (copie assumée de l'idée de `pim/catalogue/product/domain/services/`,
+sans import), et ne change plus : la commande et le stock le portent en
+snapshot.
+
+### 5.5 Les value objects
+
+| Value object      | Règle                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Composition`     | des fibres et leurs pourcentages entiers ; somme = 100 ; pas deux fois la même fibre ; fibre dans une liste fermée     |
+| `CareInstruction` | un code de la liste fermée des symboles d'entretien (lavage, blanchiment, séchage, repassage, nettoyage professionnel) |
+| `CountryCode`     | un code ISO 3166-1 alpha-2                                                                                             |
+| `HexColour`       | `#RRGGBB`                                                                                                              |
+| `Money`           | centimes, entier, positif ou nul                                                                                       |
+| `Sku`             | la forme produite par le générateur                                                                                    |
+
+Les symboles d'entretien et les pays ne sont **pas** des tables : une liste
+fermée par une norme n'a aucune écriture qu'une règle puisse refuser. Ce serait
+une donnée qui ne devrait pas exister.
+
+### 5.6 La règle de publication
+
+`publication/` porte un service de domaine pur : « ce produit est-il
+publiable ? ». Il confronte le produit au gabarit de sa catégorie et rend la
+liste des manques, pas un booléen :
+
+- au moins une déclinaison active, avec un prix ;
+- les axes exigés par le gabarit déclarés et remplis ;
+- une composition si le gabarit l'exige ;
+- au moins une image.
+
+`product.publish()` refuse avec cette liste (`BusinessError`, 409, chaque
+manque nommé en clair). Un brouillon incomplet s'enregistre : la règle ne
+s'applique qu'au moment de publier.
+
+---
+
+## 6. Ce que le catalogue publie (`channels/`)
+
+Le propriétaire parle de ce qui est à lui (CLAUDE.md, § 3) : un port étroit par
+lecture, rangés dans l'`index.ts` du canal sous « ce que le catalogue sait
+répondre ».
+
+| Lecture                  | Pour qui            | Ce qu'elle rend                                      |
+| ------------------------ | ------------------- | ---------------------------------------------------- |
+| `PublishedProductReader` | la boutique         | le produit en ligne, ses déclinaisons, images, fiche |
+| `VariantSnapshotReader`  | la commande         | par lot de SKU : nom, prix TTC, taux de TVA, poids   |
+| `SellableVariantsReader` | le panier, le stock | par lot de SKU : existe, actif, produit en ligne     |
+
+| Fait                    | Émis quand                                   |
+| ----------------------- | -------------------------------------------- |
+| `product.published`     | le produit passe en ligne                    |
+| `product.unpublished`   | il sort de la boutique                       |
+| `variant.added`         | une déclinaison est créée (le stock s'ouvre) |
+| `variant.price_changed` | le prix TTC change                           |
+| `variant.discontinued`  | une déclinaison est arrêtée                  |
+
+Les faits sont écrits dans la boîte d'envoi dans la même transaction que
+l'état. Leurs noms portent le préfixe du bloc dans la boîte d'envoi
+(`folie_shop.product.published`) : ce sont des valeurs écrites, elles ne se
+renommeront pas.
+
+---
+
+## 7. Ce qui reste hors du catalogue
+
+- **Le stock** : sous-contexte `folie-shop/stock/`, clé = SKU, abonné à
+  `variant.added` et `variant.discontinued`. Plan à part.
+- **Les prix promotionnels et les remises** : côté commande ou boutique. La
+  déclinaison ne porte que le prix public TTC.
+- **Les révisions et la publication programmée** : pas au départ ; le journal
+  suffit. On copiera le mécanisme du PIM quand le besoin sera là.
+- **La commande, l'expédition, les comptes clients** : un plan chacun.
+
+---
+
+## 8. Les lots
+
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                              | Agent       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| C1  | **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), la porte de nommage (§ 8.1) | `batisseur` |
+| C2  | `SizeChart` et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                                               | `batisseur` |
+| C3  | `Category` et son gabarit                                                                                                                                                                                                                                                                                                            | `batisseur` |
+| C4  | `Product` et ses déclinaisons, SKU, prix                                                                                                                                                                                                                                                                                             | `batisseur` |
+| C5  | Fiche textile (`garment/`) et images (`media/channels/carriers/`)                                                                                                                                                                                                                                                                    | `batisseur` |
+| C6  | Publication, lectures et faits de `channels/`, journal                                                                                                                                                                                                                                                                               | `batisseur` |
+| C7  | Écrans du back-office dans l'espace Folie Shop du sélecteur                                                                                                                                                                                                                                                                          | `pablo`     |
+
+Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
+Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une
+frontière de sécurité existante : il ne passe pas par `vitruve`. Le lot qui
+ouvrira l'encaissement ou la facture textile, lui, y passera.
+
+### 8.1 Les portes
+
+- `context-boundaries` connaît le bloc dès C1 : un dossier qu'elle ne nomme pas
+  est rangé « inconnu ». Ligne : `folie-shop` importe `staff` (autorisation),
+  `platform`, et les canaux de `media` ; personne ne l'importe hors
+  `appBootstrap` et `dev` ; `lafoliecoffee ↔ folie-shop` interdit dans les deux
+  sens.
+- **Nommage** : un modèle déclaré `@@schema("folie_shop")` commence par
+  `FolieShop`, et un modèle préfixé `FolieShop` est dans `folie_shop`. Extension
+  de `prisma-schema-layout` ou porte neuve, au choix du lot.
+- **Collision de routes** : une porte qui refuse deux contrôleurs résolvant la
+  même méthode et le même chemin, sur toute l'API. Elle protège le bloc et tout
+  le reste ; elle s'écrit en C1.
+
+---
+
+## 9. Questions ouvertes
+
+### 9.1 La TVA
+
+Le textile et la plupart des goodies sont à 20 %. Un goodie alimentaire (café en
+sachet, chocolat) serait à 5,5 %. Proposition : le taux est porté par le
+**gabarit de catégorie**, choisi dans une liste fermée du domaine, plutôt
+qu'une copie du référentiel de TVA du PIM. À trancher par Hugo avant C3. Si un
+goodie alimentaire est vendu, sa fiche réglementaire (allergènes, ingrédients)
+devient une question à part : le catalogue textile ne la porte pas.
+
+### 9.2 La personnalisation
+
+Flocage, broderie d'un prénom : si elle est prévue, elle entre dans l'agrégat
+`Product` dès C4, sous forme d'options à supplément de prix. Sinon, elle est
+exclue et le plan le dit. À trancher par Hugo avant C4.
+
+### 9.3 Les autres axes des goodies
+
+Certains goodies se déclinent sur autre chose qu'une taille ou une couleur :
+la contenance d'un mug (30 cl, 45 cl), le format d'une affiche (A3, A2), le
+poids d'un sachet de café (250 g, 1 kg). Deux voies :
+
+- **un troisième axe « format »**, une liste ordonnée de libellés libres par
+  produit, au même rang que la taille et la couleur ;
+- **des produits distincts** (« Mug 30 cl », « Mug 45 cl »), sans axe de plus.
+
+Proposition : le troisième axe, déclaré par le produit et exigé ou non par le
+gabarit. Il ne change pas la forme de l'agrégat (la combinaison passe de deux
+à trois valeurs) mais le fixe dès C4 : l'ajouter après coup changerait la clé
+d'unicité des déclinaisons. À trancher par Hugo avant C4.

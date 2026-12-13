@@ -5,7 +5,7 @@
 > pièces que je peux reprendre ? ». Chaque ligne vient d'une lecture du code ce
 > jour-là (taille des blocs, mots propres à La Folie Coffee, canaux déclarés,
 > schéma Prisma). Ce n'est pas un plan : il dit ce qui existe, pas comment
-> bâtir.
+> bâtir. La suite : [`plan-catalogue.md`](plan-catalogue.md).
 
 ## 1. En deux mots
 
