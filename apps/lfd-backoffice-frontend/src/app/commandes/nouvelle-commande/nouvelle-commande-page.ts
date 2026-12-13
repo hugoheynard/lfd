@@ -51,6 +51,7 @@ import { HandoverQueueService } from '../../handover-shop/handover-queue.service
 import { pointOf } from './order-entry-return';
 import { ResupplyReceiptsService } from '../../comptoir/reassort-boutique-page/resupply-receipts.service';
 import { CounterDeliveryNoteService } from '../../comptoir/counter-delivery-note.service';
+import { DeliverySettingsService } from '../../livraison/delivery-settings.service';
 import {
   entryKindOf,
   immediateCatalogueOf,
@@ -96,6 +97,7 @@ import {
   type AdminOrderEstimateAmountsView,
   type AdminOrderEstimateView,
   type CustomerShelfPricesView,
+  type DeparturePointView,
 } from '@lfd/backoffice-contracts';
 
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
@@ -215,6 +217,7 @@ export class NouvelleCommandePage {
   private readonly receipts = inject(ResupplyReceiptsService);
   private readonly handovers = inject(HandoverQueueService);
   private readonly counterNotes = inject(CounterDeliveryNoteService);
+  private readonly deliverySettings = inject(DeliverySettingsService);
 
   /** Où « Terminer » et le lien retour ramènent (`order-entry-return.ts`). */
   readonly retour = input<string>();
@@ -259,17 +262,40 @@ export class NouvelleCommandePage {
   /** Le raccourci est-il choisi ? */
   protected readonly immediate = computed(() => this.entryKind() === 'immediate');
 
+  /** La « Commande sur stock » en livraison : la vitrine est celle du départ. */
+  protected readonly shelfDelivery = computed(
+    () => this.entryKind() === 'shelf' && this.draft.method() === 'delivery',
+  );
+
+  /**
+   * Le point de départ des tournées — `undefined` tant qu'il n'est pas lu,
+   * `null` quand aucun point ne fait départ. Lu à la première entrée dans la
+   * livraison sur stock : la saisie ordinaire n'en a pas besoin.
+   */
+  protected readonly departure = signal<DeparturePointView | null | undefined>(undefined);
+  /** La lecture du départ a échoué (droit de lecture absent, réseau) : le point se dit sans nom. */
+  protected readonly departureFailed = signal(false);
+  private departureAsked = false;
+
+  /** Le nom du point de départ, relayé à l'acheminement — `null` s'il n'est pas connu. */
+  protected readonly shelfSourceLabel = computed<string | null>(() => {
+    const point = this.departure();
+    return point === undefined || point === null ? null : point.label || point.address.ville;
+  });
+
   /**
    * **Le point dont on prend la vitrine** — celui du comptoir au Retrait
-   * immédiat, celui choisi au « Retrait boutique sur stock » ; `null` pour une
-   * commande programmée.
+   * immédiat, celui choisi en retrait sur stock, le départ des tournées en
+   * livraison sur stock ; `null` pour une commande programmée.
    */
   protected readonly shelfPlaceId = computed<string | null>(() => {
     switch (this.entryKind()) {
       case 'immediate':
         return this.counterPlaceId();
       case 'shelf':
-        return this.draft.fulfillment()?.pickupAddressId ?? null;
+        return this.shelfDelivery()
+          ? (this.departure()?.pickupAddressId ?? null)
+          : (this.draft.fulfillment()?.pickupAddressId ?? null);
       case 'scheduled':
         return null;
     }
@@ -299,6 +325,10 @@ export class NouvelleCommandePage {
 
   /** Ce qui empêche de remettre depuis la vitrine — relayé au panier. */
   protected readonly shelfIssue = computed<string | null>(() => {
+    const departure = this.departureIssue();
+    if (departure !== undefined) {
+      return departure;
+    }
     if (this.shelfFailed()) {
       return 'Le stock de la vitrine n’a pas pu être lu — réessayez, ou passez une commande programmée.';
     }
@@ -307,6 +337,28 @@ export class NouvelleCommandePage {
       return 'Lecture du stock de la vitrine…';
     }
     return this.withoutStock() ? null : shelfShortageOf(this.cart.lines(), left);
+  });
+
+  /**
+   * Ce que le départ dit d'une livraison sur stock — `undefined` quand il ne
+   * dit rien et que la vitrine se juge. Illisible, il ne retient pas la
+   * saisie : la vitrine ne se borne pas à l'écran, et le serveur juge le
+   * stock du départ sous verrou (`orders.shelf.stock_short`).
+   */
+  private readonly departureIssue = computed<string | null | undefined>(() => {
+    if (!this.shelfDelivery()) {
+      return undefined;
+    }
+    if (this.departureFailed()) {
+      return null;
+    }
+    const point = this.departure();
+    if (point === undefined) {
+      return 'Lecture du point de départ des tournées…';
+    }
+    return point === null
+      ? 'Aucun point ne fait départ des tournées : la livraison sur stock n’a pas de vitrine. Réglez-le dans Livraison › Point de départ.'
+      : undefined;
   });
 
   /** La case « enregistrer au carnet » n'existe que si la source peut l'honorer. */
@@ -519,6 +571,14 @@ export class NouvelleCommandePage {
       void this.load(this.id());
     });
 
+    // Le départ des tournées se lit une fois, à la première livraison sur stock.
+    effect(() => {
+      if (this.shelfDelivery() && !this.departureAsked) {
+        this.departureAsked = true;
+        untracked(() => void this.loadDeparture());
+      }
+    });
+
     // Le stock de la vitrine se relit à l'entrée dans une prise sur la
     // vitrine, et quand son point change.
     effect(() => {
@@ -569,6 +629,15 @@ export class NouvelleCommandePage {
       }
     } catch {
       this.shelfFailed.set(true);
+    }
+  }
+
+  /** Le point de départ ; un échec le laisse sans nom, la vitrine non bornée. */
+  private async loadDeparture(): Promise<void> {
+    try {
+      this.departure.set((await this.deliverySettings.departure()).point);
+    } catch {
+      this.departureFailed.set(true);
     }
   }
 
@@ -804,6 +873,7 @@ export class NouvelleCommandePage {
         canKeepAddress: this.canKeepAddress,
         counterPlaceId: this.counterPlaceId(),
         shelfIssue: this.shelfIssue,
+        shelfSourceLabel: this.shelfSourceLabel,
         estimate: this.estimate.asReadonly(),
         estimateReady: this.estimateReady,
         linkOffered: this.linkOffered(),

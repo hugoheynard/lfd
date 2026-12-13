@@ -186,6 +186,13 @@
       </fold-callout>
     }
 
+    @if (shelfDelivery() && departureFailed()) {
+      <fold-callout variant="warning" data-departure-unread>
+        Le point de départ des tournées n’a pas pu être lu : le catalogue n’est pas réduit à sa
+        vitrine, et le stock sera vérifié à la validation.
+      </fold-callout>
+    }
+
     @if (shelfPlaceId() !== null) {
       @if (shelfFailed()) {
         <fold-callout variant="alert">
@@ -246,6 +253,7 @@
           [canKeepAddress]="canKeepAddress"
           [counterPlaceId]="counterPlaceId()"
           [shelfIssue]="shelfIssue()"
+          [shelfSourceLabel]="shelfSourceLabel()"
           [estimate]="estimate()"
           [linkOffered]="linkOffered()"
           [payerIsPublic]="payerIsPublic()"

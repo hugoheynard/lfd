@@ -48,6 +48,8 @@ export interface BoardOrder {
   readonly sheet: DeliveryRunSheetStopView | null;
   readonly broughtBackAt: string | null;
   readonly reason: BoardReason | null;
+  /** Une commande sur stock qui part en vrac, sans bac — absent : par les bacs. */
+  readonly loose?: boolean;
 }
 
 /** Un arrêt d'une tournée du tableau. */
@@ -239,6 +241,7 @@ export function boardOfComposed(composed: ComposedDay, timing: ComposedTiming = 
       sheet,
       broughtBackAt: order.broughtBackAt ?? null,
       reason: null,
+      ...(order.loose === true ? { loose: true } : {}),
     })),
   };
 }

@@ -288,3 +288,23 @@ describe('transferTargetsOf', () => {
     expect(mapSubtitleOf([round({ transferStops: [villageStop] })], null, false)).toBe('1 arrêt');
   });
 });
+
+describe('un arrêt sur stock, en vrac, au chargement', () => {
+  it('se dit « En vrac — à mettre dans le camion » à la place de « aucun bac déclaré »', () => {
+    const rows = missingByStop({
+      stops: [loadingStop({ loose: true, state: 'loaded', bins: [] })],
+      transferStops: [],
+    });
+
+    expect(rows.map((row) => row.status)).toEqual(['En vrac — à mettre dans le camion']);
+  });
+
+  it('un bac déclaré quand même se charge comme les autres', () => {
+    const rows = missingByStop({
+      stops: [loadingStop({ loose: true, state: 'loaded', bins: [bin({ loadedAt: 'now' })] })],
+      transferStops: [],
+    });
+
+    expect(rows).toEqual([]);
+  });
+});

@@ -51,7 +51,7 @@ import type {
   PickupSlot,
 } from '@lfd/contracts';
 
-/** La valeur du choix « Retrait boutique sur stock » : jamais un mode d'acheminement. */
+/** La valeur du choix « Commande sur stock » : jamais un mode d'acheminement. */
 const SHELF_ENTRY = 'shelf';
 
 /** Comment l'heure d'un retrait sur stock se pose. */
@@ -175,6 +175,12 @@ export class AcheminementCommande {
    * en vitrine.
    */
   readonly shelfOffered = input(false);
+  /**
+   * Le nom du point de départ des tournées, dont la livraison sur stock prend
+   * la vitrine — `null` tant qu'il n'est pas lu, ou illisible : l'écran le dit
+   * alors sans nom (le serveur fige le point lui-même).
+   */
+  readonly shelfSourceLabel = input<string | null>(null);
 
   /**
    * Le port est offert d'office — la commande issue d'un reliquat (décision 7
@@ -215,22 +221,59 @@ export class AcheminementCommande {
     // Hors du comptoir seulement : au comptoir, le client est là, et c'est le
     // Retrait immédiat (plan du retrait du jour sur stock, Q4).
     ...(this.shelfOffered() && this.counterPlaceId() === null
-      ? [{ value: SHELF_ENTRY, icon: 'basket' as const, label: 'Retrait boutique sur stock' }]
+      ? [{ value: SHELF_ENTRY, icon: 'basket' as const, label: 'Commande sur stock' }]
       : []),
   ]);
 
   /**
-   * **« Retrait boutique sur stock »** (plan
-   * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`) :
-   * le commercial met de côté, sur la vitrine d'un point, ce que le client
-   * viendra retirer aujourd'hui — le jour est imposé, l'heure se pose par un
-   * créneau à venir ou « à partir de ».
+   * **« Commande sur stock »** (décidé par Hugo le 2026-12-13) : le
+   * commercial prend aujourd'hui sur une vitrine, en **retrait** — celle du
+   * point où le client passera, à un créneau à venir ou « à partir de » — ou
+   * en **livraison** — celle du point de départ des tournées, que le serveur
+   * fige, à une fenêtre de livraison pas encore finie.
    */
   protected readonly shelfEntry = computed(
     () =>
       this.shelfOffered() &&
       entryKindOf(this.draft().entry(), this.counterPlaceId() !== null) === 'shelf',
   );
+
+  /** La livraison sur stock : prise sur la vitrine du départ, « jetée dans le camion ». */
+  protected readonly shelfDelivery = computed(() => this.shelfEntry() && this.isCourier());
+
+  /** Le second temps de la commande sur stock : retrait ou livraison. */
+  protected readonly shelfModes = computed<readonly FoldViewToggleOption[]>(() => [
+    { value: 'pickup', icon: 'store', label: 'Retrait' },
+    {
+      value: 'delivery',
+      icon: 'truck',
+      label: 'Livraison',
+      disabled: this.deliveryClosedReason() !== null,
+    },
+  ]);
+
+  /** « Prise sur la vitrine de Labo », ou sans nom quand le départ n'est pas lu. */
+  protected readonly shelfSourceLine = computed(() => {
+    const label = this.shelfSourceLabel();
+    return label === null
+      ? 'Prise sur la vitrine du point de départ des tournées'
+      : `Prise sur la vitrine de ${label}`;
+  });
+
+  /**
+   * L'heure libre (« une autre heure », un créneau tapé) est-elle admise ? Pas
+   * en livraison sur stock pour un pro : la saisie de l'équipe n'y admet que
+   * les fenêtres inscrites sur l'adresse (`ensureRegisteredWindow`), et une
+   * heure tapée serait refusée une fois le client raccroché.
+   */
+  protected readonly freeTimeAllowed = computed(
+    () => !(this.shelfDelivery() && this.audience() === 'b2b'),
+  );
+
+  /** L'heure du moment, `HH:mm` — le seuil d'une fenêtre « pas encore finie ». */
+  private nowClock(): string {
+    return clockOf(new Date());
+  }
 
   /** La valeur du choix d'acheminement : la nature « sur stock », sinon le mode. */
   protected readonly methodValue = computed(() =>
@@ -532,6 +575,10 @@ export class AcheminementCommande {
    * Une heure précise s'y choisit comme un créneau sans largeur.
    */
   private readonly bookSlots = computed<readonly FulfillmentWindow[]>(() => {
+    return this.aheadOnly(this.listedSlots());
+  });
+
+  private readonly listedSlots = computed<readonly FulfillmentWindow[]>(() => {
     const grid = this.zoneGrid();
     if (grid !== null) {
       return grid.slots;
@@ -544,6 +591,18 @@ export class AcheminementCommande {
       ? deadlinesFor(specs.deadlines, this.deliveryDay()).map(exactWindowOf)
       : slotsFor(specs, this.deliveryDay());
   });
+
+  /**
+   * En livraison sur stock, seules les fenêtres pas encore finies se proposent :
+   * le serveur refuse un créneau passé (`orders.shelf.delivery_slot_past`).
+   */
+  private aheadOnly(windows: readonly FulfillmentWindow[]): readonly FulfillmentWindow[] {
+    if (!this.shelfDelivery()) {
+      return windows;
+    }
+    const now = this.nowClock();
+    return windows.filter((window) => window.end > now);
+  }
 
   /**
    * Les créneaux du carnet ce jour-là : la commande en choisit un, même s'il
@@ -585,10 +644,20 @@ export class AcheminementCommande {
   private readonly otherDeadlineOpen = signal(false);
 
   /** Les échéances du jour livré : celles de la zone qui les génère, sinon celles de l'adresse. */
-  private readonly dayDeadlines = computed(
-    () =>
+  private readonly dayDeadlines = computed(() => {
+    const listed =
       this.zoneGrid()?.deadlines ??
-      deadlinesFor(this.bookEntry()?.specs.deadlines, this.deliveryDay()),
+      deadlinesFor(this.bookEntry()?.specs.deadlines, this.deliveryDay());
+    if (!this.shelfDelivery()) {
+      return listed;
+    }
+    const now = this.nowClock();
+    return listed.filter((time) => time > now);
+  });
+
+  /** « Une autre heure » s'ajoute-t-elle aux échéances ? Ni en zone générée, ni pour un pro sur stock. */
+  private readonly otherDeadlineOffered = computed(
+    () => this.zoneGrid() === null && this.freeTimeAllowed(),
   );
 
   /**
@@ -600,7 +669,7 @@ export class AcheminementCommande {
       value: time,
       label: fulfillmentWindowLabel({ start: null, end: time }),
     }));
-    return this.zoneGrid() === null
+    return this.otherDeadlineOffered()
       ? [...listed, { value: OTHER_DEADLINE, label: 'Une autre heure…' }]
       : listed;
   });
@@ -608,7 +677,7 @@ export class AcheminementCommande {
   /** L'option retenue : une échéance de la liste, « une autre heure », ou `''`. */
   protected readonly deadlineChoice = computed<string>(() => {
     const window = this.draft().window();
-    if (this.otherDeadlineOpen() && this.zoneGrid() === null) {
+    if (this.otherDeadlineOpen() && this.otherDeadlineOffered()) {
       return OTHER_DEADLINE;
     }
     // Rien de présélectionné, pas même la seule échéance du jour (2026-10-14).
@@ -619,7 +688,7 @@ export class AcheminementCommande {
     if (listed) {
       return window.end;
     }
-    return this.zoneGrid() === null ? OTHER_DEADLINE : '';
+    return this.otherDeadlineOffered() ? OTHER_DEADLINE : '';
   });
 
   protected readonly otherDeadline = computed(() => this.deadlineChoice() === OTHER_DEADLINE);
@@ -668,12 +737,38 @@ export class AcheminementCommande {
     this.draft().window.set(complete ? { start: next.start, end: next.end } : null);
   }
 
-  /** La fenêtre d'une livraison et ce qui l'empêche — `null` = rien à redire. */
+  /**
+   * La fenêtre d'une livraison et ce qui l'empêche — `null` = rien à redire.
+   * En livraison sur stock, une heure tapée déjà passée est refusée ici,
+   * comme le serveur la refuserait.
+   */
   private courierWindow(): { window: FulfillmentWindow | null; issue: string | null } {
+    const timing = this.scheduledCourierWindow();
+    if (!this.shelfDelivery() || timing.window === null) {
+      return timing;
+    }
+    return timing.window.end > this.nowClock()
+      ? timing
+      : {
+          window: null,
+          issue: `Cette heure de livraison est déjà passée (${timing.window.end}) : choisissez une heure à venir.`,
+        };
+  }
+
+  private scheduledCourierWindow(): { window: FulfillmentWindow | null; issue: string | null } {
     const window = this.draft().window();
     const grid = this.zoneGrid();
     if (grid !== null) {
       return this.zoneGridWindow(window, grid);
+    }
+    const listed =
+      this.windowMode() === 'deadline' ? this.dayDeadlines().length : this.bookSlots().length;
+    if (!this.freeTimeAllowed() && listed === 0) {
+      return {
+        window: null,
+        issue:
+          'Plus aucune heure à venir inscrite sur cette adresse aujourd’hui : un client pro n’est livré qu’aux heures de sa fiche.',
+      };
     }
     if (this.windowMode() === 'deadline') {
       if (window !== null && window.start === null) {
@@ -1001,7 +1096,7 @@ export class AcheminementCommande {
   }
 
   /**
-   * Entrer dans le « Retrait boutique sur stock » : retrait, aujourd'hui, le
+   * Entrer dans la « Commande sur stock » : retrait d'abord, aujourd'hui, le
    * point gardé, et l'heure à poser — un créneau d'une commande programmée ne
    * vaut pas pour une vitrine.
    */
@@ -1014,6 +1109,21 @@ export class AcheminementCommande {
     this.draft().requestedDate.set(isoDayOf(new Date()));
     this.draft().dateProposed.set(false);
     this.draft().windowProposed.set(false);
+  }
+
+  /**
+   * Retrait ou livraison, dans la commande sur stock : la fenêtre de l'un ne
+   * vaut pas pour l'autre, le jour reste aujourd'hui.
+   */
+  protected onShelfMode(value: string): void {
+    const method = value === 'delivery' ? 'delivery' : 'pickup';
+    if (method === this.method()) {
+      return;
+    }
+    this.resetWindow();
+    this.shelfTiming.set('slot');
+    this.fromTime.set('');
+    this.draft().method.set(method);
   }
 
   private resetWindow(): void {

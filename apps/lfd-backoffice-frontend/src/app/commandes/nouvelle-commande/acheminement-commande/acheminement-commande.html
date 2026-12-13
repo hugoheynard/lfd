@@ -31,6 +31,18 @@
     [value]="methodValue()"
     (valueChange)="onMethod($event)"
   />
+  @if (shelfEntry()) {
+    <!-- La commande sur stock, en deux temps : retrait au point, ou livraison
+         depuis la vitrine du départ (Hugo, 2026-12-13). -->
+    <fold-view-toggle
+      class="ach-toggle"
+      ariaLabel="Commande sur stock"
+      [options]="shelfModes()"
+      [value]="method()"
+      (valueChange)="onShelfMode($event)"
+      data-shelf-mode
+    />
+  }
 }
 
 @if (deliveryClosedReason(); as reason) {
@@ -95,6 +107,13 @@
     <p class="ach-line">{{ zone }}</p>
   }
 
+  @if (shelfDelivery()) {
+    <!-- Le serveur fige la vitrine du départ : elle se lit, elle ne se choisit pas. -->
+    <p class="ach-line" data-shelf-source>
+      {{ shelfSourceLine() }}, livrée aujourd’hui — en vrac, sans colisage.
+    </p>
+  }
+
   <!-- L'heure de livraison (CA3, CA1b) : une livraison ne part plus sans
        fenêtre CHOISIE (2026-10-14). En échéance, on n'envoie aucun début ; en
        créneau, on choisit parmi ceux du carnet, ou on le tape s'il n'en a pas. -->
@@ -138,6 +157,10 @@
          refuserait toute heure hors de la grille. -->
     <p class="ach-line" data-zone-no-slot>
       La zone ne propose aucun créneau de livraison ce jour-là.
+    </p>
+  } @else if (!freeTimeAllowed()) {
+    <p class="ach-line" data-shelf-no-window>
+      Plus aucune heure à venir inscrite sur cette adresse aujourd’hui.
     </p>
   } @else {
     <div class="ach-row">

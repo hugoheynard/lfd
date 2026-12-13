@@ -662,3 +662,27 @@ describe('PanierCommande — le brouillon en tiroir', () => {
     expect(button?.disabled).toBe(true);
   });
 });
+
+describe('PanierCommande — la commande sur stock et le lien', () => {
+  function shelfDraft(): DraftStore {
+    const draft = new DraftStore();
+    draft.entry.set('shelf');
+    return draft;
+  }
+
+  it('dit, sous le règlement, que le lien tient la vitrine 30 min', () => {
+    const { host } = mountFull(new CartStore(), { draft: shelfDraft() });
+    expect(host.querySelector('[data-shelf-link-hold]')?.textContent).toContain(
+      'à régler sous 30 min',
+    );
+  });
+
+  it('ne le dit ni à une commande programmée, ni sans lien proposé', () => {
+    expect(mountFull(new CartStore()).host.querySelector('[data-shelf-link-hold]')).toBeNull();
+    expect(
+      mountFull(new CartStore(), { draft: shelfDraft(), linkOffered: false }).host.querySelector(
+        '[data-shelf-link-hold]',
+      ),
+    ).toBeNull();
+  });
+});

@@ -6,7 +6,7 @@ import type {
   DeliveryZoneView,
   PickupAddressView,
 } from '@lfd/contracts';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   AcheminementCommande,
@@ -788,7 +788,7 @@ describe('AcheminementCommande — le port offert d’office', () => {
   });
 });
 
-describe('AcheminementCommande — retrait boutique sur stock', () => {
+describe('AcheminementCommande — commande sur stock, en retrait', () => {
   /** Ouvert toute la journée : « à partir de » trouve toujours sa fermeture. */
   const ALL_DAY: PickupAddressView = {
     ...LABO,
@@ -833,14 +833,14 @@ describe('AcheminementCommande — retrait boutique sur stock', () => {
 
   it('n’est proposé qu’à la saisie d’une commande neuve, hors du comptoir', () => {
     const offered = mountShelf().fixture.nativeElement as HTMLElement;
-    expect(offered.textContent).toContain('Retrait boutique sur stock');
+    expect(offered.textContent).toContain('Commande sur stock');
 
     const notOffered = mountShelf({ shelfOffered: false }).fixture.nativeElement as HTMLElement;
-    expect(notOffered.textContent).not.toContain('Retrait boutique sur stock');
+    expect(notOffered.textContent).not.toContain('Commande sur stock');
 
     const counter = mountShelf({ counterPlaceId: 'pick_all_day' }).fixture
       .nativeElement as HTMLElement;
-    expect(counter.textContent).not.toContain('Retrait boutique sur stock');
+    expect(counter.textContent).not.toContain('Commande sur stock');
   });
 
   it('impose aujourd’hui, garde le retrait, et demande l’heure sans en proposer', () => {
@@ -902,5 +902,141 @@ describe('AcheminementCommande — retrait boutique sur stock', () => {
     expect(draft.entry()).toBe('scheduled');
     expect(draft.requestedDate()).not.toBe(isoDayOf(new Date()));
     expect(draft.pickupId()).toBe('pick_daytime');
+  });
+});
+
+describe('AcheminementCommande — commande sur stock, en livraison', () => {
+  /** Échéances du matin et du soir : à 14 h, seule celle du soir est encore à venir. */
+  const DEADLINES: DeliveryAddressView = {
+    ...ADRESSE,
+    specs: {
+      ...ADRESSE.specs,
+      windowMode: 'deadline',
+      deadlines: { mode: 'everyday', times: ['11:00', '18:00'] },
+    },
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** À 14 h, un jour ordinaire : l'heure du jour est le sujet de ces tests. */
+  function atTwoPm(): void {
+    const now = new Date();
+    now.setHours(14, 0, 0, 0);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+  }
+
+  function mountDelivery(
+    options: { audience?: CustomerAudience; sourceLabel?: string | null } = {},
+  ): {
+    fixture: ComponentFixture<AcheminementCommande>;
+    draft: DraftStore;
+    last: () => FulfillmentChoice | null;
+  } {
+    const draft = new DraftStore();
+    const fixture = TestBed.createComponent(AcheminementCommande);
+    fixture.componentRef.setInput('draft', draft);
+    fixture.componentRef.setInput('pickups', [LABO]);
+    fixture.componentRef.setInput('addresses', [DEADLINES]);
+    fixture.componentRef.setInput('zones', [ZONE_92]);
+    fixture.componentRef.setInput('deliveryAvailability', OPEN_TO_ALL);
+    fixture.componentRef.setInput('audience', options.audience ?? 'b2b');
+    fixture.componentRef.setInput('shelfOffered', true);
+    fixture.componentRef.setInput('shelfSourceLabel', options.sourceLabel ?? null);
+    let last: FulfillmentChoice | null = null;
+    fixture.componentInstance.choiceChange.subscribe((choice) => (last = choice));
+    fixture.detectChanges();
+    fixture.componentInstance['onMethod']('shelf');
+    fixture.componentInstance['onShelfMode']('delivery');
+    fixture.detectChanges();
+    return { fixture, draft, last: () => last };
+  }
+
+  it('propose retrait ou livraison une fois la commande sur stock choisie', () => {
+    const { fixture } = mountDelivery();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-shelf-mode]')).not.toBeNull();
+    expect(host.textContent).toContain('Livraison');
+  });
+
+  it('livre aujourd’hui, sur stock, depuis la vitrine du départ nommée', () => {
+    atTwoPm();
+    const { fixture, draft, last } = mountDelivery({ sourceLabel: 'Labo' });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(draft.entry()).toBe('shelf');
+    expect(draft.method()).toBe('delivery');
+    expect(draft.requestedDate()).toBe(isoDayOf(new Date()));
+    expect(host.querySelector('[data-shelf-source]')?.textContent).toContain(
+      'Prise sur la vitrine de Labo',
+    );
+    expect(last()?.method).toBe('delivery');
+  });
+
+  it('dit la vitrine sans nom quand le départ n’est pas lu, sans en inventer un', () => {
+    const { fixture } = mountDelivery({ sourceLabel: null });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-shelf-source]')?.textContent).toContain(
+      'Prise sur la vitrine du point de départ des tournées',
+    );
+  });
+
+  it('🔴 pour un pro, ne propose que les échéances de l’adresse encore à venir, sans autre heure', () => {
+    atTwoPm();
+    const { fixture, last } = mountDelivery();
+
+    expect(fixture.componentInstance['deadlineOptions']().map((option) => option.value)).toEqual([
+      '18:00',
+    ]);
+    fixture.componentInstance['onDeadline']('18:00');
+    fixture.detectChanges();
+    expect(last()).toMatchObject({ window: { start: null, end: '18:00' }, issue: null });
+  });
+
+  it('🔴 pour un pro, plus aucune échéance à venir retient la saisie et le dit', () => {
+    const late = new Date();
+    late.setHours(19, 0, 0, 0);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(late);
+    const { last } = mountDelivery();
+
+    expect(last()?.window).toBeNull();
+    expect(last()?.issue).toContain('Plus aucune heure à venir');
+  });
+
+  it('pour un particulier, une autre heure reste possible, mais pas une heure passée', () => {
+    atTwoPm();
+    const { fixture, last } = mountDelivery({ audience: 'b2c' });
+
+    expect(fixture.componentInstance['deadlineOptions']().map((option) => option.value)).toEqual([
+      '18:00',
+      '__other__',
+    ]);
+    fixture.componentInstance['onDeadline']('__other__');
+    fixture.componentInstance['onTypedDeadline']('13:00');
+    fixture.detectChanges();
+    expect(last()?.window).toBeNull();
+    expect(last()?.issue).toContain('déjà passée');
+
+    fixture.componentInstance['onTypedDeadline']('16:30');
+    fixture.detectChanges();
+    expect(last()).toMatchObject({ window: { start: null, end: '16:30' }, issue: null });
+  });
+
+  it('revenir au retrait garde la commande sur stock et efface l’heure de livraison', () => {
+    atTwoPm();
+    const { fixture, draft } = mountDelivery();
+    fixture.componentInstance['onDeadline']('18:00');
+    fixture.componentInstance['onShelfMode']('pickup');
+    fixture.detectChanges();
+
+    expect(draft.entry()).toBe('shelf');
+    expect(draft.method()).toBe('pickup');
+    expect(draft.window()).toBeNull();
+    expect(draft.requestedDate()).toBe(isoDayOf(new Date()));
   });
 });

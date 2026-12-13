@@ -232,8 +232,21 @@ export interface MissingStopRow {
   readonly customerLabel: string;
   /** Les codes encore à charger, en Mono : « H4N9QC · L5R2DE ». */
   readonly codes: string;
-  /** « 2 à charger », « aucun bac déclaré », « bac partagé à refaire ». */
+  /** « 2 à charger », « aucun bac déclaré », « bac partagé à refaire », « En vrac… ». */
   readonly status: string;
+}
+
+/** L'état d'un arrêt en vrac, dit à la place de « aucun bac déclaré ». */
+export const LOOSE_STOP_LABEL = 'En vrac — à mettre dans le camion';
+
+/**
+ * Un arrêt sur stock sans aucun bac part en vrac : le serveur le tient chargé
+ * (« Partir » ne l'attend pas), mais rien ne trace qu'il est dans le camion —
+ * la ligne reste donc sous les yeux du dépôt. Un bac déclaré quand même se
+ * charge comme les autres.
+ */
+function goesLoose(stop: { readonly loose?: boolean; readonly bins: readonly unknown[] }): boolean {
+  return stop.loose === true && stop.bins.length === 0;
 }
 
 /**
@@ -250,12 +263,14 @@ export function missingByStop(
     customerLabel: `→ ${stop.siteLabel}`,
   }));
   return [...round.stops, ...transfers]
-    .filter((stop) => stop.state !== 'loaded' || hasBinToRedo(stop))
+    .filter((stop) => stop.state !== 'loaded' || hasBinToRedo(stop) || goesLoose(stop))
     .sort((a, b) => a.position - b.position)
     .map((stop) => {
       const left = stop.bins.filter((bin) => bin.loadedAt === null);
       let status = `${String(left.length)} à charger`;
-      if (stop.bins.length === 0) {
+      if (goesLoose(stop)) {
+        status = LOOSE_STOP_LABEL;
+      } else if (stop.bins.length === 0) {
         status = 'aucun bac déclaré';
       } else if (hasBinToRedo(stop)) {
         status = 'bac partagé à refaire';

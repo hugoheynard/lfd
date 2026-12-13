@@ -1,6 +1,6 @@
 # Plan — la livraison du jour sur stock, « jetée dans le camion »
 
-> **Statut : 🔨 D1, D2 et D3 bâtis le 2026-12-13 ; D4 à bâtir.**
+> **Statut : 🔨 D1 à D4 bâtis le 2026-12-13.**
 >
 > Demande de Hugo, 2026-12-13 : ajouter à la commande sur stock, qu'on fait
 > aujourd'hui en retrait, le fait que ce soit une **livraison** — « pour le
@@ -224,6 +224,15 @@ reconnaisse. Une notification (cloche) est hors plan (§ 7).
 D1 passe en premier : sans lui, D2 ouvrirait une vente en double.
 
 ## 7. Après ce plan
+
+- **le point de départ lu par la saisie** : l'écran le lit par
+  `GET /admin/delivery/departure`, qui demande `delivery_settings:read` ou
+  `delivery_rounds:read`. Un commercial sans l'un des deux voit « la vitrine du
+  point de départ » sans nom, et le catalogue n'est pas réduit (le serveur juge
+  quand même le stock). Une lecture dédiée sur la surface des commandes le
+  réglerait ;
+- **« 30 min »** est écrit en dur sous le règlement : le serveur ne sert pas
+  `shelf_hold_minutes` à l'écran ;
 
 - le geste « chargé en vrac » coché par le livreur (traçabilité de la garde) ;
 - une notification au bureau de livraison quand une livraison sur stock

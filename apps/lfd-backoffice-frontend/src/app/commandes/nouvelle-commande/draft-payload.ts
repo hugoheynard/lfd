@@ -45,8 +45,9 @@ export interface OrderDraft {
   readonly offer: OrderOffer | null;
   /**
    * La nature de la saisie : « Retrait immédiat » (lot L6 — sur le stock,
-   * `entryShortcut: "immediate_pickup"`, puis remise), « Retrait boutique sur
-   * stock » (sur le stock, retiré plus tard à l'heure dite), ou programmée.
+   * `entryShortcut: "immediate_pickup"`, puis remise), « Commande sur stock »
+   * (sur le stock, retirée plus tard à l'heure dite ou livrée aujourd'hui —
+   * le mode est {@link fulfillmentMethod}), ou programmée.
    */
   readonly entry: OrderEntryKind;
 }
@@ -440,9 +441,10 @@ export async function pretaxToKeepOf(context: PretaxContext): Promise<number | n
 
 /**
  * D'où vient la marchandise, selon la nature de la saisie : le « Retrait
- * immédiat » (lot L6) prend la vitrine et se trace ; le « Retrait boutique
- * sur stock » prend la vitrine sans raccourci — l'origine `commercial`, que le
- * serveur pose, suffit à le compter ; une commande programmée ne dit rien.
+ * immédiat » (lot L6) prend la vitrine et se trace ; la « Commande sur stock »
+ * prend la vitrine sans raccourci, en retrait comme en livraison — le mode
+ * part dans `fulfillmentMethod`, et l'origine `commercial`, que le serveur
+ * pose, suffit à la compter ; une commande programmée ne dit rien.
  */
 function supplyOf(entry: OrderEntryKind): {
   readonly supply?: 'shelf';

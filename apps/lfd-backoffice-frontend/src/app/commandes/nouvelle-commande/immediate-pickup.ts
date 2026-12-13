@@ -19,16 +19,17 @@ import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 /**
  * La nature de la saisie : tout de suite au comptoir (`immediate`), pour une
- * date (`scheduled`, à produire), ou **retrait boutique sur stock** (`shelf`) —
- * le commercial met de côté, sur la vitrine d'un point, ce que le client
- * viendra retirer aujourd'hui à une heure dite (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`).
+ * date (`scheduled`, à produire), ou **commande sur stock** (`shelf`) — le
+ * commercial prend aujourd'hui sur une vitrine. `shelf` porte un mode, celui
+ * de l'acheminement (`fulfillmentMethod`) : en retrait, la vitrine du point
+ * où le client passera à une heure dite ; en livraison, celle du point de
+ * départ des tournées, que le serveur fige (décidé par Hugo le 2026-12-13).
  */
 export type OrderEntryKind = 'immediate' | 'scheduled' | 'shelf';
 
 /**
  * **La nature que la saisie applique vraiment** : le Retrait immédiat n'existe
- * qu'au comptoir, le retrait sur stock du commercial qu'en dehors — un
+ * qu'au comptoir, la commande sur stock du commercial qu'en dehors — un
  * brouillon qui porterait l'un hors de sa porte se lit « programmée ».
  */
 export function entryKindOf(stored: OrderEntryKind, atCounter: boolean): OrderEntryKind {
@@ -77,7 +78,7 @@ export function nextQuarterOf(now: Date): string {
   return `${hours}:${`${next % MINUTES_PER_HOUR}`.padStart(2, '0')}`;
 }
 
-/** « aujourd’hui, dimanche 29 novembre » — le jour imposé du retrait sur stock. */
+/** « aujourd’hui, dimanche 29 novembre » — le jour imposé de la commande sur stock. */
 export function todayLabelOf(now: Date): string {
   const day = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',

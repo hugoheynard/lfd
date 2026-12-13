@@ -292,6 +292,11 @@ export class PanierCommande {
    * `null` quand tout tient. Ne compte qu'au retrait immédiat.
    */
   readonly shelfIssue = input<string | null>(null);
+  /**
+   * Le nom du point de départ des tournées, relayé à l'acheminement : la
+   * livraison sur stock prend sa vitrine. `null` = non lu, dit sans nom.
+   */
+  readonly shelfSourceLabel = input<string | null>(null);
 
   readonly place = output<OrderDraft>();
 
@@ -389,7 +394,7 @@ export class PanierCommande {
   /** Le raccourci du comptoir est-il choisi ? */
   protected readonly immediate = computed(() => this.entryKind() === 'immediate');
 
-  /** Le « Retrait boutique sur stock » : le jour est aujourd'hui, imposé. */
+  /** La « Commande sur stock », retrait ou livraison : le jour est aujourd'hui, imposé. */
   protected readonly shelfEntry = computed(() => this.entryKind() === 'shelf');
 
   /** « aujourd’hui, dimanche 29 novembre » — le jour imposé, dit au lieu d'être choisi. */

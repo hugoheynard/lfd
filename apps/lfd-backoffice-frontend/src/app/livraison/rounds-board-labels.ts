@@ -23,9 +23,16 @@ function unlocated(sheet: DeliveryRunSheetStopView | null): boolean {
   return sheet !== null && (sheet.addressBook?.gps ?? null) === null;
 }
 
+/** Une commande sur stock, prise sur la vitrine du départ, qui part sans bac. */
+export const LOOSE_ORDER_LABEL = 'Sur stock — en vrac';
+
 /** Les étiquettes d'une commande à répartir. */
 export function orderTagsOf(order: BoardOrder): readonly OrderCardTag[] {
   const tags: OrderCardTag[] = [];
+  // Arrivée souvent après la composition, sans bac : la marque la fait reconnaître.
+  if (order.loose === true) {
+    tags.push({ label: LOOSE_ORDER_LABEL, variant: 'info' });
+  }
   if (order.broughtBackAt !== null) {
     tags.push({ label: broughtBackLabel(order.broughtBackAt), variant: 'warning' });
   }

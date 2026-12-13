@@ -212,6 +212,7 @@
       [canKeepAddress]="canKeepAddress()"
       [counterPlaceId]="counterPlaceId()"
       [shelfOffered]="true"
+      [shelfSourceLabel]="shelfSourceLabel()"
       (choiceChange)="onFulfillment($event)"
     />
 
@@ -319,6 +320,13 @@
           </label>
         }
       </fieldset>
+      @if (shelfEntry() && settlementModes().includes('link')) {
+        <!-- Le lien tient la part de vitrine le temps du règlement, puis la rend. -->
+        <p class="pan-proposed" data-shelf-link-hold>
+          Par lien : à régler sous 30 min, sinon la commande est annulée et le stock remis en
+          vitrine.
+        </p>
+      }
       @if (settlement() === 'offered') {
         <app-offer-reason-fields
           data-offer

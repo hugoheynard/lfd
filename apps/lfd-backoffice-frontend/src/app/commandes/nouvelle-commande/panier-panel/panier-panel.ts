@@ -35,6 +35,8 @@ export interface PanierPanelData {
   readonly counterPlaceId: string | null;
   /** Ce que la vitrine ne couvre pas, au retrait immédiat. */
   readonly shelfIssue: Signal<string | null>;
+  /** Le nom du point de départ, dont la livraison sur stock prend la vitrine. */
+  readonly shelfSourceLabel: Signal<string | null>;
   /** L'estimation du serveur (lot P2), qui vit pendant que le tiroir est ouvert. */
   readonly estimate: Signal<AdminOrderEstimateView | null>;
   /** L'estimation répond-elle à la saisie courante ? (plan total vu, T3). */

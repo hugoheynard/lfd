@@ -220,6 +220,15 @@ describe('les cartes', () => {
     ]);
   });
 
+  it('marque « Sur stock — en vrac » une commande prise sur la vitrine, sans bac', () => {
+    const sheet = stopOf({ state: 'ready' });
+    const base = { orderId: '1', reference: 'CMD-1', sheet, broughtBackAt: null, reason: null };
+    expect(orderTagsOf({ ...base, loose: true }).map((tag) => tag.label)).toContain(
+      'Sur stock — en vrac',
+    );
+    expect(orderTagsOf(base).map((tag) => tag.label)).not.toContain('Sur stock — en vrac');
+  });
+
   it('dit pourquoi la place a écarté une commande (CA4)', () => {
     const sheet = stopOf({ state: 'ready' });
     const base = { orderId: '1', reference: 'CMD-1', sheet, broughtBackAt: null };
