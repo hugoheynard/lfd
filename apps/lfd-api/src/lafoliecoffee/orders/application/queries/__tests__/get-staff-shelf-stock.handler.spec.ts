@@ -1,0 +1,57 @@
+import { instantToLocal } from "@lfd/contracts";
+
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { FixedShelfStock } from "../../../application/services/__tests__/shelf-circuit-doubles.js";
+import { GetStaffShelfStockHandler } from "../get-staff-shelf-stock.handler.js";
+import { GetStaffShelfStockQuery } from "../get-staff-shelf-stock.query.js";
+
+/**
+ * Le reste du jour à une vitrine, lu par la saisie de l'équipe (plan de la
+ * livraison du jour sur stock, § 7) : le calcul de la passation, pour
+ * aujourd'hui. L'horloge figée n'est comparée qu'à elle-même.
+ */
+
+const NOW = new Date();
+const TODAY = instantToLocal(NOW).day;
+const SITE = "site_village";
+
+const croissant = {
+  sku: "CRO-1",
+  label: "Croissant",
+  saleUnit: "piece",
+  receivedQuantity: 12,
+  estimatedStock: 9,
+} as const;
+
+describe("GetStaffShelfStockHandler", () => {
+  it("rend le reste d'aujourd'hui à la vitrine, lu par le calcul de la passation", async () => {
+    const stock = new FixedShelfStock()
+      .set(TODAY, SITE, [croissant])
+      .set("hier", SITE, [{ ...croissant, estimatedStock: 1 }]);
+
+    const view = await new GetStaffShelfStockHandler(stock, new FixedClock(NOW)).execute(
+      new GetStaffShelfStockQuery(SITE),
+    );
+
+    expect(view).toEqual({ stock: [croissant] });
+    expect(stock.read).toEqual([`${TODAY}:${SITE}`]);
+  });
+
+  it("une vitrine sans reçu rend un reste vide, jamais un stock inventé", async () => {
+    const view = await new GetStaffShelfStockHandler(
+      new FixedShelfStock(),
+      new FixedClock(NOW),
+    ).execute(new GetStaffShelfStockQuery(SITE));
+
+    expect(view).toEqual({ stock: [] });
+  });
+
+  it("ne sert pas le réglage du comptoir « vendre sans le stock reçu »", async () => {
+    const view = await new GetStaffShelfStockHandler(
+      new FixedShelfStock(),
+      new FixedClock(NOW),
+    ).execute(new GetStaffShelfStockQuery(SITE));
+
+    expect(Object.keys(view)).toEqual(["stock"]);
+  });
+});

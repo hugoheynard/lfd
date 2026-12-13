@@ -227,6 +227,10 @@ D1 passe en premier : sans lui, D2 ouvrirait une vente en double.
 
 - ~~**le point de départ lu par la saisie**~~ — réglé le 2026-12-13 :
   `GET /admin/orders/shelf-delivery-source`, sous `b2b_place_order:write` ;
+- ~~**le reste de la vitrine lu par la saisie**~~ — réglé le 2026-12-13 :
+  `GET /admin/orders/shelf-stock/:siteId` (aujourd'hui, `DayShelfStock`),
+  sous `b2b_place_order:write` — le commercial sans droit du comptoir voit
+  son catalogue borné, en retrait comme en livraison sur stock ;
 - **« 30 min »** est écrit en dur sous le règlement : le serveur ne sert pas
   `shelf_hold_minutes` à l'écran ;
 

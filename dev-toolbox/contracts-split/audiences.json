@@ -208,6 +208,7 @@
   "packages/contracts/backoffice/src/staff-push.ts": "backoffice",
   "packages/contracts/backoffice/src/staff-resource-scopes.ts": "backoffice",
   "packages/contracts/backoffice/src/staff-role.ts": "backoffice",
+  "packages/contracts/backoffice/src/staff-shelf-stock.ts": "backoffice",
   "packages/contracts/backoffice/src/staff-suggestion-alerts.ts": "backoffice",
   "packages/contracts/backoffice/src/staff-suggestion-preview.ts": "backoffice",
   "packages/contracts/backoffice/src/staff-suggestion-results.ts": "backoffice",

@@ -359,6 +359,7 @@ import { ListCustomerPickupsHandler } from "./application/queries/list-customer-
 import { ListMyShopPickupsHandler } from "./application/queries/list-my-shop-pickups.handler.js";
 import { GetShelfStockTodayHandler } from "./application/queries/get-shelf-stock-today.handler.js";
 import { GetShelfDeliverySourceHandler } from "./application/queries/get-shelf-delivery-source.handler.js";
+import { GetStaffShelfStockHandler } from "./application/queries/get-staff-shelf-stock.handler.js";
 import { ShelfStockTodayController } from "./http/shelf-stock-today.controller.js";
 import { MyShelfStockTodayController } from "./http/my-shelf-stock-today.controller.js";
 import { DeliveryDefaultsReader } from "./domain/ports/delivery-defaults.reader.js";
@@ -367,6 +368,7 @@ import { AdminCounterOrderSheetController } from "./http/admin-counter-order-she
 import { AdminCounterLateToleranceController } from "./http/admin-counter-late-tolerance.controller.js";
 import { AdminOrdersController } from "./http/admin-orders.controller.js";
 import { AdminShelfDeliverySourceController } from "./http/admin-shelf-delivery-source.controller.js";
+import { AdminStaffShelfStockController } from "./http/admin-staff-shelf-stock.controller.js";
 import { AdminProductionController } from "./http/admin-production.controller.js";
 import { OrdersController } from "./http/orders.controller.js";
 import { MyShopCatalogueController } from "./http/my-shop-catalogue.controller.js";
@@ -465,6 +467,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     CompanyOrdersController,
     // AVANT `AdminOrdersController` : son `GET :id` avalerait le chemin.
     AdminShelfDeliverySourceController,
+    AdminStaffShelfStockController,
     AdminOrdersController,
     AdminOrderEstimatesController,
     // « Voir pour un client » de la page « Qui commande » (qui-commande.md, § 6).
@@ -541,6 +544,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ListMyShopPickupsHandler,
     GetShelfStockTodayHandler,
     GetShelfDeliverySourceHandler,
+    GetStaffShelfStockHandler,
     OrderIntake,
     GetMyOrderAdmissionHandler,
     GetGuestOrderAdmissionHandler,

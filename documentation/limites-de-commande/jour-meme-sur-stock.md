@@ -266,7 +266,8 @@ sequenceDiagram
   le brouillon conservé.
 - **Le catalogue réduit** au reste du point, lu par
   `GET /admin/resupply-receipts/:siteId/:day` (`stock[]` = `DayShelfStock`) ;
-  le panier refuse ce que la vitrine ne couvre pas, le serveur rejuge.
+  une commande sur stock du commercial le lit par
+  `GET /admin/orders/shelf-stock/:siteId`, sous `b2b_place_order:write` ; le panier refuse ce que la vitrine ne couvre pas, le serveur rejuge.
 - **Sans le stock reçu, sur option** (Hugo, 2026-11-25) : un point réglé
   « Retrait immédiat sans vérifier le stock reçu » (Réglages › Comptoir,
   `counter_stock_settings.immediate_without_stock`, désactivé par défaut)

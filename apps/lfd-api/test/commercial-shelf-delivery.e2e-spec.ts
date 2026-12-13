@@ -314,3 +314,26 @@ describe("Livraison sur stock — la vitrine lue par la saisie (§ 7)", () => {
     expect(jsonBody(read)).toEqual({ point: null });
   });
 });
+
+describe("Livraison sur stock — le reste de la vitrine lu par la saisie (§ 7)", () => {
+  it("un commercial qui ne peut que saisir lit le reste du jour, et le voit diminuer après une commande sur stock", async () => {
+    depotId = await seedDepot(true);
+    const sub = await orderEntryOnly();
+    const pro = await seedCreditedPro("pro-reste");
+    const remaining = async (): Promise<number | undefined> => {
+      const read = await ctx.asSub(sub).get(`/admin/orders/shelf-stock/${depotId}`).expect(200);
+      const view = jsonBody<{
+        readonly stock: readonly { readonly sku: string; readonly estimatedStock: number }[];
+      }>(read);
+      return view.stock.find((line) => line.sku === CROISSANT)?.estimatedStock;
+    };
+
+    // Les reçus du comptoir lui restent fermés : c'est ce que la route contourne.
+    await ctx.asSub(sub).get(`/admin/resupply-receipts/${depotId}/${day}`).expect(403);
+    expect(await remaining()).toBe(RECEIVED);
+
+    await placing(deliveryBody(pro, BEFORE_FIVE)).expect(201);
+
+    expect(await remaining()).toBe(RECEIVED - DELIVERED);
+  });
+});

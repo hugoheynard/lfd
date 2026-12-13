@@ -123,8 +123,9 @@ fenêtre d'ouverture du point qui contient cette heure> }`. Si les deux
     fenêtre du point), et la commande affichera « 16 h 00 – 19 h 00 » — le
     client peut venir de 16 h à la fermeture, ce qui est exactement ce qu'on
     lui a dit ;
-- le stock du **point choisi** se lit comme au Retrait immédiat (`loadShelf`,
-  aujourd'hui lancé sur `counterPlaceId` seulement), et le catalogue se réduit
+- le stock du **point choisi** se lit par `loadShelf`, sous le droit de la
+  saisie (`GET /admin/orders/shelf-stock/:siteId`, `b2b_place_order:write`,
+  le même `DayShelfStock` que la passation), et le catalogue se réduit
   à ce qui reste (`immediateCatalogueOf`) — **jamais** avec « vendre sans le
   stock reçu », qui est un réglage du comptoir ;
 - un point sans aucun reçu réceptionné aujourd'hui : le choix reste visible,

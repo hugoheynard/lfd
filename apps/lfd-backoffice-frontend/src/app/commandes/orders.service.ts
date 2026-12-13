@@ -36,6 +36,7 @@ import type {
   OrderRevisionEntryView,
   SettleElsewherePayload,
   ShelfDeliverySourceView,
+  StaffShelfStockView,
 } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -82,6 +83,18 @@ export class AdminOrdersService {
   async shelfDeliverySource(): Promise<ShelfDeliverySourceView> {
     return firstValueFrom(
       this.http.get<ShelfDeliverySourceView>(`${B2B_API_BASE}/admin/orders/shelf-delivery-source`),
+    );
+  }
+
+  /**
+   * Le reste du jour à une vitrine, sous le droit de la saisie : un
+   * commercial sans accès au comptoir borne quand même son catalogue au stock.
+   */
+  async shelfStock(siteId: string): Promise<StaffShelfStockView> {
+    return firstValueFrom(
+      this.http.get<StaffShelfStockView>(
+        `${B2B_API_BASE}/admin/orders/shelf-stock/${encodeURIComponent(siteId)}`,
+      ),
     );
   }
 

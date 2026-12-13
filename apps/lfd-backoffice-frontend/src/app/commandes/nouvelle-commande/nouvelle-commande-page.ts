@@ -618,12 +618,14 @@ export class NouvelleCommandePage {
     this.shelfFailed.set(false);
     this.withoutStock.set(false);
     try {
-      const receipt = await this.receipts.read(placeId, isoDayOf(new Date()));
+      // Le comptoir lit ses reçus, qui portent « vendre sans le stock reçu » ;
+      // le commercial lit le reste sous le droit de la saisie, et compte toujours.
+      const shelf = this.immediate()
+        ? await this.receipts.read(placeId, isoDayOf(new Date()))
+        : { ...(await this.orders.shelfStock(placeId)), immediateWithoutStock: false };
       if (placeId === this.shelfPlaceId()) {
-        // « Vendre sans le stock reçu » est un réglage du COMPTOIR : le
-        // commercial, qui met de côté pour plus tard, compte toujours.
-        this.withoutStock.set(this.immediate() && receipt.immediateWithoutStock);
-        this.shelfLeft.set(shelfStockBySku(receipt.stock, this.catalogue()));
+        this.withoutStock.set(this.immediate() && shelf.immediateWithoutStock);
+        this.shelfLeft.set(shelfStockBySku(shelf.stock, this.catalogue()));
       }
     } catch {
       this.shelfFailed.set(true);
