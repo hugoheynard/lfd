@@ -1082,7 +1082,7 @@ Trois bloquants, vérifiés en ouvrant le code. Chacun change le plan.
 - **B1 — un avoir en double après une panne.** La validation se fait en trois
   temps, et l'étape 2 (le geste chez le propriétaire) tourne hors de toute
   unité de travail (`approve-proposal.handler.ts:66-83`). Or `Invoices.credit`
-  (`invoicing/channels/requests/invoices.ts:55`) ne prend ni identifiant ni
+  (`invoicing/channels/requests/invoices.ts:48`) ne prend ni identifiant ni
   clé d'intention. Si l'étape 3 échoue après l'émission, une nouvelle
   validation émet un second avoir, avec un numéro neuf qui ne se rend pas.
   **Correction** : un appel d'avoir neuf, scellé par un identifiant que la
