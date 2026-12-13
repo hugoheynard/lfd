@@ -137,7 +137,6 @@ src/folie-shop/
     │   ├── garment/            composition, entretien, origine
     │   ├── media/              implémente media/channels/carriers/
     │   └── publication/        publier, dépublier, « est-il publiable ? »
-    ├── journal/                qui a changé quoi
     └── channels/               ce que le catalogue sait répondre, ses faits
 ```
 
@@ -290,10 +289,55 @@ répondre ».
 | `variant.price_changed` | le prix TTC change                           |
 | `variant.discontinued`  | une déclinaison est arrêtée                  |
 
+**Un fait porte ce que ses lecteurs voudront, pas seulement un
+identifiant.** Un fait de déclinaison porte son SKU, son produit, sa
+catégorie, sa taille, sa couleur et, s'il y a lieu, son prix TTC. Un fait de
+produit porte sa catégorie. L'analytics (§ 6.2) se bâtit sur ces faits sans
+relire les tables du catalogue ; un fait trop maigre obligerait plus tard à
+relire l'état courant, qui a changé depuis, ou à rejouer l'histoire.
+
 Les faits sont écrits dans la boîte d'envoi dans la même transaction que
 l'état. Leurs noms portent le préfixe du bloc dans la boîte d'envoi
 (`folie_shop.product.published`) : ce sont des valeurs écrites, elles ne se
 renommeront pas.
+
+### 6.1 Le journal : le port de la plateforme
+
+Le catalogue n'a pas de journal à lui. Chaque geste écrit son fait par le port
+`Journal` de `platform/journal/`, celui que le référentiel, l'annuaire staff
+et le commerce utilisent, dans la transaction du geste : l'écriture est
+bloquante, une panne du journal annule le geste. Les faits portent le préfixe
+`folie_shop.`, et l'écran Journal du back-office filtre par application sur ce
+préfixe.
+
+**À trancher en C1 : le sujet d'un fait.** La table du journal
+(`growth.activity_events`) connaît aujourd'hui des sujets `user`, `company` et
+`lead`, tous clients de La Folie Coffee. Un client textile a un compte à part
+(décision 1 de l'inventaire) : il lui faut son propre type de sujet, sans quoi
+la portée du journal le confondrait avec un client du café. Les faits du
+catalogue ont pour sujet le produit ; la question se pose pleinement avec la
+commande et les comptes, mais le type se réserve dès C1.
+
+La table vit dans `growth`, un schéma du café. Ce n'est pas un obstacle à
+l'extraction : le bloc ne connaît que le port, et le jour du départ
+l'adaptateur se rebranche sur une table à lui. Même chose pour la boîte
+d'envoi (`platform`), reprise telle quelle.
+
+### 6.2 L'analytics : à écrire, dans le bloc
+
+`lafoliecoffee/growth` et `lafoliecoffee/reporting` sont taillés pour le café
+B2B (prospects, codes NAF, zones de marché, élan d'un compte société) : ils ne
+se reprennent pas. Les questions du textile sont autres : ventes par
+déclinaison, taille et couleur, rotation du stock et ruptures, paniers
+abandonnés, retours par motif.
+
+Elles vivront dans un sous-contexte `folie-shop/reporting/`, tenu par une
+**projection** des faits du bloc, jamais par une lecture des tables du
+catalogue ou de la commande. Il n'est pas dans ce plan : le catalogue n'en
+doit que la richesse de ses faits (ci-dessus). Dans le back-office, ce sera
+une entrée de plus dans l'espace Analytics. Le trafic, les Web Vitals et la
+santé de la boutique passent par `ops`, qui n'a besoin que de connaître les
+fronts textile.
 
 ---
 
@@ -312,15 +356,15 @@ renommeront pas.
 
 ## 8. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                                                              | Agent       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| C1  | **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), la porte de nommage (§ 8.1) | `batisseur` |
-| C2  | `SizeChart` et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                                               | `batisseur` |
-| C3  | `Category` et son gabarit                                                                                                                                                                                                                                                                                                            | `batisseur` |
-| C4  | `Product` et ses déclinaisons, SKU, prix                                                                                                                                                                                                                                                                                             | `batisseur` |
-| C5  | Fiche textile (`garment/`) et images (`media/channels/carriers/`)                                                                                                                                                                                                                                                                    | `batisseur` |
-| C6  | Publication, lectures et faits de `channels/`, journal                                                                                                                                                                                                                                                                               | `batisseur` |
-| C7  | Écrans du back-office dans l'espace Folie Shop du sélecteur                                                                                                                                                                                                                                                                          | `pablo`     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                                      | Agent       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| C1  | **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), la porte de nommage (§ 8.1), le type de sujet « client textile » du journal (§ 6.1) | `batisseur` |
+| C2  | `SizeChart` et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                                                                                                       | `batisseur` |
+| C3  | `Category` et son gabarit                                                                                                                                                                                                                                                                                                                                                                    | `batisseur` |
+| C4  | `Product` et ses déclinaisons, SKU, prix                                                                                                                                                                                                                                                                                                                                                     | `batisseur` |
+| C5  | Fiche textile (`garment/`) et images (`media/channels/carriers/`)                                                                                                                                                                                                                                                                                                                            | `batisseur` |
+| C6  | Publication, lectures et faits de `channels/`                                                                                                                                                                                                                                                                                                                                                | `batisseur` |
+| C7  | Écrans du back-office dans l'espace Folie Shop du sélecteur                                                                                                                                                                                                                                                                                                                                  | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
 Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une
