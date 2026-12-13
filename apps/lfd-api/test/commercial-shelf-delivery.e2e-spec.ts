@@ -268,3 +268,49 @@ describe("Livraison sur stock — la saisie du commercial (D2)", () => {
     expect(await croissantsLeft()).toBe(RECEIVED);
   });
 });
+
+/** Un commercial dont le rôle ne porte que la saisie d'une commande. */
+async function orderEntryOnly(): Promise<string> {
+  const key = "saisie-seule";
+  await staff()
+    .post("/admin/staff-roles")
+    .send({ key, label: key, grants: [{ resource: "b2b_place_order", action: "write" }] })
+    .expect(201);
+  const sub = `staff-${key}`;
+  await ctx.prisma.staffUser.create({
+    data: {
+      firstName: "Test",
+      lastName: key,
+      email: `${key}@lfc.test`,
+      role: null,
+      roleKey: key,
+      status: "active",
+      auth0Id: sub,
+    },
+  });
+  return sub;
+}
+
+describe("Livraison sur stock — la vitrine lue par la saisie (§ 7)", () => {
+  it("un commercial qui ne peut que saisir lit la vitrine du point de départ, nommée", async () => {
+    depotId = await seedDepot(true);
+    const sub = await orderEntryOnly();
+
+    // Les réglages de la livraison lui restent fermés : c'est ce que la route contourne.
+    await ctx.asSub(sub).get("/admin/delivery/departure").expect(403);
+    const read = await ctx.asSub(sub).get("/admin/orders/shelf-delivery-source").expect(200);
+
+    expect(jsonBody(read)).toEqual({
+      point: { pickupAddressId: depotId, label: "Dépôt du Centre" },
+    });
+  });
+
+  it("sans point de départ des tournées, la vitrine est `null`", async () => {
+    await seedDepot(false);
+    const sub = await orderEntryOnly();
+
+    const read = await ctx.asSub(sub).get("/admin/orders/shelf-delivery-source").expect(200);
+
+    expect(jsonBody(read)).toEqual({ point: null });
+  });
+});

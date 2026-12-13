@@ -51,7 +51,6 @@ import { HandoverQueueService } from '../../handover-shop/handover-queue.service
 import { pointOf } from './order-entry-return';
 import { ResupplyReceiptsService } from '../../comptoir/reassort-boutique-page/resupply-receipts.service';
 import { CounterDeliveryNoteService } from '../../comptoir/counter-delivery-note.service';
-import { DeliverySettingsService } from '../../livraison/delivery-settings.service';
 import {
   entryKindOf,
   immediateCatalogueOf,
@@ -97,7 +96,7 @@ import {
   type AdminOrderEstimateAmountsView,
   type AdminOrderEstimateView,
   type CustomerShelfPricesView,
-  type DeparturePointView,
+  type ShelfDeliverySourcePoint,
 } from '@lfd/backoffice-contracts';
 
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
@@ -217,7 +216,6 @@ export class NouvelleCommandePage {
   private readonly receipts = inject(ResupplyReceiptsService);
   private readonly handovers = inject(HandoverQueueService);
   private readonly counterNotes = inject(CounterDeliveryNoteService);
-  private readonly deliverySettings = inject(DeliverySettingsService);
 
   /** Où « Terminer » et le lien retour ramènent (`order-entry-return.ts`). */
   readonly retour = input<string>();
@@ -272,15 +270,15 @@ export class NouvelleCommandePage {
    * `null` quand aucun point ne fait départ. Lu à la première entrée dans la
    * livraison sur stock : la saisie ordinaire n'en a pas besoin.
    */
-  protected readonly departure = signal<DeparturePointView | null | undefined>(undefined);
-  /** La lecture du départ a échoué (droit de lecture absent, réseau) : le point se dit sans nom. */
+  protected readonly departure = signal<ShelfDeliverySourcePoint | null | undefined>(undefined);
+  /** La lecture du départ a échoué (réseau, serveur) : le point se dit sans nom. */
   protected readonly departureFailed = signal(false);
   private departureAsked = false;
 
   /** Le nom du point de départ, relayé à l'acheminement — `null` s'il n'est pas connu. */
   protected readonly shelfSourceLabel = computed<string | null>(() => {
     const point = this.departure();
-    return point === undefined || point === null ? null : point.label || point.address.ville;
+    return point === undefined || point === null || point.label === '' ? null : point.label;
   });
 
   /**
@@ -635,7 +633,7 @@ export class NouvelleCommandePage {
   /** Le point de départ ; un échec le laisse sans nom, la vitrine non bornée. */
   private async loadDeparture(): Promise<void> {
     try {
-      this.departure.set((await this.deliverySettings.departure()).point);
+      this.departure.set((await this.orders.shelfDeliverySource()).point);
     } catch {
       this.departureFailed.set(true);
     }

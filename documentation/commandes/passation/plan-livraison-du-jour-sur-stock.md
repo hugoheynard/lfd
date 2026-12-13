@@ -225,12 +225,8 @@ D1 passe en premier : sans lui, D2 ouvrirait une vente en double.
 
 ## 7. Après ce plan
 
-- **le point de départ lu par la saisie** : l'écran le lit par
-  `GET /admin/delivery/departure`, qui demande `delivery_settings:read` ou
-  `delivery_rounds:read`. Un commercial sans l'un des deux voit « la vitrine du
-  point de départ » sans nom, et le catalogue n'est pas réduit (le serveur juge
-  quand même le stock). Une lecture dédiée sur la surface des commandes le
-  réglerait ;
+- ~~**le point de départ lu par la saisie**~~ — réglé le 2026-12-13 :
+  `GET /admin/orders/shelf-delivery-source`, sous `b2b_place_order:write` ;
 - **« 30 min »** est écrit en dur sous le règlement : le serveur ne sert pas
   `shelf_hold_minutes` à l'écran ;
 

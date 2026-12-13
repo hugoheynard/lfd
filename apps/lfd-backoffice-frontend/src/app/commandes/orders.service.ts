@@ -35,6 +35,7 @@ import type {
   OrderMailsView,
   OrderRevisionEntryView,
   SettleElsewherePayload,
+  ShelfDeliverySourceView,
 } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -70,6 +71,17 @@ export class AdminOrdersService {
       this.http.get<AdminOrdersPage>(
         `${B2B_API_BASE}/admin/orders${query === '' ? '' : `?${query}`}`,
       ),
+    );
+  }
+
+  /**
+   * La vitrine d'où part une livraison sur stock — le point de départ des
+   * tournées, sous le droit de la saisie : un commercial sans accès aux
+   * réglages de la livraison la lit quand même.
+   */
+  async shelfDeliverySource(): Promise<ShelfDeliverySourceView> {
+    return firstValueFrom(
+      this.http.get<ShelfDeliverySourceView>(`${B2B_API_BASE}/admin/orders/shelf-delivery-source`),
     );
   }
 

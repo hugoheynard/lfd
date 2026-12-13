@@ -912,6 +912,7 @@ export type {
   DepartureView,
   DeparturePointView,
 } from "./delivery-settings.js";
+export type { ShelfDeliverySourceView, ShelfDeliverySourcePoint } from "./shelf-delivery-source.js";
 export {
   binDimensionsSchema,
   binTypeDimensionsSchema,

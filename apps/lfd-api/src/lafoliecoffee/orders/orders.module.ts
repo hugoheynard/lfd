@@ -358,6 +358,7 @@ import { MyPickupAddressesController } from "./http/my-pickup-addresses.controll
 import { ListCustomerPickupsHandler } from "./application/queries/list-customer-pickups.handler.js";
 import { ListMyShopPickupsHandler } from "./application/queries/list-my-shop-pickups.handler.js";
 import { GetShelfStockTodayHandler } from "./application/queries/get-shelf-stock-today.handler.js";
+import { GetShelfDeliverySourceHandler } from "./application/queries/get-shelf-delivery-source.handler.js";
 import { ShelfStockTodayController } from "./http/shelf-stock-today.controller.js";
 import { MyShelfStockTodayController } from "./http/my-shelf-stock-today.controller.js";
 import { DeliveryDefaultsReader } from "./domain/ports/delivery-defaults.reader.js";
@@ -365,6 +366,7 @@ import { PrismaDeliveryDefaultsReader } from "./infrastructure/prisma-delivery-d
 import { AdminCounterOrderSheetController } from "./http/admin-counter-order-sheet.controller.js";
 import { AdminCounterLateToleranceController } from "./http/admin-counter-late-tolerance.controller.js";
 import { AdminOrdersController } from "./http/admin-orders.controller.js";
+import { AdminShelfDeliverySourceController } from "./http/admin-shelf-delivery-source.controller.js";
 import { AdminProductionController } from "./http/admin-production.controller.js";
 import { OrdersController } from "./http/orders.controller.js";
 import { MyShopCatalogueController } from "./http/my-shop-catalogue.controller.js";
@@ -461,6 +463,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // « Puis-je commander ? » — exemptions à la fermeture (2026-10-26).
     OrderAdmissionController,
     CompanyOrdersController,
+    // AVANT `AdminOrdersController` : son `GET :id` avalerait le chemin.
+    AdminShelfDeliverySourceController,
     AdminOrdersController,
     AdminOrderEstimatesController,
     // « Voir pour un client » de la page « Qui commande » (qui-commande.md, § 6).
@@ -536,6 +540,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ListCustomerPickupsHandler,
     ListMyShopPickupsHandler,
     GetShelfStockTodayHandler,
+    GetShelfDeliverySourceHandler,
     OrderIntake,
     GetMyOrderAdmissionHandler,
     GetGuestOrderAdmissionHandler,
