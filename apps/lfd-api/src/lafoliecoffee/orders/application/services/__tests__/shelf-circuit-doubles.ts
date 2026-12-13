@@ -17,6 +17,7 @@ import {
 import { FixedSameDay, GATE_NOW } from "../../commands/__tests__/plan-doubles.js";
 import type { OrderPlanGate } from "../order-plan-gate.service.js";
 import { ShelfCircuit } from "../shelf-circuit.service.js";
+import { FixedDeparture } from "./site-deadlines-doubles.js";
 
 /**
  * Doubles du circuit du jour J (lot L4), écrits à la main en héritant des
@@ -91,6 +92,8 @@ export interface ShelfCircuitDoubles {
   readonly now?: Date;
   /** Les points dont le comptoir passe sans le stock reçu ; aucun par défaut. */
   readonly withoutStockAt?: readonly string[];
+  /** Le point de départ des tournées ; aucun par défaut. */
+  readonly departureSiteId?: string | null;
 }
 
 /**
@@ -111,5 +114,6 @@ export function shelfCircuitOf(
     doubles.stock ?? new FixedShelfStock(),
     new FixedClock(doubles.now ?? GATE_NOW),
     new FixedImmediateWithoutStock(doubles.withoutStockAt),
+    new FixedDeparture(doubles.departureSiteId ?? null),
   );
 }

@@ -104,8 +104,16 @@ export class QuoteOrderHandler implements IQueryHandler<QuoteOrderQuery, OrderQu
           : await this.cutoffNotice.forDay(
               query.payload.lines.map((line) => line.sku),
               requestedDeliveryDate,
-              (await this.shelf.decide(parties, requestedDeliveryDate, query.payload.supply))
-                .supply,
+              // La marque seule compte ici, que l'origine ne change pas.
+              (
+                await this.shelf.decide(
+                  parties,
+                  requestedDeliveryDate,
+                  query.payload.supply,
+                  undefined,
+                  null,
+                )
+              ).supply,
               query.asStaff && query.exceedItemLimits,
             ),
       // Le sous-total de la composition même de la commande (`priceBasket`

@@ -3,7 +3,11 @@ import {
   revisedFulfillmentOf,
 } from "../services/fulfillment-promotion.js";
 import { ensureSlotKeepsPromotionHours } from "../services/slot-promotion-hours.js";
-import { ensureShelfKeepsRoute, ensureSupplyFits } from "../services/order-supply-rules.js";
+import {
+  ensureShelfKeepsRoute,
+  ensureSupplyFits,
+  shelfSiteOf,
+} from "../services/order-supply-rules.js";
 import { ProductionPlanClosedError } from "../errors/production-plan-closed.error.js";
 import { EntryOriginWithoutStaffError } from "../errors/entry-origin-errors.js";
 import type {
@@ -197,7 +201,8 @@ export class Order {
    * de l'équipe (Hugo, 2026-11-04) ; `null` pour le client lui-même.
    *
    * @throws {EntryOriginWithoutStaffError} une origine de saisie sans équipe.
-   * @throws {ShelfOrderNotPickupError} une commande sur stock qui n'est pas un retrait.
+   * @throws {ShelfOrderNotPickupError} une livraison sur stock sans la porte de l'équipe.
+   * @throws {ShelfDeliveryWithoutDepartureError} une livraison sur stock sans point de départ.
    * @throws {ShelfOrderNotTodayError} une commande sur stock qui ne vise pas aujourd'hui.
    */
   static draft(
@@ -213,8 +218,7 @@ export class Order {
     // l'agrégat : l'ordre des refus ne bouge pas (lot L1a).
     const { input, notes } = draftInputOf(request, vatMethod);
     ensureSupplyFits(supply, input.fulfillment, input.requestedDeliveryDate, input.placedByStaffId);
-    // La vitrine source d'un retrait sur stock est son point de retrait.
-    const shelfSiteId = input.fulfillment.pickupAddress?.siteId ?? null;
+    const shelfSiteId = shelfSiteOf(supply, input.fulfillment);
     return Order.compose(input, vatMethod, supplyMarkOf(supply, entryOrigin, shelfSiteId), notes);
   }
 

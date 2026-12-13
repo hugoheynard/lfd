@@ -5,6 +5,7 @@ import { CardOrderNotRevisableError } from "../../../domain/errors/order-revisio
 import { SameDayOrderClosedError } from "../../../../domain/errors/same-day-order-closed.error.js";
 import {
   NoPickupLeftTodayError,
+  ShelfDeliverySlotPastError,
   ShelfSlotPastError,
   ShelfStockShortError,
 } from "../../../../domain/errors/shelf-circuit-errors.js";
@@ -37,6 +38,7 @@ import {
   placedOrder,
   reviseScene,
   revisingAt,
+  ZONE,
 } from "./revision-scene.js";
 import { refusedEarly } from "./revision-seen.js";
 
@@ -411,5 +413,78 @@ describe("ReviseOrderHandler — le créneau d'une commande sur stock", () => {
     await handler.execute(await revise(asSeen, STAFF, 12));
 
     expect(revisions.saved).toHaveLength(1);
+  });
+});
+
+/**
+ * **La révision d'une livraison sur stock** (plan
+ * `plan-livraison-du-jour-sur-stock.md`, § 4.1) : sa vitrine est le point de
+ * départ figé à la passation ; un créneau qui change se juge dans les mots de
+ * la livraison. Il est 10 h : l'échéance inscrite « avant 10 h » est finie.
+ */
+describe("ReviseOrderHandler — une livraison sur stock", () => {
+  const ADDRESS = {
+    label: "",
+    ligne1: "2 rue Neuve",
+    ligne2: "",
+    codePostal: "73150",
+    ville: "Val d'Isère",
+    pays: "France",
+  };
+
+  function deliveredShelfOrder(): Promise<RevisableOrder> {
+    return shelfOrder({
+      shelfSiteId: LABO_POINT.id,
+      entryOrigin: "commercial",
+      // La remise du point de retrait de la scène ne vaut pas pour une livraison.
+      discountPromotionId: null,
+      discountAdjustment: null,
+      discountLabel: null,
+      discountCents: 0,
+      discountTtcCents: null,
+      activeDiscounts: [],
+      fulfillment: {
+        method: "delivery",
+        deliveryZoneId: ZONE.id,
+        deliveryAddress: ADDRESS,
+        deliveryAddressId: BOOK_ADDRESS_ID,
+        pickupAddress: null,
+      },
+    });
+  }
+
+  it("déplacer la livraison vers une échéance déjà finie est refusé, rien n'est écrit", async () => {
+    const mount = shelfMount();
+    const { handler, asSeen, revisions } = reviseScene(await deliveredShelfOrder(), {
+      plans: mount.plans,
+      shelf: mount.shelf,
+    });
+
+    await expect(
+      handler.execute(
+        await revise(asSeen, STAFF, 10, {
+          fulfillmentMethod: "delivery",
+          pickupAddressId: null,
+          requestedWindow: { start: null, end: "10:00" },
+          deliveryAddressId: BOOK_ADDRESS_ID,
+          deliveryAddress: ADDRESS,
+        }),
+      ),
+    ).rejects.toBeInstanceOf(ShelfDeliverySlotPastError);
+    expect(revisions.saved).toEqual([]);
+  });
+
+  it("le client pro juge sa porte sur la vitrine source, pas sur un point de retrait absent", async () => {
+    const mount = shelfMount({ proPickupEnd: "09:00" });
+    const { handler } = reviseScene(await deliveredShelfOrder(), {
+      plans: mount.plans,
+      shelf: mount.shelf,
+    });
+
+    // La fenêtre pro de la vitrine est finie : le refus nomme le point, jamais `null`.
+    await expect(handler.execute(await revise(refusedEarly, CUSTOMER, 11))).rejects.toMatchObject({
+      code: "orders.shelf.no_pickup_left",
+      siteLabel: "Village",
+    });
   });
 });

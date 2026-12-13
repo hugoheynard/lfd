@@ -1,4 +1,4 @@
-import type { FulfillmentWindow } from "@lfd/contracts";
+import type { FulfillmentMethod, FulfillmentWindow } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { sameDayDoorOf } from "../../../../order-cutoffs/domain/same-day-doors.js";
@@ -8,14 +8,11 @@ import type {
   RevisionActor,
 } from "../../domain/entities/order-revision.js";
 import type { SameDayOrderClosedError } from "../../../domain/errors/same-day-order-closed.error.js";
-import {
-  type NoPickupLeftTodayError,
-  ShelfSlotPastError,
-} from "../../../domain/errors/shelf-circuit-errors.js";
+import type { NoPickupLeftTodayError } from "../../../domain/errors/shelf-circuit-errors.js";
 import { ShelfOrderNotTodayError } from "../../../domain/errors/shelf-order-errors.js";
 import type { RevisionVerdict } from "../../domain/services/order-revisability.js";
 import { revisedShelfClaimOf, shelfClaimOf } from "../../../domain/services/shelf-circuit.js";
-import { shelfSlotAhead } from "../../../domain/services/shelf-slot.js";
+import { shelfSlotAhead, shelfSlotPastError } from "../../../domain/services/shelf-slot.js";
 import { OrderPlanGate } from "../../../application/services/order-plan-gate.service.js";
 import { ShelfCircuit } from "../../../application/services/shelf-circuit.service.js";
 
@@ -80,7 +77,8 @@ export class ShelfRevising {
    * remise aussitôt et ne se modifie plus ; un créneau inchangé n'est pas
    * rejugé — la commande reste modifiable jusqu'au retrait.
    *
-   * @throws {ShelfSlotPastError} le nouveau créneau est déjà fini.
+   * @throws {ShelfSlotPastError} le nouveau créneau d'un retrait est déjà fini.
+   * @throws {ShelfDeliverySlotPastError} celui d'une livraison.
    * @throws {ShelfStockShortError} une hausse dépasse ce qui reste.
    */
   async hold(order: RevisableOrder, revision: OrderRevisionToSave): Promise<void> {
@@ -89,6 +87,7 @@ export class ShelfRevising {
         order.agreed.window.value,
         revision.state.agreed.window.value,
         this.plans.nowTime(),
+        order.fulfillment.method,
       );
     }
     const before = revisedShelfClaimOf(order);
@@ -109,7 +108,8 @@ export class ShelfRevising {
     }
     return this.circuit.refusalFor(
       sameDayDoorOf(order.companyId, actorKind === "staff"),
-      order.fulfillment.pickupAddress?.siteId ?? null,
+      // La vitrine source : le point de départ d'une livraison sur stock.
+      order.shelfSiteId ?? order.fulfillment.pickupAddress?.siteId ?? null,
     );
   }
 }
@@ -119,9 +119,10 @@ function ensureChangedSlotAhead(
   before: FulfillmentWindow | null,
   after: FulfillmentWindow | null,
   nowTime: string,
+  method: FulfillmentMethod,
 ): void {
   const changed = before?.start !== after?.start || before?.end !== after?.end;
   if (changed && !shelfSlotAhead(after, nowTime)) {
-    throw new ShelfSlotPastError(after?.end ?? nowTime);
+    throw shelfSlotPastError(after?.end ?? nowTime, method);
   }
 }

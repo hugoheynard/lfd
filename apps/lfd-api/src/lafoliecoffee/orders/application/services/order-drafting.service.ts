@@ -243,6 +243,7 @@ export class OrderDrafting {
       content.requestedDeliveryDate,
       requestedSupply,
       requestedShortcut,
+      entryOrigin,
     );
     // L'arrêt du plan ferme la journée au CLIENT, heure limite ou pas (lot O3) :
     // refusé ici, tôt et sans verrou ; `holdSupply` le reprend sous verrou. La
@@ -361,8 +362,13 @@ export class OrderDrafting {
       return this.ensureNotTooLate(content, parties, policy);
     }
     await this.shelf.ensureOpen(parties, siteId);
-    // La saisie du commercial pose l'heure où le client VIENDRA.
-    ensureShelfSlotAhead(content.requestedWindow, entryOrigin, this.plans.nowTime());
+    // La saisie du commercial pose l'heure où le client VIENDRA, ou sera livré.
+    ensureShelfSlotAhead(
+      content.requestedWindow,
+      entryOrigin,
+      this.plans.nowTime(),
+      content.fulfillmentMethod,
+    );
     return NOTHING_OWED;
   }
 

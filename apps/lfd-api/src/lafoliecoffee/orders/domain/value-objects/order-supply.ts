@@ -4,9 +4,10 @@
  *
  * - `planned` : fabriquée pour elle — elle entre au plan du fournil, au
  *   transfert, aux échéances du four. Toute commande d'avant la marque.
- * - `shelf` : prise dans le stock du jour de la vitrine de son point — un
- *   retrait d'aujourd'hui, qu'aucun lecteur de production ni de transport ne
- *   voit (`notFromStock`, `plan-filter.ts`).
+ * - `shelf` : prise dans le stock du jour d'une vitrine — pour aujourd'hui,
+ *   qu'aucun lecteur de production ni de transport ne voit (`notFromStock`,
+ *   `plan-filter.ts`). Un retrait la prend à son point ; une livraison, que
+ *   seule l'équipe saisit, à la vitrine du point de départ des tournées.
  *
  * - `after_the_fact` : un complément constaté après coup — un article livré en
  *   plus, jamais saisi, facturé par une petite commande rattachée à son
@@ -14,9 +15,10 @@
  *   le jour de son origine : ni fournil, ni colisage, ni tournée, ni comptoir.
  *   Seule la fabrique `Order.supplement` la pose.
  *
- * Ce n'est ni un mode d'acheminement (elle reste un `pickup` pour la file du
- * comptoir, la remise, le BL et la facture) ni `placedOffPlan`, qui n'est
- * qu'un badge. Figée à la passation : l'agrégat n'a aucun setter.
+ * Ce n'est ni un mode d'acheminement (retrait ou livraison se lisent sur
+ * `fulfillment.method`, et la file du comptoir, la remise, le BL et la
+ * facture suivent ce mode) ni `placedOffPlan`, qui n'est qu'un badge. Figée
+ * à la passation : l'agrégat n'a aucun setter.
  */
 export const ORDER_SUPPLIES = ["planned", "shelf", "after_the_fact"] as const;
 
@@ -46,6 +48,9 @@ export type OrderEntryOrigin = (typeof ORDER_ENTRY_ORIGINS)[number];
 /** La saisie au comptoir — la seule origine d'une commande réglée à la caisse de la boutique. */
 export const COUNTER_ENTRY: OrderEntryOrigin = "counter";
 
+/** La saisie du commercial — la seule origine qui livre depuis la vitrine. */
+export const COMMERCIAL_ENTRY: OrderEntryOrigin = "commercial";
+
 /**
  * **La marque décidée par l'appelant**, telle que `Order.draft` la reçoit.
  *
@@ -62,7 +67,23 @@ export type OrderSupplyDecision =
       readonly supply: "shelf";
       readonly today: string;
       readonly entryShortcut: OrderEntryShortcut | null;
+      /**
+       * La porte de la livraison sur stock — absente, une livraison est
+       * refusée. Seule la saisie de l'équipe la pose (`staffSupplyOf`) : une
+       * commande du client ne peut pas devenir une livraison sur stock.
+       */
+      readonly delivery?: ShelfDeliverySource;
     };
+
+/**
+ * **D'où part une livraison sur stock** : la vitrine du point de départ des
+ * tournées, lue par le serveur à la passation — `null` quand aucun point ne
+ * fait départ. Le commercial ne la choisit pas : c'est de là que part le
+ * camion.
+ */
+export interface ShelfDeliverySource {
+  readonly departureSiteId: string | null;
+}
 
 /**
  * La marque telle que la commande la porte et la rend — sans « aujourd'hui ».

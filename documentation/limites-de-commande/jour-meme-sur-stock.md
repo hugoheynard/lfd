@@ -19,20 +19,24 @@ n'entre pas dans un plan déjà figé : elle puise dans ce qui est déjà en vit
 Une commande porte donc **d'où vient sa marchandise** : `orders.supply`,
 `planned` (fabriquée pour elle) ou `shelf` (prise dans la vitrine). La marque
 est décidée **par le serveur**, figée à la passation, sans setter ; ce n'est
-pas un mode d'acheminement — une `shelf` reste un **retrait** pour la file du
-comptoir, la remise, le BL et la facture. `placed_off_plan` reste un simple
-badge et ne la remplace pas.
+pas un mode d'acheminement — une `shelf` est un **retrait**, ou une
+**livraison** quand le commercial la saisit ainsi, et la file du comptoir, la
+remise, le BL et la facture suivent ce mode. La vitrine où elle prend sa part
+est figée en `orders.shelf_site_id` : le point de retrait, ou le point de
+départ des tournées pour une livraison
+([`plan-livraison-du-jour-sur-stock.md`](../commandes/passation/plan-livraison-du-jour-sur-stock.md)).
+`placed_off_plan` reste un simple badge et ne la remplace pas.
 
 Trois portes sur le même circuit :
 
-|              | Client en ligne (particulier, pro si ouvert)       | Pro au comptoir — « Retrait immédiat »         | Commercial — « Retrait boutique sur stock »                |
-| ------------ | -------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
-| Qui passe    | le client                                          | l'équipe, depuis `/comptoir`                   | le commercial, depuis la saisie (au téléphone)             |
-| Point        | celui qu'il choisit                                | celui ouvert dans la bande du comptoir         | celui qu'il choisit                                        |
-| Règlement    | carte en ligne (pro : selon son compte)            | au compte, ou lien de paiement (option admin)  | au compte, ou lien de paiement (tenu `shelf_hold_minutes`) |
-| Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur | un créneau du point pas encore fini, ou « à partir de »    |
-| Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             | au comptoir, geste normal, à l'heure dite                  |
-| Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        | retrait                                                    |
+|              | Client en ligne (particulier, pro si ouvert)       | Pro au comptoir — « Retrait immédiat »         | Commercial — « Retrait boutique sur stock »                                     |
+| ------------ | -------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| Qui passe    | le client                                          | l'équipe, depuis `/comptoir`                   | le commercial, depuis la saisie (au téléphone)                                  |
+| Point        | celui qu'il choisit                                | celui ouvert dans la bande du comptoir         | celui qu'il choisit                                                             |
+| Règlement    | carte en ligne (pro : selon son compte)            | au compte, ou lien de paiement (option admin)  | au compte, ou lien de paiement (tenu `shelf_hold_minutes`)                      |
+| Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur | un créneau du point pas encore fini, ou « à partir de »                         |
+| Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             | au comptoir, geste normal, à l'heure dite                                       |
+| Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        | retrait, ou livraison prise sur la vitrine du point de départ (créneau à venir) |
 
 Le retrait immédiat **n'est pas un type de commande** (Hugo, 2026-11-02) :
 c'est un raccourci qui pré-règle une `shelf` et pose

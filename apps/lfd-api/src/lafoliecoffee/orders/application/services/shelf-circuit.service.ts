@@ -2,6 +2,7 @@ import type { StaffEntryShortcut, StaffOrderSupply } from "@lfd/contracts";
 import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { DepartureSiteReader } from "../../../../delivery/channels/commerce/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import {
   sameDayDoorOf,
@@ -28,8 +29,11 @@ import {
   type ShelfClaim,
 } from "../../domain/services/shelf-circuit.js";
 import {
+  COMMERCIAL_ENTRY,
   PLANNED_SUPPLY,
+  type OrderEntryOrigin,
   type OrderSupplyDecision,
+  type ShelfDeliverySource,
 } from "../../domain/value-objects/order-supply.js";
 import { OrderPlanGate } from "./order-plan-gate.service.js";
 import type { OrderParties } from "./order-parties.js";
@@ -56,6 +60,7 @@ export class ShelfCircuit {
     private readonly stock: DayShelfStock,
     private readonly clock: Clock,
     private readonly withoutStock: CounterImmediateWithoutStock,
+    private readonly departure: DepartureSiteReader,
   ) {}
 
   /**
@@ -63,7 +68,9 @@ export class ShelfCircuit {
    *
    * - l'équipe : ce que l'écran envoie (`planned` par défaut — le raccourci
    *   « Retrait immédiat » envoie `shelf` et `immediate_pickup`, lot L6 ;
-   *   un raccourci sans `shelf` est refusé, {@link staffSupplyOf}) ;
+   *   un raccourci sans `shelf` est refusé, {@link staffSupplyOf}). Une
+   *   `shelf` du commercial, sans raccourci, porte le point de départ des
+   *   tournées, lu ici : c'est la vitrine d'où part une livraison sur stock ;
    * - un client : `shelf` pour AUJOURD'HUI sur un plan ARRÊTÉ — aujourd'hui
    *   ne se fabrique plus pour lui. Plan ouvert (pas encore arrêté, ou
    *   rouvert) : `planned`, le fournil la prend.
@@ -77,16 +84,40 @@ export class ShelfCircuit {
     parties: Pick<OrderParties, "placedByStaffId">,
     day: string | null,
     requested: StaffOrderSupply | undefined,
-    shortcut?: StaffEntryShortcut,
+    shortcut: StaffEntryShortcut | undefined,
+    // D'où vient la saisie de l'équipe ; `null` pour le client.
+    entryOrigin: OrderEntryOrigin | null,
   ): Promise<OrderSupplyDecision> {
     const today = this.plans.today();
     if (parties.placedByStaffId !== null) {
-      return staffSupplyOf(requested, shortcut, today);
+      return staffSupplyOf(
+        requested,
+        shortcut,
+        today,
+        await this.deliveryOf(requested, shortcut, entryOrigin),
+      );
     }
     if (day !== today || !(await this.plans.isClosed(today))) {
       return PLANNED_SUPPLY;
     }
     return shelfOn(today);
+  }
+
+  /**
+   * La porte de la livraison sur stock : la saisie du COMMERCIAL sur la
+   * vitrine, sans « Retrait immédiat » — la seule qui la reçoit, le point de
+   * départ n'est lu que là. Le comptoir sert le client qui est devant lui :
+   * une livraison n'y a pas de sens.
+   */
+  private async deliveryOf(
+    requested: StaffOrderSupply | undefined,
+    shortcut: StaffEntryShortcut | undefined,
+    entryOrigin: OrderEntryOrigin | null,
+  ): Promise<ShelfDeliverySource | undefined> {
+    if (requested !== "shelf" || shortcut !== undefined || entryOrigin !== COMMERCIAL_ENTRY) {
+      return undefined;
+    }
+    return { departureSiteId: await this.departure.currentSiteId() };
   }
 
   /**

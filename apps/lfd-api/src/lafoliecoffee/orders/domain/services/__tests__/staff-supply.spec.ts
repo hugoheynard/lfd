@@ -37,6 +37,25 @@ describe("staffSupplyOf — ce que l'écran de l'équipe envoie", () => {
     });
   });
 
+  it("sur la vitrine, la porte de la livraison porte le point de départ ; jamais avec le raccourci", () => {
+    const delivery = { departureSiteId: "site_depot" };
+
+    expect(staffSupplyOf("shelf", undefined, TODAY, delivery)).toStrictEqual({
+      supply: "shelf",
+      today: TODAY,
+      entryShortcut: null,
+      delivery,
+    });
+    expect(staffSupplyOf("shelf", "immediate_pickup", TODAY, delivery)).toStrictEqual({
+      supply: "shelf",
+      today: TODAY,
+      entryShortcut: "immediate_pickup",
+    });
+    expect(staffSupplyOf("planned", undefined, TODAY, delivery)).toStrictEqual({
+      supply: "planned",
+    });
+  });
+
   it("refuse le raccourci sur une commande programmée, demandée ou par défaut", () => {
     expect(() => staffSupplyOf("planned", "immediate_pickup", TODAY)).toThrow(
       EntryShortcutOffShelfError,

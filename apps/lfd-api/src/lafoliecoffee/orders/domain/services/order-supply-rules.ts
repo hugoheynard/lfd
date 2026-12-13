@@ -3,6 +3,7 @@ import type { OrderFulfillmentInput } from "../entities/order-shapes.js";
 import {
   CounterLinkSettlementRefusedError,
   EntryShortcutOffShelfError,
+  ShelfDeliveryWithoutDepartureError,
   ShelfOrderNotPickupError,
   ShelfOrderNotTodayError,
   ShelfOrderRouteChangeError,
@@ -18,6 +19,7 @@ import {
   type OrderEntryShortcut,
   type OrderSupply,
   type OrderSupplyDecision,
+  type ShelfDeliverySource,
 } from "../value-objects/order-supply.js";
 import type { RevisedFulfillment } from "./fulfillment-promotion.js";
 
@@ -26,15 +28,17 @@ import type { RevisedFulfillment } from "./fulfillment-promotion.js";
  * marque neuve ne compile pas tant qu'elle n'est pas jugée ici.
  *
  * - `planned` : rien à juger.
- * - `shelf` (plan du jour J, §11.1, §12 « l'agrégat reçoit aujourd'hui ») : un
- *   retrait, pour une journée donnée, et cette journée est aujourd'hui. Une
- *   commande `shelf` datée de demain ne serait jamais cuite — le plan ne la
- *   voit pas.
+ * - `shelf` (plan du jour J, §11.1, §12 « l'agrégat reçoit aujourd'hui ») :
+ *   pour une journée donnée, et cette journée est aujourd'hui. Une commande
+ *   `shelf` datée de demain ne serait jamais cuite — le plan ne la voit pas.
+ *   Un retrait, ou une livraison quand la décision en ouvre la porte
+ *   (`delivery`, saisie de l'équipe) et qu'un point fait départ des tournées.
  * - `after_the_fact` (`le-pointage-et-les-rattrapages.md`) : une saisie de
  *   l'équipe, pour une journée — celle de son origine. Le jour n'est pas
  *   comparé à aujourd'hui : il est passé, par définition.
  *
- * @throws {ShelfOrderNotPickupError} une livraison prise sur la vitrine.
+ * @throws {ShelfOrderNotPickupError} une livraison sur stock sans la porte de l'équipe.
+ * @throws {ShelfDeliveryWithoutDepartureError} une livraison sur stock sans point de départ.
  * @throws {ShelfOrderNotTodayError} sur la vitrine, sans journée ou une autre qu'aujourd'hui.
  * @throws {SupplementWithoutStaffError} un complément sans saisie de l'équipe.
  * @throws {SupplementWithoutDayError} un complément sans journée.
@@ -49,7 +53,7 @@ export function ensureSupplyFits(
     case "planned":
       return;
     case "shelf":
-      ensureShelfFits(decision.today, fulfillment, requestedDeliveryDate);
+      ensureShelfFits(decision, fulfillment, requestedDeliveryDate);
       return;
     case "after_the_fact":
       if (placedByStaffId === null) {
@@ -63,17 +67,41 @@ export function ensureSupplyFits(
 }
 
 function ensureShelfFits(
-  today: string,
+  decision: Extract<OrderSupplyDecision, { supply: "shelf" }>,
   fulfillment: OrderFulfillmentInput,
   requestedDeliveryDate: Date | null,
 ): void {
   if (fulfillment.method !== "pickup") {
-    throw new ShelfOrderNotPickupError();
+    if (decision.delivery === undefined) {
+      throw new ShelfOrderNotPickupError();
+    }
+    if (decision.delivery.departureSiteId === null) {
+      throw new ShelfDeliveryWithoutDepartureError();
+    }
   }
   const serviceDay = dayOf(requestedDeliveryDate);
-  if (serviceDay !== today) {
-    throw new ShelfOrderNotTodayError(serviceDay, today);
+  if (serviceDay !== decision.today) {
+    throw new ShelfOrderNotTodayError(serviceDay, decision.today);
   }
+}
+
+/**
+ * **La vitrine source que la commande fige** : le point de retrait pour un
+ * retrait, le point de départ des tournées pour une livraison — `null` hors
+ * `shelf`. À lire après {@link ensureSupplyFits}, qui a refusé une livraison
+ * sans point de départ.
+ */
+export function shelfSiteOf(
+  decision: OrderSupplyDecision,
+  fulfillment: OrderFulfillmentInput,
+): string | null {
+  if (decision.supply !== "shelf") {
+    return null;
+  }
+  if (fulfillment.method === "pickup") {
+    return fulfillment.pickupAddress?.siteId ?? null;
+  }
+  return decision.delivery?.departureSiteId ?? null;
 }
 
 /**
@@ -81,8 +109,11 @@ function ensureShelfFits(
  * raccourci, lot L6) : ce que l'écran envoie, `planned` s'il n'envoie rien.
  * Le « Retrait immédiat » n'existe que sur une `shelf` — la forme
  * {@link OrderSupplyDecision} le rend inexprimable ailleurs, et ce refus le
- * dit au vendeur plutôt que de l'oublier en silence. Le retrait, la journée
+ * dit au vendeur plutôt que de l'oublier en silence. Le mode, la journée
  * et le point sont ensuite jugés par l'agrégat ({@link ensureSupplyFits}).
+ *
+ * `delivery` ouvre la livraison sur stock : c'est la seule porte qui la pose.
+ * Le « Retrait immédiat » ne la reçoit jamais — le client est au comptoir.
  *
  * @throws {EntryShortcutOffShelfError} un raccourci sur une commande programmée.
  */
@@ -90,9 +121,13 @@ export function staffSupplyOf(
   requested: OrderSupply | undefined,
   shortcut: OrderEntryShortcut | undefined,
   today: string,
+  delivery?: ShelfDeliverySource,
 ): OrderSupplyDecision {
   if (requested === "shelf") {
-    return { supply: "shelf", today, entryShortcut: shortcut ?? null };
+    if (shortcut !== undefined || delivery === undefined) {
+      return { supply: "shelf", today, entryShortcut: shortcut ?? null };
+    }
+    return { supply: "shelf", today, entryShortcut: null, delivery };
   }
   if (shortcut !== undefined) {
     throw new EntryShortcutOffShelfError();
@@ -146,10 +181,13 @@ export function ensureCounterSettlement(
 
 /**
  * **La révision d'une commande sur stock rejuge l'invariant** (§13, sérieux) :
- * ses lignes et ses quantités changent, ni son mode, ni sa journée, ni son
- * point. Ce n'est pas `isQuantitiesOnly`, qui refuserait un article nouveau.
+ * ses lignes et ses quantités changent, ni son mode, ni sa journée, ni sa
+ * vitrine source. Ce n'est pas `isQuantitiesOnly`, qui refuserait un article
+ * nouveau. La vitrine d'un retrait est son point ; celle d'une livraison, le
+ * point de départ figé à la passation, que la recomposition recopie sans
+ * jamais le relire.
  *
- * @throws {ShelfOrderRouteChangeError} le mode, la journée ou le point change.
+ * @throws {ShelfOrderRouteChangeError} le mode, la journée ou le point de retrait change.
  */
 export function ensureShelfKeepsRoute(order: RevisableOrder, after: RevisedFulfillment): void {
   if (!takenFromShelf(order.supply)) {
@@ -161,7 +199,10 @@ export function ensureShelfKeepsRoute(order: RevisableOrder, after: RevisedFulfi
   if (after.serviceDay !== order.serviceDay) {
     throw new ShelfOrderRouteChangeError(order.orderId, "date");
   }
-  if (after.pickupSiteId !== (order.fulfillment.pickupAddress?.siteId ?? null)) {
+  if (
+    after.method === "pickup" &&
+    after.pickupSiteId !== (order.shelfSiteId ?? order.fulfillment.pickupAddress?.siteId ?? null)
+  ) {
     throw new ShelfOrderRouteChangeError(order.orderId, "pickup_point");
   }
 }

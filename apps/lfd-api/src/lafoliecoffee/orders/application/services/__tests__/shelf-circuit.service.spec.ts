@@ -44,20 +44,24 @@ describe("ShelfCircuit.decide — le serveur décide la marque", () => {
   it("un client, aujourd'hui, plan arrêté : sur la vitrine", async () => {
     const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])));
 
-    expect(await circuit.decide(CLIENT, TODAY, undefined)).toEqual(SHELF_TODAY);
+    expect(await circuit.decide(CLIENT, TODAY, undefined, undefined, null)).toEqual(SHELF_TODAY);
   });
 
   it("un client, aujourd'hui, plan ouvert (pas encore arrêté, ou rouvert) : fabriquée", async () => {
     const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans()));
 
-    expect(await circuit.decide(CLIENT, TODAY, undefined)).toEqual({ supply: "planned" });
+    expect(await circuit.decide(CLIENT, TODAY, undefined, undefined, null)).toEqual({
+      supply: "planned",
+    });
   });
 
   it("un client ne choisit pas la marque : `shelf` demandé pour demain reste fabriqué", async () => {
     const plans = new FixedClosedPlans([TODAY, TOMORROW]);
     const circuit = shelfCircuitOf(gateOf(plans));
 
-    expect(await circuit.decide(PRO, TOMORROW, "shelf")).toEqual({ supply: "planned" });
+    expect(await circuit.decide(PRO, TOMORROW, "shelf", undefined, null)).toEqual({
+      supply: "planned",
+    });
     expect(plans.asked).toEqual([]);
   });
 
@@ -65,15 +69,58 @@ describe("ShelfCircuit.decide — le serveur décide la marque", () => {
     const plans = new FixedClosedPlans([TODAY]);
     const circuit = shelfCircuitOf(gateOf(plans));
 
-    expect(await circuit.decide(STAFF, TODAY, "shelf")).toEqual(SHELF_TODAY);
-    expect(await circuit.decide(STAFF, TODAY, undefined)).toEqual({ supply: "planned" });
+    expect(await circuit.decide(STAFF, TODAY, "shelf", undefined, "commercial")).toEqual({
+      ...SHELF_TODAY,
+      delivery: { departureSiteId: null },
+    });
+    expect(await circuit.decide(STAFF, TODAY, undefined, undefined, "commercial")).toEqual({
+      supply: "planned",
+    });
     expect(plans.asked).toEqual([]);
+  });
+
+  it("l'équipe sur la vitrine : la porte de la livraison porte le point de départ des tournées", async () => {
+    const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])), {
+      departureSiteId: "site_depot",
+    });
+
+    expect(await circuit.decide(STAFF, TODAY, "shelf", undefined, "commercial")).toStrictEqual({
+      ...SHELF_TODAY,
+      delivery: { departureSiteId: "site_depot" },
+    });
+    expect(
+      await circuit.decide(STAFF, TODAY, "shelf", "immediate_pickup", "counter"),
+    ).toStrictEqual({
+      ...SHELF_TODAY,
+      entryShortcut: "immediate_pickup",
+    });
+  });
+
+  it("le comptoir sur la vitrine n'a pas la porte de la livraison : seul le commercial livre", async () => {
+    const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])), {
+      departureSiteId: "site_depot",
+    });
+
+    expect(await circuit.decide(STAFF, TODAY, "shelf", undefined, "counter")).toStrictEqual(
+      SHELF_TODAY,
+    );
+  });
+
+  it("un client sur la vitrine n'a jamais la porte de la livraison, point de départ ou pas", async () => {
+    const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])), {
+      departureSiteId: "site_depot",
+    });
+
+    expect(await circuit.decide(CLIENT, TODAY, "shelf", undefined, null)).toStrictEqual(
+      SHELF_TODAY,
+    );
+    expect(await circuit.decide(PRO, TODAY, "shelf", undefined, null)).toStrictEqual(SHELF_TODAY);
   });
 
   it("l'équipe : le « Retrait immédiat » se garde sur la commande sur stock (lot L6)", async () => {
     const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])));
 
-    expect(await circuit.decide(STAFF, TODAY, "shelf", "immediate_pickup")).toEqual({
+    expect(await circuit.decide(STAFF, TODAY, "shelf", "immediate_pickup", "counter")).toEqual({
       ...SHELF_TODAY,
       entryShortcut: "immediate_pickup",
     });
@@ -83,17 +130,19 @@ describe("ShelfCircuit.decide — le serveur décide la marque", () => {
     const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])));
 
     await expect(
-      circuit.decide(STAFF, TODAY, "planned", "immediate_pickup"),
+      circuit.decide(STAFF, TODAY, "planned", "immediate_pickup", "counter"),
     ).rejects.toBeInstanceOf(EntryShortcutOffShelfError);
     await expect(
-      circuit.decide(STAFF, TODAY, undefined, "immediate_pickup"),
+      circuit.decide(STAFF, TODAY, undefined, "immediate_pickup", "counter"),
     ).rejects.toBeInstanceOf(EntryShortcutOffShelfError);
   });
 
   it("un client ne pose jamais le raccourci, même s'il l'envoie", async () => {
     const circuit = shelfCircuitOf(gateOf(new FixedClosedPlans([TODAY])));
 
-    expect(await circuit.decide(CLIENT, TODAY, "shelf", "immediate_pickup")).toEqual(SHELF_TODAY);
+    expect(await circuit.decide(CLIENT, TODAY, "shelf", "immediate_pickup", null)).toEqual(
+      SHELF_TODAY,
+    );
   });
 });
 

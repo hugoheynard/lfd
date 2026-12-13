@@ -32,7 +32,13 @@ export class ForeseenLateFee {
     if (companyId === null || day === null) {
       return null;
     }
-    const supply = await this.shelf.decide({ placedByStaffId: null }, day, undefined);
+    const supply = await this.shelf.decide(
+      { placedByStaffId: null },
+      day,
+      undefined,
+      undefined,
+      null,
+    );
     if (supply.supply !== "planned") {
       return null;
     }

@@ -8,12 +8,29 @@ import { BusinessError, DomainError } from "../../../../platform/shared/errors/a
  * plan) ni présente en vitrine.
  */
 
-/** Une commande sur stock est un retrait : la livraison du jour est hors périmètre (§8). */
+/**
+ * Une livraison sur stock sans porte qui l'ouvre : la commande du client, ou
+ * le « Retrait immédiat » du comptoir. Seule la saisie du commercial livre
+ * depuis la vitrine.
+ */
 export class ShelfOrderNotPickupError extends DomainError {
   constructor() {
     super(
       "orders.shelf.not_pickup",
       "Une commande prise sur le stock de la vitrine se retire au comptoir : elle ne peut pas être livrée. Choisissez le retrait, ou passez une commande programmée pour la livraison.",
+    );
+  }
+}
+
+/**
+ * Une livraison sur stock part de la vitrine du point de départ des tournées ;
+ * sans point de départ, elle n'a aucune vitrine où prendre sa part.
+ */
+export class ShelfDeliveryWithoutDepartureError extends BusinessError {
+  constructor() {
+    super(
+      "orders.shelf.delivery_without_departure",
+      "Aucun point ne fait départ des tournées : la livraison sur stock n'a pas de vitrine. Réglez-le dans Livraison › Point de départ.",
     );
   }
 }

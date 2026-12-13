@@ -42,6 +42,19 @@ export class ShelfSlotPastError extends BusinessError {
 }
 
 /**
+ * La sœur de {@link ShelfSlotPastError} pour une livraison sur stock : le
+ * créneau dit quand le livreur arrive, un créneau fini ne se tient plus.
+ */
+export class ShelfDeliverySlotPastError extends BusinessError {
+  constructor(readonly end: string) {
+    super(
+      "orders.shelf.delivery_slot_past",
+      "Ce créneau de livraison est déjà passé : choisissez un créneau à venir.",
+    );
+  }
+}
+
+/**
  * Ce qui reste en vitrine ne couvre pas la ligne — y compris un article
  * absent du stock du jour (un panier mixte, §3 : « un panier pour
  * aujourd'hui ne contient que des articles du stock du jour »).

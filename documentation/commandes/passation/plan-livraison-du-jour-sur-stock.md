@@ -1,6 +1,6 @@
 # Plan — la livraison du jour sur stock, « jetée dans le camion »
 
-> **Statut : 🔨 D1 bâti le 2026-12-13 ; D2–D4 à bâtir.**
+> **Statut : 🔨 D1 et D2 bâtis le 2026-12-13 ; D3–D4 à bâtir.**
 >
 > Demande de Hugo, 2026-12-13 : ajouter à la commande sur stock, qu'on fait
 > aujourd'hui en retrait, le fait que ce soit une **livraison** — « pour le
