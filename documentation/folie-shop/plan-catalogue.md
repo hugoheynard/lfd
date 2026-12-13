@@ -269,6 +269,54 @@ s'applique qu'au moment de publier.
 
 ---
 
+### 5.7 Dépublier, archiver, restaurer, supprimer
+
+Quatre gestes distincts, avec la même sémantique que le référentiel du café
+(`ProductStatus` : `draft`, `published`, `archived`, `deleted` ;
+[`pim/plan-effacer-une-fiche-archivee.md`](../pim/plan-effacer-une-fiche-archivee.md)).
+**Aucun ne détruit une ligne** (CLAUDE.md, § 3 : pas de DELETE physique) : un
+SKU ne revient jamais, et la commande garde son snapshot.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Brouillon: draft
+  Brouillon --> EnLigne: publier
+  EnLigne --> Brouillon: dépublier
+  Brouillon --> Archivé: archiver
+  Archivé --> Brouillon: restaurer
+  Archivé --> Supprimé: supprimer
+```
+
+| Geste         | Ce que ça veut dire                                                                                                                                      | Réversible                                                         | Ce que l'agrégat refuse                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------- |
+| **Dépublier** | une pause : le produit sort de la boutique, reste dans le catalogue courant, se republie quand on veut                                                   | oui, en republiant                                                 | un produit qui n'est pas en ligne            |
+| **Archiver**  | une fin de vie : le produit sort du catalogue courant, se consulte dans l'onglet « Archivés »                                                            | oui, par **restaurer**                                             | un produit en ligne : il se dépublie d'abord |
+| **Restaurer** | l'archivé revient en **brouillon**, jamais directement en ligne : gabarit, prix ou images ont pu changer, il repasse par la règle de publication (§ 5.6) | —                                                                  | un produit qui n'est pas archivé             |
+| **Supprimer** | il disparaît de tous les écrans du back-office ; seul le journal le garde (`product.deleted`, SKU et nom)                                                | pas depuis l'écran : par un geste d'entretien, à partir du journal | un produit qui n'est pas archivé             |
+
+**Supprimer ne se fait que depuis l'archive.** C'est le seul garde-fou, comme
+au PIM : on ne supprime pas par erreur un produit vivant, et il n'y a pas de
+condition « jamais vendu » (les commandes portent leur snapshot). Les quatre
+gestes relèvent du droit d'écriture du catalogue ; la confirmation de
+suppression répète le SKU et le nom.
+
+**Les autres agrégats suivent la même grammaire**, sans l'étape « en ligne » :
+
+| Agrégat             | Archiver                                                                            | Restaurer                                                        | Supprimer                      |
+| ------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------ |
+| Déclinaison         | `discontinue` : plus vendable, reste visible sur le produit                         | `reactivate` : revendable, sa combinaison doit être encore libre | depuis l'état arrêté seulement |
+| Taille d'une grille | `retireSize` : plus utilisable pour une nouvelle déclinaison                        | `restoreSize`                                                    | non : elle vit dans la grille  |
+| Grille, couleur     | `archive` : plus proposée ; les déclinaisons existantes la gardent                  | `restore`                                                        | depuis l'archive seulement     |
+| Catégorie           | `archive` : refusé tant qu'une sous-catégorie ou un produit non archivé y est rangé | `restore` : refusé si son parent est archivé                     | depuis l'archive seulement     |
+
+Chaque geste émet son fait (`product.unpublished`, `product.archived`,
+`product.restored`, `product.deleted`, `variant.discontinued`,
+`variant.reactivated`…), avec la richesse du § 6.
+
+**Laissé au plan du stock** : archiver un produit dont il reste du stock. Le
+catalogue ne connaît pas le stock et ne refuse donc pas ; le stock écoute
+`product.archived` et dira, dans son plan, s'il signale ce reliquat.
+
 ## 6. Ce que le catalogue publie (`channels/`)
 
 Le propriétaire parle de ce qui est à lui (CLAUDE.md, § 3) : un port étroit par
