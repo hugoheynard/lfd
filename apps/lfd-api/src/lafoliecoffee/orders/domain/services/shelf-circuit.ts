@@ -104,12 +104,13 @@ export interface ShelfClaim {
  */
 export type ShelfClaimSource = Pick<
   OrderToPlace,
-  "supply" | "requestedDeliveryDate" | "pickupAddress"
+  "supply" | "shelfSiteId" | "requestedDeliveryDate" | "pickupAddress"
 > & { readonly lines: readonly ShelfClaimLine[] };
 
 /**
  * La prise d'une commande composée, ou `null` si elle est fabriquée
- * (`planned`). Lue sur la forme persistée : c'est elle que le dépôt écrira,
+ * (`planned`). Son point est la vitrine source ; une commande d'avant la
+ * colonne n'a que son point de retrait, qui en tient lieu. Lue sur la forme persistée : c'est elle que le dépôt écrira,
  * et donc elle que les prélèvements reliront.
  */
 export function shelfClaimOf(order: ShelfClaimSource, atCounter: boolean): ShelfClaim | null {
@@ -119,7 +120,7 @@ export function shelfClaimOf(order: ShelfClaimSource, atCounter: boolean): Shelf
   return {
     // `@db.Date` composé à minuit UTC : le jour se relit tel quel.
     serviceDay: order.requestedDeliveryDate.toISOString().slice(0, 10),
-    siteId: order.pickupAddress?.siteId ?? null,
+    siteId: order.shelfSiteId ?? order.pickupAddress?.siteId ?? null,
     atCounter,
     lines: order.lines.map((line) => ({
       sku: line.sku,
@@ -141,7 +142,7 @@ export function revisedShelfClaimOf(order: RevisableOrder): ShelfClaim | null {
   }
   return {
     serviceDay: order.serviceDay,
-    siteId: order.fulfillment.pickupAddress?.siteId ?? null,
+    siteId: order.shelfSiteId ?? order.fulfillment.pickupAddress?.siteId ?? null,
     atCounter: order.entryOrigin === COUNTER_ENTRY,
     lines: order.lines.map((line) => ({
       sku: line.sku,

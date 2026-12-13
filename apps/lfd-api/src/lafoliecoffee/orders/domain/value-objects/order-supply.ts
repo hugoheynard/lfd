@@ -73,6 +73,11 @@ export interface OrderSupplyMark {
   readonly supply: OrderSupply;
   readonly entryShortcut: OrderEntryShortcut | null;
   readonly entryOrigin: OrderEntryOrigin | null;
+  /**
+   * La vitrine dont une commande `shelf` tire sa marchandise, quel que soit
+   * son mode — `null` hors `shelf`. C'est le point où le stock compte sa part.
+   */
+  readonly shelfSiteId: string | null;
 }
 
 /** Le comportement d'avant la marque : fabriquée pour elle. */
@@ -93,18 +98,24 @@ export const AFTER_THE_FACT_SUPPLY: AfterTheFactSupply = { supply: "after_the_fa
 /** Ce que l'agrégat juge et marque : une décision de la passation, ou le complément. */
 export type ComposedSupply = OrderSupplyDecision | AfterTheFactSupply;
 
-/** La marque d'une décision, sans le jour qui n'a servi qu'à la juger. */
+/**
+ * La marque d'une décision, sans le jour qui n'a servi qu'à la juger.
+ *
+ * @param shelfSiteId la vitrine source, gardée sur une `shelf` seulement :
+ *   une commande fabriquée ne prend rien à aucune vitrine.
+ */
 export function supplyMarkOf(
   decision: ComposedSupply,
   entryOrigin: OrderEntryOrigin | null,
+  shelfSiteId: string | null = null,
 ): OrderSupplyMark {
   switch (decision.supply) {
     case "shelf":
-      return { supply: "shelf", entryShortcut: decision.entryShortcut, entryOrigin };
+      return { supply: "shelf", entryShortcut: decision.entryShortcut, entryOrigin, shelfSiteId };
     case "planned":
-      return { supply: "planned", entryShortcut: null, entryOrigin };
+      return { supply: "planned", entryShortcut: null, entryOrigin, shelfSiteId: null };
     case "after_the_fact":
-      return { supply: "after_the_fact", entryShortcut: null, entryOrigin };
+      return { supply: "after_the_fact", entryShortcut: null, entryOrigin, shelfSiteId: null };
   }
 }
 

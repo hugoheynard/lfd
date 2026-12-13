@@ -14,9 +14,11 @@ import { siteIdOf } from "./pickup-site.parse.js";
  * vivent ; le port est déclaré par le réassort, qui possède le stock et n'a
  * pas le droit de lire ces tables (même figure que `PrismaPricedDecisionsReader`).
  *
- * Le point est dans le snapshot JSON du retrait : la journée et la marque
- * filtrent en base (peu de commandes `shelf` par jour), le point en mémoire,
- * par le même `siteIdOf` que tous les lecteurs des commandes.
+ * Le point est la vitrine source (`shelf_site_id`), quel que soit le mode :
+ * une livraison sur stock compte comme un retrait. Une commande d'avant la
+ * colonne n'a que le snapshot JSON de son retrait, relu par le même
+ * `siteIdOf` que tous les lecteurs des commandes. La journée et la marque
+ * filtrent en base (peu de commandes `shelf` par jour), le point en mémoire.
  *
  * Les lignes au poids comptent depuis le lot L2b-1, en grammes, à part des
  * pièces : un total par (article, unité), jamais les deux ensemble.
@@ -29,13 +31,13 @@ export class PrismaShelfDrawsReader extends ShelfDrawsReader {
 
   async drawsAt(serviceDay: string, siteId: string): Promise<readonly ShelfDraw[]> {
     const orders = await this.ordersOn(serviceDay);
-    return totalsOf(orders.filter((order) => siteIdOf(order.pickupAddress) === siteId));
+    return totalsOf(orders.filter((order) => shelfSiteOf(order) === siteId));
   }
 
   async drawsOn(serviceDay: string): Promise<ReadonlyMap<string, readonly ShelfDraw[]>> {
     const bySite = new Map<string, DrawnOrder[]>();
     for (const order of await this.ordersOn(serviceDay)) {
-      const siteId = siteIdOf(order.pickupAddress);
+      const siteId = shelfSiteOf(order);
       if (siteId !== null) {
         bySite.set(siteId, [...(bySite.get(siteId) ?? []), order]);
       }
@@ -43,17 +45,17 @@ export class PrismaShelfDrawsReader extends ShelfDrawsReader {
     return new Map([...bySite].map(([siteId, orders]) => [siteId, totalsOf(orders)]));
   }
 
-  /** Les commandes sur stock retirées ce jour-là, tous points confondus. */
+  /** Les commandes sur stock de ce jour-là, tous modes et tous points confondus. */
   private ordersOn(serviceDay: string): Promise<readonly DrawnOrder[]> {
     return this.prisma.order.findMany({
       where: {
         supply: SUPPLY_SHELF,
-        fulfillmentMethod: "pickup",
         requestedDeliveryDate: new Date(`${serviceDay}T00:00:00.000Z`),
         status: { notIn: [...SHELF_DRAW_STATUSES_EXCLUDED] },
       },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
+        shelfSiteId: true,
         pickupAddress: true,
         lines: {
           orderBy: { id: "asc" },
@@ -66,6 +68,7 @@ export class PrismaShelfDrawsReader extends ShelfDrawsReader {
 
 /** Une commande sur stock, telle que la lecture la rend. */
 interface DrawnOrder {
+  readonly shelfSiteId: string | null;
   readonly pickupAddress: unknown;
   readonly lines: readonly {
     readonly sku: string;
@@ -73,6 +76,11 @@ interface DrawnOrder {
     readonly quantity: number;
     readonly saleUnit: string;
   }[];
+}
+
+/** La vitrine source, ou le point de retrait d'une commande d'avant la colonne. */
+function shelfSiteOf(order: DrawnOrder): string | null {
+  return order.shelfSiteId ?? siteIdOf(order.pickupAddress);
 }
 
 /** Un total par (article, unité), dans l'ordre de première apparition. */

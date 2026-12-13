@@ -400,6 +400,7 @@ function seed(): RevisableOrder {
     refunds: { refundableCents: 0, inFlightCents: 0 },
     serviceDay: DAY,
     supply: "planned",
+    shelfSiteId: null,
     entryShortcut: null,
     entryOrigin: null,
     fulfillment: {

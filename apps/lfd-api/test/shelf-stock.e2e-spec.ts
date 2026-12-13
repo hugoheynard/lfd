@@ -127,6 +127,48 @@ describe("le reste du jour, décompté des commandes sur stock (lot L2)", () => 
   });
 });
 
+/** La vitrine source et le mode de la commande, tels que la base les garde. */
+async function shelfRow(orderId: string): Promise<{
+  readonly shelfSiteId: string | null;
+  readonly fulfillmentMethod: string;
+}> {
+  return ctx.prisma.order.findUniqueOrThrow({
+    where: { id: orderId },
+    select: { shelfSiteId: true, fulfillmentMethod: true },
+  });
+}
+
+describe("le point de la prise : la vitrine source, sinon le retrait (lot D1)", () => {
+  it("écrit le point de retrait comme vitrine source d'un retrait sur stock", async () => {
+    const s = await scene();
+    const orderId = await sell(s, 6);
+
+    expect(await shelfRow(orderId)).toEqual({ shelfSiteId: s.siteId, fulfillmentMethod: "pickup" });
+    expect(await remaining(s)).toBe(8);
+  });
+
+  it("compte au point de son retrait une commande d'avant la colonne", async () => {
+    const s = await scene();
+    const orderId = await sell(s, 6);
+    // Une ligne passée avant la migration n'a pas de vitrine source : seule
+    // une écriture directe la reproduit, l'agrégat la pose toujours.
+    await ctx.prisma.order.update({ where: { id: orderId }, data: { shelfSiteId: null } });
+
+    expect(await remaining(s)).toBe(8);
+  });
+
+  it("ne compte pas au point de retrait une commande dont la vitrine source est ailleurs", async () => {
+    const s = await scene();
+    const orderId = await sell(s, 6);
+    await ctx.prisma.order.update({
+      where: { id: orderId },
+      data: { shelfSiteId: "site_elsewhere" },
+    });
+
+    expect(await remaining(s)).toBe(14);
+  });
+});
+
 describe("une baisse de reçu sous le déjà-vendu (lot L2)", () => {
   it("est refusée par les trois chemins, et l'écriture refusée n'est pas gardée", async () => {
     const s = await scene();

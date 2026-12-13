@@ -114,6 +114,7 @@ export const REVISABLE_ORDER_SELECT = {
   cancelledAt: true,
   requestedDeliveryDate: true,
   supply: true,
+  shelfSiteId: true,
   entryShortcut: true,
   entryOrigin: true,
   fulfillmentMethod: true,
@@ -189,6 +190,7 @@ export interface RevisableOrderRow {
   readonly cancelledAt: Date | null;
   readonly requestedDeliveryDate: Date | null;
   readonly supply: OrderSupply;
+  readonly shelfSiteId: string | null;
   readonly entryShortcut: OrderEntryShortcut | null;
   readonly entryOrigin: OrderEntryOrigin | null;
   readonly fulfillmentMethod: FulfillmentMethod;
@@ -259,6 +261,7 @@ export function toRevisableOrder(row: RevisableOrderRow, refunds: RefundPosition
         ? null
         : row.requestedDeliveryDate.toISOString().slice(0, 10),
     supply: row.supply,
+    shelfSiteId: row.shelfSiteId,
     entryShortcut: row.entryShortcut,
     entryOrigin: row.entryOrigin,
     fulfillment: {

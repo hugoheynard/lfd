@@ -121,6 +121,7 @@ function placed(
     refunds: { refundableCents: 0, inFlightCents: 0 },
     serviceDay: TODAY,
     supply: state.supply,
+    shelfSiteId: state.shelfSiteId,
     entryShortcut: state.entryShortcut,
     entryOrigin: state.entryOrigin,
     fulfillment: atShop("site_village"),

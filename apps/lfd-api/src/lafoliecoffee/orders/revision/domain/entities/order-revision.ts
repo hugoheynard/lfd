@@ -102,6 +102,11 @@ export interface RevisableOrder {
    * commande `shelf` ne change ni de mode, ni de journée, ni de point.
    */
   readonly supply: OrderSupply;
+  /**
+   * La vitrine source d'une `shelf`, relue pour être reportée ; `null` hors
+   * `shelf` et sur une commande d'avant la colonne (repli : son point de retrait).
+   */
+  readonly shelfSiteId: string | null;
   /** Le raccourci de saisie, relu pour être reporté tel quel. */
   readonly entryShortcut: OrderEntryShortcut | null;
   /** D'où vient la saisie de l'équipe, relue pour être reportée telle quelle. */

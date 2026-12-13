@@ -213,7 +213,9 @@ export class Order {
     // l'agrégat : l'ordre des refus ne bouge pas (lot L1a).
     const { input, notes } = draftInputOf(request, vatMethod);
     ensureSupplyFits(supply, input.fulfillment, input.requestedDeliveryDate, input.placedByStaffId);
-    return Order.compose(input, vatMethod, supplyMarkOf(supply, entryOrigin), notes);
+    // La vitrine source d'un retrait sur stock est son point de retrait.
+    const shelfSiteId = input.fulfillment.pickupAddress?.siteId ?? null;
+    return Order.compose(input, vatMethod, supplyMarkOf(supply, entryOrigin, shelfSiteId), notes);
   }
 
   /**
@@ -419,6 +421,7 @@ export class Order {
         supply: current.supply,
         entryShortcut: current.entryShortcut,
         entryOrigin: current.entryOrigin,
+        shelfSiteId: current.shelfSiteId,
       },
       notes,
     );
@@ -533,6 +536,7 @@ export class Order {
     return shelfClaimOf(
       {
         supply: this.supplyMark.supply,
+        shelfSiteId: this.supplyMark.shelfSiteId,
         requestedDeliveryDate: this.requestedDeliveryDate,
         pickupAddress: this.fulfillment.pickupAddress,
         lines: this.drafted.lines,
@@ -764,6 +768,7 @@ export class Order {
       buyerKind: this.buyerKind,
       placedOffPlan: this.offPlan,
       supply: this.supplyMark.supply,
+      shelfSiteId: this.supplyMark.shelfSiteId,
       entryShortcut: this.supplyMark.entryShortcut,
       entryOrigin: this.supplyMark.entryOrigin,
       customerCancellation: this.customerCancellation,

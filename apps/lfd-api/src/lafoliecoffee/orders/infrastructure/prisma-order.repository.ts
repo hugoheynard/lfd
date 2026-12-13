@@ -150,6 +150,7 @@ export class PrismaOrderRepository extends OrderRepository {
             placedOffPlan: state.placedOffPlan,
             // D'où vient la marchandise, figé par l'agrégat (plan du jour J, §11.1).
             supply: state.supply,
+            shelfSiteId: state.shelfSiteId,
             entryShortcut: state.entryShortcut,
             entryOrigin: state.entryOrigin,
             // La provenance d'une échéance ou d'une colonne planifiée, ou rien.

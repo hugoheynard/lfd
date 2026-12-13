@@ -1,6 +1,6 @@
 # Plan — la livraison du jour sur stock, « jetée dans le camion »
 
-> **Statut : 📝 doc-first, rien n'est bâti (2026-12-13).**
+> **Statut : 🔨 D1 bâti le 2026-12-13 ; D2–D4 à bâtir.**
 >
 > Demande de Hugo, 2026-12-13 : ajouter à la commande sur stock, qu'on fait
 > aujourd'hui en retrait, le fait que ce soit une **livraison** — « pour le
@@ -17,13 +17,13 @@
 
 Un client pro appelle à 10 h : « livrez-moi dix croissants cet après-midi ».
 Le commercial a déjà « Retrait boutique sur stock » ; il lui faut
-**« Livraison sur stock »** : la marchandise est prise **dans la vitrine du
+**« Commande sur stock » en livraison** : la marchandise est prise **dans la vitrine du
 point de départ des tournées**, et le livreur la **jette dans le camion** —
 sans colisage, sans bac.
 
 ```mermaid
 flowchart LR
-  A["Le client appelle :<br/>livrez-moi cet après-midi"] --> B["Le commercial :<br/>Livraison sur stock"]
+  A["Le client appelle :<br/>livrez-moi cet après-midi"] --> B["Le commercial :<br/>Commande sur stock, Livraison"]
   B --> C["jour : aujourd'hui, imposé<br/>vitrine : point de départ<br/>adresse + créneau à venir"]
   C --> D{"la vitrine couvre<br/>le panier ?"}
   D -->|non| E["refus : stock insuffisant"]
@@ -104,7 +104,17 @@ départ (`null`), refus nommé : « Aucun point ne fait départ des tournées :
 la livraison sur stock n'a pas de vitrine. Réglez-le dans Livraison › Point
 de départ. »
 
-### 4.2 Migration additive — `orders.shelf_site_id`
+### 4.2 Migrations — `orders.shelf_site_id`, puis la contrainte
+
+**La base refuse aujourd'hui une `shelf` livrée** : la contrainte
+`orders_shelf_is_dated_pickup` (`supply <> 'shelf' OR` retrait daté, écrite
+par `20261129170100_le_complement_apres_coup`) le tient. D2 la réécrit, dans
+une migration à part, retirée puis reposée dans la même transaction comme
+l'a fait la précédente : une `shelf` est datée et est soit un retrait, soit
+une livraison qui porte `shelf_site_id`. Le relâchement est additif — tout ce
+qui passait passe encore.
+
+#### La colonne (D1)
 
 Une colonne nullable `shelf_site_id` (texte, sans clé étrangère : le site
 vit au commerce, mais la colonne reste un identifiant opaque comme
@@ -122,10 +132,12 @@ Lecteurs à basculer :
 - `PrismaShelfDrawsReader` — **retirer** le filtre `fulfillmentMethod:
 "pickup"`, sélectionner `shelfSiteId`, ranger par le point source ;
 - `shelfClaimOf`, `revisedShelfClaimOf` — le point source ;
-- `ensureShelfKeepsRoute` — une modification ne change ni la journée, ni le
-  point source, ni le mode (pas de retrait devenu livraison) ;
-- l'expiration au lien (`unsettledShelfOrderWhere`) : **à ouvrir** — vérifier
-  qu'elle ne filtre pas le mode.
+- `ensureShelfKeepsRoute` — **en D2** : une modification ne change ni la
+  journée, ni le point source, ni le mode (pas de retrait devenu livraison).
+  En D1 il compare encore le point de retrait, exact tant qu'une `shelf` est
+  un retrait ;
+- l'expiration au lien (`unsettledShelfOrderWhere`) ne filtre pas le mode
+  (vérifié le 2026-12-13) : rien à changer.
 
 ### 4.3 Livraison — « jetée dans le camion » = chargée sans bac
 
@@ -153,25 +165,31 @@ Ce n'est pas un geste de chargement : rien ne trace que le livreur l'a bien
 prise. **Limite assumée** (« pour le moment », Hugo, 2026-12-13) ; le geste
 « chargé en vrac » coché par le livreur est le premier pas suivant (§ 7).
 
-### 4.4 Écran — le quatrième choix
+### 4.4 Écran — « Commande sur stock », retrait ou livraison
 
-Dans `acheminement-commande` (saisie du back-office), à côté de « Retrait
-boutique sur stock » :
+Décidé par Hugo le 2026-12-13. Le **Retrait immédiat** reste le geste du
+comptoir : le client est devant, la commande est remise aussitôt, ce qui n'a
+pas de sens en livraison. Les gestes du commercial se regroupent : **« Commande
+sur stock »** remplace « Retrait boutique sur stock », et propose **Retrait**
+ou **Livraison**.
 
-- **« Livraison sur stock »**, hors du comptoir, à la saisie d'une commande
-  neuve ;
-- jour imposé, affiché sans sélecteur ; la vitrine affichée en lecture :
-  « Prise sur la vitrine de <point de départ> » ;
-- adresse et zone : les règles de la livraison en place ; créneaux de la zone
-  **non encore finis** ;
-- catalogue réduit au reste de la vitrine source (`loadShelf` sur ce point,
-  `immediateCatalogueOf`) ;
-- l'envoi porte `fulfillment.method = delivery`, `supply: "shelf"`, sans
-  `entryShortcut` ;
-- sous le règlement, la même mention que le retrait : « Par lien : à régler
-  sous 30 min, sinon la commande est annulée et le stock remis en vitrine. »
+Dans `acheminement-commande` (saisie du back-office), hors du comptoir, à la
+saisie d'une commande neuve :
 
-`OrderEntryKind` (`immediate-pickup.ts`) gagne une quatrième valeur. Le
+- **Retrait** : inchangé (le point, un créneau à venir ou « à partir de ») ;
+- **Livraison** :
+  - jour imposé, affiché sans sélecteur ; la vitrine affichée en lecture :
+    « Prise sur la vitrine de <point de départ> » ;
+  - adresse et zone : les règles de la livraison en place ; créneaux de la
+    zone **non encore finis** ;
+  - catalogue réduit au reste de la vitrine source (`loadShelf` sur ce point,
+    `immediateCatalogueOf`) ;
+  - l'envoi porte `fulfillment.method = delivery`, `supply: "shelf"`, sans
+    `entryShortcut` ;
+- sous le règlement, pour les deux : « Par lien : à régler sous 30 min, sinon
+  la commande est annulée et le stock remis en vitrine. »
+
+`OrderEntryKind` (`immediate-pickup.ts`) garde ses trois valeurs ; la valeur du commercial porte désormais un mode. Le
 brouillon ne garde pas la nature (même limite que le retrait sur stock).
 
 ### 4.5 Ce qu'on dit au bureau de livraison
@@ -188,20 +206,20 @@ reconnaisse. Une notification (cloche) est hors plan (§ 7).
   faits du fournil (`production/channels/packing/`), qu'une `shelf` ne
   traverse jamais.
 - **Le fournil** : inchangé.
-- **Le prix** : aucune règle neuve. Les frais de livraison suivent ceux d'une
-  livraison programmée — **à ouvrir au lot D1** : vérifier que le calcul des
-  frais (`free-delivery.ts` et le devis de la saisie) ne dépend pas de
-  `supply`. S'il en dépendait, le plan toucherait l'argent et passerait par
-  `vitruve` avant d'être bâti.
+- **Le prix** : aucune règle neuve. Les frais suivent ceux d'une livraison
+  programmée : `deliveryFeeOf` (`orders/domain/services/price-basket.ts`) ne
+  lit que le mode et la zone, jamais `supply` (vérifié le 2026-12-13). La
+  surtaxe d'heure limite ne s'applique pas : une `shelf` ne passe pas par
+  l'heure limite. Le plan ne touche donc pas l'argent — pas de `vitruve`.
 
 ## 6. Lots
 
-| Lot | Contenu                                                                                              | Tests                                                                                                                     |
-| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| D1  | migration `shelf_site_id` ; lecteurs du stock et des prises au point source (§ 4.2) — **avant** D2   | unitaire `shelfClaimOf` ; e2e : une `shelf` en retrait d'avant (sans colonne) compte toujours au bon point                |
-| D2  | domaine : `ensureShelfFits` accepte la livraison, vitrine = point de départ, créneau à venir (§ 4.1) | unitaires des refus ; e2e : la livraison sur stock prend la part, et un retrait suivant voit le stock **diminué**         |
-| D3  | livraison : `LooseLoadOrdersReader`, `readinessOf`, état « En vrac » au chargement (§ 4.3, § 4.5)    | unitaire `readinessOf` ; e2e : une tournée avec un arrêt en vrac **part** ; une commande fabriquée sans bac reste refusée |
-| D4  | écran « Livraison sur stock » (§ 4.4)                                                                | spec du composant d'acheminement                                                                                          |
+| Lot | Contenu                                                                                                                                                           | Tests                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| D1  | migration `shelf_site_id` ; lecteurs du stock et des prises au point source (§ 4.2) — **avant** D2                                                                | unitaire `shelfClaimOf` ; e2e : une `shelf` en retrait d'avant (sans colonne) compte toujours au bon point                |
+| D2  | migration de la contrainte ; domaine : `ensureShelfFits` accepte la livraison, vitrine = point de départ, créneau à venir, `ensureShelfKeepsRoute` (§ 4.1, § 4.2) | unitaires des refus ; e2e : la livraison sur stock prend la part, et un retrait suivant voit le stock **diminué**         |
+| D3  | livraison : `LooseLoadOrdersReader`, `readinessOf`, état « En vrac » au chargement (§ 4.3, § 4.5)                                                                 | unitaire `readinessOf` ; e2e : une tournée avec un arrêt en vrac **part** ; une commande fabriquée sans bac reste refusée |
+| D4  | écran « Commande sur stock », retrait ou livraison (§ 4.4)                                                                                                        | spec du composant d'acheminement                                                                                          |
 
 D1 passe en premier : sans lui, D2 ouvrirait une vente en double.
 
@@ -214,7 +232,15 @@ D1 passe en premier : sans lui, D2 ouvrirait une vente en double.
 - le rattrapage de `shelf_site_id` sur les commandes anciennes, puis le
   retrait du repli `pickupAddress`.
 
-## 8. Questions ouvertes
+## 8. Les tournées ne servent pas encore
+
+Hugo, 2026-12-13 : « pour l'instant on ne se sert pas des tournées, peu
+importe ». La commande sur stock livrée part comme les autres livraisons
+d'aujourd'hui, hors de l'outil. Le plan bâtit quand même D3 : le jour où les
+tournées servent, un arrêt sur stock ne bloquera pas « Partir ». Q2
+ci-dessous n'a d'effet qu'à ce moment-là.
+
+## 9. Questions ouvertes
 
 - **Q1 — la vitrine source.** Le point de départ, imposé (choix de ce plan),
   ou un point choisi par le commercial ? Un autre point demanderait que le

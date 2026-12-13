@@ -230,6 +230,7 @@ function revisableOf(state: OrderToPlace): RevisableOrder {
     refunds: { refundableCents: 0, inFlightCents: 0 },
     serviceDay: null,
     supply: state.supply,
+    shelfSiteId: state.shelfSiteId,
     entryShortcut: state.entryShortcut,
     entryOrigin: state.entryOrigin,
     fulfillment: {

@@ -279,6 +279,8 @@ export interface OrderToPlace {
   readonly placedOffPlan: boolean;
   /** D'où vient la marchandise, figé à la passation (cf. `OrderSupply`). */
   readonly supply: OrderSupply;
+  /** La vitrine source d'une `shelf`, `null` sinon (cf. `OrderSupplyMark`). */
+  readonly shelfSiteId: string | null;
   /** Le raccourci de saisie qui l'a posée, `null` sinon (cf. `OrderEntryShortcut`). */
   readonly entryShortcut: OrderEntryShortcut | null;
   /** D'où vient la saisie de l'équipe, `null` sinon (cf. `OrderEntryOrigin`). */

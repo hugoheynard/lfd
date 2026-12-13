@@ -103,6 +103,7 @@ function placed(
     refunds: { refundableCents: 0, inFlightCents: 0 },
     serviceDay: DAY,
     supply: state.supply,
+    shelfSiteId: state.shelfSiteId,
     entryShortcut: state.entryShortcut,
     entryOrigin: state.entryOrigin,
     fulfillment: {

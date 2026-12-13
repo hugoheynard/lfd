@@ -225,10 +225,11 @@ describe("la marque after_the_fact", () => {
   });
 
   it("la marque ne porte ni raccourci, et n'est ni prise à la vitrine ni à l'atelier", () => {
-    expect(supplyMarkOf(AFTER_THE_FACT_SUPPLY, null)).toEqual({
+    expect(supplyMarkOf(AFTER_THE_FACT_SUPPLY, null, "site_1")).toEqual({
       supply: "after_the_fact",
       entryShortcut: null,
       entryOrigin: null,
+      shelfSiteId: null,
     });
     expect(takenFromShelf("after_the_fact")).toBe(false);
     expect(goesThroughWorkshop("after_the_fact")).toBe(false);

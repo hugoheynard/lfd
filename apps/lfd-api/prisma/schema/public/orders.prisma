@@ -476,6 +476,12 @@ model Order {
   // (`notFromStock`, plan-filter.ts). Figée à la passation par l'agrégat.
   supply OrderSupply @default(planned)
 
+  // La vitrine dont une commande `shelf` tire sa marchandise, quel que soit
+  // son mode (plan-livraison-du-jour-sur-stock.md § 4.2). Identifiant opaque,
+  // sans clé étrangère ; `null` hors `shelf` et sur les lignes d'avant la
+  // colonne, que les lecteurs relisent au point de leur adresse de retrait.
+  shelfSiteId String? @map("shelf_site_id")
+
   // Le raccourci de saisie qui l'a posée (« Retrait immédiat »), `null` sinon.
   entryShortcut OrderEntryShortcut? @map("entry_shortcut")
 
