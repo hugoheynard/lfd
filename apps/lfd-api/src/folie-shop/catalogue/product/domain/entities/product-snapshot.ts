@@ -1,5 +1,6 @@
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import type { PriceChange } from "../services/lowest-price.js";
+import type { ProductionReference } from "../value-objects/references.js";
 import type { ProductFormat } from "./product-axes.js";
 import type { Variant } from "./variant.js";
 
@@ -38,4 +39,6 @@ export interface ProductSnapshot {
   readonly defaultVariantId: string | null;
   /** Les prix posés par le geste en cours, à ajouter à l'historique ; vide à la relecture. */
   readonly priceChanges: readonly PriceChange[];
+  /** Pour ce que la Folie Shop produit ; `null` : aucune. */
+  readonly productionReference: ProductionReference | null;
 }

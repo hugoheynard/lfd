@@ -52,6 +52,10 @@ export const FOLIE_SHOP_CATALOGUE_PHRASES = {
     'a changé la déclinaison par défaut de',
     PRODUCT,
   ),
+  'folie_shop_product.production_reference_changed': onSubject(
+    'a changé la référence de modèle de',
+    PRODUCT,
+  ),
   'folie_shop_product.archived': onSubject('a archivé', PRODUCT),
   'folie_shop_product.restored': onSubject('a restauré', PRODUCT),
   'folie_shop_product.deleted': onSubject('a supprimé', PRODUCT),
@@ -60,4 +64,10 @@ export const FOLIE_SHOP_CATALOGUE_PHRASES = {
   'folie_shop_variant.discontinued': onSubject('a arrêté', VARIANT),
   'folie_shop_variant.reactivated': onSubject('a réactivé', VARIANT),
   'folie_shop_variant.deleted': onSubject('a supprimé', VARIANT),
+  'folie_shop_variant.package_changed': onSubject('a changé le colis de', VARIANT),
+  'folie_shop_variant.barcode_changed': onSubject('a changé le code-barres de', VARIANT),
+  'folie_shop_variant.supplier_reference_changed': onSubject(
+    'a changé la référence fournisseur de',
+    VARIANT,
+  ),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

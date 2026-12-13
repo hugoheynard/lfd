@@ -16,24 +16,27 @@ import { ListProductsQuery } from "../lifecycle/list-products.js";
 import { MoveProductCommand } from "../lifecycle/move-product.js";
 import { RenameProductCommand } from "../lifecycle/rename-product.js";
 import { RestoreProductCommand } from "../lifecycle/restore-product.js";
+import { SetProductionReferenceCommand } from "../details/set-production-reference.js";
 import {
   declareProductAxesSchema,
   draftProductSchema,
   listProductsQuerySchema,
   moveProductSchema,
   renameProductSchema,
+  setProductionReferenceSchema,
   type DeclareProductAxesBody,
   type DraftProductBody,
   type ListProductsQuery as ListProductsFilter,
   type MoveProductBody,
   type RenameProductBody,
+  type SetProductionReferenceBody,
 } from "./product-payloads.js";
 
 /**
  * **Les produits de la Folie Shop** — la liste, un produit, et les gestes sur
  * le produit lui-même : créer un brouillon, renommer, ranger dans une
- * catégorie, déclarer les axes, archiver, restaurer, supprimer depuis
- * l'archive (`plan-catalogue.md`, § 5.4, § 5.7). Les déclinaisons ont leur
+ * catégorie, déclarer les axes, poser la référence de modèle, archiver,
+ * restaurer, supprimer depuis l'archive (`plan-catalogue.md`, § 5.4, § 5.7). Les déclinaisons ont leur
  * contrôleur (`AdminProductVariantsController`).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/products`.
@@ -113,6 +116,23 @@ export class AdminProductsController {
   ): Promise<void> {
     await this.commands.execute<DeclareProductAxesCommand, void>(
       new DeclareProductAxesCommand(id, body),
+    );
+  }
+
+  /** `null` efface ; la référence fournisseur, elle, est par déclinaison. */
+  @Patch(":id/production-reference")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejouée, la même référence de modèle ne s'écrit pas")
+  async setProductionReference(
+    @Param("id") id: string,
+    @Body(new ZodBody(setProductionReferenceSchema)) body: SetProductionReferenceBody,
+  ): Promise<void> {
+    const input = body.productionReference;
+    await this.commands.execute<SetProductionReferenceCommand, void>(
+      new SetProductionReferenceCommand(
+        id,
+        input === null ? null : { reference: input.reference, workshop: input.workshop ?? null },
+      ),
     );
   }
 

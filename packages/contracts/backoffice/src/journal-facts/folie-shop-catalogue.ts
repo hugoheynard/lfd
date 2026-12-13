@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-import { cents, count, fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
+import {
+  cents,
+  count,
+  fact,
+  grams,
+  payload,
+  subjectLabel,
+  type JournalFactFamily,
+} from "./fact.js";
 
 /**
  * **Le catalogue de la Folie Shop** — les grilles de tailles, les couleurs,
@@ -116,14 +124,46 @@ export const FOLIE_SHOP_CATALOGUE_FACTS = {
     from: z.string().nullable(),
     to: z.string(),
   }),
+  /** La référence de modèle et l'atelier après le geste ; `null` partout : effacée. */
+  "folie_shop_product.production_reference_changed": onProduct({
+    productionReference: z.string().nullable(),
+    workshop: z.string().nullable(),
+  }),
   "folie_shop_product.archived": onProduct(),
   "folie_shop_product.restored": onProduct(),
-  /** `code` : la racine de ses SKU, que la confirmation répète (§ 5.7). */
-  "folie_shop_product.deleted": onProduct({ code: z.string().min(1) }),
+  /**
+   * `code` : la racine de ses SKU, que la confirmation répète (§ 5.7) ;
+   * `releasedSkus` : ses déclinaisons supprimées avec lui, dont les
+   * codes-barres sont libérés ; facultatif, des faits déjà écrits n'en portent pas.
+   */
+  "folie_shop_product.deleted": onProduct({
+    code: z.string().min(1),
+    releasedSkus: z.array(z.string().min(1)).optional(),
+  }),
   "folie_shop_variant.added": onVariant(),
   /** `fromCents` : le prix d'avant, `null` pour le premier posé ; `priceCents` : le nouveau. */
   "folie_shop_variant.price_changed": onVariant({ fromCents: cents().nullable() }),
   "folie_shop_variant.discontinued": onVariant(),
   "folie_shop_variant.reactivated": onVariant(),
   "folie_shop_variant.deleted": onVariant(),
+  /**
+   * Le colis posé, millimètres et grammes ; `null` partout : la déclinaison
+   * reprend le colis par défaut de sa catégorie.
+   */
+  "folie_shop_variant.package_changed": onVariant({
+    lengthMm: count().nullable(),
+    widthMm: count().nullable(),
+    heightMm: count().nullable(),
+    weightGrams: grams().nullable(),
+  }),
+  /** `from` et `to` : le code-barres tel que saisi, `null` : aucun. */
+  "folie_shop_variant.barcode_changed": onVariant({
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+  }),
+  /** Le fournisseur et sa référence après le geste ; `null` partout : effacée. */
+  "folie_shop_variant.supplier_reference_changed": onVariant({
+    supplier: z.string().nullable(),
+    supplierReference: z.string().nullable(),
+  }),
 } as const satisfies JournalFactFamily;

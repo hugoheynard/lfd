@@ -25,6 +25,12 @@ import { PrismaCategoryTreeLock } from "./category/infrastructure/prisma-categor
 import { PrismaCategorySlugHolders } from "./category/infrastructure/prisma-category-slug-holders.js";
 import { PrismaCategoryReader } from "./category/infrastructure/prisma-category.reader.js";
 import { PrismaCategoryRepository } from "./category/infrastructure/prisma-category.repository.js";
+import { SetProductionReferenceHandler } from "./product/details/set-production-reference.js";
+import { SetVariantBarcodeHandler } from "./product/details/set-variant-barcode.js";
+import { SetVariantPackageHandler } from "./product/details/set-variant-package.js";
+import { SetVariantPackagesHandler } from "./product/details/set-variant-packages.js";
+import { SetVariantSupplierReferenceHandler } from "./product/details/set-variant-supplier-reference.js";
+import { GtinHolders } from "./product/domain/ports/gtin-holders.js";
 import { ProductAxisSources } from "./product/domain/ports/product-axis-sources.js";
 import { ProductCategories } from "./product/domain/ports/product-categories.js";
 import { ProductCodeAvailability } from "./product/domain/ports/product-code-availability.js";
@@ -33,6 +39,7 @@ import { ProductRepository } from "./product/domain/ports/product.repository.js"
 import { VariantPriceHistoryReader } from "./product/domain/ports/variant-price-history.reader.js";
 import { AdminProductVariantsController } from "./product/http/admin-product-variants.controller.js";
 import { AdminProductsController } from "./product/http/admin-products.controller.js";
+import { PrismaGtinHolders } from "./product/infrastructure/prisma-gtin-holders.js";
 import { PrismaProductAxisSources } from "./product/infrastructure/prisma-product-axis-sources.js";
 import { PrismaProductCategories } from "./product/infrastructure/prisma-product-categories.js";
 import { PrismaProductCodeAvailability } from "./product/infrastructure/prisma-product-code-availability.js";
@@ -158,6 +165,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     { provide: ProductAxisSources, useClass: PrismaProductAxisSources },
     { provide: ProductCodeAvailability, useClass: PrismaProductCodeAvailability },
     { provide: VariantPriceHistoryReader, useClass: PrismaVariantPriceHistoryReader },
+    { provide: GtinHolders, useClass: PrismaGtinHolders },
     DraftProductHandler,
     RenameProductHandler,
     MoveProductHandler,
@@ -176,6 +184,11 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     ReactivateVariantHandler,
     DeleteVariantHandler,
     GetVariantPriceHistoryHandler,
+    SetVariantPackageHandler,
+    SetVariantPackagesHandler,
+    SetVariantBarcodeHandler,
+    SetVariantSupplierReferenceHandler,
+    SetProductionReferenceHandler,
   ],
 })
 export class FolieShopCatalogueModule {}

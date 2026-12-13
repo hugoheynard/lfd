@@ -11,8 +11,11 @@ import type { DraftProductInput, VariantsRequest } from "./product-inputs.js";
 import { ProductAxes, type AxesDeclaration } from "./product-axes.js";
 import { assertCategoryActive, ProductLifecycle } from "./product-lifecycle.js";
 import type { ProductSnapshot, ProductStatus } from "./product-snapshot.js";
-import { ProductVariants, type VariantPriceChanged } from "./product-variants.js";
+import { ProductVariants } from "./product-variants.js";
+import type { ProductionReference } from "../value-objects/references.js";
 import type { Variant } from "./variant.js";
+import type { VariantPriceChanged } from "./variant-changes.js";
+import { same, VariantDetails } from "./variant-details.js";
 
 const NAME_FIELD = "nom du produit";
 
@@ -36,6 +39,7 @@ export class Product {
     private readonly lifecycle: ProductLifecycle,
     private currentAxes: ProductAxes,
     private readonly variantSet: ProductVariants,
+    private currentProductionReference: ProductionReference | null,
   ) {}
 
   /**
@@ -65,6 +69,7 @@ export class Product {
       new ProductLifecycle(input.id, "draft"),
       axes ?? ProductAxes.NONE,
       variants,
+      null,
     );
   }
 
@@ -78,6 +83,7 @@ export class Product {
       new ProductLifecycle(snapshot.id, snapshot.status),
       ProductAxes.rehydrate(snapshot.sizeChartId, snapshot.colourIds, snapshot.formats),
       new ProductVariants(snapshot.variants, snapshot.defaultVariantId),
+      snapshot.productionReference,
     );
   }
 
@@ -92,6 +98,9 @@ export class Product {
   }
   get axes(): ProductAxes {
     return this.currentAxes;
+  }
+  get productionReference(): ProductionReference | null {
+    return this.currentProductionReference;
   }
 
   /** Toutes ses déclinaisons, supprimées comprises. */
@@ -220,6 +229,21 @@ export class Product {
     return this.editable().changePrices(ids, cents, at, this.currentName.fr);
   }
 
+  /** Les gestes de détail d'une déclinaison : colis, code-barres, référence fournisseur. */
+  variantDetails(): VariantDetails {
+    return new VariantDetails(this.editable(), this.currentName.fr);
+  }
+
+  /** @returns `false` si c'est déjà la sienne ; `null` efface. */
+  setProductionReference(reference: ProductionReference | null): boolean {
+    this.assertEditable();
+    if (same(this.currentProductionReference, reference)) {
+      return false;
+    }
+    this.currentProductionReference = reference;
+    return true;
+  }
+
   /** @returns `false` s'il l'était déjà. */
   archive(): boolean {
     return this.lifecycle.archive(this.currentName.fr);
@@ -230,9 +254,16 @@ export class Product {
     return this.lifecycle.restore(category);
   }
 
-  /** @throws {ProductNotArchivedError} un produit vivant : il s'archive d'abord. */
-  delete(): void {
+  /**
+   * Ses déclinaisons non supprimées le sont avec lui : leurs combinaisons et
+   * leurs codes-barres sont libérés (§ 5.7).
+   *
+   * @throws {ProductNotArchivedError} un produit vivant : il s'archive d'abord.
+   * @returns les déclinaisons supprimées par ce geste.
+   */
+  delete(): Variant[] {
     this.lifecycle.delete(this.currentName.fr);
+    return this.variantSet.releaseAll();
   }
 
   toPersistence(): ProductSnapshot {
@@ -248,6 +279,7 @@ export class Product {
       variants: this.variantSet.all,
       defaultVariantId: this.variantSet.defaultId,
       priceChanges: this.variantSet.recordedPriceChanges,
+      productionReference: this.currentProductionReference,
     };
   }
 

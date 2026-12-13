@@ -11,6 +11,7 @@ export const PRODUCT_FACTS = {
   moved: "folie_shop_product.moved",
   axesDeclared: "folie_shop_product.axes_declared",
   defaultVariantChanged: "folie_shop_product.default_variant_changed",
+  productionReferenceChanged: "folie_shop_product.production_reference_changed",
   archived: "folie_shop_product.archived",
   restored: "folie_shop_product.restored",
   deleted: "folie_shop_product.deleted",
@@ -22,6 +23,9 @@ export const VARIANT_FACTS = {
   discontinued: "folie_shop_variant.discontinued",
   reactivated: "folie_shop_variant.reactivated",
   deleted: "folie_shop_variant.deleted",
+  packageChanged: "folie_shop_variant.package_changed",
+  barcodeChanged: "folie_shop_variant.barcode_changed",
+  supplierReferenceChanged: "folie_shop_variant.supplier_reference_changed",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export const PRODUCT_SUBJECT = "folie_shop_product";

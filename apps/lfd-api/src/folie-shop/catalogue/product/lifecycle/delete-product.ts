@@ -12,7 +12,9 @@ export class DeleteProductCommand {
 
 /**
  * Supprime un produit archivé : il sort de tous les écrans, la ligne et ses
- * SKU restent, et le journal garde sa racine et son nom (§ 5.7). Rejouée, la
+ * SKU restent, et le journal garde sa racine et son nom (§ 5.7). Ses
+ * déclinaisons non supprimées le sont avec lui : leurs codes-barres et leurs
+ * combinaisons sont libérés, et le fait cite leurs SKU. Rejouée, la
  * suppression bute sur un produit qui n'existe plus (404).
  */
 @CommandHandler(DeleteProductCommand)
@@ -26,8 +28,13 @@ export class DeleteProductHandler implements ICommandHandler<DeleteProductComman
   execute(command: DeleteProductCommand): Promise<void> {
     const writing = { products: this.products, journal: this.journal, uow: this.uow };
     return changeProduct(writing, command.productId, (product) => {
-      product.delete();
-      return changed([productFact(product, PRODUCT_FACTS.deleted, { code: product.code })]);
+      const released = product.delete();
+      return changed([
+        productFact(product, PRODUCT_FACTS.deleted, {
+          code: product.code,
+          releasedSkus: released.map((variant) => variant.sku),
+        }),
+      ]);
     });
   }
 }

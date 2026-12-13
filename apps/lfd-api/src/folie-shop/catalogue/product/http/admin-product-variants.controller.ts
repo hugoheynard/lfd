@@ -5,6 +5,10 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import type { PriceChangeView } from "../domain/ports/variant-price-history.reader.js";
+import { SetVariantBarcodeCommand } from "../details/set-variant-barcode.js";
+import { SetVariantPackageCommand } from "../details/set-variant-package.js";
+import { SetVariantPackagesCommand } from "../details/set-variant-packages.js";
+import { SetVariantSupplierReferenceCommand } from "../details/set-variant-supplier-reference.js";
 import { GetVariantPriceHistoryQuery } from "../pricing-history/get-variant-price-history.js";
 import { AddVariantCommand } from "../variants/add-variant.js";
 import { ChangeVariantPriceCommand } from "../variants/change-variant-price.js";
@@ -20,17 +24,26 @@ import {
   changeVariantPricesSchema,
   generateVariantsSchema,
   setDefaultVariantSchema,
+  setVariantBarcodeSchema,
+  setVariantPackageSchema,
+  setVariantPackagesSchema,
+  setVariantSupplierReferenceSchema,
   type AddVariantBody,
   type ChangeVariantPriceBody,
   type ChangeVariantPricesBody,
   type GenerateVariantsBody,
   type SetDefaultVariantBody,
+  type SetVariantBarcodeBody,
+  type SetVariantPackageBody,
+  type SetVariantPackagesBody,
+  type SetVariantSupplierReferenceBody,
 } from "./product-payloads.js";
 
 /**
  * **Les déclinaisons d'un produit de la Folie Shop** — ajouter, générer la
  * grille, changer un prix ou plusieurs, choisir la déclinaison par défaut,
- * arrêter, réactiver, supprimer depuis l'arrêt ; lire l'historique des prix
+ * arrêter, réactiver, supprimer depuis l'arrêt ; poser le colis (un ou en
+ * lot), le code-barres, la référence fournisseur ; lire l'historique des prix
  * (`plan-catalogue.md`, § 5.4, § 5.7, § 5.10).
  *
  * Monté sous `/folie-shop` : `/folie-shop/admin/products/:id/variants…`.
@@ -109,6 +122,61 @@ export class AdminProductVariantsController {
   ): Promise<void> {
     await this.commands.execute<ChangeVariantPriceCommand, void>(
       new ChangeVariantPriceCommand(id, variantId, body.priceCents),
+    );
+  }
+
+  /** `parcel: null` : la déclinaison reprend le colis par défaut de sa catégorie. */
+  @Patch("variants/packages")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejoué, le même colis ne change aucune déclinaison")
+  async setPackages(
+    @Param("id") id: string,
+    @Body(new ZodBody(setVariantPackagesSchema)) body: SetVariantPackagesBody,
+  ): Promise<void> {
+    await this.commands.execute<SetVariantPackagesCommand, void>(
+      new SetVariantPackagesCommand(id, body.variantIds, body.parcel),
+    );
+  }
+
+  @Patch("variants/:variantId/package")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejoué, le même colis ne s'écrit pas")
+  async setPackage(
+    @Param("id") id: string,
+    @Param("variantId") variantId: string,
+    @Body(new ZodBody(setVariantPackageSchema)) body: SetVariantPackageBody,
+  ): Promise<void> {
+    await this.commands.execute<SetVariantPackageCommand, void>(
+      new SetVariantPackageCommand(id, variantId, body.parcel),
+    );
+  }
+
+  /** `gtin: null` efface ; un code porté par une autre déclinaison est refusé (409). */
+  @Patch("variants/:variantId/barcode")
+  @HttpCode(204)
+  @Idempotent(
+    "pose une valeur : rejoué, le même code sur la même déclinaison ne s'écrit pas (elle se reconnaît comme porteuse)",
+  )
+  async setBarcode(
+    @Param("id") id: string,
+    @Param("variantId") variantId: string,
+    @Body(new ZodBody(setVariantBarcodeSchema)) body: SetVariantBarcodeBody,
+  ): Promise<void> {
+    await this.commands.execute<SetVariantBarcodeCommand, void>(
+      new SetVariantBarcodeCommand(id, variantId, body.gtin),
+    );
+  }
+
+  @Patch("variants/:variantId/supplier-reference")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejouée, la même référence fournisseur ne s'écrit pas")
+  async setSupplierReference(
+    @Param("id") id: string,
+    @Param("variantId") variantId: string,
+    @Body(new ZodBody(setVariantSupplierReferenceSchema)) body: SetVariantSupplierReferenceBody,
+  ): Promise<void> {
+    await this.commands.execute<SetVariantSupplierReferenceCommand, void>(
+      new SetVariantSupplierReferenceCommand(id, variantId, body.supplierReference),
     );
   }
 

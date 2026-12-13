@@ -1,3 +1,7 @@
+import type { Parcel } from "../../../shared/domain/parcel.js";
+import type { Gtin } from "../value-objects/gtin.js";
+import type { SupplierReference } from "../value-objects/references.js";
+
 /**
  * Où en est une déclinaison (`plan-catalogue.md`, § 5.7) :
  *
@@ -31,7 +35,16 @@ export interface Variant extends Combination {
   /** TTC en centimes ; `null` : pas encore de prix (exigé à la publication, § 5.6). */
   readonly priceCents: number | null;
   readonly status: VariantStatus;
+  /** Son colis à elle ; `null` : elle reprend celui de sa catégorie (`effectiveParcel`). */
+  readonly parcel: Parcel | null;
+  /** Son code-barres ; unique dans le catalogue parmi les déclinaisons non supprimées. */
+  readonly gtin: Gtin | null;
+  /** Ce qui s'achète : chez qui, sous quelle référence. */
+  readonly supplierReference: SupplierReference | null;
 }
+
+/** Une déclinaison neuve ne porte encore ni colis à elle, ni code-barres, ni référence. */
+export const NO_DETAILS = { parcel: null, gtin: null, supplierReference: null } as const;
 
 /**
  * La clé de comparaison d'une combinaison : `taille/couleur/format`, `-` pour

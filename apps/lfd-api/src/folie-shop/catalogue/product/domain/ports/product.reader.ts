@@ -1,6 +1,15 @@
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import type { ListedProductStatus } from "../entities/product-snapshot.js";
 import type { VariantStatus } from "../entities/variant.js";
+import type { ParcelSource } from "../services/effective-parcel.js";
+
+/** Un colis : millimètres et grammes entiers. */
+export interface ParcelView {
+  readonly lengthMm: number;
+  readonly widthMm: number;
+  readonly heightMm: number;
+  readonly weightGrams: number;
+}
 
 /** Une déclinaison telle que l'écran du produit la lit. Les supprimées n'y sont pas. */
 export interface VariantView {
@@ -12,6 +21,13 @@ export interface VariantView {
   /** TTC en centimes ; `null` : pas encore de prix. */
   readonly priceCents: number | null;
   readonly status: Exclude<VariantStatus, "deleted">;
+  /** Son colis à elle ; `null` : elle reprend celui de sa catégorie. */
+  readonly parcel: ParcelView | null;
+  /** Celui que l'expédition prendra, et d'où il vient ; `null` : aucun, ni à elle ni à sa catégorie. */
+  readonly effectiveParcel: (ParcelView & { readonly source: ParcelSource }) | null;
+  /** Le code-barres tel que saisi. */
+  readonly gtin: string | null;
+  readonly supplierReference: { readonly supplier: string; readonly reference: string } | null;
 }
 
 /** Un produit tel que l'écran d'administration le lit : ses axes et ses déclinaisons. */
@@ -21,6 +37,10 @@ export interface ProductView {
   readonly name: LocalizedText;
   readonly categoryId: string;
   readonly status: ListedProductStatus;
+  readonly productionReference: {
+    readonly reference: string;
+    readonly workshop: string | null;
+  } | null;
   readonly axes: {
     readonly sizeChartId: string | null;
     readonly colourIds: readonly string[];

@@ -11,10 +11,19 @@ import {
 } from "../domain/ports/product.reader.js";
 import { toView, WITH_PARTS } from "./product.mapper.js";
 
+/** Le colis par défaut de la catégorie : le colis effectif d'une déclinaison qui n'a pas le sien. */
+const CATEGORY_PARCEL = {
+  parcelLengthMm: true,
+  parcelWidthMm: true,
+  parcelHeightMm: true,
+  parcelWeightGrams: true,
+} as const;
+
 /**
  * Adaptateur Prisma du port de lecture des produits : le statut et la
  * catégorie sont dans le `where`, et la liste compte les déclinaisons en base
- * (une requête, quel que soit le nombre de produits).
+ * (une requête, quel que soit le nombre de produits). Un produit se lit avec
+ * le colis par défaut de sa catégorie, dans la même requête.
  */
 @Injectable()
 export class PrismaProductReader extends ProductReader {
@@ -53,8 +62,8 @@ export class PrismaProductReader extends ProductReader {
   async one(id: string): Promise<ProductView | null> {
     const row = await this.prisma.folieShopProduct.findFirst({
       where: { id, status: { not: "deleted" } },
-      include: WITH_PARTS,
+      include: { ...WITH_PARTS, category: { select: CATEGORY_PARCEL } },
     });
-    return row === null ? null : toView(row);
+    return row === null ? null : toView(row, row.category);
   }
 }

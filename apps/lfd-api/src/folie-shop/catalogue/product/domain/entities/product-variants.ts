@@ -10,13 +10,13 @@ import type { ResolvedCombination } from "../services/axis-values.js";
 import type { PriceChange } from "../services/lowest-price.js";
 import { variantSku } from "../services/sku.js";
 import { priceCents } from "../value-objects/price.js";
-import { combinationKey, type Variant } from "./variant.js";
-
-/** Un prix changé : la déclinaison après, et le prix d'avant. */
-export interface VariantPriceChanged {
-  readonly variant: Variant;
-  readonly fromCents: number | null;
-}
+import { combinationKey, NO_DETAILS, type Variant } from "./variant.js";
+import type {
+  NewVariant,
+  VariantBatch,
+  VariantPriceChanged,
+  VariantRevision,
+} from "./variant-changes.js";
 
 /**
  * **Les déclinaisons d'un produit** et leurs règles d'ensemble
@@ -104,6 +104,7 @@ export class ProductVariants {
       formatId: input.combination.formatId,
       priceCents: price,
       status: "active",
+      ...NO_DETAILS,
     };
     this.list = [...this.list, variant];
     // La première déclinaison active d'un produit qui n'en a pas devient la défaut.
@@ -200,6 +201,11 @@ export class ProductVariants {
     return this.replace({ ...variant, status: "deleted" });
   }
 
+  /** Le produit est supprimé : ses déclinaisons non supprimées le sont avec lui, sans garde. */
+  releaseAll(): Variant[] {
+    return this.live.map((variant) => this.replace({ ...variant, status: "deleted" }));
+  }
+
   /**
    * @throws {VariantDiscontinuedError} une déclinaison arrêtée ne se modifie pas.
    * @throws {InvalidPriceError}
@@ -233,6 +239,36 @@ export class ProductVariants {
     at: Date,
     productName: string,
   ): VariantPriceChanged[] {
+    const unique = this.activeOnesHere(ids, productName);
+    priceCents(cents);
+    return unique
+      .map((id) => this.changePrice(id, cents, at))
+      .filter((change): change is VariantPriceChanged => change !== null);
+  }
+
+  /** `next` rend la nouvelle version, ou `null` : rien ne change. @throws {VariantDiscontinuedError} */
+  revise(id: string, next: (variant: Variant) => Variant | null): VariantRevision | null {
+    const variant = this.get(id);
+    if (variant.status !== "active") {
+      throw new VariantDiscontinuedError(variant.sku);
+    }
+    const revised = next(variant);
+    return revised === null ? null : { before: variant, after: this.replace(revised) };
+  }
+
+  /** Plusieurs, tout ou rien : chacune vérifiée avant la première. @throws {VariantOfAnotherProductError} */
+  reviseAll(
+    ids: readonly string[],
+    productName: string,
+    next: (variant: Variant) => Variant | null,
+  ): VariantRevision[] {
+    return this.activeOnesHere(ids, productName)
+      .map((id) => this.revise(id, next))
+      .filter((revision): revision is VariantRevision => revision !== null);
+  }
+
+  /** Les identifiants sans doublon, tous d'ici et tous actifs ; sinon refus avant tout changement. */
+  private activeOnesHere(ids: readonly string[], productName: string): string[] {
     const unique = [...new Set(ids)];
     for (const id of unique) {
       if (!this.list.some((variant) => variant.id === id)) {
@@ -243,10 +279,7 @@ export class ProductVariants {
         throw new VariantDiscontinuedError(variant.sku);
       }
     }
-    priceCents(cents);
-    return unique
-      .map((id) => this.changePrice(id, cents, at))
-      .filter((change): change is VariantPriceChanged => change !== null);
+    return unique;
   }
 
   private record(variantId: string, at: Date, fromCents: number | null, toCents: number): void {
@@ -257,21 +290,4 @@ export class ProductVariants {
     this.list = this.list.map((variant) => (variant.id === next.id ? next : variant));
     return next;
   }
-}
-
-/** Une déclinaison à créer. */
-export interface NewVariant {
-  readonly id: string;
-  readonly productCode: string;
-  readonly combination: ResolvedCombination;
-  readonly priceCents: number | null;
-  readonly at: Date;
-}
-
-/** Ce que partagent les déclinaisons d'une même génération. */
-export interface VariantBatch {
-  readonly newId: () => string;
-  readonly productCode: string;
-  readonly priceCents: number | null;
-  readonly at: Date;
 }

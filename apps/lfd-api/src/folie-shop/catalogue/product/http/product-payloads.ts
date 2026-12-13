@@ -70,3 +70,39 @@ export type ChangeVariantPricesBody = z.infer<typeof changeVariantPricesSchema>;
 
 export const setDefaultVariantSchema = z.strictObject({ variantId: z.string().min(1) });
 export type SetDefaultVariantBody = z.infer<typeof setDefaultVariantSchema>;
+
+/** Un colis : millimètres et grammes ; `null` : la déclinaison reprend celui de sa catégorie. */
+const parcelSchema = z
+  .strictObject({
+    lengthMm: z.number(),
+    widthMm: z.number(),
+    heightMm: z.number(),
+    weightGrams: z.number(),
+  })
+  .nullable();
+
+export const setVariantPackageSchema = z.strictObject({ parcel: parcelSchema });
+export type SetVariantPackageBody = z.infer<typeof setVariantPackageSchema>;
+
+export const setVariantPackagesSchema = z.strictObject({
+  variantIds: z.array(z.string().min(1)).min(1),
+  parcel: parcelSchema,
+});
+export type SetVariantPackagesBody = z.infer<typeof setVariantPackagesSchema>;
+
+/** Le GTIN en chiffres ; `null` efface. La clé de contrôle se juge au domaine. */
+export const setVariantBarcodeSchema = z.strictObject({ gtin: z.string().nullable() });
+export type SetVariantBarcodeBody = z.infer<typeof setVariantBarcodeSchema>;
+
+export const setVariantSupplierReferenceSchema = z.strictObject({
+  supplierReference: z.strictObject({ supplier: z.string(), reference: z.string() }).nullable(),
+});
+export type SetVariantSupplierReferenceBody = z.infer<typeof setVariantSupplierReferenceSchema>;
+
+/** `workshop` absent ou `null` : sans atelier. */
+export const setProductionReferenceSchema = z.strictObject({
+  productionReference: z
+    .strictObject({ reference: z.string(), workshop: z.string().nullable().optional() })
+    .nullable(),
+});
+export type SetProductionReferenceBody = z.infer<typeof setProductionReferenceSchema>;

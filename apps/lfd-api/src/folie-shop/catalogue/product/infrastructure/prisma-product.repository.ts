@@ -8,6 +8,7 @@ import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { Product } from "../domain/entities/product.js";
 import type { ProductSnapshot } from "../domain/entities/product-snapshot.js";
 import { ProductWrittenElsewhereError } from "../domain/errors/product-errors.js";
+import { GtinTakenError } from "../domain/errors/detail-errors.js";
 import { CombinationTakenError } from "../domain/errors/variant-errors.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
 import {
@@ -20,6 +21,24 @@ import {
 
 /** La clé qui tient une combinaison par déclinaison non supprimée. */
 const COMBINATION_COLUMN = "combination_key";
+/** La clé qui tient un code-barres par déclinaison non supprimée, dans tout le catalogue. */
+const GTIN_COLUMN = "gtin_key";
+
+/** Ce qu'un geste peut changer sur une déclinaison existante ; le reste est fixé à sa création. */
+const MUTABLE_VARIANT_COLUMNS = {
+  priceCents: true,
+  status: true,
+  parcelLengthMm: true,
+  parcelWidthMm: true,
+  parcelHeightMm: true,
+  parcelWeightGrams: true,
+  gtin: true,
+  supplierName: true,
+  supplierReference: true,
+} as const;
+const MUTABLE_KEYS = Object.keys(
+  MUTABLE_VARIANT_COLUMNS,
+) as readonly (keyof typeof MUTABLE_VARIANT_COLUMNS)[];
 
 /**
  * Adaptateur Prisma du port d'écriture du produit.
@@ -112,7 +131,7 @@ export class PrismaProductRepository extends ProductRepository {
   private async saveVariants(snapshot: ProductSnapshot): Promise<void> {
     const stored = await this.prisma.folieShopVariant.findMany({
       where: { productId: snapshot.id },
-      select: { id: true, priceCents: true, status: true },
+      select: { id: true, ...MUTABLE_VARIANT_COLUMNS },
     });
     const byId = new Map(stored.map((row) => [row.id, row]));
     const fresh = snapshot.variants.filter((variant) => !byId.has(variant.id));
@@ -123,14 +142,9 @@ export class PrismaProductRepository extends ProductRepository {
     }
     for (const variant of snapshot.variants) {
       const row = byId.get(variant.id);
-      if (
-        row !== undefined &&
-        (row.priceCents !== variant.priceCents || row.status !== variant.status)
-      ) {
-        await this.prisma.folieShopVariant.update({
-          where: { id: variant.id },
-          data: variantColumns(snapshot.id, variant),
-        });
+      const columns = variantColumns(snapshot.id, variant);
+      if (row !== undefined && MUTABLE_KEYS.some((key) => row[key] !== columns[key])) {
+        await this.prisma.folieShopVariant.update({ where: { id: variant.id }, data: columns });
       }
     }
   }
@@ -138,14 +152,19 @@ export class PrismaProductRepository extends ProductRepository {
 
 /**
  * Une contrainte unique qui saute : une autre saisie a écrit entre la lecture
- * et l'écriture. La combinaison se dit comme le refus du geste ; un SKU ou
- * une racine pris, comme une modification concurrente.
+ * et l'écriture. La combinaison et le code-barres se disent comme le refus du
+ * geste ; un SKU ou une racine pris, comme une modification concurrente.
  */
 function uniqueRefusal(
   error: unknown,
   productName: string,
-): CombinationTakenError | ProductWrittenElsewhereError {
-  return violatedConstraint(error)?.includes(COMBINATION_COLUMN) === true
-    ? new CombinationTakenError(null)
-    : new ProductWrittenElsewhereError(productName);
+): CombinationTakenError | GtinTakenError | ProductWrittenElsewhereError {
+  const constraint = violatedConstraint(error) ?? "";
+  if (constraint.includes(COMBINATION_COLUMN)) {
+    return new CombinationTakenError(null);
+  }
+  if (constraint.includes(GTIN_COLUMN)) {
+    return new GtinTakenError(null, null);
+  }
+  return new ProductWrittenElsewhereError(productName);
 }

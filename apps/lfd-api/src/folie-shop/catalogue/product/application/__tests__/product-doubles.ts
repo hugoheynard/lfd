@@ -17,9 +17,11 @@ import {
   ProductCategories,
   type ProductCategoryFacts,
 } from "../../domain/ports/product-categories.js";
+import { GtinHolders, type GtinHolder } from "../../domain/ports/gtin-holders.js";
 import { ProductCodeAvailability } from "../../domain/ports/product-code-availability.js";
 import { ProductRepository } from "../../domain/ports/product.repository.js";
 import type { PriceChange } from "../../domain/services/lowest-price.js";
+import type { Gtin } from "../../domain/value-objects/gtin.js";
 
 /**
  * Dépôt en mémoire : il range l'instantané et rend un agrégat NEUF à chaque
@@ -103,6 +105,30 @@ export class InMemoryProductCodes extends ProductCodeAvailability {
   }
 }
 
+/** Qui porte un code : cherché dans les produits rangés, déclinaisons supprimées exclues, comme en base. */
+export class InMemoryGtinHolders extends GtinHolders {
+  constructor(private readonly products: InMemoryProducts) {
+    super();
+  }
+
+  holderOf(gtin: Gtin): Promise<GtinHolder | null> {
+    this.products.calls.push(`gtin:${gtin.key}`);
+    for (const row of this.products.rows.values()) {
+      const variant = row.variants.find(
+        (candidate) => candidate.status !== "deleted" && candidate.gtin?.equals(gtin) === true,
+      );
+      if (variant !== undefined) {
+        return Promise.resolve({
+          variantId: variant.id,
+          sku: variant.sku,
+          productName: row.name.fr,
+        });
+      }
+    }
+    return Promise.resolve(null);
+  }
+}
+
 export class RecordingTreeLock extends CategoryTreeLock {
   constructor(private readonly calls: string[]) {
     super();
@@ -127,6 +153,7 @@ export function productWorld(journalFailure: Error | null = null) {
     categories: new InMemoryProductCategories(calls),
     sources: new InMemoryAxisSources(calls),
     codes: new InMemoryProductCodes(products),
+    gtins: new InMemoryGtinHolders(products),
     lock: new RecordingTreeLock(calls),
     journal: new RecordingJournal(journalFailure),
     uow: new DirectUnitOfWork(),

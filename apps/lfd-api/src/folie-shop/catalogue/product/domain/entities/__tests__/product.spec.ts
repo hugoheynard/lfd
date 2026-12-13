@@ -46,6 +46,9 @@ describe("Product.draft", () => {
         formatId: null,
         priceCents: null,
         status: "active",
+        parcel: null,
+        gtin: null,
+        supplierReference: null,
       },
     ]);
     expect(product.defaultVariantId).toBe("v-default");

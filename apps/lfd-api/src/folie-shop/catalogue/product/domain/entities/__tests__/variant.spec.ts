@@ -1,4 +1,4 @@
-import { combinationKey, type Variant } from "../variant.js";
+import { combinationKey, NO_DETAILS, type Variant } from "../variant.js";
 
 describe("combinationKey", () => {
   it("dit chaque axe à sa place, `-` pour un axe vide", () => {
@@ -27,6 +27,7 @@ describe("combinationKey", () => {
       formatId: null,
       priceCents: 100,
       status: "active",
+      ...NO_DETAILS,
     };
 
     const other: Variant = { ...active, sku: "FS-X-L-09", priceCents: null, status: "deleted" };

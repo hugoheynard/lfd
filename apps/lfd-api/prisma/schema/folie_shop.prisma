@@ -188,6 +188,11 @@ model FolieShopProduct {
   defaultVariantId String?                  @unique @map("default_variant_id")
   defaultVariant   FolieShopVariant?        @relation("FolieShopProductDefaultVariant", fields: [defaultVariantId], references: [id], onDelete: Restrict)
   status           FolieShopProductStatus   @default(draft)
+  /// La référence du modèle (patron, fiche technique) de ce que la Folie Shop
+  /// produit ; `null` : aucune. Non vide (`product_production_reference_filled`).
+  productionReference String?             @map("production_reference")
+  /// L'atelier qui le fabrique ; seulement avec une référence de modèle.
+  workshop         String?
   variants         FolieShopVariant[]       @relation("FolieShopProductVariants")
   formats          FolieShopProductFormat[]
   colours          FolieShopProductColour[]
@@ -257,6 +262,22 @@ model FolieShopVariant {
   /// TTC, en centimes ; `null` : pas encore de prix (un brouillon).
   priceCents     Int?                          @map("price_cents")
   status         FolieShopVariantStatus        @default(active)
+  /// Son colis à elle : les quatre colonnes ensemble et > 0, ou aucune — elle
+  /// reprend alors celui de sa catégorie (`variant_parcel_complete`).
+  parcelLengthMm    Int?                       @map("parcel_length_mm")
+  parcelWidthMm     Int?                       @map("parcel_width_mm")
+  parcelHeightMm    Int?                       @map("parcel_height_mm")
+  parcelWeightGrams Int?                       @map("parcel_weight_grams")
+  /// Le code-barres tel que saisi (8, 12, 13 ou 14 chiffres).
+  gtin           String?
+  /// Le GTIN complété à 14 chiffres tant que la déclinaison n'est pas
+  /// supprimée, `null` sinon : sa clé unique tient un code par article dans
+  /// tout le catalogue, et la suppression le libère. Le CHECK
+  /// `variant_gtin_key_derived` la lie à `gtin` et au statut.
+  gtinKey        String?                       @unique @map("gtin_key")
+  /// Le fournisseur et sa référence, ensemble ou aucun (`variant_supplier_reference_complete`).
+  supplierName      String?                    @map("supplier_name")
+  supplierReference String?                    @map("supplier_reference")
   priceChanges   FolieShopVariantPriceChange[]
 
   @@unique([productId, combinationKey])
