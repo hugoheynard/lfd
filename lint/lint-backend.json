@@ -179,6 +179,14 @@
       "watch": ["apps/lfd-api/src/**"]
     },
     {
+      "name": "route-collisions",
+      "script": "dev-toolbox/gates/route-collisions.mjs",
+      "holds": "Deux contrôleurs de l'API ne résolvent jamais la même méthode HTTP sur le même chemin complet (préfixe RouterModule, @Controller, décorateur de méthode) : Nest servirait le premier et tairait l'autre.",
+      "since": "2026-12-13",
+      "doc": "documentation/folie-shop/plan-catalogue.md",
+      "watch": ["apps/lfd-api/src/**"]
+    },
+    {
       "name": "controller-buses",
       "script": "dev-toolbox/gates/controller-buses.mjs",
       "holds": "Un contrôleur n'injecte que CommandBus et QueryBus.",

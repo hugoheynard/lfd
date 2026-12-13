@@ -27,6 +27,9 @@
  *    sinon un schéma ajouté vivrait n'importe où.
  * 3. Aucun fichier ni dossier ne nomme un schéma que le `datasource` ignore.
  * 4. `datasource.prisma` ne porte aucun modèle : c'est la racine, pas un fourre-tout.
+ * 5. Un schéma d'application préfixe ses modèles, et le préfixe dit le schéma :
+ *    un modèle de `folie_shop` s'appelle `FolieShop…`, et un `FolieShop…` vit
+ *    dans `folie_shop` (`lib/prisma-model-prefix.mjs`).
  *
  * ## Ce qu'elle NE vérifie PAS
  *
@@ -42,6 +45,7 @@ import { relative, sep } from "node:path";
 
 import { FAIL, OK, flag } from "./lib/report.mjs";
 
+import { modelPrefixViolations } from "./lib/prisma-model-prefix.mjs";
 import { PRISMA_SCHEMA_DIR, prismaSchemaFiles, prismaSchemaSource } from "./lib/prisma-schema.mjs";
 
 const ROOT = process.cwd();
@@ -115,6 +119,10 @@ for (const file of prismaSchemaFiles(ROOT)) {
       });
     }
     continue;
+  }
+
+  for (const { block, message } of modelPrefixViolations(blocks)) {
+    problems.push({ file, line: block.line, message });
   }
 
   const announced = announcedSchema(path);

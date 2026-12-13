@@ -81,3 +81,33 @@ test("le commerce atteint invoicing par son canal seulement", () => {
   assert.equal(judgeImport(from, "../../../invoicing/invoice/domain/x.js").kind, "off-surface");
   assert.equal(judgeImport("production/x.ts", "../invoicing/channels/x.js").kind, "forbidden");
 });
+
+test("folie-shop atteint le socle, la plateforme et la médiathèque par ses canaux", () => {
+  const from = "folie-shop/catalogue/product/media/x.ts";
+  assert.equal(judgeImport(from, "../../../../staff/permissions/x.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../../platform/journal/x.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../../media/channels/carriers/x.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../../media/library/x.js").kind, "off-surface");
+});
+
+test("lafoliecoffee et folie-shop ne s'importent dans aucun sens", () => {
+  assert.equal(
+    judgeImport("folie-shop/catalogue/x.ts", "../../lafoliecoffee/orders/x.js").kind,
+    "forbidden",
+  );
+  assert.equal(
+    judgeImport("lafoliecoffee/orders/x.ts", "../../folie-shop/catalogue/x.js").kind,
+    "forbidden",
+  );
+  for (const target of ["pim/channels/x.js", "payment/channels/x.js", "mail/channels/x.js"]) {
+    assert.equal(judgeImport("folie-shop/x.ts", `../${target}`).kind, "forbidden", target);
+  }
+});
+
+test("seules la racine et dev importent folie-shop", () => {
+  assert.equal(judgeImport("appBootstrap/x.ts", "../folie-shop/folie-shop.module.js").kind, "ok");
+  assert.equal(judgeImport("dev/x.ts", "../folie-shop/x.js").kind, "ok");
+  for (const from of ["media/x.ts", "staff/x.ts", "platform/x.ts", "pim/x.ts"]) {
+    assert.equal(judgeImport(from, "../folie-shop/x.js").kind, "forbidden", from);
+  }
+});

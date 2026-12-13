@@ -1,0 +1,15 @@
+// Le schéma de la Folie Shop — la seconde application, textile et goodies
+// (documentation/folie-shop/plan-catalogue.md, § 2–3).
+//
+// UN schéma pour tout le bloc `src/folie-shop/` : catalogue, puis stock,
+// commande et comptes, chacun en sous-contexte. Aucune clé étrangère n'entre
+// ni ne sort : le jour où le bloc part dans sa propre application, on déplace
+// un schéma, pas des morceaux de tables.
+//
+// 🔴 Un modèle d'ici s'appelle `FolieShop…` (`FolieShopProduct`), et un modèle
+// `FolieShop…` vit ici : le client Prisma est unique et ses noms sont globaux,
+// `pim` déclare déjà `Product` et `Category`. `pnpm gate prisma-schema-layout`
+// tient les deux sens. La table, elle, n'a pas de préfixe : le schéma le porte
+// (`@@map("size_chart")`).
+//
+// Vide tant qu'aucun agrégat du bloc n'y est rangé.

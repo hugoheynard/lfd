@@ -460,6 +460,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Créer un événement, changer son nom ou sa date, déposer une fiche de fonction en PDF et la retirer.",
   },
+  folie_shop_catalogue: {
+    read: "N'ouvre rien aujourd'hui : le catalogue de la Folie Shop n'a pas encore d'écran. Il ouvrira la lecture des tailles, couleurs, catégories et produits du textile.",
+    write:
+      "N'ajoute rien aujourd'hui : aucun geste du catalogue de la Folie Shop n'est encore ouvert. Il ouvrira la création et la publication des produits textile.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

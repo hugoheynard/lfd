@@ -129,6 +129,13 @@ const BLOCK_OF = {
   //   et de l'encaissement ; le commerce l'atteint par `invoicing/channels/`
   //   SEULEMENT.
   invoicing: "invoicing",
+  // ▸ LA FOLIE SHOP — la seconde application, textile et goodies
+  //   (`documentation/folie-shop/plan-catalogue.md`, § 2–3). Son schéma
+  //   `folie_shop`, ses routes sous `/folie-shop`, aucune clé étrangère qui
+  //   entre ou sort : le bloc doit pouvoir partir dans sa propre application.
+  //   Il n'atteint que le socle, la plateforme et les canaux de la
+  //   médiathèque ; seule la racine l'importe.
+  "folie-shop": "folie-shop",
 
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
@@ -268,6 +275,11 @@ const ALLOWED = {
   // `invoice`) par leurs canaux SEULEMENT ; aucun bloc métier, et pas `mail` :
   // le bloc n'envoie aucun e-mail (`le-bloc-invoicing.md`, § 1).
   invoicing: new Set(["staff", "platform", "legal-entities", "payment"]),
+  // Le socle (l'autorisation de ses routes), la plateforme et la médiathèque
+  // par ses canaux SEULEMENT (`PORT_SURFACE`) ; aucun bloc métier, et
+  // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
+  // connaissent pas (`plan-catalogue.md`, § 8.1).
+  "folie-shop": new Set(["staff", "platform", "media"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -288,6 +300,7 @@ const ALLOWED = {
     "events",
     "legal-entities",
     "invoicing",
+    "folie-shop",
   ]),
 };
 
@@ -465,6 +478,11 @@ const PORT_SURFACE = {
   // La facture lit la société et le règlement de son sujet par leurs canaux.
   "invoicing→legal-entities": "legal-entities/channels/",
   "invoicing→payment": "payment/channels/",
+  // La Folie Shop porte des images par la médiathèque : elle implémente
+  // « qui affiche cette image ? » comme le référentiel, et ne voit rien
+  // d'autre d'elle (`plan-catalogue.md`, § 4). `media → folie-shop` reste
+  // INTERDIT : la médiathèque ne sait pas qui la branche.
+  "folie-shop→media": "media/channels/",
 };
 
 /**

@@ -164,8 +164,10 @@ describe('grantGroups', () => {
    * (comptabilite/plan-espace-lfd-et-espace-lfc.md, § 2.10).
    * 89 le 2026-12-12 : `manual_invoices`, la facture libre
    * (comptabilite/facturation/plan-facture-libre.md, § 2.7).
+   * 90 le 2026-12-13 : `folie_shop_catalogue`, le catalogue de la Folie Shop
+   * (folie-shop/plan-catalogue.md, § 8).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(89);
+    expect(RESOURCE_COUNT).toBe(90);
   });
 });

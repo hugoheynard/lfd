@@ -317,6 +317,11 @@ enum StaffResource {
 
   activity
 
+  /// LE CATALOGUE DE LA FOLIE SHOP — tailles, couleurs, catégories, produits
+  /// et déclinaisons du textile (2026-12-13,
+  /// `documentation/folie-shop/plan-catalogue.md`, § 8). Accordée à l'écran.
+  folie_shop_catalogue
+
   @@schema("public")
 }
 

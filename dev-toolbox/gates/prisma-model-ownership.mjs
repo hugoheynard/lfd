@@ -121,6 +121,11 @@ const BLOCKS = new Set([
   //   reçoive son premier fichier : sans cette ligne, `src/invoicing/` serait
   //   ignoré, et les tables qu'il recevra seraient lisibles de partout.
   "invoicing",
+  // ▸ LA FOLIE SHOP (`folie-shop/plan-catalogue.md`, § 8.1). Armée AVANT que
+  //   le bloc reçoive son premier modèle : sans cette ligne, `src/folie-shop/`
+  //   serait ignoré, et le commerce du café pourrait lire le schéma
+  //   `folie_shop` sans que rien ne rougisse.
+  "folie-shop",
 ]);
 
 /**
