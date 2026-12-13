@@ -446,12 +446,12 @@ describe("le « Retrait immédiat » sans le stock reçu (Réglages › Comptoir
     expect(await croissantsLeft()).toBe(RECEIVED - BEYOND);
   });
 
-  it("une prise sur la vitrine qui ne vient pas du comptoir reste bornée", async () => {
+  it("la commande sur stock du commercial suit le même réglage : elle passe au-delà du reçu", async () => {
     const pro = await seedCreditedPro("hors-comptoir");
     await allowWithoutStock(true);
 
-    const refused = await placing(pro, "link", null, BEYOND).expect(409);
-    expect(jsonBody<{ code: string }>(refused).code).toBe("orders.shelf.stock_short");
+    await placing(pro, "link", null, BEYOND).expect(201);
+    expect(await croissantsLeft()).toBe(RECEIVED - BEYOND);
   });
 });
 

@@ -5,7 +5,7 @@ import type { RevisableOrder } from "../../revision/domain/entities/order-revisi
 import type { OrderToPlace } from "../entities/order-shapes.js";
 import { ShelfStockShortError } from "../errors/shelf-circuit-errors.js";
 import type { SiteDaySettings } from "../ports/site-day-settings.reader.js";
-import { COUNTER_ENTRY, takenFromShelf } from "../value-objects/order-supply.js";
+import { takenFromShelf } from "../value-objects/order-supply.js";
 
 /**
  * Les règles PURES du circuit du jour J à la passation (plan
@@ -91,10 +91,12 @@ export interface ShelfClaim {
   readonly serviceDay: string;
   readonly siteId: string | null;
   /**
-   * Saisie au comptoir (origine `counter`) : seule une telle commande peut
-   * passer sans le stock reçu, si son point le permet (Réglages › Comptoir).
+   * Saisie par l'équipe — au comptoir ou par le commercial : seule une telle
+   * commande peut passer sans le stock reçu, si son point le permet
+   * (Réglages › Comptoir, décidé par Hugo le 2026-12-13). Une commande en
+   * ligne du client est toujours jugée sur le stock.
    */
-  readonly atCounter: boolean;
+  readonly byStaff: boolean;
   readonly lines: readonly ShelfClaimLine[];
 }
 
@@ -113,7 +115,7 @@ export type ShelfClaimSource = Pick<
  * colonne n'a que son point de retrait, qui en tient lieu. Lue sur la forme persistée : c'est elle que le dépôt écrira,
  * et donc elle que les prélèvements reliront.
  */
-export function shelfClaimOf(order: ShelfClaimSource, atCounter: boolean): ShelfClaim | null {
+export function shelfClaimOf(order: ShelfClaimSource, byStaff: boolean): ShelfClaim | null {
   if (!takenFromShelf(order.supply) || order.requestedDeliveryDate === null) {
     return null;
   }
@@ -121,7 +123,7 @@ export function shelfClaimOf(order: ShelfClaimSource, atCounter: boolean): Shelf
     // `@db.Date` composé à minuit UTC : le jour se relit tel quel.
     serviceDay: order.requestedDeliveryDate.toISOString().slice(0, 10),
     siteId: order.shelfSiteId ?? order.pickupAddress?.siteId ?? null,
-    atCounter,
+    byStaff,
     lines: order.lines.map((line) => ({
       sku: line.sku,
       productName: line.productName,
@@ -143,7 +145,7 @@ export function revisedShelfClaimOf(order: RevisableOrder): ShelfClaim | null {
   return {
     serviceDay: order.serviceDay,
     siteId: order.shelfSiteId ?? order.fulfillment.pickupAddress?.siteId ?? null,
-    atCounter: order.entryOrigin === COUNTER_ENTRY,
+    byStaff: order.entryOrigin !== null,
     lines: order.lines.map((line) => ({
       sku: line.sku,
       productName: line.productName,

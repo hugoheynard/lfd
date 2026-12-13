@@ -4,6 +4,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { DayShelfStock } from "../../../resupply/application/day-shelf-stock.js";
+import { CounterImmediateWithoutStock } from "../../../resupply/domain/counter-immediate-without-stock.js";
 import { GetStaffShelfStockQuery } from "./get-staff-shelf-stock.query.js";
 
 /**
@@ -15,7 +16,9 @@ import { GetStaffShelfStockQuery } from "./get-staff-shelf-stock.query.js";
  *
  * Toujours aujourd'hui, heure de Paris : une commande sur stock ne vise que
  * le jour même (`ensureSupplyFits`). Le réglage « vendre sans le stock reçu »
- * du comptoir n'est pas lu : le commercial compte toujours.
+ * du point est servi, lu par le même port que la passation
+ * (`CounterImmediateWithoutStock`) : il vaut pour toute saisie de l'équipe
+ * (décidé par Hugo le 2026-12-13).
  */
 @QueryHandler(GetStaffShelfStockQuery)
 export class GetStaffShelfStockHandler implements IQueryHandler<
@@ -25,11 +28,15 @@ export class GetStaffShelfStockHandler implements IQueryHandler<
   constructor(
     private readonly stock: DayShelfStock,
     private readonly clock: Clock,
+    private readonly withoutStock: CounterImmediateWithoutStock,
   ) {}
 
   async execute(query: GetStaffShelfStockQuery): Promise<StaffShelfStockView> {
     const today = instantToLocal(this.clock.now()).day;
-    const lines = await this.stock.at(query.siteId, today);
+    const [lines, immediateWithoutStock] = await Promise.all([
+      this.stock.at(query.siteId, today),
+      this.withoutStock.allowsAt(query.siteId),
+    ]);
     return {
       stock: lines.map((line) => ({
         sku: line.sku,
@@ -38,6 +45,7 @@ export class GetStaffShelfStockHandler implements IQueryHandler<
         receivedQuantity: line.receivedQuantity,
         estimatedStock: line.estimatedStock,
       })),
+      immediateWithoutStock,
     };
   }
 }

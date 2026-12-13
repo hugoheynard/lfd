@@ -306,14 +306,15 @@ export class NouvelleCommandePage {
   protected readonly shelfLeft = signal<ReadonlyMap<string, number> | null>(null);
   protected readonly shelfFailed = signal(false);
   /**
-   * Le point du comptoir vend sans vérifier le stock reçu (Réglages ›
-   * Comptoir) : la saisie garde tout le catalogue et ne borne plus le panier.
+   * Le point vend sans vérifier le stock reçu (Réglages › Comptoir) : la
+   * saisie de l'équipe — comptoir ou commercial — garde tout le catalogue et
+   * ne borne plus le panier (décidé par Hugo le 2026-12-13).
    */
   protected readonly withoutStock = signal(false);
 
   /**
-   * Pris sur la vitrine, le catalogue se réduit à ce qui reste — sauf au
-   * comptoir d'un point qui vend sans le stock reçu.
+   * Pris sur la vitrine, le catalogue se réduit à ce qui reste — sauf sur un
+   * point qui vend sans le stock reçu.
    */
   protected readonly shownCatalogue = computed<readonly CatalogItemView[]>(() => {
     return this.shelfPlaceId() !== null
@@ -618,13 +619,13 @@ export class NouvelleCommandePage {
     this.shelfFailed.set(false);
     this.withoutStock.set(false);
     try {
-      // Le comptoir lit ses reçus, qui portent « vendre sans le stock reçu » ;
-      // le commercial lit le reste sous le droit de la saisie, et compte toujours.
+      // Le comptoir lit ses reçus, le commercial le reste sous le droit de la
+      // saisie : les deux portent « vendre sans le stock reçu » du point.
       const shelf = this.immediate()
         ? await this.receipts.read(placeId, isoDayOf(new Date()))
-        : { ...(await this.orders.shelfStock(placeId)), immediateWithoutStock: false };
+        : await this.orders.shelfStock(placeId);
       if (placeId === this.shelfPlaceId()) {
-        this.withoutStock.set(this.immediate() && shelf.immediateWithoutStock);
+        this.withoutStock.set(shelf.immediateWithoutStock);
         this.shelfLeft.set(shelfStockBySku(shelf.stock, this.catalogue()));
       }
     } catch {

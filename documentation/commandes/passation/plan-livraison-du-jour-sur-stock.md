@@ -183,7 +183,11 @@ saisie d'une commande neuve :
   - adresse et zone : les règles de la livraison en place ; créneaux de la
     zone **non encore finis** ;
   - catalogue réduit au reste de la vitrine source (`loadShelf` sur ce point,
-    `immediateCatalogueOf`) ;
+    `immediateCatalogueOf`) — sauf si ce point « vend sans le stock reçu »
+    (Réglages › Comptoir) : ce réglage vaut pour toute commande sur stock
+    saisie par l'équipe, retrait ou livraison (décidé par Hugo le
+    2026-12-13) ; l'écran propose alors tout le catalogue et le serveur ne
+    refuse plus `orders.shelf.stock_short` ;
   - l'envoi porte `fulfillment.method = delivery`, `supply: "shelf"`, sans
     `entryShortcut` ;
 - sous le règlement, pour les deux : « Par lien : à régler sous 30 min, sinon

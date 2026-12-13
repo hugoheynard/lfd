@@ -91,7 +91,7 @@ export class ShelfRevising {
       );
     }
     const before = revisedShelfClaimOf(order);
-    const after = shelfClaimOf(revision.state, before?.atCounter ?? false);
+    const after = shelfClaimOf(revision.state, before?.byStaff ?? false);
     if (before === null || after === null) {
       return;
     }

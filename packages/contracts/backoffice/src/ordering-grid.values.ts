@@ -106,7 +106,7 @@ export interface OrderingGridPoint {
   readonly id: string;
   readonly label: string;
   readonly pickupAudiences?: DiscountAudiences | undefined;
-  /** ⑧ : vendre au comptoir sans le stock reçu ; `null` : non lu pour ce point. */
+  /** ⑧ : la saisie de l'équipe vend sans le stock reçu ; `null` : non lu pour ce point. */
   readonly immediateWithoutStock: boolean | null;
 }
 

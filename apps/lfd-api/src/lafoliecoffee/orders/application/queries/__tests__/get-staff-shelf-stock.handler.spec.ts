@@ -2,6 +2,7 @@ import { instantToLocal } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { FixedShelfStock } from "../../../application/services/__tests__/shelf-circuit-doubles.js";
+import { FixedImmediateWithoutStock } from "../../../../resupply/application/__tests__/counter-settings-doubles.js";
 import { GetStaffShelfStockHandler } from "../get-staff-shelf-stock.handler.js";
 import { GetStaffShelfStockQuery } from "../get-staff-shelf-stock.query.js";
 
@@ -29,11 +30,13 @@ describe("GetStaffShelfStockHandler", () => {
       .set(TODAY, SITE, [croissant])
       .set("hier", SITE, [{ ...croissant, estimatedStock: 1 }]);
 
-    const view = await new GetStaffShelfStockHandler(stock, new FixedClock(NOW)).execute(
-      new GetStaffShelfStockQuery(SITE),
-    );
+    const view = await new GetStaffShelfStockHandler(
+      stock,
+      new FixedClock(NOW),
+      new FixedImmediateWithoutStock(),
+    ).execute(new GetStaffShelfStockQuery(SITE));
 
-    expect(view).toEqual({ stock: [croissant] });
+    expect(view).toEqual({ stock: [croissant], immediateWithoutStock: false });
     expect(stock.read).toEqual([`${TODAY}:${SITE}`]);
   });
 
@@ -41,17 +44,19 @@ describe("GetStaffShelfStockHandler", () => {
     const view = await new GetStaffShelfStockHandler(
       new FixedShelfStock(),
       new FixedClock(NOW),
+      new FixedImmediateWithoutStock(),
     ).execute(new GetStaffShelfStockQuery(SITE));
 
-    expect(view).toEqual({ stock: [] });
+    expect(view).toEqual({ stock: [], immediateWithoutStock: false });
   });
 
-  it("ne sert pas le réglage du comptoir « vendre sans le stock reçu »", async () => {
+  it("sert le réglage « vendre sans le stock reçu » du point demandé", async () => {
     const view = await new GetStaffShelfStockHandler(
       new FixedShelfStock(),
       new FixedClock(NOW),
+      new FixedImmediateWithoutStock([SITE]),
     ).execute(new GetStaffShelfStockQuery(SITE));
 
-    expect(Object.keys(view)).toEqual(["stock"]);
+    expect(view.immediateWithoutStock).toBe(true);
   });
 });

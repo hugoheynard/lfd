@@ -37,6 +37,7 @@ Trois portes sur le même circuit :
 | Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur | un créneau du point pas encore fini, ou « à partir de »                         |
 | Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             | au comptoir, geste normal, à l'heure dite                                       |
 | Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        | retrait, ou livraison prise sur la vitrine du point de départ (créneau à venir) |
+| Sans stock   | jamais : toujours borné au reste                   | si le point « vend sans le stock reçu »        | si la vitrine source « vend sans le stock reçu » (Hugo, 2026-12-13)             |
 
 Le retrait immédiat **n'est pas un type de commande** (Hugo, 2026-11-02) :
 c'est un raccourci qui pré-règle une `shelf` et pose
@@ -269,17 +270,21 @@ sequenceDiagram
   une commande sur stock du commercial le lit par
   `GET /admin/orders/shelf-stock/:siteId`, sous `b2b_place_order:write` ; le panier refuse ce que la vitrine ne couvre pas, le serveur rejuge.
 - **Sans le stock reçu, sur option** (Hugo, 2026-11-25) : un point réglé
-  « Retrait immédiat sans vérifier le stock reçu » (Réglages › Comptoir,
+  « vendre sans vérifier le stock reçu » (Réglages › Comptoir,
   `counter_stock_settings.immediate_without_stock`, désactivé par défaut)
-  laisse passer une saisie **du comptoir** (`entryOrigin = counter`,
-  `ShelfClaim.atCounter`) au-delà du reste. `ShelfCircuit` prend toujours le
-  verrou du stock, mais ne juge plus le reste dans `hold`, `holdRevision` ni
-  `stockShortfallOf` (port `CounterImmediateWithoutStock`). La commande reste
-  une `shelf` : son prélèvement est compté et le reste du jour peut devenir
-  **négatif** (la Supervision le montre). Une `shelf` en ligne ou saisie par
-  le commercial reste bornée. L'écran l'apprend par `immediateWithoutStock` de
-  la vue de réception : il propose alors tout le catalogue, sans borne au
-  panier, avec un encadré qui le dit.
+  laisse passer au-delà du reste **toute saisie de l'équipe** : le Retrait
+  immédiat du comptoir **et** la commande sur stock du commercial, en retrait
+  ou en livraison (décidé par Hugo le 2026-12-13 — un seul réglage, lu sur la
+  vitrine source `shelfSiteId`). La règle est `ShelfClaim.byStaff`
+  (`entryOrigin` non nul). `ShelfCircuit` prend toujours le verrou du stock,
+  mais ne juge plus le reste dans `hold`, `holdRevision` ni `stockShortfallOf`
+  (port `CounterImmediateWithoutStock`). La commande reste une `shelf` : son
+  prélèvement est compté et le reste du jour peut devenir **négatif** (la
+  Supervision le montre). Une `shelf` passée en ligne par le client reste
+  toujours bornée. L'écran l'apprend par `immediateWithoutStock`, servi par la
+  vue de réception (comptoir) et par `GET /admin/orders/shelf-stock/:siteId`
+  (commercial) : il propose alors tout le catalogue, sans borne au panier,
+  avec un encadré qui le dit.
 - **Le règlement pré-rempli** par le **payeur** : `settlesOnAccount`
   (`lafoliecoffee/account/application/queries/get-counter-customer.handler.ts:72`), la
   règle du serveur (`order-settlement.ts:125`). Aucun défaut serveur : la

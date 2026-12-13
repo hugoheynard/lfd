@@ -230,11 +230,24 @@ describe("« Retrait boutique sur stock » — la saisie du commercial (R1)", ()
     expect(jsonBody<{ code: string }>(refused).code).toBe("orders.shelf.stock_short");
   });
 
-  it("n'ouvre pas au commercial la vente sans stock réglée pour le comptoir", async () => {
+  it("passe au-delà du reste quand le point vend sans le stock reçu, et la saisie lit ce réglage", async () => {
     const pro = await seedCreditedPro("pro-sans-stock");
     await staff()
       .put(`/admin/counter-settings/${siteId}`)
       .send({ stockTracking: false, immediateWithoutStock: true })
+      .expect(204);
+
+    const read = await staff().get(`/admin/orders/shelf-stock/${siteId}`).expect(200);
+    expect(jsonBody<{ immediateWithoutStock: boolean }>(read).immediateWithoutStock).toBe(true);
+
+    await placing(orderBody(pro, { start: "16:00", end: "17:00" }, RECEIVED + 1)).expect(201);
+  });
+
+  it("refuse au-delà du reste quand le réglage du point est éteint", async () => {
+    const pro = await seedCreditedPro("pro-reglage-eteint");
+    await staff()
+      .put(`/admin/counter-settings/${siteId}`)
+      .send({ stockTracking: false, immediateWithoutStock: false })
       .expect(204);
 
     const refused = await placing(

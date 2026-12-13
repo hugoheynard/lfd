@@ -240,13 +240,15 @@ export class ShelfCircuit {
   }
 
   /**
-   * **Le comptoir passe-t-il sans le stock reçu ?** (Réglages › Comptoir,
-   * Hugo 2026-11-25) — une saisie du comptoir, sur un point qui le permet.
+   * **La saisie de l'équipe passe-t-elle sans le stock reçu ?** (Réglages ›
+   * Comptoir) — une commande prise au comptoir ou par le commercial (décidé
+   * par Hugo le 2026-12-13), sur un point qui le permet ; la commande en
+   * ligne du client est toujours jugée sur le stock.
    * Le verrou reste pris par l'appelant et le prélèvement reste compté : le
    * reste du jour peut devenir négatif, et la Supervision le montre.
    */
   private async passesWithoutStock(claim: ShelfClaim): Promise<boolean> {
-    if (!claim.atCounter || claim.siteId === null) {
+    if (!claim.byStaff || claim.siteId === null) {
       return false;
     }
     return this.withoutStock.allowsAt(claim.siteId);

@@ -545,7 +545,7 @@ export class Order {
         pickupAddress: this.fulfillment.pickupAddress,
         lines: this.drafted.lines,
       },
-      this.supplyMark.entryOrigin === COUNTER_ENTRY,
+      this.supplyMark.entryOrigin !== null,
     );
   }
 

@@ -223,6 +223,27 @@ describe("ShelfCircuit.hold — le reste sous le verrou du stock", () => {
     await expect(circuit.hold(shelfOrder(2))).rejects.toBeInstanceOf(ShelfStockShortError);
   });
 
+  const commercialOrder = (quantity: number) =>
+    shelfOrder(quantity, SHELF_TODAY, SITE, "commercial");
+
+  it("la commande sur stock du commercial passe vitrine vide quand son point le permet", async () => {
+    const lock = new RecordingShelfStockLock();
+    const stock = new FixedShelfStock().set(TODAY, SITE, []);
+    const circuit = shelfCircuitOf(gateOf(), { lock, stock, withoutStockAt: [SITE] });
+    await expect(circuit.hold(commercialOrder(3))).resolves.toBe(true);
+    expect(lock.taken).toEqual([`${TODAY}:${SITE}`]);
+    await expect(circuit.stockShortfallOf(commercialOrder(3))).resolves.toBeNull();
+  });
+
+  it("la commande du commercial est refusée quand le réglage de son point est éteint", async () => {
+    const stock = new FixedShelfStock().set(TODAY, SITE, CROISSANTS(1));
+    const circuit = shelfCircuitOf(gateOf(), { stock, withoutStockAt: ["autre_site"] });
+    await expect(circuit.hold(commercialOrder(2))).rejects.toBeInstanceOf(ShelfStockShortError);
+    await expect(circuit.stockShortfallOf(commercialOrder(2))).resolves.toBeInstanceOf(
+      ShelfStockShortError,
+    );
+  });
+
   /** Les deux verrous ne sont jamais tenus ensemble (§11.2). */
   it("une commande fabriquée ne prend pas le verrou du stock, et ne lit rien", async () => {
     const lock = new RecordingShelfStockLock();
@@ -373,7 +394,7 @@ describe("ShelfCircuit.holdRevision — verrou, hausses, site", () => {
   const claim = (quantity: number, siteId: string | null = SITE) => ({
     serviceDay: TODAY,
     siteId,
-    atCounter: false,
+    byStaff: false,
     lines: [{ sku: "VIE-001-1", productName: "Croissant", saleUnit: "piece" as const, quantity }],
   });
 
@@ -419,12 +440,12 @@ describe("ShelfCircuit.hold — une commande sur stock sans site", () => {
   });
 });
 
-describe("ShelfCircuit — le retrait immédiat sans le stock reçu (Réglages › Comptoir)", () => {
+describe("ShelfCircuit — la saisie de l'équipe sans le stock reçu (Réglages › Comptoir)", () => {
   const counterOrder = (quantity: number) => shelfOrder(quantity, SHELF_TODAY, SITE, "counter");
-  const counterClaim = (quantity: number, atCounter = true) => ({
+  const counterClaim = (quantity: number, byStaff = true) => ({
     serviceDay: TODAY,
     siteId: SITE,
-    atCounter,
+    byStaff,
     lines: [{ sku: "VIE-001-1", productName: "Croissant", saleUnit: "piece" as const, quantity }],
   });
 
@@ -443,7 +464,7 @@ describe("ShelfCircuit — le retrait immédiat sans le stock reçu (Réglages �
     await expect(circuit.hold(counterOrder(1))).rejects.toBeInstanceOf(ShelfStockShortError);
   });
 
-  it("une commande qui ne vient pas du comptoir reste bornée, même sur un point qui le permet", async () => {
+  it("une commande en ligne du client reste bornée, même sur un point qui le permet", async () => {
     const stock = new FixedShelfStock().set(TODAY, SITE, CROISSANTS(1));
     const circuit = shelfCircuitOf(gateOf(), { stock, withoutStockAt: [SITE] });
     await expect(circuit.hold(shelfOrder(2))).rejects.toBeInstanceOf(ShelfStockShortError);
