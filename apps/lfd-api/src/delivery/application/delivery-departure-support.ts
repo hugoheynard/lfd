@@ -6,6 +6,7 @@ import type { DurablePublisher } from "../../platform/outbox/durable-publisher.j
 import type { Clock } from "../../platform/time/clock.js";
 import type {
   DeliveryOrdersReader,
+  LooseLoadOrdersReader,
   TransferOrderContentsReader,
 } from "../channels/commerce/index.js";
 import {
@@ -13,7 +14,7 @@ import {
   DeliveryRoundDepartedFact,
 } from "../channels/handover/index.js";
 import type { DeliveryRound } from "../domain/entities/delivery-round.js";
-import type { StopReadiness } from "../domain/entities/departure-readiness.js";
+import { looseLoadStateOf, type StopReadiness } from "../domain/entities/departure-readiness.js";
 import { departedStopsOf, refuseHeldOrders } from "../domain/entities/departure-sheet.js";
 import type { StopLoading } from "../domain/entities/stop-loading.js";
 import { DeliveryRoundDepartedEvent } from "../domain/events/delivery-loading.events.js";
@@ -36,6 +37,8 @@ export interface DepartureDeps {
   readonly loadings: StopLoadingRepository;
   readonly departedStops: DepartedStopRepository;
   readonly orders: DeliveryOrdersReader;
+  /** Les commandes sur stock, qui partent en vrac : chargées sans bac. */
+  readonly loose: LooseLoadOrdersReader;
   readonly holds: DepartureHoldsReader;
   readonly doorstepSettings: DoorstepSettingsReader;
   readonly clock: Clock;
@@ -99,11 +102,12 @@ export async function departAndFreeze(
     (await driverAccessNow(deps.holders)).ensureCanDeliver(round.driverStaffId, round.vehicleName);
   }
   const loadings = await deps.loadings.forRound(round);
-  const [sheets, points, held, globalRule] = await Promise.all([
+  const [sheets, points, held, globalRule, loose] = await Promise.all([
     deps.orders.departureSheetsOf(round.orderIds),
     deps.orders.stopPointsOf(round.orderIds),
     deps.holds.heldOrders(round.orderIds),
     deps.doorstepSettings.current(),
+    deps.loose.looseAmong(round.orderIds),
   ]);
   const transfers = await loadTransfers(deps.transfers, round.transferIds);
   const references = new Map([
@@ -112,7 +116,7 @@ export async function departAndFreeze(
   ]);
   const at = deps.clock.now();
   const received = new Set(transfers.filter((t) => t.status === "received").map((t) => t.id));
-  round.depart(at, readinessOf(loadings, references, received));
+  round.depart(at, readinessOf(loadings, references, { received, loose }));
   const gps = new Map<string, GpsPoint | null>(points.map((point) => [point.orderId, point.gps]));
   const departed = departedStopsOf(round, at, sheets, gps, globalRule);
   refuseHeldOrders(round, sheets, held);
@@ -125,23 +129,34 @@ export async function departAndFreeze(
   return new DeliveryRoundDepartedEvent(round, liveBinCount(loadings));
 }
 
+/** Ce qui part sans bac à charger : les transferts reçus, les commandes en vrac. */
+export interface BinlessDepartures {
+  /** Les transferts déjà REÇUS à la main (lot T2). */
+  readonly received: ReadonlySet<string>;
+  /** Les commandes sur stock, prises sur la vitrine (`LooseLoadOrdersReader`). */
+  readonly loose: ReadonlySet<string>;
+}
+
 /**
- * Un transfert déjà REÇU à la main (lot T2) n'a plus rien à charger : son
- * arrêt part sans effet, et le départ ne lève jamais à cause de lui (B2 du
- * §12.3).
+ * Ce que « Partir » sait de chaque arrêt. Un transfert déjà REÇU à la main
+ * n'a plus rien à charger : son arrêt part sans effet, et le départ ne lève
+ * jamais à cause de lui (B2 du §12.3). Une commande en vrac sans bac est
+ * chargée (`looseLoadStateOf`) ; un bac qu'on lui a déclaré se charge quand
+ * même.
  */
-function readinessOf(
+export function readinessOf(
   loadings: readonly StopLoading[],
   references: ReadonlyMap<string, string>,
-  receivedTransfers: ReadonlySet<string>,
+  binless: BinlessDepartures,
 ): readonly StopReadiness[] {
   return loadings.map((loading) => {
-    const received =
-      loading.subject.kind === "transfer" && receivedTransfers.has(loading.subject.transferId);
+    const { subject } = loading;
+    const received = subject.kind === "transfer" && binless.received.has(subject.transferId);
+    const loose = subject.kind === "order" && binless.loose.has(subject.orderId);
     return {
       stopId: loading.stopId,
       reference: references.get(subjectIdOf(loading)) ?? subjectIdOf(loading),
-      state: received ? "loaded" : loading.state,
+      state: received ? "loaded" : looseLoadStateOf(loading.state, loose),
       binsToRedo: received ? [] : loading.binsToRedo,
     };
   });

@@ -208,6 +208,12 @@ export interface DeliveryRoundOrderRef {
    * (`decisions-par-defaut-2026-10-02.md`, § 4, lot RL1).
    */
   readonly broughtBackAt?: string;
+  /**
+   * `true` : une commande sur stock, prise sur la vitrine, qui part **en vrac**
+   * — sans bac, « Sur stock — en vrac ». Elle arrive souvent après la
+   * composition : la marque la fait reconnaître. Absent : elle passe par les bacs.
+   */
+  readonly loose?: boolean;
 }
 
 const dayField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "jour attendu au format AAAA-MM-JJ");

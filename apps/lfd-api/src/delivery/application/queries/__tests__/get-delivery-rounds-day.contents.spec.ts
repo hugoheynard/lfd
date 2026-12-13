@@ -1,3 +1,4 @@
+import { FixedLooseLoadOrders } from "../../__tests__/loose-load-doubles.js";
 import type { VehicleView } from "@lfd/backoffice-contracts";
 
 import {
@@ -135,6 +136,7 @@ function around() {
     new FixedBroughtBackOrders(returned),
     orders,
     new FixedOrderStates([{ orderId: "o_back", state: "open", ready: false }]),
+    new FixedLooseLoadOrders(),
   );
   const cache = new MemoryDayContents();
   const handler = new GetDeliveryRoundsDayHandler(

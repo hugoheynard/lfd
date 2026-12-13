@@ -1,3 +1,4 @@
+import { FixedLooseLoadOrders } from "../../__tests__/loose-load-doubles.js";
 import { DriverRoundNotFoundError } from "../../../domain/errors/delivery-driver-errors.js";
 import { FixedDeliveryOrders } from "../../commands/__tests__/round-doubles.js";
 import { FixedDriverWall } from "../../__tests__/driver-wall-doubles.js";
@@ -18,6 +19,7 @@ function handler(wall: FixedDriverWall) {
     new GetDeliveryLoadingRoundHandler(
       LOADING,
       new FixedDeliveryOrders([deliveryOrder("o1", "ORD-1"), deliveryOrder("o2", "ORD-2")]),
+      new FixedLooseLoadOrders(),
     ),
   );
 }
@@ -28,6 +30,7 @@ describe("GetMyLoadingRoundHandler — le scan de MA tournée (PL1)", () => {
     const direct = await new GetDeliveryLoadingRoundHandler(
       LOADING,
       new FixedDeliveryOrders([deliveryOrder("o1", "ORD-1"), deliveryOrder("o2", "ORD-2")]),
+      new FixedLooseLoadOrders(),
     ).execute(new GetDeliveryLoadingRoundQuery("r_1"));
 
     await expect(

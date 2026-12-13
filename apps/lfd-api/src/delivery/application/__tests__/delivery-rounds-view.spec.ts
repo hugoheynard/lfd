@@ -17,6 +17,7 @@ function inputs(overrides: Partial<DeliveryRoundsDayInputs> = {}): DeliveryRound
     driverNames: new Map(),
     awaiting: [],
     broughtBack: new Map(),
+    loose: new Set(),
     vehicleZones: new Map(),
     ...overrides,
   };
@@ -115,6 +116,23 @@ describe("deliveryRoundsDayView", () => {
     );
 
     expect(view.unassigned).toEqual([{ orderId: "o_3", reference: "C" }]);
+  });
+
+  it("marque « en vrac » une commande sur stock à répartir, et elle seule", () => {
+    const view = deliveryRoundsDayView(
+      inputs({
+        expected: [
+          { orderId: "o_1", reference: "A", status: "active" },
+          { orderId: "o_2", reference: "B", status: "active" },
+        ],
+        loose: new Set(["o_2"]),
+      }),
+    );
+
+    expect(view.unassigned).toEqual([
+      { orderId: "o_1", reference: "A" },
+      { orderId: "o_2", reference: "B", loose: true },
+    ]);
   });
 
   it.each([

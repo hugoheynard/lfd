@@ -34,6 +34,18 @@ export function loadingStateOf(
   return liveBinIds.every((binId) => loadedBinIds.has(binId)) ? "loaded" : "partial";
 }
 
+/**
+ * L'état d'un arrêt dont la commande part **en vrac** — prise sur la vitrine,
+ * jetée dans le camion, sans bac (livraison du jour sur stock). Sans aucun bac
+ * non annulé, elle est chargée : elle n'en aura jamais, et « Partir » ne doit
+ * pas l'attendre. Un bac déclaré quand même se charge comme les autres. Une
+ * commande qui ne part pas en vrac garde son état : zéro bac reste
+ * `unlabelled`.
+ */
+export function looseLoadStateOf(state: StopLoadingState, loose: boolean): StopLoadingState {
+  return loose && state === "unlabelled" ? "loaded" : state;
+}
+
 /** Un bac partagé à refaire, nommé pour le refus : son code, et la commande de l'arrêt. */
 export interface BinToRedo {
   readonly code: string;

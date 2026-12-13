@@ -1,3 +1,4 @@
+import { FixedLooseLoadOrders } from "../../__tests__/loose-load-doubles.js";
 import { FixedStaffPermissionHolders } from "../../../../staff/directory/domain/__tests__/fixed-staff-permission-holders.js";
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";
@@ -107,6 +108,7 @@ function setup(transferLoaded: boolean, receivedByHand = false, withBins = true)
     ),
     resupplyContentsOver(),
     new ScriptedPlanHold(),
+    new FixedLooseLoadOrders(),
   );
   return { handler, transfers, durable, departed };
 }

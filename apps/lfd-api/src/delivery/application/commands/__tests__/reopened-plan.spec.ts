@@ -1,3 +1,4 @@
+import { FixedLooseLoadOrders } from "../../__tests__/loose-load-doubles.js";
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedIdGenerator } from "../../../../platform/id/fixed-id-generator.js";
@@ -94,6 +95,7 @@ function departer(state: PlanHoldState) {
     new FixedTransferContents(),
     resupplyContentsOver(),
     new ScriptedPlanHold(state, log),
+    new FixedLooseLoadOrders(),
   );
   return { handler, rounds, durable, log };
 }

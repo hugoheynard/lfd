@@ -15,6 +15,7 @@ import { PrismaDeliveryAddressBookReader } from "../lafoliecoffee/account/infras
 import { PrismaDeliveryDayOrdersReader } from "../lafoliecoffee/orders/infrastructure/prisma-delivery-day-orders.reader.js";
 import { PrismaDeliveryAddressPointsReader } from "../lafoliecoffee/orders/infrastructure/prisma-delivery-address-points.reader.js";
 import { PrismaDeliveryOrdersReader } from "../lafoliecoffee/orders/infrastructure/prisma-delivery-orders.reader.js";
+import { PrismaLooseLoadOrdersReader } from "../lafoliecoffee/orders/infrastructure/prisma-loose-load-orders.reader.js";
 import { PrismaDeliveryProceduresReader } from "../lafoliecoffee/orders/infrastructure/prisma-delivery-procedures.reader.js";
 import { PrismaDeliveryStepPhotosReader } from "../lafoliecoffee/orders/infrastructure/prisma-delivery-step-photos.reader.js";
 import {
@@ -45,6 +46,7 @@ import {
   DeliveryOrderLinesReader,
   DeliveryOrdersReader,
   DeliveryOrderStatesReader,
+  LooseLoadOrdersReader,
   DeliveryProceduresReader,
   DeliveryColdSkusReader,
   DeliveryProductsReader,
@@ -95,7 +97,9 @@ import { ResolvedDepartureSiteReader } from "../delivery/infrastructure/resolved
  *   « Aujourd'hui / Demain » du même onglet (2026-11-25) ;
  * - `DeliveryAddressPointCorrector` — « corrige ce point du carnet » : le
  *   carnet décide et écrit, le commerce journalise. Son adaptateur vit dans
- *   `AccountModule` : `useExisting`.
+ *   `AccountModule` : `useExisting` ;
+ * - `LooseLoadOrdersReader` — les commandes sur stock, qui partent en vrac,
+ *   sans bac : « Partir » et l'écran de chargement tiennent leur arrêt pour chargé.
  *
  * Et un fil dans l'AUTRE sens (2026-10-08, DF3) : `OrderDeliveryHistoryReader`
  * — la livraison déclare ET implémente, la comptabilité du commerce lit les
@@ -128,6 +132,7 @@ import { ResolvedDepartureSiteReader } from "../delivery/infrastructure/resolved
   providers: [
     { provide: DepartureCandidatesReader, useClass: PickupDepartureCandidatesReader },
     { provide: DeliveryOrdersReader, useClass: PrismaDeliveryOrdersReader },
+    { provide: LooseLoadOrdersReader, useClass: PrismaLooseLoadOrdersReader },
     { provide: DeliveryProductsReader, useClass: CatalogDeliveryProductsReader },
     // Le froid par SKU de vente, toutes audiences (L0, 2026-10-29).
     { provide: DeliveryColdSkusReader, useClass: CatalogDeliveryColdSkusReader },
@@ -164,6 +169,7 @@ import { ResolvedDepartureSiteReader } from "../delivery/infrastructure/resolved
   exports: [
     DepartureCandidatesReader,
     DeliveryOrdersReader,
+    LooseLoadOrdersReader,
     DeliveryProductsReader,
     DeliveryColdSkusReader,
     DeliveryOrderLinesReader,

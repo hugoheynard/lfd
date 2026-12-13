@@ -6,6 +6,7 @@ import {
   type DeliveryOrderFacts,
   DeliveryOrdersReader,
   DeliveryOrderStatesReader,
+  LooseLoadOrdersReader,
 } from "../channels/commerce/index.js";
 import { BroughtBackOrdersReader } from "../domain/ports/brought-back-orders.reader.js";
 import { DeliveryRoundsReader } from "../domain/ports/delivery-rounds.reader.js";
@@ -30,6 +31,7 @@ import type { RoundsDayComposition, RoundsDayRound } from "./rounds-day-composit
  *   réglages ; la lire vieille avertirait sur une flotte qui n'est plus ;
  * - les commandes rapportées à replacer, de n'importe quel jour : aucun
  *   numéro de CETTE journée ne suit un retour d'un autre jour ;
+ * - les commandes sur stock parmi les « à répartir », marquées « en vrac » ;
  * - l'état des commandes composées et les attendues déjà placées : une
  *   commande d'un autre jour annulée, ou placée dans une tournée d'un autre
  *   jour, fait monter le numéro de CET autre jour, pas celui de l'écran.
@@ -46,6 +48,7 @@ export class RoundsDayLiveReading {
     private readonly broughtBack: BroughtBackOrdersReader,
     private readonly orders: DeliveryOrdersReader,
     private readonly states: DeliveryOrderStatesReader,
+    private readonly loose: LooseLoadOrdersReader,
   ) {}
 
   async around(composition: RoundsDayComposition): Promise<RoundsDayLive> {
@@ -65,9 +68,10 @@ export class RoundsDayLiveReading {
         this.placesOf(composition.rounds),
       ],
     );
-    const broughtBack = await this.broughtBack.lastAmong([
-      ...composedIds,
-      ...awaiting.map((order) => order.orderId),
+    const awaitingIds = awaiting.map((order) => order.orderId);
+    const [broughtBack, loose] = await Promise.all([
+      this.broughtBack.lastAmong([...composedIds, ...awaitingIds]),
+      this.loose.looseAmong([...awaitingIds, ...composition.ofDay.map((order) => order.orderId)]),
     ]);
     return {
       composed,
@@ -77,6 +81,7 @@ export class RoundsDayLiveReading {
       driverNames,
       awaiting,
       broughtBack,
+      loose,
       vehicleZones: new Map(
         fleet
           .filter((vehicle) => vehicle.allowedZoneIds.length > 0)

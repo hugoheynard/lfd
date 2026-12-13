@@ -1,4 +1,9 @@
-import { loadingStateOf, sharedBinsToRedo, unreadyStops } from "../departure-readiness.js";
+import {
+  loadingStateOf,
+  looseLoadStateOf,
+  sharedBinsToRedo,
+  unreadyStops,
+} from "../departure-readiness.js";
 
 describe("loadingStateOf — L4-C17", () => {
   it("zéro bac n'est pas « chargé » : non étiqueté", () => {
@@ -47,5 +52,20 @@ describe("sharedBinsToRedo — lot 4 bis, v2-4", () => {
         ],
       ),
     ).toEqual([{ code: "AAAAAA", reference: "C-1" }]);
+  });
+});
+
+describe("looseLoadStateOf — la commande en vrac", () => {
+  it("sans bac, une commande en vrac est chargée", () => {
+    expect(looseLoadStateOf("unlabelled", true)).toBe("loaded");
+  });
+
+  it("un bac déclaré à une commande en vrac se charge comme les autres", () => {
+    expect(looseLoadStateOf("partial", true)).toBe("partial");
+    expect(looseLoadStateOf("loaded", true)).toBe("loaded");
+  });
+
+  it("une commande qui ne part pas en vrac garde son état : zéro bac reste non étiqueté", () => {
+    expect(looseLoadStateOf("unlabelled", false)).toBe("unlabelled");
   });
 });

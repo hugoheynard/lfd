@@ -223,6 +223,12 @@ export interface DeliveryLoadingStopView {
    * distinction, ou que le commerce ne connaît plus) — teinte neutre.
    */
   readonly clientele?: OrderClientele;
+  /**
+   * `true` : une commande sur stock, prise sur la vitrine, qui part **en vrac**
+   * — sans bac, « à mettre dans le camion ». Sans bac non annulé, son `state`
+   * est `loaded` : « Partir » ne l'attend pas. Absent : elle passe par les bacs.
+   */
+  readonly loose?: boolean;
 }
 
 /** **Le chargement d'une tournée** — ce qui manque encore à CE véhicule. */

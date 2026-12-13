@@ -52,6 +52,8 @@ export {
   type DeliveryOrderState,
 } from "./delivery-order-states.reader.js";
 export { CommerceDayVersionReader } from "./commerce-day-version.reader.js";
+// Les commandes prises sur la vitrine, chargées sans bac (livraison du jour sur stock).
+export { LooseLoadOrdersReader } from "./loose-load-orders.reader.js";
 // Le départ, fait durable (2026-10-06, DD1) : déclaré dans le canal du
 // retrait, la MÊME classe réexportée ici — le commerce n'a que ce dossier
 // comme surface vers la livraison. Remplace `DeliveryDepartureAnnouncer`.

@@ -45,6 +45,8 @@ export interface RoundsDayLive {
    * actives, en livraison, non retirées, dans aucune tournée depuis.
    */
   readonly awaiting: readonly DeliveryOrderRef[];
+  /** Parmi les attendues et les rapportées, les commandes sur stock, qui partent en vrac. */
+  readonly loose: ReadonlySet<string>;
   /** La dernière fois qu'une commande à replacer ou composée a été rapportée. */
   readonly broughtBack: ReadonlyMap<string, Date>;
   /** Les zones autorisées des véhicules RESTREINTS ; absent : partout (2026-10-06). */
@@ -63,7 +65,8 @@ export type DeliveryRoundsDayInputs = RoundsDayReadings & Omit<RoundsDayLive, "v
  * - **à répartir** : attendues ce jour, non annulées, dans aucune tournée
  *   vivante (I3 : une commande composée un autre jour n'est pas à répartir,
  *   elle est signalée là où elle est) — et, EN TÊTE, les commandes rapportées
- *   à replacer, quel que soit le jour composé (lot RL1) ;
+ *   à replacer, quel que soit le jour composé (lot RL1). Une commande sur
+ *   stock y porte la marque « en vrac » ;
  * - **signaux** : `cancelled`, `not_this_day`, `not_delivery` — retirés à la
  *   main (Q11) ; une commande rapportée n'est jamais `not_this_day` ;
  * - **véhicule retiré** : un retrait et une affectation simultanés ont pu
@@ -105,15 +108,15 @@ function unassignedOf(
     ...composition.ofDay.filter(
       (order) => !awaitingIds.has(order.orderId) && !live.assigned.has(order.orderId),
     ),
-  ].map((order) => orderRef(order, live.broughtBack.get(order.orderId)));
+  ].map((order) => orderRef(order, live));
 }
 
-function orderRef(
-  order: DeliveryRoundOrderRef,
-  broughtBackAt: Date | undefined,
-): DeliveryRoundOrderRef {
+function orderRef(order: DeliveryRoundOrderRef, live: RoundsDayLive): DeliveryRoundOrderRef {
+  const broughtBackAt = live.broughtBack.get(order.orderId);
   const ref = { orderId: order.orderId, reference: order.reference };
-  return broughtBackAt === undefined ? ref : { ...ref, broughtBackAt: broughtBackAt.toISOString() };
+  const back =
+    broughtBackAt === undefined ? ref : { ...ref, broughtBackAt: broughtBackAt.toISOString() };
+  return live.loose.has(order.orderId) ? { ...back, loose: true } : back;
 }
 
 function roundView(round: RoundsDayRound, day: string, live: RoundsDayLive): DeliveryRoundView {

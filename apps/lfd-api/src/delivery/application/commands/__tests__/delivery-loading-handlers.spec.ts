@@ -1,3 +1,4 @@
+import { FixedLooseLoadOrders } from "../../__tests__/loose-load-doubles.js";
 import { FixedStaffPermissionHolders } from "../../../../staff/directory/domain/__tests__/fixed-staff-permission-holders.js";
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";
@@ -187,7 +188,11 @@ describe("UnloadDeliveryBinHandler", () => {
 });
 
 describe("DepartDeliveryRoundHandler — L4-C4, Q14", () => {
-  function depart(loadings: InMemoryStopLoadings, holds = new FixedDepartureHolds()) {
+  function depart(
+    loadings: InMemoryStopLoadings,
+    holds = new FixedDepartureHolds(),
+    loose = new FixedLooseLoadOrders(),
+  ) {
     const { clock, events, uow } = tools();
     const rounds = new InMemoryDeliveryRounds(roundWith("r_1", DAY, "v_1", ["o_1"]));
     const departed = new RecordingDepartedStops();
@@ -208,6 +213,7 @@ describe("DepartDeliveryRoundHandler — L4-C4, Q14", () => {
       new FixedTransferContents(),
       resupplyContentsOver(),
       new ScriptedPlanHold(),
+      loose,
     );
     return { handler, rounds, departed, events, durable };
   }
@@ -229,6 +235,33 @@ describe("DepartDeliveryRoundHandler — L4-C4, Q14", () => {
     await expect(
       handler.execute(new DepartDeliveryRoundCommand("r_1", { version: 1 })),
     ).rejects.toThrow(/sans bac déclaré : ORD-o_1/u);
+  });
+
+  it("une commande en vrac, sans bac, part : elle est chargée (livraison sur stock)", async () => {
+    const loose = new FixedLooseLoadOrders("o_1");
+    const { handler, rounds } = depart(
+      new InMemoryStopLoadings(stopOf("o_1", { bins: [] })),
+      new FixedDepartureHolds(),
+      loose,
+    );
+
+    await handler.execute(new DepartDeliveryRoundCommand("r_1", { version: 1 }));
+
+    expect(rounds.stored("r_1")?.departedAt).toEqual(NOW);
+    expect(loose.asked).toEqual([["o_1"]]);
+  });
+
+  it("une commande en vrac à qui l'on a déclaré un bac attend ce bac", async () => {
+    const { handler, rounds } = depart(
+      new InMemoryStopLoadings(stopOf("o_1")),
+      new FixedDepartureHolds(),
+      new FixedLooseLoadOrders("o_1"),
+    );
+
+    await expect(
+      handler.execute(new DepartDeliveryRoundCommand("r_1", { version: 1 })),
+    ).rejects.toThrow(DeliveryRoundNotReadyError);
+    expect(rounds.stored("r_1")?.departedAt).toBeNull();
   });
 
   it("chargé : pose le départ, fige la feuille de chaque arrêt, et trace", async () => {
@@ -342,6 +375,7 @@ describe("DepartDeliveryRoundHandler — L4-C4, Q14", () => {
       new FixedTransferContents(),
       resupplyContentsOver(),
       new ScriptedPlanHold(),
+      new FixedLooseLoadOrders(),
     );
 
     await expect(

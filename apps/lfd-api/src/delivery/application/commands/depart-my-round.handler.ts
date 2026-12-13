@@ -7,6 +7,7 @@ import { DurablePublisher } from "../../../platform/outbox/durable-publisher.js"
 import { Clock } from "../../../platform/time/clock.js";
 import {
   DeliveryOrdersReader,
+  LooseLoadOrdersReader,
   TransferOrderContentsReader,
 } from "../../channels/commerce/index.js";
 import { DepartureHoldsReader } from "../../channels/handover/index.js";
@@ -58,6 +59,7 @@ export class DepartMyRoundHandler implements ICommandHandler<DepartMyRoundComman
     private readonly contents: TransferOrderContentsReader,
     private readonly resupplies: TransferResupplyContents,
     private readonly plan: ArrestedPlanHold,
+    private readonly loose: LooseLoadOrdersReader,
   ) {}
 
   async execute(command: DepartMyRoundCommand): Promise<void> {
@@ -82,6 +84,7 @@ export class DepartMyRoundHandler implements ICommandHandler<DepartMyRoundComman
         loadings: this.loadings,
         departedStops: this.departedStops,
         orders: this.orders,
+        loose: this.loose,
         holds: this.holds,
         doorstepSettings: this.doorstepSettings,
         clock: this.clock,

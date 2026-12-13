@@ -9,7 +9,11 @@ import type {
 } from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts } from "../channels/commerce/index.js";
-import { loadingStateOf, type StopLoadingState } from "../domain/entities/departure-readiness.js";
+import {
+  loadingStateOf,
+  looseLoadStateOf,
+  type StopLoadingState,
+} from "../domain/entities/departure-readiness.js";
 import { isSharedBinToRedo, type StopPlace } from "../domain/entities/shared-bin.js";
 import type {
   BinDestinationRow,
@@ -201,9 +205,11 @@ export function binDetailView(
   };
 }
 
+/** Le chargement d'une tournée ; `loose` : les commandes en vrac (`LooseLoadOrdersReader`). */
 export function loadingRoundView(
   round: LoadingRoundRow,
   context: BinContext,
+  loose: ReadonlySet<string>,
 ): DeliveryLoadingRoundView {
   return {
     roundId: round.id,
@@ -212,14 +218,14 @@ export function loadingRoundView(
     passage: round.passage,
     version: round.version,
     departedAt: round.departedAt?.toISOString() ?? null,
-    stops: orderStopsOf(round.stops).map((stop) => loadingStopView(stop, context)),
+    stops: orderStopsOf(round.stops).map((stop) => loadingStopView(stop, context, loose)),
     transferStops: transferStopsOf(round.stops).map((stop) => ({
       stopId: stop.stopId,
       transferId: stop.transferId,
       siteLabel: stop.siteLabel ?? "",
       ...(stop.siteId === null ? {} : { siteId: stop.siteId }),
       position: stop.position,
-      state: stopStateOf(stop),
+      state: stopStateOf(stop, loose),
       bins: loadingBinViewsOf(stop, context),
       resuppliesAfterLoading: resuppliesAfterLoadingOf(stop),
     })),
@@ -231,6 +237,7 @@ export function loadingDayView(
   day: string,
   rounds: readonly LoadingRoundRow[],
   places: ReadonlyMap<string, StopPlace>,
+  loose: ReadonlySet<string>,
 ): DeliveryLoadingDayView {
   return {
     day,
@@ -240,7 +247,7 @@ export function loadingDayView(
       passage: round.passage,
       departedAt: round.departedAt?.toISOString() ?? null,
       stops: round.stops.length,
-      loadedStops: round.stops.filter((stop) => stopStateOf(stop) === "loaded").length,
+      loadedStops: round.stops.filter((stop) => stopStateOf(stop, loose) === "loaded").length,
       stopsWithBinToRedo: round.stops.filter((stop) =>
         stop.bins.some((bin) => binToRedo(bin, places)),
       ).length,
@@ -248,16 +255,25 @@ export function loadingDayView(
   };
 }
 
-function stopStateOf(stop: LoadingStopRow): StopLoadingState {
-  return loadingStateOf(
-    stop.bins.filter((bin) => bin.voidedAt === null).map((bin) => bin.id),
-    new Set(stop.loaded.keys()),
+function stopStateOf(stop: LoadingStopRow, loose: ReadonlySet<string>): StopLoadingState {
+  return looseLoadStateOf(
+    loadingStateOf(
+      stop.bins.filter((bin) => bin.voidedAt === null).map((bin) => bin.id),
+      new Set(stop.loaded.keys()),
+    ),
+    isLoose(stop, loose),
   );
+}
+
+/** Une commande sur stock, sans bac non annulé : « En vrac — à mettre dans le camion ». */
+function isLoose(stop: LoadingStopRow, loose: ReadonlySet<string>): boolean {
+  return stop.kind === "order" && loose.has(stop.orderId);
 }
 
 function loadingStopView(
   stop: Extract<LoadingStopRow, { readonly kind: "order" }>,
   context: BinContext,
+  loose: ReadonlySet<string>,
 ): DeliveryLoadingStopView {
   const names = context.names.get(stop.orderId) ?? orderNamesOf(undefined);
   return {
@@ -266,9 +282,10 @@ function loadingStopView(
     reference: names.reference,
     customerLabel: names.customerLabel,
     position: stop.position,
-    state: stopStateOf(stop),
+    state: stopStateOf(stop, loose),
     bins: loadingBinViewsOf(stop, context),
     ...(names.clientele === null ? {} : { clientele: names.clientele }),
+    ...(isLoose(stop, loose) ? { loose: true } : {}),
   };
 }
 

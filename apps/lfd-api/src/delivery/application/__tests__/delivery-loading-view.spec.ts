@@ -166,7 +166,7 @@ describe("loadingRoundView / loadingDayView — L4-C17", () => {
   ];
 
   it("non étiqueté, partiel, chargé — un bac annulé ne manque pas", () => {
-    const view = loadingRoundView(round(stops), context());
+    const view = loadingRoundView(round(stops), context(), new Set());
 
     expect(view.stops.map((stop) => stop.state)).toEqual(["unlabelled", "partial", "loaded"]);
     expect(view.stops[1]?.bins).toEqual([
@@ -212,14 +212,34 @@ describe("loadingRoundView / loadingDayView — L4-C17", () => {
         },
       ]),
       context(),
+      new Set(),
     );
 
     expect(view.stops[0]?.clientele).toBe("pro");
     expect(view.stops[1]).not.toHaveProperty("clientele");
   });
 
+  it("une commande en vrac sans bac est chargée, et marquée « en vrac »", () => {
+    const view = loadingRoundView(round(stops), context(), new Set(["o_1"]));
+
+    expect(view.stops.map((stop) => [stop.state, stop.loose])).toEqual([
+      ["loaded", true],
+      ["partial", true],
+      ["loaded", true],
+    ]);
+    expect(
+      loadingDayView(DAY, [round(stops)], new Map(), new Set(["o_1"])).rounds[0],
+    ).toMatchObject({ loadedStops: 2 });
+  });
+
+  it("une commande fabriquée n'est jamais marquée « en vrac »", () => {
+    const view = loadingRoundView(round(stops), context(), new Set());
+
+    expect(view.stops[0]).not.toHaveProperty("loose");
+  });
+
   it("le jour compte les arrêts, ceux qui sont chargés, et ceux qui ont un bac à refaire", () => {
-    expect(loadingDayView(DAY, [round(stops)], new Map())).toEqual({
+    expect(loadingDayView(DAY, [round(stops)], new Map(), new Set())).toEqual({
       day: DAY,
       rounds: [
         {
@@ -267,10 +287,11 @@ describe("les bacs d'un transfert interne, vus du dépôt (lot T3)", () => {
         loaded,
       }) as const;
 
-    const empty = loadingRoundView(round([transferStop([], new Map())]), context());
+    const empty = loadingRoundView(round([transferStop([], new Map())]), context(), new Set());
     const loaded = loadingRoundView(
       round([transferStop([bin("t", null, { owner: OWNER })], new Map([["t", AT]]))]),
       context(),
+      new Set(),
     );
 
     expect(empty.transferStops?.[0]?.state).toBe("unlabelled");

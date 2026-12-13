@@ -738,6 +738,7 @@
   "test/sales-export-route.e2e-spec.ts": 12286,
   "test/schema.e2e-spec.ts": 3674,
   "test/served-company-status.e2e-spec.ts": 5427,
+  "test/shelf-delivery-departure.e2e-spec.ts": 4000,
   "test/shelf-order-placement.e2e-spec.ts": 7978,
   "test/shelf-order-readers.e2e-spec.ts": 4069,
   "test/shelf-stock-today.e2e-spec.ts": 5402,
