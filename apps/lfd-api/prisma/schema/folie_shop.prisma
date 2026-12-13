@@ -36,8 +36,9 @@ model FolieShopSizeChart {
   id     String                   @id
   /// `{ fr, en?, it? }`
   name   Json
-  status FolieShopReferenceStatus @default(active)
-  sizes  FolieShopSize[]
+  status   FolieShopReferenceStatus @default(active)
+  sizes    FolieShopSize[]
+  products FolieShopProduct[]
 
   @@map("size_chart")
   @@schema("folie_shop")
@@ -59,6 +60,7 @@ model FolieShopSize {
   retired      Boolean            @default(false)
   /// Le guide des mesures : `[{ name: { fr, … }, minMm, maxMm }]`, entiers en millimètres.
   measurements Json               @default("[]")
+  variants     FolieShopVariant[]
 
   @@unique([sizeChartId, code])
   @@map("size")
@@ -75,8 +77,10 @@ model FolieShopColour {
   /// tient la course entre deux saisies : deux `NULL` ne se gênent pas.
   nameKey String?                  @unique @map("name_key")
   /// `#RRGGBB`, en majuscules.
-  hex     String
-  status  FolieShopReferenceStatus @default(active)
+  hex      String
+  status   FolieShopReferenceStatus @default(active)
+  products FolieShopProductColour[]
+  variants FolieShopVariant[]
 
   @@map("colour")
   @@schema("folie_shop")
@@ -116,6 +120,7 @@ model FolieShopCategory {
   seoDescription      Json?                    @map("seo_description")
   status              FolieShopReferenceStatus @default(active)
   slugs               FolieShopCategorySlug[]
+  products            FolieShopProduct[]
 
   @@index([parentId])
   @@map("category")
@@ -133,5 +138,150 @@ model FolieShopCategorySlug {
 
   @@index([categoryId])
   @@map("category_slug")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les produits et leurs déclinaisons (lot C4, § 5.4, § 5.7, § 5.10, § 9.3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Où en est un produit. `published` est déclaré pour le lot C6 (publier,
+/// dépublier) : aucun geste n'y mène encore. Aucune ligne n'est détruite :
+/// `deleted` la sort de tous les écrans, seul le journal la garde.
+enum FolieShopProductStatus {
+  draft
+  published
+  archived
+  deleted
+
+  @@map("product_status")
+  @@schema("folie_shop")
+}
+
+/// Où en est une déclinaison : vendable, arrêtée (visible sur le produit,
+/// plus vendable), ou supprimée (depuis l'arrêt seulement).
+enum FolieShopVariantStatus {
+  active
+  discontinued
+  deleted
+
+  @@map("variant_status")
+  @@schema("folie_shop")
+}
+
+/// Un **produit** du catalogue, ses axes de déclinaison compris. Pas de taux
+/// de TVA : il est unique (§ 9.1, `FOLIE_SHOP_VAT_RATE`).
+model FolieShopProduct {
+  id               String                   @id
+  /// La racine lisible des SKU de ses déclinaisons (`FS-K7M3QT`), jamais réécrite.
+  code             String                   @unique
+  /// `{ fr, en?, it? }`
+  name             Json
+  categoryId       String                   @map("category_id")
+  category         FolieShopCategory        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  /// L'axe taille : la grille déclarée, ou `null`.
+  sizeChartId      String?                  @map("size_chart_id")
+  sizeChart        FolieShopSizeChart?      @relation(fields: [sizeChartId], references: [id], onDelete: Restrict)
+  /// La déclinaison par défaut ; `null` tant que le produit n'en a aucune (né
+  /// avec ses axes, avant la génération). L'agrégat tient qu'ensuite il y en
+  /// a toujours une, active.
+  defaultVariantId String?                  @unique @map("default_variant_id")
+  defaultVariant   FolieShopVariant?        @relation("FolieShopProductDefaultVariant", fields: [defaultVariantId], references: [id], onDelete: Restrict)
+  status           FolieShopProductStatus   @default(draft)
+  variants         FolieShopVariant[]       @relation("FolieShopProductVariants")
+  formats          FolieShopProductFormat[]
+  colours          FolieShopProductColour[]
+
+  @@index([categoryId, status])
+  @@map("product")
+  @@schema("folie_shop")
+}
+
+/// Un **format** déclaré par un produit (30 cl, A3, 250 g), § 9.3. Un format
+/// retiré de l'axe garde sa ligne (`position` à `null`) : une déclinaison
+/// supprimée le cite encore.
+model FolieShopProductFormat {
+  id        String             @id
+  productId String             @map("product_id")
+  product   FolieShopProduct   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// `{ fr, en?, it? }`
+  label     Json
+  /// L'ordre dans l'axe, à partir de 0 ; `null` : retiré de l'axe.
+  position  Int?
+  variants  FolieShopVariant[]
+
+  @@unique([id, productId])
+  @@index([productId])
+  @@map("product_format")
+  @@schema("folie_shop")
+}
+
+/// Une **couleur** déclarée par un produit, dans l'ordre de l'axe. Retirée de
+/// l'axe, la ligne reste avec `position` à `null`.
+model FolieShopProductColour {
+  productId String           @map("product_id")
+  product   FolieShopProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  colourId  String           @map("colour_id")
+  colour    FolieShopColour  @relation(fields: [colourId], references: [id], onDelete: Restrict)
+  /// L'ordre dans l'axe, à partir de 0 ; `null` : retirée de l'axe.
+  position  Int?
+
+  @@id([productId, colourId])
+  @@index([colourId])
+  @@map("product_colour")
+  @@schema("folie_shop")
+}
+
+/// Une **déclinaison** : une combinaison de trois valeurs facultatives
+/// (taille, couleur, format), son SKU et son prix public TTC en centimes.
+model FolieShopVariant {
+  id             String                        @id
+  productId      String                        @map("product_id")
+  product        FolieShopProduct              @relation("FolieShopProductVariants", fields: [productId], references: [id], onDelete: Restrict)
+  defaultOf      FolieShopProduct?             @relation("FolieShopProductDefaultVariant")
+  /// Assigné à la création, jamais changé ni repris : la commande et le stock le portent.
+  sku            String                        @unique
+  /// Le rang de création dans le produit, à partir de 1 ; il entre dans le SKU.
+  sequence       Int
+  sizeId         String?                       @map("size_id")
+  size           FolieShopSize?                @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+  colourId       String?                       @map("colour_id")
+  colour         FolieShopColour?              @relation(fields: [colourId], references: [id], onDelete: Restrict)
+  formatId       String?                       @map("format_id")
+  format         FolieShopProductFormat?       @relation(fields: [formatId, productId], references: [id, productId], onDelete: Restrict)
+  /// `taille/couleur/format` (`-` pour un axe vide) tant qu'elle n'est pas
+  /// supprimée, `null` ensuite : la clé unique `(product_id, combination_key)`
+  /// tient qu'une combinaison n'est portée que par une déclinaison non
+  /// supprimée. Le CHECK `variant_combination_key_derived` la lie aux trois colonnes.
+  combinationKey String?                       @map("combination_key")
+  /// TTC, en centimes ; `null` : pas encore de prix (un brouillon).
+  priceCents     Int?                          @map("price_cents")
+  status         FolieShopVariantStatus        @default(active)
+  priceChanges   FolieShopVariantPriceChange[]
+
+  @@unique([productId, combinationKey])
+  @@unique([productId, sequence])
+  @@index([sizeId])
+  @@index([colourId])
+  @@index([formatId, productId])
+  @@map("variant")
+  @@schema("folie_shop")
+}
+
+/// L'**historique des prix** d'une déclinaison (§ 5.10) : une ligne par
+/// changement, le premier prix posé compris, écrite dans la transaction du
+/// prix. Le prix de référence (le plus bas des 30 jours) se lit ici.
+model FolieShopVariantPriceChange {
+  id        BigInt           @id @default(autoincrement())
+  variantId String           @map("variant_id")
+  variant   FolieShopVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  /// L'instant du `Clock` du geste.
+  at        DateTime         @db.Timestamptz(3)
+  /// `null` : le premier prix posé.
+  fromCents Int?             @map("from_cents")
+  toCents   Int              @map("to_cents")
+
+  @@index([variantId, at])
+  @@map("variant_price_change")
   @@schema("folie_shop")
 }

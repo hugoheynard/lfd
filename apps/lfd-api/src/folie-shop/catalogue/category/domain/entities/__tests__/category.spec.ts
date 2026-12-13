@@ -17,7 +17,7 @@ import {
 import { Category } from "../category.js";
 import { category, GOODIE, parent, TEXTILE } from "./category-fixtures.js";
 
-const EMPTY = { activeSubcategories: 0 };
+const EMPTY = { activeSubcategories: 0, activeProducts: 0 };
 
 function archived(id = "cat-tees"): Category {
   const tees = category(id);
@@ -430,8 +430,17 @@ describe("Category.changeTemplate, rename, setSeo", () => {
 
 describe("Category — archiver, restaurer, supprimer", () => {
   it("refuse d'archiver tant qu'une sous-catégorie est en service", () => {
-    expect(() => category().archive({ activeSubcategories: 2 })).toThrow(
+    expect(() => category().archive({ activeSubcategories: 2, activeProducts: 0 })).toThrow(
       CategoryHasActiveContentsError,
+    );
+  });
+
+  it("refuse d'archiver tant qu'un produit non archivé y est rangé, et le dit", () => {
+    expect(() => category().archive({ activeSubcategories: 0, activeProducts: 3 })).toThrow(
+      "3 produit(s) non archivé(s)",
+    );
+    expect(() => category().archive({ activeSubcategories: 1, activeProducts: 1 })).toThrow(
+      "1 sous-catégorie(s) en service et 1 produit(s) non archivé(s)",
     );
   });
 
@@ -439,7 +448,7 @@ describe("Category — archiver, restaurer, supprimer", () => {
     const tees = category();
 
     expect(tees.archive(EMPTY)).toBe(true);
-    expect(tees.archive({ activeSubcategories: 1 })).toBe(false);
+    expect(tees.archive({ activeSubcategories: 1, activeProducts: 0 })).toBe(false);
     expect(tees.status).toBe("archived");
   });
 
@@ -498,13 +507,13 @@ describe("Category — idempotence et refus du cycle de vie", () => {
   it("archiver une catégorie archivée rend false même si des sous-catégories sont revenues", () => {
     const tees = archived();
 
-    expect(tees.archive({ activeSubcategories: 3 })).toBe(false);
+    expect(tees.archive({ activeSubcategories: 3, activeProducts: 0 })).toBe(false);
     expect(tees.status).toBe("archived");
   });
 
   it("archive à zéro sous-catégorie en service : la borne est strictement positive", () => {
-    expect(category().archive({ activeSubcategories: 0 })).toBe(true);
-    expect(() => category().archive({ activeSubcategories: 1 })).toThrow(
+    expect(category().archive({ activeSubcategories: 0, activeProducts: 0 })).toBe(true);
+    expect(() => category().archive({ activeSubcategories: 1, activeProducts: 0 })).toThrow(
       CategoryHasActiveContentsError,
     );
   });
@@ -512,7 +521,9 @@ describe("Category — idempotence et refus du cycle de vie", () => {
   it("garde son statut quand l'archivage est refusé", () => {
     const tees = category();
 
-    expect(() => tees.archive({ activeSubcategories: 1 })).toThrow(CategoryHasActiveContentsError);
+    expect(() => tees.archive({ activeSubcategories: 1, activeProducts: 0 })).toThrow(
+      CategoryHasActiveContentsError,
+    );
     expect(tees.status).toBe("active");
   });
 

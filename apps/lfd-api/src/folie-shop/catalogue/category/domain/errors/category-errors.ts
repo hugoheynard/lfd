@@ -76,14 +76,32 @@ export class CategoryCycleError extends BusinessError {
   }
 }
 
-/** `archive()` : tant qu'une sous-catégorie est en service, la branche resterait orpheline. */
+/**
+ * `archive()` : tant qu'une sous-catégorie est en service ou qu'un produit
+ * non archivé y est rangé, ils resteraient vivants dans une catégorie sortie
+ * du menu.
+ */
 export class CategoryHasActiveContentsError extends BusinessError {
-  constructor(name: string, activeSubcategories: number) {
-    super(
-      "folie_shop.category.has_active_contents",
-      `La catégorie « ${name} » contient encore ${String(activeSubcategories)} sous-catégorie(s) en service : archivez-les ou déplacez-les d'abord.`,
-    );
+  constructor(
+    name: string,
+    contents: { readonly activeSubcategories: number; readonly activeProducts: number },
+  ) {
+    super("folie_shop.category.has_active_contents", contentsMessage(name, contents));
   }
+}
+
+function contentsMessage(
+  name: string,
+  contents: { readonly activeSubcategories: number; readonly activeProducts: number },
+): string {
+  const held: string[] = [];
+  if (contents.activeSubcategories > 0) {
+    held.push(`${String(contents.activeSubcategories)} sous-catégorie(s) en service`);
+  }
+  if (contents.activeProducts > 0) {
+    held.push(`${String(contents.activeProducts)} produit(s) non archivé(s)`);
+  }
+  return `La catégorie « ${name} » contient encore ${held.join(" et ")} : archivez-les ou rangez-les ailleurs d'abord.`;
 }
 
 /**

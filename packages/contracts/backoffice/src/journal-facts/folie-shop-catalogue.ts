@@ -1,18 +1,23 @@
 import { z } from "zod";
 
-import { count, fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
+import { cents, count, fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
 
 /**
- * **Le catalogue de la Folie Shop** — les grilles de tailles, les couleurs et
- * les catégories (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.3
- * et § 6.1). Écrits par les handlers de `folie-shop/catalogue/reference/` et
- * `folie-shop/catalogue/category/`, par `journal.append`, dans la transaction
- * du geste.
+ * **Le catalogue de la Folie Shop** — les grilles de tailles, les couleurs,
+ * les catégories, les produits et leurs déclinaisons
+ * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.4 et § 6). Écrits
+ * par les handlers de `folie-shop/catalogue/`, par `journal.append`, dans la
+ * transaction du geste.
  *
  * Le préfixe `folie_shop_` range ces faits sous l'application : le catalogue
  * impose la forme `sujet.verbe` (un seul point), le sujet porte donc le bloc.
- * Une grille, une couleur ou une catégorie s'y cite par son nom français
- * figé à l'écriture (`subjectLabel`), une taille par son code.
+ * Une grille, une couleur, une catégorie ou un produit s'y cite par son nom
+ * français figé à l'écriture (`subjectLabel`), une taille par son code, une
+ * déclinaison par son SKU.
+ *
+ * Un fait de produit porte sa catégorie, un fait de déclinaison son produit,
+ * sa catégorie, ses valeurs d'axe et son prix (§ 6) : l'analytics se bâtira
+ * sur eux sans relire les tables du catalogue.
  */
 
 /** Un fait qui ne dit que son sujet. */
@@ -24,6 +29,34 @@ const change = () =>
 
 /** Un geste sur une taille de la grille, citée par son code. */
 const onSize = () => fact(payload({ subjectLabel: subjectLabel(), code: z.string().min(1) }));
+
+/** Un fait de produit : son nom et sa catégorie. */
+const onProduct = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  fact(payload({ subjectLabel: subjectLabel(), categoryId: z.string().min(1), ...extra }));
+
+/**
+ * Un fait de déclinaison, cité par son SKU : son produit, sa catégorie, ses
+ * valeurs d'axe — identifiants ET libellés figés à l'écriture (code de
+ * taille, nom français de la couleur, libellé français du format), `null`
+ * pour un axe vide — et son prix TTC (`null` : sans prix).
+ */
+const onVariant = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      productId: z.string().min(1),
+      product: z.string().min(1),
+      categoryId: z.string().min(1),
+      sizeId: z.string().nullable(),
+      colourId: z.string().nullable(),
+      formatId: z.string().nullable(),
+      sizeCode: z.string().nullable(),
+      colour: z.string().nullable(),
+      format: z.string().nullable(),
+      priceCents: cents().nullable(),
+      ...extra,
+    }),
+  );
 
 export const FOLIE_SHOP_CATALOGUE_FACTS = {
   "folie_shop_size_chart.declared": fact(payload({ subjectLabel: subjectLabel(), count: count() })),
@@ -67,4 +100,30 @@ export const FOLIE_SHOP_CATALOGUE_FACTS = {
   "folie_shop_category.archived": named(),
   "folie_shop_category.restored": named(),
   "folie_shop_category.deleted": named(),
+  /** `code` : la racine des SKU de ses déclinaisons. */
+  "folie_shop_product.drafted": onProduct({ code: z.string().min(1) }),
+  "folie_shop_product.renamed": onProduct({ from: z.string(), to: z.string() }),
+  /** `from` et `to` : le nom français de l'ancienne et de la nouvelle catégorie. */
+  "folie_shop_product.moved": onProduct({ from: z.string(), to: z.string() }),
+  /** Ce que portent les axes après le geste ; `sizeChartId` : `null` sans axe taille. */
+  "folie_shop_product.axes_declared": onProduct({
+    sizeChartId: z.string().nullable(),
+    colours: count(),
+    formats: count(),
+  }),
+  /** `from` et `to` : le SKU de l'ancienne (`null` : aucune) et de la nouvelle déclinaison par défaut. */
+  "folie_shop_product.default_variant_changed": onProduct({
+    from: z.string().nullable(),
+    to: z.string(),
+  }),
+  "folie_shop_product.archived": onProduct(),
+  "folie_shop_product.restored": onProduct(),
+  /** `code` : la racine de ses SKU, que la confirmation répète (§ 5.7). */
+  "folie_shop_product.deleted": onProduct({ code: z.string().min(1) }),
+  "folie_shop_variant.added": onVariant(),
+  /** `fromCents` : le prix d'avant, `null` pour le premier posé ; `priceCents` : le nouveau. */
+  "folie_shop_variant.price_changed": onVariant({ fromCents: cents().nullable() }),
+  "folie_shop_variant.discontinued": onVariant(),
+  "folie_shop_variant.reactivated": onVariant(),
+  "folie_shop_variant.deleted": onVariant(),
 } as const satisfies JournalFactFamily;

@@ -396,6 +396,18 @@
       "effects": ["creates"],
       "reason": "un code par grille : size_size_chart_id_code_key (folie_shop.size), et SizeChart.addSize refuse un code présent même retiré ; rejouée, la requête bute sur son propre code (409) sans rien écrire",
       "verified": "2026-12-13"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-shop/catalogue/product/http/admin-product-variants.controller.ts#add",
+      "effects": ["creates"],
+      "reason": "une combinaison par déclinaison non supprimée : variant_product_id_combination_key_key (folie_shop.variant, sur product_id et combination_key, dérivée de size_id, colour_id, format_id par l'agrégat et tenue par le CHECK variant_combination_key_derived), et Product.addVariant refuse une combinaison tenue ; rejouée, la requête bute sur sa propre combinaison (CombinationTakenError, 409) avant toute écriture, et la base tranche une course",
+      "verified": "2026-12-13"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-shop/catalogue/product/http/admin-product-variants.controller.ts#generate",
+      "effects": ["creates"],
+      "reason": "ne crée que les combinaisons absentes : variant_product_id_combination_key_key (folie_shop.variant, sur product_id et combination_key, dérivée de size_id, colour_id, format_id par l'agrégat et tenue par le CHECK variant_combination_key_derived), lue sous le verrou de ligne du produit ; rejouée, la génération trouve les siennes, ne crée rien et rend une liste vide",
+      "verified": "2026-12-13"
     }
   ]
 }

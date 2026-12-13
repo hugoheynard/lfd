@@ -98,7 +98,7 @@ describe("DeclareCategoryHandler", () => {
   it("refuse un parent archivé : c'est l'agrégat qui décide", async () => {
     const world = categoryWorld();
     const old = category("old");
-    old.archive({ activeSubcategories: 0 });
+    old.archive({ activeSubcategories: 0, activeProducts: 0 });
     world.categories.seed(old);
 
     await expect(declare(world, "mugs", "old")).rejects.toThrow(ParentCategoryNotActiveError);
@@ -108,7 +108,7 @@ describe("DeclareCategoryHandler", () => {
   it("refuse une adresse tenue par une autre catégorie, même supprimée", async () => {
     const world = categoryWorld();
     const gone = category("gone", null, "mugs");
-    gone.archive({ activeSubcategories: 0 });
+    gone.archive({ activeSubcategories: 0, activeProducts: 0 });
     gone.delete();
     world.categories.seed(gone);
 
@@ -235,6 +235,18 @@ describe("ArchiveCategoryHandler, RestoreCategoryHandler, DeleteCategoryHandler"
     expect(world.categories.calls).toEqual(["lock", "load:kids", "contents:kids"]);
   });
 
+  it("refuse d'archiver une feuille où un produit non archivé est rangé, sans rien écrire", async () => {
+    const world = categoryWorld();
+    tree(world);
+    world.contents.products.set("tees", 2);
+
+    await expect(archive(world).execute(new ArchiveCategoryCommand("tees"))).rejects.toThrow(
+      "2 produit(s) non archivé(s)",
+    );
+    expect(world.categories.calls).toEqual(["lock", "load:tees", "contents:tees"]);
+    expect(world.categories.saves).toBe(0);
+  });
+
   it("archive de la feuille à la racine, puis refuse de restaurer sous un parent archivé", async () => {
     const world = categoryWorld();
     tree(world);
@@ -257,7 +269,7 @@ describe("ArchiveCategoryHandler, RestoreCategoryHandler, DeleteCategoryHandler"
   it("restaure et supprime sous le verrou, pris avant toute lecture", async () => {
     const world = categoryWorld();
     const mugs = category("mugs");
-    mugs.archive({ activeSubcategories: 0 });
+    mugs.archive({ activeSubcategories: 0, activeProducts: 0 });
     world.categories.seed(mugs);
 
     await restore(world).execute(new RestoreCategoryCommand("mugs"));
@@ -267,7 +279,7 @@ describe("ArchiveCategoryHandler, RestoreCategoryHandler, DeleteCategoryHandler"
   it("supprime depuis l'archive ; supprimée, elle répond 404", async () => {
     const world = categoryWorld();
     const mugs = category("mugs");
-    mugs.archive({ activeSubcategories: 0 });
+    mugs.archive({ activeSubcategories: 0, activeProducts: 0 });
     world.categories.seed(mugs);
 
     await remove(world).execute(new DeleteCategoryCommand("mugs"));

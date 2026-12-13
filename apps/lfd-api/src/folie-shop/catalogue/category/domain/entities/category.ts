@@ -237,15 +237,16 @@ export class Category {
   /**
    * Sort la catégorie du menu ; `contents` dit ce qu'elle contient encore de vivant.
    *
-   * @throws {CategoryHasActiveContentsError} une sous-catégorie est en service.
+   * @throws {CategoryHasActiveContentsError} une sous-catégorie est en service,
+   *         ou un produit non archivé y est rangé.
    */
   archive(contents: CategoryContents): boolean {
     if (this.currentStatus === "archived") {
       return false;
     }
     this.assertActive();
-    if (contents.activeSubcategories > 0) {
-      throw new CategoryHasActiveContentsError(this.currentName.fr, contents.activeSubcategories);
+    if (contents.activeSubcategories > 0 || contents.activeProducts > 0) {
+      throw new CategoryHasActiveContentsError(this.currentName.fr, contents);
     }
     this.currentStatus = "archived";
     return true;

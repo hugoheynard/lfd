@@ -308,7 +308,13 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
   mediatheque: ["media_asset.", "media_tag.", "media_series."],
   // La Folie Shop, la seconde application : un module à elle, parce que
   // l'écran Journal filtre par application (`folie-shop/plan-catalogue.md`, § 6.1).
-  folie_shop: ["folie_shop_size_chart.", "folie_shop_colour.", "folie_shop_category."],
+  folie_shop: [
+    "folie_shop_size_chart.",
+    "folie_shop_colour.",
+    "folie_shop_category.",
+    "folie_shop_product.",
+    "folie_shop_variant.",
+  ],
 };
 
 /** Les préfixes d'un module — l'entrée du filtre côté base. */

@@ -25,6 +25,38 @@ import { PrismaCategoryTreeLock } from "./category/infrastructure/prisma-categor
 import { PrismaCategorySlugHolders } from "./category/infrastructure/prisma-category-slug-holders.js";
 import { PrismaCategoryReader } from "./category/infrastructure/prisma-category.reader.js";
 import { PrismaCategoryRepository } from "./category/infrastructure/prisma-category.repository.js";
+import { ProductAxisSources } from "./product/domain/ports/product-axis-sources.js";
+import { ProductCategories } from "./product/domain/ports/product-categories.js";
+import { ProductCodeAvailability } from "./product/domain/ports/product-code-availability.js";
+import { ProductReader } from "./product/domain/ports/product.reader.js";
+import { ProductRepository } from "./product/domain/ports/product.repository.js";
+import { VariantPriceHistoryReader } from "./product/domain/ports/variant-price-history.reader.js";
+import { AdminProductVariantsController } from "./product/http/admin-product-variants.controller.js";
+import { AdminProductsController } from "./product/http/admin-products.controller.js";
+import { PrismaProductAxisSources } from "./product/infrastructure/prisma-product-axis-sources.js";
+import { PrismaProductCategories } from "./product/infrastructure/prisma-product-categories.js";
+import { PrismaProductCodeAvailability } from "./product/infrastructure/prisma-product-code-availability.js";
+import { PrismaProductReader } from "./product/infrastructure/prisma-product.reader.js";
+import { PrismaProductRepository } from "./product/infrastructure/prisma-product.repository.js";
+import { PrismaVariantPriceHistoryReader } from "./product/infrastructure/prisma-variant-price-history.reader.js";
+import { ArchiveProductHandler } from "./product/lifecycle/archive-product.js";
+import { DeclareProductAxesHandler } from "./product/lifecycle/declare-product-axes.js";
+import { DeleteProductHandler } from "./product/lifecycle/delete-product.js";
+import { DraftProductHandler } from "./product/lifecycle/draft-product.js";
+import { GetProductHandler } from "./product/lifecycle/get-product.js";
+import { ListProductsHandler } from "./product/lifecycle/list-products.js";
+import { MoveProductHandler } from "./product/lifecycle/move-product.js";
+import { RenameProductHandler } from "./product/lifecycle/rename-product.js";
+import { RestoreProductHandler } from "./product/lifecycle/restore-product.js";
+import { GetVariantPriceHistoryHandler } from "./product/pricing-history/get-variant-price-history.js";
+import { AddVariantHandler } from "./product/variants/add-variant.js";
+import { ChangeVariantPriceHandler } from "./product/variants/change-variant-price.js";
+import { ChangeVariantPricesHandler } from "./product/variants/change-variant-prices.js";
+import { DeleteVariantHandler } from "./product/variants/delete-variant.js";
+import { DiscontinueVariantHandler } from "./product/variants/discontinue-variant.js";
+import { GenerateVariantsHandler } from "./product/variants/generate-variants.js";
+import { ReactivateVariantHandler } from "./product/variants/reactivate-variant.js";
+import { SetDefaultVariantHandler } from "./product/variants/set-default-variant.js";
 import { ArchiveColourHandler } from "./reference/colour/application/archive-colour.js";
 import { ChangeColourHexHandler } from "./reference/colour/application/change-colour-hex.js";
 import { DeclareColourHandler } from "./reference/colour/application/declare-colour.js";
@@ -61,8 +93,8 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
 
 /**
  * **Le catalogue de la Folie Shop** — son référentiel (grilles de tailles,
- * couleurs) et ses catégories (`plan-catalogue.md`, § 4). Les contextes
- * suivants (produit…) s'ajoutent ici.
+ * couleurs), ses catégories et ses produits (`plan-catalogue.md`, § 4). Les
+ * contextes suivants (collection…) s'ajoutent ici.
  *
  * Aucun port n'en sort : ce que le catalogue publie aux autres passera par
  * `catalogue/channels/` (lot C8).
@@ -73,6 +105,8 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     AdminSizesController,
     AdminColoursController,
     AdminCategoriesController,
+    AdminProductsController,
+    AdminProductVariantsController,
   ],
   providers: [
     { provide: SizeChartRepository, useClass: PrismaSizeChartRepository },
@@ -118,6 +152,30 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     DeleteCategoryHandler,
     ListCategoriesHandler,
     GetCategoryHandler,
+    { provide: ProductRepository, useClass: PrismaProductRepository },
+    { provide: ProductReader, useClass: PrismaProductReader },
+    { provide: ProductCategories, useClass: PrismaProductCategories },
+    { provide: ProductAxisSources, useClass: PrismaProductAxisSources },
+    { provide: ProductCodeAvailability, useClass: PrismaProductCodeAvailability },
+    { provide: VariantPriceHistoryReader, useClass: PrismaVariantPriceHistoryReader },
+    DraftProductHandler,
+    RenameProductHandler,
+    MoveProductHandler,
+    DeclareProductAxesHandler,
+    ArchiveProductHandler,
+    RestoreProductHandler,
+    DeleteProductHandler,
+    ListProductsHandler,
+    GetProductHandler,
+    AddVariantHandler,
+    GenerateVariantsHandler,
+    ChangeVariantPriceHandler,
+    ChangeVariantPricesHandler,
+    SetDefaultVariantHandler,
+    DiscontinueVariantHandler,
+    ReactivateVariantHandler,
+    DeleteVariantHandler,
+    GetVariantPriceHistoryHandler,
   ],
 })
 export class FolieShopCatalogueModule {}

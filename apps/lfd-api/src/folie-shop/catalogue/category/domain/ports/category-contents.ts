@@ -1,14 +1,13 @@
 /**
  * Ce qu'une catégorie contient encore de vivant au moment de l'archiver —
- * un fait apporté à `Category.archive()`, qui décide.
- *
- * À partir de C4, s'y ajoutent les **produits non archivés** qui y sont
- * rangés (`plan-catalogue.md`, § 5.3 et § 5.7) : ils n'existent pas encore,
- * le champ n'est donc pas déclaré.
+ * un fait apporté à `Category.archive()`, qui décide (`plan-catalogue.md`,
+ * § 5.3 et § 5.7).
  */
 export interface CategoryContents {
   /** Les sous-catégories directes en service. */
   readonly activeSubcategories: number;
+  /** Les produits rangés directement dans la catégorie et non archivés (brouillon ou en ligne). */
+  readonly activeProducts: number;
 }
 
 /** Le port de lecture qui sert `archive()`. Étroit (ISP). */

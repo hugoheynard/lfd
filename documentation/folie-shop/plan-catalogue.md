@@ -243,7 +243,7 @@ c'est elle qui porte le SKU, le prix et le poids, comme pour un t-shirt.
 
 | Geste                                                        | Ce que l'agrégat refuse                                                                                                                                                                             |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Product.draft(nom, catégorie)`                              | un nom vide                                                                                                                                                                                         |
+| `Product.draft(nom, catégorie, axes?)`                       | un nom vide, une catégorie archivée ; avec des axes, le produit naît sans déclinaison, sans axe avec sa déclinaison unique                                                                          |
 | `declareAxes(grille?, couleurs?, formats?)`                  | le retrait d'un axe qu'une déclinaison utilise                                                                                                                                                      |
 | `addVariant(taille?, couleur?, format?, prix, poids)`        | une combinaison déjà présente, une taille hors de la grille, une taille ou couleur archivée, une valeur pour un axe non déclaré, un axe déclaré laissé vide, un prix négatif                        |
 | `setDefaultVariant(id)`                                      | une déclinaison arrêtée ; l'unicité tient par construction (`defaultId`, § 3.1)                                                                                                                     |
@@ -263,6 +263,15 @@ c'est elle qui porte le SKU, le prix et le poids, comme pour un t-shirt.
 | `setSeo(titre, description)`                                 | un titre ou une description au-delà des longueurs que les moteurs affichent                                                                                                                         |
 | `archive()`                                                  | un produit en ligne : il se dépublie d'abord                                                                                                                                                        |
 
+**Le parcours d'un t-shirt** : un brouillon qui déclare ses axes dès sa
+création, puis la génération de la grille ; la première déclinaison créée
+devient la déclinaison par défaut d'elle-même. Un produit né sans axe (un
+mug) peut en recevoir un ensuite : ses déclinaisons existantes restent sans
+valeur pour ce nouvel axe, et la règle de publication les refuse tant qu'elles
+ne sont pas arrêtées. Un produit change de catégorie par `moveToCategory`,
+sous le verrou de l'arbre des catégories, et une catégorie qui range encore
+des produits non archivés ne s'archive pas.
+
 **Générer la grille est le geste courant.** Un t-shirt en 5 tailles et 6
 couleurs se crée en un geste, avec un prix commun ; les exceptions (le XXL plus
 cher) se corrigent ensuite par `changePrice`. Ajouter une couleur plus tard,
@@ -272,7 +281,16 @@ combinaisons naissent.
 Le **SKU** est assigné à la création de la déclinaison, par un générateur du
 domaine (copie assumée de l'idée de `pim/catalogue/product/domain/services/`,
 sans import), et ne change plus : la commande et le stock le portent en
-snapshot.
+snapshot. Sa forme : `FS-K7M3QT-M-03`, la racine du produit (unique, suffixée
+en cas de collision, jamais réécrite), le code de taille et le rang de
+création. La couleur et le format n'y entrent pas : leurs noms se modifient,
+et un SKU figé mentirait.
+
+**L'unicité d'une combinaison** taille × couleur × format parmi les
+déclinaisons non supprimées est tenue par l'agrégat et par la base, sur une
+colonne dérivée `combination_key` qu'un `CHECK` empêche de mentir. Une
+déclinaison arrêtée garde sa combinaison : la réactiver ne peut donc pas
+entrer en conflit.
 
 ### 5.5 Les value objects
 
@@ -447,7 +465,9 @@ répondre ».
 
 **Un fait porte ce que ses lecteurs voudront, pas seulement un
 identifiant.** Un fait de déclinaison porte son SKU, son produit, sa
-catégorie, sa taille, sa couleur et, s'il y a lieu, son prix TTC. Un fait de
+catégorie, ses trois valeurs d'axe par identifiant **et** par libellé (code
+de taille, nom français de la couleur, libellé français du format) et, s'il y
+a lieu, son prix TTC. Un fait de
 produit porte sa catégorie. L'analytics (§ 6.2) se bâtit sur ces faits sans
 relire les tables du catalogue ; un fait trop maigre obligerait plus tard à
 relire l'état courant, qui a changé depuis, ou à rejouer l'histoire.
@@ -552,7 +572,7 @@ par lot de SKU.
 | C1  | ✅ 2026-12-13, `18a8d184f` — **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), les portes du § 8.1 | `batisseur` |
 | C2  | ✅ 2026-12-13, `bcfd7110c` — `SizeChart` (guide des mesures compris) et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                           | `batisseur` |
 | C3  | ✅ 2026-12-13 — `Category`, son gabarit et son colis par défaut                                                                                                                                                                                                                                                                                           | `batisseur` |
-| C4  | `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7                                                                                                                                                     | `batisseur` |
+| C4  | C4a ✅ 2026-12-13 (produit, axes, grille, SKU, prix et historique) ; C4b à venir (colis, GTIN, références) — `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7                                        | `batisseur` |
 | C5  | Fiche textile : composition, entretien, coupe et mannequin, traçabilité ; images générales et par couleur (`media/channels/carriers/`)                                                                                                                                                                                                                    | `batisseur` |
 | C6  | Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                                 | `batisseur` |
 | C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                                                 | `batisseur` |

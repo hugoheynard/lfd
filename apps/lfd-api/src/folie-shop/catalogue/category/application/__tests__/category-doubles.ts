@@ -71,6 +71,9 @@ export class InMemoryCategoryLineage extends CategoryLineage {
 }
 
 export class InMemoryCategoryContents extends CategoryContentsReader {
+  /** Les produits non archivés rangés dans chaque catégorie : ils vivent dans un autre agrégat. */
+  readonly products = new Map<string, number>();
+
   constructor(private readonly categories: InMemoryCategories) {
     super();
   }
@@ -80,7 +83,10 @@ export class InMemoryCategoryContents extends CategoryContentsReader {
     const activeSubcategories = [...this.categories.rows.values()].filter(
       (row) => row.parentId === categoryId && row.status === "active",
     ).length;
-    return Promise.resolve({ activeSubcategories });
+    return Promise.resolve({
+      activeSubcategories,
+      activeProducts: this.products.get(categoryId) ?? 0,
+    });
   }
 }
 

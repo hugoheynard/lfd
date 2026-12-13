@@ -5,14 +5,17 @@ import type { Noun, Phrase } from '../phrase';
 import { onSubject } from './referential-support';
 
 /**
- * **Le catalogue de la Folie Shop** — grilles de tailles, couleurs et
- * catégories (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.3). La
- * phrase nomme le geste et la grille, la couleur ou la catégorie ; le code de
- * la taille, l'avant et l'après passent au détail.
+ * **Le catalogue de la Folie Shop** — grilles de tailles, couleurs,
+ * catégories, produits et déclinaisons
+ * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.4). La phrase
+ * nomme le geste et son sujet (une déclinaison par son SKU) ; le code de la
+ * taille, l'avant et l'après, le prix passent au détail.
  */
 const SIZE_CHART: Noun = { the: 'la grille de tailles', a: 'une grille de tailles' };
 const COLOUR: Noun = { the: 'la couleur', a: 'une couleur' };
 const CATEGORY: Noun = { the: 'la catégorie', a: 'une catégorie' };
+const PRODUCT: Noun = { the: 'le produit', a: 'un produit' };
+const VARIANT: Noun = { the: 'la déclinaison', a: 'une déclinaison' };
 
 export const FOLIE_SHOP_CATALOGUE_PHRASES = {
   'folie_shop_size_chart.declared': onSubject('a déclaré', SIZE_CHART),
@@ -41,4 +44,20 @@ export const FOLIE_SHOP_CATALOGUE_PHRASES = {
   'folie_shop_category.archived': onSubject('a archivé', CATEGORY),
   'folie_shop_category.restored': onSubject('a restauré', CATEGORY),
   'folie_shop_category.deleted': onSubject('a supprimé', CATEGORY),
+  'folie_shop_product.drafted': onSubject('a créé', PRODUCT),
+  'folie_shop_product.renamed': onSubject('a renommé', PRODUCT),
+  'folie_shop_product.moved': onSubject('a changé la catégorie de', PRODUCT),
+  'folie_shop_product.axes_declared': onSubject('a changé les axes de', PRODUCT),
+  'folie_shop_product.default_variant_changed': onSubject(
+    'a changé la déclinaison par défaut de',
+    PRODUCT,
+  ),
+  'folie_shop_product.archived': onSubject('a archivé', PRODUCT),
+  'folie_shop_product.restored': onSubject('a restauré', PRODUCT),
+  'folie_shop_product.deleted': onSubject('a supprimé', PRODUCT),
+  'folie_shop_variant.added': onSubject('a ajouté', VARIANT),
+  'folie_shop_variant.price_changed': onSubject('a changé le prix de', VARIANT),
+  'folie_shop_variant.discontinued': onSubject('a arrêté', VARIANT),
+  'folie_shop_variant.reactivated': onSubject('a réactivé', VARIANT),
+  'folie_shop_variant.deleted': onSubject('a supprimé', VARIANT),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;
