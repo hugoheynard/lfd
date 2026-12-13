@@ -1,12 +1,12 @@
 # Plan — l'avoir émis par l'équipe (P8)
 
-> ⏸️ **Mis de côté par Hugo le 2026-11-29** (« je ne sais pas pour l'avoir,
-> mets de côté la question »). Rien n'est bâti, rien ne l'est avant qu'il le
-> rouvre. Pourquoi : deux contradictions ont
-> montré que l'avoir touche au modèle du prélèvement lui-même. Rien n'est
-> bâti. Lire d'abord le § 17, qui dit pourquoi et propose deux voies. Les
-> §§ 1 à 16 restent pour l'histoire de la conception ; la Partie 1 décrit la
-> voie complète (B).
+> 🔄 **Rouvert par Hugo le 2026-12-13**, avec ce cadre : l'avoir est
+> **complémentaire du pointage**, c'est **un second rattrapage, après
+> contestation**. Le pointage corrige avant la facture, l'avoir corrige après.
+> Lire d'abord le § 18, qui en tire les conséquences. Le § 17 dit pourquoi le
+> plan avait été mis de côté le 2026-11-29 (le modèle du prélèvement). Rien
+> n'est bâti. Les §§ 1 à 16 décrivent la voie complète (B) et ne font foi que
+> là où le § 18 ne les contredit pas.
 >
 > **Plan, 2026-11-29, à contredire par `vitruve`** : il touche à l'argent
 > (TVA, prélèvement, facture), donc il passe par `vitruve` avant Hugo
@@ -978,3 +978,159 @@ voie A ne suffira plus.
 
 Le reste dû par facture de la voie B, le centime absorbé et l'export
 comptable vont aussi au **cabinet**.
+
+## 18. Rouvert (Hugo, 2026-12-13) — le second rattrapage, après contestation
+
+> **À contredire par `vitruve`** avant Hugo : il touche à l'argent. Chaque
+> affirmation sur l'existant a été ouverte le 2026-12-13.
+
+### En simple
+
+Deux filets, l'un après l'autre, sur le même chemin :
+
+```mermaid
+flowchart LR
+  B["Bon livré"] --> P{"Pointage<br/>avant la facture"}
+  P -->|"écart vu"| R1["1er rattrapage<br/>livré corrigé, complément,<br/>remplacement, annulation constatée"]
+  P -->|"rien vu"| F["Facture émise"]
+  R1 --> F
+  F --> C{"Le client conteste"}
+  C -->|"fondé"| R2["2e rattrapage : l'avoir<br/>proposé puis validé à deux"]
+  C -->|"non fondé"| N["Réponse, rien n'est émis"]
+```
+
+- **Avant la facture**, l'équipe pointe et corrige la commande elle-même :
+  c'est le premier rattrapage, en production.
+- **Après la facture**, la facture est gelée. Ce qui a échappé au pointage
+  remonte par le client, qui **conteste**. Si la contestation est fondée,
+  l'équipe propose un **avoir**, et une autre personne le valide : c'est le
+  second rattrapage.
+- L'avoir reste **l'exception**. Si les avoirs se multiplient, c'est le
+  pointage qu'il faut regarder, pas l'avoir.
+
+### Ce que le cadre tranche
+
+1. **L'avoir est un geste de rattrapage comme les autres.** Il prend la
+   validation à deux qui existe, sans en bâtir une seconde : une proposition
+   dans `accounting_adjustment_proposal` (`accounting-adjustments.prisma:123`),
+   avec un geste neuf `credit_note`. La liste fermée des gestes vaut
+   aujourd'hui `observed_cancellation`, `delivered_correction`, `supplement`,
+   `substitution` (`20261129180200_le_geste_du_remplacement/migration.sql:23`).
+   La migration qui l'étend est additive. On garde la même mécanique : ce que
+   l'auteur a vu (`seen`), rejoué à la validation, une seule proposition
+   vivante par commande (index partiel `accounting_adjustment_proposal_live_unique`),
+   « valider deux fois » rend « déjà validée », et une panne remet la
+   proposition en attente. Le geste a lieu chez son propriétaire, le bloc
+   `invoicing`, par la porte unique `OrderInvoiceRequests` (`le-bloc-invoicing.md` § 2.2).
+2. **La contestation est le motif, pas un objet, en v1.** C'est la Q1 du
+   § 9, tranchée dans ce sens. Le `reason_code` dit le cas (`delivered_less`,
+   `billed_by_mistake`, `cancelled_after_invoice`, `wrong_price`). La
+   contestation se trace par le texte obligatoire : qui a contesté, quand et
+   par quel canal. L'objet « contestation » que le client ouvrirait depuis
+   « Mes factures » (§ 9, lot P8j) reste fermé tant que les contestations
+   arrivent par téléphone ou par e-mail.
+3. **Les quatre cas de la Partie 1 sont les miroirs des rattrapages
+   d'avant facture** :
+
+   | Avant la facture (rattrapage 1) | Après la facture (avoir)       |
+   | ------------------------------- | ------------------------------ |
+   | livré corrigé                   | livré moindre                  |
+   | annulation constatée            | commande annulée après coup    |
+   | remplacement                    | article facturé à tort + écart |
+   | complément                      | **aucun avoir** (voir 4)       |
+
+4. **Un oubli en faveur du client ne s'avoire pas.** Un article livré en
+   plus après la facture ne se corrige pas par un avoir, qui ne peut que
+   **réduire**. La sortie est une facture libre (`plan-facture-libre.md`), ou
+   rien. Le refus le dit.
+5. **La voie A, recommandée, se lit naturellement dans ce cadre.** Le
+   rattrapage d'avant facture refuse déjà tout ce qui toucherait un montant
+   facturé, relevé ou prélevé (`le-pointage-et-les-rattrapages.md`,
+   « La facture émise est la frontière »). L'avoir de la voie A refuse à son
+   tour tout ce qui toucherait un **encaissement engagé** : une ligne de lot
+   vivante, un virement reçu, un règlement « autrement ». Chaque refus nomme
+   le geste de sortie : annuler le lot et reconstituer, ou rembourser à la main
+   et le noter. Le modèle du prélèvement ne change pas (§ 17, bloquants 1 et 2).
+
+### Ce que le cadre ne tranche pas (pour Hugo)
+
+- **A ou B** (§ 17). Le cadre « exception après contestation » plaide pour
+  A. Une contestation tombe pourtant souvent **après** le prélèvement, puisque
+  le client découvre l'écart en lisant sa facture ou son relevé. Dans ce cas,
+  A refuse et renvoie au remboursement manuel. Il faut donc **compter** les
+  contestations post-prélèvement avant de choisir, pas supposer leur nombre.
+- **Les remises rendues** au prorata (seconde arithmétique, § 17
+  bloquant 3), à faire valider par le cabinet.
+- **L'avoir faux** (Q10) : un avoir validé par erreur ne se corrige que par une
+  facture libre, qui est l'inverse d'un avoir. À confirmer.
+
+### À vérifier au bâti
+
+- Une proposition d'avoir vivante sur une commande **déjà facturée** :
+  `orderProposalBlockers` (`adjustment_pending`) retient-il quelque chose ?
+  La commande est hors de l'assiette (`readInvoicingBase` exclut les bons
+  facturés). Il ne doit donc pas retenir la facture **suivante** du client.
+  À éprouver en e2e.
+- Le brouillon des rattrapages à articles
+  (`20261203100000_le_brouillon_des_rattrapages_a_articles`) : l'avoir par
+  lignes le réutilise-t-il, ou garde-t-il sa propre saisie ?
+
+### Contredit (`vitruve`, 2026-12-13) — l'emporte sur ce qui précède dans ce §
+
+Trois bloquants, vérifiés en ouvrant le code. Chacun change le plan.
+
+- **B1 — un avoir en double après une panne.** La validation se fait en trois
+  temps, et l'étape 2 (le geste chez le propriétaire) tourne hors de toute
+  unité de travail (`approve-proposal.handler.ts:66-83`). Or `Invoices.credit`
+  (`invoicing/channels/requests/invoices.ts:55`) ne prend ni identifiant ni
+  clé d'intention. Si l'étape 3 échoue après l'émission, une nouvelle
+  validation émet un second avoir, avec un numéro neuf qui ne se rend pas.
+  **Correction** : un appel d'avoir neuf, scellé par un identifiant que la
+  proposition assigne. Le bloc `invoicing` rend l'avoir déjà émis sous cet
+  identifiant au lieu d'en émettre un autre, et relit les avoirs antérieurs
+  sous son propre verrou sur la facture.
+- **B2 — la clé est la commande, l'objet est la facture.** L'index vivant
+  porte sur `order_id`. Deux contestations sur deux bons d'une même facture
+  donneraient deux propositions concurrentes sur le même reste à créditer.
+  **Correction proposée** : **un avoir = un bon** en v1 (le motif est déjà
+  « par bon »). La proposition garde sa clé par commande, et le reste à
+  créditer se rejuge sous le verrou de la facture côté `invoicing` (B1). La
+  contestation qui porte sur toute la facture se fait en un avoir par bon. À
+  trancher par Hugo si ce n'est pas acceptable.
+- **B3 — l'avoir fausse le pointage et son taux.** L'étape 3 fait toujours
+  tomber le pointage (`approve-proposal.handler.ts:194`) et écrit une trace
+  `accounting_adjustment`, sur laquelle se compte le taux de rattrapage.
+  **Correction** : la chute du pointage et l'entrée dans le taux deviennent
+  une propriété de chaque geste. `credit_note` ne fait pas tomber le pointage
+  et se compte à part, sous la forme d'un taux d'avoirs, qui mesure ce que le
+  pointage a laissé passer.
+
+Les sérieux, repris :
+
+- **La migration** étend quatre CHECK (gestes et motifs, côté proposition et
+  côté trace) et ajoute la validation propre au geste, plus la liste du
+  brouillon si celui-ci sert. Le type `AdjustmentProposalGesture` de
+  `@lfd/contracts` gagne une valeur : un ajout, que le back-office doit
+  tolérer. À chiffrer contrainte par contrainte au premier lot.
+- **Montant ou lignes.** `credit` ne prend qu'un montant, et le résultat
+  d'une proposition est plat (`adjustment-proposal.ts:35`). **Proposé pour la
+  v1** : des lignes saisies, réduites par le commerce à un montant TTC par taux,
+  que le bloc ventile. `seen` porte le reste créditable du bon et les numéros
+  des avoirs déjà émis. Le résultat rend le numéro et le TTC en chaînes.
+- **La porte.** `OrderInvoiceRequests` est un service du **commerce**. Le
+  rejugement de la règle commerciale (« ce bon, ces lignes ») revient à
+  l'exécuteur du commerce. Celui du reste à créditer revient au bloc
+  `invoicing`.
+- **Les lecteurs de `pendingAmong`** (pointage, tableau de clôture,
+  livraisons non confirmées) verraient un « rattrapage en attente » sur un
+  bon facturé. Le filtrer sur les gestes d'avant facture.
+- **La voie A peut n'avoir aucun objet.** Si les contestations tombent
+  presque toutes après l'encaissement, A refuse presque toujours. Le
+  remboursement par carte émet déjà son avoir (`refund-reconciler.ts:73`),
+  mais le client au compte n'a rien. **Ce comptage se fait avant de bâtir**,
+  et il décide entre A et B.
+- **L'irréversibilité.** Un numéro d'avoir consommé ne se rend pas. C'est
+  pourquoi B1 passe avant tout le reste.
+
+Non vérifié par `vitruve` : si `issuer.credit` sérialise déjà deux avoirs
+sur une même facture. C'est à ouvrir au premier lot.

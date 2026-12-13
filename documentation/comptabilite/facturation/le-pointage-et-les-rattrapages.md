@@ -1291,9 +1291,10 @@ arrêt ; la proposition avant les lignes `orders` à la validation.
 
 ### 12. Ce qui n'existe pas, ou pas encore
 
-**L'avoir de l'équipe.** Mis de côté par Hugo le 2026-11-29 : il touche au
-modèle du prélèvement lui-même. Deux voies sont décrites
-dans [`plan-avoir-de-l-equipe.md`](plan-avoir-de-l-equipe.md). Tant qu'il
+**L'avoir de l'équipe.** Rouvert par Hugo le 2026-12-13 comme **second
+rattrapage, après contestation** : le pointage corrige avant la facture,
+l'avoir après. Plan non bâti :
+[`plan-avoir-de-l-equipe.md`](plan-avoir-de-l-equipe.md) § 18. Tant qu'il
 n'existe pas, une facture émise ne se corrige pas dans le système : chaque
 geste qui la toucherait refuse, en le disant.
 
