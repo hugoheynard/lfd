@@ -1092,11 +1092,10 @@ Trois bloquants, vérifiés en ouvrant le code. Chacun change le plan.
 - **B2 — la clé est la commande, l'objet est la facture.** L'index vivant
   porte sur `order_id`. Deux contestations sur deux bons d'une même facture
   donneraient deux propositions concurrentes sur le même reste à créditer.
-  **Correction proposée** : **un avoir = un bon** en v1 (le motif est déjà
-  « par bon »). La proposition garde sa clé par commande, et le reste à
-  créditer se rejuge sous le verrou de la facture côté `invoicing` (B1). La
-  contestation qui porte sur toute la facture se fait en un avoir par bon. À
-  trancher par Hugo si ce n'est pas acceptable.
+  **Correction, décidée par Hugo le 2026-12-13** : la clé de l'avoir est la
+  **facture**. La proposition `credit_note` porte `invoice_id`, et un index
+  partiel l'astreint à une seule proposition vivante par facture. Voir
+  « La forme » ci-dessous.
 - **B3 — l'avoir fausse le pointage et son taux.** L'étape 3 fait toujours
   tomber le pointage (`approve-proposal.handler.ts:194`) et écrit une trace
   `accounting_adjustment`, sur laquelle se compte le taux de rattrapage.
@@ -1113,10 +1112,10 @@ Les sérieux, repris :
   `@lfd/contracts` gagne une valeur : un ajout, que le back-office doit
   tolérer. À chiffrer contrainte par contrainte au premier lot.
 - **Montant ou lignes.** `credit` ne prend qu'un montant, et le résultat
-  d'une proposition est plat (`adjustment-proposal.ts:35`). **Proposé pour la
-  v1** : des lignes saisies, réduites par le commerce à un montant TTC par taux,
-  que le bloc ventile. `seen` porte le reste créditable du bon et les numéros
-  des avoirs déjà émis. Le résultat rend le numéro et le TTC en chaînes.
+  d'une proposition est plat (`adjustment-proposal.ts:35`). Tranché par
+  l'alerte de double traitement, qui demande de savoir quelles lignes un
+  avoir a reprises : **des lignes**, gardées par le commerce (« La forme »
+  ci-dessous). Le résultat rend le numéro et le TTC en chaînes.
 - **La porte.** `OrderInvoiceRequests` est un service du **commerce**. Le
   rejugement de la règle commerciale (« ce bon, ces lignes ») revient à
   l'exécuteur du commerce. Celui du reste à créditer revient au bloc
@@ -1134,3 +1133,72 @@ Les sérieux, repris :
 
 Non vérifié par `vitruve` : si `issuer.credit` sérialise déjà deux avoirs
 sur une même facture. C'est à ouvrir au premier lot.
+
+### La forme : un avoir global, composé bon par bon (décidé par Hugo le 2026-12-13)
+
+Trois besoins, une seule forme :
+
+- **l'avoir global** : une contestation qui touche plusieurs bons d'une
+  facture donne **une seule pièce** ;
+- **l'avoir sur un seul bon** : le même geste, avec un seul bon ;
+- **une alerte** quand une ligne a déjà été reprise par un autre avoir.
+
+```
+Facture FA-…-000123 (bons CMD-1042, CMD-1057, CMD-1063)
+
+Avoir FA-…-000131, qui corrige la 123
+  CMD-1042 · croissant   −4 (livré moindre)       −4,81 €
+  CMD-1063 · quiche      −1 (facturé à tort)      −6,33 €
+  ───────────────────────────────────────────────────────
+  Total, ventilé par taux de TVA                 −11,14 € TTC
+```
+
+**La saisie** se fait bon par bon. Chaque ligne nomme le bon, l'article, la
+quantité reprise ou l'écart de prix, et son motif. Un bon peut être repris
+en entier (« la commande entière », frais compris). L'avoir sur un seul bon
+n'est pas un geste à part : c'est un avoir global qui n'a qu'un bon.
+
+**La composition.** Le commerce calcule chaque ligne au prix de la facture,
+avec sa part de remise rendue (prorata, § 17 bloquant 3), puis réduit
+l'ensemble à un total négatif **ventilé par taux de TVA**, comme la facture.
+Le bloc `invoicing` reçoit les lignes regroupées par taux, avec les bons
+cités (`orders: CitedOrder[]` existe déjà dans `OrderCreditNoteRequest`,
+`order-invoice-requests.ts:54`), et émet **un** avoir sous **un** numéro.
+
+**Le registre des lignes créditées.** Pour que l'alerte soit possible, le
+commerce garde chaque ligne d'un avoir validé : facture, bon, article,
+quantité, montant HT, avoir émis. C'est une table du contexte des
+rattrapages, écrite à l'étape 3 de la validation, en ajout seul.
+
+**L'alerte de double traitement**, à la saisie puis rappelée au
+validateur :
+
+| Cas                                                                           | Effet                                                                                                         |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| La ligne a déjà été reprise, en partie, par un autre avoir                    | **alerte** : « déjà reprise par FA-…-000131 (2 sur 40) », avec un lien vers cet avoir. On peut continuer      |
+| La quantité reprise dépasserait la quantité facturée moins celle déjà reprise | **refus** : « il ne reste que 38 croissants à reprendre sur CMD-1042 »                                        |
+| La facture porte un avoir **sans lignes** (remboursement carte)               | **alerte** au niveau de la facture : « un avoir de remboursement de 12,00 € existe, sans détail par article » |
+| Le total dépasserait le reste créditable de la facture                        | **refus** (`credit_exceeds_remaining`, déjà dans le bloc)                                                     |
+
+L'alerte ne bloque pas, parce qu'une seconde reprise peut être légitime (une
+seconde contestation sur le même article). Le refus tient la règle qui ne se
+discute pas : on ne reprend pas plus que ce qui a été facturé.
+
+**Ce qu'il faut dans le modèle** (le tout additif) :
+
+- `accounting_adjustment_proposal.invoice_id`, opaque, et `order_id` rendu
+  facultatif. Un CHECK impose `invoice_id` pour `credit_note` et `order_id`
+  pour les autres gestes.
+- Un index partiel : une proposition vivante par `invoice_id` pour
+  `credit_note`. L'index par commande reste celui des autres gestes.
+- `seen` porte l'état de la facture : le reste créditable par taux, les
+  numéros des avoirs déjà émis et, pour chaque ligne proposée, la quantité
+  déjà reprise. Un avoir validé entre-temps fait refuser la validation, qui
+  doit être reproposée sur l'état neuf.
+- La table du registre des lignes créditées.
+- Le brouillon de saisie couvre plusieurs bons. Le brouillon actuel est rangé
+  par commande : à étendre ou à doubler, c'est à décider au premier lot.
+
+**B1 passe toujours en premier** : l'émission scellée par l'identifiant de la
+proposition. Le registre et l'alerte reposent sur un avoir qui n'est jamais
+émis deux fois.
