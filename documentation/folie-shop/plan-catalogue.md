@@ -188,8 +188,8 @@ tient en base par une contrainte unique, pour la course entre deux saisies.
 ### 5.3 `Category` — la catégorie et son gabarit
 
 Le **gabarit** dit ce que la catégorie exige d'un produit pour qu'il soit mis
-en ligne : quels axes (taille, couleur, format), une composition ou non, le
-taux de TVA (§ 9.1). Il porte aussi le **colis par défaut** de la catégorie
+en ligne : quels axes (taille, couleur, format), une composition ou non. Il
+ne porte pas de taux de TVA : il est unique (§ 9.1). Il porte aussi le **colis par défaut** de la catégorie
 (dimensions et poids d'un t-shirt plié, d'un mug emballé), que chaque
 déclinaison reprend tant qu'elle n'en déclare pas un à elle.
 
@@ -584,14 +584,31 @@ données vivantes.
 
 ## 9. Questions ouvertes
 
-### 9.1 La TVA
+### 9.1 La TVA — tranché
 
-Le textile et la plupart des goodies sont à 20 %. Un goodie alimentaire (café en
-sachet, chocolat) serait à 5,5 %. Proposition : le taux est porté par le
-**gabarit de catégorie**, choisi dans une liste fermée du domaine, plutôt
-qu'une copie du référentiel de TVA du PIM. À trancher par Hugo avant C3. Si un
-goodie alimentaire est vendu, sa fiche réglementaire (allergènes, ingrédients)
-devient une question à part : le catalogue textile ne la porte pas.
+**Décidé par Hugo le 2026-12-13 : 20 % sur tout le catalogue.** Le taux n'est
+ni sur la catégorie ni sur le produit : c'est une constante du domaine
+(`FOLIE_SHOP_VAT_RATE`), et le prix TTC de la déclinaison s'entend à ce taux.
+Un goodie alimentaire à 5,5 % n'est pas vendu ; s'il l'était un jour, le taux
+passerait sur la catégorie par une migration additive.
+
+**Vendre à l'étranger : la règle de Hugo est « la TVA française
+s'applique ». À faire confirmer par l'expert-comptable avant la première vente
+hors de France**, parce que la règle générale que je connais est plus fine :
+
+- vers un **particulier de l'Union européenne**, la TVA française s'applique
+  tant que les ventes à distance vers toute l'Union restent sous un seuil
+  annuel (10 000 € depuis 2021) ; au-delà, c'est la TVA du pays de livraison,
+  déclarée par le guichet unique (OSS) ;
+- vers une **entreprise de l'Union** avec un numéro de TVA valide : facture
+  hors taxe, autoliquidation par l'acheteur ;
+- **hors de l'Union** : exportation exonérée de TVA française, droits et taxes
+  du pays d'arrivée à la charge de l'acheteur.
+
+Rien de cela ne touche le catalogue, qui affiche le prix TTC français. Le taux
+appliqué à une vente se décide à la **commande**, d'après le pays de livraison
+et l'acheteur : c'est son plan qui le portera, avec la question qu'il pose (à
+taux étranger, garde-t-on le TTC affiché ou le hors taxe ?).
 
 ### 9.2 La personnalisation
 
