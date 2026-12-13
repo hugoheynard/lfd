@@ -81,3 +81,57 @@ model FolieShopColour {
   @@map("colour")
   @@schema("folie_shop")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les catégories et leur gabarit (lot C3, § 5.3, § 5.9)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Une **catégorie** du catalogue, rangée dans un arbre, et son **gabarit** :
+/// ce qu'elle exige d'un produit pour qu'il soit mis en ligne, et le colis
+/// par défaut de ses déclinaisons. Pas de taux de TVA : il est unique (§ 9.1).
+model FolieShopCategory {
+  id                  String                   @id
+  /// `{ fr, en?, it? }`
+  name                Json
+  parentId            String?                  @map("parent_id")
+  parent              FolieShopCategory?       @relation("FolieShopCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children            FolieShopCategory[]      @relation("FolieShopCategoryTree")
+  /// L'adresse courante ; elle figure aussi dans `category_slug`, qui tient l'unicité.
+  slug                String
+  /// Le rang parmi les sœurs : le menu range par rang, puis par nom.
+  rank                Int                      @default(0)
+  /// Les axes exigés, parmi `size`, `colour`, `format`, dans cet ordre.
+  /// La base refuse un autre axe (`category_required_axes_known`).
+  requiredAxes        String[]                 @default([]) @map("required_axes")
+  requiresComposition Boolean                  @map("requires_composition")
+  /// Le colis par défaut : les quatre colonnes ensemble et > 0, ou aucune
+  /// (`category_default_parcel_complete`).
+  parcelLengthMm      Int?                     @map("parcel_length_mm")
+  parcelWidthMm       Int?                     @map("parcel_width_mm")
+  parcelHeightMm      Int?                     @map("parcel_height_mm")
+  parcelWeightGrams   Int?                     @map("parcel_weight_grams")
+  /// `{ fr, en?, it? }`, ou `null` : la boutique prend le nom.
+  seoTitle            Json?                    @map("seo_title")
+  /// `{ fr, en?, it? }`, ou `null`.
+  seoDescription      Json?                    @map("seo_description")
+  status              FolieShopReferenceStatus @default(active)
+  slugs               FolieShopCategorySlug[]
+
+  @@index([parentId])
+  @@map("category")
+  @@schema("folie_shop")
+}
+
+/// Chaque adresse qu'une catégorie a portée, la courante comprise. Une ligne
+/// ne se supprime jamais, même quand la catégorie l'est : la clé primaire sur
+/// `slug` tient qu'une adresse n'est jamais reprise par une autre catégorie
+/// (§ 5.9). L'espace est celui des catégories : l'unicité vaut par type de page.
+model FolieShopCategorySlug {
+  slug       String            @id
+  categoryId String            @map("category_id")
+  category   FolieShopCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+  @@map("category_slug")
+  @@schema("folie_shop")
+}

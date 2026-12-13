@@ -340,6 +340,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   startTime: 'De',
   endTime: 'À',
   slotMinutes: 'Pas (minutes)',
+  slug: 'Adresse de la page',
   badge: 'Badge',
   windowSource: 'Fenêtres de livraison',
   saleUnit: 'Unité de vente',
