@@ -131,12 +131,16 @@ src/folie-shop/
     │   ├── size-chart/         agrégat SizeChart
     │   └── colour/             agrégat Colour
     ├── category/               agrégat Category et son gabarit
+    ├── collection/             agrégat Collection : mise en avant, ordre à la main
     ├── product/                agrégat Product, déclinaisons comprises
     │   ├── lifecycle/          créer, renommer, classer, archiver
-    │   ├── variants/           ajouter, retirer, ordonner, prix, poids
-    │   ├── garment/            composition, entretien, origine
-    │   ├── media/              implémente media/channels/carriers/
+    │   ├── variants/           générer la grille, ajouter, arrêter, prix, colis, EAN
+    │   ├── pricing-history/    l'historique des prix, le prix de référence
+    │   ├── garment/            composition, entretien, coupe, traçabilité
+    │   ├── media/              images par couleur ; implémente media/channels/carriers/
+    │   ├── seo/                adresse (slug), redirections, titre et description
     │   └── publication/        publier, dépublier, « est-il publiable ? »
+    ├── listing/                la projection des produits en ligne, et ses filtres
     └── channels/               ce que le catalogue sait répondre, ses faits
 ```
 
@@ -184,8 +188,10 @@ tient en base par une contrainte unique, pour la course entre deux saisies.
 ### 5.3 `Category` — la catégorie et son gabarit
 
 Le **gabarit** dit ce que la catégorie exige d'un produit pour qu'il soit mis
-en ligne : quels axes (taille, couleur), une composition ou non, le taux de TVA
-(§ 9.1).
+en ligne : quels axes (taille, couleur, format), une composition ou non, le
+taux de TVA (§ 9.1). Il porte aussi le **colis par défaut** de la catégorie
+(dimensions et poids d'un t-shirt plié, d'un mug emballé), que chaque
+déclinaison reprend tant qu'elle n'en déclare pas un à elle.
 
 | Geste                                    | Ce que l'agrégat refuse                                                                                 |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -221,16 +227,32 @@ boutique n'affiche pas de choix là où il n'y en a pas, et un mug n'a rien à
 mesurer. Un produit sans axe a exactement une déclinaison, créée avec lui :
 c'est elle qui porte le SKU, le prix et le poids, comme pour un t-shirt.
 
-| Geste                                         | Ce que l'agrégat refuse                                                                                                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Product.draft(nom, catégorie)`               | un nom vide                                                                                                                                                                  |
-| `declareAxes(grille?, couleurs?)`             | le retrait d'un axe qu'une déclinaison utilise                                                                                                                               |
-| `addVariant(taille?, couleur?, prix, poids)`  | une combinaison déjà présente, une taille hors de la grille, une taille ou couleur archivée, une valeur pour un axe non déclaré, un axe déclaré laissé vide, un prix négatif |
-| `setDefaultVariant(id)`                       | une déclinaison arrêtée ; l'unicité tient par construction (`defaultId`, § 3.1)                                                                                              |
-| `changePrice(id, prix)`                       | un prix négatif ; le prix est **TTC en centimes**                                                                                                                            |
-| `discontinue(id)`                             | la déclinaison par défaut tant qu'une autre n'a pas pris sa place                                                                                                            |
-| `setGarment(composition, entretien, origine)` | une composition invalide (§ 5.5)                                                                                                                                             |
-| `archive()`                                   | un produit en ligne : il se dépublie d'abord                                                                                                                                 |
+| Geste                                                   | Ce que l'agrégat refuse                                                                                                                                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product.draft(nom, catégorie)`                         | un nom vide                                                                                                                                                                                         |
+| `declareAxes(grille?, couleurs?)`                       | le retrait d'un axe qu'une déclinaison utilise                                                                                                                                                      |
+| `addVariant(taille?, couleur?, prix, poids)`            | une combinaison déjà présente, une taille hors de la grille, une taille ou couleur archivée, une valeur pour un axe non déclaré, un axe déclaré laissé vide, un prix négatif                        |
+| `setDefaultVariant(id)`                                 | une déclinaison arrêtée ; l'unicité tient par construction (`defaultId`, § 3.1)                                                                                                                     |
+| `changePrice(id, prix)`                                 | un prix négatif ; le prix est **TTC en centimes**                                                                                                                                                   |
+| `discontinue(id)`                                       | la déclinaison par défaut tant qu'une autre n'a pas pris sa place                                                                                                                                   |
+| `generateVariants(tailles, couleurs, prix, poids?)`     | rien d'invalide en entrée (mêmes refus que `addVariant`) ; crée **seulement les combinaisons absentes**, laisse les existantes intactes, rend la liste créée. Rejouer le geste ne crée rien de plus |
+| `changePrices(déclinaisons, prix)`                      | une déclinaison d'un autre produit, un prix négatif ; un seul geste, un fait par déclinaison                                                                                                        |
+| `setPackage(id, poids, dimensions)`                     | un poids ou une dimension nuls ou négatifs                                                                                                                                                          |
+| `setBarcode(id, gtin)`                                  | un GTIN dont la clé de contrôle est fausse ; l'unicité dans tout le catalogue se tient en base                                                                                                      |
+| `setProductionReference(référence de modèle, atelier?)` | une référence vide ; la Folie Shop **produit ses vêtements** : la référence est celle de son modèle (patron, fiche technique), pas celle d'un fournisseur                                           |
+| `setGarment(composition, entretien, traçabilité)`       | une composition invalide (§ 5.5)                                                                                                                                                                    |
+| `setFit(coupe, mannequin?)`                             | une coupe hors de la liste fermée ; une taille portée par le mannequin hors de la grille du produit                                                                                                 |
+| `setColourMedia(couleur, images)`                       | une couleur que le produit ne déclare pas ; une image en double                                                                                                                                     |
+| `setGalleryMedia(images)`                               | une image en double                                                                                                                                                                                 |
+| `changeSlug(slug)`                                      | un slug mal formé ; l'unicité se tient en base, anciens slugs compris (§ 5.9)                                                                                                                       |
+| `setSeo(titre, description)`                            | un titre ou une description au-delà des longueurs que les moteurs affichent                                                                                                                         |
+| `archive()`                                             | un produit en ligne : il se dépublie d'abord                                                                                                                                                        |
+
+**Générer la grille est le geste courant.** Un t-shirt en 5 tailles et 6
+couleurs se crée en un geste, avec un prix commun ; les exceptions (le XXL plus
+cher) se corrigent ensuite par `changePrice`. Ajouter une couleur plus tard,
+c'est rejouer le geste avec la couleur de plus : seules les 5 nouvelles
+combinaisons naissent.
 
 Le **SKU** est assigné à la création de la déclinaison, par un générateur du
 domaine (copie assumée de l'idée de `pim/catalogue/product/domain/services/`,
@@ -239,14 +261,21 @@ snapshot.
 
 ### 5.5 Les value objects
 
-| Value object      | Règle                                                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `Composition`     | des fibres et leurs pourcentages entiers ; somme = 100 ; pas deux fois la même fibre ; fibre dans une liste fermée     |
-| `CareInstruction` | un code de la liste fermée des symboles d'entretien (lavage, blanchiment, séchage, repassage, nettoyage professionnel) |
-| `CountryCode`     | un code ISO 3166-1 alpha-2                                                                                             |
-| `HexColour`       | `#RRGGBB`                                                                                                              |
-| `Money`           | centimes, entier, positif ou nul                                                                                       |
-| `Sku`             | la forme produite par le générateur                                                                                    |
+| Value object        | Règle                                                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Composition`       | des fibres et leurs pourcentages entiers ; somme = 100 ; pas deux fois la même fibre ; fibre dans une liste fermée                                                                                |
+| `CareInstruction`   | un code de la liste fermée des symboles d'entretien (lavage, blanchiment, séchage, repassage, nettoyage professionnel)                                                                            |
+| `CountryCode`       | un code ISO 3166-1 alpha-2                                                                                                                                                                        |
+| `Traceability`      | les pays de tissage ou de tricotage, de teinture ou d'impression, de confection (`CountryCode`) ; la part de matière recyclée, en pourcentage entier de 0 à 100 ; chaque champ facultatif (§ 9.5) |
+| `Fit`               | une coupe d'une liste fermée (ajustée, droite, ample, oversize)                                                                                                                                   |
+| `ModelWearing`      | la taille que porte le mannequin et sa hauteur en centimètres, entier positif                                                                                                                     |
+| `Gtin`              | 8, 12, 13 ou 14 chiffres, clé de contrôle juste (EAN-13 le plus souvent)                                                                                                                          |
+| `PackageDimensions` | longueur, largeur, hauteur en millimètres, entiers positifs                                                                                                                                       |
+| `Slug`              | minuscules, chiffres et tirets, sans tiret en tête ni en fin, 80 caractères au plus                                                                                                               |
+| `SeoText`           | un titre de 70 caractères au plus, une description de 160 au plus                                                                                                                                 |
+| `HexColour`         | `#RRGGBB`                                                                                                                                                                                         |
+| `Money`             | centimes, entier, positif ou nul                                                                                                                                                                  |
+| `Sku`               | la forme produite par le générateur                                                                                                                                                               |
 
 Les symboles d'entretien et les pays ne sont **pas** des tables : une liste
 fermée par une norme n'a aucune écriture qu'une règle puisse refuser. Ce serait
@@ -261,13 +290,15 @@ liste des manques, pas un booléen :
 - au moins une déclinaison active, avec un prix ;
 - les axes exigés par le gabarit déclarés et remplis ;
 - une composition si le gabarit l'exige ;
-- au moins une image.
+- un poids sur chaque déclinaison active (le sien ou celui du colis par défaut
+  de la catégorie) : l'expédition en a besoin ;
+- au moins une image ; et si le produit a un axe couleur, **au moins une image
+  pour chaque couleur active** : le client qui choisit « vert » voit du vert ;
+- un slug.
 
 `product.publish()` refuse avec cette liste (`BusinessError`, 409, chaque
 manque nommé en clair). Un brouillon incomplet s'enregistre : la règle ne
 s'applique qu'au moment de publier.
-
----
 
 ### 5.7 Dépublier, archiver, restaurer, supprimer
 
@@ -317,25 +348,87 @@ Chaque geste émet son fait (`product.unpublished`, `product.archived`,
 catalogue ne connaît pas le stock et ne refuse donc pas ; le stock écoute
 `product.archived` et dira, dans son plan, s'il signale ce reliquat.
 
+### 5.8 Les images par couleur
+
+Le produit a une **galerie générale** (photos d'ambiance, détails communs) et
+une **galerie par couleur**, ordonnée. La boutique montre, pour la couleur
+choisie, sa galerie puis la galerie générale ; la première image d'une
+couleur sert de vignette dans les listes, et la pastille de la couleur prend
+le `HexColour` de l'agrégat `Colour`. Les images vivent dans la médiathèque :
+le produit ne garde que leurs identifiants, et implémente
+`media/channels/carriers/` pour dire à la médiathèque qui les affiche.
+
+### 5.9 L'adresse de la page
+
+Chaque produit a un **slug** (`/t-shirt-folie-noir` → `t-shirt-folie`), unique
+dans le catalogue. Le changer sur un produit déjà publié garde l'ancien dans
+l'historique de l'agrégat : la boutique répond une **redirection permanente**
+de l'ancienne adresse vers la nouvelle, et un lien partagé ou un résultat de
+recherche ne meurt pas. Un slug, ancien ou courant, n'est **jamais repris**
+par un autre produit, même supprimé : une contrainte unique en base sur
+l'ensemble des slugs le tient. Le titre et la description pour les moteurs de
+recherche ont des longueurs bornées ; sans eux, la boutique prend le nom et le
+début de la description.
+
+### 5.10 L'historique des prix et le prix de référence
+
+Chaque changement de prix d'une déclinaison s'inscrit dans son historique
+(instant du `Clock`, ancien prix, nouveau prix), écrit dans la même
+transaction que le prix. Le catalogue sait alors répondre au **prix de
+référence** d'une déclinaison à un instant : le plus bas pratiqué pendant les
+30 jours qui précèdent. C'est ce que la réglementation des annonces de
+réduction de prix demande d'afficher à côté d'un prix barré (directive
+Omnibus) ; la règle exacte, et ses exceptions, sont à faire confirmer avant le
+premier prix barré. Le catalogue ne barre rien lui-même : il fournit la
+lecture, la promotion l'utilise (§ 7).
+
+### 5.11 `Collection` — la mise en avant
+
+La catégorie **range** (un t-shirt est un t-shirt), la collection **met en
+avant** (« Nouveautés », « Capsule été », « Édition limitée Noël »). Un
+produit a une catégorie et peut être dans plusieurs collections.
+
+| Geste                                           | Ce que l'agrégat refuse                        |
+| ----------------------------------------------- | ---------------------------------------------- |
+| `Collection.declare(nom, slug)`                 | un nom vide, un slug mal formé                 |
+| `addProduct(produit, position?)`                | un produit déjà dans la collection             |
+| `removeProduct(produit)`                        | un produit absent                              |
+| `reorder(produits)`                             | une liste qui n'est pas une permutation exacte |
+| `schedule(début?, fin?)`                        | une fin avant le début                         |
+| `setCover(image)`, `setSeo(titre, description)` | mêmes règles que le produit                    |
+| `archive()`, `restore()`, supprimer             | la grammaire du § 5.7                          |
+
+**L'ordre est celui que l'équipe choisit**, pas un tri : c'est le geste du
+merchandising. Une collection programmée s'affiche entre ses deux instants,
+lus au `Clock`. La collection référence des produits par identifiant ; sa
+lecture publiée ne rend que ceux qui sont en ligne, dans l'ordre choisi. Un
+produit archivé n'en est pas retiré : restauré et republié, il reprend sa
+place.
+
 ## 6. Ce que le catalogue publie (`channels/`)
 
 Le propriétaire parle de ce qui est à lui (CLAUDE.md, § 3) : un port étroit par
 lecture, rangés dans l'`index.ts` du canal sous « ce que le catalogue sait
 répondre ».
 
-| Lecture                  | Pour qui            | Ce qu'elle rend                                      |
-| ------------------------ | ------------------- | ---------------------------------------------------- |
-| `PublishedProductReader` | la boutique         | le produit en ligne, ses déclinaisons, images, fiche |
-| `VariantSnapshotReader`  | la commande         | par lot de SKU : nom, prix TTC, taux de TVA, poids   |
-| `SellableVariantsReader` | le panier, le stock | par lot de SKU : existe, actif, produit en ligne     |
+| Lecture                     | Pour qui            | Ce qu'elle rend                                                                                                                          |
+| --------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `PublishedProductReader`    | la boutique         | par slug : le produit en ligne, ses déclinaisons, ses galeries par couleur, sa fiche, sa coupe ; ou la redirection si le slug est ancien |
+| `ListingReader`             | la boutique         | une catégorie ou une collection, filtrée et triée, **avec le compte de chaque filtre**, en une requête (§ 6.3)                           |
+| `PublishedCollectionReader` | la boutique         | une collection en ligne, ses produits dans l'ordre choisi                                                                                |
+| `ReferencePriceReader`      | la promotion        | par lot de SKU et un instant : le prix le plus bas des 30 jours précédents (§ 5.10)                                                      |
+| `VariantSnapshotReader`     | la commande         | par lot de SKU : nom, taille, couleur, prix TTC, taux de TVA, poids, dimensions, GTIN                                                    |
+| `SellableVariantsReader`    | le panier, le stock | par lot de SKU : existe, actif, produit en ligne                                                                                         |
 
-| Fait                    | Émis quand                                   |
-| ----------------------- | -------------------------------------------- |
-| `product.published`     | le produit passe en ligne                    |
-| `product.unpublished`   | il sort de la boutique                       |
-| `variant.added`         | une déclinaison est créée (le stock s'ouvre) |
-| `variant.price_changed` | le prix TTC change                           |
-| `variant.discontinued`  | une déclinaison est arrêtée                  |
+| Fait                                           | Émis quand                                   |
+| ---------------------------------------------- | -------------------------------------------- |
+| `product.published`                            | le produit passe en ligne                    |
+| `product.unpublished`                          | il sort de la boutique                       |
+| `variant.added`                                | une déclinaison est créée (le stock s'ouvre) |
+| `variant.price_changed`                        | le prix TTC change                           |
+| `variant.discontinued`                         | une déclinaison est arrêtée                  |
+| `product.slug_changed`                         | l'adresse change (ancien et nouveau slug)    |
+| `collection.published`, `collection.reordered` | la mise en avant change                      |
 
 **Un fait porte ce que ses lecteurs voudront, pas seulement un
 identifiant.** Un fait de déclinaison porte son SKU, son produit, sa
@@ -387,6 +480,24 @@ une entrée de plus dans l'espace Analytics. Le trafic, les Web Vitals et la
 santé de la boutique passent par `ops`, qui n'a besoin que de connaître les
 fronts textile.
 
+### 6.3 Les filtres de la boutique
+
+La liste d'une catégorie ou d'une collection se filtre par **taille, couleur,
+matière principale, coupe et fourchette de prix**, se trie (nouveautés, prix,
+ordre choisi pour une collection), et rend avec les produits **le compte de
+chaque valeur de filtre** (« M (12) », « Vert (4) »).
+
+Elle se sert d'une **projection** que le catalogue tient lui-même, dans son
+schéma : une ligne par déclinaison en ligne, avec les champs filtrables
+dénormalisés, réécrite dans la même transaction que la publication, la
+dépublication, un changement de prix ou l'arrêt d'une déclinaison. Une liste
+filtrée est alors **une** requête, quel que soit le nombre de produits, et non
+une lecture par produit (§ 8.2, la base facturée à l'opération).
+
+« Disponible seulement » n'est pas un filtre du catalogue : il ne connaît pas
+le stock. La boutique compose la liste du catalogue avec la lecture du stock,
+par lot de SKU.
+
 ---
 
 ## 7. Ce qui reste hors du catalogue
@@ -394,7 +505,14 @@ fronts textile.
 - **Le stock** : sous-contexte `folie-shop/stock/`, clé = SKU, abonné à
   `variant.added` et `variant.discontinued`. Plan à part.
 - **Les prix promotionnels et les remises** : côté commande ou boutique. La
-  déclinaison ne porte que le prix public TTC.
+  déclinaison ne porte que le prix public TTC ; la promotion lit le prix de
+  référence (§ 5.10) pour afficher un prix barré conforme.
+- **Le coût de revient et la marge** : la Folie Shop produit ses vêtements, le
+  coût d'un modèle (tissu, façon, impression) appartient à la production ou au
+  stock, pas à la fiche. Plan à part.
+- **Les produits liés** (« complétez la tenue », « vous aimerez aussi ») : une
+  lecture tirée de l'analytics quand elle existera, ou une liste choisie à la
+  main sur le produit. Après la v1.
 - **Les révisions et la publication programmée** : pas au départ ; le journal
   suffit. On copiera le mécanisme du PIM quand le besoin sera là.
 - **La commande, l'expédition, les comptes clients** : un plan chacun, des
@@ -404,15 +522,17 @@ fronts textile.
 
 ## 8. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                                      | Agent       |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| C1  | **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), la porte de nommage (§ 8.1), le type de sujet « client textile » du journal (§ 6.1) | `batisseur` |
-| C2  | `SizeChart` et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                                                                                                       | `batisseur` |
-| C3  | `Category` et son gabarit                                                                                                                                                                                                                                                                                                                                                                    | `batisseur` |
-| C4  | `Product` et ses déclinaisons, SKU, prix                                                                                                                                                                                                                                                                                                                                                     | `batisseur` |
-| C5  | Fiche textile (`garment/`) et images (`media/channels/carriers/`)                                                                                                                                                                                                                                                                                                                            | `batisseur` |
-| C6  | Publication, lectures et faits de `channels/`                                                                                                                                                                                                                                                                                                                                                | `batisseur` |
-| C7  | Écrans du back-office dans l'espace Folie Shop du sélecteur                                                                                                                                                                                                                                                                                                                                  | `pablo`     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                              | Agent       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| C1  | **Socle** : `src/folie-shop/`, `FolieShopModule` et son `RouterModule`, schéma `folie_shop` au `datasource`, lignes de la matrice du § 3 et de `context-boundaries` / `prisma-model-ownership` **avant** tout autre fichier, ressource de droit `folie_shop_catalogue` (migration ; accordée à l'écran), les portes du § 8.1, le type de sujet « client textile » du journal (§ 6.1) | `batisseur` |
+| C2  | `SizeChart` (guide des mesures compris) et `Colour` : agrégats, adaptateurs, routes admin, tests aux trois niveaux                                                                                                                                                                                                                                                                   | `batisseur` |
+| C3  | `Category`, son gabarit et son colis par défaut                                                                                                                                                                                                                                                                                                                                      | `batisseur` |
+| C4  | `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle ; la grammaire du § 5.7                                                                                                                                                                                                         | `batisseur` |
+| C5  | Fiche textile : composition, entretien, coupe et mannequin, traçabilité ; images générales et par couleur (`media/channels/carriers/`)                                                                                                                                                                                                                                               | `batisseur` |
+| C6  | Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                                                            | `batisseur` |
+| C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                                                                            | `batisseur` |
+| C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                                                       | `batisseur` |
+| C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                                                                         | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
 Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une
@@ -432,8 +552,6 @@ ouvrira l'encaissement ou la facture textile, lui, y passera.
 - **Collision de routes** : une porte qui refuse deux contrôleurs résolvant la
   même méthode et le même chemin, sur toute l'API. Elle protège le bloc et tout
   le reste ; elle s'écrit en C1.
-
----
 
 ### 8.2 Ce que le café nous a appris
 
@@ -494,3 +612,35 @@ Proposition : le troisième axe, déclaré par le produit et exigé ou non par l
 gabarit. Il ne change pas la forme de l'agrégat (la combinaison passe de deux
 à trois valeurs) mais le fixe dès C4 : l'ajouter après coup changerait la clé
 d'unicité des déclinaisons. À trancher par Hugo avant C4.
+
+### 9.4 La langue
+
+Une boutique en français seulement, ou des noms, descriptions et textes SEO
+traduisibles dès le départ (le café a `LocalizedText`) ? Proposition :
+`LocalizedText` dès C4, le français obligatoire et les autres langues
+facultatives. Le coût est faible aujourd'hui ; l'ajouter après coup serait une
+migration de chaque colonne de texte, en trois déploiements. À trancher par
+Hugo avant C4.
+
+### 9.5 Les obligations du producteur textile
+
+La Folie Shop **fabrique ses vêtements** et les met elle-même sur le marché :
+elle est « producteur » au sens de la réglementation, ce qui pèse plus qu'un
+revendeur. Trois sujets, **à faire vérifier, non tranchés ici** :
+
+- **la composition et l'étiquetage** (règlement européen sur les noms de
+  fibres) : couverts par `Composition` et `CareInstruction` ;
+- **l'information environnementale de la loi AGEC** (pays de tissage, de
+  teinture, de confection, part recyclée…) : obligatoire au-delà de seuils de
+  chiffre d'affaires et de volume dont je n'ai pas vérifié la valeur en
+  vigueur. `Traceability` porte les champs dès C5, facultatifs ; les rendre
+  exigés par le gabarit est un réglage, pas un chantier ;
+- **la filière de responsabilité élargie du producteur (REP) textile** :
+  adhésion à l'éco-organisme, éco-contribution par pièce mise sur le marché,
+  identifiant unique à afficher. Si elle s'applique, l'identifiant est une
+  donnée de la société (`legal-entities`) et l'éco-contribution une donnée de
+  la commande ou de la facture, pas du catalogue ; le catalogue n'en doit que
+  la catégorie de chaque produit.
+
+Ces trois points touchent l'affichage légal de la fiche produit : ils se
+confirment avant la mise en ligne de la boutique, pas avant C1.
