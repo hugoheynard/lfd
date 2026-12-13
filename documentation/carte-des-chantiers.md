@@ -100,7 +100,7 @@ Tout en production (`350d78c64`).
 
 ## 2. En cours
 
-Rien.
+- **Le catalogue de la Folie Shop** ([`folie-shop/plan-catalogue.md`](folie-shop/plan-catalogue.md)) : C1 et C2 bâtis le 2026-12-13 ; prochain lot C3, les catégories et leur gabarit.
 
 ## 3. Prêts à bâtir, sans décision à prendre
 
