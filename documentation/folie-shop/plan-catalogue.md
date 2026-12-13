@@ -196,15 +196,26 @@ ne porte pas de taux de TVA : il est unique (§ 9.1). Il porte aussi le **colis 
 (dimensions et poids d'un t-shirt plié, d'un mug emballé), que chaque
 déclinaison reprend tant qu'elle n'en déclare pas un à elle.
 
-| Geste                                    | Ce que l'agrégat refuse                                                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `Category.declare(nom, parent, gabarit)` | un parent archivé, un nom vide                                                                          |
-| `move(parent)`                           | un cycle (une catégorie sous l'une de ses descendantes)                                                 |
-| `changeTemplate(gabarit)`                | rien ; les produits déjà en ligne ne sont pas dépubliés, la règle s'applique à la prochaine publication |
-| `archive()`                              | une catégorie qui a encore des sous-catégories actives                                                  |
+| Geste                                            | Ce que l'agrégat refuse                                                                                           |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `Category.declare(nom, parent, gabarit)`         | un parent archivé, un nom vide                                                                                    |
+| `move(parent)`                                   | un cycle (une catégorie sous l'une de ses descendantes)                                                           |
+| `changeTemplate(gabarit)`                        | rien ; les produits déjà en ligne ne sont pas dépubliés, la règle s'applique à la prochaine publication           |
+| `archive()`                                      | une catégorie qui a encore des sous-catégories actives ; à partir de C4, des produits non archivés                |
+| `restore()`                                      | une catégorie dont le parent est archivé                                                                          |
+| `changeSlug(slug)`, `setSeo(titre, description)` | les mêmes règles que le produit (§ 5.9) : la page d'une catégorie a son adresse, et une ancienne adresse redirige |
+| `setRank(rang)`                                  | un rang négatif ou non entier                                                                                     |
 
 Le cycle se vérifie sur l'arbre : le port d'écriture charge les ancêtres du
-nouveau parent, la méthode refuse.
+nouveau parent, la méthode refuse. De même, `archive()` reçoit ce que le port
+de lecture sait des sous-catégories : la règle reste dans l'agrégat, le port ne
+fait que lui apporter les faits.
+
+**L'ordre du menu** : chaque catégorie a un **rang** parmi ses sœurs, et la
+boutique les range par rang puis par nom. Un rang plutôt qu'une liste ordonnée
+tenue par le parent : l'ordre des sœurs ne protège aucune règle, et le tenir
+dans un agrégat parent ferait charger tout l'arbre pour déplacer une
+catégorie.
 
 ### 5.4 `Product` — le produit, déclinaisons comprises
 
