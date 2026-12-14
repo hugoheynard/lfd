@@ -24,7 +24,7 @@
  * Usage : `pnpm gate router-links` (branché en CI).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 
 import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
@@ -39,7 +39,9 @@ const ROOT = process.cwd();
  * (`pim/pim.routes.ts`, `commercial/commercial.routes.ts`…) et le gate, qui ne
  * lisait que le fichier d'assemblage, a déclaré morts vingt-et-un liens
  * parfaitement valides. Chaque fragment déclare des chemins de premier niveau
- * complets, donc l'union des fichiers redonne l'arbre.
+ * complets, donc l'union des fichiers redonne l'arbre — sauf un fragment chargé
+ * à la demande (`loadChildren: () => import('./x')…`), dont les chemins sont
+ * relatifs à la route qui le charge : ce préfixe lui est ajouté.
  */
 const APPS = [
   { name: "lfd-backoffice-frontend", root: "apps/lfd-backoffice-frontend/src/app" },
@@ -53,16 +55,24 @@ const APPS = [
  * son chemin complet est la suite des `path:` des accolades qui l'entourent.
  * Une règle qui dépendrait du formatage se tairait le jour où il change.
  */
-function declaredPaths(source) {
+function declaredPaths(source, prefix = "") {
   const paths = new Set();
-  const stack = [];
-  const tokens = source.matchAll(/path:\s*'([^']*)'|[{}]/g);
+  const lazy = [];
+  const stack = prefix === "" ? [] : [prefix];
+  const fullPath = () => stack.filter((part) => part !== undefined && part !== "").join("/");
+  const tokens = source.matchAll(
+    /path:\s*'([^']*)'|loadChildren:\s*\(\)\s*=>\s*import\(\s*'([^']+)'\s*\)|[{}]/g,
+  );
   for (const token of tokens) {
-    const [text, path] = token;
+    const [text, path, imported] = token;
     if (path !== undefined) {
-      if (stack.length > 0) {
+      if (stack.length > (prefix === "" ? 0 : 1)) {
         stack[stack.length - 1] = path;
       }
+      continue;
+    }
+    if (imported !== undefined) {
+      lazy.push({ from: imported, prefix: fullPath() });
       continue;
     }
     if (text === "{") {
@@ -70,13 +80,13 @@ function declaredPaths(source) {
       continue;
     }
     // Une accolade fermante clôt une route : son chemin complet est connu.
-    const full = stack.filter((part) => part !== undefined && part !== "").join("/");
+    const full = fullPath();
     if (full !== "" && !full.includes("**")) {
       paths.add(`/${full}`);
     }
     stack.pop();
   }
-  return paths;
+  return { paths, lazy };
 }
 
 /**
@@ -151,8 +161,16 @@ let checked = 0;
 for (const app of APPS) {
   const root = join(ROOT, app.root);
   const declared = new Set();
-  for (const file of walk(root, ".routes.ts")) {
-    for (const path of declaredPaths(readFileSync(file, "utf8"))) {
+  const files = [...walk(root, ".routes.ts")];
+  const prefixes = new Map();
+  for (const file of files) {
+    for (const { from, prefix } of declaredPaths(readFileSync(file, "utf8")).lazy) {
+      prefixes.set(normalize(join(dirname(file), `${from}.ts`)), prefix);
+    }
+  }
+  for (const file of files) {
+    const { paths } = declaredPaths(readFileSync(file, "utf8"), prefixes.get(file) ?? "");
+    for (const path of paths) {
       declared.add(path);
     }
   }
