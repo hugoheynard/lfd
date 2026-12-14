@@ -32,6 +32,19 @@ export interface SubstitutionTargetInput {
   readonly vatRate: number;
 }
 
+/** Ce qui nomme et découpe un bon pour la facture : la référence, l'instant, les remises. */
+export type InvoicedNoteContext = Pick<
+  SubstitutionTargetInput,
+  "reference" | "createdAt" | "discounts"
+>;
+
+/**
+ * Plusieurs remises sans parts figées : la cible du remplacement refuse, une
+ * base TOTALE les lit comme la facture les lit en base — sans parts, découpées
+ * par la facture elle-même, ce qui ne change pas leur somme.
+ */
+type UnsplitDiscounts = "refuse" | "as_invoiced";
+
 /** Au moins deux remises : la facture reprend alors leurs parts figées, une par une. */
 const CHAINED_DISCOUNTS = 2;
 
@@ -74,6 +87,21 @@ export function substitutionTargetOf(input: SubstitutionTargetInput): number {
   return target;
 }
 
+/**
+ * **Ce que la facture du mois compte, HT, pour ce seul bon** : la somme de
+ * ses bases imposables, par `simulateInvoiceDossier` — le calcul même de la
+ * facture, jamais un total recompté à côté. Pur.
+ *
+ * @throws {SubstitutionNoteTermsMissingError} un bon sans en-tête.
+ */
+export function invoicedPretaxCentsOf(context: InvoicedNoteContext, note: InvoicedNote): number {
+  let total = 0;
+  for (const base of taxableBasesOf(frozenOf(context, note, "as_invoiced")).values()) {
+    total += base;
+  }
+  return total;
+}
+
 /** La base imposable de chaque taux, telle que la facture la calcule pour ce seul bon. */
 function taxableBasesOf(order: FrozenInvoiceOrder): ReadonlyMap<number, number> {
   const { categories } = simulateInvoiceDossier([order]).invoice.vat;
@@ -85,7 +113,11 @@ function taxableBasesOf(order: FrozenInvoiceOrder): ReadonlyMap<number, number> 
  * parties, son en-tête, et ses remises avec leurs parts — celles que le
  * départ et la correction écrivent (`deliveryNoteDiscountPartsOf`).
  */
-function frozenOf(input: SubstitutionTargetInput, note: InvoicedNote): FrozenInvoiceOrder {
+function frozenOf(
+  input: InvoicedNoteContext,
+  note: InvoicedNote,
+  unsplit: UnsplitDiscounts = "refuse",
+): FrozenInvoiceOrder {
   const { terms } = note;
   if (terms === null) {
     throw new SubstitutionNoteTermsMissingError(input.reference);
@@ -96,7 +128,7 @@ function frozenOf(input: SubstitutionTargetInput, note: InvoicedNote): FrozenInv
     requestedDeliveryDate: null,
     lines: note.lines.filter((line) => line.quantity > 0).map(frozenLineOf),
     discountCents: terms.discountCents,
-    basketDiscounts: basketDiscountsOf(input, note, terms.discountCents),
+    basketDiscounts: basketDiscountsOf(input, note, terms.discountCents, unsplit),
     voucherDiscountCents: terms.voucherDiscountCents,
     deliveryFeeCents: terms.deliveryFeeCents,
     deliveryVatMode: deliveryVatModeOf(terms.deliveryVatMode),
@@ -131,11 +163,12 @@ function frozenLineOf(line: InvoicedNote["lines"][number]): FrozenInvoiceLine {
  * parts figées se liraient dans des parts que ce calcul ne voit pas : refusé.
  */
 function basketDiscountsOf(
-  input: SubstitutionTargetInput,
+  input: InvoicedNoteContext,
   note: InvoicedNote,
   discountCents: number,
+  unsplit: UnsplitDiscounts,
 ): readonly FrozenInvoiceDiscount[] {
-  const parts = discountCents === 0 ? null : partsByDiscountOf(input, note);
+  const parts = discountCents === 0 ? null : partsByDiscountOf(input, note, unsplit);
   return input.discounts.map((discount) => ({
     promotionId: discount.promotionId,
     label: discount.label,
@@ -147,12 +180,13 @@ function basketDiscountsOf(
 }
 
 function partsByDiscountOf(
-  input: SubstitutionTargetInput,
+  input: InvoicedNoteContext,
   note: InvoicedNote,
+  unsplit: UnsplitDiscounts,
 ): ReadonlyMap<string, readonly FrozenInvoiceDiscountPart[]> | null {
   const parts = deliveryNoteDiscountPartsOf(note, input.discounts);
   if (parts.kind === "unrecorded") {
-    if (input.discounts.length >= CHAINED_DISCOUNTS) {
+    if (unsplit === "refuse" && input.discounts.length >= CHAINED_DISCOUNTS) {
       throw new SubstitutionRefusedError(input.reference, { kind: "discounts_unsplit" });
     }
     return null;

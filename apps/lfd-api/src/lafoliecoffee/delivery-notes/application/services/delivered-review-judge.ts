@@ -9,16 +9,23 @@ import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.reposit
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { departingSourceOf } from "../../domain/services/departing-source.js";
 import {
+  ceilingBaselineOf,
   ensureReviewInputHolds,
   reviewDepartingOf,
   takenBackOf,
   type DeliveredReviewRequest,
+  type DeliveredReviewSaid,
 } from "../../domain/services/delivered-review-lines.js";
+import { resolvedReviewOf } from "../../domain/services/delivered-review-missing.js";
 import {
   deliveredReviewOutcomeOf,
   type DeliveredReviewOutcome,
 } from "../../domain/services/delivered-review-outcome.js";
 import { offeredDepartureOf } from "../../domain/services/offered-departure.js";
+import {
+  invoicedPretaxCentsOf,
+  type InvoicedNoteContext,
+} from "../../domain/services/substitution-invoice-target.js";
 import { DeliveredCorrectionJudge, type JudgedCorrection } from "./delivered-correction-judge.js";
 
 /**
@@ -42,6 +49,23 @@ export interface JudgedReview {
   readonly noteNumber: string;
   /** `AAAA-MM-JJ` : le jour de réception, celui du complément ; `null` s'il n'est pas lu. */
   readonly receivedOn: string | null;
+  /** Les lignes du bon remis, telles qu'il est avant la revue. */
+  readonly noteLines: DeliveryNoteState["lines"];
+  /**
+   * Ce que la facture du mois compte du bon, HT, avant et après la revue
+   * (compléments exclus) ; `null` : un bon sans en-tête, que la facture ne lit pas.
+   */
+  readonly noteInvoiced: ReviewNoteInvoiced | null;
+  /** La revue résolue : les manquants de chaque repris déduits du livré dit. */
+  readonly review: DeliveredReviewRequest;
+  /** Le commandé de chaque article, toutes lignes de la commande sommées. */
+  readonly ordered: ReadonlyMap<string, number>;
+}
+
+/** Le bon, HT, tel que la facture le compte : avant la revue, et corrigé puis remplacé. */
+export interface ReviewNoteInvoiced {
+  readonly beforeCents: number;
+  readonly afterCents: number;
 }
 
 /**
@@ -74,19 +98,27 @@ export class DeliveredReviewJudge {
    */
   async judge(
     order: DeliveryNoteOrderProgress,
-    review: DeliveredReviewRequest,
+    said: DeliveredReviewSaid,
     prepared: ReviewSupplements,
   ): Promise<JudgedReview> {
-    const replacementPricing = ensureReviewInputHolds(order.orderNumber, review);
+    const replacementPricing = ensureReviewInputHolds(order.orderNumber, said);
     const supplement = composableOf(prepared.main);
     const extrasSupplement = composableOf(prepared.extras);
     const receivedOn = prepared.main?.receivedOn ?? prepared.extras?.receivedOn;
     const common = { reference: order.orderNumber, replacementPricing };
-    if (review.corrections.length + takenBackOf(review.replacements).length === 0) {
+    const ordered = orderedOf(order);
+    if (said.corrections.length + takenBackOf(said.replacements).length === 0) {
       const note = await this.handedOverNoteOf(order);
+      const review = resolvedReviewOf(order, note.toState().lines, said);
       // Les remplacements laissés se jugent sur le bon ; il n'en perd rien.
       reviewDepartingOf(order, note, review);
       const state = note.toState();
+      const context = contextOf(
+        order,
+        state,
+        (await this.corrections.adjustmentsOf(order)).discounts,
+      );
+      const unchanged = state.terms === null ? null : invoicedPretaxCentsOf(context, state);
       const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
         ...common,
         billableBeforeCents: state.terms?.totalCents ?? 0,
@@ -102,26 +134,46 @@ export class DeliveredReviewJudge {
         outcome,
         noteNumber: note.number,
         receivedOn: receivedOn ?? state.receivedOn,
+        noteLines: state.lines,
+        noteInvoiced: unchanged === null ? null : { beforeCents: unchanged, afterCents: unchanged },
+        review,
+        ordered,
       };
     }
     const note = await this.corrections.examine(order);
+    const review = resolvedReviewOf(order, note.toState().lines, said);
     const { corrected, departing, lines } = reviewDepartingOf(order, note, review);
     const correction = await this.corrections.judgeOn(order, note, departing ?? []);
+    const { baseline, substituted } = ceilingBaselineOf(review, corrected, departing, lines);
     const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
       ...common,
       billableBeforeCents: correction.outcome.billableBeforeCents,
       correction: correction.outcome,
-      corrected: correctedNoteOf(order, note, corrected, correction),
-      lines,
+      corrected: correctedNoteOf(order, note, baseline, correction),
+      lines: substituted,
       supplement,
       extrasSupplement,
       discounts: correction.adjustments.discounts,
     });
+    const state = note.toState();
+    const context = contextOf(order, state, correction.adjustments.discounts);
     return {
       correction,
       outcome,
       noteNumber: note.number,
       receivedOn: receivedOn ?? order.receivedOn,
+      noteLines: state.lines,
+      // Un bon sans en-tête (d'avant E4a) ne se lit pas par la facture : pas de chiffres HT.
+      noteInvoiced:
+        state.terms === null
+          ? null
+          : {
+              beforeCents: invoicedPretaxCentsOf(context, state),
+              // Le bon corrigé ET remplacé : celui que la correction réécrit.
+              afterCents: invoicedPretaxCentsOf(context, correction.outcome.source),
+            },
+      review,
+      ordered,
     };
   }
 
@@ -137,6 +189,23 @@ export class DeliveredReviewJudge {
     }
     return note;
   }
+}
+
+function orderedOf(order: DeliveryNoteOrderProgress): ReadonlyMap<string, number> {
+  const ordered = new Map<string, number>();
+  for (const { sku, quantity } of order.lines) {
+    ordered.set(sku, (ordered.get(sku) ?? 0) + quantity);
+  }
+  return ordered;
+}
+
+/** Ce qui nomme et découpe le bon pour la facture, comme la cible du remplacement le lit. */
+function contextOf(
+  order: DeliveryNoteOrderProgress,
+  state: DeliveryNoteState,
+  discounts: InvoicedNoteContext["discounts"],
+): InvoicedNoteContext {
+  return { reference: order.orderNumber, createdAt: state.plannedAt, discounts };
 }
 
 /**

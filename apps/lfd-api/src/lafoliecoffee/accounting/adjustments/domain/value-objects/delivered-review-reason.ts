@@ -23,7 +23,8 @@ const PART_WORDS: Readonly<Record<DeliveredReviewLinePart, string>> = {
 
 /**
  * **Le motif d'une revue du bon remis** (`plan-revoir-le-bon-remis.md`, § 2.8)
- * — un code de l'union des trois gestes qu'elle réunit, et un texte libre,
+ * — un code de sa liste (l'union des trois gestes qu'elle réunit, et les
+ * motifs de qualité, de production et de préparation), et un texte libre,
  * obligatoire pour « Autre ». Sert au motif commun de la proposition comme au
  * motif propre d'une ligne ; le motif en toutes lettres est ce que lisent la
  * trace, la correction du bon, le lien du complément et la cloche.

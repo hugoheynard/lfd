@@ -29,11 +29,12 @@ export async function reviewPreviewOf(
   );
 }
 
-/** La revue proposée sur son aperçu, au motif commun « Manque non déclaré au départ ». */
+/** La revue proposée sur son aperçu, au motif commun « Manque non déclaré au départ » par défaut. */
 export async function proposeReview(
   agent: Agent,
   orderId: string,
   review: object,
+  reasonCode = "shortfall_not_declared",
 ): Promise<string> {
   const preview = await reviewPreviewOf(agent, orderId, review);
   if (preview.kind !== "possible") {
@@ -42,7 +43,7 @@ export async function proposeReview(
   const response = await agent
     .post(`${BASE}/orders/${orderId}/delivered-review/proposal`)
     .set(INTENT_KEY, freshIntent())
-    .send({ ...review, reasonCode: "shortfall_not_declared", reason: "", seen: preview.seen })
+    .send({ ...review, reasonCode, reason: "", seen: preview.seen })
     .expect(201);
   return jsonBody<CreatedIdResponse>(response).id;
 }
@@ -73,8 +74,9 @@ export async function reviewed(
   orderId: string,
   { author, approver }: Awaited<ReturnType<typeof team>>,
   review: object,
+  reasonCode?: string,
 ): Promise<string> {
-  const proposalId = await proposeReview(author.agent, orderId, review);
+  const proposalId = await proposeReview(author.agent, orderId, review, reasonCode);
   const approval = await approve(ctx, approver.agent, proposalId);
   const supplementId = approval.result["supplementOrderId"];
   if (typeof supplementId !== "string") {

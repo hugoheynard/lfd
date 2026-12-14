@@ -6,7 +6,18 @@ import type { DeliveryNote, DeliveryNoteSource } from "../entities/delivery-note
 import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-errors.js";
 import { SubstitutionRefusedError } from "../errors/substitution-errors.js";
 import { deliveredQuantitiesOf } from "./delivered-correction-outcome.js";
+import { reviewPricingOf, takenBackOf } from "./delivered-review-replacements.js";
 import type { SubstitutedLine } from "./substitution-lines.js";
+
+export {
+  ceiledOf,
+  ceilingBaselineOf,
+  freedOf,
+  keptOf,
+  pricingOfReplacement,
+  substitutedOf,
+  takenBackOf,
+} from "./delivered-review-replacements.js";
 
 /**
  * **Les écarts d'une revue du bon remis, en pur** (`plan-revoir-le-bon-remis.md`,
@@ -29,6 +40,8 @@ export interface ReviewCorrection {
 export interface ReviewReplacement {
   readonly replaced: { readonly sku: string; readonly quantity: number };
   readonly originalKept: boolean;
+  /** Le prix de CE remplacement ; `null` : celui de la revue (`replacementPricing`). */
+  readonly pricing: SubstitutionPricing | null;
   readonly replacement: {
     readonly sku: string;
     readonly quantity: number;
@@ -43,7 +56,11 @@ export interface ReviewExtra {
   readonly saleUnit: SaleUnit;
 }
 
-/** La revue saisie, sans ses motifs : ce que le bon et le complément en font. */
+/**
+ * La revue saisie, résolue : chaque remplacement repris porte ses manquants
+ * DÉDUITS (`resolvedReviewOf`), et le livré « avant remplacement » qui les
+ * couvre. C'est ce que le bon et le complément en font.
+ */
 export interface DeliveredReviewRequest {
   readonly corrections: readonly ReviewCorrection[];
   readonly replacements: readonly ReviewReplacement[];
@@ -51,18 +68,17 @@ export interface DeliveredReviewRequest {
   readonly replacementPricing: DeliveredReviewPricing | null;
 }
 
-/** Les remplacements dont l'article d'origine est repris : le bon le perd. */
-export function takenBackOf<R extends Pick<ReviewReplacement, "originalKept">>(
-  replacements: readonly R[],
-): readonly R[] {
-  return replacements.filter((line) => !line.originalKept);
+/**
+ * Un remplacement tel que l'équipe le dit : la quantité remplacée d'un repris
+ * se déduit du livré (`null` : à déduire) ; celle d'un laissé se dit.
+ */
+export interface SaidReplacement extends Omit<ReviewReplacement, "replaced"> {
+  readonly replaced: { readonly sku: string; readonly quantity: number | null };
 }
 
-/** Les remplacements dont l'article d'origine est laissé au client : le bon le garde. */
-export function keptOf<R extends Pick<ReviewReplacement, "originalKept">>(
-  replacements: readonly R[],
-): readonly R[] {
-  return replacements.filter((line) => line.originalKept);
+/** La revue telle que l'équipe la dit, avant que les manquants soient déduits. */
+export interface DeliveredReviewSaid extends Omit<DeliveredReviewRequest, "replacements"> {
+  readonly replacements: readonly SaidReplacement[];
 }
 
 /**
@@ -75,7 +91,7 @@ export function keptOf<R extends Pick<ReviewReplacement, "originalKept">>(
  */
 export function ensureReviewInputHolds(
   reference: string,
-  request: DeliveredReviewRequest,
+  request: DeliveredReviewSaid,
 ): SubstitutionPricing | null {
   const { corrections, replacements, extras } = request;
   const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) => {
@@ -84,7 +100,7 @@ export function ensureReviewInputHolds(
   if (corrections.length + replacements.length + extras.length === 0) {
     refuse({ kind: "nothing_to_review" });
   }
-  const pricing = pricingOf(reference, request);
+  const pricing = reviewPricingOf(reference, request);
   const twice = firstTwiceOf(corrections.map((line) => line.sku));
   if (twice !== undefined) {
     refuse({ kind: "corrected_twice", sku: twice });
@@ -107,33 +123,6 @@ export function ensureReviewInputHolds(
     }
   }
   return pricing;
-}
-
-/**
- * Le prix des remplaçants, jugé : présent si et seulement s'il y a un
- * remplacement ; jamais `offered` — le geste commercial n'est pas en
- * service ; jamais « au prix d'origine » quand chaque article d'origine est
- * laissé au client, puisque rien n'est perdu à compenser. Dans une revue qui
- * mêle les deux, « au prix d'origine » ne vise que les remplacements repris.
- */
-function pricingOf(reference: string, request: DeliveredReviewRequest): SubstitutionPricing | null {
-  const { replacements, replacementPricing } = request;
-  const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) =>
-    new DeliveredReviewInputInvalidError(reference, problem);
-  if (replacements.length > 0 && replacementPricing === null) {
-    throw refuse({ kind: "pricing_missing" });
-  }
-  if (replacements.length === 0 && replacementPricing !== null) {
-    throw refuse({ kind: "pricing_without_replacement" });
-  }
-  if (replacementPricing === "offered") {
-    throw refuse({ kind: "offered_not_yet" });
-  }
-  if (replacementPricing === "as_ordered" && takenBackOf(replacements).length === 0) {
-    const [kept] = replacements;
-    throw refuse({ kind: "kept_as_ordered", sku: kept?.replaced.sku ?? "" });
-  }
-  return replacementPricing;
 }
 
 function firstTwiceOf(skus: readonly string[]): string | undefined {

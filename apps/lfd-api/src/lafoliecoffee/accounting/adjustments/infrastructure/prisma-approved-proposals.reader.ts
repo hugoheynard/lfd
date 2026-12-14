@@ -98,10 +98,16 @@ function pricingOfGesture(
   }
   const { replacements, replacementPricing } = parsed.data;
   // Seul un remplacement REPRIS pose une cible : des remplaçants d'articles
-  // laissés au client ne ramènent rien au prix d'origine. `offered` est
-  // refusé avant toute proposition : il ne fige aucune base.
-  const takenBack = replacements.some((line) => !line.originalKept);
-  return !takenBack || replacementPricing === "offered" ? null : replacementPricing;
+  // laissés au client ne ramènent rien au prix d'origine. Chaque repris porte
+  // son prix, ou celui de la revue ; un seul « au prix d'origine » fige la
+  // base. `offered` est refusé avant toute proposition : il ne fige rien.
+  const takenBack = replacements
+    .filter((line) => !line.originalKept)
+    .map((line) => line.pricing ?? replacementPricing);
+  if (takenBack.length === 0 || replacementPricing === "offered") {
+    return null;
+  }
+  return takenBack.includes("as_ordered") ? "as_ordered" : "replacement";
 }
 
 /** @throws {ProposalPricingUnreadableError} la proposition rangée ne se relit pas. */

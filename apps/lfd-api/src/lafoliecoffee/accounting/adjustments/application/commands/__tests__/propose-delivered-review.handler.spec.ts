@@ -45,6 +45,7 @@ const REVIEW: DeliveredReviewInputPayload = {
       replacementQuantity: 2,
       replacementSaleUnit: "piece",
       originalKept: false,
+      pricing: null,
       reason: { code: "substitution_not_declared", text: "plus de croissants" },
     },
   ],
@@ -117,6 +118,7 @@ describe("ProposeDeliveredReviewHandler — proposer", () => {
         {
           replaced: { sku: "CRO", quantity: 2 },
           originalKept: false,
+          pricing: null,
           replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" },
         },
       ],
@@ -190,6 +192,24 @@ describe("ProposeDeliveredReviewHandler — proposer", () => {
       keptOriginals: [
         { replacedSku: "CRO", replacedQuantity: 2, replacementSku: "PAI", replacementQuantity: 2 },
       ],
+    });
+  });
+
+  it("🔴 un repris sans quantité remplacée : le guichet la reçoit à déduire, la proposition la range `null`", async () => {
+    const h = harness();
+    const said = {
+      ...REVIEW,
+      replacements: REVIEW.replacements.map((line) => ({ ...line, replacedQuantity: null })),
+    };
+
+    const outcome = await h.propose({ review: said });
+
+    expect(h.desk.previews[0]?.review.replacements[0]?.replaced).toEqual({
+      sku: "CRO",
+      quantity: null,
+    });
+    expect(h.proposals.rows.get(outcome.id)).toMatchObject({
+      act: { payload: { replacements: [{ replacedSku: "CRO", replacedQuantity: null }] } },
     });
   });
 

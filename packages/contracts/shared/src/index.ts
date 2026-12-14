@@ -1911,6 +1911,9 @@ export {
   DELIVERED_REVIEW_LINES_MAX,
   DELIVERED_REVIEW_PRICINGS,
   DELIVERED_REVIEW_REASON_CODES,
+  DELIVERED_REVIEW_REASON_GROUP_LABELS,
+  DELIVERED_REVIEW_REASON_GROUP_OF,
+  DELIVERED_REVIEW_REASON_GROUPS,
   DELIVERED_REVIEW_REASON_LABELS,
   DELIVERED_REVIEW_TAKEN_OVER_MAX,
   deliveredReviewCorrectionSchema,
@@ -1934,11 +1937,20 @@ export type {
   DeliveredReviewPreviewView,
   DeliveredReviewPricing,
   DeliveredReviewReasonCode,
+  DeliveredReviewReasonGroup,
   DeliveredReviewReplacementPayload,
   DeliveredReviewSeenView,
   PreviewDeliveredReviewPayload,
   ProposeDeliveredReviewPayload,
 } from "./accounting-delivered-review.js";
+export type {
+  DeliveredReviewChangeView,
+  DeliveredReviewExtraFiguresView,
+  DeliveredReviewFiguresView,
+  DeliveredReviewLedgerEntryView,
+  DeliveredReviewNoteLineFiguresView,
+  DeliveredReviewReplacementPricesView,
+} from "./accounting-delivered-review-figures.js";
 export {
   ADJUSTMENT_DRAFT_GESTURES,
   adjustmentDraftRevisionSchema,

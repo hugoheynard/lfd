@@ -6,7 +6,7 @@ import {
   type DeliveredReviewDeskRequest,
   type DeliveredReviewPreview,
 } from "../../../../delivery-notes/domain/ports/delivered-review.desk.js";
-import type { DeliveredReviewRequest } from "../../../../delivery-notes/domain/services/delivered-review-lines.js";
+import type { DeliveredReviewSaid } from "../../../../delivery-notes/domain/services/delivered-review-lines.js";
 
 /** Ce que l'aperçu montre par défaut : le bon baisse, un complément au prix du remplaçant. */
 export const REVIEW_SEEN: DeliveredReviewSeenView = {
@@ -39,12 +39,21 @@ export class ScriptedDeliveredReviewDesk extends DeliveredReviewDesk {
     totalBeforeCents: 2_015,
     totalAfterCents: 2_015,
     withoutMoney: null,
+    figures: {
+      beforeCents: 1_910,
+      afterCents: 1_910,
+      diffCents: 0,
+      remainderCents: 0,
+      lines: [],
+      extras: [],
+      changes: [],
+    },
   };
-  readonly previews: { readonly orderId: string; readonly review: DeliveredReviewRequest }[] = [];
+  readonly previews: { readonly orderId: string; readonly review: DeliveredReviewSaid }[] = [];
   readonly requests: DeliveredReviewDeskRequest[] = [];
   readonly failures: Error[] = [];
 
-  preview(orderId: string, review: DeliveredReviewRequest): Promise<DeliveredReviewPreview> {
+  preview(orderId: string, review: DeliveredReviewSaid): Promise<DeliveredReviewPreview> {
     this.previews.push({ orderId, review });
     return Promise.resolve(this.answer);
   }

@@ -7,8 +7,8 @@ import { PreviewDeliveredReviewQuery } from "./preview-delivered-review.query.js
 
 /**
  * **L'aperçu de « Revoir le bon remis »** : le bon remis ligne à ligne avant
- * et après, le complément au prix de la passation, la remise de plafond, et
- * ce que le client paie avant et après — ou le refus que les bons de
+ * et après, le complément au prix de la passation, la remise de plafond, ce
+ * que le client paie avant et après, et les chiffres HT de l'écran (`figures`) — ou le refus que les bons de
  * livraison et les commandes diraient. Sans verrou ni écriture : le guichet
  * que les bons publient (`DeliveredReviewDesk.preview`), la même fonction que
  * le geste.
@@ -41,6 +41,7 @@ export class PreviewDeliveredReviewHandler implements IQueryHandler<
       totalBeforeCents: preview.totalBeforeCents,
       totalAfterCents: preview.totalAfterCents,
       ...(preview.withoutMoney === null ? {} : { withoutMoney: { ...preview.withoutMoney } }),
+      ...(preview.figures === null ? {} : { figures: preview.figures }),
     };
   }
 }

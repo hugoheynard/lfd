@@ -12,7 +12,14 @@ import {
   type DeliveredSupplementLineView,
 } from "./accounting-delivered-supplement.js";
 import { SUBSTITUTION_PRICINGS } from "./accounting-substitution.js";
+import type { DeliveredReviewFiguresView } from "./accounting-delivered-review-figures.js";
+import {
+  DELIVERED_REVIEW_REASON_CODES,
+  type DeliveredReviewReasonCode,
+} from "./accounting-delivered-review-reasons.js";
 import { orderSaleUnitSchema } from "./order.js";
+
+export * from "./accounting-delivered-review-reasons.js";
 
 /**
  * **« Revoir le bon remis »**, le geste composé
@@ -26,28 +33,6 @@ import { orderSaleUnitSchema } from "./order.js";
  * Lire l'aperçu : `b2b_accounting_adjustments:read` ; proposer :
  * `b2b_accounting_adjustments:write`.
  */
-
-/**
- * Les motifs du geste composé : l'union de ceux des trois gestes qu'il
- * réunit. `other` exige un texte, ligne par ligne.
- * 🔴 Valeurs écrites en base (CHECK de la proposition, de la trace, de la
- * correction et du lien du complément).
- */
-export const DELIVERED_REVIEW_REASON_CODES = [
-  "shortfall_not_declared",
-  "substitution_not_declared",
-  "surplus_not_declared",
-  "other",
-] as const;
-export type DeliveredReviewReasonCode = (typeof DELIVERED_REVIEW_REASON_CODES)[number];
-
-/** Les libellés des motifs : la trace, la correction, le lien et la cloche les écrivent. */
-export const DELIVERED_REVIEW_REASON_LABELS: Readonly<Record<DeliveredReviewReasonCode, string>> = {
-  shortfall_not_declared: "Manque non déclaré au départ",
-  substitution_not_declared: "Article remplacé non saisi",
-  surplus_not_declared: "Article en plus non saisi",
-  other: "Autre",
-};
 
 /**
  * Le motif propre d'une ligne. Absent ou `null`, la ligne porte le motif commun de la
@@ -84,14 +69,25 @@ export type DeliveredReviewPricing = (typeof DELIVERED_REVIEW_PRICINGS)[number];
  * (`originalKept: true`) : le bon le garde, et le remplaçant entre par le
  * complément au prix du remplaçant, comme un article en plus. Le remplacé se
  * dit dans l'unité de sa ligne ; le remplaçant, en pièces sauf mention.
+ *
+ * Pour un repris, l'équipe dit le livré de l'article d'origine (sa
+ * correction) : le serveur DÉDUIT les manquants, `commandé − livré`.
+ * `replacedQuantity` dit combien de ces manquants sont remplacés : absent ou
+ * `null`, tous ; dit, de 1 à tous — le reste est non livré. Pour un laissé,
+ * absent : le livré de l'article.
  */
 export const deliveredReviewReplacementSchema = z.strictObject({
   replacedSku: z.string().trim().min(1),
-  replacedQuantity: z.number().int().min(1),
+  replacedQuantity: z.number().int().min(1).nullable().default(null),
   replacementSku: z.string().trim().min(1),
   replacementQuantity: z.number().int().min(1),
   replacementSaleUnit: orderSaleUnitSchema.default("piece"),
   originalKept: z.boolean().default(false),
+  /**
+   * Le prix de CE remplacement ; `null` : celui de la revue
+   * (`replacementPricing`). « Au prix d'origine » ne vaut que pour un repris.
+   */
+  pricing: z.enum(SUBSTITUTION_PRICINGS).nullable().default(null),
   reason: deliveredReviewLineReasonSchema.nullable().default(null),
 });
 export type DeliveredReviewReplacementPayload = z.infer<typeof deliveredReviewReplacementSchema>;
@@ -113,8 +109,8 @@ export const DELIVERED_REVIEW_LINES_MAX = 50;
 
 /**
  * **Les écarts au bon remis** : le livré, les remplacements, les articles en
- * plus, et le prix des remplaçants — obligatoire dès qu'il y a un
- * remplacement, absent sinon (le domaine le juge). Au moins un écart.
+ * plus, et le prix par défaut des remplaçants — pour ceux qui n'en portent pas
+ * (le domaine le juge). Au moins un écart.
  */
 export const deliveredReviewInputSchema = z.strictObject({
   corrections: z.array(deliveredReviewCorrectionSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
@@ -181,6 +177,11 @@ export type DeliveredReviewPreviewView =
       readonly totalAfterCents: number;
       /** Une commande offerte ou interne dont le bon change : ce qu'elle vaut avant et après. */
       readonly withoutMoney?: DeliveredCorrectionValueChangeView;
+      /**
+       * Les chiffres HT de la revue — avant, après, l'écart, ligne par ligne
+       * et la synthèse. Absent d'un serveur plus ancien.
+       */
+      readonly figures?: DeliveredReviewFiguresView;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

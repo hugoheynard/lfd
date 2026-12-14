@@ -13,10 +13,6 @@ import {
   DeliveredSupplementPlacing,
   type SupplementQuote,
 } from "../../../orders/supplement/domain/ports/delivered-supplement-placing.js";
-import {
-  supplementOfferedValueOf,
-  type SupplementOutcome,
-} from "../../../orders/supplement/domain/services/supplement-outcome.js";
 import { DeliveredReviewSeenChangedError } from "../../domain/errors/delivered-review-errors.js";
 import {
   DeliveredReviewDesk,
@@ -26,19 +22,20 @@ import {
 } from "../../domain/ports/delivered-review.desk.js";
 import {
   ensureReviewInputHolds,
+  freedOf,
   keptOf,
-  takenBackOf,
-  type DeliveredReviewRequest,
+  substitutedOf,
+  type DeliveredReviewSaid,
   type ReviewExtra,
-  type ReviewReplacement,
+  type SaidReplacement,
 } from "../../domain/services/delivered-review-lines.js";
 import {
   sameDeliveredReviewSeen,
   splitsSupplements,
 } from "../../domain/services/delivered-review-outcome.js";
 import { ensureDistinctReplacements, pairsOf } from "../../domain/services/substitution-lines.js";
-import { withoutMoneyValueChangeOf } from "../../domain/services/without-money-value.js";
 import { DeliveredCorrectionWriting } from "./delivered-correction-writing.js";
+import { previewOf } from "./delivered-review-preview.js";
 import {
   DeliveredReviewJudge,
   type JudgedReview,
@@ -94,7 +91,7 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
     super();
   }
 
-  async preview(orderId: string, review: DeliveredReviewRequest): Promise<DeliveredReviewPreview> {
+  async preview(orderId: string, review: DeliveredReviewSaid): Promise<DeliveredReviewPreview> {
     const order = await this.orders.progressOf(orderId);
     if (order === null) {
       throw new OrderNotFoundError(orderId);
@@ -176,7 +173,7 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
             ? undefined
             : {
                 pairs: pairsOf(outcome.replaced, {
-                  lines: takenBackOf(request.review.replacements),
+                  lines: substitutedOf(judged.review),
                 }),
                 correctionId: recorded.id,
                 ceilingCents: outcome.ceilingCents,
@@ -202,7 +199,7 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
   private async preparedOf(
     reference: string,
     orderId: string,
-    review: DeliveredReviewRequest,
+    review: DeliveredReviewSaid,
     staffUserId: string,
   ): Promise<ReviewSupplements> {
     ensureReviewInputHolds(reference, review);
@@ -221,11 +218,12 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
    * Les remplaçants puis les articles en plus, tarifés hors verrou au jour de
    * la passation de la commande — dans un complément, ou deux quand les
    * remplaçants repris sont ramenés au prix d'origine (`splitsSupplements`) :
-   * le second porte alors les remplaçants laissés et les articles en plus.
+   * le second porte alors les repris au prix du remplaçant, les remplaçants
+   * laissés et les articles en plus.
    */
   private async quotesOf(
     orderId: string,
-    review: DeliveredReviewRequest,
+    review: DeliveredReviewSaid,
     staffUserId: string,
   ): Promise<ReviewQuotes> {
     // Avant la cotation : deux lignes du même remplaçant ne se tarifent pas en une.
@@ -234,14 +232,18 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
       order?.orderNumber ?? orderId,
       review.replacements.map((line) => line.replacement.sku),
     );
-    const replacementOf = ({ replacement }: ReviewReplacement) => replacement;
+    const replacementOf = ({ replacement }: SaidReplacement) => replacement;
     const split = splitsSupplements(review);
     // Au prix d'origine, le remplaçant d'un article laissé se tarifie comme un
     // article en plus : la remise de plafond ne le ramène pas.
     const main = split
-      ? takenBackOf(review.replacements).map(replacementOf)
+      ? substitutedOf(review).map(replacementOf)
       : [...review.replacements.map(replacementOf), ...review.extras];
-    const extras = [...keptOf(review.replacements).map(replacementOf), ...review.extras];
+    const extras = [
+      ...freedOf(review).map(replacementOf),
+      ...keptOf(review.replacements).map(replacementOf),
+      ...review.extras,
+    ];
     return {
       main: await this.quoteOf(orderId, main, staffUserId),
       extras: split ? await this.quoteOf(orderId, extras, staffUserId) : null,
@@ -276,39 +278,5 @@ function placingOf(request: DeliveredReviewDeskRequest) {
     proposalId: request.proposalId,
     reasonCode: request.reasonCode,
     reason: request.reason,
-  };
-}
-
-function offeredValueOf(supplement: SupplementOutcome | null): number {
-  return supplement === null ? 0 : (supplementOfferedValueOf(supplement)?.valueCents ?? 0);
-}
-
-/** L'aperçu, tel que le guichet le rend. */
-function previewOf(judged: JudgedReview, prepared: ReviewSupplements): DeliveredReviewPreview {
-  const { outcome, correction } = judged;
-  return {
-    kind: "possible",
-    seen: outcome.seen,
-    noteNumber: judged.noteNumber,
-    correctionLines: outcome.correction?.lines ?? [],
-    receivedOn: judged.receivedOn,
-    pricedAsOf: (prepared.main ?? prepared.extras)?.pricedAsOf ?? null,
-    pricedToday: prepared.main?.pricedToday === true || prepared.extras?.pricedToday === true,
-    supplementLines: [
-      ...(outcome.supplement?.lines ?? []),
-      ...(outcome.extrasSupplement?.lines ?? []),
-    ],
-    discountCents:
-      (outcome.supplement?.discountCents ?? 0) + (outcome.extrasSupplement?.discountCents ?? 0),
-    totalBeforeCents: outcome.totalBeforeCents,
-    totalAfterCents: outcome.totalAfterCents,
-    withoutMoney:
-      correction === null || outcome.correction === null
-        ? null
-        : withoutMoneyValueChangeOf(
-            correction.regime,
-            outcome.correction,
-            offeredValueOf(outcome.supplement) + offeredValueOf(outcome.extrasSupplement),
-          ),
   };
 }

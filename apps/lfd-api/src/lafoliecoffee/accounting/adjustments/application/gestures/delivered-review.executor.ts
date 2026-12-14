@@ -9,7 +9,7 @@ import { Injectable } from "@nestjs/common";
 import type { z } from "zod";
 
 import { DeliveredReviewDesk } from "../../../../delivery-notes/domain/ports/delivered-review.desk.js";
-import type { DeliveredReviewRequest } from "../../../../delivery-notes/domain/services/delivered-review-lines.js";
+import type { DeliveredReviewSaid } from "../../../../delivery-notes/domain/services/delivered-review-lines.js";
 import type { DeliveredReviewSeen } from "../../../../delivery-notes/domain/services/delivered-review-outcome.js";
 import type { GestureResult } from "../../domain/entities/adjustment-proposal.js";
 import {
@@ -62,14 +62,19 @@ export class DeliveredReviewExecutor extends AdjustmentGestureExecutor<
    */
   /** Les remplacements laissés au client, que le fait de la validation nomme. */
   override keptOriginalsOf(payload: DeliveredReviewPayload): readonly KeptOriginal[] {
-    return payload.replacements
-      .filter((line) => line.originalKept)
-      .map((line) => ({
-        replacedSku: line.replacedSku,
-        replacedQuantity: line.replacedQuantity,
-        replacementSku: line.replacementSku,
-        replacementQuantity: line.replacementQuantity,
-      }));
+    // Un laissé sans quantité est refusé par le guichet avant toute proposition.
+    return payload.replacements.flatMap((line) =>
+      !line.originalKept || line.replacedQuantity === null
+        ? []
+        : [
+            {
+              replacedSku: line.replacedSku,
+              replacedQuantity: line.replacedQuantity,
+              replacementSku: line.replacementSku,
+              replacementQuantity: line.replacementQuantity,
+            },
+          ],
+    );
   }
 
   override lineReasonsOf(payload: DeliveredReviewPayload): readonly LineReason[] {
@@ -146,12 +151,13 @@ function lineReasonOf(
 }
 
 /** La saisie, telle que les bons de livraison la lisent : sans ses motifs. */
-export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewRequest {
+export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewSaid {
   return {
     corrections: payload.corrections.map(({ sku, delivered }) => ({ sku, delivered })),
     replacements: payload.replacements.map((line) => ({
       replaced: { sku: line.replacedSku, quantity: line.replacedQuantity },
       originalKept: line.originalKept,
+      pricing: line.pricing,
       replacement: {
         sku: line.replacementSku,
         quantity: line.replacementQuantity,

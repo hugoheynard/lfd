@@ -172,8 +172,8 @@ model DeliveryNoteCorrection {
   /// `[{ sku, quantity }]`, au format de la décision de départ : chaque
   /// article de la commande, une fois. Des grammes pour un article au poids.
   departing         Json
-  /// Le motif, liste fermée : `shortfall_not_declared`, `substitution_not_declared`,
-  /// `other` (CHECK).
+  /// Le motif, liste fermée (CHECK) : ceux du livré corrigé, du remplacement
+  /// et de « Revoir le bon remis » (`DELIVERED_REVIEW_REASON_CODES`).
   reasonCode        String                  @map("reason_code")
   /// Le motif en toutes lettres — libellé, puis le texte saisi s'il y en a un.
   reason            String

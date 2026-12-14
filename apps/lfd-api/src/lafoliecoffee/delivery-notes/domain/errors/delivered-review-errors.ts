@@ -38,7 +38,15 @@ export type DeliveredReviewInputProblem =
   | { readonly kind: "corrected_twice"; readonly sku: string }
   | { readonly kind: "extra_twice"; readonly sku: string }
   | { readonly kind: "extra_on_altered"; readonly sku: string }
-  | { readonly kind: "extra_is_replacement"; readonly sku: string };
+  | { readonly kind: "extra_is_replacement"; readonly sku: string }
+  | { readonly kind: "nothing_missing"; readonly sku: string }
+  | {
+      readonly kind: "too_many_replaced";
+      readonly sku: string;
+      readonly said: number;
+      readonly missing: number;
+    }
+  | { readonly kind: "kept_quantity_missing"; readonly sku: string };
 
 function problemMessage(reference: string, problem: DeliveredReviewInputProblem): string {
   switch (problem.kind) {
@@ -60,6 +68,12 @@ function problemMessage(reference: string, problem: DeliveredReviewInputProblem)
       return `L'article ${problem.sku} est à la fois corrigé (ou remplacé) et en plus dans la revue de la commande ${reference} : dites son livré réel sur sa ligne plutôt qu'un article en plus.`;
     case "extra_is_replacement":
       return `L'article ${problem.sku} est à la fois un remplaçant et un article en plus dans la revue de la commande ${reference} : additionnez les quantités sur la ligne du remplaçant.`;
+    case "nothing_missing":
+      return `Indiquez combien de ${problem.sku} sont partis : au moins un manque pour qu'il y ait remplacement (commande ${reference}).`;
+    case "too_many_replaced":
+      return `${String(problem.missing)} ${problem.sku} manquent (commande ${reference}) : on ne peut en remplacer que ${String(problem.missing)} au plus, pas ${String(problem.said)}. Le reste des manquants est simplement non livré.`;
+    case "kept_quantity_missing":
+      return `L'article d'origine ${problem.sku} est dit laissé au client, mais aucun n'est parti (commande ${reference}) : indiquez combien sont partis, ou reprenez l'article au lieu de le laisser.`;
   }
 }
 
@@ -86,6 +100,20 @@ export class DeliveredReviewCompositionError extends TechnicalError {
     super(
       "delivery_notes.delivered_review.composition",
       `La revue du bon de la commande ${reference} porte des remplacements sans bon corrigé ou sans complément : rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
+    );
+  }
+}
+
+/**
+ * Un remplaçant ou un article en plus que le complément composé ne porte pas :
+ * l'aperçu ne chiffre pas une ligne qu'il ne trouve pas, plutôt que de lui
+ * inventer un prix.
+ */
+export class DeliveredReviewUnpricedLineError extends TechnicalError {
+  constructor(reference: string, sku: string) {
+    super(
+      "delivery_notes.delivered_review.unpriced_line",
+      `L'aperçu de la revue du bon de la commande ${reference} ne trouve pas le prix de l'article ${sku} dans le complément : rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
     );
   }
 }

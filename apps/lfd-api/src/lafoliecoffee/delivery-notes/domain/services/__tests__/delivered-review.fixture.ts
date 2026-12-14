@@ -8,6 +8,7 @@ import { DeliveryNote, type DeliveryNoteSource } from "../../entities/delivery-n
 import type { DeliveryNoteSourceLine } from "../../value-objects/delivery-note-line.js";
 import { deliveredCorrectionOutcomeOf } from "../delivered-correction-outcome.js";
 import {
+  ceilingBaselineOf,
   ensureReviewInputHolds,
   reviewDepartingOf,
   type DeliveredReviewRequest,
@@ -80,6 +81,7 @@ export function request(overrides: Partial<DeliveredReviewRequest> = {}): Delive
       {
         replaced: { sku: "CRO", quantity: 10 },
         originalKept: false,
+        pricing: null,
         replacement: { sku: REPLACEMENT_SKU, quantity: 10, saleUnit: "piece" },
       },
     ],
@@ -102,10 +104,11 @@ export function review(
     departing: departing ?? [],
     adjustments: RULES,
   });
+  const { baseline, substituted } = ceilingBaselineOf(input, corrected, departing, lines);
   const correctedSource =
-    corrected === null
+    baseline === null
       ? null
-      : departingSourceOf(order, { departing: corrected, adjustments: RULES });
+      : departingSourceOf(order, { departing: baseline, adjustments: RULES });
   return deliveredReviewOutcomeOf({
     reference: order.orderNumber,
     billableBeforeCents: correction.billableBeforeCents,
@@ -114,7 +117,7 @@ export function review(
       correctedSource === null
         ? note.toState()
         : { lines: correctedSource.lines, terms: correctedSource.terms, plannedAt: PLANNED_AT },
-    lines,
+    lines: substituted,
     supplement: { origin: SUPPLEMENT_ORIGIN, draft: supplementDraft(supplementLines) },
     extrasSupplement:
       extrasLines.length === 0

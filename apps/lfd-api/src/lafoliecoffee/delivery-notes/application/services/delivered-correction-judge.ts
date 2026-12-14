@@ -136,10 +136,7 @@ export class DeliveredCorrectionJudge {
     departing: readonly DepartingQuantity[],
   ): Promise<JudgedCorrection> {
     const quantities = deliveredQuantitiesOf(order, departing);
-    const adjustments = (await this.adjustments.adjustmentsFor([order.orderId])).get(order.orderId);
-    if (adjustments === undefined) {
-      throw new CorrectionOrderUnreadableError(order.orderId);
-    }
+    const adjustments = await this.adjustmentsOf(order);
     const regime = (await this.subjectOf(order)).settlementRegime;
     const outcome = deliveredCorrectionOutcomeOf(
       order,
@@ -148,6 +145,20 @@ export class DeliveredCorrectionJudge {
       isOfferRegime(regime),
     );
     return { order, note, departing: quantities, outcome, adjustments, regime };
+  }
+
+  /**
+   * Les règles d'argent figées de la commande — ses remises de panier, que la
+   * facture lit avec le bon.
+   *
+   * @throws {CorrectionOrderUnreadableError} la commande ne se relit pas.
+   */
+  async adjustmentsOf(order: DeliveryNoteOrderProgress): Promise<FrozenOrderAdjustments> {
+    const adjustments = (await this.adjustments.adjustmentsFor([order.orderId])).get(order.orderId);
+    if (adjustments === undefined) {
+      throw new CorrectionOrderUnreadableError(order.orderId);
+    }
+    return adjustments;
   }
 
   /** Remise, en un seul envoi, et son bon remis porte le jour de réception de la commande. */

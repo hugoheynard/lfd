@@ -10,7 +10,8 @@ import type {
   DeliveredReviewDeskRequest,
   DeliveredReviewPreview,
 } from "../../../domain/ports/delivered-review.desk.js";
-import type { DeliveredReviewRequest } from "../../../domain/services/delivered-review-lines.js";
+import type { DeliveredReviewSaid } from "../../../domain/services/delivered-review-lines.js";
+import { DeliveryNote } from "../../../domain/entities/delivery-note.js";
 import { AUTHOR } from "../../__tests__/delivered-correction-doubles.js";
 import { deliveredReviewScene } from "../../__tests__/delivered-review-doubles.js";
 
@@ -25,13 +26,14 @@ import { deliveredReviewScene } from "../../__tests__/delivered-review-doubles.j
 type Scene = Awaited<ReturnType<typeof deliveredReviewScene>>;
 type Possible = Extract<DeliveredReviewPreview, { kind: "possible" }>;
 
-/** 10 croissants : 8 partis, 2 de ceux-là remplacés par 2 pains, et 3 brioches en plus. */
-const FULL: DeliveredReviewRequest = {
+/** 10 croissants : 8 partis, les 2 manquants (déduits) remplacés par 2 pains, et 3 brioches en plus. */
+const FULL: DeliveredReviewSaid = {
   corrections: [{ sku: "CRO", delivered: 8 }],
   replacements: [
     {
-      replaced: { sku: "CRO", quantity: 2 },
+      replaced: { sku: "CRO", quantity: null },
       originalKept: false,
+      pricing: null,
       replacement: { sku: "PAI-CAMPAGNE", quantity: 2, saleUnit: "piece" },
     },
   ],
@@ -40,12 +42,13 @@ const FULL: DeliveredReviewRequest = {
 };
 
 /** 2 croissants abîmés laissés au client, 2 pains donnés à la place. */
-const KEPT_ONLY: DeliveredReviewRequest = {
+const KEPT_ONLY: DeliveredReviewSaid = {
   corrections: [],
   replacements: [
     {
       replaced: { sku: "CRO", quantity: 2 },
       originalKept: true,
+      pricing: null,
       replacement: { sku: "PAI-CAMPAGNE", quantity: 2, saleUnit: "piece" },
     },
   ],
@@ -53,14 +56,14 @@ const KEPT_ONLY: DeliveredReviewRequest = {
   replacementPricing: "replacement",
 };
 
-const EXTRAS_ONLY: DeliveredReviewRequest = {
+const EXTRAS_ONLY: DeliveredReviewSaid = {
   corrections: [],
   replacements: [],
   extras: [{ sku: "BRI", quantity: 3, saleUnit: "piece" }],
   replacementPricing: null,
 };
 
-async function possible(scene: Scene, review: DeliveredReviewRequest): Promise<Possible> {
+async function possible(scene: Scene, review: DeliveredReviewSaid): Promise<Possible> {
   const preview = await scene.review.preview("ord_1", review);
   if (preview.kind !== "possible") {
     throw new TypeError(`aperçu refusé : ${preview.message}`);
@@ -68,7 +71,7 @@ async function possible(scene: Scene, review: DeliveredReviewRequest): Promise<P
   return preview;
 }
 
-function requestOf(review: DeliveredReviewRequest, preview: Possible): DeliveredReviewDeskRequest {
+function requestOf(review: DeliveredReviewSaid, preview: Possible): DeliveredReviewDeskRequest {
   return {
     orderId: "ord_1",
     review,
@@ -112,9 +115,9 @@ describe("DeliveredReviewDesk — un geste, une unité", () => {
       "PAI-CAMPAGNE",
       "BRI",
     ]);
-    // Le bon garde 6 croissants : 8 partis, dont 2 remplacés.
+    // Le bon garde les 8 croissants partis ; les 2 manquants sont remplacés.
     const live = [...scene.corrections.rows.values()].find((row) => row.replacedAt === null);
-    expect(live?.departing).toEqual([{ sku: "CRO", quantity: 6 }]);
+    expect(live?.departing).toEqual([{ sku: "CRO", quantity: 8 }]);
     expect(placed?.substitution?.correctionId).toBe(live?.id);
   });
 
@@ -133,6 +136,85 @@ describe("DeliveredReviewDesk — un geste, une unité", () => {
       ["BRI"],
     ]);
     expect(preview.seen.extrasSupplement).not.toBeNull();
+  });
+
+  it("l'aperçu chiffre en HT : le bon par la facture, les compléments à leur HT, chaque ligne à son prix", async () => {
+    const scene = await deliveredReviewScene();
+    const preview = await possible(scene, FULL);
+
+    const { figures } = preview;
+    if (figures === null) {
+      throw new TypeError("aperçu sans chiffres HT");
+    }
+    const supplementsHt =
+      (preview.seen.supplement?.totalHtCents ?? 0) +
+      (preview.seen.extrasSupplement?.totalHtCents ?? 0);
+    const carried = [...figures.lines, ...figures.extras].reduce(
+      (sum, line) => sum + line.effectCents,
+      0,
+    );
+    expect(figures.diffCents).toBe(figures.afterCents - figures.beforeCents);
+    expect(figures.diffCents).toBe(carried + figures.remainderCents);
+    expect(figures.afterCents).toBeGreaterThan(supplementsHt);
+    expect(figures.lines.map((line) => [line.sku, line.ledger.map((entry) => entry.kind)])).toEqual(
+      [["CRO", ["not_invoiced", "replacement"]]],
+    );
+    expect(figures.changes.map((change) => change.kind)).toEqual(["replacement", "extra"]);
+    expect(figures.lines[0]).toMatchObject({
+      orderedQuantity: 10,
+      deliveredQuantity: 8,
+      missingQuantity: 2,
+      replacedQuantity: 2,
+      unreplacedQuantity: 0,
+    });
+    expect(figures.changes[0]).toMatchObject({
+      kind: "replacement",
+      orderedQuantity: 10,
+      deliveredQuantity: 8,
+      missingQuantity: 2,
+      replacedQuantity: 2,
+      unreplacedQuantity: 0,
+      amountCents: figures.lines[0]?.effectCents,
+    });
+    expect(figures.lines[0]?.replacement).toMatchObject({
+      sku: "PAI-CAMPAGNE",
+      missingQuantity: 2,
+    });
+  });
+
+  /**
+   * Régression : le livré ET une quantité remplacée saisis tous deux (ORD-656,
+   * « Parti 9 » puis « manquants 9 ») retiraient l'article deux fois.
+   */
+  it("ne retire jamais un article deux fois : plus de remplacés que de manquants est refusé", async () => {
+    const scene = await deliveredReviewScene();
+    const [replacement] = FULL.replacements;
+    if (replacement === undefined) {
+      throw new TypeError("remplacement absent");
+    }
+    const twice = {
+      ...FULL,
+      replacements: [{ ...replacement, replaced: { sku: "CRO", quantity: 8 } }],
+    };
+
+    await expect(scene.review.preview("ord_1", twice)).rejects.toMatchObject({
+      code: "delivery_notes.delivered_review.too_many_replaced",
+    });
+  });
+
+  /** Régression : l'aperçu d'un bon sans en-tête (d'avant E4a) était refusé par les chiffres HT. */
+  it("un bon sans en-tête s'aperçoit comme avant, sans chiffres HT", async () => {
+    const scene = await deliveredReviewScene();
+    const [note] = await scene.notes.loadForOrders(["ord_1"]);
+    if (note === undefined) {
+      throw new TypeError("bon absent de la scène");
+    }
+    await scene.notes.save(DeliveryNote.rehydrate({ ...note.toState(), terms: null }));
+
+    const preview = await possible(scene, EXTRAS_ONLY);
+
+    expect(preview.figures).toBeNull();
+    expect(preview.supplementLines.map((line) => line.sku)).toEqual(["BRI"]);
   });
 
   it("des articles en plus seuls : aucun bon corrigé, un complément sans remplacement", async () => {

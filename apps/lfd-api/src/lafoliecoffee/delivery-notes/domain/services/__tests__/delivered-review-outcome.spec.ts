@@ -17,6 +17,7 @@ import {
 } from "../delivered-review-outcome.js";
 import { ensureBaseUnlocked } from "../original-price-lock.js";
 import {
+  CROISSANTS,
   handedOverNote,
   ORDER,
   REPLACEMENT_SKU,
@@ -88,6 +89,85 @@ describe("l'ordre du calcul — la correction d'abord, le remplacement mesuré s
       (outcome.correction?.billableAfterCents ?? 0) +
         (outcome.seen.supplement?.totalCents ?? 0) +
         (outcome.seen.extrasSupplement?.totalCents ?? 0),
+    );
+  });
+
+  it("🔴 un prix par remplacement, au centime : la cible ne vise que le repris au prix d'origine", () => {
+    // 40 croissants à 1,30 € et 20 pains au chocolat à 1,50 €, HT.
+    const chocolatines = {
+      ...CROISSANTS,
+      sku: "PAC",
+      productName: "Pain au chocolat",
+      unitPriceMillicents: 150_000,
+      quantity: 20,
+      lineTotalCents: 3_000,
+    };
+    const order = {
+      ...ORDER,
+      lines: [CROISSANTS, chocolatines],
+      terms: {
+        ...ORDER.terms,
+        subtotalCents: 8_200,
+        vatShares: [{ rate: 5.5, amountCents: 451 }],
+        vatCents: 451,
+        totalCents: 8_651,
+      },
+    };
+    const brioches = { ...bread(5, 90), sku: "BRI", productName: "Brioche" };
+    const input = request({
+      corrections: [],
+      replacements: [
+        {
+          replaced: { sku: "CRO", quantity: 10 },
+          originalKept: false,
+          pricing: "as_ordered",
+          replacement: { sku: REPLACEMENT_SKU, quantity: 10, saleUnit: "piece" },
+        },
+        {
+          replaced: { sku: "PAC", quantity: 5 },
+          originalKept: false,
+          pricing: "replacement",
+          replacement: { sku: "BRI", quantity: 5, saleUnit: "piece" },
+        },
+      ],
+      replacementPricing: null,
+    });
+
+    expect(splitsSupplements(input)).toBe(true);
+    const outcome = review(input, [bread(10, 145)], [brioches], order);
+
+    // Les 10 pains de campagne ramenés aux 10 croissants : 13,00 € HT, la remise 1,50 €.
+    expect(outcome.seen.supplement?.totalHtCents).toBe(1_300);
+    expect(outcome.ceilingCents).toBe(150);
+    expect(outcome.replaced.map((article) => article.sku)).toEqual(["CRO"]);
+    // Les 5 brioches à leur prix, à part : 4,50 € HT, rien de ramené.
+    expect(outcome.seen.extrasSupplement?.totalHtCents).toBe(450);
+    expect(outcome.extrasSupplement?.discountCents).toBe(0);
+    // Le bon perd les deux repris : 30 × 1,30 + 15 × 1,50 = 61,50 € HT ; le tout, 79,00 €.
+    expect(outcome.correction?.source.terms.subtotalCents).toBe(6_150);
+    expect(
+      (outcome.correction?.source.terms.subtotalCents ?? 0) +
+        (outcome.seen.supplement?.totalHtCents ?? 0) +
+        (outcome.seen.extrasSupplement?.totalHtCents ?? 0),
+    ).toBe(7_900);
+  });
+
+  it("un prix par remplacement : « au prix d'origine » sur un article laissé au client est refusé", () => {
+    const input = request({
+      corrections: [],
+      replacements: [
+        {
+          replaced: { sku: "CRO", quantity: 2 },
+          originalKept: true,
+          pricing: "as_ordered",
+          replacement: { sku: REPLACEMENT_SKU, quantity: 2, saleUnit: "piece" },
+        },
+      ],
+      replacementPricing: null,
+    });
+
+    expect(() => ensureReviewInputHolds(ORDER.orderNumber, input)).toThrow(
+      DeliveredReviewInputInvalidError,
     );
   });
 

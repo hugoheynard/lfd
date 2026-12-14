@@ -51,6 +51,8 @@ export const deliveredReviewDraftReplacementSchema = z.strictObject({
   replacementSaleUnit: orderSaleUnitSchema.optional(),
   /** L'article d'origine laissé au client ; absent : repris (un brouillon écrit avant ce choix). */
   originalKept: z.boolean().optional(),
+  /** Le prix de CE remplacement ; absent : celui de la revue (`replacementPricing`). */
+  pricing: z.enum(SUBSTITUTION_PRICINGS).optional(),
   reason: deliveredReviewDraftReasonSchema.optional(),
 });
 

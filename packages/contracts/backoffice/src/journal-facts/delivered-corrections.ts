@@ -34,7 +34,7 @@ export const DELIVERED_CORRECTION_FACTS = {
       reasonCode: z.enum([
         ...DELIVERED_CORRECTION_REASON_CODES,
         ...SUBSTITUTION_REASON_CODES,
-        // « Revoir le bon remis » écrit son motif commun, l'un des quatre.
+        // « Revoir le bon remis » écrit son motif commun, l’un des siens.
         ...DELIVERED_REVIEW_REASON_CODES,
       ]),
       reason: z.string().min(1),

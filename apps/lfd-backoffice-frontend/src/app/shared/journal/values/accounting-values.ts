@@ -215,10 +215,16 @@ export const SELF_APPROVAL_GROUND = domain('motif d’une validation par son aut
 /**
  * Pourquoi l'écart n'a pas été saisi au départ — le motif d'un livré corrigé
  * (`order.delivered_corrected`), d'un complément (`order.supplement_recorded`)
- * et d'une ligne d'une revue du bon remis : la revue écrit les quatre partout.
+ * et d'une ligne d'une revue du bon remis : la revue écrit les siens partout,
+ * motifs de qualité, de production et de préparation compris.
  */
 export const DELIVERED_ADJUSTMENT_REASON = domain('motif d’un rattrapage du livré', {
+  quality_rejected_before_departure: 'Qualité non conforme, retiré avant départ',
+  quality_refused_at_delivery: 'Refusé par le client à la livraison (qualité)',
+  damaged_in_transit: 'Abîmé pendant le transport',
+  incomplete_batch: 'Fournée incomplète',
   shortfall_not_declared: 'Manque non déclaré au départ',
+  preparation_error: 'Erreur de préparation',
   substitution_not_declared: 'Article remplacé non saisi',
   surplus_not_declared: 'Article en plus non saisi',
   other: 'Autre',

@@ -178,11 +178,13 @@ function documentOf(review: DeliveredReviewInputPayload): GestureDocument {
     })),
     replacements: review.replacements.map((line) => ({
       replacedSku: line.replacedSku,
+      // `null` : les manquants se déduisent du livré, au jugement.
       replacedQuantity: line.replacedQuantity,
       replacementSku: line.replacementSku,
       replacementQuantity: line.replacementQuantity,
       replacementSaleUnit: line.replacementSaleUnit,
       originalKept: line.originalKept,
+      pricing: line.pricing,
       ...reasonOf(line.reason),
     })),
     extras: review.extras.map((line) => ({

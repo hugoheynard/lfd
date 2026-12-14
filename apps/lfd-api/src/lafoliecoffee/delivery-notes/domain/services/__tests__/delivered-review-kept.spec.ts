@@ -29,6 +29,7 @@ import {
 const KEPT: ReviewReplacement = {
   replaced: { sku: "CRO", quantity: 2 },
   originalKept: true,
+  pricing: null,
   replacement: { sku: "BRI", quantity: 2, saleUnit: "piece" },
 };
 
@@ -146,6 +147,7 @@ describe("laissé et repris au prix d'origine, dans une même revue", () => {
       {
         replaced: { sku: "CHO", quantity: 10 },
         originalKept: false,
+        pricing: null,
         replacement: { sku: REPLACEMENT_SKU, quantity: 10, saleUnit: "piece" },
       },
       KEPT,

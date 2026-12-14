@@ -1,6 +1,7 @@
 import type { SupplementLine } from "../../../orders/supplement/domain/services/supplement-outcome.js";
 import type { DeliveredCorrectionLine } from "../services/delivered-correction-outcome.js";
-import type { DeliveredReviewRequest } from "../services/delivered-review-lines.js";
+import type { DeliveredReviewFigures } from "../services/delivered-review-figures.js";
+import type { DeliveredReviewSaid } from "../services/delivered-review-lines.js";
 import type { DeliveredReviewSeen } from "../services/delivered-review-outcome.js";
 import type { WithoutMoneyValueChange } from "../services/without-money-value.js";
 
@@ -24,6 +25,11 @@ export type DeliveredReviewPreview =
       readonly totalAfterCents: number;
       /** Une commande offerte ou interne dont le bon change ; `null` sinon. */
       readonly withoutMoney: WithoutMoneyValueChange | null;
+      /**
+       * Les chiffres HT : avant, après, l'écart, et ce que chaque ligne y fait ;
+       * `null` : un bon sans en-tête, que la facture ne lit pas.
+       */
+      readonly figures: DeliveredReviewFigures | null;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 
@@ -39,7 +45,7 @@ export interface DeliveredReviewIntent {
 /** Ce que l'appelant demande — `seen` tiré de l'aperçu qu'il a montré. */
 export interface DeliveredReviewDeskRequest {
   readonly orderId: string;
-  readonly review: DeliveredReviewRequest;
+  readonly review: DeliveredReviewSaid;
   /** Le code du motif commun, dans la liste du geste. */
   readonly reasonCode: string;
   /** Le motif commun en toutes lettres : la correction et le lien l'écrivent. */
@@ -79,10 +85,7 @@ export abstract class DeliveredReviewDesk {
    * @throws {DeliveredReviewInputInvalidError} la saisie se contredit.
    * @throws les refus de la porte du prix sur la saisie d'un article.
    */
-  abstract preview(
-    orderId: string,
-    review: DeliveredReviewRequest,
-  ): Promise<DeliveredReviewPreview>;
+  abstract preview(orderId: string, review: DeliveredReviewSaid): Promise<DeliveredReviewPreview>;
 
   /**
    * Revoit le bon, ou refuse sans rien écrire. Scellé par l'intention : un

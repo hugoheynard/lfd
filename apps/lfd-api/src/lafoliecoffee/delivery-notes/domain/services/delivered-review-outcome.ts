@@ -1,4 +1,4 @@
-import type { DeliveredReviewPricing, SubstitutionPricing } from "@lfd/contracts";
+import type { SubstitutionPricing } from "@lfd/contracts";
 
 import type { FrozenBasketDiscount } from "../../../orders/domain/services/frozen-basket-discounts.js";
 import {
@@ -17,7 +17,7 @@ import {
   type DeliveredCorrectionOutcome,
   type DeliveredCorrectionSeen,
 } from "./delivered-correction-outcome.js";
-import { keptOf, takenBackOf, type ReviewReplacement } from "./delivered-review-lines.js";
+import { ceiledOf, freedOf, keptOf, type DeliveredReviewSaid } from "./delivered-review-lines.js";
 import type { ReplacedArticle, SubstitutedLine } from "./substitution-lines.js";
 import { substitutionOutcomeOf, type SubstitutionSupplement } from "./substitution-outcome.js";
 
@@ -41,19 +41,17 @@ export interface DeliveredReviewSeen {
 /**
  * Vrai : la revue écrit DEUX compléments. Au prix d'origine, la remise de
  * plafond se pose sur tout son complément : des articles en plus — ou les
- * remplaçants d'articles laissés au client, qui se tarifent comme eux — y
- * seraient ramenés avec les remplaçants repris. Ils partent donc dans un
- * complément à eux, tarifé comme tout article en plus.
+ * remplaçants d'articles laissés au client, ou de repris au prix du
+ * remplaçant, qui se tarifent comme eux — y seraient ramenés avec les
+ * remplaçants au prix d'origine. Ils partent donc dans un complément à eux,
+ * tarifé comme tout article en plus.
  */
-export function splitsSupplements(request: {
-  readonly replacements: readonly Pick<ReviewReplacement, "originalKept">[];
-  readonly extras: readonly unknown[];
-  readonly replacementPricing: DeliveredReviewPricing | null;
-}): boolean {
+export function splitsSupplements(
+  request: Pick<DeliveredReviewSaid, "replacements" | "replacementPricing" | "extras">,
+): boolean {
   return (
-    request.replacementPricing === "as_ordered" &&
-    takenBackOf(request.replacements).length > 0 &&
-    request.extras.length + keptOf(request.replacements).length > 0
+    ceiledOf(request).length > 0 &&
+    request.extras.length + keptOf(request.replacements).length + freedOf(request).length > 0
   );
 }
 
