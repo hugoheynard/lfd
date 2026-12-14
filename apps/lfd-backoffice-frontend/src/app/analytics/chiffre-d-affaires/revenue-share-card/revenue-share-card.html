@@ -1,17 +1,22 @@
 <fold-card>
   <fold-element-title variant="title" [title]="title()" />
-  <fold-data-table
-    narrowLayout="cards"
-    [caption]="title()"
-    [columns]="columns"
-    [rows]="rows()"
-    [rowKey]="rowKey"
-    [empty]="empty"
-  >
-    <ng-template foldCell="label" let-row>{{ row.label }}</ng-template>
-    <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
-    <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
-    <ng-template foldCell="percent" let-row>{{ row.percent }}</ng-template>
-    <ng-template foldCell="delta" let-row>{{ row.delta.label }}</ng-template>
-  </fold-data-table>
+  <div class="share">
+    @if (chart(); as option) {
+      <app-chart class="ring" [option]="option" height="200px" aria-hidden="true" />
+    }
+    <fold-data-table
+      narrowLayout="cards"
+      [caption]="title()"
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+      [empty]="empty"
+    >
+      <ng-template foldCell="label" let-row>{{ row.label }}</ng-template>
+      <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
+      <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
+      <ng-template foldCell="percent" let-row>{{ row.percent }}</ng-template>
+      <ng-template foldCell="delta" let-row>{{ row.delta.label }}</ng-template>
+    </fold-data-table>
+  </div>
 </fold-card>

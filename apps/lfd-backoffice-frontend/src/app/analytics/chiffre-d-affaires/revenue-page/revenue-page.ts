@@ -16,6 +16,8 @@ import {
   FoldViewToggleComponent,
 } from 'fold-ng';
 
+import { formatCents } from '@lfd/b2b-ui/order';
+
 import { Chart } from '../../../shared/chart/chart';
 import { revenueChartOption } from '../revenue-chart';
 import { RevenueBarsCard } from '../revenue-bars-card/revenue-bars-card';
@@ -104,6 +106,7 @@ export class RevenuePage {
   });
 
   private readonly totalHtCents = computed(() => this.report()?.current.revenueHtCents ?? 0);
+  protected readonly total = computed(() => formatCents(this.totalHtCents()));
   protected readonly clientele = computed(() =>
     shareRowsOf(this.report()?.byClientele ?? [], CLIENTELE_LABELS, this.totalHtCents()),
   );

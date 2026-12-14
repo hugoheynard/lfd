@@ -1,0 +1,12 @@
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--fold-space-md);
+}
+
+@media (max-width: 40rem) {
+  .share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

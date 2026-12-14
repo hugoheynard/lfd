@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { RevenueBarsCard } from '../revenue-bars-card/revenue-bars-card';
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
 import { RevenueService } from '../revenue.service';
+import { RevenueShareCard } from '../revenue-share-card/revenue-share-card';
 import { RevenuePage } from './revenue-page';
 
 const NO_DELIVERY = {
@@ -91,6 +92,10 @@ async function render(api: FakeApi) {
   TestBed.overrideComponent(RevenuePage, {
     remove: { imports: [Chart, RevenueBarsCard] },
     add: { imports: [ChartStub, BarsStub] },
+  });
+  TestBed.overrideComponent(RevenueShareCard, {
+    remove: { imports: [Chart] },
+    add: { imports: [ChartStub] },
   });
   const fixture = TestBed.createComponent(RevenuePage);
   await fixture.whenStable();

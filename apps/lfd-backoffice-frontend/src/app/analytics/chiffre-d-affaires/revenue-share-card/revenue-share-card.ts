@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
   FoldCardComponent,
   FoldDataTableCellDirective,
@@ -7,23 +7,31 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { Chart } from '../../../shared/chart/chart';
 import type { ShareRow } from '../revenue-format';
+import { revenueShareChartOption } from '../revenue-share-chart';
 
-/** **Une ventilation du CA** : une ligne par part, et son évolution. */
+/** **Une ventilation du CA** : l'anneau des parts, et le tableau qui le chiffre. */
 @Component({
   selector: 'app-revenue-share-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Chart,
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldElementTitleComponent,
   ],
   templateUrl: './revenue-share-card.html',
+  styleUrl: './revenue-share-card.scss',
 })
 export class RevenueShareCard {
   readonly title = input.required<string>();
   readonly rows = input.required<readonly ShareRow[]>();
+  /** Le CA HT total de la période, formaté : le centre de l'anneau. */
+  readonly total = input.required<string>();
+
+  protected readonly chart = computed(() => revenueShareChartOption(this.rows(), this.total()));
 
   protected readonly columns: readonly FoldTableColumn<ShareRow>[] = [
     { key: 'label', label: 'Part' },

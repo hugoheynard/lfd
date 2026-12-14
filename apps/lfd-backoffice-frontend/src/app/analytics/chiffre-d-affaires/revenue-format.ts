@@ -121,6 +121,8 @@ export interface ShareRow {
   readonly label: string;
   readonly orders: string;
   readonly revenue: string;
+  /** Le CA HT brut, pour l'anneau : l'angle se calcule sur le nombre, pas sur le texte. */
+  readonly revenueHtCents: number;
   readonly percent: string;
   readonly delta: Delta;
 }
@@ -136,6 +138,7 @@ export function shareRowsOf<Key extends string>(
     label: labels[share.key],
     orders: String(share.orders),
     revenue: formatCents(share.revenueHtCents),
+    revenueHtCents: share.revenueHtCents,
     percent: percentOf(share.revenueHtCents, totalHtCents),
     delta: deltaOf(share.revenueHtCents, share.previousRevenueHtCents),
   }));

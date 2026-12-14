@@ -61,8 +61,16 @@
           <app-revenue-bars-card />
 
           <div class="shares">
-            <app-revenue-share-card title="Pros et particuliers" [rows]="clientele()" />
-            <app-revenue-share-card title="Retrait ou livraison" [rows]="fulfillment()" />
+            <app-revenue-share-card
+              title="Pros et particuliers"
+              [rows]="clientele()"
+              [total]="total()"
+            />
+            <app-revenue-share-card
+              title="Retrait ou livraison"
+              [rows]="fulfillment()"
+              [total]="total()"
+            />
           </div>
 
           <app-revenue-delivery-card [fees]="view.deliveryFees" />
