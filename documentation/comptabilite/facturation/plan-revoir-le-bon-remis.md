@@ -1,0 +1,504 @@
+# Plan — revoir le bon remis en un seul panneau, et la validation à deux en réglage
+
+> 📝 **doc-first, rien n'est bâti** (2026-12-14). **Toutes les décisions sont
+> prises** (§ 5) ; reste à démontrer le rejeu du § 2.7 avant le lot B. Demandé par Hugo le
+> 2026-12-14. État de départ : [`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md)
+> (les gestes, la validation à deux, le pointage qui retient la facture),
+> vérifié dans le code le 2026-12-14.
+
+## Partie 1 — l'explication simple
+
+### Ce qui gêne aujourd'hui
+
+Un bon remis faux se corrige par **trois fenêtres** : « Corriger le livré »,
+« Un article remplacé », « Des articles en plus ». Chacune a son brouillon,
+son motif, son aperçu, et son bouton « Proposer ». Un bon qui a les trois
+écarts demande trois saisies, trois motifs, et personne ne voit jamais le
+montant final d'un coup. Puis chaque geste attend qu'une **autre** personne le
+valide — alors que le pointage, qui retient la facture, fait déjà relire le bon
+avant qu'il soit facturé.
+
+### Ce qu'on veut
+
+1. **Un seul panneau, « Revoir le bon remis »** : le bon tel qu'il est parti,
+   une ligne par article, et sur chaque ligne les gestes qui la concernent.
+2. **La validation à deux devient un réglage**, éteint par défaut : éteint, le
+   panneau **applique** la correction ; allumé, il **propose**, comme
+   aujourd'hui.
+
+### Le panneau
+
+```
+Revoir le bon remis                                   BL-2026-1184 · Café Lumière
+
+Motif commun  [Manque non déclaré au départ ▾]  Précision [Fournée ratée      ]
+
+Article                 Commandé   Livré      Écart
+Croissant au beurre        40      [−] 40 [+]   —
+Pain au chocolat           30      [−] 26 [+]  −4     motif : commun     Motif propre · Remplacer
+Pain aux noix               6           0      −6     motif : propre     Annuler
+  └ Remplacé par  [Pain aux céréales ▾]  [6]   motif [Article remplacé ▾]
+    L'article d'origine  (•) repris  ( ) laissé au client
+Baguette tradition         20      [−] 20 [+]   —                        Geste
+  └ Geste commercial  [3] articles  (•) offerts ( ) −[ ]%  ( ) −[  ] € l'un
+                      motif [Qualité ▾]                        −3,60 €
+
+Articles en plus
+  [Chausson aux pommes ▾]  [3]                         motif : commun
+  [+ Un article en plus]
+
+Facturable  412,80 € → 398,40 €       1 livré corrigé · 1 remplacement · 1 en plus
+                                       Prix des remplaçants (Au prix d'origine ▾)
+                                [Garder en brouillon]  [Appliquer la correction]
+```
+
+- **Ajuster le livré** : un − / + par ligne, jamais au-delà du commandé.
+- **Remplacer** : sur la ligne qui a manqué. La sous-ligne se déplie
+  **dessous**, en retrait : le remplaçant, sa quantité. La ligne remplacée perd
+  la quantité remplacée. « Annuler » replie la sous-ligne et rend la ligne.
+- **Repris ou laissé** : chaque remplacement dit ce qu'est devenu l'article
+  d'origine (§ « Le remplacement : repris ou laissé »).
+- **Geste** : sur une ligne livrée, un geste commercial pour un nombre
+  d'articles (§ « Le geste commercial sur une ligne »).
+- **Un article en plus** : une section à part en bas, puisqu'il n'a pas de
+  ligne d'origine.
+- **Le motif** : un motif commun en tête, repris par toute altération ;
+  chacune peut prendre un **motif propre**. La ligne altérée dit lequel elle
+  porte. Une ligne intacte ne dit rien.
+- **Un seul aperçu**, pour tout : le facturable avant et après, calculé par le
+  code de la facture, et le détail par ligne comme aujourd'hui.
+- **Le prix des remplaçants** se choisit une fois pour le geste, comme
+  aujourd'hui (au prix d'origine, ou au prix du remplaçant), obligatoire dès
+  qu'il y a un remplacement.
+- **Le bouton** dit ce qui va se passer : « Appliquer la correction » ou
+  « Proposer », selon le réglage.
+
+### Le remplacement : repris ou laissé
+
+Aujourd'hui un remplacement suppose l'article d'origine **reparti** : le bon
+le perd, le remplaçant entre par un complément. Ce n'est pas toujours vrai —
+un article abîmé peut rester chez le client, et un autre lui être donné.
+
+| L'article d'origine  | Le bon remis                                | Le prix                                                                                                          |
+| -------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **repris**           | perd l'article, le remplaçant s'ajoute      | les deux choix d'aujourd'hui : au prix d'origine, ou au prix du remplaçant                                       |
+| **laissé au client** | **garde** l'article, le remplaçant s'ajoute | le remplaçant **offert**, ou **facturé**, ou l'article d'origine **remisé** par un geste commercial (ci-dessous) |
+
+« Repris » est le défaut : c'est le geste d'aujourd'hui. « Laissé » n'est pas
+un article en plus avec un motif : la facture et la trace savent que c'est un
+remplacement, et pourquoi le client a deux articles pour un.
+
+### Le geste commercial sur une ligne
+
+**Corriger le livré**, c'est dire « il n'est pas parti » : la quantité baisse.
+**Un geste commercial**, c'est dire « il est parti, on ne le facture pas, ou
+moins » : la quantité reste, et une remise s'attache à la ligne.
+
+- **La saisie** : le nombre d'articles concernés (au plus le livré de la
+  ligne), la forme — **offerts**, **un pourcentage**, ou **un montant par
+  article** —, et un **motif obligatoire** (qualité, retard, erreur de notre
+  part, fidélité, autre avec précision).
+- **Sur le bon et la facture** : la ligne dit le geste et ses N articles
+  (« Geste commercial : 3 × Baguette tradition offertes »), au taux de TVA de
+  sa ligne ; un panneau peut donc porter des gestes à deux taux. C'est un prix
+  de ligne réduit, borné par le plancher (ci-dessous).
+- **Jamais plus que la ligne** : la remise ne dépasse pas ce que la ligne
+  facture après les remises qui la touchent déjà.
+- **Ce qui existe à côté, et qui n'est pas ça** (ouvert le 2026-12-14) :
+  - la **commande offerte**
+    ([`la-commande-offerte.md`](../../commandes/passation/la-commande-offerte.md))
+    est un ajustement tout ou rien, pas une remise : les colonnes `offered_*`
+    de `orders`, un total forcé à zéro par CHECK, et pas de facture ;
+  - l'**étage `geste` du moteur de prix** (`PRICE_STAGES`,
+    `pricing/domain/price-rule.ts`) : une règle de prix posée **avant** la
+    commande, tracée sur la ligne, et bornée par le plancher ;
+  - `order_discounts` : une remise de **document**, `kind` fermé à
+    `promotion` et `ceiling`, sans colonne de ligne.
+
+  **Aucune remise de ligne posée après la remise n'existe** : le geste
+  réutilise l'étage `geste` (ci-dessous).
+
+- **Le geste commercial suit le réglage**, comme les autres gestes du
+  panneau (décidé par Hugo le 2026-12-14).
+
+⚠️ **Le mur de la comptabilité.** Le plancher dur des limites de prix est
+« un mur qu'on ne franchit jamais » (`pricing/domain/floor-policy.ts`). Il ne
+vit que dans la résolution du prix. Un geste **offert** passe forcément
+dessous. Deux voies ; **Hugo a choisi la voie A le 2026-12-14 : le mur
+tient.**
+
+| Voie                                                    | Ce qu'elle est                                          | Le mur                                                                                             | Ce qu'elle coûte                                                                                                         |
+| ------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **A. L'étage `geste` du prix**, rejoué sur la ligne     | le prix de l'article baisse, tracé dans `priceTrace`    | **respecté** : « offert » est impossible pour un article sous limite, la remise est rabotée au mur | le prix de la ligne change après la remise : nouvelle version du bon, prix rejoué par `LoadedPricer`                     |
+| **B. Une remise de ligne neuve**, posée après la remise | une ligne de remise sous l'article, au taux de sa ligne | **franchi** : rien en aval ne relit le plancher                                                    | un modèle neuf (table ou colonne), lu par `simulateInvoiceDossier` par taux ; un `kind` neuf est une valeur irréversible |
+
+La voie B aurait franchi délibérément le mur que la comptabilité a posé. La
+voie A réutilise le mot et le mécanisme qui existent : le geste commercial
+est l'étage `geste` du prix, rejoué sur la ligne après la remise, et un
+article sous limite ne s'offre pas — le geste est raboté au mur, et l'aperçu
+le dit (« Raboté à la limite de prix : 0,95 € l'article au lieu de 0 € »).
+
+### La validation à deux, en réglage
+
+```mermaid
+flowchart TD
+  P["Revoir le bon remis"] --> R{"Validation à quatre yeux ?"}
+  R -->|éteinte| A["Appliquée tout de suite, par son auteur"]
+  R -->|allumée| W["Proposée, attend une autre personne"]
+  W --> A
+  A --> F["Le bon change, son pointage tombe"]
+  F --> PT["Le bon redevient « à pointer »"]
+  PT --> FA["La facture le reprend une fois pointé"]
+```
+
+**Pourquoi éteinte par défaut tient** : un bon corrigé perd son pointage
+(`PointageFall`), et quand « Le pointage retient la facture » est allumé, la
+facture ne part pas sans qu'une personne l'ait repointé. Le second regard
+existe déjà, au pointage.
+
+**Ce qui le rend vrai, et seulement là** :
+
+- **Le pointage doit retenir la facture.** Réglage du pointage éteint, une
+  correction appliquée partirait en facture sans que personne la relise. Les
+  deux ne peuvent donc **pas** être éteints ensemble : éteindre l'un refuse
+  tant que l'autre est éteint (§ 2.4).
+- **Une facture déjà émise reste la frontière** : la correction est refusée
+  (« déjà facturée »), comme aujourd'hui. Rien ne change ici.
+- **Celui qui a appliqué peut pointer son bon** (décidé par Hugo le
+  2026-12-14). Réglage éteint, le pointage est alors un second **geste**, pas
+  un second regard : c'est assumé. Qui veut deux personnes allume le réglage.
+
+**Tous les gestes d'argent suivent le réglage**, « Constater l'annulation »
+comprise (décidé par Hugo le 2026-12-14). Pour elle, c'est assumé en
+connaissance : elle peut rembourser une carte et prévenir le client au moment
+où elle s'applique, et une commande annulée ne passe plus par la facture —
+aucun pointage ne la relit ensuite. Réglage éteint, une seule personne annule
+et rembourse ; la trace et la cloche le disent.
+
+**Le réglage naît allumé en production.** La migration reproduit l'état
+d'aujourd'hui ; c'est Hugo qui l'éteint à l'écran, et ce geste est au
+journal. Une migration qui retirerait un contrôle en silence ferait l'inverse
+de « la déclaration est un acte ». Le défaut éteint vaut pour une base vierge
+(dev, e2e) — comme le réglage du pointage, semé allumé par sa migration.
+
+**Les propositions en attente quand on éteint** restent en attente et se
+valident comme avant. Rien ne s'applique tout seul.
+
+### Ce que ça ne change pas
+
+Les conditions des gestes (une commande au compte, remise, pas facturée…),
+leurs refus, le prix d'un article en plus et d'un remplaçant, ce que la fiche,
+les bons et la facture en disent, le brouillon partagé, la trace et la cloche.
+
+---
+
+## Partie 2 — la technique
+
+### 1. Ce qui existe (ouvert le 2026-12-14)
+
+- Trois commandes : `ProposeDeliveredCorrection`, `ProposeSubstitution`,
+  `ProposeDeliveredSupplement` (`lafoliecoffee/accounting/adjustments/application/commands/`),
+  chacune une `AdjustmentProposal` d'un `gesture` (liste fermée par CHECK),
+  avec un `payload` validé par le schéma du geste, un `seen`, **un**
+  `reasonCode` et **un** `reason`.
+- La substitution fait déjà deux choses en une : le bon remis corrigé, et un
+  complément de plusieurs lignes. Le livré corrigé est la première moitié,
+  l'article en plus la seconde.
+- `AdjustmentProposal.startExecution(approverId, canSelfApprove, at)` refuse
+  l'auteur sans `b2b_accounting_adjustments_self_approval:write`
+  (`ProposalSelfApprovalRefusedError`). `ApproveProposalHandler` exécute, fait
+  tomber le pointage (`PointageFall`), écrit la trace.
+- Une seule proposition vivante par commande.
+- Le réglage « Le pointage retient la facture » : `admin-pointage-hold.controller.ts`,
+  `get-pointage-hold.query.ts`.
+
+### 2. Les lots
+
+#### Lot A — le réglage « Validation à quatre yeux »
+
+**2.1 Le réglage.** Une table sœur de `order_pointage_hold` (celle-ci porte un
+CHECK `id = 'pointage'` : y ajouter une colonne mêlerait deux réglages),
+`adjustment_four_eyes` à une ligne, `enabled boolean NOT NULL`, `changed_at`,
+`changed_by_staff_id`. Migration additive, qui **sème la ligne à `true`** ; la
+graine des bases vierges la sème à `false`. Le changer : `b2b_accounting:write`,
+comme le réglage du pointage ; un fait au journal (`accounting_settings.four_eyes_set` (sur le modèle de `accounting_settings.pointage_hold_set`)).
+
+**2.2 Appliquer sans attendre.** Pas de second chemin d'écriture : le geste
+**propose puis valide**, dans la même requête, par son auteur. Le handler du
+geste lit le réglage et le droit (§ 2.3) **avant** d'écrire : il sait alors
+s'il propose ou s'il applique, et ne sonne **pas** la cloche « proposition
+neuve » quand il applique (`ProposalBell` n'est appelé que dans la branche qui
+propose). Il enchaîne ensuite la validation avec une intention **dérivée** de
+la sienne (`<intentKey>:apply`) : rejouer le POST de l'auteur rejoue les deux,
+sans seconde validation, et « déjà validée » sous cette même intention rend le
+même résultat. L'agrégat change de signature :
+
+```ts
+startExecution(approverId: string, selfApproval: SelfApprovalGround, at: Date)
+// SelfApprovalGround = "refused" | "granted_right" | "four_eyes_off"
+```
+
+L'agrégat refuse l'auteur seulement pour `"refused"`. La trace garde le motif
+de l'auto-validation (« validée par son auteur, validation à quatre yeux
+éteinte ») : colonne additive, nullable, sur la trace.
+
+⚠️ **La proposition, puis la validation en trois temps** : la validation
+garde sa forme d'aujourd'hui (`ApproveProposalHandler` : passer en
+`executing`, exécuter, conclure). Ses deux issues d'échec restent celles
+d'aujourd'hui (`ProposalExecutionFailures.settle`) :
+
+- une **interruption** (une panne au milieu) remet la proposition **en
+  attente** : l'écran dit « La correction est enregistrée mais pas
+  appliquée : réessayez », et « Appliquer » la revalide ;
+- un **refus du propriétaire** (le bon a changé, déjà facturée…) la clôt
+  **en échec**, rouvre le brouillon et écrit le fait au journal : l'écran
+  donne le refus tel quel, et la saisie est toujours là.
+
+**2.3 Le droit.** Réglage éteint, appliquer ne demande **que** le droit du
+geste : `b2b_accounting_adjustments:write` (et
+`b2b_accounting_adjustments_gesture:write` pour un geste commercial). Le droit
+de validation ne sert qu'à valider les propositions des autres, réglage
+allumé (décidé par Hugo le 2026-12-14). Éteindre le réglage donne donc à
+chacun qui propose aujourd'hui le pouvoir d'appliquer : c'est ce que le
+réglage veut dire. Aucune migration n'accorde de droit.
+
+**2.4 L'écran du réglage.** Sur Comptabilité › Pointage, à côté de
+l'interrupteur du pointage. **Les deux ne s'éteignent pas ensemble** :
+éteindre la validation à deux refuse tant que le pointage ne retient pas la
+facture, et éteindre le pointage refuse tant que la validation à deux est
+éteinte (`BusinessError`, la phrase : « Le pointage ne retient pas la
+facture : sans validation à deux, une correction partirait en facture sans
+qu'une autre personne l'ait vue. Allumez d'abord le pointage. »). Les deux
+réglages se lisent sous le même verrou pour que deux écrans ne les éteignent
+pas en même temps.
+
+**2.5 La cloche** : un geste appliqué sonne comme un geste validé aujourd'hui ;
+aucune cloche de « proposition neuve ».
+
+#### Lot B — le geste composé « Revoir le bon remis »
+
+> Le prix d'origine d'un remplacement accompagné d'une correction de livré
+> est tranché (§ 2.7, décidé par Hugo le 2026-12-14). Reste à démontrer, avant
+> de bâtir, que le rejeu depuis le bon remis d'origine règle aussi le verrou
+> de [`plan-prix-du-remplacement.md`](plan-prix-du-remplacement.md) (§ 5 Q2).
+
+**2.6 Un geste, pas trois appels.** Trois propositions successives se
+heurteraient à « une seule proposition vivante par commande » dès que le
+réglage est allumé, et l'aperçu ne serait plus celui qui est appliqué. Le
+panneau écrit donc **une** proposition d'un geste nouveau, `delivered_review`
+(ajouté au CHECK, migration additive), dont le payload porte :
+
+```ts
+{
+  corrections:  [{ sku, delivered, reason? }],             // le livré
+  replacements: [{ replacedSku, replacedQuantity,
+                   replacementSku, replacementQuantity, reason? }],
+  extras:       [{ sku, quantity, reason? }],              // les articles en plus
+  replacementPricing: "as_ordered" | "replacement" | null,
+}
+```
+
+`reason` absent = motif commun (`reasonCode`/`reason` de la proposition).
+
+**2.7 L'exécution** suit l'ordre de la substitution, mais **pas** son
+guichet : `SubstitutionDesk.close` prend des articles remplacés et un `seen`
+qui ne connaît ni une correction sans remplaçant, ni un article en plus au
+palier de sa quantité livrée totale. Le lot ouvre donc un **nouveau port de
+guichet** côté commandes (`DeliveredReviewDesk`), qui compose les deux
+guichets existants dans une seule unité de travail :
+le bon remis prend **une** nouvelle version (livré corrigé et remplacés
+retirés ensemble), puis **un** complément porte les remplaçants **et** les
+articles en plus. Le prix suit chaque ligne : un remplaçant selon
+`replacementPricing`, un article en plus au jour de la passation, au palier de
+sa quantité livrée totale.
+
+**L'ordre du calcul** (décidé par Hugo le 2026-12-14) : **d'abord la
+correction du livré, puis le remplacement**, mesuré sur le bon **déjà
+corrigé**. La remise « au prix d'origine » vise la base HT que le
+remplacement, seul, fait perdre à la facture sur le taux des remplacés.
+
+> 40 croissants à 1,30 € (52,00 €). 4 ne sont pas partis, 10 sont remplacés
+> par des pains au chocolat à 1,45 €. Bon corrigé : 36 × 1,30 = 46,80 €. Le
+> remplacement en retire 10 : 26 × 1,30 = 33,80 €, la cible est donc
+> 13,00 €. Les 10 pains au chocolat (14,50 €) prennent une remise de 1,50 €.
+> Le client paie 46,80 € : moins les 4 manquants, ses remplacements au prix
+> des croissants. Mesurée depuis le bon d'avant la correction, la cible serait
+> 18,20 €, et il paierait les 4 croissants jamais partis.
+
+Les deux temps se calculent par le code de la facture
+(`simulateInvoiceDossier`, comme `substitutionTargetOf` aujourd'hui), jamais
+par un calcul à côté, et s'appliquent en un seul geste : aucun état
+intermédiaire n'est écrit.
+
+**Une application suivante** (le panneau rouvert sur un bon qui porte déjà un
+remplacement au prix d'origine) **rejoue tout depuis le bon remis
+d'origine** : correction, puis remplacements, puis cible, puis gestes — au
+lieu d'empiler un geste sur l'autre. C'est ce qui lèverait le verrou de
+`plan-prix-du-remplacement.md` § 5 Q2 ; **non démontré** au 2026-12-14, à
+établir dans le calcul de la facture avant de bâtir le lot B. S'il ne tient
+pas : le panneau refuse de rouvrir un bon qui porte un remplacement au prix
+d'origine, avec sa phrase.
+
+**2.8 Le motif par ligne.** Les motifs restent des listes fermées par geste.
+Le geste composé a la sienne : l'union des trois (« Manque non déclaré au
+départ », « Article remplacé non saisi », « Article en plus non saisi »,
+« Autre »). « Autre » demande sa précision, ligne par ligne. **Ce que ça
+change au schéma**, nommé ici parce que le reste n'en porte qu'un :
+
+- la proposition garde `reason_code`/`reason` pour le motif commun (son CHECK
+  `reason_code_known` gagne les valeurs du geste), et les motifs propres
+  vivent dans le `payload`, validés par le schéma du geste ;
+- la trace `AccountingAdjustment` gagne une colonne additive nullable
+  `line_reasons jsonb` ;
+- le fait au journal `accounting_adjustment_proposal.approved` gagne un champ optionnel
+  `lineReasons` : un lecteur qui l'ignore lit le motif commun, comme
+  aujourd'hui (contrat additif).
+
+**2.9 Le brouillon** : un brouillon `delivered_review` par commande, comme les
+trois d'aujourd'hui, qui ne garde que les écarts au bon remis.
+
+**2.10 Les trois anciens gestes restent** servis (§ 0 : un contrat servi ne se
+casse pas). Le front n'ouvre plus de **nouvelle** saisie par eux, mais un
+brouillon ou une proposition vivante de ces gestes s'ouvre encore dans son
+ancienne fenêtre, jusqu'à ce qu'on le propose, le valide ou l'abandonne.
+Leurs routes se retirent dans un déploiement suivant, quand la requête
+`gesture IN (…) AND status IN ('pending','executing')` et la même sur les
+brouillons ouverts rendent zéro en production — un geste du runbook, lu
+avant le retrait, pas une supposition.
+
+#### Lot B bis — repris ou laissé, et le geste commercial
+
+> Se bâtit **après** le lot B, et après les décisions de Hugo (§ 5, points 6
+> à 9).
+
+**2.11 Repris ou laissé.** La sous-ligne de remplacement gagne
+`originalKept: boolean` (défaut `false`, c'est-à-dire repris) dans le payload
+du geste composé.
+
+- `false` : l'exécution d'aujourd'hui (le bon perd l'article).
+- `true` : le bon remis **ne perd rien** ; le complément porte le remplaçant ;
+  `replacementPricing` prend une valeur de plus, `offered`, qui offre le
+  remplaçant par un geste commercial sur sa ligne du complément (§ 2.12,
+  voie A : raboté au mur s'il le faut) — **pas** par un réemploi de la remise `ceiling` du complément,
+  dont le libellé dirait faux. « Laissé + facturé » se distingue d'un article
+  en plus par le lien `substitution` du complément (`FrozenInvoiceOrder`), qui
+  porte alors `originalKept`. `as_ordered` n'a pas de sens ici (aucune base n'est
+  perdue) et se refuse avec sa phrase.
+- La facture imprime sous le remplaçant « En remplacement de 6 × Pain aux
+  noix, laissé au client ».
+
+**2.12 Le geste commercial.** Une ligne de plus dans le payload :
+
+```ts
+gestures: [
+  {
+    sku,
+    quantity,
+    kind: "offered" | "percent" | "per_unit",
+    value: number | null, // pourcentage entier, ou centimes HT par article
+    reasonCode,
+    reason,
+  },
+];
+```
+
+- **Où il s'écrit** (voie A, décidée par Hugo le 2026-12-14) : le bon remis
+  prend une nouvelle version (cause : geste commercial) ; les N articles
+  concernés forment une ligne à part, au prix rejoué par `LoadedPricer` avec
+  l'étage `geste` dans sa trace (`priceTrace`), et le plancher les borne. Les
+  autres articles de la ligne gardent leur prix. Comment rejouer un étage
+  `geste` sur une ligne déjà remise, sans règle de prix posée, est à ouvrir
+  dans `LoadedPricer` avant de bâtir.
+- **L'arithmétique** : le prix unitaire est en **millicentimes**
+  (`unitPriceMillicents`). Le geste se calcule sur le HT figé de la ligne
+  (`lineTotalCents`) **avant** les remises de panier, qui s'appliquent
+  ensuite comme aujourd'hui ; un pourcentage s'arrondit au centime une fois,
+  sur les N articles. C'est l'ordre des étages qui le dit déjà.
+- **Refus** : plus d'articles que le livré, une remise plus grande que la
+  ligne, un article sans ligne livrée, une commande offerte (tenu par le CHECK
+  `orders_offered_is_free` : son total est déjà zéro),
+  et tous les refus communs (pas remise, déjà facturée…).
+- **Le droit** : un droit neuf, `b2b_accounting_adjustments_gesture:write`.
+  `b2b_offer_order` couvre une offre tout ou rien sans facture ; un geste
+  partiel et facturé n'est pas le même pouvoir. Aucune migration n'accorde le droit.
+- **La validation** : le réglage, comme le reste du panneau (décidé par
+  Hugo le 2026-12-14).
+- **Le journal** : le fait de la validation porte les gestes, ligne par
+  ligne (champ optionnel, contrat additif).
+
+#### Lot C — le panneau
+
+`commandes/rattrapages/delivered-review-dialog/`, fold-ng d'abord, à la place
+des trois entrées du menu « Rattrapage » et de la ligne du bon au pointage.
+Les lignes viennent du bon remis ; l'aperçu de `POST …/delivered-review/preview`.
+Le bouton lit le réglage et le droit (§ 2.3) pour dire « Appliquer la
+correction » ou « Proposer ».
+
+**Le panneau ne se ferme jamais tout seul.** Ni un clic à côté, ni Échap, ni
+un changement de route ne le ferment : seuls « Fermer » et la validation.
+L'option de fermeture du service de panneaux fold est à lire en bâtissant ;
+si fold ne l'offre pas, elle s'ajoute à fold, pas en contournement local. Un
+test le tient (clic sur le fond, Échap : le panneau reste).
+
+**La saisie s'enregistre au fil de l'eau, l'application reste un geste.**
+Chaque changement (une quantité, un remplacement, un motif) s'écrit au
+brouillon serveur après une courte pause, comme les trois brouillons
+d'aujourd'hui ; l'en-tête dit « Enregistré à 10h42 ». Fermer ne perd rien,
+rouvrir reprend tout, sur n'importe quel poste. Mais **appliquer** reste un
+clic, une fois pour tout le bon : appliquer chaque correction au fil de l'eau
+écrirait une version du bon et un complément par geste, ferait tomber et
+remonter le pointage à chaque fois, et recalculerait les paliers et le prix
+d'origine sur un état intermédiaire.
+
+### 3. L'ordre
+
+A, puis B, puis C, puis B bis (et sa part du panneau). A seul sert déjà les
+trois fenêtres d'aujourd'hui.
+
+### 4. Les tests à écrire
+
+- Agrégat : `startExecution` avec les trois `SelfApprovalGround`.
+- Réglage éteint, sans droit de validation : le geste s'applique.
+- Réglage éteint : un bon pointé corrigé perd son pointage, et la facture le
+  retient (e2e, réglage du pointage allumé).
+- Les deux réglages ne s'éteignent pas ensemble, dans les deux ordres.
+- Réglage éteint, l'auteur d'une correction appliquée pointe son bon.
+- Réglage éteint, « Constater l'annulation » s'applique tout de suite ;
+  allumé, elle est proposée.
+- Appliquer ne sonne pas « proposition neuve » ; rejouer le POST ne valide
+  pas deux fois.
+- Une interruption laisse la proposition en attente ; un refus du
+  propriétaire la clôt en échec et rouvre le brouillon.
+- Le cas que le panneau rend neuf : une correction de livré et un
+  remplacement au prix d'origine **ensemble**, facturable au centime selon la
+  règle que Hugo aura tranchée.
+- Geste composé : correction + remplacement au prix d'origine + article en
+  plus, comparé au même résultat obtenu par les gestes séparés quand ils sont
+  possibles (le facturable au centime).
+- Une commande déjà facturée refuse le geste composé.
+- Remplacement laissé : le bon garde l'article, le remplaçant offert ne coûte
+  rien, `as_ordered` refusé.
+- Geste commercial : N articles offerts, un pourcentage arrondi une fois, un
+  montant par article ; refus au-delà du livré et au-delà de la ligne ; deux
+  taux dans un même panneau, facture juste par taux au centime.
+- Un panneau qui porte un geste commercial s'applique, réglage éteint.
+
+### 5. Ce qui attend Hugo
+
+1. ✅ **Tranché le 2026-12-14** : le réglage est semé allumé en production,
+   et Hugo l'éteint à l'écran.
+2. ✅ **Tranché le 2026-12-14** : réglage éteint, le droit du geste suffit pour
+   appliquer (§ 2.3).
+3. ✅ **Tranché le 2026-12-14** : réglage éteint, l'auteur pointe sa
+   correction.
+4. ✅ **Tranché le 2026-12-14** : l'annulation suit le réglage.
+5. ✅ **Tranché le 2026-12-14** : d'abord la correction, puis le remplacement
+   mesuré sur le bon corrigé (§ 2.7).
+6. ✅ **Tranché le 2026-12-14** : remplacement laissé au client, trois prix —
+   remplaçant offert, remplaçant facturé, ou article d'origine remisé par un
+   geste commercial.
+7. ✅ **Tranché le 2026-12-14 : voie A**, l'étage `geste` du prix, le mur de
+   la comptabilité tient.
+8. ✅ **Tranché le 2026-12-14** : le geste commercial suit le réglage.
+9. ✅ **Tranché le 2026-12-14** : un droit neuf,
+   `b2b_accounting_adjustments_gesture:write`.

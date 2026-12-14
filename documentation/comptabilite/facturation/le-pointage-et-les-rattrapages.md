@@ -764,6 +764,8 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 ### Ce qui n'existe pas, ou pas encore
 
+- **Un seul panneau pour revoir le bon remis, et la validation à deux en
+  réglage** : décidé, pas bâti — [`plan-revoir-le-bon-remis.md`](plan-revoir-le-bon-remis.md).
 - **L'avoir de l'équipe.** Une facture émise ne se corrige pas dans le système.
   Le sujet est mis de côté par Hugo le 2026-11-29 :
   [`plan-avoir-de-l-equipe.md`](plan-avoir-de-l-equipe.md).
