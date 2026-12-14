@@ -435,6 +435,23 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   // Les événements et leurs fiches de fonction, dans leur bloc `src/events/`.
   Event: "events",
   FunctionSheet: "events",
+  // Le catalogue de la Folie Shop, dans son bloc `src/folie-shop/`.
+  FolieShopCategory: "folie_shop",
+  FolieShopCategorySlug: "folie_shop",
+  FolieShopCollection: "folie_shop",
+  FolieShopCollectionProduct: "folie_shop",
+  FolieShopCollectionSlug: "folie_shop",
+  FolieShopColour: "folie_shop",
+  FolieShopListingVariant: "folie_shop",
+  FolieShopProduct: "folie_shop",
+  FolieShopProductColour: "folie_shop",
+  FolieShopProductFormat: "folie_shop",
+  FolieShopProductMedia: "folie_shop",
+  FolieShopProductSlug: "folie_shop",
+  FolieShopSize: "folie_shop",
+  FolieShopSizeChart: "folie_shop",
+  FolieShopVariant: "folie_shop",
+  FolieShopVariantPriceChange: "folie_shop",
 };
 
 /** Le schéma d'un modèle, ou le seau du SQL brut quand il n'y a pas de modèle. */
