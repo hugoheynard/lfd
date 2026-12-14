@@ -5,6 +5,7 @@ import {
   count,
   fact,
   grams,
+  instant,
   payload,
   percent,
   subjectLabel,
@@ -13,8 +14,8 @@ import {
 
 /**
  * **Le catalogue de la Folie Shop** — les grilles de tailles, les couleurs,
- * les catégories, les produits et leurs déclinaisons
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.9 et § 6). Écrits
+ * les catégories, les produits et leurs déclinaisons, les collections
+ * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.11 et § 6). Écrits
  * par les handlers de `folie-shop/catalogue/`, par `journal.append`, dans la
  * transaction du geste.
  *
@@ -38,6 +39,17 @@ const change = () =>
 
 /** Un geste sur une taille de la grille, citée par son code. */
 const onSize = () => fact(payload({ subjectLabel: subjectLabel(), code: z.string().min(1) }));
+
+/** Un geste sur un produit d'une collection : le produit, par identifiant et par nom. */
+const onMember = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      productId: z.string().min(1),
+      product: z.string().min(1),
+      ...extra,
+    }),
+  );
 
 /** Un fait de produit : son nom et sa catégorie. */
 const onProduct = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
@@ -208,6 +220,44 @@ export const FOLIE_SHOP_CATALOGUE_FACTS = {
     code: z.string().min(1),
     releasedSkus: z.array(z.string().min(1)).optional(),
   }),
+  /** `slug` : l'adresse de sa page à la déclaration. */
+  "folie_shop_collection.declared": fact(
+    payload({ subjectLabel: subjectLabel(), slug: z.string() }),
+  ),
+  "folie_shop_collection.renamed": change(),
+  /** `from` : l'ancienne adresse, qui redirige désormais vers `to`. */
+  "folie_shop_collection.slug_changed": change(),
+  /** `position` : sa place dans la collection, 0 en tête. */
+  "folie_shop_collection.product_added": onMember({ position: count() }),
+  "folie_shop_collection.product_removed": onMember(),
+  /** `productIds` : les produits dans le nouvel ordre ; `count` : combien. */
+  "folie_shop_collection.reordered": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      productIds: z.array(z.string().min(1)),
+      count: count(),
+    }),
+  ),
+  /** La fenêtre d'affichage ; `null` : un bord ouvert. */
+  "folie_shop_collection.scheduled": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      startsAt: instant().nullable(),
+      endsAt: instant().nullable(),
+    }),
+  ),
+  /** `from` et `to` : l'URL de médiathèque de la couverture, `null` : aucune. */
+  "folie_shop_collection.cover_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      from: z.string().nullable(),
+      to: z.string().nullable(),
+    }),
+  ),
+  "folie_shop_collection.seo_changed": named(),
+  "folie_shop_collection.archived": named(),
+  "folie_shop_collection.restored": named(),
+  "folie_shop_collection.deleted": named(),
   "folie_shop_variant.added": onVariant(),
   /** `fromCents` : le prix d'avant, `null` pour le premier posé ; `priceCents` : le nouveau. */
   "folie_shop_variant.price_changed": onVariant({ fromCents: cents().nullable() }),

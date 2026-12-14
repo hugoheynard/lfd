@@ -6,8 +6,8 @@ import { onSubject } from './referential-support';
 
 /**
  * **Le catalogue de la Folie Shop** — grilles de tailles, couleurs,
- * catégories, produits et déclinaisons
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.9). La phrase
+ * catégories, produits et déclinaisons, collections
+ * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.11). La phrase
  * nomme le geste et son sujet (une déclinaison par son SKU) ; le code de la
  * taille, l'avant et l'après, le prix passent au détail.
  */
@@ -16,6 +16,7 @@ const COLOUR: Noun = { the: 'la couleur', a: 'une couleur' };
 const CATEGORY: Noun = { the: 'la catégorie', a: 'une catégorie' };
 const PRODUCT: Noun = { the: 'le produit', a: 'un produit' };
 const VARIANT: Noun = { the: 'la déclinaison', a: 'une déclinaison' };
+const COLLECTION: Noun = { the: 'la collection', a: 'une collection' };
 
 export const FOLIE_SHOP_CATALOGUE_PHRASES = {
   'folie_shop_size_chart.declared': onSubject('a déclaré', SIZE_CHART),
@@ -70,6 +71,18 @@ export const FOLIE_SHOP_CATALOGUE_PHRASES = {
   'folie_shop_product.archived': onSubject('a archivé', PRODUCT),
   'folie_shop_product.restored': onSubject('a restauré', PRODUCT),
   'folie_shop_product.deleted': onSubject('a supprimé', PRODUCT),
+  'folie_shop_collection.declared': onSubject('a déclaré', COLLECTION),
+  'folie_shop_collection.renamed': onSubject('a renommé', COLLECTION),
+  'folie_shop_collection.slug_changed': onSubject("a changé l'adresse de", COLLECTION),
+  'folie_shop_collection.product_added': onSubject('a ajouté un produit à', COLLECTION),
+  'folie_shop_collection.product_removed': onSubject('a retiré un produit de', COLLECTION),
+  'folie_shop_collection.reordered': onSubject("a changé l'ordre des produits de", COLLECTION),
+  'folie_shop_collection.scheduled': onSubject("a programmé l'affichage de", COLLECTION),
+  'folie_shop_collection.cover_changed': onSubject('a changé la couverture de', COLLECTION),
+  'folie_shop_collection.seo_changed': onSubject('a changé le référencement de', COLLECTION),
+  'folie_shop_collection.archived': onSubject('a archivé', COLLECTION),
+  'folie_shop_collection.restored': onSubject('a restauré', COLLECTION),
+  'folie_shop_collection.deleted': onSubject('a supprimé', COLLECTION),
   'folie_shop_variant.added': onSubject('a ajouté', VARIANT),
   'folie_shop_variant.price_changed': onSubject('a changé le prix de', VARIANT),
   'folie_shop_variant.discontinued': onSubject('a arrêté', VARIANT),

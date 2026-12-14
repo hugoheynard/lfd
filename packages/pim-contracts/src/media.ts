@@ -141,6 +141,8 @@ export interface MediaCarrierView {
  * référentiel (`id` = sa clé), ou la copie que le commerce en a reçue au push.
  * `folie_shop_product` = un produit du catalogue de la Folie Shop (`id` = son
  * identifiant), dans une de ses galeries (`folie-shop/plan-catalogue.md`, § 5.8).
+ * `folie_shop_collection` = une collection de la Folie Shop (`id` = son
+ * identifiant), par son image de couverture (même plan, § 5.11).
  */
 export const MEDIA_CARRIER_KINDS = [
   "product",
@@ -148,6 +150,7 @@ export const MEDIA_CARRIER_KINDS = [
   "storefront",
   "operation",
   "folie_shop_product",
+  "folie_shop_collection",
 ] as const;
 export type MediaCarrierKind = (typeof MEDIA_CARRIER_KINDS)[number];
 

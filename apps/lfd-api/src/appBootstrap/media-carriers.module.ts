@@ -1,6 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
 import { FolieShopCatalogueModule } from "../folie-shop/catalogue/catalogue.module.js";
+import { CollectionMediaCarriers as FolieShopCollectionMediaCarriers } from "../folie-shop/catalogue/channels/media/collection-media-carriers.js";
 import { ProductMediaCarriers as FolieShopProductMediaCarriers } from "../folie-shop/catalogue/channels/media/product-media-carriers.js";
 import { CatalogModule as CommerceCatalogModule } from "../lafoliecoffee/catalog/catalog.module.js";
 import { CommerceOperationsModule } from "../lafoliecoffee/operations/operations.module.js";
@@ -36,7 +37,8 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
  * commerce.
  *
  * Les produits de la Folie Shop répondent aussi, par l'adaptateur que leur
- * catalogue publie (`ProductMediaCarriers`, `plan-catalogue.md`, § 5.8) : le
+ * catalogue publie (`ProductMediaCarriers`, `plan-catalogue.md`, § 5.8), et ses
+ * collections pour leur couverture (`CollectionMediaCarriers`, § 5.11) : le
  * bloc a droit à `media/channels/`, il l'implémente chez lui.
  *
  * `@Global` pour la raison des autres fils : le consommateur du port est
@@ -70,12 +72,21 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
         storefront: StorefrontMediaCarriers,
         commerceOperations: CommerceOperationMediaCarriers,
         folieShop: FolieShopProductMediaCarriers,
-      ) => new CompositeMediaCarriers([pimCatalogue, storefront, commerceOperations, folieShop]),
+        folieShopCollections: FolieShopCollectionMediaCarriers,
+      ) =>
+        new CompositeMediaCarriers([
+          pimCatalogue,
+          storefront,
+          commerceOperations,
+          folieShop,
+          folieShopCollections,
+        ]),
       inject: [
         PimCatalogueMediaCarriers,
         StorefrontMediaCarriers,
         CommerceOperationMediaCarriers,
         FolieShopProductMediaCarriers,
+        FolieShopCollectionMediaCarriers,
       ],
     },
   ],

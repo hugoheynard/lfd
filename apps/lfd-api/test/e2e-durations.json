@@ -320,6 +320,8 @@
   "test/featured-by-audience-migration.e2e-spec.ts": 4272,
   "test/first-mandate-ledger.e2e-spec.ts": 4413,
   "test/folie-shop-categories.e2e-spec.ts": 9414,
+  "test/folie-shop-collection-page.e2e-spec.ts": 9100,
+  "test/folie-shop-collections.e2e-spec.ts": 10800,
   "test/folie-shop-product-details.e2e-spec.ts": 12400,
   "test/folie-shop-product-garment.e2e-spec.ts": 14000,
   "test/folie-shop-products.e2e-spec.ts": 12000,

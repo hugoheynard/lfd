@@ -25,6 +25,33 @@ import { PrismaCategoryTreeLock } from "./category/infrastructure/prisma-categor
 import { PrismaCategorySlugHolders } from "./category/infrastructure/prisma-category-slug-holders.js";
 import { PrismaCategoryReader } from "./category/infrastructure/prisma-category.reader.js";
 import { PrismaCategoryRepository } from "./category/infrastructure/prisma-category.repository.js";
+import { AddCollectionProductHandler } from "./collection/application/add-collection-product.js";
+import { ArchiveCollectionHandler } from "./collection/application/archive-collection.js";
+import { ChangeCollectionSlugHandler } from "./collection/application/change-collection-slug.js";
+import { DeclareCollectionHandler } from "./collection/application/declare-collection.js";
+import { DeleteCollectionHandler } from "./collection/application/delete-collection.js";
+import { GetCollectionHandler } from "./collection/application/get-collection.js";
+import { ListCollectionsHandler } from "./collection/application/list-collections.js";
+import { RemoveCollectionProductHandler } from "./collection/application/remove-collection-product.js";
+import { RenameCollectionHandler } from "./collection/application/rename-collection.js";
+import { ReorderCollectionProductsHandler } from "./collection/application/reorder-collection-products.js";
+import { RestoreCollectionHandler } from "./collection/application/restore-collection.js";
+import { ScheduleCollectionHandler } from "./collection/application/schedule-collection.js";
+import { SetCollectionCoverHandler } from "./collection/application/set-collection-cover.js";
+import { SetCollectionSeoHandler } from "./collection/application/set-collection-seo.js";
+import { CollectionImageHolders } from "./collection/domain/ports/collection-image-holders.js";
+import { CollectionProducts } from "./collection/domain/ports/collection-products.js";
+import { CollectionSlugHolders } from "./collection/domain/ports/collection-slug-holders.js";
+import { CollectionReader } from "./collection/domain/ports/collection.reader.js";
+import { CollectionRepository } from "./collection/domain/ports/collection.repository.js";
+import { AdminCollectionProductsController } from "./collection/http/admin-collection-products.controller.js";
+import { AdminCollectionsController } from "./collection/http/admin-collections.controller.js";
+import { PrismaCollectionImageHolders } from "./collection/infrastructure/prisma-collection-image-holders.js";
+import { PrismaCollectionProducts } from "./collection/infrastructure/prisma-collection-products.js";
+import { PrismaCollectionSlugHolders } from "./collection/infrastructure/prisma-collection-slug-holders.js";
+import { PrismaCollectionReader } from "./collection/infrastructure/prisma-collection.reader.js";
+import { PrismaCollectionRepository } from "./collection/infrastructure/prisma-collection.repository.js";
+import { CollectionMediaCarriers } from "./collection/media/collection-media-carriers.js";
 import { SetProductionReferenceHandler } from "./product/details/set-production-reference.js";
 import { SetVariantBarcodeHandler } from "./product/details/set-variant-barcode.js";
 import { SetVariantPackageHandler } from "./product/details/set-variant-package.js";
@@ -123,11 +150,11 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
 
 /**
  * **Le catalogue de la Folie Shop** — son référentiel (grilles de tailles,
- * couleurs), ses catégories et ses produits (`plan-catalogue.md`, § 4). Les
- * contextes suivants (collection…) s'ajoutent ici.
+ * couleurs), ses catégories, ses produits et ses collections
+ * (`plan-catalogue.md`, § 4).
  *
- * Un seul fournisseur en sort, ce qu'il répond à la médiathèque
- * (`ProductMediaCarriers`) ; ce que le catalogue publie aux autres passera
+ * Deux fournisseurs en sortent, ce que produits et collections répondent à la
+ * médiathèque (`ProductMediaCarriers`, `CollectionMediaCarriers`) ; ce que le catalogue publie aux autres passera
  * par `catalogue/channels/` (lot C8).
  */
 @Module({
@@ -141,6 +168,8 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     AdminProductPresentationController,
     AdminProductPublicationController,
     AdminGarmentVocabularyController,
+    AdminCollectionsController,
+    AdminCollectionProductsController,
   ],
   providers: [
     { provide: SizeChartRepository, useClass: PrismaSizeChartRepository },
@@ -232,9 +261,29 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     PublishProductHandler,
     UnpublishProductHandler,
     GetPublicationGapsHandler,
+    { provide: CollectionRepository, useClass: PrismaCollectionRepository },
+    { provide: CollectionReader, useClass: PrismaCollectionReader },
+    { provide: CollectionSlugHolders, useClass: PrismaCollectionSlugHolders },
+    { provide: CollectionProducts, useClass: PrismaCollectionProducts },
+    { provide: CollectionImageHolders, useClass: PrismaCollectionImageHolders },
+    DeclareCollectionHandler,
+    RenameCollectionHandler,
+    ChangeCollectionSlugHandler,
+    AddCollectionProductHandler,
+    RemoveCollectionProductHandler,
+    ReorderCollectionProductsHandler,
+    ScheduleCollectionHandler,
+    SetCollectionCoverHandler,
+    SetCollectionSeoHandler,
+    ArchiveCollectionHandler,
+    RestoreCollectionHandler,
+    DeleteCollectionHandler,
+    ListCollectionsHandler,
+    GetCollectionHandler,
+    CollectionMediaCarriers,
   ],
-  // Le seul fournisseur qui sort : ce que le catalogue répond à la médiathèque,
-  // que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`).
-  exports: [ProductMediaCarriers],
+  // Les seuls fournisseurs qui sortent : ce que le catalogue répond à la
+  // médiathèque, que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`).
+  exports: [ProductMediaCarriers, CollectionMediaCarriers],
 })
 export class FolieShopCatalogueModule {}

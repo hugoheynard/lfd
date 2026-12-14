@@ -2,7 +2,7 @@ import { jsonBody } from "../e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 
-/** Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, et le brouillon d'un produit. */
+/** Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une collection, et le brouillon d'un produit. */
 export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   [routeKey(
     "folie-shop/catalogue/reference/size-chart/http/admin-size-charts.controller.ts",
@@ -24,6 +24,13 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
         template: { requiredAxes: ["size"], requiresComposition: true, defaultParcel: null },
       },
     }),
+  [routeKey("folie-shop/catalogue/collection/http/admin-collections.controller.ts", "declare")]:
+    () =>
+      Promise.resolve({
+        sub: STAFF,
+        path: "/folie-shop/admin/collections",
+        body: { name: { fr: "Nouveautés" }, slug: "nouveautes" },
+      }),
   [routeKey("folie-shop/catalogue/product/http/admin-products.controller.ts", "draft")]: async ({
     ctx,
   }) => {

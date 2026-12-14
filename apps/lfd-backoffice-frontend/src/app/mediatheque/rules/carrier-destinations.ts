@@ -14,7 +14,8 @@ import type { MediaCarrierView } from '@lfd/pim-contracts';
  * Les produits de la Folie Shop mènent à `/folie-shop/produits/<id>` : la
  * route naît avec les écrans du catalogue textile
  * (`documentation/folie-shop/plan-catalogue.md`, § 8) ; d'ici là le lien ne
- * mène nulle part, mais le porteur est nommé.
+ * mène nulle part, mais le porteur est nommé. Les collections, de même, mènent à
+ * `/folie-shop/collections/<id>`.
  */
 const CARRIER_DESTINATIONS: Readonly<
   Record<
@@ -27,6 +28,10 @@ const CARRIER_DESTINATIONS: Readonly<
   storefront: { word: 'Vitrine', path: () => ['/vitrine'] },
   operation: { word: 'Opération', path: (key) => ['/operations', key] },
   folie_shop_product: { word: 'Produit Folie Shop', path: (id) => ['/folie-shop', 'produits', id] },
+  folie_shop_collection: {
+    word: 'Collection Folie Shop',
+    path: (id) => ['/folie-shop', 'collections', id],
+  },
 };
 
 /** Le mot qui précède le libellé d'un porteur : « Fiche », « Famille », « Vitrine ». */

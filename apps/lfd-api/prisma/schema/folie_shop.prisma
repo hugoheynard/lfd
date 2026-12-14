@@ -259,6 +259,7 @@ model FolieShopProduct {
   variants         FolieShopVariant[]       @relation("FolieShopProductVariants")
   formats          FolieShopProductFormat[]
   colours          FolieShopProductColour[]
+  collections      FolieShopCollectionProduct[]
 
   @@index([categoryId, status])
   @@map("product")
@@ -381,5 +382,67 @@ model FolieShopVariantPriceChange {
 
   @@index([variantId, at])
   @@map("variant_price_change")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les collections (lot C7, § 5.11)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Une **collection** : la mise en avant (« Nouveautés », « Capsule été »),
+/// ses produits dans l'ordre que l'équipe choisit, sa fenêtre d'affichage et
+/// sa couverture. Le statut suit la grammaire du § 5.7 sans l'étape en ligne.
+model FolieShopCollection {
+  id             String                       @id
+  /// `{ fr, en?, it? }`
+  name           Json
+  /// L'adresse courante ; elle figure aussi dans `collection_slug`, qui tient l'unicité.
+  slug           String
+  /// La fenêtre d'affichage, chaque bord facultatif ; la fin vient après le
+  /// début (`collection_schedule_ordered`).
+  startsAt       DateTime?                    @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime?                    @map("ends_at") @db.Timestamptz(3)
+  /// L'URL de médiathèque de la couverture, ou `null` (`collection_cover_filled`).
+  coverUrl       String?                      @map("cover_url")
+  /// `{ fr, en?, it? }`, ou `null` : la boutique prend le nom.
+  seoTitle       Json?                        @map("seo_title")
+  /// `{ fr, en?, it? }`, ou `null`.
+  seoDescription Json?                        @map("seo_description")
+  status         FolieShopReferenceStatus     @default(active)
+  slugs          FolieShopCollectionSlug[]
+  products       FolieShopCollectionProduct[]
+
+  @@index([coverUrl])
+  @@map("collection")
+  @@schema("folie_shop")
+}
+
+/// Chaque adresse qu'une collection a portée, la courante comprise (§ 5.9).
+/// Une ligne ne se supprime jamais : la clé primaire sur `slug` tient qu'une
+/// adresse n'est jamais reprise par une autre collection, même supprimée.
+model FolieShopCollectionSlug {
+  slug         String              @id
+  collectionId String              @map("collection_id")
+  collection   FolieShopCollection @relation(fields: [collectionId], references: [id], onDelete: Restrict)
+
+  @@index([collectionId])
+  @@map("collection_slug")
+  @@schema("folie_shop")
+}
+
+/// Un produit d'une collection, à sa place (0 : en tête). Un produit archivé
+/// garde sa ligne ; un produit supprimé cesse de compter (les lectures
+/// l'écartent) et sa ligne part à la prochaine écriture de la collection.
+model FolieShopCollectionProduct {
+  collectionId String              @map("collection_id")
+  collection   FolieShopCollection @relation(fields: [collectionId], references: [id], onDelete: Restrict)
+  productId    String              @map("product_id")
+  product      FolieShopProduct    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  position     Int
+
+  @@id([collectionId, productId])
+  @@unique([collectionId, position])
+  @@index([productId])
+  @@map("collection_product")
   @@schema("folie_shop")
 }

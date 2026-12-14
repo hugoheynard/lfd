@@ -455,6 +455,15 @@ lecture publiée ne rend que ceux qui sont en ligne, dans l'ordre choisi. Un
 produit archivé n'en est pas retiré : restauré et republié, il reprend sa
 place.
 
+La collection a aussi un nom qui se change (`rename`) et une adresse qui se
+change comme celle du produit (§ 5.9) : l'ancienne est gardée, et une adresse
+n'est jamais reprise par une autre collection, même supprimée
+(`collection_slug`). Un produit **supprimé** cesse de compter : les lectures
+l'écartent dans la requête, et l'agrégat ne le voit plus (sa ligne d'ordre
+part à la prochaine écriture de la collection). La couverture est une URL de
+médiathèque vérifiée déposée, et fait de la collection un porteur de l'image
+(`folie_shop_collection` dans `media/channels/carriers/`).
+
 ## 6. Ce que le catalogue publie (`channels/`)
 
 Le propriétaire parle de ce qui est à lui (CLAUDE.md, § 3) : un port étroit par
@@ -592,7 +601,7 @@ par lot de SKU.
 | C4  | ✅ 2026-12-13 — C4a `0681da81d` (produit, axes, grille, SKU, prix et historique), C4b (colis, GTIN, références ; supprimer un produit libère ses codes) — `Product` et ses déclinaisons : axes, génération de la grille, SKU, prix et changement en lot, historique des prix, colis, GTIN, référence de modèle et référence fournisseur ; la grammaire du § 5.7 | `batisseur` |
 | C5  | ✅ 2026-12-13 — Fiche textile : composition (ordre normalisé par part décroissante), entretien, coupe et mannequin, traçabilité ; images générales et par couleur, par URL de médiathèque (`product_media`), porteur `folie_shop_product` de `media/channels/carriers/` ; la galerie d'une couleur retirée reste rattachée sans paraître                        | `batisseur` |
 | C6  | ✅ 2026-12-13 — Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                       | `batisseur` |
-| C7  | `Collection` : mise en avant, ordre choisi, programmation                                                                                                                                                                                                                                                                                                       | `batisseur` |
+| C7  | ✅ 2026-12-14 — `Collection` : mise en avant, ordre choisi, programmation ; `collection.published` reste à trancher en C8 (geste ou fait déduit)                                                                                                                                                                                                                | `batisseur` |
 | C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                                  | `batisseur` |
 | C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                                                    | `pablo`     |
 
