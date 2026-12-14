@@ -96,6 +96,7 @@ import { AdminDeliveredCorrectionController } from "./http/admin-delivered-corre
 import { AdminDeliveredSupplementController } from "./http/admin-delivered-supplement.controller.js";
 import { AdminSubstitutionController } from "./http/admin-substitution.controller.js";
 import { AdminAccountingPointageController } from "./http/admin-accounting-pointage.controller.js";
+import { AdminAdjustmentFourEyesReadingController } from "./http/admin-adjustment-four-eyes-reading.controller.js";
 import { AdminAdjustmentFourEyesController } from "./http/admin-adjustment-four-eyes.controller.js";
 import { AdminPointageHoldController } from "./http/admin-pointage-hold.controller.js";
 import { PrismaAccountingAdjustmentLedger } from "./infrastructure/prisma-accounting-adjustment.ledger.js";
@@ -243,6 +244,7 @@ export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminInHousePointageController,
   AdminPointageHoldController,
   AdminAdjustmentFourEyesController,
+  AdminAdjustmentFourEyesReadingController,
   AdminAdjustmentProposalsController,
   AdminDeliveredCorrectionController,
   AdminDeliveredSupplementController,

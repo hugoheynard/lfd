@@ -113,9 +113,23 @@ const holdSet: Phrase = (fact) =>
     ['subjectLabel', 'from', 'to', 'enabledFrom'],
   );
 
+/** « … a éteint « Validation à quatre yeux » » — ou allumé. */
+const fourEyesSet: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text(fact.payload['to'] === true ? 'a allumé ' : 'a éteint '),
+      text('« '),
+      name(subjectLabelOf(fact) ?? 'Validation à quatre yeux'),
+      text(' »'),
+    ],
+    ['subjectLabel', 'from', 'to'],
+  );
+
 export const POINTAGE_PHRASES = {
   'order_pointage.pointed': pointed,
   'order_pointage.retracted': retracted,
   'in_house_orders.pointed': inHousePointed,
   'accounting_settings.pointage_hold_set': holdSet,
+  'accounting_settings.four_eyes_set': fourEyesSet,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

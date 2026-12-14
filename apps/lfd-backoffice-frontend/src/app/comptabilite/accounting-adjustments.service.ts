@@ -6,6 +6,7 @@ import type {
   AdjustmentDraftResponse,
   AdjustmentDraftSavedView,
   AdjustmentProposalApprovalView,
+  AdjustmentProposalOutcomeView,
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
   OrderAdjustmentStateView,
@@ -44,8 +45,10 @@ import type {
   PointageClosuresView,
   PointageDayView,
   PointageMonthView,
+  AdjustmentFourEyesView,
   PointageHoldView,
   PointOrdersPayload,
+  SetAdjustmentFourEyesPayload,
   SetPointageHoldPayload,
   UnconfirmedDeliveriesView,
 } from '@lfd/backoffice-contracts';
@@ -55,6 +58,9 @@ import { intentOptions } from '../shared/gesture-intents';
 
 const ADJUSTMENTS_URL = `${B2B_API_BASE}/admin/accounting/adjustments`;
 const POINTAGE_HOLD_URL = `${B2B_API_BASE}/admin/accounting/settings/pointage`;
+const FOUR_EYES_URL = `${B2B_API_BASE}/admin/accounting/settings/four-eyes`;
+/** La même lecture sous le droit des rattrapages : qui fait un geste sait s'il applique. */
+const FOUR_EYES_READING_URL = `${B2B_API_BASE}/admin/accounting/adjustments/four-eyes`;
 
 /** Ce que la liste des propositions demande : un sort (ou tous), les siennes ou toutes, une page. */
 export interface AdjustmentProposalsRequest {
@@ -284,17 +290,18 @@ export class AccountingAdjustmentsService {
 
   /**
    * `POST …/orders/:orderId/observed-cancellation/proposal` — « Proposer »,
-   * avec le `seen` de l'aperçu, une fois par intention. Rien n'est annulé :
-   * une autre personne valide. 409 rédigé (la commande a changé depuis
+   * avec le `seen` de l'aperçu, une fois par intention. Validation à quatre
+   * yeux allumée, rien n'est annulé : une autre personne valide ; éteinte,
+   * l'auteur l'applique aussitôt (`applied`). 409 rédigé (la commande a changé depuis
    * l'aperçu, une proposition attend déjà…).
    */
   async proposeObservedCancellation(
     orderId: string,
     payload: ProposeObservedCancellationPayload,
     intentKey: string,
-  ): Promise<CreatedIdResponse> {
+  ): Promise<AdjustmentProposalOutcomeView> {
     return firstValueFrom(
-      this.http.post<CreatedIdResponse>(
+      this.http.post<AdjustmentProposalOutcomeView>(
         `${observedCancellationUrl(orderId)}/proposal`,
         payload,
         intentOptions(intentKey),
@@ -325,7 +332,7 @@ export class AccountingAdjustmentsService {
     orderId: string,
     payload: ProposeDeliveredCorrectionPayload,
     intentKey: string,
-  ): Promise<CreatedIdResponse> {
+  ): Promise<AdjustmentProposalOutcomeView> {
     return this.propose(orderGestureUrl(orderId, 'delivered-correction'), payload, intentKey);
   }
 
@@ -388,7 +395,7 @@ export class AccountingAdjustmentsService {
     orderId: string,
     payload: ProposeDeliveredSupplementPayload,
     intentKey: string,
-  ): Promise<CreatedIdResponse> {
+  ): Promise<AdjustmentProposalOutcomeView> {
     return this.propose(orderGestureUrl(orderId, 'supplement'), payload, intentKey);
   }
 
@@ -449,7 +456,7 @@ export class AccountingAdjustmentsService {
     orderId: string,
     payload: ProposeSubstitutionPayload,
     intentKey: string,
-  ): Promise<CreatedIdResponse> {
+  ): Promise<AdjustmentProposalOutcomeView> {
     return this.propose(orderGestureUrl(orderId, 'substitution'), payload, intentKey);
   }
 
@@ -543,8 +550,9 @@ export class AccountingAdjustmentsService {
   }
 
   /**
-   * Une proposition d'un geste du livré : rien n'est écrit sur la commande,
-   * une autre personne valide. 409 rédigé (le bon a changé depuis l'aperçu,
+   * Une proposition d'un geste du livré : validation à quatre yeux allumée,
+   * rien n'est écrit sur la commande et une autre personne valide ; éteinte,
+   * l'auteur l'applique aussitôt (`applied`). 409 rédigé (le bon a changé depuis l'aperçu,
    * une proposition attend déjà…).
    */
   private async propose(
@@ -554,9 +562,9 @@ export class AccountingAdjustmentsService {
       | ProposeDeliveredSupplementPayload
       | ProposeSubstitutionPayload,
     intentKey: string,
-  ): Promise<CreatedIdResponse> {
+  ): Promise<AdjustmentProposalOutcomeView> {
     return firstValueFrom(
-      this.http.post<CreatedIdResponse>(
+      this.http.post<AdjustmentProposalOutcomeView>(
         `${gestureUrl}/proposal`,
         payload,
         intentOptions(intentKey),
@@ -576,6 +584,24 @@ export class AccountingAdjustmentsService {
   async setPointageHold(holds: boolean): Promise<void> {
     await firstValueFrom(
       this.http.put<void>(POINTAGE_HOLD_URL, { holds } satisfies SetPointageHoldPayload),
+    );
+  }
+
+  /**
+   * `GET admin/accounting/adjustments/four-eyes` — la validation à quatre yeux,
+   * allumée ou non, lisible avec le seul droit des rattrapages.
+   */
+  async adjustmentFourEyes(): Promise<AdjustmentFourEyesView> {
+    return firstValueFrom(this.http.get<AdjustmentFourEyesView>(FOUR_EYES_READING_URL));
+  }
+
+  /**
+   * `PUT admin/accounting/settings/four-eyes` — allumer ou éteindre. 409 rédigé
+   * quand l'éteindre laisserait le pointage éteint lui aussi.
+   */
+  async setAdjustmentFourEyes(enabled: boolean): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(FOUR_EYES_URL, { enabled } satisfies SetAdjustmentFourEyesPayload),
     );
   }
 }

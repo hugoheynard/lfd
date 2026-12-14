@@ -48,6 +48,7 @@ import {
   batchGestureLabel,
   batchSummary,
 } from '../handover-batch-wording';
+import { gestureConfirmation, isGestureOutcome, type GestureOutcome } from '../gesture-outcome';
 import {
   ObservedCancellationDialog,
   type KeptOrderChoice,
@@ -367,11 +368,11 @@ export class UnconfirmedDeliveriesTab {
   }
 
   /**
-   * « Constater l'annulation » : une proposition, que l'onglet relit au
-   * succès. La ligne reste — rien n'est annulé avant la validation.
+   * « Constater l'annulation » : appliquée ou proposée, l'onglet relit au
+   * succès. Proposée, la ligne reste — rien n'est annulé avant la validation.
    */
   protected async cancel(order: UnconfirmedDeliveryView): Promise<void> {
-    const done = await this.panels.open<ObservedCancellationDialogData, boolean>(
+    const done = await this.panels.open<ObservedCancellationDialogData, GestureOutcome | undefined>(
       ObservedCancellationDialog,
       {
         data: {
@@ -383,10 +384,10 @@ export class UnconfirmedDeliveriesTab {
         },
       },
     ).closed;
-    if (done !== true) {
+    if (!isGestureOutcome(done)) {
       return;
     }
-    this.notify.success('Proposée : une autre personne doit la valider.');
+    this.notify.success(gestureConfirmation(done));
     await this.load();
   }
 

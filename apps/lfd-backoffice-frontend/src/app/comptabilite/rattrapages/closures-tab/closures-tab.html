@@ -316,7 +316,7 @@
                               [payerName]="of(row).group.payerName"
                               [siblings]="siblingsOf(card, of(row).group.payerCompanyId)"
                               [disabled]="busy() !== null"
-                              (proposed)="onProposed()"
+                              (proposed)="onProposed($event)"
                             />
                           </ng-template>
                           <ng-template foldCell="pointage" let-o>
@@ -431,7 +431,7 @@
                     [orders]="card.offered"
                     [disabled]="busy() !== null"
                     [attr.data-closure-offered]="card.closesAt"
-                    (proposed)="onProposed()"
+                    (proposed)="onProposed($event)"
                     (sheetClosed)="load()"
                   />
                 }
@@ -450,10 +450,12 @@
       </div>
     </div>
 
-    <!-- Le réglage se change ici, à côté de ce qu'il retient : la Comptabilité
-         n'a pas d'écran de réglages. -->
+    <!-- Les réglages se changent ici, à côté de ce qu'ils retiennent : la
+         Comptabilité n'a pas d'écran de réglages. Les deux ne s'éteignent
+         pas ensemble : le serveur refuse, et la carte le dit. -->
     @if (canChangeHold()) {
       <app-pointage-hold-card (changed)="load()" />
+      <app-four-eyes-card />
     }
   </div>
 }

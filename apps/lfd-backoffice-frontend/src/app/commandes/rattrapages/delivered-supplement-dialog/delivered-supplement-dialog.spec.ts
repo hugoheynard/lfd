@@ -80,6 +80,9 @@ const DRAFT: DraftView = {
 };
 
 interface Setup {
+  /** La validation à quatre yeux ; allumée par défaut, comme une ligne absente. */
+  readonly fourEyes?: boolean;
+  readonly refuseCode?: string;
   readonly catalog?: () => Promise<readonly CatalogItemView[]>;
   readonly preview?: () => Promise<DeliveredSupplementPreviewView>;
   readonly refusePropose?: string;
@@ -109,6 +112,7 @@ async function render(setup: Setup = {}) {
               ? Promise.resolve(possibleSupplement())
               : setup.preview();
           },
+          adjustmentFourEyes: () => Promise.resolve({ enabled: setup.fourEyes ?? true }),
           proposeSupplement: (
             _orderId: string,
             payload: ProposeDeliveredSupplementPayload,
@@ -116,11 +120,11 @@ async function render(setup: Setup = {}) {
           ) => {
             proposed.push({ payload, key });
             return setup.refusePropose === undefined
-              ? Promise.resolve({ id: 'prop_1' })
+              ? Promise.resolve({ id: 'prop_1', applied: setup.fourEyes === false, approval: null })
               : Promise.reject(
                   new HttpErrorResponse({
                     status: 409,
-                    error: { code: 'x', message: setup.refusePropose },
+                    error: { code: setup.refuseCode ?? 'x', message: setup.refusePropose },
                   }),
                 );
           },
@@ -436,7 +440,7 @@ describe('DeliveredSupplementDialog — l’aperçu', () => {
       draft: { id: 'draft_9', revision: saves.length },
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
-    expect(closed).toEqual([true]);
+    expect(closed).toEqual(['proposed']);
   });
 
   it('un refus de « Proposer » reste affiché, et le réessai garde la même clé', async () => {

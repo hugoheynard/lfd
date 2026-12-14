@@ -17,6 +17,7 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
+import { isGestureOutcome, type GestureOutcome } from '../gesture-outcome';
 import { DeliveredCorrectionDialog } from '../delivered-correction-dialog/delivered-correction-dialog';
 import { DeliveredSupplementDialog } from '../delivered-supplement-dialog/delivered-supplement-dialog';
 import {
@@ -58,8 +59,8 @@ export class OrderAdjustmentGestures {
    * gestes du livré, jamais « Constater l'annulation ».
    */
   readonly deliveredOnly = input(false);
-  /** Une proposition est faite. */
-  readonly proposed = output();
+  /** Un geste est fait : appliqué, ou proposé à une autre personne. */
+  readonly proposed = output<GestureOutcome>();
 
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
@@ -114,9 +115,12 @@ export class OrderAdjustmentGestures {
     if (!this.open()) {
       return;
     }
-    const done = await this.panels.open<D, boolean>(dialog, { stack: true, data }).closed;
-    if (done === true) {
-      this.proposed.emit();
+    const done = await this.panels.open<D, GestureOutcome | undefined>(dialog, {
+      stack: true,
+      data,
+    }).closed;
+    if (isGestureOutcome(done)) {
+      this.proposed.emit(done);
     }
   }
 }

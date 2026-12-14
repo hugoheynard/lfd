@@ -155,6 +155,7 @@ async function render(setup: Setup) {
         useValue: {
           pointageHold: () =>
             Promise.resolve({ holds: true, enabledFrom: '2026-11-29T10:00:00.000Z' }),
+          adjustmentFourEyes: () => Promise.resolve({ enabled: true }),
           closures: (entityId: string, from: string, to: string) => {
             reads.push({ entityId, from, to });
             if (setup.views === 'fail') {
@@ -572,6 +573,18 @@ describe('ClosuresTab', () => {
       permissions: ['b2b_accounting:read', 'b2b_accounting:write'],
     });
     expect(writer.page.querySelector('app-pointage-hold-card')).not.toBeNull();
+  });
+
+  it('la validation à quatre yeux se règle à côté, pour qui peut la changer', async () => {
+    const reader = await render({ views: [viewOf([upcoming()])] });
+    expect(reader.page.querySelector('app-four-eyes-card')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const writer = await render({
+      views: [viewOf([upcoming()])],
+      permissions: ['b2b_accounting:read', 'b2b_accounting:write'],
+    });
+    expect(writer.page.querySelector('app-four-eyes-card')).not.toBeNull();
   });
 
   it('un réglage changé relit les clôtures', async () => {

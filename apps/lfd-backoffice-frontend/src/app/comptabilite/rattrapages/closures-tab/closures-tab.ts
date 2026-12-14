@@ -46,6 +46,11 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import {
+  gestureConfirmation,
+  type GestureOutcome,
+} from '../../../commandes/rattrapages/gesture-outcome';
+
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
@@ -76,6 +81,7 @@ import type { KeptOrderChoice } from '../../../commandes/rattrapages/observed-ca
 import { OfferedOrdersSection } from '../offered-orders-section/offered-orders-section';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { dayTitle, PointageCalendar } from '../pointage-calendar/pointage-calendar';
+import { FourEyesCard } from '../four-eyes-card/four-eyes-card';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
 import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
 
@@ -240,6 +246,7 @@ interface ClosureCard {
     OfferedOrdersSection,
     OrderAdjustmentGestures,
     PointageCalendar,
+    FourEyesCard,
     PointageHoldCard,
     CompanyCell,
   ],
@@ -553,8 +560,8 @@ export class ClosuresTab {
   }
 
   /** Un rattrapage est proposé : il se dit, et le bon porte désormais son écart. */
-  protected async onProposed(): Promise<void> {
-    this.notify.success('Proposée : une autre personne doit la valider.');
+  protected async onProposed(outcome: GestureOutcome): Promise<void> {
+    this.notify.success(gestureConfirmation(outcome));
     await this.load();
   }
 

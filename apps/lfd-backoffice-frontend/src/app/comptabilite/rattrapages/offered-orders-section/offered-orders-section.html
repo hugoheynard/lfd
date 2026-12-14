@@ -34,7 +34,7 @@
       [siblings]="[]"
       [disabled]="disabled()"
       [deliveredOnly]="true"
-      (proposed)="proposed.emit()"
+      (proposed)="proposed.emit($event)"
     />
   </ng-template>
 </fold-data-table>

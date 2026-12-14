@@ -46,6 +46,9 @@ interface PreviewCall {
 }
 
 interface Setup {
+  /** La validation à quatre yeux ; allumée par défaut, comme une ligne absente. */
+  readonly fourEyes?: boolean;
+  readonly refuseCode?: string;
   readonly preview?: (call: PreviewCall) => Promise<ObservedCancellationPreviewView>;
   readonly refusePropose?: string;
   readonly data?: ObservedCancellationDialogData;
@@ -72,6 +75,7 @@ async function render(setup: Setup = {}) {
               ? Promise.resolve(closablePreview())
               : setup.preview({ cause, kept });
           },
+          adjustmentFourEyes: () => Promise.resolve({ enabled: setup.fourEyes ?? true }),
           proposeObservedCancellation: (
             orderId: string,
             payload: ProposeObservedCancellationPayload,
@@ -79,11 +83,11 @@ async function render(setup: Setup = {}) {
           ) => {
             proposed.push({ orderId, payload, key });
             return setup.refusePropose === undefined
-              ? Promise.resolve({ id: 'prop_1' })
+              ? Promise.resolve({ id: 'prop_1', applied: setup.fourEyes === false, approval: null })
               : Promise.reject(
                   new HttpErrorResponse({
                     status: 409,
-                    error: { code: 'x', message: setup.refusePropose },
+                    error: { code: setup.refuseCode ?? 'x', message: setup.refusePropose },
                   }),
                 );
           },
@@ -277,7 +281,7 @@ describe('ObservedCancellationDialog', () => {
       seen: { regime: 'account', totalCents: 4_250, capturedCents: 0 },
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
-    expect(closed).toEqual([true]);
+    expect(closed).toEqual(['proposed']);
   });
 
   it('« Autre » demande sa précision : « Proposer » attend qu’elle soit écrite', async () => {
@@ -328,6 +332,43 @@ describe('ObservedCancellationDialog', () => {
     submit(page)?.click();
     await settle();
     expect(proposed).toHaveLength(2);
+    expect(proposed[1]?.key).toBe(proposed[0]?.key);
+  });
+
+  it('validation à quatre yeux éteinte : le bouton dit « Appliquer », et ferme sur « appliquée »', async () => {
+    const { fixture, page, closed, settle } = await render({ fourEyes: false });
+    await chooseCause(fixture, 'customer_absent', settle);
+
+    expect(submit(page)?.textContent?.trim()).toBe('Appliquer');
+    submit(page)?.click();
+    await settle();
+
+    expect(closed).toEqual(['applied']);
+  });
+
+  it('allumée, le bouton dit « Proposer »', async () => {
+    const { page } = await render();
+
+    expect(submit(page)?.textContent?.trim()).toBe('Proposer');
+  });
+
+  it('une validation interrompue dit que la correction attend, et le réessai garde la clé', async () => {
+    const { fixture, page, proposed, closed, settle } = await render({
+      fourEyes: false,
+      refusePropose: 'La validation n’a pas abouti : validez de nouveau pour l’achever.',
+      refuseCode: 'accounting.proposal.execution_interrupted',
+    });
+    await chooseCause(fixture, 'customer_absent', settle);
+
+    submit(page)?.click();
+    await settle();
+    expect(page.querySelector('[data-observed-error]')?.textContent).toContain(
+      'La correction est enregistrée mais pas appliquée : réessayez.',
+    );
+    expect(closed).toEqual([]);
+
+    submit(page)?.click();
+    await settle();
     expect(proposed[1]?.key).toBe(proposed[0]?.key);
   });
 });

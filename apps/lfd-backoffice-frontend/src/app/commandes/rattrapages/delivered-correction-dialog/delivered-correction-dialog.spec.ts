@@ -65,6 +65,9 @@ const DRAFT: DraftView = {
 };
 
 interface Setup {
+  /** La validation à quatre yeux ; allumée par défaut, comme une ligne absente. */
+  readonly fourEyes?: boolean;
+  readonly refuseCode?: string;
   readonly note?: () => Promise<HandedOverNote>;
   readonly preview?: () => Promise<DeliveredCorrectionPreviewView>;
   readonly refusePropose?: string;
@@ -99,6 +102,7 @@ async function render(setup: Setup = {}) {
               ? Promise.resolve(correctablePreview())
               : setup.preview();
           },
+          adjustmentFourEyes: () => Promise.resolve({ enabled: setup.fourEyes ?? true }),
           proposeDeliveredCorrection: (
             orderId: string,
             payload: ProposeDeliveredCorrectionPayload,
@@ -106,11 +110,11 @@ async function render(setup: Setup = {}) {
           ) => {
             proposed.push({ orderId, payload, key });
             return setup.refusePropose === undefined
-              ? Promise.resolve({ id: 'prop_1' })
+              ? Promise.resolve({ id: 'prop_1', applied: setup.fourEyes === false, approval: null })
               : Promise.reject(
                   new HttpErrorResponse({
                     status: 409,
-                    error: { code: 'x', message: setup.refusePropose },
+                    error: { code: setup.refuseCode ?? 'x', message: setup.refusePropose },
                   }),
                 );
           },
@@ -538,7 +542,7 @@ describe('DeliveredCorrectionDialog — la simulation et « Proposer »', () => 
       draft: { id: 'draft_9', revision: saves.length },
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
-    expect(closed).toEqual([true]);
+    expect(closed).toEqual(['proposed']);
   });
 
   it('un 409 de « Proposer » reste dans le dialogue, et le réessai garde la clé', async () => {
@@ -556,5 +560,35 @@ describe('DeliveredCorrectionDialog — la simulation et « Proposer »', () => 
     await flush();
     expect(proposed).toHaveLength(2);
     expect(proposed[1]?.key).toBe(proposed[0]?.key);
+  });
+
+  it('validation à quatre yeux éteinte : « Appliquer », puis ferme sur « appliquée »', async () => {
+    const { fixture, page, closed, flush } = await render({ fourEyes: false });
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+    await chooseReason(fixture, flush);
+
+    expect(submit(page)?.textContent?.trim()).toBe('Appliquer');
+    submit(page)?.click();
+    await flush();
+
+    expect(closed).toEqual(['applied']);
+  });
+
+  it('une validation interrompue le dit, et reste dans le dialogue', async () => {
+    const { fixture, page, closed, flush } = await render({
+      fourEyes: false,
+      refusePropose: 'La validation n’a pas abouti.',
+      refuseCode: 'accounting.proposal.execution_interrupted',
+    });
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+    await chooseReason(fixture, flush);
+
+    submit(page)?.click();
+    await flush();
+
+    expect(text(page, '[data-delivered-error]')).toBe(
+      'La correction est enregistrée mais pas appliquée : réessayez.',
+    );
+    expect(closed).toEqual([]);
   });
 });

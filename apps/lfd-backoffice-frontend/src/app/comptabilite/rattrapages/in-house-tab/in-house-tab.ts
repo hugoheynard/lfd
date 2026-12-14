@@ -21,6 +21,11 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import {
+  gestureConfirmation,
+  type GestureOutcome,
+} from '../../../commandes/rattrapages/gesture-outcome';
+
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
@@ -246,8 +251,8 @@ export class InHouseTab {
   }
 
   /** Un rattrapage est proposé : il se dit, et la commande porte désormais son écart. */
-  protected async onProposed(): Promise<void> {
-    this.notify.success('Proposée : une autre personne doit la valider.');
+  protected async onProposed(outcome: GestureOutcome): Promise<void> {
+    this.notify.success(gestureConfirmation(outcome));
     await this.load();
   }
 

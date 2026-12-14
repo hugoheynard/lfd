@@ -68,7 +68,7 @@ async function render(setup: Setup = {}) {
         useValue: {
           open: (component: unknown, options: { stack?: boolean; data: unknown }) => {
             opened.push({ component, options });
-            return { closed: Promise.resolve(setup.done) };
+            return { closed: Promise.resolve(setup.done === true ? 'proposed' : undefined) };
           },
         },
       },

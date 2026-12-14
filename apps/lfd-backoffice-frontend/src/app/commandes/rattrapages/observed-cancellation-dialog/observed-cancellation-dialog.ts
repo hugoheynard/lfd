@@ -24,6 +24,13 @@ import {
   type FoldSelectOption,
 } from 'fold-ng';
 
+import {
+  FourEyesSetting,
+  gestureErrorMessage,
+  gestureOutcomeOf,
+  gestureSubmitLabel,
+  type GestureOutcome,
+} from '../gesture-outcome';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import {
@@ -122,8 +129,11 @@ export class ObservedCancellationDialog implements FoldPanelContent<ObservedCanc
   readonly data = input.required<ObservedCancellationDialogData>();
 
   private readonly api = inject(AccountingAdjustmentsService);
-  private readonly ref = inject(FoldPanelRef<boolean>);
+  private readonly ref = inject(FoldPanelRef<GestureOutcome>);
   private readonly intents = new GestureIntents();
+  /** Le bouton dit « Appliquer » ou « Proposer », selon la validation à quatre yeux. */
+  private readonly fourEyes = new FourEyesSetting();
+  protected readonly submitLabel = computed(() => gestureSubmitLabel(this.fourEyes.enabled()));
 
   protected readonly causeOptions = OBSERVED_CANCELLATION_CAUSE_OPTIONS;
   protected readonly reasonMax = ADJUSTMENT_REASON_TEXT_MAX;
@@ -288,11 +298,15 @@ export class ObservedCancellationDialog implements FoldPanelContent<ObservedCanc
     this.saving.set(true);
     this.error.set(null);
     try {
-      await this.api.proposeObservedCancellation(orderId, payload, this.intents.keyFor(subject));
+      const outcome = await this.api.proposeObservedCancellation(
+        orderId,
+        payload,
+        this.intents.keyFor(subject),
+      );
       this.intents.done(subject);
-      this.ref.close(true);
+      this.ref.close(gestureOutcomeOf(outcome));
     } catch (caught) {
-      this.error.set(httpErrorMessage(caught, 'L’annulation n’a pas pu être proposée.'));
+      this.error.set(gestureErrorMessage(caught, 'L’annulation n’a pas pu être proposée.'));
     } finally {
       this.saving.set(false);
     }

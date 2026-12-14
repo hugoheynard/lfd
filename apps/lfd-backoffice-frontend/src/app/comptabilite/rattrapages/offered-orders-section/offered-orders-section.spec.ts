@@ -51,7 +51,7 @@ async function render(orders: readonly PointageOfferedOrderView[], done = false)
         useValue: {
           open: (component: unknown) => {
             opened.push(component);
-            return { closed: Promise.resolve(done) };
+            return { closed: Promise.resolve(done ? 'proposed' : undefined) };
           },
         },
       },

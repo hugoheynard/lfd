@@ -96,7 +96,11 @@ async function render(setup: Setup) {
             opened.push({ component, data: options.data });
             return {
               closed: Promise.resolve(
-                component === HandoverBatchDialog ? setup.batchOutcome : setup.dialogOutcome,
+                component === HandoverBatchDialog
+                  ? setup.batchOutcome
+                  : component === ObservedCancellationDialog && setup.dialogOutcome === true
+                    ? 'proposed'
+                    : setup.dialogOutcome,
               ),
             };
           },
@@ -448,7 +452,7 @@ describe('UnconfirmedDeliveriesTab', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(toasts).toEqual(['Proposée : une autre personne doit la valider.']);
+    expect(toasts).toEqual(['Proposée — elle attend une autre personne.']);
     expect(page.textContent).toContain('CMD-2026-0042-relue');
   });
 

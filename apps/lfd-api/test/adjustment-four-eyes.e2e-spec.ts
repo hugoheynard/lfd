@@ -125,6 +125,11 @@ describe("validation à quatre yeux éteinte : le geste s'applique", () => {
     });
     await handOver(ctx, order);
     const author = await corrector();
+    // Qui fait le geste sait qu'il applique, sans le droit de la comptabilité.
+    expect(
+      jsonBody<AdjustmentFourEyesView>(await author.agent.get(`${BASE}/four-eyes`).expect(200)),
+    ).toMatchObject({ enabled: false });
+    await author.agent.get(FOUR_EYES).expect(403);
     const orders = await ctx.prisma.order.findMany({
       where: { companyId: payerId },
       select: { id: true },

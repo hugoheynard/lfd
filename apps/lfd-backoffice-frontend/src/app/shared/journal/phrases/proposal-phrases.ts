@@ -81,20 +81,26 @@ const proposed: Phrase = (fact) =>
     ['subjectLabel', 'gesture', 'reasonCode', 'reason'],
   );
 
+/**
+ * Pourquoi l'auteur a validé lui-même : la validation à quatre yeux éteinte,
+ * ou son droit propre (un fait écrit avant `selfApprovalGround` n'a que
+ * `selfApproved`).
+ */
+function selfApproval(fact: PhraseFact): Segment[] {
+  if (fact.payload['selfApprovalGround'] === 'four_eyes_off') {
+    return [text(', validée par son auteur, validation à quatre yeux éteinte')];
+  }
+  return fact.payload['selfApproved'] === true
+    ? [text(', proposée par lui-même (droit de valider ses propres rattrapages)')]
+    : [];
+}
+
 /** « … a validé « Annulation constatée » de la commande « CMD-1 » ». */
 const approved: Phrase = (fact) =>
   byActor(
     fact,
-    [
-      text('a validé '),
-      ...gesture(fact),
-      text(' '),
-      ...order(fact),
-      ...(fact.payload['selfApproved'] === true
-        ? [text(', proposée par lui-même (droit de valider ses propres rattrapages)')]
-        : []),
-    ],
-    ['subjectLabel', 'gesture', 'selfApproved'],
+    [text('a validé '), ...gesture(fact), text(' '), ...order(fact), ...selfApproval(fact)],
+    ['subjectLabel', 'gesture', 'selfApproved', 'selfApprovalGround'],
   );
 
 /** « … a refusé la proposition de rattrapage de la commande « CMD-1 » — « note » ». */

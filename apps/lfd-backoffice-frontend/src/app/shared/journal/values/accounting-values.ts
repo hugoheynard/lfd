@@ -203,6 +203,15 @@ export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
 });
 
 /**
+ * Pourquoi l'auteur a validé son propre rattrapage
+ * (`accounting_adjustment_proposal.approved`, champ `selfApprovalGround`).
+ */
+export const SELF_APPROVAL_GROUND = domain('motif d’une validation par son auteur', {
+  granted_right: 'Il tient le droit de valider ses propres rattrapages',
+  four_eyes_off: 'Validation à quatre yeux éteinte',
+});
+
+/**
  * Pourquoi le livré n'a pas été saisi au départ (`order.delivered_corrected`,
  * § 33) — un remplacement d'article (§ 35, partie 7) corrige aussi le bon.
  */
@@ -266,6 +275,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     POINTAGE_RETRACTION_CAUSE,
     V1_PROOF_LEVEL,
     ADJUSTMENT_PROPOSAL_GESTURE,
+    SELF_APPROVAL_GROUND,
     DELIVERED_CORRECTION_REASON,
     DELIVERED_SUPPLEMENT_REASON,
     SUPPLEMENT_KIND,

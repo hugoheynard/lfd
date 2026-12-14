@@ -93,6 +93,8 @@ const DRAFT: SubstitutionDraftView = {
 };
 
 interface Setup {
+  /** La validation à quatre yeux ; allumée par défaut, comme une ligne absente. */
+  readonly fourEyes?: boolean;
   readonly catalog?: () => Promise<readonly CatalogItemView[]>;
   readonly note?: () => Promise<HandedOverNote>;
   readonly preview?: () => Promise<SubstitutionPreviewView>;
@@ -126,13 +128,18 @@ async function render(setup: Setup = {}) {
               ? Promise.resolve(possibleSubstitution())
               : setup.preview();
           },
+          adjustmentFourEyes: () => Promise.resolve({ enabled: setup.fourEyes ?? true }),
           proposeSubstitution: (
             _orderId: string,
             payload: ProposeSubstitutionPayload,
             key: string,
           ) => {
             proposed.push({ payload, key });
-            return Promise.resolve({ id: 'prop_1' });
+            return Promise.resolve({
+              id: 'prop_1',
+              applied: setup.fourEyes === false,
+              approval: null,
+            });
           },
           substitutionDraft: () => {
             draftReads.push(draftReads.length);
@@ -561,7 +568,7 @@ describe('SubstitutionDialog — la simulation', () => {
       draft: { id: 'draft_9', revision: saves.length },
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
-    expect(closed).toEqual([true]);
+    expect(closed).toEqual(['proposed']);
   });
 });
 

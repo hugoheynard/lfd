@@ -26,6 +26,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { ProposalCard } from '../proposal-card/proposal-card';
+import { gestureConfirmation, isGestureOutcome, type GestureOutcome } from '../gesture-outcome';
 import { DeliveredCorrectionDialog } from '../delivered-correction-dialog/delivered-correction-dialog';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
 import { DeliveredSupplementDialog } from '../delivered-supplement-dialog/delivered-supplement-dialog';
@@ -143,16 +144,19 @@ export class OrderAdjustmentMenu {
 
   /**
    * Le dialogue s'empile (`stack`) : la fiche ouverte en panneau reste
-   * dessous. Une proposition faite se dit, et le menu se relit — la
+   * dessous. Un geste fait se dit (appliqué ou proposé), et le menu se relit — la
    * proposition paraît alors en tête.
    */
   private async run<D>(dialog: Type<FoldPanelContent<D>>, data: D): Promise<void> {
     if (!this.open()) {
       return;
     }
-    const done = await this.panels.open<D, boolean>(dialog, { stack: true, data }).closed;
-    if (done === true) {
-      this.notify.success('Proposée : une autre personne doit la valider.');
+    const done = await this.panels.open<D, GestureOutcome | undefined>(dialog, {
+      stack: true,
+      data,
+    }).closed;
+    if (isGestureOutcome(done)) {
+      this.notify.success(gestureConfirmation(done));
       await this.load();
     }
   }

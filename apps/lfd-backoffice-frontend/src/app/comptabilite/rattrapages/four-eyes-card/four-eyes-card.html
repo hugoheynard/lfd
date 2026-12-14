@@ -1,0 +1,34 @@
+<fold-card data-four-eyes>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Validation à quatre yeux"
+    subtitle="Allumée, une correction d’argent attend une autre personne. Éteinte, une correction d’argent s’applique tout de suite ; le pointage la relit avant la facture."
+  />
+
+  @if (view() === null && loadError(); as message) {
+    <fold-callout variant="alert" data-four-eyes-failed>
+      {{ message }}
+      <button foldButton emphasis="outline" size="sm" type="button" (click)="load()">
+        Réessayer
+      </button>
+    </fold-callout>
+  } @else if (view() === null) {
+    <fold-loading message="Lecture du réglage…" />
+  } @else {
+    @for (state of shown(); track state) {
+      <fold-checkbox
+        label="Validation à quatre yeux"
+        [hint]="hint()"
+        [checked]="state.enabled"
+        (checkedChange)="set($event)"
+        [disabled]="!canWrite() || busy()"
+        data-four-eyes-switch
+      />
+    }
+  }
+
+  @if (refusal(); as message) {
+    <fold-callout variant="alert" announce data-four-eyes-refusal>{{ message }}</fold-callout>
+  }
+</fold-card>

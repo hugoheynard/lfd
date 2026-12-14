@@ -18,7 +18,6 @@ import {
   type ProposeDeliveredSupplementPayload,
 } from '@lfd/contracts';
 import { type SupplementDraftPayload } from '@lfd/backoffice-contracts';
-import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -34,6 +33,13 @@ import {
 } from 'fold-ng';
 
 import { AdminCatalogService } from '../../catalog.service';
+import {
+  FourEyesSetting,
+  gestureErrorMessage,
+  gestureOutcomeOf,
+  gestureSubmitLabel,
+  type GestureOutcome,
+} from '../gesture-outcome';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { AdjustmentDraftSession } from '../adjustment-draft-session';
@@ -105,9 +111,12 @@ export class DeliveredSupplementDialog
 
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly catalogApi = inject(AdminCatalogService);
-  private readonly ref = inject(FoldPanelRef<boolean>);
+  private readonly ref = inject(FoldPanelRef<GestureOutcome>);
   private readonly pauses = inject(ADJUSTMENT_PAUSES);
   private readonly intents = new GestureIntents();
+  /** Le bouton dit « Appliquer » ou « Proposer », selon la validation à quatre yeux. */
+  private readonly fourEyes = new FourEyesSetting();
+  protected readonly submitLabel = computed(() => gestureSubmitLabel(this.fourEyes.enabled()));
   private nextKey = 1;
 
   protected readonly reasonOptions = DELIVERED_SUPPLEMENT_REASON_OPTIONS;
@@ -295,11 +304,15 @@ export class DeliveredSupplementDialog
     this.saving.set(true);
     this.error.set(null);
     try {
-      await this.api.proposeSupplement(orderId, payload, this.intents.keyFor(subject));
+      const outcome = await this.api.proposeSupplement(
+        orderId,
+        payload,
+        this.intents.keyFor(subject),
+      );
       this.intents.done(subject);
-      this.ref.close(true);
+      this.ref.close(gestureOutcomeOf(outcome));
     } catch (caught) {
-      this.error.set(httpErrorMessage(caught, 'Le complément n’a pas pu être proposé.'));
+      this.error.set(gestureErrorMessage(caught, 'Le complément n’a pas pu être proposé.'));
     } finally {
       this.saving.set(false);
     }

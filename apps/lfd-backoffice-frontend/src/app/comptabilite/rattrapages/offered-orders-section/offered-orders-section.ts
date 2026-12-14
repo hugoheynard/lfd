@@ -13,6 +13,7 @@ import { day, euros } from '../../invoice-dossier-format';
 import { draftMarksOf } from '../../pointage-wording';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
+import type { GestureOutcome } from '../../../commandes/rattrapages/gesture-outcome';
 
 /** Une offerte telle que la table l'écrit : le gabarit n'indexe rien. */
 interface OfferedLine {
@@ -84,7 +85,7 @@ export class OfferedOrdersSection {
   readonly orders = input.required<readonly PointageOfferedOrderView[]>();
   readonly disabled = input(false);
   /** Une proposition est faite. */
-  readonly proposed = output();
+  readonly proposed = output<GestureOutcome>();
   /** La fiche ouverte depuis un numéro s'est fermée : le pointage se relit. */
   readonly sheetClosed = output();
 

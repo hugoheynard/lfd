@@ -152,7 +152,7 @@
               [siblings]="[]"
               [disabled]="busy() !== null"
               [deliveredOnly]="true"
-              (proposed)="onProposed()"
+              (proposed)="onProposed($event)"
             />
           </ng-template>
         </fold-data-table>
