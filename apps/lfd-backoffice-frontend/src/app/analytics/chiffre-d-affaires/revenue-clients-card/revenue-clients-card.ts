@@ -19,9 +19,21 @@ interface ClientRow {
   readonly orders: string;
   readonly revenue: string;
   readonly percent: string;
+  /** La longueur de la barre, en % de celle du premier client. */
+  readonly barWidth: number;
 }
 
-/** **Les dix premiers clients** de la période ; une société ouvre sa fiche. */
+const FULL_BAR = 100;
+
+/** Le premier client fait la barre pleine : les écarts restent visibles même si chacun pèse peu. */
+export function barWidthOf(revenueHtCents: number, topHtCents: number): number {
+  return topHtCents <= 0 ? 0 : Math.round((revenueHtCents / topHtCents) * FULL_BAR);
+}
+
+/**
+ * **Les dix premiers clients** de la période, en barres triées : une longueur se
+ * compare mieux qu'un nombre. Une société ouvre sa fiche.
+ */
 @Component({
   selector: 'app-revenue-clients-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,12 +45,14 @@ interface ClientRow {
     RouterLink,
   ],
   templateUrl: './revenue-clients-card.html',
+  styleUrl: './revenue-clients-card.scss',
 })
 export class RevenueClientsCard {
   readonly report = input.required<RevenueReportView>();
 
   protected readonly rows = computed<readonly ClientRow[]>(() => {
     const { topClients, current } = this.report();
+    const topHtCents = Math.max(0, ...topClients.map((client) => client.revenueHtCents));
     return topClients.map((client) => ({
       key: client.clientKey,
       name: client.name === '' ? 'Sans nom' : client.name,
@@ -46,14 +60,14 @@ export class RevenueClientsCard {
       orders: String(client.orders),
       revenue: formatCents(client.revenueHtCents),
       percent: percentOf(client.revenueHtCents, current.revenueHtCents),
+      barWidth: barWidthOf(client.revenueHtCents, topHtCents),
     }));
   });
 
   protected readonly columns: readonly FoldTableColumn<ClientRow>[] = [
     { key: 'name', label: 'Client' },
+    { key: 'revenue', label: 'CA HT et part du total' },
     { key: 'orders', label: 'Commandes', numeric: true },
-    { key: 'revenue', label: 'CA HT', numeric: true },
-    { key: 'percent', label: '% du CA', numeric: true },
   ];
 
   protected readonly rowKey = (row: ClientRow): string => row.key;

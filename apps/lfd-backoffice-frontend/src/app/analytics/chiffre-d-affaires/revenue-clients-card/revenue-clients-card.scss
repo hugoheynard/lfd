@@ -1,0 +1,27 @@
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  min-width: 14rem;
+}
+
+.bar-track {
+  flex: 1 1 auto;
+  height: 0.75rem;
+  border-radius: var(--fold-radius-sm);
+  background: var(--fold-color-surface-muted);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--fold-radius-sm);
+  background: var(--fold-color-primary);
+}
+
+.bar-figure {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

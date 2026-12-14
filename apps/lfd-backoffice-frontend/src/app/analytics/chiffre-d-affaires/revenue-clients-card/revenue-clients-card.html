@@ -19,8 +19,14 @@
         {{ row.name }}
       }
     </ng-template>
+    <ng-template foldCell="revenue" let-row>
+      <div class="bar-cell">
+        <span class="bar-track" aria-hidden="true">
+          <span class="bar" [style.width.%]="row.barWidth"></span>
+        </span>
+        <span class="bar-figure">{{ row.revenue }} · {{ row.percent }}</span>
+      </div>
+    </ng-template>
     <ng-template foldCell="orders" let-row>{{ row.orders }}</ng-template>
-    <ng-template foldCell="revenue" let-row>{{ row.revenue }}</ng-template>
-    <ng-template foldCell="percent" let-row>{{ row.percent }}</ng-template>
   </fold-data-table>
 </fold-card>
