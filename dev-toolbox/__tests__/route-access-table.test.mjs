@@ -17,7 +17,12 @@ export const routes = [
   { path: 'paire', canActivate: PAIR, loadComponent: () => import('./x') },
   { path: 'calcule', canActivate: [anyPermissionGuard(...perms())], loadComponent: () => import('./x') },
   ...sectionRoutes,
+  { path: 'boutique', loadChildren: () => import('./shop/shop.routes').then((m) => m.shopRoutes) },
   ...DEV,
+];`,
+  "app/shop/shop.routes.ts": `
+export const shopRoutes = [
+  { path: 'articles', canActivate: [permissionGuard('s:read')], loadComponent: () => import('./a') },
 ];`,
   "app/section/section.routes.ts": `
 export const sectionRoutes = [
@@ -35,6 +40,7 @@ const TABLE = `const SCREENS = {
   calcule: 'x:read',
   section: { anyOf: ['a:read', 'c:read'] },
   'section/vue': null,
+  'boutique/articles': 's:read',
   dev: OPEN,
 };`;
 
@@ -52,7 +58,7 @@ const DEV_BUILD = new Map([["app/dev/dev-tools.ts", "app/dev/dev-tools.dev.ts"]]
 test("passe : chaque écran est à la table, sous son droit exact", () => {
   const result = verdict(tree(SOURCES, DEV_BUILD), readTable(TABLE));
   assert.deepEqual(result.failures, []);
-  assert.equal(result.screens, 6);
+  assert.equal(result.screens, 7);
   assert.deepEqual(result.uncompared, ["calcule"]);
 });
 
@@ -130,4 +136,22 @@ test("auto-contrôle : sans table lisible ni écrans, rien n'est compté", () =>
   assert.equal(verdict([], new Map()).screens, 0);
   assert.equal(accessKey(null), null);
   assert.equal(accessKey({ anyOf: ["a", "b"] }), "a | b");
+});
+
+test("suit un loadChildren : ses écrans passent les mêmes contrôles", () => {
+  const table = TABLE.replace("  'boutique/articles': 's:read',\n", "");
+  const { failures } = verdict(tree(SOURCES, DEV_BUILD), readTable(table));
+  assert.ok(failures.some((f) => f.message.includes("boutique/articles")));
+});
+
+test("refuse : un loadChildren d'une autre forme est illisible, pas ignoré", () => {
+  const sources = {
+    ...SOURCES,
+    "app/app.routes.ts": SOURCES["app/app.routes.ts"].replace(
+      ".then((m) => m.shopRoutes)",
+      ".then(pick)",
+    ),
+  };
+  const { failures } = verdict(tree(sources, DEV_BUILD), readTable(TABLE));
+  assert.ok(failures.some((f) => /loadChildren illisible/.test(f.message)));
 });

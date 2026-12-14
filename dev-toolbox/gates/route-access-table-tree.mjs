@@ -5,7 +5,8 @@
  *
  * Lit par l'AST TypeScript, en suivant les constantes du fichier et celles
  * importées par un chemin relatif : `...commercialRoutes`,
- * `canActivate: COUNTER_ORDER_GUARDS`. Ce qui ne se résout pas sans exécuter
+ * `canActivate: COUNTER_ORDER_GUARDS`, et le sous-arbre chargé à la demande
+ * `loadChildren: () => import('./x').then((m) => m.routes)`. Ce qui ne se résout pas sans exécuter
  * le code — un garde dont les permissions sortent d'un appel
  * (`anyPermissionGuard(...adminEntryPermissions())`) — est marqué `unknown`,
  * jamais deviné.
@@ -157,6 +158,7 @@ function routeOf(node, module, load, prefix) {
   const path = [prefix, own ?? "?"].filter((part) => part !== "").join("/");
   const canActivate = property(node, "canActivate");
   const children = property(node, "children");
+  const lazy = property(node, "loadChildren");
   const route = {
     path,
     file: module.path,
@@ -165,5 +167,52 @@ function routeOf(node, module, load, prefix) {
     guards: canActivate ? guardsOf(canActivate.initializer, module, load) : [],
     ...(own === null ? { unresolved: "chemin" } : {}),
   };
-  return [route, ...(children ? flattenRoutes(children.initializer, module, load, path) : [])];
+  const below = children
+    ? flattenRoutes(children.initializer, module, load, path)
+    : lazy
+      ? lazyRoutes(lazy.initializer, module, load, path)
+      : [];
+  return [route, ...below];
+}
+
+/**
+ * Le sous-arbre d'un `loadChildren`, lu dans le fichier qu'il importe. Seule la
+ * forme `() => import('./x').then((m) => m.nom)` se lit ; une autre est
+ * signalée illisible, jamais ignorée.
+ */
+function lazyRoutes(initializer, module, load, prefix) {
+  const target = lazyTarget(unwrap(initializer));
+  const unreadable = [
+    {
+      path: prefix,
+      file: module.path,
+      line: lineOf(module, initializer),
+      unresolved: "loadChildren",
+    },
+  ];
+  if (!target || !target.from.startsWith(".")) return unreadable;
+  let other;
+  try {
+    other = load(normalize(join(dirname(module.path), `${target.from}.ts`)));
+  } catch {
+    return unreadable;
+  }
+  const init = other.constants.get(target.name);
+  return init ? flattenRoutes(init, other, load, prefix) : unreadable;
+}
+
+/** `() => import('./x').then((m) => m.nom)` → `{ from: './x', name: 'nom' }`. */
+function lazyTarget(node) {
+  if (!ts.isArrowFunction(node)) return null;
+  const call = unwrap(node.body);
+  if (!ts.isCallExpression(call) || !ts.isPropertyAccessExpression(call.expression)) return null;
+  if (call.expression.name.text !== "then") return null;
+  const imported = unwrap(call.expression.expression);
+  if (!ts.isCallExpression(imported) || imported.expression.kind !== ts.SyntaxKind.ImportKeyword)
+    return null;
+  const from = literal(imported.arguments[0]);
+  const pick = call.arguments[0] ? unwrap(call.arguments[0]) : null;
+  if (from === null || !pick || !ts.isArrowFunction(pick)) return null;
+  const body = unwrap(pick.body);
+  return ts.isPropertyAccessExpression(body) ? { from, name: body.name.text } : null;
 }
