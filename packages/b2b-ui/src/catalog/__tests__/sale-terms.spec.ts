@@ -5,6 +5,7 @@ import {
   firstSaleQuantityOf,
   floorQuantityOf,
   pieceMinimumOf,
+  pieceMultipleOf,
   lineSaleQuantity,
   nextSaleQuantity,
   previousSaleQuantity,
@@ -122,6 +123,31 @@ describe('sale-terms — le minimum de pièces', () => {
     expect(floorQuantityOf(10, 6)).toBe(12);
     expect(floorQuantityOf(undefined, 6)).toBe(6);
     expect(floorQuantityOf(300, 100)).toBe(300);
+  });
+});
+
+/** Plan `catalogue/plan-multiple-de-commande.md`, X4 : « par 12 », le pas d'une pièce. */
+describe('sale-terms — le multiple de commande', () => {
+  it('le multiple devient le pas, et la première quantité sans minimum', () => {
+    const item = { ...CROISSANT, orderMultiple: 12 };
+    expect(pieceMultipleOf(item)).toBe(12);
+    expect(saleStepOf(item)).toBe(12);
+    expect(firstSaleQuantityOf(item)).toBe(12);
+    expect(toCatalogProduct(item).multiple).toBe(12);
+  });
+
+  it('part du plus petit multiple qui atteint le minimum', () => {
+    expect(firstSaleQuantityOf({ ...CROISSANT, orderMultiple: 12, minQuantity: 24 })).toBe(24);
+    expect(firstSaleQuantityOf({ ...CROISSANT, orderMultiple: 12, minQuantity: 15 })).toBe(24);
+  });
+
+  it('ignore un multiple absent, nul, d’une pièce, ou au poids', () => {
+    for (const orderMultiple of [undefined, null, 1]) {
+      expect(saleStepOf({ ...CROISSANT, orderMultiple })).toBe(1);
+      expect(toCatalogProduct({ ...CROISSANT, orderMultiple }).multiple).toBeUndefined();
+    }
+    expect(pieceMultipleOf({ ...GRAVLAX, orderMultiple: 12 })).toBeNull();
+    expect(saleStepOf({ ...GRAVLAX, orderMultiple: 12 })).toBe(100);
   });
 });
 

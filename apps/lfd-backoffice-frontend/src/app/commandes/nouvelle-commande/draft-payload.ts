@@ -13,7 +13,7 @@ import type {
   StaffSettlement,
 } from '@lfd/contracts';
 
-import { firstSaleQuantityOf, saleStepOf } from '@lfd/b2b-ui/catalog';
+import { firstSaleQuantityOf, pieceMultipleOf, saleStepOf } from '@lfd/b2b-ui/catalog';
 
 import { requestedLineOf, type CartLine } from './cart.store';
 import { NEW_ADDRESS, type DraftSnapshot, type PlannedColumnRef } from './draft.store';
@@ -255,8 +255,10 @@ export function restoreLines(
 
 /**
  * L'unité, le pas et le minimum d'un article au poids, lus au catalogue du
- * jour (P5) ; pour une pièce, rien : l'équipe n'est pas tenue au minimum
- * d'achat (décidé par Hugo le 2026-11-23), la ligne reste celle d'avant.
+ * jour (P5) ; pour une pièce, son seul multiple de commande — pas et plancher,
+ * que le serveur tient pour l'équipe (`plan-multiple-de-commande.md`, Q5) —
+ * mais pas son minimum : l'équipe n'y est pas tenue (décidé par Hugo le
+ * 2026-11-23).
  */
 export function saleTermsOf(
   item: CatalogItemView,
@@ -264,7 +266,8 @@ export function saleTermsOf(
   const step = saleStepOf(item);
   const minimum = firstSaleQuantityOf(item);
   if (item.saleUnit !== 'weight') {
-    return {};
+    const multiple = pieceMultipleOf(item);
+    return multiple === null ? {} : { step: multiple, minimum: multiple };
   }
   return {
     saleUnit: 'weight',

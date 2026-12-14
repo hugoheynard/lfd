@@ -18,5 +18,13 @@ export function particularShelfOf(
   const onShelf = new Set(
     prices.items.filter((item) => item.lockedReason === null).map((item) => item.sku),
   );
-  return catalogue.filter((item) => onShelf.has(item.sku));
+  // Le multiple servi par le catalogue de l'équipe est celui des PROS : le
+  // poser ici ferait avancer le particulier au pas d'une autre clientèle. Sans
+  // multiple, le serveur juge avec celui du particulier et son refus le nomme
+  // (`plan-multiple-de-commande.md`, Q5).
+  return catalogue
+    .filter((item) => onShelf.has(item.sku))
+    .map((item) =>
+      (item.orderMultiple ?? null) === null ? item : { ...item, orderMultiple: null },
+    );
 }

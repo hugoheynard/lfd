@@ -18,6 +18,9 @@
     @if (minimumLabel(); as minimum) {
       <span class="unit" data-minimum>{{ minimum }}</span>
     }
+    @if (multipleLabel(); as multiple) {
+      <span class="unit" data-order-multiple>{{ multiple }}</span>
+    }
     @if (weight(); as shown) {
       <span class="unit" data-weight>{{ shown }}</span>
     }

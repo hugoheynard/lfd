@@ -704,6 +704,11 @@ export interface ClientCopy {
      */
     readonly minimumPieces: string;
     /**
+     * `{n}` = le multiple de commande de l'article (« par 12 », plan
+     * `catalogue/plan-multiple-de-commande.md`), toujours au moins deux.
+     */
+    readonly orderMultiplePieces: string;
+    /**
      * La mention d'une promotion qu'un acheminement ouvrirait (plan des
      * promotions, lot L10) — le prix du rayon ne la compte pas. `{discount}`
      * = « −20 % » ou « −5,00 € » ({@link discountPercent}, {@link discountAmount}) ;

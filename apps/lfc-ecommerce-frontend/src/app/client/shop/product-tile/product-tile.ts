@@ -45,6 +45,7 @@ import { FulfillmentOfferLabels } from '../promotion-offers';
 import {
   isSoldByWeight,
   pieceMinimumOf,
+  pieceMultipleOf,
   quantityLabel,
   saleUnitOf,
   stepOf,
@@ -280,6 +281,14 @@ export class ProductTile {
   protected readonly minimumLabel = computed(() => {
     const minimum = pieceMinimumOf(this.product());
     return minimum === null ? null : fill(this.t().product.minimumPieces, { n: String(minimum) });
+  });
+
+  /** « Par 12 » à côté du minimum, ou `null` sans multiple (`plan-multiple-de-commande.md`, Q8). */
+  protected readonly multipleLabel = computed(() => {
+    const multiple = pieceMultipleOf(this.product());
+    return multiple === null
+      ? null
+      : fill(this.t().product.orderMultiplePieces, { n: String(multiple) });
   });
 
   protected readonly perKiloHint = computed(() => {

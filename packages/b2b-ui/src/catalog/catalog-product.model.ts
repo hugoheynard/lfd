@@ -42,6 +42,12 @@ export interface CatalogProduct {
    * article au poids, ou le minimum de pièces (plan quantité minimale, Q6).
    */
   minimum?: number;
+  /**
+   * Le multiple de commande d'un article à la pièce (« par 12 »,
+   * `plan-multiple-de-commande.md`) : le pas imposé du stepper, sans choix
+   * unité/colis — le serveur refuse toute autre quantité.
+   */
+  multiple?: number;
 }
 
 /**

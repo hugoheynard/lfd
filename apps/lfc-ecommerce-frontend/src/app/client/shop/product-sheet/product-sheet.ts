@@ -41,6 +41,7 @@ import { exceedsShelf, ShelfStockToday } from '../shelf-stock-today.store';
 import {
   firstQuantityOf,
   pieceMinimumOf,
+  pieceMultipleOf,
   isSoldByWeight,
   lineTotalOf,
   nextQuantity,
@@ -320,6 +321,15 @@ export class ProductSheet {
     const product = this.product();
     const minimum = product === null ? null : pieceMinimumOf(product);
     return minimum === null ? null : fill(this.t().product.minimumPieces, { n: String(minimum) });
+  });
+
+  /** « Par 12 » à côté du minimum, ou `null` sans multiple (`plan-multiple-de-commande.md`, Q8). */
+  protected readonly multipleLabel = computed(() => {
+    const product = this.product();
+    const multiple = product === null ? null : pieceMultipleOf(product);
+    return multiple === null
+      ? null
+      : fill(this.t().product.orderMultiplePieces, { n: String(multiple) });
   });
 
   protected readonly perKiloHint = computed(() => {

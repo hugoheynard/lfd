@@ -3,6 +3,7 @@ import {
   lineTotalOf,
   nextQuantity,
   pieceMinimumOf,
+  pieceMultipleOf,
   previousQuantity,
   quantityLabel,
   requestedLine,
@@ -95,6 +96,28 @@ describe('sale-unit', () => {
       saleUnit: 'weight',
     });
     expect(requestedLine('VIE-001', 2, piece)).toEqual({ sku: 'VIE-001', quantity: 2 });
+  });
+
+  /** `plan-multiple-de-commande.md`, X4 : « par 12 », le pas d'une pièce. */
+  describe('le multiple de commande', () => {
+    it('avance de 12 en 12, à partir de 12', () => {
+      const item: SaleTerms = { orderMultiple: 12 };
+      expect(pieceMultipleOf(item)).toBe(12);
+      expect(stepOf(item)).toBe(12);
+      expect(firstQuantityOf(item)).toBe(12);
+      expect(nextQuantity(item, 12)).toBe(24);
+      expect(previousQuantity(item, 12)).toBe(0);
+      expect(typedQuantity(item, 15)).toBe(24);
+    });
+
+    it('part du plus petit multiple qui atteint le minimum', () => {
+      expect(firstQuantityOf({ orderMultiple: 12, minQuantity: 24 })).toBe(24);
+    });
+
+    it('n’a pas d’effet au poids, ni à 1', () => {
+      expect(pieceMultipleOf({ ...byWeight(100, null), orderMultiple: 12 })).toBeNull();
+      expect(stepOf({ orderMultiple: 1 })).toBe(1);
+    });
   });
 
   describe('typedQuantity — la saisie suit les crans des boutons', () => {

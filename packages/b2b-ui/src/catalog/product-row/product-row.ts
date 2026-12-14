@@ -81,7 +81,10 @@ export class ProductRow<T extends CatalogProduct = CatalogProduct> {
     computation: () => this.product().saleUnit !== 'weight' && (this.product().step ?? 1) > 1,
   });
 
-  readonly step = computed(() => (this.byWeight() || this.byPack() ? this.packSize() : 1));
+  /** Le pas : le colis choisi, le pas au poids, ou le multiple de commande imposé. */
+  readonly step = computed(() =>
+    this.byWeight() || this.byPack() ? this.packSize() : (this.product().multiple ?? 1),
+  );
   /**
    * Le plancher : le premier multiple du pas qui atteint le minimum de
    * l'article (au poids, ou en pièces — plan quantité minimale, Q6), le pas

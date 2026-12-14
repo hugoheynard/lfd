@@ -16,8 +16,21 @@ import { optionChoicesField, type LineOptionChoice } from '@lfd/b2b-ui/line-opti
 /** Ce qu'il faut de l'article pour savoir comment il se compte. */
 export type SaleTerms = Pick<
   ShopItemView,
-  'saleUnit' | 'weightStepGrams' | 'weightMinGrams' | 'minQuantity'
+  'saleUnit' | 'weightStepGrams' | 'weightMinGrams' | 'minQuantity' | 'orderMultiple'
 >;
+
+/**
+ * Le multiple de commande de l'article pour qui regarde (« par 12 », plan
+ * `documentation/catalogue/plan-multiple-de-commande.md`) — `null` sans
+ * multiple, et toujours `null` au poids, qui a son pas en grammes.
+ */
+export function pieceMultipleOf(item: SaleTerms): number | null {
+  if (isSoldByWeight(item)) {
+    return null;
+  }
+  const multiple = item.orderMultiple ?? null;
+  return multiple !== null && multiple > 1 ? multiple : null;
+}
 
 /**
  * Le minimum de pièces de l'article pour qui regarde (plan
@@ -42,7 +55,8 @@ export function isSoldByWeight(item: SaleTerms): boolean {
 }
 
 /**
- * Le pas d'un geste : une pièce, ou le pas de l'article au poids.
+ * Le pas d'un geste : une pièce (ou le multiple de commande de l'article), ou
+ * le pas de l'article au poids.
  *
  * `null` = un article au poids sans pas — le serveur refuse toute quantité
  * (`orders.line.weight_without_step`) : aucun geste ne l'ajoute, plutôt qu'un
@@ -50,15 +64,15 @@ export function isSoldByWeight(item: SaleTerms): boolean {
  */
 export function stepOf(item: SaleTerms): number | null {
   if (!isSoldByWeight(item)) {
-    return 1;
+    return pieceMultipleOf(item) ?? 1;
   }
   const step = item.weightStepGrams ?? null;
   return step !== null && step > 0 ? step : null;
 }
 
 /**
- * La plus petite quantité qu'on peut prendre : une pièce, ou le minimum de
- * pièces de l'article ; au poids, le premier multiple du pas qui atteint le
+ * La plus petite quantité qu'on peut prendre : une pièce, ou le premier
+ * multiple de commande qui atteint le minimum de pièces ; au poids, le premier multiple du pas qui atteint le
  * minimum (le pas lui-même sans minimum). Le « − » d'une ligne à cette
  * quantité la retire entière : rien ne se prend entre 1 et le minimum.
  */
@@ -67,10 +81,10 @@ export function firstQuantityOf(item: SaleTerms): number | null {
   if (step === null) {
     return null;
   }
-  if (!isSoldByWeight(item)) {
-    return pieceMinimumOf(item) ?? step;
-  }
-  const minimum = Math.max(item.weightMinGrams ?? 0, step);
+  const minimum = Math.max(
+    (isSoldByWeight(item) ? item.weightMinGrams : pieceMinimumOf(item)) ?? 0,
+    step,
+  );
   return Math.ceil(minimum / step) * step;
 }
 

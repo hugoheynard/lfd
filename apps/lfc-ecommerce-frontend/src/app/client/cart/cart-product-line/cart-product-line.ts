@@ -17,6 +17,7 @@ import {
   firstQuantityOf,
   isSoldByWeight,
   pieceMinimumOf,
+  pieceMultipleOf,
   quantityLabel,
   stepOf,
 } from '../../shop/sale-unit';
@@ -127,6 +128,14 @@ export class CartProductLine {
   protected readonly minimumLabel = computed(() => {
     const minimum = pieceMinimumOf(this.line().product);
     return minimum === null ? null : fill(this.t().product.minimumPieces, { n: String(minimum) });
+  });
+
+  /** « Par 12 » à côté du minimum, ou `null` sans multiple (`plan-multiple-de-commande.md`, Q8). */
+  protected readonly multipleLabel = computed(() => {
+    const multiple = pieceMultipleOf(this.line().product);
+    return multiple === null
+      ? null
+      : fill(this.t().product.orderMultiplePieces, { n: String(multiple) });
   });
 
   protected readonly minimum = computed(() => firstQuantityOf(this.line().product) ?? 1);

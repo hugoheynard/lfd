@@ -11,6 +11,7 @@ export {
   lineSaleQuantity,
   nextSaleQuantity,
   pieceMinimumOf,
+  pieceMultipleOf,
   previousSaleQuantity,
   saleQuantityLabel,
   saleStepOf,

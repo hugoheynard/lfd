@@ -47,6 +47,14 @@ describe('particularShelfOf — la liste d’un particulier au comptoir', () => 
     expect(shown.map((row) => row.sku)).toEqual(['A']);
   });
 
+  it('ne prête pas le multiple des pros au particulier : le serveur juge avec le sien', () => {
+    const shown = particularShelfOf([{ ...item('A'), orderMultiple: 12 }], {
+      audience: 'public',
+      items: [price('A')],
+    });
+    expect(shown[0]?.orderMultiple).toBeNull();
+  });
+
   it('un rayon vide ne montre rien — jamais le catalogue entier', () => {
     expect(particularShelfOf([item('A')], { audience: 'public', items: [] })).toEqual([]);
   });

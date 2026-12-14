@@ -6,8 +6,8 @@
   <div class="mq">
     @if (!isDefault()) {
       <fold-checkbox
-        label="Suit le minimum de la déclinaison par défaut"
-        hint="Les minimums se lisent alors sur le défaut. La corriger là-bas la corrige ici."
+        label="Suit les options de la déclinaison par défaut"
+        hint="Les minimums et les multiples se lisent alors sur le défaut. La corriger là-bas la corrige ici."
         [checked]="follows()"
         [disabled]="busy()"
         (checkedChange)="follows.set($event)"
@@ -27,10 +27,29 @@
         />
       }
     </fold-fieldset>
+    <fold-fieldset legend="Se commande par, en pièces" direction="horizontal">
+      @for (field of fields; track field.key) {
+        <fold-number-input
+          [label]="field.label"
+          placeholder="Aucun"
+          integer
+          [min]="2"
+          [value]="multipleOf(field.key)"
+          [readOnly]="follows()"
+          [disabled]="busy()"
+          (valueChange)="setMultiple(field.key, $event)"
+        />
+      }
+    </fold-fieldset>
     @if (invalid()) {
       <fold-callout variant="alert">
-        Un minimum compte au moins 2 pièces, en nombre entier. Laissez le champ vide pour ne poser
-        aucun minimum.
+        Un minimum ou un multiple compte au moins 2 pièces, en nombre entier. Laissez le champ vide
+        pour n'en poser aucun.
+      </fold-callout>
+    }
+    @if (offMultiple()) {
+      <fold-callout variant="alert">
+        Le minimum doit être un multiple du « par » de la même clientèle (par 12 : minimum 12, 24…).
       </fold-callout>
     }
     <div class="mq-actions">

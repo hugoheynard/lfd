@@ -16,10 +16,12 @@ import {
   shelfTreeOf,
   UNKNOWN_FAMILY_LABEL,
   firstSaleQuantityOf,
+  pieceMultipleOf,
   ProductRow,
   ProductSearch,
   saleQuantityLabel,
   saleStepOf,
+  settleSaleQuantity,
   toCatalogProduct,
   type CatalogOrder,
   type CatalogProduct,
@@ -353,11 +355,12 @@ function saleTermsOf(item: CatalogItemView | undefined): Partial<CatalogProduct>
   if (item === undefined) {
     return {};
   }
-  const { saleUnit, step, minimum, unit, outOfStock } = toCatalogProduct(item);
+  const { saleUnit, step, minimum, unit, outOfStock, multiple } = toCatalogProduct(item);
   if (saleUnit !== 'weight') {
-    // Une pièce n'apporte rien : l'équipe n'est pas tenue au minimum d'achat
-    // (décidé par Hugo le 2026-11-23).
-    return {};
+    // Une pièce n'apporte que son multiple de commande, que le serveur tient
+    // pour l'équipe (`plan-multiple-de-commande.md`, Q5) ; pas son minimum :
+    // l'équipe n'y est pas tenue (décidé par Hugo le 2026-11-23).
+    return multiple === undefined ? {} : { multiple };
   }
   return {
     saleUnit,
@@ -417,6 +420,23 @@ function fromHabit(
   return stat.stillAvailable ? withShelfPricing(line, shelfPricingOf(prices, stat.sku)) : line;
 }
 
+/**
+ * La quantité d'une commande reprise : la sienne ; au poids, relevée au
+ * minimum d'aujourd'hui, que le serveur exige ; à la pièce, recalée sur le
+ * multiple de commande du jour s'il y en a un (`plan-multiple-de-commande.md`).
+ * Une pièce n'a pas de minimum pour l'équipe.
+ */
+function resumedQuantityOf(quantity: number, item: CatalogItemView | undefined): number {
+  if (item === undefined) {
+    return quantity;
+  }
+  if (item.saleUnit === 'weight') {
+    return Math.max(quantity, firstSaleQuantityOf(item) ?? 0);
+  }
+  const multiple = pieceMultipleOf(item);
+  return multiple === null ? quantity : settleSaleQuantity(quantity, undefined, multiple);
+}
+
 function fromOrderLine(
   line: OrderView['lines'][number],
   item: CatalogItemView | undefined,
@@ -433,12 +453,7 @@ function fromOrderLine(
     },
     unitPriceMillicents: line.unitPriceMillicents,
     hint: `×${saleQuantityLabel(line.quantity, line.saleUnit)}`,
-    // Reprise d'une commande : sa quantité. Au poids seulement, le minimum
-    // d'aujourd'hui, que le serveur exige ; une pièce n'en a pas pour l'équipe.
-    quantity:
-      item === undefined || item.saleUnit !== 'weight'
-        ? line.quantity
-        : Math.max(line.quantity, firstSaleQuantityOf(item) ?? 0),
+    quantity: resumedQuantityOf(line.quantity, item),
     available: true,
     priceSuffix: 'HT',
     unavailableLabel: RETIRED_LABEL,

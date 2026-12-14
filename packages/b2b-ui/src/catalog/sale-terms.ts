@@ -21,6 +21,20 @@ export interface SaleTerms {
    * `null` = pas de minimum ; sans effet au poids, qui a `weightMinGrams`.
    */
   readonly minQuantity?: number | null | undefined;
+  /**
+   * Le multiple de commande en pièces (`documentation/catalogue/plan-multiple-de-commande.md`)
+   * — « par 12 ». Absent ou `null` = aucun ; sans effet au poids.
+   */
+  readonly orderMultiple?: number | null | undefined;
+}
+
+/** Le multiple de commande d'un article à la pièce, ou `null` (aucun, ou au poids). */
+export function pieceMultipleOf(terms: SaleTerms): number | null {
+  if (saleUnitOf(terms) !== 'piece') {
+    return null;
+  }
+  const multiple = terms.orderMultiple ?? null;
+  return multiple !== null && multiple > 1 ? multiple : null;
 }
 
 /** Le minimum de pièces d'un article à la pièce, ou `null` (aucun, ou au poids). */
@@ -38,7 +52,8 @@ export function saleUnitOf(terms: SaleTerms): OrderSaleUnit {
 }
 
 /**
- * Le pas d'un geste : une pièce, ou le pas de l'article au poids.
+ * Le pas d'un geste : une pièce (ou le multiple de commande de l'article), ou
+ * le pas de l'article au poids.
  *
  * `null` = un article au poids sans pas : le serveur refuse toute quantité
  * (`orders.line.weight_without_step`), et aucun geste ne doit l'ajouter plutôt
@@ -46,15 +61,15 @@ export function saleUnitOf(terms: SaleTerms): OrderSaleUnit {
  */
 export function saleStepOf(terms: SaleTerms): number | null {
   if (saleUnitOf(terms) === 'piece') {
-    return 1;
+    return pieceMultipleOf(terms) ?? 1;
   }
   const step = terms.weightStepGrams ?? null;
   return step !== null && step > 0 ? step : null;
 }
 
 /**
- * La plus petite quantité qu'on peut prendre : une pièce, ou le minimum de
- * pièces de l'article ; au poids, le premier multiple du pas qui atteint le
+ * La plus petite quantité qu'on peut prendre : une pièce, ou le premier
+ * multiple de commande qui atteint le minimum de pièces de l'article ; au poids, le premier multiple du pas qui atteint le
  * minimum (le pas lui-même sans minimum). `null` quand l'article au poids n'a
  * pas de pas. Le serveur refuse dessous (`orders.line.quantity_below_minimum`).
  */
@@ -64,7 +79,7 @@ export function firstSaleQuantityOf(terms: SaleTerms): number | null {
     return null;
   }
   if (saleUnitOf(terms) === 'piece') {
-    return pieceMinimumOf(terms) ?? step;
+    return floorQuantityOf(pieceMinimumOf(terms) ?? undefined, step);
   }
   const minimum = Math.max(terms.weightMinGrams ?? 0, step);
   return Math.ceil(minimum / step) * step;

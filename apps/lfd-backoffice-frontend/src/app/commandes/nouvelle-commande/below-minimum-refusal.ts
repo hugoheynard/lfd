@@ -16,3 +16,15 @@ const QUANTITY_BELOW_MINIMUM = 'orders.line.quantity_below_minimum';
 export function isBelowMinimumRefusal(error: unknown): boolean {
   return httpErrorCode(error) === QUANTITY_BELOW_MINIMUM;
 }
+
+/**
+ * Le refus « une ligne n'est pas un multiple du multiple de commande de
+ * l'article » (409, `documentation/catalogue/plan-multiple-de-commande.md`,
+ * Q8) — son jumeau : le message du serveur nomme l'article et les deux
+ * quantités qui passeraient, et il se corrige à la saisie de même.
+ */
+const QUANTITY_OFF_MULTIPLE = 'orders.line.quantity_off_multiple';
+
+export function isOffMultipleRefusal(error: unknown): boolean {
+  return httpErrorCode(error) === QUANTITY_OFF_MULTIPLE;
+}

@@ -10,6 +10,7 @@ import { ProductFormStore } from '../../product-form-store';
 import { MinQuantitiesForm } from './min-quantities-form';
 
 type Sent = SetVariantMinQuantitiesPayload['minQuantities'];
+type SentMultiples = SetVariantMinQuantitiesPayload['orderMultiples'];
 
 function variant(id: string, overrides: Partial<Variant> = {}): Variant {
   return {
@@ -46,7 +47,7 @@ function variant(id: string, overrides: Partial<Variant> = {}): Variant {
 }
 
 function setup(
-  write: (payload: Sent) => Promise<void>,
+  write: (payload: Sent, multiples?: SentMultiples) => Promise<void>,
   variants: readonly Variant[],
   selected: string,
 ) {
@@ -68,8 +69,12 @@ function setup(
       {
         provide: ProductHttpApi,
         useValue: {
-          setVariantMinQuantities: (_id: string, _variantId: string, payload: Sent) =>
-            write(payload),
+          setVariantMinQuantities: (
+            _id: string,
+            _variantId: string,
+            payload: Sent,
+            multiples?: SentMultiples,
+          ) => write(payload, multiples),
         },
       },
       {
@@ -103,7 +108,7 @@ describe('MinQuantitiesForm — la quantité minimale d’une déclinaison', () 
   it('montre deux champs, Particuliers puis Professionnels', () => {
     const { form, fixture } = setup(async () => undefined, [DEFAULT], 'v1');
     expect(form['fields'].map((field) => field.label)).toEqual(['Particuliers', 'Professionnels']);
-    expect(fixture.nativeElement.querySelectorAll('fold-number-input')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelectorAll('fold-number-input')).toHaveLength(4);
   });
 
   it('refuse localement un minimum sous 2', () => {
@@ -144,6 +149,45 @@ describe('MinQuantitiesForm — la quantité minimale d’une déclinaison', () 
     expect(form['valueOf']('pro')).toBe(6);
     await form['save']();
     expect(sent).toEqual(['follow']);
+  });
+
+  it('envoie les multiples avec les minimums, dans le même geste', async () => {
+    const sent: (SentMultiples | undefined)[] = [];
+    const { form } = setup(
+      async (_payload, multiples) => {
+        sent.push(multiples);
+      },
+      [DEFAULT],
+      'v1',
+    );
+    form['setMultiple']('pro', 6);
+    expect(form['canSave']()).toBe(true);
+    await form['save']();
+    expect(sent).toEqual([{ pro: 6, public: null }]);
+  });
+
+  it('refuse localement un minimum qui n’est pas un multiple du « par »', () => {
+    const { form } = setup(async () => undefined, [DEFAULT], 'v1');
+    form['setMultiple']('pro', 4);
+    expect(form['offMultiple']()).toBe(true);
+    expect(form['canSave']()).toBe(false);
+    form['setValue']('pro', 8);
+    expect(form['offMultiple']()).toBe(false);
+  });
+
+  it('« suit le défaut » montre les multiples du défaut et n’en envoie pas', async () => {
+    const sent: (SentMultiples | undefined)[] = [];
+    const { form } = setup(
+      async (_payload, multiples) => {
+        sent.push(multiples);
+      },
+      [{ ...DEFAULT, orderMultiples: { pro: 6, public: null } }, variant('v2')],
+      'v2',
+    );
+    form['follows'].set(true);
+    expect(form['multipleOf']('pro')).toBe(6);
+    await form['save']();
+    expect(sent).toEqual([undefined]);
   });
 
   it('un refus remet les champs dans l’état chargé', async () => {

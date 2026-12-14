@@ -1,6 +1,6 @@
 import { PermissionsStore } from '../../auth/permissions.store';
 import { GestureIntents } from '../../shared/gesture-intents';
-import { isBelowMinimumRefusal } from './below-minimum-refusal';
+import { isBelowMinimumRefusal, isOffMultipleRefusal } from './below-minimum-refusal';
 import { isGraceRefusal } from './grace-refusal';
 import { isItemLimitReasonRefusal, itemLimitReasonPayloadOf } from './item-limits';
 import { isDeliveryClosedRefusal } from './delivery-closed-refusal';
@@ -1102,6 +1102,10 @@ export class NouvelleCommandePage {
         // reste, le commercial relève la ligne.
         this.lateDraft.set(null);
         this.notify.refused(error, "Une ligne est sous la quantité minimale de l'article.");
+      } else if (isOffMultipleRefusal(error)) {
+        // Même geste : le serveur dit « par 12 » et les quantités qui passent.
+        this.lateDraft.set(null);
+        this.notify.refused(error, "Une ligne n'est pas un multiple de commande de l'article.");
       } else {
         this.lateDraft.set(null);
         this.notify.error(error, "La commande n'a pas pu être enregistrée.");

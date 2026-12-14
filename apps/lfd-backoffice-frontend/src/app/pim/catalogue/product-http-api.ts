@@ -190,6 +190,7 @@ function toVariant(variant: VariantView): Variant {
     nutritionFollowsDefault: variant.nutritionFollowsDefault,
     pricingFollowsDefault: variant.pricingFollowsDefault,
     minQuantities: variant.minQuantities,
+    ...(variant.orderMultiples === undefined ? {} : { orderMultiples: variant.orderMultiples }),
     minQuantityFollowsDefault: variant.minQuantityFollowsDefault,
     // Les deux moitiés de la déclaration viennent d'UNE ligne : `allergenSheet`
     // absent = personne ne s'est prononcé, et il n'y a alors pas non plus de
@@ -713,15 +714,18 @@ export class ProductHttpApi {
   }
 
   /**
-   * Pose la quantité minimale d'une déclinaison — ses minimums, ou `"follow"`
-   * pour suivre le défaut. Sur sa route, hors de « Tout enregistrer ».
+   * Pose les options du commerce d'une déclinaison — ses minimums et ses
+   * multiples, ou `"follow"` pour suivre le défaut. Sur sa route, hors de
+   * « Tout enregistrer ». Sans multiples, le serveur les laisse inchangés.
    */
   async setVariantMinQuantities(
     id: string,
     variantId: string,
     minQuantities: SetVariantMinQuantitiesPayload['minQuantities'],
+    orderMultiples?: SetVariantMinQuantitiesPayload['orderMultiples'],
   ): Promise<void> {
-    const payload: SetVariantMinQuantitiesPayload = { minQuantities };
+    const payload: SetVariantMinQuantitiesPayload =
+      orderMultiples === undefined ? { minQuantities } : { minQuantities, orderMultiples };
     await this.put(`products/${id}/variants/${variantId}/min-quantities`, payload);
   }
 

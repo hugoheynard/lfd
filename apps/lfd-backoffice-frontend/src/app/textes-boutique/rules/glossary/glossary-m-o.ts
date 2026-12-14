@@ -136,6 +136,7 @@ export const GLOSSARY_M_O: Readonly<Record<string, string>> = {
   optionalNote: 'Facultatif — note',
   or: 'Séparateur « ou »',
   orEmail: 'Ou par e-mail',
+  orderMultiplePieces: 'Mention « Par N » — multiple de commande de l’article',
   orders: 'Commandes',
   ordersClosed: 'Commandes fermées',
   ordersClosedHint: 'Commandes fermées — précision',

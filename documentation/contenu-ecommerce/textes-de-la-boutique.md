@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2226 textes
+## Sommaire — 2227 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -19,7 +19,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Connexion et création de compte](#espace-signup) | `signup` | 24 |
 | [Commander — l'écran d'entrée de la commande](#espace-commande) | `commande` | 39 |
 | [Rayon / boutique](#espace-shop) | `shop` | 90 |
-| [Rayon — la fiche produit](#espace-product) | `product` | 36 |
+| [Rayon — la fiche produit](#espace-product) | `product` | 37 |
 | [Barre de commande — la maison et l’heure retenues](#espace-commandterms) | `commandTerms` | 39 |
 | [Choix du jour — la première question d’une commande](#espace-daypicker) | `dayPicker` | 20 |
 | [Modifier — ce qu’on change d’une commande située](#espace-servicechange) | `serviceChange` | 9 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2226** |
+| **Total** | | **2227** |
 
 ## Le parcours de commande
 
@@ -419,7 +419,7 @@ Source : `fr.ts · en.ts · it.ts` · 90 textes.
 
 ### Rayon — la fiche produit — `product`
 
-Source : `fr.ts · en.ts · it.ts` · 36 textes.
+Source : `fr.ts · en.ts · it.ts` · 37 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -432,6 +432,7 @@ Source : `fr.ts · en.ts · it.ts` · 36 textes.
 | `product.perPiece` | / pièce | / piece | / pezzo |  |
 | `product.perKilogram` | / kg | / kg | / kg |  |
 | `product.minimumPieces` | Minimum {n} pièces | Minimum {n} pieces | Minimo {n} pezzi | `{n}` |
+| `product.orderMultiplePieces` | Par {n} | In multiples of {n} | Multipli di {n} | `{n}` |
 | `product.offerAtPickupPoint` | {discount} avec retrait à {place} | {discount} with pickup at {place} | {discount} con ritiro a {place} | `{discount}` `{place}` |
 | `product.offerOnPickup` | {discount} en retrait | {discount} on pickup | {discount} con ritiro | `{discount}` |
 | `product.offerOnDelivery` | {discount} en livraison | {discount} on delivery | {discount} con consegna | `{discount}` |

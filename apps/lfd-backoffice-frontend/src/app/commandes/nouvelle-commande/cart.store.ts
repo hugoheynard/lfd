@@ -22,7 +22,10 @@ export interface CartLine {
    * pièce. Elle part avec la ligne : le serveur refuse une unité discordante.
    */
   readonly saleUnit?: OrderSaleUnit;
-  /** Le pas du stepper : le pas de l'article au poids ; absent = 1. */
+  /**
+   * Le pas du stepper : le pas de l'article au poids, ou son multiple de
+   * commande à la pièce (« par 12 », `plan-multiple-de-commande.md`) ; absent = 1.
+   */
   readonly step?: number;
   /**
    * Le plancher du stepper : le minimum de l'article au poids, ou son minimum
@@ -38,16 +41,23 @@ export interface CartLine {
 
 /**
  * L'unité, le pas et le minimum d'un article au poids, tels que la ligne du
- * panier les garde (P5) ; pour une pièce, son seul minimum de pièces quand il
- * en a un (plan quantité minimale, Q6).
+ * panier les garde (P5) ; pour une pièce, son minimum de pièces quand il en a
+ * un (plan quantité minimale, Q6) et son multiple de commande pour pas — le
+ * serveur le tient pour l'équipe aussi (`plan-multiple-de-commande.md`, Q5).
  */
 export function saleLineOf(product: {
   readonly saleUnit?: OrderSaleUnit | undefined;
   readonly step?: number | undefined;
   readonly minimum?: number | undefined;
+  readonly multiple?: number | undefined;
 }): Pick<CartLine, 'saleUnit' | 'step' | 'minimum'> {
   if (product.saleUnit !== 'weight') {
-    return product.minimum !== undefined && product.minimum > 1 ? { minimum: product.minimum } : {};
+    const multiple =
+      product.multiple !== undefined && product.multiple > 1 ? product.multiple : null;
+    return {
+      ...(product.minimum !== undefined && product.minimum > 1 ? { minimum: product.minimum } : {}),
+      ...(multiple === null ? {} : { step: multiple }),
+    };
   }
   return {
     saleUnit: 'weight',
@@ -92,8 +102,8 @@ export interface PricedCartLine extends CartLine {
 /**
  * La quantité qu'une ligne peut réellement porter : au plancher et sur le pas
  * de l'article (`settleSaleQuantity`, la règle même de la rangée). Une pièce
- * n'a de pas qu'en colis, choix d'écran que la ligne ne garde pas : son pas au
- * panier est 1.
+ * n'a de pas que son multiple de commande — le colis est un choix d'écran que
+ * la ligne ne garde pas.
  */
 export function settledLineQuantity(
   line: Pick<CartLine, 'minimum' | 'step'>,

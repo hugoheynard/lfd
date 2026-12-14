@@ -24,6 +24,7 @@ import type {
   ProductComplianceFinding,
   SaleUnit,
   VariantMinQuantities,
+  VariantOrderMultiples,
 } from '@lfd/pim-contracts';
 
 export type { Locale, LocalizedText, TranslatedLocale } from '@lfd/pim-contracts';
@@ -171,7 +172,13 @@ export interface Variant {
    * aucun.
    */
   minQuantities: VariantMinQuantities;
-  /** Suit-elle la quantité minimale du défaut ? Toujours `false` sur le défaut. */
+  /**
+   * Le multiple de commande, en pièces, par audience — `null` = aucun
+   * (`plan-multiple-de-commande.md`). Résolu comme les minimums, sous le même
+   * drapeau. Absent = un serveur d'avant le multiple.
+   */
+  orderMultiples?: VariantOrderMultiples;
+  /** Suit-elle les options du commerce du défaut (minimums et multiples) ? Toujours `false` sur le défaut. */
   minQuantityFollowsDefault: boolean;
   /**
    * `null` = fiche non renseignée ; `[]` = « aucun allergène » déclaré.

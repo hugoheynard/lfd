@@ -2,7 +2,13 @@ import type { CatalogItemView } from '@lfd/contracts';
 
 import { formatMillicents } from '../order/order-format';
 import type { CatalogProduct } from './catalog-product.model';
-import { firstSaleQuantityOf, pieceMinimumOf, saleStepOf, saleUnitOf } from './sale-terms';
+import {
+  firstSaleQuantityOf,
+  pieceMinimumOf,
+  pieceMultipleOf,
+  saleStepOf,
+  saleUnitOf,
+} from './sale-terms';
 
 /**
  * Un article du **catalogue serveur** en produit affichable.
@@ -27,8 +33,14 @@ export function toCatalogProduct(item: CatalogItemView): CatalogProduct {
   if (saleUnitOf(item) === 'piece') {
     // Un minimum de pièces (plan quantité minimale, Q6) : le plancher du
     // stepper, que la saisie staff respecte comme la boutique.
+    // Un multiple de commande (« par 12 ») : le pas imposé du stepper.
     const minimum = pieceMinimumOf(item);
-    return minimum === null ? base : { ...base, minimum };
+    const multiple = pieceMultipleOf(item);
+    return {
+      ...base,
+      ...(minimum === null ? {} : { minimum }),
+      ...(multiple === null ? {} : { multiple }),
+    };
   }
   // Au poids (P5) : le prix est au kilo, la quantité en grammes, au pas et au
   // minimum de l'article. Sans pas, le serveur refuse toute quantité : la

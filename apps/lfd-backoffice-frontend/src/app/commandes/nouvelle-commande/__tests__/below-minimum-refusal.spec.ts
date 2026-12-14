@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isBelowMinimumRefusal } from '../below-minimum-refusal';
+import { isBelowMinimumRefusal, isOffMultipleRefusal } from '../below-minimum-refusal';
 
 /** L'enveloppe d'erreur telle que `HttpClient` la rend : le corps sous `error`. */
 function refusal(code: string): unknown {
@@ -17,6 +17,12 @@ describe('le refus d’une ligne sous le minimum', () => {
 
   it('ne se confond pas avec un autre refus de ligne', () => {
     expect(isBelowMinimumRefusal(refusal('orders.line.weight_without_step'))).toBe(false);
+  });
+
+  it('le refus hors multiple a son propre code, sans se confondre avec le minimum', () => {
+    expect(isOffMultipleRefusal(refusal('orders.line.quantity_off_multiple'))).toBe(true);
+    expect(isBelowMinimumRefusal(refusal('orders.line.quantity_off_multiple'))).toBe(false);
+    expect(isOffMultipleRefusal(refusal('orders.line.quantity_below_minimum'))).toBe(false);
   });
 
   it('ne reconnaît rien dans une panne réseau', () => {

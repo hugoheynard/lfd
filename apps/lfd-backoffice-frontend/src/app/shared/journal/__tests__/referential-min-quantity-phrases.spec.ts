@@ -43,6 +43,20 @@ describe('la quantité minimale d’une déclinaison', () => {
     expect(render(fact).detail).toEqual([]);
   });
 
+  it('dit aussi le multiple de commande quand le fait le porte', () => {
+    const fact = on({
+      subjectLabel: 'Pain lobster',
+      variant: { id: 'var_1', name: 'Pièce' },
+      minQuantities: { from: NONE, to: NONE },
+      orderMultiples: { from: { pro: null, public: null }, to: { pro: 12, public: null } },
+    });
+
+    expect(render(fact).sentence).toContain(
+      ', et le multiple de commande de aucun multiple à pros : par 12',
+    );
+    expect(render(fact).detail).toEqual([]);
+  });
+
   it('dit « suit la déclinaison par défaut »', () => {
     const fact = on({
       subjectLabel: 'Tarte citron',
