@@ -1,4 +1,8 @@
-import { substitutionStoredPayloadSchema, type SubstitutionReadPricing } from "@lfd/contracts";
+import {
+  deliveredReviewInputSchema,
+  substitutionStoredPayloadSchema,
+  type SubstitutionReadPricing,
+} from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
@@ -13,6 +17,8 @@ import {
 const APPROVED = "approved";
 /** Le geste dont la proposition porte un prix choisi. */
 const SUBSTITUTION = "substitution";
+/** La revue du bon remis : elle porte un prix choisi quand elle remplace. */
+const DELIVERED_REVIEW = "delivered_review";
 
 /** Le prix rangé d'un remplacement ne se relit pas : la fiche ne l'invente pas. */
 class ProposalPricingUnreadableError extends TechnicalError {
@@ -67,11 +73,30 @@ export class PrismaApprovedProposalsReader extends ApprovedProposalsReader {
         proposedAt: row.proposedAt,
         approvedByStaffId: row.decidedByStaffId,
         approvedAt: row.decidedAt,
-        pricing: row.gesture === SUBSTITUTION ? pricingOf(row.id, row.payload) : null,
+        pricing: pricingOfGesture(row.id, row.gesture, row.payload),
       });
     }
     return approved;
   }
+}
+
+/** Le prix choisi d'un geste qui remplace ; `null` pour un autre, ou une revue sans remplacement. */
+function pricingOfGesture(
+  proposalId: string,
+  gesture: string,
+  payload: Prisma.JsonValue,
+): SubstitutionReadPricing | null {
+  if (gesture === SUBSTITUTION) {
+    return pricingOf(proposalId, payload);
+  }
+  if (gesture !== DELIVERED_REVIEW) {
+    return null;
+  }
+  const parsed = deliveredReviewInputSchema.safeParse(payload);
+  if (!parsed.success) {
+    throw new ProposalPricingUnreadableError(proposalId, parsed.error);
+  }
+  return parsed.data.replacements.length === 0 ? null : parsed.data.replacementPricing;
 }
 
 /** @throws {ProposalPricingUnreadableError} la proposition rangée ne se relit pas. */

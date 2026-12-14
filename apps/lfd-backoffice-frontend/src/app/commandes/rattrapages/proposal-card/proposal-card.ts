@@ -19,6 +19,9 @@ import {
   seenAfter,
   seenBefore,
   SUBSTITUTION_TITLE,
+  DELIVERED_REVIEW_TITLE,
+  deliveredReviewSeenAfter,
+  deliveredReviewSeenBefore,
   SUPPLEMENT_TITLE,
   substitutionSeenAfter,
   substitutionSeenBefore,
@@ -82,6 +85,8 @@ export class ProposalCard {
         return SUPPLEMENT_TITLE;
       case 'substitution':
         return SUBSTITUTION_TITLE;
+      case 'delivered_review':
+        return DELIVERED_REVIEW_TITLE;
     }
   });
   protected readonly subtitle = computed(() => proposedSentence(this.proposal()));
@@ -97,6 +102,8 @@ export class ProposalCard {
         return supplementSeenBefore(act.seen);
       case 'substitution':
         return substitutionSeenBefore(act.seen);
+      case 'delivered_review':
+        return deliveredReviewSeenBefore(act.seen);
     }
   });
   protected readonly after = computed(() => {
@@ -110,6 +117,8 @@ export class ProposalCard {
         return supplementSeenAfter(act.seen);
       case 'substitution':
         return substitutionSeenAfter(act.seen);
+      case 'delivered_review':
+        return deliveredReviewSeenAfter(act.seen);
     }
   });
   /** Une offerte ou une interne : l'avant et l'après diraient 0 € → 0 €, la carte dit « sans argent ». */

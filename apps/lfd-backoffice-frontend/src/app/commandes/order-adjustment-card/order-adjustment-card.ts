@@ -48,6 +48,7 @@ const TRAIL_KIND_LABELS: Readonly<Record<AdminAdjustmentTrailKind, string>> = {
   delivered_correction: 'Livré corrigé',
   supplement: 'Des articles en plus',
   substitution: 'Un article remplacé',
+  delivered_review: 'Revue du bon remis',
 };
 
 /** Où en est une entrée du fil : le mot du badge et sa teinte. */

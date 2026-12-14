@@ -1,0 +1,211 @@
+import { z } from "zod";
+
+import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
+import {
+  deliveredCorrectionSeenSchema,
+  type DeliveredCorrectionLineView,
+  type DeliveredCorrectionValueChangeView,
+} from "./accounting-delivered-correction.js";
+import {
+  deliveredSupplementSeenSchema,
+  type DeliveredSupplementLineView,
+} from "./accounting-delivered-supplement.js";
+import { SUBSTITUTION_PRICINGS } from "./accounting-substitution.js";
+import { orderSaleUnitSchema } from "./order.js";
+
+/**
+ * **« Revoir le bon remis »**, le geste composé
+ * (`documentation/comptabilite/facturation/plan-revoir-le-bon-remis.md`, §§ 2.6
+ * à 2.10) : en une seule proposition, le livré corrigé, des articles
+ * remplacés et des articles en plus. D'abord la correction du livré, puis les
+ * remplacements mesurés sur le bon déjà corrigé ; le bon remis prend UNE
+ * nouvelle version, et UN complément porte les remplaçants et les articles en
+ * plus. Cinquième geste de la validation à deux.
+ *
+ * Lire l'aperçu : `b2b_accounting_adjustments:read` ; proposer :
+ * `b2b_accounting_adjustments:write`.
+ */
+
+/**
+ * Les motifs du geste composé : l'union de ceux des trois gestes qu'il
+ * réunit. `other` exige un texte, ligne par ligne.
+ * 🔴 Valeurs écrites en base (CHECK de la proposition, de la trace, de la
+ * correction et du lien du complément).
+ */
+export const DELIVERED_REVIEW_REASON_CODES = [
+  "shortfall_not_declared",
+  "substitution_not_declared",
+  "surplus_not_declared",
+  "other",
+] as const;
+export type DeliveredReviewReasonCode = (typeof DELIVERED_REVIEW_REASON_CODES)[number];
+
+/** Les libellés des motifs : la trace, la correction, le lien et la cloche les écrivent. */
+export const DELIVERED_REVIEW_REASON_LABELS: Readonly<Record<DeliveredReviewReasonCode, string>> = {
+  shortfall_not_declared: "Manque non déclaré au départ",
+  substitution_not_declared: "Article remplacé non saisi",
+  surplus_not_declared: "Article en plus non saisi",
+  other: "Autre",
+};
+
+/**
+ * Le motif propre d'une ligne. Absent ou `null`, la ligne porte le motif commun de la
+ * proposition. « Autre » sans texte : le domaine le refuse en nommant la
+ * ligne.
+ */
+export const deliveredReviewLineReasonSchema = z.strictObject({
+  code: z.enum(DELIVERED_REVIEW_REASON_CODES),
+  text: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
+});
+export type DeliveredReviewLineReasonPayload = z.infer<typeof deliveredReviewLineReasonSchema>;
+
+/** Le livré corrigé d'un article : ce qui est vraiment parti, jamais au-delà du commandé. */
+export const deliveredReviewCorrectionSchema = z.strictObject({
+  sku: z.string().trim().min(1),
+  delivered: z.number().int().min(0),
+  reason: deliveredReviewLineReasonSchema.nullable().default(null),
+});
+export type DeliveredReviewCorrectionPayload = z.infer<typeof deliveredReviewCorrectionSchema>;
+
+/**
+ * Un remplacement, mesuré sur le bon déjà corrigé : l'article d'origine est
+ * repris (le bon le perd), le remplaçant entre par le complément. Le
+ * remplacé se dit dans l'unité de sa ligne ; le remplaçant, en pièces sauf
+ * mention.
+ */
+export const deliveredReviewReplacementSchema = z.strictObject({
+  replacedSku: z.string().trim().min(1),
+  replacedQuantity: z.number().int().min(1),
+  replacementSku: z.string().trim().min(1),
+  replacementQuantity: z.number().int().min(1),
+  replacementSaleUnit: orderSaleUnitSchema.default("piece"),
+  reason: deliveredReviewLineReasonSchema.nullable().default(null),
+});
+export type DeliveredReviewReplacementPayload = z.infer<typeof deliveredReviewReplacementSchema>;
+
+/** Un article parti en plus, au jour de la passation, au palier de sa quantité livrée totale. */
+export const deliveredReviewExtraSchema = z.strictObject({
+  sku: z.string().trim().min(1),
+  quantity: z.number().int().min(1),
+  saleUnit: orderSaleUnitSchema.default("piece"),
+  reason: deliveredReviewLineReasonSchema.nullable().default(null),
+});
+export type DeliveredReviewExtraPayload = z.infer<typeof deliveredReviewExtraSchema>;
+
+/** Au-delà, la saisie n'est plus une revue d'un bon : une borne du `jsonb` rangé. */
+export const DELIVERED_REVIEW_LINES_MAX = 50;
+
+/**
+ * **Les écarts au bon remis** : le livré, les remplacements, les articles en
+ * plus, et le prix des remplaçants — obligatoire dès qu'il y a un
+ * remplacement, absent sinon (le domaine le juge). Au moins un écart.
+ */
+export const deliveredReviewInputSchema = z.strictObject({
+  corrections: z.array(deliveredReviewCorrectionSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
+  replacements: z
+    .array(deliveredReviewReplacementSchema)
+    .max(DELIVERED_REVIEW_LINES_MAX)
+    .default([]),
+  extras: z.array(deliveredReviewExtraSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
+  replacementPricing: z.enum(SUBSTITUTION_PRICINGS).nullable().default(null),
+});
+export type DeliveredReviewInputPayload = z.infer<typeof deliveredReviewInputSchema>;
+
+/**
+ * **Ce que l'auteur a vu** : les deux totaux du bon remis (`null` : le bon
+ * ne change pas, seuls des articles en plus), ceux du complément et ses prix
+ * unitaires (`null` : aucun complément), la remise qui ramène les remplaçants
+ * au prix commandé (HT, 0 sans elle), et le prix choisi. Le geste exige de
+ * les retrouver avant d'écrire.
+ */
+export const deliveredReviewSeenSchema = z.strictObject({
+  correction: deliveredCorrectionSeenSchema.nullable(),
+  supplement: deliveredSupplementSeenSchema.nullable(),
+  /**
+   * Le second complément — les articles en plus, à part quand les remplaçants
+   * sont ramenés au prix d'origine. `null` : un seul complément, ou aucun.
+   */
+  extrasSupplement: deliveredSupplementSeenSchema.nullable().default(null),
+  ceilingCents: z.number().int().min(0),
+  replacementPricing: z.enum(SUBSTITUTION_PRICINGS).nullable(),
+});
+export type DeliveredReviewSeenView = z.infer<typeof deliveredReviewSeenSchema>;
+
+/**
+ * `POST admin/accounting/adjustments/orders/:orderId/delivered-review/preview`
+ * — une lecture en POST : les écarts sont dans le corps. Rien n'est écrit.
+ */
+export const previewDeliveredReviewPayloadSchema = deliveredReviewInputSchema;
+export type PreviewDeliveredReviewPayload = z.infer<typeof previewDeliveredReviewPayloadSchema>;
+
+/**
+ * L'aperçu : le bon remis ligne à ligne avant et après, le complément au prix
+ * de la passation, la remise de plafond, et ce que le client paie avant et
+ * après (le bon et le complément, TTC) — ou le refus.
+ */
+export type DeliveredReviewPreviewView =
+  | {
+      readonly kind: "possible";
+      readonly seen: DeliveredReviewSeenView;
+      readonly noteNumber: string;
+      /** Le bon remis ligne à ligne ; vide quand seul un article en plus s'ajoute. */
+      readonly correctionLines: readonly DeliveredCorrectionLineView[];
+      /** Le jour de réception de la commande, `AAAA-MM-JJ` : celui du complément ; `null` s'il n'est pas lu. */
+      readonly receivedOn: string | null;
+      /** ISO — l'instant du prix du complément ; `null` sans complément. */
+      readonly pricedAsOf: string | null;
+      /** `true` : aucun tarif au jour de la commande, le complément est au prix d'aujourd'hui. */
+      readonly pricedToday: boolean;
+      readonly supplementLines: readonly DeliveredSupplementLineView[];
+      /** Les remises du complément, plafond compris, en centimes HT. */
+      readonly discountCents: number;
+      /** Le bon remis, TTC, avant le geste. */
+      readonly totalBeforeCents: number;
+      /** Le bon remis corrigé et le complément, TTC, après le geste. */
+      readonly totalAfterCents: number;
+      /** Une commande offerte ou interne dont le bon change : ce qu'elle vaut avant et après. */
+      readonly withoutMoney?: DeliveredCorrectionValueChangeView;
+    }
+  | { readonly kind: "refused"; readonly code: string; readonly message: string };
+
+/**
+ * `POST admin/accounting/adjustments/orders/:orderId/delivered-review/proposal`
+ * — « Revoir le bon remis », une fois par intention (`Idempotency-Key`). Le
+ * motif commun (`reasonCode`, `reason`) vaut pour toute ligne qui n'a pas le
+ * sien. Validation à quatre yeux éteinte, la proposition s'applique aussitôt.
+ * Réponse `201` : `AdjustmentProposalOutcomeView`.
+ */
+export const proposeDeliveredReviewPayloadSchema = deliveredReviewInputSchema.extend({
+  reasonCode: z.enum(DELIVERED_REVIEW_REASON_CODES),
+  reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
+  seen: deliveredReviewSeenSchema,
+  draft: proposalDraftReferenceSchema.optional(),
+});
+export type ProposeDeliveredReviewPayload = z.infer<typeof proposeDeliveredReviewPayloadSchema>;
+
+/** Ce que propose une revue du bon remis : ses écarts, tels que rangés, et `seen`. */
+export interface DeliveredReviewActView {
+  readonly gesture: "delivered_review";
+  readonly corrections: readonly DeliveredReviewCorrectionPayload[];
+  readonly replacements: readonly DeliveredReviewReplacementPayload[];
+  readonly extras: readonly DeliveredReviewExtraPayload[];
+  readonly replacementPricing: DeliveredReviewInputPayload["replacementPricing"];
+  readonly seen: DeliveredReviewSeenView;
+}
+
+/**
+ * La part d'une ligne à laquelle un motif propre s'attache, dans la trace et
+ * au journal (`lineReasons`).
+ */
+export const DELIVERED_REVIEW_LINE_PARTS = ["correction", "replacement", "extra"] as const;
+export type DeliveredReviewLinePart = (typeof DELIVERED_REVIEW_LINE_PARTS)[number];
+
+/** Un motif propre, tel que la trace et le journal le gardent. */
+export interface DeliveredReviewLineReasonView {
+  readonly part: DeliveredReviewLinePart;
+  readonly sku: string;
+  readonly reasonCode: DeliveredReviewReasonCode;
+  /** « Libellé — texte ». */
+  readonly reason: string;
+}

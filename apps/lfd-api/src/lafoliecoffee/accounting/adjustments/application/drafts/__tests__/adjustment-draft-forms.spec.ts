@@ -9,6 +9,7 @@ import {
 import { DeliveredCorrectionDraftForm } from "../delivered-correction-draft.form.js";
 import { SubstitutionDraftForm } from "../substitution-draft.form.js";
 import { SupplementDraftForm } from "../supplement-draft.form.js";
+import { DeliveredReviewDraftForm } from "../delivered-review-draft.form.js";
 
 /**
  * **Les formes de brouillon** : chacune range ce qui a été tapé, rien de plus,
@@ -20,6 +21,7 @@ function registry(): AdjustmentDraftForms {
     new SubstitutionDraftForm(),
     new DeliveredCorrectionDraftForm(),
     new SupplementDraftForm(),
+    new DeliveredReviewDraftForm(),
   ]);
 }
 

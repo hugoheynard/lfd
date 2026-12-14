@@ -316,7 +316,12 @@ guichet** côté commandes (`DeliveredReviewDesk`), qui compose les deux
 guichets existants dans une seule unité de travail :
 le bon remis prend **une** nouvelle version (livré corrigé et remplacés
 retirés ensemble), puis **un** complément porte les remplaçants **et** les
-articles en plus. Le prix suit chaque ligne : un remplaçant selon
+articles en plus — ou **deux** quand les remplaçants sont au prix d'origine
+et que la revue porte aussi des articles en plus : la remise de plafond se
+pose sur tout son complément, elle ramènerait les articles en plus avec. L'un
+porte alors les remplaçants et leur remise (sa cible exacte), l'autre les
+articles en plus, tarifés comme tout article en plus ; le lien du complément
+est unique par proposition **et par sorte** (décidé le 2026-12-14). Le prix suit chaque ligne : un remplaçant selon
 `replacementPricing`, un article en plus au jour de la passation, au palier de
 sa quantité livrée totale.
 
@@ -360,7 +365,9 @@ qui entrent par un complément neuf sans toucher l'origine. Le serveur le
 refuse aussi (`BusinessError` : « Ce bon porte un remplacement facturé au prix
 commandé : sa base ne bouge plus. Seuls des articles en plus peuvent encore
 s'ajouter. »). Un remplacement **au prix du remplaçant** ne pose pas de
-cible : il ne verrouille rien.
+cible : il ne verrouille rien. Un plafond posé par une proposition d'avant
+le choix du prix (`legacy_ceiling`) verrouille comme le prix d'origine : toute
+remise de plafond figée sur un complément de remplacement fige la base.
 
 **2.8 Le motif par ligne.** Les motifs restent des listes fermées par geste.
 Le geste composé a la sienne : l'union des trois (« Manque non déclaré au

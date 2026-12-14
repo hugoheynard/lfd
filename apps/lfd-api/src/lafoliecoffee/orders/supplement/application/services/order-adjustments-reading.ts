@@ -80,9 +80,7 @@ export class OrderAdjustmentsReading {
       supplements,
       corrections: corrections.map((correction) => ({
         correction,
-        supplementOrderId:
-          supplements.find((link) => link.proposalId === correction.proposalId)
-            ?.supplementOrderId ?? null,
+        supplementOrderId: correctionSupplementOf(supplements, correction.proposalId),
         approval: approvals.get(correction.proposalId) ?? null,
       })),
     };
@@ -103,4 +101,17 @@ export class OrderAdjustmentsReading {
       approval: approvals.get(link.proposalId) ?? null,
     };
   }
+}
+
+/**
+ * Le complément écrit avec une correction. Une revue du bon remis au prix
+ * d'origine avec des articles en plus en écrit deux : c'est celui du
+ * remplacement qui nomme la correction.
+ */
+function correctionSupplementOf(
+  supplements: readonly OrderSupplementLinkRecord[],
+  proposalId: string,
+): string | null {
+  const own = supplements.filter((link) => link.proposalId === proposalId);
+  return (own.find((link) => link.gesture === "substitution") ?? own[0])?.supplementOrderId ?? null;
 }

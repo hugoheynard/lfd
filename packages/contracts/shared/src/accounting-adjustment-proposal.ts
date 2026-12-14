@@ -6,6 +6,7 @@ import type {
   WithoutMoneyRegime,
 } from "./accounting-delivered-correction.js";
 import type { DeliveredSupplementActView } from "./accounting-delivered-supplement.js";
+import type { DeliveredReviewActView } from "./accounting-delivered-review.js";
 import type { SubstitutionActView } from "./accounting-substitution.js";
 import {
   OBSERVED_CANCELLATION_CAUSES,
@@ -17,10 +18,12 @@ import {
 /**
  * **La validation à deux des rattrapages d'argent**
  * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : une personne propose, une autre valide, et l'effet n'a
- * lieu qu'à la validation. Quatre gestes : l'annulation constatée, le livré
+ * lieu qu'à la validation. Cinq gestes : l'annulation constatée, le livré
  * corrigé (§§ 33 et 34, `accounting-delivered-correction.ts`), le complément
- * constaté après coup (§§ 35 et 36, `accounting-delivered-supplement.ts`) et
- * le remplacement d'un article (§ 35, partie 7, `accounting-substitution.ts`).
+ * constaté après coup (§§ 35 et 36, `accounting-delivered-supplement.ts`), le
+ * remplacement d'un article (§ 35, partie 7, `accounting-substitution.ts`), et
+ * « Revoir le bon remis », qui compose les trois derniers
+ * (`accounting-delivered-review.ts`).
  *
  * Lire et proposer : `b2b_accounting_adjustments` ; valider et refuser :
  * `b2b_accounting_adjustments_approval:write` ; valider sa propre
@@ -54,6 +57,7 @@ export const ADJUSTMENT_PROPOSAL_GESTURES = [
   "delivered_correction",
   "supplement",
   "substitution",
+  "delivered_review",
 ] as const;
 export type AdjustmentProposalGesture = (typeof ADJUSTMENT_PROPOSAL_GESTURES)[number];
 
@@ -242,7 +246,8 @@ export interface AdjustmentProposalView {
     | ObservedCancellationActView
     | DeliveredCorrectionActView
     | DeliveredSupplementActView
-    | SubstitutionActView;
+    | SubstitutionActView
+    | DeliveredReviewActView;
   /**
    * Le code du motif, dans la liste du geste (`act.gesture`) : la cause d'une
    * annulation constatée, le motif d'un livré corrigé, d'un complément ou

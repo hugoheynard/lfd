@@ -56,11 +56,18 @@ export interface SupplementPlacingRequest {
   readonly proposalId: string;
   readonly reasonCode: string;
   readonly reason: string;
-  /** Un remplacement : ce qu'il remplace, la remise de plafond du complément (HT), le prix choisi. */
-  readonly substitution: SupplementSubstitution & {
-    readonly ceilingCents: number;
-    readonly pricing: SubstitutionReadPricing;
-  };
+  /**
+   * Un remplacement : ce qu'il remplace, la remise de plafond du complément
+   * (HT), le prix choisi. Absent : le complément ne porte que des articles en
+   * plus (une revue du bon remis qui ne remplace rien), son lien est un
+   * `supplement`.
+   */
+  readonly substitution?:
+    | (SupplementSubstitution & {
+        readonly ceilingCents: number;
+        readonly pricing: SubstitutionReadPricing;
+      })
+    | undefined;
 }
 
 /**

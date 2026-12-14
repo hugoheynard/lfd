@@ -1,5 +1,6 @@
 import type { JournaledEvent, JournalFact } from "../../../../../platform/journal/journal-fact.js";
 import type { AdjustmentProposal } from "../entities/adjustment-proposal.js";
+import type { LineReason } from "../value-objects/delivered-review-reason.js";
 import type { SelfApprovalReason } from "../value-objects/self-approval-ground.js";
 
 /**
@@ -11,7 +12,7 @@ import type { SelfApprovalReason } from "../value-objects/self-approval-ground.j
 function factOf(
   type: JournalFact["type"],
   proposal: AdjustmentProposal,
-  payload: Readonly<Record<string, string | boolean>>,
+  payload: Readonly<Record<string, string | boolean | readonly LineReason[]>>,
 ): JournalFact {
   return {
     type,
@@ -43,6 +44,8 @@ export class ProposalApprovedEvent implements JournaledEvent {
   constructor(
     readonly proposal: AdjustmentProposal,
     readonly selfApprovalGround: SelfApprovalReason | null,
+    /** Les motifs propres des lignes ; vide : le champ est absent, le motif commun vaut. */
+    readonly lineReasons: readonly LineReason[] = [],
   ) {}
 
   journalFact(): JournalFact {
@@ -50,6 +53,7 @@ export class ProposalApprovedEvent implements JournaledEvent {
       gesture: this.proposal.act.gesture,
       selfApproved: this.selfApprovalGround !== null,
       ...(this.selfApprovalGround === null ? {} : { selfApprovalGround: this.selfApprovalGround }),
+      ...(this.lineReasons.length === 0 ? {} : { lineReasons: this.lineReasons }),
     });
   }
 }

@@ -14,6 +14,7 @@ import { AdjustmentDraftForms } from "../../drafts/adjustment-draft-forms.js";
 import { DeliveredCorrectionDraftForm } from "../../drafts/delivered-correction-draft.form.js";
 import { SubstitutionDraftForm } from "../../drafts/substitution-draft.form.js";
 import { SupplementDraftForm } from "../../drafts/supplement-draft.form.js";
+import { DeliveredReviewDraftForm } from "../../drafts/delivered-review-draft.form.js";
 import { GestureDocumentUnreadableError } from "../../gestures/adjustment-gesture-executor.js";
 import { LiveDrafts } from "../../services/live-drafts.js";
 import { GetAdjustmentDraftHandler } from "../get-adjustment-draft.handler.js";
@@ -33,6 +34,7 @@ const STORED: Readonly<Record<AdjustmentDraftGesture, GestureDocument>> = {
   substitution: { pricing: "replacement" },
   delivered_correction: { changes: [{ sku: "CRO", quantity: null }] },
   supplement: { lines: [{ sku: "CHA", quantity: 3 }, {}] },
+  delivered_review: { extras: [{ sku: "CHA", quantity: 3 }], replacementPricing: "replacement" },
 };
 
 function harness() {
@@ -44,6 +46,7 @@ function harness() {
     new SubstitutionDraftForm(),
     new DeliveredCorrectionDraftForm(),
     new SupplementDraftForm(),
+    new DeliveredReviewDraftForm(),
   ]);
   const handler = new GetAdjustmentDraftHandler(live, forms, notes);
   const put = (

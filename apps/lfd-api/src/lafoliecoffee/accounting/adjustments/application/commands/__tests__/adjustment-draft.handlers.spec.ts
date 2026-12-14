@@ -17,6 +17,7 @@ import { AdjustmentDraftForms } from "../../drafts/adjustment-draft-forms.js";
 import { DeliveredCorrectionDraftForm } from "../../drafts/delivered-correction-draft.form.js";
 import { SubstitutionDraftForm } from "../../drafts/substitution-draft.form.js";
 import { SupplementDraftForm } from "../../drafts/supplement-draft.form.js";
+import { DeliveredReviewDraftForm } from "../../drafts/delivered-review-draft.form.js";
 import { AbandonAdjustmentDraftCommand } from "../abandon-adjustment-draft.command.js";
 import { AbandonAdjustmentDraftHandler } from "../abandon-adjustment-draft.handler.js";
 import { SaveAdjustmentDraftCommand } from "../save-adjustment-draft.command.js";
@@ -60,6 +61,7 @@ function harness() {
     new SubstitutionDraftForm(),
     new DeliveredCorrectionDraftForm(),
     new SupplementDraftForm(),
+    new DeliveredReviewDraftForm(),
   ]);
   const saver = new SaveAdjustmentDraftHandler(
     drafts,

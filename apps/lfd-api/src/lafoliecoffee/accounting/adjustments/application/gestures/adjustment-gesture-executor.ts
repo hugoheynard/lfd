@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { TechnicalError } from "../../../../../platform/shared/errors/app-error.js";
 import type { TracedReason } from "../../domain/entities/accounting-adjustment.js";
 import type { GestureDocument, GestureResult } from "../../domain/entities/adjustment-proposal.js";
+import type { LineReason } from "../../domain/value-objects/delivered-review-reason.js";
 
 /** L'intention qui scelle le geste chez son propriétaire : acteur et clé dérivés de la proposition. */
 export interface GestureIntent {
@@ -117,6 +118,14 @@ export abstract class AdjustmentGestureExecutor<
       throw new GestureReasonUnknownError(this.gesture, reasonCode);
     }
     return label;
+  }
+
+  /**
+   * Les motifs propres des lignes, que la trace et le fait de la validation
+   * gardent. Un geste à un seul motif n'en a aucun : il ne la redéfinit pas.
+   */
+  lineReasonsOf(_payload: P): readonly LineReason[] {
+    return [];
   }
 
   /** @throws {GestureDocumentUnreadableError} la forme ne tient plus. */

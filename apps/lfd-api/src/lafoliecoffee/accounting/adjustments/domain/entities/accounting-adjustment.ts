@@ -1,6 +1,7 @@
 import type { StopAdjustmentOutcome } from "@lfd/contracts";
 
 import type { AdjustmentReason } from "../value-objects/adjustment-reason.js";
+import type { LineReason } from "../value-objects/delivered-review-reason.js";
 import type { SelfApprovalReason } from "../value-objects/self-approval-ground.js";
 
 /**
@@ -16,7 +17,8 @@ export type AdjustmentGesture =
   | "observed_cancellation"
   | "delivered_correction"
   | "supplement"
-  | "substitution";
+  | "substitution"
+  | "delivered_review";
 
 /**
  * Le motif tracé : chaque geste a sa liste (celle des gestes immédiats,
@@ -83,6 +85,8 @@ export interface ValidatedAdjustment {
   readonly recordedAt: Date;
   readonly intentKey: string;
   readonly approval: AdjustmentApproval;
+  /** Les motifs propres des lignes d'une revue du bon remis ; absent : aucun. */
+  readonly lineReasons?: readonly LineReason[] | undefined;
 }
 
 /**
@@ -106,6 +110,8 @@ export class AccountingAdjustment {
     readonly recordedAt: Date,
     readonly intentKey: string,
     readonly approval: AdjustmentApproval | null,
+    /** Les motifs propres des lignes (`line_reasons`) ; vide : le motif commun vaut pour tout. */
+    readonly lineReasons: readonly LineReason[] = [],
   ) {}
 
   /** Le retrait d'une commande, enregistré après coup. */
@@ -156,6 +162,7 @@ export class AccountingAdjustment {
       adjustment.recordedAt,
       adjustment.intentKey,
       adjustment.approval,
+      adjustment.lineReasons ?? [],
     );
   }
 }

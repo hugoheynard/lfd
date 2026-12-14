@@ -28,6 +28,7 @@ import {
   type DeliveredCorrectionOutcome,
 } from "../../domain/services/delivered-correction-outcome.js";
 import { OrderBillingCloser } from "./order-billing-closer.js";
+import { OriginalPriceLock } from "./original-price-lock.js";
 
 /** Une commande jugée corrigeable : son bon remis, le livré jugé, et l'issue. */
 export interface JudgedCorrection {
@@ -83,10 +84,11 @@ export class CorrectionOrderUnreadableError extends TechnicalError {
  * pas remise, un reliquat, un bon remis absent, un jour de réception qui ne
  * serait pas celui du bon, un régime qui règle son argent ailleurs (carte,
  * caisse, sans montant), une décision de départ, des termes qui ne se recomposent pas, un devis de période en
- * attente, un engagement ; puis la saisie, et l'issue.
+ * attente, un engagement, un bon dont la base est figée par un remplacement
+ * au prix d'origine (`OriginalPriceLock`) ; puis la saisie, et l'issue.
  *
  * @throws {DeliveredCorrectionRefusedError} @throws {DeliveredInputInvalidError}
- * @throws {DeliveredCorrectionUnchangedError}
+ * @throws {DeliveredCorrectionUnchangedError} @throws {OriginalPriceLockedError}
  */
 @Injectable()
 export class DeliveredCorrectionJudge {
@@ -96,6 +98,7 @@ export class DeliveredCorrectionJudge {
     private readonly quotes: QuotedOrdersReader,
     private readonly billing: OrderBillingCloser,
     private readonly adjustments: OrderFrozenAdjustmentsReader,
+    private readonly priceLock: OriginalPriceLock,
   ) {}
 
   async judge(
@@ -111,10 +114,12 @@ export class DeliveredCorrectionJudge {
    * le remplacement d'un article (P7b) dérive le livré.
    *
    * @throws {DeliveredCorrectionRefusedError}
+   * @throws {OriginalPriceLockedError} la base du bon est figée.
    */
   async examine(order: DeliveryNoteOrderProgress): Promise<DeliveryNote> {
     const note = await this.handedOverNoteOf(order);
     await this.ensureCorrectable(order);
+    await this.priceLock.ensureOpen(order.orderId);
     return note;
   }
 

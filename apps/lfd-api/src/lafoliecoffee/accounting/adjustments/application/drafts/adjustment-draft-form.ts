@@ -5,6 +5,8 @@ import type {
 } from "@lfd/backoffice-contracts";
 import type { z } from "zod";
 
+import type { DeliveredReviewDraftPayload } from "./delivered-review-draft.schema.js";
+
 import type { AdjustmentDraftGesture } from "../../domain/entities/adjustment-draft.js";
 import type { GestureDocument, GestureValue } from "../../domain/entities/adjustment-proposal.js";
 import { GestureDocumentUnreadableError } from "../gestures/adjustment-gesture-executor.js";
@@ -17,6 +19,7 @@ export interface AdjustmentDraftPayloads {
   readonly substitution: SubstitutionDraftPayload;
   readonly delivered_correction: DeliveredCorrectionDraftPayload;
   readonly supplement: SupplementDraftPayload;
+  readonly delivered_review: DeliveredReviewDraftPayload;
 }
 
 /** La saisie d'un brouillon, quel que soit son geste. */

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { Prisma } from "../../../../platform/database/client/client.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { AccountingAdjustment } from "../domain/entities/accounting-adjustment.js";
 import { AccountingAdjustmentLedger } from "../domain/ports/accounting-adjustment.ledger.js";
@@ -30,6 +31,11 @@ export class PrismaAccountingAdjustmentLedger extends AccountingAdjustmentLedger
         approvedByStaffId: adjustment.approval?.approvedByStaffId ?? null,
         selfApproved: adjustment.approval?.selfApproved ?? null,
         selfApprovalGround: adjustment.approval?.selfApprovalGround ?? null,
+        // Vide : la colonne reste NULL (CHECK `accounting_adjustment_line_reasons_shape`).
+        lineReasons:
+          adjustment.lineReasons.length === 0
+            ? Prisma.DbNull
+            : adjustment.lineReasons.map((line) => ({ ...line })),
       },
     });
   }

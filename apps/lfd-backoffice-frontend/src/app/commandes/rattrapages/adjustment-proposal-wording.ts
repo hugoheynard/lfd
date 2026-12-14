@@ -18,6 +18,7 @@ import {
   type AdjustmentProposalStatus,
   type AdjustmentProposalView,
   type DeliveredCorrectionSeenView,
+  type DeliveredReviewSeenView,
   type DeliveredSupplementSeenView,
   type ObservedCancellationCause,
   type ObservedCancellationPreviewView,
@@ -135,6 +136,24 @@ export function supplementSeenAfter(seen: DeliveredSupplementSeenView): string {
 /** Le titre d'un remplacement d'article (`le-pointage-et-les-rattrapages.md`, partie 7). */
 export const SUBSTITUTION_TITLE = 'Article remplacé';
 
+export const DELIVERED_REVIEW_TITLE = 'Revue du bon remis';
+
+/** « Bon remis — 41,90 € » ; une revue qui n'ajoute que des articles en plus ne change pas le bon. */
+export function deliveredReviewSeenBefore(seen: DeliveredReviewSeenView): string {
+  return seen.correction === null ? 'Bon remis inchangé' : deliveredSeenBefore(seen.correction);
+}
+
+/** « Après la revue — 41,90 € » : le bon corrigé et chaque complément. */
+export function deliveredReviewSeenAfter(seen: DeliveredReviewSeenView): string {
+  const after =
+    (seen.correction?.billableAfterCents ?? 0) +
+    (seen.supplement?.totalCents ?? 0) +
+    (seen.extrasSupplement?.totalCents ?? 0);
+  return seen.correction === null
+    ? `Compléments — ${euros(after)}`
+    : `Après la revue — ${euros(after)}`;
+}
+
 /** « Bon remis — 42,50 € » : ce que le client payait avant le remplacement. */
 export function substitutionSeenBefore(seen: SubstitutionStoredSeenView): string {
   return `Bon remis — ${euros(seen.correction.billableBeforeCents)}`;
@@ -246,6 +265,20 @@ export const PROPOSAL_GESTURE_WORDS: Readonly<
       number === null
         ? `Validée : l’article de la commande ${ref} est remplacé.`
         : `Validée : l’article de la commande ${ref} est remplacé, par le complément ${number}.`,
+  },
+  delivered_review: {
+    guard:
+      'Le bon remis prendra une nouvelle version, et ce qui est parti en plus ou à la place ' +
+      `entrera par un complément sur la même facture. Rien n’est écrit tout de suite : ${NOT_YET}`,
+    confirmLabel: 'Valider la revue',
+    confirmMessage: (ref) =>
+      `Le bon remis de la commande ${ref} sera revu, et les compléments partiront sur la même facture.`,
+    done: 'le bon remis est revu, et la facture suit.',
+    undone: 'rien n’a été revu.',
+    approved: (ref, number) =>
+      number === null
+        ? `Validée : le bon remis de la commande ${ref} est revu.`
+        : `Validée : le bon remis de la commande ${ref} est revu, avec le complément ${number}.`,
   },
 };
 

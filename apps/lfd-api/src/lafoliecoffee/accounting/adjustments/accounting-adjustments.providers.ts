@@ -4,7 +4,13 @@ import { AbandonAdjustmentDraftHandler } from "./application/commands/abandon-ad
 import { SaveAdjustmentDraftHandler } from "./application/commands/save-adjustment-draft.handler.js";
 import { AdjustmentDraftForms } from "./application/drafts/adjustment-draft-forms.js";
 import { DeliveredCorrectionDraftForm } from "./application/drafts/delivered-correction-draft.form.js";
+import { DeliveredReviewDraftForm } from "./application/drafts/delivered-review-draft.form.js";
 import { SubstitutionDraftForm } from "./application/drafts/substitution-draft.form.js";
+import { ProposeDeliveredReviewHandler } from "./application/commands/propose-delivered-review.handler.js";
+import { DeliveredReviewExecutor } from "./application/gestures/delivered-review.executor.js";
+import { PreviewDeliveredReviewHandler } from "./application/queries/preview-delivered-review.handler.js";
+import { AdminDeliveredReviewController } from "./http/admin-delivered-review.controller.js";
+import { AdminDeliveredReviewDraftController } from "./http/admin-delivered-review-draft.controller.js";
 import { SupplementDraftForm } from "./application/drafts/supplement-draft.form.js";
 import { GetAdjustmentDraftHandler } from "./application/queries/get-adjustment-draft.handler.js";
 import { LiveDrafts } from "./application/services/live-drafts.js";
@@ -115,7 +121,8 @@ import { PrismaPointageReader } from "./infrastructure/prisma-pointage.reader.js
  * **Les gestes validés à deux**, un exécuteur par geste
  * (`le-pointage-et-les-rattrapages.md`) : l'annulation
  * constatée, le livré corrigé, le complément constaté après coup et le
- * remplacement d'un article. Un geste neuf s'ajoute ici par sa classe :
+ * remplacement d'un article, et la revue du bon remis qui compose les
+ * trois derniers. Un geste neuf s'ajoute ici par sa classe :
  * la proposition et la validation le trouvent au registre, sans changer.
  */
 const ADJUSTMENT_GESTURE_EXECUTORS = [
@@ -123,6 +130,7 @@ const ADJUSTMENT_GESTURE_EXECUTORS = [
   DeliveredCorrectionExecutor,
   DeliveredSupplementExecutor,
   SubstitutionExecutor,
+  DeliveredReviewExecutor,
 ] as const;
 
 /**
@@ -210,6 +218,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   ProposeDeliveredCorrectionHandler,
   ProposeDeliveredSupplementHandler,
   ProposeSubstitutionHandler,
+  ProposeDeliveredReviewHandler,
   ApproveProposalHandler,
   RejectProposalHandler,
   WithdrawProposalHandler,
@@ -217,6 +226,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PreviewDeliveredCorrectionHandler,
   PreviewDeliveredSupplementHandler,
   PreviewSubstitutionHandler,
+  PreviewDeliveredReviewHandler,
   ListAdjustmentProposalsHandler,
   GetOrderAdjustmentStateHandler,
   // Le brouillon des gestes à articles : une forme par geste, des commandes communes.
@@ -229,6 +239,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
         new SubstitutionDraftForm(),
         new DeliveredCorrectionDraftForm(),
         new SupplementDraftForm(),
+        new DeliveredReviewDraftForm(),
       ]),
   },
   LiveDrafts,
@@ -252,4 +263,6 @@ export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminSubstitutionDraftController,
   AdminDeliveredCorrectionDraftController,
   AdminSupplementDraftController,
+  AdminDeliveredReviewController,
+  AdminDeliveredReviewDraftController,
 ];

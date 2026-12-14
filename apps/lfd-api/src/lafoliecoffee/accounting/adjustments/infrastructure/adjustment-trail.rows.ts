@@ -3,6 +3,7 @@ import {
   ADJUSTMENT_PROPOSAL_GESTURES,
   ADJUSTMENT_PROPOSAL_STATUSES,
   DELIVERED_CORRECTION_REASON_LABELS,
+  DELIVERED_REVIEW_REASON_LABELS,
   DELIVERED_SUPPLEMENT_REASON_LABELS,
   OBSERVED_CANCELLATION_CAUSE_LABELS,
   SUBSTITUTION_REASON_LABELS,
@@ -31,6 +32,7 @@ const LEDGER_GESTURES: readonly AdjustmentGesture[] = [
   "delivered_correction",
   "supplement",
   "substitution",
+  "delivered_review",
 ];
 
 /** Les libellés des motifs, par geste proposé : chaque geste a sa liste (CHECK). */
@@ -40,6 +42,7 @@ const REASON_LABELS: Readonly<Record<AdjustmentProposalGesture, Readonly<Record<
     delivered_correction: DELIVERED_CORRECTION_REASON_LABELS,
     supplement: DELIVERED_SUPPLEMENT_REASON_LABELS,
     substitution: SUBSTITUTION_REASON_LABELS,
+    delivered_review: DELIVERED_REVIEW_REASON_LABELS,
   };
 
 export const LEDGER_TRAIL_SELECT = {

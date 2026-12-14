@@ -509,6 +509,11 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     pretaxAfterCents: 'Total après (HT)',
   },
   // Le livré corrigé après la remise (`le-pointage-et-les-rattrapages.md`).
+  // La revue du bon remis : les motifs propres de ses lignes.
+  'accounting_adjustment_proposal.approved': {
+    lineReasons: 'Motifs propres des lignes',
+    part: 'Ligne',
+  },
   'order.delivered_corrected': {
     billableBeforeCents: 'À facturer avant (bon remis)',
     billableAfterCents: 'À facturer après (bon corrigé)',

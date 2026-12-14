@@ -28,6 +28,13 @@ import { DeliveredCorrectionsReader } from "../../domain/ports/delivered-correct
 import { DeliveredCorrectionDesking } from "../services/delivered-correction-desking.js";
 import { DeliveredCorrectionJudge } from "../services/delivered-correction-judge.js";
 import { DeliveredCorrectionWriting } from "../services/delivered-correction-writing.js";
+import { OriginalPriceLock } from "../services/original-price-lock.js";
+import type { ApprovedProposalRecord } from "../../../accounting/adjustments/domain/ports/approved-proposals.reader.js";
+import type { OrderSupplementLinkRecord } from "../../../orders/supplement/domain/ports/order-supplement-links.reader.js";
+import {
+  FixedApprovals,
+  FixedSupplementLinks,
+} from "../../../orders/supplement/application/__tests__/adjustment-reading-doubles.js";
 import {
   FixedEngagements,
   InMemoryDeliveryNotes,
@@ -258,7 +265,17 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
   const parts = new RecordingNoteDiscounts();
   const events = new RecordingPublisher();
   const offers = new RecordingOfferedValues();
-  const judge = new DeliveredCorrectionJudge(notes, subjects, quotes, closer, adjustments);
+  // Le verrou du prix d'origine : aucun remplacement tant que le test n'en pose pas.
+  const lockLinks: OrderSupplementLinkRecord[] = [];
+  const lockApprovals: ApprovedProposalRecord[] = [];
+  const judge = new DeliveredCorrectionJudge(
+    notes,
+    subjects,
+    quotes,
+    closer,
+    adjustments,
+    new OriginalPriceLock(new FixedSupplementLinks(lockLinks), new FixedApprovals(lockApprovals)),
+  );
   const writing = new DeliveredCorrectionWriting(
     corrections,
     notes,
@@ -292,5 +309,7 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
     desk,
     judge,
     writing,
+    lockLinks,
+    lockApprovals,
   };
 }

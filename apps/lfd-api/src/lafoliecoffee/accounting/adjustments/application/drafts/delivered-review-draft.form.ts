@@ -1,0 +1,59 @@
+import type { GestureDocument } from "../../domain/entities/adjustment-proposal.js";
+import { AdjustmentDraftForm, compactDocument } from "./adjustment-draft-form.js";
+import {
+  deliveredReviewDraftPayloadSchema,
+  type DeliveredReviewDraftPayload,
+  type DeliveredReviewDraftReasonPayload,
+} from "./delivered-review-draft.schema.js";
+
+/**
+ * **Le brouillon de « Revoir le bon remis »** (`plan-revoir-le-bon-remis.md`,
+ * § 2.9) : les seuls écarts au bon remis — livrés, remplacements, articles en
+ * plus et leurs motifs propres —, le prix des remplaçants et le motif commun,
+ * chacun pouvant manquer.
+ */
+export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_review"> {
+  readonly gesture = "delivered_review";
+  protected readonly schema = deliveredReviewDraftPayloadSchema;
+
+  documentOf(payload: DeliveredReviewDraftPayload): GestureDocument {
+    return compactDocument({
+      corrections: payload.corrections?.map((line) =>
+        compactDocument({
+          sku: line.sku,
+          delivered: line.delivered,
+          reason: reasonDocumentOf(line.reason),
+        }),
+      ),
+      replacements: payload.replacements?.map((line) =>
+        compactDocument({
+          replacedSku: line.replacedSku,
+          replacedQuantity: line.replacedQuantity,
+          replacementSku: line.replacementSku,
+          replacementQuantity: line.replacementQuantity,
+          replacementSaleUnit: line.replacementSaleUnit,
+          reason: reasonDocumentOf(line.reason),
+        }),
+      ),
+      extras: payload.extras?.map((line) =>
+        compactDocument({
+          sku: line.sku,
+          quantity: line.quantity,
+          saleUnit: line.saleUnit,
+          reason: reasonDocumentOf(line.reason),
+        }),
+      ),
+      replacementPricing: payload.replacementPricing,
+      reasonCode: payload.reasonCode,
+      reason: payload.reason,
+    });
+  }
+}
+
+function reasonDocumentOf(
+  reason: DeliveredReviewDraftReasonPayload | undefined,
+): GestureDocument | undefined {
+  return reason === undefined
+    ? undefined
+    : compactDocument({ code: reason.code, text: reason.text });
+}

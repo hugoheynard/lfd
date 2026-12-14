@@ -31,6 +31,7 @@ import { REVIEW_SCENARIOS } from "./review-scenarios.js";
 import type { ScenarioSet } from "./scenario.js";
 import { SETTINGS_SCENARIOS } from "./settings-scenarios.js";
 import { SUBSTITUTION_SCENARIOS } from "./substitution-scenarios.js";
+import { DELIVERED_REVIEW_SCENARIOS } from "./delivered-review-scenarios.js";
 
 /**
  * Le registre des scénarios du rejeu, par `fichier#méthode` du contrôleur.
@@ -55,6 +56,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...DELIVERED_CORRECTION_SCENARIOS,
   ...DELIVERED_SUPPLEMENT_SCENARIOS,
   ...SUBSTITUTION_SCENARIOS,
+  ...DELIVERED_REVIEW_SCENARIOS,
   ...DOCUMENTS_SCENARIOS,
   ...EVENTS_SCENARIOS,
   ...FOLIE_SHOP_SCENARIOS,

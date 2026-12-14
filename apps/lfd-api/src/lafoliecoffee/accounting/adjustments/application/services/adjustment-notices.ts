@@ -203,6 +203,12 @@ const VALIDATED_GESTURE_WORDS: Readonly<Record<AdjustmentProposalGesture, Valida
       definite: "l'article remplacé",
       validated: "validé",
     },
+    delivered_review: {
+      noun: "bon remis revu",
+      indefinite: "un bon remis revu",
+      definite: "le bon remis revu",
+      validated: "validé",
+    },
   };
 
 /** Pourquoi l'auteur a validé lui-même, tel que la cloche le dit. */

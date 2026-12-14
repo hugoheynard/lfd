@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { BrandModule } from "../../platform/brand/brand.module.js";
 import { DELIVERED_CORRECTION_PROVIDERS } from "./delivered-correction.providers.js";
 import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
+import { DeliveredReviewDesk } from "./domain/ports/delivered-review.desk.js";
 import { SubstitutionDesk } from "./domain/ports/substitution.desk.js";
 import { HandedOverNoteVersionReader } from "./domain/ports/handed-over-note-version.reader.js";
 import { PrismaHandedOverNoteVersionReader } from "./infrastructure/prisma-handed-over-note-version.reader.js";
@@ -148,6 +149,7 @@ import {
     HandedOverNoteVersionReader,
     DeliveredCorrectionDesk,
     SubstitutionDesk,
+    DeliveredReviewDesk,
     DeliveryNoteFollower,
     SupplementNoteBirth,
     SupplementOriginNotes,

@@ -23,6 +23,7 @@ import {
   SUBSTITUTION_REASON_LABELS,
   type DeliveredCorrectionActView,
   type DeliveredCorrectionReasonCode,
+  type DeliveredReviewActView,
   type DeliveredSupplementActView,
   type DeliveredSupplementReasonCode,
   type OrderSaleUnit,
@@ -168,7 +169,10 @@ export interface ActDetail {
 
 /** Un acte des trois gestes du livré. */
 export type DeliveredActView =
-  DeliveredCorrectionActView | DeliveredSupplementActView | SubstitutionActView;
+  | DeliveredCorrectionActView
+  | DeliveredSupplementActView
+  | SubstitutionActView
+  | DeliveredReviewActView;
 
 /**
  * L'acte d'une proposition, article par article. L'acte ne porte que des
@@ -207,5 +211,37 @@ export function deliveredActDetails(act: DeliveredActView): readonly ActDetail[]
         ...(ceiling === null ? [] : [{ label: 'Plafond', lines: [ceiling] }]),
       ];
     }
+    case 'delivered_review':
+      return deliveredReviewDetails(act);
   }
+}
+
+/** Une revue du bon remis : le livré, les remplacements, les articles en plus, et le prix. */
+function deliveredReviewDetails(act: DeliveredReviewActView): readonly ActDetail[] {
+  const pricing =
+    act.replacementPricing === null ? null : substitutionPricingLabel(act.replacementPricing);
+  const ceiling = ceilingSentence(act.seen.ceilingCents);
+  const groups: readonly ActDetail[] = [
+    {
+      label: 'Vraiment parti',
+      lines: act.corrections.map((line) => `${line.sku} — ${String(line.delivered)}`),
+    },
+    {
+      label: 'Remplacement',
+      lines: act.replacements.map(
+        (line) =>
+          `${line.replacedSku} — ${String(line.replacedQuantity)}, remplacé par ` +
+          `${line.replacementSku} — ${saleQuantityLabel(line.replacementQuantity, line.replacementSaleUnit)}`,
+      ),
+    },
+    {
+      label: 'Livré en plus',
+      lines: act.extras.map(
+        (line) => `${line.sku} — ${saleQuantityLabel(line.quantity, line.saleUnit)}`,
+      ),
+    },
+    ...(pricing === null ? [] : [{ label: 'Prix', lines: [pricing] }]),
+    ...(ceiling === null ? [] : [{ label: 'Plafond', lines: [ceiling] }]),
+  ];
+  return groups.filter((group) => group.lines.length > 0);
 }

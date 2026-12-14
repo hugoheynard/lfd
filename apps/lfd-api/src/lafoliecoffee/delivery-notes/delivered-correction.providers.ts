@@ -4,9 +4,13 @@ import { DeliveredCorrectionDesking } from "./application/services/delivered-cor
 import { DeliveredCorrectionJudge } from "./application/services/delivered-correction-judge.js";
 import { DeliveredCorrectionWriting } from "./application/services/delivered-correction-writing.js";
 import { DepartureSources } from "./application/services/departure-sources.js";
+import { DeliveredReviewDesking } from "./application/services/delivered-review-desking.js";
+import { DeliveredReviewJudge } from "./application/services/delivered-review-judge.js";
+import { OriginalPriceLock } from "./application/services/original-price-lock.js";
 import { SubstitutionDesking } from "./application/services/substitution-desking.js";
 import { SubstitutionJudge } from "./application/services/substitution-judge.js";
 import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
+import { DeliveredReviewDesk } from "./domain/ports/delivered-review.desk.js";
 import { DeliveredCorrectionRepository } from "./domain/ports/delivered-correction.repository.js";
 import { DeliveredCorrectionsReader } from "./domain/ports/delivered-corrections.reader.js";
 import { OrderCorrectionsReader } from "./domain/ports/order-corrections.reader.js";
@@ -32,6 +36,11 @@ export const DELIVERED_CORRECTION_PROVIDERS: readonly Provider[] = [
   { provide: DeliveredCorrectionDesk, useClass: DeliveredCorrectionDesking },
   SubstitutionJudge,
   { provide: SubstitutionDesk, useClass: SubstitutionDesking },
+  // « Revoir le bon remis » : son guichet compose les deux précédents, et le
+  // verrou du prix d'origine tient pour tous ceux qui changent la base du bon.
+  OriginalPriceLock,
+  DeliveredReviewJudge,
+  { provide: DeliveredReviewDesk, useClass: DeliveredReviewDesking },
   PrismaDeliveredCorrectionRepository,
   { provide: DeliveredCorrectionRepository, useExisting: PrismaDeliveredCorrectionRepository },
   { provide: DeliveredCorrectionsReader, useExisting: PrismaDeliveredCorrectionRepository },

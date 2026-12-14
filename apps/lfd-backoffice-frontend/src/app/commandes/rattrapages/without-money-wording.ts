@@ -81,6 +81,9 @@ export function withoutMoneyGestureOf(
       return 'substitution';
     case 'observed_cancellation':
       return null;
+    // La revue du bon remis : sa carte dit ses totaux, sans phrase sans argent propre.
+    case 'delivered_review':
+      return null;
   }
 }
 

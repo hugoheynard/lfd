@@ -118,7 +118,8 @@ export type AdminAdjustmentTrailKind =
   | "observed_cancellation"
   | "delivered_correction"
   | "supplement"
-  | "substitution";
+  | "substitution"
+  | "delivered_review";
 
 /**
  * Où en est-il : `done` — fait (geste immédiat, ou proposition validée) ;

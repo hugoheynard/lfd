@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { ADJUSTMENT_PROPOSAL_GESTURES } from "@lfd/contracts";
+import {
+  ADJUSTMENT_PROPOSAL_GESTURES,
+  DELIVERED_REVIEW_LINE_PARTS,
+  DELIVERED_REVIEW_REASON_CODES,
+} from "@lfd/contracts";
 import { billingRhythmKindSchema } from "@lfd/contracts";
 import { mandateStatusSchema } from "@lfd/contracts";
 import { collectionMeansSchema } from "@lfd/contracts";
@@ -484,6 +488,22 @@ export const ACCOUNTING_FACTS = {
        * fait écrit avant ce champ.
        */
       selfApprovalGround: z.enum(["granted_right", "four_eyes_off"]).optional(),
+      /**
+       * Les motifs propres des lignes de « Revoir le bon remis » : une ligne
+       * par écart qui ne porte pas le motif commun. Absent : un autre geste,
+       * aucune ligne à motif propre, ou un fait écrit avant ce champ — le
+       * lecteur lit alors le motif commun.
+       */
+      lineReasons: z
+        .array(
+          z.strictObject({
+            part: z.enum(DELIVERED_REVIEW_LINE_PARTS),
+            sku: z.string().min(1),
+            reasonCode: z.enum(DELIVERED_REVIEW_REASON_CODES),
+            reason: z.string().min(1),
+          }),
+        )
+        .optional(),
     }),
   ),
   /** Refusée par un validateur, avec sa note ; rien n'a changé. */

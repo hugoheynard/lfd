@@ -200,6 +200,7 @@ export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
   delivered_correction: 'Livré corrigé',
   supplement: 'Article en plus',
   substitution: 'Article remplacé',
+  delivered_review: 'Revue du bon remis',
 });
 
 /**
@@ -212,23 +213,25 @@ export const SELF_APPROVAL_GROUND = domain('motif d’une validation par son aut
 });
 
 /**
- * Pourquoi le livré n'a pas été saisi au départ (`order.delivered_corrected`,
- * § 33) — un remplacement d'article (§ 35, partie 7) corrige aussi le bon.
+ * Pourquoi l'écart n'a pas été saisi au départ — le motif d'un livré corrigé
+ * (`order.delivered_corrected`), d'un complément (`order.supplement_recorded`)
+ * et d'une ligne d'une revue du bon remis : la revue écrit les quatre partout.
  */
-export const DELIVERED_CORRECTION_REASON = domain('motif d’un livré corrigé', {
+export const DELIVERED_ADJUSTMENT_REASON = domain('motif d’un rattrapage du livré', {
   shortfall_not_declared: 'Manque non déclaré au départ',
   substitution_not_declared: 'Article remplacé non saisi',
+  surplus_not_declared: 'Article en plus non saisi',
   other: 'Autre',
 });
 
 /**
- * Pourquoi l'article en plus, ou le remplacement (§ 35, partie 7), n'a pas été
- * saisi (`order.supplement_recorded`, § 35).
+ * La part d'une ligne qui porte un motif propre dans une revue du bon remis
+ * (`accounting_adjustment_proposal.approved`, champ `lineReasons`).
  */
-export const DELIVERED_SUPPLEMENT_REASON = domain('motif d’un complément', {
-  surplus_not_declared: 'Article en plus non saisi',
-  substitution_not_declared: 'Article remplacé non saisi',
-  other: 'Autre',
+export const DELIVERED_REVIEW_LINE_PART = domain('ligne d’une revue du bon remis', {
+  correction: 'Livré corrigé',
+  replacement: 'Remplacement',
+  extra: 'Article en plus',
 });
 
 /** La sorte d'un complément constaté après coup (`order.supplement_recorded`, § 35). */
@@ -276,8 +279,8 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     V1_PROOF_LEVEL,
     ADJUSTMENT_PROPOSAL_GESTURE,
     SELF_APPROVAL_GROUND,
-    DELIVERED_CORRECTION_REASON,
-    DELIVERED_SUPPLEMENT_REASON,
+    DELIVERED_ADJUSTMENT_REASON,
+    DELIVERED_REVIEW_LINE_PART,
     SUPPLEMENT_KIND,
     SUBSTITUTION_PRICING,
   ],

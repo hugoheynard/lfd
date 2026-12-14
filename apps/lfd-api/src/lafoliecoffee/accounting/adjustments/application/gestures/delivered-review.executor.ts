@@ -1,0 +1,181 @@
+import {
+  DELIVERED_REVIEW_REASON_LABELS,
+  deliveredReviewInputSchema,
+  deliveredReviewSeenSchema,
+  type AdjustmentProposalView,
+  type DeliveredReviewLineReasonPayload,
+} from "@lfd/contracts";
+import { Injectable } from "@nestjs/common";
+import type { z } from "zod";
+
+import { DeliveredReviewDesk } from "../../../../delivery-notes/domain/ports/delivered-review.desk.js";
+import type { DeliveredReviewRequest } from "../../../../delivery-notes/domain/services/delivered-review-lines.js";
+import type { DeliveredReviewSeen } from "../../../../delivery-notes/domain/services/delivered-review-outcome.js";
+import type { GestureResult } from "../../domain/entities/adjustment-proposal.js";
+import {
+  DeliveredReviewReason,
+  type LineReason,
+} from "../../domain/value-objects/delivered-review-reason.js";
+import {
+  AdjustmentGestureExecutor,
+  type GestureExecution,
+  type GesturePreview,
+} from "./adjustment-gesture-executor.js";
+
+export type DeliveredReviewPayload = z.infer<typeof deliveredReviewInputSchema>;
+export type DeliveredReviewSeenDocument = z.infer<typeof deliveredReviewSeenSchema>;
+
+/**
+ * **« Revoir le bon remis », cinquième geste validé à deux**
+ * (`plan-revoir-le-bon-remis.md`, §§ 2.6 à 2.8) : il enveloppe le guichet que
+ * les bons de livraison publient, `DeliveredReviewDesk`, qui compose le livré
+ * corrigé, les remplacements et le complément en une seule unité. Le motif
+ * commun est celui de la proposition ; chaque ligne peut porter le sien,
+ * rangé dans le `payload` et gardé par la trace (`lineReasonsOf`). Aucun
+ * prestataire : rien n'interrompt le geste.
+ */
+@Injectable()
+export class DeliveredReviewExecutor extends AdjustmentGestureExecutor<
+  DeliveredReviewPayload,
+  DeliveredReviewSeenDocument
+> {
+  readonly gesture = "delivered_review";
+  readonly label = "bon remis revu";
+  readonly payloadSchema = deliveredReviewInputSchema;
+  readonly seenSchema = deliveredReviewSeenSchema;
+  readonly reasonLabels = DELIVERED_REVIEW_REASON_LABELS;
+
+  constructor(private readonly desk: DeliveredReviewDesk) {
+    super();
+  }
+
+  /** @throws {AdjustmentReasonInvalidError} hors liste, « Autre » sans texte, ou un texte trop long. */
+  reasonOf(reasonCode: string, reasonText: string): DeliveredReviewReason {
+    return DeliveredReviewReason.of(reasonCode, reasonText);
+  }
+
+  /**
+   * Les motifs propres, jugés chacun ; une ligne sans le sien porte le motif commun.
+   *
+   * @throws {AdjustmentReasonInvalidError} un motif propre hors liste, ou « Autre » sans texte.
+   */
+  override lineReasonsOf(payload: DeliveredReviewPayload): readonly LineReason[] {
+    return [
+      ...payload.corrections.map((line) => lineReasonOf("correction", line.sku, line.reason)),
+      ...payload.replacements.map((line) =>
+        lineReasonOf("replacement", line.replacedSku, line.reason),
+      ),
+      ...payload.extras.map((line) => lineReasonOf("extra", line.sku, line.reason)),
+    ].filter((line): line is LineReason => line !== null);
+  }
+
+  async preview(
+    orderId: string,
+    payload: DeliveredReviewPayload,
+  ): Promise<GesturePreview<DeliveredReviewSeenDocument, DeliveredReviewPayload>> {
+    const preview = await this.desk.preview(orderId, reviewOf(payload));
+    return preview.kind === "possible"
+      ? { kind: "possible", seen: seenDocumentOf(preview.seen) }
+      : preview;
+  }
+
+  /** Rend le complément créé, s'il y en a un : la validation le garde et le rend au rejeu. */
+  async execute(
+    execution: GestureExecution<DeliveredReviewPayload, DeliveredReviewSeenDocument>,
+  ): Promise<GestureResult> {
+    const reason = this.reasonOf(execution.reasonCode, execution.reasonText);
+    const closed = await this.desk.close({
+      orderId: execution.orderId,
+      review: reviewOf(execution.payload),
+      reasonCode: reason.code,
+      reason: reason.describe(),
+      staffUserId: execution.authorStaffId,
+      proposalId: execution.proposalId,
+      seen: execution.seen,
+      intent: execution.intent,
+    });
+    return {
+      supplementOrderId: closed.supplementOrderId,
+      supplementOrderNumber: closed.supplementOrderNumber,
+    };
+  }
+
+  /** Aucun prestataire : seules les erreurs techniques reprennent, sans être nommées ici. */
+  interrupts(): boolean {
+    return false;
+  }
+
+  actViewOf(
+    payload: DeliveredReviewPayload,
+    seen: DeliveredReviewSeenDocument,
+  ): AdjustmentProposalView["act"] {
+    return {
+      gesture: "delivered_review",
+      corrections: payload.corrections,
+      replacements: payload.replacements,
+      extras: payload.extras,
+      replacementPricing: payload.replacementPricing,
+      seen,
+    };
+  }
+}
+
+function lineReasonOf(
+  part: LineReason["part"],
+  sku: string,
+  reason: DeliveredReviewLineReasonPayload | null,
+): LineReason | null {
+  if (reason === null) {
+    return null;
+  }
+  const judged = DeliveredReviewReason.of(reason.code, reason.text, { part, sku });
+  return { part, sku, reasonCode: judged.code, reason: judged.describe() };
+}
+
+/** La saisie, telle que les bons de livraison la lisent : sans ses motifs. */
+export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewRequest {
+  return {
+    corrections: payload.corrections.map(({ sku, delivered }) => ({ sku, delivered })),
+    replacements: payload.replacements.map((line) => ({
+      replaced: { sku: line.replacedSku, quantity: line.replacedQuantity },
+      replacement: {
+        sku: line.replacementSku,
+        quantity: line.replacementQuantity,
+        saleUnit: line.replacementSaleUnit,
+      },
+    })),
+    extras: payload.extras.map(({ sku, quantity, saleUnit }) => ({ sku, quantity, saleUnit })),
+    replacementPricing: payload.replacementPricing,
+  };
+}
+
+/** `seen` tel que la proposition le range : un document plat, sans tableau en lecture seule. */
+export function seenDocumentOf(seen: DeliveredReviewSeen): DeliveredReviewSeenDocument {
+  return {
+    correction: seen.correction === null ? null : { ...seen.correction },
+    supplement: supplementSeenDocumentOf(seen.supplement),
+    extrasSupplement: supplementSeenDocumentOf(seen.extrasSupplement),
+    ceilingCents: seen.ceilingCents,
+    replacementPricing: seen.replacementPricing,
+  };
+}
+
+/** Un complément vu, en document plat ; `null` : aucun. */
+function supplementSeenDocumentOf(
+  seen: {
+    readonly totalHtCents: number;
+    readonly totalCents: number;
+    readonly unitPrices: readonly { readonly sku: string; readonly unitPriceMillicents: number }[];
+  } | null,
+) {
+  return seen === null
+    ? null
+    : {
+        totalHtCents: seen.totalHtCents,
+        totalCents: seen.totalCents,
+        unitPrices: seen.unitPrices.map(({ sku, unitPriceMillicents }) => ({
+          sku,
+          unitPriceMillicents,
+        })),
+      };
+}

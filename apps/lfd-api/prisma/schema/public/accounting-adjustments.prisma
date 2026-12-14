@@ -34,6 +34,11 @@ model AccountingAdjustment {
   /// droit propre) ou `four_eyes_off` (validation à quatre yeux éteinte, il a
   /// appliqué). `NULL` sinon (CHECK `accounting_adjustment_self_approval_ground_known`).
   selfApprovalGround String?  @map("self_approval_ground")
+  /// Les motifs propres des lignes d'une revue du bon remis (`delivered_review`) :
+  /// `[{ part, sku, reasonCode, reason }]`. `NULL` pour tout autre geste, et pour
+  /// une revue dont toutes les lignes portent le motif commun (CHECK
+  /// `accounting_adjustment_line_reasons_shape`).
+  lineReasons        Json?    @map("line_reasons")
 
   @@unique([staffUserId, intentKey])
   @@index([orderId])

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DELIVERED_SUPPLEMENT_REASON_CODES } from "@lfd/contracts";
+import { DELIVERED_REVIEW_REASON_CODES } from "@lfd/contracts";
 import { SUBSTITUTION_READ_PRICINGS, SUBSTITUTION_REASON_CODES } from "@lfd/contracts";
 import { cents, count, day, fact, instant, named, payload, subjectLabel } from "./fact.js";
 
@@ -49,7 +50,12 @@ export const ORDER_SUPPLEMENT_FACTS = {
       lines: z.array(z.strictObject({ sku: z.string().min(1), quantity: count() })),
       totalHtCents: cents(),
       totalCents: cents(),
-      reasonCode: z.enum([...DELIVERED_SUPPLEMENT_REASON_CODES, ...SUBSTITUTION_REASON_CODES]),
+      reasonCode: z.enum([
+        ...DELIVERED_SUPPLEMENT_REASON_CODES,
+        ...SUBSTITUTION_REASON_CODES,
+        // « Revoir le bon remis » écrit son motif commun, l'un des quatre.
+        ...DELIVERED_REVIEW_REASON_CODES,
+      ]),
       reason: z.string().min(1),
       replaced: substitutedArticle().optional(),
       pairs: z

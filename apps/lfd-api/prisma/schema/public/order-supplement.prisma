@@ -21,7 +21,9 @@ model OrderSupplement {
   originOrder       Order                     @relation("SupplementOrigin", fields: [originOrderId], references: [id], onDelete: Restrict)
   /// `supplement` | `substitution` (CHECK, valeurs irréversibles).
   kind              String
-  proposalId        String                    @unique @map("proposal_id")
+  /// La proposition validée qui l'a écrit. Une revue du bon remis au prix
+  /// d'origine avec des articles en plus en écrit deux, un de chaque sorte.
+  proposalId        String                    @map("proposal_id")
   recordedByStaffId String                    @map("recorded_by_staff_id")
   recordedAt        DateTime                  @map("recorded_at") @db.Timestamptz(3)
   /// Le motif du geste, dans la liste du complément (CHECK).
@@ -43,6 +45,7 @@ model OrderSupplement {
   correction        DeliveryNoteCorrection?   @relation(fields: [correctionId], references: [id], onDelete: Restrict)
   replacedPairs     OrderSupplementReplaced[]
 
+  @@unique([proposalId, kind])
   @@index([originOrderId])
   @@map("order_supplement")
   @@schema("public")

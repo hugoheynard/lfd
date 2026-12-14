@@ -193,7 +193,11 @@ export class ApproveProposalHandler implements ICommandHandler<
       await this.proposals.save(proposal);
       await this.fall.drop(proposal.orderId, "adjusted", now);
       await this.events.publishTraced(
-        new ProposalApprovedEvent(proposal, adjustment.approval?.selfApprovalGround ?? null),
+        new ProposalApprovedEvent(
+          proposal,
+          adjustment.approval?.selfApprovalGround ?? null,
+          adjustment.lineReasons,
+        ),
       );
       this.bell.ringAfterCommit(
         validatedProposalNotice({
@@ -234,6 +238,7 @@ export class ApproveProposalHandler implements ICommandHandler<
       recordedAt: now,
       intentKey: proposal.intentKey,
       approval,
+      lineReasons: executor.lineReasonsOf(executor.readPayload(proposal.act.payload)),
     });
   }
 

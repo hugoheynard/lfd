@@ -24,6 +24,7 @@ export const ADJUSTMENT_DRAFT_GESTURES = [
   "delivered_correction",
   "supplement",
   "substitution",
+  "delivered_review",
 ] as const satisfies readonly AdjustmentProposalGesture[];
 export type AdjustmentDraftGesture = (typeof ADJUSTMENT_DRAFT_GESTURES)[number];
 

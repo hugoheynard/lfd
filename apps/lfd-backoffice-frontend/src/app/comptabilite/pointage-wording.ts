@@ -56,6 +56,7 @@ export const DRAFT_GESTURE_MARKS: Readonly<Record<AdjustmentDraftGesture, string
   delivered_correction: 'Brouillon : livré corrigé',
   supplement: 'Brouillon : articles en plus',
   substitution: 'Brouillon : article remplacé',
+  delivered_review: 'Brouillon : revue du bon remis',
 };
 
 /** Une marque par geste qui a un brouillon, dans l'ordre des gestes ; aucune sans brouillon. */
