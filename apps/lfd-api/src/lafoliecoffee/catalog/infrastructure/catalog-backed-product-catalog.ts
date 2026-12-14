@@ -99,6 +99,7 @@ function toCatalogItem(item: ResolvedCatalogItem): CatalogItem {
     weightMinGrams: item.weightMinGrams,
     weightStepGrams: item.weightStepGrams,
     minQuantities: item.minQuantities,
+    orderMultiples: item.orderMultiples,
     reservation: item.reservation,
     menu: item.menu,
     // 🔴 La frappe, ici et pas ailleurs : c'est l'endroit qui vient de LIRE le

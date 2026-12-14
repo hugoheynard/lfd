@@ -7,6 +7,7 @@ import type {
 } from "@lfd/contracts";
 import { lineTotalCents, pieces, ttcCentsFromHtMillicents, ttcCentsOf } from "@lfd/money";
 import { minQuantityFor } from "../domain/catalog-min-quantities.js";
+import { orderMultipleFor } from "../domain/catalog-order-multiples.js";
 
 import { CATALOG_SOURCE_LANGUAGE, inLanguage } from "../domain/catalog-translations.js";
 import type { ResolvedCatalogItem, ShopAudience } from "../domain/ports/catalog.reader.js";
@@ -130,6 +131,8 @@ function toItem(item: ResolvedCatalogItem, audience: ShopAudience): ShopItemView
     weightMinGrams: item.weightMinGrams,
     // Le minimum de qui regarde, résolu ici (M2) : celui de sa clientèle.
     minQuantity: minQuantityFor(item.minQuantities, audience),
+    // Le multiple de qui regarde (`plan-multiple-de-commande.md`, X2).
+    orderMultiple: orderMultipleFor(item.orderMultiples, audience),
     vatRatePercent: item.vatRate,
     shelfId: item.categoryId,
     isFeatured: item.isFeatured,

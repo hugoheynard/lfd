@@ -35,6 +35,7 @@ function item(sku: string, overrides: Partial<ResolvedCatalogItem> = {}): Resolv
     weightMinGrams: null,
     weightStepGrams: null,
     minQuantities: { pro: null, public: null },
+    orderMultiples: { pro: null, public: null },
     isFeatured: false,
     allergens: null,
     shopAllergens: { codes: null, incomplete: false, precautionary: false, texts: null },

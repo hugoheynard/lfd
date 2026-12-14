@@ -59,6 +59,7 @@ const VARIANT: CatalogVariantFact = {
   weightMinGrams: null,
   weightStepGrams: null,
   minQuantities: { pro: null, public: null },
+  orderMultiples: { pro: null, public: null },
   publicByContext: { takeaway: { vatRatePercent: 5.5, htMillicents: 113_744 } },
   weightGrams: 60,
   isDefault: true,

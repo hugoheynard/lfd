@@ -3,6 +3,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { familyView } from "../../../catalog/domain/catalog-family.js";
 import { minQuantityFor } from "../../../catalog/domain/catalog-min-quantities.js";
+import { orderMultipleFor } from "../../../catalog/domain/catalog-order-multiples.js";
 import { ProductCatalogReader } from "../../../catalog/domain/ports/product-catalog.reader.js";
 import { ListCatalogQuery } from "./list-catalog.query.js";
 import { staffViewer } from "../../../catalog/domain/catalog-viewer.js";
@@ -36,6 +37,8 @@ export class ListCatalogHandler implements IQueryHandler<
       // Le minimum PRO (Q6) : ce catalogue compose une commande pour une
       // société — le même que la passation staff refusera en dessous.
       minQuantity: minQuantityFor(item.minQuantities, "pro"),
+      // Le multiple PRO, pour la même raison (`plan-multiple-de-commande.md`, X2).
+      orderMultiple: orderMultipleFor(item.orderMultiples, "pro"),
     }));
   }
 }

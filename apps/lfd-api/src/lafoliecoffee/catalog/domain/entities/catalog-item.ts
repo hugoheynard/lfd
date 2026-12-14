@@ -5,6 +5,7 @@ import {
 } from "../errors/catalog-errors.js";
 import type { CatalogSaleUnit } from "../catalog-sale-unit.js";
 import type { CatalogMinQuantities } from "../catalog-min-quantities.js";
+import type { CatalogOrderMultiples } from "../catalog-order-multiples.js";
 import type { ShopAudience } from "../ports/catalog.reader.js";
 import { audienceIncludes, type CatalogAudience } from "../served-to.js";
 import type { AllergenTextsByLanguage } from "../shop-allergens.js";
@@ -61,6 +62,7 @@ export interface OrderTimeLimitFacts {
 
 export type { CatalogSaleUnit } from "../catalog-sale-unit.js";
 export type { CatalogMinQuantities } from "../catalog-min-quantities.js";
+export type { CatalogOrderMultiples } from "../catalog-order-multiples.js";
 
 export interface PimFacts {
   readonly sku: string;
@@ -120,6 +122,12 @@ export interface PimFacts {
    * publie. Un article reçu avant le fil v15 n'en porte aucune.
    */
   readonly minQuantities: CatalogMinQuantities;
+  /**
+   * **Le multiple de commande**, en pièces, par clientèle
+   * (`plan-multiple-de-commande.md`, X2) — effectif, tel que publié. Un
+   * article reçu avant le fil v20 n'en porte aucun.
+   */
+  readonly orderMultiples: CatalogOrderMultiples;
   /**
    * **Le prix public par contexte de vente**, tel que le PIM l'a résolu — une
    * entrée par contexte réglé, indexée par sa clé (`takeaway`, `eatIn`, `b2b`).
@@ -571,6 +579,11 @@ export class CatalogItem {
   /** La quantité minimale publiée, par clientèle. */
   get minQuantities(): CatalogMinQuantities {
     return this.facts.minQuantities;
+  }
+
+  /** Le multiple de commande publié, par clientèle. */
+  get orderMultiples(): CatalogOrderMultiples {
+    return this.facts.orderMultiples;
   }
 
   /** Le prix au kilo pro HT saisi, informatif. `null` = non saisi. */

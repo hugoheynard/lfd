@@ -4,6 +4,7 @@ import type { PlannedLineBlocking } from "../../../../recurring/channels/commerc
 import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";
 import { viewerAudience } from "../../../catalog/domain/catalog-viewer.js";
 import { minQuantityFor } from "../../../catalog/domain/catalog-min-quantities.js";
+import { orderMultipleFor } from "../../../catalog/domain/catalog-order-multiples.js";
 import { ProductCatalogReader } from "../../../catalog/domain/ports/product-catalog.reader.js";
 import { sameDayDoorOf } from "../../../order-cutoffs/domain/same-day-doors.js";
 import { TermsNotGrantedError } from "../../domain/errors/order-errors.js";
@@ -90,6 +91,7 @@ export class CommercePlannedOrderingGates extends PlannedOrderingGates {
           name: item.name,
           saleUnit: item.saleUnit,
           minQuantity: minQuantityFor(item.minQuantities, audience),
+          orderMultiple: orderMultipleFor(item.orderMultiples, audience),
         },
       ]),
     );

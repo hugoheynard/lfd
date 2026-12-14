@@ -110,7 +110,12 @@ function check(deadline: ScriptedDeadline, gates = new ScriptedGates()) {
 
 const NO_SETTLEMENT: PlannedLineBlocking = { cause: "no_settlement", reason: "Pas de compte." };
 const PLAN_CLOSED: PlannedLineBlocking = { cause: "plan_closed", reason: "Plan arrêté." };
-const CROISSANT: PlannedSaleTerms = { name: "Croissant", saleUnit: "piece", minQuantity: 6 };
+const CROISSANT: PlannedSaleTerms = {
+  name: "Croissant",
+  saleUnit: "piece",
+  minQuantity: 6,
+  orderMultiple: null,
+};
 
 describe("CommercePlannedBasketCheck", () => {
   it("rend l'heure de fermeture d'une ligne ouverte, sans blocage", async () => {
@@ -211,6 +216,24 @@ describe("CommercePlannedBasketCheck", () => {
     expect(short?.blocking?.reason).toContain("par 6 pièces au moins");
     expect(short?.quantityIndependent).toBe(false);
     expect(wish).toMatchObject({ blocking: null, quantityIndependent: true });
+  });
+
+  /** `plan-multiple-de-commande.md`, Q7 : un gabarit hors multiple est signalé, pas modifié. */
+  it("une quantité hors du multiple bloque la ligne, sans griser le jour", async () => {
+    const deadline = new ScriptedDeadline({ "2026-12-03": { CRO: line("open") } });
+    const plaque = { ...CROISSANT, minQuantity: null, orderMultiple: 12 };
+    const gates = new ScriptedGates(null, {}, { CRO: plaque });
+    const [off, on] = await check(deadline, gates).check({
+      companyId: "chalet",
+      buyerUserId: "user_1",
+      items: [
+        { sku: "CRO", day: "2026-12-03", columnId: "col_1", quantity: 15 },
+        { sku: "CRO", day: "2026-12-03", columnId: "col_2", quantity: 24 },
+      ],
+    });
+    expect(off?.blocking?.reason).toContain("se commande par 12");
+    expect(off?.quantityIndependent).toBe(false);
+    expect(on?.blocking).toBeNull();
   });
 
   it("un article au poids bloque une ligne planifiée, comptée en pièces", async () => {

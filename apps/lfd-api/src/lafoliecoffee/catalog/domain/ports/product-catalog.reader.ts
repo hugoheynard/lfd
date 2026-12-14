@@ -3,6 +3,10 @@ import type { OrderLimitSpec, OrderLineAllergens } from "@lfd/contracts";
 import type { CatalogArticle } from "../catalogue-article.js";
 import type { CatalogFamily } from "../catalog-family.js";
 import { NO_CATALOG_MIN_QUANTITIES, type CatalogMinQuantities } from "../catalog-min-quantities.js";
+import {
+  NO_CATALOG_ORDER_MULTIPLES,
+  type CatalogOrderMultiples,
+} from "../catalog-order-multiples.js";
 import type { CatalogSaleUnit } from "../catalog-sale-unit.js";
 import type { CatalogViewer } from "../catalog-viewer.js";
 import type { CatalogReservationMark } from "../served-to-viewer.js";
@@ -78,6 +82,12 @@ export interface CatalogItem extends PricedSku {
    */
   readonly minQuantities: CatalogMinQuantities;
   /**
+   * **Le multiple de commande, par clientèle** (`plan-multiple-de-commande.md`),
+   * en pièces. Les deux sont portés, pour la même raison que les minimums
+   * (`orderMultipleFor`).
+   */
+  readonly orderMultiples: CatalogOrderMultiples;
+  /**
    * **Réservé, et à qui pour ce lecteur** (`plan-articles-sur-mesure.md`, § 5).
    * `other` chez un pro reconnu = verrouillé : le chemin qui facture le refuse
    * par son nom (`ReservedArticleRefusedError`).
@@ -116,18 +126,19 @@ export type UnsealedCatalogItem = Omit<
   Partial<CatalogSaleTerms> &
   Partial<Pick<CatalogItem, "reservation" | "menu">>;
 
-/** Comment un article se vend : l'unité, au poids le pas et le minimum en grammes, et ses minimums en pièces. */
+/** Comment un article se vend : l'unité, au poids le pas et le minimum en grammes, et ses minimums et multiples en pièces. */
 export type CatalogSaleTerms = Pick<
   CatalogItem,
-  "saleUnit" | "weightMinGrams" | "weightStepGrams" | "minQuantities"
+  "saleUnit" | "weightMinGrams" | "weightStepGrams" | "minQuantities" | "orderMultiples"
 >;
 
-/** Les conditions de vente d'un article à la pièce — sans pas ni minimum, ni minimum de pièces. */
+/** Les conditions de vente d'un article à la pièce — sans pas ni minimum, ni minimum ni multiple de pièces. */
 export const PIECE_SALE_TERMS: CatalogSaleTerms = {
   saleUnit: "piece",
   weightMinGrams: null,
   weightStepGrams: null,
   minQuantities: NO_CATALOG_MIN_QUANTITIES,
+  orderMultiples: NO_CATALOG_ORDER_MULTIPLES,
 };
 
 /**

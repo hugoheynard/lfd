@@ -2,6 +2,7 @@ import { MAX_LINE_WEIGHT_GRAMS } from "@lfd/contracts";
 
 import {
   QuantityBelowMinimumError,
+  QuantityOffMultipleError,
   SaleUnitMismatchError,
   WeightAboveGuardError,
   WeightArticleWithoutStepError,
@@ -100,6 +101,44 @@ export function ensureMinimumQuantity(article: ArticleMinimumTerms, totalQuantit
       article.name,
       totalQuantity,
       article.minQuantity,
+    );
+  }
+}
+
+/** Ce contre quoi le total d'un SKU se compare : son multiple en pièces pour la clientèle servie. */
+export interface ArticleOrderMultipleTerms {
+  readonly sku: string;
+  readonly name: string;
+  readonly saleUnit: "piece" | "weight";
+  /** Le multiple de la clientèle de la commande, déjà choisi ; `null` = aucun. */
+  readonly orderMultiple: number | null;
+}
+
+/**
+ * **Le total d'un SKU est-il un multiple de son multiple de commande ?**
+ * (`documentation/catalogue/plan-multiple-de-commande.md`, Q4)
+ *
+ * Le jumeau de {@link ensureMinimumQuantity} : même total FUSIONNÉ, mêmes
+ * appelants. Un article au poids n'en a pas — son pas est `weightStepGrams`
+ * ({@link ensureSaleQuantity}).
+ *
+ * Refuse, n'arrondit jamais : un arrondi serait un autre montant que celui lu.
+ *
+ * @throws {QuantityOffMultipleError} le total n'est pas un multiple.
+ */
+export function ensureOrderMultiple(
+  article: ArticleOrderMultipleTerms,
+  totalQuantity: number,
+): void {
+  if (article.saleUnit !== "piece" || article.orderMultiple === null) {
+    return;
+  }
+  if (totalQuantity % article.orderMultiple !== 0) {
+    throw new QuantityOffMultipleError(
+      article.sku,
+      article.name,
+      totalQuantity,
+      article.orderMultiple,
     );
   }
 }

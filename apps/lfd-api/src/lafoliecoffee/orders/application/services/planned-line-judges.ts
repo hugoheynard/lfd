@@ -8,6 +8,7 @@ import type { LineVerdict, OrderDeadlineVerdict } from "../../../order-cutoffs/i
 import { OrderCutoffGraceError, PastOrderCutoffError } from "../../domain/errors/order-errors.js";
 import {
   ensureMinimumQuantity,
+  ensureOrderMultiple,
   ensureSaleQuantity,
 } from "../../domain/services/sale-quantity-rules.js";
 import type { PlannedSaleTerms } from "./planned-ordering-gates.js";
@@ -26,9 +27,9 @@ export interface PlannedGridFacts {
 /**
  * **La réponse d'un article**, dans l'ordre de la passation : la société
  * (acheteur, boutique), le jour, l'article fermé à la société, son unité,
- * l'heure limite, le minimum d'achat — le seul juge qui tienne à la
- * quantité —, puis le règlement au compte. Un blocage de la société, du
- * règlement ou du minimum ne grise pas un jour (`quantityIndependent:
+ * l'heure limite, le minimum d'achat et le multiple de commande — les seuls
+ * juges qui tiennent à la quantité —, puis le règlement au compte. Un blocage
+ * de la société, du règlement, du minimum ou du multiple ne grise pas un jour (`quantityIndependent:
  * false`) : déplacer l'article n'y changerait rien.
  */
 export function judgeLine(item: PlannedBasketCheckItem, facts: PlannedGridFacts): PlannedLineCheck {
@@ -43,7 +44,9 @@ export function judgeLine(item: PlannedBasketCheckItem, facts: PlannedGridFacts)
       ? null
       : deadlineBlocking(item.day, line, verdict));
   const minimum =
-    articleBlocking === null && facts.company === null ? minimumBlocking(item, terms) : null;
+    articleBlocking === null && facts.company === null
+      ? (minimumBlocking(item, terms) ?? multipleBlocking(item, terms))
+      : null;
   const blocking = facts.company ?? articleBlocking ?? minimum ?? facts.settlement;
   return {
     sku: item.sku,
@@ -96,6 +99,18 @@ function minimumBlocking(
     return null;
   }
   return judged(() => ensureMinimumQuantity({ sku: item.sku, ...terms }, quantity));
+}
+
+/** Le multiple de commande (`plan-multiple-de-commande.md`, Q7) : signalé, jamais corrigé. */
+function multipleBlocking(
+  item: PlannedBasketCheckItem,
+  terms: PlannedSaleTerms | undefined,
+): PlannedLineBlocking | null {
+  const quantity = item.quantity;
+  if (terms === undefined || quantity === null) {
+    return null;
+  }
+  return judged(() => ensureOrderMultiple({ sku: item.sku, ...terms }, quantity));
 }
 
 function judged(rule: () => void): PlannedLineBlocking | null {

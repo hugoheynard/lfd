@@ -54,6 +54,7 @@ function fact(): ReceivedCatalogItem {
     weightMinGrams: null,
     weightStepGrams: null,
     minQuantities: { pro: null, public: null },
+    orderMultiples: { pro: null, public: null },
     publicByContext: null,
     allergens: [],
     allergenLabels: null,

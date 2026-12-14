@@ -62,6 +62,8 @@ export const CATALOGUE_SNAPSHOT_COLUMNS = {
       "weightStepGrams",
       "proMinQuantity",
       "publicMinQuantity",
+      "proOrderMultiple",
+      "publicOrderMultiple",
       "publicByContext",
       "allergens",
       "allergenLabels",

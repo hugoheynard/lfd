@@ -59,6 +59,9 @@ export function pimFactsColumns(facts: PimFacts) {
     // La quantité minimale (fil v15), une colonne par clientèle.
     proMinQuantity: facts.minQuantities.pro,
     publicMinQuantity: facts.minQuantities.public,
+    // Le multiple de commande (fil v20), une colonne par clientèle.
+    proOrderMultiple: facts.orderMultiples.pro,
+    publicOrderMultiple: facts.orderMultiples.public,
     // `DbNull` et non `JsonNull` : c'est l'ABSENCE de la donnée, pas un `null`
     // JSON stocké — la même distinction que pour les mentions d'étiquette.
     publicByContext:

@@ -12,6 +12,7 @@ import {
 } from "../../../domain/services/kept-line-prices.js";
 import {
   ensureKeptMinimums,
+  ensureKeptMultiples,
   keptQuantityChanges,
   revisedLineRequests,
   type RevisedLineRequests,
@@ -61,7 +62,8 @@ export interface RevisedLines {
  * convenu, jamais celui d'un prix substitué.
  *
  * L'équipe n'est pas tenue au minimum (décidé par Hugo le 2026-11-23,
- * `OrderParties.minimumsWaived`) ; la retarification, elle, vaut pour tous.
+ * `OrderParties.minimumsWaived`) ; le multiple de commande et la
+ * retarification, eux, valent pour tous.
  *
  * Seules les lignes NOUVELLES sont tenues au tarif convenu du payeur (QD8) :
  * une ligne gardée a déjà été admise à la passation.
@@ -85,6 +87,9 @@ export async function priceRevisedLines(
     );
     ensureKeptMinimums(changes, minimums);
   }
+  // Le multiple, lui, tient pour tous (`plan-multiple-de-commande.md`, Q5).
+  const skus = changes.map((change) => change.sku);
+  ensureKeptMultiples(changes, await linePricing.orderMultiplesOf(skus, parties));
   const repriced = await linePricing.repriceKept(
     changes.map((change) => ({
       sku: change.sku,

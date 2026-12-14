@@ -103,6 +103,7 @@ export function vitrineItemOf(
   // l'agence : son flux n'a pas été élargi (cf. `VitrineItemView`).
   // L'unité de vente non plus (P4 de `vente-au-poids.md`, 2026-10-28), ni la
   // quantité minimale (M2 de `plan-quantite-minimale.md`, 2026-10-29), ni
+  // le multiple de commande (`plan-multiple-de-commande.md`), ni
   // les promotions qu'un acheminement ouvrirait (L10 des promotions), ni le
   // nom des promotions du prix affiché (2026-11-02), ni le kilo barré sous
   // une promotion (`saisir-un-prix.md`, K1, 2026-11-04), ni la description
@@ -117,6 +118,7 @@ export function vitrineItemOf(
     weightStepGrams,
     weightMinGrams,
     minQuantity,
+    orderMultiple,
     fulfillmentOffers,
     promotionNames,
     description,
@@ -131,6 +133,7 @@ export function vitrineItemOf(
   void weightStepGrams;
   void weightMinGrams;
   void minQuantity;
+  void orderMultiple;
   void fulfillmentOffers;
   void promotionNames;
   void description;

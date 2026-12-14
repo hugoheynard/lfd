@@ -70,6 +70,8 @@ const SQL_NAMES = {
   weightStepGrams: "weight_step_grams",
   proMinQuantity: "pro_min_quantity",
   publicMinQuantity: "public_min_quantity",
+  proOrderMultiple: "pro_order_multiple",
+  publicOrderMultiple: "public_order_multiple",
   publicByContext: "public_by_context",
   allergenLabels: "allergen_labels",
   mayContain: "may_contain",

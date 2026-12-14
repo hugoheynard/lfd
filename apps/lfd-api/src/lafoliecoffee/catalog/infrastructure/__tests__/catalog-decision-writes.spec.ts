@@ -38,6 +38,7 @@ function factsOf(sku: string): PimFacts {
     weightMinGrams: null,
     weightStepGrams: null,
     minQuantities: { pro: null, public: null },
+    orderMultiples: { pro: null, public: null },
     publicByContext: null,
     allergens: null,
     allergenLabels: null,

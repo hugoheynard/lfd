@@ -4,7 +4,10 @@ import {
   SaleUnitMismatchError,
   WeightAboveGuardError,
 } from "../../../domain/errors/sale-quantity-errors.js";
-import { ensureMinimumQuantity } from "../../../domain/services/sale-quantity-rules.js";
+import {
+  ensureMinimumQuantity,
+  ensureOrderMultiple,
+} from "../../../domain/services/sale-quantity-rules.js";
 import { mergeRequestedOptions } from "../../../domain/services/line-option-choices.js";
 import type { RequestedOptionChoice } from "../../../domain/value-objects/order-line-options.js";
 import { carriedOptionChoices } from "./carried-option-choices.js";
@@ -195,6 +198,32 @@ export function ensureKeptMinimums(
     }
     ensureMinimumQuantity(
       { sku: change.sku, name: change.productName, saleUnit: change.saleUnit, minQuantity },
+      change.quantity,
+    );
+  }
+}
+
+/**
+ * **Le multiple d'une ligne gardée dont la quantité change**
+ * (`documentation/catalogue/plan-multiple-de-commande.md`, Q7) — la même
+ * dérogation à R3 que {@link ensureKeptMinimums} : une ligne gardée
+ * inchangée n'est pas relue ; changée, elle est tenue au multiple publié
+ * aujourd'hui pour la clientèle de la commande. Un SKU absent (sorti du
+ * catalogue) passe ; un article au poids n'a pas de multiple en pièces.
+ *
+ * @throws {QuantityOffMultipleError} une ligne gardée changée hors du multiple.
+ */
+export function ensureKeptMultiples(
+  changes: readonly KeptQuantityChange[],
+  multiples: ReadonlyMap<string, number | null>,
+): void {
+  for (const change of changes) {
+    const orderMultiple = multiples.get(change.sku);
+    if (orderMultiple === undefined) {
+      continue;
+    }
+    ensureOrderMultiple(
+      { sku: change.sku, name: change.productName, saleUnit: change.saleUnit, orderMultiple },
       change.quantity,
     );
   }

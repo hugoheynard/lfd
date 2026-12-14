@@ -28,6 +28,7 @@ import {
   ProductCatalogReader,
 } from "../../../catalog/domain/ports/product-catalog.reader.js";
 import { minQuantityFor } from "../../../catalog/domain/catalog-min-quantities.js";
+import { orderMultipleFor } from "../../../catalog/domain/catalog-order-multiples.js";
 import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";
 import {
   pricingCompanyOf,
@@ -47,6 +48,7 @@ import { OutsideNegotiatedScopeError } from "../../domain/errors/outside-negotia
 import { NegotiatedScope, type NegotiatedPayer } from "../../domain/ports/negotiated-scope.js";
 import {
   ensureMinimumQuantity,
+  ensureOrderMultiple,
   ensureSaleQuantity,
 } from "../../domain/services/sale-quantity-rules.js";
 import {
@@ -123,6 +125,7 @@ export class OrderLinePricing {
    * @throws {ArticleOffMenuError} un article hors de la carte du site (`carte-des-sites.md`, § 3.7).
    * @throws {OutsideNegotiatedScopeError} un article hors du tarif convenu d'un payeur sur devis de période.
    * @throws {QuantityBelowMinimumError} un SKU sous le minimum de la clientèle.
+   * @throws {QuantityOffMultipleError} un SKU hors du multiple de commande de la clientèle.
    * @throws {CompanyClosedOrderRefusedError} la société servie est terminée.
    */
   async resolve(
@@ -214,6 +217,27 @@ export class OrderLinePricing {
     const catalogue = await this.catalog.resolveMany(skus, viewer);
     return new Map(
       [...catalogue].map(([sku, item]) => [sku, minQuantityFor(item.minQuantities, audience)]),
+    );
+  }
+
+  /**
+   * **Le multiple de commande de chaque SKU, pour la clientèle servie** — le
+   * jumeau de {@link minimumsOf}, même lecteur, même levée de la réservation,
+   * même absence pour un SKU sorti du catalogue. Sert les lignes GARDÉES
+   * d'une révision dont la quantité change (`plan-multiple-de-commande.md`, Q7).
+   */
+  async orderMultiplesOf(
+    skus: readonly string[],
+    parties: ServedCompany,
+  ): Promise<ReadonlyMap<string, number | null>> {
+    if (skus.length === 0) {
+      return new Map();
+    }
+    const viewer = await this.viewers.forKeptLines(parties.companyId);
+    const audience = viewerAudience(viewer);
+    const catalogue = await this.catalog.resolveMany(skus, viewer);
+    return new Map(
+      [...catalogue].map(([sku, item]) => [sku, orderMultipleFor(item.orderMultiples, audience)]),
     );
   }
 
@@ -409,6 +433,16 @@ export class OrderLinePricing {
       const found = foundOrRefused(catalogue, sku);
       ensureMinimumQuantity(
         { ...found, minQuantity: minQuantityFor(found.minQuantities, audience) },
+        quantity,
+      );
+    }
+    // Et contre le multiple de commande de SA clientèle
+    // (`plan-multiple-de-commande.md`, Q4, Q5). L'équipe y est tenue : une
+    // plaque ne se coupe pas, quel que soit celui qui saisit.
+    for (const [sku, quantity] of quantities) {
+      const found = foundOrRefused(catalogue, sku);
+      ensureOrderMultiple(
+        { ...found, orderMultiple: orderMultipleFor(found.orderMultiples, audience) },
         quantity,
       );
     }

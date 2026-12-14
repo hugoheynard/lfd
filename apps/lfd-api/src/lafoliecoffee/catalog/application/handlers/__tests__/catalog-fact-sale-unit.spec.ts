@@ -142,6 +142,32 @@ describe("receivedProductOf — la quantité minimale", () => {
   });
 });
 
+/** Le multiple de commande (fil v20, `plan-multiple-de-commande.md`, X2). */
+describe("receivedProductOf — le multiple de commande", () => {
+  it("range les multiples reçus sur l'article", () => {
+    const multiples = { pro: 12, public: null };
+    const fact = CatalogProductChangedFact.fromPayload(
+      payload({ variant: { orderMultiples: multiples } }),
+    );
+
+    expect(receivedProductOf(fact).items[0]?.orderMultiples).toEqual(multiples);
+  });
+
+  it("lit « aucun multiple » sur un fait émis avant le multiple", () => {
+    const fact = CatalogProductChangedFact.fromPayload(payload({}));
+
+    expect(receivedProductOf(fact).items[0]?.orderMultiples).toEqual({ pro: null, public: null });
+  });
+
+  it("refuse un multiple à 1 plutôt que de le ranger", () => {
+    expect(() =>
+      CatalogProductChangedFact.fromPayload(
+        payload({ variant: { orderMultiples: { pro: 1, public: null } } }),
+      ),
+    ).toThrow(CatalogFactPayloadError);
+  });
+});
+
 /**
  * Le sur mesure (`plan-sur-mesure-par-declinaison.md`, V3) : celui de la
  * déclinaison (v18) gagne ; absent, celui de la fiche (v17) ; absent des deux,

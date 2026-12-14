@@ -6,6 +6,8 @@ export interface PlannedSaleTerms {
   readonly saleUnit: "piece" | "weight";
   /** Le minimum en pièces de la clientèle de la société ; `null` : aucun. */
   readonly minQuantity: number | null;
+  /** Le multiple en pièces de la clientèle de la société ; `null` : aucun. */
+  readonly orderMultiple: number | null;
 }
 
 /**

@@ -90,6 +90,9 @@ export interface ItemRow extends AccessRow {
   /** La quantité minimale publiée, par clientèle (fil v15) ; `NULL` = aucune. */
   readonly proMinQuantity: number | null;
   readonly publicMinQuantity: number | null;
+  /** Le multiple de commande publié, par clientèle (fil v20) ; `NULL` = aucun. */
+  readonly proOrderMultiple: number | null;
+  readonly publicOrderMultiple: number | null;
   // Le taux de la FAMILLE n'y figure plus : plus rien ici ne le lit. Le laisser
   // dans la forme suffirait à ce qu'un jour quelqu'un le relise « puisqu'il est
   // là ».
@@ -403,6 +406,7 @@ function resolve(
     weightMinGrams: row.weightMinGrams,
     weightStepGrams: row.weightStepGrams,
     minQuantities: { pro: row.proMinQuantity, public: row.publicMinQuantity },
+    orderMultiples: { pro: row.proOrderMultiple, public: row.publicOrderMultiple },
     // Mis en avant POUR CE LECTEUR (2026-10-18) : la tuile d'un pro ne dit
     // « Incontournable » que de ce qu'on a mis en avant chez les pros.
     isFeatured: featuredFor(row, viewer),

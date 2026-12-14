@@ -1,3 +1,4 @@
+import { NO_CATALOG_ORDER_MULTIPLES } from "../../domain/catalog-order-multiples.js";
 import type { CatalogFamilyFactBody } from "../../../../pim/channels/b2b-platform/products/catalog-facts.js";
 import type { CatalogProductChangedFact } from "../../../../pim/channels/b2b-platform/products/catalog-product-changed.fact.js";
 import type { ReceivedCatalogProduct } from "../../domain/catalog-product-facts.js";
@@ -54,6 +55,7 @@ export function receivedProductOf(fact: CatalogProductChangedFact): ReceivedCata
       weightMinGrams: variant.weightMinGrams,
       weightStepGrams: variant.weightStepGrams,
       minQuantities: variant.minQuantities ?? NO_CATALOG_MIN_QUANTITIES,
+      orderMultiples: variant.orderMultiples ?? NO_CATALOG_ORDER_MULTIPLES,
       publicByContext: variant.publicByContext ?? null,
       allergens: variant.allergens,
       allergenLabels: variant.allergenLabels,

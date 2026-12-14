@@ -113,3 +113,28 @@ export class QuantityBelowMinimumError extends BusinessError {
     );
   }
 }
+
+/**
+ * Une quantité qui n'est pas un multiple du multiple de commande de l'article
+ * pour la clientèle de la commande
+ * (`documentation/catalogue/plan-multiple-de-commande.md`, Q4, Q8). Un 409,
+ * comme le minimum : la quantité est bien formée, c'est la règle de vente de
+ * l'article qui la refuse — une plaque de douze ne se coupe pas.
+ */
+export class QuantityOffMultipleError extends BusinessError {
+  constructor(
+    readonly sku: string,
+    readonly articleName: string,
+    readonly quantity: number,
+    readonly multiple: number,
+  ) {
+    const below = Math.floor(quantity / multiple) * multiple;
+    const above = below + multiple;
+    const choices = below > 0 ? `${String(below)} ou ${String(above)}` : String(above);
+    super(
+      "orders.line.quantity_off_multiple",
+      `${articleName} (${sku}) se commande par ${String(multiple)} : ${String(quantity)} n'en est ` +
+        `pas un multiple. Choisissez ${choices}, ou retirez la ligne.`,
+    );
+  }
+}

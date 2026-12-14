@@ -7,6 +7,7 @@ import type { CatalogTranslations } from "../catalog-translations.js";
 import type { ShopAllergenFacts } from "../shop-allergens.js";
 import type { SoldAudience } from "../served-to.js";
 import type { CatalogMinQuantities } from "../catalog-min-quantities.js";
+import type { CatalogOrderMultiples } from "../catalog-order-multiples.js";
 import type { CatalogViewer } from "../catalog-viewer.js";
 import type { CatalogReservationMark } from "../served-to-viewer.js";
 
@@ -110,6 +111,11 @@ export interface ResolvedCatalogItem {
    * vitrine en sert celle de qui regarde ; la commande ne la lit pas encore (M4).
    */
   readonly minQuantities: CatalogMinQuantities;
+  /**
+   * **Le multiple de commande**, en pièces, par clientèle
+   * (`plan-multiple-de-commande.md`, X2) — effectif, tel que publié.
+   */
+  readonly orderMultiples: CatalogOrderMultiples;
   /**
    * Mis en avant **pour le lecteur de cette lecture** (2026-10-18) : la
    * décision pro pour une lecture pro, la publique pour une lecture publique.

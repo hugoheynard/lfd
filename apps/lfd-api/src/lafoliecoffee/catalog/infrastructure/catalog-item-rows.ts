@@ -27,6 +27,8 @@ export interface ItemRow {
   readonly weightStepGrams: number | null;
   readonly proMinQuantity: number | null;
   readonly publicMinQuantity: number | null;
+  readonly proOrderMultiple: number | null;
+  readonly publicOrderMultiple: number | null;
   readonly publicByContext: unknown;
   readonly allergens: unknown;
   readonly allergenLabels: unknown;
@@ -152,6 +154,7 @@ export function toDomain(row: ItemRow): CatalogItem {
       weightMinGrams: row.weightMinGrams,
       weightStepGrams: row.weightStepGrams,
       minQuantities: { pro: row.proMinQuantity, public: row.publicMinQuantity },
+      orderMultiples: { pro: row.proOrderMultiple, public: row.publicOrderMultiple },
       publicByContext: publicByContextOf(row.publicByContext),
       allergens: allergensOf(row.allergens),
       allergenLabels: allergenLabelsOf(row.allergenLabels),
