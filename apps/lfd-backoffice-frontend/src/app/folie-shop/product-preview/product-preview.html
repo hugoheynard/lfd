@@ -1,0 +1,99 @@
+<fold-panel-header
+  title="Aperçu"
+  subtitle="Le produit tel que la boutique le présentera, d’après la fiche enregistrée."
+/>
+
+<fold-panel-body>
+  <div class="preview">
+    @switch (data().product.status) {
+      @case ('draft') {
+        <fold-callout variant="warning" data-draft
+          >Brouillon — non visible en boutique.</fold-callout
+        >
+      }
+      @case ('archived') {
+        <fold-callout variant="warning">Archivé — non visible en boutique.</fold-callout>
+      }
+    }
+
+    @if (gallery().length > 0) {
+      <ul class="gallery" aria-label="Galerie">
+        @for (url of gallery(); track url) {
+          <li><img class="image" [src]="url" alt="" loading="lazy" /></li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Aucune image pour cette couleur.</p>
+    }
+
+    <div class="block">
+      <h2 class="name">{{ preview().name }}</h2>
+      <p class="price" data-price>{{ price() ?? 'Aucune déclinaison en vente' }}</p>
+    </div>
+
+    @if (preview().colours.length > 0) {
+      <div class="block">
+        <h3 class="heading">Couleurs</h3>
+        <div class="choices" role="group" aria-label="Couleurs">
+          @for (colour of preview().colours; track colour.id) {
+            <button
+              foldButton
+              size="sm"
+              [emphasis]="colour.id === colourId() ? 'solid' : 'outline'"
+              [attr.aria-pressed]="colour.id === colourId()"
+              (click)="chosen.set(colour.id)"
+              data-colour
+            >
+              <span class="swatch" aria-hidden="true" [style.background-color]="colour.hex"></span>
+              {{ colour.name }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (sizes().length > 0) {
+      <div class="block">
+        <h3 class="heading">Tailles</h3>
+        <p class="values" data-sizes>{{ sizes().join(' · ') }}</p>
+      </div>
+    }
+
+    @if (preview().formats.length > 0) {
+      <div class="block">
+        <h3 class="heading">Formats</h3>
+        <p class="values">{{ preview().formats.join(' · ') }}</p>
+      </div>
+    }
+
+    @if (preview().composition.length > 0) {
+      <div class="block">
+        <h3 class="heading">Composition</h3>
+        <p class="values">{{ preview().composition.join(', ') }}</p>
+      </div>
+    }
+
+    @if (preview().care.length > 0) {
+      <div class="block">
+        <h3 class="heading">Entretien</h3>
+        <ul class="list">
+          @for (instruction of preview().care; track instruction) {
+            <li>{{ instruction }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (preview().fit !== null || preview().model !== null) {
+      <div class="block">
+        <h3 class="heading">Coupe</h3>
+        @if (preview().fit; as fit) {
+          <p class="values">{{ fit }}</p>
+        }
+        @if (preview().model; as model) {
+          <p class="muted">{{ model }}</p>
+        }
+      </div>
+    }
+  </div>
+</fold-panel-body>

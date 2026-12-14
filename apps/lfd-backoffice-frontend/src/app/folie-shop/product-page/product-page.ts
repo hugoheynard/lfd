@@ -25,6 +25,7 @@ import {
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -39,6 +40,7 @@ import { ProductFitCard } from '../product-fit-card/product-fit-card';
 import { ProductGalleryCard } from '../product-gallery-card/product-gallery-card';
 import { ProductGarmentCard } from '../product-garment-card/product-garment-card';
 import { ProductIdentityCard } from '../product-identity-card/product-identity-card';
+import { ProductPreview, type ProductPreviewData } from '../product-preview/product-preview';
 import { ProductPublicationCard } from '../product-publication-card/product-publication-card';
 import { ProductVariantsCard } from '../product-variants-card/product-variants-card';
 import { ReferenceLifecycle } from '../reference-lifecycle/reference-lifecycle';
@@ -54,7 +56,8 @@ type LoadState = 'loading' | 'error' | 'ready';
  * plus bas des 30 jours ; la déclinaison ouverte ; fiche textile, coupe et
  * mannequin ; galeries générale et par couleur ; adresse et référencement ;
  * archiver, restaurer, supprimer. Un produit archivé ne se modifie plus : on
- * le restaure, il revient en brouillon. Les cartes de C9c jouent leurs gestes
+ * le restaure, il revient en brouillon. « Aperçu » montre le produit tel que
+ * la boutique le présentera, sans rien relire. Les cartes de C9c jouent leurs gestes
  * elles-mêmes et émettent `changed`, comme la déclinaison ouverte.
  *
  * À l'ouverture : **2 appels** — le produit (déclinaisons, nom de catégorie,
@@ -94,6 +97,7 @@ export class ProductPage {
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
+  private readonly panels = inject(FoldPanelHostService);
 
   /** Le segment `:id` de la route. */
   readonly id = input.required<string>();
@@ -153,6 +157,18 @@ export class ProductPage {
 
   async reload(): Promise<void> {
     await this.load(this.id());
+  }
+
+  /** L'aperçu de la boutique, tiré de ce que la fiche a déjà lu : aucun appel. */
+  openPreview(): void {
+    const product = this.product();
+    const vocabularies = this.vocabularies();
+    if (product === null || vocabularies === null) {
+      return;
+    }
+    this.panels.open<ProductPreviewData, void>(ProductPreview, {
+      data: { product, vocabularies },
+    });
   }
 
   rename(name: FolieShopLocalizedInput): Promise<void> {

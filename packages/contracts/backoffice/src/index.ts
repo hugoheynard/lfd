@@ -708,6 +708,8 @@ export type {
   ProductionTranchesPayload,
   ProductionTranchesView,
 } from "./production-settings.js";
+export { MAX_PRODUCTION_WAVE_LABEL_LENGTH, MAX_PRODUCTION_WAVES } from "./production-settings.js";
+export type { ProductionWaveView } from "./production-settings.js";
 export {
   BATCH_SHORTCUT_LABEL_MAX,
   createBatchShortcutPayloadSchema,
@@ -2392,6 +2394,18 @@ export type {
   SetFolieShopImagesPayload,
   SetFolieShopProductSeoPayload,
 } from "./folie-shop/presentation.js";
+export type {
+  AddFolieShopCollectionProductPayload,
+  DeclareFolieShopCollectionPayload,
+  FolieShopCollectionProductView,
+  FolieShopCollectionSchedule,
+  FolieShopCollectionSummaryView,
+  FolieShopCollectionView,
+  ReorderFolieShopCollectionProductsPayload,
+  ScheduleFolieShopCollectionPayload,
+  SetFolieShopCollectionCoverPayload,
+  SetFolieShopCollectionSeoPayload,
+} from "./folie-shop/collection.js";
 export type {
   FolieShopGarmentVocabulary,
   FolieShopVocabulariesView,

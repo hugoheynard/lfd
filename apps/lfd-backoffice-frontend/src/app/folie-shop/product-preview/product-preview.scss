@@ -1,0 +1,75 @@
+.preview,
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.preview {
+  gap: var(--fold-space-lg);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--fold-space-sm);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-sm);
+}
+
+.name,
+.heading,
+.price,
+.values,
+.muted,
+.list {
+  margin: 0;
+}
+
+.name {
+  font-size: var(--fold-text-xl);
+}
+
+.heading {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+}
+
+.price {
+  font-weight: var(--fold-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--fold-color-text-muted);
+}
+
+.list {
+  padding-inline-start: var(--fold-space-lg);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}
+
+// La pastille : la couleur elle-même, liée en style ; le cadre est fold.
+.swatch {
+  display: inline-block;
+  inline-size: var(--fold-space-md);
+  block-size: var(--fold-space-md);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-sm);
+  background: var(--fold-color-surface-sunken);
+}

@@ -13,6 +13,7 @@ import {
   FoldDataTableComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldInlineConfirmComponent,
   FoldInputComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
@@ -29,6 +30,7 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { parentOptions } from '../data/category-tree';
+import { ListingService } from '../data/listing.service';
 import { formatLabelsOf, PRODUCT_STATUS_TABS } from '../data/product-status';
 import { ProductsService } from '../data/products.service';
 import { VocabulariesService } from '../data/vocabularies.service';
@@ -48,7 +50,8 @@ const DRAFT_SUBJECT = 'draft-product';
  * l'onglet, qui portent le nom de leur catégorie, et les vocabulaires (l'arbre
  * du filtre, les grilles et les couleurs du formulaire de création). Changer
  * d'onglet ou de catégorie relit les produits seuls ; « Réessayer » relit les
- * deux.
+ * deux. « Reconstruire la vitrine » (droit d'écriture) récrit la projection
+ * des filtres de la boutique, après confirmation.
  */
 @Component({
   selector: 'app-products-page',
@@ -60,6 +63,7 @@ const DRAFT_SUBJECT = 'draft-product';
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
+    FoldInlineConfirmComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
@@ -80,6 +84,7 @@ export class ProductsPage {
   private readonly router = inject(Router);
   private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
+  private readonly listing = inject(ListingService);
 
   protected readonly tabs = PRODUCT_STATUS_TABS;
   protected readonly rowKey = (row: FolieShopProductSummaryView): string => row.id;
@@ -129,8 +134,33 @@ export class ProductsPage {
     () => this.draftName().trim() !== '' && this.draftCategory() !== null && !this.drafting(),
   );
 
+  /** La confirmation de la reconstruction, tenue ouverte jusqu'à la réponse. */
+  readonly rebuildOpen = signal(false);
+  protected readonly rebuilding = signal(false);
+
   constructor() {
     void this.reload();
+  }
+
+  /**
+   * Reconstruit la vitrine filtrée (`plan-catalogue.md`, § 6.3). L'API répond
+   * 204 sans compte ni message : le succès se dit ici, un refus avec les mots
+   * de l'API.
+   */
+  async rebuild(): Promise<void> {
+    if (this.rebuilding()) {
+      return;
+    }
+    this.rebuilding.set(true);
+    try {
+      await this.listing.rebuild();
+      this.notify.success('Vitrine reconstruite à partir des produits en ligne.');
+    } catch (error) {
+      this.notify.refused(error, 'La vitrine n’a pas pu être reconstruite.');
+    } finally {
+      this.rebuilding.set(false);
+      this.rebuildOpen.set(false);
+    }
   }
 
   async reload(): Promise<void> {

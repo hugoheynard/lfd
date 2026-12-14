@@ -1,0 +1,16 @@
+.sections,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.former {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}

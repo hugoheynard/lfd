@@ -11,11 +11,9 @@ import type { MediaCarrierView } from '@lfd/pim-contracts';
  * Les opérations datées (2026-09-24) mènent à `/operations/<clé>` : la
  * route naît avec l'écran de préparation, au lot front du plan
  * `documentation/operations-datees/architecture-operations-datees.md`.
- * Les produits de la Folie Shop mènent à `/folie-shop/produits/<id>` : la
- * route naît avec les écrans du catalogue textile
- * (`documentation/folie-shop/plan-catalogue.md`, § 8) ; d'ici là le lien ne
- * mène nulle part, mais le porteur est nommé. Les collections, de même, mènent à
- * `/folie-shop/collections/<id>`.
+ * Les produits de la Folie Shop mènent à `/folie-shop/produits/<id>`, les
+ * collections à `/folie-shop/collections/<id>` : les fiches de l'espace Folie
+ * Shop (`documentation/folie-shop/plan-catalogue.md`, § 8.0).
  */
 const CARRIER_DESTINATIONS: Readonly<
   Record<

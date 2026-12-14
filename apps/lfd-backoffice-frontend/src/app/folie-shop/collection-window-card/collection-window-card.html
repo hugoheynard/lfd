@@ -1,0 +1,42 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title variant="title" title="Fenêtre d’affichage" [subtitle]="stateLabel()" />
+    <p class="hint" data-window-summary>
+      {{ summary() }} Lue à l’heure de cet appareil, à titre indicatif : le serveur reste juge.
+    </p>
+    <div class="row">
+      <fold-date
+        class="field"
+        type="datetime-local"
+        label="Début"
+        optional
+        hint="Vide : dès maintenant."
+        [readOnly]="!editable()"
+        [(value)]="draftStart"
+      />
+      <fold-date
+        class="field"
+        type="datetime-local"
+        label="Fin"
+        optional
+        hint="Vide : sans fin."
+        [readOnly]="!editable()"
+        [(value)]="draftEnd"
+      />
+    </div>
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!changedDraft()"
+          [loading]="busy()"
+          (click)="save()"
+          data-schedule
+        >
+          Enregistrer la fenêtre
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

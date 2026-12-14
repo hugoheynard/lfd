@@ -1,0 +1,65 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Produits"
+      subtitle="Dans l’ordre de la boutique. Seuls les produits en ligne y paraissent ; un archivé garde sa place."
+    />
+
+    @if (editable()) {
+      <fold-combobox
+        label="Ajouter un produit"
+        placeholder="Chercher par nom ou code"
+        hint="Brouillons et produits en ligne ; le produit se range en dernier."
+        clearOnSelect
+        emptyText="Aucun produit à ajouter"
+        [options]="options()"
+        [loading]="searching()"
+        [disabled]="busy()"
+        (openChange)="$event && loadCandidates()"
+        (selectionChange)="add($event)"
+        data-add-product
+      />
+    }
+
+    @if (products().length === 0) {
+      <p class="hint">Aucun produit dans cette collection.</p>
+    } @else {
+      <ol
+        class="products"
+        cdkDropList
+        [cdkDropListDisabled]="!editable() || busy()"
+        (cdkDropListDropped)="dropped($event)"
+        aria-label="Les produits de la collection, dans l’ordre"
+      >
+        @for (product of products(); track product.productId; let index = $index) {
+          <li class="item" cdkDrag [cdkDragStartDelay]="dragDelay" data-collection-product>
+            <span class="rank">{{ index + 1 }}</span>
+            <span class="name">{{ product.name.fr }}</span>
+            <fold-badge
+              [content]="badges[product.status].label"
+              [variant]="badges[product.status].variant"
+            />
+            @if (editable()) {
+              <app-reorder-handle
+                cdkDragHandle
+                [itemName]="productName(product)"
+                (step)="move(index, $event)"
+              />
+              <fold-button-icon
+                icon="bin"
+                size="sm"
+                [tooltip]="'Retirer ' + productName(product) + ' de la collection'"
+                [disabled]="busy()"
+                (click)="remove(product.productId)"
+              />
+            }
+            <div class="placeholder" *cdkDragPlaceholder></div>
+          </li>
+        }
+      </ol>
+    }
+
+    <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+  </div>
+</fold-card>

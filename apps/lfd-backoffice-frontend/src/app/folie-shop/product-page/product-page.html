@@ -6,6 +6,14 @@
     routerLink="/folie-shop/produits"
   />
 
+  @if (state() === 'ready' && vocabularies() !== null) {
+    <div pageActions>
+      <button foldButton emphasis="outline" icon="eye" (click)="openPreview()" data-preview>
+        Aperçu
+      </button>
+    </div>
+  }
+
   @switch (state()) {
     @case ('loading') {
       <fold-loading message="Chargement du produit…" />

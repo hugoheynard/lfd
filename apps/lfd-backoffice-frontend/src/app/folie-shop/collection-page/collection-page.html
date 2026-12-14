@@ -1,0 +1,165 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Collections"
+    routerLink="/folie-shop/collections"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la collection…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la collection">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (collection(); as current) {
+        <div class="sections">
+          @if (archived()) {
+            <fold-callout variant="info" data-archived>
+              Cette collection est archivée : elle ne se montre plus et ne se modifie plus.
+              Restaurez-la pour la changer.
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title variant="title" title="Nom" />
+              <app-localized-text-fields
+                label="Nom"
+                [readOnly]="!editable()"
+                [(value)]="draftName"
+              />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!nameChanged()"
+                    [loading]="busy()"
+                    (click)="rename()"
+                    data-rename
+                  >
+                    Enregistrer le nom
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <app-collection-window-card
+            [collectionId]="current.id"
+            [schedule]="current.schedule"
+            [archived]="archived()"
+            [editable]="editable()"
+            [now]="readAt()"
+            (changed)="refresh()"
+          />
+
+          <app-collection-products-card
+            [collectionId]="current.id"
+            [products]="current.products"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
+
+          <app-collection-cover-card
+            [collectionId]="current.id"
+            [collectionName]="current.name.fr"
+            [coverUrl]="current.coverUrl"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Adresse"
+                subtitle="La fin de l’adresse de sa page dans la boutique. Une ancienne adresse redirige vers la courante, et n’est jamais reprise."
+              />
+              <fold-input
+                label="Adresse"
+                required
+                [readOnly]="!editable()"
+                [value]="draftSlug()"
+                (valueChange)="draftSlug.set($event)"
+                data-slug
+              />
+              @if (current.formerSlugs.length > 0) {
+                <p class="former">Anciennes adresses : {{ current.formerSlugs.join(', ') }}</p>
+              }
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!slugChanged()"
+                    [loading]="busy()"
+                    (click)="changeSlug()"
+                    data-change-slug
+                  >
+                    Enregistrer l’adresse
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Référencement"
+                subtitle="Le titre et la description que voient les moteurs de recherche. Facultatifs."
+              />
+              <app-localized-text-fields
+                label="Titre"
+                [required]="false"
+                [readOnly]="!editable()"
+                [(value)]="draftSeoTitle"
+              />
+              <app-localized-text-fields
+                label="Description"
+                [multiline]="true"
+                [required]="false"
+                [readOnly]="!editable()"
+                [(value)]="draftSeoDescription"
+              />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!seoChanged()"
+                    [loading]="busy()"
+                    (click)="setSeo()"
+                    data-seo
+                  >
+                    Enregistrer le référencement
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          @if (canManage()) {
+            <app-reference-lifecycle
+              [status]="current.status"
+              [name]="current.name.fr"
+              archiveMessage="La collection ne se montre plus en boutique, quelle que soit sa fenêtre ; ses produits n’en sont pas touchés."
+              restoreMessage="Elle revient en service, et se montre de nouveau dans sa fenêtre."
+              [busy]="busy()"
+              (archive)="archive()"
+              (restore)="restore()"
+              (remove)="remove()"
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

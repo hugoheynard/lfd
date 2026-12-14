@@ -5,7 +5,18 @@
   </p>
 
   @if (canWrite()) {
-    <div pageActions>
+    <div pageActions class="page-actions">
+      <fold-inline-confirm
+        message="Récrire la vitrine filtrée de la boutique à partir des produits en ligne ? Sans effet sur les produits ; à relancer si un filtre semble faux."
+        keepOpenOnConfirm
+        [loading]="rebuilding()"
+        [(open)]="rebuildOpen"
+        (confirmed)="rebuild()"
+      >
+        <button foldButton emphasis="outline" icon="reload" data-rebuild>
+          Reconstruire la vitrine
+        </button>
+      </fold-inline-confirm>
       <fold-popover placement="bottom-end" [open]="draftOpen()" (openChange)="openDraft($event)">
         <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-draft-open>
           Nouveau produit

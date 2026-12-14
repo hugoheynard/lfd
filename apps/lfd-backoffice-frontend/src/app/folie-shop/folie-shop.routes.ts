@@ -32,6 +32,20 @@ export const folieShopRoutes: Routes = [
         loadComponent: () => import('./product-page/product-page').then((m) => m.ProductPage),
       },
       {
+        path: 'collections',
+        canActivate: [CATALOGUE_READ],
+        title: 'Collections — Folie Shop',
+        loadComponent: () =>
+          import('./collections-page/collections-page').then((m) => m.CollectionsPage),
+      },
+      {
+        path: 'collections/:id',
+        canActivate: [CATALOGUE_READ],
+        title: 'Collection — Folie Shop',
+        loadComponent: () =>
+          import('./collection-page/collection-page').then((m) => m.CollectionPage),
+      },
+      {
         path: 'categories',
         canActivate: [CATALOGUE_READ],
         title: 'Catégories — Folie Shop',

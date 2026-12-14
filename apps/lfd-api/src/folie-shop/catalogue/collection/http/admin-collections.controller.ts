@@ -1,3 +1,8 @@
+import type {
+  FolieShopCollectionSummaryView,
+  FolieShopCollectionView,
+  FolieShopCreatedView,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -36,6 +41,7 @@ import {
   type SetCollectionCoverBody,
   type SetCollectionSeoBody,
 } from "./collection-payloads.js";
+import { collectionSummaryView, collectionView } from "./collection-views.js";
 
 /**
  * **Les collections de la Folie Shop** — la liste, une collection, et ses
@@ -56,18 +62,22 @@ export class AdminCollectionsController {
 
   /** Les collections en service (`?status=active`, par défaut) ou archivées, par nom. */
   @Get()
-  list(
+  async list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
-  ): Promise<readonly CollectionSummaryView[]> {
-    return this.queries.execute<ListCollectionsQuery, readonly CollectionSummaryView[]>(
-      new ListCollectionsQuery(query.status),
-    );
+  ): Promise<readonly FolieShopCollectionSummaryView[]> {
+    const collections = await this.queries.execute<
+      ListCollectionsQuery,
+      readonly CollectionSummaryView[]
+    >(new ListCollectionsQuery(query.status));
+    return collections.map(collectionSummaryView);
   }
 
   /** Une collection et ses produits dans l'ordre ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<CollectionView> {
-    return this.queries.execute<GetCollectionQuery, CollectionView>(new GetCollectionQuery(id));
+  async one(@Param("id") id: string): Promise<FolieShopCollectionView> {
+    return collectionView(
+      await this.queries.execute<GetCollectionQuery, CollectionView>(new GetCollectionQuery(id)),
+    );
   }
 
   @Post()
@@ -75,7 +85,7 @@ export class AdminCollectionsController {
     @Body(new ZodBody(declareCollectionSchema)) body: DeclareCollectionBody,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<FolieShopCreatedView> {
     const id = await this.commands.execute<DeclareCollectionCommand, string>(
       new DeclareCollectionCommand(body, staffUserId, intentKey),
     );

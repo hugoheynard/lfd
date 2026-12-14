@@ -612,6 +612,16 @@
           ></a>
           <a
             fold-menu-item
+            icon="star"
+            label="Collections"
+            routerLink="/folie-shop/collections"
+            routerLinkActive
+            #fsCollectionsRla="routerLinkActive"
+            [active]="fsCollectionsRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
             icon="category"
             label="Catégories"
             routerLink="/folie-shop/categories"
@@ -1391,6 +1401,16 @@
             routerLinkActive
             #fsProductsTile="routerLinkActive"
             [active]="fsProductsTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
+            icon="star"
+            label="Collections"
+            routerLink="/folie-shop/collections"
+            routerLinkActive
+            #fsCollectionsTile="routerLinkActive"
+            [active]="fsCollectionsTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
           <a

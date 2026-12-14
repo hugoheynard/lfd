@@ -22,3 +22,10 @@
 .filter {
   flex: 0 1 16rem;
 }
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}

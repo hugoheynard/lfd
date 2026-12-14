@@ -582,7 +582,8 @@ base facturée à l'opération).
 
 La table naît vide : les produits déjà en ligne y entrent par la
 reconstruction (`POST /folie-shop/admin/listing/rebuild`, idempotente), à
-lancer une fois après le déploiement qui la crée.
+lancer une fois après le déploiement qui la crée — au back-office, « Reconstruire
+la vitrine » sur la liste des produits, après confirmation.
 
 Une valeur cochée filtre sur **une** déclinaison (« M et vert » : un produit qui
 a une déclinaison M verte) ; le compte d'une valeur applique tous les autres
@@ -629,7 +630,7 @@ par lot de SKU.
 | C6  | ✅ 2026-12-13 — Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                       | `batisseur` |
 | C7  | ✅ 2026-12-14 — `Collection` : mise en avant, ordre choisi, programmation ; `collection.published` reste à trancher en C8 (geste ou fait déduit)                                                                                                                                                                                                                | `batisseur` |
 | C8  | ✅ 2026-12-14 — `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                  | `batisseur` |
-| C9  | C9a, C9b ✅ 2026-12-14 ; C9c, C9d à venir (§ 8.0) — écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                | `pablo`     |
+| C9  | ✅ 2026-12-14 — C9a à C9d (§ 8.0) — écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche, collections, reconstruction de la vitrine                                                                                                                                     | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
 Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une
@@ -652,7 +653,10 @@ back-office, § 8.2) ; le front les lit, et chaque contrôleur annote sa
 réponse avec le type du contrat, pour qu'une vue qui dérive ne compile plus.
 
 **Le compte des lectures.** Chaque écran dit, avant d'être bâti, combien
-d'appels il fait à l'ouverture : **deux**, la page et les vocabulaires. Une
+d'appels il fait à l'ouverture : **deux** au plus, la page et les vocabulaires.
+Les écrans des collections n'en font qu'**un** : la collection porte le nom et
+le statut de ses produits, et la liste des produits à ajouter n'est lue qu'au
+premier geste « Ajouter un produit ». Une
 route d'administration `GET /folie-shop/admin/vocabularies` rend en une
 lecture tout ce qu'un écran propose de choisir : grilles et couleurs en
 service, arbre des catégories en service, vocabulaire textile fermé. La vue
@@ -660,12 +664,12 @@ d'un produit porte le nom de sa catégorie, ses manques de publication et, par
 déclinaison, le prix le plus bas des 30 jours (§ 5.10) : la fiche n'a rien à
 relire à côté (décidé le 2026-12-14, au bâti de C9b).
 
-| Sous-lot | Écrans                                                                                                                                                                      |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C9a      | L'espace et sa navigation ; grilles de tailles (et guide des mesures), couleurs ; arbre des catégories, gabarit et colis par défaut ; archiver, restaurer, supprimer        |
-| C9b      | Liste des produits (filtrée par catégorie et statut) ; création ; fiche : identité, axes, **grille en un geste**, déclinaisons, **prix en lot**, colis, GTIN, références    |
-| C9c      | Fiche textile (composition, entretien, coupe, traçabilité) ; **galeries par couleur glissées-déposées** depuis la médiathèque ; adresse et SEO ; publication et ses manques |
-| C9d      | **Aperçu de la fiche** telle que la boutique la servira ; collections (ordre glissé-déposé, fenêtre, couverture) ; reconstruction de la vitrine                             |
+| Sous-lot | Écrans                                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C9a      | L'espace et sa navigation ; grilles de tailles (et guide des mesures), couleurs ; arbre des catégories, gabarit et colis par défaut ; archiver, restaurer, supprimer                                    |
+| C9b      | Liste des produits (filtrée par catégorie et statut) ; création ; fiche : identité, axes, **grille en un geste**, déclinaisons, **prix en lot**, colis, GTIN, références                                |
+| C9c      | Fiche textile (composition, entretien, coupe, traçabilité) ; **galeries par couleur glissées-déposées** depuis la médiathèque ; adresse et SEO ; publication et ses manques                             |
+| C9d      | **Aperçu de la fiche** — son contenu tel que la boutique le servira, tiré de la vue d'administration sans appel ; collections (ordre glissé-déposé, fenêtre, couverture) ; reconstruction de la vitrine |
 
 ### 8.1 Les portes
 

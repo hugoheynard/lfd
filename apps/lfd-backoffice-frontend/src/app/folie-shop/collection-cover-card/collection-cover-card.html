@@ -1,0 +1,43 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Couverture"
+      subtitle="L’image en tête de la page de la collection, prise dans la médiathèque."
+    >
+      @if (editable()) {
+        <button
+          foldButton
+          titleAction
+          emphasis="soft"
+          icon="image"
+          [disabled]="busy()"
+          (click)="choose()"
+          data-cover-choose
+        >
+          {{ coverUrl() === null ? 'Choisir une image' : 'Changer d’image' }}
+        </button>
+      }
+    </fold-element-title>
+
+    @if (coverUrl(); as url) {
+      <img class="cover" [src]="url" alt="" loading="lazy" />
+      @if (editable()) {
+        <div class="actions">
+          <button
+            foldButton
+            emphasis="outline"
+            icon="bin"
+            [loading]="busy()"
+            (click)="remove()"
+            data-cover-remove
+          >
+            Retirer la couverture
+          </button>
+        </div>
+      }
+    } @else {
+      <p class="hint">Aucune couverture.</p>
+    }
+  </div>
+</fold-card>

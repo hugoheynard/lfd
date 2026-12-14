@@ -100,7 +100,7 @@ Tout en production (`350d78c64`).
 
 ## 2. En cours
 
-- **Le catalogue de la Folie Shop** ([`folie-shop/plan-catalogue.md`](folie-shop/plan-catalogue.md)) : C1 à C8 bâtis (C7 et C8 le 2026-12-14) ; prochain lot C9, les écrans du back-office. Après déploiement : lancer une fois `POST /folie-shop/admin/listing/rebuild`. Ouvert : `variant.reactivated` durable, à trancher avant le stock.
+- **Le catalogue de la Folie Shop** ([`folie-shop/plan-catalogue.md`](folie-shop/plan-catalogue.md)) : C1 à C9 bâtis le 2026-12-14 : le catalogue complet, API et écrans du back-office. Ouvert : une passe axe pour le back-office. Après déploiement : lancer une fois `POST /folie-shop/admin/listing/rebuild`. Ouvert : `variant.reactivated` durable, à trancher avant le stock.
 
 ## 3. Prêts à bâtir, sans décision à prendre
 

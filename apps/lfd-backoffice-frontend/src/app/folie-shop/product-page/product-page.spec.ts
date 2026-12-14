@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
+import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -18,6 +19,7 @@ async function render(product = productView()) {
     discontinue: vi.fn(async () => {}),
   };
   const read = vi.fn(async () => vocabulariesView());
+  const panels = { open: vi.fn() };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [ProductPage],
@@ -30,15 +32,27 @@ async function render(product = productView()) {
       { provide: NotifyService, useValue: { success: vi.fn(), error: vi.fn(), refused: vi.fn() } },
       { provide: ProductsService, useValue: products },
       { provide: VocabulariesService, useValue: { read } },
+      { provide: FoldPanelHostService, useValue: panels },
     ],
   });
   const fixture = TestBed.createComponent(ProductPage);
   fixture.componentRef.setInput('id', 'p_tshirt');
   await fixture.whenStable();
-  return { fixture, page: fixture.componentInstance, products, read };
+  return { fixture, page: fixture.componentInstance, products, read, panels };
 }
 
 describe('ProductPage', () => {
+  it('ouvre l’aperçu sur ce que la fiche a déjà lu, sans appel de plus', async () => {
+    const { page, products, read, panels } = await render();
+    page.openPreview();
+    expect(panels.open).toHaveBeenCalledTimes(1);
+    expect(panels.open.mock.calls[0]?.[1]).toMatchObject({
+      data: { product: { id: 'p_tshirt' }, vocabularies: { colours: [{ id: 'c_noir' }] } },
+    });
+    expect(products.one).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
   it('s’ouvre en deux appels : le produit et les vocabulaires', async () => {
     const { fixture, products, read } = await render();
     const root = fixture.nativeElement as HTMLElement;
