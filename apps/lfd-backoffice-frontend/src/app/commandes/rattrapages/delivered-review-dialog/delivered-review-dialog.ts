@@ -11,6 +11,7 @@ import {
 import type {
   AdjustmentDraftGesture,
   CatalogItemView,
+  DeliveredCorrectionLineView,
   DeliveredReviewPreviewView,
   DeliveredReviewReasonCode,
   ProposeDeliveredReviewPayload,
@@ -25,6 +26,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
@@ -83,9 +85,14 @@ export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
 
 /**
  * **« Revoir le bon remis »** (`plan-revoir-le-bon-remis.md`, partie 1 et
- * lot C) : le bon tel qu'il est parti, une ligne par article et ses gestes —
- * le livré, un remplacement déplié dessous —, les articles en plus, un motif
- * commun et des motifs propres, et UN aperçu pour tout.
+ * lot C), en quatre étapes numérotées : ce qui est parti, article par
+ * article — le livré, un remplacement déplié dessous — ; ce qui est parti en
+ * plus ; pourquoi — un motif commun, des motifs propres — ; et ce qui va se
+ * passer, UN aperçu pour tout, avec le bouton qui l'applique.
+ *
+ * Aucun montant n'est chiffré ici : les phrases des lignes et le
+ * récapitulatif lisent l'aperçu serveur, et attendent pendant qu'il se
+ * recalcule.
  *
  * Le panneau ne se ferme jamais tout seul (`disableClose`) : ni clic à côté,
  * ni Échap ; seuls « Fermer » et la validation. La saisie s'enregistre au
@@ -109,6 +116,7 @@ export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
     DeliveredReviewPreview,
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
@@ -190,6 +198,32 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;
   });
+  protected readonly moneyless = computed(() => this.possible()?.withoutMoney !== undefined);
+
+  /** La ligne du bon dans l'aperçu, par référence : le montant de la phrase de chaque ligne. */
+  protected readonly lineEffects = computed(() => {
+    const lines = this.possible()?.correctionLines ?? [];
+    return new Map<string, DeliveredCorrectionLineView>(lines.map((line) => [line.sku, line]));
+  });
+
+  /**
+   * Ce que chaque article en plus ajoute, lu sur la ligne du complément de
+   * même référence. Une référence que le complément porte deux fois, ou
+   * qu'un remplaçant partage, n'est pas attribuable : elle se dit sans montant.
+   */
+  protected readonly extraAmounts = computed(() => {
+    const lines = this.possible()?.supplementLines ?? [];
+    const replacing = new Set((this.input()?.replacements ?? []).map((r) => r.replacementSku));
+    const amounts = new Map<string, number>();
+    for (const line of lines) {
+      const shared = replacing.has(line.sku) || lines.filter((l) => l.sku === line.sku).length > 1;
+      if (!shared) {
+        amounts.set(line.sku, line.lineTotalCents);
+      }
+    }
+    return amounts;
+  });
+
   protected readonly simulating = computed(
     () =>
       this.previewKey() !== null && this.preview.view() === null && this.preview.error() === null,
@@ -207,15 +241,31 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     pauseMs: this.pauses.draftMs,
   });
 
-  /** L'en-tête : la commande, et l'heure du dernier enregistrement. */
-  protected readonly subtitle = computed(() => {
-    const head = `${this.data().orderNumber} — ${this.data().payerName}`;
+  /** L'en-tête : chez qui, quelle commande, quel bon — et que rien n'est encore facturé. */
+  protected readonly intro = computed(() => {
+    const noteNumber = this.note()?.noteNumber ?? null;
+    const what =
+      noteNumber === null ? this.data().orderNumber : `${this.data().orderNumber} · ${noteNumber}`;
+    return `Corrigez ce qui est vraiment parti chez ${this.data().payerName} (${what}). Rien n’est facturé avant que vous appliquiez.`;
+  });
+
+  /** À droite de l'en-tête : l'heure du dernier enregistrement du brouillon. */
+  protected readonly draftStatus = computed(() => {
     if (this.draft.saving()) {
-      return `${head} · Enregistrement…`;
+      return 'Enregistrement du brouillon…';
     }
     const at = this.draft.savedAt();
-    return at === null ? head : `${head} · Enregistré à ${at}`;
+    return at === null
+      ? 'Vous pouvez fermer et revenir'
+      : `Brouillon enregistré à ${at} · Vous pouvez fermer et revenir`;
   });
+
+  /** Ce qu'il advient du bon une fois le bouton pressé, selon le réglage des quatre yeux. */
+  protected readonly outcomeNote = computed(() =>
+    this.fourEyes.enabled() === false
+      ? 'Appliquée, la correction change le bon et retire son pointage : le bon redevient « à pointer » et sera relu au pointage avant de partir en facture.'
+      : 'Proposée, elle attend qu’une autre personne la valide.',
+  );
 
   protected readonly canSubmit = computed(
     () =>

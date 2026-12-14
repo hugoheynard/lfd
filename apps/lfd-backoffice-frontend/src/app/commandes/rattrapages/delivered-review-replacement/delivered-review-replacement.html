@@ -1,5 +1,5 @@
 <div class="drr-body" [attr.data-review-replacement]="article().sku">
-  <span class="drr-title">Remplacé par</span>
+  <span class="drr-title">Ce qui est parti à la place</span>
   <div class="drr-pair">
     @if (catalog() === 'failed') {
       <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
@@ -62,23 +62,24 @@
     />
   </div>
   <div class="drr-fate">
-    <span class="drr-fate-label">L’article d’origine</span>
+    <span class="drr-question">{{ question() }}</span>
     <fold-view-toggle
       size="sm"
       activeStyle="accent"
-      ariaLabel="L’article d’origine : repris ou laissé au client"
+      [ariaLabel]="question()"
       [options]="fateOptions()"
       [value]="fate()"
       (valueChange)="setFate($event)"
       data-review-original-fate
     />
+    @if (replacement().originalKept) {
+      <p class="drr-consequence" data-review-kept-pricing>
+        Il est resté chez le client : il reste facturé, et le remplaçant s’ajoute à son propre prix.
+      </p>
+    } @else {
+      <p class="drr-consequence" data-review-taken-pricing>{{ takenBackSentence() }}</p>
+    }
   </div>
-  @if (replacement().originalKept) {
-    <p class="drr-kept" data-review-kept-pricing>
-      Au prix du remplaçant : l’article d’origine est laissé au client, il reste facturé, et rien
-      n’est perdu à compenser.
-    </p>
-  }
   <app-review-reason
     [reason]="replacement().reason"
     [disabled]="disabled()"

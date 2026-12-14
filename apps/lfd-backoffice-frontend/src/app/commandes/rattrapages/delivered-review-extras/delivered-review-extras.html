@@ -1,83 +1,76 @@
-<fold-fieldset legend="Articles en plus" appearance="border" data-review-extras>
-  <div class="dre-body">
-    @for (extra of extras(); track extra.key; let position = $index) {
-      <div class="dre-line" [attr.data-review-extra]="position + 1">
-        <div class="dre-pair">
-          @if (catalog() === 'failed') {
-            <fold-input
-              label="Référence de l’article"
-              required
-              hint="Le catalogue n’a pas pu être lu : tapez le SKU."
-              [disabled]="disabled()"
-              [value]="extra.sku"
-              (valueChange)="patch(extra, { sku: $event })"
-              data-review-extra-sku
-            />
-          } @else {
-            <fold-combobox
-              label="Article en plus"
-              required
-              placeholder="Chercher un produit : nom ou référence"
-              emptyText="Aucun produit ne correspond."
-              loadingText="Chargement du catalogue…"
-              [disabled]="disabled()"
-              [loading]="catalog() === null"
-              [options]="options()"
-              [value]="extra.sku === '' ? null : extra.sku"
-              (selectionChange)="choose(extra, $event)"
-              data-review-extra-search
-            />
-          }
-          <fold-listbox
-            label="Unité"
+<div class="dre-body" data-review-extras>
+  @for (extra of extras(); track extra.key; let position = $index) {
+    <div class="dre-line" [attr.data-review-extra]="position + 1">
+      <div class="dre-pair">
+        @if (catalog() === 'failed') {
+          <fold-input
+            label="Référence de l’article"
             required
+            hint="Le catalogue n’a pas pu être lu : tapez le SKU."
             [disabled]="disabled()"
-            [options]="unitOptions"
-            [value]="extra.unit"
-            (selectionChange)="patch(extra, { unit: $event })"
-            data-review-extra-unit
+            [value]="extra.sku"
+            (valueChange)="patch(extra, { sku: $event })"
+            data-review-extra-sku
           />
-          <fold-number-input
-            integer
+        } @else {
+          <fold-combobox
+            label="Article en plus"
             required
-            [label]="extra.unit === 'weight' ? 'Quantité, en grammes' : 'Quantité'"
-            [min]="1"
+            placeholder="Chercher un produit : nom ou référence"
+            emptyText="Aucun produit ne correspond."
+            loadingText="Chargement du catalogue…"
             [disabled]="disabled()"
-            [value]="extra.quantity"
-            (valueChange)="patch(extra, { quantity: $event })"
-            data-review-extra-quantity
+            [loading]="catalog() === null"
+            [options]="options()"
+            [value]="extra.sku === '' ? null : extra.sku"
+            (selectionChange)="choose(extra, $event)"
+            data-review-extra-search
           />
-          <button
-            foldButton
-            size="sm"
-            emphasis="outline"
-            intent="neutral"
-            type="button"
-            [disabled]="disabled()"
-            data-review-extra-remove
-            (click)="remove.emit(extra.key)"
-          >
-            Retirer
-          </button>
-        </div>
-        <app-review-reason
-          [reason]="extra.reason"
+        }
+        <fold-listbox
+          label="Unité"
+          required
           [disabled]="disabled()"
-          (reasonChange)="patch(extra, { reason: $event })"
+          [options]="unitOptions"
+          [value]="extra.unit"
+          (selectionChange)="patch(extra, { unit: $event })"
+          data-review-extra-unit
         />
+        <fold-number-input
+          integer
+          required
+          [label]="extra.unit === 'weight' ? 'Quantité, en grammes' : 'Quantité'"
+          [min]="1"
+          [disabled]="disabled()"
+          [value]="extra.quantity"
+          (valueChange)="patch(extra, { quantity: $event })"
+          data-review-extra-quantity
+        />
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          type="button"
+          [disabled]="disabled()"
+          data-review-extra-remove
+          (click)="remove.emit(extra.key)"
+        >
+          Retirer
+        </button>
       </div>
-    }
-    <div>
-      <button
-        foldButton
-        emphasis="outline"
-        type="button"
+      <div class="dre-effect" data-review-extra-effect>
+        @if (pending()) {
+          <fold-loading size="xs" message="Calcul du montant…" />
+        } @else {
+          <span>{{ sentence(extra.sku) }}</span>
+        }
+      </div>
+      <app-review-reason
+        [reason]="extra.reason"
         [disabled]="disabled()"
-        data-review-extra-add
-        (click)="add.emit()"
-      >
-        Un article en plus
-      </button>
+        (reasonChange)="patch(extra, { reason: $event })"
+      />
     </div>
-  </div>
-</fold-fieldset>
+  }
+</div>

@@ -79,7 +79,17 @@ const POSSIBLE: DeliveredReviewPreviewView = {
     replacementPricing: null,
   },
   noteNumber: 'BL-1',
-  correctionLines: [],
+  correctionLines: [
+    {
+      sku: 'PAC-1',
+      productName: 'Pain au chocolat',
+      saleUnit: 'piece',
+      quantityBefore: 30,
+      quantityAfter: 26,
+      lineTotalBeforeCents: 4_350,
+      lineTotalAfterCents: 3_770,
+    },
+  ],
   receivedOn: '2026-12-01',
   pricedAsOf: null,
   pricedToday: false,
@@ -280,12 +290,27 @@ describe('DeliveredReviewDialog', () => {
     ).toContain('−4');
   });
 
+  it('une ligne corrigée dit son effet, et le récapitulatif ce que le client paiera, lus à l’aperçu', async () => {
+    const { page, fixture, flush } = await render();
+    await setDelivered(fixture, 1, 26);
+    await flush();
+    const text = (selector: string): string =>
+      (page.querySelector(selector)?.textContent ?? '').replace(/\s+/gu, ' ');
+    expect(text('[data-review-line="PAC-1"] [data-review-line-effect]')).toContain(
+      '4 non partis : le client paiera 5,80 € de moins.',
+    );
+    expect(text('[data-review-recap-amount]')).toContain('5,80');
+    expect(text('[data-review-pays]')).toContain('Le client paiera 10,00 € de moins.');
+  });
+
   it('enregistre la saisie au brouillon après une pause, et l’en-tête le dit', async () => {
     const { fixture, flush, saves, page } = await render();
     await setDelivered(fixture, 1, 26);
     await flush();
     expect(saves.at(-1)?.payload.corrections).toEqual([{ sku: 'PAC-1', delivered: 26 }]);
-    expect(page.querySelector('fold-panel-header')?.textContent).toContain('Enregistré à');
+    expect(page.querySelector('fold-panel-header')?.textContent).toContain(
+      'Brouillon enregistré à',
+    );
   });
 
   it('reprend un brouillon rouvert : livré, remplacement et prix', async () => {
@@ -313,7 +338,7 @@ describe('DeliveredReviewDialog', () => {
     await flush();
     expect(page.querySelector('[data-review-pricing]')).toBeNull();
     expect(page.querySelector('[data-review-kept-pricing]')?.textContent).toContain(
-      'laissé au client',
+      'resté chez le client',
     );
     expect(previews.at(-1)).toMatchObject({
       corrections: [],

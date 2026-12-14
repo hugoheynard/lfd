@@ -1,46 +1,30 @@
 <div class="drp-body" data-review-preview>
-  <fold-field-list>
-    @if (!moneyless()) {
-      <fold-field label="Facturable">
-        <strong data-review-billable>{{ billable() }}</strong>
-      </fold-field>
-    }
-    <fold-field label="Écarts">
-      <span data-review-summary>{{ summary() }}</span>
-    </fold-field>
-    @if (pricingLabel(); as label) {
-      <fold-field label="Prix des remplaçants">
-        <span data-review-pricing-label>{{ label }}</span>
-      </fold-field>
-    }
-  </fold-field-list>
-  @if (view().seen.correction; as correction) {
-    @if (view().correctionLines.length > 0) {
-      <app-correction-preview
-        [noteNumber]="view().noteNumber"
-        [lines]="view().correctionLines"
-        [billableBeforeCents]="correction.billableBeforeCents"
-        [billableAfterCents]="correction.billableAfterCents"
-        [moneyless]="moneyless()"
-      />
-    }
-  }
-  @if (supplement(); as totals) {
-    @if (view().pricedAsOf; as pricedAsOf) {
-      @if (view().receivedOn; as receivedOn) {
-        <app-supplement-preview
-          [pricedAsOf]="pricedAsOf"
-          [pricedToday]="view().pricedToday"
-          [receivedOn]="receivedOn"
-          [lines]="view().supplementLines"
-          [discountCents]="view().discountCents"
-          [ceilingCents]="view().seen.ceilingCents"
-          [totalHtCents]="totals.totalHtCents"
-          [totalCents]="totals.totalCents"
-          [moneyless]="moneyless()"
-        />
+  <span class="drp-muted" data-review-summary>{{ summary() }}</span>
+  @if (rows().length > 0) {
+    <fold-field-list>
+      @for (row of rows(); track row.key) {
+        <fold-field [label]="row.label">
+          @if (!moneyless()) {
+            <span
+              class="drp-amount"
+              [class.drp-less]="row.cents < 0"
+              [class.drp-more]="row.cents > 0"
+              data-review-recap-amount
+            >
+              {{ row.amount }}
+            </span>
+          }
+        </fold-field>
       }
-    }
+    </fold-field-list>
+  }
+  @if (pricingLabel(); as label) {
+    <span class="drp-muted" data-review-pricing-label>
+      Prix des remplaçants repris : {{ label }}.
+    </span>
+  }
+  @for (note of notes(); track note) {
+    <span class="drp-muted">{{ note }}</span>
   }
   @if (view().withoutMoney; as recap) {
     <app-without-money-recap
@@ -50,5 +34,12 @@
       afterWhat="bon corrigé et complément"
       data-review-without-money
     />
+  } @else {
+    <div class="drp-total">
+      <span data-review-billable>
+        Bon remis et complément, toutes taxes comprises : {{ billable() }}
+      </span>
+      <strong data-review-pays>{{ pays() }}</strong>
+    </div>
   }
 </div>

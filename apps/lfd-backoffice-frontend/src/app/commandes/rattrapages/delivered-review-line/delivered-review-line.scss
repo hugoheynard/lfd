@@ -1,16 +1,54 @@
 .drl-body {
   display: flex;
   flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-sm);
+  border-radius: var(--fold-radius-md);
+}
+
+.drl-changed {
+  background: var(--fold-color-surface-subtle);
+}
+
+// Les colonnes de l'en-tête du tableau (`.drd-columns`) suivent la même grille.
+.drl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem 14rem 8rem;
+  align-items: center;
   gap: var(--fold-space-md);
 }
 
-.drl-main {
+.drl-article {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--fold-space-md);
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  min-width: 0;
 }
 
 .drl-name {
   font-weight: var(--fold-weight-semibold);
+}
+
+.drl-faded {
+  color: var(--fold-color-text-muted);
+  font-weight: var(--fold-weight-regular);
+}
+
+.drl-small {
+  font-size: var(--fold-text-sm);
+}
+
+.drl-ordered {
+  font-variant-numeric: tabular-nums;
+}
+
+.drl-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drl-effect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
 }

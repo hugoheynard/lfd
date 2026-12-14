@@ -1,6 +1,25 @@
-.drd-body,
-.drd-reason {
+.drd-body {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-lg);
+  gap: var(--fold-space-2xl);
+}
+
+.drd-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+// La même grille que la rangée d'une ligne (`.drl-row`), padding compris.
+.drd-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem 14rem 8rem;
+  gap: var(--fold-space-md);
+  padding-inline: var(--fold-space-sm);
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.drd-muted {
+  color: var(--fold-color-text-muted);
 }

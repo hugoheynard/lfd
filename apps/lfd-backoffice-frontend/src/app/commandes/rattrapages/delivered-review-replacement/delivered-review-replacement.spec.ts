@@ -9,7 +9,7 @@ import { DeliveredReviewReplacement } from './delivered-review-replacement';
 /**
  * Ce que ce cas tient : la sous-ligne dit ce qu'est devenu l'article
  * d'origine — repris ou laissé au client —, et laissé, elle dit pourquoi le
- * remplaçant est au prix du remplaçant.
+ * remplaçant s’ajoute à son propre prix.
  */
 
 const REPLACEMENT: ReplacementInput = {
@@ -52,10 +52,19 @@ describe('DeliveredReviewReplacement — repris ou laissé', () => {
     expect(kept).toEqual([true]);
   });
 
+  it('repris au prix d’origine : la phrase dit que le client ne paie jamais plus cher', () => {
+    const { fixture, page } = render(REPLACEMENT);
+    fixture.componentRef.setInput('pricing', 'as_ordered');
+    fixture.detectChanges();
+    expect(page.querySelector('[data-review-taken-pricing]')?.textContent).toContain(
+      'jamais plus cher pour le client',
+    );
+  });
+
   it('laissé : la raison du prix du remplaçant est affichée', () => {
     const { page } = render({ ...REPLACEMENT, originalKept: true });
     expect(page.querySelector('[data-review-kept-pricing]')?.textContent).toContain(
-      'Au prix du remplaçant',
+      'resté chez le client',
     );
   });
 });

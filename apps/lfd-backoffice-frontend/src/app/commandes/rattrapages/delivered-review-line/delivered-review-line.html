@@ -1,7 +1,20 @@
-<div class="drl-body" [attr.data-review-line]="article().sku">
-  <div class="drl-main">
-    <span class="drl-name">{{ article().productName }}</span>
-    <span>Commandé : {{ orderedLabel() }}</span>
+<div
+  class="drl-body"
+  [class.drl-changed]="changed()"
+  [attr.data-review-line]="article().sku"
+  role="group"
+  [attr.aria-label]="article().productName"
+>
+  <div class="drl-row">
+    <div class="drl-article">
+      <span class="drl-name" [class.drl-faded]="!changed()">{{ article().productName }}</span>
+      @if (changed()) {
+        <span class="drl-small" data-review-gap>Écart : {{ gap() }}</span>
+      } @else {
+        <span class="drl-small drl-faded" data-review-gap>inchangé</span>
+      }
+    </div>
+    <span class="drl-ordered">{{ orderedLabel() }}</span>
     <fold-number-input
       integer
       size="sm"
@@ -15,41 +28,49 @@
       (valueChange)="setDelivered($event)"
       data-review-delivered
     />
-    <span data-review-gap>Écart : {{ gap() }}</span>
-    @if (row().replacement === null) {
-      <button
-        foldButton
-        size="sm"
-        emphasis="outline"
-        intent="neutral"
-        type="button"
-        [disabled]="disabled()"
-        data-review-replace
-        (click)="replace()"
-      >
-        Remplacer
-      </button>
-    } @else {
-      <button
-        foldButton
-        size="sm"
-        emphasis="outline"
-        intent="neutral"
-        type="button"
-        [disabled]="disabled()"
-        data-review-cancel-replacement
-        (click)="cancelReplacement()"
-      >
-        Annuler
-      </button>
-    }
+    <div class="drl-action">
+      @if (row().replacement === null) {
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          type="button"
+          [disabled]="disabled()"
+          data-review-replace
+          (click)="replace()"
+        >
+          Remplacer
+        </button>
+      } @else {
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          type="button"
+          [disabled]="disabled()"
+          data-review-cancel-replacement
+          (click)="cancelReplacement()"
+        >
+          Annuler
+        </button>
+      }
+    </div>
   </div>
   @if (corrected()) {
-    <app-review-reason
-      [reason]="row().reason"
-      [disabled]="disabled()"
-      (reasonChange)="setReason($event)"
-    />
+    <div class="drl-effect" data-review-line-effect>
+      @if (pending()) {
+        <fold-loading size="xs" message="Calcul de l’effet…" />
+      } @else {
+        <span>{{ effectSentence() }}</span>
+      }
+      <app-review-reason
+        [reason]="row().reason"
+        [disabled]="disabled()"
+        (reasonChange)="setReason($event)"
+      />
+    </div>
   }
   @if (row().replacement; as replacement) {
     <app-delivered-review-replacement
@@ -57,6 +78,7 @@
       [replacement]="replacement"
       [replacedMax]="replacedMax()"
       [catalog]="catalog()"
+      [pricing]="pricing()"
       [disabled]="disabled()"
       (replacementChange)="setReplacement($event)"
       (replacedQuantityChange)="setReplaced($event)"

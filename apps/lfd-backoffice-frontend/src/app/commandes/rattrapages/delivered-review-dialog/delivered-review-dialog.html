@@ -1,4 +1,6 @@
-<fold-panel-header title="Revoir le bon remis" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-header title="Revoir le bon remis" [subtitle]="intro()" closeLabel="Fermer">
+  <span actions class="drd-muted" data-review-draft-status>{{ draftStatus() }}</span>
+</fold-panel-header>
 
 <fold-panel-body>
   @if (loading()) {
@@ -42,7 +44,93 @@
         </fold-callout>
       }
 
-      <div class="drd-reason">
+      <section class="drd-step" aria-labelledby="drd-step-lines" data-review-lines>
+        <fold-element-title
+          variant="title"
+          [level]="3"
+          headingId="drd-step-lines"
+          title="1. Ce qui est parti, article par article"
+          subtitle="Le bon dit ce qui a été commandé. Ajustez « Livré » si moins est parti. Si un article manquait et qu’un autre est parti à sa place, cliquez « Remplacer »."
+        />
+        @if (locked(); as message) {
+          <fold-callout appearance="inset" variant="warning" data-review-locked>
+            {{ message }}
+          </fold-callout>
+        }
+        <div class="drd-columns">
+          <span>Article</span>
+          <span>Commandé</span>
+          <span>Livré</span>
+          <span></span>
+        </div>
+        @for (article of articles(); track article.sku; let index = $index) {
+          @if (rows()[index]; as row) {
+            <app-delivered-review-line
+              [article]="article"
+              [row]="row"
+              [catalog]="catalog()"
+              [disabled]="locked() !== null || saving()"
+              [effect]="lineEffects().get(article.sku) ?? null"
+              [pending]="simulating()"
+              [moneyless]="moneyless()"
+              [pricing]="pricing()"
+              (rowChange)="setRow(index, $event)"
+            />
+          }
+        }
+        @if (hasTakenBack() && locked() === null) {
+          <fold-listbox
+            label="Prix des remplaçants, quand l’article d’origine est repris"
+            required
+            placeholder="Choisir un prix"
+            [options]="pricingOptions"
+            [value]="pricing()"
+            (selectionChange)="pricing.set($event)"
+            data-review-pricing
+          />
+        }
+      </section>
+
+      <section class="drd-step" aria-labelledby="drd-step-extras">
+        <fold-element-title
+          variant="title"
+          [level]="3"
+          headingId="drd-step-extras"
+          title="2. Ce qui est parti en plus"
+          subtitle="Un article livré sans avoir été commandé ni saisi. Il sera facturé au prix du jour de la commande."
+        >
+          <button
+            titleAction
+            foldButton
+            size="sm"
+            emphasis="outline"
+            type="button"
+            [disabled]="saving()"
+            data-review-extra-add
+            (click)="addExtra()"
+          >
+            Ajouter un article
+          </button>
+        </fold-element-title>
+        <app-delivered-review-extras
+          [extras]="extras()"
+          [catalog]="catalog()"
+          [disabled]="saving()"
+          [amounts]="extraAmounts()"
+          [pending]="simulating()"
+          (extraChange)="setExtra($event)"
+          (remove)="removeExtra($event)"
+        />
+      </section>
+
+      <section class="drd-step" aria-labelledby="drd-step-reason">
+        <fold-element-title
+          variant="title"
+          [level]="3"
+          headingId="drd-step-reason"
+          title="3. Pourquoi"
+          subtitle="Le motif est gardé avec la correction et apparaît au journal. Il vaut pour toutes les lignes."
+        />
         <fold-listbox
           label="Motif commun"
           required
@@ -60,78 +148,59 @@
           [(value)]="reason.text"
           data-review-reason
         />
-      </div>
-
-      @if (locked(); as message) {
-        <fold-callout appearance="inset" variant="warning" data-review-locked>
-          {{ message }}
-        </fold-callout>
-      }
-
-      <div class="drd-body" data-review-lines>
-        @for (article of articles(); track article.sku; let index = $index) {
-          @if (rows()[index]; as row) {
-            <app-delivered-review-line
-              [article]="article"
-              [row]="row"
-              [catalog]="catalog()"
-              [disabled]="locked() !== null || saving()"
-              (rowChange)="setRow(index, $event)"
-            />
-          }
-        }
-      </div>
-
-      <app-delivered-review-extras
-        [extras]="extras()"
-        [catalog]="catalog()"
-        [disabled]="saving()"
-        (extraChange)="setExtra($event)"
-        (add)="addExtra()"
-        (remove)="removeExtra($event)"
-      />
-
-      @if (hasTakenBack() && locked() === null) {
-        <fold-listbox
-          label="Prix des remplaçants"
-          required
-          placeholder="Choisir un prix"
-          [options]="pricingOptions"
-          [value]="pricing()"
-          (selectionChange)="pricing.set($event)"
-          data-review-pricing
-        />
-      }
-
-      <section class="drd-body" aria-live="polite" data-review-simulation>
-        @if (simulating()) {
-          <fold-loading message="Calcul de l’aperçu…" data-review-simulating />
-        } @else if (preview.error(); as message) {
-          <fold-callout variant="alert" data-review-preview-error>
-            {{ message }}
-            <button
-              actions
-              foldButton
-              size="sm"
-              emphasis="outline"
-              type="button"
-              (click)="readPreview()"
-            >
-              Réessayer
-            </button>
-          </fold-callout>
-        } @else if (refused(); as message) {
-          <fold-callout variant="alert" data-review-refused>{{ message }}</fold-callout>
-        } @else if (possible(); as view) {
-          <app-delivered-review-preview [view]="view" [summary]="summary()" />
-        }
       </section>
 
-      @if (error(); as message) {
-        <fold-callout appearance="inset" variant="alert" announce data-review-error>
-          {{ message }}
-        </fold-callout>
-      }
+      <section class="drd-step" aria-labelledby="drd-step-outcome">
+        <fold-element-title
+          variant="title"
+          [level]="3"
+          headingId="drd-step-outcome"
+          title="4. Ce qui va se passer"
+        />
+        <div class="drd-step" aria-live="polite" data-review-simulation>
+          @if (simulating()) {
+            <fold-loading size="xs" message="Calcul de l’aperçu…" data-review-simulating />
+          } @else if (preview.error(); as message) {
+            <fold-callout variant="alert" data-review-preview-error>
+              {{ message }}
+              <button
+                actions
+                foldButton
+                size="sm"
+                emphasis="outline"
+                type="button"
+                (click)="readPreview()"
+              >
+                Réessayer
+              </button>
+            </fold-callout>
+          } @else if (refused(); as message) {
+            <fold-callout variant="alert" data-review-refused>{{ message }}</fold-callout>
+          } @else if (possible(); as view) {
+            <app-delivered-review-preview [view]="view" [summary]="summary()" />
+          } @else {
+            <span class="drd-muted">Rien n’a encore changé sur le bon.</span>
+          }
+        </div>
+        @if (error(); as message) {
+          <fold-callout appearance="inset" variant="alert" announce data-review-error>
+            {{ message }}
+          </fold-callout>
+        }
+        <div>
+          <button
+            foldButton
+            type="button"
+            data-review-submit
+            [disabled]="!canSubmit()"
+            [loading]="saving()"
+            (click)="submit()"
+          >
+            {{ submitLabel() }}
+          </button>
+        </div>
+        <span class="drd-muted" data-review-outcome-note>{{ outcomeNote() }}</span>
+      </section>
     </div>
   } @else if (loadError(); as message) {
     <fold-empty-state tone="alert" title="Impossible de lire le bon remis" [subtitle]="message">
@@ -150,15 +219,5 @@
     (click)="close()"
   >
     Fermer
-  </button>
-  <button
-    foldButton
-    type="button"
-    data-review-submit
-    [disabled]="!canSubmit()"
-    [loading]="saving()"
-    (click)="submit()"
-  >
-    {{ submitLabel() }}
   </button>
 </fold-panel-footer>

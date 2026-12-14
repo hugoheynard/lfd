@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { CatalogItemView, OrderSaleUnit } from '@lfd/contracts';
+import type { CatalogItemView, OrderSaleUnit, SubstitutionPricing } from '@lfd/contracts';
 import {
   FoldComboboxComponent,
   FoldInputComponent,
@@ -18,19 +18,20 @@ import { ReviewReason } from '../review-reason/review-reason';
 const TAKEN_BACK = 'taken_back';
 const KEPT = 'kept';
 
-/** « L'article d'origine : repris / laissé au client ». */
+/** « Et le croissant d'origine ? » — repris, ou resté chez le client. */
 const ORIGINAL_FATE_OPTIONS: readonly FoldViewToggleOption[] = [
-  { value: TAKEN_BACK, label: 'Repris' },
-  { value: KEPT, label: 'Laissé au client' },
+  { value: TAKEN_BACK, label: 'On l’a repris' },
+  { value: KEPT, label: 'Il est resté chez le client' },
 ];
 
 /**
- * **La sous-ligne « Remplacé par »**, dépliée sous la ligne qui a manqué
+ * **La sous-ligne « Ce qui est parti à la place »**, dépliée sous la ligne qui a manqué
  * (`plan-revoir-le-bon-remis.md`, « Le panneau ») : le remplaçant cherché au
  * catalogue, son unité, sa quantité, ce qu'est devenu l'article d'origine
  * — repris, la ligne le perd ; laissé au client, elle le garde et le
- * remplaçant est au prix du remplaçant. Elle ne fait que rendre la saisie
- * changée ; la ligne recompose son livré.
+ * remplaçant est au prix du remplaçant. Une phrase dit la conséquence du
+ * choix. Elle ne fait que rendre la saisie changée ; la ligne recompose son
+ * livré.
  */
 @Component({
   selector: 'app-delivered-review-replacement',
@@ -53,6 +54,8 @@ export class DeliveredReviewReplacement {
   readonly replacedMax = input.required<number>();
   /** Le catalogue vendable ; `null` en lecture, `'failed'` illisible (saisie de la référence). */
   readonly catalog = input.required<readonly CatalogItemView[] | 'failed' | null>();
+  /** Le prix choisi pour les remplaçants repris ; `null` tant qu'il n'est pas choisi. */
+  readonly pricing = input<SubstitutionPricing | null>(null);
   readonly disabled = input(false);
   readonly replacementChange = output<ReplacementInput>();
   readonly replacedQuantityChange = output<number | null>();
@@ -62,6 +65,18 @@ export class DeliveredReviewReplacement {
   protected readonly fateOptions = computed<readonly FoldViewToggleOption[]>(() =>
     ORIGINAL_FATE_OPTIONS.map((option) => ({ ...option, disabled: this.disabled() })),
   );
+  protected readonly question = computed(() => `Et le ${this.article().productName} d’origine ?`);
+  /** Repris : ce que devient la facture, selon le prix choisi pour les remplaçants. */
+  protected readonly takenBackSentence = computed(() => {
+    switch (this.pricing()) {
+      case 'as_ordered':
+        return 'On l’a repris : il sort de la facture, et le remplaçant est facturé au prix de l’original — jamais plus cher pour le client.';
+      case 'replacement':
+        return 'On l’a repris : il sort de la facture, et le remplaçant est facturé à son propre prix.';
+      case null:
+        return 'On l’a repris : il sort de la facture. Choisissez plus bas le prix du remplaçant.';
+    }
+  });
   protected readonly fate = computed(() => (this.replacement().originalKept ? KEPT : TAKEN_BACK));
   protected readonly replacedHint = computed(() =>
     this.replacement().originalKept

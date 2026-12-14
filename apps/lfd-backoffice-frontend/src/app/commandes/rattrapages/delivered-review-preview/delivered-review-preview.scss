@@ -1,5 +1,27 @@
 .drp-body {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-lg);
+  gap: var(--fold-space-md);
+}
+
+.drp-muted {
+  color: var(--fold-color-text-muted);
+}
+
+.drp-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.drp-less {
+  color: var(--fold-color-warning-text);
+}
+
+.drp-more {
+  color: var(--fold-color-success-text);
+}
+
+.drp-total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
 }
