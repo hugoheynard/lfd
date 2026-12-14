@@ -74,6 +74,7 @@ function product(id: string, sku: string, name: string): CatalogSnapshot["produc
         weightMinGrams: null,
         weightStepGrams: null,
         minQuantities: { pro: null, public: null },
+        orderMultiples: { pro: null, public: null },
         publicByContext: { takeaway: { vatRatePercent: 5.5, htMillicents: 236_967 } },
         allergens: null,
         allergenLabels: null,

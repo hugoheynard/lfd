@@ -1,4 +1,10 @@
-import type { SyncMedia, SyncMinQuantities, SyncOptionGroup, SyncVariant } from "@lfd/catalog-sync";
+import type {
+  SyncMedia,
+  SyncMinQuantities,
+  SyncOptionGroup,
+  SyncOrderMultiples,
+  SyncVariant,
+} from "@lfd/catalog-sync";
 
 import type { AllergenNaming } from "../../../reference/allergens/domain/services/allergen-naming.js";
 import type { ProductRecord } from "../../../catalogue/product/domain/ports/product.repository.js";
@@ -78,7 +84,10 @@ export interface CatalogProductHead {
  * `minQuantities` est `null` sur un fait d'avant le fil v15 — relu, jamais
  * émis : l'émission porte toujours les minimums effectifs, `null` compris.
  */
-export type CatalogVariantFact = Omit<SyncVariant, "minQuantities" | "customRecipe"> & {
+export type CatalogVariantFact = Omit<
+  SyncVariant,
+  "minQuantities" | "orderMultiples" | "customRecipe"
+> & {
   readonly nameTranslations: CatalogTranslations | null;
   /**
    * **Sur mesure** (fil v18) — toujours émis ; absent d'un fait d'avant la
@@ -88,6 +97,8 @@ export type CatalogVariantFact = Omit<SyncVariant, "minQuantities" | "customReci
    */
   readonly customRecipe?: boolean | undefined;
   readonly minQuantities: SyncMinQuantities | null;
+  /** Le multiple de commande (fil v20) — `null` sur un fait d'avant, jamais émis ainsi. */
+  readonly orderMultiples: SyncOrderMultiples | null;
   /**
    * **Le SKU de la déclinaison dont celle-ci est la copie**, quand un
    * détachement l'a fait naître (`plan-pro-voit-les-declinaisons.md`, « Trace

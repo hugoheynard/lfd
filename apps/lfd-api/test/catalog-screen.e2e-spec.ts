@@ -152,6 +152,7 @@ function snapshot(): CatalogSnapshot {
             weightMinGrams: null,
             weightStepGrams: null,
             minQuantities: { pro: null, public: null },
+            orderMultiples: { pro: null, public: null },
             publicByContext: { takeaway: { vatRatePercent: 5.5, htMillicents: 236_967 } },
           },
         ],

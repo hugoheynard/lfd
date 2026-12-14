@@ -1,4 +1,5 @@
 import { minQuantities, type MinQuantities } from "../domain/value-objects/min-quantities.js";
+import { orderMultiples, type OrderMultiples } from "../domain/value-objects/order-multiples.js";
 
 /** Les deux colonnes de `product_variant` qui portent la quantité minimale. */
 export interface MinQuantityColumns {
@@ -14,4 +15,20 @@ export function minQuantitiesOf(row: MinQuantityColumns): MinQuantities {
 /** La paire → les colonnes. */
 export function minQuantityColumns(pair: MinQuantities): MinQuantityColumns {
   return { proMinQuantity: pair.pro, publicMinQuantity: pair.public };
+}
+
+/** Les deux colonnes de `product_variant` qui portent le multiple de commande. */
+export interface OrderMultipleColumns {
+  readonly proOrderMultiple: number | null;
+  readonly publicOrderMultiple: number | null;
+}
+
+/** Les colonnes → la paire de multiples, revalidée. */
+export function orderMultiplesOf(row: OrderMultipleColumns): OrderMultiples {
+  return orderMultiples({ pro: row.proOrderMultiple, public: row.publicOrderMultiple });
+}
+
+/** La paire de multiples → les colonnes. */
+export function orderMultipleColumns(pair: OrderMultiples): OrderMultipleColumns {
+  return { proOrderMultiple: pair.pro, publicOrderMultiple: pair.public };
 }

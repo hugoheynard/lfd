@@ -21,7 +21,7 @@ import { z } from "zod";
  * pire qu'un push refusé, parce qu'il facture des prix qui n'existent pas.
  * Toute rupture de forme incrémente ce nombre.
  */
-export const CATALOG_SNAPSHOT_VERSION = 19;
+export const CATALOG_SNAPSHOT_VERSION = 20;
 
 /**
  * Une famille de produits, **à plat**.
@@ -166,6 +166,18 @@ export const syncMinQuantitiesSchema = z.strictObject({
   public: z.number().int().min(2).nullable(),
 });
 export type SyncMinQuantities = z.infer<typeof syncMinQuantitiesSchema>;
+
+/**
+ * **Le multiple de commande d'une déclinaison**, en pièces (v20,
+ * `documentation/catalogue/plan-multiple-de-commande.md`) : la quantité d'un
+ * SKU doit en être un multiple, par clientèle. `null` = aucun multiple.
+ * EFFECTIF, comme le minimum : héritage résolu, rien au poids.
+ */
+export const syncOrderMultiplesSchema = z.strictObject({
+  pro: z.number().int().min(2).nullable(),
+  public: z.number().int().min(2).nullable(),
+});
+export type SyncOrderMultiples = z.infer<typeof syncOrderMultiplesSchema>;
 
 /**
  * **Un choix d'option** (« tranché ») tel qu'il traverse (v19,
@@ -314,6 +326,12 @@ export const syncVariantSchema = z.object({
    * {@link storedCatalogSnapshotSchema}).
    */
   minQuantities: syncMinQuantitiesSchema,
+  /**
+   * **Le multiple de commande**, par clientèle (v20).
+   * Obligatoire sur le fil ; absent avant la v20 (cf.
+   * {@link storedCatalogSnapshotSchema}).
+   */
+  orderMultiples: syncOrderMultiplesSchema,
   /**
    * **Le prix public, par contexte de vente** — une entrée par contexte RÉGLÉ
    * sur la famille, indexée par sa clé (`takeaway`, `eatIn`, …).
@@ -799,6 +817,7 @@ export const storedCatalogSnapshotSchema = catalogSnapshotSchema.extend({
     z.literal(17),
     z.literal(18),
     z.literal(19),
+    z.literal(20),
   ]),
   products: z.array(
     syncProductSchema.extend({
@@ -853,6 +872,8 @@ export const storedCatalogSnapshotSchema = catalogSnapshotSchema.extend({
             weightStepGrams: z.number().int().positive().nullable().optional(),
             // Absente avant la v15 : aucune quantité minimale n'existait.
             minQuantities: syncMinQuantitiesSchema.optional(),
+            // Absent avant la v20 : aucun multiple de commande n'existait.
+            orderMultiples: syncOrderMultiplesSchema.optional(),
             // Absent avant la v18 : le sur mesure était un fait de la fiche
             // (v17), ou ne traversait pas. Jamais lu `false` : c'est la
             // VERSION qui dit comment lire.

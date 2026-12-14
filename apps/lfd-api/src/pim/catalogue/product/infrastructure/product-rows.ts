@@ -2,7 +2,12 @@ import { Product } from "../domain/entities/product.js";
 import type { ProductKind, ProductStatus } from "../domain/entities/product.js";
 import type { VariantSnapshot } from "../domain/entities/variant.js";
 import { saleTermsOf } from "./variant-sale-terms-columns.js";
-import { minQuantitiesOf, type MinQuantityColumns } from "./variant-min-quantities-columns.js";
+import {
+  minQuantitiesOf,
+  orderMultiplesOf,
+  type MinQuantityColumns,
+  type OrderMultipleColumns,
+} from "./variant-min-quantities-columns.js";
 import {
   readLocalizedColumn,
   readStringArrayColumn,
@@ -34,7 +39,7 @@ interface NutritionRow {
   glycemicIndex: number | null;
 }
 
-interface VariantRow extends MinQuantityColumns {
+interface VariantRow extends MinQuantityColumns, OrderMultipleColumns {
   id: string;
   sku: string;
   name: unknown;
@@ -122,6 +127,7 @@ function toVariant(row: VariantRow): VariantSnapshot {
     pricingFollowsDefault: row.pricingFollowsDefault,
     nutritionFollowsDefault: row.nutritionFollowsDefault,
     minQuantities: minQuantitiesOf(row),
+    orderMultiples: orderMultiplesOf(row),
     minQuantityFollowsDefault: row.minQuantityFollowsDefault,
     customRecipe: row.customRecipe,
     audience: row.audience === null ? null : audience(row.audience),

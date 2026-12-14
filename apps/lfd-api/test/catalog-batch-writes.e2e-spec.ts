@@ -84,6 +84,7 @@ function variantsOf(productIndex: number, count: number): SyncProduct["variants"
     weightMinGrams: null,
     weightStepGrams: null,
     minQuantities: { pro: null, public: null },
+    orderMultiples: { pro: null, public: null },
     publicByContext: { takeaway: { vatRatePercent: 5.5, htMillicents: 236_967 } },
     allergens: ["UW"],
     allergenLabels: null,

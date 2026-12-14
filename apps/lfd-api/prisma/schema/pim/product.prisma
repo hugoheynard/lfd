@@ -243,6 +243,13 @@ model ProductVariant {
   proMinQuantity            Int?    @map("pro_min_quantity")
   /// La quantité minimale d'achat des particuliers. Même statut.
   publicMinQuantity         Int?    @map("public_min_quantity")
+  /// Le multiple de commande des professionnels, en pièces
+  /// (`plan-multiple-de-commande.md`) : la quantité d'un SKU doit en être un
+  /// multiple. `NULL` = aucun ; `CHECK (>= 2)`. Suit le défaut avec le
+  /// minimum (`minQuantityFollowsDefault`).
+  proOrderMultiple          Int?    @map("pro_order_multiple")
+  /// Le multiple de commande des particuliers. Même statut.
+  publicOrderMultiple       Int?    @map("public_order_multiple")
 
   /// **Le prix professionnel HORS TAXE saisi**, en millicentimes (10⁻⁵ €) —
   /// lot P de `documentation/catalogue/plan-catalogue-synchronise-par-audience.md`.

@@ -149,6 +149,7 @@ export function snapshotOf(
             weightMinGrams: null,
             weightStepGrams: null,
             minQuantities: { pro: null, public: null },
+            orderMultiples: { pro: null, public: null },
             publicByContext:
               publicPrice === null
                 ? {}

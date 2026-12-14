@@ -95,6 +95,7 @@ function snapshot(skus: readonly string[], custom: readonly string[] = []): Cata
           weightMinGrams: null,
           weightStepGrams: null,
           minQuantities: { pro: null, public: null },
+          orderMultiples: { pro: null, public: null },
           publicByContext: { takeaway: { vatRatePercent: 5.5, htMillicents: 236_967 } },
           allergens: null,
           allergenLabels: null,

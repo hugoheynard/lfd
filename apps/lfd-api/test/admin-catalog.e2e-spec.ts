@@ -97,6 +97,7 @@ function snapshot(priceMillicents: number, sheet: SheetOnWire = NO_SHEET): Catal
             weightMinGrams: null,
             weightStepGrams: null,
             minQuantities: { pro: null, public: null },
+            orderMultiples: { pro: null, public: null },
             publicByContext: {
               takeaway: { vatRatePercent: 5.5, htMillicents: PUBLIC_HT_MILLICENTS },
             },
@@ -703,6 +704,7 @@ describe("GET /admin/catalog — l'ordre du rayon", () => {
             weightMinGrams: null,
             weightStepGrams: null,
             minQuantities: { pro: null, public: null },
+            orderMultiples: { pro: null, public: null },
             publicByContext: { takeaway: { vatRatePercent: 5.5, htMillicents: 236_967 } },
             weightGrams: null,
             isDefault: true,

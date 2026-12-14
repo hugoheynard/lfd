@@ -1,5 +1,6 @@
 import { alignedAllergenSheet } from "../services/aligned-allergen-sheet.js";
 import { NO_MIN_QUANTITIES, type MinQuantities } from "../value-objects/min-quantities.js";
+import { NO_ORDER_MULTIPLES, type OrderMultiples } from "../value-objects/order-multiples.js";
 import type { Variant, VariantSnapshot } from "./variant.js";
 
 /**
@@ -38,6 +39,7 @@ export function resolveVariant(variant: Variant, defaultVariant: Variant): Varia
     nutrition: valuesFrom.nutrition,
     ...pricing,
     minQuantities: effectiveMinQuantities(own, source),
+    orderMultiples: effectiveOrderMultiples(own, source),
   };
 }
 
@@ -52,4 +54,15 @@ function effectiveMinQuantities(own: VariantSnapshot, source: VariantSnapshot): 
     return NO_MIN_QUANTITIES;
   }
   return own.minQuantityFollowsDefault ? source.minQuantities : own.minQuantities;
+}
+
+/** Le multiple **effectif** : même héritage, même silence au poids que le minimum. */
+function effectiveOrderMultiples(own: VariantSnapshot, source: VariantSnapshot): OrderMultiples {
+  if (own.saleUnit === "weight") {
+    return NO_ORDER_MULTIPLES;
+  }
+  return (
+    (own.minQuantityFollowsDefault ? source.orderMultiples : own.orderMultiples) ??
+    NO_ORDER_MULTIPLES
+  );
 }

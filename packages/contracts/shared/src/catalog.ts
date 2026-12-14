@@ -105,4 +105,11 @@ export interface CatalogItemView {
    * dans le type comme `saleUnit` ; le serveur l'émet toujours.
    */
   readonly minQuantity?: number | null;
+  /**
+   * **Le multiple de commande en pièces** pour la clientèle PRO
+   * (`documentation/catalogue/plan-multiple-de-commande.md`, X2) — la même
+   * règle que la passation de l'équipe appliquera. `null` = aucun. Facultatif
+   * dans le type ; le serveur l'émet toujours.
+   */
+  readonly orderMultiple?: number | null;
 }

@@ -37,6 +37,7 @@ const variant = {
   weightMinGrams: null,
   weightStepGrams: null,
   minQuantities: { pro: null, public: null },
+  orderMultiples: { pro: null, public: null },
   customRecipe: false,
   optionGroups: [TRANCHAGE],
 };
@@ -67,8 +68,8 @@ function stored(version: number, variants: readonly unknown[]) {
 }
 
 describe("syncVariantSchema — optionGroups", () => {
-  it("le fil est en v19", () => {
-    expect(CATALOG_SNAPSHOT_VERSION).toBe(19);
+  it("le fil est en v19 au moins", () => {
+    expect(CATALOG_SNAPSHOT_VERSION).toBeGreaterThanOrEqual(19);
   });
 
   it("porte les groupes actifs de la déclinaison, choix compris", () => {

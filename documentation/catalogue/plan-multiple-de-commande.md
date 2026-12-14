@@ -1,6 +1,7 @@
 # Plan — le multiple de commande, par audience
 
-> 📐 **Doc-first**, écrit le 2026-12-14. Rien n'est bâti.
+> 📐 Écrit le 2026-12-14, décisions validées par Hugo le même jour. **X1, X2
+> et X3 bâtis le 2026-12-14** (backend) ; X4 (les écrans) reste à faire.
 > Demande de la production, relayée par Hugo le 2026-12-14 : le pain lobster ne
 > se vend qu'« à la plaque ». Hugo : « il ne faut pas une unité plaque, c'est
 > une erreur » ; « il manque une donnée pour dire qu'un produit ne se commande
@@ -59,7 +60,17 @@ la vente au poids (`weightStepGrams`) : le multiple est son pendant en pièces.
 
 ## 4. Les lots
 
-### X1 — le référentiel (PIM)
+### X1 — le référentiel (PIM) — ✅ bâti le 2026-12-14
+
+Migration `20261214130000_le_multiple_de_commande_saisi`. La commande est
+ÉLARGIE : `PUT …/variants/:variantId/min-quantities` accepte
+`orderMultiples` à côté de `minQuantities`, facultatif — absent, le multiple
+posé reste inchangé (l'écran d'aujourd'hui ne l'efface pas) ; ignoré avec
+`"follow"`. La règle de Q3 vit dans `nextCommerceOptions`
+(`apps/lfd-api/src/pim/catalogue/product/domain/entities/variant-commerce-options.ts`) ; un minimum hors du multiple est un 400
+(`catalogue.variant.min_quantity_off_order_multiple`). Le fait
+`product.min_quantities_changed` ne porte `orderMultiples` que quand ils
+changent.
 
 - `pim.product_variant` : `pro_order_multiple INTEGER NULL`,
   `public_order_multiple INTEGER NULL`, `CHECK (>= 2)` chacun. Migration
@@ -73,7 +84,10 @@ la vente au poids (`weightStepGrams`) : le multiple est son pendant en pièces.
   deux écritures séparées. Le fait de journal garde son nom
   (`product.min_quantities_changed` est une valeur écrite) et gagne les champs.
 
-### X2 — le fil vers le commerce
+### X2 — le fil vers le commerce — ✅ bâti le 2026-12-14 (fil v20)
+
+Migration `20261214130100_le_multiple_de_commande_au_commerce`, qui redéfinit
+aussi le déclencheur des versions de `catalog_items` avec les deux colonnes.
 
 - Version suivante du fil : `orderMultiples: { pro, public }` ; un fait d'avant
   se range sans multiple.
@@ -83,7 +97,11 @@ la vente au poids (`weightStepGrams`) : le multiple est son pendant en pièces.
   `orderMultiple?: number | null`, à côté de `minQuantity` : un champ ajouté, le
   contrat servi ne casse pas.
 
-### X3 — le juge (commerce)
+### X3 — le juge (commerce) — ✅ bâti le 2026-12-14
+
+Le multiple tient pour l'équipe aussi, alors que le minimum ne la tient plus
+depuis le 2026-11-23 (`minimumsWaived`) : c'est la lecture de Q5 retenue
+(« même règle pour l'équipe »), à confirmer par Hugo.
 
 - `ensureOrderMultiple` dans `sale-quantity-rules.ts`, appelé à côté de
   `ensureMinimumQuantity` aux mêmes endroits (`order-line-pricing.service.ts`,

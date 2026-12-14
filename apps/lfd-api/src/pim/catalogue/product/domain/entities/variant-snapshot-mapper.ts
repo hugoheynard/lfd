@@ -1,6 +1,7 @@
 import type { Audience } from "../../../shared/domain/value-objects/audience.js";
 import type { LocalizedText } from "../../../shared/domain/value-objects/localized-text.js";
 import { NO_MIN_QUANTITIES } from "../value-objects/min-quantities.js";
+import { NO_ORDER_MULTIPLES } from "../value-objects/order-multiples.js";
 import { PIECE_SALE_TERMS } from "../value-objects/sale-terms.js";
 import type { Sku } from "../value-objects/sku.value-object.js";
 import type { VariantLifecycle } from "./variant-lifecycle.js";
@@ -48,6 +49,7 @@ export function openedDefaultSnapshot(input: {
     ...PIECE_SALE_TERMS,
     hasBeenPublished: false,
     minQuantities: NO_MIN_QUANTITIES,
+    orderMultiples: NO_ORDER_MULTIPLES,
     minQuantityFollowsDefault: false,
     audience: null,
     // Elle ne peut pas se suivre elle-même : c'est ELLE, le défaut.
@@ -93,6 +95,7 @@ export function openedSnapshot(input: OpenedVariantInput): VariantSnapshot {
     ...PIECE_SALE_TERMS,
     hasBeenPublished: false,
     minQuantities: NO_MIN_QUANTITIES,
+    orderMultiples: NO_ORDER_MULTIPLES,
     minQuantityFollowsDefault: false,
     customRecipe: input.customRecipe,
     // Elle suit sa fiche : une déclinaison ajoutée vend ce que vend la fiche.
@@ -185,6 +188,7 @@ export function variantSnapshot(
     ...f.terms,
     hasBeenPublished: lifecycle.hasBeenPublished,
     minQuantities: f.minQuantities,
+    orderMultiples: f.orderMultiples,
     minQuantityFollowsDefault: f.minQuantityFollowsDefault,
     customRecipe: core.customRecipe,
     // Absente quand la déclinaison suit sa fiche : l'instantané est haché par

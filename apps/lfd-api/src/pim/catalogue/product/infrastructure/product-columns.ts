@@ -3,7 +3,8 @@ import { currentRequestContext } from "../../../../platform/context/request-cont
 import type { ProductSnapshot } from "../domain/entities/product.js";
 import type { VariantSnapshot } from "../domain/entities/variant.js";
 import { saleTermsColumns } from "./variant-sale-terms-columns.js";
-import { minQuantityColumns } from "./variant-min-quantities-columns.js";
+import { NO_ORDER_MULTIPLES } from "../domain/value-objects/order-multiples.js";
+import { minQuantityColumns, orderMultipleColumns } from "./variant-min-quantities-columns.js";
 import { localizedColumn } from "../../../shared/json-readers.js";
 
 /**
@@ -72,6 +73,7 @@ export function variantUpdateColumns(variant: VariantSnapshot) {
     customRecipe: variant.customRecipe ?? false,
     audience: variant.audience ?? null,
     ...minQuantityColumns(variant.minQuantities),
+    ...orderMultipleColumns(variant.orderMultiples ?? NO_ORDER_MULTIPLES),
   };
 }
 

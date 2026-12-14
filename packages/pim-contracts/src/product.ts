@@ -346,7 +346,17 @@ export interface VariantView {
    * les minimums du défaut, et une déclinaison au poids aucun.
    */
   readonly minQuantities: VariantMinQuantities;
-  /** Suit-elle la quantité minimale du défaut ? Toujours `false` sur le défaut. */
+  /**
+   * **Le multiple de commande**, en pièces, par audience
+   * (`plan-multiple-de-commande.md`). `null` = aucun. Résolu comme les
+   * minimums, sous le même drapeau {@link VariantView.minQuantityFollowsDefault}.
+   * Facultatif à la lecture : un serveur d'avant le multiple ne l'envoie pas.
+   */
+  readonly orderMultiples?: VariantOrderMultiples;
+  /**
+   * Suit-elle les options du commerce du défaut — minimums ET multiples ?
+   * Toujours `false` sur le défaut.
+   */
   readonly minQuantityFollowsDefault: boolean;
   /**
    * **Sur mesure** — une recette faite pour un ou quelques clients, posée sur
@@ -675,13 +685,31 @@ export const variantMinQuantitiesSchema = z.strictObject({
 export type VariantMinQuantities = z.infer<typeof variantMinQuantitiesSchema>;
 
 /**
- * **Poser la quantité minimale d'une déclinaison** — ses minimums, ou `"follow"`
- * pour suivre le défaut (`PUT /pim/catalogue/products/:id/variants/:variantId/min-quantities`).
- * La forme seule : le minimum de 2 et l'unité de vente sont
- * jugés par le référentiel.
+ * **Le multiple de commande d'une déclinaison**, en pièces : un multiple pro,
+ * un multiple public, `null` = aucun (`plan-multiple-de-commande.md`, Q1).
+ */
+export const variantOrderMultiplesSchema = z.strictObject({
+  pro: z.number().int().nullable(),
+  public: z.number().int().nullable(),
+});
+export type VariantOrderMultiples = z.infer<typeof variantOrderMultiplesSchema>;
+
+/**
+ * **Poser les options du commerce d'une déclinaison** — ses minimums (et ses
+ * multiples), ou `"follow"` pour suivre le défaut
+ * (`PUT /pim/catalogue/products/:id/variants/:variantId/min-quantities`).
+ * La forme seule : le plancher de 2, l'unité de vente et l'accord du minimum
+ * avec le multiple sont jugés par le référentiel.
  */
 export const setVariantMinQuantitiesPayloadSchema = z.strictObject({
   minQuantities: z.union([z.literal("follow"), variantMinQuantitiesSchema]),
+  /**
+   * Les multiples de commande, posés dans le même geste que les minimums
+   * (`plan-multiple-de-commande.md`, Q3 : ils se jugent ensemble). Absents =
+   * inchangés — un écran qui ne les connaît pas ne les efface pas. Ignorés
+   * avec `"follow"` : la case suit le défaut pour les deux.
+   */
+  orderMultiples: variantOrderMultiplesSchema.optional(),
 });
 export type SetVariantMinQuantitiesPayload = z.infer<typeof setVariantMinQuantitiesPayloadSchema>;
 

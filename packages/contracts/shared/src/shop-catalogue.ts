@@ -200,6 +200,13 @@ export interface ShopItemView {
    */
   readonly minQuantity?: number | null;
   /**
+   * **Le multiple de commande, en pièces**, résolu pour la clientèle de qui
+   * regarde (`documentation/catalogue/plan-multiple-de-commande.md`, X2) : la
+   * quantité doit en être un multiple — « par 12 ». `null` = aucun. Absent
+   * d'un serveur d'avant.
+   */
+  readonly orderMultiple?: number | null;
+  /**
    * **Le prix au kilo PRO, hors taxe, en millicentimes** — servi au seul rayon
    * pro, `null` ailleurs (« chaque audience son information », 2026-10-31).
    *

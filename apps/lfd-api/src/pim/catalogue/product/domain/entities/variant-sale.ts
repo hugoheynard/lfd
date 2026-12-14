@@ -3,18 +3,11 @@ import {
   ZeroPricePerKgError,
 } from "../errors/variant-pricing-errors.js";
 import {
-  DefaultVariantCannotFollowMinQuantityError,
-  MinQuantityOnWeightSaleError,
-} from "../errors/min-quantity-errors.js";
-import {
   SaleReferenceInUseError,
   SaleReferenceUsageUnknownError,
 } from "../errors/sale-unit-errors.js";
-import {
-  isEmptyMinQuantities,
-  sameMinQuantities,
-  type MinQuantities,
-} from "../value-objects/min-quantities.js";
+import type { MinQuantities } from "../value-objects/min-quantities.js";
+import { NO_ORDER_MULTIPLES, type OrderMultiples } from "../value-objects/order-multiples.js";
 import type { SaleUnitClearance } from "../value-objects/sale-reference-usage.js";
 import {
   PIECE_SALE_TERMS,
@@ -22,6 +15,7 @@ import {
   type SaleTerms,
   type SaleUnit,
 } from "../value-objects/sale-terms.js";
+import { nextCommerceOptions } from "./variant-commerce-options.js";
 import type { VariantPricing, VariantSnapshot } from "./variant-snapshot.js";
 
 /** Tout ce que « se vendre » pose sur une déclinaison, tel que la persistance le range. */
@@ -35,13 +29,15 @@ export interface SaleFields {
   readonly pricePerKgShownPro: boolean;
   readonly terms: SaleTerms;
   readonly minQuantities: MinQuantities;
+  readonly orderMultiples: OrderMultiples;
   readonly minQuantityFollowsDefault: boolean;
   readonly followsPricing: boolean;
 }
 
 /**
  * **Comment une déclinaison se vend** — prix public et pro, poids, prix au
- * kilo, unité (pièce ou poids), quantité minimale, et les drapeaux « suit le
+ * kilo, unité (pièce ou poids), quantité minimale et multiple de commande,
+ * et les drapeaux « suit le
  * tarif / le minimum du défaut ». Un value object immuable : chaque geste rend
  * le nouvel état, ou refuse sans rien changer.
  *
@@ -72,6 +68,7 @@ export class VariantSale {
         weightStepGrams: snapshot.weightStepGrams,
       },
       minQuantities: snapshot.minQuantities,
+      orderMultiples: snapshot.orderMultiples ?? NO_ORDER_MULTIPLES,
       minQuantityFollowsDefault: snapshot.minQuantityFollowsDefault,
       followsPricing: snapshot.pricingFollowsDefault,
     });
@@ -130,41 +127,31 @@ export class VariantSale {
   }
 
   /**
-   * **Pose sa quantité minimale** — une paire pro/public, ou `"follow"` pour
-   * suivre celle du défaut. Poser une paire cesse de suivre ; suivre garde la
-   * paire propre, qui dort. Au poids, seule la paire vide passe : son minimum
-   * est en grammes, et suivre celui d'un défaut à la pièce l'en doterait en
-   * douce.
+   * **Pose ses options du commerce** — minimums et, s'ils sont nommés,
+   * multiples ; ou `"follow"` pour suivre ceux du défaut. Poser une paire cesse
+   * de suivre ; suivre garde la paire propre, qui dort. Au poids, seules les
+   * paires vides passent : son minimum et son pas sont en grammes, et suivre un
+   * défaut à la pièce l'en doterait en douce. Les refus sont ceux de
+   * {@link nextCommerceOptions}.
    *
    * @returns le nouvel état, et si quelque chose a changé.
-   * @throws {DefaultVariantCannotFollowMinQuantityError} le défaut ne se suit pas.
-   * @throws {MinQuantityOnWeightSaleError} un minimum en pièces sur une vente au poids.
    */
   changeMinQuantities(
     next: MinQuantities | "follow",
     owner: { readonly isDefault: boolean; readonly sku: string },
+    multiples?: OrderMultiples,
   ): { readonly sale: VariantSale; readonly changed: boolean } {
     const f = this.fields;
-    if (next === "follow") {
-      if (owner.isDefault) {
-        throw new DefaultVariantCannotFollowMinQuantityError(owner.sku);
-      }
-      this.refuseOnWeight(true, owner.sku);
-      return {
-        sale: new VariantSale({ ...f, minQuantityFollowsDefault: true }),
-        changed: !f.minQuantityFollowsDefault,
-      };
-    }
-    this.refuseOnWeight(!isEmptyMinQuantities(next), owner.sku);
-    return {
-      sale: new VariantSale({ ...f, minQuantities: next, minQuantityFollowsDefault: false }),
-      changed: f.minQuantityFollowsDefault || !sameMinQuantities(f.minQuantities, next),
-    };
+    const { options, changed } = nextCommerceOptions(f, next, multiples, {
+      ...owner,
+      saleUnit: this.saleUnit,
+    });
+    return { sale: new VariantSale({ ...f, ...options }), changed };
   }
 
   /**
-   * Devient celle du défaut : elle ne se suit plus, donc le tarif et le minimum
-   * qu'elle suivait passent en PROPRE avec ce qu'elle voyait (`resolved`,
+   * Devient celle du défaut : elle ne se suit plus, donc le tarif, le minimum
+   * et le multiple qu'elle suivait passent en PROPRE avec ce qu'elle voyait (`resolved`,
    * résolu AVANT la bascule).
    */
   promote(resolved: VariantSnapshot): VariantSale {
@@ -184,15 +171,12 @@ export class VariantSale {
       ...f,
       ...pricing,
       minQuantities: f.minQuantityFollowsDefault ? resolved.minQuantities : f.minQuantities,
+      orderMultiples: f.minQuantityFollowsDefault
+        ? (resolved.orderMultiples ?? NO_ORDER_MULTIPLES)
+        : f.orderMultiples,
       followsPricing: false,
       minQuantityFollowsDefault: false,
     });
-  }
-
-  private refuseOnWeight(setsSomething: boolean, sku: string): void {
-    if (setsSomething && this.saleUnit === "weight") {
-      throw new MinQuantityOnWeightSaleError(sku);
-    }
   }
 }
 

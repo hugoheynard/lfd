@@ -200,6 +200,10 @@ model CatalogItem {
   /// pièces, par audience. `NULL` = pas de minimum pour cette audience.
   proMinQuantity    Int? @map("pro_min_quantity")
   publicMinQuantity Int? @map("public_min_quantity")
+  /// **Le multiple de commande** (`plan-multiple-de-commande.md`, X2),
+  /// effectif, en pièces, par audience. `NULL` = aucun multiple.
+  proOrderMultiple    Int? @map("pro_order_multiple")
+  publicOrderMultiple Int? @map("public_order_multiple")
 
   /// **Le prix public par contexte de vente**, résolu par le PIM :
   /// `{ "takeaway": { "vatRatePercent": 5.5, "htMillicents": 189573 }, … }`.

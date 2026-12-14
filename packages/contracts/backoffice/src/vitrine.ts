@@ -84,6 +84,7 @@ export type VitrineItemView = Omit<
   | "weightStepGrams"
   | "weightMinGrams"
   | "minQuantity"
+  | "orderMultiple"
   | "fulfillmentOffers"
   | "promotionNames"
   | "description"

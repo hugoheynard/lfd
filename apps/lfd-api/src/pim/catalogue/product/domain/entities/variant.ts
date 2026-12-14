@@ -6,6 +6,7 @@ import type { Sku } from "../value-objects/sku.value-object.js";
 import type { SaleUnitClearance } from "../value-objects/sale-reference-usage.js";
 import { BlankVariantInternalLabelError } from "../errors/variant-label-errors.js";
 import type { MinQuantities } from "../value-objects/min-quantities.js";
+import type { OrderMultiples } from "../value-objects/order-multiples.js";
 import type { SaleUnit } from "../value-objects/sale-terms.js";
 import {
   defaultSnapshotFrom,
@@ -192,12 +193,10 @@ export class Variant {
     return this.sale.fields.minQuantityFollowsDefault;
   }
 
-  /** **Pose sa quantité minimale** — une paire, ou `"follow"` ({@link VariantSale.changeMinQuantities}). `false` : déjà celle-là. */
-  changeMinQuantities(next: MinQuantities | "follow"): boolean {
-    const { sale, changed } = this.sale.changeMinQuantities(next, {
-      isDefault: this.lifecycle.isDefault,
-      sku: this.skuValue,
-    });
+  /** **Pose ses options du commerce** — minimums (et multiples), ou `"follow"` ({@link VariantSale.changeMinQuantities}). `false` : déjà celles-là. */
+  changeMinQuantities(next: MinQuantities | "follow", multiples?: OrderMultiples): boolean {
+    const owner = { isDefault: this.lifecycle.isDefault, sku: this.skuValue };
+    const { sale, changed } = this.sale.changeMinQuantities(next, owner, multiples);
     this.sale = sale;
     return changed;
   }

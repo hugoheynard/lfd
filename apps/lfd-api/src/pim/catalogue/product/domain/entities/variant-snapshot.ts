@@ -1,6 +1,7 @@
 import type { Audience } from "../../../shared/domain/value-objects/audience.js";
 import type { LocalizedText } from "../../../shared/domain/value-objects/localized-text.js";
 import type { MinQuantities } from "../value-objects/min-quantities.js";
+import type { OrderMultiples } from "../value-objects/order-multiples.js";
 import type { ProPriceHt } from "../value-objects/pro-price-ht.js";
 import type { SaleUnit } from "../value-objects/sale-terms.js";
 
@@ -159,6 +160,15 @@ export interface VariantSnapshot {
    * celle du défaut, et une déclinaison au poids n'en rend jamais.
    */
   readonly minQuantities: MinQuantities;
+  /**
+   * Le multiple de commande, en pièces, par audience
+   * (`plan-multiple-de-commande.md`). `null` = aucun. **Résolu** comme les
+   * minimums, et sous le même drapeau {@link VariantSnapshot.minQuantityFollowsDefault} :
+   * une seule case « suit le défaut » pour les options du commerce.
+   * Facultatif à la LECTURE (absent = aucun multiple) ; l'entité le rend
+   * toujours.
+   */
+  readonly orderMultiples?: OrderMultiples;
   /**
    * Suit-elle la quantité minimale du défaut ? Toujours `false` sur le défaut.
    * Le même idiome que {@link VariantSnapshot.pricingFollowsDefault}, hors de

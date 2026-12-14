@@ -193,6 +193,7 @@ export {
   variantAspectSchema,
   saleUnitSchema,
   variantMinQuantitiesSchema,
+  variantOrderMultiplesSchema,
   setVariantMinQuantitiesPayloadSchema,
 } from "./product.js";
 export type {
@@ -231,6 +232,7 @@ export type {
   VariantAspect,
   SaleUnit,
   VariantMinQuantities,
+  VariantOrderMultiples,
   SetVariantMinQuantitiesPayload,
 } from "./product.js";
 

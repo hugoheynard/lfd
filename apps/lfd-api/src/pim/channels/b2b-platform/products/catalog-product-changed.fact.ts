@@ -1,5 +1,6 @@
 import {
   syncMinQuantitiesSchema,
+  syncOrderMultiplesSchema,
   syncOptionGroupSchema,
   syncProductSchema,
   syncSaleUnitSchema,
@@ -71,6 +72,10 @@ const payloadSchema = z.object({
       // d'un fait émis avant elle, et lue `null` : aucun minimum n'existait,
       // et le commerce la range sans minimum.
       minQuantities: syncMinQuantitiesSchema.nullable().default(null),
+      // Le multiple de commande (fil v20, `plan-multiple-de-commande.md`) :
+      // absent d'un fait émis avant lui, et lu `null` — le commerce le range
+      // sans multiple.
+      orderMultiples: syncOrderMultiplesSchema.nullable().default(null),
       // La trace de la déclinaison d'origine (`plan-pro-voit-les-declinaisons.md`,
       // fait seul, sans version d'instantané) : absente d'un fait émis avant
       // elle, et lue `null` — la règle du défaut s'applique alors au commerce.

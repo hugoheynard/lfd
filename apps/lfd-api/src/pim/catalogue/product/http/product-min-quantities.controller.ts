@@ -23,7 +23,8 @@ export class ProductMinQuantitiesController {
 
   /**
    * Un `PUT` de remplacement : l'écran envoie la grille qu'il affiche — une
-   * grille vide retire tout minimum — ou `"follow"`, qui suit le défaut.
+   * grille vide retire tout minimum — ou `"follow"`, qui suit le défaut. Les
+   * multiples de commande voyagent à côté ; absents, ils restent inchangés.
    */
   @Put(":id/variants/:variantId/min-quantities")
   @Idempotent(
@@ -35,7 +36,7 @@ export class ProductMinQuantitiesController {
     @Body(new ZodBody(setVariantMinQuantitiesPayloadSchema)) body: SetVariantMinQuantitiesPayload,
   ) {
     await this.commands.execute<SetProductMinQuantitiesCommand, void>(
-      new SetProductMinQuantitiesCommand(id, variantId, body.minQuantities),
+      new SetProductMinQuantitiesCommand(id, variantId, body.minQuantities, body.orderMultiples),
     );
     return { id, variantId };
   }

@@ -97,6 +97,8 @@ export function projectVariant(
     // La quantité minimale EFFECTIVE : l'instantané de l'agrégat a déjà résolu
     // l'héritage du défaut et vidé celle d'une déclinaison au poids.
     minQuantities: { pro: variant.minQuantities.pro, public: variant.minQuantities.public },
+    // Le multiple EFFECTIF, résolu de même (`plan-multiple-de-commande.md`, X2).
+    orderMultiples: orderMultiplesOf(variant),
     isDefault: variant.isDefault,
     position: variant.position,
     vatRatePercent,
@@ -262,4 +264,12 @@ function allergenTextsOf(
  */
 export function vatOf(percents: CategoryVatPercents): number | null {
   return percents[B2B_CONTEXT_KEY] ?? null;
+}
+
+/** Le multiple de commande tel que le fil le porte — aucun, si l'instantané n'en dit rien. */
+function orderMultiplesOf(variant: VariantRecord): SyncVariant["orderMultiples"] {
+  return {
+    pro: variant.orderMultiples?.pro ?? null,
+    public: variant.orderMultiples?.public ?? null,
+  };
 }

@@ -31,6 +31,7 @@ const piece = {
   weightMinGrams: null,
   weightStepGrams: null,
   minQuantities: { pro: null, public: null },
+  orderMultiples: { pro: null, public: null },
   customRecipe: false,
   optionGroups: [],
 };

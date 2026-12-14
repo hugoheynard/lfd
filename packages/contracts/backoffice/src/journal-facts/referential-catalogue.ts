@@ -271,6 +271,12 @@ const minQuantityState = () =>
     pro: z.number().int().nullable(),
     public: z.number().int().nullable(),
   });
+/** Le multiple de commande d'une déclinaison, par audience (`plan-multiple-de-commande.md`). */
+const orderMultipleState = () =>
+  z.strictObject({
+    pro: z.number().int().nullable(),
+    public: z.number().int().nullable(),
+  });
 const variantRenameChanges = () => changes({ name: localizedText().nullable() });
 const variantRenamedV1 = payload({ variantId: ref("variant"), changes: variantRenameChanges() });
 
@@ -518,13 +524,17 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
   /**
    * **La quantité minimale d'une déclinaison** — son minimum pro et son
    * minimum public en pièces, ou « suit le défaut » (`plan-quantite-minimale.md`,
-   * M1). Avant et après en entier. Par audience seulement : aucun contexte.
+   * M1) — et ses multiples de commande. Avant et après en entier. Par audience
+   * seulement : aucun contexte.
    */
   "product.min_quantities_changed": fact(
     payload({
       subjectLabel: subjectLabel(),
       variant: named("variant"),
       minQuantities: fromTo(minQuantityState()),
+      // Les multiples, écrits dans le même geste (`plan-multiple-de-commande.md`,
+      // X1) : présents quand ils changent, absents sinon et d'un fait d'avant eux.
+      orderMultiples: fromTo(orderMultipleState()).optional(),
     }),
   ),
   "product.vat_changed": fact(vatChanged(), [vatByContextV1(), vatChangedLotB()]),

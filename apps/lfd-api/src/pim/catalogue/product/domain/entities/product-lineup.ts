@@ -2,6 +2,7 @@ import type { Audience } from "../../../shared/domain/value-objects/audience.js"
 import type { LocalizedText } from "../../../shared/domain/value-objects/localized-text.js";
 import type { AllergenDeclaration } from "../value-objects/nutrition-declaration.js";
 import type { MinQuantities } from "../value-objects/min-quantities.js";
+import type { OrderMultiples } from "../value-objects/order-multiples.js";
 import type { SaleUnitClearance } from "../value-objects/sale-reference-usage.js";
 import type { DefaultVariantChange } from "./product-state.js";
 import { VariantLineup, type NewVariantInput } from "./variant-lineup.js";
@@ -102,12 +103,18 @@ export class ProductLineup {
   /**
    * **La quantité minimale d'une déclinaison** — pro et public, ou `"follow"`
    * pour suivre le défaut. Par audience seulement : aucun contexte de vente à
-   * vérifier.
+   * vérifier. Les multiples de commande, quand ils sont nommés, s'écrivent dans
+   * le même geste : le minimum et le multiple se jugent ensemble
+   * (`plan-multiple-de-commande.md`, Q3) ; absents, ils restent inchangés.
    *
    * @returns `false` quand la déclinaison le disait déjà.
    */
-  changeMinQuantities(variantId: string, next: MinQuantities | "follow"): boolean {
-    return this.lineup.get(variantId).changeMinQuantities(next);
+  changeMinQuantities(
+    variantId: string,
+    next: MinQuantities | "follow",
+    multiples?: OrderMultiples,
+  ): boolean {
+    return this.lineup.get(variantId).changeMinQuantities(next, multiples);
   }
 
   /**
