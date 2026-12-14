@@ -713,12 +713,12 @@ prouvent (GOTS, OEKO-TEX…), ne sont pas modélisés : une allégation affiché
 doit pouvoir se justifier, et la forme de cette preuve (certificat, numéro,
 date de validité) reste à décider avec Hugo avant qu'un produit l'affiche.
 
-### 9.7 Un prix de 0 € est-il publiable ?
+### 9.7 Un prix de 0 € est publiable — tranché
 
-Aujourd'hui oui : la règle de publication ne refuse qu'une déclinaison **sans**
-prix, et 0 est un prix (un goodie offert). Une erreur de saisie passe donc
-aussi. À trancher par Hugo : garder 0 publiable, ou l'exiger strictement
-positif pour publier (un goodie offert passerait alors par une remise).
+Décidé par Hugo le 2026-12-14 : 0 est un prix (un goodie offert), et la règle
+de publication ne refuse qu'une déclinaison **sans** prix. Une erreur de saisie
+à 0 passe donc aussi : c'est la relecture de la fiche qui la rattrape, pas la
+publication.
 
 ### 9.5 Les obligations du producteur textile
 

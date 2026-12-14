@@ -59,6 +59,13 @@ describe("publicationGaps — chaque manque, isolé", () => {
     expect(gap?.message).toContain(mug.variant("v-default").sku);
   });
 
+  it("un prix de 0 € est un prix : un goodie offert se publie", () => {
+    const product = readyMug();
+    product.changePrice("v-default", 0, AT);
+
+    expect(gapsOf(product, GOODIES)).toEqual([]);
+  });
+
   it("un axe exigé que le produit ne déclare pas, nommé avec la catégorie", () => {
     const product = readyMug();
 
