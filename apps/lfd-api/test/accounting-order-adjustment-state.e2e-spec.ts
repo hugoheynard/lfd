@@ -41,7 +41,12 @@ describe("l'état des rattrapages d'une commande", () => {
     });
 
     const before = await stateOf(order.id);
-    expect(before).toMatchObject({ orderId: order.id, pointed: false, pendingProposal: null });
+    expect(before).toMatchObject({
+      orderId: order.id,
+      pointed: false,
+      pendingProposal: null,
+      draftGestures: [],
+    });
     expect(before.receivedOn).toBe(order.receivedOn?.toISOString().slice(0, 10) ?? null);
 
     await staff()

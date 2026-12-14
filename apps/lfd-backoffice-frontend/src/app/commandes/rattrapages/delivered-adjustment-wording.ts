@@ -15,6 +15,8 @@ import { formatMillicents, formatVatPercent } from '@lfd/b2b-ui/order';
 import {
   DELIVERED_CORRECTION_REASON_CODES,
   DELIVERED_CORRECTION_REASON_LABELS,
+  DELIVERED_REVIEW_REASON_CODES,
+  DELIVERED_REVIEW_REASON_LABELS,
   DELIVERED_SUPPLEMENT_REASON_CODES,
   DELIVERED_SUPPLEMENT_REASON_LABELS,
   instantToLocal,
@@ -24,6 +26,7 @@ import {
   type DeliveredCorrectionActView,
   type DeliveredCorrectionReasonCode,
   type DeliveredReviewActView,
+  type DeliveredReviewReasonCode,
   type DeliveredSupplementActView,
   type DeliveredSupplementReasonCode,
   type OrderSaleUnit,
@@ -56,6 +59,13 @@ export const SUBSTITUTION_REASON_OPTIONS: readonly FoldSelectOption<Substitution
   SUBSTITUTION_REASON_CODES.map((code) => ({
     value: code,
     label: SUBSTITUTION_REASON_LABELS[code],
+  }));
+
+/** Les motifs de « Revoir le bon remis » : l'union des trois gestes, dans l'ordre du contrat. */
+export const DELIVERED_REVIEW_REASON_OPTIONS: readonly FoldSelectOption<DeliveredReviewReasonCode>[] =
+  DELIVERED_REVIEW_REASON_CODES.map((code) => ({
+    value: code,
+    label: DELIVERED_REVIEW_REASON_LABELS[code],
   }));
 
 /** Le prix d'un remplacement, tel que la saisie le propose et que la carte le relit. */

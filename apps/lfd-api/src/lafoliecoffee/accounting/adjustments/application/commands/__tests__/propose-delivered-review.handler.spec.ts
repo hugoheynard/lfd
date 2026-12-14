@@ -14,7 +14,9 @@ import {
   REVIEW_SEEN,
   ScriptedDeliveredReviewDesk,
 } from "../../__tests__/delivered-review-desk-double.js";
+import { openDraftState } from "../../__tests__/draft-doubles.js";
 import { AUTHOR, proposalScene } from "../../__tests__/proposal-doubles.js";
+import { DraftChangedConcurrentlyError } from "../../../domain/errors/draft-errors.js";
 import { ProposeDeliveredReviewCommand } from "../propose-delivered-review.command.js";
 import { ProposeDeliveredReviewHandler } from "../propose-delivered-review.handler.js";
 
@@ -79,6 +81,7 @@ function harness(fourEyes = true) {
       seen: DeliveredReviewSeenView;
       reasonCode: "shortfall_not_declared" | "other";
       reason: string;
+      takenOverDrafts: readonly { id: string; revision: number }[];
     }> = {},
   ) => {
     key += 1;
@@ -92,6 +95,7 @@ function harness(fourEyes = true) {
         overrides.reason ?? "",
         overrides.seen ?? REVIEW_SEEN,
         null,
+        overrides.takenOverDrafts ?? [],
       ),
     );
   };
@@ -213,5 +217,33 @@ describe("ProposeDeliveredReviewHandler — proposer", () => {
     const h = harness();
     await h.propose();
     await expect(h.propose()).rejects.toBeInstanceOf(ProposalAlreadyPendingError);
+  });
+});
+
+describe("ProposeDeliveredReviewHandler — les anciens brouillons repris", () => {
+  it("🔴 proposée, la revue clôt les brouillons qu'elle a repris", async () => {
+    const h = harness();
+    h.drafts.put({ ...openDraftState("delivered_correction", 2), id: "old_1" });
+    h.drafts.put({ ...openDraftState("substitution", 4), id: "old_2" });
+
+    await h.propose({
+      takenOverDrafts: [
+        { id: "old_1", revision: 2 },
+        { id: "old_2", revision: 4 },
+      ],
+    });
+
+    expect(h.drafts.rows.get("old_1")?.status).toBe("abandoned");
+    expect(h.drafts.rows.get("old_2")?.status).toBe("abandoned");
+  });
+
+  it("🔴 un brouillon repris modifié depuis par un collègue refuse la revue, sans rien écrire", async () => {
+    const h = harness();
+    h.drafts.put({ ...openDraftState("supplement", 3), id: "old_1" });
+
+    await expect(h.propose({ takenOverDrafts: [{ id: "old_1", revision: 2 }] })).rejects.toThrow(
+      DraftChangedConcurrentlyError,
+    );
+    expect(h.drafts.rows.get("old_1")?.status).toBe("open");
   });
 });

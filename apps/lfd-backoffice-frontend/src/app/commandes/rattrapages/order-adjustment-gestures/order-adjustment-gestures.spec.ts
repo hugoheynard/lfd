@@ -11,6 +11,7 @@ import {
   type KeptOrderChoice,
 } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { SubstitutionDialog } from '../substitution-dialog/substitution-dialog';
+import { DeliveredReviewDialog } from '../delivered-review-dialog/delivered-review-dialog';
 import { OrderAdjustmentGestures } from './order-adjustment-gestures';
 
 /**
@@ -87,40 +88,51 @@ async function render(setup: Setup = {}) {
   fixture.detectChanges();
   const page = fixture.nativeElement as HTMLElement;
   const click = async (selector: string): Promise<void> => {
+    const before = opened.length;
     page.querySelector<HTMLButtonElement>(selector)?.click();
+    // « Revoir le bon remis » se charge à la demande : attendre son import.
+    for (let tries = 0; tries < 80 && opened.length === before; tries += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
     await fixture.whenStable();
   };
   return { page, opened, click, proposed: () => proposed };
 }
 
 describe('OrderAdjustmentGestures', () => {
-  it('sur un bon remis, les quatre gestes', async () => {
+  it('sur un bon remis, « Revoir le bon remis » et l’annulation, sans les trois anciens gestes', async () => {
     const { page } = await render();
 
     expect(page.querySelector('[data-propose-cancellation="ord_1"]')).not.toBeNull();
-    expect(page.querySelector('[data-propose-correction="ord_1"]')?.textContent).toContain(
-      'Corriger le livré',
+    expect(page.querySelector('[data-propose-review="ord_1"]')?.textContent).toContain(
+      'Revoir le bon remis',
     );
-    expect(page.querySelector('[data-propose-supplement="ord_1"]')?.textContent).toContain(
-      'Des articles en plus',
-    );
-    expect(page.querySelector('[data-propose-substitution="ord_1"]')?.textContent).toContain(
-      'Un article remplacé',
-    );
+    expect(page.querySelector('[data-propose-correction]')).toBeNull();
+    expect(page.querySelector('[data-propose-supplement]')).toBeNull();
+    expect(page.querySelector('[data-propose-substitution]')).toBeNull();
   });
 
-  it('sur une offerte, les trois gestes du livré, jamais l’annulation', async () => {
+  it('un brouillon d’un ancien geste se reprend dans son ancienne fenêtre', async () => {
+    const { page } = await render({
+      order: order({ hasDraft: true, draftGestures: ['delivered_correction', 'substitution'] }),
+    });
+
+    expect(page.querySelector('[data-propose-correction="ord_1"]')?.textContent).toContain(
+      'Reprendre : corriger le livré',
+    );
+    expect(page.querySelector('[data-propose-supplement]')).toBeNull();
+    expect(page.querySelector('[data-propose-substitution="ord_1"]')).not.toBeNull();
+  });
+
+  it('sur une offerte, « Revoir le bon remis », jamais l’annulation', async () => {
     const { page, opened, click } = await render({
       order: order({ totalCents: 0, heldForPointage: false, settledOn: null }),
       deliveredOnly: true,
     });
 
     expect(page.querySelector('[data-propose-cancellation]')).toBeNull();
-    expect(page.querySelector('[data-propose-correction="ord_1"]')).not.toBeNull();
-    expect(page.querySelector('[data-propose-supplement="ord_1"]')).not.toBeNull();
-    expect(page.querySelector('[data-propose-substitution="ord_1"]')).not.toBeNull();
-    await click('[data-propose-correction="ord_1"]');
-    expect(opened[0]?.component).toBe(DeliveredCorrectionDialog);
+    await click('[data-propose-review="ord_1"]');
+    expect(opened[0]?.component).toBe(DeliveredReviewDialog);
   });
 
   it('sur un bon pas remis, seule l’annulation', async () => {
@@ -129,9 +141,7 @@ describe('OrderAdjustmentGestures', () => {
     });
 
     expect(page.querySelector('[data-propose-cancellation]')).not.toBeNull();
-    expect(page.querySelector('[data-propose-correction]')).toBeNull();
-    expect(page.querySelector('[data-propose-supplement]')).toBeNull();
-    expect(page.querySelector('[data-propose-substitution]')).toBeNull();
+    expect(page.querySelector('[data-propose-review]')).toBeNull();
   });
 
   it('rien sur un bon pointé, sur une proposition qui attend, ni sans le droit d’écrire', async () => {
@@ -152,20 +162,27 @@ describe('OrderAdjustmentGestures', () => {
   });
 
   it('chaque geste ouvre son dialogue par-dessus, avec la commande et son client', async () => {
-    const { opened, click } = await render();
+    const { opened, click } = await render({
+      order: order({
+        hasDraft: true,
+        draftGestures: ['delivered_correction', 'supplement', 'substitution'],
+      }),
+    });
 
+    await click('[data-propose-review="ord_1"]');
     await click('[data-propose-correction="ord_1"]');
     await click('[data-propose-supplement="ord_1"]');
     await click('[data-propose-substitution="ord_1"]');
 
     expect(opened.map((entry) => entry.component)).toEqual([
+      DeliveredReviewDialog,
       DeliveredCorrectionDialog,
       DeliveredSupplementDialog,
       SubstitutionDialog,
     ]);
     for (const entry of opened) {
       expect(entry.options.stack).toBe(true);
-      expect(entry.options.data).toEqual({
+      expect(entry.options.data).toMatchObject({
         orderId: 'ord_1',
         orderNumber: 'CMD-2026-0042',
         payerName: 'Café des Arts',
@@ -189,12 +206,12 @@ describe('OrderAdjustmentGestures', () => {
 
   it('seul un succès se dit', async () => {
     const abandoned = await render();
-    await abandoned.click('[data-propose-correction="ord_1"]');
+    await abandoned.click('[data-propose-review="ord_1"]');
     expect(abandoned.proposed()).toBe(0);
     TestBed.resetTestingModule();
 
     const done = await render({ done: true });
-    await done.click('[data-propose-supplement="ord_1"]');
+    await done.click('[data-propose-review="ord_1"]');
     expect(done.proposed()).toBe(1);
   });
 });

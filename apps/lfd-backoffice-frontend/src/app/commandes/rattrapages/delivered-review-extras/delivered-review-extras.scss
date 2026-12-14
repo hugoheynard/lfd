@@ -1,0 +1,13 @@
+.dre-body,
+.dre-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.dre-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-md);
+}

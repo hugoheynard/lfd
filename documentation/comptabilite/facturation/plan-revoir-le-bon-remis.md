@@ -464,6 +464,15 @@ Les lignes viennent du bon remis ; l'aperçu de `POST …/delivered-review/previ
 Le bouton lit le réglage et le droit (§ 2.3) pour dire « Appliquer la
 correction » ou « Proposer ».
 
+**La reprise des anciens brouillons** (décidée par Hugo le 2026-12-14). Une
+commande sans brouillon de revue mais avec un brouillon vivant d'un des trois
+anciens gestes — rouvert, par exemple, par le retrait d'une proposition —
+ouvre le panneau pré-rempli de sa saisie (livré corrigé, remplacements et
+leur prix, articles en plus, motif), avec un encart « Repris du brouillon
+« Livré corrigé » du 12 décembre ». Plusieurs anciens brouillons se reprennent
+ensemble. À l'application de la revue, les brouillons repris sont clos. Sans
+elle, passer d'une proposition en cours au panneau coûterait une ressaisie.
+
 **Le panneau ne se ferme jamais tout seul.** Ni un clic à côté, ni Échap, ni
 un changement de route ne le ferment : seuls « Fermer » et la validation.
 L'option de fermeture du service de panneaux fold est à lire en bâtissant ;

@@ -48,7 +48,10 @@ export interface OrderAdjustmentMenuOrder {
  * (`plan-rattrapages-dans-commandes.md`, lot R2) : les gestes de rattrapage,
  * là où l'on regarde la commande, avec la règle des gestes du pointage — le
  * droit d'écrire, une commande ni pointée ni sous une proposition vivante ;
- * les trois gestes du livré demandent en plus une commande remise. Ce que le
+ * « Revoir le bon remis » demande en plus une commande remise
+ * (`plan-revoir-le-bon-remis.md`, lot C) ; les trois anciens gestes du livré
+ * ne s'offrent plus que pour reprendre un brouillon ouvert, dans leur
+ * ancienne fenêtre (§ 2.10). Ce que le
  * menu ouvre, l'aperçu du geste peut encore le refuser : c'est lui qui a le
  * dernier mot, et son refus se lit dans le dialogue.
  *
@@ -86,6 +89,15 @@ export class OrderAdjustmentMenu {
   private readonly canWrite = this.permissions.can('b2b_accounting_adjustments:write');
   protected readonly state = signal<OrderAdjustmentStateView | null>(null);
   protected readonly loadError = signal<string | null>(null);
+  /** Les anciens gestes du livré qui ont un brouillon vivant : l'état les nomme. */
+  protected readonly oldDrafts = computed(() => {
+    const drafts = this.state()?.draftGestures ?? [];
+    return {
+      correction: drafts.includes('delivered_correction'),
+      supplement: drafts.includes('supplement'),
+      substitution: drafts.includes('substitution'),
+    };
+  });
 
   /** La règle des gestes du pointage : ni pointée, ni sous une proposition vivante. */
   protected readonly open = computed(() => {
@@ -112,6 +124,16 @@ export class OrderAdjustmentMenu {
     } catch {
       this.loadError.set('Les rattrapages de cette commande n’ont pas pu être lus.');
     }
+  }
+
+  /** Le panneau se charge au clic : il ne pèse pas sur le chargement de l'application. */
+  protected async review(): Promise<void> {
+    const { DeliveredReviewDialog } =
+      await import('../delivered-review-dialog/delivered-review-dialog');
+    await this.run<DeliveredGestureDialogData>(DeliveredReviewDialog, {
+      ...this.dialogData(),
+      draftGestures: this.state()?.draftGestures ?? [],
+    });
   }
 
   protected async cancel(): Promise<void> {

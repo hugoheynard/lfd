@@ -73,7 +73,7 @@ export class AdminDeliveredReviewController {
     @Body(new ZodBody(proposeDeliveredReviewPayloadSchema))
     payload: ProposeDeliveredReviewPayload,
   ): Promise<AdjustmentProposalOutcomeView> {
-    const { reasonCode, reason, seen, draft, ...review } = payload;
+    const { reasonCode, reason, seen, draft, takenOverDrafts, ...review } = payload;
     return this.commands.execute<ProposeDeliveredReviewCommand, ProposalOutcome>(
       new ProposeDeliveredReviewCommand(
         orderId,
@@ -84,6 +84,7 @@ export class AdminDeliveredReviewController {
         reason,
         seen,
         draft ?? null,
+        takenOverDrafts,
       ),
     );
   }

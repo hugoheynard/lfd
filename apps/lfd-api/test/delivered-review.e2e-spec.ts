@@ -12,7 +12,11 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
-import type { CreatedIdResponse, DeliveredReviewPreviewView } from "@lfd/contracts";
+import type {
+  CreatedIdResponse,
+  DeliveredReviewPreviewView,
+  OrderAdjustmentStateView,
+} from "@lfd/contracts";
 
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
@@ -281,5 +285,83 @@ describe("les refus communs", () => {
         replacements: REVIEW.replacements.map((line) => ({ ...line, originalKept: true })),
       })
       .expect(400);
+  });
+});
+
+describe("la reprise d'un ancien brouillon", () => {
+  it("🔴 une proposition retirée se reprend dans la revue, et son brouillon se clôt avec elle", async () => {
+    const { author } = await team(ctx);
+    const origin = await remittedAccountOrder(ctx, 5);
+    const draftUrl = `${BASE}/orders/${origin.id}/delivered-correction/draft`;
+    const saved = jsonBody<{ id: string; revision: number }>(
+      await author.agent
+        .put(draftUrl)
+        .send({
+          revision: 0,
+          payload: {
+            changes: [{ sku: CROISSANT, quantity: 4 }],
+            reasonCode: "shortfall_not_declared",
+          },
+        })
+        .expect(200),
+    );
+    const preview = await previewOf(author.agent, origin.id, 4);
+    if (preview.kind !== "correctable") {
+      throw new Error(`Aperçu refusé : ${preview.code}`);
+    }
+    const proposalId = jsonBody<CreatedIdResponse>(
+      await author.agent
+        .post(`${BASE}/orders/${origin.id}/delivered-correction/proposal`)
+        .set(INTENT_KEY, freshIntent())
+        .send({
+          departing: [{ sku: CROISSANT, quantity: 4 }],
+          reasonCode: "shortfall_not_declared",
+          reason: "",
+          seen: preview.seen,
+          draft: { id: saved.id, revision: saved.revision },
+        })
+        .expect(201),
+    ).id;
+    await author.agent
+      .post(`${BASE}/proposals/${proposalId}/withdrawal`)
+      .set(INTENT_KEY, freshIntent())
+      .expect(204);
+    // L'état de la commande nomme le brouillon vivant, en une lecture : le menu n'en fait pas d'autre.
+    const state = jsonBody<OrderAdjustmentStateView>(
+      await author.agent.get(`${BASE}/orders/${origin.id}/adjustment-state`).expect(200),
+    );
+    expect(state.draftGestures).toEqual(["delivered_correction"]);
+    const reopened = jsonBody<{ draft: { id: string; revision: number } | null }>(
+      await author.agent.get(draftUrl).expect(200),
+    ).draft;
+    expect(reopened?.id).toBe(saved.id);
+
+    const review = { corrections: [{ sku: CROISSANT, delivered: 4 }] };
+    const reviewPreview = await reviewPreviewOf(author.agent, origin.id, review);
+    if (reviewPreview.kind !== "possible") {
+      throw new Error(`Aperçu refusé : ${reviewPreview.code}`);
+    }
+    const send = (revision: number) =>
+      author.agent
+        .post(`${BASE}/orders/${origin.id}/delivered-review/proposal`)
+        .set(INTENT_KEY, freshIntent())
+        .send({
+          ...review,
+          reasonCode: "shortfall_not_declared",
+          reason: "",
+          seen: reviewPreview.seen,
+          takenOverDrafts: [{ id: saved.id, revision }],
+        });
+    // Une révision dépassée : la saisie d'un collègue n'est pas close sans être vue.
+    await send((reopened?.revision ?? 0) + 1).expect(409);
+    await send(reopened?.revision ?? 0).expect(201);
+
+    expect(
+      jsonBody<{ draft: unknown }>(await author.agent.get(draftUrl).expect(200)).draft,
+    ).toBeNull();
+    const after = jsonBody<OrderAdjustmentStateView>(
+      await author.agent.get(`${BASE}/orders/${origin.id}/adjustment-state`).expect(200),
+    );
+    expect(after.draftGestures).not.toContain("delivered_correction");
   });
 });

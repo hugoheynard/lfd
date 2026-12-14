@@ -1,0 +1,6 @@
+.drd-body,
+.drd-reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}

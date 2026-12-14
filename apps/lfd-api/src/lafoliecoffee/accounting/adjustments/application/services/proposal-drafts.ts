@@ -47,6 +47,29 @@ export class ProposalDrafts {
   }
 
   /**
+   * Les brouillons des anciens gestes repris par « Revoir le bon remis » se
+   * closent avec sa proposition, chacun sur la révision lue. Un brouillon
+   * d'une autre commande est refusé comme introuvable.
+   *
+   * @throws {DraftNotOpenError} introuvable, d'une autre commande, ou plus ouvert.
+   * @throws {DraftOfAnotherGestureError} un brouillon que la revue ne reprend pas.
+   * @throws {DraftChangedConcurrentlyError} un collègue l'a modifié depuis la reprise.
+   */
+  async closeTakenOver(
+    references: readonly DraftReference[],
+    by: { readonly orderId: string; readonly staffId: string; readonly at: Date },
+  ): Promise<void> {
+    for (const reference of references) {
+      const draft = await this.drafts.lockAndLoad(reference.id);
+      if (draft === null || draft.orderId !== by.orderId) {
+        throw new DraftNotOpenError();
+      }
+      draft.takeOver(reference.revision, by.staffId, by.at);
+      await this.drafts.save(draft);
+    }
+  }
+
+  /**
    * La proposition est refusée, retirée, ou son geste refusé à la validation :
    * son brouillon redevient ouvert.
    * Si un autre brouillon a été ouvert sur la commande pendant qu'elle

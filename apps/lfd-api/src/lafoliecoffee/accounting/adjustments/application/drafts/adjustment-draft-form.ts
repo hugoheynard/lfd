@@ -1,11 +1,10 @@
 import type {
   DeliveredCorrectionDraftPayload,
+  DeliveredReviewDraftPayload,
   SubstitutionDraftPayload,
   SupplementDraftPayload,
 } from "@lfd/backoffice-contracts";
 import type { z } from "zod";
-
-import type { DeliveredReviewDraftPayload } from "./delivered-review-draft.schema.js";
 
 import type { AdjustmentDraftGesture } from "../../domain/entities/adjustment-draft.js";
 import type { GestureDocument, GestureValue } from "../../domain/entities/adjustment-proposal.js";

@@ -1,10 +1,11 @@
-import type { GestureDocument } from "../../domain/entities/adjustment-proposal.js";
-import { AdjustmentDraftForm, compactDocument } from "./adjustment-draft-form.js";
 import {
   deliveredReviewDraftPayloadSchema,
   type DeliveredReviewDraftPayload,
   type DeliveredReviewDraftReasonPayload,
-} from "./delivered-review-draft.schema.js";
+} from "@lfd/backoffice-contracts";
+
+import type { GestureDocument } from "../../domain/entities/adjustment-proposal.js";
+import { AdjustmentDraftForm, compactDocument } from "./adjustment-draft-form.js";
 
 /**
  * **Le brouillon de « Revoir le bon remis »** (`plan-revoir-le-bon-remis.md`,
@@ -46,6 +47,14 @@ export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_rev
       replacementPricing: payload.replacementPricing,
       reasonCode: payload.reasonCode,
       reason: payload.reason,
+      takenOver: payload.takenOver?.map((draft) =>
+        compactDocument({
+          id: draft.id,
+          revision: draft.revision,
+          gesture: draft.gesture,
+          updatedAt: draft.updatedAt,
+        }),
+      ),
     });
   }
 }

@@ -1,0 +1,69 @@
+<div class="drr-body" [attr.data-review-replacement]="article().sku">
+  <span class="drr-title">Remplacé par</span>
+  <div class="drr-pair">
+    @if (catalog() === 'failed') {
+      <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
+      <fold-input
+        label="Référence du remplaçant"
+        required
+        hint="Le catalogue n’a pas pu être lu : tapez le SKU de l’article parti à la place."
+        [disabled]="disabled()"
+        [value]="replacement().replacementSku"
+        (valueChange)="type($event)"
+        data-review-replacement-sku
+      />
+    } @else {
+      <fold-combobox
+        label="Article parti à la place"
+        required
+        placeholder="Chercher un produit : nom ou référence"
+        emptyText="Aucun produit ne correspond."
+        loadingText="Chargement du catalogue…"
+        [disabled]="disabled()"
+        [loading]="catalog() === null"
+        [options]="options()"
+        [value]="replacement().replacementSku === '' ? null : replacement().replacementSku"
+        (selectionChange)="choose($event)"
+        data-review-replacement-search
+      />
+    }
+    <fold-listbox
+      label="Unité du remplaçant"
+      required
+      [disabled]="disabled()"
+      [options]="unitOptions"
+      [value]="replacement().replacementUnit"
+      (selectionChange)="unit($event)"
+      data-review-replacement-unit
+    />
+  </div>
+  <div class="drr-pair">
+    <fold-number-input
+      integer
+      required
+      [label]="replacementLabel()"
+      [min]="1"
+      [disabled]="disabled()"
+      [value]="replacement().replacementQuantity"
+      (valueChange)="quantity($event)"
+      data-review-replacement-quantity
+    />
+    <fold-number-input
+      integer
+      required
+      [label]="replacedLabel()"
+      hint="Ce que la ligne perd sur le bon."
+      [min]="1"
+      [max]="replacedMax()"
+      [disabled]="disabled()"
+      [value]="replacement().replacedQuantity"
+      (valueChange)="replacedQuantityChange.emit($event)"
+      data-review-replaced-quantity
+    />
+  </div>
+  <app-review-reason
+    [reason]="replacement().reason"
+    [disabled]="disabled()"
+    (reasonChange)="reason($event)"
+  />
+</div>

@@ -6,6 +6,7 @@
   "packages/contracts/backoffice/src/account-bank-export.ts": "backoffice",
   "packages/contracts/backoffice/src/accounting-adjustment-flow-rate.ts": "backoffice",
   "packages/contracts/backoffice/src/accounting-delivered-correction-draft.ts": "backoffice",
+  "packages/contracts/backoffice/src/accounting-delivered-review-draft.ts": "backoffice",
   "packages/contracts/backoffice/src/accounting-delivered-supplement-draft.ts": "backoffice",
   "packages/contracts/backoffice/src/accounting-in-house-pointage.ts": "backoffice",
   "packages/contracts/backoffice/src/accounting-pointage.ts": "backoffice",

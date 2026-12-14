@@ -5,7 +5,7 @@ import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
-import { DeliveredCorrectionDialog } from '../../../commandes/rattrapages/delivered-correction-dialog/delivered-correction-dialog';
+import { DeliveredReviewDialog } from '../../../commandes/rattrapages/delivered-review-dialog/delivered-review-dialog';
 import { OfferedOrdersSection } from './offered-orders-section';
 
 /**
@@ -86,16 +86,19 @@ describe('OfferedOrdersSection', () => {
     expect(page.textContent).toContain('Sous-compte Le Kiosque');
   });
 
-  it('les trois gestes du livré, jamais l’annulation ; un succès se dit', async () => {
+  it('« Revoir le bon remis », jamais l’annulation ; un succès se dit', async () => {
     const { page, opened, fixture, proposed } = await render([offered()], true);
 
     expect(page.querySelector('[data-propose-cancellation]')).toBeNull();
-    expect(page.querySelector('[data-propose-supplement="off_1"]')).not.toBeNull();
-    expect(page.querySelector('[data-propose-substitution="off_1"]')).not.toBeNull();
-    page.querySelector<HTMLButtonElement>('[data-propose-correction="off_1"]')?.click();
+    expect(page.querySelector('[data-propose-correction]')).toBeNull();
+    page.querySelector<HTMLButtonElement>('[data-propose-review="off_1"]')?.click();
+    // Le panneau se charge à la demande : attendre son import.
+    for (let tries = 0; tries < 80 && opened.length === 0; tries += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
     await fixture.whenStable();
 
-    expect(opened).toEqual([DeliveredCorrectionDialog]);
+    expect(opened).toEqual([DeliveredReviewDialog]);
     expect(proposed()).toBe(1);
   });
 

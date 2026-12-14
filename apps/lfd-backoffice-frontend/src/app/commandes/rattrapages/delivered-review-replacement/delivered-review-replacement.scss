@@ -1,0 +1,17 @@
+.drr-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  padding-inline-start: var(--fold-space-xl);
+  border-inline-start: 2px solid var(--fold-color-border);
+}
+
+.drr-title {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drr-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}

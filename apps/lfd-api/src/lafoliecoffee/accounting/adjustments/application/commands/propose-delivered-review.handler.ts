@@ -94,6 +94,8 @@ export class ProposeDeliveredReviewHandler implements ICommandHandler<
           command.seen,
           // Sans brouillon, l'empreinte d'avant lui : une intention scellée se rejoue.
           ...(command.draft === null ? [] : [command.draft]),
+          // Sans reprise, l'empreinte d'avant elle.
+          ...(command.takenOverDrafts.length === 0 ? [] : [command.takenOverDrafts]),
         ),
       },
       SEALED_PROPOSAL_REPLAY,
@@ -147,6 +149,11 @@ export class ProposeDeliveredReviewHandler implements ICommandHandler<
           at: proposedAt,
         });
       }
+      await this.drafts.closeTakenOver(command.takenOverDrafts, {
+        orderId: command.orderId,
+        staffId: command.staffUserId,
+        at: proposedAt,
+      });
       await this.events.publishTraced(new ProposalProposedEvent(proposal));
       if (!applies) {
         this.bell.ringAfterCommit(proposal, proposedAt);

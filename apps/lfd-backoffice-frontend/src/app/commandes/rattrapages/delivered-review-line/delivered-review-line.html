@@ -1,0 +1,65 @@
+<div class="drl-body" [attr.data-review-line]="article().sku">
+  <div class="drl-main">
+    <span class="drl-name">{{ article().productName }}</span>
+    <span>Commandé : {{ orderedLabel() }}</span>
+    <fold-number-input
+      integer
+      size="sm"
+      spinner="plusminus"
+      controls="outside"
+      [label]="deliveredLabel()"
+      [min]="0"
+      [max]="deliveredMax()"
+      [disabled]="disabled()"
+      [value]="row().delivered"
+      (valueChange)="setDelivered($event)"
+      data-review-delivered
+    />
+    <span data-review-gap>Écart : {{ gap() }}</span>
+    @if (row().replacement === null) {
+      <button
+        foldButton
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        type="button"
+        [disabled]="disabled()"
+        data-review-replace
+        (click)="replace()"
+      >
+        Remplacer
+      </button>
+    } @else {
+      <button
+        foldButton
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        type="button"
+        [disabled]="disabled()"
+        data-review-cancel-replacement
+        (click)="cancelReplacement()"
+      >
+        Annuler
+      </button>
+    }
+  </div>
+  @if (corrected()) {
+    <app-review-reason
+      [reason]="row().reason"
+      [disabled]="disabled()"
+      (reasonChange)="setReason($event)"
+    />
+  }
+  @if (row().replacement; as replacement) {
+    <app-delivered-review-replacement
+      [article]="article()"
+      [replacement]="replacement"
+      [replacedMax]="replacedMax()"
+      [catalog]="catalog()"
+      [disabled]="disabled()"
+      (replacementChange)="setReplacement($event)"
+      (replacedQuantityChange)="setReplaced($event)"
+    />
+  }
+</div>

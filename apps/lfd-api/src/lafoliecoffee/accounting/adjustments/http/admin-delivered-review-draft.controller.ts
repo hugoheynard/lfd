@@ -15,7 +15,7 @@ import {
   type DeliveredReviewDraftResponse,
   type DeliveredReviewDraftSavedView,
   type SaveDeliveredReviewDraftPayload,
-} from "../application/drafts/delivered-review-draft.schema.js";
+} from "@lfd/backoffice-contracts";
 import { GetAdjustmentDraftQuery } from "../application/queries/get-adjustment-draft.query.js";
 
 /** Le geste de ce brouillon, au CHECK de la table. */

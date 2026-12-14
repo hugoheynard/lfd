@@ -93,6 +93,9 @@ export const deliveredReviewExtraSchema = z.strictObject({
 });
 export type DeliveredReviewExtraPayload = z.infer<typeof deliveredReviewExtraSchema>;
 
+/** Les trois anciens gestes du livré, un brouillon ouvert au plus chacun. */
+export const DELIVERED_REVIEW_TAKEN_OVER_MAX = 3;
+
 /** Au-delà, la saisie n'est plus une revue d'un bon : une borne du `jsonb` rangé. */
 export const DELIVERED_REVIEW_LINES_MAX = 50;
 
@@ -181,6 +184,15 @@ export const proposeDeliveredReviewPayloadSchema = deliveredReviewInputSchema.ex
   reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
   seen: deliveredReviewSeenSchema,
   draft: proposalDraftReferenceSchema.optional(),
+  /**
+   * Les brouillons des anciens gestes du livré que la revue a repris, chacun
+   * à la révision lue : ils se closent avec la proposition. Un collègue qui
+   * en a modifié un depuis fait refuser (409).
+   */
+  takenOverDrafts: z
+    .array(proposalDraftReferenceSchema)
+    .max(DELIVERED_REVIEW_TAKEN_OVER_MAX)
+    .default([]),
 });
 export type ProposeDeliveredReviewPayload = z.infer<typeof proposeDeliveredReviewPayloadSchema>;
 

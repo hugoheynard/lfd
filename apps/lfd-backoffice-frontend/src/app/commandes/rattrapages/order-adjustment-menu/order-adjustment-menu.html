@@ -43,15 +43,24 @@
         Rattrapage
       </button>
       @if (handedOver()) {
-        <fold-dropdown-item data-propose-correction (selected)="correct()">
-          Corriger le livré
+        <fold-dropdown-item data-propose-review (selected)="review()">
+          Revoir le bon remis
         </fold-dropdown-item>
-        <fold-dropdown-item data-propose-supplement (selected)="supplement()">
-          Des articles en plus
-        </fold-dropdown-item>
-        <fold-dropdown-item data-propose-substitution (selected)="substitute()">
-          Un article remplacé
-        </fold-dropdown-item>
+        @if (oldDrafts().correction) {
+          <fold-dropdown-item data-propose-correction (selected)="correct()">
+            Reprendre : corriger le livré
+          </fold-dropdown-item>
+        }
+        @if (oldDrafts().supplement) {
+          <fold-dropdown-item data-propose-supplement (selected)="supplement()">
+            Reprendre : des articles en plus
+          </fold-dropdown-item>
+        }
+        @if (oldDrafts().substitution) {
+          <fold-dropdown-item data-propose-substitution (selected)="substitute()">
+            Reprendre : un article remplacé
+          </fold-dropdown-item>
+        }
       }
       <fold-dropdown-item data-propose-cancellation (selected)="cancel()">
         Constater l’annulation

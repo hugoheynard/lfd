@@ -22,6 +22,8 @@ import {
   pendingProposal,
   proposalScene,
 } from "../../__tests__/proposal-doubles.js";
+import { LiveDrafts } from "../../services/live-drafts.js";
+import { ListedEngagements, MemoryDrafts, openDraftState } from "../../__tests__/draft-doubles.js";
 import { GetOrderAdjustmentStateHandler } from "../get-order-adjustment-state.handler.js";
 import { GetOrderAdjustmentStateQuery } from "../get-order-adjustment-state.query.js";
 
@@ -97,6 +99,7 @@ class NoWithoutMoney extends WithoutMoneyRegimesReader {
 function harness(received: ReadonlyMap<string, string | null>, pointed: readonly string[] = []) {
   const scene = proposalScene();
   const reader = new PagedProposals(scene.proposals);
+  const drafts = new MemoryDrafts();
   const handler = new GetOrderAdjustmentStateHandler(
     new KnownReceivedOn(received),
     new KnownPointages(pointed),
@@ -105,10 +108,11 @@ function harness(received: ReadonlyMap<string, string | null>, pointed: readonly
     new NoAuthors(),
     new OnePayer(),
     new NoWithoutMoney(),
+    new LiveDrafts(drafts.reader, new ListedEngagements()),
   );
   const state = (orderId: string) =>
     handler.execute(new GetOrderAdjustmentStateQuery(orderId, APPROVER));
-  return { ...scene, reader, state };
+  return { ...scene, reader, drafts, state };
 }
 
 describe("GetOrderAdjustmentStateHandler — l'état des rattrapages d'une commande", () => {
@@ -120,7 +124,20 @@ describe("GetOrderAdjustmentStateHandler — l'état des rattrapages d'une comma
       receivedOn: "2026-03-03",
       pointed: false,
       pendingProposal: null,
+      draftGestures: [],
     });
+  });
+
+  it("nomme les gestes de ses brouillons vivants, dans l'ordre des gestes", async () => {
+    const h = harness(new Map([["ord_1", "2026-03-03"]]));
+    h.drafts.put({ ...openDraftState("substitution"), id: "d_1" });
+    h.drafts.put({ ...openDraftState("delivered_correction"), id: "d_2" });
+    h.drafts.put({ ...openDraftState("supplement", 2, "ord_2"), id: "d_3" });
+
+    expect((await h.state("ord_1")).draftGestures).toEqual([
+      "delivered_correction",
+      "substitution",
+    ]);
   });
 
   it("jamais remise : `receivedOn` nul, les gestes du livré resteront fermés", async () => {

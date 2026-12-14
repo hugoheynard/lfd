@@ -6,6 +6,7 @@ import {
   adjustmentDraftSkuSchema,
   DELIVERED_REVIEW_LINES_MAX,
   DELIVERED_REVIEW_REASON_CODES,
+  DELIVERED_REVIEW_TAKEN_OVER_MAX,
   orderSaleUnitSchema,
   SUBSTITUTION_PRICINGS,
   type AdjustmentDraftResponse,
@@ -22,9 +23,6 @@ import {
  * n'est mal formé : seul l'aperçu juge la saisie.
  *
  * Réponses : celles de tous les brouillons (`accounting-adjustment-draft.ts`).
- * Rangé avec sa route tant qu'aucun front ne l'importe (porte
- * `contracts-audiences`) : le panneau du lot C le fera remonter au paquet du
- * back-office.
  * Lire, enregistrer et abandonner : `b2b_accounting_adjustments:write`.
  */
 
@@ -62,6 +60,26 @@ export const deliveredReviewDraftExtraSchema = z.strictObject({
   reason: deliveredReviewDraftReasonSchema.optional(),
 });
 
+/** Les anciens gestes du livré dont la revue reprend le brouillon. */
+export const TAKEN_OVER_DRAFT_GESTURES = [
+  "delivered_correction",
+  "supplement",
+  "substitution",
+] as const;
+
+/**
+ * Un brouillon d'un ancien geste repris par la revue : sa référence, à la
+ * révision lue — clos quand la revue est proposée —, son geste et l'heure de
+ * sa dernière saisie, que le panneau rouvert redit.
+ */
+export const deliveredReviewTakenOverSchema = z.strictObject({
+  id: z.string().min(1),
+  revision: adjustmentDraftRevisionSchema,
+  gesture: z.enum(TAKEN_OVER_DRAFT_GESTURES),
+  updatedAt: z.string().min(1),
+});
+export type DeliveredReviewTakenOverPayload = z.infer<typeof deliveredReviewTakenOverSchema>;
+
 /** **Le schéma SOUPLE du brouillon** : il range la saisie, il ne la juge pas. */
 export const deliveredReviewDraftPayloadSchema = z.strictObject({
   corrections: z
@@ -76,6 +94,10 @@ export const deliveredReviewDraftPayloadSchema = z.strictObject({
   replacementPricing: z.enum(SUBSTITUTION_PRICINGS).optional(),
   reasonCode: z.enum(DELIVERED_REVIEW_REASON_CODES).optional(),
   reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).optional(),
+  takenOver: z
+    .array(deliveredReviewTakenOverSchema)
+    .max(DELIVERED_REVIEW_TAKEN_OVER_MAX)
+    .optional(),
 });
 export type DeliveredReviewDraftPayload = z.infer<typeof deliveredReviewDraftPayloadSchema>;
 export type DeliveredReviewDraftReasonPayload = z.infer<typeof deliveredReviewDraftReasonSchema>;

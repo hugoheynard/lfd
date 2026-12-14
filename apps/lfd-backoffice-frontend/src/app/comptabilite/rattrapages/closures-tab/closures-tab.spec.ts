@@ -461,7 +461,7 @@ describe('ClosuresTab', () => {
     expect(page.textContent).toContain('Aucune clôture à venir');
   });
 
-  it('une offerte s’affiche sous la clôture, marquée, hors des comptes, avec ses trois gestes', async () => {
+  it('une offerte s’affiche sous la clôture, marquée, hors des comptes, avec « Revoir le bon remis »', async () => {
     const { page } = await render({
       views: [viewOf([upcoming({ offered: [offeredOf('off_1', 'Hôtel du Lac')] })])],
       permissions: ['b2b_accounting_adjustments:read', 'b2b_accounting_adjustments:write'],
@@ -470,7 +470,7 @@ describe('ClosuresTab', () => {
     const section = page.querySelector('[data-offered-orders]');
     expect(section?.textContent).toContain('Hôtel du Lac');
     expect(page.querySelector('[data-offered-order="off_1"]')?.textContent).toContain('Offerte');
-    expect(page.querySelector('[data-propose-correction="off_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-review="off_1"]')).not.toBeNull();
     expect(page.querySelector('[data-propose-cancellation="off_1"]')).toBeNull();
     expect(page.querySelector('[data-point-order="off_1"]')).toBeNull();
     expect(page.querySelector('[data-closure-countdown]')?.textContent).toContain('9 bons');

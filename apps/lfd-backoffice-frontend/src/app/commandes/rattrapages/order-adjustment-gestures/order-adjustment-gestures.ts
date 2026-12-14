@@ -31,9 +31,10 @@ import { SubstitutionDialog } from '../substitution-dialog/substitution-dialog';
  * **Les rattrapages d'un bon, depuis son client dans sa clôture** (plan
  * `le-pointage-et-les-rattrapages.md`) : « Constater
  * l'annulation » sur un bon pas pointé qu'aucune proposition n'attend ; et,
- * sur un bon remis (sa date de réception est posée), « Corriger le livré »,
- * « Des articles en plus » et « Un article remplacé ». Chacun ouvre son dialogue
- * par-dessus le panneau.
+ * sur un bon remis (sa date de réception est posée), « Revoir le bon remis »
+ * (`plan-revoir-le-bon-remis.md`, lot C). Les trois anciens gestes du livré ne
+ * s'offrent plus que pour reprendre leur brouillon ouvert, dans leur ancienne
+ * fenêtre (§ 2.10). Chacun ouvre son dialogue par-dessus le panneau.
  *
  * Tous demandent `b2b_accounting_adjustments:write`. Une proposition faite,
  * le bon porte l'écart « un rattrapage proposé attend sa validation » :
@@ -78,6 +79,15 @@ export class OrderAdjustmentGestures {
   protected readonly cancellable = computed(() => this.open() && !this.deliveredOnly());
   /** Remis : la commande a sa date de réception, posée à sa première remise. */
   protected readonly handedOver = computed(() => this.open() && this.order().receivedOn !== null);
+  /** Un brouillon ouvert d'un ancien geste : il se reprend dans son ancienne fenêtre. */
+  protected readonly oldDrafts = computed(() => {
+    const drafts = this.order().draftGestures;
+    return {
+      correction: drafts.includes('delivered_correction'),
+      supplement: drafts.includes('supplement'),
+      substitution: drafts.includes('substitution'),
+    };
+  });
 
   /** « Constater l'annulation », avec les autres bons du client pour la commande gardée. */
   protected async cancel(): Promise<void> {
@@ -90,6 +100,16 @@ export class OrderAdjustmentGestures {
       orderNumber: order.orderNumber,
       payerName: this.payerName(),
       keptChoices: this.siblings().filter((choice) => choice.orderId !== order.orderId),
+    });
+  }
+
+  /** Le panneau se charge au clic : il ne pèse pas sur le chargement de l'application. */
+  protected async review(): Promise<void> {
+    const { DeliveredReviewDialog } =
+      await import('../delivered-review-dialog/delivered-review-dialog');
+    await this.run<DeliveredGestureDialogData>(DeliveredReviewDialog, {
+      ...this.dialogData(),
+      draftGestures: this.order().draftGestures,
     });
   }
 

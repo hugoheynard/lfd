@@ -17,33 +17,51 @@
     intent="neutral"
     type="button"
     [disabled]="disabled()"
-    [attr.data-propose-correction]="order().orderId"
-    (click)="correct()"
+    [attr.data-propose-review]="order().orderId"
+    (click)="review()"
   >
-    Corriger le livré
+    Revoir le bon remis
   </button>
-  <button
-    foldButton
-    size="sm"
-    emphasis="outline"
-    intent="neutral"
-    type="button"
-    [disabled]="disabled()"
-    [attr.data-propose-supplement]="order().orderId"
-    (click)="supplement()"
-  >
-    Des articles en plus
-  </button>
-  <button
-    foldButton
-    size="sm"
-    emphasis="outline"
-    intent="neutral"
-    type="button"
-    [disabled]="disabled()"
-    [attr.data-propose-substitution]="order().orderId"
-    (click)="substitute()"
-  >
-    Un article remplacé
-  </button>
+  @if (oldDrafts().correction) {
+    <button
+      foldButton
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      type="button"
+      [disabled]="disabled()"
+      [attr.data-propose-correction]="order().orderId"
+      (click)="correct()"
+    >
+      Reprendre : corriger le livré
+    </button>
+  }
+  @if (oldDrafts().supplement) {
+    <button
+      foldButton
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      type="button"
+      [disabled]="disabled()"
+      [attr.data-propose-supplement]="order().orderId"
+      (click)="supplement()"
+    >
+      Reprendre : des articles en plus
+    </button>
+  }
+  @if (oldDrafts().substitution) {
+    <button
+      foldButton
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      type="button"
+      [disabled]="disabled()"
+      [attr.data-propose-substitution]="order().orderId"
+      (click)="substitute()"
+    >
+      Reprendre : un article remplacé
+    </button>
+  }
 }

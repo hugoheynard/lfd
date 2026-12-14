@@ -55,6 +55,13 @@ export interface AdjustmentDraftOpening {
 /** La première révision d'un brouillon. */
 const FIRST_REVISION = 1;
 
+/** Les anciens gestes du livré dont « Revoir le bon remis » reprend le brouillon. */
+export const TAKEN_OVER_GESTURES: readonly AdjustmentDraftGesture[] = [
+  "delivered_correction",
+  "supplement",
+  "substitution",
+];
+
 /**
  * **Le brouillon d'un rattrapage** (`le-pointage-et-les-rattrapages.md`) :
  * la saisie en cours d'un geste, partagée par l'équipe, en concurrence
@@ -208,6 +215,33 @@ export class AdjustmentDraft {
   abandon(staffId: string, at: Date): void {
     if (this.current.status === "abandoned") {
       return;
+    }
+    this.current = {
+      ...this.current,
+      status: "abandoned",
+      proposalId: null,
+      updatedByStaffId: staffId,
+      updatedAt: at,
+    };
+  }
+
+  /**
+   * **Repris par « Revoir le bon remis »** : la saisie d'un des trois anciens
+   * gestes du livré est passée dans la revue, qui vient d'être proposée. Le
+   * brouillon se clôt, sur la révision lue — une saisie faite depuis par un
+   * collègue n'est pas close sans avoir été vue.
+   *
+   * @throws {DraftOfAnotherGestureError} le brouillon n'est pas d'un geste que la revue reprend.
+   * @throws {DraftNotOpenError} le brouillon n'est plus ouvert.
+   * @throws {DraftChangedConcurrentlyError} la révision lue n'est plus la dernière.
+   */
+  takeOver(readRevision: number, staffId: string, at: Date): void {
+    if (!TAKEN_OVER_GESTURES.includes(this.current.gesture)) {
+      throw new DraftOfAnotherGestureError();
+    }
+    this.assertOpen();
+    if (readRevision !== this.current.revision) {
+      throw new DraftChangedConcurrentlyError();
     }
     this.current = {
       ...this.current,

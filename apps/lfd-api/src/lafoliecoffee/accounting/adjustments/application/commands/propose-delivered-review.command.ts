@@ -30,5 +30,7 @@ export class ProposeDeliveredReviewCommand {
     readonly seen: DeliveredReviewSeenView,
     /** Le brouillon d'où vient la saisie, et la révision lue ; `null` : sans brouillon. */
     readonly draft: DraftReference | null = null,
+    /** Les brouillons des anciens gestes repris par la revue : clos avec la proposition. */
+    readonly takenOverDrafts: readonly DraftReference[] = [],
   ) {}
 }

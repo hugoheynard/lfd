@@ -6,6 +6,7 @@ import type {
   WithoutMoneyRegime,
 } from "./accounting-delivered-correction.js";
 import type { DeliveredSupplementActView } from "./accounting-delivered-supplement.js";
+import type { AdjustmentDraftGesture } from "./accounting-adjustment-draft.js";
 import type { DeliveredReviewActView } from "./accounting-delivered-review.js";
 import type { SubstitutionActView } from "./accounting-substitution.js";
 import {
@@ -325,4 +326,10 @@ export interface OrderAdjustmentStateView {
   readonly pointed: boolean;
   /** La proposition qui attend sa validation, ou s'exécute ; elle ferme les gestes. */
   readonly pendingProposal: AdjustmentProposalView | null;
+  /**
+   * Les gestes qui ont un brouillon vivant sur la commande, dans l'ordre des
+   * gestes : le menu y lit les anciens brouillons à reprendre, le panneau
+   * « Revoir le bon remis » ceux qu'il fusionne. Vide sans brouillon.
+   */
+  readonly draftGestures: readonly AdjustmentDraftGesture[];
 }

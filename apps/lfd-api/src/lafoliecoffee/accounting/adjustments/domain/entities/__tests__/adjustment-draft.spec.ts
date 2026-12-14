@@ -169,3 +169,31 @@ describe("AdjustmentDraft.noteChangedSince", () => {
     expect(draft.noteChangedSince(null)).toBe(true);
   });
 });
+
+describe("AdjustmentDraft.takeOver", () => {
+  it("🔴 repris par la revue sur la dernière révision : clos, et dit qui", () => {
+    const draft = stored(2);
+    draft.takeOver(2, "fiche-b", T1);
+    expect(draft.toSnapshot()).toMatchObject({
+      status: "abandoned",
+      proposalId: null,
+      updatedByStaffId: "fiche-b",
+      updatedAt: T1,
+    });
+  });
+
+  it("🔴 une révision dépassée refuse : la saisie d'un collègue n'est pas close sans être vue", () => {
+    expect(() => stored(3).takeOver(2, "fiche-b", T1)).toThrow(DraftChangedConcurrentlyError);
+  });
+
+  it("refuse un brouillon plus ouvert, et un brouillon de la revue elle-même", () => {
+    const closed = stored(1);
+    closed.abandon("fiche-a", T1);
+    expect(() => closed.takeOver(1, "fiche-b", T1)).toThrow(DraftNotOpenError);
+    const review = AdjustmentDraft.rehydrate({
+      ...opened().toSnapshot(),
+      gesture: "delivered_review",
+    });
+    expect(() => review.takeOver(1, "fiche-b", T1)).toThrow(DraftOfAnotherGestureError);
+  });
+});
