@@ -1,0 +1,15 @@
+:host,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.lead {
+  margin: 0;
+}
+
+.gaps {
+  padding-inline-start: var(--fold-space-lg);
+  margin: 0;
+}

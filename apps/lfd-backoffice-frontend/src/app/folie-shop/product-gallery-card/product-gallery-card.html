@@ -1,0 +1,66 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      [title]="colourId() === null ? 'Galerie générale' : 'Galerie « ' + name() + ' »'"
+      [subtitle]="
+        colourId() === null
+          ? 'Ambiance et détails communs, montrés après la galerie de la couleur choisie.'
+          : 'La première image sert de vignette pour cette couleur dans les listes.'
+      "
+    >
+      @if (editable()) {
+        <button
+          foldButton
+          titleAction
+          emphasis="soft"
+          icon="plus"
+          [disabled]="busy()"
+          (click)="add()"
+          data-gallery-add
+        >
+          Ajouter une image
+        </button>
+      }
+    </fold-element-title>
+
+    @if (images().length === 0) {
+      <p class="hint">Aucune image.</p>
+    } @else {
+      <ol
+        class="images"
+        cdkDropList
+        cdkDropListOrientation="mixed"
+        [cdkDropListDisabled]="!editable() || busy()"
+        (cdkDropListDropped)="dropped($event)"
+        [attr.aria-label]="'Les images de la galerie, dans l’ordre'"
+      >
+        @for (url of images(); track url; let index = $index) {
+          <li class="item" cdkDrag [cdkDragStartDelay]="dragDelay" data-gallery-image>
+            <img class="thumb" [src]="url" alt="" loading="lazy" />
+            <div class="bar">
+              <span class="rank">{{ index + 1 }}</span>
+              @if (editable()) {
+                <app-reorder-handle
+                  cdkDragHandle
+                  [itemName]="imageName(index)"
+                  (step)="move(index, $event)"
+                />
+                <fold-button-icon
+                  icon="bin"
+                  size="sm"
+                  [tooltip]="'Retirer l’' + imageName(index)"
+                  [disabled]="busy()"
+                  (click)="remove(index)"
+                />
+              }
+            </div>
+            <div class="placeholder" *cdkDragPlaceholder></div>
+          </li>
+        }
+      </ol>
+    }
+
+    <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+  </div>
+</fold-card>

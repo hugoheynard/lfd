@@ -70,9 +70,10 @@
   }
 
   <div class="content">
-    @if (treeFailed()) {
+    @if (vocabulariesFailed()) {
       <fold-callout variant="alert">
-        Les catégories n’ont pas pu être lues : le filtre et la colonne « Catégorie » sont vides.
+        Les catégories, grilles et couleurs n’ont pas pu être lues : le filtre et le formulaire de
+        création sont vides. « Réessayer » les relit.
       </fold-callout>
     }
 

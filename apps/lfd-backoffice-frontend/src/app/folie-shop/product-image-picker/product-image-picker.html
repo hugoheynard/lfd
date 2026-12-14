@@ -1,0 +1,12 @@
+<fold-panel-header
+  title="Choisir dans la médiathèque"
+  [subtitle]="
+    'Pour la galerie « ' +
+    data().galleryName +
+    ' ». Le texte alternatif est celui de la médiathèque.'
+  "
+/>
+
+<fold-panel-body>
+  <app-library-choice currentUrl="" (picked)="pick($event)" />
+</fold-panel-body>

@@ -2,11 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 import type {
   DraftFolieShopProductPayload,
-  FolieShopCategoryNode,
-  FolieShopColourView,
   FolieShopProductStatus,
   FolieShopProductSummaryView,
-  FolieShopSizeChartView,
+  FolieShopVocabulariesView,
 } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
@@ -30,12 +28,10 @@ import {
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { GestureIntents } from '../../shared/gesture-intents';
-import { CategoriesService } from '../data/categories.service';
-import { flattenTree, parentOptions } from '../data/category-tree';
-import { ColoursService } from '../data/colours.service';
+import { parentOptions } from '../data/category-tree';
 import { formatLabelsOf, PRODUCT_STATUS_TABS } from '../data/product-status';
 import { ProductsService } from '../data/products.service';
-import { SizeChartsService } from '../data/size-charts.service';
+import { VocabulariesService } from '../data/vocabularies.service';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -48,10 +44,11 @@ const DRAFT_SUBJECT = 'draft-product';
  * brouillon avec ses axes (grille, couleurs, formats) — sans axe, il naît avec
  * sa déclinaison unique — et mène à sa fiche.
  *
- * À l'ouverture : **2 appels** — les produits de l'onglet, et l'arbre des
- * catégories en service (le filtre et le nom de la colonne). Changer d'onglet
- * ou de catégorie relit les produits seuls. Les grilles et les couleurs ne se
- * lisent qu'à l'ouverture du formulaire de création (2 appels, une fois).
+ * À l'ouverture : **2 appels** (`plan-catalogue.md`, § 8.0) — les produits de
+ * l'onglet, qui portent le nom de leur catégorie, et les vocabulaires (l'arbre
+ * du filtre, les grilles et les couleurs du formulaire de création). Changer
+ * d'onglet ou de catégorie relit les produits seuls ; « Réessayer » relit les
+ * deux.
  */
 @Component({
   selector: 'app-products-page',
@@ -78,9 +75,7 @@ const DRAFT_SUBJECT = 'draft-product';
 })
 export class ProductsPage {
   private readonly api = inject(ProductsService);
-  private readonly categoriesApi = inject(CategoriesService);
-  private readonly chartsApi = inject(SizeChartsService);
-  private readonly coloursApi = inject(ColoursService);
+  private readonly vocabulariesApi = inject(VocabulariesService);
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
   private readonly permissions = inject(PermissionsStore);
@@ -93,33 +88,35 @@ export class ProductsPage {
   readonly categoryFilter = signal<string | null>(null);
   protected readonly state = signal<LoadState>('loading');
   protected readonly products = signal<readonly FolieShopProductSummaryView[]>([]);
-  protected readonly tree = signal<readonly FolieShopCategoryNode[]>([]);
-  /** L'arbre n'a pas pu être lu : la liste reste, le filtre et la colonne se taisent. */
-  protected readonly treeFailed = signal(false);
-  protected readonly categories = computed(() => parentOptions(this.tree()));
+  protected readonly vocabularies = signal<FolieShopVocabulariesView | null>(null);
+  /** Les vocabulaires n'ont pas pu être lus : la liste reste, le filtre et la création se taisent. */
+  protected readonly vocabulariesFailed = signal(false);
+  protected readonly categories = computed(() =>
+    parentOptions(this.vocabularies()?.categories ?? []),
+  );
   protected readonly canWrite = computed(() => this.permissions.can('folie_shop_catalogue:write'));
 
   protected readonly columns = computed<readonly FoldTableColumn<FolieShopProductSummaryView>[]>(
-    () => {
-      const names = new Map(flattenTree(this.tree()).map((row) => [row.node.id, row.node.name.fr]));
-      return [
-        { key: 'name', label: 'Nom', value: (row) => row.name.fr },
-        { key: 'code', label: 'Code', value: (row) => row.code },
-        { key: 'category', label: 'Catégorie', value: (row) => names.get(row.categoryId) ?? '—' },
-        { key: 'variants', label: 'Déclinaisons', numeric: true, value: (row) => row.variantCount },
-      ];
-    },
+    () => [
+      { key: 'name', label: 'Nom', value: (row) => row.name.fr },
+      { key: 'code', label: 'Code', value: (row) => row.code },
+      { key: 'category', label: 'Catégorie', value: (row) => row.categoryName.fr },
+      { key: 'variants', label: 'Déclinaisons', numeric: true, value: (row) => row.variantCount },
+    ],
   );
 
   protected readonly draftOpen = signal(false);
-  protected readonly charts = signal<readonly FolieShopSizeChartView[]>([]);
-  protected readonly colours = signal<readonly FolieShopColourView[]>([]);
-  protected readonly axesLoaded = signal(false);
   protected readonly chartOptions = computed(() =>
-    this.charts().map((chart) => ({ value: chart.id, label: chart.name.fr })),
+    (this.vocabularies()?.sizeCharts ?? []).map((chart) => ({
+      value: chart.id,
+      label: chart.name.fr,
+    })),
   );
   protected readonly colourOptions = computed(() =>
-    this.colours().map((colour) => ({ value: colour.id, label: colour.name.fr })),
+    (this.vocabularies()?.colours ?? []).map((colour) => ({
+      value: colour.id,
+      label: colour.name.fr,
+    })),
   );
   /** Le formulaire — publics pour que la spec joue le geste sans le DOM projeté. */
   readonly draftName = signal('');
@@ -138,14 +135,14 @@ export class ProductsPage {
 
   async reload(): Promise<void> {
     this.state.set('loading');
-    const [products, tree] = await Promise.allSettled([
+    const [products, vocabularies] = await Promise.allSettled([
       this.api.list(this.tab(), this.categoryFilter()),
-      this.categoriesApi.tree('active'),
+      this.vocabulariesApi.read(),
     ]);
-    if (tree.status === 'fulfilled') {
-      this.tree.set(tree.value);
+    if (vocabularies.status === 'fulfilled') {
+      this.vocabularies.set(vocabularies.value);
     }
-    this.treeFailed.set(tree.status === 'rejected');
+    this.vocabulariesFailed.set(vocabularies.status === 'rejected');
     if (products.status === 'fulfilled') {
       this.products.set(products.value);
       this.state.set('ready');
@@ -168,23 +165,8 @@ export class ProductsPage {
     void this.router.navigate(['/folie-shop/produits', row.id]);
   }
 
-  /** Les grilles et les couleurs, à la première ouverture du formulaire seulement. */
-  async openDraft(open: boolean): Promise<void> {
+  openDraft(open: boolean): void {
     this.draftOpen.set(open);
-    if (!open || this.axesLoaded()) {
-      return;
-    }
-    try {
-      const [charts, colours] = await Promise.all([
-        this.chartsApi.list('active'),
-        this.coloursApi.list('active'),
-      ]);
-      this.charts.set(charts);
-      this.colours.set(colours);
-      this.axesLoaded.set(true);
-    } catch (error) {
-      this.notify.error(error, 'Les grilles et les couleurs n’ont pas pu être lues.');
-    }
   }
 
   async draft(): Promise<void> {

@@ -1,0 +1,85 @@
+:host,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.hint {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  inline-size: 8rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.thumb {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-sm);
+}
+
+.bar {
+  display: flex;
+  gap: var(--fold-space-xs);
+  align-items: center;
+}
+
+.rank {
+  flex: 1 1 auto;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.placeholder {
+  inline-size: 8rem;
+  aspect-ratio: 1;
+  border: 1px dashed var(--fold-color-primary);
+  border-radius: var(--fold-radius-sm);
+  background: var(--fold-color-primary-surface);
+}
+
+.cdk-drag-preview {
+  cursor: grabbing;
+  box-shadow: var(--fold-shadow-md);
+}
+
+.cdk-drag-animating,
+.images.cdk-drop-list-dragging .item {
+  transition: transform var(--fold-motion-slow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .images.cdk-drop-list-dragging .item {
+    transition: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

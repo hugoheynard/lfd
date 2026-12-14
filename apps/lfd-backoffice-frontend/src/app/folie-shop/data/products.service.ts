@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  ChangeFolieShopSlugPayload,
   ChangeFolieShopVariantPricesPayload,
   DeclareFolieShopProductAxesPayload,
   DraftFolieShopProductPayload,
@@ -16,6 +17,10 @@ import type {
   MoveFolieShopProductPayload,
   RenameFolieShopPayload,
   SetFolieShopDefaultVariantPayload,
+  SetFolieShopFitPayload,
+  SetFolieShopGarmentPayload,
+  SetFolieShopImagesPayload,
+  SetFolieShopProductSeoPayload,
   SetFolieShopProductionReferencePayload,
   SetFolieShopVariantBarcodePayload,
   SetFolieShopVariantPackagePayload,
@@ -175,5 +180,53 @@ export class ProductsService {
   /** Supprimer : depuis l'archive seulement. */
   async remove(id: string): Promise<void> {
     await firstValueFrom(this.http.post<void>(`${productPath(id)}/delete`, {}));
+  }
+
+  async setGarment(id: string, payload: SetFolieShopGarmentPayload): Promise<void> {
+    await firstValueFrom(this.http.patch<void>(`${productPath(id)}/garment`, payload));
+  }
+
+  async setFit(id: string, payload: SetFolieShopFitPayload): Promise<void> {
+    await firstValueFrom(this.http.patch<void>(`${productPath(id)}/fit`, payload));
+  }
+
+  /** La galerie générale, dans l'ordre ; vide la retire. */
+  async setGallery(id: string, images: readonly string[]): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(`${productPath(id)}/gallery`, {
+        images,
+      } satisfies SetFolieShopImagesPayload),
+    );
+  }
+
+  /** La galerie d'une couleur du produit, dans l'ordre ; vide la retire. */
+  async setColourImages(id: string, colourId: string, images: readonly string[]): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(`${productPath(id)}/colours/${segment(colourId)}/media`, {
+        images,
+      } satisfies SetFolieShopImagesPayload),
+    );
+  }
+
+  /** L'ancienne adresse reste dans l'historique et redirige. */
+  async changeSlug(id: string, slug: string): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(`${productPath(id)}/slug`, {
+        slug,
+      } satisfies ChangeFolieShopSlugPayload),
+    );
+  }
+
+  async setSeo(id: string, payload: SetFolieShopProductSeoPayload): Promise<void> {
+    await firstValueFrom(this.http.patch<void>(`${productPath(id)}/seo`, payload));
+  }
+
+  /** Refusé (409) avec chaque manque nommé ; la liste en données est dans la vue du produit. */
+  async publish(id: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${productPath(id)}/publish`, {}));
+  }
+
+  async unpublish(id: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${productPath(id)}/unpublish`, {}));
   }
 }

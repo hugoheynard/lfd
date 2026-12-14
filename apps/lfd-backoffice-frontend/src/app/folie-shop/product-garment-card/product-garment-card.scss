@@ -1,0 +1,44 @@
+:host,
+.stack,
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.group {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  font-weight: var(--fold-weight-semibold);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+  align-items: flex-end;
+}
+
+.field {
+  flex: 1 1 12rem;
+}
+
+.share {
+  flex: 0 1 8rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

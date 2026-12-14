@@ -86,6 +86,7 @@
   "packages/contracts/backoffice/src/folie-shop/category.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/colour.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/gestures.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-shop/presentation.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/product.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/publication.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/size-chart.ts": "backoffice",

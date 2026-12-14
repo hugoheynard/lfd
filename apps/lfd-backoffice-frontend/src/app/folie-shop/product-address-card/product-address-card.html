@@ -1,0 +1,75 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Adresse"
+      subtitle="La fin de l’adresse de sa page dans la boutique. Une ancienne adresse redirige vers la courante, et n’est jamais reprise par un autre produit."
+    />
+    <fold-input
+      label="Adresse"
+      placeholder="t-shirt-folie"
+      hint="Minuscules, chiffres et tirets."
+      required
+      [readOnly]="!editable()"
+      [value]="slug()"
+      (valueChange)="slug.set($event)"
+      data-slug
+    />
+    @if (product().formerSlugs.length > 0) {
+      <p class="hint" data-former-slugs>
+        Anciennes adresses : {{ product().formerSlugs.join(', ') }}
+      </p>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!slugChanged()"
+          [loading]="busy()"
+          (click)="changeSlug()"
+          data-change-slug
+        >
+          Enregistrer l’adresse
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>
+
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Référencement"
+      subtitle="Le titre (70 caractères au plus) et la description (160 au plus) que voient les moteurs de recherche. Facultatifs : sans eux, la boutique prend le nom et le début de la description."
+    />
+    <app-localized-text-fields
+      label="Titre"
+      [required]="false"
+      [readOnly]="!editable()"
+      [(value)]="seoTitle"
+    />
+    <app-localized-text-fields
+      label="Description"
+      [multiline]="true"
+      [required]="false"
+      [readOnly]="!editable()"
+      [(value)]="seoDescription"
+    />
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!seoChanged()"
+          [loading]="busy()"
+          (click)="setSeo()"
+          data-seo
+        >
+          Enregistrer le référencement
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

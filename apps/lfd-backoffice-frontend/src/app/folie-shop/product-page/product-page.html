@@ -18,6 +18,7 @@
     @default {
       @if (product(); as current) {
         @if (names(); as axisNames) {
+          @let vocabulary = vocabularies();
           <div class="sections">
             @if (current.status === 'archived') {
               <fold-callout variant="info" data-archived>
@@ -31,6 +32,14 @@
               </fold-callout>
             }
 
+            @if (current.status !== 'archived') {
+              <app-product-publication-card
+                [product]="current"
+                [canManage]="canManage()"
+                (changed)="productChanged()"
+              />
+            }
+
             <app-product-identity-card
               [product]="current"
               [editable]="editable()"
@@ -38,7 +47,6 @@
               [categories]="categories()"
               (rename)="rename($event)"
               (move)="move($event)"
-              (loadCategories)="loadCategories()"
               (setProductionReference)="setProductionReference($event)"
             />
 
@@ -82,10 +90,52 @@
               />
             }
 
+            @if (vocabulary !== null) {
+              <app-product-garment-card
+                [productId]="current.id"
+                [garment]="current.garment"
+                [vocabulary]="vocabulary.garment"
+                [editable]="editable()"
+                (changed)="productChanged()"
+              />
+              <app-product-fit-card
+                [product]="current"
+                [chart]="chart()"
+                [vocabulary]="vocabulary.garment"
+                [editable]="editable()"
+                (changed)="productChanged()"
+              />
+            }
+
+            <app-product-gallery-card
+              [productId]="current.id"
+              name="Générale"
+              [images]="current.media.gallery"
+              [editable]="editable()"
+              (changed)="productChanged()"
+            />
+            @for (gallery of colourGalleries(); track gallery.colourId) {
+              <app-product-gallery-card
+                [productId]="current.id"
+                [colourId]="gallery.colourId"
+                [name]="gallery.name"
+                [images]="gallery.images"
+                [editable]="editable()"
+                (changed)="productChanged()"
+              />
+            }
+
+            <app-product-address-card
+              [product]="current"
+              [editable]="editable()"
+              (changed)="productChanged()"
+            />
+
             @if (canManage()) {
               @if (current.status === 'published') {
                 <fold-callout variant="warning">
-                  Un produit en ligne ne s’archive pas : dépubliez-le d’abord.
+                  Un produit en ligne ne s’archive pas : dépubliez-le d’abord (carte « Publication
+                  », en haut de la fiche).
                 </fold-callout>
               } @else {
                 <app-reference-lifecycle

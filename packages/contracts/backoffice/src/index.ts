@@ -2385,6 +2385,14 @@ export type {
   FolieShopVariantsGap,
 } from "./folie-shop/publication.js";
 export type {
+  FolieShopCompositionPart,
+  FolieShopTraceabilityInput,
+  SetFolieShopFitPayload,
+  SetFolieShopGarmentPayload,
+  SetFolieShopImagesPayload,
+  SetFolieShopProductSeoPayload,
+} from "./folie-shop/presentation.js";
+export type {
   FolieShopGarmentVocabulary,
   FolieShopVocabulariesView,
   FolieShopVocabularyEntry,

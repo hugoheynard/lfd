@@ -12,10 +12,9 @@ import { Router } from '@angular/router';
 import type {
   ChangeFolieShopVariantPricesPayload,
   DeclareFolieShopProductAxesPayload,
-  FolieShopColourView,
   FolieShopLocalizedInput,
   FolieShopProductView,
-  FolieShopSizeChartView,
+  FolieShopVocabulariesView,
   GenerateFolieShopVariantsPayload,
   SetFolieShopProductionReferencePayload,
 } from '@lfd/backoffice-contracts';
@@ -26,19 +25,21 @@ import {
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
-  type FoldSelectOption,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
-import { CategoriesService } from '../data/categories.service';
 import { parentOptions } from '../data/category-tree';
-import { ColoursService } from '../data/colours.service';
 import { ProductsService } from '../data/products.service';
-import { SizeChartsService } from '../data/size-charts.service';
 import { axisNames, variantLabel } from '../data/variant-grid';
+import { VocabulariesService } from '../data/vocabularies.service';
+import { ProductAddressCard } from '../product-address-card/product-address-card';
 import { ProductAxesCard } from '../product-axes-card/product-axes-card';
+import { ProductFitCard } from '../product-fit-card/product-fit-card';
+import { ProductGalleryCard } from '../product-gallery-card/product-gallery-card';
+import { ProductGarmentCard } from '../product-garment-card/product-garment-card';
 import { ProductIdentityCard } from '../product-identity-card/product-identity-card';
+import { ProductPublicationCard } from '../product-publication-card/product-publication-card';
 import { ProductVariantsCard } from '../product-variants-card/product-variants-card';
 import { ReferenceLifecycle } from '../reference-lifecycle/reference-lifecycle';
 import { VariantDetailsCard } from '../variant-details-card/variant-details-card';
@@ -47,17 +48,20 @@ import { VariantGridCard } from '../variant-grid-card/variant-grid-card';
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **La fiche d'un produit** (`plan-catalogue.md`, § 5.4, § 5.7, § 8.0, C9b) :
- * identité, catégorie et référence de modèle ; axes ; la grille en un geste ;
- * les déclinaisons et leur prix en lot ; la déclinaison ouverte, qui joue ses
- * gestes elle-même (`VariantDetailsCard`) ; archiver, restaurer, supprimer.
- * Un produit archivé ne se modifie plus : on le restaure, il revient en
- * brouillon.
+ * **La fiche d'un produit** (`plan-catalogue.md`, § 5.4 à § 5.9, § 8.0) :
+ * publication et manques ; identité, catégorie et référence de modèle ; axes ;
+ * la grille en un geste ; les déclinaisons, leur prix en lot et leur prix le
+ * plus bas des 30 jours ; la déclinaison ouverte ; fiche textile, coupe et
+ * mannequin ; galeries générale et par couleur ; adresse et référencement ;
+ * archiver, restaurer, supprimer. Un produit archivé ne se modifie plus : on
+ * le restaure, il revient en brouillon. Les cartes de C9c jouent leurs gestes
+ * elles-mêmes et émettent `changed`, comme la déclinaison ouverte.
  *
- * À l'ouverture : **3 appels** — le produit (déclinaisons comprises), les
- * grilles en service et les couleurs en service (les choix et les noms des
- * axes). L'arbre des catégories n'est lu qu'au geste « Changer de catégorie ».
- * Chaque geste relit le produit seul.
+ * À l'ouverture : **2 appels** — le produit (déclinaisons, nom de catégorie,
+ * manques de publication et prix de référence compris) et les vocabulaires
+ * (grilles, couleurs, arbre des catégories, listes de la fiche textile). La
+ * médiathèque n'est lue qu'au geste « Ajouter une image ». Chaque geste relit
+ * le produit seul ; « Réessayer » relit les deux.
  */
 @Component({
   selector: 'app-product-page',
@@ -69,8 +73,13 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    ProductAddressCard,
     ProductAxesCard,
+    ProductFitCard,
+    ProductGalleryCard,
+    ProductGarmentCard,
     ProductIdentityCard,
+    ProductPublicationCard,
     ProductVariantsCard,
     ReferenceLifecycle,
     VariantDetailsCard,
@@ -81,9 +90,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 })
 export class ProductPage {
   private readonly api = inject(ProductsService);
-  private readonly categoriesApi = inject(CategoriesService);
-  private readonly chartsApi = inject(SizeChartsService);
-  private readonly coloursApi = inject(ColoursService);
+  private readonly vocabulariesApi = inject(VocabulariesService);
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
@@ -93,9 +100,25 @@ export class ProductPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly product = signal<FolieShopProductView | null>(null);
-  protected readonly charts = signal<readonly FolieShopSizeChartView[]>([]);
-  protected readonly colours = signal<readonly FolieShopColourView[]>([]);
-  protected readonly categories = signal<readonly FoldSelectOption<string>[] | null>(null);
+  protected readonly vocabularies = signal<FolieShopVocabulariesView | null>(null);
+  protected readonly charts = computed(() => this.vocabularies()?.sizeCharts ?? []);
+  protected readonly colours = computed(() => this.vocabularies()?.colours ?? []);
+  protected readonly categories = computed(() =>
+    parentOptions(this.vocabularies()?.categories ?? []),
+  );
+  /** Les galeries des couleurs du produit, dans l'ordre de ses axes. */
+  protected readonly colourGalleries = computed(() => {
+    const product = this.product();
+    const names = this.names();
+    if (product === null || names === null) {
+      return [];
+    }
+    return product.axes.colourIds.map((colourId) => ({
+      colourId,
+      name: names.colours.get(colourId) ?? 'couleur archivée',
+      images: product.media.colours.find((c) => c.colourId === colourId)?.images ?? [],
+    }));
+  });
   /** La déclinaison ouverte — publique pour que la spec la choisisse. */
   readonly openVariantId = signal<string | null>(null);
   protected readonly busy = signal(false);
@@ -130,14 +153,6 @@ export class ProductPage {
 
   async reload(): Promise<void> {
     await this.load(this.id());
-  }
-
-  async loadCategories(): Promise<void> {
-    try {
-      this.categories.set(parentOptions(await this.categoriesApi.tree('active')));
-    } catch (error) {
-      this.notify.error(error, 'Les catégories n’ont pas pu être lues.');
-    }
   }
 
   rename(name: FolieShopLocalizedInput): Promise<void> {
@@ -181,6 +196,11 @@ export class ProductPage {
     return this.run('Prix enregistré.', 'Le prix n’a pas pu être enregistré.', () =>
       this.api.changePrices(this.id(), payload),
     );
+  }
+
+  /** Une carte a joué son geste elle-même : on relit le produit. */
+  async productChanged(): Promise<void> {
+    await this.refresh();
   }
 
   /** La déclinaison ouverte a changé (elle joue ses gestes elle-même) : on relit le produit. */
@@ -247,14 +267,12 @@ export class ProductPage {
   private async load(id: string): Promise<void> {
     this.state.set('loading');
     try {
-      const [product, charts, colours] = await Promise.all([
+      const [product, vocabularies] = await Promise.all([
         this.api.one(id),
-        this.chartsApi.list('active'),
-        this.coloursApi.list('active'),
+        this.vocabulariesApi.read(),
       ]);
       this.product.set(product);
-      this.charts.set(charts);
-      this.colours.set(colours);
+      this.vocabularies.set(vocabularies);
       this.state.set('ready');
     } catch {
       this.state.set('error');

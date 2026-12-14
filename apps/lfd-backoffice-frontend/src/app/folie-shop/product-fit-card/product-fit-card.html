@@ -1,0 +1,56 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Coupe et mannequin"
+      subtitle="La taille que porte le mannequin aide le client à choisir la sienne."
+    />
+    <div class="row">
+      <fold-listbox
+        class="field"
+        label="Coupe"
+        placeholder="Non dite"
+        allowClear
+        clearLabel="Non dite"
+        [disabled]="!editable()"
+        [options]="fitOptions()"
+        [(value)]="fit"
+      />
+      @if (chart() !== null) {
+        <fold-listbox
+          class="field"
+          label="Taille portée par le mannequin"
+          placeholder="Pas de mannequin"
+          allowClear
+          clearLabel="Pas de mannequin"
+          [disabled]="!editable()"
+          [options]="sizeOptions()"
+          [(value)]="sizeId"
+        />
+        <fold-number-input
+          class="field"
+          label="Hauteur du mannequin (cm)"
+          [min]="vocabulary().modelHeightCm.min"
+          [max]="vocabulary().modelHeightCm.max"
+          [readOnly]="!editable()"
+          [value]="heightCm()"
+          (valueChange)="heightCm.set($event)"
+        />
+      }
+    </div>
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="payload() === null"
+          [loading]="busy()"
+          (click)="save()"
+          data-fit-save
+        >
+          Enregistrer la coupe
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

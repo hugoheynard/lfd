@@ -18,7 +18,7 @@ export const folieShopRoutes: Routes = [
   {
     path: 'folie-shop',
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'categories' },
+      { path: '', pathMatch: 'full', redirectTo: 'produits' },
       {
         path: 'produits',
         canActivate: [CATALOGUE_READ],

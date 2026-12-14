@@ -36,38 +36,27 @@
       </a>
     </fold-element-title>
     @if (editable()) {
-      @if (categories(); as options) {
-        <fold-listbox
-          label="Catégorie"
-          required
-          [options]="options"
-          [(value)]="draftCategory"
-          data-category
-        />
-        <div class="actions">
-          <button
-            foldButton
-            intent="primary"
-            [disabled]="!categoryChanged()"
-            [loading]="busy()"
-            (click)="submitCategory()"
-            data-move
-          >
-            Déplacer
-          </button>
-        </div>
-      } @else {
-        <div class="actions">
-          <button
-            foldButton
-            emphasis="outline"
-            (click)="loadCategories.emit()"
-            data-load-categories
-          >
-            Changer de catégorie
-          </button>
-        </div>
-      }
+      <fold-listbox
+        label="Catégorie"
+        required
+        [options]="categories()"
+        [(value)]="draftCategory"
+        data-category
+      />
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!categoryChanged()"
+          [loading]="busy()"
+          (click)="submitCategory()"
+          data-move
+        >
+          Déplacer
+        </button>
+      </div>
+    } @else {
+      <p class="current" data-category-name>{{ product().categoryName.fr }}</p>
     }
   </div>
 </fold-card>

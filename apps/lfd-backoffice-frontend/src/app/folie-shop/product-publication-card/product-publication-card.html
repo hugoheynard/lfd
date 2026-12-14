@@ -1,0 +1,64 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Publication"
+      [subtitle]="
+        product().status === 'published'
+          ? 'En ligne dans la boutique.'
+          : 'Un brouillon s’enregistre incomplet : la règle ne s’applique qu’au moment de publier.'
+      "
+    >
+      @if (canManage() && product().status === 'draft') {
+        <button
+          foldButton
+          titleAction
+          intent="primary"
+          icon="upload"
+          [loading]="busy()"
+          (click)="publish()"
+          data-publish
+        >
+          Publier
+        </button>
+      } @else if (canManage() && product().status === 'published') {
+        <button
+          foldButton
+          titleAction
+          emphasis="outline"
+          icon="eye-off"
+          [loading]="busy()"
+          (click)="unpublish()"
+          data-unpublish
+        >
+          Dépublier
+        </button>
+      }
+    </fold-element-title>
+
+    @if (product().publicationGaps.length > 0) {
+      <fold-callout
+        [variant]="product().status === 'published' ? 'info' : 'warning'"
+        data-publication-gaps
+      >
+        <p class="lead">
+          @if (product().status === 'published') {
+            La règle a changé depuis la mise en ligne : ces manques ne retirent pas le produit, mais
+            un geste ne peut pas en ajouter.
+          } @else {
+            Pour publier, il manque :
+          }
+        </p>
+        <ul class="gaps">
+          @for (gap of product().publicationGaps; track $index) {
+            <li>{{ gap.message }}</li>
+          }
+        </ul>
+      </fold-callout>
+    } @else if (product().status === 'draft') {
+      <fold-callout variant="success" data-publishable>
+        Rien ne manque : le produit peut être publié.
+      </fold-callout>
+    }
+  </div>
+</fold-card>

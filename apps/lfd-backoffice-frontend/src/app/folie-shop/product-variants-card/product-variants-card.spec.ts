@@ -11,7 +11,7 @@ async function render() {
     'product',
     productView({
       variants: [
-        variantView(),
+        variantView({ lowestPriceCents30d: 1990 }),
         variantView({ id: 'v_l_noir', sku: 'FS-K7M3QT-L-02', sizeId: 's_l', priceCents: null }),
       ],
     }),
@@ -36,6 +36,12 @@ describe('ProductVariantsCard', () => {
     const { root } = await render();
     expect(root.textContent).toContain('M · Noir (par défaut)');
     expect(root.textContent).toContain('Sans prix');
+  });
+
+  it('montre le prix le plus bas des 30 jours, et un tiret sans prix posé', async () => {
+    const { root } = await render();
+    expect(root.textContent).toContain('Prix le plus bas sur 30 jours');
+    expect(root.textContent).toContain('19,90');
   });
 
   it('pose un prix sur les déclinaisons cochées, en un geste', async () => {

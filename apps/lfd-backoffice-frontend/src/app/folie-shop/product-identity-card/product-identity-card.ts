@@ -51,9 +51,8 @@ export function productionReferenceOf(reference: string, workshop: string): Prod
  * trois langues, sa catégorie et sa référence de modèle (ce que la Folie Shop
  * produit : patron, fiche technique, atelier).
  *
- * L'arbre des catégories ne se lit qu'au geste « Changer de catégorie » : la
- * fiche tient ses trois appels d'ouverture (§ 8.0), et l'API ne rend pas le
- * nom de la catégorie avec le produit.
+ * Les catégories proposées viennent des vocabulaires que la fiche lit à
+ * l'ouverture (§ 8.0) ; le nom de la catégorie courante vient du produit.
  */
 @Component({
   selector: 'app-product-identity-card',
@@ -74,12 +73,11 @@ export class ProductIdentityCard {
   readonly product = input.required<FolieShopProductView>();
   readonly editable = input(false);
   readonly busy = input(false);
-  /** `null` tant que l'arbre n'a pas été demandé. */
-  readonly categories = input<readonly FoldSelectOption<string>[] | null>(null);
+  /** L'arbre en service, indenté. */
+  readonly categories = input<readonly FoldSelectOption<string>[]>([]);
 
   readonly rename = output<FolieShopLocalizedInput>();
   readonly move = output<string>();
-  readonly loadCategories = output();
   readonly setProductionReference = output<ProductionReference>();
 
   /** Les saisies — publiques pour que la spec joue les gestes sans le DOM de fold. */

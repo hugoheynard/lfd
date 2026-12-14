@@ -5,10 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
-import { CategoriesService } from '../data/categories.service';
-import { ColoursService } from '../data/colours.service';
+import { vocabulariesView } from '../__tests__/vocabularies-fixture';
 import { ProductsService } from '../data/products.service';
-import { SizeChartsService } from '../data/size-charts.service';
+import { VocabulariesService } from '../data/vocabularies.service';
 import { ProductsPage } from './products-page';
 
 async function render() {
@@ -19,11 +18,12 @@ async function render() {
       code: 'FS-MUG',
       name: { fr: 'Mug Folie' },
       categoryId: 'cat_mugs',
+      categoryName: { fr: 'Mugs' },
       status: 'draft' as const,
       variantCount: 1,
     },
   ]);
-  const charts = vi.fn(async () => []);
+  const read = vi.fn(async () => vocabulariesView());
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [ProductsPage],
@@ -44,46 +44,27 @@ async function render() {
           },
         },
       },
-      {
-        provide: CategoriesService,
-        useValue: {
-          tree: async () => [
-            {
-              id: 'cat_mugs',
-              name: { fr: 'Mugs' },
-              parentId: null,
-              slug: 'mugs',
-              formerSlugs: [],
-              rank: 0,
-              template: { requiredAxes: [], requiresComposition: false, defaultParcel: null },
-              seo: { title: null, description: null },
-              status: 'active',
-              children: [],
-            },
-          ],
-        },
-      },
-      { provide: SizeChartsService, useValue: { list: charts } },
-      { provide: ColoursService, useValue: { list: vi.fn(async () => []) } },
+      { provide: VocabulariesService, useValue: { read } },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(ProductsPage);
   await fixture.whenStable();
-  return { fixture, page: fixture.componentInstance, list, charts, sent, navigate };
+  return { fixture, page: fixture.componentInstance, list, read, sent, navigate };
 }
 
 describe('ProductsPage', () => {
-  it('liste les brouillons, nomme la catégorie, et refiltre par catégorie', async () => {
-    const { fixture, page, list, charts } = await render();
+  it('s’ouvre en deux appels, nomme la catégorie, et refiltre sans relire les vocabulaires', async () => {
+    const { fixture, page, list, read } = await render();
     expect(list).toHaveBeenCalledWith('draft', null);
-    expect(charts).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalledTimes(1);
     fixture.detectChanges();
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mugs');
 
     await page.filterCategory('cat_mugs');
     expect(list).toHaveBeenLastCalledWith('draft', 'cat_mugs');
+    expect(read).toHaveBeenCalledTimes(1);
   });
 
   it('crée un goodie sans axe, et un t-shirt avec ses axes', async () => {

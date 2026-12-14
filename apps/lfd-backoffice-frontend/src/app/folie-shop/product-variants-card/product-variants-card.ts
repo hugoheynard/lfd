@@ -30,10 +30,9 @@ import { variantLabel, type AxisNames } from '../data/variant-grid';
  * leur combinaison, leur SKU (figé à la création), leur prix TTC, leur statut
  * et le colis que l'expédition prendra. Le **prix en lot** pose un prix sur
  * les déclinaisons cochées, en un geste — un fait par déclinaison côté
- * serveur. Un clic sur une ligne ouvre sa saisie.
- *
- * Le prix de référence des 30 jours (§ 5.10) n'est pas montré : l'API
- * d'administration ne le rend pas avec le produit.
+ * serveur. Un clic sur une ligne ouvre sa saisie. Le prix le plus bas des
+ * 30 jours (§ 5.10), que la vue du produit porte par déclinaison, est le prix
+ * de référence d'une future annonce de réduction.
  */
 @Component({
   selector: 'app-product-variants-card',
@@ -76,6 +75,13 @@ export class ProductVariantsCard {
         label: 'Prix TTC',
         numeric: true,
         value: (row) => priceLabel(row.priceCents),
+      },
+      {
+        key: 'lowest',
+        label: 'Prix le plus bas sur 30 jours',
+        numeric: true,
+        value: (row) =>
+          row.lowestPriceCents30d === null ? '—' : priceLabel(row.lowestPriceCents30d),
       },
       {
         key: 'status',

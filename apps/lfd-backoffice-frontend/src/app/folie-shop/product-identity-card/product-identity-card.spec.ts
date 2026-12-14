@@ -22,17 +22,12 @@ describe('ProductIdentityCard', () => {
     return { fixture, card: fixture.componentInstance, root: fixture.nativeElement as HTMLElement };
   }
 
-  it('ne lit l’arbre des catégories qu’au geste', async () => {
-    const { fixture, card, root } = await render();
-    let asked = 0;
-    card.loadCategories.subscribe(() => (asked += 1));
-    expect(root.querySelector('[data-category]')).toBeNull();
-    root.querySelector<HTMLButtonElement>('[data-load-categories]')?.click();
-    expect(asked).toBe(1);
-
-    fixture.componentRef.setInput('categories', [{ value: 'cat_mugs', label: 'Mugs' }]);
+  it('nomme la catégorie du produit en lecture seule', async () => {
+    const { fixture, root } = await render();
+    fixture.componentRef.setInput('editable', false);
     await fixture.whenStable();
-    expect(root.querySelector('[data-category]')).not.toBeNull();
+    expect(root.querySelector('[data-category]')).toBeNull();
+    expect(root.querySelector('[data-category-name]')?.textContent).toContain('T-shirts');
   });
 
   it('déplace seulement vers une autre catégorie', async () => {

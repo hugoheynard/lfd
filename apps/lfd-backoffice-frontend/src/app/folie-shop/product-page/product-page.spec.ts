@@ -5,20 +5,19 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
-import { productView, sizeChartView } from '../__tests__/product-fixture';
-import { CategoriesService } from '../data/categories.service';
-import { ColoursService } from '../data/colours.service';
+import { productView } from '../__tests__/product-fixture';
+import { vocabulariesView } from '../__tests__/vocabularies-fixture';
 import { ProductsService } from '../data/products.service';
-import { SizeChartsService } from '../data/size-charts.service';
+import { VocabulariesService } from '../data/vocabularies.service';
 import { ProductPage } from './product-page';
 
-async function render() {
+async function render(product = productView()) {
   const products = {
-    one: vi.fn(async () => productView()),
+    one: vi.fn(async () => product),
     changePrices: vi.fn(async () => {}),
     discontinue: vi.fn(async () => {}),
   };
-  const tree = vi.fn(async () => []);
+  const read = vi.fn(async () => vocabulariesView());
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [ProductPage],
@@ -30,35 +29,42 @@ async function render() {
       },
       { provide: NotifyService, useValue: { success: vi.fn(), error: vi.fn(), refused: vi.fn() } },
       { provide: ProductsService, useValue: products },
-      { provide: CategoriesService, useValue: { tree } },
-      { provide: SizeChartsService, useValue: { list: vi.fn(async () => [sizeChartView()]) } },
-      {
-        provide: ColoursService,
-        useValue: {
-          list: vi.fn(async () => [
-            { id: 'c_noir', name: { fr: 'Noir' }, hex: '#000000', status: 'active' },
-          ]),
-        },
-      },
+      { provide: VocabulariesService, useValue: { read } },
     ],
   });
   const fixture = TestBed.createComponent(ProductPage);
   fixture.componentRef.setInput('id', 'p_tshirt');
   await fixture.whenStable();
-  return { fixture, page: fixture.componentInstance, products, tree };
+  return { fixture, page: fixture.componentInstance, products, read };
 }
 
 describe('ProductPage', () => {
-  it('s’ouvre en trois appels, sans lire l’arbre des catégories', async () => {
-    const { fixture, products, tree } = await render();
+  it('s’ouvre en deux appels : le produit et les vocabulaires', async () => {
+    const { fixture, products, read } = await render();
     const root = fixture.nativeElement as HTMLElement;
     expect(products.one).toHaveBeenCalledTimes(1);
-    expect(TestBed.inject(SizeChartsService).list).toHaveBeenCalledWith('active');
-    expect(TestBed.inject(ColoursService).list).toHaveBeenCalledWith('active');
-    expect(tree).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalledTimes(1);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(root.textContent).toContain('M · Noir');
+    expect(root.textContent).toContain('Galerie générale');
+    expect(root.textContent).toContain('Galerie « Noir »');
+  });
+
+  it('relit le produit seul après le geste d’une carte', async () => {
+    const { page, products, read } = await render();
+    await page.productChanged();
+    expect(products.one).toHaveBeenCalledTimes(2);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('propose d’archiver un produit en ligne seulement une fois dépublié', async () => {
+    const { fixture } = await render(productView({ status: 'published' }));
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-unpublish]')).not.toBeNull();
+    expect(root.textContent).toContain('dépubliez-le d’abord');
   });
 
   it('relit le produit après un geste de la déclinaison ouverte, et la ferme si elle a disparu', async () => {

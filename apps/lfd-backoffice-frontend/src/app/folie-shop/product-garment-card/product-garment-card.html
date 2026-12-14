@@ -1,0 +1,133 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Fiche textile"
+      subtitle="Les noms de fibres du règlement européen : « biologique » et « recyclé » ne sont pas des fibres. La part recyclée se dit dans la traçabilité."
+    />
+
+    <fieldset class="group">
+      <legend class="legend">Composition</legend>
+      @for (row of draft().composition; track $index; let index = $index) {
+        <div class="row" data-composition-row>
+          <fold-listbox
+            class="field"
+            label="Fibre"
+            placeholder="Choisir une fibre"
+            [disabled]="!editable()"
+            [options]="fibreOptions()"
+            [value]="row.fibre"
+            (valueChange)="setRow(index, { fibre: $event })"
+          />
+          <fold-number-input
+            class="share"
+            label="Part (%)"
+            [min]="1"
+            [max]="100"
+            [readOnly]="!editable()"
+            [value]="row.percent"
+            (valueChange)="setRow(index, { percent: $event })"
+          />
+          @if (editable()) {
+            <fold-button-icon icon="bin" tooltip="Retirer cette fibre" (click)="removeRow(index)" />
+          }
+        </div>
+      } @empty {
+        <p class="hint">Composition pas encore dite.</p>
+      }
+      <div class="row">
+        @if (draft().composition.length > 0) {
+          <p class="hint" data-composition-total>Total : {{ total() }} % (100 attendus)</p>
+        }
+        @if (editable()) {
+          <button foldButton emphasis="outline" size="sm" icon="plus" (click)="addRow()">
+            Ajouter une fibre
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend class="legend">Entretien</legend>
+      <div class="row">
+        @for (family of careFamilies(); track family.code) {
+          <fold-listbox
+            class="field"
+            [label]="family.label"
+            placeholder="Non dit"
+            allowClear
+            clearLabel="Non dit"
+            [disabled]="!editable()"
+            [options]="family.options"
+            [value]="draft().care[family.code] ?? null"
+            (valueChange)="setCare(family.code, $event)"
+          />
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend class="legend">Traçabilité</legend>
+      <div class="row">
+        <fold-listbox
+          class="field"
+          label="Pays de tissage ou de tricotage"
+          placeholder="Non dit"
+          allowClear
+          clearLabel="Non dit"
+          [disabled]="!editable()"
+          [options]="countryOptions()"
+          [value]="draft().weavingCountry"
+          (valueChange)="setCountry('weavingCountry', $event)"
+        />
+        <fold-listbox
+          class="field"
+          label="Pays de teinture ou d’impression"
+          placeholder="Non dit"
+          allowClear
+          clearLabel="Non dit"
+          [disabled]="!editable()"
+          [options]="countryOptions()"
+          [value]="draft().dyeingCountry"
+          (valueChange)="setCountry('dyeingCountry', $event)"
+        />
+        <fold-listbox
+          class="field"
+          label="Pays de confection"
+          placeholder="Non dit"
+          allowClear
+          clearLabel="Non dit"
+          [disabled]="!editable()"
+          [options]="countryOptions()"
+          [value]="draft().makingCountry"
+          (valueChange)="setCountry('makingCountry', $event)"
+        />
+        <fold-number-input
+          class="share"
+          label="Part recyclée (%)"
+          optional
+          [min]="0"
+          [max]="100"
+          [readOnly]="!editable()"
+          [value]="draft().recycledPercent"
+          (valueChange)="setRecycled($event)"
+        />
+      </div>
+    </fieldset>
+
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="payload() === null"
+          [loading]="busy()"
+          (click)="save()"
+          data-garment-save
+        >
+          Enregistrer la fiche textile
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

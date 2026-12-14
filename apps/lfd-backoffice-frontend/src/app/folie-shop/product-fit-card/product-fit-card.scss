@@ -1,0 +1,21 @@
+:host,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+.field {
+  flex: 1 1 12rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
