@@ -1202,3 +1202,79 @@ discute pas : on ne reprend pas plus que ce qui a été facturé.
 **B1 passe toujours en premier** : l'émission scellée par l'identifiant de la
 proposition. Le registre et l'alerte reposent sur un avoir qui n'est jamais
 émis deux fois.
+
+### Recontredit (`vitruve`, 2026-12-14) — l'emporte sur « La forme »
+
+Les besoins ne changent pas : avoir global, avoir sur un seul bon, alerte de
+double reprise. Ce qui change, c'est **où il vit** et **ce qu'il lit**. Trois
+bloquants, vérifiés en ouvrant le code.
+
+- **B4 — la facture émise ne sait pas quel bon porte quelle ligne.** Une
+  ligne de facture n'a que sku, libellé, quantité et prix, sans bon
+  (`invoicing/invoice/domain/entities/invoice.types.ts:93-118`).
+  `invoice_order` ne fige que le HT du bon. Le plafond « facturée − déjà
+  reprise » relirait donc la commande, qui n'est pas la pièce, et deux bons
+  portant le même sku se confondent.
+  **Correction** : à l'émission de la facture, figer dans la même
+  transaction la quantité et le HT par (bon, sku) dans une table du commerce.
+  Le plafond et l'alerte ne lisent que ce gel. C'est un lot **préalable**, qui
+  touche l'émission mensuelle et doit donc être éprouvé en e2e avant tout
+  avoir. Les factures émises avant ce lot n'ont pas de gel : un avoir sur
+  l'une d'elles se fait sans plafond par ligne, avec une alerte qui le dit.
+- **B5 — le registre doit venir de l'avoir émis, pas de la proposition.**
+  L'étape 3 ne reçoit qu'un résultat plat (`adjustment-proposal.ts:35`). Une
+  panne entre l'étape 2 et l'étape 3 laisse un avoir émis sans aucune ligne au
+  registre. **Correction** : le registre s'écrit **dans la transaction qui
+  émet l'avoir**, à partir de ses lignes, sous l'identifiant scellé de B1. Le
+  plafond refuse aussi tant qu'une proposition d'avoir est en cours de
+  validation (`executing`) sur la facture.
+- **B6 — la proposition de rattrapage est clé par commande partout.**
+  `order_id` et `order_reference` sont NOT NULL, la trace
+  `accounting_adjustment.order_id` aussi, et le fait du journal a la commande
+  pour sujet. Le contrat servi au back-office porte `orderId: string`
+  (`packages/contracts/shared/src/accounting-adjustment-proposal.ts:223`).
+  Rendre ces champs facultatifs casse un contrat en ligne (§ 0).
+  **Correction proposée** : l'avoir prend **sa propre proposition**, une
+  table voisine clé par facture (`credit_note_proposal`, une proposition
+  vivante par facture). Elle reprend les **règles** de la validation à deux
+  (auteur ≠ validateur sauf droit propre, `seen` rejoué, « déjà validée »,
+  panne → en attente) sans en partager la table. Le fait du journal a la
+  facture pour sujet. Les rattrapages d'avant facture ne bougent pas, et les
+  points B3 (pointage), S1 (index par commande) et S5 (taux à part) tombent
+  d'eux-mêmes : l'avoir ne touche ni la trace ni l'index par commande, et le
+  taux d'avoirs se compte sur sa propre table. Le partage du code de
+  validation (une règle, pas du code semblable) se décide au bâti.
+
+Les sérieux, repris :
+
+- **L'émission d'un avoir de l'équipe est une demande neuve** dans
+  `invoicing`. `credit` refuse toute facture non acquittée
+  (`credit-note-request.ts:24-26`, `credit_not_prepaid`), donc toute facture
+  du mois, et ne prend qu'un montant. La demande neuve prend des lignes par
+  taux, l'identifiant scellé, les bons cités, et accepte une facture au compte
+  sous la voie A. `OrderCreditNoteRequest` n'est pas réutilisable en l'état.
+- **Le registre** garde, par ligne : facture, bon, sku, quantité, HT, part de
+  remise rendue et taux. La remise au prorata cumulé (§ 17) en a besoin.
+- **Les frais** (port, surtaxe) sont une ligne du registre avec leur propre
+  clé par bon. « La commande entière » veut dire « tout ce qui n'a pas encore
+  été repris sur ce bon », frais compris.
+- **Le brouillon** : l'avoir a son propre brouillon, clé par facture, comme sa
+  proposition. Le brouillon des rattrapages à articles ne bouge pas.
+- **L'arrondi** : chaque avoir est ventilé par taux sur l'ensemble de ses
+  bons, avec la règle du § 17 (TVA = arrondi(base × taux), tolérance de
+  ⌈k/2⌉ centimes par taux).
+
+**Les lots, dans l'ordre :**
+
+1. le gel de la facture par (bon, sku) (B4) ;
+2. la demande d'avoir neuve dans `invoicing`, scellée et avec son registre
+   (B1, B5) ;
+3. la proposition d'avoir, le brouillon, l'alerte et l'écran (B6) ;
+4. l'e-mail, le PDF et « Mes factures ».
+
+Non vérifié :
+
+- si une commande facturée peut encore changer ses lignes, ce qui rendrait
+  le gel B4 indispensable même pour une facture d'un seul bon ;
+- si les lignes d'une facture de bons sont agrégées par sku entre bons ;
+- si `issuer.credit` sérialise deux avoirs sur une même facture.
