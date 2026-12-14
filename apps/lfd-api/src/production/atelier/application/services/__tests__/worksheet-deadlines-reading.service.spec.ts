@@ -36,6 +36,34 @@ describe("WorksheetDeadlinesReading — la fiche (atelier) : les tranches du jou
     ]);
   });
 
+  it("en mode vagues, rend aussi le nom de chaque vague par son heure de début", async () => {
+    const waves = ProductionTrancheSettings.set(
+      "waves",
+      [],
+      [{ startsAt: "05:00", label: "Matin" }],
+    );
+    const reading = new Reading(
+      new FixedDueThresholds(DUE),
+      new InMemoryTrancheSettings(waves).reader(),
+    );
+
+    const ranged = await reading.readWithLabels(DAY);
+
+    expect(ranged?.labels).toEqual({ "05:00": "Matin" });
+    expect(ranged?.bySku.get("CRO")).toEqual([
+      { kind: "deadline", before: "05:00", quantity: 10, cumulative: 10 },
+    ]);
+  });
+
+  it("hors mode vagues, aucun nom", async () => {
+    const reading = new Reading(
+      new FixedDueThresholds(DUE),
+      new InMemoryTrancheSettings(POSED).reader(),
+    );
+
+    expect((await reading.readWithLabels(DAY))?.labels).toEqual({});
+  });
+
   it("un commerce injoignable rend `null`, sans lever", async () => {
     const reading = new Reading(
       new FixedDueThresholds("down"),
@@ -43,5 +71,6 @@ describe("WorksheetDeadlinesReading — la fiche (atelier) : les tranches du jou
     );
 
     await expect(reading.read(DAY)).resolves.toBeNull();
+    await expect(reading.readWithLabels(DAY)).resolves.toBeNull();
   });
 });

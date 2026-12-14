@@ -2,7 +2,18 @@ import { Injectable, Logger } from "@nestjs/common";
 
 import { DueThresholdsReader } from "../../../channels/commerce/due-thresholds.reader.js";
 import { ProductionTrancheSettingsReader, trancheThresholdsBySku } from "../../../day/index.js";
+import { ProductionTrancheSettings } from "../../../day/index.js";
 import type { ServiceDay, TrancheThreshold } from "../../../day/index.js";
+
+/**
+ * Les tranches du jour pour le dossier : les seuils rangés par SKU, et le nom
+ * de chaque tranche par heure de début (`HH:mm` → « Matin »), rempli en mode
+ * vagues seulement — le papier imprime le nom là où l'écran l'affiche.
+ */
+export interface DossierTranches {
+  readonly bySku: ReadonlyMap<string, readonly TrancheThreshold[]>;
+  readonly labels: Readonly<Record<string, string>>;
+}
 
 /**
  * **Les tranches de chaque SKU d'une journée**, dont le dossier du jour fait
@@ -26,14 +37,17 @@ export class DossierDeadlinesReading {
     private readonly tranches: ProductionTrancheSettingsReader,
   ) {}
 
-  /** Les seuils rangés par SKU, ou `null` si les besoins du jour sont illisibles. */
-  async read(day: ServiceDay): Promise<ReadonlyMap<string, readonly TrancheThreshold[]> | null> {
+  /** Les seuils rangés par SKU et les noms des tranches, ou `null` si les besoins du jour sont illisibles. */
+  async read(day: ServiceDay): Promise<DossierTranches | null> {
     try {
       const [due, posed] = await Promise.all([
         this.thresholds.dueThresholdsFor(day),
         this.tranches.current(),
       ]);
-      return trancheThresholdsBySku(due.items, posed);
+      return {
+        bySku: trancheThresholdsBySku(due.items, posed),
+        labels: (posed ?? ProductionTrancheSettings.defaults()).trancheLabels(),
+      };
     } catch (error) {
       this.logger.error(
         `Dossier du ${day.value} : tranches illisibles, tiré sans calendrier.`,

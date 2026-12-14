@@ -26,7 +26,7 @@ export type CalendarColumnKind = "deadline" | "day" | "rest";
 export interface CalendarColumn {
   readonly key: string;
   readonly kind: CalendarColumnKind;
-  /** « avant 05:00 », « Dans la journée », « Sans heure ». */
+  /** « avant 05:00 », « Matin » en mode vagues, « Dans la journée », « Sans heure ». */
   readonly label: string;
 }
 
@@ -50,20 +50,26 @@ export interface CalendarPage {
 const DAY_KEY = "day";
 const REST_KEY = "rest";
 
-/** Une page par catégorie du récapitulatif, dans son ordre. */
+/**
+ * Une page par catégorie du récapitulatif, dans son ordre. `labels` nomme les
+ * tranches par heure de début (mode vagues) : la colonne lit « Matin » au lieu
+ * de « avant 05:00 », comme l'écran (`trancheLabels[before] ?? before`).
+ */
 export function dossierCalendarOf(
   recap: readonly DossierRecapGroup[],
   tranches: ReadonlyMap<string, readonly TrancheThreshold[]>,
+  labels: Readonly<Record<string, string>> = {},
 ): readonly CalendarPage[] {
-  return recap.map((group) => pageOf(group, tranches));
+  return recap.map((group) => pageOf(group, tranches, labels));
 }
 
 function pageOf(
   group: DossierRecapGroup,
   tranches: ReadonlyMap<string, readonly TrancheThreshold[]>,
+  labels: Readonly<Record<string, string>>,
 ): CalendarPage {
   const split = group.lines.map((line) => splitOf(line, tranches.get(line.sku) ?? []));
-  const columns = columnsOf(split);
+  const columns = columnsOf(split, labels);
   const rows = split.map(({ line, parts, mismatch }) => ({
     line,
     mismatch,
@@ -121,7 +127,10 @@ function keyOf(threshold: TrancheThreshold): string {
 }
 
 /** Les heures dans l'ordre, puis la journée, puis « Sans heure » — seulement celles qui servent. */
-function columnsOf(split: readonly Split[]): readonly CalendarColumn[] {
+function columnsOf(
+  split: readonly Split[],
+  labels: Readonly<Record<string, string>>,
+): readonly CalendarColumn[] {
   const used = new Set(
     split.flatMap(({ parts }) =>
       [...parts.entries()].filter(([, quantity]) => quantity > 0).map(([key]) => key),
@@ -129,7 +138,11 @@ function columnsOf(split: readonly Split[]): readonly CalendarColumn[] {
   );
   const hours = [...used].filter((key) => key !== DAY_KEY && key !== REST_KEY).sort();
   return [
-    ...hours.map((hour) => ({ key: hour, kind: "deadline" as const, label: `avant ${hour}` })),
+    ...hours.map((hour) => ({
+      key: hour,
+      kind: "deadline" as const,
+      label: labels[hour] ?? `avant ${hour}`,
+    })),
     ...(used.has(DAY_KEY)
       ? [{ key: DAY_KEY, kind: "day" as const, label: "Dans la journée" }]
       : []),

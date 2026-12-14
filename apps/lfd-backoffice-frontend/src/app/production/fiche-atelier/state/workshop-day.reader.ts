@@ -50,6 +50,9 @@ export class WorkshopDayReader {
   /** Les fiches, une par rayon, dans l'ordre et avec les comptes du serveur. */
   readonly groups = computed(() => this.view()?.groups ?? []);
 
+  /** En mode vagues, le nom de chaque tranche par heure de début ; vide sinon. */
+  readonly trancheLabels = computed(() => this.view()?.trancheLabels ?? {});
+
   /**
    * 🔴 La lecture des rayons a-t-elle échoué au serveur ? La fiche reste juste —
    * les quantités ne dépendent pas du catalogue — mais tout est sous « Rayon

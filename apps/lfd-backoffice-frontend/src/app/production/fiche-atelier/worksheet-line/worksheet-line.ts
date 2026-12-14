@@ -14,6 +14,7 @@ import { BatchChips } from '../batch-chips/batch-chips';
 import {
   beforeLabel,
   clockLabel,
+  type TrancheLabels,
   currentStep,
   isLate,
   lateMinutes,
@@ -80,6 +81,8 @@ export class WorksheetLine {
 
   /** « Maintenant », en minutes depuis minuit — l'horloge de la fiche. */
   readonly now = input.required<number>();
+  /** En mode vagues, le nom de chaque tranche : les paliers lisent « Matin », pas l'heure. */
+  readonly trancheLabels = input<TrancheLabels>({});
   /**
    * Une fournée en route : « +30 · envoi… » pendant l'envoi, « +30 · en
    * attente » gardée sans réseau. Jamais ajoutée aux chiffres servis — la
@@ -134,7 +137,9 @@ export class WorksheetLine {
     return `palier ${String(rank)} sur ${String(all.length)} · ${this.figure(current.q)}`;
   });
 
-  protected readonly stepBefore = computed(() => beforeLabel(this.current()?.before ?? null));
+  protected readonly stepBefore = computed(() =>
+    beforeLabel(this.current()?.before ?? null, this.trancheLabels()),
+  );
 
   protected readonly container = computed(() => {
     const container = this.line().container;
@@ -198,7 +203,7 @@ export class WorksheetLine {
         max: SEGMENT_SCALE,
         tone,
         current: isCurrent,
-        label: `${met ? '✓ ' : ''}${this.figure(step.q)} ${beforeLabel(step.before)}`,
+        label: `${met ? '✓ ' : ''}${this.figure(step.q)} ${beforeLabel(step.before, this.trancheLabels())}`,
       };
     });
   });

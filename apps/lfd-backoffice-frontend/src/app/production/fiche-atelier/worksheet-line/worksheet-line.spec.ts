@@ -108,6 +108,17 @@ describe('une ligne, vue par produit', () => {
    * le gros chiffre disait « 365 / 365 » — le reste sur le palier — et se
    * lisait comme une ligne finie.
    */
+  it('en mode vagues, le palier en cours se dit par le nom de la vague', () => {
+    const fixture = TestBed.createComponent(WorksheetLine);
+    fixture.componentRef.setInput('line', line());
+    fixture.componentRef.setInput('now', NOW);
+    fixture.componentRef.setInput('trancheLabels', { '09:30': 'Matin' });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(text(el, '.wl-left-when')).toBe('à sortir Matin');
+  });
+
   it('ne dit jamais « max / max » sur une ligne pas commencée', () => {
     const el: HTMLElement = render(
       line({

@@ -429,6 +429,14 @@ export interface ProductionWorksheetView {
    */
   readonly workstationsKnown?: boolean;
   /**
+   * Le nom de chaque tranche, par heure de début `HH:mm` (« 05:00 » →
+   * « Matin ») : rempli en mode vagues seulement, vide sinon — la même forme
+   * que `ProductionDueThresholdsView.trancheLabels`. L'écran titre un palier
+   * par `trancheLabels[before] ?? « avant <heure> »`. Facultatif dans le TYPE
+   * pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly trancheLabels?: Readonly<Record<string, string>>;
+  /**
    * La journée servie, relativement à aujourd'hui **selon l'horloge du
    * serveur**. `null` = ni aujourd'hui ni demain.
    */

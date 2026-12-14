@@ -130,10 +130,9 @@ function bareReading(
   checks: CheckTable,
   waiting: FixedOvenWaitingOrders = new FixedOvenWaitingOrders(),
   problems: InMemoryProblems = new InMemoryProblems(),
+  posed: ProductionTrancheSettings = ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []),
 ): ProductionWorksheetReading {
-  const settings = new InMemoryTrancheSettings(
-    ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []),
-  );
+  const settings = new InMemoryTrancheSettings(posed);
   return new ProductionWorksheetReading(
     new Days(closedDay()),
     new NoDemand(),
@@ -175,6 +174,32 @@ describe("ProductionWorksheetReading — paliers et contrôle qualité", () => {
     expect(seigle?.deadlines).toEqual([
       { quantity: 20, before: "05:00" },
       { quantity: 10, before: "07:00" },
+    ]);
+  });
+
+  it("hors mode vagues, la fiche ne nomme aucune tranche", async () => {
+    const view = await readingWith(DUE, new CheckTable()).read(DAY);
+
+    expect(view.trancheLabels).toEqual({});
+  });
+
+  it("en mode vagues, la fiche sert le nom de chaque vague par son heure de début", async () => {
+    const waves = ProductionTrancheSettings.set(
+      "waves",
+      [],
+      [
+        { startsAt: "05:00", label: "Matin" },
+        { startsAt: "09:00", label: "Midi" },
+      ],
+    );
+    const reading = bareReading(DUE, new CheckTable(), undefined, undefined, waves);
+
+    const view = servedWorksheet(await reading.contentOf(DAY), NOW);
+
+    expect(view.trancheLabels).toEqual({ "05:00": "Matin", "09:00": "Midi" });
+    expect(view.lines.find((line) => line.sku === SEIGLE)?.deadlines).toEqual([
+      { quantity: 20, before: "05:00" },
+      { quantity: 10, before: "09:00" },
     ]);
   });
 

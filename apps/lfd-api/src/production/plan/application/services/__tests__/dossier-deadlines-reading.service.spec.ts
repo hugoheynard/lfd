@@ -31,9 +31,40 @@ describe("DossierDeadlinesReading — le dossier (plan) : les tranches du jour, 
 
     const ranged = await reading.read(DAY);
 
-    expect(ranged?.get("CRO")).toEqual([
+    expect(ranged?.bySku.get("CRO")).toEqual([
       { kind: "deadline", before: "05:00", quantity: 10, cumulative: 10 },
     ]);
+  });
+
+  it("en mode vagues, rend le nom de chaque vague par son heure de début", async () => {
+    const waves = ProductionTrancheSettings.set(
+      "waves",
+      [],
+      [
+        { startsAt: "05:00", label: "Matin" },
+        { startsAt: "11:00", label: "Midi" },
+      ],
+    );
+    const reading = new Reading(
+      new FixedDueThresholds(DUE),
+      new InMemoryTrancheSettings(waves).reader(),
+    );
+
+    const ranged = await reading.read(DAY);
+
+    expect(ranged?.labels).toEqual({ "05:00": "Matin", "11:00": "Midi" });
+    expect(ranged?.bySku.get("CRO")).toEqual([
+      { kind: "deadline", before: "05:00", quantity: 10, cumulative: 10 },
+    ]);
+  });
+
+  it("hors mode vagues, aucun nom : le papier garde les heures", async () => {
+    const reading = new Reading(
+      new FixedDueThresholds(DUE),
+      new InMemoryTrancheSettings(POSED).reader(),
+    );
+
+    expect((await reading.read(DAY))?.labels).toEqual({});
   });
 
   it("un commerce injoignable rend `null`, sans lever", async () => {

@@ -5,7 +5,7 @@ import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { LineProblemNote } from '../line-problem-note/line-problem-note';
-import { beforeLabel, steps } from '../rules/workshop-deadlines';
+import { beforeLabel, steps, type TrancheLabels } from '../rules/workshop-deadlines';
 
 /** Un palier de la ligne, dit en une pastille. */
 interface StepBadge {
@@ -35,6 +35,8 @@ export class LineAlwaysGreen {
   readonly busy = input(false);
   /** « En attente de : Boulangerie » — les étapes qui n'ont pas coché ; `null` : aucune. */
   readonly stepsWaiting = input<string | null>(null);
+  /** En mode vagues, le nom de chaque tranche : le palier lit « 120 Matin ». */
+  readonly trancheLabels = input<TrancheLabels>({});
 
   /** « Problème » : le parent ouvre le panneau rouge. */
   readonly problem = output<void>();
@@ -52,7 +54,7 @@ export class LineAlwaysGreen {
       const met = produced >= step.to;
       return {
         key: step.to,
-        label: `${met ? '✓ ' : ''}${this.figure(step.q)} ${beforeLabel(step.before)}`,
+        label: `${met ? '✓ ' : ''}${this.figure(step.q)} ${beforeLabel(step.before, this.trancheLabels())}`,
         variant: met ? 'success' : 'neutral',
       };
     });

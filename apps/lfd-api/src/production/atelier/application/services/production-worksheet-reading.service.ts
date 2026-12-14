@@ -61,7 +61,8 @@ import { WorksheetTrackingLevelsReading } from "./worksheet-tracking-levels.js";
  * Chaque ligne porte ses paliers — ses tranches, rangées par le réglage de
  * l'atelier — et le verdict qualité courant de son SKU, le même que la
  * Supervision, lu par le port que la qualité publie (`QualityLineStatusReader`).
- * Des tranches illisibles laissent la fiche servie, sans paliers. La
+ * En mode vagues, la fiche sert aussi le nom de chaque tranche
+ * (`trancheLabels`). Des tranches illisibles laissent la fiche servie, sans paliers. La
  * traduction d'une ligne vers le contrat vit dans `worksheet-line-views.ts`.
  *
  * ## La demande d'une journée ouverte : commandes ET réassorts
@@ -155,7 +156,7 @@ export class ProductionWorksheetReading {
       this.expectedResupplies.expectedBetween(ServiceRange.of(day.value, day.value)),
       this.orders.producibleFor(day),
       this.containers.allBySku(),
-      this.deadlines.read(day),
+      this.deadlines.readWithLabels(day),
       loading.then((loaded) => this.quality.linesOf(loaded)),
       this.waitingOrNull(day),
       this.display.current(),
@@ -196,7 +197,7 @@ export class ProductionWorksheetReading {
       grouping.source,
     );
     const viewOf = lineViewOf({
-      tranches,
+      tranches: tranches?.bySku ?? null,
       quality: new Map(quality.map((status) => [status.sku, status])),
       waiting,
       trackingLevelOf: tracked.outputLevelOf,
@@ -216,6 +217,7 @@ export class ProductionWorksheetReading {
       shelvesKnown: grouping.shelvesKnown,
       grouping: settings.grouping,
       workstationsKnown: grouping.workstationsKnown,
+      trancheLabels: { ...(tranches?.labels ?? {}) },
     };
     const complete =
       grouping.shelvesKnown && grouping.workstationsKnown && tranches !== null && tracked.known;

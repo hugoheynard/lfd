@@ -8,6 +8,7 @@ import { LineStep } from '../line-step/line-step';
 import { WorksheetLine } from '../worksheet-line/worksheet-line';
 import type { LinePending } from '../outbox/workshop-outbox';
 import { isStepLine, trackingLevelOf } from '../rules/workshop-line-gestures';
+import type { TrancheLabels } from '../rules/workshop-deadlines';
 
 /**
  * **Une ligne de la fiche, dans le composant de son niveau de suivi**
@@ -43,6 +44,8 @@ export class WorkshopLineView {
   readonly workstationId = input<string | null>(null);
   /** « En attente de : Boulangerie » — les étapes qui n'ont pas coché ; `null` : aucune. */
   readonly stepsWaiting = input<string | null>(null);
+  /** En mode vagues, le nom de chaque tranche : les paliers lisent « Matin », pas l'heure. */
+  readonly trancheLabels = input<TrancheLabels>({});
 
   /** Une fournée de cette quantité (détaillé). */
   readonly recorded = output<number>();

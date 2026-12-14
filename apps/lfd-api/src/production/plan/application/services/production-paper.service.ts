@@ -260,7 +260,9 @@ export class ProductionPaperRenderer {
       house.display.dossierLineOrder,
     );
     const calendar: readonly CalendarPage[] =
-      inputs.tranches === null ? [] : dossierCalendarOf(dossier.recap, inputs.tranches);
+      inputs.tranches === null
+        ? []
+        : dossierCalendarOf(dossier.recap, inputs.tranches.bySku, inputs.tranches.labels);
     const bytes = await renderDayDossierPdf(
       dossier,
       stamp,
@@ -321,7 +323,7 @@ export class ProductionPaperRenderer {
         // Illisibles, le dossier part sans calendrier et n'est pas archivé.
         parts.has("calendar")
           ? this.tranches.read(ServiceDay.of(snapshot.serviceDay))
-          : Promise.resolve(new Map()),
+          : Promise.resolve({ bySku: new Map(), labels: {} }),
         withSheets ? this.functionSheets.read(snapshot.serviceDay) : Promise.resolve([]),
       ]);
     // Le rangement (mode, sous-catégories, postes) est lu au tirage et figé

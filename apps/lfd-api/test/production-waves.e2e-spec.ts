@@ -6,11 +6,12 @@
  * mode acceptent le réglage, il revient trié avec son fait, un PUT sans
  * `waves` garde celles en vigueur, une saisie refusée n'écrit rien, et les
  * seuils du jour se rangent comme en mode fixe sur les heures de début, leurs
- * noms servis à côté.
+ * noms servis à côté — par les seuils du jour comme par la fiche d'atelier.
  */
 import type {
   ProductionDueThresholdsView,
   ProductionSettingsView,
+  ProductionWorksheetView,
 } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
@@ -65,6 +66,12 @@ async function settings(): Promise<ProductionSettingsView> {
 async function dueThresholds(): Promise<ProductionDueThresholdsView> {
   return jsonBody<ProductionDueThresholdsView>(
     await staff().get(`/admin/production/batch/${DAY}/due-thresholds`).expect(200),
+  );
+}
+
+async function worksheet(): Promise<ProductionWorksheetView> {
+  return jsonBody<ProductionWorksheetView>(
+    await staff().get(`/admin/production/worksheet?date=${DAY}`).expect(200),
   );
 }
 
@@ -176,11 +183,16 @@ describe("les seuils du jour rangés en vagues (S1)", () => {
       { kind: "deadline", before: "05:00", quantity: 4, cumulative: 4 },
       { kind: "deadline", before: "07:00", quantity: 6, cumulative: 10 },
     ]);
+    expect((await worksheet()).trancheLabels).toEqual({
+      "05:00": "Matin",
+      "07:00": "Seconde fournée",
+    });
   });
 
   it("hors du mode vagues, aucun nom n'est servi", async () => {
     await seedDay();
 
     expect((await dueThresholds()).trancheLabels).toEqual({});
+    expect((await worksheet()).trancheLabels).toEqual({});
   });
 });

@@ -49,6 +49,16 @@ describe("dossierCalendarOf", () => {
     expect(page?.rows[0]?.quantities).toEqual([20, 40, 40]);
   });
 
+  it("en mode vagues, une colonne lit le nom de la vague, les autres gardent leur heure", () => {
+    const [page] = dossierCalendarOf(
+      [group("Viennoiseries", [line("CROI", 100)])],
+      new Map([["CROI", [at("05:00", 20), at("11:00", 80, 100)]]]),
+      { "05:00": "Matin" },
+    );
+
+    expect(page?.columns.map((column) => column.label)).toEqual(["Matin", "avant 11:00"]);
+  });
+
   it("la somme d'une ligne est toujours le total du produit", () => {
     const [page] = dossierCalendarOf(
       [group("Pains", [line("BAG", 300), line("CAMP", 12)])],

@@ -53,6 +53,19 @@ describe('une ligne toujours vert', () => {
     expect(el.querySelectorAll('button')).toHaveLength(1);
   });
 
+  it('en mode vagues, un palier se dit par le nom de la vague', () => {
+    const fixture = TestBed.createComponent(LineAlwaysGreen);
+    fixture.componentRef.setInput('line', LINE);
+    fixture.componentRef.setInput('trancheLabels', { '07:00': 'Matin' });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const steps = [...el.querySelectorAll('[data-line-step]')].map((node) =>
+      node.textContent?.trim(),
+    );
+
+    expect(steps).toEqual(['✓ 120 Matin', '120 avant 11 h 00']);
+  });
+
   it('« Problème » est le seul geste', () => {
     const { el, problems } = render(LINE);
 
