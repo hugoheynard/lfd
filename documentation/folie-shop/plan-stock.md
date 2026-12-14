@@ -309,8 +309,8 @@ pièces promises au web, et le solde dit combien de chacune (§ 5.3). Un
 transfert entre un entrepôt et l'emplacement en ligne qu'il héberge est
 **immédiat** (pas de transit, pas de comptage d'arrivée) et ne bouge rien sur
 l'étagère : il fait passer des pièces d'une adresse, de l'entrepôt à
-l'en-ligne. Choix à confirmer **avant S1** (§ 13, Q1) : il fixe la clé du
-solde, qui ne se change plus après la première migration.
+l'en-ligne. Décidé par Hugo le 2026-12-14 : allouer de la ressource à un canal
+de vente lui donne son stock. Ce choix fixe la clé du solde.
 
 **Le transit est un emplacement.** Un transfert expédié met ses pièces au
 transit, qui n'a qu'une adresse ; elles en sortent à l'arrivée. La somme des
@@ -776,11 +776,9 @@ de la même déclinaison donnent le même SKU.
 
 ## 13. Ce que Hugo tranche avant le bâti
 
-- **Q1 — La boutique en ligne a son stock à elle**, alloué par transfert
-  (§ 5.1, proposé), ou elle vend directement ce qu'il y a dans un entrepôt
-  désigné ? Le premier garde du stock pour les boutiques physiques ; le second
-  évite un geste de répartition pour le web. **À trancher avant S1** : la
-  réponse fixe la clé du solde.
+- ~~Q1~~ — **Tranché par Hugo le 2026-12-14** : la boutique en ligne a son
+  stock à elle, alloué depuis l'entrepôt où il dort physiquement (§ 5.1). La
+  clé du solde `(emplacement, adresse, SKU)` en découle.
 - **Q2 — Les boutiques physiques** : la saisie des ventes par lot (§ 8)
   suffit-elle au départ, et quelle caisse est prévue ?
 - **Q3 — Le taux de change** : saisi à la réception (§ 4.6, proposé), ou
