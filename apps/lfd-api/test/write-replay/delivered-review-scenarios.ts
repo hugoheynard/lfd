@@ -14,11 +14,12 @@ export const DELIVERED_REVIEW_SCENARIOS: ScenarioSet = {
   [routeKey(CONTROLLER, "propose")]: async ({ ctx }) => {
     const order = await remittedAccountOrder(ctx, 5);
     const review = {
-      corrections: [{ sku: CROISSANT, delivered: 4 }],
+      // 3 partis sur 5 : le serveur déduit les 2 manquants, tous remplacés.
+      corrections: [{ sku: CROISSANT, delivered: 3 }],
       replacements: [
         {
           replacedSku: CROISSANT,
-          replacedQuantity: 2,
+          replacedQuantity: null,
           replacementSku: PAIN_AU_CHOCOLAT,
           replacementQuantity: 2,
         },
