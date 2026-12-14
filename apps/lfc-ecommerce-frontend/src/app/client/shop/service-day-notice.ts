@@ -160,6 +160,7 @@ export class ServiceDayNotice {
               : copy.itemTooLateOthers,
           {
             count: String(notice.others + 1),
+            items: notice.items.map((name) => `« ${name} »`).join(', '),
             day: weekdayLabel(notice.day, locale),
             next: weekdayLabel(notice.next, locale),
           },

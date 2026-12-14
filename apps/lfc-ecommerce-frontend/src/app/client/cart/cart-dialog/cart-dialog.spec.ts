@@ -23,7 +23,6 @@ import { FoldPanelRef } from 'fold-ng';
 
 import { PieceRequest } from '../../shop/piece-request.service';
 import { ServiceDayNotice } from '../../shop/service-day-notice';
-import { COMMAND_TERMS_FR } from '../../copy/screens/command-terms.copy';
 import { GuestIdentityForm } from '../guest-identity-form/guest-identity-form';
 import { SalesTermsConsent } from '../sales-terms-consent.service';
 import { ShopQuote, type QuoteStatus } from '../shop-quote.service';
@@ -900,7 +899,9 @@ describe('le panier refuse un jour qui n’est plus possible', () => {
     const fixture = boot({ auth: RECONNU, dayGone: true });
 
     expect(bouton(fixture)?.disabled).toBe(true);
-    expect(note(fixture)?.textContent?.trim()).toBe(COMMAND_TERMS_FR.dayUnavailable);
+    // Régression : « Ce jour n’est plus possible » ne disait pas QUEL article
+    // bloquait (Le Grizzly, 2026-12-14) ; le bouton redit la raison exacte.
+    expect(note(fixture)?.textContent?.trim()).toBe('Trop tard pour lundi.');
     expect(bouton(fixture)?.getAttribute('aria-describedby')).toBe(note(fixture)?.id);
     bouton(fixture)?.click();
     await Promise.resolve();

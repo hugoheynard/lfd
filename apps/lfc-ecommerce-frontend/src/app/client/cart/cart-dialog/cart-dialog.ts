@@ -348,9 +348,10 @@ export class CartDialog {
       return c.slotMissing;
     }
     // Le jour retenu n'est plus possible (2026-10-26) : la passation le
-    // refuserait. L'encadré du jour porte « Modifier ».
+    // refuserait. L'encadré du jour porte « Modifier ». À côté du bouton, la
+    // raison exacte — l'article qui bloque, nommé — et non une phrase vague.
     if (this.dayUnavailable()) {
-      return this.termsCopy().dayUnavailable;
+      return this.dayNotice.message() ?? this.termsCopy().dayUnavailable;
     }
     if (this.identityNeeded() && this.signingIn()) {
       return c.payBlockedSignIn;

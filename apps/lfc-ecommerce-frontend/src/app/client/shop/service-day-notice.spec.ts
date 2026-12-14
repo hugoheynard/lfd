@@ -169,8 +169,9 @@ describe('ServiceDayNotice — l’heure limite annoncée', () => {
     TestBed.inject(CartStore).setQuantity(piece.sku, 1);
     TestBed.tick();
 
+    // Le client doit savoir QUEL article retirer (Hugo, 2026-12-14).
     expect(notice.message()).toBe(
-      'Un article de votre panier : trop tard pour jeudi, possible à partir de samedi.',
+      '« Tarte myrtille T1 » se commande trop tard pour jeudi : possible à partir de samedi. Retirez-le du panier ou changez le jour.',
     );
   });
 

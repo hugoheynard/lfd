@@ -2435,24 +2435,24 @@
         },
         {
           "key": "commandTerms.itemTooLate",
-          "fr": "Un article de votre panier : trop tard pour {day}, possible à partir de {next}.",
-          "en": "An item in your basket: too late for {day}, available from {next}.",
+          "fr": "{items} se commande trop tard pour {day} : possible à partir de {next}. Retirez-le du panier ou changez le jour.",
+          "en": "{items} is ordered too late for {day}: available from {next}. Remove it from your basket or change the day.",
           "it": "Un articolo del vostro carrello: troppo tardi per {day}, possibile da {next}.",
-          "variables": ["day", "next"]
+          "variables": ["items", "day", "next"]
         },
         {
           "key": "commandTerms.itemTooLateOther",
-          "fr": "2 articles de votre panier : trop tard pour {day}, possible à partir de {next}.",
-          "en": "2 items in your basket: too late for {day}, available from {next}.",
+          "fr": "{items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour.",
+          "en": "{items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day.",
           "it": "2 articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.",
-          "variables": ["day", "next"]
+          "variables": ["items", "day", "next"]
         },
         {
           "key": "commandTerms.itemTooLateOthers",
-          "fr": "{count} articles de votre panier : trop tard pour {day}, possible à partir de {next}.",
-          "en": "{count} items in your basket: too late for {day}, available from {next}.",
+          "fr": "{count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour.",
+          "en": "{count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day.",
           "it": "{count} articoli del vostro carrello: troppo tardi per {day}, possibile da {next}.",
-          "variables": ["count", "day", "next"]
+          "variables": ["count", "day", "items", "next"]
         },
         {
           "key": "commandTerms.modeTitle",

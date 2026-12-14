@@ -80,13 +80,14 @@ export interface CommandTermsCopy {
   readonly cutoffCalmItem: string;
   /**
    * 🔴 La limite d'un ARTICLE du panier est déjà passée pour ce jour — la
-   * passation le refuserait (Hugo, 2026-10-21) : « Un article de votre panier :
-   * trop tard pour jeudi, possible à partir de samedi ». `{day}`, `{next}`.
+   * passation le refuserait (Hugo, 2026-10-21). L'article est NOMMÉ (`{items}`,
+   * entre guillemets) : le client doit savoir lequel retirer (Hugo,
+   * 2026-12-14). `{day}`, `{next}`.
    */
   readonly itemTooLate: string;
-  /** La même chose, deux articles : `{next}` le jour le plus tardif. */
+  /** La même chose, deux articles nommés : `{next}` le jour le plus tardif. */
   readonly itemTooLateOther: string;
-  /** La même chose, `{count}` articles (trois ou plus). */
+  /** La même chose, `{count}` articles nommés (trois ou plus). */
   readonly itemTooLateOthers: string;
 
   /** La question qui précède les deux portes quand rien n'est choisi (O6, 2026-10-13). */
@@ -152,11 +153,12 @@ export const COMMAND_TERMS_FR: CommandTermsCopy = {
   cutoffCalm: 'Pour {day}, commandez avant {time}.',
   cutoffCountdownItem: 'Plus que {left} pour commander un article de votre panier pour {day}.',
   cutoffCalmItem: 'Pour {day}, un article de votre panier se commande avant {time}.',
-  itemTooLate: 'Un article de votre panier : trop tard pour {day}, possible à partir de {next}.',
+  itemTooLate:
+    '{items} se commande trop tard pour {day} : possible à partir de {next}. Retirez-le du panier ou changez le jour.',
   itemTooLateOther:
-    '2 articles de votre panier : trop tard pour {day}, possible à partir de {next}.',
+    '{items} se commandent trop tard pour {day} : possibles à partir de {next}. Retirez-les du panier ou changez le jour.',
   itemTooLateOthers:
-    '{count} articles de votre panier : trop tard pour {day}, possible à partir de {next}.',
+    '{count} articles se commandent trop tard pour {day} : {items}. Possibles à partir de {next} : retirez-les du panier ou changez le jour.',
   modeTitle: 'Retrait ou coursier ?',
   close: 'Fermer',
   firstDayMoved:
@@ -197,9 +199,12 @@ export const COMMAND_TERMS_EN: CommandTermsCopy = {
   cutoffCalm: 'For {day}, order before {time}.',
   cutoffCountdownItem: 'Only {left} left to order an item in your basket for {day}.',
   cutoffCalmItem: 'For {day}, an item in your basket must be ordered before {time}.',
-  itemTooLate: 'An item in your basket: too late for {day}, available from {next}.',
-  itemTooLateOther: '2 items in your basket: too late for {day}, available from {next}.',
-  itemTooLateOthers: '{count} items in your basket: too late for {day}, available from {next}.',
+  itemTooLate:
+    '{items} is ordered too late for {day}: available from {next}. Remove it from your basket or change the day.',
+  itemTooLateOther:
+    '{items} are ordered too late for {day}: available from {next}. Remove them from your basket or change the day.',
+  itemTooLateOthers:
+    '{count} items are ordered too late for {day}: {items}. Available from {next}: remove them from your basket or change the day.',
   modeTitle: 'Pickup or courier?',
   close: 'Close',
   firstDayMoved: 'Pickups and deliveries start on {day}: your basket has been moved to that date.',

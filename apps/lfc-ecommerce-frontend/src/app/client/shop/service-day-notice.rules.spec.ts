@@ -257,6 +257,7 @@ describe('decideDayNotice — un article déjà trop tard', () => {
       kind: 'itemTooLate',
       day: THURSDAY,
       item: 'Tarte myrtille T1',
+      items: ['Tarte myrtille T1'],
       others: 0,
       next: '2026-10-24',
     });
@@ -269,6 +270,7 @@ describe('decideDayNotice — un article déjà trop tard', () => {
       kind: 'itemTooLate',
       day: WEDNESDAY,
       item: 'la bûche',
+      items: ['la bûche', 'Tarte myrtille T1', 'le kouglof'],
       others: 2,
       next: '2026-10-25',
     });
@@ -299,7 +301,14 @@ describe('dayNoLongerPossible et offersDayChange', () => {
   });
 
   it('bloque quand un article est trop tard pour le jour CHOISI, pas sans choix', () => {
-    const notice = { kind: 'itemTooLate', day: D, item: 'la tarte', others: 0, next: N } as const;
+    const notice = {
+      kind: 'itemTooLate',
+      day: D,
+      item: 'la tarte',
+      items: ['la tarte'],
+      others: 0,
+      next: N,
+    } as const;
     expect(dayNoLongerPossible(notice, D)).toBe(true);
     expect(dayNoLongerPossible(notice, null)).toBe(false);
     expect(offersDayChange(notice, null)).toBe(false);

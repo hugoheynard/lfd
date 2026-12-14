@@ -75,6 +75,8 @@ export type DayNotice =
       readonly kind: 'itemTooLate';
       readonly day: string;
       readonly item: string;
+      /** Tous les articles trop tard, dans l'ordre du panier : le client doit savoir lesquels retirer. */
+      readonly items: readonly string[];
       readonly others: number;
       readonly next: string;
     }
@@ -206,7 +208,14 @@ function itemTooLate(
     (latest, entry) => (entry.next > latest ? entry.next : latest),
     head.next,
   );
-  return { kind: 'itemTooLate', day, item: head.name, others: late.length - 1, next };
+  return {
+    kind: 'itemTooLate',
+    day,
+    item: head.name,
+    items: late.map((entry) => entry.name),
+    others: late.length - 1,
+    next,
+  };
 }
 
 /** La limite de demain, seulement si elle est bien passée. */
