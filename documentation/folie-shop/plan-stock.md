@@ -10,7 +10,11 @@
 > Hugo tranche avant le bâti. Le plan touche l'argent (le coût et la valeur
 > du stock) : `vitruve` l'a contredit le 2026-12-14, et ses cinq objections
 > bloquantes sont reprises (clé du solde, revalorisation, registre de valeur,
-> transitions des réservations, contingent de précommande).
+> transitions des réservations, contingent de précommande). Complété le même
+> jour, à la demande de Hugo, de ce qu'un outil de stock de marque textile fait
+> de mieux : saisons et budget d'achat, liste de colisage, retours au
+> fournisseur, retrait et expédition depuis une boutique, kits, scan sans
+> réseau.
 
 ## 1. En deux mots
 
@@ -35,6 +39,7 @@ flowchart LR
     W --> T["Transfert<br/>(la répartition, proposée par les seuils)"]
     T --> S1["Boutique physique"]
     T --> S2["Boutique en ligne"]
+    S1 -. "retrait ou expédition pour le web" .-> CL
     S2 --> CL["Client"]
     CL -. retour .-> W
 ```
@@ -60,10 +65,10 @@ Deux sous-contextes du bloc `folie-shop`, dans le schéma `folie_shop`, comme
 le catalogue (plan du catalogue, § 3 : un sous-contexte ne prend son propre
 bloc que le jour où un deuxième métier s'en sert).
 
-| Sous-contexte | Dossier                      | Ce qu'il possède                                                                                                                       |
-| ------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Les achats    | `src/folie-shop/purchasing/` | fournisseurs, cartons fournisseur, commandes fournisseur, conteneurs, frais d'approche, factures fournisseur                           |
-| Le stock      | `src/folie-shop/stock/`      | emplacements, adresses, mouvements, soldes, réservations, réceptions, transferts, inventaires, retours, coût moyen, seuils, prévisions |
+| Sous-contexte | Dossier                      | Ce qu'il possède                                                                                                                                                                      |
+| ------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Les achats    | `src/folie-shop/purchasing/` | fournisseurs, cartons fournisseur, commandes fournisseur, conteneurs et listes de colisage, frais d'approche, factures fournisseur, retours au fournisseur, saisons et budget d'achat |
+| Le stock      | `src/folie-shop/stock/`      | emplacements, adresses, mouvements, soldes, réservations, réceptions, transferts, inventaires, retours clients, sources d'une commande, kits, valeur, seuils, prévisions              |
 
 **Pourquoi deux et pas un.** L'achat parle de ce qu'on **attend** et de ce
 qu'on **doit** ; le stock, de ce qu'on **a**. La réception est le geste qui les
@@ -76,31 +81,61 @@ stock textile.
 **La clé d'un article est le SKU** de la déclinaison (plan du catalogue,
 § 5.4 : il ne change jamais). Le stock ne lit pas les tables du catalogue : il
 lit `SellableVariantsReader` et `VariantSnapshotReader`
-(`catalogue/channels/`, qui porte déjà le GTIN), et il écoute ses faits.
+(`catalogue/channels/`, qui porte déjà le GTIN), plus deux lectures que le
+catalogue ajoute (§ 11) : `VariantByBarcodeReader` et
+`VariantClassificationReader` (par SKU : produit, catégorie, taille, couleur et
+référence fournisseur, que la déclinaison porte déjà). Il écoute ses faits.
+
+**Les droits.** Trois ressources neuves, ajoutées à `StaffResource` par la
+migration du lot qui les ouvre, et accordées **à l'écran**
+(`/admin/staff-roles`), jamais par la migration : `folie_shop_stock`
+(emplacements, mouvements, transferts, inventaires), `folie_shop_purchasing`
+(fournisseurs, commandes, conteneurs, saisons, budget) et
+`folie_shop_stock_value` (tout ce qui montre ou écrit un coût : frais,
+change, factures, valeur, marge). Le coût est une information de direction :
+une personne d'entrepôt compte des pièces sans voir ce qu'elles valent.
+Chaque route porte `@AdminSurface` sur sa ressource, `:write` pour les
+gestes. Une perte ou un écart d'inventaire au-delà du seuil de valeur (§ 5.8)
+demande une approbation par une autre personne (§ 5.8) : une perte importante
+ne se valide pas par la seule personne qui l'a constatée.
+
+**La séparation tenue par une porte.** `context-boundaries` et
+`prisma-model-ownership` raisonnent par bloc, et les deux sous-contextes sont
+dans le même bloc : sans porte, « aucun ne lit les tables de l'autre » se
+perdrait au premier raccourci. S1 arme une porte `folie-shop-subcontexts`, sur
+le modèle de `production-subcontexts` : le catalogue, les achats et le stock
+ne s'atteignent que par leur `channels/`, et chaque modèle Prisma `FolieShop*`
+a un seul sous-contexte propriétaire.
 
 ---
 
 ## 3. Les mots
 
-| Français             | Anglais             | Ce que c'est                                                                                          |
-| -------------------- | ------------------- | ----------------------------------------------------------------------------------------------------- |
-| fournisseur          | `supplier`          | à qui on achète                                                                                       |
-| carton fournisseur   | `supplierPack`      | le conditionnement dans lequel un fournisseur vend : 12 pièces d'un SKU, ou un assortiment de tailles |
-| commande fournisseur | `purchaseOrder`     | ce qu'on a commandé, en cartons ou en pièces                                                          |
-| conteneur            | `shipment`          | un envoi physique, avec ses dates ; conteneur maritime, colis express ou palette                      |
-| frais d'approche     | `landedCost`        | fret, douane, transitaire, assurance : ce qui s'ajoute au prix fournisseur                            |
-| facture fournisseur  | `supplierInvoice`   | ce que le fournisseur nous facture, rapproché de ce qu'on a commandé et reçu                          |
-| emplacement          | `location`          | un lieu qui tient du stock : un entrepôt ou un point de vente                                         |
-| adresse              | `bin`               | une case dans un emplacement : allée, étagère, niveau                                                 |
-| mouvement            | `stockMovement`     | une entrée ou une sortie, écrite une fois                                                             |
-| solde                | `stockLevel`        | le physique et le réservé d'un SKU à une adresse, tenus par les mouvements                            |
-| réservation          | `stockReservation`  | une promesse posée sur du physique : un panier, un transfert préparé                                  |
-| réception            | `receipt`           | le comptage d'un conteneur arrivé                                                                     |
-| transfert            | `transfer`          | la répartition : un envoi d'un emplacement à un autre                                                 |
-| inventaire           | `stockCount`        | un comptage qui corrige le solde                                                                      |
-| retour client        | `customerReturn`    | une pièce qui revient d'un client, contrôlée avant de rentrer                                         |
-| seuil                | `replenishmentRule` | le minimum et la cible d'un SKU à un emplacement                                                      |
-| coût moyen           | `averageCost`       | le coût unitaire pondéré d'un SKU, qui valorise le stock                                              |
+| Français             | Anglais                         | Ce que c'est                                                                                           |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| fournisseur          | `supplier`                      | à qui on achète                                                                                        |
+| carton fournisseur   | `supplierPack`                  | le conditionnement dans lequel un fournisseur vend : 12 pièces d'un SKU, ou un assortiment de tailles  |
+| commande fournisseur | `purchaseOrder`                 | ce qu'on a commandé, en cartons ou en pièces                                                           |
+| conteneur            | `shipment`                      | un envoi physique, avec ses dates ; conteneur maritime, colis express ou palette                       |
+| frais d'approche     | `landedCost`                    | fret, douane, transitaire, assurance : ce qui s'ajoute au prix fournisseur                             |
+| facture fournisseur  | `supplierInvoice`               | ce que le fournisseur nous facture, rapproché de ce qu'on a commandé et reçu                           |
+| emplacement          | `location`                      | un lieu qui tient du stock : un entrepôt ou un point de vente                                          |
+| adresse              | `bin`                           | une case dans un emplacement : allée, étagère, niveau                                                  |
+| mouvement            | `stockMovement`                 | une entrée ou une sortie, écrite une fois                                                              |
+| solde                | `stockLevel`, `stockAllocation` | le physique d'un SKU à une adresse et pour un emplacement ; à l'emplacement, le physique et le réservé |
+| réservation          | `stockReservation`              | une promesse posée sur un emplacement : un panier, un transfert préparé, une précommande               |
+| réception            | `receipt`                       | le comptage d'un conteneur arrivé                                                                      |
+| transfert            | `transfer`                      | la répartition : un envoi d'un emplacement à un autre                                                  |
+| inventaire           | `stockCount`                    | un comptage qui corrige le solde                                                                       |
+| retour client        | `customerReturn`                | une pièce qui revient d'un client, contrôlée avant de rentrer                                          |
+| seuil                | `replenishmentRule`             | le minimum et la cible d'un SKU à un emplacement                                                       |
+| coût moyen           | `averageCost`                   | valeur ÷ quantité d'un SKU pour la société, calculé à la lecture, jamais stocké arrondi                |
+| saison               | `season`                        | une période de vente (`PE27`, `AH27`) et la période d'achat qui la prépare                             |
+| budget d'achat       | `openToBuy`                     | ce qu'on s'autorise à acheter pour une saison et une catégorie, en euros de coût                       |
+| liste de colisage    | `packingList`                   | le contenu d'un conteneur, carton par carton, tel que le fournisseur l'annonce                         |
+| retour fournisseur   | `supplierReturn`                | des pièces renvoyées au fournisseur (défaut, erreur), contre un avoir                                  |
+| kit                  | `kit`                           | un article vendu comme un seul SKU, fait d'autres SKU (un coffret)                                     |
+| source d'expédition  | `fulfillmentSource`             | l'emplacement d'où part une commande en ligne : le stock du web, ou une boutique                       |
 
 « Conteneur » est le mot de Hugo. En anglais `shipment` : un envoi n'est pas
 toujours un conteneur maritime, et le modèle est le même pour un colis de
@@ -133,7 +168,11 @@ commande passée lirait un contenu qui n'était pas celui commandé.
 ### 4.3 `PurchaseOrder` — la commande fournisseur
 
 Un fournisseur, une référence (la nôtre, `PO-2026-0001`, et celle du
-fournisseur, facultative), la devise du fournisseur, et des lignes. Une ligne
+fournisseur, facultative), la devise du fournisseur, l'**entrepôt de
+destination** et une **date d'arrivée estimée** (par défaut la date de
+commande plus les délais du fournisseur, § 4.1, et corrigeable), et des
+lignes. C'est ce qui donne un à venir par entrepôt et une date **avant** que
+la marchandise soit en conteneur, donc ce qui permet de précommander tôt. Une ligne
 se commande **en cartons** (`pack`, nombre de cartons) ou **en pièces**
 (`SKU`, quantité) ; une ligne en cartons est développée en pièces par SKU à la
 commande, et c'est en pièces que tout le reste compte. Chaque ligne porte son
@@ -183,9 +222,19 @@ stateDiagram-v2
     in_transit --> arrived: arrivé au dépôt
     arrived --> received: réception validée (au stock)
     planned --> cancelled: annuler
+    in_transit --> lost: déclarer perdu
     received --> [*]
     cancelled --> [*]
+    lost --> [*]
 ```
+
+Un conteneur **perdu** (sinistre, saisie) rend ses lignes au reste à expédier
+de leurs commandes, sauf si Hugo les solde ; l'indemnité d'assurance est hors
+du système. **Un conteneur se reçoit en une fois** : la réception peut durer
+plusieurs jours en brouillon, mais elle se valide une seule fois ; une
+réception partielle n'existe pas en v1. Changer l'entrepôt de destination d'un
+conteneur est un geste nommé (`shipment.destination_changed`) que le stock
+écoute pour les contingents de précommande (§ 7.2).
 
 Trois dates, chacune nullable, car chacune s'ignore avant d'être connue :
 départ, arrivée **prévue**, arrivée **réelle**. L'arrivée prévue change au fil
@@ -210,6 +259,27 @@ d'avertir deux fois.
 Le conteneur porte aussi ses **frais d'approche** (§ 4.5). Il ne bouge pas le
 stock : c'est la réception (§ 5.6) qui le fait, et elle le fait passer à
 `received`.
+
+### 4.4 bis La liste de colisage
+
+Le fournisseur envoie avec chaque conteneur sa **liste de colisage** : un
+fichier, carton par carton, de ce qu'il a chargé. L'importer remplit les
+lignes du conteneur au lieu de les saisir.
+
+- **Le fichier** : CSV, et XLSX (la forme la plus fréquente chez les
+  fournisseurs textile). Aucune bibliothèque n'est au dépôt pour les lire
+  (vérifié le 2026-12-14) : le lot propose une bibliothèque standard
+  (`csv-parse`, `exceljs`) plutôt qu'un lecteur maison.
+- **La correspondance** : une ligne se reconnaît par le SKU, le GTIN ou la
+  référence fournisseur du modèle avec sa taille et sa couleur ; les colonnes
+  se désignent une fois par fournisseur, et le système retient ce choix.
+- **Rien n'est écrit avant confirmation** : l'import rend un aperçu, ligne à
+  ligne, avec ce qui ne se rattache à rien (un code inconnu, une ligne qui
+  dépasse le reste à expédier de la commande) ; on corrige ou on écarte, puis
+  on confirme. Le fichier d'origine est gardé avec le conteneur.
+- **Les cartons** : chaque carton de la liste garde son numéro et son contenu.
+  À la réception, scanner l'étiquette d'un carton fermé compte son contenu
+  annoncé d'un coup ; un carton ouvert se compte pièce par pièce.
 
 ### 4.5 Les frais d'approche
 
@@ -236,12 +306,13 @@ coût** de la période. Les pièces étant fongibles en coût moyen, « encore e
 stock » se mesure ainsi, et seulement ainsi :
 
 ```
-fraction en stock = min(pièces reçues par ce conteneur, physique total du SKU) ÷ pièces reçues par ce conteneur
+fraction en stock = min(pièces reçues par ce conteneur, StockValue.quantity du SKU) ÷ pièces reçues par ce conteneur
 part revalorisée  = arrondi(part × fraction en stock)
 écart de coût     = part − part revalorisée
 ```
 
-Si le physique total est à zéro, toute la part est un écart. Rien ne réécrit
+`StockValue.quantity` compte quarantaine et transit (§ 9.2). Si elle est à
+zéro, toute la part est un écart. Rien ne réécrit
 la valeur d'un mouvement passé.
 
 ### 4.6 Le change
@@ -288,32 +359,67 @@ fait jamais passer la valeur d'un SKU sous zéro : ce qui dépasserait va en
 
 ---
 
+### 4.8 `SupplierReturn` — le retour au fournisseur
+
+Des pièces défectueuses ou envoyées par erreur repartent chez le
+fournisseur. Un retour fournisseur porte le fournisseur, la commande
+d'origine si on la connaît, un motif par ligne (défaut, erreur de taille ou de
+couleur, surplus), et l'emplacement d'où partent les pièces (le plus souvent
+la quarantaine).
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> shipped: expédier (sortie du stock)
+    draft --> cancelled: abandonner
+    shipped --> settled: avoir reçu, ou refus constaté
+    settled --> [*]
+    cancelled --> [*]
+```
+
+- **Expédier** écrit un mouvement `supplier_return` par ligne, valorisé au
+  coût moyen comme toute sortie : les pièces quittent le stock et sa valeur.
+- **Solder** rattache l'**avoir** du fournisseur, un document distinct de la
+  facture (`SupplierCredit`), rapproché **sur le retour** et non sur les
+  lignes de commande : il ne fait jamais baisser le « facturé » d'une commande
+  ni ne revalorise le stock, puisque les pièces sont déjà sorties. Le
+  montant de l'avoir, son montant converti en euros est comparé à la valeur sortie, et la
+  différence est un écart de coût de la période. Un refus du fournisseur solde
+  à zéro : toute la valeur sortie est une perte, nommée comme telle.
+- Un retour fournisseur ouvert empêche d'archiver le fournisseur.
+
 ## 5. Le stock
 
 ### 5.1 `Location` — l'emplacement
 
-| Type        | `kind`       | Ce qu'il fait                                                                 |
-| ----------- | ------------ | ----------------------------------------------------------------------------- |
-| Entrepôt    | `warehouse`  | reçoit les conteneurs et les retours, expédie les transferts                  |
-| Boutique    | `shop`       | reçoit des transferts, vend au comptoir (caisse à part, § 8)                  |
-| En ligne    | `online`     | le stock que la boutique en ligne peut vendre ; physiquement dans un entrepôt |
-| Quarantaine | `quarantine` | l'abîmé et le douteux d'un entrepôt : ne se vend pas, ne disparaît pas        |
-| Transit     | `transit`    | ce qui voyage entre deux emplacements : un seul par société, sans adresse     |
+| Type        | `kind`       | Ce qu'il fait                                                                                      |
+| ----------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| Entrepôt    | `warehouse`  | reçoit les conteneurs et les retours, expédie les transferts                                       |
+| Boutique    | `shop`       | reçoit des transferts, vend au comptoir (caisse à part, § 8)                                       |
+| En ligne    | `online`     | le stock que la boutique en ligne peut vendre ; physiquement dans un entrepôt                      |
+| Quarantaine | `quarantine` | l'abîmé et le douteux d'un entrepôt, sur ses propres adresses : ne se vend pas, ne disparaît pas   |
+| Transit     | `transit`    | ce qui voyage entre deux emplacements : un seul par société, une seule adresse technique `TRANSIT` |
 
 **La boutique en ligne est un emplacement, comme une boutique** : Hugo veut
-« répartir » vers les points de vente physiques **et** digitaux. Son stock est
-alloué par un transfert, et la boutique en ligne ne vend que ce qu'on lui a
+« répartir » vers les points de vente physiques **et** digitaux. Son stock lui est
+alloué, et la boutique en ligne ne vend que ce qu'on lui a
 donné. Physiquement, ses pièces dorment dans un entrepôt (`hostedIn`) et
 **partagent ses adresses** : une étagère porte des pièces de l'entrepôt et des
 pièces promises au web, et le solde dit combien de chacune (§ 5.3). Un
-transfert entre un entrepôt et l'emplacement en ligne qu'il héberge est
-**immédiat** (pas de transit, pas de comptage d'arrivée) et ne bouge rien sur
+transfert entre un entrepôt et l'emplacement en ligne qu'il héberge est une
+**allocation** (`allocate`), **immédiate** (pas de transit, pas de comptage d'arrivée) et ne bouge rien sur
 l'étagère : il fait passer des pièces d'une adresse, de l'entrepôt à
-l'en-ligne. Décidé par Hugo le 2026-12-14 : allouer de la ressource à un canal
+l'en-ligne. La **désallocation** est le même geste en sens inverse, refusé
+au-delà du disponible de l'en-ligne (on ne reprend pas une pièce promise à un
+panier). **Les adresses** : une allocation prend d'abord sur les étagères où
+l'en-ligne a déjà des pièces de ce SKU, puis dans l'ordre des adresses ; une
+désallocation rend dans l'ordre inverse. L'écran propose cette répartition et
+l'équipe peut la changer avant de valider : le solde par adresse dit toujours
+une vérité choisie, jamais une vérité inventée. Décidé par Hugo le 2026-12-14 : allouer de la ressource à un canal
 de vente lui donne son stock. Ce choix fixe la clé du solde.
 
 **Le transit est un emplacement.** Un transfert expédié met ses pièces au
-transit, qui n'a qu'une adresse ; elles en sortent à l'arrivée. La somme des
+transit, sur sa seule adresse technique `TRANSIT` ; elles en sortent à l'arrivée. La somme des
 emplacements reste donc toujours le stock de la société, transit compris : une
 pièce qui voyage reste dans la valeur du stock, et une pièce perdue en route
 sort du transit par un `write_off`.
@@ -330,9 +436,12 @@ emplacement physique naît avec une adresse `GENERAL`** : une boutique, ou un
 entrepôt pas encore adressé, n'en a pas d'autre, et rien n'oblige à adresser.
 Une adresse obligatoire évite une clé nullable dans l'unicité du solde, et
 ajouter les adresses plus tard aurait demandé une migration de données (§ 0 du
-`CLAUDE.md`). L'emplacement en ligne et la quarantaine n'ont pas d'adresses à
-eux : ils utilisent celles de l'entrepôt qui les héberge. Une adresse qui
-porte du physique ne s'archive pas.
+`CLAUDE.md`). **L'emplacement en ligne n'a pas d'adresses à lui** : il
+utilise celles de l'entrepôt qui l'héberge, et c'est le seul partage. **La
+quarantaine a les siennes** (`QUARANTAINE` à sa naissance, puis celles qu'on
+lui donne) : l'abîmé se range à part, et un inventaire d'étagère n'a jamais à
+départager l'abîmé du vendable. Le transit a sa seule adresse `TRANSIT`. Une
+adresse qui porte du physique ne s'archive pas.
 
 Une réception range à une **adresse de réception** de l'entrepôt ; le
 **rangement** (`bin_move`) déplace ensuite vers l'étagère, en deux mouvements
@@ -353,22 +462,31 @@ Le solde est tenu par **deux tables, une par question** :
 - `StockLevel` `(location, bin, sku) → onHand` dit **où est la pièce, et à qui
   elle est**. Une étagère de l'entrepôt peut porter deux lignes pour un même
   SKU : celle de l'entrepôt et celle de l'en-ligne qu'il héberge.
-- `StockAllocation` `(location, sku) → (onHand, reserved)` dit **si elle est
-  libre**. Un panier promet une pièce de la boutique en ligne, pas une
+- `StockAllocation` `(location, sku) → (onHand, reserved, webSafety)` dit
+  **si elle est libre** (`webSafety` : le stock de sécurité qu'une boutique
+  ouverte au web garde hors de sa portée, § 7.4 ; zéro ailleurs). Un panier promet une pièce de la boutique en ligne, pas une
   étagère : la réservation se tient à l'emplacement.
 
 Les deux sont réécrites dans la même transaction que les mouvements. Le
 physique d'un emplacement égale toujours la somme de ses lignes d'adresse, et
 les deux se reconstruisent du registre, qui porte l'emplacement **et**
 l'adresse. En base : `CHECK (on_hand >= 0)` sur l'adresse,
-`CHECK (reserved >= 0 AND on_hand >= reserved)` sur l'emplacement. Le
-disponible est `onHand − reserved`.
+`CHECK (reserved >= 0 AND on_hand >= reserved AND web_safety >= 0)` sur
+l'emplacement. Le disponible est `onHand − reserved` ; le disponible **offert
+au web** est `onHand − reserved − webSafety`, et une réservation posée pour une
+commande en ligne teste **cette** quantité dans son `UPDATE` conditionnel. La
+lecture et l'écriture emploient donc la même formule.
 
 Un prélèvement pour une boutique ne lit que les lignes de l'entrepôt : les
 pièces promises au web ne peuvent pas partir dans un transfert, même posées
-sur la même étagère. Un **inventaire** compte une étagère entière ; l'écart
-s'impute d'abord à la ligne de l'entrepôt, puis, s'il ne suffit pas, à celle
-de l'en-ligne, et un écart positif va à l'entrepôt.
+sur la même étagère. Un **inventaire** compte une étagère entière, où ne
+cohabitent que l'entrepôt et l'en-ligne (la quarantaine a ses adresses,
+§ 5.2) ; un écart négatif s'impute d'abord à la ligne de l'entrepôt, puis,
+s'il ne suffit pas, à celle de l'en-ligne ; un écart positif va à l'entrepôt.
+**Le solde devient toujours le compté.** Si l'en-ligne descend ainsi sous son
+réservé, les réservations en surplus sont relâchées dans la même transaction,
+les plus récentes d'abord, et réacheminées comme au § 7.4 ; l'équipe est
+avertie des commandes touchées, par leur nom.
 
 La règle « jamais sous zéro, jamais plus promis que présent » est tenue deux
 fois : par l'agrégat qui refuse le geste, et par la base qui refuse
@@ -378,21 +496,23 @@ touchée ou un refus), jamais par une lecture suivie d'une écriture. Un geste
 qui touche plusieurs SKU les verrouille **dans l'ordre des SKU**, pour que deux
 paniers croisés ne s'interbloquent pas.
 
-| Raison            | Signe | Écrite par                                     |
-| ----------------- | ----- | ---------------------------------------------- |
-| `receipt`         | +     | la réception                                   |
-| `receipt_damaged` | +     | la réception, en quarantaine                   |
-| `bin_move`        | ±     | le rangement d'une adresse à une autre         |
-| `allocate`        | ±     | entre un entrepôt et l'en-ligne qu'il héberge  |
-| `transfer_out`    | −     | le départ d'un transfert (vers le transit)     |
-| `transfer_in`     | +     | l'arrivée d'un transfert (depuis le transit)   |
-| `count_adjust`    | ±     | un inventaire                                  |
-| `write_off`       | −     | une perte, une casse, un vol, avec un motif    |
-| `shop_sales`      | −     | les ventes d'une boutique, saisies (§ 8)       |
-| `sale`            | −     | une commande en ligne expédiée (plan boutique) |
-| `customer_return` | +     | un retour client remis en vente (§ 7.3)        |
-| `return_damaged`  | +     | un retour client mis en quarantaine            |
-| `revaluation`     | 0     | un frais tardif, un écart de facture (§ 4.5)   |
+| Raison            | Signe | Écrite par                                        |
+| ----------------- | ----- | ------------------------------------------------- |
+| `receipt`         | +     | la réception                                      |
+| `receipt_damaged` | +     | la réception, en quarantaine                      |
+| `bin_move`        | ±     | le rangement d'une adresse à une autre            |
+| `allocate`        | ±     | entre un entrepôt et l'en-ligne qu'il héberge     |
+| `transfer_out`    | −     | le départ d'un transfert (vers le transit)        |
+| `transfer_in`     | +     | l'arrivée d'un transfert (depuis le transit)      |
+| `count_adjust`    | ±     | un inventaire                                     |
+| `write_off`       | −     | une perte, une casse, un vol, avec un motif       |
+| `shop_sales`      | −     | les ventes d'une boutique, saisies (§ 8)          |
+| `sale`            | −     | une commande en ligne expédiée (plan boutique)    |
+| `customer_return` | +     | un retour client remis en vente (§ 7.3)           |
+| `return_damaged`  | +     | un retour client mis en quarantaine               |
+| `revaluation`     | 0     | un frais tardif, un écart de facture (§ 4.5)      |
+| `supplier_return` | −     | un retour au fournisseur (§ 4.8)                  |
+| `kit_assembly`    | ±     | l'assemblage ou le désassemblage d'un kit (§ 7.5) |
 
 La route d'entretien recalcule les soldes à partir du registre et **rend la
 liste des écarts trouvés, sans rien corriger** : réécrire un solde sans
@@ -447,26 +567,43 @@ l'assemble avec ses transferts.
 
 ### 5.6 `Receipt` — la réception
 
-Ouverte sur un conteneur arrivé, à une adresse de réception. Une ligne par
-SKU attendu, avec la quantité **attendue** (recopiée à l'ouverture) et la
-quantité **comptée**, que l'on peut répartir en **bonne** et **abîmée**. On
-peut ajouter une ligne qui n'était pas annoncée.
+Ouverte sur un conteneur arrivé, à une adresse de réception. **Une ligne par
+ligne du conteneur, donc par ligne de commande fournisseur** : c'est elle qui
+porte le prix, la devise et le fournisseur, et c'est par elle que le reçu
+revient aux achats. Chaque ligne a la quantité **attendue** (recopiée à
+l'ouverture) et la quantité **comptée**, répartie en **bonne** et **abîmée**.
 
-**Le comptage se fait au scan** (§ 6) : chaque lecture d'un code ajoute une
-pièce à sa ligne, la lecture d'un code de carton ajoute son contenu entier
-(un carton fermé ne s'ouvre pas pour être compté), et un code inconnu est mis
-de côté, nommé, jamais ignoré. La saisie au clavier reste possible.
+**Le comptage se fait au scan** (§ 6). Un scan désigne un SKU ; quand ce SKU
+figure sur plusieurs lignes du conteneur (deux commandes), le compté
+s'impute **dans l'ordre de passage des commandes**, chaque ligne jusqu'à son
+attendu, et le surplus va à la dernière. Le scan d'un carton de la liste de
+colisage (§ 4.4 bis) va à sa ligne. Un code inconnu est mis de côté, nommé,
+jamais ignoré, et la saisie au clavier reste possible.
+
+**Une pièce non annoncée** (un SKU qui n'est sur aucune ligne du conteneur)
+doit être, avant validation, soit **rattachée** à une ligne de commande
+passée du même fournisseur (elle en prend le prix), soit **déclarée hors
+commande** : elle entre alors au dernier coût moyen connu du SKU, ou à zéro
+s'il n'en a jamais eu, et sa valeur est un écart nommé (§ 9.3). Une réception
+ne se valide pas avec une pièce ni rattachée ni déclarée.
 
 **Valider la réception** écrit, dans une seule transaction :
 
-- un mouvement `receipt` par SKU pour la quantité bonne, à l'adresse de
+- un mouvement `receipt` par ligne pour la quantité bonne, à l'adresse de
   réception, avec sa **valeur** (§ 9.1) ;
 - un mouvement `receipt_damaged` vers la quarantaine, pour l'abîmé, avec sa
   part de la valeur (il a été payé) ;
 - la quantité et la valeur de chaque SKU reçu (§ 9.2) ;
-- le service des précommandes de ces SKU (§ 7.2) ;
-- le passage du conteneur à `received`, et le reçu par ligne de commande,
-  rendu aux achats, qui soldent la commande quand tout est reçu.
+- le service des précommandes de ces SKU, par le port
+  `ReceiptAllocationPolicy` (§ 7.2), vide jusqu'au lot qui les ouvre ;
+- **le reçu, rendu aux achats dans la même transaction**, par un port que le
+  stock déclare et que les achats implémentent : `PurchaseReceiptDesk`
+  (`stock/channels/purchasing/`), sur le modèle de `BinDesk`
+  (`packing/channels/delivery/`). Les achats y passent le conteneur à
+  `received`, ajoutent le reçu à chaque ligne de commande, soldent la
+  commande quand tout est reçu, et inscrivent leurs propres faits. Le stock
+  n'écrit aucune table des achats ; les achats ne lisent aucune table du
+  stock.
 
 Une réception validée ne se modifie plus. Une erreur de comptage se corrige
 par un inventaire (§ 5.8), qui laisse sa trace.
@@ -480,7 +617,7 @@ d'arrivée prévue.
 stateDiagram-v2
     [*] --> draft
     draft --> prepared: préparer (réserve à l'origine)
-    draft --> cancelled
+    draft --> cancelled: abandonner
     prepared --> shipped: expédier (sortie de l'origine)
     prepared --> cancelled: annuler (relâche)
     shipped --> received: réceptionner (entrée à la destination)
@@ -508,17 +645,32 @@ Un transfert peut naître d'une **proposition de réassort** (§ 10.1).
 ### 5.8 `StockCount` — l'inventaire
 
 Sur un emplacement, pour tout son stock, une liste de SKU ou une liste
-d'adresses. On saisit le compté, au scan de préférence ; la validation écrit
-un `count_adjust` par écart, valorisé au coût moyen, et le solde devient le
-compté. Le solde attendu est **figé à l'ouverture** : un mouvement entre
-l'ouverture et la validation (un transfert parti) est compté à part, sinon on
-corrigerait deux fois. Un écart au-delà d'un seuil (en pièces ou en valeur)
-demande un motif.
+d'adresses. On saisit le compté, au scan de préférence. Le solde attendu est
+**figé à l'ouverture** : un mouvement entre l'ouverture et la validation (un
+transfert parti) est compté à part, sinon on corrigerait deux fois.
+
+```mermaid
+stateDiagram-v2
+    [*] --> counting
+    counting --> pending_approval: terminer, écart au-delà du seuil
+    counting --> validated: terminer, écart sous le seuil
+    pending_approval --> validated: approuver (une autre personne)
+    pending_approval --> counting: renvoyer au comptage
+    validated --> [*]
+```
+
+**Les quatre yeux.** Quand l'écart valorisé dépasse le seuil (réglé en euros),
+l'inventaire passe **à approuver**. L'approbation demande
+`folie_shop_stock_value:write` **et** une personne différente de celle qui a
+ouvert l'inventaire et de celles qui ont compté : l'agrégat le vérifie, une
+permission seule ne sépare pas deux personnes. Le seuil se compare côté
+serveur ; la personne qui compte voit « à faire approuver », jamais la valeur.
+Une perte (`write_off`) au-delà du même seuil suit le même chemin.
+
+La validation écrit un `count_adjust` par écart, valorisé comme au § 9.2.
 
 **L'inventaire tournant** (§ 10.4) n'est rien d'autre qu'une suite de petits
 inventaires que le système propose.
-
----
 
 ## 6. Le scan et les étiquettes
 
@@ -540,6 +692,18 @@ sans GTIN, une **étiquette interne** qui porte son SKU en Code 128.
   SKU, montre la ligne et son écart, et signale d'un son et d'une couleur un
   code inconnu ou un SKU qui n'est pas attendu. Le compté reste corrigeable à
   la main avant validation.
+- **Sans réseau** : un entrepôt a souvent un wifi troué. L'écran de comptage
+  (réception, préparation, inventaire) garde chaque scan dans le navigateur
+  (IndexedDB, par une petite bibliothèque standard ; aucune n'est au dépôt,
+  vérifié le 2026-12-14) et les envoie par lots dès que le réseau revient.
+  Chaque scan porte un identifiant tiré au poste, et la base tient
+  `UNIQUE (session de comptage, identifiant du scan)` : l'envoi fait
+  `INSERT … ON CONFLICT DO NOTHING`, donc un scan renvoyé, seul ou dans un lot
+  recomposé, n'est compté qu'une fois. (Le décorateur `@Idempotent` du dépôt est
+  déclaratif et ne dédoublonne rien : vérifié le 2026-12-14.) Le comptage est un brouillon, donc rien ne se perd
+  et rien ne se compte double ; seule la **validation** demande le réseau, et
+  elle refuse tant que des scans attendent d'être envoyés. L'écran montre en
+  permanence combien de scans sont en attente.
 
 ---
 
@@ -565,42 +729,117 @@ sur elle.
 l'à venir de l'entrepôt hôte moins les contingents déjà ouverts sur ce SKU.
 Les achats peuvent ensuite réduire l'à venir sans que le stock le décide (une
 commande réduite, soldée, un conteneur court) : un `@DurableHandler` du stock
-écoute `purchase_order.line_reduced`, `purchase_order.closed` et
-`shipment.received` et, quand un contingent dépasse désormais l'à venir,
+écoute `purchase_order.line_reduced`, `purchase_order.closed`,
+`shipment.lost` et `shipment.destination_changed` et, quand un contingent
+dépasse désormais l'à venir de son entrepôt,
 le **signale** dans la cloche avec les précommandes touchées. Il ne réduit
 jamais un contingent sous ses précommandes : ce sont des clients.
 
-**À la validation de la réception, dans la même transaction**, les
-précommandes sont servies d'abord, par ordre d'arrivée : pour chacune, autant
+Un conteneur **reçu plus court** que prévu se règle dans la réception
+elle-même, pas par un fait (ci-dessous).
+
+**À la validation de la réception, dans la même transaction**
+(`ReceiptAllocationPolicy`), les précommandes sont servies d'abord, par ordre d'arrivée : pour chacune, autant
 de pièces que possible passent de l'entrepôt à l'en-ligne (`allocate`,
 immédiat puisque l'en-ligne est hébergé) et la réservation passe du
-contingent au physique. Rien ne s'intercale entre l'entrée des pièces et leur
+contingent au physique : le réservé **et le plafond** du contingent baissent
+de la quantité servie. Sans la baisse du plafond, la place libérée
+autoriserait une nouvelle précommande sur des pièces déjà arrivées et déjà
+promises. Le contingent se referme de lui-même quand son plafond retombe à
+zéro. Rien ne s'intercale entre l'entrée des pièces et leur
 affectation. Celles qui ne peuvent pas être servies sont signalées par leur
 nom ; prévenir le client, rembourser, relève de la commande et de ses
 e-mails (interrupteur manuel par défaut, comme tout e-mail d'argent).
 
-La date promise au client est l'arrivée prévue du conteneur plus le délai de
-mise en ligne ; un retard (§ 4.4) liste les précommandes touchées.
+La date promise au client est l'arrivée prévue (celle du conteneur s'il est
+parti, celle de la commande sinon, § 4.3) plus le délai de mise en ligne ; un retard (§ 4.4) liste les précommandes touchées.
 
 ### 7.3 `CustomerReturn` — le retour client
 
 Un retour arrive à un entrepôt, rattaché à une commande et à ses lignes
 (référence opaque : la commande appartient à son plan). Chaque pièce est
-**contrôlée** et reçoit un verdict :
+**contrôlée** et reçoit un verdict. Une pièce remise en vente rentre **au
+stock du canal qui l'avait vendue** : à l'en-ligne hébergé par cet entrepôt
+pour une vente en ligne, à l'entrepôt pour une vente expédiée depuis une
+boutique (§ 7.4) ; la répartition reprend ensuite son cours.
 
-| Verdict         | Mouvement         | Où                                       |
-| --------------- | ----------------- | ---------------------------------------- |
-| remise en vente | `customer_return` | une adresse de l'entrepôt                |
-| abîmée          | `return_damaged`  | la quarantaine                           |
-| perdue          | aucun             | signalée : le colis est arrivé incomplet |
+| Verdict         | Mouvement         | Où                                                   |
+| --------------- | ----------------- | ---------------------------------------------------- |
+| remise en vente | `customer_return` | une adresse de l'entrepôt, au stock du canal vendeur |
+| abîmée          | `return_damaged`  | la quarantaine                                       |
+| perdue          | aucun             | signalée : le colis est arrivé incomplet             |
 
-La pièce rentre **à la valeur avec laquelle elle était sortie** : le
-mouvement `sale` porte sa valeur, la commande la rend au retour, et l'entrée
-repondère le coût moyen (§ 9.2). Le stock ne se valorise jamais au prix de
+La pièce rentre **à la valeur avec laquelle elle était sortie**, que le
+stock **relit dans son propre registre** : le mouvement `sale` porte la ligne
+de commande en `sourceId` et sa valeur ; la commande ne donne que la
+référence de la ligne et le nombre de pièces, jamais un montant. Valeur
+rendue = valeur sortie × pièces retournées ÷ pièces vendues, la dernière pièce
+retournée de la ligne reprenant le reste exact. L'entrée repondère le coût
+moyen (§ 9.2). Un entrepôt qui n'héberge pas d'en-ligne reçoit la pièce
+remise en vente sur son propre stock. Le retour d'un kit virtuel (§ 7.5) se
+contrôle composant par composant. Le stock ne se valorise jamais au prix de
 vente. Le remboursement appartient à la commande ; le stock ne dit que
 ce qui est rentré, et publie `stock.returned`.
 
 ---
+
+### 7.4 Les sources d'une commande en ligne : le web, et les boutiques
+
+Par défaut, une commande en ligne ne se sert que du stock du web. Deux
+pratiques omnicanales s'y ajoutent, chacune réglée **par boutique** et
+**désactivée par défaut** :
+
+- **Le retrait en boutique** (commander en ligne, retirer en boutique) : la
+  commande réserve sur le stock **de la boutique choisie**, que la boutique en
+  ligne lit par `AvailableStockReader` pour cette boutique.
+- **L'expédition depuis une boutique** : quand le stock du web ne suffit pas,
+  la commande peut être servie par une boutique qui l'accepte, dans l'ordre de
+  priorité des boutiques. La réservation se pose sur la boutique choisie ; la
+  pièce part de la boutique (`sale`, depuis cet emplacement).
+
+**Le risque est écrit, et c'est lui qui règle le mécanisme.** La caisse d'une
+boutique est hors du système (§ 8) : ses ventes du jour ne descendent le
+stock qu'à la saisie. Une boutique ouverte au web porte donc un **stock de
+sécurité** par SKU (défaut : 2 pièces) que le web ne voit jamais, et le
+disponible offert au web est `physique − réservé − sécurité`, jamais négatif.
+Une commande servie par une boutique où la pièce manque malgré tout est
+**réacheminée** : la réservation est relâchée, la source suivante est
+essayée, et si aucune ne sert, l'équipe est avertie par son nom. Le jour où la
+caisse est branchée en temps réel (§ 13, Q2), le stock de sécurité peut
+baisser.
+
+**Le choix de la source** est une règle pure du domaine (`FulfillmentRouting`) :
+en entrée les disponibles par source et la commande, en sortie un plan de
+service ligne par ligne, testé à part ; on préfère servir une commande d'une
+seule source plutôt que la couper en deux colis.
+
+### 7.5 Les kits
+
+Un kit est une déclinaison du catalogue comme une autre (un coffret a son
+SKU, son prix, ses images). Ce qui le rend kit est sa **recette**, tenue par
+le stock : `KitRecipe (kitSku) → [(composantSku, quantité)]`, au moins un
+composant, pas de kit dans un kit, pas deux fois le même composant. Deux
+façons de le tenir, choisies par kit :
+
+| Façon        | Le stock du kit                                                           | La vente                                        | Quand                                  |
+| ------------ | ------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------- |
+| **assemblé** | réel : un **ordre d'assemblage** consomme les composants et crée des kits | sort le kit                                     | un coffret qu'on prépare à l'avance    |
+| **virtuel**  | calculé : min(disponible du composant ÷ quantité)                         | sort les composants, un mouvement par composant | un lot promotionnel, monté au colisage |
+
+**Réserver un kit virtuel** pose, dans une transaction et dans l'ordre des
+SKU, une réservation par composant, **tout ou rien** : si un composant
+manque, aucune n'est posée. Un kit virtuel ne s'ouvre pas en précommande en
+v1 (un kit assemblé, si : c'est un SKU comme un autre).
+
+L'**assemblage** (et le désassemblage) écrit, dans une transaction, les
+sorties `kit_assembly` des composants et l'entrée du kit : la valeur du kit
+est **exactement** la somme des valeurs sorties, au millicentime, donc
+l'assemblage ne crée ni ne détruit de valeur. Au **désassemblage**, la valeur
+sortie du kit se répartit entre les composants au prorata de leur coût moyen
+du moment (quantité × coût moyen), au plus fort reste ; un composant sans coût
+moyen connu fait répartir au nombre de pièces. Une recette utilisée ne change
+plus (elle s'archive, comme un carton fournisseur). La marge d'un kit virtuel
+se lit sur la somme des sorties de ses composants.
 
 ## 8. Les boutiques physiques et leur caisse
 
@@ -611,7 +850,22 @@ quantité, idéalement l'export de la caisse), et l'inventaire rattrape le
 reste. Une intégration avec la caisse (import du ticket, ou appel de la caisse)
 sera un plan à part, quand la caisse sera choisie (§ 13, Q2).
 
----
+**Une vente saisie est un constat, pas une demande** : elle a déjà eu lieu,
+et le système ne peut pas la refuser. Pour chaque ligne, dans l'ordre des
+SKU et dans une transaction :
+
+1. si la vente ferait passer le physique sous le réservé de la boutique (des
+   retraits web, § 7.4), les réservations en surplus sont relâchées, les plus
+   récentes d'abord, et réacheminées vers une autre source ; l'équipe est
+   avertie par le nom des commandes ;
+2. le mouvement `shop_sales` sort **ce qui est au physique**, au plus ;
+3. ce qui dépasse (la caisse a vendu une pièce que le système croyait
+   absente) devient un **écart ouvert** `StockDiscrepancy` nommé (boutique,
+   SKU, pièces), qui n'écrit aucun mouvement et propose un inventaire de ce
+   SKU dans cette boutique. L'inventaire le ferme.
+
+Les `CHECK` tiennent donc toujours, et aucun fait réel n'est perdu : il est
+soit écrit, soit ouvert en écart, jamais refusé.
 
 ## 9. Le coût et la valeur du stock
 
@@ -639,14 +893,15 @@ exactement la somme des valeurs du registre.
 en-ligne, quarantaine et transit. L'abîmé a été payé et pèse dans le coût
 moyen jusqu'à ce qu'il sorte par une perte.
 
-| Geste                                          | Quantité | Valeur                                                                                                  |
-| ---------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| entrée achetée (`receipt`, `receipt_damaged`)  | + n      | + valeur de la ligne (§ 9.1)                                                                            |
-| retour client                                  | + n      | + valeur sortie avec la vente                                                                           |
-| inventaire positif                             | + n      | + arrondi(valeur × n ÷ quantité), au coût moyen ; si la quantité est nulle, au dernier coût moyen connu |
-| sortie (vente, perte, inventaire négatif)      | − n      | − arrondi(valeur × n ÷ quantité) ; **la dernière pièce emporte toute la valeur restante**               |
-| déplacement (transfert, rangement, `allocate`) | 0        | 0 : les deux mouvements portent la même valeur, de signe opposé                                         |
-| revalorisation (§ 4.5, § 4.7)                  | 0        | + ou − la part revalorisée ; jamais sous zéro, le dépassement va en écart                               |
+| Geste                                                         | Quantité                | Valeur                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| entrée achetée (`receipt`, `receipt_damaged`)                 | + n                     | + valeur de la ligne (§ 9.1)                                                                                                                                                            |
+| retour client                                                 | + n                     | + valeur sortie avec la vente                                                                                                                                                           |
+| inventaire positif                                            | + n                     | + arrondi(valeur × n ÷ quantité), au coût moyen ; si la quantité est nulle, au dernier coût moyen connu ; pour un SKU jamais valorisé, zéro, et l'entrée est signalée comme écart nommé |
+| sortie (vente, perte, inventaire négatif, retour fournisseur) | − n                     | − arrondi(valeur × n ÷ quantité) ; **la dernière pièce emporte toute la valeur restante**                                                                                               |
+| déplacement (transfert, rangement, `allocate`, désallocation) | 0                       | 0 : les deux mouvements portent la même valeur, de signe opposé                                                                                                                         |
+| assemblage d'un kit                                           | composants − n, kit + m | la valeur sortie des composants entre, exactement, au kit                                                                                                                               |
+| revalorisation (§ 4.5, § 4.7)                                 | 0                       | + ou − la part revalorisée ; jamais sous zéro, le dépassement va en écart                                                                                                               |
 
 Le « dernier coût moyen connu » est gardé sur la même ligne quand la quantité
 retombe à zéro, en millicentimes.
@@ -709,9 +964,42 @@ la **couverture** (semaines de disponible au rythme actuel), et une
 ```
 
 ramenée aux cartons du fournisseur (§ 4.2), et répartie entre les tailles
-selon la **courbe de tailles** observée du modèle. Elle remplit un brouillon
+selon la **courbe de tailles** observée du modèle, et corrigée de l'indice
+de saisonnalité (§ 10.3 bis) pour un produit permanent ; un produit de saison
+se planifie par le plan de ventes, pas par cette formule. Elle remplit un brouillon
 de commande fournisseur ; Hugo décide. La couverture voulue se règle par
 catégorie.
+
+### 10.3 bis Les saisons et le budget d'achat
+
+Une marque textile n'achète pas au fil de l'eau : elle achète **une saison**
+des mois avant de la vendre. Le plan d'achat se tient donc par saison.
+
+- **`Season`** : un code (`PE27`), ses dates de vente, ses dates d'achat, et
+  la liste de ses produits (l'**assortiment**, tenu par les achats : un produit
+  peut être permanent, `carry-over`, et figurer dans plusieurs saisons).
+- **Le budget d'achat** (`OpenToBuy`) : par saison et par catégorie, un
+  montant en euros de coût. L'écran dit, à tout moment, le **budget**,
+  l'**engagé** (les commandes passées, converties au **taux de plan** de la
+  saison, une saisie par devise), le **reçu** (au coût réel, § 9.1) et le
+  **reste à acheter**. Une commande qui ferait dépasser le budget n'est pas
+  refusée — c'est une décision de Hugo — mais elle le dit, avec le montant du
+  dépassement, et le dépassement validé est tracé.
+- **Le plan de ventes** : par produit de l'assortiment, une quantité visée
+  pour la saison, répartie entre les tailles par la **courbe de tailles** de
+  la catégorie (observée sur les saisons passées, saisie tant qu'il n'y en a
+  pas). Le besoin d'achat = plan − disponible − à venir, ramené aux cartons,
+  remplit un brouillon de commande.
+- **Un produit neuf** n'a pas d'historique : on lui désigne un ou plusieurs
+  **produits de référence** (« comme le t-shirt col rond de l'an dernier »),
+  dont la vente de la saison correspondante sert de première estimation.
+- **L'écoulement** (`sell-through`) : par saison, produit et taille, la part
+  vendue de ce qui a été reçu, semaine après semaine de la saison. C'est la
+  mesure qui dit, en cours de saison, quoi réassortir et quoi solder (les
+  soldes elles-mêmes appartiennent aux prix, pas au stock).
+- **La saisonnalité des permanents** : un indice par semaine de l'année et par
+  catégorie, appris sur l'historique dès qu'il couvre un an ; avant, il vaut 1
+  et le plan le dit. Les prévisions du § 10.3 le multiplient.
 
 ### 10.4 L'inventaire tournant
 
@@ -728,18 +1016,20 @@ inventaire (§ 5.8) sur ces SKU ; les fréquences se règlent.
 
 Lectures, toutes par lot (« le propriétaire parle de ce qui est à lui ») :
 
-| Lecture                    | Publié par   | Pour qui                     | Rend                                                            |
-| -------------------------- | ------------ | ---------------------------- | --------------------------------------------------------------- |
-| `AvailableStockReader`     | le stock     | la boutique en ligne         | par SKU, le disponible et le contingent de précommande en ligne |
-| `IncomingStockReader`      | le stock     | l'écran, la boutique         | par SKU et emplacement, l'à venir et sa date prévue             |
-| `StockOnHandReader`        | le stock     | l'analytics, l'écran         | par SKU et emplacement, physique, réservé, disponible           |
-| `StockValuationReader`     | le stock     | la comptabilité, l'analytics | par période, valeur, entrées, sorties, pertes, écarts           |
-| `ReceivedQuantitiesReader` | le stock     | les achats                   | par ligne de commande, le reçu                                  |
-| `IncomingSupplyReader`     | les achats   | le stock                     | par SKU et entrepôt, le reste à recevoir et la date prévue      |
-| `SupplierLiabilityReader`  | les achats   | la comptabilité              | par fournisseur, ce qui est facturé et validé, en devise        |
-| `VariantByBarcodeReader`   | le catalogue | le stock                     | par code, le SKU                                                |
+| Lecture                       | Publié par   | Pour qui                     | Rend                                                                                                                                        |
+| ----------------------------- | ------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AvailableStockReader`        | le stock     | la boutique en ligne         | par SKU et par source (web, chaque boutique ouverte au web), le disponible offert, et le contingent de précommande ; un kit virtuel calculé |
+| `IncomingStockReader`         | le stock     | l'écran, la boutique         | par SKU et emplacement, l'à venir et sa date prévue                                                                                         |
+| `StockOnHandReader`           | le stock     | l'analytics, l'écran         | par SKU et emplacement, physique, réservé, disponible                                                                                       |
+| `StockValuationReader`        | le stock     | la comptabilité, l'analytics | par période, valeur, entrées, sorties, pertes, écarts                                                                                       |
+| `ReceivedQuantitiesReader`    | le stock     | les achats                   | par ligne de commande, le reçu                                                                                                              |
+| `IncomingSupplyReader`        | les achats   | le stock                     | par SKU et entrepôt, le reste à recevoir et la date prévue                                                                                  |
+| `SupplierLiabilityReader`     | les achats   | la comptabilité              | par fournisseur, ce qui est facturé et validé, en devise                                                                                    |
+| `VariantByBarcodeReader`      | le catalogue | le stock                     | par code, le SKU                                                                                                                            |
+| `VariantClassificationReader` | le catalogue | le stock, les achats         | par SKU : produit, catégorie, taille, couleur, référence fournisseur                                                                        |
 
 Faits du stock (boîte d'envoi, même transaction) : `stock.received`,
+`stock.allocated`, `stock.kit_assembled`, `supplier_return.shipped`,
 `stock.transferred`, `stock.adjusted`, `stock.returned`, `stock.depleted`
 (le disponible en ligne d'un SKU passe à zéro) et `stock.replenished` (il
 repasse au-dessus). Faits des achats : `purchase_order.placed`,
@@ -774,6 +1064,22 @@ la question ouverte du catalogue sur `variant.reactivated`.
 GTIN (`gtin_key`, complété à 14 chiffres) : un UPC-A à 12 chiffres et l'EAN-13
 de la même déclinaison donnent le même SKU.
 
+## 12 bis. Ce que le plan de la boutique devra tenir
+
+Le plan de la boutique n'est pas écrit. Le stock lui fournit des mécanismes,
+et ce plan-là devra s'engager sur ce qui suit, sans quoi S9 ne se bâtit pas :
+
+- **la vente** : écrire `sale` par la porte du stock, avec la ligne de
+  commande en `sourceId`, en consommant une réservation `live` ;
+- **le panier** : la durée de vie d'une réservation et le moment où on la
+  pose ;
+- **le retour** : donner au stock la ligne de commande et le nombre de pièces,
+  jamais une valeur ;
+- **la source** : dire au client d'où part sa commande, et le prévenir quand
+  elle est réacheminée (e-mail à interrupteur manuel par défaut) ;
+- **la précommande** : la date promise, et ce qu'on fait d'une précommande non
+  servie (prévenir, rembourser).
+
 ## 13. Ce que Hugo tranche avant le bâti
 
 - ~~Q1~~ — **Tranché par Hugo le 2026-12-14** : la boutique en ligne a son
@@ -790,30 +1096,39 @@ de la même déclinaison donnent le même SKU.
 - **Q6 — L'export comptable** : quel format attend la comptabilité (ou
   l'expert-comptable) pour le stock et les factures fournisseur ? Et le
   traitement des écarts de coût (§ 4.5, § 9) lui convient-il ?
+- **Q7 — Le stock de sécurité** d'une boutique ouverte au web (§ 7.4) : 2
+  pièces par SKU par défaut, à régler par boutique.
 
 **Ce qui ne se change plus après le premier merge**, et que Hugo valide en
-connaissance de cause : la clé du solde `(emplacement, adresse, SKU)` ; le
+connaissance de cause : la clé du solde `(emplacement, adresse, SKU)` ; la
+quarantaine sur ses propres adresses ; un seul transit par société, sur une
+seule adresse ; un seul en-ligne hébergé par entrepôt ; le stock de sécurité
+dans la condition de réservation ; les trois noms de ressources de droits ; le
 coût moyen par SKU pour toute la société plutôt que par emplacement ; la
 valeur tenue en millicentimes `bigint` ; les noms des faits, qui sont des
 valeurs écrites.
 
 ## 14. Les lots
 
-| Lot | Contenu                                                                                                                                                                                           | Qui         |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| S1  | Emplacements et adresses (`GENERAL`, quarantaine, en ligne hébergé), registre des mouvements, soldes par adresse et par emplacement avec leurs `CHECK`, reconstruction                            | `batisseur` |
-| S2  | Réservations : poser, consommer, relâcher, expirer ; le balayage                                                                                                                                  | `batisseur` |
-| S3  | Fournisseurs, cartons fournisseur, commandes fournisseur en cartons ou en pièces, avec prix en devise                                                                                             | `batisseur` |
-| S4  | Conteneurs : lignes, dates, `eta_changed`, frais d'approche ; l'à venir ; le balayage des retards et la cloche                                                                                    | `batisseur` |
-| S5  | Lecture par code-barres au catalogue ; réception au scan, cartons, abîmé ; change, répartition des frais, coût complet et coût moyen                                                              | `batisseur` |
-| S6  | Transferts (préparer, expédier, réceptionner), rangement, inventaires, pertes, ventes de boutique saisies ; abonnés au catalogue (`variant.reactivated` et `product.archived` à la boîte d'envoi) | `batisseur` |
-| S7  | Factures fournisseur et rapprochement ; frais tardifs et écarts de coût ; valorisation, marge, export                                                                                             | `batisseur` |
-| S8  | Seuils et propositions de transfert ; prévisions et propositions de commande ; inventaire tournant                                                                                                | `batisseur` |
-| S9  | Précommande sur arrivage ; retours clients — avec le plan de la boutique, qui les appelle                                                                                                         | `batisseur` |
-| S10 | Les écrans : stock par emplacement et par adresse, ce qui va arriver, commandes, conteneurs, réception au scan, transferts, inventaires, étiquettes, factures, valeur, propositions               | `pablo`     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                 | Qui         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| S1  | Les trois ressources de droits ; la porte `folie-shop-subcontexts` ; emplacements et adresses (`GENERAL`, quarantaine sur ses adresses, en-ligne hébergé, transit) ; registre des mouvements avec sa valeur ; soldes par adresse et par emplacement ; `StockValue` ; leurs `CHECK` ; reconstruction qui rend les écarts | `batisseur` |
+| S2  | Réservations : poser, consommer, relâcher, expirer, transitions conditionnelles, ordre des verrous ; le balayage                                                                                                                                                                                                        | `batisseur` |
+| S3  | `VariantClassificationReader` au catalogue ; fournisseurs, cartons fournisseur, commandes fournisseur (destination, date estimée) en cartons ou en pièces, prix en devise et exposant ISO 4217                                                                                                                          | `batisseur` |
+| S4  | Conteneurs : lignes, dates, `eta_changed`, frais d'approche ; import de la liste de colisage ; l'à venir ; le balayage des retards et la cloche                                                                                                                                                                         | `batisseur` |
+| S5  | Lecture par code-barres au catalogue ; réception par ligne de commande au scan, imputation entre commandes, pièces non annoncées, cartons, abîmé, `PurchaseReceiptDesk` ; change, répartition des frais, valeur à l'entrée. La validation appelle un port `ReceiptAllocationPolicy`, vide jusqu'à S9                    | `batisseur` |
+| S6  | Transferts (préparer, expédier, réceptionner), allocation et désallocation, rangement, inventaires et leur imputation, approbation à quatre yeux, pertes, ventes de boutique saisies comme constat et écarts ouverts ; abonnés au catalogue (`variant.reactivated` et `product.archived` à la boîte d'envoi)            | `batisseur` |
+| S7  | Factures fournisseur et rapprochement ; frais tardifs, écarts de prix et revalorisations ; retours au fournisseur et avoirs (`SupplierCredit`) ; valorisation, marge, export                                                                                                                                            | `batisseur` |
+| S8  | Seuils et propositions de transfert ; saisons, assortiment, budget d'achat, plan de ventes, courbes de tailles, produits de référence, écoulement ; prévisions et propositions de commande ; inventaire tournant                                                                                                        | `batisseur` |
+| S9  | Avec le plan de la boutique, qui les appelle : précommande (le port de S5 la sert) ; retours clients ; sources d'une commande en ligne (retrait et expédition depuis une boutique, stock de sécurité, `FulfillmentRouting`)                                                                                             | `batisseur` |
+| S10 | Kits : recettes, assemblage et désassemblage, kits virtuels dans le disponible                                                                                                                                                                                                                                          | `batisseur` |
+| S11 | Les écrans, dont le comptage au scan qui tient sans réseau                                                                                                                                                                                                                                                              | `pablo`     |
 
-S10 se découpe comme C9 (un écran ou deux par sous-lot), et chaque sous-lot
+S11 se découpe comme C9 (un écran ou deux par sous-lot), et chaque sous-lot
 suit le lot d'API dont il dépend plutôt que d'attendre la fin. Chaque lot
 ajoute ses tables par une migration additive, lue par `lecteur-de-migrations`,
-et passe par `brutus-tester` sur son domaine. S5 et S7 portent l'argent :
-leurs arrondis et leurs sommes sont testés jusqu'au millicentime.
+et passe par `brutus-tester` sur son domaine. Les lots qui touchent l'argent
+(S5, S7, S8, S10) sont testés jusqu'au millicentime, et la somme du registre
+est comparée à `StockValue` à la fin de chaque e2e. Les courses (deux paniers,
+deux transferts, réservation contre expiration, deux précommandes) ont chacune
+leur e2e contre la vraie base, gestes lancés en parallèle.
