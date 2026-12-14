@@ -6,7 +6,12 @@ import type {
   ProductionWorksheetView,
 } from '@lfd/backoffice-contracts';
 
-import { minutesOf, type SlotState, slots } from '../fiche-atelier/rules/workshop-deadlines';
+import {
+  minutesOf,
+  type SlotState,
+  slots,
+  type TrancheLabels,
+} from '../fiche-atelier/rules/workshop-deadlines';
 import { beforeFirstLabel } from './due-thresholds-section/due-thresholds-section';
 
 /**
@@ -35,7 +40,7 @@ export interface TrancheColumn {
   readonly kind: TrancheColumnKind;
   /** `HH:mm`, ou `null` hors `deadline`. */
   readonly before: string | null;
-  /** « avant 05:00 », « Dans la journée », « Sans heure ». */
+  /** « avant 05:00 », « Matin » en mode vagues, « Dans la journée », « Sans heure ». */
   readonly label: string;
   /** « réassorts compris » sur la colonne du reste, quand il y en a. */
   readonly subtitle: string | null;
@@ -126,8 +131,8 @@ function columnRank(key: string): number {
   return key === DAY_KEY ? Number.MAX_SAFE_INTEGER : minutesOf(key);
 }
 
-function columnLabel(key: string): string {
-  return key === DAY_KEY ? 'Dans la journée' : `avant ${key}`;
+function columnLabel(key: string, labels: TrancheLabels): string {
+  return key === DAY_KEY ? 'Dans la journée' : (labels[key] ?? `avant ${key}`);
 }
 
 /**
@@ -290,6 +295,7 @@ export function dayTrancheGrid(
   const decumulatedBySku = due === null ? new Map() : decumulated(due);
   const thresholdsBySku = new Map((due?.lines ?? []).map((line) => [line.sku, line.thresholds]));
   const reading = worksheet !== null && now !== null ? readWorksheet(worksheet, now) : null;
+  const labels: TrancheLabels = due?.trancheLabels ?? {};
 
   const plans = lines.map((line) => {
     const timed = timedOf(decumulatedBySku.get(line.sku));
@@ -328,7 +334,7 @@ export function dayTrancheGrid(
       key,
       kind: key === DAY_KEY ? 'day' : 'deadline',
       before: key === DAY_KEY ? null : key,
-      label: columnLabel(key),
+      label: columnLabel(key, labels),
       subtitle: null,
       state: slotState?.state ?? null,
       stateLabel:
@@ -340,7 +346,7 @@ export function dayTrancheGrid(
   const rows: TrancheRow[] = plans.map(({ line, timed, rest, mismatch }) => {
     const progress = reading?.progress.get(line.sku);
     const thresholds = thresholdsBySku.get(line.sku) ?? [];
-    const early = beforeFirstLabel(thresholds);
+    const early = beforeFirstLabel(thresholds, labels);
     const firstEarly = thresholds.find((threshold) => threshold.kind === 'before_first');
     const cells = keys.map((key, index) => {
       const quantity = key === REST_KEY ? rest : (timed.get(key) ?? 0);

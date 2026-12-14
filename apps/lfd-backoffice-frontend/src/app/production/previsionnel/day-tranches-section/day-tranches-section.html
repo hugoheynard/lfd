@@ -22,7 +22,12 @@
           subtitle="Rien n’est à produire pour cette journée."
         />
       } @else {
-        <app-worksheet-slots [lines]="lines()" [now]="now()" [readOnly]="true" />
+        <app-worksheet-slots
+          [lines]="lines()"
+          [now]="now()"
+          [readOnly]="true"
+          [trancheLabels]="trancheLabels()"
+        />
       }
     }
   }

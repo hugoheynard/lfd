@@ -304,6 +304,20 @@ describe('dayTrancheGrid', () => {
   });
 });
 
+describe('dayTrancheGrid — vagues', () => {
+  it('titre chaque colonne du nom de la vague, et signale « avant Matin »', () => {
+    const due = { ...DUE, trancheMode: 'waves' as const, trancheLabels: { '05:00': 'Matin' } };
+    const grid = dayTrancheGrid(FORECAST, DATE, due, SHEET, null);
+    expect(grid.columns.map((column) => column.label)).toEqual([
+      'Matin',
+      'avant 09:00',
+      'Sans heure',
+    ]);
+    const cro = grid.rows.find((row) => row.sku === 'CRO');
+    expect(cro?.cells[0]?.beforeFirst).toBe('20 attendus à 04:30, avant Matin');
+  });
+});
+
 describe('slotStateLabel', () => {
   it('dit le retard en minutes', () => {
     expect(slotStateLabel('over', 11)).toBe('Dépassée · 11 min');

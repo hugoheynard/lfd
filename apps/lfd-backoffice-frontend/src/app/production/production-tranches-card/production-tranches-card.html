@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Tranches de production"
-      subtitle="Les heures auxquelles l’atelier lit ce qui doit être sorti."
+      subtitle="Les heures, ou les vagues, auxquelles l’atelier lit ce qui doit être sorti."
     />
 
     <fold-view-toggle
@@ -24,6 +24,60 @@
         retrait, réglées dans
         <a routerLink="/reglages/livraison/zones">Disponibilité de la livraison</a>.
       </p>
+    } @else if (mode() === 'waves') {
+      @if (waves().length === 0) {
+        <p class="note" data-no-wave>
+          Aucune vague réglée : ajoutez au moins une vague, ou choisissez un autre mode.
+        </p>
+      } @else {
+        <ul class="times">
+          @for (wave of waves(); track wave.startsAt) {
+            <li class="time" data-wave>
+              <span>{{ wave.label }} · à partir de {{ wave.startsAt }}</span>
+              @if (canWrite()) {
+                <fold-button-icon
+                  icon="close"
+                  size="sm"
+                  [tooltip]="'Retirer ' + wave.label"
+                  [disabled]="busy()"
+                  (clicked)="removeWave(wave.startsAt)"
+                  data-remove-wave
+                />
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (canWrite()) {
+        <div class="add">
+          <fold-input
+            label="Nom de la vague"
+            placeholder="Matin"
+            [hint]="'Au plus ' + maxLabel + ' caractères.'"
+            [value]="newWaveLabel()"
+            (valueChange)="newWaveLabel.set($event)"
+            data-new-wave-label
+          />
+          <fold-time
+            label="Début"
+            [hint]="'Au plus ' + maxWaves + ' vagues.'"
+            [value]="newWaveStart()"
+            (valueChange)="newWaveStart.set($event)"
+            data-new-wave-start
+          />
+          <button
+            foldButton
+            emphasis="outline"
+            icon="plus"
+            [disabled]="!canAddWave()"
+            (click)="addWave()"
+            data-add-wave
+          >
+            Ajouter
+          </button>
+        </div>
+      }
     } @else {
       @if (times().length === 0) {
         <p class="note" data-single-tranche>

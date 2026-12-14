@@ -17,8 +17,10 @@ import {
 } from 'fold-ng';
 
 import { parisToday } from '../../../shared/paris-today';
+import type { TrancheLabels } from '../../fiche-atelier/rules/workshop-deadlines';
 import { WorkshopClock } from '../../fiche-atelier/state/workshop-clock';
 import { WorksheetSlots } from '../../fiche-atelier/worksheet-slots/worksheet-slots';
+import { ProductionService } from '../../production.service';
 import { WorksheetService } from '../../worksheet.service';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -59,6 +61,7 @@ export function tranchesNow(date: string, today: string, minutesNow: number): nu
 })
 export class DayTranchesSection {
   private readonly worksheets = inject(WorksheetService);
+  private readonly production = inject(ProductionService);
   private readonly clock = inject(WorkshopClock);
 
   /** La journée de service, `AAAA-MM-JJ`. */
@@ -66,6 +69,11 @@ export class DayTranchesSection {
 
   protected readonly state = signal<LoadState>('loading');
   private readonly view = signal<ProductionWorksheetView | null>(null);
+  /**
+   * En mode vagues, le nom de chaque tranche, lu au compte à rebours. Une
+   * lecture manquée n'arrête rien : les cartes gardent leurs heures.
+   */
+  protected readonly trancheLabels = signal<TrancheLabels>({});
 
   /** Toutes les lignes, rayons confondus — comme les groupes de la fiche. */
   protected readonly lines = computed(
@@ -84,11 +92,16 @@ export class DayTranchesSection {
 
   protected async load(date: string = this.date()): Promise<void> {
     this.state.set('loading');
-    try {
-      this.view.set(await this.worksheets.worksheet(date));
-      this.state.set('ready');
-    } catch {
+    const [worksheet, due] = await Promise.allSettled([
+      this.worksheets.worksheet(date),
+      this.production.dueThresholds(date),
+    ]);
+    this.trancheLabels.set(due.status === 'fulfilled' ? (due.value.trancheLabels ?? {}) : {});
+    if (worksheet.status === 'rejected') {
       this.state.set('error');
+      return;
     }
+    this.view.set(worksheet.value);
+    this.state.set('ready');
   }
 }

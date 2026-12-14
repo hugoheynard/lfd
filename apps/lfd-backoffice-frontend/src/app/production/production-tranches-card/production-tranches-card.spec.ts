@@ -6,7 +6,7 @@ import type { ProductionTranchesPayload, ProductionTranchesView } from '@lfd/bac
 import { describe, expect, it } from 'vitest';
 
 import { ProductionSettingsService } from '../production-settings.service';
-import { ProductionTranchesCard, sortedTranches } from './production-tranches-card';
+import { ProductionTranchesCard, sortedTranches, sortedWaves } from './production-tranches-card';
 
 interface Wire {
   sent: ProductionTranchesPayload[];
@@ -130,7 +130,7 @@ describe('Production › Réglages — les tranches fixes', () => {
 
     el(fixture, '[data-save-tranches]').click();
     await settle(fixture);
-    expect(wire.sent).toEqual([{ mode: 'fixed', fixedTranches: ['05:00', '12:00'] }]);
+    expect(wire.sent).toEqual([{ mode: 'fixed', fixedTranches: ['05:00', '12:00'], waves: [] }]);
     expect(wire.saved).toBe(1);
   });
 
@@ -163,7 +163,7 @@ describe('Production › Réglages — les tranches calculées', () => {
 
     el(fixture, '[data-save-tranches]').click();
     await settle(fixture);
-    expect(wire.sent).toEqual([{ mode: 'computed', fixedTranches: ['05:00'] }]);
+    expect(wire.sent).toEqual([{ mode: 'computed', fixedTranches: ['05:00'], waves: [] }]);
   });
 });
 
@@ -174,5 +174,107 @@ describe('Production › Réglages — tranches sans droit d’écriture', () =>
     expect(el(fixture, '[data-remove-tranche]')).toBeNull();
     expect(el(fixture, '[data-add-tranche]')).toBeNull();
     expect(el(fixture, '[data-save-tranches]')).toBeNull();
+  });
+});
+
+function addWave(
+  fixture: ComponentFixture<ProductionTranchesCard>,
+  label: string,
+  start: string,
+): void {
+  emit(fixture, '[data-new-wave-label]', 'valueChange', label);
+  emit(fixture, '[data-new-wave-start]', 'valueChange', start);
+  el(fixture, '[data-add-wave]').click();
+  fixture.detectChanges();
+}
+
+describe('sortedWaves', () => {
+  it('range les vagues par heure de début', () => {
+    expect(
+      sortedWaves([
+        { label: 'Après-midi', startsAt: '12:00' },
+        { label: 'Matin', startsAt: '05:00' },
+      ]).map((wave) => wave.label),
+    ).toEqual(['Matin', 'Après-midi']);
+  });
+});
+
+describe('Production › Réglages — les vagues', () => {
+  it('sans vague, le dit et refuse d’enregistrer le mode', async () => {
+    const fixture = await boot({ mode: 'computed', fixedTranches: [] });
+    emit(fixture, '[data-tranche-mode]', 'valueChange', 'waves');
+    expect(el(fixture, '[data-no-wave]').textContent).toContain('ajoutez au moins une vague');
+    expect((el(fixture, '[data-save-tranches]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('ajoute à sa place, refuse un nom ou une heure en double, et envoie les vagues triées', async () => {
+    const fixture = await boot({
+      mode: 'fixed',
+      fixedTranches: ['05:00'],
+      waves: [{ label: 'Après-midi', startsAt: '12:00' }],
+    });
+    emit(fixture, '[data-tranche-mode]', 'valueChange', 'waves');
+    addWave(fixture, ' Matin ', '05:00');
+    expect(texts(fixture, '[data-wave] span')).toEqual([
+      'Matin · à partir de 05:00',
+      'Après-midi · à partir de 12:00',
+    ]);
+
+    emit(fixture, '[data-new-wave-label]', 'valueChange', 'Matin');
+    emit(fixture, '[data-new-wave-start]', 'valueChange', '08:00');
+    expect((el(fixture, '[data-add-wave]') as HTMLButtonElement).disabled).toBe(true);
+    emit(fixture, '[data-new-wave-label]', 'valueChange', 'Midi');
+    emit(fixture, '[data-new-wave-start]', 'valueChange', '12:00');
+    expect((el(fixture, '[data-add-wave]') as HTMLButtonElement).disabled).toBe(true);
+
+    el(fixture, '[data-save-tranches]').click();
+    await settle(fixture);
+    expect(wire.sent).toEqual([
+      {
+        mode: 'waves',
+        fixedTranches: ['05:00'],
+        waves: [
+          { label: 'Matin', startsAt: '05:00' },
+          { label: 'Après-midi', startsAt: '12:00' },
+        ],
+      },
+    ]);
+  });
+
+  it('refuse une neuvième vague et un nom trop long', async () => {
+    const eight = ['01', '02', '03', '04', '05', '06', '07', '08'].map((h) => ({
+      label: `V${h}`,
+      startsAt: `${h}:00`,
+    }));
+    const fixture = await boot({ mode: 'waves', fixedTranches: [], waves: eight });
+    emit(fixture, '[data-new-wave-label]', 'valueChange', 'Soir');
+    emit(fixture, '[data-new-wave-start]', 'valueChange', '18:00');
+    expect((el(fixture, '[data-add-wave]') as HTMLButtonElement).disabled).toBe(true);
+
+    emit(fixture, '[data-remove-wave]', 'clicked');
+    expect((el(fixture, '[data-add-wave]') as HTMLButtonElement).disabled).toBe(false);
+    emit(fixture, '[data-new-wave-label]', 'valueChange', 'x'.repeat(31));
+    expect((el(fixture, '[data-add-wave]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('montre le refus du serveur dans la carte', async () => {
+    const fixture = await boot({ mode: 'waves', fixedTranches: [], waves: [] });
+    wire.refuse = 'Deux vagues portent le même nom.';
+    addWave(fixture, 'Matin', '05:00');
+    el(fixture, '[data-save-tranches]').click();
+    await settle(fixture);
+    expect(el(fixture, '[data-tranches-refusal]').textContent).toContain(
+      'Deux vagues portent le même nom.',
+    );
+  });
+
+  it('sans droit d’écriture, montre les vagues sans geste', async () => {
+    const fixture = await boot(
+      { mode: 'waves', fixedTranches: [], waves: [{ label: 'Matin', startsAt: '05:00' }] },
+      false,
+    );
+    expect(texts(fixture, '[data-wave] span')).toEqual(['Matin · à partir de 05:00']);
+    expect(el(fixture, '[data-remove-wave]')).toBeNull();
+    expect(el(fixture, '[data-add-wave]')).toBeNull();
   });
 });

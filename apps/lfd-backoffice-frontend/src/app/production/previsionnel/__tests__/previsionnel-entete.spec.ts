@@ -65,7 +65,14 @@ async function render(): Promise<ComponentFixture<PrevisionnelPage>> {
       provideRouter([]),
       // `batch` manque exprès : le dossier, s'il s'ouvre, tombe dans son état
       // d'erreur — ce qui est éprouvé ici est l'en-tête, pas le dossier.
-      { provide: ProductionService, useValue: { forecast: async () => FORECAST } },
+      {
+        provide: ProductionService,
+        useValue: {
+          forecast: async () => FORECAST,
+          // La vue par tranche du dossier lit le nom des vagues au compte à rebours.
+          dueThresholds: async () => ({ trancheLabels: {} }),
+        },
+      },
       {
         provide: WorkstationsService,
         useValue: { grouping: async (skus: readonly string[]) => shelfGrouping(skus, []) },

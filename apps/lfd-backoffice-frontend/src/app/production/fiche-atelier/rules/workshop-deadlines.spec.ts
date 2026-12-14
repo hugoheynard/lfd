@@ -68,6 +68,12 @@ describe('les paliers d’une ligne', () => {
     expect(beforeLabel('07:00')).toBe('avant 7 h 00');
   });
 
+  it('en mode vagues, une heure nommée se lit par son nom, les autres restent des heures', () => {
+    expect(beforeLabel('05:00', { '05:00': 'Matin' })).toBe('Matin');
+    expect(beforeLabel('07:00', { '05:00': 'Matin' })).toBe('avant 7 h 00');
+    expect(beforeLabel(null, { '05:00': 'Matin' })).toBe('dans la journée');
+  });
+
   it('les fournées remplissent dans l’ordre : 130 sur 120 + 120 → palier 2 à 10 / 120', () => {
     const served = line({ produced: 130 });
 

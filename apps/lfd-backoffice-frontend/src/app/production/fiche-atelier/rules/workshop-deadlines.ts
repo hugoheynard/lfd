@@ -37,9 +37,23 @@ export function clockLabel(before: string): string {
   return `${String(Number(hours))} h ${minutes}`;
 }
 
-/** « avant 7 h 00 », ou « dans la journée » sans échéance. */
-export function beforeLabel(before: string | null): string {
-  return before === null ? 'dans la journée' : `avant ${clockLabel(before)}`;
+/**
+ * Le nom de chaque tranche par heure de début (« 05:00 » → « Matin ») — servi
+ * en mode vagues seulement (`ProductionDueThresholdsView.trancheLabels`), vide
+ * sinon.
+ */
+export type TrancheLabels = Readonly<Record<string, string>>;
+
+/**
+ * « avant 7 h 00 », ou « dans la journée » sans échéance. En mode vagues, le
+ * nom de la vague (« Matin ») : l'heure ne s'affiche plus
+ * (`documentation/fournil/plan-tranches-nommees.md`, N4).
+ */
+export function beforeLabel(before: string | null, labels: TrancheLabels = {}): string {
+  if (before === null) {
+    return 'dans la journée';
+  }
+  return labels[before] ?? `avant ${clockLabel(before)}`;
 }
 
 /**

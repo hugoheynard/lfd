@@ -17,6 +17,7 @@ import {
   FoldLoadingStateComponent,
 } from 'fold-ng';
 
+import type { TrancheLabels } from '../../fiche-atelier/rules/workshop-deadlines';
 import { ProductionService } from '../../production.service';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -37,12 +38,25 @@ export interface DueThresholdRow {
   readonly beforeFirst: string | null;
 }
 
+/** « avant 05:00 », ou « Matin » / « avant Matin » quand la tranche est une vague nommée. */
+function trancheLabel(before: string | null, labels: TrancheLabels, early: boolean): string {
+  const name = before === null ? undefined : labels[before];
+  if (name === undefined) {
+    return `avant ${before ?? '?'}`;
+  }
+  return early ? `avant ${name}` : name;
+}
+
 /** Le libellé d'un seuil daté ou de la journée ; `null` pour le seuil sans échéance. */
-export function thresholdLabel(threshold: DueThresholdView): string | null {
+export function thresholdLabel(
+  threshold: DueThresholdView,
+  labels: TrancheLabels = {},
+): string | null {
   switch (threshold.kind) {
     case 'deadline':
+      return `${threshold.cumulative} ${trancheLabel(threshold.before, labels, false)}`;
     case 'before_first':
-      return `${threshold.cumulative} avant ${threshold.before ?? '?'}`;
+      return `${threshold.cumulative} ${trancheLabel(threshold.before, labels, true)}`;
     case 'day':
       return `${threshold.cumulative} dans la journée`;
     case 'undated':
@@ -50,18 +64,48 @@ export function thresholdLabel(threshold: DueThresholdView): string | null {
   }
 }
 
-/** « 120 attendus à 04:30, avant la première tranche », ou `null`. */
-export function beforeFirstLabel(thresholds: readonly DueThresholdView[]): string | null {
+/**
+ * « 120 attendus à 04:30, avant la première tranche » — « avant Matin » en
+ * mode vagues —, ou `null`.
+ */
+export function beforeFirstLabel(
+  thresholds: readonly DueThresholdView[],
+  labels: TrancheLabels = {},
+): string | null {
   const early = thresholds.find((threshold) => threshold.kind === 'before_first');
   if (early === undefined) {
     return null;
   }
-  return `${early.quantity} attendus à ${early.earliest ?? early.before ?? '?'}, avant la première tranche`;
+  const name = early.before === null ? undefined : labels[early.before];
+  return `${early.quantity} attendus à ${early.earliest ?? early.before ?? '?'}, avant ${name ?? 'la première tranche'}`;
 }
 
 /** Le mode des tranches, tel qu'il se lit dans un titre. */
 export function trancheModeLabel(view: ProductionDueThresholdsView): string {
-  return view.trancheMode === 'fixed' ? 'Tranches fixes' : 'Tranches calculées';
+  switch (view.trancheMode) {
+    case 'fixed':
+      return 'Tranches fixes';
+    case 'waves':
+      return 'Vagues';
+    case 'computed':
+      return 'Tranches calculées';
+  }
+}
+
+/** « · tranches 05:00, 12:00 », « · vagues Matin, Après-midi », ou rien en mode calculé. */
+function tranchesSuffix(view: ProductionDueThresholdsView): string {
+  switch (view.trancheMode) {
+    case 'fixed':
+      return ` · tranches ${view.fixedTranches.join(', ')}`;
+    case 'waves': {
+      const names = Object.entries(view.trancheLabels ?? {})
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([, name]) => name);
+      return names.length === 0 ? '' : ` · vagues ${names.join(', ')}`;
+    }
+    case 'computed':
+      return '';
+  }
 }
 
 /**
@@ -70,6 +114,7 @@ export function trancheModeLabel(view: ProductionDueThresholdsView): string {
  * mode (plan `fournil/le-previsionnel.md`, §5).
  */
 export function dueThresholdRows(view: ProductionDueThresholdsView): readonly DueThresholdRow[] {
+  const labels = view.trancheLabels ?? {};
   return [...view.lines]
     .sort((a, b) => a.productName.localeCompare(b.productName, 'fr'))
     .map((line) => ({
@@ -77,13 +122,13 @@ export function dueThresholdRows(view: ProductionDueThresholdsView): readonly Du
       productName: line.productName,
       total: line.total,
       countdown: line.thresholds
-        .map(thresholdLabel)
+        .map((threshold) => thresholdLabel(threshold, labels))
         .filter((label): label is string => label !== null)
         .join(' · '),
       undated: line.thresholds
         .filter((threshold) => threshold.kind === 'undated')
         .reduce((sum, threshold) => sum + threshold.quantity, 0),
-      beforeFirst: beforeFirstLabel(line.thresholds),
+      beforeFirst: beforeFirstLabel(line.thresholds, labels),
     }));
 }
 
@@ -152,8 +197,7 @@ export class DueThresholdsSection {
     if (view.trancheMode === 'fixed' && view.fixedTranches.length === 0) {
       return 'Tranches fixes sans heure réglée : une seule tranche, la journée (Réglages › Production).';
     }
-    const tranches =
-      view.trancheMode === 'fixed' ? ` · tranches ${view.fixedTranches.join(', ')}` : '';
+    const tranches = tranchesSuffix(view);
     if (this.marginsMissing()) {
       return `Marges non réglées, comptées à zéro : l’heure promise au client (Réglages › Zones de livraison)${tranches}`;
     }

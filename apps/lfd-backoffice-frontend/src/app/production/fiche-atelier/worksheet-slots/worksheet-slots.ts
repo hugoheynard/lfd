@@ -12,7 +12,13 @@ import {
 import type { WorkshopLine } from '@lfd/backoffice-contracts';
 
 import { type LineGestures, lineGestures } from '../rules/workshop-line-gestures';
-import { beforeLabel, type DeadlineSlot, type SlotRow, slots } from '../rules/workshop-deadlines';
+import {
+  beforeLabel,
+  type DeadlineSlot,
+  type SlotRow,
+  slots,
+  type TrancheLabels,
+} from '../rules/workshop-deadlines';
 
 /** Une quantité à déclarer sur une ligne. */
 export interface SlotRecord {
@@ -76,6 +82,8 @@ export class WorksheetSlots {
   readonly compact = input(false);
   /** Lecture seule (Prod manager) : aucun geste, rien d'autre ne change. */
   readonly readOnly = input(false);
+  /** En mode vagues, le nom de chaque tranche : la carte titre « Matin », pas l'heure. */
+  readonly trancheLabels = input<TrancheLabels>({});
 
   readonly recorded = output<SlotRecord>();
   readonly entered = output<SlotEntry>();
@@ -93,7 +101,7 @@ export class WorksheetSlots {
         tone: toneOf(slot, row),
         gestures: lineGestures(row.line),
       })),
-      title: beforeLabel(slot.before),
+      title: beforeLabel(slot.before, this.trancheLabels()),
       ...badgeOf(slot),
     })),
   );

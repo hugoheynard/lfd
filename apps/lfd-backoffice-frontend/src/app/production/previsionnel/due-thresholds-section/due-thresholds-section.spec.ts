@@ -4,7 +4,7 @@ import type { ProductionDueThresholdsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ProductionService } from '../../production.service';
-import { DueThresholdsSection, dueThresholdRows } from './due-thresholds-section';
+import { DueThresholdsSection, dueThresholdRows, trancheModeLabel } from './due-thresholds-section';
 
 /** Le compte à rebours d'une journée (plan « production par vagues », V0). */
 
@@ -124,6 +124,30 @@ describe('dueThresholdRows — tranches fixes', () => {
       beforeFirst: '120 attendus à 04:30, avant la première tranche',
     });
     expect(dueThresholdRows(SET)[0]?.beforeFirst).toBeNull();
+  });
+});
+
+const WAVES: ProductionDueThresholdsView = {
+  ...FIXED,
+  trancheMode: 'waves',
+  fixedTranches: [],
+  trancheLabels: { '05:00': 'Matin', '07:00': 'Fin de matinée', '12:00': 'Après-midi' },
+};
+
+describe('dueThresholdRows — vagues', () => {
+  it('lit le nom de chaque vague, et « avant Matin » pour ce qui la précède', () => {
+    expect(dueThresholdRows(WAVES)[0]).toMatchObject({
+      countdown: '400 avant Matin · 1200 Fin de matinée · 2000 Après-midi',
+      beforeFirst: '120 attendus à 04:30, avant Matin',
+    });
+    expect(trancheModeLabel(WAVES)).toBe('Vagues');
+  });
+
+  it('une heure sans nom reste une heure', () => {
+    const partial = { ...WAVES, trancheLabels: { '07:00': 'Fin de matinée' } };
+    expect(dueThresholdRows(partial)[0]?.countdown).toBe(
+      '400 avant 05:00 · 1200 Fin de matinée · 2000 avant 12:00',
+    );
   });
 });
 

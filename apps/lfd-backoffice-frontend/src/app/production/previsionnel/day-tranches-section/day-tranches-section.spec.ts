@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { ProductionWorksheetView, WorkshopLine } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
+import { ProductionService } from '../../production.service';
 import { WorksheetService } from '../../worksheet.service';
 import { DayTranchesSection, tranchesNow } from './day-tranches-section';
 
@@ -61,10 +62,20 @@ function viewWith(lines: readonly WorkshopLine[]): ProductionWorksheetView {
 
 async function mount(
   answer: ProductionWorksheetView | Error,
+  trancheLabels: Readonly<Record<string, string>> | Error = {},
 ): Promise<ComponentFixture<DayTranchesSection>> {
   TestBed.configureTestingModule({
     imports: [DayTranchesSection],
     providers: [
+      {
+        provide: ProductionService,
+        useValue: {
+          dueThresholds: () =>
+            trancheLabels instanceof Error
+              ? Promise.reject(trancheLabels)
+              : Promise.resolve({ trancheLabels }),
+        },
+      },
       {
         provide: WorksheetService,
         useValue: {
@@ -77,6 +88,8 @@ async function mount(
   const fixture = TestBed.createComponent(DayTranchesSection);
   fixture.componentRef.setInput('date', '2099-01-01');
   fixture.detectChanges();
+  // Deux lectures en parallèle : laisser `Promise.allSettled` se résoudre.
+  await new Promise((resolve) => setTimeout(resolve));
   await fixture.whenStable();
   fixture.detectChanges();
   return fixture;
@@ -101,6 +114,23 @@ describe('la section « Par tranche »', () => {
     expect(el.textContent).toContain('Par tranche');
     expect(el.querySelectorAll('[data-slot-state]').length).toBe(2);
     expect(el.querySelectorAll('button').length).toBe(0);
+  });
+
+  it('en mode vagues, titre chaque carte du nom de la vague', async () => {
+    const el: HTMLElement = (
+      await mount(viewWith([LINE]), { '07:00': 'Matin', '09:30': 'Fin de matinée' })
+    ).nativeElement;
+
+    expect(el.textContent).toContain('Matin');
+    expect(el.textContent).toContain('Fin de matinée');
+    expect(el.textContent).not.toContain('avant 7 h 00');
+  });
+
+  it('sans les noms (lecture manquée), garde les heures', async () => {
+    const el: HTMLElement = (await mount(viewWith([LINE]), new Error('boom'))).nativeElement;
+
+    expect(el.textContent).toContain('avant 7 h 00');
+    expect(el.querySelectorAll('[data-slot-state]').length).toBe(2);
   });
 
   it('dit quand la journée est vide', async () => {
