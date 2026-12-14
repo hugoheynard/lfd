@@ -5,6 +5,8 @@ import {
   violatedConstraint,
 } from "../../../../platform/database/json-columns.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { listingRowsOf } from "../../listing/domain/listing-rows.js";
+import { ListingProjection } from "../../listing/domain/ports/listing-projection.js";
 import type { Product } from "../domain/entities/product.js";
 import type { ProductSnapshot } from "../domain/entities/product-snapshot.js";
 import { ProductWrittenElsewhereError } from "../domain/errors/product-errors.js";
@@ -52,10 +54,20 @@ const MUTABLE_KEYS = Object.keys(
  * seules les déclinaisons neuves ou changées partent en base, l'historique
  * des prix reçoit les lignes du geste, et les adresses que le produit ne
  * tenait pas encore s'AJOUTENT à `product_slug` (aucune n'est retirée).
+ *
+ * **La vitrine filtrée se récrit ici** (`plan-catalogue.md`, § 6.3) : c'est
+ * le seul chemin par lequel un produit s'écrit, brouillon, geste sous la règle
+ * de publication ou médiathèque compris. Publier, dépublier, changer un prix,
+ * arrêter une déclinaison, poser une coupe ou une composition, déplacer,
+ * archiver, supprimer : la projection suit dans la même transaction, sans
+ * qu'aucun geste ait à y penser.
  */
 @Injectable()
 export class PrismaProductRepository extends ProductRepository {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly listing: ListingProjection,
+  ) {
     super();
   }
 
@@ -93,6 +105,7 @@ export class PrismaProductRepository extends ProductRepository {
         data: snapshot.priceChanges.map((change) => ({ ...change })),
       });
     }
+    await this.listing.replace(snapshot.id, listingRowsOf(snapshot));
   }
 
   private async saveProduct(snapshot: ProductSnapshot): Promise<void> {

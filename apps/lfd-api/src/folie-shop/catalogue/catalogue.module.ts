@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { AdminListingController } from "./listing/http/admin-listing.controller.js";
+import { CATALOGUE_CHANNEL_PROVIDERS, CATALOGUE_READINGS } from "./catalogue-channel.providers.js";
+import { FolieShopPlatformJournalModule } from "./channels/platform-journal.module.js";
 import { ArchiveCategoryHandler } from "./category/application/archive-category.js";
 import { ChangeCategorySlugHandler } from "./category/application/change-category-slug.js";
 import { ChangeCategoryTemplateHandler } from "./category/application/change-category-template.js";
@@ -153,11 +156,14 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
  * couleurs), ses catégories, ses produits et ses collections
  * (`plan-catalogue.md`, § 4).
  *
- * Deux fournisseurs en sortent, ce que produits et collections répondent à la
- * médiathèque (`ProductMediaCarriers`, `CollectionMediaCarriers`) ; ce que le catalogue publie aux autres passera
- * par `catalogue/channels/` (lot C8).
+ * Ce qui en sort : ce que produits et collections répondent à la médiathèque
+ * (`ProductMediaCarriers`, `CollectionMediaCarriers`), et les lectures que le
+ * catalogue publie (`catalogue/channels/index.ts`, § 6), pour les
+ * sous-contextes du bloc qui viendront les lire (boutique, panier, stock,
+ * commande).
  */
 @Module({
+  imports: [FolieShopPlatformJournalModule],
   controllers: [
     AdminSizeChartsController,
     AdminSizesController,
@@ -170,6 +176,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     AdminGarmentVocabularyController,
     AdminCollectionsController,
     AdminCollectionProductsController,
+    AdminListingController,
   ],
   providers: [
     { provide: SizeChartRepository, useClass: PrismaSizeChartRepository },
@@ -281,9 +288,11 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     ListCollectionsHandler,
     GetCollectionHandler,
     CollectionMediaCarriers,
+    ...CATALOGUE_CHANNEL_PROVIDERS,
   ],
   // Les seuls fournisseurs qui sortent : ce que le catalogue répond à la
-  // médiathèque, que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`).
-  exports: [ProductMediaCarriers, CollectionMediaCarriers],
+  // médiathèque, que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`),
+  // et ses lectures publiées.
+  exports: [ProductMediaCarriers, CollectionMediaCarriers, ...CATALOGUE_READINGS],
 })
 export class FolieShopCatalogueModule {}

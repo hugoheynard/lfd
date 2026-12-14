@@ -145,7 +145,7 @@ function parcelView(parcel: Parcel): ParcelView {
 }
 
 /** Quatre colonnes ou aucune ; une ligne à moitié décrite est corrompue (la base l'interdit). */
-function parcelOf(columns: ParcelColumns, field: string): Parcel | null {
+export function parcelOf(columns: ParcelColumns, field: string): Parcel | null {
   const { parcelLengthMm, parcelWidthMm, parcelHeightMm, parcelWeightGrams } = columns;
   if (
     parcelLengthMm === null ||

@@ -446,3 +446,34 @@ model FolieShopCollectionProduct {
   @@map("collection_product")
   @@schema("folie_shop")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// La vitrine filtrée (lot C8, § 6.3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// La **projection des filtres** de la boutique : une ligne par déclinaison en
+/// ligne (produit publié, déclinaison active pourvue d'un prix), avec ce que la
+/// boutique filtre. Le dépôt du produit la réécrit dans la transaction de chaque
+/// enregistrement ; tout s'y redérive du produit, d'où l'absence de clé
+/// étrangère et la reconstruction (`RebuildListingCommand`).
+model FolieShopListingVariant {
+  variantId   String        @id @map("variant_id")
+  productId   String        @map("product_id")
+  categoryId  String        @map("category_id")
+  sku         String
+  sizeId      String?       @map("size_id")
+  colourId    String?       @map("colour_id")
+  /// Le libellé français du format : les formats sont propres à chaque produit,
+  /// la boutique les filtre par libellé.
+  formatLabel String?       @map("format_label")
+  fit         FolieShopFit?
+  /// La fibre de plus forte part de la composition, ou `null` : pas dite.
+  mainFibre   String?       @map("main_fibre")
+  /// TTC, en centimes.
+  priceCents  Int           @map("price_cents")
+
+  @@index([productId])
+  @@index([categoryId])
+  @@map("listing_variant")
+  @@schema("folie_shop")
+}

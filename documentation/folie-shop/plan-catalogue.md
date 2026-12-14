@@ -470,24 +470,30 @@ Le propriétaire parle de ce qui est à lui (CLAUDE.md, § 3) : un port étroit 
 lecture, rangés dans l'`index.ts` du canal sous « ce que le catalogue sait
 répondre ».
 
-| Lecture                     | Pour qui            | Ce qu'elle rend                                                                                                                          |
-| --------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `PublishedProductReader`    | la boutique         | par slug : le produit en ligne, ses déclinaisons, ses galeries par couleur, sa fiche, sa coupe ; ou la redirection si le slug est ancien |
-| `ListingReader`             | la boutique         | une catégorie ou une collection, filtrée et triée, **avec le compte de chaque filtre**, en une requête (§ 6.3)                           |
-| `PublishedCollectionReader` | la boutique         | une collection en ligne, ses produits dans l'ordre choisi                                                                                |
-| `ReferencePriceReader`      | la promotion        | par lot de SKU et un instant : le prix le plus bas des 30 jours précédents (§ 5.10)                                                      |
-| `VariantSnapshotReader`     | la commande         | par lot de SKU : nom, taille, couleur, prix TTC, taux de TVA, poids, dimensions, GTIN                                                    |
-| `SellableVariantsReader`    | le panier, le stock | par lot de SKU : existe, actif, produit en ligne                                                                                         |
+| Lecture                     | Pour qui            | Ce qu'elle rend                                                                                                                                        |
+| --------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PublishedProductReader`    | la boutique         | par slug : le produit en ligne, ses déclinaisons, ses galeries par couleur, sa fiche, sa coupe ; ou la redirection si le slug est ancien               |
+| `ListingReader`             | la boutique         | une catégorie ou une collection, filtrée et triée, **avec le compte de chaque filtre**, en quatre requêtes quel que soit le nombre de produits (§ 6.3) |
+| `PublishedCollectionReader` | la boutique         | une collection montrée maintenant (en service et dans sa fenêtre, au `Clock`), ses produits en ligne dans l'ordre choisi                               |
+| `ReferencePriceReader`      | la promotion        | par lot de SKU et un instant : le prix le plus bas des 30 jours précédents (§ 5.10)                                                                    |
+| `VariantSnapshotReader`     | la commande         | par lot de SKU : nom, taille, couleur, prix TTC, taux de TVA, poids, dimensions, GTIN                                                                  |
+| `SellableVariantsReader`    | le panier, le stock | par lot de SKU : existe, actif, produit en ligne                                                                                                       |
 
-| Fait                                           | Émis quand                                   |
-| ---------------------------------------------- | -------------------------------------------- |
-| `product.published`                            | le produit passe en ligne                    |
-| `product.unpublished`                          | il sort de la boutique                       |
-| `variant.added`                                | une déclinaison est créée (le stock s'ouvre) |
-| `variant.price_changed`                        | le prix TTC change                           |
-| `variant.discontinued`                         | une déclinaison est arrêtée                  |
-| `product.slug_changed`                         | l'adresse change (ancien et nouveau slug)    |
-| `collection.published`, `collection.reordered` | la mise en avant change                      |
+| Fait                    | Émis quand                                   |
+| ----------------------- | -------------------------------------------- |
+| `product.published`     | le produit passe en ligne                    |
+| `product.unpublished`   | il sort de la boutique                       |
+| `variant.added`         | une déclinaison est créée (le stock s'ouvre) |
+| `variant.price_changed` | le prix TTC change                           |
+| `variant.discontinued`  | une déclinaison est arrêtée                  |
+| `product.slug_changed`  | l'adresse change (ancien et nouveau slug)    |
+| `collection.reordered`  | l'ordre choisi d'une collection change       |
+
+**Pas de `collection.published`** (décidé par Hugo le 2026-12-14) : une
+collection n'a pas de geste « publier ». Elle se montre quand elle est en
+service et que le `Clock` est dans sa fenêtre, et c'est la lecture publiée qui
+le déduit (`isCollectionOnShow`). Un fait daté par l'horloge — « elle paraît
+maintenant » — demanderait un planificateur pour l'écrire à l'instant du début.
 
 **Un fait porte ce que ses lecteurs voudront, pas seulement un
 identifiant.** Un fait de déclinaison porte son SKU, son produit, sa
@@ -499,7 +505,10 @@ relire les tables du catalogue ; un fait trop maigre obligerait plus tard à
 relire l'état courant, qui a changé depuis, ou à rejouer l'histoire.
 
 Les faits sont écrits dans la boîte d'envoi dans la même transaction que
-l'état. Un fait s'écrit `sujet.verbe`, avec un seul point (le catalogue des
+l'état : dans le module du catalogue, le jeton `Journal` est lié au journal
+annonceur (`CatalogueAnnouncer.alongside`), qui inscrit aussi dans la boîte
+d'envoi les faits que `CATALOGUE_DURABLE_FACTS` déclare, avec la même charge. Tout
+geste du catalogue en profite sans le savoir : aucun ne peut l'oublier. Un fait s'écrit `sujet.verbe`, avec un seul point (le catalogue des
 faits du journal le refuse autrement) ; le sujet porte le préfixe du bloc :
 `folie_shop_product.published`, `folie_shop_colour.archived`. Les noms du
 tableau ci-dessus sont dits sans ce préfixe pour la lecture. Ce sont des
@@ -559,11 +568,28 @@ ordre choisi pour une collection), et rend avec les produits **le compte de
 chaque valeur de filtre** (« M (12) », « Vert (4) »).
 
 Elle se sert d'une **projection** que le catalogue tient lui-même, dans son
-schéma : une ligne par déclinaison en ligne, avec les champs filtrables
-dénormalisés, réécrite dans la même transaction que la publication, la
-dépublication, un changement de prix ou l'arrêt d'une déclinaison. Une liste
-filtrée est alors **une** requête, quel que soit le nombre de produits, et non
-une lecture par produit (§ 8.2, la base facturée à l'opération).
+schéma (`folie_shop.listing_variant`) : une ligne par déclinaison en ligne
+(produit publié, déclinaison active pourvue d'un prix), avec les champs
+filtrables dénormalisés. Elle est réécrite par le dépôt du produit, dans la
+transaction de **chaque** enregistrement du produit : publier, dépublier, un
+prix, un arrêt, une coupe, une composition, un déplacement, une archive, une
+suppression la suivent sans qu'aucun geste y pense. La taille et la couleur y
+restent des identifiants : leurs codes et leurs noms se lisent au référentiel
+au moment de la lecture, un renommage ne récrit rien. Une liste filtrée se lit
+en **quatre** requêtes (le périmètre, les comptes, la page, les vignettes),
+quel que soit le nombre de produits, et non une lecture par produit (§ 8.2, la
+base facturée à l'opération).
+
+La table naît vide : les produits déjà en ligne y entrent par la
+reconstruction (`POST /folie-shop/admin/listing/rebuild`, idempotente), à
+lancer une fois après le déploiement qui la crée.
+
+Une valeur cochée filtre sur **une** déclinaison (« M et vert » : un produit qui
+a une déclinaison M verte) ; le compte d'une valeur applique tous les autres
+filtres, pas le sien. Une catégorie liste ses produits à elle, **sans** ceux de
+ses sous-catégories (tranché au lot C8 : rien ne le demande, et une page de
+catégorie parente peut composer les listes de ses enfants). « Nouveautés »
+trie par l'identifiant du produit, un ULID : le plus récemment créé d'abord.
 
 « Disponible seulement » n'est pas un filtre du catalogue : il ne connaît pas
 le stock. La boutique compose la liste du catalogue avec la lecture du stock,
@@ -602,7 +628,7 @@ par lot de SKU.
 | C5  | ✅ 2026-12-13 — Fiche textile : composition (ordre normalisé par part décroissante), entretien, coupe et mannequin, traçabilité ; images générales et par couleur, par URL de médiathèque (`product_media`), porteur `folie_shop_product` de `media/channels/carriers/` ; la galerie d'une couleur retirée reste rattachée sans paraître                        | `batisseur` |
 | C6  | ✅ 2026-12-13 — Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                       | `batisseur` |
 | C7  | ✅ 2026-12-14 — `Collection` : mise en avant, ordre choisi, programmation ; `collection.published` reste à trancher en C8 (geste ou fait déduit)                                                                                                                                                                                                                | `batisseur` |
-| C8  | `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                                  | `batisseur` |
+| C8  | ✅ 2026-12-14 — `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                  | `batisseur` |
 | C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                                                    | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
