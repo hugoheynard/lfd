@@ -26,13 +26,13 @@ import { GetRevenueReportQuery } from "../application/queries/get-revenue-report
 export class AdminRevenueReportController {
   constructor(private readonly queries: QueryBus) {}
 
-  /** Le mois en cours par défaut, ou 30, 90, 365 jours glissants. */
+  /** Le mois en cours par défaut, un mois passé (`month`), ou 30, 90, 365 jours glissants. */
   @Get()
   read(
     @Query(new ZodQuery(revenueReportQuerySchema)) query: RevenueReportQuery,
   ): Promise<RevenueReportView> {
     return this.queries.execute<GetRevenueReportQuery, RevenueReportView>(
-      new GetRevenueReportQuery(query.period ?? DEFAULT_REVENUE_PERIOD),
+      new GetRevenueReportQuery(query.period ?? DEFAULT_REVENUE_PERIOD, query.month),
     );
   }
 

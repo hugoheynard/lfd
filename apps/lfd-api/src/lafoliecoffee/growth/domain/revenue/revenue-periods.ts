@@ -19,9 +19,20 @@ export interface RevenuePeriods {
  *   du 1er au 11. Le comparer au mois d'avant entier montrerait une chute tous
  *   les débuts de mois. Un jour qui n'existe pas (le 31 en novembre) s'arrête
  *   au dernier jour du mois.
+ * - Un mois passé (`month`, `AAAA-MM`) se lit entier et se compare au mois
+ *   d'avant entier : il est clos, la chute de début de mois n'existe plus. Un
+ *   mois qui n'est pas passé se lit comme le mois en cours — l'avenir n'a pas
+ *   de chiffre d'affaires.
  * - Une fenêtre de N jours se compare aux N jours qui la précèdent.
  */
-export function revenuePeriodsOf(today: string, period: RevenuePeriodKey): RevenuePeriods {
+export function revenuePeriodsOf(
+  today: string,
+  period: RevenuePeriodKey,
+  month?: string,
+): RevenuePeriods {
+  if (period === "month" && month !== undefined && month < today.slice(0, 7)) {
+    return closedMonthPeriods(month);
+  }
   if (period === "month") {
     const current = { from: `${today.slice(0, 7)}-01`, to: today };
     const lastOfPrevious = addDays(current.from, -1);
@@ -40,6 +51,24 @@ export function revenuePeriodsOf(today: string, period: RevenuePeriodKey): Reven
     current: { from, to: today },
     previous: { from: addDays(from, -length), to: addDays(from, -1) },
   };
+}
+
+function closedMonthPeriods(month: string): RevenuePeriods {
+  const from = `${month}-01`;
+  const previousLast = addDays(from, -1);
+  return {
+    current: { from, to: lastDayOf(month) },
+    previous: { from: `${previousLast.slice(0, 7)}-01`, to: previousLast },
+  };
+}
+
+/** Le dernier jour d'un mois `AAAA-MM` : la veille du 1er du suivant. */
+function lastDayOf(month: string): string {
+  const LAST_MONTH = 12;
+  const [year, index] = month.split("-").map(Number) as [number, number];
+  const next =
+    index === LAST_MONTH ? `${year + 1}-01-01` : `${year}-${String(index + 1).padStart(2, "0")}-01`;
+  return addDays(next, -1);
 }
 
 /** Tous les jours de la période, dans l'ordre. */

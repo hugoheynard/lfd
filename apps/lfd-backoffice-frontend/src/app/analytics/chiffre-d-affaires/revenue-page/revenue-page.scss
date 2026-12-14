@@ -9,3 +9,21 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: var(--fold-space-md);
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-md);
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+.month-title {
+  min-width: 9rem;
+  text-align: center;
+  text-transform: capitalize;
+}

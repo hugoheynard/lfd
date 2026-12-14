@@ -1,7 +1,27 @@
 <fold-page-layout icon="receipt" title="Chiffre d’affaires">
   <p description>Combien on vend, si ça monte, et qui le porte.</p>
 
-  <div pageActions>
+  <div pageActions class="actions">
+    @if (period() === 'month' && shownMonth() !== null) {
+      <div class="month" data-revenue-month>
+        <fold-button-icon
+          icon="chevron-left"
+          size="xs"
+          tooltip="Mois précédent"
+          (clicked)="stepMonth(-1)"
+          data-month-previous
+        />
+        <span class="month-title" data-month-title>{{ monthTitle() }}</span>
+        <fold-button-icon
+          icon="chevron-right"
+          size="xs"
+          tooltip="Mois suivant"
+          [disabled]="month() === null"
+          (clicked)="stepMonth(1)"
+          data-month-next
+        />
+      </div>
+    }
     <fold-view-toggle
       ariaLabel="Période du chiffre d’affaires"
       size="sm"

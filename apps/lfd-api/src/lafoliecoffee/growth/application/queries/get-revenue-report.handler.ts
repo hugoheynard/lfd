@@ -23,7 +23,7 @@ export class GetRevenueReportHandler implements IQueryHandler<
 
   async execute(query: GetRevenueReportQuery): Promise<RevenueReportView> {
     const today = instantToLocal(this.clock.now()).day;
-    const periods = revenuePeriodsOf(today, query.period);
+    const periods = revenuePeriodsOf(today, query.period, query.month);
     const [tallies, deliveryFees, topClients] = await Promise.all([
       this.reader.tallies({ from: periods.previous.from, to: periods.current.to }),
       this.reader.deliveryFees(periods),

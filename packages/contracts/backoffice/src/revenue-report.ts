@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * ── Le CHIFFRE D'AFFAIRES de La Folie Coffee ────────────────────────────────
  *
- * `GET /admin/growth/revenue?period=month|30|90|365` → `RevenueReportView`,
+ * `GET /admin/growth/revenue?period=month|30|90|365[&month=AAAA-MM]` → `RevenueReportView`,
  * sous `b2b_growth:read`. La première vue de l'espace Analytics
  * (`documentation/commandes/le-chiffre-d-affaires.md`).
  *
@@ -16,11 +16,21 @@ export const REVENUE_PERIODS = ["month", "30", "90", "365"] as const;
 export type RevenuePeriodKey = (typeof REVENUE_PERIODS)[number];
 export const DEFAULT_REVENUE_PERIOD: RevenuePeriodKey = "month";
 
-export const revenueReportQuerySchema = z.strictObject({
-  period: z
-    .enum(REVENUE_PERIODS, "période attendue : le mois en cours, 30, 90 ou 365 jours")
-    .optional(),
-});
+export const revenueReportQuerySchema = z
+  .strictObject({
+    period: z
+      .enum(REVENUE_PERIODS, "période attendue : le mois en cours, 30, 90 ou 365 jours")
+      .optional(),
+    /** Un mois passé à lire entier, `AAAA-MM` ; seulement avec la période « mois ». */
+    month: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "mois attendu : AAAA-MM")
+      .optional(),
+  })
+  .refine((query) => query.month === undefined || (query.period ?? "month") === "month", {
+    message: "un mois ne se choisit qu’avec la période « mois »",
+    path: ["month"],
+  });
 export type RevenueReportQuery = z.infer<typeof revenueReportQuerySchema>;
 
 export interface RevenueTotals {

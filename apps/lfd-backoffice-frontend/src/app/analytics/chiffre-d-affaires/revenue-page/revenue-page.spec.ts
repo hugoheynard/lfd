@@ -74,9 +74,11 @@ function reportOf(period: RevenuePeriodKey): RevenueReportView {
 
 class FakeApi {
   readonly asked: RevenuePeriodKey[] = [];
+  readonly months: (string | null)[] = [];
   failing = false;
-  read(period: RevenuePeriodKey): Promise<RevenueReportView> {
+  read(period: RevenuePeriodKey, month: string | null = null): Promise<RevenueReportView> {
     this.asked.push(period);
+    this.months.push(month);
     return this.failing ? Promise.reject(new Error('panne')) : Promise.resolve(reportOf(period));
   }
 }
@@ -130,5 +132,30 @@ describe('RevenuePage', () => {
     const { text } = await render(api);
     expect(text()).toContain('Impossible de charger le chiffre d’affaires');
     expect(text()).not.toContain('0,00 €');
+  });
+
+  it('remonte les mois, puis revient au mois en cours', async () => {
+    const api = new FakeApi();
+    const { fixture, host, text } = await render(api);
+    const next = () => host.querySelector<HTMLButtonElement>('[data-month-next] button');
+    const click = async (selector: string) => {
+      host.querySelector<HTMLButtonElement>(`${selector} button`)?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    expect(text()).toContain('décembre 2026');
+    expect(next()?.disabled).toBe(true);
+
+    await click('[data-month-previous]');
+    await click('[data-month-previous]');
+    expect(api.months).toEqual([null, '2026-11', '2026-10']);
+    expect(text()).toContain('octobre 2026');
+    expect(next()?.disabled).toBe(false);
+
+    await click('[data-month-next]');
+    await click('[data-month-next]');
+    expect(api.months).toEqual([null, '2026-11', '2026-10', '2026-11', null]);
+    expect(next()?.disabled).toBe(true);
   });
 });

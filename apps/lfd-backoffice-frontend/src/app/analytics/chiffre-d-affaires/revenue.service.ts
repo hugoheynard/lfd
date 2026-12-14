@@ -15,10 +15,11 @@ import { B2B_API_BASE } from '../../api/api-config';
 export class RevenueService {
   private readonly http = inject(HttpClient);
 
-  read(period: RevenuePeriodKey): Promise<RevenueReportView> {
+  /** `month` (`AAAA-MM`) lit un mois passé entier ; absent, le mois en cours. */
+  read(period: RevenuePeriodKey, month: string | null = null): Promise<RevenueReportView> {
     return firstValueFrom(
       this.http.get<RevenueReportView>(`${B2B_API_BASE}/admin/growth/revenue`, {
-        params: { period },
+        params: month === null ? { period } : { period, month },
       }),
     );
   }

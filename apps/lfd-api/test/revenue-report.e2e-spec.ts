@@ -185,6 +185,22 @@ it("additionne les commandes de chaque période, au jour de Paris, et classe les
   ]);
 });
 
+it("lit un mois passé entier, comparé au mois d'avant entier", async () => {
+  // 45 jours en arrière tombe toujours dans un mois clos.
+  const placedOn = dayAgo(45);
+  const month = placedOn.slice(0, 7);
+  const old = await amountsOf(await orderOf("Ancien Client", placedOn, "08:30", 2));
+
+  const view = jsonBody<RevenueReportView>(
+    await ctx.asSub(STAFF).get(`${REVENUE}?period=month&month=${month}`).expect(200),
+  );
+
+  expect(view.current).toMatchObject({ from: `${month}-01`, orders: 1, revenueHtCents: old.ht });
+  expect(view.current.to.slice(0, 7)).toBe(month);
+  expect(view.current.days.length).toBeGreaterThanOrEqual(28);
+  expect(view.previous.to < `${month}-01`).toBe(true);
+});
+
 it("sépare les frais facturés des livraisons offertes, et compte les clients exemptés", async () => {
   await ctx
     .asSub(STAFF)
@@ -254,6 +270,8 @@ it("rend le même CA en barres, par jour, semaine et mois, réparti par clientè
 
 it("refuse une période inconnue, et se ferme à qui n'a pas b2b_growth", async () => {
   await ctx.asSub(STAFF).get(`${REVENUE}?period=7`).expect(400);
+  await ctx.asSub(STAFF).get(`${REVENUE}?period=30&month=2026-11`).expect(400);
+  await ctx.asSub(STAFF).get(`${REVENUE}?month=2026-13`).expect(400);
   const outsider = await staffWith(ctx, "sans-croissance", [
     { resource: "b2b_orders", action: "read" },
   ]);

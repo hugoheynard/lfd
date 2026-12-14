@@ -145,3 +145,25 @@ export function shareRowsOf<Key extends string>(
 export function percentOf(part: number, total: number): string {
   return total === 0 ? '—' : `${String(Math.round((part / total) * 100))} %`;
 }
+
+const MONTH_TITLE = new Intl.DateTimeFormat('fr-FR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** « 2026-11 » → « novembre 2026 ». */
+export function monthLabel(month: string): string {
+  return MONTH_TITLE.format(new Date(`${month}-01T00:00:00Z`));
+}
+
+const MONTHS_IN_YEAR = 12;
+
+/** « 2026-01 », -1 → « 2025-12 ». */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, index] = month.split('-').map(Number) as [number, number];
+  const total = year * MONTHS_IN_YEAR + (index - 1) + delta;
+  const shiftedYear = Math.floor(total / MONTHS_IN_YEAR);
+  const shiftedIndex = (total % MONTHS_IN_YEAR) + 1;
+  return `${shiftedYear}-${String(shiftedIndex).padStart(2, '0')}`;
+}

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { revenueBarsOption } from '../revenue-bars-chart';
 import { revenueChartOption } from '../revenue-chart';
-import { deltaOf, percentOf, shortEuros } from '../revenue-format';
+import { deltaOf, percentOf, shortEuros, monthLabel, shiftMonth } from '../revenue-format';
 
 const NO_DELIVERY = {
   orders: 0,
@@ -147,5 +147,19 @@ describe('revenueBarsOption', () => {
     expect(revenueBarsOption(view, false, true).xAxis).toMatchObject({
       data: ['nov. 2026', 'déc. 2026\nen cours'],
     });
+  });
+});
+
+describe('shiftMonth', () => {
+  it('passe les années dans les deux sens', () => {
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2026-06', -18)).toBe('2024-12');
+  });
+});
+
+describe('monthLabel', () => {
+  it('écrit le mois en toutes lettres', () => {
+    expect(monthLabel('2026-11')).toBe('novembre 2026');
   });
 });

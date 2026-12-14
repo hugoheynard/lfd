@@ -21,6 +21,9 @@ flowchart LR
 
 - **« Ce mois »** se compare aux mêmes jours du mois d'avant : le 11, du 1er
   au 11. Comparé au mois entier, chaque début de mois montrerait une chute.
+- **Un mois passé** se choisit avec les flèches à côté du mois : il se lit
+  entier et se compare au mois d'avant entier. La flèche suivante s'arrête au
+  mois en cours.
 - **30, 90 jours, 12 mois** se comparent aux jours qui précèdent. La journée en
   cours compte, alors qu'elle n'est pas finie.
 - **Sans rien avant**, l'écran dit « Rien à comparer », jamais un pourcentage.
@@ -72,8 +75,10 @@ les factures ni la comptabilité.
 
 ## Partie 2 — technique
 
-- **Route** : `GET /admin/growth/revenue?period=month|30|90|365`, sous
+- **Route** : `GET /admin/growth/revenue?period=month|30|90|365[&month=AAAA-MM]`, sous
   `b2b_growth:read`, contrat `packages/contracts/backoffice/src/revenue-report.ts`.
+  `month` n'est admis qu'avec la période « mois » ; un mois qui n'est pas passé
+  se lit comme le mois en cours (`domain/revenue/revenue-periods.ts`).
 - **Cumul** : calculé par le serveur (`cumulativeHtCents` de chaque jour), jamais
   additionné par l'écran.
 - **Barres** : `GET /admin/growth/revenue/bars?grain=day|week|month`, une seule
