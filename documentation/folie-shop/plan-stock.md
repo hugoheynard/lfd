@@ -107,6 +107,29 @@ le modèle de `production-subcontexts` : le catalogue, les achats et le stock
 ne s'atteignent que par leur `channels/`, et chaque modèle Prisma `FolieShop*`
 a un seul sous-contexte propriétaire.
 
+**Prêt à servir un autre métier, sans le servir encore** (décidé par Hugo le
+2026-12-14). Le stock reste un sous-contexte de la Folie Shop tant qu'un
+deuxième métier réel ne s'en sert pas. Mais trois choix coûtent presque rien
+aujourd'hui et une migration de données demain, parce qu'ils touchent la clé
+du solde et du registre :
+
+1. **Une clé d'article opaque** : les tables disent `item_ref`, pas `sku`.
+   Pour la Folie Shop, `item_ref` est le SKU de la déclinaison, et le domaine
+   comme ce document continuent de dire « SKU ». Le stock ne connaît déjà
+   l'article que par les lectures du catalogue.
+2. **Une unité par article** : `StockItem (item_ref) → unit` (`piece`, `gram`,
+   `millilitre`), posée à la première entrée et jamais changée ensuite ; toutes
+   les quantités sont des entiers dans cette plus petite unité. Pour la Folie
+   Shop, tout est `piece`. Les conversions (un sac de 25 kg) et les cartons
+   restent aux achats.
+3. **Un lot dans la clé** : le solde et le registre portent `lot_ref`, qui vaut
+   `NONE` pour un article qui ne se suit pas par lot. Pour la Folie Shop,
+   toujours `NONE` : une colonne de plus, qu'aucun écran ne montre. Une valeur
+   par défaut, plutôt qu'une colonne nullable, garde l'unicité du solde simple.
+
+Les dates limites, la sortie par péremption (FEFO) et la transformation (une
+recette qui consomme des matières) **ne s'écrivent pas maintenant** : le jour où
+un métier en a besoin, elles s'ajoutent sans toucher à la clé.
 ---
 
 ## 3. Les mots
@@ -451,7 +474,7 @@ transaction. La liste de préparation d'un transfert est triée par adresse.
 ### 5.3 Les mouvements et les soldes
 
 `StockMovement` est **le registre** : une ligne par entrée ou sortie, avec
-`location`, `bin`, `sku`, `delta` signé en pièces, `valueMillicents` signé
+`location`, `bin`, `item_ref`, `lot_ref`, `delta` signé dans l'unité de l'article, `valueMillicents` signé
 (la valeur qui entre ou qui sort, § 9), `reason`, `sourceType` + `sourceId`,
 `occurredAt` du `Clock` et `actor`. Une **revalorisation** est un mouvement de
 `delta` nul et de valeur non nulle. Le registre ne se met jamais à jour et ne
@@ -459,10 +482,10 @@ se supprime pas.
 
 Le solde est tenu par **deux tables, une par question** :
 
-- `StockLevel` `(location, bin, sku) → onHand` dit **où est la pièce, et à qui
+- `StockLevel` `(location, bin, item_ref, lot_ref) → onHand` dit **où est la pièce, et à qui
   elle est**. Une étagère de l'entrepôt peut porter deux lignes pour un même
   SKU : celle de l'entrepôt et celle de l'en-ligne qu'il héberge.
-- `StockAllocation` `(location, sku) → (onHand, reserved, webSafety)` dit
+- `StockAllocation` `(location, item_ref, lot_ref) → (onHand, reserved, webSafety)` dit
   **si elle est libre** (`webSafety` : le stock de sécurité qu'une boutique
   ouverte au web garde hors de sa portée, § 7.4 ; zéro ailleurs). Un panier promet une pièce de la boutique en ligne, pas une
   étagère : la réservation se tient à l'emplacement.
@@ -718,7 +741,7 @@ Le mécanisme est au § 5.4 ; la boutique décide quand le poser.
 Une déclinaison peut être **ouverte en précommande** à l'emplacement en
 ligne, avec un **contingent** : le nombre de pièces que la boutique a le droit
 de vendre sur ce qui est à venir. Le contingent est une ligne
-`PreorderQuota (location, sku) → (cap, reserved)`, avec
+`PreorderQuota (location, item_ref) → (cap, reserved)`, avec
 `CHECK (reserved >= 0 AND cap >= reserved)` : une précommande pose une
 réservation `preorder` sur cette ligne, par le même `UPDATE` conditionnel que
 le physique. Deux ouvertures ou deux précommandes concurrentes se départagent
@@ -884,7 +907,7 @@ valorisation des stocks et la plus simple à tenir. Il est tenu **par SKU, pour
 toute la société** : un transfert ne change pas ce qu'une pièce a coûté.
 
 Le stock ne garde pas un coût unitaire arrondi, mais **deux entiers par SKU** :
-`StockValue (sku) → (quantity, valueMillicents)`, réécrits dans la même
+`StockValue (item_ref) → (quantity, valueMillicents)`, tous lots confondus, réécrits dans la même
 transaction que les mouvements. Le coût moyen est leur quotient, calculé à la
 lecture. Ainsi aucun arrondi ne s'accumule, et la valeur totale est toujours
 exactement la somme des valeurs du registre.
@@ -1084,7 +1107,7 @@ et ce plan-là devra s'engager sur ce qui suit, sans quoi S9 ne se bâtit pas :
 
 - ~~Q1~~ — **Tranché par Hugo le 2026-12-14** : la boutique en ligne a son
   stock à elle, alloué depuis l'entrepôt où il dort physiquement (§ 5.1). La
-  clé du solde `(emplacement, adresse, SKU)` en découle.
+  clé du solde `(emplacement, adresse, article, lot)` en découle.
 - **Q2 — Les boutiques physiques** : la saisie des ventes par lot (§ 8)
   suffit-elle au départ, et quelle caisse est prévue ?
 - **Q3 — Le taux de change** : saisi à la réception (§ 4.6, proposé), ou
@@ -1100,7 +1123,8 @@ et ce plan-là devra s'engager sur ce qui suit, sans quoi S9 ne se bâtit pas :
   pièces par SKU par défaut, à régler par boutique.
 
 **Ce qui ne se change plus après le premier merge**, et que Hugo valide en
-connaissance de cause : la clé du solde `(emplacement, adresse, SKU)` ; la
+connaissance de cause : la clé du solde `(emplacement, adresse, article,
+lot)`, avec `item_ref` opaque, l'unité par article et le lot `NONE` (§ 2) ; la
 quarantaine sur ses propres adresses ; un seul transit par société, sur une
 seule adresse ; un seul en-ligne hébergé par entrepôt ; le stock de sécurité
 dans la condition de réservation ; les trois noms de ressources de droits ; le
@@ -1110,19 +1134,19 @@ valeurs écrites.
 
 ## 14. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                                                 | Qui         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| S1  | Les trois ressources de droits ; la porte `folie-shop-subcontexts` ; emplacements et adresses (`GENERAL`, quarantaine sur ses adresses, en-ligne hébergé, transit) ; registre des mouvements avec sa valeur ; soldes par adresse et par emplacement ; `StockValue` ; leurs `CHECK` ; reconstruction qui rend les écarts | `batisseur` |
-| S2  | Réservations : poser, consommer, relâcher, expirer, transitions conditionnelles, ordre des verrous ; le balayage                                                                                                                                                                                                        | `batisseur` |
-| S3  | `VariantClassificationReader` au catalogue ; fournisseurs, cartons fournisseur, commandes fournisseur (destination, date estimée) en cartons ou en pièces, prix en devise et exposant ISO 4217                                                                                                                          | `batisseur` |
-| S4  | Conteneurs : lignes, dates, `eta_changed`, frais d'approche ; import de la liste de colisage ; l'à venir ; le balayage des retards et la cloche                                                                                                                                                                         | `batisseur` |
-| S5  | Lecture par code-barres au catalogue ; réception par ligne de commande au scan, imputation entre commandes, pièces non annoncées, cartons, abîmé, `PurchaseReceiptDesk` ; change, répartition des frais, valeur à l'entrée. La validation appelle un port `ReceiptAllocationPolicy`, vide jusqu'à S9                    | `batisseur` |
-| S6  | Transferts (préparer, expédier, réceptionner), allocation et désallocation, rangement, inventaires et leur imputation, approbation à quatre yeux, pertes, ventes de boutique saisies comme constat et écarts ouverts ; abonnés au catalogue (`variant.reactivated` et `product.archived` à la boîte d'envoi)            | `batisseur` |
-| S7  | Factures fournisseur et rapprochement ; frais tardifs, écarts de prix et revalorisations ; retours au fournisseur et avoirs (`SupplierCredit`) ; valorisation, marge, export                                                                                                                                            | `batisseur` |
-| S8  | Seuils et propositions de transfert ; saisons, assortiment, budget d'achat, plan de ventes, courbes de tailles, produits de référence, écoulement ; prévisions et propositions de commande ; inventaire tournant                                                                                                        | `batisseur` |
-| S9  | Avec le plan de la boutique, qui les appelle : précommande (le port de S5 la sert) ; retours clients ; sources d'une commande en ligne (retrait et expédition depuis une boutique, stock de sécurité, `FulfillmentRouting`)                                                                                             | `batisseur` |
-| S10 | Kits : recettes, assemblage et désassemblage, kits virtuels dans le disponible                                                                                                                                                                                                                                          | `batisseur` |
-| S11 | Les écrans, dont le comptage au scan qui tient sans réseau                                                                                                                                                                                                                                                              | `pablo`     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                          | Qui         |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| S1  | `item_ref`, unité par article et `lot_ref` dans la clé ; les trois ressources de droits ; la porte `folie-shop-subcontexts` ; emplacements et adresses (`GENERAL`, quarantaine sur ses adresses, en-ligne hébergé, transit) ; registre des mouvements avec sa valeur ; soldes par adresse et par emplacement ; `StockValue` ; leurs `CHECK` ; reconstruction qui rend les écarts | `batisseur` |
+| S2  | Réservations : poser, consommer, relâcher, expirer, transitions conditionnelles, ordre des verrous ; le balayage                                                                                                                                                                                                                                                                 | `batisseur` |
+| S3  | `VariantClassificationReader` au catalogue ; fournisseurs, cartons fournisseur, commandes fournisseur (destination, date estimée) en cartons ou en pièces, prix en devise et exposant ISO 4217                                                                                                                                                                                   | `batisseur` |
+| S4  | Conteneurs : lignes, dates, `eta_changed`, frais d'approche ; import de la liste de colisage ; l'à venir ; le balayage des retards et la cloche                                                                                                                                                                                                                                  | `batisseur` |
+| S5  | Lecture par code-barres au catalogue ; réception par ligne de commande au scan, imputation entre commandes, pièces non annoncées, cartons, abîmé, `PurchaseReceiptDesk` ; change, répartition des frais, valeur à l'entrée. La validation appelle un port `ReceiptAllocationPolicy`, vide jusqu'à S9                                                                             | `batisseur` |
+| S6  | Transferts (préparer, expédier, réceptionner), allocation et désallocation, rangement, inventaires et leur imputation, approbation à quatre yeux, pertes, ventes de boutique saisies comme constat et écarts ouverts ; abonnés au catalogue (`variant.reactivated` et `product.archived` à la boîte d'envoi)                                                                     | `batisseur` |
+| S7  | Factures fournisseur et rapprochement ; frais tardifs, écarts de prix et revalorisations ; retours au fournisseur et avoirs (`SupplierCredit`) ; valorisation, marge, export                                                                                                                                                                                                     | `batisseur` |
+| S8  | Seuils et propositions de transfert ; saisons, assortiment, budget d'achat, plan de ventes, courbes de tailles, produits de référence, écoulement ; prévisions et propositions de commande ; inventaire tournant                                                                                                                                                                 | `batisseur` |
+| S9  | Avec le plan de la boutique, qui les appelle : précommande (le port de S5 la sert) ; retours clients ; sources d'une commande en ligne (retrait et expédition depuis une boutique, stock de sécurité, `FulfillmentRouting`)                                                                                                                                                      | `batisseur` |
+| S10 | Kits : recettes, assemblage et désassemblage, kits virtuels dans le disponible                                                                                                                                                                                                                                                                                                   | `batisseur` |
+| S11 | Les écrans, dont le comptage au scan qui tient sans réseau                                                                                                                                                                                                                                                                                                                       | `pablo`     |
 
 S11 se découpe comme C9 (un écran ou deux par sous-lot), et chaque sous-lot
 suit le lot d'API dont il dépend plutôt que d'attendre la fin. Chaque lot
