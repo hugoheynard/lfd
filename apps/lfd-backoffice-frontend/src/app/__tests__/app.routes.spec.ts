@@ -251,6 +251,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
 
   // **Folie Shop** — l'espace de la seconde application (folie-shop/plan-catalogue.md,
   // § 8.0) : lire ouvre chaque écran, les gestes demandent l'écriture.
+  'folie-shop/produits': 'folie_shop_catalogue:read',
+  'folie-shop/produits/:id': 'folie_shop_catalogue:read',
   'folie-shop/categories': 'folie_shop_catalogue:read',
   'folie-shop/categories/:id': 'folie_shop_catalogue:read',
   'folie-shop/tailles': 'folie_shop_catalogue:read',

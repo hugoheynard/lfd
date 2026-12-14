@@ -1,0 +1,140 @@
+<fold-page-layout icon="tag" title="Produits" separator>
+  <p description>
+    Les produits de la boutique et leurs déclinaisons. Un brouillon s’enregistre incomplet : la
+    règle de publication ne s’applique qu’au moment de mettre en ligne.
+  </p>
+
+  @if (canWrite()) {
+    <div pageActions>
+      <fold-popover placement="bottom-end" [open]="draftOpen()" (openChange)="openDraft($event)">
+        <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-draft-open>
+          Nouveau produit
+        </button>
+        <form
+          foldPopoverPanel
+          class="draft"
+          role="dialog"
+          aria-label="Nouveau produit"
+          (submit)="$event.preventDefault(); draft()"
+        >
+          <fold-input
+            label="Nom"
+            placeholder="T-shirt Folie"
+            required
+            [value]="draftName()"
+            (valueChange)="draftName.set($event)"
+          />
+          <fold-listbox
+            label="Catégorie"
+            placeholder="Choisir une catégorie"
+            required
+            [options]="categories()"
+            [(value)]="draftCategory"
+          />
+          <fold-listbox
+            label="Grille de tailles"
+            placeholder="Aucune"
+            hint="« Taille unique » est une grille ; un goodie n’en a pas."
+            allowClear
+            clearLabel="Sans grille"
+            [options]="chartOptions()"
+            [(value)]="draftChart"
+          />
+          <fold-multiselect
+            label="Couleurs"
+            placeholder="Aucune"
+            allowClear
+            clearLabel="Aucune couleur"
+            [options]="colourOptions()"
+            [(value)]="draftColours"
+          />
+          <fold-input
+            label="Formats"
+            placeholder="30 cl, 45 cl"
+            hint="Séparés par des virgules. Sans grille, couleur ni format, le produit naît avec sa déclinaison unique."
+            [value]="draftFormats()"
+            (valueChange)="draftFormats.set($event)"
+          />
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canDraft()"
+            [loading]="drafting()"
+          >
+            Créer le brouillon
+          </button>
+        </form>
+      </fold-popover>
+    </div>
+  }
+
+  <div class="content">
+    @if (treeFailed()) {
+      <fold-callout variant="alert">
+        Les catégories n’ont pas pu être lues : le filtre et la colonne « Catégorie » sont vides.
+      </fold-callout>
+    }
+
+    <div class="filters">
+      <fold-tabs
+        #bar="foldTabs"
+        size="compact"
+        [tabs]="tabs"
+        [activeKey]="tab()"
+        (activeKeyChange)="showTab($event)"
+      />
+      <fold-listbox
+        class="filter"
+        size="sm"
+        label="Catégorie"
+        placeholder="Toutes"
+        allowClear
+        clearLabel="Toutes les catégories"
+        [options]="categories()"
+        [value]="categoryFilter()"
+        (valueChange)="filterCategory($event)"
+      />
+    </div>
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des produits…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les produits">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (products().length === 0) {
+            <fold-empty-state
+              title="Aucun produit ici"
+              [subtitle]="
+                tab() === 'draft'
+                  ? 'Créez un produit : il naît en brouillon.'
+                  : 'Changez d’onglet ou de catégorie.'
+              "
+            >
+              <fold-icon empty-icon name="tag" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Produits"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns()"
+                [rows]="products()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

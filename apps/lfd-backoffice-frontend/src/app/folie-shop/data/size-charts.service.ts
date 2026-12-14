@@ -7,6 +7,10 @@ import type {
   FolieShopLocalizedInput,
   FolieShopMeasurementInput,
   FolieShopSizeChartView,
+  FolieShopCreatedView,
+  RenameFolieShopPayload,
+  ReorderFolieShopSizesPayload,
+  SetFolieShopMeasurementsPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -47,14 +51,18 @@ export class SizeChartsService {
   async declare(
     payload: DeclareFolieShopSizeChartPayload,
     intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<FolieShopCreatedView> {
     return firstValueFrom(
-      this.http.post<{ readonly id: string }>(BASE, payload, intentOptions(intentKey)),
+      this.http.post<FolieShopCreatedView>(BASE, payload, intentOptions(intentKey)),
     );
   }
 
   async rename(id: string, name: FolieShopLocalizedInput): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${chartPath(id)}/name`, { name }));
+    await firstValueFrom(
+      this.http.patch<void>(`${chartPath(id)}/name`, {
+        name,
+      } satisfies RenameFolieShopPayload),
+    );
   }
 
   async archive(id: string): Promise<void> {
@@ -76,7 +84,11 @@ export class SizeChartsService {
 
   /** Range TOUTES les tailles, retirées comprises : une permutation exacte. */
   async reorder(id: string, codes: readonly string[]): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${chartPath(id)}/sizes/order`, { codes }));
+    await firstValueFrom(
+      this.http.patch<void>(`${chartPath(id)}/sizes/order`, {
+        codes,
+      } satisfies ReorderFolieShopSizesPayload),
+    );
   }
 
   async retireSize(id: string, code: string): Promise<void> {
@@ -94,7 +106,9 @@ export class SizeChartsService {
     measurements: readonly FolieShopMeasurementInput[],
   ): Promise<void> {
     await firstValueFrom(
-      this.http.patch<void>(`${sizePath(id, code)}/measurements`, { measurements }),
+      this.http.patch<void>(`${sizePath(id, code)}/measurements`, {
+        measurements,
+      } satisfies SetFolieShopMeasurementsPayload),
     );
   }
 }

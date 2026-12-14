@@ -602,6 +602,16 @@
         @if (canSeeFolieShop()) {
           <a
             fold-menu-item
+            icon="tag"
+            label="Produits"
+            routerLink="/folie-shop/produits"
+            routerLinkActive
+            #fsProductsRla="routerLinkActive"
+            [active]="fsProductsRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
             icon="category"
             label="Catégories"
             routerLink="/folie-shop/categories"
@@ -1373,6 +1383,16 @@
       @if (space() === 'folie-shop') {
         @if (canSeeFolieShop()) {
           <!-- Les MÊMES entrées qu'au rail. -->
+          <a
+            fold-nav-tile
+            icon="tag"
+            label="Produits"
+            routerLink="/folie-shop/produits"
+            routerLinkActive
+            #fsProductsTile="routerLinkActive"
+            [active]="fsProductsTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
           <a
             fold-nav-tile
             icon="category"

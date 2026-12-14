@@ -1,0 +1,113 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title variant="title" title="Nom" [subtitle]="'Code ' + product().code" />
+    <app-localized-text-fields label="Nom" [readOnly]="!editable()" [(value)]="draftName" />
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!nameChanged()"
+          [loading]="busy()"
+          (click)="submitName()"
+          data-rename
+        >
+          Enregistrer le nom
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>
+
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Catégorie"
+      subtitle="Son gabarit dit ce que le produit doit avoir pour être mis en ligne, et lui prête son colis par défaut."
+    >
+      <a
+        foldButton
+        titleAction
+        emphasis="soft"
+        [routerLink]="['/folie-shop/categories', product().categoryId]"
+      >
+        Ouvrir la catégorie
+      </a>
+    </fold-element-title>
+    @if (editable()) {
+      @if (categories(); as options) {
+        <fold-listbox
+          label="Catégorie"
+          required
+          [options]="options"
+          [(value)]="draftCategory"
+          data-category
+        />
+        <div class="actions">
+          <button
+            foldButton
+            intent="primary"
+            [disabled]="!categoryChanged()"
+            [loading]="busy()"
+            (click)="submitCategory()"
+            data-move
+          >
+            Déplacer
+          </button>
+        </div>
+      } @else {
+        <div class="actions">
+          <button
+            foldButton
+            emphasis="outline"
+            (click)="loadCategories.emit()"
+            data-load-categories
+          >
+            Changer de catégorie
+          </button>
+        </div>
+      }
+    }
+  </div>
+</fold-card>
+
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Référence de modèle"
+      subtitle="Pour ce que la Folie Shop produit : le patron ou la fiche technique, et l’atelier. Facultative."
+    />
+    <div class="row">
+      <fold-input
+        class="field"
+        label="Référence"
+        [readOnly]="!editable()"
+        [value]="draftReference()"
+        (valueChange)="draftReference.set($event)"
+      />
+      <fold-input
+        class="field"
+        label="Atelier"
+        [readOnly]="!editable()"
+        [value]="draftWorkshop()"
+        (valueChange)="draftWorkshop.set($event)"
+      />
+    </div>
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!referenceChanged()"
+          [loading]="busy()"
+          (click)="submitReference()"
+          data-reference
+        >
+          Enregistrer la référence
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

@@ -13,11 +13,7 @@
 } @else {
   <fold-card>
     <div class="restore">
-      <fold-element-title
-        variant="title"
-        title="Restaurer"
-        subtitle="Il revient en service, et redevient proposé à la saisie."
-      />
+      <fold-element-title variant="title" title="Restaurer" [subtitle]="restoreMessage()" />
       <div class="actions">
         <button
           foldButton

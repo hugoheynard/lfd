@@ -8,6 +8,12 @@ import type {
   FolieShopListedStatus,
   FolieShopLocalizedInput,
   SetFolieShopCategorySeoPayload,
+  ChangeFolieShopCategoryTemplatePayload,
+  ChangeFolieShopSlugPayload,
+  FolieShopCreatedView,
+  MoveFolieShopCategoryPayload,
+  RenameFolieShopPayload,
+  SetFolieShopCategoryRankPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -43,32 +49,52 @@ export class CategoriesService {
   async declare(
     payload: DeclareFolieShopCategoryPayload,
     intentKey: string,
-  ): Promise<{ readonly id: string }> {
+  ): Promise<FolieShopCreatedView> {
     return firstValueFrom(
-      this.http.post<{ readonly id: string }>(BASE, payload, intentOptions(intentKey)),
+      this.http.post<FolieShopCreatedView>(BASE, payload, intentOptions(intentKey)),
     );
   }
 
   async rename(id: string, name: FolieShopLocalizedInput): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${categoryPath(id)}/name`, { name }));
+    await firstValueFrom(
+      this.http.patch<void>(`${categoryPath(id)}/name`, {
+        name,
+      } satisfies RenameFolieShopPayload),
+    );
   }
 
   async changeTemplate(id: string, template: FolieShopCategoryTemplate): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${categoryPath(id)}/template`, { template }));
+    await firstValueFrom(
+      this.http.patch<void>(`${categoryPath(id)}/template`, {
+        template,
+      } satisfies ChangeFolieShopCategoryTemplatePayload),
+    );
   }
 
   /** `null` range la catégorie à la racine. */
   async move(id: string, parentId: string | null): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${categoryPath(id)}/parent`, { parentId }));
+    await firstValueFrom(
+      this.http.patch<void>(`${categoryPath(id)}/parent`, {
+        parentId,
+      } satisfies MoveFolieShopCategoryPayload),
+    );
   }
 
   async setRank(id: string, rank: number): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${categoryPath(id)}/rank`, { rank }));
+    await firstValueFrom(
+      this.http.patch<void>(`${categoryPath(id)}/rank`, {
+        rank,
+      } satisfies SetFolieShopCategoryRankPayload),
+    );
   }
 
   /** L'ancienne adresse reste dans l'historique et redirige vers la nouvelle. */
   async changeSlug(id: string, slug: string): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${categoryPath(id)}/slug`, { slug }));
+    await firstValueFrom(
+      this.http.patch<void>(`${categoryPath(id)}/slug`, {
+        slug,
+      } satisfies ChangeFolieShopSlugPayload),
+    );
   }
 
   async setSeo(id: string, payload: SetFolieShopCategorySeoPayload): Promise<void> {

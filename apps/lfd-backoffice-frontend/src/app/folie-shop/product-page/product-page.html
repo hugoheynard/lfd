@@ -1,0 +1,108 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Produits"
+    routerLink="/folie-shop/produits"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du produit…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le produit">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (product(); as current) {
+        @if (names(); as axisNames) {
+          <div class="sections">
+            @if (current.status === 'archived') {
+              <fold-callout variant="info" data-archived>
+                Ce produit est archivé : il ne se modifie plus. Restaurez-le pour le changer ; il
+                revient en brouillon.
+              </fold-callout>
+            } @else if (current.status === 'published') {
+              <fold-callout variant="info" data-published>
+                Ce produit est en ligne : un geste qui lui ferait perdre une condition de
+                publication est refusé.
+              </fold-callout>
+            }
+
+            <app-product-identity-card
+              [product]="current"
+              [editable]="editable()"
+              [busy]="busy()"
+              [categories]="categories()"
+              (rename)="rename($event)"
+              (move)="move($event)"
+              (loadCategories)="loadCategories()"
+              (setProductionReference)="setProductionReference($event)"
+            />
+
+            <app-product-axes-card
+              [product]="current"
+              [charts]="charts()"
+              [colours]="colours()"
+              [editable]="editable()"
+              [busy]="busy()"
+              (save)="declareAxes($event)"
+            />
+
+            @if (editable()) {
+              <app-variant-grid-card
+                [product]="current"
+                [chart]="chart()"
+                [names]="axisNames"
+                [busy]="busy()"
+                (generate)="generate($event)"
+              />
+            }
+
+            <app-product-variants-card
+              [product]="current"
+              [names]="axisNames"
+              [editable]="editable()"
+              [busy]="busy()"
+              (changePrices)="changePrices($event)"
+              (open)="openVariantId.set($event)"
+            />
+
+            @if (openVariant(); as variant) {
+              <app-variant-details-card
+                [productId]="current.id"
+                [variant]="variant"
+                [label]="openVariantLabel()"
+                [isDefault]="variant.id === current.defaultVariantId"
+                [editable]="editable()"
+                (changed)="variantChanged()"
+                (closed)="openVariantId.set(null)"
+              />
+            }
+
+            @if (canManage()) {
+              @if (current.status === 'published') {
+                <fold-callout variant="warning">
+                  Un produit en ligne ne s’archive pas : dépubliez-le d’abord.
+                </fold-callout>
+              } @else {
+                <app-reference-lifecycle
+                  [status]="current.status === 'archived' ? 'archived' : 'active'"
+                  [name]="current.name.fr"
+                  archiveMessage="Le produit sort du catalogue courant ; ses SKU restent réservés."
+                  restoreMessage="Il revient en brouillon, jamais directement en ligne : il repassera par la règle de publication."
+                  [busy]="busy()"
+                  (archive)="archive()"
+                  (restore)="restore()"
+                  (remove)="remove()"
+                />
+              }
+            }
+          </div>
+        }
+      }
+    }
+  }
+</fold-page-layout>

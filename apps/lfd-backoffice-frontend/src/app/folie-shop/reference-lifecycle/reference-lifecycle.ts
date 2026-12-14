@@ -33,6 +33,8 @@ export class ReferenceLifecycle {
   readonly name = input.required<string>();
   /** Ce qu'archiver veut dire pour CET élément, en une phrase. */
   readonly archiveMessage = input.required<string>();
+  /** Ce que restaurer rend ; un produit, lui, revient en brouillon (§ 5.7). */
+  readonly restoreMessage = input('Il revient en service, et redevient proposé à la saisie.');
   readonly busy = input(false);
 
   readonly archive = output();

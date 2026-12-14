@@ -4,6 +4,10 @@ import type {
   FolieShopColourView,
   FolieShopListedStatus,
   FolieShopLocalizedInput,
+  ChangeFolieShopColourHexPayload,
+  DeclareFolieShopColourPayload,
+  FolieShopCreatedView,
+  RenameFolieShopPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -36,16 +40,29 @@ export class ColoursService {
     return firstValueFrom(this.http.get<FolieShopColourView>(colourPath(id)));
   }
 
-  async declare(name: FolieShopLocalizedInput, hex: string): Promise<{ readonly id: string }> {
-    return firstValueFrom(this.http.post<{ readonly id: string }>(BASE, { name, hex }));
+  async declare(name: FolieShopLocalizedInput, hex: string): Promise<FolieShopCreatedView> {
+    return firstValueFrom(
+      this.http.post<FolieShopCreatedView>(BASE, {
+        name,
+        hex,
+      } satisfies DeclareFolieShopColourPayload),
+    );
   }
 
   async rename(id: string, name: FolieShopLocalizedInput): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${colourPath(id)}/name`, { name }));
+    await firstValueFrom(
+      this.http.patch<void>(`${colourPath(id)}/name`, {
+        name,
+      } satisfies RenameFolieShopPayload),
+    );
   }
 
   async changeHex(id: string, hex: string): Promise<void> {
-    await firstValueFrom(this.http.patch<void>(`${colourPath(id)}/hex`, { hex }));
+    await firstValueFrom(
+      this.http.patch<void>(`${colourPath(id)}/hex`, {
+        hex,
+      } satisfies ChangeFolieShopColourHexPayload),
+    );
   }
 
   async archive(id: string): Promise<void> {

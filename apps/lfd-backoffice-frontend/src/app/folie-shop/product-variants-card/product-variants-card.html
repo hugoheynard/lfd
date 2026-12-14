@@ -1,0 +1,55 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Déclinaisons"
+      subtitle="Prix TTC. Le SKU est figé à la création. Cliquez une ligne pour la régler."
+    />
+
+    @if (product().variants.length === 0) {
+      <p class="hint">Aucune déclinaison : générez la grille.</p>
+    } @else {
+      <fold-data-table
+        caption="Déclinaisons"
+        narrowLayout="cards"
+        zebra
+        clickable
+        [selectable]="editable()"
+        [selectionLabel]="selectionLabel"
+        [columns]="columns()"
+        [rows]="product().variants"
+        [rowKey]="rowKey"
+        [(selected)]="selected"
+        (rowClick)="open.emit($event.id)"
+      />
+
+      @if (editable()) {
+        <div class="batch">
+          <fold-input
+            class="field"
+            label="Prix TTC (€) des déclinaisons cochées"
+            placeholder="24,90"
+            [hint]="
+              selectedIds().length === 0
+                ? 'Cochez les déclinaisons à changer.'
+                : selectedIds().length + ' cochée(s).'
+            "
+            [value]="batchPrice()"
+            (valueChange)="batchPrice.set($event)"
+            data-batch-price
+          />
+          <button
+            foldButton
+            intent="primary"
+            [disabled]="selectedIds().length === 0 || batchCents() === null"
+            [loading]="busy()"
+            (click)="submitBatch()"
+            data-batch-apply
+          >
+            Appliquer le prix
+          </button>
+        </div>
+      }
+    }
+  </div>
+</fold-card>

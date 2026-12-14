@@ -20,6 +20,18 @@ export const folieShopRoutes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'categories' },
       {
+        path: 'produits',
+        canActivate: [CATALOGUE_READ],
+        title: 'Produits — Folie Shop',
+        loadComponent: () => import('./products-page/products-page').then((m) => m.ProductsPage),
+      },
+      {
+        path: 'produits/:id',
+        canActivate: [CATALOGUE_READ],
+        title: 'Produit — Folie Shop',
+        loadComponent: () => import('./product-page/product-page').then((m) => m.ProductPage),
+      },
+      {
         path: 'categories',
         canActivate: [CATALOGUE_READ],
         title: 'Catégories — Folie Shop',

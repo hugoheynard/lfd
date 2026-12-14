@@ -1,3 +1,4 @@
+import type { FolieShopProductSummaryView, FolieShopProductView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -53,7 +54,7 @@ export class AdminProductsController {
   @Get()
   list(
     @Query(new ZodQuery(listProductsQuerySchema)) query: ListProductsFilter,
-  ): Promise<readonly ProductSummaryView[]> {
+  ): Promise<readonly FolieShopProductSummaryView[]> {
     return this.queries.execute<ListProductsQuery, readonly ProductSummaryView[]>(
       new ListProductsQuery({ status: query.status, categoryId: query.categoryId ?? null }),
     );
@@ -61,7 +62,7 @@ export class AdminProductsController {
 
   /** Un produit, ses axes et ses déclinaisons ; 404 s'il n'existe pas ou a été supprimé. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<ProductView> {
+  one(@Param("id") id: string): Promise<FolieShopProductView> {
     return this.queries.execute<GetProductQuery, ProductView>(new GetProductQuery(id));
   }
 

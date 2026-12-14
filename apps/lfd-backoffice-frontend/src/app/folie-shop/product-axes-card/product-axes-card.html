@@ -1,0 +1,90 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Axes"
+      subtitle="Ce sur quoi le produit se décline. Un axe qu’une déclinaison utilise ne se retire pas."
+    />
+    <div class="row">
+      <fold-listbox
+        class="field"
+        label="Grille de tailles"
+        placeholder="Aucune"
+        allowClear
+        clearLabel="Sans grille"
+        [disabled]="!editable()"
+        [options]="chartOptions()"
+        [value]="draft().sizeChartId"
+        (valueChange)="setChart($event)"
+      />
+      <fold-multiselect
+        class="field"
+        label="Couleurs"
+        placeholder="Aucune"
+        allowClear
+        clearLabel="Aucune couleur"
+        [disabled]="!editable()"
+        [options]="colourOptions()"
+        [value]="draft().colourIds"
+        (valueChange)="setColours($event)"
+      />
+    </div>
+
+    <div class="formats">
+      @for (format of draft().formats; track $index) {
+        <div class="format">
+          <fold-input
+            class="field"
+            [label]="'Format ' + ($index + 1)"
+            [readOnly]="!editable()"
+            [value]="format.fr"
+            (valueChange)="renameFormat($index, $event)"
+          />
+          @if (editable()) {
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              icon="bin"
+              (click)="removeFormat($index)"
+              [attr.aria-label]="'Retirer le format ' + format.fr"
+            >
+              Retirer
+            </button>
+          }
+        </div>
+      }
+      @if (editable()) {
+        <div class="format">
+          <fold-input
+            class="field"
+            label="Nouveau format"
+            placeholder="30 cl"
+            hint="Contenance, format d’affiche, poids d’un sachet… Les traductions suivront."
+            [value]="newFormat()"
+            (valueChange)="newFormat.set($event)"
+            data-new-format
+          />
+          <button foldButton emphasis="outline" icon="plus" (click)="addFormat()" data-add-format>
+            Ajouter
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!changed()"
+          [loading]="busy()"
+          (click)="submit()"
+          data-axes-save
+        >
+          Enregistrer les axes
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

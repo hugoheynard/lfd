@@ -1,0 +1,263 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import type {
+  ChangeFolieShopVariantPricesPayload,
+  DeclareFolieShopProductAxesPayload,
+  FolieShopColourView,
+  FolieShopLocalizedInput,
+  FolieShopProductView,
+  FolieShopSizeChartView,
+  GenerateFolieShopVariantsPayload,
+  SetFolieShopProductionReferencePayload,
+} from '@lfd/backoffice-contracts';
+import {
+  FoldBackLinkComponent,
+  FoldButtonComponent,
+  FoldCalloutComponent,
+  FoldEmptyStateComponent,
+  FoldLoadingStateComponent,
+  FoldPageLayoutComponent,
+  type FoldSelectOption,
+} from 'fold-ng';
+
+import { PermissionsStore } from '../../auth/permissions.store';
+import { NotifyService } from '../../notify.service';
+import { CategoriesService } from '../data/categories.service';
+import { parentOptions } from '../data/category-tree';
+import { ColoursService } from '../data/colours.service';
+import { ProductsService } from '../data/products.service';
+import { SizeChartsService } from '../data/size-charts.service';
+import { axisNames, variantLabel } from '../data/variant-grid';
+import { ProductAxesCard } from '../product-axes-card/product-axes-card';
+import { ProductIdentityCard } from '../product-identity-card/product-identity-card';
+import { ProductVariantsCard } from '../product-variants-card/product-variants-card';
+import { ReferenceLifecycle } from '../reference-lifecycle/reference-lifecycle';
+import { VariantDetailsCard } from '../variant-details-card/variant-details-card';
+import { VariantGridCard } from '../variant-grid-card/variant-grid-card';
+
+type LoadState = 'loading' | 'error' | 'ready';
+
+/**
+ * **La fiche d'un produit** (`plan-catalogue.md`, § 5.4, § 5.7, § 8.0, C9b) :
+ * identité, catégorie et référence de modèle ; axes ; la grille en un geste ;
+ * les déclinaisons et leur prix en lot ; la déclinaison ouverte, qui joue ses
+ * gestes elle-même (`VariantDetailsCard`) ; archiver, restaurer, supprimer.
+ * Un produit archivé ne se modifie plus : on le restaure, il revient en
+ * brouillon.
+ *
+ * À l'ouverture : **3 appels** — le produit (déclinaisons comprises), les
+ * grilles en service et les couleurs en service (les choix et les noms des
+ * axes). L'arbre des catégories n'est lu qu'au geste « Changer de catégorie ».
+ * Chaque geste relit le produit seul.
+ */
+@Component({
+  selector: 'app-product-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FoldBackLinkComponent,
+    FoldButtonComponent,
+    FoldCalloutComponent,
+    FoldEmptyStateComponent,
+    FoldLoadingStateComponent,
+    FoldPageLayoutComponent,
+    ProductAxesCard,
+    ProductIdentityCard,
+    ProductVariantsCard,
+    ReferenceLifecycle,
+    VariantDetailsCard,
+    VariantGridCard,
+  ],
+  templateUrl: './product-page.html',
+  styleUrl: './product-page.scss',
+})
+export class ProductPage {
+  private readonly api = inject(ProductsService);
+  private readonly categoriesApi = inject(CategoriesService);
+  private readonly chartsApi = inject(SizeChartsService);
+  private readonly coloursApi = inject(ColoursService);
+  private readonly notify = inject(NotifyService);
+  private readonly permissions = inject(PermissionsStore);
+  private readonly router = inject(Router);
+
+  /** Le segment `:id` de la route. */
+  readonly id = input.required<string>();
+
+  protected readonly state = signal<LoadState>('loading');
+  protected readonly product = signal<FolieShopProductView | null>(null);
+  protected readonly charts = signal<readonly FolieShopSizeChartView[]>([]);
+  protected readonly colours = signal<readonly FolieShopColourView[]>([]);
+  protected readonly categories = signal<readonly FoldSelectOption<string>[] | null>(null);
+  /** La déclinaison ouverte — publique pour que la spec la choisisse. */
+  readonly openVariantId = signal<string | null>(null);
+  protected readonly busy = signal(false);
+
+  protected readonly canManage = computed(() => this.permissions.can('folie_shop_catalogue:write'));
+  protected readonly editable = computed(
+    () => this.canManage() && this.product()?.status !== 'archived',
+  );
+  protected readonly title = computed(() => this.product()?.name.fr ?? 'Produit');
+  protected readonly chart = computed(
+    () => this.charts().find((chart) => chart.id === this.product()?.axes.sizeChartId) ?? null,
+  );
+  protected readonly names = computed(() => {
+    const product = this.product();
+    return product === null ? null : axisNames(product, this.chart(), this.colours());
+  });
+  protected readonly openVariant = computed(
+    () => this.product()?.variants.find((v) => v.id === this.openVariantId()) ?? null,
+  );
+  protected readonly openVariantLabel = computed(() => {
+    const variant = this.openVariant();
+    const names = this.names();
+    return variant === null || names === null ? '' : variantLabel(variant, names);
+  });
+
+  constructor() {
+    effect(() => {
+      const id = this.id();
+      untracked(() => void this.load(id));
+    });
+  }
+
+  async reload(): Promise<void> {
+    await this.load(this.id());
+  }
+
+  async loadCategories(): Promise<void> {
+    try {
+      this.categories.set(parentOptions(await this.categoriesApi.tree('active')));
+    } catch (error) {
+      this.notify.error(error, 'Les catégories n’ont pas pu être lues.');
+    }
+  }
+
+  rename(name: FolieShopLocalizedInput): Promise<void> {
+    return this.run('Nom enregistré.', 'Le nom n’a pas pu être enregistré.', () =>
+      this.api.rename(this.id(), name),
+    );
+  }
+
+  move(categoryId: string): Promise<void> {
+    return this.run('Produit déplacé.', 'Le produit n’a pas pu être déplacé.', () =>
+      this.api.move(this.id(), categoryId),
+    );
+  }
+
+  setProductionReference(
+    reference: SetFolieShopProductionReferencePayload['productionReference'],
+  ): Promise<void> {
+    return this.run('Référence enregistrée.', 'La référence n’a pas pu être enregistrée.', () =>
+      this.api.setProductionReference(this.id(), reference),
+    );
+  }
+
+  declareAxes(payload: DeclareFolieShopProductAxesPayload): Promise<void> {
+    return this.run('Axes enregistrés.', 'Les axes n’ont pas pu être enregistrés.', () =>
+      this.api.declareAxes(this.id(), payload),
+    );
+  }
+
+  async generate(payload: GenerateFolieShopVariantsPayload): Promise<void> {
+    await this.run('', 'La grille n’a pas pu être générée.', async () => {
+      const { ids } = await this.api.generate(this.id(), payload);
+      this.notify.success(
+        ids.length === 0
+          ? 'Toutes ces combinaisons existaient déjà.'
+          : `${ids.length} déclinaison(s) créée(s).`,
+      );
+    });
+  }
+
+  changePrices(payload: ChangeFolieShopVariantPricesPayload): Promise<void> {
+    return this.run('Prix enregistré.', 'Le prix n’a pas pu être enregistré.', () =>
+      this.api.changePrices(this.id(), payload),
+    );
+  }
+
+  /** La déclinaison ouverte a changé (elle joue ses gestes elle-même) : on relit le produit. */
+  async variantChanged(): Promise<void> {
+    await this.refresh();
+    if (this.openVariant() === null) {
+      this.openVariantId.set(null);
+    }
+  }
+
+  archive(): Promise<void> {
+    return this.run('Produit archivé.', 'Le produit n’a pas pu être archivé.', () =>
+      this.api.archive(this.id()),
+    );
+  }
+
+  restore(): Promise<void> {
+    return this.run('Produit restauré en brouillon.', 'Le produit n’a pas pu être restauré.', () =>
+      this.api.restore(this.id()),
+    );
+  }
+
+  async remove(): Promise<void> {
+    try {
+      await this.api.remove(this.id());
+      this.notify.success('Produit supprimé.');
+      await this.router.navigate(['/folie-shop/produits']);
+    } catch (error) {
+      this.notify.refused(error, 'Le produit n’a pas pu être supprimé.');
+    }
+  }
+
+  /** Un geste, puis le produit relu ; le refus de l'API est montré tel quel. */
+  private async run(
+    success: string,
+    fallback: string,
+    gesture: () => Promise<void>,
+  ): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await gesture();
+      if (success !== '') {
+        this.notify.success(success);
+      }
+    } catch (error) {
+      this.notify.refused(error, fallback);
+    } finally {
+      await this.refresh();
+      this.busy.set(false);
+    }
+  }
+
+  private async refresh(): Promise<void> {
+    try {
+      this.product.set(await this.api.one(this.id()));
+    } catch (error) {
+      this.notify.error(error, 'Le produit n’a pas pu être relu.');
+    }
+  }
+
+  private async load(id: string): Promise<void> {
+    this.state.set('loading');
+    try {
+      const [product, charts, colours] = await Promise.all([
+        this.api.one(id),
+        this.chartsApi.list('active'),
+        this.coloursApi.list('active'),
+      ]);
+      this.product.set(product);
+      this.charts.set(charts);
+      this.colours.set(colours);
+      this.state.set('ready');
+    } catch {
+      this.state.set('error');
+    }
+  }
+}

@@ -1,0 +1,80 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Générer la grille"
+      subtitle="Crée toutes les combinaisons absentes en un geste, à un prix commun ; les existantes ne bougent pas."
+    />
+    @if (hasAxes()) {
+      <div class="row">
+        @if (sizeOptions().length > 0) {
+          <fold-multiselect
+            class="field"
+            label="Tailles"
+            allowSelectAll
+            selectAllLabel="Toutes"
+            [options]="sizeOptions()"
+            [(value)]="sizeIds"
+          />
+        }
+        @if (colourOptions().length > 0) {
+          <fold-multiselect
+            class="field"
+            label="Couleurs"
+            allowSelectAll
+            selectAllLabel="Toutes"
+            [options]="colourOptions()"
+            [(value)]="colourIds"
+          />
+        }
+        @if (formatOptions().length > 0) {
+          <fold-multiselect
+            class="field"
+            label="Formats"
+            allowSelectAll
+            selectAllLabel="Tous"
+            [options]="formatOptions()"
+            [(value)]="formatIds"
+          />
+        }
+        <fold-input
+          class="field"
+          label="Prix TTC (€)"
+          placeholder="24,90"
+          hint="Vide : les déclinaisons naissent sans prix."
+          [value]="price()"
+          (valueChange)="price.set($event)"
+          data-grid-price
+        />
+      </div>
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          icon="grid"
+          [disabled]="toCreate() === 0 || priceInvalid()"
+          [loading]="busy()"
+          (click)="submit()"
+          data-generate
+        >
+          @switch (toCreate()) {
+            @case (0) {
+              Aucune combinaison à créer
+            }
+            @case (1) {
+              Créer 1 déclinaison
+            }
+            @default {
+              Créer {{ toCreate() }} déclinaisons
+            }
+          }
+        </button>
+      </div>
+    } @else {
+      <p class="hint">
+        Le produit n’a pas d’axe : sa déclinaison unique est née avec lui. Déclarez une grille, des
+        couleurs ou des formats pour le décliner.
+      </p>
+    }
+  </div>
+</fold-card>

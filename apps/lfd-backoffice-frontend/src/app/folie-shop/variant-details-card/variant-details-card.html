@@ -1,0 +1,216 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      [title]="label()"
+      [subtitle]="variant().sku + (variant().status === 'discontinued' ? ' · arrêtée' : '')"
+    >
+      <button
+        foldButton
+        titleAction
+        emphasis="soft"
+        intent="neutral"
+        icon="close"
+        (click)="closed.emit()"
+      >
+        Fermer
+      </button>
+    </fold-element-title>
+
+    <div class="row">
+      <fold-input
+        class="field"
+        label="Prix TTC (€)"
+        placeholder="24,90"
+        [readOnly]="!editable()"
+        [value]="price()"
+        (valueChange)="price.set($event)"
+        data-price
+      />
+      @if (editable()) {
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="!priceChanged()"
+          [loading]="busy()"
+          (click)="submitPrice()"
+          data-price-save
+        >
+          Enregistrer le prix
+        </button>
+      }
+    </div>
+
+    <div class="group">
+      <fold-checkbox
+        label="Colis propre"
+        [hint]="'Sinon, celui de la catégorie. Actuel : ' + parcelSummary()"
+        [disabled]="!editable()"
+        [checked]="ownParcel()"
+        (checkedChange)="ownParcel.set($event)"
+        data-own-parcel
+      />
+      @if (ownParcel()) {
+        <div class="row">
+          <fold-number-input
+            class="field"
+            label="Longueur (mm)"
+            required
+            integer
+            [min]="1"
+            [readOnly]="!editable()"
+            [value]="parcel().lengthMm"
+            (valueChange)="setParcelField('lengthMm', $event)"
+          />
+          <fold-number-input
+            class="field"
+            label="Largeur (mm)"
+            required
+            integer
+            [min]="1"
+            [readOnly]="!editable()"
+            [value]="parcel().widthMm"
+            (valueChange)="setParcelField('widthMm', $event)"
+          />
+          <fold-number-input
+            class="field"
+            label="Hauteur (mm)"
+            required
+            integer
+            [min]="1"
+            [readOnly]="!editable()"
+            [value]="parcel().heightMm"
+            (valueChange)="setParcelField('heightMm', $event)"
+          />
+          <fold-number-input
+            class="field"
+            label="Poids (g)"
+            required
+            integer
+            [min]="1"
+            [readOnly]="!editable()"
+            [value]="parcel().weightGrams"
+            (valueChange)="setParcelField('weightGrams', $event)"
+          />
+        </div>
+      }
+      @if (editable()) {
+        <div class="actions">
+          <button
+            foldButton
+            intent="primary"
+            [disabled]="!parcelReady()"
+            [loading]="busy()"
+            (click)="submitPackage()"
+            data-package-save
+          >
+            Enregistrer le colis
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="row">
+      <fold-input
+        class="field"
+        label="GTIN"
+        placeholder="3760123456789"
+        hint="8, 12, 13 ou 14 chiffres. Vide : effacé."
+        [readOnly]="!editable()"
+        [value]="gtin()"
+        (valueChange)="gtin.set($event)"
+        data-gtin
+      />
+      @if (editable()) {
+        <button
+          foldButton
+          intent="primary"
+          [loading]="busy()"
+          (click)="submitBarcode()"
+          data-gtin-save
+        >
+          Enregistrer le GTIN
+        </button>
+      }
+    </div>
+
+    <div class="row">
+      <fold-input
+        class="field"
+        label="Fournisseur"
+        [readOnly]="!editable()"
+        [value]="supplier()"
+        (valueChange)="supplier.set($event)"
+      />
+      <fold-input
+        class="field"
+        label="Référence fournisseur"
+        [readOnly]="!editable()"
+        [value]="reference()"
+        (valueChange)="reference.set($event)"
+      />
+      @if (editable()) {
+        <button
+          foldButton
+          intent="primary"
+          [loading]="busy()"
+          (click)="submitSupplierReference()"
+          data-supplier-save
+        >
+          Enregistrer
+        </button>
+      }
+    </div>
+
+    @if (editable()) {
+      <div class="actions">
+        @if (variant().status === 'active') {
+          @if (!isDefault()) {
+            <button
+              foldButton
+              emphasis="outline"
+              [loading]="busy()"
+              (click)="makeDefault()"
+              data-make-default
+            >
+              Déclinaison par défaut
+            </button>
+          }
+          <button
+            foldButton
+            emphasis="outline"
+            intent="warning"
+            [loading]="busy()"
+            (click)="discontinue()"
+            data-discontinue
+          >
+            Arrêter
+          </button>
+        } @else {
+          <button
+            foldButton
+            emphasis="outline"
+            icon="undo"
+            [loading]="busy()"
+            (click)="reactivate()"
+            data-reactivate
+          >
+            Réactiver
+          </button>
+        }
+      </div>
+    }
+  </div>
+</fold-card>
+
+@if (editable() && variant().status === 'discontinued') {
+  <fold-danger-zone
+    appearance="section"
+    title="Supprimer la déclinaison"
+    actionLabel="Supprimer définitivement"
+    [confirmPhrase]="variant().sku"
+    message="Elle disparaît du produit ; son SKU ne revient jamais, et le journal la garde."
+    (confirmed)="remove()"
+    data-remove-variant
+  />
+}
