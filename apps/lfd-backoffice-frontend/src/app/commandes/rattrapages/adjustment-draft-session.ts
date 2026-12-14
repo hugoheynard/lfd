@@ -139,6 +139,14 @@ export class AdjustmentDraftSession<P> {
     }
   }
 
+  /** « Réessayer » après un enregistrement refusé : la même saisie repart, sans attendre un changement. */
+  async retry(): Promise<void> {
+    if (this.writing()) {
+      return;
+    }
+    await this.write();
+  }
+
   private async write(): Promise<void> {
     const json = this.json();
     const payload = this.options.payload();

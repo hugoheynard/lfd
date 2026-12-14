@@ -81,6 +81,7 @@ describe('handedOverNoteOf', () => {
 
     expect(handedOverNoteOf(lines, [note()])).toEqual({
       noteNumber: 'CMD-2026-0042-1',
+      handedOverAt: '2026-11-12T07:00:00.000Z',
       articles: [
         {
           sku: 'VIE-001-1',
@@ -105,6 +106,7 @@ describe('handedOverNoteOf', () => {
 
     expect(handedOverNoteOf([line()], [prepared])).toEqual({
       noteNumber: null,
+      handedOverAt: null,
       articles: [
         {
           sku: 'VIE-001-1',

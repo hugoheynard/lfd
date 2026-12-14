@@ -12,7 +12,7 @@ import type {
 
 import { civilDayLabel } from '../../comptabilite/handover-adjustment-wording';
 import {
-  correctedOf,
+  DEFAULT_PRICING,
   initialRows,
   type ExtraInput,
   type OwnReasonInput,
@@ -118,7 +118,6 @@ export function takeOverOldDrafts(
     state: {
       rows,
       extras,
-      pricing: drafts.substitution?.payload.pricing ?? null,
       reasonCode: common?.code ?? null,
       reason: common?.text ?? '',
     },
@@ -168,6 +167,7 @@ function applySubstitution(
   own: OwnReasonInput | null,
   dropped: string[],
 ): readonly ReviewRowInput[] {
+  const pricing = payload?.pricing ?? null;
   let next = rows;
   for (const line of payload?.lines ?? []) {
     const sku = line.replaced?.sku;
@@ -180,19 +180,20 @@ function applySubstitution(
       }
       continue;
     }
-    const corrected = correctedOf(row) ?? 0;
-    const replaced = line.replaced?.quantity ?? null;
+    // L'ancien brouillon nommait ses remplacés : ils se recopient, « Parti » reste
+    // celui du bon et aucune correction ne part pour ce SKU (le serveur déduit).
     const updated: ReviewRowInput = {
       ...row,
-      delivered: Math.max(corrected - (replaced ?? 0), 0),
+      // Un seul motif propre par ligne : celui du livré l'emporte.
+      reason: row.reason ?? own,
       replacement: {
-        replacedQuantity: replaced,
+        replacedQuantity: line.replaced?.quantity ?? null,
         // Un ancien remplacement reprenait toujours l'article d'origine.
         originalKept: false,
         replacementSku: line.replacement?.sku ?? '',
         replacementUnit: line.replacement?.saleUnit ?? 'piece',
         replacementQuantity: line.replacement?.quantity ?? null,
-        reason: own,
+        pricing: pricing ?? DEFAULT_PRICING,
       },
     };
     next = next.map((current, index) => (index === at ? updated : current));

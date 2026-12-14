@@ -1,28 +1,84 @@
-<fold-panel-header title="Revoir le bon remis" [subtitle]="intro()" closeLabel="Fermer">
-  <span actions class="drd-muted" data-review-draft-status>{{ draftStatus() }}</span>
+<fold-panel-header
+  title="Revoir le bon remis"
+  closeLabel="Fermer"
+  [subtitle]="intro()"
+  (closed)="close()"
+>
+  <span actions class="drd-status" data-review-draft-status>
+    @if (draft.error() !== null && !draft.saving() && done() === null) {
+      <span role="alert" class="drd-status-error" data-review-draft-error>
+        Brouillon non enregistré ·
+        <fold-link tone="muted" (clicked)="draft.retry()">Réessayer</fold-link>
+      </span>
+    } @else {
+      <span role="status">{{ draft.status() }}</span>
+    }
+  </span>
 </fold-panel-header>
 
-<fold-panel-body>
-  @if (loading()) {
-    <fold-loading message="Lecture du bon remis…" />
-  } @else if (note() !== null) {
-    <div class="drd-body" data-review-input>
-      @if (draft.hasDraft()) {
-        <div>
-          <button
-            foldButton
-            size="sm"
-            emphasis="outline"
-            intent="neutral"
-            type="button"
-            data-review-abandon-draft
-            [disabled]="draft.saving() || saving()"
-            (click)="draft.abandon()"
+@if (done(); as done) {
+  <fold-panel-body>
+    <div class="drd-done" data-review-done>
+      <fold-icon class="drd-done-icon" name="check-circle" size="xl" />
+      @if (done.outcome === 'applied') {
+        <h2 class="drd-done-title">Correction validée</h2>
+        <p class="drd-done-text">
+          Le bon {{ note()?.noteNumber }} repasse au pointage, puis part sur la facture de
+          {{ month() }}.
+        </p>
+      } @else {
+        <h2 class="drd-done-title">Correction proposée</h2>
+        <p class="drd-done-text">
+          Elle attend qu’une autre personne la valide ; le bon {{ note()?.noteNumber }} repassera
+          ensuite au pointage.
+        </p>
+      }
+      @if (doneTotals(); as totals) {
+        <div class="drd-done-table">
+          <span class="drd-secondary">Avant</span>
+          <span class="drd-num drd-secondary">{{ totals.before }}</span>
+          <span class="drd-strong">Après</span>
+          <span class="drd-num drd-strong">{{ totals.after }}</span>
+          <span class="drd-secondary">Écart</span>
+          <span
+            class="drd-num drd-amount"
+            [class.drd-amount--less]="totals.tone === 'less'"
+            [class.drd-amount--more]="totals.tone === 'more'"
+            >{{ totals.diff }}</span
           >
-            Abandonner le brouillon
-          </button>
         </div>
       }
+      <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+        Fermer
+      </button>
+    </div>
+  </fold-panel-body>
+} @else if (loading()) {
+  <fold-panel-body>
+    <fold-loading message="Lecture du bon remis…" />
+  </fold-panel-body>
+} @else if (note() === null) {
+  <fold-panel-body>
+    <fold-empty-state
+      tone="alert"
+      title="Impossible de lire le bon remis"
+      [subtitle]="loadError() ?? ''"
+    >
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  </fold-panel-body>
+} @else {
+  <div class="drd-cols">
+    <div class="drd-edit" data-review-input>
+      <app-delivered-review-search
+        [lines]="searchable()"
+        [catalog]="catalog()"
+        [disabled]="saving()"
+        [(onlyChanged)]="onlyChanged"
+        (goToLine)="goToLine($event)"
+        (addExtra)="addExtra($event)"
+      />
+
       @if (draft.noteChanged()) {
         <fold-callout appearance="inset" variant="warning" data-review-note-changed>
           Le bon a changé depuis ce brouillon : vérifiez les lignes.
@@ -38,186 +94,270 @@
           {{ sentence }}
         </fold-callout>
       }
-      @if (draft.error(); as message) {
-        <fold-callout appearance="inset" variant="alert" announce data-review-draft-error>
-          {{ message }}
-        </fold-callout>
-      }
 
-      <section class="drd-step" aria-labelledby="drd-step-lines" data-review-lines>
-        <fold-element-title
-          variant="title"
-          [level]="3"
-          headingId="drd-step-lines"
-          title="1. Ce qui est parti, article par article"
-          subtitle="Le bon dit ce qui a été commandé. Ajustez « Livré » si moins est parti. Si un article manquait et qu’un autre est parti à sa place, cliquez « Remplacer »."
-        />
+      <section class="drd-section" aria-labelledby="drd-lines-title" data-review-lines>
+        <div class="drd-section-head">
+          <h2 id="drd-lines-title" class="drd-title">Ce qui est vraiment parti</h2>
+          <p class="drd-help">
+            Corrigez la quantité partie. Un article remplacé par un autre : bouton
+            <fold-icon name="repeat" size="xs" /> en bout de ligne.
+          </p>
+        </div>
         @if (locked(); as message) {
           <fold-callout appearance="inset" variant="warning" data-review-locked>
             {{ message }}
           </fold-callout>
         }
-        <div class="drd-columns">
-          <span>Article</span>
-          <span>Commandé</span>
-          <span>Livré</span>
-          <span></span>
-        </div>
-        @for (article of articles(); track article.sku; let index = $index) {
-          @if (rows()[index]; as row) {
+        <div class="drd-table">
+          <div class="drd-columns" aria-hidden="true">
+            <span>Article</span>
+            <span class="drd-end drd-col-ordered">Commandé</span>
+            <span class="drd-center">Parti</span>
+            <span class="drd-end">Effet HT</span>
+            <span></span>
+          </div>
+          @for (line of visibleLines(); track line.article.sku) {
             <app-delivered-review-line
-              [article]="article"
-              [row]="row"
+              [article]="line.article"
+              [row]="line.row"
               [catalog]="catalog()"
+              [figures]="lineFigures().get(line.article.sku) ?? null"
               [disabled]="locked() !== null || saving()"
-              [effect]="lineEffects().get(article.sku) ?? null"
-              [pending]="simulating()"
-              [moneyless]="moneyless()"
-              [pricing]="pricing()"
-              (rowChange)="setRow(index, $event)"
+              [highlighted]="flashed() === line.article.sku"
+              [refusal]="refused()"
+              (rowChange)="setRow(line.index, $event)"
             />
           }
-        }
-        @if (hasTakenBack() && locked() === null) {
-          <fold-listbox
-            label="Prix des remplaçants, quand l’article d’origine est repris"
-            required
-            placeholder="Choisir un prix"
-            [options]="pricingOptions"
-            [value]="pricing()"
-            (selectionChange)="pricing.set($event)"
-            data-review-pricing
-          />
-        }
+          @if (hiddenSentence(); as sentence) {
+            <div class="drd-hidden" data-review-hidden>
+              <span>{{ sentence }}</span>
+              <fold-link tone="muted" (clicked)="onlyChanged.set(false)">Tout afficher</fold-link>
+            </div>
+          }
+        </div>
       </section>
 
-      <section class="drd-step" aria-labelledby="drd-step-extras">
-        <fold-element-title
-          variant="title"
-          [level]="3"
-          headingId="drd-step-extras"
-          title="2. Ce qui est parti en plus"
-          subtitle="Un article livré sans avoir été commandé ni saisi. Il sera facturé au prix du jour de la commande."
-        >
-          <button
-            titleAction
-            foldButton
-            size="sm"
-            emphasis="outline"
-            type="button"
-            [disabled]="saving()"
-            data-review-extra-add
-            (click)="addExtra()"
-          >
-            Ajouter un article
-          </button>
-        </fold-element-title>
+      <section class="drd-section" aria-labelledby="drd-extras" data-review-extras>
+        <div class="drd-section-head">
+          <h2 id="drd-extras" class="drd-title">Livré en plus</h2>
+          <p class="drd-help">Un article parti hors commande.</p>
+        </div>
         <app-delivered-review-extras
           [extras]="extras()"
           [catalog]="catalog()"
           [disabled]="saving()"
-          [amounts]="extraAmounts()"
-          [pending]="simulating()"
+          [effects]="extraEffects()"
           (extraChange)="setExtra($event)"
           (remove)="removeExtra($event)"
         />
+        <div>
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            [disabled]="saving()"
+            data-review-extra-add
+            (click)="addExtra(null)"
+          >
+            + Ajouter un article
+          </button>
+        </div>
       </section>
 
-      <section class="drd-step" aria-labelledby="drd-step-reason">
-        <fold-element-title
-          variant="title"
-          [level]="3"
-          headingId="drd-step-reason"
-          title="3. Pourquoi"
-          subtitle="Le motif est gardé avec la correction et apparaît au journal. Il vaut pour toutes les lignes."
-        />
-        <fold-listbox
-          label="Motif commun"
-          required
-          placeholder="Choisir un motif"
-          [options]="reasonOptions"
-          [value]="reason.code()"
-          (selectionChange)="reason.code.set($event)"
-          data-review-reason-code
-        />
-        <fold-textarea
-          label="Précision"
-          [required]="reason.asksText()"
-          [optional]="!reason.asksText()"
-          [hint]="reason.hint()"
-          [(value)]="reason.text"
-          data-review-reason
-        />
+      <section class="drd-section" aria-labelledby="drd-reason" data-review-reason-section>
+        <div class="drd-section-head">
+          <h2 id="drd-reason" class="drd-title">Motif</h2>
+          <p class="drd-help">
+            Vaut pour toutes les lignes, sauf celles qui ont leur propre motif.
+          </p>
+        </div>
+        <div class="drd-reason">
+          <fold-listbox
+            class="drd-reason-code"
+            label="Raison"
+            placeholder="Choisir une raison"
+            [options]="reasonOptions"
+            [value]="reason.code()"
+            (selectionChange)="reason.code.set($event)"
+            data-review-reason-code
+          />
+          <fold-input
+            class="drd-reason-text"
+            label="Précision, facultative"
+            placeholder="Ex. fournée du matin ratée"
+            [hint]="reason.tooLong() || reason.asksText() ? reason.hint() : undefined"
+            [(value)]="reason.text"
+            data-review-reason
+          />
+        </div>
       </section>
+    </div>
 
-      <section class="drd-step" aria-labelledby="drd-step-outcome">
-        <fold-element-title
-          variant="title"
-          [level]="3"
-          headingId="drd-step-outcome"
-          title="4. Ce qui va se passer"
-        />
-        <div class="drd-step" aria-live="polite" data-review-simulation>
-          @if (simulating()) {
-            <fold-loading size="xs" message="Calcul de l’aperçu…" data-review-simulating />
-          } @else if (preview.error(); as message) {
-            <fold-callout variant="alert" data-review-preview-error>
-              {{ message }}
-              <button
-                actions
-                foldButton
-                size="sm"
-                emphasis="outline"
-                type="button"
-                (click)="readPreview()"
-              >
-                Réessayer
-              </button>
-            </fold-callout>
-          } @else if (refused(); as message) {
-            <fold-callout variant="alert" data-review-refused>{{ message }}</fold-callout>
-          } @else if (possible(); as view) {
-            <app-delivered-review-preview [view]="view" [summary]="summary()" />
+    <aside class="drd-side" aria-labelledby="drd-side-title" data-review-simulation>
+      <div class="drd-side-body" aria-live="polite">
+        <div class="drd-section-head">
+          <h2 id="drd-side-title" class="drd-side-title">Ce que paiera le client</h2>
+          @if (month(); as month) {
+            <p class="drd-help">Montants HT, sur la facture de {{ month }}</p>
           } @else {
-            <span class="drd-muted">Rien n’a encore changé sur le bon.</span>
+            <p class="drd-help">Montants HT</p>
           }
         </div>
+        @if (totals(); as totals) {
+          <div class="drd-totals">
+            <div class="drd-figure drd-secondary">
+              <span>Avant</span>
+              <span class="drd-num">{{ totals.before }}</span>
+            </div>
+            <div class="drd-figure">
+              <span class="drd-strong">Après</span>
+              @for (after of [totals.after]; track after) {
+                <span class="drd-after drd-flash" data-review-total>{{ after }}</span>
+              }
+            </div>
+            <div class="drd-figure drd-figure-last">
+              <span class="drd-secondary">Écart</span>
+              <span
+                class="drd-num drd-amount"
+                [class.drd-amount--less]="totals.tone === 'less'"
+                [class.drd-amount--more]="totals.tone === 'more'"
+                data-review-diff
+                >{{ totals.diff }}</span
+              >
+            </div>
+          </div>
+        }
+        @if (figures(); as figures) {
+          <app-delivered-review-preview [figures]="figures" />
+        } @else if (blocker()?.kind === 'nothing') {
+          <p class="drd-help" data-review-no-change>Aucun changement pour l’instant.</p>
+        }
+        @if (preview.error(); as message) {
+          <fold-callout variant="alert" data-review-preview-error>
+            {{ message }}
+            <button
+              actions
+              foldButton
+              size="sm"
+              emphasis="outline"
+              type="button"
+              (click)="readPreview()"
+            >
+              Réessayer
+            </button>
+          </fold-callout>
+        } @else if (refused(); as message) {
+          <fold-callout variant="alert" data-review-refused>{{ message }}</fold-callout>
+        }
+      </div>
+      <div class="drd-side-foot">
+        <ng-container *ngTemplateOutlet="blockerHint" />
         @if (error(); as message) {
           <fold-callout appearance="inset" variant="alert" announce data-review-error>
             {{ message }}
           </fold-callout>
         }
-        <div>
-          <button
-            foldButton
-            type="button"
-            data-review-submit
-            [disabled]="!canSubmit()"
-            [loading]="saving()"
-            (click)="submit()"
-          >
-            {{ submitLabel() }}
-          </button>
-        </div>
-        <span class="drd-muted" data-review-outcome-note>{{ outcomeNote() }}</span>
-      </section>
-    </div>
-  } @else if (loadError(); as message) {
-    <fold-empty-state tone="alert" title="Impossible de lire le bon remis" [subtitle]="message">
-      <button foldButton type="button" (click)="load()">Réessayer</button>
-    </fold-empty-state>
-  }
-</fold-panel-body>
+        <button
+          foldButton
+          block
+          size="lg"
+          type="button"
+          data-review-submit
+          [disabled]="!canSubmit()"
+          [loading]="saving()"
+          (click)="submit()"
+        >
+          {{ submitLabel() }}
+        </button>
+        <span class="drd-help" data-review-outcome-note>{{ outcomeNote() }}</span>
+        <ng-container *ngTemplateOutlet="abandonControl" />
+      </div>
+    </aside>
+  </div>
 
-<fold-panel-footer align="end">
-  <button
-    foldButton
-    emphasis="outline"
-    intent="neutral"
-    type="button"
-    data-review-close
-    (click)="close()"
+  <div class="drd-bar" data-review-bar>
+    @if (sheetOpen()) {
+      <div class="drd-sheet" id="drd-sheet">
+        @if (totals(); as totals) {
+          <div class="drd-figure drd-secondary">
+            <span>Avant</span>
+            <span class="drd-num">{{ totals.before }}</span>
+          </div>
+        }
+        @if (figures(); as figures) {
+          <app-delivered-review-preview [figures]="figures" />
+        }
+        <ng-container *ngTemplateOutlet="abandonControl" />
+      </div>
+    }
+    <div class="drd-bar-row">
+      <button
+        type="button"
+        class="drd-bar-toggle"
+        aria-controls="drd-sheet"
+        [attr.aria-expanded]="sheetOpen()"
+        (click)="sheetOpen.set(!sheetOpen())"
+      >
+        <span class="drd-secondary">Le client paiera</span>
+        @if (totals(); as totals) {
+          <span class="drd-bar-after">{{ totals.after }}</span>
+          <span
+            class="drd-num drd-amount"
+            [class.drd-amount--less]="totals.tone === 'less'"
+            [class.drd-amount--more]="totals.tone === 'more'"
+            >{{ totals.diff }}</span
+          >
+        }
+        <span class="drd-bar-detail">{{
+          sheetOpen() ? 'Masquer le détail' : 'Voir le détail'
+        }}</span>
+      </button>
+      <button
+        foldButton
+        size="lg"
+        type="button"
+        [disabled]="!canSubmit()"
+        [loading]="saving()"
+        (click)="submit()"
+      >
+        {{ barSubmitLabel() }}
+      </button>
+    </div>
+    <ng-container *ngTemplateOutlet="blockerHint" />
+  </div>
+}
+
+<ng-template #blockerHint>
+  @switch (blocker()?.kind) {
+    @case ('reason') {
+      <p class="drd-blocker" data-review-blocker>
+        Choisissez un <fold-link (clicked)="goToReason()">motif</fold-link> pour valider.
+      </p>
+    }
+    @case ('reason_text') {
+      <p class="drd-blocker" data-review-blocker>
+        Précisez le <fold-link (clicked)="goToReason()">motif</fold-link> « Autre » pour valider.
+      </p>
+    }
+    @case ('incomplete') {
+      <p class="drd-blocker" data-review-blocker>Complétez les lignes pour valider.</p>
+    }
+  }
+</ng-template>
+
+<ng-template #abandonControl>
+  <fold-inline-confirm
+    size="sm"
+    intent="danger"
+    message="Abandonner les changements ? Le bon revient à son état d’origine."
+    [labels]="{ confirm: 'Abandonner', cancel: 'Garder' }"
+    [loading]="draft.saving()"
+    (confirmed)="abandon()"
   >
-    Fermer
-  </button>
-</fold-panel-footer>
+    <fold-link tone="muted" [disabled]="draft.saving() || saving()" data-review-abandon-draft>
+      Abandonner le brouillon
+    </fold-link>
+  </fold-inline-confirm>
+</ng-template>

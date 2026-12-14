@@ -1,54 +1,120 @@
-.drl-body {
+// Une ligne du tableau : les colonnes sont celles de l'en-tête du dialogue (SPEC § 4).
+:host {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-sm);
-  padding: var(--fold-space-sm);
-  border-radius: var(--fold-radius-md);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+  transition: background-color 0.6s;
 }
 
-.drl-changed {
-  background: var(--fold-color-surface-subtle);
+:host(.drl-host--flash) {
+  background-color: var(--fold-color-primary-surface);
 }
 
-// Les colonnes de l'en-tête du tableau (`.drd-columns`) suivent la même grille.
-.drl-row {
+.drl-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 6rem 14rem 8rem;
+  grid-template-columns: minmax(0, 1fr) 84px 132px 96px 40px;
+  gap: var(--fold-space-lg);
   align-items: center;
-  gap: var(--fold-space-md);
+  padding-block: var(--fold-space-md);
 }
 
 .drl-article {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-xs);
   min-width: 0;
 }
 
 .drl-name {
+  color: var(--fold-color-text-secondary);
+}
+
+.drl-name--changed {
+  color: var(--fold-color-text);
   font-weight: var(--fold-weight-semibold);
 }
 
-.drl-faded {
-  color: var(--fold-color-text-muted);
-  font-weight: var(--fold-weight-regular);
-}
-
-.drl-small {
+.drl-unit,
+.drl-replaced {
   font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .drl-ordered {
+  text-align: end;
+  color: var(--fold-color-text-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+.drl-parti {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.drl-stepper {
+  width: 100%;
+}
+
+// Le parti diffère du bon : le stepper se borde de l'accent.
+.drl-stepper--on {
+  --fold-color-border-field: var(--fold-color-primary-text);
+}
+
+.drl-effect {
+  text-align: end;
+  white-space: nowrap;
+  color: var(--fold-color-text-faded);
+  font-variant-numeric: tabular-nums;
+}
+
+.drl-effect--less,
+.drl-effect--more {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drl-effect--less {
+  color: var(--fold-color-warning-text);
+}
+
+.drl-effect--more {
+  color: var(--fold-color-success-text);
 }
 
 .drl-action {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
-.drl-effect {
+.drl-replacement {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-sm);
+  padding-block-end: var(--fold-space-lg);
+}
+
+.drl-reason {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-xs) var(--fold-space-md);
+  padding-block-end: var(--fold-space-md);
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
+@media (max-width: 620px) {
+  .drl-grid {
+    grid-template-columns: minmax(0, 1fr) 116px 76px 36px;
+    gap: var(--fold-space-sm);
+  }
+
+  .drl-col-ordered {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
 }

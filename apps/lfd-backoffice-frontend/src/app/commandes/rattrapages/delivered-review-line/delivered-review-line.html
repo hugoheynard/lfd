@@ -1,88 +1,101 @@
-<div
-  class="drl-body"
-  [class.drl-changed]="changed()"
-  [attr.data-review-line]="article().sku"
-  role="group"
-  [attr.aria-label]="article().productName"
->
-  <div class="drl-row">
-    <div class="drl-article">
-      <span class="drl-name" [class.drl-faded]="!changed()">{{ article().productName }}</span>
-      @if (changed()) {
-        <span class="drl-small" data-review-gap>Écart : {{ gap() }}</span>
-      } @else {
-        <span class="drl-small drl-faded" data-review-gap>inchangé</span>
-      }
-    </div>
-    <span class="drl-ordered">{{ orderedLabel() }}</span>
+<div class="drl-grid">
+  <div class="drl-article">
+    <span class="drl-name" [class.drl-name--changed]="changed()">{{ article().productName }}</span>
+    @if (unitLabel() !== '') {
+      <span class="drl-unit">{{ unitLabel() }}</span>
+    }
+  </div>
+  <span class="drl-ordered drl-col-ordered">{{ article().ordered }}</span>
+  <div class="drl-parti">
     <fold-number-input
+      class="drl-stepper"
+      [class.drl-stepper--on]="quantityChanged()"
       integer
       size="sm"
       spinner="plusminus"
       controls="outside"
-      [label]="deliveredLabel()"
+      align="center"
+      [ariaLabel]="stepperLabel()"
       [min]="0"
-      [max]="deliveredMax()"
+      [max]="article().ordered"
       [disabled]="disabled()"
       [value]="row().delivered"
       (valueChange)="setDelivered($event)"
       data-review-delivered
     />
-    <div class="drl-action">
-      @if (row().replacement === null) {
-        <button
-          foldButton
-          size="sm"
-          emphasis="outline"
-          intent="neutral"
-          type="button"
-          [disabled]="disabled()"
-          data-review-replace
-          (click)="replace()"
-        >
-          Remplacer
-        </button>
-      } @else {
-        <button
-          foldButton
-          size="sm"
-          emphasis="outline"
-          intent="neutral"
-          type="button"
-          [disabled]="disabled()"
-          data-review-cancel-replacement
-          (click)="cancelReplacement()"
-        >
-          Annuler
-        </button>
-      }
-    </div>
+    @if (takenBack()) {
+      <span class="drl-replaced" data-review-replaced-count>{{ replacedLabel() }}</span>
+    }
   </div>
-  @if (corrected()) {
-    <div class="drl-effect" data-review-line-effect>
-      @if (pending()) {
-        <fold-loading size="xs" message="Calcul de l’effet…" />
-      } @else {
-        <span>{{ effectSentence() }}</span>
-      }
-      <app-review-reason
-        [reason]="row().reason"
+  <span
+    class="drl-effect"
+    [class.drl-effect--less]="tone() === 'less'"
+    [class.drl-effect--more]="tone() === 'more'"
+    data-review-line-amount
+    >{{ effect() }}</span
+  >
+  <div class="drl-action">
+    @if (row().replacement === null) {
+      <fold-button-icon
+        icon="repeat"
+        size="lg"
+        tooltip="Remplacé par un autre article"
         [disabled]="disabled()"
-        (reasonChange)="setReason($event)"
+        data-review-replace
+        (clicked)="replace()"
       />
-    </div>
-  }
-  @if (row().replacement; as replacement) {
+    }
+  </div>
+</div>
+
+@if (changed()) {
+  <div class="drl-reason" data-review-line-reason>
+    @if (row().reason; as own) {
+      <fold-listbox
+        size="sm"
+        label="Motif propre"
+        [options]="reasonOptions"
+        [value]="own.code"
+        [disabled]="disabled()"
+        (selectionChange)="ownReason($event)"
+        data-review-own-reason
+      />
+      @if (own.code === 'other') {
+        <fold-input
+          size="sm"
+          ariaLabel="Précision du motif propre"
+          placeholder="Précision"
+          [disabled]="disabled()"
+          [value]="own.text"
+          (valueChange)="ownReasonText($event)"
+        />
+      }
+      <fold-link tone="muted" [disabled]="disabled()" (clicked)="ownReason(null)">
+        Utiliser le motif commun
+      </fold-link>
+    } @else {
+      <fold-link
+        tone="muted"
+        [disabled]="disabled()"
+        data-review-own-reason-open
+        (clicked)="openOwnReason()"
+      >
+        Motif différent pour cette ligne
+      </fold-link>
+    }
+  </div>
+}
+
+@if (row().replacement !== null) {
+  <div class="drl-replacement">
     <app-delivered-review-replacement
       [article]="article()"
-      [replacement]="replacement"
-      [replacedMax]="replacedMax()"
+      [row]="row()"
+      [figures]="figures()"
       [catalog]="catalog()"
-      [pricing]="pricing()"
       [disabled]="disabled()"
-      (replacementChange)="setReplacement($event)"
-      (replacedQuantityChange)="setReplaced($event)"
-      (originalKeptChange)="setOriginalKept($event)"
+      [refusal]="refusal()"
+      (rowChange)="rowChange.emit($event)"
     />
-  }
-</div>
+  </div>
+}

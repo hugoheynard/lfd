@@ -1,45 +1,11 @@
-<div class="drp-body" data-review-preview>
-  <span class="drp-muted" data-review-summary>{{ summary() }}</span>
-  @if (rows().length > 0) {
-    <fold-field-list>
-      @for (row of rows(); track row.key) {
-        <fold-field [label]="row.label">
-          @if (!moneyless()) {
-            <span
-              class="drp-amount"
-              [class.drp-less]="row.cents < 0"
-              [class.drp-more]="row.cents > 0"
-              data-review-recap-amount
-            >
-              {{ row.amount }}
-            </span>
-          }
-        </fold-field>
-      }
-    </fold-field-list>
-  }
-  @if (pricingLabel(); as label) {
-    <span class="drp-muted" data-review-pricing-label>
-      Prix des remplaçants repris : {{ label }}.
-    </span>
-  }
-  @for (note of notes(); track note) {
-    <span class="drp-muted">{{ note }}</span>
-  }
-  @if (view().withoutMoney; as recap) {
-    <app-without-money-recap
-      [regime]="recap.regime"
-      [valueBeforeCents]="recap.valueBeforeCents"
-      [valueAfterCents]="recap.valueAfterCents"
-      afterWhat="bon corrigé et complément"
-      data-review-without-money
-    />
-  } @else {
-    <div class="drp-total">
-      <span data-review-billable>
-        Bon remis et complément, toutes taxes comprises : {{ billable() }}
-      </span>
-      <strong data-review-pays>{{ pays() }}</strong>
-    </div>
-  }
-</div>
+@for (row of rows(); track row.key) {
+  <div class="drp-change" data-review-change>
+    <span class="drp-label">{{ row.label }}</span>
+    <span
+      class="drp-amount"
+      [class.drp-amount--less]="row.tone === 'less'"
+      [class.drp-amount--more]="row.tone === 'more'"
+      >{{ row.amount }}</span
+    >
+  </div>
+}

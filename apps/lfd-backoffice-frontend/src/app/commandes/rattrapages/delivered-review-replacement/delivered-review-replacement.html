@@ -1,88 +1,141 @@
-<div class="drr-body" [attr.data-review-replacement]="article().sku">
-  <span class="drr-title">Ce qui est parti à la place</span>
-  <div class="drr-pair">
+<div class="drr-grid">
+  <div class="drr-substitute">
+    <span class="drr-label">Livré à la place</span>
     @if (catalog() === 'failed') {
-      <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
+      <!-- Le catalogue ne se lit pas : on garde la saisie de la référence, et son unité. -->
       <fold-input
-        label="Référence du remplaçant"
-        required
-        hint="Le catalogue n’a pas pu être lu : tapez le SKU de l’article parti à la place."
+        class="drr-field"
+        ariaLabel="Référence de l’article livré à la place"
+        hint="Le catalogue n’a pas pu être lu : tapez le SKU."
         [disabled]="disabled()"
         [value]="replacement().replacementSku"
-        (valueChange)="type($event)"
+        (valueChange)="typeSku($event)"
         data-review-replacement-sku
+      />
+      <fold-listbox
+        ariaLabel="Unité de l’article livré à la place"
+        [disabled]="disabled()"
+        [options]="unitOptions"
+        [value]="replacement().replacementUnit"
+        (selectionChange)="setUnit($event)"
       />
     } @else {
       <fold-combobox
-        label="Article parti à la place"
-        required
-        placeholder="Chercher un produit : nom ou référence"
-        emptyText="Aucun produit ne correspond."
-        loadingText="Chargement du catalogue…"
-        [disabled]="disabled()"
+        class="drr-field"
+        ariaLabel="Article livré à la place"
+        placeholder="Chercher un article"
+        emptyText="Aucun article ne correspond."
         [loading]="catalog() === null"
+        [disabled]="disabled()"
         [options]="options()"
         [value]="replacement().replacementSku === '' ? null : replacement().replacementSku"
         (selectionChange)="choose($event)"
         data-review-replacement-search
       />
     }
-    <fold-listbox
-      label="Unité du remplaçant"
-      required
-      [disabled]="disabled()"
-      [options]="unitOptions"
-      [value]="replacement().replacementUnit"
-      (selectionChange)="unit($event)"
-      data-review-replacement-unit
-    />
   </div>
-  <div class="drr-pair">
+  <fold-number-input
+    integer
+    size="sm"
+    spinner="plusminus"
+    controls="outside"
+    align="center"
+    [ariaLabel]="replacementQuantityLabel()"
+    [min]="1"
+    [disabled]="disabled()"
+    [value]="replacement().replacementQuantity"
+    (valueChange)="setReplacementQuantity($event)"
+    data-review-replacement-quantity
+  />
+</div>
+
+<p class="drr-question" [id]="keptQuestionId">{{ keptQuestion() }}</p>
+<fold-choice-group
+  [labelledBy]="keptQuestionId"
+  [disabled]="disabled()"
+  [value]="fate()"
+  (valueChange)="setFate($event)"
+  data-review-original-fate
+>
+  <fold-choice-card
+    value="gone"
+    title="Non, il en manquait"
+    description="ou ils ont été repris : ils ne sont plus facturés"
+  />
+  <fold-choice-card
+    value="kept"
+    title="Oui, le client les garde"
+    description="les deux articles sont facturés"
+  />
+</fold-choice-group>
+
+@if (!replacement().originalKept) {
+  @if (missingSentence(); as sentence) {
+    <p class="drr-missing" data-review-missing>{{ sentence }}</p>
+  }
+  <div class="drr-grid">
+    <span class="drr-label">{{ replacedLabel() }}</span>
     <fold-number-input
       integer
-      required
-      [label]="replacementLabel()"
-      [min]="1"
-      [disabled]="disabled()"
-      [value]="replacement().replacementQuantity"
-      (valueChange)="quantity($event)"
-      data-review-replacement-quantity
-    />
-    <fold-number-input
-      integer
-      required
-      [label]="replacedLabel()"
-      [hint]="replacedHint()"
+      size="sm"
+      spinner="plusminus"
+      controls="outside"
+      align="center"
+      [ariaLabel]="replacedLabel()"
       [min]="1"
       [max]="replacedMax()"
       [disabled]="disabled()"
-      [value]="replacement().replacedQuantity"
-      (valueChange)="replacedQuantityChange.emit($event)"
+      [value]="replacedValue()"
+      (valueChange)="setReplaced($event)"
       data-review-replaced-quantity
     />
   </div>
-  <div class="drr-fate">
-    <span class="drr-question">{{ question() }}</span>
-    <fold-view-toggle
-      size="sm"
-      activeStyle="accent"
-      [ariaLabel]="question()"
-      [options]="fateOptions()"
-      [value]="fate()"
-      (valueChange)="setFate($event)"
-      data-review-original-fate
-    />
-    @if (replacement().originalKept) {
-      <p class="drr-consequence" data-review-kept-pricing>
-        Il est resté chez le client : il reste facturé, et le remplaçant s’ajoute à son propre prix.
-      </p>
-    } @else {
-      <p class="drr-consequence" data-review-taken-pricing>{{ takenBackSentence() }}</p>
+  @if (unreplacedSentence(); as sentence) {
+    <p class="drr-missing" data-review-unreplaced>{{ sentence }}</p>
+  }
+  @if (refusal(); as message) {
+    <fold-callout variant="alert" data-review-missing-refused>{{ message }}</fold-callout>
+  }
+  <p class="drr-question" [id]="priceQuestionId">{{ priceQuestion() }}</p>
+  <fold-choice-group
+    [labelledBy]="priceQuestionId"
+    [disabled]="disabled()"
+    [value]="replacement().pricing"
+    (valueChange)="setPricing($event)"
+    data-review-pricing
+  >
+    <fold-choice-card value="as_ordered" [description]="asOrderedDescription()">
+      <span slot="title" class="drr-amount">{{ asOrderedTitle() }}</span>
+    </fold-choice-card>
+    <fold-choice-card value="replacement" [description]="atReplacementDescription()">
+      <span slot="title" class="drr-amount">{{ atReplacementTitle() }}</span>
+    </fold-choice-card>
+  </fold-choice-group>
+}
+
+@if (ledger().length > 0) {
+  <div class="drr-ledger" data-review-replacement-ledger>
+    @for (entry of ledger(); track entry.label) {
+      <div class="drr-entry">
+        <span>{{ entry.label }}</span>
+        <span
+          class="drr-entry-amount"
+          [class.drr-entry-amount--less]="entry.tone === 'less'"
+          [class.drr-entry-amount--more]="entry.tone === 'more'"
+          >{{ entry.amount }}</span
+        >
+      </div>
     }
   </div>
-  <app-review-reason
-    [reason]="replacement().reason"
+}
+
+<div>
+  <fold-link
+    tone="muted"
     [disabled]="disabled()"
-    (reasonChange)="reason($event)"
-  />
+    data-review-cancel-replacement
+    (clicked)="close()"
+  >
+    Ce n’était pas un remplacement
+  </fold-link>
 </div>

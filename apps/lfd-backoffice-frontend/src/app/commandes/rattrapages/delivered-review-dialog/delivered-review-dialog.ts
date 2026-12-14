@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   signal,
@@ -11,11 +13,11 @@ import {
 import type {
   AdjustmentDraftGesture,
   CatalogItemView,
-  DeliveredCorrectionLineView,
+  DeliveredReviewFiguresView,
+  DeliveredReviewNoteLineFiguresView,
   DeliveredReviewPreviewView,
   DeliveredReviewReasonCode,
   ProposeDeliveredReviewPayload,
-  SubstitutionPricing,
 } from '@lfd/contracts';
 import type {
   DeliveredReviewDraftPayload,
@@ -26,15 +28,16 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldElementTitleComponent,
   FoldEmptyStateComponent,
+  FoldIconComponent,
+  FoldInlineConfirmComponent,
+  FoldInputComponent,
+  FoldLinkComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPanelBodyComponent,
-  FoldPanelFooterComponent,
   FoldPanelHeaderComponent,
   FoldPanelRef,
-  FoldTextareaComponent,
   type FoldPanelContent,
   type FoldPanelDefaults,
 } from 'fold-ng';
@@ -42,28 +45,33 @@ import {
 import { AdminCatalogService } from '../../catalog.service';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { DeliveredReviewService } from '../../../comptabilite/delivered-review.service';
+import { euros } from '../../../comptabilite/invoice-dossier-format';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AdjustmentDraftSession } from '../adjustment-draft-session';
 import { ADJUSTMENT_PAUSES } from '../adjustment-pauses';
 import { AdjustmentReasonDraft } from '../adjustment-reason-draft';
-import {
-  DELIVERED_REVIEW_REASON_OPTIONS,
-  droppedChangeSentence,
-  SUBSTITUTION_PRICING_OPTIONS,
-} from '../delivered-adjustment-wording';
+import { droppedChangeSentence } from '../delivered-adjustment-wording';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
 import { draftPayloadOf, inputOfDraft, isEmptyReviewDraft } from '../delivered-review-draft';
 import {
-  hasTakenBack,
   initialRows,
+  isAltered,
   previewKeyOf,
-  reasonsComplete,
+  reviewBlocker,
   reviewInputOf,
-  reviewSummary,
   type ExtraInput,
   type ReviewInputState,
   type ReviewRowInput,
 } from '../delivered-review-input';
+import { takenOverSentence, takeOverOldDrafts, type OldDrafts } from '../delivered-review-takeover';
+import {
+  amountTone,
+  deliveredDay,
+  DELIVERED_REVIEW_REASON_GROUPED_OPTIONS,
+  effectLabel,
+  hiddenLinesSentence,
+  invoiceMonth,
+} from '../delivered-review-wording';
 import {
   FourEyesSetting,
   gestureErrorMessage,
@@ -73,39 +81,58 @@ import {
 import type { HandedOverNote } from '../handed-over-note';
 import { HandedOverNoteService } from '../handed-over-note.service';
 import { KeyedPreview } from '../keyed-preview';
-import { takenOverSentence, takeOverOldDrafts, type OldDrafts } from '../delivered-review-takeover';
 import { DeliveredReviewExtras } from '../delivered-review-extras/delivered-review-extras';
 import { DeliveredReviewLine } from '../delivered-review-line/delivered-review-line';
 import { DeliveredReviewPreview } from '../delivered-review-preview/delivered-review-preview';
+import {
+  DeliveredReviewSearch,
+  type SearchableLine,
+} from '../delivered-review-search/delivered-review-search';
 
 type Possible = Extract<DeliveredReviewPreviewView, { kind: 'possible' }>;
 
 /** Le refus du serveur sur un bon qui porte un remplacement au prix d'origine. */
 export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
 
+/** La durée du surlignage d'une ligne trouvée par la recherche (SPEC § 4). */
+const FLASH_MS = 1_800;
+
+function totalsOf(figures: DeliveredReviewFiguresView | null) {
+  if (figures === null) {
+    return null;
+  }
+  return {
+    before: euros(figures.beforeCents),
+    after: euros(figures.afterCents),
+    diff: effectLabel(figures.diffCents),
+    tone: amountTone(figures.diffCents),
+  };
+}
+
+/** Ce que l'écran de confirmation montre, une fois la correction envoyée. */
+interface Done {
+  readonly outcome: GestureOutcome;
+  readonly figures: DeliveredReviewFiguresView | null;
+}
+
 /**
- * **« Revoir le bon remis »** (`plan-revoir-le-bon-remis.md`, partie 1 et
- * lot C), en quatre étapes numérotées : ce qui est parti, article par
- * article — le livré, un remplacement déplié dessous — ; ce qui est parti en
- * plus ; pourquoi — un motif commun, des motifs propres — ; et ce qui va se
- * passer, UN aperçu pour tout, avec le bouton qui l'applique.
+ * **« Revoir le bon remis »**
+ * (`documentation/commandes/back-office/revoir-le-bon-remis/`, SPEC et
+ * maquette) : à gauche la saisie — la barre de recherche collante, ce qui
+ * est vraiment parti ligne à ligne avec ses remplacements, les articles
+ * livrés en plus, le motif commun ; à droite « Ce que paiera le client »,
+ * HT, et « Valider la correction ». Sous 920 px la synthèse devient une
+ * barre fixée en bas.
  *
- * Aucun montant n'est chiffré ici : les phrases des lignes et le
- * récapitulatif lisent l'aperçu serveur, et attendent pendant qu'il se
- * recalcule.
+ * Aucun montant n'est chiffré ici : tous viennent de l'aperçu serveur
+ * (`figures`), relu après chaque changement ; pendant l'attente, les
+ * anciens montants restent.
  *
- * Le panneau ne se ferme jamais tout seul (`disableClose`) : ni clic à côté,
- * ni Échap ; seuls « Fermer » et la validation. La saisie s'enregistre au
- * brouillon serveur après une pause, et rouvrir reprend tout ; appliquer
- * reste un clic, une fois pour tout le bon.
- *
- * Sans brouillon à lui, le panneau reprend les brouillons vivants des trois
- * anciens gestes du livré, fusionnés, et le dit ; ils se closent avec la
- * proposition de la revue.
- *
- * Un bon qui porte un remplacement au prix d'origine n'accepte plus que des
- * articles en plus : le premier aperçu refusé pour cette raison grise le
- * livré et les remplacements, avec la phrase du serveur.
+ * Le dialogue ne se ferme que par la croix (`disableClose`). La saisie
+ * s'enregistre au brouillon après une pause ; rouvrir reprend tout, et sans
+ * brouillon à lui, il reprend ceux des trois anciens gestes du livré. Un bon
+ * qui porte un remplacement au prix d'origine n'accepte plus que des articles
+ * en plus : le premier aperçu refusé pour cette raison grise le reste.
  */
 @Component({
   selector: 'app-delivered-review-dialog',
@@ -114,16 +141,19 @@ export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
     DeliveredReviewExtras,
     DeliveredReviewLine,
     DeliveredReviewPreview,
+    DeliveredReviewSearch,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldElementTitleComponent,
     FoldEmptyStateComponent,
+    FoldIconComponent,
+    FoldInlineConfirmComponent,
+    FoldInputComponent,
+    FoldLinkComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPanelBodyComponent,
-    FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
-    FoldTextareaComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './delivered-review-dialog.html',
   styleUrl: './delivered-review-dialog.scss',
@@ -131,7 +161,7 @@ export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
 export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureDialogData>, OnInit {
   static readonly foldPanel: FoldPanelDefaults = {
     side: 'center',
-    width: 'xl',
+    width: 1200,
     surface: 'solid',
     disableClose: true,
   };
@@ -144,16 +174,25 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   private readonly catalogApi = inject(AdminCatalogService);
   private readonly ref = inject(FoldPanelRef<GestureOutcome>);
   private readonly pauses = inject(ADJUSTMENT_PAUSES);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly intents = new GestureIntents();
   private readonly fourEyes = new FourEyesSetting();
   private nextKey = 1;
+  private flashTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** « Appliquer la correction » quand la validation à quatre yeux est éteinte. */
+  /** « Valider la correction » ; « Proposer… » quand la validation à quatre yeux est allumée. */
   protected readonly submitLabel = computed(() =>
-    this.fourEyes.enabled() === false ? 'Appliquer la correction' : 'Proposer',
+    this.fourEyes.enabled() === false ? 'Valider la correction' : 'Proposer la correction',
   );
-  protected readonly reasonOptions = DELIVERED_REVIEW_REASON_OPTIONS;
-  protected readonly pricingOptions = SUBSTITUTION_PRICING_OPTIONS;
+  protected readonly barSubmitLabel = computed(() =>
+    this.fourEyes.enabled() === false ? 'Valider' : 'Proposer',
+  );
+  protected readonly outcomeNote = computed(() =>
+    this.fourEyes.enabled() === false
+      ? 'Le bon repasse au pointage, puis part en facturation.'
+      : 'Proposée, elle attend qu’une autre personne la valide, puis le bon repasse au pointage.',
+  );
+  protected readonly reasonOptions = DELIVERED_REVIEW_REASON_GROUPED_OPTIONS;
   protected readonly reason = new AdjustmentReasonDraft<DeliveredReviewReasonCode>();
 
   protected readonly note = signal<HandedOverNote | null>(null);
@@ -161,25 +200,25 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   protected readonly loadError = signal<string | null>(null);
   protected readonly rows = signal<readonly ReviewRowInput[]>([]);
   protected readonly extras = signal<readonly ExtraInput[]>([]);
-  protected readonly pricing = signal<SubstitutionPricing | null>(null);
   /** La phrase du verrou du prix d'origine ; `null` : le bon se corrige encore. */
   protected readonly locked = signal<string | null>(null);
   protected readonly dropped = signal<readonly string[]>([]);
-  /** Les brouillons des anciens gestes dont la saisie est passée ici. */
   private readonly takenOver = signal<readonly DeliveredReviewTakenOverPayload[]>([]);
   protected readonly takenOverSentences = computed(() => this.takenOver().map(takenOverSentence));
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly catalog = signal<readonly CatalogItemView[] | 'failed' | null>(null);
+  protected readonly onlyChanged = signal(false);
+  protected readonly flashed = signal<string | null>(null);
+  /** Le détail de la barre du bas (≤ 920 px) est déplié. */
+  protected readonly sheetOpen = signal(false);
+  protected readonly done = signal<Done | null>(null);
 
   protected readonly articles = computed(() => this.note()?.articles ?? []);
-  /** Le prix des remplaçants se choisit dès qu'un article d'origine est repris. */
-  protected readonly hasTakenBack = computed(() => hasTakenBack(this.rows()));
 
   private readonly state = computed<ReviewInputState>(() => ({
     rows: this.rows(),
     extras: this.extras(),
-    pricing: this.pricing(),
     reasonCode: this.reason.code(),
     reason: this.reason.text(),
   }));
@@ -188,7 +227,9 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   );
   private readonly previewKey = computed(() => previewKeyOf(this.input()));
   protected readonly preview = new KeyedPreview<DeliveredReviewPreviewView>(this.previewKey);
-  protected readonly summary = computed(() => reviewSummary(this.input()));
+  protected readonly blocker = computed(() =>
+    reviewBlocker(this.state(), this.articles(), this.locked() !== null),
+  );
 
   protected readonly possible = computed<Possible | null>(() => {
     const view = this.preview.view();
@@ -198,35 +239,56 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;
   });
-  protected readonly moneyless = computed(() => this.possible()?.withoutMoney !== undefined);
-
-  /** La ligne du bon dans l'aperçu, par référence : le montant de la phrase de chaque ligne. */
-  protected readonly lineEffects = computed(() => {
-    const lines = this.possible()?.correctionLines ?? [];
-    return new Map<string, DeliveredCorrectionLineView>(lines.map((line) => [line.sku, line]));
-  });
-
   /**
-   * Ce que chaque article en plus ajoute, lu sur la ligne du complément de
-   * même référence. Une référence que le complément porte deux fois, ou
-   * qu'un remplaçant partage, n'est pas attribuable : elle se dit sans montant.
+   * Le dernier aperçu lu, gardé pendant que le suivant se calcule : les
+   * montants restent à l'écran plutôt que de clignoter. Jamais envoyé : la
+   * proposition lit `possible()`, l'aperçu de la saisie.
    */
-  protected readonly extraAmounts = computed(() => {
-    const lines = this.possible()?.supplementLines ?? [];
-    const replacing = new Set((this.input()?.replacements ?? []).map((r) => r.replacementSku));
-    const amounts = new Map<string, number>();
-    for (const line of lines) {
-      const shared = replacing.has(line.sku) || lines.filter((l) => l.sku === line.sku).length > 1;
-      if (!shared) {
-        amounts.set(line.sku, line.lineTotalCents);
-      }
+  private readonly lastPossible = signal<Possible | null>(null);
+  protected readonly figures = computed<DeliveredReviewFiguresView | null>(() => {
+    if (this.previewKey() === null) {
+      return null;
     }
-    return amounts;
+    return (this.possible() ?? this.lastPossible())?.figures ?? null;
   });
 
-  protected readonly simulating = computed(
+  /** Ce que l'aperçu dit de chaque ligne du bon, par référence. */
+  protected readonly lineFigures = computed(
     () =>
-      this.previewKey() !== null && this.preview.view() === null && this.preview.error() === null,
+      new Map<string, DeliveredReviewNoteLineFiguresView>(
+        (this.figures()?.lines ?? []).map((line) => [line.sku, line]),
+      ),
+  );
+  protected readonly extraEffects = computed(() =>
+    (this.figures()?.extras ?? []).map((extra) => extra.effectCents),
+  );
+
+  /** Avant, Après, Écart : trois totaux du serveur, HT. */
+  protected readonly totals = computed(() => totalsOf(this.figures()));
+  /** Les mêmes, figés au moment de l'envoi, pour l'écran de confirmation. */
+  protected readonly doneTotals = computed(() => totalsOf(this.done()?.figures ?? null));
+
+  /** Les lignes du tableau, filtrées par « Lignes modifiées seulement ». */
+  protected readonly visibleLines = computed(() => {
+    const rows = this.rows();
+    const all = this.articles().flatMap((article, index) => {
+      const row = rows[index];
+      return row === undefined ? [] : [{ article, row, index }];
+    });
+    return this.onlyChanged() ? all.filter(({ article, row }) => isAltered(row, article)) : all;
+  });
+  protected readonly hiddenSentence = computed(() => {
+    const hidden = this.articles().length - this.visibleLines().length;
+    return hidden > 0 ? hiddenLinesSentence(hidden) : null;
+  });
+  protected readonly searchable = computed<readonly SearchableLine[]>(() =>
+    this.articles().map((article, index) => ({
+      sku: article.sku,
+      productName: article.productName,
+      ordered: article.ordered,
+      delivered: this.rows()[index]?.delivered ?? article.handedOver,
+      replaced: this.rows()[index]?.replacement != null,
+    })),
   );
 
   // ── Le brouillon ──────────────────────────────────────────────────────────
@@ -241,42 +303,41 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     pauseMs: this.pauses.draftMs,
   });
 
-  /** L'en-tête : chez qui, quelle commande, quel bon — et que rien n'est encore facturé. */
+  /** « ORD-1159 · SAS Les Tommeuses · BL-1159-1 · livré le 28 novembre ». */
   protected readonly intro = computed(() => {
-    const noteNumber = this.note()?.noteNumber ?? null;
-    const what =
-      noteNumber === null ? this.data().orderNumber : `${this.data().orderNumber} · ${noteNumber}`;
-    return `Corrigez ce qui est vraiment parti chez ${this.data().payerName} (${what}). Rien n’est facturé avant que vous appliquiez.`;
+    const note = this.note();
+    const at = note?.handedOverAt ?? null;
+    return [
+      this.data().orderNumber,
+      this.data().payerName,
+      note?.noteNumber ?? null,
+      at === null ? null : `livré le ${deliveredDay(at)}`,
+    ]
+      .filter((part) => part !== null)
+      .join(' · ');
   });
-
-  /** À droite de l'en-tête : l'heure du dernier enregistrement du brouillon. */
-  protected readonly draftStatus = computed(() => {
-    if (this.draft.saving()) {
-      return 'Enregistrement du brouillon…';
-    }
-    const at = this.draft.savedAt();
-    return at === null
-      ? 'Vous pouvez fermer et revenir'
-      : `Brouillon enregistré à ${at} · Vous pouvez fermer et revenir`;
+  /** « Montants HT, sur la facture de décembre » : le mois du bon remis. */
+  protected readonly month = computed(() => {
+    const at = this.note()?.handedOverAt ?? null;
+    return at === null ? null : invoiceMonth(at);
   });
-
-  /** Ce qu'il advient du bon une fois le bouton pressé, selon le réglage des quatre yeux. */
-  protected readonly outcomeNote = computed(() =>
-    this.fourEyes.enabled() === false
-      ? 'Appliquée, la correction change le bon et retire son pointage : le bon redevient « à pointer » et sera relu au pointage avant de partir en facture.'
-      : 'Proposée, elle attend qu’une autre personne la valide.',
-  );
 
   protected readonly canSubmit = computed(
     () =>
       this.possible() !== null &&
-      reasonsComplete(this.state()) &&
+      this.blocker() === null &&
       !this.reason.tooLong() &&
       !this.saving() &&
       !this.draft.saving(),
   );
 
   constructor() {
+    effect(() => {
+      const view = this.possible();
+      if (view !== null) {
+        this.lastPossible.set(view);
+      }
+    });
     // L'aperçu suit la saisie, après une pause : pas à chaque frappe.
     effect((onCleanup) => {
       if (this.previewKey() === null) {
@@ -301,7 +362,7 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     }
   }
 
-  /** Lit le bon remis — les lignes du panneau —, puis le brouillon. */
+  /** Lit le bon remis — les lignes —, puis le brouillon. */
   protected async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
@@ -366,7 +427,6 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   private setState(state: ReviewInputState): void {
     this.rows.set(state.rows);
     this.extras.set(state.extras);
-    this.pricing.set(state.pricing);
     this.reason.code.set(state.reasonCode);
     this.reason.text.set(state.reason);
   }
@@ -376,11 +436,22 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     this.rows.update((rows) => rows.map((current, at) => (at === index ? row : current)));
   }
 
-  protected addExtra(): void {
+  /** « + Ajouter un article » ou « + Ajouter en plus » : une ligne, puis on y descend. */
+  protected addExtra(sku: string | null): void {
+    const catalog = this.catalog();
+    const items = Array.isArray(catalog) ? catalog : [];
+    const item = sku === null ? items[0] : items.find((entry) => entry.sku === sku);
     this.extras.update((extras) => [
       ...extras,
-      { key: this.nextKey++, sku: '', unit: 'piece', quantity: null, reason: null },
+      {
+        key: this.nextKey++,
+        sku: item?.sku ?? sku ?? '',
+        unit: item?.saleUnit ?? 'piece',
+        quantity: 1,
+        reason: null,
+      },
     ]);
+    this.scrollTo('#drd-extras');
   }
 
   protected setExtra(extra: ExtraInput): void {
@@ -391,6 +462,39 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
 
   protected removeExtra(key: number): void {
     this.extras.update((extras) => extras.filter((extra) => extra.key !== key));
+  }
+
+  /** La recherche mène à une ligne : on la centre et on la surligne un instant. */
+  protected goToLine(sku: string): void {
+    this.onlyChanged.set(false);
+    clearTimeout(this.flashTimer);
+    this.flashed.set(sku);
+    this.scrollTo(`[data-review-line="${CSS.escape(sku)}"]`);
+    this.flashTimer = setTimeout(() => this.flashed.set(null), FLASH_MS);
+  }
+
+  protected goToReason(): void {
+    this.sheetOpen.set(false);
+    this.scrollTo('#drd-reason');
+  }
+
+  private scrollTo(selector: string): void {
+    // Après le rendu : la ligne qu'on vient de montrer ou d'ajouter doit exister.
+    setTimeout(() => {
+      this.host.nativeElement
+        .querySelector(selector)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  }
+
+  /** « Abandonner » : le brouillon passe abandonné, et le bon revient à son état d'origine. */
+  protected async abandon(): Promise<void> {
+    this.sheetOpen.set(false);
+    if (this.draft.hasDraft()) {
+      await this.draft.abandon();
+      return;
+    }
+    this.applyDraft(null);
   }
 
   // ── L'aperçu et l'envoi ───────────────────────────────────────────────────
@@ -413,7 +517,6 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   private lock(message: string): void {
     this.locked.set(message);
     this.rows.set(initialRows(this.articles()));
-    this.pricing.set(null);
   }
 
   protected async submit(): Promise<void> {
@@ -423,12 +526,14 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     }
     const orderId = this.data().orderId;
     const subject = `delivered_review|${orderId}|${JSON.stringify(payload)}`;
+    const figures = this.figures();
     this.saving.set(true);
     this.error.set(null);
     try {
       const outcome = await this.api.propose(orderId, payload, this.intents.keyFor(subject));
       this.intents.done(subject);
-      this.ref.close(gestureOutcomeOf(outcome));
+      this.sheetOpen.set(false);
+      this.done.set({ outcome: gestureOutcomeOf(outcome), figures });
     } catch (caught) {
       this.error.set(gestureErrorMessage(caught, 'La revue du bon n’a pas pu être envoyée.'));
     } finally {
@@ -436,8 +541,12 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     }
   }
 
+  /** La croix, ou « Fermer » après l'envoi : l'ouvreur apprend ce qui s'est passé. */
   protected close(): void {
-    this.ref.close();
+    const done = this.done();
+    if (done !== null) {
+      this.ref.close(done.outcome);
+    }
   }
 
   private payload(): ProposeDeliveredReviewPayload | null {

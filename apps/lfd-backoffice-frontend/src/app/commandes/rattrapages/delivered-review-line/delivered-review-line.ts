@@ -1,138 +1,126 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import type {
   CatalogItemView,
-  DeliveredCorrectionLineView,
-  SubstitutionPricing,
+  DeliveredReviewNoteLineFiguresView,
+  DeliveredReviewReasonCode,
 } from '@lfd/contracts';
-import { FoldButtonComponent, FoldLoadingStateComponent, FoldNumberInputComponent } from 'fold-ng';
+import {
+  FoldButtonIconComponent,
+  FoldInputComponent,
+  FoldLinkComponent,
+  FoldListboxComponent,
+  FoldNumberInputComponent,
+} from 'fold-ng';
 
 import type { HandedOverArticle } from '../handed-over-note';
 import {
-  closeReplacement,
-  correctedOf,
+  DEFAULT_OWN_REASON,
   isAltered,
-  isCorrected,
+  isTakenBack,
   openReplacement,
-  setOriginalKept,
-  setReplacedQuantity,
-  type OwnReasonInput,
-  type ReplacementInput,
+  setDelivered,
   type ReviewRowInput,
 } from '../delivered-review-input';
-import { quantityFieldLabel } from '../delivered-adjustment-wording';
-import { euros } from '../../../comptabilite/invoice-dossier-format';
+import { unitPriceLabel } from '../delivered-adjustment-wording';
+import {
+  amountTone,
+  DELIVERED_REVIEW_REASON_GROUPED_OPTIONS,
+  effectLabel,
+  replacedCount,
+} from '../delivered-review-wording';
 import { DeliveredReviewReplacement } from '../delivered-review-replacement/delivered-review-replacement';
-import { ReviewReason } from '../review-reason/review-reason';
 
 /**
- * **Une ligne du bon remis** dans « Revoir le bon remis » : une rangée du
- * tableau — l'article, le commandé, le livré en − / + (jamais au-delà du
- * commandé), « Remplacer » —, en retrait quand elle est inchangée. Altérée,
- * elle dit son effet en une phrase et porte son motif ; « Remplacer » déplie
- * la sous-ligne dessous, « Annuler » la replie et rend la ligne.
- *
- * Le montant de la phrase vient de l'aperçu serveur (`effect`) ; pendant
- * qu'il se recalcule, la phrase attend — jamais un chiffre périmé.
+ * **Une ligne commandée** de « Revoir le bon remis » (SPEC § 4, « Ligne
+ * commandée ») : l'article et son prix, le commandé, le parti en − / +
+ * (de 0 au commandé), l'effet HT signé lu à l'aperçu serveur, et l'icône
+ * « remplacé » qui déplie le bloc dessous. Modifiée, elle offre un motif
+ * propre sur une seule ligne de texte. « Parti » reste modifiable, remplacée
+ * ou non ; reprise, la ligne dit dessous combien sont remplacés — le compte
+ * du serveur, jamais une soustraction de l'écran.
  */
 @Component({
   selector: 'app-delivered-review-line',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FoldButtonComponent,
-    FoldLoadingStateComponent,
-    FoldNumberInputComponent,
     DeliveredReviewReplacement,
-    ReviewReason,
+    FoldButtonIconComponent,
+    FoldInputComponent,
+    FoldLinkComponent,
+    FoldListboxComponent,
+    FoldNumberInputComponent,
   ],
   templateUrl: './delivered-review-line.html',
   styleUrl: './delivered-review-line.scss',
+  host: {
+    '[attr.data-review-line]': 'article().sku',
+    '[class.drl-host--flash]': 'highlighted()',
+  },
 })
 export class DeliveredReviewLine {
   readonly article = input.required<HandedOverArticle>();
   readonly row = input.required<ReviewRowInput>();
   readonly catalog = input.required<readonly CatalogItemView[] | 'failed' | null>();
-  /** Verrou du prix d'origine, ou envoi en cours : la ligne se lit sans se changer. */
+  /** Ce que l'aperçu serveur dit de la ligne ; `null` : pas encore d'aperçu. */
+  readonly figures = input<DeliveredReviewNoteLineFiguresView | null>(null);
+  /** Verrou du prix d'origine, ou envoi en cours. */
   readonly disabled = input(false);
-  /** La ligne du bon dans l'aperçu serveur ; `null` : pas d'aperçu lisible pour elle. */
-  readonly effect = input<DeliveredCorrectionLineView | null>(null);
-  /** L'aperçu se recalcule : la phrase attend. */
-  readonly pending = input(false);
-  /** Une commande offerte ou interne : la phrase ne parle pas d'argent. */
-  readonly moneyless = input(false);
-  /** Le prix choisi pour les remplaçants repris, que la sous-ligne explique. */
-  readonly pricing = input<SubstitutionPricing | null>(null);
+  /** La recherche vient de mener ici : la ligne se surligne un instant. */
+  readonly highlighted = input(false);
+  /** Le refus de l'aperçu, que le bloc de remplacement redit quand rien ne manque. */
+  readonly refusal = input<string | null>(null);
   readonly rowChange = output<ReviewRowInput>();
 
-  protected readonly orderedLabel = computed(() =>
-    saleQuantityLabel(this.article().ordered, this.article().saleUnit),
-  );
-  protected readonly deliveredLabel = computed(() =>
-    quantityFieldLabel(`Livré — ${this.article().productName}`, this.article().saleUnit),
-  );
-  /** Le livré ne dépasse jamais le commandé, remplacé repris compris ; un laissé reste livré. */
-  protected readonly deliveredMax = computed(() => {
-    const replacement = this.row().replacement;
-    const taken =
-      replacement === null || replacement.originalKept ? 0 : (replacement.replacedQuantity ?? 0);
-    return this.article().ordered - taken;
-  });
-  /** « −4 » ; « — » quand le livré dit le commandé. */
-  protected readonly gap = computed(() => {
-    const gap = (this.row().delivered ?? 0) - this.article().ordered;
-    return gap === 0 ? '—' : gap > 0 ? `+${String(gap)}` : `−${String(-gap)}`;
-  });
-  protected readonly corrected = computed(() => isCorrected(this.row(), this.article()));
+  protected readonly reasonOptions = DELIVERED_REVIEW_REASON_GROUPED_OPTIONS;
   protected readonly changed = computed(() => isAltered(this.row(), this.article()));
-  /**
-   * « 4 non partis : le client paiera 5,80 € de moins. » Le montant est
-   * l'écart des deux totaux de ligne que l'aperçu serveur donne ; sans
-   * aperçu, la phrase se dit sans montant.
-   */
-  protected readonly effectSentence = computed(() => {
-    const missing = this.article().handedOver - (correctedOf(this.row()) ?? 0);
-    const unit = this.article().saleUnit;
-    const head =
-      missing > 0
-        ? `${saleQuantityLabel(missing, unit)} non parti${missing > 1 || unit === 'weight' ? 's' : ''}`
-        : 'Livré corrigé';
-    const line = this.effect();
-    if (line === null || this.moneyless()) {
-      return `${head}.`;
-    }
-    const delta = line.lineTotalAfterCents - line.lineTotalBeforeCents;
-    if (delta === 0) {
-      return `${head} : le montant ne change pas.`;
-    }
-    return `${head} : le client paiera ${euros(Math.abs(delta))} de ${delta < 0 ? 'moins' : 'plus'}.`;
+  protected readonly quantityChanged = computed(
+    () => this.row().delivered !== this.article().handedOver,
+  );
+  protected readonly takenBack = computed(() => isTakenBack(this.row()));
+  /** « 9 remplacés » : le compte du serveur ; « — » sans aperçu. */
+  protected readonly replacedLabel = computed(() => {
+    const replaced = this.figures()?.replacedQuantity;
+    return replaced === undefined ? '—' : replacedCount(replaced);
   });
-  protected readonly replacedMax = computed(() => correctedOf(this.row()) ?? 0);
+  /** « 0,34 € HT pièce », lu à l'aperçu ; vide tant qu'aucun aperçu ne l'a servi. */
+  protected readonly unitLabel = computed(() => {
+    const figures = this.figures();
+    if (figures === null) {
+      return '';
+    }
+    const label = unitPriceLabel(figures.unitPriceMillicents, figures.saleUnit);
+    return figures.saleUnit === 'weight' ? label : `${label} pièce`;
+  });
+  protected readonly effectCents = computed(() => this.figures()?.effectCents ?? 0);
+  protected readonly effect = computed(() => effectLabel(this.effectCents()));
+  protected readonly tone = computed(() => amountTone(this.effectCents()));
+  protected readonly stepperLabel = computed(() => `Parti, ${this.article().productName}`);
 
   protected setDelivered(delivered: number | null): void {
-    this.rowChange.emit({ ...this.row(), delivered });
-  }
-
-  protected setReason(reason: OwnReasonInput | null): void {
-    this.rowChange.emit({ ...this.row(), reason });
+    this.rowChange.emit(setDelivered(this.row(), this.article(), delivered));
   }
 
   protected replace(): void {
-    this.rowChange.emit(openReplacement(this.row()));
+    const catalog = this.catalog();
+    const first = Array.isArray(catalog) ? (catalog[0] ?? null) : null;
+    this.rowChange.emit(openReplacement(this.row(), first));
   }
 
-  protected cancelReplacement(): void {
-    this.rowChange.emit(closeReplacement(this.row()));
+  protected ownReason(code: DeliveredReviewReasonCode | null): void {
+    this.rowChange.emit({
+      ...this.row(),
+      reason: code === null ? null : { code, text: this.row().reason?.text ?? '' },
+    });
   }
 
-  protected setReplacement(replacement: ReplacementInput): void {
-    this.rowChange.emit({ ...this.row(), replacement });
+  protected ownReasonText(text: string): void {
+    const reason = this.row().reason;
+    if (reason !== null) {
+      this.rowChange.emit({ ...this.row(), reason: { ...reason, text } });
+    }
   }
 
-  protected setOriginalKept(originalKept: boolean): void {
-    this.rowChange.emit(setOriginalKept(this.row(), originalKept));
-  }
-
-  protected setReplaced(quantity: number | null): void {
-    this.rowChange.emit(setReplacedQuantity(this.row(), quantity));
+  protected openOwnReason(): void {
+    this.ownReason(DEFAULT_OWN_REASON);
   }
 }

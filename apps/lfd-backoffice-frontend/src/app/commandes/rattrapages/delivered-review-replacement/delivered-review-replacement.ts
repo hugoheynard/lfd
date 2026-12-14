@@ -1,134 +1,227 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { CatalogItemView, OrderSaleUnit, SubstitutionPricing } from '@lfd/contracts';
+import type {
+  CatalogItemView,
+  DeliveredReviewNoteLineFiguresView,
+  OrderSaleUnit,
+  SubstitutionPricing,
+} from '@lfd/contracts';
 import {
+  FoldCalloutComponent,
+  FoldChoiceCardComponent,
+  FoldChoiceGroupComponent,
   FoldComboboxComponent,
   FoldInputComponent,
+  FoldLinkComponent,
   FoldListboxComponent,
   FoldNumberInputComponent,
-  FoldViewToggleComponent,
   type FoldSelectOption,
-  type FoldViewToggleOption,
 } from 'fold-ng';
 
 import type { HandedOverArticle } from '../handed-over-note';
-import type { OwnReasonInput, ReplacementInput } from '../delivered-review-input';
-import { quantityFieldLabel, SALE_UNIT_OPTIONS } from '../delivered-adjustment-wording';
-import { ReviewReason } from '../review-reason/review-reason';
+import {
+  closeReplacement,
+  setReplacedQuantity,
+  setReplacementQuantity,
+  type ReplacementInput,
+  type ReviewRowInput,
+} from '../delivered-review-input';
+import { SALE_UNIT_OPTIONS } from '../delivered-adjustment-wording';
+import {
+  amountTone,
+  effectLabel,
+  ledgerEntryLabel,
+  pluralName,
+  quantityOf,
+  unitPriceShort,
+  type AmountTone,
+} from '../delivered-review-wording';
+import { euros } from '../../../comptabilite/invoice-dossier-format';
 
-const TAKEN_BACK = 'taken_back';
+const GONE = 'gone';
+const PRICINGS: readonly SubstitutionPricing[] = ['as_ordered', 'replacement'];
 const KEPT = 'kept';
 
-/** « Et le croissant d'origine ? » — repris, ou resté chez le client. */
-const ORIGINAL_FATE_OPTIONS: readonly FoldViewToggleOption[] = [
-  { value: TAKEN_BACK, label: 'On l’a repris' },
-  { value: KEPT, label: 'Il est resté chez le client' },
-];
+/** Une ligne du détail chiffré : son libellé, son montant signé et son ton. */
+interface LedgerRow {
+  readonly label: string;
+  readonly amount: string;
+  readonly tone: AmountTone;
+}
+
+let nextId = 0;
+
+/** Ce que le bloc lit le temps que la ligne le retire, une fois le remplacement refermé. */
+const CLOSED: ReplacementInput = {
+  replacedQuantity: null,
+  originalKept: false,
+  replacementSku: '',
+  replacementUnit: 'piece',
+  replacementQuantity: null,
+  pricing: 'as_ordered',
+};
 
 /**
- * **La sous-ligne « Ce qui est parti à la place »**, dépliée sous la ligne qui a manqué
- * (`plan-revoir-le-bon-remis.md`, « Le panneau ») : le remplaçant cherché au
- * catalogue, son unité, sa quantité, ce qu'est devenu l'article d'origine
- * — repris, la ligne le perd ; laissé au client, elle le garde et le
- * remplaçant est au prix du remplaçant. Une phrase dit la conséquence du
- * choix. Elle ne fait que rendre la saisie changée ; la ligne recompose son
- * livré.
+ * **Le bloc de remplacement**, déplié sous la ligne (SPEC § 4,
+ * « Remplacement »), dans l'ordre exact : le remplaçant et sa quantité ;
+ * « les originaux sont-ils chez le client ? » ; s'ils manquent, combien —
+ * lu sur le serveur, qui le déduit de « Parti » — et à quel prix facturer
+ * les remplaçants ; le détail chiffré ; « Ce n'était pas
+ * un remplacement ». Les montants des cartes et du détail sont ceux de
+ * l'aperçu serveur.
  */
 @Component({
   selector: 'app-delivered-review-replacement',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldCalloutComponent,
+    FoldChoiceCardComponent,
+    FoldChoiceGroupComponent,
     FoldComboboxComponent,
     FoldInputComponent,
+    FoldLinkComponent,
     FoldListboxComponent,
     FoldNumberInputComponent,
-    FoldViewToggleComponent,
-    ReviewReason,
   ],
   templateUrl: './delivered-review-replacement.html',
   styleUrl: './delivered-review-replacement.scss',
+  host: { '[attr.data-review-replacement]': 'article().sku' },
 })
 export class DeliveredReviewReplacement {
   readonly article = input.required<HandedOverArticle>();
-  readonly replacement = input.required<ReplacementInput>();
-  /** Le plafond de ce que la ligne peut perdre : son livré corrigé. */
-  readonly replacedMax = input.required<number>();
-  /** Le catalogue vendable ; `null` en lecture, `'failed'` illisible (saisie de la référence). */
+  readonly row = input.required<ReviewRowInput>();
+  readonly figures = input<DeliveredReviewNoteLineFiguresView | null>(null);
   readonly catalog = input.required<readonly CatalogItemView[] | 'failed' | null>();
-  /** Le prix choisi pour les remplaçants repris ; `null` tant qu'il n'est pas choisi. */
-  readonly pricing = input<SubstitutionPricing | null>(null);
   readonly disabled = input(false);
-  readonly replacementChange = output<ReplacementInput>();
-  readonly replacedQuantityChange = output<number | null>();
-  readonly originalKeptChange = output<boolean>();
+  /** Le refus de l'aperçu, redit ici à côté de la saisie à corriger. */
+  readonly refusal = input<string | null>(null);
+  readonly rowChange = output<ReviewRowInput>();
 
+  private readonly id = `drr-${String(nextId++)}`;
+  protected readonly keptQuestionId = `${this.id}-kept`;
+  protected readonly priceQuestionId = `${this.id}-price`;
   protected readonly unitOptions = SALE_UNIT_OPTIONS;
-  protected readonly fateOptions = computed<readonly FoldViewToggleOption[]>(() =>
-    ORIGINAL_FATE_OPTIONS.map((option) => ({ ...option, disabled: this.disabled() })),
+
+  /** Le remplacement de la ligne ; le bloc n'est rendu que quand il existe. */
+  protected readonly replacement = computed<ReplacementInput>(
+    () => this.row().replacement ?? CLOSED,
   );
-  protected readonly question = computed(() => `Et le ${this.article().productName} d’origine ?`);
-  /** Repris : ce que devient la facture, selon le prix choisi pour les remplaçants. */
-  protected readonly takenBackSentence = computed(() => {
-    switch (this.pricing()) {
-      case 'as_ordered':
-        return 'On l’a repris : il sort de la facture, et le remplaçant est facturé au prix de l’original — jamais plus cher pour le client.';
-      case 'replacement':
-        return 'On l’a repris : il sort de la facture, et le remplaçant est facturé à son propre prix.';
-      case null:
-        return 'On l’a repris : il sort de la facture. Choisissez plus bas le prix du remplaçant.';
-    }
+  protected readonly fate = computed(() => (this.replacement().originalKept ? KEPT : GONE));
+  protected readonly originals = computed(() => pluralName(this.article().productName));
+  /**
+   * « 9 croissants manquants » : le compte du serveur (`missingQuantity`),
+   * jamais déduit ici ; tu tant que l'aperçu ne l'a pas servi (refus compris).
+   */
+  protected readonly missingSentence = computed(() => {
+    const missing = this.figures()?.missingQuantity;
+    return missing === undefined ? null : `${String(missing)} ${this.originals()} manquants`;
   });
-  protected readonly fate = computed(() => (this.replacement().originalKept ? KEPT : TAKEN_BACK));
-  protected readonly replacedHint = computed(() =>
-    this.replacement().originalKept
-      ? 'La ligne les garde : ils restent facturés.'
-      : 'Ce que la ligne perd sur le bon.',
+  /** Les bornes et la valeur du « dont remplacés », toutes servies par le serveur. */
+  protected readonly missing = computed(() => this.figures()?.missingQuantity ?? null);
+  /** Sans aperçu (un refus), pas de borne haute : le serveur bornera. */
+  protected readonly replacedMax = computed(() => this.missing() ?? undefined);
+  protected readonly replacedValue = computed(
+    () => this.replacement().replacedQuantity ?? this.figures()?.replacedQuantity ?? null,
   );
+  protected readonly replacedLabel = computed(() => `dont remplacés par ${this.replacements()}`);
+  /** « 3 non livrés » : le reste que le serveur compte, tu quand il est nul ou inconnu. */
+  protected readonly unreplacedSentence = computed(() => {
+    const unreplaced = this.figures()?.unreplacedQuantity;
+    return unreplaced === undefined || unreplaced === 0 ? null : `${String(unreplaced)} non livrés`;
+  });
+  protected readonly noneMissing = computed(() => this.figures()?.missingQuantity === 0);
+  /** Le nom du remplaçant : au catalogue, sinon tel que l'aperçu le sert. */
+  private readonly replacementName = computed(() => {
+    const catalog = this.catalog();
+    const sku = this.replacement().replacementSku;
+    const item = Array.isArray(catalog) ? catalog.find((entry) => entry.sku === sku) : undefined;
+    return item?.name ?? this.figures()?.replacement?.productName ?? 'remplaçant';
+  });
+  protected readonly replacements = computed(() => pluralName(this.replacementName()));
+  protected readonly keptQuestion = computed(
+    () => `Les ${this.originals()} commandés sont-ils chez le client ?`,
+  );
+  protected readonly priceQuestion = computed(
+    () =>
+      `À quel prix facturer les ${quantityOf(this.replacement().replacementQuantity ?? 0, this.replacementName())} ?`,
+  );
+  private readonly prices = computed(() => this.figures()?.replacement ?? null);
+  protected readonly asOrderedTitle = computed(() => {
+    const prices = this.prices();
+    return prices === null ? '—' : euros(prices.asOrderedCents);
+  });
+  protected readonly atReplacementTitle = computed(() => {
+    const prices = this.prices();
+    return prices === null ? '—' : euros(prices.atReplacementPriceCents);
+  });
+  protected readonly asOrderedDescription = computed(
+    () => `ce que coûtaient les ${this.originals()} : le client paie pareil`,
+  );
+  protected readonly atReplacementDescription = computed(() => {
+    const prices = this.prices();
+    const unit = prices === null ? '' : `, ${unitPriceShort(prices.unitPriceMillicents)} pièce`;
+    return `au prix des ${this.replacements()}${unit}`;
+  });
+  /** Le détail chiffré : ce que le remplacement retire, puis ce qu'il facture. */
+  protected readonly ledger = computed<readonly LedgerRow[]>(() => {
+    const figures = this.figures();
+    if (figures === null) {
+      return [];
+    }
+    return figures.ledger.flatMap((entry) => {
+      const label = ledgerEntryLabel(entry, figures);
+      return label === null
+        ? []
+        : [{ label, amount: effectLabel(entry.amountCents), tone: amountTone(entry.amountCents) }];
+    });
+  });
   protected readonly options = computed<readonly FoldSelectOption<string>[]>(() => {
     const catalog = this.catalog();
     return Array.isArray(catalog)
-      ? catalog.map((item) => ({ value: item.sku, label: `${item.name} (${item.sku})` }))
+      ? catalog.map((item) => ({ value: item.sku, label: item.name }))
       : [];
   });
-  protected readonly replacedLabel = computed(() =>
-    quantityFieldLabel(
-      `Quantité remplacée de ${this.article().productName}`,
-      this.article().saleUnit,
-    ),
-  );
-  protected readonly replacementLabel = computed(() =>
-    this.replacement().replacementUnit === 'weight'
-      ? 'Quantité du remplaçant, en grammes'
-      : 'Quantité du remplaçant',
+  protected readonly replacementQuantityLabel = computed(
+    () => `Nombre de ${this.replacements()} livrés à la place`,
   );
 
-  /** Un produit choisi : sa référence, et son unité de vente — qu'on peut encore changer. */
   protected choose(sku: string): void {
     const catalog = this.catalog();
     const item = Array.isArray(catalog) ? catalog.find((entry) => entry.sku === sku) : undefined;
-    this.emit({ replacementSku: sku, replacementUnit: item?.saleUnit ?? 'piece' });
+    this.patch({ replacementSku: sku, replacementUnit: item?.saleUnit ?? 'piece' });
   }
 
-  protected type(sku: string): void {
-    this.emit({ replacementSku: sku });
+  protected typeSku(sku: string): void {
+    this.patch({ replacementSku: sku });
   }
 
-  protected unit(unit: OrderSaleUnit): void {
-    this.emit({ replacementUnit: unit });
+  protected setUnit(unit: OrderSaleUnit): void {
+    this.patch({ replacementUnit: unit });
   }
 
-  protected quantity(quantity: number | null): void {
-    this.emit({ replacementQuantity: quantity });
+  protected setReplacementQuantity(quantity: number | null): void {
+    this.rowChange.emit(setReplacementQuantity(this.row(), quantity));
   }
 
-  protected setFate(value: string): void {
-    this.originalKeptChange.emit(value === KEPT);
+  protected setReplaced(quantity: number | null): void {
+    this.rowChange.emit(setReplacedQuantity(this.row(), quantity, this.missing()));
   }
 
-  protected reason(reason: OwnReasonInput | null): void {
-    this.emit({ reason });
+  protected setFate(value: string | null): void {
+    this.patch({ originalKept: value === KEPT });
   }
 
-  private emit(change: Partial<ReplacementInput>): void {
-    this.replacementChange.emit({ ...this.replacement(), ...change });
+  protected setPricing(value: string | null): void {
+    const pricing = PRICINGS.find((candidate) => candidate === value);
+    if (pricing !== undefined) {
+      this.patch({ pricing });
+    }
+  }
+
+  protected close(): void {
+    this.rowChange.emit(closeReplacement(this.row()));
+  }
+
+  private patch(change: Partial<ReplacementInput>): void {
+    this.rowChange.emit({ ...this.row(), replacement: { ...this.replacement(), ...change } });
   }
 }

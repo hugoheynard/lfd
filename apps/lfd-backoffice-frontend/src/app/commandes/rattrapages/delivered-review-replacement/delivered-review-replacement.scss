@@ -1,30 +1,94 @@
-.drr-body {
+// Le bloc déplié : filet fin, fond enfoncé ; ses steppers s'alignent sur la colonne « Parti ».
+:host {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-md);
-  padding-inline-start: var(--fold-space-xl);
-  border-inline-start: 2px solid var(--fold-color-primary);
+  gap: var(--fold-space-lg);
+  padding: var(--fold-space-lg);
+  border: 1px solid var(--fold-color-border-field);
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-surface-sunken);
 }
 
-.drr-title,
+.drr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px 96px 23px;
+  gap: var(--fold-space-lg);
+  align-items: center;
+}
+
+.drr-substitute {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-md);
+  min-width: 0;
+}
+
+.drr-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.drr-label {
+  color: var(--fold-color-text-secondary);
+  white-space: nowrap;
+}
+
+.drr-missing {
+  margin: 0;
+  color: var(--fold-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .drr-question {
+  margin: 0;
   font-weight: var(--fold-weight-semibold);
 }
 
-.drr-pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--fold-space-md);
+.drr-amount {
+  font-variant-numeric: tabular-nums;
 }
 
-.drr-fate {
+.drr-ledger {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--fold-space-sm);
+  border-top: 1px solid var(--fold-color-border-subtle);
+  font-size: var(--fold-text-sm);
 }
 
-.drr-consequence {
-  margin: 0;
-  color: var(--fold-color-text-muted);
+.drr-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fold-space-lg);
+  padding-block: var(--fold-space-sm);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+  color: var(--fold-color-text-secondary);
+}
+
+.drr-entry-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.drr-entry-amount--less,
+.drr-entry-amount--more {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drr-entry-amount--less {
+  color: var(--fold-color-warning-text);
+}
+
+.drr-entry-amount--more {
+  color: var(--fold-color-success-text);
+}
+
+@media (max-width: 620px) {
+  .drr-grid {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: var(--fold-space-sm);
+  }
+
+  .drr-substitute {
+    flex-wrap: wrap;
+  }
 }

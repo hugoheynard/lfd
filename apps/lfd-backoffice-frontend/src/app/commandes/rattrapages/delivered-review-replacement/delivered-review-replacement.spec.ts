@@ -1,70 +1,217 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { FoldViewToggleComponent } from 'fold-ng';
+import type { DeliveredReviewNoteLineFiguresView } from '@lfd/contracts';
+import { FoldChoiceGroupComponent, FoldNumberInputComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import type { ReplacementInput } from '../delivered-review-input';
+import type { ReviewRowInput } from '../delivered-review-input';
 import { DeliveredReviewReplacement } from './delivered-review-replacement';
 
 /**
- * Ce que ce cas tient : la sous-ligne dit ce qu'est devenu l'article
- * d'origine — repris ou laissé au client —, et laissé, elle dit pourquoi le
- * remplaçant s’ajoute à son propre prix.
+ * Le bloc de remplacement (SPEC § 4) : l'ordre des questions, les manquants
+ * et le prix seulement quand les originaux manquent, les montants des cartes
+ * et du détail lus à l'aperçu.
  */
 
-const REPLACEMENT: ReplacementInput = {
-  replacedQuantity: 6,
-  originalKept: false,
-  replacementSku: 'CER-1',
-  replacementUnit: 'piece',
-  replacementQuantity: 6,
+const ROW: ReviewRowInput = {
+  sku: 'PAC-1',
+  delivered: 15,
   reason: null,
+  replacement: {
+    replacedQuantity: null,
+    originalKept: false,
+    replacementSku: 'BAG-1',
+    replacementUnit: 'piece',
+    replacementQuantity: 25,
+    pricing: 'replacement',
+  },
 };
 
-function render(replacement: ReplacementInput) {
+const FIGURES: DeliveredReviewNoteLineFiguresView = {
+  sku: 'PAC-1',
+  productName: 'Pain au chocolat',
+  saleUnit: 'piece',
+  quantity: 25,
+  orderedQuantity: 25,
+  deliveredQuantity: 15,
+  missingQuantity: 10,
+  replacedQuantity: 10,
+  unreplacedQuantity: 0,
+  unitPriceMillicents: 38_000,
+  effectCents: 2_245,
+  ledger: [
+    { kind: 'not_invoiced', quantity: 10, amountCents: -380 },
+    {
+      kind: 'replacement',
+      sku: 'BAG-1',
+      productName: 'Baguette tradition',
+      saleUnit: 'piece',
+      quantity: 25,
+      unitPriceMillicents: 105_000,
+      originalKept: false,
+      pricing: 'replacement',
+      amountCents: 2_625,
+    },
+  ],
+  replacement: {
+    sku: 'BAG-1',
+    productName: 'Baguette tradition',
+    saleUnit: 'piece',
+    quantity: 25,
+    unitPriceMillicents: 105_000,
+    originalKept: false,
+    missingQuantity: 10,
+    asOrderedCents: 380,
+    atReplacementPriceCents: 2_625,
+  },
+};
+
+function render(
+  row: ReviewRowInput,
+  figures: DeliveredReviewNoteLineFiguresView = FIGURES,
+  refusal: string | null = null,
+) {
   const fixture = TestBed.createComponent(DeliveredReviewReplacement);
   fixture.componentRef.setInput('article', {
-    sku: 'NOI-1',
-    productName: 'Pain aux noix',
+    sku: 'PAC-1',
+    productName: 'Pain au chocolat',
     saleUnit: 'piece',
-    ordered: 6,
-    handedOver: 6,
+    ordered: 25,
+    handedOver: 25,
   });
-  fixture.componentRef.setInput('replacement', replacement);
-  fixture.componentRef.setInput('replacedMax', 6);
+  fixture.componentRef.setInput('row', row);
+  fixture.componentRef.setInput('figures', figures);
+  fixture.componentRef.setInput('refusal', refusal);
   fixture.componentRef.setInput('catalog', []);
   fixture.detectChanges();
-  const kept: boolean[] = [];
-  fixture.componentInstance.originalKeptChange.subscribe((value) => kept.push(value));
-  return { fixture, page: fixture.nativeElement as HTMLElement, kept };
+  const emitted: ReviewRowInput[] = [];
+  fixture.componentInstance.rowChange.subscribe((value) => emitted.push(value));
+  const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/gu, ' ') ?? '';
+  return { fixture, page: fixture.nativeElement as HTMLElement, emitted, text };
 }
 
-describe('DeliveredReviewReplacement — repris ou laissé', () => {
-  it('repris par défaut ; choisir « Laissé au client » le dit à la ligne', () => {
-    const { fixture, page, kept } = render(REPLACEMENT);
-    expect(page.querySelector('[data-review-kept-pricing]')).toBeNull();
-    const toggle = fixture.debugElement.query(By.css('[data-review-original-fate]'))
-      .componentInstance as FoldViewToggleComponent;
-    expect(toggle.value()).toBe('taken_back');
-
-    toggle.value.set('kept');
-
-    expect(kept).toEqual([true]);
+describe('DeliveredReviewReplacement', () => {
+  it('pose les questions dans l’ordre : remplaçant, originaux chez le client, manquants, prix, détail', () => {
+    const { text } = render(ROW);
+    const order = [
+      'Livré à la place',
+      'Les pains au chocolat commandés sont-ils chez le client ?',
+      '10 pains au chocolat manquants',
+      'À quel prix facturer les 25 baguettes tradition ?',
+      '10 pains au chocolat non facturés',
+      'Ce n’était pas un remplacement',
+    ].map((part) => text.indexOf(part));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it('repris au prix d’origine : la phrase dit que le client ne paie jamais plus cher', () => {
-    const { fixture, page } = render(REPLACEMENT);
-    fixture.componentRef.setInput('pricing', 'as_ordered');
+  it('n’offre aucun stepper des manquants : seul « dont remplacés » s’ajoute au remplaçant', () => {
+    const { page } = render(ROW);
+    // Le remplaçant, et « dont remplacés » : jamais un « manquants » à saisir.
+    expect(page.querySelectorAll('fold-number-input')).toHaveLength(2);
+  });
+
+  /**
+   * Régression ORD-656 : 12 commandés, 0 parti, 9 remplacés, 3 jamais livrés.
+   * Le « dont remplacés » se borne et se pré-remplit sur le serveur.
+   */
+  it('ORD-656 : « dont remplacés » borné par le serveur, et les non livrés du serveur', () => {
+    const ord656 = { ...ROW, delivered: 0 };
+    const { page, text, fixture, emitted } = render(ord656, {
+      ...FIGURES,
+      quantity: 12,
+      orderedQuantity: 12,
+      deliveredQuantity: 0,
+      missingQuantity: 12,
+      replacedQuantity: 9,
+      unreplacedQuantity: 3,
+    });
+    expect(text).toContain('12 pains au chocolat manquants');
+    expect(text).toContain('3 non livrés');
+    const stepper = fixture.debugElement.query(By.css('[data-review-replaced-quantity]'))
+      .componentInstance as FoldNumberInputComponent;
+    expect(stepper.value()).toBe(9);
+    expect(stepper.max()).toBe(12);
+    stepper.value.set(40);
     fixture.detectChanges();
-    expect(page.querySelector('[data-review-taken-pricing]')?.textContent).toContain(
-      'jamais plus cher pour le client',
+    expect(emitted.at(-1)?.replacement?.replacedQuantity).toBe(12);
+    expect(page.querySelector('[data-review-unreplaced]')).not.toBeNull();
+  });
+
+  it('écrit les manquants du serveur, même quand la saisie en dirait d’autres', () => {
+    const { text } = render(ROW, { ...FIGURES, missingQuantity: 4 });
+    expect(text).toContain('4 pains au chocolat manquants');
+  });
+
+  /** Régression ORD-656 : un brouillon refusé (`too_many_replaced`) perdait son stepper. */
+  it('un remplacement refusé reste corrigeable', () => {
+    const typed = { ...ROW, replacement: { ...ROW.replacement!, replacedQuantity: 9 } };
+    const fixture = TestBed.createComponent(DeliveredReviewReplacement);
+    fixture.componentRef.setInput('article', {
+      sku: 'PAC-1',
+      productName: 'Pain au chocolat',
+      saleUnit: 'piece',
+      ordered: 12,
+      handedOver: 12,
+    });
+    fixture.componentRef.setInput('row', typed);
+    fixture.componentRef.setInput('figures', null);
+    fixture.componentRef.setInput('catalog', []);
+    fixture.componentRef.setInput('refusal', 'Trop de remplacés : 3 manquent au plus.');
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const emitted: ReviewRowInput[] = [];
+    fixture.componentInstance.rowChange.subscribe((value) => emitted.push(value));
+    const stepper = fixture.debugElement.query(By.css('[data-review-replaced-quantity]'))
+      .componentInstance as FoldNumberInputComponent;
+    expect(stepper.value()).toBe(9);
+    expect(stepper.max()).toBeUndefined();
+    expect(stepper.disabled()).toBe(false);
+    expect(page.querySelector('[data-review-missing]')).toBeNull();
+    expect(page.querySelector('[data-review-missing-refused]')?.textContent?.trim()).toBe(
+      'Trop de remplacés : 3 manquent au plus.',
+    );
+    stepper.value.set(3);
+    fixture.detectChanges();
+    expect(emitted.at(-1)?.replacement?.replacedQuantity).toBe(3);
+  });
+
+  it('rien ne manque et les originaux ne sont pas gardés : le refus du serveur, tel quel', () => {
+    const { page } = render(
+      ROW,
+      { ...FIGURES, missingQuantity: 0 },
+      'Baissez « Parti » : aucun pain au chocolat ne manque.',
+    );
+    expect(page.querySelector('[data-review-missing-refused]')?.textContent?.trim()).toBe(
+      'Baissez « Parti » : aucun pain au chocolat ne manque.',
     );
   });
 
-  it('laissé : la raison du prix du remplaçant est affichée', () => {
-    const { page } = render({ ...REPLACEMENT, originalKept: true });
-    expect(page.querySelector('[data-review-kept-pricing]')?.textContent).toContain(
-      'resté chez le client',
-    );
+  it('les cartes du prix portent les montants de l’aperçu', () => {
+    const { text } = render(ROW);
+    expect(text).toMatch(/3,80\s€/u);
+    expect(text).toMatch(/26,25\s€/u);
+    expect(text).toContain('au prix des baguettes tradition');
+  });
+
+  it('gardés : ni manquants ni prix ; choisir « Non » rend les originaux manquants', () => {
+    const kept = { ...ROW, replacement: { ...ROW.replacement!, originalKept: true } };
+    const { fixture, page, emitted } = render(kept);
+    expect(page.querySelector('[data-review-missing]')).toBeNull();
+    expect(page.querySelector('[data-review-pricing]')).toBeNull();
+    const group = fixture.debugElement.query(By.css('[data-review-original-fate]'))
+      .componentInstance as FoldChoiceGroupComponent;
+    group.value.set('gone');
+    fixture.detectChanges();
+    expect(emitted.at(-1)?.replacement?.originalKept).toBe(false);
+  });
+
+  it('choisir le prix des originaux le pose sur CE remplacement', () => {
+    const { fixture, emitted } = render(ROW);
+    const group = fixture.debugElement.query(By.css('[data-review-pricing]'))
+      .componentInstance as FoldChoiceGroupComponent;
+    group.value.set('as_ordered');
+    fixture.detectChanges();
+    expect(emitted.at(-1)?.replacement?.pricing).toBe('as_ordered');
   });
 });

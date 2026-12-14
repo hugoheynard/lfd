@@ -50,7 +50,8 @@ describe('takeOverOldDrafts', () => {
       { sku: 'CRO-1', delivered: 36, reason: null, replacement: null },
       {
         sku: 'NOI-1',
-        delivered: 0,
+        // Le parti reste celui du bon : le front ne déduit pas les manquants.
+        delivered: 6,
         reason: null,
         replacement: {
           replacedQuantity: 6,
@@ -59,14 +60,13 @@ describe('takeOverOldDrafts', () => {
           replacementSku: 'CER-1',
           replacementUnit: 'piece',
           replacementQuantity: 6,
-          reason: null,
+          pricing: 'as_ordered',
         },
       },
     ]);
     expect(taken?.state.extras).toEqual([
       { key: 1, sku: 'CHA-1', unit: 'piece', quantity: 3, reason: null },
     ]);
-    expect(taken?.state.pricing).toBe('as_ordered');
     expect(taken?.state.reasonCode).toBe('shortfall_not_declared');
     expect(taken?.takenOver.map((draft) => draft.gesture)).toEqual([
       'delivered_correction',

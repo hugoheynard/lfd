@@ -1,17 +1,61 @@
-.dre-body,
-.dre-line {
+// Les colonnes de l'en-tête du tableau des lignes commandées (SPEC § 4).
+:host {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-md);
 }
 
-.dre-pair {
+.dre-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 132px 96px 40px;
+  gap: var(--fold-space-lg);
+  align-items: center;
+  padding-block: var(--fold-space-sm);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+}
+
+.dre-article {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--fold-space-md);
+  gap: var(--fold-space-sm);
+  min-width: 0;
+}
+
+.dre-ordered {
+  text-align: end;
+  color: var(--fold-color-text-faded);
+  font-variant-numeric: tabular-nums;
+}
+
+.dre-stepper {
+  --fold-color-border-field: var(--fold-color-primary-text);
 }
 
 .dre-effect {
-  color: var(--fold-color-text-muted);
+  text-align: end;
+  white-space: nowrap;
+  color: var(--fold-color-text-faded);
+  font-variant-numeric: tabular-nums;
+}
+
+.dre-effect--more,
+.dre-effect--less {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.dre-effect--more {
+  color: var(--fold-color-success-text);
+}
+
+.dre-effect--less {
+  color: var(--fold-color-warning-text);
+}
+
+@media (max-width: 620px) {
+  .dre-line {
+    grid-template-columns: minmax(0, 1fr) 116px 76px 36px;
+    gap: var(--fold-space-sm);
+  }
+
+  .dre-col-ordered {
+    display: none;
+  }
 }

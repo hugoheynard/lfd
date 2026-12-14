@@ -1,208 +1,163 @@
 import { describe, expect, it } from 'vitest';
 
-import { draftPayloadOf, inputOfDraft } from './delivered-review-draft';
 import {
   closeReplacement,
+  globalPricingOf,
   initialRows,
+  isAltered,
   openReplacement,
-  reasonsComplete,
+  reviewBlocker,
   reviewInputOf,
-  hasTakenBack,
-  reviewSummary,
-  setOriginalKept,
-  setReplacedQuantity,
+  setDelivered,
+  setReplacementQuantity,
   type ReviewInputState,
   type ReviewRowInput,
 } from './delivered-review-input';
 import type { HandedOverArticle } from './handed-over-note';
 
-const ARTICLES: readonly HandedOverArticle[] = [
-  { sku: 'CRO-1', productName: 'Croissant', saleUnit: 'piece', ordered: 40, handedOver: 40 },
-  { sku: 'NOI-1', productName: 'Pain aux noix', saleUnit: 'piece', ordered: 6, handedOver: 6 },
-];
+/**
+ * Les règles de saisie de « Revoir le bon remis » (SPEC § 4) : les bornes
+ * du parti et des remplacements, les valeurs d'un remplacement neuf, ce qui
+ * s'envoie, et ce qui retient « Valider ».
+ */
 
-const base = (change: Partial<ReviewInputState> = {}): ReviewInputState => ({
-  rows: initialRows(ARTICLES),
-  extras: [],
-  pricing: null,
-  reasonCode: 'shortfall_not_declared',
-  reason: '',
-  ...change,
-});
+const CROISSANT: HandedOverArticle = {
+  sku: 'CRO-1',
+  productName: 'Croissant',
+  saleUnit: 'piece',
+  ordered: 35,
+  handedOver: 35,
+};
+const PAC: HandedOverArticle = {
+  sku: 'PAC-1',
+  productName: 'Pain au chocolat',
+  saleUnit: 'piece',
+  ordered: 25,
+  handedOver: 25,
+};
+const ARTICLES = [CROISSANT, PAC];
+const BAGUETTE = { sku: 'BAG-1', saleUnit: 'piece' as const };
 
-describe('delivered-review-input', () => {
-  it('ne dit rien tant qu’aucune ligne ne change', () => {
-    expect(reviewInputOf(base(), ARTICLES, false)).toBeNull();
-  });
-
-  it('« Remplacer » prend le livré de la ligne, « Annuler » le lui rend', () => {
-    const [, noix] = initialRows(ARTICLES);
-    const opened = openReplacement(noix!);
-    expect(opened.delivered).toBe(0);
-    expect(opened.replacement?.replacedQuantity).toBe(6);
-    expect(closeReplacement(opened).delivered).toBe(6);
-  });
-
-  it('change la quantité remplacée à livré corrigé constant', () => {
-    const opened = openReplacement(initialRows(ARTICLES)[1]!);
-    const partial = setReplacedQuantity(opened, 4);
-    expect(partial.delivered).toBe(2);
-    expect(setReplacedQuantity(partial, 99).replacement?.replacedQuantity).toBe(6);
-  });
-
-  it('envoie le livré corrigé, remplacé compris, et exige le prix des remplaçants', () => {
-    const opened = {
-      ...setReplacedQuantity(openReplacement(initialRows(ARTICLES)[1]!), 6),
-      delivered: 0,
-    };
-    const rows = [
-      { ...initialRows(ARTICLES)[0]!, delivered: 36 },
-      {
-        ...opened,
-        replacement: { ...opened.replacement!, replacementSku: 'CER-1', replacementQuantity: 6 },
-      },
-    ];
-    expect(reviewInputOf(base({ rows }), ARTICLES, false)).toBeNull();
-    const input = reviewInputOf(base({ rows, pricing: 'as_ordered' }), ARTICLES, false);
-    expect(input).toEqual({
-      corrections: [{ sku: 'CRO-1', delivered: 36, reason: null }],
-      replacements: [
-        {
-          replacedSku: 'NOI-1',
-          replacedQuantity: 6,
-          replacementSku: 'CER-1',
-          replacementQuantity: 6,
-          replacementSaleUnit: 'piece',
-          originalKept: false,
-          reason: null,
-        },
-      ],
-      extras: [],
-      replacementPricing: 'as_ordered',
-    });
-    expect(reviewSummary(input)).toBe('1 livré corrigé · 1 remplacement');
-  });
-
-  it('refuse un livré au-delà du commandé', () => {
-    const rows = [{ ...initialRows(ARTICLES)[0]!, delivered: 41 }, initialRows(ARTICLES)[1]!];
-    expect(reviewInputOf(base({ rows }), ARTICLES, false)).toBeNull();
-  });
-
-  it('verrouillé, n’envoie que les articles en plus', () => {
-    const rows = [{ ...initialRows(ARTICLES)[0]!, delivered: 36 }, initialRows(ARTICLES)[1]!];
-    const extras = [{ key: 1, sku: 'CHA-1', unit: 'piece' as const, quantity: 3, reason: null }];
-    expect(reviewInputOf(base({ rows, extras }), ARTICLES, true)).toEqual({
-      corrections: [],
-      replacements: [],
-      extras: [{ sku: 'CHA-1', quantity: 3, saleUnit: 'piece', reason: null }],
-      replacementPricing: null,
-    });
-  });
-
-  it('un motif propre « Autre » sans texte n’est pas complet', () => {
-    const rows = [
-      { ...initialRows(ARTICLES)[0]!, delivered: 36, reason: { code: 'other' as const, text: '' } },
-      initialRows(ARTICLES)[1]!,
-    ];
-    expect(reasonsComplete(base({ rows }))).toBe(false);
-    expect(reasonsComplete(base())).toBe(true);
-  });
-
-  it('le brouillon garde les seuls écarts, et se rejoue à l’identique', () => {
-    const opened = openReplacement(initialRows(ARTICLES)[1]!);
-    const state = base({
-      rows: [
-        { ...initialRows(ARTICLES)[0]!, delivered: 36 },
-        { ...opened, replacement: { ...opened.replacement!, replacementSku: 'CER-1' } },
-      ],
-      pricing: 'replacement',
-    });
-    const payload = draftPayloadOf(state, ARTICLES);
-    expect(payload.corrections).toEqual([{ sku: 'CRO-1', delivered: 36 }]);
-    const restored = inputOfDraft(payload, ARTICLES, 1);
-    expect(restored.state.rows).toEqual(state.rows);
-    expect(restored.state.pricing).toBe('replacement');
-    expect(restored.dropped).toEqual([]);
-  });
-
-  it('nomme l’article d’un brouillon qui n’est plus sur le bon', () => {
-    const restored = inputOfDraft({ corrections: [{ sku: 'OLD-1', delivered: 1 }] }, ARTICLES, 1);
-    expect(restored.dropped).toEqual(['OLD-1']);
-  });
-});
-
-/** Les 6 pains aux noix remplacés par 6 pains aux céréales. */
-function replacedNoix(): ReviewRowInput {
-  const opened = openReplacement(initialRows(ARTICLES)[1]!);
-  return {
-    ...opened,
-    replacement: { ...opened.replacement!, replacementSku: 'CER-1', replacementQuantity: 6 },
-  };
+function state(rows: readonly ReviewRowInput[], change: Partial<ReviewInputState> = {}) {
+  return { rows, extras: [], reasonCode: null, reason: '', ...change } satisfies ReviewInputState;
 }
 
-describe('delivered-review-input — repris ou laissé', () => {
-  it('laissé au client, la ligne retrouve son livré ; repris, elle le perd de nouveau', () => {
-    const kept = setOriginalKept(replacedNoix(), true);
-    expect(kept.delivered).toBe(6);
-    expect(kept.replacement?.originalKept).toBe(true);
-    expect(setOriginalKept(kept, false).delivered).toBe(0);
+describe('le parti', () => {
+  it('se borne de 0 au commandé', () => {
+    const [row] = initialRows([CROISSANT]);
+    expect(setDelivered(row!, CROISSANT, 40).delivered).toBe(35);
+    expect(setDelivered(row!, CROISSANT, -2).delivered).toBe(0);
   });
 
-  it('🔴 tous laissés : le prix est forcé au prix du remplaçant, sans choix', () => {
-    const rows = [initialRows(ARTICLES)[0]!, setOriginalKept(replacedNoix(), true)];
-    expect(hasTakenBack(rows)).toBe(false);
-    expect(reviewInputOf(base({ rows }), ARTICLES, false)).toEqual({
-      corrections: [],
-      replacements: [
-        {
-          replacedSku: 'NOI-1',
-          replacedQuantity: 6,
-          replacementSku: 'CER-1',
-          replacementQuantity: 6,
-          replacementSaleUnit: 'piece',
-          originalKept: true,
-          reason: null,
-        },
-      ],
-      extras: [],
-      replacementPricing: 'replacement',
+  it('une ligne au parti du bon est inchangée ; un autre parti la modifie', () => {
+    const [row] = initialRows([CROISSANT]);
+    expect(isAltered(row!, CROISSANT)).toBe(false);
+    expect(isAltered(setDelivered(row!, CROISSANT, 31), CROISSANT)).toBe(true);
+  });
+});
+
+describe('le remplacement', () => {
+  it('s’ouvre avec le premier article, un remplaçant, au prix des originaux, sans toucher au parti', () => {
+    const [row] = initialRows([PAC]);
+    const opened = openReplacement(row!, BAGUETTE);
+    expect(opened.delivered).toBe(25);
+    expect(opened.replacement).toEqual({
+      replacedQuantity: null,
+      originalKept: false,
+      replacementSku: 'BAG-1',
+      replacementUnit: 'piece',
+      replacementQuantity: 1,
+      pricing: 'as_ordered',
     });
   });
 
-  it('un remplacement repris à côté d’un laissé : le prix choisi est exigé', () => {
-    const croissants = setReplacedQuantity(openReplacement(initialRows(ARTICLES)[0]!), 4);
+  it('les remplaçants vont de 1 sans maximum', () => {
+    const row = openReplacement(initialRows([PAC])[0]!, BAGUETTE);
+    expect(setReplacementQuantity(row, 0).replacement?.replacementQuantity).toBe(1);
+    expect(setReplacementQuantity(row, 400).replacement?.replacementQuantity).toBe(400);
+  });
+
+  /**
+   * Régression : sur ORD-656, « Parti » à 9 puis « manquants : 9 » déduisait
+   * deux fois (0 parti, 9 remplacés). « Parti » est désormais le seul chiffre
+   * de l'original : envoyé tel quel, jamais diminué des manquants.
+   */
+  it('double déduction : le parti part tel que saisi, et le remplacement sans quantité remplacée (null)', () => {
+    const twelve: HandedOverArticle = { ...CROISSANT, ordered: 12, handedOver: 12 };
+    const row = setDelivered(openReplacement(initialRows([twelve])[0]!, BAGUETTE), twelve, 3);
+    const input = reviewInputOf(state([row]), [twelve], false);
+    expect(input?.corrections).toEqual([{ sku: 'CRO-1', delivered: 3, reason: null }]);
+    expect(input?.replacements[0]?.replacedQuantity).toBeNull();
+    expect(row.delivered).toBe(3);
+  });
+
+  it('« Ce n’était pas un remplacement » le supprime sans toucher au parti', () => {
+    const row = setDelivered(openReplacement(initialRows([PAC])[0]!, BAGUETTE), PAC, 20);
+    expect(closeReplacement(row)).toMatchObject({ delivered: 20, replacement: null });
+  });
+
+  it('envoie le prix de chaque remplacement ; gardé, celui du remplaçant', () => {
     const rows = [
+      openReplacement(initialRows([CROISSANT])[0]!, BAGUETTE),
       {
-        ...croissants,
+        ...openReplacement(initialRows([PAC])[0]!, BAGUETTE),
         replacement: {
-          ...croissants.replacement!,
-          replacementSku: 'BRI-1',
-          replacementQuantity: 4,
+          ...openReplacement(initialRows([PAC])[0]!, BAGUETTE).replacement!,
+          originalKept: true,
         },
       },
-      setOriginalKept(replacedNoix(), true),
     ];
-    expect(hasTakenBack(rows)).toBe(true);
-    expect(reviewInputOf(base({ rows }), ARTICLES, false)).toBeNull();
-    expect(
-      reviewInputOf(base({ rows, pricing: 'as_ordered' }), ARTICLES, false)?.replacementPricing,
-    ).toBe('as_ordered');
+    const input = reviewInputOf(state(rows), ARTICLES, false);
+    expect(input?.replacements.map((line) => line.pricing)).toEqual(['as_ordered', 'replacement']);
+    expect(input?.replacementPricing).toBe('as_ordered');
+    expect(globalPricingOf([rows[1]!])).toBe('replacement');
+  });
+});
+
+describe('ce qui retient « Valider »', () => {
+  it('rien n’a changé : aucun envoi', () => {
+    const rows = initialRows(ARTICLES);
+    expect(reviewInputOf(state(rows), ARTICLES, false)).toBeNull();
+    expect(reviewBlocker(state(rows), ARTICLES, false)).toEqual({ kind: 'nothing' });
   });
 
-  it('le brouillon garde « laissé » ; un brouillon d’avant ce choix se lit « repris »', () => {
-    const state = base({
-      rows: [initialRows(ARTICLES)[0]!, setOriginalKept(replacedNoix(), true)],
-    });
-    const payload = draftPayloadOf(state, ARTICLES);
-    expect(payload.replacements?.[0]?.originalKept).toBe(true);
-    expect(inputOfDraft(payload, ARTICLES, 1).state.rows).toEqual(state.rows);
+  it('un changement sans motif : le motif manque', () => {
+    const rows = [
+      setDelivered(initialRows([CROISSANT])[0]!, CROISSANT, 31),
+      initialRows([PAC])[0]!,
+    ];
+    expect(reviewBlocker(state(rows), ARTICLES, false)).toEqual({ kind: 'reason' });
+    expect(
+      reviewBlocker(state(rows, { reasonCode: 'incomplete_batch' }), ARTICLES, false),
+    ).toBeNull();
+  });
 
-    const old = inputOfDraft(
-      { replacements: [{ replacedSku: 'NOI-1', replacedQuantity: 6, replacementSku: 'CER-1' }] },
-      ARTICLES,
-      1,
-    );
-    expect(old.state.rows[1]?.replacement?.originalKept).toBe(false);
-    expect(old.state.rows[1]?.delivered).toBe(0);
+  it('« Autre » demande une précision, au motif commun comme à un motif propre', () => {
+    const changed = setDelivered(initialRows([CROISSANT])[0]!, CROISSANT, 31);
+    const rows = [changed, initialRows([PAC])[0]!];
+    expect(reviewBlocker(state(rows, { reasonCode: 'other' }), ARTICLES, false)).toEqual({
+      kind: 'reason_text',
+    });
+    const own = [{ ...changed, reason: { code: 'other' as const, text: '' } }, rows[1]!];
+    expect(reviewBlocker(state(own, { reasonCode: 'incomplete_batch' }), ARTICLES, false)).toEqual({
+      kind: 'reason_text',
+    });
+  });
+
+  it('un remplaçant non choisi rend la saisie incomplète', () => {
+    const rows = [openReplacement(initialRows([CROISSANT])[0]!, null), initialRows([PAC])[0]!];
+    expect(reviewBlocker(state(rows, { reasonCode: 'other' }), ARTICLES, false)).toEqual({
+      kind: 'incomplete',
+    });
+  });
+
+  it('le motif propre d’une ligne vaut pour son livré et son remplacement', () => {
+    const row = {
+      ...setDelivered(openReplacement(initialRows([PAC])[0]!, BAGUETTE), PAC, 20),
+      reason: { code: 'damaged_in_transit' as const, text: '' },
+    };
+    const input = reviewInputOf(state([initialRows([CROISSANT])[0]!, row]), ARTICLES, false);
+    expect(input?.corrections[0]?.reason).toEqual({ code: 'damaged_in_transit', text: '' });
+    expect(input?.replacements[0]?.reason).toEqual({ code: 'damaged_in_transit', text: '' });
   });
 });

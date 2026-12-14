@@ -1,25 +1,362 @@
-.drd-body {
+// Une police, deux graisses, peu de tailles, chiffres tabulaires, filets fins (SPEC § 1).
+:host {
+  display: flex;
+  flex-direction: column;
+  height: min(820px, calc(100dvh - 80px));
+  min-height: 0;
+}
+
+.drd-status {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+  white-space: nowrap;
+}
+
+.drd-status-error {
+  color: var(--fold-color-warning-text);
+}
+
+// La saisie à gauche, qui défile ; la synthèse à droite, 340 px, son pied en vue.
+.drd-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.drd-edit {
+  min-width: 0;
+  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-2xl);
+  padding: 0 var(--fold-space-3xl) var(--fold-space-4xl);
 }
 
-.drd-step {
+.drd-section {
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-md);
 }
 
-// La même grille que la rangée d'une ligne (`.drl-row`), padding compris.
+.drd-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.drd-title {
+  margin: 0;
+  font-size: var(--fold-text-lg);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drd-help {
+  margin: 0;
+  color: var(--fold-color-text-secondary);
+}
+
+.drd-table {
+  display: flex;
+  flex-direction: column;
+}
+
 .drd-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 6rem 14rem 8rem;
-  gap: var(--fold-space-md);
-  padding-inline: var(--fold-space-sm);
+  grid-template-columns: minmax(0, 1fr) 84px 132px 96px 40px;
+  gap: var(--fold-space-lg);
+  padding-block-end: var(--fold-space-sm);
+  border-bottom: 1px solid var(--fold-color-border-field);
+  font-size: var(--fold-text-sm);
   color: var(--fold-color-text-muted);
+}
+
+.drd-end {
+  text-align: end;
+}
+
+.drd-center {
+  text-align: center;
+}
+
+.drd-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+  padding-block: var(--fold-space-md);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+}
+
+.drd-reason {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-lg);
+}
+
+.drd-reason-code {
+  flex: 1 1 220px;
+}
+
+.drd-reason-text {
+  flex: 1.6 1 280px;
+}
+
+.drd-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-start: 1px solid var(--fold-color-border-subtle);
+  background: var(--fold-color-surface-raised);
+}
+
+.drd-side-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+  padding: var(--fold-space-2xl) var(--fold-space-2xl) var(--fold-space-lg);
+}
+
+.drd-side-title {
+  margin: 0;
+  font-size: var(--fold-text-base);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drd-totals {
+  display: flex;
+  flex-direction: column;
+}
+
+.drd-figure {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: var(--fold-space-xs);
+}
+
+.drd-figure-last {
+  padding-block-end: var(--fold-space-lg);
+  border-bottom: 1px solid var(--fold-color-border-field);
+}
+
+.drd-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.drd-secondary {
+  color: var(--fold-color-text-secondary);
+}
+
+.drd-strong {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drd-after {
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-semibold);
+  letter-spacing: var(--fold-tracking-tight);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--fold-radius-xs);
+  padding-inline: var(--fold-space-xs);
+  margin-inline-end: calc(-1 * var(--fold-space-xs));
+}
+
+// « Après » change : la valeur se surligne un instant (élément recréé à chaque total).
+.drd-flash {
+  animation: drd-flash 0.9s ease-out;
+}
+
+@keyframes drd-flash {
+  from {
+    background: var(--fold-color-primary-surface);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
+.drd-amount {
+  color: var(--fold-color-text-faded);
+}
+
+.drd-amount--less,
+.drd-amount--more {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drd-amount--less {
+  color: var(--fold-color-warning-text);
+}
+
+.drd-amount--more {
+  color: var(--fold-color-success-text);
+}
+
+.drd-side-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-xl) var(--fold-space-2xl) var(--fold-space-2xl);
+  border-top: 1px solid var(--fold-color-border-subtle);
   font-size: var(--fold-text-sm);
 }
 
-.drd-muted {
-  color: var(--fold-color-text-muted);
+.drd-blocker {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
+// La barre du bas remplace la colonne de synthèse sous 920 px.
+.drd-bar {
+  display: none;
+  border-top: 1px solid var(--fold-color-border-field);
+  background: var(--fold-color-surface-raised);
+}
+
+.drd-sheet {
+  max-height: 260px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-md) var(--fold-space-2xl) var(--fold-space-xs);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+}
+
+.drd-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-md) var(--fold-space-lg);
+  padding: var(--fold-space-md) var(--fold-space-2xl);
+}
+
+.drd-bar > .drd-blocker {
+  padding: 0 var(--fold-space-2xl) var(--fold-space-md);
+}
+
+.drd-bar-toggle {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fold-space-sm);
+  padding-block: var(--fold-space-xs);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary-text);
+    outline-offset: 1px;
+  }
+}
+
+.drd-bar-after {
+  font-size: var(--fold-text-xl);
+  font-weight: var(--fold-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.drd-bar-detail {
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-semibold);
+  color: var(--fold-color-primary-text);
+}
+
+.drd-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fold-space-lg);
+  max-width: 440px;
+  margin: auto;
+  padding: var(--fold-space-3xl);
+  text-align: center;
+}
+
+.drd-done-title {
+  margin: 0;
+  font-size: var(--fold-text-xl);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drd-done-text {
+  margin: 0;
+  color: var(--fold-color-text-secondary);
+}
+
+.drd-done-table {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  gap: var(--fold-space-xs) var(--fold-space-3xl);
+  padding: var(--fold-space-lg) var(--fold-space-2xl);
+  border: 1px solid var(--fold-color-border-subtle);
+  border-radius: var(--fold-radius-md);
+  text-align: start;
+
+  > :nth-child(even) {
+    text-align: end;
+  }
+}
+
+@media (max-width: 920px) {
+  .drd-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .drd-side {
+    display: none;
+  }
+
+  .drd-bar {
+    display: block;
+  }
+
+  .drd-edit {
+    padding: 0 var(--fold-space-2xl) var(--fold-space-2xl);
+  }
+}
+
+@media (max-width: 620px) {
+  :host {
+    height: 100dvh;
+  }
+
+  .drd-columns {
+    grid-template-columns: minmax(0, 1fr) 116px 76px 36px;
+    gap: var(--fold-space-sm);
+  }
+
+  .drd-col-ordered {
+    display: none;
+  }
+
+  .drd-edit {
+    padding: 0 var(--fold-space-lg) var(--fold-space-2xl);
+  }
+
+  .drd-sheet,
+  .drd-bar-row {
+    padding-inline: var(--fold-space-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drd-flash {
+    animation: none;
+  }
+}
+
+// fold-icon n'a pas de ton « succès » : la couleur se pose sur l'hôte, l'icône suit currentColor.
+.drd-done-icon {
+  color: var(--fold-color-success-text);
 }

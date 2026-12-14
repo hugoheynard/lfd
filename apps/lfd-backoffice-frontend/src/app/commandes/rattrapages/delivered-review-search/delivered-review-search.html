@@ -1,0 +1,44 @@
+<fold-combobox
+  class="drs-search"
+  ariaLabel="Rechercher un article"
+  placeholder="Rechercher un article du bon"
+  emptyText="Aucun article ne correspond."
+  resultLabel="articles"
+  clearOnSelect
+  [filter]="filter"
+  [disabled]="disabled()"
+  [options]="options()"
+  [(query)]="query"
+  (selectionChange)="choose($event)"
+  data-review-search
+>
+  <ng-template #option let-o>
+    <span class="drs-option">
+      <span>
+        @let found = parts(o.value.name);
+        {{ found.pre }}<b class="drs-match">{{ found.mid }}</b
+        >{{ found.post }}
+      </span>
+      <span class="drs-info" [class.drs-info--add]="o.value.kind === 'add'">{{
+        o.value.info
+      }}</span>
+    </span>
+  </ng-template>
+</fold-combobox>
+<fold-checkbox
+  label="Lignes modifiées seulement"
+  [disabled]="disabled()"
+  [(checked)]="onlyChanged"
+  data-review-only-changed
+/>
+<button
+  foldButton
+  emphasis="outline"
+  intent="neutral"
+  type="button"
+  [disabled]="disabled()"
+  data-review-extra-add-top
+  (click)="addExtra.emit(null)"
+>
+  + Ajouter un article
+</button>

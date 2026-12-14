@@ -6,7 +6,8 @@ import type {
 
 import type { HandedOverArticle } from './handed-over-note';
 import {
-  correctedOf,
+  DEFAULT_PRICING,
+  globalPricingOf,
   type ExtraInput,
   type OwnReasonInput,
   type ReviewInputState,
@@ -50,7 +51,7 @@ export function draftPayloadOf(
   const replacements: NonNullable<DeliveredReviewDraftPayload['replacements']>[number][] = [];
   for (const row of state.rows) {
     const article = articles.find((candidate) => candidate.sku === row.sku);
-    const corrected = correctedOf(row);
+    const corrected = row.delivered;
     const reason = draftReasonOf(row.reason);
     if (article !== undefined && (corrected !== article.handedOver || reason !== undefined)) {
       corrections.push({
@@ -61,10 +62,9 @@ export function draftPayloadOf(
     }
     const replacement = row.replacement;
     if (replacement !== null) {
-      const own = draftReasonOf(replacement.reason);
       replacements.push({
         replacedSku: row.sku,
-        ...(replacement.replacedQuantity === null || replacement.replacedQuantity < 1
+        ...(replacement.replacedQuantity === null
           ? {}
           : { replacedQuantity: replacement.replacedQuantity }),
         ...(replacement.replacementSku.trim() === ''
@@ -75,10 +75,12 @@ export function draftPayloadOf(
           : { replacementQuantity: replacement.replacementQuantity }),
         replacementSaleUnit: replacement.replacementUnit,
         ...(replacement.originalKept ? { originalKept: true } : {}),
-        ...(own === undefined ? {} : { reason: own }),
+        pricing: replacement.pricing,
+        ...(reason === undefined ? {} : { reason }),
       });
     }
   }
+  const pricing = globalPricingOf(state.rows);
   const extras = state.extras.map((extra) => {
     const own = draftReasonOf(extra.reason);
     return {
@@ -92,7 +94,7 @@ export function draftPayloadOf(
     ...(corrections.length === 0 ? {} : { corrections }),
     ...(replacements.length === 0 ? {} : { replacements }),
     ...(extras.length === 0 ? {} : { extras }),
-    ...(state.pricing === null ? {} : { replacementPricing: state.pricing }),
+    ...(pricing === null ? {} : { replacementPricing: pricing }),
     ...(state.reasonCode === null ? {} : { reasonCode: state.reasonCode }),
     ...(state.reason === '' ? {} : { reason: state.reason }),
     ...(takenOver.length === 0 ? {} : { takenOver: [...takenOver] }),
@@ -130,24 +132,21 @@ export function inputOfDraft(
   const rows = articles.map((article): ReviewRowInput => {
     const correction = payload.corrections?.find((line) => line.sku === article.sku);
     const replacement = payload.replacements?.find((line) => line.replacedSku === article.sku);
-    const corrected = correction?.delivered ?? article.handedOver;
-    const replaced = replacement?.replacedQuantity ?? null;
-    // Laissé au client, la ligne garde son livré ; un brouillon d'avant ce choix est repris.
-    const originalKept = replacement?.originalKept ?? false;
     return {
       sku: article.sku,
-      delivered: Math.max(corrected - (originalKept ? 0 : (replaced ?? 0)), 0),
-      reason: ownReasonOfDraft(correction?.reason),
+      delivered: correction?.delivered ?? article.handedOver,
+      // Un seul motif propre par ligne : celui du livré, sinon celui du remplacement.
+      reason: ownReasonOfDraft(correction?.reason ?? replacement?.reason),
       replacement:
         replacement === undefined
           ? null
           : {
-              replacedQuantity: replaced,
-              originalKept,
+              replacedQuantity: replacement.replacedQuantity ?? null,
+              originalKept: replacement.originalKept ?? false,
               replacementSku: replacement.replacementSku ?? '',
               replacementUnit: replacement.replacementSaleUnit ?? 'piece',
               replacementQuantity: replacement.replacementQuantity ?? null,
-              reason: ownReasonOfDraft(replacement.reason),
+              pricing: replacement.pricing ?? payload.replacementPricing ?? DEFAULT_PRICING,
             },
     };
   });
@@ -162,7 +161,6 @@ export function inputOfDraft(
     state: {
       rows,
       extras,
-      pricing: payload.replacementPricing ?? null,
       reasonCode: payload.reasonCode ?? null,
       reason: payload.reason ?? '',
     },

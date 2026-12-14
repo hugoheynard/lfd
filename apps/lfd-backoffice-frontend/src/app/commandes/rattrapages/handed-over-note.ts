@@ -16,6 +16,8 @@ export interface HandedOverArticle {
 export interface HandedOverNote {
   /** Le numéro du bon remis ; `null` : aucun bon remis parmi ceux de la commande. */
   readonly noteNumber: string | null;
+  /** ISO — l'instant de la remise du bon ; absent ou `null` : pas de bon remis lu. */
+  readonly handedOverAt?: string | null | undefined;
   readonly articles: readonly HandedOverArticle[];
 }
 
@@ -51,6 +53,7 @@ export function handedOverNoteOf(
   }
   return {
     noteNumber: note?.number ?? null,
+    handedOverAt: note?.handedOverAt ?? null,
     articles: [...articles.values()].map((article) => ({
       ...article,
       handedOver: note === null ? article.ordered : (onNote.get(article.sku) ?? 0),

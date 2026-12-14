@@ -1,0 +1,41 @@
+// La barre reste en haut de la colonne de saisie pendant qu'on défile.
+:host {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm) var(--fold-space-md);
+  padding-block: var(--fold-space-lg) var(--fold-space-md);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+  background: var(--fold-color-surface-card);
+}
+
+.drs-search {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.drs-option {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+  width: 100%;
+}
+
+.drs-match {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.drs-info {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.drs-info--add {
+  color: var(--fold-color-primary-text);
+  font-weight: var(--fold-weight-semibold);
+}
