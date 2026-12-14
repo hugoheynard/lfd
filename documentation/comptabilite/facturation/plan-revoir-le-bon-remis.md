@@ -217,6 +217,10 @@ les bons et la facture en disent, le brouillon partagé, la trace et la cloche.
 
 #### Lot A — le réglage « Validation à quatre yeux »
 
+> ✅ **Bâti le 2026-12-14** (`91abba642`, `d7305f3e5`), sur `dev`. Décrit au
+> présent dans [`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md)
+> (« La validation à deux »).
+
 **2.1 Le réglage.** Une table sœur de `order_pointage_hold` (celle-ci porte un
 CHECK `id = 'pointage'` : y ajouter une colonne mêlerait deux réglages),
 `adjustment_four_eyes` à une ligne, `enabled boolean NOT NULL`, `changed_at`,

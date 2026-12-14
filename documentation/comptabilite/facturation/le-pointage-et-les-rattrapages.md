@@ -667,9 +667,26 @@ prend `supplementOf`, côté staff seulement.
 
 ### La validation à deux
 
-Les quatre rattrapages d'argent ne se font pas seuls. Une personne **propose**
-(elle voit l'aperçu, elle choisit le motif), une **autre** valide. Rien n'a
-lieu avant la validation.
+Les quatre rattrapages d'argent ne se font pas seuls **tant que le réglage
+« Validation à quatre yeux » est allumé**. Une personne **propose** (elle voit
+l'aperçu, elle choisit le motif), une **autre** valide. Rien n'a lieu avant la
+validation.
+
+**Le réglage** (Comptabilité › Pointage, à côté de « Le pointage retient la
+facture », décidé par Hugo le 2026-12-14) :
+
+- **allumé** — le comportement ci-dessous. La migration l'a posé allumé en
+  production ; une ligne absente se lit allumée ;
+- **éteint** — le bouton du geste dit « Appliquer » : la proposition s'écrit
+  puis se valide aussitôt, par son auteur, avec le seul droit du geste. La
+  trace le marque (« validation à quatre yeux éteinte »), la cloche « proposition
+  neuve » ne sonne pas. Le bon corrigé perd son pointage comme après toute
+  validation, et son auteur peut le repointer ; les quatre gestes suivent le
+  réglage, « Constater l'annulation » comprise ;
+- **jamais éteint avec le pointage** : éteindre l'un est refusé tant que
+  l'autre l'est, sans quoi une correction partirait en facture sans être
+  relue ;
+- les propositions en attente quand on l'éteint restent en attente.
 
 ```mermaid
 stateDiagram-v2
@@ -755,7 +772,7 @@ Aucune migration n'accorde de droit : tout s'accorde à l'écran des rôles
 | `b2b_accounting_adjustments:write`               | enregistrer le retrait, constater l'arrêt, pointer et dépointer, proposer, retirer sa proposition |
 | `b2b_accounting_adjustments_approval:write`      | valider et refuser les propositions des autres, la cloche des propositions neuves                 |
 | `b2b_accounting_adjustments_self_approval:write` | valider sa propre proposition (avec le droit de validation)                                       |
-| `b2b_accounting:write`                           | l'interrupteur du réglage, « Émettre la facture de cette clôture »                                |
+| `b2b_accounting:write`                           | les interrupteurs du pointage et des quatre yeux, « Émettre la facture de cette clôture »         |
 | `b2b_orders:read`                                | lire les articles et le bon remis d'une commande : « Corriger le livré », « Un article remplacé » |
 
 Sans `b2b_accounting_adjustments:read`, la page est invisible, sans erreur.
