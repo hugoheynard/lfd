@@ -250,14 +250,18 @@ jobs:
         uses: ./.github/actions/paquets-construits
       - name: Typecheck
         run: pnpm --filter lfd-api exec tsc --noEmit
+        # Le tas par défaut de Node (≈ 4 Go) ne suffit plus à tsc sur l'API :
+        # il plantait ici en « heap out of memory » (2026-12-14).
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
       # Les SPECS, que le typecheck ci-dessus ignore (`tsconfig.json` exclut
       # `test/` et `**/*.spec.ts`) et que Jest transpile sans vérifier. Sans
       # cette porte, un double de test survit à la disparition de la méthode
       # qu'il simule : le test reste vert, et ce qu'il prouve a disparu. Deux
       # cas réels le jour où elle a été posée — `setChannels({b1, b2})` et
       # `setTva("tva_5", null)`, deux signatures mortes, deux tests verts.
-      # Le script porte ses 6 Go de tas : tsc sur les specs dépasse le défaut de
-      # Node (≈ 4 Go) depuis le 2026-11-02, et plantait ici en « heap out of memory ».
+      # Le script porte ses 10 Go de tas : tsc sur les specs dépasse le défaut de
+      # Node (≈ 4 Go), puis 6 Go, et plantait ici en « heap out of memory ».
       - name: "Typecheck des specs"
         run: pnpm --filter lfd-api typecheck:tests
 
