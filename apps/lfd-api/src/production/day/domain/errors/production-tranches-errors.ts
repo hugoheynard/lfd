@@ -41,7 +41,7 @@ export class UnknownTrancheModeError extends DomainError {
   constructor(raw: string) {
     super(
       "production.tranches.unknown_mode",
-      `Le mode de tranches « ${raw} » n'existe pas : choisissez « Fixes » ou « Calculées ».`,
+      `Le mode de tranches « ${raw} » n'existe pas : choisissez « Fixes », « Calculées » ou « Vagues ».`,
     );
   }
 }
@@ -52,6 +52,68 @@ export class EmptyFixedTranchesError extends DomainError {
     super(
       "production.tranches.empty_fixed",
       "Les tranches fixes demandent au moins une heure : ajoutez-en une, ou choisissez « Calculées ».",
+    );
+  }
+}
+
+/** Une vague sans nom, ou au nom trop long pour une en-tête d'atelier. */
+export class InvalidWaveLabelError extends DomainError {
+  constructor(label: string, max: number) {
+    super(
+      "production.waves.invalid_label",
+      label === ""
+        ? "Une vague n'a pas de nom : nommez-la (par exemple « Matin »), ou retirez la ligne."
+        : `Le nom de vague « ${label} » dépasse ${max} caractères : raccourcissez-le, puis enregistrez.`,
+    );
+  }
+}
+
+/** Le même nom pour deux vagues. */
+export class DuplicateWaveLabelError extends DomainError {
+  constructor(label: string) {
+    super(
+      "production.waves.duplicate_label",
+      `Deux vagues s'appellent « ${label} » : renommez l'une des deux, puis enregistrez.`,
+    );
+  }
+}
+
+/** L'heure de début d'une vague qui n'est pas `HH:mm`. */
+export class InvalidWaveStartError extends DomainError {
+  constructor(label: string, raw: string) {
+    super(
+      "production.waves.invalid_start",
+      `La vague « ${label} » commence à « ${raw} », qui n'est pas une heure : saisissez-la au format HH:mm, entre 00:00 et 23:59.`,
+    );
+  }
+}
+
+/** Deux vagues qui commencent à la même heure. */
+export class DuplicateWaveStartError extends DomainError {
+  constructor(time: string) {
+    super(
+      "production.waves.duplicate_start",
+      `Deux vagues commencent à ${time} : changez l'heure de l'une des deux, puis enregistrez.`,
+    );
+  }
+}
+
+/** Plus de vagues que la borne. */
+export class TooManyWavesError extends DomainError {
+  constructor(count: number, max: number) {
+    super(
+      "production.waves.too_many",
+      `${count} vagues sont saisies, au plus ${max} sont admises : retirez-en ${count - max} avant d'enregistrer.`,
+    );
+  }
+}
+
+/** Le mode vagues sans aucune vague. */
+export class EmptyWavesError extends DomainError {
+  constructor() {
+    super(
+      "production.waves.empty",
+      "Le mode « Vagues » demande au moins une vague : ajoutez-en une (un nom et une heure de début), ou choisissez un autre mode.",
     );
   }
 }

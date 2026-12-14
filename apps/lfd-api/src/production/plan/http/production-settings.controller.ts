@@ -54,7 +54,8 @@ export class ProductionSettingsController {
 
   /**
    * Pose les tranches de production (plan `fournil/le-previsionnel.md`,
-   * T1). 400 sur une heure mal formée, un doublon ou plus de huit heures.
+   * T1) et les vagues. 400 sur une heure mal formée, un doublon, plus de huit
+   * heures ou vagues, une vague sans nom, le mode vagues sans vague.
    */
   @Put("tranches")
   @Idempotent(
@@ -66,7 +67,7 @@ export class ProductionSettingsController {
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<SetProductionTranchesCommand, void>(
-      new SetProductionTranchesCommand(body.mode, body.fixedTranches, staffUserId),
+      new SetProductionTranchesCommand(body.mode, body.fixedTranches, staffUserId, body.waves),
     );
   }
 

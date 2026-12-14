@@ -18,7 +18,7 @@ const DUE = {
     },
   ],
 };
-const POSED = ProductionTrancheSettings.set("fixed", ["05:00", "07:00"]);
+const POSED = ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []);
 
 const Reading = DossierDeadlinesReading;
 

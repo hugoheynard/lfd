@@ -132,7 +132,7 @@ function bareReading(
   problems: InMemoryProblems = new InMemoryProblems(),
 ): ProductionWorksheetReading {
   const settings = new InMemoryTrancheSettings(
-    ProductionTrancheSettings.set("fixed", ["05:00", "07:00"]),
+    ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []),
   );
   return new ProductionWorksheetReading(
     new Days(closedDay()),
@@ -363,7 +363,7 @@ const RESUPPLY: PlacedResupply = {
 
 function resupplyReadingOf(day: ProductionDay): ProductionWorksheetReading {
   const settings = new InMemoryTrancheSettings(
-    ProductionTrancheSettings.set("fixed", ["04:15", "09:30"]),
+    ProductionTrancheSettings.set("fixed", ["04:15", "09:30"], []),
   );
   return new ProductionWorksheetReading(
     new Days(day),

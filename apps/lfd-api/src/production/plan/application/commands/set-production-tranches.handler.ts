@@ -17,7 +17,8 @@ import { SetProductionTranchesCommand } from "./set-production-tranches.command.
  * son fait partent ensemble — un journal en panne annule le réglage.
  *
  * Reposer l'état en vigueur n'écrit rien et ne journalise rien : l'auteur figé
- * reste celui qui l'a vraiment posé.
+ * reste celui qui l'a vraiment posé. Sans `waves`, les vagues en vigueur sont
+ * reprises — l'agrégat ne juge alors qu'une fois l'état remplacé relu.
  */
 @CommandHandler(SetProductionTranchesCommand)
 export class SetProductionTranchesHandler implements ICommandHandler<
@@ -34,9 +35,12 @@ export class SetProductionTranchesHandler implements ICommandHandler<
   ) {}
 
   async execute(command: SetProductionTranchesCommand): Promise<void> {
-    const next = ProductionTrancheSettings.set(command.mode, command.fixedTranches);
+    const { mode, fixedTranches, waves } = command;
+    const judged =
+      waves === undefined ? null : ProductionTrancheSettings.set(mode, fixedTranches, waves);
     await this.uow.run(async () => {
       const previous = (await this.reader.current()) ?? ProductionTrancheSettings.defaults();
+      const next = judged ?? ProductionTrancheSettings.set(mode, fixedTranches, previous.waves);
       if (previous.equals(next)) {
         return;
       }

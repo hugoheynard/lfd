@@ -66,7 +66,7 @@ describe("SetProductionTranchesHandler", () => {
 
   it("reposer l'état en vigueur n'écrit ni ne journalise rien", async () => {
     const { handler, settings, events } = subject(
-      ProductionTrancheSettings.set("fixed", ["05:00", "07:00"]),
+      ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []),
     );
 
     await handler.execute(new SetProductionTranchesCommand("fixed", ["07:00", "05:00"], "staff-1"));
@@ -83,6 +83,70 @@ describe("SetProductionTranchesHandler", () => {
     ).rejects.toThrow(DuplicateTrancheError);
     expect(settings.writes).toEqual([]);
     expect(events.traced).toEqual([]);
+    expect(authors.asked).toEqual([]);
+  });
+
+  it("pose les vagues triées et journalise leur avant et après", async () => {
+    const { handler, settings, events } = subject();
+
+    await handler.execute(
+      new SetProductionTranchesCommand("waves", [], "staff-1", [
+        { label: "Après-midi", startsAt: "12:00" },
+        { label: "Matin", startsAt: "05:00" },
+      ]),
+    );
+
+    expect(settings.posed?.mode).toBe("waves");
+    expect(settings.posed?.waves).toEqual([
+      { label: "Matin", startsAt: "05:00" },
+      { label: "Après-midi", startsAt: "12:00" },
+    ]);
+    expect(events.traced[0]?.journalFact()).toMatchObject({
+      payload: {
+        mode: "waves",
+        waves: [
+          { label: "Matin", startsAt: "05:00" },
+          { label: "Après-midi", startsAt: "12:00" },
+        ],
+        previous: { mode: "computed", fixedTranches: [], waves: [] },
+      },
+    });
+  });
+
+  it("sans vagues dans la commande, garde celles en vigueur", async () => {
+    const morning = { label: "Matin", startsAt: "05:00" };
+    const { handler, settings } = subject(
+      ProductionTrancheSettings.set("waves", ["07:00"], [morning]),
+    );
+
+    await handler.execute(new SetProductionTranchesCommand("fixed", ["07:00"], "staff-1"));
+
+    expect(settings.posed?.mode).toBe("fixed");
+    expect(settings.posed?.waves).toEqual([morning]);
+  });
+
+  it("sans vagues dans la commande ni en vigueur, refuse le mode vagues sans rien écrire", async () => {
+    const { handler, settings, events } = subject();
+
+    await expect(
+      handler.execute(new SetProductionTranchesCommand("waves", [], "staff-1")),
+    ).rejects.toMatchObject({ code: "production.waves.empty" });
+    expect(settings.writes).toEqual([]);
+    expect(events.traced).toEqual([]);
+  });
+
+  it("refuse deux vagues à la même heure avant toute lecture", async () => {
+    const { handler, settings, authors } = subject();
+
+    await expect(
+      handler.execute(
+        new SetProductionTranchesCommand("waves", [], "staff-1", [
+          { label: "Matin", startsAt: "05:00" },
+          { label: "Aube", startsAt: "05:00" },
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: "production.waves.duplicate_start" });
+    expect(settings.writes).toEqual([]);
     expect(authors.asked).toEqual([]);
   });
 });

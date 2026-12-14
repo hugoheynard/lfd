@@ -55,7 +55,11 @@ export class GetProductionSettingsHandler implements IQueryHandler<
       automaticClose:
         close === null ? null : { daysBefore: close.daysBefore, time: close.time.value },
       closedDays,
-      tranches: { mode: posed.mode, fixedTranches: [...posed.fixedTranches] },
+      tranches: {
+        mode: posed.mode,
+        fixedTranches: [...posed.fixedTranches],
+        waves: posed.waves.map((wave) => ({ ...wave })),
+      },
       display: displayView(display ?? ProductionDisplaySettings.defaults()),
       dossierCopies: { ...(copies ?? DossierCopySettings.defaults()).copies },
     };

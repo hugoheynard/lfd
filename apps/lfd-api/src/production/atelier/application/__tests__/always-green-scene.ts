@@ -61,7 +61,7 @@ export function alwaysGreenScene(
 ) {
   const scene = problemScene();
   const steps = new InMemoryLineSteps();
-  const tranches = new InMemoryTrancheSettings(ProductionTrancheSettings.set("computed", []));
+  const tranches = new InMemoryTrancheSettings(ProductionTrancheSettings.set("computed", [], []));
   const settings = new InMemoryTrackingSettings(
     ProductionTrackingSettings.of({ level: "always_green", marginMinutes: SCENE_MARGIN }),
   );

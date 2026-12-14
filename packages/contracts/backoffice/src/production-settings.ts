@@ -158,31 +158,56 @@ export type ProductionTrackingPayload = z.infer<typeof productionTrackingPayload
 /**
  * **Les tranches de production** (Hugo, 2026-10-28) : `fixed` — les heures
  * réglées ici, où chaque besoin tombe dans la dernière tranche au plus tard à
- * son heure ; `computed` — les heures des besoins eux-mêmes.
+ * son heure ; `computed` — les heures des besoins eux-mêmes ; `waves` — des
+ * tranches NOMMÉES (« Matin »), rangées comme les fixes sur leurs heures de
+ * début (`documentation/fournil/plan-tranches-nommees.md`, décidé par Hugo le
+ * 2026-12-14).
  */
-export const PRODUCTION_TRANCHE_MODES = ["fixed", "computed"] as const;
+export const PRODUCTION_TRANCHE_MODES = ["fixed", "computed", "waves"] as const;
 export type ProductionTrancheMode = (typeof PRODUCTION_TRANCHE_MODES)[number];
 
 /** Au plus huit heures fixes : au-delà, ce ne sont plus des repères d'atelier. */
 export const MAX_FIXED_TRANCHES = 8;
 
-/** Le réglage tel qu'il est servi. Sans réglage enregistré : `fixed`, aucune heure. */
+/** Au plus huit vagues, comme les heures fixes. */
+export const MAX_PRODUCTION_WAVES = 8;
+
+/** Un nom de vague tient dans une en-tête de colonne. */
+export const MAX_PRODUCTION_WAVE_LABEL_LENGTH = 30;
+
+/** Une vague : son nom, et l'heure `HH:mm` à laquelle elle commence. */
+export interface ProductionWaveView {
+  readonly label: string;
+  readonly startsAt: string;
+}
+
+/** Le réglage tel qu'il est servi. Sans réglage enregistré : `computed`, aucune heure. */
 export interface ProductionTranchesView {
   readonly mode: ProductionTrancheMode;
   /** `HH:mm`, triées, sans doublon ; vides en mode fixe = une seule tranche, la journée. */
   readonly fixedTranches: readonly string[];
+  /**
+   * Triées par heure de début, gardées hors du mode `waves`. Facultatif dans
+   * le TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly waves?: readonly ProductionWaveView[];
 }
 
+const payloadClockTime = () =>
+  z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/u, "heure attendue au format HH:mm");
+
 /**
- * `PUT /admin/production/settings/tranches` — la forme. Le tri, l'unicité et la
- * borne sont jugés par le domaine, qui nomme le refus.
+ * `PUT /admin/production/settings/tranches` — la forme. Le tri, l'unicité, la
+ * longueur d'un nom et la borne sont jugés par le domaine, qui nomme le refus.
+ * `waves` absent : les vagues en vigueur ne changent pas.
  */
 export const productionTranchesPayloadSchema = z
   .object({
     mode: z.enum(PRODUCTION_TRANCHE_MODES),
-    fixedTranches: z.array(
-      z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/u, "heure attendue au format HH:mm"),
-    ),
+    fixedTranches: z.array(payloadClockTime()),
+    waves: z
+      .array(z.object({ label: z.string(), startsAt: payloadClockTime() }).strict())
+      .optional(),
   })
   .strict();
 export type ProductionTranchesPayload = z.infer<typeof productionTranchesPayloadSchema>;

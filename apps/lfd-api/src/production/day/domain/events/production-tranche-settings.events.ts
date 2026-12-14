@@ -31,9 +31,11 @@ export class ProductionTrancheSettingsUpdatedEvent implements JournaledEvent {
       payload: {
         mode: this.next.mode,
         fixedTranches: [...this.next.fixedTranches],
+        waves: this.next.waves.map((wave) => ({ ...wave })),
         previous: {
           mode: this.previous.mode,
           fixedTranches: [...this.previous.fixedTranches],
+          waves: this.previous.waves.map((wave) => ({ ...wave })),
         },
       },
     };

@@ -136,10 +136,11 @@ du transfert. Le fournil les lit par `DueThresholdsReader`
 **Le rangement** est une règle du fournil, `rangeInTranches`
 (`day/domain/services/production-tranches.ts`) :
 
-| Mode               | Les tranches sont…                                 |
-| ------------------ | -------------------------------------------------- |
-| **fixes** (défaut) | des heures réglées une fois : 05:00, 07:00, 12:00… |
-| **calculées**      | les heures des besoins eux-mêmes                   |
+| Mode                   | Les tranches sont…                                                      |
+| ---------------------- | ----------------------------------------------------------------------- |
+| **fixes**              | des heures réglées une fois : 05:00, 07:00, 12:00…                      |
+| **calculées** (défaut) | les heures des besoins eux-mêmes                                        |
+| **vagues** (`waves`)   | des tranches nommées (« Matin ») rangées comme les fixes sur leur début |
 
 🔴 En mode fixe, un besoin va dans la **dernière tranche qui tombe au plus tard
 à son heure** : on arrondit toujours vers plus tôt. Un besoin d'avant la
@@ -149,7 +150,9 @@ tranche, la journée, et l'écran mène au réglage.
 
 `GET admin/production/batch/:date/due-thresholds` rend
 `ProductionDueThresholdsView` (`packages/contracts/backoffice/src/production-due-thresholds.ts`),
-déjà rangée, avec `trancheMode` et `fixedTranches`. Les écrans :
+déjà rangée, avec `trancheMode`, `fixedTranches` (les heures qui rangent :
+fixes, ou débuts de vague) et `trancheLabels` (le nom de chaque heure de
+début, en mode vagues seulement). Les écrans :
 `previsionnel/day-tranches-section/`, `day-tranche-wall/`,
 `due-thresholds-section/` ; la fiche d'atelier en tire ses paliers ; le
 dossier du jour, son calendrier par rayon.
@@ -168,6 +171,17 @@ enregistrement en porte une. Table `production_tranche_settings`, une ligne
 `house`, ligne absente = calculé ; `PUT admin/production/settings/tranches`
 sous `production_settings` ; agrégat `ProductionTrancheSettings`. Les mêmes
 heures tous les jours.
+
+**Les vagues** (décidé par Hugo le 2026-12-14,
+[`plan-tranches-nommees.md`](plan-tranches-nommees.md)) : une vague a un nom
+(1 à 30 caractères) et une heure de début ; noms et heures uniques, 8 au
+plus, triées par heure ; le mode vagues en demande au moins une. Colonne
+`waves` (JSONB) de la même ligne, gardée hors de son mode comme les heures
+fixes. Le `PUT` sans `waves` garde celles en vigueur. Toute lecture qui range
+(prévisionnel, fiche d'atelier, dossier du jour) passe par
+`ProductionTrancheSettings.rangingMode()` / `rangingTimes()` : en vagues, le
+rangement fixe sur les heures de début, sans règle neuve. Les écrans qui
+affichent les noms viennent avec le lot S2.
 
 ## Reste à faire
 

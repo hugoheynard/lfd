@@ -1,4 +1,4 @@
-# Plan — les services : des tranches nommées (« Matin », « Après-midi »)
+# Plan — les vagues : des tranches nommées (« Matin », « Après-midi »)
 
 > 📐 **Doc-first**, écrit le 2026-12-14. Rien n'est bâti.
 > Demande de la production, relayée par Hugo le 2026-12-14 : « tableau de prod
@@ -13,20 +13,19 @@ les heures des besoins eux-mêmes (calculées), soit des heures réglées une fo
 (fixes : 05:00, 07:00, 12:00). L'atelier lit des heures.
 
 Le troisième mode donne un **nom** à chaque tranche : « Matin », « Après-midi ».
-On l'appelle **services** (nom proposé, à confirmer par Hugo) — le service du
-matin, celui de l'après-midi, comme on le dit au comptoir. Un service a un
-nom et une **heure de début**. L'atelier ne lit plus que les noms.
+On l'appelle **les vagues** (décidé par Hugo le 2026-12-14) — la vague du
+matin, celle de l'après-midi. Une vague a un nom et une **heure de début**. L'atelier ne lit plus que les noms.
 
 ```mermaid
 flowchart LR
   B["Besoins du jour<br/>prêt avant 08:30, 11:00, 15:00"] --> R{"Mode des tranches"}
   R -->|calculées| H1["08:30 · 11:00 · 15:00"]
   R -->|fixes| H2["07:00 · 12:00"]
-  R -->|services| S["Matin · Après-midi"]
+  R -->|vagues| S["Matin · Après-midi"]
 ```
 
 L'heure ne disparaît pas : elle reste ce qui range un besoin et ce qui dit
-qu'un service est en retard. Elle disparaît **de l'écran**.
+qu'une vague est en retard. Elle disparaît **de l'écran**.
 
 ## 2. Ce qui existe (lu le 2026-12-14)
 
@@ -57,31 +56,31 @@ qu'un service est en retard. Elle disparaît **de l'écran**.
 
 ## 3. Décisions proposées
 
-| #   | Question                 | Proposition                                                                                                                                                                                                                  |
-| --- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| N1  | Le nom du mode           | **Services** (valeur écrite `services`). Alternatives : « moments », « vagues ». À trancher par Hugo.                                                                                                                        |
-| N2  | Ce qu'est un service     | Un nom (1 à 30 caractères) et une heure de début `HH:mm`. Au plus 8, comme les heures fixes. Noms uniques, heures uniques.                                                                                                   |
-| N3  | Le rangement             | **Celui du mode fixe**, sur les heures de début : un besoin va dans le dernier service qui commence au plus tard à son heure. Aucune règle neuve, `rangeInTranches` ne change pas — le mode `services` lui passe ses heures. |
-| N4  | Ce que montre l'écran    | Le nom partout où l'heure de tranche s'affichait (en-têtes de la grille, paliers de la fiche, dossier du jour). L'heure du besoin le plus pressé reste lisible au survol, pas dans la colonne.                               |
-| N5  | Le retard                | Inchangé : il se lit sur l'heure (celle du besoin, pas celle du service). Un service ne devient jamais « en retard » à son heure de début.                                                                                   |
-| N6  | Garder les heures fixes  | Oui, comme le mode calculé garde aujourd'hui les heures fixes : passer d'un mode à l'autre ne perd rien de ce qui a été saisi.                                                                                               |
-| N7  | Les mêmes tous les jours | Oui, comme les heures fixes. Des services par jour de semaine se feraient plus tard, sur le même agrégat.                                                                                                                    |
+| #   | Question                 | Proposition                                                                                                                                                                                                              |
+| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| N1  | Le nom du mode           | **Vagues** (décidé par Hugo le 2026-12-14) ; valeur écrite `waves`, nom de code `wave`.                                                                                                                                  |
+| N2  | Ce qu'est une vague      | Un nom (1 à 30 caractères) et une heure de début `HH:mm`. Au plus 8, comme les heures fixes. Noms uniques, heures uniques.                                                                                               |
+| N3  | Le rangement             | **Celui du mode fixe**, sur les heures de début : un besoin va dans la dernière vague qui commence au plus tard à son heure. Aucune règle neuve, `rangeInTranches` ne change pas — le mode `waves` lui passe ses heures. |
+| N4  | Ce que montre l'écran    | Le nom partout où l'heure de tranche s'affichait (en-têtes de la grille, paliers de la fiche, dossier du jour). L'heure du besoin le plus pressé reste lisible au survol, pas dans la colonne.                           |
+| N5  | Le retard                | Inchangé : il se lit sur l'heure (celle du besoin, pas celle de la vague). Une vague ne devient jamais « en retard » à son heure de début.                                                                               |
+| N6  | Garder les heures fixes  | Oui, comme le mode calculé garde aujourd'hui les heures fixes : passer d'un mode à l'autre ne perd rien de ce qui a été saisi.                                                                                           |
+| N7  | Les mêmes tous les jours | Oui, comme les heures fixes. Des vagues par jour de semaine se feraient plus tard, sur le même agrégat.                                                                                                                  |
 
 ## 4. Les lots
 
 ### S1 — le réglage (backend production)
 
-- `production_tranche_settings` : colonne `named_tranches JSONB NULL`
+- `production_tranche_settings` : colonne `waves JSONB NULL`
   (`[{ "label": "Matin", "startsAt": "05:00" }, …]`). Migration **additive** ;
   le CHECK `production_tranche_settings_mode` (`"mode" IN ('fixed',
-'computed')`) se remplace par un CHECK qui ajoute `services` — un
+'computed')`) se remplace par un CHECK qui ajoute `waves` — un
   élargissement : aucune ligne existante ne peut le violer.
-- `ProductionTrancheSettings` : `TRANCHE_MODES` gagne `services` ;
-  `set(mode, fixed, named)` refuse un service sans nom, un nom ou une heure
-  en double, plus de 8, le mode services sans aucun service. Fait de journal
+- `ProductionTrancheSettings` : `TRANCHE_MODES` gagne `waves` ;
+  `set(mode, fixed, waves)` refuse une vague sans nom, un nom ou une heure
+  en double, plus de 8, le mode vagues sans aucune vague. Fait de journal
   existant élargi (il porte l'avant/après).
 - La lecture `GetProductionDueThresholdsHandler` passe à `rangeInTranches`
-  les heures de début des services, et sert à côté `trancheLabels`
+  les heures de début des vagues, et sert à côté `trancheLabels`
   (`{ "05:00": "Matin", … }`) : un champ ajouté, le contrat ne casse pas.
 - Tests : agrégat (refus, tri par heure), handler (rangement identique au mode
   fixe sur les mêmes heures).
@@ -89,7 +88,7 @@ qu'un service est en retard. Elle disparaît **de l'écran**.
 ### S2 — les écrans
 
 - Carte « Tranches de production » : un choix à trois, Calculées / Fixes /
-  Services ; en Services, une liste de lignes nom + heure.
+  Vagues ; en Vagues, une liste de lignes nom + heure.
 - Grille du prévisionnel, fiche d'atelier, dossier du jour : l'en-tête lit
   `trancheLabels[before] ?? before`. `before_first` dit « avant Matin ».
 - Pas de changement aux niveaux de suivi ni au colisage : ils lisent les

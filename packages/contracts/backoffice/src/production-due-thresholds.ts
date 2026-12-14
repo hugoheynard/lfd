@@ -69,11 +69,19 @@ export const productionDueThresholdsViewSchema = z.object({
   deliveryMarginMinutes: z.number().int().nonnegative().nullable(),
   pickupMarginMinutes: z.number().int().nonnegative().nullable(),
   /**
-   * Le mode des tranches (plan `fournil/le-previsionnel.md`) et,
-   * en mode fixe, les heures réglées. Les `lines` sont DÉJÀ rangées selon lui.
+   * Le mode des tranches (plan `fournil/le-previsionnel.md`) et les heures qui
+   * rangent : en mode fixe les heures réglées, en mode vagues leurs heures de
+   * début, vides en mode calculé. Les `lines` sont DÉJÀ rangées selon lui.
    */
-  trancheMode: z.enum(["fixed", "computed"]),
+  trancheMode: z.enum(["fixed", "computed", "waves"]),
   fixedTranches: z.array(z.string()),
+  /**
+   * Le nom de chaque tranche, par heure de début `HH:mm` (« 05:00 » →
+   * « Matin ») : rempli en mode vagues seulement, vide sinon. L'écran lit
+   * `trancheLabels[before] ?? before` (`fournil/plan-tranches-nommees.md`).
+   * Facultatif dans le schéma pour les fixtures ; le serveur l'émet toujours.
+   */
+  trancheLabels: z.record(z.string(), z.string()).optional(),
   /** Triées par SKU : un ordre stable. L'ordre d'affichage appartient à l'écran. */
   lines: z.array(productionDueThresholdLineSchema),
 });

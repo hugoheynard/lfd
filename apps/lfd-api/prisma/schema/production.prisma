@@ -852,10 +852,13 @@ model ProductionQualitySettings {
 model ProductionTrancheSettings {
   /// Toujours `house` : il n'y a qu'un réglage.
   key              String   @id
-  /// `fixed` | `computed` (CHECK en base).
+  /// `fixed` | `computed` | `waves` (CHECK en base).
   mode             String
   /// `HH:mm`, triées, sans doublon — gardées en mode calculé pour le retour au fixe.
   fixedTranches    String[] @map("fixed_tranches")
+  /// Les vagues `[{ label, startsAt }]`, triées par heure — gardées hors du mode
+  /// `waves` pour y revenir. `null` : aucune vague saisie.
+  waves            Json?
   updatedAt        DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
   updatedByStaffId String   @map("updated_by_staff_id")

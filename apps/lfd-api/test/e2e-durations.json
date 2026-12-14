@@ -677,6 +677,7 @@
   "test/production-tracking-levels.e2e-spec.ts": 12000,
   "test/production-tranches.e2e-spec.ts": 4498,
   "test/production-unsold-shelving.e2e-spec.ts": 9082,
+  "test/production-waves.e2e-spec.ts": 4000,
   "test/production-weight.e2e-spec.ts": 9374,
   "test/production-worksheet-contents.e2e-spec.ts": 5316,
   "test/production-worksheet.e2e-spec.ts": 12751,

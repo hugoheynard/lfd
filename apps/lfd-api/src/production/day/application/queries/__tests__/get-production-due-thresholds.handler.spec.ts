@@ -44,7 +44,7 @@ function handlerOf(commerce: Commerce, posed: ProductionTrancheSettings | null) 
   );
 }
 
-const COMPUTED = ProductionTrancheSettings.set("computed", ["05:00"]);
+const COMPUTED = ProductionTrancheSettings.set("computed", ["05:00"], []);
 
 describe("GetProductionDueThresholdsHandler", () => {
   it("en mode calculé, demande au commerce la journée nommée et rend ses seuils tels quels", async () => {
@@ -61,6 +61,7 @@ describe("GetProductionDueThresholdsHandler", () => {
       pickupMarginMinutes: null,
       trancheMode: "computed",
       fixedTranches: [],
+      trancheLabels: {},
       lines: DUE.items,
     });
   });
@@ -68,7 +69,7 @@ describe("GetProductionDueThresholdsHandler", () => {
   it("en mode fixe, range les besoins dans les heures réglées et les nomme", async () => {
     const view = await handlerOf(
       new Commerce(DUE),
-      ProductionTrancheSettings.set("fixed", ["05:00", "07:00"]),
+      ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []),
     ).execute(new GetProductionDueThresholdsQuery("2030-01-15"));
 
     expect(view.trancheMode).toBe("fixed");
@@ -77,6 +78,30 @@ describe("GetProductionDueThresholdsHandler", () => {
       { kind: "deadline", before: "05:00", quantity: 10, cumulative: 10 },
       { kind: "undated", before: null, quantity: 5, cumulative: 15 },
     ]);
+  });
+
+  it("en mode vagues, range comme le mode fixe sur les heures de début et sert leurs noms", async () => {
+    const waves = await handlerOf(
+      new Commerce(DUE),
+      ProductionTrancheSettings.set(
+        "waves",
+        ["09:00"],
+        [
+          { label: "Midi", startsAt: "07:00" },
+          { label: "Matin", startsAt: "05:00" },
+        ],
+      ),
+    ).execute(new GetProductionDueThresholdsQuery("2030-01-15"));
+    const fixed = await handlerOf(
+      new Commerce(DUE),
+      ProductionTrancheSettings.set("fixed", ["05:00", "07:00"], []),
+    ).execute(new GetProductionDueThresholdsQuery("2030-01-15"));
+
+    expect(waves.trancheMode).toBe("waves");
+    expect(waves.fixedTranches).toEqual(["05:00", "07:00"]);
+    expect(waves.trancheLabels).toEqual({ "05:00": "Matin", "07:00": "Midi" });
+    expect(waves.lines).toEqual(fixed.lines);
+    expect(fixed.trancheLabels).toEqual({});
   });
 
   it("sans réglage : les heures des besoins (mode calculé)", async () => {

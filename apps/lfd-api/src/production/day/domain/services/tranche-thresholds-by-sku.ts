@@ -8,8 +8,8 @@ import {
 
 /**
  * **Les seuils de chaque SKU, rangés par le réglage des tranches** — une
- * fonction pure. Sans réglage posé, les réglages par défaut ; les tranches
- * fixes ne comptent qu'en mode `fixed`.
+ * fonction pure. Sans réglage posé, les réglages par défaut ; les heures qui
+ * rangent sont celles du mode en vigueur (fixes, ou débuts de vague).
  *
  * La fiche d'atelier en fait ses paliers, le dossier du jour son calendrier :
  * chacun lit les besoins au commerce et le réglage par son port, puis appelle
@@ -20,9 +20,8 @@ export function trancheThresholdsBySku(
   posed: ProductionTrancheSettings | null,
 ): ReadonlyMap<string, readonly TrancheThreshold[]> {
   const settings = posed ?? ProductionTrancheSettings.defaults();
-  const fixedTranches = settings.mode === "fixed" ? settings.fixedTranches : [];
   return new Map(
-    rangeInTranches(due, settings.mode, fixedTranches).map(
+    rangeInTranches(due, settings.rangingMode(), settings.rangingTimes()).map(
       (line) => [line.sku, line.thresholds] as const,
     ),
   );

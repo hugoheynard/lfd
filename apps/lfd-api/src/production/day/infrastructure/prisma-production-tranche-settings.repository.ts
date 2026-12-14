@@ -23,6 +23,7 @@ export class PrismaProductionTrancheSettingsRepository extends ProductionTranche
     const row = {
       mode: settings.mode,
       fixedTranches: [...settings.fixedTranches],
+      waves: settings.waves.map((wave) => ({ label: wave.label, startsAt: wave.startsAt })),
       updatedAt: at,
       updatedByStaffId: author.staffUserId,
       updatedByName: author.name,

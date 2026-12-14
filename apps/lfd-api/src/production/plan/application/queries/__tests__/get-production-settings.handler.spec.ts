@@ -41,7 +41,7 @@ describe("GetProductionSettingsHandler", () => {
     expect(await handler.execute()).toEqual({
       automaticClose: null,
       closedDays: [],
-      tranches: { mode: "computed", fixedTranches: [] },
+      tranches: { mode: "computed", fixedTranches: [], waves: [] },
       display: {
         showSubcategories: false,
         grouping: "shelf",
@@ -76,7 +76,7 @@ describe("GetProductionSettingsHandler", () => {
     expect(await handler.execute()).toEqual({
       automaticClose: { daysBefore: 1, time: "23:15" },
       closedDays: [TODAY, addDays(TODAY, 5)],
-      tranches: { mode: "computed", fixedTranches: [] },
+      tranches: { mode: "computed", fixedTranches: [], waves: [] },
       display: {
         showSubcategories: false,
         grouping: "shelf",
@@ -135,11 +135,33 @@ describe("GetProductionSettingsHandler", () => {
   /** Plan des tranches, T1 : la page lit aussi les tranches posées. */
   it("rend les tranches posées", async () => {
     const { handler, tranches } = subject();
-    tranches.posed = ProductionTrancheSettings.set("computed", ["07:00", "05:00"]);
+    tranches.posed = ProductionTrancheSettings.set("computed", ["07:00", "05:00"], []);
 
     expect((await handler.execute()).tranches).toEqual({
       mode: "computed",
       fixedTranches: ["05:00", "07:00"],
+      waves: [],
+    });
+  });
+
+  it("rend les vagues posées, triées par heure de début", async () => {
+    const { handler, tranches } = subject();
+    tranches.posed = ProductionTrancheSettings.set(
+      "waves",
+      [],
+      [
+        { label: "Après-midi", startsAt: "12:00" },
+        { label: "Matin", startsAt: "05:00" },
+      ],
+    );
+
+    expect((await handler.execute()).tranches).toEqual({
+      mode: "waves",
+      fixedTranches: [],
+      waves: [
+        { label: "Matin", startsAt: "05:00" },
+        { label: "Après-midi", startsAt: "12:00" },
+      ],
     });
   });
 });

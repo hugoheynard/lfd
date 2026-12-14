@@ -36,6 +36,9 @@ const closeSettings = () =>
     alertAt: clockTime().nullable(),
   });
 
+/** Une vague de production : un nom et son heure de début. */
+const wave = () => payload({ label: z.string().min(1), startsAt: clockTime() });
+
 /** Le rangement du fournil : par rayon de boutique ou par poste. */
 const grouping = () => z.enum(PRODUCTION_GROUPINGS);
 
@@ -110,11 +113,14 @@ export const PRODUCTION_SETTINGS_FACTS = {
    */
   "production_tranche_settings.updated": fact(
     payload({
-      mode: z.enum(["fixed", "computed"]),
+      mode: z.enum(["fixed", "computed", "waves"]),
       fixedTranches: z.array(clockTime()),
+      // Absent des faits écrits avant les vagues.
+      waves: z.array(wave()).optional(),
       previous: payload({
-        mode: z.enum(["fixed", "computed"]),
+        mode: z.enum(["fixed", "computed", "waves"]),
         fixedTranches: z.array(clockTime()),
+        waves: z.array(wave()).optional(),
       }),
     }),
   ),

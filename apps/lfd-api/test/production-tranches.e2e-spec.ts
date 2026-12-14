@@ -100,7 +100,11 @@ async function seedDay(): Promise<void> {
 
 describe("Réglages › Production › Tranches (T1)", () => {
   it("sans réglage : mode calculé", async () => {
-    expect((await settings()).tranches).toEqual({ mode: "computed", fixedTranches: [] });
+    expect((await settings()).tranches).toEqual({
+      mode: "computed",
+      fixedTranches: [],
+      waves: [],
+    });
   });
 
   it("pose les heures triées, fige l'auteur et journalise dans la même transaction", async () => {
@@ -112,6 +116,7 @@ describe("Réglages › Production › Tranches (T1)", () => {
     expect((await settings()).tranches).toEqual({
       mode: "fixed",
       fixedTranches: ["05:00", "07:00", "12:00"],
+      waves: [],
     });
     const row = await ctx.prisma.productionTrancheSettings.findUniqueOrThrow({
       where: { key: "house" },
@@ -124,7 +129,8 @@ describe("Réglages › Production › Tranches (T1)", () => {
       {
         mode: "fixed",
         fixedTranches: ["05:00", "07:00", "12:00"],
-        previous: { mode: "computed", fixedTranches: [] },
+        waves: [],
+        previous: { mode: "computed", fixedTranches: [], waves: [] },
       },
     ]);
   });

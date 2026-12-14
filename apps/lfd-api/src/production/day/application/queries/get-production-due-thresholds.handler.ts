@@ -16,8 +16,9 @@ import { GetProductionDueThresholdsQuery } from "./get-production-due-thresholds
  * seuil des commandes sans échéance) lui appartient, lui seul connaissant
  * l'échéance d'une commande et ses marges. Le RANGEMENT en tranches est à la
  * production (plan `fournil/le-previsionnel.md`, §3) : le
- * réglage de l'atelier, fixe ou calculé, est lu ici et appliqué par
- * {@link rangeInTranches}. Il n'écrit rien.
+ * réglage de l'atelier, fixe, calculé ou en vagues, est lu ici et appliqué
+ * par {@link rangeInTranches} — les vagues sur leurs heures de début, comme
+ * des heures fixes, leurs noms servis à côté (`trancheLabels`). Il n'écrit rien.
  *
  * @throws {InvalidServiceDayError} la date n'est pas un jour ISO.
  */
@@ -38,14 +39,15 @@ export class GetProductionDueThresholdsHandler implements IQueryHandler<
       this.tranches.current(),
     ]);
     const settings = posed ?? ProductionTrancheSettings.defaults();
-    const fixedTranches = settings.mode === "fixed" ? [...settings.fixedTranches] : [];
+    const fixedTranches = [...settings.rangingTimes()];
     return {
       date: day.value,
       deliveryMarginMinutes: due.deliveryMarginMinutes,
       pickupMarginMinutes: due.pickupMarginMinutes,
       trancheMode: settings.mode,
       fixedTranches,
-      lines: rangeInTranches(due.items, settings.mode, fixedTranches).map((line) => ({
+      trancheLabels: { ...settings.trancheLabels() },
+      lines: rangeInTranches(due.items, settings.rangingMode(), fixedTranches).map((line) => ({
         ...line,
         thresholds: line.thresholds.map((threshold) => ({ ...threshold })),
       })),
