@@ -1234,7 +1234,8 @@ bloquants, vérifiés en ouvrant le code.
   pour sujet. Le contrat servi au back-office porte `orderId: string`
   (`packages/contracts/shared/src/accounting-adjustment-proposal.ts:223`).
   Rendre ces champs facultatifs casse un contrat en ligne (§ 0).
-  **Correction proposée** : l'avoir prend **sa propre proposition**, une
+  **Correction, décidée par Hugo le 2026-12-14** : l'avoir prend **sa
+  propre proposition**, une
   table voisine clé par facture (`credit_note_proposal`, une proposition
   vivante par facture). Elle reprend les **règles** de la validation à deux
   (auteur ≠ validateur sauf droit propre, `seen` rejoué, « déjà validée »,
