@@ -91,6 +91,11 @@ remplacement, et pourquoi le client a deux articles pour un.
 
 ### Le geste commercial sur une ligne
 
+> ⏸️ **Sorti de ce chantier** (décidé par Hugo le 2026-12-14) : il demande une
+> conception du moteur de prix à lui seul —
+> [`todo-geste-commercial.md`](todo-geste-commercial.md). Ce qui suit reste la
+> demande, pas une conception arrêtée. Le remplaçant **offert** attend avec lui.
+
 **Corriger le livré**, c'est dire « il n'est pas parti » : la quantité baisse.
 **Un geste commercial**, c'est dire « il est parti, on ne le facture pas, ou
 moins » : la quantité reste, et une remise s'attache à la ligne.
@@ -406,16 +411,18 @@ avant le retrait, pas une supposition.
 du geste composé.
 
 - `false` : l'exécution d'aujourd'hui (le bon perd l'article).
-- `true` : le bon remis **ne perd rien** ; le complément porte le remplaçant ;
-  `replacementPricing` prend une valeur de plus, `offered`, qui offre le
-  remplaçant par un geste commercial sur sa ligne du complément (§ 2.12,
-  voie A : raboté au mur s'il le faut) — **pas** par un réemploi de la remise `ceiling` du complément,
-  dont le libellé dirait faux. « Laissé + facturé » se distingue d'un article
-  en plus par le lien `substitution` du complément (`FrozenInvoiceOrder`), qui
-  porte alors `originalKept`. `as_ordered` n'a pas de sens ici (aucune base n'est
-  perdue) et se refuse avec sa phrase.
-- La facture imprime sous le remplaçant « En remplacement de 6 × Pain aux
-  noix, laissé au client ».
+- `true` : le bon remis **ne perd rien** ; le remplaçant entre au prix du
+  remplaçant, dans le complément `supplement` (jamais ramené par la remise
+  `ceiling` d'un remplacement repris au prix d'origine de la même revue).
+  `as_ordered` se refuse avec sa phrase (aucune base n'est perdue) ; `offered`
+  aussi, tant que le geste commercial n'existe pas
+  ([`todo-geste-commercial.md`](todo-geste-commercial.md)).
+- « Laissé » se lit dans la proposition, le résumé « À valider » et le fait
+  au journal (`keptOriginals`). Il ne s'imprime **pas** sur le papier du
+  complément : le lien d'un laissé est de sorte `supplement`, sans paires, et
+  l'y écrire demanderait une colonne neuve. Le reste à faire, s'il le faut.
+
+> ✅ **Bâti le 2026-12-14**, sans le remplaçant offert.
 
 **2.12 Le geste commercial.** Une ligne de plus dans le payload :
 
@@ -432,18 +439,42 @@ gestures: [
 ];
 ```
 
-- **Où il s'écrit** (voie A, décidée par Hugo le 2026-12-14) : le bon remis
-  prend une nouvelle version (cause : geste commercial) ; les N articles
-  concernés forment une ligne à part, au prix rejoué par `LoadedPricer` avec
-  l'étage `geste` dans sa trace (`priceTrace`), et le plancher les borne. Les
-  autres articles de la ligne gardent leur prix. Comment rejouer un étage
-  `geste` sur une ligne déjà remise, sans règle de prix posée, est à ouvrir
-  dans `LoadedPricer` avant de bâtir.
-- **L'arithmétique** : le prix unitaire est en **millicentimes**
-  (`unitPriceMillicents`). Le geste se calcule sur le HT figé de la ligne
-  (`lineTotalCents`) **avant** les remises de panier, qui s'appliquent
-  ensuite comme aujourd'hui ; un pourcentage s'arrondit au centime une fois,
-  sur les N articles. C'est l'ordre des étages qui le dit déjà.
+- **Où il s'écrit** (voie A, décidée par Hugo le 2026-12-14 ; forme arrêtée le
+  2026-12-14 après ouverture du code). Une commande ne porte qu'**une** ligne
+  par article (`order_lines` UNIQUE(order_id, sku)), et le bon remis se dérive
+  d'une décision `{sku, quantity}` qui ne sait pas porter de prix : la « ligne
+  à part » ne vit donc pas sur la commande d'origine. **Le geste est un
+  remplacement d'un article par lui-même**, par la mécanique qui existe :
+  - le bon d'origine **perd les N articles** (correction du livré, comme un
+    remplacement repris) ;
+  - le **complément** les reprend, tarifés par `SupplementPricing` au jour de
+    la passation (`priceAsOf`), avec une règle `geste` ponctuelle injectée par
+    une méthode neuve de `LoadedPricer` (`nature: "alter"`, portée produit,
+    `stacksOverMercuriale: true`) : `resolvePrice` l'applique **avant** le
+    plancher, qui la rabote ; `priceTrace` la dit. La porte `price-pipeline`
+    reste tenue : aucune fabrique de prix hors de `LoadedPricer` ;
+  - la facture et le bon du complément disent « Geste commercial : 3 ×
+    Baguette tradition offertes » ; le bon d'origine « 3 × Baguette tradition —
+    reprises au geste commercial (BL …) ».
+
+  **Le rejeu ne coûte jamais plus que le prix figé.** Le complément est tarifé
+  depuis le canonique au jour de la passation ; il peut s'écarter du prix
+  figé de la ligne (une règle amendée depuis, un tarif absent ce jour-là, une
+  porte de plancher jugée autrement, une ligne sans trace). Avant le geste, le
+  prix rejoué **sans** l'étage `geste` est comparé au prix unitaire figé de la
+  ligne d'origine : s'ils diffèrent, le geste est **refusé**, avec la phrase
+  « Le prix de cet article a changé depuis la commande (figé : 1,20 € ;
+  aujourd'hui : 1,25 €) : un geste commercial ne peut pas se calculer
+  exactement. Corrigez le livré, puis ajoutez l'article en plus au prix
+  voulu. » Pas d'approximation, pas de seconde fabrique de prix.
+
+- **L'arithmétique** : celle du moteur — le prix unitaire s'arrondit au
+  millicentime à chaque étage, le total de la ligne au centime une fois
+  (`lineTotalCents`). Les remises de panier du complément suivent la règle
+  des articles en plus (remise habituelle du client, rejouée).
+- **Ce qui le refuse aussi** : tout ce qui refuse un article en plus (un
+  complément d'un complément, un client au prix public, un article sans tarif
+  ce jour-là, un taux de TVA changé) — le geste en hérite.
 - **Refus** : plus d'articles que le livré, une remise plus grande que la
   ligne, un article sans ligne livrée, une commande offerte (tenu par le CHECK
   `orders_offered_is_free` : son total est déjà zéro),

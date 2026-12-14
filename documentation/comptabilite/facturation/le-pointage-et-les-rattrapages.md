@@ -296,6 +296,41 @@ leur sort en une phrase (« Validée : … », la note d'un refus, le message d'
 Les arrêts des tournées parties qui n'ont pas de sort (le même critère que
 « Non remis » à la livraison), paginés, avec **« Constater l'arrêt »**.
 
+#### « Revoir le bon remis » — un seul panneau pour le livré, les remplacements et les articles en plus
+
+Le menu « Rattrapage » de la fiche et la ligne du bon au pointage ouvrent un
+seul panneau, à la place des trois fenêtres d'avant (décidé par Hugo le
+2026-12-14,
+[`plan-revoir-le-bon-remis.md`](plan-revoir-le-bon-remis.md)).
+
+- **Une ligne par article du bon remis** : un − / + sur le livré (jamais
+  au-delà du commandé) et son écart ; « Remplacer » déplie dessous le
+  remplaçant, sa quantité, et **l'article d'origine repris ou laissé au
+  client** ; « Articles en plus » en bas.
+- **Le motif** : un motif commun en tête, un **motif propre** par ligne
+  altérée si besoin ; la trace et le journal gardent le motif de chaque ligne.
+- **Un seul aperçu** du facturable, avant → après, calculé par le code de la
+  facture. **L'ordre** : d'abord la correction du livré, puis les
+  remplacements mesurés sur le bon déjà corrigé.
+- **Le prix d'un remplaçant repris** : au prix d'origine ou du remplaçant ;
+  **laissé**, le bon garde l'article et le remplaçant se facture à son prix.
+  Au prix d'origine avec des articles en plus ou des laissés, la revue écrit
+  **deux** compléments : la remise de plafond ne ramène que les remplaçants
+  repris.
+- **Un bon qui porte une remise de plafond figée ne bouge plus sa base** : le
+  livré et un nouveau remplacement sont refusés, ici comme dans les anciennes
+  fenêtres ; seuls des articles en plus et des remplacements laissés
+  s'ajoutent encore.
+- **Le panneau ne se ferme que par « Fermer » ou la validation.** La saisie
+  s'enregistre au fil de l'eau (« Enregistré à 10h42 ») ; appliquer est un
+  seul geste, pour tout le bon.
+- **La reprise** : une commande qui a un brouillon d'un ancien geste (rouvert
+  par le retrait d'une proposition) ouvre le panneau pré-rempli ; la revue ne
+  clôt que les brouillons qu'elle a repris. Un brouillon ancien s'ouvre
+  encore dans son ancienne fenêtre par « Reprendre : … ».
+- Le geste commercial n'existe pas encore
+  ([`todo-geste-commercial.md`](todo-geste-commercial.md)).
+
 #### Le menu « Rattrapage » de la fiche d'une commande
 
 Dans la bande de tête de la commande (sous l'en-tête quand la fiche est en
