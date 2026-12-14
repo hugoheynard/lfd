@@ -1,0 +1,27 @@
+.sections,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--fold-space-sm);
+}
+
+.field {
+  flex: 1 1 12rem;
+}
+
+.former {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}

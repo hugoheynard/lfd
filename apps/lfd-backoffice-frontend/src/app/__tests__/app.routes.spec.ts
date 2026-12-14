@@ -249,6 +249,15 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   evenements: 'events:read',
   'evenements/:id': 'events:read',
 
+  // **Folie Shop** — l'espace de la seconde application (folie-shop/plan-catalogue.md,
+  // § 8.0) : lire ouvre chaque écran, les gestes demandent l'écriture.
+  'folie-shop/categories': 'folie_shop_catalogue:read',
+  'folie-shop/categories/:id': 'folie_shop_catalogue:read',
+  'folie-shop/tailles': 'folie_shop_catalogue:read',
+  'folie-shop/tailles/:id': 'folie_shop_catalogue:read',
+  'folie-shop/couleurs': 'folie_shop_catalogue:read',
+  'folie-shop/couleurs/:id': 'folie_shop_catalogue:read',
+
   // **Opérations datées** et **Promotions** — premier niveau depuis le
   // 2026-10-13 (Hugo), sous le mur des espaces qu'elles ont quittés :
   // préparer une opération, c'est choisir des articles et fixer des dates

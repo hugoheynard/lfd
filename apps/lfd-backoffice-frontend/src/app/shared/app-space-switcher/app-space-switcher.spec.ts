@@ -18,6 +18,7 @@ describe('AppSpaceSwitcher', () => {
       lfc: () => '/',
       finance: () => '/finance',
       analytics: () => null,
+      'folie-shop': () => null,
       media: () => null,
       ops: () => null,
       admin: () => null,

@@ -344,6 +344,15 @@ export class App {
   protected readonly canSeeMedia = computed(() => this.permissions.can('media_library:read'));
 
   /**
+   * La Folie Shop — le droit de son catalogue, celui que ses routes serveur
+   * opposent (`@AdminSurface("folie_shop_catalogue")`). Le même `computed`
+   * tient l'espace, le rail et les tuiles.
+   */
+  protected readonly canSeeFolieShop = computed(() =>
+    this.permissions.can('folie_shop_catalogue:read'),
+  );
+
+  /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
    * la tuile.
@@ -663,6 +672,7 @@ export class App {
       lfc: () => (this.canSeeLfc() ? '/' : null),
       finance: () => this.financeEntry(),
       analytics: () => (this.canSeeAnalytics() ? '/analytics' : null),
+      'folie-shop': () => (this.canSeeFolieShop() ? '/folie-shop' : null),
       media: () => (this.canSeeMedia() ? '/mediatheque' : null),
       ops: () => (this.canSeeOps() ? '/sante' : null),
       admin: () => (this.canSeeAdmin() ? '/admin' : null),

@@ -1,0 +1,153 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Grilles de tailles"
+    routerLink="/folie-shop/tailles"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la grille…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la grille">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (chart(); as current) {
+        <div class="sections">
+          @if (archived()) {
+            <fold-callout variant="info" data-archived>
+              Cette grille est archivée : elle n’est plus proposée aux nouveaux produits, et ne se
+              modifie plus. Restaurez-la pour la changer.
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title variant="title" title="Nom" />
+              <app-localized-text-fields
+                label="Nom"
+                [readOnly]="!editable()"
+                [(value)]="draftName"
+              />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!nameChanged()"
+                    [loading]="busy()"
+                    (click)="rename()"
+                    data-rename
+                  >
+                    Enregistrer le nom
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Tailles"
+                subtitle="Dans l’ordre de la boutique. Une taille retirée garde son sens pour les déclinaisons qui l’utilisent."
+              />
+              <fold-data-table
+                caption="Tailles de la grille"
+                [columns]="columns"
+                [rows]="current.sizes"
+                [rowKey]="rowKey"
+              >
+                <ng-template foldCell="actions" let-row>
+                  @if (editable()) {
+                    <div class="row-actions">
+                      <fold-button-icon
+                        icon="chevron-up"
+                        [tooltip]="'Monter ' + sizeOf(row).code"
+                        [disabled]="busy() || indexOf(sizeOf(row)) === 0"
+                        (clicked)="move(sizeOf(row), -1)"
+                      />
+                      <fold-button-icon
+                        icon="chevron-down"
+                        [tooltip]="'Descendre ' + sizeOf(row).code"
+                        [disabled]="busy() || isLast(sizeOf(row))"
+                        (clicked)="move(sizeOf(row), 1)"
+                      />
+                      <fold-button-icon
+                        [icon]="sizeOf(row).retired ? 'undo' : 'archive'"
+                        [tooltip]="
+                          (sizeOf(row).retired ? 'Restaurer ' : 'Retirer ') + sizeOf(row).code
+                        "
+                        [disabled]="busy()"
+                        (clicked)="toggleRetired(sizeOf(row))"
+                      />
+                    </div>
+                  } @else {
+                    —
+                  }
+                </ng-template>
+                <ng-template foldRowDetail let-row>
+                  <app-size-measurements-editor
+                    [code]="sizeOf(row).code"
+                    [measurements]="sizeOf(row).measurements"
+                    [readOnly]="!editable()"
+                    [saving]="busy()"
+                    (save)="saveMeasurements(sizeOf(row), $event)"
+                  />
+                </ng-template>
+              </fold-data-table>
+
+              @if (editable()) {
+                <form class="add" (submit)="$event.preventDefault(); addSize()" data-add-size>
+                  <fold-input
+                    class="field"
+                    label="Code"
+                    placeholder="XXL"
+                    required
+                    [value]="newCode()"
+                    (valueChange)="newCode.set($event)"
+                  />
+                  <fold-input
+                    class="field"
+                    label="Libellé (français)"
+                    placeholder="Très grand"
+                    optional
+                    [value]="newLabel()"
+                    (valueChange)="newLabel.set($event)"
+                  />
+                  <button
+                    foldButton
+                    type="submit"
+                    emphasis="outline"
+                    icon="plus"
+                    [disabled]="newCode().trim() === ''"
+                    [loading]="busy()"
+                  >
+                    Ajouter à la fin
+                  </button>
+                </form>
+              }
+            </div>
+          </fold-card>
+
+          @if (canManage()) {
+            <app-reference-lifecycle
+              [status]="current.status"
+              [name]="current.name.fr"
+              archiveMessage="La grille n’est plus proposée aux nouveaux produits ; les déclinaisons existantes la gardent."
+              [busy]="busy()"
+              (archive)="archive()"
+              (restore)="restore()"
+              (remove)="remove()"
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

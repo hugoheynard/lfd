@@ -34,6 +34,8 @@ describe('AppSpaceStore', () => {
       lfc: () => lfc(),
       finance: () => finance(),
       analytics: () => analytics(),
+      // Fermée ici : ces cas ne parlent pas de la Folie Shop.
+      'folie-shop': () => null,
       media: () => media(),
       ops: () => ops(),
       admin: () => admin(),

@@ -1,0 +1,100 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Gabarit"
+      subtitle="Ce qu’un produit de cette catégorie doit avoir pour être mis en ligne. Les produits déjà en ligne ne sont pas dépubliés."
+    />
+
+    <fold-fieldset legend="Axes exigés" hint="Aucun axe : un goodie, qui n’a qu’une déclinaison.">
+      <div class="choices">
+        @for (axis of axes; track axis) {
+          <fold-checkbox
+            [label]="axisLabels[axis]"
+            [disabled]="readOnly()"
+            [checked]="hasAxis(axis)"
+            (checkedChange)="setAxis(axis, $event)"
+            [attr.data-axis]="axis"
+          />
+        }
+      </div>
+    </fold-fieldset>
+
+    <fold-checkbox
+      label="Composition exigée"
+      hint="Textile : la composition (coton, polyester…) doit être déclarée."
+      [disabled]="readOnly()"
+      [checked]="draft().requiresComposition"
+      (checkedChange)="setComposition($event)"
+      data-composition
+    />
+
+    <fold-checkbox
+      label="Colis par défaut"
+      hint="Repris par chaque déclinaison qui n’en déclare pas un à elle."
+      [disabled]="readOnly()"
+      [checked]="draft().parcel !== null"
+      (checkedChange)="setParcelEnabled($event)"
+      data-parcel
+    />
+    @if (draft().parcel; as parcel) {
+      <div class="parcel">
+        <fold-number-input
+          class="field"
+          label="Longueur (mm)"
+          required
+          integer
+          [min]="1"
+          [readOnly]="readOnly()"
+          [value]="parcel.lengthMm"
+          (valueChange)="setParcel('lengthMm', $event)"
+        />
+        <fold-number-input
+          class="field"
+          label="Largeur (mm)"
+          required
+          integer
+          [min]="1"
+          [readOnly]="readOnly()"
+          [value]="parcel.widthMm"
+          (valueChange)="setParcel('widthMm', $event)"
+        />
+        <fold-number-input
+          class="field"
+          label="Hauteur (mm)"
+          required
+          integer
+          [min]="1"
+          [readOnly]="readOnly()"
+          [value]="parcel.heightMm"
+          (valueChange)="setParcel('heightMm', $event)"
+        />
+        <fold-number-input
+          class="field"
+          label="Poids (g)"
+          required
+          integer
+          [min]="1"
+          [readOnly]="readOnly()"
+          [value]="parcel.weightGrams"
+          (valueChange)="setParcel('weightGrams', $event)"
+        />
+      </div>
+    }
+
+    @if (!readOnly()) {
+      <div class="actions">
+        <button
+          foldButton
+          intent="primary"
+          [disabled]="payload() === null"
+          [loading]="saving()"
+          (click)="submit()"
+          data-template-save
+        >
+          Enregistrer le gabarit
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

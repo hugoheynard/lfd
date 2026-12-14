@@ -1,0 +1,23 @@
+.declare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  min-width: 20rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-lg);
+}
+
+// L'arbre se lit à l'indentation : un cran par niveau sous la racine.
+.name {
+  padding-inline-start: calc(var(--depth, 0) * var(--fold-space-lg));
+}

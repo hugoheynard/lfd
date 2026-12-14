@@ -1,0 +1,100 @@
+<fold-page-layout icon="grid" title="Grilles de tailles" separator>
+  <p description>
+    Les échelles de tailles des produits textiles, dans l’ordre où la boutique les affiche, et leur
+    guide des mesures.
+  </p>
+
+  @if (canWrite()) {
+    <div pageActions>
+      <fold-popover placement="bottom-end" [(open)]="declareOpen">
+        <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-declare-open>
+          Nouvelle grille
+        </button>
+        <form
+          foldPopoverPanel
+          class="declare"
+          role="dialog"
+          aria-label="Nouvelle grille de tailles"
+          (submit)="$event.preventDefault(); declare()"
+        >
+          <fold-input
+            label="Nom"
+            placeholder="T-shirt adulte"
+            required
+            [value]="draftName()"
+            (valueChange)="draftName.set($event)"
+            data-declare-name
+          />
+          <fold-input
+            label="Tailles, dans l’ordre"
+            placeholder="XS, S, M, L, XL"
+            hint="Séparées par des virgules. Les libellés et les mesures se règlent ensuite."
+            required
+            [value]="draftCodes()"
+            (valueChange)="draftCodes.set($event)"
+            data-declare-codes
+          />
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canDeclare()"
+            [loading]="declaring()"
+          >
+            Déclarer
+          </button>
+        </form>
+      </fold-popover>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      size="compact"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="showTab($event)"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des grilles…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les grilles">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (charts().length === 0) {
+            <fold-empty-state
+              [title]="tab() === 'active' ? 'Aucune grille en service' : 'Aucune grille archivée'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Déclarez une grille pour proposer des tailles aux produits textiles.'
+                  : 'Les grilles archivées se retrouvent ici.'
+              "
+            >
+              <fold-icon empty-icon name="grid" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Grilles de tailles"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns"
+                [rows]="charts()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

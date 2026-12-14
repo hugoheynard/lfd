@@ -1,0 +1,27 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--fold-space-sm);
+}
+
+.field {
+  flex: 1 1 10rem;
+}
+
+.none {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--fold-space-sm);
+}

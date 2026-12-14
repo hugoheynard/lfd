@@ -59,6 +59,12 @@ describe('la table des espaces', () => {
     expect(spaceOfUrl('/documentation/mediatheque')).toBe('lfc');
   });
 
+  it('range la Folie Shop dans son espace, sous-pages comprises', () => {
+    expect(spaceOfUrl('/folie-shop')).toBe('folie-shop');
+    expect(spaceOfUrl('/folie-shop/tailles/sc_1')).toBe('folie-shop');
+    expect(spaceOfUrl('/folie-shopping')).toBe('lfc');
+  });
+
   it('ne reconnaît qu’un segment entier', () => {
     expect(spaceOfUrl('/financement')).toBe('lfc');
     expect(spaceOfUrl('/administration')).toBe('lfc');

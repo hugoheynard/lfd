@@ -1,0 +1,68 @@
+<div class="editor">
+  @for (row of rows(); track $index; let index = $index) {
+    <div
+      class="row"
+      role="group"
+      [attr.aria-label]="'Mesure ' + (index + 1) + ' de la taille ' + code()"
+    >
+      <fold-input
+        class="field"
+        label="Mesure"
+        placeholder="Tour de poitrine"
+        required
+        [readOnly]="readOnly()"
+        [value]="row.name.fr"
+        (valueChange)="setName(index, $event)"
+      />
+      <fold-number-input
+        class="field"
+        label="Minimum (mm)"
+        required
+        integer
+        [min]="0"
+        [readOnly]="readOnly()"
+        [value]="row.minMm"
+        (valueChange)="setMin(index, $event)"
+      />
+      <fold-number-input
+        class="field"
+        label="Maximum (mm)"
+        optional
+        hint="Vide : une valeur exacte."
+        integer
+        [min]="0"
+        [readOnly]="readOnly()"
+        [value]="row.maxMm"
+        (valueChange)="setMax(index, $event)"
+      />
+      @if (!readOnly()) {
+        <fold-button-icon
+          icon="bin"
+          tone="critical"
+          [tooltip]="'Retirer la mesure ' + (index + 1)"
+          (clicked)="removeAt(index)"
+        />
+      }
+    </div>
+  } @empty {
+    <p class="none">Aucune mesure pour la taille {{ code() }}.</p>
+  }
+
+  @if (!readOnly()) {
+    <div class="actions">
+      <button foldButton emphasis="outline" icon="plus" (click)="add()" data-measure-add>
+        Ajouter une mesure
+      </button>
+      <button
+        foldButton
+        intent="primary"
+        [disabled]="payload() === null"
+        [loading]="saving()"
+        (click)="submit()"
+        data-measure-save
+      >
+        Enregistrer le guide
+      </button>
+    </div>
+  }
+</div>

@@ -1,3 +1,4 @@
+import type { FolieShopColourView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -45,7 +46,7 @@ export class AdminColoursController {
   @Get()
   list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
-  ): Promise<readonly ColourView[]> {
+  ): Promise<readonly FolieShopColourView[]> {
     return this.queries.execute<ListColoursQuery, readonly ColourView[]>(
       new ListColoursQuery(query.status),
     );
@@ -53,7 +54,7 @@ export class AdminColoursController {
 
   /** Une couleur ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<ColourView> {
+  one(@Param("id") id: string): Promise<FolieShopColourView> {
     return this.queries.execute<GetColourQuery, ColourView>(new GetColourQuery(id));
   }
 

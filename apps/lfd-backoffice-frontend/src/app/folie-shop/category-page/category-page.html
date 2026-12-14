@@ -1,0 +1,193 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Catégories"
+    routerLink="/folie-shop/categories"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la catégorie…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la catégorie">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (category(); as current) {
+        <div class="sections">
+          @if (archived()) {
+            <fold-callout variant="info" data-archived>
+              Cette catégorie est archivée : elle ne se modifie plus. Restaurez-la pour la changer ;
+              son parent doit être en service.
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title variant="title" title="Nom" />
+              <app-localized-text-fields
+                label="Nom"
+                [readOnly]="!editable()"
+                [(value)]="draftName"
+              />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!nameChanged()"
+                    [loading]="busy()"
+                    (click)="rename()"
+                    data-rename
+                  >
+                    Enregistrer le nom
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Place dans l’arbre"
+                subtitle="La boutique range les sœurs par rang, puis par nom."
+              />
+              <div class="row">
+                <fold-listbox
+                  class="field"
+                  label="Parent"
+                  placeholder="Aucun : à la racine"
+                  allowClear
+                  clearLabel="Ranger à la racine"
+                  [disabled]="!editable()"
+                  [options]="parents()"
+                  [(value)]="draftParent"
+                />
+                <fold-number-input
+                  class="field"
+                  label="Rang"
+                  required
+                  integer
+                  [min]="0"
+                  [readOnly]="!editable()"
+                  [value]="draftRank()"
+                  (valueChange)="draftRank.set($event)"
+                />
+              </div>
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!placeChanged()"
+                    [loading]="busy()"
+                    (click)="place()"
+                    data-place
+                  >
+                    Enregistrer la place
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <app-category-template-card
+            [template]="current.template"
+            [readOnly]="!editable()"
+            [saving]="busy()"
+            (save)="changeTemplate($event)"
+          />
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Adresse"
+                subtitle="La fin de l’adresse de sa page dans la boutique. Une ancienne adresse redirige vers la courante."
+              />
+              <fold-input
+                label="Adresse"
+                required
+                [readOnly]="!editable()"
+                [value]="draftSlug()"
+                (valueChange)="draftSlug.set($event)"
+                data-slug
+              />
+              @if (current.formerSlugs.length > 0) {
+                <p class="former">Anciennes adresses : {{ current.formerSlugs.join(', ') }}</p>
+              }
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!slugChanged()"
+                    [loading]="busy()"
+                    (click)="changeSlug()"
+                    data-change-slug
+                  >
+                    Enregistrer l’adresse
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Référencement"
+                subtitle="Le titre et la description que voient les moteurs de recherche. Facultatifs."
+              />
+              <app-localized-text-fields
+                label="Titre"
+                [required]="false"
+                [readOnly]="!editable()"
+                [(value)]="draftSeoTitle"
+              />
+              <app-localized-text-fields
+                label="Description"
+                [multiline]="true"
+                [required]="false"
+                [readOnly]="!editable()"
+                [(value)]="draftSeoDescription"
+              />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!seoChanged()"
+                    [loading]="busy()"
+                    (click)="setSeo()"
+                    data-seo
+                  >
+                    Enregistrer le référencement
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          @if (canManage()) {
+            <app-reference-lifecycle
+              [status]="current.status"
+              [name]="current.name.fr"
+              archiveMessage="La catégorie sort de l’arbre de la boutique. Refusé tant qu’une sous-catégorie ou un produit non archivé y est rangé."
+              [busy]="busy()"
+              (archive)="archive()"
+              (restore)="restore()"
+              (remove)="remove()"
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

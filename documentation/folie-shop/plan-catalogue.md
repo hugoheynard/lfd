@@ -629,12 +629,38 @@ par lot de SKU.
 | C6  | ✅ 2026-12-13 — Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                       | `batisseur` |
 | C7  | ✅ 2026-12-14 — `Collection` : mise en avant, ordre choisi, programmation ; `collection.published` reste à trancher en C8 (geste ou fait déduit)                                                                                                                                                                                                                | `batisseur` |
 | C8  | ✅ 2026-12-14 — `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                  | `batisseur` |
-| C9  | Écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                                                                    | `pablo`     |
+| C9  | C9a ✅ 2026-12-14 ; C9b à C9d à venir (§ 8.0) — écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                    | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
 Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une
 frontière de sécurité existante : il ne passe pas par `vitruve`. Le lot qui
 ouvrira l'encaissement ou la facture textile, lui, y passera.
+
+### 8.0 Le lot C9, découpé
+
+Les écrans vivent dans un espace de premier niveau du back-office,
+`apps/lfd-backoffice-frontend/src/app/folie-shop/`, route `/folie-shop`, sous
+le droit `folie_shop_catalogue` : la Folie Shop est une application, pas une
+rubrique du PIM du café (dont aucun composant n'est repris, § 1). fold-ng
+d'abord, un dossier par composant. La porte axe n'existe aujourd'hui que pour
+la boutique (`lfc-ecommerce-frontend`) : le back-office n'en a pas, et les écrans
+de C9 ne sont donc vérifiés par aucune passe axe (question ouverte à Hugo).
+
+**Les contrats.** Les vues que l'API d'administration rend sont décrites une
+fois, dans `packages/contracts/backoffice/src/folie-shop/` (l'audience du
+back-office, § 8.2) ; le front les lit, et chaque contrôleur annote sa
+réponse avec le type du contrat, pour qu'une vue qui dérive ne compile plus.
+
+**Le compte des lectures.** Chaque écran dit, avant d'être bâti, combien
+d'appels il fait à l'ouverture : une liste fait un appel, une fiche en fait au
+plus trois (le produit, ses manques de publication, les vocabulaires fermés).
+
+| Sous-lot | Écrans                                                                                                                                                                      |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C9a      | L'espace et sa navigation ; grilles de tailles (et guide des mesures), couleurs ; arbre des catégories, gabarit et colis par défaut ; archiver, restaurer, supprimer        |
+| C9b      | Liste des produits (filtrée par catégorie et statut) ; création ; fiche : identité, axes, **grille en un geste**, déclinaisons, **prix en lot**, colis, GTIN, références    |
+| C9c      | Fiche textile (composition, entretien, coupe, traçabilité) ; **galeries par couleur glissées-déposées** depuis la médiathèque ; adresse et SEO ; publication et ses manques |
+| C9d      | **Aperçu de la fiche** telle que la boutique la servira ; collections (ordre glissé-déposé, fenêtre, couverture) ; reconstruction de la vitrine                             |
 
 ### 8.1 Les portes
 

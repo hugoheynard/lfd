@@ -1,3 +1,4 @@
+import type { FolieShopCategoryNode, FolieShopCategoryView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -60,7 +61,7 @@ export class AdminCategoriesController {
   @Get()
   list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
-  ): Promise<readonly CategoryNode[]> {
+  ): Promise<readonly FolieShopCategoryNode[]> {
     return this.queries.execute<ListCategoriesQuery, readonly CategoryNode[]>(
       new ListCategoriesQuery(query.status),
     );
@@ -68,7 +69,7 @@ export class AdminCategoriesController {
 
   /** Une catégorie ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<CategoryView> {
+  one(@Param("id") id: string): Promise<FolieShopCategoryView> {
     return this.queries.execute<GetCategoryQuery, CategoryView>(new GetCategoryQuery(id));
   }
 

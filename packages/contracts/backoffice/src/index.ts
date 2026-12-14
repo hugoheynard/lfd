@@ -2314,3 +2314,30 @@ export {
   type ManualNoticeSending,
   type ReviseManualInvoiceArticlePayload,
 } from "./manual-invoicing-references.js";
+// Le catalogue de la Folie Shop — écrans du back-office (plan-catalogue.md, § 8.0, C9a).
+export type {
+  FolieShopListedStatus,
+  FolieShopLocalizedInput,
+  FolieShopLocalizedText,
+} from "./folie-shop/catalogue-text.js";
+export type {
+  AddFolieShopSizePayload,
+  DeclareFolieShopSizeChartPayload,
+  FolieShopMeasurementInput,
+  FolieShopMeasurementView,
+  FolieShopSizeChartView,
+  FolieShopSizeInput,
+  FolieShopSizeView,
+  SetFolieShopMeasurementsPayload,
+} from "./folie-shop/size-chart.js";
+export type { FolieShopColourView } from "./folie-shop/colour.js";
+export {
+  FOLIE_SHOP_VARIANT_AXES,
+  type DeclareFolieShopCategoryPayload,
+  type FolieShopCategoryNode,
+  type FolieShopCategoryTemplate,
+  type FolieShopCategoryView,
+  type FolieShopParcel,
+  type FolieShopVariantAxis,
+  type SetFolieShopCategorySeoPayload,
+} from "./folie-shop/category.js";

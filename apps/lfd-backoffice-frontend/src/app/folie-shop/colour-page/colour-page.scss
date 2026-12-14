@@ -1,0 +1,35 @@
+.sections,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hex {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.hex-field {
+  flex: 1;
+}
+
+// La pastille : la couleur elle-même, liée en style ; le cadre est fold.
+.swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--fold-space-xl);
+  block-size: var(--fold-space-xl);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-sm);
+}
+
+.swatch.empty {
+  background: var(--fold-color-surface-sunken);
+}

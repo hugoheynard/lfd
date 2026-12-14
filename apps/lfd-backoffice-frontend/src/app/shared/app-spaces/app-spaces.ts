@@ -1,7 +1,8 @@
 import type { FoldIconName } from 'fold-ng';
 
 /** Les espaces du back-office — fermés, donc une faute de frappe ne compile pas. */
-export type AppSpaceKey = 'lfc' | 'finance' | 'analytics' | 'media' | 'ops' | 'admin';
+export type AppSpaceKey =
+  'lfc' | 'finance' | 'analytics' | 'folie-shop' | 'media' | 'ops' | 'admin';
 
 /**
  * Un **espace** du back-office : un menu principal à lui, et les adresses qui
@@ -9,7 +10,8 @@ export type AppSpaceKey = 'lfc' | 'finance' | 'analytics' | 'media' | 'ops' | 'a
  *
  * Finance est la société — ses entités, ses factures ; La Folie
  * Coffee est l'application qu'elle exploite ; Analytics lit les chiffres de ses
- * applications, une entrée de menu par application. La Médiathèque est le fonds
+ * applications, une entrée de menu par application ; la Folie Shop est la
+ * seconde application, textile et goodies. La Médiathèque est le fonds
  * d'images, qu'aucune application ne possède ; Ops observe la flotte ; l'Admin règle
  * qui entre et qui peut quoi. L'espace ouvert se lit sur
  * l'adresse, jamais dans un état retenu : un lien collé, une notification de
@@ -68,6 +70,17 @@ export const APP_SPACES: readonly AppSpace[] = [
     tint: 'var(--fold-ref-grape-600)',
     landing: '/analytics',
     prefixes: ['/analytics'],
+  },
+  {
+    // La seconde application, textile et goodies : un espace à elle, pas une
+    // rubrique du référentiel du café (folie-shop/plan-catalogue.md, § 8.0).
+    key: 'folie-shop',
+    label: 'Folie Shop',
+    description: 'Textile et goodies',
+    icon: 'shopping-bag',
+    tint: 'var(--fold-ref-purple-600)',
+    landing: '/folie-shop',
+    prefixes: ['/folie-shop'],
   },
   {
     // Le fonds d'images : les fiches, les familles et la vitrine en portent,

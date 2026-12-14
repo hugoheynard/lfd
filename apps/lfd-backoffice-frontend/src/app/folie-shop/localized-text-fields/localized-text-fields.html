@@ -1,0 +1,58 @@
+<div class="fields">
+  @if (multiline()) {
+    <fold-textarea
+      [label]="label() + ' (français)'"
+      [rows]="3"
+      [required]="required()"
+      [optional]="!required()"
+      [readOnly]="readOnly()"
+      [value]="value().fr"
+      (valueChange)="set('fr', $event)"
+      data-locale="fr"
+    />
+    <fold-textarea
+      [label]="label() + ' (anglais)'"
+      [rows]="3"
+      optional
+      [readOnly]="readOnly()"
+      [value]="value().en"
+      (valueChange)="set('en', $event)"
+      data-locale="en"
+    />
+    <fold-textarea
+      [label]="label() + ' (italien)'"
+      [rows]="3"
+      optional
+      [readOnly]="readOnly()"
+      [value]="value().it"
+      (valueChange)="set('it', $event)"
+      data-locale="it"
+    />
+  } @else {
+    <fold-input
+      [label]="label() + ' (français)'"
+      [required]="required()"
+      [optional]="!required()"
+      [readOnly]="readOnly()"
+      [value]="value().fr"
+      (valueChange)="set('fr', $event)"
+      data-locale="fr"
+    />
+    <fold-input
+      [label]="label() + ' (anglais)'"
+      optional
+      [readOnly]="readOnly()"
+      [value]="value().en"
+      (valueChange)="set('en', $event)"
+      data-locale="en"
+    />
+    <fold-input
+      [label]="label() + ' (italien)'"
+      optional
+      [readOnly]="readOnly()"
+      [value]="value().it"
+      (valueChange)="set('it', $event)"
+      data-locale="it"
+    />
+  }
+</div>

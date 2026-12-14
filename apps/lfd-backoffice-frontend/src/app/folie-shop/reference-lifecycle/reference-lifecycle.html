@@ -1,0 +1,44 @@
+@if (status() === 'active') {
+  <fold-danger-zone
+    appearance="section"
+    intent="warning"
+    title="Archiver"
+    actionLabel="Archiver"
+    [message]="
+      archiveMessage() + ' Rien n’est effacé : on peut le restaurer depuis l’onglet des archives.'
+    "
+    (confirmed)="archive.emit()"
+    data-archive
+  />
+} @else {
+  <fold-card>
+    <div class="restore">
+      <fold-element-title
+        variant="title"
+        title="Restaurer"
+        subtitle="Il revient en service, et redevient proposé à la saisie."
+      />
+      <div class="actions">
+        <button
+          foldButton
+          emphasis="outline"
+          icon="undo"
+          [loading]="busy()"
+          (click)="restore.emit()"
+          data-restore
+        >
+          Restaurer
+        </button>
+      </div>
+    </div>
+  </fold-card>
+  <fold-danger-zone
+    appearance="section"
+    title="Supprimer"
+    actionLabel="Supprimer définitivement"
+    [confirmPhrase]="name()"
+    message="Il disparaît de tous les écrans ; seul le journal le garde."
+    (confirmed)="remove.emit()"
+    data-remove
+  />
+}

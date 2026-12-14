@@ -17,6 +17,7 @@ import { ficheClientRoutes, nouveauCompteRoutes } from './fiche-client/fiche-cli
 import { b2bRoutes } from './b2b/b2b.routes';
 import { comptabiliteRoutes } from './comptabilite/comptabilite.routes';
 import { financeRoutes } from './finance/finance.routes';
+import { folieShopRoutes } from './folie-shop/folie-shop.routes';
 import { pimRoutes } from './pim/pim.routes';
 import { reglagesRoutes } from './reglages/reglages.routes';
 import { HEADER_SECTION } from './page-name';
@@ -688,6 +689,7 @@ export const routes: Routes = [
   ...comptabiliteRoutes,
   ...financeRoutes,
   ...analyticsRoutes,
+  ...folieShopRoutes,
 
   {
     // LA DOCUMENTATION — au pied du menu, avec les Réglages : on ne l'ouvre pas

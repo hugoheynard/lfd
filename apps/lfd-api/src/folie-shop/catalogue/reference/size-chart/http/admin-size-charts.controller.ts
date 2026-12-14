@@ -1,3 +1,4 @@
+import type { FolieShopSizeChartView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -45,7 +46,7 @@ export class AdminSizeChartsController {
   @Get()
   list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
-  ): Promise<readonly SizeChartView[]> {
+  ): Promise<readonly FolieShopSizeChartView[]> {
     return this.queries.execute<ListSizeChartsQuery, readonly SizeChartView[]>(
       new ListSizeChartsQuery(query.status),
     );
@@ -53,7 +54,7 @@ export class AdminSizeChartsController {
 
   /** Une grille ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<SizeChartView> {
+  one(@Param("id") id: string): Promise<FolieShopSizeChartView> {
     return this.queries.execute<GetSizeChartQuery, SizeChartView>(new GetSizeChartQuery(id));
   }
 

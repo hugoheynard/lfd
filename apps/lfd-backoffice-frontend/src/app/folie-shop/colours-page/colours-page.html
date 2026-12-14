@@ -1,0 +1,114 @@
+<fold-page-layout icon="palette" title="Couleurs" separator>
+  <p description>
+    Les couleurs proposées aux déclinaisons des produits, avec la pastille que la boutique affiche.
+  </p>
+
+  @if (canWrite()) {
+    <div pageActions>
+      <fold-popover placement="bottom-end" [(open)]="declareOpen">
+        <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-declare-open>
+          Nouvelle couleur
+        </button>
+        <form
+          foldPopoverPanel
+          class="declare"
+          role="dialog"
+          aria-label="Nouvelle couleur"
+          (submit)="$event.preventDefault(); declare()"
+        >
+          <fold-input
+            label="Nom"
+            placeholder="Noir"
+            required
+            [value]="draftName()"
+            (valueChange)="draftName.set($event)"
+          />
+          <div class="hex">
+            <fold-input
+              class="hex-field"
+              label="Pastille"
+              placeholder="#1A1A1A"
+              hint="Le code #RRGGBB de la couleur."
+              required
+              [value]="draftHex()"
+              (valueChange)="draftHex.set($event)"
+            />
+            <span
+              class="swatch"
+              aria-hidden="true"
+              [class.empty]="preview() === null"
+              [style.background-color]="preview()"
+            ></span>
+          </div>
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canDeclare()"
+            [loading]="declaring()"
+          >
+            Déclarer
+          </button>
+        </form>
+      </fold-popover>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      size="compact"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="showTab($event)"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des couleurs…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les couleurs">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (colours().length === 0) {
+            <fold-empty-state
+              [title]="tab() === 'active' ? 'Aucune couleur en service' : 'Aucune couleur archivée'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Déclarez une couleur pour la proposer aux déclinaisons.'
+                  : 'Les couleurs archivées se retrouvent ici.'
+              "
+            >
+              <fold-icon empty-icon name="palette" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Couleurs"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns"
+                [rows]="colours()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              >
+                <ng-template foldCell="swatch" let-row>
+                  <span
+                    class="swatch"
+                    aria-hidden="true"
+                    [style.background-color]="colourOf(row).hex"
+                  ></span>
+                </ng-template>
+              </fold-data-table>
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

@@ -1,0 +1,109 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Couleurs"
+    routerLink="/folie-shop/couleurs"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la couleur…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la couleur">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (colour(); as current) {
+        <div class="sections">
+          @if (archived()) {
+            <fold-callout variant="info" data-archived>
+              Cette couleur est archivée : elle n’est plus proposée aux nouvelles déclinaisons.
+              Restaurez-la pour la modifier.
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title
+                variant="title"
+                title="Nom"
+                subtitle="Unique dans le catalogue."
+              />
+              <app-localized-text-fields
+                label="Nom"
+                [readOnly]="!editable()"
+                [(value)]="draftName"
+              />
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!nameChanged()"
+                    [loading]="busy()"
+                    (click)="rename()"
+                    data-rename
+                  >
+                    Enregistrer le nom
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="stack">
+              <fold-element-title variant="title" title="Pastille" />
+              <div class="hex">
+                <fold-input
+                  class="hex-field"
+                  label="Code de la couleur"
+                  hint="#RRGGBB"
+                  required
+                  [readOnly]="!editable()"
+                  [value]="draftHex()"
+                  (valueChange)="draftHex.set($event)"
+                />
+                <span
+                  class="swatch"
+                  aria-hidden="true"
+                  [class.empty]="preview() === null"
+                  [style.background-color]="preview()"
+                ></span>
+              </div>
+              @if (editable()) {
+                <div class="actions">
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="!hexChanged()"
+                    [loading]="busy()"
+                    (click)="changeHex()"
+                    data-change-hex
+                  >
+                    Enregistrer la pastille
+                  </button>
+                </div>
+              }
+            </div>
+          </fold-card>
+
+          @if (canManage()) {
+            <app-reference-lifecycle
+              [status]="current.status"
+              [name]="current.name.fr"
+              archiveMessage="La couleur n’est plus proposée aux nouvelles déclinaisons ; celles qui l’utilisent la gardent."
+              [busy]="busy()"
+              (archive)="archive()"
+              (restore)="restore()"
+              (remove)="remove()"
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

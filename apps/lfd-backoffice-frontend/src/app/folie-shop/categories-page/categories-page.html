@@ -1,0 +1,130 @@
+<fold-page-layout icon="category" title="Catégories" separator>
+  <p description>
+    L’arbre des catégories de la boutique, et ce que chacune exige d’un produit pour qu’il soit mis
+    en ligne.
+  </p>
+
+  @if (canWrite() && tab() === 'active') {
+    <div pageActions>
+      <fold-popover placement="bottom-end" [(open)]="declareOpen">
+        <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-declare-open>
+          Nouvelle catégorie
+        </button>
+        <form
+          foldPopoverPanel
+          class="declare"
+          role="dialog"
+          aria-label="Nouvelle catégorie"
+          (submit)="$event.preventDefault(); declare()"
+        >
+          <fold-input
+            label="Nom"
+            placeholder="T-shirts"
+            required
+            [value]="draftName()"
+            (valueChange)="draftName.set($event)"
+          />
+          <fold-listbox
+            label="Parent"
+            placeholder="Aucun : à la racine"
+            allowClear
+            clearLabel="Ranger à la racine"
+            [options]="parents()"
+            [(value)]="draftParent"
+          />
+          <fold-input
+            label="Adresse"
+            placeholder="t-shirts"
+            hint="La fin de l’adresse de sa page dans la boutique."
+            required
+            [value]="draftSlug()"
+            (valueChange)="draftSlug.set($event)"
+          />
+          <fold-fieldset legend="Axes exigés" hint="Le colis par défaut se règle ensuite.">
+            <div class="choices">
+              @for (axis of axes; track axis) {
+                <fold-checkbox
+                  [label]="axisLabels[axis]"
+                  [checked]="draftAxes().includes(axis)"
+                  (checkedChange)="setAxis(axis, $event)"
+                />
+              }
+            </div>
+          </fold-fieldset>
+          <fold-checkbox
+            label="Composition exigée"
+            [checked]="draftComposition()"
+            (checkedChange)="draftComposition.set($event)"
+          />
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canDeclare()"
+            [loading]="declaring()"
+          >
+            Déclarer
+          </button>
+        </form>
+      </fold-popover>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      size="compact"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="showTab($event)"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des catégories…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les catégories">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (rows().length === 0) {
+            <fold-empty-state
+              [title]="
+                tab() === 'active' ? 'Aucune catégorie en service' : 'Aucune catégorie archivée'
+              "
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Déclarez une catégorie pour y ranger des produits.'
+                  : 'Les catégories archivées se retrouvent ici.'
+              "
+            >
+              <fold-icon empty-icon name="category" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Catégories"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              >
+                <ng-template foldCell="name" let-row>
+                  <span class="name" [style.--depth]="rowOf(row).depth">
+                    {{ rowOf(row).node.name.fr }}
+                  </span>
+                </ng-template>
+              </fold-data-table>
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

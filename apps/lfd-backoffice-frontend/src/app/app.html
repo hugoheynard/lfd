@@ -595,6 +595,44 @@
         }
       }
 
+      <!-- L'ESPACE FOLIE SHOP — le catalogue de la seconde application
+           (folie-shop/plan-catalogue.md, § 8.0). Les MÊMES entrées existent aux
+           tuiles. -->
+      @if (space() === 'folie-shop') {
+        @if (canSeeFolieShop()) {
+          <a
+            fold-menu-item
+            icon="category"
+            label="Catégories"
+            routerLink="/folie-shop/categories"
+            routerLinkActive
+            #fsCategoriesRla="routerLinkActive"
+            [active]="fsCategoriesRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
+            icon="grid"
+            label="Grilles de tailles"
+            routerLink="/folie-shop/tailles"
+            routerLinkActive
+            #fsSizesRla="routerLinkActive"
+            [active]="fsSizesRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
+            icon="palette"
+            label="Couleurs"
+            routerLink="/folie-shop/couleurs"
+            routerLinkActive
+            #fsColoursRla="routerLinkActive"
+            [active]="fsColoursRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+
       <!-- LES ESPACES MÉDIATHÈQUE ET OPS — une entrée chacun : le fonds
            d'images, qu'aucune application ne possède, et la santé de la
            flotte, qu'on ouvre pour savoir (décidé par Hugo le 2026-12-11). -->
@@ -1328,6 +1366,41 @@
             routerLinkActive
             #exportsTile="routerLinkActive"
             [active]="exportsTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+      @if (space() === 'folie-shop') {
+        @if (canSeeFolieShop()) {
+          <!-- Les MÊMES entrées qu'au rail. -->
+          <a
+            fold-nav-tile
+            icon="category"
+            label="Catégories"
+            routerLink="/folie-shop/categories"
+            routerLinkActive
+            #fsCategoriesTile="routerLinkActive"
+            [active]="fsCategoriesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
+            icon="grid"
+            label="Grilles de tailles"
+            routerLink="/folie-shop/tailles"
+            routerLinkActive
+            #fsSizesTile="routerLinkActive"
+            [active]="fsSizesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
+            icon="palette"
+            label="Couleurs"
+            routerLink="/folie-shop/couleurs"
+            routerLinkActive
+            #fsColoursTile="routerLinkActive"
+            [active]="fsColoursTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
