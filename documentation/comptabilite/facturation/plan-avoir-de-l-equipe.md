@@ -1279,3 +1279,18 @@ Non vérifié :
   le gel B4 indispensable même pour une facture d'un seul bon ;
 - si les lignes d'une facture de bons sont agrégées par sku entre bons ;
 - si `issuer.credit` sérialise deux avoirs sur une même facture.
+
+### Le compte des contestations (Hugo, 2026-12-14)
+
+**Aucune contestation à ce jour.** Le choix entre A et B n'a donc pas de
+donnée sur laquelle s'appuyer, et ne se fait pas maintenant.
+
+- **Rien ne se bâtit d'avance.** Quatre lots, dont un qui touche l'émission
+  de la facture du mois, sont un coût sans usage tant que personne ne
+  conteste.
+- **Le risque assumé** : la première contestation fondée n'a pas de sortie
+  dans le système. Un avoir fait à la main, hors de la suite de numéros,
+  n'est pas une solution : la numérotation est unique par société. Ce cas
+  va au cabinet le jour venu, et il déclenche le bâti.
+- **Ce qui déclencherait le bâti plus tôt** : une contestation, ou un
+  pointage qui laisse passer des écarts.
