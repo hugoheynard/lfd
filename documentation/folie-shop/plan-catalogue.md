@@ -601,7 +601,8 @@ par lot de SKU.
 ## 7. Ce qui reste hors du catalogue
 
 - **Le stock** : sous-contexte `folie-shop/stock/`, clé = SKU, abonné à
-  `variant.added` et `variant.discontinued`. Plan à part.
+  `variant.added` et `variant.discontinued`. Plan à part :
+  [`plan-stock.md`](plan-stock.md).
 - **Les prix promotionnels et les remises** : côté commande ou boutique. La
   déclinaison ne porte que le prix public TTC ; la promotion lit le prix de
   référence (§ 5.10) pour afficher un prix barré conforme.
