@@ -178,6 +178,9 @@ function trancheTerms(raw: unknown): Segment[] {
   if (settings['mode'] === 'computed') {
     return [text('tranches calculées')];
   }
+  if (settings['mode'] === 'waves') {
+    return waveTerms(settings['waves']);
+  }
   const hours = Array.isArray(settings['fixedTranches'])
     ? settings['fixedTranches'].filter((hour): hour is string => typeof hour === 'string')
     : [];
@@ -189,6 +192,31 @@ function trancheTerms(raw: unknown): Segment[] {
     ...hours.flatMap((hour, index) => [
       ...(index === 0 ? [] : [text(', ')]),
       inUnit('clockTime', hour),
+    ]),
+  ];
+}
+
+/** « vagues Matin à 05:00, Après-midi à 12:00 », ou « vagues, aucune vague ». */
+function waveTerms(raw: unknown): Segment[] {
+  const waves = Array.isArray(raw)
+    ? raw.flatMap((wave) => {
+        const entry = recordOf(wave);
+        const label = entry?.['label'];
+        const startsAt = entry?.['startsAt'];
+        return typeof label === 'string' && typeof startsAt === 'string'
+          ? [{ label, startsAt }]
+          : [];
+      })
+    : [];
+  if (waves.length === 0) {
+    return [text('vagues, aucune vague')];
+  }
+  return [
+    text('vagues '),
+    ...waves.flatMap((wave, index) => [
+      ...(index === 0 ? [] : [text(', ')]),
+      text(`${wave.label} à `),
+      inUnit('clockTime', wave.startsAt),
     ]),
   ];
 }
@@ -270,7 +298,7 @@ export const PRODUCTION_SETTINGS_PHRASES = {
         text(' ; c’était '),
         ...trancheTerms(fact.payload['previous']),
       ],
-      ['mode', 'fixedTranches', 'previous'],
+      ['mode', 'fixedTranches', 'waves', 'previous'],
     ),
   'production_dossier_copy_settings.updated': (fact) =>
     byActor(

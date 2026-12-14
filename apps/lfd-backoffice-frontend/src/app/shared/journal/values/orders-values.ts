@@ -315,6 +315,7 @@ export const PRODUCTION_TRACKING_LEVEL = domain('niveau de suivi', {
 export const PRODUCTION_TRANCHE_MODE = domain('mode des tranches de production', {
   fixed: 'Fixes',
   computed: 'Calculées',
+  waves: 'Vagues',
 });
 
 /** La forme d'un destinataire du dossier du jour (plan `dossier-prod-du-jour.md`, E2). */
