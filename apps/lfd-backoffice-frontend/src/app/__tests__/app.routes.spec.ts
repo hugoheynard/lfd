@@ -6,6 +6,7 @@ import { routes } from '../app.routes';
 import { legacyLegalMentionRedirect } from '../b2b/b2b.routes';
 import { LEGAL_MENTION_SLUGS } from '../reglages/legal-mention-slugs';
 import { comptoirLanding } from '../comptoir/comptoir-landing';
+import { folieShopRoutes } from '../folie-shop/folie-shop.routes';
 import { toRoundsTab } from '../livraison/tour-manager/tour-manager-views';
 import { prodManagerLanding } from '../production/prod-manager/prod-manager-views';
 import type { AnyPermissionGuard, PermissionGuard } from '../auth/permission.guard';
@@ -554,11 +555,21 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'rendez-vous/:appointmentId': 'b2b_appointments:read',
 };
 
+/**
+ * Les sous-arbres chargés à la demande (`loadChildren`), greffés ici pour que
+ * leurs écrans passent les mêmes contrôles que les autres. Un test vérifie que
+ * la route qui charge un sous-arbre inscrit rend bien ce tableau.
+ */
+const LAZY_CHILDREN: Readonly<Record<string, readonly Route[]>> = {
+  'folie-shop': folieShopRoutes,
+};
+
 /** Toutes les routes de l'arbre, avec leur chemin complet. */
 function flatten(tree: readonly Route[], prefix = ''): { path: string; route: Route }[] {
   return tree.flatMap((route) => {
     const path = [prefix, route.path ?? ''].filter((part) => part !== '').join('/');
-    return [{ path, route }, ...flatten(route.children ?? [], path)];
+    const children = route.children ?? (route.loadChildren ? (LAZY_CHILDREN[path] ?? []) : []);
+    return [{ path, route }, ...flatten(children, path)];
   });
 }
 
@@ -618,6 +629,17 @@ function isList(
 }
 
 describe("l'arbre de routes du back-office", () => {
+  it('greffe chaque sous-arbre inscrit à la route qui le charge, et le même tableau', async () => {
+    const lazy = new Map(
+      flatten(routes)
+        .filter(({ route }) => route.loadChildren !== undefined)
+        .map(({ path, route }) => [path, route] as const),
+    );
+    for (const [path, children] of Object.entries(LAZY_CHILDREN)) {
+      expect(await lazy.get(path)?.loadChildren?.()).toBe(children);
+    }
+  });
+
   it("n'a aucun écran absent de la table", () => {
     const missing = screens()
       .map(({ path }) => path)
