@@ -299,6 +299,29 @@ describe('DeliveredReviewDialog', () => {
     });
   });
 
+  it('un article d’origine laissé : la ligne garde son livré, le prix est celui du remplaçant, sans choix', async () => {
+    const [replacement] = DRAFT.payload.replacements ?? [];
+    const { page, flush, previews } = await render({
+      draft: {
+        ...DRAFT,
+        payload: {
+          replacements: [{ ...replacement, originalKept: true }],
+          reasonCode: 'shortfall_not_declared',
+        },
+      },
+    });
+    await flush();
+    expect(page.querySelector('[data-review-pricing]')).toBeNull();
+    expect(page.querySelector('[data-review-kept-pricing]')?.textContent).toContain(
+      'laissé au client',
+    );
+    expect(previews.at(-1)).toMatchObject({
+      corrections: [],
+      replacements: [{ replacedSku: 'CRO-1', originalKept: true }],
+      replacementPricing: 'replacement',
+    });
+  });
+
   it('« Appliquer la correction » envoie le seen affiché et ferme sur « appliquée »', async () => {
     const { fixture, flush, page, proposed, closed } = await render({ fourEyes: false });
     await setDelivered(fixture, 1, 26);

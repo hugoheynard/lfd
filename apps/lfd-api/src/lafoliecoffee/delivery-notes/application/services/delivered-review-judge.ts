@@ -11,6 +11,7 @@ import { departingSourceOf } from "../../domain/services/departing-source.js";
 import {
   ensureReviewInputHolds,
   reviewDepartingOf,
+  takenBackOf,
   type DeliveredReviewRequest,
 } from "../../domain/services/delivered-review-lines.js";
 import {
@@ -55,8 +56,9 @@ export interface JudgedReview {
  * juge comme toute correction ; le complément — que les commandes ont préparé
  * par leur propre juge — se compose par la fonction pure de la revue, avec
  * le bon corrigé comme état « avant » de la cible au prix d'origine. Une
- * revue qui n'ajoute que des articles en plus ne touche pas la base du bon :
- * seul le juge du complément la lit.
+ * revue qui n'ajoute que des articles en plus, ou des remplaçants d'articles
+ * laissés au client, ne touche pas la base du bon : seul le juge du
+ * complément la lit, et le verrou du prix d'origine ne la refuse pas.
  */
 @Injectable()
 export class DeliveredReviewJudge {
@@ -75,15 +77,18 @@ export class DeliveredReviewJudge {
     review: DeliveredReviewRequest,
     prepared: ReviewSupplements,
   ): Promise<JudgedReview> {
-    ensureReviewInputHolds(order.orderNumber, review);
+    const replacementPricing = ensureReviewInputHolds(order.orderNumber, review);
     const supplement = composableOf(prepared.main);
     const extrasSupplement = composableOf(prepared.extras);
     const receivedOn = prepared.main?.receivedOn ?? prepared.extras?.receivedOn;
-    if (review.corrections.length + review.replacements.length === 0) {
+    const common = { reference: order.orderNumber, replacementPricing };
+    if (review.corrections.length + takenBackOf(review.replacements).length === 0) {
       const note = await this.handedOverNoteOf(order);
+      // Les remplacements laissés se jugent sur le bon ; il n'en perd rien.
+      reviewDepartingOf(order, note, review);
       const state = note.toState();
       const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
-        ...this.common(order, review),
+        ...common,
         billableBeforeCents: state.terms?.totalCents ?? 0,
         correction: null,
         corrected: null,
@@ -103,7 +108,7 @@ export class DeliveredReviewJudge {
     const { corrected, departing, lines } = reviewDepartingOf(order, note, review);
     const correction = await this.corrections.judgeOn(order, note, departing ?? []);
     const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
-      ...this.common(order, review),
+      ...common,
       billableBeforeCents: correction.outcome.billableBeforeCents,
       correction: correction.outcome,
       corrected: correctedNoteOf(order, note, corrected, correction),
@@ -117,13 +122,6 @@ export class DeliveredReviewJudge {
       outcome,
       noteNumber: note.number,
       receivedOn: receivedOn ?? order.receivedOn,
-    };
-  }
-
-  private common(order: DeliveryNoteOrderProgress, review: DeliveredReviewRequest) {
-    return {
-      reference: order.orderNumber,
-      replacementPricing: review.replacementPricing,
     };
   }
 

@@ -80,7 +80,7 @@ export class PrismaApprovedProposalsReader extends ApprovedProposalsReader {
   }
 }
 
-/** Le prix choisi d'un geste qui remplace ; `null` pour un autre, ou une revue sans remplacement. */
+/** Le prix choisi d'un geste qui remplace ; `null` pour un autre, ou une revue sans remplacement repris. */
 function pricingOfGesture(
   proposalId: string,
   gesture: string,
@@ -96,7 +96,12 @@ function pricingOfGesture(
   if (!parsed.success) {
     throw new ProposalPricingUnreadableError(proposalId, parsed.error);
   }
-  return parsed.data.replacements.length === 0 ? null : parsed.data.replacementPricing;
+  const { replacements, replacementPricing } = parsed.data;
+  // Seul un remplacement REPRIS pose une cible : des remplaçants d'articles
+  // laissés au client ne ramènent rien au prix d'origine. `offered` est
+  // refusé avant toute proposition : il ne fige aucune base.
+  const takenBack = replacements.some((line) => !line.originalKept);
+  return !takenBack || replacementPricing === "offered" ? null : replacementPricing;
 }
 
 /** @throws {ProposalPricingUnreadableError} la proposition rangée ne se relit pas. */

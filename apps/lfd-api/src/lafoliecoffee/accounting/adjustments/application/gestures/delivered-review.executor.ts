@@ -16,6 +16,7 @@ import {
   DeliveredReviewReason,
   type LineReason,
 } from "../../domain/value-objects/delivered-review-reason.js";
+import type { KeptOriginal } from "../../domain/events/proposal.events.js";
 import {
   AdjustmentGestureExecutor,
   type GestureExecution,
@@ -59,6 +60,18 @@ export class DeliveredReviewExecutor extends AdjustmentGestureExecutor<
    *
    * @throws {AdjustmentReasonInvalidError} un motif propre hors liste, ou « Autre » sans texte.
    */
+  /** Les remplacements laissés au client, que le fait de la validation nomme. */
+  override keptOriginalsOf(payload: DeliveredReviewPayload): readonly KeptOriginal[] {
+    return payload.replacements
+      .filter((line) => line.originalKept)
+      .map((line) => ({
+        replacedSku: line.replacedSku,
+        replacedQuantity: line.replacedQuantity,
+        replacementSku: line.replacementSku,
+        replacementQuantity: line.replacementQuantity,
+      }));
+  }
+
   override lineReasonsOf(payload: DeliveredReviewPayload): readonly LineReason[] {
     return [
       ...payload.corrections.map((line) => lineReasonOf("correction", line.sku, line.reason)),
@@ -138,6 +151,7 @@ export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewReques
     corrections: payload.corrections.map(({ sku, delivered }) => ({ sku, delivered })),
     replacements: payload.replacements.map((line) => ({
       replaced: { sku: line.replacedSku, quantity: line.replacedQuantity },
+      originalKept: line.originalKept,
       replacement: {
         sku: line.replacementSku,
         quantity: line.replacementQuantity,

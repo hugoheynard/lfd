@@ -52,7 +52,7 @@
       integer
       required
       [label]="replacedLabel()"
-      hint="Ce que la ligne perd sur le bon."
+      [hint]="replacedHint()"
       [min]="1"
       [max]="replacedMax()"
       [disabled]="disabled()"
@@ -61,6 +61,24 @@
       data-review-replaced-quantity
     />
   </div>
+  <div class="drr-fate">
+    <span class="drr-fate-label">L’article d’origine</span>
+    <fold-view-toggle
+      size="sm"
+      activeStyle="accent"
+      ariaLabel="L’article d’origine : repris ou laissé au client"
+      [options]="fateOptions()"
+      [value]="fate()"
+      (valueChange)="setFate($event)"
+      data-review-original-fate
+    />
+  </div>
+  @if (replacement().originalKept) {
+    <p class="drr-kept" data-review-kept-pricing>
+      Au prix du remplaçant : l’article d’origine est laissé au client, il reste facturé, et rien
+      n’est perdu à compenser.
+    </p>
+  }
   <app-review-reason
     [reason]="replacement().reason"
     [disabled]="disabled()"

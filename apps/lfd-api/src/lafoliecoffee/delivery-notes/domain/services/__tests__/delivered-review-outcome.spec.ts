@@ -1,17 +1,9 @@
-import type { FrozenOrderAdjustments } from "../../../../orders/domain/ports/shortfall-decision.reader.js";
-import {
-  bread,
-  SUPPLEMENT_ORIGIN,
-  supplementDraft,
-} from "../../../../orders/domain/entities/__tests__/supplement-origin.fixture.js";
-import type { OrderLineInput } from "../../../../orders/domain/value-objects/order-line.js";
-import { DeliveryNote, type DeliveryNoteSource } from "../../entities/delivery-note.js";
+import { bread } from "../../../../orders/domain/entities/__tests__/supplement-origin.fixture.js";
 import {
   DeliveredReviewInputInvalidError,
   OriginalPriceLockedError,
 } from "../../errors/delivered-review-errors.js";
 import { SubstitutionRefusedError } from "../../errors/substitution-errors.js";
-import type { DeliveryNoteSourceLine } from "../../value-objects/delivery-note-line.js";
 import { deliveredCorrectionOutcomeOf } from "../delivered-correction-outcome.js";
 import {
   ensureReviewInputHolds,
@@ -23,117 +15,21 @@ import {
   sameDeliveredReviewSeen,
   splitsSupplements,
 } from "../delivered-review-outcome.js";
-import { departingSourceOf } from "../departing-source.js";
 import { ensureBaseUnlocked } from "../original-price-lock.js";
+import {
+  handedOverNote,
+  ORDER,
+  REPLACEMENT_SKU,
+  request,
+  review,
+  RULES,
+} from "./delivered-review.fixture.js";
 
 /**
  * **« Revoir le bon remis », en pur** (`plan-revoir-le-bon-remis.md`, § 2.7) :
  * d'abord le livré corrigé, puis les remplacements mesurés sur le bon DÉJÀ
  * corrigé ; le verrou du prix d'origine.
  */
-
-/** Le remplaçant des fixtures (`bread`) : il tient ici le rôle du pain au chocolat. */
-const REPLACEMENT_SKU = "PAI-CAMPAGNE";
-const PLANNED_AT = new Date(1_000);
-const HANDED_OVER_AT = new Date(3_000);
-
-/** 40 croissants à 1,30 € HT, TVA 5,5 % : 52,00 € HT. */
-const CROISSANTS: DeliveryNoteSourceLine = {
-  sku: "CRO",
-  productName: "Croissant au beurre",
-  unitPriceMillicents: 130_000,
-  vatRate: 5.5,
-  quantity: 40,
-  saleUnit: "piece",
-  lineTotalCents: 5_200,
-  unitPriceTtcCents: null,
-  lineTotalTtcCents: null,
-  pickupDiscountEligible: true,
-};
-
-const ORDER: DeliveryNoteSource = {
-  orderId: "ord_origin",
-  orderNumber: "ORD-1184",
-  lines: [CROISSANTS],
-  terms: {
-    subtotalCents: 5_200,
-    ttcTerms: null,
-    discountCents: 0,
-    voucherDiscountCents: 0,
-    deliveryFeeCents: 0,
-    deliveryVatMode: "standard",
-    lateFeeCents: 0,
-    lateFeeAdjustment: null,
-    vatShares: [{ rate: 5.5, amountCents: 286 }],
-    vatCents: 286,
-    totalCents: 5_486,
-  },
-};
-
-const RULES: FrozenOrderAdjustments = {
-  discounts: [],
-  deliveryFee: null,
-  freeDelivery: null,
-  lateFee: null,
-  deliveryVatMode: "standard",
-  exact: null,
-};
-
-function handedOverNote(): DeliveryNote {
-  const note = DeliveryNote.planFromOrder("dn_origin", ORDER, PLANNED_AT);
-  note.handOver(HANDED_OVER_AT, "2030-01-10");
-  return note;
-}
-
-function request(overrides: Partial<DeliveredReviewRequest> = {}): DeliveredReviewRequest {
-  return {
-    corrections: [{ sku: "CRO", delivered: 36 }],
-    replacements: [
-      {
-        replaced: { sku: "CRO", quantity: 10 },
-        replacement: { sku: REPLACEMENT_SKU, quantity: 10, saleUnit: "piece" },
-      },
-    ],
-    extras: [],
-    replacementPricing: "as_ordered",
-    ...overrides,
-  };
-}
-
-/** La revue entière, comme le juge la compose : bon corrigé en mémoire, puis remplacements. */
-function review(
-  input: DeliveredReviewRequest,
-  supplementLines: readonly OrderLineInput[],
-  extrasLines: readonly OrderLineInput[] = [],
-) {
-  const note = handedOverNote();
-  const { corrected, departing, lines } = reviewDepartingOf(ORDER, note, input);
-  const correction = deliveredCorrectionOutcomeOf(ORDER, note, {
-    departing: departing ?? [],
-    adjustments: RULES,
-  });
-  const correctedSource =
-    corrected === null
-      ? null
-      : departingSourceOf(ORDER, { departing: corrected, adjustments: RULES });
-  return deliveredReviewOutcomeOf({
-    reference: ORDER.orderNumber,
-    billableBeforeCents: correction.billableBeforeCents,
-    correction,
-    corrected:
-      correctedSource === null
-        ? note.toState()
-        : { lines: correctedSource.lines, terms: correctedSource.terms, plannedAt: PLANNED_AT },
-    lines,
-    supplement: { origin: SUPPLEMENT_ORIGIN, draft: supplementDraft(supplementLines) },
-    extrasSupplement:
-      extrasLines.length === 0
-        ? null
-        : { origin: SUPPLEMENT_ORIGIN, draft: supplementDraft(extrasLines) },
-    replacementPricing: input.replacementPricing,
-    discounts: [],
-  });
-}
 
 describe("l'ordre du calcul — la correction d'abord, le remplacement mesuré sur le bon corrigé", () => {
   it("🔴 l'exemple du § 2.7, au centime : 36 corrigés, 10 remplacés, la cible est 13,00 €, la remise 1,50 €", () => {

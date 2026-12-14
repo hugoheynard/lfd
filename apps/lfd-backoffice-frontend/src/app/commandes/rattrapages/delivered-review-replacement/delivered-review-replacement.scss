@@ -15,3 +15,15 @@
   flex-wrap: wrap;
   gap: var(--fold-space-md);
 }
+
+.drr-fate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-md);
+}
+
+.drr-kept {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}

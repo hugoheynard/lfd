@@ -91,7 +91,7 @@
         (remove)="removeExtra($event)"
       />
 
-      @if (hasReplacement() && locked() === null) {
+      @if (hasTakenBack() && locked() === null) {
         <fold-listbox
           label="Prix des remplaçants"
           required

@@ -228,8 +228,11 @@ export function deliveredActDetails(act: DeliveredActView): readonly ActDetail[]
 
 /** Une revue du bon remis : le livré, les remplacements, les articles en plus, et le prix. */
 function deliveredReviewDetails(act: DeliveredReviewActView): readonly ActDetail[] {
+  // « Offert » est refusé avant toute proposition : aucune revue rangée ne le porte.
   const pricing =
-    act.replacementPricing === null ? null : substitutionPricingLabel(act.replacementPricing);
+    act.replacementPricing === null || act.replacementPricing === 'offered'
+      ? null
+      : substitutionPricingLabel(act.replacementPricing);
   const ceiling = ceilingSentence(act.seen.ceilingCents);
   const groups: readonly ActDetail[] = [
     {
@@ -241,7 +244,8 @@ function deliveredReviewDetails(act: DeliveredReviewActView): readonly ActDetail
       lines: act.replacements.map(
         (line) =>
           `${line.replacedSku} — ${String(line.replacedQuantity)}, remplacé par ` +
-          `${line.replacementSku} — ${saleQuantityLabel(line.replacementQuantity, line.replacementSaleUnit)}`,
+          `${line.replacementSku} — ${saleQuantityLabel(line.replacementQuantity, line.replacementSaleUnit)}` +
+          (line.originalKept ? ', l’article d’origine laissé au client' : ''),
       ),
     },
     {

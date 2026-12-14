@@ -50,11 +50,10 @@ import {
   SUBSTITUTION_PRICING_OPTIONS,
 } from '../delivered-adjustment-wording';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
+import { draftPayloadOf, inputOfDraft, isEmptyReviewDraft } from '../delivered-review-draft';
 import {
-  draftPayloadOf,
+  hasTakenBack,
   initialRows,
-  inputOfDraft,
-  isEmptyReviewDraft,
   previewKeyOf,
   reasonsComplete,
   reviewInputOf,
@@ -166,9 +165,8 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   protected readonly catalog = signal<readonly CatalogItemView[] | 'failed' | null>(null);
 
   protected readonly articles = computed(() => this.note()?.articles ?? []);
-  protected readonly hasReplacement = computed(() =>
-    this.rows().some((row) => row.replacement !== null),
-  );
+  /** Le prix des remplaçants se choisit dès qu'un article d'origine est repris. */
+  protected readonly hasTakenBack = computed(() => hasTakenBack(this.rows()));
 
   private readonly state = computed<ReviewInputState>(() => ({
     rows: this.rows(),

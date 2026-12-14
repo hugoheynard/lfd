@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
+import { draftPayloadOf, inputOfDraft } from './delivered-review-draft';
 import {
   closeReplacement,
-  draftPayloadOf,
   initialRows,
-  inputOfDraft,
   openReplacement,
   reasonsComplete,
   reviewInputOf,
+  hasTakenBack,
   reviewSummary,
+  setOriginalKept,
   setReplacedQuantity,
   type ReviewInputState,
+  type ReviewRowInput,
 } from './delivered-review-input';
 import type { HandedOverArticle } from './handed-over-note';
 
@@ -71,6 +73,7 @@ describe('delivered-review-input', () => {
           replacementSku: 'CER-1',
           replacementQuantity: 6,
           replacementSaleUnit: 'piece',
+          originalKept: false,
           reason: null,
         },
       ],
@@ -125,5 +128,81 @@ describe('delivered-review-input', () => {
   it('nomme l’article d’un brouillon qui n’est plus sur le bon', () => {
     const restored = inputOfDraft({ corrections: [{ sku: 'OLD-1', delivered: 1 }] }, ARTICLES, 1);
     expect(restored.dropped).toEqual(['OLD-1']);
+  });
+});
+
+/** Les 6 pains aux noix remplacés par 6 pains aux céréales. */
+function replacedNoix(): ReviewRowInput {
+  const opened = openReplacement(initialRows(ARTICLES)[1]!);
+  return {
+    ...opened,
+    replacement: { ...opened.replacement!, replacementSku: 'CER-1', replacementQuantity: 6 },
+  };
+}
+
+describe('delivered-review-input — repris ou laissé', () => {
+  it('laissé au client, la ligne retrouve son livré ; repris, elle le perd de nouveau', () => {
+    const kept = setOriginalKept(replacedNoix(), true);
+    expect(kept.delivered).toBe(6);
+    expect(kept.replacement?.originalKept).toBe(true);
+    expect(setOriginalKept(kept, false).delivered).toBe(0);
+  });
+
+  it('🔴 tous laissés : le prix est forcé au prix du remplaçant, sans choix', () => {
+    const rows = [initialRows(ARTICLES)[0]!, setOriginalKept(replacedNoix(), true)];
+    expect(hasTakenBack(rows)).toBe(false);
+    expect(reviewInputOf(base({ rows }), ARTICLES, false)).toEqual({
+      corrections: [],
+      replacements: [
+        {
+          replacedSku: 'NOI-1',
+          replacedQuantity: 6,
+          replacementSku: 'CER-1',
+          replacementQuantity: 6,
+          replacementSaleUnit: 'piece',
+          originalKept: true,
+          reason: null,
+        },
+      ],
+      extras: [],
+      replacementPricing: 'replacement',
+    });
+  });
+
+  it('un remplacement repris à côté d’un laissé : le prix choisi est exigé', () => {
+    const croissants = setReplacedQuantity(openReplacement(initialRows(ARTICLES)[0]!), 4);
+    const rows = [
+      {
+        ...croissants,
+        replacement: {
+          ...croissants.replacement!,
+          replacementSku: 'BRI-1',
+          replacementQuantity: 4,
+        },
+      },
+      setOriginalKept(replacedNoix(), true),
+    ];
+    expect(hasTakenBack(rows)).toBe(true);
+    expect(reviewInputOf(base({ rows }), ARTICLES, false)).toBeNull();
+    expect(
+      reviewInputOf(base({ rows, pricing: 'as_ordered' }), ARTICLES, false)?.replacementPricing,
+    ).toBe('as_ordered');
+  });
+
+  it('le brouillon garde « laissé » ; un brouillon d’avant ce choix se lit « repris »', () => {
+    const state = base({
+      rows: [initialRows(ARTICLES)[0]!, setOriginalKept(replacedNoix(), true)],
+    });
+    const payload = draftPayloadOf(state, ARTICLES);
+    expect(payload.replacements?.[0]?.originalKept).toBe(true);
+    expect(inputOfDraft(payload, ARTICLES, 1).state.rows).toEqual(state.rows);
+
+    const old = inputOfDraft(
+      { replacements: [{ replacedSku: 'NOI-1', replacedQuantity: 6, replacementSku: 'CER-1' }] },
+      ARTICLES,
+      1,
+    );
+    expect(old.state.rows[1]?.replacement?.originalKept).toBe(false);
+    expect(old.state.rows[1]?.delivered).toBe(0);
   });
 });

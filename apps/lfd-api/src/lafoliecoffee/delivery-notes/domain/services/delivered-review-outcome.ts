@@ -1,4 +1,4 @@
-import type { SubstitutionPricing } from "@lfd/contracts";
+import type { DeliveredReviewPricing, SubstitutionPricing } from "@lfd/contracts";
 
 import type { FrozenBasketDiscount } from "../../../orders/domain/services/frozen-basket-discounts.js";
 import {
@@ -17,6 +17,7 @@ import {
   type DeliveredCorrectionOutcome,
   type DeliveredCorrectionSeen,
 } from "./delivered-correction-outcome.js";
+import { keptOf, takenBackOf, type ReviewReplacement } from "./delivered-review-lines.js";
 import type { ReplacedArticle, SubstitutedLine } from "./substitution-lines.js";
 import { substitutionOutcomeOf, type SubstitutionSupplement } from "./substitution-outcome.js";
 
@@ -39,19 +40,20 @@ export interface DeliveredReviewSeen {
 
 /**
  * Vrai : la revue écrit DEUX compléments. Au prix d'origine, la remise de
- * plafond se pose sur tout son complément : des articles en plus y seraient
- * ramenés avec les remplaçants. Ils partent donc dans un complément à eux,
- * tarifé comme tout article en plus.
+ * plafond se pose sur tout son complément : des articles en plus — ou les
+ * remplaçants d'articles laissés au client, qui se tarifent comme eux — y
+ * seraient ramenés avec les remplaçants repris. Ils partent donc dans un
+ * complément à eux, tarifé comme tout article en plus.
  */
 export function splitsSupplements(request: {
-  readonly replacements: readonly unknown[];
+  readonly replacements: readonly Pick<ReviewReplacement, "originalKept">[];
   readonly extras: readonly unknown[];
-  readonly replacementPricing: SubstitutionPricing | null;
+  readonly replacementPricing: DeliveredReviewPricing | null;
 }): boolean {
   return (
     request.replacementPricing === "as_ordered" &&
-    request.replacements.length > 0 &&
-    request.extras.length > 0
+    takenBackOf(request.replacements).length > 0 &&
+    request.extras.length + keptOf(request.replacements).length > 0
   );
 }
 
@@ -68,6 +70,7 @@ export interface DeliveredReviewInput<T extends DeliveryNoteSource> {
    * `null` : le bon ne change pas.
    */
   readonly corrected: Pick<DeliveryNoteState, "lines" | "terms" | "plannedAt"> | null;
+  /** Les remplacements REPRIS, jugés ; un remplacement laissé n'en a pas : le bon le garde. */
   readonly lines: readonly SubstitutedLine[];
   /** Le complément préparé : remplaçants et articles en plus ; `null` : aucun. */
   readonly supplement: SubstitutionSupplement | null;
@@ -130,7 +133,8 @@ export function deliveredReviewOutcomeOf<T extends DeliveryNoteSource>(
       supplement: composed?.seen ?? null,
       extrasSupplement: null,
       ceilingCents: 0,
-      replacementPricing: null,
+      // Des remplacements tous laissés au client : le prix choisi, sans plafond.
+      replacementPricing: input.replacementPricing,
     },
   };
 }

@@ -187,6 +187,8 @@ function applySubstitution(
       delivered: Math.max(corrected - (replaced ?? 0), 0),
       replacement: {
         replacedQuantity: replaced,
+        // Un ancien remplacement reprenait toujours l'article d'origine.
+        originalKept: false,
         replacementSku: line.replacement?.sku ?? '',
         replacementUnit: line.replacement?.saleUnit ?? 'piece',
         replacementQuantity: line.replacement?.quantity ?? null,

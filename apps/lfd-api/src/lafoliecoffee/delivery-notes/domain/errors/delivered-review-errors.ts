@@ -33,6 +33,8 @@ export type DeliveredReviewInputProblem =
   | { readonly kind: "nothing_to_review" }
   | { readonly kind: "pricing_missing" }
   | { readonly kind: "pricing_without_replacement" }
+  | { readonly kind: "offered_not_yet" }
+  | { readonly kind: "kept_as_ordered"; readonly sku: string }
   | { readonly kind: "corrected_twice"; readonly sku: string }
   | { readonly kind: "extra_twice"; readonly sku: string }
   | { readonly kind: "extra_on_altered"; readonly sku: string }
@@ -46,6 +48,10 @@ function problemMessage(reference: string, problem: DeliveredReviewInputProblem)
       return `La revue du bon de la commande ${reference} porte un remplacement : choisissez le prix des remplaçants (au prix d'origine, ou au prix du remplaçant).`;
     case "pricing_without_replacement":
       return `La revue du bon de la commande ${reference} dit un prix de remplaçant sans aucun remplacement : retirez le prix, ou ajoutez le remplacement.`;
+    case "offered_not_yet":
+      return `La revue du bon de la commande ${reference} offre un remplaçant : le geste commercial qui l'offrirait n'est pas encore en service. Choisissez le prix du remplaçant ; un geste commercial pourra s'ajouter quand il viendra.`;
+    case "kept_as_ordered":
+      return `L'article d'origine (${problem.sku}) est laissé au client : il reste facturé, et rien n'est perdu à compenser. Choisissez le prix du remplaçant.`;
     case "corrected_twice":
       return `L'article ${problem.sku} est corrigé sur deux lignes de la revue de la commande ${reference} : gardez une seule ligne, avec le livré réel.`;
     case "extra_twice":

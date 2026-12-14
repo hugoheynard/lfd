@@ -49,6 +49,8 @@ export const deliveredReviewDraftReplacementSchema = z.strictObject({
   replacementSku: adjustmentDraftSkuSchema.optional(),
   replacementQuantity: draftQuantitySchema.optional(),
   replacementSaleUnit: orderSaleUnitSchema.optional(),
+  /** L'article d'origine laissé au client ; absent : repris (un brouillon écrit avant ce choix). */
+  originalKept: z.boolean().optional(),
   reason: deliveredReviewDraftReasonSchema.optional(),
 });
 

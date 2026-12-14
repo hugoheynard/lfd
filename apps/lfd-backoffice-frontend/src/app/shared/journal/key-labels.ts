@@ -513,6 +513,12 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   'accounting_adjustment_proposal.approved': {
     lineReasons: 'Motifs propres des lignes',
     part: 'Ligne',
+    // « En remplacement de N × X, laissé au client » : le bon d'origine n'a pas changé.
+    keptOriginals: 'Remplacements, article d’origine laissé au client',
+    replacedSku: 'Article laissé au client',
+    replacedQuantity: 'Quantité laissée',
+    replacementSku: 'Remplaçant',
+    replacementQuantity: 'Quantité du remplaçant',
   },
   'order.delivered_corrected': {
     billableBeforeCents: 'À facturer avant (bon remis)',

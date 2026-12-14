@@ -31,10 +31,25 @@ const FULL: DeliveredReviewRequest = {
   replacements: [
     {
       replaced: { sku: "CRO", quantity: 2 },
+      originalKept: false,
       replacement: { sku: "PAI-CAMPAGNE", quantity: 2, saleUnit: "piece" },
     },
   ],
   extras: [{ sku: "BRI", quantity: 3, saleUnit: "piece" }],
+  replacementPricing: "replacement",
+};
+
+/** 2 croissants abîmés laissés au client, 2 pains donnés à la place. */
+const KEPT_ONLY: DeliveredReviewRequest = {
+  corrections: [],
+  replacements: [
+    {
+      replaced: { sku: "CRO", quantity: 2 },
+      originalKept: true,
+      replacement: { sku: "PAI-CAMPAGNE", quantity: 2, saleUnit: "piece" },
+    },
+  ],
+  extras: [],
   replacementPricing: "replacement",
 };
 
@@ -152,6 +167,38 @@ describe("DeliveredReviewDesk — un geste, une unité", () => {
     );
     expect(scene.placing.placed).toHaveLength(0);
     expect(scene.corrections.rows.size).toBe(0);
+  });
+});
+
+describe("repris ou laissé", () => {
+  it("🔴 laissé au client : le bon ne change pas, un complément porte le remplaçant, sans remplacement nommé", async () => {
+    const scene = await deliveredReviewScene();
+    const preview = await possible(scene, KEPT_ONLY);
+
+    await scene.review.close(requestOf(KEPT_ONLY, preview));
+
+    expect(scene.corrections.rows.size).toBe(0);
+    expect(preview.seen.correction).toBeNull();
+    expect(preview.seen.ceilingCents).toBe(0);
+    expect(scene.placing.placed).toHaveLength(1);
+    expect(scene.placing.placed[0]?.substitution).toBeUndefined();
+    expect(scene.placing.composed[0]?.lines.map((line) => line.sku)).toEqual(["PAI-CAMPAGNE"]);
+  });
+
+  it("un remplacement laissé ne bouge pas la base : le verrou du prix d'origine ne le refuse pas", async () => {
+    const scene = await deliveredReviewScene();
+    lockAsOrdered(scene);
+
+    expect((await scene.review.preview("ord_1", KEPT_ONLY)).kind).toBe("possible");
+  });
+
+  it("« au prix d'origine » sur des articles tous laissés : refusé avec sa phrase", async () => {
+    const scene = await deliveredReviewScene();
+    const review = { ...KEPT_ONLY, replacementPricing: "as_ordered" as const };
+
+    await expect(scene.review.preview("ord_1", review)).rejects.toThrow(
+      /laissé au client : il reste facturé/,
+    );
   });
 });
 

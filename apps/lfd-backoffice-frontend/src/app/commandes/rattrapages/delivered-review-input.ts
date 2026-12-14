@@ -5,11 +5,6 @@ import type {
   PreviewDeliveredReviewPayload,
   SubstitutionPricing,
 } from '@lfd/contracts';
-import type {
-  DeliveredReviewDraftPayload,
-  DeliveredReviewDraftReasonPayload,
-  DeliveredReviewTakenOverPayload,
-} from '@lfd/backoffice-contracts';
 
 import type { HandedOverArticle } from './handed-over-note';
 
@@ -27,10 +22,15 @@ export interface OwnReasonInput {
   readonly text: string;
 }
 
-/** Le remplacement déplié sous une ligne. */
+/**
+ * Le remplacement déplié sous une ligne. L'article d'origine est repris
+ * (`originalKept` faux : la ligne le perd) ou laissé au client (vrai : la
+ * ligne garde son livré, et le remplaçant est au prix du remplaçant).
+ */
 export interface ReplacementInput {
-  /** Ce que la ligne perd, dans l'unité de la ligne. */
+  /** Les articles remplacés, dans l'unité de la ligne ; repris, la ligne les perd. */
   readonly replacedQuantity: number | null;
+  readonly originalKept: boolean;
   readonly replacementSku: string;
   readonly replacementUnit: OrderSaleUnit;
   readonly replacementQuantity: number | null;
@@ -38,8 +38,9 @@ export interface ReplacementInput {
 }
 
 /**
- * Une ligne du bon. `delivered` est le livré **affiché**, remplacé déduit :
- * le livré corrigé vaut `delivered + replacedQuantity`.
+ * Une ligne du bon. `delivered` est le livré **affiché**, remplacé repris
+ * déduit : le livré corrigé vaut `delivered + replacedQuantity` quand
+ * l'article d'origine est repris, `delivered` quand il est laissé au client.
  */
 export interface ReviewRowInput {
   readonly sku: string;
@@ -67,6 +68,9 @@ export interface ReviewInputState {
 
 const OTHER: DeliveredReviewReasonCode = 'other';
 
+/** Le seul prix d'un remplaçant dont l'article d'origine est laissé au client. */
+export const KEPT_PRICING: SubstitutionPricing = 'replacement';
+
 /** Chaque article du bon, tel qu'il est parti. */
 export function initialRows(articles: readonly HandedOverArticle[]): readonly ReviewRowInput[] {
   return articles.map((article) => ({
@@ -77,9 +81,14 @@ export function initialRows(articles: readonly HandedOverArticle[]): readonly Re
   }));
 }
 
-/** Le livré corrigé de la ligne : l'affiché, plus ce que le remplacement lui a pris. */
+/** Ce qu'un remplacement retire de la ligne : rien quand l'article d'origine est laissé. */
+function takenFrom(replacement: ReplacementInput | null): number {
+  return replacement === null || replacement.originalKept ? 0 : (replacement.replacedQuantity ?? 0);
+}
+
+/** Le livré corrigé de la ligne : l'affiché, plus ce que le remplacement repris lui a pris. */
 export function correctedOf(row: ReviewRowInput): number | null {
-  return row.delivered === null ? null : row.delivered + (row.replacement?.replacedQuantity ?? 0);
+  return row.delivered === null ? null : row.delivered + takenFrom(row.replacement);
 }
 
 /** La ligne dit un autre livré que le bon. */
@@ -100,6 +109,7 @@ export function openReplacement(row: ReviewRowInput): ReviewRowInput {
     delivered: 0,
     replacement: {
       replacedQuantity: all > 0 ? all : null,
+      originalKept: false,
       replacementSku: '',
       replacementUnit: 'piece',
       replacementQuantity: all > 0 ? all : null,
@@ -120,11 +130,31 @@ export function setReplacedQuantity(row: ReviewRowInput, quantity: number | null
   }
   const corrected = correctedOf(row) ?? 0;
   const taken = Math.min(Math.max(quantity ?? 0, 0), corrected);
+  const replacement = { ...row.replacement, replacedQuantity: quantity === null ? null : taken };
+  return { ...row, delivered: corrected - takenFrom(replacement), replacement };
+}
+
+/**
+ * « L'article d'origine : repris / laissé au client », à livré corrigé
+ * constant : laissé, la ligne retrouve ce que le remplacement lui avait pris ;
+ * repris, elle le perd de nouveau.
+ */
+export function setOriginalKept(row: ReviewRowInput, originalKept: boolean): ReviewRowInput {
+  if (row.replacement === null) {
+    return row;
+  }
+  const corrected = correctedOf(row);
+  const replacement = { ...row.replacement, originalKept };
   return {
     ...row,
-    delivered: corrected - taken,
-    replacement: { ...row.replacement, replacedQuantity: quantity === null ? null : taken },
+    delivered: corrected === null ? null : Math.max(corrected - takenFrom(replacement), 0),
+    replacement,
   };
+}
+
+/** La revue porte un remplacement dont l'article d'origine est repris : son prix se choisit. */
+export function hasTakenBack(rows: readonly ReviewRowInput[]): boolean {
+  return rows.some((row) => row.replacement !== null && !row.replacement.originalKept);
 }
 
 /** Un motif propre complet : son code, et le texte quand « Autre » le demande. */
@@ -195,6 +225,7 @@ export function reviewInputOf(
           replacementSku: replacement.replacementSku.trim(),
           replacementQuantity: replacement.replacementQuantity,
           replacementSaleUnit: replacement.replacementUnit,
+          originalKept: replacement.originalKept,
           reason: reasonPayloadOf(replacement.reason),
         });
       }
@@ -215,15 +246,24 @@ export function reviewInputOf(
   if (corrections.length + replacements.length + extras.length === 0) {
     return null;
   }
-  if (replacements.length > 0 && state.pricing === null) {
-    return null;
+  return withPricing(state, { corrections, replacements, extras });
+}
+
+/**
+ * Le prix des remplaçants : celui choisi dès qu'un article d'origine est
+ * repris ; « au prix du remplaçant », forcé, quand tous sont laissés au
+ * client — rien n'est perdu à compenser. `null` tant qu'un prix manque.
+ */
+function withPricing(
+  state: ReviewInputState,
+  lines: Omit<PreviewDeliveredReviewPayload, 'replacementPricing'>,
+): PreviewDeliveredReviewPayload | null {
+  if (lines.replacements.length === 0) {
+    return { ...lines, replacementPricing: null };
   }
-  return {
-    corrections,
-    replacements,
-    extras,
-    replacementPricing: replacements.length > 0 ? state.pricing : null,
-  };
+  const takenBack = lines.replacements.some((line) => !line.originalKept);
+  const pricing = takenBack ? state.pricing : KEPT_PRICING;
+  return pricing === null ? null : { ...lines, replacementPricing: pricing };
 }
 
 /** Le même envoi, sans les motifs : l'aperçu ne dépend pas d'eux, il ne se relit pas pour eux. */
@@ -254,154 +294,4 @@ export function reviewSummary(input: PreviewDeliveredReviewPayload | null): stri
 
 function count(n: number, one: string, many: string): string | null {
   return n === 0 ? null : `${String(n)} ${n === 1 ? one : many}`;
-}
-
-// ── Le brouillon ────────────────────────────────────────────────────────────
-
-function draftReasonOf(
-  reason: OwnReasonInput | null,
-): DeliveredReviewDraftReasonPayload | undefined {
-  if (reason === null) {
-    return undefined;
-  }
-  return {
-    ...(reason.code === null ? {} : { code: reason.code }),
-    ...(reason.text === '' ? {} : { text: reason.text }),
-  };
-}
-
-function ownReasonOfDraft(
-  reason: DeliveredReviewDraftReasonPayload | undefined,
-): OwnReasonInput | null {
-  return reason === undefined ? null : { code: reason.code ?? null, text: reason.text ?? '' };
-}
-
-/**
- * Ce que le brouillon range : les seuls écarts au bon remis, chaque champ
- * pouvant manquer, et les anciens brouillons dont la saisie est partie.
- */
-export function draftPayloadOf(
-  state: ReviewInputState,
-  articles: readonly HandedOverArticle[],
-  takenOver: readonly DeliveredReviewTakenOverPayload[] = [],
-): DeliveredReviewDraftPayload {
-  const corrections: NonNullable<DeliveredReviewDraftPayload['corrections']>[number][] = [];
-  const replacements: NonNullable<DeliveredReviewDraftPayload['replacements']>[number][] = [];
-  for (const row of state.rows) {
-    const article = articles.find((candidate) => candidate.sku === row.sku);
-    const corrected = correctedOf(row);
-    const reason = draftReasonOf(row.reason);
-    if (article !== undefined && (corrected !== article.handedOver || reason !== undefined)) {
-      corrections.push({
-        sku: row.sku,
-        ...(corrected === null ? {} : { delivered: corrected }),
-        ...(reason === undefined ? {} : { reason }),
-      });
-    }
-    const replacement = row.replacement;
-    if (replacement !== null) {
-      const own = draftReasonOf(replacement.reason);
-      replacements.push({
-        replacedSku: row.sku,
-        ...(replacement.replacedQuantity === null || replacement.replacedQuantity < 1
-          ? {}
-          : { replacedQuantity: replacement.replacedQuantity }),
-        ...(replacement.replacementSku.trim() === ''
-          ? {}
-          : { replacementSku: replacement.replacementSku.trim() }),
-        ...(replacement.replacementQuantity === null || replacement.replacementQuantity < 1
-          ? {}
-          : { replacementQuantity: replacement.replacementQuantity }),
-        replacementSaleUnit: replacement.replacementUnit,
-        ...(own === undefined ? {} : { reason: own }),
-      });
-    }
-  }
-  const extras = state.extras.map((extra) => {
-    const own = draftReasonOf(extra.reason);
-    return {
-      ...(extra.sku.trim() === '' ? {} : { sku: extra.sku.trim() }),
-      ...(extra.quantity === null || extra.quantity < 1 ? {} : { quantity: extra.quantity }),
-      saleUnit: extra.unit,
-      ...(own === undefined ? {} : { reason: own }),
-    };
-  });
-  return {
-    ...(corrections.length === 0 ? {} : { corrections }),
-    ...(replacements.length === 0 ? {} : { replacements }),
-    ...(extras.length === 0 ? {} : { extras }),
-    ...(state.pricing === null ? {} : { replacementPricing: state.pricing }),
-    ...(state.reasonCode === null ? {} : { reasonCode: state.reasonCode }),
-    ...(state.reason === '' ? {} : { reason: state.reason }),
-    ...(takenOver.length === 0 ? {} : { takenOver: [...takenOver] }),
-  };
-}
-
-/** Un brouillon qui ne dit rien. */
-export function isEmptyReviewDraft(payload: DeliveredReviewDraftPayload): boolean {
-  return Object.keys(payload).length === 0;
-}
-
-/** La saisie reconstruite d'un brouillon, et les articles cités qui ne sont plus sur le bon. */
-export interface RestoredReview {
-  readonly state: ReviewInputState;
-  readonly dropped: readonly string[];
-  readonly takenOver: readonly DeliveredReviewTakenOverPayload[];
-}
-
-/** Rejoue un brouillon sur le bon d'aujourd'hui ; un article disparu est écarté et nommé. */
-export function inputOfDraft(
-  payload: DeliveredReviewDraftPayload,
-  articles: readonly HandedOverArticle[],
-  firstKey: number,
-): RestoredReview {
-  const known = new Set(articles.map((article) => article.sku));
-  const dropped = new Set<string>();
-  for (const sku of [
-    ...(payload.corrections ?? []).map((line) => line.sku),
-    ...(payload.replacements ?? []).map((line) => line.replacedSku),
-  ]) {
-    if (sku !== undefined && !known.has(sku)) {
-      dropped.add(sku);
-    }
-  }
-  const rows = articles.map((article): ReviewRowInput => {
-    const correction = payload.corrections?.find((line) => line.sku === article.sku);
-    const replacement = payload.replacements?.find((line) => line.replacedSku === article.sku);
-    const corrected = correction?.delivered ?? article.handedOver;
-    const replaced = replacement?.replacedQuantity ?? null;
-    return {
-      sku: article.sku,
-      delivered: Math.max(corrected - (replaced ?? 0), 0),
-      reason: ownReasonOfDraft(correction?.reason),
-      replacement:
-        replacement === undefined
-          ? null
-          : {
-              replacedQuantity: replaced,
-              replacementSku: replacement.replacementSku ?? '',
-              replacementUnit: replacement.replacementSaleUnit ?? 'piece',
-              replacementQuantity: replacement.replacementQuantity ?? null,
-              reason: ownReasonOfDraft(replacement.reason),
-            },
-    };
-  });
-  const extras = (payload.extras ?? []).map((extra, index): ExtraInput => ({
-    key: firstKey + index,
-    sku: extra.sku ?? '',
-    unit: extra.saleUnit ?? 'piece',
-    quantity: extra.quantity ?? null,
-    reason: ownReasonOfDraft(extra.reason),
-  }));
-  return {
-    state: {
-      rows,
-      extras,
-      pricing: payload.replacementPricing ?? null,
-      reasonCode: payload.reasonCode ?? null,
-      reason: payload.reason ?? '',
-    },
-    dropped: [...dropped],
-    takenOver: payload.takenOver ?? [],
-  };
 }

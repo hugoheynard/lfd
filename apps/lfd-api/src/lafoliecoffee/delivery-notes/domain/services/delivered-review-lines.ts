@@ -1,4 +1,4 @@
-import type { SubstitutionPricing } from "@lfd/contracts";
+import type { DeliveredReviewPricing, SubstitutionPricing } from "@lfd/contracts";
 import type { SaleUnit } from "@lfd/money";
 
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
@@ -21,9 +21,14 @@ export interface ReviewCorrection {
   readonly delivered: number;
 }
 
-/** Un remplacement : l'article repris du bon corrigé, et son remplaçant. */
+/**
+ * Un remplacement : l'article remplacé sur le bon corrigé, et son remplaçant.
+ * `originalKept` faux, l'article est REPRIS et le bon le perd ; vrai, il est
+ * LAISSÉ au client et le bon le garde (§ 2.11).
+ */
 export interface ReviewReplacement {
   readonly replaced: { readonly sku: string; readonly quantity: number };
+  readonly originalKept: boolean;
   readonly replacement: {
     readonly sku: string;
     readonly quantity: number;
@@ -43,7 +48,21 @@ export interface DeliveredReviewRequest {
   readonly corrections: readonly ReviewCorrection[];
   readonly replacements: readonly ReviewReplacement[];
   readonly extras: readonly ReviewExtra[];
-  readonly replacementPricing: SubstitutionPricing | null;
+  readonly replacementPricing: DeliveredReviewPricing | null;
+}
+
+/** Les remplacements dont l'article d'origine est repris : le bon le perd. */
+export function takenBackOf<R extends Pick<ReviewReplacement, "originalKept">>(
+  replacements: readonly R[],
+): readonly R[] {
+  return replacements.filter((line) => !line.originalKept);
+}
+
+/** Les remplacements dont l'article d'origine est laissé au client : le bon le garde. */
+export function keptOf<R extends Pick<ReviewReplacement, "originalKept">>(
+  replacements: readonly R[],
+): readonly R[] {
+  return replacements.filter((line) => line.originalKept);
 }
 
 /**
@@ -54,20 +73,18 @@ export interface DeliveredReviewRequest {
  *
  * @throws {DeliveredReviewInputInvalidError}
  */
-export function ensureReviewInputHolds(reference: string, request: DeliveredReviewRequest): void {
-  const { corrections, replacements, extras, replacementPricing } = request;
+export function ensureReviewInputHolds(
+  reference: string,
+  request: DeliveredReviewRequest,
+): SubstitutionPricing | null {
+  const { corrections, replacements, extras } = request;
   const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) => {
     throw new DeliveredReviewInputInvalidError(reference, problem);
   };
   if (corrections.length + replacements.length + extras.length === 0) {
     refuse({ kind: "nothing_to_review" });
   }
-  if (replacements.length > 0 && replacementPricing === null) {
-    refuse({ kind: "pricing_missing" });
-  }
-  if (replacements.length === 0 && replacementPricing !== null) {
-    refuse({ kind: "pricing_without_replacement" });
-  }
+  const pricing = pricingOf(reference, request);
   const twice = firstTwiceOf(corrections.map((line) => line.sku));
   if (twice !== undefined) {
     refuse({ kind: "corrected_twice", sku: twice });
@@ -89,17 +106,52 @@ export function ensureReviewInputHolds(reference: string, request: DeliveredRevi
       refuse({ kind: "extra_is_replacement", sku });
     }
   }
+  return pricing;
+}
+
+/**
+ * Le prix des remplaçants, jugé : présent si et seulement s'il y a un
+ * remplacement ; jamais `offered` — le geste commercial n'est pas en
+ * service ; jamais « au prix d'origine » quand chaque article d'origine est
+ * laissé au client, puisque rien n'est perdu à compenser. Dans une revue qui
+ * mêle les deux, « au prix d'origine » ne vise que les remplacements repris.
+ */
+function pricingOf(reference: string, request: DeliveredReviewRequest): SubstitutionPricing | null {
+  const { replacements, replacementPricing } = request;
+  const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) =>
+    new DeliveredReviewInputInvalidError(reference, problem);
+  if (replacements.length > 0 && replacementPricing === null) {
+    throw refuse({ kind: "pricing_missing" });
+  }
+  if (replacements.length === 0 && replacementPricing !== null) {
+    throw refuse({ kind: "pricing_without_replacement" });
+  }
+  if (replacementPricing === "offered") {
+    throw refuse({ kind: "offered_not_yet" });
+  }
+  if (replacementPricing === "as_ordered" && takenBackOf(replacements).length === 0) {
+    const [kept] = replacements;
+    throw refuse({ kind: "kept_as_ordered", sku: kept?.replaced.sku ?? "" });
+  }
+  return replacementPricing;
 }
 
 function firstTwiceOf(skus: readonly string[]): string | undefined {
   return skus.find((sku, index) => skus.indexOf(sku) !== index);
 }
 
-/** Le livré de la revue : le bon corrigé, le bon corrigé moins les remplacés, et les remplacements jugés. */
+/**
+ * Le livré de la revue : le bon corrigé, le bon corrigé moins les remplacés
+ * repris, et les remplacements repris jugés. Un remplacement laissé se juge
+ * aussi, mais le bon le garde : il n'en sort aucune ligne.
+ */
 export interface ReviewDeparting {
   /** Le livré corrigé, chaque article de la commande une fois ; `null` : aucune correction. */
   readonly corrected: readonly DepartingQuantity[] | null;
-  /** Le livré final, remplacés retirés ; `null` : le bon ne change pas (seuls des articles en plus). */
+  /**
+   * Le livré final, remplacés repris retirés ; `null` : le bon ne change pas
+   * (des articles en plus, des remplacements laissés).
+   */
   readonly departing: readonly DepartingQuantity[] | null;
   readonly lines: readonly SubstitutedLine[];
 }
@@ -112,8 +164,8 @@ export interface ReviewDeparting {
  * article de la commande, jamais au-delà du commandé).
  *
  * @throws {DeliveredInputInvalidError} un livré hors commande ou au-delà du commandé.
- * @throws {SubstitutionRefusedError} un remplacé absent du bon, cité deux
- *   fois, ou en quantité plus grande que son livré corrigé.
+ * @throws {SubstitutionRefusedError} un remplacé — repris ou laissé — absent
+ *   du bon, cité deux fois, ou en quantité plus grande que son livré corrigé.
  */
 export function reviewDepartingOf(
   order: DeliveryNoteSource,
@@ -138,9 +190,22 @@ export function reviewDepartingOf(
       .map((line) => ({ sku: line.sku, quantity: line.delivered })),
   ]);
   const available = new Map(correctedAll.map((line) => [line.sku, line.quantity]));
-  const lines = request.replacements.map((replacement) =>
-    substitutedLineOf(order.orderNumber, noteLines, available, request.replacements, replacement),
-  );
+  // Chaque remplacement se juge contre le livré corrigé, laissé ou repris ;
+  // seuls les repris sont retirés du bon.
+  const judged = request.replacements.map((replacement) => ({
+    originalKept: replacement.originalKept,
+    line: substitutedLineOf(
+      order.orderNumber,
+      noteLines,
+      available,
+      request.replacements,
+      replacement,
+    ),
+  }));
+  const lines = takenBackOf(judged).map(({ line }) => line);
+  if (request.corrections.length === 0 && lines.length === 0) {
+    return { corrected: null, departing: null, lines: [] };
+  }
   const asked = new Map(lines.map((line) => [line.replaced.sku, line.replaced.quantity]));
   return {
     corrected: request.corrections.length === 0 ? null : correctedAll,

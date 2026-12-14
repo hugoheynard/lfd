@@ -9,6 +9,7 @@ import {
   correctedOf,
   isCorrected,
   openReplacement,
+  setOriginalKept,
   setReplacedQuantity,
   type OwnReasonInput,
   type ReplacementInput,
@@ -50,10 +51,13 @@ export class DeliveredReviewLine {
   protected readonly deliveredLabel = computed(() =>
     quantityFieldLabel(`Livré — ${this.article().productName}`, this.article().saleUnit),
   );
-  /** Le livré ne dépasse jamais le commandé, remplacé compris. */
-  protected readonly deliveredMax = computed(
-    () => this.article().ordered - (this.row().replacement?.replacedQuantity ?? 0),
-  );
+  /** Le livré ne dépasse jamais le commandé, remplacé repris compris ; un laissé reste livré. */
+  protected readonly deliveredMax = computed(() => {
+    const replacement = this.row().replacement;
+    const taken =
+      replacement === null || replacement.originalKept ? 0 : (replacement.replacedQuantity ?? 0);
+    return this.article().ordered - taken;
+  });
   /** « −4 » ; « — » quand le livré dit le commandé. */
   protected readonly gap = computed(() => {
     const gap = (this.row().delivered ?? 0) - this.article().ordered;
@@ -80,6 +84,10 @@ export class DeliveredReviewLine {
 
   protected setReplacement(replacement: ReplacementInput): void {
     this.rowChange.emit({ ...this.row(), replacement });
+  }
+
+  protected setOriginalKept(originalKept: boolean): void {
+    this.rowChange.emit(setOriginalKept(this.row(), originalKept));
   }
 
   protected setReplaced(quantity: number | null): void {

@@ -44,6 +44,7 @@ const REVIEW: DeliveredReviewInputPayload = {
       replacementSku: "PAI",
       replacementQuantity: 2,
       replacementSaleUnit: "piece",
+      originalKept: false,
       reason: { code: "substitution_not_declared", text: "plus de croissants" },
     },
   ],
@@ -115,6 +116,7 @@ describe("ProposeDeliveredReviewHandler — proposer", () => {
       replacements: [
         {
           replaced: { sku: "CRO", quantity: 2 },
+          originalKept: false,
           replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" },
         },
       ],
@@ -169,6 +171,37 @@ describe("ProposeDeliveredReviewHandler — proposer", () => {
       .map((event) => event.journalFact())
       .find((fact) => fact.type === "accounting_adjustment_proposal.approved");
     expect(approved?.payload).not.toHaveProperty("lineReasons");
+  });
+
+  it("🔴 un article d'origine laissé au client : le guichet le reçoit, et le fait de la validation le nomme", async () => {
+    const h = harness(false);
+    const kept = {
+      ...REVIEW,
+      replacements: REVIEW.replacements.map((line) => ({ ...line, originalKept: true })),
+    };
+
+    await h.propose({ review: kept });
+
+    expect(h.desk.requests[0]?.review.replacements[0]?.originalKept).toBe(true);
+    const approved = h.events.traced
+      .map((event) => event.journalFact())
+      .find((fact) => fact.type === "accounting_adjustment_proposal.approved");
+    expect(approved?.payload).toMatchObject({
+      keptOriginals: [
+        { replacedSku: "CRO", replacedQuantity: 2, replacementSku: "PAI", replacementQuantity: 2 },
+      ],
+    });
+  });
+
+  it("un article d'origine repris : le fait de la validation n'a pas de `keptOriginals`", async () => {
+    const h = harness(false);
+
+    await h.propose();
+
+    const approved = h.events.traced
+      .map((event) => event.journalFact())
+      .find((fact) => fact.type === "accounting_adjustment_proposal.approved");
+    expect(approved?.payload).not.toHaveProperty("keptOriginals");
   });
 
   it("un motif propre « Autre » sans texte est refusé avant l'aperçu, en nommant la ligne", async () => {

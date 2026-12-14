@@ -12,14 +12,8 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
-import type {
-  CreatedIdResponse,
-  DeliveredReviewPreviewView,
-  OrderAdjustmentStateView,
-} from "@lfd/contracts";
+import type { CreatedIdResponse, OrderAdjustmentStateView } from "@lfd/contracts";
 
-import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
-import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import {
   approve,
   BASE,
@@ -29,18 +23,15 @@ import {
   remittedAccountOrder,
   team,
 } from "./delivered-correction-scene.js";
-import { supplementStateOf } from "./delivered-supplement-scene.js";
+import { invoiceOf, proposeReview, reviewed, reviewPreviewOf } from "./delivered-review-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { PAIN_AU_CHOCOLAT } from "./substitution-scene.js";
 
-type Agent = ReturnType<E2eContext["asSub"]>;
-
 /** Le pain aux raisins du semis, au taux du croissant : l'article en plus. */
 const PAIN_AUX_RAISINS = "VIE-004-1";
 const LOCKED = "delivery_notes.original_price_locked";
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 let ctx: E2eContext;
 
@@ -73,64 +64,6 @@ const REVIEW = {
 
 const EXTRAS_ONLY = { extras: [{ sku: PAIN_AUX_RAISINS, quantity: 1 }] };
 
-async function reviewPreviewOf(
-  agent: Agent,
-  orderId: string,
-  review: object,
-): Promise<DeliveredReviewPreviewView> {
-  return jsonBody<DeliveredReviewPreviewView>(
-    await agent.post(`${BASE}/orders/${orderId}/delivered-review/preview`).send(review).expect(200),
-  );
-}
-
-async function proposeReview(agent: Agent, orderId: string, review: object): Promise<string> {
-  const preview = await reviewPreviewOf(agent, orderId, review);
-  if (preview.kind !== "possible") {
-    throw new Error(`Aperçu refusé : ${preview.code} — ${preview.message}`);
-  }
-  const response = await agent
-    .post(`${BASE}/orders/${orderId}/delivered-review/proposal`)
-    .set(INTENT_KEY, freshIntent())
-    .send({ ...review, reasonCode: "shortfall_not_declared", reason: "", seen: preview.seen })
-    .expect(201);
-  return jsonBody<CreatedIdResponse>(response).id;
-}
-
-/** La facture du mois de ces commandes, par la lecture et le calcul mêmes de la facture. */
-async function invoiceOf(originId: string, orderIds: readonly string[]) {
-  const settled = await supplementStateOf(ctx, originId);
-  const day = new Date(`${settled.settledOn?.toISOString().slice(0, 10) ?? ""}T00:00:00.000Z`);
-  const billable = await ctx.app
-    .get(MonthlyInvoicingReader)
-    .uninvoicedOrders(new Date(day.getTime() - DAY_MS), new Date(day.getTime() + DAY_MS));
-  const orders = billable.filter((order) => orderIds.includes(order.orderId));
-  expect(orders).toHaveLength(orderIds.length);
-  const { invoice } = simulateInvoiceDossier(orders.map((order) => order.frozen));
-  return {
-    categories: invoice.vat.categories.map(({ rate, taxableBaseCents, vatCents }) => ({
-      rate,
-      taxableBaseCents,
-      vatCents,
-    })),
-    totalCents: invoice.totalCents,
-  };
-}
-
-/** Une revue proposée puis validée par une autre personne : rend le complément créé. */
-async function reviewed(
-  orderId: string,
-  { author, approver }: Awaited<ReturnType<typeof team>>,
-  review: object = REVIEW,
-): Promise<string> {
-  const proposalId = await proposeReview(author.agent, orderId, review);
-  const approval = await approve(ctx, approver.agent, proposalId);
-  const supplementId = approval.result["supplementOrderId"];
-  if (typeof supplementId !== "string") {
-    throw new TypeError("La validation n'a pas rendu le complément créé.");
-  }
-  return supplementId;
-}
-
 describe("« Revoir le bon remis » — le livré corrigé et le remplacement en un geste", () => {
   it("🔴 la facture est, au centime, celle du seul livré corrigé : les remplaçants au prix des croissants", async () => {
     const members = await team(ctx);
@@ -139,11 +72,11 @@ describe("« Revoir le bon remis » — le livré corrigé et le remplacement en
     const witness = await remittedAccountOrder(ctx, 5);
     const { proposalId } = await propose(author.agent, witness.id, 4);
     await approve(ctx, approver.agent, proposalId);
-    const expected = await invoiceOf(witness.id, [witness.id]);
+    const expected = await invoiceOf(ctx, witness.id, [witness.id]);
 
     const origin = await remittedAccountOrder(ctx, 5);
-    const supplementId = await reviewed(origin.id, members);
-    const after = await invoiceOf(origin.id, [origin.id, supplementId]);
+    const supplementId = await reviewed(ctx, origin.id, members, REVIEW);
+    const after = await invoiceOf(ctx, origin.id, [origin.id, supplementId]);
 
     expect(after.categories).toEqual(expected.categories);
     expect(after.totalCents).toBe(expected.totalCents);
@@ -151,7 +84,7 @@ describe("« Revoir le bon remis » — le livré corrigé et le remplacement en
 
   it("🔴 la trace garde le motif propre de la ligne remplacée", async () => {
     const origin = await remittedAccountOrder(ctx, 5);
-    await reviewed(origin.id, await team(ctx));
+    await reviewed(ctx, origin.id, await team(ctx), REVIEW);
 
     const trace = await ctx.prisma.accountingAdjustment.findFirstOrThrow({
       where: { orderId: origin.id, gesture: "delivered_review" },
@@ -177,7 +110,7 @@ describe("au prix d'origine, avec des articles en plus", () => {
     await approve(ctx, approver.agent, proposalId);
 
     const origin = await remittedAccountOrder(ctx, 5);
-    const mainId = await reviewed(origin.id, members, { ...REVIEW, ...EXTRAS_ONLY });
+    const mainId = await reviewed(ctx, origin.id, members, { ...REVIEW, ...EXTRAS_ONLY });
     const links = await ctx.prisma.orderSupplement.findMany({
       where: { originOrderId: origin.id },
       select: { orderId: true, kind: true },
@@ -191,8 +124,8 @@ describe("au prix d'origine, avec des articles en plus", () => {
     expect(ceilings.map((one) => one.orderId)).toEqual([mainId]);
 
     // Le témoin corrigé seul, plus le même article en plus : ce que la revue doit facturer.
-    const expected = await invoiceOf(witness.id, [witness.id, extrasId]);
-    const after = await invoiceOf(origin.id, [origin.id, mainId, extrasId]);
+    const expected = await invoiceOf(ctx, witness.id, [witness.id, extrasId]);
+    const after = await invoiceOf(ctx, origin.id, [origin.id, mainId, extrasId]);
     expect(after.categories).toEqual(expected.categories);
     expect(after.totalCents).toBe(expected.totalCents);
   });
@@ -203,7 +136,7 @@ describe("le verrou du prix d'origine", () => {
     const members = await team(ctx);
     const { author } = members;
     const origin = await remittedAccountOrder(ctx, 5);
-    await reviewed(origin.id, members);
+    await reviewed(ctx, origin.id, members, REVIEW);
 
     const again = await reviewPreviewOf(author.agent, origin.id, {
       corrections: [{ sku: CROISSANT, delivered: 1 }],
@@ -218,7 +151,7 @@ describe("le verrou du prix d'origine", () => {
     const members = await team(ctx);
     const { author } = members;
     const origin = await remittedAccountOrder(ctx, 5);
-    await reviewed(origin.id, members);
+    await reviewed(ctx, origin.id, members, REVIEW);
 
     expect(await previewOf(author.agent, origin.id, 1)).toMatchObject({
       kind: "refused",
@@ -275,16 +208,18 @@ describe("les refus communs", () => {
       .expect(409);
   });
 
-  it("un champ du lot suivant (laissé au client) est refusé par la forme", async () => {
+  it("« offert » est refusé avec sa phrase : le geste commercial n'est pas en service", async () => {
     const { author } = await team(ctx);
     const origin = await remittedAccountOrder(ctx, 5);
-    await author.agent
+    const response = await author.agent
       .post(`${BASE}/orders/${origin.id}/delivered-review/preview`)
       .send({
         ...REVIEW,
         replacements: REVIEW.replacements.map((line) => ({ ...line, originalKept: true })),
+        replacementPricing: "offered",
       })
       .expect(400);
+    expect(jsonBody<{ message: string }>(response).message).toMatch(/geste commercial/);
   });
 });
 

@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { TechnicalError } from "../../../../../platform/shared/errors/app-error.js";
 import type { TracedReason } from "../../domain/entities/accounting-adjustment.js";
 import type { GestureDocument, GestureResult } from "../../domain/entities/adjustment-proposal.js";
+import type { KeptOriginal } from "../../domain/events/proposal.events.js";
 import type { LineReason } from "../../domain/value-objects/delivered-review-reason.js";
 
 /** L'intention qui scelle le geste chez son propriétaire : acteur et clé dérivés de la proposition. */
@@ -125,6 +126,14 @@ export abstract class AdjustmentGestureExecutor<
    * gardent. Un geste à un seul motif n'en a aucun : il ne la redéfinit pas.
    */
   lineReasonsOf(_payload: P): readonly LineReason[] {
+    return [];
+  }
+
+  /**
+   * Les remplacements dont l'article d'origine est laissé au client, que le
+   * fait de la validation nomme. Un geste qui n'en connaît pas n'en a aucun.
+   */
+  keptOriginalsOf(_payload: P): readonly KeptOriginal[] {
     return [];
   }
 

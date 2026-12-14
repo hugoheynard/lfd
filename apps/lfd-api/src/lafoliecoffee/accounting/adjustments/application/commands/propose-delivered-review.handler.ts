@@ -182,6 +182,7 @@ function documentOf(review: DeliveredReviewInputPayload): GestureDocument {
       replacementSku: line.replacementSku,
       replacementQuantity: line.replacementQuantity,
       replacementSaleUnit: line.replacementSaleUnit,
+      originalKept: line.originalKept,
       ...reasonOf(line.reason),
     })),
     extras: review.extras.map((line) => ({

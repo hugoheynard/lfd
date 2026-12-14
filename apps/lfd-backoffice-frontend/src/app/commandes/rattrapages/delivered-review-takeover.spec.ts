@@ -54,6 +54,8 @@ describe('takeOverOldDrafts', () => {
         reason: null,
         replacement: {
           replacedQuantity: 6,
+          // Un ancien remplacement reprenait l'article d'origine.
+          originalKept: false,
           replacementSku: 'CER-1',
           replacementUnit: 'piece',
           replacementQuantity: 6,

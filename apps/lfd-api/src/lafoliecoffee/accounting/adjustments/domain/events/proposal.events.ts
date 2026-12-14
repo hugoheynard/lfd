@@ -12,7 +12,9 @@ import type { SelfApprovalReason } from "../value-objects/self-approval-ground.j
 function factOf(
   type: JournalFact["type"],
   proposal: AdjustmentProposal,
-  payload: Readonly<Record<string, string | boolean | readonly LineReason[]>>,
+  payload: Readonly<
+    Record<string, string | boolean | readonly LineReason[] | readonly KeptOriginal[]>
+  >,
 ): JournalFact {
   return {
     type,
@@ -20,6 +22,17 @@ function factOf(
     subjectId: proposal.orderId,
     payload: { subjectLabel: proposal.orderReference, proposalId: proposal.id, ...payload },
   };
+}
+
+/**
+ * Un remplacement dont l'article d'origine est laissé au client : « En
+ * remplacement de N × X, laissé au client ». Le bon d'origine n'a pas changé.
+ */
+export interface KeptOriginal {
+  readonly replacedSku: string;
+  readonly replacedQuantity: number;
+  readonly replacementSku: string;
+  readonly replacementQuantity: number;
 }
 
 /** Un rattrapage d'argent proposé, qui attend sa validation. */
@@ -46,6 +59,8 @@ export class ProposalApprovedEvent implements JournaledEvent {
     readonly selfApprovalGround: SelfApprovalReason | null,
     /** Les motifs propres des lignes ; vide : le champ est absent, le motif commun vaut. */
     readonly lineReasons: readonly LineReason[] = [],
+    /** Les remplacements laissés au client ; vide : le champ est absent. */
+    readonly keptOriginals: readonly KeptOriginal[] = [],
   ) {}
 
   journalFact(): JournalFact {
@@ -54,6 +69,7 @@ export class ProposalApprovedEvent implements JournaledEvent {
       selfApproved: this.selfApprovalGround !== null,
       ...(this.selfApprovalGround === null ? {} : { selfApprovalGround: this.selfApprovalGround }),
       ...(this.lineReasons.length === 0 ? {} : { lineReasons: this.lineReasons }),
+      ...(this.keptOriginals.length === 0 ? {} : { keptOriginals: this.keptOriginals }),
     });
   }
 }

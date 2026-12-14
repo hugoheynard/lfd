@@ -504,6 +504,22 @@ export const ACCOUNTING_FACTS = {
           }),
         )
         .optional(),
+      /**
+       * Les remplacements de « Revoir le bon remis » dont l'article
+       * d'origine est laissé au client : « En remplacement de N × X, laissé
+       * au client ». Absent : aucun, un autre geste, ou un fait écrit avant
+       * ce champ.
+       */
+      keptOriginals: z
+        .array(
+          z.strictObject({
+            replacedSku: z.string().min(1),
+            replacedQuantity: z.number().int().min(1),
+            replacementSku: z.string().min(1),
+            replacementQuantity: z.number().int().min(1),
+          }),
+        )
+        .optional(),
     }),
   ),
   /** Refusée par un validateur, avec sa note ; rien n'a changé. */

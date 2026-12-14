@@ -33,6 +33,7 @@ export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_rev
           replacementSku: line.replacementSku,
           replacementQuantity: line.replacementQuantity,
           replacementSaleUnit: line.replacementSaleUnit,
+          originalKept: line.originalKept,
           reason: reasonDocumentOf(line.reason),
         }),
       ),

@@ -69,10 +69,21 @@ export const deliveredReviewCorrectionSchema = z.strictObject({
 export type DeliveredReviewCorrectionPayload = z.infer<typeof deliveredReviewCorrectionSchema>;
 
 /**
- * Un remplacement, mesuré sur le bon déjà corrigé : l'article d'origine est
- * repris (le bon le perd), le remplaçant entre par le complément. Le
- * remplacé se dit dans l'unité de sa ligne ; le remplaçant, en pièces sauf
- * mention.
+ * Le prix des remplaçants d'une revue : ceux d'un remplacement, et
+ * `offered` — le remplaçant d'un article laissé au client offert par un
+ * geste commercial. Le geste commercial n'est pas encore en service : le
+ * domaine refuse `offered` avec sa phrase.
+ */
+export const DELIVERED_REVIEW_PRICINGS = [...SUBSTITUTION_PRICINGS, "offered"] as const;
+export type DeliveredReviewPricing = (typeof DELIVERED_REVIEW_PRICINGS)[number];
+
+/**
+ * Un remplacement, mesuré sur le bon déjà corrigé. L'article d'origine est
+ * **repris** (`originalKept: false`, le défaut) : le bon le perd, le
+ * remplaçant entre par le complément. Il est **laissé au client**
+ * (`originalKept: true`) : le bon le garde, et le remplaçant entre par le
+ * complément au prix du remplaçant, comme un article en plus. Le remplacé se
+ * dit dans l'unité de sa ligne ; le remplaçant, en pièces sauf mention.
  */
 export const deliveredReviewReplacementSchema = z.strictObject({
   replacedSku: z.string().trim().min(1),
@@ -80,6 +91,7 @@ export const deliveredReviewReplacementSchema = z.strictObject({
   replacementSku: z.string().trim().min(1),
   replacementQuantity: z.number().int().min(1),
   replacementSaleUnit: orderSaleUnitSchema.default("piece"),
+  originalKept: z.boolean().default(false),
   reason: deliveredReviewLineReasonSchema.nullable().default(null),
 });
 export type DeliveredReviewReplacementPayload = z.infer<typeof deliveredReviewReplacementSchema>;
@@ -111,7 +123,7 @@ export const deliveredReviewInputSchema = z.strictObject({
     .max(DELIVERED_REVIEW_LINES_MAX)
     .default([]),
   extras: z.array(deliveredReviewExtraSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
-  replacementPricing: z.enum(SUBSTITUTION_PRICINGS).nullable().default(null),
+  replacementPricing: z.enum(DELIVERED_REVIEW_PRICINGS).nullable().default(null),
 });
 export type DeliveredReviewInputPayload = z.infer<typeof deliveredReviewInputSchema>;
 
@@ -220,4 +232,17 @@ export interface DeliveredReviewLineReasonView {
   readonly reasonCode: DeliveredReviewReasonCode;
   /** « Libellé — texte ». */
   readonly reason: string;
+}
+
+/**
+ * Un remplacement dont l'article d'origine est laissé au client, tel que le
+ * journal le garde (`keptOriginals`) : le complément porte le remplaçant, le
+ * bon d'origine n'a pas changé. Se lit « En remplacement de N × X, laissé au
+ * client ».
+ */
+export interface DeliveredReviewKeptOriginalView {
+  readonly replacedSku: string;
+  readonly replacedQuantity: number;
+  readonly replacementSku: string;
+  readonly replacementQuantity: number;
 }

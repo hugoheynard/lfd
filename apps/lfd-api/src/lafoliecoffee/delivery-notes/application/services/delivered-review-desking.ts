@@ -26,8 +26,11 @@ import {
 } from "../../domain/ports/delivered-review.desk.js";
 import {
   ensureReviewInputHolds,
+  keptOf,
+  takenBackOf,
   type DeliveredReviewRequest,
   type ReviewExtra,
+  type ReviewReplacement,
 } from "../../domain/services/delivered-review-lines.js";
 import {
   sameDeliveredReviewSeen,
@@ -172,7 +175,9 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
           outcome.seen.replacementPricing === null
             ? undefined
             : {
-                pairs: pairsOf(outcome.replaced, { lines: request.review.replacements }),
+                pairs: pairsOf(outcome.replaced, {
+                  lines: takenBackOf(request.review.replacements),
+                }),
                 correctionId: recorded.id,
                 ceilingCents: outcome.ceilingCents,
                 pricing: outcome.seen.replacementPricing,
@@ -215,7 +220,8 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
   /**
    * Les remplaçants puis les articles en plus, tarifés hors verrou au jour de
    * la passation de la commande — dans un complément, ou deux quand les
-   * remplaçants sont ramenés au prix d'origine (`splitsSupplements`).
+   * remplaçants repris sont ramenés au prix d'origine (`splitsSupplements`) :
+   * le second porte alors les remplaçants laissés et les articles en plus.
    */
   private async quotesOf(
     orderId: string,
@@ -228,12 +234,17 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
       order?.orderNumber ?? orderId,
       review.replacements.map((line) => line.replacement.sku),
     );
-    const replacements = review.replacements.map(({ replacement }) => replacement);
+    const replacementOf = ({ replacement }: ReviewReplacement) => replacement;
     const split = splitsSupplements(review);
-    const main = split ? replacements : [...replacements, ...review.extras];
+    // Au prix d'origine, le remplaçant d'un article laissé se tarifie comme un
+    // article en plus : la remise de plafond ne le ramène pas.
+    const main = split
+      ? takenBackOf(review.replacements).map(replacementOf)
+      : [...review.replacements.map(replacementOf), ...review.extras];
+    const extras = [...keptOf(review.replacements).map(replacementOf), ...review.extras];
     return {
       main: await this.quoteOf(orderId, main, staffUserId),
-      extras: split ? await this.quoteOf(orderId, review.extras, staffUserId) : null,
+      extras: split ? await this.quoteOf(orderId, extras, staffUserId) : null,
     };
   }
 

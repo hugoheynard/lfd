@@ -197,6 +197,7 @@ export class ApproveProposalHandler implements ICommandHandler<
           proposal,
           adjustment.approval?.selfApprovalGround ?? null,
           adjustment.lineReasons,
+          executor.keptOriginalsOf(executor.readPayload(proposal.act.payload)),
         ),
       );
       this.bell.ringAfterCommit(
