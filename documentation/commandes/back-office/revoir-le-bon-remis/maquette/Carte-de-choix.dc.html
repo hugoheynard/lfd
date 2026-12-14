@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Carte de choix — proposition fold</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              system-ui,
+              -apple-system,
+              "Segoe UI",
+              sans-serif;
+            color: #1a1d23;
+            -webkit-font-smoothing: antialiased;
+          }
+          button {
+            font: inherit;
+            color: inherit;
+          }
+          .ch {
+            display: flex;
+            gap: 10px;
+            text-align: left;
+            border: 1px solid #d3d8e2;
+            border-radius: 6px;
+            background: #fff;
+            padding: 12px 14px;
+            width: 100%;
+            box-sizing: border-box;
+          }
+          .dot {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            border-radius: 50%;
+            border: 1.5px solid #9aa3b2;
+            box-sizing: border-box;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          width: 720px;
+          height: 560px;
+          box-sizing: border-box;
+          padding: 40px;
+          background: #fff;
+          font-size: 14px;
+          line-height: 1.5;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        "
+      >
+        <div>
+          <h1 style="margin: 0; font-size: 20px; font-weight: 600">Carte de choix</h1>
+          <p style="margin: 4px 0 0; color: #4a5468">
+            Proposition pour fold : un bouton radio sur deux lignes, quand l’option a besoin d’une
+            conséquence pour être comprise. Groupe de 2 à 3 cartes, toujours une sélectionnée.
+          </p>
+        </div>
+        <div
+          style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px"
+        >
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #5f6b7a">Repos</span>
+            <button class="ch">
+              <span class="dot"></span
+              ><span
+                ><span style="display: block; font-weight: 600">Non, ils manquaient</span
+                ><span style="display: block; color: #4a5468; font-size: 12px"
+                  >ou ont été repris : ils ne sont plus facturés</span
+                ></span
+              >
+            </button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #5f6b7a">Sélectionnée</span>
+            <button
+              class="ch"
+              aria-pressed="true"
+              style="border-color: #2643aa; box-shadow: inset 0 0 0 1px #2643aa"
+            >
+              <span class="dot" style="border: 5px solid #2643aa"></span
+              ><span
+                ><span style="display: block; font-weight: 600">Oui, le client les garde</span
+                ><span style="display: block; color: #4a5468; font-size: 12px"
+                  >les deux articles sont facturés</span
+                ></span
+              >
+            </button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #5f6b7a">Survol</span>
+            <button class="ch" style="border-color: #9aa3b2">
+              <span class="dot"></span
+              ><span
+                ><span style="display: block; font-weight: 600">3,80 €</span
+                ><span style="display: block; color: #4a5468; font-size: 12px"
+                  >ce que coûtaient les pains au chocolat</span
+                ></span
+              >
+            </button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #5f6b7a">Focus clavier</span>
+            <button class="ch" style="outline: 2px solid #2643aa; outline-offset: 1px">
+              <span class="dot"></span
+              ><span
+                ><span style="display: block; font-weight: 600">26,25 €</span
+                ><span style="display: block; color: #4a5468; font-size: 12px"
+                  >au prix des baguettes, 1,05 € pièce</span
+                ></span
+              >
+            </button>
+          </div>
+        </div>
+        <div
+          style="
+            border-top: 1px solid #e6e9ef;
+            padding-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            font-size: 12px;
+            color: #4a5468;
+          "
+        >
+          <div>
+            <div style="font-weight: 600; color: #1a1d23">Anatomie</div>
+            Pastille 16 px · titre 14/600 · conséquence 12/400 · marge 12×14 · rayon 6
+          </div>
+          <div>
+            <div style="font-weight: 600; color: #1a1d23">Jetons navi</div>
+            border-field · primary (sélection) · text · text-secondary
+          </div>
+          <div>
+            <div style="font-weight: 600; color: #1a1d23">Accessibilité</div>
+            role radiogroup, flèches pour changer, cible de 48 px de haut
+          </div>
+        </div>
+      </div>
+    </x-dc>
+    <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":560}}'>
+      class Component extends DCLogic {
+        renderVals() { return {}; }
+      }
+    </script>
+  </body>
+</html>

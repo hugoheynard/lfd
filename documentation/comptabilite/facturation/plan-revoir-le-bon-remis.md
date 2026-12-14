@@ -489,6 +489,9 @@ gestures: [
 
 #### Lot C — le panneau
 
+> La présentation suit la maquette de Claude Design reçue le 2026-12-14 :
+> [`revoir-le-bon-remis/`](../../commandes/back-office/revoir-le-bon-remis/README.md).
+
 `commandes/rattrapages/delivered-review-dialog/`, fold-ng d'abord, à la place
 des trois entrées du menu « Rattrapage » et de la ligne du bon au pointage.
 Les lignes viennent du bon remis ; l'aperçu de `POST …/delivered-review/preview`.

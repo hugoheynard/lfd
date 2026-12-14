@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Revoir le bon remis</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              system-ui,
+              -apple-system,
+              "Segoe UI",
+              sans-serif;
+            color: #1a1d23;
+            -webkit-font-smoothing: antialiased;
+          }
+          button,
+          select,
+          input {
+            font: inherit;
+            color: inherit;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+          }
+          .cols {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+          }
+          .edit {
+            min-width: 0;
+            overflow: auto;
+            padding: 0 32px 40px;
+          }
+          .side {
+            border-left: 1px solid #e6e9ef;
+            background: #fafbfc;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+          }
+          .bar {
+            display: none;
+          }
+          .g5 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 84px 132px 96px 40px;
+            gap: 16px;
+            align-items: center;
+          }
+          .g4 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 132px 96px 23px;
+            gap: 16px;
+            align-items: center;
+          }
+          .two {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+          }
+          .scr {
+            min-height: 100vh;
+            box-sizing: border-box;
+            padding: 40px 24px;
+          }
+          .dlg {
+            height: min(820px, calc(100vh - 80px));
+            max-width: 1200px;
+            border-radius: 8px;
+          }
+          .hd {
+            padding: 20px 20px 16px 32px;
+          }
+          @media (max-width: 920px) {
+            .cols {
+              grid-template-columns: minmax(0, 1fr);
+            }
+            .side {
+              display: none;
+            }
+            .bar {
+              display: block;
+            }
+            .edit {
+              padding: 0 24px 24px;
+            }
+            .hd {
+              padding: 20px 16px 16px 24px;
+            }
+          }
+          @media (max-width: 620px) {
+            .g5 {
+              grid-template-columns: minmax(0, 1fr) 116px 76px 36px;
+              gap: 10px;
+            }
+            .g4 {
+              grid-template-columns: minmax(0, 1fr) 116px 0 0;
+              gap: 10px;
+            }
+            .c2 {
+              display: none;
+            }
+            .two {
+              grid-template-columns: minmax(0, 1fr);
+            }
+            .edit {
+              padding: 0 16px 24px;
+            }
+            .scr {
+              padding: 0;
+            }
+            .dlg {
+              height: 100vh;
+              border-radius: 0;
+            }
+            .hd {
+              padding: 14px 8px 12px 16px;
+              flex-wrap: wrap;
+            }
+            .bar > div {
+              padding-left: 16px !important;
+              padding-right: 16px !important;
+            }
+          }
+          .stp {
+            display: inline-flex;
+            align-items: center;
+            height: 36px;
+            border: 1px solid #d3d8e2;
+            border-radius: 4px;
+            background: #fff;
+          }
+          .stp.on {
+            border-color: #2643aa;
+            box-shadow: inset 0 0 0 1px #2643aa;
+          }
+          .stp button {
+            width: 36px;
+            height: 34px;
+            border: 0;
+            background: none;
+            color: #4a5468;
+            cursor: pointer;
+            font-size: 16px;
+          }
+          .stp button:hover {
+            background: #f3f5f8;
+            color: #1a1d23;
+          }
+          .stp button:disabled {
+            color: #c2c8d3;
+            background: none;
+            cursor: not-allowed;
+          }
+          .ico {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: #5f6b7a;
+            cursor: pointer;
+          }
+          .ico:hover {
+            background: #f3f5f8;
+            color: #2643aa;
+          }
+          .lnk {
+            border: 0;
+            background: none;
+            padding: 4px 0;
+            color: #4a5468;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-color: #d3d8e2;
+          }
+          .lnk:hover {
+            color: #2643aa;
+            text-decoration-color: #2643aa;
+          }
+          .ch {
+            display: flex;
+            gap: 10px;
+            text-align: left;
+            border: 1px solid #d3d8e2;
+            border-radius: 6px;
+            background: #fff;
+            padding: 12px 14px;
+            cursor: pointer;
+            width: 100%;
+          }
+          .ch:hover {
+            border-color: #9aa3b2;
+          }
+          .ch.on {
+            border-color: #2643aa;
+            box-shadow: inset 0 0 0 1px #2643aa;
+          }
+          .dot {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            border-radius: 50%;
+            border: 1.5px solid #9aa3b2;
+            box-sizing: border-box;
+          }
+          .ch.on .dot {
+            border: 5px solid #2643aa;
+          }
+          .fld {
+            width: 100%;
+            height: 40px;
+            box-sizing: border-box;
+            padding: 0 12px;
+            border: 1px solid #d3d8e2;
+            border-radius: 4px;
+            background: #fff;
+          }
+          .fld:focus,
+          .stp button:focus-visible,
+          .ch:focus-visible,
+          .ico:focus-visible,
+          .sec:focus-visible,
+          .btn:focus-visible {
+            outline: 2px solid #2643aa;
+            outline-offset: 1px;
+          }
+          .opt {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            border: 0;
+            background: none;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+          }
+          .opt:hover,
+          .opt.hi {
+            background: #eef2fc;
+          }
+          .btn {
+            height: 44px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 4px;
+            background: #2643aa;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+          }
+          .btn:disabled {
+            background: #e6e9ef;
+            color: #7b8496;
+            cursor: not-allowed;
+          }
+          .sec {
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid #d3d8e2;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            color: #2643aa;
+          }
+          @keyframes fa {
+            from {
+              background: #dfe6fa;
+            }
+            to {
+              background: transparent;
+            }
+          }
+          @keyframes fb {
+            from {
+              background: #dfe6fa;
+            }
+            to {
+              background: transparent;
+            }
+          }
+        </style>
+      </helmet>
+      <div
+        class="scr"
+        style="
+          background: #8a909c;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 14px;
+          line-height: 1.5;
+        "
+      >
+        <div
+          class="dlg"
+          role="dialog"
+          aria-labelledby="t"
+          style="
+            width: 100%;
+            background: #fff;
+            box-shadow:
+              0 2px 4px rgba(20, 27, 43, 0.06),
+              0 24px 60px -24px rgba(20, 27, 43, 0.45);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+          "
+        >
+          <header
+            class="hd"
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              gap: 4px 16px;
+              border-bottom: 1px solid #e6e9ef;
+            "
+          >
+            <div style="min-width: 0">
+              <h1
+                id="t"
+                style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em"
+              >
+                Revoir le bon remis
+              </h1>
+              <p style="margin: 4px 0 0; color: #4a5468">
+                ORD-1159 · SAS Les Tommeuses · BL-1159-1 · livré le 28 novembre
+              </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <sc-if value="{{saveOk}}" hint-placeholder-val="{{true}}"
+                ><span role="status" style="color: #5f6b7a; font-size: 12px; white-space: nowrap"
+                  >{{saveText}}</span
+                ></sc-if
+              >
+              <sc-if value="{{saveErr}}" hint-placeholder-val="{{false}}"
+                ><span role="alert" style="color: #8f6508; font-size: 12px; white-space: nowrap"
+                  >Brouillon non enregistré ·
+                  <button
+                    class="lnk"
+                    style="color: #8f6508; text-decoration-color: #8f6508"
+                    onClick="{{retry}}"
+                  >
+                    Réessayer
+                  </button></span
+                ></sc-if
+              >
+              <button class="ico" aria-label="Fermer">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M3 3l10 10M13 3L3 13"></path>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+            <div
+              style="
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 32px;
+              "
+            >
+              <div style="max-width: 440px; text-align: center">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <circle cx="20" cy="20" r="19" stroke="#146b48" stroke-width="1.5"></circle>
+                  <path d="M12 20.5l5.5 5.5L28 15" stroke="#146b48" stroke-width="2"></path>
+                </svg>
+                <h2 style="margin: 16px 0 4px; font-size: 20px; font-weight: 600">
+                  Correction validée
+                </h2>
+                <p style="margin: 0 0 20px; color: #4a5468">
+                  Le bon BL-1159-1 repasse au pointage, puis part sur la facture de décembre.
+                </p>
+                <div
+                  class="num"
+                  style="
+                    display: inline-grid;
+                    grid-template-columns: auto auto;
+                    gap: 4px 32px;
+                    text-align: left;
+                    padding: 16px 24px;
+                    border: 1px solid #e6e9ef;
+                    border-radius: 6px;
+                  "
+                >
+                  <span style="color: #4a5468">Avant</span
+                  ><span style="text-align: right; color: #4a5468">{{before}}</span
+                  ><span style="font-weight: 600">Après</span
+                  ><span style="text-align: right; font-weight: 600">{{after}}</span
+                  ><span style="color: #4a5468">Écart</span
+                  ><span style="{{diffStyle}}">{{diff}}</span>
+                </div>
+                <div style="margin-top: 24px">
+                  <button class="sec" onClick="{{reopen}}">Revenir à la saisie</button>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{editing}}" hint-placeholder-val="{{true}}">
+            <div class="cols">
+              <div class="edit" id="scroller">
+                <div
+                  style="
+                    position: sticky;
+                    top: 0;
+                    z-index: 5;
+                    background: #fff;
+                    padding: 16px 0 12px;
+                    border-bottom: 1px solid #e6e9ef;
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px 12px;
+                    align-items: center;
+                  "
+                >
+                  <div style="position: relative; flex: 1 1 240px; min-width: 0">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="#5f6b7a"
+                      stroke-width="1.6"
+                      style="position: absolute; left: 12px; top: 12px"
+                      aria-hidden="true"
+                    >
+                      <circle cx="7" cy="7" r="4.5"></circle>
+                      <path d="M10.5 10.5L14 14"></path>
+                    </svg>
+                    <input
+                      class="fld"
+                      type="search"
+                      role="combobox"
+                      aria-expanded="{{showList}}"
+                      aria-controls="res"
+                      aria-activedescendant="{{activeId}}"
+                      aria-label="Rechercher un article"
+                      placeholder="Rechercher un article du bon"
+                      style="padding-left: 36px"
+                      value="{{q}}"
+                      onInput="{{setQ}}"
+                      onKeyDown="{{onKey}}"
+                    />
+                    <sc-if value="{{showList}}" hint-placeholder-val="{{false}}">
+                      <div
+                        id="res"
+                        role="listbox"
+                        style="
+                          position: absolute;
+                          left: 0;
+                          right: 0;
+                          top: 46px;
+                          background: #fff;
+                          border: 1px solid #d3d8e2;
+                          border-radius: 6px;
+                          box-shadow:
+                            0 1px 2px rgba(20, 27, 43, 0.06),
+                            0 12px 32px -16px rgba(20, 27, 43, 0.3);
+                          padding: 4px;
+                        "
+                      >
+                        <sc-for list="{{opts}}" as="o" hint-placeholder-count="2">
+                          <button
+                            id="{{o.id}}"
+                            class="{{o.cls}}"
+                            role="option"
+                            aria-selected="{{o.hi}}"
+                            tabindex="-1"
+                            onClick="{{o.go}}"
+                            onMouseEnter="{{o.hover}}"
+                          >
+                            <span>{{o.pre}}<b style="font-weight: 600">{{o.mid}}</b>{{o.post}}</span
+                            ><span class="num" style="{{o.infoStyle}}">{{o.info}}</span>
+                          </button>
+                        </sc-for>
+                        <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}"
+                          ><p style="margin: 0; padding: 10px 12px; color: #5f6b7a">
+                            Aucun article ne correspond.
+                          </p></sc-if
+                        >
+                      </div>
+                    </sc-if>
+                  </div>
+                  <label
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      color: #4a5468;
+                      white-space: nowrap;
+                      cursor: pointer;
+                    "
+                    ><input
+                      type="checkbox"
+                      checked="{{onlyChanged}}"
+                      onChange="{{toggleOnly}}"
+                      style="width: 16px; height: 16px; accent-color: #2643aa; margin: 0"
+                    />Lignes modifiées seulement</label
+                  >
+                  <button class="sec" onClick="{{addExtraTop}}">+ Ajouter un article</button>
+                </div>
+
+                <h2 style="margin: 24px 0 2px; font-size: 16px; font-weight: 600">
+                  Ce qui est vraiment parti
+                </h2>
+                <p style="margin: 0 0 16px; color: #4a5468">
+                  Corrigez la quantité partie. Un article remplacé par un autre : bouton
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    style="vertical-align: -2px"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 5h10l-3-3M14 11H4l3 3"></path>
+                  </svg>
+                  en bout de ligne.
+                </p>
+
+                <div
+                  class="g5"
+                  style="
+                    padding-bottom: 8px;
+                    border-bottom: 1px solid #d3d8e2;
+                    color: #5f6b7a;
+                    font-size: 12px;
+                  "
+                >
+                  <span>Article</span><span class="c2" style="text-align: right">Commandé</span
+                  ><span style="text-align: center">Parti</span
+                  ><span style="text-align: right">Effet HT</span><span></span>
+                </div>
+
+                <sc-for list="{{lines}}" as="l" hint-placeholder-count="7">
+                  <div id="line-{{l.id}}" style="{{l.rowStyle}}">
+                    <div class="g5" style="padding: 12px 0">
+                      <div style="min-width: 0">
+                        <div style="{{l.nameStyle}}">{{l.n}}</div>
+                        <div class="num" style="color: #5f6b7a; font-size: 12px">
+                          {{l.unit}} HT pièce
+                        </div>
+                      </div>
+                      <div class="num c2" style="text-align: right; color: #4a5468">{{l.o}}</div>
+                      <div style="text-align: center">
+                        <sc-if value="{{l.editable}}" hint-placeholder-val="{{true}}"
+                          ><span class="{{l.stpCls}}"
+                            ><button
+                              aria-label="Un de moins"
+                              onClick="{{l.dec}}"
+                              disabled="{{l.decDis}}"
+                            >
+                              −</button
+                            ><span
+                              class="num"
+                              style="min-width: 40px; text-align: center; font-weight: 600"
+                              >{{l.d}}</span
+                            ><button
+                              aria-label="Un de plus"
+                              onClick="{{l.inc}}"
+                              disabled="{{l.incDis}}"
+                            >
+                              +
+                            </button></span
+                          ></sc-if
+                        >
+                        <sc-if value="{{l.derived}}" hint-placeholder-val="{{false}}"
+                          ><span class="num" style="display: block; font-weight: 600"
+                            >{{l.shown}}</span
+                          ><span class="num" style="display: block; font-size: 12px; color: #5f6b7a"
+                            >{{l.rqv}} remplacés</span
+                          ></sc-if
+                        >
+                      </div>
+                      <div class="num" style="{{l.effStyle}}">{{l.eff}}</div>
+                      <div>
+                        <sc-if value="{{l.canSwap}}" hint-placeholder-val="{{true}}"
+                          ><button
+                            class="ico"
+                            aria-label="Remplacé par un autre article"
+                            title="Remplacé par un autre article"
+                            onClick="{{l.swap}}"
+                          >
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              aria-hidden="true"
+                            >
+                              <path d="M2 5h10l-3-3M14 11H4l3 3"></path>
+                            </svg></button
+                        ></sc-if>
+                      </div>
+                    </div>
+
+                    <sc-if value="{{l.hasMotifRow}}" hint-placeholder-val="{{false}}">
+                      <div
+                        style="
+                          display: flex;
+                          flex-wrap: wrap;
+                          align-items: center;
+                          gap: 4px 12px;
+                          margin: -6px 0 12px;
+                          font-size: 12px;
+                          color: #4a5468;
+                        "
+                      >
+                        <sc-if value="{{l.own}}" hint-placeholder-val="{{false}}">
+                          <label style="display: flex; align-items: center; gap: 8px"
+                            >Motif propre
+                            <select
+                              class="fld"
+                              style="height: 32px; width: auto; font-size: 12px"
+                              value="{{l.ownVal}}"
+                              onChange="{{l.setOwn}}"
+                            >
+                              <sc-for list="{{groups}}" as="gr"
+                                ><optgroup label="{{gr.g}}">
+                                  <sc-for list="{{gr.r}}" as="r"
+                                    ><option value="{{r}}">{{r}}</option></sc-for
+                                  >
+                                </optgroup></sc-for
+                              >
+                            </select></label
+                          >
+                          <button class="lnk" onClick="{{l.dropOwn}}">
+                            Utiliser le motif commun
+                          </button>
+                        </sc-if>
+                        <sc-if value="{{l.noOwn}}" hint-placeholder-val="{{true}}"
+                          ><button class="lnk" onClick="{{l.addOwn}}">
+                            Motif différent pour cette ligne
+                          </button></sc-if
+                        >
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{l.r}}" hint-placeholder-val="{{false}}">
+                      <div
+                        style="
+                          margin: 0 0 16px;
+                          padding: 16px;
+                          border: 1px solid #d3d8e2;
+                          border-radius: 6px;
+                          background: #fafbfc;
+                        "
+                      >
+                        <div class="g4">
+                          <label style="display: flex; align-items: center; gap: 10px; min-width: 0"
+                            ><span style="color: #4a5468; white-space: nowrap"
+                              >Livré à la place</span
+                            >
+                            <select
+                              class="fld"
+                              aria-label="Article livré à la place"
+                              value="{{l.rs}}"
+                              onChange="{{l.setSub}}"
+                            >
+                              <sc-for list="{{cat}}" as="c"
+                                ><option value="{{c.i}}">{{c.n}}</option></sc-for
+                              >
+                            </select></label
+                          >
+                          <div style="text-align: center">
+                            <span class="stp"
+                              ><button
+                                aria-label="Un de moins"
+                                onClick="{{l.rn.dec}}"
+                                disabled="{{l.rn.decDis}}"
+                              >
+                                −</button
+                              ><span
+                                class="num"
+                                style="min-width: 40px; text-align: center; font-weight: 600"
+                                >{{l.rn.v}}</span
+                              ><button aria-label="Un de plus" onClick="{{l.rn.inc}}">
+                                +
+                              </button></span
+                            >
+                          </div>
+                          <div></div>
+                          <div></div>
+                        </div>
+
+                        <p id="q1-{{l.id}}" style="margin: 16px 0 8px; font-weight: 600">
+                          Les {{l.nLow}} commandés sont-ils chez le client ?
+                        </p>
+                        <div
+                          class="two"
+                          role="radiogroup"
+                          aria-labelledby="q1-{{l.id}}"
+                          onKeyDown="{{l.keyKept}}"
+                        >
+                          <button
+                            class="{{l.kNo}}"
+                            role="radio"
+                            aria-checked="{{l.kNoP}}"
+                            tabindex="{{l.kNoT}}"
+                            onClick="{{l.setGone}}"
+                          >
+                            <span class="dot"></span
+                            ><span
+                              ><span style="display: block; font-weight: 600"
+                                >Non, il en manquait</span
+                              ><span style="display: block; color: #4a5468; font-size: 12px"
+                                >ou ils ont été repris : ils ne sont plus facturés</span
+                              ></span
+                            >
+                          </button>
+                          <button
+                            class="{{l.kYes}}"
+                            role="radio"
+                            aria-checked="{{l.kYesP}}"
+                            tabindex="{{l.kYesT}}"
+                            onClick="{{l.setKept}}"
+                          >
+                            <span class="dot"></span
+                            ><span
+                              ><span style="display: block; font-weight: 600"
+                                >Oui, le client les garde</span
+                              ><span style="display: block; color: #4a5468; font-size: 12px"
+                                >les deux articles sont facturés</span
+                              ></span
+                            >
+                          </button>
+                        </div>
+
+                        <sc-if value="{{l.gone}}" hint-placeholder-val="{{false}}">
+                          <div class="g4" style="margin-top: 16px">
+                            <span style="color: #4a5468">{{l.nCap}} manquants</span>
+                            <div style="text-align: center">
+                              <span class="stp on"
+                                ><button
+                                  aria-label="Un de moins"
+                                  onClick="{{l.rq.dec}}"
+                                  disabled="{{l.rq.decDis}}"
+                                >
+                                  −</button
+                                ><span
+                                  class="num"
+                                  style="min-width: 40px; text-align: center; font-weight: 600"
+                                  >{{l.rq.v}}</span
+                                ><button
+                                  aria-label="Un de plus"
+                                  onClick="{{l.rq.inc}}"
+                                  disabled="{{l.rq.incDis}}"
+                                >
+                                  +
+                                </button></span
+                              >
+                            </div>
+                            <div></div>
+                            <div></div>
+                          </div>
+                          <p id="q2-{{l.id}}" style="margin: 16px 0 8px; font-weight: 600">
+                            À quel prix facturer les {{l.rn.v}} {{l.subLow}} ?
+                          </p>
+                          <div
+                            class="two"
+                            role="radiogroup"
+                            aria-labelledby="q2-{{l.id}}"
+                            onKeyDown="{{l.keyPrice}}"
+                          >
+                            <button
+                              class="{{l.pOrig}}"
+                              role="radio"
+                              aria-checked="{{l.pOrigP}}"
+                              tabindex="{{l.pOrigT}}"
+                              onClick="{{l.setOrig}}"
+                            >
+                              <span class="dot"></span
+                              ><span
+                                ><span class="num" style="display: block; font-weight: 600"
+                                  >{{l.origTot}}</span
+                                ><span style="display: block; color: #4a5468; font-size: 12px"
+                                  >ce que coûtaient les {{l.nLow}} : le client paie pareil</span
+                                ></span
+                              >
+                            </button>
+                            <button
+                              class="{{l.pOwn}}"
+                              role="radio"
+                              aria-checked="{{l.pOwnP}}"
+                              tabindex="{{l.pOwnT}}"
+                              onClick="{{l.setOwnPrice}}"
+                            >
+                              <span class="dot"></span
+                              ><span
+                                ><span class="num" style="display: block; font-weight: 600"
+                                  >{{l.ownTot}}</span
+                                ><span
+                                  class="num"
+                                  style="display: block; color: #4a5468; font-size: 12px"
+                                  >au prix des {{l.subLow}}, {{l.subUnit}} pièce</span
+                                ></span
+                              >
+                            </button>
+                          </div>
+                        </sc-if>
+
+                        <div style="margin-top: 16px; border-top: 1px solid #e6e9ef">
+                          <sc-for list="{{l.ledger}}" as="g" hint-placeholder-count="2">
+                            <div
+                              style="
+                                display: flex;
+                                justify-content: space-between;
+                                gap: 16px;
+                                padding: 8px 0;
+                                border-bottom: 1px solid #e6e9ef;
+                                font-size: 12px;
+                              "
+                            >
+                              <span style="color: #4a5468">{{g.t}}</span
+                              ><span class="num" style="{{g.style}}">{{g.a}}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                        <div style="margin-top: 8px">
+                          <button class="lnk" onClick="{{l.unswap}}">
+                            Ce n’était pas un remplacement
+                          </button>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <sc-if value="{{hiddenCount}}" hint-placeholder-val="{{false}}">
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      justify-content: space-between;
+                      gap: 8px;
+                      padding: 12px 0;
+                      border-bottom: 1px solid #e6e9ef;
+                      color: #5f6b7a;
+                      font-size: 12px;
+                    "
+                  >
+                    <span>{{hiddenText}}</span
+                    ><button class="lnk" onClick="{{toggleOnly}}">Tout afficher</button>
+                  </div>
+                </sc-if>
+
+                <h2 id="en-plus" style="margin: 36px 0 2px; font-size: 16px; font-weight: 600">
+                  Livré en plus
+                </h2>
+                <p style="margin: 0 0 12px; color: #4a5468">Un article parti hors commande.</p>
+                <sc-for list="{{extras}}" as="x" hint-placeholder-count="1">
+                  <div class="g5" style="padding: 10px 0; border-bottom: 1px solid #e6e9ef">
+                    <select class="fld" aria-label="Article" value="{{x.s}}" onChange="{{x.set}}">
+                      <sc-for list="{{cat}}" as="c"
+                        ><option value="{{c.i}}">{{c.n}}</option></sc-for
+                      >
+                    </select>
+                    <div class="num c2" style="text-align: right; color: #7b8496">0</div>
+                    <div style="text-align: center">
+                      <span class="stp on"
+                        ><button
+                          aria-label="Un de moins"
+                          onClick="{{x.dec}}"
+                          disabled="{{x.decDis}}"
+                        >
+                          −</button
+                        ><span
+                          class="num"
+                          style="min-width: 40px; text-align: center; font-weight: 600"
+                          >{{x.q}}</span
+                        ><button aria-label="Un de plus" onClick="{{x.inc}}">+</button></span
+                      >
+                    </div>
+                    <div class="num" style="text-align: right; font-weight: 600; color: #146b48">
+                      {{x.eff}}
+                    </div>
+                    <button class="ico" aria-label="Retirer cet article" onClick="{{x.del}}">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </sc-for>
+                <button class="sec" onClick="{{addExtra}}" style="margin-top: 12px; height: 36px">
+                  + Ajouter un article
+                </button>
+
+                <h2 id="motif" style="margin: 36px 0 2px; font-size: 16px; font-weight: 600">
+                  Motif
+                </h2>
+                <p style="margin: 0 0 12px; color: #4a5468">
+                  Vaut pour toutes les lignes, sauf celles qui ont leur propre motif.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                  <label
+                    style="
+                      flex: 1 1 220px;
+                      display: flex;
+                      flex-direction: column;
+                      gap: 6px;
+                      color: #4a5468;
+                      font-size: 12px;
+                    "
+                    >Raison
+                    <select
+                      class="fld"
+                      style="font-size: 14px; color: #1a1d23"
+                      value="{{motif}}"
+                      onChange="{{setMotif}}"
+                    >
+                      <option value="">Choisir une raison</option>
+                      <sc-for list="{{groups}}" as="gr"
+                        ><optgroup label="{{gr.g}}">
+                          <sc-for list="{{gr.r}}" as="r"
+                            ><option value="{{r}}">{{r}}</option></sc-for
+                          >
+                        </optgroup></sc-for
+                      >
+                    </select></label
+                  >
+                  <label
+                    style="
+                      flex: 1.6 1 280px;
+                      display: flex;
+                      flex-direction: column;
+                      gap: 6px;
+                      color: #4a5468;
+                      font-size: 12px;
+                    "
+                    >Précision, facultative
+                    <input
+                      class="fld"
+                      style="font-size: 14px; color: #1a1d23"
+                      maxlength="400"
+                      placeholder="Ex. fournée du matin ratée"
+                      value="{{note}}"
+                      onInput="{{setNote}}"
+                  /></label>
+                </div>
+              </div>
+
+              <aside class="side" aria-live="polite">
+                <div style="flex: 1; overflow: auto; padding: 28px 28px 16px">
+                  <h2 style="margin: 0; font-size: 14px; font-weight: 600">
+                    Ce que paiera le client
+                  </h2>
+                  <p style="margin: 2px 0 20px; color: #5f6b7a; font-size: 12px">
+                    Montants HT, sur la facture de décembre
+                  </p>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: baseline;
+                      padding: 4px 0;
+                      color: #4a5468;
+                    "
+                  >
+                    <span>Avant</span><span class="num">{{before}}</span>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: baseline;
+                      padding: 4px 0;
+                    "
+                  >
+                    <span style="font-weight: 600">Après</span
+                    ><span class="num" style="{{afterStyle}}">{{after}}</span>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: baseline;
+                      padding: 4px 0 16px;
+                      border-bottom: 1px solid #d3d8e2;
+                    "
+                  >
+                    <span style="color: #4a5468">Écart</span
+                    ><span class="num" style="{{diffStyle}}">{{diff}}</span>
+                  </div>
+                  <sc-for list="{{changes}}" as="c" hint-placeholder-count="3">
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        gap: 16px;
+                        padding: 10px 0;
+                        border-bottom: 1px solid #e6e9ef;
+                        font-size: 12px;
+                      "
+                    >
+                      <span style="color: #4a5468">{{c.t}}</span
+                      ><span class="num" style="{{c.style}}">{{c.a}}</span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{noChange}}" hint-placeholder-val="{{false}}"
+                    ><p style="margin: 12px 0 0; color: #5f6b7a; font-size: 12px">
+                      Aucun changement pour l’instant.
+                    </p></sc-if
+                  >
+                </div>
+                <div style="padding: 20px 28px 24px; border-top: 1px solid #e6e9ef">
+                  <sc-if value="{{needMotif}}" hint-placeholder-val="{{true}}"
+                    ><p style="margin: 0 0 10px; font-size: 12px; color: #4a5468">
+                      Choisissez un <a href="#motif" style="color: #2643aa">motif</a> pour valider.
+                    </p></sc-if
+                  >
+                  <button
+                    class="btn"
+                    style="width: 100%"
+                    disabled="{{cantValidate}}"
+                    onClick="{{validate}}"
+                  >
+                    Valider la correction
+                  </button>
+                  <p style="margin: 10px 0 2px; font-size: 12px; color: #5f6b7a">
+                    Le bon repasse au pointage, puis part en facturation.
+                  </p>
+                  <sc-if value="{{askAbandon}}" hint-placeholder-val="{{false}}">
+                    <div
+                      role="alertdialog"
+                      aria-label="Abandonner le brouillon"
+                      style="
+                        margin-top: 8px;
+                        padding: 12px;
+                        border: 1px solid #d3d8e2;
+                        border-radius: 6px;
+                        background: #fff;
+                        font-size: 12px;
+                      "
+                    >
+                      <p style="margin: 0 0 10px; color: #1a1d23">
+                        Abandonner les changements ? Le bon revient à son état d’origine.
+                      </p>
+                      <div style="display: flex; gap: 8px">
+                        <button
+                          class="sec"
+                          style="height: 32px; color: #8f6508"
+                          onClick="{{abandon}}"
+                        >
+                          Abandonner</button
+                        ><button
+                          class="sec"
+                          style="height: 32px; color: #4a5468; font-weight: 400"
+                          onClick="{{keep}}"
+                        >
+                          Garder
+                        </button>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{noAsk}}" hint-placeholder-val="{{true}}"
+                    ><button class="lnk" onClick="{{ask}}">Abandonner le brouillon</button></sc-if
+                  >
+                </div>
+              </aside>
+            </div>
+
+            <div class="bar" style="border-top: 1px solid #d3d8e2; background: #fafbfc">
+              <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+                <div
+                  style="
+                    max-height: 260px;
+                    overflow: auto;
+                    padding: 12px 24px 4px;
+                    border-bottom: 1px solid #e6e9ef;
+                  "
+                >
+                  <div
+                    class="num"
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      padding: 4px 0;
+                      color: #4a5468;
+                      font-size: 12px;
+                    "
+                  >
+                    <span>Avant</span><span>{{before}}</span>
+                  </div>
+                  <sc-for list="{{changes}}" as="c" hint-placeholder-count="3">
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        gap: 16px;
+                        padding: 8px 0;
+                        border-top: 1px solid #e6e9ef;
+                        font-size: 12px;
+                      "
+                    >
+                      <span style="color: #4a5468">{{c.t}}</span
+                      ><span class="num" style="{{c.style}}">{{c.a}}</span>
+                    </div>
+                  </sc-for>
+                  <div style="padding: 8px 0">
+                    <button class="lnk" onClick="{{ask}}">Abandonner le brouillon</button>
+                  </div>
+                </div>
+              </sc-if>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-items: center;
+                  gap: 12px 16px;
+                  padding: 12px 24px;
+                "
+              >
+                <button
+                  onClick="{{toggleSheet}}"
+                  aria-expanded="{{sheet}}"
+                  style="
+                    flex: 1 1 auto;
+                    display: flex;
+                    align-items: baseline;
+                    gap: 10px;
+                    border: 0;
+                    background: none;
+                    padding: 4px 0;
+                    cursor: pointer;
+                    text-align: left;
+                  "
+                >
+                  <span style="color: #4a5468">Le client paiera</span
+                  ><span class="num" style="font-size: 20px; font-weight: 600">{{after}}</span
+                  ><span class="num" style="{{diffStyle}}">{{diff}}</span
+                  ><span style="color: #2643aa; font-size: 12px; font-weight: 600"
+                    >{{sheetLabel}}</span
+                  >
+                </button>
+                <button class="btn" disabled="{{cantValidate}}" onClick="{{validate}}">
+                  Valider
+                </button>
+              </div>
+              <sc-if value="{{needMotif}}" hint-placeholder-val="{{true}}"
+                ><p style="margin: -6px 24px 10px; font-size: 12px; color: #4a5468">
+                  Choisissez un <a href="#motif" style="color: #2643aa">motif</a> pour valider.
+                </p></sc-if
+              >
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"scenario":{"editor":"enum","options":["Brouillon","Erreur d’enregistrement","Correction validée"],"default":"Brouillon"},"$preview":{"width":1320,"height":900}}'
+    >
+      class Component extends DCLogic {
+        constructor(p) {
+          super(p);
+          this.state = Object.assign(this.seed(), { motif: '', note: '', q: '', hi: 0, onlyChanged: false, flash: null, saving: false, savedAt: '19:48', retried: false, done: false, askAbandon: false, sheet: false });
+        }
+        seed() {
+          return {
+            lines: [
+              { id: 1, n: 'Croissant', p: 0.34, o: 35, d: 31, r: null, own: 'Qualité non conforme, retiré avant départ' },
+              { id: 2, n: 'Pain au chocolat', p: 0.38, o: 25, d: 25, r: { q: 10, s: 0, n: 25, kept: false, price: 'own' }, own: 'Manque non déclaré au départ' },
+              { id: 3, n: 'Baguette tradition', p: 1.05, o: 20, d: 20, r: null, own: null },
+              { id: 4, n: 'Pain au lait', p: 0.45, o: 7, d: 7, r: null, own: null },
+              { id: 5, n: 'Chausson aux pommes', p: 0.95, o: 4, d: 4, r: null, own: null },
+              { id: 6, n: 'Pain complet 300 g', p: 2.10, o: 4, d: 4, r: null, own: null },
+              { id: 7, n: 'Gros cookie', p: 2.73, o: 3, d: 3, r: null, own: null }
+            ],
+            extras: [{ s: 2, q: 2 }]
+          };
+        }
+        renderVals() {
+          const CAT = [['Baguette tradition', 1.05], ['Pain au lait', 0.45], ['Chausson aux pommes', 0.95], ['Pain complet 300 g', 2.10], ['Gros cookie', 2.73], ['Pain aux céréales', 2.40], ['Croissant', 0.34], ['Pain au chocolat', 0.38]];
+          const GROUPS = [['Qualité', ['Qualité non conforme, retiré avant départ', 'Refusé par le client à la livraison (qualité)', 'Abîmé pendant le transport']], ['Production', ['Fournée incomplète']], ['Préparation', ['Manque non déclaré au départ', 'Erreur de préparation']], ['Saisie', ['Article remplacé non saisi', 'Article en plus non saisi']], ['Autre', ['Autre']]];
+          const REASONS = GROUPS.reduce((a, g) => a.concat(g[1]), []);
+          const S = this.state, sc = this.props.scenario ?? 'Brouillon';
+          const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+          const save = () => { clearTimeout(this._sv); this._sv = setTimeout(() => this.setState({ saving: false, savedAt: hhmm() }), 700); };
+          const set = (f) => { this.setState((st) => { const c = JSON.parse(JSON.stringify(st)); f(c); c.saving = true; return c; }); save(); };
+          const eur = (v) => (Math.round(v * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+          const sgn = (v) => Math.abs(v) < 0.005 ? '—' : (v > 0 ? '+' : '−') + eur(Math.abs(v));
+          const tone = (v) => 'text-align: right; white-space: nowrap; font-weight: 600; color: ' + (Math.abs(v) < 0.005 ? '#7b8496; font-weight: 400' : v < 0 ? '#8f6508' : '#146b48');
+          const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+          const plural = (s) => low(s).split(' ').map((w, i) => i === 0 && !/s$/.test(w) ? w + 's' : w).join(' ');
+          const qty = (n, s) => n + ' ' + (n > 1 ? plural(s) : low(s));
+          const radioKey = (on, a, b) => (ev) => { if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(ev.key)) { ev.preventDefault(); (on ? b : a)(); const g = ev.currentTarget; setTimeout(() => { const el = g.querySelector('[aria-checked="true"]'); if (el) el.focus(); }, 0); } };
+          const parts = (l) => {
+            const out = [];
+            if (l.d !== l.o) out.push({ t: l.n + ' · ' + l.d + ' au lieu de ' + l.o, v: (l.d - l.o) * l.p });
+            if (l.r) {
+              const sub = CAT[l.r.s];
+              if (l.r.kept) out.push({ t: qty(l.r.n, sub[0]) + ' en plus des ' + plural(l.n), v: l.r.n * sub[1], sub: true });
+              else {
+                out.push({ t: qty(l.r.q, l.n) + ' non facturés', v: -l.r.q * l.p, sub: true });
+                out.push({ t: qty(l.r.n, sub[0]) + (l.r.price === 'orig' ? ', au prix des ' + plural(l.n) : ' à ' + eur(sub[1])), v: l.r.price === 'orig' ? l.r.q * l.p : l.r.n * sub[1], sub: true });
+              }
+            }
+            return out;
+          };
+          const eff = (l) => parts(l).reduce((s, x) => s + x.v, 0);
+          const changes = [];
+          const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+          const scrollTo = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+
+          const allLines = S.lines.map((l, i) => {
+            const e = eff(l), changed = l.d !== l.o || !!l.r, sub = l.r ? CAT[l.r.s] : null, gone = !!(l.r && !l.r.kept);
+            if (l.d !== l.o) changes.push({ t: l.n + ' · ' + l.d + ' au lieu de ' + l.o, v: (l.d - l.o) * l.p });
+            if (l.r) changes.push({ t: gone ? qty(l.r.q, l.n) + ' → ' + qty(l.r.n, sub[0]) : qty(l.r.n, sub[0]) + ', ' + plural(l.n) + ' gardés', v: e - (l.d - l.o) * l.p });
+            const L = (f) => set((c) => f(c.lines[i]));
+            const kGone = () => L((x) => { x.r.kept = false; }), kKeep = () => L((x) => { x.r.kept = true; });
+            const pO = () => L((x) => { x.r.price = 'orig'; }), pW = () => L((x) => { x.r.price = 'own'; });
+            return {
+              changed, id: l.id,
+              rowStyle: 'border-bottom: 1px solid #e6e9ef; transition: background-color .6s, box-shadow .6s;' + (S.flash === l.id ? ' background-color: #eef2fc; box-shadow: -32px 0 0 #eef2fc, 32px 0 0 #eef2fc' : ''),
+              n: l.n, nLow: plural(l.n), nCap: plural(l.n).charAt(0).toUpperCase() + plural(l.n).slice(1), o: l.o, d: l.d, unit: eur(l.p),
+              nameStyle: changed ? 'font-weight: 600' : 'color: #4a5468',
+              editable: !gone, derived: gone, shown: gone ? l.d - l.r.q : l.d, rqv: l.r ? l.r.q : 0,
+              stpCls: l.d !== l.o ? 'stp on' : 'stp',
+              dec: () => L((x) => { x.d = Math.max(0, x.d - 1); }), decDis: l.d <= 0,
+              inc: () => L((x) => { x.d = Math.min(x.o, x.d + 1); }), incDis: l.d >= l.o,
+              eff: sgn(e), effStyle: tone(e),
+              canSwap: !l.r, swap: () => L((x) => { x.r = { q: x.d, s: 0, n: x.d, kept: false, price: 'orig' }; }),
+              unswap: () => L((x) => { x.r = null; }),
+              hasMotifRow: changed, own: !!l.own, noOwn: !l.own, ownVal: l.own || REASONS[3],
+              setOwn: (ev) => { const v = ev.target.value; L((x) => { x.own = v; }); },
+              addOwn: () => L((x) => { x.own = REASONS[3]; }), dropOwn: () => L((x) => { x.own = null; }),
+              r: !!l.r, rs: l.r ? l.r.s : 0, gone,
+              setSub: (ev) => { const v = +ev.target.value; L((x) => { x.r.s = v; }); },
+              subLow: sub ? plural(sub[0]) : '', subUnit: sub ? eur(sub[1]) : '',
+              rq: l.r ? { v: l.r.q, dec: () => L((x) => { x.r.q = Math.max(1, x.r.q - 1); }), decDis: l.r.q <= 1, inc: () => L((x) => { x.r.q = Math.min(x.d, x.r.q + 1); }), incDis: l.r.q >= l.d } : {},
+              rn: l.r ? { v: l.r.n, dec: () => L((x) => { x.r.n = Math.max(1, x.r.n - 1); }), decDis: l.r.n <= 1, inc: () => L((x) => { x.r.n += 1; }) } : {},
+              kNo: gone ? 'ch on' : 'ch', kNoP: gone, kNoT: gone ? 0 : -1, kYes: l.r && l.r.kept ? 'ch on' : 'ch', kYesP: !!(l.r && l.r.kept), kYesT: l.r && l.r.kept ? 0 : -1,
+              setGone: kGone, setKept: kKeep, keyKept: radioKey(gone, kGone, kKeep),
+              pOrig: l.r && l.r.price === 'orig' ? 'ch on' : 'ch', pOrigP: !!(l.r && l.r.price === 'orig'), pOrigT: l.r && l.r.price === 'orig' ? 0 : -1,
+              pOwn: l.r && l.r.price === 'own' ? 'ch on' : 'ch', pOwnP: !!(l.r && l.r.price === 'own'), pOwnT: l.r && l.r.price === 'own' ? 0 : -1,
+              setOrig: pO, setOwnPrice: pW, keyPrice: radioKey(l.r && l.r.price === 'orig', pO, pW),
+              origTot: l.r ? eur(l.r.q * l.p) : '', ownTot: l.r && sub ? eur(l.r.n * sub[1]) : '',
+              ledger: parts(l).filter((x) => x.sub).map((x) => ({ t: x.t, a: sgn(x.v), style: tone(x.v) }))
+            };
+          });
+          const lines = S.onlyChanged ? allLines.filter((l) => l.changed) : allLines;
+          const hidden = allLines.length - lines.length;
+
+          const extras = S.extras.map((x, i) => {
+            const v = x.q * CAT[x.s][1];
+            changes.push({ t: 'En plus · ' + qty(x.q, CAT[x.s][0]), v });
+            const X = (f) => set((c) => f(c.extras, i));
+            return { s: x.s, q: x.q, eff: '+' + eur(v),
+              set: (ev) => { const val = +ev.target.value; X((a, j) => { a[j].s = val; }); },
+              dec: () => X((a, j) => { a[j].q = Math.max(1, a[j].q - 1); }), decDis: x.q <= 1,
+              inc: () => X((a, j) => { a[j].q += 1; }), del: () => X((a, j) => { a.splice(j, 1); }) };
+          });
+          const before = S.lines.reduce((s, l) => s + l.o * l.p, 0);
+          const after = before + S.lines.reduce((s, l) => s + eff(l), 0) + S.extras.reduce((s, x) => s + x.q * CAT[x.s][1], 0);
+          const diff = after - before;
+          if (this._last !== undefined && Math.abs(this._last - after) > 0.004) this._pulse = (this._pulse || 0) + 1;
+          this._last = after;
+
+          const q = norm((S.q || '').trim());
+          const goLine = (id) => { clearTimeout(this._ft); this.setState({ q: '', hi: 0, flash: id, onlyChanged: false }); setTimeout(() => scrollTo('line-' + id), 30); this._ft = setTimeout(() => this.setState({ flash: null }), 1800); };
+          const addCat = (ci) => { set((c) => { c.extras.push({ s: ci, q: 1 }); c.q = ''; c.hi = 0; }); setTimeout(() => scrollTo('en-plus'), 30); };
+          const split = (name) => { const k = norm(name).indexOf(q); return k < 0 ? { pre: name, mid: '', post: '' } : { pre: name.slice(0, k), mid: name.slice(k, k + q.length), post: name.slice(k + q.length) }; };
+          const inOrder = S.lines.map((l) => norm(l.n));
+          const raw = !q ? [] : S.lines.filter((l) => norm(l.n).includes(q)).map((l) => Object.assign(split(l.n), { info: 'Commandé ' + l.o + ' · parti ' + l.d + (l.r ? ' · remplacé' : ''), infoStyle: 'color: #5f6b7a; font-size: 12px; white-space: nowrap', go: () => goLine(l.id) }))
+            .concat(CAT.map((c, ci) => ({ c, ci })).filter(({ c }) => norm(c[0]).includes(q) && !inOrder.includes(norm(c[0]))).map(({ c, ci }) => Object.assign(split(c[0]), { info: '+ Ajouter en plus', infoStyle: 'color: #2643aa; font-size: 12px; font-weight: 600; white-space: nowrap', go: () => addCat(ci) })));
+          const hi = Math.min(S.hi || 0, Math.max(0, raw.length - 1));
+          const opts = raw.map((o, k) => Object.assign(o, { id: 'opt-' + k, hi: k === hi, cls: k === hi ? 'opt hi' : 'opt', hover: () => this.setState({ hi: k }) }));
+
+          const err = sc === 'Erreur d’enregistrement' && !S.retried, done = sc === 'Correction validée' || S.done;
+          return {
+            saveOk: !err, saveErr: err, saveText: S.saving ? 'Enregistrement…' : 'Brouillon enregistré à ' + S.savedAt,
+            retry: () => { this.setState({ retried: true, saving: true }); save(); },
+            done, editing: !done, reopen: () => this.setState({ done: false }),
+            validate: () => this.setState({ done: true, sheet: false }),
+            lines, extras, hiddenCount: hidden > 0, hiddenText: hidden + ' ligne' + (hidden > 1 ? 's' : '') + ' sans changement masquée' + (hidden > 1 ? 's' : ''),
+            onlyChanged: !!S.onlyChanged, toggleOnly: () => this.setState({ onlyChanged: !S.onlyChanged }),
+            cat: CAT.map((c, i) => ({ i, n: c[0] + ' · ' + eur(c[1]) })), reasons: REASONS, groups: GROUPS.map((g) => ({ g: g[0], r: g[1] })),
+            addExtra: () => addCat(0), addExtraTop: () => addCat(0),
+            q: S.q || '', setQ: (ev) => { const v = ev.target.value; this.setState({ q: v, hi: 0 }); },
+            onKey: (ev) => {
+              if (ev.key === 'ArrowDown' && opts.length) { ev.preventDefault(); this.setState({ hi: (hi + 1) % opts.length }); }
+              else if (ev.key === 'ArrowUp' && opts.length) { ev.preventDefault(); this.setState({ hi: (hi - 1 + opts.length) % opts.length }); }
+              else if (ev.key === 'Enter' && opts[hi]) { ev.preventDefault(); opts[hi].go(); }
+              else if (ev.key === 'Escape') this.setState({ q: '', hi: 0 });
+            },
+            showList: !!q, opts, activeId: opts.length ? 'opt-' + hi : '', noMatch: !!q && !opts.length,
+            motif: S.motif, setMotif: (ev) => { const v = ev.target.value; set((c) => { c.motif = v; }); },
+            note: S.note, setNote: (ev) => { const v = ev.target.value; set((c) => { c.note = v; }); },
+            before: eur(before), after: eur(after), diff: sgn(diff), diffStyle: tone(diff),
+            afterStyle: 'font-size: 24px; font-weight: 600; letter-spacing: -0.01em; border-radius: 4px; padding: 0 4px; margin-right: -4px; animation: ' + ((this._pulse || 0) % 2 ? 'fa' : 'fb') + ' .9s ease-out',
+            changes: changes.map((c) => ({ t: c.t, a: sgn(c.v), style: tone(c.v) })), noChange: changes.length === 0,
+            needMotif: !S.motif, cantValidate: !S.motif || changes.length === 0,
+            askAbandon: S.askAbandon, noAsk: !S.askAbandon,
+            ask: () => this.setState({ askAbandon: true, sheet: false }), keep: () => this.setState({ askAbandon: false }),
+            abandon: () => { this.setState(Object.assign(this.seed(), { lines: this.seed().lines.map((l) => Object.assign(l, { d: l.o, r: null, own: null })), extras: [], motif: '', note: '', askAbandon: false, saving: true })); save(); },
+            sheet: S.sheet, sheetLabel: S.sheet ? 'Masquer le détail' : 'Voir le détail', toggleSheet: () => this.setState({ sheet: !S.sheet })
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
