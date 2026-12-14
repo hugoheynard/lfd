@@ -1,6 +1,6 @@
 # Plan — les vagues : des tranches nommées (« Matin », « Après-midi »)
 
-> 📐 **Doc-first**, écrit le 2026-12-14. Rien n'est bâti.
+> 🟦 **Bâti sur dev le 2026-12-14** (`2295166fd`, `1b107f487`, `6b5573c49`), pas encore en production.
 > Demande de la production, relayée par Hugo le 2026-12-14 : « tableau de prod
 > des heures : on enlève les heures et on met matin / aprem ». Hugo : « c'est un
 > nouveau mode à écrire, il faut lui trouver un nom, même si au final ça

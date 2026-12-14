@@ -1,7 +1,7 @@
 # Plan — le multiple de commande, par audience
 
-> 📐 Écrit le 2026-12-14, décisions validées par Hugo le même jour. **X1, X2
-> et X3 bâtis le 2026-12-14** (backend) ; X4 (les écrans) reste à faire.
+> 🟦 **Bâti sur dev le 2026-12-14** (`65c14e142` serveur, `a696753ba` écrans),
+> pas encore en production. Décisions validées par Hugo le même jour.
 > Demande de la production, relayée par Hugo le 2026-12-14 : le pain lobster ne
 > se vend qu'« à la plaque ». Hugo : « il ne faut pas une unité plaque, c'est
 > une erreur » ; « il manque une donnée pour dire qu'un produit ne se commande
