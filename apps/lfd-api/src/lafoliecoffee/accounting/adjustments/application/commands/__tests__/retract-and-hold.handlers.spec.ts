@@ -10,6 +10,7 @@ import {
   StepRowsLock,
   type Steps,
 } from "../../__tests__/pointage-doubles.js";
+import { CountingSettingsLock, MemoryFourEyes } from "../../__tests__/review-settings-doubles.js";
 import { RetractPointageCommand } from "../retract-pointage.command.js";
 import { RetractPointageHandler } from "../retract-pointage.handler.js";
 import { SetPointageHoldCommand } from "../set-pointage-hold.command.js";
@@ -63,6 +64,8 @@ describe("SetPointageHold — le réglage qui retient la facture", () => {
     const handler = new SetPointageHoldHandler(
       store,
       store,
+      new MemoryFourEyes(),
+      new CountingSettingsLock(),
       new FixedClock(NOW),
       events,
       new DirectUnitOfWork(),

@@ -27,6 +27,7 @@ function harness() {
     scene.proposals,
     new Numbers(),
     scene.proposalBell,
+    scene.outcomesFor(),
     scene.events,
     scene.intents,
     scene.ids,
@@ -42,18 +43,20 @@ function harness() {
     }> = {},
   ) => {
     key += 1;
-    return handler.execute(
-      new ProposeObservedCancellationCommand(
-        "ord_1",
-        AUTHOR,
-        `intent-${String(key)}`,
-        overrides.cause ?? "customer_absent",
-        null,
-        overrides.reason ?? "personne au comptoir",
-        false,
-        overrides.seen ?? { ...SEEN },
-      ),
-    );
+    return handler
+      .execute(
+        new ProposeObservedCancellationCommand(
+          "ord_1",
+          AUTHOR,
+          `intent-${String(key)}`,
+          overrides.cause ?? "customer_absent",
+          null,
+          overrides.reason ?? "personne au comptoir",
+          false,
+          overrides.seen ?? { ...SEEN },
+        ),
+      )
+      .then((outcome) => outcome.id);
   };
   return { ...scene, handler, propose };
 }

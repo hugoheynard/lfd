@@ -41,7 +41,7 @@ async function executing() {
   if (stored === null) {
     throw new TypeError("La proposition semée n'est pas rangée.");
   }
-  stored.startExecution(APPROVER, false, NOW);
+  stored.startExecution(APPROVER, "refused", NOW);
   await scene.proposals.save(stored);
   return scene;
 }

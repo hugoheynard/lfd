@@ -1,7 +1,8 @@
 # Plan — revoir le bon remis en un seul panneau, et la validation à deux en réglage
 
 > 📝 **doc-first, rien n'est bâti** (2026-12-14). **Toutes les décisions sont
-> prises** (§ 5) ; reste à démontrer le rejeu du § 2.7 avant le lot B. Demandé par Hugo le
+> prises** (§ 5) ; le rejeu du § 2.7 est démontré impossible, le verrou le
+> remplace. Demandé par Hugo le
 > 2026-12-14. État de départ : [`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md)
 > (les gestes, la validation à deux, le pointage qui retient la facture),
 > vérifié dans le code le 2026-12-14.
@@ -219,8 +220,10 @@ les bons et la facture en disent, le brouillon partagé, la trace et la cloche.
 **2.1 Le réglage.** Une table sœur de `order_pointage_hold` (celle-ci porte un
 CHECK `id = 'pointage'` : y ajouter une colonne mêlerait deux réglages),
 `adjustment_four_eyes` à une ligne, `enabled boolean NOT NULL`, `changed_at`,
-`changed_by_staff_id`. Migration additive, qui **sème la ligne à `true`** ; la
-graine des bases vierges la sème à `false`. Le changer : `b2b_accounting:write`,
+`changed_by_staff_id`. Migration additive, qui **sème la ligne à `true`**. Une
+ligne absente se lit **allumée** (le comportement d'aujourd'hui) : le harnais
+e2e vide la table, et chaque suite règle ce dont elle a besoin. La graine de
+dev l'éteint, par la commande. Le changer : `b2b_accounting:write`,
 comme le réglage du pointage ; un fait au journal (`accounting_settings.four_eyes_set` (sur le modèle de `accounting_settings.pointage_hold_set`)).
 
 **2.2 Appliquer sans attendre.** Pas de second chemin d'écriture : le geste
@@ -268,7 +271,9 @@ l'interrupteur du pointage. **Les deux ne s'éteignent pas ensemble** :
 facture, et éteindre le pointage refuse tant que la validation à deux est
 éteinte (`BusinessError`, la phrase : « Le pointage ne retient pas la
 facture : sans validation à deux, une correction partirait en facture sans
-qu'une autre personne l'ait vue. Allumez d'abord le pointage. »). Les deux
+qu'une autre personne l'ait vue. Allumez d'abord le pointage. », et son
+miroir quand c'est le pointage qu'on éteint : « … Allumez d'abord la
+validation à quatre yeux. »). Les deux
 réglages se lisent sous le même verrou pour que deux écrans ne les éteignent
 pas en même temps.
 
@@ -278,9 +283,8 @@ aucune cloche de « proposition neuve ».
 #### Lot B — le geste composé « Revoir le bon remis »
 
 > Le prix d'origine d'un remplacement accompagné d'une correction de livré
-> est tranché (§ 2.7, décidé par Hugo le 2026-12-14). Reste à démontrer, avant
-> de bâtir, que le rejeu depuis le bon remis d'origine règle aussi le verrou
-> de [`plan-prix-du-remplacement.md`](plan-prix-du-remplacement.md) (§ 5 Q2).
+> est tranché (§ 2.7, décidé par Hugo le 2026-12-14). Un bon rouvert après un
+> remplacement au prix d'origine est verrouillé (§ 2.7).
 
 **2.6 Un geste, pas trois appels.** Trois propositions successives se
 heurteraient à « une seule proposition vivante par commande » dès que le
@@ -331,13 +335,28 @@ par un calcul à côté, et s'appliquent en un seul geste : aucun état
 intermédiaire n'est écrit.
 
 **Une application suivante** (le panneau rouvert sur un bon qui porte déjà un
-remplacement au prix d'origine) **rejoue tout depuis le bon remis
-d'origine** : correction, puis remplacements, puis cible, puis gestes — au
-lieu d'empiler un geste sur l'autre. C'est ce qui lèverait le verrou de
-`plan-prix-du-remplacement.md` § 5 Q2 ; **non démontré** au 2026-12-14, à
-établir dans le calcul de la facture avant de bâtir le lot B. S'il ne tient
-pas : le panneau refuse de rouvrir un bon qui porte un remplacement au prix
-d'origine, avec sa phrase.
+remplacement au prix d'origine) — **démontré le 2026-12-14 : le rejeu depuis
+le bon remis d'origine ne tient pas.** `substitutionTargetOf`
+(`delivery-notes/domain/services/substitution-invoice-target.ts`) est pur et
+compare deux états du bon : le calcul en un geste tient donc (le bon corrigé
+est l'état « avant », calculé en mémoire). Mais un remplacement appliqué a
+déjà écrit un **complément** — une commande à part, avec son bon, sa remise
+`ceiling` figée, peut-être pointé. Rejouer depuis l'origine demanderait de
+défaire ce complément, ce que rien ne fait (pas de suppression physique, pas
+d'annulation d'un complément). Une correction ultérieure, elle, redécoupe les
+remises de panier du bon d'origine sans que la remise figée du complément
+suive : c'est la désynchronisation de
+[`plan-prix-du-remplacement.md`](plan-prix-du-remplacement.md) § 2.3.
+
+**Donc le verrou** : sur un bon qui porte un remplacement **au prix
+d'origine** appliqué, le panneau rouvert garde ses lignes en lecture seule
+pour tout ce qui change la base du bon d'origine — le livré, un nouveau
+remplacement, un geste commercial — et n'offre que **les articles en plus**,
+qui entrent par un complément neuf sans toucher l'origine. Le serveur le
+refuse aussi (`BusinessError` : « Ce bon porte un remplacement facturé au prix
+commandé : sa base ne bouge plus. Seuls des articles en plus peuvent encore
+s'ajouter. »). Un remplacement **au prix du remplaçant** ne pose pas de
+cible : il ne verrouille rien.
 
 **2.8 Le motif par ligne.** Les motifs restent des listes fermées par geste.
 Le geste composé a la sienne : l'union des trois (« Manque non déclaré au
@@ -476,6 +495,9 @@ trois fenêtres d'aujourd'hui.
   plus, comparé au même résultat obtenu par les gestes séparés quand ils sont
   possibles (le facturable au centime).
 - Une commande déjà facturée refuse le geste composé.
+- Un bon qui porte un remplacement au prix d'origine refuse le livré, un
+  nouveau remplacement et un geste commercial, et accepte un article en plus ;
+  un remplacement au prix du remplaçant ne verrouille rien.
 - Remplacement laissé : le bon garde l'article, le remplaçant offert ne coûte
   rien, `as_ordered` refusé.
 - Geste commercial : N articles offerts, un pourcentage arrondi une fois, un

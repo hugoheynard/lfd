@@ -4,32 +4,36 @@
 /// (déclencheur dans `20261129100200_la_trace_des_rattrapages`) ; le taux de
 /// commandes sans rattrapage se compte sur elle.
 model AccountingAdjustment {
-  id                String   @id
+  id                 String   @id
   /// Opaque : la commande du commerce, sans clé étrangère.
-  orderId           String   @map("order_id")
+  orderId            String   @map("order_id")
   /// Le geste tracé, liste fermée (CHECK `accounting_adjustment_gesture_known`) :
   /// `handover_recorded`, `stop_handed_over`, `stop_already_handed_over`,
   /// `stop_brought_back`, `stop_order_cancelled`, `observed_cancellation`. Un
   /// geste neuf élargit le CHECK par migration.
-  gesture           String
+  gesture            String
   /// Le code du motif, liste fermée (CHECK) : c'est lui que le taux détaille.
-  reasonCode        String   @map("reason_code")
+  reasonCode         String   @map("reason_code")
   /// Le motif en toutes lettres — libellé, puis le texte saisi s'il y en a un.
-  reason            String
+  reason             String
   /// La fiche staff de qui a fait le geste.
-  staffUserId       String   @map("staff_user_id")
-  recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  staffUserId        String   @map("staff_user_id")
+  recordedAt         DateTime @map("recorded_at") @db.Timestamptz(3)
   /// La clé d'intention de l'écran : un geste, une ligne. Pour un geste
   /// validé à deux, celle de la proposition de son auteur.
-  intentKey         String   @map("intent_key")
+  intentKey          String   @map("intent_key")
   /// La proposition validée qui a fait ce geste ; `NULL` pour un geste
   /// immédiat (retrait, arrêt). Les trois colonnes vont ensemble (CHECK
   /// `accounting_adjustment_approval_whole`).
-  proposalId        String?  @unique @map("proposal_id")
+  proposalId         String?  @unique @map("proposal_id")
   /// La fiche staff qui a validé — celle qui a achevé la validation.
-  approvedByStaffId String?  @map("approved_by_staff_id")
+  approvedByStaffId  String?  @map("approved_by_staff_id")
   /// Vrai : validée par son auteur, qui tenait le droit de le faire.
-  selfApproved      Boolean? @map("self_approved")
+  selfApproved       Boolean? @map("self_approved")
+  /// Pourquoi l'auteur a validé sa propre proposition : `granted_right` (le
+  /// droit propre) ou `four_eyes_off` (validation à quatre yeux éteinte, il a
+  /// appliqué). `NULL` sinon (CHECK `accounting_adjustment_self_approval_ground_known`).
+  selfApprovalGround String?  @map("self_approval_ground")
 
   @@unique([staffUserId, intentKey])
   @@index([orderId])
@@ -205,5 +209,23 @@ model AccountingAdjustmentDraft {
   @@index([orderId])
   @@index([proposalId])
   @@map("accounting_adjustment_draft")
+  @@schema("public")
+}
+
+/// **LA VALIDATION À QUATRE YEUX** — le réglage qui dit si un rattrapage
+/// d'argent attend une autre personne (allumé) ou s'applique par son auteur
+/// (éteint) (`le-pointage-et-les-rattrapages.md`). UNE ligne,
+/// `id = 'four_eyes'` (CHECK `adjustment_four_eyes_single_row`), posée allumée
+/// par la migration `20261214170000_la_validation_a_quatre_yeux`. Ligne
+/// absente : allumée.
+model AdjustmentFourEyes {
+  /// Toujours `'four_eyes'`.
+  id               String   @id
+  enabled          Boolean
+  changedAt        DateTime @map("changed_at") @db.Timestamptz(3)
+  /// La fiche staff qui l'a réglé ; `NULL` pour la ligne posée par la migration.
+  changedByStaffId String?  @map("changed_by_staff_id")
+
+  @@map("adjustment_four_eyes")
   @@schema("public")
 }

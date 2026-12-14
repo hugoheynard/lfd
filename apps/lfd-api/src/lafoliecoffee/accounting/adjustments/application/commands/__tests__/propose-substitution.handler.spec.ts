@@ -62,6 +62,7 @@ function harness() {
     scene.proposals,
     new Numbers(),
     scene.proposalBell,
+    scene.outcomesFor(executors),
     scene.proposalDrafts,
     scene.events,
     scene.intents,
@@ -81,19 +82,21 @@ function harness() {
     }> = {},
   ) => {
     key += 1;
-    return handler.execute(
-      new ProposeSubstitutionCommand(
-        "ord_1",
-        AUTHOR,
-        `intent-${String(key)}`,
-        { lines: [...(overrides.articles ?? ARTICLES).lines] },
-        overrides.pricing ?? "as_ordered",
-        overrides.reasonCode ?? "substitution_not_declared",
-        overrides.reason ?? "plus de croissants",
-        overrides.seen ?? SUBSTITUTION_SEEN,
-        overrides.draft ?? null,
-      ),
-    );
+    return handler
+      .execute(
+        new ProposeSubstitutionCommand(
+          "ord_1",
+          AUTHOR,
+          `intent-${String(key)}`,
+          { lines: [...(overrides.articles ?? ARTICLES).lines] },
+          overrides.pricing ?? "as_ordered",
+          overrides.reasonCode ?? "substitution_not_declared",
+          overrides.reason ?? "plus de croissants",
+          overrides.seen ?? SUBSTITUTION_SEEN,
+          overrides.draft ?? null,
+        ),
+      )
+      .then((outcome) => outcome.id);
   };
   return { ...scene, desk, handler, propose };
 }

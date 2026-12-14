@@ -281,6 +281,24 @@ export const setPointageHoldPayloadSchema = z.strictObject({ holds: z.boolean() 
 export type SetPointageHoldPayload = z.infer<typeof setPointageHoldPayloadSchema>;
 
 /**
+ * Le réglage « Validation à quatre yeux ». Allumé : un rattrapage d'argent
+ * est proposé et attend une autre personne. Éteint : il s'applique par son
+ * auteur, et le pointage relit le bon avant la facture. Ligne absente :
+ * allumé.
+ */
+export interface AdjustmentFourEyesView {
+  readonly enabled: boolean;
+}
+
+/**
+ * `PUT admin/accounting/settings/four-eyes` — allumer ou éteindre la
+ * validation à quatre yeux. Éteindre est refusé tant que le pointage ne
+ * retient pas la facture.
+ */
+export const setAdjustmentFourEyesPayloadSchema = z.strictObject({ enabled: z.boolean() });
+export type SetAdjustmentFourEyesPayload = z.infer<typeof setAdjustmentFourEyesPayloadSchema>;
+
+/**
  * **La vue par jour du pointage** — un jour, c'est le jour de réception d'un
  * bon (`receivedOn`). Un jour est **entièrement pointé** quand chacun de ses
  * bons que la facture n'a pas encore pris porte un pointage vivant ; un bon

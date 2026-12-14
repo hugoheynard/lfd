@@ -8,7 +8,6 @@ import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js
 import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderNotFoundError } from "../../../../orders/domain/errors/order-errors.js";
 import { OrderNumberReader } from "../../../../orders/domain/ports/order-number.reader.js";
-import { CREATED_ID_REPLAY } from "../../../application/created-id-replay.js";
 import { AdjustmentProposal } from "../../domain/entities/adjustment-proposal.js";
 import {
   ProposalPreviewRefusedError,
@@ -19,6 +18,12 @@ import { AdjustmentProposalRepository } from "../../domain/ports/adjustment-prop
 import { sameDocument } from "../../domain/services/gesture-documents.js";
 import { AdjustmentGestureExecutors } from "../gestures/adjustment-gesture-executors.js";
 import { ProposalBell } from "../services/proposal-bell.js";
+import {
+  ProposalOutcomes,
+  SEALED_PROPOSAL_REPLAY,
+  type ProposalOutcome,
+  type SealedProposal,
+} from "../services/proposal-outcomes.js";
 import { ProposalDrafts } from "../services/proposal-drafts.js";
 import { ProposeDeliveredCorrectionCommand } from "./propose-delivered-correction.command.js";
 
@@ -40,7 +45,9 @@ const GESTURE = "delivered_correction";
  * l'intention scellée. La cloche de la validation sonne après la validation
  * de la transaction.
  *
- * Rend l'identifiant de la proposition. Une fois par intention.
+ * Validation à quatre yeux éteinte, la proposition est aussitôt validée par
+ * son auteur (`ProposalOutcomes`) et ne sonne pas la cloche « proposition
+ * neuve ». Rend la proposition, appliquée ou en attente. Une fois par intention.
  *
  * @throws {ProposalPreviewRefusedError} @throws {ProposalSeenChangedError}
  * @throws {ProposalAlreadyPendingError} @throws {AdjustmentReasonInvalidError}
@@ -51,13 +58,14 @@ const GESTURE = "delivered_correction";
 @CommandHandler(ProposeDeliveredCorrectionCommand)
 export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
   ProposeDeliveredCorrectionCommand,
-  string
+  ProposalOutcome
 > {
   constructor(
     private readonly executors: AdjustmentGestureExecutors,
     private readonly proposals: AdjustmentProposalRepository,
     private readonly numbers: OrderNumberReader,
     private readonly bell: ProposalBell,
+    private readonly outcomes: ProposalOutcomes,
     private readonly drafts: ProposalDrafts,
     private readonly events: DomainEventPublisher,
     private readonly intents: OncePerIntent,
@@ -66,8 +74,8 @@ export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
     private readonly uow: UnitOfWork,
   ) {}
 
-  execute(command: ProposeDeliveredCorrectionCommand): Promise<string> {
-    return this.intents.runSealed(
+  async execute(command: ProposeDeliveredCorrectionCommand): Promise<ProposalOutcome> {
+    const sealed = await this.intents.runSealed(
       {
         actorId: command.staffUserId,
         key: command.intentKey,
@@ -82,15 +90,16 @@ export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
           ...(command.draft === null ? [] : [command.draft]),
         ),
       },
-      CREATED_ID_REPLAY,
+      SEALED_PROPOSAL_REPLAY,
       (seal) => this.propose(command, seal),
     );
+    return this.outcomes.conclude(sealed, command.staffUserId, command.intentKey);
   }
 
   private async propose(
     command: ProposeDeliveredCorrectionCommand,
-    seal: (id: string) => Promise<void>,
-  ): Promise<string> {
+    seal: (sealed: SealedProposal) => Promise<void>,
+  ): Promise<SealedProposal> {
     const executor = this.executors.of(GESTURE);
     const payload = executor.readPayload({
       departing: command.departing.map(({ sku, quantity }) => ({ sku, quantity })),
@@ -119,6 +128,8 @@ export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
       proposedAt,
       intentKey: command.intentKey,
     });
+    // Lu avant d'écrire : appliquée, la proposition ne sonne pas « proposition neuve ».
+    const applies = await this.outcomes.applies();
     return this.uow.run(async () => {
       await this.proposals.add(proposal);
       if (command.draft !== null) {
@@ -131,9 +142,12 @@ export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
         });
       }
       await this.events.publishTraced(new ProposalProposedEvent(proposal));
-      this.bell.ringAfterCommit(proposal, proposedAt);
-      await seal(proposal.id);
-      return proposal.id;
+      if (!applies) {
+        this.bell.ringAfterCommit(proposal, proposedAt);
+      }
+      const sealed = { id: proposal.id, applies };
+      await seal(sealed);
+      return sealed;
     });
   }
 }

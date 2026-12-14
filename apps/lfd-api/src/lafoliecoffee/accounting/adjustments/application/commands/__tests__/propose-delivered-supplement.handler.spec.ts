@@ -57,6 +57,7 @@ function harness(ledger = new InMemoryGestureIntentLedger()) {
     scene.proposals,
     new Numbers(),
     scene.proposalBell,
+    scene.outcomesFor(executors),
     scene.proposalDrafts,
     scene.events,
     inMemoryIntents(ledger),
@@ -75,18 +76,20 @@ function harness(ledger = new InMemoryGestureIntentLedger()) {
     }> = {},
   ) => {
     key += 1;
-    return handler.execute(
-      new ProposeDeliveredSupplementCommand(
-        "ord_1",
-        AUTHOR,
-        overrides.key ?? `intent-${String(key)}`,
-        LINES,
-        overrides.reasonCode ?? "surplus_not_declared",
-        overrides.reason ?? "deux de plus",
-        overrides.seen ?? SEEN,
-        overrides.draft ?? null,
-      ),
-    );
+    return handler
+      .execute(
+        new ProposeDeliveredSupplementCommand(
+          "ord_1",
+          AUTHOR,
+          overrides.key ?? `intent-${String(key)}`,
+          LINES,
+          overrides.reasonCode ?? "surplus_not_declared",
+          overrides.reason ?? "deux de plus",
+          overrides.seen ?? SEEN,
+          overrides.draft ?? null,
+        ),
+      )
+      .then((outcome) => outcome.id);
   };
   return { ...scene, desk, handler, propose };
 }

@@ -30,6 +30,7 @@
   "test/activity-tax-journal.e2e-spec.ts": 5190,
   "test/addresses.e2e-spec.ts": 5198,
   "test/adjustment-draft-proposal.e2e-spec.ts": 22000,
+  "test/adjustment-four-eyes.e2e-spec.ts": 9341,
   "test/admin-catalog.e2e-spec.ts": 9794,
   "test/admin-companies.e2e-spec.ts": 6758,
   "test/admin-company-chorus-routing.e2e-spec.ts": 4500,

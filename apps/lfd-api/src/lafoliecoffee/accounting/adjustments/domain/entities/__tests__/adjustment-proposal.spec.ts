@@ -55,7 +55,7 @@ describe("AdjustmentProposal — proposer", () => {
   });
 
   it("relue, elle garde son état comme origine des écritures conditionnées", () => {
-    expect(stored((p) => p.startExecution(OTHER, false, AT)).origin).toBe("executing");
+    expect(stored((p) => p.startExecution(OTHER, "refused", AT)).origin).toBe("executing");
   });
 });
 
@@ -63,11 +63,12 @@ describe("AdjustmentProposal — valider", () => {
   it("commence, puis valide : le sort nomme qui achève, la trace dit si c'était l'auteur", () => {
     const proposal = stored();
 
-    proposal.startExecution(OTHER, false, AT);
+    proposal.startExecution(OTHER, "refused", AT);
     expect(proposal.toSnapshot().execution).toEqual({ byStaffId: OTHER, since: AT });
     const approval = proposal.approve(
       "fiche-qui-acheve",
       { id: "adj_1", result: { kept: "ord_0" } },
+      "refused",
       LATER,
     );
 
@@ -75,6 +76,7 @@ describe("AdjustmentProposal — valider", () => {
       proposalId: "prop_1",
       approvedByStaffId: "fiche-qui-acheve",
       selfApproved: false,
+      selfApprovalGround: null,
     });
     expect(proposal.toSnapshot()).toMatchObject({
       status: "approved",
@@ -86,24 +88,73 @@ describe("AdjustmentProposal — valider", () => {
   });
 
   it("refuse l'auteur sans son droit propre, l'admet avec", () => {
-    expect(() => stored().startExecution(AUTHOR, false, AT)).toThrow(
+    expect(() => stored().startExecution(AUTHOR, "refused", AT)).toThrow(
       ProposalSelfApprovalRefusedError,
     );
     const proposal = stored();
-    proposal.startExecution(AUTHOR, true, AT);
-    expect(proposal.approve(AUTHOR, { id: "adj_1", result: {} }, LATER).selfApproved).toBe(true);
+    proposal.startExecution(AUTHOR, "granted_right", AT);
+    expect(
+      proposal.approve(AUTHOR, { id: "adj_1", result: {} }, "granted_right", LATER).selfApproved,
+    ).toBe(true);
+  });
+
+  it.each([
+    ["refused", true],
+    ["granted_right", false],
+    ["four_eyes_off", false],
+  ] as const)(
+    "l'auteur, motif « %s » : refusé = %s, et une autre personne valide quel qu'il soit",
+    (ground, refused) => {
+      const byAuthor = () => stored().startExecution(AUTHOR, ground, AT);
+      if (refused) {
+        expect(byAuthor).toThrow(ProposalSelfApprovalRefusedError);
+      } else {
+        expect(byAuthor).not.toThrow();
+      }
+      expect(() => stored().startExecution(OTHER, ground, AT)).not.toThrow();
+    },
+  );
+
+  it("validation à quatre yeux éteinte : l'auteur applique, la trace en garde le motif", () => {
+    const proposal = stored();
+    proposal.startExecution(AUTHOR, "four_eyes_off", AT);
+
+    expect(proposal.approve(AUTHOR, { id: "adj_1", result: {} }, "four_eyes_off", LATER)).toEqual({
+      proposalId: "prop_1",
+      approvedByStaffId: AUTHOR,
+      selfApproved: true,
+      selfApprovalGround: "four_eyes_off",
+    });
+  });
+
+  it("une autre personne qui achève ne porte aucun motif d'auto-validation", () => {
+    const proposal = stored((p) => p.startExecution(OTHER, "four_eyes_off", AT));
+
+    expect(
+      proposal.approve(OTHER, { id: "adj_1", result: {} }, "four_eyes_off", LATER)
+        .selfApprovalGround,
+    ).toBeNull();
+  });
+
+  it("l'auteur qui achève sans motif est refusé, et la proposition reste en cours", () => {
+    const proposal = stored((p) => p.startExecution(AUTHOR, "granted_right", AT));
+
+    expect(() => proposal.approve(AUTHOR, { id: "adj_1", result: {} }, "refused", LATER)).toThrow(
+      ProposalSelfApprovalRefusedError,
+    );
+    expect(proposal.status).toBe("executing");
   });
 
   it("une validation restée en cours se reprend, par une autre personne", () => {
-    const proposal = stored((p) => p.startExecution(OTHER, false, AT));
+    const proposal = stored((p) => p.startExecution(OTHER, "refused", AT));
 
-    proposal.startExecution("fiche-reprise", false, LATER);
+    proposal.startExecution("fiche-reprise", "refused", LATER);
 
     expect(proposal.toSnapshot().execution).toEqual({ byStaffId: "fiche-reprise", since: LATER });
   });
 
   it("ne valide pas une proposition qui n'est pas en cours", () => {
-    expect(() => stored().approve(OTHER, { id: "adj_1", result: {} }, AT)).toThrow(
+    expect(() => stored().approve(OTHER, { id: "adj_1", result: {} }, "refused", AT)).toThrow(
       ProposalExecutingError,
     );
   });
@@ -112,28 +163,31 @@ describe("AdjustmentProposal — valider", () => {
     [
       "déjà validée",
       (p: AdjustmentProposal) => (
-        p.startExecution(OTHER, false, AT),
-        p.approve(OTHER, { id: "a", result: {} }, AT)
+        p.startExecution(OTHER, "refused", AT),
+        p.approve(OTHER, { id: "a", result: {} }, "refused", AT)
       ),
     ],
     ["refusée", (p: AdjustmentProposal) => p.reject(OTHER, "non", AT)],
     ["retirée", (p: AdjustmentProposal) => p.withdraw(AUTHOR, AT)],
     [
       "échouée",
-      (p: AdjustmentProposal) => (p.startExecution(OTHER, false, AT), p.fail(OTHER, "refus", AT)),
+      (p: AdjustmentProposal) => (
+        p.startExecution(OTHER, "refused", AT),
+        p.fail(OTHER, "refus", AT)
+      ),
     ],
   ])("ne commence pas une validation sur une proposition %s", (_, close) => {
     const proposal = stored((p) => {
       close(p);
     });
 
-    expect(() => proposal.startExecution(OTHER, false, LATER)).toThrow(ProposalClosedError);
+    expect(() => proposal.startExecution(OTHER, "refused", LATER)).toThrow(ProposalClosedError);
   });
 });
 
 describe("AdjustmentProposal — échouer, revenir à l'attente", () => {
   it("échoue avec le refus du propriétaire", () => {
-    const proposal = stored((p) => p.startExecution(OTHER, false, AT));
+    const proposal = stored((p) => p.startExecution(OTHER, "refused", AT));
 
     proposal.fail(OTHER, "  Déjà facturée.  ", LATER);
 
@@ -145,7 +199,7 @@ describe("AdjustmentProposal — échouer, revenir à l'attente", () => {
   });
 
   it("une panne efface la validation en cours, et rien d'autre", () => {
-    const proposal = stored((p) => p.startExecution(OTHER, false, AT));
+    const proposal = stored((p) => p.startExecution(OTHER, "refused", AT));
     const before = proposal.toSnapshot();
 
     proposal.backToPending();
@@ -187,7 +241,7 @@ describe("AdjustmentProposal — refuser, retirer", () => {
   });
 
   it("ni refus ni retrait pendant une validation (§ 30 B1)", () => {
-    const executing = () => stored((p) => p.startExecution(OTHER, false, AT));
+    const executing = () => stored((p) => p.startExecution(OTHER, "refused", AT));
 
     expect(() => executing().reject("fiche-tierce", "non", LATER)).toThrow(ProposalExecutingError);
     expect(() => executing().withdraw(AUTHOR, LATER)).toThrow(ProposalExecutingError);

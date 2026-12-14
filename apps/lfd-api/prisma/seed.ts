@@ -10,6 +10,7 @@ import {
   seedPendingCompany,
 } from "../src/dev/seeding/client.seed.js";
 import { seedLegalDocuments } from "../src/dev/seeding/legal-documents.seed.js";
+import { seedReviewSettings } from "../src/dev/seeding/review-settings.seed.js";
 import { seedStation } from "../src/dev/seeding/station.seed.js";
 import { seedSubAccountStructure } from "../src/dev/seeding/sub-accounts.seed.js";
 import { refuseNonLocalTarget } from "./local-target.js";
@@ -66,6 +67,7 @@ async function main(): Promise<void> {
     // mais la lire dans le journal juste après la station dit qu'elle appartient
     // au décor, pas au dossier d'un client.
     await seedAccounting(context);
+    await seedReviewSettings(context);
     // Les mêmes fonctions que le bouton de rechargement, dans le même ordre :
     // deux corpus de développement qui divergent seraient pires que pas de
     // bouton du tout.

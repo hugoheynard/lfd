@@ -1,6 +1,7 @@
 import type { StopAdjustmentOutcome } from "@lfd/contracts";
 
 import type { AdjustmentReason } from "../value-objects/adjustment-reason.js";
+import type { SelfApprovalReason } from "../value-objects/self-approval-ground.js";
 
 /**
  * Les gestes de rattrapage tracés. Un lot qui en ajoute un l'ajoute ici et
@@ -30,13 +31,14 @@ export interface TracedReason {
 
 /**
  * La validation d'un geste validé à deux : sa proposition, qui l'a validé, et
- * si c'était son auteur (qui en tenait le droit). `null` pour un geste
- * immédiat.
+ * si c'était son auteur, sur quel motif. `null` pour un geste immédiat.
  */
 export interface AdjustmentApproval {
   readonly proposalId: string;
   readonly approvedByStaffId: string;
   readonly selfApproved: boolean;
+  /** Le motif d'une validation par son auteur ; `null` pour une autre personne. */
+  readonly selfApprovalGround: SelfApprovalReason | null;
 }
 
 /**
@@ -140,8 +142,9 @@ export class AccountingAdjustment {
   /**
    * Un geste d'argent, fait chez son propriétaire à la validation d'une
    * proposition (l'annulation constatée d'abord). Le validateur n'est l'auteur
-   * que s'il en tenait le droit : la base le revérifie
-   * (`accounting_adjustment_self_approval_true`).
+   * que sur un motif — son droit propre, ou la validation à quatre yeux
+   * éteinte : la base revérifie l'un et l'autre
+   * (`accounting_adjustment_self_approval_true`, `…_self_approval_ground_known`).
    */
   static validated(adjustment: ValidatedAdjustment): AccountingAdjustment {
     return new AccountingAdjustment(

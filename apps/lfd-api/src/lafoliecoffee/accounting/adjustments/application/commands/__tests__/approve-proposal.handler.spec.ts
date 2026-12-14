@@ -18,6 +18,7 @@ import {
   proposalScene,
 } from "../../__tests__/proposal-doubles.js";
 import type { GestureResult } from "../../../domain/entities/adjustment-proposal.js";
+import type { SelfApprovalGround } from "../../../domain/value-objects/self-approval-ground.js";
 import { AdjustmentGestureExecutors } from "../../gestures/adjustment-gesture-executors.js";
 import type { GestureExecution } from "../../gestures/adjustment-gesture-executor.js";
 import {
@@ -77,10 +78,10 @@ function harness(options: { readonly resulting?: boolean } = {}) {
     scene.uow,
   );
   let key = 0;
-  const approve = (by = APPROVER, canSelfApprove = false) => {
+  const approve = (by = APPROVER, selfApproval: SelfApprovalGround = "refused") => {
     key += 1;
     return handler.execute(
-      new ApproveProposalCommand("prop_1", by, `intent-valider-${String(key)}`, canSelfApprove),
+      new ApproveProposalCommand("prop_1", by, `intent-valider-${String(key)}`, selfApproval),
     );
   };
   return { ...scene, handler, approve };
@@ -244,7 +245,7 @@ describe("ApproveProposalHandler — valider", () => {
     const h = harness();
     await pendingProposal(h.proposals);
 
-    await expect(h.approve(AUTHOR, false)).rejects.toThrow(ProposalSelfApprovalRefusedError);
+    await expect(h.approve(AUTHOR, "refused")).rejects.toThrow(ProposalSelfApprovalRefusedError);
 
     expect(h.proposals.statusOf("prop_1")).toBe("pending");
     expect(h.closure.requests).toEqual([]);
@@ -254,19 +255,39 @@ describe("ApproveProposalHandler — valider", () => {
     const h = harness();
     await pendingProposal(h.proposals);
 
-    await h.approve(AUTHOR, true);
+    await h.approve(AUTHOR, "granted_right");
 
     expect(h.ledger.recorded[0]?.approval).toEqual({
       proposalId: "prop_1",
       approvedByStaffId: AUTHOR,
       selfApproved: true,
+      selfApprovalGround: "granted_right",
+    });
+  });
+
+  it("l'auteur, validation à quatre yeux éteinte, applique : la trace et le journal en gardent le motif", async () => {
+    const h = harness();
+    await pendingProposal(h.proposals);
+
+    await h.approve(AUTHOR, "four_eyes_off");
+
+    expect(h.ledger.recorded[0]?.approval).toEqual({
+      proposalId: "prop_1",
+      approvedByStaffId: AUTHOR,
+      selfApproved: true,
+      selfApprovalGround: "four_eyes_off",
+    });
+    expect(h.proposals.statusOf("prop_1")).toBe("approved");
+    expect(h.events.traced[0]?.journalFact().payload).toMatchObject({
+      selfApproved: true,
+      selfApprovalGround: "four_eyes_off",
     });
   });
 
   it("garde ce que le geste a rendu sur la proposition, et le rend au rejeu de la même intention", async () => {
     const h = harness({ resulting: true });
     await pendingProposal(h.proposals);
-    const command = new ApproveProposalCommand("prop_1", APPROVER, "intent-unique", false);
+    const command = new ApproveProposalCommand("prop_1", APPROVER, "intent-unique", "refused");
 
     const first = await h.handler.execute(command);
     const replayed = await h.handler.execute(command);

@@ -29,6 +29,7 @@ import { RecordHandoversAfterTheFactHandler } from "./application/commands/recor
 import { HandoverAfterTheFactRecorder } from "./application/services/handover-after-the-fact-recorder.js";
 import { ResolveStopAfterTheFactHandler } from "./application/commands/resolve-stop-after-the-fact.handler.js";
 import { RetractPointageHandler } from "./application/commands/retract-pointage.handler.js";
+import { SetAdjustmentFourEyesHandler } from "./application/commands/set-adjustment-four-eyes.handler.js";
 import { SetPointageHoldHandler } from "./application/commands/set-pointage-hold.handler.js";
 import type { AdjustmentGestureExecutor } from "./application/gestures/adjustment-gesture-executor.js";
 import { AdjustmentGestureExecutors } from "./application/gestures/adjustment-gesture-executors.js";
@@ -39,6 +40,7 @@ import { SubstitutionExecutor } from "./application/gestures/substitution.execut
 import { DropPointageOnBillingSettled } from "./application/handlers/drop-pointage-on-billing-settled.handler.js";
 import { GetFlowRateHandler } from "./application/queries/get-flow-rate.handler.js";
 import { GetPointageClosurePayerHandler } from "./application/queries/get-pointage-closure-payer.handler.js";
+import { GetAdjustmentFourEyesHandler } from "./application/queries/get-adjustment-four-eyes.handler.js";
 import { GetPointageHoldHandler } from "./application/queries/get-pointage-hold.handler.js";
 import { ListLivePointagesHandler } from "./application/queries/list-live-pointages.handler.js";
 import { GetOrderAdjustmentStateHandler } from "./application/queries/get-order-adjustment-state.handler.js";
@@ -57,6 +59,7 @@ import { ClosureBoardSource } from "./application/services/closure-board-source.
 import { PointageFall } from "./application/services/pointage-fall.js";
 import { ProposalBell } from "./application/services/proposal-bell.js";
 import { ProposalExecutionFailures } from "./application/services/proposal-execution-failures.js";
+import { ProposalOutcomes } from "./application/services/proposal-outcomes.js";
 import { AccountingAdjustmentLedger } from "./domain/ports/accounting-adjustment.ledger.js";
 import { AdjustmentProposalRepository } from "./domain/ports/adjustment-proposal.repository.js";
 import { AdjustmentProposalsReader } from "./domain/ports/adjustment-proposals.reader.js";
@@ -79,6 +82,11 @@ import { PayerTradeNamesReader } from "./domain/ports/payer-trade-names.reader.j
 import { SnapshotPayerTradeNamesReader } from "./infrastructure/snapshot-payer-trade-names.reader.js";
 import { OrderPointageRepository } from "./domain/ports/order-pointage.repository.js";
 import { PointableOrdersReader } from "./domain/ports/pointable-orders.reader.js";
+import { AccountingSettingsLock } from "./domain/ports/accounting-settings.lock.js";
+import {
+  AdjustmentFourEyesReader,
+  AdjustmentFourEyesWriter,
+} from "./domain/ports/adjustment-four-eyes.store.js";
 import { PointageHoldReader, PointageHoldWriter } from "./domain/ports/pointage-hold.store.js";
 import { PendingProposalsReader } from "./domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "./domain/ports/pointage.reader.js";
@@ -88,6 +96,7 @@ import { AdminDeliveredCorrectionController } from "./http/admin-delivered-corre
 import { AdminDeliveredSupplementController } from "./http/admin-delivered-supplement.controller.js";
 import { AdminSubstitutionController } from "./http/admin-substitution.controller.js";
 import { AdminAccountingPointageController } from "./http/admin-accounting-pointage.controller.js";
+import { AdminAdjustmentFourEyesController } from "./http/admin-adjustment-four-eyes.controller.js";
 import { AdminPointageHoldController } from "./http/admin-pointage-hold.controller.js";
 import { PrismaAccountingAdjustmentLedger } from "./infrastructure/prisma-accounting-adjustment.ledger.js";
 import { PrismaAdjustmentProposalRepository } from "./infrastructure/prisma-adjustment-proposal.repository.js";
@@ -95,6 +104,8 @@ import { PrismaAdjustmentProposalsReader } from "./infrastructure/prisma-adjustm
 import { PrismaClosureBoardReader } from "./infrastructure/prisma-closure-board.reader.js";
 import { PrismaFlowRateReader } from "./infrastructure/prisma-flow-rate.reader.js";
 import { PrismaOrderPointageRepository } from "./infrastructure/prisma-order-pointage.repository.js";
+import { PrismaAccountingSettingsLock } from "./infrastructure/prisma-accounting-settings.lock.js";
+import { PrismaAdjustmentFourEyesStore } from "./infrastructure/prisma-adjustment-four-eyes.store.js";
 import { PrismaPointageHoldStore } from "./infrastructure/prisma-pointage-hold.store.js";
 import { PrismaPendingProposalsReader } from "./infrastructure/prisma-pending-proposals.reader.js";
 import { PrismaPointageReader } from "./infrastructure/prisma-pointage.reader.js";
@@ -144,6 +155,10 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PrismaPointageHoldStore,
   { provide: PointageHoldReader, useExisting: PrismaPointageHoldStore },
   { provide: PointageHoldWriter, useExisting: PrismaPointageHoldStore },
+  PrismaAdjustmentFourEyesStore,
+  { provide: AdjustmentFourEyesReader, useExisting: PrismaAdjustmentFourEyesStore },
+  { provide: AdjustmentFourEyesWriter, useExisting: PrismaAdjustmentFourEyesStore },
+  { provide: AccountingSettingsLock, useClass: PrismaAccountingSettingsLock },
   PrismaPointageReader,
   { provide: PointageReader, useExisting: PrismaPointageReader },
   { provide: LivePointagesReader, useExisting: PrismaPointageReader },
@@ -168,6 +183,8 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   RetractPointageHandler,
   SetPointageHoldHandler,
   GetPointageHoldHandler,
+  SetAdjustmentFourEyesHandler,
+  GetAdjustmentFourEyesHandler,
   ListLivePointagesHandler,
   ListPointageClosuresHandler,
   ListPointageDaysHandler,
@@ -187,6 +204,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: PendingProposalsReader, useClass: PrismaPendingProposalsReader },
   ProposalBell,
   ProposalExecutionFailures,
+  ProposalOutcomes,
   ProposeObservedCancellationHandler,
   ProposeDeliveredCorrectionHandler,
   ProposeDeliveredSupplementHandler,
@@ -224,6 +242,7 @@ export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminAccountingPointageController,
   AdminInHousePointageController,
   AdminPointageHoldController,
+  AdminAdjustmentFourEyesController,
   AdminAdjustmentProposalsController,
   AdminDeliveredCorrectionController,
   AdminDeliveredSupplementController,

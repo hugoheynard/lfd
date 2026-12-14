@@ -1,7 +1,7 @@
 import {
   previewDeliveredSupplementPayloadSchema,
   proposeDeliveredSupplementPayloadSchema,
-  type CreatedIdResponse,
+  type AdjustmentProposalOutcomeView,
   type DeliveredSupplementPreviewView,
   type PreviewDeliveredSupplementPayload,
   type ProposeDeliveredSupplementPayload,
@@ -17,6 +17,7 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import type { ProposalOutcome } from "../application/services/proposal-outcomes.js";
 import { ProposeDeliveredSupplementCommand } from "../application/commands/propose-delivered-supplement.command.js";
 import { PreviewDeliveredSupplementQuery } from "../application/queries/preview-delivered-supplement.query.js";
 
@@ -57,7 +58,8 @@ export class AdminDeliveredSupplementController {
   /**
    * « Un article en plus » : propose, avec le `seen` de l'aperçu. Rien n'est
    * écrit sur la commande ; la cloche prévient qui valide. Rend l'id de la
-   * proposition. Une fois par intention (`Idempotency-Key`). Depuis un
+   * proposition, et `applied` : validation à quatre yeux
+   * éteinte, elle est aussitôt validée par son auteur. Une fois par intention (`Idempotency-Key`). Depuis un
    * brouillon (`draft`), il passe « proposé » avec elle. 400 au-delà de
    * `SUPPLEMENT_DRAFT_LINES_MAX` lignes. 409 qui nomme l'empêchement (le
    * refus de l'aperçu, un prix ou une origine qui ont changé depuis l'aperçu,
@@ -66,14 +68,14 @@ export class AdminDeliveredSupplementController {
    */
   @Post("orders/:orderId/supplement/proposal")
   @HttpCode(HttpStatus.CREATED)
-  async propose(
+  propose(
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
     @Body(new ZodBody(proposeDeliveredSupplementPayloadSchema))
     payload: ProposeDeliveredSupplementPayload,
-  ): Promise<CreatedIdResponse> {
-    const id = await this.commands.execute<ProposeDeliveredSupplementCommand, string>(
+  ): Promise<AdjustmentProposalOutcomeView> {
+    return this.commands.execute<ProposeDeliveredSupplementCommand, ProposalOutcome>(
       new ProposeDeliveredSupplementCommand(
         orderId,
         staffUserId,
@@ -85,6 +87,5 @@ export class AdminDeliveredSupplementController {
         payload.draft ?? null,
       ),
     );
-    return { id };
   }
 }

@@ -13,6 +13,10 @@ import {
   ProposalWithdrawalRefusedError,
   type ClosedProposalStatus,
 } from "../errors/proposal-errors.js";
+import type {
+  SelfApprovalGround,
+  SelfApprovalReason,
+} from "../value-objects/self-approval-ground.js";
 import type { AdjustmentApproval, TracedReason } from "./accounting-adjustment.js";
 
 /** Une valeur JSON d'un document de geste. */
@@ -104,7 +108,9 @@ export interface ProposalDraft extends Pick<
  *   └──withdraw──▶ withdrawn
  * ```
  *
- * L'auteur ne valide jamais sa propre proposition sans en tenir le droit ;
+ * L'auteur ne valide sa propre proposition que sur un motif
+ * ({@link SelfApprovalGround}) : son droit propre, ou la validation à quatre
+ * yeux éteinte ;
  * seul l'auteur retire ; un refus porte sa note ; refuser et retirer ne
  * partent que de l'attente. Une proposition `executing` se reprend par une
  * autre validation (une coupure entre le geste et la trace). L'adaptateur
@@ -196,13 +202,11 @@ export class AdjustmentProposal {
    * qui que ce soit qui a le droit de valider.
    *
    * @throws {ProposalClosedError} déjà validée, refusée, retirée ou échouée.
-   * @throws {ProposalSelfApprovalRefusedError} l'auteur, sans son droit propre.
+   * @throws {ProposalSelfApprovalRefusedError} l'auteur, sans motif de se valider (`refused`).
    */
-  startExecution(approverId: string, canSelfApprove: boolean, at: Date): void {
+  startExecution(approverId: string, selfApproval: SelfApprovalGround, at: Date): void {
     this.ensureLive();
-    if (approverId === this.current.proposedByStaffId && !canSelfApprove) {
-      throw new ProposalSelfApprovalRefusedError();
-    }
+    this.ensureMayApprove(approverId, selfApproval);
     this.current = {
       ...this.current,
       status: "executing",
@@ -214,14 +218,20 @@ export class AdjustmentProposal {
    * Le geste a eu lieu : la proposition est validée par qui achève la
    * validation, garde ce que le geste a rendu, et rend ce que sa trace dira.
    *
+   * L'auteur qui achève doit avoir le même motif qu'au départ de la
+   * validation : la trace le garde.
+   *
    * @throws {ProposalClosedError} @throws {ProposalDecidedConcurrentlyError} hors de `executing`.
+   * @throws {ProposalSelfApprovalRefusedError} l'auteur, sans motif de se valider.
    */
   approve(
     byStaffId: string,
     adjustment: { readonly id: string; readonly result: GestureResult },
+    selfApproval: SelfApprovalGround,
     at: Date,
   ): AdjustmentApproval {
     this.ensureExecuting();
+    const ground = this.ensureMayApprove(byStaffId, selfApproval);
     this.current = {
       ...this.current,
       status: "approved",
@@ -233,7 +243,8 @@ export class AdjustmentProposal {
     return {
       proposalId: this.current.id,
       approvedByStaffId: byStaffId,
-      selfApproved: byStaffId === this.current.proposedByStaffId,
+      selfApproved: ground !== null,
+      selfApprovalGround: ground,
     };
   }
 
@@ -293,6 +304,23 @@ export class AdjustmentProposal {
       status: "withdrawn",
       decision: { byStaffId, at, note: null, failureMessage: null },
     };
+  }
+
+  /**
+   * L'auteur ne valide que sur un motif ; rend ce motif, ou `null` pour une
+   * autre personne.
+   */
+  private ensureMayApprove(
+    approverId: string,
+    selfApproval: SelfApprovalGround,
+  ): SelfApprovalReason | null {
+    if (approverId !== this.current.proposedByStaffId) {
+      return null;
+    }
+    if (selfApproval === "refused") {
+      throw new ProposalSelfApprovalRefusedError();
+    }
+    return selfApproval;
   }
 
   /** Vivante : en attente, ou une validation en cours. */

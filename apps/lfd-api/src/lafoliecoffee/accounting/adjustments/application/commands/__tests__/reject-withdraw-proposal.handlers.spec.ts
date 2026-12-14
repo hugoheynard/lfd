@@ -85,7 +85,7 @@ describe("RejectProposalHandler — refuser", () => {
     if (stored === null) {
       throw new RangeError("La proposition semée est introuvable.");
     }
-    stored.startExecution(APPROVER, false, NOW);
+    stored.startExecution(APPROVER, "refused", NOW);
     await h.proposals.save(stored);
 
     await expect(h.reject("fiche-tierce", "non")).rejects.toThrow(ProposalExecutingError);

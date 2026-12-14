@@ -1818,6 +1818,7 @@ export type {
   AdjustmentGestureResultView,
   AdjustmentProposalApprovalView,
   AdjustmentProposalGesture,
+  AdjustmentProposalOutcomeView,
   AdjustmentProposalsQuery,
   AdjustmentProposalStatus,
   AdjustmentProposalsView,

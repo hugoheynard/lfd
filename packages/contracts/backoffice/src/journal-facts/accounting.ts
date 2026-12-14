@@ -401,6 +401,17 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
   /**
+   * « Validation à quatre yeux », allumée ou éteinte. `from` : `null` quand
+   * la ligne n'existait pas (allumée par défaut).
+   */
+  "accounting_settings.four_eyes_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      from: z.boolean().nullable(),
+      to: z.boolean(),
+    }),
+  ),
+  /**
    * Des bons d'un payeur pointés en un geste, pour la clôture dite. Sujet :
    * le payeur. `orders` : les références pointées par ce geste, jamais celles
    * qui l'étaient déjà.
@@ -467,6 +478,12 @@ export const ACCOUNTING_FACTS = {
       gesture: z.enum(ADJUSTMENT_PROPOSAL_GESTURES),
       /** Vrai : validée par son auteur, qui en tient le droit. */
       selfApproved: z.boolean(),
+      /**
+       * Pourquoi l'auteur a validé lui-même : son droit propre, ou la
+       * validation à quatre yeux éteinte. Absent : une autre personne, ou un
+       * fait écrit avant ce champ.
+       */
+      selfApprovalGround: z.enum(["granted_right", "four_eyes_off"]).optional(),
     }),
   ),
   /** Refusée par un validateur, avec sa note ; rien n'a changé. */

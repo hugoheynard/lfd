@@ -7,7 +7,7 @@ import {
   type AdjustmentProposalsQuery,
   type AdjustmentProposalsView,
   type OrderAdjustmentStateView,
-  type CreatedIdResponse,
+  type AdjustmentProposalOutcomeView,
   type ObservedCancellationPreviewQuery,
   type ObservedCancellationPreviewView,
   type ProposeObservedCancellationPayload,
@@ -28,6 +28,7 @@ import {
   ApproveProposalCommand,
   type ProposalApproval,
 } from "../application/commands/approve-proposal.command.js";
+import type { ProposalOutcome } from "../application/services/proposal-outcomes.js";
 import { ProposeObservedCancellationCommand } from "../application/commands/propose-observed-cancellation.command.js";
 import { RejectProposalCommand } from "../application/commands/reject-proposal.command.js";
 import { WithdrawProposalCommand } from "../application/commands/withdraw-proposal.command.js";
@@ -84,20 +85,21 @@ export class AdminAdjustmentProposalsController {
   /**
    * « Constater l'annulation » : propose, avec le `seen` de l'aperçu. Rien
    * n'est annulé ; la cloche prévient qui valide. Rend l'id de la
-   * proposition. Une fois par intention (`Idempotency-Key`). 409 qui nomme
+   * proposition, et `applied` : validation à quatre yeux
+   * éteinte, elle est aussitôt validée par son auteur. Une fois par intention (`Idempotency-Key`). 409 qui nomme
    * l'empêchement (le refus de l'aperçu, une commande qui a changé depuis
    * l'aperçu, une proposition qui attend déjà).
    */
   @Post("orders/:orderId/observed-cancellation/proposal")
   @HttpCode(HttpStatus.CREATED)
-  async propose(
+  propose(
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
     @Body(new ZodBody(proposeObservedCancellationPayloadSchema))
     payload: ProposeObservedCancellationPayload,
-  ): Promise<CreatedIdResponse> {
-    const id = await this.commands.execute<ProposeObservedCancellationCommand, string>(
+  ): Promise<AdjustmentProposalOutcomeView> {
+    return this.commands.execute<ProposeObservedCancellationCommand, ProposalOutcome>(
       new ProposeObservedCancellationCommand(
         orderId,
         staffUserId,
@@ -109,7 +111,6 @@ export class AdminAdjustmentProposalsController {
         payload.seen,
       ),
     );
-    return { id };
   }
 
   /** « À valider » et « Mes propositions », paginées ; 400 au-delà du plafond. */
@@ -153,7 +154,9 @@ export class AdminAdjustmentProposalsController {
         proposalId,
         staffUserId,
         intentKey,
-        hasStaffPermission(permissions, "b2b_accounting_adjustments_self_approval:write"),
+        hasStaffPermission(permissions, "b2b_accounting_adjustments_self_approval:write")
+          ? "granted_right"
+          : "refused",
       ),
     );
   }

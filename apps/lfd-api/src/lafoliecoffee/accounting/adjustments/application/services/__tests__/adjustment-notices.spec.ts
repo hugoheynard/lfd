@@ -1,11 +1,15 @@
 import { ADJUSTMENT_PROPOSAL_GESTURES, type AdjustmentProposalGesture } from "@lfd/contracts";
 
 import { AccountingAdjustment } from "../../../domain/entities/accounting-adjustment.js";
+import type { SelfApprovalReason } from "../../../domain/value-objects/self-approval-ground.js";
 import { gestureWordsOf, validatedProposalNotice } from "../adjustment-notices.js";
 
 const REASON = { code: "other", text: "", describe: () => "Autre" };
 
-function validated(gesture: AdjustmentProposalGesture, selfApproved = false): AccountingAdjustment {
+function validated(
+  gesture: AdjustmentProposalGesture,
+  ground: SelfApprovalReason | null = null,
+): AccountingAdjustment {
   return AccountingAdjustment.validated({
     id: "adj_1",
     orderId: "ord_1",
@@ -14,13 +18,18 @@ function validated(gesture: AdjustmentProposalGesture, selfApproved = false): Ac
     staffUserId: "staff_author",
     recordedAt: new Date(0),
     intentKey: "intent-1",
-    approval: { proposalId: "prop_1", approvedByStaffId: "staff_approver", selfApproved },
+    approval: {
+      proposalId: "prop_1",
+      approvedByStaffId: ground === null ? "staff_approver" : "staff_author",
+      selfApproved: ground !== null,
+      selfApprovalGround: ground,
+    },
   });
 }
 
-function noticeOf(gesture: AdjustmentProposalGesture, selfApproved = false) {
+function noticeOf(gesture: AdjustmentProposalGesture, ground: SelfApprovalReason | null = null) {
   const notice = validatedProposalNotice({
-    adjustment: validated(gesture, selfApproved),
+    adjustment: validated(gesture, ground),
     reference: "ORD-0042",
     gesture,
   });
@@ -58,11 +67,19 @@ describe("validatedProposalNotice", () => {
   });
 
   it("une validation par son auteur l'accorde aussi", () => {
-    expect(noticeOf("delivered_correction", true).body).toContain(
+    expect(noticeOf("delivered_correction", "granted_right").body).toContain(
       "le livré corrigé de ORD-0042, validé par son auteur, qui en tient le droit.",
     );
-    expect(noticeOf("observed_cancellation", true).body).toContain(
+    expect(noticeOf("observed_cancellation", "granted_right").body).toContain(
       "validée par son auteur, qui en tient le droit.",
+    );
+  });
+
+  it("un geste appliqué par son auteur, validation à quatre yeux éteinte, sonne comme validé et le dit", () => {
+    const notice = noticeOf("observed_cancellation", "four_eyes_off");
+    expect(notice.subject).toBe("Rattrapage : annulation constatée de ORD-0042 validée");
+    expect(notice.body).toContain(
+      "validée par son auteur, la validation à quatre yeux étant éteinte.",
     );
   });
 

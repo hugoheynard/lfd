@@ -2114,6 +2114,7 @@ export {
   pointageDayQuerySchema,
   pointageMonthQuerySchema,
   pointOrdersPayloadSchema,
+  setAdjustmentFourEyesPayloadSchema,
   setPointageHoldPayloadSchema,
 } from "./accounting-pointage.js";
 export type {
@@ -2142,6 +2143,8 @@ export type {
   PointageOrderView,
   PointOrdersPayload,
   SetPointageHoldPayload,
+  AdjustmentFourEyesView,
+  SetAdjustmentFourEyesPayload,
 } from "./accounting-pointage.js";
 export {
   inHousePointageQuerySchema,

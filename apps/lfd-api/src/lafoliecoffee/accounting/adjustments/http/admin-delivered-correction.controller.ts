@@ -1,7 +1,7 @@
 import {
   previewDeliveredCorrectionPayloadSchema,
   proposeDeliveredCorrectionPayloadSchema,
-  type CreatedIdResponse,
+  type AdjustmentProposalOutcomeView,
   type DeliveredCorrectionPreviewView,
   type PreviewDeliveredCorrectionPayload,
   type ProposeDeliveredCorrectionPayload,
@@ -17,6 +17,7 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import type { ProposalOutcome } from "../application/services/proposal-outcomes.js";
 import { ProposeDeliveredCorrectionCommand } from "../application/commands/propose-delivered-correction.command.js";
 import { PreviewDeliveredCorrectionQuery } from "../application/queries/preview-delivered-correction.query.js";
 
@@ -56,7 +57,7 @@ export class AdminDeliveredCorrectionController {
 
   /**
    * « Corriger le livré » : propose, avec le `seen` de l'aperçu. Rien n'est
-   * corrigé ; la cloche prévient qui valide. Rend l'id de la proposition. Une
+   * corrigé ; la cloche prévient qui valide. Rend l'id de la proposition, et `applied` : validation à quatre yeux éteinte, elle est aussitôt validée par son auteur. Une
    * fois par intention (`Idempotency-Key`). Depuis un brouillon (`draft`), il
    * passe « proposé » avec elle. 409 qui nomme l'empêchement (le refus de
    * l'aperçu, un bon qui a changé depuis l'aperçu, une proposition qui attend
@@ -64,14 +65,14 @@ export class AdminDeliveredCorrectionController {
    */
   @Post("orders/:orderId/delivered-correction/proposal")
   @HttpCode(HttpStatus.CREATED)
-  async propose(
+  propose(
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
     @Body(new ZodBody(proposeDeliveredCorrectionPayloadSchema))
     payload: ProposeDeliveredCorrectionPayload,
-  ): Promise<CreatedIdResponse> {
-    const id = await this.commands.execute<ProposeDeliveredCorrectionCommand, string>(
+  ): Promise<AdjustmentProposalOutcomeView> {
+    return this.commands.execute<ProposeDeliveredCorrectionCommand, ProposalOutcome>(
       new ProposeDeliveredCorrectionCommand(
         orderId,
         staffUserId,
@@ -83,6 +84,5 @@ export class AdminDeliveredCorrectionController {
         payload.draft ?? null,
       ),
     );
-    return { id };
   }
 }

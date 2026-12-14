@@ -141,7 +141,7 @@ export class ApproveProposalHandler implements ICommandHandler<
       if (approval !== null) {
         return { kind: "already", approval };
       }
-      proposal.startExecution(command.staffUserId, command.canSelfApprove, this.clock.now());
+      proposal.startExecution(command.staffUserId, command.selfApproval, this.clock.now());
       await this.proposals.save(proposal);
       return { kind: "started", proposal };
     });
@@ -188,12 +188,12 @@ export class ApproveProposalHandler implements ICommandHandler<
         return already;
       }
       const now = this.clock.now();
-      const adjustment = this.traceOf(proposal, { executor, result }, command.staffUserId, now);
+      const adjustment = this.traceOf(proposal, { executor, result }, command, now);
       await this.ledger.record(adjustment);
       await this.proposals.save(proposal);
       await this.fall.drop(proposal.orderId, "adjusted", now);
       await this.events.publishTraced(
-        new ProposalApprovedEvent(proposal, adjustment.approval?.selfApproved === true),
+        new ProposalApprovedEvent(proposal, adjustment.approval?.selfApprovalGround ?? null),
       );
       this.bell.ringAfterCommit(
         validatedProposalNotice({
@@ -208,18 +208,23 @@ export class ApproveProposalHandler implements ICommandHandler<
     });
   }
 
-  /** La proposition validée par `approverId`, et la trace qui le dit. */
+  /** La proposition validée par qui achève la validation, et la trace qui le dit. */
   private traceOf(
     proposal: AdjustmentProposal,
     {
       executor,
       result,
     }: { readonly executor: AdjustmentGestureExecutor; readonly result: GestureResult },
-    approverId: string,
+    command: ApproveProposalCommand,
     now: Date,
   ): AccountingAdjustment {
     const id = this.ids.next();
-    const approval = proposal.approve(approverId, { id, result }, now);
+    const approval = proposal.approve(
+      command.staffUserId,
+      { id, result },
+      command.selfApproval,
+      now,
+    );
     return AccountingAdjustment.validated({
       id,
       orderId: proposal.orderId,

@@ -29,6 +29,7 @@ import {
 } from "../../domain/errors/proposal-errors.js";
 import { AccountingAdjustmentLedger } from "../../domain/ports/accounting-adjustment.ledger.js";
 import { AdjustmentProposalRepository } from "../../domain/ports/adjustment-proposal.repository.js";
+import { ApproveProposalHandler } from "../commands/approve-proposal.handler.js";
 import { AdjustmentGestureExecutors } from "../gestures/adjustment-gesture-executors.js";
 import { ObservedCancellationExecutor } from "../gestures/observed-cancellation.executor.js";
 import { AdjustmentBell } from "../services/adjustment-bell.js";
@@ -36,8 +37,10 @@ import { PointageFall } from "../services/pointage-fall.js";
 import { ProposalBell } from "../services/proposal-bell.js";
 import { ProposalDrafts } from "../services/proposal-drafts.js";
 import { ProposalExecutionFailures } from "../services/proposal-execution-failures.js";
+import { ProposalOutcomes } from "../services/proposal-outcomes.js";
 import { MemoryDrafts } from "./draft-doubles.js";
 import { MemoryPointages, StepRowsLock } from "./pointage-doubles.js";
+import { MemoryFourEyes } from "./review-settings-doubles.js";
 
 /**
  * **Les doubles de la validation à deux** — chacun hérite du port qu'il joue.
@@ -200,7 +203,7 @@ export function proposalScene() {
   const pointages = new MemoryPointages();
   const drafts = new MemoryDrafts();
   const proposalDrafts = new ProposalDrafts(drafts);
-  return {
+  const parts = {
     proposals,
     drafts,
     proposalDrafts,
@@ -224,7 +227,31 @@ export function proposalScene() {
     ),
     fall: new PointageFall(pointages, new StepRowsLock({ log: [] }), events),
     failures: new ProposalExecutionFailures(proposals, proposalDrafts, events, clock, uow),
+    /** Ligne absente au départ : la validation à quatre yeux est allumée. */
+    fourEyes: new MemoryFourEyes(),
   };
+  /**
+   * Proposer ou appliquer, par la vraie validation montée sur cette scène —
+   * avec les exécuteurs du geste éprouvé.
+   */
+  const outcomesFor = (gestures: AdjustmentGestureExecutors = executors): ProposalOutcomes =>
+    new ProposalOutcomes(
+      parts.fourEyes,
+      new ApproveProposalHandler(
+        proposals,
+        gestures,
+        parts.failures,
+        ledger,
+        parts.adjustmentBell,
+        parts.fall,
+        events,
+        parts.intents,
+        parts.ids,
+        clock,
+        uow,
+      ),
+    );
+  return { ...parts, outcomesFor };
 }
 
 /** Une proposition en attente, rangée telle que proposer l'écrit. */

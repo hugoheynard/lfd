@@ -6,6 +6,7 @@ import {
 
 import type { AccountingAdjustment } from "../../domain/entities/accounting-adjustment.js";
 import type { AdjustmentReason } from "../../domain/value-objects/adjustment-reason.js";
+import type { SelfApprovalReason } from "../../domain/value-objects/self-approval-ground.js";
 import type { AdjustmentBatchNotice, AdjustmentNotice } from "./adjustment-bell.js";
 
 /**
@@ -204,13 +205,20 @@ const VALIDATED_GESTURE_WORDS: Readonly<Record<AdjustmentProposalGesture, Valida
     },
   };
 
+/** Pourquoi l'auteur a validé lui-même, tel que la cloche le dit. */
+const SELF_APPROVAL_WORDS: Readonly<Record<SelfApprovalReason, string>> = {
+  granted_right: "qui en tient le droit",
+  four_eyes_off: "la validation à quatre yeux étant éteinte",
+};
+
 /** Une proposition validée sonne comme un rattrapage : l'auteur est nommé, la validation dite. */
 export function validatedProposalNotice(facts: ValidatedProposalFacts): AdjustmentNotice {
   const words = VALIDATED_GESTURE_WORDS[facts.gesture];
-  const selfApproved = facts.adjustment.approval?.selfApproved === true;
-  const validation = selfApproved
-    ? `${words.validated} par son auteur, qui en tient le droit`
-    : `${words.validated} par une autre personne`;
+  const ground = facts.adjustment.approval?.selfApprovalGround ?? null;
+  const validation =
+    ground === null
+      ? `${words.validated} par une autre personne`
+      : `${words.validated} par son auteur, ${SELF_APPROVAL_WORDS[ground]}`;
   return {
     adjustment: facts.adjustment,
     subject: `Rattrapage : ${words.noun} de ${facts.reference} ${words.validated}`,

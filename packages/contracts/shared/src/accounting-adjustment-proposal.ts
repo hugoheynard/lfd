@@ -173,6 +173,19 @@ export interface AdjustmentProposalApprovalView {
   readonly result: AdjustmentGestureResultView;
 }
 
+/**
+ * Réponse d'un geste d'argent (`POST …/proposal`) : `id` reste celui de la
+ * proposition, comme avant. `applied` dit ce qui s'est passé : la validation
+ * à quatre yeux éteinte, le geste a été appliqué par son auteur et
+ * `approval` dit sa validation ; allumée, il attend une autre personne et
+ * `approval` vaut `null`.
+ */
+export interface AdjustmentProposalOutcomeView {
+  readonly id: string;
+  readonly applied: boolean;
+  readonly approval: AdjustmentProposalApprovalView | null;
+}
+
 export const ADJUSTMENT_PROPOSALS_MAX_PAGE_SIZE = 100;
 export const ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE = 50;
 

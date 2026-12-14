@@ -1,7 +1,7 @@
 import {
   previewSubstitutionPayloadSchema,
   proposeSubstitutionPayloadSchema,
-  type CreatedIdResponse,
+  type AdjustmentProposalOutcomeView,
   type PreviewSubstitutionPayload,
   type ProposeSubstitutionPayload,
   type SubstitutionPreviewView,
@@ -17,6 +17,7 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import type { ProposalOutcome } from "../application/services/proposal-outcomes.js";
 import { ProposeSubstitutionCommand } from "../application/commands/propose-substitution.command.js";
 import { PreviewSubstitutionQuery } from "../application/queries/preview-substitution.query.js";
 
@@ -57,21 +58,22 @@ export class AdminSubstitutionController {
   /**
    * « Un article remplacé » : propose, avec le `seen` de l'aperçu. Rien n'est
    * écrit sur la commande ; la cloche prévient qui valide. Rend l'id de la
-   * proposition. Une fois par intention (`Idempotency-Key`). 409 qui nomme
+   * proposition, et `applied` : validation à quatre yeux
+   * éteinte, elle est aussitôt validée par son auteur. Une fois par intention (`Idempotency-Key`). 409 qui nomme
    * l'empêchement (le refus de l'aperçu, un bon, un prix ou une commande qui
    * ont changé depuis l'aperçu, une proposition qui attend déjà, un brouillon
    * modifié ou proposé entre-temps).
    */
   @Post("orders/:orderId/substitution/proposal")
   @HttpCode(HttpStatus.CREATED)
-  async propose(
+  propose(
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
     @Body(new ZodBody(proposeSubstitutionPayloadSchema))
     payload: ProposeSubstitutionPayload,
-  ): Promise<CreatedIdResponse> {
-    const id = await this.commands.execute<ProposeSubstitutionCommand, string>(
+  ): Promise<AdjustmentProposalOutcomeView> {
+    return this.commands.execute<ProposeSubstitutionCommand, ProposalOutcome>(
       new ProposeSubstitutionCommand(
         orderId,
         staffUserId,
@@ -84,6 +86,5 @@ export class AdminSubstitutionController {
         payload.draft ?? null,
       ),
     );
-    return { id };
   }
 }

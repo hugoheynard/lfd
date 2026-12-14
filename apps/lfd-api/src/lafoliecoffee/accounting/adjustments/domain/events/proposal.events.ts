@@ -1,5 +1,6 @@
 import type { JournaledEvent, JournalFact } from "../../../../../platform/journal/journal-fact.js";
 import type { AdjustmentProposal } from "../entities/adjustment-proposal.js";
+import type { SelfApprovalReason } from "../value-objects/self-approval-ground.js";
 
 /**
  * **Les faits de la validation à deux** (`le-pointage-et-les-rattrapages.md`, « Au journal ») — un par transition. Sujet : la commande, nommée par
@@ -33,17 +34,22 @@ export class ProposalProposedEvent implements JournaledEvent {
   }
 }
 
-/** Validée : le geste a eu lieu, la trace est écrite. */
+/**
+ * Validée : le geste a eu lieu, la trace est écrite. Validée par son auteur,
+ * le fait dit sur quel motif — son droit propre, ou la validation à quatre
+ * yeux éteinte.
+ */
 export class ProposalApprovedEvent implements JournaledEvent {
   constructor(
     readonly proposal: AdjustmentProposal,
-    readonly selfApproved: boolean,
+    readonly selfApprovalGround: SelfApprovalReason | null,
   ) {}
 
   journalFact(): JournalFact {
     return factOf("accounting_adjustment_proposal.approved", this.proposal, {
       gesture: this.proposal.act.gesture,
-      selfApproved: this.selfApproved,
+      selfApproved: this.selfApprovalGround !== null,
+      ...(this.selfApprovalGround === null ? {} : { selfApprovalGround: this.selfApprovalGround }),
     });
   }
 }
