@@ -180,6 +180,28 @@ describe("HandoverAttestation", () => {
   });
 
   /**
+   * Régression : le constat après coup d'une commande du 4 refusait « son
+   * transfert n'a pas été reçu » — la marchandise était partie depuis longtemps.
+   */
+  it("enregistre après coup une commande dont le transfert n'est pas reçu", async () => {
+    const { service, written } = attestationOf(
+      null,
+      true,
+      new FixedQualityHolds(),
+      new FixedTransferStatus(new Map([["ord_1", "departed"]])),
+    );
+
+    await service.attestAfterTheFact(
+      subject(),
+      { handedOverAt: null, reason: "Remise sans pointage" },
+      "staff-1",
+      false,
+    );
+
+    expect(written).toHaveLength(1);
+  });
+
+  /**
    * Régression F4 (lot T3 du transfert interne) : un retrait d'un site servi
    * par transfert, passé avant la clôture, n'était porté par aucun transfert
    * et se remettait sans refus — alors que sa marchandise n'était pas au site.

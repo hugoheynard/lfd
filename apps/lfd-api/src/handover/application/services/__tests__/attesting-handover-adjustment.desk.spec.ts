@@ -14,7 +14,6 @@ import {
   AfterTheFactDeclarationError,
   HandoverOrderNotFoundError,
   HandoverRefusedError,
-  TransferNotReceivedError,
 } from "../../../domain/errors/handover-errors.js";
 import { OrderHandoverRepository } from "../../../domain/ports/order-handover.repository.js";
 import { FixedOrderLock } from "../../__tests__/fixed-order-lock.js";
@@ -211,17 +210,16 @@ describe("AttestingHandoverAdjustmentDesk", () => {
     expect(scene.uow.committed).toEqual([]);
   });
 
-  it("un transfert pas reçu refuse, avec le geste de sortie", async () => {
+  it("un transfert pas reçu ne retient pas le constat après coup (Hugo, 2026-12-14)", async () => {
     const scene = desk(
       subject(),
       new Handovers(),
       new FixedTransferStatus(new Map([["ord_1", "departed"]])),
     );
 
-    await expect(scene.desk.recordAfterTheFact("ord_1", "staff-1", DECLARATION)).rejects.toThrow(
-      TransferNotReceivedError,
-    );
-    expect(scene.handovers.written).toEqual([]);
+    await scene.desk.recordAfterTheFact("ord_1", "staff-1", DECLARATION);
+
+    expect(scene.handovers.written).toHaveLength(1);
   });
 
   it("un retrait ne demande rien à la livraison", async () => {

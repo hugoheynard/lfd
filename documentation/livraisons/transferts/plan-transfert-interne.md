@@ -251,7 +251,10 @@ n'a pas eu lieu.
    (`BusinessError`, 409) — « Cette commande n'est pas encore arrivée au
    site : son transfert n'a pas été reçu. Réceptionnez le transfert (bouton
    « Réceptionner » de la file du comptoir), puis remettez-la. » Le geste
-   nommé **existe toujours** (sortie de S3 ci-dessous).
+   nommé **existe toujours** (sortie de S3 ci-dessous). Le retrait
+   **constaté après coup** (comptabilité, ou arrêt resté ouvert) ne lit pas
+   le transfert : la marchandise est déjà partie, et le constat dit ce qui
+   s'est passé (décidé par Hugo le 2026-12-14).
 3. **« Remis au site »** : sur l'arrêt `transfer`, par le livreur ; ou
    **« Réceptionner »** au comptoir du site, par le personnel (droit
    `handover_counter`), qui appelle la livraison par un port déclaré par

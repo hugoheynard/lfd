@@ -27,6 +27,11 @@ import {
   type BuildAttestation,
 } from "./handover-attestation-rules.js";
 
+/** Un retrait gravé à l'instant (`LIVE`) ou constaté après coup. */
+type HandoverMoment = "live" | "after_the_fact";
+const LIVE: HandoverMoment = "live";
+const AFTER_THE_FACT: HandoverMoment = "after_the_fact";
+
 /**
  * **Graver un retrait** — le geste commun au scan et à la saisie.
  *
@@ -137,6 +142,7 @@ export class HandoverAttestation {
         subject,
         shipment,
         afterTheFactAtCounter(declaration, by, this.now, everOnRound),
+        AFTER_THE_FACT,
       ),
     );
   }
@@ -160,7 +166,12 @@ export class HandoverAttestation {
   ): Promise<OrderHandover> {
     const shipment = ShipmentRef.firstOf(subject.orderId);
     return this.uow.run(() =>
-      this.engrave(subject, shipment, afterTheFactAtStop(declaration, by, this.now, departedAt)),
+      this.engrave(
+        subject,
+        shipment,
+        afterTheFactAtStop(declaration, by, this.now, departedAt),
+        AFTER_THE_FACT,
+      ),
     );
   }
 
@@ -211,8 +222,9 @@ export class HandoverAttestation {
     subject: HandoverSubject,
     shipment: ShipmentRef,
     build: BuildAttestation,
+    moment: HandoverMoment = LIVE,
   ): Promise<OrderHandover> {
-    const handover = await this.judge(subject, shipment, build);
+    const handover = await this.judge(subject, shipment, build, moment);
     const won = await this.handovers.attest(handover);
     if (!won) {
       // On ne réécrit rien — l'attestation de l'autre est peut-être la FORTE —,
@@ -229,10 +241,11 @@ export class HandoverAttestation {
     subject: HandoverSubject,
     shipment: ShipmentRef,
     build: BuildAttestation,
+    moment: HandoverMoment = LIVE,
   ): Promise<OrderHandover> {
     const current = await this.lockOrder(subject);
     const { standing, transfer } = await this.standingOf(subject, shipment);
-    if (transfer !== null) {
+    if (transfer !== null && moment === LIVE) {
       throw transfer;
     }
     // L'agrégat refuse ici — commande annulée, pas encore passée, déjà
@@ -255,7 +268,10 @@ export class HandoverAttestation {
    * travail, les lectures partageraient le client de la transaction, que `pg`
    * file en silence.
    *
-   * Pas de remise d'une commande dont le transfert n'a pas été reçu au site.
+   * Pas de remise d'une commande dont le transfert n'a pas été reçu au site —
+   * sauf un retrait constaté après coup : la marchandise est déjà partie, et
+   * le constat dit ce qui s'est passé, pas ce que le site a pointé (décidé
+   * par Hugo le 2026-12-14).
    * Une commande déjà retirée passe à l'agrégat, qui dit « déjà retirée » :
    * le transfert n'est lu que pour un envoi pas encore retiré.
    */
