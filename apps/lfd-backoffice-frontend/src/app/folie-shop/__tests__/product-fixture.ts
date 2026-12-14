@@ -18,6 +18,7 @@ export function variantView(overrides: Partial<FolieShopVariantView> = {}): Foli
     effectiveParcel: null,
     gtin: null,
     supplierReference: null,
+    lowestPriceCents30d: null,
     ...overrides,
   };
 }
@@ -29,6 +30,7 @@ export function productView(overrides: Partial<FolieShopProductView> = {}): Foli
     code: 'FS-K7M3QT',
     name: { fr: 'T-shirt Folie' },
     categoryId: 'cat_tshirts',
+    categoryName: { fr: 'T-shirts' },
     status: 'draft',
     productionReference: null,
     axes: { sizeChartId: 'sc_adult', colourIds: ['c_noir', 'c_blanc'], formats: [] },
@@ -40,6 +42,7 @@ export function productView(overrides: Partial<FolieShopProductView> = {}): Foli
     slug: null,
     formerSlugs: [],
     seo: { title: null, description: null },
+    publicationGaps: [],
     ...overrides,
   };
 }

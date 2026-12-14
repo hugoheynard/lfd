@@ -49,7 +49,8 @@ export class GetGarmentVocabularyHandler implements IQueryHandler<
   }
 }
 
-const GARMENT_VOCABULARY: GarmentVocabulary = {
+/** Les listes fermées, bâties une fois : aussi servies dans les vocabulaires de l'écran (§ 8.0). */
+export const GARMENT_VOCABULARY: GarmentVocabulary = {
   fibres: FIBRE_CODES.map((code) => ({ code, label: FIBRES[code] })),
   careFamilies: CARE_FAMILY_CODES.map((code) => ({ code, label: CARE_FAMILIES[code] })),
   careSymbols: CARE_SYMBOL_CODES.map((code) => ({

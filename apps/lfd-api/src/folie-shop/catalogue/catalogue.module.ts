@@ -1,6 +1,10 @@
 import { Module } from "@nestjs/common";
 
 import { AdminListingController } from "./listing/http/admin-listing.controller.js";
+import {
+  ADMIN_READING_CONTROLLERS,
+  ADMIN_READING_PROVIDERS,
+} from "./catalogue-admin-readings.providers.js";
 import { CATALOGUE_CHANNEL_PROVIDERS, CATALOGUE_READINGS } from "./catalogue-channel.providers.js";
 import { FolieShopPlatformJournalModule } from "./channels/platform-journal.module.js";
 import { ArchiveCategoryHandler } from "./category/application/archive-category.js";
@@ -74,10 +78,8 @@ import { UnpublishProductHandler } from "./product/publication/unpublish-product
 import { ChangeProductSlugHandler } from "./product/seo/change-product-slug.js";
 import { SetProductSeoHandler } from "./product/seo/set-product-seo.js";
 import { ProductImageHolders } from "./product/domain/ports/product-image-holders.js";
-import { GetGarmentVocabularyHandler } from "./product/garment/get-garment-vocabulary.js";
 import { SetProductFitHandler } from "./product/garment/set-product-fit.js";
 import { SetProductGarmentHandler } from "./product/garment/set-product-garment.js";
-import { AdminGarmentVocabularyController } from "./product/http/admin-garment-vocabulary.controller.js";
 import { AdminProductPresentationController } from "./product/http/admin-product-presentation.controller.js";
 import { PrismaProductImageHolders } from "./product/infrastructure/prisma-product-image-holders.js";
 import { ProductMediaCarriers } from "./product/media/product-media-carriers.js";
@@ -173,7 +175,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     AdminProductVariantsController,
     AdminProductPresentationController,
     AdminProductPublicationController,
-    AdminGarmentVocabularyController,
+    ...ADMIN_READING_CONTROLLERS,
     AdminCollectionsController,
     AdminCollectionProductsController,
     AdminListingController,
@@ -254,7 +256,6 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     SetProductionReferenceHandler,
     SetProductGarmentHandler,
     SetProductFitHandler,
-    GetGarmentVocabularyHandler,
     SetProductGalleryHandler,
     SetColourMediaHandler,
     { provide: ProductImageHolders, useClass: PrismaProductImageHolders },
@@ -289,6 +290,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     GetCollectionHandler,
     CollectionMediaCarriers,
     ...CATALOGUE_CHANNEL_PROVIDERS,
+    ...ADMIN_READING_PROVIDERS,
   ],
   // Les seuls fournisseurs qui sortent : ce que le catalogue répond à la
   // médiathèque, que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`),

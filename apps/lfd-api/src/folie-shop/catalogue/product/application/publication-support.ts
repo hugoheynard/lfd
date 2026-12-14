@@ -40,6 +40,11 @@ export class PublicationCheck {
     };
   }
 
+  /** Les manques du produit à cet instant, quel que soit son état : ce que l'écran montre. */
+  async gapsOf(product: Product): Promise<readonly PublicationGap[]> {
+    return product.publication.gaps(await this.factsFor(product));
+  }
+
   /** Les manques d'un produit en ligne avant le geste ; `null` s'il n'est pas en ligne : rien à garder. */
   async gapsIfPublished(product: Product): Promise<readonly PublicationGap[] | null> {
     if (product.status !== "published") {

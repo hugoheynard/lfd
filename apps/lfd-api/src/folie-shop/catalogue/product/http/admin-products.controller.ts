@@ -7,12 +7,12 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
-import type { ProductSummaryView, ProductView } from "../domain/ports/product.reader.js";
+import type { ProductSummaryView } from "../domain/ports/product.reader.js";
 import { ArchiveProductCommand } from "../lifecycle/archive-product.js";
 import { DeclareProductAxesCommand } from "../lifecycle/declare-product-axes.js";
 import { DeleteProductCommand } from "../lifecycle/delete-product.js";
 import { DraftProductCommand } from "../lifecycle/draft-product.js";
-import { GetProductQuery } from "../lifecycle/get-product.js";
+import { GetProductQuery, type ProductDetailView } from "../lifecycle/get-product.js";
 import { ListProductsQuery } from "../lifecycle/list-products.js";
 import { MoveProductCommand } from "../lifecycle/move-product.js";
 import { RenameProductCommand } from "../lifecycle/rename-product.js";
@@ -60,10 +60,14 @@ export class AdminProductsController {
     );
   }
 
-  /** Un produit, ses axes et ses déclinaisons ; 404 s'il n'existe pas ou a été supprimé. */
+  /**
+   * Un produit, ses axes, ses déclinaisons (avec leur prix le plus bas des
+   * 30 jours), le nom de sa catégorie et ses manques de publication ; 404 s'il
+   * n'existe pas ou a été supprimé.
+   */
   @Get(":id")
   one(@Param("id") id: string): Promise<FolieShopProductView> {
-    return this.queries.execute<GetProductQuery, ProductView>(new GetProductQuery(id));
+    return this.queries.execute<GetProductQuery, ProductDetailView>(new GetProductQuery(id));
   }
 
   @Post()

@@ -629,7 +629,7 @@ par lot de SKU.
 | C6  | ✅ 2026-12-13 — Adresse et SEO : slug, anciens slugs, redirection ; règle de publication complète (§ 5.6)                                                                                                                                                                                                                                                       | `batisseur` |
 | C7  | ✅ 2026-12-14 — `Collection` : mise en avant, ordre choisi, programmation ; `collection.published` reste à trancher en C8 (geste ou fait déduit)                                                                                                                                                                                                                | `batisseur` |
 | C8  | ✅ 2026-12-14 — `channels/` : les lectures du § 6, la projection des filtres (§ 6.3), le prix de référence, les faits durables                                                                                                                                                                                                                                  | `batisseur` |
-| C9  | C9a ✅ 2026-12-14 ; C9b à C9d à venir (§ 8.0) — écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                    | `pablo`     |
+| C9  | C9a, C9b ✅ 2026-12-14 ; C9c, C9d à venir (§ 8.0) — écrans du back-office dans l'espace Folie Shop : grille en un geste, galeries par couleur glissées-déposées, prix en lot, aperçu de la fiche                                                                                                                                                                | `pablo`     |
 
 Chaque lot ajoute ses migrations (additives) et passe `lecteur-de-migrations`.
 Le plan ne touche ni à l'argent facturé, ni à des données vivantes, ni à une
@@ -652,8 +652,13 @@ back-office, § 8.2) ; le front les lit, et chaque contrôleur annote sa
 réponse avec le type du contrat, pour qu'une vue qui dérive ne compile plus.
 
 **Le compte des lectures.** Chaque écran dit, avant d'être bâti, combien
-d'appels il fait à l'ouverture : une liste fait un appel, une fiche en fait au
-plus trois (le produit, ses manques de publication, les vocabulaires fermés).
+d'appels il fait à l'ouverture : **deux**, la page et les vocabulaires. Une
+route d'administration `GET /folie-shop/admin/vocabularies` rend en une
+lecture tout ce qu'un écran propose de choisir : grilles et couleurs en
+service, arbre des catégories en service, vocabulaire textile fermé. La vue
+d'un produit porte le nom de sa catégorie, ses manques de publication et, par
+déclinaison, le prix le plus bas des 30 jours (§ 5.10) : la fiche n'a rien à
+relire à côté (décidé le 2026-12-14, au bâti de C9b).
 
 | Sous-lot | Écrans                                                                                                                                                                      |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

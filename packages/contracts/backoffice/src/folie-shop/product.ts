@@ -1,5 +1,6 @@
 import type { FolieShopLocalizedInput, FolieShopLocalizedText } from "./catalogue-text.js";
 import type { FolieShopParcel } from "./category.js";
+import type { FolieShopPublicationGap } from "./publication.js";
 
 /**
  * Les produits de la Folie Shop et leurs déclinaisons, tels que les routes
@@ -38,6 +39,8 @@ export interface FolieShopVariantView {
   readonly effectiveParcel: (FolieShopParcel & { readonly source: FolieShopParcelSource }) | null;
   readonly gtin: string | null;
   readonly supplierReference: FolieShopSupplierReference | null;
+  /** Le prix le plus bas pratiqué pendant les 30 jours qui précèdent la lecture ; `null` : aucun prix posé. */
+  readonly lowestPriceCents30d: number | null;
 }
 
 /** Un format de l'axe, dans l'ordre du produit ; les retirés n'y sont pas. */
@@ -68,6 +71,7 @@ export interface FolieShopProductView {
   readonly code: string;
   readonly name: FolieShopLocalizedText;
   readonly categoryId: string;
+  readonly categoryName: FolieShopLocalizedText;
   readonly status: FolieShopProductStatus;
   readonly productionReference: {
     readonly reference: string;
@@ -97,6 +101,8 @@ export interface FolieShopProductView {
     readonly title: FolieShopLocalizedText | null;
     readonly description: FolieShopLocalizedText | null;
   };
+  /** Le même calcul que `GET …/publication-gaps` ; vide : publiable, ou en ligne et complet. */
+  readonly publicationGaps: readonly FolieShopPublicationGap[];
 }
 
 /** Une ligne de la liste des produits. */
@@ -105,6 +111,7 @@ export interface FolieShopProductSummaryView {
   readonly code: string;
   readonly name: FolieShopLocalizedText;
   readonly categoryId: string;
+  readonly categoryName: FolieShopLocalizedText;
   readonly status: FolieShopProductStatus;
   /** Les déclinaisons non supprimées. */
   readonly variantCount: number;

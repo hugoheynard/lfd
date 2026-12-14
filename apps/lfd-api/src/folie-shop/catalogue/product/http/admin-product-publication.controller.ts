@@ -1,3 +1,4 @@
+import type { FolieShopPublicationGapsView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -35,7 +36,7 @@ export class AdminProductPublicationController {
 
   /** Les manques, chacun nommé avec ses SKU ou ses couleurs : vide, le produit est publiable. */
   @Get("publication-gaps")
-  gaps(@Param("id") id: string): Promise<PublicationGapsView> {
+  gaps(@Param("id") id: string): Promise<FolieShopPublicationGapsView> {
     return this.queries.execute<GetPublicationGapsQuery, PublicationGapsView>(
       new GetPublicationGapsQuery(id),
     );

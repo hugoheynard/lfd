@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
-import { FOLIE_SHOP_LANGUAGES } from "../../shared/domain/localized-text.js";
+import { FOLIE_SHOP_LANGUAGES, type LocalizedText } from "../../shared/domain/localized-text.js";
 import {
   ProductReader,
   type ProductListFilter,
@@ -23,7 +23,7 @@ const CATEGORY_PARCEL = {
  * Adaptateur Prisma du port de lecture des produits : le statut et la
  * catégorie sont dans le `where`, et la liste compte les déclinaisons en base
  * (une requête, quel que soit le nombre de produits). Un produit se lit avec
- * le colis par défaut de sa catégorie, dans la même requête.
+ * le nom et le colis par défaut de sa catégorie, dans la même requête.
  */
 @Injectable()
 export class PrismaProductReader extends ProductReader {
@@ -42,6 +42,7 @@ export class PrismaProductReader extends ProductReader {
         code: true,
         name: true,
         categoryId: true,
+        category: { select: { name: true } },
         status: true,
         _count: { select: { variants: { where: { status: { not: "deleted" } } } } },
       },
@@ -51,6 +52,7 @@ export class PrismaProductReader extends ProductReader {
       code: row.code,
       name: readLocalizedColumn(FOLIE_SHOP_LANGUAGES, row.name, "folie_shop.product.name"),
       categoryId: row.categoryId,
+      categoryName: categoryNameOf(row.category.name),
       status: filter.status,
       variantCount: row._count.variants,
     }));
@@ -62,8 +64,15 @@ export class PrismaProductReader extends ProductReader {
   async one(id: string): Promise<ProductView | null> {
     const row = await this.prisma.folieShopProduct.findFirst({
       where: { id, status: { not: "deleted" } },
-      include: { ...WITH_PARTS, category: { select: CATEGORY_PARCEL } },
+      include: { ...WITH_PARTS, category: { select: { ...CATEGORY_PARCEL, name: true } } },
     });
-    return row === null ? null : toView(row, row.category);
+    if (row === null) {
+      return null;
+    }
+    return { ...toView(row, row.category), categoryName: categoryNameOf(row.category.name) };
   }
+}
+
+function categoryNameOf(column: unknown): LocalizedText {
+  return readLocalizedColumn(FOLIE_SHOP_LANGUAGES, column, "folie_shop.category.name");
 }

@@ -93,7 +93,7 @@ export class PrismaPublishedProductReader extends PublishedProductReader {
 
 /** Une déclinaison choisissable — active, pourvue d'un prix — avec ses libellés ; sinon rien. */
 function published(
-  view: ProductView,
+  view: Omit<ProductView, "categoryName">,
   variant: ProductView["variants"][number],
   labels: ReadonlyMap<string, VariantLabels>,
 ): PublishedVariantView[] {

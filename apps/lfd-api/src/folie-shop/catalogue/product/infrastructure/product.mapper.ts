@@ -62,9 +62,13 @@ export interface ParcelColumns {
 /**
  * Ligne → vue de l'écran, avec le colis par défaut de sa catégorie pour dire
  * le colis effectif de chaque déclinaison. Une ligne supprimée n'a rien à
- * faire ici : l'appelant la filtre.
+ * faire ici : l'appelant la filtre. Le nom de la catégorie, l'appelant le lit
+ * dans la même requête.
  */
-export function toView(row: ProductWithParts, categoryParcel: ParcelColumns): ProductView {
+export function toView(
+  row: ProductWithParts,
+  categoryParcel: ParcelColumns,
+): Omit<ProductView, "categoryName"> {
   const snapshot = toSnapshot(row);
   const { status } = snapshot;
   if (status === "deleted") {

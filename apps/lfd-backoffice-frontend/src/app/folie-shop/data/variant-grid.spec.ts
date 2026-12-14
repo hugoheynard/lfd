@@ -16,6 +16,7 @@ function variant(sizeId: string | null, colourId: string | null): FolieShopVaria
     effectiveParcel: null,
     gtin: null,
     supplierReference: null,
+    lowestPriceCents30d: null,
   };
 }
 

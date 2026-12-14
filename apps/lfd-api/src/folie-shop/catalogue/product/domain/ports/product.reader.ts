@@ -79,6 +79,8 @@ export interface ProductView extends AddressView {
   readonly code: string;
   readonly name: LocalizedText;
   readonly categoryId: string;
+  /** Le nom de sa catégorie, lu avec le produit : l'écran n'a rien à relire à côté. */
+  readonly categoryName: LocalizedText;
   readonly status: ListedProductStatus;
   readonly productionReference: {
     readonly reference: string;
@@ -105,6 +107,7 @@ export interface ProductSummaryView {
   readonly code: string;
   readonly name: LocalizedText;
   readonly categoryId: string;
+  readonly categoryName: LocalizedText;
   readonly status: ListedProductStatus;
   /** Les déclinaisons non supprimées. */
   readonly variantCount: number;

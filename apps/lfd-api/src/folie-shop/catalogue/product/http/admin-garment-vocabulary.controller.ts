@@ -1,3 +1,4 @@
+import type { FolieShopGarmentVocabulary } from "@lfd/backoffice-contracts";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
@@ -18,7 +19,7 @@ export class AdminGarmentVocabularyController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
-  vocabulary(): Promise<GarmentVocabulary> {
+  vocabulary(): Promise<FolieShopGarmentVocabulary> {
     return this.queries.execute<GetGarmentVocabularyQuery, GarmentVocabulary>(
       new GetGarmentVocabularyQuery(),
     );

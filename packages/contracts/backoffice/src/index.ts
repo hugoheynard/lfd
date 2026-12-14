@@ -2375,3 +2375,17 @@ export type {
   RenameFolieShopPayload,
   SetFolieShopCategoryRankPayload,
 } from "./folie-shop/gestures.js";
+export type {
+  FolieShopAxisGap,
+  FolieShopAxisValueGap,
+  FolieShopColourImagesGap,
+  FolieShopProductGap,
+  FolieShopPublicationGap,
+  FolieShopPublicationGapsView,
+  FolieShopVariantsGap,
+} from "./folie-shop/publication.js";
+export type {
+  FolieShopGarmentVocabulary,
+  FolieShopVocabulariesView,
+  FolieShopVocabularyEntry,
+} from "./folie-shop/vocabularies.js";

@@ -42,7 +42,6 @@ export class GetPublicationGapsHandler implements IQueryHandler<
     if (status === "deleted") {
       throw new ProductNotFoundError(product.id);
     }
-    const gaps = product.publication.gaps(await this.publication.factsFor(product));
-    return { status, gaps };
+    return { status, gaps: await this.publication.gapsOf(product) };
   }
 }
