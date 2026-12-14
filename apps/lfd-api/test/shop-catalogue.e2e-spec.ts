@@ -215,6 +215,10 @@ describe("la vitrine publique", () => {
       "minQuantity",
       "name",
       "note",
+      // ⚠️ **Un élargissement ASSUMÉ** (`documentation/catalogue/plan-multiple-de-commande.md`) :
+      // le pas de l'audience servie, que le sélecteur de la boutique applique
+      // comme il applique déjà `minQuantity`. Rien de réservé au pro.
+      "orderMultiple",
       // ⚠️ **Un élargissement ASSUMÉ** (2026-10-28, Hugo —
       // `documentation/pricing/saisie/saisir-un-prix.md`) : les deux prix au kilo
       // SAISIS, informatifs, chacun nommé par son unité ; l'écran choisit

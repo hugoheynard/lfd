@@ -178,6 +178,7 @@ describe("le réglage de livraison", () => {
       pickupMarginMinutes: 20,
       trancheMode: "computed",
       fixedTranches: [],
+      trancheLabels: {},
       lines: [],
     });
   });
