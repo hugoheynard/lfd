@@ -65,6 +65,16 @@ function dayAgo(days: number): string {
 
 /** Une commande au compte, passée avant son jour prévu, jamais retirée : un bon à constater. */
 async function servedUnconfirmed(daysAgo = 1): Promise<PlacedTestOrder> {
+  return unconfirmedOrderOf(await termsClient(), daysAgo);
+}
+
+interface TermsClient {
+  readonly companyId: string;
+  readonly buyerUserId: string;
+}
+
+/** Une société au compte et son acheteur. */
+async function termsClient(): Promise<TermsClient> {
   sequence += 1;
   const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
   await ctx.prisma.company.update({
@@ -75,9 +85,12 @@ async function servedUnconfirmed(daysAgo = 1): Promise<PlacedTestOrder> {
     auth0Sub: `auth0|rattrapage-lot-${String(sequence)}`,
   });
   await attachTo(ctx.prisma, buyer.id, company.id, CustomerRole.owner);
+  return { companyId: company.id, buyerUserId: buyer.id };
+}
+
+async function unconfirmedOrderOf(client: TermsClient, daysAgo: number): Promise<PlacedTestOrder> {
   return placeOrder(ctx, {
-    buyerUserId: buyer.id,
-    companyId: company.id,
+    ...client,
     settlement: "account",
     fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
     placedAt: new Date(placedDaysAgo(daysAgo + 2)),
@@ -133,6 +146,29 @@ describe("« Enregistrer le retrait » en lot", () => {
     expect(
       await ctx.prisma.orderHandover.count({ where: { orderId: { in: [first.id, third.id] } } }),
     ).toBe(2);
+  });
+
+  it("dix commandes du même client, plusieurs à la fois : toutes gravées, dans l'ordre reçu", async () => {
+    const client = await termsClient();
+    const orders: PlacedTestOrder[] = [];
+    for (let index = 0; index < 10; index += 1) {
+      orders.push(await unconfirmedOrderOf(client, 1));
+    }
+    const orderIds = orders.map((order) => order.id);
+
+    const response = jsonBody<RecordHandoverBatchResponse>(
+      await recordBatch({ orderIds, reasonCode: "scan_missed" }).expect(200),
+    );
+    await ctx.drain();
+
+    expect(response.results.map((one) => [one.orderId, one.outcome])).toEqual(
+      orderIds.map((orderId) => [orderId, "recorded"]),
+    );
+    expect(await ctx.prisma.orderHandover.count()).toBe(10);
+    expect(await ctx.prisma.accountingAdjustment.count()).toBe(10);
+    expect(
+      await ctx.prisma.staffNotification.count({ where: { kind: "accounting.adjustment" } }),
+    ).toBe(1);
   });
 
   it("le même lot rejoué ne réécrit rien, et la cloche ne sonne qu'une fois, vers « À constater »", async () => {

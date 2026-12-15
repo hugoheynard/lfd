@@ -39,13 +39,14 @@ import { HandoverAfterTheFactRecorder } from "../../services/handover-after-the-
 import { PointageFall } from "../../services/pointage-fall.js";
 import { RecordHandoversAfterTheFactCommand } from "../record-handovers-after-the-fact.command.js";
 import {
+  HANDOVER_LANES,
   orderIntentKey,
   RecordHandoversAfterTheFactHandler,
 } from "../record-handovers-after-the-fact.handler.js";
 
 /**
- * « Enregistrer le retrait » en lot : chaque commande pour elle seule, dans
- * l'ordre reçu ; les refus de la règle se rangent, les pannes remontent ; une
+ * « Enregistrer le retrait » en lot : chaque commande pour elle seule, rendue
+ * dans l'ordre reçu ; les refus de la règle se rangent, les pannes remontent ; une
  * notice pour l'appel. Instants comparés entre eux seulement.
  */
 const NOW = new Date(1_900_000_000_000);
@@ -184,15 +185,20 @@ describe("RecordHandoversAfterTheFactHandler", () => {
     ]);
   });
 
-  it("une erreur technique remonte et interrompt le lot ; ce qui précède reste écrit", async () => {
+  it("une erreur technique remonte et interrompt le lot ; les commandes en vol restent écrites", async () => {
     const { handler, desk, ledger } = scene();
-    desk.failures.set("ord_b", () => new DatabaseDown());
+    const inFlight = Array.from({ length: HANDOVER_LANES }, (_, index) => `ord_${String(index)}`);
+    const waiting = Array.from({ length: HANDOVER_LANES }, (_, index) => `late_${String(index)}`);
+    for (const orderId of inFlight.slice(1)) {
+      desk.failures.set(orderId, () => new DatabaseDown());
+    }
 
-    await expect(handler.execute(command(["ord_a", "ord_b", "ord_c"]))).rejects.toBeInstanceOf(
+    await expect(handler.execute(command([...inFlight, ...waiting]))).rejects.toBeInstanceOf(
       DatabaseDown,
     );
-    expect(desk.calls).toEqual(["ord_a", "ord_b"]);
-    expect(ledger.recorded.map((one) => one.orderId)).toEqual(["ord_a"]);
+    expect(desk.calls.slice(0, HANDOVER_LANES)).toEqual(inFlight);
+    expect(desk.calls.length).toBeLessThan(inFlight.length + waiting.length);
+    expect(ledger.recorded.map((one) => one.orderId)).toContain("ord_0");
   });
 
   it("un motif « Autre » sans texte ne touche à aucune commande", async () => {

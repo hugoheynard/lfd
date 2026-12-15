@@ -1025,9 +1025,10 @@ adjustments/handovers`) : le même geste, commande par commande.
 1. le lot sans doublon, dans l'ordre reçu, au plus
    `HANDOVER_BATCH_MAX_ORDERS` (50, `handoverBatchOf`), et le motif se jugent
    une fois : un refus est un 400 qui ne touche à rien ;
-2. les commandes **en série**, chacune dans SA transaction par
-   `HandoverAfterTheFactRecorder` sans sonner : le lot ne tient jamais les
-   verrous de deux commandes à la fois. Chaque commande a sa propre
+2. les commandes **cinq à la fois** (`HANDOVER_LANES`), chacune dans SA
+   transaction par `HandoverAfterTheFactRecorder` sans sonner : aucune
+   transaction ne tient les verrous de deux commandes, et celles d'une même
+   tournée attendent son verrou l'une après l'autre. Chaque commande a sa propre
    intention, sous le nom du geste unitaire, avec une clé dérivée — UUID v5,
    espace = la clé de l'appel, nom = la commande : l'appel rejoué rend les
    rattrapages gardés sans rien réécrire, une commande refusée se réessaie ;
@@ -1035,7 +1036,8 @@ adjustments/handovers`) : le même geste, commande par commande.
    (`GestureInFlightError`, `IntentKeyReusedError`,
    `IntentAlreadySealedError`), testée en premier ; `refused` sur une
    `DomainError` ou une `BusinessError`, avec la phrase du geste unitaire.
-   Toute autre erreur remonte et interrompt le lot : une panne ne se range
+   Toute autre erreur remonte et interrompt le lot, une fois finies les
+   commandes en vol : une panne ne se range
    jamais en refus, et les commandes déjà enregistrées le restent ;
 4. une notice de cloche pour l'appel, si cet appel a écrit au moins une
    commande (`recordedHandoverBatchNotice` : le nombre, les cinq premiers
