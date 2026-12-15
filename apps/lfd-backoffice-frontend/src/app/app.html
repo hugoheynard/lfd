@@ -595,8 +595,8 @@
         }
       }
 
-      <!-- L'ESPACE FOLIE SHOP — le catalogue et le stock de la seconde
-           application (folie-shop/plan-catalogue.md, § 8.0), chacun sous son
+      <!-- L'ESPACE FOLIE SHOP — le catalogue, le stock et les achats de la
+           seconde application (folie-shop/plan-catalogue.md, § 8.0), chacun sous son
            droit. Les MÊMES entrées existent aux
            tuiles. -->
       @if (space() === 'folie-shop') {
@@ -661,6 +661,18 @@
             routerLinkActive
             #fsStockRla="routerLinkActive"
             [active]="fsStockRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieShopPurchasing()) {
+          <a
+            fold-menu-item
+            icon="shopping-cart"
+            label="Achats"
+            routerLink="/folie-shop/achats"
+            routerLinkActive
+            #fsPurchasingRla="routerLinkActive"
+            [active]="fsPurchasingRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
@@ -1466,6 +1478,18 @@
             routerLinkActive
             #fsStockTile="routerLinkActive"
             [active]="fsStockTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieShopPurchasing()) {
+          <a
+            fold-nav-tile
+            icon="shopping-cart"
+            label="Achats"
+            routerLink="/folie-shop/achats"
+            routerLinkActive
+            #fsPurchasingTile="routerLinkActive"
+            [active]="fsPurchasingTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

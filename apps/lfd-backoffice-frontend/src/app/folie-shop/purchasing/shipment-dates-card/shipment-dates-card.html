@@ -1,0 +1,68 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Le voyage">
+      @if (shipment().late) {
+        <fold-badge titleAction variant="warning" content="En retard" />
+      }
+    </fold-element-title>
+    <fold-field-list>
+      <fold-field label="État">{{ statusLabel() }}</fold-field>
+      <fold-field label="Départ" [empty]="shipment().departedOn === null">
+        {{ dayOf(shipment().departedOn) }}
+      </fold-field>
+      <fold-field label="Arrivée prévue" [empty]="shipment().expectedArrivalOn === null">
+        {{ dayOf(shipment().expectedArrivalOn) }}
+      </fold-field>
+      <fold-field label="Arrivée" [empty]="shipment().arrivedOn === null">
+        {{ dayOf(shipment().arrivedOn) }}
+      </fold-field>
+    </fold-field-list>
+
+    @if (onTheWay()) {
+      <app-day-form
+        label="Nouvelle arrivée prévue"
+        action="Enregistrer"
+        [saved]="shipment().expectedArrivalOn"
+        [busy]="gestures.busy()"
+        (submitted)="changeExpectedArrival($event)"
+        data-eta
+      />
+      @if (shipment().lines.length === 0) {
+        <fold-callout variant="info" data-empty-shipment>
+          Pour partir, il lui faut au moins un article.
+        </fold-callout>
+      } @else {
+        <app-day-form
+          label="Jour du départ"
+          [action]="shipment().status === 'planned' ? 'Constater le départ' : 'Corriger le départ'"
+          [saved]="shipment().departedOn"
+          [max]="today"
+          [confirmMessage]="
+            shipment().status === 'planned'
+              ? 'Une fois parti, il ne s’annule plus : il arrive, ou il se déclare perdu.'
+              : null
+          "
+          [busy]="gestures.busy()"
+          (submitted)="depart($event)"
+          data-depart
+        />
+      }
+    }
+    @if (arrivable()) {
+      <app-day-form
+        label="Jour de l’arrivée au dépôt"
+        [action]="shipment().status === 'arrived' ? 'Corriger l’arrivée' : 'Constater l’arrivée'"
+        [saved]="shipment().arrivedOn"
+        [max]="today"
+        [confirmMessage]="
+          shipment().status === 'arrived'
+            ? null
+            : 'Une fois arrivé, son contenu et sa destination ne changent plus.'
+        "
+        [busy]="gestures.busy()"
+        (submitted)="arrive($event)"
+        data-arrive
+      />
+    }
+  </div>
+</fold-card>

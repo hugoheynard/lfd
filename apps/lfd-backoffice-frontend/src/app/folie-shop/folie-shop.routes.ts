@@ -4,6 +4,8 @@ import { permissionGuard } from '../auth/permission.guard';
 
 const CATALOGUE_READ = permissionGuard('folie_shop_catalogue:read');
 const STOCK_READ = permissionGuard('folie_shop_stock:read');
+const PURCHASING_READ = permissionGuard('folie_shop_purchasing:read');
+const PURCHASING_WRITE = permissionGuard('folie_shop_purchasing:write');
 
 /**
  * Les routes de l'espace **Folie Shop** — la seconde application, textile et
@@ -12,9 +14,9 @@ const STOCK_READ = permissionGuard('folie_shop_stock:read');
  * PIM n'y est repris.
  *
  * Chaque écran porte le droit que les routes serveur opposent
- * (`@AdminSurface("folie_shop_catalogue")`, et `folie_shop_stock` pour le
- * stock) ; les gestes demandent `:write`, que l'écran lit pour les proposer. Toutes les vues sont paresseuses, et ce
- * fichier aussi : `app.routes.ts` le charge par `loadChildren`, pour que
+ * (`@AdminSurface("folie_shop_catalogue")`, `folie_shop_stock` pour le stock,
+ * `folie_shop_purchasing` pour les achats) ; les gestes demandent `:write`, que
+ * l'écran lit pour les proposer. Toutes les vues sont paresseuses, et ce fichier aussi : `app.routes.ts` le charge par `loadChildren`, pour que
  * l'espace ne pèse rien dans le chargement initial du back-office.
  */
 export const folieShopRoutes: Routes = [
@@ -118,5 +120,64 @@ export const folieShopRoutes: Routes = [
     title: 'Stock à surveiller — Folie Shop',
     loadComponent: () =>
       import('./stock/stock-watch-page/stock-watch-page').then((m) => m.StockWatchPage),
+  },
+  // LES ACHATS (`documentation/folie-shop/plan-stock.md`, § 4, S11). Les prix et
+  // les frais n'ont pas de route : leurs cartes ne se montent, et n'appellent,
+  // que sous `folie_shop_stock_value`.
+  { path: 'achats', pathMatch: 'full', redirectTo: 'achats/commandes' },
+  {
+    path: 'achats/commandes',
+    canActivate: [PURCHASING_READ],
+    title: 'Commandes fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/purchase-orders-page/purchase-orders-page').then(
+        (m) => m.PurchaseOrdersPage,
+      ),
+  },
+  {
+    path: 'achats/commandes/:id',
+    canActivate: [PURCHASING_READ],
+    title: 'Commande fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/purchase-order-page/purchase-order-page').then(
+        (m) => m.PurchaseOrderPage,
+      ),
+  },
+  {
+    path: 'achats/conteneurs',
+    canActivate: [PURCHASING_READ],
+    title: 'Conteneurs — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/shipments-page/shipments-page').then((m) => m.ShipmentsPage),
+  },
+  {
+    path: 'achats/conteneurs/:id',
+    canActivate: [PURCHASING_READ],
+    title: 'Conteneur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/shipment-page/shipment-page').then((m) => m.ShipmentPage),
+  },
+  {
+    path: 'achats/conteneurs/:id/liste-de-colisage',
+    canActivate: [PURCHASING_WRITE],
+    title: 'Liste de colisage — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/packing-list-import-page/packing-list-import-page').then(
+        (m) => m.PackingListImportPage,
+      ),
+  },
+  {
+    path: 'achats/fournisseurs',
+    canActivate: [PURCHASING_READ],
+    title: 'Fournisseurs — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/suppliers-page/suppliers-page').then((m) => m.SuppliersPage),
+  },
+  {
+    path: 'achats/fournisseurs/:id',
+    canActivate: [PURCHASING_READ],
+    title: 'Fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/supplier-page/supplier-page').then((m) => m.SupplierPage),
   },
 ];

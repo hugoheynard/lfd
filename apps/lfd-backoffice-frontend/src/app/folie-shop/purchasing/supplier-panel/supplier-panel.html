@@ -1,0 +1,9 @@
+<fold-panel-header title="Nouveau fournisseur" closeLabel="Fermer" />
+<fold-panel-body>
+  <div class="body">
+    <app-supplier-form submitLabel="Créer" [busy]="gesture.busy()" (submitted)="declare($event)" />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>

@@ -1,0 +1,92 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Commandes"
+    routerLink="/folie-shop/achats/commandes"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la commande…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la commande">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (order(); as current) {
+        <div class="sections">
+          <app-order-details-card
+            [order]="current"
+            [warehouse]="warehouse()"
+            [canWrite]="canWrite()"
+            (changed)="refresh()"
+          />
+          <app-order-lines-card
+            [order]="current"
+            [shipped]="shipped()"
+            [canWrite]="canWrite()"
+            (changed)="refresh()"
+          />
+          @if (canSeeValue()) {
+            <app-order-prices-card [order]="current" (changed)="refresh()" />
+          }
+
+          @if (canWrite() && current.status === 'draft') {
+            <fold-card>
+              <div class="sections">
+                <fold-element-title
+                  variant="title"
+                  title="Passer la commande"
+                  subtitle="À faire quand elle est envoyée au fournisseur. Les articles et les prix ne se modifient plus ensuite ; une quantité peut seulement baisser."
+                />
+                @if (blocker(); as reason) {
+                  <fold-callout variant="warning" data-blocker>{{ reason }}</fold-callout>
+                } @else {
+                  <div>
+                    <fold-inline-confirm
+                      message="Les articles et les prix seront figés."
+                      (confirmed)="place()"
+                    >
+                      <button foldButton intent="primary" [loading]="gestures.busy()" data-place>
+                        Passer la commande
+                      </button>
+                    </fold-inline-confirm>
+                  </div>
+                }
+              </div>
+            </fold-card>
+          }
+
+          @if (canWrite() && current.status === 'placed') {
+            <fold-danger-zone
+              appearance="section"
+              intent="warning"
+              title="Solder la commande"
+              actionLabel="Solder"
+              message="Le reste ne viendra pas : il sort des pièces attendues, et ne peut plus partir en conteneur. Ce qui est déjà en conteneur reste attendu. Une commande soldée ne se rouvre pas."
+              [confirmPhrase]="current.reference"
+              (confirmed)="close()"
+              data-close
+            />
+          }
+          @if (canWrite() && open()) {
+            <fold-danger-zone
+              appearance="section"
+              actionLabel="Annuler la commande"
+              [title]="
+                current.status === 'draft' ? 'Abandonner le brouillon' : 'Annuler la commande'
+              "
+              [message]="cancelMessage()"
+              [confirmPhrase]="current.reference"
+              (confirmed)="cancel()"
+              data-cancel
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

@@ -1,0 +1,69 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Conteneurs"
+    routerLink="/folie-shop/achats/conteneurs"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du conteneur…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le conteneur">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (shipment(); as current) {
+        <div class="sections">
+          <app-shipment-dates-card
+            [shipment]="current"
+            [canWrite]="canWrite()"
+            (changed)="refresh()"
+          />
+          <app-shipment-details-card
+            [shipment]="current"
+            [warehouses]="warehouses()"
+            [canWrite]="canWrite()"
+            (changed)="refresh()"
+            (retryWarehouses)="loadWarehouses()"
+          />
+          <app-shipment-lines-card
+            [shipment]="current"
+            [canWrite]="canWrite()"
+            (changed)="refresh()"
+          />
+          <app-packing-lists-card [shipment]="current" [canWrite]="canWrite()" />
+          @if (canSeeValue()) {
+            <app-shipment-costs-card [shipment]="current" />
+          }
+
+          @if (canWrite() && current.status === 'planned') {
+            <fold-danger-zone
+              appearance="section"
+              title="Annuler le conteneur"
+              actionLabel="Annuler le conteneur"
+              message="Il ne partira pas. Ses pièces reviennent dans le reste à expédier de leurs commandes. Un conteneur annulé ne se reprend pas."
+              [confirmPhrase]="current.reference"
+              (confirmed)="cancel()"
+              data-cancel
+            />
+          }
+          @if (canWrite() && current.status === 'in_transit') {
+            <fold-danger-zone
+              appearance="section"
+              title="Déclarer le conteneur perdu"
+              actionLabel="Déclarer perdu"
+              message="En cas de sinistre ou de saisie. Ses pièces reviennent dans le reste à expédier de leurs commandes. Un conteneur perdu ne se reprend pas."
+              [confirmPhrase]="current.reference"
+              (confirmed)="declareLost()"
+              data-lost
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

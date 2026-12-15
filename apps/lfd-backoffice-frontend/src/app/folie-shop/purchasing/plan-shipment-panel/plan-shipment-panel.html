@@ -1,0 +1,45 @@
+<fold-panel-header
+  title="Nouveau conteneur"
+  subtitle="Vous choisissez ensuite ce qu’il emporte."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    <fold-input
+      label="Référence"
+      placeholder="MSCU1234567"
+      required
+      hint="Son numéro, celui du connaissement ou celui du suivi."
+      [(value)]="reference"
+    />
+    <fold-input label="Transporteur" optional [(value)]="carrier" />
+    <app-warehouse-field
+      [warehouses]="warehouses()"
+      [(locationId)]="destinationId"
+      (retry)="loadWarehouses()"
+    />
+    <fold-date
+      label="Arrivée prévue"
+      optional
+      hint="Elle se corrige au fil du voyage."
+      [(value)]="expectedArrivalOn"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    Créer le conteneur
+  </button>
+</fold-panel-footer>

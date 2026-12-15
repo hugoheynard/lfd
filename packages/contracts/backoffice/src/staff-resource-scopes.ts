@@ -476,14 +476,14 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "Ouvrir un emplacement (entrepôt, boutique, en-ligne, quarantaine, transit), lui ajouter ou archiver une adresse, l'archiver. Il ouvrira les transferts et les inventaires.",
   },
   folie_shop_purchasing: {
-    read: "N'ouvre rien aujourd'hui : les achats de la Folie Shop n'ont pas encore d'écran. Il ouvrira la lecture des fournisseurs, des commandes et des conteneurs.",
+    read: "Voir les fournisseurs de la Folie Shop, leurs cartons, les commandes et les conteneurs, avec leurs pièces et leurs dates — jamais un prix.",
     write:
-      "N'ajoute rien aujourd'hui : aucun geste des achats n'est encore ouvert. Il ouvrira les fournisseurs, les commandes fournisseur, les conteneurs et le budget d'achat.",
+      "Déclarer et archiver un fournisseur ou un carton, commencer une commande, la passer, la solder ou l'annuler, remplir un conteneur, importer sa liste de colisage et suivre ses dates. Choisir un entrepôt demande aussi la lecture du stock.",
   },
   folie_shop_stock_value: {
-    read: "Voir la valeur du stock de la Folie Shop et ses écarts avec le registre. Il ouvrira les coûts, les marges et les factures fournisseur.",
+    read: "Voir la valeur du stock de la Folie Shop et ses écarts avec le registre, les prix des commandes fournisseur et les frais d'approche des conteneurs. Il ouvrira les marges et les factures fournisseur.",
     write:
-      "N'ajoute rien aujourd'hui : aucun geste sur un coût n'est encore ouvert. Il ouvrira les frais d'approche, le change et l'approbation des pertes.",
+      "Poser le prix d'une ligne de commande fournisseur, ajouter ou retirer un frais d'approche. Il ouvrira le change et l'approbation des pertes.",
   },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",

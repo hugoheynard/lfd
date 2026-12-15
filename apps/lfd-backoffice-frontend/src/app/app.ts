@@ -360,6 +360,11 @@ export class App {
     this.permissions.can('folie_shop_stock:read'),
   );
 
+  /** Les achats de la Folie Shop — leur droit à eux (`folie_shop_purchasing`). */
+  protected readonly canSeeFolieShopPurchasing = computed(() =>
+    this.permissions.can('folie_shop_purchasing:read'),
+  );
+
   /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
@@ -733,12 +738,15 @@ export class App {
     });
   }
 
-  /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock. */
+  /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock, sinon ses achats. */
   private folieShopEntry(): string | null {
     if (this.canSeeFolieShop()) {
       return '/folie-shop';
     }
-    return this.canSeeFolieShopStock() ? '/folie-shop/stock' : null;
+    if (this.canSeeFolieShopStock()) {
+      return '/folie-shop/stock';
+    }
+    return this.canSeeFolieShopPurchasing() ? '/folie-shop/achats' : null;
   }
 
   /**

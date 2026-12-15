@@ -1,0 +1,105 @@
+<fold-panel-header
+  title="Ajouter des articles"
+  [subtitle]="'Ce qui reste à expédier, pour le conteneur ' + data().reference + '.'"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    @switch (suppliersState()) {
+      @case ('loading') {
+        <fold-loading message="Lecture des fournisseurs…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les fournisseurs">
+          <button foldButton (click)="loadSuppliers()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        <fold-listbox
+          label="Fournisseur"
+          placeholder="Choisir un fournisseur"
+          [options]="supplierOptions()"
+          [value]="supplierId()"
+          (selectionChange)="chooseSupplier($event)"
+        />
+        @switch (itemsState()) {
+          @case ('idle') {}
+          @case ('loading') {
+            <fold-loading message="Lecture du reste à expédier…" />
+          }
+          @case ('error') {
+            <fold-empty-state tone="alert" title="Impossible de charger le reste à expédier">
+              <button foldButton (click)="loadItems()">Réessayer</button>
+            </fold-empty-state>
+          }
+          @default {
+            @if (items().length === 0) {
+              <fold-empty-state
+                title="Rien à expédier"
+                subtitle="Ce fournisseur n’a aucune pièce en attente dans une commande passée."
+              >
+                <fold-icon empty-icon name="package" [size]="28" />
+              </fold-empty-state>
+            } @else {
+              <div>
+                <button
+                  foldButton
+                  type="button"
+                  size="sm"
+                  emphasis="outline"
+                  (click)="takeAll()"
+                  data-take-all
+                >
+                  Prendre tout le reste
+                </button>
+              </div>
+              <fold-data-table
+                caption="Reste à expédier"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns"
+                [rows]="items()"
+                [rowKey]="rowKey"
+              >
+                <ng-template foldCell="pieces" let-row>
+                  <fold-number-input
+                    size="sm"
+                    integer
+                    spinner="none"
+                    [ariaLabel]="
+                      'Pièces de ' +
+                      itemOf(row).sku +
+                      ' à ajouter, commande ' +
+                      itemOf(row).orderReference
+                    "
+                    [min]="0"
+                    [max]="itemOf(row).remaining"
+                    [value]="chosen().get(itemOf(row).orderItemId) ?? null"
+                    (valueChange)="choose(itemOf(row).orderItemId, $event)"
+                  />
+                </ng-template>
+              </fold-data-table>
+            }
+          }
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    {{ submitLabel() }}
+  </button>
+</fold-panel-footer>

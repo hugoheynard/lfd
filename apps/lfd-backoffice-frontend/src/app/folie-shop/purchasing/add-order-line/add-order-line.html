@@ -1,0 +1,55 @@
+<form class="form" (submit)="$event.preventDefault(); add()">
+  <fold-listbox
+    class="field"
+    label="Commander"
+    [options]="modes"
+    [value]="mode()"
+    (selectionChange)="chooseMode($event)"
+  />
+  @if (mode() === 'pieces') {
+    <fold-input
+      class="field"
+      label="Référence de l’article"
+      placeholder="FS-K7M3QT-M-03"
+      required
+      [(value)]="sku"
+    />
+  } @else {
+    <fold-listbox
+      class="field"
+      label="Carton"
+      placeholder="Choisir un carton"
+      required
+      [disabled]="packs() === null"
+      [hint]="packHint()"
+      [options]="packOptions()"
+      [(value)]="packId"
+    />
+  }
+  <fold-number-input
+    class="count"
+    required
+    integer
+    spinner="none"
+    [label]="mode() === 'pieces' ? 'Pièces' : 'Cartons'"
+    [min]="1"
+    [(value)]="count"
+  />
+  <button
+    foldButton
+    type="submit"
+    emphasis="outline"
+    icon="plus"
+    [disabled]="!canAdd()"
+    [loading]="gestures.busy()"
+    data-add-line
+  >
+    Ajouter
+  </button>
+</form>
+@if (packsFailed()) {
+  <fold-callout variant="alert" data-packs-failed>
+    Les cartons du fournisseur n’ont pas pu être lus.
+    <button actions foldButton size="sm" emphasis="outline" (click)="loadPacks()">Réessayer</button>
+  </fold-callout>
+}

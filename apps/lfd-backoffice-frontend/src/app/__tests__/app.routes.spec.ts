@@ -268,6 +268,14 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-shop/stock/emplacements': 'folie_shop_stock:read',
   'folie-shop/stock/emplacements/:id': 'folie_shop_stock:read',
   'folie-shop/stock/a-surveiller': 'folie_shop_stock:read',
+  // Ses achats, sous LEUR droit ; l'import est un geste, donc `:write`.
+  'folie-shop/achats/commandes': 'folie_shop_purchasing:read',
+  'folie-shop/achats/commandes/:id': 'folie_shop_purchasing:read',
+  'folie-shop/achats/conteneurs': 'folie_shop_purchasing:read',
+  'folie-shop/achats/conteneurs/:id': 'folie_shop_purchasing:read',
+  'folie-shop/achats/conteneurs/:id/liste-de-colisage': 'folie_shop_purchasing:write',
+  'folie-shop/achats/fournisseurs': 'folie_shop_purchasing:read',
+  'folie-shop/achats/fournisseurs/:id': 'folie_shop_purchasing:read',
 
   // **Opérations datées** et **Promotions** — premier niveau depuis le
   // 2026-10-13 (Hugo), sous le mur des espaces qu'elles ont quittés :

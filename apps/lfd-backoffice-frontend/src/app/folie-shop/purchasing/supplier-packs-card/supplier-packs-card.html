@@ -1,0 +1,79 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Cartons"
+      subtitle="Ce que ce fournisseur vend par carton : le même article, ou un assortiment de tailles."
+    >
+      @if (editable()) {
+        <button
+          titleAction
+          foldButton
+          size="sm"
+          emphasis="outline"
+          icon="plus"
+          (click)="declare()"
+          data-new-pack
+        >
+          Nouveau carton
+        </button>
+      }
+    </fold-element-title>
+
+    <fold-tabs #bar="foldTabs" size="compact" [tabs]="tabs" [(activeKey)]="tab" />
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des cartons…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les cartons">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (packs().length === 0) {
+            <fold-empty-state
+              [title]="tab() === 'active' ? 'Aucun carton en service' : 'Aucun carton archivé'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Sans carton, une commande se saisit en pièces.'
+                  : 'Les cartons archivés se retrouvent ici.'
+              "
+            >
+              <fold-icon empty-icon name="package" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-data-table
+              caption="Cartons du fournisseur"
+              narrowLayout="cards"
+              zebra
+              [columns]="columns()"
+              [rows]="packs()"
+              [rowKey]="rowKey"
+            >
+              <ng-template foldCell="actions" let-row>
+                <fold-inline-confirm
+                  message="Un carton archivé ne se rouvre pas. Les commandes qui l’utilisent ne changent pas."
+                  (confirmed)="archive(packOf(row))"
+                >
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    icon="archive"
+                    [disabled]="gestures.busy()"
+                    [attr.aria-label]="'Archiver le carton ' + packOf(row).reference"
+                    data-archive-pack
+                  >
+                    Archiver
+                  </button>
+                </fold-inline-confirm>
+              </ng-template>
+            </fold-data-table>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-card>
