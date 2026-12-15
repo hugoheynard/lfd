@@ -121,6 +121,8 @@ export interface RevenueReportView {
    * y est à zéro. Les particuliers n'y sont pas : leur somme est le CA pro.
    */
   readonly byActivity: readonly RevenueActivityShare[];
+  /** Le CA HT des sociétés sur la période : le total des parts de `byActivity`. */
+  readonly activityRevenueHtCents: number;
   readonly deliveryFees: {
     readonly current: DeliveryFeeTotals;
     readonly previous: DeliveryFeeTotals;

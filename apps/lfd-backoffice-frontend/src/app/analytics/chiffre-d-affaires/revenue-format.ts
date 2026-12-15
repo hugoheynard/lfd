@@ -147,8 +147,8 @@ export function shareRowsOf<Key extends string>(
 
 /**
  * Le CA par activité : ses libellés viennent du serveur (les familles se
- * règlent), et les pourcentages se lisent sur le **CA pro** — la somme des
- * parts, puisque les particuliers n'y sont pas — et non sur le total.
+ * règlent), et les pourcentages se lisent sur le **CA pro** servi, et non sur le
+ * total : les particuliers n'y sont pas.
  */
 export function activityRowsOf(
   shares: readonly RevenueActivityShare[],
@@ -156,11 +156,6 @@ export function activityRowsOf(
 ): readonly ShareRow[] {
   const labels = Object.fromEntries(shares.map((share) => [share.key, share.label]));
   return shareRowsOf(shares, labels, proHtCents);
-}
-
-/** Le CA pro : la somme des parts par activité. */
-export function proRevenueHtCents(shares: readonly RevenueActivityShare[]): number {
-  return shares.reduce((sum, share) => sum + share.revenueHtCents, 0);
 }
 
 /** La part d'un total ; un tiret quand il n'y a rien à partager. */

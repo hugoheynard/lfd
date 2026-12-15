@@ -91,8 +91,17 @@ describe("revenueReportOf", () => {
         revenueHtCents: 10,
         previousRevenueHtCents: 0,
       },
+      {
+        key: "unknown",
+        label: "Activité non renseignée",
+        orders: 1,
+        revenueHtCents: 5,
+        previousRevenueHtCents: 7,
+      },
     ];
-    expect(revenueReportOf("month", PERIODS, [], [], [], byActivity).byActivity).toBe(byActivity);
+    const view = revenueReportOf("month", PERIODS, [], [], [], byActivity);
+    expect(view.byActivity).toBe(byActivity);
+    expect(view.activityRevenueHtCents).toBe(15);
   });
 
   it("ne montre la clientèle inconnue que si elle a vendu", () => {

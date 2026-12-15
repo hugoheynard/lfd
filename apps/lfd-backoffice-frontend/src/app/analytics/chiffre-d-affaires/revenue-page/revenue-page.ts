@@ -33,7 +33,6 @@ import {
   PROGRESS_TITLES,
   REVENUE_PERIOD_OPTIONS,
   revenuePeriodOf,
-  proRevenueHtCents,
   shareRowsOf,
   shiftMonth,
 } from '../revenue-format';
@@ -116,7 +115,7 @@ export class RevenuePage {
     shareRowsOf(this.report()?.byFulfillment ?? [], FULFILLMENT_LABELS, this.totalHtCents()),
   );
 
-  private readonly proHtCents = computed(() => proRevenueHtCents(this.report()?.byActivity ?? []));
+  private readonly proHtCents = computed(() => this.report()?.activityRevenueHtCents ?? 0);
   protected readonly proTotal = computed(() => formatCents(this.proHtCents()));
   protected readonly activity = computed(() =>
     activityRowsOf(this.report()?.byActivity ?? [], this.proHtCents()),

@@ -62,6 +62,7 @@ export function revenueReportOf(
       shareOf(key, current, previous, (tally) => tally.fulfillment === key),
     ),
     byActivity,
+    activityRevenueHtCents: byActivity.reduce((total, share) => total + share.revenueHtCents, 0),
     deliveryFees: {
       current: feesOf(deliveryFees, "current"),
       previous: feesOf(deliveryFees, "previous"),

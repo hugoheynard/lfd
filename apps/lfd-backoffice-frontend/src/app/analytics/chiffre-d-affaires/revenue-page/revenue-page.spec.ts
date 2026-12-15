@@ -59,6 +59,7 @@ function reportOf(period: RevenuePeriodKey): RevenueReportView {
       { key: 'public', orders: 0, revenueHtCents: 0, previousRevenueHtCents: 0 },
     ],
     byFulfillment: [],
+    activityRevenueHtCents: 12_000,
     byActivity: [
       {
         key: 'f-resto',

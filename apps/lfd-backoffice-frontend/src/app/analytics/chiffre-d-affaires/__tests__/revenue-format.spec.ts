@@ -7,7 +7,6 @@ import {
   activityRowsOf,
   deltaOf,
   percentOf,
-  proRevenueHtCents,
   shortEuros,
   monthLabel,
   shiftMonth,
@@ -82,6 +81,7 @@ describe('revenueChartOption', () => {
       byClientele: [],
       byFulfillment: [],
       byActivity: [],
+      activityRevenueHtCents: 0,
       deliveryFees: { current: NO_DELIVERY, previous: NO_DELIVERY },
       topClients: [],
     };
@@ -192,9 +192,7 @@ describe('activityRowsOf', () => {
   ];
 
   it('prend les libellés du serveur et calcule les parts sur le CA pro', () => {
-    const pro = proRevenueHtCents(shares);
-    expect(pro).toBe(4_000);
-    expect(activityRowsOf(shares, pro).map((row) => [row.label, row.percent])).toEqual([
+    expect(activityRowsOf(shares, 4_000).map((row) => [row.label, row.percent])).toEqual([
       ['Restauration', '75 %'],
       ['Autre activité', '25 %'],
     ]);
