@@ -35,7 +35,15 @@
         data-deposited-lines
       >
         <ng-template foldCell="rank" let-row>{{ row.rank }}</ng-template>
-        <ng-template foldCell="debtor" let-row>{{ row.debtorName }}</ng-template>
+        <ng-template foldCell="debtor" let-row>
+          <span class="debtor">
+            {{ row.debtorName }}
+            @if (earlierCycleOf(row); as origin) {
+              <fold-badge variant="warning" [content]="earlierCycleBadge" data-earlier-cycle />
+              <span class="muted" data-earlier-cycle-origin>{{ origin }}</span>
+            }
+          </span>
+        </ng-template>
         <ng-template foldCell="amount" let-row>{{ amountOf(row) }}</ng-template>
         <ng-template foldCell="action" let-row>
           @if (hasReturn(row)) {

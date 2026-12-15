@@ -83,6 +83,19 @@ describe('toRow', () => {
 });
 
 describe('BatchLines', () => {
+  /** Régression : deux commandes d'octobre prélevées sans que l'écran le dise (2026-12-15). */
+  it('signale une ligne qui vient d’un autre cycle, et elle seule', async () => {
+    const host = await render([
+      line({ earlierCycle: { invoicePeriodLabels: [], uninvoicedOrderCount: 1 } }),
+      line({ rank: 2, earlierCycle: null }),
+    ]);
+
+    expect(host.querySelectorAll('[data-earlier-cycle]')).toHaveLength(1);
+    expect(host.querySelector('[data-earlier-cycle-origin]')?.textContent?.trim()).toBe(
+      '1 commande d’un cycle passé, sans facture',
+    );
+  });
+
   it('rend Σ bons, total facturé, écart, et le lien vers le dossier de la ligne', async () => {
     const host = await render([line()]);
 

@@ -126,6 +126,21 @@ export interface CollectionLineNoticeView {
 }
 
 /**
+ * Ce qu'une ligne prélève d'un cycle ANTÉRIEUR à celui de son lot : un lot
+ * reprend tout ce qui reste à prélever, et l'écran doit le montrer avant le
+ * dépôt.
+ */
+export interface CollectionLineEarlierCycleView {
+  /** « du 1er au 30 novembre 2026 » — les périodes de ses factures d'une clôture passée. */
+  readonly invoicePeriodLabels: readonly string[];
+  /**
+   * Les commandes d'un cycle passé prélevées SANS facture (une ligne
+   * d'arrêté, d'avant la facture du mois) ; `0` pour une ligne de factures.
+   */
+  readonly uninvoicedOrderCount: number;
+}
+
+/**
  * Une ligne de débit du lot, telle que l'écran la lit (plan
  * `documentation/comptabilite/facturation/le-prelevement-suit-la-facture.md`).
  */
@@ -147,6 +162,8 @@ export interface CollectionBatchLineView {
    * Une ligne a l'un ou l'autre, jamais les deux.
    */
   readonly invoiceNumbers: readonly string[];
+  /** Ce qui vient d'un autre cycle ; `null` : rien. Absent d'une réponse d'avant ce champ. */
+  readonly earlierCycle?: CollectionLineEarlierCycleView | null;
   /** `null` pour un lot constitué avant les avis (PA2, 2026-10-08) : il ne se dépose pas. */
   readonly notice: CollectionLineNoticeView | null;
 }

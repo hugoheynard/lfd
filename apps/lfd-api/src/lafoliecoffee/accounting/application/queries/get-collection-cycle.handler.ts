@@ -3,11 +3,16 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
-import { CollectionBatchReader } from "../../domain/ports/collection-batch.reader.js";
+import {
+  CollectionBatchReader,
+  type StoredBatchView,
+} from "../../domain/ports/collection-batch.reader.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
+import type { BillingCycle } from "../../domain/services/billing-cycle.js";
+import { earlierCycleOf } from "../../domain/services/earlier-cycle.js";
+import { lotPayerModes, lotPayerPeriods } from "../../domain/services/lot-payer-modes.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
-import { readLotPayerModes } from "../lot-payer-modes-support.js";
 import { GetCollectionCycleQuery } from "./collection-batch-queries.js";
 
 /**
@@ -38,21 +43,29 @@ export class GetCollectionCycleHandler implements IQueryHandler<
         query.legalEntityId,
       ),
     ]);
-    const modes = await readLotPayerModes(
-      this.periods,
-      calendar,
-      stored.map((batch) => ({
-        payerRefs: batch.payerRefs,
-        closesAt: new Date(batch.cycleClosesAt),
-      })),
-    );
+    const periods = await this.periodsOf(stored);
     const authors = await this.authors.identify(
       stored.map((batch) => batch.rejection?.byStaffId ?? null),
     );
     const batches = stored.map(
-      ({ payerRefs: _refs, rejection, ...batch }, index): CollectionBatchView => ({
+      ({ payerRefs, rejection, lines, ...batch }): CollectionBatchView => ({
         ...batch,
-        payerModes: modes[index] ?? [],
+        lines: lines.map(({ invoiceIds, priorOrderCount, ...line }) => ({
+          ...line,
+          earlierCycle: earlierCycleOf(
+            { invoiceIds, priorOrderCount },
+            periods,
+            new Date(batch.cycleClosesAt),
+          ),
+        })),
+        payerModes: lotPayerModes(
+          calendar,
+          lotPayerPeriods(
+            payerRefs,
+            (id) => periods.get(id)?.closesAt,
+            new Date(batch.cycleClosesAt),
+          ),
+        ),
         rejection:
           rejection === null
             ? null
@@ -64,5 +77,15 @@ export class GetCollectionCycleHandler implements IQueryHandler<
       }),
     );
     return { batches, exclusions };
+  }
+
+  /** Les périodes des factures de tous les lots — une lecture, pour les modes et pour le cycle de chaque ligne. */
+  private async periodsOf(
+    stored: readonly StoredBatchView[],
+  ): Promise<ReadonlyMap<string, BillingCycle>> {
+    const invoiceIds = stored.flatMap((batch) =>
+      batch.payerRefs.flatMap((ref) => (ref.invoiceId === null ? [] : [ref.invoiceId])),
+    );
+    return invoiceIds.length === 0 ? new Map() : this.periods.periodsOf(invoiceIds);
   }
 }

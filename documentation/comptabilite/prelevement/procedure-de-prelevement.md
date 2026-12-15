@@ -269,6 +269,17 @@ Qui : la comptabilité. Où : Procédure de prélèvement › onglet « Fichier 
   `http/admin-collection-batches.controller.ts:133`, IBAN masqués) et le relire :
   un débiteur par ligne, montants égaux à la somme TTC de ses factures,
   échéance.
+- 🔴 Regarder les lignes marquées **« Autre cycle »** avant de déposer : le lot
+  reprend tout ce qui reste à prélever. Le badge dit la période de la facture
+  reprise, ou « commande d'un cycle passé, **sans facture** » — une commande
+  d'avant la facture du mois, que le pointage ne montre pas
+  (`earlierCycleOf`, `CollectionBatchLineView.earlierCycle`). Une commande qui
+  ne doit pas être prélevée se sort par « Marquer réglée » avant le dépôt.
+  ⚠️ Un restaurant maison n'est pas protégé pour ses commandes d'**avant** son
+  marquage : elles restent au compte, donc prélevables
+  ([`restaurants-maison.md`](../facturation/restaurants-maison.md)). C'est
+  arrivé le 2026-12-15 : deux commandes d'octobre, déclarées remises le
+  10 décembre, sont entrées au lot du 14.
 - Relire les **exclusions** (sans mandat, payeur détaché, mandat ponctuel déjà
   débité, créancier ambigu…). Une **société sans mandat** ne bloque pas le
   dépôt (décidé par Hugo le 2026-12-01) : ses bons sont écartés `no_mandate`,

@@ -14,7 +14,15 @@
     data-batch-lines
   >
     <ng-template foldCell="rank" let-row>{{ row.rank }}</ng-template>
-    <ng-template foldCell="debtor" let-row>{{ row.debtorName }}</ng-template>
+    <ng-template foldCell="debtor" let-row>
+      <span class="debtor">
+        {{ row.debtorName }}
+        @if (row.earlierCycle; as origin) {
+          <fold-badge variant="warning" [content]="earlierCycleBadge" data-earlier-cycle />
+          <span class="muted" data-earlier-cycle-origin>{{ origin }}</span>
+        }
+      </span>
+    </ng-template>
     <ng-template foldCell="orders" let-row>
       @if (row.orders === null) {
         <span class="muted" data-before-statement>Lot d’avant l’arrêté de facturation</span>

@@ -62,6 +62,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
             amountCents: true,
             ordersTotalCents: true,
             orderCount: true,
+            priorOrderCount: true,
             debtorCompanyId: true,
             statement: { select: { id: true } },
             invoices: { select: { invoiceId: true } },
@@ -131,6 +132,8 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         invoiceNumbers: line.invoices
           .map((link) => invoiceOf(link.invoiceId).number)
           .sort((left, right) => left.localeCompare(right)),
+        invoiceIds: line.invoices.map((link) => link.invoiceId),
+        priorOrderCount: line.priorOrderCount,
         // Un lot d'avant PA2 n'a pas d'avis : `null`, et il ne se dépose pas.
         notice: lineNotice(row.notices, line.rank),
       })),

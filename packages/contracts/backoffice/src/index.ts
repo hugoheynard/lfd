@@ -218,6 +218,7 @@ export type {
   CollectionCycleView,
   CollectionExclusionReasonView,
   CollectionExclusionView,
+  CollectionLineEarlierCycleView,
   CollectionLineNoticeView,
   CollectionNoticeKindView,
   CollectionNoticeStatusView,

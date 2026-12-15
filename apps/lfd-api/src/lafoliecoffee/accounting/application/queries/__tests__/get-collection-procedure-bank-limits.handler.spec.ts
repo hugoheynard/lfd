@@ -1,7 +1,6 @@
-import type { CollectionBatchLineView } from "@lfd/backoffice-contracts";
-
 import { addDays } from "@lfd/contracts";
 
+import type { StoredBatchLine } from "../../../domain/ports/collection-batch.reader.js";
 import { NOW } from "../../commands/__tests__/account-bank-export-doubles.js";
 import { TODAY, stored } from "./collection-procedure-doubles.js";
 import { world } from "./collection-procedure-world.js";
@@ -12,7 +11,7 @@ import { world } from "./collection-procedure-world.js";
  * l'échéance. Des avertissements : l'état de l'onglet ne change pas.
  */
 
-function line(rank: number, debtorName: string, amountCents: number): CollectionBatchLineView {
+function line(rank: number, debtorName: string, amountCents: number): StoredBatchLine {
   return {
     rank,
     debtorName,
@@ -20,6 +19,8 @@ function line(rank: number, debtorName: string, amountCents: number): Collection
     ordersTotalCents: amountCents,
     billingStatementId: null,
     invoiceNumbers: [],
+    invoiceIds: [],
+    priorOrderCount: 0,
     notice: null,
   };
 }
