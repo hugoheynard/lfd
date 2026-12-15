@@ -64,7 +64,7 @@ export class StockPosting {
   newItems(known: ReadonlyMap<string, StockItem>, at: Date): readonly StockItem[] {
     const items = new Map(known);
     const created: StockItem[] = [];
-    for (const line of this.lines) {
+    for (const line of entriesFirst(this.lines)) {
       const item = items.get(line.itemRef);
       if (line.kind === "entry" || line.kind === "entryAtAverage") {
         if (item === undefined) {
@@ -82,19 +82,26 @@ export class StockPosting {
   }
 
   /**
-   * Valorise chaque ligne, dans l'ordre, en faisant bouger la valeur de son
-   * article, et rend les mouvements du registre.
+   * Valorise les lignes — les entrées d'abord, puis le reste : une écriture
+   * « sortie de l'adresse A, entrée à l'adresse B » du même article ne dépend
+   * pas de l'ordre de ses lignes, et ne bute pas sur une valeur qui n'est pas
+   * encore entrée. Les mouvements rendus restent dans l'ordre des verrous.
    */
   movements(
     values: ReadonlyMap<string, StockValue>,
     nextId: () => string,
   ): readonly StockMovement[] {
-    return this.lines.flatMap((line) => {
-      const value = values.get(line.itemRef);
-      if (value === undefined) {
-        throw new UnknownStockItemError(line.itemRef);
+    const legsByIndex = new Map<number, ReturnType<typeof valueLine>>();
+    for (const index of entriesFirstIndexes(this.lines)) {
+      const line = this.lines[index];
+      const value = line === undefined ? undefined : values.get(line.itemRef);
+      if (line === undefined || value === undefined) {
+        throw new UnknownStockItemError(line?.itemRef ?? "");
       }
-      return valueLine(line, value).map((leg) => ({
+      legsByIndex.set(index, valueLine(line, value));
+    }
+    return this.lines.flatMap((line, index) =>
+      (legsByIndex.get(index) ?? []).map((leg) => ({
         id: nextId(),
         locationId: leg.place.locationId,
         binId: leg.place.binId,
@@ -103,9 +110,27 @@ export class StockPosting {
         delta: leg.delta,
         valueMillicents: leg.valueMillicents,
         reason: leg.reason,
-      }));
-    });
+      })),
+    );
   }
+}
+
+function isEntry(line: StockPostingLine): boolean {
+  return line.kind === "entry" || line.kind === "entryAtAverage";
+}
+
+/** Les entrées avant le reste, chaque groupe dans l'ordre des verrous. */
+function entriesFirst(lines: readonly StockPostingLine[]): readonly StockPostingLine[] {
+  return [...lines.filter(isEntry), ...lines.filter((line) => !isEntry(line))];
+}
+
+/** Les mêmes, par leur rang dans l'écriture. */
+function entriesFirstIndexes(lines: readonly StockPostingLine[]): readonly number[] {
+  const ranked = lines.map((line, index) => ({ entry: isEntry(line), index }));
+  return [
+    ...ranked.filter((rank) => rank.entry).map((rank) => rank.index),
+    ...ranked.filter((rank) => !rank.entry).map((rank) => rank.index),
+  ];
 }
 
 function lockKey(line: StockPostingLine): readonly string[] {

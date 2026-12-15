@@ -94,3 +94,113 @@ describe("StockValue — la revalorisation", () => {
     expect(StockValue.empty("X").revalue(300n)).toEqual({ applied: 0n, overflow: 300n });
   });
 });
+
+describe("StockValue — les frontières de la valeur", () => {
+  it("une sortie refusée ne touche ni la quantité ni la valeur", () => {
+    const stock = received(2, 10n);
+    expect(() => stock.issue(3)).toThrow(StockValueShortageError);
+    expect(stock.toPersistence()).toMatchObject({ quantity: 2, valueMillicents: 10n });
+  });
+
+  it("la dernière pièce emporte le reste même quand le calcul arrondirait autrement", () => {
+    // 3 pièces pour 1 millicentime : chaque pièce vaudrait 0,33 arrondi à 0.
+    const stock = received(3, 1n);
+    expect([stock.issue(1), stock.issue(1), stock.issue(1)]).toEqual([0n, 1n, 0n]);
+    expect(stock.valueMillicents).toBe(0n);
+  });
+
+  it("tient des valeurs au-delà de 2^53 sans perdre un millicentime", () => {
+    const total = 10n ** 20n + 7n;
+    const stock = received(3, total);
+    const taken = [stock.issue(1), stock.issue(1), stock.issue(1)];
+    expect(taken.reduce((sum, value) => sum + value, 0n)).toBe(total);
+  });
+
+  it("une entrée à zéro est admise, et le coût moyen retombe à zéro", () => {
+    const stock = received(2, 0n);
+    expect(stock.toPersistence().lastAverageMillicents).toBe(0n);
+    expect(stock.issue(1)).toBe(0n);
+  });
+
+  it("se reconstitue à l'identique depuis son instantané, sans partager l'état", () => {
+    const stock = received(4, 1_000n);
+    const copy = StockValue.rehydrate(stock.toPersistence());
+    copy.issue(2);
+    expect(stock.toPersistence()).toMatchObject({ quantity: 4, valueMillicents: 1_000n });
+    expect(copy.toPersistence()).toMatchObject({ quantity: 2, valueMillicents: 500n });
+  });
+
+  it("un article jamais valorisé n'a pas de dernier coût moyen (null), ce qui n'est pas un coût de zéro", () => {
+    expect(StockValue.empty("X").toPersistence().lastAverageMillicents).toBeNull();
+  });
+});
+
+describe("StockValue — l'entrée au coût moyen, frontières", () => {
+  it("n'est pas « jamais valorisé » quand l'article a déjà eu un coût, même à quantité nulle", () => {
+    const stock = received(2, 600n);
+    stock.issue(2);
+    expect(stock.receiveAtAverage(5)).toEqual({ value: 1_500n, unvalued: false });
+  });
+
+  it("un article à zéro valeur mais des pièces entre à zéro sans être dit « jamais valorisé »", () => {
+    const stock = received(2, 0n);
+    expect(stock.receiveAtAverage(3)).toEqual({ value: 0n, unvalued: false });
+  });
+
+  it("arrondit l'entrée au coût moyen avec la même règle que la sortie", () => {
+    const stock = received(3, 1_000n);
+    expect(stock.receiveAtAverage(1).value).toBe(333n);
+  });
+});
+
+describe("StockValue — la revalorisation, frontières", () => {
+  it("une baisse égale à la valeur ramène exactement à zéro, sans dépassement", () => {
+    const stock = received(2, 500n);
+    expect(stock.revalue(-500n)).toEqual({ applied: -500n, overflow: 0n });
+    expect(stock.valueMillicents).toBe(0n);
+  });
+
+  it("une baisse d'un millicentime de plus que la valeur : tout est appliqué, un va en écart", () => {
+    const stock = received(2, 500n);
+    expect(stock.revalue(-501n)).toEqual({ applied: -500n, overflow: -1n });
+    expect(stock.valueMillicents).toBe(0n);
+  });
+
+  it("une baisse sur une valeur déjà nulle n'applique rien et tout va en écart", () => {
+    const stock = received(2, 0n);
+    expect(stock.revalue(-40n)).toEqual({ applied: 0n, overflow: -40n });
+    expect(stock.valueMillicents).toBe(0n);
+  });
+
+  it("sans pièce, une baisse comme une hausse vont entières en écart", () => {
+    const stock = received(1, 100n);
+    stock.issue(1);
+    expect(stock.revalue(50n)).toEqual({ applied: 0n, overflow: 50n });
+    expect(stock.revalue(-50n)).toEqual({ applied: 0n, overflow: -50n });
+    expect(stock.valueMillicents).toBe(0n);
+  });
+
+  it("un montant nul ne change rien", () => {
+    const stock = received(2, 500n);
+    expect(stock.revalue(0n)).toEqual({ applied: 0n, overflow: 0n });
+    expect(stock.valueMillicents).toBe(500n);
+  });
+
+  it("une hausse entre entière et déplace le coût moyen ; la dernière pièce emporte le tout", () => {
+    const stock = received(2, 500n);
+    stock.revalue(100n);
+    expect(stock.toPersistence().lastAverageMillicents).toBe(300n);
+    stock.issue(1);
+    expect(stock.issue(1)).toBe(300n);
+    expect(stock.valueMillicents).toBe(0n);
+  });
+
+  it("applied + overflow redonne toujours le montant demandé", () => {
+    for (const amount of [-1_000n, -500n, -1n, 0n, 1n, 999n]) {
+      const stock = received(2, 500n);
+      const { applied, overflow } = stock.revalue(amount);
+      expect(applied + overflow).toBe(amount);
+      expect(stock.valueMillicents).toBeGreaterThanOrEqual(0n);
+    }
+  });
+});

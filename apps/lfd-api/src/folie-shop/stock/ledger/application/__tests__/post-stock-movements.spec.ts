@@ -1,5 +1,15 @@
-import { StockBinNotFoundError } from "../../../location/domain/errors/location-errors.js";
-import { StockShortageError, StockUnitMismatchError } from "../../domain/errors/ledger-errors.js";
+import {
+  StockBinNotFoundError,
+  StockLocationNotFoundError,
+} from "../../../location/domain/errors/location-errors.js";
+import {
+  InvalidStockMoveError,
+  InvalidStockQuantityError,
+  StockShortageError,
+  StockUnitMismatchError,
+  StockValueShortageError,
+  UnknownStockItemError,
+} from "../../domain/errors/ledger-errors.js";
 import type { StockPostingLine, ValuedEntryLine } from "../../domain/stock-posting-line.js";
 import { PostStockMovementsCommand, PostStockMovementsHandler } from "../post-stock-movements.js";
 import { ledgerWorld } from "./ledger-doubles.js";
@@ -107,5 +117,129 @@ describe("PostStockMovementsHandler", () => {
       StockUnitMismatchError,
     );
     expect(world.log.calls).toEqual(["values.lockMany", "items.loadMany"]);
+  });
+});
+
+describe("PostStockMovementsHandler — les refus ne laissent rien", () => {
+  it("une quantité invalide est refusée avant toute lecture ou verrou", async () => {
+    const world = ledgerWorld();
+    await expect(post(world, receipt("SKU", 0, 0n))).rejects.toBeInstanceOf(
+      InvalidStockQuantityError,
+    );
+    expect(world.log.calls).toEqual([]);
+  });
+
+  it("un emplacement inconnu est refusé avant tout verrou", async () => {
+    const world = ledgerWorld();
+    await expect(
+      post(world, { ...receipt("SKU", 1, 0n), place: { locationId: "ghost", binId: "x" } }),
+    ).rejects.toBeInstanceOf(StockLocationNotFoundError);
+    expect(world.log.calls).toEqual([]);
+  });
+
+  it("un déplacement qui ne relie pas ce que sa raison relie est refusé avant tout verrou", async () => {
+    const world = ledgerWorld();
+    await expect(
+      post(world, {
+        kind: "move",
+        reason: "transfer_out",
+        itemRef: "SKU",
+        quantity: 1,
+        from: W_GEN,
+        to: O_GEN,
+      }),
+    ).rejects.toBeInstanceOf(InvalidStockMoveError);
+    expect(world.log.calls).toEqual([]);
+    expect(world.ledger.movements).toEqual([]);
+  });
+
+  it("sortir un article jamais entré est refusé, sans registre ni valeur écrits", async () => {
+    const world = ledgerWorld();
+    await expect(
+      post(world, { kind: "exit", reason: "sale", itemRef: "GHOST", quantity: 1, place: W_GEN }),
+    ).rejects.toBeInstanceOf(UnknownStockItemError);
+    expect(world.ledger.movements).toEqual([]);
+    expect(world.values.rows.size).toBe(0);
+    expect(world.items.rows.size).toBe(0);
+  });
+
+  it("une sortie au-delà de la valeur de toute la société est refusée par la valeur, avant le registre", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("SKU", 1, 500n));
+    world.log.calls.length = 0;
+    await expect(
+      post(world, { kind: "exit", reason: "sale", itemRef: "SKU", quantity: 2, place: W_GEN }),
+    ).rejects.toBeInstanceOf(StockValueShortageError);
+    expect(world.log.calls).not.toContain("ledger.record");
+    expect(world.values.rows.get("SKU")).toMatchObject({ quantity: 1, valueMillicents: 500n });
+  });
+
+  it("une écriture refusée au milieu n'enregistre aucune des valeurs de l'écriture", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("A", 1, 100n));
+    const before = world.values.rows.get("A");
+    await expect(
+      post(world, receipt("A", 1, 100n), {
+        kind: "exit",
+        reason: "sale",
+        itemRef: "B",
+        quantity: 1,
+        place: W_GEN,
+      }),
+    ).rejects.toBeInstanceOf(UnknownStockItemError);
+    expect(world.values.rows.get("A")).toEqual(before);
+  });
+
+  it("une sortie dont le solde de l'adresse suffit mais dont l'autre adresse est vide est refusée", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("SKU", 2, 200n));
+    await expect(
+      post(world, {
+        kind: "exit",
+        reason: "sale",
+        itemRef: "SKU",
+        quantity: 1,
+        place: { locationId: "w", binId: "w-a1" },
+      }),
+    ).rejects.toBeInstanceOf(StockShortageError);
+    expect(world.values.rows.get("SKU")).toMatchObject({ quantity: 2, valueMillicents: 200n });
+  });
+
+  it("les identifiants du registre sont distincts d'une jambe à l'autre", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("SKU", 2, 100n), receipt("OTHER", 1, 50n));
+    await post(world, {
+      kind: "move",
+      reason: "bin_move",
+      itemRef: "SKU",
+      quantity: 1,
+      from: W_GEN,
+      to: { locationId: "w", binId: "w-a1" },
+    });
+    const ids = world.ledger.movements.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("la dernière pièce sortie vide la valeur au centime du registre, après plusieurs sorties", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("SKU", 3, 1_000n));
+    for (let n = 0; n < 3; n += 1) {
+      await post(world, {
+        kind: "exit",
+        reason: "sale",
+        itemRef: "SKU",
+        quantity: 1,
+        place: W_GEN,
+      });
+    }
+    expect(world.values.rows.get("SKU")).toMatchObject({ quantity: 0, valueMillicents: 0n });
+    expect(world.ledger.movements.reduce((sum, m) => sum + m.valueMillicents, 0n)).toBe(0n);
+  });
+
+  it("une écriture en deux unités sur deux articles neufs crée chacun avec la sienne", async () => {
+    const world = ledgerWorld();
+    await post(world, { ...receipt("FLOUR", 500, 100n), unit: "gram" }, receipt("MUG", 1, 100n));
+    expect(world.items.rows.get("FLOUR")).toMatchObject({ unit: "gram" });
+    expect(world.items.rows.get("MUG")).toMatchObject({ unit: "piece" });
   });
 });
