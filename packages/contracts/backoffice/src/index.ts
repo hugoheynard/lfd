@@ -2451,6 +2451,36 @@ export type {
   SetFolieShopReceivingBinPayload,
 } from "./folie-shop/receipt.js";
 export type {
+  ChangeFolieShopTransferArrivalPayload,
+  DraftFolieShopTransferPayload,
+  FolieShopPickingListView,
+  FolieShopPickingStopView,
+  FolieShopTransferEndView,
+  FolieShopTransferLineView,
+  FolieShopTransferLossReason,
+  FolieShopTransferPickPayload,
+  FolieShopTransferScanPhase,
+  FolieShopTransferSetAsideScanView,
+  FolieShopTransferStatus,
+  FolieShopTransferSummaryView,
+  FolieShopTransferUnexpectedView,
+  FolieShopTransferView,
+  ReceiveFolieShopTransferPayload,
+  RecordFolieShopArrivalScansPayload,
+  RecordFolieShopPickScansPayload,
+  SetFolieShopTransferCountPayload,
+  SetFolieShopTransferLinePayload,
+  SetFolieShopTransferPicksPayload,
+} from "./folie-shop/transfer.js";
+export type {
+  FolieShopAllocationDirection,
+  FolieShopAllocationProposalLineView,
+  FolieShopBinMoveLinePayload,
+  MoveFolieShopAllocationPayload,
+  MoveFolieShopStockBinsPayload,
+  ProposeFolieShopAllocationPayload,
+} from "./folie-shop/stock-moves.js";
+export type {
   AddFolieShopPackLinePayload,
   ChangeFolieShopEstimatedArrivalPayload,
   ChangeFolieShopExpectedArrivalPayload,

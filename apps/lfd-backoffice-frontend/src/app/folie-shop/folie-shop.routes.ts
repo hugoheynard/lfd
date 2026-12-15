@@ -115,6 +115,34 @@ export const folieShopRoutes: Routes = [
       import('./stock/receiving/receipt-page/receipt-page').then((m) => m.ReceiptPage),
   },
   {
+    path: 'stock/transferts',
+    canActivate: [STOCK_READ],
+    title: 'Transferts — Folie Shop',
+    loadComponent: () =>
+      import('./stock/transfers/transfers-page/transfers-page').then((m) => m.TransfersPage),
+  },
+  {
+    path: 'stock/transferts/:id',
+    canActivate: [STOCK_READ],
+    title: 'Transfert — Folie Shop',
+    loadComponent: () =>
+      import('./stock/transfers/transfer-page/transfer-page').then((m) => m.TransferPage),
+  },
+  {
+    path: 'stock/web',
+    canActivate: [STOCK_READ],
+    title: 'Stock du web — Folie Shop',
+    loadComponent: () =>
+      import('./stock/allocation/allocation-page/allocation-page').then((m) => m.AllocationPage),
+  },
+  {
+    path: 'stock/rangement',
+    canActivate: [STOCK_READ],
+    title: 'Rangement — Folie Shop',
+    loadComponent: () =>
+      import('./stock/bin-moves/bin-moves-page/bin-moves-page').then((m) => m.BinMovesPage),
+  },
+  {
     path: 'stock/emplacements',
     canActivate: [STOCK_READ],
     title: 'Emplacements — Folie Shop',

@@ -49,3 +49,28 @@ export function isQueuedReading(value: unknown): value is QueuedReading {
 export function readingsLabel(count: number): string {
   return `${String(count)} ${count > 1 ? 'lectures' : 'lecture'}`;
 }
+
+/** Les lectures qu'une même personne a laissées. */
+export interface PersonReadings {
+  readonly userId: string;
+  readonly userName: string;
+  readonly readings: readonly QueuedReading[];
+}
+
+/** Un groupe par personne, dans l'ordre de sa première lecture. */
+export function readingsByPerson(readings: readonly QueuedReading[]): readonly PersonReadings[] {
+  const people = new Map<string, PersonReadings>();
+  for (const reading of readings) {
+    const { userId, userName } = reading;
+    const known = people.get(userId)?.readings ?? [];
+    people.set(userId, { userId, userName, readings: [...known, reading] });
+  }
+  return [...people.values()];
+}
+
+/** « 12 lectures d’Ana attendent sa reconnexion sur ce poste. » */
+export function leftReadingsLabel({ userName, readings }: PersonReadings): string {
+  const of = /^[aeiouhàâäéèêëîïôöùûü]/iu.test(userName) ? 'd’' : 'de ';
+  const verb = readings.length > 1 ? 'attendent' : 'attend';
+  return `${readingsLabel(readings.length)} ${of}${userName} ${verb} sa reconnexion sur ce poste.`;
+}

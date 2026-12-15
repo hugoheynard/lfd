@@ -67,5 +67,24 @@
         </div>
       }
     }
+    @for (person of left(); track person.userId) {
+      <div class="reading" data-left>
+        <span>{{ leftLabel(person) }}</span>
+        <fold-inline-confirm
+          [message]="removeLeftMessage(person)"
+          (confirmed)="discard(person.readings)"
+        >
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [attr.aria-label]="'Retirer les lectures laissées par ' + person.userName"
+            data-discard-left
+          >
+            Retirer
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
   </div>
 </fold-callout>

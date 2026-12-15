@@ -7,14 +7,21 @@ import {
   FoldInlineConfirmComponent,
 } from 'fold-ng';
 
-import { type QueuedReading, readingsLabel } from '../data/scan-reading';
+import {
+  leftReadingsLabel,
+  type PersonReadings,
+  type QueuedReading,
+  readingsByPerson,
+  readingsLabel,
+} from '../data/scan-reading';
 import type { ScanSession } from '../data/scan-session';
 
 /**
  * **Où en sont les lectures de ce poste** (`plan-stock.md`, § 6), toujours à
  * l'écran : combien attendent, si le serveur répond, et le geste de sortie
- * quand il refuse. Rien ne sort de la file sans un envoi accepté ou un retrait
- * confirmé ici.
+ * quand il refuse. Les lectures d'une autre personne se comptent à part, sous
+ * son nom. Rien ne sort de la file sans un envoi accepté ou un retrait confirmé
+ * ici.
  */
 @Component({
   selector: 'app-scan-queue-banner',
@@ -31,13 +38,15 @@ export class ScanQueueBanner {
   protected readonly busy = signal(false);
   protected readonly state = computed(() => this.session().state());
   protected readonly waiting = computed(() => this.session().waiting());
+  /** Ce que d'autres personnes ont laissé sur ce poste. */
+  protected readonly left = computed(() => readingsByPerson(this.session().others()));
 
   protected readonly variant = computed<FoldCalloutVariant>(() => {
     const { kind } = this.state();
     if (kind === 'refused' || kind === 'signed_out' || kind === 'unreadable') {
       return 'alert';
     }
-    return this.online() && kind !== 'retry' ? 'info' : 'warning';
+    return this.online() && kind !== 'retry' && this.left().length === 0 ? 'info' : 'warning';
   });
 
   protected readonly network = computed(() => {
@@ -72,6 +81,16 @@ export class ScanQueueBanner {
     () =>
       `${readingsLabel(this.waiting().length)} ne seront jamais comptées par le serveur. Notez les codes d’abord si les pièces sont là.`,
   );
+
+  protected leftLabel(person: PersonReadings): string {
+    return leftReadingsLabel(person);
+  }
+
+  protected removeLeftMessage({ readings, userName }: PersonReadings): string {
+    return readings.length > 1
+      ? `${userName} les a lues, et elles ne seront jamais comptées par le serveur. Comptez ces pièces à nouveau si elles sont là.`
+      : `${userName} l’a lue, et elle ne sera jamais comptée par le serveur. Comptez cette pièce à nouveau si elle est là.`;
+  }
 
   async retry(): Promise<void> {
     this.busy.set(true);

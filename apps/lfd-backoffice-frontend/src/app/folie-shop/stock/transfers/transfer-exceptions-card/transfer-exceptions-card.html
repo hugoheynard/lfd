@@ -1,0 +1,56 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="À régler"
+      subtitle="Ces lectures retiennent la suite du transfert."
+    />
+    <fold-data-table
+      caption="Lectures à régler"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="actions" let-row>
+        @if ('sku' in rowOf(row).target) {
+          <fold-inline-confirm
+            message="Les pièces sont remises à leur place, ou mises de côté."
+            (confirmed)="settle(rowOf(row))"
+          >
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              [disabled]="gestures.busy() || desk.holdsBack() !== null"
+              [attr.aria-label]="'Mettre à zéro ' + rowOf(row).what"
+              data-clear
+            >
+              Mettre à zéro
+            </button>
+          </fold-inline-confirm>
+        } @else {
+          <fold-inline-confirm
+            message="La pièce est comptée à la main, ou il n’y en avait pas."
+            (confirmed)="settle(rowOf(row))"
+          >
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              [disabled]="gestures.busy()"
+              [attr.aria-label]="'Écarter la lecture ' + rowOf(row).what"
+              data-dismiss
+            >
+              Écarter
+            </button>
+          </fold-inline-confirm>
+        }
+      </ng-template>
+    </fold-data-table>
+    @if (desk.holdsBack(); as reason) {
+      <p class="note">Pour mettre à zéro : {{ reason }}</p>
+    }
+  </div>
+</fold-card>

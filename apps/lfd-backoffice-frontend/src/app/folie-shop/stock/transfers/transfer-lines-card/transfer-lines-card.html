@@ -1,0 +1,113 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Articles" [subtitle]="subtitle()" />
+    @if (reopened()) {
+      <fold-callout variant="warning" data-reopened>
+        Ce transfert a été remis en brouillon. Ce qui était déjà pris reste noté ({{
+          alreadyPicked()
+        }}), mais n’est plus réservé : un autre transfert ou une vente peut prendre ces pièces.
+        Préparez à nouveau pour les réserver.
+      </fold-callout>
+    } @else if (alreadyPicked(); as pieces) {
+      <fold-callout variant="info" data-put-back>
+        Déjà pris avant l’annulation : {{ pieces }}. Vérifiez qu’elles sont de retour à leur
+        adresse.
+      </fold-callout>
+    }
+    @if (transfer().lines.length === 0) {
+      <fold-empty-state
+        title="Aucun article"
+        [subtitle]="editable() ? 'Ajoutez ce qui doit partir.' : ''"
+      />
+    } @else {
+      <fold-data-table
+        caption="Articles du transfert"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="transfer().lines"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="available" let-row>
+          @if (availableOf(lineOf(row)) < lineOf(row).quantity) {
+            <strong data-short>{{ availableOf(lineOf(row)) }}, il en manque</strong>
+          } @else {
+            {{ availableOf(lineOf(row)) }}
+          }
+        </ng-template>
+        <ng-template foldCell="actions" let-row>
+          <div class="actions">
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              [attr.aria-label]="'Changer la quantité de ' + lineOf(row).sku"
+              (click)="edit(lineOf(row))"
+              data-edit
+            >
+              Changer
+            </button>
+            <fold-inline-confirm
+              [message]="'Retirer ' + lineOf(row).sku + ' du transfert ?'"
+              (confirmed)="remove(lineOf(row))"
+            >
+              <button
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [disabled]="gestures.busy()"
+                [attr.aria-label]="'Retirer ' + lineOf(row).sku"
+                data-remove
+              >
+                Retirer
+              </button>
+            </fold-inline-confirm>
+          </div>
+        </ng-template>
+      </fold-data-table>
+    }
+    @if (editable()) {
+      @if (stockState() === 'error') {
+        <fold-callout variant="alert" announce data-stock-error>
+          Le stock de l’origine ne se charge pas : impossible d’ajouter un article.
+          <button actions foldButton size="sm" emphasis="outline" (click)="reloadStock()">
+            Réessayer
+          </button>
+        </fold-callout>
+      } @else {
+        <form class="form" (submit)="$event.preventDefault(); save()">
+          <fold-combobox
+            class="article"
+            label="Article"
+            placeholder="Chercher une référence"
+            emptyText="Aucune pièce disponible à l’origine avec cette référence"
+            size="lg"
+            [loading]="stockState() === 'loading'"
+            [options]="options()"
+            [(value)]="sku"
+          />
+          <fold-number-input
+            class="quantity"
+            label="Quantité, en tout"
+            size="lg"
+            integer
+            [min]="1"
+            [max]="max"
+            [(value)]="quantity"
+          />
+          <button
+            foldButton
+            type="submit"
+            size="lg"
+            emphasis="outline"
+            [disabled]="!canSave()"
+            [loading]="gestures.busy()"
+            data-save
+          >
+            {{ known() ? 'Changer la quantité' : 'Ajouter' }}
+          </button>
+        </form>
+      }
+    }
+  </div>
+</fold-card>

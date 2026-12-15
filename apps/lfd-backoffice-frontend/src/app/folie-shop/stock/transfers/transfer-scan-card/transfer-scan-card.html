@@ -1,0 +1,28 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      [title]="picking() ? 'Prendre les pièces' : 'Compter à l’arrivée'"
+    />
+    @if (picking()) {
+      <fold-listbox
+        label="Adresse où vous prenez les pièces"
+        placeholder="Choisir, ou scanner l’étiquette de l’étagère"
+        size="lg"
+        [options]="binOptions()"
+        [(value)]="binId"
+      />
+    } @else {
+      <p class="note" data-damaged-note>
+        Une pièce abîmée se compte aussi : elle est arrivée. Mettez-la de côté, puis transférez-la
+        vers une quarantaine pour qu’elle ne se vende pas.
+      </p>
+    }
+    <app-scan-field
+      [label]="label()"
+      [hint]="picking() ? 'L’adresse d’abord, puis chaque pièce.' : 'Une lecture par pièce.'"
+      [verdict]="desk.verdict()"
+      (scanned)="scan($event)"
+    />
+  </div>
+</fold-card>

@@ -65,4 +65,26 @@ describe('ScanQueueBanner', () => {
     const { root } = await render(httpError(0), new MemoryScanQueueStore());
     expect(root.querySelector('[data-not-durable]')).not.toBeNull();
   });
+
+  it('nomme la personne dont les lectures attendent, et ne les retire que sur un geste', async () => {
+    const store = new DurableDouble();
+    await store.add({
+      scanId: 'x1',
+      sessionId: 's',
+      userId: 'u2',
+      userName: 'Bob Martin',
+      code: 'B',
+      readAt: '2020-03-01T09:00:00.000Z',
+      context: {},
+    });
+    const { fixture, banner, root, server } = await render(httpError(0), store);
+    expect(root.textContent).toContain('aucune lecture en attente');
+    expect(root.querySelector('[data-left]')?.textContent).toContain(
+      '1 lecture de Bob Martin attend sa reconnexion sur ce poste.',
+    );
+    expect(server.batches).toEqual([]);
+    await banner.discard(session.others());
+    await settled(fixture);
+    expect(root.querySelector('[data-left]')).toBeNull();
+  });
 });

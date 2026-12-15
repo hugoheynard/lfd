@@ -37,6 +37,14 @@ export function activeBins(
   return (shelfOwner(location, all)?.bins ?? []).filter((bin) => bin.status === 'active');
 }
 
+/** Une adresse à choisir ou à scanner. */
+export type BinChoice = Pick<FolieShopStockBinView, 'id' | 'code'>;
+
+/** L'adresse que ce code désigne ; les codes d'adresse sont écrits en majuscules. */
+export function binByCode(bins: readonly BinChoice[], code: string): BinChoice | null {
+  return bins.find((bin) => bin.code === code.trim().toUpperCase()) ?? null;
+}
+
 /**
  * Ceux dont les pièces peuvent dormir sur les mêmes étagères que cet
  * emplacement : le propriétaire des adresses, et l'en-ligne qu'il héberge. La

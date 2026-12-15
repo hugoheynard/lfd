@@ -1,0 +1,64 @@
+<fold-panel-header
+  [title]="shipping() ? 'Expédier le transfert' : 'Annuler le transfert'"
+  [subtitle]="transfer().reference"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    @if (changed()) {
+      <fold-callout variant="warning" announce data-changed>
+        Le transfert a changé pendant votre relecture : un autre poste y travaille peut-être encore.
+        Relisez, puis confirmez à nouveau.
+      </fold-callout>
+    }
+    <fold-field-list>
+      <fold-field label="Trajet">{{ route() }}</fold-field>
+      <fold-field label="Pièces">{{ pieces() }}</fold-field>
+      <fold-field label="Arrivée prévue" placeholder="Pas donnée" [empty]="!expected()">{{
+        expected()
+      }}</fold-field>
+    </fold-field-list>
+    @if (transfer().lines.length > 0) {
+      <fold-data-table
+        caption="Articles du transfert"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="transfer().lines"
+        [rowKey]="rowKey"
+      />
+    }
+    @if (shipping()) {
+      <fold-callout variant="warning">
+        C’est définitif. Les pièces quittent le stock de {{ transfer().origin.name }} et sont en
+        route jusqu’à leur réception. Le carton doit être fermé.
+      </fold-callout>
+    } @else {
+      <fold-callout variant="warning">
+        C’est définitif. Les pièces réservées redeviennent disponibles.
+        @if (toPutBack(); as pieces) {
+          <strong data-put-back>Déjà pris : {{ pieces }}, à remettre à leur adresse.</strong>
+        }
+      </fold-callout>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    {{ shipping() ? 'Revenir au prélèvement' : 'Garder le transfert' }}
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="lg"
+    [intent]="shipping() ? 'primary' : 'danger'"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+    data-confirm
+  >
+    {{ shipping() ? 'Expédier définitivement' : 'Annuler définitivement' }}
+  </button>
+</fold-panel-footer>

@@ -1,0 +1,92 @@
+<fold-page-layout icon="swap" title="Transferts" separator>
+  <p description>Envoyer des pièces d’un emplacement à un autre, et compter ce qui arrive.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @if (canWrite()) {
+      @if (locationsFailed()) {
+        <fold-callout variant="alert" announce data-locations-error>
+          Les emplacements ne se chargent pas : impossible de créer un transfert.
+          <button actions foldButton size="sm" emphasis="outline" (click)="loadLocations()">
+            Réessayer
+          </button>
+        </fold-callout>
+      } @else {
+        <div>
+          <button
+            foldButton
+            size="lg"
+            icon="plus"
+            [loading]="locations() === null"
+            (click)="draft()"
+            data-draft
+          >
+            Nouveau transfert
+          </button>
+        </div>
+      }
+    }
+
+    <fold-tabs #bar="foldTabs" size="compact" [tabs]="tabs" [(activeKey)]="tab" />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des transferts…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les transferts">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (groups().length === 0) {
+            <fold-empty-state
+              [title]="tab() === 'open' ? 'Aucun transfert en cours' : 'Aucun transfert ici'"
+              [subtitle]="
+                tab() === 'open'
+                  ? 'Un transfert paraît ici de sa création à son arrivée.'
+                  : 'Les transferts terminés paraissent ici.'
+              "
+            >
+              <fold-icon empty-icon name="swap" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <div class="content">
+              @for (group of groups(); track group.status) {
+                <fold-card [attr.data-group]="group.status">
+                  <div class="content">
+                    <fold-element-title variant="title" [title]="group.title" />
+                    <fold-data-table
+                      narrowLayout="cards"
+                      zebra
+                      clickable
+                      [caption]="group.title"
+                      [columns]="columns"
+                      [rows]="group.rows"
+                      [rowKey]="rowKey"
+                      (rowClick)="open($event.id)"
+                    >
+                      <ng-template foldCell="reference" let-row>
+                        <span class="reference">
+                          {{ transferOf(row).reference }}
+                          @if (transferOf(row).late) {
+                            <fold-badge variant="warning" content="En retard" data-late />
+                          }
+                          @if (waitingOf(transferOf(row)); as label) {
+                            <fold-badge variant="warning" [content]="label" data-waiting />
+                          }
+                        </span>
+                      </ng-template>
+                    </fold-data-table>
+                  </div>
+                </fold-card>
+              }
+            </div>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

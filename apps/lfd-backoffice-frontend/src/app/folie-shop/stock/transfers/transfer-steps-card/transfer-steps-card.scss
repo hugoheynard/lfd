@@ -1,0 +1,22 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.lead {
+  margin: 0;
+}
+
+.blockers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+}
+
+.exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

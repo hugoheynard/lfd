@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { defer, switchMap } from 'rxjs';
 
 import { IndexedDbScanQueueStore } from './indexed-db-scan-queue.store';
 import { MemoryScanQueueStore } from './memory-scan-queue.store';
 import type { ScanQueueStore } from './scan-queue.store';
 import { ScanSession, type ScanSessionOptions } from './scan-session';
+import { SignedInPerson } from './signed-in-person';
 
 /**
  * **L'entrée du scan** pour tout écran de comptage (`plan-stock.md`, § 6) :
@@ -14,10 +16,18 @@ import { ScanSession, type ScanSessionOptions } from './scan-session';
  */
 @Injectable({ providedIn: 'root' })
 export class ScanSessions {
+  private readonly person = inject(SignedInPerson);
   private store: Promise<ScanQueueStore> | null = null;
 
+  /** Chaque envoi vérifie d'abord que le compte est encore celui de `options.user`. */
   async open(options: ScanSessionOptions): Promise<ScanSession> {
-    const session = new ScanSession(await this.queue(), options);
+    const session = new ScanSession(await this.queue(), {
+      ...options,
+      send: (readings) =>
+        defer(() => this.person.assertStill(options.user.id)).pipe(
+          switchMap(() => options.send(readings)),
+        ),
+    });
     void session.start();
     return session;
   }

@@ -2,7 +2,9 @@ import { computed, type Signal, signal } from '@angular/core';
 import { firstValueFrom, type Observable, timeout } from 'rxjs';
 
 import {
+  leftReadingsLabel,
   type QueuedReading,
+  readingsByPerson,
   readingsLabel,
   SCAN_BATCH_MAX,
   SCAN_CODE_MAX_LENGTH,
@@ -42,6 +44,10 @@ export type SendState =
  * n'en sort qu'une fois le lot accepté. Une réponse perdue renvoie les mêmes
  * identifiants : le serveur ne les compte qu'une fois.
  *
+ * Elle n'envoie que les lectures de **la personne connectée** : le serveur
+ * note qui compte d'après le compte qui envoie, et un inventaire s'approuve
+ * par quelqu'un d'autre.
+ *
  * À ouvrir par `ScanSessions`, et à fermer avec l'écran. La fermer ne perd
  * rien : la file reste, la prochaine ouverture l'envoie.
  */
@@ -57,8 +63,17 @@ export class ScanSession {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private closed = false;
 
-  /** Les lectures pas encore acceptées par le serveur, dans l'ordre. */
-  readonly waiting: Signal<readonly QueuedReading[]> = this.queue.asReadonly();
+  /** Les lectures de la personne connectée, pas encore acceptées par le serveur, dans l'ordre. */
+  readonly waiting: Signal<readonly QueuedReading[]> = computed(() =>
+    this.queue().filter((reading) => this.isMine(reading)),
+  );
+  /**
+   * Celles d'une autre personne, restées sur ce poste. Elles ne partent jamais
+   * d'ici : le serveur les croirait lues par la personne connectée.
+   */
+  readonly others: Signal<readonly QueuedReading[]> = computed(() =>
+    this.queue().filter((reading) => !this.isMine(reading)),
+  );
   readonly state: Signal<SendState> = this.sendState.asReadonly();
   readonly durable: boolean;
 
@@ -70,10 +85,12 @@ export class ScanSession {
     if (!this.loaded()) {
       return 'Les lectures gardées sur ce poste se relisent.';
     }
-    const count = this.queue().length;
-    return count === 0
-      ? null
-      : `${readingsLabel(count)} de ce poste ${count > 1 ? 'attendent' : 'attend'} encore d’être ${count > 1 ? 'envoyées' : 'envoyée'}.`;
+    const count = this.waiting().length;
+    if (count > 0) {
+      return `${readingsLabel(count)} de ce poste ${count > 1 ? 'attendent' : 'attend'} encore d’être ${count > 1 ? 'envoyées' : 'envoyée'}.`;
+    }
+    const left = readingsByPerson(this.others());
+    return left.length === 0 ? null : left.map(leftReadingsLabel).join(' ');
   });
 
   constructor(
@@ -191,7 +208,7 @@ export class ScanSession {
   /** La file se relit sous le verrou : l'autre onglet a pu l'envoyer entre-temps. */
   private async sendAll(): Promise<void> {
     while (!this.closed) {
-      const waiting = await this.readQueue();
+      const waiting = (await this.readQueue()).filter((reading) => this.isMine(reading));
       if (waiting.length === 0) {
         this.sendState.set({ kind: 'idle' });
         return;
@@ -228,7 +245,7 @@ export class ScanSession {
     if (news === 'sent') {
       this.options.sent([]);
     }
-    if (this.queue().length === 0 && !this.running) {
+    if (this.waiting().length === 0 && !this.running) {
       this.cancelRetry();
       this.sendState.set({ kind: 'idle' });
     } else if (news === 'added' && this.mayInsist()) {
@@ -255,6 +272,10 @@ export class ScanSession {
       this.loaded.set(true);
     }
     return waiting;
+  }
+
+  private isMine({ userId }: QueuedReading): boolean {
+    return userId === this.options.user.id;
   }
 
   private sayUnreadable(): void {

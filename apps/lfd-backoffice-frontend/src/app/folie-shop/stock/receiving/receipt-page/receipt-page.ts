@@ -97,9 +97,11 @@ export class ReceiptPage {
     );
   });
   /** Réception validée et file vide : le bandeau n'a plus rien à dire. */
-  protected readonly queue = computed(() =>
-    this.counting() || this.desk.waiting().length > 0 ? this.desk.session() : null,
-  );
+  protected readonly queue = computed(() => {
+    const session = this.desk.session();
+    const kept = this.desk.waiting().length + (session?.others().length ?? 0);
+    return this.counting() || kept > 0 ? session : null;
+  });
 
   constructor() {
     void this.loadLocations();

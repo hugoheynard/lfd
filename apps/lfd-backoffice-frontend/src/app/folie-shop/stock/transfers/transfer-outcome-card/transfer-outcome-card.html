@@ -1,0 +1,13 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Ce qui est arrivé" [subtitle]="subtitle()" />
+    <fold-data-table
+      caption="Articles réceptionnés"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="transfer().lines"
+      [rowKey]="rowKey"
+    />
+  </div>
+</fold-card>

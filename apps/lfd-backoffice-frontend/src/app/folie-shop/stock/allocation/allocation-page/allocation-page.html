@@ -1,0 +1,93 @@
+<fold-page-layout icon="store" title="Stock du web" separator>
+  <p description>Choisir combien de pièces d’un entrepôt se vendent en ligne.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @switch (locationsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des emplacements…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les emplacements">
+          <button foldButton (click)="loadLocations()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (chosen(); as current) {
+          <fold-listbox
+            label="Entrepôt"
+            size="lg"
+            [options]="options()"
+            [value]="current.online.id"
+            (selectionChange)="choose($event)"
+          />
+          @switch (stockState()) {
+            @case ('loading') {
+              <fold-loading message="Chargement du stock…" />
+            }
+            @case ('error') {
+              <fold-empty-state tone="alert" title="Impossible de charger le stock">
+                <button foldButton (click)="loadStock()">Réessayer</button>
+              </fold-empty-state>
+            }
+            @default {
+              @if (sides().length === 0) {
+                <fold-empty-state
+                  title="Aucune pièce, ni à l’entrepôt ni au web"
+                  subtitle="Recevez un conteneur ou un transfert d’abord."
+                >
+                  <fold-icon empty-icon name="package" [size]="28" />
+                </fold-empty-state>
+              } @else {
+                @if (canWrite()) {
+                  <app-allocation-request-card
+                    [sides]="sides()"
+                    [busy]="proposing()"
+                    [(direction)]="direction"
+                    [(lines)]="lines"
+                    (asked)="propose()"
+                  />
+                  @if (proposal(); as proposed) {
+                    <app-allocation-proposal-card
+                      [proposal]="proposed"
+                      [source]="source()"
+                      [direction]="direction()"
+                      [busy]="gestures.busy()"
+                      (confirmed)="confirm($event)"
+                    />
+                  }
+                }
+                <fold-card>
+                  <div class="content">
+                    <fold-element-title
+                      variant="title"
+                      title="Aujourd’hui"
+                      subtitle="Disponible : le physique moins ce qui est déjà promis."
+                    />
+                    <fold-data-table
+                      caption="Disponible à l’entrepôt et au web"
+                      narrowLayout="cards"
+                      zebra
+                      [columns]="columns"
+                      [rows]="sides()"
+                      [rowKey]="rowKey"
+                    />
+                  </div>
+                </fold-card>
+              }
+            }
+          }
+        } @else {
+          <fold-empty-state
+            title="Aucune boutique en ligne"
+            subtitle="Ouvrez-en une, hébergée par un entrepôt, dans les emplacements."
+          >
+            <fold-icon empty-icon name="store" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+          </fold-empty-state>
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

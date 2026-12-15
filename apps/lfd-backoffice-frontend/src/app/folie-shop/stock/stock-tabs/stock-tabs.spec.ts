@@ -1,19 +1,50 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it } from 'vitest';
 
 import { StockTabs } from './stock-tabs';
 
+async function at(url: string) {
+  TestBed.configureTestingModule({
+    providers: [provideRouter([{ path: '**', component: StockTabs }])],
+  });
+  const harness = await RouterTestingHarness.create(url);
+  await harness.fixture.whenStable();
+  const root = harness.routeNativeElement;
+  const links = [...(root?.querySelectorAll('a') ?? [])];
+  return { harness, root, links };
+}
+
 describe('StockTabs', () => {
-  it('mène à quatre vues dont aucune adresse n’est préfixe d’une autre', async () => {
-    TestBed.configureTestingModule({ imports: [StockTabs], providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(StockTabs);
-    await fixture.whenStable();
-    const root = fixture.nativeElement as HTMLElement;
-    const links = [...root.querySelectorAll('a')].map((link) => link.getAttribute('href') ?? '');
-    expect(links).toHaveLength(4);
-    for (const link of links) {
-      expect(links.filter((other) => other.startsWith(link))).toEqual([link]);
+  it('ouvre le groupe de la page, et n’allume qu’une vue', async () => {
+    const { root, links } = await at('/folie-shop/stock/transferts');
+    expect(root?.querySelector('button[aria-current]')?.textContent).toContain('Mouvements');
+    expect(links.map((link) => link.textContent.trim())).toEqual([
+      'Réceptions',
+      'Transferts',
+      'Web',
+      'Rangement',
+    ]);
+    expect(links.filter((link) => link.getAttribute('aria-current') === 'page')).toHaveLength(1);
+  });
+
+  it('choisir un groupe ouvre sa première vue', async () => {
+    const { harness, root } = await at('/folie-shop/stock/rangement');
+    root?.querySelector<HTMLButtonElement>('button:not([aria-current])')?.click();
+    await harness.fixture.whenStable();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/folie-shop/stock/articles');
+  });
+
+  it('aucune adresse n’est préfixe d’une autre', async () => {
+    const stock = await at('/folie-shop/stock/articles');
+    TestBed.resetTestingModule();
+    const moves = await at('/folie-shop/stock/web');
+    const hrefs = [...stock.links, ...moves.links].map((link) => link.getAttribute('href') ?? '');
+    expect(hrefs).toHaveLength(7);
+    for (const href of hrefs) {
+      expect(hrefs.filter((other) => other.startsWith(href))).toEqual([href]);
     }
   });
 });

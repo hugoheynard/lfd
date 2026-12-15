@@ -15,11 +15,14 @@ import { ScanSession } from './scan-session';
 const FIRST_RETRY_MS = 2_000;
 const opened: ScanSession[] = [];
 
-function tab(store: ScanQueueStore, server: ServerDouble, sessionId = 'receipt:r1') {
+const ANA = { id: 'u1', name: 'Ana Petit' };
+const BOB = { id: 'u2', name: 'Bob Martin' };
+
+function tab(store: ScanQueueStore, server: ServerDouble, sessionId = 'receipt:r1', user = ANA) {
   const sent = vi.fn();
   const session = new ScanSession(store, {
     sessionId,
-    user: { id: 'u1', name: 'Ana Petit' },
+    user,
     send: server.send,
     sent,
   });
@@ -367,5 +370,51 @@ describe('ScanSession', () => {
     await session.start();
     expect(session.state().kind).toBe('unreadable');
     expect(session.holdsBack()).toContain('rechargez la page');
+  });
+
+  // Régression : les lectures d'Ana partaient sous le compte de Bob, connecté après elle.
+  it('n’envoie que les lectures de la personne connectée, et garde celles des autres', async () => {
+    const store = new DurableDouble();
+    const offline = new ServerDouble();
+    offline.next.push({ refuse: httpError(0) });
+    const ana = tab(store, offline).session;
+    await ana.start();
+    await scanAll(ana, ['A1', 'A2']);
+    await quiet();
+    ana.close();
+    const server = new ServerDouble();
+    const bob = tab(store, server, 'receipt:r1', BOB).session;
+    await bob.start();
+    await bob.record('B1', {});
+    await quiet();
+    expect(server.counted).toEqual(['B1']);
+    expect(bob.waiting()).toEqual([]);
+    expect(bob.others().map((reading) => reading.code)).toEqual(['A1', 'A2']);
+    expect(bob.state().kind).toBe('idle');
+    expect(bob.holdsBack()).toBe('2 lectures d’Ana Petit attendent sa reconnexion sur ce poste.');
+    bob.close();
+    const back = tab(store, server).session;
+    await back.start();
+    expect(server.counted).toEqual(['B1', 'A1', 'A2']);
+    expect(back.holdsBack()).toBeNull();
+  });
+
+  it('les lectures d’une autre personne ne sortent que par un retrait voulu', async () => {
+    const store = new DurableDouble();
+    const offline = new ServerDouble();
+    offline.next.push({ refuse: httpError(0) });
+    const ana = tab(store, offline).session;
+    await ana.start();
+    await ana.record('A', {});
+    ana.close();
+    const server = new ServerDouble();
+    const bob = tab(store, server, 'receipt:r1', BOB).session;
+    await bob.start();
+    await bob.retry();
+    expect(bob.others()).toHaveLength(1);
+    await bob.discard(bob.others());
+    expect(bob.others()).toEqual([]);
+    expect(bob.holdsBack()).toBeNull();
+    expect(server.counted).toEqual([]);
   });
 });
