@@ -12,8 +12,15 @@
  * On se TAIT plutôt que d'inventer (rend `null`) quand la différence brut −
  * net ne serait pas celle de la promotion : un plancher qui a relevé le prix,
  * un prix ramené à zéro ou une trace d'avant la consignation (`null`), un
- * étage qui agit APRÈS la promotion (un geste), une trace dont le dernier
- * prix n'est pas celui de la ligne.
+ * étage de règles qui agit APRÈS la promotion (une règle `geste`), une trace
+ * dont le dernier prix n'est pas celui de la ligne.
+ *
+ * Un geste commercial ponctuel agit lui aussi après la promotion, mais il
+ * est figé avec le prix qui y entrait (`gestureChainUnitMillicents`) : c'est
+ * à ce prix, et non au net, que se compare la dernière étape. La remise rendue
+ * garde son brut d'avant la promotion ; l'écart brut − net couvre alors la
+ * promotion ET le geste, que l'appelant nomme
+ * (`documentation/comptabilite/facturation/plan-geste-commercial.md`, § 5).
  */
 
 /** Une étape de prix telle que la trace la fige — sans ses champs d'écran. */
@@ -30,6 +37,12 @@ export interface FrozenLinePricingTrace {
   readonly floored: boolean;
   /** `null` = trace d'avant le 2026-09-09 : on ne sait pas, donc on se tait. */
   readonly clampedToZero: boolean | null;
+  /**
+   * Le prix de la chaîne AVANT un geste commercial ponctuel, en millicentimes ;
+   * absent ou `null` : la ligne n'a pas de geste, la dernière étape se compare
+   * au net.
+   */
+  readonly gestureChainUnitMillicents?: number | null;
 }
 
 /** La remise d'une ligne : le prix avant la promotion, et ses noms (libellés client figés). */
@@ -59,11 +72,12 @@ export function promotionPriceDiscountOf(
   }
   const promotions = steps.slice(first);
   const last = promotions.at(-1);
-  if (last === undefined || last.resultMillicents !== netUnitPriceMillicents) {
+  const promotionNet = trace.gestureChainUnitMillicents ?? netUnitPriceMillicents;
+  if (last === undefined || last.resultMillicents !== promotionNet) {
     return null;
   }
   const gross = first === 0 ? trace.basePriceMillicents : (steps[first - 1]?.resultMillicents ?? 0);
-  if (gross <= netUnitPriceMillicents) {
+  if (gross <= promotionNet) {
     return null;
   }
   return { grossUnitPriceMillicents: gross, labels: [...new Set(promotions.map((s) => s.label))] };

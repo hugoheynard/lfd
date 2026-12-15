@@ -1,0 +1,107 @@
+<div class="drg-head">
+  <span class="drg-title">Geste commercial</span>
+  @if (amount(); as amount) {
+    <span class="drg-amount" data-review-gesture-amount>{{ amount }}</span>
+  }
+</div>
+
+<div class="drg-grid">
+  <span class="drg-label">{{ quantityLabel() }}</span>
+  <fold-number-input
+    integer
+    size="sm"
+    spinner="plusminus"
+    controls="outside"
+    align="center"
+    [ariaLabel]="quantityLabel()"
+    [min]="1"
+    [disabled]="disabled()"
+    [value]="gesture().quantity"
+    (valueChange)="setQuantity($event)"
+    data-review-gesture-quantity
+  />
+</div>
+
+<p class="drg-question" [id]="modeQuestionId">Comment ?</p>
+<fold-choice-group
+  [labelledBy]="modeQuestionId"
+  [columns]="3"
+  [disabled]="disabled()"
+  [value]="gesture().mode"
+  (valueChange)="setMode($event)"
+  data-review-gesture-mode
+>
+  <fold-choice-card value="offered" title="Offert" description="le client ne les paie pas" />
+  <fold-choice-card
+    value="percent"
+    title="Pourcentage"
+    description="une baisse du prix de la commande"
+  />
+  <fold-choice-card value="unit_price" title="Prix par article" description="un prix HT fixé" />
+</fold-choice-group>
+
+@switch (gesture().mode) {
+  @case ('percent') {
+    <fold-number-input
+      size="sm"
+      label="Baisse (%)"
+      [decimals]="2"
+      [min]="0.01"
+      [max]="100"
+      [disabled]="disabled()"
+      [value]="percent()"
+      (valueChange)="setPercent($event)"
+      data-review-gesture-percent
+    />
+  }
+  @case ('unit_price') {
+    <fold-number-input
+      size="sm"
+      label="Prix par article (€ HT)"
+      [decimals]="2"
+      [min]="0"
+      [disabled]="disabled()"
+      [value]="euros()"
+      (valueChange)="setEuros($event)"
+      data-review-gesture-price-input
+    />
+  }
+}
+
+@if (priceSentence(); as sentence) {
+  <p class="drg-price" data-review-gesture-price>{{ sentence }}</p>
+}
+
+<div class="drg-reason">
+  <fold-listbox
+    size="sm"
+    label="Motif du geste"
+    placeholder="Choisir un motif"
+    [options]="reasonOptions"
+    [value]="gesture().reasonCode"
+    [disabled]="disabled()"
+    (selectionChange)="setReason($event)"
+    data-review-gesture-reason
+  />
+  @if (gesture().reasonCode === 'other') {
+    <fold-input
+      size="sm"
+      label="Précision du motif"
+      placeholder="Ex. emballage écrasé"
+      [disabled]="disabled()"
+      [value]="gesture().reasonNote"
+      (valueChange)="setReasonNote($event)"
+      data-review-gesture-reason-note
+    />
+  }
+</div>
+
+@if (refusal(); as message) {
+  <fold-callout variant="alert" data-review-gesture-refused>{{ message }}</fold-callout>
+}
+
+<div>
+  <fold-link tone="muted" [disabled]="disabled()" data-review-gesture-close (clicked)="close()">
+    Retirer le geste
+  </fold-link>
+</div>

@@ -87,3 +87,32 @@ describe("le taux et la phrase", () => {
     ).toBe("Remise 12 % : Printemps");
   });
 });
+
+describe("promotionPriceDiscountOf — une ligne à geste commercial", () => {
+  it("compare la dernière étape promotion au prix d'avant le geste, et garde le brut d'avant la promotion", () => {
+    const withGesture = trace({ gestureChainUnitMillicents: 81_840 });
+
+    expect(promotionPriceDiscountOf(withGesture, 40_920)).toEqual({
+      grossUnitPriceMillicents: 93_000,
+      labels: ["Printemps"],
+    });
+  });
+
+  it("un geste « offert » garde la promotion (net à zéro)", () => {
+    expect(
+      promotionPriceDiscountOf(trace({ gestureChainUnitMillicents: 81_840 }), 0)?.labels,
+    ).toEqual(["Printemps"]);
+  });
+
+  it("se tait quand le prix d'avant le geste n'est pas celui de la dernière promotion", () => {
+    expect(promotionPriceDiscountOf(trace({ gestureChainUnitMillicents: 80_000 }), 40_000)).toBe(
+      null,
+    );
+  });
+
+  it("sans geste (`null`), compare toujours au net", () => {
+    expect(promotionPriceDiscountOf(trace({ gestureChainUnitMillicents: null }), 40_920)).toBe(
+      null,
+    );
+  });
+});

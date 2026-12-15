@@ -6,7 +6,7 @@
 
 .dre-line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px 132px 96px 40px;
+  grid-template-columns: minmax(0, 1fr) 84px 132px 96px 80px;
   gap: var(--fold-space-lg);
   align-items: center;
   padding-block: var(--fold-space-sm);
@@ -51,7 +51,7 @@
 
 @media (max-width: 620px) {
   .dre-line {
-    grid-template-columns: minmax(0, 1fr) 116px 76px 36px;
+    grid-template-columns: minmax(0, 1fr) 116px 76px 72px;
     gap: var(--fold-space-sm);
   }
 

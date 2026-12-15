@@ -1,6 +1,9 @@
 import type {
+  DeliveredReviewGesturePayload,
   DeliveredReviewLineReasonPayload,
   DeliveredReviewReasonCode,
+  GestureReasonCode,
+  OneOffGestureMode,
   OrderSaleUnit,
   PreviewDeliveredReviewPayload,
   SubstitutionPricing,
@@ -45,6 +48,22 @@ export interface ReplacementInput {
 }
 
 /**
+ * Le geste commercial déplié sous une ligne (`plan-geste-commercial.md`,
+ * § 4) : N articles partis, offerts, réduits d'un pourcentage ou à un prix
+ * par article. `value` est dans l'unité du contrat — points de base d'un
+ * pourcentage, millicentimes d'un prix —, `null` tant qu'elle n'est pas
+ * tapée et toujours pour « offert ». Aucun prix n'est calculé ici : le
+ * serveur borne N et refuse un geste sous la limite, avec le maximum.
+ */
+export interface GestureInput {
+  readonly quantity: number | null;
+  readonly mode: OneOffGestureMode;
+  readonly value: number | null;
+  readonly reasonCode: GestureReasonCode | null;
+  readonly reasonNote: string;
+}
+
+/**
  * Une ligne du bon. `delivered` est ce qui est vraiment parti de l'article
  * commandé (la colonne « Parti »), de 0 au commandé — le seul chiffre de
  * l'original, remplacement ouvert ou non. Les manquants qu'un remplacement
@@ -56,6 +75,8 @@ export interface ReviewRowInput {
   /** Le motif propre de la ligne, vaut pour son livré ET son remplacement. */
   readonly reason: OwnReasonInput | null;
   readonly replacement: ReplacementInput | null;
+  /** Le geste commercial de la ligne ; absent : aucun. */
+  readonly gesture?: GestureInput;
 }
 
 /** Un article parti en plus, sans ligne d'origine. */
@@ -132,6 +153,55 @@ export function openReplacement(
   };
 }
 
+/** « Geste commercial » : le bloc se déplie sur un article offert, sans motif choisi. */
+export function openGesture(row: ReviewRowInput): ReviewRowInput {
+  return {
+    ...row,
+    gesture: { quantity: 1, mode: 'offered', value: null, reasonCode: null, reasonNote: '' },
+  };
+}
+
+/**
+ * « Offrir l'article laissé » : un geste « offert » sur la ligne, pour les
+ * articles laissés au client — ceux que la revue envoie comme remplacés
+ * (`reviewInputOf`), c'est-à-dire le parti. Le motif reste à choisir.
+ */
+export function offerKept(row: ReviewRowInput): ReviewRowInput {
+  return {
+    ...row,
+    gesture: {
+      quantity: row.delivered,
+      mode: 'offered',
+      value: null,
+      reasonCode: row.gesture?.reasonCode ?? null,
+      reasonNote: row.gesture?.reasonNote ?? '',
+    },
+  };
+}
+
+/** « Retirer le geste » : le bloc se referme, le geste disparaît. */
+export function closeGesture(row: ReviewRowInput): ReviewRowInput {
+  const { gesture: _gesture, ...rest } = row;
+  return rest;
+}
+
+/** Le nombre d'articles du geste : 1 au moins ; le maximum est celui du serveur. */
+export function setGestureQuantity(row: ReviewRowInput, quantity: number | null): ReviewRowInput {
+  if (row.gesture === undefined) {
+    return row;
+  }
+  const next = quantity === null ? null : Math.max(quantity, 1);
+  return { ...row, gesture: { ...row.gesture, quantity: next } };
+}
+
+/** Une autre forme : la valeur tapée pour l'ancienne ne vaut pas pour la nouvelle. */
+export function setGestureMode(row: ReviewRowInput, mode: OneOffGestureMode): ReviewRowInput {
+  if (row.gesture === undefined || row.gesture.mode === mode) {
+    return row;
+  }
+  return { ...row, gesture: { ...row.gesture, mode, value: null } };
+}
+
 /** « Ce n'était pas un remplacement » : le bloc se referme, le remplacement disparaît. */
 export function closeReplacement(row: ReviewRowInput): ReviewRowInput {
   return { ...row, replacement: null };
@@ -178,7 +248,50 @@ export function isTakenBack(row: ReviewRowInput): boolean {
 
 /** La ligne est modifiée : un autre parti que le bon, ou un remplacement. */
 export function isAltered(row: ReviewRowInput, article: HandedOverArticle): boolean {
-  return row.delivered !== article.handedOver || row.replacement !== null;
+  return (
+    row.delivered !== article.handedOver || row.replacement !== null || row.gesture !== undefined
+  );
+}
+
+const OTHER_GESTURE: GestureReasonCode = 'other';
+
+/** Le motif du geste est complet : choisi, et précisé quand c'est « Autre ». */
+function gestureReasonComplete(gesture: GestureInput): boolean {
+  return (
+    gesture.reasonCode !== null &&
+    (gesture.reasonCode !== OTHER_GESTURE || gesture.reasonNote.trim() !== '')
+  );
+}
+
+/** Un geste qui ne s'envoie pas encore : sans nombre, sans valeur, ou sans motif. */
+function gestureIncomplete(gesture: GestureInput | undefined): boolean {
+  if (gesture === undefined) {
+    return false;
+  }
+  return (
+    gesture.quantity === null ||
+    gesture.quantity < 1 ||
+    gesture.reasonCode === null ||
+    (gesture.mode !== 'offered' && gesture.value === null)
+  );
+}
+
+/** Le geste tel que le contrat le lit ; `null` tant qu'il est incomplet. */
+function gesturePayloadOf(
+  sku: string,
+  gesture: GestureInput,
+): DeliveredReviewGesturePayload | null {
+  if (gestureIncomplete(gesture) || gesture.quantity === null || gesture.reasonCode === null) {
+    return null;
+  }
+  return {
+    sku,
+    quantity: gesture.quantity,
+    mode: gesture.mode,
+    value: gesture.mode === 'offered' ? null : gesture.value,
+    reasonCode: gesture.reasonCode,
+    reasonNote: gesture.reasonNote.trim(),
+  };
 }
 
 /** Un motif complet : son code, et le texte quand « Autre » le demande. */
@@ -196,7 +309,9 @@ export function reasonsComplete(state: ReviewInputState): boolean {
     reason === null || reasonComplete(reason.code, reason.text);
   return (
     reasonComplete(state.reasonCode, state.reason) &&
-    state.rows.every((row) => own(row.reason)) &&
+    state.rows.every(
+      (row) => own(row.reason) && (row.gesture === undefined || gestureReasonComplete(row.gesture)),
+    ) &&
     state.extras.every((extra) => own(extra.reason))
   );
 }
@@ -204,6 +319,9 @@ export function reasonsComplete(state: ReviewInputState): boolean {
 /** Une ligne dont la saisie ne s'envoie pas encore : un parti vidé, un remplacement incomplet. */
 function rowIncomplete(row: ReviewRowInput, article: HandedOverArticle | undefined): boolean {
   if (article === undefined || row.delivered === null || row.delivered > article.ordered) {
+    return true;
+  }
+  if (gestureIncomplete(row.gesture)) {
     return true;
   }
   const replacement = row.replacement;
@@ -231,6 +349,7 @@ export function reviewInputOf(
 ): PreviewDeliveredReviewPayload | null {
   const corrections: PreviewDeliveredReviewPayload['corrections'][number][] = [];
   const replacements: PreviewDeliveredReviewPayload['replacements'][number][] = [];
+  const gestures: DeliveredReviewGesturePayload[] = [];
   if (!locked) {
     for (const row of state.rows) {
       const article = articles.find((candidate) => candidate.sku === row.sku);
@@ -257,6 +376,10 @@ export function reviewInputOf(
           reason,
         });
       }
+      const gesture = row.gesture === undefined ? null : gesturePayloadOf(row.sku, row.gesture);
+      if (gesture !== null) {
+        gestures.push(gesture);
+      }
     }
   }
   const extras: PreviewDeliveredReviewPayload['extras'][number][] = [];
@@ -271,10 +394,17 @@ export function reviewInputOf(
       reason: reasonPayloadOf(extra.reason),
     });
   }
-  if (corrections.length + replacements.length + extras.length === 0) {
+  if (corrections.length + replacements.length + extras.length + gestures.length === 0) {
     return null;
   }
-  return { corrections, replacements, extras, replacementPricing: globalPricingOf(state.rows) };
+  return {
+    corrections,
+    replacements,
+    extras,
+    // Sans geste, le champ manque : l'envoi reste celui d'avant le geste commercial.
+    ...(gestures.length === 0 ? {} : { gestures }),
+    replacementPricing: globalPricingOf(state.rows),
+  };
 }
 
 /**
@@ -301,6 +431,15 @@ export function previewKeyOf(input: PreviewDeliveredReviewPayload | null): strin
     corrections: input.corrections.map(({ sku, delivered }) => ({ sku, delivered })),
     replacements: input.replacements.map(({ reason: _reason, ...rest }) => rest),
     extras: input.extras.map(({ reason: _reason, ...rest }) => rest),
+    // Le motif du geste compte : le serveur refuse « Autre » sans texte, et doit le relire précisé.
+    ...(input.gestures === undefined
+      ? {}
+      : {
+          gestures: input.gestures.map(({ reasonNote, ...rest }) => ({
+            ...rest,
+            noted: reasonNote !== '',
+          })),
+        }),
     replacementPricing: input.replacementPricing,
   });
 }

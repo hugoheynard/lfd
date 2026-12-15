@@ -15,6 +15,7 @@ function row(overrides: Partial<Parameters<typeof priceDiscountOfOrderLine>[0]> 
     pricingSteps: [STEP],
     pricingFloored: false,
     pricingClampedToZero: false,
+    pricingGesture: null,
     ...overrides,
   };
 }
@@ -48,6 +49,46 @@ describe("priceDiscountOfNoteLine", () => {
     const other = row({ pricingSteps: [{ ...STEP, label: "Autre" }] });
     expect(
       priceDiscountOfNoteLine([row(), other], { sku: "CROI", unitPriceMillicents: 81_840 }),
+    ).toBeUndefined();
+  });
+});
+
+describe("priceDiscountOfOrderLine — une ligne à geste commercial", () => {
+  const HALF = {
+    mode: "percent",
+    value: 5_000,
+    chainUnitMillicents: 81_840,
+    reasonCode: "damaged_goods",
+  };
+
+  it("garde la promotion, brut d'avant elle, et nomme le geste après elle", () => {
+    expect(
+      priceDiscountOfOrderLine(row({ unitPriceMillicents: 40_920, pricingGesture: HALF })),
+    ).toEqual({
+      grossUnitPriceMillicents: 93_000,
+      labels: ["Printemps -12 %", "Geste commercial -50 %"],
+    });
+  });
+
+  it("sans promotion, le brut est le prix d'avant le geste", () => {
+    const offered = { mode: "offered", chainUnitMillicents: 93_000, reasonCode: "goodwill" };
+    expect(
+      priceDiscountOfOrderLine(
+        row({ unitPriceMillicents: 0, pricingSteps: [], pricingGesture: offered }),
+      ),
+    ).toEqual({ grossUnitPriceMillicents: 93_000, labels: ["Geste commercial offert"] });
+  });
+
+  it("ne dit jamais le motif interne", () => {
+    const labels = priceDiscountOfOrderLine(
+      row({ unitPriceMillicents: 40_920, pricingGesture: HALF }),
+    )?.labels;
+    expect(labels?.join(" ")).not.toContain("damaged");
+  });
+
+  it("se tait sur un geste illisible", () => {
+    expect(
+      priceDiscountOfOrderLine(row({ unitPriceMillicents: 40_920, pricingGesture: { mode: "?" } })),
     ).toBeUndefined();
   });
 });

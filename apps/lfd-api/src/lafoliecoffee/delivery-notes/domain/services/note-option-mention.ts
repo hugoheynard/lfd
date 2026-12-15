@@ -1,4 +1,4 @@
-import type { CarrierNoteLine } from "@lfd/backoffice-contracts";
+import type { CarrierNoteLine, ClientNoteLine } from "@lfd/backoffice-contracts";
 
 /**
  * **La mention des options d'une ligne de bon** — « Tranchage : 2 × tranché »
@@ -19,6 +19,16 @@ export function noteOptionMentionOf(line: CarrierNoteLine): string {
   return [...groups]
     .map(([groupName, choices]) => `${groupName} : ${choices.join(", ")}`)
     .join(" · ");
+}
+
+/**
+ * Tout ce qui s'imprime sous le nom d'une ligne : ses options, puis ce que le
+ * papier dit de son prix (une ligne à geste commercial,
+ * `plan-geste-commercial.md`, § 5). `""` : rien.
+ */
+export function noteLineMentionOf(line: CarrierNoteLine | ClientNoteLine): string {
+  const priceMentions = "priceMentions" in line ? (line.priceMentions ?? []) : [];
+  return [noteOptionMentionOf(line), ...priceMentions].filter((part) => part !== "").join(" · ");
 }
 
 /** La hauteur ajoutée sous le nom d'une ligne qui porte une mention, en millimètres. */

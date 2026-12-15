@@ -1,4 +1,5 @@
 import type {
+  DeliveredReviewDraftGesturePayload,
   DeliveredReviewDraftPayload,
   DeliveredReviewDraftReasonPayload,
   DeliveredReviewTakenOverPayload,
@@ -9,6 +10,7 @@ import {
   DEFAULT_PRICING,
   globalPricingOf,
   type ExtraInput,
+  type GestureInput,
   type OwnReasonInput,
   type ReviewInputState,
   type ReviewRowInput,
@@ -38,6 +40,33 @@ function ownReasonOfDraft(
   return reason === undefined ? null : { code: reason.code ?? null, text: reason.text ?? '' };
 }
 
+function draftGestureOf(sku: string, gesture: GestureInput): DeliveredReviewDraftGesturePayload {
+  return {
+    sku,
+    ...(gesture.quantity === null || gesture.quantity < 1 ? {} : { quantity: gesture.quantity }),
+    mode: gesture.mode,
+    ...(gesture.value === null || gesture.mode === 'offered' ? {} : { value: gesture.value }),
+    ...(gesture.reasonCode === null ? {} : { reasonCode: gesture.reasonCode }),
+    ...(gesture.reasonNote === '' ? {} : { reasonNote: gesture.reasonNote }),
+  };
+}
+
+function gestureOfDraft(
+  draft: DeliveredReviewDraftGesturePayload | undefined,
+): GestureInput | null {
+  if (draft === undefined) {
+    return null;
+  }
+  const mode = draft.mode ?? 'offered';
+  return {
+    quantity: draft.quantity ?? null,
+    mode,
+    value: mode === 'offered' ? null : (draft.value ?? null),
+    reasonCode: draft.reasonCode ?? null,
+    reasonNote: draft.reasonNote ?? '',
+  };
+}
+
 /**
  * Ce que le brouillon range : les seuls écarts au bon remis, chaque champ
  * pouvant manquer, et les anciens brouillons dont la saisie est partie.
@@ -49,7 +78,11 @@ export function draftPayloadOf(
 ): DeliveredReviewDraftPayload {
   const corrections: NonNullable<DeliveredReviewDraftPayload['corrections']>[number][] = [];
   const replacements: NonNullable<DeliveredReviewDraftPayload['replacements']>[number][] = [];
+  const gestures: DeliveredReviewDraftGesturePayload[] = [];
   for (const row of state.rows) {
+    if (row.gesture !== undefined) {
+      gestures.push(draftGestureOf(row.sku, row.gesture));
+    }
     const article = articles.find((candidate) => candidate.sku === row.sku);
     const corrected = row.delivered;
     const reason = draftReasonOf(row.reason);
@@ -94,6 +127,7 @@ export function draftPayloadOf(
     ...(corrections.length === 0 ? {} : { corrections }),
     ...(replacements.length === 0 ? {} : { replacements }),
     ...(extras.length === 0 ? {} : { extras }),
+    ...(gestures.length === 0 ? {} : { gestures }),
     ...(pricing === null ? {} : { replacementPricing: pricing }),
     ...(state.reasonCode === null ? {} : { reasonCode: state.reasonCode }),
     ...(state.reason === '' ? {} : { reason: state.reason }),
@@ -124,6 +158,7 @@ export function inputOfDraft(
   for (const sku of [
     ...(payload.corrections ?? []).map((line) => line.sku),
     ...(payload.replacements ?? []).map((line) => line.replacedSku),
+    ...(payload.gestures ?? []).map((line) => line.sku),
   ]) {
     if (sku !== undefined && !known.has(sku)) {
       dropped.add(sku);
@@ -132,7 +167,9 @@ export function inputOfDraft(
   const rows = articles.map((article): ReviewRowInput => {
     const correction = payload.corrections?.find((line) => line.sku === article.sku);
     const replacement = payload.replacements?.find((line) => line.replacedSku === article.sku);
+    const gesture = gestureOfDraft(payload.gestures?.find((line) => line.sku === article.sku));
     return {
+      ...(gesture === null ? {} : { gesture }),
       sku: article.sku,
       delivered: correction?.delivered ?? article.handedOver,
       // Un seul motif propre par ligne : celui du livré, sinon celui du remplacement.

@@ -13,6 +13,7 @@ import {
   supplementPhrase,
   substitutionPhrase,
 } from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
+import { gesturePhrase } from "../../../orders/supplement/domain/services/gesture-wording.js";
 import type {
   FrozenInvoiceLine,
   FrozenInvoiceOrder,
@@ -71,7 +72,9 @@ import {
  * promotion (`plan-prix-du-remplacement.md`, § 2.3 bis) : ses lignes ne se
  * fondent dans aucune autre, et se rangent ensemble après les autres, pour
  * que la remise de plafond qui les ramène au prix commandé s'imprime sous
- * ELLES. Aucun montant ne change : seule la découpe en lignes.
+ * ELLES. Aucun montant ne change : seule la découpe en lignes. Un complément
+ * « article en plus » ou de geste commercial suit la même règle : la clé porte
+ * le numéro du complément, et la phrase qui le nomme s'imprime sous ses lignes.
  */
 
 /**
@@ -171,11 +174,17 @@ function assertOneUnit(
 
 /** Ce que la ligne d'un complément dit de lui ; `undefined` hors complément. */
 function lineSubstitutionOf(order: FrozenInvoiceOrder): InvoiceLineSubstitution | undefined {
-  const { substitution, supplementOf } = order;
+  const { substitution, supplementOf, gestureOn } = order;
   if (substitution !== undefined) {
     return {
       supplementReference: order.reference,
       phrase: substitutionPhrase(substitution.replaced, substitution.originReference),
+    };
+  }
+  if (gestureOn !== undefined) {
+    return {
+      supplementReference: order.reference,
+      phrase: gesturePhrase(gestureOn.originReference),
     };
   }
   return supplementOf === undefined

@@ -24,6 +24,7 @@ import { frozenOrder } from "./collection-fixtures.js";
 import { billedLine, realisticInput } from "./facturx-sample-input.js";
 import { referenceSamples } from "./facturx-reference-samples.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
+import { gestureInvoice } from "./facturx-gesture-sample.js";
 
 /**
  * **Les pièces témoins de la validation Factur-X** : une par forme que
@@ -342,6 +343,7 @@ export function facturXSamples(): readonly FacturXSample[] {
     { name: "promotions-cumulees-deux-taux", invoice: cumulatedBasketPromotions() },
     { name: "promotion-dans-le-prix", invoice: promotionInDisplayedPrice() },
     { name: "livraison-offerte", invoice: freeDelivery() },
+    { name: "geste-commercial", invoice: gestureInvoice() },
     ...referenceSamples(),
   ];
 }

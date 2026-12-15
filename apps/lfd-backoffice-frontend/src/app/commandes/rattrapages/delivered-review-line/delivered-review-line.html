@@ -35,6 +35,16 @@
     >{{ effect() }}</span
   >
   <div class="drl-action">
+    @if (canGesture() && row().gesture === undefined) {
+      <fold-button-icon
+        icon="gift"
+        size="lg"
+        tooltip="Geste commercial"
+        [disabled]="disabled()"
+        data-review-gesture-open
+        (clicked)="openGesture()"
+      />
+    }
     @if (row().replacement === null) {
       <fold-button-icon
         icon="repeat"
@@ -95,6 +105,20 @@
       [catalog]="catalog()"
       [disabled]="disabled()"
       [refusal]="refusal()"
+      [canGesture]="canGesture()"
+      (rowChange)="rowChange.emit($event)"
+    />
+  </div>
+}
+
+@if (row().gesture !== undefined) {
+  <div class="drl-replacement">
+    <app-delivered-review-gesture
+      [article]="article()"
+      [row]="row()"
+      [figures]="figures()"
+      [disabled]="disabled()"
+      [refusal]="gestureRefusal()"
       (rowChange)="rowChange.emit($event)"
     />
   </div>

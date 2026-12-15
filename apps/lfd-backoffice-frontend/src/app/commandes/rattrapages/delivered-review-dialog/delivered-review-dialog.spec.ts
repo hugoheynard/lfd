@@ -21,6 +21,7 @@ import {
 } from 'fold-ng';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { AdminCatalogService } from '../../catalog.service';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { DeliveredReviewService } from '../../../comptabilite/delivered-review.service';
@@ -79,6 +80,7 @@ const POSSIBLE: DeliveredReviewPreviewView = {
     correction: { billableBeforeCents: 10_000, billableAfterCents: 9_000 },
     supplement: null,
     extrasSupplement: null,
+    gestureSupplement: null,
     ceilingCents: 0,
     replacementPricing: null,
   },
@@ -219,6 +221,8 @@ interface Setup {
   readonly oldCorrection?: boolean;
   /** L'enregistrement du brouillon échoue. */
   readonly saveFails?: boolean;
+  /** Les droits du staff ; absent : aucun droit particulier. */
+  readonly granted?: readonly string[];
 }
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -279,6 +283,10 @@ function providers(setup: Setup, record: Recorded): unknown[] {
       },
     },
     { provide: AdminCatalogService, useValue: { list: () => Promise.resolve(CATALOG) } },
+    {
+      provide: PermissionsStore,
+      useValue: { can: (permission: string) => (setup.granted ?? []).includes(permission) },
+    },
   ];
 }
 
@@ -599,5 +607,53 @@ describe('DeliveredReviewDialog', () => {
     expect(text(page, '[data-review-line="PAC-1"] [data-review-line-reason]')).toContain(
       'Motif différent pour cette ligne',
     );
+  });
+
+  describe('le geste commercial', () => {
+    const GESTURE_RIGHT = 'b2b_accounting_adjustments_gesture:write';
+    const withGesture = (view: DeliveredReviewPreviewView): DeliveredReviewPreviewView => {
+      if (view.kind !== 'possible' || view.figures === undefined) {
+        throw new Error('un aperçu possible attendu');
+      }
+      return { ...view, figures: { ...view.figures, gestureCents: -285 } };
+    };
+
+    it('sans le droit du geste, l’action ne se montre pas', async () => {
+      const { page } = await render();
+      expect(page.querySelector('[data-review-gesture-open]')).toBeNull();
+    });
+
+    it('avec le droit, l’action déplie le bloc, et la synthèse dit le geste du serveur', async () => {
+      const { page, fixture, flush, previews } = await render({
+        granted: [GESTURE_RIGHT],
+        preview: () => Promise.resolve(withGesture(WITH_REPLACEMENT)),
+      });
+      page
+        .querySelector<HTMLButtonElement>(
+          '[data-review-line="CRO-1"] [data-review-gesture-open] button',
+        )
+        ?.click();
+      fixture.detectChanges();
+      expect(page.querySelector('[data-review-gesture="CRO-1"]')).not.toBeNull();
+      // Sans motif, le geste ne part pas encore à l'aperçu.
+      expect(previews).toHaveLength(0);
+      instance<FoldListboxComponent<string>>(
+        fixture,
+        '[data-review-gesture-reason]',
+      ).selectionChange.emit('damaged_goods');
+      await flush();
+      expect(previews.at(-1)?.gestures).toEqual([
+        {
+          sku: 'CRO-1',
+          quantity: 1,
+          mode: 'offered',
+          value: null,
+          reasonCode: 'damaged_goods',
+          reasonNote: '',
+        },
+      ]);
+      expect(text(page, '[data-review-gesture-total]')).toContain('Geste commercial');
+      expect(text(page, '[data-review-gesture-total]')).toContain('−2,85 € HT');
+    });
   });
 });

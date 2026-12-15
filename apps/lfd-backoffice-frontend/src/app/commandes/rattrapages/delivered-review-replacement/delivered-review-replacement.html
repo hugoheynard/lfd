@@ -69,6 +69,23 @@
   />
 </fold-choice-group>
 
+@if (replacement().originalKept && canGesture()) {
+  <div>
+    <button
+      foldButton
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      type="button"
+      [disabled]="disabled()"
+      data-review-offer-kept
+      (click)="offerKept()"
+    >
+      Offrir l’article laissé
+    </button>
+  </div>
+}
+
 @if (!replacement().originalKept) {
   @if (missingSentence(); as sentence) {
     <p class="drr-missing" data-review-missing>{{ sentence }}</p>

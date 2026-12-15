@@ -131,6 +131,8 @@ export interface FrozenInvoiceOrder {
    * de … » sous elles. Absent : il ne l'est pas.
    */
   readonly supplementOf?: { readonly originReference: string };
+  /** Le bon est le complément d'un geste commercial sur cette commande : comme `supplementOf`. */
+  readonly gestureOn?: { readonly originReference: string };
   readonly createdAt: Date;
   /** `AAAA-MM-JJ`, ou `null` : le bon n'a aucune date demandée. */
   readonly requestedDeliveryDate: string | null;
@@ -201,7 +203,7 @@ export interface InvoiceLine {
 export interface InvoiceLineSubstitution {
   /** Le numéro du complément (CMD-…). */
   readonly supplementReference: string;
-  /** « Remplacement de 10 × Croissant, 4 × Pain aux raisins (CMD-1042) », ou « Complément de CMD-1042 ». */
+  /** « Remplacement de 10 × Croissant (CMD-1042) », « Complément de … », « Geste commercial sur … ». */
   readonly phrase: string;
 }
 

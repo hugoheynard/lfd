@@ -10,7 +10,7 @@ import { AdjustmentDraftForm, compactDocument } from "./adjustment-draft-form.js
 /**
  * **Le brouillon de « Revoir le bon remis »** (`plan-revoir-le-bon-remis.md`,
  * § 2.9) : les seuls écarts au bon remis — livrés, remplacements, articles en
- * plus et leurs motifs propres —, le prix des remplaçants et le motif commun,
+ * plus, gestes commerciaux et leurs motifs propres —, le prix des remplaçants et le motif commun,
  * chacun pouvant manquer.
  */
 export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_review"> {
@@ -44,6 +44,16 @@ export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_rev
           quantity: line.quantity,
           saleUnit: line.saleUnit,
           reason: reasonDocumentOf(line.reason),
+        }),
+      ),
+      gestures: payload.gestures?.map((line) =>
+        compactDocument({
+          sku: line.sku,
+          quantity: line.quantity,
+          mode: line.mode,
+          value: line.value,
+          reasonCode: line.reasonCode,
+          reasonNote: line.reasonNote,
         }),
       ),
       replacementPricing: payload.replacementPricing,

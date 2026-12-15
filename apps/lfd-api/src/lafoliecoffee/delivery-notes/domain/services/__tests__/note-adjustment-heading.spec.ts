@@ -45,6 +45,21 @@ describe("la tête d'un rattrapage sur le bon", () => {
     expect(sentences.join(" ")).not.toContain(LINK.reason);
   });
 
+  it("🔴 le bon d'un complément de geste dit « Geste commercial sur la commande … », sans le motif", () => {
+    const heading = noteAdjustmentHeadingOf(
+      { orderId: "supp", rank: 1, status: "handed_over" },
+      [{ ...LINK, gesture: "gesture", reason: "Croissants abîmés" }],
+      [],
+    );
+
+    expect(heading).toEqual({
+      supplementOf: { orderNumber: "ORD-48", receivedOn: "2026-11-28", gesture: "gesture" },
+    });
+    const sentences = noteAdjustmentSentences(heading ?? undefined);
+    expect(sentences).toEqual(["Geste commercial sur la commande ORD-48 du 28 novembre."]);
+    expect(sentences.join(" ")).not.toContain("abîmés");
+  });
+
   it("🔴 le bon remis rectifié : le jour de Paris, et le bon du complément qui porte les remplaçants", () => {
     const heading = noteAdjustmentHeadingOf(ORIGIN_NOTE, [LINK], [CORRECTION]);
 

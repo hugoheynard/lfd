@@ -252,6 +252,16 @@ Après, `pricing_gesture` et `kind = gesture` sont sur des factures émises
   par défaut et posé par la comptabilité, laisserait un geste descendre sous
   la limite, en le consignant (`pricing_gesture` dirait la limite franchie).
   Pas conçu ; à reprendre une fois le geste en service.
+- **Le geste sur le remplaçant (Q4) n'est pas bâti** : le remplaçant vit sur
+  le complément `substitution`, pas sur le bon d'origine ; un geste y est
+  refusé (`gesture_not_on_note`). À concevoir : où vivent ses N articles.
+- **Le refus du geste ne nomme pas la ligne** : un refus rend l'aperçu entier
+  refusé ; les erreurs du prix ne portent pas le SKU.
+- **La mention de facture** dit l'écart total puis les motifs (« Remise 56 % :
+  Printemps -12 %, Geste commercial -50 % ») : le format v2 de la pièce est
+  figé ; la part de chaque étage en tête demanderait un champ neuf.
+- **Remise de panier et « prix par article »** : la remise en pourcentage du
+  client s'applique aussi après un geste au prix par article (cumul, Q1).
 
 ## 10. Ce que `vitruve` a contredit (2026-12-15)
 

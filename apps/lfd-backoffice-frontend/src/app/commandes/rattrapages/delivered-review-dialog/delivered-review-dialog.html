@@ -101,6 +101,9 @@
           <p class="drd-help">
             Corrigez la quantité partie. Un article remplacé par un autre : bouton
             <fold-icon name="repeat" size="xs" /> en bout de ligne.
+            @if (canGesture()) {
+              Un geste commercial : bouton <fold-icon name="gift" size="xs" />.
+            }
           </p>
         </div>
         @if (locked(); as message) {
@@ -125,6 +128,8 @@
               [disabled]="locked() !== null || saving()"
               [highlighted]="flashed() === line.article.sku"
               [refusal]="refused()"
+              [gestureRefusal]="gestureRefused()"
+              [canGesture]="canGesture()"
               (rowChange)="setRow(line.index, $event)"
             />
           }
@@ -227,6 +232,12 @@
                 >{{ totals.diff }}</span
               >
             </div>
+          </div>
+        }
+        @if (gestureTotal(); as gesture) {
+          <div class="drd-figure" data-review-gesture-total>
+            <span>Geste commercial</span>
+            <span class="drd-num drd-amount drd-amount--less">{{ gesture }} HT</span>
           </div>
         }
         @if (figures(); as figures) {

@@ -2417,6 +2417,7 @@ export type {
 export {
   deliveredReviewDraftCorrectionSchema,
   deliveredReviewDraftExtraSchema,
+  deliveredReviewDraftGestureSchema,
   deliveredReviewDraftPayloadSchema,
   deliveredReviewDraftReasonSchema,
   deliveredReviewDraftReplacementSchema,
@@ -2425,6 +2426,7 @@ export {
   TAKEN_OVER_DRAFT_GESTURES,
 } from "./accounting-delivered-review-draft.js";
 export type {
+  DeliveredReviewDraftGesturePayload,
   DeliveredReviewDraftPayload,
   DeliveredReviewDraftReasonPayload,
   DeliveredReviewDraftResponse,

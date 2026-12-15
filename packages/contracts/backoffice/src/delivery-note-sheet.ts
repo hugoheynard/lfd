@@ -123,6 +123,8 @@ export const clientNoteLineSchema = carrierNoteLineSchema.extend({
   unitPriceTtcCents: z.number().int().nullable(),
   lineTotalTtcCents: z.number().int().nullable(),
   pickupDiscountEligible: z.literal(false).optional(),
+  /** Cf. {@link ClientNoteLine.priceMentions}. */
+  priceMentions: z.array(z.string().min(1)).min(1).optional(),
 });
 export interface ClientNoteLine extends CarrierNoteLine {
   readonly unitPriceMillicents: number;
@@ -133,6 +135,13 @@ export interface ClientNoteLine extends CarrierNoteLine {
   readonly lineTotalTtcCents: number | null;
   /** `false` quand la remise de retrait ne couvrait pas la ligne ; absent sinon. */
   readonly pickupDiscountEligible?: false;
+  /**
+   * Ce que le papier dit du prix sous la ligne d'un article à geste
+   * commercial — la promotion avec sa part, puis le geste (« Printemps -12 % »,
+   * « Geste commercial -50 % »). **Absent = rien à dire** : toute autre ligne,
+   * et tout BL figé avant, se rend au bit près comme avant.
+   */
+  readonly priceMentions?: readonly string[];
 }
 
 /** Le BL de transport. **Aucune propriété monétaire** — pas même absente. */

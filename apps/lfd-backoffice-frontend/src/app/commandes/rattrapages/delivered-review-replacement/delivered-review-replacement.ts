@@ -6,6 +6,7 @@ import type {
   SubstitutionPricing,
 } from '@lfd/contracts';
 import {
+  FoldButtonComponent,
   FoldCalloutComponent,
   FoldChoiceCardComponent,
   FoldChoiceGroupComponent,
@@ -20,6 +21,7 @@ import {
 import type { HandedOverArticle } from '../handed-over-note';
 import {
   closeReplacement,
+  offerKept,
   setReplacedQuantity,
   setReplacementQuantity,
   type ReplacementInput,
@@ -66,13 +68,15 @@ const CLOSED: ReplacementInput = {
  * « les originaux sont-ils chez le client ? » ; s'ils manquent, combien —
  * lu sur le serveur, qui le déduit de « Parti » — et à quel prix facturer
  * les remplaçants ; le détail chiffré ; « Ce n'était pas
- * un remplacement ». Les montants des cartes et du détail sont ceux de
+ * un remplacement ». Laissés au client, les originaux peuvent être offerts :
+ * le bouton pré-remplit le geste commercial de la ligne. Les montants des cartes et du détail sont ceux de
  * l'aperçu serveur.
  */
 @Component({
   selector: 'app-delivered-review-replacement',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldButtonComponent,
     FoldCalloutComponent,
     FoldChoiceCardComponent,
     FoldChoiceGroupComponent,
@@ -94,6 +98,8 @@ export class DeliveredReviewReplacement {
   readonly disabled = input(false);
   /** Le refus de l'aperçu, redit ici à côté de la saisie à corriger. */
   readonly refusal = input<string | null>(null);
+  /** `b2b_accounting_adjustments_gesture:write` : « Offrir l'article laissé » se montre. */
+  readonly canGesture = input(false);
   readonly rowChange = output<ReviewRowInput>();
 
   private readonly id = `drr-${String(nextId++)}`;
@@ -215,6 +221,11 @@ export class DeliveredReviewReplacement {
     if (pricing !== undefined) {
       this.patch({ pricing });
     }
+  }
+
+  /** Les articles laissés au client deviennent un geste « offert » sur la ligne (Q4 du plan). */
+  protected offerKept(): void {
+    this.rowChange.emit(offerKept(this.row()));
   }
 
   protected close(): void {

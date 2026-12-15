@@ -3,6 +3,7 @@ import { lateFeeAdjustmentSchema, vatSharesSchema } from "@lfd/contracts";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import {
   SUBSTITUTION_OF_SUPPLEMENT_SELECT,
+  supplementGestureOriginOf,
   supplementOriginOf,
   supplementSubstitutionOf,
 } from "../../orders/supplement/infrastructure/substitution-of-supplement.select.js";
@@ -114,12 +115,14 @@ function frozenInvoiceOrderWithoutLinesOf(
 ): Omit<FrozenInvoiceOrder, "lines"> {
   const substitution = substitutionOf(row);
   const supplement = supplementOriginOf(row.supplementOf);
+  const gesture = supplementGestureOriginOf(row.supplementOf);
   return {
     reference: row.orderNumber,
     ...(substitution === null ? {} : { substitution }),
     ...(supplement === null
       ? {}
       : { supplementOf: { originReference: supplement.originOrderNumber } }),
+    ...(gesture === null ? {} : { gestureOn: { originReference: gesture.originOrderNumber } }),
     createdAt: row.createdAt,
     requestedDeliveryDate:
       row.requestedDeliveryDate?.toISOString().slice(0, ISO_DAY_LENGTH) ?? null,

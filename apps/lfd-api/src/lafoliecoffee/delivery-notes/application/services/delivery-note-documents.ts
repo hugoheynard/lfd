@@ -1,5 +1,6 @@
 import type { Buffer } from "node:buffer";
 
+import type { ClientNote } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { BrandLogoSource } from "../../../../platform/brand/brand-logo.source.js";
@@ -30,6 +31,11 @@ import {
   noteAdjustmentHeadingOf,
   type NoteAdjustmentHeading,
 } from "../../domain/services/note-adjustment-heading.js";
+import {
+  linePriceMentionsOf,
+  withPriceMentions,
+  type LinePriceMentions,
+} from "../../domain/services/note-price-mentions.js";
 import type { RenderedClientNote } from "../../domain/services/rendered-client-note.js";
 import {
   replacingCeilingOf,
@@ -60,6 +66,8 @@ export interface DeliveryNoteOnOrder {
   readonly owned: OwnedOrder;
   readonly head: DeliveryNoteOrderHead;
   readonly billing: DeliveryNoteOrderBilling;
+  /** Ce que le BL dit du prix sous les lignes à geste commercial ; `[]` sans geste. */
+  readonly priceMentions: readonly LinePriceMentions[];
 }
 
 /** Un bon à composer : sa commande et son numéro. */
@@ -88,7 +96,20 @@ export function orderPartsOf(owned: OwnedOrder): DeliveryNoteOnOrder {
       externalOrderNumber: sheet.externalOrderNumber,
     },
     billing: { variant: sheet.variant, customerPhone: sheet.customerPhone, money: sheet.money },
+    priceMentions: linePriceMentionsOf(owned.view.lines),
   };
+}
+
+/** Le BL client chiffré d'un bon de cette commande, ses lignes à geste nommées. */
+export function clientNoteOnOrder(
+  state: DeliveryNoteState,
+  order: DeliveryNoteOnOrder,
+  parts: readonly NoteDiscountPartView[] | undefined,
+): ClientNote {
+  return withPriceMentions(
+    clientNoteOf(state, order.head, order.billing, parts),
+    order.priceMentions,
+  );
 }
 
 /** Ce que le papier d'un bon dit sous son tableau. */
@@ -240,7 +261,7 @@ export class DeliveryNoteDocuments {
         adjustments,
       );
       return {
-        note: clientNoteOf(state, order.head, order.billing, parts.get(state.id)),
+        note: clientNoteOnOrder(state, order, parts.get(state.id)),
         undelivered,
         ...(replacing.length === 0 ? {} : { replacing }),
         ...(replacingCeilingCents === null ? {} : { replacingCeilingCents }),

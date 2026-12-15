@@ -42,6 +42,7 @@ import {
   type FoldPanelDefaults,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { AdminCatalogService } from '../../catalog.service';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { DeliveredReviewService } from '../../../comptabilite/delivered-review.service';
@@ -93,6 +94,9 @@ type Possible = Extract<DeliveredReviewPreviewView, { kind: 'possible' }>;
 
 /** Le refus du serveur sur un bon qui porte un remplacement au prix d'origine. */
 export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
+
+/** Les refus de l'aperçu qui visent un geste commercial : leur code le dit. */
+const GESTURE_REFUSAL = 'gesture';
 
 /** La durée du surlignage d'une ligne trouvée par la recherche (SPEC § 4). */
 const FLASH_MS = 1_800;
@@ -175,6 +179,7 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   private readonly ref = inject(FoldPanelRef<GestureOutcome>);
   private readonly pauses = inject(ADJUSTMENT_PAUSES);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
   private readonly fourEyes = new FourEyesSetting();
   private nextKey = 1;
@@ -193,6 +198,10 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
       : 'Proposée, elle attend qu’une autre personne la valide, puis le bon repasse au pointage.',
   );
   protected readonly reasonOptions = DELIVERED_REVIEW_REASON_GROUPED_OPTIONS;
+  /** Le geste commercial demande son propre droit ; le serveur le redemande à l'envoi. */
+  protected readonly canGesture = computed(() =>
+    this.permissions.can('b2b_accounting_adjustments_gesture:write'),
+  );
   protected readonly reason = new AdjustmentReasonDraft<DeliveredReviewReasonCode>();
 
   protected readonly note = signal<HandedOverNote | null>(null);
@@ -239,6 +248,11 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;
   });
+  /** Le même refus, redit dans le bloc du geste quand c'est un geste qu'il vise. */
+  protected readonly gestureRefused = computed(() => {
+    const view = this.preview.view();
+    return view?.kind === 'refused' && view.code.includes(GESTURE_REFUSAL) ? view.message : null;
+  });
   /**
    * Le dernier aperçu lu, gardé pendant que le suivant se calcule : les
    * montants restent à l'écran plutôt que de clignoter. Jamais envoyé : la
@@ -262,6 +276,12 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   protected readonly extraEffects = computed(() =>
     (this.figures()?.extras ?? []).map((extra) => extra.effectCents),
   );
+
+  /** « Geste commercial −X € HT » : la somme du serveur ; `null` sans geste. */
+  protected readonly gestureTotal = computed(() => {
+    const cents = this.figures()?.gestureCents;
+    return cents === undefined || cents === 0 ? null : effectLabel(cents);
+  });
 
   /** Avant, Après, Écart : trois totaux du serveur, HT. */
   protected readonly totals = computed(() => totalsOf(this.figures()));

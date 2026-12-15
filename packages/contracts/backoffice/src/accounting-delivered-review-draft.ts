@@ -7,6 +7,8 @@ import {
   DELIVERED_REVIEW_LINES_MAX,
   DELIVERED_REVIEW_REASON_CODES,
   DELIVERED_REVIEW_TAKEN_OVER_MAX,
+  GESTURE_REASON_CODES,
+  ONE_OFF_GESTURE_MODES,
   orderSaleUnitSchema,
   SUBSTITUTION_PRICINGS,
   type AdjustmentDraftResponse,
@@ -18,8 +20,8 @@ import {
  * **Le brouillon de « Revoir le bon remis »**
  * (`documentation/comptabilite/facturation/plan-revoir-le-bon-remis.md`, § 2.9) :
  * un brouillon par commande, qui ne garde que les écarts au bon remis — le
- * livré, les remplacements, les articles en plus, leurs motifs propres, le
- * motif commun et le prix des remplaçants. Chaque champ peut manquer, aucun
+ * livré, les remplacements, les articles en plus, les gestes commerciaux, leurs
+ * motifs propres, le motif commun et le prix des remplaçants. Chaque champ peut manquer, aucun
  * n'est mal formé : seul l'aperçu juge la saisie.
  *
  * Réponses : celles de tous les brouillons (`accounting-adjustment-draft.ts`).
@@ -64,6 +66,21 @@ export const deliveredReviewDraftExtraSchema = z.strictObject({
   reason: deliveredReviewDraftReasonSchema.optional(),
 });
 
+/**
+ * Un geste commercial en cours de saisie (`plan-geste-commercial.md`, § 4) :
+ * la ligne, le nombre d'articles, la forme, sa valeur (points de base d'un
+ * pourcentage, millicentimes d'un prix par article) et le motif.
+ */
+export const deliveredReviewDraftGestureSchema = z.strictObject({
+  sku: adjustmentDraftSkuSchema.optional(),
+  quantity: draftQuantitySchema.optional(),
+  mode: z.enum(ONE_OFF_GESTURE_MODES).optional(),
+  value: z.number().int().min(0).optional(),
+  reasonCode: z.enum(GESTURE_REASON_CODES).optional(),
+  reasonNote: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).optional(),
+});
+export type DeliveredReviewDraftGesturePayload = z.infer<typeof deliveredReviewDraftGestureSchema>;
+
 /** Les anciens gestes du livré dont la revue reprend le brouillon. */
 export const TAKEN_OVER_DRAFT_GESTURES = [
   "delivered_correction",
@@ -95,6 +112,8 @@ export const deliveredReviewDraftPayloadSchema = z.strictObject({
     .max(DELIVERED_REVIEW_LINES_MAX)
     .optional(),
   extras: z.array(deliveredReviewDraftExtraSchema).max(DELIVERED_REVIEW_LINES_MAX).optional(),
+  /** Absent d'un brouillon écrit avant le geste commercial : il se relit tel quel. */
+  gestures: z.array(deliveredReviewDraftGestureSchema).max(DELIVERED_REVIEW_LINES_MAX).optional(),
   replacementPricing: z.enum(SUBSTITUTION_PRICINGS).optional(),
   reasonCode: z.enum(DELIVERED_REVIEW_REASON_CODES).optional(),
   reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).optional(),

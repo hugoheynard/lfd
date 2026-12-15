@@ -8,8 +8,8 @@ import {
   deliveryNotePdfFileName,
   renderClientNotePdf,
 } from "../../domain/services/delivery-note-pdf.js";
-import { clientNoteOf } from "../../domain/services/delivery-note-sheet.js";
 import {
+  clientNoteOnOrder,
   type DeliveryNotePdf,
   DeliveryNoteDocuments,
 } from "../services/delivery-note-documents.js";
@@ -40,7 +40,8 @@ export class GetClientNotePdfHandler implements IQueryHandler<
   ) {}
 
   async execute(query: GetClientNotePdfQuery): Promise<DeliveryNotePdf> {
-    const { owned, head, billing } = await this.documents.order(query.orderId);
+    const order = await this.documents.order(query.orderId);
+    const { owned } = order;
     const role =
       owned.companyId === null ? null : await this.access.accessToOrder(query.actorUserId, owned);
     ensureOrderVisible(owned, query.actorUserId, role, query.orderId);
@@ -52,7 +53,7 @@ export class GetClientNotePdfHandler implements IQueryHandler<
       throw new DeliveryNoteNotFoundError(query.orderId, "remis");
     }
     const parts = await this.documents.partsOf([state.id]);
-    const note = clientNoteOf(state, head, billing, parts.get(state.id));
+    const note = clientNoteOnOrder(state, order, parts.get(state.id));
     const { undelivered, replacing, replacingCeilingCents, adjustmentHeading } =
       await this.documents.mentionsOf(owned.view.lines, notes, state);
     const bytes = await renderClientNotePdf(

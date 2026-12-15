@@ -10,7 +10,9 @@
  * - la limite de prix refuse un geste trop fort, en disant le maximum ;
  * - « offert » sans limite : un complément à zéro, au compte ;
  * - le droit « Geste commercial » est exigé ;
- * - le geste d'un client ne touche pas la facture d'un autre.
+ * - le geste d'un client ne touche pas la facture d'un autre ;
+ * - les papiers : une ligne à geste garde sa promotion sur la facture, puis
+ *   dit le geste, et le bon du complément le dit en tête et sous la ligne.
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
@@ -24,11 +26,18 @@ import {
   remittedAccountOrder,
   team,
 } from "./delivered-correction-scene.js";
-import { invoiceOf, proposeReview, reviewPreviewOf } from "./delivered-review-scene.js";
+import {
+  invoiceLinesOf,
+  invoiceOf,
+  proposeReview,
+  reviewPreviewOf,
+  supplementNoteText,
+} from "./delivered-review-scene.js";
 import { staffWithRole } from "./delivery-driver-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, type E2eContext } from "./e2e-harness.js";
+import { posePromotion, promotionTerms } from "./promotion-fixtures.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { BAGUETTE_ARTISANE, PAIN_AU_CHOCOLAT } from "./substitution-scene.js";
 
@@ -231,5 +240,42 @@ describe("le geste commercial sur une ligne remise", () => {
     expect(placed.companyId).toBe(origin.companyId);
     expect(await linksOf(other.id)).toEqual([]);
     expect(await invoiceOf(ctx, other.id, [other.id])).toEqual(otherBefore);
+  });
+});
+
+describe("les papiers d'un geste commercial", () => {
+  it("🔴 une ligne à geste garde sa promotion : la facture la dit, puis le geste, et le bon aussi", async () => {
+    const members = await gestureTeam();
+    await ctx.prisma.$executeRawUnsafe("SELECT public.bascule_des_promotions()");
+    // −15 % « dans le prix affiché » : 2,00 € → 1,70 €, puis −50 % → 0,85 €.
+    await posePromotion(ctx.asSub(E2E_STAFF_SUB), promotionTerms());
+    ctx.app.get(PricingMaterialsCache).invalidate();
+    const origin = await remittedAccountOrder(ctx, 10);
+
+    await reviewed(members, origin.id, { gestures: [gesture(6, "percent", 5_000)] });
+
+    const [link] = await linksOf(origin.id);
+    const gestureId = link?.orderId ?? "";
+    const lines = await invoiceLinesOf(ctx, origin.id, [origin.id, gestureId]);
+    const onGesture = lines.find((line) => line.substitution !== undefined);
+    expect(onGesture).toMatchObject({
+      sku: CROISSANT,
+      unitPriceMillicents: 85_000,
+      priceDiscount: {
+        grossUnitPriceMillicents: CHAIN_MILLICENTS,
+        labels: ["Promotion de printemps -15 %", "Geste commercial -50 %"],
+      },
+      substitution: { phrase: `Geste commercial sur ${origin.orderNumber}` },
+    });
+    // La ligne d'origine garde sa promotion seule, et ne se fond pas dans le complément.
+    expect(lines.find((line) => line.substitution === undefined)?.priceDiscount).toEqual({
+      grossUnitPriceMillicents: CHAIN_MILLICENTS,
+      labels: ["Promotion de printemps"],
+    });
+
+    const text = await supplementNoteText(ctx, gestureId);
+    expect(text).toContain(`Geste commercial sur la commande ${origin.orderNumber}`);
+    expect(text).toContain("Promotion de printemps -15 % · Geste commercial -50 %");
+    expect(text).not.toContain("damaged");
   });
 });

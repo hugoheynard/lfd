@@ -61,7 +61,11 @@ const renderedSchema = z.object({
   adjustmentHeading: z
     .object({
       supplementOf: z
-        .object({ orderNumber: z.string(), receivedOn: z.string().nullable() })
+        .object({
+          orderNumber: z.string(),
+          receivedOn: z.string().nullable(),
+          gesture: z.literal("gesture").optional(),
+        })
         .optional(),
       rectifiedOn: z.string().optional(),
       supplements: z

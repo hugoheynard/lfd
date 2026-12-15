@@ -32,6 +32,7 @@ const ORDER_LINE = {
   pricingSteps: null,
   pricingFloored: null,
   pricingClampedToZero: null,
+  pricingGesture: null,
 };
 
 function noteLine(sku: string, quantity: number, saleUnit = "piece") {
@@ -255,6 +256,7 @@ describe("la remise de promotion « dans le prix affiché » (plan-remise-par-li
     ],
     pricingFloored: false,
     pricingClampedToZero: false,
+    pricingGesture: null,
   };
   const PRINTEMPS = { grossUnitPriceMillicents: 120_000, labels: ["Printemps"] };
 

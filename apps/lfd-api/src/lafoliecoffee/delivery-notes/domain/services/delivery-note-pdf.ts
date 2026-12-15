@@ -47,7 +47,7 @@ import {
   undeliveredSpace,
 } from "./delivery-note-pdf-undelivered.js";
 import type { NoteAdjustmentHeading } from "./note-adjustment-heading.js";
-import { noteOptionMentionOf, OPTION_MENTION_HEIGHT_MM } from "./note-option-mention.js";
+import { noteLineMentionOf, OPTION_MENTION_HEIGHT_MM } from "./note-option-mention.js";
 import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 import { orderDocumentFileName } from "@lfd/contracts";
@@ -147,8 +147,8 @@ function articleRow(
     putRight(doc, line.sku, columns.skuRight, y + 0.8 * MM, 8.5);
   }
   columns.row(doc, index, y);
-  // Les options, sous le nom (`plan-options-de-commande.md`, § 3.4).
-  const mention = noteOptionMentionOf(line);
+  // Les options, puis le geste commercial, sous le nom (`plan-options-de-commande.md`, § 3.4).
+  const mention = noteLineMentionOf(line);
   if (mention !== "") {
     put(doc, mention, X_NAME, y + 4.4 * MM, { size: 9, width: nameRight - X_NAME });
   }
@@ -177,7 +177,7 @@ function table(doc: Doc, paper: Paper, columns: Columns, top: number): number {
     }
     const line = note.lines[index];
     const extra =
-      line !== undefined && noteOptionMentionOf(line) !== "" ? OPTION_MENTION_HEIGHT_MM * MM : 0;
+      line !== undefined && noteLineMentionOf(line) !== "" ? OPTION_MENTION_HEIGHT_MM * MM : 0;
     if (y > PAGE_HEIGHT - MARGIN_Y - ROW_SPACE - extra - tail) {
       y = tableHead(doc, note, columns, nextPage(doc, paper), false);
     }

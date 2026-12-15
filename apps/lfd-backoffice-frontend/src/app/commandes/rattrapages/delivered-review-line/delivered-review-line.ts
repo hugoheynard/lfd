@@ -17,6 +17,7 @@ import {
   DEFAULT_OWN_REASON,
   isAltered,
   isTakenBack,
+  openGesture,
   openReplacement,
   setDelivered,
   type ReviewRowInput,
@@ -28,13 +29,15 @@ import {
   effectLabel,
   replacedCount,
 } from '../delivered-review-wording';
+import { DeliveredReviewGesture } from '../delivered-review-gesture/delivered-review-gesture';
 import { DeliveredReviewReplacement } from '../delivered-review-replacement/delivered-review-replacement';
 
 /**
  * **Une ligne commandée** de « Revoir le bon remis » (SPEC § 4, « Ligne
  * commandée ») : l'article et son prix, le commandé, le parti en − / +
  * (de 0 au commandé), l'effet HT signé lu à l'aperçu serveur, et l'icône
- * « remplacé » qui déplie le bloc dessous. Modifiée, elle offre un motif
+ * « remplacé » qui déplie le bloc dessous ; avec le droit du geste, l'icône
+ * « Geste commercial » déplie le sien. Modifiée, elle offre un motif
  * propre sur une seule ligne de texte. « Parti » reste modifiable, remplacée
  * ou non ; reprise, la ligne dit dessous combien sont remplacés — le compte
  * du serveur, jamais une soustraction de l'écran.
@@ -43,6 +46,7 @@ import { DeliveredReviewReplacement } from '../delivered-review-replacement/deli
   selector: 'app-delivered-review-line',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DeliveredReviewGesture,
     DeliveredReviewReplacement,
     FoldButtonIconComponent,
     FoldInputComponent,
@@ -69,6 +73,10 @@ export class DeliveredReviewLine {
   readonly highlighted = input(false);
   /** Le refus de l'aperçu, que le bloc de remplacement redit quand rien ne manque. */
   readonly refusal = input<string | null>(null);
+  /** Le refus de l'aperçu qui vise un geste commercial, redit dans son bloc. */
+  readonly gestureRefusal = input<string | null>(null);
+  /** `b2b_accounting_adjustments_gesture:write` : l'action « Geste commercial » se montre. */
+  readonly canGesture = input(false);
   readonly rowChange = output<ReviewRowInput>();
 
   protected readonly reasonOptions = DELIVERED_REVIEW_REASON_GROUPED_OPTIONS;
@@ -104,6 +112,10 @@ export class DeliveredReviewLine {
     const catalog = this.catalog();
     const first = Array.isArray(catalog) ? (catalog[0] ?? null) : null;
     this.rowChange.emit(openReplacement(this.row(), first));
+  }
+
+  protected openGesture(): void {
+    this.rowChange.emit(openGesture(this.row()));
   }
 
   protected ownReason(code: DeliveredReviewReasonCode | null): void {

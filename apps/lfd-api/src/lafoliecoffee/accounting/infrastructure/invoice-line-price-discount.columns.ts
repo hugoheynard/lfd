@@ -1,7 +1,8 @@
-import { priceStepsSchema } from "@lfd/contracts";
+import { orderLineGestureSchema, priceStepsSchema } from "@lfd/contracts";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import type { FrozenLinePriceTrace } from "../domain/services/invoice-dossier.types.js";
+import { gesturePriceDiscountOf } from "../domain/services/invoice-gesture-discount.js";
 import {
   promotionPriceDiscountOf,
   type InvoicePriceDiscount,
@@ -13,12 +14,17 @@ import {
  * `plan-remise-par-ligne.md`, § 18.6, point 2). La ligne d'un bon de
  * livraison ne porte pas la trace : elle la reprend de la ligne de commande
  * au même article et au même prix (`priceDiscountOfNoteLine`).
+ *
+ * `pricing_gesture` : le geste commercial ponctuel figé sur la ligne
+ * (`plan-geste-commercial.md`, § 5). La promotion se compare alors au prix
+ * d'avant le geste, et la remise de ligne nomme la promotion puis le geste.
  */
 export const ORDER_LINE_PRICE_TRACE_SELECT = {
   basePriceMillicents: true,
   pricingSteps: true,
   pricingFloored: true,
   pricingClampedToZero: true,
+  pricingGesture: true,
 } as const;
 
 interface TracedLineRow {
@@ -28,6 +34,7 @@ interface TracedLineRow {
   readonly pricingSteps: Prisma.JsonValue;
   readonly pricingFloored: boolean | null;
   readonly pricingClampedToZero: boolean | null;
+  readonly pricingGesture: Prisma.JsonValue;
 }
 
 /** La remise d'une ligne de commande ; `undefined` quand la trace se tait ou ne se lit pas. */
@@ -39,13 +46,24 @@ export function priceDiscountOfOrderLine(row: TracedLineRow): InvoicePriceDiscou
   if (!steps.success) {
     return undefined;
   }
+  // Un geste illisible se tait comme une trace illisible : on ne chiffre pas
+  // une remise qu'on ne sait pas nommer.
+  const gesture =
+    row.pricingGesture === null ? null : orderLineGestureSchema.safeParse(row.pricingGesture);
+  if (gesture !== null && !gesture.success) {
+    return undefined;
+  }
   const trace = {
     basePriceMillicents: row.basePriceMillicents,
     steps: steps.data,
     floored: row.pricingFloored,
     clampedToZero: row.pricingClampedToZero,
+    gestureChainUnitMillicents: gesture?.data.chainUnitMillicents ?? null,
   };
-  return promotionPriceDiscountOf(trace, row.unitPriceMillicents) ?? undefined;
+  const promotion = promotionPriceDiscountOf(trace, row.unitPriceMillicents);
+  return gesture === null
+    ? (promotion ?? undefined)
+    : gesturePriceDiscountOf(promotion, gesture.data);
 }
 
 /** Le chemin du prix d'une ligne de commande ; `undefined` sans trace lisible. */

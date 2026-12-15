@@ -105,3 +105,45 @@ describe("SupplementDraftForm", () => {
     );
   });
 });
+
+describe("DeliveredReviewDraftForm", () => {
+  it("range un geste commercial à moitié saisi, et le relit tel quel", () => {
+    const form = new DeliveredReviewDraftForm();
+    const payload = {
+      corrections: [{ sku: "CRO", delivered: 40 }],
+      gestures: [
+        {
+          sku: "CRO",
+          quantity: 6,
+          mode: "percent" as const,
+          value: 5000,
+          reasonCode: "damaged_goods" as const,
+        },
+        { sku: "PAI", mode: "offered" as const },
+      ],
+    };
+
+    const document = form.documentOf(payload);
+
+    expect(document).toEqual(payload);
+    expect(form.payloadOf(document)).toEqual(payload);
+  });
+
+  it("un brouillon écrit avant le geste se relit comme avant", () => {
+    const form = new DeliveredReviewDraftForm();
+    const document = {
+      corrections: [{ sku: "CRO", delivered: 3 }],
+      reasonCode: "preparation_error",
+      reason: "x",
+    };
+
+    expect(form.payloadOf(document)).toEqual(document);
+    expect(form.documentOf(form.payloadOf(document))).toEqual(document);
+  });
+
+  it("un geste mal formé n'est plus un brouillon de revue : une erreur technique", () => {
+    expect(() =>
+      new DeliveredReviewDraftForm().payloadOf({ gestures: [{ mode: "free" }] }),
+    ).toThrow(GestureDocumentUnreadableError);
+  });
+});

@@ -27,6 +27,12 @@ export interface NoteAdjustmentHeading {
     readonly orderNumber: string;
     /** `AAAA-MM-JJ` : le jour de réception de l'origine. */
     readonly receivedOn: string | null;
+    /**
+     * Ce complément est celui d'un geste commercial : la tête le dit
+     * (`plan-geste-commercial.md`, § 5). Absent pour toute autre sorte, et
+     * sur toute version figée avant : elle se relit au bit près.
+     */
+    readonly gesture?: "gesture";
   };
   /** `AAAA-MM-JJ` (Paris) : ce bon remis a été rectifié ce jour. */
   readonly rectifiedOn?: string;
@@ -47,6 +53,7 @@ interface HeadedNote {
 /** Le seul bon qu'une correction du livré réécrit : le premier, remis (le juge l'exige). */
 const CORRECTED_RANK = 1;
 const HANDED_OVER = "handed_over";
+const GESTURE = "gesture";
 
 /** La tête de ce bon ; `null` sans rattrapage à dire. */
 export function noteAdjustmentHeadingOf(
@@ -57,7 +64,11 @@ export function noteAdjustmentHeadingOf(
   const own = links.find((link) => link.supplementOrderId === note.orderId);
   if (own !== undefined) {
     return {
-      supplementOf: { orderNumber: own.originOrderNumber, receivedOn: own.originReceivedOn },
+      supplementOf: {
+        orderNumber: own.originOrderNumber,
+        receivedOn: own.originReceivedOn,
+        ...(own.gesture === GESTURE ? { gesture: GESTURE } : {}),
+      },
     };
   }
   const live = corrections.find(
@@ -89,7 +100,7 @@ function dayInWords(day: string): string {
 /**
  * Les phrases de la tête, dans l'ordre du papier :
  * « Complément de la commande ORD-48 du 28 novembre, livré avec elle, ajouté
- * après coup. » ; « Bon rectifié le 30 novembre : il remplace la version
+ * après coup. » (ou « Geste commercial sur la commande ORD-48 du 28 novembre. ») ; « Bon rectifié le 30 novembre : il remplace la version
  * précédente. » suivi, pour chaque complément, de « Les articles livrés en
  * remplacement figurent sur le bon de la commande ORD-101. » (ou « ajoutés »).
  */
@@ -103,7 +114,9 @@ export function noteAdjustmentSentences(heading: NoteAdjustmentHeading | undefin
     const day =
       supplementOf.receivedOn === null ? "" : ` du ${dayInWords(supplementOf.receivedOn)}`;
     sentences.push(
-      `Complément de la commande ${supplementOf.orderNumber}${day}, livré avec elle, ajouté après coup.`,
+      supplementOf.gesture === GESTURE
+        ? `Geste commercial sur la commande ${supplementOf.orderNumber}${day}.`
+        : `Complément de la commande ${supplementOf.orderNumber}${day}, livré avec elle, ajouté après coup.`,
     );
   }
   if (rectifiedOn !== undefined) {
