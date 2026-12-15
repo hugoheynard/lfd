@@ -1,0 +1,56 @@
+<fold-page-layout icon="store" title="Adoption marketplace">
+  <p description>Les clients commandent-ils seuls, ou passent-ils encore par l’équipe ?</p>
+
+  <div pageActions>
+    <fold-view-toggle
+      ariaLabel="Période de l’adoption"
+      size="sm"
+      [options]="periodOptions"
+      [value]="period()"
+      (valueChange)="choosePeriod($event)"
+    />
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’adoption…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger l’adoption">
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="sections">
+        <div class="headlines">
+          @for (headline of headlines(); track headline.key) {
+            <fold-card>
+              <div class="headline" [attr.data-headline]="headline.key">
+                <span class="headline-note">{{ headline.label }}</span>
+                <span class="headline-value">{{ headline.value }}</span>
+                <span class="headline-note">{{ headline.hint }}</span>
+              </div>
+            </fold-card>
+          }
+        </div>
+
+        <fold-card>
+          <fold-element-title variant="title" title="Qui passe les commandes" [subtitle]="span()">
+            <fold-info
+              titleAction
+              label="Ce que compte l’adoption"
+              text="Les commandes passées sur la période, pros et particuliers, y compris celles réglées à la caisse de la boutique et les non retirées. N’y sont pas : les annulées, les cartes non encaissées, les commandes offertes et les compléments constatés après coup. « Automatiques » : nées d’un panier récurrent ou planifié."
+            />
+          </fold-element-title>
+          <fold-data-table
+            narrowLayout="cards"
+            caption="Commandes par échéance et par qui les a passées"
+            [columns]="columns"
+            [rows]="rows()"
+            [rowKey]="rowKey"
+          />
+        </fold-card>
+      </div>
+    }
+  }
+</fold-page-layout>

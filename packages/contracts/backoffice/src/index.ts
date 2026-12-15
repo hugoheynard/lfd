@@ -1725,6 +1725,15 @@ export {
   type RevenueTotals,
 } from "./revenue-report.js";
 export {
+  ADOPTION_HORIZONS,
+  orderAdoptionQuerySchema,
+  type AdoptionCounts,
+  type AdoptionHorizon,
+  type AdoptionShare,
+  type OrderAdoptionQuery,
+  type OrderAdoptionView,
+} from "./order-adoption.js";
+export {
   DEFAULT_MADE_TO_ORDER_MONTH_WINDOW,
   MADE_TO_ORDER_MAX_PERIOD_DAYS,
   MADE_TO_ORDER_MONTH_WINDOWS,

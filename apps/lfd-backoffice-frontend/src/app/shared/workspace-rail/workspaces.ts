@@ -1072,6 +1072,13 @@ export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_growth:read',
   },
   {
+    key: 'adoption-marketplace',
+    label: 'Adoption marketplace',
+    link: '/analytics/adoption-marketplace',
+    icon: 'store',
+    needs: 'b2b_growth:read',
+  },
+  {
     key: 'croissance',
     label: 'Croissance',
     link: '/analytics/croissance',

@@ -167,6 +167,7 @@
   "packages/contracts/backoffice/src/monthly-invoices.ts": "backoffice",
   "packages/contracts/backoffice/src/new-accounts-readiness.ts": "backoffice",
   "packages/contracts/backoffice/src/offered-particular-order.ts": "backoffice",
+  "packages/contracts/backoffice/src/order-adoption.ts": "backoffice",
   "packages/contracts/backoffice/src/order-alerts-query.ts": "backoffice",
   "packages/contracts/backoffice/src/order-cutoff-settings.ts": "backoffice",
   "packages/contracts/backoffice/src/order-cutoff-waiver.ts": "backoffice",
