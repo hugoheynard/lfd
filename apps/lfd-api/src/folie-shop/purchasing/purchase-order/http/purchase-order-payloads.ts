@@ -23,6 +23,9 @@ export const addPackLineSchema = z.strictObject({
 });
 export type AddPackLineBody = z.infer<typeof addPackLineSchema>;
 
+export const reduceLineSchema = z.strictObject({ sku: z.string().min(1), pieces: z.number() });
+export type ReduceLineBody = z.infer<typeof reduceLineSchema>;
+
 export const estimatedArrivalSchema = z.strictObject({ estimatedArrivalOn: z.string() });
 export type EstimatedArrivalBody = z.infer<typeof estimatedArrivalSchema>;
 

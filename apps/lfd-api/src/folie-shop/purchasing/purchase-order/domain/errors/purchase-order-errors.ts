@@ -111,10 +111,55 @@ export class PurchaseOrderEndedError extends BusinessError {
 }
 
 export class PurchaseOrderNotPlacedError extends BusinessError {
-  constructor(reference: string) {
+  constructor(reference: string, because: string) {
     super(
       "folie_shop.purchase_order.not_placed",
-      `La commande ${reference} est un brouillon : elle ne se solde pas. Passez-la, ou abandonnez-la.`,
+      `La commande ${reference} est un brouillon : ${because}. Passez-la, ou abandonnez-la.`,
+    );
+  }
+}
+
+export class PurchaseOrderInShipmentError extends BusinessError {
+  constructor(reference: string, shipments: readonly string[]) {
+    super(
+      "folie_shop.purchase_order.in_shipment",
+      `La commande ${reference} ne s'annule plus : ${shipments.join(", ")} en emporte des pièces. Retirez ses lignes du conteneur, ou soldez la commande si le reste ne viendra pas.`,
+    );
+  }
+}
+
+export class SkuNotInLineError extends DomainError {
+  constructor(sku: string) {
+    super(
+      "folie_shop.purchase_order.sku_not_in_line",
+      `Le SKU « ${sku} » n'est pas dans cette ligne : rechargez la commande et choisissez un article de la ligne.`,
+    );
+  }
+}
+
+export class InvalidReducedQuantityError extends DomainError {
+  constructor(value: number) {
+    super(
+      "folie_shop.purchase_order.reduced_quantity_invalid",
+      `La quantité « ${value} » ne va pas : écrivez le nombre entier de pièces que le fournisseur livrera, zéro s'il n'en livrera aucune.`,
+    );
+  }
+}
+
+export class OrderLineNotReducedError extends BusinessError {
+  constructor(sku: string, pieces: number) {
+    super(
+      "folie_shop.purchase_order.line_not_reduced",
+      `La ligne de « ${sku} » compte ${pieces} pièces : la commande est passée, sa quantité ne peut que baisser. Commandez le supplément dans une autre commande.`,
+    );
+  }
+}
+
+export class OrderLineBelowShippedError extends BusinessError {
+  constructor(sku: string, pieces: number, shipped: number) {
+    super(
+      "folie_shop.purchase_order.line_below_shipped",
+      `${shipped} pièces de « ${sku} » sont déjà en conteneur : la ligne ne descend pas à ${pieces}. Corrigez d'abord le conteneur, ou réduisez à ${shipped} au plus bas.`,
     );
   }
 }

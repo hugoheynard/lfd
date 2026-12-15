@@ -259,7 +259,7 @@ describe("le cycle de la commande", () => {
   it("annule une commande passée, une seule fois", async () => {
     const w = world();
     const id = await drafted(w);
-    const cancel = new CancelPurchaseOrderHandler(w.orders, w.journal, w.uow);
+    const cancel = new CancelPurchaseOrderHandler(w.orders, w.shipped, w.journal, w.uow);
     await cancel.execute(new CancelPurchaseOrderCommand(id));
     await cancel.execute(new CancelPurchaseOrderCommand(id));
     expect(w.orders.rows.get(id)?.status).toBe("cancelled");
@@ -518,7 +518,7 @@ describe("AddPieceLineHandler et AddPackLineHandler, les refus", () => {
     });
     expect(w.journal.facts[1]?.payload).toEqual({
       subjectLabel: `PO-${YEAR}-0001`,
-      lineId: expect.any(String),
+      lineId: w.orders.rows.get(id)?.lines[0]?.id,
       packId,
       packCount: 3,
       items: [{ sku: "TEE-S", pieces: 12 }],

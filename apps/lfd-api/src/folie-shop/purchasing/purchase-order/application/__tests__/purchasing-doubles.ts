@@ -18,6 +18,7 @@ import { SupplierRepository } from "../../../supplier/domain/ports/supplier.repo
 import { PurchaseOrder, type PurchaseOrderSnapshot } from "../../domain/entities/purchase-order.js";
 import { PurchaseOrderNumbering } from "../../domain/ports/purchase-order-numbering.js";
 import { PurchaseOrderRepository } from "../../domain/ports/purchase-order.repository.js";
+import { ShippedOrderPieces, type ShippedOrder } from "../../domain/ports/shipped-order-pieces.js";
 
 /**
  * Les doubles des achats : des dépôts en mémoire qui rangent l'instantané et
@@ -109,6 +110,17 @@ export class CalculatedOpenOrders extends SupplierOpenOrders {
   }
 }
 
+/** Ce que les conteneurs emportent de chaque commande, réglé par le test ; rien par défaut. */
+export class SettableShippedPieces extends ShippedOrderPieces {
+  readonly byOrder = new Map<string, ShippedOrder>();
+  readonly held: string[] = [];
+
+  hold(orderId: string): Promise<ShippedOrder> {
+    this.held.push(orderId);
+    return Promise.resolve(this.byOrder.get(orderId) ?? { pieces: new Map(), shipments: [] });
+  }
+}
+
 /** Un compteur par année, comme la base. */
 export class CountingNumbering extends PurchaseOrderNumbering {
   readonly lasts = new Map<number, number>();
@@ -169,6 +181,7 @@ export function purchasingWorld() {
     packs: new InMemoryPacks(),
     orders,
     openOrders: new CalculatedOpenOrders(orders),
+    shipped: new SettableShippedPieces(),
     numbering: new CountingNumbering(),
     catalogue: new SettableCatalogue(),
     warehouses: new SettableWarehouses(),

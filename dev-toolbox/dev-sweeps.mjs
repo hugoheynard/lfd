@@ -91,6 +91,10 @@ export const NOT_IN_DEV = new Map([
     "admin/mail/requests/purge",
     "purge du suivi des e-mails (à blanc par défaut) : rien à éprouver en dev",
   ],
+  [
+    "folie-shop/admin/shipments/lateness-sweep",
+    "sonne la cloche des conteneurs en retard, la nuit : à jouer à la main quand on l'éprouve",
+  ],
   ["admin/company-naf/sweep", "interroge l'annuaire public des entreprises, limité en débit"],
   ["admin/intents/purge", "purge des intentions des gestes : rien à éprouver en dev"],
   [

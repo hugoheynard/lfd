@@ -13,7 +13,9 @@ export class ArchiveSupplierCommand {
 
 /**
  * Archive un fournisseur sans commande ouverte (`plan-stock.md`, § 4.1) ; le
- * refus nomme les commandes qui le retiennent. Archiver un fournisseur
+ * refus nomme les commandes qui le retiennent. Le fournisseur est verrouillé
+ * avant que ses commandes se lisent, et le brouillon d'une commande prend le
+ * même verrou : aucune ne naît entre la lecture et l'archivage. Archiver un fournisseur
  * archivé ne fait rien. Les factures non rapprochées le retiendront aussi
  * quand elles existeront (§ 4.7).
  */

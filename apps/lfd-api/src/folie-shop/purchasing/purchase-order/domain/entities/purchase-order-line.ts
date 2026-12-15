@@ -2,7 +2,11 @@ import { assertOrderable, type SkuStanding } from "../../../shared/domain/ordera
 import type { SupplierPack } from "../../../supplier-pack/domain/entities/supplier-pack.js";
 import {
   InvalidOrderQuantityError,
+  InvalidReducedQuantityError,
   InvalidUnitPriceError,
+  OrderLineBelowShippedError,
+  OrderLineNotReducedError,
+  SkuNotInLineError,
 } from "../errors/purchase-order-errors.js";
 
 /** Les bornes d'une ligne : elles gardent un total de commande entier et sûr en JavaScript. */
@@ -102,6 +106,50 @@ export function unitPrice(value: number): number {
     throw new InvalidUnitPriceError(value, UNIT_PRICE_MAX);
   }
   return value;
+}
+
+/** « Le fournisseur ne livrera que 80 » : la quantité d'un SKU d'une ligne passée, en pièces. */
+export interface LineReduction {
+  readonly sku: string;
+  readonly pieces: number;
+  /** Les pièces de chaque article de commande déjà mises en conteneur, par identifiant. */
+  readonly shipped: ReadonlyMap<string, number>;
+}
+
+/**
+ * La ligne avec moins de pièces d'un SKU ; zéro : il ne viendra pas du tout.
+ *
+ * @returns `null` si c'est déjà sa quantité.
+ * @throws {SkuNotInLineError | InvalidReducedQuantityError}
+ * @throws {OrderLineNotReducedError} la quantité monterait.
+ * @throws {OrderLineBelowShippedError} elle descendrait sous ce qui est en conteneur.
+ */
+export function reducedLine(
+  line: PurchaseOrderLine,
+  reduction: LineReduction,
+): { readonly line: PurchaseOrderLine; readonly from: number } | null {
+  const { sku, pieces, shipped } = reduction;
+  const item = line.items.find((candidate) => candidate.sku === sku);
+  if (item === undefined) {
+    throw new SkuNotInLineError(sku);
+  }
+  if (!Number.isInteger(pieces) || pieces < 0) {
+    throw new InvalidReducedQuantityError(pieces);
+  }
+  if (pieces === item.pieces) {
+    return null;
+  }
+  if (pieces > item.pieces) {
+    throw new OrderLineNotReducedError(sku, item.pieces);
+  }
+  const inShipments = shipped.get(item.id) ?? 0;
+  if (pieces < inShipments) {
+    throw new OrderLineBelowShippedError(sku, pieces, inShipments);
+  }
+  const items = line.items.map((candidate) =>
+    candidate.id === item.id ? { ...candidate, pieces } : candidate,
+  );
+  return { line: { ...line, items }, from: item.pieces };
 }
 
 /** Les pièces d'une ligne, tous SKU confondus. */

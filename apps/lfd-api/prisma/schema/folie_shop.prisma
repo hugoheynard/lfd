@@ -750,6 +750,8 @@ model FolieShopSupplier {
   status                FolieShopPurchasingStatus @default(active)
   packs                 FolieShopSupplierPack[]
   orders                FolieShopPurchaseOrder[]
+  packingLists          FolieShopPackingList[]
+  packingListLayout     FolieShopPackingListLayout?
 
   @@map("supplier")
   @@schema("folie_shop")
@@ -830,7 +832,7 @@ model FolieShopPurchaseOrder {
 /// ou en cartons (`pack_id` et `pack_count` ensemble). Le prix unitaire est
 /// par pièce, dans la devise de la commande, en unité mineure de son exposant
 /// ISO 4217 ; `null` : pas encore saisi. Les lignes ne bougent qu'en brouillon
-/// (un déclencheur le tient).
+/// (un déclencheur le tient) ; seules leurs pièces se réduisent ensuite.
 model FolieShopPurchaseOrderLine {
   id             String                       @id
   orderId        String                       @map("order_id")
@@ -850,7 +852,9 @@ model FolieShopPurchaseOrderLine {
 }
 
 /// La ligne **développée en pièces par SKU** : c'est en pièces que tout le
-/// reste compte (conteneurs, réception, à venir).
+/// reste compte (conteneurs, réception, à venir). Une fois la commande passée,
+/// ses pièces ne peuvent que baisser, jamais sous ce qui est en conteneur ;
+/// zéro : le fournisseur ne livrera rien de ce SKU.
 model FolieShopPurchaseOrderItem {
   id      String                     @id
   lineId  String                     @map("line_id")
@@ -858,8 +862,194 @@ model FolieShopPurchaseOrderItem {
   itemRef String                     @map("item_ref")
   pieces  Int
 
+  shipmentLines FolieShopShipmentLine[]
+  cartonLines   FolieShopPackingCartonLine[]
+
   @@unique([lineId, itemRef])
   @@index([itemRef])
   @@map("purchase_order_item")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les conteneurs — lignes, dates, frais d'approche, liste de colisage, retards
+// (lot S4 de documentation/folie-shop/plan-stock.md, § 4.4, § 4.4 bis, § 4.5).
+// Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'un conteneur (§ 4.4) : une valeur écrite, elle garde son nom.
+enum FolieShopShipmentStatus {
+  planned
+  in_transit
+  arrived
+  received
+  cancelled
+  lost
+
+  @@map("shipment_status")
+  @@schema("folie_shop")
+}
+
+/// La nature d'un frais d'approche (§ 4.5).
+enum FolieShopLandedCostKind {
+  freight
+  customs_duty
+  forwarding
+  insurance
+  other
+
+  @@map("landed_cost_kind")
+  @@schema("folie_shop")
+}
+
+/// Comment un frais se répartit à la réception : à la valeur, ou aux pièces (§ 4.5).
+enum FolieShopLandedCostAllocation {
+  value
+  pieces
+
+  @@map("landed_cost_allocation")
+  @@schema("folie_shop")
+}
+
+/// Un **conteneur** (§ 4.4) : un envoi physique vers un entrepôt du stock (un
+/// identifiant opaque, sans clé étrangère). Les trois dates sont des jours de
+/// Paris ; `null` : pas encore connue. Le retard se déduit, il n'est pas écrit.
+model FolieShopShipment {
+  id                    String                  @id
+  /// Le numéro du conteneur, du connaissement ou du suivi.
+  reference             String
+  /// Le transporteur en texte libre ; `null` : pas encore connu.
+  carrier               String?
+  destinationLocationId String                  @map("destination_location_id")
+  status                FolieShopShipmentStatus @default(planned)
+  departedOn            DateTime?               @map("departed_on") @db.Date
+  expectedArrivalOn     DateTime?               @map("expected_arrival_on") @db.Date
+  arrivedOn             DateTime?               @map("arrived_on") @db.Date
+  plannedAt             DateTime                @map("planned_at") @db.Timestamptz(3)
+
+  lines           FolieShopShipmentLine[]
+  latenessNotices FolieShopShipmentLatenessNotice[]
+  landedCosts     FolieShopLandedCost[]
+  packingLists    FolieShopPackingList[]
+
+  @@index([status, expectedArrivalOn])
+  @@map("shipment")
+  @@schema("folie_shop")
+}
+
+/// Des pièces d'un article de commande dans un conteneur. Un conteneur annulé
+/// ou perdu garde ses lignes : elles ne comptent plus dans l'expédié.
+model FolieShopShipmentLine {
+  shipmentId  String                     @map("shipment_id")
+  shipment    FolieShopShipment          @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  orderItemId String                     @map("order_item_id")
+  orderItem   FolieShopPurchaseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  pieces      Int
+
+  @@id([shipmentId, orderItemId])
+  @@index([orderItemId])
+  @@map("shipment_line")
+  @@schema("folie_shop")
+}
+
+/// Un retard **déjà signalé** à la cloche : une ligne par conteneur et par
+/// date prévue. C'est la clé primaire qui empêche d'avertir deux fois.
+model FolieShopShipmentLatenessNotice {
+  shipmentId        String            @map("shipment_id")
+  shipment          FolieShopShipment @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  expectedArrivalOn DateTime          @map("expected_arrival_on") @db.Date
+  noticedAt         DateTime          @map("noticed_at") @db.Timestamptz(3)
+
+  @@id([shipmentId, expectedArrivalOn])
+  @@map("shipment_lateness_notice")
+  @@schema("folie_shop")
+}
+
+/// Un **frais d'approche** (§ 4.5) : ce qui a été payé, en centimes d'euro.
+/// Un montant ne se réécrit pas (un déclencheur le tient) : un frais faux se
+/// retire, et reste écrit.
+model FolieShopLandedCost {
+  id               String                        @id
+  shipmentId       String                        @map("shipment_id")
+  shipment         FolieShopShipment             @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  kind             FolieShopLandedCostKind
+  amountCents      Int                           @map("amount_cents")
+  /// La facture qui le justifie, en texte libre ; `null` : aucune.
+  invoiceReference String?                       @map("invoice_reference")
+  allocation       FolieShopLandedCostAllocation @default(value)
+  addedAt          DateTime                      @map("added_at") @db.Timestamptz(3)
+  /// L'instant du retrait ; `null` : le frais compte.
+  withdrawnAt      DateTime?                     @map("withdrawn_at") @db.Timestamptz(3)
+
+  @@index([shipmentId])
+  @@map("landed_cost")
+  @@schema("folie_shop")
+}
+
+/// Une **liste de colisage** confirmée (§ 4.4 bis). Le fichier d'origine dort
+/// au stockage, sous `storage_key`. Une seule est en vigueur par conteneur et
+/// par fournisseur (`packing_list_current`, unicité partielle posée par la
+/// migration) ; les remplacées restent écrites.
+model FolieShopPackingList {
+  id         String                   @id
+  shipmentId String                   @map("shipment_id")
+  shipment   FolieShopShipment        @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  supplierId String                   @map("supplier_id")
+  supplier   FolieShopSupplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  fileName   String                   @map("file_name")
+  storageKey String                   @map("storage_key")
+  importedAt DateTime                 @map("imported_at") @db.Timestamptz(3)
+  /// L'instant où une autre liste l'a remplacée ; `null` : en vigueur.
+  replacedAt DateTime?                @map("replaced_at") @db.Timestamptz(3)
+  cartons    FolieShopPackingCarton[]
+
+  @@index([shipmentId, supplierId])
+  @@index([supplierId])
+  @@map("packing_list")
+  @@schema("folie_shop")
+}
+
+/// Un **carton annoncé** : son numéro chez le fournisseur, celui de son étiquette.
+model FolieShopPackingCarton {
+  id            String                       @id
+  packingListId String                       @map("packing_list_id")
+  packingList   FolieShopPackingList         @relation(fields: [packingListId], references: [id], onDelete: Restrict)
+  /// Le rang du carton dans le fichier, à partir de 1.
+  position      Int
+  number        String
+  lines         FolieShopPackingCartonLine[]
+
+  @@unique([packingListId, number])
+  @@map("packing_carton")
+  @@schema("folie_shop")
+}
+
+/// Le contenu annoncé d'un carton, par article de commande.
+model FolieShopPackingCartonLine {
+  cartonId    String                     @map("carton_id")
+  carton      FolieShopPackingCarton     @relation(fields: [cartonId], references: [id], onDelete: Restrict)
+  orderItemId String                     @map("order_item_id")
+  orderItem   FolieShopPurchaseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  pieces      Int
+
+  @@id([cartonId, orderItemId])
+  @@index([orderItemId])
+  @@map("packing_carton_line")
+  @@schema("folie_shop")
+}
+
+/// Les **colonnes retenues** pour les listes d'un fournisseur (§ 4.4 bis), par
+/// leur en-tête ; `null` : son fichier ne donne pas cette information.
+model FolieShopPackingListLayout {
+  supplierId              String            @id @map("supplier_id")
+  supplier                FolieShopSupplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  cartonColumn            String            @map("carton_column")
+  piecesColumn            String            @map("pieces_column")
+  codeColumn              String?           @map("code_column")
+  supplierReferenceColumn String?           @map("supplier_reference_column")
+  sizeColumn              String?           @map("size_column")
+  colourColumn            String?           @map("colour_column")
+
+  @@map("packing_list_layout")
   @@schema("folie_shop")
 }

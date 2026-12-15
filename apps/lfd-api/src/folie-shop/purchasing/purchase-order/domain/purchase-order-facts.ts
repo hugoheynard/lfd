@@ -9,6 +9,7 @@ export const PURCHASE_ORDER_FACTS = {
   drafted: "folie_shop_purchase_order.drafted",
   lineAdded: "folie_shop_purchase_order.line_added",
   lineRemoved: "folie_shop_purchase_order.line_removed",
+  lineReduced: "folie_shop_purchase_order.line_reduced",
   linePriced: "folie_shop_purchase_order.line_priced",
   estimatedArrivalChanged: "folie_shop_purchase_order.estimated_arrival_changed",
   supplierReferenceChanged: "folie_shop_purchase_order.supplier_reference_changed",

@@ -6,14 +6,15 @@ import { onSubject } from './referential-support';
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur (`documentation/folie-shop/plan-stock.md`, § 4.1 à
- * 4.3). La phrase nomme le geste et son sujet (un carton par sa référence,
+ * commandes fournisseur, conteneurs (`documentation/folie-shop/plan-stock.md`,
+ * § 4.1 à 4.5). La phrase nomme le geste et son sujet (un carton par sa référence,
  * une commande par la nôtre) ; le fournisseur, les pièces et les dates passent
- * au détail. Aucun prix n'est au journal.
+ * au détail. Ni prix ni frais n'ont leur montant au journal.
  */
 const SUPPLIER: Noun = { the: 'le fournisseur', a: 'un fournisseur' };
 const PACK: Noun = { the: 'le carton fournisseur', a: 'un carton fournisseur' };
 const ORDER: Noun = { the: 'la commande fournisseur', a: 'une commande fournisseur' };
+const SHIPMENT: Noun = { the: 'le conteneur', a: 'un conteneur' };
 
 export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_supplier.declared': onSubject('a déclaré', SUPPLIER),
@@ -25,6 +26,7 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_purchase_order.drafted': onSubject('a commencé', ORDER),
   'folie_shop_purchase_order.line_added': onSubject('a ajouté une ligne à', ORDER),
   'folie_shop_purchase_order.line_removed': onSubject('a retiré une ligne de', ORDER),
+  'folie_shop_purchase_order.line_reduced': onSubject("a réduit la quantité d'une ligne de", ORDER),
   'folie_shop_purchase_order.line_priced': onSubject("a posé le prix d'une ligne de", ORDER),
   'folie_shop_purchase_order.estimated_arrival_changed': onSubject(
     "a changé la date d'arrivée estimée de",
@@ -37,4 +39,23 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_purchase_order.placed': onSubject('a passé', ORDER),
   'folie_shop_purchase_order.cancelled': onSubject('a annulé', ORDER),
   'folie_shop_purchase_order.closed': onSubject('a soldé', ORDER),
+  'folie_shop_shipment.planned': onSubject('a prévu', SHIPMENT),
+  'folie_shop_shipment.details_changed': onSubject('a corrigé', SHIPMENT),
+  'folie_shop_shipment.line_set': onSubject('a changé une ligne dans', SHIPMENT),
+  'folie_shop_shipment.line_removed': onSubject('a retiré une ligne dans', SHIPMENT),
+  'folie_shop_shipment.packing_list_imported': onSubject(
+    'a importé une liste de colisage dans',
+    SHIPMENT,
+  ),
+  'folie_shop_shipment.destination_changed': onSubject(
+    "a changé l'entrepôt de destination pour",
+    SHIPMENT,
+  ),
+  'folie_shop_shipment.departed': onSubject('a constaté le départ, pour', SHIPMENT),
+  'folie_shop_shipment.eta_changed': onSubject("a changé l'arrivée prévue, pour", SHIPMENT),
+  'folie_shop_shipment.arrived': onSubject("a constaté l'arrivée, pour", SHIPMENT),
+  'folie_shop_shipment.cancelled': onSubject('a annulé', SHIPMENT),
+  'folie_shop_shipment.lost': onSubject('a déclaré perdu', SHIPMENT),
+  'folie_shop_shipment.cost_added': onSubject("a ajouté un frais d'approche, pour", SHIPMENT),
+  'folie_shop_shipment.cost_withdrawn': onSubject("a retiré un frais d'approche, pour", SHIPMENT),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

@@ -469,6 +469,23 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   weightGrams: 'Poids',
   weightMinGrams: 'Minimum au poids',
   weightStepGrams: 'Pas de saisie',
+  // Les achats de la Folie Shop (`folie-shop/plan-stock.md`, § 4).
+  supplierId: 'Fournisseur (identifiant)',
+  countryCode: 'Pays (code)',
+  currencyCode: 'Devise',
+  destinationId: 'Entrepôt de destination (identifiant)',
+  estimatedArrivalOn: 'Arrivée estimée le',
+  expectedArrivalOn: 'Arrivée prévue le',
+  departedOn: 'Parti le',
+  arrivedOn: 'Arrivé le',
+  lineId: 'Ligne (identifiant)',
+  packId: 'Carton fournisseur (identifiant)',
+  packCount: 'Nombre de cartons',
+  items: 'Articles',
+  pieces: 'Pièces',
+  orderItemId: 'Article de commande (identifiant)',
+  cartons: 'Cartons',
+  costId: 'Frais d’approche (identifiant)',
   width: 'Largeur',
   windowMode: 'Créneau ou échéance',
   x: 'X',
@@ -489,6 +506,8 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   Partial<Record<JournalFactType, Readonly<Record<string, string>>>>
 > = {
   'allergen_entry.updated': { categoryId: 'Catégorie' },
+  // Un conteneur cite la commande fournisseur par sa référence, pas un rang.
+  'folie_shop_shipment.line_set': { order: 'Commande fournisseur' },
   // L'historique d'une commande dit toujours sa base : HT (pro) ou TTC.
   'order.placed': { totalCents: 'Total TTC', totalPretaxCents: 'Total HT' },
   // La commande offerte (plan de la commande offerte, O-8).

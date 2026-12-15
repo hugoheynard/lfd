@@ -248,8 +248,9 @@ commande tout seul.
   publie ; la devise dans une liste fermée de devises avec leur exposant ;
 - l'entrepôt de destination se lit par `ActiveWarehousesReader`, que le stock
   publie dans `stock/channels/` ;
-- `purchase_order.line_reduced` et le refus d'annuler une commande dont un
-  conteneur emporte une ligne viennent avec les conteneurs (S4).
+- réduire une ligne d'une commande passée, et le refus d'annuler une commande
+  dont un conteneur emporte une ligne, sont bâtis avec les conteneurs : voir
+  « Tranché au bâti de S4 », § 4.5.
 
 ### 4.4 `Shipment` — le conteneur
 
@@ -310,9 +311,8 @@ fichier, carton par carton, de ce qu'il a chargé. L'importer remplit les
 lignes du conteneur au lieu de les saisir.
 
 - **Le fichier** : CSV, et XLSX (la forme la plus fréquente chez les
-  fournisseurs textile). Aucune bibliothèque n'est au dépôt pour les lire
-  (vérifié le 2026-12-14) : le lot propose une bibliothèque standard
-  (`csv-parse`, `exceljs`) plutôt qu'un lecteur maison.
+  fournisseurs textile). S4 lit le CSV ; le XLSX reste à faire, avec une
+  bibliothèque standard (`exceljs`), absente du dépôt.
 - **La correspondance** : une ligne se reconnaît par le SKU, le GTIN ou la
   référence fournisseur du modèle avec sa taille et sa couleur ; les colonnes
   se désignent une fois par fournisseur, et le système retient ce choix.
@@ -357,6 +357,63 @@ part revalorisée  = arrondi(part × fraction en stock)
 `StockValue.quantity` compte quarantaine et transit (§ 9.2). Si elle est à
 zéro, toute la part est un écart. Rien ne réécrit
 la valeur d'un mouvement passé.
+
+**Tranché au bâti de S4** (2026-12-15), à confirmer par Hugo :
+
+_Les commandes_
+
+- une ligne passée se réduit SKU par SKU, jusqu'à **zéro** si rien n'en est
+  expédié ; elle ne remonte jamais ;
+- une commande soldée ne remplit plus de conteneur, mais ce qui est déjà en
+  conteneur reste à venir ;
+- archiver un fournisseur et lui commencer une commande prennent le même
+  verrou : un fournisseur archivé n'a jamais de commande ouverte.
+
+_Les conteneurs_
+
+- une ligne vise un **article** de commande (un SKU d'une ligne) : une ligne en
+  cartons en a plusieurs ;
+- le contenu se corrige **jusqu'à l'arrivée**, donc aussi en route ; il faut au
+  moins une ligne pour partir ;
+- un conteneur prévu compte déjà dans l'expédié ; annulé ou perdu, il rend ses
+  pièces ;
+- départ et arrivée se constatent : jamais un jour futur. Redits avec un autre
+  jour, ils le corrigent ;
+- un conteneur prévu qui n'est jamais parti est en retard lui aussi ;
+- les faits des achats ne vont qu'au **journal**, comme ceux de S3. Le lot qui
+  les écoute (S9, § 7.2) les écrira dans la boîte d'envoi.
+
+_Les frais_
+
+- ils ont leur route, sous `folie_shop_stock_value` ; le journal dit leur
+  nature, jamais leur montant ;
+- un frais ne se modifie pas : il se retire, reste écrit, et se ressaisit. Il
+  ne s'ajoute plus à un conteneur réceptionné (S7), annulé ou perdu.
+
+_La liste de colisage_
+
+- **CSV seulement** (virgule, point-virgule ou tabulation ; UTF-8 ou
+  Windows-1252), par un petit lecteur testé. Un classeur XLSX est refusé avec
+  le geste à faire : l'enregistrer en CSV. Le lire demande `exceljs` ;
+- la première ligne porte les en-têtes, et la colonne du carton est
+  obligatoire ;
+- une liste vaut pour **un fournisseur** : elle remplace ses lignes du
+  conteneur, pas celles des autres. L'ancienne liste reste écrite ;
+- elle se rattache aux seules commandes passées de ce fournisseur, dans leur
+  ordre de passage ;
+- corriger ensuite une ligne à la main ne réécrit pas les cartons annoncés ;
+- le fichier dort au stockage du fournil (`ProductionDocumentStore`), sous
+  `folie-shop/`, comme celui des événements.
+
+_L'à venir et les retards_
+
+- les achats publient leur part (`IncomingSupplyReader`) et la montrent ;
+  `IncomingStockReader`, qui y ajoute les transferts, vient avec eux (S6) ;
+- un conteneur sans date prévue prend celle que sa commande estime ;
+- l'avis s'adresse à `folie_shop_purchasing:write` et s'inscrit **avant** sa
+  marque « déjà signalé » : une panne entre les deux ne perd pas le retard, et
+  la clé de l'avis empêche de sonner deux fois. Il ouvre `/folie-shop` tant que
+  les conteneurs n'ont pas d'écran.
 
 ### 4.6 Le change
 

@@ -6,6 +6,7 @@ import {
   PackOfAnotherSupplierError,
   PurchaseOrderEmptyError,
   PurchaseOrderEndedError,
+  PurchaseOrderInShipmentError,
   PurchaseOrderLineNotFoundError,
   PurchaseOrderNotDraftError,
   PurchaseOrderNotPlacedError,
@@ -17,7 +18,9 @@ import {
   linePieces,
   packLine,
   pieceLine,
+  reducedLine,
   unitPrice,
+  type LineReduction,
   type PackLineInput,
   type PieceLineInput,
   type PurchaseOrderLine,
@@ -68,8 +71,8 @@ export interface PurchaseOrderDraft {
  *   └──abandonner──▶ cancelled ◀──annuler──┘
  * ```
  *
- * Les lignes et leurs prix ne bougent qu'en brouillon ; la base le refuse
- * aussi. La devise est copiée du fournisseur au brouillon et ne change plus.
+ * Les lignes et leurs prix ne bougent qu'en brouillon, sauf une quantité
+ * qu'on réduit une fois la commande passée ; la base refuse le reste. La devise est copiée du fournisseur au brouillon et ne change plus.
  */
 export class PurchaseOrder {
   private constructor(
@@ -185,6 +188,22 @@ export class PurchaseOrder {
     return true;
   }
 
+  /**
+   * Réduit la quantité d'un SKU d'une ligne, une fois la commande passée.
+   *
+   * @returns l'ancienne quantité, ou `null` si rien ne change.
+   * @throws {PurchaseOrderNotPlacedError} un brouillon se corrige ligne à ligne.
+   */
+  reduceLine(lineId: string, reduction: LineReduction): number | null {
+    this.assertPlaced("ses lignes se corrigent librement");
+    const reduced = reducedLine(this.requireLine(lineId), reduction);
+    if (reduced === null) {
+      return null;
+    }
+    this.currentLines = this.currentLines.map((line) => (line.id === lineId ? reduced.line : line));
+    return reduced.from;
+  }
+
   /** @returns `false` si c'est déjà la date. */
   changeEstimatedArrival(day: string): boolean {
     this.assertOpen();
@@ -230,15 +249,20 @@ export class PurchaseOrder {
   }
 
   /**
-   * Abandonne un brouillon, ou annule une commande passée.
+   * Abandonne un brouillon, ou annule une commande passée que rien n'emporte.
    *
+   * @param carriedBy les références des conteneurs qui emportent une de ses lignes.
    * @returns `false` si elle est déjà annulée.
+   * @throws {PurchaseOrderInShipmentError} un conteneur emporte une de ses lignes.
    */
-  cancel(): boolean {
+  cancel(carriedBy: readonly string[] = []): boolean {
     if (this.state.status === "cancelled") {
       return false;
     }
     this.assertOpen();
+    if (carriedBy.length > 0) {
+      throw new PurchaseOrderInShipmentError(this.reference, carriedBy);
+    }
     this.state = { ...this.state, status: "cancelled" };
     return true;
   }
@@ -253,10 +277,7 @@ export class PurchaseOrder {
     if (this.state.status === "closed") {
       return false;
     }
-    this.assertOpen();
-    if (this.state.status !== "placed") {
-      throw new PurchaseOrderNotPlacedError(this.reference);
-    }
+    this.assertPlaced("elle ne se solde pas");
     this.state = { ...this.state, status: "closed" };
     return true;
   }
@@ -290,6 +311,13 @@ export class PurchaseOrder {
     this.assertOpen();
     if (this.state.status !== "draft") {
       throw new PurchaseOrderNotDraftError(this.reference);
+    }
+  }
+
+  private assertPlaced(because: string): void {
+    this.assertOpen();
+    if (this.state.status !== "placed") {
+      throw new PurchaseOrderNotPlacedError(this.reference, because);
     }
   }
 

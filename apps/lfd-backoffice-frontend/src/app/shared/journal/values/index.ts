@@ -1,6 +1,7 @@
 import { ACCOUNTING_VALUES } from './accounting-values';
 import { ACCOUNTS_VALUES } from './accounts-values';
 import { COMMERCE_VALUES } from './commerce-values';
+import { FOLIE_SHOP_VALUES } from './folie-shop-values';
 import { ORDERS_VALUES } from './orders-values';
 import { PRICING_VALUES } from './pricing-values';
 import { REFERENTIAL_VALUES } from './referential-values';
@@ -31,6 +32,7 @@ export const VALUE_FAMILIES: readonly ValueFamily[] = [
   PRICING_VALUES,
   ACCOUNTING_VALUES,
   TEAM_VALUES,
+  FOLIE_SHOP_VALUES,
 ];
 
 export { ROOT_RECORD, type ValueDomain, type ValueFamily } from './value-domain';

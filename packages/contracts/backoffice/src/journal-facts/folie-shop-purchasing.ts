@@ -4,17 +4,17 @@ import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from 
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur (`documentation/folie-shop/plan-stock.md`, § 4.1–4.3
- * et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
+ * commandes fournisseur, conteneurs (`documentation/folie-shop/plan-stock.md`,
+ * § 4.1–4.5 et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
  * `journal.append`, dans la transaction du geste.
  *
  * Un fournisseur s'y cite par son nom figé à l'écriture, un carton par sa
  * référence chez le fournisseur, une commande par sa référence à nous
- * (`PO-2026-0001`).
+ * (`PO-2026-0001`), un conteneur par son numéro.
  *
  * 🔴 Aucun prix : le journal se lit avec le droit de l'application, et le
  * coût est sous `folie_shop_stock_value` (§ 2). Un prix posé se dit sans son
- * montant (`line_priced`).
+ * montant (`line_priced`), un frais d'approche aussi (`cost_added`).
  */
 
 /** Un fait qui ne dit que son sujet. */
@@ -37,13 +37,23 @@ const pieces = () => z.array(z.strictObject({ sku: z.string().min(1), pieces: co
 /** Un geste sur une ligne de commande, citée par son identifiant. */
 const onLine = () => fact(payload({ subjectLabel: subjectLabel(), lineId: z.string().min(1) }));
 
+/** Un frais d'approche : sa nature, jamais son montant. */
+const landedCost = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      costId: z.string().min(1),
+      kind: z.enum(["freight", "customs_duty", "forwarding", "insurance", "other"]),
+    }),
+  );
+
 export const FOLIE_SHOP_PURCHASING_FACTS = {
   /** `countryCode` : ISO 3166-1 alpha-2 ; `currencyCode` : ISO 4217. */
   "folie_shop_supplier.declared": fact(
     payload({
       subjectLabel: subjectLabel(),
-      countryCode: z.string().length(2),
-      currencyCode: z.string().length(3),
+      countryCode: z.string().min(1),
+      currencyCode: z.string().min(1),
     }),
   ),
   "folie_shop_supplier.details_changed": named(),
@@ -71,6 +81,16 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
     }),
   ),
   "folie_shop_purchase_order.line_removed": onLine(),
+  /** « Le fournisseur ne livrera que 80 » : `from` et `to`, en pièces de ce SKU. */
+  "folie_shop_purchase_order.line_reduced": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      lineId: z.string().min(1),
+      sku: z.string().min(1),
+      from: count(),
+      to: count(),
+    }),
+  ),
   /** Le prix posé ne s'écrit pas ici : il est sous le droit de la valeur. */
   "folie_shop_purchase_order.line_priced": onLine(),
   "folie_shop_purchase_order.estimated_arrival_changed": fact(
@@ -88,4 +108,52 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
   "folie_shop_purchase_order.placed": ofSupplier({ pieces: count() }),
   "folie_shop_purchase_order.cancelled": named(),
   "folie_shop_purchase_order.closed": named(),
+  /** `destinationId` : l'entrepôt du stock ; `expectedArrivalOn` : le jour de Paris, `null` : inconnu. */
+  "folie_shop_shipment.planned": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      destinationId: z.string().min(1),
+      expectedArrivalOn: day().nullable(),
+    }),
+  ),
+  "folie_shop_shipment.details_changed": named(),
+  /** `order` : la référence de la commande ; `pieces` : la quantité posée, pas l'écart. */
+  "folie_shop_shipment.line_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      orderItemId: z.string().min(1),
+      order: z.string().min(1),
+      sku: z.string().min(1),
+      pieces: count(),
+    }),
+  ),
+  "folie_shop_shipment.line_removed": fact(
+    payload({ subjectLabel: subjectLabel(), orderItemId: z.string().min(1) }),
+  ),
+  /** La liste de colisage d'un fournisseur a rempli ses lignes du conteneur. */
+  "folie_shop_shipment.packing_list_imported": ofSupplier({
+    fileName: z.string().min(1),
+    cartons: count(),
+    pieces: count(),
+  }),
+  /** `from` et `to` : deux entrepôts du stock. */
+  "folie_shop_shipment.destination_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      from: z.string().min(1),
+      to: z.string().min(1),
+    }),
+  ),
+  "folie_shop_shipment.departed": fact(
+    payload({ subjectLabel: subjectLabel(), departedOn: day() }),
+  ),
+  /** `from` : `null` quand l'arrivée prévue n'était pas encore connue. */
+  "folie_shop_shipment.eta_changed": fact(
+    payload({ subjectLabel: subjectLabel(), from: day().nullable(), to: day() }),
+  ),
+  "folie_shop_shipment.arrived": fact(payload({ subjectLabel: subjectLabel(), arrivedOn: day() })),
+  "folie_shop_shipment.cancelled": named(),
+  "folie_shop_shipment.lost": named(),
+  "folie_shop_shipment.cost_added": landedCost(),
+  "folie_shop_shipment.cost_withdrawn": landedCost(),
 } as const satisfies JournalFactFamily;

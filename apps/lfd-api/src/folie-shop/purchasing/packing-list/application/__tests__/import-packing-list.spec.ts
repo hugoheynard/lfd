@@ -1,0 +1,124 @@
+import { shippable } from "../../../shipment/domain/entities/__tests__/shipment-fixtures.js";
+import {
+  ShipmentExceedsOrderError,
+  ShipmentStatusError,
+} from "../../../shipment/domain/errors/shipment-errors.js";
+import {
+  PackingListLayoutMissingError,
+  PackingListUnresolvedError,
+  UnreadablePackingListError,
+} from "../../domain/errors/packing-list-errors.js";
+import { ImportPackingListCommand } from "../import-packing-list.js";
+import { packingListWorld, submission } from "./packing-list-doubles.js";
+
+const CSV = "CTN;SKU;QTY\nC1;MUG;70\nC2;TEE-S;20\n";
+
+const command = (...args: Parameters<typeof submission>) =>
+  new ImportPackingListCommand(submission(...args), "staff-1", "k-1");
+
+const contents = (w: ReturnType<typeof packingListWorld>) =>
+  Object.fromEntries(
+    (w.shipments.rows.get("sh-1")?.lines ?? []).map((line) => [line.orderItemId, line.pieces]),
+  );
+
+describe("ImportPackingListHandler", () => {
+  it("remplit le conteneur, garde fichier, cartons et colonnes, et journalise", async () => {
+    const w = packingListWorld();
+    const id = await w.handler.execute(command(CSV));
+    expect(contents(w)).toEqual({ "mug-old": 60, "mug-new": 10, "tee-s": 20 });
+    expect(w.lists.lists.map((list) => list.id)).toEqual([id]);
+    expect([...w.bucket.objects.keys()]).toEqual([`folie-shop/packing-lists/${id}.csv`]);
+    expect(w.layouts.kept.get("sup-1")?.columns.carton).toBe("CTN");
+    expect(w.journal.facts).toMatchObject([
+      {
+        type: "folie_shop_shipment.packing_list_imported",
+        payload: {
+          supplierId: "sup-1",
+          supplier: "Atelier Ningbo",
+          fileName: "ningbo.csv",
+          cartons: 2,
+          pieces: 90,
+        },
+      },
+    ]);
+  });
+
+  it("le même envoi rejoué ne range rien de plus", async () => {
+    const w = packingListWorld();
+    const id = await w.handler.execute(command(CSV));
+    expect(await w.handler.execute(command(CSV))).toBe(id);
+    expect(w.lists.lists).toHaveLength(1);
+  });
+
+  it("remplace les lignes de ce fournisseur, pas celles d'un autre", async () => {
+    const w = packingListWorld();
+    const porto = shippable({ orderItemId: "porto-1", supplierId: "sup-2", sku: "SAC" });
+    w.items.items.set("porto-1", porto);
+    const shipment = await w.shipments.load("sh-1");
+    shipment?.setLine(porto, 7);
+    shipment?.setLine(shippable({ orderItemId: "tee-m", sku: "TEE-M", ordered: 20 }), 3);
+    if (shipment !== null) w.shipments.seed(shipment);
+    await w.handler.execute(command(CSV));
+    expect(contents(w)).toEqual({ "porto-1": 7, "mug-old": 60, "mug-new": 10, "tee-s": 20 });
+  });
+
+  it("lit les colonnes retenues quand on n'en désigne pas, et les demande la première fois", async () => {
+    const w = packingListWorld();
+    await expect(w.handler.execute(command(CSV, { columns: null }))).rejects.toBeInstanceOf(
+      PackingListLayoutMissingError,
+    );
+    await w.handler.execute(command(CSV));
+    await w.handler.execute(
+      new ImportPackingListCommand(submission(CSV, { columns: null }), "staff-1", "k-2"),
+    );
+    expect(w.lists.lists).toHaveLength(2);
+  });
+
+  it("une ligne non rattachée arrête tout, avant qu'un octet soit rangé", async () => {
+    const w = packingListWorld();
+    await expect(w.handler.execute(command(`${CSV}C3;VASE;1\n`))).rejects.toBeInstanceOf(
+      PackingListUnresolvedError,
+    );
+    expect(w.bucket.objects.size).toBe(0);
+    expect(contents(w)).toEqual({});
+  });
+
+  it("retire le fichier rangé quand l'écriture échoue, ou quand le reste a fondu entre-temps", async () => {
+    const w = packingListWorld();
+    w.lists.failure = new Error("base en panne");
+    await expect(w.handler.execute(command(CSV))).rejects.toThrow("base en panne");
+    expect(w.bucket.objects.size).toBe(0);
+
+    const raced = packingListWorld();
+    raced.items.hold = () =>
+      Promise.resolve(
+        new Map(
+          [...raced.items.items].map(([id, item]) => [id, { ...item, shippedElsewhere: 99 }]),
+        ),
+      );
+    await expect(raced.handler.execute(command(CSV))).rejects.toBeInstanceOf(
+      ShipmentExceedsOrderError,
+    );
+    expect(raced.bucket.objects.size).toBe(0);
+  });
+
+  it("refuse un conteneur dont le contenu est figé", async () => {
+    const w = packingListWorld();
+    const shipment = await w.shipments.load("sh-1");
+    shipment?.cancel();
+    if (shipment !== null) w.shipments.seed(shipment);
+    await expect(w.handler.execute(command(CSV))).rejects.toBeInstanceOf(ShipmentStatusError);
+  });
+
+  it.each([
+    ["vide", Buffer.alloc(0)],
+    ["un classeur Excel", Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00])],
+    ["un guillemet jamais refermé", Buffer.from('CTN;SKU;QTY\n"C1;MUG;1')],
+    ["trop lourd", Buffer.alloc(1_048_577, "a")],
+  ])("refuse un fichier : %s", async (_case, bytes) => {
+    const w = packingListWorld();
+    await expect(w.handler.execute(command("", { bytes }))).rejects.toBeInstanceOf(
+      UnreadablePackingListError,
+    );
+  });
+});

@@ -13,8 +13,8 @@ import { dateColumnOf, ORDER_LINES_INCLUDE, toSnapshot } from "./purchase-order.
  * brouillon se réconcilient avec l'agrégat : une ligne retirée disparaît
  * avec ses pièces (rien ne la cite tant que la commande n'est pas passée),
  * une ligne neuve s'écrit avec ses pièces, un prix se met à jour. Une
- * commande sortie du brouillon n'écrit plus que sa propre ligne : la base
- * refuserait le reste.
+ * commande passée n'écrit plus que sa propre ligne et les quantités réduites :
+ * la base refuserait le reste.
  */
 @Injectable()
 export class PrismaPurchaseOrderRepository extends PurchaseOrderRepository {
@@ -56,6 +56,25 @@ export class PrismaPurchaseOrderRepository extends PurchaseOrderRepository {
     });
     if (order.status === "draft") {
       await this.reconcileLines(order.id, lines);
+    }
+    if (order.status === "placed") {
+      await this.writeReductions(order.id, lines);
+    }
+  }
+
+  private async writeReductions(
+    orderId: string,
+    lines: readonly PurchaseOrderLine[],
+  ): Promise<void> {
+    const stored = await this.prisma.folieShopPurchaseOrderItem.findMany({
+      where: { line: { orderId } },
+      select: { id: true, pieces: true },
+    });
+    const before = new Map(stored.map((item) => [item.id, item.pieces]));
+    for (const { id, pieces } of lines.flatMap((line) => line.items)) {
+      if (before.get(id) !== pieces) {
+        await this.prisma.folieShopPurchaseOrderItem.update({ where: { id }, data: { pieces } });
+      }
     }
   }
 

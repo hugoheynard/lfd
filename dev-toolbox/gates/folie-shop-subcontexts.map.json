@@ -31,6 +31,14 @@
     "FolieShopPurchaseOrderCounter": "purchasing",
     "FolieShopPurchaseOrder": "purchasing",
     "FolieShopPurchaseOrderLine": "purchasing",
-    "FolieShopPurchaseOrderItem": "purchasing"
+    "FolieShopPurchaseOrderItem": "purchasing",
+    "FolieShopShipment": "purchasing",
+    "FolieShopShipmentLine": "purchasing",
+    "FolieShopShipmentLatenessNotice": "purchasing",
+    "FolieShopLandedCost": "purchasing",
+    "FolieShopPackingList": "purchasing",
+    "FolieShopPackingCarton": "purchasing",
+    "FolieShopPackingCartonLine": "purchasing",
+    "FolieShopPackingListLayout": "purchasing"
   }
 }

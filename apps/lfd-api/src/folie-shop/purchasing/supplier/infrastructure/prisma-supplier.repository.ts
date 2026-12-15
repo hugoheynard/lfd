@@ -8,7 +8,9 @@ import { SupplierRepository } from "../domain/ports/supplier.repository.js";
 import { toSnapshot } from "./supplier.mapper.js";
 
 /**
- * Adaptateur Prisma du port d'écriture du fournisseur. L'unicité partielle
+ * Adaptateur Prisma du port d'écriture du fournisseur. `load` verrouille la
+ * ligne (`FOR UPDATE`) jusqu'au `COMMIT` du geste : archiver un fournisseur
+ * et lui commencer une commande se suivent, jamais ne se croisent. L'unicité partielle
  * du nom en service se traduit en l'erreur que le geste lève quand il la voit
  * avant : deux saisies simultanées finissent sur le même message.
  */
@@ -19,6 +21,8 @@ export class PrismaSupplierRepository extends SupplierRepository {
   }
 
   async load(id: string): Promise<Supplier | null> {
+    await this.prisma
+      .$queryRaw`SELECT "id" FROM "folie_shop"."supplier" WHERE "id" = ${id} FOR UPDATE`;
     const row = await this.prisma.folieShopSupplier.findUnique({ where: { id } });
     return row === null ? null : Supplier.rehydrate(toSnapshot(row));
   }

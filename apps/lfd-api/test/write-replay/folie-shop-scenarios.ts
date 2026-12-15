@@ -5,6 +5,8 @@ import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 const SUPPLIERS = "/folie-shop/admin/purchasing/suppliers";
 const ORDERS = "/folie-shop/admin/purchasing/orders";
 
+const SHIPMENTS = "/folie-shop/admin/purchasing/shipments";
+
 const SUPPLIER_BODY = {
   name: "Atelier Ningbo",
   countryCode: "CN",
@@ -72,6 +74,91 @@ async function seededOrder(ctx: E2eContext): Promise<string> {
     .expect(201);
   return jsonBody<{ id: string }>(created).id;
 }
+
+/** Un entrepôt neuf ; son identifiant. */
+async function seededWarehouse(ctx: E2eContext): Promise<string> {
+  const created = await ctx
+    .asSub(STAFF)
+    .post("/folie-shop/admin/stock/locations")
+    .set(INTENT_KEY, freshIntent())
+    .send({ kind: "warehouse", name: "Entrepôt des conteneurs" })
+    .expect(201);
+  return jsonBody<{ id: string }>(created).id;
+}
+
+const shipmentBody = (destinationLocationId: string) => ({
+  reference: "MSKU-1234565",
+  carrier: null,
+  destinationLocationId,
+  expectedArrivalOn: null,
+});
+
+/** Un conteneur prévu, vide ; son identifiant. */
+async function seededShipment(ctx: E2eContext): Promise<string> {
+  const created = await ctx
+    .asSub(STAFF)
+    .post(SHIPMENTS)
+    .set(INTENT_KEY, freshIntent())
+    .send(shipmentBody(await seededWarehouse(ctx)))
+    .expect(201);
+  return jsonBody<{ id: string }>(created).id;
+}
+
+/** Une commande passée de dix pièces d'un SKU ; son fournisseur et ce SKU. */
+async function seededPlacedOrder(ctx: E2eContext): Promise<{ supplierId: string; sku: string }> {
+  const sku = await seededSku(ctx);
+  const orderId = await seededOrder(ctx);
+  const line = await ctx
+    .asSub(STAFF)
+    .post(`${ORDERS}/${orderId}/lines/pieces`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ sku, pieces: 10 })
+    .expect(201);
+  await ctx
+    .asSub(STAFF)
+    .put(
+      `/folie-shop/admin/purchasing/order-prices/${orderId}/lines/${jsonBody<{ id: string }>(line).id}`,
+    )
+    .send({ unitPriceMinor: 450 })
+    .expect(204);
+  await ctx.asSub(STAFF).post(`${ORDERS}/${orderId}/place`).expect(204);
+  const order = await ctx.asSub(STAFF).get(`${ORDERS}/${orderId}`).expect(200);
+  return { supplierId: jsonBody<{ supplierId: string }>(order).supplierId, sku };
+}
+
+const SHIPMENT_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/purchasing/shipment/http/admin-shipments.controller.ts", "plan")]: async ({
+    ctx,
+  }) => ({ sub: STAFF, path: SHIPMENTS, body: shipmentBody(await seededWarehouse(ctx)) }),
+  [routeKey("folie-shop/purchasing/landed-cost/http/admin-landed-costs.controller.ts", "add")]:
+    async ({ ctx }) => ({
+      sub: STAFF,
+      path: `/folie-shop/admin/purchasing/shipment-costs/${await seededShipment(ctx)}`,
+      body: { kind: "freight", amountCents: 125_000, invoiceReference: null },
+    }),
+  [routeKey("folie-shop/purchasing/packing-list/http/admin-packing-lists.controller.ts", "import")]:
+    async ({ ctx }) => {
+      const { supplierId, sku } = await seededPlacedOrder(ctx);
+      return {
+        sub: STAFF,
+        path: `${SHIPMENTS}/${await seededShipment(ctx)}/packing-lists`,
+        fields: {
+          request: JSON.stringify({
+            supplierId,
+            columns: { carton: "CTN", pieces: "QTY", code: "SKU" },
+          }),
+        },
+        files: [
+          {
+            field: "file",
+            content: Buffer.from(`CTN,SKU,QTY\nC1,${sku},10\n`),
+            filename: "liste.csv",
+            contentType: "text/csv",
+          },
+        ],
+      };
+    },
+};
 
 const PURCHASING_SCENARIOS: ScenarioSet = {
   [routeKey("folie-shop/purchasing/supplier/http/admin-suppliers.controller.ts", "declare")]: () =>
@@ -151,7 +238,7 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
  * Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une
  * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
- * deux ajouts de ligne.
+ * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage.
  */
 export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   [routeKey(
@@ -225,4 +312,5 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
     };
   },
   ...PURCHASING_SCENARIOS,
+  ...SHIPMENT_SCENARIOS,
 };

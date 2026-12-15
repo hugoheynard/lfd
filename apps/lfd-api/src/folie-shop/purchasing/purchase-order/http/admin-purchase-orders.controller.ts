@@ -16,6 +16,7 @@ import { DraftPurchaseOrderCommand } from "../application/draft-purchase-order.j
 import { GetPurchaseOrderQuery } from "../application/get-purchase-order.js";
 import { ListPurchaseOrdersQuery } from "../application/list-purchase-orders.js";
 import { PlacePurchaseOrderCommand } from "../application/place-purchase-order.js";
+import { ReducePurchaseOrderLineCommand } from "../application/reduce-purchase-order-line.js";
 import { RemovePurchaseOrderLineCommand } from "../application/remove-purchase-order-line.js";
 import type {
   PurchaseOrderSummary,
@@ -27,12 +28,14 @@ import {
   draftPurchaseOrderSchema,
   estimatedArrivalSchema,
   purchaseOrderStatusQuerySchema,
+  reduceLineSchema,
   supplierOrderReferenceSchema,
   type AddPackLineBody,
   type AddPieceLineBody,
   type DraftPurchaseOrderBody,
   type EstimatedArrivalBody,
   type PurchaseOrderStatusQuery,
+  type ReduceLineBody,
   type SupplierOrderReferenceBody,
 } from "./purchase-order-payloads.js";
 
@@ -42,8 +45,8 @@ interface Created {
 
 /**
  * **Les commandes fournisseur de la Folie Shop** — lister, lire, commencer,
- * ajouter et retirer des lignes, corriger la date et la référence, passer,
- * annuler, solder (`plan-stock.md`, § 4.3).
+ * ajouter et retirer des lignes, réduire une quantité, corriger la date et la
+ * référence, passer, annuler, solder (`plan-stock.md`, § 4.3).
  *
  * Monté sous `/folie-shop` : `/folie-shop/admin/purchasing/orders`. Aucun
  * prix n'y paraît ni ne s'y pose : le droit est `folie_shop_purchasing`, et
@@ -119,6 +122,20 @@ export class AdminPurchaseOrdersController {
   async removeLine(@Param("id") id: string, @Param("lineId") lineId: string): Promise<void> {
     await this.commands.execute<RemovePurchaseOrderLineCommand, void>(
       new RemovePurchaseOrderLineCommand(id, lineId),
+    );
+  }
+
+  /** « Le fournisseur ne livrera que 80 » : la quantité d'un SKU d'une ligne passée. */
+  @Patch(":id/lines/:lineId/pieces")
+  @HttpCode(204)
+  @Idempotent("pose un état : la même quantité renvoyée ne s'écrit pas")
+  async reduceLine(
+    @Param("id") id: string,
+    @Param("lineId") lineId: string,
+    @Body(new ZodBody(reduceLineSchema)) body: ReduceLineBody,
+  ): Promise<void> {
+    await this.commands.execute<ReducePurchaseOrderLineCommand, void>(
+      new ReducePurchaseOrderLineCommand(id, lineId, body.sku, body.pieces),
     );
   }
 
