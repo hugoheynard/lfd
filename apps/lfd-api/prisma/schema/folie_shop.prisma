@@ -662,3 +662,48 @@ model FolieShopStockValue {
   @@map("stock_value")
   @@schema("folie_shop")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les réservations du stock (lot S2 de documentation/folie-shop/plan-stock.md,
+// § 5.4). Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'une réservation (§ 5.4) : une valeur écrite, elle garde son nom.
+/// Seule `live` pèse dans `stock_allocation.reserved`.
+enum FolieShopStockReservationState {
+  live
+  consumed
+  released
+  expired
+
+  @@map("stock_reservation_state")
+  @@schema("folie_shop")
+}
+
+/// Une **réservation** : la promesse d'une quantité d'un article à un
+/// emplacement, pour un détenteur opaque (un panier, un transfert préparé).
+/// Chaque transition part de `live`, une seule fois (un déclencheur refuse
+/// la suite, et la suppression) ; le réservé de l'emplacement ne baisse que
+/// si la transition a touché la ligne.
+model FolieShopStockReservation {
+  id         String                         @id
+  holderType String                         @map("holder_type")
+  holderId   String                         @map("holder_id")
+  locationId String                         @map("location_id")
+  itemRef    String                         @map("item_ref")
+  lotRef     String                         @default("NONE") @map("lot_ref")
+  quantity   Int
+  /// `null` : la réservation ne s'échoit pas (un transfert préparé).
+  expiresAt  DateTime?                      @map("expires_at") @db.Timestamptz(3)
+  state      FolieShopStockReservationState @default(live)
+  /// L'instant du `Clock` de la pose.
+  placedAt   DateTime                       @map("placed_at") @db.Timestamptz(3)
+  /// L'instant du `Clock` de la transition ; `null` tant qu'elle est `live`.
+  endedAt    DateTime?                      @map("ended_at") @db.Timestamptz(3)
+
+  @@index([holderType, holderId])
+  @@index([locationId, itemRef, lotRef, state])
+  @@index([state, expiresAt])
+  @@map("stock_reservation")
+  @@schema("folie_shop")
+}

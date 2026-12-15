@@ -21,6 +21,7 @@
     "FolieShopStockLocation": "stock",
     "FolieShopStockBin": "stock",
     "FolieShopStockMovement": "stock",
+    "FolieShopStockReservation": "stock",
     "FolieShopStockLevel": "stock",
     "FolieShopStockAllocation": "stock",
     "FolieShopStockValue": "stock"

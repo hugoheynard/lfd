@@ -576,6 +576,18 @@ affiché par la boutique n'est donc jamais refusé à cause d'un panier expiré.
 La durée de vie d'une réservation de panier, et le moment où on la pose,
 appartiennent au plan de la boutique ; le stock fournit le mécanisme.
 
+**Tranché au bâti de S2** (2026-12-15) :
+
+- un détenteur se désigne par `(holderType, holderId)` : consommer ou relâcher
+  vise **toutes** ses réservations vivantes, sans geste partiel ;
+- la pose dit son audience (`internal` ou `web`) ; seul `web` teste le stock
+  de sécurité, et l'audience n'est pas stockée ;
+- une réservation échue mais pas encore balayée se consomme si elle gagne la
+  course : son réservé compte encore, rien ne se désaccorde ;
+- une consommation sort **exactement** la quantité réservée, par emplacement,
+  article et lot ;
+- la réservation porte le lot, `NONE` par défaut, comme la clé du solde.
+
 ### 5.5 L'à venir
 
 L'**à venir** d'un SKU pour un emplacement, c'est :

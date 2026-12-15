@@ -881,6 +881,22 @@ async function hourlySweeps(env: Env): Promise<void> {
 }
 
 /**
+ * Réveille le container et fait expirer les réservations du stock de la Folie
+ * Shop dont l'échéance est passée (`documentation/folie-shop/plan-stock.md`,
+ * § 5.4). Sur le cron de RAFRAÎCHISSEMENT : un panier échu rend sa pièce en
+ * cinq minutes au plus — la pose relâche déjà, elle, les échues de l'article
+ * qu'elle réserve. Même porte et même jeton que la boîte d'envoi ; idempotent
+ * (chaque expiration est conditionnelle sur l'état `live`).
+ */
+async function triggerStockReservationSweep(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-shop/admin/stock/reservations/sweep");
+}
+
+/**
  * Les balayages du cron de rafraîchissement, chacun pour soi : un échec de
  * l'un (container qui répond mal, réseau) ne prive pas les suivants de leur
  * tour. Le prochain passage est dans cinq minutes ; l'échec ne fait pas
@@ -901,6 +917,7 @@ async function refreshSweeps(env: Env): Promise<void> {
     triggerCardIncreases(env),
     triggerVitrineSweep(env),
     triggerPlannerSweep(env),
+    triggerStockReservationSweep(env),
   ]);
 }
 

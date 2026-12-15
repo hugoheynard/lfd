@@ -459,6 +459,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieShopStockLevel: "folie_shop",
   FolieShopStockLocation: "folie_shop",
   FolieShopStockMovement: "folie_shop",
+  FolieShopStockReservation: "folie_shop",
   FolieShopStockValue: "folie_shop",
 };
 

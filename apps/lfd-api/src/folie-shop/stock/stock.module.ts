@@ -33,6 +33,17 @@ import { PrismaLocationOccupancy } from "./location/infrastructure/prisma-locati
 import { PrismaLocationUniqueness } from "./location/infrastructure/prisma-location-uniqueness.js";
 import { PrismaStockLocationReader } from "./location/infrastructure/prisma-stock-location.reader.js";
 import { PrismaStockLocationRepository } from "./location/infrastructure/prisma-stock-location.repository.js";
+import { ConsumeStockReservationsHandler } from "./reservation/application/consume-stock-reservations.js";
+import { PlaceStockReservationsHandler } from "./reservation/application/place-stock-reservations.js";
+import { ReleaseStockReservationsHandler } from "./reservation/application/release-stock-reservations.js";
+import { SweepExpiredStockReservationsHandler } from "./reservation/application/sweep-expired-stock-reservations.js";
+import { DueStockReservations } from "./reservation/domain/ports/due-stock-reservations.js";
+import { StockPostings } from "./reservation/domain/ports/stock-postings.js";
+import { StockReservationRepository } from "./reservation/domain/ports/stock-reservation.repository.js";
+import { StockReservationSweepController } from "./reservation/http/stock-reservation-sweep.controller.js";
+import { BusStockPostings } from "./reservation/infrastructure/bus-stock-postings.js";
+import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-due-stock-reservations.js";
+import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
 
 /**
  * **Le stock de la Folie Shop** — emplacements et adresses, registre des
@@ -40,14 +51,16 @@ import { PrismaStockLocationRepository } from "./location/infrastructure/prisma-
  * § 2, § 5 et § 9).
  *
  * Rien n'en sort encore : l'écriture au stock (`PostStockMovementsCommand`)
- * passe par le bus, et les lectures publiées (§ 11) viendront avec les
- * gestes qui les servent.
+ * et les réservations (poser, consommer, relâcher — § 5.4) passent par le
+ * bus, et les lectures publiées (§ 11) viendront avec les gestes qui les
+ * servent. La seule route des réservations est le balayage des échues.
  */
 @Module({
   controllers: [
     AdminStockLocationsController,
     AdminStockChecksController,
     AdminStockValueChecksController,
+    StockReservationSweepController,
   ],
   providers: [
     { provide: StockLocationRepository, useClass: PrismaStockLocationRepository },
@@ -71,6 +84,13 @@ import { PrismaStockLocationRepository } from "./location/infrastructure/prisma-
     PostStockMovementsHandler,
     CheckStockBalancesHandler,
     CheckStockValueHandler,
+    { provide: StockReservationRepository, useClass: PrismaStockReservationRepository },
+    { provide: DueStockReservations, useClass: PrismaDueStockReservations },
+    { provide: StockPostings, useClass: BusStockPostings },
+    PlaceStockReservationsHandler,
+    ConsumeStockReservationsHandler,
+    ReleaseStockReservationsHandler,
+    SweepExpiredStockReservationsHandler,
   ],
 })
 export class FolieShopStockModule {}

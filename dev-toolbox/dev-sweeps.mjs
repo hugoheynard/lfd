@@ -43,6 +43,8 @@ export const EVERY_FIVE_MINUTES = [
   "admin/mail/requests/watch",
   // Le planificateur des pros : les colonnes dont l'instant de conversion est atteint.
   "admin/planner/sweep",
+  // Les réservations échues du stock de la Folie Shop (plan-stock.md, § 5.4).
+  "folie-shop/admin/stock/reservations/sweep",
 ];
 
 /** À chaque heure pile, comme le cron `0 *` du Worker (`hourlySweeps`). */
