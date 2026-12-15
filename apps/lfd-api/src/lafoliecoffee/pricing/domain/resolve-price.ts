@@ -22,6 +22,7 @@ import {
 import { isCumulative, resolveCumulativeStage } from "./cumulative-promotions.js";
 import { admissionOf, passesSeal } from "./mercuriale-seal.js";
 import { applies, rejectionCauseOf, winnerOf } from "./specificity.js";
+import { applyOneOffGesture, type OneOffGesture } from "./one-off-gesture.js";
 import { ladderAsRule } from "./volume-ladder.js";
 import { promotionRulesFor } from "./promotion-as-rule.js";
 import type { AdmittedPromotion } from "../../promotions/domain/live-promotion.js";
@@ -56,12 +57,16 @@ import type { CompanyMercuriale } from "./entities/company-mercuriale.js";
  * @throws {InvalidCanonicalPriceError} prix canonique nul ou négatif.
  * @throws {InvalidAlterationError} grandeur d'altération non strictement positive.
  * @throws {AmbiguousPriceRulesError} deux règles également spécifiques dans un étage.
+ * @throws {GestureBelowPriceLimitError} un geste ponctuel passerait sous la limite.
+ * @throws {GesturePriceNotLowerError} un geste ponctuel ne baisse pas le prix.
+ * @throws {GesturePriceAlreadyZeroError} un geste ponctuel sur un prix déjà nul.
  */
 export function resolvePrice(
   canonicalMillicents: number,
   inputs: PriceInputs,
   context: PricingContext,
   floor: PriceFloor | null = null,
+  gesture: OneOffGesture | null = null,
 ): ResolvedPrice {
   // 🔴 **L'assemblage est ICI, et c'est tout l'objet du changement.**
   //
@@ -195,8 +200,9 @@ export function resolvePrice(
   // prix négatif n'en est pas un — ce serait un remboursement.
   const rounded = roundToCents(finalExact);
   const clampedToZero = rounded < 0;
+  const chainUnitMillicents = clampedToZero ? 0 : rounded;
 
-  return {
+  const chained: ResolvedPrice = {
     basePriceMillicents: canonicalMillicents,
     steps,
     floored,
@@ -210,7 +216,17 @@ export function resolvePrice(
       .filter((entry) => entry.cause === "sealed")
       .map((entry) => entry.ruleId),
     rejected,
-    finalMillicents: clampedToZero ? 0 : rounded,
+    finalMillicents: chainUnitMillicents,
+  };
+  // Sans geste, le résultat est celui de la chaîne, au champ près.
+  if (gesture === null) {
+    return chained;
+  }
+  const gestured = applyOneOffGesture(gesture, running, lowest, chainUnitMillicents);
+  return {
+    ...chained,
+    gesture: { ...gesture, chainUnitMillicents },
+    finalMillicents: roundToCents(gestured),
   };
 }
 

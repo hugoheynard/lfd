@@ -33,3 +33,4 @@ export * from "./errors/mercuriale-amendment-errors.js";
 export * from "./errors/mercuriale-window-errors.js";
 export * from "./errors/mercuriale-carry-over-errors.js";
 export * from "./errors/decision-carry-over-errors.js";
+export * from "./errors/gesture-errors.js";
