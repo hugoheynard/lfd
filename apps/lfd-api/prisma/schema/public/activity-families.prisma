@@ -1,0 +1,20 @@
+/// **Une famille d'activité** : un nom et les débuts de code NAF qu'elle
+/// regroupe, pour lire le CA et les audiences par activité. Le catalogue entier
+/// est un agrégat (`lafoliecoffee/activity-families/`) : aucun début n'est le
+/// début d'un autre. Une famille retirée est archivée (`archived_at`), jamais
+/// effacée. Doc : `documentation/commandes/les-familles-d-activite.md`.
+model ActivityFamily {
+  /// Clé stable : celle des familles semées, un ULID pour une neuve.
+  id         String    @id
+  label      String
+  /// Normalisés : sans point ni espace, en majuscules (`5610`, `5630`).
+  prefixes   String[]
+  /// Rang à l'écran, à partir de 0, parmi les actives.
+  position   Int
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@map("activity_families")
+  @@schema("public")
+}

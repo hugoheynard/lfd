@@ -6,7 +6,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 
 import { hasEnoughClients } from "../audience-anonymity.js";
-import { AUDIENCE_DIMENSION_RULES, type DimensionCell } from "../audience-dimensions.js";
+import type { AudienceDimensionRules, DimensionCell } from "../audience-dimensions.js";
 import type { AudienceFamily } from "../ports/audience-family.reader.js";
 import type { AudienceSkuRevenue, AudienceTally } from "../ports/audience-order.reader.js";
 
@@ -97,12 +97,13 @@ function addTotals(a: CellTotals | undefined, b: AudienceTally): CellTotals {
  * laisserait deviner la taille d'une case masquée.
  */
 export function buildSegmentation(
+  rules: AudienceDimensionRules,
   dimension: AudienceDimension,
   tallies: readonly AudienceTally[],
   skuRevenues: readonly AudienceSkuRevenue[],
   families: ReadonlyMap<string, AudienceFamily>,
 ): AudienceSegmentation {
-  const rule = AUDIENCE_DIMENSION_RULES[dimension];
+  const rule = rules[dimension];
   const cells = new Map<string, DimensionCell>(rule.canonical.map((cell) => [cell.key, cell]));
   const totals = new Map<string, CellTotals>();
   for (const tally of tallies) {

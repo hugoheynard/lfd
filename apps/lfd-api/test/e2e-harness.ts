@@ -290,6 +290,10 @@ export async function bootstrapE2e(options: E2eOptions = {}): Promise<E2eContext
         // numéro qu'un principal gardé par la suite d'avant peut porter : la
         // mémoire du résolveur est vidée plus bas, pour cette raison.
         await ensurePrincipalStamp(prisma);
+        // Les familles d'activité sont semées par migration, et le `TRUNCATE`
+        // les emporte : remises ici, sinon la coupe « Activité » n'aurait que
+        // ses deux cases fixes.
+        await ensureActivityFamilies(prisma);
         // Les trois versions par contexte, pour la même raison
         // (le-catalogue-en-memoire.md, § 2.2, § 11, lot M1a) : REMISES à
         // 0, pas seulement recréées — le semis du catalogue, plus bas, les
@@ -603,6 +607,18 @@ async function ensurePromotionsSource(prisma: PrismaService): Promise<void> {
     create: { key: "promotions_source", value: "promotions" },
     update: { value: "promotions" },
   });
+}
+
+/** Les quatre familles d'activité, à l'identique de `20261215210000`. */
+async function ensureActivityFamilies(prisma: PrismaService): Promise<void> {
+  await prisma.$executeRaw`
+    INSERT INTO "public"."activity_families"
+      ("id", "label", "prefixes", "position", "created_at", "updated_at")
+    VALUES
+      ('hospitality', 'Hôtellerie', ARRAY['55'], 0, now(), now()),
+      ('restaurant', 'Restauration', ARRAY['561', '562'], 1, now(), now()),
+      ('cafe_bar', 'Café, bar', ARRAY['5630'], 2, now(), now()),
+      ('food_retail', 'Commerce alimentaire', ARRAY['4711', '472', '1071'], 3, now(), now())`;
 }
 
 /** La ligne unique de `principal_stamp`, à l'identique de `20261104120000`. */

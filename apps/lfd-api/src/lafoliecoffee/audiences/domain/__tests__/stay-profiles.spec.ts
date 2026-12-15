@@ -1,5 +1,6 @@
 import { buildSegmentation } from "../services/audience-board.js";
-import { AUDIENCE_DIMENSION_RULES } from "../audience-dimensions.js";
+import { ActivityFamilyCatalog } from "../../../activity-families/index.js";
+import { audienceDimensionRules } from "../audience-dimensions.js";
 import {
   SETTLED_MIN_DISTINCT_WEEKS,
   stayProfileOf,
@@ -8,6 +9,8 @@ import {
   VACATION_MAX_SPAN_DAYS,
   type StaySignals,
 } from "../stay-profiles.js";
+
+const RULES = audienceDimensionRules(ActivityFamilyCatalog.rehydrate([]));
 
 const signals = (over: Partial<StaySignals> = {}): StaySignals => ({
   foreign: false,
@@ -66,7 +69,7 @@ describe("le profil de séjour estimé", () => {
   });
 
   it("nomme la case d'une clé brute, et les cases sont toutes montrées", () => {
-    const rule = AUDIENCE_DIMENSION_RULES.stay_profile;
+    const rule = RULES.stay_profile;
     expect(rule.cellOf("1-3-1", null).label).toBe("Vacancier (estimé)");
     expect(rule.cellOf("0-30-5", null).key).toBe("resident");
     expect(rule.canonical.map((cell) => cell.key)).toEqual([
@@ -80,7 +83,7 @@ describe("le profil de séjour estimé", () => {
 
 describe("la langue de la commande", () => {
   it("range une commande sans langue dans « non renseignée »", () => {
-    const rule = AUDIENCE_DIMENSION_RULES.order_locale;
+    const rule = RULES.order_locale;
     expect(rule.cellOf("", null).key).toBe("unknown");
     expect(rule.cellOf("en", null).label).toBe("Anglais");
   });
@@ -98,6 +101,7 @@ describe("le profil de séjour, une fois regroupé", () => {
 
   it("additionne les clients de plusieurs clés brutes d'un même profil, et masque sous 5", () => {
     const view = buildSegmentation(
+      RULES,
       "stay_profile",
       [tally("1-0-1", 3), tally("1-6-2", 2), tally("0-30-5", 4)],
       [],

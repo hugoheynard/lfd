@@ -1,6 +1,6 @@
 import type { AudienceDimension } from "@lfd/backoffice-contracts";
 
-import { ACTIVITY_FAMILIES, activityFamilyOf } from "./activity-families.js";
+import type { ActivityFamilyCatalog } from "../../activity-families/index.js";
 import { LOYALTY_TIERS } from "./loyalty-tiers.js";
 import { allMomentCells, momentCell } from "./order-moments.js";
 import { ORDER_LOCALE_CELLS } from "./order-locales.js";
@@ -48,23 +48,36 @@ function indexedRule(cells: readonly DimensionCell[]): AudienceDimensionRule {
   };
 }
 
+/** Les règles d'une coupe à chacune des neuf coupes. */
+export type AudienceDimensionRules = Readonly<Record<AudienceDimension, AudienceDimensionRule>>;
+
+/**
+ * La coupe « Activité » : les familles du réglage, puis « Autre activité »,
+ * puis « Activité non renseignée ». La base rend le code NAF de la société.
+ */
+function activityRule(catalog: ActivityFamilyCatalog): AudienceDimensionRule {
+  const cells = catalog.cells();
+  return {
+    canonical: cells,
+    cellOf: (rawKey) => {
+      const family = catalog.familyOf(rawKey);
+      return cells.find((cell) => cell.key === family) ?? UNKNOWN_CELL;
+    },
+  };
+}
+
 /**
  * Les règles des neuf coupes. Une table et non un `switch` : une coupe de
- * plus est une entrée de plus (et son expression dans l'adaptateur).
+ * plus est une entrée de plus (et son expression dans l'adaptateur). Seule
+ * l'activité dépend d'un réglage, le catalogue des familles.
  */
-export const AUDIENCE_DIMENSION_RULES: Readonly<Record<AudienceDimension, AudienceDimensionRule>> =
-  {
+export function audienceDimensionRules(catalog: ActivityFamilyCatalog): AudienceDimensionRules {
+  return {
     clientele: closedRule([
       { key: "pro", label: "Professionnels" },
       { key: "public", label: "Particuliers" },
     ]),
-    activity: {
-      canonical: ACTIVITY_FAMILIES,
-      cellOf: (rawKey) => {
-        const family = activityFamilyOf(rawKey);
-        return ACTIVITY_FAMILIES.find((entry) => entry.key === family) ?? UNKNOWN_CELL;
-      },
-    },
+    activity: activityRule(catalog),
     fulfillment: closedRule([
       { key: "pickup", label: "Retrait" },
       { key: "delivery", label: "Livraison" },
@@ -107,3 +120,4 @@ export const AUDIENCE_DIMENSION_RULES: Readonly<Record<AudienceDimension, Audien
       },
     },
   };
+}

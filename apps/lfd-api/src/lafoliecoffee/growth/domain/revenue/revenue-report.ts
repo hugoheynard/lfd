@@ -1,5 +1,6 @@
 import type {
   DeliveryFeeTotals,
+  RevenueActivityShare,
   RevenueClient,
   RevenueClientele,
   RevenueDay,
@@ -44,6 +45,7 @@ export function revenueReportOf(
   tallies: readonly RevenueTally[],
   deliveryFees: readonly DeliveryFeeTally[],
   topClients: readonly RevenueClient[],
+  byActivity: readonly RevenueActivityShare[],
 ): RevenueReportView {
   const current = within(tallies, periods.current);
   const previous = within(tallies, periods.previous);
@@ -59,6 +61,7 @@ export function revenueReportOf(
     byFulfillment: FULFILLMENTS.map((key) =>
       shareOf(key, current, previous, (tally) => tally.fulfillment === key),
     ),
+    byActivity,
     deliveryFees: {
       current: feesOf(deliveryFees, "current"),
       previous: feesOf(deliveryFees, "previous"),

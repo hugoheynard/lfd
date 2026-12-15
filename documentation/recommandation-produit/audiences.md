@@ -105,8 +105,9 @@ Code : `apps/lfd-api/src/lafoliecoffee/audiences/domain/audience-scope.ts`.
 | Autre activité          | tout autre code renseigné                               |
 | Activité non renseignée | code vide, ou commande pro sans société                 |
 
-Une table de préfixes, `apps/lfd-api/src/lafoliecoffee/audiences/domain/activity-families.ts` ;
-la changer ne touche ni la requête ni l'écran.
+Ce tableau est le réglage **de départ** : les familles se règlent à l'écran,
+Réglages ▸ Commercial ▸ Familles d'activité, et valent pour tous les écrans
+([`les-familles-d-activite.md`](../commandes/les-familles-d-activite.md)).
 
 ## 5. Où ça vit
 

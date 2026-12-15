@@ -3,6 +3,10 @@ import { AUDIENCE_DIMENSIONS, type AudienceDimension } from "@lfd/backoffice-con
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
+  ActivityFamiliesReading,
+  ActivityFamilyCatalog,
+} from "../../../../activity-families/index.js";
+import {
   AudienceFamilyReader,
   type AudienceFamily,
 } from "../../../domain/ports/audience-family.reader.js";
@@ -67,8 +71,25 @@ class FixedFamilies extends AudienceFamilyReader {
   }
 }
 
+/** Un réglage à deux familles : la coupe « Activité » en tient ses cases. */
+class FixedActivityFamilies extends ActivityFamiliesReading {
+  catalog(): Promise<ActivityFamilyCatalog> {
+    return Promise.resolve(
+      ActivityFamilyCatalog.rehydrate([
+        { id: "restaurant", label: "Restauration", prefixes: ["561", "562"] },
+        { id: "bakery", label: "Boulangerie", prefixes: ["1071"] },
+      ]),
+    );
+  }
+}
+
 function handler(orders: FixedOrders, families = new FixedFamilies()): GetAudiencesHandler {
-  return new GetAudiencesHandler(orders, families, new FixedClock(NOW));
+  return new GetAudiencesHandler(
+    orders,
+    families,
+    new FixedClock(NOW),
+    new FixedActivityFamilies(),
+  );
 }
 
 describe("GetAudiencesHandler", () => {
@@ -107,6 +128,19 @@ describe("GetAudiencesHandler", () => {
         ],
       },
     ]);
+  });
+
+  it("range la coupe « Activité » dans les familles du réglage, puis les deux cases fixes", async () => {
+    const orders = new FixedOrders({ activity: [tally({ rawKey: "10.71C" })] });
+    const view = await handler(orders).execute(new GetAudiencesQuery(30, "activity"));
+    expect(view.segmentations[0]?.cells.map((cell) => [cell.key, cell.label, cell.status])).toEqual(
+      [
+        ["restaurant", "Restauration", "too_few_clients"],
+        ["bakery", "Boulangerie", "shown"],
+        ["other", "Autre activité", "too_few_clients"],
+        ["unknown", "Activité non renseignée", "too_few_clients"],
+      ],
+    );
   });
 
   it("masque une case de quatre clients même riche en commandes", async () => {

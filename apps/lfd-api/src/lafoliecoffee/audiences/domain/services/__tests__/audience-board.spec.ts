@@ -1,3 +1,5 @@
+import { ActivityFamilyCatalog } from "../../../../activity-families/index.js";
+import { audienceDimensionRules } from "../../audience-dimensions.js";
 import type { AudienceSkuRevenue, AudienceTally } from "../../ports/audience-order.reader.js";
 import {
   buildSegmentation,
@@ -15,6 +17,15 @@ const tally = (over: Partial<AudienceTally>): AudienceTally => ({
   revenueTtcCents: 10_550,
   ...over,
 });
+
+/** Les familles que la migration sème. */
+const ACTIVITY_FAMILIES = ActivityFamilyCatalog.rehydrate([
+  { id: "hospitality", label: "Hôtellerie", prefixes: ["55"] },
+  { id: "restaurant", label: "Restauration", prefixes: ["561", "562"] },
+  { id: "cafe_bar", label: "Café, bar", prefixes: ["5630"] },
+  { id: "food_retail", label: "Commerce alimentaire", prefixes: ["4711", "472", "1071"] },
+]);
+const RULES = audienceDimensionRules(ACTIVITY_FAMILIES);
 
 const FAMILIES = new Map([
   ["PAI-001", { id: "fam-pains", name: "Pains" }],
@@ -74,7 +85,13 @@ describe("les familles en tête", () => {
 
 describe("une coupe", () => {
   it("garde les cases fixes dans leur ordre, une absente masquée", () => {
-    const view = buildSegmentation("fulfillment", [tally({ rawKey: "delivery" })], [], FAMILIES);
+    const view = buildSegmentation(
+      RULES,
+      "fulfillment",
+      [tally({ rawKey: "delivery" })],
+      [],
+      FAMILIES,
+    );
     expect(view.cells.map((cell) => [cell.key, cell.status])).toEqual([
       ["pickup", "too_few_clients"],
       ["delivery", "shown"],
@@ -83,6 +100,7 @@ describe("une coupe", () => {
 
   it("additionne les codes NAF d'une même famille d'activité, puis applique le seuil", () => {
     const view = buildSegmentation(
+      RULES,
       "activity",
       [
         tally({ rawKey: "56.10A", clients: 3, orders: 4, revenueHtCents: 400 }),
@@ -108,6 +126,7 @@ describe("une coupe", () => {
 
   it("range les zones de livraison par libellé, jamais par volume", () => {
     const view = buildSegmentation(
+      RULES,
       "delivery_zone",
       [
         tally({ rawKey: "73320", rawLabel: "Tignes", clients: 40 }),
@@ -125,9 +144,9 @@ describe("une coupe", () => {
   });
 
   it("nomme la tranche et le palier depuis l'index rendu par la base", () => {
-    const moment = buildSegmentation("moment", [tally({ rawKey: "6-1" })], [], FAMILIES);
+    const moment = buildSegmentation(RULES, "moment", [tally({ rawKey: "6-1" })], [], FAMILIES);
     expect(moment.cells.find((cell) => cell.status === "shown")?.key).toBe("sat-morning");
-    const loyalty = buildSegmentation("loyalty", [tally({ rawKey: "2" })], [], FAMILIES);
+    const loyalty = buildSegmentation(RULES, "loyalty", [tally({ rawKey: "2" })], [], FAMILIES);
     expect(loyalty.cells.map((cell) => [cell.key, cell.status])).toEqual([
       ["once", "too_few_clients"],
       ["regular", "too_few_clients"],

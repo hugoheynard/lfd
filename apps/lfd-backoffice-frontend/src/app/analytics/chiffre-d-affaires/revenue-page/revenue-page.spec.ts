@@ -59,6 +59,29 @@ function reportOf(period: RevenuePeriodKey): RevenueReportView {
       { key: 'public', orders: 0, revenueHtCents: 0, previousRevenueHtCents: 0 },
     ],
     byFulfillment: [],
+    byActivity: [
+      {
+        key: 'f-resto',
+        label: 'Restauration',
+        orders: 1,
+        revenueHtCents: 9_000,
+        previousRevenueHtCents: 6_000,
+      },
+      {
+        key: 'other',
+        label: 'Autre activité',
+        orders: 1,
+        revenueHtCents: 3_000,
+        previousRevenueHtCents: 0,
+      },
+      {
+        key: 'unknown',
+        label: 'Activité non renseignée',
+        orders: 0,
+        revenueHtCents: 0,
+        previousRevenueHtCents: 0,
+      },
+    ],
     deliveryFees: { current: NO_DELIVERY, previous: NO_DELIVERY },
     topClients: [
       {
@@ -129,6 +152,20 @@ describe('RevenuePage', () => {
     expect(api.asked).toEqual(['month', '90']);
     expect(bars).not.toBeNull();
     expect(host.querySelector('app-revenue-bars-card')).toBe(bars);
+  });
+
+  it('ventile le CA pro par activité, en parts du CA pro et non du total', async () => {
+    const { host } = await render(new FakeApi());
+    const card = [...host.querySelectorAll('app-revenue-share-card')].find((element) =>
+      element.textContent?.includes('Par activité'),
+    );
+    const text = (card?.textContent ?? '').replace(/\s+/gu, ' ');
+    expect(text).toContain('Clients pros, d’après le code NAF de leur société');
+    expect(text).toContain('% du CA pro');
+    expect(text).toContain('Restauration');
+    // 90 € sur 120 € de CA pro : 75 %, et non 60 % des 150 € du total.
+    expect(text).toContain('75 %');
+    expect(text).toContain('Activité non renseignée');
   });
 
   it('dit la panne au lieu de montrer un CA à zéro', async () => {

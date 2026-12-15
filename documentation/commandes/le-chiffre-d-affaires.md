@@ -15,7 +15,7 @@ flowchart LR
   A["Période d'avant,<br/>de même longueur"] --> C
   C --> K["CA HT, commandes,<br/>panier moyen"]
   C --> G["Jour par jour"]
-  C --> V["Pro / particulier<br/>Retrait / livraison"]
+  C --> V["Pro / particulier<br/>Retrait / livraison<br/>Activité des pros"]
   C --> T["Dix premiers clients"]
 ```
 
@@ -45,6 +45,13 @@ celle des particuliers. La semaine commence le lundi ; la dernière barre, en
 cours, est plus pâle. Le montant abrégé (« 16,7 k€ ») est écrit au-dessus du
 total, le montant exact dans l'infobulle ; sur un téléphone, la vue par jour n'a
 que l'infobulle. Les semaines portent leur numéro ISO (« S49 »).
+
+### Par activité
+
+Un anneau répartit le **CA des clients pros** par famille d'activité, d'après le
+code NAF de leur société. Les particuliers n'y sont pas : ses parts se lisent sur
+le CA pro, pas sur le total. Les familles se règlent à part
+([`les-familles-d-activite.md`](les-familles-d-activite.md)).
 
 ### Les frais de livraison
 

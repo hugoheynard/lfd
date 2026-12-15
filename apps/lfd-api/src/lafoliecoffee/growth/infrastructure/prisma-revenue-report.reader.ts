@@ -5,6 +5,7 @@ import { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { RevenueReportReader } from "../domain/ports/revenue-report.reader.js";
 import type { DaySpan, RevenuePeriods } from "../domain/revenue/revenue-periods.js";
+import type { RevenueActivityTally } from "../domain/revenue/revenue-activity.js";
 import type { DeliveryFeeTally, RevenueTally } from "../domain/revenue/revenue-report.js";
 import { REVENUE_ORDER_STATUSES, REVENUE_PAYMENT_STATUSES } from "../domain/revenue-scope.js";
 import { LOCAL_PLACED_AT } from "./made-to-order-lines.sql.js";
@@ -33,7 +34,7 @@ function revenueScope(span: DaySpan): Prisma.Sql {
 }
 
 /**
- * Le CA par jour, ses livraisons et ses premiers clients : trois requêtes, des `GROUP BY` côté
+ * Le CA par jour, ses livraisons, son CA pro par code NAF et ses premiers clients : quatre requêtes, des `GROUP BY` côté
  * base — une année de commandes n'est jamais chargée ligne à ligne.
  */
 @Injectable()
@@ -84,6 +85,24 @@ export class PrismaRevenueReportReader extends RevenueReportReader {
         AND (${LOCAL_PLACED_AT}::date >= ${current.from}::date
           OR ${LOCAL_PLACED_AT}::date <= ${previous.to}::date)
       GROUP BY 1`);
+  }
+
+  activityTallies({ current, previous }: RevenuePeriods): Promise<readonly RevenueActivityTally[]> {
+    // Le NAF est celui de la société aujourd'hui : il n'est pas figé sur la commande.
+    return this.prisma.$queryRaw<RevenueActivityTally[]>(Prisma.sql`
+      SELECT
+        CASE WHEN ${LOCAL_PLACED_AT}::date >= ${current.from}::date
+          THEN 'current' ELSE 'previous' END AS "period",
+        "c"."naf_code" AS "nafCode",
+        COUNT(*)::int AS "orders",
+        ${REVENUE_HT} AS "revenueHtCents"
+      FROM "orders" "o"
+      JOIN "companies" "c" ON "c"."id" = "o"."company_id"
+      ${revenueScope({ from: previous.from, to: current.to })}
+        AND (${LOCAL_PLACED_AT}::date >= ${current.from}::date
+          OR ${LOCAL_PLACED_AT}::date <= ${previous.to}::date)
+      GROUP BY 1, 2
+      ORDER BY 1, 2`);
   }
 
   topClients(span: DaySpan, limit: number): Promise<readonly RevenueClient[]> {

@@ -1,5 +1,5 @@
 <fold-card>
-  <fold-element-title variant="title" [title]="title()" />
+  <fold-element-title variant="title" [title]="title()" [subtitle]="subtitle()" />
   <div class="share">
     @if (chart(); as option) {
       <app-chart class="ring" [option]="option" height="200px" aria-hidden="true" />
@@ -7,7 +7,7 @@
     <fold-data-table
       narrowLayout="cards"
       [caption]="title()"
-      [columns]="columns"
+      [columns]="columns()"
       [rows]="rows()"
       [rowKey]="rowKey"
       [empty]="empty"

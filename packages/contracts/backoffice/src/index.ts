@@ -1706,6 +1706,7 @@ export {
   revenueBarsQuerySchema,
   revenueReportQuerySchema,
   type DeliveryFeeTotals,
+  type RevenueActivityShare,
   type RevenueBar,
   type RevenueBarsQuery,
   type RevenueBarsView,
@@ -2435,3 +2436,9 @@ export type {
   DeliveredReviewTakenOverPayload,
   SaveDeliveredReviewDraftPayload,
 } from "./accounting-delivered-review-draft.js";
+export {
+  replaceActivityFamiliesPayloadSchema,
+  type ActivityFamiliesView,
+  type ActivityFamilyView,
+  type ReplaceActivityFamiliesPayload,
+} from "./activity-families.js";

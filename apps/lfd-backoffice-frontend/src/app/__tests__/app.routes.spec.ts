@@ -540,6 +540,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // par l'espace Commercial, rangés en Réglages › Commercial le même jour.
   'reglages/commercial/disponibilite': 'b2b_commercial_appointment:read',
   'reglages/commercial/marches': 'b2b_growth:read',
+  'reglages/commercial/familles-d-activite': 'b2b_growth:read',
   'reglages/commercial/alertes': 'b2b_commercial_alert:read',
   // Les motifs des demandes, venus de l'e-commerce : leur propre droit, sorti
   // de `b2b_contact` (Hugo, 2026-10-13).

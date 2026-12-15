@@ -68,6 +68,13 @@ export interface RevenueShare<Key extends string> {
   readonly previousRevenueHtCents: number;
 }
 
+/**
+ * Une part du CA **pro** par famille d'activité : une famille réglée, `other`
+ * (code hors de toute famille) ou `unknown` (société sans code NAF). Le NAF lu
+ * est celui de la société aujourd'hui.
+ */
+export type RevenueActivityShare = RevenueShare<string> & { readonly label: string };
+
 export interface RevenueClient {
   /** `company:<id>` ou `person:<id>` — une clé de ligne, pas une adresse. */
   readonly clientKey: string;
@@ -108,6 +115,12 @@ export interface RevenueReportView {
   readonly previous: RevenuePeriodView;
   readonly byClientele: readonly RevenueShare<RevenueClientele>[];
   readonly byFulfillment: readonly RevenueShare<RevenueFulfillment>[];
+  /**
+   * Le CA des commandes portées par une société, par famille d'activité, dans
+   * l'ordre du réglage puis `other`, puis `unknown` — une famille sans vente
+   * y est à zéro. Les particuliers n'y sont pas : leur somme est le CA pro.
+   */
+  readonly byActivity: readonly RevenueActivityShare[];
   readonly deliveryFees: {
     readonly current: DeliveryFeeTotals;
     readonly previous: DeliveryFeeTotals;

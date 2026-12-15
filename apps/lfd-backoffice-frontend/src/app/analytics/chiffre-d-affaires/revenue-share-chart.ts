@@ -3,7 +3,20 @@ import type { EChartsOption } from 'echarts';
 import type { ShareRow } from './revenue-format';
 
 /** Une couleur par rang de part, assez distinctes en clair comme en sombre. */
-const SHARE_COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6'] as const;
+const SHARE_COLORS = [
+  '#3b82f6',
+  '#f59e0b',
+  '#10b981',
+  '#8b5cf6',
+  '#ef4444',
+  '#06b6d4',
+  '#ec4899',
+  '#84cc16',
+  '#f97316',
+  '#6366f1',
+  '#14b8a6',
+  '#a3a3a3',
+] as const;
 
 const euros = (cents: number): number => Math.round(cents) / 100;
 

@@ -25,6 +25,7 @@
   "test/accounting-stop-adjustments.e2e-spec.ts": 20000,
   "test/activations.e2e-spec.ts": 2598,
   "test/activity-events.e2e-spec.ts": 2966,
+  "test/activity-families.e2e-spec.ts": 6000,
   "test/activity-pages.e2e-spec.ts": 3671,
   "test/activity-search.e2e-spec.ts": 5607,
   "test/activity-tax-journal.e2e-spec.ts": 5190,

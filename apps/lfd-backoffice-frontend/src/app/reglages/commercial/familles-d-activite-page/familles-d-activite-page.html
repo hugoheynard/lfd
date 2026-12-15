@@ -1,0 +1,137 @@
+<fold-page-layout icon="briefcase" title="Familles d’activité">
+  <p description>Les regroupements de codes NAF par lesquels se lisent le CA et les audiences.</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des familles d’activité…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les familles d’activité">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <fold-card>
+        <fold-element-title
+          variant="title"
+          title="Familles"
+          subtitle="Un code NAF n’appartient qu’à une famille, par ses premiers caractères (« 56.1 » couvre 56.10A et 56.10C). Les codes hors familles comptent en « Autre activité », une société sans code en « Activité non renseignée »."
+        />
+
+        <div class="families">
+          @if (refusal(); as message) {
+            <fold-callout variant="alert" data-refusal>{{ message }}</fold-callout>
+          }
+          @if (saved()) {
+            <fold-callout variant="success" data-saved>Familles enregistrées.</fold-callout>
+          }
+
+          @for (family of families(); track family.key; let first = $first; let last = $last) {
+            <div class="family" data-family>
+              <div class="family-head">
+                <fold-input
+                  class="family-label"
+                  label="Nom"
+                  [value]="family.label"
+                  [disabled]="!canWrite() || busy()"
+                  (valueChange)="rename(family.key, $event)"
+                />
+                @if (canWrite()) {
+                  <div class="family-actions">
+                    <fold-button-icon
+                      icon="chevron-up"
+                      size="sm"
+                      tooltip="Monter"
+                      [disabled]="first || busy()"
+                      (clicked)="move(family.key, -1)"
+                      data-up
+                    />
+                    <fold-button-icon
+                      icon="chevron-down"
+                      size="sm"
+                      tooltip="Descendre"
+                      [disabled]="last || busy()"
+                      (clicked)="move(family.key, 1)"
+                      data-down
+                    />
+                    <fold-button-icon
+                      icon="bin"
+                      size="sm"
+                      tone="critical"
+                      [tooltip]="'Retirer la famille ' + family.label"
+                      [disabled]="busy()"
+                      (clicked)="remove(family.key)"
+                      data-remove
+                    />
+                  </div>
+                }
+              </div>
+
+              <ul class="prefixes">
+                @for (prefix of family.prefixes; track prefix) {
+                  <li class="prefix" data-prefix>
+                    <fold-badge variant="neutral" [content]="prefix" />
+                    @if (canWrite()) {
+                      <fold-button-icon
+                        icon="close"
+                        size="xs"
+                        [tooltip]="'Retirer ' + prefix"
+                        [disabled]="busy()"
+                        (clicked)="removePrefix(family.key, prefix)"
+                      />
+                    }
+                  </li>
+                } @empty {
+                  <li class="sec-muted">Aucun début de code.</li>
+                }
+              </ul>
+
+              @if (canWrite()) {
+                <div class="prefix-add">
+                  <fold-input
+                    class="prefix-field"
+                    size="sm"
+                    placeholder="56.1"
+                    [value]="family.pending"
+                    [disabled]="busy()"
+                    (valueChange)="typePrefix(family.key, $event)"
+                    (keyup.enter)="addPrefix(family.key)"
+                    data-prefix-input
+                  />
+                  <button
+                    foldButton
+                    emphasis="outline"
+                    size="sm"
+                    [disabled]="busy()"
+                    (click)="addPrefix(family.key)"
+                    data-prefix-add
+                  >
+                    Ajouter le code
+                  </button>
+                </div>
+              }
+            </div>
+          } @empty {
+            <fold-empty-state
+              title="Aucune famille d’activité"
+              subtitle="Toutes les sociétés comptent en « Autre activité » ou « Activité non renseignée »."
+            >
+              <fold-icon empty-icon name="briefcase" [size]="28" />
+            </fold-empty-state>
+          }
+
+          @if (canWrite()) {
+            <div class="footer">
+              <button foldButton emphasis="outline" [disabled]="busy()" (click)="add()" data-add>
+                Ajouter une famille
+              </button>
+              <button foldButton [disabled]="busy()" (click)="save()" data-save>
+                {{ busy() ? 'Enregistrement…' : 'Enregistrer' }}
+              </button>
+            </div>
+          }
+        </div>
+      </fold-card>
+    }
+  }
+</fold-page-layout>

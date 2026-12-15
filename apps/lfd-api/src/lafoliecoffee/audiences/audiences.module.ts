@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { ActivityFamiliesModule } from "../activity-families/index.js";
 import { CatalogModule } from "../catalog/catalog.module.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { GetAudiencesHandler } from "./application/queries/get-audiences.handler.js";
@@ -17,11 +18,12 @@ import { CatalogAudienceFamilyReader } from "./infrastructure/catalog-audience-f
  * différentes. Les suggestions par segment (A4) liront d'ici, par un port.
  *
  * Lit les commandes par `AudienceOrderReader` (déclaré ici, implémenté et
- * exporté par `OrdersModule`) et les familles au catalogue (`CatalogModule`).
+ * exporté par `OrdersModule`), les familles au catalogue (`CatalogModule`) et
+ * les familles d'activité par leur lecture publiée (`ActivityFamiliesModule`).
  * N'écrit rien, ne stocke aucun segment.
  */
 @Module({
-  imports: [CatalogModule, OrdersModule],
+  imports: [ActivityFamiliesModule, CatalogModule, OrdersModule],
   controllers: [AdminAudiencesController],
   providers: [
     GetAudiencesHandler,

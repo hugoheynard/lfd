@@ -494,6 +494,14 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_growth:read',
   },
   {
+    key: 'reglages-familles-d-activite',
+    label: 'Familles d’activité',
+    link: '/reglages/commercial/familles-d-activite',
+    icon: 'briefcase',
+    section: 'Commercial',
+    needs: 'b2b_growth:read',
+  },
+  {
     key: 'reglages-alertes',
     label: 'Alertes',
     link: '/reglages/commercial/alertes',

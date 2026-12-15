@@ -19,7 +19,7 @@ function tally(over: Partial<RevenueTally>): RevenueTally {
 }
 
 const report = (tallies: readonly RevenueTally[]) =>
-  revenueReportOf("month", PERIODS, tallies, [], []);
+  revenueReportOf("month", PERIODS, tallies, [], [], []);
 
 describe("revenueReportOf", () => {
   it("sépare les deux périodes et ignore les jours entre elles", () => {
@@ -76,9 +76,23 @@ describe("revenueReportOf", () => {
       [],
       [{ period: "current", ...totals }],
       [],
+      [],
     );
     expect(deliveryFees.current).toEqual(totals);
     expect(deliveryFees.previous).toMatchObject({ orders: 0, waivedHtCents: 0 });
+  });
+
+  it("rend la part par activité telle que le domaine l'a repliée", () => {
+    const byActivity = [
+      {
+        key: "other",
+        label: "Autre activité",
+        orders: 1,
+        revenueHtCents: 10,
+        previousRevenueHtCents: 0,
+      },
+    ];
+    expect(revenueReportOf("month", PERIODS, [], [], [], byActivity).byActivity).toBe(byActivity);
   });
 
   it("ne montre la clientèle inconnue que si elle a vendu", () => {

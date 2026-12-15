@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FoldPageLayoutComponent } from 'fold-ng';
+import { RouterLink } from '@angular/router';
+import { FoldButtonComponent, FoldPageLayoutComponent } from 'fold-ng';
 
 import { MarketCard } from '../market-card/market-card';
 
@@ -14,7 +15,7 @@ import { MarketCard } from '../market-card/market-card';
 @Component({
   selector: 'app-marches-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarketCard, FoldPageLayoutComponent],
+  imports: [MarketCard, FoldButtonComponent, FoldPageLayoutComponent, RouterLink],
   templateUrl: './marches-page.html',
 })
 export class MarchesPage {}

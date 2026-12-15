@@ -8,6 +8,7 @@
 import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
 import type { RevenueBarsView, RevenueReportView } from "@lfd/backoffice-contracts";
 
+import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { Clock } from "../src/platform/time/clock.js";
@@ -15,7 +16,13 @@ import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
 import { staffWith, stubAdminVerifier } from "./operations-at-commerce-scene.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
-import { pickupSite, placeOrder, type PlacedTestOrder } from "./order-factory.js";
+import {
+  cardGatewayDouble,
+  payByCard,
+  pickupSite,
+  placeOrder,
+  type PlacedTestOrder,
+} from "./order-factory.js";
 
 const REVENUE = "/admin/growth/revenue";
 const STAFF = "staff-e2e";
@@ -26,7 +33,10 @@ let seq = 0;
 
 beforeAll(async () => {
   ctx = await bootstrapE2e({
-    overrides: [{ token: AdminTokenVerifier, value: stubAdminVerifier }],
+    overrides: [
+      { token: AdminTokenVerifier, value: stubAdminVerifier },
+      { token: CardProviders, value: cardGatewayDouble("pi_revenue") },
+    ],
   });
 });
 
@@ -48,14 +58,14 @@ interface Pro {
   readonly buyerSub: string;
 }
 
-async function proCompany(enseigne: string): Promise<Pro> {
+async function proCompany(enseigne: string, nafCode = ""): Promise<Pro> {
   seq += 1;
   const buyerSub = `auth0|revenue-${String(seq)}`;
   const buyer = await createUser(ctx.prisma, {
     auth0Sub: buyerSub,
     email: `revenue-${String(seq)}@example.test`,
   });
-  const company = await createCompany(ctx.prisma, { enseigne });
+  const company = await createCompany(ctx.prisma, { enseigne, nafCode });
   await ctx.prisma.company.update({
     where: { id: company.id },
     data: { grantedTerms: ["monthly"], status: "active" },
@@ -77,8 +87,9 @@ async function orderOf(
   day: string,
   time: string,
   quantity: number,
+  nafCode = "",
 ): Promise<PlacedTestOrder> {
-  const pro = await proCompany(enseigne);
+  const pro = await proCompany(enseigne, nafCode);
   return placeOrder(ctx, {
     buyerUserId: pro.buyerId,
     companyId: pro.companyId,
@@ -266,6 +277,75 @@ it("rend le même CA en barres, par jour, semaine et mois, réparti par clientè
       }),
     ]);
   }
+});
+
+it("répartit le CA pro par famille d'activité, d'après le NAF de la société, sans les particuliers", async () => {
+  const restaurant = await amountsOf(await orderOf("Bistrot", dayAgo(1), "08:30", 2, "56.10A"));
+  const formerRestaurant = await amountsOf(
+    await orderOf("Brasserie", dayAgo(35), "08:30", 1, "5621Z"),
+  );
+  const office = await amountsOf(await orderOf("Bureau", dayAgo(1), "09:00", 1, "62.01Z"));
+  const unnamed = await amountsOf(await orderOf("Sans Code", dayAgo(2), "08:30", 3));
+  const person = await createUser(ctx.prisma, {
+    auth0Sub: "auth0|revenue-person",
+    email: "revenue-person@example.test",
+  });
+  const personal = await placeOrder(ctx, {
+    buyerUserId: person.id,
+    settlement: "card",
+    placedAt: at(dayAgo(1), "10:00"),
+    fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
+    lines: [{ sku: SKU, quantity: 1 }],
+  });
+  await payByCard(ctx, personal);
+
+  const view = await report();
+
+  expect(view.byClientele.find((share) => share.key === "public")?.orders).toBe(1);
+  expect(view.byActivity).toEqual([
+    {
+      key: "hospitality",
+      label: "Hôtellerie",
+      orders: 0,
+      revenueHtCents: 0,
+      previousRevenueHtCents: 0,
+    },
+    {
+      key: "restaurant",
+      label: "Restauration",
+      orders: 1,
+      revenueHtCents: restaurant.ht,
+      previousRevenueHtCents: formerRestaurant.ht,
+    },
+    {
+      key: "cafe_bar",
+      label: "Café, bar",
+      orders: 0,
+      revenueHtCents: 0,
+      previousRevenueHtCents: 0,
+    },
+    {
+      key: "food_retail",
+      label: "Commerce alimentaire",
+      orders: 0,
+      revenueHtCents: 0,
+      previousRevenueHtCents: 0,
+    },
+    {
+      key: "other",
+      label: "Autre activité",
+      orders: 1,
+      revenueHtCents: office.ht,
+      previousRevenueHtCents: 0,
+    },
+    {
+      key: "unknown",
+      label: "Activité non renseignée",
+      orders: 1,
+      revenueHtCents: unnamed.ht,
+      previousRevenueHtCents: 0,
+    },
+  ]);
 });
 
 it("refuse une période inconnue, et se ferme à qui n'a pas b2b_growth", async () => {

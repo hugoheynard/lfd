@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest';
 
 import { revenueBarsOption } from '../revenue-bars-chart';
 import { revenueChartOption } from '../revenue-chart';
-import { deltaOf, percentOf, shortEuros, monthLabel, shiftMonth } from '../revenue-format';
+import {
+  activityRowsOf,
+  deltaOf,
+  percentOf,
+  proRevenueHtCents,
+  shortEuros,
+  monthLabel,
+  shiftMonth,
+} from '../revenue-format';
 
 const NO_DELIVERY = {
   orders: 0,
@@ -73,6 +81,7 @@ describe('revenueChartOption', () => {
       },
       byClientele: [],
       byFulfillment: [],
+      byActivity: [],
       deliveryFees: { current: NO_DELIVERY, previous: NO_DELIVERY },
       topClients: [],
     };
@@ -161,5 +170,33 @@ describe('shiftMonth', () => {
 describe('monthLabel', () => {
   it('écrit le mois en toutes lettres', () => {
     expect(monthLabel('2026-11')).toBe('novembre 2026');
+  });
+});
+
+describe('activityRowsOf', () => {
+  const shares = [
+    {
+      key: 'f1',
+      label: 'Restauration',
+      orders: 2,
+      revenueHtCents: 3_000,
+      previousRevenueHtCents: 0,
+    },
+    {
+      key: 'other',
+      label: 'Autre activité',
+      orders: 1,
+      revenueHtCents: 1_000,
+      previousRevenueHtCents: 0,
+    },
+  ];
+
+  it('prend les libellés du serveur et calcule les parts sur le CA pro', () => {
+    const pro = proRevenueHtCents(shares);
+    expect(pro).toBe(4_000);
+    expect(activityRowsOf(shares, pro).map((row) => [row.label, row.percent])).toEqual([
+      ['Restauration', '75 %'],
+      ['Autre activité', '25 %'],
+    ]);
   });
 });

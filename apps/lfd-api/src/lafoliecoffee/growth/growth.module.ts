@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { ActivityFamiliesModule } from "../activity-families/index.js";
 import { PricingModule } from "../pricing/pricing.module.js";
 import { AdminNewAccountsController } from "./http/admin-new-accounts.controller.js";
 import { GetNewAccountsReadinessHandler } from "./application/queries/get-new-accounts-readiness.handler.js";
@@ -169,7 +170,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
  */
 @Module({
   // Les prix publient la mercuriale en vigueur ; la croissance la lit par son port.
-  imports: [CompanySnapshotModule, PricingModule],
+  // Les familles d'activité publient leur catalogue ; le CA par activité le lit.
+  imports: [ActivityFamiliesModule, CompanySnapshotModule, PricingModule],
   controllers: [
     AdminNewAccountsController,
     AdminProspectsController,

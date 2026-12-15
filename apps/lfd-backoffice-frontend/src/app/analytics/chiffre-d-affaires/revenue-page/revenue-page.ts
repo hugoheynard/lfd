@@ -25,6 +25,7 @@ import { RevenueClientsCard } from '../revenue-clients-card/revenue-clients-card
 import { RevenueDeliveryCard } from '../revenue-delivery-card/revenue-delivery-card';
 import { RevenueFigures } from '../revenue-figures/revenue-figures';
 import {
+  activityRowsOf,
   CLIENTELE_LABELS,
   dayLabel,
   FULFILLMENT_LABELS,
@@ -32,6 +33,7 @@ import {
   PROGRESS_TITLES,
   REVENUE_PERIOD_OPTIONS,
   revenuePeriodOf,
+  proRevenueHtCents,
   shareRowsOf,
   shiftMonth,
 } from '../revenue-format';
@@ -112,6 +114,12 @@ export class RevenuePage {
   );
   protected readonly fulfillment = computed(() =>
     shareRowsOf(this.report()?.byFulfillment ?? [], FULFILLMENT_LABELS, this.totalHtCents()),
+  );
+
+  private readonly proHtCents = computed(() => proRevenueHtCents(this.report()?.byActivity ?? []));
+  protected readonly proTotal = computed(() => formatCents(this.proHtCents()));
+  protected readonly activity = computed(() =>
+    activityRowsOf(this.report()?.byActivity ?? [], this.proHtCents()),
   );
 
   constructor() {

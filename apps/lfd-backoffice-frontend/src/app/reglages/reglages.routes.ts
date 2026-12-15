@@ -334,6 +334,15 @@ export const reglagesRoutes: Routes = [
           import('./commercial/marches-page/marches-page').then((m) => m.MarchesPage),
       },
       {
+        path: 'commercial/familles-d-activite',
+        canActivate: [permissionGuard('b2b_growth:read')],
+        title: 'Familles d’activité — LFC B2B admin',
+        loadComponent: () =>
+          import('./commercial/familles-d-activite-page/familles-d-activite-page').then(
+            (m) => m.FamillesDActivitePage,
+          ),
+      },
+      {
         path: 'commercial/alertes',
         canActivate: [permissionGuard('b2b_commercial_alert:read')],
         title: 'Alertes — LFC B2B admin',

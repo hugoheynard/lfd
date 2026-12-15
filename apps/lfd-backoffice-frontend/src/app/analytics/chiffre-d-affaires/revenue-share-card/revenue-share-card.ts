@@ -30,16 +30,20 @@ export class RevenueShareCard {
   readonly rows = input.required<readonly ShareRow[]>();
   /** Le CA HT total de la période, formaté : le centre de l'anneau. */
   readonly total = input.required<string>();
+  /** Une qualification de l'assiette, sous le titre — quand elle n'est pas le CA entier. */
+  readonly subtitle = input<string>();
+  /** L'en-tête de la colonne des parts : « % du CA » sauf assiette plus étroite. */
+  readonly percentLabel = input('% du CA');
 
   protected readonly chart = computed(() => revenueShareChartOption(this.rows(), this.total()));
 
-  protected readonly columns: readonly FoldTableColumn<ShareRow>[] = [
+  protected readonly columns = computed((): readonly FoldTableColumn<ShareRow>[] => [
     { key: 'label', label: 'Part' },
     { key: 'orders', label: 'Commandes', numeric: true },
     { key: 'revenue', label: 'CA HT', numeric: true },
-    { key: 'percent', label: '% du CA', numeric: true },
+    { key: 'percent', label: this.percentLabel(), numeric: true },
     { key: 'delta', label: 'Évolution', numeric: true },
-  ];
+  ]);
 
   protected readonly rowKey = (row: ShareRow): string => row.key;
   protected readonly empty = { title: 'Aucune vente sur la période.' };
