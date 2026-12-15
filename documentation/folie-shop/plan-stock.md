@@ -1,6 +1,8 @@
 # Plan du stock de la Folie Shop
 
-> **État : 📝 plan, rien de bâti** (2026-12-14). Le flux est celui de Hugo.
+> **État : 🟡 en cours** (2026-12-15). S1 à S5 sont bâtis sur 11 lots, côté
+> serveur seulement : aucun écran encore. Le détail est dans « Où on en est »,
+> ci-dessous. Le flux est celui de Hugo.
 > Décidé par Hugo le 2026-12-14 : les achats sont suivis en amont de la
 > réception (« pour suivre ce qui va arriver »), et le plan couvre tout ce
 > qu'un stock complet demande : disponible, scan, cartons, seuils, retards,
@@ -15,6 +17,78 @@
 > de mieux : saisons et budget d'achat, liste de colisage, retours au
 > fournisseur, retrait et expédition depuis une boutique, kits, scan sans
 > réseau.
+
+## Où on en est
+
+Au 2026-12-15, le serveur sait suivre la marchandise **de la commande au
+fournisseur jusqu'à son entrée à l'entrepôt**, avec ce qu'elle a coûté. Il ne
+sait pas encore la répartir entre les points de vente, ni la vendre. Et
+**rien ne se voit au back-office** : les écrans sont le lot S11.
+
+```mermaid
+flowchart LR
+    F["Fournisseur"] --> C["Commande fournisseur"]
+    C --> K["Conteneur"]
+    K --> R["Réception au scan"]
+    R --> E["Stock de l'entrepôt"]
+    E -.-> T["Transferts et inventaires"]
+    T -.-> V["Boutiques et site web"]
+    classDef fait fill:#d7f0dd,stroke:#2e7d4f,color:#111
+    classDef reste fill:#f3f3f3,stroke:#999,color:#111
+    class F,C,K,R,E fait
+    class T,V reste
+```
+
+En vert, ce qui est bâti ; en gris, ce qui reste.
+
+**Ce que le serveur sait faire**
+
+- **Tenir le stock** (S1) : des entrepôts, des boutiques, un emplacement en
+  ligne, une quarantaine, avec leurs adresses. Chaque mouvement est écrit pour
+  toujours, et le stock ne descend jamais sous zéro.
+- **Promettre une pièce** (S2) : une réservation bloque une pièce pour un
+  panier ou un transfert, et expire toute seule. Deux paniers ne prennent
+  jamais la même dernière pièce.
+- **Commander** (S3) : des fournisseurs, leurs cartons, des commandes en pièces
+  ou en cartons, aux prix et dans la devise du fournisseur.
+- **Suivre ce qui arrive** (S4) : des conteneurs, leurs dates, leurs frais, la
+  liste de colisage lue d'un CSV, et une alerte à la cloche en cas de retard.
+- **Recevoir** (S5) : compter au scan, mettre l'abîmé à part, traiter une pièce
+  non annoncée, puis faire entrer le tout avec son coût complet.
+
+**État de chaque lot**
+
+| Lot | Sujet                              | État                             | Commits                  |
+| --- | ---------------------------------- | -------------------------------- | ------------------------ |
+| S1  | Le socle du stock                  | ✅ en production                 | `bdd283913`, `db7fb3610` |
+| S2  | Les réservations                   | ✅ en production                 | `af673ed1d`, `8982fe80a` |
+| S3  | Les achats                         | 🟦 bâti, pas en production       | `83b8de320`, `8fa9afc57` |
+| S4  | Les conteneurs                     | 🟦 bâti, pas en production       | `c15b46821`, `ce23653a1` |
+| S5  | La réception et la valeur          | 🟦 bâti, pas en production       | `4ab76959b`              |
+| S6  | Transferts, inventaires, pertes    | 📝 à bâtir                       |                          |
+| S7  | Factures fournisseur, retours      | 📝 à bâtir                       |                          |
+| S8  | Seuils, budget d'achat, prévisions | 📝 à bâtir                       |                          |
+| S9  | Précommandes, retours clients      | 📝 attend le plan de la boutique |                          |
+| S10 | Kits                               | 📝 à bâtir                       |                          |
+| S11 | Les écrans                         | 📝 à bâtir                       |                          |
+
+**Ce que les lots bâtis laissent ouvert**
+
+- Les trois droits (`folie_shop_stock`, `folie_shop_purchasing`,
+  `folie_shop_stock_value`) ne sont accordés à personne par la migration : ils
+  s'accordent à l'écran des rôles.
+- La liste de colisage ne lit pas les fichiers Excel : il faut la dépendance
+  `exceljs`. D'ici là, on enregistre le fichier en CSV (S4).
+- Les gestes sur les emplacements n'écrivent rien au journal (S1).
+- Les faits des achats et des réceptions vont au journal, pas à la boîte
+  d'envoi. S9 y mettra ceux qu'il écoute (§ 7.2, § 11).
+- Archiver un fournisseur qui a une facture non rapprochée sera refusé avec les
+  factures (S7). `ReceivedQuantitiesReader` (§ 11) vient avec elles, et
+  `IncomingStockReader` avec les transferts (S6).
+
+Les choix faits en bâtissant sont dans les blocs « Tranché au bâti » : § 4.3
+(S3), § 4.5 (S4), § 5.4 (S2) et § 5.6 (S5). Ceux de S3, S4 et S5 attendent la
+confirmation de Hugo.
 
 ## 1. En deux mots
 
@@ -1267,9 +1341,10 @@ et ce plan-là devra s'engager sur ce qui suit, sans quoi S9 ne se bâtit pas :
 - **Q2 — Les boutiques physiques** : la saisie des ventes par lot (§ 8)
   suffit-elle au départ, et quelle caisse est prévue ?
 - **Q3 — Le taux de change** : saisi à la réception (§ 4.6, proposé), ou
-  celui du paiement réel quand il est connu ?
+  celui du paiement réel quand il est connu ? Bâti comme proposé (S5), la
+  question reste ouverte.
 - **Q4 — Les dates d'un conteneur** : à la main dans le back-office (v1
-  proposée), ou par un suivi transporteur plus tard ?
+  proposée), ou par un suivi transporteur plus tard ? Bâti à la main (S4).
 - **Q5 — Le scan** : douchettes en entrepôt, téléphones, ou les deux ? Cela
   décide de l'écran de réception (grand écran ou mobile d'abord).
 - **Q6 — L'export comptable** : quel format attend la comptabilité (ou
@@ -1289,6 +1364,8 @@ valeur tenue en millicentimes `bigint` ; les noms des faits, qui sont des
 valeurs écrites.
 
 ## 14. Les lots
+
+L'état de chaque lot est dans « Où on en est », en tête.
 
 | Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                          | Qui         |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
