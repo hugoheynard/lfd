@@ -10,7 +10,10 @@ export interface OrderedPieces {
     readonly estimatedArrivalOn: string;
   };
   readonly ordered: number;
-  /** Déjà en conteneur, réceptionnés compris ; annulés et perdus exceptés. */
+  /**
+   * Déjà en conteneur, réceptionnés compris, et reçues sans avoir été
+   * annoncées ; annulés et perdus exceptés.
+   */
   readonly shipped: number;
 }
 

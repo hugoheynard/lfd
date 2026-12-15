@@ -15,6 +15,7 @@ export const SHIPMENT_FACTS = {
   departed: "folie_shop_shipment.departed",
   etaChanged: "folie_shop_shipment.eta_changed",
   arrived: "folie_shop_shipment.arrived",
+  received: "folie_shop_shipment.received",
   cancelled: "folie_shop_shipment.cancelled",
   lost: "folie_shop_shipment.lost",
   costAdded: "folie_shop_shipment.cost_added",

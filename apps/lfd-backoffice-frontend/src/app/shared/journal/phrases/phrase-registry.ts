@@ -13,6 +13,7 @@ import { COMMERCE_PHRASES } from './commerce-phrases';
 import { DELIVERY_BIN_PHRASES } from './delivery-bin-phrases';
 import { FOLIE_SHOP_CATALOGUE_PHRASES } from './folie-shop-catalogue-phrases';
 import { FOLIE_SHOP_PURCHASING_PHRASES } from './folie-shop-purchasing-phrases';
+import { FOLIE_SHOP_STOCK_PHRASES } from './folie-shop-stock-phrases';
 import { DELIVERY_LOADING_PHRASES } from './delivery-loading-phrases';
 import { DELIVERY_PURCHASE_LIBRARY_PHRASES } from './delivery-purchase-library-phrases';
 import { DELIVERY_PURCHASE_SCENARIO_PHRASES } from './delivery-purchase-scenario-phrases';
@@ -186,6 +187,7 @@ import { TEAM_PHRASES } from './team-phrases';
 export const PHRASES: Readonly<Record<JournalFactType, Phrase>> = {
   ...FOLIE_SHOP_CATALOGUE_PHRASES,
   ...FOLIE_SHOP_PURCHASING_PHRASES,
+  ...FOLIE_SHOP_STOCK_PHRASES,
   ...REFERENTIAL_PHRASES,
   ...REFERENTIAL_SETTINGS_PHRASES,
   ...REFERENTIAL_PRODUCT_OPTION_PHRASES,

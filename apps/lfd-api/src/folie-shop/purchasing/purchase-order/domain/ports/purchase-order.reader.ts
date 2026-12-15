@@ -23,7 +23,13 @@ export interface PurchaseOrderLineView {
   readonly packId: string | null;
   readonly packCount: number | null;
   readonly priced: boolean;
-  readonly items: readonly { readonly id: string; readonly sku: string; readonly pieces: number }[];
+  readonly items: readonly {
+    readonly id: string;
+    readonly sku: string;
+    readonly pieces: number;
+    /** Arrivées à l'entrepôt, toutes réceptions confondues, abîmées comprises. */
+    readonly received: number;
+  }[];
 }
 
 export interface PurchaseOrderView extends PurchaseOrderSummary {

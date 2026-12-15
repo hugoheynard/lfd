@@ -863,6 +863,7 @@ model FolieShopPurchaseOrderItem {
   pieces  Int
 
   shipmentLines FolieShopShipmentLine[]
+  receiptLines  FolieShopShipmentReceiptLine[]
   cartonLines   FolieShopPackingCartonLine[]
 
   @@unique([lineId, itemRef])
@@ -928,6 +929,7 @@ model FolieShopShipment {
   plannedAt             DateTime                @map("planned_at") @db.Timestamptz(3)
 
   lines           FolieShopShipmentLine[]
+  receiptLines    FolieShopShipmentReceiptLine[]
   latenessNotices FolieShopShipmentLatenessNotice[]
   landedCosts     FolieShopLandedCost[]
   packingLists    FolieShopPackingList[]
@@ -1051,5 +1053,194 @@ model FolieShopPackingListLayout {
   colourColumn            String?           @map("colour_column")
 
   @@map("packing_list_layout")
+  @@schema("folie_shop")
+}
+
+/// Le **reçu** d'un article de commande dans un conteneur (§ 5.6), rendu par
+/// la réception du stock dans sa transaction, abîmé compris. Écrit une fois
+/// (un déclencheur le tient). `attached` : le conteneur ne l'annonçait pas,
+/// l'équipe l'a rattaché à cette commande.
+model FolieShopShipmentReceiptLine {
+  shipmentId  String                     @map("shipment_id")
+  shipment    FolieShopShipment          @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  orderItemId String                     @map("order_item_id")
+  orderItem   FolieShopPurchaseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  pieces      Int
+  attached    Boolean
+
+  @@id([shipmentId, orderItemId])
+  @@index([orderItemId])
+  @@map("shipment_receipt_line")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les réceptions — comptage, change, valeur à l'entrée (lot S5 de
+// documentation/folie-shop/plan-stock.md, § 4.6, § 5.6, § 6, § 9.1).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'une réception (§ 5.6) : une valeur écrite, elle garde son nom.
+enum FolieShopStockReceiptStatus {
+  counting
+  validated
+
+  @@map("stock_receipt_status")
+  @@schema("folie_shop")
+}
+
+/// Dans quel état est une pièce lue ; l'abîmé entre en quarantaine.
+enum FolieShopStockScanCondition {
+  good
+  damaged
+
+  @@map("stock_scan_condition")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'une lecture a donné (§ 6). Les deux codes sans article retiennent la
+/// validation tant qu'on ne les a pas écartés.
+enum FolieShopStockScanOutcome {
+  counted
+  unknown_code
+  ambiguous_code
+  carton_already_counted
+
+  @@map("stock_scan_outcome")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'un code désigne : une pièce, un carton de la liste de colisage, un
+/// carton fournisseur.
+enum FolieShopStockScanTarget {
+  item
+  carton
+  pack
+
+  @@map("stock_scan_target")
+  @@schema("folie_shop")
+}
+
+/// Une **réception** (§ 5.6) : le comptage d'un conteneur arrivé, une seule
+/// fois par conteneur. Le conteneur et les commandes sont des identifiants
+/// opaques des achats, avec leur libellé recopié : aucune clé étrangère ne
+/// traverse les sous-contextes. Validée, elle ne change plus, elle ni ce
+/// qu'elle porte (des déclencheurs le tiennent).
+model FolieShopStockReceipt {
+  id                String                      @id
+  shipmentId        String                      @unique @map("shipment_id")
+  shipmentReference String                      @map("shipment_reference")
+  warehouseId       String                      @map("warehouse_id")
+  /// L'adresse de réception, où entre le bon.
+  binId             String                      @map("bin_id")
+  status            FolieShopStockReceiptStatus @default(counting)
+  openedAt          DateTime                    @map("opened_at") @db.Timestamptz(3)
+  validatedAt       DateTime?                   @map("validated_at") @db.Timestamptz(3)
+  /// Les frais d'approche que rien ne pouvait porter ; `null` tant qu'elle n'est pas validée.
+  unallocatedMillicents BigInt?                 @map("unallocated_millicents")
+
+  lines  FolieShopStockReceiptLine[]
+  counts FolieShopStockReceiptCount[]
+  scans  FolieShopStockReceiptScan[]
+  rates  FolieShopStockReceiptRate[]
+
+  @@index([status, openedAt])
+  @@map("stock_receipt")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de réception : un article de commande, annoncé par le conteneur
+/// (`expected`) ou rattaché par l'équipe (`attached`, attendu zéro). Le compté
+/// s'impute à la lecture ; `good` et `damaged` le figent à la validation.
+model FolieShopStockReceiptLine {
+  id             String                          @id
+  receiptId      String                          @map("receipt_id")
+  receipt        FolieShopStockReceipt           @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  /// L'ordre de passage des commandes, celui de l'imputation.
+  position       Int
+  orderItemId    String                          @map("order_item_id")
+  orderReference String                          @map("order_reference")
+  supplierName   String                          @map("supplier_name")
+  currencyCode   String                          @map("currency_code")
+  itemRef        String                          @map("item_ref")
+  expected       Int
+  attached       Boolean
+  /// Les pièces que des cartons lus ont désignées pour cette ligne.
+  cartonPieces   Int                             @map("carton_pieces")
+  good           Int?
+  damaged        Int?
+  value          FolieShopStockReceiptLineValue?
+
+  @@unique([receiptId, orderItemId])
+  @@index([orderItemId])
+  @@map("stock_receipt_line")
+  @@schema("folie_shop")
+}
+
+/// Le **compté** d'un article dans une réception. `off_order` : déclaré hors
+/// commande, il entrera au coût moyen.
+model FolieShopStockReceiptCount {
+  receiptId String                @map("receipt_id")
+  receipt   FolieShopStockReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  itemRef   String                @map("item_ref")
+  good      Int
+  damaged   Int
+  offOrder  Boolean               @map("off_order")
+
+  @@id([receiptId, itemRef])
+  @@map("stock_receipt_count")
+  @@schema("folie_shop")
+}
+
+/// Une **lecture** de code (§ 6), sous l'identifiant tiré au poste : c'est la
+/// clé primaire qui empêche de compter deux fois un lot renvoyé. Jamais
+/// effacée ; `dismissed_at` date celle qu'on a traitée à la main. Un carton
+/// de la liste ne se compte qu'une fois (`stock_receipt_scan_carton_once`,
+/// unicité partielle posée par la migration).
+model FolieShopStockReceiptScan {
+  receiptId   String                      @map("receipt_id")
+  receipt     FolieShopStockReceipt       @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  scanId      String                      @map("scan_id")
+  code        String
+  condition   FolieShopStockScanCondition
+  outcome     FolieShopStockScanOutcome
+  targetKind  FolieShopStockScanTarget?   @map("target_kind")
+  targetId    String?                     @map("target_id")
+  /// L'instant du `Clock` de sa réception par le serveur.
+  scannedAt   DateTime                    @map("scanned_at") @db.Timestamptz(3)
+  dismissedAt DateTime?                   @map("dismissed_at") @db.Timestamptz(3)
+
+  @@id([receiptId, scanId])
+  @@map("stock_receipt_scan")
+  @@schema("folie_shop")
+}
+
+/// Le **taux** d'une devise pour une réception (§ 4.6) : combien d'unités de
+/// la devise valent un euro, en millionièmes, avec son jour et sa source.
+model FolieShopStockReceiptRate {
+  receiptId     String                @map("receipt_id")
+  receipt       FolieShopStockReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  currencyCode  String                @map("currency_code")
+  perEuroMicros BigInt                @map("per_euro_micros")
+  ratedOn       DateTime              @map("rated_on") @db.Date
+  source        String
+
+  @@id([receiptId, currencyCode])
+  @@map("stock_receipt_rate")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'une ligne reçue **a valu** (§ 9.1), écrit à la validation : son prix
+/// dans sa devise, la ligne convertie en euros, et sa part des frais
+/// d'approche, en millicentimes. À part de la ligne : le compté se lit sans
+/// le droit de la valeur.
+model FolieShopStockReceiptLineValue {
+  lineId           String                    @id @map("line_id")
+  line             FolieShopStockReceiptLine @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  unitPriceMinor   Int                       @map("unit_price_minor")
+  goodsMillicents  BigInt                    @map("goods_millicents")
+  landedMillicents BigInt                    @map("landed_millicents")
+
+  @@map("stock_receipt_line_value")
   @@schema("folie_shop")
 }

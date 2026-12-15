@@ -15,6 +15,10 @@ import { dateColumnOf, ORDER_LINES_INCLUDE, toSnapshot } from "./purchase-order.
  * une ligne neuve s'écrit avec ses pièces, un prix se met à jour. Une
  * commande passée n'écrit plus que sa propre ligne et les quantités réduites :
  * la base refuserait le reste.
+ *
+ * `load` verrouille la ligne (`FOR UPDATE`) jusqu'au `COMMIT` du geste : deux
+ * gestes sur la même commande (une clôture à la main, celle d'une réception)
+ * passent l'un après l'autre, et le second relit ce que le premier a écrit.
  */
 @Injectable()
 export class PrismaPurchaseOrderRepository extends PurchaseOrderRepository {
@@ -23,6 +27,8 @@ export class PrismaPurchaseOrderRepository extends PurchaseOrderRepository {
   }
 
   async load(id: string): Promise<PurchaseOrder | null> {
+    await this.prisma
+      .$queryRaw`SELECT "id" FROM "folie_shop"."purchase_order" WHERE "id" = ${id} FOR UPDATE`;
     const row = await this.prisma.folieShopPurchaseOrder.findUnique({
       where: { id },
       include: ORDER_LINES_INCLUDE,

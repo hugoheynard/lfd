@@ -15,6 +15,14 @@ const READ_INCLUDE = {
   lines: { include: { items: true } },
 } as const;
 
+/** La fiche d'une commande joint en plus le reçu de chaque article. */
+const VIEW_INCLUDE = {
+  supplier: { select: { name: true } },
+  lines: {
+    include: { items: { include: { receiptLines: { select: { pieces: true } } } } },
+  },
+} as const;
+
 type ReadRow = OrderWithLines & { readonly supplier: { readonly name: string } };
 
 /**
@@ -39,9 +47,9 @@ export class PrismaPurchaseOrderReader extends PurchaseOrderReader {
   async one(id: string): Promise<PurchaseOrderView | null> {
     const row = await this.prisma.folieShopPurchaseOrder.findUnique({
       where: { id },
-      include: READ_INCLUDE,
+      include: VIEW_INCLUDE,
     });
-    return row === null ? null : viewOf(row);
+    return row === null ? null : viewOf(row, receivedOf(row));
   }
 }
 
@@ -54,12 +62,29 @@ function summaryOf(row: ReadRow): PurchaseOrderSummary {
   };
 }
 
-function viewOf(row: ReadRow): PurchaseOrderView {
+function viewOf(row: ReadRow, received: ReadonlyMap<string, number>): PurchaseOrderView {
   return {
     ...summaryOf(row),
-    lines: toSnapshot(row).lines.map(({ unitPriceMinor, ...line }) => ({
+    lines: toSnapshot(row).lines.map(({ unitPriceMinor, items, ...line }) => ({
       ...line,
       priced: unitPriceMinor !== null,
+      items: items.map((item) => ({ ...item, received: received.get(item.id) ?? 0 })),
     })),
   };
+}
+
+/** Les pièces reçues de chaque article de la commande. */
+function receivedOf(row: {
+  readonly lines: readonly {
+    readonly items: readonly {
+      readonly id: string;
+      readonly receiptLines: readonly { readonly pieces: number }[];
+    }[];
+  }[];
+}): ReadonlyMap<string, number> {
+  return new Map(
+    row.lines
+      .flatMap((line) => line.items)
+      .map((item) => [item.id, item.receiptLines.reduce((sum, line) => sum + line.pieces, 0)]),
+  );
 }

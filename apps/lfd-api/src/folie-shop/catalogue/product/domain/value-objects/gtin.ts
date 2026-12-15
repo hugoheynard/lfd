@@ -23,18 +23,16 @@ export class Gtin {
 
   /** @throws {InvalidGtinError} autre chose que 8, 12, 13 ou 14 chiffres, ou une clé fausse. */
   static of(raw: string): Gtin {
-    if (!DIGITS.test(raw) || !GTIN_LENGTHS.has(raw.length)) {
-      throw new InvalidGtinError(raw, "form");
-    }
-    if (checkDigit(raw.slice(0, -1)) !== Number(raw.slice(-1))) {
-      throw new InvalidGtinError(raw, "check_digit");
-    }
-    // Un code fait de zéros a une clé juste, mais GS1 ne l'attribue à aucun
-    // article : c'est un code-barres de remplissage, et tous se confondent.
-    if (/^0+$/u.test(raw)) {
-      throw new InvalidGtinError(raw, "zeros");
+    const refusal = refusalOf(raw);
+    if (refusal !== null) {
+      throw new InvalidGtinError(raw, refusal);
     }
     return new Gtin(raw);
+  }
+
+  /** Un code lu à la douchette ; `null` s'il n'est pas un code-barres GS1 juste. */
+  static read(raw: string): Gtin | null {
+    return refusalOf(raw) === null ? new Gtin(raw) : null;
   }
 
   /** La forme GTIN-14 : la clé d'identité, celle que la base tient unique. */
@@ -45,6 +43,19 @@ export class Gtin {
   equals(other: Gtin): boolean {
     return this.key === other.key;
   }
+}
+
+/** Pourquoi `raw` n'est pas un code-barres GS1 ; `null` : il en est un. */
+function refusalOf(raw: string): "form" | "check_digit" | "zeros" | null {
+  if (!DIGITS.test(raw) || !GTIN_LENGTHS.has(raw.length)) {
+    return "form";
+  }
+  if (checkDigit(raw.slice(0, -1)) !== Number(raw.slice(-1))) {
+    return "check_digit";
+  }
+  // Un code fait de zéros a une clé juste, mais GS1 ne l'attribue à aucun
+  // article : c'est un code-barres de remplissage, et tous se confondent.
+  return /^0+$/u.test(raw) ? "zeros" : null;
 }
 
 /**

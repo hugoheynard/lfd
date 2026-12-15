@@ -29,6 +29,7 @@ import { PrismaPurchaseOrderPricingReader } from "./purchase-order/infrastructur
 import { PrismaPurchaseOrderReader } from "./purchase-order/infrastructure/prisma-purchase-order.reader.js";
 import { PrismaPurchaseOrderRepository } from "./purchase-order/infrastructure/prisma-purchase-order.repository.js";
 import { PrismaShippedOrderPieces } from "./purchase-order/infrastructure/prisma-shipped-order-pieces.js";
+import { RECEIVING_IMPLEMENTATIONS, RECEIVING_PROVIDERS } from "./receiving.providers.js";
 import { SHIPMENT_CONTROLLERS, SHIPMENT_PROVIDERS } from "./shipment.providers.js";
 import { ArchiveSupplierPackHandler } from "./supplier-pack/application/archive-supplier-pack.js";
 import { DeclareSupplierPackHandler } from "./supplier-pack/application/declare-supplier-pack.js";
@@ -62,7 +63,8 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
  * Il lit le catalogue (un SKU est-il commandable ?) et le stock (la
  * destination est-elle un entrepôt en service ?) par les lectures que leurs
  * modules exportent, jamais leurs tables. Il publie
- * l'à venir (`IncomingSupplyReader`). Les factures et les retours au
+ * l'à venir (`IncomingSupplyReader`), et implémente ce que le stock leur
+ * demande pour une réception (`receiving/`). Les factures et les retours au
  * fournisseur viendront avec leurs lots.
  */
 @Module({
@@ -111,7 +113,8 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     GetPurchaseOrderHandler,
     GetPurchaseOrderPricingHandler,
     ...SHIPMENT_PROVIDERS,
+    ...RECEIVING_PROVIDERS,
   ],
-  exports: [IncomingSupplyReader],
+  exports: [IncomingSupplyReader, ...RECEIVING_IMPLEMENTATIONS],
 })
 export class FolieShopPurchasingModule {}

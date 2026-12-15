@@ -2,7 +2,8 @@ import type { PurchaseOrderStatus } from "../../../purchase-order/domain/entitie
 
 /**
  * Un article de commande vu d'un conteneur : ce qui en a été commandé, et ce
- * que les AUTRES conteneurs en emportent (annulés et perdus exceptés).
+ * que les AUTRES conteneurs en emportent (annulés et perdus exceptés), les
+ * pièces reçues sans avoir été annoncées comprises.
  */
 export interface ShippableItem {
   readonly orderItemId: string;

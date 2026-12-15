@@ -9,6 +9,7 @@ import { PublishedCollectionReader } from "./channels/published-collection.reade
 import { PublishedProductReader } from "./channels/published-product.reader.js";
 import { ReferencePriceReader } from "./channels/reference-price.reader.js";
 import { SellableVariantsReader } from "./channels/sellable-variants.reader.js";
+import { VariantByBarcodeReader } from "./channels/variant-by-barcode.reader.js";
 import { VariantClassificationReader } from "./channels/variant-classification.reader.js";
 import { VariantSnapshotReader } from "./channels/variant-snapshot.reader.js";
 import { PrismaPublishedCollectionReader } from "./collection/infrastructure/prisma-published-collection.reader.js";
@@ -21,6 +22,7 @@ import { PrismaListingReader } from "./listing/infrastructure/prisma-listing.rea
 import { PrismaPublishedProductReader } from "./product/infrastructure/prisma-published-product.reader.js";
 import { PrismaReferencePriceReader } from "./product/infrastructure/prisma-reference-price.reader.js";
 import { PrismaSellableVariantsReader } from "./product/infrastructure/prisma-sellable-variants.reader.js";
+import { PrismaVariantByBarcodeReader } from "./product/infrastructure/prisma-variant-by-barcode.reader.js";
 import { PrismaVariantClassificationReader } from "./product/infrastructure/prisma-variant-classification.reader.js";
 import { PrismaVariantSnapshotReader } from "./product/infrastructure/prisma-variant-snapshot.reader.js";
 
@@ -36,6 +38,7 @@ export const CATALOGUE_READINGS = [
   VariantSnapshotReader,
   SellableVariantsReader,
   VariantClassificationReader,
+  VariantByBarcodeReader,
 ] as const;
 
 /**
@@ -65,4 +68,5 @@ export const CATALOGUE_CHANNEL_PROVIDERS: readonly Provider[] = [
   { provide: VariantSnapshotReader, useClass: PrismaVariantSnapshotReader },
   { provide: SellableVariantsReader, useClass: PrismaSellableVariantsReader },
   { provide: VariantClassificationReader, useClass: PrismaVariantClassificationReader },
+  { provide: VariantByBarcodeReader, useClass: PrismaVariantByBarcodeReader },
 ];

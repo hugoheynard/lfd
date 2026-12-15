@@ -3,7 +3,8 @@
  * § 11) : ce qu'il sait répondre aux autres sous-contextes du bloc. Aucun
  * d'eux ne lit les tables du stock : ils demandent une lecture ici.
  *
- * Ce fichier ne fait que réexporter.
+ * Ce fichier ne fait que réexporter. Ce que le stock demande aux achats pour
+ * une réception a sa porte à part (`channels/purchasing/`).
  */
 
 /**

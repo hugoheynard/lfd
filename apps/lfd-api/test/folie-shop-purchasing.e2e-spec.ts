@@ -250,6 +250,23 @@ describe("Folie Shop — les commandes fournisseur", () => {
       .expect(409);
   });
 
+  /** Régression : la commande se chargeait sans verrou, la seconde clôture finissait en 500. */
+  it("des clôtures simultanées passent toutes, et la commande est soldée", async () => {
+    const [sku] = await mugSkus();
+    const orderId = await draft(await supplier(), await warehouse());
+    const lineId = await created(`${ORDERS}/${orderId}/lines/pieces`, { sku, pieces: 10 });
+    await admin()
+      .put(`${PRICES}/${orderId}/lines/${lineId}`)
+      .send({ unitPriceMinor: 450 })
+      .expect(204);
+    await admin().post(`${ORDERS}/${orderId}/place`).expect(204);
+    const answers = await Promise.all(
+      Array.from({ length: 6 }, () => admin().post(`${ORDERS}/${orderId}/close`)),
+    );
+    expect(answers.map(({ status }) => status)).toEqual(answers.map(() => 204));
+    expect(await readOrder(orderId)).toMatchObject({ status: "closed" });
+  });
+
   it("deux brouillons simultanés tirent deux numéros distincts", async () => {
     const supplierId = await supplier();
     const destination = await warehouse();

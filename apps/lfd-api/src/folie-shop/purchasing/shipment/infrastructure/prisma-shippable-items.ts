@@ -9,6 +9,11 @@ import {
   type ShippableItem,
 } from "../domain/ports/shippable-items.js";
 
+interface CarriedRow {
+  readonly shipmentId: string;
+  readonly pieces: number;
+}
+
 interface ItemRow {
   readonly id: string;
   readonly itemRef: string;
@@ -21,10 +26,15 @@ interface ItemRow {
       readonly supplierId: string;
     };
   };
-  readonly shipmentLines: readonly { readonly shipmentId: string; readonly pieces: number }[];
+  readonly shipmentLines: readonly CarriedRow[];
+  readonly receiptLines: readonly CarriedRow[];
 }
 
-/** L'article, sa commande, et les lignes des conteneurs qui en emportent. */
+/**
+ * L'article, sa commande, les lignes des conteneurs qui en emportent, et les
+ * pièces reçues d'un conteneur qui ne les annonçait pas : elles ne restent
+ * plus à expédier.
+ */
 const ITEM_SELECT = {
   id: true,
   itemRef: true,
@@ -36,6 +46,7 @@ const ITEM_SELECT = {
     where: { shipment: { status: { in: [...CARRYING] } } },
     select: { shipmentId: true, pieces: true },
   },
+  receiptLines: { where: { attached: true }, select: { shipmentId: true, pieces: true } },
 };
 
 @Injectable()
@@ -109,7 +120,7 @@ function toItem(row: ItemRow, exceptShipmentId: string | null): ShippableItem {
     supplierId: order.supplierId,
     sku: row.itemRef,
     ordered: row.pieces,
-    shippedElsewhere: row.shipmentLines
+    shippedElsewhere: [...row.shipmentLines, ...row.receiptLines]
       .filter((line) => line.shipmentId !== exceptShipmentId)
       .reduce((sum, line) => sum + line.pieces, 0),
   };

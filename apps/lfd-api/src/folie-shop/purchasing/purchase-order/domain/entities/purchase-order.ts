@@ -67,7 +67,7 @@ export interface PurchaseOrderDraft {
  * venir par entrepôt avant que la marchandise soit en conteneur.
  *
  * ```
- * draft ──passer──▶ placed ──solder──▶ closed
+ * draft ──passer──▶ placed ──solder, ou tout est reçu──▶ closed
  *   └──abandonner──▶ cancelled ◀──annuler──┘
  * ```
  *
@@ -123,6 +123,11 @@ export class PurchaseOrder {
 
   get supplierId(): string {
     return this.state.supplierId;
+  }
+
+  /** La devise de ses prix, copiée du fournisseur au brouillon. */
+  get currencyCode(): string {
+    return this.state.currencyCode;
   }
 
   get status(): PurchaseOrderStatus {
@@ -280,6 +285,19 @@ export class PurchaseOrder {
     this.assertPlaced("elle ne se solde pas");
     this.state = { ...this.state, status: "closed" };
     return true;
+  }
+
+  /**
+   * Solde une commande passée dont tout est arrivé ; un surplus reçu d'un
+   * article ne remplace pas ce qui manque d'un autre.
+   *
+   * @param received les pièces reçues de chaque article, toutes réceptions confondues.
+   * @returns `false` s'il reste à recevoir, ou si elle n'est plus en cours.
+   */
+  closeIfReceived(received: ReadonlyMap<string, number>): boolean {
+    const items = this.currentLines.flatMap((line) => line.items);
+    const complete = items.every((item) => (received.get(item.id) ?? 0) >= item.pieces);
+    return this.state.status === "placed" && complete ? this.close() : false;
   }
 
   toPersistence(): PurchaseOrderSnapshot {

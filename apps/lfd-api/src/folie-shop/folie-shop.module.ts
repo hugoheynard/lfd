@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";
 
 import { FolieShopCatalogueModule } from "./catalogue/catalogue.module.js";
+import { FolieShopPurchaseReceiptFeedModule } from "./purchase-receipt-feed.module.js";
 import { FolieShopPurchasingModule } from "./purchasing/purchasing.module.js";
 import { FolieShopStockModule } from "./stock/stock.module.js";
 
@@ -21,7 +22,8 @@ import { FolieShopStockModule } from "./stock/stock.module.js";
  * l'autre. Sous son préfixe, le bloc ne peut pas en prendre une au café ;
  * `pnpm gate route-collisions` tient le reste de l'API.
  *
- * Chaque sous-contexte s'ajoute aux `children` de l'arbre ci-dessous, comme
+ * `FolieShopPurchaseReceiptFeedModule` relie les ports que le stock déclare
+ * aux achats qui les implémentent. Chaque sous-contexte s'ajoute aux `children` de l'arbre ci-dessous, comme
  * `PimModule` le fait pour le référentiel.
  */
 @Module({
@@ -29,6 +31,7 @@ import { FolieShopStockModule } from "./stock/stock.module.js";
     FolieShopCatalogueModule,
     FolieShopStockModule,
     FolieShopPurchasingModule,
+    FolieShopPurchaseReceiptFeedModule,
     RouterModule.register([
       {
         path: "folie-shop",

@@ -15,8 +15,11 @@ export const VALUED_ENTRY_REASONS = [
 ] as const;
 export type ValuedEntryReason = (typeof VALUED_ENTRY_REASONS)[number];
 
-/** Une entrée valorisée au coût moyen du moment : un inventaire positif. */
-export const AVERAGE_ENTRY_REASONS = ["count_adjust"] as const;
+/**
+ * Une entrée valorisée au coût moyen du moment : un inventaire positif, ou
+ * des pièces reçues hors commande, que personne n'a facturées (§ 5.6).
+ */
+export const AVERAGE_ENTRY_REASONS = ["count_adjust", "receipt", "receipt_damaged"] as const;
 export type AverageEntryReason = (typeof AVERAGE_ENTRY_REASONS)[number];
 
 /** Une sortie, valorisée au coût moyen ; la dernière pièce emporte le reste. */

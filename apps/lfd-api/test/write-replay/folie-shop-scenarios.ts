@@ -1,3 +1,5 @@
+import { instantToLocal } from "@lfd/contracts";
+
 import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
@@ -104,8 +106,12 @@ async function seededShipment(ctx: E2eContext): Promise<string> {
   return jsonBody<{ id: string }>(created).id;
 }
 
-/** Une commande passée de dix pièces d'un SKU ; son fournisseur et ce SKU. */
-async function seededPlacedOrder(ctx: E2eContext): Promise<{ supplierId: string; sku: string }> {
+/** Une commande passée de dix pièces d'un SKU ; son fournisseur, ce SKU et son article. */
+async function seededPlacedOrder(ctx: E2eContext): Promise<{
+  supplierId: string;
+  sku: string;
+  itemId: string;
+}> {
   const sku = await seededSku(ctx);
   const orderId = await seededOrder(ctx);
   const line = await ctx
@@ -123,7 +129,22 @@ async function seededPlacedOrder(ctx: E2eContext): Promise<{ supplierId: string;
     .expect(204);
   await ctx.asSub(STAFF).post(`${ORDERS}/${orderId}/place`).expect(204);
   const order = await ctx.asSub(STAFF).get(`${ORDERS}/${orderId}`).expect(200);
-  return { supplierId: jsonBody<{ supplierId: string }>(order).supplierId, sku };
+  const { supplierId, lines } = jsonBody<{
+    supplierId: string;
+    lines: readonly { items: readonly { id: string }[] }[];
+  }>(order);
+  return { supplierId, sku, itemId: lines[0]?.items[0]?.id ?? "" };
+}
+
+/** Un conteneur arrivé, chargé des dix pièces d'une commande passée ; son identifiant. */
+async function seededArrivedShipment(ctx: E2eContext): Promise<string> {
+  const { itemId } = await seededPlacedOrder(ctx);
+  const path = `${SHIPMENTS}/${await seededShipment(ctx)}`;
+  const today = instantToLocal(new Date()).day;
+  await ctx.asSub(STAFF).put(`${path}/lines/${itemId}`).send({ pieces: 10 }).expect(204);
+  await ctx.asSub(STAFF).post(`${path}/depart`).send({ departedOn: today }).expect(204);
+  await ctx.asSub(STAFF).post(`${path}/arrive`).send({ arrivedOn: today }).expect(204);
+  return path.slice(SHIPMENTS.length + 1);
 }
 
 const SHIPMENT_SCENARIOS: ScenarioSet = {
@@ -158,6 +179,16 @@ const SHIPMENT_SCENARIOS: ScenarioSet = {
         ],
       };
     },
+};
+
+const RECEIPT_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/stock/receipt/http/admin-stock-receipts.controller.ts", "open")]: async ({
+    ctx,
+  }) => ({
+    sub: STAFF,
+    path: "/folie-shop/admin/stock/receipts",
+    body: { shipmentId: await seededArrivedShipment(ctx), binId: null },
+  }),
 };
 
 const PURCHASING_SCENARIOS: ScenarioSet = {
@@ -236,7 +267,8 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
 
 /**
  * Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une
- * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine.
+ * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine,
+ * d'une réception.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
  * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage.
  */
@@ -313,4 +345,5 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   },
   ...PURCHASING_SCENARIOS,
   ...SHIPMENT_SCENARIOS,
+  ...RECEIPT_SCENARIOS,
 };

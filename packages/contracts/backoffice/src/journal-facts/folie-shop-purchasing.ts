@@ -152,6 +152,8 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
     payload({ subjectLabel: subjectLabel(), from: day().nullable(), to: day() }),
   ),
   "folie_shop_shipment.arrived": fact(payload({ subjectLabel: subjectLabel(), arrivedOn: day() })),
+  /** La réception est validée au stock ; `pieces` : le reçu, abîmé compris, sans le hors commande. */
+  "folie_shop_shipment.received": fact(payload({ subjectLabel: subjectLabel(), pieces: count() })),
   "folie_shop_shipment.cancelled": named(),
   "folie_shop_shipment.lost": named(),
   "folie_shop_shipment.cost_added": landedCost(),

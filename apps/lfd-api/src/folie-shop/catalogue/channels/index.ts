@@ -50,6 +50,8 @@ export type { Sellability } from "./sellable-variants.reader.js";
 /** Par lot de SKU : produit, catégorie, taille, couleur, référence fournisseur (le stock, les achats). */
 export { VariantClassificationReader } from "./variant-classification.reader.js";
 export type { VariantClassification } from "./variant-classification.reader.js";
+/** Par lot de codes lus : le SKU qu'un code-barres ou une étiquette désigne (le stock). */
+export { VariantByBarcodeReader } from "./variant-by-barcode.reader.js";
 
 /**
  * ## Ce que le catalogue tient de la norme

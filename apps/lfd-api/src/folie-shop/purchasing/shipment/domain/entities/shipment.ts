@@ -87,7 +87,7 @@ export interface ShipmentPlan {
  * Le contenu se corrige jusqu'à l'arrivée : la liste de colisage arrive
  * souvent après le départ. Un conteneur perdu ou annulé garde ses lignes,
  * qui ne comptent plus : elles sont rendues au reste à expédier. Seule la
- * réception fera passer à `received`.
+ * réception du stock fait passer à `received`.
  */
 export class Shipment {
   private constructor(private state: ShipmentSnapshot) {}
@@ -288,6 +288,12 @@ export class Shipment {
   /** Sinistre, saisie. @returns `false` s'il est déjà perdu. */
   declareLost(): boolean {
     return this.end("lost", "in_transit", "seul un conteneur en route se déclare perdu");
+  }
+
+  /** Sa réception est validée au stock : terminé. @throws {ShipmentStatusError} il n'est pas arrivé. */
+  receive(): void {
+    this.assertIn(["arrived"], "seul un conteneur arrivé se réceptionne, et une seule fois");
+    this.state = { ...this.state, status: "received" };
   }
 
   toPersistence(): ShipmentSnapshot {

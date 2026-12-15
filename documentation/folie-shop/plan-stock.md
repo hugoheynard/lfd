@@ -720,6 +720,73 @@ ne se valide pas avec une pièce ni rattachée ni déclarée.
 Une réception validée ne se modifie plus. Une erreur de comptage se corrige
 par un inventaire (§ 5.8), qui laisse sa trace.
 
+**Tranché au bâti de S5** (2026-12-15), à confirmer par Hugo :
+
+_La réception_
+
+- un conteneur a **une** réception, ouverte une fois son arrivée constatée.
+  Elle range à `GENERAL` si on ne choisit pas d'adresse, et l'adresse se change
+  jusqu'à la validation ;
+- le compté se tient **par SKU** ; la ligne de commande s'en déduit. L'ordre
+  des lectures ne change donc rien : un carton scanné avant ou après des pièces
+  libres donne la même imputation ;
+- **l'abîmé** se lit des dernières commandes vers les premières : la plus
+  ancienne garde les pièces bonnes ;
+- l'abîmé entre dans **la** quarantaine en service de l'entrepôt, à son adresse
+  de naissance. S'il n'y en a aucune, ou plusieurs, la validation est refusée en
+  les nommant. Un entrepôt peut donc toujours en ouvrir plusieurs, mais pas
+  recevoir d'abîmé tant qu'elles sont plusieurs ;
+- une réception où **rien** n'est compté ne se valide pas. Un conteneur arrivé
+  vide n'a pas de geste en v1.
+
+_Le scan_
+
+- un code désigne un SKU, un GTIN, un carton de la liste de colisage en vigueur
+  (son numéro) ou un carton fournisseur (son code-barres) d'un fournisseur du
+  conteneur. S'il en désigne **deux**, il est mis de côté, comme un code inconnu ;
+- un code mis de côté retient la validation jusqu'à ce qu'on l'écarte, après
+  avoir compté la pièce à la main ; la lecture reste écrite ;
+- un carton de la liste ne se compte qu'une fois ; un carton fournisseur,
+  autant de fois qu'on le lit ;
+- la correction à la main pose le compté d'un SKU et remplace les lectures.
+
+_Les pièces non annoncées_
+
+- elles se rattachent à une commande **passée**, du **même SKU**, d'un
+  fournisseur du conteneur, même épuisée. Une pièce d'une autre taille que celle
+  commandée se déclare hors commande ;
+- rattachées et reçues, elles comptent dans l'expédié de leur commande : elles
+  ne restent plus à venir, et la commande ne s'annule plus ;
+- le hors commande **ne porte aucun frais d'approche** : il entre au coût
+  moyen, qui les contient déjà.
+
+_Le change, les frais, la valeur_
+
+- un taux s'écrit comme la banque l'affiche, **combien d'unités de la devise
+  valent un euro** (1 € = 1,0832 $), avec six décimales au plus, un jour passé
+  ou aujourd'hui, et une source obligatoire. L'euro n'en a pas ;
+- on paie ce qu'on a **reçu** : la valeur d'une ligne est pièces reçues × prix,
+  surplus compris. Une ligne qui n'a rien reçu ne porte aucun frais ;
+- un frais « à la valeur » dont toutes les lignes sont gratuites se répartit aux
+  pièces ;
+- quand aucune ligne de commande n'a reçu de pièce (tout est hors commande), les
+  frais n'entrent pas au stock : la réception garde ce montant, **non
+  réparti**. S7 le mettra dans les écarts de coût ;
+- le taux manquant retient la validation : le dépôt lit la devise, jamais le
+  taux.
+
+_Les achats_
+
+- le reçu s'écrit par conteneur et article de commande, et se lit sur la fiche
+  de la commande. Une commande se solde seule quand **chaque** article est reçu
+  en entier ; un surplus ne compense pas un manque ailleurs ;
+- un conteneur reçu plus court **ne rend pas** le manque au reste à expédier
+  (§ 4.3 : commandé moins mis en conteneur) : la commande reste ouverte, et
+  Hugo la solde ;
+- `ReceivedQuantitiesReader` (§ 11) vient avec S7, qui la lira ;
+- `stock.received` et `shipment.received` ne vont qu'au **journal**, comme les
+  faits de S3 et S4 : personne ne les écoute encore.
+
 ### 5.7 `Transfer` — la répartition
 
 D'un emplacement à un autre, des lignes `(SKU, quantité)`, et une date

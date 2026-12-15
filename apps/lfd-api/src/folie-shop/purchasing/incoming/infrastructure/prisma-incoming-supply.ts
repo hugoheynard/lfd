@@ -72,9 +72,10 @@ async function orderedPieces(
     include: {
       line: { include: { order: true } },
       shipmentLines: { where: { shipment: { status: { in: [...CARRYING] } } } },
+      receiptLines: { where: { attached: true } },
     },
   });
-  return rows.map(({ itemRef, pieces, line: { order }, shipmentLines }) => ({
+  return rows.map(({ itemRef, pieces, line: { order }, shipmentLines, receiptLines }) => ({
     sku: itemRef,
     order: {
       id: order.id,
@@ -83,7 +84,7 @@ async function orderedPieces(
       estimatedArrivalOn: dayOf(order.estimatedArrivalOn),
     },
     ordered: pieces,
-    shipped: shipmentLines.reduce((sum, line) => sum + line.pieces, 0),
+    shipped: [...shipmentLines, ...receiptLines].reduce((sum, line) => sum + line.pieces, 0),
   }));
 }
 

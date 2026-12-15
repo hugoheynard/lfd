@@ -320,6 +320,9 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_supplier_pack.",
     "folie_shop_purchase_order.",
     "folie_shop_shipment.",
+    // Le stock : les réceptions, et ce qui entre (`plan-stock.md`, § 5.6, § 11).
+    "folie_shop_stock_receipt.",
+    "folie_shop_stock.",
   ],
 };
 

@@ -54,6 +54,7 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_shipment.departed': onSubject('a constaté le départ, pour', SHIPMENT),
   'folie_shop_shipment.eta_changed': onSubject("a changé l'arrivée prévue, pour", SHIPMENT),
   'folie_shop_shipment.arrived': onSubject("a constaté l'arrivée, pour", SHIPMENT),
+  'folie_shop_shipment.received': onSubject('a réceptionné', SHIPMENT),
   'folie_shop_shipment.cancelled': onSubject('a annulé', SHIPMENT),
   'folie_shop_shipment.lost': onSubject('a déclaré perdu', SHIPMENT),
   'folie_shop_shipment.cost_added': onSubject("a ajouté un frais d'approche, pour", SHIPMENT),

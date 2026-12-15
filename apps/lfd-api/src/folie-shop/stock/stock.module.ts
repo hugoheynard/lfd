@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
 import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
@@ -35,6 +36,7 @@ import { PrismaLocationOccupancy } from "./location/infrastructure/prisma-locati
 import { PrismaLocationUniqueness } from "./location/infrastructure/prisma-location-uniqueness.js";
 import { PrismaStockLocationReader } from "./location/infrastructure/prisma-stock-location.reader.js";
 import { PrismaStockLocationRepository } from "./location/infrastructure/prisma-stock-location.repository.js";
+import { RECEIPT_CONTROLLERS, RECEIPT_PROVIDERS } from "./receipt.providers.js";
 import { ConsumeStockReservationsHandler } from "./reservation/application/consume-stock-reservations.js";
 import { PlaceStockReservationsHandler } from "./reservation/application/place-stock-reservations.js";
 import { ReleaseStockReservationsHandler } from "./reservation/application/release-stock-reservations.js";
@@ -49,21 +51,25 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
 
 /**
  * **Le stock de la Folie Shop** — emplacements et adresses, registre des
- * mouvements, soldes et valeur (`documentation/folie-shop/plan-stock.md`,
- * § 2, § 5 et § 9).
+ * mouvements, soldes et valeur, réceptions
+ * (`documentation/folie-shop/plan-stock.md`, § 2, § 5 et § 9).
  *
- * Rien n'en sort encore : l'écriture au stock (`PostStockMovementsCommand`)
+ * Il lit le catalogue (quel SKU porte ce code-barres ?) par les lectures que
+ * son module exporte, et demande aux achats ce que déclare
+ * `channels/purchasing/`, sans les importer. L'écriture au stock (`PostStockMovementsCommand`)
  * et les réservations (poser, consommer, relâcher — § 5.4) passent par le
  * bus. Les lectures publiées (§ 11, `channels/`) s'exportent au fil des
  * gestes qui les servent. La seule route des réservations est le balayage
  * des échues.
  */
 @Module({
+  imports: [FolieShopCatalogueModule],
   controllers: [
     AdminStockLocationsController,
     AdminStockChecksController,
     AdminStockValueChecksController,
     StockReservationSweepController,
+    ...RECEIPT_CONTROLLERS,
   ],
   providers: [
     { provide: StockLocationRepository, useClass: PrismaStockLocationRepository },
@@ -95,6 +101,7 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
     ReleaseStockReservationsHandler,
     SweepExpiredStockReservationsHandler,
     { provide: ActiveWarehousesReader, useClass: PrismaActiveWarehousesReader },
+    ...RECEIPT_PROVIDERS,
   ],
   exports: [ActiveWarehousesReader],
 })
