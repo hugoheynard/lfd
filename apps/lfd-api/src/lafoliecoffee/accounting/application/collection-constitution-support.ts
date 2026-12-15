@@ -69,6 +69,10 @@ export interface ReadAssembly {
   readonly assembly: Assembly;
   /** Les raisons sociales des payeurs et des sites lus — l'aperçu les nomme. */
   readonly companyNames: ReadonlyMap<string, string>;
+  /** Les factures émises des candidats, par bon. */
+  readonly invoices: AssemblyInput["invoices"];
+  /** Qui paie pour qui : le payeur d'un bon écarté se nomme avec. */
+  readonly follows: AssemblyInput["follows"];
 }
 
 /**
@@ -158,7 +162,8 @@ export async function readAssembly(
     liveSchemes: await readers.cycle.liveSchemes(legalEntityId, cycle.closesAt),
     invoicingFloor: mode.simulateUninvoiced ? null : await readers.cycle.invoicingFloor(),
   });
-  return { cycle, previousClosure, calendar, floor, assembly, companyNames: parties.companyNames };
+  const { companyNames, invoices, follows } = parties;
+  return { cycle, previousClosure, calendar, floor, assembly, companyNames, invoices, follows };
 }
 
 /** Ce que les candidats appellent : factures, payeurs, sites, mandats et noms. */

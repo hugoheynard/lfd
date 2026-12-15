@@ -342,7 +342,7 @@ describe('la page « Procédure de prélèvement »', () => {
     const fixture = await render();
     const back = query(fixture, '[data-back-to-list] a') ?? query(fixture, '[data-back-to-list]');
     expect(back?.textContent).toContain('Toutes les procédures');
-    expect(back?.getAttribute('href')).toBe('/comptabilite/procedure-de-prelevement');
+    expect(back?.getAttribute('href')).toBe('/comptabilite/clotures');
   });
 
   it('« 3 Factures » est entre les mandats et le fichier ; `?onglet=factures` l’ouvre', async () => {

@@ -46,6 +46,7 @@ async function open(url: string): Promise<HTMLElement> {
           component: ComptabilitePage,
           children: [
             { path: 'procedure-de-prelevement', component: Blank },
+            { path: 'clotures', component: Blank },
             { path: 'blocages-prelevement', component: Blank },
           ],
         },
@@ -70,8 +71,8 @@ describe('la page Comptabilité', () => {
   it('un onglet choisi change l’adresse', async () => {
     const page = await open('/comptabilite/procedure-de-prelevement');
     const tabs = [...page.querySelectorAll<HTMLElement>('[role="tab"]')];
-    expect(tabs).toHaveLength(2);
-    tabs[1]?.click();
+    expect(tabs).toHaveLength(3);
+    tabs[2]?.click();
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/comptabilite/blocages-prelevement');
     expect(selected(page)).toContain('Blocage des crédits');

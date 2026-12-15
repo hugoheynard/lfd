@@ -1,5 +1,6 @@
 import {
   sendInvoiceNoticesPayloadSchema,
+  type BlockedRevenueView,
   type ClosureInvoicesTableView,
   type CollectionProcedureView,
   type SendInvoiceNoticesPayload,
@@ -13,6 +14,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { RequestClosureInvoiceNoticesCommand } from "../application/commands/request-closure-invoice-notices.command.js";
 import {
+  GetBlockedRevenueQuery,
   GetClosureInvoicesTableQuery,
   GetCollectionProcedureQuery,
 } from "../application/queries/collection-procedure-queries.js";
@@ -72,6 +74,16 @@ export class AdminCollectionProcedureController {
         batchId === undefined || batchId === "" ? null : batchId,
         address.closureDay,
       ),
+    );
+  }
+
+  /** L'argent bloqué de l'entité, par raison ; 404 si elle n'existe pas. */
+  @Get("blocked-revenue")
+  blockedRevenue(
+    @Query("legalEntityId") legalEntityId: string | undefined,
+  ): Promise<BlockedRevenueView> {
+    return this.queries.execute<GetBlockedRevenueQuery, BlockedRevenueView>(
+      new GetBlockedRevenueQuery(legalEntityId ?? ""),
     );
   }
 

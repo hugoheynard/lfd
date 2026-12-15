@@ -11,23 +11,26 @@ import {
 import { filter, map } from 'rxjs';
 
 import { LegalEntitiesService } from '../legal-entities.service';
+import { CLOSURES_ROUTE } from '../procedure-de-prelevement/procedure-list-wording';
 import { ProcedureMasthead } from '../procedure-de-prelevement/procedure-masthead/procedure-masthead';
 
-type ComptabiliteTab = 'collection' | 'credit-blocks';
+type ComptabiliteTab = 'collection' | 'closures' | 'credit-blocks';
 
 const PATHS: Readonly<Record<ComptabiliteTab, string>> = {
   collection: '/comptabilite/procedure-de-prelevement',
+  closures: CLOSURES_ROUTE,
   'credit-blocks': '/comptabilite/blocages-prelevement',
 };
 
 const TABS: readonly FoldTabItem<ComptabiliteTab>[] = [
   { key: 'collection', label: 'Prélèvement', icon: 'timeline' },
+  { key: 'closures', label: 'Clôtures', icon: 'list' },
   { key: 'credit-blocks', label: 'Blocage des crédits', icon: 'lock' },
 ];
 
 /**
  * **La Comptabilité de La Folie Coffee, en une page** (décidé par Hugo le
- * 2026-12-15) : deux onglets, aucun menu secondaire. L'onglet est dans
+ * 2026-12-15) : trois onglets, aucun menu secondaire. L'onglet est dans
  * l'adresse. Ce qu'on ouvre depuis eux — une procédure, un arrêté, un dossier —
  * est une page à part, avec son retour.
  */
@@ -57,8 +60,8 @@ export class ComptabilitePage {
     ),
     { initialValue: this.router.url },
   );
-  protected readonly tab = computed<ComptabiliteTab>(() =>
-    this.url().startsWith(PATHS['credit-blocks']) ? 'credit-blocks' : 'collection',
+  protected readonly tab = computed<ComptabiliteTab>(
+    () => TABS.find(({ key }) => this.url().startsWith(PATHS[key]))?.key ?? 'collection',
   );
 
   private readonly living = signal<readonly string[]>([]);
@@ -84,6 +87,8 @@ export class ComptabilitePage {
   }
 
   protected select(tab: ComptabiliteTab): void {
-    void this.router.navigateByUrl(PATHS[tab]);
+    // L'entité choisie suit d'un onglet à l'autre.
+    const entite = this.router.parseUrl(this.url()).queryParamMap.get('entite');
+    void this.router.navigate([PATHS[tab]], { queryParams: entite === null ? {} : { entite } });
   }
 }

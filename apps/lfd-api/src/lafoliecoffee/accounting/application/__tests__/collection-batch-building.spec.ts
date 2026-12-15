@@ -25,6 +25,8 @@ function input(nextId: () => string): BuildInput {
     floor: SEPTEMBER.startsAt,
     assembly: { debits: new Map([["B2B", []]]), exclusions: [], unmandatedCompanies: [] },
     companyNames: new Map(),
+    invoices: new Map(),
+    follows: [],
   };
   return {
     read,

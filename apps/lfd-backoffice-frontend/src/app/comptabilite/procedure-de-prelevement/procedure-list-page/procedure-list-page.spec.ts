@@ -226,21 +226,8 @@ describe('la table « Procédure de prélèvement »', () => {
     expect(procedures.listed).toEqual([]);
   });
 
-  it('« À faire » en tête : la procédure la plus urgente, son geste et sa limite, et l’ouvre', async () => {
-    const fixture = await render();
-    const callout = root(fixture).querySelector('[data-next-action]');
-    expect(callout?.textContent).toContain('À faire');
-    expect(callout?.textContent).toContain('Déposer le fichier avant le');
-    expect(callout?.textContent).toContain('la limite est dépassée');
-    root(fixture).querySelector<HTMLButtonElement>('[data-open-next]')?.click();
-    await fixture.whenStable();
-    expect(navigations.at(-1)).toEqual([
-      ['/comptabilite/procedure-de-prelevement', 'le1~2026-11-01'],
-    ]);
-  });
-
   /** Régression : une période sans commande se disait « 4 Fichier de prélèvement », limite comprise. */
-  it('une période sans commande : « Rien à prélever », sans limite ni échéance, et rien à faire', async () => {
+  it('une période sans commande : « Rien à prélever », sans limite ni échéance', async () => {
     procedures.list = {
       ...procedures.list,
       rows: [procedureRow({ orderCount: 0, batches: [], followedBatchId: null })],
@@ -250,9 +237,6 @@ describe('la table « Procédure de prélèvement »', () => {
     expect(text).toContain('Rien à prélever');
     expect(root(fixture).querySelector('[data-deadline]')).toBeNull();
     expect(root(fixture).querySelector('[data-collection]')).toBeNull();
-    expect(root(fixture).querySelector('[data-next-action]')?.textContent).toContain(
-      'Rien à faire pour l’instant.',
-    );
   });
 
   it('la colonne « Commandes » : le compte servi, « — » quand il n’est pas calculé', async () => {
@@ -265,20 +249,5 @@ describe('la table « Procédure de prélèvement »', () => {
       node.textContent?.trim(),
     );
     expect(counts).toEqual(['12', '—']);
-  });
-
-  it('limite de dépôt non réglée : l’avertissement et le lien vers l’entité', async () => {
-    entity = { ...ENTITY, depositCutoff: null };
-    const fixture = await render();
-    const callout = root(fixture).querySelector('[data-cutoff-missing]');
-    expect(callout?.textContent).toContain('La limite de dépôt n’est pas réglée');
-    expect(callout?.querySelector('a')?.getAttribute('href')).toBe(
-      '/finance/entites-juridiques/le1#limite-de-depot',
-    );
-  });
-
-  it('limite de dépôt réglée : aucun avertissement', async () => {
-    const fixture = await render();
-    expect(root(fixture).querySelector('[data-cutoff-missing]')).toBeNull();
   });
 });

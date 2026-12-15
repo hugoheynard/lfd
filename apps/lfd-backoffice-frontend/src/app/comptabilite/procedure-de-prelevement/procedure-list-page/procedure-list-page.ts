@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import type { LegalEntityView } from '@lfd/contracts';
 import type {
   CollectionProcedureListView,
@@ -9,7 +9,6 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
-  FoldCalloutComponent,
   FoldCheckboxComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
@@ -38,8 +37,6 @@ import {
   warningText,
   warningVariant,
 } from '../procedure-list-wording';
-import { DEPOSIT_CUTOFF_ANCHOR } from '../../deposit-cutoff-anchor';
-import { nextActionOf } from '../procedure-next-action';
 import { POOLED_BADGE, isPooled, pooledTitle } from '../procedure-wording';
 
 const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
@@ -51,7 +48,7 @@ const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
 ];
 
 /**
- * **Comptabilité › Procédure de prélèvement** — l'arrivée : la table de
+ * **Comptabilité › Clôtures** — la table de
  * toutes les procédures de l'entité (plan
  * `plan-page-procedure-de-prelevement.md`, § 11, Hugo 2026-10-23). Une
  * procédure = une clôture ; une ligne mène à son détail, en quatre onglets.
@@ -69,7 +66,6 @@ const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
-    FoldCalloutComponent,
     FoldCheckboxComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
@@ -78,7 +74,6 @@ const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
-    RouterLink,
   ],
   templateUrl: './procedure-list-page.html',
   styleUrl: './procedure-list-page.scss',
@@ -106,18 +101,6 @@ export class ProcedureListPage {
     this.entities().map((entity) => ({ value: entity.id, label: entity.name })),
   );
   protected readonly rows = computed(() => this.list()?.rows ?? []);
-  /** La ligne à traiter d'abord et son geste, en tête de la table. */
-  protected readonly nextAction = computed(() => nextActionOf(this.rows()));
-  /**
-   * La limite de dépôt de l'entité affichée n'est pas réglée (Hugo,
-   * 2026-10-24) — lue sur l'entité que la page a déjà chargée.
-   */
-  protected readonly cutoffMissing = computed(
-    () => this.entities().find((entity) => entity.id === this.entityId())?.depositCutoff === null,
-  );
-  protected readonly depositAnchor = DEPOSIT_CUTOFF_ANCHOR;
-  protected readonly entityRoute = (entityId: string): string =>
-    `/finance/entites-juridiques/${entityId}`;
   protected readonly orderCountLabel = (row: CollectionProcedureRowView): string =>
     row.orderCount === null ? '—' : String(row.orderCount);
 

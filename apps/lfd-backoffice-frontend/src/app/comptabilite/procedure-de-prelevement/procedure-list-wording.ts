@@ -14,6 +14,9 @@ import { periodsTitle } from './procedure-wording';
  * phase, l'étape et les avertissements viennent du serveur ; on les dit.
  */
 
+/** La table de toutes les clôtures, l'onglet « Clôtures ». */
+export const CLOSURES_ROUTE = '/comptabilite/clotures';
+
 /** L'arrivée de la page ; le détail d'une procédure est sous `/<id>`. */
 export const PROCEDURE_LIST_ROUTE = '/comptabilite/procedure-de-prelevement';
 

@@ -23,6 +23,7 @@
   "packages/contracts/backoffice/src/billing-cycle.ts": "backoffice",
   "packages/contracts/backoffice/src/billing-rhythms-calendar.ts": "backoffice",
   "packages/contracts/backoffice/src/billing-statement.ts": "backoffice",
+  "packages/contracts/backoffice/src/blocked-revenue.ts": "backoffice",
   "packages/contracts/backoffice/src/bundles.ts": "backoffice",
   "packages/contracts/backoffice/src/card-refund-payloads.ts": "backoffice",
   "packages/contracts/backoffice/src/catalog-admin.ts": "backoffice",

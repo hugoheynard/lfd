@@ -1,0 +1,53 @@
+<fold-card>
+  <fold-element-title cardHeader variant="title" icon="lock" title="Argent bloqué" />
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" data-blocked-error>
+      {{ message }}
+      <button actions foldButton (click)="load(entityId())">Réessayer</button>
+    </fold-callout>
+  } @else if (view(); as shown) {
+    <div class="br-stack">
+      <p class="br-total" data-blocked-total>{{ euros(shown.blockedCents) }}</p>
+      @if (stages().length === 0) {
+        <p class="br-none">Rien n’est bloqué&nbsp;: tout ce qui devait être facturé l’est.</p>
+      }
+      @if (!shown.collectionJudged) {
+        <p class="br-none" data-not-judged>
+          Le prélèvement n’est pas encore en service&nbsp;: ce qui ne pourra pas être prélevé n’est
+          pas compté.
+        </p>
+      }
+      @for (group of stages(); track group.stage) {
+        <section class="br-stage" [attr.data-stage]="group.stage">
+          <h3 class="br-title">
+            <span>{{ group.title }}</span>
+            <span class="br-amount">{{ euros(group.totalCents) }}</span>
+          </h3>
+          @for (line of group.lines; track line.reason) {
+            <details class="br-reason" [attr.data-reason]="line.reason">
+              <summary class="br-row">
+                <span class="br-label">
+                  <fold-icon class="br-chevron" name="chevron-right" />
+                  {{ labels[line.reason] }}
+                </span>
+                <span class="br-amount">{{ euros(line.amountCents) }}</span>
+              </summary>
+              <ul class="br-clients">
+                @for (client of line.clients; track client.companyId) {
+                  <li class="br-row">
+                    <a [routerLink]="['/comptes-clients', client.companyId, 'facturation']">{{
+                      client.name
+                    }}</a>
+                    <span class="br-amount">{{ euros(client.amountCents) }}</span>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <fold-loading message="Calcul de l’argent bloqué…" />
+  }
+</fold-card>

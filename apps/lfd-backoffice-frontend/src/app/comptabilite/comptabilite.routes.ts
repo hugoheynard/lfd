@@ -26,7 +26,7 @@ export const comptabiliteRoutes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'procedure-de-prelevement' },
       {
-        // LA PAGE : ses deux onglets, chacun sous son adresse. Les écrans de
+        // LA PAGE : ses trois onglets, chacun sous son adresse. Les écrans de
         // détail, plus bas, s'ouvrent hors d'elle.
         // Elle répond à l'adresse de l'espace : elle en déclare le droit, que la
         // table des écrans relit (`route-access-table`).
@@ -36,12 +36,21 @@ export const comptabiliteRoutes: Routes = [
           import('./comptabilite-page/comptabilite-page').then((m) => m.ComptabilitePage),
         children: [
           {
-            // LES PROCÉDURES DE PRÉLÈVEMENT — une ligne par clôture : ouvertes, à
-            // venir, closes récentes. `?entite=&lot=` (les anciennes adresses)
-            // redirige vers le détail du lot.
-            // Plan : documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md (§ 11).
+            // L'ACCUEIL : ce qu'il faut faire, la prochaine clôture, l'argent
+            // bloqué. `?lot=` (les anciennes adresses) passe par la table.
             path: 'procedure-de-prelevement',
-            title: 'Procédure de prélèvement — LFC B2B admin',
+            title: 'Prélèvement — LFC B2B admin',
+            loadComponent: () =>
+              import('./procedure-de-prelevement/procedure-overview-page/procedure-overview-page').then(
+                (m) => m.ProcedureOverviewPage,
+              ),
+          },
+          {
+            // TOUTES LES CLÔTURES — une ligne par clôture : ouvertes, à venir,
+            // closes récentes. `?entite=&lot=` mène au détail du lot.
+            // Plan : documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md (§ 11).
+            path: 'clotures',
+            title: 'Clôtures — LFC B2B admin',
             loadComponent: () =>
               import('./procedure-de-prelevement/procedure-list-page/procedure-list-page').then(
                 (m) => m.ProcedureListPage,

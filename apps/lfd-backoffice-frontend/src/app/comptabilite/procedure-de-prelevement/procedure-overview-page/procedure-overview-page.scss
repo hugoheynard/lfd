@@ -1,0 +1,46 @@
+.po-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+/* La clôture tient en quelques lignes ; l'argent bloqué a besoin de la place. */
+.po-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--fold-space-lg);
+}
+
+.po-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-xs);
+}
+
+.po-day,
+.po-line,
+.po-muted {
+  margin: 0;
+}
+
+.po-day {
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+}
+
+.po-muted {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
+@media (max-width: 60rem) {
+  .po-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.po-next > a {
+  margin-block-start: var(--fold-space-sm);
+}

@@ -922,3 +922,26 @@ admin/accounting/collection-procedure/send-invoice-notices`, une fois par
   envoyée comme avant ; « Envoyer » prend toutes les retenues non envoyées de
   la clôture, quel que soit le réglage au moment de leur émission. Allumer
   l'automatique ne relâche rien.
+
+## 15. Trois onglets, et l'argent bloqué (🟦 sur `dev`, 2026-12-15)
+
+Décidé par Hugo le 2026-12-15. La Comptabilité de La Folie Coffee est **une page à
+trois onglets**, sans menu secondaire :
+
+| Onglet              | Adresse                                  | Ce qu'on y voit                                            |
+| ------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| Prélèvement         | `/comptabilite/procedure-de-prelevement` | ce qu'il faut faire, la prochaine clôture, l'argent bloqué |
+| Clôtures            | `/comptabilite/clotures`                 | la table du § 11                                           |
+| Blocage des crédits | `/comptabilite/blocages-prelevement`     | les clients passés à la carte                              |
+
+**L'argent bloqué** (`GET admin/accounting/collection-procedure/blocked-revenue`)
+additionne deux calculs existants, sans rien rejuger (`blockedRevenue`) :
+
+- **pas pu être facturé** : les factures retenues aux clôtures passées, sur six mois,
+  lues au tableau des clôtures (`closureBoard`) ;
+- **facturé, pas prélevable** : les factures que l'assemblage du fichier écarte
+  (`assembleCollection`), pour leur total figé ;
+- **à corriger avant la prochaine clôture** : hors du total, encore rattrapable.
+
+Un bon ne compte qu'une fois. N'y sont pas : nos restaurants, et les prélèvements
+**rejetés** par la banque, qui se suivent dans les retours.

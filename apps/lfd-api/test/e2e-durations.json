@@ -82,6 +82,7 @@
   "test/billing-mode-payer.e2e-spec.ts": 2889,
   "test/billing-rhythms-deposit.e2e-spec.ts": 3453,
   "test/billing-statements.e2e-spec.ts": 4243,
+  "test/blocked-revenue.e2e-spec.ts": 13592,
   "test/bought-with.e2e-spec.ts": 6631,
   "test/budget-commitment.e2e-spec.ts": 4500,
   "test/bundles.e2e-spec.ts": 6796,

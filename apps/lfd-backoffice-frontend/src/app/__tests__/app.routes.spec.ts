@@ -95,6 +95,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/blocages-prelevement': null,
   'comptabilite/entites/:id/prelevement': null,
   'comptabilite/procedure-de-prelevement': null,
+  'comptabilite/clotures': null,
   'comptabilite/procedure-de-prelevement/:id': null,
   'comptabilite/arretes-de-facturation/:id': null,
   // Le prélèvement d'essai et nos établissements (2026-10-22, plan-prelevement-d-essai.md).
