@@ -142,6 +142,9 @@ describe("30 au prix, 10 offerts, 10 à −50 % : tout s'accorde au centime", ()
     expect(paper).toContain("Geste commercial offert");
     expect(paper).toContain("Geste commercial -50 %");
     expect(paper).not.toContain("Non livré");
+    // Le total imprimé est celui du bon (28,56 + 4,76), pas celui de la commande (47,60).
+    expect(paper).toContain("33,32");
+    expect(paper).not.toContain("47,60");
     expect(paper).not.toContain("damaged");
   });
 

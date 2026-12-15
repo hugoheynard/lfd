@@ -122,6 +122,14 @@ describe("les versions du bon (B4b.1, B4b.2)", () => {
 
     expect(original).not.toContain("Non livré");
     expect(final).toContain("Non livré");
+    // Régression : le bon du départ incomplet imprimait le total de la commande.
+    const own = await ctx.prisma.deliveryNote.findFirstOrThrow({ where: { orderId: order.id } });
+    const ordered = await ctx.prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    const printed = (cents: number | null) => ((cents ?? 0) / 100).toFixed(2).replace(".", ",");
+    expect(own.subtotalCents).not.toBe(ordered.subtotalCents);
+    expect(final).toContain(printed(own.subtotalCents));
+    expect(final).not.toContain(printed(ordered.subtotalCents));
+    expect(original).toContain(printed(ordered.subtotalCents));
     const row = await ctx.prisma.deliveryNote.findFirstOrThrow({ where: { orderId: order.id } });
     expect(row.printedAt).toBeNull();
     expect(await ctx.prisma.activityEvent.count({ where: { type: "delivery_note.printed" } })).toBe(

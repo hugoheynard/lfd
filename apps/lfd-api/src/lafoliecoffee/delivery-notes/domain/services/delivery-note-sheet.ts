@@ -15,6 +15,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 import { orderPretaxCents } from "@lfd/money";
 
+import { pickupDiscountBaseOf } from "../../../orders/domain/services/pickup-discount-base.js";
 import { reprintNeededOf, type DeliveryNoteState } from "../entities/delivery-note.js";
 import { DeliveryNoteWithoutTermsError } from "../errors/delivery-note-errors.js";
 import type {
@@ -64,7 +65,13 @@ export interface DeliveryNoteOrderBilling {
   readonly customerPhone: string | null;
   readonly money: Pick<
     SheetMoney,
-    "discountAdjustment" | "currency" | "settlement" | "pickupDiscountBase" | "freeDelivery"
+    | "discountAdjustment"
+    | "discountLabel"
+    | "discountLines"
+    | "currency"
+    | "settlement"
+    | "pickupDiscountBase"
+    | "freeDelivery"
   >;
 }
 
@@ -222,7 +229,7 @@ function moneyOf(
   if (note.terms === null) {
     throw new DeliveryNoteWithoutTermsError(note.number);
   }
-  return moneyFrom(note.terms, billing, parts);
+  return moneyFrom({ terms: note.terms, lines: note.lines }, billing, parts);
 }
 
 /**
@@ -237,12 +244,52 @@ function freeDeliveryOf(
   return freeDelivery === undefined ? {} : { freeDelivery };
 }
 
-function moneyFrom(
+/**
+ * « sur X € éligibles » : l'assiette de CE qui est livré, par la règle même de
+ * la commande. Absente quand la commande n'en dit pas.
+ */
+function pickupDiscountBaseOn(
+  lines: readonly DeliveryNoteLineState[],
+  ordered: SheetMoney["pickupDiscountBase"],
+): Pick<SheetMoney, "pickupDiscountBase"> {
+  if (ordered === undefined) {
+    return {};
+  }
+  const base = pickupDiscountBaseOf(
+    true,
+    lines.map((line) => ({
+      sku: line.sku,
+      lineTotalCents: line.lineTotalCents,
+      lineTotalTtcCents: line.lineTotalTtcCents,
+      eligible: line.pickupDiscountEligible ?? true,
+    })),
+  );
+  return base === null ? {} : { pickupDiscountBase: base };
+}
+
+/**
+ * Le détail des remises de la commande, pour un BL sans parts à lui : seulement
+ * s'il fait le montant de CE bon — sur un bon corrigé, il n'en est plus le détail.
+ */
+function orderDiscountLinesOn(
   terms: DeliveryNoteTerms,
+  ordered: SheetMoney["discountLines"],
+): Pick<SheetMoney, "discountLines"> {
+  const sum = (ordered ?? []).reduce((total, line) => total + line.cents, 0);
+  return ordered === undefined || sum !== terms.discountCents ? {} : { discountLines: ordered };
+}
+
+function moneyFrom(
+  {
+    terms,
+    lines,
+  }: { readonly terms: DeliveryNoteTerms; readonly lines: DeliveryNoteState["lines"] },
   billing: DeliveryNoteOrderBilling,
   parts: readonly NoteDiscountPartView[],
 ): SheetMoney {
-  const { pickupDiscountBase, freeDelivery, ...meta } = billing.money;
+  // Champ par champ, jamais un étalement : l'appelant passe la feuille entière de
+  // la commande, et ses montants recouvriraient ceux du BL sans que le type le voie.
+  const { discountAdjustment, discountLabel, currency, settlement } = billing.money;
   return {
     subtotalCents: terms.subtotalCents,
     discountCents: terms.discountCents,
@@ -254,10 +301,14 @@ function moneyFrom(
     // Le HT LIVRÉ : la règle du bon sur les montants du BL, jamais ceux de la commande (L6).
     pretaxCents: orderPretaxCents(terms),
     totalCents: terms.totalCents,
-    ...meta,
-    ...(pickupDiscountBase === undefined ? {} : { pickupDiscountBase }),
+    discountAdjustment,
+    ...(discountLabel === undefined ? {} : { discountLabel }),
+    currency,
+    settlement,
+    ...pickupDiscountBaseOn(lines, billing.money.pickupDiscountBase),
+    ...orderDiscountLinesOn(terms, billing.money.discountLines),
     ...discountLinesOf(parts),
-    ...freeDeliveryOf(freeDelivery),
+    ...freeDeliveryOf(billing.money.freeDelivery),
     // Les TTC du BL lui-même — recomposés sur le livré (plan du centime, § 5).
     ...(terms.ttcTerms === null ? {} : ttcFieldsOf(terms.ttcTerms)),
   };
@@ -323,7 +374,10 @@ export function staffNoteOf(
 ): StaffNote {
   return {
     ...pricedShapeOf(note, head, billing),
-    money: note.terms === null ? null : moneyFrom(note.terms, billing, parts),
+    money:
+      note.terms === null
+        ? null
+        : moneyFrom({ terms: note.terms, lines: note.lines }, billing, parts),
     audience: "staff",
     status: note.status,
     plannedAt: note.plannedAt.toISOString(),

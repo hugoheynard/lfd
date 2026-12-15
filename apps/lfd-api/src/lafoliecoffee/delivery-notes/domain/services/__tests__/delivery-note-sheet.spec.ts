@@ -2,6 +2,7 @@ import type { CarrierNote } from "@lfd/backoffice-contracts";
 
 import { DeliveryNote } from "../../entities/delivery-note.js";
 import { DeliveryNoteWithoutTermsError } from "../../errors/delivery-note-errors.js";
+import { ORDER_TERMS } from "../../value-objects/__tests__/delivery-note-terms.fixture.js";
 import { carrierNoteOf, clientNoteOf, staffNoteOf } from "../delivery-note-sheet.js";
 import {
   handedOverNote,
@@ -113,6 +114,41 @@ describe("carrierNoteOf — le BL de transport", () => {
 });
 
 describe("clientNoteOf — le BL chiffré", () => {
+  /**
+   * Régression : l'appelant passe la feuille ENTIÈRE de la commande, dont les
+   * montants recouvraient ceux du BL — un bon corrigé, parti incomplet ou à
+   * geste imprimait le total de la commande sous ses propres lignes.
+   */
+  it("garde SES montants quand la commande en porte d'autres", () => {
+    const state = handedOverNote();
+    const own = { ...ORDER_TERMS, vatShares: VAT_SHARES, subtotalCents: 5_700, totalCents: 6_014 };
+    const orderSheet = {
+      ...clientNoteOf(state, HEAD, PRO_BILLING).money,
+      subtotalCents: 99_900,
+      discountCents: 900,
+      totalCents: 99_000,
+      pretaxCents: 88_000,
+      vatCents: 1,
+      discountLines: [{ label: "Remise", cents: 900, ttcCents: null }],
+      pickupDiscountBase: { eligibleHtCents: 99_900, eligibleTtcCents: null, excludedSkus: [] },
+    };
+    const { money } = clientNoteOf({ ...state, terms: own }, HEAD, {
+      ...PRO_BILLING,
+      money: orderSheet,
+    });
+
+    expect(money).toMatchObject({
+      subtotalCents: 5_700,
+      discountCents: own.discountCents,
+      vatCents: own.vatCents,
+      totalCents: 6_014,
+      // L'assiette de la remise est celle de ce qui est livré.
+      pickupDiscountBase: { eligibleHtCents: 49_481 },
+    });
+    expect(money.pretaxCents).not.toBe(88_000);
+    expect(money).not.toHaveProperty("discountLines");
+  });
+
   it("lit ses montants sur le BL, et la TVA par taux recopiée", () => {
     const state = plannedNote().toState();
     const note = clientNoteOf(state, HEAD, PRO_BILLING);
