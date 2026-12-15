@@ -175,7 +175,7 @@ quantités comme aujourd'hui, puis **découpe** la ligne :
   (`OriginalPriceLock`) refuse un geste ajouté ensuite, comme il refuse un
   livré : la remise figée du complément ne suivrait pas.
 - **Offrir le remplaçant** (Q4) : le bon du complément est un bon remis ; y
-  poser un geste est la même opération. Lot 6, une fois le reste éprouvé.
+  poser un geste est la même opération. Lot 5, une fois le reste éprouvé.
 
 ## 3. La facture et les papiers
 
@@ -196,25 +196,71 @@ quantités comme aujourd'hui, puis **découpe** la ligne :
 - Factur-X : BT-146, 147, 148, 127, comme aujourd'hui. Le client lit les
   mentions, jamais le motif.
 
-## 4. ORD-788 et les gestes déjà écrits : ils restent
+## 4. ORD-788, ORD-790 : corrigés d'abord, ramenés sur le bon ensuite
 
-**Pas de reprise.** La base refuse le chemin, pour de bonnes raisons : un lien
-de complément ne se modifie pas (`order_supplement_written_once`), un bon remis
-ne s'annule pas (`delivery_note_voided_was_not_handed_over`), une commande
-remise non plus ; il resterait une ligne d'encaissement à fermer à part. Et le
-montant de la 548 est juste. On corrige donc **ce que ces gestes font croire** :
+### 4.1 Tout de suite (lot 0) : ce qu'ils font croire
 
 - **Le piège se ferme** : remonter le livré d'un article porté par un
   complément `gesture` est refusé, « 50 pains sandwich sont déjà sur ORD-788,
-  en geste commercial ». La même garde borne les nouveaux gestes de la ligne.
+  en geste commercial ».
 - **Les volumes** (`prisma-customer-volume.reader.ts`,
   `prisma-sku-volume.reader.ts`) écartent les compléments `gesture` : la 548
   compte 50, plus 100.
 - **Les mots** : la fiche et le bon de l'origine disent « 50 en geste
   commercial, voir ORD-788 » au lieu de « non livré » ; la liste des commandes
   marque la 788 « Geste commercial sur ORD-548 ».
-- **Limite assumée** : le geste de la 548 ne se modifie pas.
-- Le code qui lit un complément `gesture` (facture, papier, fiche) reste.
+
+### 4.2 La reprise (lot 2 bis, demandée par Hugo le 2026-12-15)
+
+**La commande du geste est le doublon de son bon : on l'annule comme tel.** Les
+colonnes existent : `status = cancelled`, `cancellation_observed_cause =
+'duplicate'`, `cancellation_kept_order_id` = l'origine. Aucun CHECK ni
+déclencheur ne l'interdit à une commande remise (relu en base le 2026-12-15),
+et **aucune migration n'est nécessaire**.
+
+Pourquoi ce statut plutôt qu'une marque neuve : `cancelled` est déjà écarté
+partout où le complément compterait — l'assiette (`accountOrderWhere`), la
+relecture sous verrou d'une facture en cours d'émission (`cancelledAmong`),
+l'encours, les impayés détachés, le CA, les volumes. Une marque neuve aurait
+demandé de retrouver chacun de ces lecteurs, et tout oubli compterait deux
+fois.
+
+Dans une seule unité, sous `OrderRowsLock.lockAll` (origine et compléments,
+relus après le verrou) :
+
+1. **l'origine** reçoit une correction : le livré rendu (0 → 50) et les gestes
+   recopiés, sur le bon ;
+2. **le complément** est annulé par une méthode dédiée du contexte
+   d'annulation, `cancelMovedToNote`, qui n'accepte qu'un complément `gesture`
+   remis, non engagé, dont la commande gardée est l'origine. Les gardes de
+   l'annulation ordinaire (`fulfilled` refusé) ne bougent pas. Sa ligne
+   d'encaissement se ferme par `closeForCancellation` ;
+3. **un fait neuf**, `order.gesture_moved_to_note`. `order.cancelled` n'est
+   **pas** publié : ni e-mail au client, ni colisage, ni livraison ne doivent
+   réagir.
+
+Son bon reste `handed_over` et lisible. Le réconciliateur l'admet (une commande
+annulée en doublon de son origine), sinon il avertirait à chaque passage.
+
+- **Un acte nommé, pas un effet de bord** : la revue de la 548 montre « 50 en
+  geste commercial sur ORD-788 » et un bouton **« Ramener sur ce bon »**. Le
+  champ `movedGestureOrders` de la revue le porte, `seen` nomme chaque
+  complément et son montant, le second validateur le lit. Les gestes ramenés
+  deviennent modifiables dans la même saisie. Ajouter un article en plus sans
+  ce bouton ne déplace rien.
+- **Le droit du geste est toujours exigé.**
+- **Le prix** : le geste garde sa forme et sa valeur, et se réapplique au prix
+  figé de la commande (§ 2.2). Le complément avait été retarifé : l'écart peut
+  dépasser un centime par article. L'aperçu montre les deux totaux et `seen`
+  engage l'écart. Si la limite figée refuse le geste, le refus le dit et la
+  saisie permet de le réduire.
+- **Plusieurs compléments** portant le même geste s'additionnent.
+- **Refusé**, avec le cas nommé : l'origine ou un complément facturé, relevé ou
+  prélevé ; l'un des deux dans un devis en attente ; un complément visé par une
+  autre proposition vivante, ou corrigé depuis ; une base figée par un
+  remplacement au prix d'origine ; une commande sans trace de prix.
+- **L'espace client** ne montre pas ces compléments annulés : le client n'a rien
+  commandé ni annulé. La liste du back-office les dit « Repris sur ORD-548 ».
 
 ## 5. Contrat, droits, journal
 
@@ -231,8 +277,7 @@ montant de la 548 est juste. On corrige donc **ce que ces gestes font croire** :
 
 ## 6. Migrations, et l'ordre du déploiement
 
-Additives, deux colonnes nullables : `delivery_note_correction.gestures`,
-`delivery_note_line.gesture`. Aucun déclencheur ni CHECK touché.
+Additives : `delivery_note_correction.gestures` et `delivery_note_line.gesture`, nullables. Aucun déclencheur ni CHECK touché.
 
 🔴 **Deux déploiements**, parce que deux versions tournent ensemble pendant la
 bascule. Le premier porte l'**aller-retour complet** (lire ET réécrire les
@@ -242,7 +287,7 @@ par l'ancienne version effacerait un geste.
 
 **Entre les deux, l'ancien modèle doit se taire** : Hugo retire le droit du
 geste à l'écran avant le premier déploiement et le rend après le second. Sinon
-chaque geste crée encore une commande, qui ne sera pas reprise.
+chaque geste crée encore une commande à reprendre.
 
 Retour arrière : libre jusqu'au premier geste écrit dans le nouveau modèle.
 Ensuite, on ne revient jamais avant le **premier** déploiement : ses versions
@@ -250,14 +295,15 @@ de papier seraient illisibles et ses gestes perdus à la première impression.
 
 ## 7. Lots
 
-| Lot | Contenu                                                                                           | Déploiement |
-| --- | ------------------------------------------------------------------------------------------------- | ----------- |
-| 0   | Les gestes déjà écrits : le piège, les volumes, les mots de la fiche, du bon et de la liste (§ 4) | 1           |
-| 1   | Colonnes, aller-retour, recomposition, facture, papier, « absent = garder »                       | 1           |
-| 2   | La revue écrit sur le bon : plusieurs gestes, modifier, retirer ; aperçu, `seen`, brouillon, fait | 2           |
-| 3   | L'écran : plusieurs gestes par ligne, état rouvert, fiche                                         | 2           |
-| 4   | Doc d'état ; les deux plans et le TODO retirés                                                    | 2           |
-| 5   | Le geste sur un remplaçant                                                                        | plus tard   |
+| Lot   | Contenu                                                                                           | Déploiement |
+| ----- | ------------------------------------------------------------------------------------------------- | ----------- |
+| 0     | Les gestes déjà écrits : le piège, les volumes, les mots de la fiche, du bon et de la liste (§ 4) | 1           |
+| 1     | Colonnes, aller-retour, recomposition, facture, papier, « absent = garder »                       | 1           |
+| 2     | La revue écrit sur le bon : plusieurs gestes, modifier, retirer ; aperçu, `seen`, brouillon, fait | 2           |
+| 2 bis | La reprise des compléments `gesture` (§ 4.2)                                                      | 2           |
+| 3     | L'écran : plusieurs gestes par ligne, état rouvert, fiche                                         | 2           |
+| 4     | Doc d'état ; les deux plans et le TODO retirés                                                    | 2           |
+| 5     | Le geste sur un remplaçant                                                                        | plus tard   |
 
 **Les tests qui comptent** (e2e, vrai SQL) :
 
@@ -273,6 +319,10 @@ de papier seraient illisibles et ses gestes perdus à la première impression.
 - « Corriger le livré » garde les gestes ;
 - un complément `gesture` d'hier : facture inchangée, volume à 50, remontée
   refusée ;
+- la reprise d'un complément offert et d'un à -50 % : une seule facture pour
+  les deux, total annoncé, volume et CA comptés une fois, encours juste ; une
+  facture préparée avant et verrouillée après ne porte pas le complément ; aucun
+  e-mail ; le réconciliateur se tait ; refusée si l'un des deux est facturé ;
 - le mur tenant.
 
 **Hors de ce chantier** : le CA et l'export des ventes lisent le **commandé**,
@@ -281,17 +331,18 @@ geste élargit l'écart (47,60 € de CA pour 33,32 € facturés). À trancher 
 
 ## 8. Questions pour Hugo
 
-- **Q1** — Le geste de la 548 reste tel quel, sur la 788, avec des mots
-  corrigés et sans être modifiable (proposé). Le ramener demanderait d'ouvrir
-  trois interdits de la base pour un montant déjà juste.
+- **Q1** — ✅ Tranché le 2026-12-15 : les gestes faits entre-temps sont repris
+  dans le nouveau modèle (§ 4.2).
 - **Q2** — Un remplacement « au prix d'origine » fige le bon : un geste posé
   ensuite est refusé (proposé).
 
 ## 9. Ce que `vitruve` a contredit (2026-12-15)
 
-Cinq bloquants, vérifiés dans le code et intégrés : la reprise de la 788 était
-interdite par la base et abandonnée (§ 4) ; elle pouvait en plus échouer d'un
-centime sans sortie ; « absent ou vide » se confondait partout, d'où un champ
+Cinq bloquants, vérifiés dans le code et intégrés : la première reprise
+voulait annuler un bon remis, ce que la base interdit, et pouvait échouer d'un
+centime sans sortie ; la deuxième, qui vidait le complément, aurait laissé son
+solde en place et doublé une facture en cours d'émission ; la troisième annule
+la commande en doublon et laisse son bon remis (§ 4.2) ; « absent ou vide » se confondait partout, d'où un champ
 neuf (§ 2.4) ; le danger du déploiement était mal nommé, ce sont les
 réécritures de lignes et non le réconciliateur (§§ 1 et 6) ; rouvrir sans rien
 changer aurait été refusé (§ 2.4).
