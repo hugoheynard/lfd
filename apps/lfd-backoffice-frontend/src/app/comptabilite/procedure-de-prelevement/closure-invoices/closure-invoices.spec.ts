@@ -269,7 +269,7 @@ describe('lineOf — une ligne mise en mots', () => {
     });
     expect(line.day).toMatch(/^à émettre avant le /);
     expect(line.reasons).toEqual([
-      'des bons restent à pointer',
+      'des bons restent à valider',
       'Le payeur n’a pas de numéro de TVA.',
       'Refus rangé.',
     ]);

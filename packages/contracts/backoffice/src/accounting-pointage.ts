@@ -140,6 +140,12 @@ export interface PointageClosureGroupView {
   readonly orderCount: number;
   /** Ceux qui retiennent la facture faute d'être pointés. */
   readonly toPointCount: number;
+  /**
+   * Le TTC de la facture si elle partait maintenant, par le calcul de
+   * l'émission : indicatif, il bouge avec ses bons. `null` : reprise par une
+   * autre facture. Absent d'une réponse d'avant ce champ.
+   */
+  readonly totalTtcCents?: number | null;
   readonly verdict: PointageClosureVerdict;
   /** Les bloqueurs portés par ses bons, sans doublon. */
   readonly orderBlockers: readonly PointageOrderBlockerCode[];

@@ -1,0 +1,126 @@
+<div class="tc">
+  <div class="tc-bar">
+    <fold-view-toggle
+      ariaLabel="Ce qu’on clôt"
+      [options]="panes"
+      [value]="pane()"
+      (valueChange)="selectPane($event)"
+      data-close-pane
+    />
+    @if (pane() === 'invoices' && entityOptions().length > 1) {
+      <fold-listbox
+        size="sm"
+        label="Entité émettrice"
+        [options]="entityOptions()"
+        [value]="entityId()"
+        (selectionChange)="chooseEntity($event)"
+      />
+    }
+  </div>
+
+  @if (pane() !== 'invoices') {
+    <app-in-house-tab [search]="search()" />
+  } @else if (view() === null && error(); as message) {
+    <fold-empty-state
+      tone="alert"
+      title="Impossible de lire les factures du cycle"
+      [subtitle]="message"
+    >
+      <button foldButton type="button" (click)="start()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (view() === null && loading()) {
+    <fold-loading message="Calcul des factures du prochain cycle…" />
+  } @else if (cycle(); as current) {
+    @if (error(); as message) {
+      <fold-callout variant="alert" announce>
+        {{ message }}
+        <button actions foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+
+    @if (cycleOptions().length > 1) {
+      <fold-view-toggle
+        ariaLabel="Cycle de facturation"
+        [options]="cycleOptions()"
+        [value]="current.closesAt"
+        (valueChange)="chooseCycle($event)"
+        data-close-cycles
+      />
+    }
+
+    <fold-card data-close-cycle>
+      <fold-element-title
+        cardHeader
+        variant="title"
+        [title]="
+          current.passed
+            ? 'Factures retenues'
+            : collectionDay() === null
+              ? 'Prochain cycle de facturation'
+              : 'Prélèvement du ' + collectionDay()
+        "
+        [subtitle]="sentence()"
+      >
+        @if (procedure(); as target) {
+          <a
+            titleAction
+            foldButton
+            size="sm"
+            emphasis="outline"
+            [routerLink]="['/comptabilite/procedure-de-prelevement', target.procedureId]"
+            data-close-procedure
+          >
+            Ouvrir la procédure
+          </a>
+        }
+      </fold-element-title>
+
+      @if (figures(); as shown) {
+        <dl class="tc-figures" data-close-figures>
+          <div>
+            <dt>Factures</dt>
+            <dd>{{ shown.invoices }}</dd>
+          </div>
+          @if (shown.total; as total) {
+            <div>
+              <dt>Total TTC à ce jour</dt>
+              <dd>{{ total }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Prêtes</dt>
+            <dd>{{ shown.ready }} / {{ shown.invoices }}</dd>
+          </div>
+          <div>
+            <dt>Bons à valider</dt>
+            <dd>{{ shown.toValidate }}</dd>
+          </div>
+        </dl>
+      }
+      @if (!current.passed) {
+        <p class="tc-note">
+          Les commandes remises d’ici l’émission s’ajouteront à ces factures.
+          @if (holdOff()) {
+            Le réglage est éteint&nbsp;: une facture part même si ses bons ne sont pas validés.
+          }
+        </p>
+      }
+    </fold-card>
+
+    <app-closing-invoices
+      [cycle]="current"
+      [legalEntityId]="entityId() ?? ''"
+      [search]="search()"
+      [reload]="reload"
+    />
+  } @else {
+    <fold-empty-state
+      title="Aucune facture à clore"
+      subtitle="Aucune entité émettrice en service n’a de cycle de facturation à venir."
+    >
+      <fold-icon empty-icon name="receipt" />
+    </fold-empty-state>
+  }
+</div>

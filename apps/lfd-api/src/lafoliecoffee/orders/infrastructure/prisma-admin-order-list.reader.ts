@@ -19,6 +19,7 @@ import {
   isCustomerSort,
 } from "./admin-order-list-sort.js";
 import { viewWhere } from "./admin-order-list-view.where.js";
+import { dateColumnOf } from "./date-column.js";
 import { customerLabelOf } from "./handover-order.query.js";
 import { isMovedToNote } from "../supplement/infrastructure/moved-gesture-order.js";
 import { GESTURE_SUPPLEMENT_KIND } from "../supplement/infrastructure/substitution-of-supplement.select.js";
@@ -135,7 +136,10 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
   }
 
   async page(criteria: AdminOrderListCriteria): Promise<AdminOrderListSlice> {
-    const filters = [await viewWhere(this.prisma, criteria.view), ...whereOf(criteria)];
+    const filters = [
+      await viewWhere(this.prisma, criteria.view, criteria.today),
+      ...whereOf(criteria),
+    ];
     const { sort } = criteria;
     if (isCustomerSort(sort)) {
       return this.pageByCustomer(filters, criteria, sort);
@@ -264,15 +268,6 @@ function searchWhere(term: string): Prisma.OrderWhereInput {
       { placedBy: { lastName: contains } },
     ],
   };
-}
-
-/**
- * Un jour → la valeur d'une colonne `@db.Date`. Ce n'est PAS un instant : la
- * colonne est un jour sans fuseau, que Prisma transporte à minuit UTC, et elle
- * n'est comparée qu'à d'autres jours (`lint:business-day` le distingue).
- */
-function dateColumnOf(day: string): Date {
-  return new Date(`${day}T00:00:00.000Z`);
 }
 
 /**

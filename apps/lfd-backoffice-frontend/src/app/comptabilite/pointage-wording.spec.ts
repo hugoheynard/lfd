@@ -7,8 +7,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   blockersSentence,
-  closuresWindow,
-  closureTitle,
   countOf,
   draftMarksOf,
   groupQualifier,
@@ -18,15 +16,11 @@ import {
   modesLabel,
   periodLabel,
   POINTAGE_GAP_LABELS,
-  pointedSentence,
   retainedSentence,
-  toPointSentence,
-  verdictBadge,
 } from './pointage-wording';
 
 /**
- * Les mots du pointage : chaque écart a sa phrase, le sort d'une facture se
- * dit selon que sa clôture est passée, et une facture retenue dit avant quand
+ * Les mots de la validation avant facture : chaque écart a sa phrase, et une facture retenue dit avant quand
  * l'émettre. Des jours seulement affichés : aucun n'est comparé à l'horloge.
  */
 
@@ -61,30 +55,8 @@ describe('pointage-wording', () => {
     }
   });
 
-  it('le sort se dit selon que la clôture est passée', () => {
-    expect(verdictBadge('will_leave', false, null)).toEqual({
-      label: 'Partira',
-      variant: 'success',
-    });
-    expect(verdictBadge('retained', false, null)).toEqual({
-      label: 'Sera retenue',
-      variant: 'warning',
-    });
-    expect(verdictBadge('retained', true, null)).toEqual({ label: 'Retenue', variant: 'alert' });
-    expect(verdictBadge('resumed', true, '2026-12-02').label).toBe('Reprise le 2 décembre 2026');
-  });
-
-  it('le titre d’une clôture est l’instant où sa facture part, à Paris', () => {
-    expect(closureTitle(ISSUES_AT)).toBe('Dimanche 29 novembre, 23h55');
+  it('un instant se lit à Paris', () => {
     expect(momentLabel(ISSUES_AT)).toBe('29 novembre, 23h55');
-  });
-
-  it('le décompte dit « avant » tant que la clôture n’est pas passée', () => {
-    expect(toPointSentence(9, ISSUES_AT, false)).toBe(
-      '9 bons à pointer avant le 29 novembre, 23h55.',
-    );
-    expect(toPointSentence(1, ISSUES_AT, true)).toBe('1 bon à pointer.');
-    expect(toPointSentence(0, ISSUES_AT, false)).toBe('Aucun bon à pointer.');
   });
 
   it('une facture retenue dit avant quand l’émettre, et ce qui arrive sinon', () => {
@@ -99,7 +71,7 @@ describe('pointage-wording', () => {
   it('les bloqueurs se lisent en une phrase', () => {
     expect(blockersSentence([])).toBeNull();
     expect(blockersSentence(['order_not_pointed', 'order_unsettled'])).toBe(
-      'Parce que des bons restent à pointer et des bons ne sont pas encore soldés.',
+      'Parce que des bons restent à valider et des bons ne sont pas encore soldés.',
     );
     // Une proposition qui attend : le français élide devant « un ».
     expect(blockersSentence(['adjustment_pending'])).toBe(
@@ -123,15 +95,9 @@ describe('pointage-wording', () => {
     ).toBe('mandat RUM-1 · engagement EJ-9');
   });
 
-  it('qui a pointé : « vous », sinon un membre de l’équipe', () => {
-    const mark = { pointedAt: ISSUES_AT, pointedByStaffId: 'st_1', note: '' };
-    expect(pointedSentence(mark, 'st_1')).toBe('Pointé le 29 novembre 2026 à 23h55, par vous');
-    expect(pointedSentence(mark, 'st_2')).toContain('par un membre de l’équipe');
-  });
-
   it('allumé, le réglage retient tout bon soldé, quelle que soit sa date ; éteint, rien', () => {
     expect(holdSentence({ holds: true, enabledFrom: ISSUES_AT })).toBe(
-      'Le pointage retient la facture : tout bon soldé qui n’est pas pointé retient la facture ' +
+      'La validation retient la facture : tout bon soldé qui n’est pas validé retient la facture ' +
         'de son client, quelle que soit sa date.',
     );
     expect(holdSentence({ holds: false, enabledFrom: null })).toContain('est éteint');
@@ -165,9 +131,5 @@ describe('pointage-wording', () => {
       'Brouillon : articles en plus',
       'Brouillon : article remplacé',
     ]);
-  });
-
-  it('la fenêtre : cinq semaines en arrière, neuf en avant', () => {
-    expect(closuresWindow('2026-11-29')).toEqual({ from: '2026-10-25', to: '2027-01-31' });
   });
 });

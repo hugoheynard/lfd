@@ -23,7 +23,7 @@ import { AccountingAdjustmentsService } from '../../accounting-adjustments.servi
 import { holdSentence } from '../../pointage-wording';
 
 /**
- * **Le réglage « Le pointage retient la facture »** (plan
+ * **Le réglage « La validation retient la facture »** (plan
  * `le-pointage-et-les-rattrapages.md`) : allumé, la facture d'un client
  * est retenue tant que ses bons soldés ne sont pas tous pointés, quelle que
  * soit leur date ; éteint, rien n'est retenu. On l'éteint sans déploiement si
@@ -79,7 +79,7 @@ export class PointageHoldCard {
     try {
       this.view.set(await this.api.pointageHold());
     } catch (caught) {
-      this.loadError.set(httpErrorMessage(caught, 'Le réglage du pointage est illisible.'));
+      this.loadError.set(httpErrorMessage(caught, 'Le réglage de la validation est illisible.'));
     }
   }
 
@@ -95,7 +95,7 @@ export class PointageHoldCard {
       this.changed.emit();
     } catch (caught) {
       this.refusal.set(
-        httpErrorMessage(caught, 'Le réglage du pointage n’a pas pu être allumé ou éteint.'),
+        httpErrorMessage(caught, 'Le réglage de la validation n’a pas pu être allumé ou éteint.'),
       );
       this.shown.set([{ holds: this.view()?.holds ?? false }]);
     } finally {

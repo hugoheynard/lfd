@@ -63,6 +63,11 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'commandes/a-constater': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
   'commandes/a-reprendre': ['b2b_subscriptions:read'],
   'commandes/rattrapages-a-valider': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
+  'commandes/a-clore': [
+    'b2b_orders:read',
+    'b2b_accounting_adjustments:read',
+    'b2b_accounting:read',
+  ],
   'commandes/:orderId': 'b2b_orders:read',
   'commandes/:orderId/modifier': 'b2b_place_order:write',
   // Transformer un reliquat en commande, pro ou particulier : c'est passer une
@@ -92,9 +97,6 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/procedure-de-prelevement': null,
   'comptabilite/procedure-de-prelevement/:id': null,
   'comptabilite/arretes-de-facturation/:id': null,
-  // Le pointage (comptabilite/facturation/le-pointage-et-les-rattrapages.md), son propre droit.
-  'comptabilite/pointage': 'b2b_accounting_adjustments:read',
-  'comptabilite/pointage/restaurants': 'b2b_accounting_adjustments:read',
   // Le prélèvement d'essai et nos établissements (2026-10-22, plan-prelevement-d-essai.md).
   // Son propre droit, venu des Réglages le 2026-09-29 : ni `b2b_settings`, que
   // le commercial lit, ni `b2b_accounting`.

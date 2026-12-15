@@ -411,7 +411,28 @@ describe('OrdersListPage — les onglets de rattrapage', () => {
       ],
     );
     expect(tabs(harness)).not.toContain('À constater');
+    expect(tabs(harness)).not.toContain('À clore');
     expect(reads).toBe(0);
+  });
+
+  it('« À clore » demande le droit comptable en plus de celui des rattrapages', async () => {
+    const rights = ['b2b_accounting_adjustments:read'];
+    const without = await open(
+      '/commandes',
+      new FakeOrders(),
+      [],
+      [adjustments(0, 0), allowed(rights)],
+    );
+    expect(tabs(without)).not.toContain('À clore');
+
+    TestBed.resetTestingModule();
+    const granted = await open(
+      '/commandes',
+      new FakeOrders(),
+      [],
+      [adjustments(0, 0), allowed([...rights, 'b2b_accounting:read'])],
+    );
+    expect(tabs(granted)).toContain('À clore');
   });
 
   it('« À constater » ne lit pas la liste des commandes', async () => {

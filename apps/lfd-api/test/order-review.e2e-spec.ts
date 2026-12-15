@@ -13,7 +13,11 @@ import { type AdminOrderView, type AdminOrdersPage } from "@lfd/contracts";
 import { type AccountAlertView, type RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
-import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
+import {
+  CompanyStatus,
+  CustomerRole,
+  type Prisma,
+} from "../src/platform/database/client/client.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { ORDER_REVIEW_STARTS_AT } from "../src/lafoliecoffee/orders/domain/services/order-review-start.js";
 import { OutboxRelayTrigger } from "../src/platform/outbox/outbox-relay-trigger.js";
@@ -21,6 +25,7 @@ import { relayAll, SILENT_TRIGGER } from "./catalog-facts-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import {
   bootstrapE2e,
+  daysAgo,
   E2E_STAFF_ID,
   E2E_STAFF_SUB,
   jsonBody,
@@ -147,6 +152,24 @@ describe("Le visa des commandes", () => {
 
     expect(await toReview()).toEqual([pro]);
     expect((await detail(before)).review?.reviewable).toBe(false);
+  });
+
+  /** L'onglet gardait les commandes déjà servies, et grossissait sans fin. */
+  it("une commande remise, ou d'un jour passé, quitte l'onglet sans visa", async () => {
+    const { pro, companyId } = await seedScene();
+    const [past, handed, dayless] = [
+      await place(MEMBER, companyId),
+      await place(MEMBER, companyId),
+      await place(MEMBER, companyId),
+    ];
+    const set = (id: string, data: Prisma.OrderUpdateInput) =>
+      ctx.prisma.order.update({ where: { id }, data });
+    await set(past, { requestedDeliveryDate: new Date(daysAgo(2)) });
+    const today = new Date(daysAgo(0));
+    await set(handed, { handedOverAt: today, receivedOn: today });
+    await set(dayless, { requestedDeliveryDate: null });
+
+    expect([...(await toReview())].sort()).toEqual([pro, dayless].sort());
   });
 
   it("viser, retirer, viser à nouveau : l'onglet suit, l'historique garde tout", async () => {

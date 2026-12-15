@@ -7,8 +7,8 @@ import { instantToLocal } from "@lfd/contracts";
 
 import type { BoardClosure } from "../../adjustments/domain/services/closure-board.js";
 import type { BoardGroup } from "../../adjustments/domain/services/closure-board-group.js";
+import { upcomingInvoiceOf } from "../../adjustments/domain/services/upcoming-invoice.js";
 import type { PayerNames } from "../../domain/ports/payer-names.reader.js";
-import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
 import { lastDayOf } from "../../domain/services/invoicing-closures.js";
 
 /** Les trois montants figés d'une pièce émise (`InvoiceHeaders`). */
@@ -108,8 +108,7 @@ function shelvedRow(
 }
 
 function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): ClosureInvoiceRowView {
-  const billable = group.orders.filter((row) => row.billable).map((row) => row.order);
-  const { vat } = simulateInvoiceDossier(billable.map((order) => order.frozen)).invoice;
+  const { billable, htCents, vatCents, ttcCents } = upcomingInvoiceOf(group);
   const retained = group.verdict === "retained";
   return {
     key: `upcoming:${group.payerId}:${group.mandateReference ?? ""}:${group.budgetCommitmentNumber ?? ""}`,
@@ -118,9 +117,9 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
     ...dayOf(group, input),
     orderCount: billable.length,
     orderIds: billable.map((order) => order.orderId),
-    htCents: vat.taxableBaseCents,
-    vatCents: vat.vatCents,
-    ttcCents: vat.totalCents,
+    htCents,
+    vatCents,
+    ttcCents,
     status: retained ? "retained" : group.periodQuote ? "period_quote" : "to_issue",
     payment:
       group.collectionMeans === null

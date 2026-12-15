@@ -518,6 +518,20 @@ export const routes: Routes = [
       import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
   },
   {
+    // La validation finale, par facture du prochain cycle de prélèvement
+    // (plan-validation-finale.md) : elle lit aussi les entités émettrices.
+    path: 'commandes/a-clore',
+    canActivate: [
+      permissionGuard('b2b_orders:read'),
+      permissionGuard('b2b_accounting_adjustments:read'),
+      permissionGuard('b2b_accounting:read'),
+    ],
+    title: 'À clore — LFC B2B admin',
+    data: { adjustmentsView: 'to_close' },
+    loadComponent: () =>
+      import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
+  },
+  {
     // Les commandes planifiées manquées sans mode ni heure, à reprendre en
     // saisie (plan-reprise-commande-sans-creneau.md, § 3.1) : sous le droit
     // des paniers des pros, celui de la cloche qui y mène. AVANT

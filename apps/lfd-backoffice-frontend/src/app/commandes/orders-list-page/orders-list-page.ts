@@ -67,6 +67,7 @@ import { OrderDraftsList } from '../order-drafts-list/order-drafts-list';
 import { OpenShopCartsList } from '../open-shop-carts-list/open-shop-carts-list';
 import { AdjustmentQueues } from '../rattrapages/adjustment-queues';
 import { ToApproveView } from '../rattrapages/to-approve-view/to-approve-view';
+import { ToCloseView } from '../a-clore/to-close-view/to-close-view';
 import { ToConfirmView } from '../rattrapages/to-confirm-view/to-confirm-view';
 import { OrdersTable } from '../orders-table/orders-table';
 import { PointedOrders } from '../orders-table/pointed-orders';
@@ -141,7 +142,8 @@ type OrdersPageTab =
   | typeof OPEN_CARTS_TAB
   | typeof PAYMENT_FAILED_TAB
   | typeof TO_CONFIRM_TAB
-  | typeof TO_APPROVE_TAB;
+  | typeof TO_APPROVE_TAB
+  | typeof TO_CLOSE_TAB;
 const DRAFTS_TAB = 'drafts';
 
 /**
@@ -160,15 +162,20 @@ const OPEN_CARTS_TAB = 'open_carts';
  */
 const TO_CONFIRM_TAB = 'to_confirm';
 const TO_APPROVE_TAB = 'adjustments_to_approve';
+/** « À clore » : la validation finale, par facture du prochain cycle (Hugo, 2026-12-15). */
+const TO_CLOSE_TAB = 'to_close';
 
 /**
  * Chaque onglet de rattrapage a son chemin, qui dit où l'on est (décidé par
  * Hugo le 2026-12-06) : la vue arrive par la donnée de la route
  * (`adjustmentsView`), pas par un paramètre.
  */
-const ADJUSTMENTS_PATHS: Readonly<Record<typeof TO_CONFIRM_TAB | typeof TO_APPROVE_TAB, string>> = {
+const ADJUSTMENTS_PATHS: Readonly<
+  Record<typeof TO_CONFIRM_TAB | typeof TO_APPROVE_TAB | typeof TO_CLOSE_TAB, string>
+> = {
   [TO_CONFIRM_TAB]: '/commandes/a-constater',
   [TO_APPROVE_TAB]: '/commandes/rattrapages-a-valider',
+  [TO_CLOSE_TAB]: '/commandes/a-clore',
 };
 
 /** La largeur de la feuille des filtres ; au téléphone, elle prend l'écran. */
@@ -197,7 +204,7 @@ const EMPTY: Readonly<
   to_review: {
     bare: {
       title: 'Rien à vérifier',
-      subtitle: 'Toutes les commandes passées par les clients pro ont été vérifiées.',
+      subtitle: 'Toutes les commandes à servir passées par les clients pro ont été vérifiées.',
     },
     filtered: {
       title: 'Aucune commande à vérifier ne correspond',
@@ -275,6 +282,7 @@ function sameFilters(left: OrderListFilters, right: OrderListFilters): boolean {
     OrderDraftsList,
     OpenShopCartsList,
     ToApproveView,
+    ToCloseView,
     ToConfirmView,
     FoldTabsComponent,
     OrdersListMasthead,
@@ -523,6 +531,13 @@ export class OrdersListPage {
               },
             ]
           : [],
+      )
+      .concat(
+        // Sans compte : le lire chiffrerait toutes les factures du cycle à
+        // chaque ouverture de la liste.
+        this.queues.closable
+          ? [{ key: TO_CLOSE_TAB, label: 'À clore', icon: 'receipt', badge: null }]
+          : [],
       ),
   );
   /** Les comptes des onglets de rattrapage. */
@@ -543,8 +558,12 @@ export class OrdersListPage {
   protected readonly toConfirmTab = computed(() => this.adjustmentsView() === TO_CONFIRM_TAB);
   /** « Rattrapages à valider » : les propositions qui attendent leur validation. */
   protected readonly toApproveTab = computed(() => this.adjustmentsView() === TO_APPROVE_TAB);
+  /** « À clore » : les factures du prochain cycle et leurs bons à valider. */
+  protected readonly toCloseTab = computed(() => this.adjustmentsView() === TO_CLOSE_TAB);
   /** Un onglet de rattrapage : la recherche du bandeau, et rien d'autre. */
-  protected readonly adjustmentsTab = computed(() => this.toConfirmTab() || this.toApproveTab());
+  protected readonly adjustmentsTab = computed(
+    () => this.toConfirmTab() || this.toApproveTab() || this.toCloseTab(),
+  );
   /** Le client cherché dans un onglet de rattrapage. */
   protected readonly adjustmentsSearch = computed(() => this.q() ?? '');
   /** Un onglet qui n'est pas une liste de commandes : ni filtres, ni cadrage. */
@@ -565,6 +584,9 @@ export class OrdersListPage {
     }
     if (this.toApproveTab()) {
       return TO_APPROVE_TAB;
+    }
+    if (this.toCloseTab()) {
+      return TO_CLOSE_TAB;
     }
     const list = this.listTab();
     return list === 'orders' && this.filters().paymentStatus === 'failed'
@@ -880,7 +902,7 @@ export class OrdersListPage {
     if (this.tab() === DRAFTS_TAB) {
       void this.countDrafts();
     }
-    if (tab === TO_CONFIRM_TAB || tab === TO_APPROVE_TAB) {
+    if (tab === TO_CONFIRM_TAB || tab === TO_APPROVE_TAB || tab === TO_CLOSE_TAB) {
       void this.router.navigate([ADJUSTMENTS_PATHS[tab]], { replaceUrl: true });
       return;
     }

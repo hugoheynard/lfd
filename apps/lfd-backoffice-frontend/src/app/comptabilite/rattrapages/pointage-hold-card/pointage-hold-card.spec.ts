@@ -81,7 +81,7 @@ describe('PointageHoldCard', () => {
     const { page, box } = await render({ served: OFF, permissions: ['b2b_accounting:read'] });
 
     expect(box()?.checked).toBe(false);
-    expect(page.textContent).toContain('aucune facture n’est retenue faute de pointage');
+    expect(page.textContent).toContain('aucune facture n’est retenue faute de validation');
   });
 
   it('allumer pose le réglage, puis le relit', async () => {
@@ -94,7 +94,7 @@ describe('PointageHoldCard', () => {
 
     expect(sent).toEqual([true]);
     expect(box()?.checked).toBe(true);
-    expect(page.textContent).toContain('tout bon soldé qui n’est pas pointé');
+    expect(page.textContent).toContain('tout bon soldé qui n’est pas validé');
   });
 
   it('un réglage changé le dit à l’hôte, un refus non', async () => {
@@ -141,7 +141,7 @@ describe('PointageHoldCard', () => {
     const { page } = await render({ served: 'fail', permissions: ['b2b_accounting:read'] });
 
     expect(page.querySelector('[data-pointage-hold-failed]')?.textContent).toContain(
-      'Le réglage du pointage est illisible.',
+      'Le réglage de la validation est illisible.',
     );
   });
 });

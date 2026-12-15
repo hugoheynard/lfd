@@ -36,7 +36,7 @@ import { day, euros } from '../../invoice-dossier-format';
 import { countOf, draftMarksOf, POINTAGE_GAP_LABELS } from '../../pointage-wording';
 import { matchesClient } from '../client-search';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
-import { shiftMonth } from '../pointage-calendar/pointage-calendar';
+import { shiftMonth } from '../shift-month';
 import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
 
 /** Une commande interne telle que la table l'écrit : le gabarit n'indexe rien. */
@@ -71,7 +71,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'order', label: 'Commande' },
   { key: 'value', label: 'Valeur', numeric: true },
   { key: 'gaps', label: 'Écarts' },
-  { key: 'pointage', label: 'Pointage' },
+  { key: 'pointage', label: 'Validation' },
   { key: 'actions', label: 'Rattrapages' },
 ];
 
@@ -114,8 +114,8 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
         title: restaurant.tradeName ?? restaurant.legalName,
         subtitle:
           restaurant.toPoint === 0
-            ? 'Tout est pointé'
-            : `${countOf(restaurant.toPoint, 'commande à pointer', 'commandes à pointer')}`,
+            ? 'Tout est validé'
+            : `${countOf(restaurant.toPoint, 'commande à valider', 'commandes à valider')}`,
         lines,
         pointable: lines.filter((line) => line.pointable),
       };
@@ -123,7 +123,7 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
 }
 
 /**
- * **Rattrapages › Restaurants** (voir `commandes-a-zero-et-offertes.md`,
+ * **Commandes › À clore › Nos restaurants** (voir `commandes-a-zero-et-offertes.md`,
  * § 8) : les commandes de nos restaurants, par mois civil, un restaurant par
  * carte. Pointer, c'est constater que ce qui est parti est parti — sans
  * argent : aucune facture ni prélèvement ne suit. On y pointe, on y dépointe,
@@ -207,7 +207,7 @@ export class InHouseTab {
       }
     } catch (caught) {
       this.loadError.set(
-        httpErrorMessage(caught, 'Le pointage des restaurants n’a pas pu être lu.'),
+        httpErrorMessage(caught, 'Les commandes des restaurants n’ont pas pu être lues.'),
       );
     }
   }
@@ -225,7 +225,7 @@ export class InHouseTab {
     const month = this.month();
     const restaurantId = card.restaurant.companyId;
     const subject = `in-house:${restaurantId}:${month}:${orderIds.join(',')}`;
-    await this.gesture(key, 'Les commandes n’ont pas pu être pointées.', async () => {
+    await this.gesture(key, 'Les commandes n’ont pas pu être validées.', async () => {
       await this.api.point(
         month,
         restaurantId,
@@ -233,7 +233,7 @@ export class InHouseTab {
         this.intents.keyFor(subject),
       );
       this.intents.done(subject);
-      this.notify.success(`${countOf(orderIds.length, 'commande pointée', 'commandes pointées')}.`);
+      this.notify.success(`${countOf(orderIds.length, 'commande validée', 'commandes validées')}.`);
     });
   }
 
@@ -243,10 +243,10 @@ export class InHouseTab {
       return;
     }
     const subject = `retract:${line.orderId}`;
-    await this.gesture(line.orderId, 'La commande n’a pas pu être dépointée.', async () => {
+    await this.gesture(line.orderId, 'La validation n’a pas pu être retirée.', async () => {
       await this.adjustments.retractPointage(line.orderId, this.intents.keyFor(subject));
       this.intents.done(subject);
-      this.notify.success(`La commande ${line.orderNumber} est de nouveau à pointer.`);
+      this.notify.success(`La commande ${line.orderNumber} est de nouveau à valider.`);
     });
   }
 

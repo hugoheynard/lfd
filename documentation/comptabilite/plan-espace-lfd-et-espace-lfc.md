@@ -146,7 +146,7 @@ tableau ci-dessus :
 | `planche-des-documents`                            | Réglages › Comptabilité, `/reglages/comptabilite/documents`               |
 | `dossier-de-facturation`                           | LFC, sans entrée de menu : depuis la facture et l'aperçu de la procédure  |
 | `tableau-de-bord`                                  | retiré ; son calendrier des rythmes ouvre la procédure de prélèvement     |
-| `pointage`                                         | LFC                                                                       |
+| `pointage`                                         | [Commandes › À clore](../commandes/back-office/plan-validation-finale.md) |
 | `procedure-de-prelevement`, `blocages-prelevement` | LFC                                                                       |
 
 Chaque ancienne adresse redirige. Les exports CSV du tableau de bord sont dans

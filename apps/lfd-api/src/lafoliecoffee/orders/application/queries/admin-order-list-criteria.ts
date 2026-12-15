@@ -17,9 +17,13 @@ const PARIS_MIDNIGHT = "00:00";
  * couvre tout le 12, heure d'été comme d'hiver. Les jours de **retrait** restent
  * des jours : la colonne est une date sans fuseau, comparée à des dates.
  */
-export function adminOrderListCriteriaOf(query: AdminOrdersQuery): AdminOrderListCriteria {
+export function adminOrderListCriteriaOf(
+  query: AdminOrdersQuery,
+  today: string,
+): AdminOrderListCriteria {
   return {
     view: query.view ?? "orders",
+    today,
     companyId: query.companyId ?? null,
     withSubAccounts: query.withSubAccounts === true,
     status: query.status ?? null,

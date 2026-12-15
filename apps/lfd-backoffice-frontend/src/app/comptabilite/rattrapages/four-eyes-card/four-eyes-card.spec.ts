@@ -81,7 +81,7 @@ describe('FourEyesCard', () => {
     const { page, box } = await render({ served: OFF, permissions: ['b2b_accounting:read'] });
 
     expect(box()?.checked).toBe(false);
-    expect(page.textContent).toContain('s’applique tout de suite ; le pointage la relit');
+    expect(page.textContent).toContain('s’applique tout de suite ; la validation finale la relit');
   });
 
   it('éteindre pose le réglage, puis le relit', async () => {

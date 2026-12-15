@@ -891,15 +891,6 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
-    // Les bons vérifiés avant que la facture parte — son propre droit
-    // (`le-pointage-et-les-rattrapages.md`).
-    key: 'rattrapages',
-    label: 'Pointage',
-    link: '/comptabilite/pointage',
-    icon: 'wrench',
-    needs: 'b2b_accounting_adjustments:read',
-  },
-  {
     key: 'blocages-prelevement',
     label: 'Blocages du prélèvement',
     link: '/comptabilite/blocages-prelevement',

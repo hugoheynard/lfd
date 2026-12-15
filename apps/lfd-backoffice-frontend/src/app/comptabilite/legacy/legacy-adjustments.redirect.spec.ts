@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { legacyAdjustmentsRedirect } from './legacy-adjustments.redirect';
+import { legacyAdjustmentsRedirect, legacyPointageRedirect } from './legacy-adjustments.redirect';
 
 /**
  * Les adresses de l'ancienne page des rattrapages, en production jusqu'au
@@ -12,6 +12,32 @@ function redirect(queryParams: Readonly<Record<string, string>>): string {
   const tree = TestBed.runInInjectionContext(() => legacyAdjustmentsRedirect({ queryParams }));
   return TestBed.inject(Router).serializeUrl(tree);
 }
+
+describe('legacyPointageRedirect', () => {
+  it.each([
+    ['/comptabilite/pointage', '/commandes/a-clore'],
+    ['/comptabilite/pointage?client=port&jour=2026-12-01', '/commandes/a-clore?q=port'],
+    ['/comptabilite/pointage/restaurants', '/commandes/a-clore?volet=restaurants'],
+  ])('%s mène à %s', async (from, to) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: 'comptabilite',
+            children: [
+              { path: 'pointage', pathMatch: 'full', redirectTo: legacyPointageRedirect },
+              { path: 'pointage/restaurants', redirectTo: legacyPointageRedirect },
+            ],
+          },
+          { path: '**', children: [] },
+        ]),
+      ],
+    });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(from);
+    expect(router.url).toBe(to);
+  });
+});
 
 describe('legacyAdjustmentsRedirect', () => {
   beforeEach(() => {
@@ -33,11 +59,11 @@ describe('legacyAdjustmentsRedirect', () => {
     expect(redirect({ onglet: 'statistiques' })).toBe('/commandes');
   });
 
-  it('le pointage garde son jour, sa vue et son client ; sans onglet, le pointage', () => {
+  it('le pointage mène à « À clore », avec son client ; sans onglet, aussi', () => {
     expect(redirect({ onglet: 'clotures', vue: 'cloture', client: 'port' })).toBe(
-      '/comptabilite/pointage?vue=cloture&client=port',
+      '/commandes/a-clore?q=port',
     );
-    expect(redirect({ jour: '2026-12-01' })).toBe('/comptabilite/pointage?jour=2026-12-01');
-    expect(redirect({ onglet: 'restaurants' })).toBe('/comptabilite/pointage/restaurants');
+    expect(redirect({ jour: '2026-12-01' })).toBe('/commandes/a-clore');
+    expect(redirect({ onglet: 'restaurants' })).toBe('/commandes/a-clore?volet=restaurants');
   });
 });

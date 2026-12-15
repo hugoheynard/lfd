@@ -13,6 +13,8 @@ import {
   FoldPageLayoutComponent,
 } from 'fold-ng';
 
+import { FourEyesCard } from '../../../comptabilite/rattrapages/four-eyes-card/four-eyes-card';
+import { PointageHoldCard } from '../../../comptabilite/rattrapages/pointage-hold-card/pointage-hold-card';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AutoInvoicingService } from '../auto-invoicing.service';
@@ -53,6 +55,8 @@ export function parisMoment(iso: string): string {
   selector: 'app-auto-invoicing-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FourEyesCard,
+    PointageHoldCard,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,

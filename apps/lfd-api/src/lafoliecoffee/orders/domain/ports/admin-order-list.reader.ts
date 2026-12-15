@@ -21,6 +21,8 @@ export interface AdminOrderListCriteria {
    * abandonnées ; `abandoned_attempts` : elles seules. Le total suit la vue.
    */
   readonly view: AdminOrderListView;
+  /** Le jour de Paris où la liste est lue, `AAAA-MM-JJ` : `to_review` s'arrête à lui. */
+  readonly today: string;
   readonly companyId: string | null;
   readonly withSubAccounts: boolean;
   readonly status: OrderStatus | null;

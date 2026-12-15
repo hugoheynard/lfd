@@ -2,14 +2,15 @@ import { type Routes } from '@angular/router';
 
 import { permissionGuard } from '../auth/permission.guard';
 import { LEGACY_FINANCE_REDIRECTS } from '../finance/legacy-finance.redirect';
-import { legacyAdjustmentsRedirect } from './rattrapages/rattrapages-page/legacy-adjustments.redirect';
+import {
+  legacyAdjustmentsRedirect,
+  legacyPointageRedirect,
+} from './legacy/legacy-adjustments.redirect';
 
 /**
  * Les routes de l'**espace Comptabilité**.
  *
- * Un seul droit à l'entrée (`b2b_accounting:read`), et une garde par vue là
- * seulement où la vue relève d'un autre mur — le pointage
- * (`b2b_accounting_adjustments:read`). Les limites de prix
+ * Un seul droit à l'entrée (`b2b_accounting:read`). Les limites de prix
  * (`lfc_price_limits:read`) en sont parties le 2026-10-26 pour Gestion
  * Boutique (décision de Hugo). Le reste n'en porte pas :
  * contrairement à l'Admin, dont les écrans relèvent de deux murs différents,
@@ -43,27 +44,10 @@ export const comptabiliteRoutes: Routes = [
             (m) => m.BlocagesPrelevementPage,
           ),
       },
-      {
-        // LE POINTAGE — les bons vérifiés avant que la facture parte, par date
-        // ou par clôture. Son propre droit, `b2b_accounting_adjustments` ; les
-        // gestes demandent `:write`, et l'écran les masque sans
-        // (le-pointage-et-les-rattrapages.md). L'onglet est dans le chemin.
-        path: 'pointage',
-        canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
-        title: 'Pointage — LFC B2B admin',
-        data: { pointageTab: 'closures' },
-        loadComponent: () =>
-          import('./rattrapages/rattrapages-page/rattrapages-page').then((m) => m.RattrapagesPage),
-      },
-      {
-        // Le pointage des restaurants maison (commandes-a-zero-et-offertes.md, § 8).
-        path: 'pointage/restaurants',
-        canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
-        title: 'Pointage des restaurants — LFC B2B admin',
-        data: { pointageTab: 'restaurants' },
-        loadComponent: () =>
-          import('./rattrapages/rattrapages-page/rattrapages-page').then((m) => m.RattrapagesPage),
-      },
+      // Le pointage est devenu « Commandes › À clore » (décidé par Hugo le
+      // 2026-12-15, plan-validation-finale.md).
+      { path: 'pointage', pathMatch: 'full', redirectTo: legacyPointageRedirect },
+      { path: 'pointage/restaurants', redirectTo: legacyPointageRedirect },
       {
         // L'ANCIENNE PAGE, en production jusqu'au 2026-12-06 : chacun de ses
         // onglets mène à son nouvel endroit, dans Commandes ou sous le

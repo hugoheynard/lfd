@@ -2,8 +2,8 @@
   <fold-element-title
     cardHeader
     variant="title"
-    title="Le pointage retient la facture"
-    subtitle="Allumé, la facture d’un client attend que tous ses bons soldés soient pointés, quelle que soit leur date. Éteint, aucune facture n’est retenue faute de pointage."
+    title="La validation retient la facture"
+    subtitle="Allumé, la facture d’un client attend que tous ses bons soldés soient validés, quelle que soit leur date. Éteint, aucune facture n’est retenue faute de validation."
   />
 
   @if (view() === null && loadError(); as message) {
@@ -18,7 +18,7 @@
   } @else {
     @for (state of shown(); track state) {
       <fold-checkbox
-        label="Le pointage retient la facture"
+        label="La validation retient la facture"
         [hint]="hint()"
         [checked]="state.holds"
         (checkedChange)="set($event)"

@@ -4,6 +4,7 @@ import { OrderStatus, type Prisma } from "../../../platform/database/client/clie
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ORDER_REVIEW_STARTS_AT } from "../domain/services/order-review-start.js";
 import { abandonedAttemptWhere, notAbandonedAttemptWhere } from "./abandoned-attempt.where.js";
+import { dateColumnOf } from "./date-column.js";
 
 /**
  * La vue de la liste staff, en clause. Une recherche exacte du numéro d'une
@@ -13,30 +14,47 @@ import { abandonedAttemptWhere, notAbandonedAttemptWhere } from "./abandoned-att
  * `to_review` (plan du visa des commandes) : passée par un client pro
  * lui-même (abonnements compris), ni brouillon ni annulée — une tentative
  * abandonnée est annulée —, après la mise en service, et sans visa en cours
- * ou révisée depuis. La même règle que l'agrégat `OrderReviews`, écrite en
- * requête.
+ * ou révisée depuis — la règle de l'agrégat `OrderReviews`, écrite en requête.
+ * Et **encore à servir** (décidé par Hugo le 2026-12-15) : on relit une commande
+ * pour corriger une erreur avant qu'elle parte. Remise, ou son jour passé, elle
+ * quitte l'onglet sans visa. Sans jour demandé, elle y reste.
  */
 export async function viewWhere(
   prisma: PrismaService,
   view: AdminOrderListView,
+  today: string,
 ): Promise<Prisma.OrderWhereInput> {
   switch (view) {
     case "abandoned_attempts":
       return abandonedAttemptWhere();
     case "to_review":
-      return toReviewWhere(await revisedSinceReviewIds(prisma));
+      return toReviewWhere(await revisedSinceReviewIds(prisma), today);
     case "orders":
       return notAbandonedAttemptWhere();
   }
 }
 
-function toReviewWhere(revisedSinceReview: readonly string[]): Prisma.OrderWhereInput {
+function toReviewWhere(
+  revisedSinceReview: readonly string[],
+  today: string,
+): Prisma.OrderWhereInput {
   return {
     placedByStaffId: null,
     clientele: "pro",
     status: { notIn: [OrderStatus.draft, OrderStatus.cancelled] },
     createdAt: { gte: ORDER_REVIEW_STARTS_AT },
-    OR: [{ reviews: { none: { withdrawnAt: null } } }, { id: { in: [...revisedSinceReview] } }],
+    handedOverAt: null,
+    AND: [
+      {
+        OR: [
+          { requestedDeliveryDate: null },
+          { requestedDeliveryDate: { gte: dateColumnOf(today) } },
+        ],
+      },
+      {
+        OR: [{ reviews: { none: { withdrawnAt: null } } }, { id: { in: [...revisedSinceReview] } }],
+      },
+    ],
   };
 }
 

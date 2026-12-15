@@ -89,6 +89,8 @@
         [search]="adjustmentsSearch()"
         (countChange)="queues.toApprove.set($event)"
       />
+    } @else if (toCloseTab()) {
+      <app-to-close-view [search]="adjustmentsSearch()" />
     } @else if (draftsTab()) {
       <app-order-drafts-list />
     } @else if (openCartsTab()) {
