@@ -24,6 +24,13 @@
     "FolieShopStockReservation": "stock",
     "FolieShopStockLevel": "stock",
     "FolieShopStockAllocation": "stock",
-    "FolieShopStockValue": "stock"
+    "FolieShopStockValue": "stock",
+    "FolieShopSupplier": "purchasing",
+    "FolieShopSupplierPack": "purchasing",
+    "FolieShopSupplierPackLine": "purchasing",
+    "FolieShopPurchaseOrderCounter": "purchasing",
+    "FolieShopPurchaseOrder": "purchasing",
+    "FolieShopPurchaseOrderLine": "purchasing",
+    "FolieShopPurchaseOrderItem": "purchasing"
   }
 }

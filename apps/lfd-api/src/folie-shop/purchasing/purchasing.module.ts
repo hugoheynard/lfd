@@ -1,0 +1,106 @@
+import { Module } from "@nestjs/common";
+
+import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
+import { FolieShopStockModule } from "../stock/stock.module.js";
+import { AddPackLineHandler } from "./purchase-order/application/add-pack-line.js";
+import { AddPieceLineHandler } from "./purchase-order/application/add-piece-line.js";
+import { CancelPurchaseOrderHandler } from "./purchase-order/application/cancel-purchase-order.js";
+import { ChangeEstimatedArrivalHandler } from "./purchase-order/application/change-estimated-arrival.js";
+import { ChangeSupplierOrderReferenceHandler } from "./purchase-order/application/change-supplier-order-reference.js";
+import { ClosePurchaseOrderHandler } from "./purchase-order/application/close-purchase-order.js";
+import { DraftPurchaseOrderHandler } from "./purchase-order/application/draft-purchase-order.js";
+import { GetPurchaseOrderPricingHandler } from "./purchase-order/application/get-purchase-order-pricing.js";
+import { GetPurchaseOrderHandler } from "./purchase-order/application/get-purchase-order.js";
+import { ListPurchaseOrdersHandler } from "./purchase-order/application/list-purchase-orders.js";
+import { PlacePurchaseOrderHandler } from "./purchase-order/application/place-purchase-order.js";
+import { PricePurchaseOrderLineHandler } from "./purchase-order/application/price-purchase-order-line.js";
+import { RemovePurchaseOrderLineHandler } from "./purchase-order/application/remove-purchase-order-line.js";
+import { PurchaseOrderNumbering } from "./purchase-order/domain/ports/purchase-order-numbering.js";
+import { PurchaseOrderPricingReader } from "./purchase-order/domain/ports/purchase-order-pricing.reader.js";
+import { PurchaseOrderReader } from "./purchase-order/domain/ports/purchase-order.reader.js";
+import { PurchaseOrderRepository } from "./purchase-order/domain/ports/purchase-order.repository.js";
+import { AdminPurchaseOrderPricesController } from "./purchase-order/http/admin-purchase-order-prices.controller.js";
+import { AdminPurchaseOrdersController } from "./purchase-order/http/admin-purchase-orders.controller.js";
+import { PrismaPurchaseOrderNumbering } from "./purchase-order/infrastructure/prisma-purchase-order-numbering.js";
+import { PrismaPurchaseOrderPricingReader } from "./purchase-order/infrastructure/prisma-purchase-order-pricing.reader.js";
+import { PrismaPurchaseOrderReader } from "./purchase-order/infrastructure/prisma-purchase-order.reader.js";
+import { PrismaPurchaseOrderRepository } from "./purchase-order/infrastructure/prisma-purchase-order.repository.js";
+import { ArchiveSupplierPackHandler } from "./supplier-pack/application/archive-supplier-pack.js";
+import { DeclareSupplierPackHandler } from "./supplier-pack/application/declare-supplier-pack.js";
+import { GetSupplierPackHandler } from "./supplier-pack/application/get-supplier-pack.js";
+import { ListSupplierPacksHandler } from "./supplier-pack/application/list-supplier-packs.js";
+import { SupplierPackReader } from "./supplier-pack/domain/ports/supplier-pack.reader.js";
+import { SupplierPackRepository } from "./supplier-pack/domain/ports/supplier-pack.repository.js";
+import { AdminSupplierPacksController } from "./supplier-pack/http/admin-supplier-packs.controller.js";
+import { PrismaSupplierPackReader } from "./supplier-pack/infrastructure/prisma-supplier-pack.reader.js";
+import { PrismaSupplierPackRepository } from "./supplier-pack/infrastructure/prisma-supplier-pack.repository.js";
+import { ArchiveSupplierHandler } from "./supplier/application/archive-supplier.js";
+import { ChangeSupplierDetailsHandler } from "./supplier/application/change-supplier-details.js";
+import { DeclareSupplierHandler } from "./supplier/application/declare-supplier.js";
+import { GetSupplierHandler } from "./supplier/application/get-supplier.js";
+import { ListSuppliersHandler } from "./supplier/application/list-suppliers.js";
+import { RestoreSupplierHandler } from "./supplier/application/restore-supplier.js";
+import { SupplierNameHolders } from "./supplier/domain/ports/supplier-name-holders.js";
+import { SupplierOpenOrders } from "./supplier/domain/ports/supplier-open-orders.js";
+import { SupplierReader } from "./supplier/domain/ports/supplier.reader.js";
+import { SupplierRepository } from "./supplier/domain/ports/supplier.repository.js";
+import { AdminSuppliersController } from "./supplier/http/admin-suppliers.controller.js";
+import { PrismaSupplierNameHolders } from "./supplier/infrastructure/prisma-supplier-name-holders.js";
+import { PrismaSupplierOpenOrders } from "./supplier/infrastructure/prisma-supplier-open-orders.js";
+import { PrismaSupplierReader } from "./supplier/infrastructure/prisma-supplier.reader.js";
+import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-supplier.repository.js";
+
+/**
+ * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
+ * commandes fournisseur (`documentation/folie-shop/plan-stock.md`, § 4).
+ *
+ * Il lit le catalogue (un SKU est-il commandable ?) et le stock (la
+ * destination est-elle un entrepôt en service ?) par les lectures que leurs
+ * modules exportent, jamais leurs tables. Les conteneurs, les factures et
+ * les lectures publiées au stock (§ 11) viendront avec leurs lots.
+ */
+@Module({
+  imports: [FolieShopCatalogueModule, FolieShopStockModule],
+  controllers: [
+    AdminSuppliersController,
+    AdminSupplierPacksController,
+    AdminPurchaseOrdersController,
+    AdminPurchaseOrderPricesController,
+  ],
+  providers: [
+    { provide: SupplierRepository, useClass: PrismaSupplierRepository },
+    { provide: SupplierReader, useClass: PrismaSupplierReader },
+    { provide: SupplierNameHolders, useClass: PrismaSupplierNameHolders },
+    { provide: SupplierOpenOrders, useClass: PrismaSupplierOpenOrders },
+    DeclareSupplierHandler,
+    ChangeSupplierDetailsHandler,
+    ArchiveSupplierHandler,
+    RestoreSupplierHandler,
+    ListSuppliersHandler,
+    GetSupplierHandler,
+    { provide: SupplierPackRepository, useClass: PrismaSupplierPackRepository },
+    { provide: SupplierPackReader, useClass: PrismaSupplierPackReader },
+    DeclareSupplierPackHandler,
+    ArchiveSupplierPackHandler,
+    ListSupplierPacksHandler,
+    GetSupplierPackHandler,
+    { provide: PurchaseOrderRepository, useClass: PrismaPurchaseOrderRepository },
+    { provide: PurchaseOrderReader, useClass: PrismaPurchaseOrderReader },
+    { provide: PurchaseOrderPricingReader, useClass: PrismaPurchaseOrderPricingReader },
+    { provide: PurchaseOrderNumbering, useClass: PrismaPurchaseOrderNumbering },
+    DraftPurchaseOrderHandler,
+    AddPieceLineHandler,
+    AddPackLineHandler,
+    RemovePurchaseOrderLineHandler,
+    PricePurchaseOrderLineHandler,
+    ChangeEstimatedArrivalHandler,
+    ChangeSupplierOrderReferenceHandler,
+    PlacePurchaseOrderHandler,
+    CancelPurchaseOrderHandler,
+    ClosePurchaseOrderHandler,
+    ListPurchaseOrdersHandler,
+    GetPurchaseOrderHandler,
+    GetPurchaseOrderPricingHandler,
+  ],
+})
+export class FolieShopPurchasingModule {}

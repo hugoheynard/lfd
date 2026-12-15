@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";
 
 import { FolieShopCatalogueModule } from "./catalogue/catalogue.module.js";
+import { FolieShopPurchasingModule } from "./purchasing/purchasing.module.js";
 import { FolieShopStockModule } from "./stock/stock.module.js";
 
 /**
@@ -27,8 +28,12 @@ import { FolieShopStockModule } from "./stock/stock.module.js";
   imports: [
     FolieShopCatalogueModule,
     FolieShopStockModule,
+    FolieShopPurchasingModule,
     RouterModule.register([
-      { path: "folie-shop", children: [FolieShopCatalogueModule, FolieShopStockModule] },
+      {
+        path: "folie-shop",
+        children: [FolieShopCatalogueModule, FolieShopStockModule, FolieShopPurchasingModule],
+      },
     ]),
   ],
 })

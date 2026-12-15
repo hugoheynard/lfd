@@ -231,6 +231,26 @@ Une commande passée peut naître d'une **proposition de réassort** (§ 10.3) :
 la proposition remplit un brouillon, Hugo le relit et le passe. Rien ne se
 commande tout seul.
 
+**Tranché au bâti de S3** (2026-12-15), à confirmer par Hugo :
+
+- la référence `PO-<année>-<numéro>` se tire au **brouillon**, dans l'année
+  de Paris ; un brouillon abandonné laisse un trou ;
+- la date estimée par défaut est le jour du brouillon plus les délais du
+  fournisseur ; elle se corrige en brouillon comme passée ;
+- le prix d'une ligne est **par pièce**, y compris pour une ligne en cartons,
+  et se pose par un geste à part, sous `folie_shop_stock_value` : la lecture
+  des achats dit seulement si une ligne a son prix. Une commande ne se passe
+  qu'avec un prix sur chaque ligne. Le journal ne porte aucun montant ;
+- un carton n'a **aucun** geste qui change son contenu (la base refuse aussi
+  la réécriture de ses lignes) ; les lignes d'un brouillon retirées
+  disparaissent, celles d'une commande passée sont figées en base ;
+- le pays d'un fournisseur se lit dans la liste ISO 3166-1 que le catalogue
+  publie ; la devise dans une liste fermée de devises avec leur exposant ;
+- l'entrepôt de destination se lit par `ActiveWarehousesReader`, que le stock
+  publie dans `stock/channels/` ;
+- `purchase_order.line_reduced` et le refus d'annuler une commande dont un
+  conteneur emporte une ligne viennent avec les conteneurs (S4).
+
 ### 4.4 `Shipment` — le conteneur
 
 Une référence (numéro de conteneur, de connaissement ou de suivi), un

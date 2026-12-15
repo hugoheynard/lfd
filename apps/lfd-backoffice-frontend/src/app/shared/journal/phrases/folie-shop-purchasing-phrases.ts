@@ -1,0 +1,40 @@
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
+
+import type { Noun, Phrase } from '../phrase';
+
+import { onSubject } from './referential-support';
+
+/**
+ * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
+ * commandes fournisseur (`documentation/folie-shop/plan-stock.md`, § 4.1 à
+ * 4.3). La phrase nomme le geste et son sujet (un carton par sa référence,
+ * une commande par la nôtre) ; le fournisseur, les pièces et les dates passent
+ * au détail. Aucun prix n'est au journal.
+ */
+const SUPPLIER: Noun = { the: 'le fournisseur', a: 'un fournisseur' };
+const PACK: Noun = { the: 'le carton fournisseur', a: 'un carton fournisseur' };
+const ORDER: Noun = { the: 'la commande fournisseur', a: 'une commande fournisseur' };
+
+export const FOLIE_SHOP_PURCHASING_PHRASES = {
+  'folie_shop_supplier.declared': onSubject('a déclaré', SUPPLIER),
+  'folie_shop_supplier.details_changed': onSubject('a corrigé', SUPPLIER),
+  'folie_shop_supplier.archived': onSubject('a archivé', SUPPLIER),
+  'folie_shop_supplier.restored': onSubject('a restauré', SUPPLIER),
+  'folie_shop_supplier_pack.declared': onSubject('a déclaré', PACK),
+  'folie_shop_supplier_pack.archived': onSubject('a archivé', PACK),
+  'folie_shop_purchase_order.drafted': onSubject('a commencé', ORDER),
+  'folie_shop_purchase_order.line_added': onSubject('a ajouté une ligne à', ORDER),
+  'folie_shop_purchase_order.line_removed': onSubject('a retiré une ligne de', ORDER),
+  'folie_shop_purchase_order.line_priced': onSubject("a posé le prix d'une ligne de", ORDER),
+  'folie_shop_purchase_order.estimated_arrival_changed': onSubject(
+    "a changé la date d'arrivée estimée de",
+    ORDER,
+  ),
+  'folie_shop_purchase_order.supplier_reference_changed': onSubject(
+    'a changé la référence fournisseur de',
+    ORDER,
+  ),
+  'folie_shop_purchase_order.placed': onSubject('a passé', ORDER),
+  'folie_shop_purchase_order.cancelled': onSubject('a annulé', ORDER),
+  'folie_shop_purchase_order.closed': onSubject('a soldé', ORDER),
+} as const satisfies Partial<Record<JournalFactType, Phrase>>;

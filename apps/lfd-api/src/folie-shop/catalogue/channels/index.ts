@@ -47,6 +47,17 @@ export type { VariantSnapshot } from "./variant-snapshot.reader.js";
 /** Par lot de SKU : existe, active, produit en ligne (le panier, le stock). */
 export { SellableVariantsReader } from "./sellable-variants.reader.js";
 export type { Sellability } from "./sellable-variants.reader.js";
+/** Par lot de SKU : produit, catégorie, taille, couleur, référence fournisseur (le stock, les achats). */
+export { VariantClassificationReader } from "./variant-classification.reader.js";
+export type { VariantClassification } from "./variant-classification.reader.js";
+
+/**
+ * ## Ce que le catalogue tient de la norme
+ *
+ * La liste fermée des pays ISO 3166-1 : les achats y confrontent le pays
+ * d'un fournisseur, comme le catalogue celui d'une fiche.
+ */
+export { ISO_COUNTRIES } from "../product/domain/value-objects/iso-countries.js";
 
 /**
  * ## Ce que le catalogue annonce

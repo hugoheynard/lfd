@@ -9,6 +9,7 @@ import { PublishedCollectionReader } from "./channels/published-collection.reade
 import { PublishedProductReader } from "./channels/published-product.reader.js";
 import { ReferencePriceReader } from "./channels/reference-price.reader.js";
 import { SellableVariantsReader } from "./channels/sellable-variants.reader.js";
+import { VariantClassificationReader } from "./channels/variant-classification.reader.js";
 import { VariantSnapshotReader } from "./channels/variant-snapshot.reader.js";
 import { PrismaPublishedCollectionReader } from "./collection/infrastructure/prisma-published-collection.reader.js";
 import { RebuildListingHandler } from "./listing/application/rebuild-listing.js";
@@ -20,6 +21,7 @@ import { PrismaListingReader } from "./listing/infrastructure/prisma-listing.rea
 import { PrismaPublishedProductReader } from "./product/infrastructure/prisma-published-product.reader.js";
 import { PrismaReferencePriceReader } from "./product/infrastructure/prisma-reference-price.reader.js";
 import { PrismaSellableVariantsReader } from "./product/infrastructure/prisma-sellable-variants.reader.js";
+import { PrismaVariantClassificationReader } from "./product/infrastructure/prisma-variant-classification.reader.js";
 import { PrismaVariantSnapshotReader } from "./product/infrastructure/prisma-variant-snapshot.reader.js";
 
 /**
@@ -33,6 +35,7 @@ export const CATALOGUE_READINGS = [
   ReferencePriceReader,
   VariantSnapshotReader,
   SellableVariantsReader,
+  VariantClassificationReader,
 ] as const;
 
 /**
@@ -61,4 +64,5 @@ export const CATALOGUE_CHANNEL_PROVIDERS: readonly Provider[] = [
   { provide: ReferencePriceReader, useClass: PrismaReferencePriceReader },
   { provide: VariantSnapshotReader, useClass: PrismaVariantSnapshotReader },
   { provide: SellableVariantsReader, useClass: PrismaSellableVariantsReader },
+  { provide: VariantClassificationReader, useClass: PrismaVariantClassificationReader },
 ];

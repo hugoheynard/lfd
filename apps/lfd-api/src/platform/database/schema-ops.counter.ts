@@ -461,6 +461,14 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieShopStockMovement: "folie_shop",
   FolieShopStockReservation: "folie_shop",
   FolieShopStockValue: "folie_shop",
+  // Les achats de la Folie Shop, sous-contexte `src/folie-shop/purchasing/`.
+  FolieShopPurchaseOrder: "folie_shop",
+  FolieShopPurchaseOrderCounter: "folie_shop",
+  FolieShopPurchaseOrderItem: "folie_shop",
+  FolieShopPurchaseOrderLine: "folie_shop",
+  FolieShopSupplier: "folie_shop",
+  FolieShopSupplierPack: "folie_shop",
+  FolieShopSupplierPackLine: "folie_shop",
 };
 
 /** Le schéma d'un modèle, ou le seau du SQL brut quand il n'y a pas de modèle. */

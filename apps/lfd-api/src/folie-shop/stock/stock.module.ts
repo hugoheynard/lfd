@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
 import { PostStockMovementsHandler } from "./ledger/application/post-stock-movements.js";
@@ -29,6 +30,7 @@ import { LocationUniqueness } from "./location/domain/ports/location-uniqueness.
 import { StockLocationReader } from "./location/domain/ports/stock-location.reader.js";
 import { StockLocationRepository } from "./location/domain/ports/stock-location.repository.js";
 import { AdminStockLocationsController } from "./location/http/admin-stock-locations.controller.js";
+import { PrismaActiveWarehousesReader } from "./location/infrastructure/prisma-active-warehouses.reader.js";
 import { PrismaLocationOccupancy } from "./location/infrastructure/prisma-location-occupancy.js";
 import { PrismaLocationUniqueness } from "./location/infrastructure/prisma-location-uniqueness.js";
 import { PrismaStockLocationReader } from "./location/infrastructure/prisma-stock-location.reader.js";
@@ -52,8 +54,9 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
  *
  * Rien n'en sort encore : l'écriture au stock (`PostStockMovementsCommand`)
  * et les réservations (poser, consommer, relâcher — § 5.4) passent par le
- * bus, et les lectures publiées (§ 11) viendront avec les gestes qui les
- * servent. La seule route des réservations est le balayage des échues.
+ * bus. Les lectures publiées (§ 11, `channels/`) s'exportent au fil des
+ * gestes qui les servent. La seule route des réservations est le balayage
+ * des échues.
  */
 @Module({
   controllers: [
@@ -91,6 +94,8 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
     ConsumeStockReservationsHandler,
     ReleaseStockReservationsHandler,
     SweepExpiredStockReservationsHandler,
+    { provide: ActiveWarehousesReader, useClass: PrismaActiveWarehousesReader },
   ],
+  exports: [ActiveWarehousesReader],
 })
 export class FolieShopStockModule {}

@@ -1,0 +1,108 @@
+import { Injectable } from "@nestjs/common";
+
+import { violatedConstraint } from "../../../../platform/database/json-columns.js";
+import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { PurchaseOrder } from "../domain/entities/purchase-order.js";
+import type { PurchaseOrderLine } from "../domain/entities/purchase-order-line.js";
+import { PurchaseOrderChangedError } from "../domain/errors/purchase-order-errors.js";
+import { PurchaseOrderRepository } from "../domain/ports/purchase-order.repository.js";
+import { dateColumnOf, ORDER_LINES_INCLUDE, toSnapshot } from "./purchase-order.mapper.js";
+
+/**
+ * Adaptateur Prisma du port d'écriture de la commande. Les lignes d'un
+ * brouillon se réconcilient avec l'agrégat : une ligne retirée disparaît
+ * avec ses pièces (rien ne la cite tant que la commande n'est pas passée),
+ * une ligne neuve s'écrit avec ses pièces, un prix se met à jour. Une
+ * commande sortie du brouillon n'écrit plus que sa propre ligne : la base
+ * refuserait le reste.
+ */
+@Injectable()
+export class PrismaPurchaseOrderRepository extends PurchaseOrderRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async load(id: string): Promise<PurchaseOrder | null> {
+    const row = await this.prisma.folieShopPurchaseOrder.findUnique({
+      where: { id },
+      include: ORDER_LINES_INCLUDE,
+    });
+    return row === null ? null : PurchaseOrder.rehydrate(toSnapshot(row));
+  }
+
+  async save(order: PurchaseOrder): Promise<void> {
+    try {
+      await this.write(order);
+    } catch (error: unknown) {
+      throw violatedConstraint(error)?.includes("order_id_position") === true
+        ? new PurchaseOrderChangedError()
+        : error;
+    }
+  }
+
+  private async write(order: PurchaseOrder): Promise<void> {
+    const { lines, estimatedArrivalOn, ...columns } = order.toPersistence();
+    const row = { ...columns, estimatedArrivalOn: dateColumnOf(estimatedArrivalOn) };
+    await this.prisma.folieShopPurchaseOrder.upsert({
+      where: { id: row.id },
+      create: row,
+      update: {
+        supplierReference: row.supplierReference,
+        destinationLocationId: row.destinationLocationId,
+        estimatedArrivalOn: row.estimatedArrivalOn,
+        status: row.status,
+        placedAt: row.placedAt,
+      },
+    });
+    if (order.status === "draft") {
+      await this.reconcileLines(order.id, lines);
+    }
+  }
+
+  private async reconcileLines(
+    orderId: string,
+    lines: readonly PurchaseOrderLine[],
+  ): Promise<void> {
+    const kept = lines.map((line) => line.id);
+    await this.prisma.folieShopPurchaseOrderItem.deleteMany({
+      where: { line: { orderId }, lineId: { notIn: kept } },
+    });
+    await this.prisma.folieShopPurchaseOrderLine.deleteMany({
+      where: { orderId, id: { notIn: kept } },
+    });
+    const existing = await this.prisma.folieShopPurchaseOrderLine.findMany({
+      where: { orderId },
+      select: { id: true, unitPriceMinor: true },
+    });
+    const prices = new Map(existing.map((line) => [line.id, line.unitPriceMinor]));
+    for (const line of lines) {
+      await this.writeLine(orderId, line, prices);
+    }
+  }
+
+  private async writeLine(
+    orderId: string,
+    line: PurchaseOrderLine,
+    prices: ReadonlyMap<string, number | null>,
+  ): Promise<void> {
+    if (!prices.has(line.id)) {
+      const { items, ...columns } = line;
+      await this.prisma.folieShopPurchaseOrderLine.create({ data: { ...columns, orderId } });
+      await this.prisma.folieShopPurchaseOrderItem.createMany({
+        data: items.map((item) => ({
+          id: item.id,
+          lineId: line.id,
+          itemRef: item.sku,
+          pieces: item.pieces,
+        })),
+      });
+      return;
+    }
+    if (prices.get(line.id) !== line.unitPriceMinor) {
+      await this.prisma.folieShopPurchaseOrderLine.update({
+        where: { id: line.id },
+        data: { unitPriceMinor: line.unitPriceMinor },
+      });
+    }
+  }
+}

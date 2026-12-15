@@ -707,3 +707,159 @@ model FolieShopStockReservation {
   @@map("stock_reservation")
   @@schema("folie_shop")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les achats — fournisseurs, cartons fournisseur, commandes fournisseur (lot S3
+// de documentation/folie-shop/plan-stock.md, § 4.1–4.3, § 4.6).
+// Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// En service ou archivé ; un fournisseur et un carton ne se suppriment pas.
+enum FolieShopPurchasingStatus {
+  active
+  archived
+
+  @@map("purchasing_status")
+  @@schema("folie_shop")
+}
+
+/// L'état d'une commande fournisseur (§ 4.3) : une valeur écrite, elle garde son nom.
+enum FolieShopPurchaseOrderStatus {
+  draft
+  placed
+  cancelled
+  closed
+
+  @@map("purchase_order_status")
+  @@schema("folie_shop")
+}
+
+/// Un **fournisseur** (§ 4.1) : son pays (ISO 3166-1 alpha-2), sa devise de
+/// facturation (ISO 4217) et ses délais habituels en jours. Le nom est unique
+/// parmi les fournisseurs en service (`supplier_active_name`, unicité
+/// partielle posée par la migration).
+model FolieShopSupplier {
+  id                    String                    @id
+  name                  String
+  countryCode           String                    @map("country_code")
+  /// Le contact en texte libre ; `null` : aucun.
+  contact               String?
+  currencyCode          String                    @map("currency_code")
+  manufacturingLeadDays Int                       @map("manufacturing_lead_days")
+  transitLeadDays       Int                       @map("transit_lead_days")
+  status                FolieShopPurchasingStatus @default(active)
+  packs                 FolieShopSupplierPack[]
+  orders                FolieShopPurchaseOrder[]
+
+  @@map("supplier")
+  @@schema("folie_shop")
+}
+
+/// Un **carton fournisseur** (§ 4.2) : uni (un SKU) ou assortiment. Son
+/// contenu ne change jamais (un déclencheur refuse la réécriture des lignes) :
+/// un autre contenu est un autre carton.
+model FolieShopSupplierPack {
+  id         String                      @id
+  supplierId String                      @map("supplier_id")
+  supplier   FolieShopSupplier           @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// La référence du carton chez le fournisseur.
+  reference  String
+  /// Le code-barres du carton ; `null` : aucun.
+  barcode    String?
+  status     FolieShopPurchasingStatus   @default(active)
+  lines      FolieShopSupplierPackLine[]
+  orderLines FolieShopPurchaseOrderLine[]
+
+  @@index([supplierId, status])
+  @@map("supplier_pack")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de contenu d'un carton : un SKU (`item_ref`) et ses pièces. La
+/// clé primaire tient qu'un SKU n'y figure qu'une fois.
+model FolieShopSupplierPackLine {
+  packId  String                @map("pack_id")
+  pack    FolieShopSupplierPack @relation(fields: [packId], references: [id], onDelete: Restrict)
+  itemRef String                @map("item_ref")
+  pieces  Int
+
+  @@id([packId, itemRef])
+  @@map("supplier_pack_line")
+  @@schema("folie_shop")
+}
+
+/// Le dernier numéro de commande fournisseur attribué, par année de Paris.
+model FolieShopPurchaseOrderCounter {
+  year Int @id
+  last Int
+
+  @@map("purchase_order_counter")
+  @@schema("folie_shop")
+}
+
+/// Une **commande fournisseur** (§ 4.3) : la devise copiée du fournisseur au
+/// brouillon, l'entrepôt de destination (un emplacement du stock, par
+/// identifiant opaque : aucune clé étrangère ne traverse les sous-contextes),
+/// la date d'arrivée estimée.
+model FolieShopPurchaseOrder {
+  id                    String                       @id
+  /// La nôtre, `PO-<année>-<numéro>` ; jamais réécrite.
+  reference             String                       @unique
+  supplierId            String                       @map("supplier_id")
+  supplier              FolieShopSupplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// Celle du fournisseur ; `null` : pas encore donnée.
+  supplierReference     String?                      @map("supplier_reference")
+  currencyCode          String                       @map("currency_code")
+  destinationLocationId String                       @map("destination_location_id")
+  estimatedArrivalOn    DateTime                     @map("estimated_arrival_on") @db.Date
+  status                FolieShopPurchaseOrderStatus @default(draft)
+  /// L'instant du `Clock` du brouillon.
+  draftedAt             DateTime                     @map("drafted_at") @db.Timestamptz(3)
+  /// L'instant du `Clock` du passage ; `null` tant qu'elle est en brouillon,
+  /// ou abandonnée en brouillon (`purchase_order_placed_at_by_status`).
+  placedAt              DateTime?                    @map("placed_at") @db.Timestamptz(3)
+  lines                 FolieShopPurchaseOrderLine[]
+
+  @@index([supplierId, status])
+  @@index([status])
+  @@map("purchase_order")
+  @@schema("folie_shop")
+}
+
+/// Une **ligne** de commande telle qu'on l'a commandée : en pièces d'un SKU,
+/// ou en cartons (`pack_id` et `pack_count` ensemble). Le prix unitaire est
+/// par pièce, dans la devise de la commande, en unité mineure de son exposant
+/// ISO 4217 ; `null` : pas encore saisi. Les lignes ne bougent qu'en brouillon
+/// (un déclencheur le tient).
+model FolieShopPurchaseOrderLine {
+  id             String                       @id
+  orderId        String                       @map("order_id")
+  order          FolieShopPurchaseOrder       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// L'ordre d'ajout, à partir de 1.
+  position       Int
+  packId         String?                      @map("pack_id")
+  pack           FolieShopSupplierPack?       @relation(fields: [packId], references: [id], onDelete: Restrict)
+  packCount      Int?                         @map("pack_count")
+  unitPriceMinor Int?                         @map("unit_price_minor")
+  items          FolieShopPurchaseOrderItem[]
+
+  @@unique([orderId, position])
+  @@index([packId])
+  @@map("purchase_order_line")
+  @@schema("folie_shop")
+}
+
+/// La ligne **développée en pièces par SKU** : c'est en pièces que tout le
+/// reste compte (conteneurs, réception, à venir).
+model FolieShopPurchaseOrderItem {
+  id      String                     @id
+  lineId  String                     @map("line_id")
+  line    FolieShopPurchaseOrderLine @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  itemRef String                     @map("item_ref")
+  pieces  Int
+
+  @@unique([lineId, itemRef])
+  @@index([itemRef])
+  @@map("purchase_order_item")
+  @@schema("folie_shop")
+}
