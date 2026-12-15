@@ -7,7 +7,7 @@ import type { SaidGesture } from "./delivered-review-gestures.js";
 
 /**
  * **Ce que des compléments « geste commercial » rendent au bon de leur
- * origine** (`plan-geste-sur-le-bon.md`, § 4.2) — pur. Leurs articles
+ * origine** (`le-geste-commercial.md`, § 4.2) — pur. Leurs articles
  * redeviennent livrés, leurs gestes gardent leur forme et leur valeur, et se
  * réappliquent au prix de la commande.
  */

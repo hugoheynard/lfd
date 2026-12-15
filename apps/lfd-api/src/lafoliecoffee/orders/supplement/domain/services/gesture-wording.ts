@@ -5,7 +5,7 @@ import { MINUS, unitPrice } from "../../../domain/services/order-sheet-pdf-forma
 /**
  * **Les mots d'un geste commercial sur le papier du client** — pur, partagés
  * par le bon du complément `gesture`, la facture du mois et son Factur-X
- * (`documentation/comptabilite/facturation/plan-geste-commercial.md`, § 5).
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`).
  *
  * Le papier dit ce que le client a obtenu — offert, un pourcentage, un prix
  * consenti — et JAMAIS pourquoi : le motif (`reasonCode`) est un mot de

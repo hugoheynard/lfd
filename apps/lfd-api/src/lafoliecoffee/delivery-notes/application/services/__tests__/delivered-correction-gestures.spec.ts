@@ -11,7 +11,7 @@ import { AUTHOR, RULES, remittedOrder } from "../../__tests__/delivered-correcti
 import { deliveredReviewScene } from "../../__tests__/delivered-review-doubles.js";
 
 /**
- * Le livré corrigé et les gestes commerciaux (`plan-geste-sur-le-bon.md`,
+ * Le livré corrigé et les gestes commerciaux (`le-geste-commercial.md`,
  * §§ 2.4 et 4) : une correction garde les gestes du bon, et ne reprend pas les
  * articles qu'un complément « geste » facture déjà. Scène : 10 croissants à
  * 1,00 € HT remis ; les instants ne se comparent qu'entre eux.

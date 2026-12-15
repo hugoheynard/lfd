@@ -21,7 +21,7 @@ export interface DeliveryNoteLineOption {
 
 /**
  * **Le geste commercial qui fait le prix d'une ligne de bon**
- * (`plan-geste-sur-le-bon.md`, § 2.1) : la forme de
+ * (`le-geste-commercial.md`, § 2.1) : la forme de
  * `order_lines.pricing_gesture`, pour que la facture et le papier lisent la
  * ligne sans ouvrir la correction, qui reste la vérité.
  */

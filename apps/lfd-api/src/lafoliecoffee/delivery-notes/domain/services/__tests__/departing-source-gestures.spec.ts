@@ -11,7 +11,7 @@ import { departingSourceOf } from "../departing-source.js";
 import { departingGesture, halfPriceGesture } from "./departing-gesture.fixture.js";
 
 /**
- * Le bon découpé par ses gestes commerciaux (`plan-geste-sur-le-bon.md`,
+ * Le bon découpé par ses gestes commerciaux (`le-geste-commercial.md`,
  * § 2.3) : 50 pains à 0,952 € HT, 10 offerts, 10 à −50 %.
  */
 

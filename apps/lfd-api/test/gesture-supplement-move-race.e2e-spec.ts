@@ -1,6 +1,6 @@
 /**
  * E2E : **la reprise d'un geste contre la facture du mois**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, § 4.2) —
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, § 4.2) —
  * une facture PRÉPARÉE avant la reprise et verrouillée après ne porte pas le
  * complément.
  *

@@ -13,7 +13,7 @@ import { ORDER } from "./delivered-review.fixture.js";
 import { departingGesture, halfPriceGesture } from "./departing-gesture.fixture.js";
 
 /**
- * Les gestes commerciaux d'une revue, en pur (`plan-geste-sur-le-bon.md`,
+ * Les gestes commerciaux d'une revue, en pur (`le-geste-commercial.md`,
  * §§ 2.2, 2.4 et 4.2) : le prix figé de la commande pour base, sa limite figée
  * pour limite, et « touché » jugé contre l'état vivant.
  */

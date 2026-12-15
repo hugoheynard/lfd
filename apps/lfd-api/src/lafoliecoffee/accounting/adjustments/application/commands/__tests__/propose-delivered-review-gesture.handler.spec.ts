@@ -17,7 +17,7 @@ import { ProposeDeliveredReviewHandler } from "../propose-delivered-review.handl
 
 /**
  * Les gestes commerciaux d'une revue, de la route à la proposition rangée
- * (`plan-geste-sur-le-bon.md`, §§ 2.4 et 5) : « vide » ne devient jamais
+ * (`le-geste-commercial.md`, §§ 2.4 et 5) : « vide » ne devient jamais
  * « absent », et le droit se juge sur l'écart avec l'état vivant.
  */
 

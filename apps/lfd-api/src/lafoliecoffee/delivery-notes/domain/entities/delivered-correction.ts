@@ -48,7 +48,7 @@ export type DeliveredCorrectionRecord = Omit<
  * Les quantités ont été jugées contre la commande avant d'arriver ici
  * (`deliveredQuantitiesOf`).
  *
- * Les gestes commerciaux vivent ici (`plan-geste-sur-le-bon.md`, § 2.1), et le
+ * Les gestes commerciaux vivent ici (`le-geste-commercial.md`, § 2.1), et le
  * bon en est l'image : par article, ils ne dépassent jamais le livré, au plus
  * cinq, jamais deux fois le même (`ensureGesturesHold`). Une correction qui ne
  * les dit pas les GARDE : corriger une quantité n'efface pas ce qu'on a

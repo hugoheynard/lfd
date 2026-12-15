@@ -327,7 +327,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **Faire un geste commercial** dans « Revoir le bon remis » : offrir des
    * articles remis, ou les réduire d'un pourcentage ou à un prix
-   * (`plan-geste-commercial.md`, § 6). Demandé en plus de
+   * (`le-geste-commercial.md`). Demandé en plus de
    * `b2b_accounting_adjustments` ; la revue suit la validation à quatre yeux
    * comme les autres rattrapages. Ajoutée sans être accordée ; la graine ne la
    * donne qu'à l'administrateur.

@@ -915,7 +915,7 @@ model OrderLine {
   /// **Le geste commercial ponctuel** posé à la revue du bon remis, figé avec
   /// le prix : `{ mode, value, chainUnitMillicents, reasonCode }` —
   /// `chainUnitMillicents` est le prix de la chaîne AVANT le geste, celui que
-  /// la facture compare à la promotion (`plan-geste-commercial.md`, § 2.1).
+  /// la facture compare à la promotion (`le-geste-commercial.md`).
   /// `NULL` = aucun geste, vrai pour toute ligne écrite avant lui.
   pricingGesture Json? @map("pricing_gesture")
 

@@ -10,7 +10,7 @@ import { NoteLineGestureUnreadableError } from "../invoice-note-line-gesture.js"
 
 /**
  * **La facture d'un bon qui porte ses gestes commerciaux**
- * (`plan-geste-sur-le-bon.md`, § 3) : 50 croissants « Printemps » (0,93 €
+ * (`le-geste-commercial.md`, § 3) : 50 croissants « Printemps » (0,93 €
  * − 12 %), dont 10 offerts et 10 à −50 %. Les dates ne sont comparées à aucune
  * horloge.
  */

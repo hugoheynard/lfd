@@ -3,7 +3,7 @@ export type DepartingGestureMode = "offered" | "percent" | "unit_price";
 
 /**
  * **Un geste commercial posé sur une partie de ce qui est parti**
- * (`plan-geste-sur-le-bon.md`, § 2.1) : N articles d'une ligne, au prix du
+ * (`le-geste-commercial.md`, § 2.1) : N articles d'une ligne, au prix du
  * geste. Il change un prix, jamais une quantité — ses articles comptent dans
  * le livré. Les deux prix sont FIGÉS quand il est posé : recomposer le bon ne
  * retarife jamais.

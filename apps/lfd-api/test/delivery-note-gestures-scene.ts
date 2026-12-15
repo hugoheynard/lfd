@@ -1,6 +1,6 @@
 /**
  * La scène des e2e du **geste commercial porté par le bon**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`) : les
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`) : les
  * gestes semés sur un bon remis par l'agrégat et ses écritures, et la facture
  * du mois émise par la lecture et le calcul mêmes de la facture.
  *

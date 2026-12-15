@@ -11,7 +11,7 @@ export interface GesturesChangedFact {
 }
 
 /**
- * **« Les gestes commerciaux du bon ont changé »** (`plan-geste-sur-le-bon.md`,
+ * **« Les gestes commerciaux du bon ont changé »** (`le-geste-commercial.md`,
  * § 5) — posés, modifiés ou retirés, écrit au journal dans l'unité de la revue,
  * à côté de `order.delivered_corrected` qui dit le livré et les montants. Une
  * revue qui garde les gestes en place ne l'émet pas.

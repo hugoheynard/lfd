@@ -10,7 +10,7 @@ import { renderedJson, renderedOf } from "../delivery-note-version.json.js";
 
 /**
  * **Une version figée du bon d'un complément de geste commercial**
- * (`plan-geste-commercial.md`, § 5) : la tête « Geste commercial sur la
+ * (`le-geste-commercial.md`) : la tête « Geste commercial sur la
  * commande … » et les mentions sous la ligne se rangent, puis se relisent à
  * l'identique. Sans elles, une version se relit comme avant.
  */

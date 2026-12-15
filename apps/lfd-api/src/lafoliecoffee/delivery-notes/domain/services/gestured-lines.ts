@@ -18,7 +18,7 @@ interface LineSegment {
 
 /**
  * **Les lignes du bon, découpées par leurs gestes commerciaux**
- * (`plan-geste-sur-le-bon.md`, § 2.3) — pur. `quantities` dit ce qui part de
+ * (`le-geste-commercial.md`, § 2.3) — pur. `quantities` dit ce qui part de
  * chaque ligne de commande. Chaque ligne rend d'abord ses articles au prix de
  * la commande — omise s'il n'en reste aucun et qu'un geste existe —, puis une
  * ligne par geste, dans l'ordre des rangs, à son prix figé. Une ligne sans

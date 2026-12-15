@@ -51,7 +51,7 @@ export interface FrozenInvoiceLine {
   readonly priceDiscount?: InvoicePriceDiscount;
   /**
    * Le geste commercial que la ligne porte elle-même, sur le bon de cette
-   * commande (`plan-geste-sur-le-bon.md`, § 3) : la facture le dit sous elle
+   * commande (`le-geste-commercial.md`, § 3) : la facture le dit sous elle
    * et ne la fond pas dans les articles au prix normal. Absent : aucun.
    */
   readonly gestureOn?: { readonly originReference: string };

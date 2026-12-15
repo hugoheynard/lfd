@@ -1,6 +1,6 @@
 import { gesturePriceDiscountOf } from "../invoice-gesture-discount.js";
 
-/** La remise de ligne d'un article à geste commercial (`plan-geste-commercial.md`, § 5). */
+/** La remise de ligne d'un article à geste commercial (`le-geste-commercial.md`). */
 
 const HALF = {
   mode: "percent" as const,

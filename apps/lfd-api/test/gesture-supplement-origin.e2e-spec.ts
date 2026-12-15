@@ -1,6 +1,6 @@
 /**
  * E2E des **gestes commerciaux déjà écrits sur un complément**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, § 4) :
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, § 4) :
  * ORD-788 sur ORD-548, tant qu'ils ne sont pas ramenés sur le bon
  * (`gesture-supplement-move.e2e-spec.ts`) ; ce spec tient ce qu'ils ne doivent plus
  * faire croire.

@@ -138,7 +138,7 @@ export class DeliveredReviewUnpricedLineError extends TechnicalError {
 
 /**
  * **Un geste commercial sur une commande offerte ou interne**
- * (`plan-geste-commercial.md`, § 3) : rien n'y est facturé, il n'y a rien à
+ * (`le-geste-commercial.md`) : rien n'y est facturé, il n'y a rien à
  * réduire.
  */
 export class GestureOnOfferedOrderError extends BusinessError {

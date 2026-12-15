@@ -7,8 +7,7 @@ import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import { GESTURE_SUPPLEMENT, gestureInvoice, gestureOrders } from "./facturx-gesture-sample.js";
 
 /**
- * **La facture d'un complément de geste commercial** (`plan-geste-commercial.md`,
- * § 5) : ses lignes ne se regroupent avec aucune autre, la promotion ne
+ * **La facture d'un complément de geste commercial** (`le-geste-commercial.md`) : ses lignes ne se regroupent avec aucune autre, la promotion ne
  * disparaît pas d'une ligne à geste, et le Factur-X garde un seul rabais
  * unitaire (BT-147) égal à l'écart total. Le Schematron EN 16931 passe sur la
  * même pièce (`facturx-schematron.spec.ts`, « geste-commercial »).

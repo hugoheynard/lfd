@@ -24,7 +24,7 @@ type Origin = Pick<DeliveryNoteSource, "orderId" | "orderNumber">;
 
 /**
  * **Quels compléments « geste commercial » se ramènent sur le bon de leur
- * origine** (`plan-geste-sur-le-bon.md`, § 4.2) — une règle, trois lecteurs :
+ * origine** (`le-geste-commercial.md`, § 4.2) — une règle, trois lecteurs :
  * l'état qui ouvre la revue, son aperçu, et le geste sous le verrou des lignes
  * `orders`. Ce qui concerne l'origine elle-même (son engagement, son devis, sa
  * base figée) est jugé par le juge du livré corrigé.

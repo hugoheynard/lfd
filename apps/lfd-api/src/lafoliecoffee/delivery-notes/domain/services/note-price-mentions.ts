@@ -10,7 +10,7 @@ import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.
 
 /**
  * **Ce que le BL dit du prix sous une ligne à geste commercial**
- * (`documentation/comptabilite/facturation/plan-geste-commercial.md`, § 5) —
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`) —
  * pur. Le bon du complément `gesture` dit, sous chaque ligne, la promotion
  * s'il y en a une (avec sa part), puis le geste ; le motif interne ne
  * s'imprime jamais.
@@ -78,7 +78,7 @@ function gestureLineMentions(
 
 /**
  * **Les mentions des gestes que le bon porte lui-même**
- * (`plan-geste-sur-le-bon.md`, § 3), ligne à ligne, dans l'ordre du bon ; `[]`
+ * (`le-geste-commercial.md`, § 3), ligne à ligne, dans l'ordre du bon ; `[]`
  * pour une ligne sans geste. La promotion se lit sur la ligne de commande au
  * prix d'avant le geste, que la ligne du bon fige.
  */

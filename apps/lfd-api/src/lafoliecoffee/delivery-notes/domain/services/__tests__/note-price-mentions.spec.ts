@@ -15,7 +15,7 @@ import {
 } from "../note-price-mentions.js";
 import { handedOverNote, HEAD, PRO_BILLING } from "./delivery-note-sheet.fixture.js";
 
-/** Le BL dit le geste commercial sous la ligne (`plan-geste-commercial.md`, § 5). */
+/** Le BL dit le geste commercial sous la ligne (`le-geste-commercial.md`). */
 
 const PROMOTION: PriceStepView = {
   stage: "promotion",
@@ -134,7 +134,7 @@ describe("withPriceMentions", () => {
   });
 });
 
-/** Les gestes que le bon porte lui-même (`plan-geste-sur-le-bon.md`, § 3). */
+/** Les gestes que le bon porte lui-même (`le-geste-commercial.md`, § 3). */
 describe("gestureMentionsOf — une mention par part de la ligne", () => {
   const OFFERED = {
     mode: "offered" as const,

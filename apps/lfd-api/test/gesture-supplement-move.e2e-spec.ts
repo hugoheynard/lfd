@@ -1,6 +1,6 @@
 /**
  * E2E : **ramener un complément « geste commercial » sur le bon de son origine**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, § 4.2) —
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, § 4.2) —
  * ORD-788 et ORD-790 sur ORD-548.
  *
  * Ce que seul le vrai SQL prouve :

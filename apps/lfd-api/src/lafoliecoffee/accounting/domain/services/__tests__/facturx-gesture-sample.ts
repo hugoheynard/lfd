@@ -11,7 +11,7 @@ import { frozenBon } from "./per-order-cycle-fixtures.js";
 
 /**
  * **Une facture du mois qui porte un geste commercial**
- * (`plan-geste-commercial.md`, § 5) : 34 croissants « Printemps » (0,93 €
+ * (`le-geste-commercial.md`) : 34 croissants « Printemps » (0,93 €
  * − 12 %) sur le bon d'origine, puis un complément `gesture` qui en refacture
  * 6 à −50 % et offre 2 pains. BT-148 reste le prix d'avant la promotion,
  * BT-147 l'écart total, BT-146 le net ; un net à zéro pour l'offert. Les

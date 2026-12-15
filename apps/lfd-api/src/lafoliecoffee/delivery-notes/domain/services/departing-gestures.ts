@@ -47,7 +47,7 @@ export function gesturedBySku(
 }
 
 /**
- * **L'invariant des gestes d'un bon** (`plan-geste-sur-le-bon.md`, § 2.1) —
+ * **L'invariant des gestes d'un bon** (`le-geste-commercial.md`, § 2.1) —
  * pur, une seule définition pour l'agrégat et pour l'aperçu : par article, la
  * somme des gestes ne dépasse pas le livré ; au plus
  * {@link MAX_GESTURES_PER_ARTICLE} ; jamais deux fois le même (forme, valeur,

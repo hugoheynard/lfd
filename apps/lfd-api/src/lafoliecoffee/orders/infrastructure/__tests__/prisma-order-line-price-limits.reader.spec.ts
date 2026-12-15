@@ -1,6 +1,6 @@
 import { priceLimitOf } from "../prisma-order-line-price-limits.reader.js";
 
-/** « Inconnue » n'est pas « aucune » (`plan-geste-sur-le-bon.md`, § 2.2). */
+/** « Inconnue » n'est pas « aucune » (`le-geste-commercial.md`, § 2.2). */
 describe("priceLimitOf — la limite figée d'une ligne", () => {
   const FLOOR = {
     tier: "hard",

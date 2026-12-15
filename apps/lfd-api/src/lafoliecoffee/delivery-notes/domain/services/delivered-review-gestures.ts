@@ -22,7 +22,7 @@ import { gesturedBySku, wordingOf } from "./departing-gestures.js";
 
 /**
  * **Les gestes commerciaux d'une revue du bon remis, en pur**
- * (`plan-geste-sur-le-bon.md`, §§ 2.2 à 2.4). Un geste change le prix de N
+ * (`le-geste-commercial.md`, §§ 2.2 à 2.4). Un geste change le prix de N
  * articles partis, jamais leur quantité. La base est le prix de la ligne de
  * commande, la limite celle que la vente y a figée : rien n'est retarifé.
  */

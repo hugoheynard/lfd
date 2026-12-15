@@ -8,7 +8,7 @@ import { wordingOf } from "./departing-gestures.js";
 
 /**
  * **Ce qu'un complément « geste commercial » porte déjà ne revient pas sur le
- * bon d'origine** (`plan-geste-sur-le-bon.md`, § 4) — pur. Ces articles ont
+ * bon d'origine** (`le-geste-commercial.md`, § 4) — pur. Ces articles ont
  * quitté le bon pour leur complément : le bon les dit partis à zéro, et y
  * remettre la quantité commandée les facturerait deux fois.
  */

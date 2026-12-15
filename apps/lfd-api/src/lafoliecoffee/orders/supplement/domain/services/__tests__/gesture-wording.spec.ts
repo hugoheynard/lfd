@@ -4,7 +4,7 @@ import {
   promotionBeforeGestureMention,
 } from "../gesture-wording.js";
 
-/** Les mots du geste commercial sur le papier (`plan-geste-commercial.md`, § 5). */
+/** Les mots du geste commercial sur le papier (`le-geste-commercial.md`). */
 
 const CHAIN = 93_000;
 

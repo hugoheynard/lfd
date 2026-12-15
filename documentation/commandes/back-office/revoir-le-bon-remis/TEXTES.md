@@ -53,7 +53,7 @@ Entre accolades : valeurs dynamiques. Pluriels à gérer (1 croissant / 2 croiss
 ## Gestes commerciaux d'une ligne
 
 La maquette ne les dessine pas ; la règle est dans
-[`plan-geste-sur-le-bon.md`](../../../comptabilite/facturation/plan-geste-sur-le-bon.md).
+[`le-geste-commercial.md`](../../../comptabilite/facturation/le-geste-commercial.md).
 
 - aria-label icône : Geste commercial
 - {n} partis : {n} au prix normal, {n} offerts, {n} à −{p} %

@@ -14,7 +14,7 @@ import type { ReviewRowInput } from './delivered-review-input';
 
 /**
  * **Les gestes commerciaux de « Revoir le bon remis »**, côté saisie
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, §§ 2.4
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, §§ 2.4
  * et 4.2). Un geste vit sur le bon : l'envoi dit l'état voulu EN ENTIER, ou se
  * tait quand rien n'a bougé — `[]` retire tout, absent garde tout. Ce fichier
  * tient cette différence ; il ne calcule ni prix ni montant.

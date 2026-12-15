@@ -93,7 +93,7 @@ remplacement, et pourquoi le client a deux articles pour un.
 
 > ⏸️ **Sorti de ce chantier** (décidé par Hugo le 2026-12-14) : il demande une
 > conception du moteur de prix à lui seul —
-> [`todo-geste-commercial.md`](todo-geste-commercial.md). Ce qui suit reste la
+> [`le-geste-commercial.md`](le-geste-commercial.md). Ce qui suit reste la
 > demande, pas une conception arrêtée. Le remplaçant **offert** attend avec lui.
 
 **Corriger le livré**, c'est dire « il n'est pas parti » : la quantité baisse.
@@ -416,7 +416,7 @@ du geste composé.
   `ceiling` d'un remplacement repris au prix d'origine de la même revue).
   `as_ordered` se refuse avec sa phrase (aucune base n'est perdue) ; `offered`
   aussi, tant que le geste commercial n'existe pas
-  ([`todo-geste-commercial.md`](todo-geste-commercial.md)).
+  ([`le-geste-commercial.md`](le-geste-commercial.md)).
 - « Laissé » se lit dans la proposition, le résumé « À valider » et le fait
   au journal (`keptOriginals`). Il ne s'imprime **pas** sur le papier du
   complément : le lien d'un laissé est de sorte `supplement`, sans paires, et

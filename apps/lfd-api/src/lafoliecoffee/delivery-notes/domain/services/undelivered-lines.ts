@@ -35,7 +35,7 @@ export interface UndeliveredLine {
   readonly replacedBy?: readonly ReplacementMention[];
   /**
    * Ces articles sont bien partis, sous un geste commercial : ils sont sur le
-   * bon de cette commande-là, un complément (`plan-geste-sur-le-bon.md`, § 4).
+   * bon de cette commande-là, un complément (`le-geste-commercial.md`, § 4).
    * Absent : ils ne sont pas livrés.
    */
   readonly gestureOrderNumber?: string;

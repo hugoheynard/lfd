@@ -328,8 +328,8 @@ seul panneau, à la place des trois fenêtres d'avant (décidé par Hugo le
   par le retrait d'une proposition) ouvre le panneau pré-rempli ; la revue ne
   clôt que les brouillons qu'elle a repris. Un brouillon ancien s'ouvre
   encore dans son ancienne fenêtre par « Reprendre : … ».
-- Le geste commercial n'existe pas encore
-  ([`todo-geste-commercial.md`](todo-geste-commercial.md)).
+- **Le geste commercial** se pose sous chaque ligne, jusqu'à cinq par article
+  ([`le-geste-commercial.md`](le-geste-commercial.md)).
 
 #### Le menu « Rattrapage » de la fiche d'une commande
 

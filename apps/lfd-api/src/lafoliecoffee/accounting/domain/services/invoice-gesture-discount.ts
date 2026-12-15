@@ -8,7 +8,7 @@ import {
 
 /**
  * **La remise de ligne d'un article à geste commercial**
- * (`documentation/comptabilite/facturation/plan-geste-commercial.md`, § 5) —
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`) —
  * pur.
  *
  * Le Factur-X n'a qu'un rabais unitaire par ligne (BT-147) : le brut

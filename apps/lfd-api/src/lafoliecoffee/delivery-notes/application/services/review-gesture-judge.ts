@@ -32,7 +32,7 @@ export interface ReviewGestures {
 }
 
 /**
- * **Le juge des gestes commerciaux d'une revue** (`plan-geste-sur-le-bon.md`,
+ * **Le juge des gestes commerciaux d'une revue** (`le-geste-commercial.md`,
  * §§ 2.2, 2.4 et 4.2), en deux temps que le juge de la revue sépare : l'état
  * voulu contre l'état vivant, puis — le livré final connu — leurs prix.
  *

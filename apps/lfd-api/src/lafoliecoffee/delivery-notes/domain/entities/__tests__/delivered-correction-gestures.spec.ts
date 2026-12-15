@@ -8,7 +8,7 @@ import { DeliveredCorrection } from "../delivered-correction.js";
 
 /**
  * Les gestes commerciaux d'une correction du livré
- * (`plan-geste-sur-le-bon.md`, § 2.1) : l'agrégat porte l'invariant, et une
+ * (`le-geste-commercial.md`, § 2.1) : l'agrégat porte l'invariant, et une
  * correction qui ne les dit pas les garde. Instants comparés entre eux.
  */
 

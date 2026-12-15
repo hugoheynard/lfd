@@ -20,7 +20,7 @@
  * à ce prix, et non au net, que se compare la dernière étape. La remise rendue
  * garde son brut d'avant la promotion ; l'écart brut − net couvre alors la
  * promotion ET le geste, que l'appelant nomme
- * (`documentation/comptabilite/facturation/plan-geste-commercial.md`, § 5).
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`).
  */
 
 /** Une étape de prix telle que la trace la fige — sans ses champs d'écran. */

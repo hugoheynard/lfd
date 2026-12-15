@@ -15,7 +15,7 @@ import { MovedGestureOrderCancelling } from "../moved-gesture-order-cancelling.j
 
 /**
  * **Un complément « geste » ramené sur le bon de son origine**
- * (`plan-geste-sur-le-bon.md`, § 4.2) : annulé en doublon, son encaissement
+ * (`le-geste-commercial.md`, § 4.2) : annulé en doublon, son encaissement
  * fermé, UN seul fait — jamais `order.cancelled`.
  */
 

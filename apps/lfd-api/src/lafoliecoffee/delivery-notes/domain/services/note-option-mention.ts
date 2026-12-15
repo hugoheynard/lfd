@@ -24,7 +24,7 @@ export function noteOptionMentionOf(line: CarrierNoteLine): string {
 /**
  * Tout ce qui s'imprime sous le nom d'une ligne : ses options, puis ce que le
  * papier dit de son prix (une ligne à geste commercial,
- * `plan-geste-commercial.md`, § 5). `""` : rien.
+ * `le-geste-commercial.md`). `""` : rien.
  */
 export function noteLineMentionOf(line: CarrierNoteLine | ClientNoteLine): string {
   const priceMentions = "priceMentions" in line ? (line.priceMentions ?? []) : [];

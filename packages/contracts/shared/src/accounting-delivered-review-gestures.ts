@@ -4,7 +4,7 @@ import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
 
 /**
  * **Le geste commercial sur une ligne remise**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`) : dans
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`) : dans
  * « Revoir le bon remis », N articles d'une ligne partie sont offerts, ou
  * réduits d'un pourcentage, ou à un prix par article. Le geste vit SUR le bon :
  * les articles restent livrés, seul leur prix change, jamais sous la limite de

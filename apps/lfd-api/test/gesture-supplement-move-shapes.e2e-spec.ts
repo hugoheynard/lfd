@@ -1,7 +1,7 @@
 /**
  * E2E : les **quatre formes de compléments « geste commercial » à ramener en
  * production** (inventaire du 2026-12-15), au centime
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, § 4.2).
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, § 4.2).
  *
  * Chacune est passée en livraison offerte, sous une mercuriale à −20 %, avec un
  * motif de revue qui n'est pas celui du geste. Ce que la facture du mois compte

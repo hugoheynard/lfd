@@ -933,8 +933,7 @@ export const rejectedRulesSchema = z.array(
 );
 
 /**
- * **Le geste commercial ponctuel figé sur une ligne** (`plan-geste-commercial.md`,
- * § 2.1) — `value` : les points de base d'un `percent`, les millicentimes d'un
+ * **Le geste commercial ponctuel figé sur une ligne** (`le-geste-commercial.md`) — `value` : les points de base d'un `percent`, les millicentimes d'un
  * `unit_price`, absent d'un `offered`. `chainUnitMillicents` est le prix de la
  * chaîne AVANT le geste : la facture le compare à la promotion.
  */

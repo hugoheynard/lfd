@@ -1,6 +1,6 @@
 /**
  * E2E du **geste commercial porté par le bon remis**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, §§ 2.3,
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, §§ 2.3,
  * 3 et 6).
  *
  * Ce que seul le vrai SQL prouve :

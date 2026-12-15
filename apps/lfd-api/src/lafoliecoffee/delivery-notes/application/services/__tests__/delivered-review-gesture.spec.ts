@@ -15,7 +15,7 @@ import { movableOrder } from "../../__tests__/review-gesture-doubles.js";
 
 /**
  * **Le geste commercial porté par le bon, dans « Revoir le bon remis »**
- * (`plan-geste-sur-le-bon.md`, §§ 2.4, 2.5 et 4.2). Scène : 10 croissants remis
+ * (`le-geste-commercial.md`, §§ 2.4, 2.5 et 4.2). Scène : 10 croissants remis
  * à 1,00 € HT, 5,5 %, et 8,00 € de port. Aucun complément ne naît d'un geste.
  */
 

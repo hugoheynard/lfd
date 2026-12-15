@@ -27,7 +27,7 @@ export class NoteLineGestureUnreadableError extends TechnicalError {
 
 /**
  * Le geste commercial d'une ligne de bon (`delivery_note_line.gesture`,
- * `plan-geste-sur-le-bon.md`, § 3) ; `null` sans geste.
+ * `le-geste-commercial.md`, § 3) ; `null` sans geste.
  *
  * @throws {NoteLineGestureUnreadableError}
  */

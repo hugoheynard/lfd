@@ -133,7 +133,7 @@ enum StaffResource {
   /// l'écran.
   b2b_accounting_adjustments_self_approval
   /// FAIRE UN GESTE COMMERCIAL dans « Revoir le bon remis » — offrir ou
-  /// réduire des articles remis (`plan-geste-commercial.md`, § 6) ; demandé en
+  /// réduire des articles remis (`le-geste-commercial.md`) ; demandé en
   /// plus de `b2b_accounting_adjustments`. Accordée à l'écran.
   b2b_accounting_adjustments_gesture
   /// Bloquer / débloquer le prélèvement d'une société (2026-09-25,

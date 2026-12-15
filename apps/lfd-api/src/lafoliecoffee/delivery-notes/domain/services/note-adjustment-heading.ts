@@ -29,7 +29,7 @@ export interface NoteAdjustmentHeading {
     readonly receivedOn: string | null;
     /**
      * Ce complément est celui d'un geste commercial : la tête le dit
-     * (`plan-geste-commercial.md`, § 5). Absent pour toute autre sorte, et
+     * (`le-geste-commercial.md`). Absent pour toute autre sorte, et
      * sur toute version figée avant : elle se relit au bit près.
      */
     readonly gesture?: "gesture";

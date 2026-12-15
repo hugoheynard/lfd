@@ -87,7 +87,7 @@ export function supplementOriginOf(
 /**
  * L'origine d'un complément de geste commercial ; `null` pour une commande qui
  * n'en est pas un. Ses lignes ne se regroupent avec aucune autre
- * (`plan-geste-commercial.md`, § 5).
+ * (`le-geste-commercial.md`).
  */
 export function supplementGestureOriginOf(
   row: SupplementOfRow | null,

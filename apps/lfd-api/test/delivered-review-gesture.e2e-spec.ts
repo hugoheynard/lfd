@@ -1,6 +1,6 @@
 /**
  * E2E du **geste commercial porté par le bon, dans « Revoir le bon remis »**
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, §§ 2.2 à
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, §§ 2.2 à
  * 2.5 et 5).
  *
  * Ce que seul le vrai serveur prouve, de la route de la revue à la facture du

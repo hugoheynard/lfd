@@ -177,7 +177,7 @@ model DeliveryNoteCorrection {
   /// `[{ sku, quantity }]`, au format de la décision de départ : chaque
   /// article de la commande, une fois. Des grammes pour un article au poids.
   departing         Json
-  /// Les gestes commerciaux du bon corrigé (`plan-geste-sur-le-bon.md`, § 2.1) :
+  /// Les gestes commerciaux du bon corrigé (`le-geste-commercial.md`, § 2.1) :
   /// `[{ rank, sku, quantity, mode, value, reasonCode, reasonNote,
   /// chainUnitMillicents, unitPriceMillicents }]`, leurs articles compris dans
   /// `departing`, leurs deux prix figés. `NULL` : aucun geste.

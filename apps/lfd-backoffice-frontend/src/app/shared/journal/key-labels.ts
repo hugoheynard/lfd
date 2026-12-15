@@ -554,7 +554,7 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     billableAfterCents: 'À facturer après (bon corrigé)',
     replaced: 'Remplace une correction précédente',
   },
-  // Le geste commercial sur une commande remise (`plan-geste-commercial.md`).
+  // Le geste commercial sur une commande remise (`le-geste-commercial.md`).
   'order.gesture_recorded': {
     supplement: 'Complément du geste',
     chainUnitMillicents: 'Prix de la commande (HT, l’unité)',
@@ -562,7 +562,7 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     totalHtCents: 'Montant du complément (HT)',
     totalCents: 'Montant du complément (TTC)',
   },
-  // Les gestes commerciaux portés par le bon (`plan-geste-sur-le-bon.md`).
+  // Les gestes commerciaux portés par le bon (`le-geste-commercial.md`).
   'order.gestures_changed': {
     before: 'Gestes avant',
     after: 'Gestes après',

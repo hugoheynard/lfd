@@ -8,7 +8,7 @@ import type { HandedOverArticle } from '../handed-over-note';
 
 /**
  * **Les gestes commerciaux restés sur une commande à part**
- * (`plan-geste-sur-le-bon.md`, § 4.2) : chacune dit ses articles et offre de
+ * (`le-geste-commercial.md`, § 4.2) : chacune dit ses articles et offre de
  * les ramener sur ce bon — un acte nommé, jamais un effet de bord, et qui se
  * défait tant que rien n'est validé. Celle que le serveur refuse dit pourquoi,
  * sans bouton.

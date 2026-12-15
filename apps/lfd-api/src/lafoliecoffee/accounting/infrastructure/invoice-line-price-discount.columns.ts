@@ -16,7 +16,7 @@ import {
  * au même article et au même prix (`priceDiscountOfNoteLine`).
  *
  * `pricing_gesture` : le geste commercial ponctuel figé sur la ligne
- * (`plan-geste-commercial.md`, § 5). La promotion se compare alors au prix
+ * (`le-geste-commercial.md`). La promotion se compare alors au prix
  * d'avant le geste, et la remise de ligne nomme la promotion puis le geste.
  */
 export const ORDER_LINE_PRICE_TRACE_SELECT = {

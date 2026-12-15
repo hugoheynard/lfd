@@ -1,7 +1,7 @@
 /**
  * La scène d'un **geste commercial d'avant** : des articles sortis du bon de
  * leur commande et portés, réduits, par un complément
- * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, § 4) —
+ * (`documentation/comptabilite/facturation/le-geste-commercial.md`, § 4) —
  * ORD-788 sur ORD-548.
  *
  * ⚠️ Plus aucun chemin n'écrit cette forme. La scène la refait au plus près du
