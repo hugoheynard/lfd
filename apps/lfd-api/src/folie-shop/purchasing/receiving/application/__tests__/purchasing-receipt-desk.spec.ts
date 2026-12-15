@@ -64,6 +64,12 @@ class FixedCosts extends LandedCostsReader {
   }
 }
 
+class NoCosts extends LandedCostsReader {
+  of(): Promise<LandedCostsView | null> {
+    return Promise.resolve(null);
+  }
+}
+
 const line = (id: string, itemId: string, pieces: number): PurchaseOrderLine => ({
   id,
   position: 1,
@@ -166,5 +172,91 @@ describe("le comptoir des achats pour une réception", () => {
     const { desk } = scene();
     await desk.receive("sh-1", [received("it-1", 40)]);
     await expect(desk.receive("sh-1", [received("it-1", 40)])).rejects.toThrow(ShipmentStatusError);
+  });
+});
+
+describe("le comptoir des achats, aux bornes", () => {
+  /** Une commande qui ne se solde que quand CHAQUE article est arrivé en entier. */
+  it("un surplus sur un article ne compense pas le manque d'un autre", async () => {
+    const world = scene();
+    await world.desk.receive("sh-1", [received("it-1", 60)]);
+    expect(world.orders.rows.get("po-1")?.status).toBe("placed");
+    expect(world.journal.facts.map((fact) => fact.type)).toEqual(["folie_shop_shipment.received"]);
+  });
+
+  it("une pièce de moins sur le dernier article suffit à garder la commande ouverte", async () => {
+    const world = scene();
+    world.receipts.rows.push(received("it-2", 9));
+    await world.desk.receive("sh-1", [received("it-1", 40)]);
+    expect(world.orders.rows.get("po-1")?.status).toBe("placed");
+  });
+
+  it("un conteneur reçu à vide (tout hors commande) passe reçu sans rien solder", async () => {
+    const world = scene();
+    await world.desk.receive("sh-1", []);
+    expect(world.shipments.rows.get("sh-1")?.status).toBe("received");
+    expect(world.receipts.rows).toEqual([]);
+    expect(world.orders.rows.get("po-1")?.status).toBe("placed");
+    expect(world.journal.facts).toMatchObject([
+      { type: "folie_shop_shipment.received", payload: { pieces: 0 } },
+    ]);
+  });
+
+  /** Refus en trois temps : l'erreur nommée, rien d'écrit au reçu, rien de plus au journal. */
+  it("un second reçu du même conteneur est refusé, sans reçu ni fait en plus", async () => {
+    const world = scene();
+    await world.desk.receive("sh-1", [received("it-1", 40)]);
+    const rows = [...world.receipts.rows];
+    const facts = world.journal.facts.length;
+    await expect(world.desk.receive("sh-1", [received("it-1", 40)])).rejects.toBeInstanceOf(
+      ShipmentStatusError,
+    );
+    expect(world.receipts.rows).toEqual(rows);
+    expect(world.journal.facts).toHaveLength(facts);
+  });
+
+  it("ne rend que les prix demandés, et aucun pour une ligne sans prix", async () => {
+    const world = scene();
+    const order = world.orders.rows.get("po-1");
+    if (order === undefined) throw new Error("la commande de la scène manque");
+    world.orders.rows.set("po-1", {
+      ...order,
+      lines: order.lines.map((row) => (row.id === "l-2" ? { ...row, unitPriceMinor: null } : row)),
+    });
+    const held = await world.desk.hold("sh-1", ["it-1", "it-2"]);
+    expect([...held.prices.keys()]).toEqual(["it-1"]);
+    expect([...(await world.desk.hold("sh-1", ["it-2"])).prices]).toEqual([]);
+  });
+
+  it("n'invente aucun frais quand le conteneur n'en porte pas", async () => {
+    const world = scene();
+    const desk = new PurchasingReceiptDesk(
+      new HeldItems(world.shipments),
+      world.shipments,
+      new NoCosts(),
+      world.orders,
+      world.receipts,
+      world.journal,
+    );
+    expect((await desk.hold("sh-1", [])).costs).toEqual([]);
+  });
+
+  it("rend l'exposant de chaque devise : 0 pour le yen, 2 pour le dollar, 3 pour le dinar", async () => {
+    for (const [currencyCode, currencyExponent] of [
+      ["JPY", 0],
+      ["USD", 2],
+      ["TND", 3],
+    ] as const) {
+      const world = scene();
+      const order = world.orders.rows.get("po-1");
+      if (order === undefined) throw new Error("la commande de la scène manque");
+      world.orders.rows.set("po-1", { ...order, currencyCode });
+      const held = await world.desk.hold("sh-1", ["it-1"]);
+      expect(held.prices.get("it-1")).toEqual({
+        unitPriceMinor: 450,
+        currencyCode,
+        currencyExponent,
+      });
+    }
   });
 });

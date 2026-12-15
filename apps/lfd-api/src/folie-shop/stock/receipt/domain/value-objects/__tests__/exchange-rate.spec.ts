@@ -54,3 +54,40 @@ describe("le taux d'une devise", () => {
     expect(rate.equals(ExchangeRate.of({ ...input, ratedOn: "2000-02-29" }))).toBe(false);
   });
 });
+
+describe("le taux d'une devise, aux bornes", () => {
+  it("accepte le plus grand cours que la colonne tient, et rend son texte", () => {
+    const rate = ExchangeRate.of({ ...input, perEuro: "9999999.999999" });
+    expect(rate.perEuroMicros).toBe(9_999_999_999_999n);
+    expect(rateText(rate.perEuroMicros)).toBe("9999999.999999");
+    expect(rateText(1_000_000n)).toBe("1");
+    expect(rateText(1_500_000n)).toBe("1.5");
+  });
+
+  it("garde la source sans ses blancs, et accepte exactement 120 caractères", () => {
+    expect(ExchangeRate.of({ ...input, source: "  BNP  " }).toPersistence().source).toBe("BNP");
+    const longest = "x".repeat(120);
+    expect(ExchangeRate.of({ ...input, source: ` ${longest} ` }).toPersistence().source).toBe(
+      longest,
+    );
+  });
+
+  it("le jour s'arrête à aujourd'hui, inclus, et lit le calendrier réel", () => {
+    expect(ExchangeRate.of({ ...input, ratedOn: " 2000-03-01 " }).toPersistence().ratedOn).toBe(
+      TODAY,
+    );
+    // 2000 est bissextile, 2001 ne l'est pas.
+    expect(ExchangeRate.of({ ...input, ratedOn: "2000-02-29" }).toPersistence().ratedOn).toBe(
+      "2000-02-29",
+    );
+    expect(() => ExchangeRate.of({ ...input, ratedOn: "2001-02-29", today: "2001-03-01" })).toThrow(
+      InvalidRateDayError,
+    );
+    expect(() => ExchangeRate.of({ ...input, ratedOn: "2000-3-1" })).toThrow(InvalidRateDayError);
+  });
+
+  it("un cours rechargé redonne le même taux, sans repasser par le texte", () => {
+    const rate = ExchangeRate.of(input);
+    expect(ExchangeRate.rehydrate(rate.toPersistence()).equals(rate)).toBe(true);
+  });
+});

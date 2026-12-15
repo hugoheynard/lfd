@@ -115,3 +115,127 @@ describe("la répartition des frais d'approche", () => {
     });
   });
 });
+
+describe("l'arrondi de la conversion, aux bornes", () => {
+  it("la moitié exacte monte, un cheveu dessous descend, pour les exposants 0 et 3", () => {
+    // 1 yen = 100 000 ÷ 200 000 = 0,5 millicentime ; à 200 001 yens l'euro, 0,49999…
+    const yen = { pieces: 1, unitPriceMinor: 1, currencyExponent: 0 };
+    expect(goodsInMillicents({ ...yen, perEuroMicros: 200_000_000_000n })).toBe(1n);
+    expect(goodsInMillicents({ ...yen, perEuroMicros: 200_001_000_000n })).toBe(0n);
+    // 0,001 dinar = 100 000 ÷ (1 000 × 200) = 0,5 millicentime.
+    const dinar = { pieces: 1, unitPriceMinor: 1, currencyExponent: 3 };
+    expect(goodsInMillicents({ ...dinar, perEuroMicros: 200_000_000n })).toBe(1n);
+    expect(goodsInMillicents({ ...dinar, perEuroMicros: 200_000_001n })).toBe(0n);
+  });
+
+  /**
+   * Le plus proche entier, jugé sans refaire la division : l'écart de la ligne
+   * à sa valeur exacte ne dépasse jamais une demie unité, et la moitié monte.
+   */
+  it("rend toujours le millicentime le plus proche, pour tout exposant", () => {
+    const rates = [1n, 163_520_000n, 1_083_200n, 7_812_345n, 999_999_999_999n];
+    for (const currencyExponent of [0, 2, 3]) {
+      for (const perEuroMicros of rates) {
+        for (const [pieces, unitPriceMinor] of [
+          [1, 1],
+          [7, 333],
+          [1000, 450],
+          [123_457, 2_147_483],
+        ] as const) {
+          const goods = goodsInMillicents({
+            pieces,
+            unitPriceMinor,
+            currencyExponent,
+            perEuroMicros,
+          });
+          const exact = BigInt(pieces) * BigInt(unitPriceMinor) * 100_000n * 1_000_000n;
+          const denominator = 10n ** BigInt(currencyExponent) * perEuroMicros;
+          const gap = goods * denominator - exact;
+          expect(2n * (gap < 0n ? -gap : gap)).toBeLessThanOrEqual(denominator);
+          if (2n * (gap < 0n ? -gap : gap) === denominator) {
+            expect(gap).toBeGreaterThan(0n);
+          }
+        }
+      }
+    }
+  });
+
+  it("reste exact au-delà de 2⁵³ : un million de pièces au plus gros prix entier", () => {
+    const line = { ...euros(1_000_000, 2_147_483_647) };
+    expect(goodsInMillicents(line)).toBe(1_000_000n * 2_147_483_647n * 1000n);
+  });
+
+  it("une ligne gratuite ou sans pièce vaut zéro, sans diviser par rien", () => {
+    expect(goodsInMillicents(euros(0, 500))).toBe(0n);
+    expect(goodsInMillicents(euros(9, 0))).toBe(0n);
+  });
+});
+
+describe("la conservation des frais d'approche", () => {
+  const costs: readonly ApproachCost[] = [
+    { amountCents: 1, allocation: "value" },
+    { amountCents: 100_001, allocation: "pieces" },
+    { amountCents: 0, allocation: "value" },
+    { amountCents: 7, allocation: "pieces" },
+  ];
+  const total = (1n + 100_001n + 7n) * 1000n;
+
+  it("rien ne se perd ni ne se crée, quelle que soit la forme des lignes", () => {
+    const shapes: readonly (readonly PricedPieces[])[] = [
+      [euros(1, 1)],
+      [euros(3, 100), euros(3, 100), euros(3, 100)],
+      [euros(0, 500), euros(4, 500), euros(1, 0)],
+      [euros(1, 0), euros(1, 0), euros(1, 0)],
+      [euros(13, 7), euros(1, 999_999), euros(2, 1), euros(17, 333)],
+    ];
+    for (const lines of shapes) {
+      const valued = valueReceipt(lines, costs);
+      expect(valued.lines).toHaveLength(lines.length);
+      expect(
+        sum(valued.lines.map((line) => line.landedMillicents)) + valued.unallocatedMillicents,
+      ).toBe(total);
+      expect(valued.unallocatedMillicents).toBe(0n);
+      expect(valued.lines.every((line) => line.landedMillicents >= 0n)).toBe(true);
+    }
+  });
+
+  it("une seule ligne reçue porte tous les frais, quelle que soit la clé", () => {
+    const only = [euros(5, 123)];
+    expect(landedOf(only, [{ amountCents: 4321, allocation: "value" }])).toEqual([4_321_000n]);
+    expect(landedOf(only, [{ amountCents: 4321, allocation: "pieces" }])).toEqual([4_321_000n]);
+  });
+
+  it("une ligne sans pièce ne porte rien, même aux pièces", () => {
+    const lines = [euros(0, 500), euros(4, 500)];
+    expect(landedOf(lines, [{ amountCents: 40, allocation: "pieces" }])).toEqual([0n, 40_000n]);
+    expect(landedOf(lines, [{ amountCents: 40, allocation: "value" }])).toEqual([0n, 40_000n]);
+  });
+
+  it("aucune pièce reçue, des lignes présentes : tout reste non réparti", () => {
+    const valued = valueReceipt([euros(0, 500), euros(0, 900)], costs);
+    expect(valued.lines.map((line) => line.landedMillicents)).toEqual([0n, 0n]);
+    expect(valued.unallocatedMillicents).toBe(total);
+  });
+
+  it("le reste d'un millicentime va à la première ligne à égalité, jamais à la dernière", () => {
+    // 1 centime = 1 000 millicentimes sur trois lignes égales : 334, 333, 333.
+    const equal = [euros(2, 100), euros(2, 100), euros(2, 100)];
+    expect(landedOf(equal, [{ amountCents: 1, allocation: "value" }])).toEqual([334n, 333n, 333n]);
+    expect(landedOf(equal, [{ amountCents: 1, allocation: "pieces" }])).toEqual([334n, 333n, 333n]);
+  });
+
+  it("un frais nul ne change rien, et sans frais aucune ligne ne porte rien", () => {
+    expect(landedOf([euros(2, 100)], [{ amountCents: 0, allocation: "value" }])).toEqual([0n]);
+    expect(valueReceipt([euros(2, 100)], [])).toEqual({
+      lines: [{ goodsMillicents: 200_000n, landedMillicents: 0n }],
+      unallocatedMillicents: 0n,
+    });
+  });
+
+  it("la valeur des marchandises ne dépend pas des frais", () => {
+    const lines = [euros(3, 1234), { ...euros(5, 99), perEuroMicros: 1_083_200n }];
+    const bare = valueReceipt(lines, []).lines.map((line) => line.goodsMillicents);
+    const charged = valueReceipt(lines, costs).lines.map((line) => line.goodsMillicents);
+    expect(charged).toEqual(bare);
+  });
+});

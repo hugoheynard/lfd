@@ -324,3 +324,180 @@ describe("valider la réception", () => {
     expect(receipt.toPersistence().status).toBe("counting");
   });
 });
+
+describe("le compté, aux bornes", () => {
+  const countsOf = (receipt: Receipt) =>
+    receipt.toPersistence().counts.map(({ sku, good, damaged }) => [sku, good, damaged]);
+
+  it("accepte exactement le plafond, bon comme abîmé, et refuse un de plus", () => {
+    const receipt = openedReceipt();
+    expect(receipt.correctCount("MUG", { good: 1_000_000, damaged: 1_000_000 })).toBe(true);
+    expect(countsOf(receipt)).toEqual([["MUG", 1_000_000, 1_000_000]]);
+    for (const damaged of [-1, 1.5, 1_000_001, Number.POSITIVE_INFINITY]) {
+      expect(() => receipt.correctCount("MUG", { good: 1, damaged })).toThrow(InvalidCountError);
+    }
+    expect(countsOf(receipt)).toEqual([["MUG", 1_000_000, 1_000_000]]);
+  });
+
+  it("un scan qui ferait passer le plafond est refusé, et le compté reste celui d'avant", () => {
+    const receipt = openedReceipt();
+    receipt.correctCount("MUG", { good: 1_000_000, damaged: 0 });
+    expect(() => scan(receipt, piece("MUG"))).toThrow(InvalidCountError);
+    expect(countsOf(receipt)).toEqual([["MUG", 1_000_000, 0]]);
+  });
+
+  it("un carton relu après une correction à la main ne se recompte pas", () => {
+    const receipt = openedReceipt();
+    scan(receipt, carton("c-1", "it-2", "MUG", 5));
+    receipt.correctCount("MUG", { good: 4, damaged: 0 });
+    scan(receipt, carton("c-1", "it-2", "MUG", 5));
+    expect(countsOf(receipt)).toEqual([["MUG", 4, 0]]);
+    expect(receipt.newScans.map((written) => written.outcome)).toEqual([
+      "counted",
+      "carton_already_counted",
+    ]);
+  });
+
+  it("un carton de deux SKU compte chacun à sa ligne, et abîmé s'il est lu abîmé", () => {
+    const receipt = openedReceipt();
+    const mixed: ScanTarget = {
+      kind: "carton",
+      id: "c-2",
+      contents: [
+        { sku: "MUG", pieces: 5, orderItemId: "it-2" },
+        { sku: "CAP", pieces: 3, orderItemId: "it-3" },
+      ],
+    };
+    scan(receipt, mixed, "damaged");
+    expect(linesOf(receipt)).toEqual([
+      ["it-1", 0, 0],
+      ["it-2", 0, 5],
+      ["it-3", 0, 3],
+    ]);
+    expect(receipt.damagedPieces).toBe(8);
+  });
+
+  it("un code ambigu retient la validation comme un inconnu, et ne compte aucune pièce", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate());
+    scan(receipt, piece("MUG"));
+    const ambiguous = scan(receipt, "ambiguous_code", "damaged");
+    expect(countsOf(receipt)).toEqual([["MUG", 1, 0]]);
+    expect(() => receipt.assertReady()).toThrow(ScansSetAsideError);
+    receipt.dismissScan(ambiguous, AT);
+    expect(() => receipt.assertReady()).not.toThrow();
+  });
+
+  it("écarter une lecture n'en lève pas une autre : la validation attend la dernière", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate());
+    scan(receipt, piece("MUG"));
+    const first = scan(receipt, "unknown_code");
+    const second = scan(receipt, "unknown_code");
+    receipt.dismissScan(first, AT);
+    expect(() => receipt.assertReady()).toThrow(`code-${second}`);
+    expect(() => receipt.assertReady()).not.toThrow(`code-${first}`);
+  });
+});
+
+describe("rattacher, aux bornes", () => {
+  const attachable = (orderItemId: string, sku = "TEE") => ({
+    orderItemId,
+    orderReference: `PO-${orderItemId}`,
+    supplierName: "Atelier Ningbo",
+    currencyCode: "USD",
+    sku,
+    remaining: 4,
+  });
+
+  it("rattachée ailleurs, la pièce quitte la première commande : une seule ligne par SKU", () => {
+    const receipt = openedReceipt();
+    scan(receipt, piece("TEE"));
+    receipt.attach("TEE", attachable("it-8"), "line-8");
+    expect(receipt.attach("TEE", attachable("it-9"), "line-9")).toBe(true);
+    const tee = receipt.toPersistence().lines.filter((line) => line.sku === "TEE");
+    expect(tee).toMatchObject([{ orderItemId: "it-9", attached: true, expected: 0 }]);
+  });
+
+  it("une validée ne se rattache plus, et une pièce rattachée ne s'annonce pas comme un manque", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate());
+    scan(receipt, piece("TEE"));
+    receipt.attach("TEE", attachable("it-9"), "line-9");
+    receipt.validate(purchase({ "it-9": 250 }), AT);
+    expect(() => receipt.attach("TEE", attachable("it-8"), "line-8")).toThrow(
+      ReceiptValidatedError,
+    );
+  });
+});
+
+describe("valider, aux bornes de l'argent", () => {
+  const costs = [{ amountCents: 1234, allocation: "value" as const }];
+
+  it("une ligne qui n'a rien reçu ne demande ni prix ni taux, et ne porte aucun frais", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate("1"));
+    receipt.correctCount("MUG", { good: 3, damaged: 0 });
+    // Seule it-1 a reçu : les prix de it-2 et it-3 n'ont pas à exister.
+    const valued = receipt.validate(purchase({ "it-1": 100 }, costs), AT);
+    expect(valued.lines).toHaveLength(1);
+    expect(valued.lines[0]).toMatchObject({ orderItemId: "it-1", goodsMillicents: 300_000n });
+    expect(valued.lines[0]?.landedMillicents).toBe(1_234_000n);
+    expect(valued.unallocatedMillicents).toBe(0n);
+  });
+
+  it("tout hors commande : aucune ligne valorisée, les frais restent non répartis", () => {
+    const receipt = openedReceipt();
+    scan(receipt, piece("TEE"));
+    scan(receipt, piece("TEE"), "damaged");
+    receipt.declareOffOrder("TEE");
+    // Aucune pièce commandée reçue : aucun taux à saisir, aucun prix à lire.
+    expect(() => receipt.assertReady()).not.toThrow();
+    const valued = receipt.validate(purchase({}, costs), AT);
+    expect(valued.lines).toEqual([]);
+    expect(valued.unallocatedMillicents).toBe(1_234_000n);
+    expect(receipt.offOrder).toMatchObject([{ sku: "TEE", good: 1, damaged: 1 }]);
+  });
+
+  it("le surplus se paie : la dernière ligne reçoit pièces et prix au-delà de l'attendu", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate("1"));
+    receipt.correctCount("MUG", { good: 20, damaged: 0 });
+    const valued = receipt.validate(purchase({ "it-1": 100, "it-2": 200 }), AT);
+    expect(valued.lines).toMatchObject([
+      { orderItemId: "it-1", good: 10, goodsMillicents: 1_000_000n },
+      { orderItemId: "it-2", good: 10, goodsMillicents: 2_000_000n },
+    ]);
+  });
+
+  it("un prix à zéro est un prix : la ligne entre gratuite, sans erreur de prix manquant", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate());
+    receipt.correctCount("MUG", { good: 1, damaged: 0 });
+    const valued = receipt.validate(purchase({ "it-1": 0 }), AT);
+    expect(valued.lines[0]).toMatchObject({ goodsMillicents: 0n, landedMillicents: 0n });
+  });
+
+  it("un taux à la source différente remplace l'ancien, une seule ligne par devise", () => {
+    const receipt = openedReceipt();
+    receipt.setRate(usdRate("1.25"));
+    const other = ExchangeRate.of({
+      currencyCode: "USD",
+      perEuro: "1.25",
+      ratedOn: RATE_DAY,
+      source: "BCE",
+      today: RATE_DAY,
+    });
+    expect(receipt.setRate(other)).toBe(true);
+    expect(receipt.toPersistence().rates).toMatchObject([{ currencyCode: "USD", source: "BCE" }]);
+  });
+});
+
+describe("l'adresse de réception", () => {
+  it("se change, et rien ne bouge si c'est déjà elle", () => {
+    const receipt = openedReceipt();
+    expect(receipt.changeBin("w-gen")).toBe(false);
+    expect(receipt.changeBin("w-a1")).toBe(true);
+    expect(receipt.binId).toBe("w-a1");
+  });
+});
