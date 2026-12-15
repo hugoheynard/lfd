@@ -204,6 +204,8 @@ export class Shipment {
   /**
    * Remplace les lignes d'un fournisseur par celles de sa liste de colisage
    * (`plan-stock.md`, § 4.4 bis) ; les lignes des autres fournisseurs restent.
+   * Un article n'a qu'une ligne par conteneur : redit dans la liste, ses
+   * pièces s'additionnent, et c'est le total qui doit tenir dans le reste.
    *
    * @param replaced les articles de commande de ce fournisseur déjà dans le conteneur.
    */
@@ -212,11 +214,16 @@ export class Shipment {
     contents: readonly { readonly item: ShippableItem; readonly pieces: number }[],
   ): void {
     this.assertContentOpen();
+    const loaded = new Map<string, ShipmentLine>();
     for (const { item, pieces } of contents) {
-      assertFits(item, pieces);
+      if (!Number.isInteger(pieces) || pieces < 1) {
+        throw new InvalidShippedQuantityError(pieces);
+      }
+      const total = (loaded.get(item.orderItemId)?.pieces ?? 0) + pieces;
+      assertFits(item, total);
+      loaded.set(item.orderItemId, { orderItemId: item.orderItemId, pieces: total });
     }
-    const loaded = contents.map(({ item, pieces }) => ({ orderItemId: item.orderItemId, pieces }));
-    this.replaceLines([...this.linesWithout(replaced), ...loaded]);
+    this.replaceLines([...this.linesWithout([...replaced, ...loaded.keys()]), ...loaded.values()]);
   }
 
   /** @throws {ShipmentStatusError} le contenu ne change plus une fois le conteneur arrivé. */

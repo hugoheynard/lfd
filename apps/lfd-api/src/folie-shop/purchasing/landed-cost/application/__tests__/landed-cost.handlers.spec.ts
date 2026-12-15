@@ -1,3 +1,8 @@
+import {
+  InvalidLandedCostAmountError,
+  LandedCostNotFoundError,
+  LandedCostsClosedError,
+} from "../../domain/errors/landed-cost-errors.js";
 import { ShipmentNotFoundError } from "../../../shipment/domain/errors/shipment-errors.js";
 import { shipmentWorld } from "../../../shipment/application/__tests__/shipment-doubles.js";
 import { LandedCosts, type LandedCostsSnapshot } from "../../domain/entities/landed-costs.js";
@@ -71,5 +76,71 @@ describe("les frais d'approche", () => {
     await expect(
       world().add.execute(new AddLandedCostCommand("sh-9", DUTY, "staff-1", "k-1")),
     ).rejects.toBeInstanceOf(ShipmentNotFoundError);
+  });
+});
+
+describe("les frais d'approche : les refus ne laissent aucune trace", () => {
+  const received = (w: ReturnType<typeof world>) =>
+    w.costs.rows.set("sh-1", {
+      shipmentId: "sh-1",
+      shipmentReference: "MSKU-1",
+      shipmentStatus: "received",
+      costs: [],
+    });
+
+  it("un conteneur réceptionné refuse un frais : rien écrit, rien tracé", async () => {
+    const w = world();
+    received(w);
+    const before = w.costs.rows.get("sh-1");
+    await expect(
+      w.add.execute(new AddLandedCostCommand("sh-1", DUTY, "staff-1", "k-1")),
+    ).rejects.toBeInstanceOf(LandedCostsClosedError);
+    expect(w.costs.rows.get("sh-1")).toEqual(before);
+    expect(w.journal.types()).toEqual([]);
+  });
+
+  it("un montant nul est refusé, et la même clé réessayée avec le bon montant passe", async () => {
+    const w = world();
+    await expect(
+      w.add.execute(
+        new AddLandedCostCommand("sh-1", { ...DUTY, amountCents: 0 }, "staff-1", "k-1"),
+      ),
+    ).rejects.toBeInstanceOf(InvalidLandedCostAmountError);
+    expect(w.costs.rows.get("sh-1")?.costs).toEqual([]);
+    expect(w.journal.types()).toEqual([]);
+    await w.add.execute(new AddLandedCostCommand("sh-1", DUTY, "staff-1", "k-1"));
+    expect(w.costs.rows.get("sh-1")?.costs).toHaveLength(1);
+  });
+
+  it("retirer un frais inconnu est refusé, retirer sur un conteneur réceptionné aussi", async () => {
+    const w = world();
+    const id = await w.add.execute(new AddLandedCostCommand("sh-1", DUTY, "staff-1", "k-1"));
+    await expect(
+      w.withdraw.execute(new WithdrawLandedCostCommand("sh-1", "c-9")),
+    ).rejects.toBeInstanceOf(LandedCostNotFoundError);
+    await expect(
+      w.withdraw.execute(new WithdrawLandedCostCommand("sh-9", id)),
+    ).rejects.toBeInstanceOf(ShipmentNotFoundError);
+    const row = w.costs.rows.get("sh-1");
+    if (row !== undefined) {
+      w.costs.rows.set("sh-1", { ...row, shipmentStatus: "received" });
+    }
+    await expect(
+      w.withdraw.execute(new WithdrawLandedCostCommand("sh-1", id)),
+    ).rejects.toBeInstanceOf(LandedCostsClosedError);
+    expect(w.costs.rows.get("sh-1")?.costs[0]?.withdrawnAt).toBeNull();
+    expect(w.journal.types()).toEqual(["folie_shop_shipment.cost_added"]);
+  });
+
+  it("retire à l'instant de l'horloge, et le journal dit la nature sans le montant", async () => {
+    const w = world();
+    const id = await w.add.execute(new AddLandedCostCommand("sh-1", DUTY, "staff-1", "k-1"));
+    await w.withdraw.execute(new WithdrawLandedCostCommand("sh-1", id));
+    expect(w.costs.rows.get("sh-1")?.costs[0]?.withdrawnAt).toEqual(w.clock.now());
+    expect(w.journal.facts[1]).toMatchObject({
+      type: "folie_shop_shipment.cost_withdrawn",
+      payload: { costId: id, kind: "customs_duty" },
+    });
+    expect(JSON.stringify(w.journal.facts)).not.toContain("48200");
   });
 });

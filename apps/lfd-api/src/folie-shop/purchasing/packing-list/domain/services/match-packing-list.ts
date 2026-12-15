@@ -86,7 +86,8 @@ function matchRow(
     return refused("carton_missing", "Écrivez le numéro de son carton, en 64 caractères au plus.");
   }
   if (pieces === null || !Number.isInteger(pieces) || pieces < 1) {
-    return refused("pieces_invalid", `« ${row.pieces} » n'est pas un nombre de pièces.`);
+    const typed = correction?.pieces ?? row.pieces;
+    return refused("pieces_invalid", `« ${String(typed)} » n'est pas un nombre de pièces.`);
   }
   const skus = designatedSkus(row, correction?.sku ?? null, articles);
   const [sku] = skus;

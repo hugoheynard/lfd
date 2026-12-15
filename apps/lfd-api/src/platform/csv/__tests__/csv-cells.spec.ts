@@ -1,4 +1,5 @@
-import { CSV_BOM, csvEuros, csvQuoted } from "../csv-cells.js";
+import { CSV_BOM, CSV_SEPARATOR, csvEuros, csvQuoted } from "../csv-cells.js";
+import { parseCsv } from "../csv-table.js";
 
 describe("csv-cells — les cellules des tableurs", () => {
   it("écrit les centimes à la virgule, signe compris", () => {
@@ -26,5 +27,44 @@ describe("csv-cells — les cellules des tableurs", () => {
 
   it("garde le BOM en séquence UTF-8", () => {
     expect(CSV_BOM.charCodeAt(0)).toBe(0xfeff);
+  });
+});
+
+describe("csv-cells : les bornes des montants", () => {
+  it.each([
+    [0, "0,00"],
+    [1, "0,01"],
+    [99, "0,99"],
+    [100, "1,00"],
+    [-1, "-0,01"],
+    [-100, "-1,00"],
+    [2_147_483_647, "21474836,47"],
+  ])("écrit %s centimes comme %s", (cents, expected) => {
+    expect(csvEuros(cents)).toBe(expected);
+  });
+
+  it("n'écrit jamais « -0,00 » pour zéro", () => {
+    expect(csvEuros(-0)).toBe("0,00");
+  });
+});
+
+describe("csv-cells : ce qu'on écrit, on le relit", () => {
+  // Le tableur du comptable et notre lecteur d'import s'entendent sur les
+  // guillemets, le point-virgule et les retours à la ligne d'une cellule.
+  it("une ligne de cellules citées se relit à l'identique", () => {
+    const cells = ['Café "Le Zinc"; Lyon', "deux\nlignes", "", "é", "12,50"];
+    const line = cells.map(csvQuoted).join(CSV_SEPARATOR);
+    expect(parseCsv(`${line}\n${line}\n`).records.map((record) => record.cells)).toEqual([
+      cells,
+      cells,
+    ]);
+  });
+
+  it("une cellule neutralisée se relit avec son apostrophe, pas sans", () => {
+    expect(parseCsv(csvQuoted("=1+1")).records[0]?.cells).toEqual(["'=1+1"]);
+  });
+
+  it("la cellule vide reste citée : elle ne décale pas la ligne", () => {
+    expect(csvQuoted("")).toBe('""');
   });
 });

@@ -63,3 +63,58 @@ describe("incomingSupplies", () => {
     ).toMatchObject([{ pieces: 15, expectedOn: "2000-03-05" }]);
   });
 });
+
+describe("incomingSupplies : tri, fusion, zéro", () => {
+  const source = (supply: { source: { kind: string; reference: string } }) => [
+    supply.source.kind,
+    supply.source.reference,
+  ];
+
+  // Un tri sur une seule colonne rendrait un ordre différent d'un appel à l'autre
+  // dès que deux arrivées tombent le même jour.
+  it("départage deux arrivées du même jour par SKU, puis par référence, quel que soit l'ordre reçu", () => {
+    const line = (sku: string, reference: string): ShippedPieces => ({
+      ...shipped(1, { id: reference, reference }),
+      sku,
+    });
+    const input = [line("MUG", "B"), line("TEE", "A"), line("MUG", "A")];
+    const expected = [
+      ["shipment", "A"],
+      ["shipment", "B"],
+      ["shipment", "A"],
+    ];
+    expect(incomingSupplies([], input).map(source)).toEqual(expected);
+    expect(incomingSupplies([], [...input].reverse()).map(source)).toEqual(expected);
+    expect(incomingSupplies([], input).map(({ sku }) => sku)).toEqual(["MUG", "MUG", "TEE"]);
+  });
+
+  it("un conteneur sans pièce n'est pas de l'à venir", () => {
+    expect(incomingSupplies([], [shipped(0)])).toEqual([]);
+  });
+
+  it("deux commandes d'un même SKU restent deux lignes, une par commande", () => {
+    const second: OrderedPieces = {
+      ...ordered(30, 0),
+      order: { ...ordered(30, 0).order, id: "po-2", reference: "PO-2" },
+    };
+    expect(incomingSupplies([ordered(10, 0), second], []).map((supply) => supply.pieces)).toEqual([
+      10, 30,
+    ]);
+  });
+
+  it("une arrivée constatée l'emporte sur une prévision, même plus lointaine", () => {
+    const [supply] = incomingSupplies(
+      [],
+      [shipped(1, { expectedArrivalOn: "2000-02-01", arrivedOn: "2000-03-09" })],
+    );
+    expect(supply?.expectedOn).toBe("2000-03-09");
+  });
+
+  it("le reste d'une commande part vers l'entrepôt de la commande, pas celui du conteneur", () => {
+    const supplies = incomingSupplies([ordered(100, 40)], [shipped(40)]);
+    const byKind = Object.fromEntries(
+      supplies.map((supply) => [supply.source.kind, supply.warehouseId]),
+    );
+    expect(byKind).toEqual({ order: "wh-1", shipment: "wh-2" });
+  });
+});
