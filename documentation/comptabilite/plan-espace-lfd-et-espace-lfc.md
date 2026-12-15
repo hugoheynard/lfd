@@ -134,7 +134,7 @@ Bloc = celui qui sert la route principale de la vue aujourd'hui.
 | Réglages › facturation automatique                       | `lafoliecoffee/accounting` (`monthly-invoices/autopilot`)             | **LFC**                 | reste dans Réglages                                                                                                              |
 | Admin (staff, rôles, journal…)                           | `staff`                                                               | **Admin**               | son propre espace depuis le 2026-12-11 (§ 2.12) ; adresses `/admin/…` inchangées                                                 |
 
-**Le tri du 2026-12-15 (décidé par Hugo)** remplace les lignes concernées du
+**Le tri du 2026-12-15 (décidé par Hugo, en production le même jour)** remplace les lignes concernées du
 tableau ci-dessus :
 
 | Vue                                                | Où elle est                                                               |

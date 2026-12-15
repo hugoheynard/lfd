@@ -1,6 +1,6 @@
 # Les contrôles d'une commande, et la validation finale
 
-> 🟡 **Bâti le 2026-12-15, pas en production** : « À vérifier » et « À clore ».
+> ✅ **En production depuis le 2026-12-15** : « À vérifier » et « À clore ».
 > Le contrôle du jour J est mis de côté jusqu'à leur mise en service (§ 2.4).
 
 ## Partie 1 — l'explication simple
