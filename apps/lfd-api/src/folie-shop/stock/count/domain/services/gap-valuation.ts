@@ -30,12 +30,3 @@ export function absoluteValue(gaps: readonly { readonly valueMillicents: bigint 
     0n,
   );
 }
-
-/**
- * Vrai si un écart porte sur un article qui n'a jamais eu de coût : son zéro
- * veut dire « inconnu », et ne prouve pas qu'il est sous le seuil. Une autre
- * personne le regarde.
- */
-export function hasUnvalued(gaps: readonly { readonly unvalued: boolean }[]): boolean {
-  return gaps.some(({ unvalued }) => unvalued);
-}

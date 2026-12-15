@@ -1,7 +1,12 @@
 import { StockShortageError } from "../../../ledger/domain/errors/ledger-errors.js";
 import { statementWorld } from "../../../surplus/application/__tests__/statement-doubles.js";
 import { WriteOff, type WriteOffSnapshot } from "../../domain/entities/write-off.js";
-import { EmptyWriteOffError, WriteOffNotFoundError } from "../../domain/errors/write-off-errors.js";
+import {
+  EmptyWriteOffError,
+  OwnWriteOffApprovalError,
+  WriteOffDecidedError,
+  WriteOffNotFoundError,
+} from "../../domain/errors/write-off-errors.js";
 import { WriteOffRepository } from "../../domain/ports/write-off.repository.js";
 import { ApproveWriteOffHandler } from "../approve-write-off.js";
 import { DeclareWriteOffHandler } from "../declare-write-off.js";
@@ -36,10 +41,10 @@ function world() {
     ...([writeOffs, locations, thresholds, free, numbering] as const),
     ...([journal, uow, ids, clock, intents] as const),
   );
-  const declare = (lines: Readonly<Record<string, number>>, intentKey = "k") =>
+  const declare = (lines: Readonly<Record<string, number>>, intentKey = "k", locationId = "w") =>
     declareHandler.execute({
       payload: {
-        ...{ locationId: "w", reason: "damaged", note: null },
+        ...{ locationId, reason: "damaged", note: null },
         lines: Object.entries(lines).map(([binId, quantity]) => ({ binId, sku: "TEE", quantity })),
       },
       staffUserId: "ana",
@@ -69,6 +74,16 @@ describe("déclarer une perte", () => {
     expect(writeOffs.rows.get(big)?.status).toBe("pending_approval");
     expect(writeOffs.rows.get(big)?.reference).toMatch(/^PER-\d{4}-0002$/);
     expect(postings.posted).toHaveLength(1);
+  });
+
+  /** Régression : des pièces entrées sans coût pesaient zéro, et leur perte passait sous tout seuil. */
+  it("des pièces sans coût connu attendent, même sous le seuil", async () => {
+    const { declare, thresholds, value, writeOffs, postings } = world();
+    thresholds.set(1_000_000);
+    value("TEE", 10, 0n);
+    const id = await declare({ "w-gen": 1 });
+    expect(writeOffs.rows.get(id)?.status).toBe("pending_approval");
+    expect(postings.posted).toEqual([]);
   });
 
   it("refuse une pièce promise, ou déjà dans un carton, avec le disponible", async () => {
@@ -120,5 +135,81 @@ describe("décider d'une perte", () => {
     await expect(reject.execute({ ...unknown, reason: "x" })).rejects.toThrow(
       WriteOffNotFoundError,
     );
+  });
+});
+
+describe("la perte attend une autre personne", () => {
+  it("sans seuil réglé, même une pièce attend, et rien n'est réservé en attendant", async () => {
+    const { declare, writeOffs, postings, reservations } = world();
+    const id = await declare({ "w-a1": 1 });
+    expect(writeOffs.rows.get(id)?.status).toBe("pending_approval");
+    expect(postings.posted).toEqual([]);
+    expect(reservations.rows.size).toBe(0);
+    expect(reservations.reservedAt("w", "TEE")).toBe(0);
+  });
+
+  it("une autre personne l'approuve : les pièces sortent, une seule fois", async () => {
+    const { declare, approve, reject, writeOffs, postings, journal } = world();
+    const writeOffId = await declare({ "w-a1": 4 });
+    await approve.execute({ writeOffId, staffUserId: "ben" });
+    expect(writeOffs.rows.get(writeOffId)).toMatchObject({ status: "posted", approvedBy: "ben" });
+    expect(postings.posted).toMatchObject([
+      {
+        source: { type: "write_off", id: writeOffId },
+        lines: [{ kind: "exit", itemRef: "TEE", quantity: 4, place: { binId: "w-a1" } }],
+      },
+    ]);
+    expect(journal.types()).toEqual([
+      "folie_shop_write_off.declared",
+      "folie_shop_write_off.approved",
+    ]);
+
+    await expect(approve.execute({ writeOffId, staffUserId: "cléo" })).rejects.toBeInstanceOf(
+      WriteOffDecidedError,
+    );
+    await expect(
+      reject.execute({ writeOffId, reason: "Trop tard", staffUserId: "cléo" }),
+    ).rejects.toBeInstanceOf(WriteOffDecidedError);
+    expect(postings.posted).toHaveLength(1);
+  });
+
+  it("celle qui l'a déclarée ne l'approuve pas : refus, rien écrit, rien tracé", async () => {
+    const { declare, approve, writeOffs, postings, journal } = world();
+    const writeOffId = await declare({ "w-a1": 4 });
+    const before = writeOffs.rows.get(writeOffId);
+    await expect(approve.execute({ writeOffId, staffUserId: "ana" })).rejects.toBeInstanceOf(
+      OwnWriteOffApprovalError,
+    );
+    expect(writeOffs.rows.get(writeOffId)).toEqual(before);
+    expect(postings.posted).toEqual([]);
+    expect(journal.types()).toEqual(["folie_shop_write_off.declared"]);
+  });
+});
+
+describe("une perte refusée faute de pièces libres", () => {
+  it("ne laisse ni perte, ni mouvement, ni trace", async () => {
+    const { declare, writeOffs, postings, journal } = world();
+    await expect(declare({ "w-gen": 5 })).rejects.toBeInstanceOf(StockShortageError);
+    expect(writeOffs.rows.size).toBe(0);
+    expect(postings.posted).toEqual([]);
+    expect(journal.types()).toEqual([]);
+  });
+});
+
+describe("une perte de l'en-ligne", () => {
+  it("sort des adresses de l'entrepôt qui l'héberge, et seulement des pièces de l'en-ligne", async () => {
+    const { declare, thresholds, shelves, reservations, postings } = world();
+    thresholds.set(1_000_000);
+    reservations.stock("o", "TEE", 3);
+    shelves.put("w-gen", "TEE", [
+      { locationId: "w", onHand: 6, picked: 0 },
+      { locationId: "o", onHand: 3, picked: 0 },
+    ]);
+    // L'entrepôt en a six sur l'étagère, mais ce ne sont pas celles de l'en-ligne.
+    await expect(declare({ "w-gen": 4 }, "k", "o")).rejects.toBeInstanceOf(StockShortageError);
+    await declare({ "w-gen": 3 }, "k2", "o");
+    expect(postings.posted[0]?.lines).toMatchObject([
+      { kind: "exit", quantity: 3, place: { locationId: "o", binId: "w-gen" } },
+    ]);
   });
 });

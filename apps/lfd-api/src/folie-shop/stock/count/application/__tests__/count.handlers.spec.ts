@@ -8,7 +8,13 @@ import {
 } from "../../../surplus/application/__tests__/statement-doubles.js";
 import type { CountSnapshot } from "../../domain/entities/count-state.js";
 import { StockCount } from "../../domain/entities/stock-count.js";
-import { StockCountNotFoundError, UnknownCountSkuError } from "../../domain/errors/count-errors.js";
+import {
+  CountAlreadyCorrectedError,
+  OwnCountApprovalError,
+  StockCountNotFoundError,
+  UncountedLinesError,
+  UnknownCountSkuError,
+} from "../../domain/errors/count-errors.js";
 import { CountEntryLog } from "../../domain/ports/count-entry-log.js";
 import { StockCountRepository } from "../../domain/ports/stock-count.repository.js";
 import { ApproveStockCountHandler } from "../approve-stock-count.js";
@@ -274,5 +280,170 @@ describe("l'inventaire d'un écart de vente", () => {
     await expect(
       world().gaps.execute({ payload, staffUserId: "ana", intentKey: "k" }),
     ).rejects.toThrow(NoOpenDiscrepancyError);
+  });
+});
+
+describe("deux inventaires sur la même étagère", () => {
+  /** Régression visée : un écart retiré deux fois, une fois par chaque inventaire qui l'a compté. */
+  it("le second refuse d'écrire l'écart que le premier a déjà corrigé, et rien ne bouge", async () => {
+    const built = world();
+    const { open, openCount, setCounted, finishCount, thresholds, shelves } = built;
+    const { postings, counts, journal } = built;
+    thresholds.set(1_000_000);
+    const first = await openCount();
+    const second = await open.execute(
+      new OpenStockCountCommand({ locationId: "w", scope: { kind: "all" } }, "ana", "autre"),
+    );
+    await setCounted(first, 8);
+    await setCounted(second, 8, "e2");
+    await finishCount(first);
+    expect(postings.posted).toHaveLength(1);
+
+    // Le registre porte maintenant l'ajustement du premier : huit pièces, une correction.
+    shelves.put("w-gen", "TEE", [{ locationId: "w", onHand: 8, picked: 0 }], 1);
+    const before = counts.rows.get(second);
+    await expect(finishCount(second)).rejects.toBeInstanceOf(CountAlreadyCorrectedError);
+    expect(counts.rows.get(second)).toEqual(before);
+    expect(postings.posted).toHaveLength(1);
+    expect(journal.types().filter((type) => type.endsWith(".validated"))).toHaveLength(1);
+  });
+});
+
+describe("un mouvement avant ou après le comptage ne se corrige pas", () => {
+  it("avant : un transfert parti depuis l'ouverture, compté au solde du moment, n'écrit rien", async () => {
+    const { openCount, setCounted, finishCount, shelves, thresholds, postings, counts } = world();
+    thresholds.set(1_000_000);
+    const countId = await openCount();
+    shelves.put("w-gen", "TEE", [{ locationId: "w", onHand: 6, picked: 0 }]);
+    await setCounted(countId, 6);
+    await finishCount(countId);
+    expect(counts.rows.get(countId)?.status).toBe("validated");
+    expect(postings.posted).toEqual([]);
+  });
+
+  it("après : un transfert parti depuis le comptage ne fait pas un écart de quatre pièces", async () => {
+    const { openCount, setCounted, finishCount, shelves, thresholds, postings } = world();
+    thresholds.set(1_000_000);
+    const countId = await openCount();
+    await setCounted(countId, 10);
+    shelves.put("w-gen", "TEE", [{ locationId: "w", onHand: 6, picked: 0 }]);
+    await finishCount(countId);
+    expect(postings.posted).toEqual([]);
+  });
+
+  it("le reste est absent : ce qui n'est pas compté vaut zéro contre le solde de la fin", async () => {
+    const { openCount, finishCount, shelves, thresholds, postings } = world();
+    thresholds.set(1_000_000);
+    const countId = await openCount();
+    await expect(finishCount(countId)).rejects.toBeInstanceOf(UncountedLinesError);
+    expect(postings.posted).toEqual([]);
+    shelves.put("w-gen", "TEE", [{ locationId: "w", onHand: 6, picked: 0 }]);
+    await finishCount(countId, true);
+    expect(postings.posted[0]?.lines).toMatchObject([{ kind: "exit", quantity: 6 }]);
+  });
+});
+
+describe("le seuil d'approbation, de bout en bout", () => {
+  /** Une pièce de moins à GENERAL, une de plus à A-1 : un plus et un moins qui ne se compensent pas. */
+  async function plusAndMinus(threshold: number) {
+    const built = world();
+    built.thresholds.set(threshold);
+    const countId = await built.openCount();
+    const line = { countId, sku: "TEE", staffUserId: "ben" };
+    await built.set.execute({ ...line, entryId: "e1", binId: "w-gen", counted: 9 });
+    await built.set.execute({ ...line, entryId: "e2", binId: "w-a1", counted: 1 });
+    await built.finishCount(countId);
+    return { ...built, countId };
+  }
+
+  // Une pièce vaut 100 centimes (10 pièces pour 1 000 000 millicentimes) : l'écart pèse 200.
+  it("au seuil exactement, l'écart s'écrit aussitôt", async () => {
+    const { counts, countId, postings } = await plusAndMinus(200);
+    expect(counts.rows.get(countId)?.status).toBe("validated");
+    expect(postings.posted[0]?.lines).toHaveLength(2);
+  });
+
+  it("un centime sous la somme des deux écarts, il attend, et rien n'est écrit", async () => {
+    const { counts, countId, postings } = await plusAndMinus(199);
+    expect(counts.rows.get(countId)?.status).toBe("pending_approval");
+    expect(postings.posted).toEqual([]);
+  });
+
+  it("à approuver : qui a ouvert ou compté est refusé, sans écriture ni trace", async () => {
+    const { approve, counts, countId, postings, journal } = await plusAndMinus(199);
+    const row = counts.rows.get(countId);
+    const types = journal.types();
+    for (const staffUserId of ["ana", "ben"]) {
+      await expect(approve.execute({ countId, staffUserId })).rejects.toBeInstanceOf(
+        OwnCountApprovalError,
+      );
+    }
+    expect(counts.rows.get(countId)).toEqual(row);
+    expect(postings.posted).toEqual([]);
+    expect(journal.types()).toEqual(types);
+    await approve.execute({ countId, staffUserId: "dan" });
+    expect(postings.posted[0]?.lines).toHaveLength(2);
+  });
+});
+
+describe("l'écart sur une étagère partagée avec l'en-ligne", () => {
+  it("prend à l'entrepôt puis à l'en-ligne, et relâche en entier la promesse la plus récente", async () => {
+    const built = world();
+    built.thresholds.set(1_000_000);
+    built.shelves.put("w-gen", "TEE", [
+      { locationId: "w", onHand: 3, picked: 0 },
+      { locationId: "o", onHand: 5, picked: 0 },
+    ]);
+    built.reservations.stock("o", "TEE", 5);
+    built.promise({ type: "cart", id: "c1" }, "o", "TEE", 3);
+    built.promise({ type: "cart", id: "c2" }, "o", "TEE", 2);
+    const countId = await built.openCount();
+    await built.setCounted(countId, 4);
+    await built.finishCount(countId);
+
+    const lines = built.postings.posted[0]?.lines.map((line) =>
+      line.kind === "exit" ? [line.place.locationId, line.quantity] : [],
+    );
+    expect(lines).toEqual([
+      ["w", 3],
+      ["o", 1],
+    ]);
+    // Une pièce manque à l'en-ligne, la promesse de deux part en entier : il reste trois réservées.
+    expect(built.counts.rows.get(countId)?.releasedHolders).toEqual(["« cart c2 »"]);
+    expect(built.reservations.rows.get("r2")?.state).toBe("released");
+    expect(built.reservations.rows.get("r1")?.state).toBe("live");
+    expect(built.reservations.reservedAt("o", "TEE")).toBe(3);
+  });
+});
+
+describe("fermer un écart de vente", () => {
+  const raised = (at: Date) =>
+    StockDiscrepancy.open(
+      { id: "d", locationId: "s", sku: "CAP" },
+      { shopSalesId: "v", pieces: 2, at },
+    );
+  const openAt = (built: ReturnType<typeof world>, scope: CountSnapshot["scope"], key: string) =>
+    built.open.execute(new OpenStockCountCommand({ locationId: "s", scope }, "ana", key));
+
+  it("un inventaire d'une seule adresse ne le ferme pas : l'article peut être à l'autre", async () => {
+    const built = world();
+    await built.discrepancies.save(raised(built.clock.now()));
+    await built.finishCount(await openAt(built, { kind: "bins", binIds: ["s-gen"] }, "k1"));
+    expect(built.discrepancies.rows.get("d")?.closedAt).toBeNull();
+    // Le même geste sur toute la boutique, à la même heure, le ferme.
+    await built.finishCount(await openAt(built, { kind: "all" }, "k2"));
+    expect(built.discrepancies.rows.get("d")?.closedAt).not.toBeNull();
+  });
+
+  it("un inventaire ouvert avant la dernière vente ne le ferme pas", async () => {
+    const built = world();
+    const minute = 60_000;
+    await built.discrepancies.save(raised(new Date(built.clock.now().getTime() + minute)));
+    await built.finishCount(await openAt(built, { kind: "all" }, "k1"));
+    expect(built.discrepancies.rows.get("d")).toMatchObject({
+      closedAt: null,
+      closedByCountId: null,
+    });
+    expect(built.journal.types()).not.toContain("folie_shop_stock_discrepancy.closed");
   });
 });

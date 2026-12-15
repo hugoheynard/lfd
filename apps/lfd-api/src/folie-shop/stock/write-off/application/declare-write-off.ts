@@ -93,7 +93,9 @@ export class DeclareWriteOffHandler implements ICommandHandler<DeclareWriteOffCo
         year,
         await this.numbering.next("write_off", year),
       ),
-      needsApproval: threshold.requiresApproval(weightOf(payload.lines, values)),
+      needsApproval: threshold.requiresApprovalOf(
+        payload.lines.map((line) => weightOf([line], values)),
+      ),
     });
     if (writeOff.status === "posted") {
       await this.stock.post(writeOff);

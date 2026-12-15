@@ -70,7 +70,7 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 | S3  | Les achats                         | ✅ en production                 | `83b8de320`, `8fa9afc57` |
 | S4  | Les conteneurs                     | ✅ en production                 | `c15b46821`, `ce23653a1` |
 | S5  | La réception et la valeur          | ✅ en production                 | `4ab76959b`              |
-| S6  | Transferts, inventaires, pertes    | 🟦 bâti, sur sa branche          | `2e280b011`              |
+| S6  | Transferts, inventaires, pertes    | 🟦 bâti, sur sa branche          | `2e280b011`, `564107bec` |
 | S7  | Factures fournisseur, retours      | 📝 à bâtir                       |                          |
 | S8  | Seuils, budget d'achat, prévisions | 📝 à bâtir                       |                          |
 | S9  | Précommandes, retours clients      | 📝 attend le plan de la boutique |                          |
@@ -1001,8 +1001,9 @@ _Les quatre yeux_
   autre personne ;
 - un écart se pèse en additionnant les valeurs absolues : un plus ne compense
   pas un moins. Il attend si cette somme est **strictement** au-dessus du seuil ;
-- un article qui n'a **jamais eu de coût** attend toujours une autre personne :
-  son zéro veut dire « inconnu », pas « sous le seuil » ;
+- des pièces **sans coût connu** attendent toujours une autre personne, à
+  l'inventaire comme en perte : leur zéro veut dire « inconnu », pas « sous le
+  seuil » ;
 - qui a ouvert, lu une pièce, écarté un code ou terminé n'approuve pas, même
   après un renvoi au comptage. La base le refuse aussi ;
 - qui répond de la valeur du stock voit ce qui attend, avec sa valeur, sans

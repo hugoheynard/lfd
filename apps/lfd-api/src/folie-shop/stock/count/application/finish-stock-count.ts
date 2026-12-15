@@ -6,7 +6,7 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { ApprovalThresholdRepository } from "../../approval/domain/ports/approval-threshold.repository.js";
 import { COUNT_FACTS } from "../domain/count-facts.js";
 import { StockCountRepository } from "../domain/ports/stock-count.repository.js";
-import { absoluteValue, hasUnvalued, valuedGaps } from "../domain/services/gap-valuation.js";
+import { valuedGaps } from "../domain/services/gap-valuation.js";
 import { CountSettlement } from "./count-settlement.js";
 import { mutateCount, settledDetail } from "./count-support.js";
 
@@ -48,10 +48,10 @@ export class FinishStockCountHandler implements ICommandHandler<FinishStockCount
           by: staffUserId,
           at: this.clock.now(),
           missingIsAbsent,
-          needsApproval: (gaps) => {
-            const valued = valuedGaps(gaps, stock.values);
-            return hasUnvalued(valued) || threshold.requiresApproval(absoluteValue(valued));
-          },
+          needsApproval: (gaps) =>
+            threshold.requiresApprovalOf(
+              valuedGaps(gaps, stock.values).map((gap) => gap.valueMillicents),
+            ),
         });
         if (count.status === "pending_approval") {
           return { type: COUNT_FACTS.submitted, detail: { gapLines: count.gaps.length } };

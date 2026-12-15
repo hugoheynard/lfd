@@ -60,6 +60,19 @@ export class ApprovalThreshold {
     return this.state === null || valueMillicents > this.state.amountMillicents;
   }
 
+  /**
+   * Les mêmes, ligne par ligne. Une ligne à zéro attend toujours : elle porte
+   * sur des pièces dont on n'a pas le coût (jamais valorisées, ou entrées hors
+   * commande sans coût connu), et ce zéro ne prouve pas qu'elles sont sous le
+   * seuil.
+   */
+  requiresApprovalOf(lineValues: readonly bigint[]): boolean {
+    const weights = lineValues.map((value) => (value < 0n ? -value : value));
+    return (
+      weights.includes(0n) || this.requiresApproval(weights.reduce((sum, one) => sum + one, 0n))
+    );
+  }
+
   toPersistence(): ApprovalThresholdSnapshot | null {
     return this.state;
   }

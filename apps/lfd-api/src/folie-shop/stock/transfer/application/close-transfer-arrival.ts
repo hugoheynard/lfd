@@ -49,8 +49,9 @@ export class CloseTransferArrivalHandler implements ICommandHandler<
         const losses = (
           await this.movements.of({ type: TRANSFER_SOURCE_TYPE, id: transferId })
         ).filter((leg) => leg.reason === "write_off");
-        const value = losses.reduce((sum, leg) => sum - leg.valueMillicents, 0n);
-        if (losses.length === 0 || !(await this.thresholds.load()).requiresApproval(value)) {
+        const threshold = await this.thresholds.load();
+        const lost = losses.map((leg) => leg.valueMillicents);
+        if (losses.length === 0 || !threshold.requiresApprovalOf(lost)) {
           return;
         }
         const { reference } = await requireTransfer(this.transfers, transferId);

@@ -1,9 +1,10 @@
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   preparedTransfer,
   statementWorld,
 } from "../../../surplus/application/__tests__/statement-doubles.js";
 import type { ShopSales, ShopSalesSnapshot } from "../../domain/entities/shop-sales.js";
-import { UnknownSoldSkuError } from "../../domain/errors/shop-sales-errors.js";
+import { FutureSalesDayError, UnknownSoldSkuError } from "../../domain/errors/shop-sales-errors.js";
 import { ShopSalesRepository } from "../../domain/ports/shop-sales.repository.js";
 import { RecordShopSalesHandler } from "../record-shop-sales.js";
 import { SalesDiscrepancies } from "../sales-discrepancies.js";
@@ -21,7 +22,8 @@ class InMemoryShopSales extends ShopSalesRepository {
 /** Le jour de Paris de l'horloge figée du monde doublé. */
 const CLOCK_DAY = "1970-01-01";
 
-function world() {
+/** @param now l'instant que le geste lit, quand le jour de Paris est le sujet du test. */
+function world(now: Date | null = null) {
   const stock = statementWorld();
   stock.reservations.stock("s", "TEE", 5);
   stock.shelves.put("s-gen", "TEE", [{ locationId: "s", onHand: 5, picked: 0 }]);
@@ -32,12 +34,12 @@ function world() {
     ...([sales, locations, variants] as const),
     new SalesSettlement(shelves, surplus, values, postings, bell),
     new SalesDiscrepancies(discrepancies, journal, ids),
-    ...([journal, uow, ids, clock, intents] as const),
+    ...([journal, uow, ids, now === null ? clock : new FixedClock(now), intents] as const),
   );
-  const record = (lines: Readonly<Record<string, number>>, intentKey = "k") =>
+  const record = (lines: Readonly<Record<string, number>>, intentKey = "k", soldOn = CLOCK_DAY) =>
     handler.execute({
       payload: {
-        ...{ locationId: "s", soldOn: CLOCK_DAY, supplement: false },
+        ...{ locationId: "s", soldOn, supplement: false },
         lines: Object.entries(lines).map(([sku, quantity]) => ({ sku, quantity })),
       },
       staffUserId: "ana",
@@ -92,5 +94,91 @@ describe("saisir les ventes d'une boutique", () => {
     await expect(record({ TEE: 1, FAUTE: 1 })).rejects.toThrow(UnknownSoldSkuError);
     expect(sales.rows.size).toBe(0);
     expect(postings.posted).toEqual([]);
+  });
+});
+
+describe("le jour d'une saisie est celui de Paris", () => {
+  const minute = 60_000;
+
+  it("en hiver, une demi-heure avant minuit UTC, c'est déjà le jour suivant à Paris", async () => {
+    // 23 h 30 UTC, l'heure d'hiver : 0 h 30 le lendemain à Paris.
+    const { record } = world(new Date(-30 * minute));
+    await expect(record({ TEE: 1 }, "k1", "1970-01-01")).resolves.toBeDefined();
+    await expect(record({ TEE: 1 }, "k2", "1970-01-02")).rejects.toBeInstanceOf(
+      FutureSalesDayError,
+    );
+  });
+
+  it("en été, 22 h 30 UTC est déjà le lendemain ; 21 h 30 ne l'est pas encore", async () => {
+    // Pas de comparaison à l'horloge murale : l'instant est celui de l'horloge figée du geste.
+    const afterMidnight = world(new Date(Date.UTC(2000, 5, 30, 22, 30)));
+    await expect(afterMidnight.record({ TEE: 1 }, "k1", "2000-07-01")).resolves.toBeDefined();
+    await expect(afterMidnight.record({ TEE: 1 }, "k2", "2000-07-02")).rejects.toBeInstanceOf(
+      FutureSalesDayError,
+    );
+
+    const beforeMidnight = world(new Date(Date.UTC(2000, 5, 30, 21, 30)));
+    await expect(beforeMidnight.record({ TEE: 1 }, "k3", "2000-07-01")).rejects.toBeInstanceOf(
+      FutureSalesDayError,
+    );
+    await expect(beforeMidnight.record({ TEE: 1 }, "k4", "2000-06-30")).resolves.toBeDefined();
+  });
+
+  it("un jour à venir est refusé sans rien écrire, ni tracer", async () => {
+    const { record, sales, postings, journal, discrepancies } = world();
+    await expect(record({ TEE: 99 }, "k", "1970-01-02")).rejects.toBeInstanceOf(
+      FutureSalesDayError,
+    );
+    expect(sales.rows.size).toBe(0);
+    expect(postings.posted).toEqual([]);
+    expect(journal.types()).toEqual([]);
+    expect(await discrepancies.openAt("s")).toEqual([]);
+  });
+});
+
+describe("des ventes qui dépassent ce que le système croyait présent", () => {
+  it("un lot servi en entier n'ouvre aucun écart", async () => {
+    const { record, discrepancies, journal } = world();
+    await record({ TEE: 5 });
+    expect(await discrepancies.openAt("s")).toEqual([]);
+    expect(journal.types()).toEqual(["folie_shop_shop_sales.recorded"]);
+  });
+
+  it("au-delà du physique, chaque promesse part en entière, la plus récente d'abord", async () => {
+    const { record, prepare, promise, sales, reservations, transfers, discrepancies } = world();
+    prepare(preparedTransfer("t1", "TR-2000-0001"));
+    promise({ type: "transfer", id: "t1" }, "s", "TEE", 3);
+    promise({ type: "cart", id: "c" }, "s", "TEE", 2);
+    const id = await record({ TEE: 7 });
+    expect(sales.rows.get(id)).toMatchObject({
+      lines: [{ posted: 5, missing: 2 }],
+      releasedHolders: ["« cart c »", "TR-2000-0001"],
+    });
+    expect(reservations.reservedAt("s", "TEE")).toBe(0);
+    expect(transfers.rows.get("t1")?.status).toBe("draft");
+    expect((await discrepancies.openAt("s")).map((one) => one.pieces)).toEqual([2]);
+  });
+
+  it("de quoi tenir la promesse : personne ne la perd ; une pièce de moins, elle part", async () => {
+    // Cinq pièces, trois promises : vendre deux laisse juste de quoi tenir, vendre trois non.
+    const enough = world();
+    enough.promise({ type: "cart", id: "c" }, "s", "TEE", 3);
+    const kept = await enough.record({ TEE: 2 });
+    expect(enough.sales.rows.get(kept)?.releasedHolders).toEqual([]);
+    expect(enough.reservations.reservedAt("s", "TEE")).toBe(3);
+
+    const short = world();
+    short.promise({ type: "cart", id: "c" }, "s", "TEE", 3);
+    const lost = await short.record({ TEE: 3 });
+    expect(short.sales.rows.get(lost)?.releasedHolders).toEqual(["« cart c »"]);
+    expect(short.reservations.reservedAt("s", "TEE")).toBe(0);
+  });
+
+  it("un SKU inconnu ne laisse ni écart, ni trace, ni mouvement", async () => {
+    const { record, postings, journal, discrepancies } = world();
+    await expect(record({ TEE: 9, FAUTE: 1 })).rejects.toBeInstanceOf(UnknownSoldSkuError);
+    expect(postings.posted).toEqual([]);
+    expect(journal.types()).toEqual([]);
+    expect(await discrepancies.openAt("s")).toEqual([]);
   });
 });
