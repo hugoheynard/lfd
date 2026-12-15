@@ -2415,6 +2415,22 @@ export type {
   FolieShopVocabulariesView,
   FolieShopVocabularyEntry,
 } from "./folie-shop/vocabularies.js";
+export type {
+  AddFolieShopStockBinPayload,
+  FolieShopArchivedProductStockView,
+  FolieShopBinHoldingView,
+  FolieShopIncomingSourceView,
+  FolieShopIncomingStockView,
+  FolieShopItemStockView,
+  FolieShopStockBinView,
+  FolieShopStockLocationKind,
+  FolieShopStockLocationView,
+  FolieShopStockWithBinsView,
+  FolieShopVariantWithoutStockView,
+  OpenFolieShopHostedLocationPayload,
+  OpenFolieShopPhysicalLocationPayload,
+  OpenFolieShopTransitPayload,
+} from "./folie-shop/stock.js";
 export {
   deliveredReviewDraftCorrectionSchema,
   deliveredReviewDraftExtraSchema,

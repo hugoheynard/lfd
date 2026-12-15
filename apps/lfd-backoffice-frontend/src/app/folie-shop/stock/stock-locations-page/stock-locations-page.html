@@ -1,0 +1,72 @@
+<fold-page-layout icon="warehouse" title="Emplacements" separator>
+  <p description>
+    Les lieux qui tiennent du stock : entrepôts, boutiques, boutique en ligne et quarantaines.
+  </p>
+
+  @if (canWrite() && state() === 'ready') {
+    <div pageActions>
+      <fold-popover placement="bottom-end" [(open)]="formOpen">
+        <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-open-location>
+          Nouvel emplacement
+        </button>
+        <div foldPopoverPanel role="dialog" aria-label="Nouvel emplacement">
+          <app-open-location-form [locations]="active()" (opened)="open($event)" />
+        </div>
+      </fold-popover>
+    </div>
+  }
+
+  <div class="content">
+    <app-stock-tabs />
+
+    <fold-tabs
+      #bar="foldTabs"
+      size="compact"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="tab.set($event)"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des emplacements…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les emplacements">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (rows().length === 0) {
+            <fold-empty-state
+              [title]="
+                tab() === 'active' ? 'Aucun emplacement en service' : 'Aucun emplacement archivé'
+              "
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Commencez par un entrepôt : c’est lui qui reçoit les conteneurs.'
+                  : 'Les emplacements archivés se retrouvent ici.'
+              "
+            >
+              <fold-icon empty-icon name="warehouse" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Emplacements"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns()"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event.id)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

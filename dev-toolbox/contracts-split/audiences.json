@@ -93,6 +93,7 @@
   "packages/contracts/backoffice/src/folie-shop/product.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/publication.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/size-chart.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-shop/stock.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/vocabularies.ts": "backoffice",
   "packages/contracts/backoffice/src/growth.ts": "backoffice",
   "packages/contracts/backoffice/src/holder-transfer.ts": "backoffice",

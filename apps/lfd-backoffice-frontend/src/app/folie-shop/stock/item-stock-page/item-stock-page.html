@@ -1,0 +1,98 @@
+<fold-page-layout [title]="sku()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Stock"
+    routerLink="/folie-shop/stock/articles"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’article…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le stock de l’article">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (item(); as current) {
+        @if (current.locations.length === 0 && current.incoming.length === 0) {
+          <fold-empty-state
+            title="Aucune pièce de cet article, et rien à venir"
+            subtitle="S’il devrait y en avoir, vérifiez la référence : une référence qui n’existe pas donne la même réponse."
+          >
+            <fold-icon empty-icon name="package" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <div class="sections">
+            <fold-card>
+              <div class="sections">
+                <fold-element-title
+                  variant="title"
+                  title="Où sont les pièces"
+                  subtitle="Disponible : le physique moins ce qui est déjà promis."
+                />
+                @if (current.locations.length === 0) {
+                  <fold-empty-state title="Aucune pièce présente">
+                    <fold-icon empty-icon name="package" [size]="28" />
+                  </fold-empty-state>
+                } @else {
+                  <fold-data-table
+                    caption="Pièces par emplacement"
+                    narrowLayout="cards"
+                    zebra
+                    [columns]="locationColumns"
+                    [rows]="current.locations"
+                    [rowKey]="locationRowKey"
+                  />
+                }
+              </div>
+            </fold-card>
+
+            <fold-card>
+              <div class="sections">
+                <fold-element-title
+                  variant="title"
+                  title="À venir"
+                  subtitle="Commandé à un fournisseur, en conteneur, ou en transfert."
+                />
+                @if (namesMissing()) {
+                  <fold-callout variant="alert" data-names-missing>
+                    Les noms des emplacements n’ont pas pu être lus.
+                    <button actions foldButton size="sm" emphasis="outline" (click)="reload()">
+                      Réessayer
+                    </button>
+                  </fold-callout>
+                }
+                @if (current.incoming.length === 0) {
+                  <fold-empty-state title="Rien n’est attendu">
+                    <fold-icon empty-icon name="truck" [size]="28" />
+                  </fold-empty-state>
+                } @else {
+                  <fold-data-table
+                    caption="Pièces à venir"
+                    narrowLayout="cards"
+                    zebra
+                    [columns]="incomingColumns()"
+                    [rows]="current.incoming"
+                    [rowKey]="incomingRowKey"
+                  >
+                    <ng-template foldCell="expectedOn" let-row>
+                      <span class="day">
+                        {{ dayOf(row) }}
+                        @if (late(row)) {
+                          <fold-badge variant="warning" content="En retard" />
+                        }
+                      </span>
+                    </ng-template>
+                  </fold-data-table>
+                }
+              </div>
+            </fold-card>
+          </div>
+        }
+      }
+    }
+  }
+</fold-page-layout>

@@ -3,6 +3,7 @@ import { type Routes } from '@angular/router';
 import { permissionGuard } from '../auth/permission.guard';
 
 const CATALOGUE_READ = permissionGuard('folie_shop_catalogue:read');
+const STOCK_READ = permissionGuard('folie_shop_stock:read');
 
 /**
  * Les routes de l'espace **Folie Shop** — la seconde application, textile et
@@ -11,8 +12,8 @@ const CATALOGUE_READ = permissionGuard('folie_shop_catalogue:read');
  * PIM n'y est repris.
  *
  * Chaque écran porte le droit que les routes serveur opposent
- * (`@AdminSurface("folie_shop_catalogue")`) ; les gestes demandent `:write`,
- * que l'écran lit pour les proposer. Toutes les vues sont paresseuses, et ce
+ * (`@AdminSurface("folie_shop_catalogue")`, et `folie_shop_stock` pour le
+ * stock) ; les gestes demandent `:write`, que l'écran lit pour les proposer. Toutes les vues sont paresseuses, et ce
  * fichier aussi : `app.routes.ts` le charge par `loadChildren`, pour que
  * l'espace ne pèse rien dans le chargement initial du back-office.
  */
@@ -79,5 +80,43 @@ export const folieShopRoutes: Routes = [
     canActivate: [CATALOGUE_READ],
     title: 'Couleur — Folie Shop',
     loadComponent: () => import('./colour-page/colour-page').then((m) => m.ColourPage),
+  },
+  // LE STOCK (`documentation/folie-shop/plan-stock.md`, S11). Ses trois vues
+  // ont des chemins dont aucun n'est préfixe d'un autre : les onglets
+  // (`stock-tabs`) n'en allument ainsi qu'un.
+  { path: 'stock', pathMatch: 'full', redirectTo: 'stock/articles' },
+  {
+    path: 'stock/articles',
+    canActivate: [STOCK_READ],
+    title: 'Stock — Folie Shop',
+    loadComponent: () => import('./stock/stock-page/stock-page').then((m) => m.StockPage),
+  },
+  {
+    path: 'stock/articles/:sku',
+    canActivate: [STOCK_READ],
+    title: 'Stock d’un article — Folie Shop',
+    loadComponent: () =>
+      import('./stock/item-stock-page/item-stock-page').then((m) => m.ItemStockPage),
+  },
+  {
+    path: 'stock/emplacements',
+    canActivate: [STOCK_READ],
+    title: 'Emplacements — Folie Shop',
+    loadComponent: () =>
+      import('./stock/stock-locations-page/stock-locations-page').then((m) => m.StockLocationsPage),
+  },
+  {
+    path: 'stock/emplacements/:id',
+    canActivate: [STOCK_READ],
+    title: 'Emplacement — Folie Shop',
+    loadComponent: () =>
+      import('./stock/stock-location-page/stock-location-page').then((m) => m.StockLocationPage),
+  },
+  {
+    path: 'stock/a-surveiller',
+    canActivate: [STOCK_READ],
+    title: 'Stock à surveiller — Folie Shop',
+    loadComponent: () =>
+      import('./stock/stock-watch-page/stock-watch-page').then((m) => m.StockWatchPage),
   },
 ];

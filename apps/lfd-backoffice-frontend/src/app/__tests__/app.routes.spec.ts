@@ -262,6 +262,12 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-shop/tailles/:id': 'folie_shop_catalogue:read',
   'folie-shop/couleurs': 'folie_shop_catalogue:read',
   'folie-shop/couleurs/:id': 'folie_shop_catalogue:read',
+  // Son stock, sous SON droit (folie-shop/plan-stock.md, § 14, S1).
+  'folie-shop/stock/articles': 'folie_shop_stock:read',
+  'folie-shop/stock/articles/:sku': 'folie_shop_stock:read',
+  'folie-shop/stock/emplacements': 'folie_shop_stock:read',
+  'folie-shop/stock/emplacements/:id': 'folie_shop_stock:read',
+  'folie-shop/stock/a-surveiller': 'folie_shop_stock:read',
 
   // **Opérations datées** et **Promotions** — premier niveau depuis le
   // 2026-10-13 (Hugo), sous le mur des espaces qu'elles ont quittés :

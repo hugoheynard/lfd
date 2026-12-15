@@ -60,6 +60,8 @@ const LANDINGS: readonly {
   // Finance (plan-espace-lfd-et-espace-lfc.md, § 2.10) : qui ne tient que
   // `company_finance` atterrit sur son tableau de bord.
   { permission: 'company_finance:read', path: '/finance' },
+  // Le stock de la Folie Shop : qui ne tient que l'entrepôt atterrit sur lui.
+  { permission: 'folie_shop_stock:read', path: '/folie-shop/stock' },
 ];
 
 /**

@@ -471,7 +471,7 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "N'ajoute rien aujourd'hui : aucun geste du catalogue de la Folie Shop n'est encore ouvert. Il ouvrira la création et la publication des produits textile.",
   },
   folie_shop_stock: {
-    read: "Voir les emplacements du stock de la Folie Shop, leurs adresses, et les écarts entre les soldes et le registre des mouvements — jamais une valeur. Pas encore d'écran.",
+    read: "Voir les emplacements du stock de la Folie Shop, leurs adresses, les pièces qu'ils tiennent et ce qui arrive, et les écarts entre les soldes et le registre des mouvements — jamais une valeur.",
     write:
       "Ouvrir un emplacement (entrepôt, boutique, en-ligne, quarantaine, transit), lui ajouter ou archiver une adresse, l'archiver. Il ouvrira les transferts et les inventaires.",
   },

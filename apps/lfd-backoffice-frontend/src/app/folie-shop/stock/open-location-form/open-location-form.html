@@ -1,0 +1,29 @@
+<form class="form" (submit)="$event.preventDefault(); open()">
+  <fold-listbox
+    label="Sorte d’emplacement"
+    required
+    [hint]="hint()"
+    [options]="kindOptions()"
+    [value]="kind()"
+    (selectionChange)="kind.set($event)"
+  />
+  <fold-input
+    label="Nom"
+    placeholder="Entrepôt de Lyon"
+    required
+    [value]="name()"
+    (valueChange)="name.set($event)"
+  />
+  @if (hosted()) {
+    <app-stock-place-picker
+      label="Entrepôt qui l’héberge"
+      [kinds]="['warehouse']"
+      [locations]="locations()"
+      [(locationId)]="hostId"
+      data-host
+    />
+  }
+  <button foldButton type="submit" intent="primary" [disabled]="!canOpen()" [loading]="sending()">
+    Ouvrir
+  </button>
+</form>

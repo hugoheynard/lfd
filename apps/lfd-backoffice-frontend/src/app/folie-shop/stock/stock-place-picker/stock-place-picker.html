@@ -1,0 +1,20 @@
+<fold-listbox
+  class="field"
+  placeholder="Choisir un emplacement"
+  [label]="label()"
+  [options]="locationOptions()"
+  [value]="locationId()"
+  (selectionChange)="chooseLocation($event)"
+/>
+@if (withBin()) {
+  <fold-listbox
+    class="field"
+    label="Adresse"
+    [placeholder]="binPlaceholder()"
+    [disabled]="locationId() === null"
+    [allowClear]="binClearLabel() !== null"
+    [clearLabel]="binClearLabel() ?? ''"
+    [options]="binOptions()"
+    [(value)]="binId"
+  />
+}

@@ -1,0 +1,159 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Emplacements"
+    routerLink="/folie-shop/stock/emplacements"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’emplacement…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger l’emplacement">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (location(); as current) {
+        <div class="sections">
+          @if (current.status === 'archived') {
+            <fold-callout variant="info" data-archived>
+              Cet emplacement est archivé : rien n’y entre ni n’en sort.
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="sections">
+              <fold-element-title
+                variant="title"
+                [title]="kindLabel()"
+                [subtitle]="host() === null ? undefined : 'Hébergé par ' + host()?.name"
+              />
+              <div class="actions">
+                @if (host(); as warehouse) {
+                  <a
+                    foldButton
+                    emphasis="outline"
+                    [routerLink]="['/folie-shop/stock/emplacements', warehouse.id]"
+                    data-host
+                  >
+                    Voir l’entrepôt
+                  </a>
+                }
+                @if (current.status === 'active') {
+                  <a
+                    foldButton
+                    emphasis="outline"
+                    routerLink="/folie-shop/stock/articles"
+                    [queryParams]="{ emplacement: current.id }"
+                  >
+                    Voir son stock
+                  </a>
+                }
+              </div>
+            </div>
+          </fold-card>
+
+          @if (current.kind === 'online') {
+            <fold-callout variant="info" data-shared-bins>
+              Cet emplacement n’a pas d’adresse à lui : ses pièces sont rangées sur celles de
+              l’entrepôt qui l’héberge. Pour en ajouter une, ouvrez l’entrepôt.
+            </fold-callout>
+          } @else {
+            <fold-card>
+              <div class="sections">
+                <fold-element-title
+                  variant="title"
+                  title="Adresses"
+                  subtitle="Allée, étagère, niveau. L’adresse d’origine reste toujours en service."
+                />
+                <fold-data-table
+                  caption="Adresses de l’emplacement"
+                  narrowLayout="cards"
+                  [columns]="binColumns"
+                  [rows]="current.bins"
+                  [rowKey]="binRowKey"
+                >
+                  <ng-template foldCell="actions" let-row>
+                    @if (binOf(row).status === 'active' && current.status === 'active') {
+                      <div class="actions">
+                        <a
+                          foldButton
+                          size="sm"
+                          emphasis="outline"
+                          routerLink="/folie-shop/stock/articles"
+                          [queryParams]="{ emplacement: current.id, adresse: binOf(row).id }"
+                          [attr.aria-label]="'Voir le contenu de ' + binOf(row).code"
+                        >
+                          Voir le contenu
+                        </a>
+                        @if (editable() && !binOf(row).founding) {
+                          <fold-inline-confirm
+                            message="Une adresse archivée ne se rouvre pas, et son code ne resservira pas."
+                            (confirmed)="archiveBin(binOf(row))"
+                          >
+                            <button
+                              foldButton
+                              size="sm"
+                              emphasis="outline"
+                              icon="archive"
+                              [disabled]="busy()"
+                              [attr.aria-label]="'Archiver ' + binOf(row).code"
+                              data-archive-bin
+                            >
+                              Archiver
+                            </button>
+                          </fold-inline-confirm>
+                        }
+                      </div>
+                    } @else {
+                      —
+                    }
+                  </ng-template>
+                </fold-data-table>
+
+                @if (canAddBin()) {
+                  <form class="add" (submit)="$event.preventDefault(); addBin()" data-add-bin>
+                    <fold-input
+                      class="field"
+                      label="Nouvelle adresse"
+                      placeholder="A-03-2"
+                      hint="Lettres et chiffres, séparés par des tirets, points ou barres."
+                      required
+                      [value]="newCode()"
+                      (valueChange)="newCode.set($event)"
+                    />
+                    <button
+                      foldButton
+                      type="submit"
+                      emphasis="outline"
+                      icon="plus"
+                      [disabled]="newCode().trim() === ''"
+                      [loading]="busy()"
+                    >
+                      Ajouter
+                    </button>
+                  </form>
+                }
+              </div>
+            </fold-card>
+          }
+
+          @if (canArchive()) {
+            <fold-danger-zone
+              appearance="section"
+              title="Archiver l’emplacement"
+              actionLabel="Archiver"
+              message="Il doit être vide, sans réservation ni transfert en route vers lui. Un emplacement archivé ne se rouvre pas."
+              [confirmPhrase]="current.name"
+              (confirmed)="archive()"
+              data-archive
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>
