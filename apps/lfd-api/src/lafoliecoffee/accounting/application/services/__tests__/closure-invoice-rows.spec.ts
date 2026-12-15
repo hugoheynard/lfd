@@ -104,6 +104,7 @@ describe("closureInvoiceRows — les factures d'une clôture, une ligne par fact
       expect.objectContaining({
         status: "to_issue",
         orderCount: 1,
+        orderIds: [kept.orderId],
         htCents: vat.taxableBaseCents,
         vatCents: vat.vatCents,
         ttcCents: vat.totalCents,

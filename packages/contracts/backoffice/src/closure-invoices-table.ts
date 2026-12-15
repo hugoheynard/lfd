@@ -43,6 +43,12 @@ export interface ClosureInvoiceRowView {
   readonly day: string | null;
   readonly dayKind: ClosureInvoiceDayKindView;
   readonly orderCount: number;
+  /**
+   * Les bons d'une facture à venir, ceux que `orderCount` compte : l'écran les
+   * range sous elle. Vide pour une facture émise (la commande porte son
+   * numéro) et pour un devis rangé. Absent d'une réponse d'avant ce champ.
+   */
+  readonly orderIds?: readonly string[];
   /** `null` : la pièce ne le porte pas (devis rangé, TTC seul). */
   readonly htCents: number | null;
   readonly vatCents: number | null;

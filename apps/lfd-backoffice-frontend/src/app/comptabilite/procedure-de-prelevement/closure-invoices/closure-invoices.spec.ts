@@ -1,5 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { ClosureInvoiceRowView, ClosureInvoicesTableView } from '@lfd/backoffice-contracts';
+import { provideRouter } from '@angular/router';
+import type {
+  ClosureInvoiceRowView,
+  ClosureInvoicesTableView,
+  ProcedureOrderView,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { CollectionProcedureService } from '../../collection-procedure.service';
@@ -45,6 +50,7 @@ async function boot(read: () => Promise<ClosureInvoicesTableView>): Promise<Worl
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       {
         provide: CollectionProcedureService,
         useValue: {
@@ -91,6 +97,89 @@ describe('ClosureInvoices — les factures de la clôture', () => {
 
     expect(element(world).querySelector('[data-closure-invoices-error]')).not.toBeNull();
     expect(element(world).querySelector('[data-closure-invoices]')).toBeNull();
+  });
+});
+
+function order(orderId: string, over: Partial<ProcedureOrderView> = {}): ProcedureOrderView {
+  return {
+    orderId,
+    orderNumber: `ORD-${orderId}`,
+    companyName: 'Boulangerie du Port SARL',
+    tradeName: 'Le Port',
+    serviceDay: '2030-03-20',
+    fulfillmentMethod: 'delivery',
+    totalCents: 1_000,
+    status: 'receipt_confirmed',
+    invoiceNumber: null,
+    remainderPlannedOn: null,
+    ...over,
+  };
+}
+
+async function withOrders(world: World, orders: readonly ProcedureOrderView[]): Promise<void> {
+  world.fixture.componentRef.setInput('orders', orders);
+  await world.fixture.whenStable();
+  world.fixture.detectChanges();
+}
+
+describe('ClosureInvoices — les bons sous leur facture (Hugo, 2026-12-15)', () => {
+  const ORDERS = [order('a'), order('b'), order('z', { status: 'receipt_to_confirm' })];
+  const table = { rows: [{ ...TO_ISSUE, orderIds: ['a', 'b'] }] };
+
+  it('les garde repliés, les ouvre au clic, et liste à part celles sans facture', async () => {
+    const world = await boot(() => Promise.resolve(table));
+    await withOrders(world, ORDERS);
+
+    expect(element(world).querySelector('[data-invoice-orders]')).toBeNull();
+    const others = element(world).querySelector('[data-orders-without-invoice]');
+    expect(others?.textContent).toContain('ORD-z');
+    expect(others?.textContent).not.toContain('ORD-a');
+
+    element(world)
+      .querySelector<HTMLButtonElement>('[data-closure-invoices] button[aria-expanded]')
+      ?.click();
+    await world.fixture.whenStable();
+    world.fixture.detectChanges();
+
+    const drawer = element(world).querySelector('[data-invoice-orders]');
+    expect(drawer?.textContent).toContain('ORD-a');
+    expect(drawer?.textContent).toContain('ORD-b');
+    expect(drawer?.querySelector('[data-order-client]')).toBeNull();
+  });
+
+  it('un statut choisi ouvre les factures qui en ont, et retire les autres', async () => {
+    const world = await boot(() =>
+      Promise.resolve({ rows: [...table.rows, { ...ISSUED, key: 'issued:vide' }] }),
+    );
+    await withOrders(world, ORDERS);
+    world.fixture.componentRef.setInput('filter', 'receipt_confirmed');
+    await world.fixture.whenStable();
+    world.fixture.detectChanges();
+
+    expect(texts(world, '[data-invoice-trade-name]')).toEqual(['Le Port']);
+    expect(element(world).querySelector('[data-invoice-orders]')?.textContent).toContain('ORD-a');
+    expect(element(world).querySelector('[data-orders-without-invoice]')).toBeNull();
+  });
+
+  it('nomme le site quand la facture couvre des sous-comptes', async () => {
+    const world = await boot(() => Promise.resolve(table));
+    await withOrders(world, [order('a', { companyName: 'CABRI', tradeName: '' }), order('b')]);
+    element(world)
+      .querySelector<HTMLButtonElement>('[data-closure-invoices] button[aria-expanded]')
+      ?.click();
+    await world.fixture.whenStable();
+    world.fixture.detectChanges();
+
+    expect(element(world).querySelector('[data-invoice-orders]')?.textContent).toContain('CABRI');
+  });
+
+  it('garde toutes les commandes à l’écran quand la table est illisible', async () => {
+    const world = await boot(() => Promise.reject(new Error('panne')));
+    await withOrders(world, ORDERS);
+
+    expect(element(world).querySelector('[data-orders-without-invoice]')?.textContent).toContain(
+      'ORD-a',
+    );
   });
 });
 

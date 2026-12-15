@@ -9,6 +9,8 @@
       [columns]="columns"
       [rows]="lines()"
       [rowKey]="rowKey"
+      [(expanded)]="expanded"
+      expandMode="multi"
       data-closure-invoices
     >
       <ng-template foldCell="client" let-row>
@@ -35,6 +37,18 @@
           }
         </span>
       </ng-template>
+      <ng-template foldRowDetail let-row>
+        @if (row.orders.length > 0) {
+          <app-procedure-orders
+            [orders]="row.orders"
+            [caption]="'Les bons de la facture de ' + row.primaryName"
+            [showClient]="row.severalClients"
+            [attr.data-invoice-orders]="row.key"
+          />
+        } @else {
+          <p data-invoice-orders-none>Aucun bon de cette période sous cette facture.</p>
+        }
+      </ng-template>
     </fold-data-table>
     @if (upcoming()) {
       <fold-callout variant="info" data-closure-invoices-note>
@@ -42,5 +56,11 @@
         calculés à la lecture : ils restent indicatifs jusqu’à l’émission.
       </fold-callout>
     }
+  </div>
+}
+@if (others().length > 0) {
+  <div class="ci-stack" data-orders-without-invoice>
+    <fold-element-title variant="title" title="Commandes sans facture" />
+    <app-procedure-orders [orders]="others()" caption="Les commandes de la période sans facture" />
   </div>
 }

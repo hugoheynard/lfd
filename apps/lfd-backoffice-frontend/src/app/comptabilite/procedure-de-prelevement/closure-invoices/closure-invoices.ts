@@ -1,17 +1,35 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
-import type { ClosureInvoiceRowView } from '@lfd/backoffice-contracts';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
+import type {
+  ClosureInvoiceRowView,
+  ProcedureOrderStatusView,
+  ProcedureOrderView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,
   FoldCalloutComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldDataTableRowDetailDirective,
+  FoldElementTitleComponent,
   type FoldTableColumn,
 } from 'fold-ng';
 
 import { CollectionProcedureService } from '../../collection-procedure.service';
 import { euros } from '../../invoice-dossier-format';
 import { clientNames, type ClientNames } from '../client-names';
+import { ProcedureOrders } from '../procedure-orders/procedure-orders';
+import { onlyStatus, ordersByInvoice, type InvoiceWithOrders } from './invoice-orders';
 import { STATUS_VARIANTS, dayLabel, reasonsOf, statusBadgeOf } from './closure-invoices-wording';
 
 const COLUMNS: readonly FoldTableColumn[] = [
@@ -39,6 +57,13 @@ export interface ClosureInvoiceLine extends ClientNames {
   readonly reasons: readonly string[];
 }
 
+/** Une ligne et le tiroir de ses commandes. */
+export interface ClosureInvoiceGroup extends ClosureInvoiceLine {
+  readonly orders: readonly ProcedureOrderView[];
+  /** Une commande est au nom d'un autre que le payeur : un sous-compte, à nommer. */
+  readonly severalClients: boolean;
+}
+
 /** Une ligne du serveur, mise en mots. */
 export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
   const badge = statusBadgeOf(row);
@@ -58,10 +83,22 @@ export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
   };
 }
 
+/** La ligne d'une facture avec ses commandes. */
+function groupOf({ row, orders }: InvoiceWithOrders): ClosureInvoiceGroup {
+  return {
+    ...lineOf(row),
+    orders,
+    severalClients: orders.some((order) => order.companyName !== row.legalName),
+  };
+}
+
 /**
  * **Les factures de la clôture, une ligne par facture** (Hugo, 2026-12-07 ;
  * plan `plan-page-procedure-de-prelevement.md`, § 13) : les émises avec leurs
- * montants figés, puis celles à venir telles que le pointage les range.
+ * montants figés, puis celles à venir telles que le pointage les range. Les
+ * commandes de chacune sont dans son tiroir, replié (Hugo, 2026-12-15) ; celles
+ * qu'aucune facture ne porte se listent dessous. Un statut choisi dans les
+ * chiffres clés réduit les deux, et ouvre les tiroirs qu'il laisse.
  *
  * Se relit quand l'onglet est relu (`stamp` : la vue de l'onglet, nouvelle
  * après « Émettre »). Rien n'est recalculé ici : montants, jours et statuts
@@ -75,6 +112,9 @@ export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
     FoldCalloutComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
+    FoldDataTableRowDetailDirective,
+    FoldElementTitleComponent,
+    ProcedureOrders,
   ],
   templateUrl: './closure-invoices.html',
   styleUrl: './closure-invoices.scss',
@@ -84,14 +124,40 @@ export class ClosureInvoices {
   readonly periodClosesAt = input.required<string>();
   /** Change quand l'onglet est relu : la table se relit avec lui. */
   readonly stamp = input<unknown>(null);
+  /** Les commandes de la période, toutes : le rangement est fait ici. */
+  readonly orders = input<readonly ProcedureOrderView[]>([]);
+  /** Le statut choisi dans les chiffres clés ; `null` : tous. */
+  readonly filter = input<ProcedureOrderStatusView | null>(null);
 
   private readonly api = inject(CollectionProcedureService);
 
   protected readonly columns = COLUMNS;
   protected readonly rowKey = (row: ClosureInvoiceLine): string => row.key;
 
-  protected readonly lines = signal<readonly ClosureInvoiceLine[]>([]);
-  protected readonly upcoming = signal(false);
+  /** `null` tant que la table n'a pas répondu : aucune commande n'est encore « sans facture ». */
+  private readonly table = signal<readonly ClosureInvoiceRowView[] | null>(null);
+
+  private readonly grouped = computed(() =>
+    onlyStatus(ordersByInvoice(this.table() ?? [], this.orders()), this.filter()),
+  );
+  protected readonly lines = computed(() => this.grouped().invoices.map(groupOf));
+  /** Les commandes sans facture ; toutes quand la table est illisible. */
+  protected readonly others = computed(() =>
+    this.table() === null && this.error() === null ? [] : this.grouped().others,
+  );
+  protected readonly upcoming = computed(() =>
+    (this.table() ?? []).some((row) => row.status !== 'issued' && row.status !== 'quote_shelved'),
+  );
+
+  /** Les tiroirs ouverts : aucun à l'arrivée, ceux que le filtre laisse quand on en pose un. */
+  protected readonly expanded = linkedSignal<
+    ProcedureOrderStatusView | null,
+    ReadonlySet<string | number>
+  >({
+    source: this.filter,
+    computation: (status) =>
+      new Set(status === null ? [] : untracked(this.lines).map((line) => line.key)),
+  });
   protected readonly error = signal<string | null>(null);
 
   constructor() {
@@ -106,10 +172,7 @@ export class ClosureInvoices {
   private async load(legalEntityId: string, periodClosesAt: string): Promise<void> {
     try {
       const { rows } = await this.api.invoicesTable(legalEntityId, periodClosesAt);
-      this.lines.set(rows.map(lineOf));
-      this.upcoming.set(
-        rows.some((row) => row.status !== 'issued' && row.status !== 'quote_shelved'),
-      );
+      this.table.set(rows);
       this.error.set(null);
     } catch (caught) {
       this.error.set(httpErrorMessage(caught, 'Les factures de la clôture sont illisibles.'));

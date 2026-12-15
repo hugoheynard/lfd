@@ -66,6 +66,7 @@ function issuedRow(
     day: invoice.issuedOn,
     dayKind: "issued",
     orderCount: invoice.orderCount,
+    orderIds: [],
     htCents: amounts?.htCents ?? null,
     vatCents: amounts?.vatCents ?? null,
     ttcCents: amounts?.ttcCents ?? invoice.totalCents,
@@ -87,6 +88,7 @@ function shelvedRow(
     day: instantToLocal(new Date(quote.createdAt)).day,
     dayKind: "shelved",
     orderCount: quote.orderCount,
+    orderIds: [],
     // Un devis n'est pas une facture : il ne porte que son TTC (§ 13.4, S6).
     htCents: null,
     vatCents: null,
@@ -99,8 +101,8 @@ function shelvedRow(
 }
 
 function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): ClosureInvoiceRowView {
-  const billable = group.orders.filter((row) => row.billable).map((row) => row.order.frozen);
-  const { vat } = simulateInvoiceDossier(billable).invoice;
+  const billable = group.orders.filter((row) => row.billable).map((row) => row.order);
+  const { vat } = simulateInvoiceDossier(billable.map((order) => order.frozen)).invoice;
   const retained = group.verdict === "retained";
   return {
     key: `upcoming:${group.payerId}:${group.mandateReference ?? ""}:${group.budgetCommitmentNumber ?? ""}`,
@@ -108,6 +110,7 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
     ...namesOf(group.payerId, group.payerName, input.names),
     ...dayOf(group, input),
     orderCount: billable.length,
+    orderIds: billable.map((order) => order.orderId),
     htCents: vat.taxableBaseCents,
     vatCents: vat.vatCents,
     ttcCents: vat.totalCents,

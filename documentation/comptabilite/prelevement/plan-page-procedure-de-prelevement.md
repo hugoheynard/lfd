@@ -835,6 +835,18 @@ réceptions, pas les factures qui partiront. Au-dessus d'elle, l'onglet
   (`GetClosureInvoicesTableHandler`), calcul pur `closureInvoiceRows` ; écran
   `procedure-de-prelevement/closure-invoices/`.
 
+### 13.1 bis Les bons, repliés sous leur facture (Hugo, 2026-12-15)
+
+Chaque facture ouvre un tiroir, fermé à l'arrivée, avec ses commandes
+(`ordersByInvoice`). Une facture émise se reconnaît au
+numéro que la commande porte ; une facture à venir dit ses bons
+(`ClosureInvoiceRowView.orderIds`). La colonne « Client » ne paraît dans le
+tiroir que si un bon est au nom d'un sous-compte. Les commandes sans facture
+(réception à confirmer, reste à relivrer, devis rangé) se listent dessous,
+sous « Commandes sans facture » ; si la table des factures est illisible,
+toutes y sont. Un chiffre clé choisi ne garde que les factures qui ont une
+commande de ce statut, et ouvre leur tiroir.
+
 ### 13.1 Le badge et le bouton comptent des factures
 
 Le badge de l'onglet « Factures » compte les factures qui vont être produites
