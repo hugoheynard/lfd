@@ -202,6 +202,7 @@ describe("DeliveredCorrectionDesk — le geste", () => {
         id: "cor_000001",
         orderId: "ord_1",
         departing: SIX,
+        gestures: [],
         reasonCode: "shortfall_not_declared",
         reason: "Manque non déclaré au départ",
         recordedByStaffId: AUTHOR,

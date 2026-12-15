@@ -4,6 +4,7 @@ import { CompanyFollowAspect, OrderStatus } from "../../../platform/database/cli
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { CustomerVolumeReader } from "../domain/ports/customer-volume.reader.js";
 import type { VolumeWindow } from "../domain/ports/sku-volume.reader.js";
+import { SOLD_ONCE } from "./sold-once.where.js";
 
 /**
  * Les statuts qui **comptent** dans le cumul d'un engagement.
@@ -82,6 +83,7 @@ export class PrismaCustomerVolumeReader extends CustomerVolumeReader {
         sku: { in: [...skus] },
         order: {
           status: { in: [...COUNTED_STATUSES] },
+          ...SOLD_ONCE,
           OR: [
             { companyId, createdAt: { gte: window.from, lt: window.to } },
             ...followers.map((period) => ({

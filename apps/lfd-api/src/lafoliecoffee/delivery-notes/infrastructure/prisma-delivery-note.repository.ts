@@ -11,6 +11,7 @@ import {
 import { versionToKeep } from "../domain/services/delivery-note-version.js";
 import { dateOf, NOTE_INCLUDE, stateOf } from "./delivery-note.rows.js";
 import { termsColumns } from "./delivery-note-terms.columns.js";
+import { deliveryNoteLineGestureColumnOf } from "./delivery-note-line-gesture.column.js";
 import { deliveryNoteLineOptionsColumnOf } from "./delivery-note-line-options.column.js";
 
 /** Les colonnes qui bougent avec l'état du BL. */
@@ -37,7 +38,9 @@ function progressColumns(head: Omit<DeliveryNoteState, "lines">) {
  *
  * `save` remplace les lignes (supprimer puis recréer), comme la révision le
  * fait des lignes d'une commande : un BL prévu est un brouillon réécrit à
- * chaque arrêt (plan E1, § 6). Le BL lui-même n'est jamais supprimé.
+ * chaque arrêt (plan E1, § 6). Une impression ou une référence corrigée
+ * passent aussi par là : toute colonne d'une ligne se relit ET se réécrit, le
+ * geste commercial compris, sans quoi elle s'efface en silence. Le BL lui-même n'est jamais supprimé.
  *
  * Il injecte `PrismaService`, routé vers la transaction ambiante : il écrit
  * dans l'unité de travail de son appelant (plan E2, § 8.3).
@@ -183,11 +186,12 @@ export class PrismaDeliveryNoteRepository extends DeliveryNoteRepository {
   }
 
   private lineRows(noteId: string, lines: DeliveryNoteState["lines"]) {
-    return lines.map(({ optionChoices, ...line }) => ({
+    return lines.map(({ optionChoices, gesture, ...line }) => ({
       id: this.ids.next(),
       noteId,
       ...line,
       options: deliveryNoteLineOptionsColumnOf(optionChoices),
+      gesture: deliveryNoteLineGestureColumnOf(gesture),
     }));
   }
 }

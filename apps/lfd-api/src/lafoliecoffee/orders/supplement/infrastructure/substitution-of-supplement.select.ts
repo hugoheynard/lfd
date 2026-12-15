@@ -16,7 +16,7 @@ const SUBSTITUTION = "substitution";
 /** La sorte d'un lien « article en plus » (même CHECK). */
 const SUPPLEMENT = "supplement";
 /** La sorte d'un lien de geste commercial (même CHECK). */
-const GESTURE = "gesture";
+export const GESTURE_SUPPLEMENT_KIND = "gesture";
 
 const NAMED_LINE_SELECT = { sku: true, productNameSnapshot: true } as const;
 
@@ -92,7 +92,9 @@ export function supplementOriginOf(
 export function supplementGestureOriginOf(
   row: SupplementOfRow | null,
 ): { readonly originOrderNumber: string } | null {
-  return row?.kind === GESTURE ? { originOrderNumber: row.originOrder.orderNumber } : null;
+  return row?.kind === GESTURE_SUPPLEMENT_KIND
+    ? { originOrderNumber: row.originOrder.orderNumber }
+    : null;
 }
 
 function columnsArticle(

@@ -3,13 +3,14 @@ import { lineTotalCents, saleQuantity, type SaleUnit } from "@lfd/money";
 
 import type { SupplementLine } from "../../../orders/supplement/domain/services/supplement-outcome.js";
 import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
-import { gestureOfLine, NO_GESTURE_FIGURES } from "./delivered-review-gesture-figures.js";
+import { gestureOfLine } from "./delivered-review-gesture-figures.js";
 import { DeliveredReviewUnpricedLineError } from "../errors/delivered-review-errors.js";
 import {
   pricingOfReplacement,
   type DeliveredReviewRequest,
   type ReviewReplacement,
 } from "./delivered-review-lines.js";
+import { reviewNoteArticlesOf, type ReviewNoteArticle } from "./review-note-articles.js";
 import type {
   DeliveredReviewFigures,
   ReviewChange,
@@ -52,8 +53,8 @@ export interface DeliveredReviewFiguresInput {
  * coûtaient les repris. Les remises de panier ne se répartissent pas par
  * ligne dans la facture : elles restent dans `remainderCents`.
  *
- * Un article présent sur plusieurs lignes du bon (des options) porte
- * l'écart de quantité et le remplacement sur sa PREMIÈRE ligne.
+ * Un article fait UNE ligne de chiffres, toutes ses lignes du bon sommées
+ * ({@link reviewNoteArticlesOf}) : un geste commercial découpe la sienne.
  *
  * @throws {DeliveredReviewUnpricedLineError} un remplaçant ou un article en
  *   plus absent du complément.
@@ -90,45 +91,30 @@ export function deliveredReviewFiguresOf(
 }
 
 function noteLinesOf(input: DeliveredReviewFiguresInput): readonly ReviewNoteLineFigures[] {
-  const seen = new Set<string>();
-  return input.noteLines.map((line) => {
-    const first = !seen.has(line.sku);
-    seen.add(line.sku);
-    return first ? noteLineOf(input, line) : unchangedOf(line);
-  });
+  return reviewNoteArticlesOf(input.noteLines).map((article) => noteLineOf(input, article));
 }
 
-function unchangedOf(line: DeliveryNoteLineState): ReviewNoteLineFigures {
+function identityOf(article: ReviewNoteArticle) {
   return {
-    ...identityOf(line),
-    orderedQuantity: line.quantity,
-    deliveredQuantity: line.quantity,
-    missingQuantity: 0,
-    replacedQuantity: 0,
-    unreplacedQuantity: 0,
-    effectCents: 0,
-    ledger: [],
-    replacement: null,
-    ...NO_GESTURE_FIGURES,
+    sku: article.sku,
+    productName: article.productName,
+    saleUnit: article.saleUnit,
+    quantity: article.quantity,
+    unitPriceMillicents: article.unitPriceMillicents,
   };
 }
 
-function identityOf(line: DeliveryNoteLineState) {
-  return {
-    sku: line.sku,
-    productName: line.productName,
-    saleUnit: line.saleUnit,
-    quantity: line.quantity,
-    unitPriceMillicents: line.unitPriceMillicents,
-  };
-}
-
-/** Une ligne du bon : l'écart de quantité, puis son remplacement s'il en a un. */
+/**
+ * Un article du bon : l'écart de quantité, puis son remplacement s'il en a un.
+ * Les articles sous un geste que le bon porte déjà gardent leur prix figé :
+ * l'écart ne se compte que sur les autres.
+ */
 function noteLineOf(
   input: DeliveredReviewFiguresInput,
-  line: DeliveryNoteLineState,
+  line: ReviewNoteArticle,
 ): ReviewNoteLineFigures {
-  const totalOf = (quantity: number) => priced(line.unitPriceMillicents, quantity, line.saleUnit);
+  const totalOf = (quantity: number) =>
+    priced(line.unitPriceMillicents, quantity - line.gesturedQuantity, line.saleUnit);
   const delivered =
     input.request.corrections.find((one) => one.sku === line.sku)?.delivered ?? line.quantity;
   const ledger: ReviewLedgerEntry[] = [];
@@ -137,7 +123,7 @@ function noteLineOf(
       kind: "quantity",
       quantityBefore: line.quantity,
       quantityAfter: delivered,
-      amountCents: totalOf(delivered) - line.lineTotalCents,
+      amountCents: totalOf(delivered) - line.atOrderPriceCents,
     });
   }
   const replacement = input.request.replacements.find((one) => one.replaced.sku === line.sku);
@@ -163,7 +149,7 @@ function noteLineOf(
   const replaced = prices?.missingQuantity ?? 0;
   const ordered = input.ordered.get(line.sku) ?? line.quantity;
   const missing = Math.max(ordered - (delivered - replaced), 0);
-  const gesture = gestureOfLine(input, line, delivered - replaced);
+  const gesture = gestureOfLine(input, line, delivered - replaced - line.gesturedQuantity);
   return {
     ...identityOf(line),
     orderedQuantity: ordered,

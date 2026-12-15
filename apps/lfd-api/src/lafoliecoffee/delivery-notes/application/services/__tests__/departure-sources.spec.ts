@@ -1,3 +1,4 @@
+import { departingGesture } from "../../../domain/services/__tests__/departing-gesture.fixture.js";
 import { TechnicalError } from "../../../../../platform/shared/errors/app-error.js";
 import { InMemoryShortfallDecisions } from "../../__tests__/delivery-note-doubles.js";
 import {
@@ -40,7 +41,10 @@ describe("DepartureSources", () => {
 
   it("un livré corrigé part avec les règles figées de sa commande", async () => {
     const { corrections, adjustments, sources } = scene();
-    corrections.live.set("ord_2", [{ sku: "CRO", quantity: 3 }]);
+    corrections.live.set("ord_2", {
+      departing: [{ sku: "CRO", quantity: 3 }],
+      gestures: [],
+    });
     adjustments.byOrder.set("ord_2", RULES);
 
     const of = await sources.of(["ord_1", "ord_2"]);
@@ -52,13 +56,29 @@ describe("DepartureSources", () => {
     expect(of.has("ord_1")).toBe(false);
   });
 
+  it("🔴 ses gestes commerciaux partent avec lui : sans eux, une réécriture rendrait le plein tarif", async () => {
+    const { corrections, adjustments, sources } = scene();
+    const departing = [{ sku: "CRO", quantity: 3 }];
+    corrections.live.set("ord_2", { departing, gestures: [departingGesture()] });
+    adjustments.byOrder.set("ord_2", RULES);
+
+    expect((await sources.of(["ord_2"])).get("ord_2")).toEqual({
+      departing,
+      adjustments: RULES,
+      gestures: [departingGesture()],
+    });
+  });
+
   it("une commande qui porte les deux est une erreur technique, qui la nomme", async () => {
     const { decisions, corrections, adjustments, sources } = scene();
     decisions.decided.set("ord_1", {
       departing: [{ sku: "CRO", quantity: 6 }],
       adjustments: RULES,
     });
-    corrections.live.set("ord_1", [{ sku: "CRO", quantity: 3 }]);
+    corrections.live.set("ord_1", {
+      departing: [{ sku: "CRO", quantity: 3 }],
+      gestures: [],
+    });
     adjustments.byOrder.set("ord_1", RULES);
 
     const error = await sources.of(["ord_1"]).catch((caught: unknown) => caught);

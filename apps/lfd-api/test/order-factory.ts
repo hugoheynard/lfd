@@ -59,6 +59,12 @@ export interface OrderLineSeed {
   readonly quantity: number;
   /** Absente = `piece`, comme la boutique d'avant le poids. */
   readonly saleUnit?: "piece" | "weight";
+  /** « dont 2 tranchés » : les options demandées ; absentes = aucune. */
+  readonly optionChoices?: readonly {
+    readonly group: string;
+    readonly choice: string;
+    readonly quantity: number;
+  }[];
 }
 
 /** Retrait à un point, ou livraison à une adresse (du carnet ou dictée). */

@@ -1,12 +1,44 @@
-import type { AdminOrderAdjustments, AdminOrderBillable, CustomerOrderView } from '@lfd/contracts';
+import type {
+  AdminCorrectedArticle,
+  AdminOrderAdjustments,
+  AdminOrderBillable,
+  CustomerOrderView,
+} from '@lfd/contracts';
 
 import { saleQuantityLabel } from '../catalog/sale-terms';
 import { formatCents } from './order-format';
 import type { TotalRow } from './order-pricing';
 
 /**
+ * **Un article corrigé, gestes commerciaux compris** : des articles partis sur
+ * un complément de geste (`gestures`) ont bien été livrés, mais ce n'est pas
+ * ce bon qui les dit. `delivered` les compte ; `mention` dit où ils sont :
+ * « 50 en geste commercial, voir ORD-788 », `null` sans geste.
+ */
+export function correctedArticleGestures(article: AdminCorrectedArticle): {
+  readonly delivered: number;
+  readonly mention: string | null;
+} {
+  const gestures = article.gestures ?? [];
+  return {
+    delivered: gestures.reduce((sum, gesture) => sum + gesture.quantity, article.delivered),
+    mention:
+      gestures.length === 0
+        ? null
+        : gestures
+            .map(
+              ({ quantity, orderNumber }) =>
+                `${saleQuantityLabel(quantity, article.saleUnit)} en geste commercial, voir ${orderNumber}`,
+            )
+            .join(', '),
+  };
+}
+
+/**
  * **Ce que la correction du livré EN VIGUEUR a changé**, par SKU : « 80
- * commandés · 50 livrés » (« 1,25 kg commandés · 750 g livrés » au poids).
+ * commandés · 50 livrés » (« 1,25 kg commandés · 750 g livrés » au poids). Des
+ * articles partis sous un geste commercial comptent livrés : « 50 commandés ·
+ * 50 livrés, dont 50 en geste commercial, voir ORD-788 ».
  *
  * Seule la correction en vigueur compte : une correction remplacée ne dit plus
  * ce qui est parti. Une commande sans rattrapage, un complément, ou une
@@ -18,11 +50,15 @@ export function correctedLineLabels(
   if (adjustments?.role !== 'origin') return new Map();
   const current = adjustments.corrections.find((correction) => correction.current);
   return new Map(
-    (current?.articles ?? []).map((article) => [
-      article.sku,
-      `${saleQuantityLabel(article.ordered, article.saleUnit)} commandés · ` +
-        `${saleQuantityLabel(article.delivered, article.saleUnit)} livrés`,
-    ]),
+    (current?.articles ?? []).map((article) => {
+      const { delivered, mention } = correctedArticleGestures(article);
+      return [
+        article.sku,
+        `${saleQuantityLabel(article.ordered, article.saleUnit)} commandés · ` +
+          `${saleQuantityLabel(delivered, article.saleUnit)} livrés` +
+          (mention === null ? '' : `, dont ${mention}`),
+      ];
+    }),
   );
 }
 

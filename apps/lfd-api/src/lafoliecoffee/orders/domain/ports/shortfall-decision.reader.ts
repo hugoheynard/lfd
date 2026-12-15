@@ -2,6 +2,7 @@ import type { CartAdjustment, DeliveryVatMode, LateFeeAdjustment } from "@lfd/co
 
 import type { DepartingQuantity } from "../entities/shortfall-decision.js";
 import type { FrozenBasketDiscount } from "../services/frozen-basket-discounts.js";
+import type { DepartingGesture } from "../value-objects/departing-gesture.js";
 import type { FreeDelivery } from "../value-objects/free-delivery.js";
 
 /**
@@ -46,6 +47,11 @@ export interface FrozenExactTerms {
 export interface DecidedDeparture {
   readonly departing: readonly DepartingQuantity[];
   readonly adjustments: FrozenOrderAdjustments;
+  /**
+   * Les gestes commerciaux sur ce qui part, leurs articles compris dans
+   * `departing` — seul un livré corrigé en porte. Absent : aucun.
+   */
+  readonly gestures?: readonly DepartingGesture[];
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   type DeliveredInputProblem,
 } from "../errors/delivered-correction-errors.js";
 import type { OrderOfferedValue } from "../../../orders/domain/value-objects/order-offer.js";
+import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
 import { departingSourceOf } from "./departing-source.js";
 import { offeredDepartureOf } from "./offered-departure.js";
 
@@ -19,7 +20,7 @@ export interface DeliveredCorrectionSeen {
   readonly billableAfterCents: number;
 }
 
-/** Une ligne du bon, remise puis corrigée. */
+/** Un article du bon, remis puis corrigé : toutes ses lignes sommées, gestes compris. */
 export interface DeliveredCorrectionLine {
   readonly sku: string;
   readonly productName: string;
@@ -141,22 +142,37 @@ export function deliveredCorrectionOutcomeOf<T extends DeliveryNoteSource>(
   return {
     billableBeforeCents: before.terms?.totalCents ?? 0,
     billableAfterCents: source.terms.totalCents,
-    lines: source.lines.map((after, index) => {
-      const was = before.lines[index];
-      return {
-        sku: after.sku,
-        productName: after.productName,
-        saleUnit: after.saleUnit,
-        quantityBefore: was?.quantity ?? 0,
-        quantityAfter: after.quantity,
-        lineTotalBeforeCents: was?.lineTotalCents ?? 0,
-        lineTotalAfterCents: after.lineTotalCents,
-      };
-    }),
+    lines: correctionLinesOf(before.lines, source.lines),
     source,
     offeredValue,
     offeredValueBefore,
   };
+}
+
+/**
+ * Avant et après, **un article à la fois** : un geste commercial découpe sa
+ * ligne, et un livré corrigé peut changer le nombre de lignes — comparer par
+ * rang prêterait à un article la quantité d'un autre.
+ */
+function correctionLinesOf(
+  before: readonly DeliveryNoteLineState[],
+  after: readonly DeliveryNoteLineState[],
+): readonly DeliveredCorrectionLine[] {
+  const articles = new Map(after.map((line) => [line.sku, line]));
+  const sumOf = (
+    lines: readonly DeliveryNoteLineState[],
+    sku: string,
+    read: (line: DeliveryNoteLineState) => number,
+  ): number => lines.filter((line) => line.sku === sku).reduce((sum, line) => sum + read(line), 0);
+  return [...articles.values()].map(({ sku, productName, saleUnit }) => ({
+    sku,
+    productName,
+    saleUnit,
+    quantityBefore: sumOf(before, sku, (line) => line.quantity),
+    quantityAfter: sumOf(after, sku, (line) => line.quantity),
+    lineTotalBeforeCents: sumOf(before, sku, (line) => line.lineTotalCents),
+    lineTotalAfterCents: sumOf(after, sku, (line) => line.lineTotalCents),
+  }));
 }
 
 /** Le livré que le bon remis dit, article par article. */

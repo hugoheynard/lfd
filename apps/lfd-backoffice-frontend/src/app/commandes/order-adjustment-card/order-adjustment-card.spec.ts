@@ -122,6 +122,40 @@ describe('OrderAdjustmentCard — le rattrapage d’une commande', () => {
     );
   });
 
+  /** Régression : « Pain sandwich : 50 → 0 » pour des articles bien partis, en geste commercial. */
+  it('des articles partis sous un geste commercial ne se disent pas manquants', () => {
+    const article = {
+      sku: 'SANDWICH',
+      productName: 'Pain sandwich',
+      saleUnit: 'piece',
+      gestures: [{ orderId: 'ord_788', orderNumber: 'ORD-788', quantity: 20 }],
+    } as const;
+    const el = mount({
+      role: 'origin',
+      supplements: [],
+      corrections: [
+        {
+          recordedAt: '2026-11-30T12:00:00.000Z',
+          reason: 'Geste',
+          current: true,
+          supplementOrderId: null,
+          approval: null,
+          articles: [
+            { ...article, ordered: 20, delivered: 0 },
+            { ...article, sku: 'BURGER', productName: 'Pain burger', ordered: 80, delivered: 30 },
+          ],
+        },
+      ],
+    });
+    const said = [...el.querySelectorAll('[data-correction-articles] li')].map((li) =>
+      squash(li.textContent),
+    );
+    expect(said).toEqual([
+      'Pain sandwich : 20 en geste commercial, voir ORD-788',
+      'Pain burger : 80 → 50, dont 20 en geste commercial, voir ORD-788',
+    ]);
+  });
+
   it('une origine liste ses compléments et ses corrections, en vigueur ou remplacées', () => {
     const el = mount({
       role: 'origin',

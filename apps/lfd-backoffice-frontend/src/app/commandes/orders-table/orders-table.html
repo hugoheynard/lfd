@@ -33,6 +33,14 @@
       @if (origin(row); as pill) {
         <fold-badge variant="accent" [content]="pill" />
       }
+      @if (row.gestureOnOrderNumber; as gestured) {
+        <!-- Ses articles sont ceux d'une autre commande, refacturés à prix réduit. -->
+        <fold-badge
+          variant="info"
+          [content]="'Geste commercial sur ' + gestured"
+          data-gesture-supplement
+        />
+      }
       @if (row.supply === 'shelf') {
         <!-- Lot L6 : prise sur le stock de la vitrine, pas fabriquée pour elle. -->
         <fold-badge variant="success" content="Sur stock" data-shelf />
@@ -191,6 +199,13 @@
           <fold-badge [variant]="paymentTone(row)" [content]="payment(row)" />
           @if (paidByCard(row)) {
             <fold-badge variant="neutral" content="Par carte" />
+          }
+          @if (row.gestureOnOrderNumber; as gestured) {
+            <fold-badge
+              variant="info"
+              [content]="'Geste commercial sur ' + gestured"
+              data-gesture-supplement
+            />
           }
           @if (row.shortfallReportedAt !== null) {
             <fold-badge variant="warning" content="Manque signalé" />

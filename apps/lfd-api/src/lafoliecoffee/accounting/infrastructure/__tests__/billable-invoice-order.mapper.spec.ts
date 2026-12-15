@@ -45,6 +45,7 @@ function noteLine(sku: string, quantity: number, saleUnit = "piece") {
     saleUnit,
     lineTotalCents: quantity * 100,
     pickupDiscountEligible: null,
+    gesture: null,
   };
 }
 

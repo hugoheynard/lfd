@@ -151,6 +151,9 @@ export class DeliveredReviewJudge {
     const note = await this.corrections.examine(order);
     const review = resolvedReviewOf(order, note.toState().lines, said);
     const { corrected, departing, lines } = reviewDepartingOf(order, note, review);
+    if (corrected !== null) {
+      await this.corrections.ensureNotOnGestureSupplement(order, note, corrected);
+    }
     const correction = await this.corrections.judgeOn(order, note, departing ?? []);
     ensureGestureBillable(order.orderNumber, review, correction);
     const { baseline, substituted } = ceilingBaselineOf(review, corrected, departing, lines);
@@ -251,6 +254,8 @@ function correctedNoteOf(
   const recomposed = departingSourceOf(order, {
     departing: corrected,
     adjustments: correction.adjustments,
+    // Les gestes que le bon garde sont des deux côtés de la cible : ils s'y annulent.
+    gestures: correction.gestures,
   });
   const source = isOfferRegime(correction.regime)
     ? offeredDepartureOf(recomposed).source

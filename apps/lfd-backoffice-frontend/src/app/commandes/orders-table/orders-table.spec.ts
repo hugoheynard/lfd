@@ -128,6 +128,14 @@ describe('OrdersTable', () => {
     expect(el.querySelectorAll('[data-not-pointed]')).toHaveLength(2);
   });
 
+  it('le complément d’un geste commercial nomme sa commande d’origine, et lui seul', () => {
+    const el = render([row({ gestureOnOrderNumber: 'ORD-548' }), row({ id: 'o_2' })], true)
+      .nativeElement as HTMLElement;
+    const badges = [...el.querySelectorAll('td [data-gesture-supplement]')];
+    expect(badges).toHaveLength(1);
+    expect(badges[0]?.textContent).toContain('Geste commercial sur ORD-548');
+  });
+
   it('sans lecture du pointage, la colonne se tait', () => {
     expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Pointée');
   });

@@ -20,6 +20,8 @@ const saleUnitSchema = z.enum(["piece", "weight"]);
  * version se relit comme avant. `replacingCeilingCents` : la remise de
  * plafond du complément, absente sans remise. `adjustmentHeading` : la tête
  * d'un rattrapage (complément, bon rectifié), absente sans rattrapage.
+ * `gestureOrderNumber` : des articles partis sur un complément de geste
+ * commercial, absente d'une version figée avant, qui les dit « non livrés ».
  */
 const renderedSchema = z.object({
   note: clientNoteSchema,
@@ -38,6 +40,7 @@ const renderedSchema = z.object({
           }),
         )
         .optional(),
+      gestureOrderNumber: z.string().optional(),
     }),
   ),
   replacing: z

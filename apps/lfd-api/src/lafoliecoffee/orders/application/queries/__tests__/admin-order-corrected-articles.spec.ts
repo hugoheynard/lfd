@@ -74,4 +74,27 @@ describe("les articles d'une correction du livré", () => {
 
     expect(correctedArticlesOf(correction, [BREAD])).toEqual([]);
   });
+
+  /** Régression (ORD-548) : des articles partis en geste commercial se lisaient « 80 → 0 ». */
+  it("des articles partis sur un complément de geste disent combien, et sur quelle commande", () => {
+    const correction = correctionRecord({ departing: [{ sku: BREAD.sku, quantity: 30 }] });
+    const gesture = {
+      originOrderId: "origin",
+      supplementOrderId: "ord_788",
+      supplementOrderNumber: "ORD-788",
+      recordedAt: correction.recordedAt,
+      articles: [{ sku: BREAD.sku, quantity: 20, saleUnit: "piece" as const }],
+    };
+
+    expect(correctedArticlesOf(correction, [BREAD], [gesture])).toEqual([
+      expect.objectContaining({
+        ordered: 80,
+        delivered: 30,
+        gestures: [{ orderId: "ord_788", orderNumber: "ORD-788", quantity: 20 }],
+      }),
+    ]);
+    // Une correction d'avant le geste n'en savait rien.
+    const later = { ...gesture, recordedAt: new Date(correction.recordedAt.getTime() + 1) };
+    expect(correctedArticlesOf(correction, [BREAD], [later])[0]).not.toHaveProperty("gestures");
+  });
 });

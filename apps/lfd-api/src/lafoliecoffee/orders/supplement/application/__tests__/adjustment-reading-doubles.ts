@@ -7,6 +7,10 @@ import {
   type OrderCorrectionRecord,
 } from "../../../../delivery-notes/domain/ports/order-corrections.reader.js";
 import {
+  GestureSupplementsReader,
+  type GestureSupplement,
+} from "../../domain/ports/gesture-supplements.reader.js";
+import {
   OrderSubstitutionsReader,
   type OrderSubstitution,
 } from "../../domain/ports/order-substitutions.reader.js";
@@ -54,6 +58,21 @@ export class FixedSubstitutions extends OrderSubstitutionsReader {
   }
 }
 
+export class FixedGestureSupplements extends GestureSupplementsReader {
+  readonly asked: (readonly string[])[] = [];
+
+  constructor(private readonly gestures: readonly GestureSupplement[] = []) {
+    super();
+  }
+
+  onOrigins(originOrderIds: readonly string[]): Promise<readonly GestureSupplement[]> {
+    this.asked.push(originOrderIds);
+    return Promise.resolve(
+      this.gestures.filter((one) => originOrderIds.includes(one.originOrderId)),
+    );
+  }
+}
+
 export class FixedCorrections extends OrderCorrectionsReader {
   constructor(private readonly corrections: readonly OrderCorrectionRecord[] = []) {
     super();
@@ -80,13 +99,14 @@ export class FixedApprovals extends ApprovedProposalsReader {
   }
 }
 
-/** La lecture composée, sur ses quatre doubles ; vide par défaut. */
+/** La lecture composée, sur ses cinq doubles ; vide par défaut. */
 export function adjustmentsReading(
   doubles: {
     readonly links?: readonly OrderSupplementLinkRecord[];
     readonly substitutions?: OrderSubstitutionsReader;
     readonly corrections?: readonly OrderCorrectionRecord[];
     readonly approvals?: readonly ApprovedProposalRecord[];
+    readonly gestures?: readonly GestureSupplement[];
   } = {},
 ): OrderAdjustmentsReading {
   return new OrderAdjustmentsReading(
@@ -94,6 +114,7 @@ export function adjustmentsReading(
     doubles.substitutions ?? new FixedSubstitutions(),
     new FixedCorrections(doubles.corrections),
     new FixedApprovals(doubles.approvals),
+    new FixedGestureSupplements(doubles.gestures),
   );
 }
 

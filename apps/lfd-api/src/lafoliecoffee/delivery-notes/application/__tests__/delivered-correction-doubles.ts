@@ -8,10 +8,7 @@ import {
   OrderBilling,
   type OrderBillingSnapshot,
 } from "../../../orders/domain/entities/order-billing.js";
-import type {
-  DepartingQuantity,
-  ShortfallDecisionSubject,
-} from "../../../orders/domain/entities/shortfall-decision.js";
+import type { ShortfallDecisionSubject } from "../../../orders/domain/entities/shortfall-decision.js";
 import { OrderOfferedValueRevaluation } from "../../../orders/domain/ports/order-offered-value-revaluation.js";
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
 import type { OrderOfferedValue } from "../../../orders/domain/value-objects/order-offer.js";
@@ -24,7 +21,10 @@ import type { FrozenOrderAdjustments } from "../../../orders/domain/ports/shortf
 import { DeliveredCorrection } from "../../domain/entities/delivered-correction.js";
 import { DeliveryNote } from "../../domain/entities/delivery-note.js";
 import { DeliveredCorrectionRepository } from "../../domain/ports/delivered-correction.repository.js";
-import { DeliveredCorrectionsReader } from "../../domain/ports/delivered-corrections.reader.js";
+import {
+  DeliveredCorrectionsReader,
+  type CorrectedDeparture,
+} from "../../domain/ports/delivered-corrections.reader.js";
 import { DeliveredCorrectionDesking } from "../services/delivered-correction-desking.js";
 import { DeliveredCorrectionJudge } from "../services/delivered-correction-judge.js";
 import { DeliveredCorrectionWriting } from "../services/delivered-correction-writing.js";
@@ -33,8 +33,10 @@ import type { ApprovedProposalRecord } from "../../../accounting/adjustments/dom
 import type { OrderSupplementLinkRecord } from "../../../orders/supplement/domain/ports/order-supplement-links.reader.js";
 import {
   FixedApprovals,
+  FixedGestureSupplements,
   FixedSupplementLinks,
 } from "../../../orders/supplement/application/__tests__/adjustment-reading-doubles.js";
+import type { GestureSupplement } from "../../../orders/supplement/domain/ports/gesture-supplements.reader.js";
 import {
   FixedEngagements,
   InMemoryDeliveryNotes,
@@ -188,14 +190,12 @@ export class MemoryCorrections
     return Promise.resolve();
   }
 
-  liveDepartingFor(
-    orderIds: readonly string[],
-  ): Promise<ReadonlyMap<string, readonly DepartingQuantity[]>> {
+  liveDepartingFor(orderIds: readonly string[]): Promise<ReadonlyMap<string, CorrectedDeparture>> {
     return Promise.resolve(
       new Map(
         [...this.rows.values()]
           .filter((row) => orderIds.includes(row.orderId) && row.replacedAt === null)
-          .map((row) => [row.orderId, row.departing]),
+          .map(({ orderId, departing, gestures }) => [orderId, { departing, gestures }]),
       ),
     );
   }
@@ -268,6 +268,8 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
   // Le verrou du prix d'origine : aucun remplacement tant que le test n'en pose pas.
   const lockLinks: OrderSupplementLinkRecord[] = [];
   const lockApprovals: ApprovedProposalRecord[] = [];
+  // Aucun complément de geste tant que le test n'en pose pas.
+  const gestureSupplements: GestureSupplement[] = [];
   const judge = new DeliveredCorrectionJudge(
     notes,
     subjects,
@@ -275,6 +277,8 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
     closer,
     adjustments,
     new OriginalPriceLock(new FixedSupplementLinks(lockLinks), new FixedApprovals(lockApprovals)),
+    corrections,
+    new FixedGestureSupplements(gestureSupplements),
   );
   const writing = new DeliveredCorrectionWriting(
     corrections,
@@ -311,5 +315,6 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
     writing,
     lockLinks,
     lockApprovals,
+    gestureSupplements,
   };
 }

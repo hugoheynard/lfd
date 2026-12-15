@@ -7,7 +7,9 @@ import { renderClientNotePdf } from "../delivery-note-pdf.js";
 import { clientNoteOf } from "../delivery-note-sheet.js";
 import { noteLineMentionOf } from "../note-option-mention.js";
 import {
+  gestureMentionsOf,
   linePriceMentionsOf,
+  withGestureMentions,
   withPriceMentions,
   type PricedOrderLine,
 } from "../note-price-mentions.js";
@@ -129,5 +131,49 @@ describe("withPriceMentions", () => {
         options: [{ groupName: "Tranchage", choiceLabel: "tranché", quantity: 6 }],
       }),
     ).toBe("Tranchage : tranché · Geste commercial -50 %");
+  });
+});
+
+/** Les gestes que le bon porte lui-même (`plan-geste-sur-le-bon.md`, § 3). */
+describe("gestureMentionsOf — une mention par part de la ligne", () => {
+  const OFFERED = {
+    mode: "offered" as const,
+    chainUnitMillicents: 81_840,
+    reasonCode: "late_delivery",
+  };
+  const segments = [
+    { sku: "CROI", unitPriceMillicents: 81_840 },
+    { sku: "CROI", unitPriceMillicents: 0, gesture: OFFERED },
+    { sku: "CROI", unitPriceMillicents: 40_920, gesture: HALF },
+  ];
+
+  it("la promotion se lit au prix d'avant le geste, figé par la ligne ; le motif se tait", () => {
+    expect(gestureMentionsOf(segments, [orderLine(81_840, trace())])).toEqual([
+      [],
+      ["Printemps -12 %", "Geste commercial offert"],
+      ["Printemps -12 %", "Geste commercial -50 %"],
+    ]);
+    expect(gestureMentionsOf(segments, [orderLine(81_840, null)])[2]).toEqual([
+      "Geste commercial -50 %",
+    ]);
+  });
+
+  it("chaque mention va à sa part, même à prix égal", () => {
+    const note = clientNoteOf(handedOverNote(), HEAD, PRO_BILLING);
+    const lines = [noteLine(81_840), noteLine(0), noteLine(40_920)];
+
+    const said = withGestureMentions({ ...note, lines }, [[], ["offert"], ["-50 %"]]);
+
+    expect(said.lines.map((line) => line.priceMentions ?? null)).toEqual([
+      null,
+      ["offert"],
+      ["-50 %"],
+    ]);
+    expect(
+      withGestureMentions(
+        note,
+        note.lines.map(() => []),
+      ),
+    ).toBe(note);
   });
 });

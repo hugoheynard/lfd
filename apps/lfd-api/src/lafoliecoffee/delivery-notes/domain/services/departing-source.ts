@@ -2,11 +2,14 @@ import { lineTotalCents, saleQuantity, ttcCentsOf } from "@lfd/money";
 
 import type { DecidedDeparture } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import type { DeliveryNoteSource } from "../entities/delivery-note.js";
+import { GestureOnTaxIncludedOrderError } from "../errors/departing-gesture-errors.js";
 import { DecisionOutsideOrderError } from "../errors/delivery-note-errors.js";
 import type { DeliveryNoteSourceLine } from "../value-objects/delivery-note-line.js";
 import { DeliveryNoteTerms } from "../value-objects/delivery-note-terms.js";
+import { ensureGesturesHold, wordingOf } from "./departing-gestures.js";
 import { departingOptionChoices } from "./departing-options.js";
 import { exactDepartureOf } from "./exact-departure.js";
+import { gesturedLinesOf } from "./gestured-lines.js";
 
 /**
  * **La commande telle que son BL la voit, une fois le départ décidé** (plan
@@ -21,6 +24,10 @@ import { exactDepartureOf } from "./exact-departure.js";
  * passe par `lineTotalCents`, le TTC scellé par `ttcCentsOf` — les mêmes
  * arrondis que la ligne de commande.
  *
+ * Les gestes commerciaux d'un livré corrigé découpent leur ligne
+ * ({@link gesturedLinesOf}) : le reste au prix de la commande, puis une ligne
+ * par geste, à son prix figé. L'en-tête se recompose sur ces lignes-là.
+ *
  * Une commande composée en TTC (`exact_ht`) ne recopie aucune ligne figée :
  * {@link exactDepartureOf} les réécrit toutes, avec l'en-tête (plan
  * `documentation/pricing/centime-et-tva/le-ttc-fait-foi.md`, § 5).
@@ -28,6 +35,8 @@ import { exactDepartureOf } from "./exact-departure.js";
  * Idempotente : appliquée à sa propre sortie, elle la rend.
  *
  * @throws {DecisionOutsideOrderError} un article décidé au-delà de la commande.
+ * @throws {DeliveredBelowGesturesError} le livré d'un article ne couvre pas ses gestes.
+ * @throws {GestureOnTaxIncludedOrderError} un geste sur une commande composée en TTC.
  */
 export function departingSourceOf<T extends DeliveryNoteSource>(
   order: T,
@@ -47,8 +56,12 @@ export function departingSourceOf<T extends DeliveryNoteSource>(
   if (over !== undefined) {
     throw new DecisionOutsideOrderError(order.orderNumber, over[0]);
   }
-  const { adjustments } = decision;
+  const { adjustments, gestures = [] } = decision;
+  ensureGesturesHold(order.orderNumber, decision.departing, gestures, wordingOf(order));
   if (adjustments.exact !== null) {
+    if (gestures.length > 0) {
+      throw new GestureOnTaxIncludedOrderError(order.orderNumber);
+    }
     const departing = order.lines.map((line, i) => withDepartingOptions(line, quantities[i] ?? 0));
     const exact = exactDepartureOf({
       orderNumber: order.orderNumber,
@@ -58,7 +71,7 @@ export function departingSourceOf<T extends DeliveryNoteSource>(
     });
     return { ...order, lines: exact.lines, terms: exact.terms, departureDecided: true };
   }
-  const lines = order.lines.map((line, i) => reducedLine(line, quantities[i] ?? 0));
+  const lines = gesturedLinesOf(order.lines, quantities, decision.departing, gestures, reducedLine);
   const terms = DeliveryNoteTerms.composePartial({
     orderNumber: order.orderNumber,
     lines,

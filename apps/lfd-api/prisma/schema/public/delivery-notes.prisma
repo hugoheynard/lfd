@@ -122,6 +122,11 @@ model DeliveryNoteLine {
   /// Les options de la ligne (« dont 2 tranchés »), plafonnées à ce qui part
   /// (`plan-options-de-commande.md`, § 3.4) ; `[]` = aucune. Aucun montant.
   options                Json     @default("[]")
+  /// Le geste commercial qui fait le prix de cette ligne, image de
+  /// `delivery_note_correction.gestures` : `{ mode, value?,
+  /// chainUnitMillicents, reasonCode }`, la forme de
+  /// `order_lines.pricing_gesture`. `NULL` : le prix de la commande.
+  gesture                Json?
 
   @@index([noteId])
   @@map("delivery_note_line")
@@ -172,6 +177,11 @@ model DeliveryNoteCorrection {
   /// `[{ sku, quantity }]`, au format de la décision de départ : chaque
   /// article de la commande, une fois. Des grammes pour un article au poids.
   departing         Json
+  /// Les gestes commerciaux du bon corrigé (`plan-geste-sur-le-bon.md`, § 2.1) :
+  /// `[{ rank, sku, quantity, mode, value, reasonCode, reasonNote,
+  /// chainUnitMillicents, unitPriceMillicents }]`, leurs articles compris dans
+  /// `departing`, leurs deux prix figés. `NULL` : aucun geste.
+  gestures          Json?
   /// Le motif, liste fermée (CHECK) : ceux du livré corrigé, du remplacement
   /// et de « Revoir le bon remis » (`DELIVERED_REVIEW_REASON_CODES`).
   reasonCode        String                  @map("reason_code")

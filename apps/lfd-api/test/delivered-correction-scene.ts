@@ -24,7 +24,7 @@ import { staffWithRole } from "./delivery-driver-scene.js";
 import { daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
-import { handOver, type PlacedTestOrder } from "./order-factory.js";
+import { handOver, type OrderLineSeed, type PlacedTestOrder } from "./order-factory.js";
 import { placeServedOrder } from "./served-order.js";
 
 export const BASE = "/admin/accounting/adjustments";
@@ -79,7 +79,8 @@ export async function team(ctx: E2eContext): Promise<{
 export async function remittedAccountOrder(
   ctx: E2eContext,
   quantity: number,
-  others: readonly { readonly sku: string; readonly quantity: number }[] = [],
+  others: readonly OrderLineSeed[] = [],
+  optionChoices: OrderLineSeed["optionChoices"] = undefined,
 ): Promise<PlacedTestOrder> {
   sequence += 1;
   const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
@@ -94,7 +95,10 @@ export async function remittedAccountOrder(
     buyerUserId: buyer.id,
     companyId: company.id,
     servedAt: new Date(daysAgo(1)),
-    lines: [{ sku: CROISSANT, quantity }, ...others],
+    lines: [
+      { sku: CROISSANT, quantity, ...(optionChoices === undefined ? {} : { optionChoices }) },
+      ...others,
+    ],
   });
   const placed = await ctx.prisma.order.findUniqueOrThrow({ where: { id: order.id } });
   await ctx.prisma.orderCollection.create({

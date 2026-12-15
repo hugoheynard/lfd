@@ -138,6 +138,12 @@ export interface AdminOrderRow {
    */
   readonly externalOrderNumber?: string | null;
   /**
+   * La commande est le complément d'un geste commercial : le numéro de la
+   * commande dont elle refacture des articles. Absent : elle ne l'est pas, ou
+   * le serveur est plus ancien.
+   */
+  readonly gestureOnOrderNumber?: string;
+  /**
    * Par quelle porte elle est entrée — cf. {@link OrderOrigin}. Remplace le
    * booléen `fromSubscription` : deux façons de dire la provenance sur la même
    * ligne finissaient par se contredire dès qu'une troisième porte s'ouvrait,

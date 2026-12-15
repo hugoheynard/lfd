@@ -1,5 +1,7 @@
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
+import type { DepartingGesture } from "../../../orders/domain/value-objects/departing-gesture.js";
 import { DeliveredCorrectionAlreadyReplacedError } from "../errors/delivered-correction-errors.js";
+import { ensureGesturesHold } from "../services/departing-gestures.js";
 
 /** L'état complet d'une correction, tel que l'adaptateur l'écrit et le relit. */
 export interface DeliveredCorrectionState {
@@ -7,6 +9,8 @@ export interface DeliveredCorrectionState {
   readonly orderId: string;
   /** Ce qui est vraiment parti, chaque article de la commande une fois. */
   readonly departing: readonly DepartingQuantity[];
+  /** Les gestes commerciaux sur ce livré, dans l'ordre de leurs rangs ; vide sans geste. */
+  readonly gestures: readonly DepartingGesture[];
   readonly reasonCode: string;
   /** Le motif en toutes lettres. */
   readonly reason: string;
@@ -20,8 +24,15 @@ export interface DeliveredCorrectionState {
   readonly replacedAt: Date | null;
 }
 
-/** Ce que l'on enregistre : tout sauf le remplacement, que l'agrégat déduit. */
-export type DeliveredCorrectionRecord = Omit<DeliveredCorrectionState, "replacesId" | "replacedAt">;
+/**
+ * Ce que l'on enregistre : tout sauf le remplacement, que l'agrégat déduit.
+ * `gestures` dit l'état voulu en entier : une liste, même vide, remplace ceux
+ * de la correction vivante ; absent, ils restent.
+ */
+export type DeliveredCorrectionRecord = Omit<
+  DeliveredCorrectionState,
+  "replacesId" | "replacedAt" | "gestures"
+> & { readonly gestures?: readonly DepartingGesture[] };
 
 /**
  * **Le livré d'un bon remis, corrigé après coup** (`le-pointage-et-les-rattrapages.md`) — ce qui est vraiment parti, quand personne ne l'a saisi au
@@ -36,6 +47,12 @@ export type DeliveredCorrectionRecord = Omit<DeliveredCorrectionState, "replaces
  *
  * Les quantités ont été jugées contre la commande avant d'arriver ici
  * (`deliveredQuantitiesOf`).
+ *
+ * Les gestes commerciaux vivent ici (`plan-geste-sur-le-bon.md`, § 2.1), et le
+ * bon en est l'image : par article, ils ne dépassent jamais le livré, au plus
+ * cinq, jamais deux fois le même (`ensureGesturesHold`). Une correction qui ne
+ * les dit pas les GARDE : corriger une quantité n'efface pas ce qu'on a
+ * consenti au client.
  */
 export class DeliveredCorrection {
   private constructor(private state: DeliveredCorrectionState) {}
@@ -45,15 +62,22 @@ export class DeliveredCorrection {
    * l'instant de celle-ci.
    *
    * @throws {DeliveredCorrectionAlreadyReplacedError} `live` ne vit plus.
+   * @throws {DepartingGestureInvalidError} un geste mal formé, ou dit deux fois.
+   * @throws {DeliveredBelowGesturesError} le livré ne couvre plus les gestes d'un article.
    */
   static record(
     record: DeliveredCorrectionRecord,
     live: DeliveredCorrection | null,
   ): DeliveredCorrection {
+    const gestures = record.gestures ?? live?.gestures ?? [];
+    ensureGesturesHold(record.orderId, record.departing, gestures);
     live?.replaceAt(record.recordedAt);
     return new DeliveredCorrection({
       ...record,
       departing: record.departing.map(({ sku, quantity }) => ({ sku, quantity })),
+      gestures: [...gestures]
+        .sort((left, right) => left.rank - right.rank)
+        .map((gesture) => ({ ...gesture })),
       replacesId: live?.id ?? null,
       replacedAt: null,
     });
@@ -69,6 +93,10 @@ export class DeliveredCorrection {
 
   get departing(): readonly DepartingQuantity[] {
     return this.state.departing;
+  }
+
+  get gestures(): readonly DepartingGesture[] {
+    return this.state.gestures;
   }
 
   get isLive(): boolean {

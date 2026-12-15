@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
-import { formatCents } from '@lfd/b2b-ui/order';
+import { correctedArticleGestures, formatCents } from '@lfd/b2b-ui/order';
 import type {
   AdminAdjustmentApproval,
   AdminAdjustmentArticle,
@@ -144,12 +144,20 @@ export class OrderAdjustmentCard {
     return `Décidé${by} le ${this.at(entry.decidedAt)}`;
   }
 
-  /** « Pain burger : 80 → 50 », « Comté : 1,25 kg → 750 g ». */
+  /**
+   * « Pain burger : 80 → 50 », « Comté : 1,25 kg → 750 g ». Des articles partis
+   * sous un geste commercial ne manquent pas : « Pain sandwich : 50 en geste
+   * commercial, voir ORD-788 », après la flèche s'il en manque d'autres.
+   */
   protected correctedArticleLabel(article: AdminCorrectedArticle): string {
-    return (
-      `${article.productName} : ${saleQuantityLabel(article.ordered, article.saleUnit)} → ` +
-      saleQuantityLabel(article.delivered, article.saleUnit)
-    );
+    const { delivered, mention } = correctedArticleGestures(article);
+    const change =
+      delivered === article.ordered
+        ? null
+        : `${saleQuantityLabel(article.ordered, article.saleUnit)} → ` +
+          saleQuantityLabel(delivered, article.saleUnit);
+    const said = [change, mention].filter((part) => part !== null);
+    return `${article.productName} : ${said.join(', dont ')}`;
   }
 
   protected gestureLabel(gesture: AdminAdjustmentGesture): string {

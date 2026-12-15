@@ -45,4 +45,20 @@ describe("une version du bon d'un geste commercial", () => {
 
     expect(renderedOf("dn_1", 2, back)).toEqual(rendered());
   });
+
+  it("des articles partis sur un complément de geste se relisent avec leur commande", () => {
+    const entry: RenderedClientNote = {
+      ...rendered(),
+      undelivered: [
+        { productName: "Pain", quantity: 50, saleUnit: "piece", gestureOrderNumber: "ORD-788" },
+        { productName: "Croissant", quantity: 2, saleUnit: "piece" },
+      ],
+    };
+    const back: unknown = JSON.parse(JSON.stringify(renderedJson(entry)));
+    if (!isJsonObject(back)) {
+      throw new TypeError("l'entrée rangée n'est pas un objet");
+    }
+
+    expect(renderedOf("dn_1", 2, back)).toEqual(entry);
+  });
 });

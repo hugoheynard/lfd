@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { OrderStatus } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { SkuVolumeReader, type VolumeWindow } from "../domain/ports/sku-volume.reader.js";
+import { SOLD_ONCE } from "./sold-once.where.js";
 
 /**
  * Les statuts qui **comptent** dans le volume vendu.
@@ -56,6 +57,7 @@ export class PrismaSkuVolumeReader extends SkuVolumeReader {
         sku: { in: [...skus] },
         order: {
           status: { in: [...SOLD_STATUSES] },
+          ...SOLD_ONCE,
           createdAt: { gte: window.from, lt: window.to },
         },
       },

@@ -9,6 +9,10 @@ import {
   type OrderCorrectionRecord,
 } from "../../../../delivery-notes/domain/ports/order-corrections.reader.js";
 import {
+  GestureSupplementsReader,
+  type GestureSupplement,
+} from "../../domain/ports/gesture-supplements.reader.js";
+import {
   OrderSubstitutionsReader,
   type OrderSubstitution,
 } from "../../domain/ports/order-substitutions.reader.js";
@@ -38,6 +42,8 @@ export interface OriginAdjustmentsRecord {
   readonly role: "origin";
   readonly supplements: readonly OrderSupplementLinkRecord[];
   readonly corrections: readonly OriginCorrectionRecord[];
+  /** Les compléments « geste commercial » et leurs articles ; absents sans geste. */
+  readonly gestures?: readonly GestureSupplement[];
 }
 
 export type OrderAdjustmentsRecord = SupplementAdjustmentRecord | OriginAdjustmentsRecord;
@@ -56,6 +62,7 @@ export class OrderAdjustmentsReading {
     private readonly substitutions: OrderSubstitutionsReader,
     private readonly corrections: OrderCorrectionsReader,
     private readonly proposals: ApprovedProposalsReader,
+    private readonly gestures: GestureSupplementsReader,
   ) {}
 
   /** `null` : la commande n'est ni un complément, ni l'origine d'un rattrapage. */
@@ -75,8 +82,12 @@ export class OrderAdjustmentsReading {
     const approvals = await this.proposals.approvedOf(
       corrections.map((correction) => correction.proposalId),
     );
+    const gestures = supplements.some((link) => link.gesture === "gesture")
+      ? await this.gestures.onOrigins([orderId])
+      : [];
     return {
       role: "origin",
+      ...(gestures.length === 0 ? {} : { gestures }),
       supplements,
       corrections: corrections.map((correction) => ({
         correction,

@@ -1,5 +1,6 @@
 import type { SaleUnit } from "@lfd/money";
 
+import type { DepartingGestureMode } from "../../../orders/domain/value-objects/departing-gesture.js";
 import { InvalidDeliveryNoteLineError } from "../errors/delivery-note-errors.js";
 
 /**
@@ -16,6 +17,22 @@ export interface DeliveryNoteLineOption {
   /** Des pièces ; au poids, les grammes de toute la ligne. */
   readonly quantity: number;
   readonly position: number;
+}
+
+/**
+ * **Le geste commercial qui fait le prix d'une ligne de bon**
+ * (`plan-geste-sur-le-bon.md`, § 2.1) : la forme de
+ * `order_lines.pricing_gesture`, pour que la facture et le papier lisent la
+ * ligne sans ouvrir la correction, qui reste la vérité.
+ */
+export interface DeliveryNoteLineGesture {
+  readonly mode: DepartingGestureMode;
+  /** Points de base d'un `percent`, millicentimes d'un `unit_price` ; absent d'un `offered`. */
+  readonly value?: number | undefined;
+  /** Le prix de la ligne de commande, avant le geste. */
+  readonly chainUnitMillicents: number;
+  /** Le motif : un mot de l'équipe, jamais imprimé pour le client. */
+  readonly reasonCode: string;
 }
 
 /**
@@ -58,11 +75,26 @@ export interface DeliveryNoteLineState {
    * ligne entière. Absent = aucune.
    */
   readonly optionChoices?: readonly DeliveryNoteLineOption[];
+  /** Le geste commercial qui fait son prix unitaire. Absent : le prix de la commande. */
+  readonly gesture?: DeliveryNoteLineGesture;
 }
 
 /** Une ligne telle que la commande la donne : l'éligibilité y est toujours connue. */
 export interface DeliveryNoteSourceLine extends DeliveryNoteLineState {
   readonly pickupDiscountEligible: boolean;
+}
+
+/** Le même geste, ou l'absence de geste, sur les deux lignes ? */
+export function sameLineGesture(
+  a: DeliveryNoteLineGesture | undefined,
+  b: DeliveryNoteLineGesture | undefined,
+): boolean {
+  return (
+    a?.mode === b?.mode &&
+    a?.value === b?.value &&
+    a?.chainUnitMillicents === b?.chainUnitMillicents &&
+    a?.reasonCode === b?.reasonCode
+  );
 }
 
 /** Une ligne valide — immuable, auto-validée. */

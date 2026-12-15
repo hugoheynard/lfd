@@ -58,13 +58,14 @@ export class DeliveredCorrectionWriting {
     judged: JudgedCorrection,
     request: CorrectionWriteRequest,
   ): Promise<RecordedCorrection> {
-    const { order, departing } = judged;
+    const { order, departing, gestures } = judged;
     const live = await this.corrections.liveOf(order.orderId);
     const correction = DeliveredCorrection.record(
       {
         id: this.ids.next(),
         orderId: order.orderId,
         departing,
+        gestures,
         reasonCode: request.reasonCode,
         reason: request.reason,
         recordedByStaffId: request.staffUserId,

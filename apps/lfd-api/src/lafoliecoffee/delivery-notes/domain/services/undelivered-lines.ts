@@ -1,6 +1,7 @@
 import type { SaleUnit } from "@lfd/money";
 
 import type { DeliveryNoteState } from "../entities/delivery-note.js";
+import type { GesturedElsewhere } from "./gesture-supplement-coverage.js";
 
 /**
  * Une ligne de commande telle que le manque la lit : ce qui a été commandé.
@@ -32,6 +33,12 @@ export interface UndeliveredLine {
    * (`le-pointage-et-les-rattrapages.md`, partie 7). Absent : rien.
    */
   readonly replacedBy?: readonly ReplacementMention[];
+  /**
+   * Ces articles sont bien partis, sous un geste commercial : ils sont sur le
+   * bon de cette commande-là, un complément (`plan-geste-sur-le-bon.md`, § 4).
+   * Absent : ils ne sont pas livrés.
+   */
+  readonly gestureOrderNumber?: string;
 }
 
 /** Un article du bon remplacé par un autre : l'article (SKU et unité), et ses remplaçants. */
@@ -61,12 +68,17 @@ function keyOf(line: { readonly sku: string; readonly saleUnit: SaleUnit }): str
  * Dans l'ordre des lignes de commande ; vide quand rien ne manque. Un article
  * remplacé par un autre (`substituted`) dit par quoi : « Baguette tradition ×2
  * — remplacée par Pain de campagne ×2 (BL …) ».
+ *
+ * Des articles partis sur un complément « geste commercial » (`gestured`) ne
+ * sont pas « non livrés » : ils font leurs propres entrées, qui nomment la
+ * commande où les trouver ; seul le reste manque.
  */
 export function undeliveredOf(
   ordered: readonly OrderedLine[],
   notes: readonly DeliveryNoteState[],
   note: DeliveryNoteState,
   substituted: readonly SubstitutedOnNote[] = [],
+  gestured: readonly GesturedElsewhere[] = [],
 ): readonly UndeliveredLine[] {
   const counted = notes.filter(
     (other) => other.id !== note.id && other.status !== VOIDED && other.rank <= note.rank,
@@ -75,22 +87,38 @@ export function undeliveredOf(
   for (const line of [...counted, note].flatMap((n) => n.lines)) {
     delivered.set(keyOf(line), (delivered.get(keyOf(line)) ?? 0) + line.quantity);
   }
+  const elsewhere = gestured.map((one) => ({ ...one }));
   const missing: UndeliveredLine[] = [];
   const told = new Set<string>();
   for (const line of ordered) {
     const left = delivered.get(keyOf(line)) ?? 0;
     const used = Math.min(left, line.quantity);
     delivered.set(keyOf(line), left - used);
-    if (line.quantity > used) {
+    const { productName, saleUnit } = line;
+    let absent = line.quantity - used;
+    for (const one of elsewhere) {
+      const taken = keyOf(one) === keyOf(line) ? Math.min(one.quantity, absent) : 0;
+      if (taken > 0) {
+        one.quantity -= taken;
+        absent -= taken;
+        missing.push({
+          productName,
+          quantity: taken,
+          saleUnit,
+          gestureOrderNumber: one.orderNumber,
+        });
+      }
+    }
+    if (absent > 0) {
       // Dit une fois, sur la première ligne manquante de l'article.
       const replacedBy = told.has(keyOf(line))
         ? []
         : substituted.filter((one) => keyOf(one) === keyOf(line)).flatMap((one) => one.replacedBy);
       told.add(keyOf(line));
       missing.push({
-        productName: line.productName,
-        quantity: line.quantity - used,
-        saleUnit: line.saleUnit,
+        productName,
+        quantity: absent,
+        saleUnit,
         ...(replacedBy.length === 0 ? {} : { replacedBy }),
       });
     }

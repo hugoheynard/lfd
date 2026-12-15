@@ -4,9 +4,12 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
 import { DeliveredCorrection } from "../domain/entities/delivered-correction.js";
 import { DeliveredCorrectionRepository } from "../domain/ports/delivered-correction.repository.js";
-import { DeliveredCorrectionsReader } from "../domain/ports/delivered-corrections.reader.js";
-import type { DepartingQuantity } from "../../orders/domain/entities/shortfall-decision.js";
+import {
+  DeliveredCorrectionsReader,
+  type CorrectedDeparture,
+} from "../domain/ports/delivered-corrections.reader.js";
 import { correctedDepartingOf, departingColumnOf } from "./delivered-correction.rows.js";
+import { correctedGesturesOf, gesturesColumnOf } from "./delivered-correction-gestures.column.js";
 
 /** L'ancienne correction n'était plus vivante en base : une autre écriture est passée sous le verrou. */
 export class ReplacedCorrectionRaceError extends TechnicalError {
@@ -43,6 +46,7 @@ export class PrismaDeliveredCorrectionRepository
           id: row.id,
           orderId: row.orderId,
           departing: correctedDepartingOf(row.orderId, row.departing),
+          gestures: correctedGesturesOf(row.orderId, row.gestures),
           reasonCode: row.reasonCode,
           reason: row.reason,
           recordedByStaffId: row.recordedByStaffId,
@@ -67,22 +71,32 @@ export class PrismaDeliveredCorrectionRepository
       }
     }
     await this.prisma.deliveryNoteCorrection.create({
-      data: { ...state, departing: departingColumnOf(state.departing) },
+      data: {
+        ...state,
+        departing: departingColumnOf(state.departing),
+        gestures: gesturesColumnOf(state.gestures),
+      },
     });
   }
 
   async liveDepartingFor(
     orderIds: readonly string[],
-  ): Promise<ReadonlyMap<string, readonly DepartingQuantity[]>> {
+  ): Promise<ReadonlyMap<string, CorrectedDeparture>> {
     if (orderIds.length === 0) {
       return new Map();
     }
     const rows = await this.prisma.deliveryNoteCorrection.findMany({
       where: { orderId: { in: [...orderIds] }, replacedAt: null },
-      select: { orderId: true, departing: true },
+      select: { orderId: true, departing: true, gestures: true },
     });
     return new Map(
-      rows.map((row) => [row.orderId, correctedDepartingOf(row.orderId, row.departing)]),
+      rows.map((row) => [
+        row.orderId,
+        {
+          departing: correctedDepartingOf(row.orderId, row.departing),
+          gestures: correctedGesturesOf(row.orderId, row.gestures),
+        },
+      ]),
     );
   }
 }

@@ -50,6 +50,12 @@ export interface FrozenInvoiceLine {
    */
   readonly priceDiscount?: InvoicePriceDiscount;
   /**
+   * Le geste commercial que la ligne porte elle-même, sur le bon de cette
+   * commande (`plan-geste-sur-le-bon.md`, § 3) : la facture le dit sous elle
+   * et ne la fond pas dans les articles au prix normal. Absent : aucun.
+   */
+  readonly gestureOn?: { readonly originReference: string };
+  /**
    * Le chemin du prix, lu dans la trace figée : le prix catalogue, puis chaque
    * étage qui l'a changé (mercuriale, volume, promotion, geste). Absent quand
    * la trace manque ou ne se lit pas. Ne sert qu'à l'export des lignes : la
@@ -196,12 +202,13 @@ export interface InvoiceLine {
 
 /**
  * **Une ligne venue d'un complément** — de remplacement, ou d'un article en plus (`plan-prix-du-remplacement.md`,
- * § 2.3 bis) : le complément, et la phrase qui nomme ce qu'il remplace. La
+ * § 2.3 bis) : le complément, et la phrase qui nomme ce qu'il remplace. Une
+ * ligne à geste commercial aussi, qu'un complément ou le bon même la porte. La
  * remise de plafond, elle, reste une remise de document (BG-20) sous la clé
  * `substitutionCeilingKey` du complément.
  */
 export interface InvoiceLineSubstitution {
-  /** Le numéro du complément (CMD-…). */
+  /** Le numéro du complément (CMD-…), ou de la commande dont le bon porte le geste. */
   readonly supplementReference: string;
   /** « Remplacement de 10 × Croissant (CMD-1042) », « Complément de … », « Geste commercial sur … ». */
   readonly phrase: string;

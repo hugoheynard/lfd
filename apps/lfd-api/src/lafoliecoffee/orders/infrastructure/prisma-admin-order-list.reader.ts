@@ -20,6 +20,7 @@ import {
 } from "./admin-order-list-sort.js";
 import { viewWhere } from "./admin-order-list-view.where.js";
 import { customerLabelOf } from "./handover-order.query.js";
+import { GESTURE_SUPPLEMENT_KIND } from "../supplement/infrastructure/substitution-of-supplement.select.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { pickupLabelOf, siteIdOf } from "./pickup-site.parse.js";
 
@@ -56,6 +57,9 @@ const ADMIN_ROW_SELECT = {
   entryShortcut: true,
   createdAt: true,
   externalOrderNumber: true,
+  // Le complément d'un geste commercial se dit dans la liste : ses articles sont
+  // ceux d'une autre commande.
+  supplementOf: { select: { kind: true, originOrder: { select: { orderNumber: true } } } },
   placedBy: { select: { email: true, firstName: true, lastName: true } },
 } satisfies Prisma.OrderSelect;
 
@@ -335,5 +339,8 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
     origin: orderOriginOf(row),
     entryOrigin: orderEntryOriginOf(row),
     externalOrderNumber: row.externalOrderNumber,
+    ...(row.supplementOf?.kind === GESTURE_SUPPLEMENT_KIND
+      ? { gestureOnOrderNumber: row.supplementOf.originOrder.orderNumber }
+      : {}),
   };
 }

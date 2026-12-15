@@ -10,13 +10,15 @@ import { clientSheetOf } from "../../../orders/domain/services/order-sheet.js";
 import {
   NoOrderSubstitutions,
   OrderSubstitutionsReader,
-  type OrderSubstitution,
 } from "../../../orders/supplement/domain/ports/order-substitutions.reader.js";
 import {
   NoOrderSupplementLinks,
   OrderSupplementLinksReader,
-  type OrderSupplementLinkRecord,
 } from "../../../orders/supplement/domain/ports/order-supplement-links.reader.js";
+import {
+  GestureSupplementsReader,
+  NoGestureSupplements,
+} from "../../../orders/supplement/domain/ports/gesture-supplements.reader.js";
 import type { DeliveryNoteState } from "../../domain/entities/delivery-note.js";
 import { DeliveryNoteNotFoundError } from "../../domain/errors/delivery-note-errors.js";
 import { DeliveryNoteReader } from "../../domain/ports/delivery-note.reader.js";
@@ -25,35 +27,28 @@ import type { DeliveryNoteArt } from "../../domain/services/delivery-note-pdf-pa
 import {
   NoOrderCorrections,
   OrderCorrectionsReader,
-  type OrderCorrectionRecord,
 } from "../../domain/ports/order-corrections.reader.js";
 import {
-  noteAdjustmentHeadingOf,
-  type NoteAdjustmentHeading,
-} from "../../domain/services/note-adjustment-heading.js";
-import {
+  gestureMentionsOf,
   linePriceMentionsOf,
+  withGestureMentions,
   withPriceMentions,
   type LinePriceMentions,
 } from "../../domain/services/note-price-mentions.js";
+import type { OrderedLine } from "../../domain/services/undelivered-lines.js";
 import type { RenderedClientNote } from "../../domain/services/rendered-client-note.js";
-import {
-  replacingCeilingOf,
-  replacingOf,
-  substitutedOnNote,
-  type ReplacingMention,
-} from "../../domain/services/substitution-mentions.js";
-import {
-  undeliveredOf,
-  type OrderedLine,
-  type UndeliveredLine,
-} from "../../domain/services/undelivered-lines.js";
 import {
   clientNoteOf,
   type DeliveryNoteOrderBilling,
   type DeliveryNoteOrderHead,
   type NoteDiscountPartView,
 } from "../../domain/services/delivery-note-sheet.js";
+import {
+  GESTURE_LINK,
+  mentionsOn,
+  type AdjustmentReadings,
+  type NoteMentions,
+} from "./note-mentions.js";
 
 /** Un BL rendu, et le nom proposé au téléchargement. */
 export interface DeliveryNotePdf {
@@ -106,41 +101,12 @@ export function clientNoteOnOrder(
   order: DeliveryNoteOnOrder,
   parts: readonly NoteDiscountPartView[] | undefined,
 ): ClientNote {
-  return withPriceMentions(
+  const note = withPriceMentions(
     clientNoteOf(state, order.head, order.billing, parts),
     order.priceMentions,
   );
-}
-
-/** Ce que le papier d'un bon dit sous son tableau. */
-export interface NoteMentions {
-  readonly undelivered: readonly UndeliveredLine[];
-  readonly replacing: readonly ReplacingMention[];
-  /** La remise de plafond du complément de remplacement, HT ; `null` sans remise. */
-  readonly replacingCeilingCents: number | null;
-  /** Ce que le bon dit d'un rattrapage, en tête ; `null` sans rattrapage. */
-  readonly adjustmentHeading: NoteAdjustmentHeading | null;
-}
-
-/** Ce que les commandes et les bons publient des rattrapages de ces commandes. */
-interface AdjustmentReadings {
-  readonly substitutions: readonly OrderSubstitution[];
-  readonly links: readonly OrderSupplementLinkRecord[];
-  readonly corrections: readonly OrderCorrectionRecord[];
-}
-
-function mentionsOn(
-  ordered: readonly OrderedLine[],
-  notes: readonly DeliveryNoteState[],
-  note: DeliveryNoteState,
-  { substitutions, links, corrections }: AdjustmentReadings,
-): NoteMentions {
-  return {
-    undelivered: undeliveredOf(ordered, notes, note, substitutedOnNote(substitutions, note)),
-    replacing: replacingOf(substitutions, note),
-    replacingCeilingCents: replacingCeilingOf(substitutions, note),
-    adjustmentHeading: noteAdjustmentHeadingOf(note, links, corrections),
-  };
+  // Un geste porté par le bon se lit sur SA ligne, pas sur celle de la commande.
+  return withGestureMentions(note, gestureMentionsOf(state.lines, order.owned.view.lines));
 }
 
 /**
@@ -162,6 +128,8 @@ export class DeliveryNoteDocuments {
     // rattrapage ; même défaut, pour la même raison.
     private readonly links: OrderSupplementLinksReader = new NoOrderSupplementLinks(),
     private readonly corrections: OrderCorrectionsReader = new NoOrderCorrections(),
+    // Les articles des compléments de geste, que le bon ne dit pas « non livrés ».
+    private readonly gestures: GestureSupplementsReader = new NoGestureSupplements(),
   ) {}
 
   /**
@@ -182,7 +150,13 @@ export class DeliveryNoteDocuments {
     const substitutions = await this.substitutions.substitutionsOf(orderIds);
     const links = await this.links.linksOf(orderIds);
     const corrections = await this.corrections.correctionsOf(orderIds);
-    return { substitutions, links, corrections };
+    // Une lecture de plus seulement quand un lien dit qu'il y a un geste.
+    const gestured = links.filter((link) => link.gesture === GESTURE_LINK);
+    const gestures =
+      gestured.length === 0
+        ? []
+        : await this.gestures.onOrigins([...new Set(gestured.map((link) => link.originOrderId))]);
+    return { substitutions, links, corrections, gestures };
   }
 
   /** Les parts par remise de ces bons, pour leur papier (plan des promotions, M4). */

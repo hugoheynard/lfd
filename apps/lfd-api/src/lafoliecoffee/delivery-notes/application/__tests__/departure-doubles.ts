@@ -1,4 +1,3 @@
-import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { OrderBasketDiscountsReader } from "../../../orders/domain/ports/order-basket-discounts.reader.js";
 import { OrderFrozenAdjustmentsReader } from "../../../orders/domain/ports/order-frozen-adjustments.reader.js";
 import type {
@@ -6,7 +5,10 @@ import type {
   ShortfallDecisionReader,
 } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import type { FrozenBasketDiscount } from "../../../orders/domain/services/frozen-basket-discounts.js";
-import { DeliveredCorrectionsReader } from "../../domain/ports/delivered-corrections.reader.js";
+import {
+  DeliveredCorrectionsReader,
+  type CorrectedDeparture,
+} from "../../domain/ports/delivered-corrections.reader.js";
 import { DeliveryNoteDiscountPartsReader } from "../../domain/ports/delivery-note-discount-parts.reader.js";
 import { DeliveryNoteDiscountWriter } from "../../domain/ports/delivery-note-discount.writer.js";
 import type { DeliveryNoteDiscountPart } from "../../domain/services/delivery-note-discount-parts.js";
@@ -52,11 +54,9 @@ export class RecordingNoteDiscounts extends DeliveryNoteDiscountWriter {
 
 /** Aucune commande n'a de livré corrigé : les écrivains du bon ne lisent que la décision. */
 export class NoDeliveredCorrections extends DeliveredCorrectionsReader {
-  readonly live = new Map<string, readonly DepartingQuantity[]>();
+  readonly live = new Map<string, CorrectedDeparture>();
 
-  liveDepartingFor(
-    orderIds: readonly string[],
-  ): Promise<ReadonlyMap<string, readonly DepartingQuantity[]>> {
+  liveDepartingFor(orderIds: readonly string[]): Promise<ReadonlyMap<string, CorrectedDeparture>> {
     return Promise.resolve(new Map([...this.live].filter(([id]) => orderIds.includes(id))));
   }
 }

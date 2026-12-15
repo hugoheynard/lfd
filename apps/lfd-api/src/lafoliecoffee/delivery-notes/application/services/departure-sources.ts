@@ -26,7 +26,8 @@ export class DepartureSourcesConflictError extends TechnicalError {
  * la même forme. Une seule entrée : un écrivain qui n'y passerait pas
  * réécrirait un bon corrigé sur la commande entière.
  *
- * Le livré corrigé ne porte que ses quantités ; ses règles d'argent se
+ * Le livré corrigé porte ses quantités et ses gestes commerciaux, à leurs
+ * prix figés : sans eux, une réécriture rendrait au client le plein tarif. Ses règles d'argent se
  * relisent sur la commande, comme celles d'une décision. Les lectures sont
  * séquentielles : appelées sous une unité de travail, elles partagent le
  * client de la transaction.
@@ -52,10 +53,14 @@ export class DepartureSources {
     }
     const adjustments = await this.adjustments.adjustmentsFor([...corrected.keys()]);
     const sources = new Map(decided);
-    for (const [orderId, departing] of corrected) {
+    for (const [orderId, { departing, gestures }] of corrected) {
       const frozen = adjustments.get(orderId);
       if (frozen !== undefined) {
-        sources.set(orderId, { departing, adjustments: frozen });
+        sources.set(orderId, {
+          departing,
+          adjustments: frozen,
+          ...(gestures.length === 0 ? {} : { gestures }),
+        });
       }
     }
     return sources;

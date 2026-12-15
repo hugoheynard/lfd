@@ -1,6 +1,7 @@
 import type {
   AdminAdjustmentApproval,
   AdminCorrectedArticle,
+  AdminCorrectedArticleGesture,
   AdminOrderAdjustments,
   AdminSupplementAdjustment,
   OrderLineView,
@@ -9,6 +10,7 @@ import type {
 import type { StaffAuthors } from "../../../../staff/directory/domain/staff-author-directory.js";
 import type { OrderCorrectionRecord } from "../../../delivery-notes/domain/ports/order-corrections.reader.js";
 import type { ApprovedProposalRecord } from "../../../accounting/adjustments/domain/ports/approved-proposals.reader.js";
+import type { GestureSupplement } from "../../supplement/domain/ports/gesture-supplements.reader.js";
 import type {
   OrderAdjustmentsRecord,
   SupplementAdjustmentRecord,
@@ -61,7 +63,7 @@ export function adjustmentsViewOf(
       current: correction.current,
       supplementOrderId,
       approval: approvalViewOf(approval, staff),
-      articles: correctedArticlesOf(correction, lines),
+      articles: correctedArticlesOf(correction, lines, record.gestures ?? []),
     })),
   };
 }
@@ -70,15 +72,22 @@ export function adjustmentsViewOf(
  * Ce qu'une correction a changé, dans l'ordre des lignes de la commande :
  * commandé, livré selon elle — seuls les articles qui diffèrent. Un article
  * que la correction ne nomme pas n'est pas dit : rien ne permet de lui
- * prêter un livré.
+ * prêter un livré. Des articles partis sur un complément « geste commercial »
+ * ne sont pas des manquants : l'article dit combien, et sur quelle commande.
+ * Un geste posé après une correction ne dit rien d'elle.
  */
 export function correctedArticlesOf(
   correction: OrderCorrectionRecord,
   lines: readonly CorrectableLine[],
+  supplements: readonly GestureSupplement[] = [],
 ): readonly AdminCorrectedArticle[] {
   const delivered = new Map(correction.departing.map(({ sku, quantity }) => [sku, quantity]));
+  const known = supplements.filter(
+    (one) => one.recordedAt.getTime() <= correction.recordedAt.getTime(),
+  );
   return lines.flatMap((line) => {
     const quantity = delivered.get(line.sku);
+    const gestures = quantity === undefined ? [] : gesturesOn(known, line, quantity);
     return quantity === undefined || quantity === line.quantity
       ? []
       : [
@@ -88,8 +97,28 @@ export function correctedArticlesOf(
             saleUnit: line.saleUnit,
             ordered: line.quantity,
             delivered: quantity,
+            ...(gestures.length === 0 ? {} : { gestures }),
           },
         ];
+  });
+}
+
+/** Ce que les compléments « geste » portent de cette ligne, jamais plus que ce qui y manque. */
+function gesturesOn(
+  supplements: readonly GestureSupplement[],
+  line: CorrectableLine,
+  delivered: number,
+): readonly AdminCorrectedArticleGesture[] {
+  let missing = line.quantity - delivered;
+  return supplements.flatMap((one) => {
+    const held = one.articles
+      .filter((article) => article.sku === line.sku)
+      .reduce((sum, article) => sum + article.quantity, 0);
+    const quantity = Math.min(held, missing);
+    missing -= quantity;
+    return quantity <= 0
+      ? []
+      : [{ orderId: one.supplementOrderId, orderNumber: one.supplementOrderNumber, quantity }];
   });
 }
 

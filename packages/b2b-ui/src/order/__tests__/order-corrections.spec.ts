@@ -69,6 +69,37 @@ describe('correctedLineLabels', () => {
     expect(labels.has('OLD')).toBe(false);
   });
 
+  /**
+   * Régression : la fiche disait « 50 commandés · 0 livrés » d'articles partis
+   * sous un geste commercial, sur leur complément (ORD-548, ORD-788).
+   */
+  it('des articles partis sous un geste commercial comptent livrés, et disent où ils sont', () => {
+    const gestured = (ordered: number, delivered: number, quantity: number) =>
+      correctedLineLabels(
+        origin([
+          correction({
+            articles: [
+              {
+                sku: 'SANDWICH',
+                productName: 'Pain sandwich',
+                saleUnit: 'piece',
+                ordered,
+                delivered,
+                gestures: [{ orderId: 'ord_788', orderNumber: 'ORD-788', quantity }],
+              },
+            ],
+          }),
+        ]),
+      ).get('SANDWICH');
+
+    expect(gestured(50, 0, 50)).toBe(
+      '50 commandés · 50 livrés, dont 50 en geste commercial, voir ORD-788',
+    );
+    expect(gestured(80, 30, 20)).toBe(
+      '80 commandés · 50 livrés, dont 20 en geste commercial, voir ORD-788',
+    );
+  });
+
   it('se tait sans rattrapage, sur un complément, ou sans articles servis', () => {
     expect(correctedLineLabels(null).size).toBe(0);
     expect(correctedLineLabels(origin([correction()])).size).toBe(0);

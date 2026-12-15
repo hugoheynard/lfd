@@ -838,6 +838,7 @@ export type {
   AdminAdjustmentTrailKind,
   AdminAdjustmentTrailState,
   AdminCorrectedArticle,
+  AdminCorrectedArticleGesture,
   AdminOriginCorrection,
   AdminOriginSupplement,
   AdminSupplementAdjustment,

@@ -75,6 +75,10 @@ import {
  * ELLES. Aucun montant ne change : seule la découpe en lignes. Un complément
  * « article en plus » ou de geste commercial suit la même règle : la clé porte
  * le numéro du complément, et la phrase qui le nomme s'imprime sous ses lignes.
+ *
+ * Un geste commercial porté par le bon même se dit LIGNE par ligne : la clé
+ * prend alors le numéro de la commande, et ses articles au prix normal, sans
+ * phrase, se regroupent comme les autres.
  */
 
 /**
@@ -132,7 +136,7 @@ export function aggregateInvoiceLines(
       assertOneUnit(unitOfSku, line, order.reference);
       const vatRate = normalizedVatRate(line.vatRate, order.reference);
       const eligible = line.pickupDiscountEligible ?? true;
-      const substitution = lineSubstitutionOf(order);
+      const substitution = lineSubstitutionOf(order, line);
       const key = `${line.sku}|${line.saleUnit}|${String(line.unitPriceMillicents)}|${String(vatRate)}|${String(eligible)}|${priceDiscountKey(line.priceDiscount)}|${substitution?.supplementReference ?? "-"}`;
       const opened = { vatRate, eligible, substitution };
       const group = byKey.get(key) ?? {
@@ -172,9 +176,13 @@ function assertOneUnit(
   }
 }
 
-/** Ce que la ligne d'un complément dit de lui ; `undefined` hors complément. */
-function lineSubstitutionOf(order: FrozenInvoiceOrder): InvoiceLineSubstitution | undefined {
-  const { substitution, supplementOf, gestureOn } = order;
+/** Ce que la ligne d'un complément, ou à geste, dit d'elle ; `undefined` sinon. */
+function lineSubstitutionOf(
+  order: FrozenInvoiceOrder,
+  line: FrozenInvoiceLine,
+): InvoiceLineSubstitution | undefined {
+  const { substitution, supplementOf } = order;
+  const gestureOn = line.gestureOn ?? order.gestureOn;
   if (substitution !== undefined) {
     return {
       supplementReference: order.reference,

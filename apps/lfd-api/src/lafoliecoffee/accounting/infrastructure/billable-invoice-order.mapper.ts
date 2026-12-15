@@ -24,6 +24,11 @@ import {
   priceDiscountOfNoteLine,
   priceTraceOfNoteLine,
 } from "./invoice-line-price-discount.columns.js";
+import {
+  lineGestureOf,
+  priceDiscountOfGesturedLine,
+  priceTraceOfGesturedLine,
+} from "./invoice-note-line-gesture.js";
 import { invoiceLineSaleUnitOf } from "./invoice-sale-unit.column.js";
 
 /** Le statut d'un bon de livraison remis (`delivery_note.status`). */
@@ -87,6 +92,7 @@ export const BILLABLE_INVOICE_ORDER_SELECT = {
           saleUnit: true,
           lineTotalCents: true,
           pickupDiscountEligible: true,
+          gesture: true,
         },
       },
     },
@@ -157,14 +163,27 @@ export function handedOverNoteNumbersOf(row: {
   return row.deliveryNotes.map((note) => note.number);
 }
 
-/** Les lignes d'un BL remis ; celles d'un reste portent son jour (`service_day`, nul au rang 1). */
+/**
+ * Les lignes d'un BL remis ; celles d'un reste portent son jour
+ * (`service_day`, nul au rang 1). Le geste commercial se lit sur la ligne du
+ * bon d'abord : sa promotion est celle de la ligne de commande au prix d'AVANT
+ * le geste, que la ligne du bon fige.
+ */
 function noteLinesOf(row: BillableInvoiceOrderRow, note: NoteRow): readonly FrozenInvoiceLine[] {
   const day = note.serviceDay?.toISOString().slice(0, DAY_LENGTH);
   return note.lines.map((line) => {
-    const priceDiscount = priceDiscountOfNoteLine(row.lines, line);
-    const priceTrace = priceTraceOfNoteLine(row.lines, line);
+    const gesture = lineGestureOf(line.gesture);
+    const priceDiscount =
+      gesture === null
+        ? priceDiscountOfNoteLine(row.lines, line)
+        : priceDiscountOfGesturedLine(row.lines, line.sku, gesture);
+    const priceTrace =
+      gesture === null
+        ? priceTraceOfNoteLine(row.lines, line)
+        : priceTraceOfGesturedLine(row.lines, line, gesture);
     return {
       ...noteLineOf(row.orderNumber, line),
+      ...(gesture === null ? {} : { gestureOn: { originReference: row.orderNumber } }),
       ...(priceDiscount === undefined ? {} : { priceDiscount }),
       ...(priceTrace === undefined ? {} : { priceTrace }),
       ...(day === undefined ? {} : { deliveryDate: day }),

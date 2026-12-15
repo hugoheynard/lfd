@@ -28,8 +28,10 @@ const GAP = 3 * MM;
  * (CMD-1042). ». Quand le complément a été ramené au prix commandé, la
  * remise de plafond suit, pour tout le complément : « Remplacement de
  * 3 × Croissant, 2 × Pain aux raisins (CMD-1042) — ramené au prix commandé :
- * − 1,20 € HT » (`plan-prix-du-remplacement.md`, § 2.3 bis). `null` sans rien
- * à dire.
+ * − 1,20 € HT » (`plan-prix-du-remplacement.md`, § 2.3 bis). Des articles
+ * partis sur un complément de geste commercial ne sont pas « non livrés » :
+ * « En geste commercial : 50 × Pain sandwich, voir ORD-788. ». `null` sans
+ * rien à dire.
  */
 export function undeliveredSentence(
   lines: readonly UndeliveredLine[],
@@ -37,7 +39,8 @@ export function undeliveredSentence(
   replacingCeilingCents: number | null = null,
 ): string | null {
   const sentences = [
-    missingSentence(lines),
+    missingSentence(lines.filter((line) => line.gestureOrderNumber === undefined)),
+    gesturedSentence(lines),
     replacingSentence(replacing),
     ceilingSentence(replacing, replacingCeilingCents),
   ].filter((sentence): sentence is string => sentence !== null);
@@ -58,6 +61,19 @@ function missingSentence(lines: readonly UndeliveredLine[]): string | null {
     return replacements.length === 0 ? item : `${item} — remplacée par ${replacements.join(", ")}`;
   });
   return `Non livré : ${items.join(", ")}.`;
+}
+
+/** Les articles partis sous un geste commercial, sur le bon d'une autre commande. */
+function gesturedSentence(lines: readonly UndeliveredLine[]): string | null {
+  const items = lines.flatMap((line) =>
+    line.gestureOrderNumber === undefined
+      ? []
+      : [
+          `${saleQuantityText(line.quantity, line.saleUnit)} × ${line.productName}, ` +
+            `voir ${line.gestureOrderNumber}`,
+        ],
+  );
+  return items.length === 0 ? null : `En geste commercial : ${items.join(" ; ")}.`;
 }
 
 function replacingSentence(replacing: readonly ReplacingMention[]): string | null {

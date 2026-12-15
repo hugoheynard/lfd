@@ -8,6 +8,7 @@ import {
 } from "../errors/delivery-note-errors.js";
 import {
   DeliveryNoteLine,
+  sameLineGesture,
   type DeliveryNoteLineState,
   type DeliveryNoteSourceLine,
 } from "../value-objects/delivery-note-line.js";
@@ -231,8 +232,9 @@ export class DeliveryNote {
 
   /**
    * Ses lignes et son en-tête sont-ils ceux de la source — même SKU, même
-   * quantité, même total par ligne, mêmes options, même en-tête ? Une option
-   * changée change le papier : « dont 2 tranchés » s'y lit.
+   * quantité, même prix unitaire, même total et même geste par ligne, mêmes
+   * options, même en-tête ? Une option changée change le papier : « dont 2
+   * tranchés » s'y lit ; deux gestes de même total aussi.
    */
   matches(source: DeliveryNoteSource): boolean {
     const terms = this.currentTerms;
@@ -245,7 +247,9 @@ export class DeliveryNote {
           other.sku === line.state.sku &&
           other.saleUnit === line.state.saleUnit &&
           other.quantity === line.state.quantity &&
+          other.unitPriceMillicents === line.state.unitPriceMillicents &&
           other.lineTotalCents === line.state.lineTotalCents &&
+          sameLineGesture(other.gesture, line.state.gesture) &&
           sameOptionChoices(other.optionChoices ?? [], line.state.optionChoices ?? [])
         );
       });

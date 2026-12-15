@@ -9,10 +9,12 @@ import type {
 import { OrderFrozenAdjustmentsReader } from "../../../orders/domain/ports/order-frozen-adjustments.reader.js";
 import type { FrozenOrderAdjustments } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
+import type { DepartingGesture } from "../../../orders/domain/value-objects/departing-gesture.js";
 import { QuotedOrdersReader } from "../../../orders/domain/ports/quoted-orders.reader.js";
 import { ShortfallDecisionSubjectReader } from "../../../orders/domain/ports/shortfall-decision-subject.reader.js";
 import { isOfferRegime } from "../../../orders/domain/services/settlement-regime.js";
 import { termsRefusalOf } from "../../../orders/domain/services/shortfall-decidability.js";
+import { GestureSupplementsReader } from "../../../orders/supplement/domain/ports/gesture-supplements.reader.js";
 import {
   FIRST_DELIVERY_NOTE_RANK,
   type DeliveryNote,
@@ -21,12 +23,17 @@ import {
   DeliveredCorrectionRefusedError,
   type DeliveredCorrectionRefusal,
 } from "../../domain/errors/delivered-correction-errors.js";
+import { DeliveredCorrectionsReader } from "../../domain/ports/delivered-corrections.reader.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
 import {
   deliveredCorrectionOutcomeOf,
   deliveredQuantitiesOf,
   type DeliveredCorrectionOutcome,
 } from "../../domain/services/delivered-correction-outcome.js";
+import {
+  ensureNotOnGestureSupplements,
+  raisedOn,
+} from "../../domain/services/gesture-supplement-coverage.js";
 import { OrderBillingCloser } from "./order-billing-closer.js";
 import { OriginalPriceLock } from "./original-price-lock.js";
 
@@ -35,6 +42,8 @@ export interface JudgedCorrection {
   readonly order: DeliveryNoteOrderProgress;
   readonly note: DeliveryNote;
   readonly departing: readonly DepartingQuantity[];
+  /** Les gestes commerciaux du bon corrigé : ceux de la correction vivante, gardés. */
+  readonly gestures: readonly DepartingGesture[];
   readonly outcome: DeliveredCorrectionOutcome<DeliveryNoteOrderProgress>;
   /** Les règles d'argent figées de la commande, celles qui ont recomposé le bon. */
   readonly adjustments: FrozenOrderAdjustments;
@@ -85,10 +94,16 @@ export class CorrectionOrderUnreadableError extends TechnicalError {
  * serait pas celui du bon, un régime qui règle son argent ailleurs (carte,
  * caisse, sans montant), une décision de départ, des termes qui ne se recomposent pas, un devis de période en
  * attente, un engagement, un bon dont la base est figée par un remplacement
- * au prix d'origine (`OriginalPriceLock`) ; puis la saisie, et l'issue.
+ * au prix d'origine (`OriginalPriceLock`) ; puis la saisie, un article
+ * remonté qu'un complément « geste commercial » porte déjà, et l'issue.
+ *
+ * **Une correction garde les gestes commerciaux du bon** : ils se relisent sur
+ * la correction vivante, et le bon se recompose avec eux. Un livré ramené sous
+ * leur somme est refusé.
  *
  * @throws {DeliveredCorrectionRefusedError} @throws {DeliveredInputInvalidError}
  * @throws {DeliveredCorrectionUnchangedError} @throws {OriginalPriceLockedError}
+ * @throws {DeliveredOnGestureSupplementError} @throws {DeliveredBelowGesturesError}
  */
 @Injectable()
 export class DeliveredCorrectionJudge {
@@ -99,6 +114,8 @@ export class DeliveredCorrectionJudge {
     private readonly billing: OrderBillingCloser,
     private readonly adjustments: OrderFrozenAdjustmentsReader,
     private readonly priceLock: OriginalPriceLock,
+    private readonly corrections: DeliveredCorrectionsReader,
+    private readonly gestureSupplements: GestureSupplementsReader,
   ) {}
 
   async judge(
@@ -129,6 +146,8 @@ export class DeliveredCorrectionJudge {
    *
    * @throws {DeliveredInputInvalidError} @throws {DeliveredCorrectionUnchangedError}
    * @throws {DeliveredCorrectionRefusedError} rien ne serait parti.
+   * @throws {DeliveredOnGestureSupplementError} un article remonté, déjà sur un complément de geste.
+   * @throws {DeliveredBelowGesturesError} un livré sous les gestes que le bon porte.
    */
   async judgeOn(
     order: DeliveryNoteOrderProgress,
@@ -136,15 +155,43 @@ export class DeliveredCorrectionJudge {
     departing: readonly DepartingQuantity[],
   ): Promise<JudgedCorrection> {
     const quantities = deliveredQuantitiesOf(order, departing);
+    await this.ensureNotOnGestureSupplement(order, note, quantities);
+    const gestures = await this.liveGesturesOf(order.orderId);
     const adjustments = await this.adjustmentsOf(order);
     const regime = (await this.subjectOf(order)).settlementRegime;
     const outcome = deliveredCorrectionOutcomeOf(
       order,
       note,
-      { departing: quantities, adjustments },
+      { departing: quantities, adjustments, gestures },
       isOfferRegime(regime),
     );
-    return { order, note, departing: quantities, outcome, adjustments, regime };
+    return { order, note, departing: quantities, gestures, outcome, adjustments, regime };
+  }
+
+  /**
+   * Un livré remonté ne reprend pas des articles qu'un complément « geste
+   * commercial » facture déjà. La revue l'appelle aussi sur son livré d'AVANT
+   * les remplacements : des articles « manquants » à remplacer peuvent être
+   * ceux du geste. Les compléments ne se lisent que si un article remonte.
+   *
+   * @throws {DeliveredOnGestureSupplementError}
+   */
+  async ensureNotOnGestureSupplement(
+    order: DeliveryNoteOrderProgress,
+    note: DeliveryNote,
+    delivered: readonly DepartingQuantity[],
+  ): Promise<void> {
+    const raised = raisedOn(note, delivered);
+    if (raised.length > 0) {
+      const supplements = await this.gestureSupplements.onOrigins([order.orderId]);
+      ensureNotOnGestureSupplements(order, raised, supplements);
+    }
+  }
+
+  /** Les gestes de la correction vivante ; vide sans correction, ou sans geste. */
+  private async liveGesturesOf(orderId: string): Promise<readonly DepartingGesture[]> {
+    const live = await this.corrections.liveDepartingFor([orderId]);
+    return live.get(orderId)?.gestures ?? [];
   }
 
   /**

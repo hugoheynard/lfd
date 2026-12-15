@@ -1,11 +1,12 @@
 import type { ClientNote, ClientNoteLine } from "@lfd/backoffice-contracts";
-import type { OrderLinePricingTrace } from "@lfd/contracts";
+import type { OrderLineGestureView, OrderLinePricingTrace } from "@lfd/contracts";
 
 import { promotionPriceDiscountOf } from "../../../../invoicing/channels/body/index.js";
 import {
   gestureMention,
   promotionBeforeGestureMention,
 } from "../../../orders/supplement/domain/services/gesture-wording.js";
+import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
 
 /**
  * **Ce que le BL dit du prix sous une ligne à geste commercial**
@@ -39,28 +40,78 @@ export function linePriceMentionsOf(lines: readonly PricedOrderLine[]): LinePric
     if (line.pricing === null || gesture === null) {
       return [];
     }
-    const promotion = promotionPriceDiscountOf(
-      { ...line.pricing, gestureChainUnitMillicents: gesture.chainUnitMillicents },
-      line.unitPriceMillicents,
-    );
-    const said =
-      promotion === null
-        ? []
-        : [
-            promotionBeforeGestureMention(
-              promotion.labels,
-              promotion.grossUnitPriceMillicents,
-              gesture.chainUnitMillicents,
-            ),
-          ];
     return [
       {
         sku: line.sku,
         unitPriceMillicents: line.unitPriceMillicents,
-        mentions: [...said, gestureMention(gesture)],
+        mentions: gestureLineMentions(line.pricing, line.unitPriceMillicents, gesture),
       },
     ];
   });
+}
+
+/** La promotion d'avant le geste, avec sa part, s'il y en a une ; puis le geste. */
+function gestureLineMentions(
+  pricing: OrderLinePricingTrace | null,
+  unitPriceMillicents: number,
+  gesture: OrderLineGestureView,
+): readonly string[] {
+  const promotion =
+    pricing === null
+      ? null
+      : promotionPriceDiscountOf(
+          { ...pricing, gestureChainUnitMillicents: gesture.chainUnitMillicents },
+          unitPriceMillicents,
+        );
+  const said =
+    promotion === null
+      ? []
+      : [
+          promotionBeforeGestureMention(
+            promotion.labels,
+            promotion.grossUnitPriceMillicents,
+            gesture.chainUnitMillicents,
+          ),
+        ];
+  return [...said, gestureMention(gesture)];
+}
+
+/**
+ * **Les mentions des gestes que le bon porte lui-même**
+ * (`plan-geste-sur-le-bon.md`, § 3), ligne à ligne, dans l'ordre du bon ; `[]`
+ * pour une ligne sans geste. La promotion se lit sur la ligne de commande au
+ * prix d'avant le geste, que la ligne du bon fige.
+ */
+export function gestureMentionsOf(
+  noteLines: readonly Pick<DeliveryNoteLineState, "sku" | "unitPriceMillicents" | "gesture">[],
+  orderLines: readonly PricedOrderLine[],
+): readonly (readonly string[])[] {
+  return noteLines.map(({ sku, unitPriceMillicents, gesture }) => {
+    if (gesture === undefined) {
+      return [];
+    }
+    const ordered = orderLines.find(
+      (line) => line.sku === sku && line.unitPriceMillicents === gesture.chainUnitMillicents,
+    );
+    return gestureLineMentions(ordered?.pricing ?? null, unitPriceMillicents, gesture);
+  });
+}
+
+/** Le BL client, chaque ligne à geste portant ses mentions : `mentions` suit l'ordre des lignes. */
+export function withGestureMentions(
+  note: ClientNote,
+  mentions: readonly (readonly string[])[],
+): ClientNote {
+  if (mentions.every((said) => said.length === 0)) {
+    return note;
+  }
+  return {
+    ...note,
+    lines: note.lines.map((line, index) => {
+      const said = mentions[index] ?? [];
+      return said.length === 0 ? line : { ...line, priceMentions: [...said] };
+    }),
+  };
 }
 
 /**

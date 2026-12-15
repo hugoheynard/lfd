@@ -97,7 +97,18 @@ export interface AdminCorrectedArticle {
   readonly productName: string;
   readonly saleUnit: OrderSaleUnit;
   readonly ordered: number;
+  /** Ce que le bon de CETTE commande dit livré. */
   readonly delivered: number;
+  /**
+   * Des articles qui ne manquent pas : partis sous un geste commercial, sur
+   * une commande de complément. Absent : aucun.
+   */
+  readonly gestures?: readonly AdminCorrectedArticleGesture[];
+}
+
+/** Ce qu'un complément « geste commercial » porte d'un article ; des grammes au poids. */
+export interface AdminCorrectedArticleGesture extends AdminAdjustmentOrderRef {
+  readonly quantity: number;
 }
 
 /**
