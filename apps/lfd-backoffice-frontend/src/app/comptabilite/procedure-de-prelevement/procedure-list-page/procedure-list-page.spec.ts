@@ -16,6 +16,7 @@ import {
   CollectionProcedureService,
   type ProcedureAddress,
 } from '../../collection-procedure.service';
+import { BillingRhythmsService } from '../../billing-rhythms.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { ProcedureListPage } from './procedure-list-page';
 
@@ -96,6 +97,11 @@ async function render(
       {
         provide: CollectionProcedureService,
         useValue: { list: procedures.listOf, read: procedures.readOf },
+      },
+      // La bande de tête a sa propre spec : ici, sa panne ne coûte pas la table.
+      {
+        provide: BillingRhythmsService,
+        useValue: { calendar: () => Promise.reject(new Error('rythmes indisponibles')) },
       },
       {
         provide: LegalEntitiesService,

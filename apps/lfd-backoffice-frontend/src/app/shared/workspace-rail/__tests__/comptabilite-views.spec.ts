@@ -10,6 +10,15 @@ import { COMPTABILITE_VIEWS, WORKSPACES } from '../workspaces';
  * doit y mener.
  */
 describe('les vues de la comptabilité', () => {
+  /** Le tri décidé par Hugo le 2026-12-15 : le reste est parti en Finance ou aux Réglages. */
+  it('se réduisent à la procédure, au pointage et aux blocages', () => {
+    expect(COMPTABILITE_VIEWS.map((view) => view.key)).toEqual([
+      'procedure-de-prelevement',
+      'rattrapages',
+      'blocages-prelevement',
+    ]);
+  });
+
   it('ne proposent plus « Prélèvement du mois »', () => {
     const links = Object.values(WORKSPACES).flatMap((workspace) =>
       workspace.views.map((view) => view.link),

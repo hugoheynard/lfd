@@ -3,14 +3,14 @@
     cardHeader
     variant="title"
     title="Surtaxe de retard"
-    subtitle="Ce qu'une dérogation ajoute au panier. Elle se règle en Comptabilité."
+    subtitle="Ce qu'une dérogation ajoute au panier."
   />
 
   @switch (state()) {
     @case ('forbidden') {
       <p class="note" data-late-fee-forbidden>
         Vous n'avez pas accès à la surtaxe de retard : elle se lit avec le droit « Surtaxe de retard
-        » de la Comptabilité.
+        ».
       </p>
     }
     @case ('loading') {
@@ -47,10 +47,10 @@
         foldButton
         emphasis="outline"
         size="sm"
-        routerLink="/comptabilite/surtaxe-de-retard"
+        routerLink="/reglages/commandes/surtaxe-de-retard"
         data-late-fee-edit
       >
-        Modifier dans Comptabilité
+        Modifier
       </a>
     </div>
   }

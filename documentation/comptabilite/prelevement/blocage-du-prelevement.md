@@ -54,7 +54,10 @@ flowchart LR
 | `POST :companyId` `{ reason }`                 | bloquer                        |
 | `DELETE :companyId`                            | débloquer                      |
 
-Écran : Comptabilité › Blocages (`comptabilite/blocages-prelevement/`).
+Écran : Comptabilité › Blocages (`comptabilite/blocages-prelevement/`) : une seule
+liste, les bloqués en tête, et un interrupteur « Prélèvement / Carte » par client
+(décidé par Hugo le 2026-12-15). « Carte » demande la raison ; « Prélèvement »
+débloque aussitôt.
 
 ## 2. Ce qui reste ouvert
 

@@ -1,6 +1,7 @@
-/* Le filtre garde sa largeur naturelle au lieu de courir sur la page. */
-.toolbar {
-  display: flex;
+/* Combien sont bloqués : ce qu'on vient vérifier en ouvrant la page. */
+.count {
+  margin: 0;
+  font-weight: var(--fold-weight-semibold);
 }
 
 .company {

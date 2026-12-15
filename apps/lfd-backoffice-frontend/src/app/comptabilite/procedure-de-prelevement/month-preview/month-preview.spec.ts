@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LegalEntityView } from '@lfd/contracts';
 import type { CollectionPreviewView } from '@lfd/backoffice-contracts';
 
-import { ComptabiliteDashboardService } from '../../comptabilite-dashboard.service';
+import { CycleDraftsService } from '../../cycle-drafts.service';
 import { MonthPreview } from './month-preview';
 
 /**
@@ -50,12 +50,12 @@ const PREVIEW: CollectionPreviewView = {
 };
 
 async function render(
-  drafts: Partial<ComptabiliteDashboardService>,
+  drafts: Partial<CycleDraftsService>,
   preview: CollectionPreviewView = PREVIEW,
 ): Promise<ComponentFixture<MonthPreview>> {
   TestBed.configureTestingModule({
     imports: [MonthPreview],
-    providers: [provideRouter([]), { provide: ComptabiliteDashboardService, useValue: drafts }],
+    providers: [provideRouter([]), { provide: CycleDraftsService, useValue: drafts }],
   });
   const fixture = TestBed.createComponent(MonthPreview);
   fixture.componentRef.setInput('entity', ENTITY);

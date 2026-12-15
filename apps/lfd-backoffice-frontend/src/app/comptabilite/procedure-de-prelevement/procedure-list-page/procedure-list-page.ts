@@ -40,7 +40,8 @@ import {
 } from '../procedure-list-wording';
 import { DEPOSIT_CUTOFF_ANCHOR } from '../../deposit-cutoff-anchor';
 import { nextActionOf } from '../procedure-next-action';
-import { PAGE_TITLE, POOLED_BADGE, isPooled, pooledTitle } from '../procedure-wording';
+import { ProcedureMasthead } from '../procedure-masthead/procedure-masthead';
+import { POOLED_BADGE, isPooled, pooledTitle } from '../procedure-wording';
 
 const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
   { key: 'period', label: 'Rythme · période' },
@@ -78,6 +79,7 @@ const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    ProcedureMasthead,
     RouterLink,
   ],
   templateUrl: './procedure-list-page.html',
@@ -89,7 +91,6 @@ export class ProcedureListPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  protected readonly title = PAGE_TITLE;
   protected readonly columns = COLUMNS;
   protected readonly pooled = isPooled;
   protected readonly pooledTitle = pooledTitle;

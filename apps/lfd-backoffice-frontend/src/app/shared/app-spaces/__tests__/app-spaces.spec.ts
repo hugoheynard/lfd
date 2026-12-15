@@ -100,6 +100,9 @@ describe('les anciennes adresses Finance', () => {
     ['/comptabilite/chorus-pro', '/finance/chorus-pro'],
     ['/comptabilite/liens-de-paiement?onglet=libres', '/finance/liens-de-paiement?onglet=libres'],
     ['/comptabilite/lien-de-paiement-d-essai', '/finance/lien-de-paiement-d-essai'],
+    ['/comptabilite/virements-en-retard', '/finance/virements-en-retard'],
+    ['/comptabilite/prelevement-d-essai', '/finance/prelevement-d-essai'],
+    ['/comptabilite/nos-etablissements', '/finance/nos-etablissements'],
   ])('%s mène à %s', async (from, to) => {
     TestBed.configureTestingModule({
       providers: [

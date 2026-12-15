@@ -79,9 +79,9 @@ describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
     });
   });
 
-  it('b2b_accounting seul : le récap des factures seul, plus aucune vue Finance seule', () => {
+  it('b2b_accounting seul : le récap et les virements en retard, plus aucune vue Finance seule', () => {
     expect(finance(['b2b_accounting:read'])).toEqual({
-      views: ['recap-des-factures'],
+      views: ['recap-des-factures', 'virements-en-retard'],
       entry: '/finance/recap-des-factures',
     });
   });
@@ -90,6 +90,7 @@ describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
     expect(finance(['company_finance:read', 'b2b_accounting:read']).views).toEqual([
       ...FINANCE_ONLY.slice(0, 2),
       'recap-des-factures',
+      'virements-en-retard',
       ...FINANCE_ONLY.slice(2),
     ]);
   });

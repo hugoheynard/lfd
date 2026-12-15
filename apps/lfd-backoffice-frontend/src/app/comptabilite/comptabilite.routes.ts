@@ -8,8 +8,8 @@ import { legacyAdjustmentsRedirect } from './rattrapages/rattrapages-page/legacy
  * Les routes de l'**espace Comptabilité**.
  *
  * Un seul droit à l'entrée (`b2b_accounting:read`), et une garde par vue là
- * seulement où la vue relève d'un autre mur — la surtaxe de retard
- * (`b2b_late_fee:read`, 2026-09-29). Les limites de prix
+ * seulement où la vue relève d'un autre mur — le pointage
+ * (`b2b_accounting_adjustments:read`). Les limites de prix
  * (`lfc_price_limits:read`) en sont parties le 2026-10-26 pour Gestion
  * Boutique (décision de Hugo). Le reste n'en porte pas :
  * contrairement à l'Admin, dont les écrans relèvent de deux murs différents,
@@ -25,20 +25,13 @@ export const comptabiliteRoutes: Routes = [
     loadComponent: () =>
       import('./comptabilite-page/comptabilite-page').then((m) => m.ComptabilitePage),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
+      { path: '', pathMatch: 'full', redirectTo: 'procedure-de-prelevement' },
       // Les vues de la société, parties dans l'espace Finance : leurs
       // anciennes adresses y mènent, paramètres et requête compris.
       ...LEGACY_FINANCE_REDIRECTS,
-      {
-        // LA PORTE DE L'ESPACE. Elle ouvrait sur les entités juridiques — un
-        // écran de RÉGLAGE, qu'on visite trois fois dans une vie. Arriver là
-        // chaque matin donnait à l'espace l'allure d'un panneau de
-        // configuration.
-        path: 'tableau-de-bord',
-        title: 'Comptabilité — LFC B2B admin',
-        loadComponent: () =>
-          import('./tableau-de-bord/tableau-de-bord-page').then((m) => m.TableauDeBordPage),
-      },
+      // Le tableau de bord est retiré (décidé par Hugo le 2026-12-15) : son
+      // calendrier des rythmes ouvre la procédure, où son adresse mène.
+      { path: 'tableau-de-bord', redirectTo: '/comptabilite/procedure-de-prelevement' },
       {
         // Les clients au crédit mensuel, et leur prélèvement bloqué ou non.
         // L'ÉCRITURE demande `b2b_accounting:write` : l'écran masque ses
@@ -48,16 +41,6 @@ export const comptabiliteRoutes: Routes = [
         loadComponent: () =>
           import('./blocages-prelevement/blocages-prelevement-page').then(
             (m) => m.BlocagesPrelevementPage,
-          ),
-      },
-      {
-        // Les factures au virement non réglées après leur échéance (plan
-        // le-paiement-par-virement.md, V8, C7) : une lecture.
-        path: 'virements-en-retard',
-        title: 'Virements en retard — LFC B2B admin',
-        loadComponent: () =>
-          import('./virements-en-retard/virements-en-retard-page').then(
-            (m) => m.VirementsEnRetardPage,
           ),
       },
       {
@@ -135,30 +118,6 @@ export const comptabiliteRoutes: Routes = [
             (m) => m.ProcedureDePrelevementPage,
           ),
       },
-      {
-        // LE PRÉLÈVEMENT D'ESSAI — un pain.008 d'un débit sur un de nos
-        // établissements. Sous `collection_test`, PAS `b2b_accounting` seul :
-        // la vue porte son garde. Les gestes demandent `collection_test:write`.
-        // Plan : documentation/comptabilite/prelevement/plan-prelevement-d-essai.md.
-        path: 'prelevement-d-essai',
-        canActivate: [permissionGuard('collection_test:read')],
-        title: "Prélèvement d'essai — LFC B2B admin",
-        loadComponent: () =>
-          import('./prelevement-d-essai/prelevement-d-essai-page').then(
-            (m) => m.PrelevementDEssaiPage,
-          ),
-      },
-      {
-        // NOS ÉTABLISSEMENTS — les sociétés à nous (Q1), et la décision écrite
-        // de pré-notification (Q6). Même garde que l'outil d'essai.
-        path: 'nos-etablissements',
-        canActivate: [permissionGuard('collection_test:read')],
-        title: 'Nos établissements — LFC B2B admin',
-        loadComponent: () =>
-          import('./nos-etablissements/nos-etablissements-page').then(
-            (m) => m.NosEtablissementsPage,
-          ),
-      },
       // « Prélèvement du mois » (et son ancienne adresse `lots-de-prelevement`)
       // est retiré le 2026-10-24, sans renvoi (Hugo : « tu dégages son ancienne
       // adresse ») : la procédure de prélèvement en reprend tout.
@@ -179,17 +138,10 @@ export const comptabiliteRoutes: Routes = [
       // Plan : documentation/comptabilite/fidelite/plan-fidelite-en-gestion-boutique.md, F2.
       // Les LIMITES DE PRIX ont quitté cet espace le 2026-10-26 (décision de
       // Hugo) pour Gestion Boutique : `/limites-de-prix`.
-      {
-        // La surtaxe de retard — ce qu'une dérogation coûte. Venue des Réglages
-        // le 2026-09-29 avec son propre droit, `b2b_late_fee` (Hugo) : ni
-        // `b2b_settings`, ni `b2b_accounting`. Enregistrer demande
-        // `b2b_late_fee:write` ; l'écran masque le bouton sans lui.
-        path: 'surtaxe-de-retard',
-        canActivate: [permissionGuard('b2b_late_fee:read')],
-        title: 'Surtaxe de retard — LFC B2B admin',
-        loadComponent: () =>
-          import('./order-late-fee/order-late-fee-page').then((m) => m.OrderLateFeePage),
-      },
+      // La surtaxe et la planche se règlent et se regardent dans les Réglages
+      // (décidé par Hugo le 2026-12-15) ; la surtaxe y garde son droit.
+      { path: 'surtaxe-de-retard', redirectTo: '/reglages/commandes/surtaxe-de-retard' },
+      { path: 'planche-des-documents', redirectTo: '/reglages/comptabilite/documents' },
       {
         // Le dossier de facturation SIMULÉ d'un payeur pour un cycle : la
         // facture en une fois, les bons, les écarts. Sous `b2b_accounting`,
@@ -199,18 +151,6 @@ export const comptabiliteRoutes: Routes = [
         title: 'Dossier de facturation — LFC B2B admin',
         loadComponent: () =>
           import('./invoice-dossier/invoice-dossier-page').then((m) => m.InvoiceDossierPage),
-      },
-      {
-        // La PLANCHE DES DOCUMENTS : les bons et la facture rendus à partir de
-        // données d'exemple fixes, pour un contrôle visuel. Sous
-        // `b2b_accounting`, comme la coquille ; les routes serveur aussi.
-        // Doc : documentation/comptabilite/planche-des-documents.md.
-        path: 'planche-des-documents',
-        title: 'Planche des documents — LFC B2B admin',
-        loadComponent: () =>
-          import('./document-specimens/document-specimens-page').then(
-            (m) => m.DocumentSpecimensPage,
-          ),
       },
     ],
   },

@@ -1,0 +1,9 @@
+<fold-page-section bleed stack class="masthead" foldSurface="chrome">
+  <h1 class="masthead-title">{{ title }}</h1>
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" data-rhythms-error>{{ message }}</fold-callout>
+  }
+  @if (calendar(); as shown) {
+    <app-rhythm-lanes [calendar]="shown" (monthChange)="showMonth($event)" />
+  }
+</fold-page-section>

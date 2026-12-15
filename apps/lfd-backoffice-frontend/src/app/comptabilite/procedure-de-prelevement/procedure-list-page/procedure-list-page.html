@@ -1,5 +1,8 @@
-<fold-page-layout [title]="title" separator>
-  <p description>
+<!-- Pas de `title` sur le layout : le `<h1>` est dans la bande de tête. -->
+<fold-page-layout>
+  <app-procedure-masthead [entityId]="entityId()" />
+
+  <p class="pl-lead">
     Une ligne par clôture, la plus récente en haut&nbsp;: les procédures ouvertes, les clôtures
     manquées et la prochaine de chaque rythme. Ouvrir une ligne pour la suivre onglet par onglet.
   </p>

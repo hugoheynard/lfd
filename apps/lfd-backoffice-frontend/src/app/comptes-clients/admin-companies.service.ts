@@ -72,6 +72,13 @@ export class AdminCompaniesService {
     );
   }
 
+  /** Tous les comptes en CSV ; en `blob`, pour garder le BOM qu'attend le tableur. */
+  exportCsv(): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${B2B_API_BASE}/admin/companies/export.csv`, { responseType: 'blob' }),
+    );
+  }
+
   /**
    * Les comptes **supprimés** seulement — le segment « Supprimés » de la liste.
    * `list()` ne les rend pas : le serveur les écarte de la liste par défaut.

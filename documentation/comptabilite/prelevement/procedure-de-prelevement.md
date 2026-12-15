@@ -54,7 +54,7 @@ Légende, sur chaque geste :
 - **Fiche de l'entité** — `/comptabilite/entites-juridiques/:id` (carte
   « Prélèvement automatique » ; les comptes et les mandats à la banque n'y
   sont plus qu'un renvoi vers la procédure depuis le 2026-10-24) ;
-- **Prélèvement d'essai** — `/comptabilite/prelevement-d-essai`.
+- **Prélèvement d'essai** — `/finance/prelevement-d-essai`.
 
 Routes API sous `apps/lfd-api/src/lafoliecoffee/accounting/http/` (abrégé `http/`).
 

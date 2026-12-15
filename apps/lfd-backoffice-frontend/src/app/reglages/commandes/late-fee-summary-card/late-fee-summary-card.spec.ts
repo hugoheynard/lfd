@@ -79,6 +79,6 @@ describe('LateFeeSummaryCard', () => {
     const { fixture } = await mount(['b2b_late_fee:read', 'b2b_late_fee:write'], FEE);
 
     const link = root(fixture).querySelector('[data-late-fee-edit]');
-    expect(link?.getAttribute('href')).toBe('/comptabilite/surtaxe-de-retard');
+    expect(link?.getAttribute('href')).toBe('/reglages/commandes/surtaxe-de-retard');
   });
 });

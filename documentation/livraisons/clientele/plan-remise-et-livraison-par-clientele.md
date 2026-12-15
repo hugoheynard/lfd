@@ -225,9 +225,8 @@ au lieu de garder l'ancien décompte, frais de coursier compris.
   serveur (D1, Q3). Une société en attente suit donc les règles des
   particuliers, et la raison grisée le dit (`acheminement-commande.ts:134-141`).
   L'écran n'affiche aucune remise — il n'y a rien d'autre à y suivre.
-- **Facturation** et **Commercial** restent dans `/reglages`. La **surtaxe de
-  retard** y restait aussi ; elle est partie en Comptabilité le 2026-09-29
-  (`/comptabilite/surtaxe-de-retard`, sous son propre droit `b2b_late_fee`).
+- **Facturation** et **Commercial** restent dans `/reglages`, comme la
+  **surtaxe de retard** (`/reglages/commandes/surtaxe-de-retard`, sous son propre droit `b2b_late_fee`).
 
 **D7 — La boutique suit l'espace.** Clientèle de l'écran : B2C pour un visiteur,
 en perso et dans une société non active, B2B dans une société active (Q3 ; la

@@ -5,7 +5,7 @@ import { LEDGER_EXPORT_MISSING_CODES } from '@lfd/backoffice-contracts';
 import type { LegalEntityView } from '@lfd/contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { NamedBlob } from '../../comptabilite-dashboard.service';
+import type { NamedBlob } from '../../../shared/download/named-blob';
 import { IssuedInvoicesService } from '../../issued-invoices.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { LedgerExportBar } from './ledger-export-bar';

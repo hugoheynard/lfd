@@ -65,10 +65,20 @@ export const reglagesRoutes: Routes = [
       // Elle menait aux points de retrait, devenus les sites (S1, 2026-10-13).
       { path: 'retraits-livraisons', redirectTo: '/reglages/sites' },
 
-      // La surtaxe de retard est partie en Comptabilité, sous son propre droit
-      // `b2b_late_fee` (Hugo, 2026-09-29). Absolue : elle mène hors des
-      // Réglages, à l'écran qui porte ce droit.
-      { path: 'surtaxe-de-retard', redirectTo: '/comptabilite/surtaxe-de-retard' },
+      // L'ancienne adresse de la surtaxe de retard.
+      { path: 'surtaxe-de-retard', redirectTo: '/reglages/commandes/surtaxe-de-retard' },
+      {
+        // Ce qu'une dérogation coûte, à côté de l'heure limite (décidé par
+        // Hugo le 2026-12-15), sous son propre droit : ni `lfc_order_settings`,
+        // ni `b2b_accounting`. Enregistrer demande `b2b_late_fee:write`.
+        path: 'commandes/surtaxe-de-retard',
+        canActivate: [permissionGuard('b2b_late_fee:read')],
+        title: 'Surtaxe de retard — LFC B2B admin',
+        loadComponent: () =>
+          import('../comptabilite/order-late-fee/order-late-fee-page').then(
+            (m) => m.OrderLateFeePage,
+          ),
+      },
 
       // Partis le 2026-10-10 (Hugo) : la facturation explique, elle va à la
       // Documentation ; les réglages commerciaux vont à l'Exploitation.
@@ -369,6 +379,19 @@ export const reglagesRoutes: Routes = [
         loadComponent: () =>
           import('./comptabilite/auto-invoicing-page/auto-invoicing-page').then(
             (m) => m.AutoInvoicingPage,
+          ),
+      },
+
+      {
+        // La PLANCHE DES DOCUMENTS : les papiers rendus sur des données
+        // d'exemple. Sous `b2b_accounting`, comme ses routes serveur.
+        // Doc : documentation/comptabilite/planche-des-documents.md.
+        path: 'comptabilite/documents',
+        canActivate: [permissionGuard('b2b_accounting:read')],
+        title: 'Planche des documents — LFC B2B admin',
+        loadComponent: () =>
+          import('../comptabilite/document-specimens/document-specimens-page').then(
+            (m) => m.DocumentSpecimensPage,
           ),
       },
 

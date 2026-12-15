@@ -134,6 +134,24 @@ Bloc = celui qui sert la route principale de la vue aujourd'hui.
 | Réglages › facturation automatique                       | `lafoliecoffee/accounting` (`monthly-invoices/autopilot`)             | **LFC**                 | reste dans Réglages                                                                                                              |
 | Admin (staff, rôles, journal…)                           | `staff`                                                               | **Admin**               | son propre espace depuis le 2026-12-11 (§ 2.12) ; adresses `/admin/…` inchangées                                                 |
 
+**Le tri du 2026-12-15 (décidé par Hugo)** remplace les lignes concernées du
+tableau ci-dessus :
+
+| Vue                                                | Où elle est                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| `virements-en-retard`                              | Finance, `/finance/virements-en-retard`                                   |
+| `prelevement-d-essai`                              | Finance, `/finance/prelevement-d-essai`                                   |
+| `nos-etablissements`                               | Finance, sans entrée de menu, ouverte depuis l'essai                      |
+| `surtaxe-de-retard`                                | Réglages › Commandes, `/reglages/commandes/surtaxe-de-retard`, même droit |
+| `planche-des-documents`                            | Réglages › Comptabilité, `/reglages/comptabilite/documents`               |
+| `dossier-de-facturation`                           | LFC, sans entrée de menu : depuis la facture et l'aperçu de la procédure  |
+| `tableau-de-bord`                                  | retiré ; son calendrier des rythmes ouvre la procédure de prélèvement     |
+| `pointage`                                         | LFC                                                                       |
+| `procedure-de-prelevement`, `blocages-prelevement` | LFC                                                                       |
+
+Chaque ancienne adresse redirige. Les exports CSV du tableau de bord sont dans
+Comptes clients et dans le Catalogue publié.
+
 ### 2.3 La fiche d'une entité, coupée en deux
 
 ⚠️ **La fiche se charge aujourd'hui par une seule route du commerce**

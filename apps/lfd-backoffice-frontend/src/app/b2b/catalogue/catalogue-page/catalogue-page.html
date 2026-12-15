@@ -40,6 +40,7 @@
               <h1 class="masthead-title">Catalogue publié</h1>
               <fold-badge [content]="total() + ' articles'" variant="neutral" />
             </div>
+            <app-csv-export-button [load]="exportCsv" fileName="catalogue-b2b.csv" />
           </div>
 
           <!--
