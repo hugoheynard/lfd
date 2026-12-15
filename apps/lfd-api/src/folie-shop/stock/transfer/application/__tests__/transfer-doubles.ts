@@ -7,9 +7,22 @@ import { reservationWorld } from "../../../reservation/application/__tests__/res
 import { ConsumeStockReservationsHandler } from "../../../reservation/application/consume-stock-reservations.js";
 import { PlaceStockReservationsHandler } from "../../../reservation/application/place-stock-reservations.js";
 import { ReleaseStockReservationsHandler } from "../../../reservation/application/release-stock-reservations.js";
+import { InMemoryBinStock } from "../../../availability/application/__tests__/availability-doubles.js";
 import { places } from "../../domain/entities/__tests__/transfer-fixtures.js";
-import type { ScanPhase, TransferSnapshot } from "../../domain/entities/transfer-state.js";
+import type {
+  ScanPhase,
+  TransferPick,
+  TransferSnapshot,
+  TransferStatus,
+} from "../../domain/entities/transfer-state.js";
 import { Transfer } from "../../domain/entities/transfer.js";
+import { PendingPicksReader } from "../../domain/ports/pending-picks.reader.js";
+import {
+  TransferReader,
+  type TransferDetail,
+  type TransferEnd,
+  type TransferRecord,
+} from "../../domain/ports/transfer.reader.js";
 import { TransferNumbering } from "../../domain/ports/transfer-numbering.js";
 import { TransferReservations } from "../../domain/ports/transfer-reservations.js";
 import { TransferScanLog } from "../../domain/ports/transfer-scan-log.js";
@@ -50,6 +63,64 @@ export class InMemoryTransferScanLog extends TransferScanLog {
   ): Promise<ReadonlySet<string>> {
     return Promise.resolve(
       new Set(scanIds.filter((id) => this.transfers.scans.has(`${transferId}|${phase}|${id}`))),
+    );
+  }
+}
+
+/**
+ * La lecture des transferts calculée sur le dépôt doublé : les bouts du trajet
+ * se nomment d'après les emplacements doublés, comme la jointure de la base.
+ */
+export class InMemoryTransferReader extends TransferReader {
+  constructor(
+    private readonly transfers: InMemoryTransfers,
+    private readonly ends: ReadonlyMap<string, TransferEnd>,
+  ) {
+    super();
+  }
+
+  list(statuses: readonly TransferStatus[]): Promise<readonly TransferRecord[]> {
+    return Promise.resolve(
+      [...this.transfers.rows.values()]
+        .filter((row) => statuses.includes(row.status))
+        .map((row) => ({
+          id: row.id,
+          reference: row.reference,
+          origin: this.end(row.originId),
+          destination: this.end(row.destinationId),
+          status: row.status,
+          expectedArrivalOn: row.expectedArrivalOn,
+          pieces: row.lines.reduce((sum, line) => sum + line.quantity, 0),
+          draftedAt: row.draftedAt,
+          shippedAt: row.shippedAt,
+          receivedAt: row.receivedAt,
+        })),
+    );
+  }
+
+  one(id: string): Promise<TransferDetail | null> {
+    const state = this.transfers.rows.get(id);
+    return Promise.resolve(
+      state === undefined
+        ? null
+        : { state, origin: this.end(state.originId), destination: this.end(state.destinationId) },
+    );
+  }
+
+  private end(id: string): TransferEnd {
+    return this.ends.get(id) ?? { id, name: id, kind: "warehouse" };
+  }
+}
+
+/** Ce que d'autres transferts ont pris, rendu comme la requête : sans celui qui demande. */
+export class InMemoryPendingPicks extends PendingPicksReader {
+  readonly picks: { transferId: string; locationId: string; pick: TransferPick }[] = [];
+
+  pendingAt(locationId: string, exceptTransferId: string): Promise<readonly TransferPick[]> {
+    return Promise.resolve(
+      this.picks
+        .filter((held) => held.locationId === locationId && held.transferId !== exceptTransferId)
+        .map(({ pick }) => pick),
     );
   }
 }
@@ -131,8 +202,14 @@ export function transferWorld() {
     stock.locations.seed(location);
   }
   const transfers = new InMemoryTransfers();
+  const ends = new Map(
+    [warehouse, online, shop, transit].map(({ id, name, kind }) => [id, { id, name, kind }]),
+  );
   return {
     ...stock,
+    reader: new InMemoryTransferReader(transfers, ends),
+    binStock: new InMemoryBinStock(),
+    pendingPicks: new InMemoryPendingPicks(),
     held: stock.reservations,
     transfers,
     scanLog: new InMemoryTransferScanLog(transfers),

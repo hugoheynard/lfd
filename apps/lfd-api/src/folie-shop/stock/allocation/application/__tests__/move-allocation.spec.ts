@@ -1,47 +1,19 @@
 import { InMemoryGestureIntentLedger } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
-import { StockOnHandReader, type StockOnHand } from "../../../channels/stock-on-hand.reader.js";
-import {
-  reservationWorld,
-  type InMemoryStockReservations,
-} from "../../../reservation/application/__tests__/reservation-doubles.js";
+import { reservationWorld } from "../../../reservation/application/__tests__/reservation-doubles.js";
 import { StockReservation } from "../../../reservation/domain/entities/stock-reservation.js";
+import { InvalidStockQuantityError } from "../../../ledger/domain/errors/ledger-errors.js";
+import { StockLocationNotFoundError } from "../../../location/domain/errors/location-errors.js";
 import { StockUnavailableError } from "../../../reservation/domain/errors/reservation-errors.js";
+import { NotAnOnlineLocationError } from "../../domain/errors/allocation-errors.js";
 import {
   MoveBetweenBinsCommand,
   MoveBetweenBinsHandler,
 } from "../../../bin-move/application/move-between-bins.js";
 import { SameBinError } from "../../../bin-move/domain/bin-move.js";
 import { MoveAllocationCommand, MoveAllocationHandler } from "../move-allocation.js";
-
-/** Le disponible calculé sur les soldes doublés, comme la base le calcule sur les siens. */
-class AllocationsOnHand extends StockOnHandReader {
-  constructor(private readonly reservations: InMemoryStockReservations) {
-    super();
-  }
-
-  onHandOf(skus: readonly string[]): Promise<ReadonlyMap<string, readonly StockOnHand[]>> {
-    const at = (sku: string) =>
-      ["w", "o"].flatMap((locationId): readonly StockOnHand[] => {
-        const row = this.reservations.allocations.get(`${locationId}|${sku}|NONE`);
-        return row === undefined
-          ? []
-          : [
-              {
-                sku,
-                locationId,
-                locationName: locationId,
-                locationKind: locationId === "w" ? "warehouse" : "online",
-                onHand: row.onHand,
-                reserved: row.reserved,
-                available: row.onHand - row.reserved,
-              },
-            ];
-      });
-    return Promise.resolve(new Map(skus.map((sku) => [sku, at(sku)])));
-  }
-}
+import { AllocationsOnHand } from "./allocation-doubles.js";
 
 function world() {
   const stock = reservationWorld();
@@ -139,6 +111,161 @@ describe("MoveAllocationHandler", () => {
       /« TEE ».*il n'en reste que 5/u,
     );
     expect(w.postings.posted).toEqual([]);
+  });
+});
+
+/** Une réservation vivante de `quantity` pièces à `locationId`, échue à `expiresAt` si fourni. */
+const holding = (locationId: string, quantity: number, expiresAt: Date | null = null) =>
+  StockReservation.place(
+    {
+      id: `r-${locationId}`,
+      holder: { type: "cart", id: "c" },
+      locationId,
+      itemRef: "TEE",
+      quantity,
+      expiresAt,
+    },
+    new Date(0),
+  );
+
+describe("MoveAllocationHandler — le disponible, au bord", () => {
+  // On ne reprend pas une pièce promise à un panier : le disponible de l'en-ligne
+  // est son physique moins son réservé (`plan-stock.md`, § 5.1).
+  it("désalloue jusqu'au disponible de l'en-ligne, pas jusqu'à son physique", async () => {
+    const w = world();
+    w.reservations.stock("o", "TEE", 5);
+    w.reservations.seed(holding("o", 3));
+    await expect(w.allocate.execute(command("deallocate", 3))).rejects.toThrow(
+      /« TEE ».*il n'en reste que 2/u,
+    );
+    expect(w.postings.posted).toEqual([]);
+    expect(w.journal.facts).toEqual([]);
+    await w.allocate.execute(command("deallocate", 2, "k2"));
+    expect(w.postings.posted).toHaveLength(1);
+    expect(w.reservations.reservedAt("o", "TEE")).toBe(3);
+  });
+
+  it("n'alloue pas ce qui est déjà réservé à l'entrepôt", async () => {
+    const w = world();
+    w.reservations.stock("w", "TEE", 5);
+    w.reservations.seed(holding("w", 3));
+    await expect(w.allocate.execute(command("allocate", 3))).rejects.toBeInstanceOf(
+      StockUnavailableError,
+    );
+    await w.allocate.execute(command("allocate", 2, "k2"));
+    expect(w.postings.posted).toHaveLength(1);
+  });
+
+  // L'échéance est inclusive : à l'instant même, la réservation ne retient plus.
+  it.each([
+    ["la veille de l'échéance", 4, false],
+    ["l'instant même de l'échéance", 5, true],
+    ["le lendemain de l'échéance", 6, true],
+  ])("%s, la réservation échue %s", async (_when, now, frees) => {
+    const w = world();
+    w.reservations.stock("o", "TEE", 2);
+    w.reservations.seed(holding("o", 2, new Date(5)));
+    w.clock.set(new Date(now));
+    const gesture = w.allocate.execute(command("deallocate", 2));
+    if (frees) {
+      await gesture;
+      expect(w.reservations.reservedAt("o", "TEE")).toBe(0);
+      expect(w.postings.posted).toHaveLength(1);
+    } else {
+      await expect(gesture).rejects.toBeInstanceOf(StockUnavailableError);
+      expect(w.reservations.reservedAt("o", "TEE")).toBe(2);
+      expect(w.postings.posted).toEqual([]);
+    }
+  });
+
+  it("somme les adresses d'un même SKU avant de comparer au disponible", async () => {
+    const w = world();
+    w.reservations.stock("w", "TEE", 5);
+    const lines = [
+      { binId: "w-gen", sku: "TEE", quantity: 3 },
+      { binId: "w-a1", sku: "TEE", quantity: 3 },
+    ];
+    await expect(
+      w.allocate.execute(
+        new MoveAllocationCommand(
+          { onlineLocationId: "o", direction: "allocate", lines },
+          "staff",
+          "k",
+        ),
+      ),
+    ).rejects.toThrow(/il n'en reste que 5/u);
+    expect(w.postings.posted).toEqual([]);
+  });
+
+  it("un SKU à court refuse tout le geste, et nomme celui-là", async () => {
+    const w = world();
+    w.reservations.stock("w", "TEE", 5);
+    w.reservations.stock("w", "CAP", 1);
+    const lines = [
+      { binId: "w-gen", sku: "TEE", quantity: 5 },
+      { binId: "w-gen", sku: "CAP", quantity: 2 },
+    ];
+    await expect(
+      w.allocate.execute(
+        new MoveAllocationCommand(
+          { onlineLocationId: "o", direction: "allocate", lines },
+          "staff",
+          "k",
+        ),
+      ),
+    ).rejects.toThrow(/« CAP »/u);
+    expect(w.postings.posted).toEqual([]);
+    expect(w.journal.facts).toEqual([]);
+  });
+
+  it("un refus ne scelle pas l'intention : le même geste repassé, une fois le stock arrivé, passe", async () => {
+    const w = world();
+    w.reservations.stock("w", "TEE", 1);
+    await expect(w.allocate.execute(command("allocate", 3))).rejects.toBeInstanceOf(
+      StockUnavailableError,
+    );
+    w.reservations.stock("w", "TEE", 3);
+    await w.allocate.execute(command("allocate", 3));
+    expect(w.postings.posted).toHaveLength(1);
+  });
+});
+
+describe("MoveAllocationHandler — ce qu'il refuse sans rien écrire", () => {
+  const onLine = { binId: "w-gen", sku: "TEE", quantity: 1 };
+  const gesture = (onlineLocationId: string, key = "k") =>
+    new MoveAllocationCommand(
+      { onlineLocationId, direction: "allocate", lines: [onLine] },
+      "staff",
+      key,
+    );
+  const untouched = (w: ReturnType<typeof world>) => {
+    expect(w.postings.posted).toEqual([]);
+    expect(w.journal.facts).toEqual([]);
+  };
+
+  // « Pour une boutique, faites un transfert » : l'entrepôt n'est pas une destination d'allocation.
+  it("n'alloue qu'à un en-ligne", async () => {
+    const w = world();
+    w.reservations.stock("w", "TEE", 5);
+    await expect(w.allocate.execute(gesture("w"))).rejects.toBeInstanceOf(NotAnOnlineLocationError);
+    untouched(w);
+  });
+
+  it("refuse un emplacement inconnu", async () => {
+    const w = world();
+    await expect(w.allocate.execute(gesture("nope"))).rejects.toBeInstanceOf(
+      StockLocationNotFoundError,
+    );
+    untouched(w);
+  });
+
+  it.each([0, -1, 1.5])("refuse la quantité %s", async (quantity) => {
+    const w = world();
+    w.reservations.stock("w", "TEE", 5);
+    await expect(w.allocate.execute(command("allocate", quantity))).rejects.toBeInstanceOf(
+      InvalidStockQuantityError,
+    );
+    untouched(w);
   });
 });
 

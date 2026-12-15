@@ -1,6 +1,6 @@
 import { StockLocation } from "../../../../location/domain/entities/stock-location.js";
 import { NotAnOnlineLocationError } from "../../errors/allocation-errors.js";
-import { allocationRoute, proposedBins } from "../stock-allocation.js";
+import { allocationPosting, allocationRoute, proposedBins } from "../stock-allocation.js";
 
 const at = (locationId: string, binCode: string, quantity: number) => ({
   sku: "TEE",
@@ -51,5 +51,69 @@ describe("allocationRoute", () => {
     expect(allocationRoute(online, "allocate")).toEqual({ from: "w", to: "o" });
     expect(allocationRoute(online, "deallocate")).toEqual({ from: "o", to: "w" });
     expect(() => allocationRoute(host, "allocate")).toThrow(NotAnOnlineLocationError);
+  });
+});
+
+describe("proposedBins — les cas limites", () => {
+  it("l'ordre de lecture du stock ne change pas la proposition", () => {
+    const forward = taken(proposedBins("o", "allocate", STOCK, 6));
+    expect(taken(proposedBins("o", "allocate", [...STOCK].reverse(), 6))).toEqual(forward);
+    const back = taken(proposedBins("o", "deallocate", STOCK, 5));
+    expect(taken(proposedBins("o", "deallocate", [...STOCK].reverse(), 5))).toEqual(back);
+  });
+
+  it("sans pièce de l'en-ligne nulle part, alloue dans l'ordre des adresses seul", () => {
+    const warehouseOnly = [at("w", "C-1", 1), at("w", "A-1", 1), at("w", "B-1", 1)];
+    expect(taken(proposedBins("o", "allocate", warehouseOnly, 2))).toEqual([
+      ["A-1", 1],
+      ["B-1", 1],
+    ]);
+  });
+
+  it("une désallocation rend d'abord ce qu'une allocation a pris en dernier", () => {
+    const warehouse = [at("w", "A-1", 3), at("w", "B-1", 2), at("w", "C-1", 9)];
+    const allocated = proposedBins("o", "allocate", warehouse, 5);
+    const online = allocated.map(({ binCode, quantity }) => at("o", binCode, quantity));
+    expect(taken(proposedBins("o", "deallocate", online, 4))).toEqual([
+      ["B-1", 2],
+      ["A-1", 2],
+    ]);
+  });
+
+  it("demander zéro ne propose aucune adresse, demander tout les vide toutes", () => {
+    expect(proposedBins("o", "allocate", STOCK, 0)).toEqual([]);
+    expect(taken(proposedBins("o", "allocate", STOCK, 14))).toEqual([
+      ["B-1", 2],
+      ["A-1", 3],
+      ["C-1", 9],
+    ]);
+  });
+
+  it("ne réordonne pas le stock reçu", () => {
+    const stock = Object.freeze([...STOCK]);
+    expect(() => proposedBins("o", "deallocate", stock, 3)).not.toThrow();
+    expect(stock).toEqual(STOCK);
+  });
+});
+
+describe("allocationPosting", () => {
+  const lines = [{ binId: "b", sku: "TEE", quantity: 3 }];
+
+  it("ne bouge pas l'étagère : les deux bouts portent la même adresse, quel que soit le sens", () => {
+    for (const route of [
+      { from: "w", to: "o" },
+      { from: "o", to: "w" },
+    ]) {
+      expect(allocationPosting(route, lines)).toEqual([
+        {
+          kind: "move",
+          reason: "allocate",
+          itemRef: "TEE",
+          quantity: 3,
+          from: { locationId: route.from, binId: "b" },
+          to: { locationId: route.to, binId: "b" },
+        },
+      ]);
+    }
   });
 });
