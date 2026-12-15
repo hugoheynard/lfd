@@ -1,6 +1,7 @@
 # Plan — le geste commercial sur une ligne remise
 
-> 📝 **Plan, pas bâti** (2026-12-15). Il répond à
+> ✅ **En production depuis le 2026-12-15**, sauf le § 9 bis (le geste sur un
+> remplaçant, le réglage « passer sous la limite »). Il répond à
 > [`todo-geste-commercial.md`](todo-geste-commercial.md), qu'il remplacera une
 > fois bâti. Il touche l'argent : il passe par `vitruve` avant Hugo (§ 9).
 

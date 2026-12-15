@@ -1,6 +1,7 @@
 # TODO — le geste commercial sur une ligne remise
 
-> 📝 **Pas conçu, pas bâti** (2026-12-14). Sorti du chantier
+> ✅ **Bâti et en production le 2026-12-15** : voir
+> [`plan-geste-commercial.md`](plan-geste-commercial.md), dont le § 9 bis dit ce qui reste. Sorti du chantier
 > [`plan-revoir-le-bon-remis.md`](plan-revoir-le-bon-remis.md) par décision de
 > Hugo le 2026-12-14 : il demande une conception du moteur de prix à lui seul.
 
