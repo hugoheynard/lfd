@@ -104,3 +104,97 @@ describe("SupplierPack.archive", () => {
     expect(() => pack.assertActive()).toThrow(SupplierPackArchivedError);
   });
 });
+
+describe("les bornes d'un carton", () => {
+  const manyLines = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ sku: `SKU-${index}`, pieces: 1 }));
+  const standingsOf = (lines: readonly { sku: string }[]) =>
+    new Map(lines.map((line) => [line.sku, ACTIVE]));
+
+  it("accepte 200 lignes et 10 000 pièces sur une ligne, refuse la suivante", () => {
+    const lines = manyLines(200);
+    expect(
+      SupplierPack.declare(declaration({ lines, standings: standingsOf(lines) })).piecesPerPack,
+    ).toBe(200);
+    const tooMany = manyLines(201);
+    expect(() =>
+      SupplierPack.declare(declaration({ lines: tooMany, standings: standingsOf(tooMany) })),
+    ).toThrow(InvalidPackContentError);
+    const full = [{ sku: "TEE-S", pieces: 10_000 }];
+    expect(SupplierPack.declare(declaration({ lines: full })).piecesPerPack).toBe(10_000);
+    expect(() =>
+      SupplierPack.declare(declaration({ lines: [{ sku: "TEE-S", pieces: 10_001 }] })),
+    ).toThrow(InvalidPackContentError);
+  });
+
+  it("accepte 64 caractères de référence et de code-barres, refuse le 65e", () => {
+    expect(
+      SupplierPack.declare(declaration({ reference: "r".repeat(64), barcode: "b".repeat(64) })),
+    ).toBeInstanceOf(SupplierPack);
+    expect(() => SupplierPack.declare(declaration({ reference: "r".repeat(65) }))).toThrow(
+      InvalidPackReferenceError,
+    );
+    expect(() => SupplierPack.declare(declaration({ barcode: "b".repeat(65) }))).toThrow(
+      InvalidPackBarcodeError,
+    );
+  });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -3])("refuse %s pièces", (pieces) => {
+    expect(() => SupplierPack.declare(declaration({ lines: [{ sku: "TEE-S", pieces }] }))).toThrow(
+      InvalidPackContentError,
+    );
+  });
+});
+
+describe("le code-barres : rien déclaré, vide, une valeur", () => {
+  it("lit le vide et les espaces comme l'absence, jamais comme une valeur", () => {
+    expect(SupplierPack.declare(declaration({ barcode: null })).barcode).toBeNull();
+    expect(SupplierPack.declare(declaration({ barcode: "" })).barcode).toBeNull();
+    expect(SupplierPack.declare(declaration({ barcode: "   " })).barcode).toBeNull();
+  });
+});
+
+describe("le contenu d'un carton", () => {
+  // Les SKU se comparent APRÈS nettoyage : « TEE-S » et « TEE-S » avec une espace sont le même.
+  it("voit un doublon sous les espaces, et range le SKU nettoyé", () => {
+    expect(() =>
+      SupplierPack.declare(
+        declaration({
+          lines: [
+            { sku: "TEE-S", pieces: 1 },
+            { sku: " TEE-S ", pieces: 1 },
+          ],
+        }),
+      ),
+    ).toThrow(InvalidPackContentError);
+    const pack = SupplierPack.declare(declaration({ lines: [{ sku: " TEE-M ", pieces: 2 }] }));
+    expect(pack.lines).toEqual([{ sku: "TEE-M", pieces: 2 }]);
+  });
+
+  it("garde son contenu en l'archivant, et le rend à l'identique à la relecture", () => {
+    const pack = SupplierPack.declare(declaration());
+    const lines = [...pack.lines];
+    pack.archive();
+    expect(pack.lines).toEqual(lines);
+    const snapshot = pack.toPersistence();
+    expect(SupplierPack.rehydrate(snapshot).toPersistence()).toEqual(snapshot);
+  });
+
+  it("revalide à la relecture : une ligne rangée sans pièces est refusée", () => {
+    const snapshot = SupplierPack.declare(declaration()).toPersistence();
+    expect(() => SupplierPack.rehydrate({ ...snapshot, lines: [] })).toThrow(
+      InvalidPackContentError,
+    );
+    expect(() =>
+      SupplierPack.rehydrate({ ...snapshot, lines: [{ sku: "TEE-S", pieces: 0 }] }),
+    ).toThrow(InvalidPackContentError);
+  });
+
+  it("relit un carton archivé comme archivé", () => {
+    const pack = SupplierPack.declare(declaration());
+    pack.archive();
+    const read = SupplierPack.rehydrate(pack.toPersistence());
+    expect(read.status).toBe("archived");
+    expect(() => read.assertActive()).toThrow(SupplierPackArchivedError);
+  });
+});

@@ -94,3 +94,82 @@ describe("Supplier.rehydrate", () => {
     expect(Supplier.rehydrate(snapshot).toPersistence()).toEqual(snapshot);
   });
 });
+
+describe("les bornes d'un fournisseur", () => {
+  // La colonne tient 120 caractères, le contact 300 et le délai 365 jours :
+  // la dernière valeur permise passe, la suivante est refusée (refus ci-dessus).
+  it("accepte la dernière valeur permise de chaque champ", () => {
+    const supplier = declaredSupplier("s1", {
+      name: "x".repeat(120),
+      contact: "y".repeat(300),
+      manufacturingLeadDays: 365,
+      transitLeadDays: 365,
+    });
+    expect(supplier.name).toHaveLength(120);
+    expect(supplier.leadDays).toBe(730);
+  });
+
+  // Un fournisseur sans délai est livré le jour même : zéro est une valeur, pas une absence.
+  it("accepte des délais nuls", () => {
+    expect(declaredSupplier("s1", { manufacturingLeadDays: 0, transitLeadDays: 0 }).leadDays).toBe(
+      0,
+    );
+  });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])("refuse le délai %s", (days) => {
+    expect(() => declaredSupplier("s1", { manufacturingLeadDays: days })).toThrow(
+      InvalidLeadDaysError,
+    );
+  });
+
+  it.each(["toString", "__proto__", "FRA", ""])("refuse le pays « %s »", (code) => {
+    expect(() => declaredSupplier("s1", { countryCode: code })).toThrow(
+      InvalidSupplierCountryError,
+    );
+  });
+
+  it("garde la taille du nom APRÈS nettoyage : 120 caractères entourés d'espaces passent", () => {
+    expect(declaredSupplier("s1", { name: ` ${"x".repeat(120)} ` }).name).toHaveLength(120);
+  });
+});
+
+describe("le contact : rien déclaré, effacé, une valeur", () => {
+  it("passe d'une valeur à l'absence quand on le vide, et le dit", () => {
+    const supplier = declaredSupplier();
+    expect(supplier.changeDetails(supplierDetails({ contact: "" }))).toBe(true);
+    expect(supplier.toPersistence().contact).toBeNull();
+  });
+
+  it("ne change rien quand l'absence est reposée sous une autre forme", () => {
+    const supplier = declaredSupplier("s1", { contact: null });
+    expect(supplier.changeDetails(supplierDetails({ contact: "   " }))).toBe(false);
+    expect(supplier.changeDetails(supplierDetails({ contact: null }))).toBe(false);
+  });
+});
+
+describe("Supplier.changeDetails, reposé à l'identique sous une autre graphie", () => {
+  it("ne change rien quand seuls les espaces, ou la casse du code, diffèrent", () => {
+    const supplier = declaredSupplier();
+    expect(
+      supplier.changeDetails(
+        supplierDetails({ name: "  Atelier Ningbo ", countryCode: "cn", currencyCode: "usd" }),
+      ),
+    ).toBe(false);
+  });
+
+  it("garde l'ancien état quand la correction est refusée en route", () => {
+    const supplier = declaredSupplier();
+    const before = supplier.toPersistence();
+    expect(() =>
+      supplier.changeDetails(supplierDetails({ name: "Nouveau nom", currencyCode: "XYZ" })),
+    ).toThrow(UnknownCurrencyError);
+    expect(supplier.toPersistence()).toEqual(before);
+  });
+});
+
+describe("Supplier.rehydrate revalide", () => {
+  it("refuse une ligne rangée dont la devise n'a plus d'exposant connu", () => {
+    const snapshot = { ...declaredSupplier().toPersistence(), currencyCode: "XYZ" };
+    expect(() => Supplier.rehydrate(snapshot)).toThrow(UnknownCurrencyError);
+  });
+});
