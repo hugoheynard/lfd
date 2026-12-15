@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import {
   formatCents,
   isPricedOrder,
-  orderHeaderTotal,
+  orderHeadAmounts,
   orderStatusLabel,
   orderStatusVariant,
   settlementStatusLabel,
@@ -11,7 +11,7 @@ import {
 import type { AdminOrderView } from '@lfd/contracts';
 import { FoldBadgeComponent } from 'fold-ng';
 
-import { orderHeader } from '../order-header';
+import { movedToNoteLabel, orderHeader } from '../order-header';
 
 /**
  * **La bande de tête d'une commande, vue du staff.** Dans l'ordre où on la
@@ -34,16 +34,25 @@ export class OrderMasthead {
 
   protected readonly header = computed(() => orderHeader(this.order()));
 
-  /** `null` pour une commande interne : aucun montant, le badge du règlement le dit. */
+  /**
+   * Le facturé dès qu'il diffère du commandé, dit en dessous ; `null` pour une
+   * commande interne : aucun montant, le badge du règlement le dit.
+   */
   protected readonly total = computed(() => {
     if (!isPricedOrder(this.order())) {
       return null;
     }
-    const total = orderHeaderTotal(this.order());
-    return { value: formatCents(total.cents), basis: total.basis };
+    const { total, ordered } = orderHeadAmounts(this.order(), this.order().billable ?? null);
+    return {
+      value: formatCents(total.cents),
+      basis: ordered === null ? total.basis : `${total.basis} facturé`,
+      ordered: ordered === null ? null : `Commandé ${formatCents(ordered.cents)} ${ordered.basis}`,
+    };
   });
 
-  protected readonly statusLabel = computed(() => orderStatusLabel(this.order()));
+  protected readonly statusLabel = computed(
+    () => movedToNoteLabel(this.order()) ?? orderStatusLabel(this.order()),
+  );
   protected readonly statusVariant = computed(() => orderStatusVariant(this.order().status));
   protected readonly paymentLabel = computed(() => settlementStatusLabel(this.order()));
   protected readonly paymentVariant = computed(() => settlementStatusVariant(this.order()));

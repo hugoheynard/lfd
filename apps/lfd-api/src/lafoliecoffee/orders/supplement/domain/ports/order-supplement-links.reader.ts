@@ -22,6 +22,8 @@ export interface OrderSupplementLinkRecord {
   readonly recordedByStaffId: string;
   /** La proposition validée qui l'a écrit — opaque. */
   readonly proposalId: string;
+  /** Ramené sur le bon de son origine, et annulé en doublon d'elle ; absent sinon. */
+  readonly movedToNote?: true;
 }
 
 /**

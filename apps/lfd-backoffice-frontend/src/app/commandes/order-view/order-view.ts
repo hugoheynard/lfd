@@ -24,6 +24,7 @@ import {
 import { OrderCancelComponent } from '../order-cancel/order-cancel';
 import { OrderNoShow } from '../order-no-show/order-no-show';
 import { OrderPlacedByComponent, entryStepOf } from '../order-placed-by/order-placed-by';
+import { movedToNoteLabel } from '../order-header';
 import { staffTrailOf } from '../order-trail';
 import { OrderCardIncreaseBanner } from '../order-card-increase-banner/order-card-increase-banner';
 import { OrderReviseAction } from '../order-revise-action/order-revise-action';
@@ -174,8 +175,18 @@ export class OrderViewComponent {
   protected readonly supplementOf = computed<OrderSupplementOf | null>(() => {
     const adjustments = this.order()?.adjustments;
     return adjustments?.role === 'supplement'
-      ? { originNumber: adjustments.origin.orderNumber, recordedAt: adjustments.recordedAt }
+      ? {
+          originNumber: adjustments.origin.orderNumber,
+          recordedAt: adjustments.recordedAt,
+          movedToNote: adjustments.movedToNote === true,
+        }
       : null;
+  });
+
+  /** « Repris sur ORD-544 », à la place du statut ; `null` pour toute autre commande. */
+  protected readonly movedLabel = computed(() => {
+    const order = this.order();
+    return order === null ? null : movedToNoteLabel(order);
   });
 
   /** Qui a pris la commande — la première étape de l'avancement. */

@@ -1,9 +1,11 @@
 import type { InvoiceableOrder } from "../services/monthly-invoicing.js";
 
 /**
- * Port de **lecture** des commandes d'un devis de période, chiffrables comme
- * la clôture les a lues (`InvoiceableOrder`) : c'est sur elles que
- * l'empreinte se recalcule et que le document se rend (QD4, QD5).
+ * Port de **lecture** de commandes déjà choisies, chiffrables comme la clôture
+ * les a lues (`InvoiceableOrder`) : c'est sur elles que l'empreinte d'un devis
+ * de période se recalcule et que son document se rend (QD4, QD5), et contre
+ * elles que l'émission vérifie, sous le verrou, que rien n'a changé
+ * (`liveGroupUnderLock`).
  */
 export abstract class PeriodQuoteOrdersReader {
   /**

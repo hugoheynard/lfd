@@ -1,6 +1,7 @@
 import {
   groupOrderIds,
   withoutCancelled,
+  withoutChangedContent,
   withoutMovedCommitments,
 } from "../invoice-group-under-lock.js";
 import {
@@ -73,6 +74,42 @@ describe("withoutCancelled — retirer, rien d'autre", () => {
 describe("groupOrderIds — ce que l'émission verrouille", () => {
   it("tous les bons, facturables ET non facturables", () => {
     expect(groupOrderIds(GROUP)).toEqual(["a", "b", "z"]);
+  });
+});
+
+describe("withoutChangedContent — un bon corrigé sous le verrou", () => {
+  const [a, b, z] = [bon("a"), bon("b"), bon("z")];
+
+  it("relu identique, dans un autre ordre de lignes ou sous une autre référence : le groupe reste entier", () => {
+    const reread = {
+      ...a,
+      externalOrderNumber: "PO-2",
+      frozen: { ...a.frozen, lines: [...a.frozen.lines].reverse() },
+    };
+    expect(withoutChangedContent(GROUP, [reread, b, z])).toEqual(GROUP);
+  });
+
+  it("🔴 même total, lignes réparties autrement : le bon sort", () => {
+    const [line, ...others] = a.frozen.lines;
+    if (line === undefined) {
+      throw new Error("la fixture porte une ligne");
+    }
+    const gestured = { ...line, gestureOn: { originReference: "ORD-a" } };
+    const changed = { ...a, frozen: { ...a.frozen, lines: [gestured, ...others] } };
+
+    expect(changed.frozen.totalCents).toBe(a.frozen.totalCents);
+    expect(withoutChangedContent(GROUP, [changed, b, z])?.billable).toEqual([b]);
+  });
+
+  it("un bon soldé depuis sort des non facturables ; un bon non relu reste", () => {
+    const awaiting = { ...z, settlement: "awaiting_remainder" as const };
+    const group = { ...GROUP, unbillable: [awaiting] };
+    expect(withoutChangedContent(group, [z])).toEqual({ ...group, unbillable: [] });
+  });
+
+  it("plus aucun bon : `null`", () => {
+    const changed = [a, b, z].map((order) => ({ ...order, receivedOn: "2026-09-17" }));
+    expect(withoutChangedContent(GROUP, changed)).toBeNull();
   });
 });
 

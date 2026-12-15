@@ -156,6 +156,71 @@ describe('OrderAdjustmentCard — le rattrapage d’une commande', () => {
     ]);
   });
 
+  it('les gestes du bon disent leur motif ; un complément repris se dit repris', () => {
+    const article = {
+      sku: 'SANDWICH',
+      productName: 'Pain sandwich',
+      saleUnit: 'piece',
+      ordered: 50,
+    } as const;
+    const correction = {
+      recordedAt: '2026-11-30T12:00:00.000Z',
+      reason: 'Geste',
+      supplementOrderId: null,
+      approval: null,
+    };
+    const el = mount({
+      role: 'origin',
+      supplements: [],
+      corrections: [
+        {
+          ...correction,
+          current: false,
+          articles: [
+            {
+              ...article,
+              delivered: 44,
+              gestures: [
+                { orderId: 'ord_792', orderNumber: 'ORD-792', quantity: 6, movedToNote: true },
+              ],
+            },
+          ],
+        },
+        {
+          ...correction,
+          current: true,
+          articles: [
+            {
+              ...article,
+              delivered: 50,
+              noteGestures: [
+                { quantity: 6, mode: 'percent', value: 5_000, reason: 'Autre — coins' },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(
+      [...el.querySelectorAll('[data-correction-articles] li')].map((li) => squash(li.textContent)),
+    ).toEqual([
+      'Pain sandwich : 6 en geste commercial, sur ORD-792, depuis repris sur ce bon',
+      'Pain sandwich : 50 livrés, dont 6 à −50 % (Autre — coins)',
+    ]);
+  });
+
+  it('un geste ramené dit « Repris sur ORD-48 », avec le lien', () => {
+    const { pairs: _pairs, pricing: _pricing, ceilingCents: _ceiling, ...rest } = substitution();
+    const el = mount({ ...rest, gesture: 'gesture', movedToNote: true });
+    expect(squash(el.querySelector('[data-adjustment-origin]')?.textContent)).toBe(
+      'Repris sur ORD-48',
+    );
+    expect(el.querySelector('[data-adjustment-origin-link]')?.getAttribute('href')).toBe(
+      '/commandes/ord_48',
+    );
+    expect(el.querySelector('[data-adjustment-moved]')).not.toBeNull();
+  });
+
   it('une origine liste ses compléments et ses corrections, en vigueur ou remplacées', () => {
     const el = mount({
       role: 'origin',

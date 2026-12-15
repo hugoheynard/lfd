@@ -8,6 +8,7 @@ import { DeliveredSupplementWriting } from "./application/services/delivered-sup
 import { SupplementPricing } from "./application/services/supplement-pricing.js";
 import { DeliveredSupplementDesk } from "./domain/ports/delivered-supplement.desk.js";
 import { DeliveredSupplementPlacing } from "./domain/ports/delivered-supplement-placing.js";
+import { GestureSupplementHistoryReader } from "./domain/ports/gesture-supplement-history.reader.js";
 import { GestureSupplementsReader } from "./domain/ports/gesture-supplements.reader.js";
 import { MovableGestureOrdersReader } from "./domain/ports/movable-gesture-orders.reader.js";
 import { OrderSubstitutionsReader } from "./domain/ports/order-substitutions.reader.js";
@@ -15,6 +16,7 @@ import { OrderSupplementLinksReader } from "./domain/ports/order-supplement-link
 import { SupplementLinks } from "./domain/ports/supplement-links.js";
 import { SupplementPricer } from "./domain/ports/supplement-pricer.js";
 import { SupplementOriginReader } from "./domain/ports/supplement-origin.reader.js";
+import { PrismaGestureSupplementHistoryReader } from "./infrastructure/prisma-gesture-supplement-history.reader.js";
 import { PrismaGestureSupplementsReader } from "./infrastructure/prisma-gesture-supplements.reader.js";
 import { PrismaMovableGestureOrdersReader } from "./infrastructure/prisma-movable-gesture-orders.reader.js";
 import { PrismaOrderSubstitutionsReader } from "./infrastructure/prisma-order-substitutions.reader.js";
@@ -49,6 +51,7 @@ export const DELIVERED_SUPPLEMENT_PROVIDERS: readonly Provider[] = [
   { provide: OrderSubstitutionsReader, useClass: PrismaOrderSubstitutionsReader },
   { provide: OrderSupplementLinksReader, useClass: PrismaOrderSupplementLinksReader },
   { provide: GestureSupplementsReader, useClass: PrismaGestureSupplementsReader },
+  { provide: GestureSupplementHistoryReader, useClass: PrismaGestureSupplementHistoryReader },
   { provide: MovableGestureOrdersReader, useClass: PrismaMovableGestureOrdersReader },
   { provide: SupplementOriginReader, useClass: PrismaSupplementOriginReader },
   { provide: SupplementLinks, useClass: PrismaSupplementLinks },

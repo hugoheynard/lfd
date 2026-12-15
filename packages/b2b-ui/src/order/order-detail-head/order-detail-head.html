@@ -23,8 +23,15 @@
 
   @if (priced()) {
     <p class="od-total">
-      <span class="od-total-value">{{ fmtCents(headerTotal().cents) }}</span>
-      <span class="od-total-label">{{ headerTotal().basis }}</span>
+      <span class="od-total-value">{{ fmtCents(amounts().total.cents) }}</span>
+      @if (amounts().ordered; as ordered) {
+        <span class="od-total-label" data-od-billed>Facturé {{ amounts().total.basis }}</span>
+        <span class="od-total-label" data-od-ordered
+          >Commandé {{ fmtCents(ordered.cents) }} {{ ordered.basis }}</span
+        >
+      } @else {
+        <span class="od-total-label">{{ amounts().total.basis }}</span>
+      }
     </p>
   }
 </header>

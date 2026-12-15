@@ -1,4 +1,5 @@
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
+import type { DepartingGesture } from "../../../orders/domain/value-objects/departing-gesture.js";
 
 /**
  * **Une correction du livré d'une commande**, telle que les bons de livraison
@@ -21,6 +22,11 @@ export interface OrderCorrectionRecord {
    * article de la commande, une fois ; des grammes pour un article au poids.
    */
   readonly departing: readonly DepartingQuantity[];
+  /**
+   * Les gestes commerciaux qu'elle pose sur le bon, par rang, leurs articles
+   * comptés dans `departing`. Absent : aucun.
+   */
+  readonly gestures?: readonly DepartingGesture[];
 }
 
 /**

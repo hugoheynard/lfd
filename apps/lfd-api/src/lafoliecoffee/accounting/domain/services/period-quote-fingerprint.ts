@@ -36,24 +36,41 @@ export function periodQuoteFigures(orders: readonly InvoiceableOrder[]): PeriodQ
   const { invoice } = simulateInvoiceDossier(sorted.map((order) => order.frozen));
   const printed = {
     orders: sorted.map((order) => ({
-      orderId: order.orderId,
-      orderNumber: order.orderNumber,
-      receivedOn: order.receivedOn,
-      deliveryNoteNumbers: order.deliveryNoteNumbers,
-      freeDelivery: order.freeDelivery ?? null,
-      settlement: order.settlement ?? "settled",
+      ...billedContentOf(order),
       // Seulement quand elle existe : sans référence, l'empreinte est celle
       // d'avant la colonne, et aucun devis en attente ne se périme (§ 4).
       ...(order.externalOrderNumber === undefined
         ? {}
         : { externalOrderNumber: order.externalOrderNumber }),
-      frozen: { ...order.frozen, lines: sortedLines(order.frozen.lines) },
     })),
     invoice,
   };
   return {
     fingerprint: createHash("sha256").update(canonicalJson(printed), "utf8").digest("hex"),
     totalTtcCents: invoice.totalCents,
+  };
+}
+
+/**
+ * **Deux lectures d'une commande feraient la même facture** — la règle de
+ * l'empreinte, commande par commande, sans simuler : un bon non facturable se
+ * compare aussi. La référence du client n'y entre pas, l'émission la relit et
+ * la pose elle-même.
+ */
+export function sameBilledContent(left: InvoiceableOrder, right: InvoiceableOrder): boolean {
+  return canonicalJson(billedContentOf(left)) === canonicalJson(billedContentOf(right));
+}
+
+/** Ce qu'une commande apporte à sa facture, hors la référence du client. */
+function billedContentOf(order: InvoiceableOrder) {
+  return {
+    orderId: order.orderId,
+    orderNumber: order.orderNumber,
+    receivedOn: order.receivedOn,
+    deliveryNoteNumbers: order.deliveryNoteNumbers,
+    freeDelivery: order.freeDelivery ?? null,
+    settlement: order.settlement ?? "settled",
+    frozen: { ...order.frozen, lines: sortedLines(order.frozen.lines) },
   };
 }
 

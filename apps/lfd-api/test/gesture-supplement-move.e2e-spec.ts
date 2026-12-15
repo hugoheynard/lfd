@@ -247,6 +247,41 @@ describe("ramener un complément à −50 % et un offert", () => {
       await staff().get(`/admin/orders/${origin.id}`).expect(200),
     );
     expect(sheet.adjustments).toMatchObject({ role: "origin", supplements: [] });
+    const corrections =
+      sheet.adjustments?.role === "origin" ? sheet.adjustments.corrections : undefined;
+    const croissants = corrections?.map((one) => one.articles?.find((a) => a.sku === CROISSANT));
+    const held = (order: typeof halved) => ({
+      orderId: order.id,
+      orderNumber: order.number,
+      quantity: 10,
+      movedToNote: true,
+    });
+    expect(croissants).toMatchObject([
+      { ordered: 20, delivered: 10, gestures: [held(halved)] },
+      { ordered: 20, delivered: 0, gestures: [held(halved), held(offered)] },
+      {
+        ordered: 20,
+        delivered: 20,
+        noteGestures: [
+          { quantity: 10, mode: "percent", value: 5_000 },
+          { quantity: 10, mode: "offered" },
+        ],
+      },
+    ]);
+    expect(croissants?.[2]).not.toHaveProperty("gestures");
+    const moved = jsonBody<AdminOrderView>(
+      await staff().get(`/admin/orders/${halved.id}`).expect(200),
+    );
+    expect(moved.adjustments).toMatchObject({
+      role: "supplement",
+      origin: { orderId: origin.id, orderNumber: origin.orderNumber },
+      movedToNote: true,
+    });
+    // L'espace client : ni correction, ni motif, ni geste de l'équipe.
+    const own = await customer.get(`/orders/${origin.id}`).expect(200);
+    expect(JSON.stringify(own.body)).not.toMatch(
+      /adjustments|noteGestures|movedToNote|reasonCode|Article abîmé/u,
+    );
     const paper = await supplementNoteText(ctx, origin.id);
     expect(paper).toContain("Geste commercial offert");
     expect(paper).not.toContain(halved.number);

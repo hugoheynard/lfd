@@ -1,16 +1,19 @@
-import type {
-  AdminAdjustmentApproval,
-  AdminCorrectedArticle,
-  AdminCorrectedArticleGesture,
-  AdminOrderAdjustments,
-  AdminSupplementAdjustment,
-  OrderLineView,
+import {
+  GESTURE_REASON_CODES,
+  GESTURE_REASON_LABELS,
+  type AdminAdjustmentApproval,
+  type AdminCorrectedArticle,
+  type AdminCorrectedArticleGesture,
+  type AdminCorrectedNoteGesture,
+  type AdminOrderAdjustments,
+  type AdminSupplementAdjustment,
+  type OrderLineView,
 } from "@lfd/contracts";
 
 import type { StaffAuthors } from "../../../../staff/directory/domain/staff-author-directory.js";
 import type { OrderCorrectionRecord } from "../../../delivery-notes/domain/ports/order-corrections.reader.js";
 import type { ApprovedProposalRecord } from "../../../accounting/adjustments/domain/ports/approved-proposals.reader.js";
-import type { GestureSupplement } from "../../supplement/domain/ports/gesture-supplements.reader.js";
+import type { PastGestureSupplement } from "../../supplement/domain/ports/gesture-supplement-history.reader.js";
 import type {
   OrderAdjustmentsRecord,
   SupplementAdjustmentRecord,
@@ -70,42 +73,75 @@ export function adjustmentsViewOf(
 
 /**
  * Ce qu'une correction a changé, dans l'ordre des lignes de la commande :
- * commandé, livré selon elle — seuls les articles qui diffèrent. Un article
- * que la correction ne nomme pas n'est pas dit : rien ne permet de lui
- * prêter un livré. Des articles partis sur un complément « geste commercial »
- * ne sont pas des manquants : l'article dit combien, et sur quelle commande.
- * Un geste posé après une correction ne dit rien d'elle.
+ * commandé, livré selon elle — seuls les articles qui diffèrent, ou qui
+ * portent un geste. Un article que la correction ne nomme pas n'est pas dit :
+ * rien ne permet de lui prêter un livré. Des articles partis sur un complément
+ * « geste commercial » ne sont pas des manquants : l'article dit combien, et
+ * sur quelle commande. Un geste posé après une correction ne dit rien d'elle,
+ * ni un complément déjà ramené sur le bon quand elle a été écrite.
  */
 export function correctedArticlesOf(
   correction: OrderCorrectionRecord,
   lines: readonly CorrectableLine[],
-  supplements: readonly GestureSupplement[] = [],
+  supplements: readonly PastGestureSupplement[] = [],
 ): readonly AdminCorrectedArticle[] {
   const delivered = new Map(correction.departing.map(({ sku, quantity }) => [sku, quantity]));
+  const at = correction.recordedAt.getTime();
   const known = supplements.filter(
-    (one) => one.recordedAt.getTime() <= correction.recordedAt.getTime(),
+    (one) =>
+      one.recordedAt.getTime() <= at &&
+      (one.movedToNoteAt === null || at < one.movedToNoteAt.getTime()),
   );
   return lines.flatMap((line) => {
     const quantity = delivered.get(line.sku);
-    const gestures = quantity === undefined ? [] : gesturesOn(known, line, quantity);
-    return quantity === undefined || quantity === line.quantity
-      ? []
-      : [
-          {
-            sku: line.sku,
-            productName: line.productName,
-            saleUnit: line.saleUnit,
-            ordered: line.quantity,
-            delivered: quantity,
-            ...(gestures.length === 0 ? {} : { gestures }),
-          },
-        ];
+    if (quantity === undefined) {
+      return [];
+    }
+    const noteGestures = noteGesturesOn(correction, line.sku);
+    if (quantity === line.quantity && noteGestures.length === 0) {
+      return [];
+    }
+    const gestures = gesturesOn(known, line, quantity);
+    return [
+      {
+        sku: line.sku,
+        productName: line.productName,
+        saleUnit: line.saleUnit,
+        ordered: line.quantity,
+        delivered: quantity,
+        ...(gestures.length === 0 ? {} : { gestures }),
+        ...(noteGestures.length === 0 ? {} : { noteGestures }),
+      },
+    ];
   });
+}
+
+/** Les gestes que cette correction pose sur l'article, par rang, leur motif en toutes lettres. */
+function noteGesturesOn(
+  { gestures = [] }: OrderCorrectionRecord,
+  sku: string,
+): readonly AdminCorrectedNoteGesture[] {
+  return gestures
+    .filter((gesture) => gesture.sku === sku)
+    .sort((left, right) => left.rank - right.rank)
+    .map(({ quantity, mode, value, reasonCode, reasonNote }) => ({
+      quantity,
+      mode,
+      value,
+      reason: gestureReasonOf(reasonCode, reasonNote),
+    }));
+}
+
+/** « Article abîmé », « Autre — tombés du chariot » ; un code inconnu se dit tel qu'il est écrit. */
+function gestureReasonOf(code: string, note: string): string {
+  const known = GESTURE_REASON_CODES.find((one) => one === code);
+  const label = known === undefined ? code : GESTURE_REASON_LABELS[known];
+  return note.trim() === "" ? label : `${label} — ${note.trim()}`;
 }
 
 /** Ce que les compléments « geste » portent de cette ligne, jamais plus que ce qui y manque. */
 function gesturesOn(
-  supplements: readonly GestureSupplement[],
+  supplements: readonly PastGestureSupplement[],
   line: CorrectableLine,
   delivered: number,
 ): readonly AdminCorrectedArticleGesture[] {
@@ -118,7 +154,14 @@ function gesturesOn(
     missing -= quantity;
     return quantity <= 0
       ? []
-      : [{ orderId: one.supplementOrderId, orderNumber: one.supplementOrderNumber, quantity }];
+      : [
+          {
+            orderId: one.supplementOrderId,
+            orderNumber: one.supplementOrderNumber,
+            quantity,
+            ...(one.movedToNoteAt === null ? {} : { movedToNote: true as const }),
+          },
+        ];
   });
 }
 
@@ -149,6 +192,7 @@ function supplementViewOf(
     ...(ceilingCents === null ? {} : { ceilingCents }),
     reason: link.reason,
     approval: approvalViewOf(approval, staff),
+    ...(link.movedToNote === undefined ? {} : { movedToNote: link.movedToNote }),
   };
 }
 

@@ -379,6 +379,7 @@
   "test/internal-transfer.e2e-spec.ts": 5255,
   "test/invitation-expiry.e2e-spec.ts": 6159,
   "test/invoice-basket-discounts.e2e-spec.ts": 6207,
+  "test/invoice-changed-note-race.e2e-spec.ts": 25228,
   "test/invoice-dossiers.e2e-spec.ts": 4060,
   "test/invoice-issuer-reading.e2e-spec.ts": 10783,
   "test/invoice-nothing-due.e2e-spec.ts": 23465,

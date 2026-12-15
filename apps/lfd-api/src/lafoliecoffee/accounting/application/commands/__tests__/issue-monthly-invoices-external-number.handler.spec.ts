@@ -25,6 +25,7 @@ import {
   UlidSequence,
 } from "./collection-doubles.js";
 import { CurrentExternalNumbers } from "./external-number-doubles.js";
+import { CurrentContents } from "./live-content-doubles.js";
 import {
   CountingNumbering,
   CurrentCommitments,
@@ -95,6 +96,7 @@ function harness() {
     durable: durable,
   });
   const commitments = new CurrentCommitments(reader);
+  const contents = new CurrentContents(reader);
   const externalNumbers = new CurrentExternalNumbers(reader);
   const pointage = new FixedPointage();
   const proposals = new FixedPendingProposals();
@@ -112,6 +114,7 @@ function harness() {
     new RecordingRowsLock({ log: [] }),
     new FakeCancelled(),
     commitments,
+    contents,
     externalNumbers,
     new FixedCommitmentRequirements(),
     new PeriodQuoteShelver(
@@ -119,6 +122,7 @@ function harness() {
       new RecordingRowsLock({ log: [] }),
       new FakeCancelled(),
       commitments,
+      contents,
       externalNumbers,
       pointage,
       proposals,
@@ -135,7 +139,7 @@ function harness() {
     uow,
   );
   const run = () => handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, CLOSURE));
-  return { reader, invoices, externalNumbers, run };
+  return { reader, invoices, contents, externalNumbers, run };
 }
 
 describe("IssueMonthlyInvoices — la référence du client, figée bon par bon", () => {
@@ -186,6 +190,18 @@ describe("IssueMonthlyInvoices — la référence du client, figée bon par bon"
       ],
     );
     expect(h.externalNumbers.asked).toEqual([[corrected.orderId, cleared.orderId, added.orderId]]);
+  });
+
+  it("un bon corrigé avant le verrou sort de la facture, les autres partent ; une lecture pour le groupe", async () => {
+    const h = harness();
+    const [corrected, kept] = [bon("PO-1"), bon("PO-2")];
+    h.reader.orders = [corrected, kept];
+    h.contents.changed.set(corrected.orderId, { ...corrected, deliveryNoteNumbers: ["BL-1-2"] });
+
+    await h.run();
+
+    expect(h.invoices.inserted.map((invoice) => linkedOrderIds(invoice))).toEqual([[kept.orderId]]);
+    expect(h.contents.asked).toEqual([[corrected.orderId, kept.orderId]]);
   });
 
   it("une seule référence relue sur tous les bons : BT-13 la porte ; deux : BT-13 reste vide", async () => {

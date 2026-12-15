@@ -83,6 +83,7 @@ describe("les articles d'une correction du livré", () => {
       supplementOrderId: "ord_788",
       supplementOrderNumber: "ORD-788",
       recordedAt: correction.recordedAt,
+      movedToNoteAt: null,
       articles: [{ sku: BREAD.sku, quantity: 20, saleUnit: "piece" as const }],
     };
 

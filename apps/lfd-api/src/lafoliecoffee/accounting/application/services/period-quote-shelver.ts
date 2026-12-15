@@ -13,6 +13,7 @@ import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reade
 import { OrderBudgetCommitmentsReader } from "../../domain/ports/order-budget-commitments.reader.js";
 import { OrderExternalNumbersReader } from "../../domain/ports/order-external-numbers.reader.js";
 import { OrderRowsLock } from "../../domain/ports/order-rows-lock.js";
+import { PeriodQuoteOrdersReader } from "../../domain/ports/period-quote-orders.reader.js";
 import { PeriodQuoteRepository } from "../../domain/ports/period-quote.repository.js";
 import { orderPointageBlockers } from "../../domain/services/order-pointage-blocker.js";
 import { orderProposalBlockers } from "../../domain/services/order-proposal-blocker.js";
@@ -27,7 +28,7 @@ import type { Issuance, PayerIssue } from "../monthly-invoice-issuance.js";
  * transaction courte par groupe, comme une facture :
  *
  * 1. les lignes `orders` du groupe verrouillées (`OrderRowsLock`), ses
- *    annulées et ses engagements corrigés retirés, ses bons relus par le
+ *    annulées, ses engagements corrigés et ses bons au contenu changé retirés, ses bons relus par le
  *    pointage — la règle de l'émission ; un bon qui n'est plus pointé
  *    refuse le devis (`order_not_pointed`), un bon qu'une proposition retient
  *    aussi (`adjustment_pending`) ;
@@ -50,6 +51,7 @@ export class PeriodQuoteShelver {
     private readonly rows: OrderRowsLock,
     private readonly cancelled: CancelledOrdersReader,
     private readonly commitments: OrderBudgetCommitmentsReader,
+    private readonly contents: PeriodQuoteOrdersReader,
     private readonly externalNumbers: OrderExternalNumbersReader,
     private readonly pointage: PointageReader,
     private readonly proposals: PendingProposalsReader,
@@ -62,9 +64,10 @@ export class PeriodQuoteShelver {
   shelve(planned: PayerInvoicePlan, issuance: Issuance): Promise<PayerIssue> {
     const { payerId } = planned;
     return this.uow.run(async (): Promise<PayerIssue> => {
-      const { rows, cancelled, commitments, externalNumbers, pointage, proposals } = this;
+      const { rows, cancelled, commitments, contents, externalNumbers } = this;
+      const { pointage, proposals } = this;
       const group = await liveGroupUnderLock(
-        { rows, cancelled, commitments, externalNumbers, pointage, proposals },
+        { rows, cancelled, commitments, contents, externalNumbers, pointage, proposals },
         planned,
       );
       if (group === null || group.billable.length === 0) {

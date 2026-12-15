@@ -29,8 +29,13 @@
       <!-- Le chiffre et son assiette sur la même ligne de base : « 197,34 € HT ». -->
       @if (total(); as t) {
         <p class="om-total" data-om-total>
-          <span class="om-total-value">{{ t.value }}</span>
-          <span class="om-total-basis">{{ t.basis }}</span>
+          <span class="om-amount">
+            <span class="om-total-value">{{ t.value }}</span>
+            <span class="om-total-basis">{{ t.basis }}</span>
+          </span>
+          @if (t.ordered; as ordered) {
+            <span class="om-ordered" data-om-ordered>{{ ordered }}</span>
+          }
         </p>
       }
       <ng-content select="[mastheadAction]" />

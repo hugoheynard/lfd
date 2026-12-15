@@ -44,8 +44,8 @@ flowchart LR
 ## 1. Ce qui existe (ouvert le 2026-12-15)
 
 - **Le geste retire N articles du bon** et les porte dans une commande
-  `kind = gesture` (`delivered-review-lines.ts`, `reviewDepartingOf` ;
-  `delivered-review-gesture-supplement.ts`). Conséquences relevées :
+  `kind = gesture` (`delivered-review-lines.ts`, `reviewDepartingOf`).
+  Conséquences relevées :
   - la fiche et le papier de l'origine disent « non livré »
     (`undelivered-lines.ts` : commandé − Σ des lignes du bon) ;
   - rouvrir la revue montre « parti 0 » : remettre 50 facture deux fois ;

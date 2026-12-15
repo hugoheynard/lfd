@@ -67,6 +67,49 @@ describe("carrierNoteOf — le BL de transport", () => {
       { sku: "VIEN-002", productName: "Croissant", quantity: 6 },
     ]);
   });
+
+  /** Sans prix, « 30 pains », « 10 pains », « 10 pains » se lisaient comme trois livraisons. */
+  it("dit une ligne par article d'un bon à gestes, options additionnées", () => {
+    const state = handedOverNote();
+    const [first, second] = state.lines;
+    if (first === undefined || second === undefined) {
+      throw new Error("la fixture porte deux lignes");
+    }
+    const sliced = (quantity: number) => ({
+      group: "cut",
+      groupName: "Coupe",
+      choice: "sliced",
+      choiceLabel: "tranché",
+      quantity,
+      position: 0,
+    });
+    const gesture = {
+      mode: "offered",
+      chainUnitMillicents: 95_200,
+      reasonCode: "goodwill",
+    } as const;
+    const note = carrierNoteOf(
+      {
+        ...state,
+        lines: [
+          { ...first, quantity: 7, optionChoices: [sliced(7)] },
+          { ...first, quantity: 5, gesture, optionChoices: [sliced(1)] },
+          second,
+        ],
+      },
+      HEAD,
+    );
+
+    expect(note.lines).toEqual([
+      {
+        sku: "PAIN-001",
+        productName: "Pain de campagne",
+        quantity: 12,
+        options: [{ groupName: "Coupe", choiceLabel: "tranché", quantity: 8 }],
+      },
+      { sku: "VIEN-002", productName: "Croissant", quantity: 6 },
+    ]);
+  });
 });
 
 describe("clientNoteOf — le BL chiffré", () => {

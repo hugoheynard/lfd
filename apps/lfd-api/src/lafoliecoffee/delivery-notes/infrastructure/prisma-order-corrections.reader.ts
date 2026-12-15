@@ -5,6 +5,7 @@ import {
   OrderCorrectionsReader,
   type OrderCorrectionRecord,
 } from "../domain/ports/order-corrections.reader.js";
+import { correctedGesturesOf } from "./delivered-correction-gestures.column.js";
 import { correctedDepartingOf } from "./delivered-correction.rows.js";
 
 /**
@@ -34,12 +35,17 @@ export class PrismaOrderCorrectionsReader extends OrderCorrectionsReader {
         proposalId: true,
         replacedAt: true,
         departing: true,
+        gestures: true,
       },
     });
-    return rows.map(({ replacedAt, departing, ...row }) => ({
-      ...row,
-      current: replacedAt === null,
-      departing: correctedDepartingOf(row.orderId, departing),
-    }));
+    return rows.map(({ replacedAt, departing, gestures: column, ...row }) => {
+      const gestures = correctedGesturesOf(row.orderId, column);
+      return {
+        ...row,
+        current: replacedAt === null,
+        departing: correctedDepartingOf(row.orderId, departing),
+        ...(gestures.length === 0 ? {} : { gestures }),
+      };
+    });
   }
 }

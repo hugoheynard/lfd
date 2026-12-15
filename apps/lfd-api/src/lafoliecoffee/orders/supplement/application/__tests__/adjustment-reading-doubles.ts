@@ -7,6 +7,10 @@ import {
   type OrderCorrectionRecord,
 } from "../../../../delivery-notes/domain/ports/order-corrections.reader.js";
 import {
+  GestureSupplementHistoryReader,
+  type PastGestureSupplement,
+} from "../../domain/ports/gesture-supplement-history.reader.js";
+import {
   GestureSupplementsReader,
   type GestureSupplement,
 } from "../../domain/ports/gesture-supplements.reader.js";
@@ -73,6 +77,19 @@ export class FixedGestureSupplements extends GestureSupplementsReader {
   }
 }
 
+/** Les mêmes, ramenés compris : ce que la fiche raconte. */
+export class FixedGestureHistory extends GestureSupplementHistoryReader {
+  constructor(private readonly gestures: readonly PastGestureSupplement[] = []) {
+    super();
+  }
+
+  historyOf(originOrderIds: readonly string[]): Promise<readonly PastGestureSupplement[]> {
+    return Promise.resolve(
+      this.gestures.filter((one) => originOrderIds.includes(one.originOrderId)),
+    );
+  }
+}
+
 export class FixedCorrections extends OrderCorrectionsReader {
   constructor(private readonly corrections: readonly OrderCorrectionRecord[] = []) {
     super();
@@ -106,7 +123,7 @@ export function adjustmentsReading(
     readonly substitutions?: OrderSubstitutionsReader;
     readonly corrections?: readonly OrderCorrectionRecord[];
     readonly approvals?: readonly ApprovedProposalRecord[];
-    readonly gestures?: readonly GestureSupplement[];
+    readonly gestures?: readonly PastGestureSupplement[];
   } = {},
 ): OrderAdjustmentsReading {
   return new OrderAdjustmentsReading(
@@ -114,7 +131,7 @@ export function adjustmentsReading(
     doubles.substitutions ?? new FixedSubstitutions(),
     new FixedCorrections(doubles.corrections),
     new FixedApprovals(doubles.approvals),
-    new FixedGestureSupplements(doubles.gestures),
+    new FixedGestureHistory(doubles.gestures),
   );
 }
 

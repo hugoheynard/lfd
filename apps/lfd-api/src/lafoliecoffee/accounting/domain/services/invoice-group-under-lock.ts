@@ -3,6 +3,7 @@ import {
   type InvoiceBudgetCommitment,
 } from "../../../../invoicing/channels/body/index.js";
 import type { InvoiceableOrder, PayerInvoicePlan } from "./monthly-invoicing.js";
+import { sameBilledContent } from "./period-quote-fingerprint.js";
 
 /**
  * Le groupe d'une facture **relu sous le verrou** de ses lignes `orders`,
@@ -49,6 +50,33 @@ export function withoutMovedCommitments(
   const stays = (order: InvoiceableOrder): boolean => {
     const now = current.get(order.orderId);
     return now === undefined || sameBudgetCommitment(now, group.budgetCommitment);
+  };
+  const billable = group.billable.filter(stays);
+  const unbillable = group.unbillable.filter(stays);
+  if (billable.length === 0 && unbillable.length === 0) {
+    return null;
+  }
+  return { ...group, billable, unbillable };
+}
+
+/**
+ * **Le groupe d'une facture, moins les bons dont le contenu a changé**, relu
+ * sous le même verrou que les annulations : un livré corrigé, un geste posé,
+ * retiré ou ramené entre la préparation et l'émission sort le bon de cette
+ * facture — il part avec la suivante, sur son bon d'aujourd'hui. On compare
+ * ce que la facture porterait (lignes, prix, gestes, remises, port, TVA,
+ * totaux), jamais le seul total : deux répartitions de même montant sont deux
+ * factures. Un bon absent de `current` (plus relu) est gardé : c'est
+ * `withoutCancelled` qui juge les disparitions. `null` : plus aucun bon.
+ */
+export function withoutChangedContent(
+  group: PayerInvoicePlan,
+  current: readonly InvoiceableOrder[],
+): PayerInvoicePlan | null {
+  const byId = new Map(current.map((order) => [order.orderId, order]));
+  const stays = (order: InvoiceableOrder): boolean => {
+    const now = byId.get(order.orderId);
+    return now === undefined || sameBilledContent(order, now);
   };
   const billable = group.billable.filter(stays);
   const unbillable = group.unbillable.filter(stays);

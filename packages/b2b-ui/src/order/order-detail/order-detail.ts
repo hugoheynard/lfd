@@ -105,6 +105,8 @@ export interface OrderSupplementOf {
   readonly originNumber: string;
   /** ISO 8601 : l'écriture du complément. */
   readonly recordedAt: string;
+  /** Ses articles se lisent désormais sur le bon de l'origine : il ne vaut plus. */
+  readonly movedToNote?: boolean;
 }
 
 /** L'unique jalon d'un complément. */
@@ -115,7 +117,9 @@ function supplementStepOf(supplement: OrderSupplementOf): TimelineStep {
     state: 'done',
     icon: 'package-check',
     tracked: true,
-    detail: `livrée avec la commande ${supplement.originNumber}`,
+    detail:
+      `livrée avec la commande ${supplement.originNumber}` +
+      (supplement.movedToNote === true ? ', depuis reprise sur son bon' : ''),
     at: null,
     expectedAt: null,
   };

@@ -67,6 +67,7 @@ export class PrismaOrderSupplementLinksReader extends OrderSupplementLinksReader
       recordedAt: row.recordedAt,
       recordedByStaffId: row.recordedByStaffId,
       proposalId: row.proposalId,
+      ...(isMovedToNote(row.order) ? { movedToNote: true as const } : {}),
     }));
   }
 }

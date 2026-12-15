@@ -1,3 +1,4 @@
+import type { OneOffGestureMode } from "./accounting-delivered-review-gestures.js";
 import type { SubstitutionReadPricing } from "./accounting-substitution.js";
 import type { OrderSaleUnit } from "./order.js";
 
@@ -62,6 +63,12 @@ export interface AdminSupplementAdjustment {
   /** Le motif en toutes lettres, « Libellé — texte ». */
   readonly reason: string;
   readonly approval: AdminAdjustmentApproval | null;
+  /**
+   * Un geste commercial **ramené** sur le bon de son origine : cette commande
+   * est annulée en doublon d'elle, et ses articles s'y facturent. Absent :
+   * elle porte encore son complément.
+   */
+  readonly movedToNote?: true;
 }
 
 /** Un complément né de cette commande. */
@@ -86,7 +93,8 @@ export interface AdminOriginCorrection {
    * Ce qu'elle a changé, article par article : commandé, livré selon elle
    * (Hugo, 2026-12-07 — « une page commande doit avoir toutes les
    * informations de rattrapage »). Seuls les articles dont le livré diffère du
-   * commandé. Absent d'une réponse d'avant ce champ.
+   * commandé, ou qui portent un geste commercial. Absent d'une réponse d'avant
+   * ce champ.
    */
   readonly articles?: readonly AdminCorrectedArticle[];
 }
@@ -104,11 +112,28 @@ export interface AdminCorrectedArticle {
    * une commande de complément. Absent : aucun.
    */
   readonly gestures?: readonly AdminCorrectedArticleGesture[];
+  /**
+   * Les gestes commerciaux que le bon porte lui-même, dans l'ordre de leurs
+   * lignes : leurs articles sont comptés dans `delivered`. Absent : aucun.
+   */
+  readonly noteGestures?: readonly AdminCorrectedNoteGesture[];
+}
+
+/** Un geste posé sur une partie du livré d'un article ; des grammes au poids. */
+export interface AdminCorrectedNoteGesture {
+  readonly quantity: number;
+  readonly mode: OneOffGestureMode;
+  /** Points de base d'un `percent`, millicentimes HT d'un `unit_price` ; `null` pour `offered`. */
+  readonly value: number | null;
+  /** Le motif en toutes lettres, « Libellé — texte » : un mot de l'équipe. */
+  readonly reason: string;
 }
 
 /** Ce qu'un complément « geste commercial » porte d'un article ; des grammes au poids. */
 export interface AdminCorrectedArticleGesture extends AdminAdjustmentOrderRef {
   readonly quantity: number;
+  /** Depuis, ce complément a été ramené sur le bon de CETTE commande ; absent sinon. */
+  readonly movedToNote?: true;
 }
 
 /**

@@ -9,9 +9,9 @@ import {
   type OrderCorrectionRecord,
 } from "../../../../delivery-notes/domain/ports/order-corrections.reader.js";
 import {
-  GestureSupplementsReader,
-  type GestureSupplement,
-} from "../../domain/ports/gesture-supplements.reader.js";
+  GestureSupplementHistoryReader,
+  type PastGestureSupplement,
+} from "../../domain/ports/gesture-supplement-history.reader.js";
 import {
   OrderSubstitutionsReader,
   type OrderSubstitution,
@@ -42,8 +42,8 @@ export interface OriginAdjustmentsRecord {
   readonly role: "origin";
   readonly supplements: readonly OrderSupplementLinkRecord[];
   readonly corrections: readonly OriginCorrectionRecord[];
-  /** Les compléments « geste commercial » et leurs articles ; absents sans geste. */
-  readonly gestures?: readonly GestureSupplement[];
+  /** Les compléments « geste commercial » et leurs articles, ramenés compris ; absents sans geste. */
+  readonly gestures?: readonly PastGestureSupplement[];
 }
 
 export type OrderAdjustmentsRecord = SupplementAdjustmentRecord | OriginAdjustmentsRecord;
@@ -62,7 +62,7 @@ export class OrderAdjustmentsReading {
     private readonly substitutions: OrderSubstitutionsReader,
     private readonly corrections: OrderCorrectionsReader,
     private readonly proposals: ApprovedProposalsReader,
-    private readonly gestures: GestureSupplementsReader,
+    private readonly gestures: GestureSupplementHistoryReader,
   ) {}
 
   /** `null` : la commande n'est ni un complément, ni l'origine d'un rattrapage. */
@@ -82,9 +82,8 @@ export class OrderAdjustmentsReading {
     const approvals = await this.proposals.approvedOf(
       corrections.map((correction) => correction.proposalId),
     );
-    const gestures = supplements.some((link) => link.gesture === "gesture")
-      ? await this.gestures.onOrigins([orderId])
-      : [];
+    // Seules les corrections les disent ; un complément ramené n'a plus de lien.
+    const gestures = corrections.length === 0 ? [] : await this.gestures.historyOf([orderId]);
     return {
       role: "origin",
       ...(gestures.length === 0 ? {} : { gestures }),

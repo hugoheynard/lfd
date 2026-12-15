@@ -8,11 +8,17 @@
     />
     <div class="oac-body">
       <p class="oac-line" data-adjustment-origin>
-        Complément de la commande
+        {{ s.movedToNote ? 'Repris sur' : 'Complément de la commande' }}
         <a [routerLink]="['/commandes', s.origin.orderId]" data-adjustment-origin-link>{{
           s.origin.orderNumber
         }}</a>
       </p>
+      @if (s.movedToNote) {
+        <p class="oac-line oac-muted" data-adjustment-moved>
+          Ses articles et leur geste commercial sont sur le bon de {{ s.origin.orderNumber }}, et se
+          facturent avec elle.
+        </p>
+      }
       @if (s.pairs && s.pairs.length > 0) {
         <ul class="oac-list" aria-label="Articles remplacés" data-adjustment-pairs>
           @for (pair of s.pairs; track $index) {

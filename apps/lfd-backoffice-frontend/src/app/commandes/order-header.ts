@@ -51,3 +51,15 @@ export function orderHeader(
     fulfillment: day === null ? mode : `${mode}, le ${formatOrderDate(day)}`,
   };
 }
+
+/**
+ * « Repris sur ORD-544 » : un geste commercial ramené sur le bon de son
+ * origine. La commande est annulée en doublon d'elle, et « Annulée » tout court
+ * ferait croire que les articles ne sont pas partis. `null` pour toute autre.
+ */
+export function movedToNoteLabel(order: Pick<AdminOrderView, 'adjustments'>): string | null {
+  const { adjustments } = order;
+  return adjustments?.role === 'supplement' && adjustments.movedToNote === true
+    ? `Repris sur ${adjustments.origin.orderNumber}`
+    : null;
+}

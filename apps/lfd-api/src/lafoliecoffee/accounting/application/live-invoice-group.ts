@@ -1,15 +1,19 @@
+import { Logger } from "@nestjs/common";
+
 import type { PendingProposalsReader } from "../adjustments/domain/ports/pending-proposals.reader.js";
 import type { PointageReader } from "../adjustments/domain/ports/pointage.reader.js";
 import type { CancelledOrdersReader } from "../domain/ports/cancelled-orders.reader.js";
 import type { OrderBudgetCommitmentsReader } from "../domain/ports/order-budget-commitments.reader.js";
 import type { OrderExternalNumbersReader } from "../domain/ports/order-external-numbers.reader.js";
 import type { OrderRowsLock } from "../domain/ports/order-rows-lock.js";
+import type { PeriodQuoteOrdersReader } from "../domain/ports/period-quote-orders.reader.js";
 import {
   groupOrderIds,
   groupWithPendingProposals,
   groupWithPointage,
   withCurrentExternalNumbers,
   withoutCancelled,
+  withoutChangedContent,
   withoutMovedCommitments,
 } from "../domain/services/invoice-group-under-lock.js";
 import type { PayerInvoicePlan } from "../domain/services/monthly-invoicing.js";
@@ -19,6 +23,8 @@ export interface LiveGroupReaders {
   readonly rows: OrderRowsLock;
   readonly cancelled: CancelledOrdersReader;
   readonly commitments: OrderBudgetCommitmentsReader;
+  /** Les bons tels qu'ils se factureraient maintenant, en une lecture pour le groupe. */
+  readonly contents: PeriodQuoteOrdersReader;
   /** La référence de commande du client, relue sous le même verrou (§ 5). */
   readonly externalNumbers: OrderExternalNumbersReader;
   /** Ce que le pointage dit des bons, relu sous le même verrou (§ 28 du plan du pointage). */
@@ -30,14 +36,17 @@ export interface LiveGroupReaders {
   readonly proposals: PendingProposalsReader;
 }
 
+const logger = new Logger("LiveInvoiceGroup");
+
 /**
  * **Le groupe d'une clôture sous le verrou de ses lignes `orders`**, moins
- * ses annulées et moins les bons dont l'engagement a été corrigé depuis la
- * préparation (C5.3, E4″), ses bons portant la référence du client relue
+ * ses annulées, moins les bons dont l'engagement a été corrigé (C5.3, E4″) et
+ * moins ceux dont le contenu facturable a changé depuis la préparation — ils
+ * repartent à la prochaine émission —, ses bons portant la référence du client relue
  * (§ 5), marqués de ce que le pointage en dit maintenant et des propositions
  * qui les retiennent ; `null` s'il est vide. La facture et le devis rangé à
- * la clôture le relisent de la même façon. La correction d'engagement, celle
- * de la référence et le pointage prennent le même verrou : ils passent avant
+ * la clôture le relisent de la même façon. La correction du livré, celle de
+ * l'engagement, celle de la référence et le pointage prennent le même verrou : ils passent avant
  * (le bon sort d'ici, change de référence ou de marque) ou attendent la pièce.
  */
 export async function liveGroupUnderLock(
@@ -52,7 +61,15 @@ export async function liveGroupUnderLock(
   if (live === null) {
     return null;
   }
-  const kept = withoutMovedCommitments(live, await readers.commitments.commitmentsOf(ids));
+  const committed = withoutMovedCommitments(live, await readers.commitments.commitmentsOf(ids));
+  if (committed === null) {
+    return null;
+  }
+  const kept = withoutChangedContent(
+    committed,
+    await readers.contents.liveOrdersOf(groupOrderIds(committed)),
+  );
+  warnOfChangedContent(committed, kept);
   if (kept === null) {
     return null;
   }
@@ -63,4 +80,15 @@ export async function liveGroupUnderLock(
   );
   const pointed = groupWithPointage(named, await readers.pointage.unpointedAmong(keptIds));
   return groupWithPendingProposals(pointed, await readers.proposals.pendingAmong(keptIds));
+}
+
+/** Les bons sortis parce qu'ils ont changé se disent : rien d'autre ne les nomme dans ce passage. */
+function warnOfChangedContent(before: PayerInvoicePlan, kept: PayerInvoicePlan | null): void {
+  const stayed = new Set(kept === null ? [] : groupOrderIds(kept));
+  const orders = [...before.billable, ...before.unbillable]
+    .filter((order) => !stayed.has(order.orderId))
+    .map((order) => order.orderNumber);
+  if (orders.length > 0) {
+    logger.warn({ message: "invoice_order_content_changed", payerId: before.payerId, orders });
+  }
 }

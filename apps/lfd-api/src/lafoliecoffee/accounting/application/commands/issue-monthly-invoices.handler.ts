@@ -27,6 +27,7 @@ import { MonthlyInvoicingReader } from "../../domain/ports/monthly-invoicing.rea
 import { OrderBudgetCommitmentsReader } from "../../domain/ports/order-budget-commitments.reader.js";
 import { OrderExternalNumbersReader } from "../../domain/ports/order-external-numbers.reader.js";
 import { OrderRowsLock } from "../../domain/ports/order-rows-lock.js";
+import { PeriodQuoteOrdersReader } from "../../domain/ports/period-quote-orders.reader.js";
 import { PayerCommitmentRequirementsReader } from "../../domain/ports/payer-commitment-requirements.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
 import { PayersCollectionMeansReader } from "../../domain/ports/payers-collection-means.reader.js";
@@ -136,6 +137,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly rows: OrderRowsLock,
     private readonly cancelled: CancelledOrdersReader,
     private readonly commitments: OrderBudgetCommitmentsReader,
+    private readonly contents: PeriodQuoteOrdersReader,
     private readonly externalNumbers: OrderExternalNumbersReader,
     private readonly requirements: PayerCommitmentRequirementsReader,
     private readonly quotes: PeriodQuoteShelver,
@@ -250,9 +252,10 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     let key = outcomeKey(planned, issuance);
     try {
       return await this.uow.run(async () => {
-        const { rows, cancelled, commitments, externalNumbers, pointage, proposals } = this;
+        const { rows, cancelled, commitments, contents, externalNumbers } = this;
+        const { pointage, proposals } = this;
         const payer = await liveGroupUnderLock(
-          { rows, cancelled, commitments, externalNumbers, pointage, proposals },
+          { rows, cancelled, commitments, contents, externalNumbers, pointage, proposals },
           planned,
         );
         if (payer === null) {

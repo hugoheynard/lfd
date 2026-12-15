@@ -46,13 +46,25 @@
   gap: var(--fold-space-sm) var(--fold-space-md);
 }
 
-/* Le montant ne se coupe jamais. */
+/* Le montant ne se coupe jamais ; le commandé se lit dessous quand il en diffère. */
 .om-total {
   margin: 0;
   white-space: nowrap;
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.om-amount {
+  display: flex;
   align-items: baseline;
   gap: var(--fold-space-xs);
+}
+
+.om-ordered {
+  font-size: var(--fold-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--fold-color-text-muted);
 }
 
 .om-total-value {
@@ -89,5 +101,9 @@
     flex-basis: 100%;
     margin-inline-start: 0;
     justify-content: space-between;
+  }
+
+  .om-total {
+    align-items: flex-start;
   }
 }

@@ -13,7 +13,11 @@
            porte dans sa bande de tête et le tait ici ; sous la fiche d'un compte,
            la bande est celle du compte, et il ouvre le corps. -->
       @if (showHead()) {
-        <lfd-order-detail-head [order]="o" />
+        <lfd-order-detail-head
+          [order]="o"
+          [billable]="o.billable ?? null"
+          [statusText]="movedLabel()"
+        />
         <!-- Sans bande à elle, « Modifier » se tient sous l'en-tête, hors des onglets. -->
         <app-order-revise-action
           [orderId]="o.id"

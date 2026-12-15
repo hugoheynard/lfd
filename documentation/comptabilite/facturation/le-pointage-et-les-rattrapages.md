@@ -1286,6 +1286,12 @@ le brouillon que s'il est présent.
   L'émission marque les bons (`notPointed`, `adjustmentPendingSince`) avant le
   plan, les relit sous le verrou du groupe, avant le devis de période. Le
   second ne dépend pas du réglage, et la facture carte ne le lit pas.
+- **Un bon qui a changé depuis la préparation** sort de la facture, pointage
+  éteint compris : sous le même verrou, `liveGroupUnderLock` relit les bons du
+  groupe en une lecture et compare ce que chacun apporterait à la facture
+  (`withoutChangedContent`) — lignes, prix, gestes, remises, port, TVA —, jamais
+  le seul total. Le bon part avec l'émission suivante, sur son contenu du jour ;
+  le journal technique le nomme (`invoice_order_content_changed`).
 - **La chute** : `PointageFall.drop` retire le pointage vivant sous le verrou
   de la ligne `orders`, dans l'unité du geste (retrait, arrêt, validation), et
   l'abonné durable `lfc.accounting.drop-pointage-on-billing-settled` le fait sur

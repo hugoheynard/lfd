@@ -145,17 +145,20 @@ export class OrderAdjustmentCard {
   }
 
   /**
-   * « Pain burger : 80 → 50 », « Comté : 1,25 kg → 750 g ». Des articles partis
-   * sous un geste commercial ne manquent pas : « Pain sandwich : 50 en geste
-   * commercial, voir ORD-788 », après la flèche s'il en manque d'autres.
+   * « Pain burger : 80 → 50 », « Comté : 1,25 kg → 750 g ». Des articles à geste
+   * commercial ne manquent pas : « Pain sandwich : 50 livrés, dont 10 offerts
+   * (Article abîmé) » quand le bon les porte, « 50 en geste commercial, voir
+   * ORD-788 » quand un complément les porte, après la flèche s'il en manque.
    */
   protected correctedArticleLabel(article: AdminCorrectedArticle): string {
-    const { delivered, mention } = correctedArticleGestures(article);
+    const { delivered, mention } = correctedArticleGestures(article, { reasons: true });
+    const quantity = saleQuantityLabel(delivered, article.saleUnit);
     const change =
-      delivered === article.ordered
-        ? null
-        : `${saleQuantityLabel(article.ordered, article.saleUnit)} → ` +
-          saleQuantityLabel(delivered, article.saleUnit);
+      delivered !== article.ordered
+        ? `${saleQuantityLabel(article.ordered, article.saleUnit)} → ${quantity}`
+        : article.noteGestures?.length
+          ? `${quantity} livrés`
+          : null;
     const said = [change, mention].filter((part) => part !== null);
     return `${article.productName} : ${said.join(', dont ')}`;
   }

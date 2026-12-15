@@ -17,7 +17,10 @@ import { orderPretaxCents } from "@lfd/money";
 
 import { reprintNeededOf, type DeliveryNoteState } from "../entities/delivery-note.js";
 import { DeliveryNoteWithoutTermsError } from "../errors/delivery-note-errors.js";
-import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
+import type {
+  DeliveryNoteLineOption,
+  DeliveryNoteLineState,
+} from "../value-objects/delivery-note-line.js";
 import type {
   DeliveryNoteTerms,
   DeliveryNoteTtcTerms,
@@ -136,6 +139,37 @@ function carrierLineOf(line: DeliveryNoteLineState): CarrierNoteLine {
   };
 }
 
+/**
+ * Les lignes du papier sans prix, **une par article** : un bon à gestes
+ * commerciaux en porte plusieurs du même, une par prix, que rien n'y
+ * distinguerait. Quantités et options s'additionnent, dans l'ordre du bon.
+ */
+function carrierLinesOf(lines: readonly DeliveryNoteLineState[]): readonly CarrierNoteLine[] {
+  const bySku = new Map<string, DeliveryNoteLineState>();
+  for (const line of lines) {
+    const before = bySku.get(line.sku);
+    bySku.set(line.sku, before === undefined ? line : withLineAdded(before, line));
+  }
+  return [...bySku.values()].map(carrierLineOf);
+}
+
+function withLineAdded(
+  line: DeliveryNoteLineState,
+  added: DeliveryNoteLineState,
+): DeliveryNoteLineState {
+  const options = new Map<string, DeliveryNoteLineOption>();
+  for (const option of [...(line.optionChoices ?? []), ...(added.optionChoices ?? [])]) {
+    const key = JSON.stringify([option.group, option.choice]);
+    const quantity = (options.get(key)?.quantity ?? 0) + option.quantity;
+    options.set(key, { ...option, quantity });
+  }
+  return {
+    ...line,
+    quantity: line.quantity + added.quantity,
+    optionChoices: [...options.values()],
+  };
+}
+
 function clientLineOf(line: DeliveryNoteLineState): ClientNoteLine {
   return {
     ...carrierLineOf(line),
@@ -237,10 +271,11 @@ function ttcFieldsOf(ttc: DeliveryNoteTtcTerms): Pick<SheetMoney, "ttcTerms" | "
 
 /**
  * Le BL **de transport** : colisage, livreur, personne qui réceptionne.
- * Articles et quantités, **aucun montant** — le type n'a pas la propriété.
+ * Articles et quantités, une ligne par article, **aucun montant** — le type
+ * n'a pas la propriété.
  */
 export function carrierNoteOf(note: DeliveryNoteState, head: DeliveryNoteOrderHead): CarrierNote {
-  return { ...commonOf(note, head), audience: "carrier", lines: note.lines.map(carrierLineOf) };
+  return { ...commonOf(note, head), audience: "carrier", lines: carrierLinesOf(note.lines) };
 }
 
 function pricedShapeOf(

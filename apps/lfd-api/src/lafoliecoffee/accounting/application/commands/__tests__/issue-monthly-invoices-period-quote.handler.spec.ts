@@ -46,6 +46,7 @@ import {
 } from "./monthly-invoice-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
 import { CurrentExternalNumbers } from "./external-number-doubles.js";
+import { CurrentContents } from "./live-content-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
 
@@ -117,6 +118,7 @@ function harness() {
     durable: durable,
   });
   const commitments = new CurrentCommitments(reader);
+  const contents = new CurrentContents(reader);
   const externalNumbers = new CurrentExternalNumbers(reader);
   const requirements = new FixedCommitmentRequirements();
   requirements.requirements.set(ARMY, {
@@ -147,6 +149,7 @@ function harness() {
     new RecordingRowsLock({ log: [] }),
     cancelled,
     commitments,
+    contents,
     externalNumbers,
     requirements,
     new PeriodQuoteShelver(
@@ -154,6 +157,7 @@ function harness() {
       new RecordingRowsLock({ log: [] }),
       cancelled,
       commitments,
+      contents,
       externalNumbers,
       pointage,
       proposals,
@@ -170,7 +174,18 @@ function harness() {
     uow,
   );
   const run = () => handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, CLOSURE));
-  return { reader, invoices, outcomes, quotes, durable, events, cancelled, pointage, run };
+  return {
+    reader,
+    invoices,
+    outcomes,
+    quotes,
+    durable,
+    events,
+    cancelled,
+    contents,
+    pointage,
+    run,
+  };
 }
 
 describe("IssueMonthlyInvoices — le devis de période (P2 bis)", () => {
@@ -202,6 +217,18 @@ describe("IssueMonthlyInvoices — le devis de période (P2 bis)", () => {
         payload: { quoteId: quote?.id },
       },
     ]);
+  });
+
+  it("une commande corrigée avant le verrou n'entre pas au devis, les autres si", async () => {
+    const h = harness();
+    const [corrected, kept] = [bon(ARMY), bon(ARMY)];
+    h.reader.orders = [corrected, kept];
+    h.contents.changed.set(corrected.orderId, { ...corrected, deliveryNoteNumbers: ["BL-1-2"] });
+
+    const report = await h.run();
+
+    expect(report.quoted).toBe(1);
+    expect(h.quotes.all()[0]?.orderIds).toEqual([kept.orderId]);
   });
 
   it("rejouée : rien n'est rangé deux fois, rien n'est émis", async () => {

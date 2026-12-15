@@ -47,6 +47,45 @@ describe('OrderMasthead — l’en-tête staff d’une commande', () => {
     expect(total?.querySelector('.om-total-basis')?.textContent).toBe('HT');
   });
 
+  it('le facturé passe en tête quand il diffère, le commandé dessous', () => {
+    const el = render(
+      adminOrder({
+        billable: {
+          subtotalCents: 5_000,
+          discountCents: 0,
+          voucherDiscountCents: 0,
+          deliveryFeeCents: 0,
+          lateFeeCents: 0,
+          vatCents: 275,
+          totalCents: 5_275,
+          pretaxCents: 5_000,
+          settledOn: '2026-12-01',
+        },
+      }),
+    );
+    expect(bare(el.querySelector('.om-amount')?.textContent)).toBe('50,00€HTfacturé');
+    expect(bare(el.querySelector('[data-om-ordered]')?.textContent)).toBe('Commandé197,34€HT');
+    expect(render().querySelector('[data-om-ordered]')).toBeNull();
+  });
+
+  it('un geste ramené se dit « Repris sur ORD-48 », pas « Annulée »', () => {
+    const el = render(
+      adminOrder({
+        status: 'cancelled',
+        adjustments: {
+          role: 'supplement',
+          origin: { orderId: 'ord_48', orderNumber: 'ORD-48', receivedOn: null },
+          gesture: 'gesture',
+          recordedAt: '2026-11-30T12:00:00.000Z',
+          reason: 'Geste',
+          approval: null,
+          movedToNote: true,
+        },
+      }),
+    );
+    expect(squash(el.querySelector('[data-om-status]')?.textContent)).toBe('Repris sur ORD-48');
+  });
+
   it('un particulier réglé par carte lit son TTC', () => {
     const total = render(adminOrder({ settlement: 'paid', clientele: 'public' })).querySelector(
       '[data-om-total]',

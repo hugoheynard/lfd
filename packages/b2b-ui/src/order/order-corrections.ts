@@ -1,44 +1,80 @@
 import type {
   AdminCorrectedArticle,
+  AdminCorrectedArticleGesture,
+  AdminCorrectedNoteGesture,
   AdminOrderAdjustments,
   AdminOrderBillable,
   CustomerOrderView,
 } from '@lfd/contracts';
 
 import { saleQuantityLabel } from '../catalog/sale-terms';
-import { formatCents } from './order-format';
+import { formatCents, formatMillicents, orderHeaderTotal } from './order-format';
 import type { TotalRow } from './order-pricing';
 
+/** Points de base dans un pour cent. */
+const BASIS_POINTS_PER_PERCENT = 100;
+
+/** « 10 offerts », « 10 à −50 % », « 10 à 0,62 € HT ». */
+export function noteGestureLabel(
+  gesture: AdminCorrectedNoteGesture,
+  saleUnit: AdminCorrectedArticle['saleUnit'],
+): string {
+  const quantity = saleQuantityLabel(gesture.quantity, saleUnit);
+  const value = gesture.value ?? 0;
+  switch (gesture.mode) {
+    case 'offered':
+      return `${quantity} ${gesture.quantity === 1 ? 'offert' : 'offerts'}`;
+    case 'percent':
+      return `${quantity} à −${(value / BASIS_POINTS_PER_PERCENT).toLocaleString('fr-FR')} %`;
+    case 'unit_price':
+      return `${quantity} à ${formatMillicents(value)} HT`;
+  }
+}
+
+/** Un complément de geste : où il est, ou d'où ses articles sont revenus. */
+function supplementGestureLabel(
+  { quantity, orderNumber, movedToNote }: AdminCorrectedArticleGesture,
+  saleUnit: AdminCorrectedArticle['saleUnit'],
+): string {
+  const held = `${saleQuantityLabel(quantity, saleUnit)} en geste commercial`;
+  return movedToNote === true
+    ? `${held}, sur ${orderNumber}, depuis repris sur ce bon`
+    : `${held}, voir ${orderNumber}`;
+}
+
 /**
- * **Un article corrigé, gestes commerciaux compris** : des articles partis sur
- * un complément de geste (`gestures`) ont bien été livrés, mais ce n'est pas
- * ce bon qui les dit. `delivered` les compte ; `mention` dit où ils sont :
- * « 50 en geste commercial, voir ORD-788 », `null` sans geste.
+ * **Un article corrigé, gestes commerciaux compris.** Ceux que le bon porte
+ * (`noteGestures`) sont déjà comptés livrés ; des articles partis sur un
+ * complément de geste (`gestures`) l'ont bien été aussi, mais ce n'est pas ce
+ * bon qui les dit : `delivered` les ajoute. `mention` dit les uns et les
+ * autres : « 10 offerts, 10 à −50 % », « 50 en geste commercial, voir
+ * ORD-788 » ; `null` sans geste. `reasons` ajoute le motif des gestes du bon,
+ * un mot de l'équipe.
  */
-export function correctedArticleGestures(article: AdminCorrectedArticle): {
-  readonly delivered: number;
-  readonly mention: string | null;
-} {
+export function correctedArticleGestures(
+  article: AdminCorrectedArticle,
+  { reasons = false }: { readonly reasons?: boolean } = {},
+): { readonly delivered: number; readonly mention: string | null } {
   const gestures = article.gestures ?? [];
+  const said = [
+    ...(article.noteGestures ?? []).map((gesture) => {
+      const label = noteGestureLabel(gesture, article.saleUnit);
+      return reasons ? `${label} (${gesture.reason})` : label;
+    }),
+    ...gestures.map((gesture) => supplementGestureLabel(gesture, article.saleUnit)),
+  ];
   return {
     delivered: gestures.reduce((sum, gesture) => sum + gesture.quantity, article.delivered),
-    mention:
-      gestures.length === 0
-        ? null
-        : gestures
-            .map(
-              ({ quantity, orderNumber }) =>
-                `${saleQuantityLabel(quantity, article.saleUnit)} en geste commercial, voir ${orderNumber}`,
-            )
-            .join(', '),
+    mention: said.length === 0 ? null : said.join(', '),
   };
 }
 
 /**
  * **Ce que la correction du livré EN VIGUEUR a changé**, par SKU : « 80
  * commandés · 50 livrés » (« 1,25 kg commandés · 750 g livrés » au poids). Des
- * articles partis sous un geste commercial comptent livrés : « 50 commandés ·
- * 50 livrés, dont 50 en geste commercial, voir ORD-788 ».
+ * articles à geste commercial comptent livrés : « 50 commandés · 50 livrés,
+ * dont 10 offerts, 10 à −50 % », « …, dont 50 en geste commercial, voir
+ * ORD-788 » quand un complément les porte.
  *
  * Seule la correction en vigueur compte : une correction remplacée ne dit plus
  * ce qui est parti. Une commande sans rattrapage, un complément, ou une
@@ -92,4 +128,29 @@ export function billedTotalRow(
         value: formatCents(billable.totalCents),
         strong: false,
       };
+}
+
+/** Un montant et son assiette. */
+export interface OrderHeadAmount {
+  readonly cents: number;
+  readonly basis: 'HT' | 'TTC';
+}
+
+/**
+ * **Le montant de tête d'une commande, côté équipe** : le facturé dès qu'il
+ * diffère du commandé, que `ordered` garde alors lisible en dessous ; le
+ * commandé seul sinon. Les deux dans la langue de l'en-tête : HT pour un pro
+ * au compte, TTC sinon. Une commande annulée ne se facture pas : elle garde
+ * son montant.
+ */
+export function orderHeadAmounts(
+  order: Pick<CustomerOrderView, 'settlement' | 'status' | 'pretaxCents' | 'totalCents'>,
+  billable: AdminOrderBillable | null,
+): { readonly total: OrderHeadAmount; readonly ordered: OrderHeadAmount | null } {
+  const ordered = orderHeaderTotal(order);
+  const billed = ordered.basis === 'HT' ? billable?.pretaxCents : billable?.totalCents;
+  if (billed === undefined || billed === ordered.cents || order.status === 'cancelled') {
+    return { total: ordered, ordered: null };
+  }
+  return { total: { cents: billed, basis: ordered.basis }, ordered };
 }
