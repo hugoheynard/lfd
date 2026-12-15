@@ -70,17 +70,17 @@ describe("Supplier.changeDetails", () => {
 describe("Supplier.archive", () => {
   it("refuse tant qu'une commande est ouverte, et nomme les commandes", () => {
     const supplier = declaredSupplier();
-    expect(() => supplier.archive(["PO-2030-0001", "PO-2030-0004"])).toThrow(
+    expect(() => supplier.archive(["PO-2030-0001", "PO-2030-0004"], [])).toThrow(
       /PO-2030-0001, PO-2030-0004/,
     );
-    expect(() => supplier.archive(["PO-2030-0001"])).toThrow(SupplierHasOpenOrdersError);
+    expect(() => supplier.archive(["PO-2030-0001"], [])).toThrow(SupplierHasOpenOrdersError);
     expect(supplier.status).toBe("active");
   });
 
   it("archive, puis ne fait plus rien ; restaurer le remet en service", () => {
     const supplier = declaredSupplier();
-    expect(supplier.archive([])).toBe(true);
-    expect(supplier.archive(["PO-2030-0001"])).toBe(false);
+    expect(supplier.archive([], [])).toBe(true);
+    expect(supplier.archive(["PO-2030-0001"], [])).toBe(false);
     expect(() => supplier.assertActive()).toThrow(SupplierArchivedError);
     expect(supplier.restore()).toBe(true);
     expect(supplier.restore()).toBe(false);

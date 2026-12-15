@@ -58,6 +58,7 @@ class FixedCosts extends LandedCostsReader {
           invoiceReference: null,
           allocation: "pieces",
           addedAt: new Date(0),
+          late: false,
         },
       ],
     });

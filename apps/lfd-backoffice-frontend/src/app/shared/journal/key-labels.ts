@@ -486,6 +486,8 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   orderItemId: 'Article de commande (identifiant)',
   cartons: 'Cartons',
   costId: 'Frais d’approche (identifiant)',
+  gap: 'Écart',
+  issuedOn: 'Émise le',
   // Les réceptions de la Folie Shop (`folie-shop/plan-stock.md`, § 5.6).
   shipmentId: 'Conteneur (identifiant)',
   warehouseId: 'Entrepôt (identifiant)',
@@ -545,6 +547,9 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   'allergen_entry.updated': { categoryId: 'Catégorie' },
   // Un conteneur cite la commande fournisseur par sa référence, pas un rang.
   'folie_shop_shipment.line_set': { order: 'Commande fournisseur' },
+  'folie_shop_supplier_invoice.line_set': { order: 'Commande fournisseur' },
+  'folie_shop_supplier_invoice.line_removed': { order: 'Commande fournisseur' },
+  'folie_shop_supplier_invoice.gap_accepted': { order: 'Commande fournisseur' },
   // Les promesses qu'un constat du stock ne tient plus, pas un rendu à la réserve.
   'folie_shop_stock_count.validated': { released: 'Réservations relâchées' },
   'folie_shop_stock_count.approved': { released: 'Réservations relâchées' },

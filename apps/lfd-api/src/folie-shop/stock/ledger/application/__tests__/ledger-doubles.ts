@@ -6,10 +6,15 @@ import { InMemoryStockLocations } from "../../../location/application/__tests__/
 import { StockItem, type StockItemSnapshot } from "../../domain/entities/stock-item.js";
 import { StockValue, type StockValueSnapshot } from "../../domain/entities/stock-value.js";
 import { staysInLocation } from "../../domain/movement-reasons.js";
+import { CostVariances } from "../../domain/ports/cost-variances.js";
 import { StockItems } from "../../domain/ports/stock-items.js";
 import { StockLedger, type StockShortage } from "../../domain/ports/stock-ledger.js";
 import { StockValues } from "../../domain/ports/stock-values.js";
-import type { StockMovement, StockPostingSource } from "../../domain/stock-posting-line.js";
+import type {
+  CostVariance,
+  StockMovement,
+  StockPostingSource,
+} from "../../domain/stock-posting-line.js";
 
 /** L'ordre dans lequel les ports ont été appelés : l'orchestration se lit ici. */
 export class CallLog {
@@ -117,6 +122,16 @@ export class InMemoryStockLedger extends StockLedger {
   }
 }
 
+/** Les écarts de coût écrits, avec la source de leur geste. */
+export class InMemoryCostVariances extends CostVariances {
+  readonly rows: (CostVariance & { readonly source: StockPostingSource })[] = [];
+
+  add(source: StockPostingSource, variances: readonly CostVariance[]): Promise<void> {
+    this.rows.push(...variances.map((variance) => ({ ...variance, source })));
+    return Promise.resolve();
+  }
+}
+
 export function ledgerWorld() {
   const log = new CallLog();
   const locations = new InMemoryStockLocations();
@@ -134,6 +149,7 @@ export function ledgerWorld() {
     items: new InMemoryStockItems(log),
     values: new InMemoryStockValues(log),
     ledger: new InMemoryStockLedger(log),
+    variances: new InMemoryCostVariances(),
     uow: new DirectUnitOfWork(),
     ids: new FixedIdGenerator("mv"),
     clock: new FixedClock(new Date(0)),

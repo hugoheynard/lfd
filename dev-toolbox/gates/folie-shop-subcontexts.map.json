@@ -25,6 +25,7 @@
     "FolieShopStockLevel": "stock",
     "FolieShopStockAllocation": "stock",
     "FolieShopStockValue": "stock",
+    "FolieShopStockCostVariance": "stock",
     "FolieShopStockReceipt": "stock",
     "FolieShopStockReceiptLine": "stock",
     "FolieShopStockReceiptCount": "stock",
@@ -64,6 +65,9 @@
     "FolieShopPackingList": "purchasing",
     "FolieShopPackingCarton": "purchasing",
     "FolieShopPackingCartonLine": "purchasing",
-    "FolieShopPackingListLayout": "purchasing"
+    "FolieShopPackingListLayout": "purchasing",
+    "FolieShopSupplierInvoice": "purchasing",
+    "FolieShopSupplierInvoiceLine": "purchasing",
+    "FolieShopSupplierInvoiceGap": "purchasing"
   }
 }

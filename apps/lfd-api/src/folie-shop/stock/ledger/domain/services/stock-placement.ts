@@ -46,13 +46,18 @@ const MOVE_RULES: Readonly<
  * Refuse une ligne qui pose une pièce là où elle ne peut pas être : un
  * emplacement archivé, une adresse qui n'est pas la sienne (ou celle de son
  * entrepôt hôte, pour l'en-ligne), un déplacement qui ne relie pas ce que sa
- * raison relie.
+ * raison relie. Une revalorisation ne pose rien : son entrepôt peut avoir été
+ * archivé depuis la réception, l'adresse doit seulement être la sienne.
  */
 export function assertPlacements(
   lines: readonly StockPostingLine[],
   locations: PostingLocations,
 ): void {
   for (const line of lines) {
+    if (line.kind === "revaluation") {
+      locationAt(locations, line.place.locationId).assertOwns(line.place.binId);
+      continue;
+    }
     for (const place of placesOf(line)) {
       const location = locationAt(locations, place.locationId);
       const host =

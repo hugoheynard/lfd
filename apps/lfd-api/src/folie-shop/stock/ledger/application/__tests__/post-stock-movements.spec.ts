@@ -26,6 +26,7 @@ function handler(world: World): PostStockMovementsHandler {
     world.items,
     world.values,
     world.ledger,
+    world.variances,
     world.uow,
     world.ids,
     world.clock,

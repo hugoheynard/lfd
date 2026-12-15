@@ -27,6 +27,13 @@ export const WRITE_OFF_REASON = domain('motif d’une perte', {
   other: 'Autre',
 });
 
+/** Un écart entre le commandé, le reçu et le facturé (`folie-shop/plan-stock.md`, § 4.7). */
+export const SUPPLIER_INVOICE_GAP = domain('écart d’une facture fournisseur', {
+  unreceived: 'Facturé, non reçu',
+  price: 'Prix différent de la commande',
+  uninvoiced: 'Reçu, non facturé',
+});
+
 export const FOLIE_SHOP_VALUES: ValueFamily = {
-  enums: [LANDED_COST_KIND, STOCK_COUNT_SCOPE, WRITE_OFF_REASON],
+  enums: [LANDED_COST_KIND, STOCK_COUNT_SCOPE, WRITE_OFF_REASON, SUPPLIER_INVOICE_GAP],
 };

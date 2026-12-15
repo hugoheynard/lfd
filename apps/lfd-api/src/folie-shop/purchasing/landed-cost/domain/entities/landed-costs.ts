@@ -8,6 +8,7 @@ import {
   InvalidLandedCostAmountError,
   LandedCostNotFoundError,
   LandedCostsClosedError,
+  LateCostBeforeReceiptError,
   TooManyLandedCostsError,
 } from "../errors/landed-cost-errors.js";
 
@@ -40,9 +41,11 @@ export interface LandedCost {
   readonly addedAt: Date;
   /** L'instant du retrait ; `null` : le frais compte. */
   readonly withdrawnAt: Date | null;
+  /** Connu après la réception : il a revalorisé le stock. */
+  readonly late: boolean;
 }
 
-export type LandedCostInput = Omit<LandedCost, "withdrawnAt">;
+export type LandedCostInput = Omit<LandedCost, "withdrawnAt" | "late">;
 
 export interface LandedCostsSnapshot {
   readonly shipmentId: string;
@@ -57,8 +60,10 @@ export interface LandedCostsSnapshot {
  * sous le droit de la valeur : aucune lecture des achats ne les charge.
  *
  * Un frais retiré reste écrit, avec l'instant de son retrait : le journal ne
- * porte aucun montant, lui seul dit ce qui avait été saisi. La répartition
- * se fera à la réception ; un frais connu après elle est un autre geste.
+ * porte aucun montant, lui seul dit ce qui avait été saisi. Un frais saisi
+ * avant la réception se répartit avec elle ; un frais connu après elle est un
+ * autre geste ({@link LandedCosts.addLate}), qui revalorise aussitôt le stock
+ * et ne se retire donc plus.
  */
 export class LandedCosts {
   private constructor(private state: LandedCostsSnapshot) {}
@@ -81,6 +86,25 @@ export class LandedCosts {
    */
   add(input: LandedCostInput): LandedCost {
     this.assertOpen();
+    return this.append(input, false);
+  }
+
+  /**
+   * Un frais connu après la réception : la facture du transitaire arrive trois
+   * semaines plus tard (§ 4.5).
+   *
+   * @throws {LateCostBeforeReceiptError} le conteneur n'est pas réceptionné.
+   * @throws {InvalidLandedCostAmountError | InvalidCostInvoiceReferenceError | TooManyLandedCostsError}
+   */
+  addLate(input: LandedCostInput): LandedCost {
+    const status = this.state.shipmentStatus;
+    if (status !== "received") {
+      throw new LateCostBeforeReceiptError(this.shipmentReference, SHIPMENT_STATUS_WORDS[status]);
+    }
+    return this.append(input, true);
+  }
+
+  private append(input: LandedCostInput, late: boolean): LandedCost {
     if (this.counted.length >= COSTS_MAX) {
       throw new TooManyLandedCostsError(this.shipmentReference, COSTS_MAX);
     }
@@ -89,6 +113,7 @@ export class LandedCosts {
       amountCents: paidAmount(input.amountCents),
       invoiceReference: invoiceReference(input.invoiceReference),
       withdrawnAt: null,
+      late,
     };
     this.state = { ...this.state, costs: [...this.state.costs, cost] };
     return cost;

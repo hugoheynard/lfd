@@ -4,7 +4,9 @@ import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
 import { AVAILABILITY_CONTROLLERS, AVAILABILITY_PROVIDERS } from "./availability.providers.js";
 import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
 import { IncomingStockReader } from "./channels/incoming-stock.reader.js";
+import { ReceivedQuantitiesReader } from "./channels/received-quantities.reader.js";
 import { StockOnHandReader } from "./channels/stock-on-hand.reader.js";
+import { StockRevaluationDesk } from "./channels/stock-revaluation.desk.js";
 import { COUNT_CONTROLLERS, COUNT_PROVIDERS } from "./count.providers.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
@@ -52,6 +54,7 @@ import { StockReservationSweepController } from "./reservation/http/stock-reserv
 import { BusStockPostings } from "./reservation/infrastructure/bus-stock-postings.js";
 import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-due-stock-reservations.js";
 import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
+import { REVALUATION_PROVIDERS } from "./revaluation.providers.js";
 import { SHOP_SALES_CONTROLLERS, SHOP_SALES_PROVIDERS } from "./shop-sales.providers.js";
 import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.js";
 
@@ -116,11 +119,18 @@ import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.j
     SweepExpiredStockReservationsHandler,
     { provide: ActiveWarehousesReader, useClass: PrismaActiveWarehousesReader },
     ...RECEIPT_PROVIDERS,
+    ...REVALUATION_PROVIDERS,
     ...TRANSFER_PROVIDERS,
     ...AVAILABILITY_PROVIDERS,
     ...COUNT_PROVIDERS,
     ...SHOP_SALES_PROVIDERS,
   ],
-  exports: [ActiveWarehousesReader, StockOnHandReader, IncomingStockReader],
+  exports: [
+    ActiveWarehousesReader,
+    StockOnHandReader,
+    IncomingStockReader,
+    ReceivedQuantitiesReader,
+    StockRevaluationDesk,
+  ],
 })
 export class FolieShopStockModule {}

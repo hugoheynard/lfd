@@ -4,13 +4,14 @@ import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from 
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs (`documentation/folie-shop/plan-stock.md`,
- * § 4.1–4.5 et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
+ * commandes fournisseur, conteneurs, factures fournisseur
+ * (`documentation/folie-shop/plan-stock.md`, § 4.1–4.7 et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
  * `journal.append`, dans la transaction du geste.
  *
  * Un fournisseur s'y cite par son nom figé à l'écriture, un carton par sa
  * référence chez le fournisseur, une commande par sa référence à nous
- * (`PO-2026-0001`), un conteneur par son numéro.
+ * (`PO-2026-0001`), un conteneur par son numéro, une facture par celui que
+ * le fournisseur lui a donné.
  *
  * 🔴 Aucun prix : le journal se lit avec le droit de l'application, et le
  * coût est sous `folie_shop_stock_value` (§ 2). Un prix posé se dit sans son
@@ -44,6 +45,18 @@ const landedCost = () =>
       subjectLabel: subjectLabel(),
       costId: z.string().min(1),
       kind: z.enum(["freight", "customs_duty", "forwarding", "insurance", "other"]),
+    }),
+  );
+
+/** Un article de commande sur une facture : des pièces, jamais un prix. */
+const invoicedItem = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      orderItemId: z.string().min(1),
+      order: z.string().min(1),
+      sku: z.string().min(1),
+      ...extra,
     }),
   );
 
@@ -158,4 +171,27 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
   "folie_shop_shipment.lost": named(),
   "folie_shop_shipment.cost_added": landedCost(),
   "folie_shop_shipment.cost_withdrawn": landedCost(),
+  /** Un frais connu après la réception : il a revalorisé le stock. */
+  "folie_shop_shipment.late_cost_added": landedCost(),
+  /** Une facture fournisseur commencée ; `issuedOn` : le jour qu'elle porte. */
+  "folie_shop_supplier_invoice.drafted": ofSupplier({
+    issuedOn: day(),
+    currencyCode: z.string().min(1),
+  }),
+  "folie_shop_supplier_invoice.details_changed": fact(
+    payload({ subjectLabel: subjectLabel(), issuedOn: day() }),
+  ),
+  "folie_shop_supplier_invoice.line_set": invoicedItem({ pieces: count() }),
+  "folie_shop_supplier_invoice.line_removed": invoicedItem(),
+  /**
+   * Un écart accepté ; son motif reste sur la facture, sous le droit de la
+   * valeur : il peut citer un montant.
+   */
+  "folie_shop_supplier_invoice.gap_accepted": invoicedItem({
+    gap: z.enum(["unreceived", "price", "uninvoiced"]),
+    pieces: count(),
+  }),
+  /** `pieces` : le total facturé. */
+  "folie_shop_supplier_invoice.validated": ofSupplier({ pieces: count() }),
+  "folie_shop_supplier_invoice.cancelled": named(),
 } as const satisfies JournalFactFamily;

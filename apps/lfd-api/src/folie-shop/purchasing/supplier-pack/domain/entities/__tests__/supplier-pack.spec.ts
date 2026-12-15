@@ -91,7 +91,7 @@ describe("SupplierPack.declare", () => {
 
   it("refuse le carton d'un fournisseur archivé", () => {
     const supplier = declaredSupplier();
-    supplier.archive([]);
+    supplier.archive([], []);
     expect(() => SupplierPack.declare(declaration({ supplier }))).toThrow(SupplierArchivedError);
   });
 });

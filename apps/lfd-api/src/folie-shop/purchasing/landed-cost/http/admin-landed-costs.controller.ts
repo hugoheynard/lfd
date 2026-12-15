@@ -7,6 +7,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AddLandedCostCommand } from "../application/add-landed-cost.js";
+import { AddLateLandedCostCommand } from "../application/add-late-landed-cost.js";
 import { GetLandedCostsQuery } from "../application/get-landed-costs.js";
 import { WithdrawLandedCostCommand } from "../application/withdraw-landed-cost.js";
 import type { LandedCostsView } from "../domain/ports/landed-costs.reader.js";
@@ -44,6 +45,20 @@ export class AdminLandedCostsController {
   ): Promise<{ readonly id: string }> {
     const id = await this.commands.execute<AddLandedCostCommand, string>(
       new AddLandedCostCommand(shipmentId, body, staffUserId, intentKey),
+    );
+    return { id };
+  }
+
+  /** Un frais connu après la réception : il revalorise le stock, et ne se retire plus. */
+  @Post(":shipmentId/late")
+  async addLate(
+    @Param("shipmentId") shipmentId: string,
+    @Body(new ZodBody(addLandedCostSchema)) body: AddLandedCostBody,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<{ readonly id: string }> {
+    const id = await this.commands.execute<AddLateLandedCostCommand, string>(
+      new AddLateLandedCostCommand(shipmentId, body, staffUserId, intentKey),
     );
     return { id };
   }

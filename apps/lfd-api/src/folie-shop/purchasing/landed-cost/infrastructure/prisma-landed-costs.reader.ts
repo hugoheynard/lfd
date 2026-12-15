@@ -25,6 +25,7 @@ export class PrismaLandedCostsReader extends LandedCostsReader {
             invoiceReference: true,
             allocation: true,
             addedAt: true,
+            late: true,
           },
         },
       },

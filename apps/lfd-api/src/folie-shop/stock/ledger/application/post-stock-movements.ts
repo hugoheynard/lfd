@@ -7,6 +7,7 @@ import type { StockLocation } from "../../location/domain/entities/stock-locatio
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockShortageError } from "../domain/errors/ledger-errors.js";
+import { CostVariances } from "../domain/ports/cost-variances.js";
 import { StockItems } from "../domain/ports/stock-items.js";
 import { StockLedger } from "../domain/ports/stock-ledger.js";
 import { StockValues } from "../domain/ports/stock-values.js";
@@ -23,8 +24,8 @@ export class PostStockMovementsCommand {
 
 /**
  * **Écrit au stock** : le registre, les soldes par adresse et par
- * emplacement, la valeur des articles, dans une seule transaction
- * (`plan-stock.md`, § 5.3 et § 9.2).
+ * emplacement, la valeur des articles et les écarts de coût, dans une seule
+ * transaction (`plan-stock.md`, § 5.3, § 9.2 et § 9.3).
  *
  * C'est la porte unique de toute écriture au stock : réception, transfert,
  * inventaire, vente, retour l'appelleront avec leurs lignes, et aucune ne
@@ -50,6 +51,7 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
     private readonly items: StockItems,
     private readonly values: StockValues,
     private readonly ledger: StockLedger,
+    private readonly variances: CostVariances,
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -65,9 +67,10 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
         await this.items.loadMany(posting.itemRefs),
         this.clock.now(),
       );
-      const movements = posting.movements(values, () => this.ids.next());
+      const { movements, variances } = posting.settle(values, () => this.ids.next());
       await this.items.add(created);
-      const shortage = await this.ledger.record(command.source, movements, this.clock.now());
+      const now = this.clock.now();
+      const shortage = await this.ledger.record(command.source, movements, now);
       if (shortage !== null) {
         const location = locations.get(shortage.locationId);
         throw new StockShortageError(
@@ -78,6 +81,9 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
         );
       }
       await this.values.save([...values.values()]);
+      if (variances.length > 0) {
+        await this.variances.add(command.source, variances, now);
+      }
     });
   }
 

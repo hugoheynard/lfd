@@ -18,3 +18,13 @@ export type { StockHolderKind, StockOnHand } from "./stock-on-hand.reader.js";
 /** Par lot de SKU : ce qui arrive, où, et quand — achats et transferts. */
 export { IncomingStockReader } from "./incoming-stock.reader.js";
 export type { IncomingStock, IncomingStockSource } from "./incoming-stock.reader.js";
+/** Par lot d'articles de commande : le reçu, réception par réception (les achats). */
+export { ReceivedQuantitiesReader } from "./received-quantities.reader.js";
+export type { ReceivedQuantity } from "./received-quantities.reader.js";
+
+/**
+ * ## Ce qu'on peut demander au stock d'écrire
+ */
+/** Un frais tardif ou un écart de facture : la valeur suit le coût réel (les achats). */
+export { StockRevaluationDesk } from "./stock-revaluation.desk.js";
+export type { LateApproachCost, ReceivedPriceGap } from "./stock-revaluation.desk.js";

@@ -12,3 +12,6 @@
 /** Par lot de SKU : ce qui arrive, dans quel entrepôt, et quand (le stock). */
 export { IncomingSupplyReader } from "./incoming-supply.reader.js";
 export type { IncomingSupply, IncomingSupplySource } from "./incoming-supply.reader.js";
+/** Par fournisseur et par devise : ce qui est facturé et validé (la comptabilité). */
+export { SupplierLiabilityReader } from "./supplier-liability.reader.js";
+export type { SupplierLiability } from "./supplier-liability.reader.js";

@@ -183,6 +183,56 @@ const SHIPMENT_SCENARIOS: ScenarioSet = {
     },
 };
 
+/** Un conteneur reçu en entier, son dollar au taux du jour ; son identifiant. */
+async function seededReceivedShipment(ctx: E2eContext): Promise<string> {
+  const shipmentId = await seededArrivedShipment(ctx);
+  const opened = await ctx
+    .asSub(STAFF)
+    .post("/folie-shop/admin/stock/receipts")
+    .set(INTENT_KEY, freshIntent())
+    .send({ shipmentId, binId: null })
+    .expect(201);
+  const { id } = jsonBody<{ id: string }>(opened);
+  const path = `/folie-shop/admin/stock/receipts/${id}`;
+  const { lines } = jsonBody<{ lines: readonly { sku: string }[] }>(
+    await ctx.asSub(STAFF).get(path).expect(200),
+  );
+  await ctx
+    .asSub(STAFF)
+    .put(`${path}/counts/${lines[0]?.sku ?? ""}`)
+    .send({ good: 10, damaged: 0 })
+    .expect(204);
+  await ctx
+    .asSub(STAFF)
+    .put(`/folie-shop/admin/stock-value/receipts/${id}/rates/USD`)
+    .send({ perEuro: "1.0832", ratedOn: instantToLocal(new Date()).day, source: "BCE" })
+    .expect(204);
+  await ctx.asSub(STAFF).post(`${path}/validate`).expect(204);
+  return shipmentId;
+}
+
+const INVOICE_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/purchasing/landed-cost/http/admin-landed-costs.controller.ts", "addLate")]:
+    async ({ ctx }) => ({
+      sub: STAFF,
+      path: `/folie-shop/admin/purchasing/shipment-costs/${await seededReceivedShipment(ctx)}/late`,
+      body: { kind: "forwarding", amountCents: 48_200, invoiceReference: null },
+    }),
+  [routeKey(
+    "folie-shop/purchasing/supplier-invoice/http/admin-supplier-invoices.controller.ts",
+    "draft",
+  )]: async ({ ctx }) => ({
+    sub: STAFF,
+    path: "/folie-shop/admin/purchasing/supplier-invoices",
+    body: {
+      supplierId: await seededSupplier(ctx),
+      number: "NB-001",
+      issuedOn: instantToLocal(new Date()).day,
+      currencyCode: "USD",
+    },
+  }),
+};
+
 const RECEIPT_SCENARIOS: ScenarioSet = {
   [routeKey("folie-shop/stock/receipt/http/admin-stock-receipts.controller.ts", "open")]: async ({
     ctx,
@@ -423,7 +473,8 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
  * d'une réception, un transfert en brouillon, une allocation, un rangement, un inventaire, une
  * perte, un lot de ventes, l'inventaire de ses écarts.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
- * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage.
+ * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage, un frais
+ * tardif, une facture fournisseur.
  */
 export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   [routeKey(
@@ -498,6 +549,7 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   },
   ...PURCHASING_SCENARIOS,
   ...SHIPMENT_SCENARIOS,
+  ...INVOICE_SCENARIOS,
   ...RECEIPT_SCENARIOS,
   ...STOCK_MOVE_SCENARIOS,
   ...STOCK_STATEMENT_SCENARIOS,

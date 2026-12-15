@@ -170,3 +170,22 @@ describe("placesOf", () => {
     ).toEqual([S_GEN]);
   });
 });
+
+describe("assertPlacements — une revalorisation", () => {
+  const at = (binId: string) =>
+    ({
+      kind: "revaluation",
+      reason: "revaluation",
+      itemRef: "SKU",
+      quantity: 1,
+      amountMillicents: 1n,
+      place: { locationId: "w", binId },
+    }) as const;
+
+  it("accepte l'entrepôt archivé depuis sa réception, pas l'adresse d'un autre", () => {
+    const { warehouse, locations } = postingWorld();
+    warehouse.archive({ holdsStock: false, activeHosted: [], incomingTransfers: [] });
+    expect(() => assertPlacements([at("w-gen")], locations)).not.toThrow();
+    expect(() => assertPlacements([at("s-gen")], locations)).toThrow(StockBinNotFoundError);
+  });
+});

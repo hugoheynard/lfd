@@ -211,6 +211,7 @@ export function receiptWorld() {
     stock.items,
     stock.values,
     stock.ledger,
+    stock.variances,
     stock.uow,
     stock.ids,
     stock.clock,

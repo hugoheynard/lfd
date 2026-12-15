@@ -6,15 +6,17 @@ import { onSubject } from './referential-support';
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs (`documentation/folie-shop/plan-stock.md`,
- * § 4.1 à 4.5). La phrase nomme le geste et son sujet (un carton par sa référence,
- * une commande par la nôtre) ; le fournisseur, les pièces et les dates passent
+ * commandes fournisseur, conteneurs, factures fournisseur
+ * (`documentation/folie-shop/plan-stock.md`, § 4.1 à 4.7). La phrase nomme le
+ * geste et son sujet (un carton par sa référence, une commande par la nôtre,
+ * une facture par le numéro du fournisseur) ; le fournisseur, les pièces et les dates passent
  * au détail. Ni prix ni frais n'ont leur montant au journal.
  */
 const SUPPLIER: Noun = { the: 'le fournisseur', a: 'un fournisseur' };
 const PACK: Noun = { the: 'le carton fournisseur', a: 'un carton fournisseur' };
 const ORDER: Noun = { the: 'la commande fournisseur', a: 'une commande fournisseur' };
 const SHIPMENT: Noun = { the: 'le conteneur', a: 'un conteneur' };
+const INVOICE: Noun = { the: 'la facture fournisseur', a: 'une facture fournisseur' };
 
 export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_supplier.declared': onSubject('a déclaré', SUPPLIER),
@@ -59,4 +61,15 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_shipment.lost': onSubject('a déclaré perdu', SHIPMENT),
   'folie_shop_shipment.cost_added': onSubject("a ajouté un frais d'approche, pour", SHIPMENT),
   'folie_shop_shipment.cost_withdrawn': onSubject("a retiré un frais d'approche, pour", SHIPMENT),
+  'folie_shop_shipment.late_cost_added': onSubject(
+    "a ajouté un frais d'approche tardif, pour",
+    SHIPMENT,
+  ),
+  'folie_shop_supplier_invoice.drafted': onSubject('a commencé', INVOICE),
+  'folie_shop_supplier_invoice.details_changed': onSubject('a corrigé', INVOICE),
+  'folie_shop_supplier_invoice.line_set': onSubject('a changé une ligne de', INVOICE),
+  'folie_shop_supplier_invoice.line_removed': onSubject('a retiré une ligne de', INVOICE),
+  'folie_shop_supplier_invoice.gap_accepted': onSubject('a accepté un écart sur', INVOICE),
+  'folie_shop_supplier_invoice.validated': onSubject('a validé', INVOICE),
+  'folie_shop_supplier_invoice.cancelled': onSubject('a annulé', INVOICE),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

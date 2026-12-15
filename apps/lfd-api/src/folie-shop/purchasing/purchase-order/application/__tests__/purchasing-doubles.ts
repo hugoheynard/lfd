@@ -13,6 +13,7 @@ import {
 import { SupplierPackRepository } from "../../../supplier-pack/domain/ports/supplier-pack.repository.js";
 import { Supplier, type SupplierSnapshot } from "../../../supplier/domain/entities/supplier.js";
 import { SupplierNameHolders } from "../../../supplier/domain/ports/supplier-name-holders.js";
+import { SupplierOpenInvoices } from "../../../supplier/domain/ports/supplier-open-invoices.js";
 import { SupplierOpenOrders } from "../../../supplier/domain/ports/supplier-open-orders.js";
 import { SupplierRepository } from "../../../supplier/domain/ports/supplier.repository.js";
 import { PurchaseOrder, type PurchaseOrderSnapshot } from "../../domain/entities/purchase-order.js";
@@ -110,6 +111,15 @@ export class CalculatedOpenOrders extends SupplierOpenOrders {
   }
 }
 
+/** Les factures en brouillon de chaque fournisseur, réglées par le test ; aucune par défaut. */
+export class SettableOpenInvoices extends SupplierOpenInvoices {
+  readonly bySupplier = new Map<string, readonly string[]>();
+
+  numbersOf(supplierId: string): Promise<readonly string[]> {
+    return Promise.resolve(this.bySupplier.get(supplierId) ?? []);
+  }
+}
+
 /** Ce que les conteneurs emportent de chaque commande, réglé par le test ; rien par défaut. */
 export class SettableShippedPieces extends ShippedOrderPieces {
   readonly byOrder = new Map<string, ShippedOrder>();
@@ -181,6 +191,7 @@ export function purchasingWorld() {
     packs: new InMemoryPacks(),
     orders,
     openOrders: new CalculatedOpenOrders(orders),
+    openInvoices: new SettableOpenInvoices(),
     shipped: new SettableShippedPieces(),
     numbering: new CountingNumbering(),
     catalogue: new SettableCatalogue(),

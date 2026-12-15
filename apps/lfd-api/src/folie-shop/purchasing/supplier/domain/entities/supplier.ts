@@ -4,6 +4,7 @@ import {
   InvalidSupplierContactError,
   InvalidSupplierNameError,
   SupplierArchivedError,
+  SupplierHasOpenInvoicesError,
   SupplierHasOpenOrdersError,
 } from "../errors/supplier-errors.js";
 import { supplierCountry } from "../value-objects/supplier-country.js";
@@ -90,15 +91,20 @@ export class Supplier {
 
   /**
    * @param openOrderReferences les commandes en brouillon ou passées du fournisseur.
+   * @param openInvoiceNumbers ses factures en brouillon.
    * @returns `false` s'il est déjà archivé.
    * @throws {SupplierHasOpenOrdersError} une commande est encore ouverte.
+   * @throws {SupplierHasOpenInvoicesError} une facture n'est pas validée.
    */
-  archive(openOrderReferences: readonly string[]): boolean {
+  archive(openOrderReferences: readonly string[], openInvoiceNumbers: readonly string[]): boolean {
     if (this.currentStatus === "archived") {
       return false;
     }
     if (openOrderReferences.length > 0) {
       throw new SupplierHasOpenOrdersError(this.name, openOrderReferences);
+    }
+    if (openInvoiceNumbers.length > 0) {
+      throw new SupplierHasOpenInvoicesError(this.name, openInvoiceNumbers);
     }
     this.currentStatus = "archived";
     return true;
@@ -113,7 +119,7 @@ export class Supplier {
     return true;
   }
 
-  /** @throws {SupplierArchivedError} on ne déclare rien, on ne commande rien à un fournisseur archivé. */
+  /** @throws {SupplierArchivedError} on ne déclare, ne commande ni ne facture rien à un fournisseur archivé. */
   assertActive(): void {
     if (this.currentStatus !== "active") {
       throw new SupplierArchivedError(this.name);

@@ -102,7 +102,7 @@ describe("StockPosting — les mouvements valorisés", () => {
   it("une entrée porte sa valeur, une sortie le coût moyen, un déplacement la même valeur sur ses deux jambes", () => {
     const value = StockValue.empty("SKU");
     const values = new Map([["SKU", value]]);
-    const entered = StockPosting.of([receipt("SKU", 3, 1_000n)]).movements(values, ids());
+    const entered = StockPosting.of([receipt("SKU", 3, 1_000n)]).settle(values, ids()).movements;
     expect(entered).toEqual([
       {
         id: "m1",
@@ -118,7 +118,7 @@ describe("StockPosting — les mouvements valorisés", () => {
 
     const moved = StockPosting.of([
       { kind: "move", reason: "bin_move", itemRef: "SKU", quantity: 1, from: W, to: W2 },
-    ]).movements(values, ids());
+    ]).settle(values, ids()).movements;
     expect(moved.map((m) => [m.binId, m.delta, m.valueMillicents])).toEqual([
       ["w-gen", -1, -333n],
       ["w-a1", 1, 333n],
@@ -127,7 +127,7 @@ describe("StockPosting — les mouvements valorisés", () => {
 
     const left = StockPosting.of([
       { kind: "exit", reason: "write_off", itemRef: "SKU", quantity: 3, place: W },
-    ]).movements(values, ids());
+    ]).settle(values, ids()).movements;
     expect(left.map((m) => [m.delta, m.valueMillicents])).toEqual([[-3, -1_000n]]);
     expect(value.toPersistence()).toMatchObject({ quantity: 0, valueMillicents: 0n });
   });
@@ -144,7 +144,7 @@ describe("StockPosting — les mouvements valorisés", () => {
         unit: "piece",
         place: W,
       },
-    ]).movements(new Map([["SKU", value]]), ids());
+    ]).settle(new Map([["SKU", value]]), ids()).movements;
     expect(movement).toMatchObject({ delta: 2, valueMillicents: 500n, reason: "count_adjust" });
   });
 
@@ -157,7 +157,9 @@ describe("StockPosting — les mouvements valorisés", () => {
       quantity: 1,
       place: W,
     };
-    expect(() => StockPosting.of([exit]).movements(values, ids())).toThrow(StockValueShortageError);
+    expect(() => StockPosting.of([exit]).settle(values, ids()).movements).toThrow(
+      StockValueShortageError,
+    );
   });
 });
 
@@ -212,7 +214,7 @@ describe("StockPosting.of — frontières de la validation", () => {
     expect(posting.itemRefs).toEqual([]);
     expect(posting.locationIds).toEqual([]);
     expect(posting.newItems(new Map(), AT)).toEqual([]);
-    expect(posting.movements(new Map(), ids())).toEqual([]);
+    expect(posting.settle(new Map(), ids()).movements).toEqual([]);
   });
 });
 
@@ -368,10 +370,10 @@ describe("StockPosting — les signes et la valeur par motif", () => {
     const value = StockValue.empty("SKU");
     value.receive(4, 400n);
     const values = new Map([["SKU", value]]);
-    const [out] = StockPosting.of([exit(1)]).movements(values, ids());
+    const [out] = StockPosting.of([exit(1)]).settle(values, ids()).movements;
     expect(out?.delta).toBe(-1);
     expect(out?.valueMillicents).toBe(-100n);
-    const [entered] = StockPosting.of([receipt("SKU", 1, 5n)]).movements(values, ids());
+    const [entered] = StockPosting.of([receipt("SKU", 1, 5n)]).settle(values, ids()).movements;
     expect(entered?.delta).toBe(1);
     expect(entered?.valueMillicents).toBe(5n);
   });
@@ -381,7 +383,7 @@ describe("StockPosting — les signes et la valeur par motif", () => {
     value.receive(3, 1_000n);
     const legs = StockPosting.of([
       { kind: "move", reason: "bin_move", itemRef: "SKU", quantity: 2, from: W, to: W2 },
-    ]).movements(new Map([["SKU", value]]), ids());
+    ]).settle(new Map([["SKU", value]]), ids()).movements;
     expect(legs.map((leg) => leg.delta)).toEqual([-2, 2]);
     expect(legs.reduce((sum, leg) => sum + leg.valueMillicents, 0n)).toBe(0n);
     expect(legs[1]?.valueMillicents).toBe(667n);
@@ -393,7 +395,7 @@ describe("StockPosting — les signes et la valeur par motif", () => {
     value.receive(3, 1_000n);
     const legs = StockPosting.of([
       { kind: "move", reason: "bin_move", itemRef: "SKU", quantity: 3, from: W, to: W2 },
-    ]).movements(new Map([["SKU", value]]), ids());
+    ]).settle(new Map([["SKU", value]]), ids()).movements;
     expect(legs.map((leg) => leg.valueMillicents)).toEqual([-1_000n, 1_000n]);
   });
 
@@ -408,9 +410,9 @@ describe("StockPosting — les signes et la valeur par motif", () => {
       from: W,
       to: W2,
     };
-    expect(() => StockPosting.of([move]).movements(new Map([["SKU", value]]), ids())).toThrow(
-      StockValueShortageError,
-    );
+    expect(
+      () => StockPosting.of([move]).settle(new Map([["SKU", value]]), ids()).movements,
+    ).toThrow(StockValueShortageError);
     expect(value.toPersistence()).toMatchObject({ quantity: 1, valueMillicents: 100n });
   });
 
@@ -419,16 +421,16 @@ describe("StockPosting — les signes et la valeur par motif", () => {
     value.receive(2, 10n);
     const legs = StockPosting.of([
       { kind: "move", reason: "bin_move", itemRef: "SKU", quantity: 1, from: W, to: W2 },
-    ]).movements(new Map([["SKU", value]]), ids());
+    ]).settle(new Map([["SKU", value]]), ids()).movements;
     expect(legs.map((leg) => leg.id)).toEqual(["m1", "m2"]);
     expect(legs.map((leg) => leg.lotRef)).toEqual(["NONE", "NONE"]);
   });
 
   it("garde le lot demandé sur le mouvement", () => {
-    const [entered] = StockPosting.of([{ ...receipt("SKU", 1, 0n), lotRef: "L7" }]).movements(
+    const [entered] = StockPosting.of([{ ...receipt("SKU", 1, 0n), lotRef: "L7" }]).settle(
       new Map([["SKU", StockValue.empty("SKU")]]),
       ids(),
-    );
+    ).movements;
     expect(entered?.lotRef).toBe("L7");
   });
 
@@ -442,25 +444,25 @@ describe("StockPosting — les signes et la valeur par motif", () => {
         unit: "piece",
         place: W,
       },
-    ]).movements(new Map([["SKU", StockValue.empty("SKU")]]), ids());
+    ]).settle(new Map([["SKU", StockValue.empty("SKU")]]), ids()).movements;
     expect(entered).toMatchObject({ delta: 2, valueMillicents: 0n, reason: "count_adjust" });
   });
 
   it("deux sorties d'une même écriture se valorisent l'une après l'autre, et vident exactement", () => {
     const value = StockValue.empty("SKU");
     value.receive(3, 1_000n);
-    const legs = StockPosting.of([exit(1, W), exit(2, W2)]).movements(
+    const legs = StockPosting.of([exit(1, W), exit(2, W2)]).settle(
       new Map([["SKU", value]]),
       ids(),
-    );
+    ).movements;
     expect(legs.reduce((sum, leg) => sum + leg.valueMillicents, 0n)).toBe(-1_000n);
     expect(value.toPersistence()).toMatchObject({ quantity: 0, valueMillicents: 0n });
   });
 
   it("refuse une ligne dont l'article n'a pas de valeur chargée", () => {
-    expect(() => StockPosting.of([receipt("SKU", 1, 0n)]).movements(new Map(), ids())).toThrow(
-      UnknownStockItemError,
-    );
+    expect(
+      () => StockPosting.of([receipt("SKU", 1, 0n)]).settle(new Map(), ids()).movements,
+    ).toThrow(UnknownStockItemError);
   });
 });
 
@@ -476,8 +478,50 @@ describe("StockPosting — une sortie rangée avant l'entrée du même article",
       { kind: "exit", reason: "write_off", itemRef: "SKU", quantity: 1, place: W2 },
     ]);
     const values = new Map([["SKU", StockValue.empty("SKU")]]);
-    const movements = posting.movements(values, ids());
+    const movements = posting.settle(values, ids()).movements;
     expect(movements.map((movement) => movement.binId)).toEqual(["w-a1", "w-gen"]);
     expect(movements.map((movement) => movement.valueMillicents)).toEqual([-1_000n, 2_000n]);
+  });
+});
+
+describe("StockPosting — une revalorisation", () => {
+  const revaluation = (amountMillicents: bigint, quantity: number): StockPostingLine => ({
+    kind: "revaluation",
+    reason: "revaluation",
+    itemRef: "SKU",
+    place: W,
+    quantity,
+    amountMillicents,
+  });
+  const holding = (quantity: number, value: bigint) => {
+    const held = StockValue.empty("SKU");
+    held.receive(quantity, value);
+    return new Map([["SKU", held]]);
+  };
+
+  it("écrit un mouvement sans pièce, et l'écart à côté ; les deux redonnent le montant", () => {
+    const values = holding(4, 4_000n);
+    const { movements, variances } = StockPosting.of([revaluation(1_001n, 10)]).settle(
+      values,
+      ids(),
+    );
+    expect(movements).toMatchObject([{ delta: 0, valueMillicents: 400n, reason: "revaluation" }]);
+    expect(variances).toMatchObject([{ itemRef: "SKU", amountMillicents: 601n }]);
+    expect(values.get("SKU")?.valueMillicents).toBe(4_400n);
+  });
+
+  it("n'écrit aucun mouvement de valeur nulle", () => {
+    const { movements, variances } = StockPosting.of([revaluation(-900n, 3)]).settle(
+      new Map([["SKU", StockValue.empty("SKU")]]),
+      ids(),
+    );
+    expect(movements).toEqual([]);
+    expect(variances).toMatchObject([{ amountMillicents: -900n }]);
+  });
+
+  it("ne crée pas d'article : elle revalorise ce qui est déjà entré", () => {
+    expect(() => StockPosting.of([revaluation(1n, 1)]).newItems(new Map(), new Date(0))).toThrow(
+      UnknownStockItemError,
+    );
   });
 });

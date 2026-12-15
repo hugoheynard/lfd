@@ -140,6 +140,19 @@ export class StockValue {
     return { applied, overflow: amount - applied };
   }
 
+  /**
+   * La part d'un coût tardif qui revient au stock (§ 4.5) : des `entered`
+   * pièces qu'une réception a fait entrer, celles qui peuvent encore y être
+   * sont au plus ce que la société possède. Le reste est un écart de coût.
+   * `applied + overflow` redonne toujours `amount`.
+   */
+  revalueEntered(amount: bigint, entered: number): Revaluation {
+    const held = Math.min(entered, this.currentQuantity);
+    const magnitude = share(amount < 0n ? -amount : amount, held, entered);
+    const { applied } = this.revalue(amount < 0n ? -magnitude : magnitude);
+    return { applied, overflow: amount - applied };
+  }
+
   toPersistence(): StockValueSnapshot {
     return {
       itemRef: this.itemRef,

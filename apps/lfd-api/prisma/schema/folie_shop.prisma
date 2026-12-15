@@ -669,6 +669,30 @@ model FolieShopStockValue {
   @@schema("folie_shop")
 }
 
+/// Un **écart de coût** (§ 4.5, § 9.3) : la part d'un coût connu après la
+/// réception que le stock n'a pas pu prendre. Hors du registre, parce qu'il
+/// n'entre pas dans la valeur du stock. En ajout seul (un déclencheur le tient).
+model FolieShopStockCostVariance {
+  id               String   @id
+  /// `null` : le conteneur n'a fait entrer que du hors commande, aucun article ne portait le coût.
+  itemRef          String?  @map("item_ref")
+  /// Signé, jamais nul.
+  amountMillicents BigInt   @map("amount_millicents")
+  sourceType       String   @map("source_type")
+  sourceId         String   @map("source_id")
+  /// L'instant du `Clock` du geste.
+  occurredAt       DateTime @map("occurred_at") @db.Timestamptz(3)
+  actorType        String   @map("actor_type")
+  /// `null` pour un acteur `system`.
+  actorId          String?  @map("actor_id")
+
+  @@index([itemRef])
+  @@index([sourceType, sourceId])
+  @@index([occurredAt])
+  @@map("stock_cost_variance")
+  @@schema("folie_shop")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Les réservations du stock (lot S2 de documentation/folie-shop/plan-stock.md,
 // § 5.4). Propriétaire : le sous-contexte `src/folie-shop/stock/`.
@@ -758,6 +782,7 @@ model FolieShopSupplier {
   orders                FolieShopPurchaseOrder[]
   packingLists          FolieShopPackingList[]
   packingListLayout     FolieShopPackingListLayout?
+  invoices              FolieShopSupplierInvoice[]
 
   @@map("supplier")
   @@schema("folie_shop")
@@ -871,6 +896,7 @@ model FolieShopPurchaseOrderItem {
   shipmentLines FolieShopShipmentLine[]
   receiptLines  FolieShopShipmentReceiptLine[]
   cartonLines   FolieShopPackingCartonLine[]
+  invoiceLines  FolieShopSupplierInvoiceLine[]
 
   @@unique([lineId, itemRef])
   @@index([itemRef])
@@ -988,6 +1014,8 @@ model FolieShopLandedCost {
   addedAt          DateTime                      @map("added_at") @db.Timestamptz(3)
   /// L'instant du retrait ; `null` : le frais compte.
   withdrawnAt      DateTime?                     @map("withdrawn_at") @db.Timestamptz(3)
+  /// Connu après la réception : il a revalorisé le stock, et ne se retire plus.
+  late             Boolean                       @default(false)
 
   @@index([shipmentId])
   @@map("landed_cost")
@@ -1077,6 +1105,100 @@ model FolieShopShipmentReceiptLine {
   @@id([shipmentId, orderItemId])
   @@index([orderItemId])
   @@map("shipment_receipt_line")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les factures fournisseur et leur rapprochement (lot S7 de
+// documentation/folie-shop/plan-stock.md, § 4.7).
+// Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'une facture fournisseur (§ 4.7) : une valeur écrite, elle garde son nom.
+enum FolieShopSupplierInvoiceStatus {
+  draft
+  validated
+  cancelled
+
+  @@map("supplier_invoice_status")
+  @@schema("folie_shop")
+}
+
+/// Un écart du rapprochement : facturé sans être reçu, un prix différent de la
+/// commande, reçu sans être facturé.
+enum FolieShopSupplierInvoiceGapKind {
+  unreceived
+  price
+  uninvoiced
+
+  @@map("supplier_invoice_gap_kind")
+  @@schema("folie_shop")
+}
+
+/// Une **facture fournisseur** (§ 4.7), dans la devise des commandes qu'elle
+/// vise. Le numéro est unique par fournisseur parmi les factures non annulées
+/// (`supplier_invoice_number`, unicité partielle posée par la migration).
+/// Validée ou annulée, elle ne change plus (un déclencheur le tient).
+model FolieShopSupplierInvoice {
+  id           String                         @id
+  supplierId   String                         @map("supplier_id")
+  supplier     FolieShopSupplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// Le numéro que porte la facture du fournisseur.
+  number       String
+  issuedOn     DateTime                       @map("issued_on") @db.Date
+  currencyCode String                         @map("currency_code")
+  status       FolieShopSupplierInvoiceStatus @default(draft)
+  draftedAt    DateTime                       @map("drafted_at") @db.Timestamptz(3)
+  validatedAt  DateTime?                      @map("validated_at") @db.Timestamptz(3)
+  cancelledAt  DateTime?                      @map("cancelled_at") @db.Timestamptz(3)
+  lines        FolieShopSupplierInvoiceLine[]
+
+  @@index([supplierId, status])
+  @@index([status, issuedOn])
+  @@map("supplier_invoice")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de facture : des pièces d'un article de commande, à un prix par
+/// pièce en unité mineure de la devise. Les trois quantités figent le
+/// rapprochement à la validation ; `null` avant.
+model FolieShopSupplierInvoiceLine {
+  invoiceId            String                     @map("invoice_id")
+  supplierInvoice      FolieShopSupplierInvoice   @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  orderItemId          String                     @map("order_item_id")
+  orderItem            FolieShopPurchaseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  /// L'ordre d'ajout, à partir de 1.
+  position             Int
+  pieces               Int
+  unitPriceMinor       Int                        @map("unit_price_minor")
+  orderedPieces        Int?                       @map("ordered_pieces")
+  receivedPieces       Int?                       @map("received_pieces")
+  /// Les pièces que d'autres factures validées couvraient déjà.
+  invoicedBeforePieces Int?                       @map("invoiced_before_pieces")
+
+  acceptedGaps FolieShopSupplierInvoiceGap[]
+
+  @@id([invoiceId, orderItemId])
+  @@index([orderItemId])
+  @@map("supplier_invoice_line")
+  @@schema("folie_shop")
+}
+
+/// Un **écart accepté**, avec son motif et la mesure acceptée : si l'écart
+/// change ensuite, l'acceptation ne vaut plus et la validation la redemande.
+model FolieShopSupplierInvoiceGap {
+  invoiceId    String                          @map("invoice_id")
+  orderItemId  String                          @map("order_item_id")
+  line         FolieShopSupplierInvoiceLine    @relation(fields: [invoiceId, orderItemId], references: [invoiceId, orderItemId], onDelete: Restrict)
+  kind         FolieShopSupplierInvoiceGapKind
+  pieces       Int
+  /// Prix facturé moins prix commandé, par pièce ; seulement pour un écart de prix.
+  unitGapMinor Int?                            @map("unit_gap_minor")
+  reason       String
+  acceptedAt   DateTime                        @map("accepted_at") @db.Timestamptz(3)
+
+  @@id([invoiceId, orderItemId, kind])
+  @@map("supplier_invoice_gap")
   @@schema("folie_shop")
 }
 

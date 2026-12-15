@@ -14,6 +14,7 @@ import type { StockMovement, StockPostingSource } from "../domain/stock-posting-
  * le physique reste positif, sur l'emplacement, tant qu'il reste au moins le
  * réservé. Zéro ligne touchée : la sortie est refusée, et rien ne se lit
  * avant d'écrire. Les `CHECK` de la base tiennent la même règle en dernier.
+ * Une revalorisation ne bouge aucune pièce : elle n'a pas de solde à écrire.
  */
 @Injectable()
 export class PrismaStockLedger extends StockLedger {
@@ -37,7 +38,7 @@ export class PrismaStockLedger extends StockLedger {
         actorId: actor.id,
       })),
     });
-    for (const movement of movements) {
+    for (const movement of movements.filter(({ delta }) => delta !== 0)) {
       const shortage = movement.delta > 0 ? await this.enter(movement) : await this.leave(movement);
       if (shortage !== null) {
         return shortage;

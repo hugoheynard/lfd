@@ -468,6 +468,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieShopStockReservation: "folie_shop",
   FolieShopStockDocumentCounter: "folie_shop",
   FolieShopStockApprovalThreshold: "folie_shop",
+  FolieShopStockCostVariance: "folie_shop",
   FolieShopStockCount: "folie_shop",
   FolieShopStockCountLine: "folie_shop",
   FolieShopStockCountParticipant: "folie_shop",
@@ -500,6 +501,9 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieShopShipmentLine: "folie_shop",
   FolieShopShipmentReceiptLine: "folie_shop",
   FolieShopSupplier: "folie_shop",
+  FolieShopSupplierInvoice: "folie_shop",
+  FolieShopSupplierInvoiceGap: "folie_shop",
+  FolieShopSupplierInvoiceLine: "folie_shop",
   FolieShopSupplierPack: "folie_shop",
   FolieShopSupplierPackLine: "folie_shop",
 };

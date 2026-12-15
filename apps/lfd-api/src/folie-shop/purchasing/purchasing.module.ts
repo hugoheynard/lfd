@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
 import { FolieShopStockModule } from "../stock/stock.module.js";
 import { IncomingSupplyReader } from "./channels/incoming-supply.reader.js";
+import { SupplierLiabilityReader } from "./channels/supplier-liability.reader.js";
 import { AddPackLineHandler } from "./purchase-order/application/add-pack-line.js";
 import { AddPieceLineHandler } from "./purchase-order/application/add-piece-line.js";
 import { CancelPurchaseOrderHandler } from "./purchase-order/application/cancel-purchase-order.js";
@@ -31,6 +32,10 @@ import { PrismaPurchaseOrderRepository } from "./purchase-order/infrastructure/p
 import { PrismaShippedOrderPieces } from "./purchase-order/infrastructure/prisma-shipped-order-pieces.js";
 import { RECEIVING_IMPLEMENTATIONS, RECEIVING_PROVIDERS } from "./receiving.providers.js";
 import { SHIPMENT_CONTROLLERS, SHIPMENT_PROVIDERS } from "./shipment.providers.js";
+import {
+  SUPPLIER_INVOICE_CONTROLLERS,
+  SUPPLIER_INVOICE_PROVIDERS,
+} from "./supplier-invoice.providers.js";
 import { ArchiveSupplierPackHandler } from "./supplier-pack/application/archive-supplier-pack.js";
 import { DeclareSupplierPackHandler } from "./supplier-pack/application/declare-supplier-pack.js";
 import { GetSupplierPackHandler } from "./supplier-pack/application/get-supplier-pack.js";
@@ -47,25 +52,30 @@ import { GetSupplierHandler } from "./supplier/application/get-supplier.js";
 import { ListSuppliersHandler } from "./supplier/application/list-suppliers.js";
 import { RestoreSupplierHandler } from "./supplier/application/restore-supplier.js";
 import { SupplierNameHolders } from "./supplier/domain/ports/supplier-name-holders.js";
+import { SupplierOpenInvoices } from "./supplier/domain/ports/supplier-open-invoices.js";
 import { SupplierOpenOrders } from "./supplier/domain/ports/supplier-open-orders.js";
 import { SupplierReader } from "./supplier/domain/ports/supplier.reader.js";
 import { SupplierRepository } from "./supplier/domain/ports/supplier.repository.js";
 import { AdminSuppliersController } from "./supplier/http/admin-suppliers.controller.js";
 import { PrismaSupplierNameHolders } from "./supplier/infrastructure/prisma-supplier-name-holders.js";
+import { PrismaSupplierOpenInvoices } from "./supplier/infrastructure/prisma-supplier-open-invoices.js";
 import { PrismaSupplierOpenOrders } from "./supplier/infrastructure/prisma-supplier-open-orders.js";
 import { PrismaSupplierReader } from "./supplier/infrastructure/prisma-supplier.reader.js";
 import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-supplier.repository.js";
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs (`documentation/folie-shop/plan-stock.md`, § 4).
+ * commandes fournisseur, conteneurs, factures fournisseur
+ * (`documentation/folie-shop/plan-stock.md`, § 4).
  *
  * Il lit le catalogue (un SKU est-il commandable ?) et le stock (la
  * destination est-elle un entrepôt en service ?) par les lectures que leurs
  * modules exportent, jamais leurs tables. Il publie
- * l'à venir (`IncomingSupplyReader`), et implémente ce que le stock leur
- * demande pour une réception (`receiving/`). Les factures et les retours au
- * fournisseur viendront avec leurs lots.
+ * l'à venir (`IncomingSupplyReader`) et ce qui est dû
+ * (`SupplierLiabilityReader`), et implémente ce que le stock leur demande pour
+ * une réception (`receiving/`). Un coût connu après elle passe par le comptoir
+ * que le stock publie (`StockRevaluationDesk`). Les retours au fournisseur
+ * viendront avec leur lot.
  */
 @Module({
   imports: [FolieShopCatalogueModule, FolieShopStockModule],
@@ -75,12 +85,14 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     AdminPurchaseOrdersController,
     AdminPurchaseOrderPricesController,
     ...SHIPMENT_CONTROLLERS,
+    ...SUPPLIER_INVOICE_CONTROLLERS,
   ],
   providers: [
     { provide: SupplierRepository, useClass: PrismaSupplierRepository },
     { provide: SupplierReader, useClass: PrismaSupplierReader },
     { provide: SupplierNameHolders, useClass: PrismaSupplierNameHolders },
     { provide: SupplierOpenOrders, useClass: PrismaSupplierOpenOrders },
+    { provide: SupplierOpenInvoices, useClass: PrismaSupplierOpenInvoices },
     DeclareSupplierHandler,
     ChangeSupplierDetailsHandler,
     ArchiveSupplierHandler,
@@ -114,7 +126,8 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     GetPurchaseOrderPricingHandler,
     ...SHIPMENT_PROVIDERS,
     ...RECEIVING_PROVIDERS,
+    ...SUPPLIER_INVOICE_PROVIDERS,
   ],
-  exports: [IncomingSupplyReader, ...RECEIVING_IMPLEMENTATIONS],
+  exports: [IncomingSupplyReader, SupplierLiabilityReader, ...RECEIVING_IMPLEMENTATIONS],
 })
 export class FolieShopPurchasingModule {}

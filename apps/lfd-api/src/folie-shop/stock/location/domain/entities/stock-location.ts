@@ -240,6 +240,18 @@ export class StockLocation {
     }
   }
 
+  /**
+   * Refuse une adresse qui n'est pas la sienne, en service ou non : de quoi
+   * citer un lieu sans y poser de pièce (une revalorisation).
+   *
+   * @throws {StockBinNotFoundError}
+   */
+  assertOwns(binId: string): void {
+    if (!this.currentBins.some((bin) => bin.id === binId)) {
+      throw new StockBinNotFoundError(this.name, binId);
+    }
+  }
+
   toPersistence(): StockLocationSnapshot {
     return {
       id: this.id,

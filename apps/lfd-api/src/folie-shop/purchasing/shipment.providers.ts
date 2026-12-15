@@ -10,6 +10,7 @@ import {
   PrismaIncomingSupplyReader,
 } from "./incoming/infrastructure/prisma-incoming-supply.js";
 import { AddLandedCostHandler } from "./landed-cost/application/add-landed-cost.js";
+import { AddLateLandedCostHandler } from "./landed-cost/application/add-late-landed-cost.js";
 import { GetLandedCostsHandler } from "./landed-cost/application/get-landed-costs.js";
 import { WithdrawLandedCostHandler } from "./landed-cost/application/withdraw-landed-cost.js";
 import { LandedCostsReader } from "./landed-cost/domain/ports/landed-costs.reader.js";
@@ -94,6 +95,7 @@ export const SHIPMENT_PROVIDERS: readonly Provider[] = [
   { provide: LandedCostsRepository, useClass: PrismaLandedCostsRepository },
   { provide: LandedCostsReader, useClass: PrismaLandedCostsReader },
   AddLandedCostHandler,
+  AddLateLandedCostHandler,
   WithdrawLandedCostHandler,
   GetLandedCostsHandler,
   { provide: PackingListRepository, useClass: PrismaPackingListRepository },

@@ -1,8 +1,8 @@
 import type { HeldPurchase, PurchasePrice } from "../../../channels/purchasing/index.js";
-import { ExchangeRateMissingError, PurchasePriceMissingError } from "../errors/receipt-errors.js";
+import { PurchasePriceMissingError } from "../errors/receipt-errors.js";
 import type { Counted } from "../services/receipt-imputation.js";
 import { valueReceipt } from "../services/receipt-valuation.js";
-import { EURO, RATE_SCALE, type ExchangeRateSnapshot } from "../value-objects/exchange-rate.js";
+import { perEuroMicrosOf, type ExchangeRateSnapshot } from "../value-objects/exchange-rate.js";
 import type { CountedLine, ReceiptLine } from "./receipt-state.js";
 
 /** Une ligne reçue et ce qu'elle a valu : figée à la validation. */
@@ -37,7 +37,7 @@ export function valuedLines(
       pieces: line.good + line.damaged,
       unitPriceMinor: price.unitPriceMinor,
       currencyExponent: price.currencyExponent,
-      perEuroMicros: perEuro(price.currencyCode, rates),
+      perEuroMicros: perEuroMicrosOf(price.currencyCode, rates),
     })),
     purchase.costs,
   );
@@ -63,15 +63,4 @@ function priceOf(line: ReceiptLine, purchase: HeldPurchase): PurchasePrice {
     throw new PurchasePriceMissingError(line.orderItemId);
   }
   return price;
-}
-
-function perEuro(currencyCode: string, rates: readonly ExchangeRateSnapshot[]): bigint {
-  if (currencyCode === EURO) {
-    return RATE_SCALE;
-  }
-  const rate = rates.find((candidate) => candidate.currencyCode === currencyCode);
-  if (rate === undefined) {
-    throw new ExchangeRateMissingError([currencyCode]);
-  }
-  return rate.perEuroMicros;
 }
