@@ -185,6 +185,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Valider sa propre proposition de rattrapage, pour une équipe d'une seule personne. Demande aussi Validation des rattrapages ; la trace dit que la proposition a été validée par son auteur.",
   },
+  b2b_accounting_adjustments_gesture: {
+    read: "N'ouvre rien.",
+    write:
+      "Faire un geste commercial dans « Revoir le bon remis » : offrir des articles remis, ou les réduire d'un pourcentage ou à un prix, jamais sous la limite de prix. Demande aussi Rattrapages ; la revue suit la validation à quatre yeux.",
+  },
   b2b_deferred_payment_block: {
     read: "N'ouvre rien : la liste des blocages se lit avec Comptabilité.",
     write:

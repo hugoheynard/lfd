@@ -6,6 +6,7 @@ import {
   type PreviewDeliveredReviewPayload,
   type ProposeDeliveredReviewPayload,
 } from "@lfd/contracts";
+import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -13,7 +14,7 @@ import {
   AdminSurface,
   RequirePermission,
 } from "../../../../platform/auth/admin-surface.decorator.js";
-import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
+import { StaffPermissions, StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -62,7 +63,9 @@ export class AdminDeliveredReviewController {
    * est aussitôt validée par son auteur. Une fois par intention
    * (`Idempotency-Key`). 409 qui nomme l'empêchement (le refus de l'aperçu,
    * un bon au prix d'origine verrouillé, un bon ou un prix qui ont changé,
-   * une proposition qui attend déjà, un brouillon modifié entre-temps).
+   * une proposition qui attend déjà, un brouillon modifié entre-temps). 403 :
+   * une revue qui porte un geste commercial, sans
+   * `b2b_accounting_adjustments_gesture:write`.
    */
   @Post("orders/:orderId/delivered-review/proposal")
   @HttpCode(HttpStatus.CREATED)
@@ -72,6 +75,7 @@ export class AdminDeliveredReviewController {
     @IntentKey() intentKey: string,
     @Body(new ZodBody(proposeDeliveredReviewPayloadSchema))
     payload: ProposeDeliveredReviewPayload,
+    @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<AdjustmentProposalOutcomeView> {
     const { reasonCode, reason, seen, draft, takenOverDrafts, ...review } = payload;
     return this.commands.execute<ProposeDeliveredReviewCommand, ProposalOutcome>(
@@ -85,6 +89,7 @@ export class AdminDeliveredReviewController {
         seen,
         draft ?? null,
         takenOverDrafts,
+        hasStaffPermission(permissions, "b2b_accounting_adjustments_gesture:write"),
       ),
     );
   }

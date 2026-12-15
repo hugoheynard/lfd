@@ -6,9 +6,17 @@ import type { DeliveryNote, DeliveryNoteSource } from "../entities/delivery-note
 import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-errors.js";
 import { SubstitutionRefusedError } from "../errors/substitution-errors.js";
 import { deliveredQuantitiesOf } from "./delivered-correction-outcome.js";
+import {
+  ensureGesturesFit,
+  gesturedQuantitiesOf,
+  gesturesOf,
+  type ReviewGesture,
+  type SaidGesture,
+} from "./delivered-review-gestures.js";
 import { reviewPricingOf, takenBackOf } from "./delivered-review-replacements.js";
 import type { SubstitutedLine } from "./substitution-lines.js";
 
+export { gesturesOf } from "./delivered-review-gestures.js";
 export {
   ceiledOf,
   ceilingBaselineOf,
@@ -65,6 +73,8 @@ export interface DeliveredReviewRequest {
   readonly corrections: readonly ReviewCorrection[];
   readonly replacements: readonly ReviewReplacement[];
   readonly extras: readonly ReviewExtra[];
+  /** Les gestes commerciaux, jugés (`reviewGesturesOf`) ; absent : aucun (`gesturesOf`). */
+  readonly gestures?: readonly ReviewGesture[] | undefined;
   readonly replacementPricing: DeliveredReviewPricing | null;
 }
 
@@ -77,8 +87,13 @@ export interface SaidReplacement extends Omit<ReviewReplacement, "replaced"> {
 }
 
 /** La revue telle que l'équipe la dit, avant que les manquants soient déduits. */
-export interface DeliveredReviewSaid extends Omit<DeliveredReviewRequest, "replacements"> {
+export interface DeliveredReviewSaid extends Omit<
+  DeliveredReviewRequest,
+  "replacements" | "gestures"
+> {
   readonly replacements: readonly SaidReplacement[];
+  /** Absent : aucun geste. */
+  readonly gestures?: readonly SaidGesture[] | undefined;
 }
 
 /**
@@ -91,13 +106,17 @@ export interface DeliveredReviewSaid extends Omit<DeliveredReviewRequest, "repla
  */
 export function ensureReviewInputHolds(
   reference: string,
-  request: DeliveredReviewSaid,
+  // Dite ou résolue : seuls les nombres d'écarts des gestes comptent ici.
+  request: Omit<DeliveredReviewSaid, "gestures"> & {
+    readonly gestures?: readonly unknown[] | undefined;
+  },
 ): SubstitutionPricing | null {
   const { corrections, replacements, extras } = request;
+  const gestures = request.gestures ?? [];
   const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) => {
     throw new DeliveredReviewInputInvalidError(reference, problem);
   };
-  if (corrections.length + replacements.length + extras.length === 0) {
+  if (corrections.length + replacements.length + extras.length + gestures.length === 0) {
     refuse({ kind: "nothing_to_review" });
   }
   const pricing = reviewPricingOf(reference, request);
@@ -159,9 +178,14 @@ export interface ReviewDeparting {
 export function reviewDepartingOf(
   order: DeliveryNoteSource,
   note: DeliveryNote,
-  request: Pick<DeliveredReviewRequest, "corrections" | "replacements">,
+  request: Pick<DeliveredReviewRequest, "corrections" | "replacements" | "gestures">,
 ): ReviewDeparting {
-  if (request.corrections.length === 0 && request.replacements.length === 0) {
+  const gestures = gesturesOf(request);
+  if (
+    request.corrections.length === 0 &&
+    request.replacements.length === 0 &&
+    gestures.length === 0
+  ) {
     return { corrected: null, departing: null, lines: [] };
   }
   const noteLines = note.toState().lines;
@@ -192,15 +216,21 @@ export function reviewDepartingOf(
     ),
   }));
   const lines = takenBackOf(judged).map(({ line }) => line);
-  if (request.corrections.length === 0 && lines.length === 0) {
+  if (request.corrections.length === 0 && lines.length === 0 && gestures.length === 0) {
     return { corrected: null, departing: null, lines: [] };
   }
   const asked = new Map(lines.map((line) => [line.replaced.sku, line.replaced.quantity]));
+  const remaining = new Map(
+    correctedAll.map(({ sku, quantity }) => [sku, quantity - (asked.get(sku) ?? 0)]),
+  );
+  // Les articles d'un geste quittent le bon : le complément « geste » les porte.
+  ensureGesturesFit(order.orderNumber, new Set(onNote.keys()), remaining, gestures);
+  const gestured = gesturedQuantitiesOf(gestures);
   return {
     corrected: request.corrections.length === 0 ? null : correctedAll,
-    departing: correctedAll.map(({ sku, quantity }) => ({
+    departing: correctedAll.map(({ sku }) => ({
       sku,
-      quantity: quantity - (asked.get(sku) ?? 0),
+      quantity: (remaining.get(sku) ?? 0) - (gestured.get(sku) ?? 0),
     })),
     lines,
   };

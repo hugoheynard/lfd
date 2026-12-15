@@ -2,6 +2,7 @@ import {
   commitmentDecisionSchema,
   floorDecisionSchema,
   orderLineAllergensSchema,
+  orderLineGestureSchema,
   priceStepsSchema,
   rejectedRulesSchema,
   type OrderLineAllergens,
@@ -37,6 +38,7 @@ export interface OrderLineRow {
   readonly allergens: Prisma.JsonValue | null;
   readonly pricingCommitment: Prisma.JsonValue | null;
   readonly pricingRejected: Prisma.JsonValue | null;
+  readonly pricingGesture: Prisma.JsonValue | null;
   readonly pickupDiscountEligible: boolean;
 }
 
@@ -99,6 +101,9 @@ export function parseTrace(line: OrderLineRow): OrderLinePricingTrace | null {
     // affirmerait « le moteur n'a écarté personne », ce qui est exactement la
     // phrase qu'on ne doit pas fabriquer (R25).
     rejected: rejectedRulesSchema.safeParse(line.pricingRejected).data ?? null,
+    // Le geste se relit tel qu'il a été figé : sans lui, la ligne ne s'accorderait
+    // plus avec sa trace. Illisible, il rend `null`, comme le reste du commentaire.
+    gesture: orderLineGestureSchema.safeParse(line.pricingGesture).data ?? null,
   };
 }
 

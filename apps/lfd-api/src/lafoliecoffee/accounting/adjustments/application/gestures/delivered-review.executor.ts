@@ -132,6 +132,7 @@ export class DeliveredReviewExecutor extends AdjustmentGestureExecutor<
       corrections: payload.corrections,
       replacements: payload.replacements,
       extras: payload.extras,
+      ...(payload.gestures === undefined ? {} : { gestures: payload.gestures }),
       replacementPricing: payload.replacementPricing,
       seen,
     };
@@ -165,6 +166,18 @@ export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewSaid {
       },
     })),
     extras: payload.extras.map(({ sku, quantity, saleUnit }) => ({ sku, quantity, saleUnit })),
+    ...(payload.gestures === undefined
+      ? {}
+      : {
+          gestures: payload.gestures.map((line) => ({
+            sku: line.sku,
+            quantity: line.quantity,
+            mode: line.mode,
+            value: line.value,
+            reasonCode: line.reasonCode,
+            reasonNote: line.reasonNote,
+          })),
+        }),
     replacementPricing: payload.replacementPricing,
   };
 }
@@ -175,6 +188,7 @@ export function seenDocumentOf(seen: DeliveredReviewSeen): DeliveredReviewSeenDo
     correction: seen.correction === null ? null : { ...seen.correction },
     supplement: supplementSeenDocumentOf(seen.supplement),
     extrasSupplement: supplementSeenDocumentOf(seen.extrasSupplement),
+    gestureSupplement: supplementSeenDocumentOf(seen.gestureSupplement),
     ceilingCents: seen.ceilingCents,
     replacementPricing: seen.replacementPricing,
   };

@@ -6,6 +6,7 @@ import { DeliveredCorrectionWriting } from "./application/services/delivered-cor
 import { DepartureSources } from "./application/services/departure-sources.js";
 import { DeliveredReviewDesking } from "./application/services/delivered-review-desking.js";
 import { DeliveredReviewJudge } from "./application/services/delivered-review-judge.js";
+import { DeliveredReviewGestureSupplement } from "./application/services/delivered-review-gesture-supplement.js";
 import { OriginalPriceLock } from "./application/services/original-price-lock.js";
 import { SubstitutionDesking } from "./application/services/substitution-desking.js";
 import { SubstitutionJudge } from "./application/services/substitution-judge.js";
@@ -40,6 +41,7 @@ export const DELIVERED_CORRECTION_PROVIDERS: readonly Provider[] = [
   // verrou du prix d'origine tient pour tous ceux qui changent la base du bon.
   OriginalPriceLock,
   DeliveredReviewJudge,
+  DeliveredReviewGestureSupplement,
   { provide: DeliveredReviewDesk, useClass: DeliveredReviewDesking },
   PrismaDeliveredCorrectionRepository,
   { provide: DeliveredCorrectionRepository, useExisting: PrismaDeliveredCorrectionRepository },

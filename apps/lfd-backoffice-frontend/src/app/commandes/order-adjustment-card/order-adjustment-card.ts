@@ -35,6 +35,7 @@ const SHEET_DATE_FORMAT = "dd/MM/yyyy 'à' HH:mm";
 const GESTURE_LABELS: Readonly<Record<AdminAdjustmentGesture, string>> = {
   supplement: 'Des articles en plus',
   substitution: 'Un article remplacé',
+  gesture: 'Un geste commercial',
 };
 
 /** Le geste d'une entrée du fil, en mots de l'équipe. */

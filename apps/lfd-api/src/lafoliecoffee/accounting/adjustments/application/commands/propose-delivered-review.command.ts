@@ -32,5 +32,10 @@ export class ProposeDeliveredReviewCommand {
     readonly draft: DraftReference | null = null,
     /** Les brouillons des anciens gestes repris par la revue : clos avec la proposition. */
     readonly takenOverDrafts: readonly DraftReference[] = [],
+    /**
+     * L'auteur tient-il `b2b_accounting_adjustments_gesture:write` ? Lu par la
+     * porte dans l'accès résolu ; une revue qui porte un geste l'exige.
+     */
+    readonly mayGesture: boolean = false,
   ) {}
 }

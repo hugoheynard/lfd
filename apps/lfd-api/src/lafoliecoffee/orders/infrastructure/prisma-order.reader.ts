@@ -198,6 +198,7 @@ export const ORDER_SELECT = {
       pricingFloor: true,
       pricingCommitment: true,
       pricingRejected: true,
+      pricingGesture: true,
       allergens: true,
       pickupDiscountEligible: true,
       // Les options figées de la ligne (`plan-options-de-commande.md`, § 3.3).

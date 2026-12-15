@@ -5,6 +5,7 @@ import type { PreparedSupplement } from "../../../orders/supplement/domain/ports
 import { isOfferRegime } from "../../../orders/domain/services/settlement-regime.js";
 import type { DeliveryNote, DeliveryNoteState } from "../../domain/entities/delivery-note.js";
 import { DeliveredCorrectionRefusedError } from "../../domain/errors/delivered-correction-errors.js";
+import { GestureOnOfferedOrderError } from "../../domain/errors/delivered-review-errors.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { departingSourceOf } from "../../domain/services/departing-source.js";
@@ -16,6 +17,7 @@ import {
   type DeliveredReviewRequest,
   type DeliveredReviewSaid,
 } from "../../domain/services/delivered-review-lines.js";
+import { gesturesOf } from "../../domain/services/delivered-review-gestures.js";
 import { resolvedReviewOf } from "../../domain/services/delivered-review-missing.js";
 import {
   deliveredReviewOutcomeOf,
@@ -36,6 +38,8 @@ import { DeliveredCorrectionJudge, type JudgedCorrection } from "./delivered-cor
 export interface ReviewSupplements {
   readonly main: PreparedSupplement | null;
   readonly extras: PreparedSupplement | null;
+  /** Les articles des gestes commerciaux, réduits ; `null` : aucun geste. */
+  readonly gesture: PreparedSupplement | null;
 }
 
 function composableOf(prepared: PreparedSupplement | null) {
@@ -104,10 +108,13 @@ export class DeliveredReviewJudge {
     const replacementPricing = ensureReviewInputHolds(order.orderNumber, said);
     const supplement = composableOf(prepared.main);
     const extrasSupplement = composableOf(prepared.extras);
+    const gestureSupplement = composableOf(prepared.gesture);
     const receivedOn = prepared.main?.receivedOn ?? prepared.extras?.receivedOn;
     const common = { reference: order.orderNumber, replacementPricing };
     const ordered = orderedOf(order);
-    if (said.corrections.length + takenBackOf(said.replacements).length === 0) {
+    const touchesNote =
+      said.corrections.length + takenBackOf(said.replacements).length + gesturesOf(said).length;
+    if (touchesNote === 0) {
       const note = await this.handedOverNoteOf(order);
       const review = resolvedReviewOf(order, note.toState().lines, said);
       // Les remplacements laissés se jugent sur le bon ; il n'en perd rien.
@@ -127,6 +134,7 @@ export class DeliveredReviewJudge {
         lines: [],
         supplement,
         extrasSupplement,
+        gestureSupplement: null,
         discounts: [],
       });
       return {
@@ -144,6 +152,7 @@ export class DeliveredReviewJudge {
     const review = resolvedReviewOf(order, note.toState().lines, said);
     const { corrected, departing, lines } = reviewDepartingOf(order, note, review);
     const correction = await this.corrections.judgeOn(order, note, departing ?? []);
+    ensureGestureBillable(order.orderNumber, review, correction);
     const { baseline, substituted } = ceilingBaselineOf(review, corrected, departing, lines);
     const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
       ...common,
@@ -153,6 +162,7 @@ export class DeliveredReviewJudge {
       lines: substituted,
       supplement,
       extrasSupplement,
+      gestureSupplement,
       discounts: correction.adjustments.discounts,
     });
     const state = note.toState();
@@ -188,6 +198,20 @@ export class DeliveredReviewJudge {
       });
     }
     return note;
+  }
+}
+
+/** Rien n'est facturé à une commande offerte ou interne : un geste n'y a rien à réduire. */
+function ensureGestureBillable(
+  reference: string,
+  review: DeliveredReviewRequest,
+  correction: JudgedCorrection,
+): void {
+  if (gesturesOf(review).length > 0 && isOfferRegime(correction.regime)) {
+    throw new GestureOnOfferedOrderError(
+      reference,
+      correction.regime === "in_house" ? "une commande interne" : "offerte",
+    );
   }
 }
 

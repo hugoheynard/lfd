@@ -3,7 +3,18 @@ import { z } from "zod";
 import { DELIVERED_SUPPLEMENT_REASON_CODES } from "@lfd/contracts";
 import { DELIVERED_REVIEW_REASON_CODES } from "@lfd/contracts";
 import { SUBSTITUTION_READ_PRICINGS, SUBSTITUTION_REASON_CODES } from "@lfd/contracts";
-import { cents, count, day, fact, instant, named, payload, subjectLabel } from "./fact.js";
+import { GESTURE_REASON_CODES, ONE_OFF_GESTURE_MODES } from "@lfd/contracts";
+import {
+  cents,
+  count,
+  day,
+  fact,
+  instant,
+  millicents,
+  named,
+  payload,
+  subjectLabel,
+} from "./fact.js";
 
 /** Un article d'un remplacement : son SKU, sa quantité (des grammes au poids), son unité. */
 function substitutedArticle() {
@@ -44,7 +55,7 @@ export const ORDER_SUPPLEMENT_FACTS = {
       subjectLabel: subjectLabel(),
       origin: named("order"),
       proposalId: z.string().min(1),
-      kind: z.enum(["supplement", "substitution"]),
+      kind: z.enum(["supplement", "substitution", "gesture"]),
       receivedOn: day(),
       pricedAsOf: instant(),
       lines: z.array(z.strictObject({ sku: z.string().min(1), quantity: count() })),
@@ -67,6 +78,41 @@ export const ORDER_SUPPLEMENT_FACTS = {
       correctionId: z.string().min(1).optional(),
       ceilingCents: cents().optional(),
       pricing: z.enum(SUBSTITUTION_READ_PRICINGS).optional(),
+    }),
+  ),
+};
+
+/**
+ * **Un geste commercial sur une commande remise** (`plan-geste-commercial.md`,
+ * § 6) — N articles d'une ligne partie, offerts ou réduits. Le sujet est la
+ * commande d'ORIGINE ; `supplement` : le complément « geste » qui porte les
+ * articles ; `lines` : par article, la quantité, la forme du geste (`value` :
+ * points de base d'un `percent`, millicentimes d'un `unit_price`, absent d'un
+ * `offered`), le prix de la commande avant le geste et après, et le motif
+ * interne ; `totalHtCents` et `totalCents` : le complément, zéro pour des
+ * articles offerts. 🔴 Type irréversible.
+ */
+export const ORDER_GESTURE_FACTS = {
+  "order.gesture_recorded": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      supplement: named("order"),
+      proposalId: z.string().min(1),
+      lines: z
+        .array(
+          z.strictObject({
+            sku: z.string().min(1),
+            quantity: count(),
+            mode: z.enum(ONE_OFF_GESTURE_MODES),
+            value: z.number().int().min(0).optional(),
+            chainUnitMillicents: millicents(),
+            unitPriceMillicents: millicents(),
+            reasonCode: z.enum(GESTURE_REASON_CODES),
+          }),
+        )
+        .min(1),
+      totalHtCents: cents(),
+      totalCents: cents(),
     }),
   ),
 };

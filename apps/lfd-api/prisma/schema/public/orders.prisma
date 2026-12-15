@@ -912,6 +912,13 @@ model OrderLine {
   /// celui qui a facturé.
   pricingRejected Json? @map("pricing_rejected")
 
+  /// **Le geste commercial ponctuel** posé à la revue du bon remis, figé avec
+  /// le prix : `{ mode, value, chainUnitMillicents, reasonCode }` —
+  /// `chainUnitMillicents` est le prix de la chaîne AVANT le geste, celui que
+  /// la facture compare à la promotion (`plan-geste-commercial.md`, § 2.1).
+  /// `NULL` = aucun geste, vrai pour toute ligne écrite avant lui.
+  pricingGesture Json? @map("pricing_gesture")
+
   /// **Ce qui était déclaré au moment de commander** — codes GS1 ET mentions
   /// d'étiquette, plus l'aveu que la liste a pu être amputée.
   ///

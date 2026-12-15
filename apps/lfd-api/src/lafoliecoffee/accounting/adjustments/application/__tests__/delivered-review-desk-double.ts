@@ -17,6 +17,7 @@ export const REVIEW_SEEN: DeliveredReviewSeenView = {
     unitPrices: [{ sku: "PAI", unitPriceMillicents: 200_000 }],
   },
   extrasSupplement: null,
+  gestureSupplement: null,
   ceilingCents: 0,
   replacementPricing: "replacement",
 };
@@ -44,6 +45,7 @@ export class ScriptedDeliveredReviewDesk extends DeliveredReviewDesk {
       afterCents: 1_910,
       diffCents: 0,
       remainderCents: 0,
+      gestureCents: 0,
       lines: [],
       extras: [],
       changes: [],

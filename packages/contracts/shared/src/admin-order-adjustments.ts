@@ -10,8 +10,8 @@ import type { OrderSaleUnit } from "./order.js";
  * est un mot de l'équipe, et n'entre dans aucune vue client.
  */
 
-/** Le geste qui a né un complément : un article en plus, ou un article remplacé. */
-export type AdminAdjustmentGesture = "supplement" | "substitution";
+/** Le geste qui a né un complément : un article en plus, un article remplacé, ou un geste commercial. */
+export type AdminAdjustmentGesture = "supplement" | "substitution" | "gesture";
 
 /** Qui a proposé, qui a validé — `null` si la proposition ne se retrouve pas. */
 export interface AdminAdjustmentApproval {

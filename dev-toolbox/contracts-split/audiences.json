@@ -236,6 +236,7 @@
   "packages/contracts/shared/src/accounting-adjustment.ts": "shared",
   "packages/contracts/shared/src/accounting-delivered-correction.ts": "shared",
   "packages/contracts/shared/src/accounting-delivered-review-figures.ts": "shared",
+  "packages/contracts/shared/src/accounting-delivered-review-gestures.ts": "shared",
   "packages/contracts/shared/src/accounting-delivered-review-reasons.ts": "shared",
   "packages/contracts/shared/src/accounting-delivered-review.ts": "shared",
   "packages/contracts/shared/src/accounting-delivered-supplement.ts": "shared",

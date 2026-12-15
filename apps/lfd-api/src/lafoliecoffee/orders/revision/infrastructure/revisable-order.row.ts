@@ -75,6 +75,7 @@ export const REVISABLE_LINE_SELECT = {
   allergens: true,
   pricingCommitment: true,
   pricingRejected: true,
+  pricingGesture: true,
   pickupDiscountEligible: true,
   madeToOrder: true,
   productId: true,

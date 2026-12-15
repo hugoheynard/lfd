@@ -6,6 +6,13 @@ import type {
 } from "../../../orders/supplement/domain/ports/order-supplement-links.reader.js";
 import type { OrderCorrectionRecord } from "../ports/order-corrections.reader.js";
 
+/** Ce que le bon d'origine dit des articles de chaque sorte de complément. */
+const ARTICLES_OF: Readonly<Record<SupplementGesture, string>> = {
+  supplement: "Les articles ajoutés",
+  substitution: "Les articles livrés en remplacement",
+  gesture: "Les articles d'un geste commercial",
+};
+
 /**
  * **Ce que le bon dit d'un rattrapage, en tête** (`le-pointage-et-les-rattrapages.md`)
  * — pur. Le bon d'un complément dit de quelle commande il complète la
@@ -105,10 +112,7 @@ export function noteAdjustmentSentences(heading: NoteAdjustmentHeading | undefin
     );
   }
   for (const supplement of supplements) {
-    const articles =
-      supplement.gesture === "substitution"
-        ? "Les articles livrés en remplacement"
-        : "Les articles ajoutés";
+    const articles = ARTICLES_OF[supplement.gesture];
     sentences.push(`${articles} figurent sur le bon de la commande ${supplement.orderNumber}.`);
   }
   return sentences;

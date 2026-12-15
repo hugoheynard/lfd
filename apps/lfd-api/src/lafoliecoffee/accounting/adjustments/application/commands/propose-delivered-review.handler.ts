@@ -33,6 +33,7 @@ import {
   type SealedProposal,
 } from "../services/proposal-outcomes.js";
 import { ProposalDrafts } from "../services/proposal-drafts.js";
+import { GestureRightMissingError } from "../../domain/errors/gesture-right-errors.js";
 import { ProposeDeliveredReviewCommand } from "./propose-delivered-review.command.js";
 
 /** Le nom stable du geste, dans le registre des intentions. */
@@ -60,6 +61,7 @@ const GESTURE = "delivered_review";
  * @throws {DeliveredReviewInputInvalidError} la saisie se contredit.
  * @throws {DraftNotOpenError} @throws {DraftChangedConcurrentlyError}
  * @throws {DraftOfAnotherGestureError} le brouillon nommé.
+ * @throws {GestureRightMissingError} un geste commercial sans son droit.
  */
 @CommandHandler(ProposeDeliveredReviewCommand)
 export class ProposeDeliveredReviewHandler implements ICommandHandler<
@@ -108,6 +110,9 @@ export class ProposeDeliveredReviewHandler implements ICommandHandler<
     command: ProposeDeliveredReviewCommand,
     seal: (sealed: SealedProposal) => Promise<void>,
   ): Promise<SealedProposal> {
+    if ((command.review.gestures ?? []).length > 0 && !command.mayGesture) {
+      throw new GestureRightMissingError();
+    }
     const executor = this.executors.of(GESTURE);
     const payload = executor.readPayload(documentOf(command.review));
     // Les motifs propres se jugent avant l'aperçu : un « Autre » sans texte refuse tout de suite.
@@ -193,6 +198,19 @@ function documentOf(review: DeliveredReviewInputPayload): GestureDocument {
       saleUnit: line.saleUnit,
       ...reasonOf(line.reason),
     })),
+    // Absents d'une revue sans geste : l'empreinte d'une proposition d'avant eux ne change pas.
+    ...(review.gestures === undefined || review.gestures.length === 0
+      ? {}
+      : {
+          gestures: review.gestures.map((line) => ({
+            sku: line.sku,
+            quantity: line.quantity,
+            mode: line.mode,
+            value: line.value,
+            reasonCode: line.reasonCode,
+            reasonNote: line.reasonNote,
+          })),
+        }),
     replacementPricing: review.replacementPricing,
   };
 }
@@ -203,6 +221,7 @@ function seenDocumentOf(seen: DeliveredReviewSeenView): GestureDocument {
     correction: seen.correction === null ? null : { ...seen.correction },
     supplement: supplementSeenDocumentOf(seen.supplement),
     extrasSupplement: supplementSeenDocumentOf(seen.extrasSupplement),
+    gestureSupplement: supplementSeenDocumentOf(seen.gestureSupplement),
     ceilingCents: seen.ceilingCents,
     replacementPricing: seen.replacementPricing,
   };

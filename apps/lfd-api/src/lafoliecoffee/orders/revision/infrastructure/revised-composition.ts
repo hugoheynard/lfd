@@ -49,6 +49,7 @@ const REVISED_COLUMNS = {
       pricingClampedToZero: true,
       pricingCommitment: true,
       pricingRejected: true,
+      pricingGesture: true,
       allergens: true,
       pickupDiscountEligible: true,
       madeToOrder: true,

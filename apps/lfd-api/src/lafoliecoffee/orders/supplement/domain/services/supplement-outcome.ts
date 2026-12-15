@@ -17,6 +17,8 @@ export interface SupplementLine {
   readonly unitPriceMillicents: number;
   readonly vatRate: number;
   readonly lineTotalCents: number;
+  /** Le prix de la chaîne avant un geste commercial ; absent sans geste. */
+  readonly chainUnitMillicents?: number;
 }
 
 /**
@@ -57,11 +59,40 @@ export function supplementOutcomeOf(
   origin: SupplementOrigin,
   input: SupplementDraftInput,
 ): SupplementOutcome {
-  const order =
+  return outcomeOf(
     origin.offer === undefined
       ? Order.supplement(input, origin)
-      : Order.offeredSupplement(input, origin, origin.offer);
+      : Order.offeredSupplement(input, origin, origin.offer),
+  );
+}
+
+/**
+ * **L'issue du complément « geste »** d'une revue du bon remis
+ * (`plan-geste-commercial.md`, § 2.3) : composé par `Order.gestureSupplement`,
+ * il peut valoir zéro (un « offert »). L'origine n'est jamais offerte ni
+ * interne : la revue refuse un geste sur elle avant de composer.
+ *
+ * @throws les refus de `Order.gestureSupplement`.
+ */
+export function gestureSupplementOutcomeOf(
+  origin: SupplementOrigin,
+  input: SupplementDraftInput,
+): SupplementOutcome {
+  return outcomeOf(Order.gestureSupplement(input, origin));
+}
+
+function outcomeOf(order: Order): SupplementOutcome {
   const amounts = order.amounts();
+  // Le prix de la chaîne avant un geste : seul le complément « geste » en porte.
+  const chains = new Map(
+    order
+      .toPersistence()
+      .lines.flatMap((line) =>
+        line.pricing?.gesture == null
+          ? []
+          : [[line.sku, line.pricing.gesture.chainUnitMillicents] as const],
+      ),
+  );
   const lines = amounts.lines.map((line) => ({
     sku: line.sku,
     productName: line.productName,
@@ -70,6 +101,7 @@ export function supplementOutcomeOf(
     unitPriceMillicents: line.unitPriceMillicents,
     vatRate: line.vatRate,
     lineTotalCents: line.lineTotalCents,
+    ...chainOf(chains, line.sku),
   }));
   return {
     order,
@@ -116,4 +148,12 @@ export function supplementOfferedValueOf(
     regime: outcome.order.isInHouse ? "in_house" : "offered",
     valueCents: offer.value.totalCents,
   };
+}
+
+function chainOf(
+  chains: ReadonlyMap<string, number>,
+  sku: string,
+): { readonly chainUnitMillicents?: number } {
+  const chain = chains.get(sku);
+  return chain === undefined ? {} : { chainUnitMillicents: chain };
 }

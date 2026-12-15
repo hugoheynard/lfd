@@ -3,6 +3,7 @@ import { lineTotalCents, saleQuantity, type SaleUnit } from "@lfd/money";
 
 import type { SupplementLine } from "../../../orders/supplement/domain/services/supplement-outcome.js";
 import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
+import { gestureOfLine, NO_GESTURE_FIGURES } from "./delivered-review-gesture-figures.js";
 import { DeliveredReviewUnpricedLineError } from "../errors/delivered-review-errors.js";
 import {
   pricingOfReplacement,
@@ -34,6 +35,8 @@ export interface DeliveredReviewFiguresInput {
   readonly noteLines: readonly DeliveryNoteLineState[];
   /** Les lignes des compléments composés, à leur prix de la passation. */
   readonly supplementLines: readonly SupplementLine[];
+  /** Les lignes du complément « geste », réduites ; absentes ou vides sans geste. */
+  readonly gestureLines?: readonly SupplementLine[];
   /** Ce que la facture du mois compte, HT : avant, et après (bon et compléments). */
   readonly invoiced: { readonly beforeCents: number; readonly afterCents: number };
 }
@@ -67,6 +70,7 @@ export function deliveredReviewFiguresOf(
     afterCents: input.invoiced.afterCents,
     diffCents,
     remainderCents: diffCents - carried,
+    gestureCents: lines.reduce((sum, line) => sum + line.gestureCents, 0),
     lines,
     extras,
     changes: [
@@ -105,6 +109,7 @@ function unchangedOf(line: DeliveryNoteLineState): ReviewNoteLineFigures {
     effectCents: 0,
     ledger: [],
     replacement: null,
+    ...NO_GESTURE_FIGURES,
   };
 }
 
@@ -158,6 +163,7 @@ function noteLineOf(
   const replaced = prices?.missingQuantity ?? 0;
   const ordered = input.ordered.get(line.sku) ?? line.quantity;
   const missing = Math.max(ordered - (delivered - replaced), 0);
+  const gesture = gestureOfLine(input, line, delivered - replaced);
   return {
     ...identityOf(line),
     orderedQuantity: ordered,
@@ -165,9 +171,10 @@ function noteLineOf(
     missingQuantity: missing,
     replacedQuantity: replaced,
     unreplacedQuantity: missing - replaced,
-    effectCents: ledger.reduce((sum, entry) => sum + entry.amountCents, 0),
+    effectCents: ledger.reduce((sum, entry) => sum + entry.amountCents, 0) + gesture.gestureCents,
     ledger,
     replacement: prices,
+    ...gesture,
   };
 }
 

@@ -1,4 +1,5 @@
 import type { OrderPricingRequest } from "../../../domain/entities/order-priced-draft.js";
+import type { LineGesture } from "../../../domain/services/price-line.js";
 import type { SupplementRequestLine } from "../services/supplement-basis.js";
 import type { SupplementOriginRecord } from "./supplement-origin.reader.js";
 
@@ -10,6 +11,12 @@ export interface SupplementPricingAsk {
   readonly lines: readonly SupplementRequestLine[];
   readonly staffUserId: string;
   readonly tierQuantities: ReadonlyMap<string, number>;
+  /**
+   * Par SKU, le geste commercial ponctuel d'un complément « geste » ; vide
+   * pour tout autre. Avec un geste, aucun repli au prix du jour : le geste se
+   * refuse plutôt que de réduire un prix deviné.
+   */
+  readonly gestures: ReadonlyMap<string, LineGesture>;
 }
 
 /**

@@ -4,8 +4,8 @@
 /// dit pourquoi elle existe ; une commande `after_the_fact` sans elle est
 /// refusée au COMMIT (déclencheur différé `order_supplement_link_required`).
 ///
-/// `kind` admet `supplement` (un article en plus) et `substitution` (un article
-/// remplacé, P7b). Un remplacement dit ce qu'il remplace (`replacedSku`,
+/// `kind` admet `supplement` (un article en plus), `substitution` (un article
+/// remplacé, P7b) et `gesture` (les articles d'un geste commercial, réduits). Un remplacement dit ce qu'il remplace (`replacedSku`,
 /// `replacedQuantity`, `replacedSaleUnit`) et nomme la correction du bon de
 /// l'origine écrite dans la même unité (`correctionId`) : tous ensemble pour
 /// `substitution`, tous absents sinon (CHECK `order_supplement_substitution_shape`).

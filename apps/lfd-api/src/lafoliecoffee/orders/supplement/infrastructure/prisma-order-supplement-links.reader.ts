@@ -68,7 +68,7 @@ export class PrismaOrderSupplementLinksReader extends OrderSupplementLinksReader
 }
 
 function gestureOf(orderId: string, kind: string): SupplementGesture {
-  if (kind === "supplement" || kind === "substitution") {
+  if (kind === "supplement" || kind === "substitution" || kind === "gesture") {
     return kind;
   }
   throw new SupplementKindUnknownError(orderId, kind);

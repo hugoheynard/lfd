@@ -86,6 +86,7 @@ export function request(overrides: Partial<DeliveredReviewRequest> = {}): Delive
       },
     ],
     extras: [],
+    gestures: [],
     replacementPricing: "as_ordered",
     ...overrides,
   };
@@ -123,6 +124,7 @@ export function review(
       extrasLines.length === 0
         ? null
         : { origin: SUPPLEMENT_ORIGIN, draft: supplementDraft(extrasLines) },
+    gestureSupplement: null,
     replacementPricing: ensureReviewInputHolds(order.orderNumber, input),
     discounts: [],
   });

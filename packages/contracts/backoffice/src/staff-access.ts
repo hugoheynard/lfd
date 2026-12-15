@@ -325,6 +325,15 @@ export const staffResourceSchema = z.enum([
    */
   "b2b_accounting_adjustments_self_approval",
   /**
+   * **Faire un geste commercial** dans « Revoir le bon remis » : offrir des
+   * articles remis, ou les réduire d'un pourcentage ou à un prix
+   * (`plan-geste-commercial.md`, § 6). Demandé en plus de
+   * `b2b_accounting_adjustments` ; la revue suit la validation à quatre yeux
+   * comme les autres rattrapages. Ajoutée sans être accordée ; la graine ne la
+   * donne qu'à l'administrateur.
+   */
+  "b2b_accounting_adjustments_gesture",
+  /**
    * **Bloquer ou débloquer le prélèvement** d'une société au crédit (Hugo,
    * 2026-09-25 : « c'est rôle comptabilité seulement »).
    *
@@ -1054,6 +1063,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   b2b_accounting_adjustments: "Rattrapages",
   b2b_accounting_adjustments_approval: "Validation des rattrapages",
   b2b_accounting_adjustments_self_approval: "Valider ses propres rattrapages",
+  b2b_accounting_adjustments_gesture: "Geste commercial",
   b2b_deferred_payment_block: "Blocage du prélèvement",
   b2b_collection_means: "Moyen d'encaissement",
   b2b_in_house_payers: "Restaurants maison",
@@ -1244,6 +1254,7 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // production, accordées à l'écran.
     b2b_accounting_adjustments_approval: "write",
     b2b_accounting_adjustments_self_approval: "write",
+    b2b_accounting_adjustments_gesture: "write",
     b2b_deferred_payment_block: "write",
     b2b_collection_means: "write",
     // La graine seule : en production, le geste s'accorde à l'écran.

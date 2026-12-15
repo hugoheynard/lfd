@@ -2,6 +2,7 @@ import {
   MANDATE_STATUS_LABELS,
   SEPA_SCHEME_LABELS,
   BILLING_RHYTHM_KIND_LABELS,
+  GESTURE_REASON_LABELS,
 } from '@lfd/contracts';
 import {
   COLLECTION_RETURN_KIND_LABELS,
@@ -244,7 +245,18 @@ export const DELIVERED_REVIEW_LINE_PART = domain('ligne d’une revue du bon rem
 export const SUPPLEMENT_KIND = domain('sorte d’un complément', {
   supplement: 'Article en plus',
   substitution: 'Article remplacé',
+  gesture: 'Geste commercial',
 });
+
+/** La forme d'un geste commercial (`order.gesture_recorded`, `plan-geste-commercial.md`). */
+export const GESTURE_MODE = domain('forme d’un geste commercial', {
+  offered: 'Offert',
+  percent: 'Pourcentage',
+  unit_price: 'Prix par article',
+});
+
+/** Le motif interne d'un geste commercial (`order.gesture_recorded`). */
+export const GESTURE_REASON = domain('motif d’un geste commercial', GESTURE_REASON_LABELS);
 
 /** Le prix choisi d'un remplacement (`order.supplement_recorded`, plan du prix du remplacement). */
 export const SUBSTITUTION_PRICING = domain('prix d’un remplacement', {
@@ -288,6 +300,8 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     DELIVERED_ADJUSTMENT_REASON,
     DELIVERED_REVIEW_LINE_PART,
     SUPPLEMENT_KIND,
+    GESTURE_MODE,
+    GESTURE_REASON,
     SUBSTITUTION_PRICING,
   ],
 };

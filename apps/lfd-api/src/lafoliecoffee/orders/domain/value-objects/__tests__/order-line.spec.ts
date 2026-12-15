@@ -323,3 +323,68 @@ describe("OrderLine — une ligne au poids", () => {
     ).toThrow(InvalidOrderLineError);
   });
 });
+
+describe("OrderLine — la trace d'un geste commercial", () => {
+  const trace = {
+    basePriceMillicents: 200_000,
+    steps: [],
+    floored: false,
+    clampedToZero: false,
+    floorDecision: null,
+    commitment: null,
+    rejected: [],
+  };
+  const gesture = (mode: "offered" | "percent" | "unit_price", value?: number) => ({
+    mode,
+    ...(value === undefined ? {} : { value }),
+    chainUnitMillicents: 200_000,
+    reasonCode: "damaged_goods",
+  });
+
+  it("la chaîne s'accorde avec la trace, le prix facturé est celui du geste", () => {
+    const offered = OrderLine.create(
+      {
+        ...base,
+        quantity: 6,
+        unitPriceMillicents: 0,
+        pricing: { ...trace, gesture: gesture("offered") },
+      },
+      "pro",
+    );
+    expect(offered.pricing?.gesture?.chainUnitMillicents).toBe(200_000);
+    expect(() =>
+      OrderLine.create(
+        {
+          ...base,
+          quantity: 6,
+          unitPriceMillicents: 100_000,
+          pricing: { ...trace, gesture: gesture("percent", 5_000) },
+        },
+        "pro",
+      ),
+    ).not.toThrow();
+  });
+
+  it.each([
+    ["un « offert » facturé", 50_000, gesture("offered")],
+    ["un prix par article qui n'est pas le sien", 90_000, gesture("unit_price", 80_000)],
+    ["un prix qui ne baisse pas", 200_000, gesture("percent", 10)],
+    [
+      "une chaîne que la trace ne dit pas",
+      0,
+      { ...gesture("offered"), chainUnitMillicents: 150_000 },
+    ],
+  ])("refuse %s", (_case, price, applied) => {
+    expect(() =>
+      OrderLine.create(
+        {
+          ...base,
+          quantity: 6,
+          unitPriceMillicents: price,
+          pricing: { ...trace, gesture: applied },
+        },
+        "pro",
+      ),
+    ).toThrow(InvalidOrderLineError);
+  });
+});

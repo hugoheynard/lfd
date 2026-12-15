@@ -143,6 +143,18 @@ describe("Order.supplement — le complément constaté après coup", () => {
   });
 });
 
+describe("Order.gestureSupplement — le complément d'un geste commercial", () => {
+  it("🔴 des articles offerts : un total nul, voulu au compte (une vente à zéro)", () => {
+    const order = Order.gestureSupplement(
+      input([{ ...CROISSANT, unitPriceMillicents: 0 }]),
+      ORIGIN,
+    );
+
+    expect(order.totalCents).toBe(0);
+    expect(order.settlementRegime).toBe("account");
+  });
+});
+
 describe("Order.offeredSupplement — le complément d'une offerte ou d'une interne", () => {
   const TASTING: OrderOfferReason = {
     nature: "tasting",

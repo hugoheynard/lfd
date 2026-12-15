@@ -1,6 +1,7 @@
 import type { DeliveryNoteSource } from "../entities/delivery-note.js";
 import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
 import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-errors.js";
+import { gesturesOf, reviewGesturesOf } from "./delivered-review-gestures.js";
 import type {
   DeliveredReviewRequest,
   DeliveredReviewSaid,
@@ -67,6 +68,11 @@ export function resolvedReviewOf(
     corrections: correctionsOf(said.corrections, lifted, onNote),
     replacements,
     extras: said.extras,
+    gestures: reviewGesturesOf(
+      order.orderNumber,
+      gesturesOf(said),
+      said.extras.map((line) => line.sku),
+    ),
     replacementPricing: said.replacementPricing,
   };
 }

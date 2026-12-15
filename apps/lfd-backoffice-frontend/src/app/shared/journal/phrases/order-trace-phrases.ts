@@ -105,10 +105,24 @@ const supplementRecorded: Phrase = (fact) => {
   );
 };
 
+/** « a fait un geste commercial sur la commande ORD-… » — le complément est nommé par le fait. */
+const gestureRecorded: Phrase = (fact) => {
+  const label = subjectLabelOf(fact);
+  return byActor(
+    fact,
+    [
+      text('a fait un geste commercial'),
+      ...(label === null ? [] : [text(' sur la commande '), subject(fact, label)]),
+    ],
+    ['subjectLabel'],
+  );
+};
+
 export const ORDER_TRACE_PHRASES = {
   'order.shortfall_reported': shortfallReported,
   'order.shortfall_letter_sent': shortfallLetterSent,
   'delivery_note.printed': notePrinted,
   'order.delivered_corrected': deliveredCorrected,
   'order.supplement_recorded': supplementRecorded,
+  'order.gesture_recorded': gestureRecorded,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

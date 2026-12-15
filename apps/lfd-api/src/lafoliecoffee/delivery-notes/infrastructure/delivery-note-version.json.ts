@@ -66,7 +66,10 @@ const renderedSchema = z.object({
       rectifiedOn: z.string().optional(),
       supplements: z
         .array(
-          z.object({ orderNumber: z.string(), gesture: z.enum(["supplement", "substitution"]) }),
+          z.object({
+            orderNumber: z.string(),
+            gesture: z.enum(["supplement", "substitution", "gesture"]),
+          }),
         )
         .optional(),
     })

@@ -20,7 +20,7 @@ import { ORDER_REFUND_FACTS } from "./order-refunds.js";
 import { ORDER_SHORTFALL_FACTS } from "./order-shortfalls.js";
 import { DELIVERY_NOTE_PRINT_FACTS } from "./delivery-note-prints.js";
 import { DELIVERED_CORRECTION_FACTS } from "./delivered-corrections.js";
-import { ORDER_SUPPLEMENT_FACTS } from "./order-supplements.js";
+import { ORDER_GESTURE_FACTS, ORDER_SUPPLEMENT_FACTS } from "./order-supplements.js";
 import { ORDER_BUDGET_COMMITMENT_FACTS } from "./order-budget-commitments.js";
 import { ORDER_EXTERNAL_NUMBER_FACTS } from "./order-external-numbers.js";
 import { ORDER_OFFER_FACTS } from "./order-offers.js";
@@ -854,6 +854,7 @@ export const ORDERS_PRODUCTION_FACTS = {
   ...DELIVERY_NOTE_PRINT_FACTS,
   ...DELIVERED_CORRECTION_FACTS,
   ...ORDER_SUPPLEMENT_FACTS,
+  ...ORDER_GESTURE_FACTS,
   /** **L'engagement budgétaire corrigé** (P2, E3′) — même famille. */
   ...ORDER_BUDGET_COMMITMENT_FACTS,
   ...ORDER_EXTERNAL_NUMBER_FACTS,

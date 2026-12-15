@@ -408,6 +408,10 @@ function assertConsistent(input: OrderLineInput): OrderLinePricingTrace | null {
     return trace;
   }
 
+  if (trace.gesture != null) {
+    return assertGestureConsistent(input, trace, expected);
+  }
+
   // `clampedToZero: null` — trace antérieure au 2026-09-09 — retombe ici, donc
   // sur le contrôle d'avant : une commande déjà passée ne devient pas illisible
   // parce qu'on a appris à consigner quelque chose de neuf.
@@ -415,6 +419,38 @@ function assertConsistent(input: OrderLineInput): OrderLinePricingTrace | null {
     throw new InvalidOrderLineError(
       input.sku,
       `la trace aboutit à ${String(expected)} millicentimes, la ligne en facture ${String(input.unitPriceMillicents)}`,
+    );
+  }
+  return trace;
+}
+
+/**
+ * Un geste ponctuel déplace le contrôle sans l'éteindre : c'est le prix de la
+ * chaîne AVANT le geste (`chainUnitMillicents`) qui s'accorde avec la trace,
+ * et le prix facturé est strictement plus bas — zéro pour un « offert », le
+ * prix dit pour un « prix par article ». Un pourcentage ne se recalcule pas
+ * ici : il s'applique en exact sur la chaîne, avant l'unique arrondi.
+ */
+function assertGestureConsistent(
+  input: OrderLineInput,
+  trace: OrderLinePricingTrace,
+  expected: number,
+): OrderLinePricingTrace {
+  const gesture = trace.gesture;
+  if (gesture == null) {
+    return trace;
+  }
+  const chain = gesture.chainUnitMillicents;
+  const chainHolds = trace.floored || chain === Math.max(expected, 0);
+  const price = input.unitPriceMillicents;
+  const priceHolds =
+    price < chain &&
+    (gesture.mode !== "offered" || price === 0) &&
+    (gesture.mode !== "unit_price" || price === gesture.value);
+  if (!chainHolds || !priceHolds) {
+    throw new InvalidOrderLineError(
+      input.sku,
+      `le geste commercial part d'un prix de ${String(chain)} millicentimes et la ligne en facture ${String(price)} : la trace ne s'accorde pas`,
     );
   }
   return trace;

@@ -35,6 +35,7 @@ import {
 } from "../../domain/services/delivered-review-outcome.js";
 import { ensureDistinctReplacements, pairsOf } from "../../domain/services/substitution-lines.js";
 import { DeliveredCorrectionWriting } from "./delivered-correction-writing.js";
+import { DeliveredReviewGestureSupplement } from "./delivered-review-gesture-supplement.js";
 import { previewOf } from "./delivered-review-preview.js";
 import {
   DeliveredReviewJudge,
@@ -85,6 +86,7 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
     private readonly judge: DeliveredReviewJudge,
     private readonly supplements: DeliveredSupplementPlacing,
     private readonly corrections: DeliveredCorrectionWriting,
+    private readonly gestures: DeliveredReviewGestureSupplement,
     private readonly intents: OncePerIntent,
     private readonly uow: UnitOfWork,
   ) {
@@ -189,6 +191,13 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
       );
       closed = closed.supplementOrderId === null ? extras : closed;
     }
+    if (prepared.gesture !== null && outcome.gestureSupplement !== null) {
+      const gesture = await this.gestures.record(prepared.gesture, outcome.gestureSupplement, {
+        ...placingOf(request),
+        gestures: judged.review.gestures ?? [],
+      });
+      closed = closed.supplementOrderId === null ? gesture : closed;
+    }
     if (correction !== null && recorded !== null) {
       await this.corrections.apply(correction, recorded, request);
     }
@@ -211,6 +220,8 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
     return {
       main: quotes.main === null ? null : await this.supplements.prepareLocked(quotes.main),
       extras: quotes.extras === null ? null : await this.supplements.prepareLocked(quotes.extras),
+      gesture:
+        quotes.gesture === null ? null : await this.supplements.prepareLocked(quotes.gesture),
     };
   }
 
@@ -247,6 +258,7 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
     return {
       main: await this.quoteOf(orderId, main, staffUserId),
       extras: split ? await this.quoteOf(orderId, extras, staffUserId) : null,
+      gesture: order === null ? null : await this.gestures.quote(order, review, staffUserId),
     };
   }
 
@@ -269,6 +281,7 @@ export class DeliveredReviewDesking extends DeliveredReviewDesk {
 interface ReviewQuotes {
   readonly main: SupplementQuote | null;
   readonly extras: SupplementQuote | null;
+  readonly gesture: SupplementQuote | null;
 }
 
 /** Ce que chaque complément écrit de la demande : qui, quelle proposition, quel motif. */

@@ -2,6 +2,7 @@ import type { DeliveredReviewPricing, SubstitutionPricing } from "@lfd/contracts
 
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-errors.js";
+import { gesturesOf } from "./delivered-review-gestures.js";
 import type {
   DeliveredReviewRequest,
   DeliveredReviewSaid,
@@ -49,7 +50,7 @@ export function keptOf<R extends Pick<ReviewReplacement, "originalKept">>(
  */
 export function reviewPricingOf(
   reference: string,
-  request: DeliveredReviewSaid,
+  request: Pick<DeliveredReviewSaid, "replacements" | "replacementPricing">,
 ): SubstitutionPricing | null {
   const { replacements, replacementPricing } = request;
   const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) =>
@@ -119,7 +120,9 @@ export function freedOf<R extends SaidReplacement>(request: ReplacementsOf<R>): 
  * Des repris au prix du remplaçant aux côtés de repris au prix d'origine
  * (`freedOf`) quittent aussi le bon, mais la cible ne vise que les seconds :
  * l'état « avant » est alors le livré final, les seconds rendus — la
- * différence avec le bon final est exactement ce qu'ils font perdre.
+ * différence avec le bon final est exactement ce qu'ils font perdre. Il en va
+ * de même des articles d'un geste commercial, qui quittent le bon sans être
+ * remplacés : la cible ne les compte jamais.
  */
 export function ceilingBaselineOf(
   review: DeliveredReviewRequest,
@@ -131,7 +134,7 @@ export function ceilingBaselineOf(
   readonly substituted: readonly SubstitutedLine[];
 } {
   const freed = new Set(freedOf(review).map((line) => line.replaced.sku));
-  if (freed.size === 0 || departing === null) {
+  if ((freed.size === 0 && gesturesOf(review).length === 0) || departing === null) {
     return { baseline: corrected, substituted: lines };
   }
   const substituted = lines.filter((line) => !freed.has(line.replaced.sku));

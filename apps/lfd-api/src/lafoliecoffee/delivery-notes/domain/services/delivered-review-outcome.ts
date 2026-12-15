@@ -2,6 +2,7 @@ import type { SubstitutionPricing } from "@lfd/contracts";
 
 import type { FrozenBasketDiscount } from "../../../orders/domain/services/frozen-basket-discounts.js";
 import {
+  gestureSupplementOutcomeOf,
   sameSupplementSeen,
   supplementOutcomeOf,
   type SupplementOutcome,
@@ -34,6 +35,8 @@ export interface DeliveredReviewSeen {
    * ramenés au prix d'origine ; `null` : un seul complément, ou aucun.
    */
   readonly extrasSupplement: SupplementSeen | null;
+  /** Le complément des gestes commerciaux ; `null` : aucun geste. */
+  readonly gestureSupplement: SupplementSeen | null;
   readonly ceilingCents: number;
   readonly replacementPricing: SubstitutionPricing | null;
 }
@@ -74,6 +77,8 @@ export interface DeliveredReviewInput<T extends DeliveryNoteSource> {
   readonly supplement: SubstitutionSupplement | null;
   /** Le second complément, les articles en plus seuls (`splitsSupplements`) ; `null` sinon. */
   readonly extrasSupplement: SubstitutionSupplement | null;
+  /** Le complément des gestes commerciaux, préparé ; absent ou `null` : aucun geste. */
+  readonly gestureSupplement?: SubstitutionSupplement | null;
   readonly replacementPricing: SubstitutionPricing | null;
   /** Les remises de panier figées de la commande, dans l'ordre d'application. */
   readonly discounts: readonly FrozenBasketDiscount[];
@@ -85,6 +90,8 @@ export interface DeliveredReviewOutcome<T extends DeliveryNoteSource> {
   readonly supplement: SupplementOutcome | null;
   /** Le second complément composé ; `null` : un seul, ou aucun. */
   readonly extrasSupplement: SupplementOutcome | null;
+  /** Le complément des gestes composé ; `null` : aucun geste. */
+  readonly gestureSupplement: SupplementOutcome | null;
   readonly replaced: readonly ReplacedArticle[];
   readonly ceilingCents: number;
   readonly totalBeforeCents: number;
@@ -113,15 +120,19 @@ export function deliveredReviewOutcomeOf<T extends DeliveryNoteSource>(
     if (correction === null || supplement === null || corrected === null) {
       throw new DeliveredReviewCompositionError(input.reference);
     }
-    return withExtras(input, replacedOutcomeOf(input, correction, supplement, corrected));
+    return withGesture(
+      input,
+      withExtras(input, replacedOutcomeOf(input, correction, supplement, corrected)),
+    );
   }
   const composed =
     supplement === null ? null : supplementOutcomeOf(supplement.origin, supplement.draft);
   const afterNote = correction?.billableAfterCents ?? input.billableBeforeCents;
-  return {
+  return withGesture(input, {
     correction,
     supplement: composed,
     extrasSupplement: null,
+    gestureSupplement: null,
     replaced: [],
     ceilingCents: 0,
     totalBeforeCents: input.billableBeforeCents,
@@ -130,11 +141,12 @@ export function deliveredReviewOutcomeOf<T extends DeliveryNoteSource>(
       correction: correction === null ? null : seenOfCorrection(correction),
       supplement: composed?.seen ?? null,
       extrasSupplement: null,
+      gestureSupplement: null,
       ceilingCents: 0,
       // Des remplacements tous laissés au client : le prix choisi, sans plafond.
       replacementPricing: input.replacementPricing,
     },
-  };
+  });
 }
 
 /** Les remplacements, mesurés sur le bon corrigé : la fonction pure du remplacement, avant = bon corrigé. */
@@ -157,6 +169,7 @@ function replacedOutcomeOf<T extends DeliveryNoteSource>(
     correction,
     supplement: outcome.supplement,
     extrasSupplement: null,
+    gestureSupplement: null,
     replaced: outcome.replaced,
     ceilingCents: outcome.ceilingCents,
     totalBeforeCents: input.billableBeforeCents,
@@ -165,6 +178,7 @@ function replacedOutcomeOf<T extends DeliveryNoteSource>(
       correction: seenOfCorrection(correction),
       supplement: outcome.supplement.seen,
       extrasSupplement: null,
+      gestureSupplement: null,
       ceilingCents: outcome.ceilingCents,
       replacementPricing: pricing,
     },
@@ -188,6 +202,28 @@ function withExtras<T extends DeliveryNoteSource>(
   };
 }
 
+/**
+ * Le complément des gestes, s'il y en a un : composé sans plafond (il peut
+ * valoir zéro), ajouté au total et à `seen`. Il ne compte aucun autre
+ * complément de la revue, et aucun ne le compte (§ 2.3).
+ */
+function withGesture<T extends DeliveryNoteSource>(
+  input: DeliveredReviewInput<T>,
+  outcome: DeliveredReviewOutcome<T>,
+): DeliveredReviewOutcome<T> {
+  const prepared = input.gestureSupplement ?? null;
+  if (prepared === null) {
+    return outcome;
+  }
+  const gesture = gestureSupplementOutcomeOf(prepared.origin, prepared.draft);
+  return {
+    ...outcome,
+    gestureSupplement: gesture,
+    totalAfterCents: outcome.totalAfterCents + gesture.seen.totalCents,
+    seen: { ...outcome.seen, gestureSupplement: gesture.seen },
+  };
+}
+
 function seenOfCorrection(
   correction: DeliveredCorrectionOutcome<DeliveryNoteSource>,
 ): DeliveredCorrectionSeen {
@@ -206,6 +242,7 @@ export function sameDeliveredReviewSeen(
     sameOrBothNull(actual.correction, seen.correction, sameDeliveredSeen) &&
     sameOrBothNull(actual.supplement, seen.supplement, sameSupplementSeen) &&
     sameOrBothNull(actual.extrasSupplement, seen.extrasSupplement, sameSupplementSeen) &&
+    sameOrBothNull(actual.gestureSupplement, seen.gestureSupplement, sameSupplementSeen) &&
     actual.ceilingCents === seen.ceilingCents &&
     actual.replacementPricing === seen.replacementPricing
   );

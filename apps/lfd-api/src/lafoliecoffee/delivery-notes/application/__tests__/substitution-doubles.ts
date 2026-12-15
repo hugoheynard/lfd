@@ -1,3 +1,7 @@
+import { roundToCents } from "@lfd/money";
+
+import type { OrderLineInput } from "../../../orders/domain/value-objects/order-line.js";
+import type { LineGesture } from "../../../orders/domain/services/price-line.js";
 import {
   InMemoryGestureIntentLedger,
   inMemoryIntents,
@@ -69,13 +73,14 @@ export class ScriptedSupplementPlacing extends DeliveredSupplementPlacing {
     originOrderId: string,
     lines: readonly SupplementRequestLine[],
     staffUserId: string,
+    gestures: ReadonlyMap<string, LineGesture> = new Map(),
   ): Promise<SupplementQuote> {
-    this.steps.push("quote");
-    const priced = lines.map((line) => ({
-      ...bread(line.quantity, this.unitCents, this.vatRate),
-      sku: line.sku,
-    }));
+    this.steps.push(gestures.size === 0 ? "quote" : "quote-gesture");
+    const priced = lines.map((line) =>
+      gestured({ ...bread(line.quantity, this.unitCents, this.vatRate), sku: line.sku }, gestures),
+    );
     return Promise.resolve({
+      gestures,
       originOrderId,
       lines,
       staffUserId,
@@ -132,3 +137,48 @@ export async function substitutionScene(ledger = new InMemoryGestureIntentLedger
   );
   return { ...scene, steps, placing, ledger, substitution: desk };
 }
+
+/**
+ * Une ligne réduite par son geste, avec sa trace : la chaîne est le prix de
+ * la ligne, sans étage ; le pourcentage s'arrondit au centime comme la chaîne.
+ */
+function gestured(
+  line: OrderLineInput,
+  gestures: ReadonlyMap<string, LineGesture>,
+): OrderLineInput {
+  const gesture = gestures.get(line.sku);
+  if (gesture === undefined) {
+    return line;
+  }
+  const chain = line.unitPriceMillicents;
+  const price =
+    gesture.mode === "offered"
+      ? 0
+      : gesture.mode === "unit_price"
+        ? gesture.value
+        : roundToCents({
+            num: BigInt(chain) * BigInt(FULL_BP - gesture.value),
+            den: BigInt(FULL_BP),
+          });
+  return {
+    ...line,
+    unitPriceMillicents: price,
+    pricing: {
+      basePriceMillicents: chain,
+      steps: [],
+      floored: false,
+      clampedToZero: false,
+      floorDecision: null,
+      commitment: null,
+      rejected: [],
+      gesture: {
+        mode: gesture.mode,
+        ...(gesture.mode === "offered" ? {} : { value: gesture.value }),
+        chainUnitMillicents: chain,
+        reasonCode: gesture.reasonCode,
+      },
+    },
+  };
+}
+
+const FULL_BP = 10_000;

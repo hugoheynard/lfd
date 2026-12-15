@@ -933,6 +933,20 @@ export const rejectedRulesSchema = z.array(
 );
 
 /**
+ * **Le geste commercial ponctuel figé sur une ligne** (`plan-geste-commercial.md`,
+ * § 2.1) — `value` : les points de base d'un `percent`, les millicentimes d'un
+ * `unit_price`, absent d'un `offered`. `chainUnitMillicents` est le prix de la
+ * chaîne AVANT le geste : la facture le compare à la promotion.
+ */
+export const orderLineGestureSchema = z.object({
+  mode: z.enum(["offered", "percent", "unit_price"]),
+  value: z.number().int().min(0).optional(),
+  chainUnitMillicents: z.number().int().min(0),
+  reasonCode: z.string().min(1),
+});
+export type OrderLineGestureView = z.infer<typeof orderLineGestureSchema>;
+
+/**
  * **La trace figée sur une ligne de commande.**
  *
  * Elle répond à « pourquoi ce prix ? » six mois plus tard, quand les règles qui
@@ -999,6 +1013,11 @@ export interface OrderLinePricingTrace {
    * précisément pour que ce genre d'oubli soit une décision (R27).
    */
   readonly rejected: readonly RejectedRuleView[] | null;
+  /**
+   * Le geste commercial ponctuel qui a réduit ce prix, après la chaîne et
+   * avant la limite ; absent ou `null` : aucun.
+   */
+  readonly gesture?: OrderLineGestureView | null;
 }
 
 /**

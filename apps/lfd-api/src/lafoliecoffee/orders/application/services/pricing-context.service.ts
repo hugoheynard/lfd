@@ -5,6 +5,7 @@ import type {
   ShopQuoteFulfillment,
 } from "@lfd/contracts";
 
+import type { LineGesture } from "../../domain/services/price-line.js";
 import { AppError } from "../../../../platform/shared/errors/app-error.js";
 import {
   InvalidOrderFulfillmentError,
@@ -182,6 +183,7 @@ export class PricingContext {
         { ...request.parties, negotiated: request.negotiated },
         asPlaced.placedAt,
         asPlaced.tierQuantities,
+        asPlaced.gestures ?? new Map(),
       );
       return {
         lines: resolved.map((entry) => entry.line),
@@ -428,6 +430,8 @@ export class PricingContext {
 export interface PlacedOnPricing {
   readonly placedAt: Date;
   readonly tierQuantities: ReadonlyMap<string, number>;
+  /** Par SKU, le geste ponctuel d'un complément « geste » ; absent pour tout autre. */
+  readonly gestures?: ReadonlyMap<string, LineGesture>;
 }
 
 /** Le seuil du port offert : une base de marchandises vaut toujours 0 ou plus. */

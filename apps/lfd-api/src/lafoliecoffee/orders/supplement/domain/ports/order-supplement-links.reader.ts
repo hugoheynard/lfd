@@ -1,5 +1,5 @@
 /** Le geste qui a né un complément : un article en plus, ou un article remplacé. */
-export type SupplementGesture = "supplement" | "substitution";
+export type SupplementGesture = "supplement" | "substitution" | "gesture";
 
 /**
  * **Un lien d'un complément à sa commande d'origine**, tel que les commandes

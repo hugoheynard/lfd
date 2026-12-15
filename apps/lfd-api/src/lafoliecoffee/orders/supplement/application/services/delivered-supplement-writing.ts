@@ -58,9 +58,10 @@ export class DeliveredSupplementWriting {
     outcome: SupplementOutcome,
     request: SupplementWriteRequest,
     substitution?: CeilingSubstitution,
+    kind?: "gesture",
   ): Promise<DeliveredSupplementPlaced> {
     const placed = await this.orders.place(outcome.order);
-    const link = this.linkOf(placed.id, judged, request, substitution);
+    const link = this.linkOf(placed.id, judged, request, substitution, kind);
     await this.links.add(link);
     const handed = await this.orders.markFulfilled(
       placed.orderNumber,
@@ -100,11 +101,12 @@ export class DeliveredSupplementWriting {
     judged: SupplementOriginFacts,
     request: SupplementWriteRequest,
     substitution: CeilingSubstitution | undefined,
+    kind: "gesture" | undefined,
   ): SupplementLink {
     return SupplementLink.record({
       orderId,
       originOrderId: judged.record.orderId,
-      kind: substitution === undefined ? "supplement" : "substitution",
+      kind: kind ?? (substitution === undefined ? "supplement" : "substitution"),
       proposalId: request.proposalId,
       recordedByStaffId: request.staffUserId,
       recordedAt: this.clock.now(),

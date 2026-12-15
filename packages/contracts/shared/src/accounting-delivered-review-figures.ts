@@ -82,10 +82,24 @@ export interface DeliveredReviewNoteLineFiguresView {
   /** Les manquants non livrés, sans remplaçant : `manquants − remplacés`. */
   readonly unreplacedQuantity: number;
   readonly unitPriceMillicents: number;
-  /** La somme du `ledger` ; 0 pour une ligne inchangée. */
+  /** La somme du `ledger`, et du geste (`gestureCents`) ; 0 pour une ligne inchangée. */
   readonly effectCents: number;
   readonly ledger: readonly DeliveredReviewLedgerEntryView[];
   readonly replacement: DeliveredReviewReplacementPricesView | null;
+  /**
+   * Les articles de la ligne qu'un geste commercial réduit ; 0 sans geste.
+   * Absents d'un serveur plus ancien, comme les trois suivants.
+   */
+  readonly gestureQuantity?: number;
+  /** Le prix de la commande avant le geste (palier et remises rejoués) ; `null` sans geste. */
+  readonly chainUnitMillicents?: number | null;
+  /** Le prix par article après le geste ; `null` sans geste. */
+  readonly gestureUnitMillicents?: number | null;
+  /**
+   * Ce que le geste fait à la facture, HT, signé : les articles quittent le bon
+   * au prix de la ligne et reviennent au prix du geste. 0 sans geste.
+   */
+  readonly gestureCents?: number;
 }
 
 /** Un article parti en plus, à son prix. */
@@ -163,6 +177,11 @@ export interface DeliveredReviewFiguresView {
    * la facture par taux et jamais par ligne. `diffCents` = Σ effets + ceci.
    */
   readonly remainderCents: number;
+  /**
+   * « Geste commercial −X € HT » : la somme des `gestureCents` des lignes, déjà
+   * comptée dans leurs effets. Absent d'un serveur plus ancien.
+   */
+  readonly gestureCents?: number;
   readonly lines: readonly DeliveredReviewNoteLineFiguresView[];
   readonly extras: readonly DeliveredReviewExtraFiguresView[];
   readonly changes: readonly DeliveredReviewChangeView[];

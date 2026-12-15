@@ -245,6 +245,14 @@ Après, `pricing_gesture` et `kind = gesture` sont sur des factures émises
   de plus à bâtir. Au dialogue, la sous-ligne « laissé au client » propose
   « Offrir l'article laissé », qui pré-remplit ce geste.
 
+## 9 bis. Pour plus tard
+
+- **Un réglage « le geste peut passer sous la limite »** (souhaité par Hugo le
+  2026-12-15). Aujourd'hui la limite refuse toujours (Q3). Le réglage, éteint
+  par défaut et posé par la comptabilité, laisserait un geste descendre sous
+  la limite, en le consignant (`pricing_gesture` dirait la limite franchie).
+  Pas conçu ; à reprendre une fois le geste en service.
+
 ## 10. Ce que `vitruve` a contredit (2026-12-15)
 
 Quatre bloquants, vérifiés et intégrés : la facture effaçait la promotion

@@ -51,6 +51,8 @@ export function orderLineDataOf(line: OrderLineSnapshot): Prisma.OrderLineCreate
       line.pricing?.rejected == null
         ? Prisma.DbNull
         : line.pricing.rejected.map((entry) => ({ ...entry, scope: { ...entry.scope } })),
+    // Le geste ponctuel figé avec le prix ; `Prisma.DbNull` : aucun geste.
+    pricingGesture: line.pricing?.gesture == null ? Prisma.DbNull : { ...line.pricing.gesture },
     // Même distinction, et elle porte ici l'enjeu le plus lourd du
     // fichier : `Prisma.DbNull` dit « on ne sait pas », là où un `[]`
     // écrit affirmerait « aucun allergène ». Sur une commande qu'on

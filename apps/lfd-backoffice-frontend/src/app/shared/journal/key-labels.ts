@@ -525,6 +525,14 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     billableAfterCents: 'À facturer après (bon corrigé)',
     replaced: 'Remplace une correction précédente',
   },
+  // Le geste commercial sur une commande remise (`plan-geste-commercial.md`).
+  'order.gesture_recorded': {
+    supplement: 'Complément du geste',
+    chainUnitMillicents: 'Prix de la commande (HT, l’unité)',
+    unitPriceMillicents: 'Prix après le geste (HT, l’unité)',
+    totalHtCents: 'Montant du complément (HT)',
+    totalCents: 'Montant du complément (TTC)',
+  },
   // Le complément constaté après coup (`le-pointage-et-les-rattrapages.md`).
   'order.supplement_recorded': {
     origin: 'Commande d’origine',

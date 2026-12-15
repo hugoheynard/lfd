@@ -18,8 +18,13 @@ import {
   type DeliveredReviewReasonCode,
 } from "./accounting-delivered-review-reasons.js";
 import { orderSaleUnitSchema } from "./order.js";
+import {
+  deliveredReviewGestureSchema,
+  type DeliveredReviewGesturePayload,
+} from "./accounting-delivered-review-gestures.js";
 
 export * from "./accounting-delivered-review-reasons.js";
+export * from "./accounting-delivered-review-gestures.js";
 
 /**
  * **« Revoir le bon remis »**, le geste composé
@@ -55,9 +60,9 @@ export type DeliveredReviewCorrectionPayload = z.infer<typeof deliveredReviewCor
 
 /**
  * Le prix des remplaçants d'une revue : ceux d'un remplacement, et
- * `offered` — le remplaçant d'un article laissé au client offert par un
- * geste commercial. Le geste commercial n'est pas encore en service : le
- * domaine refuse `offered` avec sa phrase.
+ * `offered`, que le domaine refuse avec sa phrase : un remplaçant s'offre par
+ * un remplacement « au prix du remplaçant » suivi d'un geste commercial
+ * (`gestures`).
  */
 export const DELIVERED_REVIEW_PRICINGS = [...SUBSTITUTION_PRICINGS, "offered"] as const;
 export type DeliveredReviewPricing = (typeof DELIVERED_REVIEW_PRICINGS)[number];
@@ -109,8 +114,9 @@ export const DELIVERED_REVIEW_LINES_MAX = 50;
 
 /**
  * **Les écarts au bon remis** : le livré, les remplacements, les articles en
- * plus, et le prix par défaut des remplaçants — pour ceux qui n'en portent pas
- * (le domaine le juge). Au moins un écart.
+ * plus, les gestes commerciaux, et le prix par défaut des remplaçants — pour
+ * ceux qui n'en portent pas (le domaine le juge). Au moins un écart.
+ * `gestures` est facultatif : un écran qui ne le connaît pas n'en envoie pas.
  */
 export const deliveredReviewInputSchema = z.strictObject({
   corrections: z.array(deliveredReviewCorrectionSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
@@ -119,6 +125,8 @@ export const deliveredReviewInputSchema = z.strictObject({
     .max(DELIVERED_REVIEW_LINES_MAX)
     .default([]),
   extras: z.array(deliveredReviewExtraSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
+  // Facultatif sans défaut : une revue sans geste se range et se rejoue telle qu'avant lui.
+  gestures: z.array(deliveredReviewGestureSchema).max(DELIVERED_REVIEW_LINES_MAX).exactOptional(),
   replacementPricing: z.enum(DELIVERED_REVIEW_PRICINGS).nullable().default(null),
 });
 export type DeliveredReviewInputPayload = z.infer<typeof deliveredReviewInputSchema>;
@@ -138,6 +146,8 @@ export const deliveredReviewSeenSchema = z.strictObject({
    * sont ramenés au prix d'origine. `null` : un seul complément, ou aucun.
    */
   extrasSupplement: deliveredSupplementSeenSchema.nullable().default(null),
+  /** Le complément des gestes commerciaux. `null` : aucun geste. */
+  gestureSupplement: deliveredSupplementSeenSchema.nullable().default(null),
   ceilingCents: z.number().int().min(0),
   replacementPricing: z.enum(SUBSTITUTION_PRICINGS).nullable(),
 });
@@ -215,6 +225,8 @@ export interface DeliveredReviewActView {
   readonly corrections: readonly DeliveredReviewCorrectionPayload[];
   readonly replacements: readonly DeliveredReviewReplacementPayload[];
   readonly extras: readonly DeliveredReviewExtraPayload[];
+  /** Absent d'une revue rangée avant les gestes. */
+  readonly gestures?: readonly DeliveredReviewGesturePayload[];
   readonly replacementPricing: DeliveredReviewInputPayload["replacementPricing"];
   readonly seen: DeliveredReviewSeenView;
 }

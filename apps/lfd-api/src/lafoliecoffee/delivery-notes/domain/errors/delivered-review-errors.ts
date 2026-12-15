@@ -46,7 +46,18 @@ export type DeliveredReviewInputProblem =
       readonly said: number;
       readonly missing: number;
     }
-  | { readonly kind: "kept_quantity_missing"; readonly sku: string };
+  | { readonly kind: "kept_quantity_missing"; readonly sku: string }
+  | { readonly kind: "gesture_twice"; readonly sku: string }
+  | { readonly kind: "gesture_on_extra"; readonly sku: string }
+  | { readonly kind: "gesture_not_on_note"; readonly sku: string }
+  | { readonly kind: "gesture_value_mismatch"; readonly sku: string }
+  | { readonly kind: "gesture_reason_missing"; readonly sku: string }
+  | {
+      readonly kind: "gesture_more_than_delivered";
+      readonly sku: string;
+      readonly said: number;
+      readonly delivered: number;
+    };
 
 function problemMessage(reference: string, problem: DeliveredReviewInputProblem): string {
   switch (problem.kind) {
@@ -57,7 +68,7 @@ function problemMessage(reference: string, problem: DeliveredReviewInputProblem)
     case "pricing_without_replacement":
       return `La revue du bon de la commande ${reference} dit un prix de remplaçant sans aucun remplacement : retirez le prix, ou ajoutez le remplacement.`;
     case "offered_not_yet":
-      return `La revue du bon de la commande ${reference} offre un remplaçant : le geste commercial qui l'offrirait n'est pas encore en service. Choisissez le prix du remplaçant ; un geste commercial pourra s'ajouter quand il viendra.`;
+      return `La revue du bon de la commande ${reference} offre un remplaçant directement : choisissez le prix du remplaçant, puis faites un geste commercial « offert » sur la ligne.`;
     case "kept_as_ordered":
       return `L'article d'origine (${problem.sku}) est laissé au client : il reste facturé, et rien n'est perdu à compenser. Choisissez le prix du remplaçant.`;
     case "corrected_twice":
@@ -74,6 +85,18 @@ function problemMessage(reference: string, problem: DeliveredReviewInputProblem)
       return `${String(problem.missing)} ${problem.sku} manquent (commande ${reference}) : on ne peut en remplacer que ${String(problem.missing)} au plus, pas ${String(problem.said)}. Le reste des manquants est simplement non livré.`;
     case "kept_quantity_missing":
       return `L'article d'origine ${problem.sku} est dit laissé au client, mais aucun n'est parti (commande ${reference}) : indiquez combien sont partis, ou reprenez l'article au lieu de le laisser.`;
+    case "gesture_twice":
+      return `L'article ${problem.sku} porte deux gestes commerciaux dans la revue de la commande ${reference} : gardez-en un seul, pour toute la quantité.`;
+    case "gesture_on_extra":
+      return `L'article ${problem.sku} est un article en plus dans la revue de la commande ${reference} : un geste commercial se fait sur une ligne du bon remis, pas sur un article ajouté.`;
+    case "gesture_not_on_note":
+      return `L'article ${problem.sku} n'est pas sur le bon remis de la commande ${reference} : un geste commercial se fait sur une ligne partie.`;
+    case "gesture_value_mismatch":
+      return `Le geste commercial sur ${problem.sku} (commande ${reference}) ne dit pas sa valeur comme il faut : un pourcentage ou un prix par article demande un montant, « offert » n'en porte aucun.`;
+    case "gesture_reason_missing":
+      return `Le geste commercial sur ${problem.sku} (commande ${reference}) a le motif « Autre » sans texte : précisez le motif.`;
+    case "gesture_more_than_delivered":
+      return `${String(problem.delivered)} ${problem.sku} restent partis sur le bon de la commande ${reference} après la revue : le geste commercial porte au plus sur ${String(problem.delivered)}, pas ${String(problem.said)}. Réduisez le nombre d'articles.`;
   }
 }
 
@@ -114,6 +137,20 @@ export class DeliveredReviewUnpricedLineError extends TechnicalError {
     super(
       "delivery_notes.delivered_review.unpriced_line",
       `L'aperçu de la revue du bon de la commande ${reference} ne trouve pas le prix de l'article ${sku} dans le complément : rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
+    );
+  }
+}
+
+/**
+ * **Un geste commercial sur une commande offerte ou interne**
+ * (`plan-geste-commercial.md`, § 3) : rien n'y est facturé, il n'y a rien à
+ * réduire.
+ */
+export class GestureOnOfferedOrderError extends BusinessError {
+  constructor(reference: string, regime: string) {
+    super(
+      "delivery_notes.delivered_review.gesture_on_offered_order",
+      `La commande ${reference} est ${regime} : rien n'y est facturé, il n'y a rien à réduire. Retirez le geste commercial.`,
     );
   }
 }

@@ -3,6 +3,7 @@ import {
   inMemoryIntents,
 } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { DeliveredReviewDesking } from "../services/delivered-review-desking.js";
+import { DeliveredReviewGestureSupplement } from "../services/delivered-review-gesture-supplement.js";
 import { DeliveredReviewJudge } from "../services/delivered-review-judge.js";
 import { correctionScene } from "./delivered-correction-doubles.js";
 import { RecordingUnitOfWork, ScriptedSupplementPlacing } from "./substitution-doubles.js";
@@ -23,6 +24,7 @@ export async function deliveredReviewScene(ledger = new InMemoryGestureIntentLed
     new DeliveredReviewJudge(scene.judge, scene.notes),
     placing,
     scene.writing,
+    new DeliveredReviewGestureSupplement(placing, scene.events),
     inMemoryIntents(ledger),
     new RecordingUnitOfWork(steps),
   );
