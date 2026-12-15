@@ -1,4 +1,5 @@
 import type { SubstitutionPricing } from "./accounting-substitution.js";
+import type { DeliveredReviewPricedGestureView } from "./accounting-delivered-review-gestures.js";
 import type { OrderSaleUnit as SaleUnit } from "./order.js";
 
 /**
@@ -64,6 +65,12 @@ export interface DeliveredReviewReplacementPricesView {
   readonly atReplacementPriceCents: number;
 }
 
+/** Un geste du bon, après la revue, et ce que sa ligne facture. */
+export interface DeliveredReviewNoteGestureFiguresView extends DeliveredReviewPricedGestureView {
+  /** Le montant HT de la ligne du bon : `quantity` au prix du geste ; 0 pour « offert ». */
+  readonly amountCents: number;
+}
+
 /** Une ligne du bon remis, avec son prix et ce que la revue lui fait. */
 export interface DeliveredReviewNoteLineFiguresView {
   readonly sku: string;
@@ -82,24 +89,31 @@ export interface DeliveredReviewNoteLineFiguresView {
   /** Les manquants non livrés, sans remplaçant : `manquants − remplacés`. */
   readonly unreplacedQuantity: number;
   readonly unitPriceMillicents: number;
-  /** La somme du `ledger`, et du geste (`gestureCents`) ; 0 pour une ligne inchangée. */
+  /** La somme du `ledger`, des gestes (`gestureCents`) et des compléments ramenés (`movedGestureCents`) ; 0 pour une ligne inchangée. */
   readonly effectCents: number;
   readonly ledger: readonly DeliveredReviewLedgerEntryView[];
   readonly replacement: DeliveredReviewReplacementPricesView | null;
-  /**
-   * Les articles de la ligne qu'un geste commercial réduit ; 0 sans geste.
-   * Absents d'un serveur plus ancien, comme les trois suivants.
-   */
+  /** @deprecated Le geste unique d'un complément ; n'est plus émis, lire `noteGestures`. */
   readonly gestureQuantity?: number;
-  /** Le prix de la commande avant le geste (palier et remises rejoués) ; `null` sans geste. */
+  /** @deprecated Cf. `gestureQuantity`. */
   readonly chainUnitMillicents?: number | null;
-  /** Le prix par article après le geste ; `null` sans geste. */
+  /** @deprecated Cf. `gestureQuantity`. */
   readonly gestureUnitMillicents?: number | null;
+  /** Les gestes du bon sur cet article après la revue, dans l'ordre de leurs lignes ; `[]` sans geste. */
+  readonly noteGestures?: readonly DeliveredReviewNoteGestureFiguresView[];
+  /** Ce qui reste facturé au prix de la commande après la revue, et son montant HT. */
+  readonly orderPriceQuantity?: number;
+  readonly orderPriceCents?: number;
   /**
-   * Ce que le geste fait à la facture, HT, signé : les articles quittent le bon
-   * au prix de la ligne et reviennent au prix du geste. 0 sans geste.
+   * Ce que le CHANGEMENT des gestes fait à la facture, HT, signé : négatif
+   * quand on en pose, positif quand on en retire, 0 quand ils ne bougent pas.
    */
   readonly gestureCents?: number;
+  /**
+   * Ce que les compléments ramenés facturaient de cet article, HT, en négatif :
+   * ils ne le facturent plus. 0 sans complément ramené.
+   */
+  readonly movedGestureCents?: number;
 }
 
 /** Un article parti en plus, à son prix. */
@@ -166,7 +180,10 @@ export type DeliveredReviewChangeView =
 
 /** Les chiffres HT de la revue. */
 export interface DeliveredReviewFiguresView {
-  /** Ce que la facture du mois compte de cette commande, HT, avant la revue : le bon remis. */
+  /**
+   * Ce que la facture du mois compte de cette commande, HT, avant la revue : le
+   * bon remis, et les compléments « geste » que la revue ramène.
+   */
   readonly beforeCents: number;
   /** Après : le bon corrigé et remplacé, et les compléments que la revue écrit. */
   readonly afterCents: number;

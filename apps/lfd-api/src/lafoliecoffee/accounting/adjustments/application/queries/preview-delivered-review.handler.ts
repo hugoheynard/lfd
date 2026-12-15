@@ -2,7 +2,11 @@ import type { DeliveredReviewPreviewView } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { DeliveredReviewDesk } from "../../../../delivery-notes/domain/ports/delivered-review.desk.js";
-import { reviewOf, seenDocumentOf } from "../gestures/delivered-review.executor.js";
+import {
+  legacyRefusalOf,
+  reviewOf,
+  seenDocumentOf,
+} from "../gestures/delivered-review.executor.js";
 import { PreviewDeliveredReviewQuery } from "./preview-delivered-review.query.js";
 
 /**
@@ -24,6 +28,10 @@ export class PreviewDeliveredReviewHandler implements IQueryHandler<
   constructor(private readonly desk: DeliveredReviewDesk) {}
 
   async execute(query: PreviewDeliveredReviewQuery): Promise<DeliveredReviewPreviewView> {
+    const legacy = legacyRefusalOf(query.review);
+    if (legacy !== null) {
+      return legacy;
+    }
     const preview = await this.desk.preview(query.orderId, reviewOf(query.review));
     if (preview.kind === "refused") {
       return preview;

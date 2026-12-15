@@ -1,7 +1,7 @@
+import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import type { DeliveryNoteSource } from "../entities/delivery-note.js";
 import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
 import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-errors.js";
-import { gesturesOf, reviewGesturesOf } from "./delivered-review-gestures.js";
 import type {
   DeliveredReviewRequest,
   DeliveredReviewSaid,
@@ -27,6 +27,9 @@ import type {
  * d'origine ». Un original laissé au client ne déduit rien : sans quantité
  * dite, le remplaçant accompagne son livré (dit, sinon celui du bon).
  *
+ * `broughtBack` : les articles des compléments « geste » ramenés sur le bon,
+ * livrés comme les siens.
+ *
  * @throws {DeliveredReviewInputInvalidError} rien ne manque, plus de
  *   remplacés que de manquants, ou un laissé dont rien n'est parti.
  */
@@ -34,9 +37,10 @@ export function resolvedReviewOf(
   order: DeliveryNoteSource,
   noteLines: readonly DeliveryNoteLineState[],
   said: DeliveredReviewSaid,
+  broughtBack: readonly DepartingQuantity[] = [],
 ): DeliveredReviewRequest {
   const ordered = sumBySku(order.lines);
-  const onNote = sumBySku(noteLines);
+  const onNote = sumBySku([...noteLines, ...broughtBack]);
   const nameOf = (sku: string) => noteLines.find((line) => line.sku === sku)?.productName ?? sku;
   const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) =>
     new DeliveredReviewInputInvalidError(order.orderNumber, problem);
@@ -68,11 +72,6 @@ export function resolvedReviewOf(
     corrections: correctionsOf(said.corrections, lifted, onNote),
     replacements,
     extras: said.extras,
-    gestures: reviewGesturesOf(
-      order.orderNumber,
-      gesturesOf(said),
-      said.extras.map((line) => line.sku),
-    ),
     replacementPricing: said.replacementPricing,
   };
 }

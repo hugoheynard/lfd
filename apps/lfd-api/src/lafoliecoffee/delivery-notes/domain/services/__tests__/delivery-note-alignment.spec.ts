@@ -346,6 +346,21 @@ describe("alignmentOf — annulation de la commande, plusieurs BL", () => {
     expect(other.toState().status).toBe("planned");
   });
 
+  // Régression : sans cette règle, chaque passage du réconciliateur avertirait.
+  it("🔴 annulée en doublon, son geste ramené sur l'origine : son BL remis dit vrai", () => {
+    const handedOver = planned();
+    handedOver.handOver(HANDED_OVER_AT, RECEIVED_ON);
+
+    const result = alignmentOf(
+      order({ status: "cancelled", movedToNote: true }),
+      [handedOver],
+      context,
+    );
+
+    expect(result).toEqual({ change: "none" });
+    expect(handedOver.toState().status).toBe("handed_over");
+  });
+
   it("annulée avec pour seul BL un BL déjà annulé : rien à faire", () => {
     const voided = planned();
     voided.void(CONFIRMED_AT);

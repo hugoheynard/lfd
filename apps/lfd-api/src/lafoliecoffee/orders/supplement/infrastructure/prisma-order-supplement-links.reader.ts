@@ -7,6 +7,7 @@ import {
   type OrderSupplementLinkRecord,
   type SupplementGesture,
 } from "../domain/ports/order-supplement-links.reader.js";
+import { isMovedToNote, MOVED_TO_NOTE_SELECT } from "./moved-gesture-order.js";
 
 const ISO_DAY_LENGTH = 10;
 
@@ -48,11 +49,14 @@ export class PrismaOrderSupplementLinksReader extends OrderSupplementLinksReader
         recordedAt: true,
         recordedByStaffId: true,
         proposalId: true,
-        order: { select: { orderNumber: true } },
+        order: { select: { orderNumber: true, ...MOVED_TO_NOTE_SELECT } },
         originOrder: { select: { orderNumber: true, receivedOn: true } },
       },
     });
-    return rows.map((row) => ({
+    const asked = new Set(ids);
+    // Ramené sur le bon de son origine, il ne compte plus parmi ses compléments.
+    const shown = rows.filter((row) => !isMovedToNote(row.order) || !asked.has(row.originOrderId));
+    return shown.map((row) => ({
       supplementOrderId: row.orderId,
       supplementOrderNumber: row.order.orderNumber,
       originOrderId: row.originOrderId,

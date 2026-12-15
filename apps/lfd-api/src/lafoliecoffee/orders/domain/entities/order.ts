@@ -250,25 +250,6 @@ export class Order {
   }
 
   /**
-   * **Le complément « geste » d'une revue du bon remis**
-   * (`plan-geste-commercial.md`, § 2.3) : les articles qu'un geste commercial
-   * réduit, au compte comme leur origine. Même composition que
-   * {@link supplement}, sauf le total : un geste « offert » le ramène à zéro,
-   * et c'est une vente au compte à zéro, voulue (`intended_settlement =
-   * account`, `commandes-a-zero-et-offertes.md`, § 2) — la facture le dit
-   * « rien à payer ».
-   *
-   * @throws {SupplementWithoutStaffError} @throws {SupplementWithoutDayError}
-   * @throws {OfferedDeliveryChargedError} le panier facture un port.
-   */
-  static gestureSupplement(input: SupplementDraftInput, origin: SupplementOrigin): Order {
-    const order = Order.composeSupplement(supplementDraftOf(input, origin), origin);
-    order.intendSettlement("account");
-    order.deferPayment();
-    return order;
-  }
-
-  /**
    * **Le complément d'une commande offerte ou interne**
    * (`commandes-a-zero-et-offertes.md`, § 5) : ce qui est parti en plus
    * est offert comme son origine. Même composition que {@link supplement}

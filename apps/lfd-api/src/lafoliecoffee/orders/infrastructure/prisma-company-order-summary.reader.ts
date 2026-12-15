@@ -14,6 +14,7 @@ import {
   type CompanyOrderSummaryScope,
 } from "../domain/ports/company-order-summary.reader.js";
 import type { OrderSummarySource } from "../domain/services/order-summary.js";
+import { NOT_MOVED_TO_NOTE } from "../supplement/infrastructure/moved-gesture-order.js";
 import { companyOrderWallOf } from "./company-order-wall.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 
@@ -64,7 +65,9 @@ export class PrismaCompanyOrderSummaryReader extends CompanyOrderSummaryReader {
 
   async ordersFor(scope: CompanyOrderSummaryScope): Promise<readonly OrderSummarySource[]> {
     const rows = await this.prisma.order.findMany({
-      where: { AND: [companyOrderWallOf(scope), { id: { in: [...scope.orderIds] } }] },
+      where: {
+        AND: [companyOrderWallOf(scope), { id: { in: [...scope.orderIds] } }, NOT_MOVED_TO_NOTE],
+      },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: SUMMARY_SELECT,
     });

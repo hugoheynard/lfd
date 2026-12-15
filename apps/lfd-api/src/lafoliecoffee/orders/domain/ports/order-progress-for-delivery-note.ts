@@ -21,6 +21,11 @@ export interface DeliveryNoteOrderProgress extends DeliveryNoteOrder {
   readonly handedOverAt: Date | null;
   /** Jour de réception `AAAA-MM-JJ`, ou `null`. */
   readonly receivedOn: string | null;
+  /**
+   * Annulée en doublon de son origine, dont le bon porte désormais son geste
+   * commercial : SON bon reste remis, et c'est juste. Absent = non.
+   */
+  readonly movedToNote?: true;
 }
 
 /**

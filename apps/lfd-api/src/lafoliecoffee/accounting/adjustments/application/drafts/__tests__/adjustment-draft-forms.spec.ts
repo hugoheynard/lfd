@@ -129,6 +129,15 @@ describe("DeliveredReviewDraftForm", () => {
     expect(form.payloadOf(document)).toEqual(payload);
   });
 
+  it("🔴 « tous les gestes retirés » n'est pas « pas touché » : la liste vide se range", () => {
+    const form = new DeliveredReviewDraftForm();
+    const payload = { noteGestures: [], movedGestureOrders: ["ord_788"] };
+
+    expect(form.documentOf(payload)).toEqual(payload);
+    expect(form.payloadOf(form.documentOf(payload))).toEqual(payload);
+    expect(form.documentOf({ corrections: [] })).not.toHaveProperty("noteGestures");
+  });
+
   it("un brouillon écrit avant le geste se relit comme avant", () => {
     const form = new DeliveredReviewDraftForm();
     const document = {

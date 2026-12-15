@@ -1,19 +1,25 @@
-import { DeliveredReviewInputInvalidError } from "../../errors/delivered-review-errors.js";
+import type { OrderLinePriceLimit } from "../../../../orders/domain/ports/order-line-price-limits.reader.js";
+import { movableOrder } from "../../../application/__tests__/review-gesture-doubles.js";
 import {
   ensureGesturesFit,
-  gesturesOf,
-  reviewGesturesOf,
+  mergedGesturesOf,
+  noteGesturesOf,
+  sameGestures,
   type SaidGesture,
 } from "../delivered-review-gestures.js";
-import { reviewDepartingOf } from "../delivered-review-lines.js";
-import { lineGestureFiguresOf } from "../delivered-review-gesture-figures.js";
-import { handedOverNote, ORDER, REPLACEMENT_SKU } from "./delivered-review.fixture.js";
+import { broughtBackOf, recopiedGesturesOf } from "../moved-gestures.js";
+import { changesGestures, gesturesSeenOf, sameGesturesSeen } from "../review-gestures-seen.js";
+import { ORDER } from "./delivered-review.fixture.js";
+import { departingGesture, halfPriceGesture } from "./departing-gesture.fixture.js";
 
 /**
- * Les gestes commerciaux d'une revue, en pur (`plan-geste-commercial.md`,
- * §§ 2.3, 2.4 et 3) : leur forme, ce qui reste parti, le bon Q → Q − N, et
- * l'écart d'un centime montré sans compensation.
+ * Les gestes commerciaux d'une revue, en pur (`plan-geste-sur-le-bon.md`,
+ * §§ 2.2, 2.4 et 4.2) : le prix figé de la commande pour base, sa limite figée
+ * pour limite, et « touché » jugé contre l'état vivant.
  */
+
+const CHAIN = ORDER.lines[0]?.unitPriceMillicents ?? 0;
+const NAME = ORDER.lines[0]?.productName ?? "";
 
 function said(overrides: Partial<SaidGesture> = {}): SaidGesture {
   return {
@@ -27,138 +33,193 @@ function said(overrides: Partial<SaidGesture> = {}): SaidGesture {
   };
 }
 
-function codeOf(run: () => unknown): string | null {
-  try {
-    run();
-    return null;
-  } catch (error: unknown) {
-    return error instanceof DeliveredReviewInputInvalidError ? error.code : "autre";
-  }
+function limit(lowestUnitMillicents: number | null): ReadonlyMap<string, OrderLinePriceLimit> {
+  return new Map([["CRO", { kind: "known", lowestUnitMillicents }]]);
 }
 
-describe("reviewGesturesOf — la forme d'un geste", () => {
-  it("garde le motif avec le geste, et « offert » sans valeur", () => {
-    expect(reviewGesturesOf("ORD-1", [said({ mode: "offered", value: null })], [])).toEqual([
-      { sku: "CRO", quantity: 6, gesture: { mode: "offered", reasonCode: "damaged_goods" } },
+function refusalOf(run: () => unknown): { readonly code: unknown; readonly message: string } {
+  try {
+    run();
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return { code: "code" in error ? error.code : null, message: error.message };
+    }
+  }
+  throw new Error("Aucun refus.");
+}
+
+describe("noteGesturesOf — au prix de la commande, jamais retarifé", () => {
+  it("🔴 plusieurs gestes sur un article, dans l'ordre de la saisie", () => {
+    const gestures = noteGesturesOf(
+      ORDER,
+      [said({ mode: "offered", value: null, quantity: 10 }), said({ quantity: 10 })],
+      limit(null),
+    );
+
+    expect(gestures).toMatchObject([
+      { rank: 1, quantity: 10, chainUnitMillicents: CHAIN, unitPriceMillicents: 0 },
+      { rank: 2, quantity: 10, chainUnitMillicents: CHAIN, unitPriceMillicents: CHAIN / 2 },
     ]);
   });
 
+  it("🔴 la limite figée refuse, en nommant l'article et le maximum", () => {
+    const refusal = refusalOf(() => noteGesturesOf(ORDER, [said()], limit(CHAIN * 0.6)));
+
+    expect(refusal.code).toBe("delivery_notes.gesture.below_price_limit");
+    expect(refusal.message).toContain(`au plus −40 % sur « ${NAME} »`);
+  });
+
+  it("le geste qui tombe pile sur la limite passe", () => {
+    expect(
+      noteGesturesOf(ORDER, [said({ value: 4_000 })], limit(CHAIN * 0.6))[0]?.unitPriceMillicents,
+    ).toBe(CHAIN * 0.6);
+  });
+
+  it("🔴 un prix déjà à sa limite le dit, et jamais « au plus 0 % »", () => {
+    const refusal = refusalOf(() => noteGesturesOf(ORDER, [said({ value: 1 })], limit(CHAIN)));
+
+    expect(refusal.code).toBe("delivery_notes.gesture.at_price_limit");
+    expect(refusal.message).toContain(`« ${NAME} »`);
+    expect(refusal.message).toContain("déjà à sa limite");
+    expect(refusal.message).not.toContain("0 %");
+    // À un millicentime de la limite, la marge s'arrondit à zéro : même phrase.
+    expect(
+      refusalOf(() => noteGesturesOf(ORDER, [said({ value: 100 })], limit(CHAIN - 1))).code,
+    ).toBe("delivery_notes.gesture.at_price_limit");
+  });
+
+  it("🔴 une commande sans trace de prix : la limite n'est pas connue, pas absente", () => {
+    for (const limits of [new Map(), new Map([["CRO", { kind: "unknown" as const }]])]) {
+      expect(refusalOf(() => noteGesturesOf(ORDER, [said()], limits)).code).toBe(
+        "delivery_notes.gesture.price_limit_unknown",
+      );
+    }
+  });
+
   it.each([
-    ["deux gestes sur un article", [said(), said()], [], "gesture_twice"],
-    ["un geste sur un article en plus", [said({ sku: "BRI" })], ["BRI"], "gesture_on_extra"],
-    ["« Autre » sans texte", [said({ reasonCode: "other" })], [], "gesture_reason_missing"],
-    [
-      "un prix sans valeur",
-      [said({ mode: "unit_price", value: null })],
-      [],
-      "gesture_value_mismatch",
-    ],
-  ])("%s est refusé", (_case, gestures, extras, kind) => {
-    expect(codeOf(() => reviewGesturesOf("ORD-1", gestures, extras))).toBe(
+    ["« Autre » sans texte", { reasonCode: "other", reasonNote: "  " }, "gesture_reason_missing"],
+    ["un prix sans valeur", { mode: "unit_price", value: null }, "gesture_value_mismatch"],
+    ["« offert » avec une valeur", { mode: "offered", value: 1 }, "gesture_value_mismatch"],
+    ["un article hors du bon", { sku: "BRI" }, "gesture_not_on_note"],
+  ] as const)("%s est refusé", (_case, overrides, kind) => {
+    expect(refusalOf(() => noteGesturesOf(ORDER, [said(overrides)], limit(null))).code).toBe(
       `delivery_notes.delivered_review.${kind}`,
     );
   });
 
-  it("« Autre » avec un texte passe", () => {
-    expect(
-      reviewGesturesOf("ORD-1", [said({ reasonCode: "other", reasonNote: "écrasés" })], []),
-    ).toHaveLength(1);
-  });
+  it.each([
+    ["un prix par article égal au prix", { mode: "unit_price", value: CHAIN }, "price_not_lower"],
+    ["un pourcentage hors bornes", { value: 10_001 }, "value_invalid"],
+  ] as const)("%s est refusé, article nommé", (_case, overrides, kind) => {
+    const refusal = refusalOf(() => noteGesturesOf(ORDER, [said(overrides)], limit(null)));
 
-  it("une revue d'avant les gestes n'en porte aucun", () => {
-    expect(gesturesOf({})).toEqual([]);
+    expect(refusal.code).toBe(`delivery_notes.gesture.${kind}`);
+    expect(refusal.message).toContain(NAME);
   });
 });
 
 describe("ensureGesturesFit — jamais plus que ce qui reste parti", () => {
-  const onNote = new Set(["CRO"]);
+  it("la somme des gestes d'un article compte, pas chacun", () => {
+    const six = [{ sku: "CRO", quantity: 6 }];
 
-  it("tout ce qui reste parti peut être donné", () => {
-    expect(() =>
-      ensureGesturesFit("ORD-1", onNote, new Map([["CRO", 6]]), [{ sku: "CRO", quantity: 6 }]),
-    ).not.toThrow();
-  });
-
-  it("un de plus est refusé", () => {
+    expect(() => ensureGesturesFit(ORDER, six, [{ sku: "CRO", quantity: 6 }])).not.toThrow();
     expect(
-      codeOf(() =>
-        ensureGesturesFit("ORD-1", onNote, new Map([["CRO", 6]]), [{ sku: "CRO", quantity: 7 }]),
-      ),
+      refusalOf(() =>
+        ensureGesturesFit(ORDER, six, [
+          { sku: "CRO", quantity: 4 },
+          { sku: "CRO", quantity: 3 },
+        ]),
+      ).code,
     ).toBe("delivery_notes.delivered_review.gesture_more_than_delivered");
   });
 });
 
-describe("reviewDepartingOf — le bon d'origine perd les articles du geste", () => {
-  const percent = { mode: "percent" as const, value: 5_000, reasonCode: "damaged_goods" };
+describe("sameGestures — « touché » contre l'état vivant", () => {
+  it("l'ordre et les espaces du texte ne comptent pas", () => {
+    const other = said({ reasonCode: "other", reasonNote: "écrasés" });
 
-  it("🔴 ORD-656 : 40 croissants, 6 en geste → le bon dit 34", () => {
-    const departing = reviewDepartingOf(ORDER, handedOverNote(), {
-      corrections: [],
-      replacements: [],
-      gestures: [{ sku: "CRO", quantity: 6, gesture: percent }],
-    });
-
-    expect(departing.departing).toEqual([{ sku: "CRO", quantity: 34 }]);
-    expect(departing.corrected).toBeNull();
-    expect(departing.lines).toEqual([]);
-  });
-
-  it("le geste se mesure après les repris : 36 partis, 10 remplacés, 26 restent à donner au plus", () => {
-    const request = {
-      corrections: [{ sku: "CRO", delivered: 36 }],
-      replacements: [
-        {
-          replaced: { sku: "CRO", quantity: 10 },
-          originalKept: false,
-          pricing: null,
-          replacement: { sku: REPLACEMENT_SKU, quantity: 10, saleUnit: "piece" as const },
-        },
-      ],
-    };
-
-    expect(
-      reviewDepartingOf(ORDER, handedOverNote(), {
-        ...request,
-        gestures: [{ sku: "CRO", quantity: 26, gesture: percent }],
-      }).departing,
-    ).toEqual([{ sku: "CRO", quantity: 0 }]);
-    expect(
-      codeOf(() =>
-        reviewDepartingOf(ORDER, handedOverNote(), {
-          ...request,
-          gestures: [{ sku: "CRO", quantity: 27, gesture: percent }],
-        }),
-      ),
-    ).toBe("delivery_notes.delivered_review.gesture_more_than_delivered");
-  });
-});
-
-describe("lineGestureFiguresOf — l'écart d'un centime se montre, il ne se compense pas", () => {
-  it("3 articles à 0,33333 € quittent le bon pour 1,00 €, et reviennent offerts", () => {
-    const figures = lineGestureFiguresOf(
-      "ORD-1",
-      { sku: "CRO", saleUnit: "piece", unitPriceMillicents: 33_333, remaining: 4 },
-      { sku: "CRO", quantity: 3, gesture: { mode: "offered", reasonCode: "goodwill" } },
-      [
-        {
-          sku: "CRO",
-          productName: "Croissant",
-          saleUnit: "piece",
-          quantity: 3,
-          unitPriceMillicents: 0,
-          vatRate: 5.5,
-          lineTotalCents: 0,
-          chainUnitMillicents: 33_333,
-        },
-      ],
+    expect(sameGestures([said(), other], [{ ...other, reasonNote: " écrasés " }, said()])).toBe(
+      true,
     );
+  });
 
-    // total(4) = 1,33 € ; total(1) = 0,33 € : le bon perd 1,00 €, pas 3 × 0,33.
-    expect(figures).toEqual({
-      gestureQuantity: 3,
-      chainUnitMillicents: 33_333,
-      gestureUnitMillicents: 0,
-      gestureCents: -100,
-    });
+  it.each([
+    ["la quantité", { quantity: 5 }],
+    ["la valeur", { value: 4_000 }],
+    ["le motif", { reasonCode: "goodwill" }],
+    ["le texte du motif", { reasonNote: "mouillés" }],
+  ])("%s compte", (_case, overrides) => {
+    expect(sameGestures([said()], [said(overrides)])).toBe(false);
+  });
+
+  it("deux fois le même geste n'est pas une fois", () => {
+    expect(sameGestures([said(), said()], [said(), said({ quantity: 5 })])).toBe(false);
+  });
+});
+
+describe("les compléments ramenés", () => {
+  it("🔴 rendent leurs articles et recopient leurs gestes ; les mêmes s'additionnent", () => {
+    const first = movableOrder();
+    const second = movableOrder({ orderId: "ord_790", orderNumber: "ORD-790" });
+    const orders = [first, second];
+
+    expect(broughtBackOf(orders)).toEqual([{ sku: "CRO", quantity: 6 }]);
+    expect(mergedGesturesOf([], orders.flatMap(recopiedGesturesOf))).toEqual([
+      {
+        sku: "CRO",
+        quantity: 6,
+        mode: "offered",
+        value: null,
+        reasonCode: "damaged_goods",
+        reasonNote: "",
+      },
+    ]);
+  });
+
+  it("un motif « Autre », dont la ligne ne garde pas le texte, dit d'où il vient", () => {
+    const [line] = movableOrder().lines;
+    if (line?.gesture == null) {
+      throw new Error("La ligne de la fixture porte un geste.");
+    }
+    const gesture = { ...line.gesture, reasonCode: "other" };
+
+    expect(recopiedGesturesOf(movableOrder({ lines: [{ ...line, gesture }] }))).toMatchObject([
+      { reasonCode: "other", reasonNote: "Repris de ORD-788" },
+    ]);
+  });
+});
+
+describe("ce que l'auteur a vu des gestes", () => {
+  const moved = { orderId: "ord_788", orderNumber: "ORD-788", totalHtCents: 0, totalCents: 0 };
+
+  it("🔴 sans geste ni complément, `seen` n'a aucun champ de plus : l'empreinte d'avant", () => {
+    expect(gesturesSeenOf([], [], [])).toEqual({});
+  });
+
+  it("🔴 poser, retirer et ramener changent l'état ; garder, non", () => {
+    expect(changesGestures(gesturesSeenOf([], [departingGesture()], []))).toBe(true);
+    expect(changesGestures(gesturesSeenOf([departingGesture()], [], []))).toBe(true);
+    expect(changesGestures(gesturesSeenOf([], [], [moved]))).toBe(true);
+    expect(changesGestures(gesturesSeenOf([departingGesture()], [departingGesture()], []))).toBe(
+      false,
+    );
+    expect(changesGestures({})).toBe(false);
+  });
+
+  it("deux répartitions ne se confondent pas, même au même total", () => {
+    const one = gesturesSeenOf([], [departingGesture({ quantity: 2 })], []);
+    const two = gesturesSeenOf([], [halfPriceGesture({ quantity: 4 })], []);
+
+    expect(sameGesturesSeen(one, one)).toBe(true);
+    expect(sameGesturesSeen(one, two)).toBe(false);
+    expect(sameGesturesSeen(one, {})).toBe(false);
+    expect(
+      sameGesturesSeen(
+        { movedGestureOrders: [moved] },
+        {
+          movedGestureOrders: [{ ...moved, totalCents: 1 }],
+        },
+      ),
+    ).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  DeliveredReviewGesturePayload,
   DeliveredReviewInputPayload,
   DeliveredReviewLineReasonPayload,
   DeliveredReviewSeenView,
@@ -61,7 +62,7 @@ const GESTURE = "delivered_review";
  * @throws {DeliveredReviewInputInvalidError} la saisie se contredit.
  * @throws {DraftNotOpenError} @throws {DraftChangedConcurrentlyError}
  * @throws {DraftOfAnotherGestureError} le brouillon nommé.
- * @throws {GestureRightMissingError} un geste commercial sans son droit.
+ * @throws {GestureRightMissingError} les gestes du bon changeraient, sans le droit de le faire.
  */
 @CommandHandler(ProposeDeliveredReviewCommand)
 export class ProposeDeliveredReviewHandler implements ICommandHandler<
@@ -110,9 +111,6 @@ export class ProposeDeliveredReviewHandler implements ICommandHandler<
     command: ProposeDeliveredReviewCommand,
     seal: (sealed: SealedProposal) => Promise<void>,
   ): Promise<SealedProposal> {
-    if ((command.review.gestures ?? []).length > 0 && !command.mayGesture) {
-      throw new GestureRightMissingError();
-    }
     const executor = this.executors.of(GESTURE);
     const payload = executor.readPayload(documentOf(command.review));
     // Les motifs propres se jugent avant l'aperçu : un « Autre » sans texte refuse tout de suite.
@@ -125,6 +123,11 @@ export class ProposeDeliveredReviewHandler implements ICommandHandler<
     }
     if (!sameDocument(preview.seen, seen)) {
       throw new ProposalSeenChangedError();
+    }
+    // Sur l'écart avec l'état vivant, que `seen` dit : retirer un geste n'en
+    // porte plus aucun, et renvoyer ceux en place n'en change aucun.
+    if (executor.changesGestures(seen) && !command.mayGesture) {
+      throw new GestureRightMissingError();
     }
     const reference = (await this.numbers.numbersOf([command.orderId])).get(command.orderId);
     if (reference === undefined) {
@@ -198,20 +201,28 @@ function documentOf(review: DeliveredReviewInputPayload): GestureDocument {
       saleUnit: line.saleUnit,
       ...reasonOf(line.reason),
     })),
-    // Absents d'une revue sans geste : l'empreinte d'une proposition d'avant eux ne change pas.
-    ...(review.gestures === undefined || review.gestures.length === 0
+    // Absents, ils le restent : le document d'une revue sans geste ne change pas.
+    // Une liste VIDE se range : elle veut dire « retirer tous les gestes ».
+    ...(review.noteGestures === undefined
       ? {}
-      : {
-          gestures: review.gestures.map((line) => ({
-            sku: line.sku,
-            quantity: line.quantity,
-            mode: line.mode,
-            value: line.value,
-            reasonCode: line.reasonCode,
-            reasonNote: line.reasonNote,
-          })),
-        }),
+      : { noteGestures: review.noteGestures.map(gestureDocumentOf) }),
+    ...(review.movedGestureOrders === undefined
+      ? {}
+      : { movedGestureOrders: [...review.movedGestureOrders] }),
+    // L'ancien champ, gardé tel quel : l'exécuteur le refuse avec sa phrase.
+    ...(review.gestures === undefined ? {} : { gestures: review.gestures.map(gestureDocumentOf) }),
     replacementPricing: review.replacementPricing,
+  };
+}
+
+function gestureDocumentOf(line: DeliveredReviewGesturePayload) {
+  return {
+    sku: line.sku,
+    quantity: line.quantity,
+    mode: line.mode,
+    value: line.value,
+    reasonCode: line.reasonCode,
+    reasonNote: line.reasonNote,
   };
 }
 
@@ -222,6 +233,17 @@ function seenDocumentOf(seen: DeliveredReviewSeenView): GestureDocument {
     supplement: supplementSeenDocumentOf(seen.supplement),
     extrasSupplement: supplementSeenDocumentOf(seen.extrasSupplement),
     gestureSupplement: supplementSeenDocumentOf(seen.gestureSupplement),
+    ...(seen.noteGestures === undefined
+      ? {}
+      : {
+          noteGestures: {
+            before: seen.noteGestures.before.map((gesture) => ({ ...gesture })),
+            after: seen.noteGestures.after.map((gesture) => ({ ...gesture })),
+          },
+        }),
+    ...(seen.movedGestureOrders === undefined
+      ? {}
+      : { movedGestureOrders: seen.movedGestureOrders.map((order) => ({ ...order })) }),
     ceilingCents: seen.ceilingCents,
     replacementPricing: seen.replacementPricing,
   };

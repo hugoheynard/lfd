@@ -8,6 +8,7 @@ import { DeliveredReviewDraftForm } from "./application/drafts/delivered-review-
 import { SubstitutionDraftForm } from "./application/drafts/substitution-draft.form.js";
 import { ProposeDeliveredReviewHandler } from "./application/commands/propose-delivered-review.handler.js";
 import { DeliveredReviewExecutor } from "./application/gestures/delivered-review.executor.js";
+import { GetDeliveredReviewStateHandler } from "./application/queries/get-delivered-review-state.handler.js";
 import { PreviewDeliveredReviewHandler } from "./application/queries/preview-delivered-review.handler.js";
 import { AdminDeliveredReviewController } from "./http/admin-delivered-review.controller.js";
 import { AdminDeliveredReviewDraftController } from "./http/admin-delivered-review-draft.controller.js";
@@ -226,6 +227,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PreviewDeliveredCorrectionHandler,
   PreviewDeliveredSupplementHandler,
   PreviewSubstitutionHandler,
+  GetDeliveredReviewStateHandler,
   PreviewDeliveredReviewHandler,
   ListAdjustmentProposalsHandler,
   GetOrderAdjustmentStateHandler,

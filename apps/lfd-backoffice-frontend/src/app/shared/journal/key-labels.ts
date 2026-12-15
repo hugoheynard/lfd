@@ -562,6 +562,18 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     totalHtCents: 'Montant du complément (HT)',
     totalCents: 'Montant du complément (TTC)',
   },
+  // Les gestes commerciaux portés par le bon (`plan-geste-sur-le-bon.md`).
+  'order.gestures_changed': {
+    before: 'Gestes avant',
+    after: 'Gestes après',
+    chainUnitMillicents: 'Prix de la commande (HT, l’unité)',
+    unitPriceMillicents: 'Prix après le geste (HT, l’unité)',
+    reasonNote: 'Texte du motif',
+  },
+  'order.gesture_moved_to_note': {
+    totalHtCents: 'Montant que le complément facturait (HT)',
+    totalCents: 'Montant que le complément facturait (TTC)',
+  },
   // Le complément constaté après coup (`le-pointage-et-les-rattrapages.md`).
   'order.supplement_recorded': {
     origin: 'Commande d’origine',

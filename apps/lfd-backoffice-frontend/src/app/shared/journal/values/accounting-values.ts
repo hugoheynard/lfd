@@ -248,14 +248,14 @@ export const SUPPLEMENT_KIND = domain('sorte d’un complément', {
   gesture: 'Geste commercial',
 });
 
-/** La forme d'un geste commercial (`order.gesture_recorded`, `plan-geste-commercial.md`). */
+/** La forme d'un geste commercial (`order.gestures_changed`, `order.gesture_recorded`). */
 export const GESTURE_MODE = domain('forme d’un geste commercial', {
   offered: 'Offert',
   percent: 'Pourcentage',
   unit_price: 'Prix par article',
 });
 
-/** Le motif interne d'un geste commercial (`order.gesture_recorded`). */
+/** Le motif interne d'un geste commercial (mêmes faits). */
 export const GESTURE_REASON = domain('motif d’un geste commercial', GESTURE_REASON_LABELS);
 
 /** Le prix choisi d'un remplacement (`order.supplement_recorded`, plan du prix du remplacement). */

@@ -16,11 +16,15 @@ import {
   ORDER_AMOUNTS_SELECT,
   orderAmountsOf,
 } from "./order-money-columns.js";
+import {
+  isMovedToNote,
+  MOVED_TO_NOTE_SELECT,
+} from "../supplement/infrastructure/moved-gesture-order.js";
 
 const BILLING_SELECT = {
   id: true,
   orderNumber: true,
-  status: true,
+  ...MOVED_TO_NOTE_SELECT,
   receivedOn: true,
   // « Partiel » : la règle unique que les bons publient — une décision de
   // départ pour UN envoi, ou un livré corrigé vivant (§ 34, B1).
@@ -36,6 +40,7 @@ function billingOf(row: BillingRow): OrderBilling {
     orderId: row.id,
     reference: row.orderNumber,
     status: row.status,
+    ...(isMovedToNote(row) ? { movedToNote: true } : {}),
     partial: settlesOnNotesOf(row),
     receivedOn: dayOf(row.receivedOn),
     orderAmounts: orderAmountsOf(row),

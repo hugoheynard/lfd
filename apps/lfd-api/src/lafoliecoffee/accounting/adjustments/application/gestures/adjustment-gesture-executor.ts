@@ -137,6 +137,24 @@ export abstract class AdjustmentGestureExecutor<
     return [];
   }
 
+  /**
+   * Vrai : ce que l'auteur a vu change l'état des gestes commerciaux du bon, et
+   * demande `b2b_accounting_adjustments_gesture:write`. Se lit sur `seen`, que
+   * l'exécution recompare : un état qui a bougé depuis refuse, sans que le droit
+   * ait à être rejugé à part.
+   */
+  changesGestures(_seen: S): boolean {
+    return false;
+  }
+
+  /**
+   * Les autres commandes que le geste change, en plus de celle de la
+   * proposition : leur pointage tombe avec le sien.
+   */
+  otherOrdersOf(_payload: P): readonly string[] {
+    return [];
+  }
+
   /** @throws {GestureDocumentUnreadableError} la forme ne tient plus. */
   readPayload(raw: GestureDocument): P {
     const parsed = this.payloadSchema.safeParse(raw);

@@ -42,13 +42,21 @@ export interface JudgedCorrection {
   readonly order: DeliveryNoteOrderProgress;
   readonly note: DeliveryNote;
   readonly departing: readonly DepartingQuantity[];
-  /** Les gestes commerciaux du bon corrigé : ceux de la correction vivante, gardés. */
+  /** Les gestes commerciaux du bon corrigé : ceux de la correction vivante, ou ceux de la revue. */
   readonly gestures: readonly DepartingGesture[];
   readonly outcome: DeliveredCorrectionOutcome<DeliveryNoteOrderProgress>;
   /** Les règles d'argent figées de la commande, celles qui ont recomposé le bon. */
   readonly adjustments: FrozenOrderAdjustments;
   /** Le régime de la commande, relu par le juge : il dit si la correction est sans argent. */
   readonly regime: SettlementRegime;
+}
+
+/** Ce qu'une revue du bon remis dit des gestes ; absent : la correction garde ceux du bon. */
+export interface CorrectionGestures {
+  /** L'état des gestes après la correction, en entier, prix compris. */
+  readonly gestures?: readonly DepartingGesture[];
+  /** Les compléments « geste commercial » que la revue ramène sur ce bon. */
+  readonly movedOrderIds?: readonly string[];
 }
 
 /**
@@ -98,8 +106,9 @@ export class CorrectionOrderUnreadableError extends TechnicalError {
  * remonté qu'un complément « geste commercial » porte déjà, et l'issue.
  *
  * **Une correction garde les gestes commerciaux du bon** : ils se relisent sur
- * la correction vivante, et le bon se recompose avec eux. Un livré ramené sous
- * leur somme est refusé.
+ * la correction vivante, et le bon se recompose avec eux. Seule la revue du bon
+ * remis dit les siens ({@link CorrectionGestures}). Un livré ramené sous leur
+ * somme est refusé.
  *
  * @throws {DeliveredCorrectionRefusedError} @throws {DeliveredInputInvalidError}
  * @throws {DeliveredCorrectionUnchangedError} @throws {OriginalPriceLockedError}
@@ -153,12 +162,13 @@ export class DeliveredCorrectionJudge {
     order: DeliveryNoteOrderProgress,
     note: DeliveryNote,
     departing: readonly DepartingQuantity[],
+    said: CorrectionGestures = {},
   ): Promise<JudgedCorrection> {
     const quantities = deliveredQuantitiesOf(order, departing);
-    await this.ensureNotOnGestureSupplement(order, note, quantities);
-    const gestures = await this.liveGesturesOf(order.orderId);
+    await this.ensureNotOnGestureSupplement(order, note, quantities, said.movedOrderIds);
+    const gestures = said.gestures ?? (await this.liveGesturesOf(order.orderId));
     const adjustments = await this.adjustmentsOf(order);
-    const regime = (await this.subjectOf(order)).settlementRegime;
+    const regime = await this.regimeOf(order);
     const outcome = deliveredCorrectionOutcomeOf(
       order,
       note,
@@ -172,7 +182,8 @@ export class DeliveredCorrectionJudge {
    * Un livré remonté ne reprend pas des articles qu'un complément « geste
    * commercial » facture déjà. La revue l'appelle aussi sur son livré d'AVANT
    * les remplacements : des articles « manquants » à remplacer peuvent être
-   * ceux du geste. Les compléments ne se lisent que si un article remonte.
+   * ceux du geste. Les compléments ne se lisent que si un article remonte ;
+   * ceux que la revue ramène (`movedOrderIds`) rendent les leurs.
    *
    * @throws {DeliveredOnGestureSupplementError}
    */
@@ -180,16 +191,26 @@ export class DeliveredCorrectionJudge {
     order: DeliveryNoteOrderProgress,
     note: DeliveryNote,
     delivered: readonly DepartingQuantity[],
+    movedOrderIds: readonly string[] = [],
   ): Promise<void> {
     const raised = raisedOn(note, delivered);
     if (raised.length > 0) {
       const supplements = await this.gestureSupplements.onOrigins([order.orderId]);
-      ensureNotOnGestureSupplements(order, raised, supplements);
+      ensureNotOnGestureSupplements(
+        order,
+        raised,
+        supplements.filter((one) => !movedOrderIds.includes(one.supplementOrderId)),
+      );
     }
   }
 
+  /** Le régime de la commande : offerte ou interne, elle se corrige sans argent. */
+  async regimeOf(order: DeliveryNoteOrderProgress): Promise<SettlementRegime> {
+    return (await this.subjectOf(order)).settlementRegime;
+  }
+
   /** Les gestes de la correction vivante ; vide sans correction, ou sans geste. */
-  private async liveGesturesOf(orderId: string): Promise<readonly DepartingGesture[]> {
+  async liveGesturesOf(orderId: string): Promise<readonly DepartingGesture[]> {
     const live = await this.corrections.liveDepartingFor([orderId]);
     return live.get(orderId)?.gestures ?? [];
   }

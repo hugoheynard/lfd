@@ -26,6 +26,12 @@ export interface OrderBillingSnapshot {
   readonly billable: BillableAmounts | null;
   /** `AAAA-MM-JJ`, posé avec `billable`. */
   readonly settledOn: string | null;
+  /**
+   * Annulée parce que son geste commercial est ramené sur le bon de son
+   * origine : ses montants restent, en mémoire de ce qu'elle facturait, et plus
+   * rien ne les lit. Absent = non.
+   */
+  readonly movedToNote?: true;
 }
 
 /** Le rang de la commande elle-même : son BL suit ses totaux. */
@@ -126,11 +132,11 @@ export class OrderBilling {
    * la règle — la recopie pour une commande à un BL complet, la somme des BL
    * pour une commande partielle ou à plusieurs envois. Vide si tout concorde ou rien n'est posé ;
    * `["settlement"]` pour des montants posés sur une commande qui n'est pas
-   * soldée.
+   * soldée. Un complément ramené sur le bon de son origine n'a pas d'écart.
    */
   gapsOf(notes: readonly HandedOverNoteAmounts[]): readonly string[] {
     const { billable, settledOn } = this.state;
-    if (billable === null) {
+    if (billable === null || this.state.movedToNote === true) {
       return [];
     }
     const settlement = this.settlementOf(notes);

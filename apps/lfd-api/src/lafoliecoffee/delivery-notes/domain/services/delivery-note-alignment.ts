@@ -25,6 +25,11 @@ export interface FollowedOrder extends DeliveryNoteSource {
   readonly handedOverAt: Date | null;
   /** `AAAA-MM-JJ`, ou `null` si pas encore reçue. */
   readonly receivedOn: string | null;
+  /**
+   * Annulée parce que son geste commercial est ramené sur le bon de son
+   * origine : la marchandise est bien partie, son bon reste remis.
+   */
+  readonly movedToNote?: true;
 }
 
 /**
@@ -116,7 +121,8 @@ export function alignmentOf(
 ): DeliveryNoteAlignment {
   // Non retirée : rien n'est parti, le BL tombe comme celui d'une annulée.
   if (order.status === "cancelled" || order.status === "no_show") {
-    return voidingOf(notes, context.now);
+    // Son bon remis dit vrai : rien à annuler, et rien à signaler.
+    return order.movedToNote === true ? NONE : voidingOf(notes, context.now);
   }
   if (order.status === "draft" || order.status === "in_production") {
     return UNREPAIRABLE("dead_status");

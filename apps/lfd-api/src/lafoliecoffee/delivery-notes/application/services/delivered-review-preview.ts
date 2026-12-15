@@ -26,14 +26,11 @@ export function previewOf(
     noteNumber: judged.noteNumber,
     correctionLines: outcome.correction?.lines ?? [],
     receivedOn: judged.receivedOn,
-    pricedAsOf: (prepared.main ?? prepared.extras ?? prepared.gesture)?.pricedAsOf ?? null,
-    // Un geste ne se chiffre jamais au prix du jour : son complément est refusé avant.
+    pricedAsOf: (prepared.main ?? prepared.extras)?.pricedAsOf ?? null,
     pricedToday: prepared.main?.pricedToday === true || prepared.extras?.pricedToday === true,
     supplementLines: supplementLinesOf(judged),
     discountCents:
-      (outcome.supplement?.discountCents ?? 0) +
-      (outcome.extrasSupplement?.discountCents ?? 0) +
-      (outcome.gestureSupplement?.discountCents ?? 0),
+      (outcome.supplement?.discountCents ?? 0) + (outcome.extrasSupplement?.discountCents ?? 0),
     totalBeforeCents: outcome.totalBeforeCents,
     totalAfterCents: outcome.totalAfterCents,
     withoutMoney:
@@ -67,17 +64,19 @@ function figuresOf(judged: JudgedReview): DeliveredReviewFigures | null {
   }
   const supplementsCents =
     (outcome.seen.supplement?.totalHtCents ?? 0) +
-    (outcome.seen.extrasSupplement?.totalHtCents ?? 0) +
-    (outcome.seen.gestureSupplement?.totalHtCents ?? 0);
+    (outcome.seen.extrasSupplement?.totalHtCents ?? 0);
+  const { before, after, moved } = judged.gestures;
+  // Un complément ramené était facturé avant la revue, et ne l'est plus après.
+  const movedCents = moved.reduce((sum, order) => sum + order.totalHtCents, 0);
   return deliveredReviewFiguresOf({
     reference: judged.noteNumber,
     request: judged.review,
     ordered: judged.ordered,
     noteLines: judged.noteLines,
     supplementLines: supplementLinesOf(judged),
-    gestureLines: outcome.gestureSupplement?.lines ?? [],
+    gestures: { before, after, movedLines: moved.flatMap((order) => order.lines) },
     invoiced: {
-      beforeCents: noteInvoiced.beforeCents,
+      beforeCents: noteInvoiced.beforeCents + movedCents,
       afterCents: noteInvoiced.afterCents + supplementsCents,
     },
   });

@@ -82,6 +82,8 @@ export interface SubstitutionSeen {
 export interface SubstitutionPricingInput {
   readonly pricing: SubstitutionReadPricing;
   readonly before: Pick<DeliveryNoteState, "lines" | "terms" | "plannedAt">;
+  /** Le bon après, quand la cible ne se lit pas sur le bon corrigé (ses gestes commerciaux à part). */
+  readonly after?: Pick<DeliveryNoteState, "lines" | "terms">;
   /** Les remises de panier figées de la commande, dans l'ordre d'application. */
   readonly discounts: readonly FrozenBasketDiscount[];
 }
@@ -192,7 +194,7 @@ function ceilingOf<T extends DeliveryNoteSource>(
         reference,
         createdAt: pricing.before.plannedAt,
         before: pricing.before,
-        after: correction.source,
+        after: pricing.after ?? correction.source,
         discounts: pricing.discounts,
         vatRate,
       });

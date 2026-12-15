@@ -20,11 +20,14 @@ import {
 import { orderSaleUnitSchema } from "./order.js";
 import {
   deliveredReviewGestureSchema,
+  deliveredReviewMovedGestureOrderSchema,
+  deliveredReviewNoteGesturesSeenSchema,
   type DeliveredReviewGesturePayload,
 } from "./accounting-delivered-review-gestures.js";
 
 export * from "./accounting-delivered-review-reasons.js";
 export * from "./accounting-delivered-review-gestures.js";
+export type * from "./accounting-delivered-review-state.js";
 
 /**
  * **« Revoir le bon remis »**, le geste composé
@@ -61,8 +64,7 @@ export type DeliveredReviewCorrectionPayload = z.infer<typeof deliveredReviewCor
 /**
  * Le prix des remplaçants d'une revue : ceux d'un remplacement, et
  * `offered`, que le domaine refuse avec sa phrase : un remplaçant s'offre par
- * un remplacement « au prix du remplaçant » suivi d'un geste commercial
- * (`gestures`).
+ * un remplacement « au prix du remplaçant » suivi d'un geste commercial.
  */
 export const DELIVERED_REVIEW_PRICINGS = [...SUBSTITUTION_PRICINGS, "offered"] as const;
 export type DeliveredReviewPricing = (typeof DELIVERED_REVIEW_PRICINGS)[number];
@@ -112,11 +114,17 @@ export const DELIVERED_REVIEW_TAKEN_OVER_MAX = 3;
 /** Au-delà, la saisie n'est plus une revue d'un bon : une borne du `jsonb` rangé. */
 export const DELIVERED_REVIEW_LINES_MAX = 50;
 
+/** Les compléments « geste commercial » ramenés en une fois, au plus. */
+export const DELIVERED_REVIEW_MOVED_ORDERS_MAX = 20;
+
 /**
  * **Les écarts au bon remis** : le livré, les remplacements, les articles en
- * plus, les gestes commerciaux, et le prix par défaut des remplaçants — pour
- * ceux qui n'en portent pas (le domaine le juge). Au moins un écart.
- * `gestures` est facultatif : un écran qui ne le connaît pas n'en envoie pas.
+ * plus, l'état voulu des gestes commerciaux, les compléments à ramener, et le
+ * prix par défaut des remplaçants — pour ceux qui n'en portent pas (le domaine
+ * le juge). Au moins un écart.
+ *
+ * Les champs des gestes sont facultatifs SANS défaut : absents, une revue se
+ * range, s'empreinte et se rejoue comme avant eux.
  */
 export const deliveredReviewInputSchema = z.strictObject({
   corrections: z.array(deliveredReviewCorrectionSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
@@ -125,7 +133,29 @@ export const deliveredReviewInputSchema = z.strictObject({
     .max(DELIVERED_REVIEW_LINES_MAX)
     .default([]),
   extras: z.array(deliveredReviewExtraSchema).max(DELIVERED_REVIEW_LINES_MAX).default([]),
-  // Facultatif sans défaut : une revue sans geste se range et se rejoue telle qu'avant lui.
+  /**
+   * **L'état VOULU des gestes du bon, en entier** — plusieurs par article.
+   * Absent : les gestes en place restent. `[]` : tous se retirent. Renvoyer
+   * l'état en place ne touche pas le bon.
+   */
+  noteGestures: z
+    .array(deliveredReviewGestureSchema)
+    .max(DELIVERED_REVIEW_LINES_MAX)
+    .exactOptional(),
+  /**
+   * Les compléments « geste commercial » de la commande à ramener sur ce bon,
+   * par identifiant. Sans `noteGestures`, leurs gestes s'ajoutent à ceux du
+   * bon ; avec, `noteGestures` dit l'état final, les leurs compris. Leurs
+   * articles reviennent au livré, sauf livré dit dans `corrections`.
+   */
+  movedGestureOrders: z
+    .array(z.string().trim().min(1))
+    .max(DELIVERED_REVIEW_MOVED_ORDERS_MAX)
+    .exactOptional(),
+  /**
+   * @deprecated Voulait dire « ajoute un complément ». Lu pour une page ou une
+   * proposition d'avant `noteGestures`, et toujours refusé par le domaine.
+   */
   gestures: z.array(deliveredReviewGestureSchema).max(DELIVERED_REVIEW_LINES_MAX).exactOptional(),
   replacementPricing: z.enum(DELIVERED_REVIEW_PRICINGS).nullable().default(null),
 });
@@ -146,8 +176,15 @@ export const deliveredReviewSeenSchema = z.strictObject({
    * sont ramenés au prix d'origine. `null` : un seul complément, ou aucun.
    */
   extrasSupplement: deliveredSupplementSeenSchema.nullable().default(null),
-  /** Le complément des gestes commerciaux. `null` : aucun geste. */
+  /** Le complément des gestes d'une proposition d'avant `noteGestures` ; `null` depuis. */
   gestureSupplement: deliveredSupplementSeenSchema.nullable().default(null),
+  /**
+   * Les gestes du bon avant et après. Absent : le bon ne change pas, ou n'en
+   * porte aucun des deux côtés.
+   */
+  noteGestures: deliveredReviewNoteGesturesSeenSchema.exactOptional(),
+  /** Les compléments ramenés sur le bon, chacun avec ce qu'il facturait. Absent : aucun. */
+  movedGestureOrders: z.array(deliveredReviewMovedGestureOrderSchema).exactOptional(),
   ceilingCents: z.number().int().min(0),
   replacementPricing: z.enum(SUBSTITUTION_PRICINGS).nullable(),
 });
@@ -181,7 +218,7 @@ export type DeliveredReviewPreviewView =
       readonly supplementLines: readonly DeliveredSupplementLineView[];
       /** Les remises du complément, plafond compris, en centimes HT. */
       readonly discountCents: number;
-      /** Le bon remis, TTC, avant le geste. */
+      /** Le bon remis, TTC, avant le geste — et les compléments ramenés, s'il y en a. */
       readonly totalBeforeCents: number;
       /** Le bon remis corrigé et le complément, TTC, après le geste. */
       readonly totalAfterCents: number;
@@ -225,7 +262,11 @@ export interface DeliveredReviewActView {
   readonly corrections: readonly DeliveredReviewCorrectionPayload[];
   readonly replacements: readonly DeliveredReviewReplacementPayload[];
   readonly extras: readonly DeliveredReviewExtraPayload[];
-  /** Absent d'une revue rangée avant les gestes. */
+  /** L'état voulu des gestes du bon, vide compris ; absent : ceux en place restent. */
+  readonly noteGestures?: readonly DeliveredReviewGesturePayload[];
+  /** Les compléments « geste » ramenés sur le bon ; `seen` les nomme. */
+  readonly movedGestureOrders?: readonly string[];
+  /** Une proposition d'avant `noteGestures` ; elle ne s'applique plus. */
   readonly gestures?: readonly DeliveredReviewGesturePayload[];
   readonly replacementPricing: DeliveredReviewInputPayload["replacementPricing"];
   readonly seen: DeliveredReviewSeenView;

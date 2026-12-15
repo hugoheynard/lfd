@@ -29,6 +29,10 @@ export interface OrderSupplementLinkRecord {
  * ceux dont une des commandes demandées est l'origine ou le complément, par
  * ordre d'écriture. Une seule lecture par lot. Séparé de l'écriture
  * (`SupplementLinks`, ISP).
+ *
+ * Un complément « geste commercial » **ramené** sur le bon de son origine n'est
+ * plus un complément d'elle : il n'y est que si on demande le complément
+ * lui-même, sans son origine — sa fiche et son bon disent encore d'où il vient.
  */
 export abstract class OrderSupplementLinksReader {
   abstract linksOf(orderIds: readonly string[]): Promise<readonly OrderSupplementLinkRecord[]>;

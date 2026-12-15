@@ -20,6 +20,17 @@ export function ensureOrderMember(role: OrderRole | null, companyId: string): vo
   }
 }
 
+/** Ce que le mur lit d'une commande : à qui elle est, et si le client la connaît. */
+export interface OrderOwnership {
+  readonly companyId: string | null;
+  readonly placedByUserId: string;
+  /**
+   * Un complément « geste commercial » ramené sur le bon de son origine : le
+   * client n'a rien commandé ni annulé, la commande n'existe pas pour lui.
+   */
+  readonly movedToNote?: boolean | undefined;
+}
+
 /**
  * Mur de **visibilité d'une commande**, une fois qu'on l'a lue. Deux régimes,
  * dérivés de la commande elle-même :
@@ -37,7 +48,7 @@ export function ensureOrderMember(role: OrderRole | null, companyId: string): vo
  * @throws {OrderNotFoundError} la commande n'est pas visible par ce demandeur.
  */
 export function ensureOrderVisible(
-  order: { readonly companyId: string | null; readonly placedByUserId: string },
+  order: OrderOwnership,
   actorUserId: string,
   role: OrderRole | null,
   orderId: string,
@@ -54,10 +65,13 @@ export function ensureOrderVisible(
  * écrire une seconde règle d'accès.
  */
 export function isOrderVisible(
-  order: { readonly companyId: string | null; readonly placedByUserId: string },
+  order: OrderOwnership,
   actorUserId: string,
   role: OrderRole | null,
 ): boolean {
+  if (order.movedToNote === true) {
+    return false;
+  }
   if (order.companyId === null) {
     return order.placedByUserId === actorUserId;
   }

@@ -17,6 +17,8 @@ export interface ReviewNoteArticle {
   readonly quantity: number;
   /** Ce qui est parti sous un geste que le bon porte : il garde son prix figé. */
   readonly gesturedQuantity: number;
+  /** Ce que facturent ses articles sous un geste. */
+  readonly gesturedCents: number;
   /** Ce que facturent ses articles au prix de la commande, gestes exclus. */
   readonly atOrderPriceCents: number;
 }
@@ -38,6 +40,8 @@ export function reviewNoteArticlesOf(
       quantity: (known?.quantity ?? 0) + line.quantity,
       gesturedQuantity:
         (known?.gesturedQuantity ?? 0) + (gesture === undefined ? 0 : line.quantity),
+      gesturedCents:
+        (known?.gesturedCents ?? 0) + (gesture === undefined ? 0 : line.lineTotalCents),
       atOrderPriceCents:
         (known?.atOrderPriceCents ?? 0) + (gesture === undefined ? line.lineTotalCents : 0),
     });

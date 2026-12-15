@@ -4,9 +4,9 @@
  * gestes semés sur un bon remis par l'agrégat et ses écritures, et la facture
  * du mois émise par la lecture et le calcul mêmes de la facture.
  *
- * ⚠️ Aucun écran n'écrit encore de geste dans ce modèle : la scène passe par
- * `DeliveredCorrection.record`, son dépôt, le juge et les écritures du livré
- * corrigé — jamais par un INSERT.
+ * La scène passe par `DeliveredCorrection.record`, son dépôt, le juge et les
+ * écritures du livré corrigé — jamais par un INSERT : les suites du papier et de
+ * la facture n'ont pas à rejouer la revue (`delivered-review-gesture.e2e-spec.ts`).
  */
 import { compareExact, fromCents, roundToCents } from "@lfd/money";
 

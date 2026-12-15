@@ -1,5 +1,6 @@
 import {
   deliveredReviewDraftPayloadSchema,
+  type DeliveredReviewDraftGesturePayload,
   type DeliveredReviewDraftPayload,
   type DeliveredReviewDraftReasonPayload,
 } from "@lfd/backoffice-contracts";
@@ -46,16 +47,10 @@ export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_rev
           reason: reasonDocumentOf(line.reason),
         }),
       ),
-      gestures: payload.gestures?.map((line) =>
-        compactDocument({
-          sku: line.sku,
-          quantity: line.quantity,
-          mode: line.mode,
-          value: line.value,
-          reasonCode: line.reasonCode,
-          reasonNote: line.reasonNote,
-        }),
-      ),
+      // Une liste vide se range : « tous les gestes retirés » n'est pas « pas touché ».
+      noteGestures: payload.noteGestures?.map(gestureDocumentOf),
+      movedGestureOrders: payload.movedGestureOrders,
+      gestures: payload.gestures?.map(gestureDocumentOf),
       replacementPricing: payload.replacementPricing,
       reasonCode: payload.reasonCode,
       reason: payload.reason,
@@ -69,6 +64,17 @@ export class DeliveredReviewDraftForm extends AdjustmentDraftForm<"delivered_rev
       ),
     });
   }
+}
+
+function gestureDocumentOf(line: DeliveredReviewDraftGesturePayload): GestureDocument {
+  return compactDocument({
+    sku: line.sku,
+    quantity: line.quantity,
+    mode: line.mode,
+    value: line.value,
+    reasonCode: line.reasonCode,
+    reasonNote: line.reasonNote,
+  });
 }
 
 function reasonDocumentOf(

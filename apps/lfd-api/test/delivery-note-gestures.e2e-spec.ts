@@ -13,7 +13,8 @@
  *   perdre un geste, et sans avertir ;
  * - « Corriger le livré » garde les gestes, et refuse de passer dessous.
  *
- * Les gestes se sèment par l'agrégat : aucun écran n'en écrit encore.
+ * Les gestes se sèment par l'agrégat ; la revue qui les pose a sa suite
+ * (`delivered-review-gesture.e2e-spec.ts`).
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
 import type { DeliveryNoteReconciliationReport } from "../src/lafoliecoffee/delivery-notes/application/commands/reconcile-delivery-notes.command.js";

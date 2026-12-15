@@ -1,7 +1,6 @@
 import type { SubstitutionReadPricing } from "@lfd/contracts";
 
 import type { OrderPricingRequest } from "../../../domain/entities/order-priced-draft.js";
-import type { LineGesture } from "../../../domain/services/price-line.js";
 import type {
   SupplementDraftInput,
   SupplementOrigin,
@@ -38,8 +37,6 @@ export interface SupplementQuote {
   /** L'instant dont le prix est tiré : l'origine, ou le geste (tarif inconnu ce jour-là). */
   readonly pricedAsOf: Date;
   readonly pricedToday: boolean;
-  /** Par SKU, le geste d'un complément « geste » ; vide pour tout autre. */
-  readonly gestures: ReadonlyMap<string, LineGesture>;
 }
 
 /**
@@ -59,8 +56,6 @@ export interface SupplementPlacingRequest {
   readonly proposalId: string;
   readonly reasonCode: string;
   readonly reason: string;
-  /** `gesture` : le complément des gestes commerciaux d'une revue, son lien est un `gesture`. */
-  readonly kind?: "gesture" | undefined;
   /**
    * Un remplacement : ce qu'il remplace, la remise de plafond du complément
    * (HT), le prix choisi. Absent : le complément ne porte que des articles en
@@ -88,9 +83,7 @@ export interface SupplementPlacingRequest {
  */
 export abstract class DeliveredSupplementPlacing {
   /**
-   * Hors verrou : l'origine jugée, puis le panier chiffré au jour de sa
-   * passation. `gestures` non vide : le complément « geste » d'une revue,
-   * au palier de ce qui est remis, chaque ligne réduite par son geste.
+   * Hors verrou : l'origine jugée, puis le panier chiffré au jour de sa passation.
    *
    * @throws {OrderNotFoundError} commande inconnue.
    * @throws {DeliveredSupplementRefusedError} l'origine ne reçoit pas de complément,
@@ -101,7 +94,6 @@ export abstract class DeliveredSupplementPlacing {
     originOrderId: string,
     lines: readonly SupplementRequestLine[],
     staffUserId: string,
-    gestures?: ReadonlyMap<string, LineGesture>,
   ): Promise<SupplementQuote>;
 
   /**

@@ -3,7 +3,7 @@ import { lineTotalCents, saleQuantity, type SaleUnit } from "@lfd/money";
 
 import type { SupplementLine } from "../../../orders/supplement/domain/services/supplement-outcome.js";
 import type { DeliveryNoteLineState } from "../value-objects/delivery-note-line.js";
-import { gestureOfLine } from "./delivered-review-gesture-figures.js";
+import { lineGesturesOf, type FiguredGestures } from "./review-gesture-figures.js";
 import { DeliveredReviewUnpricedLineError } from "../errors/delivered-review-errors.js";
 import {
   pricingOfReplacement,
@@ -36,8 +36,8 @@ export interface DeliveredReviewFiguresInput {
   readonly noteLines: readonly DeliveryNoteLineState[];
   /** Les lignes des compléments composés, à leur prix de la passation. */
   readonly supplementLines: readonly SupplementLine[];
-  /** Les lignes du complément « geste », réduites ; absentes ou vides sans geste. */
-  readonly gestureLines?: readonly SupplementLine[];
+  /** Les gestes du bon, et les lignes des compléments ramenés ; absent : ni l'un ni l'autre. */
+  readonly gestures?: FiguredGestures;
   /** Ce que la facture du mois compte, HT : avant, et après (bon et compléments). */
   readonly invoiced: { readonly beforeCents: number; readonly afterCents: number };
 }
@@ -51,7 +51,8 @@ export interface DeliveredReviewFiguresInput {
  * bon (`lineTotalCents`) : l'écart de quantité, les originaux repris, les
  * remplaçants au prix du complément — ou, « au prix d'origine », ce que
  * coûtaient les repris. Les remises de panier ne se répartissent pas par
- * ligne dans la facture : elles restent dans `remainderCents`.
+ * ligne dans la facture : elles restent dans `remainderCents`. Les gestes du bon
+ * et les compléments ramenés s'y ajoutent ({@link lineGesturesOf}).
  *
  * Un article fait UNE ligne de chiffres, toutes ses lignes du bon sommées
  * ({@link reviewNoteArticlesOf}) : un geste commercial découpe la sienne.
@@ -106,24 +107,28 @@ function identityOf(article: ReviewNoteArticle) {
 
 /**
  * Un article du bon : l'écart de quantité, puis son remplacement s'il en a un.
- * Les articles sous un geste que le bon porte déjà gardent leur prix figé :
- * l'écart ne se compte que sur les autres.
+ * Les articles sous un geste que la revue ne change pas gardent leur prix
+ * figé : l'écart ne se compte que sur les autres. Quand les gestes changent,
+ * l'écart se compte au prix de la commande, et le geste porte le reste.
  */
 function noteLineOf(
   input: DeliveredReviewFiguresInput,
   line: ReviewNoteArticle,
 ): ReviewNoteLineFigures {
+  const gestures = lineGesturesOf(input.gestures, line);
   const totalOf = (quantity: number) =>
-    priced(line.unitPriceMillicents, quantity - line.gesturedQuantity, line.saleUnit);
+    priced(line.unitPriceMillicents, quantity - gestures.steadyQuantity, line.saleUnit);
   const delivered =
-    input.request.corrections.find((one) => one.sku === line.sku)?.delivered ?? line.quantity;
+    input.request.corrections.find((one) => one.sku === line.sku)?.delivered ??
+    line.quantity + gestures.broughtBack;
   const ledger: ReviewLedgerEntry[] = [];
   if (delivered !== line.quantity) {
     ledger.push({
       kind: "quantity",
       quantityBefore: line.quantity,
       quantityAfter: delivered,
-      amountCents: totalOf(delivered) - line.atOrderPriceCents,
+      amountCents:
+        totalOf(delivered) - (gestures.changed ? totalOf(line.quantity) : line.atOrderPriceCents),
     });
   }
   const replacement = input.request.replacements.find((one) => one.replaced.sku === line.sku);
@@ -149,7 +154,9 @@ function noteLineOf(
   const replaced = prices?.missingQuantity ?? 0;
   const ordered = input.ordered.get(line.sku) ?? line.quantity;
   const missing = Math.max(ordered - (delivered - replaced), 0);
-  const gesture = gestureOfLine(input, line, delivered - replaced - line.gesturedQuantity);
+  // Ce que le bon gagne ou perd au prix de la commande, remplaçants exclus.
+  const atOrderPriceCents = totalOf(delivered - replaced) - totalOf(line.quantity);
+  const gestured = gestures.figuresOn(delivered - replaced, atOrderPriceCents);
   return {
     ...identityOf(line),
     orderedQuantity: ordered,
@@ -157,10 +164,13 @@ function noteLineOf(
     missingQuantity: missing,
     replacedQuantity: replaced,
     unreplacedQuantity: missing - replaced,
-    effectCents: ledger.reduce((sum, entry) => sum + entry.amountCents, 0) + gesture.gestureCents,
+    effectCents:
+      ledger.reduce((sum, entry) => sum + entry.amountCents, 0) +
+      gestured.gestureCents +
+      gestured.movedGestureCents,
     ledger,
     replacement: prices,
-    ...gesture,
+    ...gestured,
   };
 }
 

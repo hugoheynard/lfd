@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { BrandModule } from "../../platform/brand/brand.module.js";
 import { DELIVERED_CORRECTION_PROVIDERS } from "./delivered-correction.providers.js";
 import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
+import { DeliveredReviewStateReader } from "./domain/ports/delivered-review-state.reader.js";
 import { DeliveredReviewDesk } from "./domain/ports/delivered-review.desk.js";
 import { SubstitutionDesk } from "./domain/ports/substitution.desk.js";
 import { HandedOverNoteVersionReader } from "./domain/ports/handed-over-note-version.reader.js";
@@ -150,6 +151,7 @@ import {
     DeliveredCorrectionDesk,
     SubstitutionDesk,
     DeliveredReviewDesk,
+    DeliveredReviewStateReader,
     DeliveryNoteFollower,
     SupplementNoteBirth,
     SupplementOriginNotes,

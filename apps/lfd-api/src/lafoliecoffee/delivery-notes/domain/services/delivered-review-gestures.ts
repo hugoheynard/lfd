@@ -1,120 +1,221 @@
-import type { LineGesture } from "../../../orders/domain/services/price-line.js";
+import { compareExact, fromCents, roundToCents } from "@lfd/money";
+
+import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
+import type { OrderLinePriceLimit } from "../../../orders/domain/ports/order-line-price-limits.reader.js";
+import type { DepartingGesture } from "../../../orders/domain/value-objects/departing-gesture.js";
+import {
+  GestureBelowPriceLimitError,
+  GesturePriceAlreadyZeroError,
+  GesturePriceNotLowerError,
+  InvalidGestureError,
+} from "../../../pricing/domain/errors/gesture-errors.js";
+import { applyOneOffGesture, type OneOffGesture } from "../../../pricing/domain/one-off-gesture.js";
+import type { DeliveryNoteSource } from "../entities/delivery-note.js";
 import { DeliveredReviewInputInvalidError } from "../errors/delivered-review-errors.js";
+import {
+  NoteGesturePriceRefusedError,
+  NoteGestureValueInvalidError,
+  type GesturedArticleSaid,
+  type NoteGesturePriceProblem,
+} from "../errors/note-gesture-errors.js";
+import { gesturedBySku, wordingOf } from "./departing-gestures.js";
 
 /**
  * **Les gestes commerciaux d'une revue du bon remis, en pur**
- * (`plan-geste-commercial.md`, §§ 2.3 et 3). Un geste vise une ligne partie
- * du bon : ses N articles quittent le bon d'origine (Q → Q − N, prix
- * inchangé) et entrent dans le complément « geste », au prix de la commande
- * puis réduits. N ne dépasse jamais ce qui reste parti après la revue — le
- * livré corrigé, moins les remplacés repris ; un original laissé au client
- * reste parti, et se donne donc comme les autres (§ 9).
+ * (`plan-geste-sur-le-bon.md`, §§ 2.2 à 2.4). Un geste change le prix de N
+ * articles partis, jamais leur quantité. La base est le prix de la ligne de
+ * commande, la limite celle que la vente y a figée : rien n'est retarifé.
  */
 
-/** Un geste tel que l'équipe le dit : la valeur et le motif ne sont pas encore jugés. */
+/** Un geste tel que l'équipe le dit, ou tel que le bon le porte, sans ses prix. */
 export interface SaidGesture {
   readonly sku: string;
   readonly quantity: number;
-  readonly mode: LineGesture["mode"];
+  readonly mode: DepartingGesture["mode"];
   /** Points de base d'un `percent`, millicentimes d'un `unit_price` ; `null` pour `offered`. */
   readonly value: number | null;
   readonly reasonCode: string;
   readonly reasonNote: string;
 }
 
-/** Un geste jugé : la ligne, le nombre d'articles, et le geste que la chaîne du prix lit. */
-export interface ReviewGesture {
-  readonly sku: string;
-  readonly quantity: number;
-  readonly gesture: LineGesture;
-}
-
 const OTHER_REASON = "other";
 
+/** Le même geste, quantité mise à part : article, forme, valeur, motif et son texte. */
+function gestureKeyOf(gesture: Omit<SaidGesture, "quantity">): string {
+  const { sku, mode, value, reasonCode, reasonNote } = gesture;
+  return JSON.stringify([sku, mode, value, reasonCode, reasonNote.trim()]);
+}
+
 /**
- * La forme de chaque geste : un seul par article, jamais sur un article en
- * plus, une valeur pour un pourcentage ou un prix et aucune pour « offert »,
- * un texte pour le motif « Autre ». Le pourcentage borné et le prix positif
- * sont jugés par la chaîne du prix (`applyOneOffGesture`).
- *
- * @throws {DeliveredReviewInputInvalidError}
+ * Les deux listes disent-elles le même état ? L'ordre n'en est pas un : rouvrir
+ * la revue et renvoyer ce qu'elle montre ne touche pas le bon. Le texte libre
+ * du motif compte, lui.
  */
-export function reviewGesturesOf(
-  reference: string,
-  said: readonly SaidGesture[],
-  extraSkus: readonly string[],
-): readonly ReviewGesture[] {
-  const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) =>
-    new DeliveredReviewInputInvalidError(reference, problem);
-  const seen = new Set<string>();
-  return said.map((line) => {
-    if (seen.has(line.sku)) {
-      throw refuse({ kind: "gesture_twice", sku: line.sku });
-    }
-    seen.add(line.sku);
-    if (extraSkus.includes(line.sku)) {
-      throw refuse({ kind: "gesture_on_extra", sku: line.sku });
-    }
-    if (line.reasonCode === OTHER_REASON && line.reasonNote.trim() === "") {
-      throw refuse({ kind: "gesture_reason_missing", sku: line.sku });
-    }
-    return { sku: line.sku, quantity: line.quantity, gesture: lineGestureOf(reference, line) };
-  });
+export function sameGestures(left: readonly SaidGesture[], right: readonly SaidGesture[]): boolean {
+  const keysOf = (gestures: readonly SaidGesture[]) =>
+    gestures.map((one) => `${gestureKeyOf(one)}×${String(one.quantity)}`).sort();
+  const expected = keysOf(right);
+  return (
+    left.length === right.length && keysOf(left).every((key, index) => key === expected[index])
+  );
 }
 
-function lineGestureOf(reference: string, line: SaidGesture): LineGesture {
-  const { mode, value, reasonCode } = line;
-  if (mode === "offered" && value === null) {
-    return { mode, reasonCode };
+/** Les gestes de `moved` ajoutés à ceux de `kept` : deux gestes identiques n'en font qu'un. */
+export function mergedGesturesOf(
+  kept: readonly SaidGesture[],
+  moved: readonly SaidGesture[],
+): readonly SaidGesture[] {
+  const merged = new Map<string, SaidGesture>();
+  for (const gesture of [...kept, ...moved]) {
+    const key = gestureKeyOf(gesture);
+    const known = merged.get(key);
+    merged.set(
+      key,
+      known === undefined ? gesture : { ...known, quantity: known.quantity + gesture.quantity },
+    );
   }
-  if (mode !== "offered" && value !== null) {
-    return { mode, value, reasonCode };
-  }
-  throw new DeliveredReviewInputInvalidError(reference, {
-    kind: "gesture_value_mismatch",
-    sku: line.sku,
-  });
-}
-
-/** Par article, les articles que les gestes retirent du bon. */
-export function gesturedQuantitiesOf(
-  gestures: readonly Pick<ReviewGesture, "sku" | "quantity">[],
-): ReadonlyMap<string, number> {
-  return new Map(gestures.map((line) => [line.sku, line.quantity]));
+  return [...merged.values()];
 }
 
 /**
- * Chaque geste tient dans ce qui reste parti de sa ligne après la revue :
- * `remaining` est le livré corrigé moins les remplacés repris, par article.
+ * **Les gestes dits, au prix figé de leur ligne de commande** — dans l'ordre de
+ * la saisie, qui est celui de leurs lignes sur le bon. Leur somme, leur nombre
+ * et leurs doublons sont l'invariant du bon (`ensureGesturesHold`) ; ici, la
+ * forme de chacun, et son prix.
  *
- * @throws {DeliveredReviewInputInvalidError} un article absent du bon, ou plus
- *   d'articles que ce qui reste parti.
+ * @throws {DeliveredReviewInputInvalidError} un article hors du bon, une valeur
+ *   qui ne va pas avec la forme, « Autre » sans texte.
+ * @throws {NoteGesturePriceRefusedError} la limite de prix l'interdit, ou n'est
+ *   pas connue ; le geste ne baisse rien.
+ * @throws {NoteGestureValueInvalidError} un pourcentage hors bornes.
+ */
+export function noteGesturesOf(
+  order: Pick<DeliveryNoteSource, "orderNumber" | "lines">,
+  said: readonly SaidGesture[],
+  limits: ReadonlyMap<string, OrderLinePriceLimit>,
+): readonly DepartingGesture[] {
+  const { nameOf } = wordingOf(order);
+  const refuse = (problem: ConstructorParameters<typeof DeliveredReviewInputInvalidError>[1]) =>
+    new DeliveredReviewInputInvalidError(order.orderNumber, problem);
+  return said.map((gesture, index) => {
+    const sku = nameOf(gesture.sku);
+    const line = order.lines.find((one) => one.sku === gesture.sku);
+    if (line === undefined) {
+      throw refuse({ kind: "gesture_not_on_note", sku });
+    }
+    const asked = oneOffOf(gesture);
+    if (asked === null) {
+      throw refuse({ kind: "gesture_value_mismatch", sku });
+    }
+    if (gesture.reasonCode === OTHER_REASON && gesture.reasonNote.trim() === "") {
+      throw refuse({ kind: "gesture_reason_missing", sku });
+    }
+    const article = {
+      reference: order.orderNumber,
+      article: sku,
+      per: line.saleUnit === "weight" ? "le kilo" : "l'unité",
+    };
+    const chain = line.unitPriceMillicents;
+    return {
+      rank: index + 1,
+      sku: gesture.sku,
+      quantity: gesture.quantity,
+      mode: gesture.mode,
+      value: gesture.value,
+      reasonCode: gesture.reasonCode,
+      reasonNote: gesture.reasonNote.trim(),
+      chainUnitMillicents: chain,
+      unitPriceMillicents: gesturedPriceOf(article, asked, chain, limits.get(gesture.sku)),
+    };
+  });
+}
+
+/** Le geste que la fonction du prix lit ; `null` si la valeur ne va pas avec la forme. */
+function oneOffOf({ mode, value }: SaidGesture): OneOffGesture | null {
+  if (mode === "offered") {
+    return value === null ? { mode } : null;
+  }
+  return value === null ? null : { mode, value };
+}
+
+function gesturedPriceOf(
+  article: GesturedArticleSaid,
+  gesture: OneOffGesture,
+  chain: number,
+  limit: OrderLinePriceLimit | undefined,
+): number {
+  const refuse = (problem: NoteGesturePriceProblem) =>
+    new NoteGesturePriceRefusedError(article, problem);
+  if (limit?.kind !== "known") {
+    throw refuse({ kind: "price_limit_unknown" });
+  }
+  const lowest = limit.lowestUnitMillicents === null ? null : fromCents(limit.lowestUnitMillicents);
+  if (chain > 0 && lowest !== null && compareExact(fromCents(chain), lowest) <= 0) {
+    throw refuse({ kind: "at_price_limit", unitMillicents: chain });
+  }
+  try {
+    return roundToCents(applyOneOffGesture(gesture, fromCents(chain), lowest, chain));
+  } catch (refusal) {
+    throw namedRefusalOf(article, refusal, chain) ?? refusal;
+  }
+}
+
+/** Les refus de la fonction du prix, dits pour CET article ; `null` : une autre erreur. */
+function namedRefusalOf(
+  article: GesturedArticleSaid,
+  refusal: unknown,
+  chain: number,
+): Error | null {
+  if (refusal instanceof GestureBelowPriceLimitError) {
+    // Moins d'un centième de pour cent de marge : « au plus 0 % » ne dirait rien.
+    return new NoteGesturePriceRefusedError(
+      article,
+      refusal.maxDiscountBp === 0
+        ? { kind: "at_price_limit", unitMillicents: chain }
+        : {
+            kind: "below_price_limit",
+            maxDiscountBp: refusal.maxDiscountBp,
+            minUnitMillicents: refusal.minUnitMillicents,
+          },
+    );
+  }
+  if (refusal instanceof GesturePriceNotLowerError) {
+    return new NoteGesturePriceRefusedError(article, {
+      kind: "price_not_lower",
+      unitMillicents: chain,
+    });
+  }
+  if (refusal instanceof GesturePriceAlreadyZeroError) {
+    return new NoteGesturePriceRefusedError(article, { kind: "price_already_zero" });
+  }
+  return refusal instanceof InvalidGestureError
+    ? new NoteGestureValueInvalidError(article, refusal.reason)
+    : null;
+}
+
+/**
+ * Les gestes dits tiennent dans ce qui reste parti après la revue — le livré
+ * corrigé, moins les remplacés repris. Un original laissé au client reste
+ * parti, et se donne comme les autres.
+ *
+ * @throws {DeliveredReviewInputInvalidError} plus d'articles que ce qui reste parti.
  */
 export function ensureGesturesFit(
-  reference: string,
-  onNote: ReadonlySet<string>,
-  remaining: ReadonlyMap<string, number>,
-  gestures: readonly Pick<ReviewGesture, "sku" | "quantity">[],
+  order: Pick<DeliveryNoteSource, "orderNumber" | "lines">,
+  departing: readonly DepartingQuantity[],
+  gestures: readonly Pick<SaidGesture, "sku" | "quantity">[],
 ): void {
-  for (const { sku, quantity } of gestures) {
-    if (!onNote.has(sku)) {
-      throw new DeliveredReviewInputInvalidError(reference, { kind: "gesture_not_on_note", sku });
-    }
-    const delivered = remaining.get(sku) ?? 0;
+  const { nameOf, quantityOf } = wordingOf(order);
+  const left = new Map(departing.map(({ sku, quantity }) => [sku, quantity]));
+  for (const [sku, quantity] of gesturedBySku(gestures)) {
+    const delivered = left.get(sku) ?? 0;
     if (quantity > delivered) {
-      throw new DeliveredReviewInputInvalidError(reference, {
+      throw new DeliveredReviewInputInvalidError(order.orderNumber, {
         kind: "gesture_more_than_delivered",
-        sku,
-        said: quantity,
-        delivered,
+        sku: nameOf(sku),
+        said: quantityOf(sku, quantity),
+        delivered: quantityOf(sku, delivered),
       });
     }
   }
-}
-
-/** Les gestes d'une revue, dite ou résolue ; une revue d'avant eux n'en porte pas. */
-export function gesturesOf<G>(review: {
-  readonly gestures?: readonly G[] | undefined;
-}): readonly G[] {
-  return review.gestures ?? [];
 }

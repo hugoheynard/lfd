@@ -21,22 +21,16 @@ export type OneOffGesture =
   | { readonly mode: "unit_price"; readonly value: number };
 
 /**
- * Le geste tel qu'il a agi : la forme demandée, plus le prix de la chaîne
- * AVANT lui — celui que la facture compare à la promotion.
- */
-export type AppliedGesture = OneOffGesture & { readonly chainUnitMillicents: number };
-
-/**
- * Applique le geste **en exact**, après les quatre étages, et juge le plancher.
+ * Applique le geste **en exact** au prix qu'a fait la vente, et juge la limite,
+ * avant l'unique arrondi.
  *
- * Il vient après la règle `geste` du tarif du client — les deux se cumulent
- * (décidé par Hugo le 2026-12-15, Q1) — et avant l'unique arrondi. Le refus se
- * juge en exact contre la même valeur qui relève le prix sans geste ; il n'y a
- * pas de dérogation au-delà de la limite (Q3).
+ * Il se cumule avec la règle `geste` du tarif du client, déjà dans ce prix
+ * (décidé par Hugo le 2026-12-15) ; il n'y a pas de dérogation au-delà de la
+ * limite.
  *
- * @param chain le prix exact sortant de la chaîne, avant plancher.
- * @param lowest la limite exacte en vigueur, ou `null`.
- * @param chainUnitMillicents le prix de la chaîne une fois arrondi, plancher compris.
+ * @param chain le prix avant le geste, en exact.
+ * @param lowest la limite de prix, en exact, ou `null`.
+ * @param chainUnitMillicents ce même prix, arrondi.
  * @throws {InvalidGestureError} pourcentage hors bornes, prix négatif ou non entier.
  * @throws {GesturePriceAlreadyZeroError} la chaîne rend déjà zéro.
  * @throws {GesturePriceNotLowerError} le geste ne baisse pas le prix.

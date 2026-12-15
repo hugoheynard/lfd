@@ -9,7 +9,6 @@ import {
   type SupplementQuote,
 } from "../../domain/ports/delivered-supplement-placing.js";
 import type { SupplementRequestLine } from "../../domain/services/supplement-basis.js";
-import type { LineGesture } from "../../../domain/services/price-line.js";
 import type { SupplementOutcome } from "../../domain/services/supplement-outcome.js";
 import { DeliveredSupplementJudge } from "./delivered-supplement-judge.js";
 import { DeliveredSupplementWriting } from "./delivered-supplement-writing.js";
@@ -35,25 +34,23 @@ export class DeliveredSupplementPlacingService extends DeliveredSupplementPlacin
     originOrderId: string,
     lines: readonly SupplementRequestLine[],
     staffUserId: string,
-    gestures: ReadonlyMap<string, LineGesture> = new Map(),
   ): Promise<SupplementQuote> {
     const judged = await this.judge.examine(originOrderId);
-    const priced = await this.judge.price(judged, lines, staffUserId, gestures);
+    const priced = await this.judge.price(judged, lines, staffUserId);
     return {
       originOrderId,
       lines,
       staffUserId,
       pricing: priced.pricing,
-      basis: basisOf(judged, lines, gestures.size > 0),
+      basis: basisOf(judged, lines),
       pricedAsOf: priced.pricedAsOf,
       pricedToday: priced.fellBackToToday,
-      gestures,
     };
   }
 
   async prepareLocked(quote: SupplementQuote): Promise<PreparedSupplement> {
     const judged = await this.judge.examine(quote.originOrderId);
-    if (basisOf(judged, quote.lines, quote.gestures.size > 0) !== quote.basis) {
+    if (basisOf(judged, quote.lines) !== quote.basis) {
       throw new DeliveredSupplementSeenChangedError(judged.record.orderNumber);
     }
     this.judge.ensureVatRatesHold(judged, quote.pricing);
@@ -73,6 +70,6 @@ export class DeliveredSupplementPlacingService extends DeliveredSupplementPlacin
     outcome: SupplementOutcome,
     request: SupplementPlacingRequest,
   ): Promise<DeliveredSupplementPlaced> {
-    return this.writing.write(prepared, outcome, request, request.substitution, request.kind);
+    return this.writing.write(prepared, outcome, request, request.substitution);
   }
 }

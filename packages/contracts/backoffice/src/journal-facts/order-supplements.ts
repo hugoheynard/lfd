@@ -82,9 +82,34 @@ export const ORDER_SUPPLEMENT_FACTS = {
   ),
 };
 
+/** Un geste du bon, tel que le fait le garde ; `reasonNote` : le texte du motif, s'il y en a un. */
+function noteGesture() {
+  return z.strictObject({
+    sku: z.string().min(1),
+    quantity: count(),
+    mode: z.enum(ONE_OFF_GESTURE_MODES),
+    value: z.number().int().min(0).optional(),
+    chainUnitMillicents: millicents(),
+    unitPriceMillicents: millicents(),
+    reasonCode: z.enum(GESTURE_REASON_CODES),
+    reasonNote: z.string().min(1).optional(),
+  });
+}
+
 /**
- * **Un geste commercial sur une commande remise** (`plan-geste-commercial.md`,
- * § 6) — N articles d'une ligne partie, offerts ou réduits. Le sujet est la
+ * **Les gestes commerciaux d'un bon remis.** `order.gestures_changed` : l'état
+ * des gestes du bon a changé — posés, modifiés ou retirés. Le sujet est la
+ * commande ; `before` et `after` disent l'état en entier, vides compris.
+ *
+ * `order.gesture_moved_to_note` : un complément « geste commercial » est ramené
+ * sur le bon de son origine, et annulé en doublon d'elle. Le sujet est le
+ * COMPLÉMENT ; `origin` : la commande dont le bon porte désormais le geste ;
+ * `totalHtCents` et `totalCents` : ce que le complément facturait. Aucun
+ * `order.cancelled` ne l'accompagne : le client n'est pas prévenu, la
+ * marchandise n'a pas bougé.
+ *
+ * `order.gesture_recorded` n'est plus émis : il dit un geste porté par un
+ * complément. N articles d'une ligne partie, offerts ou réduits. Le sujet est la
  * commande d'ORIGINE ; `supplement` : le complément « geste » qui porte les
  * articles ; `lines` : par article, la quantité, la forme du geste (`value` :
  * points de base d'un `percent`, millicentimes d'un `unit_price`, absent d'un
@@ -93,6 +118,23 @@ export const ORDER_SUPPLEMENT_FACTS = {
  * articles offerts. 🔴 Type irréversible.
  */
 export const ORDER_GESTURE_FACTS = {
+  "order.gestures_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      proposalId: z.string().min(1),
+      before: z.array(noteGesture()),
+      after: z.array(noteGesture()),
+    }),
+  ),
+  "order.gesture_moved_to_note": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      origin: named("order"),
+      proposalId: z.string().min(1),
+      totalHtCents: cents(),
+      totalCents: cents(),
+    }),
+  ),
   "order.gesture_recorded": fact(
     payload({
       subjectLabel: subjectLabel(),

@@ -191,13 +191,17 @@ export class ApproveProposalHandler implements ICommandHandler<
       const adjustment = this.traceOf(proposal, { executor, result }, command, now);
       await this.ledger.record(adjustment);
       await this.proposals.save(proposal);
-      await this.fall.drop(proposal.orderId, "adjusted", now);
+      const payload = executor.readPayload(proposal.act.payload);
+      // Dans l'ordre binaire des identifiants, celui de tous les verrous de commandes.
+      for (const orderId of [proposal.orderId, ...executor.otherOrdersOf(payload)].sort()) {
+        await this.fall.drop(orderId, "adjusted", now);
+      }
       await this.events.publishTraced(
         new ProposalApprovedEvent(
           proposal,
           adjustment.approval?.selfApprovalGround ?? null,
           adjustment.lineReasons,
-          executor.keptOriginalsOf(executor.readPayload(proposal.act.payload)),
+          executor.keptOriginalsOf(payload),
         ),
       );
       this.bell.ringAfterCommit(

@@ -61,13 +61,15 @@ export class InvalidGestureError extends DomainError {
   }
 }
 
-function percentLabel(bp: number): string {
+/** « 40 » ou « 12,50 » : des points de base, en pourcentage. */
+export function percentLabel(bp: number): string {
   const whole = Math.floor(bp / BASIS_POINTS_PER_PERCENT);
   const rest = bp % BASIS_POINTS_PER_PERCENT;
   return rest === 0 ? `${whole}` : `${whole},${String(rest).padStart(2, "0")}`;
 }
 
-function euroLabel(millicents: number): string {
+/** « 0,95 » : des millicentimes, au centime. */
+export function euroLabel(millicents: number): string {
   const cents = centsFromMillicents(millicents);
   const rest = cents % CENTS_PER_EURO;
   return `${Math.floor(cents / CENTS_PER_EURO)},${String(rest).padStart(2, "0")}`;

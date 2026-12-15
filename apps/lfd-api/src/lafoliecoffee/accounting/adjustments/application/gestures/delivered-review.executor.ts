@@ -10,7 +10,12 @@ import type { z } from "zod";
 
 import { DeliveredReviewDesk } from "../../../../delivery-notes/domain/ports/delivered-review.desk.js";
 import type { DeliveredReviewSaid } from "../../../../delivery-notes/domain/services/delivered-review-lines.js";
+import { changesGestures } from "../../../../delivery-notes/domain/services/review-gestures-seen.js";
 import type { DeliveredReviewSeen } from "../../../../delivery-notes/domain/services/delivered-review-outcome.js";
+import {
+  LegacyGestureProposalError,
+  LegacyReviewGesturesError,
+} from "../../domain/errors/legacy-gesture-errors.js";
 import type { GestureResult } from "../../domain/entities/adjustment-proposal.js";
 import {
   DeliveredReviewReason,
@@ -87,20 +92,39 @@ export class DeliveredReviewExecutor extends AdjustmentGestureExecutor<
     ].filter((line): line is LineReason => line !== null);
   }
 
+  override changesGestures(seen: DeliveredReviewSeenDocument): boolean {
+    return changesGestures(seen);
+  }
+
+  override otherOrdersOf(payload: DeliveredReviewPayload): readonly string[] {
+    return payload.movedGestureOrders ?? [];
+  }
+
   async preview(
     orderId: string,
     payload: DeliveredReviewPayload,
   ): Promise<GesturePreview<DeliveredReviewSeenDocument, DeliveredReviewPayload>> {
+    const legacy = legacyRefusalOf(payload);
+    if (legacy !== null) {
+      return legacy;
+    }
     const preview = await this.desk.preview(orderId, reviewOf(payload));
     return preview.kind === "possible"
       ? { kind: "possible", seen: seenDocumentOf(preview.seen) }
       : preview;
   }
 
-  /** Rend le complément créé, s'il y en a un : la validation le garde et le rend au rejeu. */
+  /**
+   * Rend le complément créé, s'il y en a un : la validation le garde et le rend au rejeu.
+   *
+   * @throws {LegacyGestureProposalError} une proposition d'avant `noteGestures` qui porte un geste.
+   */
   async execute(
     execution: GestureExecution<DeliveredReviewPayload, DeliveredReviewSeenDocument>,
   ): Promise<GestureResult> {
+    if (execution.payload.gestures !== undefined) {
+      throw new LegacyGestureProposalError();
+    }
     const reason = this.reasonOf(execution.reasonCode, execution.reasonText);
     const closed = await this.desk.close({
       orderId: execution.orderId,
@@ -132,6 +156,10 @@ export class DeliveredReviewExecutor extends AdjustmentGestureExecutor<
       corrections: payload.corrections,
       replacements: payload.replacements,
       extras: payload.extras,
+      ...(payload.noteGestures === undefined ? {} : { noteGestures: payload.noteGestures }),
+      ...(payload.movedGestureOrders === undefined
+        ? {}
+        : { movedGestureOrders: payload.movedGestureOrders }),
       ...(payload.gestures === undefined ? {} : { gestures: payload.gestures }),
       replacementPricing: payload.replacementPricing,
       seen,
@@ -166,10 +194,11 @@ export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewSaid {
       },
     })),
     extras: payload.extras.map(({ sku, quantity, saleUnit }) => ({ sku, quantity, saleUnit })),
-    ...(payload.gestures === undefined
+    // Absent et vide ne se confondent pas : absent garde les gestes du bon, `[]` les retire.
+    ...(payload.noteGestures === undefined
       ? {}
       : {
-          gestures: payload.gestures.map((line) => ({
+          noteGestures: payload.noteGestures.map((line) => ({
             sku: line.sku,
             quantity: line.quantity,
             mode: line.mode,
@@ -178,17 +207,46 @@ export function reviewOf(payload: DeliveredReviewPayload): DeliveredReviewSaid {
             reasonNote: line.reasonNote,
           })),
         }),
+    ...(payload.movedGestureOrders === undefined
+      ? {}
+      : { movedGestureOrders: [...payload.movedGestureOrders] }),
     replacementPricing: payload.replacementPricing,
   };
 }
 
-/** `seen` tel que la proposition le range : un document plat, sans tableau en lecture seule. */
+/** L'ancien champ `gestures`, reçu d'une page ouverte avant la bascule : toujours refusé. */
+export function legacyRefusalOf(payload: {
+  readonly gestures?: DeliveredReviewPayload["gestures"];
+}): { readonly kind: "refused"; readonly code: string; readonly message: string } | null {
+  if (payload.gestures === undefined) {
+    return null;
+  }
+  const { code, message } = new LegacyReviewGesturesError();
+  return { kind: "refused", code, message };
+}
+
+/**
+ * `seen` tel que la proposition le range : un document plat, sans tableau en
+ * lecture seule. Les gestes n'y sont que s'il y en a : sans eux, c'est le
+ * document d'avant. `gestureSupplement` reste `null` — aucune revue n'en écrit plus.
+ */
 export function seenDocumentOf(seen: DeliveredReviewSeen): DeliveredReviewSeenDocument {
   return {
     correction: seen.correction === null ? null : { ...seen.correction },
     supplement: supplementSeenDocumentOf(seen.supplement),
     extrasSupplement: supplementSeenDocumentOf(seen.extrasSupplement),
-    gestureSupplement: supplementSeenDocumentOf(seen.gestureSupplement),
+    gestureSupplement: null,
+    ...(seen.noteGestures === undefined
+      ? {}
+      : {
+          noteGestures: {
+            before: seen.noteGestures.before.map((gesture) => ({ ...gesture })),
+            after: seen.noteGestures.after.map((gesture) => ({ ...gesture })),
+          },
+        }),
+    ...(seen.movedGestureOrders === undefined
+      ? {}
+      : { movedGestureOrders: seen.movedGestureOrders.map((order) => ({ ...order })) }),
     ceilingCents: seen.ceilingCents,
     replacementPricing: seen.replacementPricing,
   };

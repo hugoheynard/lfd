@@ -1,5 +1,9 @@
 import type { DeliveryNoteOrderProgress } from "../domain/ports/order-progress-for-delivery-note.js";
-import type { OrderStatus } from "../../../platform/database/client/client.js";
+import {
+  isMovedToNote,
+  MOVED_TO_NOTE_SELECT,
+  type MovedToNoteRow,
+} from "../supplement/infrastructure/moved-gesture-order.js";
 import {
   DELIVERY_NOTE_LINE_SELECT,
   DELIVERY_NOTE_TERMS_SELECT,
@@ -14,7 +18,7 @@ import {
  * décider sur deux vérités. Lignes par identifiant : l'ordre des lignes.
  */
 export const DELIVERY_NOTE_PROGRESS_SELECT = {
-  status: true,
+  ...MOVED_TO_NOTE_SELECT,
   confirmedAt: true,
   readyAt: true,
   handedOverAt: true,
@@ -23,8 +27,7 @@ export const DELIVERY_NOTE_PROGRESS_SELECT = {
   lines: DELIVERY_NOTE_LINE_SELECT,
 } as const;
 
-interface ProgressRow extends DeliveryNoteOrderRow {
-  readonly status: OrderStatus;
+interface ProgressRow extends DeliveryNoteOrderRow, MovedToNoteRow {
   readonly confirmedAt: Date | null;
   readonly readyAt: Date | null;
   readonly handedOverAt: Date | null;
@@ -40,5 +43,6 @@ export function toDeliveryNoteOrderProgress(row: ProgressRow): DeliveryNoteOrder
     readyAt: row.readyAt,
     handedOverAt: row.handedOverAt,
     receivedOn: row.receivedOn === null ? null : row.receivedOn.toISOString().slice(0, 10),
+    ...(isMovedToNote(row) ? { movedToNote: true } : {}),
   };
 }

@@ -15,7 +15,9 @@ import { OrderBillingRepository } from "./domain/ports/order-billing.repository.
 import { ShortfallDecisionReader } from "./domain/ports/shortfall-decision.reader.js";
 import { ShortfallDecisionRepository } from "./domain/ports/shortfall-decision.repository.js";
 import { ShortfallLetterReader } from "./domain/ports/shortfall-letter.reader.js";
+import { OrderLinePriceLimitsReader } from "./domain/ports/order-line-price-limits.reader.js";
 import { OrderFrozenAdjustmentsReader } from "./domain/ports/order-frozen-adjustments.reader.js";
+import { PrismaOrderLinePriceLimitsReader } from "./infrastructure/prisma-order-line-price-limits.reader.js";
 import { PrismaOrderFrozenAdjustmentsReader } from "./infrastructure/prisma-order-frozen-adjustments.reader.js";
 import { ShortfallNoticeRepository } from "./domain/ports/shortfall-notice.repository.js";
 import { AdminCounterIncompleteHandoverController } from "./http/admin-counter-incomplete-handover.controller.js";
@@ -52,6 +54,8 @@ export const ORDER_SHORTFALL_PROVIDERS: readonly Provider[] = [
   { provide: OrderBasketDiscountsReader, useClass: PrismaOrderBasketDiscountsReader },
   { provide: OrderBillingRepository, useClass: PrismaOrderBillingRepository },
   { provide: OrderFrozenAdjustmentsReader, useClass: PrismaOrderFrozenAdjustmentsReader },
+  // La limite de prix figée de chaque ligne : un geste commercial sur le bon s'y juge.
+  { provide: OrderLinePriceLimitsReader, useClass: PrismaOrderLinePriceLimitsReader },
   // La valeur d'une offerte, que son livré corrigé recompose.
   { provide: OrderOfferedValueRevaluation, useClass: PrismaOrderOfferedValueRevaluation },
   WriteShortfallLetterHandler,
@@ -71,6 +75,7 @@ export const ORDER_SHORTFALL_EXPORTS = [
   OrderBillingRepository,
   ShortfallDecisionSubjectReader,
   OrderFrozenAdjustmentsReader,
+  OrderLinePriceLimitsReader,
   OrderOfferedValueRevaluation,
 ] as const;
 

@@ -118,6 +118,41 @@ const gestureRecorded: Phrase = (fact) => {
   );
 };
 
+/**
+ * « a posé / a retiré / a modifié les gestes commerciaux du bon de la commande
+ * ORD-… » — l'état avant et après est au détail.
+ */
+const gesturesChanged: Phrase = (fact) => {
+  const isEmpty = (key: string): boolean => {
+    const gestures = fact.payload[key];
+    return Array.isArray(gestures) && gestures.length === 0;
+  };
+  const verb = isEmpty('before') ? 'a posé' : isEmpty('after') ? 'a retiré' : 'a modifié';
+  return byActor(
+    fact,
+    [text(`${verb} les gestes commerciaux du bon de `), ...order(fact)],
+    ['subjectLabel'],
+  );
+};
+
+/** « a ramené le geste commercial de ORD-788 sur le bon de la commande ORD-548 ». */
+const gestureMovedToNote: Phrase = (fact) => {
+  const origin = recordOf(fact.payload['origin']);
+  const originNumber = origin === null ? null : optional(origin['name']);
+  const label = subjectLabelOf(fact);
+  return byActor(
+    fact,
+    [
+      text('a ramené le geste commercial'),
+      ...(label === null ? [] : [text(' de '), subject(fact, label)]),
+      ...(originNumber === null
+        ? [text(' sur le bon de sa commande')]
+        : [text(' sur le bon de la commande '), name(originNumber)]),
+    ],
+    ['subjectLabel', 'origin'],
+  );
+};
+
 export const ORDER_TRACE_PHRASES = {
   'order.shortfall_reported': shortfallReported,
   'order.shortfall_letter_sent': shortfallLetterSent,
@@ -125,4 +160,6 @@ export const ORDER_TRACE_PHRASES = {
   'order.delivered_corrected': deliveredCorrected,
   'order.supplement_recorded': supplementRecorded,
   'order.gesture_recorded': gestureRecorded,
+  'order.gestures_changed': gesturesChanged,
+  'order.gesture_moved_to_note': gestureMovedToNote,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

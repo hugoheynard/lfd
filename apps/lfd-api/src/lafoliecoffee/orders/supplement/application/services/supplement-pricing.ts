@@ -74,15 +74,6 @@ export class SupplementPricing extends SupplementPricer {
       if (!(error instanceof NoCanonicalPriceAtError)) {
         throw refusalOf(origin, error);
       }
-      if (ask.gestures.size > 0) {
-        // Un geste réduit le prix de la commande : sans tarif ce jour-là, il
-        // n'y a pas de prix d'origine à réduire (`plan-geste-commercial.md`, § 3).
-        throw new DeliveredSupplementRefusedError(origin.orderNumber, {
-          kind: "gesture_no_price_on_order_day",
-          product: error.sku,
-          day: instantToLocal(origin.placedAt).day,
-        });
-      }
     }
     // Aucun tarif au jour de l'origine pour un article (une variante tarifée
     // depuis) : le complément entier se chiffre au prix d'aujourd'hui, et le
@@ -104,7 +95,6 @@ export class SupplementPricing extends SupplementPricer {
       await this.context.loadAsPlacedOn(requestOf(ask), {
         placedAt,
         tierQuantities: ask.tierQuantities,
-        gestures: ask.gestures,
       }),
     );
     return {

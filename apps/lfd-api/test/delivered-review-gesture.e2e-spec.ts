@@ -1,54 +1,72 @@
 /**
- * E2E du **geste commercial dans « Revoir le bon remis »**
- * (`documentation/comptabilite/facturation/plan-geste-commercial.md`).
+ * E2E du **geste commercial porté par le bon, dans « Revoir le bon remis »**
+ * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, §§ 2.2 à
+ * 2.5 et 5).
  *
- * Ce que seul le vrai serveur prouve, par la vraie validation à deux, la
- * vraie chaîne du prix et la vraie lecture de la facture du mois :
- * - le bon d'origine perd les N articles, un complément « geste » les porte
- *   au prix de la commande réduit, la ligne fige son geste, le fait part ;
- * - geste, remplacement et article en plus dans une même revue ;
- * - la limite de prix refuse un geste trop fort, en disant le maximum ;
- * - « offert » sans limite : un complément à zéro, au compte ;
- * - le droit « Geste commercial » est exigé ;
- * - le geste d'un client ne touche pas la facture d'un autre ;
- * - les papiers : une ligne à geste garde sa promotion sur la facture, puis
- *   dit le geste, et le bon du complément le dit en tête et sous la ligne.
+ * Ce que seul le vrai serveur prouve, de la route de la revue à la facture du
+ * mois et à son Factur-X :
+ * - 50 → 30 au prix, 10 offerts, 10 à −50 % : le bon les porte, 50 restent
+ *   livrés, aucune commande ne naît ; modifier, puis retirer par `[]`, rend
+ *   les montants d'avant au centime ;
+ * - validation à quatre yeux allumée et éteinte ;
+ * - rouvrir, renvoyer les gestes en place et n'ajouter qu'un article en plus ;
+ * - la limite de prix figée à la vente, et une commande sans trace de prix ;
+ * - le droit jugé sur l'écart ; une commande facturée refuse tout ;
+ * - l'ancien champ `gestures`, d'une page ou d'une proposition d'avant ;
+ * - le geste d'un client ne touche pas la facture d'un autre.
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
-import type { DeliveredReviewPreviewView } from "@lfd/contracts";
+import type {
+  AdjustmentProposalOutcomeView,
+  CreatedIdResponse,
+  DeliveredReviewPreviewView,
+  DeliveredReviewStateView,
+} from "@lfd/contracts";
 
+import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
+import {
+  compiledSchematron,
+  schematronFailures,
+  SCHEMATRON_COMPILE_TIMEOUT_MS,
+} from "../src/lafoliecoffee/accounting/domain/services/__tests__/en16931-schematron.js";
 import {
   approve,
   BASE,
   CROISSANT,
+  moneyOf,
   noteOf,
   remittedAccountOrder,
-  team,
 } from "./delivered-correction-scene.js";
 import {
-  invoiceLinesOf,
   invoiceOf,
   proposeReview,
   reviewPreviewOf,
   supplementNoteText,
 } from "./delivered-review-scene.js";
-import { staffWithRole } from "./delivery-driver-scene.js";
+import {
+  emittedInvoiceOf,
+  noteLinesOf,
+  OFFERED,
+  seedNoteGestures,
+} from "./delivery-note-gestures-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
-import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
-import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, type E2eContext } from "./e2e-harness.js";
-import { posePromotion, promotionTerms } from "./promotion-fixtures.js";
+import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { gestureReviewed, gestureTeam } from "./gesture-team-scene.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
+import { posePromotion, promotionTerms } from "./promotion-fixtures.js";
 import { BAGUETTE_ARTISANE, PAIN_AU_CHOCOLAT } from "./substitution-scene.js";
 
-/** Le croissant du semis vaut 2,00 € HT : la chaîne d'une commande pro sans règle. */
-const CHAIN_MILLICENTS = 200_000;
+/** 0,952 € HT le pain sandwich d'ORD-548. */
+const CHAIN = 95_200;
+const HALVED = 47_600;
 
 let ctx: E2eContext;
 
 beforeAll(async () => {
+  compiledSchematron();
   ctx = await bootstrapE2e({ overrides: [ADMIN_VERIFIER_OVERRIDE] });
-});
+}, SCHEMATRON_COMPILE_TIMEOUT_MS);
 
 afterAll(async () => {
   await ctx.close();
@@ -56,226 +74,456 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await ctx.reset();
+  await ctx.prisma.catalogItem.update({
+    where: { sku: CROISSANT },
+    data: { priceMillicents: CHAIN },
+  });
+  ctx.app.get(PricingMaterialsCache).invalidate();
 });
 
-/** L'équipe de la revue, et un auteur qui tient en plus le droit du geste. */
-async function gestureTeam() {
-  const members = await team(ctx);
-  await ctx
-    .asSub(E2E_STAFF_SUB)
-    .post("/admin/staff-roles")
-    .send({
-      key: "geste-commercial",
-      label: "Geste commercial",
-      grants: [
-        { resource: "b2b_accounting_adjustments", action: "write" },
-        { resource: "b2b_accounting_adjustments_gesture", action: "write" },
-      ],
-    })
-    .expect(201);
-  const giver = await staffWithRole(ctx, "auteur-du-geste", "geste-commercial");
-  return { ...members, giver };
-}
+const staff = () => ctx.asSub(E2E_STAFF_SUB);
 
 function gesture(quantity: number, mode: string, value: number | null = null) {
   return { sku: CROISSANT, quantity, mode, value, reasonCode: "damaged_goods" };
 }
 
-async function linksOf(originId: string) {
-  return ctx.prisma.orderSupplement.findMany({
-    where: { originOrderId: originId },
-    select: { orderId: true, kind: true },
-    orderBy: { kind: "asc" },
+const THIRTY_TEN_TEN = [gesture(10, "offered"), gesture(10, "percent", 5_000)];
+
+async function possible(agent: ReturnType<typeof staff>, orderId: string, review: object) {
+  const preview = await reviewPreviewOf(agent, orderId, review);
+  if (preview.kind !== "possible") {
+    throw new Error(`Aperçu refusé : ${preview.code} — ${preview.message}`);
+  }
+  return preview;
+}
+
+/** La proposition seule : l'appelant choisit le code attendu. */
+async function proposal(agent: ReturnType<typeof staff>, orderId: string, review: object) {
+  const { seen } = await possible(agent, orderId, review);
+  return agent
+    .post(`${BASE}/orders/${orderId}/delivered-review/proposal`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ ...review, reasonCode: "other", reason: "écrasés", seen });
+}
+
+async function stateOf(agent: ReturnType<typeof staff>, orderId: string) {
+  return jsonBody<DeliveredReviewStateView>(
+    await agent.get(`${BASE}/orders/${orderId}/delivered-review/state`).expect(200),
+  );
+}
+
+async function quantitiesAndPrices(orderId: string) {
+  return (await noteLinesOf(ctx, orderId)).map((line) => [line.quantity, line.unitPriceMillicents]);
+}
+
+/** Le bon, le solde, l'encaissement, la facture et son Factur-X : le même montant. */
+async function expectAllAgree(orderId: string): Promise<number> {
+  const note = await noteOf(ctx, orderId);
+  const { dossier, xml } = await emittedInvoiceOf(ctx, orderId, [orderId]);
+  expect(await moneyOf(ctx, orderId)).toEqual({
+    billable: note.totalCents,
+    collection: note.totalCents,
   });
+  expect(dossier.invoice.totalCents).toBe(note.totalCents);
+  expect(schematronFailures(xml)).toEqual([]);
+  return dossier.invoice.vat.categories.reduce((sum, one) => sum + one.taxableBaseCents, 0);
 }
 
-/** La revue proposée par qui tient le geste, validée par une autre personne. */
-async function reviewed(
-  members: Awaited<ReturnType<typeof gestureTeam>>,
-  orderId: string,
-  review: object,
-): Promise<void> {
-  const proposalId = await proposeReview(members.giver.agent, orderId, review);
-  await approve(ctx, members.approver.agent, proposalId);
-}
+describe("poser, modifier, retirer — de la route à la facture du mois", () => {
+  it("🔴 50 → 30 au prix, 10 offerts, 10 à −50 % : 50 restent livrés, 33,32 € facturés, aucune commande ne naît", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
 
-function baseOf(invoice: Awaited<ReturnType<typeof invoiceOf>>): number {
-  return invoice.categories.reduce((sum, category) => sum + category.taxableBaseCents, 0);
-}
-
-describe("le geste commercial sur une ligne remise", () => {
-  it("🔴 geste seul : 6 croissants sur 10 à −50 % — le bon passe à 4, le complément les porte à 1,00 €", async () => {
-    const members = await gestureTeam();
-    const origin = await remittedAccountOrder(ctx, 10);
-    const before = await invoiceOf(ctx, origin.id, [origin.id]);
-
-    await reviewed(members, origin.id, { gestures: [gesture(6, "percent", 5_000)] });
-
-    const links = await linksOf(origin.id);
-    expect(links.map((link) => link.kind)).toEqual(["gesture"]);
-    const gestureId = links[0]?.orderId ?? "";
-    const [line] = await ctx.prisma.orderLine.findMany({ where: { orderId: gestureId } });
-    expect(line).toMatchObject({ sku: CROISSANT, quantity: 6, unitPriceMillicents: 100_000 });
-    expect(line?.pricingGesture).toEqual({
-      mode: "percent",
-      value: 5_000,
-      chainUnitMillicents: CHAIN_MILLICENTS,
-      reasonCode: "damaged_goods",
+    const preview = await possible(members.giver.agent, order.id, { noteGestures: THIRTY_TEN_TEN });
+    expect(preview.figures).toMatchObject({
+      beforeCents: 4_760,
+      afterCents: 3_332,
+      diffCents: -1_428,
+      gestureCents: -1_428,
+      remainderCents: 0,
     });
-    const note = await noteOf(ctx, origin.id);
-    expect(note.lines.map(({ sku, quantity }) => ({ sku, quantity }))).toEqual([
-      { sku: CROISSANT, quantity: 4 },
+    expect(preview.figures?.lines).toMatchObject([
+      {
+        deliveredQuantity: 50,
+        orderPriceQuantity: 30,
+        orderPriceCents: 2_856,
+        noteGestures: [
+          { quantity: 10, mode: "offered", chainUnitMillicents: CHAIN, amountCents: 0 },
+          { quantity: 10, unitPriceMillicents: HALVED, amountCents: 476 },
+        ],
+      },
     ]);
-    expect(
-      await ctx.prisma.activityEvent.count({
-        where: { type: "order.gesture_recorded", subjectId: origin.id },
-      }),
-    ).toBe(1);
-    // La facture du mois : 6 articles quittent le bon à 2,00 € et reviennent à 1,00 €.
-    const after = await invoiceOf(ctx, origin.id, [origin.id, gestureId]);
-    expect(baseOf(after) - baseOf(before)).toBe(-600);
+    await gestureReviewed(ctx, members, order.id, { noteGestures: THIRTY_TEN_TEN });
+
+    expect(await quantitiesAndPrices(order.id)).toEqual([
+      [30, CHAIN],
+      [10, 0],
+      [10, HALVED],
+    ]);
+    expect(await expectAllAgree(order.id)).toBe(3_332);
+    expect(await ctx.prisma.orderSupplement.count()).toBe(0);
+    const types = await ctx.prisma.activityEvent.findMany({
+      where: { subjectId: order.id },
+      select: { type: true },
+    });
+    expect(types.map(({ type }) => type)).toContain("order.gestures_changed");
+    expect(types.map(({ type }) => type)).not.toContain("order.gesture_recorded");
+    expect(await supplementNoteText(ctx, order.id)).not.toContain("Non livré");
   });
 
-  it("🔴 geste, remplacement et article en plus dans une même revue", async () => {
-    const members = await gestureTeam();
+  it("🔴 rouvrir montre l'état ; modifier, puis retirer par `[]`, rend les montants d'avant au centime", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    const before = await moneyOf(ctx, order.id);
+    const linesBefore = await noteLinesOf(ctx, order.id);
+    await gestureReviewed(ctx, members, order.id, { noteGestures: THIRTY_TEN_TEN });
+
+    const state = await stateOf(members.author.agent, order.id);
+    expect(state).toMatchObject({
+      orderNumber: order.orderNumber,
+      lines: [{ sku: CROISSANT, orderedQuantity: 50, deliveredQuantity: 50 }],
+      noteGestures: [
+        { quantity: 10, mode: "offered", reasonCode: "damaged_goods", unitPriceMillicents: 0 },
+        { quantity: 10, mode: "percent", value: 5_000, unitPriceMillicents: HALVED },
+      ],
+      movableGestureOrders: [],
+    });
+
+    await gestureReviewed(ctx, members, order.id, {
+      noteGestures: [gesture(5, "offered"), gesture(10, "percent", 5_000)],
+    });
+    expect((await quantitiesAndPrices(order.id)).map(([quantity]) => quantity)).toEqual([
+      35, 5, 10,
+    ]);
+
+    await gestureReviewed(ctx, members, order.id, { noteGestures: [] });
+    expect(await moneyOf(ctx, order.id)).toEqual(before);
+    expect(await noteLinesOf(ctx, order.id)).toEqual(linesBefore);
+    expect(await expectAllAgree(order.id)).toBe(4_760);
+  });
+
+  it("🔴 validation à quatre yeux éteinte : le geste s'applique aussitôt, et `[]` aussi", async () => {
+    const { giver } = await gestureTeam(ctx);
+    await ctx.prisma.orderPointageHold.create({
+      data: {
+        id: "pointage",
+        holds: true,
+        enabledFrom: new Date(daysAgo(30)),
+        updatedAt: new Date(daysAgo(30)),
+      },
+    });
+    await staff().put("/admin/accounting/settings/four-eyes").send({ enabled: false }).expect(204);
+    const order = await remittedAccountOrder(ctx, 50);
+
+    const posed = await proposal(giver.agent, order.id, { noteGestures: THIRTY_TEN_TEN });
+    expect(posed.status).toBe(201);
+    expect(jsonBody<AdjustmentProposalOutcomeView>(posed).applied).toBe(true);
+    expect(await quantitiesAndPrices(order.id)).toHaveLength(3);
+
+    const removed = await proposal(giver.agent, order.id, { noteGestures: [] });
+    expect(jsonBody<AdjustmentProposalOutcomeView>(removed).applied).toBe(true);
+    expect(await quantitiesAndPrices(order.id)).toEqual([[50, CHAIN]]);
+  });
+
+  it("🔴 geste, remplacement et article en plus dans une même revue : le geste reste sur le bon", async () => {
+    const members = await gestureTeam(ctx);
     const origin = await remittedAccountOrder(ctx, 10);
 
-    await reviewed(members, origin.id, {
+    await gestureReviewed(ctx, members, origin.id, {
       replacements: [
-        {
-          replacedSku: CROISSANT,
-          replacedQuantity: 2,
-          replacementSku: PAIN_AU_CHOCOLAT,
-          replacementQuantity: 2,
-        },
+        { replacedSku: CROISSANT, replacementSku: PAIN_AU_CHOCOLAT, replacementQuantity: 2 },
       ],
       corrections: [{ sku: CROISSANT, delivered: 8 }],
       extras: [{ sku: BAGUETTE_ARTISANE, quantity: 1 }],
-      gestures: [gesture(3, "offered")],
+      noteGestures: [gesture(3, "offered")],
       replacementPricing: "replacement",
     });
 
-    expect((await linksOf(origin.id)).map((link) => link.kind)).toEqual([
-      "gesture",
-      "substitution",
+    const links = await ctx.prisma.orderSupplement.findMany({ select: { kind: true } });
+    expect(links.map((link) => link.kind)).toEqual(["substitution"]);
+    expect(await quantitiesAndPrices(origin.id)).toEqual([
+      [5, CHAIN],
+      [3, 0],
     ]);
-    const note = await noteOf(ctx, origin.id);
-    expect(note.lines.map(({ quantity }) => quantity)).toEqual([5]);
   });
 
-  it("🔴 la limite de prix refuse un geste trop fort, et dit le maximum", async () => {
-    const members = await gestureTeam();
-    await ctx
-      .asSub(E2E_STAFF_SUB)
+  it("🔴 une ligne à geste garde sa promotion, sur la facture et sur le bon", async () => {
+    const members = await gestureTeam(ctx);
+    await ctx.prisma.$executeRawUnsafe("SELECT public.bascule_des_promotions()");
+    await posePromotion(staff(), promotionTerms());
+    ctx.app.get(PricingMaterialsCache).invalidate();
+    const origin = await remittedAccountOrder(ctx, 50);
+
+    await gestureReviewed(ctx, members, origin.id, {
+      noteGestures: [gesture(10, "percent", 5_000)],
+    });
+
+    const { dossier } = await emittedInvoiceOf(ctx, origin.id, [origin.id]);
+    expect(dossier.invoice.lines.map((line) => line.priceDiscount?.labels)).toEqual([
+      ["Promotion de printemps"],
+      ["Promotion de printemps -15 %", "Geste commercial -50 %"],
+    ]);
+    const text = await supplementNoteText(ctx, origin.id);
+    expect(text).toContain("Promotion de printemps -15 % · Geste commercial -50 %");
+    expect(text).not.toContain("damaged");
+  });
+});
+
+describe("« touché » se juge contre l'état vivant", () => {
+  it("🔴 renvoyer les gestes en place et n'ajouter qu'un article : accepté, sans le droit du geste", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    await gestureReviewed(ctx, members, order.id, { noteGestures: THIRTY_TEN_TEN });
+    const { contentVersion } = await noteOf(ctx, order.id);
+
+    const proposalId = await proposeReview(members.author.agent, order.id, {
+      noteGestures: [...THIRTY_TEN_TEN].reverse(),
+      extras: [{ sku: BAGUETTE_ARTISANE, quantity: 1 }],
+    });
+    await approve(ctx, members.approver.agent, proposalId);
+
+    expect((await noteOf(ctx, order.id)).contentVersion).toBe(contentVersion);
+    expect(await ctx.prisma.orderSupplement.count({ where: { kind: "supplement" } })).toBe(1);
+  });
+
+  it("🔴 sans le droit « Geste commercial » : ni poser, ni modifier, ni retirer (403)", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+
+    expect(
+      (await proposal(members.author.agent, order.id, { noteGestures: THIRTY_TEN_TEN })).status,
+    ).toBe(403);
+    await gestureReviewed(ctx, members, order.id, { noteGestures: THIRTY_TEN_TEN });
+    for (const noteGestures of [[gesture(1, "offered")], []]) {
+      expect((await proposal(members.author.agent, order.id, { noteGestures })).status).toBe(403);
+    }
+    expect(await quantitiesAndPrices(order.id)).toHaveLength(3);
+    expect(
+      await ctx.prisma.accountingAdjustmentProposal.count({ where: { status: "pending" } }),
+    ).toBe(0);
+  });
+
+  it("🔴 l'état a bougé entre la proposition et la validation : refusé, le geste posé depuis reste", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    const extras = [{ sku: BAGUETTE_ARTISANE, quantity: 1 }];
+    // Sans le droit : `[]` ne change rien, le bon n'a pas de geste.
+    const proposalId = await proposeReview(members.author.agent, order.id, {
+      noteGestures: [],
+      extras,
+    });
+    await seedNoteGestures(ctx, order.id, [{ quantity: 10, gesture: OFFERED }]);
+
+    const refused = await members.approver.agent
+      .post(`${BASE}/proposals/${proposalId}/approval`)
+      .set(INTENT_KEY, freshIntent())
+      .expect(409);
+
+    expect(JSON.stringify(refused.body)).toContain("ont changé depuis l'aperçu");
+    expect(await quantitiesAndPrices(order.id)).toEqual([
+      [40, CHAIN],
+      [10, 0],
+    ]);
+  });
+});
+
+describe("la limite de prix figée à la vente", () => {
+  /** Une limite à 60 % du prix, en vigueur avant la passation. */
+  async function floorAt(basisPoints: number): Promise<void> {
+    await staff()
       .put("/admin/pricing/floors")
       .set(INTENT_KEY, freshIntent())
-      .send({ scope: { type: "global", id: null }, mode: "percent", value: 6_000 })
+      .send({ scope: { type: "global", id: null }, mode: "percent", value: basisPoints })
       .expect(204);
-    // Le complément se chiffre à la passation de l'origine : la limite y était déjà.
     await ctx.prisma.priceFloor.updateMany({ data: { validFrom: new Date(daysAgo(30)) } });
     ctx.app.get(PricingMaterialsCache).invalidate();
-    const origin = await remittedAccountOrder(ctx, 10);
+  }
 
-    const preview: DeliveredReviewPreviewView = await reviewPreviewOf(
-      members.giver.agent,
-      origin.id,
-      { gestures: [gesture(6, "percent", 5_000)] },
+  const refusalOf = (preview: DeliveredReviewPreviewView) =>
+    preview.kind === "refused" ? { code: preview.code, message: preview.message } : null;
+
+  it("🔴 un geste pile à la limite passe, se modifie, et un cran de plus est refusé, article nommé", async () => {
+    const { giver, ...rest } = await gestureTeam(ctx);
+    const members = { giver, ...rest };
+    await floorAt(6_000);
+    const order = await remittedAccountOrder(ctx, 50);
+
+    const tooMuch = refusalOf(
+      await reviewPreviewOf(giver.agent, order.id, {
+        noteGestures: [gesture(10, "percent", 5_000)],
+      }),
     );
-
-    expect(preview).toMatchObject({ kind: "refused", code: "pricing.gesture.below_price_limit" });
-    expect(preview.kind === "refused" ? preview.message : "").toContain("au plus −40 %");
-    // « Offert » non plus : une limite vaut toujours plus que zéro.
-    expect(
-      await reviewPreviewOf(members.giver.agent, origin.id, { gestures: [gesture(6, "offered")] }),
-    ).toMatchObject({ kind: "refused", code: "pricing.gesture.below_price_limit" });
-  });
-
-  it("« offert » sans limite : un complément à zéro, au compte", async () => {
-    const members = await gestureTeam();
-    const origin = await remittedAccountOrder(ctx, 10);
-
-    await reviewed(members, origin.id, { gestures: [gesture(4, "offered")] });
-
-    const [link] = await linksOf(origin.id);
-    const offered = await ctx.prisma.order.findUniqueOrThrow({
-      where: { id: link?.orderId ?? "" },
-      select: { totalCents: true, intendedSettlement: true },
+    expect(tooMuch?.code).toBe("delivery_notes.gesture.below_price_limit");
+    expect(tooMuch?.message).toContain("au plus −40 % sur « Croissant");
+    await gestureReviewed(ctx, members, order.id, {
+      noteGestures: [gesture(10, "percent", 4_000)],
     });
-    expect(offered).toEqual({ totalCents: 0, intendedSettlement: "account" });
+    expect(await quantitiesAndPrices(order.id)).toEqual([
+      [40, CHAIN],
+      [10, 57_120],
+    ]);
+
+    // La limite d'aujourd'hui a bougé : celle de la vente fait foi.
+    await ctx.prisma.priceFloor.deleteMany();
+    ctx.app.get(PricingMaterialsCache).invalidate();
+    expect(
+      refusalOf(
+        await reviewPreviewOf(giver.agent, order.id, {
+          noteGestures: [gesture(10, "percent", 4_001)],
+        }),
+      )?.code,
+    ).toBe("delivery_notes.gesture.below_price_limit");
+    await gestureReviewed(ctx, members, order.id, {
+      noteGestures: [gesture(12, "percent", 4_000)],
+    });
+    expect((await quantitiesAndPrices(order.id))[1]).toEqual([12, 57_120]);
   });
 
-  it("🔴 sans le droit « Geste commercial », la revue qui en porte un est refusée (403)", async () => {
-    const { author } = await gestureTeam();
-    const origin = await remittedAccountOrder(ctx, 10);
-    const review = { gestures: [gesture(2, "offered")] };
-    const preview = await reviewPreviewOf(author.agent, origin.id, review);
-    if (preview.kind !== "possible") {
-      throw new Error(`Aperçu refusé : ${preview.message}`);
+  it("🔴 un prix déjà à sa limite le dit ; une commande sans trace de prix aussi", async () => {
+    const { giver } = await gestureTeam(ctx);
+    await floorAt(10_000);
+    const order = await remittedAccountOrder(ctx, 50);
+    const review = { noteGestures: [gesture(1, "percent", 100)] };
+
+    const atLimit = refusalOf(await reviewPreviewOf(giver.agent, order.id, review));
+    expect(atLimit?.code).toBe("delivery_notes.gesture.at_price_limit");
+    expect(atLimit?.message).not.toContain("au plus");
+
+    // Une commande d'avant la trace de prix : aucune route ne sait plus l'écrire.
+    await ctx.prisma.$executeRaw`
+      UPDATE "public"."order_lines" SET "pricing_steps" = NULL, "pricing_floor" = NULL
+      WHERE "order_id" = ${order.id}`;
+    expect(refusalOf(await reviewPreviewOf(giver.agent, order.id, review))?.code).toBe(
+      "delivery_notes.gesture.price_limit_unknown",
+    );
+  });
+});
+
+describe("ce qui est refusé", () => {
+  it("🔴 une commande facturée refuse de poser, modifier ou retirer", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    await gestureReviewed(ctx, members, order.id, { noteGestures: THIRTY_TEN_TEN });
+    await ctx.prisma.orderCollection.update({
+      where: { orderId: order.id },
+      data: {
+        state: "settled_otherwise",
+        settledNote: "réglé par virement",
+        settledByStaffId: members.author.id,
+      },
+    });
+
+    for (const noteGestures of [[gesture(1, "offered")], []]) {
+      expect(await reviewPreviewOf(members.giver.agent, order.id, { noteGestures })).toMatchObject({
+        kind: "refused",
+        code: "delivery_notes.correction.engaged",
+      });
     }
-
-    await author.agent
-      .post(`${BASE}/orders/${origin.id}/delivered-review/proposal`)
-      .set(INTENT_KEY, freshIntent())
-      .send({ ...review, reasonCode: "other", reason: "écrasés", seen: preview.seen })
-      .expect(403);
-    expect(await linksOf(origin.id)).toEqual([]);
   });
 
+  it("🔴 une page ouverte avant la bascule envoie `gestures` : refusé, « rechargez la page »", async () => {
+    const { giver } = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    const legacy = { gestures: [gesture(10, "offered")] };
+
+    const preview = await reviewPreviewOf(giver.agent, order.id, legacy);
+    expect(preview).toMatchObject({
+      kind: "refused",
+      code: "accounting.adjustments.legacy_review_gestures",
+    });
+    const { seen } = await possible(giver.agent, order.id, {
+      noteGestures: [gesture(10, "offered")],
+    });
+    const response = await giver.agent
+      .post(`${BASE}/orders/${order.id}/delivered-review/proposal`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ ...legacy, reasonCode: "other", reason: "écrasés", seen })
+      .expect(409);
+    expect(JSON.stringify(response.body)).toContain("Rechargez la page");
+  });
+
+  it("🔴 une proposition d'avant, en attente : sa validation la clôt avec le geste de sortie", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    const proposalId = await proposeReview(members.giver.agent, order.id, {
+      noteGestures: [gesture(10, "offered")],
+    });
+    // Le document qu'une proposition d'avant la bascule a rangé : aucune route ne l'écrit plus.
+    const { payload } = await ctx.prisma.accountingAdjustmentProposal.findUniqueOrThrow({
+      where: { id: proposalId },
+    });
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("La proposition ne range pas son document.");
+    }
+    const { noteGestures, ...older } = payload;
+    await ctx.prisma.accountingAdjustmentProposal.update({
+      where: { id: proposalId },
+      data: { payload: { ...older, gestures: noteGestures ?? [] } },
+    });
+
+    const refused = await members.approver.agent
+      .post(`${BASE}/proposals/${proposalId}/approval`)
+      .set(INTENT_KEY, freshIntent())
+      .expect(409);
+
+    expect(JSON.stringify(refused.body)).toContain("Refaites la revue du bon");
+    expect(await quantitiesAndPrices(order.id)).toEqual([[50, CHAIN]]);
+    expect(await ctx.prisma.orderSupplement.count()).toBe(0);
+  });
+});
+
+describe("le brouillon et la proposition", () => {
+  it("🔴 `[]` se range et se relit dans le brouillon, absent le reste", async () => {
+    const { giver } = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    const url = `${BASE}/orders/${order.id}/delivered-review/draft`;
+
+    await giver.agent
+      .put(url)
+      .send({ revision: 0, payload: { noteGestures: [], movedGestureOrders: [] } })
+      .expect(200);
+    const draft = await giver.agent.get(url).expect(200);
+    expect(draft.body).toMatchObject({
+      draft: { payload: { noteGestures: [], movedGestureOrders: [] } },
+    });
+  });
+
+  it("le second validateur lit l'état voulu et celui d'avant", async () => {
+    const members = await gestureTeam(ctx);
+    const order = await remittedAccountOrder(ctx, 50);
+    await gestureReviewed(ctx, members, order.id, { noteGestures: THIRTY_TEN_TEN });
+    const response = await proposal(members.giver.agent, order.id, { noteGestures: [] });
+    const { id } = jsonBody<CreatedIdResponse>(response);
+
+    const list = await members.approver.agent
+      .get(`${BASE}/proposals`)
+      .query({ status: "pending" })
+      .expect(200);
+
+    expect(list.body).toMatchObject({
+      proposals: [
+        {
+          id,
+          act: {
+            noteGestures: [],
+            seen: { noteGestures: { before: [{ quantity: 10 }, { quantity: 10 }], after: [] } },
+          },
+        },
+      ],
+    });
+  });
+});
+
+describe("le mur", () => {
   it("🔴 le geste d'un client reste sur sa facture : celle d'un autre ne bouge pas", async () => {
-    const members = await gestureTeam();
+    const members = await gestureTeam(ctx);
     const mine = await remittedAccountOrder(ctx, 10);
     const other = await remittedAccountOrder(ctx, 10);
     const otherBefore = await invoiceOf(ctx, other.id, [other.id]);
 
-    await reviewed(members, mine.id, { gestures: [gesture(5, "offered")] });
+    await gestureReviewed(ctx, members, mine.id, { noteGestures: [gesture(5, "offered")] });
 
-    const [link] = await linksOf(mine.id);
-    const [placed, origin] = await Promise.all([
-      ctx.prisma.order.findUniqueOrThrow({
-        where: { id: link?.orderId ?? "" },
-        select: { companyId: true },
-      }),
-      ctx.prisma.order.findUniqueOrThrow({ where: { id: mine.id }, select: { companyId: true } }),
-    ]);
-    expect(placed.companyId).toBe(origin.companyId);
-    expect(await linksOf(other.id)).toEqual([]);
     expect(await invoiceOf(ctx, other.id, [other.id])).toEqual(otherBefore);
-  });
-});
-
-describe("les papiers d'un geste commercial", () => {
-  it("🔴 une ligne à geste garde sa promotion : la facture la dit, puis le geste, et le bon aussi", async () => {
-    const members = await gestureTeam();
-    await ctx.prisma.$executeRawUnsafe("SELECT public.bascule_des_promotions()");
-    // −15 % « dans le prix affiché » : 2,00 € → 1,70 €, puis −50 % → 0,85 €.
-    await posePromotion(ctx.asSub(E2E_STAFF_SUB), promotionTerms());
-    ctx.app.get(PricingMaterialsCache).invalidate();
-    const origin = await remittedAccountOrder(ctx, 10);
-
-    await reviewed(members, origin.id, { gestures: [gesture(6, "percent", 5_000)] });
-
-    const [link] = await linksOf(origin.id);
-    const gestureId = link?.orderId ?? "";
-    const lines = await invoiceLinesOf(ctx, origin.id, [origin.id, gestureId]);
-    const onGesture = lines.find((line) => line.substitution !== undefined);
-    expect(onGesture).toMatchObject({
-      sku: CROISSANT,
-      unitPriceMillicents: 85_000,
-      priceDiscount: {
-        grossUnitPriceMillicents: CHAIN_MILLICENTS,
-        labels: ["Promotion de printemps -15 %", "Geste commercial -50 %"],
-      },
-      substitution: { phrase: `Geste commercial sur ${origin.orderNumber}` },
-    });
-    // La ligne d'origine garde sa promotion seule, et ne se fond pas dans le complément.
-    expect(lines.find((line) => line.substitution === undefined)?.priceDiscount).toEqual({
-      grossUnitPriceMillicents: CHAIN_MILLICENTS,
-      labels: ["Promotion de printemps"],
-    });
-
-    const text = await supplementNoteText(ctx, gestureId);
-    expect(text).toContain(`Geste commercial sur la commande ${origin.orderNumber}`);
-    expect(text).toContain("Promotion de printemps -15 % · Geste commercial -50 %");
-    expect(text).not.toContain("damaged");
+    expect((await stateOf(members.giver.agent, other.id)).noteGestures).toEqual([]);
   });
 });

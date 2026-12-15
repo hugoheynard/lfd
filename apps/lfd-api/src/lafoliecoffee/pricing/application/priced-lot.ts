@@ -3,7 +3,6 @@ import type { VolumeTierPriceView } from "@lfd/contracts";
 import type { CatalogArticle } from "../../catalog/domain/catalogue-article.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
 import type { LoadedPricer, PricedArticle } from "../domain/loaded-pricer.js";
-import type { OneOffGesture } from "../domain/one-off-gesture.js";
 
 /**
  * **Un lot d'articles chargé, et tout ce qu'on peut lui demander.**
@@ -44,8 +43,8 @@ export class PricedLot {
    *
    * @throws {ArticleNotInLotError} un SKU que ce lot n'a pas chargé.
    */
-  price(sku: string, quantity: number, gesture: OneOffGesture | null = null): PricedArticle {
-    return this.pricer.price(this.articleFor(sku), quantity, gesture);
+  price(sku: string, quantity: number): PricedArticle {
+    return this.pricer.price(this.articleFor(sku), quantity);
   }
 
   /**

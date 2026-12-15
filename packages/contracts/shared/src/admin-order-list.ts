@@ -144,6 +144,12 @@ export interface AdminOrderRow {
    */
   readonly gestureOnOrderNumber?: string;
   /**
+   * « Repris sur ORD-… » : ce complément de geste commercial a été ramené sur le
+   * bon de cette commande, et annulé en doublon d'elle. Absent : il ne l'est pas,
+   * ou le serveur est plus ancien.
+   */
+  readonly movedToOrderNumber?: string;
+  /**
    * Par quelle porte elle est entrée — cf. {@link OrderOrigin}. Remplace le
    * booléen `fromSubscription` : deux façons de dire la provenance sur la même
    * ligne finissaient par se contredire dès qu'une troisième porte s'ouvrait,

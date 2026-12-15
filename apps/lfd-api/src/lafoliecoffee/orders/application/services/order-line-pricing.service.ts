@@ -53,7 +53,6 @@ import {
 } from "../../domain/services/sale-quantity-rules.js";
 import {
   priceLine,
-  type LineGesture,
   type LineToPrice,
   type ResolvedOrderLine,
 } from "../../domain/services/price-line.js";
@@ -70,8 +69,6 @@ const NOW = Symbol("now");
 interface AsPlaced {
   readonly at: Date;
   readonly tierQuantities: ReadonlyMap<string, number>;
-  /** Par SKU, le geste commercial ponctuel de la ligne ; vide hors d'un complément « geste ». */
-  readonly gestures: ReadonlyMap<string, LineGesture>;
 }
 
 /**
@@ -154,10 +151,6 @@ export class OrderLinePricing {
    * sa quantité demandée ; seul le prix unitaire suit le palier de la quantité
    * totale. Un SKU absent se juge sur sa propre quantité.
    *
-   * `gestures` : par SKU, le geste commercial ponctuel du complément
-   * « geste » d'une revue du bon remis (`plan-geste-commercial.md`, § 2.1),
-   * appliqué après la chaîne et avant la limite ; vide pour tout autre.
-   *
    * L'appelant le déclare `adjustment` à la sonde.
    *
    * @throws {DatedPublicPriceUnsupportedError} un client servi au prix public.
@@ -169,13 +162,12 @@ export class OrderLinePricing {
     parties: ServedBuyer,
     placedAt: Date,
     tierQuantities: ReadonlyMap<string, number>,
-    gestures: ReadonlyMap<string, LineGesture> = new Map(),
   ): Promise<ResolvedOrderLine[]> {
     const viewer = await this.billingViewer(parties);
     return this.priceAll(
       input,
       { withTiers: false, caller: "adjustment", viewer, parties },
-      { at: placedAt, tierQuantities, gestures },
+      { at: placedAt, tierQuantities },
     );
   }
 
@@ -510,13 +502,7 @@ export class OrderLinePricing {
 
     return lines.map(({ item, quantity }) => {
       const resolved = priceLine(
-        {
-          item,
-          quantity,
-          tierQuantity: tierOf(item.sku, quantity),
-          withTiers,
-          gesture: asPlaced === NOW ? undefined : asPlaced.gestures.get(item.sku),
-        },
+        { item, quantity, tierQuantity: tierOf(item.sku, quantity), withTiers },
         lot,
       );
       const requested = requestedOptions.get(item.sku);

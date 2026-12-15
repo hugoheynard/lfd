@@ -1,9 +1,12 @@
-import type { DeliveredReviewInputPayload } from "@lfd/contracts";
+import type { DeliveredReviewInputPayload, DeliveredReviewSeenView } from "@lfd/contracts";
 
+import { intentSubject } from "../../../../../../platform/intent/intent-subject.js";
 import { OrderNumberReader } from "../../../../../orders/domain/ports/order-number.reader.js";
 import { GestureRightMissingError } from "../../../domain/errors/gesture-right-errors.js";
+import { LegacyGestureProposalError } from "../../../domain/errors/legacy-gesture-errors.js";
+import { ProposalPreviewRefusedError } from "../../../domain/errors/proposal-errors.js";
 import { AdjustmentGestureExecutors } from "../../gestures/adjustment-gesture-executors.js";
-import { DeliveredReviewExecutor } from "../../gestures/delivered-review.executor.js";
+import { DeliveredReviewExecutor, reviewOf } from "../../gestures/delivered-review.executor.js";
 import {
   REVIEW_SEEN,
   ScriptedDeliveredReviewDesk,
@@ -13,8 +16,9 @@ import { ProposeDeliveredReviewCommand } from "../propose-delivered-review.comma
 import { ProposeDeliveredReviewHandler } from "../propose-delivered-review.handler.js";
 
 /**
- * Une revue du bon remis qui porte un geste commercial demande son propre
- * droit (`plan-geste-commercial.md`, § 6), et le guichet la reçoit telle quelle.
+ * Les gestes commerciaux d'une revue, de la route à la proposition rangée
+ * (`plan-geste-sur-le-bon.md`, §§ 2.4 et 5) : « vide » ne devient jamais
+ * « absent », et le droit se juge sur l'écart avec l'état vivant.
  */
 
 class Numbers extends OrderNumberReader {
@@ -23,28 +27,35 @@ class Numbers extends OrderNumberReader {
   }
 }
 
-/** 6 croissants abîmés, gardés par le client, à moitié prix. */
-const WITH_GESTURE: DeliveredReviewInputPayload = {
+const HALF = {
+  sku: "CRO",
+  quantity: 6,
+  mode: "percent" as const,
+  value: 5_000,
+  reasonCode: "damaged_goods" as const,
+  reasonNote: "",
+};
+const PRICED = { ...HALF, chainUnitMillicents: 100_000, unitPriceMillicents: 50_000 };
+
+const REVIEW: DeliveredReviewInputPayload = {
   corrections: [],
   replacements: [],
   extras: [],
-  gestures: [
-    {
-      sku: "CRO",
-      quantity: 6,
-      mode: "percent",
-      value: 5_000,
-      reasonCode: "damaged_goods",
-      reasonNote: "",
-    },
-  ],
   replacementPricing: null,
 };
 
-function harness() {
+function seenOf(before: (typeof PRICED)[], after: (typeof PRICED)[]): DeliveredReviewSeenView {
+  return { ...REVIEW_SEEN, noteGestures: { before, after } };
+}
+
+function harness(seen: DeliveredReviewSeenView = REVIEW_SEEN) {
   const scene = proposalScene();
   const desk = new ScriptedDeliveredReviewDesk();
-  const executors = new AdjustmentGestureExecutors([new DeliveredReviewExecutor(desk)]);
+  if (desk.answer.kind === "possible") {
+    desk.answer = { ...desk.answer, seen };
+  }
+  const executor = new DeliveredReviewExecutor(desk);
+  const executors = new AdjustmentGestureExecutors([executor]);
   const handler = new ProposeDeliveredReviewHandler(
     executors,
     scene.proposals,
@@ -58,46 +69,121 @@ function harness() {
     scene.clock,
     scene.uow,
   );
-  const propose = (mayGesture: boolean) =>
+  const propose = (review: DeliveredReviewInputPayload, mayGesture: boolean) =>
     handler.execute(
       new ProposeDeliveredReviewCommand(
         "ord_1",
         AUTHOR,
         `intent-${String(mayGesture)}`,
-        WITH_GESTURE,
+        review,
         "other",
         "croissants écrasés",
-        REVIEW_SEEN,
+        seen,
         null,
         [],
         mayGesture,
       ),
     );
-  return { ...scene, desk, propose };
+  return { ...scene, desk, executor, propose };
 }
 
-describe("ProposeDeliveredReviewHandler — le geste commercial", () => {
-  it("🔴 sans le droit « Geste commercial », rien n'est proposé ni aperçu", async () => {
+async function storedPayloadOf(h: ReturnType<typeof harness>, id: string) {
+  return (await h.proposals.load(id))?.act.payload;
+}
+
+describe("ProposeDeliveredReviewHandler — le droit du geste", () => {
+  it.each([
+    ["poser", [], [PRICED]],
+    ["modifier", [PRICED], [{ ...PRICED, quantity: 2 }]],
+    ["retirer", [PRICED], []],
+  ])("🔴 %s sans le droit « Geste commercial » : rien n'est proposé", async (_c, before, after) => {
+    const h = harness(seenOf(before, after));
+
+    await expect(h.propose({ ...REVIEW, noteGestures: [] }, false)).rejects.toBeInstanceOf(
+      GestureRightMissingError,
+    );
+    await expect(h.propose({ ...REVIEW, noteGestures: [] }, true)).resolves.toMatchObject({
+      applied: false,
+    });
+  });
+
+  it("🔴 ramener un complément le demande aussi, même sans geste changé", async () => {
+    const order = { orderId: "ord_788", orderNumber: "ORD-788", totalHtCents: 0, totalCents: 0 };
+    const h = harness({ ...REVIEW_SEEN, movedGestureOrders: [order] });
+
+    await expect(
+      h.propose({ ...REVIEW, movedGestureOrders: ["ord_788"] }, false),
+    ).rejects.toBeInstanceOf(GestureRightMissingError);
+  });
+
+  it("🔴 renvoyer les gestes en place ne le demande pas", async () => {
+    const h = harness(seenOf([PRICED], [PRICED]));
+
+    await expect(h.propose({ ...REVIEW, noteGestures: [HALF] }, false)).resolves.toMatchObject({
+      applied: false,
+    });
+  });
+});
+
+describe("ProposeDeliveredReviewHandler — vide n'est pas absent", () => {
+  it("🔴 `[]` arrive au guichet et se range ; absent le reste partout", async () => {
+    const h = harness(seenOf([PRICED], []));
+
+    const emptied = await h.propose({ ...REVIEW, noteGestures: [] }, true);
+
+    expect(h.desk.previews[0]?.review.noteGestures).toEqual([]);
+    expect(await storedPayloadOf(h, emptied.id)).toMatchObject({ noteGestures: [] });
+
+    const other = harness();
+    const untouched = await other.propose(REVIEW, true);
+    expect(other.desk.previews[0]?.review).not.toHaveProperty("noteGestures");
+    expect(await storedPayloadOf(other, untouched.id)).not.toHaveProperty("noteGestures");
+  });
+
+  it("🔴 l'empreinte d'une revue sans geste est celle d'avant les gestes", () => {
+    const before = {
+      corrections: [{ sku: "CRO", delivered: 8 }],
+      replacements: [],
+      extras: [],
+      replacementPricing: null,
+    };
+    const review = { ...REVIEW, corrections: [{ sku: "CRO", delivered: 8, reason: null }] };
+
+    expect(intentSubject("ord_1", reviewOf(review))).toBe(intentSubject("ord_1", before));
+    expect(intentSubject("ord_1", reviewOf({ ...review, noteGestures: [] }))).not.toBe(
+      intentSubject("ord_1", before),
+    );
+  });
+});
+
+describe("l'ancien champ `gestures`", () => {
+  const LEGACY = { ...REVIEW, gestures: [HALF] };
+
+  it("🔴 d'une page ouverte avant la bascule : refusé, « rechargez la page »", async () => {
     const h = harness();
 
-    await expect(h.propose(false)).rejects.toBeInstanceOf(GestureRightMissingError);
+    const refused = h.propose(LEGACY, true);
+
+    await expect(refused).rejects.toBeInstanceOf(ProposalPreviewRefusedError);
+    await expect(refused).rejects.toThrow("Rechargez la page");
     expect(h.desk.previews).toHaveLength(0);
   });
 
-  it("avec le droit, le guichet reçoit les gestes, et la proposition les range", async () => {
-    const h = harness();
+  it("🔴 d'une proposition d'avant : sa validation est refusée avec le geste de sortie", async () => {
+    const { executor, desk } = harness();
 
-    await h.propose(true);
-
-    expect(h.desk.previews[0]?.review.gestures).toEqual([
-      {
-        sku: "CRO",
-        quantity: 6,
-        mode: "percent",
-        value: 5_000,
-        reasonCode: "damaged_goods",
-        reasonNote: "",
-      },
-    ]);
+    await expect(
+      executor.execute({
+        proposalId: "prop_1",
+        orderId: "ord_1",
+        payload: LEGACY,
+        seen: REVIEW_SEEN,
+        reasonCode: "other",
+        reasonText: "écrasés",
+        authorStaffId: AUTHOR,
+        intent: { actorId: "proposal:prop_1", key: "proposal:prop_1" },
+      }),
+    ).rejects.toBeInstanceOf(LegacyGestureProposalError);
+    expect(desk.requests).toHaveLength(0);
   });
 });

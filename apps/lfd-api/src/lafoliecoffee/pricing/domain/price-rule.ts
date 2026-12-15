@@ -1,7 +1,6 @@
 import type { SaleUnit } from "@lfd/money";
 
 import type { PriceFloorPolicy } from "./floor-policy.js";
-import type { AppliedGesture } from "./one-off-gesture.js";
 import type { PromotionAdmission } from "./entities/mercuriale-promotion-policy.js";
 
 /**
@@ -365,11 +364,6 @@ export interface PriceStep {
  */
 export interface ResolvedPrice {
   readonly basePriceMillicents: number;
-  /**
-   * Le **geste commercial ponctuel** qui a agi, avec le prix de la chaîne avant
-   * lui. Absent sans geste : la résolution d'un panier n'en porte jamais.
-   */
-  readonly gesture?: AppliedGesture;
   readonly steps: readonly PriceStep[];
   /**
    * Le plancher a-t-il **relevé** le prix ?

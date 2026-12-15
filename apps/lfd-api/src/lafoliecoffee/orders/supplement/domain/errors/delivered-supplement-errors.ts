@@ -23,11 +23,6 @@ export type DeliveredSupplementRefusal =
   | { readonly kind: "public_price"; readonly day: string }
   | { readonly kind: "unknown_price"; readonly product: string; readonly day: string }
   | {
-      readonly kind: "gesture_no_price_on_order_day";
-      readonly product: string;
-      readonly day: string;
-    }
-  | {
       readonly kind: "vat_rate_changed";
       readonly product: string;
       readonly originRate: number;
@@ -92,11 +87,6 @@ function moneyRefusalMessage(
       return (
         `${refusal.product} n'a de tarif ni au ${refusal.day}, jour de la commande d'origine, ni aujourd'hui : ` +
         "donnez-lui un prix dans la tarification, puis recommencez."
-      );
-    case "gesture_no_price_on_order_day":
-      return (
-        `${refusal.product} n'avait pas de tarif au ${refusal.day}, jour de la commande ${reference} : ` +
-        "un geste commercial ne se chiffre pas sur un prix deviné. Retirez le geste, ou corrigez le livré à la place."
       );
     case "vat_rate_changed":
       return (

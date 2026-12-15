@@ -53,35 +53,6 @@ export function tierQuantitiesOf(
 }
 
 /**
- * **Le palier d'un complément « geste »** (`plan-geste-commercial.md`, § 2.3) :
- * ce qui était remis AVANT la revue — le bon de l'origine avant correction et
- * les compléments des revues précédentes —, sans y ajouter la demande. Les N
- * articles du geste sont déjà dans ce qui a été remis : les ajouter
- * compterait deux fois la même marchandise.
- *
- * `handedOver` ne porte aucun complément de la revue en cours : l'ordre
- * d'écriture des compléments d'une même revue ne change donc rien. Un article
- * demandé qui n'a rien de remis dans la même unité n'a pas de palier, et
- * n'apparaît pas — un geste n'y a rien à réduire. Pur.
- */
-export function gestureTierQuantitiesOf(
-  handedOver: readonly HandedOverQuantity[],
-  requested: readonly SupplementRequestLine[],
-): ReadonlyMap<string, number> {
-  const tiers = new Map<string, number>();
-  for (const wanted of requested) {
-    const unit = wanted.saleUnit ?? "piece";
-    const delivered = handedOver
-      .filter((line) => line.sku === wanted.sku && line.saleUnit === unit)
-      .reduce((total, line) => total + line.quantity, 0);
-    if (delivered > 0) {
-      tiers.set(wanted.sku, delivered);
-    }
-  }
-  return tiers;
-}
-
-/**
  * **Les remises de panier de l'origine, rejouées sur le complément**
  * (arbitrage 2 de Hugo, § 35 ; § 36) — comme le reliquat
  * (`backorder-replay.ts`) : les pourcentages acquis sur l'origine, sans

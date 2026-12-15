@@ -155,6 +155,17 @@ describe("OrderBilling — contrôle et correction (E6c1)", () => {
     const solde = billing({ status: "cancelled", billable: ORDER_AMOUNTS, settledOn: RECEIVED_ON });
     expect(solde.gapsOf(HANDED)).toEqual(["settlement"]);
   });
+
+  it("🔴 sauf un complément dont le geste est ramené sur le bon de son origine : aucun écart", () => {
+    const solde = billing({
+      status: "cancelled",
+      billable: ORDER_AMOUNTS,
+      settledOn: RECEIVED_ON,
+      movedToNote: true,
+    });
+    expect(solde.gapsOf(HANDED)).toEqual([]);
+    expect(solde.correctBilling(HANDED, false)).toBe(false);
+  });
 });
 
 describe("OrderBilling — frontières du solde", () => {

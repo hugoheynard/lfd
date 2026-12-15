@@ -9,12 +9,14 @@ import { SupplementPricing } from "./application/services/supplement-pricing.js"
 import { DeliveredSupplementDesk } from "./domain/ports/delivered-supplement.desk.js";
 import { DeliveredSupplementPlacing } from "./domain/ports/delivered-supplement-placing.js";
 import { GestureSupplementsReader } from "./domain/ports/gesture-supplements.reader.js";
+import { MovableGestureOrdersReader } from "./domain/ports/movable-gesture-orders.reader.js";
 import { OrderSubstitutionsReader } from "./domain/ports/order-substitutions.reader.js";
 import { OrderSupplementLinksReader } from "./domain/ports/order-supplement-links.reader.js";
 import { SupplementLinks } from "./domain/ports/supplement-links.js";
 import { SupplementPricer } from "./domain/ports/supplement-pricer.js";
 import { SupplementOriginReader } from "./domain/ports/supplement-origin.reader.js";
 import { PrismaGestureSupplementsReader } from "./infrastructure/prisma-gesture-supplements.reader.js";
+import { PrismaMovableGestureOrdersReader } from "./infrastructure/prisma-movable-gesture-orders.reader.js";
 import { PrismaOrderSubstitutionsReader } from "./infrastructure/prisma-order-substitutions.reader.js";
 import { PrismaOrderSupplementLinksReader } from "./infrastructure/prisma-order-supplement-links.reader.js";
 import { PrismaSupplementLinks } from "./infrastructure/prisma-supplement-links.js";
@@ -35,7 +37,8 @@ import { PrismaSupplementOriginReader } from "./infrastructure/prisma-supplement
  * le verrou de l'appelant (`DeliveredSupplementPlacing`) et la lecture des
  * remplacements pour le papier des bons (`OrderSubstitutionsReader`), et les
  * liens de complément que la fiche et le bon lisent (`OrderSupplementLinksReader`),
- * et les articles des compléments de geste commercial (`GestureSupplementsReader`).
+ * et les compléments de geste commercial : leurs articles (`GestureSupplementsReader`), et
+ * ce qu'il faut pour les ramener sur le bon (`MovableGestureOrdersReader`).
  */
 export const DELIVERED_SUPPLEMENT_PROVIDERS: readonly Provider[] = [
   { provide: SupplementPricer, useClass: SupplementPricing },
@@ -46,6 +49,7 @@ export const DELIVERED_SUPPLEMENT_PROVIDERS: readonly Provider[] = [
   { provide: OrderSubstitutionsReader, useClass: PrismaOrderSubstitutionsReader },
   { provide: OrderSupplementLinksReader, useClass: PrismaOrderSupplementLinksReader },
   { provide: GestureSupplementsReader, useClass: PrismaGestureSupplementsReader },
+  { provide: MovableGestureOrdersReader, useClass: PrismaMovableGestureOrdersReader },
   { provide: SupplementOriginReader, useClass: PrismaSupplementOriginReader },
   { provide: SupplementLinks, useClass: PrismaSupplementLinks },
   OrderAdjustmentsReading,

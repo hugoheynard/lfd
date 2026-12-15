@@ -5,6 +5,7 @@ import {
   adjustmentDraftRevisionSchema,
   adjustmentDraftSkuSchema,
   DELIVERED_REVIEW_LINES_MAX,
+  DELIVERED_REVIEW_MOVED_ORDERS_MAX,
   DELIVERED_REVIEW_REASON_CODES,
   DELIVERED_REVIEW_TAKEN_OVER_MAX,
   GESTURE_REASON_CODES,
@@ -67,7 +68,7 @@ export const deliveredReviewDraftExtraSchema = z.strictObject({
 });
 
 /**
- * Un geste commercial en cours de saisie (`plan-geste-commercial.md`, § 4) :
+ * Un geste commercial en cours de saisie :
  * la ligne, le nombre d'articles, la forme, sa valeur (points de base d'un
  * pourcentage, millicentimes d'un prix par article) et le motif.
  */
@@ -112,7 +113,20 @@ export const deliveredReviewDraftPayloadSchema = z.strictObject({
     .max(DELIVERED_REVIEW_LINES_MAX)
     .optional(),
   extras: z.array(deliveredReviewDraftExtraSchema).max(DELIVERED_REVIEW_LINES_MAX).optional(),
-  /** Absent d'un brouillon écrit avant le geste commercial : il se relit tel quel. */
+  /**
+   * L'état voulu des gestes du bon, en entier : absent, il n'a pas été touché ;
+   * `[]`, tous sont retirés. Les deux se rangent et se relisent tels quels.
+   */
+  noteGestures: z
+    .array(deliveredReviewDraftGestureSchema)
+    .max(DELIVERED_REVIEW_LINES_MAX)
+    .optional(),
+  /** Les compléments « geste commercial » à ramener sur le bon, par identifiant. */
+  movedGestureOrders: z
+    .array(z.string().trim().min(1))
+    .max(DELIVERED_REVIEW_MOVED_ORDERS_MAX)
+    .optional(),
+  /** @deprecated Les gestes d'un brouillon d'avant `noteGestures` : lus, plus proposables. */
   gestures: z.array(deliveredReviewDraftGestureSchema).max(DELIVERED_REVIEW_LINES_MAX).optional(),
   replacementPricing: z.enum(SUBSTITUTION_PRICINGS).optional(),
   reasonCode: z.enum(DELIVERED_REVIEW_REASON_CODES).optional(),

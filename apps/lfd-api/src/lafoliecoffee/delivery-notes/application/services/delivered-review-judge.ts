@@ -1,34 +1,39 @@
+import type { SubstitutionPricing } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
 import type { PreparedSupplement } from "../../../orders/supplement/domain/ports/delivered-supplement-placing.js";
 import { isOfferRegime } from "../../../orders/domain/services/settlement-regime.js";
+import type { DepartingGesture } from "../../../orders/domain/value-objects/departing-gesture.js";
+import type { MovableGestureOrder } from "../../../orders/supplement/domain/ports/movable-gesture-orders.reader.js";
 import type { DeliveryNote, DeliveryNoteState } from "../../domain/entities/delivery-note.js";
 import { DeliveredCorrectionRefusedError } from "../../domain/errors/delivered-correction-errors.js";
-import { GestureOnOfferedOrderError } from "../../domain/errors/delivered-review-errors.js";
+import { DeliveredReviewInputInvalidError } from "../../domain/errors/delivered-review-errors.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { departingSourceOf } from "../../domain/services/departing-source.js";
 import {
   ceilingBaselineOf,
+  deliveredOnNoteOf,
   ensureReviewInputHolds,
   reviewDepartingOf,
   takenBackOf,
   type DeliveredReviewRequest,
   type DeliveredReviewSaid,
 } from "../../domain/services/delivered-review-lines.js";
-import { gesturesOf } from "../../domain/services/delivered-review-gestures.js";
 import { resolvedReviewOf } from "../../domain/services/delivered-review-missing.js";
 import {
   deliveredReviewOutcomeOf,
   type DeliveredReviewOutcome,
 } from "../../domain/services/delivered-review-outcome.js";
 import { offeredDepartureOf } from "../../domain/services/offered-departure.js";
+import { gesturesSeenOf } from "../../domain/services/review-gestures-seen.js";
 import {
   invoicedPretaxCentsOf,
   type InvoicedNoteContext,
 } from "../../domain/services/substitution-invoice-target.js";
 import { DeliveredCorrectionJudge, type JudgedCorrection } from "./delivered-correction-judge.js";
+import { ReviewGestureJudge } from "./review-gesture-judge.js";
 
 /**
  * Les compléments préparés : `main` porte les remplaçants (et les articles en
@@ -38,8 +43,6 @@ import { DeliveredCorrectionJudge, type JudgedCorrection } from "./delivered-cor
 export interface ReviewSupplements {
   readonly main: PreparedSupplement | null;
   readonly extras: PreparedSupplement | null;
-  /** Les articles des gestes commerciaux, réduits ; `null` : aucun geste. */
-  readonly gesture: PreparedSupplement | null;
 }
 
 function composableOf(prepared: PreparedSupplement | null) {
@@ -64,6 +67,15 @@ export interface JudgedReview {
   readonly review: DeliveredReviewRequest;
   /** Le commandé de chaque article, toutes lignes de la commande sommées. */
   readonly ordered: ReadonlyMap<string, number>;
+  /** Les gestes du bon, avant et après la revue, et les compléments qu'elle ramène. */
+  readonly gestures: JudgedGestures;
+}
+
+/** Les gestes d'une revue jugée. */
+export interface JudgedGestures {
+  readonly before: readonly DepartingGesture[];
+  readonly after: readonly DepartingGesture[];
+  readonly moved: readonly MovableGestureOrder[];
 }
 
 /** Le bon, HT, tel que la facture le compte : avant la revue, et corrigé puis remplacé. */
@@ -78,27 +90,31 @@ export interface ReviewNoteInvoiced {
  * verrou de la commande.
  *
  * Il ne recopie aucune règle. Dès que la revue touche le bon (un livré, un
- * remplacement), la commande passe le juge du livré corrigé — remise, un seul
+ * remplacement, un geste commercial posé, modifié ou retiré, un complément
+ * ramené), la commande passe le juge du livré corrigé — remise, un seul
  * envoi, au compte, ni décidée, ni engagée, et le verrou du prix d'origine.
- * Le livré se dérive du bon remis, corrigé puis remplacé ; la correction se
- * juge comme toute correction ; le complément — que les commandes ont préparé
- * par leur propre juge — se compose par la fonction pure de la revue, avec
- * le bon corrigé comme état « avant » de la cible au prix d'origine. Une
- * revue qui n'ajoute que des articles en plus, ou des remplaçants d'articles
- * laissés au client, ne touche pas la base du bon : seul le juge du
- * complément la lit, et le verrou du prix d'origine ne la refuse pas.
+ * Le livré se dérive du bon remis, corrigé puis remplacé, et les gestes se
+ * mesurent sur ce qui reste ; la correction se juge comme toute correction ; le
+ * complément — que les commandes ont préparé par leur propre juge — se compose
+ * par la fonction pure de la revue, avec le bon corrigé comme état « avant » de
+ * la cible au prix d'origine. Une revue qui n'ajoute que des articles en plus,
+ * ou des remplaçants d'articles laissés au client, ne touche pas la base du
+ * bon : seul le juge du complément la lit, et le verrou du prix d'origine ne la
+ * refuse pas — même si elle redit les gestes en place.
  */
 @Injectable()
 export class DeliveredReviewJudge {
   constructor(
     private readonly corrections: DeliveredCorrectionJudge,
     private readonly notes: DeliveryNoteRepository,
+    private readonly gestures: ReviewGestureJudge,
   ) {}
 
   /**
    * @throws {DeliveredReviewInputInvalidError} @throws {DeliveredCorrectionRefusedError}
    * @throws {DeliveredInputInvalidError} @throws {DeliveredCorrectionUnchangedError}
    * @throws {OriginalPriceLockedError} @throws {SubstitutionRefusedError}
+   * @throws {MovedGestureOrderRefusedError} et les refus de prix d'un geste.
    */
   async judge(
     order: DeliveryNoteOrderProgress,
@@ -106,75 +122,106 @@ export class DeliveredReviewJudge {
     prepared: ReviewSupplements,
   ): Promise<JudgedReview> {
     const replacementPricing = ensureReviewInputHolds(order.orderNumber, said);
-    const supplement = composableOf(prepared.main);
-    const extrasSupplement = composableOf(prepared.extras);
-    const gestureSupplement = composableOf(prepared.gesture);
-    const receivedOn = prepared.main?.receivedOn ?? prepared.extras?.receivedOn;
-    const common = { reference: order.orderNumber, replacementPricing };
-    const ordered = orderedOf(order);
     const touchesNote =
-      said.corrections.length + takenBackOf(said.replacements).length + gesturesOf(said).length;
-    if (touchesNote === 0) {
-      const note = await this.handedOverNoteOf(order);
-      const review = resolvedReviewOf(order, note.toState().lines, said);
-      // Les remplacements laissés se jugent sur le bon ; il n'en perd rien.
-      reviewDepartingOf(order, note, review);
-      const state = note.toState();
-      const context = contextOf(
-        order,
-        state,
-        (await this.corrections.adjustmentsOf(order)).discounts,
-      );
-      const unchanged = state.terms === null ? null : invoicedPretaxCentsOf(context, state);
-      const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
-        ...common,
+      said.corrections.length + takenBackOf(said.replacements).length > 0 ||
+      (await this.gestures.touches(order.orderId, said));
+    if (touchesNote) {
+      return this.judgeNote(order, said, prepared, replacementPricing);
+    }
+    if (said.replacements.length + said.extras.length === 0) {
+      // Les gestes redits sont ceux que le bon porte déjà : rien ne change.
+      throw new DeliveredReviewInputInvalidError(order.orderNumber, { kind: "nothing_to_review" });
+    }
+    return this.judgeBeside(order, said, prepared, replacementPricing);
+  }
+
+  /** Une revue qui ne touche pas le bon : des articles en plus, des remplaçants d'originaux laissés. */
+  private async judgeBeside(
+    order: DeliveryNoteOrderProgress,
+    said: DeliveredReviewSaid,
+    prepared: ReviewSupplements,
+    replacementPricing: SubstitutionPricing | null,
+  ): Promise<JudgedReview> {
+    const note = await this.handedOverNoteOf(order);
+    const state = note.toState();
+    const review = resolvedReviewOf(order, state.lines, said);
+    // Les remplacements laissés se jugent sur le bon ; il n'en perd rien.
+    reviewDepartingOf(order, note, review);
+    const { discounts } = await this.corrections.adjustmentsOf(order);
+    const context = contextOf(order, state, discounts);
+    const unchanged = state.terms === null ? null : invoicedPretaxCentsOf(context, state);
+    const live = await this.corrections.liveGesturesOf(order.orderId);
+    return {
+      correction: null,
+      outcome: deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
+        reference: order.orderNumber,
+        replacementPricing,
         billableBeforeCents: state.terms?.totalCents ?? 0,
         correction: null,
         corrected: null,
         lines: [],
-        supplement,
-        extrasSupplement,
-        gestureSupplement: null,
+        supplement: composableOf(prepared.main),
+        extrasSupplement: composableOf(prepared.extras),
         discounts: [],
-      });
-      return {
-        correction: null,
-        outcome,
-        noteNumber: note.number,
-        receivedOn: receivedOn ?? state.receivedOn,
-        noteLines: state.lines,
-        noteInvoiced: unchanged === null ? null : { beforeCents: unchanged, afterCents: unchanged },
-        review,
-        ordered,
-      };
-    }
+      }),
+      noteNumber: note.number,
+      receivedOn: receivedOnOf(prepared) ?? state.receivedOn,
+      noteLines: state.lines,
+      noteInvoiced: unchanged === null ? null : { beforeCents: unchanged, afterCents: unchanged },
+      review,
+      ordered: orderedOf(order),
+      gestures: { before: live, after: live, moved: [] },
+    };
+  }
+
+  /** Une revue qui change le bon : son livré, ses gestes, ou les deux. */
+  private async judgeNote(
+    order: DeliveryNoteOrderProgress,
+    said: DeliveredReviewSaid,
+    prepared: ReviewSupplements,
+    replacementPricing: SubstitutionPricing | null,
+  ): Promise<JudgedReview> {
     const note = await this.corrections.examine(order);
-    const review = resolvedReviewOf(order, note.toState().lines, said);
-    const { corrected, departing, lines } = reviewDepartingOf(order, note, review);
-    if (corrected !== null) {
-      await this.corrections.ensureNotOnGestureSupplement(order, note, corrected);
-    }
-    const correction = await this.corrections.judgeOn(order, note, departing ?? []);
-    ensureGestureBillable(order.orderNumber, review, correction);
-    const { baseline, substituted } = ceilingBaselineOf(review, corrected, departing, lines);
-    const outcome = deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
-      ...common,
-      billableBeforeCents: correction.outcome.billableBeforeCents,
-      correction: correction.outcome,
-      corrected: correctedNoteOf(order, note, baseline, correction),
-      lines: substituted,
-      supplement,
-      extrasSupplement,
-      gestureSupplement,
-      discounts: correction.adjustments.discounts,
-    });
     const state = note.toState();
+    const wanted = await this.gestures.wantedOf(order, said);
+    const { moved, broughtBack } = wanted;
+    const movedOrderIds = moved.map((one) => one.orderId);
+    const review = resolvedReviewOf(order, state.lines, said, broughtBack);
+    const { corrected, departing, lines } = reviewDepartingOf(order, note, review, broughtBack);
+    if (corrected !== null) {
+      await this.corrections.ensureNotOnGestureSupplement(order, note, corrected, movedOrderIds);
+    }
+    const delivered = departing ?? deliveredListOf(note);
+    const gestures = await this.gestures.pricedOf(order, delivered, wanted);
+    const correction = await this.corrections.judgeOn(order, note, delivered, {
+      gestures,
+      movedOrderIds,
+    });
+    const { baseline, substituted } = ceilingBaselineOf(review, corrected, departing, lines);
+    const gestured = wanted.live.length + gestures.length > 0;
     const context = contextOf(order, state, correction.adjustments.discounts);
     return {
       correction,
-      outcome,
+      outcome: deliveredReviewOutcomeOf<DeliveryNoteOrderProgress>({
+        reference: order.orderNumber,
+        replacementPricing,
+        billableBeforeCents: correction.outcome.billableBeforeCents,
+        correction: correction.outcome,
+        // Sans ses gestes des deux côtés : la cible au prix d'origine les ignore.
+        corrected: gestured
+          ? ungesturedNoteOf(order, note, baseline ?? deliveredListOf(note), correction)
+          : correctedNoteOf(order, note, baseline, correction),
+        ...(gestured
+          ? { withoutGestures: ungesturedNoteOf(order, note, delivered, correction) }
+          : {}),
+        lines: substituted,
+        supplement: composableOf(prepared.main),
+        extrasSupplement: composableOf(prepared.extras),
+        discounts: correction.adjustments.discounts,
+        gestures: gesturesSeenOf(wanted.live, gestures, moved.map(movedSeenOf)),
+      }),
       noteNumber: note.number,
-      receivedOn: receivedOn ?? order.receivedOn,
+      receivedOn: receivedOnOf(prepared) ?? order.receivedOn,
       noteLines: state.lines,
       // Un bon sans en-tête (d'avant E4a) ne se lit pas par la facture : pas de chiffres HT.
       noteInvoiced:
@@ -186,7 +233,8 @@ export class DeliveredReviewJudge {
               afterCents: invoicedPretaxCentsOf(context, correction.outcome.source),
             },
       review,
-      ordered,
+      ordered: orderedOf(order),
+      gestures: { before: wanted.live, after: gestures, moved },
     };
   }
 
@@ -204,18 +252,16 @@ export class DeliveredReviewJudge {
   }
 }
 
-/** Rien n'est facturé à une commande offerte ou interne : un geste n'y a rien à réduire. */
-function ensureGestureBillable(
-  reference: string,
-  review: DeliveredReviewRequest,
-  correction: JudgedCorrection,
-): void {
-  if (gesturesOf(review).length > 0 && isOfferRegime(correction.regime)) {
-    throw new GestureOnOfferedOrderError(
-      reference,
-      correction.regime === "in_house" ? "une commande interne" : "offerte",
-    );
-  }
+function receivedOnOf(prepared: ReviewSupplements): string | undefined {
+  return prepared.main?.receivedOn ?? prepared.extras?.receivedOn;
+}
+
+function movedSeenOf({ orderId, orderNumber, totalHtCents, totalCents }: MovableGestureOrder) {
+  return { orderId, orderNumber, totalHtCents, totalCents };
+}
+
+function deliveredListOf(note: DeliveryNote): readonly DepartingQuantity[] {
+  return [...deliveredOnNoteOf(note)].map(([sku, quantity]) => ({ sku, quantity }));
 }
 
 function orderedOf(order: DeliveryNoteOrderProgress): ReadonlyMap<string, number> {
@@ -247,18 +293,17 @@ function correctedNoteOf(
   corrected: readonly DepartingQuantity[] | null,
   correction: JudgedCorrection,
 ): Pick<DeliveryNoteState, "lines" | "terms" | "plannedAt"> {
-  const state = note.toState();
-  if (corrected === null) {
-    return state;
-  }
-  const recomposed = departingSourceOf(order, {
-    departing: corrected,
-    adjustments: correction.adjustments,
-    // Les gestes que le bon garde sont des deux côtés de la cible : ils s'y annulent.
-    gestures: correction.gestures,
-  });
-  const source = isOfferRegime(correction.regime)
-    ? offeredDepartureOf(recomposed).source
-    : recomposed;
-  return { lines: source.lines, terms: source.terms, plannedAt: state.plannedAt };
+  return corrected === null ? note.toState() : ungesturedNoteOf(order, note, corrected, correction);
+}
+
+/** Le bon recomposé sur ce livré, tout au prix de la commande : aucun geste commercial. */
+function ungesturedNoteOf(
+  order: DeliveryNoteOrderProgress,
+  note: DeliveryNote,
+  departing: readonly DepartingQuantity[],
+  { adjustments, regime }: JudgedCorrection,
+): Pick<DeliveryNoteState, "lines" | "terms" | "plannedAt"> {
+  const recomposed = departingSourceOf(order, { departing, adjustments });
+  const source = isOfferRegime(regime) ? offeredDepartureOf(recomposed).source : recomposed;
+  return { lines: source.lines, terms: source.terms, plannedAt: note.toState().plannedAt };
 }

@@ -20,6 +20,7 @@ import {
 } from "./admin-order-list-sort.js";
 import { viewWhere } from "./admin-order-list-view.where.js";
 import { customerLabelOf } from "./handover-order.query.js";
+import { isMovedToNote } from "../supplement/infrastructure/moved-gesture-order.js";
 import { GESTURE_SUPPLEMENT_KIND } from "../supplement/infrastructure/substitution-of-supplement.select.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { pickupLabelOf, siteIdOf } from "./pickup-site.parse.js";
@@ -30,6 +31,7 @@ const ADMIN_ROW_SELECT = {
   status: true,
   cancelledByKind: true,
   cancelledBy: true,
+  cancellationObservedCause: true,
   placedOffPlan: true,
   supply: true,
   // Le manque de la commande — son rang 1 —, celui que sa fiche montre et
@@ -341,6 +343,9 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
     externalOrderNumber: row.externalOrderNumber,
     ...(row.supplementOf?.kind === GESTURE_SUPPLEMENT_KIND
       ? { gestureOnOrderNumber: row.supplementOf.originOrder.orderNumber }
+      : {}),
+    ...(row.supplementOf !== null && isMovedToNote(row)
+      ? { movedToOrderNumber: row.supplementOf.originOrder.orderNumber }
       : {}),
   };
 }

@@ -23,7 +23,8 @@ export interface GestureSupplement {
 
 /**
  * Port de **lecture** des compléments « geste commercial » de ces commandes
- * d'origine, par ordre d'écriture ; un complément annulé n'y est pas. Une
+ * d'origine, par ordre d'écriture ; un complément annulé — ramené sur le bon
+ * de l'origine compris — n'y est pas. Une
  * seule lecture par lot. À part d'`OrderSupplementLinksReader`, qui ne porte
  * aucun article (ISP).
  */

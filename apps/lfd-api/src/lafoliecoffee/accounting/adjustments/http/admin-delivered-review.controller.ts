@@ -3,11 +3,12 @@ import {
   proposeDeliveredReviewPayloadSchema,
   type AdjustmentProposalOutcomeView,
   type DeliveredReviewPreviewView,
+  type DeliveredReviewStateView,
   type PreviewDeliveredReviewPayload,
   type ProposeDeliveredReviewPayload,
 } from "@lfd/contracts";
 import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
-import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import {
@@ -19,6 +20,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ProposeDeliveredReviewCommand } from "../application/commands/propose-delivered-review.command.js";
+import { GetDeliveredReviewStateQuery } from "../application/queries/get-delivered-review-state.query.js";
 import { PreviewDeliveredReviewQuery } from "../application/queries/preview-delivered-review.query.js";
 import type { ProposalOutcome } from "../application/services/proposal-outcomes.js";
 
@@ -36,6 +38,19 @@ export class AdminDeliveredReviewController {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
   ) {}
+
+  /**
+   * Ce sur quoi la revue se rouvre : le livré et les gestes commerciaux en
+   * place, et les compléments « geste » encore à ramener. 404 sur une commande
+   * inconnue ; 409 sans bon remis.
+   */
+  @Get("orders/:orderId/delivered-review/state")
+  @RequirePermission("b2b_accounting_adjustments:read")
+  state(@Param("orderId") orderId: string): Promise<DeliveredReviewStateView> {
+    return this.queries.execute<GetDeliveredReviewStateQuery, DeliveredReviewStateView>(
+      new GetDeliveredReviewStateQuery(orderId),
+    );
+  }
 
   /**
    * L'aperçu : le bon remis avant et après, le complément au prix de la
@@ -64,7 +79,7 @@ export class AdminDeliveredReviewController {
    * (`Idempotency-Key`). 409 qui nomme l'empêchement (le refus de l'aperçu,
    * un bon au prix d'origine verrouillé, un bon ou un prix qui ont changé,
    * une proposition qui attend déjà, un brouillon modifié entre-temps). 403 :
-   * une revue qui porte un geste commercial, sans
+   * une revue qui pose, modifie ou retire un geste commercial, sans
    * `b2b_accounting_adjustments_gesture:write`.
    */
   @Post("orders/:orderId/delivered-review/proposal")

@@ -28,6 +28,11 @@ import {
   PaymentStatus as PaymentStatusValue,
   type Prisma,
 } from "../../../platform/database/client/client.js";
+import {
+  isMovedToNote,
+  MOVED_TO_NOTE_SELECT,
+  NOT_MOVED_TO_NOTE,
+} from "../supplement/infrastructure/moved-gesture-order.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { contactOf, pickupLabelOf, type HolderSide } from "./atelier-sheet-parts.js";
 import {
@@ -226,11 +231,14 @@ export const ORDER_SELECT = {
  */
 export const CUSTOMER_VISIBLE = {
   paymentStatus: { notIn: [PaymentStatusValue.pending, PaymentStatusValue.failed] },
+  // Un geste commercial ramené sur le bon de sa commande : le client n'a rien annulé.
+  ...NOT_MOVED_TO_NOTE,
 } satisfies Prisma.OrderWhereInput;
 
 /** La commande et son propriétaire : la sélection commune de `findById` et `findManyById`. */
 const OWNED_ORDER_SELECT = {
   ...ORDER_SELECT,
+  ...MOVED_TO_NOTE_SELECT,
   companyId: true,
   placedByUserId: true,
   stripePaymentIntentId: true,
@@ -259,6 +267,7 @@ function ownedOrderOf(row: OwnedOrderRow, reading: OrderRefundsReading): OwnedOr
     view: toOrderView(row, reading),
     companyId: row.companyId,
     placedByUserId: row.placedByUserId,
+    ...(isMovedToNote(row) ? { movedToNote: true } : {}),
     stripePaymentIntentId: row.stripePaymentIntentId,
     // Une commande payée prévient toujours ; une offerte, si l'équipe l'a choisi.
     customerNotified: row.offerNature === null || row.offerNotifiesCustomer === true,

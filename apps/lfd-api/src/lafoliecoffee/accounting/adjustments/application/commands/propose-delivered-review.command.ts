@@ -34,7 +34,7 @@ export class ProposeDeliveredReviewCommand {
     readonly takenOverDrafts: readonly DraftReference[] = [],
     /**
      * L'auteur tient-il `b2b_accounting_adjustments_gesture:write` ? Lu par la
-     * porte dans l'accès résolu ; une revue qui porte un geste l'exige.
+     * porte dans l'accès résolu ; une revue qui change les gestes du bon l'exige.
      */
     readonly mayGesture: boolean = false,
   ) {}

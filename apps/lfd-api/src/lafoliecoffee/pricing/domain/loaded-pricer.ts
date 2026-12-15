@@ -1,5 +1,4 @@
 import type { CommitmentDecisionView, VolumeTierPriceView } from "@lfd/contracts";
-import type { AppliedGesture, OneOffGesture } from "./one-off-gesture.js";
 import type { SaleUnit } from "@lfd/money";
 
 import { decideFloor } from "./floor-policy.js";
@@ -155,11 +154,6 @@ export interface PricedArticle {
    * nullable, qui porte « on ne consignait pas encore » (R25).
    */
   readonly rejected: readonly RejectedRule[];
-  /**
-   * Le geste commercial ponctuel qui a agi, et le prix de la chaîne avant lui.
-   * Absent sans geste : seul le complément d'une revue du bon remis en pose un.
-   */
-  readonly gesture?: AppliedGesture;
 }
 
 /** La décision de plancher, telle qu'elle part sur une commande. */
@@ -254,16 +248,14 @@ export class LoadedPricer {
    *
    * @throws {AmbiguousPriceRulesError} deux règles également spécifiques.
    * @throws {AmbiguousPriceFloorsError} deux planchers également spécifiques.
-   * @throws les refus du geste ponctuel (`applyOneOffGesture`), s'il y en a un.
    */
-  price(item: PricedItem, quantity: number, gesture: OneOffGesture | null = null): PricedArticle {
+  price(item: PricedItem, quantity: number): PricedArticle {
     const commitment = this.commitmentOf(item, quantity);
     return this.resolve(
       item,
       this.contextFor(item, quantity, commitment?.retainedQuantity ?? null),
       commitment,
       true,
-      gesture,
     );
   }
 
@@ -459,7 +451,6 @@ export class LoadedPricer {
     item: PricedItem,
     context: PricingContext,
     applied: PriceFloor | null,
-    gesture: OneOffGesture | null = null,
   ): ResolvedPrice {
     // Les barèmes et la mercuriale partent en OBJET : `resolvePrice` les
     // présente elle-même, à la mesure de ce contexte. C'est ce qui rend
@@ -474,7 +465,6 @@ export class LoadedPricer {
       },
       context,
       applied,
-      gesture,
     );
   }
 
@@ -493,7 +483,6 @@ export class LoadedPricer {
      * n'est prouvée ici (vérifié le 2026-09-09).
      */
     measured: boolean,
-    gesture: OneOffGesture | null = null,
   ): PricedArticle {
     const scoped = this.scopedFloorFor(context);
     // Deux questions distinctes : quel plancher VISE l'article, puis lequel de
@@ -509,7 +498,7 @@ export class LoadedPricer {
             observedVolumeRatioBp: measured ? this.observedRatioFor(item) : null,
           });
     const applied = decision?.applied ?? null;
-    const resolved = this.resolveAt(item, context, applied, gesture);
+    const resolved = this.resolveAt(item, context, applied);
     const floorMillicents =
       applied === null ? null : floorMillicentsFor(applied, item.canonicalMillicents);
 
@@ -538,7 +527,6 @@ export class LoadedPricer {
             },
       commitment,
       rejected: resolved.rejected,
-      ...(resolved.gesture === undefined ? {} : { gesture: resolved.gesture }),
     };
   }
 }

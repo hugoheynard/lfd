@@ -2,8 +2,8 @@ import type { SaleUnit } from "@lfd/money";
 
 import { DomainError } from "../../../../../platform/shared/errors/app-error.js";
 
-/** La sorte du complément : un article en plus, un article remplacé (P7b), ou les articles d'un geste commercial. */
-export type SupplementKind = "supplement" | "substitution" | "gesture";
+/** La sorte du complément : un article en plus, ou un article remplacé (P7b). */
+export type SupplementKind = "supplement" | "substitution";
 
 /** Le motif tracé tient en ces caractères, comme celui d'un livré corrigé. */
 const REASON_MAX = 500;

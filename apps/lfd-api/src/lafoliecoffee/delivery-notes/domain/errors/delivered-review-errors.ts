@@ -47,22 +47,21 @@ export type DeliveredReviewInputProblem =
       readonly missing: number;
     }
   | { readonly kind: "kept_quantity_missing"; readonly sku: string }
-  | { readonly kind: "gesture_twice"; readonly sku: string }
-  | { readonly kind: "gesture_on_extra"; readonly sku: string }
   | { readonly kind: "gesture_not_on_note"; readonly sku: string }
   | { readonly kind: "gesture_value_mismatch"; readonly sku: string }
   | { readonly kind: "gesture_reason_missing"; readonly sku: string }
   | {
       readonly kind: "gesture_more_than_delivered";
       readonly sku: string;
-      readonly said: number;
-      readonly delivered: number;
+      /** Dans l'unité de l'article, en toutes lettres : « 12 », « 1,2 kg ». */
+      readonly said: string;
+      readonly delivered: string;
     };
 
 function problemMessage(reference: string, problem: DeliveredReviewInputProblem): string {
   switch (problem.kind) {
     case "nothing_to_review":
-      return `La revue du bon de la commande ${reference} ne dit aucun écart : ajustez un livré, un remplacement ou un article en plus avant de l'appliquer.`;
+      return `La revue du bon de la commande ${reference} ne dit aucun écart : ajustez un livré, un remplacement, un article en plus ou un geste commercial avant de l'appliquer.`;
     case "pricing_missing":
       return `La revue du bon de la commande ${reference} porte un remplacement : choisissez le prix des remplaçants (au prix d'origine, ou au prix du remplaçant).`;
     case "pricing_without_replacement":
@@ -85,18 +84,14 @@ function problemMessage(reference: string, problem: DeliveredReviewInputProblem)
       return `${String(problem.missing)} ${problem.sku} manquent (commande ${reference}) : on ne peut en remplacer que ${String(problem.missing)} au plus, pas ${String(problem.said)}. Le reste des manquants est simplement non livré.`;
     case "kept_quantity_missing":
       return `L'article d'origine ${problem.sku} est dit laissé au client, mais aucun n'est parti (commande ${reference}) : indiquez combien sont partis, ou reprenez l'article au lieu de le laisser.`;
-    case "gesture_twice":
-      return `L'article ${problem.sku} porte deux gestes commerciaux dans la revue de la commande ${reference} : gardez-en un seul, pour toute la quantité.`;
-    case "gesture_on_extra":
-      return `L'article ${problem.sku} est un article en plus dans la revue de la commande ${reference} : un geste commercial se fait sur une ligne du bon remis, pas sur un article ajouté.`;
     case "gesture_not_on_note":
-      return `L'article ${problem.sku} n'est pas sur le bon remis de la commande ${reference} : un geste commercial se fait sur une ligne partie.`;
+      return `« ${problem.sku} » n'est pas sur le bon remis de la commande ${reference} : un geste commercial se fait sur une ligne partie, pas sur un article ajouté.`;
     case "gesture_value_mismatch":
-      return `Le geste commercial sur ${problem.sku} (commande ${reference}) ne dit pas sa valeur comme il faut : un pourcentage ou un prix par article demande un montant, « offert » n'en porte aucun.`;
+      return `Le geste commercial sur « ${problem.sku} » (commande ${reference}) ne dit pas sa valeur comme il faut : un pourcentage ou un prix par article demande un montant, « offert » n'en porte aucun.`;
     case "gesture_reason_missing":
-      return `Le geste commercial sur ${problem.sku} (commande ${reference}) a le motif « Autre » sans texte : précisez le motif.`;
+      return `Le geste commercial sur « ${problem.sku} » (commande ${reference}) a le motif « Autre » sans texte : précisez le motif.`;
     case "gesture_more_than_delivered":
-      return `${String(problem.delivered)} ${problem.sku} restent partis sur le bon de la commande ${reference} après la revue : le geste commercial porte au plus sur ${String(problem.delivered)}, pas ${String(problem.said)}. Réduisez le nombre d'articles.`;
+      return `${problem.delivered} × « ${problem.sku} » restent partis sur le bon de la commande ${reference} après la revue : ses gestes commerciaux portent au plus sur ${problem.delivered}, pas ${problem.said}. Réduisez le nombre d'articles.`;
   }
 }
 

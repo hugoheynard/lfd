@@ -94,6 +94,8 @@ import { DeliveredSupplementPlacing } from "./supplement/domain/ports/delivered-
 import { OrderSubstitutionsReader } from "./supplement/domain/ports/order-substitutions.reader.js";
 import { GestureSupplementsReader } from "./supplement/domain/ports/gesture-supplements.reader.js";
 import { OrderSupplementLinksReader } from "./supplement/domain/ports/order-supplement-links.reader.js";
+import { MovableGestureOrdersReader } from "./supplement/domain/ports/movable-gesture-orders.reader.js";
+import { MovedGestureOrderCanceller } from "./cancellation/domain/ports/moved-gesture-order.canceller.js";
 import { ObservedOrderClosure } from "./cancellation/domain/ports/observed-order-closure.js";
 import { OrderWorkshopWithdrawal } from "./application/services/order-workshop-withdrawal.js";
 import { OrderWorkshopRevision } from "./revision/application/services/order-workshop-revision.js";
@@ -965,6 +967,9 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     OrderSubstitutionsReader,
     OrderSupplementLinksReader,
     GestureSupplementsReader,
+    // Ramener un complément « geste » sur le bon de son origine, depuis la revue du bon remis.
+    MovableGestureOrdersReader,
+    MovedGestureOrderCanceller,
   ],
 })
 export class OrdersModule {}

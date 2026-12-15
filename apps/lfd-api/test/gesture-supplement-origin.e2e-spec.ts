@@ -1,7 +1,8 @@
 /**
  * E2E des **gestes commerciaux déjà écrits sur un complément**
  * (`documentation/comptabilite/facturation/plan-geste-sur-le-bon.md`, § 4) :
- * ORD-788 sur ORD-548. Ils restent ; ce spec tient ce qu'ils ne doivent plus
+ * ORD-788 sur ORD-548, tant qu'ils ne sont pas ramenés sur le bon
+ * (`gesture-supplement-move.e2e-spec.ts`) ; ce spec tient ce qu'ils ne doivent plus
  * faire croire.
  *
  * - le livré d'articles que le complément porte ne se remonte pas, ni par
@@ -31,10 +32,10 @@ import {
   reviewPreviewOf,
   supplementNoteText,
 } from "./delivered-review-scene.js";
-import { staffWithRole } from "./delivery-driver-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";
+import { legacyGestureOrder } from "./legacy-gesture-order-scene.js";
 import { BAGUETTE_ARTISANE, PAIN_AU_CHOCOLAT } from "./substitution-scene.js";
 
 const ON_SUPPLEMENT = "delivery_notes.correction.on_gesture_supplement";
@@ -54,40 +55,15 @@ beforeEach(async () => {
 });
 
 /** 10 croissants et 4 pains au chocolat, dont 6 croissants partis en geste sur un complément. */
-async function gesturedOrder(review: object = {}) {
+async function gesturedOrder(extras: readonly object[] = []) {
   const members = await team(ctx);
-  await ctx
-    .asSub(E2E_STAFF_SUB)
-    .post("/admin/staff-roles")
-    .send({
-      key: "geste-commercial",
-      label: "Geste commercial",
-      grants: [
-        { resource: "b2b_accounting_adjustments", action: "write" },
-        { resource: "b2b_accounting_adjustments_gesture", action: "write" },
-      ],
-    })
-    .expect(201);
-  const giver = await staffWithRole(ctx, "auteur-du-geste", "geste-commercial");
   const origin = await remittedAccountOrder(ctx, 10, [{ sku: PAIN_AU_CHOCOLAT, quantity: 4 }]);
-  const proposalId = await proposeReview(giver.agent, origin.id, {
-    gestures: [
-      {
-        sku: CROISSANT,
-        quantity: 6,
-        mode: "percent",
-        value: 5_000,
-        reasonCode: "damaged_goods",
-      },
-    ],
-    ...review,
-  });
-  await approve(ctx, members.approver.agent, proposalId);
-  const link = await ctx.prisma.orderSupplement.findFirstOrThrow({
-    where: { originOrderId: origin.id, kind: "gesture" },
-    select: { orderId: true, order: { select: { orderNumber: true } } },
-  });
-  return { ...members, origin, supplement: { id: link.orderId, number: link.order.orderNumber } };
+  const supplement = await legacyGestureOrder(ctx, origin.id, members, { quantity: 6 });
+  if (extras.length > 0) {
+    const proposalId = await proposeReview(members.author.agent, origin.id, { extras });
+    await approve(ctx, members.approver.agent, proposalId);
+  }
+  return { ...members, origin, supplement };
 }
 
 describe("le livré d'articles déjà sur un complément de geste", () => {
@@ -141,7 +117,7 @@ describe("les volumes", () => {
 
   /** Régression : le complément d'ORD-548 comptait ses 50 pains une seconde fois. */
   it("🔴 un geste commercial ne compte pas ses articles deux fois ; un article en plus compte", async () => {
-    const { origin } = await gesturedOrder({ extras: [{ sku: BAGUETTE_ARTISANE, quantity: 2 }] });
+    const { origin } = await gesturedOrder([{ sku: BAGUETTE_ARTISANE, quantity: 2 }]);
     const { companyId } = await ctx.prisma.order.findUniqueOrThrow({ where: { id: origin.id } });
     const skus = [CROISSANT, PAIN_AU_CHOCOLAT, BAGUETTE_ARTISANE];
     const expected = new Map([
@@ -224,25 +200,7 @@ describe("« Corriger le livré »", () => {
   it("🔴 refuse aussi de reprendre les articles du complément", async () => {
     const members = await team(ctx);
     const origin = await remittedAccountOrder(ctx, 10);
-    await ctx
-      .asSub(E2E_STAFF_SUB)
-      .post("/admin/staff-roles")
-      .send({
-        key: "geste-seul",
-        label: "Geste seul",
-        grants: [
-          { resource: "b2b_accounting_adjustments", action: "write" },
-          { resource: "b2b_accounting_adjustments_gesture", action: "write" },
-        ],
-      })
-      .expect(201);
-    const author = await staffWithRole(ctx, "auteur-du-geste-seul", "geste-seul");
-    const proposalId = await proposeReview(author.agent, origin.id, {
-      gestures: [
-        { sku: CROISSANT, quantity: 6, mode: "percent", value: 1_000, reasonCode: "goodwill" },
-      ],
-    });
-    await approve(ctx, members.approver.agent, proposalId);
+    await legacyGestureOrder(ctx, origin.id, members, { quantity: 6 });
 
     expect(await previewOf(members.author.agent, origin.id, 10)).toMatchObject({
       kind: "refused",

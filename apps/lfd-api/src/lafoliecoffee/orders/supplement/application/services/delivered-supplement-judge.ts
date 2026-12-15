@@ -21,9 +21,8 @@ import {
   type SupplementOriginRecord,
 } from "../../domain/ports/supplement-origin.reader.js";
 import { SupplementPricer } from "../../domain/ports/supplement-pricer.js";
-import type { LineGesture } from "../../../domain/services/price-line.js";
-import { supplementTiersOf } from "./supplement-pricing-basis.js";
 import {
+  tierQuantitiesOf,
   vatRateChangeOf,
   type SupplementRequestLine,
 } from "../../domain/services/supplement-basis.js";
@@ -119,26 +118,19 @@ export class DeliveredSupplementJudge {
     return { record, origin, ...handed, delivered };
   }
 
-  /**
-   * `gestures` non vide : le complément « geste » d'une revue — le palier de
-   * ce qui est remis seulement, et le geste de chaque ligne.
-   *
-   * @throws {DeliveredSupplementRefusedError} prix public, ou article sans trace.
-   */
+  /** @throws {DeliveredSupplementRefusedError} prix public, ou article sans trace. */
   async price(
     judged: JudgedOrigin,
     lines: readonly SupplementRequestLine[],
     staffUserId: string,
-    gestures: ReadonlyMap<string, LineGesture> = new Map(),
   ): Promise<PricedSupplement> {
-    const tierQuantities = supplementTiersOf(judged, lines, gestures.size > 0);
+    const tierQuantities = tierQuantitiesOf(judged.delivered, lines);
     const priced = await this.pricing.price({
       origin: judged.record,
       serviceDay: dayOf(judged.origin.requestedDeliveryDate),
       lines,
       staffUserId,
       tierQuantities,
-      gestures,
     });
     return {
       pricing: priced.request,
