@@ -5,10 +5,12 @@ import { PurchasingReceiptDesk } from "./purchasing/receiving/application/purcha
 import { PrismaAnnouncedPackagesReader } from "./purchasing/receiving/infrastructure/prisma-announced-packages.reader.js";
 import { PrismaArrivedShipmentsReader } from "./purchasing/receiving/infrastructure/prisma-arrived-shipments.reader.js";
 import { PrismaAttachableItemsReader } from "./purchasing/receiving/infrastructure/prisma-attachable-items.reader.js";
+import { PrismaCostDocumentsReader } from "./purchasing/receiving/infrastructure/prisma-cost-documents.reader.js";
 import {
   AnnouncedPackagesReader,
   ArrivedShipmentsReader,
   AttachableItemsReader,
+  CostDocumentsReader,
   PurchaseReceiptDesk,
 } from "./stock/channels/purchasing/index.js";
 
@@ -32,12 +34,14 @@ import {
     { provide: ArrivedShipmentsReader, useExisting: PrismaArrivedShipmentsReader },
     { provide: AnnouncedPackagesReader, useExisting: PrismaAnnouncedPackagesReader },
     { provide: AttachableItemsReader, useExisting: PrismaAttachableItemsReader },
+    { provide: CostDocumentsReader, useExisting: PrismaCostDocumentsReader },
   ],
   exports: [
     PurchaseReceiptDesk,
     ArrivedShipmentsReader,
     AnnouncedPackagesReader,
     AttachableItemsReader,
+    CostDocumentsReader,
     FolieShopPurchasingModule,
   ],
 })

@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
 import { CurrencyCode } from "../../shared/domain/currency-code.js";
 import type {
   ReturnLineKey,
@@ -24,7 +29,7 @@ export interface SupplierReturnValueView {
   readonly returnId: string;
   readonly reference: string;
   readonly status: SupplierReturnStatus;
-  readonly lines: readonly ReturnLineValueView[];
+  readonly lines: readonly Labelled<ReturnLineValueView>[];
   readonly shippedMillicents: bigint;
   readonly credit: (SupplierCreditSnapshot & { readonly currencyExponent: number }) | null;
   /** Au signe de `CostVariance` (le stock) ; `null` tant que le retour n'est pas soldé. */
@@ -37,7 +42,10 @@ export class GetSupplierReturnValueHandler implements IQueryHandler<
   GetSupplierReturnValueQuery,
   SupplierReturnValueView
 > {
-  constructor(private readonly reader: SupplierReturnValueReader) {}
+  constructor(
+    private readonly reader: SupplierReturnValueReader,
+    private readonly catalogue: VariantClassificationReader,
+  ) {}
 
   async execute({ returnId }: GetSupplierReturnValueQuery): Promise<SupplierReturnValueView> {
     const snapshot = await this.reader.one(returnId);
@@ -47,11 +55,12 @@ export class GetSupplierReturnValueHandler implements IQueryHandler<
     const { reference, status, settlement } = snapshot;
     const shipped = snapshot.lines.reduce((sum, line) => sum + (line.valueMillicents ?? 0n), 0n);
     const credit = settlement?.outcome === "credited" ? settlement.credit : null;
+    const label = await articleLabeller(this.catalogue, snapshot.lines);
     return {
       ...{ returnId, reference, status },
-      lines: snapshot.lines.map(({ sku, locationId, binId, pieces, valueMillicents }) => ({
-        ...{ sku, locationId, binId, pieces, valueMillicents },
-      })),
+      lines: snapshot.lines.map(({ sku, locationId, binId, pieces, valueMillicents }) =>
+        label({ sku, locationId, binId, pieces, valueMillicents }),
+      ),
       shippedMillicents: shipped,
       credit:
         credit === null

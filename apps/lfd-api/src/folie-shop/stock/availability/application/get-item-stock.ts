@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
 import { IncomingStockReader, type IncomingStock } from "../../channels/incoming-stock.reader.js";
 import { StockOnHandReader } from "../../channels/stock-on-hand.reader.js";
 import { BinStockReader } from "../domain/ports/bin-stock.reader.js";
@@ -18,23 +23,28 @@ export interface ItemStockView {
 
 /** Un SKU sans stock rend des listes vides : un solde absent vaut zéro (`plan-stock.md`, § 12). */
 @QueryHandler(GetItemStockQuery)
-export class GetItemStockHandler implements IQueryHandler<GetItemStockQuery, ItemStockView> {
+export class GetItemStockHandler implements IQueryHandler<
+  GetItemStockQuery,
+  Labelled<ItemStockView>
+> {
   constructor(
     private readonly onHand: StockOnHandReader,
     private readonly bins: BinStockReader,
     private readonly incoming: IncomingStockReader,
+    private readonly catalogue: VariantClassificationReader,
   ) {}
 
-  async execute({ sku }: GetItemStockQuery): Promise<ItemStockView> {
-    const [onHand, bins, incoming] = await Promise.all([
+  async execute({ sku }: GetItemStockQuery): Promise<Labelled<ItemStockView>> {
+    const [onHand, bins, incoming, label] = await Promise.all([
       this.onHand.onHandOf([sku]),
       this.bins.placed({ skus: [sku] }),
       this.incoming.incomingOf([sku]),
+      articleLabeller(this.catalogue, [{ sku }]),
     ]);
-    return {
+    return label({
       sku,
       locations: withBins(onHand.get(sku) ?? [], bins),
       incoming: incoming.get(sku) ?? [],
-    };
+    });
   }
 }

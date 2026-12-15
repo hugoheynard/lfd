@@ -27,6 +27,11 @@ export interface PurchaseOrderLineView {
     readonly id: string;
     readonly sku: string;
     readonly pieces: number;
+    /**
+     * En conteneur, quel que soit son avancement, annulés et perdus exceptés ;
+     * plus ce qui est arrivé sans être annoncé et rattaché à cette commande.
+     */
+    readonly shipped: number;
     /** Arrivées à l'entrepôt, toutes réceptions confondues, abîmées comprises. */
     readonly received: number;
   }[];

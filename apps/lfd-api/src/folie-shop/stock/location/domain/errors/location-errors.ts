@@ -58,7 +58,7 @@ export class BinCodeTakenError extends BusinessError {
       "folie_shop.stock_bin.code_taken",
       code === null
         ? `Cette adresse vient d'être ajoutée à « ${location} » par quelqu'un d'autre : rechargez ses adresses.`
-        : `L'emplacement « ${location} » a déjà une adresse « ${code} », en service ou archivée : choisissez un autre code.`,
+        : `L'emplacement « ${location} » a déjà une adresse « ${code} », en service ou archivée : choisissez un autre code, ou rouvrez-la si elle est archivée.`,
     );
   }
 }
@@ -93,6 +93,25 @@ export class StockLocationNotActiveError extends BusinessError {
     super(
       "folie_shop.stock_location.not_active",
       `L'emplacement « ${location} » est archivé : rien n'y entre ni n'en sort.`,
+    );
+  }
+}
+
+export class StockLocationNameTakenError extends BusinessError {
+  constructor(name: string) {
+    super(
+      "folie_shop.stock_location.name_taken",
+      `Un autre emplacement en service s'appelle « ${name} » : renommez l'un des deux pour les distinguer.`,
+    );
+  }
+}
+
+/** Une quarantaine ou un en-ligne rouvert sans son entrepôt n'aurait nulle part où être. */
+export class ArchivedHostError extends BusinessError {
+  constructor(location: string, host: string) {
+    super(
+      "folie_shop.stock_location.host_archived",
+      `« ${location} » est hébergé par « ${host} », qui est archivé : rouvrez d'abord l'entrepôt.`,
     );
   }
 }

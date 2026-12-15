@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";
 
+import { type Labelled } from "../../../catalogue/channels/index.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -34,8 +35,8 @@ export class AdminStockDiscrepanciesController {
   ) {}
 
   @Get()
-  open(): Promise<readonly OpenDiscrepancy[]> {
-    return this.queries.execute<ListOpenDiscrepanciesQuery, readonly OpenDiscrepancy[]>(
+  open(): Promise<readonly Labelled<OpenDiscrepancy>[]> {
+    return this.queries.execute<ListOpenDiscrepanciesQuery, readonly Labelled<OpenDiscrepancy>[]>(
       new ListOpenDiscrepanciesQuery(),
     );
   }

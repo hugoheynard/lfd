@@ -39,6 +39,7 @@ import { ReopenTransferHandler } from "../reopen-transfer.js";
 import { SetTransferPicksHandler } from "../set-transfer-picks.js";
 import { ShipTransferHandler } from "../ship-transfer.js";
 import { transferWorld } from "./transfer-doubles.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 type World = ReturnType<typeof transferWorld>;
 
@@ -768,7 +769,7 @@ describe("Le jour de Paris", () => {
     const w = await worldWith(transfer);
     const lateAt = async (at: Date) => {
       w.clock.set(at);
-      const view = await new GetTransferHandler(w.reader, w.clock).execute(
+      const view = await new GetTransferHandler(w.reader, w.clock, new KnownArticles()).execute(
         new GetTransferQuery("tr"),
       );
       const [row] = await new ListTransfersHandler(w.reader, w.clock).execute(
@@ -788,7 +789,7 @@ describe("Le jour de Paris", () => {
     const w = await worldWith(transfer);
     await receive(w);
     w.clock.set(instant(2001, 5, 1, 12, 0, 0, 0));
-    const view = await new GetTransferHandler(w.reader, w.clock).execute(
+    const view = await new GetTransferHandler(w.reader, w.clock, new KnownArticles()).execute(
       new GetTransferQuery("tr"),
     );
     expect(view.late).toBe(false);
@@ -801,10 +802,12 @@ describe("Le jour de Paris", () => {
   it("rend un transfert inconnu en 404, comme sa liste de préparation", async () => {
     const w = transferWorld();
     await expect(
-      new GetTransferHandler(w.reader, w.clock).execute(new GetTransferQuery("nope")),
+      new GetTransferHandler(w.reader, w.clock, new KnownArticles()).execute(
+        new GetTransferQuery("nope"),
+      ),
     ).rejects.toBeInstanceOf(TransferNotFoundError);
     await expect(
-      new GetPickingListHandler(w.reader, w.binStock, w.pendingPicks).execute(
+      new GetPickingListHandler(w.reader, w.binStock, w.pendingPicks, new KnownArticles()).execute(
         new GetPickingListQuery("nope"),
       ),
     ).rejects.toBeInstanceOf(TransferNotFoundError);
@@ -814,10 +817,10 @@ describe("Le jour de Paris", () => {
     const transfer = shipped();
     transfer.record({ phase: "arrival", scanId: "m", code: "MUG", binId: null }, "MUG", AT);
     const w = await worldWith(transfer);
-    const view = await new GetTransferHandler(w.reader, w.clock).execute(
+    const view = await new GetTransferHandler(w.reader, w.clock, new KnownArticles()).execute(
       new GetTransferQuery("tr"),
     );
-    expect(view.unexpected).toEqual([{ sku: "MUG", picked: 0, counted: 1 }]);
+    expect(view.unexpected).toEqual([{ sku: "MUG", picked: 0, counted: 1, article: null }]);
   });
 });
 
@@ -830,7 +833,7 @@ describe("La liste de préparation", () => {
     quantity,
   });
   const list = (w: World) =>
-    new GetPickingListHandler(w.reader, w.binStock, w.pendingPicks).execute(
+    new GetPickingListHandler(w.reader, w.binStock, w.pendingPicks, new KnownArticles()).execute(
       new GetPickingListQuery("tr"),
     );
 
@@ -851,7 +854,7 @@ describe("La liste de préparation", () => {
       ["A-1", "TEE", 2],
       ["B-1", "TEE", 3],
     ]);
-    expect(view.missing).toEqual([{ sku: "CAP", quantity: 2 }]);
+    expect(view.missing).toEqual([{ sku: "CAP", quantity: 2, article: null }]);
   });
 
   it("ne compte pas deux fois ce que ce transfert a pris, mais compte ce que les autres ont pris", async () => {
@@ -871,7 +874,7 @@ describe("La liste de préparation", () => {
       ["A-1", 1, 1],
       ["B-1", 0, 3],
     ]);
-    expect(view.missing).toEqual([{ sku: "CAP", quantity: 2 }]);
+    expect(view.missing).toEqual([{ sku: "CAP", quantity: 2, article: null }]);
   });
 
   it("un transfert entièrement couvert ne laisse rien de manquant", async () => {

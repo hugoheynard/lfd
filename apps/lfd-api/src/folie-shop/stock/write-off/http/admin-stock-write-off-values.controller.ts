@@ -6,15 +6,21 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ApproveWriteOffCommand } from "../application/approve-write-off.js";
-import { GetWriteOffValueQuery } from "../application/get-write-off-value.js";
+import {
+  GetWriteOffValueQuery,
+  type NamedWriteOffValueView,
+} from "../application/get-write-off-value.js";
 import { RejectWriteOffCommand } from "../application/reject-write-off.js";
-import type { WriteOffValueView } from "../application/write-off-value-view.js";
-import type { WriteOffLine } from "../domain/entities/write-off.js";
 import { rejectWriteOffSchema, type RejectWriteOffBody } from "./write-off-payloads.js";
 
 /** Les millicentimes en texte, exacts au-delà de 2⁵³. */
-export interface WriteOffValueBody extends Omit<WriteOffValueView, "lines" | "totalMillicents"> {
-  readonly lines: readonly (WriteOffLine & { readonly valueMillicents: string })[];
+export interface WriteOffValueBody extends Omit<
+  NamedWriteOffValueView,
+  "lines" | "totalMillicents"
+> {
+  readonly lines: readonly (Omit<NamedWriteOffValueView["lines"][number], "valueMillicents"> & {
+    readonly valueMillicents: string;
+  })[];
   readonly totalMillicents: string;
 }
 
@@ -35,7 +41,7 @@ export class AdminStockWriteOffValuesController {
 
   @Get()
   async one(@Param("id") id: string): Promise<WriteOffValueBody> {
-    const view = await this.queries.execute<GetWriteOffValueQuery, WriteOffValueView>(
+    const view = await this.queries.execute<GetWriteOffValueQuery, NamedWriteOffValueView>(
       new GetWriteOffValueQuery(id),
     );
     return {

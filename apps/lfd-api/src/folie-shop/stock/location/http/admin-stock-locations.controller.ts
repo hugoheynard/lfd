@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
@@ -15,17 +15,22 @@ import { OpenOnlineLocationCommand } from "../application/open-online-location.j
 import { OpenPhysicalLocationCommand } from "../application/open-physical-location.js";
 import { OpenQuarantineCommand } from "../application/open-quarantine.js";
 import { OpenTransitCommand } from "../application/open-transit.js";
+import { RenameStockLocationCommand } from "../application/rename-stock-location.js";
+import { ReopenStockBinCommand } from "../application/reopen-stock-bin.js";
+import { ReopenStockLocationCommand } from "../application/reopen-stock-location.js";
 import type { StockLocationView } from "../domain/ports/stock-location.reader.js";
 import {
   addStockBinSchema,
   openHostedLocationSchema,
   openPhysicalLocationSchema,
   openTransitSchema,
+  renameLocationSchema,
   stockStatusQuerySchema,
   type AddStockBinBody,
   type OpenHostedLocationBody,
   type OpenPhysicalLocationBody,
   type OpenTransitBody,
+  type RenameLocationBody,
   type StockStatusQuery,
 } from "./stock-location-payloads.js";
 
@@ -35,7 +40,7 @@ interface Created {
 
 /**
  * **Les emplacements du stock de la Folie Shop** et leurs adresses — lister,
- * lire, ouvrir, ajouter une adresse, archiver (`plan-stock.md`, § 5.1–5.2).
+ * lire, ouvrir, renommer, ajouter une adresse, archiver, rouvrir (`plan-stock.md`, § 5.1–5.2).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/stock/locations`.
  * Aucune valeur n'y paraît : le droit est `folie_shop_stock`.
@@ -145,5 +150,33 @@ export class AdminStockLocationsController {
     await this.commands.execute<ArchiveStockLocationCommand, void>(
       new ArchiveStockLocationCommand(id),
     );
+  }
+
+  @Patch(":id/name")
+  @HttpCode(204)
+  @Idempotent("pose un état : le même nom renvoyé ne s'écrit pas")
+  async rename(
+    @Param("id") id: string,
+    @Body(new ZodBody(renameLocationSchema)) body: RenameLocationBody,
+  ): Promise<void> {
+    await this.commands.execute<RenameStockLocationCommand, void>(
+      new RenameStockLocationCommand(id, body.name),
+    );
+  }
+
+  @Post(":id/reopen")
+  @HttpCode(204)
+  @Idempotent("pose un état : rouvrir un emplacement en service ne fait rien")
+  async reopen(@Param("id") id: string): Promise<void> {
+    await this.commands.execute<ReopenStockLocationCommand, void>(
+      new ReopenStockLocationCommand(id),
+    );
+  }
+
+  @Post(":id/bins/:binId/reopen")
+  @HttpCode(204)
+  @Idempotent("pose un état : rouvrir une adresse en service ne fait rien")
+  async reopenBin(@Param("id") id: string, @Param("binId") binId: string): Promise<void> {
+    await this.commands.execute<ReopenStockBinCommand, void>(new ReopenStockBinCommand(id, binId));
   }
 }

@@ -7,7 +7,7 @@ import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pip
 import { CloseTransferArrivalCommand } from "../application/close-transfer-arrival.js";
 import { CorrectTransferCountCommand } from "../application/correct-transfer-count.js";
 import { DismissTransferScanCommand } from "../application/dismiss-transfer-scan.js";
-import { GetPickingListQuery, type PickingListView } from "../application/get-picking-list.js";
+import { GetPickingListQuery, type NamedPickingListView } from "../application/get-picking-list.js";
 import { RecordTransferScansCommand } from "../application/record-transfer-scans.js";
 import { SetTransferPicksCommand } from "../application/set-transfer-picks.js";
 import {
@@ -42,8 +42,10 @@ export class AdminStockTransferCountsController {
 
   /** Triée par adresse : ce qui est pris, et d'où prendre le reste. */
   @Get("picking-list")
-  pickingList(@Param("id") id: string): Promise<PickingListView> {
-    return this.queries.execute<GetPickingListQuery, PickingListView>(new GetPickingListQuery(id));
+  pickingList(@Param("id") id: string): Promise<NamedPickingListView> {
+    return this.queries.execute<GetPickingListQuery, NamedPickingListView>(
+      new GetPickingListQuery(id),
+    );
   }
 
   /** Ce qui est pris, à la main ; aussi le geste qui valide la proposition. */

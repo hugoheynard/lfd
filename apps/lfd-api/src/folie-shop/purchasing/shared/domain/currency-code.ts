@@ -11,6 +11,13 @@ export class CurrencyCode {
     readonly exponent: number,
   ) {}
 
+  /** Toutes les devises acceptées, par code. */
+  static all(): readonly CurrencyCode[] {
+    return Object.entries(ISO_CURRENCY_EXPONENTS).map(
+      ([code, exponent]) => new CurrencyCode(code, exponent),
+    );
+  }
+
   /** @throws {UnknownCurrencyError} le code n'est pas une devise de la liste. */
   static of(value: string): CurrencyCode {
     const code = value.trim().toUpperCase();

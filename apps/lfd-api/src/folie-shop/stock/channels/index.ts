@@ -10,8 +10,9 @@
 /**
  * ## Ce que le stock sait répondre
  */
-/** Par lot d'identifiants : les entrepôts en service, par nom (les achats). */
+/** Les entrepôts en service : tous, ou ceux d'un lot d'identifiants (les achats). */
 export { ActiveWarehousesReader } from "./active-warehouses.reader.js";
+export type { ActiveWarehouse } from "./active-warehouses.reader.js";
 /** Par lot de SKU : physique, réservé, disponible à chaque emplacement. */
 export { StockOnHandReader } from "./stock-on-hand.reader.js";
 export type { StockHolderKind, StockOnHand } from "./stock-on-hand.reader.js";
@@ -24,6 +25,18 @@ export type { ReceivedQuantity } from "./received-quantities.reader.js";
 /** D'où des pièces peuvent repartir chez le fournisseur (les achats). */
 export { DeparturePlacesReader } from "./departure-places.reader.js";
 export type { DeparturePlace } from "./departure-places.reader.js";
+/** Par période de jours de Paris : ce que vaut le stock, et pourquoi il a changé (la comptabilité, l'analytics). */
+export { StockValuationReader } from "./stock-valuation.reader.js";
+export type {
+  StockAmount,
+  StockDayRange,
+  StockFlow,
+  StockItemFlow,
+  StockValuation,
+} from "./stock-valuation.reader.js";
+/** Par SKU et par période : ce que les pièces vendues avaient coûté (l'analytics, qui connaît le prix de vente). */
+export { SalesCostReader } from "./sales-cost.reader.js";
+export type { SalesCost, SoldCost } from "./sales-cost.reader.js";
 
 /**
  * ## Ce qu'on peut demander au stock d'écrire

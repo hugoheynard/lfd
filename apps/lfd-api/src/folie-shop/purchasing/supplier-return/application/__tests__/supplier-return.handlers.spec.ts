@@ -51,6 +51,7 @@ import {
   SetSupplierReturnLineHandler,
 } from "../set-supplier-return-line.js";
 import { ShipSupplierReturnCommand, ShipSupplierReturnHandler } from "../ship-supplier-return.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 class InMemoryReturns extends SupplierReturnRepository {
   readonly rows = new Map<string, SupplierReturnSnapshot>();
@@ -194,7 +195,7 @@ function world() {
       new RemoveSupplierReturnLineCommand(id, { sku: "SKU-A", locationId: "q", binId: "q-1" }),
     );
   const value = (id: string) =>
-    new GetSupplierReturnValueHandler(new StoredValues(returns)).execute(
+    new GetSupplierReturnValueHandler(new StoredValues(returns), new KnownArticles()).execute(
       new GetSupplierReturnValueQuery(id),
     );
   async function shipped(key = "k") {

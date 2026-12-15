@@ -12,12 +12,11 @@ import { ChangeReceivingBinCommand } from "../application/change-receiving-bin.j
 import { CorrectReceiptCountCommand } from "../application/correct-receipt-count.js";
 import { DeclareOffOrderItemCommand } from "../application/declare-off-order-item.js";
 import { DismissReceiptScanCommand } from "../application/dismiss-receipt-scan.js";
-import { GetReceiptQuery } from "../application/get-receipt.js";
+import { GetReceiptQuery, type NamedReceiptView } from "../application/get-receipt.js";
 import { ListAttachableItemsQuery } from "../application/list-attachable-items.js";
 import { ListAwaitedShipmentsQuery } from "../application/list-awaited-shipments.js";
 import { ListReceiptsQuery } from "../application/list-receipts.js";
 import { OpenReceiptCommand } from "../application/open-receipt.js";
-import type { ReceiptView } from "../application/receipt-view.js";
 import { RecordReceiptScansCommand } from "../application/record-receipt-scans.js";
 import { ValidateReceiptCommand } from "../application/validate-receipt.js";
 import type { ReceiptSummary } from "../domain/ports/receipt.reader.js";
@@ -71,8 +70,8 @@ export class AdminStockReceiptsController {
   }
 
   @Get(":id")
-  one(@Param("id") id: string): Promise<ReceiptView> {
-    return this.queries.execute<GetReceiptQuery, ReceiptView>(new GetReceiptQuery(id));
+  one(@Param("id") id: string): Promise<NamedReceiptView> {
+    return this.queries.execute<GetReceiptQuery, NamedReceiptView>(new GetReceiptQuery(id));
   }
 
   /** Les commandes auxquelles rattacher une pièce non annoncée de ce SKU. */

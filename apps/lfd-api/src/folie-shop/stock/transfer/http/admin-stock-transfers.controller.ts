@@ -9,14 +9,14 @@ import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pip
 import { CancelTransferCommand } from "../application/cancel-transfer.js";
 import { ChangeTransferArrivalCommand } from "../application/change-transfer-arrival.js";
 import { DraftTransferCommand } from "../application/draft-transfer.js";
-import { GetTransferQuery } from "../application/get-transfer.js";
+import { GetTransferQuery, type NamedTransferView } from "../application/get-transfer.js";
 import { ListTransfersQuery } from "../application/list-transfers.js";
 import { PrepareTransferCommand } from "../application/prepare-transfer.js";
 import { RemoveTransferLineCommand } from "../application/remove-transfer-line.js";
 import { ReopenTransferCommand } from "../application/reopen-transfer.js";
 import { SetTransferLineCommand } from "../application/set-transfer-line.js";
 import { ShipTransferCommand } from "../application/ship-transfer.js";
-import type { TransferSummaryView, TransferView } from "../application/transfer-view.js";
+import type { TransferSummaryView } from "../application/transfer-view.js";
 import {
   draftTransferSchema,
   statusesOf,
@@ -55,8 +55,8 @@ export class AdminStockTransfersController {
   }
 
   @Get(":id")
-  one(@Param("id") id: string): Promise<TransferView> {
-    return this.queries.execute<GetTransferQuery, TransferView>(new GetTransferQuery(id));
+  one(@Param("id") id: string): Promise<NamedTransferView> {
+    return this.queries.execute<GetTransferQuery, NamedTransferView>(new GetTransferQuery(id));
   }
 
   @Post()

@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
 import { CurrencyCode } from "../../shared/domain/currency-code.js";
 import type { SettledPieces, SupplierInvoiceLine } from "../domain/entities/invoice-line.js";
 import type { SupplierInvoiceStatus } from "../domain/entities/supplier-invoice.js";
@@ -58,13 +63,13 @@ export interface UninvoicedItemView {
 export interface SupplierInvoiceView extends Omit<StoredSupplierInvoice, "lines"> {
   readonly currencyExponent: number;
   readonly totalMinor: number;
-  readonly lines: readonly SupplierInvoiceLineView[];
+  readonly lines: readonly Labelled<SupplierInvoiceLineView>[];
   /**
    * Reçus des commandes que la facture vise, et absents de ses lignes. Une
    * information : elle ne retient pas la validation. Au moment de la lecture,
    * validée comprise ; vide pour une facture annulée ou contre-passée.
    */
-  readonly receivedNotInvoiced: readonly UninvoicedItemView[];
+  readonly receivedNotInvoiced: readonly Labelled<UninvoicedItemView>[];
 }
 
 /** Les états où la facture compte, ou comptera. */
@@ -84,6 +89,7 @@ export class GetSupplierInvoiceHandler implements IQueryHandler<
     private readonly items: InvoiceableItemsReader,
     private readonly ordered: OrderedItemsReader,
     private readonly figures: InvoiceFiguresSource,
+    private readonly catalogue: VariantClassificationReader,
   ) {}
 
   async execute({ invoiceId }: GetSupplierInvoiceQuery): Promise<SupplierInvoiceView> {
@@ -94,12 +100,14 @@ export class GetSupplierInvoiceHandler implements IQueryHandler<
     const ids = invoice.lines.map((line) => line.orderItemId);
     const figures = await this.figures.of(await this.items.itemsOf(ids));
     const lines = invoice.lines.map((line) => lineView(line, figures.get(line.orderItemId)));
+    const missing = COUNTED.includes(invoice.status) ? await this.uninvoicedOf(lines) : [];
+    const label = await articleLabeller(this.catalogue, [...lines, ...missing]);
     return {
       ...invoice,
       currencyExponent: CurrencyCode.of(invoice.currencyCode).exponent,
       totalMinor: lines.reduce((sum, line) => sum + line.totalMinor, 0),
-      lines,
-      receivedNotInvoiced: COUNTED.includes(invoice.status) ? await this.uninvoicedOf(lines) : [],
+      lines: lines.map(label),
+      receivedNotInvoiced: missing.map(label),
     };
   }
 

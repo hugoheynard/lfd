@@ -2,8 +2,10 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { InMemoryGestureIntentLedger } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js";
+import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { StockLocation, type StockLocationSnapshot } from "../../domain/entities/stock-location.js";
+import { LocationNameHolders } from "../../domain/ports/location-name-holders.js";
 import { LocationOccupancy } from "../../domain/ports/location-occupancy.js";
 import { LocationUniqueness } from "../../domain/ports/location-uniqueness.js";
 import { StockLocationRepository } from "../../domain/ports/stock-location.repository.js";
@@ -48,6 +50,24 @@ export class InMemoryLocationUniqueness extends LocationUniqueness {
   }
 }
 
+/** Le nom porté parmi les emplacements EN SERVICE du dépôt doublé, majuscules confondues. */
+export class InMemoryLocationNames extends LocationNameHolders {
+  constructor(private readonly locations: InMemoryStockLocations) {
+    super();
+  }
+
+  nameTaken(name: string, exceptId: string): Promise<boolean> {
+    return Promise.resolve(
+      [...this.locations.rows.values()].some(
+        (row) =>
+          row.id !== exceptId &&
+          row.status === "active" &&
+          row.name.toLowerCase() === name.toLowerCase(),
+      ),
+    );
+  }
+}
+
 /** Le stock posé, réglé par le test ; les hébergés sont calculés sur le dépôt. */
 export class SettableOccupancy extends LocationOccupancy {
   readonly stockedLocations = new Set<string>();
@@ -84,6 +104,8 @@ export function locationWorld() {
   return {
     locations,
     uniqueness: new InMemoryLocationUniqueness(locations),
+    names: new InMemoryLocationNames(locations),
+    journal: new RecordingJournal(),
     occupancy: new SettableOccupancy(locations),
     uow: new DirectUnitOfWork(),
     ids: new FixedIdGenerator("st"),

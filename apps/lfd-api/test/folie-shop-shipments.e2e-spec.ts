@@ -304,7 +304,10 @@ describe("Folie Shop — l'à venir", () => {
       { warehouseId, pieces: 60, expectedOn: ORDER_ARRIVAL, source: { kind: "order" } },
     ]);
     const board = await admin().get(`${PURCHASING}/incoming`).expect(200);
-    expect(jsonBody<readonly unknown[]>(board)).toEqual(incoming);
+    const article = expect.objectContaining({ sizeCode: null, colourName: null }) as object;
+    expect(jsonBody<readonly unknown[]>(board)).toEqual(
+      incoming?.map((arrival) => ({ ...arrival, article })),
+    );
   });
 
   it("une commande soldée ne laisse à venir que ce qui est en conteneur", async () => {

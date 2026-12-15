@@ -7,10 +7,9 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { CancelStockCountCommand } from "../application/cancel-stock-count.js";
-import type { CountView } from "../application/count-view.js";
 import { DismissCountScanCommand } from "../application/dismiss-count-scan.js";
 import { FinishStockCountCommand } from "../application/finish-stock-count.js";
-import { GetStockCountQuery } from "../application/get-stock-count.js";
+import { GetStockCountQuery, type NamedCountView } from "../application/get-stock-count.js";
 import { ListStockCountsQuery } from "../application/list-stock-counts.js";
 import { OpenStockCountCommand } from "../application/open-stock-count.js";
 import { RecordCountScansCommand } from "../application/record-count-scans.js";
@@ -60,8 +59,8 @@ export class AdminStockCountsController {
   }
 
   @Get(":id")
-  one(@Param("id") id: string): Promise<CountView> {
-    return this.queries.execute<GetStockCountQuery, CountView>(new GetStockCountQuery(id));
+  one(@Param("id") id: string): Promise<NamedCountView> {
+    return this.queries.execute<GetStockCountQuery, NamedCountView>(new GetStockCountQuery(id));
   }
 
   @Post()

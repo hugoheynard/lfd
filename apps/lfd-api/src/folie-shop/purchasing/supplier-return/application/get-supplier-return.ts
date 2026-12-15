@@ -1,10 +1,18 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type WithLabelled,
+} from "../../../catalogue/channels/index.js";
 import { SupplierReturnNotFoundError } from "../domain/errors/supplier-return-errors.js";
 import {
   SupplierReturnReader,
   type SupplierReturnView,
 } from "../domain/ports/supplier-return.reader.js";
+
+/** Un retour, chaque article nommé. */
+export type NamedSupplierReturnView = WithLabelled<SupplierReturnView, "lines">;
 
 /** Un retour et ses lignes, sans aucun montant ; 404 s'il n'existe pas. */
 export class GetSupplierReturnQuery {
@@ -14,15 +22,19 @@ export class GetSupplierReturnQuery {
 @QueryHandler(GetSupplierReturnQuery)
 export class GetSupplierReturnHandler implements IQueryHandler<
   GetSupplierReturnQuery,
-  SupplierReturnView
+  NamedSupplierReturnView
 > {
-  constructor(private readonly reader: SupplierReturnReader) {}
+  constructor(
+    private readonly reader: SupplierReturnReader,
+    private readonly catalogue: VariantClassificationReader,
+  ) {}
 
-  async execute({ returnId }: GetSupplierReturnQuery): Promise<SupplierReturnView> {
+  async execute({ returnId }: GetSupplierReturnQuery): Promise<NamedSupplierReturnView> {
     const view = await this.reader.one(returnId);
     if (view === null) {
       throw new SupplierReturnNotFoundError(returnId);
     }
-    return view;
+    const label = await articleLabeller(this.catalogue, view.lines);
+    return { ...view, lines: view.lines.map(label) };
   }
 }

@@ -5,7 +5,7 @@ import type { Noun, Phrase } from '../phrase';
 import { onSubject } from './referential-support';
 
 /**
- * **Le stock de la Folie Shop** — les réceptions, les transferts,
+ * **Le stock de la Folie Shop** — les emplacements, les réceptions, les transferts,
  * l'allocation, le rangement, les inventaires, les pertes et les ventes de
  * boutique (`documentation/folie-shop/plan-stock.md`, § 5, § 8). Le sujet est
  * le conteneur, le transfert, l'inventaire ou la perte, par son numéro, sinon
@@ -23,6 +23,9 @@ const ITEM: Noun = { the: "l'article", a: 'un article' };
 const LOCATION: Noun = { the: "l'emplacement", a: 'un emplacement' };
 
 export const FOLIE_SHOP_STOCK_PHRASES = {
+  'folie_shop_stock_location.renamed': onSubject('a renommé', LOCATION),
+  'folie_shop_stock_location.reopened': onSubject('a rouvert', LOCATION),
+  'folie_shop_stock_location.bin_reopened': onSubject('a rouvert une adresse dans', LOCATION),
   'folie_shop_stock_receipt.opened': onSubject('a ouvert', RECEIPT),
   'folie_shop_stock_receipt.bin_changed': onSubject("a changé l'adresse de rangement de", RECEIPT),
   'folie_shop_stock_receipt.count_corrected': onSubject('a corrigé un compté dans', RECEIPT),

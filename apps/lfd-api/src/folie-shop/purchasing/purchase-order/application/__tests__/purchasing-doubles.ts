@@ -5,7 +5,7 @@ import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { SellableVariantsReader, type Sellability } from "../../../../catalogue/channels/index.js";
-import { ActiveWarehousesReader } from "../../../../stock/channels/index.js";
+import { ActiveWarehousesReader, type ActiveWarehouse } from "../../../../stock/channels/index.js";
 import {
   SupplierPack,
   type SupplierPackSnapshot,
@@ -185,6 +185,10 @@ export class SettableWarehouses extends ActiveWarehousesReader {
         }),
       ),
     );
+  }
+
+  all(): Promise<readonly ActiveWarehouse[]> {
+    return Promise.resolve([...this.names].map(([id, name]) => ({ id, name })));
   }
 }
 

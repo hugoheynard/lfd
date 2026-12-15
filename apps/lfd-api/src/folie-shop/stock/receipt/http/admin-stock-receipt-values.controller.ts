@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { type ArticleLabel } from "../../../catalogue/channels/index.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -27,6 +28,7 @@ export interface ReceiptValueBody {
       readonly lineId: string;
       readonly orderReference: string;
       readonly sku: string;
+      readonly article: ArticleLabel | null;
       readonly pieces: number;
       readonly unitPriceMinor: number;
       readonly currencyCode: string;
@@ -35,6 +37,7 @@ export interface ReceiptValueBody {
     }[];
     readonly offOrder: readonly {
       readonly sku: string;
+      readonly article: ArticleLabel | null;
       readonly pieces: number;
       readonly valueMillicents: string;
     }[];

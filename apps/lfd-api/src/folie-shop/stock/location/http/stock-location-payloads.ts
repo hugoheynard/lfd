@@ -23,6 +23,9 @@ export type OpenTransitBody = z.infer<typeof openTransitSchema>;
 export const addStockBinSchema = z.strictObject({ code: z.string() });
 export type AddStockBinBody = z.infer<typeof addStockBinSchema>;
 
+export const renameLocationSchema = z.strictObject({ name: z.string() });
+export type RenameLocationBody = z.infer<typeof renameLocationSchema>;
+
 export const stockStatusQuerySchema = z.strictObject({
   status: z.enum(["active", "archived"]).default("active"),
 });

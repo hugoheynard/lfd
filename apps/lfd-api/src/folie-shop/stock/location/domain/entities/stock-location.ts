@@ -1,10 +1,11 @@
 import {
+  ArchivedHostError,
   BinCodeTakenError,
   BinHoldsStockError,
   BinsNotAllowedError,
   FoundingBinArchiveError,
   InvalidHostError,
-  InvalidStockLocationNameError,
+  OnlineAlreadyHostedError,
   StockBinNotFoundError,
   StockLocationAwaitsTransfersError,
   StockLocationHoldsStockError,
@@ -13,37 +14,24 @@ import {
   TransitArchiveError,
 } from "../errors/location-errors.js";
 import { binCode, FOUNDING_BIN_CODES } from "../value-objects/bin-code.js";
+import {
+  founding,
+  locationName,
+  type PhysicalOpening,
+  type StockBinSnapshot,
+  type StockLocationKind,
+  type StockLocationSnapshot,
+  type StockStatus,
+} from "./stock-location-state.js";
 
-export const STOCK_LOCATION_KINDS = [
-  "warehouse",
-  "shop",
-  "online",
-  "quarantine",
-  "transit",
-] as const;
-export type StockLocationKind = (typeof STOCK_LOCATION_KINDS)[number];
-export type StockStatus = "active" | "archived";
-
-const NAME_MAX_LENGTH = 80;
-
-/** Une adresse à plat. `founding` : celle de la naissance de l'emplacement, qui ne s'archive pas. */
-export interface StockBinSnapshot {
-  readonly id: string;
-  readonly code: string;
-  readonly founding: boolean;
-  readonly status: StockStatus;
-}
-
-/** L'emplacement à plat : ce que l'adaptateur écrit, et ce dont il le reconstitue. */
-export interface StockLocationSnapshot {
-  readonly id: string;
-  readonly kind: StockLocationKind;
-  readonly name: string;
-  /** L'entrepôt hôte d'un en-ligne ou d'une quarantaine ; `null` pour les autres. */
-  readonly hostedInId: string | null;
-  readonly status: StockStatus;
-  readonly bins: readonly StockBinSnapshot[];
-}
+export { STOCK_LOCATION_KINDS } from "./stock-location-state.js";
+export type {
+  PhysicalOpening,
+  StockBinSnapshot,
+  StockLocationKind,
+  StockLocationSnapshot,
+  StockStatus,
+} from "./stock-location-state.js";
 
 /** Ce qu'il faut savoir du stock pour archiver un emplacement, lu par le geste. */
 export interface LocationOccupancyFacts {
@@ -52,6 +40,14 @@ export interface LocationOccupancyFacts {
   readonly activeHosted: readonly string[];
   /** Les numéros des transferts préparés ou en route vers lui. */
   readonly incomingTransfers: readonly string[];
+}
+
+/** Ce qu'il faut savoir pour rouvrir un emplacement, lu par le geste. */
+export interface ReopeningFacts {
+  /** L'entrepôt qui l'héberge ; `null` pour un emplacement qui n'en a pas. */
+  readonly host: StockLocation | null;
+  /** Son entrepôt héberge déjà un autre en-ligne en service. */
+  readonly onlineTaken: boolean;
 }
 
 /**
@@ -73,7 +69,7 @@ export class StockLocation {
   private constructor(
     readonly id: string,
     readonly kind: StockLocationKind,
-    readonly name: string,
+    private currentName: string,
     readonly hostedInId: string | null,
     private currentStatus: StockStatus,
     private readonly currentBins: StockBinSnapshot[],
@@ -139,6 +135,10 @@ export class StockLocation {
     return new StockLocation(input.id, kind, locationName(input.name), null, "active", [
       founding(input.binId, FOUNDING_BIN_CODES.general),
     ]);
+  }
+
+  get name(): string {
+    return this.currentName;
   }
 
   get status(): StockStatus {
@@ -224,6 +224,62 @@ export class StockLocation {
   }
 
   /**
+   * Change son nom. @returns `false` s'il le portait déjà.
+   *
+   * @throws {StockLocationNotActiveError} un emplacement archivé se rouvre d'abord.
+   */
+  rename(input: string): boolean {
+    this.assertActive();
+    const name = locationName(input);
+    if (name === this.currentName) {
+      return false;
+    }
+    this.currentName = name;
+    return true;
+  }
+
+  /**
+   * Remet l'emplacement en service. @returns `false` s'il l'était déjà.
+   *
+   * @throws {ArchivedHostError} l'entrepôt qui l'héberge est archivé.
+   * @throws {OnlineAlreadyHostedError} son entrepôt a ouvert un autre en-ligne entre-temps.
+   */
+  reopen({ host, onlineTaken }: ReopeningFacts): boolean {
+    if (this.currentStatus === "active") {
+      return false;
+    }
+    if (host !== null && host.status !== "active") {
+      throw new ArchivedHostError(this.name, host.name);
+    }
+    if (host !== null && onlineTaken) {
+      throw new OnlineAlreadyHostedError(host.name);
+    }
+    this.currentStatus = "active";
+    return true;
+  }
+
+  /**
+   * Remet une adresse en service, et rend son code ; `null` si elle l'était
+   * déjà. Son code ne peut pas avoir été repris : {@link addBin} refuse celui
+   * d'une adresse archivée.
+   *
+   * @throws {StockLocationNotActiveError} l'emplacement lui-même est archivé.
+   */
+  reopenBin(binId: string): string | null {
+    this.assertActive();
+    const index = this.currentBins.findIndex((candidate) => candidate.id === binId);
+    const bin = this.currentBins[index];
+    if (bin === undefined) {
+      throw new StockBinNotFoundError(this.name, binId);
+    }
+    if (bin.status === "active") {
+      return null;
+    }
+    this.currentBins[index] = { ...bin, status: "active" };
+    return bin.code;
+  }
+
+  /**
    * Refuse une adresse sur laquelle cet emplacement ne peut pas tenir de
    * pièces : la sienne et active, ou, pour l'en-ligne, une adresse active de
    * son entrepôt (`host`).
@@ -283,26 +339,6 @@ export class StockLocation {
       );
     }
   }
-}
-
-/** Ce que l'ouverture d'un emplacement à adresse de naissance demande. */
-export interface PhysicalOpening {
-  readonly id: string;
-  readonly name: string;
-  /** L'identifiant de l'adresse de naissance. */
-  readonly binId: string;
-}
-
-function founding(id: string, code: string): StockBinSnapshot {
-  return { id, code, founding: true, status: "active" };
-}
-
-function locationName(input: string): string {
-  const name = input.trim();
-  if (name.length === 0 || name.length > NAME_MAX_LENGTH) {
-    throw new InvalidStockLocationNameError();
-  }
-  return name;
 }
 
 function assertHost(host: StockLocation): void {

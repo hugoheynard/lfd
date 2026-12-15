@@ -4,6 +4,7 @@ import {
   type ShippableItem,
 } from "../../../shipment/domain/ports/shippable-items.js";
 import { ListItemsToShipHandler, ListItemsToShipQuery } from "../list-items-to-ship.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 /** Rend ce qu'on lui pose, et retient ce qu'on lui a demandé. */
 class StubItems extends ShippableItemsReader {
@@ -30,7 +31,7 @@ describe("ListItemsToShipHandler", () => {
       shippable({ orderItemId: "c", ordered: 10, shippedElsewhere: 25 }),
       shippable({ orderItemId: "d", ordered: 1, shippedElsewhere: 0 }),
     ]);
-    const listed = await new ListItemsToShipHandler(reader).execute(
+    const listed = await new ListItemsToShipHandler(reader, new KnownArticles()).execute(
       new ListItemsToShipQuery("sup-1"),
     );
     expect(listed.map(({ orderItemId, remaining }) => [orderItemId, remaining])).toEqual([
@@ -43,7 +44,9 @@ describe("ListItemsToShipHandler", () => {
   it("lit pour ce fournisseur, sans exclure aucun conteneur", async () => {
     const reader = new StubItems([]);
     expect(
-      await new ListItemsToShipHandler(reader).execute(new ListItemsToShipQuery("sup-7")),
+      await new ListItemsToShipHandler(reader, new KnownArticles()).execute(
+        new ListItemsToShipQuery("sup-7"),
+      ),
     ).toEqual([]);
     expect(reader.asked).toEqual([{ supplierId: "sup-7", exceptShipmentId: null }]);
   });
@@ -53,7 +56,7 @@ describe("ListItemsToShipHandler", () => {
       shippable({ orderItemId: "old", orderReference: "PO-1" }),
       shippable({ orderItemId: "new", orderReference: "PO-2" }),
     ]);
-    const listed = await new ListItemsToShipHandler(reader).execute(
+    const listed = await new ListItemsToShipHandler(reader, new KnownArticles()).execute(
       new ListItemsToShipQuery("sup-1"),
     );
     expect(listed.map(({ orderReference }) => orderReference)).toEqual(["PO-1", "PO-2"]);

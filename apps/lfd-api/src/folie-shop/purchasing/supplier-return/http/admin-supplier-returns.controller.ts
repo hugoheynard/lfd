@@ -8,16 +8,16 @@ import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { CancelSupplierReturnCommand } from "../application/cancel-supplier-return.js";
 import { DraftSupplierReturnCommand } from "../application/draft-supplier-return.js";
-import { GetSupplierReturnQuery } from "../application/get-supplier-return.js";
+import {
+  GetSupplierReturnQuery,
+  type NamedSupplierReturnView,
+} from "../application/get-supplier-return.js";
 import { ListSupplierReturnsQuery } from "../application/list-supplier-returns.js";
 import { RefuseSupplierReturnCommand } from "../application/refuse-supplier-return.js";
 import { RemoveSupplierReturnLineCommand } from "../application/remove-supplier-return-line.js";
 import { SetSupplierReturnLineCommand } from "../application/set-supplier-return-line.js";
 import { ShipSupplierReturnCommand } from "../application/ship-supplier-return.js";
-import type {
-  SupplierReturnSummary,
-  SupplierReturnView,
-} from "../domain/ports/supplier-return.reader.js";
+import type { SupplierReturnSummary } from "../domain/ports/supplier-return.reader.js";
 import {
   draftReturnSchema,
   refuseReturnSchema,
@@ -57,8 +57,8 @@ export class AdminSupplierReturnsController {
   }
 
   @Get(":id")
-  one(@Param("id") id: string): Promise<SupplierReturnView> {
-    return this.queries.execute<GetSupplierReturnQuery, SupplierReturnView>(
+  one(@Param("id") id: string): Promise<NamedSupplierReturnView> {
+    return this.queries.execute<GetSupplierReturnQuery, NamedSupplierReturnView>(
       new GetSupplierReturnQuery(id),
     );
   }

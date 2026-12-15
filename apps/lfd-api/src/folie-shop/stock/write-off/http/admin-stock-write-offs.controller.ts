@@ -6,9 +6,8 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { DeclareWriteOffCommand } from "../application/declare-write-off.js";
-import { GetWriteOffQuery } from "../application/get-write-off.js";
+import { GetWriteOffQuery, type NamedWriteOffDetail } from "../application/get-write-off.js";
 import { ListWriteOffsQuery } from "../application/list-write-offs.js";
-import type { WriteOffDetail } from "../domain/ports/write-off.reader.js";
 import {
   declareWriteOffSchema,
   statusesOf,
@@ -36,15 +35,15 @@ export class AdminStockWriteOffsController {
   @Get()
   list(
     @Query(new ZodQuery(writeOffStatusQuerySchema)) query: WriteOffStatusQuery,
-  ): Promise<readonly WriteOffDetail[]> {
-    return this.queries.execute<ListWriteOffsQuery, readonly WriteOffDetail[]>(
+  ): Promise<readonly NamedWriteOffDetail[]> {
+    return this.queries.execute<ListWriteOffsQuery, readonly NamedWriteOffDetail[]>(
       new ListWriteOffsQuery(statusesOf(query)),
     );
   }
 
   @Get(":id")
-  one(@Param("id") id: string): Promise<WriteOffDetail> {
-    return this.queries.execute<GetWriteOffQuery, WriteOffDetail>(new GetWriteOffQuery(id));
+  one(@Param("id") id: string): Promise<NamedWriteOffDetail> {
+    return this.queries.execute<GetWriteOffQuery, NamedWriteOffDetail>(new GetWriteOffQuery(id));
   }
 
   /** Écrite aussitôt, ou à faire approuver : relire la perte le dit. */

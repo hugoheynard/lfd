@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
 import { StockOnHandReader, type StockOnHand } from "../../channels/stock-on-hand.reader.js";
 
 export class ListStockOnHandQuery {
@@ -10,11 +15,15 @@ export class ListStockOnHandQuery {
 @QueryHandler(ListStockOnHandQuery)
 export class ListStockOnHandHandler implements IQueryHandler<
   ListStockOnHandQuery,
-  readonly StockOnHand[]
+  readonly Labelled<StockOnHand>[]
 > {
-  constructor(private readonly onHand: StockOnHandReader) {}
+  constructor(
+    private readonly onHand: StockOnHandReader,
+    private readonly catalogue: VariantClassificationReader,
+  ) {}
 
-  async execute({ skus }: ListStockOnHandQuery): Promise<readonly StockOnHand[]> {
-    return [...(await this.onHand.onHandOf(skus)).values()].flat();
+  async execute({ skus }: ListStockOnHandQuery): Promise<readonly Labelled<StockOnHand>[]> {
+    const found = [...(await this.onHand.onHandOf(skus)).values()].flat();
+    return found.map(await articleLabeller(this.catalogue, found));
   }
 }

@@ -24,3 +24,6 @@ export type {
   PurchasePrice,
   ReceivedPieces,
 } from "./purchase-receipt.desk.js";
+/** Le document des achats d'où vient un écart de coût. */
+export { CostDocumentsReader } from "./cost-documents.reader.js";
+export type { CostDocument, CostDocumentIds } from "./cost-documents.reader.js";

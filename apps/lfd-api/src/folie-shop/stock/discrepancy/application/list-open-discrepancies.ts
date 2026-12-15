@@ -1,6 +1,11 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
+import {
   StockDiscrepancyReader,
   type OpenDiscrepancy,
 } from "../domain/ports/stock-discrepancy.reader.js";
@@ -11,11 +16,15 @@ export class ListOpenDiscrepanciesQuery {}
 @QueryHandler(ListOpenDiscrepanciesQuery)
 export class ListOpenDiscrepanciesHandler implements IQueryHandler<
   ListOpenDiscrepanciesQuery,
-  readonly OpenDiscrepancy[]
+  readonly Labelled<OpenDiscrepancy>[]
 > {
-  constructor(private readonly discrepancies: StockDiscrepancyReader) {}
+  constructor(
+    private readonly discrepancies: StockDiscrepancyReader,
+    private readonly catalogue: VariantClassificationReader,
+  ) {}
 
-  execute(): Promise<readonly OpenDiscrepancy[]> {
-    return this.discrepancies.open();
+  async execute(): Promise<readonly Labelled<OpenDiscrepancy>[]> {
+    const open = await this.discrepancies.open();
+    return open.map(await articleLabeller(this.catalogue, open));
   }
 }

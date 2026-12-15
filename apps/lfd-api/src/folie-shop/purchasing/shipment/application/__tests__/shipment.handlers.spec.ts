@@ -51,6 +51,7 @@ import { SetShipmentLineCommand, SetShipmentLineHandler } from "../set-shipment-
 import { RemoveShipmentLineCommand, RemoveShipmentLineHandler } from "../remove-shipment-line.js";
 import { LATENESS_SWEEP_BATCH, SweepLateShipmentsHandler } from "../sweep-late-shipments.js";
 import { shipmentWorld, type ShipmentWorld } from "./shipment-doubles.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 const facts = (w: ShipmentWorld) => w.journal.facts.map((fact) => [fact.type, fact.payload]);
 
@@ -528,7 +529,7 @@ describe("la lecture des conteneurs : le retard se déduit au jour de Paris", ()
   it("rend 404 pour un conteneur inconnu, et la même déduction pour un conteneur", async () => {
     const w = shipmentWorld();
     const reader = new StubShipments([record({ id: "c", expectedArrivalOn: "2000-02-29" })]);
-    const handler = new GetShipmentHandler(reader, w.clock);
+    const handler = new GetShipmentHandler(reader, w.clock, new KnownArticles());
     await expect(handler.execute(new GetShipmentQuery("sh-9"))).rejects.toBeInstanceOf(
       ShipmentNotFoundError,
     );

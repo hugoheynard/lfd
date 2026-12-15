@@ -30,6 +30,9 @@ import { PrismaPurchaseOrderPricingReader } from "./purchase-order/infrastructur
 import { PrismaPurchaseOrderReader } from "./purchase-order/infrastructure/prisma-purchase-order.reader.js";
 import { PrismaPurchaseOrderRepository } from "./purchase-order/infrastructure/prisma-purchase-order.repository.js";
 import { PrismaShippedOrderPieces } from "./purchase-order/infrastructure/prisma-shipped-order-pieces.js";
+import { ListCurrenciesHandler } from "./references/application/list-currencies.js";
+import { ListDestinationWarehousesHandler } from "./references/application/list-destination-warehouses.js";
+import { AdminPurchasingReferencesController } from "./references/http/admin-purchasing-references.controller.js";
 import { RECEIVING_IMPLEMENTATIONS, RECEIVING_PROVIDERS } from "./receiving.providers.js";
 import { SHIPMENT_CONTROLLERS, SHIPMENT_PROVIDERS } from "./shipment.providers.js";
 import {
@@ -88,6 +91,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     AdminSupplierPacksController,
     AdminPurchaseOrdersController,
     AdminPurchaseOrderPricesController,
+    AdminPurchasingReferencesController,
     ...SHIPMENT_CONTROLLERS,
     ...SUPPLIER_INVOICE_CONTROLLERS,
     ...SUPPLIER_RETURN_CONTROLLERS,
@@ -129,6 +133,8 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     ListPurchaseOrdersHandler,
     GetPurchaseOrderHandler,
     GetPurchaseOrderPricingHandler,
+    ListCurrenciesHandler,
+    ListDestinationWarehousesHandler,
     ...SHIPMENT_PROVIDERS,
     ...RECEIVING_PROVIDERS,
     ...SUPPLIER_INVOICE_PROVIDERS,

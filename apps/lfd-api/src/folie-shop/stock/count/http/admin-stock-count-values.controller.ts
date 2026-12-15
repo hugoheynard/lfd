@@ -6,14 +6,16 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ApproveStockCountCommand } from "../application/approve-stock-count.js";
-import type { CountGapValueView, CountValueView } from "../application/count-view.js";
-import { GetStockCountValueQuery } from "../application/get-stock-count-value.js";
+import {
+  GetStockCountValueQuery,
+  type NamedCountValueView,
+} from "../application/get-stock-count-value.js";
 import { SendBackStockCountCommand } from "../application/send-back-stock-count.js";
 import { sendBackSchema, type SendBackBody } from "./count-payloads.js";
 
 /** Les millicentimes en texte, exacts au-delà de 2⁵³. */
-export interface CountValueBody extends Omit<CountValueView, "gaps" | "absoluteMillicents"> {
-  readonly gaps: readonly (Omit<CountGapValueView, "valueMillicents"> & {
+export interface CountValueBody extends Omit<NamedCountValueView, "gaps" | "absoluteMillicents"> {
+  readonly gaps: readonly (Omit<NamedCountValueView["gaps"][number], "valueMillicents"> & {
     readonly valueMillicents: string;
   })[];
   readonly absoluteMillicents: string;
@@ -36,7 +38,7 @@ export class AdminStockCountValuesController {
 
   @Get()
   async one(@Param("id") id: string): Promise<CountValueBody> {
-    const view = await this.queries.execute<GetStockCountValueQuery, CountValueView>(
+    const view = await this.queries.execute<GetStockCountValueQuery, NamedCountValueView>(
       new GetStockCountValueQuery(id),
     );
     return {

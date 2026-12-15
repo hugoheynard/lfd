@@ -38,6 +38,7 @@ import { OpenReceiptCommand, OpenReceiptHandler } from "../open-receipt.js";
 import { RecordReceiptScansCommand, RecordReceiptScansHandler } from "../record-receipt-scans.js";
 import { ValidateReceiptCommand, ValidateReceiptHandler } from "../validate-receipt.js";
 import { receiptWorld, type ReceiptWorld } from "./receipt-doubles.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 let world: ReceiptWorld;
 let receiptId: string;
@@ -99,7 +100,8 @@ const validate = () =>
     world.clock,
   ).execute(new ValidateReceiptCommand(receiptId));
 
-const view = () => new GetReceiptHandler(world.reader).execute(new GetReceiptQuery(receiptId));
+const view = () =>
+  new GetReceiptHandler(world.reader, new KnownArticles()).execute(new GetReceiptQuery(receiptId));
 
 async function rate(): Promise<void> {
   const receipt = await world.receipts.load(receiptId);

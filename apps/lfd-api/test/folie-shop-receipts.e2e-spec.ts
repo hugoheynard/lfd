@@ -509,7 +509,12 @@ describe("Folie Shop — une pièce que le conteneur n'annonçait pas", () => {
     const { entered } = await readValue(receiptId);
     // 2 × 2,00 $ ÷ 1,0832 = 3,69276…€.
     expect(entered?.lines.map((line) => line.goodsMillicents)).toEqual(["4154357", "369276"]);
-    expect(entered?.offOrder).toEqual([{ sku: gift, pieces: 1, valueMillicents: "0" }]);
+    expect(entered?.offOrder).toEqual([
+      {
+        ...{ sku: gift, pieces: 1, valueMillicents: "0" },
+        article: expect.objectContaining({ productName: { fr: "Mug mug-c" } }) as object,
+      },
+    ]);
     expect(await expectLedgerMatchesValue()).toBe(4_523_633n);
 
     // Deux des cinq sont là : trois restent à expédier, et la commande ne s'annule plus.

@@ -2,6 +2,7 @@ import { Controller, Get, Param, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";
 
+import { type Labelled } from "../../../catalogue/channels/index.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import type { IncomingStock, StockOnHand } from "../../channels/index.js";
@@ -34,8 +35,10 @@ export class AdminStockAvailabilityController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("on-hand")
-  onHand(@Query(new ZodQuery(skusQuerySchema)) query: SkusQuery): Promise<readonly StockOnHand[]> {
-    return this.queries.execute<ListStockOnHandQuery, readonly StockOnHand[]>(
+  onHand(
+    @Query(new ZodQuery(skusQuerySchema)) query: SkusQuery,
+  ): Promise<readonly Labelled<StockOnHand>[]> {
+    return this.queries.execute<ListStockOnHandQuery, readonly Labelled<StockOnHand>[]>(
       new ListStockOnHandQuery(query.sku),
     );
   }
@@ -43,22 +46,24 @@ export class AdminStockAvailabilityController {
   @Get("incoming")
   incoming(
     @Query(new ZodQuery(skusQuerySchema)) query: SkusQuery,
-  ): Promise<readonly IncomingStock[]> {
-    return this.queries.execute<ListIncomingStockQuery, readonly IncomingStock[]>(
+  ): Promise<readonly Labelled<IncomingStock>[]> {
+    return this.queries.execute<ListIncomingStockQuery, readonly Labelled<IncomingStock>[]>(
       new ListIncomingStockQuery(query.sku),
     );
   }
 
   /** La fiche du stock d'un SKU : chaque emplacement, ses adresses, et l'à venir. */
   @Get("items/:sku")
-  item(@Param("sku") sku: string): Promise<ItemStockView> {
-    return this.queries.execute<GetItemStockQuery, ItemStockView>(new GetItemStockQuery(sku));
+  item(@Param("sku") sku: string): Promise<Labelled<ItemStockView>> {
+    return this.queries.execute<GetItemStockQuery, Labelled<ItemStockView>>(
+      new GetItemStockQuery(sku),
+    );
   }
 
   /** Tout ce qu'un emplacement tient, avec ses adresses. */
   @Get("locations/:id/items")
-  location(@Param("id") id: string): Promise<readonly StockWithBins[]> {
-    return this.queries.execute<GetLocationStockQuery, readonly StockWithBins[]>(
+  location(@Param("id") id: string): Promise<readonly Labelled<StockWithBins>[]> {
+    return this.queries.execute<GetLocationStockQuery, readonly Labelled<StockWithBins>[]>(
       new GetLocationStockQuery(id),
     );
   }

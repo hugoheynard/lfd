@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type WithLabelled,
+} from "../../../catalogue/channels/index.js";
 import { BinStockReader } from "../../availability/domain/ports/bin-stock.reader.js";
 import { pickedOf } from "../domain/entities/transfer-state.js";
 import { TransferNotFoundError } from "../domain/errors/transfer-errors.js";
@@ -20,15 +25,22 @@ export interface PickingListView {
   readonly missing: readonly { readonly sku: string; readonly quantity: number }[];
 }
 
+/** PickingListView, chaque article nommé. */
+export type NamedPickingListView = WithLabelled<PickingListView, "stops" | "missing">;
+
 @QueryHandler(GetPickingListQuery)
-export class GetPickingListHandler implements IQueryHandler<GetPickingListQuery, PickingListView> {
+export class GetPickingListHandler implements IQueryHandler<
+  GetPickingListQuery,
+  NamedPickingListView
+> {
   constructor(
     private readonly transfers: TransferReader,
     private readonly stock: BinStockReader,
     private readonly pending: PendingPicksReader,
+    private readonly catalogue: VariantClassificationReader,
   ) {}
 
-  async execute({ transferId }: GetPickingListQuery): Promise<PickingListView> {
+  async execute({ transferId }: GetPickingListQuery): Promise<NamedPickingListView> {
     const detail = await this.transfers.one(transferId);
     if (detail === null) {
       throw new TransferNotFoundError(transferId);
@@ -51,6 +63,8 @@ export class GetPickingListHandler implements IQueryHandler<GetPickingListQuery,
           stops.filter((stop) => stop.sku === sku).reduce((sum, stop) => sum + stop.toPick, 0),
       }))
       .filter((line) => line.quantity > 0);
-    return { transferId: state.id, reference: state.reference, stops, missing };
+    const view = { transferId: state.id, reference: state.reference, stops, missing };
+    const label = await articleLabeller(this.catalogue, [...view.stops, ...view.missing]);
+    return { ...view, stops: view.stops.map(label), missing: view.missing.map(label) };
   }
 }

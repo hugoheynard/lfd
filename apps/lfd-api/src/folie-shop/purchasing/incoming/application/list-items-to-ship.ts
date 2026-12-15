@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
 import { remainingOf, ShippableItemsReader } from "../../shipment/domain/ports/shippable-items.js";
 
 /** Un article de commande qui attend un conteneur. */
@@ -20,13 +25,16 @@ export class ListItemsToShipQuery {
 @QueryHandler(ListItemsToShipQuery)
 export class ListItemsToShipHandler implements IQueryHandler<
   ListItemsToShipQuery,
-  readonly ItemToShip[]
+  readonly Labelled<ItemToShip>[]
 > {
-  constructor(private readonly items: ShippableItemsReader) {}
+  constructor(
+    private readonly items: ShippableItemsReader,
+    private readonly catalogue: VariantClassificationReader,
+  ) {}
 
-  async execute(query: ListItemsToShipQuery): Promise<readonly ItemToShip[]> {
+  async execute(query: ListItemsToShipQuery): Promise<readonly Labelled<ItemToShip>[]> {
     const items = await this.items.ofSupplier(query.supplierId, null);
-    return items
+    const waiting = items
       .map((item) => ({
         orderItemId: item.orderItemId,
         orderId: item.orderId,
@@ -36,5 +44,6 @@ export class ListItemsToShipHandler implements IQueryHandler<
         remaining: remainingOf(item),
       }))
       .filter((item) => item.remaining > 0);
+    return waiting.map(await articleLabeller(this.catalogue, waiting));
   }
 }

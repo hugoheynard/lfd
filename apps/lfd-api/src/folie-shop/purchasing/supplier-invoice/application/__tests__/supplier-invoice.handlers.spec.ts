@@ -44,6 +44,7 @@ import {
   ValidateSupplierInvoiceHandler,
 } from "../validate-supplier-invoice.js";
 import { invoiceWorld, type InvoiceWorld } from "./supplier-invoice-doubles.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 /** Le jour de l'horloge des doubles. */
 const TODAY = "1970-01-01";
@@ -103,9 +104,13 @@ const reverse = (w: InvoiceWorld, id: string, reason = "saisie deux fois, 4,00 $
     w.clock,
   ).execute(new ReverseSupplierInvoiceCommand(id, reason));
 const read = (w: InvoiceWorld, id: string) =>
-  new GetSupplierInvoiceHandler(w.reader, w.items, w.ordered, w.figures).execute(
-    new GetSupplierInvoiceQuery(id),
-  );
+  new GetSupplierInvoiceHandler(
+    w.reader,
+    w.items,
+    w.ordered,
+    w.figures,
+    new KnownArticles(),
+  ).execute(new GetSupplierInvoiceQuery(id));
 
 /** Dix pièces commandées à 4,50 $, toutes reçues. */
 function world(): InvoiceWorld {

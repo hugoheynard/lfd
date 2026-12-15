@@ -11,14 +11,14 @@ import { ChangeShipmentDestinationCommand } from "../application/change-shipment
 import { ChangeShipmentDetailsCommand } from "../application/change-shipment-details.js";
 import { ChangeShipmentEtaCommand } from "../application/change-shipment-eta.js";
 import { DeclareShipmentLostCommand } from "../application/declare-shipment-lost.js";
-import { GetShipmentQuery } from "../application/get-shipment.js";
+import { GetShipmentQuery, type NamedShipmentView } from "../application/get-shipment.js";
 import { ListShipmentsQuery } from "../application/list-shipments.js";
 import { PlanShipmentCommand } from "../application/plan-shipment.js";
 import { RecordShipmentArrivalCommand } from "../application/record-shipment-arrival.js";
 import { RecordShipmentDepartureCommand } from "../application/record-shipment-departure.js";
 import { RemoveShipmentLineCommand } from "../application/remove-shipment-line.js";
 import { SetShipmentLineCommand } from "../application/set-shipment-line.js";
-import type { ShipmentSummary, ShipmentView } from "../domain/ports/shipment.reader.js";
+import type { ShipmentSummary } from "../domain/ports/shipment.reader.js";
 import {
   planShipmentSchema,
   shipmentArrivalSchema,
@@ -68,8 +68,8 @@ export class AdminShipmentsController {
 
   /** Un conteneur, ses lignes et ses cartons annoncés ; 404 s'il n'existe pas. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<ShipmentView> {
-    return this.queries.execute<GetShipmentQuery, ShipmentView>(new GetShipmentQuery(id));
+  one(@Param("id") id: string): Promise<NamedShipmentView> {
+    return this.queries.execute<GetShipmentQuery, NamedShipmentView>(new GetShipmentQuery(id));
   }
 
   @Post()

@@ -50,6 +50,9 @@ export type { Sellability } from "./sellable-variants.reader.js";
 /** Par lot de SKU : produit, catégorie, taille, couleur, référence fournisseur (le stock, les achats). */
 export { VariantClassificationReader } from "./variant-classification.reader.js";
 export type { VariantClassification } from "./variant-classification.reader.js";
+/** Le nom, la taille et la couleur à côté de chaque SKU d'une lecture (le stock, les achats). */
+export { articleLabeller } from "./article-label.js";
+export type { ArticleLabel, Labelled, Labeller, WithLabelled } from "./article-label.js";
 /** Par lot de SKU : ceux d'un produit archivé (le stock, qui en garde). */
 export { ArchivedVariantsReader } from "./archived-variants.reader.js";
 /** Tout ce qui est à vendre ou à préparer : les déclinaisons actives (le stock, « sans stock »). */

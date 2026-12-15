@@ -5,10 +5,9 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
-import { GetShopSalesQuery } from "../application/get-shop-sales.js";
+import { GetShopSalesQuery, type NamedShopSalesDetail } from "../application/get-shop-sales.js";
 import { ListShopSalesQuery } from "../application/list-shop-sales.js";
 import { RecordShopSalesCommand } from "../application/record-shop-sales.js";
-import type { ShopSalesDetail } from "../domain/ports/shop-sales.reader.js";
 import {
   recordShopSalesSchema,
   shopSalesQuerySchema,
@@ -35,15 +34,15 @@ export class AdminShopSalesController {
   @Get()
   list(
     @Query(new ZodQuery(shopSalesQuerySchema)) query: ShopSalesQuery,
-  ): Promise<readonly ShopSalesDetail[]> {
-    return this.queries.execute<ListShopSalesQuery, readonly ShopSalesDetail[]>(
+  ): Promise<readonly NamedShopSalesDetail[]> {
+    return this.queries.execute<ListShopSalesQuery, readonly NamedShopSalesDetail[]>(
       new ListShopSalesQuery(query.locationId ?? null),
     );
   }
 
   @Get(":id")
-  one(@Param("id") id: string): Promise<ShopSalesDetail> {
-    return this.queries.execute<GetShopSalesQuery, ShopSalesDetail>(new GetShopSalesQuery(id));
+  one(@Param("id") id: string): Promise<NamedShopSalesDetail> {
+    return this.queries.execute<GetShopSalesQuery, NamedShopSalesDetail>(new GetShopSalesQuery(id));
   }
 
   /** Relire le lot dit ce qui est sorti, ce qui manquait, et les promesses relâchées. */

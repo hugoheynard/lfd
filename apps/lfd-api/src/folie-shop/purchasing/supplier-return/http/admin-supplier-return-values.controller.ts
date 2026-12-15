@@ -7,7 +7,6 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { CreditSupplierReturnCommand } from "../application/credit-supplier-return.js";
 import {
   GetSupplierReturnValueQuery,
-  type ReturnLineValueView,
   type SupplierReturnValueView,
 } from "../application/get-supplier-return-value.js";
 import { supplierCreditSchema, type SupplierCreditBody } from "./supplier-return-payloads.js";
@@ -19,7 +18,7 @@ export interface SupplierReturnValueBody extends Omit<
   SupplierReturnValueView,
   "lines" | "shippedMillicents" | "credit" | "varianceMillicents"
 > {
-  readonly lines: readonly (Omit<ReturnLineValueView, "valueMillicents"> & {
+  readonly lines: readonly (Omit<SupplierReturnValueView["lines"][number], "valueMillicents"> & {
     readonly valueMillicents: string | null;
   })[];
   readonly shippedMillicents: string;

@@ -11,6 +11,7 @@ import { GetItemStockHandler, GetItemStockQuery } from "../get-item-stock.js";
 import { GetLocationStockHandler, GetLocationStockQuery } from "../get-location-stock.js";
 import { ListIncomingStockHandler, ListIncomingStockQuery } from "../list-incoming-stock.js";
 import { InMemoryBinStock } from "./availability-doubles.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
 
 const onHand = (sku: string, locationId: string, quantity: number): StockOnHand => ({
   sku,
@@ -181,6 +182,7 @@ describe("AssembledIncomingStock — l'à venir", () => {
         new Supply([bought("C-2", "2000-03-01", 1)]),
         new InTransit([carried("TR-1", "2000-01-10", 1)]),
       ),
+      new KnownArticles(),
     ).execute(new ListIncomingStockQuery(["TEE"]));
     expect(flat.map((row) => row.source.reference)).toEqual(["TR-1", "C-2"]);
   });
@@ -192,10 +194,16 @@ describe("GetItemStockHandler — un SKU sans stock", () => {
       new OnHandRows([]),
       new InMemoryBinStock(),
       new AssembledIncomingStock(new Supply(), new InTransit()),
+      new KnownArticles(),
     ).execute(new GetItemStockQuery(sku));
 
   it("rend des listes vides, jamais une erreur : un solde absent vaut zéro", async () => {
-    expect(await empty("INCONNU")).toEqual({ sku: "INCONNU", locations: [], incoming: [] });
+    expect(await empty("INCONNU")).toEqual({
+      sku: "INCONNU",
+      article: null,
+      locations: [],
+      incoming: [],
+    });
   });
 
   it("ne mêle pas les adresses d'un autre SKU posé au même emplacement", async () => {
@@ -208,6 +216,7 @@ describe("GetItemStockHandler — un SKU sans stock", () => {
       new OnHandRows([onHand("TEE", "w", 2)]),
       bins,
       new AssembledIncomingStock(new Supply(), new InTransit([carried("TR-1", "2000-01-10", 1)])),
+      new KnownArticles(),
     ).execute(new GetItemStockQuery("TEE"));
     expect(view.locations).toHaveLength(1);
     expect(view.locations[0]?.bins).toEqual([{ binId: "b1", binCode: "A-1", quantity: 2 }]);
@@ -237,6 +246,7 @@ describe("GetLocationStockHandler — le mur entre emplacements", () => {
       locations(),
       new LocationRows(rows),
       bins,
+      new KnownArticles(),
     ).execute(new GetLocationStockQuery("o"));
     expect(view.map((stock) => [stock.locationId, stock.onHand])).toEqual([["o", 2]]);
     expect(view[0]?.bins).toEqual([{ binId: "b", binCode: "A-1", quantity: 2 }]);
@@ -246,9 +256,12 @@ describe("GetLocationStockHandler — le mur entre emplacements", () => {
   it("refuse un emplacement inconnu avant de lire le stock", async () => {
     const bins = new InMemoryBinStock();
     await expect(
-      new GetLocationStockHandler(locations(), new LocationRows([]), bins).execute(
-        new GetLocationStockQuery("nope"),
-      ),
+      new GetLocationStockHandler(
+        locations(),
+        new LocationRows([]),
+        bins,
+        new KnownArticles(),
+      ).execute(new GetLocationStockQuery("nope")),
     ).rejects.toBeInstanceOf(StockLocationNotFoundError);
     expect(bins.asked).toEqual([]);
   });
@@ -258,6 +271,7 @@ describe("GetLocationStockHandler — le mur entre emplacements", () => {
       locations(),
       new LocationRows([]),
       new InMemoryBinStock(),
+      new KnownArticles(),
     ).execute(new GetLocationStockQuery("w"));
     expect(view).toEqual([]);
   });

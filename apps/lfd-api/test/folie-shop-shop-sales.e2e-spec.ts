@@ -100,9 +100,10 @@ describe("Folie Shop — les ventes d'une boutique", () => {
     await stock({ id: bellecour.id, bin: aisle }, mug, 3);
 
     const sold = await readSales(await record(bellecour.id, { [mug]: 4, [cup]: 2 }).expect(201));
+    const article = expect.objectContaining({ sizeCode: null, colourName: null }) as object;
     expect(sold.lines).toEqual([
-      { sku: mug, quantity: 4, posted: 4, missing: 0 },
-      { sku: cup, quantity: 2, posted: 0, missing: 2 },
+      { sku: mug, quantity: 4, posted: 4, missing: 0, article },
+      { sku: cup, quantity: 2, posted: 0, missing: 2, article },
     ]);
     const exits = await ctx.prisma.folieShopStockMovement.findMany({
       where: { reason: "shop_sales" },

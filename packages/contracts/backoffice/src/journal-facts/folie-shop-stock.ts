@@ -3,7 +3,7 @@ import { z } from "zod";
 import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
 
 /**
- * **Le stock de la Folie Shop** — les réceptions, les transferts,
+ * **Le stock de la Folie Shop** — les emplacements, les réceptions, les transferts,
  * l'allocation, le rangement, les inventaires, les pertes et les ventes de
  * boutique (`documentation/folie-shop/plan-stock.md`, § 5, § 8, § 11). Écrits
  * par les handlers de `folie-shop/stock/`, par `journal.append`, dans la
@@ -79,6 +79,16 @@ const discrepancy = (extra: Readonly<Record<string, z.ZodType>>) =>
   );
 
 export const FOLIE_SHOP_STOCK_FACTS = {
+  /** `subjectLabel` : le nom après le geste. */
+  "folie_shop_stock_location.renamed": fact(
+    payload({ subjectLabel: subjectLabel(), from: z.string().min(1), to: z.string().min(1) }),
+  ),
+  /** Un emplacement archivé, remis en service. */
+  "folie_shop_stock_location.reopened": named(),
+  /** Une adresse archivée, remise en service ; `bin` : son code. */
+  "folie_shop_stock_location.bin_reopened": fact(
+    payload({ subjectLabel: subjectLabel(), bin: z.string().min(1) }),
+  ),
   /** `shipmentId` : le conteneur des achats ; `warehouseId` : l'entrepôt où il est arrivé. */
   "folie_shop_stock_receipt.opened": fact(
     payload({

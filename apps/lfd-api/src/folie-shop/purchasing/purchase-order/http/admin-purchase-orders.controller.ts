@@ -13,15 +13,15 @@ import { ChangeEstimatedArrivalCommand } from "../application/change-estimated-a
 import { ChangeSupplierOrderReferenceCommand } from "../application/change-supplier-order-reference.js";
 import { ClosePurchaseOrderCommand } from "../application/close-purchase-order.js";
 import { DraftPurchaseOrderCommand } from "../application/draft-purchase-order.js";
-import { GetPurchaseOrderQuery } from "../application/get-purchase-order.js";
+import {
+  GetPurchaseOrderQuery,
+  type NamedPurchaseOrderView,
+} from "../application/get-purchase-order.js";
 import { ListPurchaseOrdersQuery } from "../application/list-purchase-orders.js";
 import { PlacePurchaseOrderCommand } from "../application/place-purchase-order.js";
 import { ReducePurchaseOrderLineCommand } from "../application/reduce-purchase-order-line.js";
 import { RemovePurchaseOrderLineCommand } from "../application/remove-purchase-order-line.js";
-import type {
-  PurchaseOrderSummary,
-  PurchaseOrderView,
-} from "../domain/ports/purchase-order.reader.js";
+import type { PurchaseOrderSummary } from "../domain/ports/purchase-order.reader.js";
 import {
   addPackLineSchema,
   addPieceLineSchema,
@@ -72,8 +72,8 @@ export class AdminPurchaseOrdersController {
 
   /** Une commande et ses lignes ; 404 si elle n'existe pas. */
   @Get(":id")
-  one(@Param("id") id: string): Promise<PurchaseOrderView> {
-    return this.queries.execute<GetPurchaseOrderQuery, PurchaseOrderView>(
+  one(@Param("id") id: string): Promise<NamedPurchaseOrderView> {
+    return this.queries.execute<GetPurchaseOrderQuery, NamedPurchaseOrderView>(
       new GetPurchaseOrderQuery(id),
     );
   }

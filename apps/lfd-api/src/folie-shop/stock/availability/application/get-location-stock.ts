@@ -1,5 +1,10 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+} from "../../../catalogue/channels/index.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { BinStockReader } from "../domain/ports/bin-stock.reader.js";
@@ -14,20 +19,24 @@ export class GetLocationStockQuery {
 @QueryHandler(GetLocationStockQuery)
 export class GetLocationStockHandler implements IQueryHandler<
   GetLocationStockQuery,
-  readonly StockWithBins[]
+  readonly Labelled<StockWithBins>[]
 > {
   constructor(
     private readonly locations: StockLocationRepository,
     private readonly stock: LocationStockReader,
     private readonly bins: BinStockReader,
+    private readonly catalogue: VariantClassificationReader,
   ) {}
 
-  async execute({ locationId }: GetLocationStockQuery): Promise<readonly StockWithBins[]> {
+  async execute({
+    locationId,
+  }: GetLocationStockQuery): Promise<readonly Labelled<StockWithBins>[]> {
     await requireLocation(this.locations, locationId);
     const [stock, bins] = await Promise.all([
       this.stock.at(locationId),
       this.bins.placed({ locationIds: [locationId] }),
     ]);
-    return withBins(stock, bins);
+    const label = await articleLabeller(this.catalogue, stock);
+    return withBins(stock, bins).map(label);
   }
 }
