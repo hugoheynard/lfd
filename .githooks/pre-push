@@ -115,10 +115,11 @@ else
 fi
 
 if [ -n "$run_typechecks" ]; then
+# La mémoire de la CI (`ci.yml`) : au défaut de Node, `tsc` meurt avant de juger.
 typecheck_if_touched "apps/lfd-api/" "backend (app)" \
-  pnpm --filter lfd-api exec tsc --noEmit
+  env NODE_OPTIONS=--max-old-space-size=8192 pnpm --filter lfd-api exec tsc --noEmit
 typecheck_if_touched "apps/lfd-api/" "backend (specs)" \
-  pnpm --filter lfd-api exec tsc --noEmit -p tsconfig.test.json
+  env NODE_OPTIONS=--max-old-space-size=10240 pnpm --filter lfd-api exec tsc --noEmit -p tsconfig.test.json
 typecheck_if_touched "apps/lfd-backoffice-frontend/" "front admin" \
   pnpm --filter lfd-backoffice-frontend exec tsc -p tsconfig.app.json --noEmit
 typecheck_if_touched "apps/lfc-ecommerce-frontend/" "front boutique" \
