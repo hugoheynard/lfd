@@ -39,7 +39,14 @@ const ARTICLES = [CROISSANT, PAC];
 const BAGUETTE = { sku: 'BAG-1', saleUnit: 'piece' as const };
 
 function state(rows: readonly ReviewRowInput[], change: Partial<ReviewInputState> = {}) {
-  return { rows, extras: [], reasonCode: null, reason: '', ...change } satisfies ReviewInputState;
+  return {
+    rows,
+    extras: [],
+    movedGestureOrders: [],
+    reasonCode: null,
+    reason: '',
+    ...change,
+  } satisfies ReviewInputState;
 }
 
 describe('le parti', () => {

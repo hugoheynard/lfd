@@ -1,0 +1,71 @@
+// Sous la ligne de l'article, en retrait : un filet, pas une boîte par geste.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding-inline-start: var(--fold-space-md);
+  border-inline-start: 2px solid var(--fold-color-border-field);
+}
+
+.drgs-departed,
+.drgs-full {
+  margin: 0;
+}
+
+.drgs-departed {
+  font-weight: var(--fold-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.drgs-full {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+}
+
+.drgs-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drgs-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.drgs-row,
+.drgs-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-xs) var(--fold-space-sm);
+}
+
+.drgs-what {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.drgs-label,
+.drgs-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.drgs-reason {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
+.drgs-amount {
+  white-space: nowrap;
+  color: var(--fold-color-text-secondary);
+}
+
+.drgs-actions {
+  display: flex;
+  gap: var(--fold-space-xs);
+}

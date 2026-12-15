@@ -18,11 +18,14 @@
       [ariaLabel]="stepperLabel()"
       [min]="0"
       [max]="article().ordered"
-      [disabled]="disabled()"
-      [value]="row().delivered"
+      [disabled]="disabled() || broughtBack() !== null"
+      [value]="delivered()"
       (valueChange)="setDelivered($event)"
       data-review-delivered
     />
+    @if (broughtBack() !== null) {
+      <span class="drl-replaced" data-review-brought-back>livré rendu</span>
+    }
     @if (takenBack()) {
       <span class="drl-replaced" data-review-replaced-count>{{ replacedLabel() }}</span>
     }
@@ -35,8 +38,9 @@
     >{{ effect() }}</span
   >
   <div class="drl-action">
-    @if (canGesture() && row().gesture === undefined) {
+    @if (canGesture() && row().gestures.length === 0) {
       <fold-button-icon
+        class="drl-gift"
         icon="gift"
         size="lg"
         tooltip="Geste commercial"
@@ -45,8 +49,9 @@
         (clicked)="openGesture()"
       />
     }
-    @if (row().replacement === null) {
+    @if (row().replacement === null && broughtBack() === null) {
       <fold-button-icon
+        class="drl-replace"
         icon="repeat"
         size="lg"
         tooltip="Remplacé par un autre article"
@@ -58,7 +63,7 @@
   </div>
 </div>
 
-@if (changed()) {
+@if (reasonable()) {
   <div class="drl-reason" data-review-line-reason>
     @if (row().reason; as own) {
       <fold-listbox
@@ -111,15 +116,22 @@
   </div>
 }
 
-@if (row().gesture !== undefined) {
+@if (row().gestures.length > 0) {
   <div class="drl-replacement">
-    <app-delivered-review-gesture
+    <app-delivered-review-gestures
       [article]="article()"
       [row]="row()"
       [figures]="figures()"
+      [departed]="departed()"
+      [canEdit]="canGesture()"
       [disabled]="disabled()"
-      [refusal]="gestureRefusal()"
-      (rowChange)="rowChange.emit($event)"
+      (rowChange)="setGestures($event)"
     />
+  </div>
+}
+
+@if (gestureRefusal(); as message) {
+  <div class="drl-replacement">
+    <fold-callout variant="alert" data-review-gesture-refused>{{ message }}</fold-callout>
   </div>
 }

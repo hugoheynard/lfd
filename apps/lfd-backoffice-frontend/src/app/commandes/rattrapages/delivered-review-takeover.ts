@@ -11,6 +11,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 
 import { civilDayLabel } from '../../comptabilite/handover-adjustment-wording';
+import { NO_GESTURE_CONTEXT, type ReviewGestureContext } from './delivered-review-gestures';
 import {
   DEFAULT_PRICING,
   initialRows,
@@ -76,6 +77,7 @@ export function takeOverOldDrafts(
   drafts: OldDrafts,
   articles: readonly HandedOverArticle[],
   firstKey: number,
+  context: ReviewGestureContext = NO_GESTURE_CONTEXT,
 ): TakenOver | null {
   const taken = [
     drafts.correction === null ? null : refOf(drafts.correction, 'delivered_correction'),
@@ -95,7 +97,7 @@ export function takeOverOldDrafts(
   };
   const dropped: string[] = [];
   let rows = applyCorrection(
-    initialRows(articles),
+    initialRows(articles, context),
     drafts.correction?.payload,
     ownOf(drafts.correction?.payload),
     dropped,
@@ -118,6 +120,7 @@ export function takeOverOldDrafts(
     state: {
       rows,
       extras,
+      movedGestureOrders: [],
       reasonCode: common?.code ?? null,
       reason: common?.text ?? '',
     },

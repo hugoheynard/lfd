@@ -9,3 +9,14 @@
     >
   </div>
 }
+@if (gestures(); as gestures) {
+  <div class="drp-change" data-review-gesture-total>
+    <span class="drp-label">Gestes commerciaux</span>
+    <span
+      class="drp-amount"
+      [class.drp-amount--less]="gestures.tone === 'less'"
+      [class.drp-amount--more]="gestures.tone === 'more'"
+      >{{ gestures.amount }}</span
+    >
+  </div>
+}

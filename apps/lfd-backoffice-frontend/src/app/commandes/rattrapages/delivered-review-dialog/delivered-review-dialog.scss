@@ -239,8 +239,15 @@
   padding: var(--fold-space-md) var(--fold-space-2xl);
 }
 
-.drd-bar > .drd-blocker {
-  padding: 0 var(--fold-space-2xl) var(--fold-space-md);
+.drd-bar-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding-inline: var(--fold-space-2xl);
+
+  &:not(:empty) {
+    padding-block-end: var(--fold-space-md);
+  }
 }
 
 .drd-bar-toggle {
@@ -345,7 +352,8 @@
   }
 
   .drd-sheet,
-  .drd-bar-row {
+  .drd-bar-row,
+  .drd-bar-messages {
     padding-inline: var(--fold-space-lg);
   }
 }

@@ -9,7 +9,7 @@ import {
   type FoldSelectOption,
 } from 'fold-ng';
 
-import type { ExtraInput } from '../delivered-review-input';
+import type { ExtraChange, ExtraInput } from '../delivered-review-input';
 import { SALE_UNIT_OPTIONS } from '../delivered-adjustment-wording';
 import { amountTone, effectLabel } from '../delivered-review-wording';
 
@@ -38,7 +38,7 @@ export class DeliveredReviewExtras {
   readonly disabled = input(false);
   /** Ce que chaque article ajoute, dans l'ordre de la liste ; vide sans aperçu. */
   readonly effects = input<readonly number[]>([]);
-  readonly extraChange = output<ExtraInput>();
+  readonly extraChange = output<ExtraChange>();
   readonly remove = output<number>();
 
   protected readonly unitOptions = SALE_UNIT_OPTIONS;
@@ -60,10 +60,10 @@ export class DeliveredReviewExtras {
   protected choose(extra: ExtraInput, sku: string): void {
     const catalog = this.catalog();
     const item = Array.isArray(catalog) ? catalog.find((entry) => entry.sku === sku) : undefined;
-    this.extraChange.emit({ ...extra, sku, unit: item?.saleUnit ?? 'piece' });
+    this.patch(extra, { sku, unit: item?.saleUnit ?? 'piece' });
   }
 
-  protected patch(extra: ExtraInput, change: Partial<ExtraInput>): void {
-    this.extraChange.emit({ ...extra, ...change });
+  protected patch(extra: ExtraInput, patch: ExtraChange['patch']): void {
+    this.extraChange.emit({ key: extra.key, patch });
   }
 }

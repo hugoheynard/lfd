@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+} from '@angular/core';
 import type {
   CatalogItemView,
   DeliveredReviewNoteLineFiguresView,
@@ -6,6 +16,7 @@ import type {
 } from '@lfd/contracts';
 import {
   FoldButtonIconComponent,
+  FoldCalloutComponent,
   FoldInputComponent,
   FoldLinkComponent,
   FoldListboxComponent,
@@ -15,13 +26,14 @@ import {
 import type { HandedOverArticle } from '../handed-over-note';
 import {
   DEFAULT_OWN_REASON,
-  isAltered,
+  carriesReason,
   isTakenBack,
-  openGesture,
   openReplacement,
   setDelivered,
+  type ReviewRowChange,
   type ReviewRowInput,
 } from '../delivered-review-input';
+import { addGesture } from '../delivered-review-gestures';
 import { unitPriceLabel } from '../delivered-adjustment-wording';
 import {
   amountTone,
@@ -29,24 +41,28 @@ import {
   effectLabel,
   replacedCount,
 } from '../delivered-review-wording';
-import { DeliveredReviewGesture } from '../delivered-review-gesture/delivered-review-gesture';
+import { DeliveredReviewGestures } from '../delivered-review-gestures/delivered-review-gestures';
 import { DeliveredReviewReplacement } from '../delivered-review-replacement/delivered-review-replacement';
 
 /**
  * **Une ligne commandée** de « Revoir le bon remis » (SPEC § 4, « Ligne
  * commandée ») : l'article et son prix, le commandé, le parti en − / +
  * (de 0 au commandé), l'effet HT signé lu à l'aperçu serveur, et l'icône
- * « remplacé » qui déplie le bloc dessous ; avec le droit du geste, l'icône
- * « Geste commercial » déplie le sien. Modifiée, elle offre un motif
- * propre sur une seule ligne de texte. « Parti » reste modifiable, remplacée
+ * « remplacé » qui déplie le bloc dessous. Ses gestes commerciaux se lisent
+ * toujours dessous ; avec le droit du geste, l'icône « Geste commercial » pose
+ * le premier. Corrigée ou remplacée, elle offre un motif propre sur une seule
+ * ligne de texte. « Parti » reste modifiable, remplacée
  * ou non ; reprise, la ligne dit dessous combien sont remplacés — le compte
- * du serveur, jamais une soustraction de l'écran.
+ * du serveur, jamais une soustraction de l'écran. Quand une commande de geste
+ * ramenée lui rend ses articles, « Parti » est celui du serveur et ne se saisit
+ * pas.
  */
 @Component({
   selector: 'app-delivered-review-line',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DeliveredReviewGesture,
+    DeliveredReviewGestures,
+    FoldCalloutComponent,
     DeliveredReviewReplacement,
     FoldButtonIconComponent,
     FoldInputComponent,
@@ -77,12 +93,28 @@ export class DeliveredReviewLine {
   readonly gestureRefusal = input<string | null>(null);
   /** `b2b_accounting_adjustments_gesture:write` : l'action « Geste commercial » se montre. */
   readonly canGesture = input(false);
-  readonly rowChange = output<ReviewRowInput>();
+  /** La ligne ne dit plus ce que dit le bon. */
+  readonly changed = input(false);
+  /** La phrase qui découpe le parti entre ses gestes ; `null` : rien à dire. */
+  readonly departed = input<string | null>(null);
+  /**
+   * Une commande ramenée rend des articles à cette ligne : le parti que le
+   * serveur sert, `null` dedans tant que l'aperçu ne l'a pas dit.
+   */
+  readonly broughtBack = input<{ readonly delivered: number | null } | null>(null);
+  readonly rowChange = output<ReviewRowChange>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly reasonOptions = DELIVERED_REVIEW_REASON_GROUPED_OPTIONS;
-  protected readonly changed = computed(() => isAltered(this.row(), this.article()));
+  protected readonly reasonable = computed(() => carriesReason(this.row(), this.article()));
+  protected readonly delivered = computed(() => {
+    const broughtBack = this.broughtBack();
+    return broughtBack === null ? this.row().delivered : broughtBack.delivered;
+  });
   protected readonly quantityChanged = computed(
-    () => this.row().delivered !== this.article().handedOver,
+    () => this.broughtBack() !== null || this.row().delivered !== this.article().handedOver,
   );
   protected readonly takenBack = computed(() => isTakenBack(this.row()));
   /** « 9 remplacés » : le compte du serveur ; « — » sans aperçu. */
@@ -105,31 +137,44 @@ export class DeliveredReviewLine {
   protected readonly stepperLabel = computed(() => `Parti, ${this.article().productName}`);
 
   protected setDelivered(delivered: number | null): void {
-    this.rowChange.emit(setDelivered(this.row(), this.article(), delivered));
+    this.rowChange.emit((row) => setDelivered(row, this.article(), delivered));
   }
 
   protected replace(): void {
     const catalog = this.catalog();
     const first = Array.isArray(catalog) ? (catalog[0] ?? null) : null;
-    this.rowChange.emit(openReplacement(this.row(), first));
+    this.rowChange.emit((row) => openReplacement(row, first));
   }
 
   protected openGesture(): void {
-    this.rowChange.emit(openGesture(this.row()));
+    this.rowChange.emit(addGesture);
+    this.focus('[data-review-gesture-quantity] input');
   }
 
-  protected ownReason(code: DeliveredReviewReasonCode | null): void {
-    this.rowChange.emit({
-      ...this.row(),
-      reason: code === null ? null : { code, text: this.row().reason?.text ?? '' },
+  /** Le dernier geste retiré, sa liste se referme : le clavier revient à l'icône. */
+  protected setGestures(change: ReviewRowChange): void {
+    this.rowChange.emit(change);
+    // L'icône n'est là que sans geste : sinon, rien à prendre, la liste garde le clavier.
+    this.focus('[data-review-gesture-open] button');
+  }
+
+  private focus(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
     });
   }
 
+  protected ownReason(code: DeliveredReviewReasonCode | null): void {
+    this.rowChange.emit((row) => ({
+      ...row,
+      reason: code === null ? null : { code, text: row.reason?.text ?? '' },
+    }));
+  }
+
   protected ownReasonText(text: string): void {
-    const reason = this.row().reason;
-    if (reason !== null) {
-      this.rowChange.emit({ ...this.row(), reason: { ...reason, text } });
-    }
+    this.rowChange.emit((row) =>
+      row.reason === null ? row : { ...row, reason: { ...row.reason, text } },
+    );
   }
 
   protected openOwnReason(): void {

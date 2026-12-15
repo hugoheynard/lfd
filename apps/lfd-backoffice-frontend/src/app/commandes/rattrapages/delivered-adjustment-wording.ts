@@ -39,6 +39,7 @@ import type { FoldSelectOption } from 'fold-ng';
 
 import { civilDayLabel } from '../../comptabilite/handover-adjustment-wording';
 import { euros } from '../../comptabilite/invoice-dossier-format';
+import { movedOrderLine, seenGestureLine } from './delivered-review-gesture-wording';
 
 /** Les motifs d'un livré corrigé, dans l'ordre du contrat. */
 export const DELIVERED_CORRECTION_REASON_OPTIONS: readonly FoldSelectOption<DeliveredCorrectionReasonCode>[] =
@@ -226,7 +227,32 @@ export function deliveredActDetails(act: DeliveredActView): readonly ActDetail[]
   }
 }
 
-/** Une revue du bon remis : le livré, les remplacements, les articles en plus, et le prix. */
+/**
+ * Les gestes commerciaux que l'auteur a vus, avant puis après, et les commandes
+ * ramenées — lus dans `seen`, que le second validateur engage.
+ */
+function seenGestureDetails({ seen }: DeliveredReviewActView): readonly ActDetail[] {
+  const gestures = seen.noteGestures;
+  const moved = seen.movedGestureOrders ?? [];
+  const linesOf = (side: 'before' | 'after'): readonly string[] => {
+    const lines = (gestures?.[side] ?? []).map(seenGestureLine);
+    return lines.length === 0 ? ['Aucun'] : lines;
+  };
+  return [
+    ...(gestures === undefined
+      ? []
+      : [
+          { label: 'Gestes commerciaux, avant', lines: linesOf('before') },
+          { label: 'Gestes commerciaux, après', lines: linesOf('after') },
+        ]),
+    { label: 'Ramenées sur ce bon', lines: moved.map(movedOrderLine) },
+  ];
+}
+
+/**
+ * Une revue du bon remis : le livré, les remplacements, les articles en plus,
+ * les gestes commerciaux, et le prix.
+ */
 function deliveredReviewDetails(act: DeliveredReviewActView): readonly ActDetail[] {
   // « Offert » est refusé avant toute proposition : aucune revue rangée ne le porte.
   const pricing =
@@ -254,6 +280,7 @@ function deliveredReviewDetails(act: DeliveredReviewActView): readonly ActDetail
         (line) => `${line.sku} — ${saleQuantityLabel(line.quantity, line.saleUnit)}`,
       ),
     },
+    ...seenGestureDetails(act),
     ...(pricing === null ? [] : [{ label: 'Prix', lines: [pricing] }]),
     ...(ceiling === null ? [] : [{ label: 'Plafond', lines: [ceiling] }]),
   ];

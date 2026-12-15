@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type {
   AdjustmentProposalOutcomeView,
   DeliveredReviewPreviewView,
+  DeliveredReviewStateView,
   PreviewDeliveredReviewPayload,
   ProposeDeliveredReviewPayload,
 } from '@lfd/contracts';
@@ -24,12 +25,17 @@ function reviewUrl(orderId: string): string {
 
 /**
  * **« Revoir le bon remis »**, côté transport (`plan-revoir-le-bon-remis.md`,
- * §§ 2.6 à 2.10) : l'aperçu, la proposition — appliquée aussitôt quand la
+ * §§ 2.6 à 2.10) : l'état du bon, l'aperçu, la proposition — appliquée aussitôt quand la
  * validation à quatre yeux est éteinte — et le brouillon partagé.
  */
 @Injectable({ providedIn: 'root' })
 export class DeliveredReviewService {
   private readonly http = inject(HttpClient);
+
+  /** `GET …/delivered-review/state` — les gestes commerciaux du bon, et ceux qui se ramènent. */
+  async state(orderId: string): Promise<DeliveredReviewStateView> {
+    return firstValueFrom(this.http.get<DeliveredReviewStateView>(`${reviewUrl(orderId)}/state`));
+  }
 
   /** `POST …/delivered-review/preview` — une lecture : les écarts sont dans le corps. */
   async preview(

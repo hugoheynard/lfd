@@ -53,13 +53,13 @@ import { ADJUSTMENT_PAUSES } from '../adjustment-pauses';
 import { AdjustmentReasonDraft } from '../adjustment-reason-draft';
 import { droppedChangeSentence } from '../delivered-adjustment-wording';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
-import { draftPayloadOf, inputOfDraft, isEmptyReviewDraft } from '../delivered-review-draft';
+import { inputOfDraft, isEmptyReviewDraft } from '../delivered-review-draft';
 import {
   initialRows,
-  isAltered,
   previewKeyOf,
   reviewBlocker,
   reviewInputOf,
+  type ExtraChange,
   type ExtraInput,
   type ReviewInputState,
   type ReviewRowInput,
@@ -82,8 +82,10 @@ import {
 import type { HandedOverNote } from '../handed-over-note';
 import { HandedOverNoteService } from '../handed-over-note.service';
 import { KeyedPreview } from '../keyed-preview';
+import { ReviewGestureSession } from '../review-gesture-session';
 import { DeliveredReviewExtras } from '../delivered-review-extras/delivered-review-extras';
 import { DeliveredReviewLine } from '../delivered-review-line/delivered-review-line';
+import { DeliveredReviewMovable } from '../delivered-review-movable/delivered-review-movable';
 import { DeliveredReviewPreview } from '../delivered-review-preview/delivered-review-preview';
 import {
   DeliveredReviewSearch,
@@ -94,9 +96,6 @@ type Possible = Extract<DeliveredReviewPreviewView, { kind: 'possible' }>;
 
 /** Le refus du serveur sur un bon qui porte un remplacement au prix d'origine. */
 export const ORIGINAL_PRICE_LOCKED = 'delivery_notes.original_price_locked';
-
-/** Les refus de l'aperçu qui visent un geste commercial : leur code le dit. */
-const GESTURE_REFUSAL = 'gesture';
 
 /** La durée du surlignage d'une ligne trouvée par la recherche (SPEC § 4). */
 const FLASH_MS = 1_800;
@@ -137,6 +136,11 @@ interface Done {
  * brouillon à lui, il reprend ceux des trois anciens gestes du livré. Un bon
  * qui porte un remplacement au prix d'origine n'accepte plus que des articles
  * en plus : le premier aperçu refusé pour cette raison grise le reste.
+ *
+ * Les gestes commerciaux du bon s'ouvrent avec lui (`…/delivered-review/state`)
+ * et se lisent sans droit particulier ; les poser, les changer, les retirer ou
+ * en ramener d'une commande à part demande `b2b_accounting_adjustments_gesture:write`.
+ * Tout cela vit dans {@link ReviewGestureSession}.
  */
 @Component({
   selector: 'app-delivered-review-dialog',
@@ -144,6 +148,7 @@ interface Done {
   imports: [
     DeliveredReviewExtras,
     DeliveredReviewLine,
+    DeliveredReviewMovable,
     DeliveredReviewPreview,
     DeliveredReviewSearch,
     FoldButtonComponent,
@@ -225,19 +230,25 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
 
   protected readonly articles = computed(() => this.note()?.articles ?? []);
 
-  private readonly state = computed<ReviewInputState>(() => ({
-    rows: this.rows(),
-    extras: this.extras(),
-    reasonCode: this.reason.code(),
-    reason: this.reason.text(),
-  }));
+  protected readonly gestures: ReviewGestureSession = new ReviewGestureSession({
+    canEdit: this.canGesture,
+    articles: this.articles,
+    rows: this.rows,
+    extras: this.extras,
+    reason: this.reason,
+    locked: this.locked,
+    view: () => this.preview.view(),
+    previewError: () => this.preview.error(),
+    shown: () => this.shown(),
+  });
+  private readonly state = this.gestures.state;
   private readonly input = computed(() =>
-    reviewInputOf(this.state(), this.articles(), this.locked() !== null),
+    reviewInputOf(this.state(), this.articles(), this.locked() !== null, this.gestures.context()),
   );
   private readonly previewKey = computed(() => previewKeyOf(this.input()));
   protected readonly preview = new KeyedPreview<DeliveredReviewPreviewView>(this.previewKey);
   protected readonly blocker = computed(() =>
-    reviewBlocker(this.state(), this.articles(), this.locked() !== null),
+    reviewBlocker(this.state(), this.articles(), this.locked() !== null, this.gestures.context()),
   );
 
   protected readonly possible = computed<Possible | null>(() => {
@@ -248,24 +259,18 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;
   });
-  /** Le même refus, redit dans le bloc du geste quand c'est un geste qu'il vise. */
-  protected readonly gestureRefused = computed(() => {
-    const view = this.preview.view();
-    return view?.kind === 'refused' && view.code.includes(GESTURE_REFUSAL) ? view.message : null;
-  });
   /**
    * Le dernier aperçu lu, gardé pendant que le suivant se calcule : les
    * montants restent à l'écran plutôt que de clignoter. Jamais envoyé : la
    * proposition lit `possible()`, l'aperçu de la saisie.
    */
   private readonly lastPossible = signal<Possible | null>(null);
-  protected readonly figures = computed<DeliveredReviewFiguresView | null>(() => {
-    if (this.previewKey() === null) {
-      return null;
-    }
-    return (this.possible() ?? this.lastPossible())?.figures ?? null;
-  });
-
+  private readonly shown = computed<Possible | null>(() =>
+    this.previewKey() === null ? null : (this.possible() ?? this.lastPossible()),
+  );
+  protected readonly figures = computed<DeliveredReviewFiguresView | null>(
+    () => this.shown()?.figures ?? null,
+  );
   /** Ce que l'aperçu dit de chaque ligne du bon, par référence. */
   protected readonly lineFigures = computed(
     () =>
@@ -277,12 +282,6 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     (this.figures()?.extras ?? []).map((extra) => extra.effectCents),
   );
 
-  /** « Geste commercial −X € HT » : la somme du serveur ; `null` sans geste. */
-  protected readonly gestureTotal = computed(() => {
-    const cents = this.figures()?.gestureCents;
-    return cents === undefined || cents === 0 ? null : effectLabel(cents);
-  });
-
   /** Avant, Après, Écart : trois totaux du serveur, HT. */
   protected readonly totals = computed(() => totalsOf(this.figures()));
   /** Les mêmes, figés au moment de l'envoi, pour l'écran de confirmation. */
@@ -290,12 +289,8 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
 
   /** Les lignes du tableau, filtrées par « Lignes modifiées seulement ». */
   protected readonly visibleLines = computed(() => {
-    const rows = this.rows();
-    const all = this.articles().flatMap((article, index) => {
-      const row = rows[index];
-      return row === undefined ? [] : [{ article, row, index }];
-    });
-    return this.onlyChanged() ? all.filter(({ article, row }) => isAltered(row, article)) : all;
+    const all = this.gestures.lines();
+    return this.onlyChanged() ? all.filter((line) => line.altered) : all;
   });
   protected readonly hiddenSentence = computed(() => {
     const hidden = this.articles().length - this.visibleLines().length;
@@ -306,7 +301,10 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
       sku: article.sku,
       productName: article.productName,
       ordered: article.ordered,
-      delivered: this.rows()[index]?.delivered ?? article.handedOver,
+      delivered:
+        this.gestures.broughtBack().get(article.sku)?.delivered ??
+        this.rows()[index]?.delivered ??
+        article.handedOver,
       replaced: this.rows()[index]?.replacement != null,
     })),
   );
@@ -316,7 +314,7 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     read: () => this.api.draft(this.data().orderId),
     save: (request) => this.api.saveDraft(this.data().orderId, request),
     abandon: () => this.api.abandonDraft(this.data().orderId),
-    payload: computed(() => draftPayloadOf(this.state(), this.articles(), this.takenOver())),
+    payload: computed(() => this.gestures.draftOf(this.takenOver())),
     isEmpty: isEmptyReviewDraft,
     apply: (draft) => this.applyDraft(draft),
     held: this.saving,
@@ -346,7 +344,8 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     () =>
       this.possible() !== null &&
       this.blocker() === null &&
-      !this.reason.tooLong() &&
+      !this.gestures.held() &&
+      (this.gestures.automaticReason() !== null || !this.reason.tooLong()) &&
       !this.saving() &&
       !this.draft.saving(),
   );
@@ -382,14 +381,16 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     }
   }
 
-  /** Lit le bon remis — les lignes —, puis le brouillon. */
+  /** Lit le bon remis — ses lignes, ses gestes —, puis le brouillon. */
   protected async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
     try {
-      const note = await this.notes.read(this.data().orderId);
+      const orderId = this.data().orderId;
+      const [note, state] = await Promise.all([this.notes.read(orderId), this.api.state(orderId)]);
       this.note.set(note);
-      this.rows.set(initialRows(note.articles));
+      this.gestures.context.set(state);
+      this.rows.set(initialRows(note.articles, state));
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Le bon remis de cette commande est illisible.'));
       this.loading.set(false);
@@ -426,7 +427,7 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
       read('supplement', () => this.adjustments.supplementDraft(orderId)),
     ]);
     const drafts: OldDrafts = { correction, substitution, supplement };
-    const taken = takeOverOldDrafts(drafts, this.articles(), this.nextKey);
+    const taken = takeOverOldDrafts(drafts, this.articles(), this.nextKey, this.gestures.context());
     if (taken === null) {
       return;
     }
@@ -437,25 +438,24 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   }
 
   private applyDraft(draft: DeliveredReviewDraftView | null): void {
-    const restored = inputOfDraft(draft?.payload ?? {}, this.articles(), this.nextKey);
+    const payload = draft?.payload ?? {};
+    const context = this.gestures.context();
+    const restored = inputOfDraft(payload, this.articles(), this.nextKey, context);
     this.nextKey += restored.state.extras.length;
-    this.setState(restored.state);
+    this.setState(restored.state, payload);
     this.takenOver.set(restored.takenOver);
-    this.dropped.set(restored.dropped.map(droppedChangeSentence));
+    this.dropped.set([...restored.dropped.map(droppedChangeSentence), ...restored.gestureWarnings]);
   }
 
-  private setState(state: ReviewInputState): void {
+  private setState(state: ReviewInputState, draft?: DeliveredReviewDraftPayload): void {
     this.rows.set(state.rows);
     this.extras.set(state.extras);
+    this.gestures.restore(state.movedGestureOrders, draft);
     this.reason.code.set(state.reasonCode);
     this.reason.text.set(state.reason);
   }
 
   // ── La saisie ─────────────────────────────────────────────────────────────
-  protected setRow(index: number, row: ReviewRowInput): void {
-    this.rows.update((rows) => rows.map((current, at) => (at === index ? row : current)));
-  }
-
   /** « + Ajouter un article » ou « + Ajouter en plus » : une ligne, puis on y descend. */
   protected addExtra(sku: string | null): void {
     const catalog = this.catalog();
@@ -474,9 +474,9 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     this.scrollTo('#drd-extras');
   }
 
-  protected setExtra(extra: ExtraInput): void {
+  protected changeExtra({ key, patch }: ExtraChange): void {
     this.extras.update((extras) =>
-      extras.map((current) => (current.key === extra.key ? extra : current)),
+      extras.map((extra) => (extra.key === key ? { ...extra, ...patch } : extra)),
     );
   }
 
@@ -533,10 +533,10 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     }
   }
 
-  /** Le verrou : le livré et les remplacements reviennent au bon, et se grisent. */
+  /** Le verrou : le livré, les remplacements et les gestes reviennent au bon, et se grisent. */
   private lock(message: string): void {
     this.locked.set(message);
-    this.rows.set(initialRows(this.articles()));
+    this.gestures.resetRows();
   }
 
   protected async submit(): Promise<void> {
@@ -572,7 +572,8 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
   private payload(): ProposeDeliveredReviewPayload | null {
     const input = this.input();
     const view = this.possible();
-    const reasonCode = this.reason.code();
+    const automatic = this.gestures.automaticReason();
+    const reasonCode = automatic?.code ?? this.reason.code();
     if (input === null || view === null || reasonCode === null) {
       return null;
     }
@@ -580,7 +581,7 @@ export class DeliveredReviewDialog implements FoldPanelContent<DeliveredGestureD
     return {
       ...input,
       reasonCode,
-      reason: this.reason.text().trim(),
+      reason: automatic?.text ?? this.reason.text().trim(),
       seen: view.seen,
       ...(draft === null ? {} : { draft }),
       takenOverDrafts: this.takenOver().map(({ id, revision }) => ({ id, revision })),

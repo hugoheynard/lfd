@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { OBSERVED_CANCELLATION_CAUSE_LABELS, type AdjustmentProposalView } from '@lfd/contracts';
+import {
+  OBSERVED_CANCELLATION_CAUSE_LABELS,
+  type AdjustmentProposalView,
+  type DeliveredReviewActView,
+} from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -220,6 +224,50 @@ describe('ProposalCard', () => {
     );
     expect(page.querySelector('[data-proposal-detail="Prix"]')).toBeNull();
     expect(page.querySelector('[data-proposal-before]')?.textContent).toBe(`Bon remis — ${E}`);
+  });
+
+  it('une revue dit les gestes avant et après, et la commande ramenée avec son total', () => {
+    const offered = {
+      sku: 'PAI-001',
+      quantity: 10,
+      mode: 'offered',
+      value: null,
+      reasonCode: 'other',
+      reasonNote: 'écrasés',
+      chainUnitMillicents: 95_200,
+      unitPriceMillicents: 0,
+    } as const;
+    const act: DeliveredReviewActView = {
+      gesture: 'delivered_review',
+      corrections: [],
+      replacements: [],
+      extras: [],
+      replacementPricing: null,
+      seen: {
+        correction: { billableBeforeCents: 4_250, billableAfterCents: 5_000 },
+        supplement: null,
+        extrasSupplement: null,
+        gestureSupplement: null,
+        noteGestures: { before: [], after: [offered] },
+        movedGestureOrders: [
+          { orderId: 'ord_788', orderNumber: 'ORD-788', totalHtCents: 2_380, totalCents: 2_511 },
+        ],
+        ceilingCents: 0,
+        replacementPricing: null,
+      },
+    };
+    const page = render(proposal({ act }));
+    const detail = (label: string) =>
+      page.querySelector(`[data-proposal-detail="${label}"]`)?.textContent?.trim();
+
+    expect(detail('Gestes commerciaux, avant')).toBe('Aucun');
+    expect(detail('Gestes commerciaux, après')).toBe('PAI-001 — 10 offerts (Autre : écrasés)');
+    expect(detail('Ramenées sur ce bon')).toBe(
+      `ORD-788 — ${euros(2_511)} TTC, annulée à la validation`,
+    );
+    expect(page.querySelector('[data-proposal-before]')?.textContent).toBe(
+      `Bon remis — ${E}, ORD-788 — ${euros(2_511)}`,
+    );
   });
 
   it('un motif vide ne s’écrit pas', () => {

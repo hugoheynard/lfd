@@ -1,0 +1,97 @@
+@if (departed(); as sentence) {
+  <p class="drgs-departed" data-review-departed>{{ sentence }}</p>
+}
+
+<ul class="drgs-list" [attr.aria-label]="'Gestes commerciaux, ' + article().productName">
+  @for (entry of entries(); track entry.gesture.key) {
+    <li class="drgs-item" [attr.data-review-gesture]="entry.gesture.key">
+      @if (entry.summary || entry.origin !== null) {
+        <div class="drgs-row">
+          <span class="drgs-what">
+            @if (entry.summary) {
+              <span class="drgs-label" data-review-gesture-label>{{ entry.label }}</span>
+              @if (entry.reason !== '') {
+                <span class="drgs-reason">{{ entry.reason }}</span>
+              }
+            }
+            @if (entry.origin; as origin) {
+              <fold-badge
+                [variant]="entry.fromElsewhere ? 'info' : 'neutral'"
+                [content]="origin"
+                data-review-gesture-origin
+              />
+            }
+            @if (entry.incomplete && openKey() !== entry.gesture.key) {
+              <fold-badge variant="warning" content="À compléter" />
+            }
+          </span>
+          @if (entry.amount; as amount) {
+            <span class="drgs-amount" data-review-gesture-amount>{{ amount }}</span>
+          }
+          @if (canEdit() && openKey() !== entry.gesture.key) {
+            <span class="drgs-actions">
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="neutral"
+                type="button"
+                [disabled]="disabled()"
+                [attr.aria-label]="'Modifier : ' + entry.label"
+                data-review-gesture-edit
+                (click)="open(entry.gesture.key)"
+              >
+                Modifier
+              </button>
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="neutral"
+                type="button"
+                [disabled]="disabled()"
+                [attr.aria-label]="'Retirer : ' + entry.label"
+                data-review-gesture-remove
+                (click)="remove(entry.gesture.key)"
+              >
+                Retirer
+              </button>
+            </span>
+          }
+        </div>
+      }
+      @if (openKey() === entry.gesture.key) {
+        <app-delivered-review-gesture
+          [article]="article()"
+          [gesture]="entry.gesture"
+          [figures]="entry.figures"
+          [disabled]="disabled()"
+          (gestureChange)="change(entry.gesture.key, $event)"
+          (remove)="remove(entry.gesture.key)"
+          (done)="close(entry.gesture.key)"
+        />
+      }
+    </li>
+  }
+</ul>
+
+@if (canEdit()) {
+  @if (full()) {
+    <p class="drgs-full" data-review-gesture-full>Cinq gestes au plus par article.</p>
+  } @else {
+    <div>
+      <button
+        foldButton
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        type="button"
+        [disabled]="disabled()"
+        data-review-gesture-add
+        (click)="add()"
+      >
+        + Ajouter un geste
+      </button>
+    </div>
+  }
+}

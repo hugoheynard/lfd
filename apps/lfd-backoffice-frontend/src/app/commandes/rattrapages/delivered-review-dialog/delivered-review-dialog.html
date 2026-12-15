@@ -95,14 +95,33 @@
         </fold-callout>
       }
 
+      @if (gestures.held()) {
+        <fold-callout appearance="inset" variant="warning" data-review-held-gestures>
+          Ce brouillon contient des gestes commerciaux : demandez à quelqu’un qui en a le droit de
+          le valider, ou abandonnez le brouillon.
+        </fold-callout>
+      }
+      @if (gestures.context().movableGestureOrders.length > 0) {
+        <app-delivered-review-movable
+          [orders]="gestures.context().movableGestureOrders"
+          [articles]="articles()"
+          [moved]="gestures.moved()"
+          [canEdit]="canGesture() && locked() === null"
+          [disabled]="saving()"
+          [refusal]="gestures.movedRefusal()"
+          (bringBack)="gestures.bringBack($event)"
+          (leave)="gestures.leaveOnOrder($event)"
+        />
+      }
+
       <section class="drd-section" aria-labelledby="drd-lines-title" data-review-lines>
         <div class="drd-section-head">
           <h2 id="drd-lines-title" class="drd-title">Ce qui est vraiment parti</h2>
           <p class="drd-help">
-            Corrigez la quantité partie. Un article remplacé par un autre : bouton
+            Corrigez la quantité partie. Un article remplacé par un autre&nbsp;: bouton
             <fold-icon name="repeat" size="xs" /> en bout de ligne.
             @if (canGesture()) {
-              Un geste commercial : bouton <fold-icon name="gift" size="xs" />.
+              Un geste commercial&nbsp;: bouton <fold-icon name="gift" size="xs" />.
             }
           </p>
         </div>
@@ -128,9 +147,12 @@
               [disabled]="locked() !== null || saving()"
               [highlighted]="flashed() === line.article.sku"
               [refusal]="refused()"
-              [gestureRefusal]="gestureRefused()"
+              [gestureRefusal]="line.gestureRefusal"
               [canGesture]="canGesture()"
-              (rowChange)="setRow(line.index, $event)"
+              [changed]="line.altered"
+              [departed]="line.departed"
+              [broughtBack]="line.broughtBack"
+              (rowChange)="gestures.changeRow(line.index, $event)"
             />
           }
           @if (hiddenSentence(); as sentence) {
@@ -152,7 +174,7 @@
           [catalog]="catalog()"
           [disabled]="saving()"
           [effects]="extraEffects()"
-          (extraChange)="setExtra($event)"
+          (extraChange)="changeExtra($event)"
           (remove)="removeExtra($event)"
         />
         <div>
@@ -171,33 +193,35 @@
         </div>
       </section>
 
-      <section class="drd-section" aria-labelledby="drd-reason" data-review-reason-section>
-        <div class="drd-section-head">
-          <h2 id="drd-reason" class="drd-title">Motif</h2>
-          <p class="drd-help">
-            Vaut pour toutes les lignes, sauf celles qui ont leur propre motif.
-          </p>
-        </div>
-        <div class="drd-reason">
-          <fold-listbox
-            class="drd-reason-code"
-            label="Raison"
-            placeholder="Choisir une raison"
-            [options]="reasonOptions"
-            [value]="reason.code()"
-            (selectionChange)="reason.code.set($event)"
-            data-review-reason-code
-          />
-          <fold-input
-            class="drd-reason-text"
-            label="Précision, facultative"
-            placeholder="Ex. fournée du matin ratée"
-            [hint]="reason.tooLong() || reason.asksText() ? reason.hint() : undefined"
-            [(value)]="reason.text"
-            data-review-reason
-          />
-        </div>
-      </section>
+      @if (gestures.automaticReason() === null) {
+        <section class="drd-section" aria-labelledby="drd-reason" data-review-reason-section>
+          <div class="drd-section-head">
+            <h2 id="drd-reason" class="drd-title">Motif</h2>
+            <p class="drd-help">
+              Vaut pour toutes les lignes, sauf celles qui ont leur propre motif.
+            </p>
+          </div>
+          <div class="drd-reason">
+            <fold-listbox
+              class="drd-reason-code"
+              label="Raison"
+              placeholder="Choisir une raison"
+              [options]="reasonOptions"
+              [value]="reason.code()"
+              (selectionChange)="reason.code.set($event)"
+              data-review-reason-code
+            />
+            <fold-input
+              class="drd-reason-text"
+              label="Précision, facultative"
+              placeholder="Ex. fournée du matin ratée"
+              [hint]="reason.tooLong() || reason.asksText() ? reason.hint() : undefined"
+              [(value)]="reason.text"
+              data-review-reason
+            />
+          </div>
+        </section>
+      }
     </div>
 
     <aside class="drd-side" aria-labelledby="drd-side-title" data-review-simulation>
@@ -216,6 +240,7 @@
               <span>Avant</span>
               <span class="drd-num">{{ totals.before }}</span>
             </div>
+            <ng-container *ngTemplateOutlet="movedBefore" />
             <div class="drd-figure">
               <span class="drd-strong">Après</span>
               @for (after of [totals.after]; track after) {
@@ -234,42 +259,16 @@
             </div>
           </div>
         }
-        @if (gestureTotal(); as gesture) {
-          <div class="drd-figure" data-review-gesture-total>
-            <span>Geste commercial</span>
-            <span class="drd-num drd-amount drd-amount--less">{{ gesture }} HT</span>
-          </div>
-        }
         @if (figures(); as figures) {
           <app-delivered-review-preview [figures]="figures" />
-        } @else if (blocker()?.kind === 'nothing') {
+        } @else if (blocker()?.kind === 'nothing' && !gestures.held()) {
           <p class="drd-help" data-review-no-change>Aucun changement pour l’instant.</p>
         }
-        @if (preview.error(); as message) {
-          <fold-callout variant="alert" data-review-preview-error>
-            {{ message }}
-            <button
-              actions
-              foldButton
-              size="sm"
-              emphasis="outline"
-              type="button"
-              (click)="readPreview()"
-            >
-              Réessayer
-            </button>
-          </fold-callout>
-        } @else if (refused(); as message) {
-          <fold-callout variant="alert" data-review-refused>{{ message }}</fold-callout>
-        }
+        <ng-container *ngTemplateOutlet="previewRefusal" />
       </div>
       <div class="drd-side-foot">
         <ng-container *ngTemplateOutlet="blockerHint" />
-        @if (error(); as message) {
-          <fold-callout appearance="inset" variant="alert" announce data-review-error>
-            {{ message }}
-          </fold-callout>
-        }
+        <ng-container *ngTemplateOutlet="sendError" />
         <button
           foldButton
           block
@@ -296,6 +295,7 @@
             <span>Avant</span>
             <span class="drd-num">{{ totals.before }}</span>
           </div>
+          <ng-container *ngTemplateOutlet="movedBefore" />
         }
         @if (figures(); as figures) {
           <app-delivered-review-preview [figures]="figures" />
@@ -336,24 +336,69 @@
         {{ barSubmitLabel() }}
       </button>
     </div>
-    <ng-container *ngTemplateOutlet="blockerHint" />
+    <div class="drd-bar-messages">
+      <ng-container *ngTemplateOutlet="blockerHint" />
+      <ng-container *ngTemplateOutlet="previewRefusal" />
+      <ng-container *ngTemplateOutlet="sendError" />
+    </div>
   </div>
 }
 
+<ng-template #movedBefore>
+  @for (order of gestures.movedSeen(); track order.orderId) {
+    <div class="drd-figure drd-secondary" data-review-moved-before>
+      <span>dont {{ order.orderNumber }}, ramenée ici</span>
+      <span class="drd-num">{{ order.total }}</span>
+    </div>
+  }
+</ng-template>
+
+<ng-template #previewRefusal>
+  @if (preview.error(); as message) {
+    <fold-callout variant="alert" data-review-preview-error>
+      {{ message }}
+      <button actions foldButton size="sm" emphasis="outline" type="button" (click)="readPreview()">
+        Réessayer
+      </button>
+    </fold-callout>
+  } @else if (refused(); as message) {
+    <fold-callout variant="alert" data-review-refused>{{ message }}</fold-callout>
+  }
+</ng-template>
+
+<ng-template #sendError>
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-review-error>
+      {{ message }}
+    </fold-callout>
+  }
+</ng-template>
+
 <ng-template #blockerHint>
-  @switch (blocker()?.kind) {
-    @case ('reason') {
-      <p class="drd-blocker" data-review-blocker>
-        Choisissez un <fold-link (clicked)="goToReason()">motif</fold-link> pour valider.
-      </p>
-    }
-    @case ('reason_text') {
-      <p class="drd-blocker" data-review-blocker>
-        Précisez le <fold-link (clicked)="goToReason()">motif</fold-link> « Autre » pour valider.
-      </p>
-    }
-    @case ('incomplete') {
-      <p class="drd-blocker" data-review-blocker>Complétez les lignes pour valider.</p>
+  @if (gestures.held()) {
+    <p class="drd-blocker" data-review-blocker>
+      Ce brouillon contient des gestes commerciaux : vous ne pouvez pas le valider.
+    </p>
+  } @else {
+    @switch (blocker()?.kind) {
+      @case ('reason') {
+        <p class="drd-blocker" data-review-blocker>
+          Choisissez un <fold-link (clicked)="goToReason()">motif</fold-link> pour valider.
+        </p>
+      }
+      @case ('reason_text') {
+        <p class="drd-blocker" data-review-blocker>
+          Précisez le <fold-link (clicked)="goToReason()">motif</fold-link> « Autre » pour valider.
+        </p>
+      }
+      @case ('gesture') {
+        <p class="drd-blocker" data-review-blocker>
+          Complétez le geste commercial : son nombre, sa valeur et son motif.
+        </p>
+      }
+      @case ('incomplete') {
+        <p class="drd-blocker" data-review-blocker>Complétez les lignes pour valider.</p>
+      }
     }
   }
 </ng-template>

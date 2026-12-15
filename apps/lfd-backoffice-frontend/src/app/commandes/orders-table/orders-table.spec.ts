@@ -136,6 +136,17 @@ describe('OrdersTable', () => {
     expect(badges[0]?.textContent).toContain('Geste commercial sur ORD-548');
   });
 
+  it('un complément ramené dit « Repris sur », à la place de son geste', () => {
+    const el = render(
+      [row({ gestureOnOrderNumber: 'ORD-548', movedToOrderNumber: 'ORD-548' }), row({ id: 'o_2' })],
+      true,
+    ).nativeElement as HTMLElement;
+    const badges = [...el.querySelectorAll('td [data-gesture-moved]')];
+    expect(badges).toHaveLength(1);
+    expect(badges[0]?.textContent).toContain('Repris sur ORD-548');
+    expect(el.querySelector('td [data-gesture-supplement]')).toBeNull();
+  });
+
   it('sans lecture du pointage, la colonne se tait', () => {
     expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Pointée');
   });

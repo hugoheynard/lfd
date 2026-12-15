@@ -1,0 +1,48 @@
+@for (entry of entries(); track entry.order.orderId) {
+  <fold-callout
+    appearance="inset"
+    [variant]="entry.refusal === null ? 'info' : 'warning'"
+    [attr.data-review-movable]="entry.order.orderId"
+  >
+    <span class="drm-text">
+      <strong>{{ entry.sentence }}</strong>
+      @if (entry.refusal; as message) {
+        <span data-review-movable-refusal>{{ message }}</span>
+      } @else if (entry.moved) {
+        <span>
+          Ramené sur ce bon : {{ entry.order.orderNumber }} sera annulée, et le geste s’écrira ici.
+        </span>
+      } @else {
+        <span>Facturé à part, {{ entry.total }}.</span>
+      }
+    </span>
+    @if (canEdit() && entry.moved) {
+      <button
+        actions
+        foldButton
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        type="button"
+        [disabled]="disabled()"
+        data-review-leave
+        (click)="leave.emit(entry.order.orderId)"
+      >
+        Laisser sur {{ entry.order.orderNumber }}
+      </button>
+    } @else if (canEdit() && entry.order.refusal === null) {
+      <button
+        actions
+        foldButton
+        size="sm"
+        emphasis="outline"
+        type="button"
+        [disabled]="disabled()"
+        data-review-bring-back
+        (click)="bringBack.emit(entry.order)"
+      >
+        Ramener sur ce bon
+      </button>
+    }
+  </fold-callout>
+}

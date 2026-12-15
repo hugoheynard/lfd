@@ -25,6 +25,7 @@ const ROW: ReviewRowInput = {
     replacementQuantity: 25,
     pricing: 'replacement',
   },
+  gestures: [],
 };
 
 const FIGURES: DeliveredReviewNoteLineFiguresView = {
@@ -85,7 +86,7 @@ function render(
   fixture.componentRef.setInput('catalog', []);
   fixture.detectChanges();
   const emitted: ReviewRowInput[] = [];
-  fixture.componentInstance.rowChange.subscribe((value) => emitted.push(value));
+  fixture.componentInstance.rowChange.subscribe((change) => emitted.push(change(row)));
   const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/gu, ' ') ?? '';
   return { fixture, page: fixture.nativeElement as HTMLElement, emitted, text };
 }
@@ -161,7 +162,7 @@ describe('DeliveredReviewReplacement', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     const emitted: ReviewRowInput[] = [];
-    fixture.componentInstance.rowChange.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.rowChange.subscribe((change) => emitted.push(change(typed)));
     const stepper = fixture.debugElement.query(By.css('[data-review-replaced-quantity]'))
       .componentInstance as FoldNumberInputComponent;
     expect(stepper.value()).toBe(9);

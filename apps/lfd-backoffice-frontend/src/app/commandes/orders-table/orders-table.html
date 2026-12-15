@@ -33,7 +33,10 @@
       @if (origin(row); as pill) {
         <fold-badge variant="accent" [content]="pill" />
       }
-      @if (row.gestureOnOrderNumber; as gestured) {
+      @if (row.movedToOrderNumber; as kept) {
+        <!-- Ramenée sur le bon de cette commande, et annulée en doublon d'elle. -->
+        <fold-badge variant="neutral" [content]="'Repris sur ' + kept" data-gesture-moved />
+      } @else if (row.gestureOnOrderNumber; as gestured) {
         <!-- Ses articles sont ceux d'une autre commande, refacturés à prix réduit. -->
         <fold-badge
           variant="info"
@@ -200,7 +203,10 @@
           @if (paidByCard(row)) {
             <fold-badge variant="neutral" content="Par carte" />
           }
-          @if (row.gestureOnOrderNumber; as gestured) {
+          @if (row.movedToOrderNumber; as kept) {
+            <!-- Ramenée sur le bon de cette commande, et annulée en doublon d'elle. -->
+            <fold-badge variant="neutral" [content]="'Repris sur ' + kept" data-gesture-moved />
+          } @else if (row.gestureOnOrderNumber; as gestured) {
             <fold-badge
               variant="info"
               [content]="'Geste commercial sur ' + gestured"

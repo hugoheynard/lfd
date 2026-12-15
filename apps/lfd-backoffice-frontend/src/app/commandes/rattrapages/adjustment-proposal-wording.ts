@@ -138,9 +138,18 @@ export const SUBSTITUTION_TITLE = 'Article remplacé';
 
 export const DELIVERED_REVIEW_TITLE = 'Revue du bon remis';
 
-/** « Bon remis — 41,90 € » ; une revue qui n'ajoute que des articles en plus ne change pas le bon. */
+/**
+ * « Bon remis — 41,90 € » ; une revue qui n'ajoute que des articles en plus ne
+ * change pas le bon. Les commandes ramenées s'y ajoutent, chacune avec ce
+ * qu'elle facturait : « Après » les remplace aussi.
+ */
 export function deliveredReviewSeenBefore(seen: DeliveredReviewSeenView): string {
-  return seen.correction === null ? 'Bon remis inchangé' : deliveredSeenBefore(seen.correction);
+  const note =
+    seen.correction === null ? 'Bon remis inchangé' : deliveredSeenBefore(seen.correction);
+  const moved = (seen.movedGestureOrders ?? []).map(
+    (order) => `${order.orderNumber} — ${euros(order.totalCents)}`,
+  );
+  return [note, ...moved].join(', ');
 }
 
 /** « Après la revue — 41,90 € » : le bon corrigé et chaque complément. */

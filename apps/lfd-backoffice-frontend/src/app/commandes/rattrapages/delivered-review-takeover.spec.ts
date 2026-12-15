@@ -47,7 +47,7 @@ describe('takeOverOldDrafts', () => {
       1,
     );
     expect(taken?.state.rows).toEqual([
-      { sku: 'CRO-1', delivered: 36, reason: null, replacement: null },
+      { sku: 'CRO-1', delivered: 36, reason: null, replacement: null, gestures: [] },
       {
         sku: 'NOI-1',
         // Le parti reste celui du bon : le front ne déduit pas les manquants.
@@ -62,6 +62,7 @@ describe('takeOverOldDrafts', () => {
           replacementQuantity: 6,
           pricing: 'as_ordered',
         },
+        gestures: [],
       },
     ]);
     expect(taken?.state.extras).toEqual([

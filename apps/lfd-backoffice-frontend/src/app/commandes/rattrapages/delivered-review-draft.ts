@@ -1,5 +1,4 @@
 import type {
-  DeliveredReviewDraftGesturePayload,
   DeliveredReviewDraftPayload,
   DeliveredReviewDraftReasonPayload,
   DeliveredReviewTakenOverPayload,
@@ -7,10 +6,17 @@ import type {
 
 import type { HandedOverArticle } from './handed-over-note';
 import {
+  draftGestureOf,
+  gesturesTouched,
+  NO_GESTURE_CONTEXT,
+  restoredGesturesOf,
+  servedGesturesOf,
+  type ReviewGestureContext,
+} from './delivered-review-gestures';
+import {
   DEFAULT_PRICING,
   globalPricingOf,
   type ExtraInput,
-  type GestureInput,
   type OwnReasonInput,
   type ReviewInputState,
   type ReviewRowInput,
@@ -19,7 +25,9 @@ import {
 /**
  * **Le brouillon de « Revoir le bon remis »** (`plan-revoir-le-bon-remis.md`,
  * § 2.9) : la saisie du panneau traduite vers le brouillon serveur, et
- * retour. Le brouillon ne garde que les écarts au bon remis.
+ * retour. Le brouillon ne garde que les écarts au bon remis. Les gestes
+ * commerciaux y sont absents (pas touchés) ou en entier, `[]` compris : tous
+ * retirés.
  */
 
 function draftReasonOf(
@@ -40,33 +48,6 @@ function ownReasonOfDraft(
   return reason === undefined ? null : { code: reason.code ?? null, text: reason.text ?? '' };
 }
 
-function draftGestureOf(sku: string, gesture: GestureInput): DeliveredReviewDraftGesturePayload {
-  return {
-    sku,
-    ...(gesture.quantity === null || gesture.quantity < 1 ? {} : { quantity: gesture.quantity }),
-    mode: gesture.mode,
-    ...(gesture.value === null || gesture.mode === 'offered' ? {} : { value: gesture.value }),
-    ...(gesture.reasonCode === null ? {} : { reasonCode: gesture.reasonCode }),
-    ...(gesture.reasonNote === '' ? {} : { reasonNote: gesture.reasonNote }),
-  };
-}
-
-function gestureOfDraft(
-  draft: DeliveredReviewDraftGesturePayload | undefined,
-): GestureInput | null {
-  if (draft === undefined) {
-    return null;
-  }
-  const mode = draft.mode ?? 'offered';
-  return {
-    quantity: draft.quantity ?? null,
-    mode,
-    value: mode === 'offered' ? null : (draft.value ?? null),
-    reasonCode: draft.reasonCode ?? null,
-    reasonNote: draft.reasonNote ?? '',
-  };
-}
-
 /**
  * Ce que le brouillon range : les seuls écarts au bon remis, chaque champ
  * pouvant manquer, et les anciens brouillons dont la saisie est partie.
@@ -75,14 +56,11 @@ export function draftPayloadOf(
   state: ReviewInputState,
   articles: readonly HandedOverArticle[],
   takenOver: readonly DeliveredReviewTakenOverPayload[] = [],
+  context: ReviewGestureContext = NO_GESTURE_CONTEXT,
 ): DeliveredReviewDraftPayload {
   const corrections: NonNullable<DeliveredReviewDraftPayload['corrections']>[number][] = [];
   const replacements: NonNullable<DeliveredReviewDraftPayload['replacements']>[number][] = [];
-  const gestures: DeliveredReviewDraftGesturePayload[] = [];
   for (const row of state.rows) {
-    if (row.gesture !== undefined) {
-      gestures.push(draftGestureOf(row.sku, row.gesture));
-    }
     const article = articles.find((candidate) => candidate.sku === row.sku);
     const corrected = row.delivered;
     const reason = draftReasonOf(row.reason);
@@ -113,6 +91,7 @@ export function draftPayloadOf(
       });
     }
   }
+  const moved = state.movedGestureOrders;
   const pricing = globalPricingOf(state.rows);
   const extras = state.extras.map((extra) => {
     const own = draftReasonOf(extra.reason);
@@ -127,7 +106,14 @@ export function draftPayloadOf(
     ...(corrections.length === 0 ? {} : { corrections }),
     ...(replacements.length === 0 ? {} : { replacements }),
     ...(extras.length === 0 ? {} : { extras }),
-    ...(gestures.length === 0 ? {} : { gestures }),
+    ...(gesturesTouched(state.rows, context, moved)
+      ? {
+          noteGestures: state.rows.flatMap((row) =>
+            row.gestures.map((gesture) => draftGestureOf(row.sku, gesture)),
+          ),
+        }
+      : {}),
+    ...(moved.length === 0 ? {} : { movedGestureOrders: [...moved] }),
     ...(pricing === null ? {} : { replacementPricing: pricing }),
     ...(state.reasonCode === null ? {} : { reasonCode: state.reasonCode }),
     ...(state.reason === '' ? {} : { reason: state.reason }),
@@ -144,32 +130,49 @@ export function isEmptyReviewDraft(payload: DeliveredReviewDraftPayload): boolea
 export interface RestoredReview {
   readonly state: ReviewInputState;
   readonly dropped: readonly string[];
+  /** Ce que le brouillon disait des gestes et qui ne se rejoue plus, en phrases. */
+  readonly gestureWarnings: readonly string[];
   readonly takenOver: readonly DeliveredReviewTakenOverPayload[];
 }
+
+/** Une commande de geste du brouillon qui n'est plus à ramener : déjà reprise, ou annulée. */
+export const MOVED_ORDER_GONE =
+  'Une commande de geste commercial de ce brouillon n’est plus à ramener : vérifiez les gestes des lignes.';
+
+/** Un brouillon dont les gestes ont été saisis sous leur ancienne forme, qui ne s'envoie plus. */
+export const OLD_DRAFT_GESTURES =
+  'Les gestes commerciaux de ce brouillon ont été saisis avant un changement : refaites-les sur leur ligne.';
 
 /** Rejoue un brouillon sur le bon d'aujourd'hui ; un article disparu est écarté et nommé. */
 export function inputOfDraft(
   payload: DeliveredReviewDraftPayload,
   articles: readonly HandedOverArticle[],
   firstKey: number,
+  context: ReviewGestureContext = NO_GESTURE_CONTEXT,
 ): RestoredReview {
   const known = new Set(articles.map((article) => article.sku));
   const dropped = new Set<string>();
   for (const sku of [
     ...(payload.corrections ?? []).map((line) => line.sku),
     ...(payload.replacements ?? []).map((line) => line.replacedSku),
-    ...(payload.gestures ?? []).map((line) => line.sku),
+    ...(payload.noteGestures ?? []).map((line) => line.sku),
   ]) {
     if (sku !== undefined && !known.has(sku)) {
       dropped.add(sku);
     }
   }
+  const asked = payload.movedGestureOrders ?? [];
+  const moved = asked.filter((orderId) =>
+    context.movableGestureOrders.some((order) => order.orderId === orderId),
+  );
   const rows = articles.map((article): ReviewRowInput => {
     const correction = payload.corrections?.find((line) => line.sku === article.sku);
     const replacement = payload.replacements?.find((line) => line.replacedSku === article.sku);
-    const gesture = gestureOfDraft(payload.gestures?.find((line) => line.sku === article.sku));
     return {
-      ...(gesture === null ? {} : { gesture }),
+      gestures:
+        payload.noteGestures === undefined
+          ? servedGesturesOf(article.sku, context, moved)
+          : restoredGesturesOf(article.sku, payload.noteGestures, context, moved),
       sku: article.sku,
       delivered: correction?.delivered ?? article.handedOver,
       // Un seul motif propre par ligne : celui du livré, sinon celui du remplacement.
@@ -198,10 +201,15 @@ export function inputOfDraft(
     state: {
       rows,
       extras,
+      movedGestureOrders: moved,
       reasonCode: payload.reasonCode ?? null,
       reason: payload.reason ?? '',
     },
     dropped: [...dropped],
+    gestureWarnings: [
+      ...(moved.length === asked.length ? [] : [MOVED_ORDER_GONE]),
+      ...(payload.gestures === undefined ? [] : [OLD_DRAFT_GESTURES]),
+    ],
     takenOver: payload.takenOver ?? [],
   };
 }

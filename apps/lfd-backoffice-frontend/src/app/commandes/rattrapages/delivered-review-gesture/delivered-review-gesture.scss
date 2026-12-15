@@ -1,60 +1,38 @@
-// Le bloc déplié, comme celui du remplacement : filet fin, fond enfoncé.
+// La saisie ouverte d'un geste, comme le bloc du remplacement : filet fin, fond enfoncé.
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-lg);
+  gap: var(--fold-space-md);
   padding: var(--fold-space-lg);
   border: 1px solid var(--fold-color-border-field);
   border-radius: var(--fold-radius-md);
   background: var(--fold-color-surface-sunken);
 }
 
-.drg-head {
+.drg-quantity {
+  max-width: 280px;
+}
+
+.drg-how {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--fold-space-md);
-}
-
-.drg-title,
-.drg-question {
-  font-weight: var(--fold-weight-semibold);
+  flex-direction: column;
+  gap: var(--fold-space-xs);
 }
 
 .drg-question {
-  margin: 0;
+  font-size: var(--fold-text-sm);
 }
 
-.drg-amount,
-.drg-price {
-  font-variant-numeric: tabular-nums;
-}
-
-.drg-amount {
-  color: var(--fold-color-warning-text);
-  font-weight: var(--fold-weight-semibold);
-  white-space: nowrap;
-}
-
-.drg-price {
-  margin: 0;
-  color: var(--fold-color-text-secondary);
-}
-
-.drg-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px;
-  gap: var(--fold-space-lg);
-  align-items: center;
-}
-
-.drg-label {
-  color: var(--fold-color-text-secondary);
-}
-
-.drg-reason {
+.drg-fields,
+.drg-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--fold-space-md);
+}
+
+.drg-price {
+  margin: 0;
+  color: var(--fold-color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }

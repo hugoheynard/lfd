@@ -81,10 +81,20 @@
   color: var(--fold-color-success-text);
 }
 
+// Deux colonnes fixes : une icône qui disparaît ne déplace pas sa voisine.
 .drl-action {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--fold-space-xs);
+  justify-items: center;
+}
+
+.drl-gift {
+  grid-column: 1;
+}
+
+.drl-replace {
+  grid-column: 2;
 }
 
 .drl-replacement {

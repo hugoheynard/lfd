@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import type {
   CatalogItemView,
   DeliveredReviewPreviewView,
+  DeliveredReviewStateView,
   PreviewDeliveredReviewPayload,
   ProposeDeliveredReviewPayload,
 } from '@lfd/contracts';
@@ -13,6 +14,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 import {
   FoldCheckboxComponent,
+  FoldChoiceGroupComponent,
   FoldListboxComponent,
   FoldNumberInputComponent,
   FoldPanelHostComponent,
@@ -29,6 +31,7 @@ import { ADJUSTMENT_PAUSES } from '../adjustment-pauses';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
 import type { HandedOverNote } from '../handed-over-note';
 import { HandedOverNoteService } from '../handed-over-note.service';
+import { DeliveredReviewExtras } from '../delivered-review-extras/delivered-review-extras';
 import { DeliveredReviewSearch } from '../delivered-review-search/delivered-review-search';
 import { DeliveredReviewDialog, ORIGINAL_PRICE_LOCKED } from './delivered-review-dialog';
 
@@ -213,7 +216,18 @@ const WITH_REPLACEMENT: DeliveredReviewPreviewView = {
   },
 };
 
+/** L'état du bon à l'ouverture : aucun geste, rien à ramener. */
+const STATE: DeliveredReviewStateView = {
+  orderId: 'ord_1',
+  orderNumber: 'CMD-2026-0042',
+  noteNumber: 'BL-1',
+  lines: [],
+  noteGestures: [],
+  movableGestureOrders: [],
+};
+
 interface Setup {
+  readonly state?: Partial<DeliveredReviewStateView>;
   readonly fourEyes?: boolean;
   readonly preview?: () => Promise<DeliveredReviewPreviewView>;
   readonly draft?: DeliveredReviewDraftView | null;
@@ -259,6 +273,7 @@ function providers(setup: Setup, record: Recorded): unknown[] {
     {
       provide: DeliveredReviewService,
       useValue: {
+        state: () => Promise.resolve({ ...STATE, ...setup.state }),
         preview: (_orderId: string, input: PreviewDeliveredReviewPayload) => {
           record.previews.push(input);
           return setup.preview === undefined ? Promise.resolve(POSSIBLE) : setup.preview();
@@ -611,49 +626,319 @@ describe('DeliveredReviewDialog', () => {
 
   describe('le geste commercial', () => {
     const GESTURE_RIGHT = 'b2b_accounting_adjustments_gesture:write';
-    const withGesture = (view: DeliveredReviewPreviewView): DeliveredReviewPreviewView => {
-      if (view.kind !== 'possible' || view.figures === undefined) {
-        throw new Error('un aperçu possible attendu');
-      }
-      return { ...view, figures: { ...view.figures, gestureCents: -285 } };
+    const OFFERED = {
+      sku: 'CRO-1',
+      quantity: 10,
+      mode: 'offered',
+      value: null,
+      reasonCode: 'damaged_goods',
+      reasonNote: '',
+      chainUnitMillicents: 170_616,
+      unitPriceMillicents: 0,
+    } as const;
+    const SENT = {
+      sku: 'CRO-1',
+      quantity: 10,
+      mode: 'offered',
+      value: null,
+      reasonCode: 'damaged_goods',
+      reasonNote: '',
     };
+    const MOVABLE = {
+      orderId: 'ord_788',
+      orderNumber: 'ORD-788',
+      totalHtCents: 1_234,
+      totalCents: 1_302,
+      gestures: [OFFERED],
+      refusal: null,
+    };
+    const PREVIEW: DeliveredReviewPreviewView = {
+      ...POSSIBLE,
+      seen: {
+        ...POSSIBLE.seen,
+        movedGestureOrders: [
+          { orderId: 'ord_788', orderNumber: 'ORD-788', totalHtCents: 1_234, totalCents: 1_302 },
+        ],
+      },
+      figures: {
+        ...POSSIBLE.figures!,
+        gestureCents: -285,
+        lines: [
+          {
+            ...POSSIBLE.figures!.lines[0]!,
+            sku: 'CRO-1',
+            productName: 'Croissant',
+            deliveredQuantity: 37,
+            orderPriceQuantity: 26,
+            noteGestures: [{ ...OFFERED, amountCents: 0 }],
+          },
+        ],
+      },
+    };
+    const click = (page: HTMLElement, selector: string): void =>
+      page.querySelector<HTMLButtonElement>(selector)?.click();
 
-    it('sans le droit du geste, l’action ne se montre pas', async () => {
-      const { page } = await render();
-      expect(page.querySelector('[data-review-gesture-open]')).toBeNull();
-    });
-
-    it('avec le droit, l’action déplie le bloc, et la synthèse dit le geste du serveur', async () => {
+    it('avec le droit, l’icône ouvre un geste, et la synthèse dit la somme du serveur', async () => {
       const { page, fixture, flush, previews } = await render({
         granted: [GESTURE_RIGHT],
-        preview: () => Promise.resolve(withGesture(WITH_REPLACEMENT)),
+        preview: () => Promise.resolve(PREVIEW),
       });
-      page
-        .querySelector<HTMLButtonElement>(
-          '[data-review-line="CRO-1"] [data-review-gesture-open] button',
-        )
-        ?.click();
-      fixture.detectChanges();
-      expect(page.querySelector('[data-review-gesture="CRO-1"]')).not.toBeNull();
-      // Sans motif, le geste ne part pas encore à l'aperçu.
+      click(page, '[data-review-line="CRO-1"] [data-review-gesture-open] button');
+      await flush();
+      expect(page.querySelector('[data-review-gestures="CRO-1"]')).not.toBeNull();
+      // Sans motif, le geste ne part pas encore à l'aperçu, et le pied dit pourquoi.
       expect(previews).toHaveLength(0);
+      expect(text(page, '[data-review-blocker]')).toContain('Complétez le geste commercial');
       instance<FoldListboxComponent<string>>(
         fixture,
         '[data-review-gesture-reason]',
       ).selectionChange.emit('damaged_goods');
       await flush();
-      expect(previews.at(-1)?.gestures).toEqual([
-        {
-          sku: 'CRO-1',
-          quantity: 1,
-          mode: 'offered',
-          value: null,
-          reasonCode: 'damaged_goods',
-          reasonNote: '',
+      expect(previews.at(-1)?.noteGestures).toEqual([{ ...SENT, quantity: 1 }]);
+      expect(previews.at(-1)).not.toHaveProperty('gestures');
+      expect(text(page, '[data-review-gesture-total]')).toContain('Gestes commerciaux');
+      expect(text(page, '[data-review-gesture-total]')).toMatch(/−2,85\s€ HT/u);
+      expect(text(page, '[data-review-departed]')).toBe(
+        '37 partis : 26 au prix normal, 10 offerts',
+      );
+    });
+
+    it('les gestes en place s’ouvrent avec le bon ; retirer le dernier envoie un tableau vide', async () => {
+      const { page, flush, previews, saves } = await render({
+        granted: [GESTURE_RIGHT],
+        state: { noteGestures: [OFFERED] },
+      });
+      expect(text(page, '[data-review-gesture-origin]')).toContain('déjà sur le bon');
+      expect(text(page, '[data-review-departed]')).toBe('40 partis, dont 10 offerts');
+      // Ouvrir n'écrit rien et ne demande aucun aperçu.
+      expect(previews).toHaveLength(0);
+      expect(saves).toHaveLength(0);
+      click(page, '[data-review-gesture-remove]');
+      await flush();
+      expect(previews.at(-1)).toHaveProperty('noteGestures', []);
+      expect(saves.at(-1)?.payload).toEqual({ noteGestures: [] });
+    });
+
+    it('sans le droit : les gestes se lisent, sans bouton, et l’envoi les tait', async () => {
+      const { page, fixture, flush, previews } = await render({
+        state: { noteGestures: [OFFERED], movableGestureOrders: [MOVABLE] },
+      });
+      expect(text(page, '[data-review-gesture-label]')).toBe('10 offerts');
+      for (const action of ['open', 'add', 'edit', 'remove']) {
+        expect(page.querySelector(`[data-review-gesture-${action}]`)).toBeNull();
+      }
+      expect(page.querySelector('[data-review-movable="ord_788"]')).not.toBeNull();
+      expect(page.querySelector('[data-review-bring-back]')).toBeNull();
+      await setDelivered(fixture, 1, 26);
+      await flush();
+      expect(previews.at(-1)?.corrections).toHaveLength(1);
+      expect(previews.at(-1)).not.toHaveProperty('noteGestures');
+    });
+
+    it('sans le droit, les gestes d’un collègue au brouillon retiennent la validation et restent rangés', async () => {
+      const { page, fixture, flush, previews, saves } = await render({
+        state: { noteGestures: [OFFERED] },
+        draft: {
+          ...DRAFT,
+          payload: {
+            noteGestures: [],
+            movedGestureOrders: ['ord_parti'],
+            reasonCode: 'other',
+            reason: 'x',
+          },
         },
-      ]);
-      expect(text(page, '[data-review-gesture-total]')).toContain('Geste commercial');
-      expect(text(page, '[data-review-gesture-total]')).toContain('−2,85 € HT');
+      });
+      expect(text(page, '[data-review-held-gestures]')).toContain(
+        'demandez à quelqu’un qui en a le droit de le valider, ou abandonnez le brouillon',
+      );
+      expect(text(page, '[data-review-gesture-label]')).toBe('10 offerts');
+      await setDelivered(fixture, 1, 26);
+      await flush();
+      expect(previews.at(-1)).not.toHaveProperty('noteGestures');
+      // Recopié tel quel, même une commande que le bon n'offre plus de ramener.
+      expect(saves.at(-1)?.payload).toMatchObject({
+        corrections: [{ sku: 'PAC-1', delivered: 26 }],
+        noteGestures: [],
+        movedGestureOrders: ['ord_parti'],
+      });
+      expect(page.querySelector<HTMLButtonElement>('[data-review-submit]')?.disabled).toBe(true);
+      expect(text(page, '[data-review-blocker]')).toContain('vous ne pouvez pas le valider');
+    });
+
+    it('sans le droit, le verrou du prix d’origine ne libère pas la validation', async () => {
+      const { page, fixture, flush, saves } = await render({
+        state: { noteGestures: [OFFERED] },
+        draft: { ...DRAFT, payload: { noteGestures: [] } },
+        preview: () =>
+          Promise.resolve({ kind: 'refused', code: ORIGINAL_PRICE_LOCKED, message: 'Base figée.' }),
+      });
+      await setDelivered(fixture, 1, 26);
+      await flush();
+      expect(page.querySelector('[data-review-locked]')).not.toBeNull();
+      expect(page.querySelector('[data-review-held-gestures]')).not.toBeNull();
+      expect(saves.at(-1)?.payload).toEqual({ noteGestures: [] });
+    });
+
+    it('que des gestes : pas de motif commun, et l’envoi dit « Geste commercial »', async () => {
+      const { page, flush, proposed, saves } = await render({
+        granted: [GESTURE_RIGHT],
+        state: { noteGestures: [OFFERED] },
+      });
+      expect(page.querySelector('[data-review-reason-section]')).not.toBeNull();
+      click(page, '[data-review-gesture-remove]');
+      await flush();
+      expect(page.querySelector('[data-review-reason-section]')).toBeNull();
+      expect(page.querySelector('[data-review-blocker]')).toBeNull();
+      click(page, '[data-review-submit]');
+      await flush();
+      expect(proposed[0]?.payload).toMatchObject({
+        noteGestures: [],
+        reasonCode: 'other',
+        reason: 'Geste commercial',
+      });
+      // Le motif automatique n'est pas une saisie : le brouillon ne le connaît pas.
+      expect(saves.map((save) => save.payload)).toEqual([{ noteGestures: [] }]);
+    });
+
+    it('une reprise seule nomme sa commande ; un livré changé rend le motif, vide et obligatoire', async () => {
+      const { page, fixture, flush, proposed } = await render({
+        granted: [GESTURE_RIGHT],
+        state: { movableGestureOrders: [MOVABLE] },
+        preview: () => Promise.resolve(PREVIEW),
+      });
+      click(page, '[data-review-bring-back]');
+      await flush();
+      expect(page.querySelector('[data-review-reason-section]')).toBeNull();
+      await setDelivered(fixture, 1, 26);
+      await flush();
+      expect(
+        instance<FoldListboxComponent<string>>(fixture, '[data-review-reason-code]').value(),
+      ).toBeNull();
+      expect(page.querySelector<HTMLInputElement>('[data-review-reason] input')?.value).toBe('');
+      expect(text(page, '[data-review-blocker]')).toContain('Choisissez un motif');
+      expect(page.querySelector<HTMLButtonElement>('[data-review-submit]')?.disabled).toBe(true);
+      await setDelivered(fixture, 1, 30);
+      await flush();
+      click(page, '[data-review-submit]');
+      await flush();
+      expect(proposed[0]?.payload).toMatchObject({
+        movedGestureOrders: ['ord_788'],
+        reasonCode: 'other',
+        reason: 'Geste commercial ramené de ORD-788',
+      });
+    });
+
+    it('ramener : le livré rendu et les deux commandes viennent du serveur ; laisser défait tout', async () => {
+      const { page, fixture, flush, previews } = await render({
+        granted: [GESTURE_RIGHT],
+        state: { movableGestureOrders: [MOVABLE] },
+        preview: () => Promise.resolve(PREVIEW),
+      });
+      click(page, '[data-review-bring-back]');
+      await flush();
+      expect(previews.at(-1)).toMatchObject({
+        corrections: [],
+        movedGestureOrders: ['ord_788'],
+      });
+      expect(previews.at(-1)).not.toHaveProperty('noteGestures');
+      expect(text(page, '[data-review-gesture-origin]')).toContain('repris d’ORD-788');
+      const stepper = instance<FoldNumberInputComponent>(fixture, '[data-review-delivered]');
+      expect(stepper.value()).toBe(37);
+      expect(stepper.disabled()).toBe(true);
+      expect(text(page, '[data-review-moved-before]')).toMatch(
+        /dont ORD-788, ramenée ici ?12,34\s€/u,
+      );
+      click(page, '[data-review-leave]');
+      await flush();
+      expect(page.querySelector('[data-review-gestures]')).toBeNull();
+      expect(text(page, '[data-review-no-change]')).toContain('Aucun changement');
+    });
+
+    /**
+     * Régression : 10 tapé puis « Pourcentage » cliqué avant un rendu, la seconde
+     * sortie repartait de l'entrée périmée et le nombre revenait à 1.
+     */
+    it('deux saisies sans rendu entre elles sont gardées : nombre puis forme, puis « Terminé »', async () => {
+      const { page, fixture, flush, previews } = await render({
+        granted: [GESTURE_RIGHT],
+        state: { noteGestures: [OFFERED] },
+      });
+      click(page, '[data-review-gesture-add]');
+      await flush();
+      const quantity = () =>
+        instance<FoldNumberInputComponent>(fixture, '[data-review-gesture-quantity]');
+      quantity().value.set(12);
+      instance<FoldChoiceGroupComponent>(fixture, '[data-review-gesture-mode]').value.set(
+        'percent',
+      );
+      instance<FoldListboxComponent<string>>(
+        fixture,
+        '[data-review-gesture-reason]',
+      ).selectionChange.emit('goodwill');
+      await flush();
+      instance<FoldNumberInputComponent>(fixture, '[data-review-gesture-percent]').value.set(50);
+      click(page, '[data-review-gesture-done]');
+      await flush();
+      expect(page.querySelector('app-delivered-review-gesture')).toBeNull();
+      expect(previews.at(-1)?.noteGestures?.[1]).toEqual({
+        ...SENT,
+        quantity: 12,
+        mode: 'percent',
+        value: 5_000,
+        reasonCode: 'goodwill',
+      });
+      click(page, '[data-review-gesture="2"] [data-review-gesture-edit]');
+      await flush();
+      quantity().value.set(14);
+      click(page, '[data-review-gesture-done]');
+      await flush();
+      expect(previews.at(-1)?.noteGestures?.[1]?.quantity).toBe(14);
+    });
+
+    it('parti puis geste, parti puis remplacement, quantité puis article en plus : rien ne se perd', async () => {
+      const { page, fixture, flush, saves } = await render({ granted: [GESTURE_RIGHT] });
+      const delivered = (at: number) =>
+        instance<FoldNumberInputComponent>(fixture, '[data-review-delivered]', at);
+      delivered(0).value.set(35);
+      click(page, '[data-review-line="CRO-1"] [data-review-gesture-open] button');
+      delivered(1).value.set(26);
+      click(page, '[data-review-line="PAC-1"] [data-review-replace] button');
+      click(page, '[data-review-extra-add]');
+      await flush();
+      const extras = instance<DeliveredReviewExtras>(fixture, 'app-delivered-review-extras');
+      const { key } = extras.extras()[0]!;
+      extras.extraChange.emit({ key, patch: { quantity: 4 } });
+      extras.extraChange.emit({ key, patch: { sku: 'CER-1' } });
+      await flush();
+      expect(saves.at(-1)?.payload).toMatchObject({
+        corrections: [
+          { sku: 'CRO-1', delivered: 35 },
+          { sku: 'PAC-1', delivered: 26 },
+        ],
+        noteGestures: [{ sku: 'CRO-1', quantity: 1 }],
+        replacements: [{ replacedSku: 'PAC-1' }],
+        extras: [{ sku: 'CER-1', quantity: 4 }],
+      });
+    });
+
+    it('un refus se redit sous la ligne qu’il nomme, et elle seule', async () => {
+      const message =
+        'La limite de prix permet au plus −35 % sur « Croissant » : réduisez le geste.';
+      const { page, flush } = await render({
+        granted: [GESTURE_RIGHT],
+        state: { noteGestures: [OFFERED, { ...OFFERED, sku: 'PAC-1' }] },
+        preview: () =>
+          Promise.resolve({
+            kind: 'refused',
+            code: 'delivery_notes.gesture.below_price_limit',
+            message,
+          }),
+      });
+      click(page, '[data-review-line="PAC-1"] [data-review-gesture-remove]');
+      await flush();
+      expect(text(page, '[data-review-line="CRO-1"] [data-review-gesture-refused]')).toBe(message);
+      expect(page.querySelectorAll('[data-review-gesture-refused]')).toHaveLength(1);
+      expect(text(page, '[data-review-simulation] [data-review-refused]')).toBe(message);
     });
   });
 });

@@ -50,6 +50,31 @@ Entre accolades : valeurs dynamiques. Pluriels à gérer (1 croissant / 2 croiss
 - {n} {remplaçants} en plus des {originaux}
 - Ce n'était pas un remplacement
 
+## Gestes commerciaux d'une ligne
+
+La maquette ne les dessine pas ; la règle est dans
+[`plan-geste-sur-le-bon.md`](../../../comptabilite/facturation/plan-geste-sur-le-bon.md).
+
+- aria-label icône : Geste commercial
+- {n} partis : {n} au prix normal, {n} offerts, {n} à −{p} %
+- {n} partis, dont {n} offerts (à l'ouverture, avant tout aperçu)
+- déjà sur le bon · repris d'{ORD} · …, modifié
+- Modifier · Retirer · Terminé · + Ajouter un geste
+- Nombre de {articles} · Comment ? · Offert · Pourcentage · Prix par article
+- Baisse (%) · Prix par article (€ HT) · Motif du geste · Précision du motif
+- Cinq gestes au plus par article.
+- Complétez le geste commercial : son nombre, sa valeur et son motif.
+
+- Ce brouillon contient des gestes commerciaux : demandez à quelqu'un qui en a le droit de le valider, ou abandonnez le brouillon. (sans le droit du geste ; « Valider » désactivé)
+
+## Commande de geste à ramener
+
+- {n} × {article} en geste commercial sur {ORD}
+- Facturé à part, {montant} HT. · Ramener sur ce bon
+- Ramené sur ce bon : {ORD} sera annulée, et le geste s'écrira ici. · Laisser sur {ORD}
+- livré rendu (sous « Parti »)
+- dont {ORD}, ramenée ici (sous « Avant »)
+
 ## Section 2
 
 - Livré en plus
@@ -60,6 +85,7 @@ Entre accolades : valeurs dynamiques. Pluriels à gérer (1 croissant / 2 croiss
 
 - Motif
 - Vaut pour toutes les lignes, sauf celles qui ont leur propre motif.
+- (section absente quand la revue ne fait que des gestes commerciaux : chacun a son motif)
 - Raison · Choisir une raison
 - Précision, facultative · Ex. fournée du matin ratée
 

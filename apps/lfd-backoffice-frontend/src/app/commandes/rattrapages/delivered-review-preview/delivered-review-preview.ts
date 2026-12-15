@@ -14,7 +14,8 @@ interface ChangeRow {
 /**
  * **Les changements de « Ce que paiera le client »** (SPEC § 6) : une ligne
  * par changement, libellé à gauche, montant HT signé à droite, tels que
- * l'aperçu serveur les chiffre — sans note technique. Lue dans la colonne
+ * l'aperçu serveur les chiffre — sans note technique —, et ce que font les
+ * gestes commerciaux en tout. Lue dans la colonne
  * de synthèse et dans le détail de la barre du bas.
  */
 @Component({
@@ -25,6 +26,14 @@ interface ChangeRow {
 })
 export class DeliveredReviewPreview {
   readonly figures = input.required<DeliveredReviewFiguresView>();
+
+  /** « Gestes commerciaux » : la somme du serveur ; `null` quand ils ne changent rien. */
+  protected readonly gestures = computed(() => {
+    const cents = this.figures().gestureCents;
+    return cents === undefined || cents === 0
+      ? null
+      : { amount: `${effectLabel(cents)} HT`, tone: amountTone(cents) };
+  });
 
   protected readonly rows = computed<readonly ChangeRow[]>(() =>
     this.figures().changes.map((change, index) => ({

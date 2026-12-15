@@ -21,12 +21,13 @@ import {
 import type { HandedOverArticle } from '../handed-over-note';
 import {
   closeReplacement,
-  offerKept,
   setReplacedQuantity,
   setReplacementQuantity,
   type ReplacementInput,
+  type ReviewRowChange,
   type ReviewRowInput,
 } from '../delivered-review-input';
+import { offerKept } from '../delivered-review-gestures';
 import { SALE_UNIT_OPTIONS } from '../delivered-adjustment-wording';
 import {
   amountTone,
@@ -69,7 +70,7 @@ const CLOSED: ReplacementInput = {
  * lu sur le serveur, qui le déduit de « Parti » — et à quel prix facturer
  * les remplaçants ; le détail chiffré ; « Ce n'était pas
  * un remplacement ». Laissés au client, les originaux peuvent être offerts :
- * le bouton pré-remplit le geste commercial de la ligne. Les montants des cartes et du détail sont ceux de
+ * le bouton ajoute un geste « offert » à la ligne. Les montants des cartes et du détail sont ceux de
  * l'aperçu serveur.
  */
 @Component({
@@ -100,7 +101,7 @@ export class DeliveredReviewReplacement {
   readonly refusal = input<string | null>(null);
   /** `b2b_accounting_adjustments_gesture:write` : « Offrir l'article laissé » se montre. */
   readonly canGesture = input(false);
-  readonly rowChange = output<ReviewRowInput>();
+  readonly rowChange = output<ReviewRowChange>();
 
   private readonly id = `drr-${String(nextId++)}`;
   protected readonly keptQuestionId = `${this.id}-kept`;
@@ -205,11 +206,12 @@ export class DeliveredReviewReplacement {
   }
 
   protected setReplacementQuantity(quantity: number | null): void {
-    this.rowChange.emit(setReplacementQuantity(this.row(), quantity));
+    this.rowChange.emit((row) => setReplacementQuantity(row, quantity));
   }
 
   protected setReplaced(quantity: number | null): void {
-    this.rowChange.emit(setReplacedQuantity(this.row(), quantity, this.missing()));
+    const missing = this.missing();
+    this.rowChange.emit((row) => setReplacedQuantity(row, quantity, missing));
   }
 
   protected setFate(value: string | null): void {
@@ -225,14 +227,16 @@ export class DeliveredReviewReplacement {
 
   /** Les articles laissés au client deviennent un geste « offert » sur la ligne (Q4 du plan). */
   protected offerKept(): void {
-    this.rowChange.emit(offerKept(this.row()));
+    this.rowChange.emit(offerKept);
   }
 
   protected close(): void {
-    this.rowChange.emit(closeReplacement(this.row()));
+    this.rowChange.emit(closeReplacement);
   }
 
   private patch(change: Partial<ReplacementInput>): void {
-    this.rowChange.emit({ ...this.row(), replacement: { ...this.replacement(), ...change } });
+    this.rowChange.emit((row) =>
+      row.replacement === null ? row : { ...row, replacement: { ...row.replacement, ...change } },
+    );
   }
 }
