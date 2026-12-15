@@ -16,6 +16,7 @@ function input(overrides: Partial<AssemblyInput>): AssemblyInput {
     mandates: [],
     collectionForms: new Map(),
     consumedMandates: new Set(),
+    inHousePayers: new Set(),
     companyNames: new Map([
       ["c_port", "Boulangerie du Port"],
       ["c_principal", "Club Principal"],
@@ -57,6 +58,37 @@ describe("assembleCollection — qui paie quoi, sous quel mandat", () => {
       priorOrderCount: 1,
     });
     expect(result.exclusions).toEqual([]);
+  });
+
+  /** Régression : deux commandes d'octobre de nos restaurants prélevées au lot du 14 décembre 2026. */
+  it("un de nos restaurants n'est jamais prélevé : écarté et nommé, même avec un mandat", () => {
+    const old = order("c_port", { placedAt: new Date("2026-08-20T08:00:00.000Z") });
+
+    const result = assembleCollection(
+      input({
+        orders: [old],
+        mandates: [mandate("c_port")],
+        inHousePayers: new Set(["c_port"]),
+      }),
+    );
+
+    expect(result.debits.size).toBe(0);
+    expect(result.exclusions).toEqual([{ order: old, reason: "in_house_payer" }]);
+  });
+
+  it("juge le payeur d'alors : un site d'un principal maison n'est pas prélevé, ni compté sans mandat", () => {
+    const site = order("c_chalet");
+
+    const result = assembleCollection(
+      input({
+        orders: [site],
+        follows: [follow(null)],
+        inHousePayers: new Set(["c_principal"]),
+      }),
+    );
+
+    expect(result.exclusions).toEqual([{ order: site, reason: "in_house_payer" }]);
+    expect(result.unmandatedCompanies).toEqual([]);
   });
 
   it("compte les reprises sur la période DU PAYEUR, pas sur celle du lot (M3)", () => {

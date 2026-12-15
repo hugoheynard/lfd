@@ -44,7 +44,9 @@ export type CollectionExclusionReason =
   /** Un bon qu'on ne sait pas facturer — le-prelevement-suit-la-facture. */
   | "unbillable"
   /** Un bon d'une facture émise qui tomberait sur plusieurs mandats (E4). */
-  | "invoice_split";
+  | "invoice_split"
+  /** Son payeur est un de nos restaurants : jamais prélevé (Hugo, 2026-12-15). */
+  | "in_house_payer";
 
 export interface OrderCollectionState {
   readonly orderId: string;

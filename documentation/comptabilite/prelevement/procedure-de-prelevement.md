@@ -275,11 +275,8 @@ Qui : la comptabilité. Où : Procédure de prélèvement › onglet « Fichier 
   d'avant la facture du mois, que le pointage ne montre pas
   (`earlierCycleOf`, `CollectionBatchLineView.earlierCycle`). Une commande qui
   ne doit pas être prélevée se sort par « Marquer réglée » avant le dépôt.
-  ⚠️ Un restaurant maison n'est pas protégé pour ses commandes d'**avant** son
-  marquage : elles restent au compte, donc prélevables
-  ([`restaurants-maison.md`](../facturation/restaurants-maison.md)). C'est
-  arrivé le 2026-12-15 : deux commandes d'octobre, déclarées remises le
-  10 décembre, sont entrées au lot du 14.
+  Un de nos restaurants n'entre jamais au lot : ses bons sont écartés et
+  nommés ([`restaurants-maison.md`](../facturation/restaurants-maison.md) § 4).
 - Relire les **exclusions** (sans mandat, payeur détaché, mandat ponctuel déjà
   débité, créancier ambigu…). Une **société sans mandat** ne bloque pas le
   dépôt (décidé par Hugo le 2026-12-01) : ses bons sont écartés `no_mandate`,

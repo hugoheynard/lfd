@@ -5,6 +5,7 @@ import { BillingModeDatesReader } from "../domain/ports/billing-mode-dates.reade
 import { BillingStatementRepository } from "../domain/ports/billing-statement.repository.js";
 import { CollectionBatchRepository } from "../domain/ports/collection-batch.repository.js";
 import { CollectionCalendarReader } from "../domain/ports/collection-calendar.reader.js";
+import { InHousePayersReader } from "../../account/domain/ports/in-house-payers.reader.js";
 import { CollectionCandidatesReader } from "../domain/ports/collection-candidates.reader.js";
 import { CollectionMandatesReader } from "../domain/ports/collection-mandates.reader.js";
 import { CollectionNoticeRepository } from "../domain/ports/collection-notice.repository.js";
@@ -44,6 +45,8 @@ export class CollectionAssemblyReaders {
     payerModes: PayerBillingModesReader,
     /** Le moyen d'encaissement des payeurs (K9) : un bon sans facture lit celui de sa période. */
     readonly means: PayersCollectionMeansReader,
+    /** Nos restaurants : jamais prélevés. */
+    readonly inHouse: InHousePayersReader,
   ) {
     this.calendar = { modeDates, payerModes };
   }

@@ -65,6 +65,7 @@ import { closureIssuance, readIssuingParties } from "../closure-issuance.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
 import { liveGroupUnderLock } from "../live-invoice-group.js";
 import { unique } from "../unique-ids.js";
+import { InHousePayersReader } from "../../../account/domain/ports/in-house-payers.reader.js";
 import { InvoiceNoticeHolding } from "../services/invoice-notice-holding.js";
 import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../services/period-quote-shelver.js";
@@ -109,6 +110,8 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  *   groupe (`order_not_pointed`), avant tout devis, relu sous le verrou
  *   (`le-pointage-et-les-rattrapages.md`) ; de même un bon qu'un
  *   rattrapage d'argent proposé attend de valider (`adjustment_pending`, § 29) ;
+ * - un payeur maison (un de nos restaurants) n'est ni facturé ni signalé, et
+ *   le tableau du pointage ne le range pas non plus ;
  * - interrupteur de l'émission automatique coupé : l'e-mail de la facture est
  *   retenu dans sa transaction (`InvoiceNoticeHolding`), jusqu'à « Envoyer
  *   aux clients ».
@@ -148,6 +151,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
+    private readonly inHouse: InHousePayersReader,
   ) {}
 
   async execute(command: IssueMonthlyInvoicesCommand): Promise<MonthlyInvoiceReport> {
@@ -203,9 +207,13 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     );
     const follows = await this.reader.billingFollowsOf(unique(orders.map((o) => o.companyId)));
     const invoiced = await this.reader.invoicedGroups(legalEntityId, closesAt);
-    // Seuls les payeurs qui closent ici : les bons des autres attendent leur clôture.
-    const payers = ordersByPayer(orders, follows).filter((payer) =>
-      calendar.closesFor(payer.payerId, closesAt),
+    const byPayer = ordersByPayer(orders, follows);
+    const inHouse = await this.inHouse.inHouseAmong(byPayer.map((payer) => payer.payerId));
+    // Seuls les payeurs qui closent ici : les bons des autres attendent leur
+    // clôture. Nos restaurants ne se facturent jamais, même pour une commande
+    // passée avant leur marquage (Hugo, 2026-12-15).
+    const payers = byPayer.filter(
+      (payer) => calendar.closesFor(payer.payerId, closesAt) && !inHouse.has(payer.payerId),
     );
     const issuance = await closureIssuance(
       { reader, buyers, mandates, means, requirements },

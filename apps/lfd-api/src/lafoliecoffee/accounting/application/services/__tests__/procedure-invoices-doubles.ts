@@ -1,3 +1,4 @@
+import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
 import type { MonthlyInvoiceView } from "@lfd/backoffice-contracts";
 
 import {
@@ -108,12 +109,14 @@ export function invoicesStepWorld() {
   const follows = new FixedFollows();
   const orders = new FixedProcedureOrders();
   const upcoming = new FixedUpcomingInvoices();
+  const inHouse = new FixedInHousePayers();
   const step = new ProcedureInvoicesStep(
     invoices,
     new NoClosureBatches(),
     follows,
     orders,
     upcoming,
+    inHouse,
   );
-  return { invoices, follows, orders, upcoming, step };
+  return { invoices, follows, orders, upcoming, inHouse, step };
 }

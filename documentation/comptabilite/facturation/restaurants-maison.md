@@ -31,6 +31,10 @@ Le régime est porté par **chaque commande** : marquer un restaurant « maison 
 Ses commandes d'avant gardent leur régime ; aucune période n'est coupée en
 deux.
 
+🔴 **Tant qu'il est marqué, il n'est jamais facturé ni prélevé**, même pour
+une commande d'avant le marquage (décidé par Hugo le 2026-12-15, § 4).
+Démarqué, ce qu'il doit redevient facturable à la clôture suivante.
+
 # Partie 2 — Technique
 
 ## 1. La nature « maison » du payeur
@@ -125,7 +129,28 @@ Contexte `src/lafoliecoffee/in-house-recaps/`, tables
 - **Écran** : carte `fiche-client/in-house-recaps-card/` de l'onglet
   facturation — liste, PDF, renvoyer, réémettre.
 
-## 4. Hors du système
+## 4. Le barrage sur la facture et le prélèvement (🟦 sur `dev`, 2026-12-15)
+
+Le régime d'une commande ne suffit pas : une commande « au compte » d'avant le
+marquage resterait facturable. Le **payeur** est donc jugé au moment du geste,
+par `InHousePayersReader.inHouseAmong` (publié par `account`), **après**
+`billedPayerOf` — le payeur d'un vieux bon se résout par son suivi à date.
+
+- **Prélèvement** (`assembleCollection`) : le bon est écarté du lot avec la
+  raison `in_house_payer`, visible dans « Bons écartés ». « Réglée autrement »
+  l'en sort. Une facture déjà émise est écartée entière.
+- **Facture** (`IssueMonthlyInvoicesHandler`) : ses bons ne sont ni facturés ni
+  signalés. Le tableau du pointage (`ClosureBoardSource`) et l'onglet
+  « Factures » (`ProcedureInvoicesStep`) ne les montrent pas comme à venir.
+- **Ce qui reste ouvert** : solder une facture déjà émise (« Réglée
+  autrement », virement reçu) ne passe pas par ce barrage.
+- **Les bords.** Un marquage posé entre la constitution d'un lot et son dépôt
+  ne le change pas : annuler le lot avant de déposer. Une facture libre,
+  écrite à la main, n'est pas retenue. Le relevé d'un restaurant montre encore
+  ses vieux bons comme à venir. Ces vieux bons n'entrent pas au récapitulatif
+  des BL, qui ne lit que les commandes internes.
+
+## 5. Hors du système
 
 - **La refacturation entre sociétés** ne passe pas par le système : le
   directeur financier et l'expert-comptable la font à leur façon (décidé par

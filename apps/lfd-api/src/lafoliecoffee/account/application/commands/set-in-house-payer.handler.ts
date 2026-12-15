@@ -25,7 +25,9 @@ export const SET_IN_HOUSE_PAYER_GESTURE = "account.set-in-house-payer";
 
 /**
  * Marque une société « maison », ou retire ce marquage — immédiat, il ne vaut
- * que pour les commandes passées ensuite (`restaurants-maison.md`).
+ * que pour les commandes passées ensuite (`restaurants-maison.md`). Celles
+ * d'avant gardent leur régime, mais ne se facturent ni ne se prélèvent tant
+ * qu'il est marqué (§ 4).
  *
  * **Un compte entraîne les sites qui suivent sa facturation** (décidé par
  * Hugo le 2026-11-27) : le marquer ou le démarquer fait de même pour eux,

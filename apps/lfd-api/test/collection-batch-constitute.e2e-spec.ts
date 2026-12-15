@@ -274,6 +274,41 @@ describe("le prélèvement suit la facture (F2)", () => {
   });
 
   /**
+   * Régression (2026-12-15) : une commande passée AVANT le marquage « maison »
+   * restait prélevable, et « Réglée autrement » doit pouvoir l'en sortir.
+   */
+  it("un de nos restaurants, marqué après sa commande, n'est pas prélevé et se règle autrement", async () => {
+    const entity = await collectingEntity();
+    const ours = await client("Notre restaurant");
+    const port = await client("Boulangerie du Port");
+    await mandated(entity, ours);
+    await mandated(entity, port);
+    const internal = await orderOf(ours);
+    const sold = await orderOf(port);
+    await staff()
+      .put(`/admin/companies/${ours}/in-house`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ inHouse: true })
+      .expect(204);
+
+    await constitute(entity);
+
+    const view = await cycle(entity);
+    expect(view.batches[0]?.lines.map((line) => line.debtorName)).toEqual(["Boulangerie du Port"]);
+    expect(view.exclusions).toMatchObject([
+      { orderNumber: internal.orderNumber, reason: "in_house_payer" },
+    ]);
+    expect(await stateOf(sold.id)).toBe("batched");
+
+    await staff()
+      .post(`${BASE}/orders/${internal.id}/settle-otherwise`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ note: "Interne" })
+      .expect(204);
+    expect(await stateOf(internal.id)).toBe("settled_otherwise");
+  });
+
+  /**
    * Régression (2026-10-08) : un plancher posé APRÈS la clôture du cycle
    * constitué faisait répondre « aucune commande à prélever ».
    */

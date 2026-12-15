@@ -47,7 +47,8 @@ export type CollectionExclusionReasonView =
   | "one_off_consumed"
   | "ambiguous_creditor"
   | "unbillable"
-  | "invoice_split";
+  | "invoice_split"
+  | "in_house_payer";
 
 /** Ce que l'écran dit d'une raison d'exclusion — et le geste de sortie. */
 export const COLLECTION_EXCLUSION_REASON_LABELS: Readonly<
@@ -59,6 +60,8 @@ export const COLLECTION_EXCLUSION_REASON_LABELS: Readonly<
   ambiguous_creditor: "Deux mandats actifs chez deux entités — en révoquer un",
   unbillable:
     "Non facturable — bon incohérent ou sans taux de TVA : le signaler à l'équipe technique, ou régler autrement",
+  in_house_payer:
+    "Un de nos restaurants — il ne se prélève pas : « Réglée autrement » la retire de la liste",
   invoice_split:
     "Sa facture tomberait sur plusieurs mandats — une facture ne se prélève pas en morceaux : régler autrement, ou ne garder qu'un mandat",
 };

@@ -74,8 +74,8 @@ export class InHousePayerCard {
 
   protected readonly confirmMessage = computed(() =>
     this.inHouse()
-      ? 'Retirer la nature « restaurant maison » ? Les commandes passées à partir de maintenant seront de nouveau facturées ; celles déjà passées gardent leur régime.'
-      : 'Marquer ce client comme un de nos restaurants ? Les commandes passées à partir de maintenant ne seront plus facturées ; celles déjà passées gardent leur régime.',
+      ? 'Retirer la nature « restaurant maison » ? Les commandes passées à partir de maintenant seront de nouveau facturées. Celles passées au compte AVANT son marquage, retenues jusqu’ici, le seront aussi à la prochaine clôture ; les commandes internes restent gratuites.'
+      : 'Marquer ce client comme un de nos restaurants ? Plus rien ne lui sera facturé ni prélevé, commandes déjà passées comprises. Les factures déjà émises restent à solder autrement.',
   );
 
   constructor() {

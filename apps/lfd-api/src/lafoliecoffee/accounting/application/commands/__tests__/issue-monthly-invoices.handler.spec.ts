@@ -1,3 +1,4 @@
+import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { mandateReferenceOf } from "../../../../../invoicing/channels/body/index.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
@@ -185,6 +186,7 @@ function harness(
   const requirements = new FixedCommitmentRequirements();
   const pointage = new FixedPointage();
   const proposals = new FixedPendingProposals();
+  const inHouse = new FixedInHousePayers();
   const handler = new IssueMonthlyInvoicesHandler(
     reader,
     new FixedModeDates(),
@@ -222,6 +224,7 @@ function harness(
     events,
     clock,
     uow,
+    inHouse,
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));
@@ -237,6 +240,7 @@ function harness(
     cancelled,
     pointage,
     holds,
+    inHouse,
   };
 }
 
@@ -266,6 +270,19 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
       h.invoices.inserted.map((invoice) => `invoice.issued:${invoice.id}`),
     );
     expect(h.reader.asked).toEqual([{ from: FLOOR, to: new Date("2026-09-30T22:00:00.000Z") }]);
+  });
+
+  /** Régression : des commandes d'avant le marquage « maison » restaient facturables (2026-12-15). */
+  it("un de nos restaurants n'est ni facturé ni signalé, ses sites compris", async () => {
+    const h = harness();
+    h.inHouse.ids.add("c_principal");
+    h.reader.follows = [CHALET_FOLLOWS_PRINCIPAL];
+    h.reader.orders = [bon("c_chalet"), bon("c_principal"), bon("c_port")];
+
+    const report = await h.run();
+
+    expect(report.issued.map((issue) => issue.payerCompanyId)).toEqual(["c_port"]);
+    expect(report.blocked).toEqual([]);
   });
 
   it("datée du dernier jour du mois, échéance au prélèvement, mandat figé (BG-16)", async () => {
@@ -616,6 +633,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
         h.events,
         new FixedClock(AFTER_MOMENT),
         new DirectUnitOfWork(),
+        new FixedInHousePayers(),
       ).execute(other),
     ).rejects.toThrow(NotTheInvoicingEntityError);
   });

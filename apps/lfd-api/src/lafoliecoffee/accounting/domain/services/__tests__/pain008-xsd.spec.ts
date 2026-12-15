@@ -29,6 +29,7 @@ function batchXml(): string {
     mandates: [mandate("c_port"), mandate("c_mer", { paymentType: "one_off", bic: "BNPAFRPP" })],
     collectionForms: new Map(),
     consumedMandates: new Set(),
+    inHousePayers: new Set(),
     companyNames: new Map([
       ["c_port", "Boulangerie du Port"],
       ["c_mer", "Café de la Mer"],

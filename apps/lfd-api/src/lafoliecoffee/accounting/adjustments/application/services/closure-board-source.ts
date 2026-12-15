@@ -19,7 +19,10 @@ import {
   readMonthlyFacts,
 } from "../../../application/monthly-invoice-support.js";
 import { unique } from "../../../application/unique-ids.js";
-import { ClosureBoardReader } from "../../domain/ports/closure-board.reader.js";
+import { InHousePayersReader } from "../../../../account/domain/ports/in-house-payers.reader.js";
+import type { BillingFollow } from "../../../domain/ports/statement-billing.reader.js";
+import { billedPayerOf } from "../../../domain/services/billed-payer.js";
+import { ClosureBoardReader, type ClosureOrder } from "../../domain/ports/closure-board.reader.js";
 import { PendingProposalsReader } from "../../domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "../../domain/ports/pointage.reader.js";
 import type { BoardFacts } from "../../domain/services/closure-board.js";
@@ -52,6 +55,7 @@ export class ClosureBoardSource {
     private readonly pointage: PointageReader,
     private readonly proposals: PendingProposalsReader,
     private readonly clock: Clock,
+    private readonly inHouse: InHousePayersReader,
   ) {}
 
   /** @throws {LegalEntityNotFoundError} l'entité n'existe pas. */
@@ -79,13 +83,12 @@ export class ClosureBoardSource {
       first === undefined ? Promise.resolve([]) : this.board.outcomesSince(legalEntityId, first),
       this.issuers.activeIssuers(),
     ]);
-    const orders =
+    const read =
       floor === null || last === undefined || floor.getTime() >= last.getTime()
         ? []
         : await this.board.ordersBetween(floor, last);
-    const follows = await this.reader.billingFollowsOf(
-      unique(orders.map((r) => r.order.companyId)),
-    );
+    const follows = await this.reader.billingFollowsOf(unique(read.map((r) => r.order.companyId)));
+    const orders = await this.withoutInHouse(read, follows);
     const payerOrders = ordersByPayer(
       orders.map((row) => row.order),
       follows,
@@ -128,6 +131,16 @@ export class ClosureBoardSource {
       payerBlockers: (payerId) => payerIssuanceBlockers(sellers, facts.buyers.get(payerId) ?? null),
       now,
     };
+  }
+
+  /** Les bons que l'émission prendrait : ceux de nos restaurants ne se facturent jamais. */
+  private async withoutInHouse(
+    rows: readonly ClosureOrder[],
+    follows: readonly BillingFollow[],
+  ): Promise<readonly ClosureOrder[]> {
+    const payers = rows.map((row) => billedPayerOf(row.order, follows));
+    const inHouse = await this.inHouse.inHouseAmong(unique(payers));
+    return rows.filter((_, index) => !inHouse.has(payers[index] ?? ""));
   }
 
   private async openStopsOf(

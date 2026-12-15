@@ -23,6 +23,7 @@ import type { InvoicingCalendar } from "../../domain/services/invoicing-calendar
 import { lastDayOf } from "../../domain/services/invoicing-closures.js";
 import { closureView } from "../monthly-closures-support.js";
 import { unique } from "../unique-ids.js";
+import { InHousePayersReader } from "../../../account/domain/ports/in-house-payers.reader.js";
 import { procedureOrdersView } from "./procedure-orders-view.js";
 
 /** Ce que l'onglet lit d'une procédure. */
@@ -71,6 +72,7 @@ export class ProcedureInvoicesStep {
     private readonly follows: BillingFollowsReader,
     private readonly orders: ProcedureOrdersReader,
     private readonly upcoming: UpcomingInvoicesCounter,
+    private readonly inHouse: InHousePayersReader,
   ) {}
 
   async read(query: ProcedureInvoicesQuery): Promise<CollectionProcedureInvoicesView> {
@@ -123,10 +125,17 @@ export class ProcedureInvoicesStep {
       servedBefore: instantToLocal(now).day,
     });
     const follows = await this.follows.billingFollowsOf(unique(rows.map((row) => row.companyId)));
+    const inHouse = await this.inHouse.inHouseAmong(
+      unique(rows.map((row) => billedPayerOf(row, follows))),
+    );
     return rows
       .filter((row) => {
         if (row.invoice !== null && periodInvoiceIds.has(row.invoice.invoiceId)) {
           return true;
+        }
+        // Un de nos restaurants : aucune facture ne viendra, rien n'est « à facturer ».
+        if (inHouse.has(billedPayerOf(row, follows))) {
+          return false;
         }
         // Facturée ailleurs : seule la branche « sans jour de réception » la retient.
         const kept = row.invoice === null || row.receivedOn === null;

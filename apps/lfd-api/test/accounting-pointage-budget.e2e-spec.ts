@@ -52,14 +52,17 @@ const ADJUSTMENTS = "/admin/accounting/adjustments";
  * instant, par un autre lecteur, et la liste charge le reste à part — un
  * appel fixe, qui ne suit pas le nombre de payeurs (2 ou 6, même compte).
  *
+ * Nos restaurants, jamais facturés, se lisent en UNE fois pour tous les payeurs
+ * (`InHousePayersReader`).
+ *
  * ⚠️ La scène n'a aucun brouillon : l'engagement des commandes à brouillon
  * (`LiveDrafts.among`) n'y coûte rien.
  */
 const CEILINGS = {
-  day: 36,
-  month: 37,
+  day: 37,
+  month: 38,
   closures: 27,
-  payer: 35,
+  payer: 36,
 } as const;
 
 type Route = keyof typeof CEILINGS;
