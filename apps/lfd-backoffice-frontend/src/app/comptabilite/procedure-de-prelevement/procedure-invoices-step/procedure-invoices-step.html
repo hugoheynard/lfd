@@ -60,6 +60,7 @@
       [periodClosesAt]="table.periodClosesAt"
       [stamp]="view()"
       [orders]="view().orders"
+      [issued]="view().closure?.invoices ?? []"
       [filter]="filter()"
     />
   } @else if (view().orders.length > 0) {

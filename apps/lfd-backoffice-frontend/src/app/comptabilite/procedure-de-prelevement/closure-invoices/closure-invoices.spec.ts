@@ -183,6 +183,62 @@ describe('ClosureInvoices — les bons sous leur facture (Hugo, 2026-12-15)', ()
   });
 });
 
+describe('ClosureInvoices — le règlement (Hugo, 2026-12-15)', () => {
+  const debit = { means: 'sepa_debit', mandateReference: 'RUM-1' } as const;
+
+  it('met en badge le moyen de chacune, et un mandat manquant comme un manque', async () => {
+    const world = await boot(() =>
+      Promise.resolve({
+        rows: [
+          { ...TO_ISSUE, key: 'a', payment: debit },
+          { ...TO_ISSUE, key: 'b', payment: { ...debit, mandateReference: null } },
+          { ...TO_ISSUE, key: 'c', payment: { means: 'bank_transfer', mandateReference: null } },
+          { ...TO_ISSUE, key: 'd', payment: null },
+        ],
+      }),
+    );
+
+    expect(texts(world, '[data-invoice-payment]')).toEqual([
+      'Prélèvement',
+      'Prélèvement · mandat manquant',
+      'Virement',
+    ]);
+  });
+
+  it('dit l’échéance sur la ligne, le mandat et le retard dans le tiroir', async () => {
+    const world = await boot(() => Promise.resolve({ rows: [{ ...ISSUED, payment: debit }] }));
+    world.fixture.componentRef.setInput('issued', [
+      {
+        invoiceId: 'inv_1',
+        number: ISSUED.number ?? '',
+        payerCompanyId: 'c_port',
+        payerName: 'Chalet SAS',
+        issuedOn: '2030-04-02',
+        dueOn: '2030-04-15',
+        totalCents: 10_550,
+        orderCount: 4,
+        mandateReference: 'RUM-1',
+        unbillableOrders: [],
+      },
+    ]);
+    await world.fixture.whenStable();
+    world.fixture.detectChanges();
+
+    expect(texts(world, '[data-invoice-due]')[0]).toContain('15 avr. 2030');
+    expect(element(world).querySelector('[data-invoice-facts]')).toBeNull();
+
+    element(world)
+      .querySelector<HTMLButtonElement>('[data-closure-invoices] button[aria-expanded]')
+      ?.click();
+    await world.fixture.whenStable();
+    world.fixture.detectChanges();
+
+    expect(texts(world, '[data-invoice-facts]')).toEqual([
+      'Mandat RUM-1 · Émise en retard, le 2 avr. 2030',
+    ]);
+  });
+});
+
 describe('lineOf — une ligne mise en mots', () => {
   it('écrit les trois montants, le jour prévu et le statut', () => {
     expect(lineOf(TO_ISSUE)).toMatchObject({

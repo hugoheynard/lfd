@@ -28,27 +28,6 @@
         <p class="mi-said" data-invoices-autopilot>{{ sentence }}</p>
       }
 
-      @if (signaled().length > 0) {
-        <fold-callout variant="warning" data-invoices-signaled>
-          {{ signaled().length }} facture(s) signalée(s)&nbsp;: elles ne sont pas parties, leurs
-          bons ne seront pas prélevés tant qu’elles ne le sont pas. Corriger la fiche, puis «
-          Émettre les factures des réceptions confirmées ».
-        </fold-callout>
-        <fold-data-table
-          caption="Payeurs signalés"
-          narrowLayout="cards"
-          [columns]="signalColumns"
-          [rows]="signaled()"
-          [rowKey]="rowKey"
-          data-signaled-table
-        >
-          <ng-template foldCell="payer" let-row>{{ row.payerName }}</ng-template>
-          <ng-template foldCell="mandate" let-row>{{ row.mandate }}</ng-template>
-          <ng-template foldCell="commitment" let-row>{{ row.commitment }}</ng-template>
-          <ng-template foldCell="message" let-row>{{ row.message }}</ng-template>
-        </fold-data-table>
-      }
-
       @if (quotes().length > 0) {
         <fold-callout variant="info" data-invoices-quotes>
           {{ quotes().length }} devis de période en attente du numéro d’engagement&nbsp;: leur
@@ -74,44 +53,6 @@
           </ng-template>
           <ng-template foldCell="shelved" let-row>{{ row.shelved }}</ng-template>
         </fold-data-table>
-      }
-
-      @if (invoices().length > 0) {
-        <fold-data-table
-          [caption]="title()"
-          narrowLayout="cards"
-          zebra
-          [columns]="invoiceColumns"
-          [rows]="invoices()"
-          [rowKey]="rowKey"
-          data-invoices-table
-        >
-          <ng-template foldCell="number" let-row>
-            <strong>{{ row.number }}</strong>
-            @if (row.late !== null) {
-              <span class="mi-muted" data-invoice-late>{{ row.late }}</span>
-            }
-            @if (row.unbillable !== null) {
-              <span class="mi-muted" data-invoice-unbillable>{{ row.unbillable }}</span>
-            }
-          </ng-template>
-          <ng-template foldCell="payer" let-row>{{ row.payerName }}</ng-template>
-          <ng-template foldCell="orders" let-row>{{ row.orderCount }}</ng-template>
-          <ng-template foldCell="total" let-row>
-            <span class="mi-amount">{{ row.total }}</span>
-          </ng-template>
-          <ng-template foldCell="due" let-row>{{ row.due }}</ng-template>
-          <ng-template foldCell="mandate" let-row>{{ row.mandate }}</ng-template>
-          <ng-template foldCell="commitment" let-row>{{ row.commitment }}</ng-template>
-        </fold-data-table>
-      } @else if (signaled().length === 0 && quotes().length === 0) {
-        <fold-empty-state
-          title="Aucune facture émise pour cette période"
-          subtitle="Elles partent la veille de la clôture à 23h55, ou par le bouton en tête de l’onglet."
-          data-invoices-empty
-        >
-          <fold-icon empty-icon name="receipt" />
-        </fold-empty-state>
       }
     }
   </div>

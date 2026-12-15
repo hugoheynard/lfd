@@ -4,13 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { MonthlyClosureView } from '@lfd/backoffice-contracts';
 
-import { MonthInvoices, autopilotSentence, commitmentLabel } from './month-invoices';
+import { MonthInvoices, autopilotSentence } from './month-invoices';
 
 /**
- * Ce que ces cas tiennent (plan `facture-emise.md`) : la
- * carte nomme le mois, liste ses factures et ses payeurs signalés, dit
- * pourquoi elle est vide, et n'offre le bouton qu'à qui peut écrire, sur un
- * mois en service. Les dates ne sont comparées qu'entre elles.
+ * La carte nomme sa clôture, ses lots et ses devis en attente ; les factures
+ * n'y sont pas. Les dates ne sont comparées qu'entre elles.
  */
 
 const VIEW: MonthlyClosureView = {
@@ -57,15 +55,11 @@ async function render(
 }
 
 describe('MonthInvoices', () => {
-  it('nomme le mois, liste ses factures, et dit qu’aucun mandat n’a été figé', async () => {
+  it('nomme sa clôture, sans répéter les factures de la table du dessus', async () => {
     const { host } = await render(VIEW);
 
-    expect(host.textContent).toContain('Les factures du 1er au 30 septembre 2026');
-    const table = host.querySelector('[data-invoices-table]')?.textContent ?? '';
-    expect(table).toContain('FA-LFD-2026-000001');
-    expect(table).toMatch(/105,50\s€/u);
-    expect(table).toContain('—');
-    expect(host.querySelector('[data-invoice-unbillable]')?.textContent).toContain('CMD-9');
+    expect(host.textContent).toContain('La clôture du 1er au 30 septembre 2026');
+    expect(host.textContent).not.toContain('FA-LFD-2026-000001');
   });
 
   it('un mois d’avant la mise en service le dit', async () => {
@@ -76,90 +70,11 @@ describe('MonthInvoices', () => {
     );
   });
 
-  it('rien d’émis ni de signalé : dit quand elles partent', async () => {
-    const { host } = await render({ ...VIEW, invoices: [] });
-
-    expect(host.querySelector('[data-invoices-empty]')?.textContent).toContain('23h55');
-  });
-
-  it('un payeur signalé se voit, avec le geste de sortie', async () => {
-    const { host } = await render({
-      ...VIEW,
-      signaled: [
-        {
-          payerCompanyId: 'c2',
-          payerName: 'Chalet',
-          mandateReference: null,
-          message: 'Le client « Chalet » n’a pas de SIREN.',
-          unbillableOrders: [],
-          recordedAt: '2026-09-30T20:05:00.000Z',
-        },
-      ],
-    });
-
-    expect(host.querySelector('[data-invoices-signaled]')?.textContent).toContain(
-      'Émettre les factures des réceptions confirmées',
-    );
-    expect(host.querySelector('[data-signaled-table]')?.textContent).toContain('pas de SIREN');
-  });
-
-  it('un payeur signalé sur deux mandats a deux lignes, chacune avec sa RUM (E4b)', async () => {
-    const signal = {
-      payerCompanyId: 'c2',
-      payerName: 'Chalet',
-      message: 'Le client « Chalet » n’a pas de SIREN.',
-      unbillableOrders: [],
-      recordedAt: '2026-09-30T21:56:00.000Z',
-    };
-    const { host } = await render({
-      ...VIEW,
-      signaled: [
-        { ...signal, mandateReference: 'RUM-CHALET' },
-        { ...signal, mandateReference: 'RUM-PRINCIPAL' },
-      ],
-    });
-
-    const table = host.querySelector('[data-signaled-table]')?.textContent ?? '';
-    expect(table).toContain('RUM-CHALET');
-    expect(table).toContain('RUM-PRINCIPAL');
-    expect(host.querySelector('[data-invoices-signaled]')?.textContent).toContain(
-      '2 facture(s) signalée(s)',
-    );
-  });
-
-  it('une facture publique montre son engagement ; deux engagements signalés font deux lignes (E4′)', async () => {
-    const signal = {
-      payerCompanyId: 'c3',
-      payerName: 'Armée',
-      mandateReference: null,
-      message: 'Un bon de commande n’a pas de numéro d’engagement.',
-      unbillableOrders: [],
-      recordedAt: '2026-09-30T21:56:00.000Z',
-    };
-    const { host } = await render({
-      ...VIEW,
-      invoices: [
-        { ...VIEW.invoices[0]!, budgetCommitment: { number: '1300012345', serviceCode: 'SRV-01' } },
-      ],
-      signaled: [
-        { ...signal, budgetCommitment: { number: '1300067890', serviceCode: 'SRV-01' } },
-        { ...signal, budgetCommitment: { number: '1300099999', serviceCode: 'SRV-01' } },
-      ],
-    });
-
-    expect(host.querySelector('[data-invoices-table]')?.textContent).toContain(
-      'n° 1300012345 · service SRV-01',
-    );
-    const table = host.querySelector('[data-signaled-table]')?.textContent ?? '';
-    expect(table).toContain('n° 1300067890');
-    expect(table).toContain('n° 1300099999');
-  });
-
   it('rythmes mêlés : le titre dit les modes qui closent ici (M4c)', async () => {
     const { host } = await render({ ...VIEW, modes: ['monthly', 'weekly'] });
 
     expect(host.textContent).toContain(
-      'Les factures du 1er au 30 septembre 2026 — clients hebdomadaires et mensuels',
+      'La clôture du 1er au 30 septembre 2026 — clients hebdomadaires et mensuels',
     );
   });
 
@@ -196,7 +111,7 @@ describe('MonthInvoices', () => {
 });
 
 describe('MonthInvoices — devis de période', () => {
-  it('liste les devis en attente à côté des factures, chacun vers la fiche du payeur', async () => {
+  it('liste les devis en attente, chacun vers la fiche du payeur', async () => {
     TestBed.configureTestingModule({ imports: [MonthInvoices], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(MonthInvoices);
     fixture.componentRef.setInput('view', {
@@ -226,35 +141,6 @@ describe('MonthInvoices — devis de période', () => {
       '/comptes-clients/co_army/facturation',
     );
     expect(host.querySelector('[data-invoices-quotes]')).not.toBeNull();
-    expect(host.querySelector('[data-invoices-empty]')).toBeNull();
-  });
-});
-
-describe('commitmentLabel', () => {
-  it('dit le numéro et le code, l’un sans l’autre, ou un tiret', () => {
-    expect(commitmentLabel(undefined)).toBe('—');
-    expect(commitmentLabel({ number: '', serviceCode: '' })).toBe('—');
-    expect(commitmentLabel({ number: '', serviceCode: 'SRV' })).toBe('service SRV');
-    expect(commitmentLabel({ number: 'N1', serviceCode: '' })).toBe('n° N1');
-  });
-});
-
-describe('lateSentence', () => {
-  it('dit « émise en retard » quand le jour d’émission dépasse le mois facturé', async () => {
-    const { host } = await render({
-      ...VIEW,
-      invoices: [{ ...VIEW.invoices[0]!, issuedOn: '2026-10-02' }],
-    });
-
-    expect(host.querySelector('[data-invoice-late]')?.textContent).toContain(
-      'Émise en retard, le 2 oct. 2026',
-    );
-  });
-
-  it('se tait pour une facture du dernier jour', async () => {
-    const { host } = await render(VIEW);
-
-    expect(host.querySelector('[data-invoice-late]')).toBeNull();
   });
 });
 

@@ -1,4 +1,5 @@
 import type {
+  ClosureInvoicePaymentView,
   ClosureInvoiceRowView,
   ClosureInvoiceStatusView,
   InvoiceNoticeHoldView,
@@ -26,6 +27,29 @@ export const STATUS_VARIANTS: Readonly<
 };
 
 type StatusVariant = (typeof STATUS_VARIANTS)[ClosureInvoiceStatusView];
+
+/**
+ * **Comment la facture se règle**, en badge (Hugo, 2026-12-15) : c'est ce
+ * qu'on cherche d'abord. Un prélèvement sans mandat ne partira pas au lot : il
+ * se voit comme un manque, pas comme un prélèvement. `null` : inconnu.
+ */
+export function paymentBadgeOf(payment: ClosureInvoicePaymentView | null | undefined): {
+  readonly label: string;
+  readonly variant: 'accent' | 'alert' | 'neutral' | 'info';
+} | null {
+  switch (payment?.means) {
+    case undefined:
+      return null;
+    case 'bank_transfer':
+      return { label: 'Virement', variant: 'info' };
+    case 'nothing_due':
+      return { label: 'Rien à payer', variant: 'neutral' };
+    case 'sepa_debit':
+      return payment?.mandateReference === null
+        ? { label: 'Prélèvement · mandat manquant', variant: 'alert' }
+        : { label: 'Prélèvement', variant: 'accent' };
+  }
+}
 
 /**
  * Une facture émise dont l'e-mail est retenu (plan § 14.5) : émise hors du

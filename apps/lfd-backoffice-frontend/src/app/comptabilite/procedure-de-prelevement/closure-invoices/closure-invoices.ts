@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import type {
   ClosureInvoiceRowView,
+  MonthlyInvoiceView,
   ProcedureOrderStatusView,
   ProcedureOrderView,
 } from '@lfd/backoffice-contracts';
@@ -30,12 +31,24 @@ import { euros } from '../../invoice-dossier-format';
 import { clientNames, type ClientNames } from '../client-names';
 import { ProcedureOrders } from '../procedure-orders/procedure-orders';
 import { onlyStatus, ordersByInvoice, type InvoiceWithOrders } from './invoice-orders';
-import { STATUS_VARIANTS, dayLabel, reasonsOf, statusBadgeOf } from './closure-invoices-wording';
+import {
+  commitmentLabel,
+  issuedFactsByNumber,
+  type IssuedInvoiceFacts,
+} from './issued-invoice-facts';
+import {
+  paymentBadgeOf,
+  STATUS_VARIANTS,
+  dayLabel,
+  reasonsOf,
+  statusBadgeOf,
+} from './closure-invoices-wording';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'client', label: 'Client' },
-  { key: 'day', label: 'Jour de la facture' },
-  { key: 'orders', label: 'Commandes', numeric: true },
+  { key: 'payment', label: 'Règlement' },
+  { key: 'day', label: 'Facture · échéance' },
+  { key: 'orders', label: 'Bons', numeric: true },
   { key: 'ht', label: 'Montant HT', numeric: true },
   { key: 'vat', label: 'Total TVA', numeric: true },
   { key: 'ttc', label: 'Montant TTC', numeric: true },
@@ -60,6 +73,11 @@ export interface ClosureInvoiceLine extends ClientNames {
 /** Une ligne et le tiroir de ses commandes. */
 export interface ClosureInvoiceGroup extends ClosureInvoiceLine {
   readonly orders: readonly ProcedureOrderView[];
+  readonly payment: ReturnType<typeof paymentBadgeOf>;
+  /** « échéance le 21 déc. 2026 » ; `null` pour une facture à venir. */
+  readonly due: string | null;
+  /** Mandat, engagement, retard, bons laissés dehors — au-dessus des bons ; vide : rien à dire. */
+  readonly facts: readonly string[];
   /** Une commande est au nom d'un autre que le payeur : un sous-compte, à nommer. */
   readonly severalClients: boolean;
 }
@@ -84,10 +102,24 @@ export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
 }
 
 /** La ligne d'une facture avec ses commandes. */
-function groupOf({ row, orders }: InvoiceWithOrders): ClosureInvoiceGroup {
+function groupOf(
+  { row, orders }: InvoiceWithOrders,
+  issued: ReadonlyMap<string, IssuedInvoiceFacts>,
+): ClosureInvoiceGroup {
+  const known = row.number === null ? undefined : issued.get(row.number);
+  const mandate = row.payment?.mandateReference ?? null;
+  const commitment = known?.commitment ?? commitmentLabel(undefined, row.commitmentNumber ?? null);
   return {
     ...lineOf(row),
     orders,
+    payment: paymentBadgeOf(row.payment),
+    due: known === undefined || known.due === '—' ? null : known.due,
+    facts: [
+      mandate === null ? null : `Mandat ${mandate}`,
+      commitment === null ? null : `Engagement ${commitment}`,
+      known?.late ?? null,
+      known?.unbillable ?? null,
+    ].filter((fact) => fact !== null),
     severalClients: orders.some((order) => order.companyName !== row.legalName),
   };
 }
@@ -126,6 +158,8 @@ export class ClosureInvoices {
   readonly stamp = input<unknown>(null);
   /** Les commandes de la période, toutes : le rangement est fait ici. */
   readonly orders = input<readonly ProcedureOrderView[]>([]);
+  /** Les factures émises de la clôture : échéance, engagement, retard. */
+  readonly issued = input<readonly MonthlyInvoiceView[]>([]);
   /** Le statut choisi dans les chiffres clés ; `null` : tous. */
   readonly filter = input<ProcedureOrderStatusView | null>(null);
 
@@ -140,7 +174,10 @@ export class ClosureInvoices {
   private readonly grouped = computed(() =>
     onlyStatus(ordersByInvoice(this.table() ?? [], this.orders()), this.filter()),
   );
-  protected readonly lines = computed(() => this.grouped().invoices.map(groupOf));
+  protected readonly lines = computed(() => {
+    const issued = issuedFactsByNumber(this.issued(), this.periodClosesAt());
+    return this.grouped().invoices.map((invoice) => groupOf(invoice, issued));
+  });
   /** Les commandes sans facture ; toutes quand la table est illisible. */
   protected readonly others = computed(() =>
     this.table() === null && this.error() === null ? [] : this.grouped().others,

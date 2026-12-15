@@ -847,6 +847,17 @@ sous « Commandes sans facture » ; si la table des factures est illisible,
 toutes y sont. Un chiffre clé choisi ne garde que les factures qui ont une
 commande de ce statut, et ouvre leur tiroir.
 
+### 13.1 ter Une seule table, et le règlement en tête (Hugo, 2026-12-15)
+
+Les factures ne se listent que là : la carte du dessous (`month-invoices`)
+garde la clôture, ses lots, la tentative automatique et les devis en attente.
+La colonne **Règlement** suit le client (`ClosureInvoiceRowView.payment`) :
+« Prélèvement », « Prélèvement · mandat manquant », « Virement », « Rien à
+payer » — figé sur une facture émise (`invoiceCollectionMeansOf`), celui de la
+période du payeur pour une facture à venir. L'échéance est sous le jour de la
+facture ; le mandat, l'engagement, « émise en retard » et les bons laissés
+dehors sont en tête du tiroir.
+
 ### 13.1 Le badge et le bouton comptent des factures
 
 Le badge de l'onglet « Factures » compte les factures qui vont être produites

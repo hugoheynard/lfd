@@ -71,6 +71,11 @@ function issuedRow(
     vatCents: amounts?.vatCents ?? null,
     ttcCents: amounts?.ttcCents ?? invoice.totalCents,
     status: "issued",
+    payment:
+      invoice.collectionMeans === undefined
+        ? null
+        : { means: invoice.collectionMeans, mandateReference: invoice.mandateReference },
+    commitmentNumber: null,
     number: invoice.number,
     notice: invoice.notice ?? null,
     ...NO_BLOCKERS,
@@ -94,6 +99,8 @@ function shelvedRow(
     vatCents: null,
     ttcCents: quote.totalCents,
     status: "quote_shelved",
+    payment: null,
+    commitmentNumber: null,
     number: `${quote.number} · v${quote.version}`,
     notice: null,
     ...NO_BLOCKERS,
@@ -115,6 +122,11 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
     vatCents: vat.vatCents,
     ttcCents: vat.totalCents,
     status: retained ? "retained" : group.periodQuote ? "period_quote" : "to_issue",
+    payment:
+      group.collectionMeans === null
+        ? null
+        : { means: group.collectionMeans, mandateReference: group.mandateReference },
+    commitmentNumber: group.budgetCommitmentNumber,
     number: null,
     notice: null,
     orderBlockers: [...group.orderBlockers],

@@ -21,7 +21,21 @@
           }
         </span>
       </ng-template>
-      <ng-template foldCell="day" let-row>{{ row.day }}</ng-template>
+      <ng-template foldCell="payment" let-row>
+        @if (row.payment; as payment) {
+          <fold-badge [variant]="payment.variant" [content]="payment.label" data-invoice-payment />
+        } @else {
+          —
+        }
+      </ng-template>
+      <ng-template foldCell="day" let-row>
+        <span class="ci-day">
+          {{ row.day }}
+          @if (row.due !== null) {
+            <span class="ci-muted" data-invoice-due>échéance : {{ row.due }}</span>
+          }
+        </span>
+      </ng-template>
       <ng-template foldCell="orders" let-row>{{ row.orderCount }}</ng-template>
       <ng-template foldCell="ht" let-row>{{ row.ht }}</ng-template>
       <ng-template foldCell="vat" let-row>{{ row.vat }}</ng-template>
@@ -38,6 +52,9 @@
         </span>
       </ng-template>
       <ng-template foldRowDetail let-row>
+        @if (row.facts.length > 0) {
+          <p class="ci-facts" data-invoice-facts>{{ row.facts.join(' · ') }}</p>
+        }
         @if (row.orders.length > 0) {
           <app-procedure-orders
             [orders]="row.orders"

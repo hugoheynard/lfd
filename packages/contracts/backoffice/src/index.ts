@@ -74,6 +74,7 @@ export type {
 } from "./collection-procedure-bank-limits.js";
 export type {
   ClosureInvoiceDayKindView,
+  ClosureInvoicePaymentView,
   ClosureInvoiceRowView,
   ClosureInvoiceStatusView,
   ClosureInvoicesTableView,

@@ -11,8 +11,17 @@
 }
 
 .ci-client,
+.ci-day,
 .ci-status {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+.ci-muted {
+  color: var(--fold-color-text-muted);
+}
+
+.ci-facts {
+  margin: 0 0 var(--fold-space-sm);
 }
