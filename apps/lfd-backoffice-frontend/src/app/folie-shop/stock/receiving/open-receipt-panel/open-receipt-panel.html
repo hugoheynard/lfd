@@ -1,0 +1,40 @@
+<fold-panel-header
+  title="Ouvrir la réception"
+  [subtitle]="'Conteneur ' + data().shipment.reference + ', ' + pieces()"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    <p class="lead">
+      Vous compterez ensuite ce qui est arrivé. Rien n’entre au stock avant la validation.
+    </p>
+    @if (warehouse().length > 0) {
+      <app-stock-place-picker
+        label="Entrepôt"
+        [withBin]="true"
+        binPlaceholder="L’adresse d’arrivée de l’entrepôt"
+        binClearLabel="L’adresse d’arrivée de l’entrepôt"
+        [kinds]="['warehouse']"
+        [locations]="warehouse()"
+        [locationId]="data().shipment.warehouseId"
+        [(binId)]="binId"
+      />
+    } @else {
+      <fold-callout variant="info">
+        Les adresses de l’entrepôt ne se chargent pas : les pièces iront à son adresse d’arrivée.
+        Vous pourrez la changer jusqu’à la validation.
+      </fold-callout>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button foldButton type="button" size="lg" [loading]="gesture.busy()" (click)="submit()">
+    Commencer à compter
+  </button>
+</fold-panel-footer>

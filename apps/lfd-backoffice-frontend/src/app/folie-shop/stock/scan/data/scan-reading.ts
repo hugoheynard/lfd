@@ -1,0 +1,51 @@
+/**
+ * **Une lecture au poste** (`documentation/folie-shop/plan-stock.md`, § 6) :
+ * ce qu'une personne a scanné, quand, et dans quel comptage. Son `scanId` est
+ * tiré ici : renvoyée, la lecture ne se compte qu'une fois au serveur.
+ */
+export interface ScanReading {
+  readonly scanId: string;
+  /** La session de comptage : une réception, un prélèvement, un inventaire. */
+  readonly sessionId: string;
+  readonly userId: string;
+  /** Pour dire, à l'écran, qui a lu ce qui attend. */
+  readonly userName: string;
+  readonly code: string;
+  /** L'instant de la lecture, à l'horloge du poste. */
+  readonly readAt: string;
+  /** Ce que la session ajoute à la lecture : l'état de la pièce, l'adresse du prélèvement. */
+  readonly context: Readonly<Record<string, string>>;
+}
+
+/** Une lecture gardée ; `position` dit l'ordre des lectures du poste. */
+export interface QueuedReading extends ScanReading {
+  readonly position: number;
+}
+
+/** Le plus long code que les routes de comptage acceptent (`TEXT_MAX_LENGTH`, vérifié le 2026-12-15). */
+export const SCAN_CODE_MAX_LENGTH = 64;
+
+/** Le plus de lectures que les routes de comptage acceptent par envoi (`READINGS_MAX`, vérifié le 2026-12-15). */
+export const SCAN_BATCH_MAX = 500;
+
+const TEXT_FIELDS = ['scanId', 'sessionId', 'userId', 'userName', 'code', 'readAt'] as const;
+
+/** Ce que le navigateur rend est inconnu jusqu'ici : on ne renvoie pas ce qu'on ne sait pas lire. */
+export function isQueuedReading(value: unknown): value is QueuedReading {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const context: unknown = Reflect.get(value, 'context');
+  return (
+    TEXT_FIELDS.every((field) => typeof Reflect.get(value, field) === 'string') &&
+    typeof Reflect.get(value, 'position') === 'number' &&
+    typeof context === 'object' &&
+    context !== null &&
+    Object.values(context).every((detail) => typeof detail === 'string')
+  );
+}
+
+/** « 1 lecture », « 12 lectures ». */
+export function readingsLabel(count: number): string {
+  return `${String(count)} ${count > 1 ? 'lectures' : 'lecture'}`;
+}

@@ -1,0 +1,29 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Rangement" [subtitle]="address()" />
+    @if (editable() && warehouse().length > 0) {
+      <form class="content" (submit)="$event.preventDefault(); save()">
+        <app-stock-place-picker
+          label="Entrepôt"
+          [withBin]="true"
+          [kinds]="['warehouse']"
+          [locations]="warehouse()"
+          [locationId]="receipt().warehouseId"
+          [(binId)]="binId"
+        />
+        <div>
+          <button
+            foldButton
+            type="submit"
+            size="lg"
+            emphasis="outline"
+            [disabled]="!canSave()"
+            [loading]="gestures.busy()"
+          >
+            Changer l’adresse
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</fold-card>

@@ -1,0 +1,27 @@
+<form class="form" (submit)="$event.preventDefault(); save()">
+  <fold-input
+    class="field"
+    required
+    placeholder="1,0832"
+    [label]="'1 euro vaut, en ' + currencyCode()"
+    [errors]="rateErrors()"
+    [(value)]="perEuro"
+  />
+  <fold-date class="field" required label="Jour du taux" [max]="today" [(value)]="ratedOn" />
+  <fold-input
+    class="field"
+    required
+    label="D’où vient ce taux"
+    placeholder="BNP, paiement du solde"
+    [(value)]="source"
+  />
+  <button
+    foldButton
+    type="submit"
+    emphasis="outline"
+    [disabled]="!canSave()"
+    [loading]="gestures.busy()"
+  >
+    Enregistrer le taux {{ currencyCode() }}
+  </button>
+</form>

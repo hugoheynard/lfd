@@ -1,0 +1,53 @@
+<div class="camera">
+  @switch (stage()) {
+    @case ('unsupported') {
+      <p class="note" data-camera-unsupported>
+        Ce navigateur ne lit pas les codes-barres avec la caméra. Utilisez une douchette, ou tapez
+        le code.
+      </p>
+    }
+    @case (null) {}
+    @default {
+      @if (stage() === 'starting' || stage() === 'scanning') {
+        <!-- La vidéo reste dans les deux états : la recréer redemanderait l'autorisation. -->
+        <video #preview class="preview" muted playsinline aria-label="Image de la caméra"></video>
+        @if (stage() === 'starting') {
+          <fold-loading message="Ouverture de la caméra…" />
+        } @else {
+          <p class="note">
+            Deux pièces du même article : éloignez le code, puis présentez-le à nouveau.
+          </p>
+        }
+        <button
+          foldButton
+          size="lg"
+          block
+          emphasis="outline"
+          icon="close"
+          (click)="stop()"
+          data-camera-off
+        >
+          Éteindre la caméra
+        </button>
+      } @else {
+        @if (stage() === 'denied') {
+          <fold-callout variant="warning" announce data-camera-denied>
+            La caméra ne s’ouvre pas : l’autorisation a été refusée, ou l’appareil n’en a pas.
+            Autorisez-la dans les réglages du navigateur, ou tapez le code.
+          </fold-callout>
+        }
+        <button
+          foldButton
+          size="lg"
+          block
+          emphasis="outline"
+          icon="barcode"
+          (click)="start()"
+          data-camera-on
+        >
+          Scanner avec la caméra
+        </button>
+      }
+    }
+  }
+</div>

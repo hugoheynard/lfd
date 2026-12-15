@@ -1,0 +1,55 @@
+<fold-panel-header
+  title="Valider la réception"
+  [subtitle]="'Conteneur ' + data().receipt.shipmentReference"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    @if (changed()) {
+      <fold-callout variant="warning" announce data-changed>
+        Le compté a changé pendant votre relecture : un autre poste compte peut-être encore.
+        Relisez, puis validez à nouveau.
+      </fold-callout>
+    }
+    <fold-field-list>
+      <fold-field label="Annoncé">{{ totals().expected }}</fold-field>
+      <fold-field label="Bonnes, au stock">{{ totals().good }}</fold-field>
+      <fold-field label="Abîmées, en quarantaine">{{ totals().damaged }}</fold-field>
+      <fold-field label="Hors commande">{{ totals().offOrder }}</fold-field>
+    </fold-field-list>
+    @if (rows().length === 0) {
+      <p class="lead" data-no-gap>Aucun écart avec l’annonce.</p>
+    } @else {
+      <fold-data-table
+        caption="Écarts avec l’annonce"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      />
+    }
+    <fold-callout variant="warning">
+      C’est définitif. Les pièces entrent au stock et le conteneur est réceptionné. Une erreur se
+      corrigera par un inventaire. Vérifiez qu’aucun autre poste n’a de lectures à envoyer.
+    </fold-callout>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Continuer à compter
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="lg"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+    data-confirm
+  >
+    Valider définitivement
+  </button>
+</fold-panel-footer>

@@ -83,7 +83,7 @@ export const folieShopRoutes: Routes = [
     title: 'Couleur — Folie Shop',
     loadComponent: () => import('./colour-page/colour-page').then((m) => m.ColourPage),
   },
-  // LE STOCK (`documentation/folie-shop/plan-stock.md`, S11). Ses trois vues
+  // LE STOCK (`documentation/folie-shop/plan-stock.md`, S11). Ses vues
   // ont des chemins dont aucun n'est préfixe d'un autre : les onglets
   // (`stock-tabs`) n'en allument ainsi qu'un.
   { path: 'stock', pathMatch: 'full', redirectTo: 'stock/articles' },
@@ -99,6 +99,20 @@ export const folieShopRoutes: Routes = [
     title: 'Stock d’un article — Folie Shop',
     loadComponent: () =>
       import('./stock/item-stock-page/item-stock-page').then((m) => m.ItemStockPage),
+  },
+  {
+    path: 'stock/receptions',
+    canActivate: [STOCK_READ],
+    title: 'Réceptions — Folie Shop',
+    loadComponent: () =>
+      import('./stock/receiving/receipts-page/receipts-page').then((m) => m.ReceiptsPage),
+  },
+  {
+    path: 'stock/receptions/:id',
+    canActivate: [STOCK_READ],
+    title: 'Réception — Folie Shop',
+    loadComponent: () =>
+      import('./stock/receiving/receipt-page/receipt-page').then((m) => m.ReceiptPage),
   },
   {
     path: 'stock/emplacements',

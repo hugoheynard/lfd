@@ -1,0 +1,104 @@
+<fold-page-layout icon="package-check" title="Réceptions" separator>
+  <p description>Compter ce qui arrive, puis le faire entrer au stock.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    <fold-tabs #bar="foldTabs" size="compact" [tabs]="tabs" [(activeKey)]="tab" />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des réceptions…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les réceptions">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          <div class="content">
+            @if (tab() === 'open') {
+              <fold-card>
+                <div class="content">
+                  <fold-element-title variant="title" title="Conteneurs arrivés, à recevoir" />
+                  @if (awaited().length === 0) {
+                    <fold-empty-state
+                      title="Aucun conteneur à recevoir"
+                      subtitle="Un conteneur paraît ici quand son arrivée est constatée, aux achats."
+                    >
+                      <fold-icon empty-icon name="truck" [size]="28" />
+                    </fold-empty-state>
+                  } @else {
+                    <fold-data-table
+                      caption="Conteneurs à recevoir"
+                      narrowLayout="cards"
+                      zebra
+                      [columns]="awaitedColumns()"
+                      [rows]="awaited()"
+                      [rowKey]="awaitedKey"
+                    >
+                      <ng-template foldCell="actions" let-row>
+                        <button
+                          foldButton
+                          size="lg"
+                          [attr.aria-label]="'Recevoir le conteneur ' + shipmentOf(row).reference"
+                          (click)="receive(shipmentOf(row))"
+                          data-receive
+                        >
+                          Recevoir
+                        </button>
+                      </ng-template>
+                    </fold-data-table>
+                  }
+                </div>
+              </fold-card>
+            }
+            <fold-card>
+              <div class="content">
+                <fold-element-title
+                  variant="title"
+                  [title]="tab() === 'open' ? 'Comptages en cours' : 'Réceptions validées'"
+                />
+                @if (receipts().length === 0) {
+                  <fold-empty-state
+                    [title]="
+                      tab() === 'open' ? 'Aucun comptage en cours' : 'Aucune réception validée'
+                    "
+                    [subtitle]="
+                      tab() === 'open'
+                        ? 'Recevez un conteneur arrivé pour commencer à compter.'
+                        : 'Une réception paraît ici quand ses pièces sont entrées au stock.'
+                    "
+                  >
+                    <fold-icon empty-icon name="package" [size]="28" />
+                  </fold-empty-state>
+                } @else {
+                  <fold-data-table
+                    narrowLayout="cards"
+                    zebra
+                    clickable
+                    [caption]="tab() === 'open' ? 'Comptages en cours' : 'Réceptions validées'"
+                    [columns]="receiptColumns()"
+                    [rows]="receipts()"
+                    [rowKey]="receiptKey"
+                    (rowClick)="open($event.id)"
+                  >
+                    <ng-template foldCell="reference" let-row>
+                      <span class="reference">
+                        {{ receiptOf(row).shipmentReference }}
+                        @if (waitingOf(receiptOf(row)); as label) {
+                          <fold-badge variant="warning" [content]="label" data-waiting />
+                        }
+                      </span>
+                    </ng-template>
+                  </fold-data-table>
+                }
+              </div>
+            </fold-card>
+          </div>
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

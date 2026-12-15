@@ -1,0 +1,59 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Réceptions"
+    routerLink="/folie-shop/stock/receptions"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la réception…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de charger la réception"
+        subtitle="Les lectures déjà faites sur ce poste sont gardées."
+      >
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (desk.receipt(); as receipt) {
+        <div class="sections">
+          @if (queue(); as session) {
+            <app-scan-queue-banner class="queue" [session]="session" />
+          }
+          @if (validatedAt(); as at) {
+            <fold-callout variant="success" data-validated>
+              Validée le {{ at }} : les pièces sont au stock. Une erreur se corrige par un
+              inventaire.
+            </fold-callout>
+          }
+          @if (counting()) {
+            <app-receipt-counting-card />
+          }
+          @if (receipt.setAside.length > 0) {
+            <app-receipt-set-aside-card [receipt]="receipt" />
+          }
+          @if (hasUnannounced()) {
+            <app-receipt-unexpected-card [receipt]="receipt" [editable]="counting()" />
+          }
+          <app-receipt-items-card [receipt]="receipt" [editable]="counting()" />
+          <app-receipt-address-card
+            [receipt]="receipt"
+            [locations]="locations()"
+            [editable]="counting()"
+          />
+          @if (canSeeValue()) {
+            <app-receipt-value-card [receipt]="receipt" />
+          }
+          @if (counting()) {
+            <app-receipt-validation-card [receipt]="receipt" />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

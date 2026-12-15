@@ -4,6 +4,12 @@ import { FoldViewNavComponent, type FoldViewNavItem } from 'fold-ng';
 const ITEMS: readonly FoldViewNavItem[] = [
   { key: 'items', label: 'Articles', icon: 'package', link: '/folie-shop/stock/articles' },
   {
+    key: 'receipts',
+    label: 'Réceptions',
+    icon: 'package-check',
+    link: '/folie-shop/stock/receptions',
+  },
+  {
     key: 'locations',
     label: 'Emplacements',
     icon: 'map-pin',

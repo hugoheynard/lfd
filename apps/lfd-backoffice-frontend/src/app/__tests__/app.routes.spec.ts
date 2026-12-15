@@ -265,6 +265,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Son stock, sous SON droit (folie-shop/plan-stock.md, § 14, S1).
   'folie-shop/stock/articles': 'folie_shop_stock:read',
   'folie-shop/stock/articles/:sku': 'folie_shop_stock:read',
+  'folie-shop/stock/receptions': 'folie_shop_stock:read',
+  'folie-shop/stock/receptions/:id': 'folie_shop_stock:read',
   'folie-shop/stock/emplacements': 'folie_shop_stock:read',
   'folie-shop/stock/emplacements/:id': 'folie_shop_stock:read',
   'folie-shop/stock/a-surveiller': 'folie_shop_stock:read',

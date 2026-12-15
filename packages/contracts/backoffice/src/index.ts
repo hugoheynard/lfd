@@ -2432,6 +2432,25 @@ export type {
   OpenFolieShopTransitPayload,
 } from "./folie-shop/stock.js";
 export type {
+  AttachFolieShopItemPayload,
+  FolieShopAttachableItemView,
+  FolieShopAwaitedShipmentView,
+  FolieShopReceiptLineView,
+  FolieShopReceiptScanPayload,
+  FolieShopReceiptStatus,
+  FolieShopReceiptSummaryView,
+  FolieShopReceiptValueView,
+  FolieShopReceiptView,
+  FolieShopScanCondition,
+  FolieShopSetAsideScanView,
+  FolieShopUnexpectedItemView,
+  OpenFolieShopReceiptPayload,
+  RecordFolieShopReceiptScansPayload,
+  SetFolieShopReceiptCountPayload,
+  SetFolieShopReceiptRatePayload,
+  SetFolieShopReceivingBinPayload,
+} from "./folie-shop/receipt.js";
+export type {
   AddFolieShopPackLinePayload,
   ChangeFolieShopEstimatedArrivalPayload,
   ChangeFolieShopExpectedArrivalPayload,

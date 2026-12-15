@@ -1,0 +1,102 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Articles annoncés" [subtitle]="subtitle()">
+      @if (editable()) {
+        <button
+          titleAction
+          foldButton
+          emphasis="outline"
+          intent="neutral"
+          icon="reload"
+          (click)="desk.refresh()"
+        >
+          Actualiser
+        </button>
+      }
+    </fold-element-title>
+    @if (desk.stale()) {
+      <fold-callout variant="alert" announce data-stale>
+        Le serveur ne répond pas : ces chiffres datent d’avant. Vos lectures sont gardées.
+      </fold-callout>
+    }
+    @if (unplaced(); as readings) {
+      <p class="note" data-unplaced>
+        {{ readings }} en attente sur ce poste : l’article se saura à l’envoi.
+      </p>
+    }
+    @if (rows().length === 0) {
+      <fold-empty-state
+        title="Le conteneur n’annonçait aucun article"
+        subtitle="Scannez ce qui est là : chaque pièce paraîtra plus bas, à rattacher ou à déclarer."
+      />
+    } @else {
+      <fold-data-table
+        caption="Articles annoncés par le conteneur"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="good" let-row>
+          <span class="count">
+            {{ rowOf(row).good }}
+            @if (rowOf(row).waitingGood > 0) {
+              <fold-badge
+                variant="info"
+                [content]="'+ ' + rowOf(row).waitingGood + ' en attente'"
+                data-waiting
+              />
+            }
+          </span>
+        </ng-template>
+        <ng-template foldCell="damaged" let-row>
+          <span class="count">
+            {{ rowOf(row).damaged }}
+            @if (rowOf(row).waitingDamaged > 0) {
+              <fold-badge
+                variant="info"
+                [content]="'+ ' + rowOf(row).waitingDamaged + ' en attente'"
+                data-waiting
+              />
+            }
+          </span>
+        </ng-template>
+        <ng-template foldCell="gap" let-row>
+          <fold-badge [variant]="toneOf(rowOf(row))" [content]="gapOf(rowOf(row))" />
+        </ng-template>
+        <ng-template foldCell="actions" let-row>
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="desk.holdsBack() !== null"
+            [attr.aria-label]="'Corriger le compté de ' + rowOf(row).sku"
+            (click)="correct(rowOf(row))"
+            data-correct
+          >
+            Corriger
+          </button>
+        </ng-template>
+      </fold-data-table>
+    }
+    @if (editable()) {
+      @if (desk.holdsBack(); as reason) {
+        <p class="note" data-correct-held>Pour corriger à la main : {{ reason }}</p>
+      }
+      <div>
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          icon="plus"
+          [disabled]="desk.holdsBack() !== null"
+          (click)="correct(null)"
+          data-count-other
+        >
+          Compter un autre article à la main
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

@@ -1,0 +1,57 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Change et valeur"
+      subtitle="Visible seulement avec le droit « Valeur du stock »."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement du change…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger le change et la valeur">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (rates().length === 0) {
+          <p class="note">Toutes les commandes de ce conteneur sont en euros : aucun taux.</p>
+        } @else if (canSetRates()) {
+          @for (rate of rates(); track rate.code) {
+            <app-receipt-rate-form
+              [receiptId]="receipt().id"
+              [currencyCode]="rate.code"
+              [saved]="rate.saved"
+              (changed)="rateSaved()"
+            />
+          }
+        } @else {
+          <fold-field-list>
+            @for (rate of rates(); track rate.code) {
+              <fold-field [label]="rate.code">{{ rate.label }}</fold-field>
+            }
+          </fold-field-list>
+        }
+        @if (entered(); as result) {
+          <fold-data-table
+            caption="Valeur entrée au stock"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="result.rows"
+            [rowKey]="rowKey"
+          />
+          @if (result.unallocated; as amount) {
+            <p class="note">
+              {{ amount }} de frais d’approche n’ont pu être portés par aucune pièce.
+            </p>
+          }
+          <p class="note" data-total>
+            Valeur entrée au stock : <strong>{{ result.total }}</strong>
+          </p>
+        }
+      }
+    }
+  </div>
+</fold-card>

@@ -1,0 +1,17 @@
+.camera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.preview {
+  width: 100%;
+  max-height: 40vh;
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-surface-sunken);
+  object-fit: cover;
+}
+
+.note {
+  margin: 0;
+}
