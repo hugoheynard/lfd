@@ -71,14 +71,15 @@
               [rows]="fulfillment()"
               [total]="total()"
             />
-            <app-revenue-share-card
-              title="Par activité"
-              subtitle="Clients pros, d’après le code NAF de leur société"
-              percentLabel="% du CA pro"
-              [rows]="activity()"
-              [total]="proTotal()"
-            />
           </div>
+
+          <app-revenue-share-card
+            title="Par activité"
+            subtitle="Clients pros, d’après le code NAF de leur société"
+            percentLabel="% du CA pro"
+            [rows]="activity()"
+            [total]="proTotal()"
+          />
 
           <app-revenue-delivery-card [fees]="view.deliveryFees" />
 
