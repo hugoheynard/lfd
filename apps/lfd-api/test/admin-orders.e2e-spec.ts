@@ -462,6 +462,7 @@ describe("GET /admin/orders/:id", () => {
       "commitment",
       "floorDecision",
       "floored",
+      "gesture",
       "rejected",
       "steps",
     ]);

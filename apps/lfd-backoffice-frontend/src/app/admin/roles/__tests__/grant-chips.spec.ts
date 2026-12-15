@@ -168,8 +168,10 @@ describe('grantGroups', () => {
    * (folie-shop/plan-catalogue.md, § 8).
    * 93 le 2026-12-15 : `folie_shop_stock`, `folie_shop_purchasing` et
    * `folie_shop_stock_value`, le stock de la Folie Shop (folie-shop/plan-stock.md, § 2).
+   * 94 le même jour : `b2b_accounting_adjustments_gesture`, le geste commercial
+   * (comptabilite/facturation/plan-geste-commercial.md, § 6).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(93);
+    expect(RESOURCE_COUNT).toBe(94);
   });
 });
