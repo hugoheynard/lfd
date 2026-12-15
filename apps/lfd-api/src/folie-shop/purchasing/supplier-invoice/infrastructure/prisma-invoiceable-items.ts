@@ -4,7 +4,11 @@ import type { Prisma } from "../../../../platform/database/client/client.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { NOT_RECEIVED } from "../../shipment/domain/entities/shipment.js";
 import type { InvoiceableItem } from "../domain/entities/invoice-line.js";
-import { InvoiceableItemsHold, InvoiceableItemsReader } from "../domain/ports/invoiceable-items.js";
+import {
+  InvoiceableItemsHold,
+  InvoiceableItemsReader,
+  OrderedItemsReader,
+} from "../domain/ports/invoiceable-items.js";
 
 /** L'article, sa ligne (elle porte le prix), sa commande, et ce qui en est en chemin. */
 const ITEM_SELECT = {
@@ -44,6 +48,27 @@ export class PrismaInvoiceableItemsReader extends InvoiceableItemsReader {
     const rows = await this.prisma.folieShopPurchaseOrderItem.findMany({
       where: { id: { in: [...orderItemIds] } },
       select: ITEM_SELECT,
+    });
+    return new Map(rows.map((row) => [row.id, toItem(row)]));
+  }
+}
+
+/** Dans l'ordre des commandes, puis de leurs lignes. */
+@Injectable()
+export class PrismaOrderedItemsReader extends OrderedItemsReader {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async itemsOfOrders(orderIds: readonly string[]): Promise<ReadonlyMap<string, InvoiceableItem>> {
+    const rows = await this.prisma.folieShopPurchaseOrderItem.findMany({
+      where: { line: { orderId: { in: [...orderIds] } } },
+      select: ITEM_SELECT,
+      orderBy: [
+        { line: { order: { reference: "asc" } } },
+        { line: { position: "asc" } },
+        { id: "asc" },
+      ],
     });
     return new Map(rows.map((row) => [row.id, toItem(row)]));
   }

@@ -76,7 +76,7 @@ export class InvoiceNumberTakenError extends BusinessError {
   constructor(number: string) {
     super(
       "folie_shop.supplier_invoice.number_taken",
-      `La facture « ${number} » de ce fournisseur est déjà saisie : ouvrez-la, ou annulez-la si c'est un brouillon à refaire.`,
+      `La facture « ${number} » de ce fournisseur est déjà saisie : ouvrez-la. Pour la refaire, annulez-la si c'est un brouillon, contre-passez-la si elle est validée.`,
     );
   }
 }
@@ -160,6 +160,25 @@ export class PriceGapAwaitsReceiptError extends BusinessError {
     super(
       "folie_shop.supplier_invoice.price_gap_awaits_receipt",
       `Le prix facturé n'est pas celui de la commande, et des pièces facturées sont encore attendues : ${named.join(", ")}. Réceptionnez-les d'abord, ou soldez la commande si elles ne viendront pas, puis validez la facture.`,
+    );
+  }
+}
+
+export class SupplierInvoiceNotValidatedError extends BusinessError {
+  constructor(number: string, status: string) {
+    super(
+      "folie_shop.supplier_invoice.not_validated",
+      `La facture ${number} est ${status} : seule une facture validée se contre-passe. Un brouillon s'annule.`,
+    );
+  }
+}
+
+/** @param later leurs numéros, la plus récente d'abord. */
+export class LaterInvoicesFirstError extends BusinessError {
+  constructor(number: string, later: readonly string[]) {
+    super(
+      "folie_shop.supplier_invoice.later_invoices_first",
+      `La facture ${number} n'est pas la dernière sur ces articles : une facture suivante a compté ses pièces après elle. Contre-passez d'abord, dans cet ordre : ${later.join(", ")}.`,
     );
   }
 }

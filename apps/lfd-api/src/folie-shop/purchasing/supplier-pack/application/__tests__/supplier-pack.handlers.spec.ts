@@ -122,7 +122,7 @@ describe("les refus de DeclareSupplierPackHandler n'écrivent rien", () => {
   it("refuse le carton d'un fournisseur archivé : ni carton, ni trace", async () => {
     const w = purchasingWorld();
     const archived = declaredSupplier();
-    archived.archive([], []);
+    archived.archive([], [], []);
     w.suppliers.seed(archived);
     w.catalogue.active.add("MUG");
     await expect(

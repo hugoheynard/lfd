@@ -9,9 +9,15 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AddLandedCostCommand } from "../application/add-landed-cost.js";
 import { AddLateLandedCostCommand } from "../application/add-late-landed-cost.js";
 import { GetLandedCostsQuery } from "../application/get-landed-costs.js";
+import { ReverseLateLandedCostCommand } from "../application/reverse-late-landed-cost.js";
 import { WithdrawLandedCostCommand } from "../application/withdraw-landed-cost.js";
 import type { LandedCostsView } from "../domain/ports/landed-costs.reader.js";
-import { addLandedCostSchema, type AddLandedCostBody } from "./landed-cost-payloads.js";
+import {
+  addLandedCostSchema,
+  reverseLandedCostSchema,
+  type AddLandedCostBody,
+  type ReverseLandedCostBody,
+} from "./landed-cost-payloads.js";
 
 /**
  * **Les frais d'approche d'un conteneur** — les lire, en ajouter, en retirer
@@ -49,7 +55,7 @@ export class AdminLandedCostsController {
     return { id };
   }
 
-  /** Un frais connu après la réception : il revalorise le stock, et ne se retire plus. */
+  /** Un frais connu après la réception : il revalorise le stock, et se contre-passe au lieu de se retirer. */
   @Post(":shipmentId/late")
   async addLate(
     @Param("shipmentId") shipmentId: string,
@@ -61,6 +67,20 @@ export class AdminLandedCostsController {
       new AddLateLandedCostCommand(shipmentId, body, staffUserId, intentKey),
     );
     return { id };
+  }
+
+  /** Un frais tardif saisi par erreur : le stock reprend l'opposé de ce qu'il avait écrit. */
+  @Post(":shipmentId/:costId/reverse")
+  @HttpCode(204)
+  @Idempotent("un frais ne se contre-passe pas deux fois : le rejeu est refusé (409)")
+  async reverse(
+    @Param("shipmentId") shipmentId: string,
+    @Param("costId") costId: string,
+    @Body(new ZodBody(reverseLandedCostSchema)) body: ReverseLandedCostBody,
+  ): Promise<void> {
+    await this.commands.execute<ReverseLateLandedCostCommand, void>(
+      new ReverseLateLandedCostCommand(shipmentId, costId, body.reason),
+    );
   }
 
   @Post(":shipmentId/:costId/withdraw")

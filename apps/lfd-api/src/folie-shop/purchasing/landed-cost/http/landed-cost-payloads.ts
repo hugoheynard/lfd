@@ -11,3 +11,6 @@ export const addLandedCostSchema = z.strictObject({
   allocation: z.enum(LANDED_COST_ALLOCATIONS).default("value"),
 });
 export type AddLandedCostBody = z.infer<typeof addLandedCostSchema>;
+
+export const reverseLandedCostSchema = z.strictObject({ reason: z.string() });
+export type ReverseLandedCostBody = z.infer<typeof reverseLandedCostSchema>;

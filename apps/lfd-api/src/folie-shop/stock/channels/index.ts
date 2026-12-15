@@ -21,10 +21,17 @@ export type { IncomingStock, IncomingStockSource } from "./incoming-stock.reader
 /** Par lot d'articles de commande : le reçu, réception par réception (les achats). */
 export { ReceivedQuantitiesReader } from "./received-quantities.reader.js";
 export type { ReceivedQuantity } from "./received-quantities.reader.js";
+/** D'où des pièces peuvent repartir chez le fournisseur (les achats). */
+export { DeparturePlacesReader } from "./departure-places.reader.js";
+export type { DeparturePlace } from "./departure-places.reader.js";
 
 /**
  * ## Ce qu'on peut demander au stock d'écrire
  */
-/** Un frais tardif ou un écart de facture : la valeur suit le coût réel (les achats). */
+/** Un frais tardif ou un écart de facture, et leur contre-passation : la valeur suit le coût réel (les achats). */
 export { StockRevaluationDesk } from "./stock-revaluation.desk.js";
 export type { LateApproachCost, ReceivedPriceGap } from "./stock-revaluation.desk.js";
+/** Un retour au fournisseur : son numéro, la sortie de ses pièces, ce que l'avoir ne rend pas (les achats). */
+export { SupplierReturnReferences } from "./supplier-return-references.js";
+export { SupplierReturnDesk } from "./supplier-return.desk.js";
+export type { ReturnCredit, ReturnedPieces, ReturnSettlement } from "./supplier-return.desk.js";

@@ -231,6 +231,14 @@ const INVOICE_SCENARIOS: ScenarioSet = {
       currencyCode: "USD",
     },
   }),
+  [routeKey(
+    "folie-shop/purchasing/supplier-return/http/admin-supplier-returns.controller.ts",
+    "draft",
+  )]: async ({ ctx }) => ({
+    sub: STAFF,
+    path: "/folie-shop/admin/purchasing/supplier-returns",
+    body: { supplierId: await seededSupplier(ctx), orderId: null },
+  }),
 };
 
 const RECEIPT_SCENARIOS: ScenarioSet = {

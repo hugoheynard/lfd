@@ -2,11 +2,12 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CurrencyCode } from "../../shared/domain/currency-code.js";
 import type { SettledPieces, SupplierInvoiceLine } from "../domain/entities/invoice-line.js";
+import type { SupplierInvoiceStatus } from "../domain/entities/supplier-invoice.js";
 import {
   InvoicedItemNotFoundError,
   SupplierInvoiceNotFoundError,
 } from "../domain/errors/supplier-invoice-errors.js";
-import { InvoiceableItemsReader } from "../domain/ports/invoiceable-items.js";
+import { InvoiceableItemsReader, OrderedItemsReader } from "../domain/ports/invoiceable-items.js";
 import {
   SupplierInvoiceReader,
   type StoredSupplierInvoice,
@@ -42,11 +43,32 @@ export interface SupplierInvoiceLineView extends SettledPieces {
   readonly gaps: readonly InvoiceGapView[];
 }
 
+/** Un article reçu des mêmes commandes, qu'aucune facture ne couvre en entier. */
+export interface UninvoicedItemView {
+  readonly orderItemId: string;
+  readonly orderId: string;
+  readonly orderReference: string;
+  readonly sku: string;
+  readonly received: number;
+  /** Par d'autres factures validées. */
+  readonly invoiced: number;
+  readonly uninvoiced: number;
+}
+
 export interface SupplierInvoiceView extends Omit<StoredSupplierInvoice, "lines"> {
   readonly currencyExponent: number;
   readonly totalMinor: number;
   readonly lines: readonly SupplierInvoiceLineView[];
+  /**
+   * Reçus des commandes que la facture vise, et absents de ses lignes. Une
+   * information : elle ne retient pas la validation. Au moment de la lecture,
+   * validée comprise ; vide pour une facture annulée ou contre-passée.
+   */
+  readonly receivedNotInvoiced: readonly UninvoicedItemView[];
 }
+
+/** Les états où la facture compte, ou comptera. */
+const COUNTED: readonly SupplierInvoiceStatus[] = ["draft", "validated"];
 
 /**
  * Une facture et son rapprochement (`plan-stock.md`, § 4.7) : recalculé tant
@@ -60,6 +82,7 @@ export class GetSupplierInvoiceHandler implements IQueryHandler<
   constructor(
     private readonly reader: SupplierInvoiceReader,
     private readonly items: InvoiceableItemsReader,
+    private readonly ordered: OrderedItemsReader,
     private readonly figures: InvoiceFiguresSource,
   ) {}
 
@@ -76,8 +99,29 @@ export class GetSupplierInvoiceHandler implements IQueryHandler<
       currencyExponent: CurrencyCode.of(invoice.currencyCode).exponent,
       totalMinor: lines.reduce((sum, line) => sum + line.totalMinor, 0),
       lines,
+      receivedNotInvoiced: COUNTED.includes(invoice.status) ? await this.uninvoicedOf(lines) : [],
     };
   }
+
+  private async uninvoicedOf(
+    lines: readonly SupplierInvoiceLineView[],
+  ): Promise<readonly UninvoicedItemView[]> {
+    const orderIds = [...new Set(lines.map((line) => line.orderId))];
+    if (orderIds.length === 0) {
+      return [];
+    }
+    const own = new Set(lines.map((line) => line.orderItemId));
+    const items = await this.ordered.itemsOfOrders(orderIds);
+    const figures = await this.figures.of(new Map([...items].filter(([id]) => !own.has(id))));
+    return [...figures.values()].map(uninvoicedView).filter((view) => view.uninvoiced > 0);
+  }
+}
+
+function uninvoicedView(figures: InvoiceFigures): UninvoicedItemView {
+  const { orderItemId, orderId, orderReference, sku } = figures.item;
+  const [received, invoiced] = [receivedPieces(figures), figures.invoicedBefore];
+  const uninvoiced = Math.max(0, received - invoiced);
+  return { orderItemId, orderId, orderReference, sku, received, invoiced, uninvoiced };
 }
 
 function lineView(

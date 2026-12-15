@@ -18,7 +18,7 @@
       "colonne": "folie_shop.stock_cost_variance.actor_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a saisi le coût tardif (un frais d'approche, une facture fournisseur) dont une part est allée en écart de coût (`folie_shop.stock_cost_variance`, documentation/folie-shop/plan-stock.md, § 4.5, § 9.3). L'écart ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "finalite": "Tracer quel membre du staff a écrit un écart de coût : un frais d'approche tardif ou une facture fournisseur, leur contre-passation, un retour au fournisseur soldé (`folie_shop.stock_cost_variance`, documentation/folie-shop/plan-stock.md, § 4.5, § 4.7, § 4.8, § 9.3). L'écart ne se réécrit pas ; aucune durée n'est encore décidée.",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false

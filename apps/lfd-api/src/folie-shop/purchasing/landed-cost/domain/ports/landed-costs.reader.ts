@@ -1,10 +1,14 @@
-import type { LandedCost } from "../entities/landed-costs.js";
+import type { CostReversal, LandedCost } from "../entities/landed-costs.js";
+
+export type CountedCost = Omit<LandedCost, "withdrawnAt" | "reversal">;
 
 export interface LandedCostsView {
   readonly shipmentId: string;
   readonly reference: string;
   /** Les frais qui comptent, dans l'ordre de saisie. */
-  readonly costs: readonly Omit<LandedCost, "withdrawnAt">[];
+  readonly costs: readonly CountedCost[];
+  /** Les frais tardifs contre-passés, hors de la somme. */
+  readonly reversed: readonly (CountedCost & { readonly reversal: CostReversal })[];
   /** Leur somme, en centimes d'euro. */
   readonly totalCents: number;
 }

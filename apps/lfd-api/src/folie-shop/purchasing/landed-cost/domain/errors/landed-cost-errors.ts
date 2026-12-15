@@ -46,7 +46,7 @@ export class LandedCostsClosedError extends BusinessError {
   constructor(shipmentReference: string, status: string) {
     super(
       "folie_shop.landed_cost.closed",
-      `Le conteneur ${shipmentReference} est ${status} : ses frais ne changent plus. S'il est réceptionné et qu'une facture arrive après coup, ajoutez-la comme frais tardif.`,
+      `Le conteneur ${shipmentReference} est ${status} : ses frais ne changent plus. S'il est réceptionné et qu'une facture arrive après coup, ajoutez-la comme frais tardif. Un frais tardif saisi par erreur se contre-passe.`,
     );
   }
 }
@@ -56,6 +56,24 @@ export class LateCostBeforeReceiptError extends BusinessError {
     super(
       "folie_shop.landed_cost.not_received",
       `Le conteneur ${shipmentReference} est ${status}, pas réceptionné : un frais tardif s'ajoute après sa réception. Avant elle, ajoutez un frais ordinaire.`,
+    );
+  }
+}
+
+export class CostNotLateError extends BusinessError {
+  constructor(shipmentReference: string) {
+    super(
+      "folie_shop.landed_cost.not_late",
+      `Ce frais du conteneur ${shipmentReference} a été saisi avant sa réception : il ne se contre-passe pas. Tant que le conteneur n'est pas réceptionné, retirez-le.`,
+    );
+  }
+}
+
+export class CostAlreadyReversedError extends BusinessError {
+  constructor(shipmentReference: string) {
+    super(
+      "folie_shop.landed_cost.already_reversed",
+      `Ce frais du conteneur ${shipmentReference} est déjà contre-passé : ajoutez un frais tardif s'il fallait le garder.`,
     );
   }
 }

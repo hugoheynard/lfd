@@ -34,6 +34,7 @@ describe("LandedCosts", () => {
       invoiceReference: "FRET-77",
       withdrawnAt: null,
       late: false,
+      reversal: null,
     });
     expect(costs.add({ ...FREIGHT, id: "c-2", invoiceReference: " " }).invoiceReference).toBeNull();
   });
@@ -118,8 +119,8 @@ describe("LandedCosts : les frontières", () => {
         shipmentReference: "MSKU-1",
         shipmentStatus: status,
         costs: [
-          { ...FREIGHT, withdrawnAt: null, late: false },
-          { ...FREIGHT, id: "c-2", withdrawnAt: AT, late: false },
+          { ...FREIGHT, withdrawnAt: null, late: false, reversal: null },
+          { ...FREIGHT, id: "c-2", withdrawnAt: AT, late: false, reversal: null },
         ],
       });
       expect(() => costs.withdraw("c-1", AT)).toThrow(LandedCostsClosedError);

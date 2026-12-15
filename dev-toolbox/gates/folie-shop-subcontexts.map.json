@@ -68,6 +68,9 @@
     "FolieShopPackingListLayout": "purchasing",
     "FolieShopSupplierInvoice": "purchasing",
     "FolieShopSupplierInvoiceLine": "purchasing",
-    "FolieShopSupplierInvoiceGap": "purchasing"
+    "FolieShopSupplierInvoiceGap": "purchasing",
+    "FolieShopSupplierReturn": "purchasing",
+    "FolieShopSupplierReturnLine": "purchasing",
+    "FolieShopSupplierCredit": "purchasing"
   }
 }

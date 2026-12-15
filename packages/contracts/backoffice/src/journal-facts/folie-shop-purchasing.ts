@@ -4,14 +4,14 @@ import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from 
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs, factures fournisseur
- * (`documentation/folie-shop/plan-stock.md`, § 4.1–4.7 et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
+ * commandes fournisseur, conteneurs, factures et retours au fournisseur
+ * (`documentation/folie-shop/plan-stock.md`, § 4.1–4.8 et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
  * `journal.append`, dans la transaction du geste.
  *
  * Un fournisseur s'y cite par son nom figé à l'écriture, un carton par sa
  * référence chez le fournisseur, une commande par sa référence à nous
  * (`PO-2026-0001`), un conteneur par son numéro, une facture par celui que
- * le fournisseur lui a donné.
+ * le fournisseur lui a donné, un retour par le nôtre (`RF-2026-0001`).
  *
  * 🔴 Aucun prix : le journal se lit avec le droit de l'application, et le
  * coût est sous `folie_shop_stock_value` (§ 2). Un prix posé se dit sans son
@@ -57,6 +57,19 @@ const invoicedItem = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
       order: z.string().min(1),
       sku: z.string().min(1),
       ...extra,
+    }),
+  );
+
+/** Des pièces qui repartent d'une adresse : jamais leur valeur. */
+const returnedItem = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      sku: z.string().min(1),
+      pieces: count(),
+      reason: z.enum(["defect", "wrong_item", "surplus"]),
+      location: z.string().min(1),
+      bin: z.string().min(1),
     }),
   );
 
@@ -173,6 +186,8 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
   "folie_shop_shipment.cost_withdrawn": landedCost(),
   /** Un frais connu après la réception : il a revalorisé le stock. */
   "folie_shop_shipment.late_cost_added": landedCost(),
+  /** Le motif reste au conteneur, sous le droit de la valeur : il peut citer un montant. */
+  "folie_shop_shipment.late_cost_reversed": landedCost(),
   /** Une facture fournisseur commencée ; `issuedOn` : le jour qu'elle porte. */
   "folie_shop_supplier_invoice.drafted": ofSupplier({
     issuedOn: day(),
@@ -194,4 +209,20 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
   /** `pieces` : le total facturé. */
   "folie_shop_supplier_invoice.validated": ofSupplier({ pieces: count() }),
   "folie_shop_supplier_invoice.cancelled": named(),
+  /** Validée par erreur, et contre-passée ; le motif reste sur la facture. */
+  "folie_shop_supplier_invoice.reversed": ofSupplier({ pieces: count() }),
+  /** `order` : la commande d'origine, `null` si on ne la connaît pas. */
+  "folie_shop_supplier_return.drafted": ofSupplier({ order: z.string().min(1).nullable() }),
+  "folie_shop_supplier_return.line_set": returnedItem(),
+  "folie_shop_supplier_return.line_removed": returnedItem(),
+  /** `pieces` : le total sorti du stock. */
+  "folie_shop_supplier_return.shipped": ofSupplier({ pieces: count() }),
+  /** Soldé par un avoir, cité par son numéro, jamais par son montant. */
+  "folie_shop_supplier_return.credited": ofSupplier({
+    pieces: count(),
+    creditNumber: z.string().min(1),
+  }),
+  /** Soldé sans rien ; le motif du fournisseur reste sur le retour. */
+  "folie_shop_supplier_return.refused": ofSupplier({ pieces: count() }),
+  "folie_shop_supplier_return.cancelled": named(),
 } as const satisfies JournalFactFamily;

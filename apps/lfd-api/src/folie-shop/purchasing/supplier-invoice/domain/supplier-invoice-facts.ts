@@ -13,6 +13,7 @@ export const SUPPLIER_INVOICE_FACTS = {
   gapAccepted: "folie_shop_supplier_invoice.gap_accepted",
   validated: "folie_shop_supplier_invoice.validated",
   cancelled: "folie_shop_supplier_invoice.cancelled",
+  reversed: "folie_shop_supplier_invoice.reversed",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export const SUPPLIER_INVOICE_SUBJECT = "folie_shop_supplier_invoice";

@@ -44,7 +44,7 @@ export function requireItem(
   return item;
 }
 
-/** @throws {InvoiceNumberTakenError} une AUTRE facture non annulée de ce fournisseur porte ce numéro. */
+/** @throws {InvoiceNumberTakenError} une AUTRE facture de ce fournisseur, en brouillon ou validée, porte ce numéro. */
 export async function assertNumberFree(
   holders: InvoiceNumberHolders,
   invoice: SupplierInvoice,

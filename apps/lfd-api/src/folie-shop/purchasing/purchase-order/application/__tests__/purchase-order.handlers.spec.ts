@@ -347,7 +347,7 @@ describe("DraftPurchaseOrderHandler, les refus et les valeurs données", () => {
   it("refuse un fournisseur archivé, sans écrire ni tracer", async () => {
     const w = world();
     const archived = declaredSupplier("sup-1");
-    archived.archive([], []);
+    archived.archive([], [], []);
     w.suppliers.seed(archived);
     await expect(drafted(w)).rejects.toBeInstanceOf(SupplierArchivedError);
     expect(w.orders.rows.size).toBe(0);

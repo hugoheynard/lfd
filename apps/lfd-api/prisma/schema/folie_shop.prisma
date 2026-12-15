@@ -783,6 +783,8 @@ model FolieShopSupplier {
   packingLists          FolieShopPackingList[]
   packingListLayout     FolieShopPackingListLayout?
   invoices              FolieShopSupplierInvoice[]
+  returns               FolieShopSupplierReturn[]
+  credits               FolieShopSupplierCredit[]
 
   @@map("supplier")
   @@schema("folie_shop")
@@ -852,6 +854,7 @@ model FolieShopPurchaseOrder {
   /// ou abandonnée en brouillon (`purchase_order_placed_at_by_status`).
   placedAt              DateTime?                    @map("placed_at") @db.Timestamptz(3)
   lines                 FolieShopPurchaseOrderLine[]
+  returns               FolieShopSupplierReturn[]
 
   @@index([supplierId, status])
   @@index([status])
@@ -1016,6 +1019,9 @@ model FolieShopLandedCost {
   withdrawnAt      DateTime?                     @map("withdrawn_at") @db.Timestamptz(3)
   /// Connu après la réception : il a revalorisé le stock, et ne se retire plus.
   late             Boolean                       @default(false)
+  /// L'instant de sa contre-passation, une seule, pour un frais tardif ; il reste écrit.
+  reversedAt       DateTime?                     @map("reversed_at") @db.Timestamptz(3)
+  reversalReason   String?                       @map("reversal_reason")
 
   @@index([shipmentId])
   @@map("landed_cost")
@@ -1115,10 +1121,12 @@ model FolieShopShipmentReceiptLine {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// L'état d'une facture fournisseur (§ 4.7) : une valeur écrite, elle garde son nom.
+/// `reversed` : validée par erreur, et contre-passée.
 enum FolieShopSupplierInvoiceStatus {
   draft
   validated
   cancelled
+  reversed
 
   @@map("supplier_invoice_status")
   @@schema("folie_shop")
@@ -1136,9 +1144,10 @@ enum FolieShopSupplierInvoiceGapKind {
 }
 
 /// Une **facture fournisseur** (§ 4.7), dans la devise des commandes qu'elle
-/// vise. Le numéro est unique par fournisseur parmi les factures non annulées
-/// (`supplier_invoice_number`, unicité partielle posée par la migration).
-/// Validée ou annulée, elle ne change plus (un déclencheur le tient).
+/// vise. Le numéro est unique par fournisseur parmi les brouillons et les
+/// validées (`supplier_invoice_number`, unicité partielle posée par la migration).
+/// Validée, elle ne peut plus que se contre-passer, une fois ; annulée ou
+/// contre-passée, elle ne change plus (un déclencheur le tient).
 model FolieShopSupplierInvoice {
   id           String                         @id
   supplierId   String                         @map("supplier_id")
@@ -1151,6 +1160,8 @@ model FolieShopSupplierInvoice {
   draftedAt    DateTime                       @map("drafted_at") @db.Timestamptz(3)
   validatedAt  DateTime?                      @map("validated_at") @db.Timestamptz(3)
   cancelledAt  DateTime?                      @map("cancelled_at") @db.Timestamptz(3)
+  reversedAt     DateTime?                    @map("reversed_at") @db.Timestamptz(3)
+  reversalReason String?                      @map("reversal_reason")
   lines        FolieShopSupplierInvoiceLine[]
 
   @@index([supplierId, status])
@@ -1199,6 +1210,115 @@ model FolieShopSupplierInvoiceGap {
 
   @@id([invoiceId, orderItemId, kind])
   @@map("supplier_invoice_gap")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les retours au fournisseur et leurs avoirs (lot S7 de
+// documentation/folie-shop/plan-stock.md, § 4.8).
+// Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'un retour au fournisseur (§ 4.8) : une valeur écrite, elle garde son nom.
+enum FolieShopSupplierReturnStatus {
+  draft
+  shipped
+  settled
+  cancelled
+
+  @@map("supplier_return_status")
+  @@schema("folie_shop")
+}
+
+/// Pourquoi des pièces repartent : un défaut, une erreur de taille ou de couleur, un surplus.
+enum FolieShopSupplierReturnReason {
+  defect
+  wrong_item
+  surplus
+
+  @@map("supplier_return_reason")
+  @@schema("folie_shop")
+}
+
+/// Comment un retour s'est soldé : un avoir, ou le refus du fournisseur.
+enum FolieShopSupplierReturnOutcome {
+  credited
+  refused
+
+  @@map("supplier_return_outcome")
+  @@schema("folie_shop")
+}
+
+/// Un **retour au fournisseur** (§ 4.8). Ses dates suivent son état, et il ne
+/// revient jamais en arrière (des contraintes et un déclencheur le tiennent).
+model FolieShopSupplierReturn {
+  id            String                          @id
+  /// `RF-<année>-<numéro>` ; jamais réécrit.
+  reference     String                          @unique
+  supplierId    String                          @map("supplier_id")
+  supplier      FolieShopSupplier               @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// La commande d'origine ; `null` : on ne la connaît pas.
+  orderId       String?                         @map("order_id")
+  order         FolieShopPurchaseOrder?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status        FolieShopSupplierReturnStatus   @default(draft)
+  outcome       FolieShopSupplierReturnOutcome?
+  /// Ce que le fournisseur a répondu ; seulement pour un refus.
+  refusalReason String?                         @map("refusal_reason")
+  draftedAt     DateTime                        @map("drafted_at") @db.Timestamptz(3)
+  shippedAt     DateTime?                       @map("shipped_at") @db.Timestamptz(3)
+  settledAt     DateTime?                       @map("settled_at") @db.Timestamptz(3)
+  cancelledAt   DateTime?                       @map("cancelled_at") @db.Timestamptz(3)
+  lines         FolieShopSupplierReturnLine[]
+  credit        FolieShopSupplierCredit?
+
+  @@index([supplierId, status])
+  @@index([status, draftedAt])
+  @@index([orderId])
+  @@map("supplier_return")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de retour : des pièces d'un SKU à une adresse du stock, citée par
+/// identifiant opaque avec son nom du moment. `value_millicents` fige la
+/// valeur sortie à l'expédition ; `null` avant.
+model FolieShopSupplierReturnLine {
+  returnId        String                        @map("return_id")
+  supplierReturn  FolieShopSupplierReturn       @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  locationId      String                        @map("location_id")
+  binId           String                        @map("bin_id")
+  itemRef         String                        @map("item_ref")
+  /// L'ordre d'ajout, à partir de 1.
+  position        Int
+  locationName    String                        @map("location_name")
+  binCode         String                        @map("bin_code")
+  pieces          Int
+  reason          FolieShopSupplierReturnReason
+  valueMillicents BigInt?                       @map("value_millicents")
+
+  @@id([returnId, locationId, binId, itemRef])
+  @@map("supplier_return_line")
+  @@schema("folie_shop")
+}
+
+/// L'**avoir** d'un fournisseur (§ 4.8), rapproché de son retour et jamais d'une
+/// commande. Le numéro est unique par fournisseur, sans égard à la casse
+/// (`supplier_credit_number`, posée par la migration). Écrit une fois.
+model FolieShopSupplierCredit {
+  returnId        String                  @id @map("return_id")
+  supplierReturn  FolieShopSupplierReturn @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  supplierId      String                  @map("supplier_id")
+  supplier        FolieShopSupplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  number          String
+  issuedOn        DateTime                @map("issued_on") @db.Date
+  currencyCode    String                  @map("currency_code")
+  /// En unité mineure de la devise (ISO 4217).
+  amountMinor     Int                     @map("amount_minor")
+  /// Combien d'unités de la devise valent un euro, en millionièmes.
+  perEuroMicros   BigInt                  @map("per_euro_micros")
+  /// Le montant converti en euros, au taux figé.
+  valueMillicents BigInt                  @map("value_millicents")
+
+  @@map("supplier_credit")
   @@schema("folie_shop")
 }
 
@@ -1523,10 +1643,12 @@ model FolieShopStockTransferScan {
 // sous-contexte `src/folie-shop/stock/`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Les pièces qui ont leur suite de numéros : les inventaires et les pertes.
+/// Les pièces qui ont leur suite de numéros : les inventaires, les pertes et
+/// les retours au fournisseur.
 enum FolieShopStockDocumentSeries {
   count
   write_off
+  supplier_return
 
   @@map("stock_document_series")
   @@schema("folie_shop")

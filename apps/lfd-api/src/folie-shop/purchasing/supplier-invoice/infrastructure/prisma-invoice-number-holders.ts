@@ -14,7 +14,7 @@ export class PrismaInvoiceNumberHolders extends InvoiceNumberHolders {
       where: {
         supplierId,
         number: { equals: number, mode: "insensitive" },
-        status: { not: "cancelled" },
+        status: { in: ["draft", "validated"] },
       },
       select: { id: true },
     });

@@ -34,6 +34,9 @@ export const acceptGapSchema = z.strictObject({
 });
 export type AcceptGapBody = z.infer<typeof acceptGapSchema>;
 
+export const reverseInvoiceSchema = z.strictObject({ reason: z.string() });
+export type ReverseInvoiceBody = z.infer<typeof reverseInvoiceSchema>;
+
 export const invoiceStatusQuerySchema = z.strictObject({
   status: z.enum(SUPPLIER_INVOICE_STATUSES).default("draft"),
 });

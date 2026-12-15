@@ -3,7 +3,10 @@ import {
   SHIPMENT_STATUS_WORDS,
   type ShipmentStatus,
 } from "../../../shipment/domain/entities/shipment.js";
+import { reversalReason } from "../../../shared/domain/reversal-reason.js";
 import {
+  CostAlreadyReversedError,
+  CostNotLateError,
   InvalidCostInvoiceReferenceError,
   InvalidLandedCostAmountError,
   LandedCostNotFoundError,
@@ -43,9 +46,16 @@ export interface LandedCost {
   readonly withdrawnAt: Date | null;
   /** Connu après la réception : il a revalorisé le stock. */
   readonly late: boolean;
+  /** Sa contre-passation, une seule ; `null` : le frais compte. Seulement pour un frais tardif. */
+  readonly reversal: CostReversal | null;
 }
 
-export type LandedCostInput = Omit<LandedCost, "withdrawnAt" | "late">;
+export interface CostReversal {
+  readonly at: Date;
+  readonly reason: string;
+}
+
+export type LandedCostInput = Omit<LandedCost, "withdrawnAt" | "late" | "reversal">;
 
 export interface LandedCostsSnapshot {
   readonly shipmentId: string;
@@ -62,8 +72,8 @@ export interface LandedCostsSnapshot {
  * Un frais retiré reste écrit, avec l'instant de son retrait : le journal ne
  * porte aucun montant, lui seul dit ce qui avait été saisi. Un frais saisi
  * avant la réception se répartit avec elle ; un frais connu après elle est un
- * autre geste ({@link LandedCosts.addLate}), qui revalorise aussitôt le stock
- * et ne se retire donc plus.
+ * autre geste ({@link LandedCosts.addLate}), qui revalorise aussitôt le stock :
+ * il ne se retire plus, il se contre-passe ({@link LandedCosts.reverseLate}).
  */
 export class LandedCosts {
   private constructor(private state: LandedCostsSnapshot) {}
@@ -114,6 +124,7 @@ export class LandedCosts {
       invoiceReference: invoiceReference(input.invoiceReference),
       withdrawnAt: null,
       late,
+      reversal: null,
     };
     this.state = { ...this.state, costs: [...this.state.costs, cost] };
     return cost;
@@ -139,12 +150,36 @@ export class LandedCosts {
     return cost;
   }
 
+  /**
+   * Contre-passe un frais tardif saisi par erreur : il reste écrit, et ne
+   * compte plus.
+   *
+   * @throws {LandedCostNotFoundError | CostNotLateError | CostAlreadyReversedError}
+   * @throws {InvalidReversalReasonError}
+   */
+  reverseLate(costId: string, input: { readonly reason: string; readonly at: Date }): LandedCost {
+    const cost = this.state.costs.find((candidate) => candidate.id === costId);
+    if (cost === undefined) {
+      throw new LandedCostNotFoundError(this.shipmentReference);
+    }
+    if (!cost.late) {
+      throw new CostNotLateError(this.shipmentReference);
+    }
+    if (cost.reversal !== null) {
+      throw new CostAlreadyReversedError(this.shipmentReference);
+    }
+    const reversed = { ...cost, reversal: { at: input.at, reason: reversalReason(input.reason) } };
+    const costs = this.state.costs.map((other) => (other === cost ? reversed : other));
+    this.state = { ...this.state, costs };
+    return reversed;
+  }
+
   toPersistence(): LandedCostsSnapshot {
     return this.state;
   }
 
   private get counted(): readonly LandedCost[] {
-    return this.state.costs.filter((cost) => cost.withdrawnAt === null);
+    return this.state.costs.filter((cost) => cost.withdrawnAt === null && cost.reversal === null);
   }
 
   private assertOpen(): void {

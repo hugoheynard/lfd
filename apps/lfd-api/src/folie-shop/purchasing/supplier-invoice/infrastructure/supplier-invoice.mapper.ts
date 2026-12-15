@@ -27,6 +27,8 @@ export function toSnapshot(row: InvoiceWithParts): SupplierInvoiceSnapshot {
     draftedAt: row.draftedAt,
     validatedAt: row.validatedAt,
     cancelledAt: row.cancelledAt,
+    reversedAt: row.reversedAt,
+    reversalReason: row.reversalReason,
     lines: row.lines.map(toLine),
   };
 }

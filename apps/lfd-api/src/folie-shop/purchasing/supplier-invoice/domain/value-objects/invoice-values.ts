@@ -1,14 +1,10 @@
-import { addDays } from "@lfd/contracts";
-
+import { isIssuedDay } from "../../../shared/domain/issued-day.js";
 import {
   InvalidInvoiceDayError,
   InvalidInvoiceNumberError,
 } from "../errors/supplier-invoice-errors.js";
 
 const NUMBER_MAX_LENGTH = 64;
-const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
-/** Un fournisseur d'Asie date déjà de demain quand il est encore aujourd'hui à Paris. */
-const AHEAD_OF_PARIS_DAYS = 1;
 
 /** Le numéro que porte la facture. @throws {InvalidInvoiceNumberError} */
 export function invoiceNumber(value: string): string {
@@ -27,12 +23,7 @@ export function invoiceNumber(value: string): string {
  */
 export function invoiceDay(value: string, today: string): string {
   const day = value.trim();
-  // Un jour du calendrier se relit à l'identique ; un 31 février glisserait en mars.
-  if (
-    !DAY_SHAPE.test(day) ||
-    addDays(day, 0) !== day ||
-    day > addDays(today, AHEAD_OF_PARIS_DAYS)
-  ) {
+  if (!isIssuedDay(day, today)) {
     throw new InvalidInvoiceDayError(value);
   }
   return day;

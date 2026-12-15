@@ -44,6 +44,7 @@ export class PrismaEnteredReceiptsReader extends EnteredReceiptsReader {
     const rows = await this.prisma.folieShopStockReceipt.findMany({
       where: { ...where, status: "validated" },
       include: ENTERED_PARTS,
+      orderBy: [{ validatedAt: "asc" }, { id: "asc" }],
     });
     const bins = await this.prisma.folieShopStockBin.findMany({
       where: { locationId: { in: rows.map((row) => row.warehouseId) }, founding: true },

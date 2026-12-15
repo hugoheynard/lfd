@@ -32,8 +32,9 @@ export class PrismaSupplierInvoiceRepository extends SupplierInvoiceRepository {
   }
 
   async save(invoice: SupplierInvoice): Promise<void> {
-    const { id, lines, number, issuedOn, status, validatedAt, cancelledAt, ...kept } =
+    const { id, supplierId, currencyCode, draftedAt, lines, number, issuedOn, ...state } =
       invoice.toPersistence();
+    const kept = { supplierId, currencyCode, draftedAt };
     const details = { number, issuedOn: dateColumnOf(issuedOn) };
     const known = await this.prisma.folieShopSupplierInvoice.count({ where: { id } });
     try {
@@ -43,7 +44,7 @@ export class PrismaSupplierInvoiceRepository extends SupplierInvoiceRepository {
       await this.saveLines(id, lines);
       await this.prisma.folieShopSupplierInvoice.update({
         where: { id },
-        data: { ...details, status, validatedAt, cancelledAt },
+        data: { ...details, ...state },
       });
     } catch (error: unknown) {
       throw violatedConstraint(error)?.includes("supplier_invoice_number") === true

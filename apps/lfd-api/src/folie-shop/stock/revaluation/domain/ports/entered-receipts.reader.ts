@@ -8,6 +8,6 @@ export abstract class EnteredReceiptsReader {
   /** `null` : ce conteneur n'a pas de réception validée. */
   abstract ofShipment(shipmentId: string): Promise<EnteredReceipt | null>;
 
-  /** Une réception inconnue ou en comptage n'a pas d'entrée. */
+  /** Dans l'ordre des validations ; une réception inconnue ou en comptage n'a pas d'entrée. */
   abstract byIds(ids: readonly string[]): Promise<ReadonlyMap<string, EnteredReceipt>>;
 }

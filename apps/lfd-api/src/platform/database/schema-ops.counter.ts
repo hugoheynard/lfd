@@ -501,11 +501,14 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieShopShipmentLine: "folie_shop",
   FolieShopShipmentReceiptLine: "folie_shop",
   FolieShopSupplier: "folie_shop",
+  FolieShopSupplierCredit: "folie_shop",
   FolieShopSupplierInvoice: "folie_shop",
   FolieShopSupplierInvoiceGap: "folie_shop",
   FolieShopSupplierInvoiceLine: "folie_shop",
   FolieShopSupplierPack: "folie_shop",
   FolieShopSupplierPackLine: "folie_shop",
+  FolieShopSupplierReturn: "folie_shop",
+  FolieShopSupplierReturnLine: "folie_shop",
 };
 
 /** Le schéma d'un modèle, ou le seau du SQL brut quand il n'y a pas de modèle. */

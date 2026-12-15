@@ -93,9 +93,19 @@ export interface StockMovement {
 }
 
 /**
- * Un **écart de coût** (`plan-stock.md`, § 9.3) : la part d'un coût tardif que
- * le stock n'a pas pu prendre, parce que les pièces sont sorties ou que la
- * valeur serait passée sous zéro.
+ * Un **écart de coût** (`plan-stock.md`, § 9.3) : la part d'un coût que la
+ * valeur du stock ne porte pas.
+ *
+ * 🔴 Le signe, pour toutes les sources : **positif, la période coûte plus ;
+ * négatif, elle coûte moins.**
+ *
+ * - un frais tardif ou une hausse de prix, sur des pièces sorties : positif ;
+ *   une baisse de prix, ou sa part qui ferait passer la valeur sous zéro :
+ *   négatif ;
+ * - une contre-passation : l'opposé de ce qu'elle reprend ;
+ * - un retour au fournisseur soldé (§ 4.8) : valeur sortie moins avoir.
+ *   Positif si l'avoir rend moins, négatif s'il rend plus, toute la valeur
+ *   sortie si le fournisseur refuse.
  */
 export interface CostVariance {
   readonly id: string;

@@ -36,6 +36,10 @@ import {
   SUPPLIER_INVOICE_CONTROLLERS,
   SUPPLIER_INVOICE_PROVIDERS,
 } from "./supplier-invoice.providers.js";
+import {
+  SUPPLIER_RETURN_CONTROLLERS,
+  SUPPLIER_RETURN_PROVIDERS,
+} from "./supplier-return.providers.js";
 import { ArchiveSupplierPackHandler } from "./supplier-pack/application/archive-supplier-pack.js";
 import { DeclareSupplierPackHandler } from "./supplier-pack/application/declare-supplier-pack.js";
 import { GetSupplierPackHandler } from "./supplier-pack/application/get-supplier-pack.js";
@@ -65,7 +69,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs, factures fournisseur
+ * commandes fournisseur, conteneurs, factures et retours au fournisseur
  * (`documentation/folie-shop/plan-stock.md`, § 4).
  *
  * Il lit le catalogue (un SKU est-il commandable ?) et le stock (la
@@ -74,8 +78,8 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
  * l'à venir (`IncomingSupplyReader`) et ce qui est dû
  * (`SupplierLiabilityReader`), et implémente ce que le stock leur demande pour
  * une réception (`receiving/`). Un coût connu après elle passe par le comptoir
- * que le stock publie (`StockRevaluationDesk`). Les retours au fournisseur
- * viendront avec leur lot.
+ * que le stock publie (`StockRevaluationDesk`), un retour au fournisseur par
+ * `SupplierReturnDesk`.
  */
 @Module({
   imports: [FolieShopCatalogueModule, FolieShopStockModule],
@@ -86,6 +90,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     AdminPurchaseOrderPricesController,
     ...SHIPMENT_CONTROLLERS,
     ...SUPPLIER_INVOICE_CONTROLLERS,
+    ...SUPPLIER_RETURN_CONTROLLERS,
   ],
   providers: [
     { provide: SupplierRepository, useClass: PrismaSupplierRepository },
@@ -127,6 +132,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     ...SHIPMENT_PROVIDERS,
     ...RECEIVING_PROVIDERS,
     ...SUPPLIER_INVOICE_PROVIDERS,
+    ...SUPPLIER_RETURN_PROVIDERS,
   ],
   exports: [IncomingSupplyReader, SupplierLiabilityReader, ...RECEIVING_IMPLEMENTATIONS],
 })

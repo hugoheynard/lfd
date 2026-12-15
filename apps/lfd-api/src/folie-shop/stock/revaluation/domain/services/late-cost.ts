@@ -2,7 +2,7 @@ import type { LateApproachCost } from "../../../channels/stock-revaluation.desk.
 import type { RevaluationLine } from "../../../ledger/domain/stock-posting-line.js";
 import { splitApproachCost } from "../../../receipt/domain/services/receipt-valuation.js";
 import type { EnteredReceipt } from "../entered-receipt.js";
-import { revaluationLines } from "./revaluation-lines.js";
+import { revaluationLines, type ConcernedItem } from "./revaluation-lines.js";
 
 export interface LateCostSplit {
   readonly lines: readonly RevaluationLine[];
@@ -26,9 +26,14 @@ export function splitLateCost(
   );
   return {
     lines: revaluationLines(
-      receipt,
+      concernedItems(receipt),
       receipt.lines.map((line, index) => ({ sku: line.sku, amount: shares[index] ?? 0n })),
     ),
     unallocatedMillicents,
   };
+}
+
+/** Un frais d'approche vise tout ce que le conteneur a fait entrer. */
+export function concernedItems(receipt: EnteredReceipt): readonly ConcernedItem[] {
+  return receipt.lines.map(({ sku }) => ({ receipt, sku }));
 }

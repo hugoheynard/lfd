@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { reversalOf } from "./landed-cost.mapper.js";
 import { LandedCostsReader, type LandedCostsView } from "../domain/ports/landed-costs.reader.js";
 
 /** Adaptateur Prisma de la lecture des frais : les retirés n'en sortent pas. */
@@ -26,17 +27,28 @@ export class PrismaLandedCostsReader extends LandedCostsReader {
             allocation: true,
             addedAt: true,
             late: true,
+            reversedAt: true,
+            reversalReason: true,
           },
         },
       },
     });
-    return row === null
-      ? null
-      : {
-          shipmentId,
-          reference: row.reference,
-          costs: row.landedCosts,
-          totalCents: row.landedCosts.reduce((sum, cost) => sum + cost.amountCents, 0),
-        };
+    if (row === null) {
+      return null;
+    }
+    const all = row.landedCosts.map(({ reversedAt, reversalReason, ...cost }) => ({
+      cost,
+      reversal: reversalOf({ reversedAt, reversalReason }),
+    }));
+    const costs = all.flatMap(({ cost, reversal }) => (reversal === null ? [cost] : []));
+    return {
+      shipmentId,
+      reference: row.reference,
+      costs,
+      reversed: all.flatMap(({ cost, reversal }) =>
+        reversal === null ? [] : [{ ...cost, reversal }],
+      ),
+      totalCents: costs.reduce((sum, cost) => sum + cost.amountCents, 0),
+    };
   }
 }

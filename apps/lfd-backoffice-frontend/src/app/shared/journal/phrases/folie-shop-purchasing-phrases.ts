@@ -6,8 +6,8 @@ import { onSubject } from './referential-support';
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs, factures fournisseur
- * (`documentation/folie-shop/plan-stock.md`, § 4.1 à 4.7). La phrase nomme le
+ * commandes fournisseur, conteneurs, factures et retours au fournisseur
+ * (`documentation/folie-shop/plan-stock.md`, § 4.1 à 4.8). La phrase nomme le
  * geste et son sujet (un carton par sa référence, une commande par la nôtre,
  * une facture par le numéro du fournisseur) ; le fournisseur, les pièces et les dates passent
  * au détail. Ni prix ni frais n'ont leur montant au journal.
@@ -17,6 +17,7 @@ const PACK: Noun = { the: 'le carton fournisseur', a: 'un carton fournisseur' };
 const ORDER: Noun = { the: 'la commande fournisseur', a: 'une commande fournisseur' };
 const SHIPMENT: Noun = { the: 'le conteneur', a: 'un conteneur' };
 const INVOICE: Noun = { the: 'la facture fournisseur', a: 'une facture fournisseur' };
+const RETURN: Noun = { the: 'le retour au fournisseur', a: 'un retour au fournisseur' };
 
 export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_supplier.declared': onSubject('a déclaré', SUPPLIER),
@@ -65,6 +66,10 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
     "a ajouté un frais d'approche tardif, pour",
     SHIPMENT,
   ),
+  'folie_shop_shipment.late_cost_reversed': onSubject(
+    "a contre-passé un frais d'approche tardif, pour",
+    SHIPMENT,
+  ),
   'folie_shop_supplier_invoice.drafted': onSubject('a commencé', INVOICE),
   'folie_shop_supplier_invoice.details_changed': onSubject('a corrigé', INVOICE),
   'folie_shop_supplier_invoice.line_set': onSubject('a changé une ligne de', INVOICE),
@@ -72,4 +77,12 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_supplier_invoice.gap_accepted': onSubject('a accepté un écart sur', INVOICE),
   'folie_shop_supplier_invoice.validated': onSubject('a validé', INVOICE),
   'folie_shop_supplier_invoice.cancelled': onSubject('a annulé', INVOICE),
+  'folie_shop_supplier_invoice.reversed': onSubject('a contre-passé', INVOICE),
+  'folie_shop_supplier_return.drafted': onSubject('a commencé', RETURN),
+  'folie_shop_supplier_return.line_set': onSubject('a changé une ligne, pour', RETURN),
+  'folie_shop_supplier_return.line_removed': onSubject('a retiré une ligne, pour', RETURN),
+  'folie_shop_supplier_return.shipped': onSubject('a expédié', RETURN),
+  'folie_shop_supplier_return.credited': onSubject('a soldé par un avoir', RETURN),
+  'folie_shop_supplier_return.refused': onSubject('a soldé sans avoir', RETURN),
+  'folie_shop_supplier_return.cancelled': onSubject('a abandonné', RETURN),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

@@ -1,8 +1,12 @@
-/** Les pièces du stock qui ont leur propre suite de numéros, par année de Paris. */
-export type StockDocumentSeries = "count" | "write_off";
+/**
+ * Les pièces qui ont leur propre suite de numéros, par année de Paris. Le
+ * retour au fournisseur est aux achats, qui tirent son numéro par
+ * `SupplierReturnReferences`.
+ */
+export type StockDocumentSeries = "count" | "write_off" | "supplier_return";
 
 /**
- * Le compteur des inventaires et des pertes. Il ne revient jamais en arrière :
+ * Le compteur de ces pièces. Il ne revient jamais en arrière :
  * un inventaire abandonné garde son numéro.
  */
 export abstract class StockDocumentNumbering {

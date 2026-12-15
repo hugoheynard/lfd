@@ -32,3 +32,12 @@ export class DiscontinuedSkuError extends BusinessError {
     );
   }
 }
+
+export class InvalidReversalReasonError extends DomainError {
+  constructor(max: number) {
+    super(
+      "folie_shop.purchasing.reversal_reason_invalid",
+      `Une contre-passation dit pourquoi : écrivez le motif, en ${String(max)} caractères au plus.`,
+    );
+  }
+}

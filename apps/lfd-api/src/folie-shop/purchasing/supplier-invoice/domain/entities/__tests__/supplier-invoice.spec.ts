@@ -18,6 +18,7 @@ import {
   SupplierInvoiceEmptyError,
 } from "../../errors/supplier-invoice-errors.js";
 import type { InvoiceFigures } from "../../services/invoice-figures.js";
+import { invoicesAfter } from "../../services/settle-invoice.js";
 import { SupplierInvoice } from "../supplier-invoice.js";
 import { AT, byItem, draftInvoice, figuresOf, invoiceItem, TODAY } from "./invoice-fixtures.js";
 
@@ -62,7 +63,7 @@ describe("SupplierInvoice — le brouillon", () => {
 
   it("refuse un fournisseur archivé", () => {
     const supplier = declaredSupplier("sup-1");
-    supplier.archive([], []);
+    supplier.archive([], [], []);
     expect(() => draft({ supplier })).toThrow(SupplierArchivedError);
   });
 
@@ -199,5 +200,31 @@ describe("SupplierInvoice — valider", () => {
     const invoice = invoiced(10, 450);
     accept(invoice, figures, "unreceived", 10);
     expect(invoice.validate(byItem(figures), AT)).toEqual([]);
+  });
+});
+
+describe("invoicesAfter — l'ordre des contre-passations", () => {
+  const line = (invoiceId: string, invoicedBefore: number, minute: number) => ({
+    ...{ invoiceId, number: invoiceId, orderItemId: "i1", invoicedBefore },
+    validatedAt: new Date(minute * 60_000),
+  });
+  const own = {
+    id: "inv-1",
+    lines: [
+      {
+        ...{ orderItemId: "i1", position: 1, pieces: 2, unitPriceMinor: 450, acceptedGaps: [] },
+        settled: { ordered: 10, received: 10, invoicedBefore: 4 },
+      },
+    ],
+  };
+
+  it("se lit au déjà-facturé, pas à l'heure : une horloge en avance ne trompe pas", () => {
+    const validated = [line("inv-0", 0, 99), line("inv-1", 4, 5), line("inv-2", 6, 1)];
+    expect(invoicesAfter(own, validated)).toEqual(["inv-2"]);
+  });
+
+  it("les nomme de la plus récente à la plus ancienne, une fois chacune", () => {
+    const validated = [line("inv-2", 6, 6), line("inv-3", 8, 7), line("inv-3", 8, 7)];
+    expect(invoicesAfter(own, validated)).toEqual(["inv-3", "inv-2"]);
   });
 });

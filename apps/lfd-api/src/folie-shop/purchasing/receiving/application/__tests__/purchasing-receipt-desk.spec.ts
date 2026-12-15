@@ -50,6 +50,7 @@ class FixedCosts extends LandedCostsReader {
       shipmentId,
       reference: "MSKU",
       totalCents: 500,
+      reversed: [],
       costs: [
         {
           id: "c-1",

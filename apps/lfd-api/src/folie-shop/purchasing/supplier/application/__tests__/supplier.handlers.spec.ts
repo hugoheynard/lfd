@@ -29,7 +29,9 @@ const declare = (w: PurchasingWorld) =>
 const change = (w: PurchasingWorld) =>
   new ChangeSupplierDetailsHandler(w.suppliers, w.names, w.journal, w.uow);
 const archive = (w: PurchasingWorld) =>
-  new ArchiveSupplierHandler(w.suppliers, w.openOrders, w.openInvoices, w.journal, w.uow);
+  new ArchiveSupplierHandler(
+    ...([w.suppliers, w.openOrders, w.openInvoices, w.openReturns, w.journal, w.uow] as const),
+  );
 const restore = (w: PurchasingWorld) =>
   new RestoreSupplierHandler(w.suppliers, w.names, w.journal, w.uow);
 
@@ -74,7 +76,7 @@ describe("DeclareSupplierHandler", () => {
   it("accepte le nom d'un fournisseur archivé", async () => {
     const world = purchasingWorld();
     const old = declaredSupplier("s1");
-    old.archive([], []);
+    old.archive([], [], []);
     world.suppliers.seed(old);
     await declare(world).execute(new DeclareSupplierCommand(supplierDetails(), "staff-1", "k1"));
     expect(world.suppliers.rows.size).toBe(2);
@@ -134,7 +136,7 @@ describe("ArchiveSupplierHandler et RestoreSupplierHandler", () => {
   it("ne restaure pas un fournisseur dont le nom a été repris entre-temps", async () => {
     const world = purchasingWorld();
     const old = declaredSupplier("s1");
-    old.archive([], []);
+    old.archive([], [], []);
     world.suppliers.seed(old);
     world.suppliers.seed(declaredSupplier("s2"));
     await expect(restore(world).execute(new RestoreSupplierCommand("s1"))).rejects.toThrow(
@@ -212,7 +214,7 @@ describe("RestoreSupplierHandler", () => {
   it("remet en service une fois, et ne trace pas la restauration d'un fournisseur en service", async () => {
     const world = purchasingWorld();
     const old = declaredSupplier("s1");
-    old.archive([], []);
+    old.archive([], [], []);
     world.suppliers.seed(old);
     await restore(world).execute(new RestoreSupplierCommand("s1"));
     await restore(world).execute(new RestoreSupplierCommand("s1"));
@@ -243,7 +245,7 @@ describe("l'unicité du nom parmi les fournisseurs en service", () => {
   it("laisse renommer un archivé sur un nom pris, puis refuse de le restaurer", async () => {
     const world = purchasingWorld();
     const old = declaredSupplier("s1", { name: "Ancien nom" });
-    old.archive([], []);
+    old.archive([], [], []);
     world.suppliers.seed(old);
     world.suppliers.seed(declaredSupplier("s2"));
     await change(world).execute(
@@ -290,5 +292,17 @@ describe("ArchiveSupplierHandler — les factures du fournisseur", () => {
     );
     expect(world.suppliers.rows.get("sup-1")?.status).toBe("active");
     expect(world.journal.types()).toEqual([]);
+  });
+});
+
+describe("ArchiveSupplierHandler — les retours du fournisseur", () => {
+  it("refuse tant qu'un retour est ouvert, et le nomme", async () => {
+    const world = purchasingWorld();
+    world.suppliers.seed(declaredSupplier("sup-1"));
+    world.openReturns.bySupplier.set("sup-1", ["RF-2000-0004"]);
+    await expect(archive(world).execute(new ArchiveSupplierCommand("sup-1"))).rejects.toThrow(
+      /RF-2000-0004/,
+    );
+    expect(world.suppliers.rows.get("sup-1")?.status).toBe("active");
   });
 });

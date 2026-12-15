@@ -42,7 +42,7 @@ class HandledPostings extends StockPostings {
 }
 
 /** Dix SKU-A entrés, quatre ressortis : quarante pour cent de frais ne reviennent plus au stock. */
-async function world(receipt = enteredReceipt([enteredLine({})])) {
+async function world(receipt = enteredReceipt([enteredLine({})]), left = 6) {
   const stock = ledgerWorld();
   const receipts = new InMemoryEnteredReceipts();
   receipts.byShipment.set("sh-1", receipt);
@@ -70,18 +70,36 @@ async function world(receipt = enteredReceipt([enteredLine({})])) {
       place,
     },
   ]);
-  await postings.post({ type: "test", id: "t" }, [
-    { kind: "exit", reason: "shop_sales", itemRef: "SKU-A", quantity: 4, place },
-  ]);
+  if (left < 10) {
+    await postings.post({ type: "test", id: "t" }, [
+      { kind: "exit", reason: "shop_sales", itemRef: "SKU-A", quantity: 10 - left, place },
+    ]);
+  }
   const desk = new PostingStockRevaluationDesk(
     receipts,
     postings,
     stock.variances,
+    stock.sourceMovements,
+    stock.sourceVariances,
     stock.uow,
     stock.ids,
     stock.clock,
   );
-  return { ...stock, desk };
+  /** Ce que deux gestes ont écrit, mouvements et écarts réunis. */
+  const writtenUnder = (...types: readonly string[]): bigint =>
+    [
+      ...stock.ledger.written
+        .filter((row) => types.includes(row.source.type))
+        .map((row) => row.valueMillicents),
+      ...stock.variances.rows
+        .filter((row) => types.includes(row.source.type))
+        .map((row) => row.amountMillicents),
+    ].reduce((sum, amount) => sum + amount, 0n);
+  const sell = (quantity: number) =>
+    postings.post({ type: "test", id: "t" }, [
+      { kind: "exit", reason: "shop_sales", itemRef: "SKU-A", quantity, place },
+    ]);
+  return { ...stock, receipts, desk, writtenUnder, sell };
 }
 
 const LATE = { costId: "c1", shipmentId: "sh-1", amountCents: 333, allocation: "value" } as const;
@@ -125,6 +143,85 @@ describe("PostingStockRevaluationDesk", () => {
     expect(w.variances.rows).toMatchObject([
       { amountMillicents: -40_000n, source: { type: "folie_shop_supplier_invoice", id: "inv-1" } },
     ]);
+  });
+
+  /** Régression : chaque réception mesurait sa fraction seule, et le stock prenait tout l'écart. */
+  it("une facture sur deux réceptions de dix, dix pièces restantes : le stock prend la moitié", async () => {
+    const w = await world(enteredReceipt([enteredLine({})]), 10);
+    w.receipts.byShipment.set("sh-2", enteredReceipt([enteredLine({})], "r2"));
+    const gap = { orderItemId: "i1", pieces: 10, unitGapMinor: 10, currencyExponent: 2 };
+    await w.desk.settlePriceGaps("inv-1", [
+      { ...gap, receiptId: "r1" },
+      { ...gap, receiptId: "r2" },
+    ]);
+    expect(w.ledger.movements.filter((movement) => movement.delta === 0)).toMatchObject([
+      { valueMillicents: 100_000n },
+    ]);
+    expect(w.variances.rows).toMatchObject([{ amountMillicents: 100_000n }]);
+  });
+
+  it("un frais tardif sur deux lignes du même article, dix pièces restantes : la moitié aussi", async () => {
+    const w = await world(
+      enteredReceipt([enteredLine({}), enteredLine({ orderItemId: "i2" })]),
+      10,
+    );
+    await w.desk.addLateCost(LATE);
+    expect(w.ledger.movements.filter((movement) => movement.delta === 0)).toMatchObject([
+      { valueMillicents: 166_500n },
+    ]);
+    expect(w.variances.rows).toMatchObject([{ amountMillicents: 166_500n }]);
+  });
+
+  it("contre-passer un frais reprend l'opposé de ce qui est écrit, au stock d'aujourd'hui", async () => {
+    const w = await world();
+    await w.desk.addLateCost(LATE);
+    await w.sell(3);
+    await w.desk.reverseLateCost(LATE);
+    // −333 000 : trois pièces sur dix sont encore là.
+    expect(w.ledger.written.at(-1)).toMatchObject({
+      valueMillicents: -99_900n,
+      source: { type: "folie_shop_landed_cost_reversal", id: "c1" },
+    });
+    expect(w.variances.rows.at(-1)).toMatchObject({ amountMillicents: -233_100n });
+    expect(w.writtenUnder("folie_shop_landed_cost", "folie_shop_landed_cost_reversal")).toBe(0n);
+  });
+
+  it("un frais contre-passé ne fait jamais passer la valeur sous zéro", async () => {
+    const w = await world();
+    await w.desk.settlePriceGaps("inv-1", [
+      { receiptId: "r1", orderItemId: "i1", pieces: 10, unitGapMinor: -90, currencyExponent: 2 },
+    ]);
+    await w.desk.addLateCost({ ...LATE, amountCents: 1_000 });
+    await w.desk.settlePriceGaps("inv-2", [
+      { receiptId: "r1", orderItemId: "i1", pieces: 10, unitGapMinor: -90, currencyExponent: 2 },
+    ]);
+    await w.desk.reverseLateCost(LATE);
+    expect(w.values.rows.get("SKU-A")?.valueMillicents).toBe(0n);
+    expect(w.writtenUnder("folie_shop_landed_cost", "folie_shop_landed_cost_reversal")).toBe(0n);
+  });
+
+  it("un frais que personne ne portait se contre-passe en écart sans article", async () => {
+    const w = await world(enteredReceipt([]));
+    await w.desk.addLateCost(LATE);
+    await w.desk.reverseLateCost(LATE);
+    expect(w.variances.rows.map((row) => row.amountMillicents)).toEqual([333_000n, -333_000n]);
+  });
+
+  it("contre-passer une facture annule ses deux réceptions d'un seul mouvement", async () => {
+    const w = await world(enteredReceipt([enteredLine({})]), 10);
+    w.receipts.byShipment.set("sh-2", enteredReceipt([enteredLine({})], "r2"));
+    const gap = { orderItemId: "i1", pieces: 10, unitGapMinor: 33, currencyExponent: 2 };
+    const gaps = [
+      { ...gap, receiptId: "r1" },
+      { ...gap, receiptId: "r2" },
+    ];
+    await w.desk.settlePriceGaps("inv-1", gaps);
+    await w.desk.reversePriceGaps("inv-1", gaps);
+    expect(w.ledger.movements.filter((row) => row.delta === 0)).toHaveLength(2);
+    expect(w.values.rows.get("SKU-A")?.valueMillicents).toBe(1_000_000n);
+    expect(
+      w.writtenUnder("folie_shop_supplier_invoice", "folie_shop_supplier_invoice_reversal"),
+    ).toBe(0n);
   });
 
   it("un conteneur sans réception validée est refusé, et rien ne s'écrit", async () => {

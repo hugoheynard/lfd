@@ -22,6 +22,7 @@ import { InvoiceNumberHolders } from "../../domain/ports/invoice-number-holders.
 import {
   InvoiceableItemsHold,
   InvoiceableItemsReader,
+  OrderedItemsReader,
 } from "../../domain/ports/invoiceable-items.js";
 import {
   SupplierInvoiceReader,
@@ -29,6 +30,8 @@ import {
   type SupplierInvoiceSummary,
 } from "../../domain/ports/supplier-invoice.reader.js";
 import { SupplierInvoiceRepository } from "../../domain/ports/supplier-invoice.repository.js";
+import type { ValidatedInvoiceLine } from "../../domain/entities/supplier-invoice-state.js";
+import { ValidatedInvoiceLines } from "../../domain/ports/validated-invoice-lines.js";
 import { ValidatedInvoicePieces } from "../../domain/ports/validated-invoice-pieces.js";
 import { InvoiceFiguresSource } from "../invoice-figures-source.js";
 
@@ -62,7 +65,7 @@ class CalculatedNumberHolders extends InvoiceNumberHolders {
     const holder = [...this.invoices.rows.values()].find(
       (row) =>
         row.supplierId === supplierId &&
-        row.status !== "cancelled" &&
+        (row.status === "draft" || row.status === "validated") &&
         row.number.toLowerCase() === number.toLowerCase(),
     );
     return Promise.resolve(holder?.id ?? null);
@@ -146,6 +149,8 @@ export class SettableReceived extends ReceivedQuantitiesReader {
 export class RecordingRevaluationDesk extends StockRevaluationDesk {
   readonly lateCosts: LateApproachCost[] = [];
   readonly priceGaps: (readonly [string, readonly ReceivedPriceGap[]])[] = [];
+  readonly reversedCosts: Pick<LateApproachCost, "costId" | "shipmentId">[] = [];
+  readonly reversedGaps: (readonly [string, readonly ReceivedPriceGap[]])[] = [];
 
   constructor(private readonly calls: string[]) {
     super();
@@ -162,9 +167,62 @@ export class RecordingRevaluationDesk extends StockRevaluationDesk {
     this.priceGaps.push([invoiceId, gaps]);
     return Promise.resolve();
   }
+
+  reverseLateCost(cost: Pick<LateApproachCost, "costId" | "shipmentId">): Promise<void> {
+    this.calls.push("stock.reverseLateCost");
+    this.reversedCosts.push(cost);
+    return Promise.resolve();
+  }
+
+  reversePriceGaps(invoiceId: string, gaps: readonly ReceivedPriceGap[]): Promise<void> {
+    this.calls.push("stock.reversePriceGaps");
+    this.reversedGaps.push([invoiceId, gaps]);
+    return Promise.resolve();
+  }
 }
 
-class CalculatedSupplierReader extends SupplierReader {
+/** Les lignes des factures validées, calculées sur le dépôt doublé. */
+class CalculatedValidatedLines extends ValidatedInvoiceLines {
+  constructor(
+    private readonly invoices: InMemoryInvoices,
+    private readonly calls: string[],
+  ) {
+    super();
+  }
+
+  on(orderItemIds: readonly string[]): Promise<readonly ValidatedInvoiceLine[]> {
+    this.calls.push("validatedLines.read");
+    return Promise.resolve(
+      [...this.invoices.rows.values()]
+        .filter((row) => row.status === "validated")
+        .flatMap((row) =>
+          row.lines
+            .filter((line) => orderItemIds.includes(line.orderItemId))
+            .map((line) => ({
+              invoiceId: row.id,
+              number: row.number,
+              validatedAt: row.validatedAt ?? row.draftedAt,
+              orderItemId: line.orderItemId,
+              invoicedBefore: line.settled?.invoicedBefore ?? 0,
+            })),
+        ),
+    );
+  }
+}
+
+class CalculatedOrderedItems extends OrderedItemsReader {
+  constructor(private readonly items: SettableItems) {
+    super();
+  }
+
+  itemsOfOrders(orderIds: readonly string[]): Promise<ReadonlyMap<string, InvoiceableItem>> {
+    return Promise.resolve(
+      new Map([...this.items.rows].filter(([, item]) => orderIds.includes(item.orderId))),
+    );
+  }
+}
+
+export class CalculatedSupplierReader extends SupplierReader {
   constructor(private readonly rows: ReadonlyMap<string, SupplierSnapshot>) {
     super();
   }
@@ -193,6 +251,8 @@ export function invoiceWorld() {
     received,
     numbers: new CalculatedNumberHolders(invoices),
     reader: new CalculatedInvoiceReader(invoices),
+    ordered: new CalculatedOrderedItems(items),
+    validatedLines: new CalculatedValidatedLines(invoices, calls),
     hold: new LoggedHold(items, calls),
     figures: new InvoiceFiguresSource(received, new CalculatedValidatedPieces(invoices, calls)),
     desk: new RecordingRevaluationDesk(calls),

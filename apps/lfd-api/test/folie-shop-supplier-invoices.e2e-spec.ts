@@ -223,12 +223,8 @@ describe("Folie Shop — une facture et son rapprochement", () => {
     expect((await read(second)).lines).toMatchObject([{ invoicedBefore: 8, received: 10 }]);
     await validate(second).expect(204);
 
-    // 6 × 0,40 $ à 1,0832, 2 × 0,40 $ à 1,10, puis les deux dernières à −0,20 $.
-    expect((await revaluations()).map((row) => row.valueMillicents)).toEqual([
-      221_566n,
-      72_727n,
-      -36_364n,
-    ]);
+    // 6 × 0,40 $ à 1,0832 et 2 × 0,40 $ à 1,10 en un seul mouvement, puis les deux dernières à −0,20 $.
+    expect((await revaluations()).map((row) => row.valueMillicents)).toEqual([294_293n, -36_364n]);
     expect(await variances()).toEqual([]);
     // 27,00 $ à 1,0832 et 18,00 $ à 1,10.
     expect(await expectBooksBalanced()).toBe(2_492_614n + 1_636_364n + 257_929n);

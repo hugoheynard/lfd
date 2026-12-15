@@ -4,7 +4,7 @@ import {
   unitPrice,
 } from "../../../purchase-order/domain/entities/purchase-order-line.js";
 import { CurrencyCode } from "../../../shared/domain/currency-code.js";
-import type { Supplier } from "../../../supplier/domain/entities/supplier.js";
+import { reversalReason } from "../../../shared/domain/reversal-reason.js";
 import {
   InvalidGapReasonError,
   InvalidInvoicedPiecesError,
@@ -13,59 +13,33 @@ import {
   InvoiceGapChangedError,
   InvoiceLineNotFoundError,
   InvoiceOfAnotherSupplierError,
+  LaterInvoicesFirstError,
   SupplierInvoiceClosedError,
   SupplierInvoiceEmptyError,
+  SupplierInvoiceNotValidatedError,
   SupplierInvoiceTooLongError,
 } from "../errors/supplier-invoice-errors.js";
 import { lineGaps, type InvoiceFigures } from "../services/invoice-figures.js";
-import type { InvoiceGapKind } from "../services/invoice-gaps.js";
-import { settleLines } from "../services/settle-invoice.js";
+import { invoicesAfter, settledPriceGaps, settleLines } from "../services/settle-invoice.js";
 import { invoiceDay, invoiceNumber } from "../value-objects/invoice-values.js";
 import type { InvoiceableItem, SupplierInvoiceLine } from "./invoice-line.js";
+import {
+  STATUS_WORDS,
+  type GapAcceptance,
+  type InvoiceReversal,
+  type SupplierInvoiceDraft,
+  type SupplierInvoiceSnapshot,
+  type SupplierInvoiceStatus,
+} from "./supplier-invoice-state.js";
 
-export const SUPPLIER_INVOICE_STATUSES = ["draft", "validated", "cancelled"] as const;
-export type SupplierInvoiceStatus = (typeof SUPPLIER_INVOICE_STATUSES)[number];
+export {
+  SUPPLIER_INVOICE_STATUSES,
+  type SupplierInvoiceSnapshot,
+  type SupplierInvoiceStatus,
+} from "./supplier-invoice-state.js";
 
-const STATUS_WORDS: Readonly<Record<SupplierInvoiceStatus, string>> = {
-  draft: "en brouillon",
-  validated: "validée",
-  cancelled: "annulée",
-};
 const LINES_MAX = 500;
 const REASON_MAX_LENGTH = 300;
-
-export interface SupplierInvoiceSnapshot {
-  readonly id: string;
-  readonly supplierId: string;
-  readonly number: string;
-  /** Le jour que porte la facture, `AAAA-MM-JJ`. */
-  readonly issuedOn: string;
-  readonly currencyCode: string;
-  readonly status: SupplierInvoiceStatus;
-  readonly draftedAt: Date;
-  readonly validatedAt: Date | null;
-  readonly cancelledAt: Date | null;
-  readonly lines: readonly SupplierInvoiceLine[];
-}
-
-export interface SupplierInvoiceDraft {
-  readonly id: string;
-  readonly supplier: Supplier;
-  readonly number: string;
-  readonly issuedOn: string;
-  readonly currencyCode: string;
-  /** Le jour de Paris du geste. */
-  readonly today: string;
-  readonly draftedAt: Date;
-}
-
-/** Un écart qu'on accepte : lequel, sur combien de pièces on l'a lu, et pourquoi. */
-export interface GapAcceptance {
-  readonly kind: InvoiceGapKind;
-  readonly pieces: number;
-  readonly reason: string;
-  readonly at: Date;
-}
 
 /**
  * **Une facture fournisseur** (`plan-stock.md`, § 4.7) : ce que le fournisseur
@@ -74,7 +48,8 @@ export interface GapAcceptance {
  * Elle ne se valide que si chaque écart est nul ou accepté avec un motif. Une
  * acceptation vaut pour l'écart tel qu'on l'a lu : s'il change avant la
  * validation (des pièces arrivent, une autre facture se valide), elle est
- * redemandée. Elle ne paie rien ; validée, elle ne change plus.
+ * redemandée. Elle ne paie rien ; validée, elle ne change plus, et une erreur se
+ * contre-passe ({@link SupplierInvoice.reverse}).
  */
 export class SupplierInvoice {
   private constructor(private state: SupplierInvoiceSnapshot) {}
@@ -95,6 +70,8 @@ export class SupplierInvoice {
       draftedAt: input.draftedAt,
       validatedAt: null,
       cancelledAt: null,
+      reversedAt: null,
+      reversalReason: null,
       lines: [],
     });
   }
@@ -256,6 +233,32 @@ export class SupplierInvoice {
     this.assertDraft();
     this.state = { ...this.state, status: "cancelled", cancelledAt: at };
     return true;
+  }
+
+  /**
+   * Contre-passe une facture validée par erreur : elle reste écrite, ne compte
+   * plus dans le facturé, et son numéro redevient libre. De la plus récente à
+   * la plus ancienne : une facture suivante a imputé ses pièces après elle.
+   *
+   * @param figures lus sous le verrou des commandes, pour chaque article.
+   * @returns les écarts de prix portés au stock à sa validation.
+   * @throws {SupplierInvoiceNotValidatedError | LaterInvoicesFirstError | InvalidReversalReasonError}
+   */
+  reverse(
+    figures: ReadonlyMap<string, InvoiceFigures>,
+    { reason, at, validatedLines }: InvoiceReversal,
+  ): readonly ReceivedPriceGap[] {
+    if (this.state.status !== "validated") {
+      throw new SupplierInvoiceNotValidatedError(this.number, STATUS_WORDS[this.state.status]);
+    }
+    const written = reversalReason(reason);
+    const after = invoicesAfter(this.state, validatedLines);
+    if (after.length > 0) {
+      throw new LaterInvoicesFirstError(this.number, after);
+    }
+    const priceGaps = settledPriceGaps(this.state, figures);
+    this.state = { ...this.state, status: "reversed", reversedAt: at, reversalReason: written };
+    return priceGaps;
   }
 
   toPersistence(): SupplierInvoiceSnapshot {

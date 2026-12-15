@@ -108,7 +108,12 @@ export function rateText(perEuroMicros: bigint): string {
   return decimals === "" ? whole : `${whole}.${decimals}`;
 }
 
-function microsOf(value: string): bigint {
+/**
+ * Un taux écrit comme la banque l'affiche, en millionièmes.
+ *
+ * @throws {InvalidExchangeRateError}
+ */
+export function microsOf(value: string): bigint {
   const text = value.trim();
   if (!RATE_SHAPE.test(text)) {
     throw new InvalidExchangeRateError(value);

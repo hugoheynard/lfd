@@ -64,7 +64,7 @@ describe("PurchaseOrder.draft", () => {
 
   it("refuse un fournisseur archivé", () => {
     const supplier = declaredSupplier();
-    supplier.archive([], []);
+    supplier.archive([], [], []);
     expect(() => draftOrder({ supplier })).toThrow(SupplierArchivedError);
   });
 

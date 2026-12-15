@@ -1,6 +1,7 @@
 import type { ReceivedPriceGap } from "../../../../stock/channels/index.js";
 import { CurrencyCode } from "../../../shared/domain/currency-code.js";
 import type { SupplierInvoiceLine } from "../entities/invoice-line.js";
+import type { ValidatedInvoiceLine } from "../entities/supplier-invoice-state.js";
 import {
   InvoicedItemNotFoundError,
   InvoiceGapsPendingError,
@@ -52,28 +53,93 @@ export function settleLines(
   const reconciled = invoice.lines.map((line) => reconcile(line, figures));
   assertPriceGapsReceived(reconciled);
   assertGapsAccepted(invoice.number, reconciled);
-  const { exponent } = CurrencyCode.of(invoice.currencyCode);
+  const lines = reconciled.map(({ line, figures: own }) => ({
+    ...line,
+    settled: {
+      ordered: own.item.ordered,
+      received: receivedPieces(own),
+      invoicedBefore: own.invoicedBefore,
+    },
+  }));
   return {
-    lines: reconciled.map(({ line, figures: own }) => ({
-      ...line,
-      settled: {
-        ordered: own.item.ordered,
-        received: receivedPieces(own),
-        invoicedBefore: own.invoicedBefore,
-      },
-    })),
-    priceGaps: reconciled.flatMap((entry) => priceGapsOf(entry, exponent)),
+    lines,
+    priceGaps: settledPriceGaps({ currencyCode: invoice.currencyCode, lines }, figures),
   };
+}
+
+/**
+ * Les écarts de prix d'une facture rapprochée, imputés aux réceptions : les
+ * mêmes à sa validation et à sa contre-passation. Le rapprochement figé
+ * borne les pièces, et une réception plus récente se range après les autres :
+ * elle ne change donc pas l'imputation.
+ *
+ * @throws {InvoicedItemNotFoundError}
+ */
+export function settledPriceGaps(
+  invoice: {
+    readonly currencyCode: string;
+    readonly lines: readonly SupplierInvoiceLine[];
+  },
+  figures: ReadonlyMap<string, InvoiceFigures>,
+): readonly ReceivedPriceGap[] {
+  const { exponent } = CurrencyCode.of(invoice.currencyCode);
+  return invoice.lines.flatMap((line) => {
+    const own = requireFigures(line, figures);
+    const unitGapMinor = line.unitPriceMinor - own.item.unitPriceMinor;
+    if (unitGapMinor === 0 || line.settled === null) {
+      return [];
+    }
+    const { received, invoicedBefore } = line.settled;
+    const pieces = Math.min(line.pieces, Math.max(0, received - invoicedBefore));
+    return imputeToReceipts(pieces, { receipts: own.receipts, invoicedBefore }).map((imputed) => ({
+      ...imputed,
+      orderItemId: line.orderItemId,
+      unitGapMinor,
+      currencyExponent: exponent,
+    }));
+  });
+}
+
+/**
+ * Les factures validées **après** celle-ci sur un même article, la plus
+ * récente d'abord. Le déjà-facturé figé les range, pas leur heure : deux
+ * validations croisées passent l'une après l'autre sous le verrou des
+ * commandes, dans un ordre que leurs horloges ne disent pas.
+ */
+export function invoicesAfter(
+  invoice: { readonly id: string; readonly lines: readonly SupplierInvoiceLine[] },
+  validated: readonly ValidatedInvoiceLine[],
+): readonly string[] {
+  const after = validated.filter((other) => {
+    const own = invoice.lines.find((line) => line.orderItemId === other.orderItemId);
+    return (
+      other.invoiceId !== invoice.id &&
+      other.invoicedBefore > (own?.settled?.invoicedBefore ?? Number.POSITIVE_INFINITY)
+    );
+  });
+  const ranked = [...after].sort(
+    (a, b) =>
+      b.validatedAt.getTime() - a.validatedAt.getTime() || b.invoicedBefore - a.invoicedBefore,
+  );
+  return [...new Set(ranked.map((line) => line.number))];
+}
+
+function requireFigures(
+  line: SupplierInvoiceLine,
+  figures: ReadonlyMap<string, InvoiceFigures>,
+): InvoiceFigures {
+  const own = figures.get(line.orderItemId);
+  if (own === undefined) {
+    throw new InvoicedItemNotFoundError(line.orderItemId);
+  }
+  return own;
 }
 
 function reconcile(
   line: SupplierInvoiceLine,
   figures: ReadonlyMap<string, InvoiceFigures>,
 ): ReconciledInvoiceLine {
-  const own = figures.get(line.orderItemId);
-  if (own === undefined) {
-    throw new InvoicedItemNotFoundError(line.orderItemId);
-  }
+  const own = requireFigures(line, figures);
   return { line, figures: own, gaps: lineGaps(line, own) };
 }
 
@@ -102,21 +168,4 @@ function assertGapsAccepted(number: string, reconciled: readonly ReconciledInvoi
   if (pending.length > 0) {
     throw new InvoiceGapsPendingError(number, pending);
   }
-}
-
-function priceGapsOf(
-  { line, figures }: ReconciledInvoiceLine,
-  currencyExponent: number,
-): readonly ReceivedPriceGap[] {
-  const unitGapMinor = line.unitPriceMinor - figures.item.unitPriceMinor;
-  if (unitGapMinor === 0) {
-    return [];
-  }
-  return imputeToReceipts(line.pieces, figures).map(({ receiptId, pieces }) => ({
-    receiptId,
-    orderItemId: line.orderItemId,
-    pieces,
-    unitGapMinor,
-    currencyExponent,
-  }));
 }

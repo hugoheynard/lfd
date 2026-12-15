@@ -18,6 +18,7 @@ import {
 import { ListSupplierInvoicesQuery } from "../application/list-supplier-invoices.js";
 import { ListSupplierLiabilitiesQuery } from "../application/list-supplier-liabilities.js";
 import { RemoveSupplierInvoiceLineCommand } from "../application/remove-supplier-invoice-line.js";
+import { ReverseSupplierInvoiceCommand } from "../application/reverse-supplier-invoice.js";
 import { SetSupplierInvoiceLineCommand } from "../application/set-supplier-invoice-line.js";
 import { ValidateSupplierInvoiceCommand } from "../application/validate-supplier-invoice.js";
 import type { SupplierInvoiceSummary } from "../domain/ports/supplier-invoice.reader.js";
@@ -27,11 +28,13 @@ import {
   invoiceDetailsSchema,
   invoiceLineSchema,
   invoiceStatusQuerySchema,
+  reverseInvoiceSchema,
   type AcceptGapBody,
   type DraftInvoiceBody,
   type InvoiceDetailsBody,
   type InvoiceLineBody,
   type InvoiceStatusQuery,
+  type ReverseInvoiceBody,
 } from "./supplier-invoice-payloads.js";
 
 /** Ce qui est dû, tel que la route le rend : la somme en texte, exacte. */
@@ -154,6 +157,19 @@ export class AdminSupplierInvoicesController {
   async validate(@Param("id") id: string): Promise<void> {
     await this.commands.execute<ValidateSupplierInvoiceCommand, void>(
       new ValidateSupplierInvoiceCommand(id),
+    );
+  }
+
+  /** Validée par erreur : elle ne compte plus, et le stock reprend l'opposé de ce qu'il avait écrit. */
+  @Post(":id/reverse")
+  @HttpCode(204)
+  @Idempotent("une facture ne se contre-passe pas deux fois : le rejeu est refusé (409)")
+  async reverse(
+    @Param("id") id: string,
+    @Body(new ZodBody(reverseInvoiceSchema)) body: ReverseInvoiceBody,
+  ): Promise<void> {
+    await this.commands.execute<ReverseSupplierInvoiceCommand, void>(
+      new ReverseSupplierInvoiceCommand(id, body.reason),
     );
   }
 

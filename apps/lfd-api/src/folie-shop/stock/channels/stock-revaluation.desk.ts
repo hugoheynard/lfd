@@ -24,6 +24,10 @@ export interface ReceivedPriceGap {
  * encore en stock revalorise, le reste devient un écart de coût, et les deux
  * redonnent exactement le montant.
  *
+ * Contre-passer reprend l'opposé de ce qui a été écrit, article par article,
+ * et le repasse par la même règle : rien n'est effacé. L'appelant tient que
+ * le geste n'a lieu qu'une fois.
+ *
  * À appeler dans l'unité de travail du geste, APRÈS les verrous des achats
  * (commandes, conteneur) : il prend ceux de la valeur, dans l'ordre des SKU.
  */
@@ -31,6 +35,11 @@ export abstract class StockRevaluationDesk {
   /** Répartit le frais par sa clé sur ce que le conteneur a fait entrer. */
   abstract addLateCost(cost: LateApproachCost): Promise<void>;
 
+  abstract reverseLateCost(cost: Pick<LateApproachCost, "costId" | "shipmentId">): Promise<void>;
+
   /** Convertit chaque écart au taux figé de la réception où les pièces sont entrées. */
   abstract settlePriceGaps(invoiceId: string, gaps: readonly ReceivedPriceGap[]): Promise<void>;
+
+  /** @param gaps les mêmes qu'à la validation : ils disent quelles pièces étaient visées. */
+  abstract reversePriceGaps(invoiceId: string, gaps: readonly ReceivedPriceGap[]): Promise<void>;
 }

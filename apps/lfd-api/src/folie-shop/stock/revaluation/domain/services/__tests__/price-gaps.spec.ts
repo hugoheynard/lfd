@@ -16,11 +16,38 @@ describe("priceGapLines — un écart de prix au taux de sa réception", () => {
     ["r2", enteredReceipt([enteredLine({ perEuroMicros: 1_100_000n, pieces: 4 })], "r2")],
   ]);
 
-  it("convertit chaque réception à son taux, arrondi une fois par ligne", () => {
+  it("convertit chaque réception à son taux, puis réunit l'article en une revalorisation", () => {
     const lines = priceGapLines(receipts, [gap, { ...gap, receiptId: "r2", pieces: 3 }]);
-    // 4,00 $ ÷ 1,0832 et 1,20 $ ÷ 1,10.
-    expect(lines.map((line) => line.amountMillicents)).toEqual([369_276n, 109_091n]);
-    expect(lines.map((line) => line.quantity)).toEqual([10, 4]);
+    // 4,00 $ ÷ 1,0832 et 1,20 $ ÷ 1,10, sur les dix pièces de l'une et les quatre de l'autre.
+    expect(lines).toMatchObject([{ amountMillicents: 369_276n + 109_091n, quantity: 14 }]);
+  });
+
+  it("se pose à l'entrepôt de la première réception, quel que soit l'ordre des lignes", () => {
+    const elsewhere = { locationId: "x", binId: "x-gen" };
+    const two = new Map([
+      ["r1", enteredReceipt([enteredLine({})])],
+      ["r2", { ...enteredReceipt([enteredLine({})], "r2"), place: elsewhere }],
+    ]);
+    const [line] = priceGapLines(two, [{ ...gap, receiptId: "r2" }, gap]);
+    expect(line?.place.locationId).toBe("w");
+  });
+
+  it("une réception que la facture ne vise pas pour cet article n'y compte pas", () => {
+    const mixed = new Map([
+      ["r1", enteredReceipt([enteredLine({})])],
+      [
+        "r2",
+        enteredReceipt(
+          [enteredLine({}), enteredLine({ orderItemId: "i2", sku: "SKU-B", pieces: 5 })],
+          "r2",
+        ),
+      ],
+    ]);
+    const lines = priceGapLines(mixed, [gap, { ...gap, receiptId: "r2", orderItemId: "i2" }]);
+    expect(lines).toMatchObject([
+      { itemRef: "SKU-A", quantity: 10 },
+      { itemRef: "SKU-B", quantity: 5 },
+    ]);
   });
 
   it("une baisse vaut exactement l'opposé de la hausse, et les deux s'annulent", () => {

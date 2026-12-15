@@ -34,6 +34,19 @@ export const SUPPLIER_INVOICE_GAP = domain('écart d’une facture fournisseur',
   uninvoiced: 'Reçu, non facturé',
 });
 
+/** Pourquoi des pièces repartent chez le fournisseur (`folie-shop/plan-stock.md`, § 4.8). */
+export const SUPPLIER_RETURN_REASON = domain('motif d’un retour au fournisseur', {
+  defect: 'Défaut',
+  wrong_item: 'Erreur de taille ou de couleur',
+  surplus: 'Surplus',
+});
+
 export const FOLIE_SHOP_VALUES: ValueFamily = {
-  enums: [LANDED_COST_KIND, STOCK_COUNT_SCOPE, WRITE_OFF_REASON, SUPPLIER_INVOICE_GAP],
+  enums: [
+    LANDED_COST_KIND,
+    STOCK_COUNT_SCOPE,
+    WRITE_OFF_REASON,
+    SUPPLIER_INVOICE_GAP,
+    SUPPLIER_RETURN_REASON,
+  ],
 };

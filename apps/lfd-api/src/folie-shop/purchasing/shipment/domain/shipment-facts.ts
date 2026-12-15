@@ -20,6 +20,7 @@ export const SHIPMENT_FACTS = {
   lost: "folie_shop_shipment.lost",
   costAdded: "folie_shop_shipment.cost_added",
   lateCostAdded: "folie_shop_shipment.late_cost_added",
+  lateCostReversed: "folie_shop_shipment.late_cost_reversed",
   costWithdrawn: "folie_shop_shipment.cost_withdrawn",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 

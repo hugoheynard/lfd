@@ -6,7 +6,10 @@ import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
 import { IncomingStockReader } from "./channels/incoming-stock.reader.js";
 import { ReceivedQuantitiesReader } from "./channels/received-quantities.reader.js";
 import { StockOnHandReader } from "./channels/stock-on-hand.reader.js";
+import { DeparturePlacesReader } from "./channels/departure-places.reader.js";
 import { StockRevaluationDesk } from "./channels/stock-revaluation.desk.js";
+import { SupplierReturnReferences } from "./channels/supplier-return-references.js";
+import { SupplierReturnDesk } from "./channels/supplier-return.desk.js";
 import { COUNT_CONTROLLERS, COUNT_PROVIDERS } from "./count.providers.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
@@ -56,6 +59,7 @@ import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-
 import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
 import { REVALUATION_PROVIDERS } from "./revaluation.providers.js";
 import { SHOP_SALES_CONTROLLERS, SHOP_SALES_PROVIDERS } from "./shop-sales.providers.js";
+import { SUPPLIER_RETURN_PROVIDERS } from "./supplier-return.providers.js";
 import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.js";
 
 /**
@@ -120,6 +124,7 @@ import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.j
     { provide: ActiveWarehousesReader, useClass: PrismaActiveWarehousesReader },
     ...RECEIPT_PROVIDERS,
     ...REVALUATION_PROVIDERS,
+    ...SUPPLIER_RETURN_PROVIDERS,
     ...TRANSFER_PROVIDERS,
     ...AVAILABILITY_PROVIDERS,
     ...COUNT_PROVIDERS,
@@ -131,6 +136,9 @@ import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.j
     IncomingStockReader,
     ReceivedQuantitiesReader,
     StockRevaluationDesk,
+    DeparturePlacesReader,
+    SupplierReturnReferences,
+    SupplierReturnDesk,
   ],
 })
 export class FolieShopStockModule {}

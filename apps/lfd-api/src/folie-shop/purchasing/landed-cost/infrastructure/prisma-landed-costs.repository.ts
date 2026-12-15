@@ -2,11 +2,12 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { LandedCosts } from "../domain/entities/landed-costs.js";
+import { reversalOf } from "./landed-cost.mapper.js";
 import { LandedCostsRepository } from "../domain/ports/landed-costs.repository.js";
 
 /**
  * Adaptateur Prisma des frais d'un conteneur. `load` verrouille le conteneur.
- * `save` ajoute les frais neufs et date les retraits ; un montant écrit ne se
+ * `save` ajoute les frais neufs et date les retraits et les contre-passations ; un montant écrit ne se
  * réécrit jamais, et la base le refuserait.
  */
 @Injectable()
@@ -33,21 +34,32 @@ export class PrismaLandedCostsRepository extends LandedCostsRepository {
       shipmentId,
       shipmentReference: row.reference,
       shipmentStatus: row.status,
-      costs: row.landedCosts.map(({ shipmentId: _shipment, ...cost }) => cost),
+      costs: row.landedCosts.map(
+        ({ shipmentId: _shipment, reversedAt, reversalReason, ...cost }) => ({
+          ...cost,
+          reversal: reversalOf({ reversedAt, reversalReason }),
+        }),
+      ),
     });
   }
 
   async save(costs: LandedCosts): Promise<void> {
     const { shipmentId, costs: all } = costs.toPersistence();
     await this.prisma.folieShopLandedCost.createMany({
-      data: all.map((cost) => ({ ...cost, shipmentId })),
+      data: all.map(({ reversal: _reversal, ...cost }) => ({ ...cost, shipmentId })),
       skipDuplicates: true,
     });
-    for (const { id, withdrawnAt } of all) {
+    for (const { id, withdrawnAt, reversal } of all) {
       if (withdrawnAt !== null) {
         await this.prisma.folieShopLandedCost.updateMany({
           where: { id, withdrawnAt: null },
           data: { withdrawnAt },
+        });
+      }
+      if (reversal !== null) {
+        await this.prisma.folieShopLandedCost.updateMany({
+          where: { id, reversedAt: null },
+          data: { reversedAt: reversal.at, reversalReason: reversal.reason },
         });
       }
     }
