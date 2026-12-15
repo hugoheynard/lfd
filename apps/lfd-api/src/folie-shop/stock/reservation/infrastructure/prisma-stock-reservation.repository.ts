@@ -5,6 +5,7 @@ import type {
   StockReservation,
   StockReservationHolder,
 } from "../domain/entities/stock-reservation.js";
+import { byReservationLockOrder } from "../application/reservation-support.js";
 import {
   type AllocationKey,
   type ReservationAudience,
@@ -31,9 +32,10 @@ export class PrismaStockReservationRepository extends StockReservationRepository
   async liveOf(holder: StockReservationHolder): Promise<readonly StockReservation[]> {
     const rows = await this.prisma.folieShopStockReservation.findMany({
       where: { holderType: holder.type, holderId: holder.id, state: "live" },
-      orderBy: [{ itemRef: "asc" }, { lotRef: "asc" }, { locationId: "asc" }, { id: "asc" }],
     });
-    return rows.map(toDomain);
+    // Trié ici, par code : la collation de la base range autrement les SKU à
+    // tirets, et la pose prendrait ses verrous dans un autre ordre.
+    return rows.map(toDomain).sort(byReservationLockOrder);
   }
 
   async dueAt(key: AllocationKey, now: Date): Promise<readonly StockReservation[]> {

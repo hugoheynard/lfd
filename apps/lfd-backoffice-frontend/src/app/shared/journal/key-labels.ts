@@ -506,6 +506,23 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   countedPieces: 'Pièces comptées',
   receivedPieces: 'Pièces arrivées',
   lostPieces: 'Pièces perdues en route',
+  // Les inventaires, les pertes et les ventes de boutique (`folie-shop/plan-stock.md`, § 5.8, § 8).
+  locationId: 'Emplacement (identifiant)',
+  location: 'Emplacement',
+  lineCount: 'Lignes',
+  gapLines: 'Lignes en écart',
+  addedPieces: 'Pièces en plus',
+  removedPieces: 'Pièces en moins',
+  holderType: 'Détenteur (type)',
+  holderId: 'Détenteur (identifiant)',
+  holderName: 'Détenteur',
+  awaitingApproval: 'À faire approuver',
+  soldOn: 'Vendu le',
+  supplement: 'Complément',
+  missingPieces: 'Pièces absentes du stock',
+  shopSalesId: 'Ventes (identifiant)',
+  countId: 'Inventaire (identifiant)',
+  countReference: 'Inventaire',
   width: 'Largeur',
   windowMode: 'Créneau ou échéance',
   x: 'X',
@@ -528,6 +545,10 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   'allergen_entry.updated': { categoryId: 'Catégorie' },
   // Un conteneur cite la commande fournisseur par sa référence, pas un rang.
   'folie_shop_shipment.line_set': { order: 'Commande fournisseur' },
+  // Les promesses qu'un constat du stock ne tient plus, pas un rendu à la réserve.
+  'folie_shop_stock_count.validated': { released: 'Réservations relâchées' },
+  'folie_shop_stock_count.approved': { released: 'Réservations relâchées' },
+  'folie_shop_shop_sales.recorded': { released: 'Réservations relâchées' },
   // L'historique d'une commande dit toujours sa base : HT (pro) ou TTC.
   'order.placed': { totalCents: 'Total TTC', totalPretaxCents: 'Total HT' },
   // La commande offerte (plan de la commande offerte, O-8).

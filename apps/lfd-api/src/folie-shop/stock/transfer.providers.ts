@@ -2,6 +2,7 @@ import type { Provider, Type } from "@nestjs/common";
 
 import { CancelTransferHandler } from "./transfer/application/cancel-transfer.js";
 import { ChangeTransferArrivalHandler } from "./transfer/application/change-transfer-arrival.js";
+import { CloseTransferArrivalHandler } from "./transfer/application/close-transfer-arrival.js";
 import { CorrectTransferCountHandler } from "./transfer/application/correct-transfer-count.js";
 import { DismissTransferScanHandler } from "./transfer/application/dismiss-transfer-scan.js";
 import { DraftTransferHandler } from "./transfer/application/draft-transfer.js";
@@ -63,6 +64,7 @@ export const TRANSFER_PROVIDERS: readonly Provider[] = [
   ShipTransferHandler,
   CorrectTransferCountHandler,
   ReceiveTransferHandler,
+  CloseTransferArrivalHandler,
   ListTransfersHandler,
   GetTransferHandler,
   GetPickingListHandler,

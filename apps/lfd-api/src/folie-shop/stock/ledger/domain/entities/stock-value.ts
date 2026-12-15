@@ -78,12 +78,21 @@ export class StockValue {
    * valorisé, et `unvalued` le dit pour que l'écart soit nommé.
    */
   receiveAtAverage(quantity: number): AverageEntry {
+    const entry = this.averageOf(quantity);
+    this.receive(quantity, entry.value);
+    return entry;
+  }
+
+  /**
+   * Ce que `quantity` pièces valent au coût moyen du moment, sans rien
+   * bouger : de quoi peser un écart ou une perte avant de l'écrire.
+   */
+  averageOf(quantity: number): AverageEntry {
     const unvalued = this.currentQuantity === 0 && this.lastAverage === null;
     const value =
       this.currentQuantity > 0
         ? share(this.currentValue, quantity, this.currentQuantity)
         : (this.lastAverage ?? 0n) * BigInt(quantity);
-    this.receive(quantity, value);
     return { value, unvalued };
   }
 

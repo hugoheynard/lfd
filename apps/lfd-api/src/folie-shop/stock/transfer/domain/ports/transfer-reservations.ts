@@ -1,5 +1,8 @@
 import type { StockPostingLine } from "../../../ledger/domain/stock-posting-line.js";
 
+/** Le type de détenteur d'une réservation de transfert : une valeur écrite. */
+export const TRANSFER_HOLDER_TYPE = "transfer";
+
 /**
  * Ce qu'un transfert demande aux réservations (`plan-stock.md`, § 5.4, § 5.7).
  * Il en est le détenteur : relâcher et consommer visent toutes les siennes.

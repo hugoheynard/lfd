@@ -5,6 +5,7 @@ import { AVAILABILITY_CONTROLLERS, AVAILABILITY_PROVIDERS } from "./availability
 import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
 import { IncomingStockReader } from "./channels/incoming-stock.reader.js";
 import { StockOnHandReader } from "./channels/stock-on-hand.reader.js";
+import { COUNT_CONTROLLERS, COUNT_PROVIDERS } from "./count.providers.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
 import { PostStockMovementsHandler } from "./ledger/application/post-stock-movements.js";
@@ -51,12 +52,14 @@ import { StockReservationSweepController } from "./reservation/http/stock-reserv
 import { BusStockPostings } from "./reservation/infrastructure/bus-stock-postings.js";
 import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-due-stock-reservations.js";
 import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
+import { SHOP_SALES_CONTROLLERS, SHOP_SALES_PROVIDERS } from "./shop-sales.providers.js";
 import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.js";
 
 /**
  * **Le stock de la Folie Shop** — emplacements et adresses, registre des
- * mouvements, soldes et valeur, réceptions, transferts, allocations
- * (`documentation/folie-shop/plan-stock.md`, § 2, § 5 et § 9).
+ * mouvements, soldes et valeur, réceptions, transferts, allocations,
+ * inventaires, pertes, ventes de boutique saisies
+ * (`documentation/folie-shop/plan-stock.md`, § 2, § 5, § 8 et § 9).
  *
  * Il lit le catalogue (quel SKU porte ce code-barres ?) par les lectures que
  * son module exporte, et demande aux achats ce que déclare
@@ -79,6 +82,8 @@ import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.j
     ...RECEIPT_CONTROLLERS,
     ...TRANSFER_CONTROLLERS,
     ...AVAILABILITY_CONTROLLERS,
+    ...COUNT_CONTROLLERS,
+    ...SHOP_SALES_CONTROLLERS,
   ],
   providers: [
     { provide: StockLocationRepository, useClass: PrismaStockLocationRepository },
@@ -113,6 +118,8 @@ import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.j
     ...RECEIPT_PROVIDERS,
     ...TRANSFER_PROVIDERS,
     ...AVAILABILITY_PROVIDERS,
+    ...COUNT_PROVIDERS,
+    ...SHOP_SALES_PROVIDERS,
   ],
   exports: [ActiveWarehousesReader, StockOnHandReader, IncomingStockReader],
 })

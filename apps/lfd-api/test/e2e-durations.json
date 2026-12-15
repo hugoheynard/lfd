@@ -340,6 +340,8 @@
   "test/folie-shop-receipts.e2e-spec.ts": 22000,
   "test/folie-shop-reference.e2e-spec.ts": 12708,
   "test/folie-shop-shipments.e2e-spec.ts": 16000,
+  "test/folie-shop-shop-sales.e2e-spec.ts": 15000,
+  "test/folie-shop-stock-counts.e2e-spec.ts": 25000,
   "test/folie-shop-stock-foundation.e2e-spec.ts": 11000,
   "test/folie-shop-stock-reservations.e2e-spec.ts": 9000,
   "test/folie-shop-transfers.e2e-spec.ts": 22000,

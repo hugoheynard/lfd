@@ -1,6 +1,6 @@
 import { domain, type ValueFamily } from './value-domain';
 
-/** **La Folie Shop** — les achats (famille `folieShopPurchasing` du catalogue des faits). */
+/** **La Folie Shop** — les achats et le stock (familles `folieShopPurchasing` et `folieShopStock`). */
 
 /** La nature d'un frais d'approche (`folie-shop/plan-stock.md`, § 4.5). */
 export const LANDED_COST_KIND = domain('nature d’un frais d’approche', {
@@ -11,4 +11,22 @@ export const LANDED_COST_KIND = domain('nature d’un frais d’approche', {
   other: 'Autre',
 });
 
-export const FOLIE_SHOP_VALUES: ValueFamily = { enums: [LANDED_COST_KIND] };
+/** Ce qu'un inventaire compte (`folie-shop/plan-stock.md`, § 5.8). */
+export const STOCK_COUNT_SCOPE = domain('ce qu’un inventaire compte', {
+  all: 'Tout l’emplacement',
+  items: 'Des articles',
+  bins: 'Des adresses',
+});
+
+/** Pourquoi des pièces sont perdues (`folie-shop/plan-stock.md`, § 5.8). */
+export const WRITE_OFF_REASON = domain('motif d’une perte', {
+  damaged: 'Abîmé',
+  stolen: 'Volé',
+  lost: 'Égaré',
+  sample: 'Échantillon',
+  other: 'Autre',
+});
+
+export const FOLIE_SHOP_VALUES: ValueFamily = {
+  enums: [LANDED_COST_KIND, STOCK_COUNT_SCOPE, WRITE_OFF_REASON],
+};

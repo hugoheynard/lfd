@@ -4,12 +4,13 @@ import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from 
 
 /**
  * **Le stock de la Folie Shop** — les réceptions, les transferts,
- * l'allocation et le rangement (`documentation/folie-shop/plan-stock.md`,
- * § 5.1, § 5.2, § 5.6, § 5.7, § 11). Écrits par les
- * handlers de `folie-shop/stock/`, par `journal.append`, dans la transaction
- * du geste. Une réception s'y cite par le numéro de
- * son conteneur, un transfert par le sien (`TR-2026-0001`), une allocation et
- * un rangement par leur emplacement.
+ * l'allocation, le rangement, les inventaires, les pertes et les ventes de
+ * boutique (`documentation/folie-shop/plan-stock.md`, § 5, § 8, § 11). Écrits
+ * par les handlers de `folie-shop/stock/`, par `journal.append`, dans la
+ * transaction du geste. Une réception s'y cite par le numéro de son
+ * conteneur ; un transfert, un inventaire et une perte par le leur
+ * (`TR-2026-0001`, `INV-2026-0001`, `PER-2026-0001`) ; une allocation, un
+ * rangement et des ventes par leur emplacement ; un écart par son SKU.
  *
  * Les lectures de codes n'y sont pas : chacune est écrite avec la réception,
  * et les mouvements ont leur registre.
@@ -36,6 +37,44 @@ const allocation = () =>
       lines: z.array(
         payload({ binId: z.string().min(1), sku: z.string().min(1), quantity: count() }),
       ),
+    }),
+  );
+
+/** Un geste sur une ligne d'inventaire : un SKU à une adresse. */
+const onCountLine = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  onSku({ binId: z.string().min(1), ...extra });
+
+/** Les promesses qu'un constat a relâchées : des détenteurs opaques, et leur nom. */
+const released = () =>
+  z.array(
+    payload({
+      holderType: z.string().min(1),
+      holderId: z.string().min(1),
+      holderName: z.string().min(1),
+    }),
+  );
+
+/** Un inventaire écrit au stock : des pièces, jamais ce qu'elles valent. */
+const settledCount = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      gapLines: count(),
+      addedPieces: count(),
+      removedPieces: count(),
+      released: released(),
+    }),
+  );
+
+/** Un écart de vente ; `pieces` : son total après le geste. */
+const discrepancy = (extra: Readonly<Record<string, z.ZodType>>) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      location: z.string().min(1),
+      pieces: count(),
+      ...extra,
     }),
   );
 
@@ -137,4 +176,82 @@ export const FOLIE_SHOP_STOCK_FACTS = {
   "folie_shop_transfer.received": fact(
     payload({ subjectLabel: subjectLabel(), receivedPieces: count(), lostPieces: count() }),
   ),
+  /** Le seuil d'approbation a changé ; à combien est sous le droit de la valeur. */
+  "folie_shop_stock.approval_threshold_set": named(),
+  /** `scope` : tout, des articles ou des adresses ; `lineCount` : les lignes à compter. */
+  "folie_shop_stock_count.opened": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      location: z.string().min(1),
+      scope: z.enum(["all", "items", "bins"]),
+      lineCount: count(),
+    }),
+  ),
+  /** Le compté posé à la main, pas l'écart. */
+  "folie_shop_stock_count.line_counted": onCountLine({ countedPieces: count() }),
+  "folie_shop_stock_count.line_restarted": onCountLine(),
+  "folie_shop_stock_count.scan_dismissed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      scanId: z.string().min(1),
+      scannedCode: z.string().min(1),
+    }),
+  ),
+  /** Terminé, et à faire approuver. */
+  "folie_shop_stock_count.submitted": fact(
+    payload({ subjectLabel: subjectLabel(), gapLines: count() }),
+  ),
+  /** Terminé sous le seuil : écrit aussitôt. */
+  "folie_shop_stock_count.validated": settledCount(),
+  /** Approuvé par une autre personne, et écrit. */
+  "folie_shop_stock_count.approved": settledCount(),
+  "folie_shop_stock_count.sent_back": fact(
+    payload({ subjectLabel: subjectLabel(), reason: z.string().min(1) }),
+  ),
+  "folie_shop_stock_count.cancelled": named(),
+  /** `awaitingApproval` faux : les pièces sont déjà sorties. */
+  "folie_shop_write_off.declared": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      location: z.string().min(1),
+      reason: z.enum(["damaged", "stolen", "lost", "sample", "other"]),
+      note: z.string().nullable(),
+      awaitingApproval: z.boolean(),
+      lines: z.array(
+        payload({ binId: z.string().min(1), sku: z.string().min(1), quantity: count() }),
+      ),
+    }),
+  ),
+  "folie_shop_write_off.approved": fact(payload({ subjectLabel: subjectLabel(), pieces: count() })),
+  "folie_shop_write_off.rejected": fact(
+    payload({ subjectLabel: subjectLabel(), reason: z.string().min(1) }),
+  ),
+  /** `missingPieces` : vendues alors que le système les croyait absentes. */
+  "folie_shop_shop_sales.recorded": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      soldOn: day(),
+      supplement: z.boolean(),
+      lines: z.array(
+        payload({ sku: z.string().min(1), quantity: count(), missingPieces: count() }),
+      ),
+      released: released(),
+    }),
+  ),
+  "folie_shop_stock_discrepancy.opened": discrepancy({
+    shopSalesId: z.string().min(1),
+    missingPieces: count(),
+  }),
+  "folie_shop_stock_discrepancy.increased": discrepancy({
+    shopSalesId: z.string().min(1),
+    missingPieces: count(),
+  }),
+  /** Fermé par l'inventaire qui a cherché l'article partout dans la boutique. */
+  "folie_shop_stock_discrepancy.closed": discrepancy({
+    countId: z.string().min(1),
+    countReference: z.string().min(1),
+  }),
 } as const satisfies JournalFactFamily;

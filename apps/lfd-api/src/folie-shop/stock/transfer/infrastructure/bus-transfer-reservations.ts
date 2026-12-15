@@ -6,7 +6,10 @@ import { ConsumeStockReservationsCommand } from "../../reservation/application/c
 import { PlaceStockReservationsCommand } from "../../reservation/application/place-stock-reservations.js";
 import { ReleaseStockReservationsCommand } from "../../reservation/application/release-stock-reservations.js";
 import type { StockReservationHolder } from "../../reservation/domain/entities/stock-reservation.js";
-import { TransferReservations } from "../domain/ports/transfer-reservations.js";
+import {
+  TRANSFER_HOLDER_TYPE,
+  TransferReservations,
+} from "../domain/ports/transfer-reservations.js";
 import { TRANSFER_SOURCE_TYPE } from "../domain/services/transfer-posting.js";
 
 /**
@@ -54,5 +57,5 @@ export class BusTransferReservations extends TransferReservations {
 
 /** Le détenteur opaque des réservations : une valeur écrite. */
 function holderOf(transferId: string): StockReservationHolder {
-  return { type: "transfer", id: transferId };
+  return { type: TRANSFER_HOLDER_TYPE, id: transferId };
 }

@@ -4,10 +4,10 @@ import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { CloseTransferArrivalCommand } from "../application/close-transfer-arrival.js";
 import { CorrectTransferCountCommand } from "../application/correct-transfer-count.js";
 import { DismissTransferScanCommand } from "../application/dismiss-transfer-scan.js";
 import { GetPickingListQuery, type PickingListView } from "../application/get-picking-list.js";
-import { ReceiveTransferCommand } from "../application/receive-transfer.js";
 import { RecordTransferScansCommand } from "../application/record-transfer-scans.js";
 import { SetTransferPicksCommand } from "../application/set-transfer-picks.js";
 import {
@@ -124,8 +124,8 @@ export class AdminStockTransferCountsController {
     @Param("id") id: string,
     @Body(new ZodBody(receiveTransferSchema)) body: ReceiveTransferBody,
   ): Promise<void> {
-    await this.commands.execute<ReceiveTransferCommand, void>(
-      new ReceiveTransferCommand(id, body.binId, body.everythingLost),
+    await this.commands.execute<CloseTransferArrivalCommand, void>(
+      new CloseTransferArrivalCommand(id, body.binId, body.everythingLost),
     );
   }
 }

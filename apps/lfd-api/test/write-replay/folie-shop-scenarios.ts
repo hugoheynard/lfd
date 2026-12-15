@@ -278,6 +278,71 @@ const STOCK_MOVE_SCENARIOS: ScenarioSet = {
   },
 };
 
+/** Une boutique neuve qui a vendu une pièce de trop : un écart ouvert. Son identifiant. */
+async function seededShopSales(ctx: E2eContext) {
+  const shop = await ctx
+    .asSub(STAFF)
+    .post(STOCK_LOCATIONS)
+    .set(INTENT_KEY, freshIntent())
+    .send({ kind: "shop", name: "Boutique Bellecour" })
+    .expect(201);
+  const locationId = jsonBody<{ id: string }>(shop).id;
+  return {
+    locationId,
+    soldOn: instantToLocal(new Date()).day,
+    lines: [{ sku: await seededSku(ctx), quantity: 1 }],
+  };
+}
+
+const STOCK_STATEMENT_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/stock/count/http/admin-stock-counts.controller.ts", "open")]: async ({
+    ctx,
+  }) => {
+    const { locationId } = await seededStock(ctx);
+    return {
+      sub: STAFF,
+      path: "/folie-shop/admin/stock/counts",
+      body: { locationId, scope: { kind: "all" } },
+    };
+  },
+  [routeKey("folie-shop/stock/write-off/http/admin-stock-write-offs.controller.ts", "declare")]:
+    async ({ ctx }) => {
+      const { locationId, binId } = await seededStock(ctx);
+      return {
+        sub: STAFF,
+        path: "/folie-shop/admin/stock/write-offs",
+        body: {
+          locationId,
+          reason: "damaged",
+          note: null,
+          lines: [{ binId, sku: STOCKED_SKU, quantity: 1 }],
+        },
+      };
+    },
+  [routeKey("folie-shop/stock/shop-sales/http/admin-shop-sales.controller.ts", "record")]: async ({
+    ctx,
+  }) => ({
+    sub: STAFF,
+    path: "/folie-shop/admin/stock/shop-sales",
+    body: await seededShopSales(ctx),
+  }),
+  [routeKey("folie-shop/stock/discrepancy/http/admin-stock-discrepancies.controller.ts", "count")]:
+    async ({ ctx }) => {
+      const sales = await seededShopSales(ctx);
+      await ctx
+        .asSub(STAFF)
+        .post("/folie-shop/admin/stock/shop-sales")
+        .set(INTENT_KEY, freshIntent())
+        .send(sales)
+        .expect(201);
+      return {
+        sub: STAFF,
+        path: "/folie-shop/admin/stock/discrepancies/count",
+        body: { locationId: sales.locationId, skus: null },
+      };
+    },
+};
+
 const PURCHASING_SCENARIOS: ScenarioSet = {
   [routeKey("folie-shop/purchasing/supplier/http/admin-suppliers.controller.ts", "declare")]: () =>
     Promise.resolve({ sub: STAFF, path: SUPPLIERS, body: SUPPLIER_BODY }),
@@ -355,7 +420,8 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
 /**
  * Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une
  * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine,
- * d'une réception, un transfert en brouillon, une allocation, un rangement.
+ * d'une réception, un transfert en brouillon, une allocation, un rangement, un inventaire, une
+ * perte, un lot de ventes, l'inventaire de ses écarts.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
  * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage.
  */
@@ -434,4 +500,5 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   ...SHIPMENT_SCENARIOS,
   ...RECEIPT_SCENARIOS,
   ...STOCK_MOVE_SCENARIOS,
+  ...STOCK_STATEMENT_SCENARIOS,
 };

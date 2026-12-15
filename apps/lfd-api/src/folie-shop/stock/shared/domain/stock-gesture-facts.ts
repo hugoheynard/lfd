@@ -10,6 +10,7 @@ export const STOCK_GESTURE_FACTS = {
   allocated: "folie_shop_stock.allocated",
   deallocated: "folie_shop_stock.deallocated",
   binsMoved: "folie_shop_stock.bins_moved",
+  approvalThresholdSet: "folie_shop_stock.approval_threshold_set",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export const STOCK_LOCATION_SUBJECT = "folie_shop_stock_location";

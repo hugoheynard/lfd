@@ -6,14 +6,20 @@ import { onSubject } from './referential-support';
 
 /**
  * **Le stock de la Folie Shop** — les réceptions, les transferts,
- * l'allocation et le rangement (`documentation/folie-shop/plan-stock.md`,
- * § 5.1, § 5.2, § 5.6, § 5.7). Le sujet est le conteneur qu'on reçoit ou le
- * transfert, par son numéro, sinon l'emplacement ; le SKU et les pièces passent au détail. Ni
+ * l'allocation, le rangement, les inventaires, les pertes et les ventes de
+ * boutique (`documentation/folie-shop/plan-stock.md`, § 5, § 8). Le sujet est
+ * le conteneur, le transfert, l'inventaire ou la perte, par son numéro, sinon
+ * l'emplacement ou l'article ; le SKU et les pièces passent au détail. Ni
  * montant ni taux n'est au journal.
  */
 const RECEIPT: Noun = { the: 'la réception du conteneur', a: "la réception d'un conteneur" };
 
 const TRANSFER: Noun = { the: 'le transfert', a: 'un transfert' };
+const COUNT: Noun = { the: "l'inventaire", a: 'un inventaire' };
+const WRITE_OFF: Noun = { the: 'la perte', a: 'une perte' };
+const THRESHOLD: Noun = { the: 'le réglage', a: 'un réglage' };
+const SHOP: Noun = { the: 'la boutique', a: 'une boutique' };
+const ITEM: Noun = { the: "l'article", a: 'un article' };
 const LOCATION: Noun = { the: "l'emplacement", a: 'un emplacement' };
 
 export const FOLIE_SHOP_STOCK_PHRASES = {
@@ -46,4 +52,21 @@ export const FOLIE_SHOP_STOCK_PHRASES = {
   'folie_shop_transfer.scan_dismissed': onSubject('a écarté un code inconnu dans', TRANSFER),
   'folie_shop_transfer.shipped': onSubject('a expédié', TRANSFER),
   'folie_shop_transfer.received': onSubject('a réceptionné', TRANSFER),
+  'folie_shop_stock.approval_threshold_set': onSubject('a changé', THRESHOLD),
+  'folie_shop_stock_count.opened': onSubject('a ouvert', COUNT),
+  'folie_shop_stock_count.line_counted': onSubject('a saisi un compté dans', COUNT),
+  'folie_shop_stock_count.line_restarted': onSubject('a remis une ligne à compter dans', COUNT),
+  'folie_shop_stock_count.scan_dismissed': onSubject('a écarté un code inconnu dans', COUNT),
+  'folie_shop_stock_count.submitted': onSubject('a terminé, et fait approuver,', COUNT),
+  'folie_shop_stock_count.validated': onSubject('a terminé', COUNT),
+  'folie_shop_stock_count.approved': onSubject('a approuvé', COUNT),
+  'folie_shop_stock_count.sent_back': onSubject('a renvoyé au comptage', COUNT),
+  'folie_shop_stock_count.cancelled': onSubject('a abandonné', COUNT),
+  'folie_shop_write_off.declared': onSubject('a déclaré', WRITE_OFF),
+  'folie_shop_write_off.approved': onSubject('a approuvé', WRITE_OFF),
+  'folie_shop_write_off.rejected': onSubject('a refusé', WRITE_OFF),
+  'folie_shop_shop_sales.recorded': onSubject('a saisi les ventes de', SHOP),
+  'folie_shop_stock_discrepancy.opened': onSubject('a ouvert un écart sur', ITEM),
+  'folie_shop_stock_discrepancy.increased': onSubject("a augmenté l'écart sur", ITEM),
+  'folie_shop_stock_discrepancy.closed': onSubject("a fermé l'écart sur", ITEM),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

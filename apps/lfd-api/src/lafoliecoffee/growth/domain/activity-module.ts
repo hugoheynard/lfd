@@ -320,10 +320,15 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_supplier_pack.",
     "folie_shop_purchase_order.",
     "folie_shop_shipment.",
-    // Le stock : les réceptions, les transferts, et ce qui bouge (`plan-stock.md`, § 5.6, § 5.7, § 11).
+    // Le stock : les réceptions, les transferts, les inventaires, les pertes, les ventes
+    // saisies, et ce qui bouge (`plan-stock.md`, § 5.6–5.8, § 8, § 11).
     "folie_shop_stock_receipt.",
     "folie_shop_transfer.",
     "folie_shop_stock.",
+    "folie_shop_stock_count.",
+    "folie_shop_write_off.",
+    "folie_shop_shop_sales.",
+    "folie_shop_stock_discrepancy.",
   ],
 };
 

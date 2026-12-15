@@ -1,6 +1,6 @@
 # Plan du stock de la Folie Shop
 
-> **État : 🟡 en cours** (2026-12-15). S1 à S5 sont bâtis sur 11 lots, côté
+> **État : 🟡 en cours** (2026-12-15). S1 à S6 sont bâtis sur 11 lots, côté
 > serveur seulement : aucun écran encore. Le détail est dans « Où on en est »,
 > ci-dessous. Le flux est celui de Hugo.
 > Décidé par Hugo le 2026-12-14 : les achats sont suivis en amont de la
@@ -21,9 +21,8 @@
 ## Où on en est
 
 Au 2026-12-15, le serveur sait suivre la marchandise **de la commande au
-fournisseur jusqu'à son entrée à l'entrepôt**, avec ce qu'elle a coûté. Il ne
-sait pas encore la répartir entre les points de vente, ni la vendre. Et
-**rien ne se voit au back-office** : les écrans sont le lot S11.
+fournisseur jusqu'aux points de vente**, avec ce qu'elle a coûté, et corriger
+le stock quand on compte. Il ne sait pas encore vendre en ligne. Et **rien ne se voit au back-office** : les écrans sont le lot S11.
 
 ```mermaid
 flowchart LR
@@ -31,12 +30,13 @@ flowchart LR
     C --> K["Conteneur"]
     K --> R["Réception au scan"]
     R --> E["Stock de l'entrepôt"]
-    E -.-> T["Transferts et inventaires"]
-    T -.-> V["Boutiques et site web"]
+    E --> T["Transferts et inventaires"]
+    T --> V["Stock des boutiques et du web"]
+    V -.-> W["Vente en ligne"]
     classDef fait fill:#d7f0dd,stroke:#2e7d4f,color:#111
     classDef reste fill:#f3f3f3,stroke:#999,color:#111
-    class F,C,K,R,E fait
-    class T,V reste
+    class F,C,K,R,E,T,V fait
+    class W reste
 ```
 
 En vert, ce qui est bâti ; en gris, ce qui reste.
@@ -55,6 +55,11 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
   liste de colisage lue d'un CSV, et une alerte à la cloche en cas de retard.
 - **Recevoir** (S5) : compter au scan, mettre l'abîmé à part, traiter une pièce
   non annoncée, puis faire entrer le tout avec son coût complet.
+- **Répartir** (S6) : préparer un transfert, l'expédier, compter à l'arrivée ;
+  donner du stock à la boutique en ligne ou le reprendre ; ranger d'une étagère
+  à l'autre.
+- **Compter et corriger** (S6) : un inventaire, une perte, les ventes d'une
+  boutique. Au-dessus d'un seuil en euros, une deuxième personne approuve.
 
 **État de chaque lot**
 
@@ -62,10 +67,10 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 | --- | ---------------------------------- | -------------------------------- | ------------------------ |
 | S1  | Le socle du stock                  | ✅ en production                 | `bdd283913`, `db7fb3610` |
 | S2  | Les réservations                   | ✅ en production                 | `af673ed1d`, `8982fe80a` |
-| S3  | Les achats                         | 🟦 bâti, pas en production       | `83b8de320`, `8fa9afc57` |
-| S4  | Les conteneurs                     | 🟦 bâti, pas en production       | `c15b46821`, `ce23653a1` |
-| S5  | La réception et la valeur          | 🟦 bâti, pas en production       | `4ab76959b`              |
-| S6  | Transferts, inventaires, pertes    | 🟡 transferts bâtis (S6a)        |                          |
+| S3  | Les achats                         | ✅ en production                 | `83b8de320`, `8fa9afc57` |
+| S4  | Les conteneurs                     | ✅ en production                 | `c15b46821`, `ce23653a1` |
+| S5  | La réception et la valeur          | ✅ en production                 | `4ab76959b`              |
+| S6  | Transferts, inventaires, pertes    | 🟦 bâti, sur sa branche          | `2e280b011`              |
 | S7  | Factures fournisseur, retours      | 📝 à bâtir                       |                          |
 | S8  | Seuils, budget d'achat, prévisions | 📝 à bâtir                       |                          |
 | S9  | Précommandes, retours clients      | 📝 attend le plan de la boutique |                          |
@@ -84,12 +89,21 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
   d'envoi. S9 y mettra ceux qu'il écoute (§ 7.2, § 11).
 - Archiver un fournisseur qui a une facture non rapprochée sera refusé avec les
   factures (S7). `ReceivedQuantitiesReader` (§ 11) vient avec elles.
-- Une perte en transit s'écrit sans approbation : le seuil et les quatre yeux
-  (§ 5.8) viennent avec les inventaires (S6b).
+- Le **seuil d'approbation** n'est pas réglé : d'ici là, tout écart et toute
+  perte attendent une deuxième personne (§ 5.8).
+- Une vente ou une perte **saisie après un comptage** qui l'avait déjà vue
+  manquer retire la pièce deux fois. Le système ne peut pas le savoir : on
+  saisit avant de compter (§ 8).
+- Un transfert remis en brouillon garde ce qui est déjà pris, mais ces pièces
+  ne sont plus réservées. L'écran devra le dire (S11).
+- Le comptage **sans réseau** (§ 6) devra dire à quel moment la pièce a été lue :
+  le solde se relit à l'arrivée au serveur (S11).
+- Combien de temps on garde le nom de qui a compté, approuvé ou saisi n'est pas
+  décidé (`documentation/legal/rgpd-registre.json`).
 
 Les choix faits en bâtissant sont dans les blocs « Tranché au bâti » : § 4.3
-(S3), § 4.5 (S4), § 5.4 (S2) et § 5.6 (S5). Ceux de S3, S4 et S5 attendent la
-confirmation de Hugo.
+(S3), § 4.5 (S4), § 5.4 (S2), § 5.6 (S5), § 5.7, § 5.8 et § 8 (S6). Ceux de S3
+à S6 attendent la confirmation de Hugo.
 
 ## 1. En deux mots
 
@@ -954,6 +968,64 @@ La validation écrit un `count_adjust` par écart, valorisé comme au § 9.2.
 **L'inventaire tournant** (§ 10.4) n'est rien d'autre qu'une suite de petits
 inventaires que le système propose.
 
+**Tranché au bâti de S6b** (2026-12-15), à confirmer par Hugo :
+
+_Compter sans corriger deux fois_
+
+- l'attendu figé à l'ouverture ne sert qu'à l'écran. L'écart d'une ligne est
+  **compté moins ce que le système croyait au moment où on l'a comptée**, et il
+  s'applique au solde du moment de la validation ;
+- le solde d'une étagère additionne l'entrepôt et l'en-ligne, sans les pièces
+  déjà dans le carton d'un transfert préparé : elles n'y sont plus ;
+- si le solde bouge entre deux lectures d'une même ligne, même s'il revient,
+  la ligne se recompte depuis zéro. Si un autre inventaire a corrigé l'étagère
+  entre-temps, aussi ;
+- l'étagère ne couvre plus l'écart : la validation est refusée, et dit quoi
+  recompter ;
+- un compté à la main et une remise à zéro portent eux aussi un identifiant
+  tiré au poste. Sans lui, un renvoi tardif relirait un solde qui a bougé, et
+  inventerait un écart.
+
+_Ce qu'on compte_
+
+- un entrepôt, une boutique ou une quarantaine. L'en-ligne se compte avec son
+  entrepôt, et le transit ne se compte pas ;
+- un article demandé par son nom et introuvable a sa ligne, à zéro : il faut
+  dire qu'il n'y est pas ;
+- son numéro est `INV-<année>-<numéro>`, celui d'une perte
+  `PER-<année>-<numéro>`.
+
+_Les quatre yeux_
+
+- tant qu'aucun seuil n'est réglé, **tout** écart et toute perte attendent une
+  autre personne ;
+- un écart se pèse en additionnant les valeurs absolues : un plus ne compense
+  pas un moins. Il attend si cette somme est **strictement** au-dessus du seuil ;
+- un article qui n'a **jamais eu de coût** attend toujours une autre personne :
+  son zéro veut dire « inconnu », pas « sous le seuil » ;
+- qui a ouvert, lu une pièce, écarté un code ou terminé n'approuve pas, même
+  après un renvoi au comptage. La base le refuse aussi ;
+- qui répond de la valeur du stock voit ce qui attend, avec sa valeur, sans
+  avoir le droit de compter.
+
+_Une perte_
+
+- elle ne touche ni une pièce promise, ni une pièce déjà dans un carton. En
+  attente, elle ne réserve rien : le disponible se revérifie à l'approbation ;
+- son motif est abîmé, volé, égaré, échantillon ou autre ; « autre »
+  s'explique ;
+- une perte en route reste écrite aussitôt. Au-dessus du seuil, ou sans seuil
+  réglé, elle sonne chez les porteurs de `folie_shop_stock_value`.
+
+_Les promesses en surplus_ (inventaire et ventes de boutique)
+
+- les plus récentes tombent d'abord, et chaque détenteur **en entier**. Un
+  transfert préparé revient au brouillon, ce qui en était pris reste noté ;
+- l'équipe le lit à la cloche et sur la fiche de l'inventaire ou des ventes,
+  par le numéro du transfert. Réacheminer une commande web vient avec S9 ;
+- une promesse née pendant le geste le fait refuser (« réessayez ») : rien
+  n'est écrit, et rien ne s'interbloque.
+
 ## 6. Le scan et les étiquettes
 
 **Ce qu'on scanne** : le GTIN d'une déclinaison (déjà au catalogue), le code
@@ -1149,6 +1221,24 @@ SKU et dans une transaction :
 Les `CHECK` tiennent donc toujours, et aucun fait réel n'est perdu : il est
 soit écrit, soit ouvert en écart, jamais refusé.
 
+**Tranché au bâti de S6b** (2026-12-15), à confirmer par Hugo :
+
+- un lot par boutique et par jour de Paris, jamais un jour à venir. Un second
+  lot du même jour se dit **complément**, ou il est refusé ;
+- un SKU que le catalogue ignore est une faute de frappe : tout le lot est
+  refusé, et le refus le nomme ;
+- les pièces sortent de `GENERAL`, puis des adresses dans l'ordre de leur code,
+  et en dernier de celles qui sont dans un carton ;
+- un article n'a qu'un écart ouvert par boutique ; les ventes suivantes
+  l'augmentent, et chacune y reste nommée ;
+- un inventaire validé ferme l'écart s'il a cherché l'article **partout** dans
+  la boutique et **après** la dernière vente qui l'a creusé, même s'il n'a rien
+  trouvé à corriger. Un geste ouvre l'inventaire des articles en écart.
+
+⚠️ **Saisir les ventes avant de compter.** Une vente déjà faite et pas encore
+saisie manque sur l'étagère : l'inventaire la retire, puis sa saisie la retire
+une seconde fois. Le système ne peut pas le voir.
+
 ## 9. Le coût et la valeur du stock
 
 ### 9.1 La valeur qui entre à la réception
@@ -1336,11 +1426,14 @@ préfixe ; les valeurs écrites sont `folie_shop_variant.added`,
   dans l'écran du stock (« 42 pièces d'un produit archivé »). Le catalogue ne
   refuse pas l'archivage ; le stock ne le refuse pas non plus, il le montre.
 
-**Deux de ces faits n'arrivent pas encore à la boîte d'envoi** :
-`CATALOGUE_DURABLE_FACTS` (`catalogue/channels/catalogue-facts.ts`) en
-déclare sept, sans `variant.reactivated` ni `product.archived`, qui ne vont
-qu'au journal (vérifié le 2026-12-14). Le lot S6 les y ajoute. Cela tranche
-la question ouverte du catalogue sur `variant.reactivated`.
+Tous ces faits partent à la boîte d'envoi (`CATALOGUE_DURABLE_FACTS`,
+`catalogue/channels/catalogue-facts.ts`), `variant.reactivated` et
+`product.archived` compris. **Le stock n'a pourtant aucun abonné** : « ce qui
+reste d'un produit archivé » et « les déclinaisons sans stock » se lisent à la
+demande, en croisant ses soldes avec deux lectures du catalogue
+(`ArchivedVariantsReader`, `ActiveVariantsReader`). Rien à tenir d'un fait à
+l'autre, donc rien qui se désaccorde. Commander une déclinaison arrêtée est
+refusé par les achats, qui lisent le catalogue au geste (`orderable-skus.ts`).
 
 `VariantByBarcodeReader` normalise le code lu comme le catalogue normalise le
 GTIN (`gtin_key`, complété à 14 chiffres) : un UPC-A à 12 chiffres et l'EAN-13

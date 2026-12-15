@@ -1,0 +1,10 @@
+import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
+
+export class StockDocumentNumberingError extends TechnicalError {
+  constructor(year: number) {
+    super(
+      "folie_shop.stock.numbering_failed",
+      `Le compteur des inventaires et des pertes de ${String(year)} n'a rendu aucun numéro : réessayez, et signalez-le si cela recommence.`,
+    );
+  }
+}
