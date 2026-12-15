@@ -870,6 +870,30 @@ export const staffResourceSchema = z.enum([
    */
   "folie_shop_catalogue",
   /**
+   * **Le stock de la Folie Shop** — emplacements, adresses, mouvements,
+   * transferts, inventaires (`documentation/folie-shop/plan-stock.md`, § 2).
+   * Une personne d'entrepôt compte des pièces sans voir ce qu'elles valent :
+   * le coût est sous `folie_shop_stock_value`. Ajoutée sans être
+   * accordée : elle s'accorde à l'écran ; la graine ne la donne qu'à
+   * l'administrateur.
+   */
+  "folie_shop_stock",
+  /**
+   * **Les achats de la Folie Shop** — fournisseurs, commandes fournisseur,
+   * conteneurs, saisons et budget d'achat (`plan-stock.md`, § 2). Ajoutée
+   * sans être accordée : elle s'accorde à l'écran ; la graine ne la donne
+   * qu'à l'administrateur.
+   */
+  "folie_shop_purchasing",
+  /**
+   * **La valeur du stock de la Folie Shop** — tout ce qui montre ou écrit un
+   * coût : frais d'approche, change, factures fournisseur, valeur, marge
+   * (`plan-stock.md`, § 2). Une information de direction. Ajoutée sans être
+   * accordée : elle s'accorde à l'écran ; la graine ne la donne qu'à
+   * l'administrateur.
+   */
+  "folie_shop_stock_value",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1066,6 +1090,9 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   exports: "Export des ventes",
   events: "Événements",
   folie_shop_catalogue: "Folie Shop — Catalogue",
+  folie_shop_stock: "Folie Shop — Stock",
+  folie_shop_purchasing: "Folie Shop — Achats",
+  folie_shop_stock_value: "Folie Shop — Valeur du stock",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1205,6 +1232,11 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-13, Folie Shop, catalogue) : en
     // production, accordée à l'écran.
     folie_shop_catalogue: "write",
+    // L'administrateur seul (2026-12-15, Folie Shop, stock S1) : en
+    // production, accordées à l'écran.
+    folie_shop_stock: "write",
+    folie_shop_purchasing: "write",
+    folie_shop_stock_value: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

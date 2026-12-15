@@ -166,8 +166,10 @@ describe('grantGroups', () => {
    * (comptabilite/facturation/plan-facture-libre.md, § 2.7).
    * 90 le 2026-12-13 : `folie_shop_catalogue`, le catalogue de la Folie Shop
    * (folie-shop/plan-catalogue.md, § 8).
+   * 93 le 2026-12-15 : `folie_shop_stock`, `folie_shop_purchasing` et
+   * `folie_shop_stock_value`, le stock de la Folie Shop (folie-shop/plan-stock.md, § 2).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(90);
+    expect(RESOURCE_COUNT).toBe(93);
   });
 });

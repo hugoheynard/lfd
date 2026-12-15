@@ -1,0 +1,28 @@
+{
+  "$comment": "Le propriétaire de chaque modèle FolieShop*, lu par `pnpm gate folie-shop-subcontexts` (documentation/folie-shop/plan-stock.md, § 2) : un modèle n’est lu ou écrit que par son sous-contexte.",
+  "models": {
+    "FolieShopSizeChart": "catalogue",
+    "FolieShopSize": "catalogue",
+    "FolieShopColour": "catalogue",
+    "FolieShopCategory": "catalogue",
+    "FolieShopCategorySlug": "catalogue",
+    "FolieShopProductMedia": "catalogue",
+    "FolieShopProduct": "catalogue",
+    "FolieShopProductSlug": "catalogue",
+    "FolieShopProductFormat": "catalogue",
+    "FolieShopProductColour": "catalogue",
+    "FolieShopVariant": "catalogue",
+    "FolieShopVariantPriceChange": "catalogue",
+    "FolieShopCollection": "catalogue",
+    "FolieShopCollectionSlug": "catalogue",
+    "FolieShopCollectionProduct": "catalogue",
+    "FolieShopListingVariant": "catalogue",
+    "FolieShopStockItem": "stock",
+    "FolieShopStockLocation": "stock",
+    "FolieShopStockBin": "stock",
+    "FolieShopStockMovement": "stock",
+    "FolieShopStockLevel": "stock",
+    "FolieShopStockAllocation": "stock",
+    "FolieShopStockValue": "stock"
+  }
+}

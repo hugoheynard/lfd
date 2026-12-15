@@ -465,6 +465,21 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "N'ajoute rien aujourd'hui : aucun geste du catalogue de la Folie Shop n'est encore ouvert. Il ouvrira la création et la publication des produits textile.",
   },
+  folie_shop_stock: {
+    read: "Voir les emplacements du stock de la Folie Shop, leurs adresses, et les écarts entre les soldes et le registre des mouvements — jamais une valeur. Pas encore d'écran.",
+    write:
+      "Ouvrir un emplacement (entrepôt, boutique, en-ligne, quarantaine, transit), lui ajouter ou archiver une adresse, l'archiver. Il ouvrira les transferts et les inventaires.",
+  },
+  folie_shop_purchasing: {
+    read: "N'ouvre rien aujourd'hui : les achats de la Folie Shop n'ont pas encore d'écran. Il ouvrira la lecture des fournisseurs, des commandes et des conteneurs.",
+    write:
+      "N'ajoute rien aujourd'hui : aucun geste des achats n'est encore ouvert. Il ouvrira les fournisseurs, les commandes fournisseur, les conteneurs et le budget d'achat.",
+  },
+  folie_shop_stock_value: {
+    read: "Voir la valeur du stock de la Folie Shop et ses écarts avec le registre. Il ouvrira les coûts, les marges et les factures fournisseur.",
+    write:
+      "N'ajoute rien aujourd'hui : aucun geste sur un coût n'est encore ouvert. Il ouvrira les frais d'approche, le change et l'approbation des pertes.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

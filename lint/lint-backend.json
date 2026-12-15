@@ -243,6 +243,18 @@
       ]
     },
     {
+      "name": "folie-shop-subcontexts",
+      "script": "dev-toolbox/gates/folie-shop-subcontexts.mjs",
+      "holds": "La Folie Shop est faite de sous-contextes (catalogue, achats, stock) qui ne s'atteignent que par leur channels/ (ou de module Nest à module Nest), et chaque modèle FolieShop* n'est lu ou écrit, en Prisma ou en SQL, que par son sous-contexte propriétaire.",
+      "since": "2026-12-15",
+      "doc": "documentation/folie-shop/plan-stock.md",
+      "watch": [
+        "apps/lfd-api/src/folie-shop/**",
+        "apps/lfd-api/prisma/schema/folie_shop.prisma",
+        "dev-toolbox/gates/folie-shop-subcontexts*"
+      ]
+    },
+    {
       "name": "pim-subcontexts",
       "script": "dev-toolbox/gates/pim-subcontexts.mjs",
       "holds": "Le référentiel se lit dans un seul sens : des référentiels de base vers le catalogue, du catalogue vers les canaux, le noyau lu par tous, aucun cycle ; la carte connaît l'arborescence d'avant et d'après le déménagement, et les imports qui violent aujourd'hui sont une dette comptée par fichier qui ne peut que décroître.",

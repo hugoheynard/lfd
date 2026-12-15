@@ -322,6 +322,20 @@ enum StaffResource {
   /// `documentation/folie-shop/plan-catalogue.md`, § 8). Accordée à l'écran.
   folie_shop_catalogue
 
+  /// LE STOCK DE LA FOLIE SHOP — emplacements, mouvements, transferts,
+  /// inventaires (2026-12-15, `documentation/folie-shop/plan-stock.md`, § 2).
+  /// Accordée à l'écran.
+  folie_shop_stock
+
+  /// LES ACHATS DE LA FOLIE SHOP — fournisseurs, commandes, conteneurs,
+  /// saisons, budget (2026-12-15, `plan-stock.md`, § 2). Accordée à l'écran.
+  folie_shop_purchasing
+
+  /// LA VALEUR DU STOCK DE LA FOLIE SHOP — tout ce qui montre ou écrit un
+  /// coût : frais, change, factures, valeur, marge (2026-12-15,
+  /// `plan-stock.md`, § 2). Accordée à l'écran.
+  folie_shop_stock_value
+
   @@schema("public")
 }
 

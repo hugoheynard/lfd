@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";
 
 import { FolieShopCatalogueModule } from "./catalogue/catalogue.module.js";
+import { FolieShopStockModule } from "./stock/stock.module.js";
 
 /**
  * **La Folie Shop** — la seconde application du processus, textile et goodies
@@ -25,7 +26,10 @@ import { FolieShopCatalogueModule } from "./catalogue/catalogue.module.js";
 @Module({
   imports: [
     FolieShopCatalogueModule,
-    RouterModule.register([{ path: "folie-shop", children: [FolieShopCatalogueModule] }]),
+    FolieShopStockModule,
+    RouterModule.register([
+      { path: "folie-shop", children: [FolieShopCatalogueModule, FolieShopStockModule] },
+    ]),
   ],
 })
 export class FolieShopModule {}

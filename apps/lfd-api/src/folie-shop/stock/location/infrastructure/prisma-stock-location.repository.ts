@@ -1,0 +1,78 @@
+import { Injectable } from "@nestjs/common";
+
+import { violatedConstraint } from "../../../../platform/database/json-columns.js";
+import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import type { StockLocation } from "../domain/entities/stock-location.js";
+import {
+  BinCodeTakenError,
+  OnlineAlreadyHostedError,
+  TransitAlreadyOpenError,
+} from "../domain/errors/location-errors.js";
+import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
+import { toDomain } from "./stock-location.mapper.js";
+
+/**
+ * Adaptateur Prisma du port d'écriture de l'emplacement : la ligne et ses
+ * adresses, telles que l'agrégat les rend. Une adresse ne se supprime jamais :
+ * elle s'archive, et l'adaptateur ne fait qu'écrire ou mettre à jour.
+ *
+ * Les trois unicités de la base (un transit, un en-ligne actif par entrepôt,
+ * un code par emplacement) se traduisent en l'erreur que le geste lève quand
+ * il les voit avant : deux saisies simultanées finissent sur le même message,
+ * pas sur un 500.
+ */
+@Injectable()
+export class PrismaStockLocationRepository extends StockLocationRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async load(id: string): Promise<StockLocation | null> {
+    const row = await this.prisma.folieShopStockLocation.findUnique({
+      where: { id },
+      include: { bins: true },
+    });
+    return row === null ? null : toDomain(row);
+  }
+
+  async save(location: StockLocation): Promise<void> {
+    try {
+      await this.write(location);
+    } catch (error: unknown) {
+      throw translated(error, location);
+    }
+  }
+
+  private async write(location: StockLocation): Promise<void> {
+    const { bins, ...columns } = location.toPersistence();
+    await this.prisma.folieShopStockLocation.upsert({
+      where: { id: columns.id },
+      create: columns,
+      update: { name: columns.name, status: columns.status },
+    });
+    for (const bin of bins) {
+      await this.prisma.folieShopStockBin.upsert({
+        where: { id: bin.id },
+        create: { ...bin, locationId: location.id },
+        update: { status: bin.status },
+      });
+    }
+  }
+}
+
+function translated(error: unknown, location: StockLocation): unknown {
+  const constraint = violatedConstraint(error);
+  if (constraint === null) {
+    return error;
+  }
+  if (constraint.includes("single_transit")) {
+    return new TransitAlreadyOpenError();
+  }
+  if (constraint.includes("single_online")) {
+    return new OnlineAlreadyHostedError(location.hostedInId ?? location.name);
+  }
+  if (constraint.includes("code")) {
+    return new BinCodeTakenError(location.name, null);
+  }
+  return error;
+}

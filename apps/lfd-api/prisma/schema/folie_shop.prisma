@@ -477,3 +477,188 @@ model FolieShopListingVariant {
   @@map("listing_variant")
   @@schema("folie_shop")
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Le stock — emplacements, adresses, registre, soldes, valeur (lot S1 de
+// documentation/folie-shop/plan-stock.md, § 2, § 5.1–5.3, § 9.2).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'unité d'un article : la plus petite, et toutes ses quantités sont des
+/// entiers dans celle-ci. Posée à la première entrée, jamais changée (§ 2).
+enum FolieShopStockUnit {
+  piece
+  gram
+  millilitre
+
+  @@map("stock_unit")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'est un emplacement (§ 5.1).
+enum FolieShopStockLocationKind {
+  warehouse
+  shop
+  online
+  quarantine
+  transit
+
+  @@map("stock_location_kind")
+  @@schema("folie_shop")
+}
+
+/// En service ou archivé ; un emplacement et une adresse ne se suppriment pas.
+enum FolieShopStockStatus {
+  active
+  archived
+
+  @@map("stock_status")
+  @@schema("folie_shop")
+}
+
+/// La raison d'un mouvement (§ 5.3) : une valeur écrite, elle garde son nom.
+enum FolieShopStockMovementReason {
+  receipt
+  receipt_damaged
+  bin_move
+  allocate
+  transfer_out
+  transfer_in
+  count_adjust
+  write_off
+  shop_sales
+  sale
+  customer_return
+  return_damaged
+  revaluation
+  supplier_return
+  kit_assembly
+
+  @@map("stock_movement_reason")
+  @@schema("folie_shop")
+}
+
+/// Un **article** du stock, par sa clé opaque (`item_ref` : le SKU de la
+/// déclinaison pour la Folie Shop) et son unité.
+model FolieShopStockItem {
+  itemRef   String             @id @map("item_ref")
+  unit      FolieShopStockUnit
+  /// L'instant du `Clock` de la première entrée.
+  createdAt DateTime           @map("created_at") @db.Timestamptz(3)
+
+  @@map("stock_item")
+  @@schema("folie_shop")
+}
+
+/// Un **emplacement** : entrepôt, boutique, en-ligne (hébergé par un
+/// entrepôt, sans adresses à lui), quarantaine (hébergée, sur ses adresses),
+/// transit (un seul, une seule adresse). `hosted_in_id` est rempli pour
+/// l'en-ligne et la quarantaine seulement (`stock_location_hosted_by_kind`).
+/// Un seul transit (`stock_location_single_transit`) et un seul en-ligne actif
+/// par entrepôt (`stock_location_single_online`) : unicités partielles posées
+/// par la migration.
+model FolieShopStockLocation {
+  id         String                     @id
+  kind       FolieShopStockLocationKind
+  name       String
+  hostedInId String?                    @map("hosted_in_id")
+  hostedIn   FolieShopStockLocation?    @relation("FolieShopStockLocationHost", fields: [hostedInId], references: [id], onDelete: Restrict)
+  hosted     FolieShopStockLocation[]   @relation("FolieShopStockLocationHost")
+  status     FolieShopStockStatus       @default(active)
+  bins       FolieShopStockBin[]
+
+  @@index([hostedInId])
+  @@map("stock_location")
+  @@schema("folie_shop")
+}
+
+/// Une **adresse** d'un emplacement physique (`A-03-2`), unique dans
+/// l'emplacement. `founding` : celle de sa naissance (`GENERAL`,
+/// `QUARANTAINE`, `TRANSIT`), qui ne s'archive pas.
+model FolieShopStockBin {
+  id         String                 @id
+  locationId String                 @map("location_id")
+  location   FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  code       String
+  founding   Boolean                @default(false)
+  status     FolieShopStockStatus   @default(active)
+
+  @@unique([locationId, code])
+  @@map("stock_bin")
+  @@schema("folie_shop")
+}
+
+/// **Le registre** : une ligne par entrée ou sortie, jamais mise à jour ni
+/// supprimée (un déclencheur le refuse). `delta` dans l'unité de l'article,
+/// `value_millicents` la valeur qui entre ou sort, de même signe.
+model FolieShopStockMovement {
+  id             String                       @id
+  locationId     String                       @map("location_id")
+  binId          String                       @map("bin_id")
+  itemRef        String                       @map("item_ref")
+  lotRef         String                       @default("NONE") @map("lot_ref")
+  delta          Int
+  valueMillicents BigInt                      @map("value_millicents")
+  reason         FolieShopStockMovementReason
+  sourceType     String                       @map("source_type")
+  sourceId       String                       @map("source_id")
+  /// L'instant du `Clock` du geste.
+  occurredAt     DateTime                     @map("occurred_at") @db.Timestamptz(3)
+  actorType      String                       @map("actor_type")
+  /// `null` pour un acteur `system`.
+  actorId        String?                      @map("actor_id")
+
+  @@index([itemRef, lotRef])
+  @@index([locationId, itemRef])
+  @@index([sourceType, sourceId])
+  @@index([occurredAt])
+  @@map("stock_movement")
+  @@schema("folie_shop")
+}
+
+/// Le physique d'un article **à une adresse, pour un emplacement** : où est
+/// la pièce, et à qui elle est. `CHECK (on_hand >= 0)`.
+model FolieShopStockLevel {
+  locationId String @map("location_id")
+  binId      String @map("bin_id")
+  itemRef    String @map("item_ref")
+  lotRef     String @default("NONE") @map("lot_ref")
+  onHand     Int    @map("on_hand")
+
+  @@id([locationId, binId, itemRef, lotRef])
+  @@index([binId])
+  @@index([itemRef, lotRef])
+  @@map("stock_level")
+  @@schema("folie_shop")
+}
+
+/// Le physique, le réservé et le stock de sécurité web d'un article **à un
+/// emplacement** : si la pièce est libre. Le physique est la somme des lignes
+/// d'adresse de l'emplacement.
+model FolieShopStockAllocation {
+  locationId String @map("location_id")
+  itemRef    String @map("item_ref")
+  lotRef     String @default("NONE") @map("lot_ref")
+  onHand     Int    @map("on_hand")
+  reserved   Int    @default(0)
+  webSafety  Int    @default(0) @map("web_safety")
+
+  @@id([locationId, itemRef, lotRef])
+  @@index([itemRef, lotRef])
+  @@map("stock_allocation")
+  @@schema("folie_shop")
+}
+
+/// La quantité et la valeur d'un article **pour toute la société**, tous lots
+/// et tous emplacements confondus (§ 9.2). Le coût moyen est leur quotient,
+/// calculé à la lecture ; `last_average_millicents` garde le dernier connu
+/// quand la quantité retombe à zéro.
+model FolieShopStockValue {
+  itemRef               String  @id @map("item_ref")
+  quantity              Int
+  valueMillicents       BigInt  @map("value_millicents")
+  lastAverageMillicents BigInt? @map("last_average_millicents")
+
+  @@map("stock_value")
+  @@schema("folie_shop")
+}
