@@ -1,33 +1,89 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import {
+  FoldPageSectionComponent,
+  FoldSurfaceDirective,
+  FoldTabPanelComponent,
+  FoldTabsComponent,
+  type FoldTabItem,
+} from 'fold-ng';
+import { filter, map } from 'rxjs';
 
-import { provideWorkspaceRail } from '../../shared/workspace-rail/workspace-rail.store';
-import { WorkspaceCatalogue } from '../../shared/workspace-rail/workspaces';
+import { LegalEntitiesService } from '../legal-entities.service';
+import { ProcedureMasthead } from '../procedure-de-prelevement/procedure-masthead/procedure-masthead';
+
+type ComptabiliteTab = 'collection' | 'credit-blocks';
+
+const PATHS: Readonly<Record<ComptabiliteTab, string>> = {
+  collection: '/comptabilite/procedure-de-prelevement',
+  'credit-blocks': '/comptabilite/blocages-prelevement',
+};
+
+const TABS: readonly FoldTabItem<ComptabiliteTab>[] = [
+  { key: 'collection', label: 'Prélèvement', icon: 'timeline' },
+  { key: 'credit-blocks', label: 'Blocage des crédits', icon: 'lock' },
+];
 
 /**
- * **L'espace Comptabilité** — qui encaisse, sous quelle identité, et avec quoi.
- *
- * Un espace à lui plutôt qu'un onglet des Réglages, et la raison n'est pas la
- * taille future : les Réglages sont ce qu'on paramètre une fois, alors qu'une
- * entité émettrice se complète par étapes (déclarée, puis son ICS des semaines
- * après, puis son compte), et que la facturation et les lots de prélèvement
- * viendront s'y ranger. Rangée dans les Réglages, la comptabilité se dirait plus
- * petite que ce qu'elle est — c'est exactement l'erreur que le B2B a corrigée en
- * en sortant.
- *
- * Ses vues vivent dans le CATALOGUE et non ici : le lanceur mobile en a besoin
- * alors même qu'on n'est pas dans l'espace.
+ * **La Comptabilité de La Folie Coffee, en une page** (décidé par Hugo le
+ * 2026-12-15) : deux onglets, aucun menu secondaire. L'onglet est dans
+ * l'adresse. Ce qu'on ouvre depuis eux — une procédure, un arrêté, un dossier —
+ * est une page à part, avec son retour.
  */
 @Component({
   selector: 'app-comptabilite-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet],
-  template: '<router-outlet />',
+  imports: [
+    FoldPageSectionComponent,
+    FoldSurfaceDirective,
+    FoldTabPanelComponent,
+    FoldTabsComponent,
+    ProcedureMasthead,
+    RouterOutlet,
+  ],
+  templateUrl: './comptabilite-page.html',
+  styleUrl: './comptabilite-page.scss',
 })
 export class ComptabilitePage {
-  private readonly catalogue = inject(WorkspaceCatalogue);
+  private readonly router = inject(Router);
+  private readonly entitiesApi = inject(LegalEntitiesService);
+
+  protected readonly tabs = TABS;
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly tab = computed<ComptabiliteTab>(() =>
+    this.url().startsWith(PATHS['credit-blocks']) ? 'credit-blocks' : 'collection',
+  );
+
+  private readonly living = signal<readonly string[]>([]);
+  /** L'entité que l'adresse choisit (`?entite=`), sinon la première en service — comme la table. */
+  protected readonly entityId = computed(() => {
+    const asked = this.router.parseUrl(this.url()).queryParamMap.get('entite');
+    const living = this.living();
+    return living.find((id) => id === asked) ?? living[0] ?? null;
+  });
 
   constructor() {
-    provideWorkspaceRail(this.catalogue.rail('comptabilite'));
+    void this.loadEntities();
+  }
+
+  /** Un échec laisse la bande sans rythmes : la table, dessous, dit le sien. */
+  private async loadEntities(): Promise<void> {
+    try {
+      const entities = await this.entitiesApi.list();
+      this.living.set(entities.filter((e) => e.archivedAt === null).map((e) => e.id));
+    } catch {
+      this.living.set([]);
+    }
+  }
+
+  protected select(tab: ComptabiliteTab): void {
+    void this.router.navigateByUrl(PATHS[tab]);
   }
 }

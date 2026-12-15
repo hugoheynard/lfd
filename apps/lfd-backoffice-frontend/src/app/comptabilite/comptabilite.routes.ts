@@ -23,27 +23,49 @@ export const comptabiliteRoutes: Routes = [
     path: 'comptabilite',
     canActivate: [permissionGuard('b2b_accounting:read')],
     title: 'Comptabilité — LFC B2B admin',
-    loadComponent: () =>
-      import('./comptabilite-page/comptabilite-page').then((m) => m.ComptabilitePage),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'procedure-de-prelevement' },
+      {
+        // LA PAGE : ses deux onglets, chacun sous son adresse. Les écrans de
+        // détail, plus bas, s'ouvrent hors d'elle.
+        // Elle répond à l'adresse de l'espace : elle en déclare le droit, que la
+        // table des écrans relit (`route-access-table`).
+        path: '',
+        canActivate: [permissionGuard('b2b_accounting:read')],
+        loadComponent: () =>
+          import('./comptabilite-page/comptabilite-page').then((m) => m.ComptabilitePage),
+        children: [
+          {
+            // LES PROCÉDURES DE PRÉLÈVEMENT — une ligne par clôture : ouvertes, à
+            // venir, closes récentes. `?entite=&lot=` (les anciennes adresses)
+            // redirige vers le détail du lot.
+            // Plan : documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md (§ 11).
+            path: 'procedure-de-prelevement',
+            title: 'Procédure de prélèvement — LFC B2B admin',
+            loadComponent: () =>
+              import('./procedure-de-prelevement/procedure-list-page/procedure-list-page').then(
+                (m) => m.ProcedureListPage,
+              ),
+          },
+          {
+            // Les clients au crédit mensuel, et leur prélèvement bloqué ou non.
+            // L'ÉCRITURE demande `b2b_accounting:write` : l'écran masque ses
+            // gestes sans ce droit, et le serveur refuse de toute façon.
+            path: 'blocages-prelevement',
+            title: 'Blocage des crédits — LFC B2B admin',
+            loadComponent: () =>
+              import('./blocages-prelevement/blocages-prelevement-page').then(
+                (m) => m.BlocagesPrelevementPage,
+              ),
+          },
+        ],
+      },
       // Les vues de la société, parties dans l'espace Finance : leurs
       // anciennes adresses y mènent, paramètres et requête compris.
       ...LEGACY_FINANCE_REDIRECTS,
       // Le tableau de bord est retiré (décidé par Hugo le 2026-12-15) : son
       // calendrier des rythmes ouvre la procédure, où son adresse mène.
       { path: 'tableau-de-bord', redirectTo: '/comptabilite/procedure-de-prelevement' },
-      {
-        // Les clients au crédit mensuel, et leur prélèvement bloqué ou non.
-        // L'ÉCRITURE demande `b2b_accounting:write` : l'écran masque ses
-        // gestes sans ce droit, et le serveur refuse de toute façon.
-        path: 'blocages-prelevement',
-        title: 'Blocages du prélèvement — LFC B2B admin',
-        loadComponent: () =>
-          import('./blocages-prelevement/blocages-prelevement-page').then(
-            (m) => m.BlocagesPrelevementPage,
-          ),
-      },
       // Le pointage est devenu « Commandes › À clore » (décidé par Hugo le
       // 2026-12-15, plan-validation-finale.md).
       { path: 'pointage', pathMatch: 'full', redirectTo: legacyPointageRedirect },
@@ -55,18 +77,6 @@ export const comptabiliteRoutes: Routes = [
         path: 'rattrapages',
         pathMatch: 'full',
         redirectTo: legacyAdjustmentsRedirect,
-      },
-      {
-        // LES PROCÉDURES DE PRÉLÈVEMENT — une ligne par clôture : ouvertes, à
-        // venir, closes récentes. `?entite=&lot=` (les anciennes adresses)
-        // redirige vers le détail du lot.
-        // Plan : documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md (§ 11).
-        path: 'procedure-de-prelevement',
-        title: 'Procédure de prélèvement — LFC B2B admin',
-        loadComponent: () =>
-          import('./procedure-de-prelevement/procedure-list-page/procedure-list-page').then(
-            (m) => m.ProcedureListPage,
-          ),
       },
       {
         // LE PRÉLÈVEMENT LFC SUR UNE ENTITÉ — ce que l'application règle sur

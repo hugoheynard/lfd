@@ -9,15 +9,14 @@ import {
 } from '@angular/core';
 import type { BillingRhythmsCalendarView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
-import { FoldCalloutComponent, FoldPageSectionComponent, FoldSurfaceDirective } from 'fold-ng';
+import { FoldCalloutComponent } from 'fold-ng';
 
 import { BillingRhythmsService } from '../../billing-rhythms.service';
 import { RhythmLanes } from '../../rhythm-lanes/rhythm-lanes';
-import { PAGE_TITLE } from '../procedure-wording';
 
 /**
- * **La bande de tête de l'espace** : où en sont les trois rythmes de
- * facturation sur le mois, au-dessus de la table des procédures (décidé par
+ * **Les rythmes, dans la bande de tête de la Comptabilité** : où en sont les trois
+ * rythmes de facturation sur le mois, au-dessus des onglets (décidé par
  * Hugo le 2026-12-15).
  *
  * Elle lit elle-même son calendrier : sa panne coûte la bande, jamais la table.
@@ -26,9 +25,8 @@ import { PAGE_TITLE } from '../procedure-wording';
 @Component({
   selector: 'app-procedure-masthead',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldCalloutComponent, FoldPageSectionComponent, FoldSurfaceDirective, RhythmLanes],
+  imports: [FoldCalloutComponent, RhythmLanes],
   templateUrl: './procedure-masthead.html',
-  styleUrl: './procedure-masthead.scss',
 })
 export class ProcedureMasthead {
   /** L'entité affichée ; `null` tant qu'elle n'est pas connue, ou sans entité. */
@@ -36,7 +34,6 @@ export class ProcedureMasthead {
 
   private readonly api = inject(BillingRhythmsService);
 
-  protected readonly title = PAGE_TITLE;
   protected readonly calendar = signal<BillingRhythmsCalendarView | null>(null);
   protected readonly error = signal<string | null>(null);
   /** La dernière lecture demandée : une réponse en retard ne remplace pas la suivante. */

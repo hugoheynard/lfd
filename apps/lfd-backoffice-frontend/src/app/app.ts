@@ -171,7 +171,6 @@ export class App {
   protected readonly exploitationViews = this.catalogue.views('exploitation');
   protected readonly pimViews = this.catalogue.views('pim');
   protected readonly adminViews = this.catalogue.views('admin');
-  protected readonly comptabiliteViews = this.catalogue.views('comptabilite');
   protected readonly financeViews = this.catalogue.views('finance');
   protected readonly analyticsViews = this.catalogue.views('analytics');
   protected readonly documentationViews = this.catalogue.views('documentation');

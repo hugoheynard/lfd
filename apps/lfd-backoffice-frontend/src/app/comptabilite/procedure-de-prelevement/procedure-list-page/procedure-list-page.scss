@@ -1,9 +1,3 @@
-/* `bleed` avale l'espace sous la bande de tête : la page le rend. */
-app-procedure-masthead {
-  display: block;
-  margin-block-end: var(--fold-page-gap);
-}
-
 .pl-lead {
   margin: 0;
   font-size: var(--fold-text-sm);

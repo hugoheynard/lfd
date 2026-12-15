@@ -1360,21 +1360,17 @@
           ></a>
         }
         @if (canSeeAccounting()) {
-          <fold-nav-group icon="receipt" label="Comptabilité" [entryCountLabel]="entriesLabel">
-            @for (view of comptabiliteViews(); track view.key) {
-              <a
-                fold-nav-tile
-                [icon]="view.icon"
-                [label]="view.label"
-                [badge]="view.badge"
-                [routerLink]="view.link"
-                routerLinkActive
-                #rla="routerLinkActive"
-                [active]="rla.isActive"
-                (click)="mobileNavOpen.set(false)"
-              ></a>
-            }
-          </fold-nav-group>
+          <!-- La MÊME entrée qu'au rail : une page à onglets, sans sous-entrées. -->
+          <a
+            fold-nav-tile
+            icon="receipt"
+            label="Comptabilité"
+            routerLink="/comptabilite"
+            routerLinkActive
+            #comptabiliteTile="routerLinkActive"
+            [active]="comptabiliteTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
         }
         @if (canSeeExports()) {
           <!-- La MÊME entrée qu'au rail : deux arbres, deux modèles. -->

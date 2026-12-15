@@ -1,3 +1,9 @@
+.lead {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
 /* Combien sont bloqués : ce qu'on vient vérifier en ouvrant la page. */
 .count {
   margin: 0;

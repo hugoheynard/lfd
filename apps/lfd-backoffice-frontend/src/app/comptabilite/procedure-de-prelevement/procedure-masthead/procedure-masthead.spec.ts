@@ -68,10 +68,10 @@ describe('la bande de tête de la procédure', () => {
     ]);
   });
 
-  it('sans entité, garde son titre et ne lit rien', async () => {
+  it('sans entité, ne lit rien et ne montre aucun rythme', async () => {
     const api = new FakeRhythms();
     const fixture = await render(api, null);
-    expect(host(fixture).querySelector('h1')?.textContent).toContain('Procédure de prélèvement');
+    expect(host(fixture).querySelector('app-rhythm-lanes')).toBeNull();
     expect(api.asked).toEqual([]);
   });
 
@@ -80,6 +80,6 @@ describe('la bande de tête de la procédure', () => {
     api.fails = true;
     const fixture = await render(api, 'le1');
     expect(host(fixture).querySelector('[data-rhythms-error]')).not.toBeNull();
-    expect(host(fixture).querySelector('h1')).not.toBeNull();
+    expect(host(fixture).querySelector('app-rhythm-lanes')).toBeNull();
   });
 });

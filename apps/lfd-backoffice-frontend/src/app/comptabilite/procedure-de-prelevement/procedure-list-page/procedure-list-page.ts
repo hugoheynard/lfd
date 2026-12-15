@@ -40,7 +40,6 @@ import {
 } from '../procedure-list-wording';
 import { DEPOSIT_CUTOFF_ANCHOR } from '../../deposit-cutoff-anchor';
 import { nextActionOf } from '../procedure-next-action';
-import { ProcedureMasthead } from '../procedure-masthead/procedure-masthead';
 import { POOLED_BADGE, isPooled, pooledTitle } from '../procedure-wording';
 
 const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
@@ -79,7 +78,6 @@ const COLUMNS: readonly FoldTableColumn<CollectionProcedureRowView>[] = [
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
-    ProcedureMasthead,
     RouterLink,
   ],
   templateUrl: './procedure-list-page.html',

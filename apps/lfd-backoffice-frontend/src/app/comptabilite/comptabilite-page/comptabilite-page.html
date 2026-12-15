@@ -1,0 +1,25 @@
+<fold-page-section class="cpt-band" foldSurface="chrome">
+  <h1 class="cpt-title">Comptabilité</h1>
+  @if (tab() === 'collection') {
+    <app-procedure-masthead [entityId]="entityId()" />
+  }
+  <!-- EN DERNIER dans la bande : l'onglet actif prend le fond du corps qu'il
+       ouvre, comme sur la fiche d'une commande. -->
+  <fold-tabs
+    #bar="foldTabs"
+    class="cpt-tabs"
+    activeStyle="folder"
+    direction="horizontal"
+    size="comfortable"
+    background="transparent"
+    aria-label="Sections de la Comptabilité"
+    [tabs]="tabs"
+    [activeKey]="tab()"
+    (activeKeyChange)="select($event)"
+    data-comptabilite-tabs
+  />
+</fold-page-section>
+
+<fold-tab-panel [tabs]="bar" [key]="tab()">
+  <router-outlet />
+</fold-tab-panel>

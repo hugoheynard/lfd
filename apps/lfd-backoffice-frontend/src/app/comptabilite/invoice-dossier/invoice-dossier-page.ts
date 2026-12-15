@@ -3,15 +3,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import type { DirectDebitBlockView } from '@lfd/contracts';
 import type { InvoiceDossierView, StatementCycleView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   FoldButtonComponent,
   FoldCardComponent,
-  FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
+  FoldBackLinkComponent,
+  FoldPageLayoutComponent,
   type FoldSelectOption,
 } from 'fold-ng';
 
@@ -66,11 +67,13 @@ const SHEETS: readonly { readonly sheet: InvoiceDossierSheet; readonly label: st
     DossierOrders,
     FoldButtonComponent,
     FoldCardComponent,
-    FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
+    FoldBackLinkComponent,
+    FoldPageLayoutComponent,
+    RouterLink,
   ],
   templateUrl: './invoice-dossier-page.html',
   styleUrl: './invoice-dossier-page.scss',

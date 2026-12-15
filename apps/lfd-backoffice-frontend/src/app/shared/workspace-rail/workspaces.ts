@@ -872,36 +872,6 @@ export function adminEntryPermissions(): readonly [StaffPermission, ...StaffPerm
 }
 
 /**
- * Les vues de la **Comptabilité**.
- *
- * Chaque vue porte son droit, même quand toutes partagent le même aujourd'hui :
- * le jour où les factures et les lots de prélèvement arrivent, ils ne relèveront
- * pas forcément du même mur — émettre une facture et déposer un lot à la banque ne sont pas
- * le même geste. Le déclarer maintenant coûte une ligne ; le rattraper après
- * coup demande de rouvrir chaque entrée.
- */
-export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
-  {
-    // En TÊTE : l'accueil de l'espace, avec le calendrier des rythmes ; puis le
-    // fil d'une clôture, de ses factures à ses retours.
-    key: 'procedure-de-prelevement',
-    label: 'Procédure de prélèvement',
-    link: '/comptabilite/procedure-de-prelevement',
-    icon: 'timeline',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    key: 'blocages-prelevement',
-    label: 'Blocages du prélèvement',
-    link: '/comptabilite/blocages-prelevement',
-    icon: 'lock',
-    needs: 'b2b_accounting:read',
-  },
-  // Le dossier de facturation n'a pas d'entrée : il explique une facture, et
-  // s'ouvre depuis l'aperçu de la procédure et depuis la facture.
-];
-
-/**
  * Les vues de l'**espace Finance** — la société : qui émet, ce qui est émis,
  * et comment on se fait régler. Mêmes droits que leurs routes
  * (`finance/finance.routes.ts`), donc que les routes d'API qu'elles lisent :
@@ -1172,12 +1142,6 @@ export const WORKSPACES = {
   // L'espace « E-commerce LFC » (`b2b`) a été supprimé le 2026-10-17 (Hugo) :
   // il n'avait plus aucune vue. Ses anciennes adresses `/b2b/…` redirigent
   // (`b2b/b2b.routes.ts`).
-  comptabilite: {
-    key: 'comptabilite',
-    title: 'Comptabilité',
-    icon: 'receipt',
-    views: COMPTABILITE_VIEWS,
-  },
   // Le même titre que son entrée au menu de l'espace Finance.
   finance: { key: 'finance', title: 'Comptabilité', icon: 'receipt', views: FINANCE_VIEWS },
   // Le même titre que son entrée au menu de l'espace Analytics.

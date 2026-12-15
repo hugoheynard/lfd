@@ -39,7 +39,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
 ];
 
 /**
- * **Comptabilité › Blocages du prélèvement** — qui, parmi les clients au crédit
+ * **Comptabilité › Blocage des crédits** — qui, parmi les clients au crédit
  * mensuel, règle désormais par carte, depuis quand, et pourquoi.
  *
  * Le blocage est un drapeau SÉPARÉ du crédit accordé : la liste ne montre donc
