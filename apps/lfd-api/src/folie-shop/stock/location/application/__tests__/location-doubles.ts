@@ -52,6 +52,7 @@ export class InMemoryLocationUniqueness extends LocationUniqueness {
 export class SettableOccupancy extends LocationOccupancy {
   readonly stockedLocations = new Set<string>();
   readonly stockedBins = new Set<string>();
+  readonly transfersTo = new Map<string, readonly string[]>();
 
   constructor(private readonly locations: InMemoryStockLocations) {
     super();
@@ -63,6 +64,10 @@ export class SettableOccupancy extends LocationOccupancy {
 
   binHoldsStock(binId: string): Promise<boolean> {
     return Promise.resolve(this.stockedBins.has(binId));
+  }
+
+  incomingTransfers(locationId: string): Promise<readonly string[]> {
+    return Promise.resolve(this.transfersTo.get(locationId) ?? []);
   }
 
   activeHostedNames(locationId: string): Promise<readonly string[]> {

@@ -4,6 +4,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { VariantByBarcodeReader } from "../../../catalogue/channels/index.js";
 import { AnnouncedPackagesReader } from "../../channels/purchasing/index.js";
+import { distinctReadings } from "../../shared/domain/scan-readings.js";
 import {
   scanTarget,
   type ScanReading,
@@ -50,7 +51,7 @@ export class RecordReceiptScansHandler implements ICommandHandler<RecordReceiptS
   ) {}
 
   async execute(command: RecordReceiptScansCommand): Promise<void> {
-    const readings = distinct(command.readings);
+    const readings = distinctReadings(command.readings);
     const targetOf = await this.targets(command.receiptId, readings);
     await this.uow.run(async () => {
       const receipt = await requireReceipt(this.receipts, command.receiptId);
@@ -82,15 +83,4 @@ export class RecordReceiptScansHandler implements ICommandHandler<RecordReceiptS
     ]);
     return (code) => scanTarget(skus.get(code), packages.get(code) ?? []);
   }
-}
-
-/** Les lectures du lot, codes sans leurs blancs ; un identifiant répété ne compte qu'une fois. */
-function distinct(readings: readonly ScanReading[]): readonly ScanReading[] {
-  const byId = new Map<string, ScanReading>();
-  for (const reading of readings) {
-    if (!byId.has(reading.scanId)) {
-      byId.set(reading.scanId, { ...reading, code: reading.code.trim() });
-    }
-  }
-  return [...byId.values()];
 }

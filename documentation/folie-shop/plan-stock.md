@@ -65,7 +65,7 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 | S3  | Les achats                         | 🟦 bâti, pas en production       | `83b8de320`, `8fa9afc57` |
 | S4  | Les conteneurs                     | 🟦 bâti, pas en production       | `c15b46821`, `ce23653a1` |
 | S5  | La réception et la valeur          | 🟦 bâti, pas en production       | `4ab76959b`              |
-| S6  | Transferts, inventaires, pertes    | 📝 à bâtir                       |                          |
+| S6  | Transferts, inventaires, pertes    | 🟡 transferts bâtis (S6a)        |                          |
 | S7  | Factures fournisseur, retours      | 📝 à bâtir                       |                          |
 | S8  | Seuils, budget d'achat, prévisions | 📝 à bâtir                       |                          |
 | S9  | Précommandes, retours clients      | 📝 attend le plan de la boutique |                          |
@@ -83,8 +83,9 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 - Les faits des achats et des réceptions vont au journal, pas à la boîte
   d'envoi. S9 y mettra ceux qu'il écoute (§ 7.2, § 11).
 - Archiver un fournisseur qui a une facture non rapprochée sera refusé avec les
-  factures (S7). `ReceivedQuantitiesReader` (§ 11) vient avec elles, et
-  `IncomingStockReader` avec les transferts (S6).
+  factures (S7). `ReceivedQuantitiesReader` (§ 11) vient avec elles.
+- Une perte en transit s'écrit sans approbation : le seuil et les quatre yeux
+  (§ 5.8) viennent avec les inventaires (S6b).
 
 Les choix faits en bâtissant sont dans les blocs « Tranché au bâti » : § 4.3
 (S3), § 4.5 (S4), § 5.4 (S2) et § 5.6 (S5). Ceux de S3, S4 et S5 attendent la
@@ -870,6 +871,7 @@ d'arrivée prévue.
 stateDiagram-v2
     [*] --> draft
     draft --> prepared: préparer (réserve à l'origine)
+    prepared --> draft: remettre en brouillon (relâche)
     draft --> cancelled: abandonner
     prepared --> shipped: expédier (sortie de l'origine)
     prepared --> cancelled: annuler (relâche)
@@ -894,6 +896,33 @@ stateDiagram-v2
   n'en font qu'un (§ 5.1).
 
 Un transfert peut naître d'une **proposition de réassort** (§ 10.1).
+
+**Tranché au bâti de S6a** (2026-12-15), à confirmer par Hugo :
+
+_Le transfert_
+
+- son numéro est `TR-<année>-<numéro>`, tiré au brouillon dans l'année de Paris.
+  Son trajet ne change jamais : un autre trajet est un autre transfert ;
+- un transfert préparé se **remet en brouillon** : c'est la sortie quand une
+  pièce ne se trouve pas, puisqu'une expédition sort exactement ce qui est
+  réservé. Ce qui est déjà pris reste noté ;
+- le prélevé égale la ligne, SKU par SKU, ou l'expédition est refusée. Les
+  pièces qu'un autre transfert préparé a déjà prises ne sont plus proposées ;
+- une pièce comptée au-delà de l'expédié n'entre pas : on recompte, ou on
+  réceptionne l'expédié, on inventorie l'origine et on refait un transfert ;
+- rien de compté demande de confirmer que **tout est perdu** ;
+- le jour prévu se corrige jusqu'à la réception ; il est obligatoire au départ ;
+- un emplacement vers lequel un transfert est préparé ou en route ne s'archive
+  pas : ses pièces n'auraient plus où entrer.
+
+_L'allocation et le rangement_ (§ 5.1, § 5.2)
+
+- l'écriture porte toujours ses adresses : l'écran demande la proposition, puis
+  la renvoie telle quelle ou corrigée ;
+- elles n'ont pas de table : le registre et un fait du journal, reliés par
+  l'identifiant du geste, en sont la trace ;
+- une pièce **réservée** se range comme une autre : la réservation se tient à
+  l'emplacement, pas à l'étagère.
 
 ### 5.8 `StockCount` — l'inventaire
 

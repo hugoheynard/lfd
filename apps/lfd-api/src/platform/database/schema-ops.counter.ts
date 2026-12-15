@@ -466,6 +466,12 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieShopStockReceiptRate: "folie_shop",
   FolieShopStockReceiptScan: "folie_shop",
   FolieShopStockReservation: "folie_shop",
+  FolieShopStockTransfer: "folie_shop",
+  FolieShopStockTransferCount: "folie_shop",
+  FolieShopStockTransferCounter: "folie_shop",
+  FolieShopStockTransferLine: "folie_shop",
+  FolieShopStockTransferPick: "folie_shop",
+  FolieShopStockTransferScan: "folie_shop",
   FolieShopStockValue: "folie_shop",
   // Les achats de la Folie Shop, sous-contexte `src/folie-shop/purchasing/`.
   FolieShopLandedCost: "folie_shop",

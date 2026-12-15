@@ -4,21 +4,13 @@ import {
   ResourceNotFoundError,
   TechnicalError,
 } from "../../../../../platform/shared/errors/app-error.js";
+import { namedList } from "../../../shared/domain/named-list.js";
 
 /**
  * Les refus de la réception (`documentation/folie-shop/plan-stock.md`, § 5.6,
  * § 4.6). Chaque message nomme le cas et le geste de sortie : il est lu au
  * dépôt, sans le code sous les yeux. Aucun ne dit un montant.
  */
-
-const NAMED_MAX = 5;
-
-/** Les premiers d'une liste, et combien il en reste. */
-function named(values: readonly string[]): string {
-  const shown = values.slice(0, NAMED_MAX).map((value) => `« ${value} »`);
-  const left = values.length - shown.length;
-  return left > 0 ? `${shown.join(", ")} et ${String(left)} de plus` : shown.join(", ");
-}
 
 export class ReceiptNotFoundError extends ResourceNotFoundError {
   constructor(id: string) {
@@ -124,7 +116,7 @@ export class ScansSetAsideError extends BusinessError {
   constructor(codes: readonly string[]) {
     super(
       "folie_shop.stock_receipt.scans_set_aside",
-      `Des codes lus n'ont désigné aucun article : ${named(codes)}. Comptez ces pièces à la main, puis écartez chaque lecture, avant de valider.`,
+      `Des codes lus n'ont désigné aucun article : ${namedList(codes)}. Comptez ces pièces à la main, puis écartez chaque lecture, avant de valider.`,
     );
   }
 }
@@ -133,7 +125,7 @@ export class UnexpectedItemsPendingError extends BusinessError {
   constructor(skus: readonly string[]) {
     super(
       "folie_shop.stock_receipt.unexpected_pending",
-      `Le conteneur n'annonçait pas ${named(skus)} : rattachez ces pièces à une commande, ou déclarez-les hors commande, avant de valider.`,
+      `Le conteneur n'annonçait pas ${namedList(skus)} : rattachez ces pièces à une commande, ou déclarez-les hors commande, avant de valider.`,
     );
   }
 }
@@ -151,7 +143,7 @@ export class ExchangeRateMissingError extends BusinessError {
   constructor(currencies: readonly string[]) {
     super(
       "folie_shop.stock_receipt.rate_missing",
-      `Il manque le taux de change de ${named(currencies)} : une personne qui a le droit « Valeur du stock » le saisit, puis la réception se valide.`,
+      `Il manque le taux de change de ${namedList(currencies)} : une personne qui a le droit « Valeur du stock » le saisit, puis la réception se valide.`,
     );
   }
 }
@@ -199,7 +191,7 @@ export class QuarantineNotSingleError extends BusinessError {
       "folie_shop.stock_receipt.quarantine_not_single",
       names.length === 0
         ? `L'entrepôt « ${warehouse} » n'a pas de quarantaine en service, et des pièces abîmées sont comptées : ouvrez sa quarantaine, puis validez.`
-        : `L'entrepôt « ${warehouse} » a plusieurs quarantaines en service (${named(names)}) : gardez-en une seule, les pièces abîmées y entreront.`,
+        : `L'entrepôt « ${warehouse} » a plusieurs quarantaines en service (${namedList(names)}) : gardez-en une seule, les pièces abîmées y entreront.`,
     );
   }
 }

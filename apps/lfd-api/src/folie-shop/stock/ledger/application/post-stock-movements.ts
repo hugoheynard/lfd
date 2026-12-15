@@ -74,6 +74,7 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
           shortage.itemRef,
           location?.name ?? shortage.locationId,
           shortage.available,
+          binCodeOf(locations, shortage.binId),
         );
       }
       await this.values.save([...values.values()]);
@@ -92,4 +93,13 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
     }
     return loaded;
   }
+}
+
+/** Le code d'une adresse, cherché aussi chez l'entrepôt hôte d'un en-ligne. */
+function binCodeOf(
+  locations: ReadonlyMap<string, StockLocation>,
+  binId: string | undefined,
+): string | undefined {
+  const bins = [...locations.values()].flatMap((location) => location.bins);
+  return bins.find((bin) => bin.id === binId)?.code;
 }

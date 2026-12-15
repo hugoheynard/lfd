@@ -1,7 +1,10 @@
 import { Module } from "@nestjs/common";
 
 import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
+import { AVAILABILITY_CONTROLLERS, AVAILABILITY_PROVIDERS } from "./availability.providers.js";
 import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
+import { IncomingStockReader } from "./channels/incoming-stock.reader.js";
+import { StockOnHandReader } from "./channels/stock-on-hand.reader.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
 import { PostStockMovementsHandler } from "./ledger/application/post-stock-movements.js";
@@ -48,10 +51,11 @@ import { StockReservationSweepController } from "./reservation/http/stock-reserv
 import { BusStockPostings } from "./reservation/infrastructure/bus-stock-postings.js";
 import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-due-stock-reservations.js";
 import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
+import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.js";
 
 /**
  * **Le stock de la Folie Shop** — emplacements et adresses, registre des
- * mouvements, soldes et valeur, réceptions
+ * mouvements, soldes et valeur, réceptions, transferts, allocations
  * (`documentation/folie-shop/plan-stock.md`, § 2, § 5 et § 9).
  *
  * Il lit le catalogue (quel SKU porte ce code-barres ?) par les lectures que
@@ -61,6 +65,9 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
  * bus. Les lectures publiées (§ 11, `channels/`) s'exportent au fil des
  * gestes qui les servent. La seule route des réservations est le balayage
  * des échues.
+ *
+ * L'à venir des achats (`IncomingSupplyReader`) lui vient par le même fil que
+ * les ports de la réception.
  */
 @Module({
   imports: [FolieShopCatalogueModule],
@@ -70,6 +77,8 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
     AdminStockValueChecksController,
     StockReservationSweepController,
     ...RECEIPT_CONTROLLERS,
+    ...TRANSFER_CONTROLLERS,
+    ...AVAILABILITY_CONTROLLERS,
   ],
   providers: [
     { provide: StockLocationRepository, useClass: PrismaStockLocationRepository },
@@ -102,7 +111,9 @@ import { PrismaStockReservationRepository } from "./reservation/infrastructure/p
     SweepExpiredStockReservationsHandler,
     { provide: ActiveWarehousesReader, useClass: PrismaActiveWarehousesReader },
     ...RECEIPT_PROVIDERS,
+    ...TRANSFER_PROVIDERS,
+    ...AVAILABILITY_PROVIDERS,
   ],
-  exports: [ActiveWarehousesReader],
+  exports: [ActiveWarehousesReader, StockOnHandReader, IncomingStockReader],
 })
 export class FolieShopStockModule {}

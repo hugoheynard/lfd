@@ -5,6 +5,7 @@ import { StockLocation } from "../../../location/domain/entities/stock-location.
 import { InMemoryStockLocations } from "../../../location/application/__tests__/location-doubles.js";
 import { StockItem, type StockItemSnapshot } from "../../domain/entities/stock-item.js";
 import { StockValue, type StockValueSnapshot } from "../../domain/entities/stock-value.js";
+import { staysInLocation } from "../../domain/movement-reasons.js";
 import { StockItems } from "../../domain/ports/stock-items.js";
 import { StockLedger, type StockShortage } from "../../domain/ports/stock-ledger.js";
 import { StockValues } from "../../domain/ports/stock-values.js";
@@ -95,14 +96,17 @@ export class InMemoryStockLedger extends StockLedger {
       const level = `${movement.locationId}|${movement.binId}|${movement.itemRef}`;
       const at = `${movement.locationId}|${movement.itemRef}`;
       const atBin = (this.levels.get(level) ?? 0) + movement.delta;
-      const atLocation = (this.onHand.get(at) ?? 0) + movement.delta;
+      const atLocation =
+        (this.onHand.get(at) ?? 0) + (staysInLocation(movement.reason) ? 0 : movement.delta);
       const reserved = this.reserved.get(at) ?? 0;
-      if (atBin < 0 || atLocation < reserved) {
+      const overReserved = !staysInLocation(movement.reason) && atLocation < reserved;
+      if (atBin < 0 || overReserved) {
         const available =
           atBin < 0 ? (this.levels.get(level) ?? 0) : (this.onHand.get(at) ?? 0) - reserved;
         return Promise.resolve({
           itemRef: movement.itemRef,
           locationId: movement.locationId,
+          binId: atBin < 0 ? movement.binId : undefined,
           available,
         });
       }

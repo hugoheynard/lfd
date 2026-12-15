@@ -80,7 +80,7 @@ describe("assertPlacements — frontières", () => {
 
   it("refuse un emplacement archivé, en lecture comme en écriture", () => {
     const { shop, locations } = postingWorld();
-    shop.archive({ holdsStock: false, activeHosted: [] });
+    shop.archive({ holdsStock: false, activeHosted: [], incomingTransfers: [] });
     expect(() => assertPlacements([exit(S_GEN)], locations)).toThrow(StockLocationNotActiveError);
   });
 
@@ -108,7 +108,7 @@ describe("assertPlacements — frontières", () => {
 
   it("un déplacement vers un emplacement archivé est refusé avant même de lire sa raison", () => {
     const { shop, locations } = postingWorld();
-    shop.archive({ holdsStock: false, activeHosted: [] });
+    shop.archive({ holdsStock: false, activeHosted: [], incomingTransfers: [] });
     expect(() => assertPlacements([move("transfer_in", TRANSIT, S_GEN)], locations)).toThrow(
       StockLocationNotActiveError,
     );

@@ -14,4 +14,7 @@ export abstract class LocationOccupancy {
 
   /** Les noms des emplacements actifs que cet entrepôt héberge. */
   abstract activeHostedNames(locationId: string): Promise<readonly string[]>;
+
+  /** Les numéros des transferts préparés ou en route vers cet emplacement. */
+  abstract incomingTransfers(locationId: string): Promise<readonly string[]>;
 }

@@ -18,6 +18,9 @@ import {
  * (`stock/channels/purchasing/`), les achats l'implémentent, et seule la
  * racine du bloc connaît les deux.
  *
+ * Il rend aussi au stock ce que les achats publient (`IncomingSupplyReader`,
+ * § 5.5), en réexportant leur module.
+ *
  * `@Global` parce que le consommateur est le stock, que les achats importent
  * déjà : un import en retour ferait un cycle de modules.
  */
@@ -35,6 +38,7 @@ import {
     ArrivedShipmentsReader,
     AnnouncedPackagesReader,
     AttachableItemsReader,
+    FolieShopPurchasingModule,
   ],
 })
 export class FolieShopPurchaseReceiptFeedModule {}

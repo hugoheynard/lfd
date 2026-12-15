@@ -3,6 +3,7 @@ import {
   DomainError,
   ResourceNotFoundError,
 } from "../../../../../platform/shared/errors/app-error.js";
+import { namedList } from "../../../shared/domain/named-list.js";
 
 /**
  * Les refus des emplacements et des adresses du stock
@@ -138,6 +139,15 @@ export class StockLocationHostsActiveError extends BusinessError {
     super(
       "folie_shop.stock_location.hosts_active",
       `L'entrepôt « ${location} » héberge encore ${hosted.map((name) => `« ${name} »`).join(" et ")} : archivez-les d'abord.`,
+    );
+  }
+}
+
+export class StockLocationAwaitsTransfersError extends BusinessError {
+  constructor(location: string, references: readonly string[]) {
+    super(
+      "folie_shop.stock_location.awaits_transfers",
+      `Des transferts vont vers « ${location} » (${namedList(references)}) : réceptionnez ceux qui sont partis et annulez les autres avant de l'archiver.`,
     );
   }
 }

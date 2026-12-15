@@ -39,3 +39,12 @@ export type MoveReason = (typeof MOVE_REASONS)[number];
 
 export type StockMovementReason =
   ValuedEntryReason | AverageEntryReason | ExitReason | MoveReason | "revaluation";
+
+/**
+ * Vrai pour un rangement : la pièce change d'adresse, pas d'emplacement. Le
+ * solde de l'emplacement ne bouge pas, et une pièce réservée se range comme
+ * une autre — une réservation se tient à l'emplacement, pas à une étagère.
+ */
+export function staysInLocation(reason: StockMovementReason): boolean {
+  return reason === "bin_move";
+}

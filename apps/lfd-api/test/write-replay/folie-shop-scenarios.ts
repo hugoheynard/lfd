@@ -1,5 +1,7 @@
 import { instantToLocal } from "@lfd/contracts";
+import { CommandBus } from "@nestjs/cqrs";
 
+import { PostStockMovementsCommand } from "../../src/folie-shop/stock/ledger/application/post-stock-movements.js";
 import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
@@ -191,6 +193,91 @@ const RECEIPT_SCENARIOS: ScenarioSet = {
   }),
 };
 
+const STOCK_LOCATIONS = "/folie-shop/admin/stock/locations";
+const STOCKED_SKU = "TSH-001-M";
+
+/** Dix pièces à l'adresse de naissance d'un entrepôt neuf, et une seconde adresse. */
+async function seededStock(ctx: E2eContext) {
+  const locationId = await seededWarehouse(ctx);
+  const added = await ctx
+    .asSub(STAFF)
+    .post(`${STOCK_LOCATIONS}/${locationId}/bins`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ code: "A-1" })
+    .expect(201);
+  const view = await ctx.asSub(STAFF).get(`${STOCK_LOCATIONS}/${locationId}`).expect(200);
+  const { bins } = jsonBody<{ bins: readonly { id: string; founding: boolean }[] }>(view);
+  const binId = bins.find((bin) => bin.founding)?.id ?? "";
+  await ctx.app.get(CommandBus).execute<PostStockMovementsCommand, void>(
+    new PostStockMovementsCommand({ type: "e2e", id: freshIntent() }, [
+      {
+        kind: "entry",
+        reason: "receipt",
+        itemRef: STOCKED_SKU,
+        unit: "piece",
+        quantity: 10,
+        valueMillicents: 10_000n,
+        place: { locationId, binId },
+      },
+    ]),
+  );
+  return { locationId, binId, otherBinId: jsonBody<{ id: string }>(added).id };
+}
+
+const STOCK_MOVE_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/stock/transfer/http/admin-stock-transfers.controller.ts", "draft")]:
+    async ({ ctx }) => {
+      const shop = await ctx
+        .asSub(STAFF)
+        .post(STOCK_LOCATIONS)
+        .set(INTENT_KEY, freshIntent())
+        .send({ kind: "shop", name: "Boutique Bellecour" })
+        .expect(201);
+      return {
+        sub: STAFF,
+        path: "/folie-shop/admin/stock/transfers",
+        body: {
+          originLocationId: await seededWarehouse(ctx),
+          destinationLocationId: jsonBody<{ id: string }>(shop).id,
+          expectedArrivalOn: null,
+          lines: [{ sku: STOCKED_SKU, quantity: 1 }],
+        },
+      };
+    },
+  [routeKey("folie-shop/stock/allocation/http/admin-stock-allocations.controller.ts", "move")]:
+    async ({ ctx }) => {
+      const { locationId, binId } = await seededStock(ctx);
+      const online = await ctx
+        .asSub(STAFF)
+        .post(`${STOCK_LOCATIONS}/online`)
+        .set(INTENT_KEY, freshIntent())
+        .send({ name: "En ligne", hostId: locationId })
+        .expect(201);
+      return {
+        sub: STAFF,
+        path: "/folie-shop/admin/stock/allocations",
+        body: {
+          onlineLocationId: jsonBody<{ id: string }>(online).id,
+          direction: "allocate",
+          lines: [{ binId, sku: STOCKED_SKU, quantity: 2 }],
+        },
+      };
+    },
+  [routeKey("folie-shop/stock/bin-move/http/admin-stock-bin-moves.controller.ts", "move")]: async ({
+    ctx,
+  }) => {
+    const { locationId, binId, otherBinId } = await seededStock(ctx);
+    return {
+      sub: STAFF,
+      path: "/folie-shop/admin/stock/bin-moves",
+      body: {
+        locationId,
+        lines: [{ sku: STOCKED_SKU, fromBinId: binId, toBinId: otherBinId, quantity: 2 }],
+      },
+    };
+  },
+};
+
 const PURCHASING_SCENARIOS: ScenarioSet = {
   [routeKey("folie-shop/purchasing/supplier/http/admin-suppliers.controller.ts", "declare")]: () =>
     Promise.resolve({ sub: STAFF, path: SUPPLIERS, body: SUPPLIER_BODY }),
@@ -268,7 +355,7 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
 /**
  * Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une
  * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine,
- * d'une réception.
+ * d'une réception, un transfert en brouillon, une allocation, un rangement.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
  * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage.
  */
@@ -346,4 +433,5 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   ...PURCHASING_SCENARIOS,
   ...SHIPMENT_SCENARIOS,
   ...RECEIPT_SCENARIOS,
+  ...STOCK_MOVE_SCENARIOS,
 };

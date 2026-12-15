@@ -566,6 +566,8 @@ model FolieShopStockLocation {
   hosted     FolieShopStockLocation[]   @relation("FolieShopStockLocationHost")
   status     FolieShopStockStatus       @default(active)
   bins       FolieShopStockBin[]
+  departures FolieShopStockTransfer[]   @relation("FolieShopStockTransferOrigin")
+  arrivals   FolieShopStockTransfer[]   @relation("FolieShopStockTransferDestination")
 
   @@index([hostedInId])
   @@map("stock_location")
@@ -1242,5 +1244,149 @@ model FolieShopStockReceiptLineValue {
   landedMillicents BigInt                    @map("landed_millicents")
 
   @@map("stock_receipt_line_value")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les transferts (lot S6 de documentation/folie-shop/plan-stock.md, § 5.7).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'un transfert (§ 5.7) : une valeur écrite, elle garde son nom.
+enum FolieShopStockTransferStatus {
+  draft
+  prepared
+  shipped
+  received
+  cancelled
+
+  @@map("stock_transfer_status")
+  @@schema("folie_shop")
+}
+
+/// Les deux comptages d'un transfert : au départ, puis à l'arrivée.
+enum FolieShopStockTransferPhase {
+  picking
+  arrival
+
+  @@map("stock_transfer_phase")
+  @@schema("folie_shop")
+}
+
+/// Pourquoi des pièces expédiées ne sont pas arrivées.
+enum FolieShopStockTransferLossReason {
+  lost_in_transit
+
+  @@map("stock_transfer_loss_reason")
+  @@schema("folie_shop")
+}
+
+/// Le dernier numéro de transfert tiré dans l'année de Paris ; il ne revient jamais en arrière.
+model FolieShopStockTransferCounter {
+  year Int @id
+  last Int
+
+  @@map("stock_transfer_counter")
+  @@schema("folie_shop")
+}
+
+/// Un **transfert** (§ 5.7) : des pièces qui vont d'un emplacement à un autre,
+/// par le transit. Ses dates suivent son état (`stock_transfer_dates_by_status`) ;
+/// son trajet ne change jamais, et réceptionné ou annulé il est figé, lui et ce
+/// qu'il porte (des déclencheurs le tiennent).
+model FolieShopStockTransfer {
+  id                String                       @id
+  /// `TR-<année>-<numéro>` ; jamais réécrit.
+  reference         String                       @unique
+  originId          String                       @map("origin_id")
+  origin            FolieShopStockLocation       @relation("FolieShopStockTransferOrigin", fields: [originId], references: [id], onDelete: Restrict)
+  destinationId     String                       @map("destination_id")
+  destination       FolieShopStockLocation       @relation("FolieShopStockTransferDestination", fields: [destinationId], references: [id], onDelete: Restrict)
+  status            FolieShopStockTransferStatus @default(draft)
+  /// Le jour de Paris où la destination l'attend ; obligatoire une fois expédié.
+  expectedArrivalOn DateTime?                    @map("expected_arrival_on") @db.Date
+  /// L'adresse où les pièces sont entrées ; `null` jusqu'à la réception.
+  receivingBinId    String?                      @map("receiving_bin_id")
+  draftedAt         DateTime                     @map("drafted_at") @db.Timestamptz(3)
+  preparedAt        DateTime?                    @map("prepared_at") @db.Timestamptz(3)
+  shippedAt         DateTime?                    @map("shipped_at") @db.Timestamptz(3)
+  receivedAt        DateTime?                    @map("received_at") @db.Timestamptz(3)
+  cancelledAt       DateTime?                    @map("cancelled_at") @db.Timestamptz(3)
+
+  lines  FolieShopStockTransferLine[]
+  picks  FolieShopStockTransferPick[]
+  counts FolieShopStockTransferCount[]
+  scans  FolieShopStockTransferScan[]
+
+  @@index([status, expectedArrivalOn])
+  @@index([originId, status])
+  @@index([destinationId, status])
+  @@map("stock_transfer")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de transfert : un article, une seule fois. `received` et `lost`
+/// s'écrivent ensemble à la réception, et leur somme est `quantity`.
+model FolieShopStockTransferLine {
+  transferId String                            @map("transfer_id")
+  transfer   FolieShopStockTransfer            @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  itemRef    String                            @map("item_ref")
+  position   Int
+  quantity   Int
+  received   Int?
+  lost       Int?
+  lossReason FolieShopStockTransferLossReason? @map("loss_reason")
+
+  @@id([transferId, itemRef])
+  @@index([itemRef])
+  @@map("stock_transfer_line")
+  @@schema("folie_shop")
+}
+
+/// Ce qui est **pris** d'un article à une adresse de l'origine.
+model FolieShopStockTransferPick {
+  transferId String                 @map("transfer_id")
+  transfer   FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  binId      String                 @map("bin_id")
+  itemRef    String                 @map("item_ref")
+  quantity   Int
+
+  @@id([transferId, binId, itemRef])
+  @@map("stock_transfer_pick")
+  @@schema("folie_shop")
+}
+
+/// Le **compté** d'un article à l'arrivée ; il peut ne pas être sur le
+/// transfert, ce qui retient la réception.
+model FolieShopStockTransferCount {
+  transferId String                 @map("transfer_id")
+  transfer   FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  itemRef    String                 @map("item_ref")
+  counted    Int
+
+  @@id([transferId, itemRef])
+  @@map("stock_transfer_count")
+  @@schema("folie_shop")
+}
+
+/// Une **lecture** de code (§ 6), sous l'identifiant tiré au poste : la clé
+/// primaire empêche de compter deux fois un lot renvoyé. Jamais effacée ;
+/// `dismissed_at` date un code inconnu qu'on a traité à la main.
+model FolieShopStockTransferScan {
+  transferId  String                      @map("transfer_id")
+  transfer    FolieShopStockTransfer      @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  phase       FolieShopStockTransferPhase
+  scanId      String                      @map("scan_id")
+  code        String
+  /// L'adresse du prélèvement ; `null` à l'arrivée.
+  binId       String?                     @map("bin_id")
+  /// L'article que le code désigne ; `null` : code inconnu, mis de côté.
+  itemRef     String?                     @map("item_ref")
+  /// L'instant du `Clock` de sa réception par le serveur.
+  scannedAt   DateTime                    @map("scanned_at") @db.Timestamptz(3)
+  dismissedAt DateTime?                   @map("dismissed_at") @db.Timestamptz(3)
+
+  @@id([transferId, phase, scanId])
+  @@map("stock_transfer_scan")
   @@schema("folie_shop")
 }

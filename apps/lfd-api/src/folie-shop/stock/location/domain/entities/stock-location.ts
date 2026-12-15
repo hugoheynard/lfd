@@ -6,6 +6,7 @@ import {
   InvalidHostError,
   InvalidStockLocationNameError,
   StockBinNotFoundError,
+  StockLocationAwaitsTransfersError,
   StockLocationHoldsStockError,
   StockLocationHostsActiveError,
   StockLocationNotActiveError,
@@ -49,6 +50,8 @@ export interface LocationOccupancyFacts {
   readonly holdsStock: boolean;
   /** Les noms des emplacements actifs qu'il héberge. */
   readonly activeHosted: readonly string[];
+  /** Les numéros des transferts préparés ou en route vers lui. */
+  readonly incomingTransfers: readonly string[];
 }
 
 /**
@@ -198,6 +201,7 @@ export class StockLocation {
    * @throws {TransitArchiveError} le transit ne s'archive pas.
    * @throws {StockLocationHoldsStockError} du physique ou des réservations.
    * @throws {StockLocationHostsActiveError} un entrepôt qui héberge un en-ligne ou une quarantaine actifs.
+   * @throws {StockLocationAwaitsTransfersError} des pièces sont en chemin : elles n'auraient plus où entrer.
    */
   archive(facts: LocationOccupancyFacts): boolean {
     if (this.currentStatus === "archived") {
@@ -211,6 +215,9 @@ export class StockLocation {
     }
     if (facts.activeHosted.length > 0) {
       throw new StockLocationHostsActiveError(this.name, facts.activeHosted);
+    }
+    if (facts.incomingTransfers.length > 0) {
+      throw new StockLocationAwaitsTransfersError(this.name, facts.incomingTransfers);
     }
     this.currentStatus = "archived";
     return true;

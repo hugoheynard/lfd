@@ -32,4 +32,13 @@ export class PrismaLocationOccupancy extends LocationOccupancy {
     });
     return rows.map((row) => row.name);
   }
+
+  async incomingTransfers(locationId: string): Promise<readonly string[]> {
+    const rows = await this.prisma.folieShopStockTransfer.findMany({
+      where: { destinationId: locationId, status: { in: ["prepared", "shipped"] } },
+      select: { reference: true },
+      orderBy: { reference: "asc" },
+    });
+    return rows.map((row) => row.reference);
+  }
 }

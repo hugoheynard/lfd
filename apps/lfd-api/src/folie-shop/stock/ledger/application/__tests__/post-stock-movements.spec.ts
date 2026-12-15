@@ -101,6 +101,25 @@ describe("PostStockMovementsHandler", () => {
     expect(world.values.rows.get("SKU")).toMatchObject({ quantity: 1, valueMillicents: 500n });
   });
 
+  it("range une pièce réservée : le solde de l'emplacement ne bouge pas, et l'adresse trop courte se nomme", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("SKU", 2, 500n));
+    world.ledger.reserved.set("w|SKU", 2);
+    const move = (quantity: number) =>
+      post(world, {
+        kind: "move",
+        reason: "bin_move",
+        itemRef: "SKU",
+        quantity,
+        from: W_GEN,
+        to: { locationId: "w", binId: "w-a1" },
+      });
+    await move(1);
+    expect(world.ledger.onHand.get("w|SKU")).toBe(2);
+    expect(world.ledger.levels.get("w|w-a1|SKU")).toBe(1);
+    await expect(move(2)).rejects.toThrow(/adresse « GENERAL »/u);
+  });
+
   it("refuse une adresse qui n'est pas celle de l'emplacement, avant tout verrou", async () => {
     const world = ledgerWorld();
     await expect(

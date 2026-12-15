@@ -163,6 +163,17 @@ describe("ArchiveStockLocationHandler", () => {
     );
   });
 
+  it("refuse un emplacement où des transferts sont attendus, en les nommant", async () => {
+    const world = locationWorld();
+    seededWarehouse(world);
+    world.occupancy.transfersTo.set("w1", ["TR-2000-0001"]);
+    await expect(
+      new ArchiveStockLocationHandler(world.locations, world.occupancy, world.uow).execute(
+        new ArchiveStockLocationCommand("w1"),
+      ),
+    ).rejects.toThrow(/TR-2000-0001/u);
+  });
+
   it("archive un emplacement vide", async () => {
     const world = locationWorld();
     seededWarehouse(world);

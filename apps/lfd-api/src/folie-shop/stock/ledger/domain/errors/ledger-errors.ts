@@ -52,12 +52,17 @@ export class UnknownStockItemError extends BusinessError {
   }
 }
 
-/** Le physique ne suffit pas : la ligne de solde a refusé la sortie. */
+/**
+ * Le physique ne suffit pas : la ligne de solde a refusé la sortie.
+ *
+ * @param bin le code de l'adresse, quand c'est elle qui ne tient pas assez de pièces.
+ */
 export class StockShortageError extends BusinessError {
-  constructor(itemRef: string, location: string, available: number) {
+  constructor(itemRef: string, location: string, available: number, bin?: string) {
+    const place = bin === undefined ? "" : `, adresse « ${bin} »`;
     super(
       "folie_shop.stock.shortage",
-      `Il ne reste que ${String(available)} « ${itemRef} » de libre à « ${location} » : réduisez la quantité, ou faites un inventaire si le compte vous paraît faux.`,
+      `Il ne reste que ${String(available)} « ${itemRef} » de libre à « ${location} »${place} : réduisez la quantité, ou faites un inventaire si le compte vous paraît faux.`,
     );
   }
 }

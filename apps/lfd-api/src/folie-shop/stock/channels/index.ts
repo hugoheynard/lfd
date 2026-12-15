@@ -12,3 +12,9 @@
  */
 /** Par lot d'identifiants : les entrepôts en service, par nom (les achats). */
 export { ActiveWarehousesReader } from "./active-warehouses.reader.js";
+/** Par lot de SKU : physique, réservé, disponible à chaque emplacement. */
+export { StockOnHandReader } from "./stock-on-hand.reader.js";
+export type { StockHolderKind, StockOnHand } from "./stock-on-hand.reader.js";
+/** Par lot de SKU : ce qui arrive, où, et quand — achats et transferts. */
+export { IncomingStockReader } from "./incoming-stock.reader.js";
+export type { IncomingStock, IncomingStockSource } from "./incoming-stock.reader.js";

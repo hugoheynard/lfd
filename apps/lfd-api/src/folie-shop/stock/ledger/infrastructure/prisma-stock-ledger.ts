@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { currentRequestContext } from "../../../../platform/context/request-context.store.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { staysInLocation } from "../domain/movement-reasons.js";
 import { StockLedger, type StockShortage } from "../domain/ports/stock-ledger.js";
 import type { StockMovement, StockPostingSource } from "../domain/stock-posting-line.js";
 
@@ -52,6 +53,9 @@ export class PrismaStockLedger extends StockLedger {
       VALUES (${locationId}, ${binId}, ${itemRef}, ${lotRef}, ${delta})
       ON CONFLICT ("location_id", "bin_id", "item_ref", "lot_ref")
       DO UPDATE SET "on_hand" = "stock_level"."on_hand" + EXCLUDED."on_hand"`;
+    if (staysInLocation(movement.reason)) {
+      return null;
+    }
     await this.prisma.$executeRaw`
       INSERT INTO "folie_shop"."stock_allocation" ("location_id", "item_ref", "lot_ref", "on_hand")
       VALUES (${locationId}, ${itemRef}, ${lotRef}, ${delta})
@@ -68,7 +72,10 @@ export class PrismaStockLedger extends StockLedger {
         AND "item_ref" = ${itemRef} AND "lot_ref" = ${lotRef}
         AND "on_hand" + ${delta} >= 0`;
     if (atBin === 0) {
-      return this.shortage(movement, await this.binOnHand(movement));
+      return { ...this.shortage(movement, await this.binOnHand(movement)), binId };
+    }
+    if (staysInLocation(movement.reason)) {
+      return null;
     }
     const atLocation = await this.prisma.$executeRaw`
       UPDATE "folie_shop"."stock_allocation" SET "on_hand" = "on_hand" + ${delta}
