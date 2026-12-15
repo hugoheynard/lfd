@@ -79,4 +79,65 @@ describe("StockReservation", () => {
     reservation.release(NOW);
     expect(() => reservation.consume(NOW)).toThrow(/déjà relâchée/u);
   });
+
+  // La borne est inclusive : à l'instant exact de l'échéance, la réservation est échue.
+  it("est échue la veille de rien, à l'instant exact, puis après — jamais avant", () => {
+    const reservation = StockReservation.place(input(), NOW);
+    expect(reservation.isDue(new Date(LATER.getTime() - 1))).toBe(false);
+    expect(reservation.isDue(LATER)).toBe(true);
+    expect(reservation.isDue(new Date(LATER.getTime() + 1))).toBe(true);
+  });
+
+  it("une expiration refusée avant l'échéance ne touche pas l'état", () => {
+    const reservation = StockReservation.place(input(), NOW);
+    expect(() => reservation.expire(NOW)).toThrow(ReservationNotDueError);
+    expect(reservation.toPersistence()).toMatchObject({ state: "live", endedAt: null });
+    reservation.consume(NOW);
+    expect(reservation.state).toBe("consumed");
+  });
+
+  it("expire une seule fois, et garde le premier instant de fin", () => {
+    const reservation = StockReservation.place(input(), NOW);
+    reservation.expire(LATER);
+    expect(() => reservation.expire(new Date(LATER.getTime() + 1))).toThrow(
+      ReservationNotLiveError,
+    );
+    expect(() => reservation.consume(LATER)).toThrow(/échue et relâchée/u);
+    expect(reservation.toPersistence()).toMatchObject({ state: "expired", endedAt: LATER });
+  });
+
+  it("relâchée deux fois, la seconde est refusée par l'agrégat", () => {
+    const reservation = StockReservation.place(input(), NOW);
+    reservation.release(NOW);
+    expect(() => reservation.release(LATER)).toThrow(ReservationNotLiveError);
+    expect(reservation.toPersistence().endedAt).toEqual(NOW);
+  });
+
+  it.each([
+    { type: "", id: "c1" },
+    { type: "cart", id: " " },
+    { type: "ca rt", id: "c1" },
+    { type: "cart", id: "c\t1" },
+  ])("refuse le détenteur %j", (holder) => {
+    expect(() => StockReservation.place(input({ holder }), NOW)).toThrow(
+      InvalidReservationHolderError,
+    );
+  });
+
+  it("accepte la quantité maximale et garde le lot nommé", () => {
+    const reservation = StockReservation.place(
+      input({ quantity: 2_147_483_647, lotRef: "LOT-9" }),
+      NOW,
+    );
+    expect(reservation.toPersistence()).toMatchObject({ quantity: 2_147_483_647, lotRef: "LOT-9" });
+  });
+
+  it("se reconstitue à l'identique depuis son snapshot, état terminé compris", () => {
+    const reservation = StockReservation.place(input(), NOW);
+    reservation.release(LATER);
+    const snapshot = reservation.toPersistence();
+    const again = StockReservation.rehydrate(snapshot);
+    expect(again.toPersistence()).toEqual(snapshot);
+    expect(() => again.consume(LATER)).toThrow(ReservationNotLiveError);
+  });
 });
