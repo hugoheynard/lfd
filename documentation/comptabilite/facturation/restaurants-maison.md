@@ -129,7 +129,7 @@ Contexte `src/lafoliecoffee/in-house-recaps/`, tables
 - **Écran** : carte `fiche-client/in-house-recaps-card/` de l'onglet
   facturation — liste, PDF, renvoyer, réémettre.
 
-## 4. Le barrage sur la facture et le prélèvement (🟦 sur `dev`, 2026-12-15)
+## 4. Le barrage sur la facture et le prélèvement (✅ en production le 2026-12-15)
 
 Le régime d'une commande ne suffit pas : une commande « au compte » d'avant le
 marquage resterait facturable. Le **payeur** est donc jugé au moment du geste,
