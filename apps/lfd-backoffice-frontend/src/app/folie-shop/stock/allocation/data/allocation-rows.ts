@@ -33,11 +33,16 @@ export interface TwoSides {
   readonly article?: FolieShopArticleLabelView | null | undefined;
 }
 
+/** Un kit virtuel n'y est pas : on donne au web ses composants, pas lui. */
 export function twoSides(
   warehouse: readonly FolieShopStockWithBinsView[],
   web: readonly FolieShopStockWithBinsView[],
 ): readonly TwoSides[] {
-  const articles = new Map([...web, ...warehouse].map(({ sku, article }) => [sku, article]));
+  const articles = new Map(
+    [...web, ...warehouse]
+      .filter(({ computed }) => !computed)
+      .map(({ sku, article }) => [sku, article]),
+  );
   const availableIn = (stock: readonly FolieShopStockWithBinsView[], sku: string): number =>
     stock.find((row) => row.sku === sku)?.available ?? 0;
   return [...articles]

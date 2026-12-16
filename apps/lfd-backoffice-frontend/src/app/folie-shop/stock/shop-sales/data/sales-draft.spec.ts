@@ -14,12 +14,19 @@ describe('SalesDraft', () => {
       { sku: 'FS-Z', quantity: 1 },
     ]);
     expect(draft.rows()).toEqual([
-      { sku: 'FS-A', name: 'T-shirt', quantity: 3, onHand: 2, beyond: 1 },
-      { sku: 'FS-Z', name: '—', quantity: 1, onHand: 0, beyond: 1 },
+      { sku: 'FS-A', name: 'T-shirt', quantity: 3, onHand: 2, computed: false, beyond: 1 },
+      { sku: 'FS-Z', name: '—', quantity: 1, onHand: 0, computed: false, beyond: 1 },
     ]);
     expect(draft.beyond()).toBe(2);
     draft.remove('FS-Z');
     expect(draft.pieces()).toBe(3);
+  });
+
+  it('un kit monté à la vente se mesure à ce que ses composants permettent, pas à zéro', () => {
+    const kit = { ...AT_SHOP, sku: 'FS-DUO', onHand: 0, available: 4, computed: true, bins: [] };
+    const draft = new SalesDraft(signal([kit]));
+    draft.add([{ sku: 'FS-DUO', quantity: 3 }]);
+    expect(draft.rows()[0]).toMatchObject({ onHand: 4, computed: true, beyond: 0 });
   });
 
   it('sans le stock, ne prétend rien', () => {

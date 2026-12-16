@@ -9,10 +9,11 @@ describe('seenOf', () => {
   it('ne reprend que ce qui demande un accord, aux montants montrés', () => {
     expect(seenOf(ORDER_BUDGET)).toEqual({
       seen: [
-        { categoryId: 'cat_mugs', overrunCents: 12_345, uncounted: [] },
+        { categoryId: 'cat_mugs', overrunCents: 12_345, countedCents: 112_345, uncounted: [] },
         {
           categoryId: 'cat_caps',
           overrunCents: null,
+          countedCents: 0,
           uncounted: [{ currencyCode: 'JPY', amountMinor: 12_000 }],
         },
       ],

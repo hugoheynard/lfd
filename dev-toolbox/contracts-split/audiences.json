@@ -104,6 +104,7 @@
   "packages/contracts/backoffice/src/folie-shop/stock-approval.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock-count.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock-cycle-count.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-shop/stock-kit.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock-moves.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock-replenishment.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock-valuation.ts": "backoffice",

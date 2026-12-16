@@ -355,16 +355,14 @@ export class App {
   /**
    * Le stock de la Folie Shop — son droit à lui (`folie_shop_stock`), distinct
    * du catalogue : qui tient l'entrepôt n'a pas à tenir les fiches. Qui ne
-   * répond que de sa valeur (`folie_shop_stock_value`) entre par les
-   * approbations, la seule de ses vues qui lui est ouverte.
+   * répond que de sa valeur (`folie_shop_stock_value`) entre par la page
+   * Valeur.
    */
   protected readonly folieShopStockLink = computed(() => {
     if (this.permissions.can('folie_shop_stock:read')) {
       return '/folie-shop/stock';
     }
-    return this.permissions.can('folie_shop_stock_value:read')
-      ? '/folie-shop/stock/approbations'
-      : null;
+    return this.permissions.can('folie_shop_stock_value:read') ? '/folie-shop/stock/valeur' : null;
   });
 
   /**

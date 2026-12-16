@@ -28,6 +28,24 @@ describe('ShopSalePage', () => {
     expect(root.querySelector('[data-released]')?.textContent).toContain('TR-2020-7');
   });
 
+  it('sous un kit monté à la vente, montre ses composants, et compte leurs pièces en écart', async () => {
+    const mug = { sku: 'FS-MUG', quantity: 4, posted: 3, missing: 1, article: null };
+    const root = await render(async () => ({
+      ...SALES,
+      lines: [
+        {
+          ...{ sku: 'FS-DUO', quantity: 2, posted: 1, missing: 1, article: null },
+          components: [mug, { ...mug, sku: 'FS-CAP', missing: 2 }],
+        },
+      ],
+    }));
+    const pieces = [...root.querySelectorAll('[data-components] li')].map((li) => li.textContent);
+    expect(pieces[0]).toBe('FS-MUG : 3 pièces, et 1 en écart');
+    expect(root.querySelector('[data-missing]')?.textContent).toContain('3 pièces');
+    TestBed.resetTestingModule();
+    expect((await render(async () => SALES)).querySelector('[data-components]')).toBeNull();
+  });
+
   it('tout est sorti : aucun écart ; un échec se dit', async () => {
     const root = await render(async () => ({
       ...SALES,

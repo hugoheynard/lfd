@@ -42,6 +42,8 @@ export class ScanField {
 
   readonly label = input('Scanner un code');
   readonly hint = input<string>();
+  /** Le mot du bouton, pour un écran qui ne compte pas. */
+  readonly action = input('Compter');
   /** La réponse à la dernière lecture. */
   readonly verdict = input<ScanVerdict | null>(null);
   readonly scanned = output<string>();

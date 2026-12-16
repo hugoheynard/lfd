@@ -75,8 +75,10 @@ export interface FolieShopStockWithBinsView {
   readonly onHand: number;
   /** Les pièces promises par une réservation vivante. */
   readonly reserved: number;
-  /** `onHand − reserved`, calculé par le serveur. */
+  /** `onHand − reserved`, calculé par le serveur ; pour un kit virtuel, ce que ses composants permettent. */
   readonly available: number;
+  /** Vrai pour un kit virtuel : aucune pièce à ce SKU, donc ni physique, ni réservé, ni adresse. */
+  readonly computed: boolean;
   readonly bins: readonly FolieShopBinHoldingView[];
   /** `null` : le catalogue ne connaît pas ce SKU. Absent des emplacements de `…/stock/items/:sku`. */
   readonly article?: FolieShopArticleLabelView | null;

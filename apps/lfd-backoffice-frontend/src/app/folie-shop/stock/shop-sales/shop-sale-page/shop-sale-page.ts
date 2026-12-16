@@ -9,13 +9,18 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { FolieShopShopSalesLineView, FolieShopShopSalesView } from '@lfd/backoffice-contracts';
+import type {
+  FolieShopShopSalesLineView,
+  FolieShopShopSalesView,
+  FolieShopSoldPiecesView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
   FoldDataTableComponent,
+  FoldDataTableRowNoteDirective,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
@@ -25,7 +30,7 @@ import {
 
 import { factWhen } from '../../../../shared/journal/units';
 import { piecesLabel } from '../../../purchasing/data/order-words';
-import { articleName } from '../../data/article-name';
+import { articleName, namedSku } from '../../data/article-name';
 import { expectedDayLabel } from '../../data/incoming-stock';
 import { namedList } from '../../receiving/data/named-list';
 import { ShopSalesService } from '../data/shop-sales.service';
@@ -44,6 +49,7 @@ import { ShopSalesService } from '../data/shop-sales.service';
     FoldCalloutComponent,
     FoldCardComponent,
     FoldDataTableComponent,
+    FoldDataTableRowNoteDirective,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
@@ -74,7 +80,10 @@ export class ShopSalePage {
       : `Saisies le ${factWhen(sales.recordedAt)}${sales.supplement ? ', en complément' : ''}.`;
   });
   protected readonly missing = computed(() => {
-    const pieces = (this.sales()?.lines ?? []).reduce((sum, line) => sum + line.missing, 0);
+    // D'un kit virtuel, ce sont les pièces de ses composants qui manquent.
+    const pieces = (this.sales()?.lines ?? [])
+      .flatMap((line) => (line.components.length === 0 ? [line] : line.components))
+      .reduce((sum, { missing }) => sum + missing, 0);
     return pieces === 0 ? null : piecesLabel(pieces);
   });
   protected readonly released = computed(() => {
@@ -90,11 +99,25 @@ export class ShopSalePage {
   ];
   protected readonly rowKey = (line: FolieShopShopSalesLineView): string => line.sku;
 
+  protected readonly hasComponents = (line: FolieShopShopSalesLineView): boolean =>
+    line.components.length > 0;
+
   constructor() {
     effect(() => {
       const id = this.id();
       untracked(() => void this.load(id));
     });
+  }
+
+  /** Typage du gabarit : `let-row` d'une note fold n'est pas typé. */
+  protected lineOf(line: FolieShopShopSalesLineView): FolieShopShopSalesLineView {
+    return line;
+  }
+
+  /** « FS-MUG, Mug : 4 pièces, et 1 en écart ». */
+  protected pieceLabel({ sku, article, posted, missing }: FolieShopSoldPiecesView): string {
+    const gap = missing === 0 ? '' : `, et ${String(missing)} en écart`;
+    return `${namedSku(sku, article)} : ${piecesLabel(posted)}${gap}`;
   }
 
   async reload(): Promise<void> {

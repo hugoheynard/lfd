@@ -36,7 +36,7 @@ import { articleName } from '../data/article-name';
 import { expectedDayLabel, isLate, sourceLabel } from '../data/incoming-stock';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
-import { binsLabel, LOCATION_KIND_LABELS } from '../data/stock-places';
+import { heldLabel, LOCATION_KIND_LABELS, whereLabel } from '../data/stock-places';
 import { ItemValueCard } from '../value/item-value-card/item-value-card';
 
 type LoadState = 'loading' | 'error' | 'ready';
@@ -44,10 +44,15 @@ type LoadState = 'loading' | 'error' | 'ready';
 const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] = [
   { key: 'name', label: 'Emplacement', value: (row) => row.locationName },
   { key: 'kind', label: 'Sorte', value: (row) => LOCATION_KIND_LABELS[row.locationKind] },
-  { key: 'onHand', label: 'Physique', numeric: true, value: (row) => row.onHand },
-  { key: 'reserved', label: 'Réservé', numeric: true, value: (row) => row.reserved },
+  { key: 'onHand', label: 'Physique', numeric: true, value: (row) => heldLabel(row, row.onHand) },
+  {
+    key: 'reserved',
+    label: 'Réservé',
+    numeric: true,
+    value: (row) => heldLabel(row, row.reserved),
+  },
   { key: 'available', label: 'Disponible', numeric: true, value: (row) => row.available },
-  { key: 'bins', label: 'Adresses', value: (row) => binsLabel(row.bins) },
+  { key: 'bins', label: 'Adresses', value: whereLabel },
 ];
 
 /**
@@ -99,8 +104,12 @@ export class ItemStockPage {
   private readonly locations = signal<readonly FolieShopStockLocationView[] | null>([]);
   private readonly today = signal(parisToday());
 
-  protected readonly canSeeValue = computed(() =>
-    this.permissions.can('folie_shop_stock_value:read'),
+  /** Un kit virtuel n'a ni pièce ni valeur : tout vient de ses composants. */
+  protected readonly virtualKit = computed(
+    () => this.item()?.locations.some(({ computed: calculated }) => calculated) ?? false,
+  );
+  protected readonly canSeeValue = computed(
+    () => this.permissions.can('folie_shop_stock_value:read') && !this.virtualKit(),
   );
   protected readonly name = computed(() => articleName(this.item()?.article));
 

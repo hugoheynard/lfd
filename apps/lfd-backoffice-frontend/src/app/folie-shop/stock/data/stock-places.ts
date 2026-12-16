@@ -91,6 +91,19 @@ export function shelfContent(
     );
 }
 
+/** Un physique ou un réservé ; un kit virtuel n'en a pas, et un zéro le ferait croire épuisé. */
+export function heldLabel(
+  { computed }: FolieShopStockWithBinsView,
+  pieces: number,
+): string | number {
+  return computed ? '—' : pieces;
+}
+
+/** Où sont les pièces ; pour un kit virtuel, d'où vient son disponible. */
+export function whereLabel({ computed, bins }: FolieShopStockWithBinsView): string {
+  return computed ? 'Calculé d’après ses composants' : binsLabel(bins);
+}
+
 /** « A-03-2 (12), GENERAL (3) » ; un tiret si rien n'est posé. */
 export function binsLabel(bins: readonly FolieShopBinHoldingView[]): string {
   return bins.length === 0

@@ -110,6 +110,8 @@ export interface AcceptFolieShopOrderBudgetPayload {
   readonly seen: readonly {
     readonly categoryId: string;
     readonly overrunCents: number | null;
+    /** L'engagé, le reçu et la commande, additionnés tels qu'affichés. */
+    readonly countedCents: number;
     readonly uncounted: readonly FolieShopUncountedAmount[];
   }[];
 }

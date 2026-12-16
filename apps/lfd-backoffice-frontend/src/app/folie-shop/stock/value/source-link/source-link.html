@@ -1,6 +1,6 @@
 @if (screen(); as shown) {
-  @if (opens()) {
-    <a foldButton size="sm" emphasis="outline" [routerLink]="shown.link">{{ shown.label }}</a>
+  @if (shown.link; as link) {
+    <a foldButton size="sm" emphasis="outline" [routerLink]="link">{{ shown.label }}</a>
   } @else {
     {{ shown.label }}
   }

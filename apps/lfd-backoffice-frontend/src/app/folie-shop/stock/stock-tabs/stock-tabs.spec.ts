@@ -53,13 +53,19 @@ describe('StockTabs', () => {
     TestBed.resetTestingModule();
     const moves = await at('/folie-shop/stock/web');
     TestBed.resetTestingModule();
+    const kits = await at('/folie-shop/stock/kits');
+    TestBed.resetTestingModule();
     const control = await at('/folie-shop/stock/ecarts');
     TestBed.resetTestingModule();
     const value = await at('/folie-shop/stock/valeur');
-    const hrefs = [...stock.links, ...moves.links, ...control.links, ...value.links].map(
-      (link) => link.getAttribute('href') ?? '',
-    );
-    expect(hrefs).toHaveLength(17);
+    const hrefs = [
+      ...stock.links,
+      ...moves.links,
+      ...kits.links,
+      ...control.links,
+      ...value.links,
+    ].map((link) => link.getAttribute('href') ?? '');
+    expect(hrefs).toHaveLength(19);
     for (const href of hrefs) {
       expect(hrefs.filter((other) => other.startsWith(href))).toEqual([href]);
     }

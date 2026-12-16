@@ -1,0 +1,33 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Valeur"
+      subtitle="Visible seulement avec le droit « Valeur du stock »."
+    />
+    @if (failure(); as message) {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de lire la valeur de ces kits"
+        [subtitle]="message"
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else if (value(); as shown) {
+      <p class="note" data-total>
+        <strong>{{ total()?.amount }}</strong> pour {{ total()?.kits }} : exactement la valeur des
+        composants.
+      </p>
+      <fold-data-table
+        caption="Valeur des composants"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="shown.lines"
+        [rowKey]="rowKey"
+      />
+    } @else {
+      <fold-loading message="Chargement de la valeur…" />
+    }
+  </div>
+</fold-card>

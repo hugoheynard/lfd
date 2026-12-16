@@ -24,7 +24,7 @@
         @if (current.locations.length === 0 && current.incoming.length === 0) {
           <fold-empty-state
             title="Aucune pièce de cet article, et rien à venir"
-            subtitle="S’il devrait y en avoir, vérifiez la référence : une référence qui n’existe pas donne la même réponse."
+            subtitle="S’il devrait y en avoir, vérifiez la référence : une référence qui n’existe pas donne la même réponse. Un kit monté à la vente ne paraît que là où tous ses composants ont des pièces."
           >
             <fold-icon empty-icon name="package" [size]="28" />
           </fold-empty-state>
@@ -34,8 +34,12 @@
               <div class="sections">
                 <fold-element-title
                   variant="title"
-                  title="Où sont les pièces"
-                  subtitle="Disponible : le physique moins ce qui est déjà promis."
+                  [title]="virtualKit() ? 'Combien de kits possibles' : 'Où sont les pièces'"
+                  [subtitle]="
+                    virtualKit()
+                      ? 'Ce kit est monté à la vente : il n’a pas de pièces à lui. Son disponible est calculé d’après ses composants, à chaque emplacement qui les a tous.'
+                      : 'Disponible : le physique moins ce qui est déjà promis.'
+                  "
                 />
                 @if (current.locations.length === 0) {
                   <fold-empty-state title="Aucune pièce présente">

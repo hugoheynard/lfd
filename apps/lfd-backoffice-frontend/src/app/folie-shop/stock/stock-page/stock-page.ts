@@ -33,11 +33,12 @@ import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
 import {
   activeBins,
-  binsLabel,
+  heldLabel,
   shelfContent,
   shelfOwner,
   shelfSharers,
   type ShelfRow,
+  whereLabel,
 } from '../data/stock-places';
 import {
   EmptyShelfButton,
@@ -51,10 +52,15 @@ type LoadState = 'loading' | 'error' | 'ready';
 const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] = [
   { key: 'sku', label: 'Référence', value: (row) => row.sku },
   { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
-  { key: 'onHand', label: 'Physique', numeric: true, value: (row) => row.onHand },
-  { key: 'reserved', label: 'Réservé', numeric: true, value: (row) => row.reserved },
+  { key: 'onHand', label: 'Physique', numeric: true, value: (row) => heldLabel(row, row.onHand) },
+  {
+    key: 'reserved',
+    label: 'Réservé',
+    numeric: true,
+    value: (row) => heldLabel(row, row.reserved),
+  },
   { key: 'available', label: 'Disponible', numeric: true, value: (row) => row.available },
-  { key: 'bins', label: 'Adresses', value: (row) => binsLabel(row.bins) },
+  { key: 'bins', label: 'Adresses', value: whereLabel },
 ];
 
 const SHELF_COLUMNS: readonly FoldTableColumn<ShelfRow>[] = [

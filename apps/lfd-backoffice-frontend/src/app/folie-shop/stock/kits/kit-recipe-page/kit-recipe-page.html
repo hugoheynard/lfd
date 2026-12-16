@@ -1,0 +1,99 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Recettes des kits"
+    routerLink="/folie-shop/stock/kits"
+  />
+  <p description>{{ words()?.declared }}</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la recette…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la recette">
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (recipe(); as current) {
+        <div class="content">
+          @if (words()?.archived; as day) {
+            <fold-callout variant="info" data-archived>
+              Archivée le {{ day }}.
+              @if (current.mode === 'assembled') {
+                Elle n’assemble plus rien, mais elle sert encore à désassembler les kits déjà faits.
+              } @else {
+                Le kit ne se calcule plus d’après ces composants.
+              }
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" [title]="words()?.mode ?? ''" />
+              <p class="note" data-explanation>{{ words()?.explanation }}</p>
+              <fold-data-table
+                caption="Composants d’un kit"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns"
+                [rows]="current.components"
+                [rowKey]="rowKey"
+              />
+              <div class="actions">
+                @if (canWrite() && current.mode === 'assembled') {
+                  @if (current.status === 'active') {
+                    <a
+                      foldButton
+                      size="lg"
+                      routerLink="/folie-shop/stock/assemblages/nouveau"
+                      [queryParams]="{ recette: current.id }"
+                      data-assemble
+                      >Assembler des kits</a
+                    >
+                  }
+                  <a
+                    foldButton
+                    size="lg"
+                    emphasis="outline"
+                    routerLink="/folie-shop/stock/assemblages/nouveau"
+                    [queryParams]="{ recette: current.id, geste: 'disassemble' }"
+                    data-disassemble
+                    >Désassembler des kits</a
+                  >
+                }
+                <a
+                  foldButton
+                  size="lg"
+                  emphasis="outline"
+                  intent="neutral"
+                  [routerLink]="['/folie-shop/stock/articles', current.kitSku]"
+                  data-stock
+                  >Voir le stock du kit</a
+                >
+              </div>
+            </div>
+          </fold-card>
+
+          @if (canWrite() && current.status === 'active') {
+            <fold-danger-zone
+              appearance="section"
+              title="Archiver la recette"
+              actionLabel="Archiver"
+              [message]="
+                current.mode === 'assembled'
+                  ? 'On n’assemblera plus de kits avec elle. Les kits déjà faits restent au stock. Une recette archivée ne se remet pas en service : il faudra en déclarer une autre.'
+                  : 'Le kit ne se vendra plus d’après ces composants. Une recette archivée ne se remet pas en service : il faudra en déclarer une autre.'
+              "
+              [confirmPhrase]="current.kitSku"
+              (confirmed)="archive()"
+              data-archive
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

@@ -21,6 +21,7 @@ export const AT_SHOP: FolieShopStockWithBinsView = {
   onHand: 2,
   reserved: 0,
   available: 2,
+  computed: false,
   bins: [{ binId: 'bin_s', binCode: 'GENERAL', quantity: 2 }],
   article: { productId: 'p', productName: { fr: 'T-shirt' }, sizeCode: null, colourName: null },
 };
@@ -33,6 +34,6 @@ export const SALES: FolieShopShopSalesView = {
   supplement: false,
   recordedBy: 'u1',
   recordedAt: '2020-03-02T08:00:00.000Z',
-  lines: [{ sku: 'FS-A', quantity: 3, posted: 2, missing: 1, article: null }],
+  lines: [{ sku: 'FS-A', quantity: 3, posted: 2, missing: 1, article: null, components: [] }],
   releasedHolders: [],
 };

@@ -8,7 +8,9 @@
     [hint]="hint()"
     [(value)]="code"
   />
-  <button foldButton type="submit" size="lg" [disabled]="code().trim() === ''">Compter</button>
+  <button foldButton type="submit" size="lg" [disabled]="code().trim() === ''">
+    {{ action() }}
+  </button>
 </form>
 @if (verdict(); as answer) {
   <fold-callout [variant]="answer.tone === 'accepted' ? 'success' : 'alert'" data-verdict>

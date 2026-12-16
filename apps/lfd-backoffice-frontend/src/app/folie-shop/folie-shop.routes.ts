@@ -191,6 +191,52 @@ export const folieShopRoutes: Routes = [
       import('./stock/cycle-count/cycle-count-page/cycle-count-page').then((m) => m.CycleCountPage),
   },
   {
+    path: 'stock/kits',
+    canActivate: [STOCK_READ],
+    title: 'Recettes des kits — Folie Shop',
+    loadComponent: () =>
+      import('./stock/kits/kit-recipes-page/kit-recipes-page').then((m) => m.KitRecipesPage),
+  },
+  {
+    path: 'stock/kits/nouvelle',
+    canActivate: [STOCK_WRITE],
+    title: 'Déclarer une recette — Folie Shop',
+    loadComponent: () =>
+      import('./stock/kits/declare-recipe-page/declare-recipe-page').then(
+        (m) => m.DeclareRecipePage,
+      ),
+  },
+  {
+    path: 'stock/kits/:id',
+    canActivate: [STOCK_READ],
+    title: 'Recette d’un kit — Folie Shop',
+    loadComponent: () =>
+      import('./stock/kits/kit-recipe-page/kit-recipe-page').then((m) => m.KitRecipePage),
+  },
+  {
+    path: 'stock/assemblages',
+    canActivate: [STOCK_READ],
+    title: 'Kits assemblés — Folie Shop',
+    loadComponent: () =>
+      import('./stock/kits/kit-orders-page/kit-orders-page').then((m) => m.KitOrdersPage),
+  },
+  {
+    path: 'stock/assemblages/nouveau',
+    canActivate: [STOCK_WRITE],
+    title: 'Assembler des kits — Folie Shop',
+    loadComponent: () =>
+      import('./stock/kits/record-kit-order-page/record-kit-order-page').then(
+        (m) => m.RecordKitOrderPage,
+      ),
+  },
+  {
+    path: 'stock/assemblages/:id',
+    canActivate: [STOCK_READ],
+    title: 'Assemblage — Folie Shop',
+    loadComponent: () =>
+      import('./stock/kits/kit-order-page/kit-order-page').then((m) => m.KitOrderPage),
+  },
+  {
     path: 'stock/inventaires',
     canActivate: [STOCK_READ],
     title: 'Inventaires — Folie Shop',

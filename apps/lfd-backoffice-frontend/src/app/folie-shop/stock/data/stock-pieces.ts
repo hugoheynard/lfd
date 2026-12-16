@@ -16,7 +16,7 @@ export function availableLabel(pieces: number): string {
 
 /**
  * Les articles d'un emplacement dont il reste des pièces à prendre, par
- * référence.
+ * référence. Un kit virtuel n'en est pas : ses composants se prennent, pas lui.
  *
  * @param kept des articles déjà choisis : ils restent proposés, même épuisés.
  */
@@ -24,12 +24,13 @@ export function skuOptions(
   stock: readonly FolieShopStockWithBinsView[],
   kept: readonly Pick<FolieShopStockWithBinsView, 'sku' | 'article'>[] = [],
 ): readonly FoldSelectOption<string>[] {
-  const held = new Set(stock.map(({ sku }) => sku));
+  const pieces = stock.filter(({ computed }) => !computed);
+  const held = new Set(pieces.map(({ sku }) => sku));
   const chosen = new Set(kept.map(({ sku }) => sku));
   const gone = kept
     .filter(({ sku }) => !held.has(sku))
     .map(({ sku, article }) => ({ sku, article, available: 0 }));
-  return [...stock, ...gone]
+  return [...pieces, ...gone]
     .filter(({ sku, available }) => available > 0 || chosen.has(sku))
     .map(({ sku, article, available }) => ({
       value: sku,

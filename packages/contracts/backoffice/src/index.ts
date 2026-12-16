@@ -2541,6 +2541,17 @@ export type {
   RaiseFolieShopStockDoubtPayload,
 } from "./folie-shop/stock-cycle-count.js";
 export type {
+  DeclareFolieShopKitRecipePayload,
+  FolieShopKitComponentView,
+  FolieShopKitMode,
+  FolieShopKitOperation,
+  FolieShopKitOrderPayload,
+  FolieShopKitOrderValueView,
+  FolieShopKitOrderView,
+  FolieShopKitRecipeStatus,
+  FolieShopKitRecipeView,
+} from "./folie-shop/stock-kit.js";
+export type {
   DeclareFolieShopWriteOffPayload,
   FolieShopWriteOffLineView,
   FolieShopWriteOffReason,
@@ -2560,6 +2571,7 @@ export type {
 export type {
   CountFolieShopDiscrepanciesPayload,
   FolieShopShopSalesLineView,
+  FolieShopSoldPiecesView,
   FolieShopShopSalesView,
   FolieShopStockDiscrepancyView,
   RecordFolieShopShopSalesPayload,

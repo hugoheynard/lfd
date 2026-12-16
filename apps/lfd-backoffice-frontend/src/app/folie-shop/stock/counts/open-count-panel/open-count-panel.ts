@@ -177,7 +177,11 @@ export class OpenCountPanel {
       );
       if (reading === this.reading) {
         const labels = new Map(
-          stock.flat().map(({ sku, article }) => [sku, namedSku(sku, article)]),
+          stock
+            .flat()
+            // Un kit virtuel ne se compte pas : ses composants, si.
+            .filter(({ computed: calculated }) => !calculated)
+            .map(({ sku, article }) => [sku, namedSku(sku, article)]),
         );
         this.skuOptions.set(
           [...labels]

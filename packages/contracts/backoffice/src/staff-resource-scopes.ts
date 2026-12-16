@@ -466,24 +466,24 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "Créer un événement, changer son nom ou sa date, déposer une fiche de fonction en PDF et la retirer.",
   },
   folie_shop_catalogue: {
-    read: "N'ouvre rien aujourd'hui : le catalogue de la Folie Shop n'a pas encore d'écran. Il ouvrira la lecture des tailles, couleurs, catégories et produits du textile.",
+    read: "Voir le catalogue de la Folie Shop : produits et déclinaisons avec leurs prix de vente, collections, catégories, tailles et couleurs. Le stock et les achats ont chacun leur droit.",
     write:
-      "N'ajoute rien aujourd'hui : aucun geste du catalogue de la Folie Shop n'est encore ouvert. Il ouvrira la création et la publication des produits textile.",
+      "Créer et modifier les produits, leurs déclinaisons, leurs prix et leurs images, les publier ou les retirer. Tenir aussi les collections, les catégories, les grilles de tailles et les couleurs.",
   },
   folie_shop_stock: {
-    read: "Voir les emplacements du stock de la Folie Shop, leurs adresses, les pièces qu'ils tiennent et ce qui arrive, et les écarts entre les soldes et le registre des mouvements — jamais une valeur.",
+    read: "Voir les pièces de la Folie Shop par emplacement et par adresse, ce qui arrive, les réceptions, les transferts, les inventaires, les pertes, les ventes des boutiques et leurs écarts, les kits et les seuils de réassort. Jamais un montant : la valeur a son propre droit.",
     write:
-      "Ouvrir un emplacement (entrepôt, boutique, en-ligne, quarantaine, transit), lui ajouter ou archiver une adresse, l'archiver. Il ouvrira les transferts et les inventaires.",
+      "Tenir les emplacements et leurs adresses, réceptionner, transférer, ranger, donner du stock au web, compter, déclarer une perte, saisir les ventes d'une boutique, assembler ou désassembler des kits et déclarer leurs recettes. Régler aussi les seuils de réassort et le rythme des comptages ; un écart ou une perte au-dessus du seuil attend l'accord d'une autre personne.",
   },
   folie_shop_purchasing: {
-    read: "Voir les fournisseurs de la Folie Shop, leurs cartons, les commandes et les conteneurs, avec leurs pièces et leurs dates — jamais un prix.",
+    read: "Voir les fournisseurs de la Folie Shop et leurs cartons, les commandes, les conteneurs, les retours, les saisons, les prévisions de vente et les propositions de commande. Jamais un prix d'achat, une facture ni un budget : ils sont sous « Valeur du stock ».",
     write:
-      "Déclarer et archiver un fournisseur ou un carton, commencer une commande, la passer, la solder ou l'annuler, remplir un conteneur, importer sa liste de colisage et suivre ses dates. Choisir un entrepôt demande aussi la lecture du stock.",
+      "Tenir les fournisseurs, leurs cartons et les saisons, préparer et passer les commandes, remplir et suivre les conteneurs, importer une liste de colisage, retourner des pièces et régler les prévisions. Choisir les pièces d'un retour demande aussi la lecture du stock, et une commande qui dépasse le budget attend un accord.",
   },
   folie_shop_stock_value: {
-    read: "Voir la valeur du stock de la Folie Shop et ses écarts avec le registre, les prix des commandes fournisseur et les frais d'approche des conteneurs. Il ouvrira les marges et les factures fournisseur.",
+    read: "Voir tous les montants du stock et des achats de la Folie Shop : valeur du stock, des pertes et des kits, coût des ventes, prix d'achat, frais des conteneurs, factures fournisseur, avoirs et budget des saisons. Voir aussi ce qui attend une approbation ; le budget demande en plus la lecture des achats.",
     write:
-      "Poser le prix d'une ligne de commande fournisseur, ajouter ou retirer un frais d'approche. Il ouvrira le change et l'approbation des pertes.",
+      "Poser les prix d'achat, les frais, les taux de change et les budgets, et tenir les factures et les avoirs des fournisseurs. Approuver ou refuser un inventaire ou une perte, régler le seuil au-dessus duquel il faut un accord, et accepter une commande qui dépasse le budget.",
   },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",

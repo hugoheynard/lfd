@@ -47,7 +47,19 @@
                 [columns]="columns"
                 [rows]="current.lines"
                 [rowKey]="rowKey"
-              />
+                [rowNote]="hasComponents"
+              >
+                <ng-template foldRowNote let-row>
+                  <div class="components" data-components>
+                    Kit monté à la vente. Ce sont ses composants qui sont sortis du stock :
+                    <ul class="pieces">
+                      @for (piece of lineOf(row).components; track piece.sku) {
+                        <li>{{ pieceLabel(piece) }}</li>
+                      }
+                    </ul>
+                  </div>
+                </ng-template>
+              </fold-data-table>
             </div>
           </fold-card>
         </div>

@@ -1,0 +1,59 @@
+<fold-page-layout icon="gift" title="Kits assemblés" separator>
+  <p description>
+    Assembler fait sortir les composants du stock et y fait entrer les kits. Désassembler fait
+    l’inverse.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @if (canWrite()) {
+      <div class="actions">
+        <a foldButton size="lg" routerLink="/folie-shop/stock/assemblages/nouveau" data-assemble
+          >Assembler des kits</a
+        >
+        <a
+          foldButton
+          size="lg"
+          emphasis="outline"
+          routerLink="/folie-shop/stock/assemblages/nouveau"
+          [queryParams]="{ geste: 'disassemble' }"
+          data-disassemble
+          >Désassembler des kits</a
+        >
+      </div>
+    }
+
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des assemblages…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les assemblages">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (orders().length === 0) {
+          <fold-empty-state
+            title="Aucun kit assemblé pour l’instant"
+            subtitle="Chaque assemblage et chaque désassemblage paraît ici, avec ses pièces."
+          >
+            <fold-icon empty-icon name="gift" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <fold-data-table
+            narrowLayout="cards"
+            zebra
+            clickable
+            [caption]="'Assemblages et désassemblages, les ' + limit + ' derniers au plus'"
+            [columns]="columns"
+            [rows]="orders()"
+            [rowKey]="rowKey"
+            (rowClick)="open($event.id)"
+          />
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

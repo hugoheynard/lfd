@@ -66,6 +66,7 @@ export function seenOf(budget: FolieShopOrderBudgetView): AcceptFolieShopOrderBu
             {
               categoryId: line.categoryId,
               overrunCents: line.overrunCents,
+              countedCents: line.engagedCents + line.receivedCents + line.orderCents,
               uncounted: line.uncounted.map(({ currencyCode, amountMinor }) => ({
                 currencyCode,
                 amountMinor,

@@ -22,10 +22,8 @@ export class SourceLink {
 
   protected readonly screen = computed(() => {
     const { document } = this.source();
-    return document === null ? null : documentScreen(document);
-  });
-  protected readonly opens = computed(() => {
-    const screen = this.screen();
-    return screen !== null && this.permissions.can(screen.permission);
+    return document === null
+      ? null
+      : documentScreen(document, (permission) => this.permissions.can(permission));
   });
 }

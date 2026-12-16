@@ -45,7 +45,7 @@ export class SalesLinesCard {
     { key: 'sku', label: 'Référence', value: (row) => row.sku },
     { key: 'name', label: 'Article', value: (row) => row.name },
     { key: 'quantity', label: 'Vendues', numeric: true, value: (row) => row.quantity },
-    { key: 'onHand', label: 'Au stock', numeric: true, value: (row) => row.onHand ?? '—' },
+    { key: 'onHand', label: 'Au stock', numeric: true, value: stockLabel },
     { key: 'beyond', label: 'En écart', numeric: true, value: (row) => row.beyond },
     { key: 'actions', label: 'Actions' },
   ];
@@ -55,4 +55,12 @@ export class SalesLinesCard {
   protected rowOf(row: SoldRow): SoldRow {
     return row;
   }
+}
+
+/** Un kit virtuel n'a pas de pièces à lui : son nombre se dit calculé. */
+function stockLabel({ onHand, computed: calculated }: SoldRow): string | number {
+  if (onHand === null) {
+    return '—';
+  }
+  return calculated ? `${String(onHand)}, calculé d’après ses composants` : onHand;
 }

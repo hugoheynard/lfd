@@ -5,7 +5,11 @@ interface DocumentScreen {
   readonly path: string;
   /** Le droit de sa route : sans lui, le garde renverrait ailleurs. */
   readonly permission: StaffPermission;
+  /** L'écran qui le montre à qui n'a que la valeur du stock. */
+  readonly valuePath?: string;
 }
+
+const VALUE_READ: StaffPermission = 'folie_shop_stock_value:read';
 
 const SCREENS: Readonly<Record<FolieShopSourceDocumentView['kind'], DocumentScreen>> = {
   receipt: {
@@ -22,11 +26,13 @@ const SCREENS: Readonly<Record<FolieShopSourceDocumentView['kind'], DocumentScre
     word: 'Inventaire',
     path: '/folie-shop/stock/inventaires',
     permission: 'folie_shop_stock:read',
+    valuePath: '/folie-shop/stock/approbations/inventaires',
   },
   write_off: {
     word: 'Perte',
     path: '/folie-shop/stock/pertes',
     permission: 'folie_shop_stock:read',
+    valuePath: '/folie-shop/stock/approbations/pertes',
   },
   shipment: {
     word: 'Conteneur',
@@ -45,12 +51,18 @@ const SCREENS: Readonly<Record<FolieShopSourceDocumentView['kind'], DocumentScre
   },
 };
 
-/** « Conteneur CT-12 », et l'écran où il s'ouvre. */
-export function documentScreen({ kind, id, reference }: FolieShopSourceDocumentView): {
+/** « Conteneur CT-12 », et l'écran où il s'ouvre ; `link` à `null` : aucun que cette personne puisse lire. */
+export function documentScreen(
+  { kind, id, reference }: FolieShopSourceDocumentView,
+  can: (permission: StaffPermission) => boolean,
+): {
   readonly label: string;
-  readonly link: readonly [string, string];
-  readonly permission: StaffPermission;
+  readonly link: readonly [string, string] | null;
 } {
-  const { word, path, permission } = SCREENS[kind];
-  return { label: `${word} ${reference}`, link: [path, id], permission };
+  const { word, path, permission, valuePath } = SCREENS[kind];
+  const label = `${word} ${reference}`;
+  if (can(permission)) {
+    return { label, link: [path, id] };
+  }
+  return { label, link: valuePath !== undefined && can(VALUE_READ) ? [valuePath, id] : null };
 }

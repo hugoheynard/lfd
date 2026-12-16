@@ -20,6 +20,8 @@ export interface SoldRow extends SoldLine {
   readonly name: string;
   /** `null` : le stock ne s'est pas chargé, on n'en dit rien. */
   readonly onHand: number | null;
+  /** Un kit virtuel : `onHand` est ce que ses composants permettent. */
+  readonly computed: boolean;
   /** Les pièces qui ouvriront un écart. */
   readonly beyond: number;
 }
@@ -41,14 +43,15 @@ export class SalesDraft {
   readonly pieces = computed(() => this.list().reduce((sum, { quantity }) => sum + quantity, 0));
   readonly rows = computed<readonly SoldRow[]>(() => {
     const stock = this.stock();
-    const held = new Map(stock?.map(({ sku, onHand }) => [sku, onHand]));
-    const names = new Map(stock?.map(({ sku, article }) => [sku, article ?? null]));
+    const held = new Map(stock?.map((row) => [row.sku, row]));
     return this.list().map((line) => {
-      const onHand = stock === null ? null : (held.get(line.sku) ?? 0);
+      const row = held.get(line.sku);
+      const computed = row?.computed ?? false;
+      const pieces = computed ? row?.available : row?.onHand;
+      const onHand = stock === null ? null : (pieces ?? 0);
       const beyond = onHand === null ? 0 : Math.max(line.quantity - Math.max(onHand, 0), 0);
-      const article = names.get(line.sku);
-      const name = article === undefined ? '—' : articleName(article);
-      return { ...line, name, onHand, beyond };
+      const name = row === undefined ? '—' : articleName(row.article);
+      return { ...line, name, onHand, computed, beyond };
     });
   });
   readonly beyond = computed(() => this.rows().reduce((sum, { beyond }) => sum + beyond, 0));

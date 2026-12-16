@@ -44,6 +44,7 @@ export const AT_WAREHOUSE: FolieShopStockWithBinsView = {
   onHand: 15,
   reserved: 4,
   available: 11,
+  computed: false,
   bins: [
     { binId: 'bin_a', binCode: 'A-03-2', quantity: 12 },
     { binId: 'bin_g', binCode: 'GENERAL', quantity: 3 },
@@ -58,5 +59,6 @@ export const AT_ONLINE: FolieShopStockWithBinsView = {
   onHand: 7,
   reserved: 0,
   available: 7,
+  computed: false,
   bins: [{ binId: 'bin_a', binCode: 'A-03-2', quantity: 7 }],
 };

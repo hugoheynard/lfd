@@ -34,6 +34,21 @@ describe('SourceLink', () => {
     expect(root.textContent).toContain('Conteneur CT-12');
   });
 
+  it('une perte ou un inventaire s’ouvre à l’approbation pour qui n’a que la valeur', async () => {
+    const lost: FolieShopSourceDocumentView = {
+      kind: 'write_off',
+      id: 'wof_1',
+      reference: 'PER-2020-3',
+    };
+    const root = await render(lost, ['folie_shop_stock_value:read']);
+    expect(root.querySelector('a')?.getAttribute('href')).toBe(
+      '/folie-shop/stock/approbations/pertes/wof_1',
+    );
+    TestBed.resetTestingModule();
+    const both = await render(lost, VALUE_READ);
+    expect(both.querySelector('a')?.getAttribute('href')).toBe('/folie-shop/stock/pertes/wof_1');
+  });
+
   it('dit un document introuvable', async () => {
     expect((await render(null, VALUE_READ)).textContent).toContain('Document introuvable');
   });

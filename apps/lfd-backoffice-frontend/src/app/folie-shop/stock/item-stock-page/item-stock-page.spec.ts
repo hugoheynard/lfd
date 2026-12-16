@@ -86,6 +86,18 @@ describe('ItemStockPage', () => {
     expect(root.querySelector('app-item-value-card')?.textContent).toContain('150,00');
   });
 
+  it('un kit monté à la vente dit que son disponible se calcule, sans zéro ni valeur', async () => {
+    const value = vi.fn(async (): Promise<unknown> => undefined);
+    const kit = { ...AT_WAREHOUSE, onHand: 0, reserved: 0, available: 6, computed: true, bins: [] };
+    const granted: readonly StaffPermission[] = [...READ, 'folie_shop_stock_value:read'];
+    const root = await render({ locations: [kit] }, undefined, granted, value);
+    expect(root.textContent).toContain('Calculé d’après ses composants');
+    const cells = [...root.querySelectorAll('td')].map((cell) => cell.textContent.trim());
+    expect(cells).toContain('6');
+    expect(cells).not.toContain('0');
+    expect(value).not.toHaveBeenCalled();
+  });
+
   it('montre les pièces de chaque emplacement, et l’à venir vers son nom', async () => {
     const root = await render({ locations: [AT_WAREHOUSE], incoming: [arriving(5)] });
     expect(root.textContent).toContain('A-03-2 (12), GENERAL (3)');

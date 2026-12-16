@@ -20,7 +20,8 @@ interface StockGroup {
 
 /**
  * Quatre questions, une par groupe : qu'est-ce qu'on a, qu'est-ce qui bouge,
- * est-ce que c'est juste, combien ça vaut. Un écran neuf s'ajoute à son groupe ;
+ * est-ce que c'est juste, combien ça vaut. Les kits ont le leur : leurs recettes
+ * et leurs assemblages se lisent ensemble. Un écran neuf s'ajoute à son groupe ;
  * tout ce qui montre un montant est dans le dernier, sous son droit.
  */
 const GROUPS: readonly StockGroup[] = [
@@ -45,6 +46,15 @@ const GROUPS: readonly StockGroup[] = [
       { key: 'web', label: 'Web', link: '/folie-shop/stock/web' },
       { key: 'bins', label: 'Rangement', link: '/folie-shop/stock/rangement' },
       { key: 'replenishment', label: 'Réassort', link: '/folie-shop/stock/reassort' },
+    ],
+  },
+  {
+    key: 'kits',
+    label: 'Kits',
+    icon: 'gift',
+    views: [
+      { key: 'recipes', label: 'Recettes', link: '/folie-shop/stock/kits' },
+      { key: 'kit-orders', label: 'Assemblages', link: '/folie-shop/stock/assemblages' },
     ],
   },
   {

@@ -6,7 +6,8 @@ import type { FolieShopArticleLabelView } from "./article-label.js";
  * `…/stock/discrepancies`. Des pièces, aucun montant.
  */
 
-export interface FolieShopShopSalesLineView {
+/** Des pièces vendues d'un article. */
+export interface FolieShopSoldPiecesView {
   readonly sku: string;
   /** Ce que la caisse dit. */
   readonly quantity: number;
@@ -16,6 +17,12 @@ export interface FolieShopShopSalesLineView {
   readonly missing: number;
   /** `null` : le catalogue ne connaît pas ce SKU. */
   readonly article: FolieShopArticleLabelView | null;
+}
+
+/** Une ligne vendue ; celle d'un kit virtuel sort ses composants, pas le kit. */
+export interface FolieShopShopSalesLineView extends FolieShopSoldPiecesView {
+  /** Ce qu'un kit virtuel a fait sortir ; vide pour un article ordinaire. */
+  readonly components: readonly FolieShopSoldPiecesView[];
 }
 
 /** `GET …/stock/shop-sales?locationId=` et `GET …/stock/shop-sales/:id`. */

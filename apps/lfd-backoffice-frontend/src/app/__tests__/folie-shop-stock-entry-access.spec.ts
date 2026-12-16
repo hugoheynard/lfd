@@ -119,4 +119,15 @@ describe("App — l'entrée Stock de la Folie Shop", () => {
     expect(await tileLabels(['folie_shop_stock:read'])).toEqual(['Stock']);
     expect(await tileLabels(['folie_shop_catalogue:read'])).toEqual([]);
   });
+
+  it('qui ne tient que la valeur du stock entre par la page Valeur', async () => {
+    configureApp(['folie_shop_stock_value:read']);
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl(LINK);
+    fixture.detectChanges();
+    const entry = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[fold-menu-item][label="Stock"]',
+    );
+    expect(entry?.getAttribute('href')).toBe('/folie-shop/stock/valeur');
+  });
 });
