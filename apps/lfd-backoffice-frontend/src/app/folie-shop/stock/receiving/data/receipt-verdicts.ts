@@ -1,6 +1,7 @@
 import type { FolieShopReceiptView, FolieShopScanCondition } from '@lfd/backoffice-contracts';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { namedSku } from '../../data/article-name';
 import type { QueuedReading } from '../../scan/data/scan-reading';
 import type { ScanVerdict } from '../../scan/data/scan-verdict';
 import { namedList } from './named-list';
@@ -25,8 +26,9 @@ export function verdictAtOnce(
   if (aside !== undefined) {
     return { tone: 'refused', message: asideMessage([code]) };
   }
-  if (receipt.unexpected.some((item) => item.sku === code)) {
-    return { tone: 'refused', message: unexpectedMessage([code]) };
+  const stray = receipt.unexpected.find((item) => item.sku === code);
+  if (stray !== undefined) {
+    return { tone: 'refused', message: unexpectedMessage([namedSku(code, stray.article)]) };
   }
   const row = receiptRows(receipt, waiting).find((candidate) => candidate.sku === code);
   if (row === undefined) {
@@ -36,7 +38,7 @@ export function verdictAtOnce(
   const state = condition === 'damaged' ? ', abîmée' : '';
   return {
     tone: 'accepted',
-    message: `${code}${state} : ${String(counted)} sur ${piecesLabel(row.expected)}.`,
+    message: `${namedSku(code, row.article)}${state} : ${String(counted)} sur ${piecesLabel(row.expected)}.`,
   };
 }
 
@@ -59,10 +61,9 @@ export function verdictOnReturn(
     .map((scan) => scan.code);
   const counted = countedBySku(before);
   const grown = [...countedBySku(after)].filter(([sku, count]) => count > (counted.get(sku) ?? 0));
-  const unannounced = new Set(after.unexpected.map((item) => item.sku));
-  const surprises = grown
-    .map(([sku]) => sku)
-    .filter((sku) => unannounced.has(sku) && !warned.has(sku));
+  const surprises = after.unexpected
+    .filter(({ sku }) => grown.some(([own]) => own === sku) && !warned.has(sku))
+    .map(({ sku, article }) => namedSku(sku, article));
   const alerts = [
     ...(aside.length > 0 ? [asideMessage([...new Set(aside)])] : []),
     ...(surprises.length > 0 ? [unexpectedMessage(surprises)] : []),
@@ -79,7 +80,8 @@ export function verdictOnReturn(
     quiet: true,
     message: rows
       .map(
-        (row) => `${row.sku} : ${String(row.good + row.damaged)} sur ${piecesLabel(row.expected)}.`,
+        (row) =>
+          `${namedSku(row.sku, row.article)} : ${String(row.good + row.damaged)} sur ${piecesLabel(row.expected)}.`,
       )
       .join(' '),
   };

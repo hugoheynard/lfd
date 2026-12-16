@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { FolieShopReceiptView } from '@lfd/backoffice-contracts';
+import type { FolieShopArticleLabelView, FolieShopReceiptView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -12,6 +12,7 @@ import {
 } from 'fold-ng';
 
 import { PageGestures } from '../../../purchasing/data/gestures';
+import { articleName } from '../../data/article-name';
 import { AttachItemPanel, type AttachItemPanelData } from '../attach-item-panel/attach-item-panel';
 import {
   CorrectCountPanel,
@@ -28,10 +29,12 @@ interface UnannouncedRow {
   readonly fate: string;
   readonly decided: boolean;
   readonly offOrder: boolean;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 const COLUMNS: readonly FoldTableColumn<UnannouncedRow>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'good', label: 'Bonnes', numeric: true, value: (row) => row.good },
   { key: 'damaged', label: 'Abîmées', numeric: true, value: (row) => row.damaged },
   { key: 'fate', label: 'Décision' },
@@ -77,8 +80,9 @@ export class ReceiptUnexpectedCard {
     })),
     ...this.receipt()
       .lines.filter((line) => line.attached)
-      .map(({ sku, good, damaged, orderReference }) => ({
+      .map(({ sku, article, good, damaged, orderReference }) => ({
         sku,
+        article,
         good,
         damaged,
         fate: `Commande ${orderReference}`,
@@ -92,9 +96,9 @@ export class ReceiptUnexpectedCard {
     return row;
   }
 
-  async attach({ sku }: UnannouncedRow): Promise<void> {
+  async attach({ sku, article }: UnannouncedRow): Promise<void> {
     const done = await this.panels.open<AttachItemPanelData, true>(AttachItemPanel, {
-      data: { receiptId: this.receipt().id, sku },
+      data: { receiptId: this.receipt().id, sku, article },
     }).closed;
     if (done === true) {
       await this.desk.refresh();
@@ -112,9 +116,9 @@ export class ReceiptUnexpectedCard {
     }
   }
 
-  async correct({ sku, good, damaged }: UnannouncedRow): Promise<void> {
+  async correct({ sku, article, good, damaged }: UnannouncedRow): Promise<void> {
     const done = await this.panels.open<CorrectCountPanelData, true>(CorrectCountPanel, {
-      data: { receiptId: this.receipt().id, sku, good, damaged },
+      data: { receiptId: this.receipt().id, sku, article, good, damaged },
     }).closed;
     if (done === true) {
       await this.desk.refresh();

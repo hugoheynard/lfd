@@ -14,8 +14,9 @@ import { PushNotificationsService } from '../shared/push/push-notifications.serv
 
 /**
  * **L'entrée « Achats » de la Folie Shop** (`folie-shop/plan-stock.md`, S11) :
- * au rail ET aux tuiles, ouverte par le SEUL droit `folie_shop_purchasing:read`
- * — qui achète n'a pas à tenir l'entrepôt, ni à lire un prix.
+ * au rail ET aux tuiles, sous `folie_shop_purchasing:read` — qui achète n'a pas à
+ * tenir l'entrepôt, ni à lire un prix. Qui ne répond que de la valeur y entre
+ * par les factures, sous son droit à lui.
  */
 @Component({ template: '' })
 class Blank {}
@@ -76,7 +77,10 @@ async function railLabels(granted: readonly StaffPermission[]): Promise<(string 
 }
 
 /** Les tuiles du lanceur mobile, launcher ouvert sur un écran étroit. */
-async function tileLabels(granted: readonly StaffPermission[]): Promise<(string | null)[]> {
+async function tileLabels(
+  granted: readonly StaffPermission[],
+  link = LINK,
+): Promise<(string | null)[]> {
   const original = window.matchMedia;
   window.matchMedia = (media: string): MediaQueryList =>
     Object.assign(new EventTarget(), {
@@ -97,7 +101,7 @@ async function tileLabels(granted: readonly StaffPermission[]): Promise<(string 
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     return [...root.querySelectorAll('a[fold-nav-tile]')]
-      .filter((tile) => tile.getAttribute('href') === LINK)
+      .filter((tile) => tile.getAttribute('href') === link)
       .map((tile) => tile.getAttribute('label'));
   } finally {
     window.matchMedia = original;
@@ -112,10 +116,14 @@ describe("App — l'entrée Achats de la Folie Shop", () => {
     expect(labels).not.toContain('Stock');
   });
 
-  it('reste fermée à qui ne tient que le stock ou la valeur', async () => {
-    expect(
-      await railLabels(['folie_shop_stock:read', 'folie_shop_stock_value:read']),
-    ).not.toContain('Achats');
+  it('reste fermée à qui ne tient que le stock', async () => {
+    expect(await railLabels(['folie_shop_stock:read'])).not.toContain('Achats');
+  });
+
+  it('mène aux factures qui ne répond que de la valeur, au rail comme aux tuiles', async () => {
+    expect(await railLabels(['folie_shop_stock_value:read'])).toContain('Achats');
+    const invoices = `${LINK}/factures`;
+    expect(await tileLabels(['folie_shop_stock_value:read'], invoices)).toEqual(['Achats']);
   });
 
   it('paraît aussi aux tuiles du menu mobile, sous le même droit', async () => {

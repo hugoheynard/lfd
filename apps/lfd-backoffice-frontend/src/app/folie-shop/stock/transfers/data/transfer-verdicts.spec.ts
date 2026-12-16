@@ -24,7 +24,7 @@ describe('la réponse à une lecture', () => {
   it('au retour, alerte d’un code inconnu et d’un article non demandé, une seule fois', () => {
     const after = {
       ...PREPARED,
-      unexpected: [{ sku: 'FS-X-L', picked: 1, counted: 0 }],
+      unexpected: [{ sku: 'FS-X-L', picked: 1, counted: 0, article: null }],
       setAside: [{ phase: 'picking' as const, scanId: 'scan_999', code: '999', binId: 'bin_a' }],
     };
     const sent = [queued('999'), queued('FS-X-L')];

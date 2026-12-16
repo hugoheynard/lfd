@@ -29,10 +29,10 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { expectedDayLabel } from '../../stock/data/incoming-stock';
 import {
-  PurchasingWarehousesService,
+  PurchasingReferencesService,
   warehouseName,
   type WarehousesRead,
-} from '../data/purchasing-warehouses.service';
+} from '../data/purchasing-references.service';
 import { lateFirst, SHIPMENT_STATUS_LABELS, type ShipmentFilter } from '../data/shipment-words';
 import { ShipmentsService } from '../data/shipments.service';
 import { PlanShipmentPanel } from '../plan-shipment-panel/plan-shipment-panel';
@@ -69,7 +69,7 @@ const EMPTY: Readonly<Record<ShipmentTab, { readonly title: string; readonly sub
  * **Les conteneurs** (`documentation/folie-shop/plan-stock.md`, § 4.4), les
  * retards en tête. Le retard vient du serveur, qui le lit à son horloge.
  *
- * À l'ouverture : **1 appel**, 2 sous le droit du stock (le nom des
+ * À l'ouverture : **2 appels** (les conteneurs en cours, le nom des
  * entrepôts). Un de plus par changement d'onglet.
  */
 @Component({
@@ -94,7 +94,7 @@ const EMPTY: Readonly<Record<ShipmentTab, { readonly title: string; readonly sub
 })
 export class ShipmentsPage {
   private readonly api = inject(ShipmentsService);
-  private readonly warehousesApi = inject(PurchasingWarehousesService);
+  private readonly references = inject(PurchasingReferencesService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
@@ -137,7 +137,7 @@ export class ShipmentsPage {
   private reading = 0;
 
   constructor() {
-    void this.warehousesApi.read().then((read) => {
+    void this.references.warehouses().then((read) => {
       this.warehouses.set(read);
     });
     effect(() => {

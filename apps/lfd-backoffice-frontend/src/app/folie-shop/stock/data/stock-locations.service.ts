@@ -8,6 +8,7 @@ import type {
   OpenFolieShopHostedLocationPayload,
   OpenFolieShopPhysicalLocationPayload,
   OpenFolieShopTransitPayload,
+  RenameFolieShopStockLocationPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -80,6 +81,24 @@ export class StockLocationsService {
     await firstValueFrom(
       this.http.post<void>(`${locationPath(id)}/bins/${segment(binId)}/archive`, {}),
     );
+  }
+
+  async reopenBin(id: string, binId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${locationPath(id)}/bins/${segment(binId)}/reopen`, {}),
+    );
+  }
+
+  async rename(id: string, name: string): Promise<void> {
+    await firstValueFrom(
+      this.http.patch<void>(`${locationPath(id)}/name`, {
+        name,
+      } satisfies RenameFolieShopStockLocationPayload),
+    );
+  }
+
+  async reopen(id: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${locationPath(id)}/reopen`, {}));
   }
 
   async archive(id: string): Promise<void> {

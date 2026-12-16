@@ -8,7 +8,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { FolieShopReceiptValueView, FolieShopReceiptView } from '@lfd/backoffice-contracts';
+import type {
+  FolieShopArticleLabelView,
+  FolieShopReceiptValueView,
+  FolieShopReceiptView,
+} from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import { centsFromMillicents } from '@lfd/money';
 import {
@@ -24,6 +28,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
+import { articleName } from '../../data/article-name';
 import { expectedDayLabel } from '../../data/incoming-stock';
 import { ReceiptDesk } from '../data/receipt-desk';
 import { ReceiptValuesService } from '../data/receipt-values.service';
@@ -39,10 +44,12 @@ interface ValueRow {
   readonly pieces: number;
   readonly goods: string;
   readonly landed: string;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 const COLUMNS: readonly FoldTableColumn<ValueRow>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'order', label: 'Commande', value: (row) => row.order },
   { key: 'pieces', label: 'Pièces', numeric: true, value: (row) => row.pieces },
   { key: 'goods', label: 'Marchandise', numeric: true, value: (row) => row.goods },
@@ -142,6 +149,7 @@ function valueRows({ lines, offOrder }: Entered): readonly ValueRow[] {
     ...lines.map((line) => ({
       key: line.lineId,
       sku: line.sku,
+      article: line.article,
       order: line.orderReference,
       pieces: line.pieces,
       goods: euros(line.goodsMillicents),
@@ -150,6 +158,7 @@ function valueRows({ lines, offOrder }: Entered): readonly ValueRow[] {
     ...offOrder.map((item) => ({
       key: `off-order/${item.sku}`,
       sku: item.sku,
+      article: item.article,
       order: 'Hors commande',
       pieces: item.pieces,
       goods: euros(item.valueMillicents),

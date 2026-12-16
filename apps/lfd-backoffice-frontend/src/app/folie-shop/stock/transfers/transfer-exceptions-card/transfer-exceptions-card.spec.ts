@@ -29,12 +29,19 @@ async function render(transfer: FolieShopTransferView, phase: FolieShopTransferS
   return { fixture, card: fixture.componentInstance, root, desk, api };
 }
 
-const STRAY = { sku: 'FS-X-L', picked: 2, counted: 1 };
+const STRAY = { sku: 'FS-X-L', picked: 2, counted: 1, article: null };
 
 describe('TransferExceptionsCard', () => {
   it('au prélèvement, met l’article à zéro à chacune de ses adresses', async () => {
     const { card, desk, api } = await render({ ...PREPARED, unexpected: [STRAY] }, 'picking');
-    const stop = { binId: 'bin_a', binCode: 'A-03-2', sku: 'FS-X-L', picked: 1, toPick: 0 };
+    const stop = {
+      binId: 'bin_a',
+      binCode: 'A-03-2',
+      sku: 'FS-X-L',
+      picked: 1,
+      toPick: 0,
+      article: null,
+    };
     desk.pickingList.set({
       ...PICKING_LIST,
       stops: [...PICKING_LIST.stops, stop, { ...stop, binId: 'bin_g' }],

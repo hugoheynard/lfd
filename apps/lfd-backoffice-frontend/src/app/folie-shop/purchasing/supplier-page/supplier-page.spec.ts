@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../notify.service';
 import { settled } from '../../stock/__tests__/settled';
-import { grant, READ, SUPPLIER, WRITE } from '../__tests__/purchasing-fixture';
+import { CURRENCIES, grant, READ, SUPPLIER, WRITE } from '../__tests__/purchasing-fixture';
+import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { SuppliersService } from '../data/suppliers.service';
 import { SupplierPage } from './supplier-page';
 
@@ -24,6 +25,7 @@ async function render(shown: FolieShopSupplierView, granted = WRITE) {
       grant(granted),
       { provide: NotifyService, useValue: { success: () => {}, error: () => {}, refused } },
       { provide: SuppliersService, useValue: api },
+      { provide: PurchasingReferencesService, useValue: { currencies: async () => CURRENCIES } },
     ],
   });
   const fixture = TestBed.createComponent(SupplierPage);

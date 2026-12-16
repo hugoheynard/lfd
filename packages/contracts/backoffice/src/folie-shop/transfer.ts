@@ -1,3 +1,4 @@
+import type { FolieShopArticleLabelView } from "./article-label.js";
 import type { FolieShopStockLocationKind } from "./stock.js";
 
 /**
@@ -50,6 +51,8 @@ export interface FolieShopTransferLineView {
   readonly received: number | null;
   readonly lost: number | null;
   readonly lossReason: FolieShopTransferLossReason | null;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** Des pièces prises ou comptées que le transfert ne demande pas. */
@@ -57,6 +60,8 @@ export interface FolieShopTransferUnexpectedView {
   readonly sku: string;
   readonly picked: number;
   readonly counted: number;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** Une lecture dont le code ne désigne aucun article. `binId` : `null` à l'arrivée. */
@@ -97,6 +102,8 @@ export interface FolieShopPickingStopView {
   readonly picked: number;
   /** Ce qu'il reste à prendre ici, proposé par le serveur. */
   readonly toPick: number;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** `GET …/transfers/:id/picking-list`, triée par adresse. */
@@ -105,7 +112,11 @@ export interface FolieShopPickingListView {
   readonly reference: string;
   readonly stops: readonly FolieShopPickingStopView[];
   /** Des pièces demandées qu'aucune adresse ne tient. */
-  readonly missing: readonly { readonly sku: string; readonly quantity: number }[];
+  readonly missing: readonly {
+    readonly sku: string;
+    readonly quantity: number;
+    readonly article: FolieShopArticleLabelView | null;
+  }[];
 }
 
 /** `POST …/transfers`. */

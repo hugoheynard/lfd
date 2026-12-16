@@ -2,24 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LOCATIONS } from '../../stock/__tests__/stock-fixture';
 import { settled } from '../../stock/__tests__/settled';
-import { StockLocationsService } from '../../stock/data/stock-locations.service';
-import { grant, SUPPLIER, WRITE } from '../__tests__/purchasing-fixture';
+import { SUPPLIER, WAREHOUSES } from '../__tests__/purchasing-fixture';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
+import {
+  PurchasingReferencesService,
+  type WarehousesRead,
+} from '../data/purchasing-references.service';
 import { SuppliersService } from '../data/suppliers.service';
 import { DraftOrderPanel } from './draft-order-panel';
 
-async function render(granted = [...WRITE, 'folie_shop_stock:read' as const]) {
+async function render(warehouses = vi.fn(async (): Promise<WarehousesRead> => WAREHOUSES)) {
   const draft = vi.fn(async () => ({ id: 'po_new' }));
-  const locations = vi.fn(async () => LOCATIONS);
   const close = vi.fn();
   TestBed.configureTestingModule({
     providers: [
-      grant(granted),
       { provide: PurchaseOrdersService, useValue: { draft } },
       { provide: SuppliersService, useValue: { list: async () => [SUPPLIER] } },
-      { provide: StockLocationsService, useValue: { list: locations } },
+      { provide: PurchasingReferencesService, useValue: { warehouses } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
   });
@@ -30,7 +30,7 @@ async function render(granted = [...WRITE, 'folie_shop_stock:read' as const]) {
     panel: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
     draft,
-    locations,
+    warehouses,
     close,
   };
 }
@@ -63,9 +63,9 @@ describe('DraftOrderPanel', () => {
     expect(root.textContent).toContain('dans 75 jours');
   });
 
-  it('sans le droit du stock, n’appelle pas les emplacements et dit ce qui manque', async () => {
-    const { root, locations } = await render([...WRITE]);
-    expect(locations).not.toHaveBeenCalled();
-    expect(root.querySelector('[data-warehouses-forbidden]')).not.toBeNull();
+  it('des entrepôts illisibles se disent, et se relisent', async () => {
+    const { root, warehouses } = await render(vi.fn(async () => ({ state: 'failed' as const })));
+    root.querySelector<HTMLButtonElement>('[data-warehouses-failed] button')?.click();
+    expect(warehouses).toHaveBeenCalledTimes(2);
   });
 });

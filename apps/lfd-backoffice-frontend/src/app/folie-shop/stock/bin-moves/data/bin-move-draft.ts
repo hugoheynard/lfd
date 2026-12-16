@@ -2,18 +2,24 @@ import { computed, type Signal, signal } from '@angular/core';
 import type { FolieShopStockWithBinsView } from '@lfd/backoffice-contracts';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { skuFrom } from '../../data/article-name';
 import { type BinChoice, binByCode } from '../../data/stock-places';
 import type { ScanVerdict } from '../../scan/data/scan-verdict';
 import { type BinMoveLine, leftAt, moveKey, withMove } from './bin-move-lines';
+
+/** D'où, et vers où. */
+export interface BinTrip {
+  readonly from: BinChoice | null;
+  readonly to: BinChoice | null;
+}
 
 /**
  * **Le rangement en cours** (`plan-stock.md`, § 5.2) : d'où, vers où, et les
  * pièces déjà dans la liste. Le serveur n'a pas de brouillon de rangement : la
  * liste ne vit qu'ici.
  *
- * Au scan, une adresse et une **référence** se reconnaissent. Un code-barres de
- * fabricant, non : aucune route ne dit de quel article il est (vérifié le
- * 2026-12-15).
+ * Au scan, une adresse et une **référence** se reconnaissent ici. Un code-barres
+ * de fabricant se cherche au serveur : la page s'en charge.
  */
 export class BinMoveDraft {
   readonly fromId = signal<string | null>(null);
@@ -26,25 +32,33 @@ export class BinMoveDraft {
   readonly from = computed(() => this.bins().find(({ id }) => id === this.fromId()) ?? null);
   readonly to = computed(() => this.bins().find(({ id }) => id === this.toId()) ?? null);
 
+  readonly trip = computed<BinTrip>(() => ({ from: this.from(), to: this.to() }));
+
   constructor(
     private readonly bins: Signal<readonly BinChoice[]>,
     private readonly stock: Signal<readonly FolieShopStockWithBinsView[]>,
   ) {}
 
-  /** Une adresse se pose au départ, puis à l'arrivée ; tout autre code est une pièce. */
-  scan(code: string): void {
+  /**
+   * Une adresse se pose au départ, puis à l'arrivée ; une référence est une pièce.
+   *
+   * @returns `false` si ce code n'est ni l'une ni l'autre : il reste à chercher.
+   */
+  scan(code: string): boolean {
     const bin = binByCode(this.bins(), code);
-    if (bin === null) {
-      const known = this.stock().find(({ sku }) => sku === code.trim().toUpperCase());
-      if (known === undefined) {
-        this.refuse(
-          `${code} ne se reconnaît pas ici. Scannez l’étiquette de référence, ou choisissez l’article dans la liste.`,
-        );
-      } else {
-        this.put(known.sku, 1);
-      }
-      return;
+    if (bin !== null) {
+      this.placeAt(bin);
+      return true;
     }
+    const sku = skuFrom(code);
+    if (sku === null) {
+      return false;
+    }
+    this.put(sku, 1);
+    return true;
+  }
+
+  private placeAt(bin: BinChoice): void {
     const from = this.from();
     if (from === null) {
       this.fromId.set(bin.id);
@@ -61,9 +75,13 @@ export class BinMoveDraft {
     }
   }
 
-  /** @returns `true` si les pièces sont dans la liste. */
-  put(sku: string, quantity: number): boolean {
-    const [from, to] = [this.from(), this.to()];
+  /**
+   * @param trip les adresses au moment de la lecture : elles ont pu changer
+   * pendant qu'un code se cherchait.
+   * @returns `true` si les pièces sont dans la liste.
+   */
+  put(sku: string, quantity: number, trip: BinTrip = this.trip()): boolean {
+    const { from, to } = trip;
     if (from === null || to === null || from.id === to.id) {
       this.refuse('Donnez d’abord deux adresses différentes : le départ, puis l’arrivée.');
       return false;
@@ -77,7 +95,8 @@ export class BinMoveDraft {
       );
       return false;
     }
-    this.list.update((lines) => withMove(lines, { sku, from, to, quantity }));
+    const article = this.stock().find((row) => row.sku === sku)?.article;
+    this.list.update((lines) => withMove(lines, { sku, article, from, to, quantity }));
     this.accept(`${sku} : ${piecesLabel(quantity)} de ${from.code} vers ${to.code}.`);
     return true;
   }

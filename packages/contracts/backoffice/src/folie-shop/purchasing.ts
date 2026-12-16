@@ -1,3 +1,4 @@
+import type { FolieShopArticleLabelView } from "./article-label.js";
 import type { FolieShopListedStatus } from "./catalogue-text.js";
 
 /**
@@ -31,6 +32,26 @@ export interface FolieShopSupplierView extends FolieShopSupplierDetails {
 export interface FolieShopSkuPieces {
   readonly sku: string;
   readonly pieces: number;
+}
+
+/** Les pièces d'un SKU, l'article nommé. */
+export interface FolieShopNamedSkuPieces extends FolieShopSkuPieces {
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
+}
+
+/** `GET …/currencies` : les devises acceptées, par code. */
+export interface FolieShopCurrencyView {
+  /** ISO 4217. */
+  readonly code: string;
+  /** Les décimales de son unité mineure : 2 pour le dollar, 0 pour le yen. */
+  readonly exponent: number;
+}
+
+/** `GET …/warehouses` : les entrepôts en service, par nom. */
+export interface FolieShopDestinationWarehouseView {
+  readonly id: string;
+  readonly name: string;
 }
 
 /** `GET …/supplier-packs?supplierId=`. Un carton ne se modifie pas : il s'archive. */
@@ -75,8 +96,15 @@ export interface FolieShopPurchaseOrderItemView {
   readonly id: string;
   readonly sku: string;
   readonly pieces: number;
+  /**
+   * En conteneur, quel que soit son avancement, annulés et perdus exceptés ;
+   * plus ce qui est arrivé sans être annoncé et rattaché à cette commande.
+   */
+  readonly shipped: number;
   /** Arrivées à l'entrepôt, abîmées comprises. */
   readonly received: number;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 export interface FolieShopPurchaseOrderLineView {
@@ -128,6 +156,8 @@ export interface FolieShopItemToShipView {
   readonly sku: string;
   readonly ordered: number;
   readonly remaining: number;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 export type FolieShopShipmentStatus =
@@ -154,12 +184,14 @@ export interface FolieShopShipmentLineView {
   readonly orderReference: string;
   readonly sku: string;
   readonly pieces: number;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** Un carton annoncé par la liste de colisage d'un fournisseur. */
 export interface FolieShopAnnouncedCartonView {
   readonly number: string;
-  readonly lines: readonly FolieShopSkuPieces[];
+  readonly lines: readonly FolieShopNamedSkuPieces[];
 }
 
 /** La liste de colisage en vigueur d'un fournisseur pour ce conteneur. */

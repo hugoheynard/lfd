@@ -1,3 +1,5 @@
+import type { FolieShopArticleLabelView } from "./article-label.js";
+
 /**
  * Les réceptions de la Folie Shop, telles que les routes
  * `/folie-shop/admin/stock/receipts…` les rendent
@@ -46,6 +48,8 @@ export interface FolieShopReceiptLineView {
   readonly gap: number;
   /** Le conteneur ne l'annonçait pas : l'équipe l'a rattachée à cette commande. */
   readonly attached: boolean;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** Des pièces que le conteneur n'annonçait pas et qu'aucune commande ne porte. */
@@ -55,6 +59,8 @@ export interface FolieShopUnexpectedItemView {
   readonly damaged: number;
   /** `false` : à rattacher ou à déclarer avant de valider. */
   readonly offOrder: boolean;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** Une lecture dont le code ne désigne aucun article, ou en désigne deux. */
@@ -153,11 +159,13 @@ export interface FolieShopReceiptValueView {
       readonly currencyCode: string;
       readonly goodsMillicents: string;
       readonly landedMillicents: string;
+      readonly article: FolieShopArticleLabelView | null;
     }[];
     readonly offOrder: readonly {
       readonly sku: string;
       readonly pieces: number;
       readonly valueMillicents: string;
+      readonly article: FolieShopArticleLabelView | null;
     }[];
     /** Les frais que rien ne pouvait porter. */
     readonly unallocatedMillicents: string;

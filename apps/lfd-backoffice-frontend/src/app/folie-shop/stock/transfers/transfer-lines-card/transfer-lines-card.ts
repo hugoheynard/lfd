@@ -29,6 +29,7 @@ import {
 
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { StockLevelsService } from '../../data/stock-levels.service';
 import { skuOptions, STOCK_PIECES_MAX } from '../../data/stock-pieces';
 import { TransferDesk } from '../data/transfer-desk';
@@ -82,12 +83,7 @@ export class TransferLinesCard {
 
   protected readonly max = STOCK_PIECES_MAX;
   protected readonly rowKey = (line: Line): string => line.sku;
-  protected readonly options = computed(() =>
-    skuOptions(
-      this.stock(),
-      this.transfer().lines.map(({ sku }) => sku),
-    ),
-  );
+  protected readonly options = computed(() => skuOptions(this.stock(), this.transfer().lines));
   protected readonly alreadyPicked = computed(() => {
     const { lines, unexpected } = this.transfer();
     const pieces = [...lines, ...unexpected].reduce((sum, { picked }) => sum + picked, 0);
@@ -98,7 +94,8 @@ export class TransferLinesCard {
   );
   protected readonly subtitle = computed(() => piecesLabel(transferTotals(this.transfer()).asked));
   protected readonly columns = computed<readonly FoldTableColumn<Line>[]>(() => [
-    { key: 'sku', label: 'Article', value: (line) => line.sku },
+    { key: 'sku', label: 'Référence', value: (line) => line.sku },
+    { key: 'name', label: 'Article', value: (line) => articleName(line.article) },
     { key: 'quantity', label: 'À transférer', numeric: true, value: (line) => line.quantity },
     ...(this.editable() && this.stockState() === 'ready'
       ? [{ key: 'available', label: 'Disponible à l’origine' }]

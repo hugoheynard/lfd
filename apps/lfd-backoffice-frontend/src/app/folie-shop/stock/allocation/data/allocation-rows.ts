@@ -1,10 +1,12 @@
 import type {
+  FolieShopArticleLabelView,
   FolieShopAllocationProposalLineView,
   FolieShopStockLocationView,
   FolieShopStockWithBinsView,
 } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
+import { namedSku } from '../../data/article-name';
 import { availableLabel } from '../../data/stock-pieces';
 
 /** Une boutique en ligne et l'entrepôt qui range ses pièces. */
@@ -27,25 +29,31 @@ export interface TwoSides {
   readonly sku: string;
   readonly warehouse: number;
   readonly web: number;
+  readonly article?: FolieShopArticleLabelView | null | undefined;
 }
 
 export function twoSides(
   warehouse: readonly FolieShopStockWithBinsView[],
   web: readonly FolieShopStockWithBinsView[],
 ): readonly TwoSides[] {
-  const skus = [...new Set([...warehouse, ...web].map(({ sku }) => sku))];
+  const articles = new Map([...web, ...warehouse].map(({ sku, article }) => [sku, article]));
   const availableIn = (stock: readonly FolieShopStockWithBinsView[], sku: string): number =>
     stock.find((row) => row.sku === sku)?.available ?? 0;
-  return skus
-    .sort((a, b) => a.localeCompare(b, 'fr'))
-    .map((sku) => ({ sku, warehouse: availableIn(warehouse, sku), web: availableIn(web, sku) }));
+  return [...articles]
+    .sort(([a], [b]) => a.localeCompare(b, 'fr'))
+    .map(([sku, article]) => ({
+      sku,
+      article,
+      warehouse: availableIn(warehouse, sku),
+      web: availableIn(web, sku),
+    }));
 }
 
 /** « FS-A-M — entrepôt : 12 disponibles, web : 3 disponibles ». */
 export function sideOptions(sides: readonly TwoSides[]): readonly FoldSelectOption<string>[] {
-  return sides.map(({ sku, warehouse, web }) => ({
+  return sides.map(({ sku, article, warehouse, web }) => ({
     value: sku,
-    label: `${sku} — entrepôt : ${availableLabel(warehouse)}, web : ${availableLabel(web)}`,
+    label: `${namedSku(sku, article)} — entrepôt : ${availableLabel(warehouse)}, web : ${availableLabel(web)}`,
   }));
 }
 
@@ -63,6 +71,7 @@ export interface TakeRow {
   readonly binCode: string;
   readonly held: number;
   readonly proposed: number;
+  readonly article?: FolieShopArticleLabelView | null | undefined;
 }
 
 /** Toutes les adresses qui tiennent l'article, celles que le serveur propose remplies. */
@@ -71,7 +80,8 @@ export function takeRows(
   source: readonly FolieShopStockWithBinsView[],
 ): readonly TakeRow[] {
   return proposal.flatMap(({ sku, bins }) => {
-    const held = source.find((row) => row.sku === sku)?.bins ?? [];
+    const row = source.find((candidate) => candidate.sku === sku);
+    const held = row?.bins ?? [];
     // Une adresse proposée que la lecture d'avant ne connaissait pas reste proposée.
     const late = bins.filter(({ binId }) => !held.some((bin) => bin.binId === binId));
     return [...held, ...late].map(({ binId, binCode, quantity }) => ({
@@ -80,6 +90,7 @@ export function takeRows(
       binId,
       binCode,
       held: quantity,
+      article: row?.article,
       proposed: bins.find((bin) => bin.binId === binId)?.quantity ?? 0,
     }));
   });

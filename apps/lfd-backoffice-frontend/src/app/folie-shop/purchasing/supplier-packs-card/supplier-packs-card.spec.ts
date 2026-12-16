@@ -29,7 +29,7 @@ async function render(editable: boolean) {
 describe('SupplierPacksCard', () => {
   it('dit le contenu et le total de chaque carton', async () => {
     const { root } = await render(false);
-    expect(root.textContent).toContain('FS-A-S × 4, FS-A-M × 8');
+    expect(root.textContent).toContain('FS-A-S × 4 ; FS-A-M × 8');
     expect(root.textContent).toContain('12');
     expect(root.querySelector('[data-archive-pack]')).toBeNull();
     expect(root.querySelector('[data-new-pack]')).toBeNull();

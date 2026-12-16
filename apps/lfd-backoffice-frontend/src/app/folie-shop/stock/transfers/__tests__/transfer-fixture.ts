@@ -7,7 +7,16 @@ import type { ScanVerdict } from '../../scan/data/scan-verdict';
 import { TransferDesk } from '../data/transfer-desk';
 
 function line(sku: string, quantity: number, picked = 0, counted = 0) {
-  return { sku, quantity, picked, counted, received: null, lost: null, lossReason: null };
+  return {
+    sku,
+    quantity,
+    picked,
+    counted,
+    received: null,
+    lost: null,
+    lossReason: null,
+    article: null,
+  };
 }
 
 export const DRAFT: FolieShopTransferView = {
@@ -54,10 +63,10 @@ export const PICKING_LIST: FolieShopPickingListView = {
   transferId: 'trf_1',
   reference: 'TR-2020-7',
   stops: [
-    { binId: 'bin_a', binCode: 'A-03-2', sku: 'FS-A-M', picked: 3, toPick: 1 },
-    { binId: 'bin_a', binCode: 'A-03-2', sku: 'FS-B-S', picked: 2, toPick: 0 },
+    { binId: 'bin_a', binCode: 'A-03-2', sku: 'FS-A-M', picked: 3, toPick: 1, article: null },
+    { binId: 'bin_a', binCode: 'A-03-2', sku: 'FS-B-S', picked: 2, toPick: 0, article: null },
   ],
-  missing: [{ sku: 'FS-A-M', quantity: 1 }],
+  missing: [{ sku: 'FS-A-M', quantity: 1, article: null }],
 };
 
 export const BINS = [

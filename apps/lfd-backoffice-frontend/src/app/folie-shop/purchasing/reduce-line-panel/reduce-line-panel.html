@@ -1,8 +1,4 @@
-<fold-panel-header
-  title="Réduire la quantité"
-  [subtitle]="data().item.sku + ', commande ' + data().orderReference"
-  closeLabel="Fermer"
-/>
+<fold-panel-header title="Réduire la quantité" [subtitle]="subtitle()" closeLabel="Fermer" />
 <fold-panel-body>
   <div class="body">
     <p class="lead">
@@ -15,7 +11,7 @@
       integer
       spinner="none"
       [hint]="hint()"
-      [min]="data().shipped ?? 0"
+      [min]="data().item.shipped"
       [max]="data().item.pieces"
       [(value)]="pieces"
     />

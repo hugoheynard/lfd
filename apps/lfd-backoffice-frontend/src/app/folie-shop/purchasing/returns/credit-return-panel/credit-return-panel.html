@@ -1,0 +1,63 @@
+<fold-panel-header
+  title="Avoir du fournisseur"
+  [subtitle]="data().supplierReturn.reference + ', ' + data().supplierReturn.supplierName"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="credit-return" class="content" (submit)="$event.preventDefault(); submit()">
+    <p class="note">
+      Recopiez le document du fournisseur. S’il rend moins que la valeur des pièces sorties, la
+      différence est comptée en perte. Un retour ne se solde qu’une fois : c’est définitif.
+    </p>
+    <div class="row">
+      <fold-input
+        class="field"
+        label="Numéro de l’avoir"
+        required
+        autocomplete="off"
+        [(value)]="number"
+      />
+      <fold-date class="field" label="Date de l’avoir" required [(value)]="issuedOn" />
+    </div>
+    <app-currency-field [list]="currencies" [(code)]="currencyCode" />
+    <div class="row">
+      <fold-input
+        class="field"
+        required
+        autocomplete="off"
+        [label]="currencyCode() === null ? 'Montant' : 'Montant, en ' + currencyCode()"
+        [errors]="amountErrors()"
+        [(value)]="amount"
+      />
+      @if (foreign()) {
+        <fold-input
+          class="field"
+          required
+          autocomplete="off"
+          placeholder="1,0832"
+          hint="Le taux de la banque, le jour de l’avoir."
+          [label]="'1 euro vaut, en ' + currencyCode()"
+          [errors]="rateErrors()"
+          [(value)]="perEuro"
+        />
+      }
+    </div>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="credit-return"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Solder avec cet avoir
+  </button>
+</fold-panel-footer>

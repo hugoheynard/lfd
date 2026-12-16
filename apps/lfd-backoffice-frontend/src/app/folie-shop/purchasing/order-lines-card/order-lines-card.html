@@ -5,14 +5,6 @@
       title="Articles commandés"
       [subtitle]="total() + '. Une ligne en cartons se lit article par article.'"
     />
-    @if (shippedMissing()) {
-      <fold-callout variant="alert" data-shipped-missing>
-        Les pièces déjà en conteneur n’ont pas pu être lues.
-        <button actions foldButton size="sm" emphasis="outline" (click)="changed.emit()">
-          Réessayer
-        </button>
-      </fold-callout>
-    }
     @if (rows().length === 0) {
       <fold-empty-state
         title="Aucun article"

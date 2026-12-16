@@ -7,7 +7,6 @@ import type {
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
-  FoldCalloutComponent,
   FoldCardComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
@@ -18,6 +17,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { articleName } from '../../stock/data/article-name';
 import { AddOrderLine } from '../add-order-line/add-order-line';
 import { PageGestures } from '../data/gestures';
 import { piecesLabel } from '../data/order-words';
@@ -33,8 +33,8 @@ export interface OrderRow {
 }
 
 /**
- * **Les lignes d'une commande** (`plan-stock.md`, § 4.3) : commandé, mis en
- * conteneur, reçu. Au brouillon on ajoute et on retire ; une fois passée, une
+ * **Les lignes d'une commande** (`plan-stock.md`, § 4.3) : commandé, mis
+ * en conteneur, reçu. Au brouillon on ajoute et on retire ; une fois passée, une
  * quantité ne fait que baisser.
  */
 @Component({
@@ -43,7 +43,6 @@ export interface OrderRow {
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
-    FoldCalloutComponent,
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
@@ -61,8 +60,6 @@ export class OrderLinesCard {
   protected readonly gestures = new PageGestures();
 
   readonly order = input.required<FolieShopPurchaseOrderView>();
-  /** Les pièces en conteneur par article ; `null` : inconnues. */
-  readonly shipped = input<ReadonlyMap<string, number> | null>(null);
   readonly canWrite = input(false);
   /** La commande est à relire. */
   readonly changed = output();
@@ -75,35 +72,22 @@ export class OrderLinesCard {
   );
   protected readonly total = computed(() => piecesLabel(this.order().pieces));
   protected readonly drafting = computed(() => this.canWrite() && this.order().status === 'draft');
-  protected readonly shippedMissing = computed(
-    () => this.order().status === 'placed' && this.shipped() === null,
-  );
 
   protected readonly columns = computed<readonly FoldTableColumn<OrderRow>[]>(() => {
     const { status } = this.order();
-    const shipped = this.shipped();
     const columns: FoldTableColumn<OrderRow>[] = [
-      { key: 'sku', label: 'Article', value: (row) => row.item.sku },
+      { key: 'sku', label: 'Référence', value: (row) => row.item.sku },
+      { key: 'name', label: 'Article', value: (row) => articleName(row.item.article) },
       { key: 'line', label: 'Ligne', value: lineLabel },
       { key: 'ordered', label: 'Commandé', numeric: true, value: (row) => row.item.pieces },
     ];
     if (status === 'draft') {
       columns.push({ key: 'priced', label: 'Prix' });
     } else {
-      if (status === 'placed' && shipped !== null) {
-        columns.push({
-          key: 'shipped',
-          label: 'En conteneur',
-          numeric: true,
-          value: (row) => shipped.get(row.item.id) ?? 0,
-        });
-      }
-      columns.push({
-        key: 'received',
-        label: 'Reçu',
-        numeric: true,
-        value: (row) => row.item.received,
-      });
+      columns.push(
+        { key: 'shipped', label: 'Expédié', numeric: true, value: (row) => row.item.shipped },
+        { key: 'received', label: 'Reçu', numeric: true, value: (row) => row.item.received },
+      );
     }
     if (this.canWrite() && (status === 'draft' || status === 'placed')) {
       columns.push({ key: 'actions', label: 'Actions' });
@@ -130,13 +114,7 @@ export class OrderLinesCard {
   protected async reduce({ line, item }: OrderRow): Promise<void> {
     const { id: orderId, reference: orderReference } = this.order();
     const reduced = await this.panels.open<ReduceLinePanelData, true>(ReduceLinePanel, {
-      data: {
-        orderId,
-        orderReference,
-        lineId: line.id,
-        item,
-        shipped: this.shipped()?.get(item.id) ?? null,
-      },
+      data: { orderId, orderReference, lineId: line.id, item },
     }).closed;
     if (reduced === true) {
       this.changed.emit();

@@ -1,4 +1,4 @@
-<fold-panel-header [title]="title()" [subtitle]="data().sku ?? ''" closeLabel="Fermer" />
+<fold-panel-header [title]="title()" [subtitle]="subtitle()" closeLabel="Fermer" />
 <fold-panel-body>
   <form id="correct-count" class="body" (submit)="$event.preventDefault(); submit()">
     <p class="lead">

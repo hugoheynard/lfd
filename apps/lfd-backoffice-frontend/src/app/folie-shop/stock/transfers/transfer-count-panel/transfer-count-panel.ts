@@ -6,7 +6,11 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
-import type { FolieShopTransferScanPhase } from '@lfd/backoffice-contracts';
+import type {
+  FolieShopArticleLabelView,
+  FolieShopTransferLineView,
+  FolieShopTransferScanPhase,
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -20,6 +24,7 @@ import {
 } from 'fold-ng';
 
 import { PanelGesture } from '../../../purchasing/data/gestures';
+import { namedSku } from '../../data/article-name';
 import type { BinChoice } from '../../data/stock-places';
 import { isPieceCount, STOCK_PIECES_MAX } from '../../data/stock-pieces';
 import { TransfersService } from '../data/transfers.service';
@@ -27,9 +32,10 @@ import { TransfersService } from '../data/transfers.service';
 export interface TransferCountPanelData {
   readonly transferId: string;
   readonly phase: FolieShopTransferScanPhase;
-  /** `null` : l'article reste à choisir, parmi `skus`. */
+  /** `null` : l'article reste à choisir, parmi `choices`. */
   readonly sku: string | null;
-  readonly skus: readonly string[];
+  readonly article: FolieShopArticleLabelView | null;
+  readonly choices: readonly Pick<FolieShopTransferLineView, 'sku' | 'article'>[];
   /** L'adresse du prélèvement ; `null` : à choisir parmi `bins`, sauf à l'arrivée. */
   readonly bin: BinChoice | null;
   readonly bins: readonly BinChoice[];
@@ -72,13 +78,19 @@ export class TransferCountPanel {
   protected readonly max = STOCK_PIECES_MAX;
   protected readonly picking = computed(() => this.data().phase === 'picking');
   protected readonly subtitle = computed(() => {
-    const { sku, bin } = this.data();
-    return [sku, bin === null ? null : `adresse ${bin.code}`]
+    const { sku, article, bin } = this.data();
+    return [
+      sku === null ? null : namedSku(sku, article),
+      bin === null ? null : `adresse ${bin.code}`,
+    ]
       .filter((part) => part !== null)
       .join(', ');
   });
   protected readonly skuOptions = computed(() =>
-    this.data().skus.map((sku) => ({ value: sku, label: sku })),
+    this.data().choices.map(({ sku, article }) => ({
+      value: sku,
+      label: namedSku(sku, article),
+    })),
   );
   protected readonly binOptions = computed(() =>
     this.data().bins.map(({ id, code }) => ({ value: id, label: code })),

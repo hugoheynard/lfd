@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { SUPPLIER } from '../__tests__/purchasing-fixture';
+import { CURRENCIES, SUPPLIER } from '../__tests__/purchasing-fixture';
+import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { SuppliersService } from '../data/suppliers.service';
 import { SupplierPanel } from './supplier-panel';
 
@@ -13,6 +14,7 @@ async function render() {
   TestBed.configureTestingModule({
     providers: [
       { provide: SuppliersService, useValue: { declare } },
+      { provide: PurchasingReferencesService, useValue: { currencies: async () => CURRENCIES } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
   });

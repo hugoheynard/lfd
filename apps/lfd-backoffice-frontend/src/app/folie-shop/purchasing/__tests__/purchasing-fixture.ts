@@ -1,4 +1,6 @@
 import type {
+  FolieShopArticleLabelView,
+  FolieShopCurrencyView,
   FolieShopPurchaseOrderView,
   FolieShopShipmentView,
   FolieShopSupplierPackView,
@@ -7,6 +9,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import type { WarehousesRead } from '../data/purchasing-references.service';
 
 export const READ: readonly StaffPermission[] = ['folie_shop_purchasing:read'];
 export const WRITE: readonly StaffPermission[] = [...READ, 'folie_shop_purchasing:write'];
@@ -18,6 +21,25 @@ export function grant(granted: readonly StaffPermission[]) {
     useValue: { can: (permission: StaffPermission) => granted.includes(permission) },
   };
 }
+
+/** « T-shirt Folie, M, Noir ». */
+export const TSHIRT: FolieShopArticleLabelView = {
+  productId: 'prd_1',
+  productName: { fr: 'T-shirt Folie' },
+  sizeCode: 'M',
+  colourName: { fr: 'Noir' },
+};
+
+export const CURRENCIES: readonly FolieShopCurrencyView[] = [
+  { code: 'EUR', exponent: 2 },
+  { code: 'JPY', exponent: 0 },
+  { code: 'USD', exponent: 2 },
+];
+
+export const WAREHOUSES: WarehousesRead = {
+  state: 'ready',
+  warehouses: [{ id: 'loc_w', name: 'Entrepôt de Lyon' }],
+};
 
 export const SUPPLIER: FolieShopSupplierView = {
   id: 'sup_1',
@@ -64,8 +86,8 @@ export const ORDER: FolieShopPurchaseOrderView = {
       packCount: 10,
       priced: true,
       items: [
-        { id: 'item_s', sku: 'FS-A-S', pieces: 40, received: 0 },
-        { id: 'item_m', sku: 'FS-A-M', pieces: 80, received: 12 },
+        { id: 'item_s', sku: 'FS-A-S', pieces: 40, shipped: 25, received: 0, article: TSHIRT },
+        { id: 'item_m', sku: 'FS-A-M', pieces: 80, shipped: 30, received: 12, article: TSHIRT },
       ],
     },
     {
@@ -74,7 +96,7 @@ export const ORDER: FolieShopPurchaseOrderView = {
       packId: null,
       packCount: null,
       priced: true,
-      items: [{ id: 'item_c', sku: 'FS-CAP', pieces: 50, received: 0 }],
+      items: [{ id: 'item_c', sku: 'FS-CAP', pieces: 50, shipped: 0, received: 0, article: null }],
     },
   ],
 };
@@ -99,6 +121,7 @@ export const SHIPMENT: FolieShopShipmentView = {
       orderReference: 'PO-TEST-0001',
       sku: 'FS-A-M',
       pieces: 30,
+      article: TSHIRT,
     },
   ],
   packingLists: [],

@@ -1,8 +1,8 @@
 import type { FolieShopArticleLabelView } from '@lfd/backoffice-contracts';
 
 /** « T-shirt Folie, M, Noir » ; le SKU se montre à côté, jamais à sa place. */
-export function articleName(article: FolieShopArticleLabelView | null): string {
-  if (article === null) {
+export function articleName(article: FolieShopArticleLabelView | null | undefined): string {
+  if (article === null || article === undefined) {
     return 'Inconnu du catalogue';
   }
   return [article.productName.fr, article.sizeCode, article.colourName?.fr]

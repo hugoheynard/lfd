@@ -15,6 +15,7 @@ import {
 } from 'fold-ng';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import {
   CorrectCountPanel,
@@ -30,7 +31,8 @@ import {
 } from '../data/receipt-rows';
 
 const COLUMNS: readonly FoldTableColumn<ReceiptRow>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'orders', label: 'Commande', value: (row) => row.orders },
   { key: 'expected', label: 'Annoncé', numeric: true, value: (row) => row.expected },
   { key: 'good', label: 'Bonnes', numeric: true },
@@ -105,6 +107,7 @@ export class ReceiptItemsCard {
       data: {
         receiptId: this.receipt().id,
         sku: row?.sku ?? null,
+        article: row?.article ?? null,
         good: row?.good ?? 0,
         damaged: row?.damaged ?? 0,
       },

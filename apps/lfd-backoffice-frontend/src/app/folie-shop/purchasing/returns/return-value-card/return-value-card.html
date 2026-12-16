@@ -1,0 +1,42 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Valeur"
+      subtitle="Visible seulement avec le droit « Valeur du stock »."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement de la valeur…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger la valeur du retour">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (value(); as current) {
+          <fold-data-table
+            caption="Valeur sortie du stock"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="current.lines"
+            [rowKey]="rowKey"
+          />
+          <fold-field-list>
+            <fold-field label="Valeur sortie du stock">{{ shipped() }}</fold-field>
+            @if (credit(); as amount) {
+              <fold-field label="Avoir">{{ amount }}</fold-field>
+            }
+            @if (outcome(); as result) {
+              <fold-field label="Résultat"
+                ><strong data-outcome>{{ result }}</strong></fold-field
+              >
+            }
+          </fold-field-list>
+        }
+      }
+    }
+  </div>
+</fold-card>

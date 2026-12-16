@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { COUNT } from '../__tests__/count-fixture';
 import { countRows } from '../data/count-rows';
+import { StockArticlesService } from '../../data/stock-articles.service';
 import { StockCountsService } from '../data/stock-counts.service';
 import { CountLinePanel, type CountLinePanelData } from './count-line-panel';
 
@@ -17,8 +18,17 @@ async function render(data: Partial<CountLinePanelData>) {
     async (_id: string, _payload: { readonly entryId: string }): Promise<void> => undefined,
   );
   const close = vi.fn();
+  const byCode = vi.fn(async (codes: readonly string[]) =>
+    codes.map((code) => ({
+      code,
+      known: code !== '999',
+      sku: code === '999' ? null : 'FS-Z',
+      article: null,
+    })),
+  );
   TestBed.configureTestingModule({
     providers: [
+      { provide: StockArticlesService, useValue: { byCode } },
       { provide: StockCountsService, useValue: { setCounted } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
@@ -27,12 +37,13 @@ async function render(data: Partial<CountLinePanelData>) {
   fixture.componentRef.setInput('data', {
     countId: 'cnt_1',
     line: null,
-    skus: null,
+    choices: null,
     bins: BINS,
     ...data,
   });
   await fixture.whenStable();
-  return { panel: fixture.componentInstance, setCounted, close };
+  const root = fixture.nativeElement as HTMLElement;
+  return { fixture, panel: fixture.componentInstance, root, setCounted, close, byCode };
 }
 
 describe('CountLinePanel', () => {
@@ -51,15 +62,37 @@ describe('CountLinePanel', () => {
     expect(close).toHaveBeenCalledWith(true);
   });
 
-  it('un autre article se désigne par sa référence et son adresse, pas par un code-barres', async () => {
-    const { panel, setCounted } = await render({});
+  it('un code-barres se cherche, se relit, puis s’enregistre sous sa référence', async () => {
+    const { fixture, panel, root, setCounted } = await render({});
     panel.counted.set(2);
     panel.binId.set('bin_a');
     panel.sku.set('3760123456789');
     expect(panel.canSubmit()).toBe(false);
-    panel.sku.set('fs-z');
-    await panel.submit();
+    panel.sku.set('999');
+    await panel.send();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Aucun article ne porte le code 999');
+    panel.sku.set('3760123456789');
+    await panel.send();
+    expect(setCounted).not.toHaveBeenCalled();
+    expect(panel.sku()).toBe('FS-Z');
+    await panel.send();
     expect(setCounted.mock.calls[0]?.[1]).toMatchObject({ sku: 'FS-Z', binId: 'bin_a' });
+  });
+
+  it('refuse le code d’un article que l’inventaire ne compte pas', async () => {
+    const { fixture, panel, root, byCode } = await render({
+      choices: [{ sku: 'FS-A', article: null }],
+    });
+    panel.code.set('3760123456789');
+    await panel.send();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('FS-Z n’est pas compté');
+    expect(panel.sku()).toBeNull();
+    panel.code.set('fs-a');
+    await panel.send();
+    expect(panel.sku()).toBe('FS-A');
+    expect(byCode).toHaveBeenCalledTimes(1);
   });
 
   it('un renvoi garde son identifiant ; un autre compté en est un autre', async () => {

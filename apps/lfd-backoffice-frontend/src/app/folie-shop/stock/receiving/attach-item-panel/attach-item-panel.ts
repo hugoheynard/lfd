@@ -7,7 +7,10 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
-import type { FolieShopAttachableItemView } from '@lfd/backoffice-contracts';
+import type {
+  FolieShopArticleLabelView,
+  FolieShopAttachableItemView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -24,11 +27,13 @@ import {
 
 import { PanelGesture } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { namedSku } from '../../data/article-name';
 import { ReceiptsService } from '../data/receipts.service';
 
 export interface AttachItemPanelData {
   readonly receiptId: string;
   readonly sku: string;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /**
@@ -70,6 +75,8 @@ export class AttachItemPanel implements OnInit {
       label: `${orderReference}, ${supplierName} (reste ${piecesLabel(remaining)} à expédier)`,
     })),
   );
+
+  protected readonly subtitle = computed(() => namedSku(this.data().sku, this.data().article));
 
   ngOnInit(): void {
     void this.load();

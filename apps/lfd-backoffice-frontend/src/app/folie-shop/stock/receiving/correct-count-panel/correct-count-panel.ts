@@ -6,6 +6,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
+import type { FolieShopArticleLabelView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -19,6 +20,7 @@ import {
 } from 'fold-ng';
 
 import { PanelGesture } from '../../../purchasing/data/gestures';
+import { namedSku } from '../../data/article-name';
 import { ReceiptsService } from '../data/receipts.service';
 
 /** Le plus qu'un article se compte (`COUNT_MAX` du serveur) : un code-barres tapé ici le dépasse. */
@@ -28,6 +30,7 @@ export interface CorrectCountPanelData {
   readonly receiptId: string;
   /** `null` : un article à désigner. */
   readonly sku: string | null;
+  readonly article: FolieShopArticleLabelView | null;
   readonly good: number;
   readonly damaged: number;
 }
@@ -68,6 +71,10 @@ export class CorrectCountPanel {
   protected readonly title = computed(() =>
     this.data().sku === null ? 'Compter un autre article' : 'Corriger le compté',
   );
+  protected readonly subtitle = computed(() => {
+    const { sku, article } = this.data();
+    return sku === null ? '' : namedSku(sku, article);
+  });
   readonly canSubmit = computed(() => {
     const { sku, good, damaged } = this.data();
     return (

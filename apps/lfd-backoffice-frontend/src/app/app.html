@@ -664,12 +664,12 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
-        @if (canSeeFolieShopPurchasing()) {
+        @if (folieShopPurchasingLink(); as link) {
           <a
             fold-menu-item
             icon="shopping-cart"
             label="Achats"
-            routerLink="/folie-shop/achats"
+            [routerLink]="link"
             routerLinkActive
             #fsPurchasingRla="routerLinkActive"
             [active]="fsPurchasingRla.isActive"
@@ -1481,12 +1481,12 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
-        @if (canSeeFolieShopPurchasing()) {
+        @if (folieShopPurchasingLink(); as link) {
           <a
             fold-nav-tile
             icon="shopping-cart"
             label="Achats"
-            routerLink="/folie-shop/achats"
+            [routerLink]="link"
             routerLinkActive
             #fsPurchasingTile="routerLinkActive"
             [active]="fsPurchasingTile.isActive"

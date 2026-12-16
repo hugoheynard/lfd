@@ -21,6 +21,21 @@ export function minorUnitsOf(raw: string, exponent: number): number | null {
   return Number.isSafeInteger(minor) ? minor : null;
 }
 
+/** Pourquoi cette saisie n'est pas un montant de cette devise ; vide : elle en est un, ou rien n'est saisi. */
+export function minorUnitsErrors(
+  raw: string,
+  exponent: number,
+): readonly { readonly kind: string; readonly message: string }[] {
+  if (raw.trim() === '' || minorUnitsOf(raw, exponent) !== null) {
+    return [];
+  }
+  const message =
+    exponent === 0
+      ? 'Un nombre entier : cette devise n’a pas de centimes.'
+      : `Un montant, avec ${String(exponent)} chiffres au plus après la virgule.`;
+  return [{ kind: 'amount', message }];
+}
+
 /** Le même entier, tel qu'un champ le montre : « 12,50 ». */
 export function minorUnitsField(minor: number, exponent: number): string {
   const digits = String(minor).padStart(exponent + 1, '0');

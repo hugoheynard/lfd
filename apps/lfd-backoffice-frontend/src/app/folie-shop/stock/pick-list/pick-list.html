@@ -11,7 +11,7 @@
   <form class="reference" (submit)="$event.preventDefault(); addReference()">
     <fold-input
       class="field"
-      label="Ou écrire la référence"
+      label="Ou écrire la référence, ou scanner le code-barres"
       placeholder="FS-K7M3QT-M-03"
       hint="Même si le stock ne la connaît pas."
       size="lg"
@@ -20,7 +20,9 @@
       [touched]="referenceErrors().length > 0"
       [(value)]="reference"
     />
-    <button foldButton type="submit" size="lg" emphasis="outline">Ajouter</button>
+    <button foldButton type="submit" size="lg" emphasis="outline" [loading]="search.busy()">
+      Ajouter
+    </button>
   </form>
 }
 @if (chosen().length > 0) {

@@ -30,11 +30,15 @@
           </button>
         </ng-template>
       </fold-data-table>
+      @if (searching()) {
+        <p class="note" data-searching>Un code-barres se cherche encore.</p>
+      }
       <button
         foldButton
         size="lg"
         block
         icon="check"
+        [disabled]="searching()"
         [loading]="busy()"
         (click)="confirmed.emit()"
         data-confirm

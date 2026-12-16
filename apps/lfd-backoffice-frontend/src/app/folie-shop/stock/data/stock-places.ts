@@ -1,4 +1,5 @@
 import type {
+  FolieShopArticleLabelView,
   FolieShopBinHoldingView,
   FolieShopStockBinView,
   FolieShopStockLocationKind,
@@ -70,6 +71,7 @@ export interface ShelfRow {
   readonly locationId: string;
   readonly locationName: string;
   readonly quantity: number;
+  readonly article?: FolieShopArticleLabelView | null | undefined;
 }
 
 /** Ce qu'une adresse porte : une ligne par article **et** par emplacement qui le tient. */
@@ -78,10 +80,10 @@ export function shelfContent(
   binId: string,
 ): readonly ShelfRow[] {
   return stock
-    .flatMap(({ sku, locationId, locationName, bins }) =>
+    .flatMap(({ sku, article, locationId, locationName, bins }) =>
       bins
         .filter((bin) => bin.binId === binId)
-        .map(({ quantity }) => ({ sku, locationId, locationName, quantity })),
+        .map(({ quantity }) => ({ sku, article, locationId, locationName, quantity })),
     )
     .sort(
       (a, b) =>

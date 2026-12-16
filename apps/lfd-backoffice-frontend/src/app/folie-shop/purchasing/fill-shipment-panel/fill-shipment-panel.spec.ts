@@ -13,6 +13,7 @@ import { FillShipmentPanel } from './fill-shipment-panel';
 function toShip(orderItemId: string, remaining: number): FolieShopItemToShipView {
   return {
     orderItemId,
+    article: null,
     orderId: 'po_1',
     orderReference: 'PO-TEST-0001',
     sku: orderItemId,

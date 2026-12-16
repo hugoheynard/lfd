@@ -22,6 +22,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { articleName } from '../../stock/data/article-name';
 import { PageGestures } from '../data/gestures';
 import { piecesLabel } from '../data/order-words';
 import { isOnTheWay } from '../data/shipment-words';
@@ -32,7 +33,8 @@ import {
 } from '../fill-shipment-panel/fill-shipment-panel';
 
 const COLUMNS: readonly FoldTableColumn<FolieShopShipmentLineView>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'order', label: 'Commande' },
   { key: 'pieces', label: 'Pièces', numeric: true },
 ];

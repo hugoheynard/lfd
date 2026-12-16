@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
+import { TSHIRT } from '../__tests__/purchasing-fixture';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
 import { ReduceLinePanel } from './reduce-line-panel';
 
-async function render(shipped: number | null) {
+async function render(shipped: number) {
   const reduceLine = vi.fn(async () => undefined);
   const close = vi.fn();
   TestBed.configureTestingModule({
@@ -19,8 +20,7 @@ async function render(shipped: number | null) {
     orderId: 'po_1',
     orderReference: 'PO-TEST-0001',
     lineId: 'line_1',
-    item: { id: 'item_m', sku: 'FS-A-M', pieces: 80, received: 0 },
-    shipped,
+    item: { id: 'item_m', sku: 'FS-A-M', pieces: 80, shipped, received: 0, article: TSHIRT },
   });
   await fixture.whenStable();
   return {
@@ -42,8 +42,9 @@ describe('ReduceLinePanel', () => {
     expect(close).toHaveBeenCalledWith(true);
   });
 
-  it('dit combien de pièces sont déjà en conteneur', async () => {
+  it('dit combien de pièces sont déjà expédiées, et nomme l’article', async () => {
     const { root } = await render(30);
     expect(root.textContent).toContain('Au moins 30');
+    expect(root.textContent).toContain('T-shirt Folie, M, Noir');
   });
 });

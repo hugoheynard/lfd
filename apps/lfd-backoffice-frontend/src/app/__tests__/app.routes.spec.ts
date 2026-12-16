@@ -291,6 +291,10 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-shop/achats/conteneurs': 'folie_shop_purchasing:read',
   'folie-shop/achats/conteneurs/:id': 'folie_shop_purchasing:read',
   'folie-shop/achats/conteneurs/:id/liste-de-colisage': 'folie_shop_purchasing:write',
+  'folie-shop/achats/factures': 'folie_shop_stock_value:read',
+  'folie-shop/achats/factures/:id': 'folie_shop_stock_value:read',
+  'folie-shop/achats/retours': 'folie_shop_purchasing:read',
+  'folie-shop/achats/retours/:id': 'folie_shop_purchasing:read',
   'folie-shop/achats/fournisseurs': 'folie_shop_purchasing:read',
   'folie-shop/achats/fournisseurs/:id': 'folie_shop_purchasing:read',
 

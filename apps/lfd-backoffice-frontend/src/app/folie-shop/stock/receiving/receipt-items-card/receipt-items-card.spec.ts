@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { deskDouble, panelsDouble, queued, RECEIPT } from '../__tests__/receipt-fixture';
+import { ARTICLE, deskDouble, panelsDouble, queued, RECEIPT } from '../__tests__/receipt-fixture';
 import { ReceiptItemsCard } from './receipt-items-card';
 
 async function render(editable = true) {
@@ -40,6 +40,11 @@ describe('ReceiptItemsCard', () => {
     expect(root.querySelector('[data-correct-held]')?.textContent).toContain('1 lecture attend.');
   });
 
+  it('nomme l’article à côté de sa référence', async () => {
+    const { root } = await render();
+    expect(root.querySelector('tbody')?.textContent).toContain('T-shirt, M, Noir');
+  });
+
   it('corrige le total de l’article, toutes commandes ensemble, puis relit', async () => {
     const { root, desk, open } = await render();
     root.querySelector<HTMLButtonElement>('[data-correct]')?.click();
@@ -47,6 +52,7 @@ describe('ReceiptItemsCard', () => {
     expect(open.mock.calls[0]?.[1].data).toEqual({
       receiptId: 'rcp_1',
       sku: 'FS-A-M',
+      article: ARTICLE,
       good: 11,
       damaged: 1,
     });

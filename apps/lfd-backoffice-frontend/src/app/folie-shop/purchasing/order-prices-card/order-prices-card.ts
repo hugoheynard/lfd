@@ -28,8 +28,14 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { namedSku } from '../../stock/data/article-name';
 import { PageGestures } from '../data/gestures';
-import { minorUnitsField, minorUnitsLabel, minorUnitsOf } from '../data/minor-units';
+import {
+  minorUnitsErrors,
+  minorUnitsField,
+  minorUnitsLabel,
+  minorUnitsOf,
+} from '../data/minor-units';
 import { PurchasingValueService } from '../data/purchasing-value.service';
 
 /** Une ligne et son prix, prête à montrer. */
@@ -85,7 +91,10 @@ export class OrderPricesCard {
   );
   protected readonly rows = computed<readonly PriceRow[]>(() => {
     const contents = new Map(
-      this.order().lines.map((line) => [line.id, line.items.map(({ sku }) => sku).join(', ')]),
+      this.order().lines.map((line) => [
+        line.id,
+        line.items.map(({ sku, article }) => namedSku(sku, article)).join(' ; '),
+      ]),
     );
     return (this.pricing()?.lines ?? []).map((line) => ({
       ...line,
@@ -156,16 +165,7 @@ export class OrderPricesCard {
   protected errorsOf(
     lineId: string,
   ): readonly { readonly kind: string; readonly message: string }[] {
-    const raw = this.typed().get(lineId)?.trim() ?? '';
-    const exponent = this.pricing()?.exponent ?? 0;
-    if (raw === '' || minorUnitsOf(raw, exponent) !== null) {
-      return [];
-    }
-    const message =
-      exponent === 0
-        ? 'Un nombre entier : cette devise n’a pas de centimes.'
-        : `Un montant, avec ${String(exponent)} chiffres au plus après la virgule.`;
-    return [{ kind: 'amount', message }];
+    return minorUnitsErrors(this.typed().get(lineId) ?? '', this.pricing()?.exponent ?? 0);
   }
 
   /** Un prix après l'autre ; un refus arrête là, et la commande se relit avec ce qui est passé. */

@@ -39,12 +39,11 @@ describe('BinMoveDraft', () => {
     expect(moveOptions([AT_WAREHOUSE], moves.lines(), 'bin_g')[0]?.label).toBe(`${sku} — 1 pièce`);
   });
 
-  it('sans adresses, ou devant un code-barres de fabricant, dit quoi faire', () => {
+  it('sans adresses, dit quoi faire ; un code-barres de fabricant reste à chercher', () => {
     const moves = draft();
     moves.scan(sku);
     expect(moves.verdict()?.message).toContain('deux adresses');
-    moves.scan('3760123456789');
-    expect(moves.verdict()?.message).toContain('étiquette de référence');
+    expect(moves.scan('3760123456789')).toBe(false);
     moves.scan('GENERAL');
     moves.scan('GENERAL');
     expect(moves.verdict()?.tone).toBe('refused');

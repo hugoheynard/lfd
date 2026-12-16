@@ -2,6 +2,7 @@ import type { FolieShopTransferScanPhase, FolieShopTransferView } from '@lfd/bac
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { namedList } from '../../receiving/data/named-list';
+import { namedSku } from '../../data/article-name';
 import type { QueuedReading } from '../../scan/data/scan-reading';
 import type { ScanVerdict } from '../../scan/data/scan-verdict';
 import { doneBySku, progressRows, unexpectedIn } from './transfer-rows';
@@ -24,14 +25,15 @@ export function verdictAtOnce(
   if (transfer.setAside.some((scan) => scan.phase === phase && scan.code === code)) {
     return { tone: 'refused', message: asideMessage([code]) };
   }
-  if (unexpectedIn(transfer, phase).some(({ sku }) => sku === code)) {
-    return { tone: 'refused', message: strayMessage(phase, [code]) };
+  const stray = unexpectedIn(transfer, phase).find(({ sku }) => sku === code);
+  if (stray !== undefined) {
+    return { tone: 'refused', message: strayMessage(phase, [namedSku(code, stray.article)]) };
   }
   const row = progressRows(transfer, phase, waiting).find(({ sku }) => sku === code);
   if (row === undefined) {
     return { tone: 'accepted', message: `Lu : ${code}.` };
   }
-  return progressVerdict(code, row.done + row.waiting, row.quantity);
+  return progressVerdict(namedSku(code, row.article), row.done + row.waiting, row.quantity);
 }
 
 /**
@@ -59,14 +61,17 @@ export function verdictOnReturn(
       .map(([sku]) => sku),
   );
   const strays = unexpectedIn(after, phase)
-    .map(({ sku }) => sku)
-    .filter((sku) => grown.has(sku) && !warned.has(sku));
+    .filter(({ sku }) => grown.has(sku) && !warned.has(sku))
+    .map(({ sku, article }) => namedSku(sku, article));
   const rows = progressRows(after, phase, []).filter(({ sku }) => grown.has(sku));
   const over = rows.filter(({ sku, gap }) => gap > 0 && !warned.has(sku));
   const alerts = [
     ...(aside.length > 0 ? [asideMessage([...new Set(aside)])] : []),
     ...(strays.length > 0 ? [strayMessage(phase, strays)] : []),
-    ...over.map(({ sku, done, quantity }) => progressVerdict(sku, done, quantity).message),
+    ...over.map(
+      ({ sku, article, done, quantity }) =>
+        progressVerdict(namedSku(sku, article), done, quantity).message,
+    ),
   ];
   if (alerts.length > 0) {
     return { tone: 'refused', message: alerts.join(' ') };
@@ -77,21 +82,25 @@ export function verdictOnReturn(
   return {
     tone: 'accepted',
     quiet: true,
-    message: rows.map(({ sku, done, quantity }) => progressText(sku, done, quantity)).join(' '),
+    message: rows
+      .map(({ sku, article, done, quantity }) =>
+        progressText(namedSku(sku, article), done, quantity),
+      )
+      .join(' '),
   };
 }
 
-function progressVerdict(sku: string, done: number, quantity: number): ScanVerdict {
+function progressVerdict(name: string, done: number, quantity: number): ScanVerdict {
   return done > quantity
     ? {
         tone: 'refused',
-        message: `${progressText(sku, done, quantity)} C’est trop : vérifiez, puis corrigez à la main.`,
+        message: `${progressText(name, done, quantity)} C’est trop : vérifiez, puis corrigez à la main.`,
       }
-    : { tone: 'accepted', message: progressText(sku, done, quantity) };
+    : { tone: 'accepted', message: progressText(name, done, quantity) };
 }
 
-function progressText(sku: string, done: number, quantity: number): string {
-  return `${sku} : ${String(done)} sur ${piecesLabel(quantity)}.`;
+function progressText(name: string, done: number, quantity: number): string {
+  return `${name} : ${String(done)} sur ${piecesLabel(quantity)}.`;
 }
 
 function asideMessage(codes: readonly string[]): string {
@@ -100,8 +109,8 @@ function asideMessage(codes: readonly string[]): string {
     : `Code non reconnu : ${namedList(codes)}. Mettez la pièce à part : elle n’est pas comptée.`;
 }
 
-function strayMessage(phase: FolieShopTransferScanPhase, skus: readonly string[]): string {
+function strayMessage(phase: FolieShopTransferScanPhase, names: readonly string[]): string {
   return phase === 'picking'
-    ? `Pas demandé par ce transfert : ${namedList(skus)}. Remettez la pièce à sa place, puis corrigez à la main.`
-    : `Pas expédié par ce transfert : ${namedList(skus)}. Mettez la pièce de côté, puis corrigez à la main.`;
+    ? `Pas demandé par ce transfert : ${namedList(names)}. Remettez la pièce à sa place, puis corrigez à la main.`
+    : `Pas expédié par ce transfert : ${namedList(names)}. Mettez la pièce de côté, puis corrigez à la main.`;
 }

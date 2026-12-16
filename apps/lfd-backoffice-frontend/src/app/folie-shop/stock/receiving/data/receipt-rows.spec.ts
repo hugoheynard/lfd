@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { queued, READY, RECEIPT } from '../__tests__/receipt-fixture';
+import { ARTICLE, queued, READY, RECEIPT } from '../__tests__/receipt-fixture';
 import {
   gapLabel,
   gapRows,
@@ -18,6 +18,7 @@ describe('receiptRows', () => {
     ]);
     expect(row).toEqual({
       sku: 'FS-A-M',
+      article: ARTICLE,
       expected: 15,
       good: 11,
       damaged: 1,

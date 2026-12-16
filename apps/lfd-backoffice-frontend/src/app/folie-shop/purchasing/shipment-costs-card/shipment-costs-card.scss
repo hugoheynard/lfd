@@ -4,17 +4,6 @@
   gap: var(--fold-space-md);
 }
 
-.form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--fold-space-sm);
-}
-
-.field {
-  flex: 1 1 14rem;
-}
-
-.total {
+.note {
   margin: 0;
 }

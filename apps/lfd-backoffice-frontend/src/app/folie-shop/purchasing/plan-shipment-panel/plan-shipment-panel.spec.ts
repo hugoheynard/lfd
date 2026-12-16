@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LOCATIONS } from '../../stock/__tests__/stock-fixture';
 import { settled } from '../../stock/__tests__/settled';
-import { StockLocationsService } from '../../stock/data/stock-locations.service';
-import { grant, WRITE } from '../__tests__/purchasing-fixture';
+import { WAREHOUSES } from '../__tests__/purchasing-fixture';
+import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { ShipmentsService } from '../data/shipments.service';
 import { PlanShipmentPanel } from './plan-shipment-panel';
 
@@ -15,9 +14,8 @@ describe('PlanShipmentPanel', () => {
     const close = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        grant([...WRITE, 'folie_shop_stock:read']),
         { provide: ShipmentsService, useValue: { plan } },
-        { provide: StockLocationsService, useValue: { list: async () => LOCATIONS } },
+        { provide: PurchasingReferencesService, useValue: { warehouses: async () => WAREHOUSES } },
         { provide: FoldPanelRef, useValue: { close } },
       ],
     });

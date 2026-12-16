@@ -1,10 +1,12 @@
 import type {
+  FolieShopArticleLabelView,
   FolieShopPickingListView,
   FolieShopTransferScanPhase,
   FolieShopTransferView,
 } from '@lfd/backoffice-contracts';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { namedSku } from '../../data/article-name';
 import { namedList } from '../../receiving/data/named-list';
 import type { QueuedReading } from '../../scan/data/scan-reading';
 
@@ -23,6 +25,7 @@ export interface ProgressRow {
   /** Le fait moins la quantité. */
   readonly gap: number;
   readonly waiting: number;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** Une lecture en attente ne va à son article que si elle porte son SKU. */
@@ -31,10 +34,11 @@ export function progressRows(
   phase: FolieShopTransferScanPhase,
   waiting: readonly QueuedReading[],
 ): readonly ProgressRow[] {
-  return transfer.lines.map(({ sku, quantity, picked, counted }) => {
+  return transfer.lines.map(({ sku, article, quantity, picked, counted }) => {
     const done = phase === 'picking' ? picked : counted;
     return {
       sku,
+      article,
       quantity,
       done,
       gap: done - quantity,
@@ -61,30 +65,43 @@ export interface StopRow {
   readonly picked: number;
   readonly toPick: number;
   readonly waiting: number;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 export function stopRows(
   list: FolieShopPickingListView,
   waiting: readonly QueuedReading[],
 ): readonly StopRow[] {
-  return list.stops.map(({ binId, binCode, sku, picked, toPick }) => ({
+  return list.stops.map(({ binId, binCode, sku, article, picked, toPick }) => ({
     key: `${binId}/${sku}`,
     binId,
     binLabel: binCode ?? 'Adresse vidée depuis',
     sku,
+    article,
     picked,
     toPick,
     waiting: waiting.filter((reading) => reading.code === sku && binOf(reading) === binId).length,
   }));
 }
 
+/** Des pièces d'un article que le transfert ne demande pas. */
+export interface StrayItem {
+  readonly sku: string;
+  readonly pieces: number;
+  readonly article: FolieShopArticleLabelView | null;
+}
+
 /** Pris ou compté alors que le transfert ne le demande pas. */
 export function unexpectedIn(
   transfer: FolieShopTransferView,
   phase: FolieShopTransferScanPhase,
-): readonly { readonly sku: string; readonly pieces: number }[] {
+): readonly StrayItem[] {
   return transfer.unexpected
-    .map(({ sku, picked, counted }) => ({ sku, pieces: phase === 'picking' ? picked : counted }))
+    .map(({ sku, article, picked, counted }) => ({
+      sku,
+      article,
+      pieces: phase === 'picking' ? picked : counted,
+    }))
     .filter(({ pieces }) => pieces > 0);
 }
 
@@ -123,13 +140,13 @@ export function shippingBlockers(
   queue: string | null,
 ): readonly string[] {
   const blockers = commonBlockers(transfer, 'picking', queue);
-  const missing = skusWhere(transfer, 'picking', (gap) => gap < 0);
+  const missing = namesWhere(transfer, 'picking', (gap) => gap < 0);
   if (missing.length > 0) {
     blockers.push(
       `Pas encore tout pris : ${namedList(missing)}. Si une pièce ne se trouve pas, remettez le transfert en brouillon et baissez sa ligne.`,
     );
   }
-  const over = skusWhere(transfer, 'picking', (gap) => gap > 0);
+  const over = namesWhere(transfer, 'picking', (gap) => gap > 0);
   if (over.length > 0) {
     blockers.push(`Trop pris : ${namedList(over)}. Remettez le surplus à sa place et corrigez.`);
   }
@@ -145,7 +162,7 @@ export function receivingBlockers(
   queue: string | null,
 ): readonly string[] {
   const blockers = commonBlockers(transfer, 'arrival', queue);
-  const over = skusWhere(transfer, 'arrival', (gap) => gap > 0);
+  const over = namesWhere(transfer, 'arrival', (gap) => gap > 0);
   if (over.length > 0) {
     blockers.push(
       `Compté plus que l’expédié : ${namedList(over)}. Recomptez. Si les pièces sont bien là, écrivez la quantité expédiée, puis faites un inventaire à l’origine.`,
@@ -189,7 +206,7 @@ function commonBlockers(
       `${aside.length > 1 ? 'Codes non reconnus' : 'Code non reconnu'} : ${namedList(aside)}. Comptez la pièce à la main, puis écartez la lecture.`,
     );
   }
-  const strays = unexpectedIn(transfer, phase).map(({ sku }) => sku);
+  const strays = unexpectedIn(transfer, phase).map(({ sku, article }) => namedSku(sku, article));
   if (strays.length > 0) {
     blockers.push(
       phase === 'picking'
@@ -200,14 +217,14 @@ function commonBlockers(
   return blockers;
 }
 
-function skusWhere(
+function namesWhere(
   transfer: FolieShopTransferView,
   phase: FolieShopTransferScanPhase,
   wanted: (gap: number) => boolean,
 ): readonly string[] {
   return progressRows(transfer, phase, [])
     .filter(({ gap }) => wanted(gap))
-    .map(({ sku }) => sku);
+    .map(({ sku, article }) => namedSku(sku, article));
 }
 
 function sum(values: readonly number[]): number {

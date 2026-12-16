@@ -247,9 +247,10 @@ export const folieShopRoutes: Routes = [
     loadComponent: () =>
       import('./stock/approvals/approval-page/approval-page').then((m) => m.ApprovalPage),
   },
-  // LES ACHATS (`documentation/folie-shop/plan-stock.md`, § 4, S11). Les prix et
-  // les frais n'ont pas de route : leurs cartes ne se montent, et n'appellent,
-  // que sous `folie_shop_stock_value`.
+  // LES ACHATS (`documentation/folie-shop/plan-stock.md`, § 4, S11). Les prix, les
+  // frais et la valeur d'un retour n'ont pas de route : leurs cartes ne se
+  // montent, et n'appellent, que sous `folie_shop_stock_value`. Une facture, elle,
+  // ne montre que des montants : ses routes sont sous ce droit.
   { path: 'achats', pathMatch: 'full', redirectTo: 'achats/commandes' },
   {
     path: 'achats/commandes',
@@ -290,6 +291,42 @@ export const folieShopRoutes: Routes = [
     loadComponent: () =>
       import('./purchasing/packing-list-import-page/packing-list-import-page').then(
         (m) => m.PackingListImportPage,
+      ),
+  },
+  {
+    path: 'achats/factures',
+    canActivate: [STOCK_VALUE_READ],
+    title: 'Factures fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/invoices/supplier-invoices-page/supplier-invoices-page').then(
+        (m) => m.SupplierInvoicesPage,
+      ),
+  },
+  {
+    path: 'achats/factures/:id',
+    canActivate: [STOCK_VALUE_READ],
+    title: 'Facture fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/invoices/supplier-invoice-page/supplier-invoice-page').then(
+        (m) => m.SupplierInvoicePage,
+      ),
+  },
+  {
+    path: 'achats/retours',
+    canActivate: [PURCHASING_READ],
+    title: 'Retours au fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/returns/supplier-returns-page/supplier-returns-page').then(
+        (m) => m.SupplierReturnsPage,
+      ),
+  },
+  {
+    path: 'achats/retours/:id',
+    canActivate: [PURCHASING_READ],
+    title: 'Retour au fournisseur — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/returns/supplier-return-page/supplier-return-page').then(
+        (m) => m.SupplierReturnPage,
       ),
   },
   {

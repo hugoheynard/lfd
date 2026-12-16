@@ -32,6 +32,7 @@ import { PermissionsStore } from '../../../../auth/permissions.store';
 import { NotifyService } from '../../../../notify.service';
 import { GestureIntents, sentOnce } from '../../../../shared/gesture-intents';
 import { PageGestures } from '../../../purchasing/data/gestures';
+import { articleName } from '../../data/article-name';
 import { StockLevelsService } from '../../data/stock-levels.service';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { StockMovesService } from '../../data/stock-moves.service';
@@ -43,7 +44,8 @@ import { type AskedLine, type TwoSides, twoSides, webStocks } from '../data/allo
 type LoadState = 'loading' | 'error' | 'ready';
 
 const COLUMNS: readonly FoldTableColumn<TwoSides>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'warehouse', label: 'Disponible à l’entrepôt', numeric: true, value: (r) => r.warehouse },
   { key: 'web', label: 'Disponible au web', numeric: true, value: (row) => row.web },
 ];

@@ -45,8 +45,13 @@ export interface FolieShopLandedCostView {
   readonly invoiceReference: string | null;
   readonly allocation: FolieShopLandedCostAllocation;
   readonly addedAt: string;
-  /** Connu après la réception : il a revalorisé le stock, et ne se retire plus. */
+  /** Connu après la réception : il a revalorisé le stock ; il s'annule, il ne se retire pas. */
   readonly late: boolean;
+}
+
+/** Un frais tardif annulé : il reste écrit, et ne compte plus. */
+export interface FolieShopReversedLandedCostView extends FolieShopLandedCostView {
+  readonly reversal: { readonly at: string; readonly reason: string };
 }
 
 /** `GET …/purchasing/shipment-costs/:shipmentId` : les frais qui comptent, sans les retirés. */
@@ -54,13 +59,20 @@ export interface FolieShopLandedCostsView {
   readonly shipmentId: string;
   readonly reference: string;
   readonly costs: readonly FolieShopLandedCostView[];
+  /** Les frais tardifs annulés, hors de la somme. */
+  readonly reversed: readonly FolieShopReversedLandedCostView[];
   readonly totalCents: number;
 }
 
-/** `POST …/purchasing/shipment-costs/:shipmentId`. */
+/** `POST …/purchasing/shipment-costs/:shipmentId`, et `…/late` une fois le conteneur réceptionné. */
 export interface AddFolieShopLandedCostPayload {
   readonly kind: FolieShopLandedCostKind;
   readonly amountCents: number;
   readonly invoiceReference: string | null;
   readonly allocation: FolieShopLandedCostAllocation;
+}
+
+/** `POST …/purchasing/shipment-costs/:shipmentId/:costId/reverse` : un frais tardif seulement. */
+export interface ReverseFolieShopLandedCostPayload {
+  readonly reason: string;
 }

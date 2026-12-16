@@ -20,9 +20,9 @@ import { GestureIntents, sentOnce } from '../../../shared/gesture-intents';
 import { PanelGesture } from '../data/gestures';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
 import {
-  PurchasingWarehousesService,
+  PurchasingReferencesService,
   type WarehousesRead,
-} from '../data/purchasing-warehouses.service';
+} from '../data/purchasing-references.service';
 import { SuppliersService } from '../data/suppliers.service';
 import { WarehouseField } from '../warehouse-field/warehouse-field';
 
@@ -57,7 +57,7 @@ export class DraftOrderPanel {
 
   private readonly orders = inject(PurchaseOrdersService);
   private readonly suppliersApi = inject(SuppliersService);
-  private readonly warehousesApi = inject(PurchasingWarehousesService);
+  private readonly references = inject(PurchasingReferencesService);
   private readonly ref = inject<FoldPanelRef<string>>(FoldPanelRef);
   private readonly intents = new GestureIntents();
   protected readonly gesture = new PanelGesture();
@@ -109,7 +109,7 @@ export class DraftOrderPanel {
 
   async loadWarehouses(): Promise<void> {
     this.warehouses.set(null);
-    this.warehouses.set(await this.warehousesApi.read());
+    this.warehouses.set(await this.references.warehouses());
   }
 
   protected cancel(): void {

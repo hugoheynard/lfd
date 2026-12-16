@@ -1,9 +1,14 @@
 import { computed, inject, signal } from '@angular/core';
+import type { FolieShopArticleLabelView } from '@lfd/backoffice-contracts';
 
 import { StockArticlesService } from './stock-articles.service';
 
 export type FoundCode =
-  | { readonly kind: 'found'; readonly sku: string }
+  | {
+      readonly kind: 'found';
+      readonly sku: string;
+      readonly article: FolieShopArticleLabelView | null;
+    }
   /** Pas d'article, ou pas de réponse : la phrase dit quoi faire. */
   | { readonly kind: 'missed'; readonly message: string };
 
@@ -21,13 +26,14 @@ export class CodeSearch {
   async find(code: string): Promise<FoundCode> {
     this.running.update((count) => count + 1);
     try {
-      const sku = (await this.api.byCode([code]))[0]?.sku ?? null;
+      const answer = (await this.api.byCode([code]))[0];
+      const sku = answer?.sku ?? null;
       return sku === null
         ? {
             kind: 'missed',
             message: `Aucun article ne porte le code ${code}. La pièce n’est pas dans la liste : scannez son étiquette de référence, ou choisissez l’article.`,
           }
-        : { kind: 'found', sku };
+        : { kind: 'found', sku, article: answer?.article ?? null };
     } catch {
       return {
         kind: 'missed',

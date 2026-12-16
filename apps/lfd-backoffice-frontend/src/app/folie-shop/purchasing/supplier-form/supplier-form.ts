@@ -14,18 +14,22 @@ import {
   FoldTextareaComponent,
 } from 'fold-ng';
 
-import { codeLabel, countryName, currencyName } from '../data/iso-names';
+import { CurrencyField } from '../currency-field/currency-field';
+import { CurrencyList } from '../data/currency-list';
+import { codeLabel, countryName } from '../data/iso-names';
 
 /**
  * **Ce qu'on dit d'un fournisseur** (`documentation/folie-shop/plan-stock.md`,
- * § 4.1), à sa déclaration comme à sa correction. Le pays et la devise se
- * saisissent par leur code, dont le nom se relit sous le champ : l'API ne sert
- * aucune des deux listes aux achats, et c'est elle qui refuse un code inconnu.
+ * § 4.1), à sa déclaration comme à sa correction. Le pays se
+ * saisit par son code, dont le nom se relit sous le champ : l'API ne sert pas
+ * cette liste, et c'est elle qui refuse un code inconnu. **1 appel** : les
+ * devises.
  */
 @Component({
   selector: 'app-supplier-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CurrencyField,
     FoldButtonComponent,
     FoldInputComponent,
     FoldNumberInputComponent,
@@ -44,36 +48,36 @@ export class SupplierForm {
   /** La saisie — publique pour que la spec joue le geste sans le DOM de fold. */
   readonly name = linkedSignal(() => this.initial()?.name ?? '');
   readonly country = linkedSignal(() => this.initial()?.countryCode ?? '');
-  readonly currency = linkedSignal(() => this.initial()?.currencyCode ?? '');
+  readonly currency = linkedSignal<string | null>(() => this.initial()?.currencyCode ?? null);
   readonly contact = linkedSignal(() => this.initial()?.contact ?? '');
   readonly manufacturingDays = linkedSignal(() => this.initial()?.manufacturingLeadDays ?? null);
   readonly transitDays = linkedSignal(() => this.initial()?.transitLeadDays ?? null);
 
-  protected readonly countryHint = computed(() =>
-    hintOf(codeOf(this.country()), countryName, 'Son code à deux lettres : CN, PT, TR, FR…'),
-  );
-  protected readonly currencyHint = computed(() =>
-    hintOf(codeOf(this.currency()), currencyName, 'Son code à trois lettres : USD, CNY, EUR…'),
-  );
+  protected readonly currencies = new CurrencyList();
+  protected readonly countryHint = computed(() => {
+    const code = codeOf(this.country());
+    const name = countryName(code);
+    return name === null ? 'Son code à deux lettres : CN, PT, TR, FR…' : codeLabel(code, name);
+  });
 
   /** La saisie complète, ou `null` tant qu'il manque quelque chose. */
   private readonly details = computed<FolieShopSupplierDetails | null>(() => {
     const manufacturingLeadDays = this.manufacturingDays();
     const transitLeadDays = this.transitDays();
     const contact = this.contact().trim();
+    const currencyCode = this.currency();
     const details = {
       name: this.name().trim(),
       countryCode: codeOf(this.country()),
-      currencyCode: codeOf(this.currency()),
       contact: contact === '' ? null : contact,
     };
     return details.name === '' ||
       details.countryCode === '' ||
-      details.currencyCode === '' ||
+      currencyCode === null ||
       manufacturingLeadDays === null ||
       transitLeadDays === null
       ? null
-      : { ...details, manufacturingLeadDays, transitLeadDays };
+      : { ...details, currencyCode, manufacturingLeadDays, transitLeadDays };
   });
   readonly canSubmit = computed(() => {
     const details = this.details();
@@ -90,11 +94,6 @@ export class SupplierForm {
 
 function codeOf(raw: string): string {
   return raw.trim().toUpperCase();
-}
-
-function hintOf(code: string, nameOf: (code: string) => string | null, fallback: string): string {
-  const name = nameOf(code);
-  return name === null ? fallback : codeLabel(code, name);
 }
 
 function sameDetails(a: FolieShopSupplierDetails, b: FolieShopSupplierDetails | null): boolean {

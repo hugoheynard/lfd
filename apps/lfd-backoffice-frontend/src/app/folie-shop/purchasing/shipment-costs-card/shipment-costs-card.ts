@@ -9,10 +9,10 @@ import {
   untracked,
 } from '@angular/core';
 import type {
-  FolieShopLandedCostAllocation,
-  FolieShopLandedCostKind,
+  AddFolieShopLandedCostPayload,
   FolieShopLandedCostsView,
   FolieShopLandedCostView,
+  FolieShopReversedLandedCostView,
   FolieShopShipmentView,
 } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
@@ -25,48 +25,27 @@ import {
   FoldEmptyStateComponent,
   FoldIconComponent,
   FoldInlineConfirmComponent,
-  FoldInputComponent,
-  FoldListboxComponent,
   FoldLoadingStateComponent,
-  type FoldSelectOption,
+  FoldPanelHostService,
   type FoldTableColumn,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { GestureIntents, sentOnce } from '../../../shared/gesture-intents';
 import { PageGestures } from '../data/gestures';
-import { minorUnitsOf } from '../data/minor-units';
+import { COST_ALLOCATION_LABELS, COST_KIND_LABELS } from '../data/landed-cost-words';
 import { PurchasingValueService } from '../data/purchasing-value.service';
 import { isNotReceived } from '../data/shipment-words';
-
-const KIND_LABELS: Readonly<Record<FolieShopLandedCostKind, string>> = {
-  freight: 'Transport',
-  customs_duty: 'Droits de douane',
-  forwarding: 'Transitaire',
-  insurance: 'Assurance',
-  other: 'Autre',
-};
-
-const ALLOCATION_LABELS: Readonly<Record<FolieShopLandedCostAllocation, string>> = {
-  value: 'Selon la valeur',
-  pieces: 'Selon le nombre de pièces',
-};
-
-const ALLOCATION_HINTS: Readonly<Record<FolieShopLandedCostAllocation, string>> = {
-  value: 'Un article cher en porte plus : la douane, l’assurance.',
-  pieces: 'Chaque pièce en porte autant : un forfait de manutention.',
-};
-
-/** L'euro a deux décimales : le montant part en centimes. */
-const EURO_EXPONENT = 2;
+import { LandedCostForm } from '../landed-cost-form/landed-cost-form';
+import { ReasonPanel, type ReasonPanelData } from '../reason-panel/reason-panel';
 
 const COLUMNS: readonly FoldTableColumn<FolieShopLandedCostView>[] = [
   {
     key: 'kind',
     label: 'Nature',
-    value: (row) => KIND_LABELS[row.kind] + (row.late ? ', connu après la réception' : ''),
+    value: (row) => COST_KIND_LABELS[row.kind] + (row.late ? ', connu après la réception' : ''),
   },
-  { key: 'allocation', label: 'Réparti', value: (row) => ALLOCATION_LABELS[row.allocation] },
+  { key: 'allocation', label: 'Réparti', value: (row) => COST_ALLOCATION_LABELS[row.allocation] },
   { key: 'invoice', label: 'Facture', value: (row) => row.invoiceReference ?? '—' },
   {
     key: 'amount',
@@ -76,10 +55,26 @@ const COLUMNS: readonly FoldTableColumn<FolieShopLandedCostView>[] = [
   },
 ];
 
+const ON_DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' });
+
+const REVERSED_COLUMNS: readonly FoldTableColumn<FolieShopReversedLandedCostView>[] = [
+  { key: 'kind', label: 'Nature', value: (row) => COST_KIND_LABELS[row.kind] },
+  { key: 'invoice', label: 'Facture', value: (row) => row.invoiceReference ?? '—' },
+  {
+    key: 'amount',
+    label: 'Montant',
+    numeric: true,
+    value: (row) => formatCents(row.amountCents),
+  },
+  { key: 'on', label: 'Annulé le', value: (row) => ON_DAY.format(new Date(row.reversal.at)) },
+  { key: 'reason', label: 'Motif', value: (row) => row.reversal.reason },
+];
+
 /**
  * **Les frais d'approche d'un conteneur** (`plan-stock.md`, § 4.5), en
- * centimes d'euro. La page ne monte cette carte que sous
- * `folie_shop_stock_value:read`. **1 appel** à l'ouverture.
+ * centimes d'euro. Avant la réception, un frais s'ajoute et se retire ; après,
+ * il revalorise le stock aussitôt, et s'annule avec un motif. La page ne monte
+ * cette carte que sous `folie_shop_stock_value:read`. **1 appel** à l'ouverture.
  */
 @Component({
   selector: 'app-shipment-costs-card',
@@ -93,55 +88,39 @@ const COLUMNS: readonly FoldTableColumn<FolieShopLandedCostView>[] = [
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldInlineConfirmComponent,
-    FoldInputComponent,
-    FoldListboxComponent,
     FoldLoadingStateComponent,
+    LandedCostForm,
   ],
   templateUrl: './shipment-costs-card.html',
   styleUrl: './shipment-costs-card.scss',
 })
 export class ShipmentCostsCard {
   private readonly api = inject(PurchasingValueService);
+  private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
   protected readonly gestures = new PageGestures();
 
   readonly shipment = input.required<FolieShopShipmentView>();
 
-  protected readonly kinds = optionsOf(KIND_LABELS);
-  protected readonly allocations = optionsOf(ALLOCATION_LABELS);
+  protected readonly reversedColumns = REVERSED_COLUMNS;
   protected readonly rowKey = (row: FolieShopLandedCostView): string => row.id;
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   private readonly view = signal<FolieShopLandedCostsView | null>(null);
 
-  /** La saisie — publique pour que la spec joue le geste sans le DOM de fold. */
-  readonly kind = signal<FolieShopLandedCostKind>('freight');
-  readonly allocation = signal<FolieShopLandedCostAllocation>('value');
-  readonly amount = signal('');
-  readonly invoiceReference = signal('');
-
   protected readonly costs = computed(() => this.view()?.costs ?? []);
+  protected readonly reversed = computed(() => this.view()?.reversed ?? []);
   protected readonly total = computed(() => formatCents(this.view()?.totalCents ?? 0));
+  private readonly canWrite = computed(() => this.permissions.can('folie_shop_stock_value:write'));
+  protected readonly late = computed(() => this.shipment().status === 'received');
   protected readonly editable = computed(
-    () =>
-      this.permissions.can('folie_shop_stock_value:write') && isNotReceived(this.shipment().status),
+    () => this.canWrite() && (this.late() || isNotReceived(this.shipment().status)),
   );
   protected readonly columns = computed(() =>
-    this.editable() ? [...COLUMNS, { key: 'actions', label: 'Actions' }] : COLUMNS,
+    this.editable() && this.costs().some((cost) => this.canUndo(cost))
+      ? [...COLUMNS, { key: 'actions', label: 'Actions' }]
+      : COLUMNS,
   );
-  protected readonly allocationHint = computed(() => ALLOCATION_HINTS[this.allocation()]);
-  private readonly amountCents = computed(() => minorUnitsOf(this.amount(), EURO_EXPONENT));
-  protected readonly amountErrors = computed(() =>
-    this.amount().trim() === '' || this.amountCents() !== null
-      ? []
-      : [
-          {
-            kind: 'amount',
-            message: 'Un montant en euros, avec deux chiffres au plus après la virgule.',
-          },
-        ],
-  );
-  readonly canAdd = computed(() => (this.amountCents() ?? 0) > 0 && !this.gestures.busy());
   private readonly shipmentId = computed(() => this.shipment().id);
 
   constructor() {
@@ -161,28 +140,27 @@ export class ShipmentCostsCard {
   }
 
   protected kindOf(cost: FolieShopLandedCostView): string {
-    return KIND_LABELS[cost.kind];
+    return COST_KIND_LABELS[cost.kind];
   }
 
-  async add(): Promise<void> {
-    const amountCents = this.amountCents();
-    if (amountCents === null || !this.canAdd()) {
-      return;
-    }
-    const payload = {
-      kind: this.kind(),
-      amountCents,
-      invoiceReference: this.invoiceReference().trim() || null,
-      allocation: this.allocation(),
-    };
-    const done = await this.gestures.run('Frais ajouté.', 'Le frais n’a pas pu être ajouté.', () =>
-      sentOnce(this.intents, this.shipmentId(), (key) =>
-        this.api.addCost(this.shipmentId(), payload, key),
-      ),
+  /** Réparti par la réception, un frais saisi avant elle ne bouge plus. */
+  protected canUndo(cost: FolieShopLandedCostView): boolean {
+    return !this.late() || cost.late;
+  }
+
+  async add(payload: AddFolieShopLandedCostPayload, form: { clear(): void }): Promise<void> {
+    const id = this.shipmentId();
+    const late = this.late();
+    const done = await this.gestures.run(
+      late ? 'Frais ajouté : la valeur du stock est corrigée.' : 'Frais ajouté.',
+      'Le frais n’a pas pu être ajouté.',
+      () =>
+        sentOnce(this.intents, `${id}/${late ? 'late' : 'before'}`, (key) =>
+          late ? this.api.addLateCost(id, payload, key) : this.api.addCost(id, payload, key),
+        ),
     );
     if (done) {
-      this.amount.set('');
-      this.invoiceReference.set('');
+      form.clear();
       await this.reload();
     }
   }
@@ -196,6 +174,24 @@ export class ShipmentCostsCard {
     }
   }
 
+  async reverse(cost: FolieShopLandedCostView): Promise<void> {
+    const done = await this.panels.open<ReasonPanelData, true>(ReasonPanel, {
+      data: {
+        title: 'Annuler le frais',
+        subtitle: `${this.kindOf(cost)}, ${formatCents(cost.amountCents)}`,
+        explanation:
+          'La valeur du stock est corrigée dans l’autre sens. Le frais reste écrit à part, avec votre motif, et ne compte plus. C’est définitif : s’il le fallait, ressaisissez-le.',
+        label: 'Pourquoi il s’annule',
+        action: 'Annuler le frais',
+        fallback: 'Le frais n’a pas pu être annulé.',
+        send: (reason) => this.api.reverseLateCost(this.shipmentId(), cost.id, reason),
+      },
+    }).closed;
+    if (done === true) {
+      await this.reload();
+    }
+  }
+
   private async load(id: string): Promise<void> {
     try {
       this.view.set(await this.api.costsOf(id));
@@ -204,10 +200,4 @@ export class ShipmentCostsCard {
       this.state.set('error');
     }
   }
-}
-
-function optionsOf<K extends string>(
-  labels: Readonly<Record<K, string>>,
-): readonly FoldSelectOption<K>[] {
-  return (Object.keys(labels) as K[]).map((value) => ({ value, label: labels[value] }));
 }

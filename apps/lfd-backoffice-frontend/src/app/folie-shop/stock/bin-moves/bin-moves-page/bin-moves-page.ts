@@ -29,6 +29,7 @@ import {
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { GestureIntents, sentOnce } from '../../../../shared/gesture-intents';
 import { PageGestures } from '../../../purchasing/data/gestures';
+import { CodeSearch } from '../../data/code-search';
 import { StockLevelsService } from '../../data/stock-levels.service';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { StockMovesService } from '../../data/stock-moves.service';
@@ -82,6 +83,7 @@ export class BinMovesPage {
   private readonly moves = inject(StockMovesService);
   private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
+  protected readonly search = new CodeSearch();
   protected readonly gestures = new PageGestures();
 
   protected readonly kinds = KINDS;
@@ -175,12 +177,23 @@ export class BinMovesPage {
     this.sku.set(null);
   }
 
-  scan(code: string): void {
+  async scan(code: string): Promise<void> {
     if (this.gestures.busy()) {
       this.draft.refuse(`Le rangement s’enregistre. Scannez à nouveau ${code} dans un instant.`);
       return;
     }
-    this.draft.scan(code);
+    if (this.draft.scan(code)) {
+      return;
+    }
+    const [trip, locationId] = [this.draft.trip(), this.location()?.id];
+    const found = await this.search.find(code);
+    if (locationId !== this.location()?.id) {
+      this.draft.refuse(`${code} a été lu à un autre emplacement : il n’est pas dans la liste.`);
+    } else if (found.kind === 'missed') {
+      this.draft.refuse(found.message);
+    } else {
+      this.draft.put(found.sku, 1, trip);
+    }
   }
 
   add(): void {
@@ -194,7 +207,7 @@ export class BinMovesPage {
   async confirm(): Promise<void> {
     const location = this.location();
     const lines = this.draft.lines();
-    if (location === null || lines.length === 0) {
+    if (location === null || lines.length === 0 || this.search.busy()) {
       return;
     }
     const payload = {

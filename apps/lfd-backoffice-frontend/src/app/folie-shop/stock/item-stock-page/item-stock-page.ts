@@ -31,6 +31,7 @@ import {
 } from 'fold-ng';
 
 import { parisToday } from '../../../shared/paris-today';
+import { articleName } from '../data/article-name';
 import { expectedDayLabel, isLate, sourceLabel } from '../data/incoming-stock';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
@@ -92,6 +93,8 @@ export class ItemStockPage {
   /** `null` : les emplacements n'ont pas pu être lus. */
   private readonly locations = signal<readonly FolieShopStockLocationView[] | null>([]);
   private readonly today = signal(parisToday());
+
+  protected readonly name = computed(() => articleName(this.item()?.article));
 
   protected readonly namesMissing = computed(
     () => this.locations() === null && (this.item()?.incoming.length ?? 0) > 0,

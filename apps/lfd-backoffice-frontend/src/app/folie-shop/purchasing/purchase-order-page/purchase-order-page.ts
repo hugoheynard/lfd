@@ -26,13 +26,12 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { PageGestures } from '../data/gestures';
-import { shippedByItem } from '../data/order-words';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
 import {
-  PurchasingWarehousesService,
+  PurchasingReferencesService,
   warehouseName,
   type WarehousesRead,
-} from '../data/purchasing-warehouses.service';
+} from '../data/purchasing-references.service';
 import { OrderDetailsCard } from '../order-details-card/order-details-card';
 import { OrderLinesCard } from '../order-lines-card/order-lines-card';
 import { OrderPricesCard } from '../order-prices-card/order-prices-card';
@@ -42,8 +41,7 @@ import { OrderPricesCard } from '../order-prices-card/order-prices-card';
  * § 4.3) : ses lignes, ses prix pour qui a le droit de la valeur, et les
  * gestes qui la font avancer — passer, solder, annuler.
  *
- * À l'ouverture : **1 appel** pour la commande, 1 pour le nom de l'entrepôt si
- * le droit du stock est là, 1 pour le reste à expédier d'une commande passée,
+ * À l'ouverture : **1 appel** pour la commande, 1 pour le nom de l'entrepôt,
  * et 1 pour les prix sous leur droit.
  */
 @Component({
@@ -70,7 +68,7 @@ import { OrderPricesCard } from '../order-prices-card/order-prices-card';
 })
 export class PurchaseOrderPage {
   private readonly api = inject(PurchaseOrdersService);
-  private readonly warehousesApi = inject(PurchasingWarehousesService);
+  private readonly references = inject(PurchasingReferencesService);
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
   protected readonly gestures = new PageGestures();
@@ -80,7 +78,6 @@ export class PurchaseOrderPage {
 
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   protected readonly order = signal<FolieShopPurchaseOrderView | null>(null);
-  protected readonly shipped = signal<ReadonlyMap<string, number> | null>(null);
   private readonly warehouses = signal<WarehousesRead>({ state: 'failed' });
 
   protected readonly title = computed(() => this.order()?.reference ?? 'Commande');
@@ -167,7 +164,7 @@ export class PurchaseOrderPage {
 
   private async load(id: string): Promise<void> {
     this.state.set('loading');
-    const warehouses = this.warehousesApi.read();
+    const warehouses = this.references.warehouses();
     try {
       await this.read(id);
       this.warehouses.set(await warehouses);
@@ -181,24 +178,8 @@ export class PurchaseOrderPage {
     this.reading += 1;
     const reading = this.reading;
     const order = await this.api.one(id);
-    const shipped = await this.shippedOf(order);
     if (reading === this.reading) {
       this.order.set(order);
-      this.shipped.set(shipped);
-    }
-  }
-
-  /** L'expédié n'est pas dans la commande : il se déduit du reste, pour une commande passée seulement. */
-  private async shippedOf(
-    order: FolieShopPurchaseOrderView,
-  ): Promise<ReadonlyMap<string, number> | null> {
-    if (order.status !== 'placed') {
-      return null;
-    }
-    try {
-      return shippedByItem(order, await this.api.toShip(order.supplierId));
-    } catch {
-      return null;
     }
   }
 }

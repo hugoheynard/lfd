@@ -367,10 +367,19 @@ export class App {
       : null;
   });
 
-  /** Les achats de la Folie Shop — leur droit à eux (`folie_shop_purchasing`). */
-  protected readonly canSeeFolieShopPurchasing = computed(() =>
-    this.permissions.can('folie_shop_purchasing:read'),
-  );
+  /**
+   * Les achats de la Folie Shop — leur droit à eux (`folie_shop_purchasing`).
+   * Qui ne répond que de la valeur (`folie_shop_stock_value`) entre par les
+   * factures, la seule de leurs vues qui lui est ouverte.
+   */
+  protected readonly folieShopPurchasingLink = computed(() => {
+    if (this.permissions.can('folie_shop_purchasing:read')) {
+      return '/folie-shop/achats';
+    }
+    return this.permissions.can('folie_shop_stock_value:read')
+      ? '/folie-shop/achats/factures'
+      : null;
+  });
 
   /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
@@ -750,9 +759,7 @@ export class App {
     if (this.canSeeFolieShop()) {
       return '/folie-shop';
     }
-    return (
-      this.folieShopStockLink() ?? (this.canSeeFolieShopPurchasing() ? '/folie-shop/achats' : null)
-    );
+    return this.folieShopStockLink() ?? this.folieShopPurchasingLink();
   }
 
   /**

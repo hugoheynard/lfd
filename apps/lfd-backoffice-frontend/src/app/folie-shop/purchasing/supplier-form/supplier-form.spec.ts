@@ -2,10 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import type { FolieShopSupplierDetails } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
-import { SUPPLIER } from '../__tests__/purchasing-fixture';
+import { CURRENCIES, SUPPLIER } from '../__tests__/purchasing-fixture';
+import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { SupplierForm } from './supplier-form';
 
 async function render(initial: FolieShopSupplierDetails | null) {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: PurchasingReferencesService, useValue: { currencies: async () => CURRENCIES } },
+    ],
+  });
   const fixture = TestBed.createComponent(SupplierForm);
   fixture.componentRef.setInput('initial', initial);
   const sent: FolieShopSupplierDetails[] = [];
@@ -19,7 +25,7 @@ describe('SupplierForm', () => {
     const { form, sent } = await render(null);
     form.name.set(' Atelier Porto ');
     form.country.set('pt');
-    form.currency.set('eur');
+    form.currency.set('EUR');
     form.manufacturingDays.set(20);
     form.submit();
     expect(sent).toEqual([]);
@@ -41,7 +47,8 @@ describe('SupplierForm', () => {
     const { fixture } = await render(SUPPLIER);
     const text = (fixture.nativeElement as HTMLElement).textContent;
     expect(text).toContain('Chine (CN)');
-    expect(text).toContain('(USD)');
+    const fields = (fixture.nativeElement as HTMLElement).querySelectorAll('input');
+    expect([...fields].some(({ value }) => value.includes('(USD)'))).toBe(true);
   });
 
   it('en correction, n’envoie que si quelque chose a changé', async () => {

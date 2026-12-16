@@ -23,6 +23,7 @@ import {
 } from 'fold-ng';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { availableLabel, isPieceCount } from '../../data/stock-pieces';
 import { type TakeRow, takeRows } from '../data/allocation-rows';
 
@@ -55,7 +56,8 @@ export class AllocationProposalCard {
 
   protected readonly rowKey = (row: TakeRow): string => row.key;
   protected readonly columns: readonly FoldTableColumn<TakeRow>[] = [
-    { key: 'sku', label: 'Article', value: (row) => row.sku },
+    { key: 'sku', label: 'Référence', value: (row) => row.sku },
+    { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
     { key: 'bin', label: 'Adresse', value: (row) => row.binCode },
     { key: 'held', label: 'Sur l’étagère', numeric: true, value: (row) => row.held },
     { key: 'take', label: 'À prendre' },

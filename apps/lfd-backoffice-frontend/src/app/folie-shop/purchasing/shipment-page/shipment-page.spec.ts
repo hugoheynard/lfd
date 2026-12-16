@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../notify.service';
 import { settled } from '../../stock/__tests__/settled';
-import { StockLocationsService } from '../../stock/data/stock-locations.service';
-import { grant, READ, SHIPMENT, WRITE } from '../__tests__/purchasing-fixture';
+import { grant, READ, SHIPMENT, WAREHOUSES, WRITE } from '../__tests__/purchasing-fixture';
+import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { PurchasingValueService } from '../data/purchasing-value.service';
 import { ShipmentsService } from '../data/shipments.service';
 import { ShipmentPage } from './shipment-page';
@@ -22,7 +22,7 @@ async function render(
     declareLost: vi.fn(async () => undefined),
   };
   const costsOf = vi.fn(() => new Promise(() => undefined));
-  const locations = vi.fn(async () => []);
+  const warehouses = vi.fn(async () => WAREHOUSES);
   const refused = vi.fn();
   TestBed.configureTestingModule({
     providers: [
@@ -31,7 +31,7 @@ async function render(
       { provide: NotifyService, useValue: { success: () => {}, error: () => {}, refused } },
       { provide: ShipmentsService, useValue: api },
       { provide: PurchasingValueService, useValue: { costsOf } },
-      { provide: StockLocationsService, useValue: { list: locations } },
+      { provide: PurchasingReferencesService, useValue: { warehouses } },
     ],
   });
   const fixture = TestBed.createComponent(ShipmentPage);
@@ -42,7 +42,7 @@ async function render(
     root: fixture.nativeElement as HTMLElement,
     api,
     costsOf,
-    locations,
+    warehouses,
     refused,
   };
 }
@@ -59,11 +59,12 @@ describe('ShipmentPage', () => {
     expect(arrived.querySelector('[data-cancel], [data-lost]')).toBeNull();
   });
 
-  it('sans le droit de la valeur ni celui du stock, n’appelle ni frais ni entrepôts', async () => {
-    const { root, costsOf, locations } = await render('planned', READ);
+  it('sans le droit de la valeur, n’appelle pas les frais, et nomme l’entrepôt', async () => {
+    const { root, costsOf, warehouses } = await render('planned', READ);
     expect(root.querySelector('app-shipment-costs-card')).toBeNull();
     expect(costsOf).not.toHaveBeenCalled();
-    expect(locations).not.toHaveBeenCalled();
+    expect(warehouses).toHaveBeenCalledTimes(1);
+    expect(root.textContent).toContain('Entrepôt de Lyon');
     expect(root.querySelector('[data-cancel]')).toBeNull();
     const allowed = await render('planned', [...READ, 'folie_shop_stock_value:read']);
     expect(allowed.costsOf).toHaveBeenCalledWith('shp_1');

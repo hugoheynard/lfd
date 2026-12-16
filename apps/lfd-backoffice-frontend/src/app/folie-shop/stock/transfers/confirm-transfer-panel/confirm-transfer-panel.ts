@@ -24,6 +24,7 @@ import {
 
 import { PanelGesture } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { expectedDayLabel } from '../../data/incoming-stock';
 import { sameCounts } from '../data/transfer-rows';
 import { routeLabel } from '../data/transfer-words';
@@ -83,7 +84,8 @@ export class ConfirmTransferPanel {
   });
   protected readonly rowKey = (line: FolieShopTransferLineView): string => line.sku;
   protected readonly columns: readonly FoldTableColumn<FolieShopTransferLineView>[] = [
-    { key: 'sku', label: 'Article', value: (line) => line.sku },
+    { key: 'sku', label: 'Référence', value: (line) => line.sku },
+    { key: 'name', label: 'Article', value: (line) => articleName(line.article) },
     { key: 'quantity', label: 'Demandé', numeric: true, value: (line) => line.quantity },
     { key: 'picked', label: 'Pris', numeric: true, value: (line) => line.picked },
   ];

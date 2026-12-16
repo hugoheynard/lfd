@@ -28,7 +28,7 @@ describe('les lignes d’un transfert', () => {
       {
         ...ALL_PICKED,
         expectedArrivalOn: null,
-        unexpected: [{ sku: 'FS-X-L', picked: 1, counted: 0 }],
+        unexpected: [{ sku: 'FS-X-L', picked: 1, counted: 0, article: null }],
       },
       '2 lectures attendent.',
     );

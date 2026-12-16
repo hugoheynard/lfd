@@ -14,6 +14,7 @@ import {
 } from 'fold-ng';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import { TransferDesk } from '../data/transfer-desk';
 import {
@@ -60,7 +61,8 @@ export class TransferArrivalCard {
     progressRows(this.transfer(), 'arrival', this.desk.waiting()),
   );
   protected readonly columns = computed<readonly FoldTableColumn<ProgressRow>[]>(() => [
-    { key: 'sku', label: 'Article', value: (row) => row.sku },
+    { key: 'sku', label: 'Référence', value: (row) => row.sku },
+    { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
     { key: 'quantity', label: 'Expédié', numeric: true, value: (row) => row.quantity },
     { key: 'done', label: 'Arrivé', numeric: true },
     { key: 'gap', label: 'Écart' },
@@ -91,13 +93,14 @@ export class TransferArrivalCard {
     return gap < 0 ? 'neutral' : 'warning';
   }
 
-  async correct({ sku, done }: ProgressRow): Promise<void> {
+  async correct({ sku, article, done }: ProgressRow): Promise<void> {
     const saved = await this.panels.open<TransferCountPanelData, true>(TransferCountPanel, {
       data: {
         transferId: this.transfer().id,
         phase: 'arrival',
         sku,
-        skus: [],
+        article,
+        choices: [],
         bin: null,
         bins: [],
         counted: done,

@@ -53,6 +53,9 @@
         [(picked)]="binIds"
       />
     }
+    @if (searching()) {
+      <p class="note" data-searching>Un code-barres se cherche encore.</p>
+    }
     @if (tooMany()) {
       <fold-callout variant="warning" announce>
         {{ max }} au plus par inventaire : ouvrez-en plusieurs, ou comptez tout l’emplacement.

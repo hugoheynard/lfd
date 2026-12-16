@@ -1,0 +1,32 @@
+<fold-panel-header [title]="data().title" [subtitle]="data().subtitle" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="reason" class="content" (submit)="$event.preventDefault(); submit()">
+    <p class="note">{{ data().explanation }}</p>
+    <fold-textarea
+      required
+      [label]="data().label"
+      [hint]="data().hint"
+      [rows]="3"
+      [errors]="errors()"
+      [(value)]="reason"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="reason"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    {{ data().action }}
+  </button>
+</fold-panel-footer>

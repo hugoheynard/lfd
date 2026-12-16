@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { LOCATIONS, QUARANTINE } from '../../stock/__tests__/stock-fixture';
-import type { WarehousesRead } from '../data/purchasing-warehouses.service';
+import { WAREHOUSES } from '../__tests__/purchasing-fixture';
+import type { WarehousesRead } from '../data/purchasing-references.service';
 import { WarehouseField } from './warehouse-field';
 
 async function render(warehouses: WarehousesRead | null): Promise<HTMLElement> {
@@ -14,21 +14,16 @@ async function render(warehouses: WarehousesRead | null): Promise<HTMLElement> {
 }
 
 describe('WarehouseField', () => {
-  it('dit le droit qui manque, sans champ vide', async () => {
-    const root = await render({ state: 'forbidden' });
-    expect(root.querySelector('[data-warehouses-forbidden]')).not.toBeNull();
-    expect(root.querySelector('fold-listbox')).toBeNull();
-  });
-
   it('distingue la panne de l’absence d’entrepôt', async () => {
     const failed = await render({ state: 'failed' });
     expect(failed.querySelector('[data-warehouses-failed]')).not.toBeNull();
-    const none = await render({ state: 'ready', locations: [QUARANTINE] });
+    const none = await render({ state: 'ready', warehouses: [] });
     expect(none.querySelector('[data-no-warehouse]')).not.toBeNull();
+    expect(none.querySelector('fold-listbox')).toBeNull();
   });
 
   it('propose les entrepôts lus', async () => {
-    const root = await render({ state: 'ready', locations: LOCATIONS });
+    const root = await render(WAREHOUSES);
     expect(root.querySelector('fold-listbox')).not.toBeNull();
   });
 });

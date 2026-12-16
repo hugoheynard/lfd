@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -49,12 +50,8 @@ function binState({ founding, status }: FolieShopStockBinView): string {
 
 /**
  * **Un emplacement du stock** (`documentation/folie-shop/plan-stock.md`,
- * § 5.1–5.2) : son entrepôt hôte, ses adresses (ajouter, archiver, voir le
- * contenu) et son archivage.
- *
- * Archiver est **sans retour** : l'API n'a ni réouverture ni renommage, pour
- * un emplacement comme pour une adresse (vérifié le 2026-12-15). L'écran le
- * dit avant de confirmer.
+ * § 5.1–5.2) : son nom, son entrepôt hôte, ses adresses (ajouter, archiver,
+ * rouvrir, voir le contenu) et son archivage, qui se défait aussi.
  *
  * À l'ouverture : **1 appel**, 2 quand un entrepôt l'héberge. Chaque geste
  * relit l'emplacement.
@@ -98,15 +95,21 @@ export class StockLocationPage {
   protected readonly busy = signal(false);
   /** La saisie — publique pour que la spec joue le geste sans le DOM de fold. */
   readonly newCode = signal('');
+  readonly newName = linkedSignal(() => this.location()?.name ?? '');
 
   protected readonly title = computed(() => this.location()?.name ?? 'Emplacement');
   protected readonly kindLabel = computed(() => {
     const location = this.location();
     return location === null ? '' : LOCATION_KIND_LABELS[location.kind];
   });
+  protected readonly canWrite = computed(() => this.permissions.can('folie_shop_stock:write'));
   protected readonly editable = computed(
-    () => this.permissions.can('folie_shop_stock:write') && this.location()?.status === 'active',
+    () => this.canWrite() && this.location()?.status === 'active',
   );
+  readonly canRename = computed(() => {
+    const name = this.newName().trim();
+    return this.editable() && name !== '' && name !== this.location()?.name && !this.busy();
+  });
   /** Le transit n'a que sa seule adresse et ne s'archive pas. */
   protected readonly canAddBin = computed(
     () => this.editable() && this.location()?.kind !== 'transit',
@@ -127,6 +130,26 @@ export class StockLocationPage {
   /** Typage du gabarit : `let-row` d'une cellule fold n'est pas typé. */
   protected binOf(row: FolieShopStockBinView): FolieShopStockBinView {
     return row;
+  }
+
+  async rename(): Promise<void> {
+    if (this.canRename()) {
+      await this.run('Emplacement renommé.', 'L’emplacement n’a pas pu être renommé.', () =>
+        this.api.rename(this.id(), this.newName().trim()),
+      );
+    }
+  }
+
+  async reopen(): Promise<void> {
+    await this.run('Emplacement rouvert.', 'L’emplacement n’a pas pu être rouvert.', () =>
+      this.api.reopen(this.id()),
+    );
+  }
+
+  async reopenBin(bin: FolieShopStockBinView): Promise<void> {
+    await this.run(`Adresse ${bin.code} rouverte.`, 'L’adresse n’a pas pu être rouverte.', () =>
+      this.api.reopenBin(this.id(), bin.id),
+    );
   }
 
   async addBin(): Promise<void> {

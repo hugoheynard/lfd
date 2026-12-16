@@ -4,11 +4,10 @@ import type { FolieShopPurchaseOrderView, StaffPermission } from '@lfd/backoffic
 import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../notify.service';
-import { LOCATIONS } from '../../stock/__tests__/stock-fixture';
 import { settled } from '../../stock/__tests__/settled';
-import { StockLocationsService } from '../../stock/data/stock-locations.service';
-import { DRAFT, grant, ORDER, READ, WRITE } from '../__tests__/purchasing-fixture';
+import { DRAFT, grant, ORDER, READ, WAREHOUSES, WRITE } from '../__tests__/purchasing-fixture';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
+import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { PurchasingValueService } from '../data/purchasing-value.service';
 import { PurchaseOrderPage } from './purchase-order-page';
 
@@ -18,13 +17,11 @@ async function render(
 ) {
   const api = {
     one: vi.fn(async () => order),
-    toShip: vi.fn(async () => []),
     place: vi.fn(async () => undefined),
     close: vi.fn(async () => undefined),
     cancel: vi.fn(async () => undefined),
   };
   const pricingOf = vi.fn(() => new Promise(() => undefined));
-  const locations = vi.fn(async () => LOCATIONS);
   const refused = vi.fn();
   TestBed.configureTestingModule({
     providers: [
@@ -33,7 +30,7 @@ async function render(
       { provide: NotifyService, useValue: { success: () => {}, error: () => {}, refused } },
       { provide: PurchaseOrdersService, useValue: api },
       { provide: PurchasingValueService, useValue: { pricingOf } },
-      { provide: StockLocationsService, useValue: { list: locations } },
+      { provide: PurchasingReferencesService, useValue: { warehouses: async () => WAREHOUSES } },
     ],
   });
   const fixture = TestBed.createComponent(PurchaseOrderPage);
@@ -44,7 +41,6 @@ async function render(
     root: fixture.nativeElement as HTMLElement,
     api,
     pricingOf,
-    locations,
     refused,
   };
 }
@@ -62,11 +58,8 @@ describe('PurchaseOrderPage', () => {
     expect(pricingOf).toHaveBeenCalledWith('po_1');
   });
 
-  it('nomme l’entrepôt sous le droit du stock, et n’appelle rien sans lui', async () => {
-    const without = await render(ORDER);
-    expect(without.locations).not.toHaveBeenCalled();
-    TestBed.resetTestingModule();
-    const { root } = await render(ORDER, [...READ, 'folie_shop_stock:read']);
+  it('nomme l’entrepôt sous le seul droit des achats', async () => {
+    const { root } = await render(ORDER, READ);
     expect(root.textContent).toContain('Entrepôt de Lyon');
   });
 
@@ -82,7 +75,6 @@ describe('PurchaseOrderPage', () => {
     const { page, root, api } = await render(DRAFT);
     expect(root.querySelector('[data-place]')).not.toBeNull();
     expect(root.querySelector('[data-close]')).toBeNull();
-    expect(api.toShip).not.toHaveBeenCalled();
     await Promise.all([page.place(), page.place()]);
     expect(api.place).toHaveBeenCalledExactlyOnceWith('po_1');
     expect(api.one).toHaveBeenCalledTimes(2);

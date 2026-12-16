@@ -18,7 +18,7 @@ import {
 } from 'fold-ng';
 
 import { PageGestures } from '../data/gestures';
-import { warehouseName, type WarehousesRead } from '../data/purchasing-warehouses.service';
+import { warehouseName, type WarehousesRead } from '../data/purchasing-references.service';
 import { isNotReceived, isOnTheWay } from '../data/shipment-words';
 import { ShipmentsService } from '../data/shipments.service';
 import { WarehouseField } from '../warehouse-field/warehouse-field';

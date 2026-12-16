@@ -1,7 +1,11 @@
-import type { FolieShopStockWithBinsView } from '@lfd/backoffice-contracts';
+import type {
+  FolieShopArticleLabelView,
+  FolieShopStockWithBinsView,
+} from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { namedSku } from '../../data/article-name';
 import type { BinChoice } from '../../data/stock-places';
 
 /** Des pièces d'un article à porter d'une adresse à l'autre. */
@@ -10,6 +14,7 @@ export interface BinMoveLine {
   readonly from: BinChoice;
   readonly to: BinChoice;
   readonly quantity: number;
+  readonly article?: FolieShopArticleLabelView | null | undefined;
 }
 
 export function moveKey({ sku, from, to }: Omit<BinMoveLine, 'quantity'>): string {
@@ -54,8 +59,11 @@ export function moveOptions(
     return [];
   }
   return stock
-    .map(({ sku }) => ({ sku, left: leftAt(stock, lines, sku, binId) }))
+    .map(({ sku, article }) => ({ sku, article, left: leftAt(stock, lines, sku, binId) }))
     .filter(({ left }) => left > 0)
-    .map(({ sku, left }) => ({ value: sku, label: `${sku} — ${piecesLabel(left)}` }))
+    .map(({ sku, article, left }) => ({
+      value: sku,
+      label: `${namedSku(sku, article)} — ${piecesLabel(left)}`,
+    }))
     .sort((a, b) => a.value.localeCompare(b.value, 'fr'));
 }

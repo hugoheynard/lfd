@@ -26,6 +26,7 @@ import {
 
 import { PanelGesture } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import type { BinChoice } from '../../data/stock-places';
 import { type ProgressRow, progressRows, sameCounts, transferTotals } from '../data/transfer-rows';
 import { LOSS_REASON_LABELS } from '../data/transfer-words';
@@ -92,7 +93,8 @@ export class ReceiveTransferPanel {
   );
   protected readonly rowKey = (row: ProgressRow): string => row.sku;
   protected readonly columns: readonly FoldTableColumn<ProgressRow>[] = [
-    { key: 'sku', label: 'Article', value: (row) => row.sku },
+    { key: 'sku', label: 'Référence', value: (row) => row.sku },
+    { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
     { key: 'quantity', label: 'Expédié', numeric: true, value: (row) => row.quantity },
     { key: 'done', label: 'Arrivé', numeric: true, value: (row) => row.done },
     { key: 'lost', label: 'Manquant', numeric: true, value: (row) => -row.gap },

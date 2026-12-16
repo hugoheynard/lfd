@@ -17,7 +17,7 @@ const WITH_LIST: FolieShopShipmentView = {
       supplierId: 'sup_1',
       fileName: 'colisage.csv',
       importedAt: '2020-02-01T09:00:00.000Z',
-      cartons: [{ number: 'C-1', lines: [{ sku: 'FS-A-M', pieces: 30 }] }],
+      cartons: [{ number: 'C-1', lines: [{ sku: 'FS-A-M', pieces: 30, article: null }] }],
     },
   ],
 };

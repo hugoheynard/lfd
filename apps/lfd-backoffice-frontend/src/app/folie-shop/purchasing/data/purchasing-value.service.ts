@@ -5,6 +5,7 @@ import type {
   FolieShopCreatedView,
   FolieShopLandedCostsView,
   FolieShopPurchaseOrderPricingView,
+  ReverseFolieShopLandedCostPayload,
   SetFolieShopUnitPricePayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
@@ -56,6 +57,29 @@ export class PurchasingValueService {
         payload,
         intentOptions(intentKey),
       ),
+    );
+  }
+
+  /** Connu après la réception : il revalorise le stock aussitôt. */
+  async addLateCost(
+    shipmentId: string,
+    payload: AddFolieShopLandedCostPayload,
+    intentKey: string,
+  ): Promise<FolieShopCreatedView> {
+    return firstValueFrom(
+      this.http.post<FolieShopCreatedView>(
+        `${COSTS}/${segment(shipmentId)}/late`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  async reverseLateCost(shipmentId: string, costId: string, reason: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${COSTS}/${segment(shipmentId)}/${segment(costId)}/reverse`, {
+        reason,
+      } satisfies ReverseFolieShopLandedCostPayload),
     );
   }
 

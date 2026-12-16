@@ -1,20 +1,21 @@
 <fold-panel-header title="Compter à la main" [subtitle]="subtitle()" closeLabel="Fermer" />
 <fold-panel-body>
-  <form id="count-line" class="content" (submit)="$event.preventDefault(); submit()">
+  <form id="count-line" class="content" (submit)="$event.preventDefault(); send()">
     <p class="note">
       Écrivez tout ce qu’il y a à cette adresse, pas ce que vous ajoutez. Zéro s’il n’y en a pas. Le
       total remplace ce que le scan a compté.
     </p>
     @if (data().line === null) {
-      @if (data().skus === null) {
+      @if (data().choices === null) {
         <fold-input
-          label="Référence de l’article"
+          label="Référence ou code-barres"
           placeholder="FS-K7M3QT-M-03"
-          hint="Elle est sur la fiche du produit."
           size="lg"
           autocomplete="off"
           required
-          [errors]="skuErrors()"
+          [hint]="codeHint()"
+          [errors]="codeErrors()"
+          [touched]="codeErrors().length > 0"
           [value]="sku() ?? ''"
           (valueChange)="sku.set($event)"
         />
@@ -26,6 +27,15 @@
           required
           [options]="skuOptions()"
           [(value)]="sku"
+        />
+        <fold-input
+          label="Ou scanner son code"
+          size="lg"
+          autocomplete="off"
+          [hint]="codeHint()"
+          [errors]="codeErrors()"
+          [touched]="codeErrors().length > 0"
+          [(value)]="code"
         />
       }
       <fold-listbox
@@ -60,9 +70,10 @@
     type="submit"
     size="lg"
     form="count-line"
-    [disabled]="!canSubmit()"
-    [loading]="gesture.busy()"
+    [disabled]="toSearch() === null && !canSubmit()"
+    [loading]="gesture.busy() || search.busy()"
+    data-save
   >
-    Enregistrer
+    {{ toSearch() === null ? 'Enregistrer' : 'Chercher l’article' }}
   </button>
 </fold-panel-footer>

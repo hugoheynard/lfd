@@ -6,6 +6,10 @@
     routerLink="/folie-shop/stock/articles"
   />
 
+  @if (item() !== null) {
+    <p description data-article>{{ name() }}</p>
+  }
+
   @switch (state()) {
     @case ('loading') {
       <fold-loading message="Chargement de l’article…" />

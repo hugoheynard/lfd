@@ -21,12 +21,14 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { articleName } from '../../data/article-name';
 import { isPieceCount, STOCK_PIECES_MAX } from '../../data/stock-pieces';
 import { type AskedLine, sideOptions, type TwoSides } from '../data/allocation-rows';
 
 interface AskedRow extends AskedLine {
   readonly warehouse: number;
   readonly web: number;
+  readonly article: TwoSides['article'];
 }
 
 /**
@@ -66,7 +68,8 @@ export class AllocationRequestCard {
   protected readonly options = computed(() => sideOptions(this.sides()));
   protected readonly rowKey = (row: AskedRow): string => row.sku;
   protected readonly columns: readonly FoldTableColumn<AskedRow>[] = [
-    { key: 'sku', label: 'Article', value: (row) => row.sku },
+    { key: 'sku', label: 'Référence', value: (row) => row.sku },
+    { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
     {
       key: 'warehouse',
       label: 'Disponible à l’entrepôt',
@@ -80,7 +83,12 @@ export class AllocationRequestCard {
   protected readonly rows = computed<readonly AskedRow[]>(() =>
     this.lines().map((line) => {
       const side = this.sides().find(({ sku }) => sku === line.sku);
-      return { ...line, warehouse: side?.warehouse ?? 0, web: side?.web ?? 0 };
+      return {
+        ...line,
+        warehouse: side?.warehouse ?? 0,
+        web: side?.web ?? 0,
+        article: side?.article,
+      };
     }),
   );
   readonly canAdd = computed(

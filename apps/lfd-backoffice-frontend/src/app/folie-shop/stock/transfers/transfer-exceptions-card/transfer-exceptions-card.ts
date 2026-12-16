@@ -16,6 +16,7 @@ import {
 
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { namedSku } from '../../data/article-name';
 import { TransferDesk } from '../data/transfer-desk';
 import { unexpectedIn } from '../data/transfer-rows';
 import { TransfersService } from '../data/transfers.service';
@@ -70,9 +71,9 @@ export class TransferExceptionsCard {
         why: 'Code non reconnu, pas compté. Comptez la pièce à la main, puis écartez la lecture.',
         target: { scanId },
       })),
-    ...unexpectedIn(this.transfer(), this.phase()).map(({ sku, pieces }) => ({
+    ...unexpectedIn(this.transfer(), this.phase()).map(({ sku, article, pieces }) => ({
       key: `sku/${sku}`,
-      what: `${sku} (${piecesLabel(pieces)})`,
+      what: `${namedSku(sku, article)} (${piecesLabel(pieces)})`,
       why:
         this.phase() === 'picking'
           ? 'Pas demandé. Remettez les pièces à leur place, puis mettez à zéro.'

@@ -21,6 +21,20 @@
           @if (current.status === 'archived') {
             <fold-callout variant="info" data-archived>
               Cet emplacement est archivé : rien n’y entre ni n’en sort.
+              @if (canWrite()) {
+                <button
+                  actions
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  icon="undo"
+                  [loading]="busy()"
+                  (click)="reopen()"
+                  data-reopen
+                >
+                  Rouvrir
+                </button>
+              }
             </fold-callout>
           }
 
@@ -31,6 +45,20 @@
                 [title]="kindLabel()"
                 [subtitle]="host() === null ? undefined : 'Hébergé par ' + host()?.name"
               />
+              @if (editable()) {
+                <form class="add" (submit)="$event.preventDefault(); rename()" data-rename>
+                  <fold-input class="field" label="Nom" required [(value)]="newName" />
+                  <button
+                    foldButton
+                    type="submit"
+                    emphasis="outline"
+                    [disabled]="!canRename()"
+                    [loading]="busy()"
+                  >
+                    Renommer
+                  </button>
+                </form>
+              }
               <div class="actions">
                 @if (host(); as warehouse) {
                   <a
@@ -91,7 +119,7 @@
                         </a>
                         @if (editable() && !binOf(row).founding) {
                           <fold-inline-confirm
-                            message="Une adresse archivée ne se rouvre pas, et son code ne resservira pas."
+                            message="Plus rien ne s’y rangera. Vous pourrez la rouvrir."
                             (confirmed)="archiveBin(binOf(row))"
                           >
                             <button
@@ -108,6 +136,19 @@
                           </fold-inline-confirm>
                         }
                       </div>
+                    } @else if (editable()) {
+                      <button
+                        foldButton
+                        size="sm"
+                        emphasis="outline"
+                        icon="undo"
+                        [disabled]="busy()"
+                        [attr.aria-label]="'Rouvrir ' + binOf(row).code"
+                        (click)="reopenBin(binOf(row))"
+                        data-reopen-bin
+                      >
+                        Rouvrir
+                      </button>
                     } @else {
                       —
                     }
@@ -146,7 +187,7 @@
               appearance="section"
               title="Archiver l’emplacement"
               actionLabel="Archiver"
-              message="Il doit être vide, sans réservation ni transfert en route vers lui. Un emplacement archivé ne se rouvre pas."
+              message="Il doit être vide, sans réservation ni transfert en route vers lui. Vous pourrez le rouvrir."
               [confirmPhrase]="current.name"
               (confirmed)="archive()"
               data-archive

@@ -11,11 +11,9 @@ import type { SetFolieShopReceiptRatePayload } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldDateComponent, FoldInputComponent } from 'fold-ng';
 
 import { parisToday } from '../../../../shared/paris-today';
+import { perEuroErrors, perEuroOf } from '../../../purchasing/data/exchange-rate';
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { ReceiptValuesService } from '../data/receipt-values.service';
-
-/** La même forme que le serveur : six décimales au plus, virgule ou point. */
-const RATE = /^\d+(?:[.,]\d{1,6})?$/u;
 
 /**
  * **Le taux d'une devise** pour cette réception (`plan-stock.md`, § 4.6) :
@@ -44,20 +42,8 @@ export class ReceiptRateForm {
   readonly source = linkedSignal(() => this.saved()?.source ?? '');
 
   protected readonly today = parisToday();
-  private readonly rate = computed(() => {
-    const text = this.perEuro().trim();
-    return RATE.test(text) && /[1-9]/u.test(text) ? text.replace(',', '.') : null;
-  });
-  protected readonly rateErrors = computed(() =>
-    this.perEuro().trim() === '' || this.rate() !== null
-      ? []
-      : [
-          {
-            kind: 'rate',
-            message: 'Un nombre comme 1,0832, avec six chiffres au plus après la virgule.',
-          },
-        ],
-  );
+  private readonly rate = computed(() => perEuroOf(this.perEuro()));
+  protected readonly rateErrors = computed(() => perEuroErrors(this.perEuro()));
   readonly canSave = computed(() => {
     const saved = this.saved();
     const source = this.source().trim();

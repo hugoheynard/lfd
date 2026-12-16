@@ -20,6 +20,7 @@ import {
 
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName, namedSku } from '../../data/article-name';
 import type { BinChoice } from '../../data/stock-places';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import { TransferDesk } from '../data/transfer-desk';
@@ -68,7 +69,8 @@ export class TransferPickingCard {
   protected readonly rows = computed(() => stopRows(this.list(), this.desk.waiting()));
   protected readonly columns = computed<readonly FoldTableColumn<StopRow>[]>(() => [
     { key: 'bin', label: 'Adresse', value: (row) => row.binLabel },
-    { key: 'sku', label: 'Article', value: (row) => row.sku },
+    { key: 'sku', label: 'Référence', value: (row) => row.sku },
+    { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
     { key: 'toPick', label: 'À prendre', numeric: true, value: (row) => row.toPick },
     { key: 'picked', label: 'Pris', numeric: true },
     ...(this.editable() ? [{ key: 'actions', label: 'Actions' }] : []),
@@ -79,7 +81,9 @@ export class TransferPickingCard {
   });
   protected readonly missing = computed(() =>
     this.list()
-      .missing.map(({ sku, quantity }) => `${sku} (${piecesLabel(quantity)})`)
+      .missing.map(
+        ({ sku, article, quantity }) => `${namedSku(sku, article)} (${piecesLabel(quantity)})`,
+      )
       .join(', '),
   );
   protected readonly unplaced = computed(() => {
@@ -120,7 +124,8 @@ export class TransferPickingCard {
         transferId: this.transfer().id,
         phase: 'picking',
         sku: row?.sku ?? null,
-        skus: this.transfer().lines.map(({ sku }) => sku),
+        article: row?.article ?? null,
+        choices: this.transfer().lines,
         bin: row === null ? null : { id: row.binId, code: row.binLabel },
         bins: this.bins(),
         counted: row?.picked ?? 0,

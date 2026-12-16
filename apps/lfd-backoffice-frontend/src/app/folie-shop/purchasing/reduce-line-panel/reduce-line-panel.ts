@@ -11,6 +11,7 @@ import {
   FoldPanelRef,
 } from 'fold-ng';
 
+import { namedSku } from '../../stock/data/article-name';
 import { PanelGesture } from '../data/gestures';
 import { piecesLabel } from '../data/order-words';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
@@ -20,8 +21,6 @@ export interface ReduceLinePanelData {
   readonly orderReference: string;
   readonly lineId: string;
   readonly item: FolieShopPurchaseOrderItemView;
-  /** Les pièces déjà en conteneur ; `null` si elles n'ont pas pu être lues. */
-  readonly shipped: number | null;
 }
 
 /**
@@ -54,12 +53,16 @@ export class ReduceLinePanel {
   /** La saisie — publique pour que la spec joue le geste sans le DOM de fold. */
   readonly pieces = signal<number | null>(null);
 
+  protected readonly subtitle = computed(() => {
+    const { item, orderReference } = this.data();
+    return `${namedSku(item.sku, item.article)}, commande ${orderReference}`;
+  });
   protected readonly ordered = computed(() => piecesLabel(this.data().item.pieces));
   protected readonly hint = computed(() => {
-    const shipped = this.data().shipped;
-    return shipped === null || shipped === 0
+    const { shipped } = this.data().item;
+    return shipped === 0
       ? 'Zéro s’il n’en livrera aucune.'
-      : `Au moins ${String(shipped)} : elles sont déjà en conteneur.`;
+      : `Au moins ${String(shipped)} : elles sont déjà expédiées.`;
   });
   readonly canSubmit = computed(() => {
     const pieces = this.pieces();

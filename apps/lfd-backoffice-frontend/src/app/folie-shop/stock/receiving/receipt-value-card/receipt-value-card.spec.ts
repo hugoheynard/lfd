@@ -66,6 +66,7 @@ describe('ReceiptValueCard', () => {
               currencyCode: 'USD',
               goodsMillicents: '4615800',
               landedMillicents: '100000',
+              article: null,
             },
           ],
           offOrder: [],

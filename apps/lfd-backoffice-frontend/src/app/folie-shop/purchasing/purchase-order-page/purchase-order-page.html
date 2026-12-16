@@ -24,12 +24,7 @@
             [canWrite]="canWrite()"
             (changed)="refresh()"
           />
-          <app-order-lines-card
-            [order]="current"
-            [shipped]="shipped()"
-            [canWrite]="canWrite()"
-            (changed)="refresh()"
-          />
+          <app-order-lines-card [order]="current" [canWrite]="canWrite()" (changed)="refresh()" />
           @if (canSeeValue()) {
             <app-order-prices-card [order]="current" (changed)="refresh()" />
           }

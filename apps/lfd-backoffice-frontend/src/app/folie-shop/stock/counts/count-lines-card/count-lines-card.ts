@@ -115,12 +115,16 @@ export class CountLinesCard {
     if (this.locked()) {
       return;
     }
-    const { id, scope } = this.count();
+    const { id, scope, lines } = this.count();
+    const named = new Map(lines.map(({ sku, article }) => [sku, article]));
     await this.panels.open<CountLinePanelData, true>(CountLinePanel, {
       data: {
         countId: id,
         line: row,
-        skus: scope.kind === 'items' ? scope.skus : null,
+        choices:
+          scope.kind === 'items'
+            ? scope.skus.map((sku) => ({ sku, article: named.get(sku) ?? null }))
+            : null,
         bins: this.bins(),
       },
     }).closed;

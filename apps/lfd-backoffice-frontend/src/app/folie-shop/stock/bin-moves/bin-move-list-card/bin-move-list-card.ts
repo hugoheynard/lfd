@@ -10,6 +10,7 @@ import {
 } from 'fold-ng';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { type BinMoveLine, moveKey } from '../data/bin-move-lines';
 
 /**
@@ -33,12 +34,15 @@ import { type BinMoveLine, moveKey } from '../data/bin-move-lines';
 export class BinMoveListCard {
   readonly lines = input.required<readonly BinMoveLine[]>();
   readonly busy = input(false);
+  /** Un code-barres se cherche encore : sa pièce n'est pas dans la liste. */
+  readonly searching = input(false);
   readonly removed = output<BinMoveLine>();
   readonly confirmed = output();
 
   protected readonly rowKey = moveKey;
   protected readonly columns: readonly FoldTableColumn<BinMoveLine>[] = [
-    { key: 'sku', label: 'Article', value: (line) => line.sku },
+    { key: 'sku', label: 'Référence', value: (line) => line.sku },
+    { key: 'name', label: 'Article', value: (line) => articleName(line.article) },
     { key: 'from', label: 'De', value: (line) => line.from.code },
     { key: 'to', label: 'Vers', value: (line) => line.to.code },
     { key: 'quantity', label: 'Pièces', numeric: true, value: (line) => line.quantity },

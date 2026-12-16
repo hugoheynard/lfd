@@ -1,6 +1,8 @@
 import type { FolieShopStockWithBinsView } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
+import { namedSku } from './article-name';
+
 /** Le plus qu'une quantité se tape : un code-barres scanné dans le champ le dépasse. */
 export const STOCK_PIECES_MAX = 1_000_000;
 
@@ -20,13 +22,19 @@ export function availableLabel(pieces: number): string {
  */
 export function skuOptions(
   stock: readonly FolieShopStockWithBinsView[],
-  kept: readonly string[] = [],
+  kept: readonly Pick<FolieShopStockWithBinsView, 'sku' | 'article'>[] = [],
 ): readonly FoldSelectOption<string>[] {
   const held = new Set(stock.map(({ sku }) => sku));
-  const gone = kept.filter((sku) => !held.has(sku)).map((sku) => ({ sku, available: 0 }));
+  const chosen = new Set(kept.map(({ sku }) => sku));
+  const gone = kept
+    .filter(({ sku }) => !held.has(sku))
+    .map(({ sku, article }) => ({ sku, article, available: 0 }));
   return [...stock, ...gone]
-    .filter(({ sku, available }) => available > 0 || kept.includes(sku))
-    .map(({ sku, available }) => ({ value: sku, label: `${sku} — ${availableLabel(available)}` }))
+    .filter(({ sku, available }) => available > 0 || chosen.has(sku))
+    .map(({ sku, article, available }) => ({
+      value: sku,
+      label: `${namedSku(sku, article)} — ${availableLabel(available)}`,
+    }))
     .sort((a, b) => a.value.localeCompare(b.value, 'fr'));
 }
 

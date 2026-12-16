@@ -3,8 +3,7 @@ import type { FolieShopShipmentStatus } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../notify.service';
-import { LOCATIONS } from '../../stock/__tests__/stock-fixture';
-import { SHIPMENT } from '../__tests__/purchasing-fixture';
+import { SHIPMENT, WAREHOUSES } from '../__tests__/purchasing-fixture';
 import { ShipmentsService } from '../data/shipments.service';
 import { ShipmentDetailsCard } from './shipment-details-card';
 
@@ -21,7 +20,7 @@ async function render(status: FolieShopShipmentStatus) {
   });
   const fixture = TestBed.createComponent(ShipmentDetailsCard);
   fixture.componentRef.setInput('shipment', { ...SHIPMENT, status });
-  fixture.componentRef.setInput('warehouses', { state: 'ready', locations: LOCATIONS });
+  fixture.componentRef.setInput('warehouses', WAREHOUSES);
   fixture.componentRef.setInput('canWrite', true);
   await fixture.whenStable();
   return { card: fixture.componentInstance, root: fixture.nativeElement as HTMLElement, api };

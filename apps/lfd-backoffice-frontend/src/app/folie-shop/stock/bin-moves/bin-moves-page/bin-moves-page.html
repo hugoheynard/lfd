@@ -82,7 +82,7 @@
                       />
                     </div>
                     <app-scan-field
-                      hint="Une adresse, ou l’étiquette de référence d’une pièce."
+                      hint="Une adresse, ou l’étiquette ou le code-barres d’une pièce."
                       [label]="scanLabel()"
                       [verdict]="draft.verdict()"
                       (scanned)="scan($event)"
@@ -122,6 +122,7 @@
                 <app-bin-move-list-card
                   [lines]="draft.lines()"
                   [busy]="gestures.busy()"
+                  [searching]="search.busy()"
                   (removed)="draft.remove($event)"
                   (confirmed)="confirm()"
                 />

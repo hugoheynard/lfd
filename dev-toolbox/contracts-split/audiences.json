@@ -104,6 +104,8 @@
   "packages/contracts/backoffice/src/folie-shop/stock-moves.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock-write-off.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/stock.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-shop/supplier-invoice.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-shop/supplier-return.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/transfer.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-shop/vocabularies.ts": "backoffice",
   "packages/contracts/backoffice/src/growth.ts": "backoffice",

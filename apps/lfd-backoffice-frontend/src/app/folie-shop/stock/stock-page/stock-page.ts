@@ -26,6 +26,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { articleName } from '../data/article-name';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
 import {
@@ -41,7 +42,8 @@ import { StockTabs } from '../stock-tabs/stock-tabs';
 type LoadState = 'loading' | 'error' | 'ready';
 
 const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'onHand', label: 'Physique', numeric: true, value: (row) => row.onHand },
   { key: 'reserved', label: 'Réservé', numeric: true, value: (row) => row.reserved },
   { key: 'available', label: 'Disponible', numeric: true, value: (row) => row.available },
@@ -49,7 +51,8 @@ const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] =
 ];
 
 const SHELF_COLUMNS: readonly FoldTableColumn<ShelfRow>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'holder', label: 'À qui', value: (row) => row.locationName },
   { key: 'quantity', label: 'Pièces', numeric: true, value: (row) => row.quantity },
 ];

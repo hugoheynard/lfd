@@ -8,10 +8,12 @@ import {
 } from 'fold-ng';
 
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { LOSS_REASON_LABELS } from '../data/transfer-words';
 
 const COLUMNS: readonly FoldTableColumn<FolieShopTransferLineView>[] = [
-  { key: 'sku', label: 'Article', value: (line) => line.sku },
+  { key: 'sku', label: 'Référence', value: (line) => line.sku },
+  { key: 'name', label: 'Article', value: (line) => articleName(line.article) },
   { key: 'quantity', label: 'Expédié', numeric: true, value: (line) => line.quantity },
   { key: 'received', label: 'Entré au stock', numeric: true, value: (line) => line.received ?? 0 },
   { key: 'lost', label: 'Perdu', numeric: true, value: (line) => line.lost ?? 0 },

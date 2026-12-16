@@ -2431,6 +2431,7 @@ export type {
   OpenFolieShopHostedLocationPayload,
   OpenFolieShopPhysicalLocationPayload,
   OpenFolieShopTransitPayload,
+  RenameFolieShopStockLocationPayload,
 } from "./folie-shop/stock.js";
 export type {
   AttachFolieShopItemPayload,
@@ -2531,7 +2532,10 @@ export type {
   DeclareFolieShopSupplierPackPayload,
   DraftFolieShopPurchaseOrderPayload,
   FolieShopAnnouncedCartonView,
+  FolieShopCurrencyView,
+  FolieShopDestinationWarehouseView,
   FolieShopItemToShipView,
+  FolieShopNamedSkuPieces,
   FolieShopPackingListView,
   FolieShopPurchaseOrderItemView,
   FolieShopPurchaseOrderLineView,
@@ -2559,8 +2563,39 @@ export type {
   FolieShopLandedCostsView,
   FolieShopPricedLineView,
   FolieShopPurchaseOrderPricingView,
+  FolieShopReversedLandedCostView,
+  ReverseFolieShopLandedCostPayload,
   SetFolieShopUnitPricePayload,
 } from "./folie-shop/purchasing-value.js";
+export type {
+  AcceptFolieShopInvoiceGapPayload,
+  ChangeFolieShopSupplierInvoiceDetailsPayload,
+  DraftFolieShopSupplierInvoicePayload,
+  FolieShopInvoiceGapKind,
+  FolieShopInvoiceGapView,
+  FolieShopSupplierInvoiceLineView,
+  FolieShopSupplierInvoiceStatus,
+  FolieShopSupplierInvoiceSummaryView,
+  FolieShopSupplierInvoiceView,
+  FolieShopUninvoicedItemView,
+  ReverseFolieShopSupplierInvoicePayload,
+  SetFolieShopSupplierInvoiceLinePayload,
+} from "./folie-shop/supplier-invoice.js";
+export type {
+  CreditFolieShopSupplierReturnPayload,
+  DraftFolieShopSupplierReturnPayload,
+  FolieShopSupplierCreditView,
+  FolieShopSupplierReturnLineKey,
+  FolieShopSupplierReturnLineValueView,
+  FolieShopSupplierReturnLineView,
+  FolieShopSupplierReturnReason,
+  FolieShopSupplierReturnStatus,
+  FolieShopSupplierReturnSummaryView,
+  FolieShopSupplierReturnValueView,
+  FolieShopSupplierReturnView,
+  RefuseFolieShopSupplierReturnPayload,
+  SetFolieShopSupplierReturnLinePayload,
+} from "./folie-shop/supplier-return.js";
 export type {
   FolieShopPackingListColumns,
   FolieShopPackingListCorrection,

@@ -1,9 +1,11 @@
 import type {
+  FolieShopArticleLabelView,
   FolieShopReceiptLineView,
   FolieShopReceiptView,
   FolieShopScanCondition,
 } from '@lfd/backoffice-contracts';
 
+import { namedSku } from '../../data/article-name';
 import { namedList } from './named-list';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import type { QueuedReading } from '../../scan/data/scan-reading';
@@ -25,6 +27,7 @@ export interface ReceiptRow {
   readonly waitingGood: number;
   readonly waitingDamaged: number;
   readonly orders: string;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /**
@@ -47,6 +50,7 @@ export function receiptRows(
     const damaged = own.filter((condition) => condition === 'damaged').length;
     return {
       sku,
+      article: lines[0]?.article ?? null,
       expected: sum(lines, (line) => line.expected),
       good: sum(lines, (line) => line.good),
       damaged: sum(lines, (line) => line.damaged),
@@ -124,7 +128,9 @@ export function validationBlockers(
       `${String(receipt.setAside.length)} code${receipt.setAside.length > 1 ? 's mis' : ' mis'} de côté : comptez les pièces à la main, puis écartez chaque lecture.`,
     );
   }
-  const pending = receipt.unexpected.filter((item) => !item.offOrder).map((item) => item.sku);
+  const pending = receipt.unexpected
+    .filter((item) => !item.offOrder)
+    .map(({ sku, article }) => namedSku(sku, article));
   if (pending.length > 0) {
     blockers.push(
       `Pas annoncé par le conteneur : ${namedList(pending)}. Rattachez ces pièces à une commande, ou déclarez-les hors commande.`,

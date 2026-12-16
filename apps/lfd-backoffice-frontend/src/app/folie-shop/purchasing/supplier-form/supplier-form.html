@@ -9,13 +9,11 @@
       [hint]="countryHint()"
       [(value)]="country"
     />
-    <fold-input
+    <app-currency-field
       class="field"
       label="Devise de ses factures"
-      placeholder="USD"
-      required
-      [hint]="currencyHint()"
-      [(value)]="currency"
+      [list]="currencies"
+      [(code)]="currency"
     />
   </div>
   <div class="row">

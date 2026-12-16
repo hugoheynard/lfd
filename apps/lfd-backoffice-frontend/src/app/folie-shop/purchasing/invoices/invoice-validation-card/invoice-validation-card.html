@@ -1,0 +1,35 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Valider la facture" />
+    <p class="note">
+      Valider confirme que cette facture est due, et la fige. Aucune pièce n’entre ni ne sort du
+      stock, et rien n’est payé.
+    </p>
+    @if (changesStock()) {
+      <p class="note" data-changes-stock>
+        Un prix facturé n’est pas celui de la commande : les articles ont donc coûté plus, ou moins,
+        que prévu. La différence corrige la valeur des pièces reçues encore en stock. Pour celles
+        déjà parties, elle est comptée à part, en écart de coût.
+      </p>
+    } @else {
+      <p class="note" data-same-prices>
+        Les prix sont ceux de la commande : la valeur du stock ne change pas.
+      </p>
+    }
+    @if (blockers().length > 0) {
+      <ul class="blockers" aria-label="Avant de valider" data-blockers>
+        @for (blocker of blockers(); track blocker) {
+          <li>{{ blocker }}</li>
+        }
+      </ul>
+    } @else {
+      <div>
+        <fold-inline-confirm intent="primary" [message]="recap()" (confirmed)="confirmed.emit()">
+          <button foldButton intent="primary" icon="check" [loading]="busy()" data-validate>
+            Valider la facture
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+  </div>
+</fold-card>

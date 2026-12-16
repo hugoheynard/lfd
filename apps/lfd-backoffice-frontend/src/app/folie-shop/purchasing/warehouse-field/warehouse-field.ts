@@ -1,19 +1,28 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
-import { FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent } from 'fold-ng';
+import {
+  FoldButtonComponent,
+  FoldCalloutComponent,
+  FoldListboxComponent,
+  FoldLoadingStateComponent,
+  type FoldSelectOption,
+} from 'fold-ng';
 
-import { StockPlacePicker } from '../../stock/stock-place-picker/stock-place-picker';
-import type { WarehousesRead } from '../data/purchasing-warehouses.service';
+import type { WarehousesRead } from '../data/purchasing-references.service';
 
 /**
- * **Choisir l'entrepôt de destination** d'une commande ou d'un conteneur —
- * ou dire pourquoi on ne peut pas : les emplacements se lisent sous un autre
- * droit que les achats. Aucun appel : l'écran lui donne ce qu'il a lu, `null`
- * tant que la lecture est en cours.
+ * **Choisir l'entrepôt de destination** d'une commande ou d'un conteneur, ou
+ * dire pourquoi on ne peut pas. Aucun appel : l'écran lui donne ce qu'il a lu,
+ * `null` tant que la lecture est en cours.
  */
 @Component({
   selector: 'app-warehouse-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent, StockPlacePicker],
+  imports: [
+    FoldButtonComponent,
+    FoldCalloutComponent,
+    FoldListboxComponent,
+    FoldLoadingStateComponent,
+  ],
   templateUrl: './warehouse-field.html',
 })
 export class WarehouseField {
@@ -22,11 +31,10 @@ export class WarehouseField {
   readonly locationId = model<string | null>(null);
   readonly retry = output();
 
-  protected readonly locations = computed(() => {
+  protected readonly options = computed<readonly FoldSelectOption<string>[]>(() => {
     const read = this.warehouses();
-    return read?.state === 'ready' ? read.locations : [];
+    return read?.state === 'ready'
+      ? read.warehouses.map(({ id, name }) => ({ value: id, label: name }))
+      : [];
   });
-  protected readonly none = computed(
-    () => !this.locations().some((location) => location.kind === 'warehouse'),
-  );
 }

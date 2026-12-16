@@ -35,6 +35,9 @@ async function render(shown: FolieShopStockLocationView, granted = WRITE) {
     addBin: vi.fn(async () => ({ id: 'bin_new' })),
     archiveBin: vi.fn(async () => {}),
     archive: vi.fn(async () => {}),
+    rename: vi.fn(async () => {}),
+    reopen: vi.fn(async () => {}),
+    reopenBin: vi.fn(async () => {}),
   };
   TestBed.configureTestingModule({
     imports: [StockLocationPage],
@@ -72,7 +75,13 @@ describe('StockLocationPage', () => {
   it('en lecture seule, ne montre aucun geste', async () => {
     const { root } = await render(WAREHOUSE, READ);
     expect(root.textContent).toContain('A-03-2');
-    for (const gesture of ['[data-archive-bin]', '[data-add-bin]', '[data-archive]']) {
+    for (const gesture of [
+      '[data-archive-bin]',
+      '[data-add-bin]',
+      '[data-archive]',
+      '[data-rename]',
+      '[data-reopen-bin]',
+    ]) {
       expect(root.querySelector(gesture)).toBeNull();
     }
   });
@@ -93,11 +102,39 @@ describe('StockLocationPage', () => {
     expect(root.querySelector('[data-add-bin]')).toBeNull();
   });
 
-  it('archivé, ne propose plus rien', async () => {
-    const { root } = await render({ ...WAREHOUSE, status: 'archived' });
+  it('rouvre une adresse archivée', async () => {
+    const { root, api } = await render(WAREHOUSE);
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-reopen-bin]');
+    expect([...buttons].map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Rouvrir Z-99',
+    ]);
+    buttons[0]?.click();
+    expect(api.reopenBin).toHaveBeenCalledWith('loc_w', 'bin_old');
+  });
+
+  it('renomme, seulement si le nom change', async () => {
+    const { page, api } = await render(WAREHOUSE);
+    await page.rename();
+    expect(api.rename).not.toHaveBeenCalled();
+    page.newName.set(' Entrepôt de Bron ');
+    await Promise.all([page.rename(), page.rename()]);
+    expect(api.rename).toHaveBeenCalledExactlyOnceWith('loc_w', 'Entrepôt de Bron');
+  });
+
+  it('archivé, ne propose que de le rouvrir', async () => {
+    const { page, root, api } = await render({ ...WAREHOUSE, status: 'archived' });
     expect(root.querySelector('[data-archived]')).not.toBeNull();
-    expect(root.querySelector('[data-archive]')).toBeNull();
-    expect(root.querySelector('[data-archive-bin]')).toBeNull();
+    for (const gesture of [
+      '[data-archive]',
+      '[data-archive-bin]',
+      '[data-rename]',
+      '[data-reopen-bin]',
+    ]) {
+      expect(root.querySelector(gesture)).toBeNull();
+    }
+    expect(root.querySelector('[data-reopen]')).not.toBeNull();
+    await page.reopen();
+    expect(api.reopen).toHaveBeenCalledWith('loc_w');
   });
 
   it('ajoute une adresse puis relit l’emplacement', async () => {

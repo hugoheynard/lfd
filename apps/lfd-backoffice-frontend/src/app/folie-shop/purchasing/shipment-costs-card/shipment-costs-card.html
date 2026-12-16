@@ -29,71 +29,70 @@
             [rowKey]="rowKey"
           >
             <ng-template foldCell="actions" let-row>
-              <fold-inline-confirm
-                message="Un frais ne se modifie pas : pour le corriger, retirez-le et ressaisissez-le."
-                (confirmed)="withdraw(costOf(row))"
-              >
+              @if (!canUndo(costOf(row))) {
+                —
+              } @else if (late()) {
                 <button
                   foldButton
                   size="sm"
                   emphasis="outline"
                   intent="neutral"
                   [disabled]="gestures.busy()"
-                  [attr.aria-label]="'Retirer le frais ' + kindOf(costOf(row))"
-                  data-withdraw
+                  [attr.aria-label]="'Annuler le frais ' + kindOf(costOf(row))"
+                  (click)="reverse(costOf(row))"
+                  data-reverse
                 >
-                  Retirer
+                  Annuler
                 </button>
-              </fold-inline-confirm>
+              } @else {
+                <fold-inline-confirm
+                  message="Un frais ne se modifie pas : pour le corriger, retirez-le et ressaisissez-le."
+                  (confirmed)="withdraw(costOf(row))"
+                >
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    [disabled]="gestures.busy()"
+                    [attr.aria-label]="'Retirer le frais ' + kindOf(costOf(row))"
+                    data-withdraw
+                  >
+                    Retirer
+                  </button>
+                </fold-inline-confirm>
+              }
             </ng-template>
           </fold-data-table>
-          <p class="total" data-total>
+          <p class="note" data-total>
             Total : <strong>{{ total() }}</strong>
           </p>
         }
 
         @if (editable()) {
-          <form class="form" (submit)="$event.preventDefault(); add()" data-add-cost>
-            <fold-listbox
-              class="field"
-              label="Nature"
-              [options]="kinds"
-              [value]="kind()"
-              (selectionChange)="kind.set($event)"
+          @if (late()) {
+            <fold-element-title
+              title="Une facture arrivée après la réception"
+              subtitle="Son montant s’ajoute aussitôt au coût des articles de ce conteneur. La part des pièces encore en stock entre dans leur valeur ; celle des pièces déjà parties est comptée à part, en écart de coût."
             />
-            <fold-input
-              class="field"
-              label="Montant payé, en euros"
-              placeholder="1250,00"
-              required
-              [errors]="amountErrors()"
-              [(value)]="amount"
-            />
-            <fold-listbox
-              class="field"
-              label="Répartir"
-              [hint]="allocationHint()"
-              [options]="allocations"
-              [value]="allocation()"
-              (selectionChange)="allocation.set($event)"
-            />
-            <fold-input
-              class="field"
-              label="Numéro de la facture"
-              optional
-              [(value)]="invoiceReference"
-            />
-            <button
-              foldButton
-              type="submit"
-              emphasis="outline"
-              icon="plus"
-              [disabled]="!canAdd()"
-              [loading]="gestures.busy()"
-            >
-              Ajouter le frais
-            </button>
-          </form>
+          }
+          <app-landed-cost-form #form [busy]="gestures.busy()" (submitted)="add($event, form)" />
+        }
+
+        @if (reversed().length > 0) {
+          <fold-element-title
+            title="Frais annulés"
+            subtitle="Ils restent écrits, et ne comptent plus dans le total."
+          />
+          <fold-data-table
+            caption="Frais annulés"
+            narrowLayout="cards"
+            zebra
+            [columns]="reversedColumns"
+            [rows]="reversed()"
+            [rowKey]="rowKey"
+            data-reversed
+          />
         }
       }
     }

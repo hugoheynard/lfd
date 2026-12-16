@@ -48,6 +48,11 @@ export interface OpenFolieShopTransitPayload {
   readonly name: string;
 }
 
+/** `PATCH …/stock/locations/:id/name`. */
+export interface RenameFolieShopStockLocationPayload {
+  readonly name: string;
+}
+
 /** `POST …/stock/locations/:id/bins`. */
 export interface AddFolieShopStockBinPayload {
   readonly code: string;
@@ -108,6 +113,8 @@ export interface FolieShopItemStockView {
   readonly sku: string;
   readonly locations: readonly FolieShopStockWithBinsView[];
   readonly incoming: readonly FolieShopIncomingStockView[];
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** `GET …/stock/catalogue/archived-products` : ce qui reste d'un produit archivé. */

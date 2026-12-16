@@ -31,6 +31,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { articleName } from '../../stock/data/article-name';
 import { PanelGesture } from '../data/gestures';
 import { piecesLabel } from '../data/order-words';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
@@ -45,7 +46,8 @@ export interface FillShipmentPanelData {
 }
 
 const COLUMNS: readonly FoldTableColumn<FolieShopItemToShipView>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'order', label: 'Commande', value: (row) => row.orderReference },
   { key: 'remaining', label: 'Reste', numeric: true, value: (row) => row.remaining },
   { key: 'pieces', label: 'À ajouter', numeric: true },

@@ -1,0 +1,120 @@
+<fold-panel-header
+  title="Ajouter des articles"
+  [subtitle]="'Recopiez la facture ' + data().invoice.number + ', commande par commande.'"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    @switch (ordersState()) {
+      @case ('loading') {
+        <fold-loading message="Lecture des commandes…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les commandes">
+          <button foldButton (click)="loadOrders()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (orderOptions().length === 0) {
+          <fold-empty-state
+            title="Aucune commande à facturer"
+            [subtitle]="
+              data().invoice.supplierName +
+              ' n’a pas de commande passée en ' +
+              data().invoice.currencyCode +
+              '.'
+            "
+          >
+            <fold-icon empty-icon name="shopping-cart" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <fold-listbox
+            label="Commande"
+            placeholder="Choisir une commande"
+            [options]="orderOptions()"
+            [value]="orderId()"
+            (selectionChange)="chooseOrder($event)"
+          />
+        }
+        @switch (itemsState()) {
+          @case ('idle') {}
+          @case ('loading') {
+            <fold-loading message="Lecture de la commande…" />
+          }
+          @case ('error') {
+            <fold-empty-state tone="alert" title="Impossible de charger la commande">
+              <button foldButton (click)="loadItems()">Réessayer</button>
+            </fold-empty-state>
+          }
+          @default {
+            @if (rows().length === 0) {
+              <fold-empty-state
+                title="Tous ses articles sont sur la facture"
+                subtitle="Pour changer une quantité ou un prix, corrigez sa ligne."
+              />
+            } @else {
+              <div>
+                <button
+                  foldButton
+                  type="button"
+                  size="sm"
+                  emphasis="outline"
+                  (click)="takeReceived()"
+                  data-take-received
+                >
+                  Reprendre le reçu
+                </button>
+              </div>
+              <fold-data-table
+                caption="Articles de la commande"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns()"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+              >
+                <ng-template foldCell="pieces" let-row>
+                  <fold-number-input
+                    size="sm"
+                    integer
+                    spinner="none"
+                    [ariaLabel]="'Pièces facturées de ' + rowOf(row).sku"
+                    [min]="0"
+                    [value]="piecesOf(rowOf(row))"
+                    (valueChange)="edit(rowOf(row), { pieces: $event })"
+                  />
+                </ng-template>
+                <ng-template foldCell="price" let-row>
+                  <fold-input
+                    size="sm"
+                    [ariaLabel]="'Prix facturé d’une pièce de ' + rowOf(row).sku"
+                    [errors]="errorsOf(rowOf(row))"
+                    [value]="priceOf(rowOf(row))"
+                    (valueChange)="edit(rowOf(row), { price: $event })"
+                  />
+                </ng-template>
+              </fold-data-table>
+            }
+          }
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    {{ submitLabel() }}
+  </button>
+</fold-panel-footer>

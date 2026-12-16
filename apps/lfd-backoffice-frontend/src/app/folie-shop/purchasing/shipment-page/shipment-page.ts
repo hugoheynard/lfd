@@ -23,9 +23,9 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { PageGestures } from '../data/gestures';
 import {
-  PurchasingWarehousesService,
+  PurchasingReferencesService,
   type WarehousesRead,
-} from '../data/purchasing-warehouses.service';
+} from '../data/purchasing-references.service';
 import { ShipmentsService } from '../data/shipments.service';
 import { PackingListsCard } from '../packing-lists-card/packing-lists-card';
 import { ShipmentCostsCard } from '../shipment-costs-card/shipment-costs-card';
@@ -38,8 +38,8 @@ import { ShipmentLinesCard } from '../shipment-lines-card/shipment-lines-card';
  * voyage, son contenu, ses listes de colisage, et ses frais pour qui a le
  * droit de la valeur. Sa réception se fait au stock, pas ici.
  *
- * À l'ouverture : **1 appel** pour le conteneur, 1 pour les entrepôts sous le
- * droit du stock, 1 par liste de colisage, 1 pour les frais sous leur droit.
+ * À l'ouverture : **1 appel** pour le conteneur, 1 pour les entrepôts, 1
+ * par liste de colisage, 1 pour les frais sous leur droit.
  */
 @Component({
   selector: 'app-shipment-page',
@@ -63,7 +63,7 @@ import { ShipmentLinesCard } from '../shipment-lines-card/shipment-lines-card';
 })
 export class ShipmentPage {
   private readonly api = inject(ShipmentsService);
-  private readonly warehousesApi = inject(PurchasingWarehousesService);
+  private readonly references = inject(PurchasingReferencesService);
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
   private readonly gestures = new PageGestures();
@@ -97,7 +97,7 @@ export class ShipmentPage {
 
   async loadWarehouses(): Promise<void> {
     this.warehouses.set(null);
-    this.warehouses.set(await this.warehousesApi.read());
+    this.warehouses.set(await this.references.warehouses());
   }
 
   /** Relit sans vider l'écran. */

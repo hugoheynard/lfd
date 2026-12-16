@@ -1,23 +1,18 @@
 @switch (warehouses()?.state) {
   @case ('ready') {
-    @if (none()) {
+    @if (options().length === 0) {
       <fold-callout variant="warning" data-no-warehouse>
         Aucun entrepôt n’est en service : ouvrez-en un dans « Stock », onglet « Emplacements ».
       </fold-callout>
     } @else {
-      <app-stock-place-picker
+      <fold-listbox
+        placeholder="Choisir un entrepôt"
+        required
         [label]="label()"
-        [kinds]="['warehouse']"
-        [locations]="locations()"
-        [(locationId)]="locationId"
+        [options]="options()"
+        [(value)]="locationId"
       />
     }
-  }
-  @case ('forbidden') {
-    <fold-callout variant="warning" data-warehouses-forbidden>
-      Choisir l’entrepôt demande aussi le droit « Folie Shop — Stock », en lecture. Demandez-le à la
-      personne qui gère les accès de l’équipe.
-    </fold-callout>
   }
   @case ('failed') {
     <fold-callout variant="alert" data-warehouses-failed>

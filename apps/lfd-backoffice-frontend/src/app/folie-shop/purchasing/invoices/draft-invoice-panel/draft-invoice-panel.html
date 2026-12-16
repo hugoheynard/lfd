@@ -1,0 +1,67 @@
+<fold-panel-header
+  title="Nouvelle facture"
+  subtitle="Elle commence en brouillon : vous ajoutez les articles ensuite."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Lecture des fournisseurs…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les fournisseurs">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (supplierOptions().length === 0) {
+          <fold-callout variant="warning" data-no-supplier>
+            Aucun fournisseur n’est en service : créez-en un dans l’onglet « Fournisseurs ».
+          </fold-callout>
+        } @else {
+          <form id="draft-invoice" class="content" (submit)="$event.preventDefault(); submit()">
+            <fold-listbox
+              label="Fournisseur"
+              placeholder="Choisir un fournisseur"
+              required
+              [options]="supplierOptions()"
+              [value]="supplierId()"
+              (selectionChange)="chooseSupplier($event)"
+            />
+            <fold-input
+              label="Numéro de la facture"
+              hint="Recopiez celui du fournisseur."
+              required
+              autocomplete="off"
+              [(value)]="number"
+            />
+            <fold-date label="Date de la facture" required [(value)]="issuedOn" />
+            <app-currency-field
+              hint="Celle de la commande : une facture par devise. Elle ne se change plus ensuite."
+              [list]="currencies"
+              [(code)]="currencyCode"
+            />
+          </form>
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="draft-invoice"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Commencer la facture
+  </button>
+</fold-panel-footer>

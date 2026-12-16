@@ -7,6 +7,7 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import type {
   FolieShopStockCountScope,
@@ -50,7 +51,7 @@ const PICKED_MAX = 500;
 /**
  * **Ouvrir un inventaire** (`plan-stock.md`, § 5.8) : où, et quoi. Se ferme
  * sur son identifiant. **1 ou 2 appels** pour proposer les articles d'un
- * emplacement, l'en-ligne qu'il héberge compris.
+ * emplacement, l'en-ligne qu'il héberge compris, et 1 par code-barres saisi.
  */
 @Component({
   selector: 'app-open-count-panel',
@@ -115,8 +116,15 @@ export class OpenCountPanel {
   protected readonly tooMany = computed(
     () => Math.max(this.skus().length, this.binIds().length) > PICKED_MAX,
   );
+  private readonly list = viewChild(PickList);
+  /** Un code-barres se cherche encore : son article n'est pas dans la liste. */
+  protected readonly searching = computed(() => this.list()?.search.busy() ?? false);
   readonly canSubmit = computed(
-    () => this.location() !== null && this.scope() !== null && !this.gesture.busy(),
+    () =>
+      this.location() !== null &&
+      this.scope() !== null &&
+      !this.searching() &&
+      !this.gesture.busy(),
   );
   /** Le numéro de la dernière lecture : une réponse en retard ne remplace pas la bonne. */
   private reading = 0;

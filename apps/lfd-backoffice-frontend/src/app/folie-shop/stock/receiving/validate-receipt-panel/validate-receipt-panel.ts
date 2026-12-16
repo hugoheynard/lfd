@@ -24,6 +24,7 @@ import {
 
 import { PanelGesture } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
+import { articleName } from '../../data/article-name';
 import { gapLabel, gapRows, type ReceiptRow, receiptTotals } from '../data/receipt-rows';
 import { ReceiptsService } from '../data/receipts.service';
 
@@ -32,7 +33,8 @@ export interface ValidateReceiptPanelData {
 }
 
 const COLUMNS: readonly FoldTableColumn<ReceiptRow>[] = [
-  { key: 'sku', label: 'Article', value: (row) => row.sku },
+  { key: 'sku', label: 'Référence', value: (row) => row.sku },
+  { key: 'name', label: 'Article', value: (row) => articleName(row.article) },
   { key: 'expected', label: 'Annoncé', numeric: true, value: (row) => row.expected },
   { key: 'counted', label: 'Compté', numeric: true, value: (row) => row.good + row.damaged },
   { key: 'damaged', label: 'Dont abîmées', numeric: true, value: (row) => row.damaged },

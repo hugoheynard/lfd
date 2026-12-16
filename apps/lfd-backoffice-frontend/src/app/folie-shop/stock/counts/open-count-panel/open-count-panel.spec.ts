@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { settled } from '../../__tests__/settled';
 import { AT_ONLINE, AT_WAREHOUSE, LOCATIONS } from '../../__tests__/stock-fixture';
+import { StockArticlesService } from '../../data/stock-articles.service';
 import { StockLevelsService } from '../../data/stock-levels.service';
 import { httpRefusal } from '../../transfers/__tests__/http-refusal';
 import { StockCountsService } from '../data/stock-counts.service';
@@ -17,6 +18,7 @@ async function render() {
     providers: [
       { provide: StockCountsService, useValue: { open } },
       { provide: StockLevelsService, useValue: { at } },
+      { provide: StockArticlesService, useValue: { byCode: vi.fn() } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
   });
