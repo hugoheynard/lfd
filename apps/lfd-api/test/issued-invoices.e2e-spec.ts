@@ -505,6 +505,9 @@ describe("les factures depuis le back-office (E6)", () => {
   it("la fiche liste celles de la société ; la comptabilité ouvre une pièce, 404 sinon", async () => {
     const id = await entity();
     const { company, owner } = await payer(id, "patron@port.test");
+    const none = await staff().get(`/admin/companies/${company.id}/invoices`).expect(200);
+    expect(jsonBody<IssuedInvoicesView>(none).invoices).toEqual([]);
+    await staff().get("/admin/companies/inconnu/invoices").expect(404);
     await orderOf(company.id, owner);
     await issue(id);
 

@@ -96,8 +96,9 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- Les factures d'un identifiant de client inconnu se lisent « aucune facture »,
-  pas 404 : prendre l'identifiant d'une lecture, jamais de mémoire.
+- D'autres listes par client peuvent encore rendre une liste vide pour un
+  identifiant inconnu (les factures, elles, répondent 404) : prendre
+  l'identifiant d'une lecture, jamais de mémoire.
 - Les PDF et CSV, et les lectures servies par un `POST`.
 - **L'écriture**, dans un plan à part : des gestes nommés un par un, jamais un
   « écrire n'importe quelle route ».

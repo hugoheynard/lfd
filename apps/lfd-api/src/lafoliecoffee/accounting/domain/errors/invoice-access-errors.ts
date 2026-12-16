@@ -13,6 +13,19 @@ export class InvoiceCompanyNotFoundError extends ResourceNotFoundError {
   }
 }
 
+/**
+ * L'équipe lit les factures d'un client que personne ne connaît. Une liste vide
+ * se lirait « ce client n'a aucune facture », et l'erreur d'identifiant passerait.
+ */
+export class InvoicedClientNotFoundError extends ResourceNotFoundError {
+  constructor(readonly companyId: string) {
+    super(
+      "accounting.invoice.client_not_found",
+      `Client ${companyId} introuvable. Rouvrir sa fiche depuis la liste des comptes clients : cet identifiant n'existe pas.`,
+    );
+  }
+}
+
 /** Membre, mais ni détenteur, ni administrateur, ni facturation. */
 export class InvoiceRoleRequiredError extends AuthorizationError {
   constructor(readonly companyId: string) {

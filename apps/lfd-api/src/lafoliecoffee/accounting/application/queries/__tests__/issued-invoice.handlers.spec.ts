@@ -10,6 +10,7 @@ import {
 } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   InvoiceCompanyNotFoundError,
+  InvoicedClientNotFoundError,
   InvoiceNotFoundError,
   InvoiceRoleRequiredError,
 } from "../../../domain/errors/invoice-access-errors.js";
@@ -25,6 +26,7 @@ import {
   MemoryInvoiceById,
   MemoryPayerInvoices,
 } from "../../services/__tests__/issued-invoice-doubles.js";
+import { CompanyLabelReader } from "../../../domain/ports/company-label.reader.js";
 import { GetIssuedInvoiceHandler } from "../get-issued-invoice.handler.js";
 import { GetMyCompanyInvoiceHandler } from "../get-my-company-invoice.handler.js";
 import {
@@ -302,15 +304,44 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
   });
 });
 
+/** L'annuaire ne connaît que `c_new` ; `asked` dit ce qu'on lui a demandé. */
+class FixedLabels extends CompanyLabelReader {
+  readonly asked: string[] = [];
+
+  labelOf(companyId: string): Promise<string | null> {
+    this.asked.push(companyId);
+    return Promise.resolve(companyId === "c_new" ? "Le Nouveau" : null);
+  }
+}
+
 describe("les factures depuis le back-office (E6)", () => {
+  // Régression : un identifiant inconnu se lisait « aucune facture » (2026-12-16).
+  it("un client inconnu : 404 ; un client sans facture : une liste vide", async () => {
+    const list = new ListCompanyInvoicesHandler(
+      payerInvoices,
+      periods,
+      chorus,
+      DETAIL[2],
+      new FixedLabels(),
+    );
+
+    await expect(list.execute(new ListCompanyInvoicesQuery("inconnu"))).rejects.toBeInstanceOf(
+      InvoicedClientNotFoundError,
+    );
+    expect((await list.execute(new ListCompanyInvoicesQuery("c_new"))).invoices).toEqual([]);
+  });
+
   it("la fiche lit celles de la société ; la comptabilité lit n'importe quelle pièce", async () => {
+    const labels = new FixedLabels();
     const list = await new ListCompanyInvoicesHandler(
       payerInvoices,
       periods,
       chorus,
       DETAIL[2],
+      labels,
     ).execute(new ListCompanyInvoicesQuery("c_other"));
     expect(list.invoices.map((invoice) => invoice.number)).toEqual(["FA-LFD-2026-000003"]);
+    expect(labels.asked).toEqual([]);
 
     const one = await new GetIssuedInvoiceHandler(invoiceById, ...DETAIL).execute(
       new GetIssuedInvoiceQuery("inv_3"),
