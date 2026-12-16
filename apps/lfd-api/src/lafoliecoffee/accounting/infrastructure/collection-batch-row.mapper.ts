@@ -1,5 +1,8 @@
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
-import type { BankRejectionStamp } from "../domain/entities/collection-batch-stamps.js";
+import type {
+  BankRejectionStamp,
+  BatchRejectionOrigin,
+} from "../domain/entities/collection-batch-stamps.js";
 import { sequenceTypeFrom, type SequenceType } from "../domain/services/sepa-sequence.js";
 
 /**
@@ -17,8 +20,17 @@ export function bankRejectionFromRow(
   at: Date | null,
   staffId: string | null,
   reason: string | null,
+  origin: string | null = null,
 ): BankRejectionStamp | null {
-  return at === null || staffId === null || reason === null ? null : { at, staffId, reason };
+  if (at === null || staffId === null || reason === null) {
+    return null;
+  }
+  return { at, staffId, reason, ...(origin === null ? {} : { origin: originFromRow(origin) }) };
+}
+
+/** Le CHECK `collection_batch_rejection_origin_known` tient les deux valeurs. */
+function originFromRow(raw: string): BatchRejectionOrigin {
+  return raw === "never_sent" ? "never_sent" : "bank";
 }
 
 /** La séquence d'une ligne ; la base la tient par `CHECK`, une autre valeur est une ligne corrompue. */

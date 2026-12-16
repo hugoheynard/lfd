@@ -268,8 +268,30 @@ export type SettleOrderOtherwisePayload = z.infer<typeof settleOrderOtherwisePay
 /** `POST …/batches` — l'entité est demandée, jamais devinée. */
 export const constituteBatchesPayloadSchema = z.strictObject({
   legalEntityId: z.string().min(1),
+  /** ISO — la clôture que l'écran montre ; 409 si ce n'est pas la dernière. Absente : la dernière. */
+  periodClosesAt: z.string().min(1).optional(),
 });
 export type ConstituteBatchesPayload = z.infer<typeof constituteBatchesPayloadSchema>;
+
+/** `POST …/closures/send` — télécharger vaut envoi : tous les fichiers de la clôture, ou aucun. */
+export const sendClosureBatchesPayloadSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  periodClosesAt: z.string().min(1),
+});
+export type SendClosureBatchesPayload = z.infer<typeof sendClosureBatchesPayloadSchema>;
+
+/** `POST …/closures/redo` — annule les fichiers pas envoyés et les prépare de nouveau. */
+export const redoClosureBatchesPayloadSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  periodClosesAt: z.string().min(1),
+  /** « J'ai vérifié sur CENET : aucune remise » — exigé si un fichier a été téléchargé. */
+  notSentAttested: z.boolean(),
+});
+export type RedoClosureBatchesPayload = z.infer<typeof redoClosureBatchesPayloadSchema>;
+
+/** `POST …/batches/:id/never-sent` — « J'ai vérifié sur CENET : aucune remise ». */
+export const declareNeverSentPayloadSchema = z.strictObject({ attested: z.literal(true) });
+export type DeclareNeverSentPayload = z.infer<typeof declareNeverSentPayloadSchema>;
 
 /**
  * Une ligne de l'**aperçu du mois** : ce que la prochaine préparation du lot

@@ -1,3 +1,4 @@
+import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { TEST_COLLECTION_MIN_BUSINESS_DAYS } from "../../src/lafoliecoffee/accounting/domain/services/collection-test-file.js";
 import { businessDaysAfter } from "../../src/lafoliecoffee/accounting/domain/services/target2-calendar.js";
 import {
@@ -100,6 +101,28 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
       sub: STAFF,
       path: "/admin/accounting/collection/batches",
       body: { legalEntityId: entityId },
+    };
+  },
+
+  // Le fichier préparé, pas encore envoyé : le rejeu rend le lot refait, sans
+  // annuler celui-là pour en refaire un autre.
+  [routeKey(`${HTTP}/admin-collection-closures.controller.ts`, "redo")]: async (world) => {
+    const { entityId, closesAt } = await invoicedWorld(world);
+    world.clock.set(new Date(closesAt.getTime() + 2 * HOUR_MS));
+    await world.ctx
+      .asSub(STAFF)
+      .post("/admin/accounting/collection/batches")
+      .set(INTENT_KEY, freshIntent())
+      .send({ legalEntityId: entityId })
+      .expect(201);
+    return {
+      sub: STAFF,
+      path: "/admin/accounting/collection/closures/redo",
+      body: {
+        legalEntityId: entityId,
+        periodClosesAt: closesAt.toISOString(),
+        notSentAttested: false,
+      },
     };
   },
 

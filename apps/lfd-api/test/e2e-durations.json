@@ -137,6 +137,7 @@
   "test/collection-batch-preview.e2e-spec.ts": 3795,
   "test/collection-batch-race.e2e-spec.ts": 5669,
   "test/collection-batch-rejected-by-bank.e2e-spec.ts": 7647,
+  "test/collection-closure-sending.e2e-spec.ts": 16000,
   "test/collection-means-invoices.e2e-spec.ts": 7872,
   "test/collection-means-return.e2e-spec.ts": 3401,
   "test/collection-means-statement.e2e-spec.ts": 3750,

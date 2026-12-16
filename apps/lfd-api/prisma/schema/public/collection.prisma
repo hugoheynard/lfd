@@ -106,6 +106,10 @@ model CollectionBatch {
   rejectedByStaffId    String?   @map("rejected_by_staff_id")
   /// Le motif saisi par le staff — texte libre, au registre RGPD.
   rejectionReason      String?   @map("rejection_reason")
+  /// `bank` — la banque a refusé le fichier ; `never_sent` — l'équipe ne l'a
+  /// jamais envoyé. NULL se lit `bank` : c'est ce qu'écrit le rejet.
+  /// Deux CHECK : `collection_batch_rejection_origin_known` et `_is_rejected`.
+  rejectionOrigin      String?   @map("rejection_origin")
 
   /// Les sociétés du cycle sans mandat prélevable : le lot n'est pas
   /// déposable tant qu'il en nomme une (Q2, interdiction gardée).

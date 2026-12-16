@@ -219,6 +219,9 @@ export {
   ORDER_COLLECTION_STATE_LABELS,
   constituteBatchesPayloadSchema,
   rejectBatchByBankPayloadSchema,
+  sendClosureBatchesPayloadSchema,
+  redoClosureBatchesPayloadSchema,
+  declareNeverSentPayloadSchema,
   settleOrderOtherwisePayloadSchema,
 } from "./collection-batch.js";
 export type {
@@ -242,6 +245,9 @@ export type {
   ConstitutedBatchesView,
   OrderCollectionStateView,
   RejectBatchByBankPayload,
+  SendClosureBatchesPayload,
+  RedoClosureBatchesPayload,
+  DeclareNeverSentPayload,
   SettleOrderOtherwisePayload,
 } from "./collection-batch.js";
 export type {

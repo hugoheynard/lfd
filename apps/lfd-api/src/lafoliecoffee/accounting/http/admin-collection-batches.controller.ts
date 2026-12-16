@@ -42,6 +42,7 @@ import {
 } from "../application/queries/collection-batch-queries.js";
 import type { CollectionBatchAudit } from "../application/queries/export-collection-batch-audit.handler.js";
 import type { CollectionBatchFile } from "../application/queries/export-collection-batch-file.handler.js";
+import { parsePeriodClosure } from "../domain/services/invoicing-closures.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 
@@ -95,6 +96,7 @@ export class AdminCollectionBatchesController {
         payload.legalEntityId,
         { kind: "staff", staffId: staffUserId },
         intentKey,
+        payload.periodClosesAt === undefined ? null : parsePeriodClosure(payload.periodClosesAt),
       ),
     );
     return { batchIds };

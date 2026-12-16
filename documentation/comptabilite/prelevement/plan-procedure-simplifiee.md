@@ -1,6 +1,6 @@
 # Plan — la procédure de prélèvement simplifiée
 
-📐 Plan du 2026-12-15, rien de bâti. Demandé par Hugo le même jour.
+📐 Plan du 2026-12-15 ; S1 en production, S2 bâti côté serveur. Demandé par Hugo le même jour.
 
 ## Partie 1 — l'explication simple
 
@@ -142,6 +142,13 @@ partent avec la dernière clôture.
 nouveau : c'est la sortie d'un avis en échec, d'un mandat révoqué ou d'un IBAN
 changé. Un avis **en file** s'attend ; un avis **en échec** se dit tout de suite.
 
+**Bâti en S2** (serveur) : `POST admin/accounting/collection/closures/send`,
+`closures/redo`, `batches/:id/never-sent`, et `periodClosesAt` sur la préparation.
+Deux gardes de plus que prévu : « jamais envoyé » est refusé tant que la remise est
+attestée signée, et « refaire » un fichier déjà téléchargé demande d'avoir vérifié sur
+CENET. « Refaire » tient dans une transaction : si la préparation refuse, rien n'est
+annulé. **Reste pour S3**, avec le réglage : `file.xml` qui refuse un lot pas envoyé.
+
 « Remise signée » et les contrôles quotidiens des retours ne sont pas demandés en
 simplifié, et **rien n'est attesté à la place de quelqu'un**.
 
@@ -192,7 +199,7 @@ de l'équipe ou externes, réglés par société, et une trace par envoi.
 | Lot | Ce qu'il livre                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------------- |
 | S1  | ✅ la prévision et le bilan, dans la page d'aujourd'hui ([§ 16](plan-page-procedure-de-prelevement.md)) |
-| S2  | la clôture attendue, télécharger vaut envoi, « pas envoyé », « refaire » (serveur)                      |
+| S2  | 🟦 la clôture attendue, télécharger vaut envoi, « pas envoyé », « refaire » (serveur, aucun écran)      |
 | S3  | le réglage et la page simplifiée, avec le retour de la banque                                           |
 | S4  | le zip : fichier, factures, écritures                                                                   |
 | S5  | les codes clients créés tout seuls, éteints                                                             |

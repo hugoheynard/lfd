@@ -44,6 +44,36 @@ const rejectedByBank: Phrase = (fact) => {
   );
 };
 
+/** « … a déclaré que le fichier du lot « X » de l'entité « Y » n'a jamais été envoyé. » */
+const neverSent: Phrase = (fact) => {
+  const label = subjectLabelOf(fact);
+  const released = fact.payload['releasedOrderCount'];
+  return byActor(
+    fact,
+    [
+      text('a déclaré que le fichier '),
+      ...(label === null
+        ? [text('d’un lot')]
+        : [text('du lot « '), subject(fact, label), text(' »')]),
+      text(' de '),
+      ...cite(ENTITY[''], fact.payload['legalEntity']),
+      text(' n’a jamais été envoyé à la banque. '),
+      value(`${typeof released === 'number' ? String(released) : '?'} commande(s)`),
+      text(' redeviennent à prélever'),
+    ],
+    [
+      'subjectLabel',
+      'legalEntity',
+      'scheme',
+      'cycleClosesAt',
+      'lineCount',
+      'totalCents',
+      'releasedOrderCount',
+    ],
+  );
+};
+
 export const COLLECTION_BATCH_REJECTION_PHRASES = {
+  'collection.batch_never_sent': neverSent,
   'collection.batch_rejected_by_bank': rejectedByBank,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

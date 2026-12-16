@@ -224,6 +224,11 @@ export const COLLECTION_FACTS = {
   "collection.batch_rejected_by_bank": fact(
     payload({ ...batch, reason: z.string(), releasedOrderCount: count() }),
   ),
+  /**
+   * Dit envoyé, puis déclaré jamais parti (l'équipe a vérifié sur CENET) : ses
+   * commandes redeviennent à prélever, ses arrêtés sont annulés.
+   */
+  "collection.batch_never_sent": fact(payload({ ...batch, releasedOrderCount: count() })),
   /** Son fichier de remise — fait d'IBAN en clair — a été téléchargé. */
   "collection.batch_downloaded": fact(payload(batch)),
   /** Une commande sort du prélèvement : réglée autrement, avec une note. */

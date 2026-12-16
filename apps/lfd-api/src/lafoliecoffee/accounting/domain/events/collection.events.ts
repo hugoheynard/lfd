@@ -107,6 +107,22 @@ export class CollectionBatchRejectedByBankEvent implements JournaledEvent {
   }
 }
 
+/** Un lot dit envoyé ne l'a jamais été : ses commandes redeviennent à prélever. */
+export class CollectionBatchNeverSentEvent implements JournaledEvent {
+  constructor(
+    readonly batch: CollectionBatch,
+    readonly entity: BatchEntity,
+    readonly at: Date,
+    readonly releasedOrderCount: number,
+  ) {}
+
+  journalFact(): JournalFact {
+    return batchFact(COLLECTION_FACT_TYPES.batchNeverSent, this.batch, this.entity, this.at, {
+      releasedOrderCount: this.releasedOrderCount,
+    });
+  }
+}
+
 /** Le fichier de remise d'un lot a été téléchargé. */
 export class CollectionBatchDownloadedEvent implements JournaledEvent {
   constructor(

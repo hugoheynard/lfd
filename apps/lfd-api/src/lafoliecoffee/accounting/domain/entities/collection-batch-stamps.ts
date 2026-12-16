@@ -16,7 +16,17 @@ export type ConstitutionAuthor =
 /** Le rejet du fichier entier par la banque : qui l'a déclaré, quand, pourquoi. */
 export interface BankRejectionStamp extends StaffStamp {
   readonly reason: string;
+  /** Absent : la banque. */
+  readonly origin?: BatchRejectionOrigin | undefined;
 }
+
+/**
+ * Pourquoi un lot déposé ne prélèvera rien : `bank`, la banque a refusé son
+ * fichier (le plus souvent laissé absent) ; `never_sent`, l'équipe ne l'a jamais
+ * envoyé. Des VALEURS : elles
+ * vivent en base (`collection_batch.rejection_origin`).
+ */
+export type BatchRejectionOrigin = "bank" | "never_sent";
 
 /** L'instant de la constitution et son auteur. */
 export interface ConstitutionStamp {
