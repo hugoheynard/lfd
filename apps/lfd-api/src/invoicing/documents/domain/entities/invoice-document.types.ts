@@ -8,8 +8,8 @@ import type { InvoiceHead } from "../../../invoice/domain/entities/invoice.types
  * n'y ajoute que les mots génériques d'EN 16931 (la remise de ligne).
  *
  * Ce format est **figé** par sa fixture (`infrastructure/__tests__/fixtures/invoice-v2/`) :
- * une pièce v2 rendue aujourd'hui l'est pour toujours (`keepOnce`), un champ
- * ajouté ou un rendu changé est un nouveau format, pas une retouche.
+ * une pièce v2 rendue l'est pour toujours (`keepOnce`). Un champ ne s'y ajoute
+ * que facultatif, et son absence doit garder son sens aux pièces déjà émises.
  */
 export interface InvoiceDocumentLine {
   readonly label: string;
@@ -36,6 +36,13 @@ export interface InvoiceDocumentLine {
   readonly group?: string;
   /** La phrase imprimée sous la dernière ligne du groupe (`group`). */
   readonly printedGroupMention?: string;
+  /**
+   * L'arrondi des bons : `amountCents` − arrondi(quantité × prix), en centimes
+   * entiers, jamais zéro. Négatif, le Factur-X l'écrit en remise de ligne
+   * (BG-27) ; positif, en frais de ligne (BG-28). Absent : la ligne ne
+   * regroupe pas des bons dont les arrondis s'écartent.
+   */
+  readonly roundingCents?: number;
 }
 
 /**

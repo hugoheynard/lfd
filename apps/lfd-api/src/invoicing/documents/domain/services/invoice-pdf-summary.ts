@@ -7,12 +7,10 @@ import {
 } from "../../../invoice/domain/entities/invoice.types.js";
 import {
   dueFactsOf,
-  freeDeliveryTexts,
   latePenaltiesText,
   operationText,
   settledText,
   NOTHING_DUE_TEXT,
-  ordersText,
   recoveryIndemnityText,
 } from "./facturx-mentions.js";
 import {
@@ -25,14 +23,16 @@ import {
   RIGHT,
   type TextStyle,
 } from "./invoice-pdf-sheet.js";
+import { drawOrders } from "./invoice-pdf-orders.js";
 import { day, euros, printedIban, vatRateLabel } from "./invoice-pdf-wording.js";
 import { publicDeadlineDaysOf, publicPaymentConditionText } from "./public-invoice-due.js";
 
 /**
  * **Le bas de la facture** (E3b) : la ventilation par taux, les totaux, le
  * règlement, les mentions de paiement d'E0 et les bons couverts, puis le pied
- * de chaque page. Les phrases des mentions sont CELLES du XML
+ * de chaque page. Les phrases des mentions viennent du XML
  * (`facturx-mentions.ts`) : le papier et la donnée ne peuvent pas diverger.
+ * Seul l'escompte gagne un intitulé quand son texte ne le nomme pas.
  */
 
 const BODY: TextStyle = { size: 9, width: CONTENT_WIDTH };
@@ -98,58 +98,86 @@ export function drawTotals(
   sheet.advance(line * rows.length + GAP);
 }
 
-/**
- * Un paragraphe titré : le titre et ses phrases, qui changent de page ensemble.
- * `lines` pose une phrase par ligne — un IBAN ne se coupe pas en deux.
- */
-function paragraph(
-  sheet: InvoiceSheet,
-  title: string,
-  sentences: readonly string[],
-  lines = false,
-): void {
-  const text = sentences.join(lines ? "\n" : " ");
-  const height = sheet.heightOf(title, SECTION) + sheet.heightOf(text, BODY);
+/** Un bloc titré, une phrase par ligne — un IBAN ne se coupe pas en deux. */
+interface MentionBlock {
+  readonly title: string;
+  readonly sentences: readonly string[];
+}
+
+const BLOCK_WIDTH = CONTENT_WIDTH / 2 - 4 * MM;
+const BLOCK_BODY: TextStyle = { ...BODY, width: BLOCK_WIDTH };
+
+function blockHeight(sheet: InvoiceSheet, block: MentionBlock): number {
+  return (
+    sheet.heightOf(block.title, SECTION) + sheet.heightOf(block.sentences.join("\n"), BLOCK_BODY)
+  );
+}
+
+/** Pose un ou deux blocs à la même hauteur ; ils changent de page ensemble. */
+function drawBlocks(sheet: InvoiceSheet, blocks: readonly MentionBlock[]): void {
+  const height = Math.max(...blocks.map((block) => blockHeight(sheet, block)));
   sheet.ensure(height);
-  const titleHeight = sheet.put(title, LEFT, sheet.y, SECTION);
-  sheet.put(text, LEFT, sheet.y + titleHeight, BODY);
-  sheet.advance(height + 2 * MM);
+  blocks.forEach((block, index) => {
+    const x = index === 0 ? LEFT : RIGHT - BLOCK_WIDTH;
+    const titleHeight = sheet.put(block.title, x, sheet.y, SECTION);
+    sheet.put(block.sentences.join("\n"), x, sheet.y + titleHeight, BLOCK_BODY);
+  });
+  sheet.advance(height + GAP);
 }
 
 /**
- * Le règlement (BG-16 figé : prélèvement, RUM, ICS ; la carte : acquittée ;
- * le virement : le compte à créditer et la référence ; sinon l'échéance seule),
- * les mentions de retard, la catégorie d'opération, les bons couverts.
+ * Le règlement à gauche — comment payer se lit d'abord —, les conditions de
+ * paiement à droite, puis les bons couverts. Sans règlement à dire, les
+ * conditions prennent la gauche.
  */
 export function drawMentions(sheet: InvoiceSheet, state: InvoiceHead): void {
+  const settlement = settlementBlock(state);
+  const terms: MentionBlock = {
+    title: "Conditions de paiement",
+    sentences: [
+      latePenaltiesText(state),
+      recoveryIndemnityText(state),
+      earlyPaymentText(state.mentions.earlyPaymentDiscount),
+      operationText(state),
+    ],
+  };
+  drawBlocks(sheet, settlement === null ? [terms] : [settlement, terms]);
+  drawOrders(sheet, state.orders);
+}
+
+/**
+ * Le règlement figé (BG-16) : prélèvement, RUM, ICS ; la carte : acquittée ;
+ * le virement : le compte à créditer et la référence ; `null` quand seule
+ * l'échéance de l'en-tête parle.
+ */
+function settlementBlock(state: InvoiceHead): MentionBlock | null {
   const reference = mandateReferenceOf(state.paymentMeans);
-  if (reference !== null) {
-    paragraph(sheet, "Règlement", [
-      `Prélèvement SEPA à l'échéance — mandat (RUM) ${reference}, ` +
-        `créancier (ICS) ${state.seller.ics}.`,
-    ]);
-  }
-  if (state.prepayment !== null) {
-    paragraph(sheet, "Règlement", [settledText(state), "Reste à payer : 0,00 €."]);
-  }
-  if (state.nothingDue) {
-    paragraph(sheet, "Règlement", [NOTHING_DUE_TEXT]);
-  }
+  const sentences = [
+    ...(reference === null
+      ? []
+      : [
+          "Prélèvement SEPA à l'échéance",
+          `Mandat (RUM) : ${reference}`,
+          `Créancier (ICS) : ${state.seller.ics}`,
+        ]),
+    ...(state.prepayment === null ? [] : [settledText(state), "Reste à payer : 0,00 €."]),
+    ...(state.nothingDue ? [NOTHING_DUE_TEXT] : []),
+  ];
   if (state.paymentMeans?.code === SEPA_CREDIT_TRANSFER) {
-    paragraph(sheet, "Règlement par virement", transferSentences(state), true);
+    return {
+      title: "Règlement par virement",
+      sentences: [...sentences, ...transferSentences(state)],
+    };
   }
-  paragraph(sheet, "Conditions de paiement", [
-    latePenaltiesText(state),
-    recoveryIndemnityText(state),
-    state.mentions.earlyPaymentDiscount,
-    operationText(state),
-  ]);
-  if (state.orders.length > 0) {
-    paragraph(sheet, "Commandes facturées", [
-      ordersText(state.orders),
-      ...freeDeliveryTexts(state.orders),
-    ]);
-  }
+  return sentences.length === 0 ? null : { title: "Règlement", sentences };
+}
+
+/**
+ * L'escompte, toujours nommé : l'entité saisit son texte librement, et un
+ * « néant » posé seul dans la liste ne dirait pas de quoi.
+ */
+function earlyPaymentText(mention: string): string {
+  return /escompte/iu.test(mention) ? mention : `Escompte pour paiement anticipé : ${mention}`;
 }
 
 /**

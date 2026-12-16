@@ -17,8 +17,9 @@ import { translatedRefusal } from "./invoice-refusal-translation.js";
 import type { CitedOrder, GuardedOrderReferences } from "./guarded-order-references.js";
 import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index.js";
 import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
+import { mergeInvoiceLines, type PrintedInvoiceLine } from "./invoice-line-merging.js";
 import { billedUnitPriceMillicents } from "./invoice-net-price.js";
-import type { Invoice as ComputedInvoice, InvoiceLine } from "./invoice-dossier.types.js";
+import type { Invoice as ComputedInvoice } from "./invoice-dossier.types.js";
 import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "./issuing-application.js";
 
 /**
@@ -98,7 +99,10 @@ function requestFromDossier(input: DossierRequestInput): OrderInvoiceRequest {
     invoice: {
       ...request,
       orders: orders.references,
-      lines: invoiceDocumentLinesOf(computed.lines.map(issuedLineOf), computed.vat),
+      lines: invoiceDocumentLinesOf(
+        mergeInvoiceLines(computed.lines).map(issuedLineOf),
+        computed.vat,
+      ),
       vat: computed.vat,
     },
     cited: orders.cited,
@@ -113,10 +117,9 @@ function requestFromDossier(input: DossierRequestInput): OrderInvoiceRequest {
  * (`invoiceVatBreakdown`) sont reprises telles que le simulateur les a
  * rendues ; l'agrégat vérifie qu'elles se recomposent, il ne les refait pas.
  * Seul le prix net (BT-146) peut s'écarter de celui des bons, quand il ne
- * recomposerait plus le montant de la ligne (`invoice-net-price.ts`). Depuis
- * le § 18.6 du plan `plan-remise-par-ligne.md` (2026-11-01), une ligne
- * REGROUPÉE recompose toujours son montant au centime (`invoice-lines.ts`) :
- * le rattrapage ne joue plus que sur la ligne d'UN bon dont le HT ne vaut pas
+ * recomposerait plus le montant de la ligne (`invoice-net-price.ts`). Une
+ * ligne REGROUPÉE garde le prix des bons et dit son écart en arrondi
+ * (`invoice-line-merging.ts`) : le rattrapage ne joue que sur la ligne d'UN bon dont le HT ne vaut pas
  * prix × quantité — celle d'un particulier, dont le HT se déduit d'une
  * étiquette TTC arrondie. La remise de promotion n'est chiffrée que sur un
  * prix émis égal à celui des bons : brut − remise = net, sans approximation.
@@ -175,8 +178,10 @@ function assertSpecimenGuardsPassed(input: InvoiceFromDossierInput): void {
   throw blockedBy(parties, input.orders.blockers);
 }
 
-function issuedLineOf(line: InvoiceLine): InvoiceLineInput {
-  const unitPriceMillicents = billedUnitPriceMillicents(line);
+function issuedLineOf(line: PrintedInvoiceLine): InvoiceLineInput {
+  // Une ligne regroupée garde le prix des bons : son écart est dit en arrondi.
+  const unitPriceMillicents =
+    line.roundingCents === undefined ? billedUnitPriceMillicents(line) : line.unitPriceMillicents;
   const discount =
     unitPriceMillicents === line.unitPriceMillicents ? line.priceDiscount : undefined;
   return {
@@ -190,5 +195,6 @@ function issuedLineOf(line: InvoiceLine): InvoiceLineInput {
     amountCents: line.amountCents,
     ...(discount === undefined ? {} : { priceDiscount: discount }),
     ...(line.substitution === undefined ? {} : { substitution: line.substitution }),
+    ...(line.roundingCents === undefined ? {} : { roundingCents: line.roundingCents }),
   };
 }

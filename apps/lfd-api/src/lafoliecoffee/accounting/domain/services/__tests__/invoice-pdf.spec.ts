@@ -6,8 +6,10 @@ import {
   issueInput,
   issuedInvoice,
   line,
+  SELLER_FACTS,
 } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { InvoicePaymentTerms } from "../../../../../invoicing/channels/issuer/index.js";
 import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/channels/body/index.js";
 import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
 import { facturXArithmeticViolations } from "../../../../../invoicing/channels/documents/index.js";
@@ -146,15 +148,79 @@ describe("renderInvoicePdf — ce que la facture imprime", () => {
       "Indemnité forfaitaire pour frais de recouvrement : 40,00 €.",
       "Pas d'escompte pour paiement anticipé.",
       "livraison de biens",
-      "ORD-001 (reçue le 12/09/2026)",
-      "ORD-002 (reçue le 13/09/2026)",
+      "ORD-001 · reçue le 12/09/2026",
+      "ORD-002 · reçue le 13/09/2026",
       `${state.number} — ${state.seller.name}`,
-      "page 1 / 1",
+      "page 1 / 2",
     ]) {
       expect(printed).toContain(expected);
     }
     expect(printed).not.toContain("�");
     expect(printed).not.toContain("Règlement");
+  });
+
+  it("les conditions de paiement, une par ligne ; un escompte « néant » dit de quoi il parle", async () => {
+    const { latePenaltyRateBasisPoints, recoveryIndemnityCents } = SELLER_FACTS.paymentTerms;
+    const terms = InvoicePaymentTerms.create({
+      latePenaltyRateBasisPoints,
+      recoveryIndemnityCents,
+      earlyPaymentDiscount: "néant",
+    });
+    const invoice = Invoice.issue(
+      issueInput({ sellerFacts: { ...SELLER_FACTS, paymentTerms: terms } }),
+    );
+
+    expect(drawnUnicodeText(await render(invoice))).toContain(
+      [
+        "Conditions de paiement",
+        "Pénalités de retard : 14,15 % l'an.",
+        "Indemnité forfaitaire pour frais de recouvrement : 40,00 €.",
+        "Escompte pour paiement anticipé : néant",
+        "Catégorie d'opération : livraison de biens.",
+      ].join("\n"),
+    );
+  });
+
+  it("chaque commande a son rang, et ses bons dessous, un par ligne", async () => {
+    const orders = [
+      { reference: "ORD-001", receivedOn: "2026-09-12", deliveryNoteNumbers: ["BL-1-1", "BL-1-2"] },
+      { reference: "ORD-002", receivedOn: null, deliveryNoteNumbers: ["BL-2-1"] },
+    ];
+    const invoice = Invoice.issue(issueInput({ orders }));
+
+    expect(drawnUnicodeText(await render(invoice))).toContain(
+      [
+        "Commandes facturées",
+        "ORD-001 · reçue le 12/09/2026",
+        "15,00 € HT",
+        "BL-1-1",
+        "BL-1-2",
+        "ORD-002 · réception non constatée",
+        "0,00 € HT",
+        "BL-2-1",
+        "Total des commandes",
+        "15,00 € HT",
+      ].join("\n"),
+    );
+  });
+
+  it("les commandes ouvrent une page neuve, même quand elles tiendraient sur la première", async () => {
+    const invoice = issuedInvoice();
+    const [first = "", second = ""] = drawnUnicodeText(await render(invoice)).split("(suite)");
+
+    expect(first).toContain("Conditions de paiement");
+    expect(first).not.toContain("ORD-001");
+    expect(second).toContain("Commandes facturées");
+    expect(second).toContain("ORD-002");
+  });
+
+  it("le siège français s'imprime « France », le XML garde le code", async () => {
+    const base = issueInput();
+    const seller = { ...base.seller, addressLines: ["1 rue du Col", "73150 Val d'Isère", "FR"] };
+    const invoice = Invoice.issue({ ...base, seller });
+
+    expect(drawnUnicodeText(await render(invoice))).toContain("73150 Val d'Isère\nFrance\n");
+    expect(renderFacturXml(invoice)).toContain("<ram:CountryID>FR</ram:CountryID>");
   });
 
   it("le prélèvement figé (BG-16) : la RUM et l'ICS du vendeur", async () => {
@@ -163,8 +229,8 @@ describe("renderInvoicePdf — ce que la facture imprime", () => {
     );
     const printed = drawnUnicodeText(await render(invoice));
 
-    expect(printed).toContain("mandat (RUM) RUM-PORT-1");
-    expect(printed).toContain(`créancier (ICS) ${invoice.toState().seller.ics}`);
+    expect(printed).toContain("Mandat (RUM) : RUM-PORT-1");
+    expect(printed).toContain(`Créancier (ICS) : ${invoice.toState().seller.ics}`);
   });
 
   it("le virement figé (V5) : le compte du vendeur figé, la référence, l'échéance — jamais de RUM", async () => {
@@ -301,9 +367,9 @@ describe("renderInvoicePdf — une facture d'organisme public (P3, T1″)", () =
     );
     const printed = drawnUnicodeText(await render(invoice?.invoice ?? fail("témoin absent")));
 
-    expect(printed).toContain(
-      "Paiement à 30 jours à compter de la réception de la facture sur Chorus Pro.",
-    );
+    // En tête, puis au règlement — où la colonne coupe la phrase en lignes.
+    const condition = "Paiement à 30 jours à compter de la réception de la facture sur Chorus Pro.";
+    expect(printed.replace(/\s+/gu, " ").split(condition)).toHaveLength(3);
     expect(printed).not.toContain("Date d'échéance");
     expect(printed).not.toContain("À régler par virement avant le");
   });

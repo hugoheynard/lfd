@@ -13,8 +13,11 @@ import type { InvoiceRow } from "../../../invoice/infrastructure/invoice.mapper.
  * rend. Figée : `test/invoicing-issued-v2.e2e-spec.ts`
  * exige que l'émission v2 écrive, pour chaque cas, exactement ces lignes.
  *
- * 🔴 Une fois livrée, elle ne change plus : une pièce v2 rendue est gardée
- * pour toujours, et le code qui la rend après ce lot doit rendre ces octets.
+ * 🔴 Les `.json` ne changent plus : une pièce v2 se relit pour toujours. Les
+ * `.pdf` tiennent la mise en page du jour : ils ne se régénèrent que pour un
+ * changement de mise en page voulu. Une pièce déjà rendue n'en dépend pas,
+ * son PDF archivé est relu, jamais redessiné (`InvoiceDocumentRenderer`,
+ * vérifié le 2026-12-16).
  */
 export const INVOICE_V2_FIXTURE_DIRECTORY = join(
   dirname(fileURLToPath(import.meta.url)),

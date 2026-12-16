@@ -94,6 +94,25 @@ flowchart LR
   A -->|rejet| R["la créance reste due<br/>(suivi d'encaissement, pas d'avoir)"]
 ```
 
+## La mise en page du PDF
+
+- Le vendeur (« Émetteur ») et l'acheteur (« Facturé à ») sont à la même
+  hauteur, sous le logo et le numéro ; l'adresse de livraison, si elle diffère,
+  se lit sous l'acheteur.
+- Le règlement est à gauche, les conditions de paiement à droite, à la même
+  hauteur ; sans règlement à dire, les conditions prennent la gauche. Une
+  mention par ligne. Un escompte dont le texte
+  ne dit pas le mot (« néant ») gagne l'intitulé « Escompte pour paiement
+  anticipé : ».
+- Les commandes facturées ouvrent toujours une page neuve : une liste
+  (`invoice-pdf-orders.ts`), une
+  commande par rang, la livraison offerte et son HT en face, ses bons de livraison
+  dessous, un par ligne. Une commande ne se coupe pas entre deux pages. La somme des HT, imprimée au
+  pied, vaut le total HT de la facture ; un avoir n'en porte pas. Le XML
+  porte les mêmes faits en note.
+- Une pièce déjà rendue garde son PDF archivé. Seule la copie pour Chorus Pro
+  est redessinée à la demande : elle suit la mise en page du jour.
+
 ## Les mentions de paiement de l'entité
 
 `InvoicePaymentTerms` sur l'entité émettrice (colonnes
@@ -345,18 +364,22 @@ flowchart LR
   vivent en note (BT-13 n'admet qu'une référence). BG-16 : `CreditorReferenceID`
   (ICS), type 59, `DirectDebitMandateID`. `facturXArithmeticViolations(xml)`
   rejoue BR-CO-10 à 16, BR-S-08, BR-S-09.
-- **Les lignes, sans prix moyen** (2026-11-01, plan
-  [`plan-remise-par-ligne.md`](../../promotions/plan-remise-par-ligne.md) § 18.6,
-  point 3) : `aggregateInvoiceLines` (`invoice-lines.ts`) ne regroupe les bons
-  d'un même article, prix, taux, éligibilité et remise de promotion en UNE
-  ligne que si Σ des montants des bons vaut `lineTotalCents(prix, quantité
-totale)`. Sinon, une ligne par bon, chacune à son prix et son montant
-  (trente bons de 5 pièces à 0,8184 € : trente lignes de 4,09 €, pas une
-  ligne de 150 pièces à un prix rattrapé). Le total ne bouge pas : la TVA se
-  calcule sur Σ des lignes par taux, inchangée. `billedUnitPriceMillicents`
-  (`invoice-net-price.ts`) ne joue plus que sur la ligne d'UN bon dont le HT
-  n'est pas prix × quantité — celle d'un particulier, HT déduit d'une
-  étiquette TTC arrondie.
+- **Les lignes, regroupées et sans prix moyen** (décidé par Hugo le
+  2026-12-16) : une ligne par article, prix, taux, éligibilité et remise. Le
+  montant est Σ des montants des bons, le prix celui des bons. Quand
+  quantité × prix ne retombe pas sur le montant, l'écart se dit à part :
+  « Arrondi des bons : −0,02 € » sur le PDF, remise de ligne (BG-27) ou frais
+  de ligne (BG-28) dans le Factur-X (`roundingCents`, champ facultatif du corps
+  v2). Au-delà d'un centime par bon, ce n'est plus un arrondi : les lignes
+  restent bon par bon. Base, TVA et total ne bougent pas.
+  - Le **dossier** garde le découpage d'`aggregateInvoiceLines`
+    (`invoice-lines.ts`) : une ligne par bon quand le regroupement ne recompose
+    pas. `mergeInvoiceLines` (`invoice-line-merging.ts`) ne joue qu'à
+    l'émission et sur le PDF du devis de période, parce que l'empreinte d'un
+    devis se calcule sur les lignes du dossier.
+  - `billedUnitPriceMillicents` (`invoice-net-price.ts`) ne joue que sur la
+    ligne d'UN bon dont le HT n'est pas prix × quantité — celle d'un
+    particulier, HT déduit d'une étiquette TTC arrondie.
 - **La remise d'une promotion « dans le prix affiché »** (même plan, point 2 ;
   CGI art. 242 nonies A) : lue dans la trace de prix figée de la ligne de
   commande (`order_lines.base_price_millicents`, `pricing_steps`,

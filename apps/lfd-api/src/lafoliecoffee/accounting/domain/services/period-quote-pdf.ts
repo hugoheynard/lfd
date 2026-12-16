@@ -6,6 +6,7 @@ import type { PeriodQuoteSnapshot } from "../entities/period-quote.js";
 import type { InvoicePdfFonts } from "../../../../invoicing/channels/documents/index.js";
 import { renderFacturXPdf } from "../../../../invoicing/channels/documents/index.js";
 import { simulateInvoiceDossier } from "./invoice-dossier.js";
+import { mergeInvoiceLines } from "./invoice-line-merging.js";
 import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
 import { drawWatermark } from "../../../../invoicing/channels/documents/index.js";
 import { drawLineTable } from "../../../../invoicing/channels/documents/index.js";
@@ -82,7 +83,7 @@ export function renderPeriodQuotePdf(input: PeriodQuotePdfInput): Promise<Buffer
       drawPeriodQuoteParties(sheet, quote, input.seller, input.mercuriale);
       // Le devis n'est pas une pièce : ses lignes se composent comme celles
       // de la facture qu'il annonce, pour s'imprimer par le même tableau.
-      drawLineTable(sheet, invoiceDocumentLinesOf(invoice.lines, invoice.vat));
+      drawLineTable(sheet, invoiceDocumentLinesOf(mergeInvoiceLines(invoice.lines), invoice.vat));
       drawVatBreakdown(sheet, invoice);
       drawTotals(sheet, { vat: invoice.vat, correctedInvoiceId: null });
       drawReturnRequest(sheet);

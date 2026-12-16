@@ -16,10 +16,9 @@ import { day, documentTitle, euros } from "./invoice-pdf-wording.js";
 import { publicDeadlineDaysOf, publicPaymentConditionText } from "./public-invoice-due.js";
 
 /**
- * **L'en-tête de la facture** (E3b) : le vendeur et son logo à gauche, la
- * pièce à droite (titre, numéro, dates), puis l'acheteur et l'adresse de
- * livraison. Tout est lu sur la pièce figée : rien ne vient de l'entité du
- * jour.
+ * **L'en-tête de la facture** (E3b) : le logo à gauche et la pièce à droite
+ * (titre, numéro, dates), puis le vendeur et l'acheteur côte à côte. Tout est
+ * lu sur la pièce figée : rien ne vient de l'entité du jour.
  */
 
 const LOGO_SIZE = 22 * MM;
@@ -44,12 +43,21 @@ function stack(
   return height;
 }
 
+/**
+ * Le siège figé finit par un code pays (`LegalAddress.lines`) ; imprimé, la
+ * France se dit en toutes lettres, comme sur l'adresse de l'acheteur. Le XML
+ * garde le code.
+ */
+function printedCountry(line: string): string {
+  return line === "FR" ? "France" : line;
+}
+
 /** Les mentions du vendeur que le Code de commerce exige sur la pièce. */
 function sellerLines(state: InvoiceHead): readonly string[] {
   const { seller } = state;
   return [
     `${seller.legalForm} au capital de ${euros(seller.shareCapitalCents)}`,
-    ...seller.addressLines,
+    ...seller.addressLines.map(printedCountry),
     seller.rcs.trim() === ""
       ? `SIREN ${seller.siren}`
       : `SIREN ${seller.siren} — RCS ${seller.rcs.trim()}`,
@@ -116,25 +124,40 @@ export function budgetCommitmentLines(
   return parts.length === 0 ? [] : [parts.join(" — ")];
 }
 
-/** Le vendeur (sous son logo s'il existe) et la pièce, côte à côte. */
+/** Le logo et la pièce, côte à côte. */
 export function drawHeader(sheet: InvoiceSheet, state: InvoiceDocument, logo: Buffer | null): void {
   const top = sheet.y;
-  let sellerY = top;
   if (logo !== null) {
     sheet.doc.image(logo, LEFT, top, { fit: [LOGO_SIZE, LOGO_SIZE] });
-    sellerY += LOGO_SIZE + 3 * MM;
   }
-  sellerY += sheet.put(state.seller.name, LEFT, sellerY, STRONG);
-  sellerY += stack(sheet, sellerLines(state), LEFT, sellerY, BODY);
   const titleStyle: TextStyle = { size: 20, bold: true, width: COLUMN, align: "right" };
   let pieceY = top + sheet.put(documentTitle(state), RIGHT_COLUMN_X, top, titleStyle);
   pieceY += stack(sheet, pieceLines(state), RIGHT_COLUMN_X, pieceY, { ...BODY, align: "right" });
-  sheet.advance(Math.max(sellerY, pieceY) - top + 6 * MM);
+  sheet.advance(Math.max(logo === null ? 0 : LOGO_SIZE, pieceY - top) + 6 * MM);
 }
 
-/** L'acheteur (le payeur légal, Q3) et, si elle diffère, l'adresse de livraison. */
+/** Un bloc d'identité : son intitulé, son nom, ses lignes. */
+interface PartyBlock {
+  readonly label: string;
+  readonly name: string | null;
+  readonly lines: readonly string[];
+}
+
+/** Pose un bloc ; rend sa hauteur. */
+function drawParty(sheet: InvoiceSheet, party: PartyBlock, x: number, y: number): number {
+  const labelHeight = sheet.put(party.label, x, y, LABEL);
+  const nameHeight = party.name === null ? 0 : sheet.put(party.name, x, y + labelHeight, STRONG);
+  const head = labelHeight + nameHeight;
+  return head + stack(sheet, party.lines, x, y + head, BODY);
+}
+
+/**
+ * Le vendeur à gauche et l'acheteur (le payeur légal, Q3) à droite, à la même
+ * hauteur ; sous l'acheteur, l'adresse de livraison si elle diffère. Toujours
+ * en première page, juste sous l'en-tête : aucun saut de page à prévoir.
+ */
 export function drawParties(sheet: InvoiceSheet, state: InvoiceHead): void {
-  const { buyer } = state;
+  const { buyer, seller } = state;
   const buyerLines = [
     buyer.legalForm,
     ...buyer.billingAddressLines,
@@ -142,18 +165,27 @@ export function drawParties(sheet: InvoiceSheet, state: InvoiceHead): void {
     ...(buyer.vatNumber === "" ? [] : [`TVA intracommunautaire ${buyer.vatNumber}`]),
   ].filter((line) => line !== "");
   const delivery = state.deliveryAddressLines ?? [];
-  const height =
-    sheet.heightOf("Facturé à", LABEL) +
-    sheet.heightOf(buyer.name, STRONG) +
-    buyerLines.reduce((total, line) => total + sheet.heightOf(line, BODY), 0);
-  sheet.ensure(height);
   const top = sheet.y;
-  const labelHeight = sheet.put("Facturé à", RIGHT_COLUMN_X, top, LABEL);
-  const nameHeight = sheet.put(buyer.name, RIGHT_COLUMN_X, top + labelHeight, STRONG);
-  stack(sheet, buyerLines, RIGHT_COLUMN_X, top + labelHeight + nameHeight, BODY);
+  const sellerHeight = drawParty(
+    sheet,
+    { label: "Émetteur", name: seller.name, lines: sellerLines(state) },
+    LEFT,
+    top,
+  );
+  let buyerHeight = drawParty(
+    sheet,
+    { label: "Facturé à", name: buyer.name, lines: buyerLines },
+    RIGHT_COLUMN_X,
+    top,
+  );
   if (delivery.length > 0) {
-    const deliveryLabel = sheet.put("Livré à", LEFT, top, LABEL);
-    stack(sheet, delivery, LEFT, top + deliveryLabel, BODY);
+    buyerHeight += 3 * MM;
+    buyerHeight += drawParty(
+      sheet,
+      { label: "Livré à", name: null, lines: delivery },
+      RIGHT_COLUMN_X,
+      top + buyerHeight,
+    );
   }
-  sheet.advance(height + 6 * MM);
+  sheet.advance(Math.max(sellerHeight, buyerHeight) + 6 * MM);
 }

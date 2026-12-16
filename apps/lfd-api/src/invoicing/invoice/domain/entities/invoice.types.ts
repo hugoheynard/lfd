@@ -119,6 +119,8 @@ export interface InvoiceLineInput {
     /** « Remplacement de 10 × Croissant (CMD-1042) », ou « Complément de CMD-1042 ». */
     readonly phrase: string;
   };
+  /** L'écart d'arrondi des bons regroupés sur la ligne (`InvoiceDocumentLine.roundingCents`). */
+  readonly roundingCents?: number;
 }
 
 /**

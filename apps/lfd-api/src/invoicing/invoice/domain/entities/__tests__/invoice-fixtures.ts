@@ -186,6 +186,7 @@ export function documentLineOf(line: InvoiceLineInput): InvoiceDocumentLine {
     unitPriceMillicents: line.unitPriceMillicents,
     vatRate: line.vatRate,
     amountCents: line.amountCents,
+    ...(line.roundingCents === undefined ? {} : { roundingCents: line.roundingCents }),
     ...(priceDiscount === undefined
       ? {}
       : {

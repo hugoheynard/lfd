@@ -64,6 +64,11 @@ export class InvoiceSheet {
     if (this.fits(height)) {
       return;
     }
+    this.openPage();
+  }
+
+  /** Ouvre une page, quelle que soit la place qui reste. */
+  openPage(): void {
     this.doc.addPage();
     this.cursor = TOP;
     this.onNewPage(this);
