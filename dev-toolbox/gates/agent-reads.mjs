@@ -10,8 +10,7 @@
  * Elle refuse :
  *
  * - dans un contrôleur, un `@Get` qui exécute une commande, en direct ou par une
- *   autre méthode de la classe — sauf les anciennes adresses d'`OLD_ADDRESSES`,
- *   comptées, qui ne peuvent que décroître ;
+ *   autre méthode de la classe ;
  * - un `@QueryHandler` qui reçoit de quoi écrire (`CommandBus`,
  *   `ActivityRecorder`) ;
  * - une lecture de l'annuaire sans `@AgentRead("…")`, ou dont la phrase est trop
@@ -34,21 +33,6 @@ import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SRC = join(ROOT, "apps", "lfd-api", "src");
 const SKIP_DIRS = new Set(["__tests__", "client"]);
-
-/**
- * Les `GET` devenus des `POST` le 2026-12-16, gardés pour les pages ouvertes avant
- * ce déploiement. À vider au déploiement suivant ; rien n'y entre.
- */
-const HTTP = "apps/lfd-api/src/lafoliecoffee";
-const OLD_ADDRESSES = new Set([
-  `${HTTP}/accounting/http/admin-account-bank-exports.controller.ts#fileByGet`,
-  `${HTTP}/accounting/http/admin-collection-batches.controller.ts#fileByGet`,
-  `${HTTP}/accounting/http/admin-collection-tests.controller.ts#bankAccountByGet`,
-  `${HTTP}/accounting/http/admin-mandate-bank-exports.controller.ts#fileByGet`,
-  `${HTTP}/delivery-notes/http/admin-counter-delivery-notes.controller.ts#carrierPdfByGet`,
-  `${HTTP}/delivery-notes/http/admin-order-delivery-notes.controller.ts#carrierPdfByGet`,
-  `${HTTP}/delivery-notes/http/admin-order-delivery-notes.controller.ts#clientPdfByGet`,
-]);
 
 /** Les décorateurs qui ouvrent une route à l'équipe (`admin-surface.decorator.ts`). */
 const STAFF = new Set([
@@ -175,26 +159,19 @@ function* sources(dir) {
 function main() {
   const found = [];
   const reads = [];
-  const old = new Set();
   for (const path of sources(SRC)) {
     const source = readFileSync(path, "utf8");
     const file = relative(ROOT, path);
     if (path.endsWith(".controller.ts")) {
       reads.push(...describedReadsIn(source).map((read) => ({ file, ...read })));
       for (const { line, name } of writingReadsIn(source)) {
-        if (OLD_ADDRESSES.has(`${file}#${name}`)) old.add(`${file}#${name}`);
-        else found.push({ file, line, message: `\`${name}\` est un GET qui exécute une commande` });
+        found.push({ file, line, message: `\`${name}\` est un GET qui exécute une commande` });
       }
     }
     const line = writingHandlerLine(source);
     if (line !== null) {
       found.push({ file, line, message: "ce handler de lecture reçoit de quoi écrire" });
     }
-  }
-  for (const gone of OLD_ADDRESSES) {
-    if (old.has(gone)) continue;
-    const [file] = gone.split("#");
-    found.push({ file, line: 1, message: `\`${gone}\` n'écrit plus : le retirer d'OLD_ADDRESSES` });
   }
   const faults = descriptionFaults(reads);
   if (faults.length > 0) {
@@ -217,7 +194,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `${OK} agent-reads : ${String(reads.length)} lecture(s) décrites ; ${String(old.size)} ancienne(s) adresse(s) GET qui écrivent, à retirer.`,
+    `${OK} agent-reads : ${String(reads.length)} lecture(s) décrites, aucun GET n'écrit.`,
   );
 }
 

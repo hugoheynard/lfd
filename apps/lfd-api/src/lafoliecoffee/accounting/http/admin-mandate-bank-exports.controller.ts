@@ -115,20 +115,6 @@ export class AdminMandateBankExportsController {
     return file.csv;
   }
 
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get(":id/mandate-exports/:exportId/file.csv")
-  @RequirePermission("b2b_accounting:write")
-  @Header("Content-Type", "text/csv; charset=us-ascii")
-  @Header("Cache-Control", "no-store")
-  fileByGet(
-    @StaffUserId() staffUserId: string,
-    @Param("id") id: string,
-    @Param("exportId") exportId: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<string> {
-    return this.file(staffUserId, id, exportId, response);
-  }
-
   /** La banque l'a importé ; 409 si c'est déjà dit. */
   @Post(":id/mandate-exports/:exportId/imported")
   @HttpCode(HttpStatus.NO_CONTENT)

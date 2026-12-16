@@ -67,11 +67,6 @@ tient. La réponse ne contient que les lectures permises au compte qui demande.
    fichier. Le cockpit dit lui-même ce qu'il a affiché (`POST
 /admin/cockpit/shown`).
 
-Sept anciennes adresses `GET` de ces fichiers restent servies pour les pages
-ouvertes avant le passage au `POST` ; elles délèguent au même geste et se
-retirent au déploiement suivant (`OLD_ADDRESSES`, dans la porte). Aucune n'est
-dans l'annuaire : les fichiers n'y entrent pas.
-
 ⚠️ Ces gardes évitent une **erreur** de l'agent. Elles n'arrêtent pas un agent
 hostile : la session de Hugo, elle, sait écrire (même limite que
 [`outils-agent-droits.md`](../droits-et-permissions/outils-agent-droits.md)).
@@ -97,7 +92,7 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- Éprouver en production, une fois déployé.
+- Éprouver en production : en ligne depuis le 2026-12-16, pas encore essayé.
 - Les PDF et CSV, et les lectures servies par un `POST`.
 - **L'écriture**, dans un plan à part : des gestes nommés un par un, jamais un
   « écrire n'importe quelle route ».

@@ -158,19 +158,6 @@ export class AdminCollectionTestsController {
     return new StreamableFile(Buffer.from(file.csv, "latin1"));
   }
 
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get("debtors/:companyId/bank-account.csv")
-  @RequirePermission("collection_test:write")
-  @Header("Content-Type", "text/csv; charset=iso-8859-1")
-  @Header("Cache-Control", "no-store")
-  bankAccountByGet(
-    @StaffUserId() staffUserId: string,
-    @Param("companyId") companyId: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<StreamableFile> {
-    return this.bankAccount(staffUserId, companyId, response);
-  }
-
   /**
    * Le fichier GARDÉ d'un envoi — mêmes octets à chaque téléchargement,
    * empreinte vérifiée.

@@ -84,17 +84,6 @@ export class AdminOrderDeliveryNotesController {
     return new StreamableFile(pdf.bytes);
   }
 
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get(":number/carrier.pdf")
-  carrierPdfByGet(
-    @Param("orderId") orderId: string,
-    @Param("number") number: string,
-    @StaffUserId() staffUserId: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<StreamableFile> {
-    return this.carrierPdf(orderId, number, staffUserId, response);
-  }
-
   /** Le BL chiffré, téléchargé — le même que celui du client. */
   @Post(":number/client.pdf")
   @HttpCode(HttpStatus.OK)
@@ -116,17 +105,6 @@ export class AdminOrderDeliveryNotesController {
       contentDispositionAttachment(sanitiseFileName(pdf.fileName, "bon-de-livraison.pdf")),
     );
     return new StreamableFile(pdf.bytes);
-  }
-
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get(":number/client.pdf")
-  clientPdfByGet(
-    @Param("orderId") orderId: string,
-    @Param("number") number: string,
-    @StaffUserId() staffUserId: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<StreamableFile> {
-    return this.clientPdf(orderId, number, staffUserId, response);
   }
 
   /** Une version figée du BL chiffré, téléchargée — sans trace d'impression. */

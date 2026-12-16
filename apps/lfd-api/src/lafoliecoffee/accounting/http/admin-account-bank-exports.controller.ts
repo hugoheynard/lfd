@@ -134,20 +134,6 @@ export class AdminAccountBankExportsController {
     return new StreamableFile(Buffer.from(file.csv, "latin1"));
   }
 
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get(":id/account-exports/:exportId/file.csv")
-  @RequirePermission("b2b_accounting:write")
-  @Header("Content-Type", "text/csv; charset=iso-8859-1")
-  @Header("Cache-Control", "no-store")
-  fileByGet(
-    @StaffUserId() staffUserId: string,
-    @Param("id") id: string,
-    @Param("exportId") exportId: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<StreamableFile> {
-    return this.file(staffUserId, id, exportId, response);
-  }
-
   /** La banque l'a importé ; 409 si l'export est déjà clos. */
   @Post(":id/account-exports/:exportId/imported")
   @HttpCode(HttpStatus.NO_CONTENT)

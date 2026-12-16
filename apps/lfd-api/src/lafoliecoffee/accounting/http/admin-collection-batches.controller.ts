@@ -189,18 +189,6 @@ export class AdminCollectionBatchesController {
     return file.xml;
   }
 
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get("batches/:id/file.xml")
-  @RequirePermission("b2b_accounting:write")
-  @Header("Content-Type", "application/xml; charset=utf-8")
-  fileByGet(
-    @StaffUserId() staffUserId: string,
-    @Param("id") id: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<string> {
-    return this.file(staffUserId, id, response);
-  }
-
   @Get("batches/:id/audit.csv")
   @Header("Content-Type", "text/csv; charset=utf-8")
   async audit(

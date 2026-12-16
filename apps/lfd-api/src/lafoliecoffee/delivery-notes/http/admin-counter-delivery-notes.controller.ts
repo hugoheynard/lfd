@@ -1,14 +1,5 @@
 import { contentDispositionInline, sanitiseFileName } from "@lfd/storage";
-import {
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-  Res,
-  StreamableFile,
-} from "@nestjs/common";
+import { Controller, HttpCode, HttpStatus, Param, Post, Res, StreamableFile } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";
 
@@ -71,15 +62,5 @@ export class AdminCounterDeliveryNotesController {
       contentDispositionInline(sanitiseFileName(pdf.fileName, "bon-de-livraison-transport.pdf")),
     );
     return new StreamableFile(pdf.bytes);
-  }
-
-  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
-  @Get("carrier.pdf")
-  carrierPdfByGet(
-    @Param("orderId") orderId: string,
-    @StaffUserId() staffUserId: string,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<StreamableFile> {
-    return this.carrierPdf(orderId, staffUserId, response);
   }
 }
