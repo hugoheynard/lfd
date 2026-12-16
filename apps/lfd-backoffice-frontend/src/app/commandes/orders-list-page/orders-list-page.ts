@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { AdminOrderRow, AdminOrderSort } from '@lfd/contracts';
+import type { AdminOrderRow, AdminOrderSort, AdminOrdersPage } from '@lfd/contracts';
 import type { AccountAlertView } from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -25,13 +25,11 @@ import {
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
-  FoldPaginatorComponent,
   FoldPanelHostService,
   FoldSearchComponent,
   FoldTabPanelComponent,
   FoldTabsComponent,
   type FoldPanelHandle,
-  type FoldPaginatorLabels,
   type FoldTabItem,
   type FoldTableEmpty,
 } from 'fold-ng';
@@ -39,6 +37,7 @@ import {
 import { FROM_ORDER_LIST } from '../order-list-return';
 import { AccountAlertRulesService } from '../../fiche-client/alertes/account-alert-rules.service';
 import { PermissionsStore } from '../../auth/permissions.store';
+import { inBatches } from '../../shared/in-batches';
 import { parisToday } from '../../shared/paris-today';
 import { NewOrderDialog } from '../new-order-dialog/new-order-dialog';
 import { OrdersListMasthead } from '../orders-list-masthead/orders-list-masthead';
@@ -96,17 +95,21 @@ let savedListScroll: number | null = null;
 /** Combien de temps on attend, au plus, que la liste ait sa hauteur au retour. */
 const SCROLL_RESTORE_TIMEOUT_MS = 3000;
 
-/** Le paginator parle anglais par défaut ; cet écran, non. */
-const PAGINATOR_LABELS: FoldPaginatorLabels = {
-  pageSize: 'Commandes par page',
-  perPage: 'par page',
-  nav: 'Pagination des commandes',
-  previous: 'Page précédente',
-  next: 'Page suivante',
-  empty: 'Aucune commande',
-  page: (page) => `Page ${page}`,
-  range: (start, end, total) => `${start}–${end} sur ${total}`,
-};
+/**
+ * Le plus grand nombre de commandes que le serveur rend d'un coup : une liste
+ * déjà déroulée se relit en peu d'appels, pas en un par tranche de cinquante.
+ */
+const MAX_READ = 200;
+
+/** À combien du bas la suite se demande : elle arrive avant qu'on l'attende. */
+const AHEAD_PX = 600;
+
+/** Le corps, ou le tableau quand c'est lui qui défile (au bureau). */
+function scrollerOf(body: HTMLElement): HTMLElement {
+  return body.scrollHeight > body.clientHeight
+    ? body
+    : (body.querySelector<HTMLElement>('.folddt-scroll') ?? body);
+}
 
 /**
  * Les listes. Une tentative de règlement par carte abandonnée garde son
@@ -162,7 +165,7 @@ const OPEN_CARTS_TAB = 'open_carts';
  */
 const TO_CONFIRM_TAB = 'to_confirm';
 const TO_APPROVE_TAB = 'adjustments_to_approve';
-/** « À clore » : la validation finale, par facture du prochain cycle (Hugo, 2026-12-15). */
+/** « À pointer » : la validation finale, par facture du prochain cycle (Hugo, 2026-12-15). */
 const TO_CLOSE_TAB = 'to_close';
 
 /**
@@ -256,11 +259,12 @@ function sameFilters(left: OrderListFilters, right: OrderListFilters): boolean {
  * recharge. Un filtre changé RÉÉCRIT l'adresse (`replaceUrl`) au lieu d'empiler
  * une entrée d'historique par frappe.
  *
- * Pages **numérotées** de 50 (2026-10-23, comme Comptes clients) : le numéro
- * vit dans l'adresse (`page`, absent = 1), à côté des filtres, pour qu'un
- * retour depuis le détail retombe sur la même page. Un filtre réécrit
- * l'adresse sans `page` : il ramène donc à la première. Le total vient du
- * serveur, qui ne compte que ce que les filtres laissent passer.
+ * **La liste se déroule** par tranches de 50 (décidé par Hugo le 2026-12-16) :
+ * en approchant du bas, la suivante s'ajoute. `page`, dans l'adresse, dit
+ * combien de tranches sont à l'écran (absent = 1), pour qu'un retour depuis le
+ * détail retrouve sa liste. Un filtre réécrit l'adresse sans `page` : il repart
+ * de la première. Le total vient du serveur, qui ne compte que ce que les
+ * filtres laissent passer.
  */
 @Component({
   selector: 'app-orders-list-page',
@@ -276,7 +280,6 @@ function sameFilters(left: OrderListFilters, right: OrderListFilters): boolean {
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
-    FoldPaginatorComponent,
     FoldSearchComponent,
     FoldTabPanelComponent,
     OrderDraftsList,
@@ -403,9 +406,10 @@ export class OrdersListPage {
   protected readonly total = signal(0);
 
   protected readonly pageSize = ORDER_LIST_PAGE_SIZE;
-  /** Taille fixe : pas de sélecteur. */
-  protected readonly pageSizes: readonly number[] = [];
-  protected readonly paginatorLabels = PAGINATOR_LABELS;
+  /** La tranche suivante est en vol : ni second appel, ni second clic. */
+  protected readonly extending = signal(false);
+  /** La tranche suivante a échoué : le défilement n'insiste pas, le bouton reprend. */
+  protected readonly extendFailed = signal(false);
 
   protected readonly ANY = ANY;
   protected readonly clienteleChoices = CLIENTELE_CHOICES;
@@ -433,7 +437,8 @@ export class OrdersListPage {
 
   /**
    * Le bouton filtre. Au téléphone, une feuille du bas, comme « Nouvelle
-   * commande » (Hugo, 2026-11-28) ; ailleurs, les champs se déplient en place.
+   * commande » (Hugo, 2026-11-28) ; ailleurs, les champs se déplient
+   * dans le bandeau (ils y sont toujours sur grand écran).
    */
   protected toggleFilters(): void {
     if (!this.narrow()) {
@@ -536,7 +541,7 @@ export class OrdersListPage {
         // Sans compte : le lire chiffrerait toutes les factures du cycle à
         // chaque ouverture de la liste.
         this.queues.closable
-          ? [{ key: TO_CLOSE_TAB, label: 'À clore', icon: 'receipt', badge: null }]
+          ? [{ key: TO_CLOSE_TAB, label: 'À pointer', icon: 'receipt', badge: null }]
           : [],
       ),
   );
@@ -558,7 +563,7 @@ export class OrdersListPage {
   protected readonly toConfirmTab = computed(() => this.adjustmentsView() === TO_CONFIRM_TAB);
   /** « Rattrapages à valider » : les propositions qui attendent leur validation. */
   protected readonly toApproveTab = computed(() => this.adjustmentsView() === TO_APPROVE_TAB);
-  /** « À clore » : les factures du prochain cycle et leurs bons à valider. */
+  /** « À pointer » : les factures du prochain cycle et leurs bons à valider. */
   protected readonly toCloseTab = computed(() => this.adjustmentsView() === TO_CLOSE_TAB);
   /** Un onglet de rattrapage : la recherche du bandeau, et rien d'autre. */
   protected readonly adjustmentsTab = computed(
@@ -610,6 +615,14 @@ export class OrdersListPage {
   private generation = 0;
 
   constructor() {
+    // En CAPTURE : un `scroll` ne remonte pas, et au bureau c'est le tableau
+    // qui défile, dans le corps.
+    effect((onCleanup) => {
+      const body = this.body()?.nativeElement;
+      const listener = (event: Event): void => this.onScroll(event);
+      body?.addEventListener('scroll', listener, { capture: true, passive: true });
+      onCleanup(() => body?.removeEventListener('scroll', listener, { capture: true }));
+    });
     // La page quittée, sa feuille des filtres ne reste pas ouverte sur la suivante.
     inject(DestroyRef).onDestroy(() => this.closeFiltersSheet());
     void this.palette.refresh();
@@ -648,48 +661,67 @@ export class OrdersListPage {
     { quiet = false }: { readonly quiet?: boolean } = {},
   ): Promise<void> {
     const generation = ++this.generation;
-    // Ajouter la page suivante garde la liste à l'écran, comme une relecture de fond.
-    const extending =
-      this.narrow() &&
-      this.stacked?.key === JSON.stringify(filters) &&
-      this.stacked.pages === page - 1;
+    const key = JSON.stringify(filters);
+    const held = this.stacked;
+    // Ajouter la tranche suivante garde la liste à l'écran, comme une relecture de fond.
+    const extending = !quiet && held !== null && held.key === key && held.pages === page - 1;
     const background = (quiet || extending) && this.state() === 'ready';
     if (!background) {
       this.state.set('loading');
     }
+    this.extending.set(extending);
+    this.extendFailed.set(false);
     try {
-      const result = this.narrow()
-        ? await this.readStacked(filters, page)
-        : await this.orders.list({ ...filtersToQuery(filters), page, limit: ORDER_LIST_PAGE_SIZE });
+      const result = extending
+        ? await this.readPage(filters, page)
+        : await this.readFirstPages(filters, page);
       if (generation !== this.generation) {
         return;
       }
       const lastPage = Math.max(1, Math.ceil(result.total / ORDER_LIST_PAGE_SIZE));
-      // Une adresse gardée après que la liste a rétréci : on recale sur la
-      // dernière page plutôt que d'afficher un vide qui n'en est pas un.
-      if (result.rows.length === 0 && page > lastPage) {
+      // Une adresse gardée après que la liste a rétréci : elle dit de nouveau
+      // ce qui est à l'écran.
+      if (page > lastPage) {
         this.goToPage(lastPage);
         return;
       }
-      this.rows.set(result.rows);
-      void this.pointedOrders.of(result.rows).then((pointed) => {
-        if (generation === this.generation) {
-          this.pointed.set(pointed);
-        }
-      });
+      const shown = new Set(extending ? this.rows().map((row) => row.id) : []);
+      // Une commande passée entre deux lectures décale les tranches : une ligne
+      // déjà à l'écran ne s'ajoute pas une seconde fois.
+      const added = result.rows.filter((row) => !shown.has(row.id));
+      this.rows.set(extending ? [...this.rows(), ...added] : added);
+      void this.loadPointed(added, extending);
       this.total.set(result.total);
-      this.stacked = this.narrow() ? { key: JSON.stringify(filters), pages: page } : null;
+      this.stacked = { key, pages: page };
       this.restoreScroll();
       if (filters.view === 'to_review') {
         this.toReviewCount.set(result.total);
       }
       this.state.set('ready');
-      void this.loadAlerts(filters, result.rows);
+      void this.loadAlerts(filters, this.rows());
     } catch {
-      if (generation === this.generation && !background) {
-        this.state.set('error');
+      if (generation === this.generation) {
+        if (!background) {
+          this.state.set('error');
+        }
+        this.extendFailed.set(extending);
+      }
+    } finally {
+      if (generation === this.generation) {
+        this.extending.set(false);
       }
     }
+  }
+
+  /** Les commandes pointées des lignes lues ; ajoutées à celles qu'on sait déjà. */
+  private async loadPointed(rows: readonly AdminOrderRow[], extending: boolean): Promise<void> {
+    const generation = this.generation;
+    const pointed = await this.pointedOrders.of(rows);
+    if (generation !== this.generation) {
+      return;
+    }
+    const known = extending ? this.pointed() : new Set<string>();
+    this.pointed.set(pointed === null || known === null ? null : new Set([...known, ...pointed]));
   }
 
   /**
@@ -751,7 +783,10 @@ export class OrdersListPage {
     }
     const generation = this.generation;
     try {
-      const alerts = await this.alertsApi.listOrderAlerts(rows.map((row) => row.id));
+      const alerts = await inBatches(
+        rows.map((row) => row.id),
+        (ids) => this.alertsApi.listOrderAlerts(ids),
+      );
       if (generation !== this.generation) {
         return;
       }
@@ -783,37 +818,74 @@ export class OrdersListPage {
     }
   }
 
+  /** Une tranche de la liste. */
+  private readPage(filters: OrderListFilters, page: number): Promise<AdminOrdersPage> {
+    return this.orders.list({
+      ...filtersToQuery(filters),
+      page,
+      limit: ORDER_LIST_PAGE_SIZE,
+    });
+  }
+
   /**
-   * **Au téléphone, la liste s'empile** (Hugo, 2026-11-28) : la page de
-   * l'adresse dit combien de pages sont à l'écran, de la première à elle.
-   * « Voir les 50 suivantes » n'ajoute que la suivante aux lignes déjà là ;
-   * toute autre lecture (filtres changés, retour d'une fiche, relecture de
-   * fond) relit les pages 1 à n, pour que le retour retrouve sa liste.
+   * Les `pages` premières tranches — un filtre changé, le retour d'une fiche,
+   * une relecture de fond —, en lectures aussi grandes que le serveur l'admet.
+   * La première dit combien il y en a : une adresse qui en demande trop ne
+   * coûte pas une lecture de plus.
    */
-  private async readStacked(
+  private async readFirstPages(
     filters: OrderListFilters,
-    page: number,
+    pages: number,
   ): Promise<{ readonly rows: readonly AdminOrderRow[]; readonly total: number }> {
-    const read = (p: number) =>
-      this.orders.list({ ...filtersToQuery(filters), page: p, limit: ORDER_LIST_PAGE_SIZE });
-    const held = this.stacked;
-    if (held !== null && held.key === JSON.stringify(filters) && held.pages === page - 1) {
-      const next = await read(page);
-      return { rows: [...this.rows(), ...next.rows], total: next.total };
-    }
-    const pages = await Promise.all(Array.from({ length: page }, (_, i) => read(i + 1)));
+    const wanted = pages * ORDER_LIST_PAGE_SIZE;
+    const limit = Math.min(wanted, MAX_READ);
+    const read = (page: number): Promise<AdminOrdersPage> =>
+      this.orders.list({ ...filtersToQuery(filters), page, limit });
+    const first = await read(1);
+    const reads = Math.ceil(Math.min(wanted, first.total) / limit);
+    const others = await Promise.all(
+      Array.from({ length: Math.max(0, reads - 1) }, (_, index) => read(index + 2)),
+    );
     return {
-      rows: pages.flatMap((p) => p.rows),
-      total: pages.at(-1)?.total ?? 0,
+      rows: [first, ...others].flatMap((page) => page.rows).slice(0, wanted),
+      total: first.total,
     };
   }
 
-  /** Les pages empilées à l'écran, et sous quels filtres ; `null` hors téléphone. */
+  /** Les tranches à l'écran, et sous quels filtres ; `null` avant la première lecture. */
   private stacked: { readonly key: string; readonly pages: number } | null = null;
 
-  /** « Voir les 50 suivantes » : la page suivante, ajoutée sous les autres. */
+  /** La tranche suivante, ajoutée sous les autres. */
   protected showMore(): void {
-    this.goToPage(this.currentPage() + 1);
+    if (this.extending() || this.remaining() === 0) {
+      return;
+    }
+    const next = (this.stacked?.pages ?? 0) + 1;
+    if (next === this.currentPage()) {
+      // L'adresse la demandait déjà : la lecture avait échoué, on la reprend.
+      void this.load(this.filters(), next);
+      return;
+    }
+    this.goToPage(next);
+  }
+
+  /**
+   * Le défilement, celui du corps ou celui du tableau : près du bas, la suite
+   * se demande. Après un échec, seul le bouton reprend.
+   */
+  private onScroll(event: Event): void {
+    const scroller = event.target;
+    if (
+      !(scroller instanceof HTMLElement) ||
+      this.notOrdersTab() ||
+      this.state() !== 'ready' ||
+      this.extendFailed()
+    ) {
+      return;
+    }
+    if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < AHEAD_PX) {
+      this.showMore();
+    }
   }
 
   /** Combien il en reste à montrer après les lignes à l'écran. */
@@ -832,15 +904,16 @@ export class OrdersListPage {
     const content = body.firstElementChild;
     if (content === null || typeof ResizeObserver === 'undefined') {
       savedListScroll = null;
-      body.scrollTop = top;
+      scrollerOf(body).scrollTop = top;
       return;
     }
     // Les cartes se dessinent après la mesure de leur largeur, quand elles
     // veulent : on attend que la liste soit assez haute pour y redescendre,
     // et on renonce au bout d'un délai plutôt que de sauter plus tard.
     const settle = (): void => {
-      if (body.scrollHeight - body.clientHeight >= top) {
-        body.scrollTop = top;
+      const scroller = scrollerOf(body);
+      if (scroller.scrollHeight - scroller.clientHeight >= top) {
+        scroller.scrollTop = top;
         done();
       }
     };
@@ -961,7 +1034,8 @@ export class OrdersListPage {
    * filtres, au lieu d'une liste remise à zéro.
    */
   protected openOrder(row: AdminOrderRow): void {
-    savedListScroll = this.body()?.nativeElement.scrollTop ?? null;
+    const body = this.body()?.nativeElement;
+    savedListScroll = body === undefined ? null : scrollerOf(body).scrollTop;
     void this.router.navigate(['/commandes', row.id], { state: { [FROM_ORDER_LIST]: true } });
   }
 }

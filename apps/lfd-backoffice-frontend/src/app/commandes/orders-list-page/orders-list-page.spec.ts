@@ -183,29 +183,28 @@ describe('OrdersListPage — la liste de toutes les commandes', () => {
     expect(TestBed.inject(Router).url).toBe('/commandes');
   });
 
-  it('pagine par numéro : la page vient de l’adresse et part au serveur', async () => {
+  it('une adresse à trois tranches les relit en un seul appel', async () => {
     const orders = new FakeOrders();
-    orders.pages.push({ rows: [row('a')], nextCursor: null, total: 120 });
+    orders.pages.push({ rows: [row('a')], nextCursor: null, total: 320 });
     const harness = await open('/commandes?clientele=pro&page=3', orders);
     expect(orders.calls.at(-1)).toEqual({
       clientele: 'pro',
       hideCancelled: true,
-      page: 3,
-      limit: 50,
+      page: 1,
+      limit: 150,
     });
-    expect(root(harness).querySelector('fold-paginator')).not.toBeNull();
-    expect(root(harness).textContent).toContain('101–120 sur 120');
+    expect(root(harness).querySelector('fold-paginator')).toBeNull();
   });
 
-  it('changer de page l’écrit dans l’adresse, filtres conservés', async () => {
+  it('« Voir les suivantes » ajoute la tranche sous les autres, et l’adresse la dit', async () => {
     const orders = new FakeOrders();
     orders.pages.push(
       { rows: [row('a')], nextCursor: null, total: 120 },
-      { rows: [row('b')], nextCursor: null, total: 120 },
+      // Une commande passée entre-temps a décalé la tranche : « a » y revient.
+      { rows: [row('a'), row('b')], nextCursor: null, total: 120 },
     );
     const harness = await open('/commandes?method=pickup', orders);
-    const pager = harness.fixture.debugElement.query(By.css('fold-paginator'));
-    (pager.componentInstance as { pageChange: { emit(page: number): void } }).pageChange.emit(2);
+    root(harness).querySelector<HTMLButtonElement>('[data-show-more]')?.click();
     await settle(harness);
     const url = TestBed.inject(Router).url;
     expect(url).toContain('method=pickup');
@@ -216,6 +215,41 @@ describe('OrdersListPage — la liste de toutes les commandes', () => {
       page: 2,
       limit: 50,
     });
+    const text = root(harness).textContent ?? '';
+    expect(text.split('CMD-a')).toHaveLength(2);
+    expect(text).toContain('CMD-b');
+  });
+
+  it('approcher du bas charge la suite, sans clic', async () => {
+    const orders = new FakeOrders();
+    orders.pages.push(
+      { rows: [row('a')], nextCursor: null, total: 120 },
+      { rows: [row('b')], nextCursor: null, total: 120 },
+    );
+    const harness = await open('/commandes', orders);
+    // Le tableau défile dans le corps : l'événement ne remonte pas.
+    root(harness).querySelector('app-orders-table')?.dispatchEvent(new Event('scroll'));
+    await settle(harness);
+    expect(root(harness).textContent).toContain('CMD-b');
+  });
+
+  it('une suite en échec garde la liste, le dit, et le bouton la reprend', async () => {
+    const orders = new FakeOrders();
+    orders.pages.push({ rows: [row('a')], nextCursor: null, total: 120 }, new Error('réseau'), {
+      rows: [row('a'), row('b')],
+      nextCursor: null,
+      total: 120,
+    });
+    const harness = await open('/commandes', orders);
+    const more = (): void =>
+      root(harness).querySelector<HTMLButtonElement>('[data-show-more]')?.click();
+    more();
+    await settle(harness);
+    expect(root(harness).querySelector('[data-extend-failed]')).not.toBeNull();
+    expect(root(harness).textContent).toContain('CMD-a');
+    more();
+    await settle(harness);
+    expect(root(harness).querySelector('[data-extend-failed]')).toBeNull();
     expect(root(harness).textContent).toContain('CMD-b');
   });
 
@@ -234,23 +268,23 @@ describe('OrdersListPage — la liste de toutes les commandes', () => {
     });
   });
 
-  it('ne montre pas de paginateur quand tout tient en une page', async () => {
+  it('rien à ajouter quand tout tient en une tranche', async () => {
     const orders = new FakeOrders();
     orders.pages.push({ rows: [row('a')], nextCursor: null, total: 1 });
     const harness = await open('/commandes', orders);
     expect(root(harness).textContent).toContain('CMD-a');
-    expect(root(harness).querySelector('fold-paginator')).toBeNull();
+    expect(root(harness).querySelector('[data-show-more]')).toBeNull();
   });
 
-  it('une page au-delà de la liste se recale sur la dernière', async () => {
+  it('une adresse au-delà de la liste se recale sur ce qui existe', async () => {
     const orders = new FakeOrders();
     orders.pages.push(
-      { rows: [], nextCursor: null, total: 60 },
+      { rows: [row('z')], nextCursor: null, total: 60 },
       { rows: [row('z')], nextCursor: null, total: 60 },
     );
     const harness = await open('/commandes?page=9', orders);
     expect(TestBed.inject(Router).url).toBe('/commandes?page=2');
-    expect(orders.calls.at(-1)).toEqual({ hideCancelled: true, page: 2, limit: 50 });
+    expect(orders.calls.at(-1)).toEqual({ hideCancelled: true, page: 1, limit: 100 });
     expect(root(harness).textContent).toContain('CMD-z');
   });
 
@@ -411,11 +445,11 @@ describe('OrdersListPage — les onglets de rattrapage', () => {
       ],
     );
     expect(tabs(harness)).not.toContain('À constater');
-    expect(tabs(harness)).not.toContain('À clore');
+    expect(tabs(harness)).not.toContain('À pointer');
     expect(reads).toBe(0);
   });
 
-  it('« À clore » demande le droit comptable en plus de celui des rattrapages', async () => {
+  it('« À pointer » demande le droit comptable en plus de celui des rattrapages', async () => {
     const rights = ['b2b_accounting_adjustments:read'];
     const without = await open(
       '/commandes',
@@ -423,7 +457,7 @@ describe('OrdersListPage — les onglets de rattrapage', () => {
       [],
       [adjustments(0, 0), allowed(rights)],
     );
-    expect(tabs(without)).not.toContain('À clore');
+    expect(tabs(without)).not.toContain('À pointer');
 
     TestBed.resetTestingModule();
     const granted = await open(
@@ -432,7 +466,7 @@ describe('OrdersListPage — les onglets de rattrapage', () => {
       [],
       [adjustments(0, 0), allowed([...rights, 'b2b_accounting:read'])],
     );
-    expect(tabs(granted)).toContain('À clore');
+    expect(tabs(granted)).toContain('À pointer');
   });
 
   it('« À constater » ne lit pas la liste des commandes', async () => {

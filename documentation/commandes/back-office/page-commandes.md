@@ -144,3 +144,16 @@ fait de bus) : le règlement se lit dans sa propre carte. e2e :
   seule) sur la route de C1 — pas commencée.
 - **Le tri par heure de départ** de la liste : cf.
   [`tri-depart-et-couleurs.md`](tri-depart-et-couleurs.md) (Q2).
+
+## Filtres et défilement (🟦 sur `dev`, 2026-12-16)
+
+Décidé par Hugo le 2026-12-16.
+
+- **Les filtres suivent la recherche**, dans le bandeau. Sous 1 040 px, un bouton les
+  déplie ; au téléphone, ils montent dans une feuille du bas.
+- **La liste se déroule** : en approchant du bas, les 50 suivantes s'ajoutent. Le
+  bouton « Voir les 50 suivantes » reste, pour le clavier et après un échec.
+- **`page` dit combien de tranches sont à l'écran** : le retour d'une fiche retrouve
+  sa liste et sa place. Elle se relit par lectures de 200 commandes au plus.
+- Les pointages et les alertes se demandent par paquets de 100 : les routes refusent
+  une liste trop longue.
