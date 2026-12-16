@@ -35,6 +35,13 @@ export class PrismaStockLocationRepository extends StockLocationRepository {
     return row === null ? null : toDomain(row);
   }
 
+  /** `NO KEY` : le geste n'attend pas les écritures qui ne font que citer l'emplacement. */
+  async hold(id: string): Promise<StockLocation | null> {
+    await this.prisma.$queryRaw`
+      SELECT "id" FROM "folie_shop"."stock_location" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+    return this.load(id);
+  }
+
   async save(location: StockLocation): Promise<void> {
     try {
       await this.write(location);

@@ -20,6 +20,14 @@ export class InMemoryStockLocations extends StockLocationRepository {
     return Promise.resolve(row === undefined ? null : StockLocation.rehydrate(row));
   }
 
+  /** L'ordre dans lequel les emplacements ont été verrouillés. */
+  readonly held: string[] = [];
+
+  hold(id: string): Promise<StockLocation | null> {
+    this.held.push(id);
+    return this.load(id);
+  }
+
   save(location: StockLocation): Promise<void> {
     this.saves += 1;
     this.rows.set(location.id, location.toPersistence());

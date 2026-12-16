@@ -103,6 +103,13 @@ describe("ReopenStockLocationHandler", () => {
     expect(w.journal.facts.map(({ type }) => type)).toEqual(["folie_shop_stock_location.reopened"]);
   });
 
+  it("verrouille l'entrepôt hôte avant l'emplacement", async () => {
+    const w = locationWorld();
+    seed(w, online("o1", seededWarehouse(w)), true);
+    await reopen(w, "o1");
+    expect(w.locations.held).toEqual(["w1", "o1"]);
+  });
+
   it("refuse tant que l'entrepôt hôte est archivé, et le nomme", async () => {
     const w = locationWorld();
     const host = seededWarehouse(w);

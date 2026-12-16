@@ -2,12 +2,11 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
-import type { StockLocation } from "../domain/entities/stock-location.js";
 import { LOCATION_FACTS, LOCATION_SUBJECT } from "../domain/location-facts.js";
 import { LocationNameHolders } from "../domain/ports/location-name-holders.js";
 import { LocationUniqueness } from "../domain/ports/location-uniqueness.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { assertNameFree, requireLocation } from "./location-support.js";
+import { assertNameFree, holdWithHost } from "./location-support.js";
 
 export class ReopenStockLocationCommand {
   constructor(readonly locationId: string) {}
@@ -33,8 +32,7 @@ export class ReopenStockLocationHandler implements ICommandHandler<
 
   async execute({ locationId }: ReopenStockLocationCommand): Promise<void> {
     await this.uow.run(async () => {
-      const location = await requireLocation(this.locations, locationId);
-      const host = await this.hostOf(location);
+      const { location, host } = await holdWithHost(this.locations, locationId);
       const onlineTaken =
         location.kind === "online" &&
         host !== null &&
@@ -51,9 +49,5 @@ export class ReopenStockLocationHandler implements ICommandHandler<
         payload: { subjectLabel: location.name },
       });
     });
-  }
-
-  private async hostOf({ hostedInId }: StockLocation): Promise<StockLocation | null> {
-    return hostedInId === null ? null : requireLocation(this.locations, hostedInId);
   }
 }

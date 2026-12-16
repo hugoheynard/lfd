@@ -107,6 +107,7 @@ const place = (id: string, agent = admin()) => agent.post(`${ORDERS}/${id}/place
 interface SeenRead {
   readonly categoryId: string | null;
   readonly overrunCents: number | null;
+  readonly budgetCents: number | null;
   readonly engagedCents: number;
   readonly receivedCents: number;
   readonly orderCents: number;
@@ -122,6 +123,7 @@ const seenOn = async (id: string) =>
       : [
           {
             ...{ categoryId, overrunCents, uncounted },
+            budgetCents: counted.budgetCents ?? 0,
             countedCents: counted.engagedCents + counted.receivedCents + counted.orderCents,
           },
         ],

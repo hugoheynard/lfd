@@ -22,6 +22,7 @@ const seen = (...impacts: readonly OrderImpact[]): readonly SeenCategory[] =>
       : [
           {
             ...{ categoryId, overrunCents, uncounted: missing },
+            budgetCents: counted.budgetCents ?? 0,
             countedCents: counted.engagedCents + counted.receivedCents + counted.orderCents,
           },
         ],
@@ -97,6 +98,7 @@ describe("On n'accepte que ce qu'on a lu", () => {
     ]);
     expect(() => giveSeen(seen(impact()), impact())).not.toThrow();
     expect(() => giveSeen(seen(unknown()), unknown({ engagedCents: 599 }))).not.toThrow();
+    expect(() => giveSeen(seen(unknown()), unknown({ budgetCents: 1_001 }))).not.toThrow();
   });
 
   it.each([
@@ -107,6 +109,9 @@ describe("On n'accepte que ce qu'on a lu", () => {
     ["un inconnu apparu depuis", seen(impact()), unknown()],
     ["une devise sans taux de plus", seen(unknown()), unknown({ uncounted: uncounted(1, "USD") })],
     ["la même devise, plus lourde", seen(unknown()), unknown({ uncounted: uncounted(501) })],
+    // Régression : un budget baissé depuis la lecture passait, sans dépassement chiffré.
+    ["non comparable, un budget plus bas", seen(unknown()), unknown({ budgetCents: 999 })],
+    ["comparable, un budget plus bas", seen(impact()), impact({ budgetCents: 999 })],
     // Régression : sans dépassement chiffré, la part en euros grandissait sans refus.
     ["non comparable, un centime engagé de plus", seen(unknown()), unknown({ engagedCents: 601 })],
     ["non comparable, un centime reçu de plus", seen(unknown()), unknown({ receivedCents: 1 })],

@@ -32,18 +32,20 @@ function world(journal = new RecordingJournal()) {
 }
 
 describe("PurchasingAnnouncer — ce que les achats annoncent au stock", () => {
-  it("les quatre faits écoutés sont ceux que les gestes inscrivent", () => {
+  it("les faits écoutés sont ceux que les gestes inscrivent", () => {
     expect(PURCHASING_DURABLE_FACTS).toEqual({
       orderLineReduced: PURCHASE_ORDER_FACTS.lineReduced,
       orderClosed: PURCHASE_ORDER_FACTS.closed,
+      orderCancelled: PURCHASE_ORDER_FACTS.cancelled,
       shipmentLost: SHIPMENT_FACTS.lost,
+      shipmentCancelled: SHIPMENT_FACTS.cancelled,
       shipmentDestinationChanged: SHIPMENT_FACTS.destinationChanged,
     });
   });
 
   it("inscrit tout au journal, et n'annonce que les faits durables", async () => {
     const { outbox, journal, announcing } = world();
-    await announcing.appendAll([fact(PURCHASE_ORDER_FACTS.cancelled), fact(SHIPMENT_FACTS.lost)]);
+    await announcing.appendAll([fact(SHIPMENT_FACTS.detailsChanged), fact(SHIPMENT_FACTS.lost)]);
     await announcing.append(fact(PURCHASE_ORDER_FACTS.closed));
     expect(journal.facts).toHaveLength(3);
     expect(outbox.facts).toMatchObject([

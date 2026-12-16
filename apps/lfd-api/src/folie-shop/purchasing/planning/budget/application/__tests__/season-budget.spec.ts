@@ -65,6 +65,7 @@ async function world() {
         : [
             {
               ...{ categoryId, overrunCents, uncounted },
+              budgetCents: counted.budgetCents ?? 0,
               countedCents: counted.engagedCents + counted.receivedCents + counted.orderCents,
             },
           ],

@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { LocationOccupancy } from "../domain/ports/location-occupancy.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { requireLocation } from "./location-support.js";
+import { holdLocation } from "./location-support.js";
 
 export class ArchiveStockBinCommand {
   constructor(
@@ -30,7 +30,7 @@ export class ArchiveStockBinHandler implements ICommandHandler<ArchiveStockBinCo
 
   async execute(command: ArchiveStockBinCommand): Promise<void> {
     await this.uow.run(async () => {
-      const location = await requireLocation(this.locations, command.locationId);
+      const location = await holdLocation(this.locations, command.locationId);
       const holdsStock = await this.occupancy.binHoldsStock(command.binId);
       if (location.archiveBin(command.binId, holdsStock)) {
         await this.locations.save(location);

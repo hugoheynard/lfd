@@ -21,6 +21,7 @@ export interface AcceptedCategory {
 /** Ce que l'écran montrait d'une catégorie à la personne qui accepte. */
 export interface SeenCategory {
   readonly categoryId: string;
+  readonly budgetCents: number;
   /** `null` : l'écran disait qu'on ne peut pas comparer. */
   readonly overrunCents: number | null;
   /** L'engagé, le reçu et la commande additionnés : tout ce qu'on sait compter. */
@@ -109,12 +110,13 @@ function noWorse(now: AcceptedCategory, then: AcceptedCategory): boolean {
 
 /**
  * La situation est-elle égale ou meilleure que ce que l'écran montrait ? Une
- * catégorie jamais montrée ne l'est pas. Sans dépassement chiffré, la part en
+ * catégorie jamais montrée ne l'est pas, ni un budget baissé depuis. Sans dépassement chiffré, la part en
  * euros se compare aussi : c'est tout ce que la personne pouvait lire.
  */
 function wasShown(now: AcceptedCategory, seen: SeenCategory | undefined): boolean {
   return (
     seen !== undefined &&
+    now.budgetCents >= seen.budgetCents &&
     isCovered(now, seen) &&
     (now.overrunCents !== null || countedOf(now) <= seen.countedCents)
   );

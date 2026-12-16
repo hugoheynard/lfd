@@ -521,6 +521,7 @@ const PLANNING_SCENARIOS: ScenarioSet = {
       seen: [
         {
           categoryId: (await ctx.prisma.folieShopProduct.findFirstOrThrow()).categoryId,
+          budgetCents: 0,
           overrunCents: null,
           countedCents: 0,
           uncounted: [{ currencyCode: "USD", amountMinor: 4_500 }],

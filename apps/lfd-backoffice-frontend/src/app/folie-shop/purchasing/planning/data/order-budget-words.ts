@@ -60,11 +60,12 @@ export function verdictLabel(line: Line, exponents: Exponents): string {
 export function seenOf(budget: FolieShopOrderBudgetView): AcceptFolieShopOrderBudgetPayload {
   return {
     seen: budget.categories.filter(needsAcceptance).flatMap((line) =>
-      line.categoryId === null
+      line.categoryId === null || line.budgetCents === null
         ? []
         : [
             {
               categoryId: line.categoryId,
+              budgetCents: line.budgetCents,
               overrunCents: line.overrunCents,
               countedCents: line.engagedCents + line.receivedCents + line.orderCents,
               uncounted: line.uncounted.map(({ currencyCode, amountMinor }) => ({

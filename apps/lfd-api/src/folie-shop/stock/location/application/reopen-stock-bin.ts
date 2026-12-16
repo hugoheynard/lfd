@@ -4,7 +4,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { LOCATION_FACTS, LOCATION_SUBJECT } from "../domain/location-facts.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { requireLocation } from "./location-support.js";
+import { holdLocation } from "./location-support.js";
 
 export class ReopenStockBinCommand {
   constructor(
@@ -24,7 +24,7 @@ export class ReopenStockBinHandler implements ICommandHandler<ReopenStockBinComm
 
   async execute({ locationId, binId }: ReopenStockBinCommand): Promise<void> {
     await this.uow.run(async () => {
-      const location = await requireLocation(this.locations, locationId);
+      const location = await holdLocation(this.locations, locationId);
       const code = location.reopenBin(binId);
       if (code === null) {
         return;

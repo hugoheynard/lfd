@@ -421,6 +421,52 @@ describe("Folie Shop — les achats réduisent ce qui arrive", () => {
     expect(deliveries.every(({ deliveredAt }) => deliveredAt !== null)).toBe(true);
   });
 
+  /** Régression : annuler une commande passée vidait l'à venir sans prévenir personne. */
+  it("une commande annulée sonne, avec les précommandes touchées", async () => {
+    const { web, tee, item } = await incoming(5);
+    await setCap(web, tee, 5).expect(204);
+    const line = await preordered(web, tee, 2);
+    await admin().post(`${PURCHASING}/orders/${item.orderId}/cancel`).expect(204);
+    const bodies = await signals();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toContain(`« ${line} » (2)`);
+    expect(await quotas()).toMatchObject([{ cap: 5, incoming: 0, overpromised: true }]);
+  });
+
+  it("une ligne réduite à zéro sonne", async () => {
+    const { web, tee, item } = await incoming(5);
+    await setCap(web, tee, 5).expect(204);
+    const line = await ctx.prisma.folieShopPurchaseOrderLine.findFirstOrThrow();
+    await admin()
+      .patch(`${PURCHASING}/orders/${item.orderId}/lines/${line.id}/pieces`)
+      .send({ sku: tee, pieces: 0 })
+      .expect(204);
+    expect(await signals()).toHaveLength(1);
+  });
+
+  it("un conteneur annulé rend ses pièces à l'entrepôt de la commande : celui qu'il visait sonne", async () => {
+    const { tee, item } = await incoming(5);
+    const marseille = {
+      id: await created(LOCATIONS, { kind: "warehouse", name: "Entrepôt de Marseille" }),
+      bin: "",
+    };
+    const web = {
+      id: await created(`${LOCATIONS}/online`, { name: "Web Marseille", hostId: marseille.id }),
+      bin: "",
+    };
+    const shipment = await created(`${PURCHASING}/shipments`, {
+      ...{ reference: "MSKU-ANNULE", carrier: null },
+      ...{ destinationLocationId: marseille.id, expectedArrivalOn: addDays(TODAY, 20) },
+    });
+    const path = `${PURCHASING}/shipments/${shipment}`;
+    await admin().put(`${path}/lines/${item.itemId}`).send({ pieces: 5 }).expect(204);
+    await setCap(web, tee, 5).expect(204);
+    await admin().post(`${path}/cancel`).expect(204);
+    const bodies = await signals();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toContain("Entrepôt de Marseille");
+  });
+
   it("un article sans contingent ne sonne jamais", async () => {
     const { lyon, web, tee, item } = await incoming(5);
     await stock(web, tee, 1);

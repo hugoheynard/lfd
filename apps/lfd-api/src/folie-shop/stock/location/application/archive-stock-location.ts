@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { LocationOccupancy } from "../domain/ports/location-occupancy.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { requireLocation } from "./location-support.js";
+import { holdWithHost } from "./location-support.js";
 
 export class ArchiveStockLocationCommand {
   constructor(readonly locationId: string) {}
@@ -30,7 +30,7 @@ export class ArchiveStockLocationHandler implements ICommandHandler<
 
   async execute(command: ArchiveStockLocationCommand): Promise<void> {
     await this.uow.run(async () => {
-      const location = await requireLocation(this.locations, command.locationId);
+      const { location } = await holdWithHost(this.locations, command.locationId);
       const facts = {
         holdsStock: await this.occupancy.holdsStock(location.id),
         activeHosted: await this.occupancy.activeHostedNames(location.id),

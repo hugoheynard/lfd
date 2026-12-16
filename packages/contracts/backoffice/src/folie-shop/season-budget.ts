@@ -109,6 +109,8 @@ export interface FolieShopOrderBudgetView {
 export interface AcceptFolieShopOrderBudgetPayload {
   readonly seen: readonly {
     readonly categoryId: string;
+    /** Le budget affiché : plus bas depuis, l'accord est refusé. */
+    readonly budgetCents: number;
     readonly overrunCents: number | null;
     /** L'engagé, le reçu et la commande, additionnés tels qu'affichés. */
     readonly countedCents: number;

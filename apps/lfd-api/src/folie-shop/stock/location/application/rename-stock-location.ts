@@ -5,7 +5,7 @@ import { Journal } from "../../../../platform/journal/journal.js";
 import { LOCATION_FACTS, LOCATION_SUBJECT } from "../domain/location-facts.js";
 import { LocationNameHolders } from "../domain/ports/location-name-holders.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { assertNameFree, requireLocation } from "./location-support.js";
+import { assertNameFree, holdLocation } from "./location-support.js";
 
 export class RenameStockLocationCommand {
   constructor(
@@ -33,7 +33,7 @@ export class RenameStockLocationHandler implements ICommandHandler<
 
   async execute({ locationId, name }: RenameStockLocationCommand): Promise<void> {
     await this.uow.run(async () => {
-      const location = await requireLocation(this.locations, locationId);
+      const location = await holdLocation(this.locations, locationId);
       const former = location.name;
       if (!location.rename(name)) {
         return;

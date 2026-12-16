@@ -42,7 +42,9 @@ import { PlacePreorderHandler } from "./preorder/application/place-preorder.js";
 import { PreorderReceiptAllocation } from "./preorder/application/preorder-receipt-allocation.js";
 import { PreorderReleases } from "./preorder/application/preorder-releases.js";
 import { ReviewPreordersOnLineReduced } from "./preorder/application/review-preorders-on-line-reduced.js";
+import { ReviewPreordersOnOrderCancelled } from "./preorder/application/review-preorders-on-order-cancelled.js";
 import { ReviewPreordersOnOrderClosed } from "./preorder/application/review-preorders-on-order-closed.js";
+import { ReviewPreordersOnShipmentCancelled } from "./preorder/application/review-preorders-on-shipment-cancelled.js";
 import { ReviewPreordersOnShipmentLost } from "./preorder/application/review-preorders-on-shipment-lost.js";
 import { ReviewPreordersOnShipmentRerouted } from "./preorder/application/review-preorders-on-shipment-rerouted.js";
 import { SetPreorderCapHandler } from "./preorder/application/set-preorder-cap.js";
@@ -99,7 +101,9 @@ export const ONLINE_SALE_PROVIDERS: readonly Provider[] = [
   SweepExpiredPreordersHandler,
   ReviewPreordersOnLineReduced,
   ReviewPreordersOnOrderClosed,
+  ReviewPreordersOnOrderCancelled,
   ReviewPreordersOnShipmentLost,
+  ReviewPreordersOnShipmentCancelled,
   ReviewPreordersOnShipmentRerouted,
   { provide: CustomerReturnRepository, useClass: PrismaCustomerReturnRepository },
   { provide: CustomerReturnReader, useClass: PrismaCustomerReturnReader },
