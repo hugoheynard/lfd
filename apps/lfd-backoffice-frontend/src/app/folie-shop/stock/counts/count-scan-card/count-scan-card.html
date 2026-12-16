@@ -1,0 +1,23 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Compter au scan" />
+    <fold-listbox
+      label="Adresse que vous comptez"
+      placeholder="Choisir, ou scanner l’étiquette de l’étagère"
+      size="lg"
+      [options]="binOptions()"
+      [value]="selectedId()"
+      (selectionChange)="binId.set($event)"
+    />
+    <app-scan-field
+      hint="L’adresse d’abord, puis chaque pièce : une lecture par pièce."
+      [label]="label()"
+      [verdict]="desk.verdict()"
+      (scanned)="scan($event)"
+    />
+    <p class="note">
+      Ne comptez pas les pièces déjà dans le carton d’un transfert préparé : le système ne les
+      attend plus sur l’étagère.
+    </p>
+  </div>
+</fold-card>

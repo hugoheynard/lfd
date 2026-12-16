@@ -4,6 +4,8 @@ import { permissionGuard } from '../auth/permission.guard';
 
 const CATALOGUE_READ = permissionGuard('folie_shop_catalogue:read');
 const STOCK_READ = permissionGuard('folie_shop_stock:read');
+const STOCK_WRITE = permissionGuard('folie_shop_stock:write');
+const STOCK_VALUE_READ = permissionGuard('folie_shop_stock_value:read');
 const PURCHASING_READ = permissionGuard('folie_shop_purchasing:read');
 const PURCHASING_WRITE = permissionGuard('folie_shop_purchasing:write');
 
@@ -162,6 +164,88 @@ export const folieShopRoutes: Routes = [
     title: 'Stock à surveiller — Folie Shop',
     loadComponent: () =>
       import('./stock/stock-watch-page/stock-watch-page').then((m) => m.StockWatchPage),
+  },
+  {
+    path: 'stock/inventaires',
+    canActivate: [STOCK_READ],
+    title: 'Inventaires — Folie Shop',
+    loadComponent: () => import('./stock/counts/counts-page/counts-page').then((m) => m.CountsPage),
+  },
+  {
+    path: 'stock/inventaires/:id',
+    canActivate: [STOCK_READ],
+    title: 'Inventaire — Folie Shop',
+    loadComponent: () => import('./stock/counts/count-page/count-page').then((m) => m.CountPage),
+  },
+  {
+    path: 'stock/pertes',
+    canActivate: [STOCK_READ],
+    title: 'Pertes — Folie Shop',
+    loadComponent: () =>
+      import('./stock/write-offs/write-offs-page/write-offs-page').then((m) => m.WriteOffsPage),
+  },
+  {
+    path: 'stock/pertes/nouvelle',
+    canActivate: [STOCK_WRITE],
+    title: 'Déclarer une perte — Folie Shop',
+    loadComponent: () =>
+      import('./stock/write-offs/declare-write-off-page/declare-write-off-page').then(
+        (m) => m.DeclareWriteOffPage,
+      ),
+  },
+  {
+    path: 'stock/pertes/:id',
+    canActivate: [STOCK_READ],
+    title: 'Perte — Folie Shop',
+    loadComponent: () =>
+      import('./stock/write-offs/write-off-page/write-off-page').then((m) => m.WriteOffPage),
+  },
+  {
+    path: 'stock/ventes',
+    canActivate: [STOCK_READ],
+    title: 'Ventes des boutiques — Folie Shop',
+    loadComponent: () =>
+      import('./stock/shop-sales/shop-sales-page/shop-sales-page').then((m) => m.ShopSalesPage),
+  },
+  {
+    path: 'stock/ventes/nouvelles',
+    canActivate: [STOCK_WRITE],
+    title: 'Saisir des ventes — Folie Shop',
+    loadComponent: () =>
+      import('./stock/shop-sales/record-sales-page/record-sales-page').then(
+        (m) => m.RecordSalesPage,
+      ),
+  },
+  {
+    path: 'stock/ventes/:id',
+    canActivate: [STOCK_READ],
+    title: 'Ventes d’un jour — Folie Shop',
+    loadComponent: () =>
+      import('./stock/shop-sales/shop-sale-page/shop-sale-page').then((m) => m.ShopSalePage),
+  },
+  {
+    path: 'stock/ecarts',
+    canActivate: [STOCK_READ],
+    title: 'Écarts ouverts — Folie Shop',
+    loadComponent: () =>
+      import('./stock/discrepancies/discrepancies-page/discrepancies-page').then(
+        (m) => m.DiscrepanciesPage,
+      ),
+  },
+  // Des montants : la liste d'attente, sa valeur et le seuil sont sous leur droit à eux.
+  {
+    path: 'stock/approbations',
+    canActivate: [STOCK_VALUE_READ],
+    title: 'Approbations — Folie Shop',
+    loadComponent: () =>
+      import('./stock/approvals/approvals-page/approvals-page').then((m) => m.ApprovalsPage),
+  },
+  {
+    path: 'stock/approbations/:kind/:id',
+    canActivate: [STOCK_VALUE_READ],
+    title: 'Approbation — Folie Shop',
+    loadComponent: () =>
+      import('./stock/approvals/approval-page/approval-page').then((m) => m.ApprovalPage),
   },
   // LES ACHATS (`documentation/folie-shop/plan-stock.md`, § 4, S11). Les prix et
   // les frais n'ont pas de route : leurs cartes ne se montent, et n'appellent,

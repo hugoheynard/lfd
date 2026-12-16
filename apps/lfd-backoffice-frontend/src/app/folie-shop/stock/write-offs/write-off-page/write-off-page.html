@@ -1,0 +1,73 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Pertes"
+    routerLink="/folie-shop/stock/pertes"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la perte…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la perte">
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (writeOff(); as current) {
+        <div class="content">
+          @switch (current.status) {
+            @case ('pending_approval') {
+              <fold-callout variant="info" data-pending>
+                Les pièces sont encore au stock : une autre personne que celle qui a déclaré la
+                perte doit l’approuver.
+                @if (canApprove()) {
+                  <a
+                    actions
+                    foldButton
+                    emphasis="outline"
+                    [routerLink]="['/folie-shop/stock/approbations/pertes', current.id]"
+                    data-approval-link
+                    >Voir l’approbation</a
+                  >
+                }
+              </fold-callout>
+            }
+            @case ('posted') {
+              <fold-callout variant="success" data-posted>
+                Sortie du stock le {{ dates().posted }}.
+              </fold-callout>
+            }
+            @case ('rejected') {
+              <fold-callout variant="warning" data-rejected>
+                Refusée le {{ dates().rejected }}, le stock n’a pas changé :
+                {{ current.rejectionReason }}
+              </fold-callout>
+            }
+          }
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" title="Ce qui est perdu" />
+              <fold-field-list>
+                <fold-field label="Emplacement">{{ current.location.name }}</fold-field>
+                <fold-field label="Motif">{{ reason() }}</fold-field>
+                <fold-field label="Ce qui est arrivé">{{ current.note ?? '—' }}</fold-field>
+                <fold-field label="Déclarée le">{{ dates().declared }}</fold-field>
+              </fold-field-list>
+              <fold-data-table
+                caption="Pièces perdues, par adresse"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns"
+                [rows]="current.lines"
+                [rowKey]="rowKey"
+              />
+            </div>
+          </fold-card>
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

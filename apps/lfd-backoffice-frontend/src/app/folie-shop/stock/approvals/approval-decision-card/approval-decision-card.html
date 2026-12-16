@@ -1,0 +1,49 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Votre décision" />
+    @if (role() === 'involved') {
+      <fold-callout variant="info" data-own>{{ words().own }}</fold-callout>
+    } @else {
+      @if (role() === 'unknown') {
+        <p class="note" data-unknown>{{ words().unknown }}</p>
+      }
+      <div>
+        <fold-inline-confirm
+          intent="primary"
+          [message]="approveMessage()"
+          (confirmed)="approved.emit()"
+        >
+          <button foldButton size="lg" icon="check" [loading]="busy()" data-approve>
+            Approuver
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+    <fold-textarea
+      size="lg"
+      [label]="words().why"
+      [hint]="words().hint"
+      [rows]="3"
+      [errors]="reasonErrors()"
+      [(value)]="reason"
+    />
+    <div>
+      <fold-inline-confirm
+        intent="primary"
+        [message]="words().refuseMessage"
+        (confirmed)="refuse()"
+      >
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          intent="neutral"
+          [disabled]="!canRefuse()"
+          data-refuse
+        >
+          {{ words().refuse }}
+        </button>
+      </fold-inline-confirm>
+    </div>
+  </div>
+</fold-card>

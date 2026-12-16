@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldViewNavComponent, type FoldViewNavItem } from 'fold-ng';
+
+import { PermissionsStore } from '../../../auth/permissions.store';
 
 interface StockView extends FoldViewNavItem {
   readonly link: string;
+  /** Le droit de sa route, quand ce n'est pas `folie_shop_stock:read`. */
+  readonly permission?: StaffPermission;
 }
 
 interface StockGroup {
@@ -15,8 +20,7 @@ interface StockGroup {
 
 /**
  * Trois questions, une par groupe : qu'est-ce qu'on a, qu'est-ce qui bouge,
- * est-ce que c'est juste. Un écran neuf s'ajoute à son groupe ; « Contrôler »
- * s'ouvre avec le premier écran de comptage.
+ * est-ce que c'est juste. Un écran neuf s'ajoute à son groupe.
  */
 const GROUPS: readonly StockGroup[] = [
   {
@@ -40,6 +44,23 @@ const GROUPS: readonly StockGroup[] = [
       { key: 'bins', label: 'Rangement', link: '/folie-shop/stock/rangement' },
     ],
   },
+  {
+    key: 'control',
+    label: 'Contrôler',
+    icon: 'check-circle',
+    views: [
+      { key: 'counts', label: 'Inventaires', link: '/folie-shop/stock/inventaires' },
+      { key: 'write-offs', label: 'Pertes', link: '/folie-shop/stock/pertes' },
+      { key: 'sales', label: 'Ventes', link: '/folie-shop/stock/ventes' },
+      { key: 'discrepancies', label: 'Écarts', link: '/folie-shop/stock/ecarts' },
+      {
+        key: 'approvals',
+        label: 'Approbations',
+        link: '/folie-shop/stock/approbations',
+        permission: 'folie_shop_stock_value:read',
+      },
+    ],
+  },
 ];
 
 /**
@@ -48,7 +69,8 @@ const GROUPS: readonly StockGroup[] = [
  * puis ses vues. Au téléphone, chaque rang tient ainsi sur une ligne.
  *
  * Chaque vue est une route, et aucun chemin n'est préfixe d'un autre : une
- * seule s'allume. Choisir un groupe ouvre sa première vue.
+ * seule s'allume. Choisir un groupe ouvre sa première vue. Une vue dont la
+ * personne n'a pas le droit ne se propose pas : son garde la renverrait ailleurs.
  */
 @Component({
   selector: 'app-stock-tabs',
@@ -60,19 +82,26 @@ const GROUPS: readonly StockGroup[] = [
 export class StockTabs {
   private readonly router = inject(Router);
 
-  protected readonly groups: readonly FoldViewNavItem[] = GROUPS.map(({ key, label, icon }) => ({
-    key,
-    label,
-    icon,
-  }));
+  private readonly permissions = inject(PermissionsStore);
+  private readonly open = computed<readonly StockGroup[]>(() =>
+    GROUPS.map((group) => ({
+      ...group,
+      views: group.views.filter(({ permission }) =>
+        this.permissions.can(permission ?? 'folie_shop_stock:read'),
+      ),
+    })).filter(({ views }) => views.length > 0),
+  );
+  protected readonly groups = computed<readonly FoldViewNavItem[]>(() =>
+    this.open().map(({ key, label, icon }) => ({ key, label, icon })),
+  );
   /** Chaque page recrée ses onglets : l'adresse se lit une fois. */
   protected readonly groupKey = signal(groupAt(this.router.url)?.key ?? 'stock');
   protected readonly views = computed(
-    () => GROUPS.find(({ key }) => key === this.groupKey())?.views ?? [],
+    () => this.open().find(({ key }) => key === this.groupKey())?.views ?? [],
   );
 
   async choose(key: string): Promise<void> {
-    const first = GROUPS.find((group) => group.key === key)?.views[0];
+    const first = this.open().find((group) => group.key === key)?.views[0];
     if (first !== undefined && key !== this.groupKey()) {
       await this.router.navigateByUrl(first.link);
     }

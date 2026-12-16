@@ -1,0 +1,68 @@
+<fold-panel-header title="Compter à la main" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="count-line" class="content" (submit)="$event.preventDefault(); submit()">
+    <p class="note">
+      Écrivez tout ce qu’il y a à cette adresse, pas ce que vous ajoutez. Zéro s’il n’y en a pas. Le
+      total remplace ce que le scan a compté.
+    </p>
+    @if (data().line === null) {
+      @if (data().skus === null) {
+        <fold-input
+          label="Référence de l’article"
+          placeholder="FS-K7M3QT-M-03"
+          hint="Elle est sur la fiche du produit."
+          size="lg"
+          autocomplete="off"
+          required
+          [errors]="skuErrors()"
+          [value]="sku() ?? ''"
+          (valueChange)="sku.set($event)"
+        />
+      } @else {
+        <fold-listbox
+          label="Article"
+          placeholder="Choisir un article de l’inventaire"
+          size="lg"
+          required
+          [options]="skuOptions()"
+          [(value)]="sku"
+        />
+      }
+      <fold-listbox
+        label="Adresse"
+        placeholder="Choisir une adresse"
+        size="lg"
+        required
+        [options]="binOptions()"
+        [(value)]="binId"
+      />
+    }
+    <fold-number-input
+      label="Pièces, en tout"
+      size="lg"
+      integer
+      required
+      [min]="0"
+      [max]="max"
+      [(value)]="counted"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    size="lg"
+    form="count-line"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

@@ -1,0 +1,65 @@
+<fold-panel-header
+  title="Finir le comptage"
+  [subtitle]="data().count.reference + ', ' + data().count.location.name"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    @if (changed()) {
+      <fold-callout variant="warning" announce data-changed>
+        Le compté a changé pendant votre relecture : un autre poste compte peut-être encore.
+        Relisez, puis finissez à nouveau.
+      </fold-callout>
+    }
+    <app-count-reminder before="finir" />
+    <fold-field-list>
+      <fold-field label="Lignes comptées">{{ recap().lines }}</fold-field>
+      <fold-field label="En plus sur les étagères">{{ recap().added }}</fold-field>
+      <fold-field label="En moins">{{ recap().removed }}</fold-field>
+    </fold-field-list>
+    @if (gaps().length === 0) {
+      <p class="note" data-no-gap>Aucun écart sur ce qui est compté.</p>
+    } @else {
+      <fold-data-table
+        caption="Écarts avec le stock"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="gaps()"
+        [rowKey]="rowKey"
+      />
+    }
+    @if (uncounted(); as left) {
+      <fold-callout variant="warning" data-uncounted>
+        Pas comptées : {{ left }}. Si vous finissez maintenant, elles seront comptées à zéro.
+      </fold-callout>
+      <fold-checkbox
+        label="Le reste est absent : j’ai cherché, il n’y en a pas"
+        [(checked)]="missingIsAbsent"
+      />
+    }
+    <fold-callout variant="warning">
+      C’est définitif. Le stock prend l’écart aussitôt, ou attend l’accord d’une autre personne si
+      l’écart est important. Vérifiez qu’aucun autre poste n’a de lectures à envoyer.
+    </fold-callout>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Continuer à compter
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+    data-confirm
+  >
+    Finir définitivement
+  </button>
+</fold-panel-footer>

@@ -354,11 +354,18 @@ export class App {
 
   /**
    * Le stock de la Folie Shop — son droit à lui (`folie_shop_stock`), distinct
-   * du catalogue : qui tient l'entrepôt n'a pas à tenir les fiches.
+   * du catalogue : qui tient l'entrepôt n'a pas à tenir les fiches. Qui ne
+   * répond que de sa valeur (`folie_shop_stock_value`) entre par les
+   * approbations, la seule de ses vues qui lui est ouverte.
    */
-  protected readonly canSeeFolieShopStock = computed(() =>
-    this.permissions.can('folie_shop_stock:read'),
-  );
+  protected readonly folieShopStockLink = computed(() => {
+    if (this.permissions.can('folie_shop_stock:read')) {
+      return '/folie-shop/stock';
+    }
+    return this.permissions.can('folie_shop_stock_value:read')
+      ? '/folie-shop/stock/approbations'
+      : null;
+  });
 
   /** Les achats de la Folie Shop — leur droit à eux (`folie_shop_purchasing`). */
   protected readonly canSeeFolieShopPurchasing = computed(() =>
@@ -743,10 +750,9 @@ export class App {
     if (this.canSeeFolieShop()) {
       return '/folie-shop';
     }
-    if (this.canSeeFolieShopStock()) {
-      return '/folie-shop/stock';
-    }
-    return this.canSeeFolieShopPurchasing() ? '/folie-shop/achats' : null;
+    return (
+      this.folieShopStockLink() ?? (this.canSeeFolieShopPurchasing() ? '/folie-shop/achats' : null)
+    );
   }
 
   /**

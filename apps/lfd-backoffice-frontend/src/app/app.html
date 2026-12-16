@@ -652,12 +652,12 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
-        @if (canSeeFolieShopStock()) {
+        @if (folieShopStockLink(); as link) {
           <a
             fold-menu-item
             icon="warehouse"
             label="Stock"
-            routerLink="/folie-shop/stock"
+            [routerLink]="link"
             routerLinkActive
             #fsStockRla="routerLinkActive"
             [active]="fsStockRla.isActive"
@@ -1469,12 +1469,12 @@
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
-        @if (canSeeFolieShopStock()) {
+        @if (folieShopStockLink(); as link) {
           <a
             fold-nav-tile
             icon="warehouse"
             label="Stock"
-            routerLink="/folie-shop/stock"
+            [routerLink]="link"
             routerLinkActive
             #fsStockTile="routerLinkActive"
             [active]="fsStockTile.isActive"

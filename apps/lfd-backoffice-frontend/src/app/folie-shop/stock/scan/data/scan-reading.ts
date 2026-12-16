@@ -45,6 +45,15 @@ export function isQueuedReading(value: unknown): value is QueuedReading {
   );
 }
 
+/**
+ * Depuis combien de secondes la pièce a été lue. Le poste dit une **durée** :
+ * son heure peut être fausse. `null` si son horloge a reculé depuis.
+ */
+export function readingAge({ readAt }: ScanReading, now: number): number | null {
+  const seconds = Math.floor((now - Date.parse(readAt)) / 1_000);
+  return seconds >= 0 ? seconds : null;
+}
+
 /** « 1 lecture », « 12 lectures ». */
 export function readingsLabel(count: number): string {
   return `${String(count)} ${count > 1 ? 'lectures' : 'lecture'}`;

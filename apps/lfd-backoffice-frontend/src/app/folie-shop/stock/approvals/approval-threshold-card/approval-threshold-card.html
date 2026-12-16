@@ -1,0 +1,56 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Le seuil"
+      subtitle="Au-dessus de ce montant, un écart d’inventaire ou une perte attend une deuxième personne."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement du seuil…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger le seuil">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (label(); as amount) {
+          <p class="note" data-threshold>
+            Seuil actuel : <strong>{{ amount }}</strong
+            >. Des pièces dont le coût n’est pas connu attendent toujours une deuxième personne.
+          </p>
+        } @else {
+          <fold-callout variant="warning" data-unset>
+            Aucun seuil n’est réglé : tous les écarts et toutes les pertes attendent une deuxième
+            personne, même les plus petits.
+          </fold-callout>
+        }
+        @if (canWrite()) {
+          <form class="fields" (submit)="$event.preventDefault(); save()">
+            <fold-input
+              class="field"
+              label="Seuil, en euros"
+              hint="Il vaut pour les prochains inventaires et les prochaines pertes."
+              placeholder="150"
+              size="lg"
+              autocomplete="off"
+              [errors]="errors()"
+              [(value)]="amount"
+            />
+            <button
+              foldButton
+              type="submit"
+              size="lg"
+              emphasis="outline"
+              [disabled]="!canSave()"
+              [loading]="gestures.busy()"
+            >
+              Enregistrer
+            </button>
+          </form>
+        }
+      }
+    }
+  </div>
+</fold-card>

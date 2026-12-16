@@ -1,0 +1,73 @@
+<fold-page-layout icon="list" title="Inventaires" separator>
+  <p description>Compter ce qui est sur les étagères, et corriger le stock de l’écart.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @if (canWrite()) {
+      @if (locationsFailed()) {
+        <fold-callout variant="alert" announce data-locations-error>
+          Les emplacements ne se chargent pas : impossible d’ouvrir un inventaire.
+          <button actions foldButton size="sm" emphasis="outline" (click)="loadLocations()">
+            Réessayer
+          </button>
+        </fold-callout>
+      } @else {
+        <div>
+          <button
+            foldButton
+            size="lg"
+            icon="plus"
+            [loading]="locations() === null"
+            (click)="openNew()"
+            data-open
+          >
+            Nouvel inventaire
+          </button>
+        </div>
+      }
+    }
+
+    <fold-tabs #bar="foldTabs" size="compact" [tabs]="tabs" [(activeKey)]="tab" />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des inventaires…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les inventaires">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (counts().length === 0) {
+            <fold-empty-state [title]="empty().title" [subtitle]="empty().text">
+              <fold-icon empty-icon name="list" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-data-table
+              caption="Inventaires"
+              narrowLayout="cards"
+              zebra
+              clickable
+              [columns]="columns"
+              [rows]="counts()"
+              [rowKey]="rowKey"
+              (rowClick)="open($event.id)"
+            >
+              <ng-template foldCell="reference" let-row>
+                <span class="reference">
+                  {{ countOf(row).reference }}
+                  @if (waitingOf(countOf(row)); as label) {
+                    <fold-badge variant="warning" [content]="label" data-waiting />
+                  }
+                </span>
+              </ng-template>
+            </fold-data-table>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

@@ -1,0 +1,80 @@
+<fold-page-layout icon="warning" title="Écarts ouverts" separator>
+  <p description>
+    Des pièces vendues en boutique alors que le stock les croyait absentes. Comptez ces articles :
+    l’inventaire validé ferme l’écart.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des écarts…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les écarts">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (shops().length === 0) {
+          <fold-empty-state
+            title="Aucun écart ouvert"
+            subtitle="Toutes les ventes saisies ont trouvé leurs pièces au stock."
+          >
+            <fold-icon empty-icon name="check-circle" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          @if (canWrite()) {
+            <app-count-reminder before="ouvrir" />
+          }
+          @for (shop of shops(); track shop.id) {
+            <fold-card [attr.data-shop]="shop.id">
+              <div class="content">
+                <fold-element-title variant="title" [title]="shop.name" />
+                <fold-data-table
+                  narrowLayout="cards"
+                  zebra
+                  [caption]="'Écarts ouverts, ' + shop.name"
+                  [columns]="columns"
+                  [rows]="shop.rows"
+                  [rowKey]="rowKey"
+                >
+                  <ng-template foldCell="origins" let-row>
+                    <span class="origins">
+                      @for (origin of rowOf(row).origins; track origin.shopSalesId) {
+                        <a [routerLink]="['/folie-shop/stock/ventes', origin.shopSalesId]">{{
+                          originLabel(origin)
+                        }}</a>
+                      }
+                    </span>
+                  </ng-template>
+                </fold-data-table>
+                @if (canWrite()) {
+                  <div>
+                    <fold-inline-confirm
+                      intent="primary"
+                      [message]="countMessage(shop)"
+                      (confirmed)="count(shop)"
+                    >
+                      <button
+                        foldButton
+                        size="lg"
+                        emphasis="outline"
+                        [disabled]="gestures.busy()"
+                        [attr.aria-label]="'Compter ces articles, ' + shop.name"
+                        data-count
+                      >
+                        Compter ces articles
+                      </button>
+                    </fold-inline-confirm>
+                  </div>
+                }
+              </div>
+            </fold-card>
+          }
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

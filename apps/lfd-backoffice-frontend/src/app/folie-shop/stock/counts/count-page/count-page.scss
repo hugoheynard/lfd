@@ -1,0 +1,13 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+/* Toujours à l'écran : ce qui attend d'être envoyé ne doit pas se perdre en bas d'une longue liste. */
+.queue {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--fold-color-bg-page);
+}

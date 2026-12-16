@@ -2418,6 +2418,7 @@ export type {
 export type {
   AddFolieShopStockBinPayload,
   FolieShopArchivedProductStockView,
+  FolieShopArticleCodeView,
   FolieShopBinHoldingView,
   FolieShopIncomingSourceView,
   FolieShopIncomingStockView,
@@ -2480,6 +2481,46 @@ export type {
   MoveFolieShopStockBinsPayload,
   ProposeFolieShopAllocationPayload,
 } from "./folie-shop/stock-moves.js";
+export type { FolieShopArticleLabelView } from "./folie-shop/article-label.js";
+export type {
+  FinishFolieShopStockCountPayload,
+  FolieShopNamedStockLocation,
+  FolieShopStockCountLineView,
+  FolieShopStockCountParticipantView,
+  FolieShopStockCountScope,
+  FolieShopStockCountSetAsideView,
+  FolieShopStockCountStatus,
+  FolieShopStockCountSummaryView,
+  FolieShopStockCountView,
+  OpenFolieShopStockCountPayload,
+  RecordFolieShopStockCountScansPayload,
+  RecountFolieShopStockLinePayload,
+  SetFolieShopCountedLinePayload,
+} from "./folie-shop/stock-count.js";
+export type {
+  DeclareFolieShopWriteOffPayload,
+  FolieShopWriteOffLineView,
+  FolieShopWriteOffReason,
+  FolieShopWriteOffStatus,
+  FolieShopWriteOffView,
+} from "./folie-shop/stock-write-off.js";
+export type {
+  FolieShopApprovalThresholdView,
+  FolieShopPendingApprovalView,
+  FolieShopPendingApprovalsView,
+  FolieShopStockCountGapValueView,
+  FolieShopStockCountValueView,
+  FolieShopWriteOffValueView,
+  RefuseFolieShopApprovalPayload,
+  SetFolieShopApprovalThresholdPayload,
+} from "./folie-shop/stock-approval.js";
+export type {
+  CountFolieShopDiscrepanciesPayload,
+  FolieShopShopSalesLineView,
+  FolieShopShopSalesView,
+  FolieShopStockDiscrepancyView,
+  RecordFolieShopShopSalesPayload,
+} from "./folie-shop/shop-sales.js";
 export type {
   AddFolieShopPackLinePayload,
   ChangeFolieShopEstimatedArrivalPayload,

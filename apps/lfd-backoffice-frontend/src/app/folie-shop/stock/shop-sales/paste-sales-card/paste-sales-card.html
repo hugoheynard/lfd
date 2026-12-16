@@ -1,0 +1,54 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Ou coller depuis un tableur"
+      subtitle="Une ligne par article : sa référence ou son code-barres, un point-virgule ou une tabulation, sa quantité."
+    />
+    <fold-textarea
+      label="Ventes du jour"
+      placeholder="FS-K7M3QT-M-03 ; 2"
+      [rows]="6"
+      [(value)]="text"
+    />
+    @if (pending()) {
+      <p class="note" data-summary>{{ summary() }}</p>
+      @if (searching()) {
+        <fold-loading message="Recherche des codes-barres…" />
+      } @else if (searchFailed()) {
+        <fold-callout variant="alert" announce data-search-failed>
+          Les codes-barres ne se cherchent pas : le serveur ne répond pas.
+          <button actions foldButton size="sm" emphasis="outline" (click)="search()">
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+      @if (read().unreadable.length > 0) {
+        <fold-callout variant="warning" data-unreadable>
+          Ces lignes ne se lisent pas et ne seront pas ajoutées. Corrigez-les dans le champ, ou
+          effacez-les.
+        </fold-callout>
+        <fold-data-table
+          caption="Lignes illisibles"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="read().unreadable"
+          [rowKey]="rowKey"
+        />
+      }
+      <div>
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          [disabled]="!canAdd()"
+          (click)="add()"
+          data-add-pasted
+        >
+          Ajouter les lignes lues
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

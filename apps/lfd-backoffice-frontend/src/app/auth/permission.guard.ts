@@ -62,6 +62,8 @@ const LANDINGS: readonly {
   { permission: 'company_finance:read', path: '/finance' },
   // Le stock de la Folie Shop : qui ne tient que l'entrepôt atterrit sur lui.
   { permission: 'folie_shop_stock:read', path: '/folie-shop/stock' },
+  // Sa valeur seule : ce qui attend une deuxième personne.
+  { permission: 'folie_shop_stock_value:read', path: '/folie-shop/stock/approbations' },
   // Ses achats : qui ne tient que les fournisseurs et les conteneurs.
   { permission: 'folie_shop_purchasing:read', path: '/folie-shop/achats' },
 ];

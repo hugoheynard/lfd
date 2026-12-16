@@ -1,3 +1,4 @@
+import type { FolieShopArticleLabelView } from "./article-label.js";
 import type { FolieShopListedStatus, FolieShopLocalizedText } from "./catalogue-text.js";
 
 /**
@@ -72,6 +73,17 @@ export interface FolieShopStockWithBinsView {
   /** `onHand − reserved`, calculé par le serveur. */
   readonly available: number;
   readonly bins: readonly FolieShopBinHoldingView[];
+  /** `null` : le catalogue ne connaît pas ce SKU. Absent des emplacements de `…/stock/items/:sku`. */
+  readonly article?: FolieShopArticleLabelView | null;
+}
+
+/** `GET …/stock/articles/by-code?code=A&code=B` : 200 codes au plus, une réponse par code. */
+export interface FolieShopArticleCodeView {
+  readonly code: string;
+  /** `false` : aucun article ne porte ce code. */
+  readonly known: boolean;
+  readonly sku: string | null;
+  readonly article: FolieShopArticleLabelView | null;
 }
 
 /** D'où viennent les pièces attendues. */

@@ -1,13 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { StockTabs } from './stock-tabs';
 
-async function at(url: string) {
+const ALL: readonly StaffPermission[] = ['folie_shop_stock:read', 'folie_shop_stock_value:read'];
+
+async function at(url: string, granted = ALL) {
   TestBed.configureTestingModule({
-    providers: [provideRouter([{ path: '**', component: StockTabs }])],
+    providers: [
+      provideRouter([{ path: '**', component: StockTabs }]),
+      {
+        provide: PermissionsStore,
+        useValue: { can: (permission: StaffPermission) => granted.includes(permission) },
+      },
+    ],
   });
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
@@ -41,10 +51,32 @@ describe('StockTabs', () => {
     const stock = await at('/folie-shop/stock/articles');
     TestBed.resetTestingModule();
     const moves = await at('/folie-shop/stock/web');
-    const hrefs = [...stock.links, ...moves.links].map((link) => link.getAttribute('href') ?? '');
-    expect(hrefs).toHaveLength(7);
+    TestBed.resetTestingModule();
+    const control = await at('/folie-shop/stock/ecarts');
+    const hrefs = [...stock.links, ...moves.links, ...control.links].map(
+      (link) => link.getAttribute('href') ?? '',
+    );
+    expect(hrefs).toHaveLength(12);
     for (const href of hrefs) {
       expect(hrefs.filter((other) => other.startsWith(href))).toEqual([href]);
     }
+  });
+
+  it('les approbations demandent le droit de la valeur', async () => {
+    const { links } = await at('/folie-shop/stock/inventaires', ['folie_shop_stock:read']);
+    expect(links.map((link) => link.textContent.trim())).toEqual([
+      'Inventaires',
+      'Pertes',
+      'Ventes',
+      'Écarts',
+    ]);
+  });
+
+  it('qui ne tient que la valeur ne voit que les approbations', async () => {
+    const { root, links } = await at('/folie-shop/stock/approbations', [
+      'folie_shop_stock_value:read',
+    ]);
+    expect(links.map((link) => link.textContent.trim())).toEqual(['Approbations']);
+    expect(root?.textContent).not.toContain('Mouvements');
   });
 });

@@ -1,7 +1,7 @@
 <fold-view-nav
   activeStyle="fill"
   direction="horizontal"
-  [items]="groups"
+  [items]="groups()"
   [activeKey]="groupKey()"
   (activeKeyChange)="choose($event)"
 />
