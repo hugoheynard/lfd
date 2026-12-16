@@ -5,7 +5,7 @@ import type {
 } from "../entities/invoice-document.types.js";
 import { type InvoiceSheet, LEFT, MM, MUTED, type TextStyle } from "./invoice-pdf-sheet.js";
 import { euros, quantityLabel, unitPrice, vatRateLabel } from "./invoice-pdf-wording.js";
-import { lineAllowanceNote } from "./invoice-line-allowance.js";
+import { LINE_ROUNDING_LABEL, lineAllowanceNote } from "./invoice-line-allowance.js";
 
 /**
  * **Les lignes de la facture** (E3b) — une par produit, par prix et par taux
@@ -87,7 +87,8 @@ function drawHead(sheet: InvoiceSheet): void {
 
 /**
  * Sous la désignation : la référence de l'article, puis la remise de ligne
- * s'il y en a une, puis la remise de ligne en montant (v3).
+ * s'il y en a une, la remise de ligne en montant (v3), puis l'arrondi des
+ * bons regroupés.
  */
 function detailOf(line: InvoiceDocumentLineV3): string {
   const reference = line.itemReference === undefined ? null : `Réf. ${line.itemReference}`;
@@ -101,7 +102,16 @@ function detailOf(line: InvoiceDocumentLineV3): string {
     line.lineAllowance === undefined
       ? null
       : `${line.lineAllowance.reason} : −${euros(line.lineAllowance.amountCents)}`;
-  return [reference, discount, amount].filter((part): part is string => part !== null).join("\n");
+  return [reference, discount, amount, roundingText(line)]
+    .filter((part): part is string => part !== null)
+    .join("\n");
+}
+
+/** « Arrondi des bons : −0,02 € », le signe toujours dit. */
+function roundingText({ roundingCents }: InvoiceDocumentLineV3): string | null {
+  return roundingCents === undefined
+    ? null
+    : `${LINE_ROUNDING_LABEL} : ${roundingCents < 0 ? "−" : "+"}${euros(Math.abs(roundingCents))}`;
 }
 
 function rowHeight(sheet: InvoiceSheet, line: InvoiceDocumentLineV3): number {

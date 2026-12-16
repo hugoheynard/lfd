@@ -17,7 +17,7 @@ import { buyerParty, sellerParty, shipToParty } from "./facturx-parties.js";
 import { headerSettlement, lineTradeTax } from "./facturx-settlement.js";
 import { buyerOrderReferenceOf } from "./invoice-buyer-order-reference.js";
 import { invoiceDocumentOf } from "./invoice-document-of.js";
-import { lineAllowanceNote } from "./invoice-line-allowance.js";
+import { LINE_ROUNDING_LABEL, lineAllowanceNote } from "./invoice-line-allowance.js";
 
 /**
  * **Le XML Factur-X d'une facture émise** — CII D16B, profil EN 16931 (plan
@@ -164,6 +164,7 @@ function lineItem(line: InvoiceDocumentLineV3, index: number): string {
     "<ram:SpecifiedLineTradeSettlement>",
     lineTradeTax(line.vatRate),
     lineAllowanceAmount(line),
+    lineRounding(line),
     "<ram:SpecifiedTradeSettlementLineMonetarySummation>",
     textElement("ram:LineTotalAmount", centsAmount(line.amountCents)),
     "</ram:SpecifiedTradeSettlementLineMonetarySummation>",
@@ -215,11 +216,27 @@ function lineAllowanceAmount(line: InvoiceDocumentLineV3): string {
   if (allowance === undefined) {
     return "";
   }
+  return lineAllowanceCharge(false, allowance.amountCents, allowance.reason);
+}
+
+/**
+ * L'arrondi des bons regroupés : une remise de ligne (BG-27) quand les bons
+ * font moins que quantité × prix, un frais de ligne (BG-28) quand ils font
+ * plus. La ligne se recompose alors au centime chez qui la recalcule.
+ */
+function lineRounding(line: InvoiceDocumentLineV3): string {
+  const { roundingCents } = line;
+  return roundingCents === undefined
+    ? ""
+    : lineAllowanceCharge(roundingCents > 0, Math.abs(roundingCents), LINE_ROUNDING_LABEL);
+}
+
+function lineAllowanceCharge(isCharge: boolean, amountCents: number, reason: string): string {
   return [
     "<ram:SpecifiedTradeAllowanceCharge>",
-    "<ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>",
-    textElement("ram:ActualAmount", centsAmount(allowance.amountCents)),
-    textElement("ram:Reason", allowance.reason),
+    `<ram:ChargeIndicator><udt:Indicator>${String(isCharge)}</udt:Indicator></ram:ChargeIndicator>`,
+    textElement("ram:ActualAmount", centsAmount(amountCents)),
+    textElement("ram:Reason", reason),
     "</ram:SpecifiedTradeAllowanceCharge>",
   ].join("");
 }

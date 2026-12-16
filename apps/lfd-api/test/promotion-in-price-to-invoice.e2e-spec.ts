@@ -10,9 +10,10 @@
  * la pièce (comme `promotions-basket-cumul-two-rates.e2e-spec.ts`) :
  *
  * 1. le prix figé est 81 840 mc, chaque bon vaut 5 × 0,8184 = 4,092 → 4,09 € ;
- * 2. la facture porte UNE LIGNE PAR BON à 0,8184 € (15 × 0,8184 = 12,276 →
- *    12,28 € ≠ 3 × 4,09 € : un regroupement aurait fait un prix moyen) ;
- * 3. chaque ligne porte la remise : prix brut 0,93 € (BT-148), rabais
+ * 2. la facture porte UNE ligne de 15 croissants à 0,8184 €, pour les 12,27 €
+ *    des bons : 15 × 0,8184 = 12,28 €, l'écart se dit en « Arrondi des bons »
+ *    (BG-27, −0,01 €), jamais en prix moyen ;
+ * 3. la ligne porte la remise : prix brut 0,93 € (BT-148), rabais
  *    0,1116 € (BT-147), « Remise 12 % : <nom> » (BT-127), au XML et au PDF ;
  * 4. le total de la facture est celui des bons, au centime, et le XML passe
  *    le Schematron EN 16931 officiel.
@@ -175,7 +176,7 @@ async function monthlyInvoiceOf(orderIds: readonly string[]) {
 }
 
 describe("une promotion dans le prix affiché, de la passation à la facture du mois (§ 18.6)", () => {
-  it("chiffre la remise sur chaque ligne, une ligne par bon, et garde les totaux des bons", async () => {
+  it("chiffre la remise sur la ligne regroupée, au prix payé, et garde les totaux des bons", async () => {
     const orders = await threeDepartedBons();
     const rows = await ctx.prisma.order.findMany({
       where: { id: { in: orders.map((order) => order.id) } },
@@ -192,18 +193,17 @@ describe("une promotion dans le prix affiché, de la passation à la facture du 
     const { dossier, invoice } = await monthlyInvoiceOf(orders.map((order) => order.id));
     const state = invoice.toState();
 
-    // 2. Pas de prix moyen : une ligne par bon, au prix payé.
-    expect(state.lines).toHaveLength(BONS);
-    for (const line of state.lines) {
-      expect(line).toMatchObject({
-        itemReference: CROISSANT,
-        quantityThousandths: PIECES * 1_000,
-        unitPriceMillicents: NET,
-        amountCents: BON_LINE_CENTS,
-        grossUnitPriceMillicents: GROSS,
-        allowanceReasons: [LABEL],
-      });
-    }
+    // 2. Une ligne, au prix payé ; l'arrondi des bons à part.
+    expect(state.lines).toHaveLength(1);
+    expect(state.lines[0]).toMatchObject({
+      itemReference: CROISSANT,
+      quantityThousandths: BONS * PIECES * 1_000,
+      unitPriceMillicents: NET,
+      amountCents: BONS * BON_LINE_CENTS,
+      roundingCents: -1,
+      grossUnitPriceMillicents: GROSS,
+      allowanceReasons: [LABEL],
+    });
 
     // 4. Les totaux : facture = Σ des bons ; HT + TVA = TTC par taux et au total.
     expect(state.vat.goodsHtCents).toBe(BONS * BON_LINE_CENTS);
@@ -217,12 +217,11 @@ describe("une promotion dans le prix affiché, de la passation à la facture du 
 
     // 3. La remise, au XML et au PDF.
     const xml = renderFacturXml(invoice);
-    expect(xml.match(/<ram:GrossPriceProductTradePrice><ram:ChargeAmount>0.93</gu)).toHaveLength(
-      BONS,
-    );
-    expect(xml.match(/<ram:ActualAmount>0.1116<\/ram:ActualAmount>/gu)).toHaveLength(BONS);
-    expect(xml.match(/<ram:NetPriceProductTradePrice><ram:ChargeAmount>0.8184</gu)).toHaveLength(
-      BONS,
+    expect(xml).toContain("<ram:GrossPriceProductTradePrice><ram:ChargeAmount>0.93<");
+    expect(xml).toContain("<ram:ActualAmount>0.1116</ram:ActualAmount>");
+    expect(xml).toContain("<ram:NetPriceProductTradePrice><ram:ChargeAmount>0.8184<");
+    expect(xml).toContain(
+      "<ram:ActualAmount>0.01</ram:ActualAmount><ram:Reason>Arrondi des bons</ram:Reason>",
     );
     expect(xml).toContain(`<ram:Content>Remise 12 % : ${LABEL}</ram:Content>`);
     expect(xml).toContain(
@@ -233,6 +232,7 @@ describe("une promotion dans le prix affiché, de la passation à la facture du 
     const pdf = await renderInvoicePdf({ invoice, xml, fonts: TEST_FONTS, logo: null });
     const text = drawnUnicodeText(pdf);
     expect(text).toContain("0,8184");
+    expect(text).toContain("Arrondi des bons : −0,01 €");
     expect(text).toContain(`Remise 12 % : ${LABEL}`);
   });
 });

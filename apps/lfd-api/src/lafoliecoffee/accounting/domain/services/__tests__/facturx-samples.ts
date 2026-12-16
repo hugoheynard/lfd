@@ -1,6 +1,6 @@
 import { addDays } from "@lfd/contracts";
 import { guarded } from "./guarded-fixtures.js";
-import { grams, invoiceVatBreakdown, lineTotalCents, splitOrderByRate } from "@lfd/money";
+import { grams, invoiceVatBreakdown, lineTotalCents, pieces, splitOrderByRate } from "@lfd/money";
 
 import {
   BUYER,
@@ -280,6 +280,38 @@ function weighedDossier(): Invoice {
 }
 
 /**
+ * Quinze bons du même pain, regroupés en une ligne dont l'arrondi est une
+ * REMISE de ligne (BG-27, −0,02 €) ; `weighedDossier` porte le sens inverse,
+ * un frais de ligne (BG-28).
+ */
+function mergedLines(): Invoice {
+  const price = 211_400;
+  const computed = simulateInvoiceDossier(
+    [7, 7, 5, 10, 10, 10, 5, 5, 6, 6, 6, 8, 6, 5, 6].map((quantity, index) =>
+      frozenBon({
+        reference: `ORD-F${String(index)}`,
+        lines: [
+          {
+            ...goodsLine("GRANDE-FOLIE", 5.5, lineTotalCents(price, pieces(quantity))),
+            quantity,
+            unitPriceMillicents: price,
+          },
+        ],
+      }),
+    ),
+  ).invoice;
+  const {
+    lines: _lines,
+    vat: _vat,
+    ...issue
+  } = realisticInput({
+    id: "inv_merged_lines",
+    vat: computed.vat,
+  });
+  return invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed });
+}
+
+/**
  * Une promotion « dans le prix affiché » chiffrée sur la ligne (plan
  * `plan-remise-par-ligne.md`, § 18.6) : 0,93 € − 12 % = 0,8184 €, BT-148 et
  * BT-147 posés, deux bons non regroupés (5 × 0,8184 = 4,09 €).
@@ -340,6 +372,7 @@ export function facturXSamples(): readonly FacturXSample[] {
     { name: "quantites-au-kilo", invoice: weighed() },
     { name: "remises-bon-par-bon", invoice: perOrderCycle() },
     { name: "dossier-au-poids", invoice: weighedDossier() },
+    { name: "lignes-regroupees", invoice: mergedLines() },
     { name: "promotions-cumulees-deux-taux", invoice: cumulatedBasketPromotions() },
     { name: "promotion-dans-le-prix", invoice: promotionInDisplayedPrice() },
     { name: "livraison-offerte", invoice: freeDelivery() },

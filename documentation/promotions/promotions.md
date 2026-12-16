@@ -1039,7 +1039,7 @@ Le détail (calcul, figé, révision, documents, facture, écrans) vit dans
   vignette, la fiche, le panier, le tarif barré et le prix au kilo — 5 ×
   0,8184 = 4,09 €, la ligne ; la facture chiffre la remise d'une promotion
   « dans le prix affiché » (BT-148/BT-147, note BT-127, PDF) et ne fait plus
-  de prix moyen (une ligne par bon quand le regroupement ne recompose pas) —
+  de prix moyen (une ligne au prix des bons, l'arrondi dit à part) —
   [`facture-emise.md`](../comptabilite/facturation/facture-emise.md), « Le
   rendu Factur-X ». Reste du plan (§ 17) : option documentée, non bâtie.
 - **Jours et heures, remises acquises** : études en cours,

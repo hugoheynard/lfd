@@ -63,6 +63,9 @@ import {
  * montant : jamais un prix unitaire recalculé que personne n'a payé. Le
  * total de la facture n'en bouge pas — il n'a jamais été que Σ des bons.
  *
+ * C'est le découpage du DOSSIER. La facture et le devis imprimés regroupent
+ * ces lignes et disent l'écart à part (`invoice-line-merging.ts`).
+ *
  * La remise d'une promotion « dans le prix affiché » fait partie de la clé :
  * une ligne remisée ne se fond pas dans une ligne au même prix net sans remise.
  *

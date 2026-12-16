@@ -62,7 +62,9 @@ afterEach(() => {
 describe('AgentToolsPage', () => {
   it('affiche les outils que la DÉCLARATION rend, pas une liste recopiée', () => {
     const { root } = render();
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map((el) =>
+      el.textContent?.trim(),
+    );
 
     // Le point du test n'est pas le compte : c'est que l'écran tire ses noms de
     // `declarePimAgentTools()`. Une liste écrite dans le gabarit survivrait à un
@@ -72,9 +74,20 @@ describe('AgentToolsPage', () => {
     expect(listed.length).toBeGreaterThan(1);
   });
 
+  it('déclare la lecture générale quel que soit le droit du compte', () => {
+    const { root } = render(['delivery_settings:read']);
+    const listed = [...root.querySelectorAll('[data-read-tools] code')].map((el) =>
+      el.textContent?.trim(),
+    );
+
+    expect(listed).toEqual(['read_find', 'read_get']);
+  });
+
   it("n'annonce ni signature « publiable » ni archivage", () => {
     const { root } = render();
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     // Le tarif, la TVA et la publication ont été ouverts par Hugo le
     // 2026-10-17 ; la signature et l'archivage restent au clic.
@@ -148,20 +161,26 @@ describe('AgentToolsPage', () => {
 
   it('ne déclare la trousse de la médiathèque qu’avec `media_library:write`', () => {
     const without = render(['pim_catalog:write']);
-    const listed = [...without.root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const listed = [...without.root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim(),
+    );
     expect(listed.some((name) => name?.startsWith('media_'))).toBe(false);
     expect(without.root.textContent).toContain("pas le droit d'écrire dans la médiathèque");
     TestBed.resetTestingModule();
 
     const granted = render(['pim_catalog:write', 'media_library:write']);
-    const both = [...granted.root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const both = [...granted.root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim(),
+    );
     expect(both).toContain('media_search');
     expect(both).toContain('pim_product_create');
   });
 
   it('ne déclare QUE la médiathèque pour un compte qui n’a qu’elle, et dit ce qui manque', () => {
     const { root } = render(['media_library:write']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed).toContain('media_search');
     expect(listed.some((name) => name.startsWith('pim_'))).toBe(false);
@@ -170,7 +189,9 @@ describe('AgentToolsPage', () => {
 
   it('ne déclare QUE l’exploitation pour un compte qui n’a que la carte de santé', () => {
     const { root } = render(['ops_health:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed).toContain('ops_health');
     expect(listed).toContain('ops_dead_letters');
@@ -181,7 +202,9 @@ describe('AgentToolsPage', () => {
 
   it('dit quel droit manque à qui n’a pas la carte de santé', () => {
     const { root } = render(['pim_catalog:write']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed.some((name) => name.startsWith('ops_'))).toBe(false);
     expect(root.textContent).toContain('pas le droit de lire la carte de santé');
@@ -189,7 +212,9 @@ describe('AgentToolsPage', () => {
 
   it('ne déclare QUE les comptes clients, en lecture, pour un compte qui n’a que `b2b_companies:read`', () => {
     const { root } = render(['b2b_companies:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed).toContain('accounts_search');
     expect(listed).toContain('signups_pending');
@@ -202,14 +227,18 @@ describe('AgentToolsPage', () => {
 
   it('dit quel droit manque à qui ne lit pas les comptes clients', () => {
     const { root } = render(['pim_catalog:write']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed.some((name) => name.startsWith('account'))).toBe(false);
     expect(root.textContent).toContain('pas le droit de lire les comptes clients');
   });
   it('ne déclare QUE la lecture de la flotte sans `delivery_settings:write`', () => {
     const { root } = render(['delivery_settings:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed).toEqual(['vehicle_list']);
     expect(root.textContent).toContain('pas le droit de modifier la flotte');
@@ -217,7 +246,9 @@ describe('AgentToolsPage', () => {
 
   it('déclare l’écriture de la flotte avec `delivery_settings:write`, et dit ce qui manque sans lecture', () => {
     const granted = render(['delivery_settings:read', 'delivery_settings:write']);
-    const listed = [...granted.root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const listed = [...granted.root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim(),
+    );
     expect(listed).toContain('vehicle_create');
     expect(listed).toContain('vehicle_update');
     TestBed.resetTestingModule();
@@ -228,7 +259,9 @@ describe('AgentToolsPage', () => {
 
   it('ne déclare QUE la lecture des droits sans `staff_access:write`', () => {
     const { root } = render(['staff_access:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed).toEqual(['roles_list', 'role_get', 'staff_list', 'staff_access_of', 'who_can']);
     expect(root.textContent).toContain('pas le droit de modifier les rôles ni l');
@@ -236,7 +269,9 @@ describe('AgentToolsPage', () => {
 
   it('déclare l’écriture des droits avec `staff_access:write`, et dit ce qui manque sans lecture', () => {
     const granted = render(['staff_access:read', 'staff_access:write']);
-    const listed = [...granted.root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const listed = [...granted.root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim(),
+    );
     expect(listed).toContain('role_grant');
     expect(listed).toContain('role_revoke');
     expect(listed).toContain('staff_assign_role');
@@ -248,7 +283,9 @@ describe('AgentToolsPage', () => {
 
   it('ne déclare QUE la lecture des suggestions sans `lfc_suggestions:write`', () => {
     const { root } = render(['lfc_suggestions:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     // RS5 a ajouté l'aperçu, RS6 les résultats (2026-10-18) : la liste entière des lectures.
     expect(listed).toEqual([
@@ -263,14 +300,18 @@ describe('AgentToolsPage', () => {
 
   it('déclare l’écriture des suggestions avec `lfc_suggestions:write`', () => {
     const { root } = render(['lfc_suggestions:read', 'lfc_suggestions:write']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map((el) =>
+      el.textContent?.trim(),
+    );
     expect(listed).toContain('suggestion_create');
     expect(listed).toContain('suggestion_order_set');
   });
 
   it('ne déclare QUE les audiences, en lecture, pour un compte qui n’a que `b2b_growth:read`', () => {
     const { root } = render(['b2b_growth:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
     expect(listed).toEqual(['audiences_read']);
     TestBed.resetTestingModule();
 
@@ -280,7 +321,9 @@ describe('AgentToolsPage', () => {
 
   it('ne déclare QUE la lecture des ingrédients sans `pim_catalog:write`', () => {
     const { root } = render(['pim_catalog:read']);
-    const listed = [...root.querySelectorAll('code')].map((el) => el.textContent?.trim() ?? '');
+    const listed = [...root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
 
     expect(listed).toContain('ingredient_search');
     expect(listed).toContain('ingredient_product_allergens');
@@ -290,13 +333,15 @@ describe('AgentToolsPage', () => {
 
   it('déclare l’écriture des ingrédients avec `pim_catalog:write`, rien sans lecture du référentiel', () => {
     const granted = render(['pim_catalog:read', 'pim_catalog:write']);
-    const listed = [...granted.root.querySelectorAll('code')].map((el) => el.textContent?.trim());
+    const listed = [...granted.root.querySelectorAll('section:not([data-read-tools]) code')].map(
+      (el) => el.textContent?.trim(),
+    );
     expect(listed).toContain('ingredient_create');
     expect(listed).toContain('ingredient_product_reorder');
     TestBed.resetTestingModule();
 
     const without = render(['ops_health:read']);
-    const none = [...without.root.querySelectorAll('code')].map(
+    const none = [...without.root.querySelectorAll('section:not([data-read-tools]) code')].map(
       (el) => el.textContent?.trim() ?? '',
     );
     expect(none.some((name) => name.startsWith('ingredient_'))).toBe(false);

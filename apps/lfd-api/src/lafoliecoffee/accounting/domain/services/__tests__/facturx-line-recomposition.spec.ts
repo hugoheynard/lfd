@@ -33,13 +33,18 @@ function scaled(raw: string | undefined, decimals: number): bigint {
   return match[1] === "-" ? -magnitude : magnitude;
 }
 
+/** Un montant à deux décimales, en 10⁻⁸ €. */
+function cents(raw: string | undefined): bigint {
+  return scaled(raw, 2) * 10n ** BigInt(PRICE_DECIMALS + QUANTITY_DECIMALS - 2);
+}
+
 function inner(block: string, tag: string): string | undefined {
   return new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "u").exec(block)?.[1];
 }
 
 interface EmittedLine {
   readonly rate: string;
-  /** BT-129 × BT-146, en 10⁻⁸ €. */
+  /** BT-129 × BT-146 − BT-136 + BT-141, en 10⁻⁸ €. */
   readonly recomposed: bigint;
   /** BT-131, en 10⁻⁸ €. */
   readonly written: bigint;
@@ -53,10 +58,18 @@ function emittedLines(xml: string): readonly EmittedLine[] {
     const net = inner(inner(item, "ram:NetPriceProductTradePrice") ?? "", "ram:ChargeAmount");
     const quantity = inner(item, "ram:BilledQuantity");
     const total = inner(item, "ram:LineTotalAmount");
+    const adjustments = [
+      ...(inner(item, "ram:SpecifiedLineTradeSettlement") ?? "").matchAll(
+        /<udt:Indicator>(true|false)<\/udt:Indicator><\/ram:ChargeIndicator><ram:ActualAmount>([^<]+)</gu,
+      ),
+    ].map(([, isCharge, amount]) => (isCharge === "true" ? 1n : -1n) * cents(amount));
     return {
       rate: inner(item, "ram:RateApplicablePercent") ?? "",
-      recomposed: scaled(net, PRICE_DECIMALS) * scaled(quantity, QUANTITY_DECIMALS),
-      written: scaled(total, 2) * 10n ** BigInt(PRICE_DECIMALS + QUANTITY_DECIMALS - 2),
+      recomposed: adjustments.reduce(
+        (sum, part) => sum + part,
+        scaled(net, PRICE_DECIMALS) * scaled(quantity, QUANTITY_DECIMALS),
+      ),
+      written: cents(total),
     };
   });
 }

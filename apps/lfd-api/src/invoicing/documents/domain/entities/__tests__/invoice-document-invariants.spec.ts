@@ -23,6 +23,8 @@ describe("assertDocumentLines", () => {
       assertDocumentLines([
         bare,
         { ...LINE, grossUnitPriceMillicents: 250_000, allowanceReasons: ["Promo"] },
+        { ...LINE, amountCents: 598, roundingCents: -2 },
+        { ...LINE, amountCents: 601, roundingCents: 1 },
         { ...LINE, note: "Remplacement", group: "ORD-2", printedGroupMention: "Remplacement de …" },
       ]),
     ).not.toThrow();
@@ -41,6 +43,8 @@ describe("assertDocumentLines", () => {
       [{ ...LINE, grossUnitPriceMillicents: 100_000, allowanceReasons: ["Promo"] }],
     ],
     ["un motif vide", [{ ...LINE, grossUnitPriceMillicents: 250_000, allowanceReasons: [""] }]],
+    ["un arrondi nul", [{ ...LINE, roundingCents: 0 }]],
+    ["un arrondi qui ne mène pas au montant", [{ ...LINE, amountCents: 598, roundingCents: 2 }]],
     ["une note vide", [{ ...LINE, note: "" }]],
     ["une mention sans groupe", [{ ...LINE, printedGroupMention: "Remplacement" }]],
   ])("refuse %s", (_case, lines) => {

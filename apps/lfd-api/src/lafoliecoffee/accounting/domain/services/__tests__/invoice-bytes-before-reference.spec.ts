@@ -17,7 +17,8 @@ import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicin
  * note des commandes et le BT-13 n'apparaissent qu'avec une référence. Les
  * empreintes du XML Factur-X ci-dessous ont été prises sur le code d'AVANT la
  * référence, le 2026-12-01, pour chaque pièce témoin, plus une facture de
- * soixante-dix lignes. Un XML qui bouge dit toujours quelque chose.
+ * soixante-dix lignes. Seule « dossier-au-poids » date du regroupement des
+ * lignes (2026-12-16), qui change ce qu'elle émet. Un XML qui bouge dit toujours quelque chose.
  *
  * Le PDF, lui, n'a pas d'empreinte fixe : sa compression dépend de la machine
  * (le poste et la CI rendent des octets différents pour le même dessin). On
@@ -40,7 +41,7 @@ const BEFORE_THE_REFERENCE: readonly (readonly [string, string])[] = [
   ["avoir-partiel", "736511019e8684dc643fded88eeecafac400c329f69ee52291594cc06b44f12c"],
   ["quantites-au-kilo", "975d3fdd1ffcf6d67039636a17003585e132013e30d95d14ed62c63256c7992b"],
   ["remises-bon-par-bon", "982edebcd478be492afc18b343b79b4a653259ece02a4475018130ae579f279f"],
-  ["dossier-au-poids", "73453401d89c0ae770e2eecbf872334e08218619e49bbb066236a739d8ab8bb0"],
+  ["dossier-au-poids", "2131ec4aded9907717b3db3d48b7eea727c3ab7e0458c22a27e673dfdc988d2a"],
   [
     "promotions-cumulees-deux-taux",
     "1dc17f129eca4e9938d4d2824829b1ebc71487923b84ed1236cb923ab563dcd8",

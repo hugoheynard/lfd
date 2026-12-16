@@ -12,7 +12,7 @@ import { invoiceDocumentOf } from "../../../../../invoicing/channels/documents/i
 
 /**
  * La livraison offerte sur la facture (doc `frais-et-livraison-offerte.md`,
- * § 2.9) : figée sur le bon, dite sous la ligne de référence et en note BG-1
+ * § 2.9) : figée sur le bon, dite en face de sa commande et en note BG-1
  * `AAI`, jamais reprise par un avoir — sans qu'aucun montant ne bouge. Les jours ne
  * sont comparés à aucune horloge.
  */
@@ -111,7 +111,7 @@ describe("La facture rendue — la livraison offerte", () => {
     expect(amounts(xml)).toEqual(amounts(plain));
   });
 
-  it("le PDF l'imprime sous la ligne de référence, la même phrase que le XML", async () => {
+  it("le PDF l'imprime en face de sa commande, au même montant que le XML", async () => {
     const invoice = offered();
     const pdf = await renderInvoicePdf({
       invoice,
@@ -119,14 +119,16 @@ describe("La facture rendue — la livraison offerte", () => {
       fonts: TEST_FONTS,
       logo: null,
     });
-    // Le paragraphe se coupe en lignes : on relit le texte d'un seul tenant.
-    const printed = drawnUnicodeText(pdf).replace(/\s+/g, " ");
 
-    expect(printed).toContain("Commandes facturées");
-    expect(printed).toContain(ROUTE_TEXT);
-    expect(printed).toContain(PROMOTION_TEXT);
-    expect(printed.indexOf("ORD-002 (reçue le 13/09/2026)")).toBeLessThan(
-      printed.indexOf(ROUTE_TEXT),
+    expect(drawnUnicodeText(pdf)).toContain(
+      [
+        "Commandes facturées",
+        "ORD-001 · reçue le 12/09/2026",
+        "Livraison offerte : 24,00 € HT",
+        "15,00 € HT",
+        "ORD-002 · reçue le 13/09/2026",
+        "Livraison offerte — client fidèle : 15,00 € HT",
+      ].join("\n"),
     );
   });
 });

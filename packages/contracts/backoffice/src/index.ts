@@ -2784,3 +2784,4 @@ export {
   type ActivityFamilyView,
   type ReplaceActivityFamiliesPayload,
 } from "./activity-families.js";
+export type { AgentReadAnswer, AgentReadsView, AgentReadView } from "./agent-reads.js";

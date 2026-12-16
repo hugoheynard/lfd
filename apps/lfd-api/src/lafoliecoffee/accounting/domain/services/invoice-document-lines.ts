@@ -49,6 +49,7 @@ function documentLineOf(
     unitPriceMillicents: line.unitPriceMillicents,
     vatRate: line.vatRate,
     amountCents: line.amountCents,
+    ...(line.roundingCents === undefined ? {} : { roundingCents: line.roundingCents }),
     ...(priceDiscount === undefined
       ? {}
       : {

@@ -55,11 +55,11 @@ function referenced(): Invoice {
 }
 
 describe("la page de correspondance — absente sans référence", () => {
-  it("une facture dont aucun bon ne porte de référence n'a pas de page de plus", async () => {
+  it("une facture dont aucun bon ne porte de référence s'arrête à la page des commandes", async () => {
     const text = drawnUnicodeText(await render(issuedInvoice()));
 
     expect(text).not.toContain("Correspondance des bons");
-    expect(pagesOf(text)).toBe(1);
+    expect(pagesOf(text)).toBe(2);
   });
 });
 
@@ -74,12 +74,12 @@ describe("la page de correspondance — une facture du mois à deux références
   });
 
   it("est la dernière page, après les totaux et les mentions", () => {
-    expect(pagesOf(text)).toBe(2);
+    expect(pagesOf(text)).toBe(3);
     expect(text).toContain(`Correspondance des bons — facture ${state.number}`);
     expect(text.indexOf("Commandes facturées")).toBeLessThan(
       text.indexOf("Correspondance des bons"),
     );
-    expect(text).toContain("page 2 / 2");
+    expect(text).toContain("page 3 / 3");
   });
 
   it("regroupe par référence dans l'ordre de la première commande, « Sans référence » en dernier", () => {

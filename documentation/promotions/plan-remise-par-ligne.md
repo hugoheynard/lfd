@@ -183,7 +183,8 @@ l'affichage ; et les prix pro portent souvent des décimales même sans remise
    par prix (`invoice-lines.ts`) ne se fait que si la somme des lignes
    arrondies retombe sur quantité × prix ; sinon, une ligne par bon — jamais
    un prix unitaire recalculé (`billedUnitPriceMillicents`) que personne n'a
-   payé.
+   payé. **Amendé par Hugo le 2026-12-16** : la facture regroupe, au prix des
+   bons, et dit l'écart à part (« Arrondi des bons »).
 
 Le particulier, les remises au panier, la grille d'export et le TTC affiché
 d'un pro ne changent pas.

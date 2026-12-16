@@ -47,6 +47,7 @@ import { parsePeriodClosure } from "../domain/services/invoicing-closures.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
+import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 
 const entityFilters = z.strictObject({ legalEntityId: idFilter });
 
@@ -164,6 +165,7 @@ export class AdminCollectionBatchesController {
    * il ouvre « J'ai déposé le fichier dans CENET » (2026-10-23).
    */
   @Get("batches/:id/file.xml")
+  @NotForAgent("trace le téléchargement du fichier de prélèvement")
   @RequirePermission("b2b_accounting:write")
   @Header("Content-Type", "application/xml; charset=utf-8")
   async file(

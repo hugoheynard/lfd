@@ -42,6 +42,7 @@ import type { CollectionTestFileDownload } from "../application/collection-test-
 import type { MandateBankFile } from "../application/queries/export-mandate-bank-file.handler.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 
 /**
  * **Le prélèvement d'essai** — Comptabilité › Prélèvement › « Prélèvement
@@ -127,6 +128,7 @@ export class AdminCollectionTestsController {
    * un refus n'est pas un téléchargement.
    */
   @Get("debtors/:companyId/bank-account.csv")
+  @NotForAgent("trace le téléchargement bancaire")
   @RequirePermission("collection_test:write")
   @Header("Content-Type", "text/csv; charset=iso-8859-1")
   @Header("Cache-Control", "no-store")

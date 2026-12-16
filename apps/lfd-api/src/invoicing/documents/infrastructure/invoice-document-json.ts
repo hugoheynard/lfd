@@ -32,6 +32,7 @@ export const invoiceDocumentLineSchema = z
     note: z.string().optional(),
     group: z.string().optional(),
     printedGroupMention: z.string().optional(),
+    roundingCents: z.number().int().optional(),
   })
   .strict();
 
@@ -65,6 +66,7 @@ export function invoiceDocumentLineJson(line: InvoiceDocumentLine): Prisma.Input
     ...(line.printedGroupMention === undefined
       ? {}
       : { printedGroupMention: line.printedGroupMention }),
+    ...(line.roundingCents === undefined ? {} : { roundingCents: line.roundingCents }),
   };
 }
 
@@ -85,6 +87,7 @@ export function documentLineOf({
   note,
   group,
   printedGroupMention,
+  roundingCents,
   ...line
 }: z.infer<typeof invoiceDocumentLineSchema>): InvoiceDocumentLine {
   return {
@@ -95,5 +98,6 @@ export function documentLineOf({
     ...(note === undefined ? {} : { note }),
     ...(group === undefined ? {} : { group }),
     ...(printedGroupMention === undefined ? {} : { printedGroupMention }),
+    ...(roundingCents === undefined ? {} : { roundingCents }),
   };
 }

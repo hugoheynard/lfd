@@ -6,8 +6,9 @@
  *
  * Ce qui est rejoué : BR-CO-10 à BR-CO-16 (BT-114, l'arrondi, jamais écrit), BR-S-08 et BR-S-09 (arrondi au
  * centime près, quel que soit le sens d'arrondi), et, sur une ligne qui porte
- * une remise en montant (BG-27), `BT-131 = arrondi(BT-129 × BT-146) − BT-136`
- * au centime exact. Une ligne sans BG-27 n'y est pas soumise : le HT d'un bon
+ * une remise (BG-27) ou un frais (BG-28) en montant, `BT-131 =
+ * arrondi(BT-129 × BT-146) − BT-136 + BT-141` au centime exact. Une ligne sans
+ * l'un ni l'autre n'y est pas soumise : le HT d'un bon
  * tiré d'une étiquette TTC s'écarte par conception du produit quantité × prix
  * net (tolérance R120, `invoice-net-price.ts`). Ce qui ne l'est PAS
  * (2026-10-08) : tout le reste du Schematron CEN — présence et cardinalité
@@ -153,8 +154,8 @@ function rateRules(
 const LINE_PRODUCT_PER_CENT = 1_000_000n;
 
 /**
- * La ligne qui porte une remise en montant : son HT est le produit arrondi
- * au centime, demi vers le haut, moins la remise (BR-DEC-23 : deux
+ * La ligne qui porte une remise ou un frais en montant : son HT est le produit
+ * arrondi au centime, demi vers le haut, moins la remise, plus le frais (BR-DEC-23 : deux
  * décimales).
  */
 function lineAllowanceRule(item: string, index: number, read: AmountReader): readonly string[] {
@@ -173,13 +174,18 @@ function lineAllowanceRule(item: string, index: number, read: AmountReader): rea
   }
   const product = quantity * netPrice;
   const roundedCents = Number((product + LINE_PRODUCT_PER_CENT / 2n) / LINE_PRODUCT_PER_CENT);
-  const discount = total(allowances.map((part) => read.cents(part, "ram:ActualAmount")));
-  const expected = roundedCents - discount;
+  const adjustment = total(
+    allowances.map((part) => {
+      const amount = read.cents(part, "ram:ActualAmount");
+      return valueOf(part, "udt:Indicator") === "true" ? amount : -amount;
+    }),
+  );
+  const expected = roundedCents + adjustment;
   const written = read.cents(settlement, "ram:LineTotalAmount");
   return expected === written
     ? []
     : [
-        `BT-131 ligne ${String(index + 1)} : attendu arrondi(BT-129 × BT-146) − BT-136 = ${String(expected)} c, écrit ${String(written)} c`,
+        `BT-131 ligne ${String(index + 1)} : attendu arrondi(BT-129 × BT-146) − BT-136 + BT-141 = ${String(expected)} c, écrit ${String(written)} c`,
       ];
 }
 

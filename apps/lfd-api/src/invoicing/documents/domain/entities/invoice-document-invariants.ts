@@ -63,6 +63,7 @@ export function assertDocumentLines(lines: readonly InvoiceDocumentLine[]): void
       throw new InvalidInvoiceError(name, `taux de TVA ${String(line.vatRate)} illisible`);
     }
     assertLineAllowance(name, line);
+    assertRounding(name, line);
     assertTexts(name, line);
   }
 }
@@ -85,6 +86,28 @@ function assertLineAllowance(name: string, line: InvoiceDocumentLine): void {
     throw new InvalidInvoiceError(
       name,
       "une remise de ligne porte un prix brut supérieur au prix net et au moins un motif",
+    );
+  }
+}
+
+/** Un millicentime × un millième de quantité : un million de ces unités font un centime. */
+const PRODUCT_PER_CENT = 1_000_000n;
+
+/**
+ * L'arrondi annoncé est l'écart réel de la ligne : quantité × prix, arrondi,
+ * plus lui, fait le montant. Un arrondi nul ne se dit pas.
+ */
+function assertRounding(name: string, line: InvoiceDocumentLine): void {
+  const { roundingCents } = line;
+  if (roundingCents === undefined) {
+    return;
+  }
+  const product = BigInt(line.quantityThousandths) * BigInt(line.unitPriceMillicents);
+  const productCents = Number((product + PRODUCT_PER_CENT / 2n) / PRODUCT_PER_CENT);
+  if (roundingCents === 0 || productCents + roundingCents !== line.amountCents) {
+    throw new InvalidInvoiceError(
+      name,
+      `un arrondi de ${String(roundingCents)} c ne mène pas de ${String(productCents)} c (quantité × prix) au montant de ${String(line.amountCents)} c`,
     );
   }
 }
