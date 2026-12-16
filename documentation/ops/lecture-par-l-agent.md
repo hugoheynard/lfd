@@ -84,6 +84,10 @@ lu dans Chrome, mais l'outil en rend plus, plus vite.
   masqué — lire un jeton de retrait suffit à s'en servir.
 - **Les liens de paiement**, eux, sont rendus : ils s'envoient à des clients.
 
+- **Un champ demandé qui n'existe pas** est signalé en tête avec le nom de ceux
+  qui existent (« CHAMPS INCONNUS »), jamais leurs valeurs : se corriger ne
+  demande pas de relire la réponse entière.
+
 ## 5. S'en servir dans Chrome
 
 Aucun navigateur ne fournit WebMCP : l'agent pose une passerelle dans la page.
@@ -92,8 +96,6 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- `read_get` répond « [champ absent] » à un nom de champ inventé, sans dire
-  lesquels existent : il faut relire sans `fields` pour les connaître.
 - Les factures d'un identifiant de client inconnu se lisent « aucune facture »,
   pas 404 : prendre l'identifiant d'une lecture, jamais de mémoire.
 - Les PDF et CSV, et les lectures servies par un `POST`.

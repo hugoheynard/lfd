@@ -67,6 +67,41 @@ describe('answerText', () => {
     expect(answerText({ id: 'a' }, { fields: ['reference'], items: 50 })).toContain('champ absent');
   });
 
+  it('dit une fois par niveau les champs qui existent, sans leurs valeurs', () => {
+    const rows = [
+      { id: 'a', customer: { name: 'Secret' }, tags: [] },
+      { id: 'b', customer: { name: 'Secret' }, tags: [] },
+    ];
+    const text = answerText(
+      { rows, total: 2 },
+      { fields: ['rows.statut', 'rows.customer.nom'], items: 50 },
+    );
+
+    expect(text.split('\n').slice(0, 2)).toEqual([
+      'CHAMPS INCONNUS dans rows — statut ; existent : id, customer.…, tags',
+      'CHAMPS INCONNUS dans rows.customer — nom ; existent : name',
+    ]);
+    expect(text).not.toContain('Secret');
+  });
+
+  it('lit une réponse qui est elle-même une liste', () => {
+    expect(answerText([{ score: 1 }], { fields: ['rang'], items: 50 })).toContain(
+      'CHAMPS INCONNUS — rang ; existent : score',
+    );
+  });
+
+  it('ne dit pas inconnu un champ que seuls certains éléments portent', () => {
+    const text = answerText([{ id: 'a' }, { id: 'b', note: 'x' }], { fields: ['note'], items: 50 });
+
+    expect(text).not.toContain('CHAMPS INCONNUS');
+  });
+
+  it('borne les noms d’une table indexée par identifiant', () => {
+    const table = Object.fromEntries(Array.from({ length: 65 }, (_, index) => [`k${index}`, 1]));
+
+    expect(answerText(table, { fields: ['x'], items: 50 })).toContain('k59, et 5 autres');
+  });
+
   it('annonce une liste coupée, avec le compte', () => {
     const text = answerText({ orders: [1, 2, 3] }, { fields: [], items: 2 });
 

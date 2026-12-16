@@ -68,7 +68,9 @@ une chaîne de requête.
 - Chaque lecture porte une phrase en français : chercher `facture client`,
   `prélèvement lot`, `tournée jour`. Les mots du chemin marchent aussi (`orders`,
   `collection`). Trop de mots ne trouve rien : en enlever un.
-- Demander des `fields` : moins de données de clients dans la conversation.
+- Demander des `fields` : moins de données de clients dans la conversation. On ne
+  connaît pas les noms ? En essayer un : « CHAMPS INCONNUS » liste ceux qui
+  existent, niveau par niveau.
 - « LISTES COUPÉES » ou « NON MONTRÉE(S) » en tête : la réponse est partielle. Ne
   jamais compter ni totaliser dessus sans relire avec plus d'`items` ou une page.
 - Les montants `…Cents` sont en centimes.

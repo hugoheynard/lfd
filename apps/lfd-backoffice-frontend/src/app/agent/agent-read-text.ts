@@ -7,6 +7,8 @@ const MAX_TEXT = 40_000;
 /** Les éléments rendus d'une liste, sauf demande contraire. */
 export const DEFAULT_ITEMS = 50;
 const MAX_FOUND = 40;
+/** Une table indexée par identifiant a autant de « champs » que de lignes. */
+const MAX_NAMES = 60;
 const MASK = '[masqué]';
 
 /** Un jeton de retrait ou un secret : le lire suffit à s'en servir. */
@@ -109,16 +111,16 @@ export function answerText(
 ): string {
   const cuts: string[] = [];
   const masked = withoutSecrets(answer);
-  const picked =
-    options.fields.length === 0
-      ? masked
-      : pick(
-          masked,
-          options.fields.map((f) => f.split('.')),
-        );
+  const paths = options.fields.map((field) => field.split('.'));
+  const picked = paths.length === 0 ? masked : pick(masked, paths);
   const bounded = bound(picked, options.items, '', cuts);
   const text = JSON.stringify(bounded, null, 1) ?? 'null';
-  const notice = cuts.length === 0 ? '' : `LISTES COUPÉES — ${cuts.join(' ; ')}\n`;
+  const notice = [
+    ...(cuts.length === 0 ? [] : [`LISTES COUPÉES — ${cuts.join(' ; ')}`]),
+    ...(paths.length === 0 ? [] : unknownFields([masked], paths, '')),
+  ]
+    .map((line) => `${line}\n`)
+    .join('');
   if (text.length <= MAX_TEXT) {
     return `${notice}${text}`;
   }
@@ -146,6 +148,57 @@ function pick(value: unknown, paths: readonly (readonly string[])[]): unknown {
         : '[champ absent]',
     ]),
   );
+}
+
+/**
+ * Les champs demandés qu'aucun élément ne porte, et ceux qui existent au même
+ * niveau : sans eux, il faudrait relire toute la réponse pour les connaître.
+ * Des noms seulement, jamais une valeur. Un champ que quelques éléments n'ont
+ * pas n'est pas inconnu.
+ */
+function unknownFields(
+  values: readonly unknown[],
+  paths: readonly (readonly string[])[],
+  at: string,
+): readonly string[] {
+  const records = values.flatMap(recordsIn);
+  if (records.length === 0 || paths.some((path) => path.length === 0)) {
+    return [];
+  }
+  const existing = new Map<string, unknown[]>();
+  for (const [name, inner] of records.flatMap((record) => Object.entries(record))) {
+    const seen = existing.get(name);
+    if (seen === undefined) existing.set(name, [inner]);
+    else seen.push(inner);
+  }
+  const asked = [...new Set(paths.map(([name]) => name ?? ''))];
+  const unknown = asked.filter((name) => !existing.has(name));
+  const names = [...existing].map(([name, inner]) =>
+    inner.some((value) => recordsIn(value).length > 0) ? `${name}.…` : name,
+  );
+  const omitted = names.length - MAX_NAMES;
+  const known = `${names.slice(0, MAX_NAMES).join(', ')}${omitted > 0 ? `, et ${omitted} autres` : ''}`;
+  return [
+    ...(unknown.length === 0
+      ? []
+      : [
+          `CHAMPS INCONNUS${at === '' ? '' : ` dans ${at}`} — ${unknown.join(', ')} ; existent : ${known}`,
+        ]),
+    ...asked.flatMap((name) =>
+      unknownFields(
+        existing.get(name) ?? [],
+        paths.filter(([first]) => first === name).map(([, ...rest]) => rest),
+        at === '' ? name : `${at}.${name}`,
+      ),
+    ),
+  ];
+}
+
+/** Les objets d'une valeur, listes traversées ; aucun pour un texte ou un nombre. */
+function recordsIn(value: unknown): readonly Readonly<Record<string, unknown>>[] {
+  if (Array.isArray(value)) return value.flatMap(recordsIn);
+  const record = recordOf(value);
+  return record === null ? [] : [record];
 }
 
 function bound(value: unknown, items: number, path: string, cuts: string[]): unknown {
