@@ -53,7 +53,11 @@ export class SalesSettlement {
       await this.postings.post({ type: SHOP_SALES_SOURCE_TYPE, id: sales.id }, exits);
     }
     this.bell.promiseReleased(
-      { id: sales.id, cause: `les ventes de « ${shopName} » du ${sales.soldOn}` },
+      {
+        id: sales.id,
+        cause: `les ventes de « ${shopName} » du ${sales.soldOn}`,
+        link: `/folie-shop/stock/ventes/${sales.id}`,
+      },
       released,
     );
     return released;

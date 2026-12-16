@@ -85,7 +85,14 @@ export class CountSettlement {
     const coverage = new CountCoverage(count.toPersistence(), bins, book);
     await this.closeDiscrepancies(count, location, coverage);
     await this.followUp.follow(count, location, coverage);
-    this.bell.promiseReleased({ id: count.id, cause: `l'inventaire ${count.reference}` }, released);
+    this.bell.promiseReleased(
+      {
+        id: count.id,
+        cause: `l'inventaire ${count.reference}`,
+        link: `/folie-shop/stock/inventaires/${count.id}`,
+      },
+      released,
+    );
     return released;
   }
 

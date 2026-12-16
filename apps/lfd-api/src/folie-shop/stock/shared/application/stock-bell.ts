@@ -8,9 +8,13 @@ import {
   StaffNotifier,
   type StaffNotice,
 } from "../../../../staff/notifications/domain/ports/staff-notifier.js";
+import { TRANSFER_HOLDER_TYPE } from "../../transfer/domain/ports/transfer-reservations.js";
 
-/** L'entrée de la Folie Shop : le stock n'a pas encore d'écran à lui. */
-const LINK = "/folie-shop";
+/** Les écrans du stock : un avis ouvre celui où l'on agit. */
+const SCREENS = "/folie-shop/stock";
+const PREORDERS_SCREEN = `${SCREENS}/precommandes`;
+/** Les pertes d'une période : qui ne tient que la valeur du stock n'ouvre pas un transfert. */
+const LOSSES_SCREEN = `${SCREENS}/periode`;
 const RUNG = "folie-shop-stock-bell";
 
 /** Ceux qui préparent les transferts, et ceux qui répondent de la valeur du stock. */
@@ -50,10 +54,11 @@ export class StockBell {
   /**
    * Une promesse que le stock ne tient plus, un avis par détenteur.
    *
-   * @param cause ce qui l'a constaté, comme l'équipe le dit : « l'inventaire INV-2026-0001 ».
+   * @param source ce qui l'a constaté, comme l'équipe le dit (« l'inventaire
+   *        INV-2026-0001 »), et son écran. Un transfert ouvre le sien.
    */
   promiseReleased(
-    source: { readonly id: string; readonly cause: string },
+    source: { readonly id: string; readonly cause: string; readonly link: string },
     holders: readonly {
       readonly type: string;
       readonly id: string;
@@ -76,7 +81,7 @@ export class StockBell {
                 subject: `Commande en ligne réacheminée vers « ${reroutedTo} »`,
                 body: `${cause} : ${name}. Rien à faire, sauf prévenir le client s'il devait la retirer en boutique.`,
               }),
-          link: LINK,
+          link: type === TRANSFER_HOLDER_TYPE ? `${SCREENS}/transferts/${id}` : source.link,
           idempotencyKey: `notification:${kind}:${source.id}:${type}:${id}`,
           occurredAt: this.clock.now(),
           audience: STOCK_TEAM,
@@ -111,7 +116,7 @@ export class StockBell {
         kind: OVERPROMISED_KIND,
         subject: `Précommandes de « ${sku} » : plus que ce qui arrive`,
         body: `${String(cap)} « ${sku} » sont ouverts en précommande, et ${String(incoming)} arrivent à « ${quota.warehouseName} ». ${clients}. Baissez le contingent, ou commandez des pièces au fournisseur.`,
-        link: LINK,
+        link: PREORDERS_SCREEN,
         idempotencyKey: `notification:${OVERPROMISED_KIND}:${locationId}:${sku}:${String(cap)}:${String(incoming)}:${day}`,
         occurredAt: this.clock.now(),
         audience: STOCK_TEAM,
@@ -130,7 +135,7 @@ export class StockBell {
         kind: UNSERVED_KIND,
         subject: `Précommandes de « ${sku} » encore en attente`,
         body: `Le conteneur ${receipt.reference} est reçu, et il n'a pas suffi à servir ces lignes de commande : ${listed(waiting)}. Elles gardent leur rang pour la prochaine arrivée : prévenez les clients si la date change.`,
-        link: LINK,
+        link: PREORDERS_SCREEN,
         idempotencyKey: `notification:${UNSERVED_KIND}:${receipt.id}:${sku}`,
         occurredAt: this.clock.now(),
         audience: STOCK_TEAM,
@@ -149,7 +154,7 @@ export class StockBell {
         kind: LOSS_KIND,
         subject: `Perte en route : transfert ${transfer.reference}`,
         body: `Le transfert ${transfer.reference} est arrivé avec ${String(transfer.pieces)} pièces en moins. La perte est déjà écrite, sans approbation : vérifiez-la avec l'équipe.`,
-        link: LINK,
+        link: LOSSES_SCREEN,
         idempotencyKey: `notification:${LOSS_KIND}:${transfer.id}`,
         occurredAt: this.clock.now(),
         audience: VALUE_HOLDERS,
