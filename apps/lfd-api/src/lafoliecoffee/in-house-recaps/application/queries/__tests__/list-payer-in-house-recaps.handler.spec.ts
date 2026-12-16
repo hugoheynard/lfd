@@ -8,6 +8,7 @@ import {
   type RecapRunView,
 } from "../../../domain/ports/in-house-recap-runs.reader.js";
 import { PayerRecapsReader, type RecapSummary } from "../../../domain/ports/payer-recaps.reader.js";
+import { KnownCompanies } from "../../../../shared/company-snapshot/domain/__tests__/known-companies.js";
 import { ListPayerInHouseRecapsHandler } from "../list-payer-in-house-recaps.handler.js";
 import { ListPayerInHouseRecapsQuery } from "../list-payer-in-house-recaps.query.js";
 
@@ -64,6 +65,7 @@ describe("ListPayerInHouseRecapsHandler — récapitulatifs, mois vides, mois ma
       ]),
       new Periods([{ declaredAt: DECLARED, withdrawnAt: null }]),
       new FixedClock(NOW),
+      new KnownCompanies("resto"),
     );
 
     const view = await handler.execute(new ListPayerInHouseRecapsQuery("resto"));

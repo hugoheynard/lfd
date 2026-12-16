@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AccountModule } from "../account/account.module.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 import { IssueInHouseRecapsHandler } from "./application/commands/issue-in-house-recaps.handler.js";
 import { ReissueInHouseRecapHandler } from "./application/commands/reissue-in-house-recap.handler.js";
 import { ResendInHouseRecapHandler } from "./application/commands/resend-in-house-recap.handler.js";
@@ -55,7 +56,7 @@ import {
  * qu'`account/` publie.
  */
 @Module({
-  imports: [AccountModule],
+  imports: [AccountModule, CompanySnapshotModule],
   controllers: [
     InHouseRecapsAutopilotController,
     AdminInHouseRecapsController,

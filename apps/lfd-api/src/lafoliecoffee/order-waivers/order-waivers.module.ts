@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 import { OrderCutoffWaiverGate } from "../orders/domain/ports/order-cutoff-waiver.gate.js";
 import { OrderLateFeeRepository } from "./domain/order-late-fee.repository.js";
 import { ClearOrderLateFeeHandler } from "./application/clear-order-late-fee.handler.js";
@@ -36,6 +37,7 @@ import {
  * Le second est exporté : c'est le contexte `orders` qui l'appelle.
  */
 @Module({
+  imports: [CompanySnapshotModule],
   controllers: [AdminOrderCutoffWaiversController, AdminOrderLateFeeController],
   providers: [
     { provide: OrderCutoffWaiverRepository, useClass: PrismaOrderCutoffWaiverRepository },

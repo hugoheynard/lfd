@@ -5,6 +5,7 @@ import {
 } from "../../../domain/ports/customer-sku.reader.js";
 import { type UnsealedCatalogItem } from "../../../../catalog/domain/ports/product-catalog.reader.js";
 import { SaleReferenceSuccessionReader } from "../../../../catalog/domain/ports/sale-reference-succession.reader.js";
+import { KnownCompanies } from "../../../../shared/company-snapshot/domain/__tests__/known-companies.js";
 import { ListCustomerSkusHandler } from "../list-customer-skus.handler.js";
 import { ListCustomerSkusQuery } from "../list-customer-skus.query.js";
 import { VIENNOISERIES } from "../../../../catalog/domain/__tests__/families.fixture.js";
@@ -24,6 +25,7 @@ const CATALOG: Record<string, UnsealedCatalogItem> = {
   },
 };
 
+const companies = new KnownCompanies("c1");
 const catalog = new InMemoryProductCatalog(Object.values(CATALOG));
 
 function habits(tallies: readonly CustomerSkuTally[]): CustomerSkuReader {
@@ -71,6 +73,7 @@ describe("ListCustomerSkusHandler", () => {
       catalog,
       new Lineage(),
       new CatalogViewers(new InMemoryServedCompanies()),
+      companies,
     );
 
     const [stat] = await handler.execute(new ListCustomerSkusQuery("c1"));
@@ -86,6 +89,7 @@ describe("ListCustomerSkusHandler", () => {
       catalog,
       new Lineage(),
       new CatalogViewers(new InMemoryServedCompanies()),
+      companies,
     );
 
     const [stat] = await handler.execute(new ListCustomerSkusQuery("c1"));
@@ -102,6 +106,7 @@ describe("ListCustomerSkusHandler", () => {
       catalog,
       new Lineage(),
       new CatalogViewers(new InMemoryServedCompanies()),
+      companies,
     );
 
     const [stat] = await handler.execute(new ListCustomerSkusQuery("c1"));
@@ -118,6 +123,7 @@ describe("ListCustomerSkusHandler", () => {
       catalog,
       new Lineage(),
       new CatalogViewers(new InMemoryServedCompanies()),
+      companies,
     );
 
     const [stat] = await handler.execute(new ListCustomerSkusQuery("c1"));
@@ -131,6 +137,7 @@ describe("ListCustomerSkusHandler", () => {
       catalog,
       new Lineage(),
       new CatalogViewers(new InMemoryServedCompanies()),
+      companies,
     );
 
     const skus = (await handler.execute(new ListCustomerSkusQuery("c1"))).map((s) => s.sku);
@@ -155,6 +162,7 @@ describe("ListCustomerSkusHandler", () => {
         catalog,
         new Lineage({ "VIE-001-2": "VIE-001" }),
         new CatalogViewers(new InMemoryServedCompanies()),
+        companies,
       );
 
       const stats = await handler.execute(new ListCustomerSkusQuery("c1"));
@@ -177,6 +185,7 @@ describe("ListCustomerSkusHandler", () => {
         catalog,
         new Lineage({ "VIE-001-2": "VIE-001" }),
         new CatalogViewers(new InMemoryServedCompanies()),
+        companies,
       );
 
       const [stat] = await handler.execute(new ListCustomerSkusQuery("c1"));
@@ -206,6 +215,7 @@ describe("ListCustomerSkusHandler", () => {
       locked,
       new Lineage(),
       new CatalogViewers(new InMemoryServedCompanies()),
+      companies,
     );
 
     const [stat] = await handler.execute(new ListCustomerSkusQuery("c1"));

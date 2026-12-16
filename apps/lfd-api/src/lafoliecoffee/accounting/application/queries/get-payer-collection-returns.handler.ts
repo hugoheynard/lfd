@@ -6,6 +6,8 @@ import { MandateRecheckReader } from "../../domain/ports/mandate-recheck.reader.
 import { ReturnableLinesReader } from "../../domain/ports/returnable-lines.reader.js";
 import { returnViews } from "../collection-return-view-support.js";
 import { GetPayerCollectionReturnsQuery } from "./collection-return-queries.js";
+import { CompanySnapshots } from "../../../shared/company-snapshot/domain/company-snapshot.js";
+import { requireKnownClient } from "../../../shared/company-snapshot/domain/known-client.js";
 
 /**
  * **Les retours d'un payeur** — la fiche client dit « Prélèvement rejeté le
@@ -22,10 +24,14 @@ export class GetPayerCollectionReturnsHandler implements IQueryHandler<
     private readonly returns: CollectionReturnsReader,
     private readonly lines: ReturnableLinesReader,
     private readonly mandates: MandateRecheckReader,
+    private readonly companies: CompanySnapshots,
   ) {}
 
   async execute(query: GetPayerCollectionReturnsQuery): Promise<readonly CollectionReturnView[]> {
     const rows = await this.returns.ofPayer(query.companyId);
+    if (rows.length === 0) {
+      await requireKnownClient(this.companies, query.companyId);
+    }
     return returnViews({ lines: this.lines, mandates: this.mandates }, rows);
   }
 }

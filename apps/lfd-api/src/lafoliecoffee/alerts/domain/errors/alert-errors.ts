@@ -13,7 +13,11 @@ import {
  */
 export class CompanyNotFoundForAlertsError extends ResourceNotFoundError {
   constructor(companyId: string) {
-    super("alerts.company_not_found", `Société inconnue : ${companyId}`);
+    super(
+      "alerts.company_not_found",
+      `Client « ${companyId} » introuvable. Rouvrir sa fiche depuis la liste des comptes ` +
+        `clients : cet identifiant n'existe pas.`,
+    );
   }
 }
 

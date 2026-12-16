@@ -8,6 +8,8 @@ import { SaleReferenceSuccessionReader } from "../../../catalog/domain/ports/sal
 import { regroupByLineage } from "../../domain/services/customer-sku-lineage.js";
 import { ListCustomerSkusQuery } from "./list-customer-skus.query.js";
 import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";
+import { CompanySnapshots } from "../../../shared/company-snapshot/domain/company-snapshot.js";
+import { requireKnownClient } from "../../../shared/company-snapshot/domain/known-client.js";
 
 /**
  * Les habitudes d'achat d'une société, **rejointes au catalogue**.
@@ -43,10 +45,15 @@ export class ListCustomerSkusHandler implements IQueryHandler<
     private readonly catalog: ProductCatalogReader,
     private readonly lineage: SaleReferenceSuccessionReader,
     private readonly viewers: CatalogViewers,
+    private readonly companies: CompanySnapshots,
   ) {}
 
   async execute(query: ListCustomerSkusQuery): Promise<readonly CustomerSkuStat[]> {
     const counted = await this.habits.byCompany(query.companyId);
+    if (counted.length === 0) {
+      await requireKnownClient(this.companies, query.companyId);
+      return [];
+    }
     const tallies = regroupByLineage(
       counted,
       await this.lineage.latestOf(counted.map((tally) => tally.sku)),

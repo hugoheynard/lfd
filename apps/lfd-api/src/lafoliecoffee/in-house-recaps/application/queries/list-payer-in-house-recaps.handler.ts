@@ -8,6 +8,8 @@ import { missedMonths } from "../../domain/services/missed-months.js";
 import { RecapMonth } from "../../domain/value-objects/recap-month.js";
 import type { PayerInHouseRecapsView } from "./in-house-recap.views.js";
 import { ListPayerInHouseRecapsQuery } from "./list-payer-in-house-recaps.query.js";
+import { CompanySnapshots } from "../../../shared/company-snapshot/domain/company-snapshot.js";
+import { requireKnownClient } from "../../../shared/company-snapshot/domain/known-client.js";
 
 /**
  * La liste de l'onglet « Récapitulatifs » (D9, D10) : un mois vide (issue
@@ -24,6 +26,7 @@ export class ListPayerInHouseRecapsHandler implements IQueryHandler<
     private readonly runs: InHouseRecapRunsReader,
     private readonly periods: InHousePeriodsReader,
     private readonly clock: Clock,
+    private readonly companies: CompanySnapshots,
   ) {}
 
   async execute({ payerId }: ListPayerInHouseRecapsQuery): Promise<PayerInHouseRecapsView> {
@@ -32,6 +35,9 @@ export class ListPayerInHouseRecapsHandler implements IQueryHandler<
       this.runs.runsOf(payerId),
       this.periods.periodsOf(payerId),
     ]);
+    if (summaries.length === 0 && runs.length === 0 && periods.length === 0) {
+      await requireKnownClient(this.companies, payerId);
+    }
     const attempted = new Set(runs.map((run) => run.month));
     return {
       recaps: summaries.map((summary) => ({

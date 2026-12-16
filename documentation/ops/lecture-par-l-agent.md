@@ -96,9 +96,12 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- D'autres listes par client peuvent encore rendre une liste vide pour un
-  identifiant inconnu (les factures, elles, répondent 404) : prendre
-  l'identifiant d'une lecture, jamais de mémoire.
+- Une liste par client refuse un identifiant inconnu (404) : une liste vide veut
+  dire « ce client n'a rien ». Six lectures à valeur unique ne le font pas et
+  rendent `null` ou `false` (RIB, carte d'un sous-compte, carte commune,
+  brouillon de commande, n° de commande externe, brouillon de mercuriale) :
+  prendre l'identifiant dans une lecture, jamais de mémoire. La liste est tenue
+  par `apps/lfd-api/test/unknown-client-reads.e2e-spec.ts`.
 - Les PDF et CSV, et les lectures servies par un `POST`.
 - **L'écriture**, dans un plan à part : des gestes nommés un par un, jamais un
   « écrire n'importe quelle route ».

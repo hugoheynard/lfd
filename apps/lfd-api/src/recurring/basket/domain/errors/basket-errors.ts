@@ -134,6 +134,17 @@ export class SubscriptionNotFoundError extends ResourceNotFoundError {
   }
 }
 
+/** Le staff demande les paniers d'une société que les comptes ne connaissent pas. */
+export class BasketCompanyNotFoundError extends ResourceNotFoundError {
+  constructor(readonly companyId: string) {
+    super(
+      "subscriptions.company_not_found",
+      `Client « ${companyId} » introuvable. Rouvrir sa fiche depuis la liste des comptes ` +
+        `clients : cet identifiant n'existe pas.`,
+    );
+  }
+}
+
 /**
  * Un panier de société ne se gère que par un membre ACTUEL de cette société
  * (`plan-notifications-sous-comptes.md`, N4e) : une personne qui l'a quittée

@@ -3,6 +3,7 @@ import type { AdminSubscriptionRow, SubscriptionView } from "@lfd/contracts";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { FixedStanding } from "../../../../occurrence/application/__tests__/recurring-doubles.js";
 import { type BasketBuyerName, BasketReader } from "../../../domain/ports/basket.reader.js";
+import { BasketCompanyNotFoundError } from "../../../domain/errors/basket-errors.js";
 import { IsoDate } from "../../../domain/value-objects/iso-date.js";
 import { ListCompanyBasketsHandler } from "../list-company-baskets.handler.js";
 import { ListCompanyBasketsQuery } from "../list-company-baskets.query.js";
@@ -69,5 +70,17 @@ describe("les lectures des paniers", () => {
 
     expect(rows).toEqual([]);
     expect(reader.calls).toEqual([]);
+  });
+
+  it("une société inconnue se refuse : une liste vide dirait « aucun panier »", async () => {
+    const handler = new ListCompanyBasketsHandler(
+      new FixedStanding(),
+      new RecordingReader(),
+      new FixedClock(NOW),
+    );
+
+    await expect(handler.execute(new ListCompanyBasketsQuery("inconnue"))).rejects.toThrow(
+      BasketCompanyNotFoundError,
+    );
   });
 });
