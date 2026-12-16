@@ -68,11 +68,10 @@ Auth0 est une chaîne d'identification, pas une adresse à joindre. Ces domaines
 ne résolvent pas, et c'est sans conséquence. Les modifier invaliderait tous les
 jetons en circulation.
 
-⚠️ **`lfc-b2b-eu7`, pas `lfc-b2b`.** Cloudflare a suffixé le sous-domaine du
-projet Pages, le nom court étant déjà pris. `lfc-b2b.pages.dev` sert une build
-**différente et plus ancienne**, qu'aucun workflow ne met à jour — vérifié en
-comparant les bundles servis. Elle reste tolérée en CORS sous le nom
-`LEGACY_B2B_FRONT`, marquée à retirer.
+⚠️ **`lfc-b2b.pages.dev` n'est pas la boutique.** Elle répond encore, mais sert
+une build **différente et plus ancienne**, qu'aucun workflow ne met à jour —
+vérifié le 2026-12-16 en comparant les bundles servis. Elle reste tolérée en
+CORS sous le nom `LEGACY_B2B_FRONT`, marquée à retirer.
 
 ### Ces URL sont recopiées chez Auth0, et rien ne le rappelle 🔴
 
@@ -91,10 +90,9 @@ jeton (« Callback URL mismatch »). Trois listes, à tenir identiques :
 les trois, pas une seule. Auth0 → Applications → _l'app_ → Settings →
 Application URIs, puis « Save changes » (jusqu'à 30 s de propagation).
 
-⚠️ **Le piège est le renommage.** Le 2026-08-16, la connexion à l'espace client
-était cassée en production : le projet Pages était passé de `lfc-b2b` à
-`lfc-b2b-eu7`, la variable GitHub avait suivi, Auth0 non. Rien ne l'avait
-signalé — ce réglage est **invisible du dépôt**, et le déploiement le plus vert
+⚠️ **Le piège est le changement d'adresse.** Si la variable GitHub suit et
+qu'Auth0 ne suit pas, la connexion casse en production sans que rien ne le
+signale : ce réglage est **invisible du dépôt**, et le déploiement le plus vert
 du monde ne le vérifie pas. Toute modification de `LFC_BOUTIQUE_URL` ou de
 `LFD_BACKOFFICE_URL` doit donc s'accompagner de la mise à jour de ces listes,
 dans le même geste.

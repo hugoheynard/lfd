@@ -11,8 +11,8 @@ Sept choses sont déployées : trois Workers Cloudflare et quatre projets Pages.
 ```mermaid
 flowchart TB
     subgraph nav["Navigateurs"]
-        A["Admin staff<br/>lfd-backoffice.pages.dev"]
-        B["Boutique client<br/>lfc-b2b-eu7.pages.dev"]
+        A["Admin staff<br/>lfd-backoffice.com"]
+        B["Boutique client<br/>lafoliecoffee.info"]
         P["PIM<br/>lfc-pim.pages.dev"]
         S["Shell suite<br/>lfc-suite.pages.dev"]
     end
@@ -123,8 +123,9 @@ qui contient `//` ne répond nulle part.
 a une route `lafoliecoffee.info/*` (`gateway/wrangler.toml`). Sur cet hôte, les
 API passent d'abord, tout le reste part au projet Pages de la boutique (section
 « Le front client à la racine » plus bas). La passerelle garde
-`workers_dev = true` : son adresse `lfd-gateway.lafoliedouce.workers.dev` est
-`LFD_API_URL`, compilée dans les bundles des fronts.
+`workers_dev = true` : son adresse `lfd-gateway.lafoliedouce.workers.dev` répond
+toujours, mais `LFD_API_URL`, compilée dans les bundles des fronts, vaut
+`https://lafoliecoffee.info/api/lfd`.
 
 ## 3. Où tournent les containers, et pourquoi c'est écrit
 
@@ -302,14 +303,15 @@ dépôt n'est pas poussé, `lafoliecoffee.info/pro` ne répond pas.
 
 #### Deux pièges désamorcés à l'époque, toujours vrais
 
-**L'adresse du projet Pages.** Le nom est `lfc-b2b`, mais Cloudflare a suffixé
-son sous-domaine en silence : c'est `lfc-b2b-eu7.pages.dev` qui sert, et
-`lfc-b2b.pages.dev` rend une build **plus ancienne** qu'aucun déploiement ne met
-à jour. Vérifié le 2026-08-27 — les deux répondent 200, avec des `main-*.js`
-différents. La passerelle ne réécrit donc pas l'adresse : elle lit
-`PROD_FRONT_ORIGINS.b2bFront`, **la même constante que la liste CORS**. Le dépôt
-a déjà payé ce piège une fois par une panne CORS complète et silencieuse ; deux
-endroits qui écrivent l'adresse à la main le paieraient une deuxième.
+**L'adresse du projet Pages.** Quand le nom court d'un projet est déjà pris,
+Cloudflare suffixe son sous-domaine **en silence** : l'adresse se lit dans le
+journal du déploiement, elle ne se devine pas. Celle de la boutique est
+`lfc-ecommerce.pages.dev`, et elle sert le même bundle que `lafoliecoffee.info`
+(vérifié le 2026-12-16). `lfc-b2b.pages.dev` répond encore, avec une build plus
+ancienne qu'aucun déploiement ne met à jour. La passerelle ne réécrit donc pas
+l'adresse : elle lit `PROD_FRONT_ORIGINS.b2bFront`, **la même constante que la
+liste CORS**. Deux endroits qui l'écriraient à la main finiraient par diverger,
+et une origine absente du CORS est une panne complète et silencieuse.
 
 **L'origine vue par le navigateur.** Servie par la zone — sous `/pro` hier, à la racine aujourd'hui —, l'app
 présente `https://lafoliecoffee.info` — une origine n'a pas de chemin. Cette
@@ -321,8 +323,7 @@ de rappel autorisées de l'application Auth0. Oubliée, la connexion échoue **a
 retour**, après avoir semblé partir — le genre de panne qu'on diagnostique une
 heure.
 
-### Ce qui bouge le jour où ça répond
+### L'app iOS de la boutique
 
-Une seule ligne côté app : `server.url` dans
-`apps/lfc-ecommerce-frontend/capacitor.config.ts`, qui pointe encore sur
-`https://lfc-b2b.pages.dev`. La note l'attend déjà sur place.
+`server.url`, dans `apps/lfc-ecommerce-frontend/capacitor.config.ts`, vise
+`https://lafoliecoffee.info`.

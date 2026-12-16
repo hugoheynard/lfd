@@ -64,28 +64,26 @@ vœu, et personne ne le revérifie.
 ## 3. CORS
 
 Liste **fermée**, définie dans `packages/endpoints` (`PROD_CORS_ORIGINS`).
-Vérifiée en production, préflight par préflight — **rejouée le 2026-09-13** :
+Vérifiée en production, préflight par préflight — **rejouée le 2026-12-16** :
 
 | Origine                    | Verdict                                          |
 | -------------------------- | ------------------------------------------------ |
-| `lfc-b2b-eu7.pages.dev`    | autorisée — la boutique vivante                  |
-| `lfd-backoffice.pages.dev` | autorisée — **le back-office vivant**            |
-| `lafoliecoffee.info`       | autorisée — l'app client servie par la zone      |
+| `lafoliecoffee.info`       | autorisée — la boutique, servie par la zone      |
+| `lfc-ecommerce.pages.dev`  | autorisée — le projet Pages de la boutique       |
+| `lfd-backoffice.com`       | autorisée — **le back-office**                   |
+| `lfd-backoffice.pages.dev` | autorisée — le projet Pages du back-office       |
 | `lfc-b2b-admin.pages.dev`  | autorisée — **héritée, morte au DNS, à retirer** |
 | `lfc-b2b.pages.dev`        | autorisée — **héritée, à retirer**               |
+| `lfc-b2b-eu7.pages.dev`    | refusée — ancienne boutique, morte au DNS        |
 | `evil.example`             | refusée                                          |
 
-🔴 **Ce tableau ne portait pas le back-office vivant.** Il nommait
-`lfc-b2b-admin.pages.dev` comme s'il était l'adresse du back-office ; c'est
-l'ANCIENNE, et elle n'a plus d'entrée DNS (vérifié le 2026-09-13 : `host` ne la
-résout pas, `curl` rend `000`). Une liste blanche qui ne nomme pas l'origine
-réellement servie se lit encore comme juste, parce que tout marche — et le jour
-où on la resserre, on retire la mauvaise ligne.
+🔴 **Le tableau nomme les origines réellement servies.** Une liste blanche qui
+en oublie une se lit encore comme juste, parce que tout marche — et le jour où
+on la resserre, on retire la mauvaise ligne.
 
-⚠️ L'entrée morte reste **autorisée** : plus aucun contenu n'y est déployé, mais
-la retirer est un geste sur une frontière de sécurité, à décider pour lui-même.
-Son commentaire dans `packages/endpoints` dit « tant que le projet existe, il
-répond » — ce n'est plus vrai, et c'est justement la raison qui la maintenait.
+⚠️ `lfc-b2b-admin.pages.dev`, l'ancienne adresse du back-office, reste
+**autorisée** alors qu'elle ne résout plus : la retirer est un geste sur une
+frontière de sécurité, à décider pour lui-même.
 
 La dernière ligne compte autant que les autres : élargir une liste blanche sans
 vérifier qu'elle refuse toujours le reste, c'est se contenter d'un test qui ne

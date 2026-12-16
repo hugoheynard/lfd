@@ -29,10 +29,8 @@ Le workflow (déjà présent dans le repo) fait, à chaque push sur **`main`** :
 
 Un typecheck ou un build rouge **stoppe** avant tout déploiement.
 
-> ⚠️ Ce document a nommé le projet `lfc-b2b` jusqu'au 2026-10-24, un mois
-> après que le workflow est passé à `lfc-ecommerce` (2026-09-22, vérifié dans
-> `deploy_lfc_boutique.yml` le 2026-10-24). L'**adresse**, elle, n'a pas
-> changé au renommage : `lfc-b2b-eu7.pages.dev` (en-tête du workflow).
+> La boutique répond sur `https://lafoliecoffee.info` ; l'adresse propre du projet
+> Pages est `https://lfc-ecommerce.pages.dev` (vérifié le 2026-12-16).
 
 ### Ce que TU dois faire une seule fois (je ne peux pas le faire à ta place)
 
@@ -85,7 +83,7 @@ Tu bosses sur `dev` → la prod ne bouge que quand tu **merges `dev → main`**
 
 ### Vérifier
 
-Après le run vert : ouvrir `https://lfc-b2b-eu7.pages.dev`, naviguer, **recharger sur
+Après le run vert : ouvrir `https://lafoliecoffee.info`, naviguer, **recharger sur
 une route profonde** (ex. `/boutique`) → la page s'affiche (grâce à
 `public/_redirects`), pas un 404.
 
@@ -126,7 +124,7 @@ automatiquement ; sinon suivre le CNAME. HTTPS provisionné tout seul.
 Sortie **100 % statique** → tous les appels API partent du **navigateur** :
 
 - Le backend NestJS doit renvoyer les en-têtes **CORS** autorisant l'origine
-  `https://lfc-b2b-eu7.pages.dev` (et le domaine custom).
+  `https://lafoliecoffee.info` et `https://lfc-ecommerce.pages.dev`.
 - L'URL de l'API se **bake au build** (`environment.ts`) ou se lit depuis un
   `config.json` statique — une env var Cloudflare **n'atteint pas** le navigateur.
 - En dev, `http://localhost:PORT` marche depuis **ta** machine ; pour tester le

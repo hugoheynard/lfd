@@ -312,7 +312,7 @@ Ce paragraphe remplace R5 sur ce point.
    - **La boutique publique est `lafoliecoffee.info`** (Hugo) : la passerelle
      y tient une route de zone sur toute la zone et sert le front à la racine
      (`gateway/wrangler.toml`, « élargie à TOUTE la zone le 2026-09-15 »),
-     depuis le projet Pages dont l'adresse `lfc-b2b-eu7.pages.dev` est une
+     depuis le projet Pages dont l'adresse `lfc-ecommerce.pages.dev` est une
      constante de `@lfd/endpoints`, la même que la liste CORS. La même
      passerelle porte l'API sous `/api/lfd`.
    - **Le back-office est `lfd-backoffice.pages.dev`** (Hugo), sans passerelle
