@@ -1,0 +1,45 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="La commande" />
+    <fold-field-list>
+      <fold-field label="État">{{ statusLabel() }}</fold-field>
+      <fold-field label="Fournisseur">
+        <a [routerLink]="['/folie-shop/achats/fournisseurs', order().supplierId]">{{
+          order().supplierName
+        }}</a>
+      </fold-field>
+      <fold-field label="Entrepôt de destination">{{ warehouse() }}</fold-field>
+      <fold-field label="Devise">{{ order().currencyCode }}</fold-field>
+      @if (!editable()) {
+        <fold-field label="Arrivée estimée">{{ arrival() }}</fold-field>
+        <fold-field
+          label="Référence chez le fournisseur"
+          [empty]="order().supplierReference === null"
+        >
+          {{ order().supplierReference }}
+        </fold-field>
+      }
+    </fold-field-list>
+    @if (editable()) {
+      <form class="form" (submit)="$event.preventDefault(); save()">
+        <fold-date class="field" label="Arrivée estimée" required [(value)]="estimatedArrivalOn" />
+        <fold-input
+          class="field"
+          label="Référence chez le fournisseur"
+          optional
+          [(value)]="supplierReference"
+        />
+        <button
+          foldButton
+          type="submit"
+          emphasis="outline"
+          [disabled]="!canSave()"
+          [loading]="gestures.busy()"
+          data-save-details
+        >
+          Enregistrer
+        </button>
+      </form>
+    }
+  </div>
+</fold-card>

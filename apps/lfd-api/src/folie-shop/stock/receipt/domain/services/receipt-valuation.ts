@@ -33,9 +33,6 @@ export interface ReceiptValuation {
  * fournisseur converti par ligne, puis chaque frais réparti par sa clé. La
  * conversion d'abord : la clé « à la valeur » se lit en euros. La somme des
  * parts de chaque frais redonne exactement le frais.
- *
- * Des marchandises toutes gratuites n'ont pas de valeur où répartir : la clé
- * « à la valeur » retombe alors sur le nombre de pièces.
  */
 export function valueReceipt(
   lines: readonly PricedPieces[],
@@ -43,19 +40,14 @@ export function valueReceipt(
 ): ReceiptValuation {
   const goods = lines.map(goodsInMillicents);
   const pieces = lines.map((line) => BigInt(line.pieces));
-  const weights = {
-    value: goods.some((value) => value > 0n) ? goods : pieces,
-    pieces,
-  } as const;
   const landed = goods.map(() => 0n);
   let unallocated = 0n;
   for (const cost of costs) {
-    const amount = BigInt(cost.amountCents) * MILLICENTS_PER_CENT;
-    const shares = splitByLargestRemainder(amount, weights[cost.allocation]);
-    shares.forEach((share, index) => {
+    const split = splitApproachCost(cost, goods, pieces);
+    split.shares.forEach((share, index) => {
       landed[index] = (landed[index] ?? 0n) + share;
     });
-    unallocated += amount - shares.reduce((sum, share) => sum + share, 0n);
+    unallocated += split.unallocatedMillicents;
   }
   return {
     lines: goods.map((goodsMillicents, index) => ({
@@ -63,6 +55,39 @@ export function valueReceipt(
       landedMillicents: landed[index] ?? 0n,
     })),
     unallocatedMillicents: unallocated,
+  };
+}
+
+/** Un frais réparti : la part de chaque ligne, et ce que rien ne pouvait porter. */
+export interface SplitCost {
+  readonly shares: readonly bigint[];
+  readonly unallocatedMillicents: bigint;
+}
+
+/**
+ * **Répartit un frais par sa clé** (§ 4.5), à la réception comme après elle.
+ * Les parts et le non-réparti redonnent exactement le frais.
+ *
+ * Des marchandises toutes gratuites n'ont pas de valeur où répartir : la clé
+ * « à la valeur » retombe alors sur le nombre de pièces.
+ *
+ * @param goods la valeur des marchandises de chaque ligne, en millicentimes.
+ * @param pieces les pièces reçues de chaque ligne, dans le même ordre.
+ */
+export function splitApproachCost(
+  cost: ApproachCost,
+  goods: readonly bigint[],
+  pieces: readonly bigint[],
+): SplitCost {
+  const weights = {
+    value: goods.some((value) => value > 0n) ? goods : pieces,
+    pieces,
+  } as const;
+  const amount = BigInt(cost.amountCents) * MILLICENTS_PER_CENT;
+  const shares = splitByLargestRemainder(amount, weights[cost.allocation]);
+  return {
+    shares,
+    unallocatedMillicents: amount - shares.reduce((sum, share) => sum + share, 0n),
   };
 }
 

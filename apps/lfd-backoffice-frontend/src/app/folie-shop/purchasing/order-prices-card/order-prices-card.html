@@ -1,0 +1,76 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Prix"
+      subtitle="Le prix d’une pièce, dans la devise du fournisseur, même pour une ligne en cartons."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des prix…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les prix">
+          <button foldButton (click)="reload()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (rows().length === 0) {
+          <fold-empty-state
+            title="Aucun prix à poser"
+            subtitle="Les prix se posent ligne par ligne."
+          >
+            <fold-icon empty-icon name="banknote" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <form class="content" (submit)="$event.preventDefault(); save()">
+            <fold-data-table
+              caption="Prix des lignes"
+              narrowLayout="cards"
+              zebra
+              [columns]="columns()"
+              [rows]="rows()"
+              [rowKey]="rowKey"
+            >
+              <ng-template foldCell="unit" let-row>
+                @if (editable()) {
+                  <fold-input
+                    size="sm"
+                    [ariaLabel]="
+                      'Prix d’une pièce, ligne ' + rowOf(row).position + ', en ' + currency()
+                    "
+                    [errors]="errorsOf(rowOf(row).lineId)"
+                    [value]="fieldOf(rowOf(row))"
+                    (valueChange)="type(rowOf(row).lineId, $event)"
+                  />
+                } @else {
+                  {{ rowOf(row).unit }}
+                }
+              </ng-template>
+            </fold-data-table>
+            <p class="total" data-total>
+              @if (total(); as amount) {
+                Total : <strong>{{ amount }}</strong>
+              } @else {
+                Le total paraît quand chaque ligne a son prix.
+              }
+            </p>
+            @if (editable()) {
+              <div>
+                <button
+                  foldButton
+                  type="submit"
+                  [disabled]="!canSave()"
+                  [loading]="gestures.busy()"
+                  data-save-prices
+                >
+                  Enregistrer les prix
+                </button>
+              </div>
+            }
+          </form>
+        }
+      }
+    }
+  </div>
+</fold-card>

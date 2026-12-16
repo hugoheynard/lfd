@@ -2,7 +2,9 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
+import { SupplierOpenInvoices } from "../domain/ports/supplier-open-invoices.js";
 import { SupplierOpenOrders } from "../domain/ports/supplier-open-orders.js";
+import { SupplierOpenReturns } from "../domain/ports/supplier-open-returns.js";
 import { SupplierRepository } from "../domain/ports/supplier.repository.js";
 import { SUPPLIER_FACTS } from "../domain/supplier-facts.js";
 import { requireSupplier, saveSupplier } from "./supplier-support.js";
@@ -12,18 +14,19 @@ export class ArchiveSupplierCommand {
 }
 
 /**
- * Archive un fournisseur sans commande ouverte (`plan-stock.md`, § 4.1) ; le
- * refus nomme les commandes qui le retiennent. Le fournisseur est verrouillé
- * avant que ses commandes se lisent, et le brouillon d'une commande prend le
- * même verrou : aucune ne naît entre la lecture et l'archivage. Archiver un fournisseur
- * archivé ne fait rien. Les factures non rapprochées le retiendront aussi
- * quand elles existeront (§ 4.7).
+ * Archive un fournisseur sans commande ouverte, ni facture non validée, ni
+ * retour ouvert (`plan-stock.md`, § 4.1, § 4.7, § 4.8) ; le refus nomme ce qui
+ * le retient. Le fournisseur est verrouillé avant qu'ils se lisent, et le
+ * brouillon de chacun prend le même verrou : aucun ne naît entre la
+ * lecture et l'archivage. Archiver un fournisseur archivé ne fait rien.
  */
 @CommandHandler(ArchiveSupplierCommand)
 export class ArchiveSupplierHandler implements ICommandHandler<ArchiveSupplierCommand, void> {
   constructor(
     private readonly suppliers: SupplierRepository,
     private readonly openOrders: SupplierOpenOrders,
+    private readonly openInvoices: SupplierOpenInvoices,
+    private readonly openReturns: SupplierOpenReturns,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
   ) {}
@@ -31,7 +34,10 @@ export class ArchiveSupplierHandler implements ICommandHandler<ArchiveSupplierCo
   async execute(command: ArchiveSupplierCommand): Promise<void> {
     await this.uow.run(async () => {
       const supplier = await requireSupplier(this.suppliers, command.supplierId);
-      if (!supplier.archive(await this.openOrders.referencesOf(supplier.id))) {
+      const orders = await this.openOrders.referencesOf(supplier.id);
+      const invoices = await this.openInvoices.numbersOf(supplier.id);
+      const returns = await this.openReturns.referencesOf(supplier.id);
+      if (!supplier.archive(orders, invoices, returns)) {
         return;
       }
       await saveSupplier(

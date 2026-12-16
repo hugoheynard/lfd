@@ -1,12 +1,19 @@
 import { StockLocation } from "../../../location/domain/entities/stock-location.js";
 import { StockBinNotFoundError } from "../../../location/domain/errors/location-errors.js";
-import { carton, usdRate } from "../../domain/entities/__tests__/receipt-fixtures.js";
+import { announced, carton, usdRate } from "../../domain/entities/__tests__/receipt-fixtures.js";
 import {
+  CurrencyNotInReceiptError,
+  ExchangeRateMissingError,
+  InvalidRateDayError,
+  NothingReceivedError,
   QuarantineNotSingleError,
   ReceiptAlreadyOpenError,
   ReceiptNotFoundError,
   ReceiptValidatedError,
+  ScansSetAsideError,
+  ShipmentNotReceivableError,
   ShipmentToReceiveNotFoundError,
+  UnexpectedItemsPendingError,
   UnknownReceivedSkuError,
 } from "../../domain/errors/receipt-errors.js";
 import {
@@ -21,6 +28,9 @@ import {
   DeclareOffOrderItemCommand,
   DeclareOffOrderItemHandler,
 } from "../declare-off-order-item.js";
+import { RECEIPT_FACTS } from "../../domain/receipt-facts.js";
+import { ChangeReceivingBinCommand, ChangeReceivingBinHandler } from "../change-receiving-bin.js";
+import { SetReceiptRateCommand, SetReceiptRateHandler } from "../set-receipt-rate.js";
 import { DismissReceiptScanCommand, DismissReceiptScanHandler } from "../dismiss-receipt-scan.js";
 import { GetReceiptHandler, GetReceiptQuery } from "../get-receipt.js";
 import { ListAwaitedShipmentsHandler } from "../list-awaited-shipments.js";
@@ -28,6 +38,8 @@ import { OpenReceiptCommand, OpenReceiptHandler } from "../open-receipt.js";
 import { RecordReceiptScansCommand, RecordReceiptScansHandler } from "../record-receipt-scans.js";
 import { ValidateReceiptCommand, ValidateReceiptHandler } from "../validate-receipt.js";
 import { receiptWorld, type ReceiptWorld } from "./receipt-doubles.js";
+import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 let world: ReceiptWorld;
 let receiptId: string;
@@ -64,6 +76,7 @@ const scan = (...readings: readonly (readonly [string, string])[]) =>
     world.packages,
     world.uow,
     world.clock,
+    new InMemoryVirtualKits(),
   ).execute(
     new RecordReceiptScansCommand(
       receiptId,
@@ -72,9 +85,13 @@ const scan = (...readings: readonly (readonly [string, string])[]) =>
   );
 
 const correct = (sku: string, good: number, damaged = 0) =>
-  new CorrectReceiptCountHandler(world.receipts, world.barcodes, world.journal, world.uow).execute(
-    new CorrectReceiptCountCommand(receiptId, sku, { good, damaged }),
-  );
+  new CorrectReceiptCountHandler(
+    world.receipts,
+    world.barcodes,
+    world.journal,
+    world.uow,
+    new InMemoryVirtualKits(),
+  ).execute(new CorrectReceiptCountCommand(receiptId, sku, { good, damaged }));
 
 const validate = () =>
   new ValidateReceiptHandler(
@@ -89,7 +106,8 @@ const validate = () =>
     world.clock,
   ).execute(new ValidateReceiptCommand(receiptId));
 
-const view = () => new GetReceiptHandler(world.reader).execute(new GetReceiptQuery(receiptId));
+const view = () =>
+  new GetReceiptHandler(world.reader, new KnownArticles()).execute(new GetReceiptQuery(receiptId));
 
 async function rate(): Promise<void> {
   const receipt = await world.receipts.load(receiptId);
@@ -239,9 +257,12 @@ describe("valider", () => {
     });
     world.shipments.rows.length = 0;
     const declare = (sku: string) =>
-      new DeclareOffOrderItemHandler(world.receipts, world.journal, world.uow).execute(
-        new DeclareOffOrderItemCommand(receiptId, sku),
-      );
+      new DeclareOffOrderItemHandler(
+        world.receipts,
+        world.journal,
+        world.uow,
+        new InMemoryVirtualKits(),
+      ).execute(new DeclareOffOrderItemCommand(receiptId, sku));
     const state = world.receipts.rows.get(receiptId);
     if (state !== undefined) {
       const lines = state.lines.filter((line) => line.sku === "MUG");
@@ -313,5 +334,250 @@ describe("valider", () => {
     await expect(validate()).rejects.toThrow(ReceiptValidatedError);
     expect(world.ledger.movements).toHaveLength(written);
     expect(world.desk.received).toHaveLength(1);
+  });
+});
+
+describe("valider une réception incomplète : un refus ne touche à rien", () => {
+  /** Ni les achats verrouillés, ni le registre, ni les promesses, ni le journal : rien. */
+  async function expectRefused(error: new (...args: never[]) => Error): Promise<void> {
+    const facts = world.journal.facts.length;
+    const saves = world.receipts.saves;
+    world.calls.length = 0;
+    await expect(validate()).rejects.toBeInstanceOf(error);
+    expect(world.calls).toEqual([]);
+    expect(world.ledger.movements).toEqual([]);
+    expect(world.allocation.entered).toEqual([]);
+    expect(world.desk.received).toEqual([]);
+    expect(world.journal.facts).toHaveLength(facts);
+    expect(world.receipts.saves).toBe(saves);
+    expect(world.receipts.rows.get(receiptId)).toMatchObject({
+      status: "counting",
+      validatedAt: null,
+    });
+  }
+
+  it("sans taux pour une devise reçue", async () => {
+    await correct("MUG", 1);
+    await expectRefused(ExchangeRateMissingError);
+  });
+
+  it("sans rien de compté", async () => {
+    await rate();
+    await expectRefused(NothingReceivedError);
+  });
+
+  it("avec une lecture mise de côté", async () => {
+    await correct("MUG", 1);
+    await rate();
+    await scan(["s1", "???"]);
+    await expectRefused(ScansSetAsideError);
+  });
+
+  it("avec une pièce que le conteneur n'annonçait pas, ni rattachée ni déclarée", async () => {
+    await correct("MUG", 1);
+    await correct("TEE", 2);
+    await rate();
+    await expectRefused(UnexpectedItemsPendingError);
+  });
+
+  it("un code que le catalogue et un carton portent tous deux est mis de côté, pas tranché", async () => {
+    world.packages.byCode.set("MUG", [{ ...carton("c-7", "it-2", "MUG", 5), kind: "carton" }]);
+    await correct("MUG", 1);
+    await rate();
+    await scan(["s1", "MUG"]);
+    expect((await view()).setAside).toMatchObject([{ scanId: "s1", outcome: "ambiguous_code" }]);
+    expect((await view()).lines.map((line) => line.good)).toEqual([1, 0, 0]);
+    await expectRefused(ScansSetAsideError);
+  });
+});
+
+describe("tout hors commande : rien ne se répartit", () => {
+  it("les frais restent à la réception, le hors commande entre au coût moyen sans frais", async () => {
+    world.desk.purchase = {
+      ...world.desk.purchase,
+      costs: [
+        { amountCents: 100_001, allocation: "value" },
+        { amountCents: 33, allocation: "pieces" },
+      ],
+    };
+    world.values.rows.set("TEE", {
+      itemRef: "TEE",
+      quantity: 0,
+      valueMillicents: 0n,
+      lastAverageMillicents: 250_000n,
+    });
+    await correct("TEE", 3, 1);
+    await new DeclareOffOrderItemHandler(
+      world.receipts,
+      world.journal,
+      world.uow,
+      new InMemoryVirtualKits(),
+    ).execute(new DeclareOffOrderItemCommand(receiptId, "TEE"));
+    await validate();
+    // 4 pièces au dernier coût moyen (2,50 €) : 10 € de marchandise, pas un centime de frais.
+    const held = [...world.values.rows.values()].reduce(
+      (sum, row) => sum + row.valueMillicents,
+      0n,
+    );
+    expect(held).toBe(1_000_000n);
+    const valueOf = (reason: string) =>
+      world.ledger.movements.find((row) => row.reason === reason)?.valueMillicents;
+    expect(valueOf("receipt")).toBe(750_000n);
+    expect(valueOf("receipt_damaged")).toBe(250_000n);
+    expect(world.desk.received).toEqual([[]]);
+    expect(world.allocation.entered).toEqual([[{ sku: "TEE", pieces: 3 }]]);
+    expect(world.journal.facts.at(-1)?.payload).toMatchObject({
+      goodPieces: 3,
+      damagedPieces: 1,
+      offOrderPieces: 4,
+    });
+  });
+});
+
+describe("fixer le taux", () => {
+  const setRate = (currencyCode: string, perEuro: string, ratedOn: string, source = "BNP") =>
+    new SetReceiptRateHandler(world.receipts, world.journal, world.uow, world.clock).execute(
+      new SetReceiptRateCommand(receiptId, currencyCode, perEuro, ratedOn, source),
+    );
+
+  it("ne dit au journal que la devise, et rien du tout s'il est reposé à l'identique", async () => {
+    world.clock.set(new Date("2000-03-01T12:00:00.000Z"));
+    await setRate("USD", "1.0832", "2000-03-01");
+    await setRate("USD", "1,083200", "2000-03-01");
+    const facts = world.journal.facts.filter((fact) => fact.type === RECEIPT_FACTS.rateSet);
+    expect(facts).toHaveLength(1);
+    expect(facts[0]?.payload).toEqual({ subjectLabel: "MSKU-1", currencyCode: "USD" });
+    await setRate("USD", "1.0832", "2000-03-01", "BCE");
+    expect(world.journal.facts.filter((fact) => fact.type === RECEIPT_FACTS.rateSet)).toHaveLength(
+      2,
+    );
+  });
+
+  /**
+   * Le jour du cours se juge à Paris : à 23 h 30 UTC, il est déjà le
+   * lendemain à Paris, et c'est celui-là qui est « aujourd'hui ».
+   */
+  it("juge « aujourd'hui » à l'heure de Paris, pas en UTC", async () => {
+    world.clock.set(new Date("2000-03-01T23:30:00.000Z"));
+    await expect(setRate("USD", "1.1", "2000-03-02")).resolves.toBeUndefined();
+    world.clock.set(new Date("2000-03-01T22:30:00.000Z"));
+    await expect(setRate("USD", "1.2", "2000-03-02")).rejects.toBeInstanceOf(InvalidRateDayError);
+    await expect(setRate("USD", "1.2", "2000-03-01")).resolves.toBeUndefined();
+  });
+
+  it("refuse l'euro, une devise absente, ou un cours faux, sans rien écrire", async () => {
+    world.clock.set(new Date("2000-03-01T12:00:00.000Z"));
+    const saves = world.receipts.saves;
+    const facts = world.journal.facts.length;
+    await expect(setRate("EUR", "1", "2000-03-01")).rejects.toBeInstanceOf(
+      CurrencyNotInReceiptError,
+    );
+    await expect(setRate("CNY", "7.1", "2000-03-01")).rejects.toBeInstanceOf(
+      CurrencyNotInReceiptError,
+    );
+    await expect(setRate("USD", "0", "2000-03-01")).rejects.toThrow(/taux|cours/i);
+    await expect(setRate("USD", "1.1", "2000-03-01", "  ")).rejects.toThrow(/d'où il vient/);
+    expect(world.receipts.saves).toBe(saves);
+    expect(world.journal.facts).toHaveLength(facts);
+  });
+
+  it("ne se corrige plus une fois la réception validée", async () => {
+    world.clock.set(new Date("2000-03-01T12:00:00.000Z"));
+    await correct("MUG", 1);
+    await rate();
+    await validate();
+    await expect(setRate("USD", "9", "2000-03-01")).rejects.toBeInstanceOf(ReceiptValidatedError);
+  });
+});
+
+describe("reposer un geste à l'identique ne trace rien", () => {
+  const typesOf = (type: string) => world.journal.facts.filter((fact) => fact.type === type);
+  const changeBin = (binId: string) =>
+    new ChangeReceivingBinHandler(
+      world.receipts,
+      world.locations,
+      world.journal,
+      world.uow,
+    ).execute(new ChangeReceivingBinCommand(receiptId, binId));
+  const declare = (sku: string) =>
+    new DeclareOffOrderItemHandler(
+      world.receipts,
+      world.journal,
+      world.uow,
+      new InMemoryVirtualKits(),
+    ).execute(new DeclareOffOrderItemCommand(receiptId, sku));
+
+  it("la même adresse, le même hors commande", async () => {
+    await changeBin("w-gen");
+    expect(typesOf(RECEIPT_FACTS.binChanged)).toHaveLength(0);
+    await changeBin("w-a1");
+    await changeBin("w-a1");
+    expect(typesOf(RECEIPT_FACTS.binChanged)).toHaveLength(1);
+    await correct("TEE", 1);
+    await declare("TEE");
+    await declare("TEE");
+    expect(typesOf(RECEIPT_FACTS.itemOffOrder)).toHaveLength(1);
+  });
+
+  it("la même pièce rattachée à la même commande", async () => {
+    world.attachables.items.push({
+      orderItemId: "it-9",
+      orderReference: "PO-9",
+      supplierName: "Atelier Ningbo",
+      currencyCode: "USD",
+      sku: "TEE",
+      remaining: 4,
+    });
+    await correct("TEE", 1);
+    const attach = () =>
+      new AttachUnexpectedItemHandler(
+        world.receipts,
+        world.attachables,
+        world.journal,
+        world.uow,
+        world.ids,
+      ).execute(new AttachUnexpectedItemCommand(receiptId, "TEE", "it-9"));
+    await attach();
+    await attach();
+    expect(typesOf(RECEIPT_FACTS.itemAttached)).toHaveLength(1);
+    expect(world.receipts.rows.get(receiptId)?.lines.filter((line) => line.attached)).toHaveLength(
+      1,
+    );
+  });
+
+  it("une adresse d'un autre emplacement, ou archivée, est refusée sans rien écrire", async () => {
+    const warehouse = await world.locations.load("w");
+    if (warehouse === null) throw new Error("l'entrepôt de la scène manque");
+    warehouse.archiveBin("w-a1", false);
+    world.locations.seed(warehouse);
+    const saves = world.receipts.saves;
+    const facts = world.journal.facts.length;
+    await expect(changeBin("q-1")).rejects.toBeInstanceOf(StockBinNotFoundError);
+    await expect(changeBin("w-a1")).rejects.toBeInstanceOf(StockBinNotFoundError);
+    expect(world.receipts.saves).toBe(saves);
+    expect(world.journal.facts).toHaveLength(facts);
+    expect(world.receipts.rows.get(receiptId)?.binId).toBe("w-gen");
+  });
+});
+
+describe("ouvrir : un conteneur non arrivé", () => {
+  it("est refusé en disant son état, sans réception ni fait", async () => {
+    world.shipments.rows.push(
+      announced({ id: "sh-2", awaitsReceipt: false, stateLabel: "en route" }),
+    );
+    const facts = world.journal.facts.length;
+    await expect(open("sh-2", null, "second")).rejects.toBeInstanceOf(ShipmentNotReceivableError);
+    expect(world.receipts.rows.size).toBe(1);
+    expect(world.journal.facts).toHaveLength(facts);
+  });
+
+  it("une adresse archivée ne reçoit pas la marchandise", async () => {
+    const warehouse = await world.locations.load("w");
+    if (warehouse === null) throw new Error("l'entrepôt de la scène manque");
+    warehouse.archiveBin("w-a1", false);
+    world.locations.seed(warehouse);
+    world.shipments.rows.push(announced({ id: "sh-3", reference: "MSKU-3" }));
+    await expect(open("sh-3", "w-a1", "third")).rejects.toBeInstanceOf(StockBinNotFoundError);
+    expect(world.receipts.rows.size).toBe(1);
   });
 });

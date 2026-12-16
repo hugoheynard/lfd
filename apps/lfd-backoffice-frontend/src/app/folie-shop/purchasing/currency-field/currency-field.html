@@ -1,0 +1,24 @@
+@switch (list().state()) {
+  @case ('ready') {
+    <fold-combobox
+      placeholder="Chercher une devise"
+      emptyText="Aucune devise de ce nom ni de ce code"
+      required
+      [label]="label()"
+      [hint]="hint()"
+      [options]="options()"
+      [(value)]="code"
+    />
+  }
+  @case ('failed') {
+    <fold-callout variant="alert" data-currencies-failed>
+      Les devises n’ont pas pu être lues.
+      <button actions foldButton type="button" size="sm" emphasis="outline" (click)="list().load()">
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+  @default {
+    <fold-loading message="Lecture des devises…" />
+  }
+}

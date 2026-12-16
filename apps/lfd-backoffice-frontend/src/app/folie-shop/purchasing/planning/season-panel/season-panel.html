@@ -1,0 +1,49 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  [title]="data().season === null ? 'Nouvelle saison' : 'Corriger la saison'"
+  [subtitle]="data().season?.code ?? 'Vous choisissez ses produits ensuite.'"
+/>
+<fold-panel-body>
+  <form id="season" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-input
+      label="Code"
+      placeholder="PE27"
+      hint="De 2 à 12 lettres, chiffres ou tirets. PE : printemps-été, AH : automne-hiver."
+      required
+      autocomplete="off"
+      [(value)]="code"
+    />
+    <fold-fieldset legend="Quand on achète">
+      <div class="row">
+        <fold-date class="field" label="Du" required [(value)]="buyingFrom" />
+        <fold-date class="field" label="Au" required [(value)]="buyingTo" />
+      </div>
+    </fold-fieldset>
+    <fold-fieldset
+      legend="Quand on vend"
+      hint="Les achats commencent et finissent au plus tard avec les ventes."
+    >
+      <div class="row">
+        <fold-date class="field" label="Du" required [(value)]="salesFrom" />
+        <fold-date class="field" label="Au" required [(value)]="salesTo" />
+      </div>
+    </fold-fieldset>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="season"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    {{ data().season === null ? 'Créer la saison' : 'Enregistrer' }}
+  </button>
+</fold-panel-footer>

@@ -1,0 +1,186 @@
+<fold-page-layout icon="barcode" title="Étiquettes" separator>
+  <p description>
+    Pour les pièces qui n’en ont pas : le nom, le prix, la référence, et de quoi les scanner, un
+    code-barres, un QR, ou les deux.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    <fold-card>
+      <div class="content">
+        <fold-element-title
+          variant="title"
+          title="1. Les articles"
+          subtitle="Scannez une pièce, ou écrivez la référence. Pour étiqueter tout un arrivage, ouvrez sa réception validée : elle remplit cette liste."
+        >
+          <a
+            titleAction
+            foldButton
+            size="sm"
+            emphasis="outline"
+            routerLink="/folie-shop/stock/receptions"
+          >
+            Voir les réceptions
+          </a>
+        </fold-element-title>
+
+        @switch (receiptState()) {
+          @case ('loading') {
+            <fold-loading message="Lecture de la réception…" />
+          }
+          @case ('error') {
+            <fold-callout variant="alert" announce data-receipt-error>
+              La réception ne se charge pas : sa liste d’articles n’est pas ici.
+              <button actions foldButton size="sm" emphasis="outline" (click)="retryReceipt()">
+                Réessayer
+              </button>
+            </fold-callout>
+          }
+          @case ('counting') {
+            <fold-callout variant="warning" announce data-receipt-counting>
+              La réception du conteneur {{ receiptReference() }} se compte encore. Validez-la, puis
+              revenez : le nombre de pièces peut changer d’ici là.
+            </fold-callout>
+          }
+          @case ('ready') {
+            <fold-callout variant="info" data-receipt>
+              Réception du conteneur {{ receiptReference() }} : une étiquette par pièce bonne reçue.
+              Retirez les articles qui ont déjà la leur.
+            </fold-callout>
+          }
+        }
+
+        <app-scan-field
+          action="Ajouter"
+          label="Scanner ou écrire la référence d’un article"
+          hint="Le code-barres, ou la référence écrite à la main (FS-…). Scanner deux fois ajoute une étiquette."
+          [verdict]="draft.verdict()"
+          (scanned)="scan($event)"
+        />
+
+        @if (draft.lines().length > 0) {
+          <fold-data-table
+            caption="Étiquettes à imprimer"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="draft.lines()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="quantity" let-row>
+              <fold-number-input
+                integer
+                [ariaLabel]="'Étiquettes de ' + lineOf(row).label.sku"
+                [min]="1"
+                [max]="max"
+                [value]="lineOf(row).quantity"
+                (valueChange)="draft.setQuantity(lineOf(row).label.sku, $event)"
+              />
+            </ng-template>
+            <ng-template foldCell="actions" let-row>
+              <button
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [attr.aria-label]="'Retirer ' + lineOf(row).label.sku"
+                (click)="draft.remove(lineOf(row).label.sku)"
+                data-remove
+              >
+                Retirer
+              </button>
+            </ng-template>
+          </fold-data-table>
+        }
+      </div>
+    </fold-card>
+
+    <fold-card>
+      <div class="content">
+        <fold-element-title variant="title" title="2. La planche" />
+        <fold-choice-group
+          label="Quelles étiquettes avez-vous ?"
+          [value]="formatId()"
+          (valueChange)="chooseFormat($event)"
+        >
+          <fold-choice-card
+            value="a4-24"
+            [title]="formats['a4-24'].name"
+            description="Feuille A4. Un code-barres et un QR qui disent le même code : scannez l’un ou l’autre."
+          />
+          <fold-choice-card
+            value="a4-65"
+            [title]="formats['a4-65'].name"
+            description="Feuille A4. Le code-barres du fabricant ; un article qui n’en a pas reçoit un QR seul, qu’une douchette à code-barres simple ne lit pas."
+          />
+        </fold-choice-group>
+        <fold-number-input
+          integer
+          label="Première case libre"
+          hint="1 pour une planche neuve. Sinon, comptez les cases de gauche à droite, puis de haut en bas."
+          [min]="1"
+          [max]="cells()"
+          [value]="firstCell()"
+          (valueChange)="firstCell.set($event)"
+        />
+        @if (tooWide(); as wide) {
+          <fold-callout variant="warning" announce data-too-wide>
+            Ces références sont trop longues pour un code lisible : {{ wide }}. Retirez ces articles
+            de la liste.
+          </fold-callout>
+        }
+      </div>
+    </fold-card>
+
+    <fold-card>
+      <div class="content">
+        @if (sheets().length > 0) {
+          <fold-element-title variant="title" title="3. Imprimer" [subtitle]="summary()" />
+          <p class="note">
+            Dans la fenêtre d’impression, choisissez le format A4, l’échelle 100 % et aucune marge,
+            sans en-tête ni pied de page. Essayez d’abord sur une feuille ordinaire.
+          </p>
+          <div class="actions">
+            <button foldButton size="lg" (click)="print()" data-print>Imprimer</button>
+            @if (sheets().length > 1) {
+              <button
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [disabled]="shown() === 0"
+                (click)="turn(-1)"
+              >
+                Planche précédente
+              </button>
+              <span aria-live="polite">Planche {{ shown() + 1 }} sur {{ sheets().length }}</span>
+              <button
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [disabled]="shown() === sheets().length - 1"
+                (click)="turn(1)"
+                data-next-sheet
+              >
+                Planche suivante
+              </button>
+            }
+          </div>
+          <div class="preview" tabindex="0" role="region" aria-label="Aperçu de la planche">
+            <app-label-sheets [sheets]="sheets()" [format]="format()" [shown]="shown()" />
+          </div>
+        } @else {
+          <fold-element-title variant="title" title="3. Imprimer" />
+          @if (blockers().length > 0) {
+            <ul class="blockers" aria-label="Avant d’imprimer" data-blockers>
+              @for (blocker of blockers(); track blocker) {
+                <li>{{ blocker }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="note">Retirez les articles signalés.</p>
+          }
+        }
+      </div>
+    </fold-card>
+  </div>
+</fold-page-layout>

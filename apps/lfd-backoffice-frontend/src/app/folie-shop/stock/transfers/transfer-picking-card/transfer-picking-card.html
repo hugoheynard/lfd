@@ -1,0 +1,122 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Liste de prélèvement" [subtitle]="subtitle()">
+      <button
+        titleAction
+        foldButton
+        emphasis="outline"
+        intent="neutral"
+        icon="reload"
+        (click)="desk.refresh()"
+      >
+        Actualiser
+      </button>
+    </fold-element-title>
+    @if (desk.stale()) {
+      <fold-callout variant="alert" announce data-stale>
+        Le serveur ne répond pas : ces chiffres datent d’avant. Vos lectures sont gardées.
+      </fold-callout>
+    }
+    @if (missing(); as skus) {
+      <fold-callout variant="warning" data-missing>
+        Introuvable à une adresse : {{ skus }}. Cherchez ces pièces. Si elles ne sont pas là,
+        remettez le transfert en brouillon et baissez leur ligne.
+      </fold-callout>
+    }
+    @if (unplaced(); as readings) {
+      <p class="note" data-unplaced>
+        {{ readings }} en attente sur ce poste : l’article se saura à l’envoi.
+      </p>
+    }
+    @if (rows().length === 0) {
+      <fold-empty-state title="Rien à prendre" subtitle="Aucune adresse ne tient ces articles." />
+    } @else {
+      <fold-data-table
+        caption="Pièces à prendre, par adresse"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="picked" let-row>
+          <span class="count">
+            {{ rowOf(row).picked }}
+            @if (rowOf(row).waiting > 0) {
+              <fold-badge
+                variant="info"
+                [content]="'+ ' + rowOf(row).waiting + ' en attente'"
+                data-waiting
+              />
+            }
+          </span>
+        </ng-template>
+        <ng-template foldCell="actions" let-row>
+          <div class="actions">
+            @if (rowOf(row).toPick > 0) {
+              <button
+                foldButton
+                emphasis="outline"
+                icon="check"
+                [disabled]="locked()"
+                [attr.aria-label]="
+                  'Tout pris : ' + rowOf(row).sku + ' à l’adresse ' + rowOf(row).binLabel
+                "
+                (click)="takeStop(rowOf(row))"
+                data-take
+              >
+                Tout pris
+              </button>
+            }
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              [disabled]="locked()"
+              [attr.aria-label]="
+                'Corriger ' + rowOf(row).sku + ' à l’adresse ' + rowOf(row).binLabel
+              "
+              (click)="correct(rowOf(row))"
+              data-correct
+            >
+              Corriger
+            </button>
+            @if (emptyShelf(rowOf(row)); as shelf) {
+              <app-empty-shelf-button [shelf]="shelf" />
+            }
+          </div>
+        </ng-template>
+      </fold-data-table>
+    }
+    @if (editable()) {
+      @if (desk.holdsBack(); as reason) {
+        <p class="note" data-correct-held>Pour noter à la main : {{ reason }}</p>
+      }
+      <div class="actions">
+        @if (leftToPick() > 0) {
+          <fold-inline-confirm
+            intent="primary"
+            [message]="takeAllMessage()"
+            (confirmed)="takeAll()"
+          >
+            <button foldButton size="lg" emphasis="outline" [disabled]="locked()" data-take-all>
+              Tout noter comme pris
+            </button>
+          </fold-inline-confirm>
+        }
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          intent="neutral"
+          icon="plus"
+          [disabled]="locked()"
+          (click)="correct(null)"
+          data-other-bin
+        >
+          Pris à une autre adresse
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

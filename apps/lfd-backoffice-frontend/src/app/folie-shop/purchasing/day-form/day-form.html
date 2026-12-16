@@ -1,0 +1,27 @@
+<form class="form" (submit)="$event.preventDefault(); ask()">
+  <fold-date
+    class="field"
+    required
+    [label]="label()"
+    [hint]="hint()"
+    [max]="max()"
+    [(value)]="day"
+  />
+  @if (confirmMessage(); as message) {
+    <fold-inline-confirm [message]="message" [(open)]="asking" (confirmed)="send()">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        [disabled]="!canSend()"
+        [loading]="busy()"
+      >
+        {{ action() }}
+      </button>
+    </fold-inline-confirm>
+  } @else {
+    <button foldButton type="submit" emphasis="outline" [disabled]="!canSend()" [loading]="busy()">
+      {{ action() }}
+    </button>
+  }
+</form>

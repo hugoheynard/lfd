@@ -1,0 +1,99 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Factures"
+    routerLink="/folie-shop/achats/factures"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la facture…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger la facture">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (invoice(); as current) {
+        <div class="content">
+          @if (current.status === 'reversed') {
+            <fold-callout variant="info" data-reversed>
+              Cette facture a été annulée après sa validation : elle ne compte plus. Motif :
+              {{ current.reversalReason }}
+            </fold-callout>
+          }
+          @if (current.status === 'cancelled') {
+            <fold-callout variant="info" data-cancelled>
+              Ce brouillon a été abandonné : il n’a jamais compté.
+            </fold-callout>
+          }
+          @if (drafting() && !canReadPurchasing()) {
+            <fold-callout variant="info" data-lines-held>
+              Ajouter des articles demande aussi le droit « Folie Shop — Achats », en lecture : il
+              donne les commandes du fournisseur.
+            </fold-callout>
+          }
+          <app-invoice-details-card
+            [invoice]="current"
+            [editable]="drafting()"
+            [withLinks]="canReadPurchasing()"
+            (changed)="refresh()"
+          />
+          <app-invoice-lines-card
+            [invoice]="current"
+            [editable]="drafting()"
+            [canAdd]="canReadPurchasing()"
+            (changed)="refresh()"
+          />
+          @if (hasGaps()) {
+            <app-invoice-gaps-card
+              [invoice]="current"
+              [editable]="drafting()"
+              (changed)="refresh()"
+            />
+          }
+          @if (drafting()) {
+            <app-invoice-validation-card
+              [invoice]="current"
+              [busy]="gestures.busy()"
+              (confirmed)="validate()"
+            />
+            <fold-danger-zone
+              appearance="section"
+              title="Abandonner le brouillon"
+              actionLabel="Abandonner"
+              message="Rien n’est effacé, mais il ne se reprend pas. Son numéro pourra resservir."
+              [confirmPhrase]="current.number"
+              (confirmed)="abandon()"
+              data-abandon
+            />
+          }
+          @if (canWrite() && current.status === 'validated') {
+            <fold-card>
+              <div class="content">
+                <fold-element-title
+                  variant="title"
+                  title="Validée par erreur ?"
+                  subtitle="Elle s’annule avec un motif. Si une facture suivante porte sur les mêmes articles, annulez d’abord celle-là."
+                />
+                <div>
+                  <button
+                    foldButton
+                    emphasis="outline"
+                    intent="danger"
+                    (click)="reverse()"
+                    data-reverse
+                  >
+                    Annuler la facture
+                  </button>
+                </div>
+              </div>
+            </fold-card>
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

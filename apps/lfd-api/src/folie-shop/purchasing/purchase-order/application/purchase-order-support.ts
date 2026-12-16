@@ -34,7 +34,17 @@ export async function saveOrder(
   detail: Readonly<Record<string, unknown>> = {},
 ): Promise<void> {
   await ports.orders.save(order);
-  await ports.journal.append({
+  await inscribeOnOrder(ports.journal, order, type, detail);
+}
+
+/** Inscrit un fait sur une commande, citée par sa référence. */
+export function inscribeOnOrder(
+  journal: Journal,
+  order: PurchaseOrder,
+  type: JournalFactType,
+  detail: Readonly<Record<string, unknown>>,
+): Promise<void> {
+  return journal.append({
     type,
     subjectType: PURCHASE_ORDER_SUBJECT,
     subjectId: order.id,

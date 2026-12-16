@@ -1,0 +1,107 @@
+<fold-panel-header closeLabel="Fermer" title="Courbe de tailles" [subtitle]="data().name" />
+<fold-panel-body>
+  <form id="size-curve" class="content" (submit)="$event.preventDefault(); submit()">
+    <p class="note">
+      Combien de pièces de chaque taille dans un petit lot type : par exemple S 1, M 2, L 2, XL 1.
+      Laissez vide une taille que vous n’achetez pas. Dès qu’une saison passée a vendu dans cette
+      catégorie, ce sont ses ventes qui comptent.
+    </p>
+    @if (choices.state() === 'failed') {
+      <fold-callout variant="warning" data-sizes-failed>
+        Les tailles déjà connues n’ont pas pu être lues : écrivez-les, ou réessayez.
+        <button
+          actions
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          (click)="choices.load()"
+        >
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+    @if (sizeOptions().length > 0) {
+      <fold-listbox
+        label="Partir des tailles d’un produit"
+        placeholder="Choisir des tailles"
+        optional
+        [options]="sizeOptions()"
+        (selectionChange)="startFrom($event)"
+      />
+    }
+    @for (size of sizes(); track size.key; let index = $index) {
+      <div class="row">
+        <fold-input
+          class="size"
+          autocomplete="off"
+          [label]="'Taille ' + (index + 1)"
+          [value]="size.sizeCode"
+          (valueChange)="edit(size.key, { sizeCode: $event })"
+        />
+        <fold-number-input
+          class="weight"
+          integer
+          spinner="none"
+          [label]="'Part de la taille ' + (size.sizeCode || index + 1)"
+          [min]="1"
+          [value]="size.weight"
+          (valueChange)="edit(size.key, { weight: $event })"
+        />
+        @if (sizes().length > 1) {
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [attr.aria-label]="'Retirer la taille ' + (size.sizeCode || index + 1)"
+            (click)="remove(size.key)"
+          >
+            Retirer
+          </button>
+        }
+      </div>
+    }
+    <div class="row">
+      <button foldButton type="button" size="sm" emphasis="outline" icon="plus" (click)="add()">
+        Ajouter une taille
+      </button>
+      @if (data().weights !== null) {
+        <fold-inline-confirm
+          message="Les quantités visées ne se répartiront plus, sauf si une saison passée a vendu."
+          (confirmed)="withdraw()"
+        >
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gesture.busy()"
+            data-withdraw
+          >
+            Retirer la courbe
+          </button>
+        </fold-inline-confirm>
+      }
+    </div>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="size-curve"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

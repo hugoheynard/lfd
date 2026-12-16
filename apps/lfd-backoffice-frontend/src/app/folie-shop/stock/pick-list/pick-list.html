@@ -1,0 +1,47 @@
+<fold-combobox
+  clearOnSelect
+  placeholder="Chercher"
+  size="lg"
+  [label]="label()"
+  [emptyText]="emptyText()"
+  [options]="left()"
+  (selectionChange)="add($event)"
+/>
+@if (withReference()) {
+  <form class="reference" (submit)="$event.preventDefault(); addReference()">
+    <fold-input
+      class="field"
+      label="Ou écrire la référence, ou scanner le code-barres"
+      placeholder="FS-K7M3QT-M-03"
+      hint="Même si le stock ne la connaît pas."
+      size="lg"
+      autocomplete="off"
+      [errors]="referenceErrors()"
+      [touched]="referenceErrors().length > 0"
+      [(value)]="reference"
+    />
+    <button foldButton type="submit" size="lg" emphasis="outline" [loading]="search.busy()">
+      Ajouter
+    </button>
+  </form>
+}
+@if (chosen().length > 0) {
+  <ul class="chosen" [attr.aria-label]="label() + ', liste choisie'" data-chosen>
+    @for (item of chosen(); track item.value) {
+      <li class="item">
+        <span>{{ item.label }}</span>
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          [attr.aria-label]="'Retirer ' + item.label"
+          (click)="remove(item.value)"
+        >
+          Retirer
+        </button>
+      </li>
+    }
+  </ul>
+}

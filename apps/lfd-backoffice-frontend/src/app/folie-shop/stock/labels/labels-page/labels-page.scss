@@ -1,0 +1,29 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.note {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.blockers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+}
+
+/* La feuille garde sa taille réelle : au téléphone, on la fait défiler. */
+.preview {
+  overflow-x: auto;
+  border: 1px solid var(--fold-color-border);
+}

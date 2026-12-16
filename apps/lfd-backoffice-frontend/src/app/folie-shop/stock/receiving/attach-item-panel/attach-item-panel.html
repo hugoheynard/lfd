@@ -1,0 +1,51 @@
+<fold-panel-header title="Rattacher à une commande" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <div class="body">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Recherche des commandes…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les commandes">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (options().length === 0) {
+          <fold-empty-state
+            title="Aucune commande pour cet article"
+            subtitle="Aucun fournisseur de ce conteneur n’a de commande passée pour lui. Fermez, puis déclarez-le hors commande."
+          />
+        } @else {
+          <fold-listbox
+            label="Commande"
+            hint="Les pièces prennent le prix de cette commande."
+            placeholder="Choisir une commande"
+            size="lg"
+            required
+            [options]="options()"
+            [(value)]="orderItemId"
+          />
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="lg"
+    [disabled]="orderItemId() === null"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    Rattacher
+  </button>
+</fold-panel-footer>

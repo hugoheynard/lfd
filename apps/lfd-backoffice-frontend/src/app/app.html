@@ -595,8 +595,9 @@
         }
       }
 
-      <!-- L'ESPACE FOLIE SHOP — le catalogue de la seconde application
-           (folie-shop/plan-catalogue.md, § 8.0). Les MÊMES entrées existent aux
+      <!-- L'ESPACE FOLIE SHOP — le catalogue, le stock et les achats de la
+           seconde application (folie-shop/plan-catalogue.md, § 8.0), chacun sous son
+           droit. Les MÊMES entrées existent aux
            tuiles. -->
       @if (space() === 'folie-shop') {
         @if (canSeeFolieShop()) {
@@ -648,6 +649,30 @@
             routerLinkActive
             #fsColoursRla="routerLinkActive"
             [active]="fsColoursRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (folieShopStockLink(); as link) {
+          <a
+            fold-menu-item
+            icon="warehouse"
+            label="Stock"
+            [routerLink]="link"
+            routerLinkActive
+            #fsStockRla="routerLinkActive"
+            [active]="fsStockRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (folieShopPurchasingLink(); as link) {
+          <a
+            fold-menu-item
+            icon="shopping-cart"
+            label="Achats"
+            [routerLink]="link"
+            routerLinkActive
+            #fsPurchasingRla="routerLinkActive"
+            [active]="fsPurchasingRla.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }
@@ -1437,6 +1462,30 @@
             routerLinkActive
             #fsColoursTile="routerLinkActive"
             [active]="fsColoursTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (folieShopStockLink(); as link) {
+          <a
+            fold-nav-tile
+            icon="warehouse"
+            label="Stock"
+            [routerLink]="link"
+            routerLinkActive
+            #fsStockTile="routerLinkActive"
+            [active]="fsStockTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (folieShopPurchasingLink(); as link) {
+          <a
+            fold-nav-tile
+            icon="shopping-cart"
+            label="Achats"
+            [routerLink]="link"
+            routerLinkActive
+            #fsPurchasingTile="routerLinkActive"
+            [active]="fsPurchasingTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

@@ -1,0 +1,83 @@
+<fold-page-layout [title]="supplier()?.name ?? 'Fournisseur'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Fournisseurs"
+    routerLink="/folie-shop/achats/fournisseurs"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du fournisseur…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le fournisseur">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (supplier(); as current) {
+        <div class="sections">
+          @if (current.status === 'archived') {
+            <fold-callout variant="info" data-archived>
+              Ce fournisseur est archivé : on ne lui commande plus rien.
+              @if (canWrite()) {
+                <button
+                  actions
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  icon="undo"
+                  [loading]="gestures.busy()"
+                  (click)="restore()"
+                  data-restore
+                >
+                  Rouvrir
+                </button>
+              }
+            </fold-callout>
+          }
+
+          <fold-card>
+            <div class="sections">
+              <fold-element-title variant="title" title="Identité" />
+              @if (editable()) {
+                <app-supplier-form
+                  [initial]="current"
+                  [busy]="gestures.busy()"
+                  (submitted)="change($event)"
+                />
+              } @else {
+                <fold-field-list>
+                  <fold-field label="Pays">{{ country() }}</fold-field>
+                  <fold-field label="Devise">{{ currency() }}</fold-field>
+                  <fold-field label="Fabrication">
+                    {{ current.manufacturingLeadDays }} jours
+                  </fold-field>
+                  <fold-field label="Transport">{{ current.transitLeadDays }} jours</fold-field>
+                  <fold-field label="Contact" [empty]="current.contact === null">
+                    {{ current.contact }}
+                  </fold-field>
+                </fold-field-list>
+              }
+            </div>
+          </fold-card>
+
+          <app-supplier-packs-card [supplier]="current" [editable]="editable()" />
+
+          @if (editable()) {
+            <fold-danger-zone
+              appearance="section"
+              intent="warning"
+              title="Archiver le fournisseur"
+              actionLabel="Archiver"
+              message="Il n’est plus proposé pour une commande. Il ne doit plus avoir ni commande ouverte, ni facture en brouillon, ni retour en cours. Vous pourrez le rouvrir."
+              (confirmed)="archive()"
+              data-archive
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

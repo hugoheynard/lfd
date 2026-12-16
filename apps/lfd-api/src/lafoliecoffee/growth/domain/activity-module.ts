@@ -315,14 +315,28 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_product.",
     "folie_shop_variant.",
     "folie_shop_collection.",
-    // Les achats : fournisseurs, cartons, commandes fournisseur, conteneurs (`plan-stock.md`, § 4).
+    // Les achats : fournisseurs, cartons, commandes fournisseur, conteneurs, factures
+    // et retours au fournisseur (`plan-stock.md`, § 4).
     "folie_shop_supplier.",
     "folie_shop_supplier_pack.",
     "folie_shop_purchase_order.",
     "folie_shop_shipment.",
-    // Le stock : les réceptions, et ce qui entre (`plan-stock.md`, § 5.6, § 11).
+    "folie_shop_supplier_invoice.",
+    "folie_shop_supplier_return.",
+    "folie_shop_season.",
+    "folie_shop_purchasing.",
+    // Le stock : les emplacements, les réceptions, les transferts, les inventaires, les pertes, les ventes
+    // saisies, et ce qui bouge (`plan-stock.md`, § 5.6–5.8, § 8, § 11).
+    "folie_shop_stock_location.",
     "folie_shop_stock_receipt.",
+    "folie_shop_transfer.",
     "folie_shop_stock.",
+    "folie_shop_stock_count.",
+    "folie_shop_write_off.",
+    "folie_shop_shop_sales.",
+    "folie_shop_stock_discrepancy.",
+    "folie_shop_kit_recipe.",
+    "folie_shop_stock_preorder.",
   ],
 };
 

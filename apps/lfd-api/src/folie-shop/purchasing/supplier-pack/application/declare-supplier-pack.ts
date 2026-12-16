@@ -5,12 +5,12 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { Journal } from "../../../../platform/journal/journal.js";
-import { SellableVariantsReader } from "../../../catalogue/channels/index.js";
 import { SupplierRepository } from "../../supplier/domain/ports/supplier.repository.js";
 import { requireSupplier } from "../../supplier/application/supplier-support.js";
 import { SupplierPack, type PackLine } from "../domain/entities/supplier-pack.js";
 import { SupplierPackRepository } from "../domain/ports/supplier-pack.repository.js";
 import { SUPPLIER_PACK_FACTS, SUPPLIER_PACK_SUBJECT } from "../domain/supplier-pack-facts.js";
+import { SkuStandingsReader } from "../../shared/domain/ports/sku-standings.reader.js";
 
 export interface DeclareSupplierPackPayload {
   readonly supplierId: string;
@@ -40,7 +40,7 @@ export class DeclareSupplierPackHandler implements ICommandHandler<
   constructor(
     private readonly packs: SupplierPackRepository,
     private readonly suppliers: SupplierRepository,
-    private readonly catalogue: SellableVariantsReader,
+    private readonly catalogue: SkuStandingsReader,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,

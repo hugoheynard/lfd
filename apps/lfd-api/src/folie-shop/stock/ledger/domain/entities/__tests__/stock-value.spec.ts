@@ -204,3 +204,42 @@ describe("StockValue — la revalorisation, frontières", () => {
     }
   });
 });
+
+describe("StockValue — la part d'un coût tardif qui revient au stock (§ 4.5)", () => {
+  it("tout revient au stock quand les pièces peuvent toutes y être", () => {
+    const stock = received(12, 12_000n);
+    expect(stock.revalueEntered(1_001n, 10)).toEqual({ applied: 1_001n, overflow: 0n });
+    expect(stock.valueMillicents).toBe(13_001n);
+    expect(stock.quantity).toBe(12);
+  });
+
+  it("garde la fraction encore en stock, arrondie une fois, et le reste en écart", () => {
+    const stock = received(10, 10_000n);
+    stock.issue(7);
+    // 1 001 × 3 ÷ 10 = 300,3.
+    expect(stock.revalueEntered(1_001n, 10)).toEqual({ applied: 300n, overflow: 701n });
+    expect(stock.valueMillicents).toBe(3_300n);
+  });
+
+  it("une baisse s'arrondit comme la hausse égale", () => {
+    const half = () => received(1, 10_000n);
+    expect(half().revalueEntered(5n, 2)).toEqual({ applied: 3n, overflow: 2n });
+    expect(half().revalueEntered(-5n, 2)).toEqual({ applied: -3n, overflow: -2n });
+  });
+
+  it("tout va en écart quand il ne reste aucune pièce", () => {
+    const stock = received(4, 1_000n);
+    stock.issue(4);
+    expect(stock.revalueEntered(900n, 4)).toEqual({ applied: 0n, overflow: 900n });
+    expect(stock.toPersistence()).toMatchObject({
+      valueMillicents: 0n,
+      lastAverageMillicents: 250n,
+    });
+  });
+
+  it("une baisse ne passe jamais la valeur sous zéro", () => {
+    const stock = received(2, 100n);
+    expect(stock.revalueEntered(-250n, 2)).toEqual({ applied: -100n, overflow: -150n });
+    expect(stock.valueMillicents).toBe(0n);
+  });
+});

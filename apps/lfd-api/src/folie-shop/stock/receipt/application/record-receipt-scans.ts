@@ -4,6 +4,9 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { VariantByBarcodeReader } from "../../../catalogue/channels/index.js";
 import { AnnouncedPackagesReader } from "../../channels/purchasing/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { stockedSkus } from "../../kit/application/virtual-kit-guard.js";
+import { distinctReadings } from "../../shared/domain/scan-readings.js";
 import {
   scanTarget,
   type ScanReading,
@@ -28,8 +31,8 @@ type TargetOf = (code: string) => ScanTarget | SetAsideOutcome;
 /**
  * Compte un lot de lectures (`plan-stock.md`, § 5.6, § 6). Le poste renvoie
  * ses lots quand le réseau revient : une lecture déjà reçue, seule ou dans un
- * lot recomposé, ne se compte pas deux fois. Un code que rien ne reconnaît
- * est mis de côté, jamais ignoré.
+ * lot recomposé, ne se compte pas deux fois. Un code que rien ne reconnaît, ou
+ * celui d'un kit virtuel, est mis de côté, jamais ignoré.
  *
  * Un lot entièrement déjà reçu passe même une fois la réception validée : le
  * poste apprend que rien ne reste à envoyer.
@@ -47,10 +50,11 @@ export class RecordReceiptScansHandler implements ICommandHandler<RecordReceiptS
     private readonly packages: AnnouncedPackagesReader,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   async execute(command: RecordReceiptScansCommand): Promise<void> {
-    const readings = distinct(command.readings);
+    const readings = distinctReadings(command.readings);
     const targetOf = await this.targets(command.receiptId, readings);
     await this.uow.run(async () => {
       const receipt = await requireReceipt(this.receipts, command.receiptId);
@@ -76,21 +80,11 @@ export class RecordReceiptScansHandler implements ICommandHandler<RecordReceiptS
       throw new ReceiptNotFoundError(receiptId);
     }
     const codes = [...new Set(readings.map((reading) => reading.code))];
-    const [skus, packages] = await Promise.all([
+    const [read, packages] = await Promise.all([
       this.variants.skusByCode(codes),
       this.packages.packagesByCode(receipt.shipmentId, codes),
     ]);
+    const skus = await stockedSkus(this.kits, read);
     return (code) => scanTarget(skus.get(code), packages.get(code) ?? []);
   }
-}
-
-/** Les lectures du lot, codes sans leurs blancs ; un identifiant répété ne compte qu'une fois. */
-function distinct(readings: readonly ScanReading[]): readonly ScanReading[] {
-  const byId = new Map<string, ScanReading>();
-  for (const reading of readings) {
-    if (!byId.has(reading.scanId)) {
-      byId.set(reading.scanId, { ...reading, code: reading.code.trim() });
-    }
-  }
-  return [...byId.values()];
 }

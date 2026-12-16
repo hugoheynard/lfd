@@ -1,0 +1,88 @@
+<fold-page-layout icon="warehouse" title="Stock à surveiller" separator>
+  <p description>Là où le stock et le catalogue ne vont plus ensemble.</p>
+
+  <div class="sections">
+    <app-stock-tabs />
+
+    <fold-card>
+      <div class="sections">
+        <fold-element-title
+          variant="title"
+          title="Ce qui reste d’un produit archivé"
+          subtitle="Le produit n’est plus en vente, mais des pièces sont toujours là."
+        />
+        @let leftovers = archived();
+        @switch (leftovers.state) {
+          @case ('loading') {
+            <fold-loading message="Chargement des produits archivés…" />
+          }
+          @case ('error') {
+            <fold-empty-state tone="alert" title="Impossible de charger les produits archivés">
+              <button foldButton (click)="loadArchived()">Réessayer</button>
+            </fold-empty-state>
+          }
+          @case ('ready') {
+            @if (leftovers.rows.length === 0) {
+              <fold-empty-state title="Aucune pièce d’un produit archivé">
+                <fold-icon empty-icon name="check-circle" [size]="28" />
+              </fold-empty-state>
+            } @else {
+              <fold-data-table
+                caption="Pièces de produits archivés"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="archivedColumns"
+                [rows]="leftovers.rows"
+                [rowKey]="rowKey"
+                (rowClick)="openItem($event.sku)"
+              />
+            }
+          }
+        }
+      </div>
+    </fold-card>
+
+    <fold-card>
+      <div class="sections">
+        <fold-element-title
+          variant="title"
+          title="Déclinaisons sans stock"
+          subtitle="Actives au catalogue, sans une pièce nulle part, pas même en transfert. Ouvrez l’article pour voir ce qui arrive."
+        />
+        @let missing = withoutStock();
+        @switch (missing.state) {
+          @case ('loading') {
+            <fold-loading message="Chargement des déclinaisons sans stock…" />
+          }
+          @case ('error') {
+            <fold-empty-state
+              tone="alert"
+              title="Impossible de charger les déclinaisons sans stock"
+            >
+              <button foldButton (click)="loadWithoutStock()">Réessayer</button>
+            </fold-empty-state>
+          }
+          @case ('ready') {
+            @if (missing.rows.length === 0) {
+              <fold-empty-state title="Toutes les déclinaisons actives ont du stock">
+                <fold-icon empty-icon name="check-circle" [size]="28" />
+              </fold-empty-state>
+            } @else {
+              <fold-data-table
+                caption="Déclinaisons sans stock"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="withoutStockColumns"
+                [rows]="missing.rows"
+                [rowKey]="rowKey"
+                (rowClick)="openItem($event.sku)"
+              />
+            }
+          }
+        }
+      </div>
+    </fold-card>
+  </div>
+</fold-page-layout>

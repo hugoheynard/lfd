@@ -11,6 +11,7 @@ export const draftPurchaseOrderSchema = z.strictObject({
   destinationLocationId: z.string().min(1),
   estimatedArrivalOn: z.string().nullable(),
   supplierReference: z.string().nullable(),
+  seasonId: z.string().min(1).nullable().optional(),
 });
 export type DraftPurchaseOrderBody = z.infer<typeof draftPurchaseOrderSchema>;
 
@@ -33,6 +34,9 @@ export const supplierOrderReferenceSchema = z.strictObject({
   supplierReference: z.string().nullable(),
 });
 export type SupplierOrderReferenceBody = z.infer<typeof supplierOrderReferenceSchema>;
+
+export const orderSeasonSchema = z.strictObject({ seasonId: z.string().min(1).nullable() });
+export type OrderSeasonBody = z.infer<typeof orderSeasonSchema>;
 
 export const unitPriceSchema = z.strictObject({ unitPriceMinor: z.number() });
 export type UnitPriceBody = z.infer<typeof unitPriceSchema>;

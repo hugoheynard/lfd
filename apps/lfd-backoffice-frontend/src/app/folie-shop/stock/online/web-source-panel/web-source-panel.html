@@ -1,0 +1,66 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  title="Vente en ligne"
+  [subtitle]="data().shop.locationName"
+/>
+<fold-panel-body>
+  <form id="web-source" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-checkbox
+      label="Retrait dans cette boutique"
+      hint="Le client commande sur le site et vient chercher ici."
+      [(checked)]="pickup"
+    />
+    <fold-checkbox
+      label="Expédition depuis cette boutique"
+      hint="Quand le stock du site ne suffit pas, le colis part d’ici."
+      [(checked)]="shipping"
+    />
+    @if (shipping()) {
+      <fold-number-input
+        label="Ordre d’essai"
+        hint="On essaie d’abord la boutique numéro 1. Deux boutiques au même numéro passent par ordre alphabétique."
+        size="lg"
+        integer
+        required
+        [min]="1"
+        [max]="priorityMax"
+        [(value)]="priority"
+      />
+    }
+    @if (pickup() || shipping()) {
+      <fold-number-input
+        label="Pièces gardées pour la boutique, par article"
+        hint="Le site ne les voit jamais. Elles couvrent les ventes du jour, que la caisse n’a pas encore annoncées."
+        size="lg"
+        integer
+        required
+        [min]="0"
+        [max]="safetyMax"
+        [(value)]="safetyStock"
+      />
+    }
+    @if (closing()) {
+      <fold-callout variant="info" announce data-closing>
+        Les commandes déjà réservées dans cette boutique restent à servir.
+      </fold-callout>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="web-source"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

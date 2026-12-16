@@ -352,6 +352,33 @@ export class App {
   );
 
   /**
+   * Le stock de la Folie Shop — son droit à lui (`folie_shop_stock`), distinct
+   * du catalogue : qui tient l'entrepôt n'a pas à tenir les fiches. Qui ne
+   * répond que de sa valeur (`folie_shop_stock_value`) entre par la page
+   * Valeur.
+   */
+  protected readonly folieShopStockLink = computed(() => {
+    if (this.permissions.can('folie_shop_stock:read')) {
+      return '/folie-shop/stock';
+    }
+    return this.permissions.can('folie_shop_stock_value:read') ? '/folie-shop/stock/valeur' : null;
+  });
+
+  /**
+   * Les achats de la Folie Shop — leur droit à eux (`folie_shop_purchasing`).
+   * Qui ne répond que de la valeur (`folie_shop_stock_value`) entre par les
+   * factures, la seule de leurs vues qui lui est ouverte.
+   */
+  protected readonly folieShopPurchasingLink = computed(() => {
+    if (this.permissions.can('folie_shop_purchasing:read')) {
+      return '/folie-shop/achats';
+    }
+    return this.permissions.can('folie_shop_stock_value:read')
+      ? '/folie-shop/achats/factures'
+      : null;
+  });
+
+  /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
    * la tuile.
@@ -671,7 +698,7 @@ export class App {
       lfc: () => (this.canSeeLfc() ? '/' : null),
       finance: () => this.financeEntry(),
       analytics: () => (this.canSeeAnalytics() ? '/analytics' : null),
-      'folie-shop': () => (this.canSeeFolieShop() ? '/folie-shop' : null),
+      'folie-shop': () => this.folieShopEntry(),
       media: () => (this.canSeeMedia() ? '/mediatheque' : null),
       ops: () => (this.canSeeOps() ? '/sante' : null),
       admin: () => (this.canSeeAdmin() ? '/admin' : null),
@@ -722,6 +749,14 @@ export class App {
         void this.push.reconcile();
       }
     });
+  }
+
+  /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock, sinon ses achats. */
+  private folieShopEntry(): string | null {
+    if (this.canSeeFolieShop()) {
+      return '/folie-shop';
+    }
+    return this.folieShopStockLink() ?? this.folieShopPurchasingLink();
   }
 
   /**

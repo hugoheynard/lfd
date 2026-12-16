@@ -6,9 +6,16 @@ import {
   UnknownStockItemError,
 } from "../errors/ledger-errors.js";
 import { itemRef, NO_LOT, STOCK_QUANTITY_MAX } from "../stock-item-ref.js";
-import type { StockMovement, StockPostingLine } from "../stock-posting-line.js";
+import type { CostVariance, StockMovement, StockPostingLine } from "../stock-posting-line.js";
 import { placesOf } from "./stock-placement.js";
-import { valueLine } from "./stock-valuation.js";
+import { valueLine, type LineValuation } from "./stock-valuation.js";
+
+/** Ce qu'une écriture valorisée donne à écrire. */
+export interface StockSettlement {
+  readonly movements: readonly StockMovement[];
+  /** Les coûts tardifs que le stock n'a pas pris. */
+  readonly variances: readonly CostVariance[];
+}
 
 /**
  * **Une écriture au stock** : des lignes, validées et rangées dans l'ordre
@@ -87,31 +94,50 @@ export class StockPosting {
    * pas de l'ordre de ses lignes, et ne bute pas sur une valeur qui n'est pas
    * encore entrée. Les mouvements rendus restent dans l'ordre des verrous.
    */
-  movements(
+  settle(values: ReadonlyMap<string, StockValue>, nextId: () => string): StockSettlement {
+    const valued = this.valued(values);
+    return {
+      movements: valued.flatMap(({ line, legs }) =>
+        legs.map((leg) => ({
+          id: nextId(),
+          locationId: leg.place.locationId,
+          binId: leg.place.binId,
+          itemRef: line.itemRef,
+          lotRef: line.lotRef ?? NO_LOT,
+          delta: leg.delta,
+          valueMillicents: leg.valueMillicents,
+          reason: leg.reason,
+        })),
+      ),
+      variances: valued
+        .filter(({ varianceMillicents }) => varianceMillicents !== 0n)
+        .map(({ line, varianceMillicents }) => ({
+          id: nextId(),
+          itemRef: line.itemRef,
+          amountMillicents: varianceMillicents,
+        })),
+    };
+  }
+
+  /** Chaque ligne valorisée, dans l'ordre des verrous. */
+  private valued(
     values: ReadonlyMap<string, StockValue>,
-    nextId: () => string,
-  ): readonly StockMovement[] {
-    const legsByIndex = new Map<number, ReturnType<typeof valueLine>>();
+  ): readonly (LineValuation & { readonly line: StockPostingLine })[] {
+    const byIndex = new Map<number, LineValuation>();
     for (const index of entriesFirstIndexes(this.lines)) {
       const line = this.lines[index];
       const value = line === undefined ? undefined : values.get(line.itemRef);
       if (line === undefined || value === undefined) {
         throw new UnknownStockItemError(line?.itemRef ?? "");
       }
-      legsByIndex.set(index, valueLine(line, value));
+      byIndex.set(index, valueLine(line, value));
     }
-    return this.lines.flatMap((line, index) =>
-      (legsByIndex.get(index) ?? []).map((leg) => ({
-        id: nextId(),
-        locationId: leg.place.locationId,
-        binId: leg.place.binId,
-        itemRef: line.itemRef,
-        lotRef: line.lotRef ?? NO_LOT,
-        delta: leg.delta,
-        valueMillicents: leg.valueMillicents,
-        reason: leg.reason,
-      })),
-    );
+    return this.lines.map((line, index) => ({
+      legs: [],
+      varianceMillicents: 0n,
+      ...byIndex.get(index),
+      line,
+    }));
   }
 }
 

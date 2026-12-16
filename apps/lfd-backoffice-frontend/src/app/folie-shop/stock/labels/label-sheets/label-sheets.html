@@ -1,0 +1,48 @@
+@for (sheet of sheets(); track $index) {
+  <div
+    class="sheet"
+    [class.small]="format().id === 'a4-65'"
+    [class.aside]="$index !== shown()"
+    [style.padding-top.mm]="format().topMm"
+    [style.padding-left.mm]="format().leftMm"
+    [style.column-gap.mm]="format().columnGapMm"
+    [style.grid-template-columns]="columns()"
+    [style.grid-auto-rows.mm]="format().heightMm"
+    data-sheet
+  >
+    @for (label of sheet; track $index) {
+      @if (label !== null) {
+        <div class="label" [class.qr-only]="label.codes.bars === null" data-print-label>
+          <div class="head">
+            <div class="words">
+              <p class="name">{{ label.name }}</p>
+              <p class="details">
+                <span>{{ label.details }}</span>
+                @if (label.price !== null) {
+                  <strong class="price">{{ label.price }}</strong>
+                }
+              </p>
+              @if (label.codes.bars === null) {
+                <p class="clear">{{ label.sku }}</p>
+              }
+            </div>
+            @if (label.codes.qr; as qr) {
+              <app-qr-svg class="qr" [sized]="qr" data-qr />
+            }
+          </div>
+          @if (label.codes.bars; as bars) {
+            <app-barcode-svg class="code" [sized]="bars" />
+            <p class="clear under">
+              @if (bars.code.symbology === 'ean13') {
+                <span>{{ bars.code.text }}</span>
+              }
+              <span>{{ label.sku }}</span>
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="label empty" data-empty></div>
+      }
+    }
+  </div>
+}

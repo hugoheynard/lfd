@@ -1,0 +1,49 @@
+<fold-panel-header
+  title="Nouveau transfert"
+  subtitle="Il commence en brouillon : vous ajoutez les articles ensuite."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="draft-transfer" class="body" (submit)="$event.preventDefault(); submit()">
+    <app-stock-place-picker
+      label="D’où partent les pièces"
+      [kinds]="ends"
+      [locations]="data().locations"
+      [(locationId)]="originId"
+    />
+    <app-stock-place-picker
+      label="Où elles vont"
+      [kinds]="ends"
+      [locations]="data().locations"
+      [(locationId)]="destinationId"
+    />
+    @if (routeProblem(); as problem) {
+      <fold-callout variant="warning" announce data-route-problem>{{ problem }}</fold-callout>
+    }
+    <fold-date
+      label="Arrivée prévue"
+      optional
+      size="lg"
+      hint="Il la faudra avant d’expédier. Elle se change jusqu’à la réception."
+      [(value)]="expectedArrivalOn"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    size="lg"
+    form="draft-transfer"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Créer le transfert
+  </button>
+</fold-panel-footer>

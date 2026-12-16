@@ -1,0 +1,20 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Compter" />
+    <fold-choice-group
+      label="État des pièces que vous scannez"
+      [columns]="2"
+      [value]="condition()"
+      (valueChange)="choose($event)"
+    >
+      <fold-choice-card value="good" title="Bonne" description="Elle ira au stock" />
+      <fold-choice-card value="damaged" title="Abîmée" description="Elle ira en quarantaine" />
+    </fold-choice-group>
+    <app-scan-field
+      [label]="label()"
+      hint="Une pièce, ou un carton fermé : son étiquette compte tout son contenu annoncé."
+      [verdict]="desk.verdict()"
+      (scanned)="scan($event)"
+    />
+  </div>
+</fold-card>

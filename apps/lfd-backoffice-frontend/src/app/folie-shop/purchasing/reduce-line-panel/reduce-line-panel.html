@@ -1,0 +1,36 @@
+<fold-panel-header title="Réduire la quantité" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <div class="body">
+    <p class="lead">
+      {{ ordered() }} commandées. Dites combien le fournisseur en livrera en tout. La quantité ne
+      pourra pas remonter ensuite.
+    </p>
+    <fold-number-input
+      label="Pièces que le fournisseur livrera"
+      required
+      integer
+      spinner="none"
+      [hint]="hint()"
+      [min]="data().item.shipped"
+      [max]="data().item.pieces"
+      [(value)]="pieces"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    {{ submitLabel() }}
+  </button>
+</fold-panel-footer>

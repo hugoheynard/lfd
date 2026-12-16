@@ -14,6 +14,7 @@ const confirm = (rows: readonly MatchedRow[]) =>
     fileName: "liste.csv",
     importedAt: new Date(0),
     rows,
+    format: "csv",
   });
 
 describe("PackingList.confirm", () => {

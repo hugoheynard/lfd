@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { decodeCsv, parseCsv } from "../../../../platform/csv/csv-table.js";
 import {
   VariantClassificationReader,
   VariantSnapshotReader,
@@ -9,22 +8,35 @@ import {
   ShippableItemsReader,
   type ShippableItem,
 } from "../../shipment/domain/ports/shippable-items.js";
-import { UnreadablePackingListError } from "../domain/errors/packing-list-errors.js";
+import type { InvalidPackingListLayoutError } from "../domain/errors/packing-list-errors.js";
+import {
+  PackingListDocumentReader,
+  type PackingListDocument,
+} from "../domain/ports/packing-list-document.reader.js";
 import { PackingListLayouts } from "../domain/ports/packing-list-layouts.js";
 import { ArticleIndex, type ArticleIdentity } from "../domain/services/article-index.js";
+import { headerLineChoices, type HeaderLineChoice } from "../domain/services/header-line.js";
 import {
   matchPackingList,
   type MatchedRow,
   type PackingListCorrection,
 } from "../domain/services/match-packing-list.js";
-import { packingListTable, readPackingList } from "../domain/services/read-packing-list.js";
+import {
+  reductionsOf,
+  type PackingListReduction,
+} from "../domain/services/packing-list-reductions.js";
+import {
+  layoutMisfit,
+  packingListTable,
+  readPackingList,
+  type HeadedPackingListTable,
+  type PackingListRow,
+} from "../domain/services/read-packing-list.js";
+import type { PackingListFormat } from "../domain/value-objects/packing-list-format.js";
 import {
   PackingListLayout,
   type PackingListColumns,
 } from "../domain/value-objects/packing-list-layout.js";
-
-/** Un mégaoctet : des dizaines de milliers de lignes, loin au-dessus d'un conteneur. */
-export const PACKING_LIST_MAX_BYTES = 1_048_576;
 
 /** Le fichier déposé, son fournisseur, et ce que la personne a désigné et corrigé. */
 export interface PackingListSubmission {
@@ -32,16 +44,40 @@ export interface PackingListSubmission {
   readonly supplierId: string;
   readonly fileName: string;
   readonly bytes: Buffer;
+  /** La feuille d'un classeur ; `null` : la première remplie. */
+  readonly sheet: string | null;
+  /** La ligne qui porte les en-têtes ; `null` : celle qu'on propose. */
+  readonly headerLine: number | null;
   /** `null` : les colonnes retenues pour ce fournisseur. */
   readonly columns: PackingListColumns | null;
   readonly corrections: readonly PackingListCorrection[];
+  /**
+   * Les articles de commande dont l'aperçu montrait le départ du conteneur ;
+   * `null` : l'appelant ne le dit pas. Ne change rien à l'aperçu.
+   */
+  readonly seenRemovals: readonly string[] | null;
+}
+
+/** Où le fichier a été lu, et où il aurait pu l'être. */
+export interface PackingListSource {
+  readonly format: PackingListFormat;
+  /** Les feuilles remplies ; vide pour un CSV. */
+  readonly sheets: readonly string[];
+  readonly sheet: string | null;
+  readonly headerLine: number;
+  readonly headerChoices: readonly HeaderLineChoice[];
+  readonly headers: readonly string[];
 }
 
 export interface PackingListAnalysis {
-  readonly headers: readonly string[];
-  /** `null` : jamais désignées, donc aucune ligne lue. */
+  readonly source: PackingListSource;
+  /** `null` : jamais désignées, ou étrangères à ce fichier ; aucune ligne n'est lue. */
   readonly layout: PackingListLayout | null;
+  /** Pourquoi les colonnes, retenues ou désignées, ne vont pas avec ces en-têtes ; l'import le refuse. */
+  readonly misfit: InvalidPackingListLayoutError | null;
   readonly rows: readonly MatchedRow[];
+  /** Ce que la liste, en l'état, baisserait ou retirerait du conteneur. */
+  readonly reductions: readonly PackingListReduction[];
 }
 
 /**
@@ -52,28 +88,41 @@ export interface PackingListAnalysis {
 @Injectable()
 export class PackingListAnalyser {
   constructor(
+    private readonly documents: PackingListDocumentReader,
     private readonly items: ShippableItemsReader,
     private readonly layouts: PackingListLayouts,
     private readonly classifications: VariantClassificationReader,
     private readonly snapshots: VariantSnapshotReader,
   ) {}
 
+  /** @throws {InvalidPackingListLayoutError} le choix des colonnes se contredit, ou elles sont vides. */
   async analyse(submission: PackingListSubmission): Promise<PackingListAnalysis> {
-    const { columns, supplierId, shipmentId } = submission;
-    const table = packingListTable(recordsOf(submission.bytes));
+    const { columns, supplierId, headerLine } = submission;
+    const document = await this.documents.read(submission.bytes, submission.sheet);
     const layout =
       columns === null ? await this.layouts.of(supplierId) : PackingListLayout.of(columns);
-    if (layout === null) {
-      return { headers: table.headers, layout, rows: [] };
+    const table = packingListTable(document.records, headerLine, layout);
+    const source = sourceOf(document, table);
+    const misfit = layout === null ? null : layoutMisfit(table.headers, layout);
+    if (layout === null || misfit !== null) {
+      return { source, layout: null, misfit, rows: [], reductions: [] };
     }
     const rows = readPackingList(table, layout);
+    return { source, layout, misfit, ...(await this.matched(rows, submission)) };
+  }
+
+  private async matched(
+    rows: readonly PackingListRow[],
+    { supplierId, shipmentId, corrections }: PackingListSubmission,
+  ): Promise<Pick<PackingListAnalysis, "rows" | "reductions">> {
     const items = await this.items.ofSupplier(supplierId, shipmentId);
     const articles = new ArticleIndex(await this.identitiesOf(items), items);
-    return {
-      headers: table.headers,
-      layout,
-      rows: matchPackingList(rows, articles, submission.corrections),
-    };
+    const matched = matchPackingList(rows, articles, corrections);
+    const carried = items
+      .filter(({ carriedHere }) => carriedHere > 0)
+      .map((item) => ({ item, pieces: item.carriedHere }));
+    const allocations = matched.flatMap((row) => row.allocations);
+    return { rows: matched, reductions: reductionsOf(carried, allocations) };
   }
 
   private async identitiesOf(items: readonly ShippableItem[]): Promise<readonly ArticleIdentity[]> {
@@ -95,23 +144,10 @@ export class PackingListAnalyser {
   }
 }
 
-/** La tête d'une archive ZIP : un classeur XLSX en est une. */
-const ZIP_HEAD = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
-
-function recordsOf(bytes: Buffer) {
-  if (bytes.length === 0 || bytes.length > PACKING_LIST_MAX_BYTES) {
-    throw new UnreadablePackingListError("le fichier est vide ou dépasse 1 Mo.");
-  }
-  if (bytes.subarray(0, ZIP_HEAD.length).equals(ZIP_HEAD)) {
-    throw new UnreadablePackingListError(
-      "c'est un classeur Excel. Ouvrez-le et enregistrez sa feuille au format CSV, puis déposez ce fichier.",
-    );
-  }
-  const { records, unterminated } = parseCsv(decodeCsv(bytes));
-  if (unterminated) {
-    throw new UnreadablePackingListError(
-      "un guillemet ouvert ne se referme pas. Réenregistrez le fichier en CSV depuis un tableur.",
-    );
-  }
-  return records;
+function sourceOf(
+  { format, sheets, sheet, records }: PackingListDocument,
+  { headerLine, headers }: HeadedPackingListTable,
+): PackingListSource {
+  const headerChoices = headerLineChoices(records);
+  return { format, sheets, sheet, headerLine, headerChoices, headers };
 }

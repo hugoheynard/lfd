@@ -1,0 +1,58 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Listes de colisage"
+      subtitle="Le fichier que le fournisseur envoie, carton par carton. Une liste par fournisseur."
+    >
+      @if (editable()) {
+        <a
+          titleAction
+          foldButton
+          size="sm"
+          emphasis="outline"
+          icon="file-add"
+          [routerLink]="['/folie-shop/achats/conteneurs', shipment().id, 'liste-de-colisage']"
+          data-import
+        >
+          Importer une liste
+        </a>
+      }
+    </fold-element-title>
+
+    @for (list of shipment().packingLists; track list.id) {
+      <section class="content" data-packing-list>
+        <fold-element-title [title]="supplierName(list.supplierId)" [subtitle]="summary(list)">
+          <button
+            titleAction
+            foldButton
+            size="sm"
+            emphasis="outline"
+            icon="download"
+            [loading]="gestures.busy()"
+            [attr.aria-label]="'Télécharger ' + list.fileName"
+            (click)="download(list)"
+          >
+            Fichier d’origine
+          </button>
+        </fold-element-title>
+        <fold-data-table
+          narrowLayout="cards"
+          density="compact"
+          zebra
+          [caption]="'Cartons annoncés par ' + supplierName(list.supplierId)"
+          [columns]="columns"
+          [rows]="list.cartons"
+          [rowKey]="rowKey"
+        />
+      </section>
+    } @empty {
+      <fold-empty-state
+        title="Aucune liste importée"
+        [subtitle]="editable() ? 'L’importer remplit le conteneur sans rien saisir.' : ''"
+      >
+        <fold-icon empty-icon name="list" [size]="28" />
+      </fold-empty-state>
+    }
+  </div>
+</fold-card>

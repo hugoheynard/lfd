@@ -6,7 +6,10 @@ import {
   type VariantClassification,
   type VariantSnapshot,
 } from "../../../../catalogue/channels/index.js";
-import { shipmentWorld } from "../../../shipment/application/__tests__/shipment-doubles.js";
+import {
+  shipmentWorld,
+  type InMemoryShipments,
+} from "../../../shipment/application/__tests__/shipment-doubles.js";
 import { plannedShipment } from "../../../shipment/domain/entities/__tests__/shipment-fixtures.js";
 import {
   ShippableItemsReader,
@@ -18,18 +21,38 @@ import { PackingListLayouts } from "../../domain/ports/packing-list-layouts.js";
 import { PackingListRepository } from "../../domain/ports/packing-list.repository.js";
 import { ITEMS } from "../../domain/services/__tests__/packing-list-fixtures.js";
 import type { PackingListLayout } from "../../domain/value-objects/packing-list-layout.js";
+import { CsvPackingListDocumentReader } from "../../infrastructure/documents/csv-packing-list-document.reader.js";
+import { SniffedPackingListDocumentReader } from "../../infrastructure/documents/sniffed-packing-list-document.reader.js";
+import { XlsxPackingListDocumentReader } from "../../infrastructure/documents/xlsx-packing-list-document.reader.js";
 import { PackingListAnalyser, type PackingListSubmission } from "../packing-list-analysis.js";
 import { ImportPackingListHandler } from "../import-packing-list.js";
 
-/** Les articles du fournisseur, lus sur les mêmes lignes que le verrou doublé. */
+/**
+ * Les articles du fournisseur, lus sur les mêmes lignes que le verrou doublé,
+ * avec la règle de l'adaptateur : une commande soldée n'y est que par ce que le
+ * conteneur en emporte.
+ */
 class ItemsOfSupplier extends ShippableItemsReader {
-  constructor(private readonly items: ReadonlyMap<string, ShippableItem>) {
+  constructor(
+    private readonly items: ReadonlyMap<string, ShippableItem>,
+    private readonly shipments: InMemoryShipments,
+  ) {
     super();
   }
 
-  ofSupplier(supplierId: string): Promise<readonly ShippableItem[]> {
+  ofSupplier(supplierId: string, shipmentId: string | null): Promise<readonly ShippableItem[]> {
+    const lines = this.shipments.rows.get(shipmentId ?? "")?.lines ?? [];
     return Promise.resolve(
-      [...this.items.values()].filter((item) => item.supplierId === supplierId),
+      [...this.items.values()]
+        .filter((item) => item.supplierId === supplierId)
+        .map((item) => ({
+          ...item,
+          carriedHere: lines.find((line) => line.orderItemId === item.orderItemId)?.pieces ?? 0,
+        }))
+        .filter(
+          ({ orderStatus, carriedHere }) =>
+            orderStatus === "placed" || (orderStatus === "closed" && carriedHere > 0),
+        ),
     );
   }
 }
@@ -117,7 +140,11 @@ export function packingListWorld() {
   const lists = new RecordedLists();
   const bucket = new MemoryBucket();
   const analyser = new PackingListAnalyser(
-    new ItemsOfSupplier(w.items.items),
+    new SniffedPackingListDocumentReader(
+      new CsvPackingListDocumentReader(),
+      new XlsxPackingListDocumentReader(),
+    ),
+    new ItemsOfSupplier(w.items.items, w.shipments),
     layouts,
     new SilentClassifications(),
     new SilentSnapshots(),
@@ -148,8 +175,11 @@ export function submission(
     supplierId: "sup-1",
     fileName: "ningbo.csv",
     bytes: Buffer.from(csv),
+    sheet: null,
+    headerLine: null,
     columns: COLUMNS,
     corrections: [],
+    seenRemovals: null,
     ...overrides,
   };
 }

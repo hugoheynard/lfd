@@ -10,7 +10,9 @@ import {
   PrismaIncomingSupplyReader,
 } from "./incoming/infrastructure/prisma-incoming-supply.js";
 import { AddLandedCostHandler } from "./landed-cost/application/add-landed-cost.js";
+import { AddLateLandedCostHandler } from "./landed-cost/application/add-late-landed-cost.js";
 import { GetLandedCostsHandler } from "./landed-cost/application/get-landed-costs.js";
+import { ReverseLateLandedCostHandler } from "./landed-cost/application/reverse-late-landed-cost.js";
 import { WithdrawLandedCostHandler } from "./landed-cost/application/withdraw-landed-cost.js";
 import { LandedCostsReader } from "./landed-cost/domain/ports/landed-costs.reader.js";
 import { LandedCostsRepository } from "./landed-cost/domain/ports/landed-costs.repository.js";
@@ -21,10 +23,14 @@ import { GetPackingListFileHandler } from "./packing-list/application/get-packin
 import { ImportPackingListHandler } from "./packing-list/application/import-packing-list.js";
 import { PackingListAnalyser } from "./packing-list/application/packing-list-analysis.js";
 import { PreviewPackingListHandler } from "./packing-list/application/preview-packing-list.js";
+import { PackingListDocumentReader } from "./packing-list/domain/ports/packing-list-document.reader.js";
 import { PackingListFilesReader } from "./packing-list/domain/ports/packing-list-files.reader.js";
 import { PackingListLayouts } from "./packing-list/domain/ports/packing-list-layouts.js";
 import { PackingListRepository } from "./packing-list/domain/ports/packing-list.repository.js";
 import { AdminPackingListsController } from "./packing-list/http/admin-packing-lists.controller.js";
+import { CsvPackingListDocumentReader } from "./packing-list/infrastructure/documents/csv-packing-list-document.reader.js";
+import { SniffedPackingListDocumentReader } from "./packing-list/infrastructure/documents/sniffed-packing-list-document.reader.js";
+import { XlsxPackingListDocumentReader } from "./packing-list/infrastructure/documents/xlsx-packing-list-document.reader.js";
 import { PrismaPackingListFilesReader } from "./packing-list/infrastructure/prisma-packing-list-files.reader.js";
 import { PrismaPackingListLayouts } from "./packing-list/infrastructure/prisma-packing-list-layouts.js";
 import { PrismaPackingListRepository } from "./packing-list/infrastructure/prisma-packing-list.repository.js";
@@ -41,6 +47,7 @@ import { RecordShipmentDepartureHandler } from "./shipment/application/record-sh
 import { RemoveShipmentLineHandler } from "./shipment/application/remove-shipment-line.js";
 import { SetShipmentLineHandler } from "./shipment/application/set-shipment-line.js";
 import { SweepLateShipmentsHandler } from "./shipment/application/sweep-late-shipments.js";
+import { SweepLateTransfersHandler } from "./shipment/application/sweep-late-transfers.js";
 import { LateShipments } from "./shipment/domain/ports/late-shipments.js";
 import { ShipmentReader } from "./shipment/domain/ports/shipment.reader.js";
 import { ShipmentRepository } from "./shipment/domain/ports/shipment.repository.js";
@@ -91,14 +98,20 @@ export const SHIPMENT_PROVIDERS: readonly Provider[] = [
   ListShipmentsHandler,
   GetShipmentHandler,
   SweepLateShipmentsHandler,
+  SweepLateTransfersHandler,
   { provide: LandedCostsRepository, useClass: PrismaLandedCostsRepository },
   { provide: LandedCostsReader, useClass: PrismaLandedCostsReader },
   AddLandedCostHandler,
+  AddLateLandedCostHandler,
+  ReverseLateLandedCostHandler,
   WithdrawLandedCostHandler,
   GetLandedCostsHandler,
   { provide: PackingListRepository, useClass: PrismaPackingListRepository },
   { provide: PackingListLayouts, useClass: PrismaPackingListLayouts },
   { provide: PackingListFilesReader, useClass: PrismaPackingListFilesReader },
+  CsvPackingListDocumentReader,
+  XlsxPackingListDocumentReader,
+  { provide: PackingListDocumentReader, useClass: SniffedPackingListDocumentReader },
   PackingListAnalyser,
   PreviewPackingListHandler,
   ImportPackingListHandler,

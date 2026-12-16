@@ -1,0 +1,100 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Frais d’approche"
+      subtitle="Ce qui a été payé en euros pour faire venir le conteneur. Ils se répartissent sur son contenu à la réception."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des frais…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les frais">
+          <button foldButton (click)="reload()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (costs().length === 0) {
+          <fold-empty-state title="Aucun frais">
+            <fold-icon empty-icon name="receipt" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <fold-data-table
+            caption="Frais d’approche"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns()"
+            [rows]="costs()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="actions" let-row>
+              @if (!canUndo(costOf(row))) {
+                —
+              } @else if (late()) {
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="neutral"
+                  [disabled]="gestures.busy()"
+                  [attr.aria-label]="'Annuler le frais ' + kindOf(costOf(row))"
+                  (click)="reverse(costOf(row))"
+                  data-reverse
+                >
+                  Annuler
+                </button>
+              } @else {
+                <fold-inline-confirm
+                  message="Un frais ne se modifie pas : pour le corriger, retirez-le et ressaisissez-le."
+                  (confirmed)="withdraw(costOf(row))"
+                >
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    [disabled]="gestures.busy()"
+                    [attr.aria-label]="'Retirer le frais ' + kindOf(costOf(row))"
+                    data-withdraw
+                  >
+                    Retirer
+                  </button>
+                </fold-inline-confirm>
+              }
+            </ng-template>
+          </fold-data-table>
+          <p class="note" data-total>
+            Total : <strong>{{ total() }}</strong>
+          </p>
+        }
+
+        @if (editable()) {
+          @if (late()) {
+            <fold-element-title
+              title="Une facture arrivée après la réception"
+              subtitle="Son montant s’ajoute aussitôt au coût des articles de ce conteneur. La part des pièces encore en stock entre dans leur valeur ; celle des pièces déjà parties est comptée à part, en écart de coût."
+            />
+          }
+          <app-landed-cost-form #form [busy]="gestures.busy()" (submitted)="add($event, form)" />
+        }
+
+        @if (reversed().length > 0) {
+          <fold-element-title
+            title="Frais annulés"
+            subtitle="Ils restent écrits, et ne comptent plus dans le total."
+          />
+          <fold-data-table
+            caption="Frais annulés"
+            narrowLayout="cards"
+            zebra
+            [columns]="reversedColumns"
+            [rows]="reversed()"
+            [rowKey]="rowKey"
+            data-reversed
+          />
+        }
+      }
+    }
+  </div>
+</fold-card>

@@ -1,12 +1,14 @@
 import { Body, Controller, Get, HttpCode, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { type ArticleLabel } from "../../../catalogue/channels/index.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { GetReceiptValueQuery, type ReceiptValueView } from "../application/get-receipt-value.js";
 import { SetReceiptRateCommand } from "../application/set-receipt-rate.js";
 import { rateText } from "../domain/value-objects/exchange-rate.js";
+import type { ReceiptStatus } from "../domain/entities/receipt-state.js";
 import { receiptRateSchema, type ReceiptRateBody } from "./stock-receipt-payloads.js";
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
@@ -14,7 +16,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
 export interface ReceiptValueBody {
   readonly id: string;
   readonly shipmentReference: string;
-  readonly status: string;
+  readonly status: ReceiptStatus;
   readonly currencies: readonly {
     readonly code: string;
     readonly rate: {
@@ -28,6 +30,7 @@ export interface ReceiptValueBody {
       readonly lineId: string;
       readonly orderReference: string;
       readonly sku: string;
+      readonly article: ArticleLabel | null;
       readonly pieces: number;
       readonly unitPriceMinor: number;
       readonly currencyCode: string;
@@ -36,6 +39,7 @@ export interface ReceiptValueBody {
     }[];
     readonly offOrder: readonly {
       readonly sku: string;
+      readonly article: ArticleLabel | null;
       readonly pieces: number;
       readonly valueMillicents: string;
     }[];

@@ -1,0 +1,43 @@
+<fold-panel-header title="Ligne de la facture" [subtitle]="data().title" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="invoice-line" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (data().hasAccepted) {
+      <fold-callout variant="info" data-accepted-lost>
+        Les écarts acceptés sur cette ligne seront à accepter de nouveau.
+      </fold-callout>
+    }
+    <fold-number-input
+      label="Pièces facturées"
+      required
+      integer
+      spinner="none"
+      [min]="1"
+      [(value)]="pieces"
+    />
+    <fold-input
+      required
+      autocomplete="off"
+      [label]="'Prix d’une pièce, en ' + data().invoice.currencyCode"
+      [hint]="priceHint()"
+      [errors]="priceErrors()"
+      [(value)]="price"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="invoice-line"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer la ligne
+  </button>
+</fold-panel-footer>

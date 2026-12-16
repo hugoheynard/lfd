@@ -1,0 +1,28 @@
+@switch (warehouses()?.state) {
+  @case ('ready') {
+    @if (options().length === 0) {
+      <fold-callout variant="warning" data-no-warehouse>
+        Aucun entrepôt n’est en service : ouvrez-en un dans « Stock », onglet « Emplacements ».
+      </fold-callout>
+    } @else {
+      <fold-listbox
+        placeholder="Choisir un entrepôt"
+        required
+        [label]="label()"
+        [options]="options()"
+        [(value)]="locationId"
+      />
+    }
+  }
+  @case ('failed') {
+    <fold-callout variant="alert" data-warehouses-failed>
+      Les entrepôts n’ont pas pu être lus.
+      <button actions foldButton type="button" size="sm" emphasis="outline" (click)="retry.emit()">
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+  @default {
+    <fold-loading message="Lecture des entrepôts…" />
+  }
+}

@@ -13,6 +13,8 @@ export const PURCHASE_ORDER_FACTS = {
   linePriced: "folie_shop_purchase_order.line_priced",
   estimatedArrivalChanged: "folie_shop_purchase_order.estimated_arrival_changed",
   supplierReferenceChanged: "folie_shop_purchase_order.supplier_reference_changed",
+  seasonChanged: "folie_shop_purchase_order.season_changed",
+  budgetOverrunAccepted: "folie_shop_purchase_order.budget_overrun_accepted",
   placed: "folie_shop_purchase_order.placed",
   cancelled: "folie_shop_purchase_order.cancelled",
   closed: "folie_shop_purchase_order.closed",

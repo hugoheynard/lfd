@@ -1,0 +1,24 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Export d’un mois"
+      subtitle="Un fichier CSV pour la comptabilité : entrées, sorties, pertes, écarts et variation."
+    />
+    <form class="form" (submit)="$event.preventDefault(); download()">
+      <fold-listbox
+        class="field"
+        label="Mois fini"
+        [options]="options()"
+        [value]="month()"
+        (selectionChange)="month.set($event)"
+      />
+      <button foldButton type="submit" emphasis="outline" icon="download" [loading]="busy()">
+        Télécharger
+      </button>
+    </form>
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-card>

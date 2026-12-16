@@ -3,8 +3,8 @@ import { Module } from "@nestjs/common";
 import { Journal } from "../../../platform/journal/journal.js";
 
 /**
- * Le journal de la plateforme sous un nom à part, pour que le catalogue
- * puisse l'envelopper. Le module du catalogue lie le jeton `Journal` à son
+ * Le journal de la plateforme sous un nom à part, pour que le catalogue et les achats
+ * puissent l'envelopper. Leur module lie le jeton `Journal` à son
  * journal annonceur : à l'intérieur de ce module, `Journal` le désigne
  * lui-même, et la plateforme n'y serait plus joignable. Ce module-ci ne lie
  * pas `Journal` : il y voit le journal global, et le rend sous

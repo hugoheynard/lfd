@@ -1,0 +1,51 @@
+@if (counting()) {
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        title="Finir le comptage"
+        subtitle="Le stock est corrigé de l’écart, ou une deuxième personne l’approuve d’abord."
+      />
+      @if (uncounted(); as left) {
+        <p class="note" data-uncounted>
+          Pas encore comptées : {{ left }}. Comptez-les, ou dites en finissant que le reste est
+          absent.
+        </p>
+      }
+      @if (blockers().length > 0) {
+        <div class="content">
+          <p class="note" id="finish-blockers">Avant de finir :</p>
+          <ul class="blockers" aria-labelledby="finish-blockers" data-blockers>
+            @for (blocker of blockers(); track blocker) {
+              <li>{{ blocker }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <button
+        foldButton
+        size="lg"
+        block
+        icon="check"
+        [disabled]="blockers().length > 0"
+        [loading]="checking()"
+        (click)="finish()"
+        data-finish
+      >
+        Relire les écarts et finir
+      </button>
+    </div>
+  </fold-card>
+}
+@if (desk.holdsBack(); as reason) {
+  <p class="note" data-cancel-held>Pour abandonner l’inventaire : {{ reason }}</p>
+} @else {
+  <fold-danger-zone
+    appearance="section"
+    title="Abandonner l’inventaire"
+    actionLabel="Abandonner"
+    (confirmed)="cancel()"
+  >
+    <p class="note">Rien n’est corrigé, et ce qui est compté ne servira pas. C’est définitif.</p>
+  </fold-danger-zone>
+}

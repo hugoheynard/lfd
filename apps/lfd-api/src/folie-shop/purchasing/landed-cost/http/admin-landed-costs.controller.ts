@@ -7,10 +7,17 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AddLandedCostCommand } from "../application/add-landed-cost.js";
+import { AddLateLandedCostCommand } from "../application/add-late-landed-cost.js";
 import { GetLandedCostsQuery } from "../application/get-landed-costs.js";
+import { ReverseLateLandedCostCommand } from "../application/reverse-late-landed-cost.js";
 import { WithdrawLandedCostCommand } from "../application/withdraw-landed-cost.js";
 import type { LandedCostsView } from "../domain/ports/landed-costs.reader.js";
-import { addLandedCostSchema, type AddLandedCostBody } from "./landed-cost-payloads.js";
+import {
+  addLandedCostSchema,
+  reverseLandedCostSchema,
+  type AddLandedCostBody,
+  type ReverseLandedCostBody,
+} from "./landed-cost-payloads.js";
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
@@ -48,6 +55,34 @@ export class AdminLandedCostsController {
       new AddLandedCostCommand(shipmentId, body, staffUserId, intentKey),
     );
     return { id };
+  }
+
+  /** Un frais connu après la réception : il revalorise le stock, et se contre-passe au lieu de se retirer. */
+  @Post(":shipmentId/late")
+  async addLate(
+    @Param("shipmentId") shipmentId: string,
+    @Body(new ZodBody(addLandedCostSchema)) body: AddLandedCostBody,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<{ readonly id: string }> {
+    const id = await this.commands.execute<AddLateLandedCostCommand, string>(
+      new AddLateLandedCostCommand(shipmentId, body, staffUserId, intentKey),
+    );
+    return { id };
+  }
+
+  /** Un frais tardif saisi par erreur : le stock reprend l'opposé de ce qu'il avait écrit. */
+  @Post(":shipmentId/:costId/reverse")
+  @HttpCode(204)
+  @Idempotent("un frais ne se contre-passe pas deux fois : le rejeu est refusé (409)")
+  async reverse(
+    @Param("shipmentId") shipmentId: string,
+    @Param("costId") costId: string,
+    @Body(new ZodBody(reverseLandedCostSchema)) body: ReverseLandedCostBody,
+  ): Promise<void> {
+    await this.commands.execute<ReverseLateLandedCostCommand, void>(
+      new ReverseLateLandedCostCommand(shipmentId, costId, body.reason),
+    );
   }
 
   @Post(":shipmentId/:costId/withdraw")

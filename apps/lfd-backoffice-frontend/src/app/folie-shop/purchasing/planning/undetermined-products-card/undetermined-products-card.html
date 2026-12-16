@@ -1,0 +1,36 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Produits à compléter"
+      subtitle="Rien ne se propose pour eux tant qu’il manque quelque chose."
+    />
+    <fold-data-table
+      caption="Produits de la saison à compléter"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="products()"
+      [rowKey]="rowKey"
+    />
+    <div class="links">
+      <a
+        foldButton
+        emphasis="outline"
+        [routerLink]="['/folie-shop/achats/saisons', seasonId()]"
+        data-season
+      >
+        Compléter la saison
+      </a>
+      <a
+        foldButton
+        emphasis="outline"
+        intent="neutral"
+        routerLink="/folie-shop/achats/reglages"
+        data-settings
+      >
+        Régler les tailles
+      </a>
+    </div>
+  </div>
+</fold-card>

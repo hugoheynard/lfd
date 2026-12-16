@@ -1,0 +1,107 @@
+<fold-page-layout icon="coins" title="Budget d’achat" separator>
+  <p description>Ce qu’on s’autorise à acheter pour une saison, et ce qu’il en reste.</p>
+
+  <div class="content">
+    <app-purchasing-tabs />
+
+    @if (seasons.state() === 'ready' && season() === null) {
+      <fold-empty-state
+        title="Aucune saison"
+        subtitle="Un budget se pose sur une saison : commencez par en créer une."
+      >
+        <fold-icon empty-icon name="calendar" [size]="28" />
+        <a foldButton routerLink="/folie-shop/achats/saisons">Voir les saisons</a>
+      </fold-empty-state>
+    } @else {
+      <app-season-field
+        class="season"
+        [list]="seasons"
+        [seasonId]="seasonId()"
+        (seasonIdChange)="choose($event)"
+      />
+    }
+
+    @if (season() !== null) {
+      <app-reading-section
+        loadingMessage="Calcul du budget…"
+        failedTitle="Impossible de calculer le budget"
+        [reading]="reading"
+      >
+        @if (budget(); as current) {
+          <fold-card>
+            <div class="content">
+              <fold-element-title
+                variant="title"
+                [title]="'Budget ' + current.code"
+                subtitle="En euros de coût. Une commande en brouillon ne compte pas encore."
+              >
+                @if (editable()) {
+                  <button
+                    titleAction
+                    foldButton
+                    size="sm"
+                    icon="plus"
+                    (click)="edit(null)"
+                    data-add-budget
+                  >
+                    Ajouter un budget
+                  </button>
+                }
+              </fold-element-title>
+              @if (current.categories.length === 0) {
+                <fold-empty-state
+                  title="Aucun budget posé"
+                  subtitle="Sans budget, aucune commande ne demande d’accord. Ajoutez-en un, catégorie par catégorie."
+                >
+                  <fold-icon empty-icon name="coins" [size]="28" />
+                </fold-empty-state>
+              } @else {
+                <fold-data-table
+                  caption="Budget par catégorie, en euros"
+                  narrowLayout="cards"
+                  zebra
+                  [columns]="columns()"
+                  [rows]="current.categories"
+                  [rowKey]="rowKey"
+                  [rowNote]="hasNote"
+                >
+                  <ng-template foldCell="actions" let-row>
+                    @if (row.categoryId !== null) {
+                      <button
+                        foldButton
+                        size="sm"
+                        emphasis="outline"
+                        [attr.aria-label]="'Régler le budget de ' + nameOf(row)"
+                        (click)="edit(row)"
+                        data-edit-budget
+                      >
+                        Régler
+                      </button>
+                    }
+                  </ng-template>
+                  <ng-template foldRowNote let-row>
+                    <span data-note>{{ noteOf(row) }}</span>
+                  </ng-template>
+                </fold-data-table>
+                <fold-field-list data-totals>
+                  <fold-field label="Budget de la saison">
+                    {{ euros(current.totals.budgetCents) }}
+                  </fold-field>
+                  <fold-field label="Commandé, pas encore reçu">
+                    {{ euros(current.totals.engagedCents) }}
+                  </fold-field>
+                  <fold-field label="Reçu">{{ euros(current.totals.receivedCents) }}</fold-field>
+                  <fold-field label="Reste, pour les catégories qui ont un budget">
+                    {{ euros(current.totals.remainingCents) }}
+                  </fold-field>
+                </fold-field-list>
+              }
+            </div>
+          </fold-card>
+
+          <app-plan-rates-card [budget]="current" [editable]="editable()" (changed)="reread()" />
+        }
+      </app-reading-section>
+    }
+  </div>
+</fold-page-layout>

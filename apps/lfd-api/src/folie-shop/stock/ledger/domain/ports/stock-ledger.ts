@@ -1,9 +1,14 @@
 import type { StockMovement, StockPostingSource } from "../stock-posting-line.js";
 
-/** Une sortie que la ligne de solde a refusée : l'article, l'emplacement, et ce qui y restait de libre. */
+/**
+ * Une sortie que la ligne de solde a refusée : l'article, l'emplacement, et ce
+ * qui y restait de libre. `binId` : l'adresse, quand c'est elle qui ne tenait
+ * pas assez de pièces.
+ */
 export interface StockShortage {
   readonly itemRef: string;
   readonly locationId: string;
+  readonly binId?: string | undefined;
   readonly available: number;
 }
 
@@ -12,7 +17,7 @@ export interface StockShortage {
  *
  * Chaque mouvement est ajouté au registre, et la ligne de solde de son
  * adresse et celle de son emplacement bougent du même `delta`, dans l'ordre
- * reçu. Une sortie se joue sur la ligne du solde — un `UPDATE` conditionnel,
+ * reçu ; un rangement ne bouge que les adresses. Une sortie se joue sur la ligne du solde — un `UPDATE` conditionnel,
  * une ligne touchée ou un refus — jamais par une lecture suivie d'une
  * écriture : deux gestes qui se croisent ne passent pas tous les deux.
  *

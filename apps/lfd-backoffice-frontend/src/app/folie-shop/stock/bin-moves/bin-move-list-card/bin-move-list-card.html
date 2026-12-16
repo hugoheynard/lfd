@@ -1,0 +1,50 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="À ranger"
+      subtitle="Rien n’est enregistré tant que vous n’avez pas rangé : gardez cette page ouverte."
+    />
+    @if (lines().length === 0) {
+      <fold-empty-state title="Rien dans la liste" subtitle="Scannez ou ajoutez des pièces." />
+    } @else {
+      <fold-data-table
+        caption="Pièces à ranger"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="lines()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="busy()"
+            [attr.aria-label]="'Retirer ' + lineOf(row).sku + ' vers ' + lineOf(row).to.code"
+            (click)="removed.emit(lineOf(row))"
+            data-remove
+          >
+            Retirer
+          </button>
+        </ng-template>
+      </fold-data-table>
+      @if (searching()) {
+        <p class="note" data-searching>Un code-barres se cherche encore.</p>
+      }
+      <button
+        foldButton
+        size="lg"
+        block
+        icon="check"
+        [disabled]="searching()"
+        [loading]="busy()"
+        (click)="confirmed.emit()"
+        data-confirm
+      >
+        {{ action() }}
+      </button>
+    }
+  </div>
+</fold-card>

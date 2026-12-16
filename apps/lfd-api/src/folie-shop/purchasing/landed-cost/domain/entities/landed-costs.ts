@@ -3,11 +3,15 @@ import {
   SHIPMENT_STATUS_WORDS,
   type ShipmentStatus,
 } from "../../../shipment/domain/entities/shipment.js";
+import { reversalReason } from "../../../shared/domain/reversal-reason.js";
 import {
+  CostAlreadyReversedError,
+  CostNotLateError,
   InvalidCostInvoiceReferenceError,
   InvalidLandedCostAmountError,
   LandedCostNotFoundError,
   LandedCostsClosedError,
+  LateCostBeforeReceiptError,
   TooManyLandedCostsError,
 } from "../errors/landed-cost-errors.js";
 
@@ -40,9 +44,18 @@ export interface LandedCost {
   readonly addedAt: Date;
   /** L'instant du retrait ; `null` : le frais compte. */
   readonly withdrawnAt: Date | null;
+  /** Connu après la réception : il a revalorisé le stock. */
+  readonly late: boolean;
+  /** Sa contre-passation, une seule ; `null` : le frais compte. Seulement pour un frais tardif. */
+  readonly reversal: CostReversal | null;
 }
 
-export type LandedCostInput = Omit<LandedCost, "withdrawnAt">;
+export interface CostReversal {
+  readonly at: Date;
+  readonly reason: string;
+}
+
+export type LandedCostInput = Omit<LandedCost, "withdrawnAt" | "late" | "reversal">;
 
 export interface LandedCostsSnapshot {
   readonly shipmentId: string;
@@ -57,8 +70,10 @@ export interface LandedCostsSnapshot {
  * sous le droit de la valeur : aucune lecture des achats ne les charge.
  *
  * Un frais retiré reste écrit, avec l'instant de son retrait : le journal ne
- * porte aucun montant, lui seul dit ce qui avait été saisi. La répartition
- * se fera à la réception ; un frais connu après elle est un autre geste.
+ * porte aucun montant, lui seul dit ce qui avait été saisi. Un frais saisi
+ * avant la réception se répartit avec elle ; un frais connu après elle est un
+ * autre geste ({@link LandedCosts.addLate}), qui revalorise aussitôt le stock :
+ * il ne se retire plus, il se contre-passe ({@link LandedCosts.reverseLate}).
  */
 export class LandedCosts {
   private constructor(private state: LandedCostsSnapshot) {}
@@ -81,6 +96,25 @@ export class LandedCosts {
    */
   add(input: LandedCostInput): LandedCost {
     this.assertOpen();
+    return this.append(input, false);
+  }
+
+  /**
+   * Un frais connu après la réception : la facture du transitaire arrive trois
+   * semaines plus tard (§ 4.5).
+   *
+   * @throws {LateCostBeforeReceiptError} le conteneur n'est pas réceptionné.
+   * @throws {InvalidLandedCostAmountError | InvalidCostInvoiceReferenceError | TooManyLandedCostsError}
+   */
+  addLate(input: LandedCostInput): LandedCost {
+    const status = this.state.shipmentStatus;
+    if (status !== "received") {
+      throw new LateCostBeforeReceiptError(this.shipmentReference, SHIPMENT_STATUS_WORDS[status]);
+    }
+    return this.append(input, true);
+  }
+
+  private append(input: LandedCostInput, late: boolean): LandedCost {
     if (this.counted.length >= COSTS_MAX) {
       throw new TooManyLandedCostsError(this.shipmentReference, COSTS_MAX);
     }
@@ -89,6 +123,8 @@ export class LandedCosts {
       amountCents: paidAmount(input.amountCents),
       invoiceReference: invoiceReference(input.invoiceReference),
       withdrawnAt: null,
+      late,
+      reversal: null,
     };
     this.state = { ...this.state, costs: [...this.state.costs, cost] };
     return cost;
@@ -114,12 +150,36 @@ export class LandedCosts {
     return cost;
   }
 
+  /**
+   * Contre-passe un frais tardif saisi par erreur : il reste écrit, et ne
+   * compte plus.
+   *
+   * @throws {LandedCostNotFoundError | CostNotLateError | CostAlreadyReversedError}
+   * @throws {InvalidReversalReasonError}
+   */
+  reverseLate(costId: string, input: { readonly reason: string; readonly at: Date }): LandedCost {
+    const cost = this.state.costs.find((candidate) => candidate.id === costId);
+    if (cost === undefined) {
+      throw new LandedCostNotFoundError(this.shipmentReference);
+    }
+    if (!cost.late) {
+      throw new CostNotLateError(this.shipmentReference);
+    }
+    if (cost.reversal !== null) {
+      throw new CostAlreadyReversedError(this.shipmentReference);
+    }
+    const reversed = { ...cost, reversal: { at: input.at, reason: reversalReason(input.reason) } };
+    const costs = this.state.costs.map((other) => (other === cost ? reversed : other));
+    this.state = { ...this.state, costs };
+    return reversed;
+  }
+
   toPersistence(): LandedCostsSnapshot {
     return this.state;
   }
 
   private get counted(): readonly LandedCost[] {
-    return this.state.costs.filter((cost) => cost.withdrawnAt === null);
+    return this.state.costs.filter((cost) => cost.withdrawnAt === null && cost.reversal === null);
   }
 
   private assertOpen(): void {

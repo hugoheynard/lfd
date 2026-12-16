@@ -1,9 +1,9 @@
 /**
  * **Les faits durables du catalogue** (`plan-catalogue.md`, § 6) : écrits
  * dans la boîte d'envoi de la plateforme, dans la transaction de l'état, et
- * livrés à chaque `@DurableHandler` qui s'y abonne (le stock sur
- * `variant.added` le jour où il existera). Leur nom est celui du fait au
- * journal : une valeur écrite, qui ne se renomme pas.
+ * livrés à chaque `@DurableHandler` qui s'y abonne. Un fait que personne
+ * n'écoute encore reste écrit, sans livraison : il ne retient rien. Leur nom
+ * est celui du fait au journal : une valeur écrite, qui ne se renomme pas.
  *
  * Pas de `collection.published` : une collection n'a pas de geste
  * « publier », sa visibilité se déduit de son statut et de sa fenêtre au
@@ -13,9 +13,11 @@ export const CATALOGUE_DURABLE_FACTS = {
   productPublished: "folie_shop_product.published",
   productUnpublished: "folie_shop_product.unpublished",
   productSlugChanged: "folie_shop_product.slug_changed",
+  productArchived: "folie_shop_product.archived",
   variantAdded: "folie_shop_variant.added",
   variantPriceChanged: "folie_shop_variant.price_changed",
   variantDiscontinued: "folie_shop_variant.discontinued",
+  variantReactivated: "folie_shop_variant.reactivated",
   collectionReordered: "folie_shop_collection.reordered",
 } as const;
 

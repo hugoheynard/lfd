@@ -1,0 +1,172 @@
+<fold-page-layout
+  icon="gift"
+  separator
+  [title]="assembling() ? 'Assembler des kits' : 'Désassembler des kits'"
+>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Kits assemblés"
+    routerLink="/folie-shop/stock/assemblages"
+  />
+  <p description>
+    Tout se passe à une seule adresse d’un entrepôt : les pièces y sont prises, et le résultat y est
+    rangé.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des kits…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les kits">
+        <button foldButton size="lg" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        <fold-card>
+          <div class="content">
+            <fold-element-title variant="title" title="1. Le kit et l’adresse" />
+            <fold-choice-group
+              label="Que faites-vous ?"
+              [value]="operation()"
+              (valueChange)="chooseOperation($event)"
+            >
+              <fold-choice-card
+                value="assemble"
+                title="Assembler"
+                description="Les composants deviennent des kits"
+              />
+              <fold-choice-card
+                value="disassemble"
+                title="Désassembler"
+                description="Les kits redeviennent leurs composants"
+              />
+            </fold-choice-group>
+            @if (recipeOptions().length === 0) {
+              <fold-callout variant="info" data-no-recipe>
+                Aucun kit assemblé à l’avance n’a de recette ici. Un kit monté à la vente ne
+                s’assemble pas.
+                <a actions foldButton emphasis="outline" routerLink="/folie-shop/stock/kits"
+                  >Voir les recettes</a
+                >
+              </fold-callout>
+            } @else {
+              <fold-listbox
+                label="Kit"
+                placeholder="Choisir un kit"
+                size="lg"
+                required
+                [hint]="
+                  assembling()
+                    ? undefined
+                    : 'Si ce kit a eu plusieurs recettes, prenez celle avec laquelle ces kits ont été faits.'
+                "
+                [options]="recipeOptions()"
+                [value]="recipe()?.id ?? null"
+                (selectionChange)="recipeId.set($event)"
+              />
+            }
+            <app-stock-place-picker
+              label="Entrepôt"
+              [kinds]="kinds"
+              [locations]="locations()"
+              [locationId]="locationId()"
+              (locationIdChange)="chooseLocation($event)"
+            />
+            @if (locationId(); as id) {
+              @switch (stockState()) {
+                @case ('loading') {
+                  <fold-loading message="Chargement du stock…" />
+                }
+                @case ('error') {
+                  <fold-empty-state tone="alert" title="Impossible de charger le stock">
+                    <button foldButton (click)="loadStock(id)">Réessayer</button>
+                  </fold-empty-state>
+                }
+                @default {
+                  @if (recipe() !== null) {
+                    <fold-listbox
+                      label="Adresse"
+                      placeholder="Choisir une adresse"
+                      size="lg"
+                      required
+                      hint="À côté de chaque adresse : combien de kits y sont possibles."
+                      [options]="plan.binOptions()"
+                      [(value)]="binId"
+                    />
+                  }
+                }
+              }
+            }
+            @if (plan.scattered() && stockState() === 'ready') {
+              <fold-callout variant="warning" data-scattered>
+                Les composants sont dans l’entrepôt, mais pas à la même adresse. Réunissez-les
+                d’abord.
+                <a actions foldButton emphasis="outline" routerLink="/folie-shop/stock/rangement"
+                  >Ranger des pièces</a
+                >
+              </fold-callout>
+            }
+          </div>
+        </fold-card>
+
+        <fold-card>
+          <div class="content">
+            <fold-element-title variant="title" title="2. Combien de kits" />
+            <fold-number-input
+              label="Nombre de kits"
+              size="lg"
+              integer
+              required
+              [min]="1"
+              [max]="max"
+              [(value)]="quantity"
+            />
+            @if (plan.possibleLabel(); as label) {
+              <p class="note" data-possible>{{ label }}</p>
+              <fold-data-table
+                narrowLayout="cards"
+                zebra
+                [caption]="assembling() ? 'Pièces nécessaires' : 'Pièces rendues au stock'"
+                [columns]="columns()"
+                [rows]="plan.rows()"
+                [rowKey]="rowKey"
+                [rowTone]="rowTone"
+              />
+              <p class="note">
+                Les pièces promises à un panier ou à un transfert sont déjà retirées du compte.
+                Celles déjà mises dans le carton d’un transfert ne le sont pas : le geste peut alors
+                être refusé.
+              </p>
+            }
+            @if (gesture.refusal(); as message) {
+              <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+            }
+            @if (blockers().length > 0) {
+              <ul class="blockers" aria-label="Avant de continuer" data-blockers>
+                @for (blocker of blockers(); track blocker) {
+                  <li>{{ blocker }}</li>
+                }
+              </ul>
+            }
+            <div>
+              <fold-inline-confirm intent="primary" [message]="recap()" (confirmed)="record()">
+                <button
+                  foldButton
+                  size="lg"
+                  [disabled]="blockers().length > 0 || stockState() !== 'ready'"
+                  [loading]="gesture.busy()"
+                  data-record
+                >
+                  {{ assembling() ? 'Assembler' : 'Désassembler' }}
+                </button>
+              </fold-inline-confirm>
+            </div>
+          </div>
+        </fold-card>
+      </div>
+    }
+  }
+</fold-page-layout>

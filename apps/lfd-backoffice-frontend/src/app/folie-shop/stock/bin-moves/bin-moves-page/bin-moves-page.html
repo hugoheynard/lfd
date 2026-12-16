@@ -1,0 +1,144 @@
+<fold-page-layout icon="repeat" title="Rangement" separator>
+  <p description>Porter des pièces d’une adresse à une autre, dans le même emplacement.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @switch (locationsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des emplacements…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les emplacements">
+          <button foldButton (click)="loadLocations()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (!canWrite()) {
+          <fold-empty-state
+            title="Vous ne pouvez pas ranger"
+            subtitle="Il faut le droit de modifier le stock de la Folie Shop. Les adresses de chaque article se lisent dans « Articles »."
+          >
+            <fold-icon empty-icon name="package" [size]="28" />
+          </fold-empty-state>
+        } @else if (location(); as current) {
+          @if (draft.lines().length > 0) {
+            <p class="note" data-location-kept>
+              Emplacement : {{ current.name }}. Rangez ou videz la liste pour en changer.
+            </p>
+          } @else {
+            <app-stock-place-picker
+              [kinds]="kinds"
+              [locations]="locations()"
+              [locationId]="current.id"
+              (locationIdChange)="chooseLocation($event)"
+            />
+          }
+          @switch (stockState()) {
+            @case ('loading') {
+              <fold-loading message="Chargement du stock…" />
+            }
+            @case ('error') {
+              <fold-empty-state tone="alert" title="Impossible de charger le stock">
+                <button foldButton (click)="reloadStock()">Réessayer</button>
+              </fold-empty-state>
+            }
+            @default {
+              @if (binOptions().length < 2) {
+                <fold-empty-state
+                  title="Une seule adresse ici"
+                  subtitle="Ajoutez des adresses à l’emplacement pour y ranger des pièces."
+                >
+                  <fold-icon empty-icon name="map-pin" [size]="28" />
+                  <a foldButton [routerLink]="['/folie-shop/stock/emplacements', current.id]"
+                    >Voir l’emplacement</a
+                  >
+                </fold-empty-state>
+              } @else {
+                <fold-card>
+                  <div class="content">
+                    <fold-element-title
+                      variant="title"
+                      title="Déplacer"
+                      subtitle="L’adresse de départ, celle d’arrivée, puis les pièces."
+                    />
+                    <div class="fields">
+                      <fold-listbox
+                        class="field"
+                        label="De l’adresse"
+                        placeholder="Choisir ou scanner"
+                        size="lg"
+                        [options]="binOptions()"
+                        [value]="draft.fromId()"
+                        (selectionChange)="chooseFrom($event)"
+                      />
+                      <fold-listbox
+                        class="field"
+                        label="Vers l’adresse"
+                        placeholder="Choisir ou scanner"
+                        size="lg"
+                        [options]="binOptions()"
+                        [(value)]="draft.toId"
+                      />
+                    </div>
+                    <app-scan-field
+                      hint="Une adresse, ou l’étiquette ou le code-barres d’une pièce."
+                      [label]="scanLabel()"
+                      [verdict]="draft.verdict()"
+                      (scanned)="scan($event)"
+                    />
+                    <form class="fields" (submit)="$event.preventDefault(); add()">
+                      <fold-combobox
+                        class="field"
+                        label="Ou choisir l’article"
+                        placeholder="Chercher une référence"
+                        emptyText="Aucune pièce de cette référence à l’adresse de départ"
+                        size="lg"
+                        [options]="skuOptions()"
+                        [(value)]="sku"
+                      />
+                      <fold-number-input
+                        class="field"
+                        label="Quantité"
+                        size="lg"
+                        integer
+                        [min]="1"
+                        [max]="max"
+                        [(value)]="quantity"
+                      />
+                      <button
+                        foldButton
+                        type="submit"
+                        size="lg"
+                        emphasis="outline"
+                        [disabled]="!canAdd()"
+                        data-add
+                      >
+                        Ajouter à la liste
+                      </button>
+                    </form>
+                  </div>
+                </fold-card>
+                <app-bin-move-list-card
+                  [lines]="draft.lines()"
+                  [busy]="gestures.busy()"
+                  [searching]="search.busy()"
+                  (removed)="draft.remove($event)"
+                  (confirmed)="confirm()"
+                />
+              }
+            }
+          }
+        } @else {
+          <fold-empty-state
+            title="Aucun emplacement en service"
+            subtitle="Ouvrez un entrepôt ou une boutique d’abord."
+          >
+            <fold-icon empty-icon name="warehouse" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+          </fold-empty-state>
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

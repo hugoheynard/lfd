@@ -14,6 +14,8 @@ export interface ShippableItem {
   readonly sku: string;
   readonly ordered: number;
   readonly shippedElsewhere: number;
+  /** Ce que CE conteneur en emporte déjà ; zéro sans conteneur. */
+  readonly carriedHere: number;
 }
 
 /** Ce qui reste à mettre en conteneur d'un article, jamais négatif. */
@@ -22,9 +24,19 @@ export function remainingOf(item: ShippableItem): number {
 }
 
 /**
+ * Ce que ce conteneur peut emporter d'un article, en tout. Une commande qui
+ * n'est plus en cours n'envoie rien de plus : seules ses pièces déjà dans ce
+ * conteneur y restent.
+ */
+export function loadableOf(item: ShippableItem): number {
+  return item.orderStatus === "placed" ? remainingOf(item) : item.carriedHere;
+}
+
+/**
  * **Ce qu'un fournisseur a encore à expédier** (`plan-stock.md`, § 4.3) :
  * les articles de ses commandes passées, dans l'ordre de passage des
- * commandes, épuisés compris.
+ * commandes, épuisés compris ; et ceux de ses commandes soldées que le
+ * conteneur dont on refait le contenu emporte déjà.
  */
 export abstract class ShippableItemsReader {
   /** @param exceptShipmentId le conteneur dont on refait le contenu ; `null` : aucun. */

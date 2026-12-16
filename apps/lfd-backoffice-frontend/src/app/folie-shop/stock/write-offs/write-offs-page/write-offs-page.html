@@ -1,0 +1,71 @@
+<fold-page-layout icon="bin" title="Pertes" separator>
+  <p description>Les pièces cassées, volées, égarées ou données : elles sortent du stock.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @if (canWrite()) {
+      <div>
+        <a
+          foldButton
+          size="lg"
+          icon="plus"
+          routerLink="/folie-shop/stock/pertes/nouvelle"
+          data-declare
+          >Déclarer une perte</a
+        >
+      </div>
+    }
+
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [(activeKey)]="tab"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des pertes…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les pertes">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (writeOffs().length === 0) {
+            <fold-empty-state
+              title="Aucune perte ici"
+              subtitle="Une perte déclarée paraît ici avec son motif."
+            >
+              <fold-icon empty-icon name="bin" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-data-table
+              caption="Pertes"
+              narrowLayout="cards"
+              zebra
+              clickable
+              [columns]="columns"
+              [rows]="writeOffs()"
+              [rowKey]="rowKey"
+              (rowClick)="open($event.id)"
+            >
+              <ng-template foldCell="status" let-row>
+                <fold-badge
+                  [variant]="statusTones[rowOf(row).status]"
+                  [content]="statusLabels[rowOf(row).status]"
+                />
+              </ng-template>
+            </fold-data-table>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

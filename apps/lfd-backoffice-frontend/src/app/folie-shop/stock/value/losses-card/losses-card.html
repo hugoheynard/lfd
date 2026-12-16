@@ -1,0 +1,41 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Pertes"
+      subtitle="Déclarées, perdues en route, ou pas retrouvées à l’inventaire."
+    />
+    <app-paged-section
+      loadingMessage="Chargement des pertes…"
+      failedTitle="Impossible de charger les pertes"
+      [reading]="reading"
+    >
+      <div class="content">
+        @if (items().length === 0) {
+          <fold-empty-state title="Aucune perte sur la période">
+            <fold-icon empty-icon name="package" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          @if (total(); as sum) {
+            <p class="note" data-total>
+              En tout : <strong>{{ sum.value }}</strong
+              >, pour {{ sum.pieces }}.
+            </p>
+          }
+          <fold-data-table
+            caption="Pertes de la période"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="items()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="source" let-row>
+              <app-source-link [source]="sourceOf(row)" />
+            </ng-template>
+          </fold-data-table>
+        }
+      </div>
+    </app-paged-section>
+  </div>
+</fold-card>

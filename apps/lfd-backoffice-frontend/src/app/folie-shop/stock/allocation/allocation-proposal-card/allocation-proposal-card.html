@@ -1,0 +1,47 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="De quelles adresses"
+      subtitle="Gardez la proposition, ou changez les quantités."
+    />
+    <fold-data-table
+      caption="Pièces par adresse"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="take" let-row>
+        <fold-number-input
+          integer
+          [ariaLabel]="rowOf(row).sku + ' à prendre à l’adresse ' + rowOf(row).binCode"
+          [min]="0"
+          [max]="rowOf(row).held"
+          [value]="takenAt(rowOf(row))"
+          (valueChange)="take(rowOf(row), $event)"
+        />
+      </ng-template>
+    </fold-data-table>
+    @if (notes().length > 0) {
+      <ul class="notes" aria-label="À vérifier" data-notes>
+        @for (note of notes(); track note) {
+          <li>{{ note }}</li>
+        }
+      </ul>
+    }
+    <button
+      foldButton
+      type="button"
+      size="lg"
+      block
+      [disabled]="!canConfirm()"
+      [loading]="busy()"
+      (click)="confirm()"
+      data-confirm
+    >
+      {{ action() }}
+    </button>
+  </div>
+</fold-card>

@@ -1,0 +1,9 @@
+<fold-view-nav
+  activeStyle="fill"
+  direction="horizontal"
+  [items]="groups()"
+  [appActiveTabInView]="groupIndex()"
+  [activeKey]="groupKey()"
+  (activeKeyChange)="choose($event)"
+/>
+<fold-view-nav direction="horizontal" [items]="views()" [appActiveTabInView]="viewIndex()" />

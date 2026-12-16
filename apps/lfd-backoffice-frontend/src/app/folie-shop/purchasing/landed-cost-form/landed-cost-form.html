@@ -1,0 +1,36 @@
+<form class="form" (submit)="$event.preventDefault(); submit()" data-add-cost>
+  <fold-listbox
+    class="field"
+    label="Nature"
+    [options]="kinds"
+    [value]="kind()"
+    (selectionChange)="kind.set($event)"
+  />
+  <fold-input
+    class="field"
+    label="Montant payé, en euros"
+    placeholder="1250,00"
+    required
+    [errors]="amountErrors()"
+    [(value)]="amount"
+  />
+  <fold-listbox
+    class="field"
+    label="Répartir"
+    [hint]="allocationHint()"
+    [options]="allocations"
+    [value]="allocation()"
+    (selectionChange)="allocation.set($event)"
+  />
+  <fold-input class="field" label="Numéro de la facture" optional [(value)]="invoiceReference" />
+  <button
+    foldButton
+    type="submit"
+    emphasis="outline"
+    icon="plus"
+    [disabled]="!canAdd()"
+    [loading]="busy()"
+  >
+    Ajouter le frais
+  </button>
+</form>

@@ -1,0 +1,140 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les articles"
+      subtitle="L’attendu date de l’ouverture. L’écart, lui, compare avec le stock au moment où la ligne est comptée."
+    >
+      <button
+        titleAction
+        foldButton
+        emphasis="outline"
+        intent="neutral"
+        icon="reload"
+        (click)="desk.refresh()"
+      >
+        Actualiser
+      </button>
+    </fold-element-title>
+    @if (desk.stale()) {
+      <fold-callout variant="alert" announce data-stale>
+        Le serveur ne répond pas : ces chiffres datent d’avant. Vos lectures sont gardées.
+      </fold-callout>
+    }
+    @if (unplaced(); as readings) {
+      <p class="note" data-unplaced>
+        {{ readings }} en attente sur ce poste : l’article se saura à l’envoi.
+      </p>
+    }
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs()"
+      [(activeKey)]="tab"
+    />
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @if (rows().length === 0) {
+        <fold-empty-state
+          title="Aucune ligne ici"
+          [subtitle]="
+            tab() === 'all'
+              ? 'Le stock n’attend rien ici. Ce que vous trouvez se compte quand même.'
+              : 'Les autres onglets montrent le reste.'
+          "
+        />
+      } @else {
+        <fold-data-table
+          caption="Articles à compter, par adresse"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns()"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldCell="counted" let-row>
+            <span class="badges">
+              {{ rowOf(row).counted ?? '—' }}
+              @if (rowOf(row).state === 'recount') {
+                <fold-badge
+                  variant="warning"
+                  [content]="
+                    rowOf(row).readOffline ? 'À recompter : lu sans réseau' : 'À recompter'
+                  "
+                  data-recount-badge
+                />
+              }
+              @if (rowOf(row).waiting > 0) {
+                <fold-badge
+                  variant="info"
+                  [content]="'+ ' + rowOf(row).waiting + ' en attente'"
+                  data-waiting
+                />
+              }
+            </span>
+          </ng-template>
+          <ng-template foldCell="actions" let-row>
+            <div class="actions">
+              <button
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [disabled]="locked()"
+                [attr.aria-label]="
+                  (rowOf(row).counted === null ? 'Compter ' : 'Corriger ') +
+                  rowOf(row).sku +
+                  ' à l’adresse ' +
+                  rowOf(row).binCode
+                "
+                (click)="correct(rowOf(row))"
+                data-correct
+              >
+                {{ rowOf(row).counted === null ? 'Compter' : 'Corriger' }}
+              </button>
+              @if (rowOf(row).counted !== null) {
+                <fold-inline-confirm
+                  message="Le compté de cette ligne s’efface : recomptez-la depuis le début."
+                  (confirmed)="recount(rowOf(row))"
+                >
+                  <button
+                    foldButton
+                    emphasis="outline"
+                    intent="neutral"
+                    [disabled]="locked()"
+                    [attr.aria-label]="
+                      'Remettre à zéro ' + rowOf(row).sku + ' à l’adresse ' + rowOf(row).binCode
+                    "
+                    data-recount
+                  >
+                    Remettre à zéro
+                  </button>
+                </fold-inline-confirm>
+              }
+            </div>
+          </ng-template>
+        </fold-data-table>
+      }
+    </fold-tab-panel>
+    @if (editable()) {
+      @if (desk.holdsBack(); as reason) {
+        <p class="note" data-held>Pour compter à la main : {{ reason }}</p>
+      }
+      <div>
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          intent="neutral"
+          icon="plus"
+          [disabled]="locked()"
+          (click)="correct(null)"
+          data-other
+        >
+          Compter un autre article à la main
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

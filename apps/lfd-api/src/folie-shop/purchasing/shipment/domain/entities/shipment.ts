@@ -207,6 +207,9 @@ export class Shipment {
    * Un article n'a qu'une ligne par conteneur : redit dans la liste, ses
    * pièces s'additionnent, et c'est le total qui doit tenir dans le reste.
    *
+   * Une commande soldée n'envoie plus rien : ses pièces déjà dans le conteneur
+   * s'y confirment ou s'y réduisent, elles n'y montent jamais.
+   *
    * @param replaced les articles de commande de ce fournisseur déjà dans le conteneur.
    */
   loadList(
@@ -220,7 +223,9 @@ export class Shipment {
         throw new InvalidShippedQuantityError(pieces);
       }
       const total = (loaded.get(item.orderItemId)?.pieces ?? 0) + pieces;
-      assertFits(item, total);
+      if (item.orderStatus !== "closed" || total > this.piecesOf(item.orderItemId)) {
+        assertFits(item, total);
+      }
       loaded.set(item.orderItemId, { orderItemId: item.orderItemId, pieces: total });
     }
     this.replaceLines([...this.linesWithout([...replaced, ...loaded.keys()]), ...loaded.values()]);

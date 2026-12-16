@@ -15,6 +15,114 @@
       "information": false
     },
     {
+      "colonne": "folie_shop.stock_cost_variance.actor_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a écrit un écart de coût : un frais d'approche tardif ou une facture fournisseur, leur contre-passation, un retour au fournisseur soldé (`folie_shop.stock_cost_variance`, documentation/folie-shop/plan-stock.md, § 4.5, § 4.7, § 4.8, § 9.3). L'écart ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.order_budget_acceptance.accepted_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff de la direction a accepté qu'une commande fournisseur dépasse le budget d'achat de sa saison (`folie_shop.order_budget_acceptance`, documentation/folie-shop/plan-stock.md, § 10.3 bis). La trace ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_approval_threshold.set_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la direction a réglé le seuil au-dessus duquel un écart de stock attend une autre personne (`folie_shop.stock_approval_threshold`, documentation/folie-shop/plan-stock.md, § 5.8). Seul le dernier réglage est gardé ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_count.approved_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a approuvé un inventaire au-dessus du seuil, et tenir les quatre yeux (`folie_shop.stock_count`, documentation/folie-shop/plan-stock.md, § 5.8). Un inventaire validé ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_count_participant.staff_user_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Savoir qui a ouvert, compté ou terminé un inventaire, pour que personne n'approuve ce à quoi il a touché (`folie_shop.stock_count_participant`, documentation/folie-shop/plan-stock.md, § 5.8). La trace ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_count_entry.entered_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait chaque lecture ou saisie d'un inventaire (`folie_shop.stock_count_entry`, documentation/folie-shop/plan-stock.md, § 5.8). La saisie ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_write_off.declared_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a déclaré une perte, et tenir les quatre yeux (`folie_shop.stock_write_off`, documentation/folie-shop/plan-stock.md, § 5.8). La déclaration ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_write_off.approved_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a approuvé une perte au-dessus du seuil (`folie_shop.stock_write_off`, documentation/folie-shop/plan-stock.md, § 5.8). La décision ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_write_off.rejected_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a refusé une perte (`folie_shop.stock_write_off`, documentation/folie-shop/plan-stock.md, § 5.8). La décision ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_kit_order.performed_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a assemblé ou désassemblé des kits (`folie_shop.stock_kit_order`, documentation/folie-shop/plan-stock.md, § 7.5). Le document ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_customer_return.received_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a contrôlé les pièces d'un retour client (`folie_shop.stock_customer_return`, documentation/folie-shop/plan-stock.md, § 7.3). Le document ne change plus ; aucune durée n'est encore décidée. La ligne de commande n'y est qu'une référence opaque : ni nom ni adresse de client.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_shop.stock_shop_sales.recorded_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a saisi les ventes d'une boutique (`folie_shop.stock_shop_sales`, documentation/folie-shop/plan-stock.md, § 8). Le lot ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.accounting_adjustment.approved_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

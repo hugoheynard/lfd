@@ -5,10 +5,12 @@ import { PurchasingReceiptDesk } from "./purchasing/receiving/application/purcha
 import { PrismaAnnouncedPackagesReader } from "./purchasing/receiving/infrastructure/prisma-announced-packages.reader.js";
 import { PrismaArrivedShipmentsReader } from "./purchasing/receiving/infrastructure/prisma-arrived-shipments.reader.js";
 import { PrismaAttachableItemsReader } from "./purchasing/receiving/infrastructure/prisma-attachable-items.reader.js";
+import { PrismaCostDocumentsReader } from "./purchasing/receiving/infrastructure/prisma-cost-documents.reader.js";
 import {
   AnnouncedPackagesReader,
   ArrivedShipmentsReader,
   AttachableItemsReader,
+  CostDocumentsReader,
   PurchaseReceiptDesk,
 } from "./stock/channels/purchasing/index.js";
 
@@ -17,6 +19,9 @@ import {
  * § 5.6) : le stock DÉCLARE ce qu'il demande aux achats
  * (`stock/channels/purchasing/`), les achats l'implémentent, et seule la
  * racine du bloc connaît les deux.
+ *
+ * Il rend aussi au stock ce que les achats publient (`IncomingSupplyReader`,
+ * § 5.5), en réexportant leur module.
  *
  * `@Global` parce que le consommateur est le stock, que les achats importent
  * déjà : un import en retour ferait un cycle de modules.
@@ -29,12 +34,15 @@ import {
     { provide: ArrivedShipmentsReader, useExisting: PrismaArrivedShipmentsReader },
     { provide: AnnouncedPackagesReader, useExisting: PrismaAnnouncedPackagesReader },
     { provide: AttachableItemsReader, useExisting: PrismaAttachableItemsReader },
+    { provide: CostDocumentsReader, useExisting: PrismaCostDocumentsReader },
   ],
   exports: [
     PurchaseReceiptDesk,
     ArrivedShipmentsReader,
     AnnouncedPackagesReader,
     AttachableItemsReader,
+    CostDocumentsReader,
+    FolieShopPurchasingModule,
   ],
 })
 export class FolieShopPurchaseReceiptFeedModule {}

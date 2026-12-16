@@ -1,0 +1,67 @@
+<fold-page-layout icon="truck" title="Conteneurs" separator>
+  <p description>Ce qui est en route vers un entrepôt. Les retards paraissent en premier.</p>
+
+  @if (canWrite()) {
+    <div pageActions>
+      <button foldButton intent="primary" icon="plus" (click)="plan()" data-new-shipment>
+        Nouveau conteneur
+      </button>
+    </div>
+  }
+
+  <div class="content">
+    <app-purchasing-tabs />
+
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [(activeKey)]="tab"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des conteneurs…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les conteneurs">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (rows().length === 0) {
+            <fold-empty-state [title]="emptyTitle()" [subtitle]="emptySubtitle()">
+              <fold-icon empty-icon name="truck" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Conteneurs"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns()"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event.id)"
+              >
+                <ng-template foldCell="status" let-row>
+                  <span class="status">
+                    {{ statusOf(row) }}
+                    @if (isLate(row)) {
+                      <fold-badge variant="warning" content="En retard" />
+                    }
+                  </span>
+                </ng-template>
+              </fold-data-table>
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

@@ -1,0 +1,35 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Codes non reconnus"
+      subtitle="Ces pièces ne sont pas comptées. Comptez chacune à la main, avec la référence de sa fiche produit, puis écartez sa lecture."
+    />
+    <fold-data-table
+      caption="Lectures mises de côté"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="receipt().setAside"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="actions" let-row>
+        <fold-inline-confirm
+          message="La pièce est comptée à la main, ou il n’y en avait pas."
+          (confirmed)="dismiss(scanOf(row))"
+        >
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gestures.busy()"
+            [attr.aria-label]="'Écarter la lecture ' + scanOf(row).code"
+            data-dismiss
+          >
+            Écarter
+          </button>
+        </fold-inline-confirm>
+      </ng-template>
+    </fold-data-table>
+  </div>
+</fold-card>

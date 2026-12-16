@@ -1,0 +1,84 @@
+<fold-panel-header title="Ouvrir un inventaire" closeLabel="Fermer" />
+<fold-panel-body>
+  <div class="content">
+    <app-count-reminder before="ouvrir" />
+    <app-stock-place-picker
+      label="Où compter"
+      [kinds]="kinds"
+      [locations]="data().locations"
+      [locationId]="locationId()"
+      (locationIdChange)="chooseLocation($event)"
+    />
+    <p class="note">
+      Le stock de la boutique en ligne se compte avec l’entrepôt qui l’héberge, sur les mêmes
+      étagères.
+    </p>
+    <fold-choice-group label="Quoi compter" [value]="kind()" (valueChange)="chooseKind($event)">
+      <fold-choice-card
+        value="all"
+        title="Tout l’emplacement"
+        description="Chaque article, à chaque adresse"
+      />
+      <fold-choice-card
+        value="items"
+        title="Des articles"
+        description="Ceux que vous choisissez, partout où ils sont rangés"
+      />
+      <fold-choice-card
+        value="bins"
+        title="Des adresses"
+        description="Tout ce qui est rangé aux adresses choisies"
+      />
+    </fold-choice-group>
+    @if (kind() !== 'all' && locationId() === null) {
+      <p class="note">Choisissez d’abord où compter.</p>
+    } @else if (kind() === 'items') {
+      @if (skusFailed()) {
+        <fold-callout variant="alert" announce data-skus-error>
+          Les articles de cet emplacement ne se chargent pas. Vous pouvez écrire leur référence.
+        </fold-callout>
+      }
+      <app-pick-list
+        label="Articles à compter"
+        emptyText="Aucun article de ce nom ici : écrivez sa référence"
+        [withReference]="true"
+        [options]="skuOptions()"
+        [(picked)]="skus"
+      />
+    } @else if (kind() === 'bins') {
+      <app-pick-list
+        label="Adresses à compter"
+        emptyText="Aucune adresse de ce nom ici"
+        [options]="binOptions()"
+        [(picked)]="binIds"
+      />
+    }
+    @if (searching()) {
+      <p class="note" data-searching>Un code-barres se cherche encore.</p>
+    }
+    @if (tooMany()) {
+      <fold-callout variant="warning" announce>
+        {{ max }} au plus par inventaire : ouvrez-en plusieurs, ou comptez tout l’emplacement.
+      </fold-callout>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+    data-open
+  >
+    Ouvrir l’inventaire
+  </button>
+</fold-panel-footer>

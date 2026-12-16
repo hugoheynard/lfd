@@ -1,0 +1,57 @@
+<form class="form" (submit)="$event.preventDefault(); submit()">
+  <fold-input label="Nom" placeholder="Atelier Ningbo" required [(value)]="name" />
+  <div class="row">
+    <fold-input
+      class="field"
+      label="Pays"
+      placeholder="CN"
+      required
+      [hint]="countryHint()"
+      [(value)]="country"
+    />
+    <app-currency-field
+      class="field"
+      label="Devise de ses factures"
+      [list]="currencies"
+      [(code)]="currency"
+    />
+  </div>
+  <div class="row">
+    <fold-number-input
+      class="field"
+      label="Délai de fabrication, en jours"
+      required
+      integer
+      spinner="none"
+      [min]="0"
+      [(value)]="manufacturingDays"
+    />
+    <fold-number-input
+      class="field"
+      label="Délai de transport, en jours"
+      required
+      integer
+      spinner="none"
+      hint="Les deux délais donnent la date d’arrivée proposée pour une commande."
+      [min]="0"
+      [(value)]="transitDays"
+    />
+  </div>
+  <fold-textarea
+    label="Contact"
+    optional
+    placeholder="Nom, e-mail, téléphone"
+    [(value)]="contact"
+  />
+  <div>
+    <button
+      foldButton
+      type="submit"
+      [disabled]="!canSubmit()"
+      [loading]="busy()"
+      data-submit-supplier
+    >
+      {{ submitLabel() }}
+    </button>
+  </div>
+</form>

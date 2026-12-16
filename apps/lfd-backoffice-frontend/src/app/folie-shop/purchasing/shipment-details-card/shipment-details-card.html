@@ -1,0 +1,44 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Le conteneur" />
+    @if (!detailsOpen()) {
+      <fold-field-list>
+        <fold-field label="Référence">{{ shipment().reference }}</fold-field>
+        <fold-field label="Transporteur" [empty]="shipment().carrier === null">
+          {{ shipment().carrier }}
+        </fold-field>
+        <fold-field label="Entrepôt de destination">{{ warehouse() }}</fold-field>
+      </fold-field-list>
+    } @else {
+      <form class="content" (submit)="$event.preventDefault(); save()">
+        <div class="row">
+          <fold-input class="field" label="Référence" required [(value)]="reference" />
+          <fold-input class="field" label="Transporteur" optional [(value)]="carrier" />
+        </div>
+        @if (destinationOpen()) {
+          <app-warehouse-field
+            [warehouses]="warehouses()"
+            [(locationId)]="destinationId"
+            (retry)="retryWarehouses.emit()"
+          />
+        } @else {
+          <fold-field-list>
+            <fold-field label="Entrepôt de destination">{{ warehouse() }}</fold-field>
+          </fold-field-list>
+        }
+        <div>
+          <button
+            foldButton
+            type="submit"
+            emphasis="outline"
+            [disabled]="!canSave()"
+            [loading]="gestures.busy()"
+            data-save-details
+          >
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</fold-card>

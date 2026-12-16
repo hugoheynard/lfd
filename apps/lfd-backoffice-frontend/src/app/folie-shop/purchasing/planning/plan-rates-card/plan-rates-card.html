@@ -1,0 +1,59 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Taux de change du budget"
+      subtitle="Le taux prévu pour toute la saison, le même pour toutes ses commandes. Le reçu, lui, compte au taux réel."
+    >
+      @if (editable()) {
+        <button
+          titleAction
+          foldButton
+          size="sm"
+          emphasis="outline"
+          icon="plus"
+          (click)="edit(null)"
+          data-add-rate
+        >
+          Ajouter un taux
+        </button>
+      }
+    </fold-element-title>
+    @for (currency of budget().totals.missingRates; track currency) {
+      <fold-callout variant="warning" data-missing-rate>
+        Il manque le taux de {{ currency }} : les commandes dans cette devise ne comptent pas dans
+        le budget.
+        @if (editable()) {
+          <button actions foldButton size="sm" emphasis="outline" (click)="edit(currency)">
+            Saisir le taux de {{ currency }}
+          </button>
+        }
+      </fold-callout>
+    }
+    @if (budget().rates.length > 0) {
+      <fold-data-table
+        caption="Taux de change du budget"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="budget().rates"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            [attr.aria-label]="'Corriger le taux de ' + rowKey(row)"
+            (click)="edit(rowKey(row))"
+            data-edit-rate
+          >
+            Corriger
+          </button>
+        </ng-template>
+      </fold-data-table>
+    } @else if (budget().totals.missingRates.length === 0) {
+      <p class="note">Aucun taux n’est nécessaire tant qu’on commande en euros.</p>
+    }
+  </div>
+</fold-card>

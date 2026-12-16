@@ -1,6 +1,12 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {
+  articleLabeller,
+  VariantClassificationReader,
+  type Labelled,
+  type Labeller,
+} from "../../../catalogue/channels/index.js";
+import {
   countedLines,
   currenciesOf,
   piecesOf,
@@ -41,8 +47,8 @@ export interface ReceiptValueView {
   }[];
   /** `null` tant que la réception n'est pas validée. */
   readonly entered: {
-    readonly lines: readonly ValuedLineView[];
-    readonly offOrder: readonly OffOrderValue[];
+    readonly lines: readonly Labelled<ValuedLineView>[];
+    readonly offOrder: readonly Labelled<OffOrderValue>[];
     /** Les frais que rien ne pouvait porter. */
     readonly unallocatedMillicents: bigint;
     readonly totalMillicents: bigint;
@@ -61,6 +67,7 @@ export class GetReceiptValueHandler implements IQueryHandler<
   constructor(
     private readonly receipts: ReceiptReader,
     private readonly values: ReceiptValuesReader,
+    private readonly catalogue: VariantClassificationReader,
   ) {}
 
   async execute({ id }: GetReceiptValueQuery): Promise<ReceiptValueView> {
@@ -69,24 +76,32 @@ export class GetReceiptValueHandler implements IQueryHandler<
       throw new ReceiptNotFoundError(id);
     }
     const values = await this.values.valuesOf(id);
+    const label = await articleLabeller(
+      this.catalogue,
+      values === null ? [] : [...countedLines(state), ...values.offOrder],
+    );
     return {
       id,
       shipmentReference: state.shipmentReference,
       status: state.status,
       currencies: currenciesOf(state),
-      entered: values === null ? null : enteredOf(state, values),
+      entered: values === null ? null : enteredOf(state, values, label),
     };
   }
 }
 
-function enteredOf(state: ReceiptSnapshot, values: ReceiptValues): ReceiptValueView["entered"] {
+function enteredOf(
+  state: ReceiptSnapshot,
+  values: ReceiptValues,
+  label: Labeller,
+): ReceiptValueView["entered"] {
   const byLine = new Map(values.lines.map((value) => [value.lineId, value]));
   const lines = countedLines(state).flatMap((line) => {
     const value = byLine.get(line.id);
     const { orderReference, sku, currencyCode } = line;
     return value === undefined
       ? []
-      : [{ ...value, orderReference, sku, currencyCode, pieces: piecesOf(line) }];
+      : [label({ ...value, orderReference, sku, currencyCode, pieces: piecesOf(line) })];
   });
   const onLines = lines.reduce(
     (sum, line) => sum + line.goodsMillicents + line.landedMillicents,
@@ -94,7 +109,7 @@ function enteredOf(state: ReceiptSnapshot, values: ReceiptValues): ReceiptValueV
   );
   return {
     lines,
-    offOrder: values.offOrder,
+    offOrder: values.offOrder.map(label),
     unallocatedMillicents: values.unallocatedMillicents,
     totalMillicents: values.offOrder.reduce((sum, item) => sum + item.valueMillicents, onLines),
   };

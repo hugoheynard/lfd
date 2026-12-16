@@ -1,0 +1,50 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Écarts"
+      [subtitle]="
+        editable()
+          ? 'Corrigez la ligne si elle est mal recopiée. Sinon, acceptez l’écart et dites pourquoi.'
+          : undefined
+      "
+    />
+    <fold-data-table
+      caption="Écarts de la facture"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns()"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="state" let-row>
+        @if (rowOf(row).gap.accepted; as accepted) {
+          Accepté : {{ accepted.reason }}
+        } @else {
+          <fold-badge variant="warning" content="À accepter" />
+        }
+      </ng-template>
+      <ng-template foldCell="actions" let-row>
+        @if (rowOf(row).gap.accepted === null) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            [attr.aria-label]="
+              'Accepter l’écart sur ' +
+              rowOf(row).line.sku +
+              ', commande ' +
+              rowOf(row).line.orderReference
+            "
+            (click)="accept(rowOf(row))"
+            data-accept
+          >
+            Accepter
+          </button>
+        } @else {
+          —
+        }
+      </ng-template>
+    </fold-data-table>
+  </div>
+</fold-card>

@@ -1,0 +1,71 @@
+<fold-page-layout icon="gift" title="Recettes des kits" separator>
+  <p description>
+    Ce que contient chaque kit. Une recette ne se modifie pas : pour changer un contenu, archivez-la
+    et déclarez-en une autre.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @if (canWrite()) {
+      <div>
+        <a
+          foldButton
+          size="lg"
+          icon="plus"
+          routerLink="/folie-shop/stock/kits/nouvelle"
+          data-declare
+          >Déclarer une recette</a
+        >
+      </div>
+    }
+
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [(activeKey)]="tab"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des recettes…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les recettes">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (recipes().length === 0) {
+            <fold-empty-state
+              [title]="tab() === 'active' ? 'Aucune recette en service' : 'Aucune recette archivée'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Déclarez ce que contient un coffret ou un lot pour pouvoir le vendre comme un kit.'
+                  : 'Une recette archivée reste ici : elle sert encore à désassembler ses kits.'
+              "
+            >
+              <fold-icon empty-icon name="gift" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-data-table
+              caption="Recettes des kits"
+              narrowLayout="cards"
+              zebra
+              clickable
+              [columns]="columns"
+              [rows]="recipes()"
+              [rowKey]="rowKey"
+              (rowClick)="open($event.id)"
+            />
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

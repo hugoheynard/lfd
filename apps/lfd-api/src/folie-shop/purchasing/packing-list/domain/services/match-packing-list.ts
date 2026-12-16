@@ -1,5 +1,6 @@
 import type { ShippableItem } from "../../../shipment/domain/ports/shippable-items.js";
 import { UnknownPackingListRowError } from "../errors/packing-list-errors.js";
+import type { PackingListColumns } from "../value-objects/packing-list-layout.js";
 import type { ArticleIndex } from "./article-index.js";
 import type { PackingListRow } from "./read-packing-list.js";
 
@@ -14,7 +15,12 @@ export interface PackingListCorrection {
 
 /** Pourquoi une ligne ne se rattache pas. */
 export type PackingListProblem =
-  "carton_missing" | "pieces_invalid" | "article_unknown" | "article_ambiguous" | "exceeds_order";
+  | "carton_missing"
+  | "pieces_invalid"
+  | "article_unknown"
+  | "article_ambiguous"
+  | "exceeds_order"
+  | "cell_unreadable";
 
 /** Des pièces de la ligne imputées à un article de commande. */
 export interface Allocation {
@@ -34,14 +40,18 @@ export interface MatchedRow {
   readonly allocations: readonly Allocation[];
 }
 
-const PIECES_SHAPE = /^\d{1,7}$/;
+/** Un tableur écrit « 12,0 ». « 12,000 » ne se lit pas : douze ou douze mille. */
+const PIECES_SHAPE = /^(\d{1,7})(?:[.,]0{1,2})?$/;
+const TOTAL_SHAPE = /^(?:grand[ -]|sous[ -]?|sub[ -]?)?total\b/iu;
 const CARTON_MAX_LENGTH = 64;
 
 /**
  * **Rattache chaque ligne de la liste à ce qui reste à expédier**
  * (`plan-stock.md`, § 4.4 bis). Un SKU commandé deux fois s'impute dans
  * l'ordre de passage des commandes, chacune jusqu'à son reste ; une ligne qui
- * dépasse le total restant est un problème entier, et n'en consomme rien.
+ * dépasse le total restant est un problème entier, et n'en consomme rien. Les
+ * pièces d'une commande soldée déjà dans ce conteneur se reconnaissent aussi, à
+ * hauteur de ce qu'il en emporte.
  *
  * Rien ne se devine : une ligne sans problème se rattache à un seul article.
  *
@@ -82,37 +92,106 @@ function matchRow(
     message,
     sku,
   });
+  const unreadable = unreadableCell(row, correction, articles);
+  if (unreadable !== null) {
+    return refused("cell_unreadable", unreadable);
+  }
   if (carton === "" || carton.length > CARTON_MAX_LENGTH) {
-    return refused("carton_missing", "Écrivez le numéro de son carton, en 64 caractères au plus.");
+    return refused("carton_missing", missingCartonMessage(row));
   }
   if (pieces === null || !Number.isInteger(pieces) || pieces < 1) {
     const typed = correction?.pieces ?? row.pieces;
-    return refused("pieces_invalid", `« ${String(typed)} » n'est pas un nombre de pièces.`);
+    return refused(
+      "pieces_invalid",
+      row.faults?.pieces ?? `« ${String(typed)} » n'est pas un nombre de pièces.`,
+    );
   }
   const skus = designatedSkus(row, correction?.sku ?? null, articles);
   const [sku] = skus;
   if (sku === undefined) {
-    return refused(
-      "article_unknown",
-      "Aucun article des commandes en cours de ce fournisseur ne porte ce code.",
-    );
+    return refused("article_unknown", unknownArticleMessage(row));
   }
   if (skus.length > 1) {
     return refused("article_ambiguous", `Plusieurs articles répondent : ${skus.join(", ")}.`);
   }
   const allocations = allocate(sku, pieces, articles, taken);
   if (typeof allocations === "number") {
-    return refused(
-      "exceeds_order",
-      `${pieces} pièces annoncées, ${allocations} restent à expédier dans les commandes en cours.`,
-      sku,
-    );
+    return refused("exceeds_order", exceedMessage(pieces, allocations, articles.itemsOf(sku)), sku);
   }
   return { ...base, outcome: "matched", sku, allocations };
 }
 
+/**
+ * Ce qui, dans les cellules dont la ligne dépend, porte une valeur à ne pas
+ * croire (une erreur de formule, une date écrite par Excel). Une correction la
+ * lève ; un code qui suffit rend les autres indifférentes. Une cellule vide n'y
+ * est pas : son absence se dit plus bas, si elle manque vraiment.
+ */
+function unreadableCell(
+  row: PackingListRow,
+  correction: PackingListCorrection | null,
+  articles: ArticleIndex,
+): string | null {
+  const fault = (field: keyof PackingListColumns) =>
+    row[field] === "" ? null : (row.faults?.[field] ?? null);
+  const article = () =>
+    fault("code") ??
+    (articles.skusOfCode(row.code).length > 0
+      ? null
+      : (fault("supplierReference") ?? fault("size") ?? fault("colour")));
+  return (
+    ((correction?.carton ?? null) === null ? fault("carton") : null) ??
+    ((correction?.pieces ?? null) === null ? fault("pieces") : null) ??
+    ((correction?.sku ?? null) === null ? article() : null)
+  );
+}
+
+/** Une ligne de total se reconnaît, mais ne s'écarte pas seule : la personne la voit et décide. */
+function looksLikeTotal({
+  carton,
+  code,
+  supplierReference,
+  size,
+  colour,
+}: PackingListRow): boolean {
+  const texts = [carton, code, supplierReference, size, colour].filter((cell) => cell !== "");
+  return texts.length === 0 || texts.some((cell) => TOTAL_SHAPE.test(cell));
+}
+
+const TOTAL_MESSAGE = "On dirait une ligne de total : si c'en est une, écartez-la.";
+
+function missingCartonMessage(row: PackingListRow): string {
+  return (
+    row.faults?.carton ??
+    (looksLikeTotal(row)
+      ? TOTAL_MESSAGE
+      : "Écrivez le numéro de son carton, en 64 caractères au plus.")
+  );
+}
+
+function unknownArticleMessage(row: PackingListRow): string {
+  return (
+    row.faults?.code ??
+    (looksLikeTotal(row)
+      ? TOTAL_MESSAGE
+      : "Aucun article des commandes en cours de ce fournisseur ne porte ce code.")
+  );
+}
+
+/** Une commande soldée n'a plus de reste : le refus dit ce qui peut encore se charger d'elle. */
+function exceedMessage(
+  announced: number,
+  available: number,
+  open: readonly { readonly item: ShippableItem }[],
+): string {
+  return open.some(({ item }) => item.orderStatus !== "placed")
+    ? `${announced} pièces annoncées, ${available} peuvent se charger : d'une commande soldée, seules les pièces déjà dans ce conteneur y restent.`
+    : `${announced} pièces annoncées, ${available} restent à expédier dans les commandes en cours.`;
+}
+
 function readPieces(value: string): number | null {
-  return PIECES_SHAPE.test(value) ? Number(value) : null;
+  const whole = PIECES_SHAPE.exec(value)?.[1];
+  return whole === undefined ? null : Number(whole);
 }
 
 function designatedSkus(

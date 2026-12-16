@@ -5,13 +5,13 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { Journal } from "../../../../platform/journal/journal.js";
-import { SellableVariantsReader } from "../../../catalogue/channels/index.js";
 import { SupplierPackNotFoundError } from "../../supplier-pack/domain/errors/supplier-pack-errors.js";
 import { SupplierPackRepository } from "../../supplier-pack/domain/ports/supplier-pack.repository.js";
 import { PurchaseOrderRepository } from "../domain/ports/purchase-order.repository.js";
 import { PURCHASE_ORDER_FACTS } from "../domain/purchase-order-facts.js";
 import { lineAddedDetail } from "./line-added-detail.js";
 import { requireOrder, saveOrder } from "./purchase-order-support.js";
+import { SkuStandingsReader } from "../../shared/domain/ports/sku-standings.reader.js";
 
 export class AddPackLineCommand {
   constructor(
@@ -34,7 +34,7 @@ export class AddPackLineHandler implements ICommandHandler<AddPackLineCommand, s
   constructor(
     private readonly orders: PurchaseOrderRepository,
     private readonly packs: SupplierPackRepository,
-    private readonly catalogue: SellableVariantsReader,
+    private readonly catalogue: SkuStandingsReader,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,

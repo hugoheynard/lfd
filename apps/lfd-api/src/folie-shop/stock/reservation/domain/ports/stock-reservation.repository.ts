@@ -21,7 +21,7 @@ export interface AllocationKey {
  * d'une écriture :
  *
  * - `place` augmente le réservé de l'emplacement par un `UPDATE`
- *   conditionnel (`on_hand − reserved [− web_safety] >= quantité`) et, s'il
+ *   conditionnel (`on_hand − reserved [− sécurité web] >= quantité`) et, s'il
  *   passe, inscrit la réservation. Deux paniers sur la dernière pièce : un
  *   seul passe.
  * - `settle` écrit la transition de l'agrégat **à condition** que la ligne

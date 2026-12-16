@@ -1,0 +1,78 @@
+@switch (locationsState()) {
+  @case ('loading') {
+    <fold-loading message="Lecture des emplacements…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de charger les emplacements">
+      <button foldButton type="button" (click)="loadLocations()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    <form class="content" (submit)="$event.preventDefault(); submit()" data-return-line>
+      <app-stock-place-picker
+        label="Où sont les pièces"
+        [withBin]="true"
+        [kinds]="kinds"
+        [locations]="locations()"
+        [(locationId)]="locationId"
+        [(binId)]="binId"
+      />
+      @if (binId() !== null) {
+        @switch (stockState()) {
+          @case ('loading') {
+            <fold-loading message="Chargement du stock…" />
+          }
+          @case ('error') {
+            <fold-empty-state tone="alert" title="Impossible de charger le stock">
+              <button foldButton type="button" (click)="loadStock(locationId() ?? '')">
+                Réessayer
+              </button>
+            </fold-empty-state>
+          }
+          @default {
+            <div class="row">
+              <fold-combobox
+                class="field"
+                label="Article"
+                placeholder="Chercher une référence ou un nom"
+                emptyText="Aucune pièce de cet article à cette adresse"
+                required
+                [options]="skuOptions()"
+                [(value)]="sku"
+              />
+              <fold-number-input
+                class="field"
+                label="Pièces à renvoyer"
+                required
+                integer
+                spinner="none"
+                [min]="1"
+                [(value)]="pieces"
+              />
+              <fold-listbox
+                class="field"
+                label="Motif"
+                placeholder="Choisir un motif"
+                required
+                [options]="reasonOptions"
+                [(value)]="reason"
+              />
+            </div>
+            <div>
+              <button
+                foldButton
+                type="submit"
+                emphasis="outline"
+                icon="plus"
+                [disabled]="!canSubmit()"
+                [loading]="gestures.busy()"
+              >
+                Ajouter au retour
+              </button>
+            </div>
+          }
+        }
+      }
+    </form>
+  }
+}

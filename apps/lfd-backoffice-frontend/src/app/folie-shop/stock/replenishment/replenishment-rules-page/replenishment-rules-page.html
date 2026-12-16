@@ -1,0 +1,126 @@
+<fold-page-layout icon="sliders" title="Seuils de réassort" separator>
+  <p description>
+    Sous le minimum, on propose d’envoyer des pièces jusqu’à la cible. Un seuil par article et par
+    point de vente.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @switch (locationsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des points de vente…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les points de vente">
+          <button foldButton (click)="loadLocations()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (location(); as current) {
+          <app-stock-place-picker
+            label="Point de vente"
+            [kinds]="sellingKinds"
+            [locations]="locations()"
+            [locationId]="current.id"
+            (locationIdChange)="choose($event)"
+          />
+          <div class="actions">
+            @if (canWrite()) {
+              <button foldButton size="lg" icon="plus" (click)="edit(null)" data-add>
+                Poser un seuil
+              </button>
+            }
+            <a
+              foldButton
+              size="lg"
+              emphasis="outline"
+              intent="neutral"
+              routerLink="/folie-shop/stock/reassort"
+            >
+              Voir ce qu’il faut envoyer
+            </a>
+          </div>
+
+          @switch (rulesState()) {
+            @case ('loading') {
+              <fold-loading message="Chargement des seuils…" />
+            }
+            @case ('error') {
+              <fold-empty-state tone="alert" title="Impossible de charger les seuils">
+                <button foldButton (click)="reload()">Réessayer</button>
+              </fold-empty-state>
+            }
+            @default {
+              @if (rules().length === 0) {
+                <fold-empty-state
+                  title="Aucun seuil ici"
+                  subtitle="Sans seuil, aucun article ne se propose au réassort de ce point de vente."
+                >
+                  <fold-icon empty-icon name="sliders" [size]="28" />
+                </fold-empty-state>
+              } @else {
+                <fold-card>
+                  <div class="content">
+                    <fold-element-title variant="title" [title]="current.name" />
+                    <fold-data-table
+                      caption="Seuils de réassort"
+                      narrowLayout="cards"
+                      zebra
+                      [selectable]="canWrite()"
+                      [selectionLabel]="selectionLabel"
+                      [columns]="columns()"
+                      [rows]="rules()"
+                      [rowKey]="rowKey"
+                      [(selected)]="picked"
+                    >
+                      <ng-template foldCell="actions" let-row>
+                        <button
+                          foldButton
+                          size="sm"
+                          emphasis="outline"
+                          [attr.aria-label]="'Corriger le seuil de ' + ruleOf(row).sku"
+                          (click)="edit(ruleOf(row))"
+                          data-edit
+                        >
+                          Corriger
+                        </button>
+                      </ng-template>
+                    </fold-data-table>
+                    @if (canWrite()) {
+                      @if (picked().size > withdrawMax) {
+                        <p class="note">{{ withdrawMax }} seuils au plus se retirent à la fois.</p>
+                      }
+                      <fold-inline-confirm
+                        message="Ces articles ne se proposeront plus au réassort ici. Aucune pièce ne bouge."
+                        (confirmed)="withdraw()"
+                      >
+                        <button
+                          foldButton
+                          emphasis="outline"
+                          [disabled]="picked().size === 0 || picked().size > withdrawMax"
+                          [loading]="gestures.busy()"
+                          data-withdraw
+                        >
+                          Retirer les seuils cochés
+                        </button>
+                      </fold-inline-confirm>
+                    }
+                  </div>
+                </fold-card>
+              }
+            }
+          }
+        } @else {
+          <fold-empty-state
+            title="Aucun point de vente en service"
+            subtitle="Un seuil se pose là où l’on vend : ouvrez une boutique, ou la boutique en ligne."
+          >
+            <fold-icon empty-icon name="store" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+          </fold-empty-state>
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

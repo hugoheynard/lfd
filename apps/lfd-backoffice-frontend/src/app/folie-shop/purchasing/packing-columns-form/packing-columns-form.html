@@ -1,0 +1,43 @@
+<form class="content" (submit)="$event.preventDefault(); submit()">
+  <div class="row">
+    @for (field of fields; track field.key) {
+      @if (options(); as choices) {
+        <fold-listbox
+          class="field"
+          placeholder="Aucune"
+          clearLabel="Aucune"
+          [label]="field.label"
+          [required]="field.required"
+          [hint]="field.hint"
+          [allowClear]="!field.required"
+          [options]="choices"
+          [value]="draft()[field.key]"
+          (valueChange)="choose(field.key, $event)"
+        />
+      } @else {
+        <fold-input
+          class="field"
+          [label]="field.label"
+          [required]="field.required"
+          [hint]="field.hint"
+          [value]="draft()[field.key] ?? ''"
+          (valueChange)="choose(field.key, $event)"
+        />
+      }
+    }
+  </div>
+  @if (problem(); as reason) {
+    <fold-callout variant="info" data-columns-problem>{{ reason }}</fold-callout>
+  }
+  <div>
+    <button
+      foldButton
+      type="submit"
+      [disabled]="problem() !== null || busy()"
+      [loading]="busy()"
+      data-submit-columns
+    >
+      Lire le fichier avec ces colonnes
+    </button>
+  </div>
+</form>

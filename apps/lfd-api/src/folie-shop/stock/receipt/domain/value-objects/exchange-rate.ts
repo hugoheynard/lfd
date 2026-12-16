@@ -1,6 +1,7 @@
 import { addDays } from "@lfd/contracts";
 
 import {
+  ExchangeRateMissingError,
   InvalidExchangeRateError,
   InvalidRateDayError,
   InvalidRateSourceError,
@@ -79,6 +80,25 @@ export class ExchangeRate {
   }
 }
 
+/**
+ * Le taux figé d'une devise parmi ceux d'une réception ; l'euro vaut un.
+ *
+ * @throws {ExchangeRateMissingError} la devise n'a pas de taux.
+ */
+export function perEuroMicrosOf(
+  currencyCode: string,
+  rates: readonly Pick<ExchangeRateSnapshot, "currencyCode" | "perEuroMicros">[],
+): bigint {
+  if (currencyCode === EURO) {
+    return RATE_SCALE;
+  }
+  const rate = rates.find((candidate) => candidate.currencyCode === currencyCode);
+  if (rate === undefined) {
+    throw new ExchangeRateMissingError([currencyCode]);
+  }
+  return rate.perEuroMicros;
+}
+
 /** Le taux en décimal, tel qu'on l'a saisi, sans les zéros de fin. */
 export function rateText(perEuroMicros: bigint): string {
   const decimals = String(perEuroMicros % RATE_SCALE)
@@ -88,7 +108,12 @@ export function rateText(perEuroMicros: bigint): string {
   return decimals === "" ? whole : `${whole}.${decimals}`;
 }
 
-function microsOf(value: string): bigint {
+/**
+ * Un taux écrit comme la banque l'affiche, en millionièmes.
+ *
+ * @throws {InvalidExchangeRateError}
+ */
+export function microsOf(value: string): bigint {
   const text = value.trim();
   if (!RATE_SHAPE.test(text)) {
     throw new InvalidExchangeRateError(value);

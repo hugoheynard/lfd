@@ -1,0 +1,68 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Articles expédiés" [subtitle]="subtitle()">
+      <button
+        titleAction
+        foldButton
+        emphasis="outline"
+        intent="neutral"
+        icon="reload"
+        (click)="desk.refresh()"
+      >
+        Actualiser
+      </button>
+    </fold-element-title>
+    @if (desk.stale()) {
+      <fold-callout variant="alert" announce data-stale>
+        Le serveur ne répond pas : ces chiffres datent d’avant. Vos lectures sont gardées.
+      </fold-callout>
+    }
+    @if (unplaced(); as readings) {
+      <p class="note" data-unplaced>
+        {{ readings }} en attente sur ce poste : l’article se saura à l’envoi.
+      </p>
+    }
+    <fold-data-table
+      caption="Articles expédiés, et ce qui est arrivé"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns()"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="done" let-row>
+        <span class="count">
+          {{ rowOf(row).done }}
+          @if (rowOf(row).waiting > 0) {
+            <fold-badge
+              variant="info"
+              [content]="'+ ' + rowOf(row).waiting + ' en attente'"
+              data-waiting
+            />
+          }
+        </span>
+      </ng-template>
+      <ng-template foldCell="gap" let-row>
+        <fold-badge [variant]="toneOf(rowOf(row))" [content]="gapOf(rowOf(row))" />
+      </ng-template>
+      <ng-template foldCell="actions" let-row>
+        <button
+          foldButton
+          emphasis="outline"
+          intent="neutral"
+          [disabled]="desk.holdsBack() !== null"
+          [attr.aria-label]="'Compter à la main ' + rowOf(row).sku"
+          (click)="correct(rowOf(row))"
+          data-correct
+        >
+          Compter à la main
+        </button>
+      </ng-template>
+    </fold-data-table>
+    @if (editable()) {
+      @if (desk.holdsBack(); as reason) {
+        <p class="note" data-correct-held>Pour compter à la main : {{ reason }}</p>
+      }
+    }
+  </div>
+</fold-card>

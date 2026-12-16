@@ -35,6 +35,32 @@ export class PrismaStockLocationRepository extends StockLocationRepository {
     return row === null ? null : toDomain(row);
   }
 
+  /** `NO KEY` : le geste n'attend pas les écritures qui ne font que citer l'emplacement. */
+  async hold(id: string): Promise<StockLocation | null> {
+    await this.prisma.$queryRaw`
+      SELECT "id" FROM "folie_shop"."stock_location" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+    return this.load(id);
+  }
+
+  /** `FOR SHARE` s'exclut avec le `NO KEY UPDATE` de {@link hold}, et pas avec lui-même. */
+  async keep(ids: readonly string[]): Promise<ReadonlyMap<string, StockLocation>> {
+    const asked = [...ids];
+    // L'hôte d'un emplacement ne change jamais : il se lit avant tout verrou.
+    const hosts = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT "host"."id" FROM "folie_shop"."stock_location" AS "host"
+      WHERE "host"."id" IN (
+        SELECT "hosted_in_id" FROM "folie_shop"."stock_location" WHERE "id" = ANY(${asked}))
+      ORDER BY "host"."id" FOR SHARE OF "host"`;
+    await this.prisma.$queryRaw`
+      SELECT "id" FROM "folie_shop"."stock_location"
+      WHERE "id" = ANY(${asked}) ORDER BY "id" FOR SHARE`;
+    const rows = await this.prisma.folieShopStockLocation.findMany({
+      where: { id: { in: [...asked, ...hosts.map(({ id }) => id)] } },
+      include: { bins: true },
+    });
+    return new Map(rows.map((row) => [row.id, toDomain(row)]));
+  }
+
   async save(location: StockLocation): Promise<void> {
     try {
       await this.write(location);

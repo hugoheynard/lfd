@@ -1,0 +1,75 @@
+<fold-panel-header
+  title="Nouvelle commande"
+  subtitle="Elle commence en brouillon : vous ajoutez les articles ensuite."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Lecture des fournisseurs…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les fournisseurs">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (suppliers().length === 0) {
+          <fold-callout variant="warning" data-no-supplier>
+            Aucun fournisseur n’est en service : créez-en un dans l’onglet « Fournisseurs ».
+          </fold-callout>
+        } @else {
+          <fold-listbox
+            label="Fournisseur"
+            placeholder="Choisir un fournisseur"
+            required
+            [hint]="currencyHint()"
+            [options]="supplierOptions()"
+            [(value)]="supplierId"
+          />
+          <app-warehouse-field
+            [warehouses]="warehouses()"
+            [(locationId)]="destinationId"
+            (retry)="loadWarehouses()"
+          />
+          <fold-date
+            label="Arrivée estimée"
+            optional
+            [hint]="arrivalHint()"
+            [(value)]="estimatedArrivalOn"
+          />
+          <fold-input
+            label="Référence chez le fournisseur"
+            optional
+            [(value)]="supplierReference"
+          />
+          <app-season-field
+            optional
+            placeholder="Aucune saison"
+            hint="Si elle sert une saison, elle compte dans son budget."
+            [list]="seasons"
+            [(seasonId)]="seasonId"
+          />
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    Commencer la commande
+  </button>
+</fold-panel-footer>

@@ -1,0 +1,66 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Pas annoncé par le conteneur"
+      [subtitle]="
+        editable()
+          ? 'Rattachez chaque article à une commande passée, ou déclarez-le hors commande.'
+          : undefined
+      "
+    />
+    <fold-data-table
+      caption="Articles non annoncés"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns()"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="fate" let-row>
+        <fold-badge
+          [variant]="rowOf(row).decided ? 'success' : 'warning'"
+          [content]="rowOf(row).fate"
+        />
+      </ng-template>
+      <ng-template foldCell="actions" let-row>
+        <span class="actions">
+          <button
+            foldButton
+            emphasis="outline"
+            [disabled]="gestures.busy()"
+            [attr.aria-label]="'Rattacher ' + rowOf(row).sku + ' à une commande'"
+            (click)="attach(rowOf(row))"
+            data-attach
+          >
+            Rattacher
+          </button>
+          @if (!rowOf(row).offOrder) {
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              [disabled]="gestures.busy()"
+              [attr.aria-label]="'Déclarer ' + rowOf(row).sku + ' hors commande'"
+              (click)="declareOffOrder(rowOf(row))"
+              data-off-order
+            >
+              Hors commande
+            </button>
+          }
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="desk.holdsBack() !== null"
+            [attr.aria-label]="'Corriger le compté de ' + rowOf(row).sku"
+            (click)="correct(rowOf(row))"
+            data-correct
+          >
+            Corriger
+          </button>
+        </span>
+      </ng-template>
+    </fold-data-table>
+  </div>
+</fold-card>

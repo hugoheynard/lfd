@@ -10,9 +10,11 @@ import {
   StockValueShortageError,
   UnknownStockItemError,
 } from "../../domain/errors/ledger-errors.js";
+import { VirtualKitNotStockedError } from "../../../kit/domain/errors/kit-errors.js";
 import type { StockPostingLine, ValuedEntryLine } from "../../domain/stock-posting-line.js";
 import { PostStockMovementsCommand, PostStockMovementsHandler } from "../post-stock-movements.js";
 import { ledgerWorld } from "./ledger-doubles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 type World = ReturnType<typeof ledgerWorld>;
 
@@ -20,15 +22,17 @@ const SOURCE = { type: "test", id: "t1" };
 const W_GEN = { locationId: "w", binId: "w-gen" };
 const O_GEN = { locationId: "o", binId: "w-gen" };
 
-function handler(world: World): PostStockMovementsHandler {
+function handler(world: World, kits = new InMemoryVirtualKits()): PostStockMovementsHandler {
   return new PostStockMovementsHandler(
     world.locations,
     world.items,
     world.values,
     world.ledger,
+    world.variances,
     world.uow,
     world.ids,
     world.clock,
+    kits,
   );
 }
 
@@ -62,6 +66,36 @@ describe("PostStockMovementsHandler", () => {
     ]);
     expect(world.items.rows.get("SKU-A")).toMatchObject({ unit: "piece" });
     expect(world.values.rows.get("SKU-A")).toMatchObject({ quantity: 2, valueMillicents: 300n });
+  });
+
+  it("un kit virtuel n'entre ni ne sort, et le refus se lit sous le verrou de la valeur", async () => {
+    const world = ledgerWorld();
+    const kits = new InMemoryVirtualKits().declare("BOX", { SKU: 1 });
+    const among = kits.among.bind(kits);
+    kits.among = (skus) => {
+      world.log.calls.push("kits.among");
+      return among(skus);
+    };
+    const command = new PostStockMovementsCommand(SOURCE, [receipt("BOX", 1, 1n)]);
+    await expect(handler(world, kits).execute(command)).rejects.toThrow(VirtualKitNotStockedError);
+    expect(world.log.calls).toEqual(["values.lockMany", "kits.among"]);
+    expect(world.ledger.movements).toEqual([]);
+  });
+
+  it("un coût tardif sur un article devenu kit virtuel va en écart, sans refus", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("BOX", 1, 1n));
+    await post(world, { kind: "exit", reason: "sale", itemRef: "BOX", quantity: 1, place: W_GEN });
+    const kits = new InMemoryVirtualKits().declare("BOX", { SKU: 1 });
+    await handler(world, kits).execute(
+      new PostStockMovementsCommand(SOURCE, [
+        {
+          ...{ kind: "revaluation", reason: "revaluation", itemRef: "BOX", quantity: 1 },
+          ...{ place: W_GEN, amountMillicents: 50n },
+        },
+      ]),
+    );
+    expect(world.variances.rows).toMatchObject([{ itemRef: "BOX", amountMillicents: 50n }]);
   });
 
   it("le registre et la valeur disent la même somme, déplacement compris", async () => {
@@ -99,6 +133,25 @@ describe("PostStockMovementsHandler", () => {
       post(world, { kind: "exit", reason: "write_off", itemRef: "SKU", quantity: 1, place: W_GEN }),
     ).rejects.toThrow(/Il ne reste que 0 « SKU » de libre à « Entrepôt de Lyon »/u);
     expect(world.values.rows.get("SKU")).toMatchObject({ quantity: 1, valueMillicents: 500n });
+  });
+
+  it("range une pièce réservée : le solde de l'emplacement ne bouge pas, et l'adresse trop courte se nomme", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("SKU", 2, 500n));
+    world.ledger.reserved.set("w|SKU", 2);
+    const move = (quantity: number) =>
+      post(world, {
+        kind: "move",
+        reason: "bin_move",
+        itemRef: "SKU",
+        quantity,
+        from: W_GEN,
+        to: { locationId: "w", binId: "w-a1" },
+      });
+    await move(1);
+    expect(world.ledger.onHand.get("w|SKU")).toBe(2);
+    expect(world.ledger.levels.get("w|w-a1|SKU")).toBe(1);
+    await expect(move(2)).rejects.toThrow(/adresse « GENERAL »/u);
   });
 
   it("refuse une adresse qui n'est pas celle de l'emplacement, avant tout verrou", async () => {

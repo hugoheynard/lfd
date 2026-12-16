@@ -1,0 +1,31 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Valider"
+      subtitle="Les pièces entrent au stock. C’est définitif."
+    />
+    @if (blockers().length > 0) {
+      <div class="content">
+        <p class="lead" id="validation-blockers">Avant de valider :</p>
+        <ul class="blockers" aria-labelledby="validation-blockers" data-blockers>
+          @for (blocker of blockers(); track blocker) {
+            <li>{{ blocker }}</li>
+          }
+        </ul>
+      </div>
+    }
+    <button
+      foldButton
+      size="lg"
+      block
+      icon="package-check"
+      [disabled]="blockers().length > 0"
+      [loading]="checking()"
+      (click)="validate()"
+      data-validate
+    >
+      Relire les écarts et valider
+    </button>
+  </div>
+</fold-card>

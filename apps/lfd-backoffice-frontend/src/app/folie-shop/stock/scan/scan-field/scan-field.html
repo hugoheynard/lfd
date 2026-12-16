@@ -1,0 +1,20 @@
+<form class="field" (submit)="$event.preventDefault(); submit()">
+  <fold-input
+    class="code"
+    size="lg"
+    autocomplete="off"
+    leadingIcon="barcode"
+    [label]="label()"
+    [hint]="hint()"
+    [(value)]="code"
+  />
+  <button foldButton type="submit" size="lg" [disabled]="code().trim() === ''">
+    {{ action() }}
+  </button>
+</form>
+@if (verdict(); as answer) {
+  <fold-callout [variant]="answer.tone === 'accepted' ? 'success' : 'alert'" data-verdict>
+    {{ answer.message }}
+  </fold-callout>
+}
+<app-scan-camera (scanned)="scanned.emit($event)" />

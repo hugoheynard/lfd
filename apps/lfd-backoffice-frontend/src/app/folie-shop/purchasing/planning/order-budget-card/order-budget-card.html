@@ -1,0 +1,71 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      [title]="'Budget de la saison ' + (order().seasonCode ?? '')"
+      subtitle="Ce que cette commande prend sur le budget, catégorie par catégorie."
+    />
+    <app-reading-section
+      loadingMessage="Comparaison au budget…"
+      failedTitle="Impossible de comparer la commande au budget"
+      [reading]="reading"
+    >
+      @if (budget(); as current) {
+        @if (current.unpricedLines > 0) {
+          <fold-callout variant="info" data-unpriced>
+            {{ current.unpricedLines }}
+            {{ current.unpricedLines > 1 ? 'lignes n’ont' : 'ligne n’a' }} pas encore de prix :
+            elles ne sont pas comptées ici.
+          </fold-callout>
+        }
+        @if (current.categories.length > 0) {
+          <fold-data-table
+            caption="Effet de la commande sur le budget, en euros"
+            narrowLayout="cards"
+            [columns]="columns()"
+            [rows]="current.categories"
+            [rowKey]="rowKey"
+            [rowTone]="rowTone"
+          />
+        } @else {
+          <p class="note">Rien à comparer tant qu’aucune ligne n’a de prix.</p>
+        }
+        @if (acceptanceNote(); as note) {
+          <p class="note" data-acceptance>{{ note }}</p>
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>
+            {{ message }}
+            @if (current.acceptanceNeeded) {
+              Le dépassement ci-dessus vient d’être relu : vérifiez-le avant d’accepter.
+            }
+          </fold-callout>
+        }
+        @if (current.acceptanceNeeded) {
+          @if (canAccept()) {
+            <div data-accept>
+              <fold-inline-confirm
+                message="La commande pourra être passée malgré le budget. L’accord vaut pour les montants ci-dessus : s’ils augmentent, il faudra le redonner."
+                (confirmed)="accept()"
+              >
+                <button foldButton intent="warning" [loading]="gesture.busy()">
+                  Accepter ce dépassement
+                </button>
+              </fold-inline-confirm>
+            </div>
+          } @else {
+            <fold-callout variant="warning" data-ask>
+              Pour passer cette commande, il faut l’accord d’une personne qui a le droit « Folie
+              Shop — Valeur du stock » en modification.
+            </fold-callout>
+          }
+        }
+        <p class="note">
+          <a routerLink="/folie-shop/achats/budget" [queryParams]="{ saison: current.season?.id }"
+            >Voir le budget de la saison</a
+          >
+        </p>
+      }
+    </app-reading-section>
+  </div>
+</fold-card>

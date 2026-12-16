@@ -1,0 +1,75 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Transferts"
+    routerLink="/folie-shop/stock/transferts"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du transfert…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de charger le transfert"
+        subtitle="Les lectures déjà faites sur ce poste sont gardées."
+      >
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (desk.transfer(); as transfer) {
+        <div class="sections">
+          @if (queues().length > 0) {
+            <div class="queues">
+              @for (queue of queues(); track queue.phase) {
+                @if (queue.heading; as heading) {
+                  <p class="heading">{{ heading }} :</p>
+                }
+                <app-scan-queue-banner [session]="queue.session" />
+              }
+            </div>
+          }
+          <app-transfer-summary-card [transfer]="transfer" [editable]="canWrite()" />
+          @if (desk.phase(); as phase) {
+            @if (canWrite()) {
+              <app-transfer-scan-card [phase]="phase" [bins]="originBins()" />
+              @if (hasExceptions()) {
+                <app-transfer-exceptions-card [transfer]="transfer" [phase]="phase" />
+              }
+            }
+          }
+          @switch (transfer.status) {
+            @case ('prepared') {
+              @if (desk.pickingList(); as list) {
+                <app-transfer-picking-card
+                  [transfer]="transfer"
+                  [list]="list"
+                  [bins]="originBins()"
+                  [editable]="canWrite()"
+                />
+              }
+            }
+            @case ('shipped') {
+              <app-transfer-arrival-card [transfer]="transfer" [editable]="canWrite()" />
+            }
+            @case ('received') {
+              <app-transfer-outcome-card [transfer]="transfer" />
+            }
+            @default {
+              <app-transfer-lines-card
+                [transfer]="transfer"
+                [editable]="canWrite() && transfer.status === 'draft'"
+              />
+            }
+          }
+          @if (canWrite() && running()) {
+            <app-transfer-steps-card [transfer]="transfer" [destinationBins]="destinationBins()" />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

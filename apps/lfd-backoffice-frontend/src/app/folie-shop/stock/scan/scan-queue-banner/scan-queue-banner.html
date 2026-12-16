@@ -1,0 +1,90 @@
+<fold-callout [variant]="variant()" [announce]="variant() === 'alert'" data-queue>
+  <div class="body">
+    <p class="line">
+      <strong>{{ network() }}</strong
+      >, {{ count() }}.
+    </p>
+    @if (detail(); as text) {
+      <p class="line" data-queue-detail>{{ text }}</p>
+    }
+    @if (!session().durable) {
+      <p class="line" data-not-durable>
+        Ce navigateur ne garde pas les lectures (navigation privée ?). Elles partent une à une :
+        fermer ou recharger cette page perdrait celles qui attendent.
+      </p>
+    }
+    @if (canRetry()) {
+      <div>
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          icon="reload"
+          [loading]="busy()"
+          (click)="retry()"
+          data-retry
+        >
+          Réessayer maintenant
+        </button>
+      </div>
+    }
+    @if (refused()) {
+      <p class="line">
+        Ces lectures restent sur ce poste. Si le serveur les refuse encore, retirez celles qui ne
+        vont pas.
+      </p>
+      <ul class="readings">
+        @for (reading of waiting(); track reading.scanId) {
+          <li class="reading">
+            <span
+              ><strong>{{ reading.code }}</strong
+              >, lu à {{ reading.readAt | date: 'HH:mm:ss' }} par {{ reading.userName }}</span
+            >
+            <fold-inline-confirm
+              message="Cette lecture ne sera jamais comptée."
+              (confirmed)="discard([reading])"
+            >
+              <button
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [attr.aria-label]="'Retirer la lecture ' + reading.code"
+                data-discard
+              >
+                Retirer
+              </button>
+            </fold-inline-confirm>
+          </li>
+        }
+      </ul>
+      @if (waiting().length > 1) {
+        <div>
+          <fold-inline-confirm [message]="discardAllMessage()" (confirmed)="discard(waiting())">
+            <button foldButton emphasis="outline" intent="danger" data-discard-all>
+              Retirer toutes ces lectures
+            </button>
+          </fold-inline-confirm>
+        </div>
+      }
+    }
+    @for (person of left(); track person.userId) {
+      <div class="reading" data-left>
+        <span>{{ leftLabel(person) }}</span>
+        <fold-inline-confirm
+          [message]="removeLeftMessage(person)"
+          (confirmed)="discard(person.readings)"
+        >
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [attr.aria-label]="'Retirer les lectures laissées par ' + person.userName"
+            data-discard-left
+          >
+            Retirer
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+  </div>
+</fold-callout>

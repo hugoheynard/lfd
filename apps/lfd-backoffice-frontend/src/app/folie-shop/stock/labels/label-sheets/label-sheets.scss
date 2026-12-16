@@ -1,0 +1,158 @@
+/* Tout est en millimètres : ces règles décrivent du papier, pas un écran. Noir
+   sur blanc quel que soit le thème, pour la même raison. */
+:host {
+  display: block;
+}
+
+.sheet {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  width: 210mm;
+  height: 297mm;
+  background: white;
+  color: black;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+  overflow: hidden;
+  padding: 4mm 2mm 3mm;
+  font-size: 3.2mm;
+  line-height: 1.15;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  gap: 1mm;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.8mm;
+  min-width: 0;
+  padding-inline: 3mm;
+}
+
+.name,
+.details,
+.clear {
+  margin: 0;
+}
+
+.qr {
+  flex: none;
+}
+
+.name {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+}
+
+.details {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 2mm;
+}
+
+.details span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.price {
+  flex: none;
+  margin-left: auto;
+}
+
+.code {
+  flex: 1;
+  min-height: 0;
+}
+
+.clear {
+  flex: none;
+  overflow-wrap: anywhere;
+  font-family: var(--fold-font-mono);
+  font-size: 2.8mm;
+}
+
+/* Le fabricant puis la référence, sur une ligne s'ils y tiennent. */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 3mm;
+}
+
+/* Sans barres, le QR et ses mots tiennent le milieu de l'étiquette. */
+.qr-only {
+  justify-content: center;
+}
+
+.small .label {
+  gap: 0.3mm;
+  padding: 1.2mm 1mm 1mm;
+  font-size: 2.2mm;
+}
+
+.small .words {
+  gap: 0.3mm;
+  padding-inline: 0.8mm;
+}
+
+.small .name {
+  -webkit-line-clamp: 1;
+}
+
+.small .clear {
+  font-size: 2mm;
+}
+
+/* À côté du QR, la place des mots est étroite et haute. */
+.small .qr-only .name {
+  -webkit-line-clamp: 2;
+}
+
+.small .qr-only .details {
+  flex-wrap: wrap;
+  row-gap: 0.3mm;
+}
+
+.small .qr-only .price {
+  margin-left: 0;
+}
+
+/* Les contours de la découpe et la planche montrée : des repères d'écran, que
+   l'imprimante ne voit pas. */
+@media screen {
+  .aside {
+    display: none;
+  }
+
+  .label {
+    outline: 1px dashed var(--fold-color-border);
+    outline-offset: -1px;
+  }
+}
+
+@media print {
+  .sheet {
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

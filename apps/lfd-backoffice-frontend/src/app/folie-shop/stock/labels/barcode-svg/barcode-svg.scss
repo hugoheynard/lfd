@@ -1,0 +1,12 @@
+:host {
+  display: flex;
+  justify-content: center;
+}
+
+/* La hauteur vient de l'étiquette, la largeur du code : jamais l'inverse. Le
+   noir est absolu : un code au gris d'un thème se lit mal. */
+svg {
+  flex: none;
+  height: 100%;
+  fill: black;
+}

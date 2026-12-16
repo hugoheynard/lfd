@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
@@ -11,22 +11,24 @@ import { AddPieceLineCommand } from "../application/add-piece-line.js";
 import { CancelPurchaseOrderCommand } from "../application/cancel-purchase-order.js";
 import { ChangeEstimatedArrivalCommand } from "../application/change-estimated-arrival.js";
 import { ChangeSupplierOrderReferenceCommand } from "../application/change-supplier-order-reference.js";
+import { ChangeOrderSeasonCommand } from "../application/change-order-season.js";
 import { ClosePurchaseOrderCommand } from "../application/close-purchase-order.js";
 import { DraftPurchaseOrderCommand } from "../application/draft-purchase-order.js";
-import { GetPurchaseOrderQuery } from "../application/get-purchase-order.js";
+import {
+  GetPurchaseOrderQuery,
+  type NamedPurchaseOrderView,
+} from "../application/get-purchase-order.js";
 import { ListPurchaseOrdersQuery } from "../application/list-purchase-orders.js";
 import { PlacePurchaseOrderCommand } from "../application/place-purchase-order.js";
 import { ReducePurchaseOrderLineCommand } from "../application/reduce-purchase-order-line.js";
 import { RemovePurchaseOrderLineCommand } from "../application/remove-purchase-order-line.js";
-import type {
-  PurchaseOrderSummary,
-  PurchaseOrderView,
-} from "../domain/ports/purchase-order.reader.js";
+import type { PurchaseOrderSummary } from "../domain/ports/purchase-order.reader.js";
 import {
   addPackLineSchema,
   addPieceLineSchema,
   draftPurchaseOrderSchema,
   estimatedArrivalSchema,
+  orderSeasonSchema,
   purchaseOrderStatusQuerySchema,
   reduceLineSchema,
   supplierOrderReferenceSchema,
@@ -34,6 +36,7 @@ import {
   type AddPieceLineBody,
   type DraftPurchaseOrderBody,
   type EstimatedArrivalBody,
+  type OrderSeasonBody,
   type PurchaseOrderStatusQuery,
   type ReduceLineBody,
   type SupplierOrderReferenceBody,
@@ -75,8 +78,8 @@ export class AdminPurchaseOrdersController {
   /** Une commande et ses lignes ; 404 si elle n'existe pas. */
   @Get(":id")
   @AgentRead("Une commande fournisseur de la Folie Shop et ses lignes, sans prix")
-  one(@Param("id") id: string): Promise<PurchaseOrderView> {
-    return this.queries.execute<GetPurchaseOrderQuery, PurchaseOrderView>(
+  one(@Param("id") id: string): Promise<NamedPurchaseOrderView> {
+    return this.queries.execute<GetPurchaseOrderQuery, NamedPurchaseOrderView>(
       new GetPurchaseOrderQuery(id),
     );
   }
@@ -166,6 +169,20 @@ export class AdminPurchaseOrdersController {
     );
   }
 
+  /** Rattache un brouillon à une saison ; `null` l'en détache. */
+  @Put(":id/season")
+  @HttpCode(204)
+  @Idempotent("pose un état : la même saison renvoyée ne s'écrit pas")
+  async changeSeason(
+    @Param("id") id: string,
+    @Body(new ZodBody(orderSeasonSchema)) body: OrderSeasonBody,
+  ): Promise<void> {
+    await this.commands.execute<ChangeOrderSeasonCommand, void>(
+      new ChangeOrderSeasonCommand(id, body.seasonId),
+    );
+  }
+
+  /** Refusée en 409 si elle dépasse le budget de sa saison sans un accord qui le couvre encore. */
   @Post(":id/place")
   @HttpCode(204)
   @Idempotent("pose un état : passer une commande passée ne fait rien")

@@ -6,7 +6,7 @@ import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { StockLocation } from "../domain/entities/stock-location.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { requireLocation } from "./location-support.js";
+import { holdLocation } from "./location-support.js";
 
 export class OpenQuarantineCommand {
   constructor(
@@ -47,20 +47,20 @@ export class OpenQuarantineHandler implements ICommandHandler<OpenQuarantineComm
         }),
       },
       CREATED_ID_REPLAY,
-      async (seal) => {
-        const host = await requireLocation(this.locations, command.hostId);
-        const quarantine = StockLocation.openQuarantine({
-          id: this.ids.next(),
-          name: command.name,
-          host,
-          binId: this.ids.next(),
-        });
-        await this.uow.run(async () => {
+      (seal) =>
+        this.uow.run(async () => {
+          // Verrouillé : l'entrepôt ne s'archive pas pendant qu'on ouvre chez lui.
+          const host = await holdLocation(this.locations, command.hostId);
+          const quarantine = StockLocation.openQuarantine({
+            id: this.ids.next(),
+            name: command.name,
+            host,
+            binId: this.ids.next(),
+          });
           await this.locations.save(quarantine);
           await seal(quarantine.id);
-        });
-        return quarantine.id;
-      },
+          return quarantine.id;
+        }),
     );
   }
 }

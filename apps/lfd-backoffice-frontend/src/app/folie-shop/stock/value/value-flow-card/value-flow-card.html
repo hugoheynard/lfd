@@ -1,0 +1,43 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Du début à la fin"
+      subtitle="Chaque ligne s’ajoute à la précédente ; la dernière en est le total."
+    />
+    <app-paged-section
+      loadingMessage="Calcul de la période…"
+      failedTitle="Impossible de lire la période"
+      [reading]="reading"
+    >
+      <div class="content">
+        <fold-data-table
+          caption="De la valeur du début à celle de la fin"
+          narrowLayout="cards"
+          [columns]="stepColumns"
+          [rows]="steps()"
+          [rowKey]="stepKey"
+        />
+        <p class="note" data-kits>
+          Assembler un kit fait entrer le kit et sortir ses articles. Le désassembler fait
+          l’inverse.
+        </p>
+        <p class="note" data-variation>
+          Sur la période, la valeur du stock a changé de <strong>{{ variation() }}</strong
+          >.
+        </p>
+        @if (items().length > 0) {
+          <fold-element-title variant="title" title="Par article" [level]="3" />
+          <fold-data-table
+            caption="De la valeur du début à celle de la fin, par article"
+            narrowLayout="cards"
+            zebra
+            [columns]="itemColumns"
+            [rows]="items()"
+            [rowKey]="itemKey"
+          />
+        }
+      </div>
+    </app-paged-section>
+  </div>
+</fold-card>

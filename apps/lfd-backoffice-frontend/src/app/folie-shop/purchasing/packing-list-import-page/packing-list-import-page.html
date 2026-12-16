@@ -1,0 +1,154 @@
+<fold-page-layout icon="file-add" title="Importer une liste de colisage" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    [label]="backLabel()"
+    [routerLink]="['/folie-shop/achats/conteneurs', id()]"
+  />
+  <p description>
+    Le fichier du fournisseur remplit le conteneur. Rien n’est écrit avant votre confirmation.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du conteneur…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le conteneur">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('closed') {
+      <fold-empty-state
+        title="Ce conteneur ne se remplit plus"
+        subtitle="Une liste s’importe tant que le conteneur est prévu ou en route."
+      >
+        <fold-icon empty-icon name="lock" [size]="28" />
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        <fold-card>
+          <div class="content">
+            <fold-element-title variant="title" title="1. Le fichier" />
+            <fold-listbox
+              label="Fournisseur"
+              placeholder="Choisir un fournisseur"
+              required
+              hint="Une liste vaut pour un seul fournisseur."
+              [disabled]="busy()"
+              [options]="supplierOptions()"
+              [value]="supplierId()"
+              (selectionChange)="chooseSupplier($event)"
+            />
+            <fold-file-dropzone
+              hint="Un classeur Excel (.xlsx, 5 Mo au plus) ou un CSV."
+              busyLabel="Lecture du fichier…"
+              [accept]="accepted"
+              [label]="file()?.name ?? 'Déposer la liste de colisage'"
+              [busy]="busy()"
+              [disabled]="supplierId() === null"
+              (filesPicked)="pick($event)"
+            />
+            @if (source(); as found) {
+              <app-packing-source-form
+                [sheets]="found.sheets"
+                [sheet]="sheet()"
+                [headerChoices]="found.headerChoices"
+                [headerLine]="headerLine()"
+                [busy]="busy()"
+                (sheetChosen)="chooseSource($event, null)"
+                (headerLineChosen)="chooseSource(sheet(), $event)"
+              />
+            }
+            @if (refusal(); as message) {
+              <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+            }
+          </div>
+        </fold-card>
+
+        @if (columnsOpen()) {
+          <fold-card>
+            <div class="content" data-columns>
+              <fold-element-title
+                variant="title"
+                title="2. Les colonnes"
+                subtitle="Dites ce que porte chaque colonne. Ce choix est retenu pour ce fournisseur une fois l’import confirmé."
+              />
+              @if (columnsProblem(); as reason) {
+                <fold-callout variant="warning" data-columns-misfit>{{ reason }}</fold-callout>
+              }
+              <app-packing-columns-form
+                [headers]="headers()"
+                [initial]="columns()"
+                [busy]="busy()"
+                (submitted)="chooseColumns($event)"
+              />
+            </div>
+          </fold-card>
+        } @else if (preview(); as current) {
+          <fold-card>
+            <div class="content" data-preview>
+              <fold-element-title variant="title" title="2. L’aperçu" [subtitle]="summary()">
+                <button
+                  titleAction
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  [disabled]="busy()"
+                  (click)="openColumns()"
+                >
+                  Changer les colonnes
+                </button>
+              </fold-element-title>
+              <app-packing-rows-table [rows]="current.rows" [(drafts)]="drafts" />
+              @if (stale()) {
+                <fold-callout variant="info" data-stale>
+                  Vos corrections ne sont pas encore dans l’aperçu.
+                </fold-callout>
+              }
+              <div>
+                <button
+                  foldButton
+                  [emphasis]="stale() ? 'solid' : 'outline'"
+                  [loading]="busy()"
+                  (click)="read()"
+                  data-read-again
+                >
+                  Relancer l’aperçu
+                </button>
+              </div>
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="content">
+              <fold-element-title
+                variant="title"
+                title="3. Confirmer"
+                subtitle="La liste remplace les articles de ce fournisseur déjà dans le conteneur. Ceux des autres restent."
+              />
+              @if (current.reductions.length > 0) {
+                <app-packing-reductions [reductions]="current.reductions" />
+              }
+              @if (canConfirm()) {
+                <div>
+                  <fold-inline-confirm [message]="confirmMessage()" (confirmed)="confirm()">
+                    <button foldButton intent="primary" [loading]="busy()" data-confirm>
+                      Remplir le conteneur
+                    </button>
+                  </fold-inline-confirm>
+                </div>
+              } @else {
+                <fold-callout variant="warning" data-not-confirmable>
+                  Corrigez ou écartez chaque ligne signalée, gardez-en au moins une, puis relancez
+                  l’aperçu.
+                </fold-callout>
+              }
+            </div>
+          </fold-card>
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

@@ -1,0 +1,92 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Inventaires"
+    routerLink="/folie-shop/stock/inventaires"
+  />
+  <p description>{{ where() }}</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’inventaire…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de charger l’inventaire"
+        subtitle="Les lectures déjà faites sur ce poste sont gardées."
+      >
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (desk.count(); as count) {
+        <div class="sections">
+          @if (queue(); as session) {
+            <app-scan-queue-banner class="queue" [session]="session" />
+          }
+          @switch (count.status) {
+            @case ('counting') {
+              @if (count.sendBackReason; as reason) {
+                <fold-callout variant="warning" data-sent-back>
+                  Renvoyé au comptage : {{ reason }}
+                </fold-callout>
+              }
+            }
+            @case ('pending_approval') {
+              <fold-callout variant="info" data-pending>
+                Comptage terminé, stock pas encore corrigé. Une personne qui n’a ni ouvert, ni
+                compté, ni terminé cet inventaire doit l’approuver.
+                @if (canApprove()) {
+                  <a
+                    actions
+                    foldButton
+                    emphasis="outline"
+                    [routerLink]="['/folie-shop/stock/approbations/inventaires', count.id]"
+                    data-approval-link
+                    >Voir l’approbation</a
+                  >
+                }
+              </fold-callout>
+            }
+            @case ('validated') {
+              <fold-callout variant="success" data-validated>
+                Validé le {{ settledAt() }} : le stock est corrigé.
+              </fold-callout>
+            }
+            @case ('cancelled') {
+              <fold-callout variant="info" data-cancelled>
+                Abandonné le {{ settledAt() }} : le stock n’a pas changé.
+              </fold-callout>
+            }
+          }
+          @if (released(); as holders) {
+            <fold-callout variant="warning" data-released>
+              Il ne restait plus assez de pièces pour : {{ holders }}. Leur réservation est annulée.
+            </fold-callout>
+          }
+          @if (counting()) {
+            @if (locationsFailed()) {
+              <fold-callout variant="alert" announce data-locations-error>
+                Toutes les adresses ne se chargent pas : seules celles des articles attendus sont
+                proposées.
+                <button actions foldButton size="sm" emphasis="outline" (click)="loadLocations()">
+                  Réessayer
+                </button>
+              </fold-callout>
+            }
+            <app-count-scan-card [bins]="bins()" />
+          }
+          @if (count.setAside.length > 0) {
+            <app-count-set-aside-card [count]="count" [bins]="bins()" [editable]="counting()" />
+          }
+          <app-count-lines-card [count]="count" [bins]="bins()" [editable]="counting()" />
+          @if (open()) {
+            <app-count-finish-card [count]="count" />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

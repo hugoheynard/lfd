@@ -1,0 +1,13 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.action {
+  display: flex;
+}
+
+.note {
+  margin: 0;
+}

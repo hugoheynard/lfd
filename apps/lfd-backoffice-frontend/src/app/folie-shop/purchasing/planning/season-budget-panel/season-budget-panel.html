@@ -1,0 +1,58 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  [title]="title()"
+  [subtitle]="'Saison ' + data().budget.code"
+/>
+<fold-panel-body>
+  <form id="season-budget" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (data().line === null) {
+      <app-category-field [choices]="choices" [excluded]="taken()" [(categoryId)]="categoryId" />
+    }
+    <fold-input
+      label="Budget, en euros"
+      placeholder="12 000"
+      hint="Ce que la marchandise coûtera. Une fois reçue, ses frais d’approche comptent aussi."
+      required
+      autocomplete="off"
+      [errors]="amountErrors()"
+      [(value)]="amount"
+    />
+    @if (data().line?.budgetCents !== null && data().line !== null) {
+      <div>
+        <fold-inline-confirm
+          message="La catégorie n’aura plus de budget : aucune commande ne demandera d’accord pour elle."
+          (confirmed)="withdraw()"
+        >
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gesture.busy()"
+            data-withdraw
+          >
+            Retirer ce budget
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="season-budget"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

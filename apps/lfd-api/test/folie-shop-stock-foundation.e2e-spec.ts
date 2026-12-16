@@ -218,6 +218,107 @@ describe("Folie Shop — les emplacements du stock", () => {
   });
 });
 
+describe("Folie Shop — archiver un entrepôt pendant qu'on rouvre chez lui", () => {
+  const ROUNDS = 10;
+
+  /** Régression : les deux gestes passaient, et un entrepôt archivé hébergeait un emplacement en service. */
+  it.each(["online", "quarantine"])("%s : un seul des deux gestes passe", async (kind) => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const host = await admin()
+        .post(LOCATIONS)
+        .set(INTENT_KEY, freshIntent())
+        .send({ kind: "warehouse", name: `Entrepôt ${String(round)}` })
+        .expect(201);
+      const hostId = jsonBody<Created>(host).id;
+      const opened = await admin()
+        .post(`${LOCATIONS}/${kind}`)
+        .set(INTENT_KEY, freshIntent())
+        .send({ name: `Hébergé ${String(round)}`, hostId })
+        .expect(201);
+      const { id } = jsonBody<Created>(opened);
+      await admin().post(`${LOCATIONS}/${id}/archive`).expect(204);
+      const both = await Promise.all([
+        admin().post(`${LOCATIONS}/${hostId}/archive`),
+        admin().post(`${LOCATIONS}/${id}/reopen`),
+      ]);
+      expect(both.map(({ status }) => status).sort()).toEqual([204, 409]);
+      const rows = await ctx.prisma.folieShopStockLocation.findMany({
+        where: { id: { in: [hostId, id] }, status: "active" },
+      });
+      // L'entrepôt archivé n'héberge plus rien ; resté ouvert, il a retrouvé le sien.
+      expect([0, 2]).toContain(rows.length);
+    }
+  });
+});
+
+describe("Folie Shop — deux gestes sur le même emplacement", () => {
+  const ROUNDS = 10;
+  const opened = async (kind: "warehouse" | "shop", name: string): Promise<string> =>
+    jsonBody<Created>(
+      await admin().post(LOCATIONS).set(INTENT_KEY, freshIntent()).send({ kind, name }).expect(201),
+    ).id;
+  const activeAmong = (...ids: readonly string[]) =>
+    ctx.prisma.folieShopStockLocation.count({ where: { id: { in: [...ids] }, status: "active" } });
+
+  /** Régression : renommer réécrivait le statut lu avant l'archivage, et rouvrait la boutique. */
+  it("renommer n'annule pas un archivage lancé en même temps", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const id = await opened("shop", `Boutique ${String(round)}`);
+      const [archived, renamed] = await Promise.all([
+        admin().post(`${LOCATIONS}/${id}/archive`),
+        admin()
+          .patch(`${LOCATIONS}/${id}/name`)
+          .send({ name: `Renommée ${String(round)}` }),
+      ]);
+      expect(archived.status).toBe(204);
+      expect([204, 409]).toContain(renamed.status);
+      expect(await activeAmong(id)).toBe(0);
+    }
+  });
+
+  /** Même régression, par une adresse. */
+  it("ajouter une adresse n'annule pas un archivage lancé en même temps", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const id = await opened("shop", `Boutique ${String(round)}`);
+      const [archived, added] = await Promise.all([
+        admin().post(`${LOCATIONS}/${id}/archive`),
+        admin()
+          .post(`${LOCATIONS}/${id}/bins`)
+          .set(INTENT_KEY, freshIntent())
+          .send({ code: "A-1" }),
+      ]);
+      expect(archived.status).toBe(204);
+      expect([201, 409]).toContain(added.status);
+      expect(await activeAmong(id)).toBe(0);
+    }
+  });
+
+  /** Régression : l'ouverture lisait un hôte en service, et l'archivage un entrepôt vide. */
+  it.each(["online", "quarantine"])(
+    "ouvrir chez un entrepôt (%s) pendant qu'on l'archive : un seul passe",
+    async (kind) => {
+      for (let round = 0; round < ROUNDS; round += 1) {
+        const hostId = await opened("warehouse", `Entrepôt ${String(round)}`);
+        const [archived, hosted] = await Promise.all([
+          admin().post(`${LOCATIONS}/${hostId}/archive`),
+          admin()
+            .post(`${LOCATIONS}/${kind}`)
+            .set(INTENT_KEY, freshIntent())
+            .send({ name: `Hébergé ${String(round)}`, hostId }),
+        ]);
+        expect([
+          [204, 409],
+          [409, 201],
+        ]).toContainEqual([archived.status, hosted.status]);
+        const active = await ctx.prisma.folieShopStockLocation.count({
+          where: { OR: [{ id: hostId }, { hostedInId: hostId }], status: "active" },
+        });
+        expect(active).toBe(hosted.status === 201 ? 2 : 0);
+      }
+    },
+  );
+});
+
 describe("Folie Shop — le registre, les soldes et la valeur", () => {
   it("écrit le registre, les deux soldes et la valeur ensemble, au millicentime", async () => {
     const warehouse = await openWarehouse();

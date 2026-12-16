@@ -1,0 +1,96 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Ce qu’il emporte" [subtitle]="total()">
+      @if (editable()) {
+        <button
+          titleAction
+          foldButton
+          size="sm"
+          emphasis="outline"
+          icon="plus"
+          (click)="fill()"
+          data-fill
+        >
+          Ajouter des articles
+        </button>
+      }
+    </fold-element-title>
+    @if (shipment().lines.length === 0) {
+      <fold-empty-state
+        title="Le conteneur est vide"
+        [subtitle]="
+          editable()
+            ? 'Choisissez dans ce qui reste à expédier, ou importez la liste de colisage.'
+            : ''
+        "
+      >
+        <fold-icon empty-icon name="package" [size]="28" />
+      </fold-empty-state>
+    } @else {
+      <form class="content" (submit)="$event.preventDefault(); save()">
+        <fold-data-table
+          caption="Articles du conteneur"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns()"
+          [rows]="shipment().lines"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldCell="order" let-row>
+            <a [routerLink]="['/folie-shop/achats/commandes', lineOf(row).orderId]">{{
+              lineOf(row).orderReference
+            }}</a>
+          </ng-template>
+          <ng-template foldCell="pieces" let-row>
+            @if (editable()) {
+              <fold-number-input
+                size="sm"
+                integer
+                spinner="none"
+                [ariaLabel]="
+                  'Pièces de ' + lineOf(row).sku + ', commande ' + lineOf(row).orderReference
+                "
+                [min]="1"
+                [value]="piecesOf(lineOf(row))"
+                (valueChange)="type(lineOf(row).orderItemId, $event)"
+              />
+            } @else {
+              {{ lineOf(row).pieces }}
+            }
+          </ng-template>
+          <ng-template foldCell="actions" let-row>
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="outline"
+              intent="neutral"
+              [disabled]="gestures.busy()"
+              [attr.aria-label]="
+                'Retirer ' + lineOf(row).sku + ', commande ' + lineOf(row).orderReference
+              "
+              (click)="remove(lineOf(row))"
+              data-remove-line
+            >
+              Retirer
+            </button>
+          </ng-template>
+        </fold-data-table>
+        @if (editable()) {
+          <div>
+            <button
+              foldButton
+              type="submit"
+              emphasis="outline"
+              [disabled]="!canSave()"
+              [loading]="gestures.busy()"
+              data-save-pieces
+            >
+              Enregistrer les quantités
+            </button>
+          </div>
+        }
+      </form>
+    }
+  </div>
+</fold-card>

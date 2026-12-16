@@ -1,0 +1,58 @@
+<fold-page-layout icon="shopping-cart" title="Commandes fournisseur" separator>
+  <p description>Ce que la Folie Shop a commandé, à qui, et pour quand.</p>
+
+  @if (canWrite()) {
+    <div pageActions>
+      <button foldButton intent="primary" icon="plus" (click)="draft()" data-new-order>
+        Nouvelle commande
+      </button>
+    </div>
+  }
+
+  <div class="content">
+    <app-purchasing-tabs />
+
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [(activeKey)]="tab"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des commandes…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les commandes">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (rows().length === 0) {
+            <fold-empty-state [title]="emptyTitle()" [subtitle]="emptySubtitle()">
+              <fold-icon empty-icon name="shopping-cart" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Commandes fournisseur"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event.id)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

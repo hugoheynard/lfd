@@ -1,0 +1,89 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Approbations"
+    routerLink="/folie-shop/stock/approbations"
+  />
+  <p description>{{ sheet()?.locationName }}</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de ce qui est à approuver…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger ce qui est à approuver">
+        <button foldButton size="lg" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (sheet(); as current) {
+        <div class="content">
+          @if (changed()) {
+            <fold-callout variant="warning" announce data-changed>
+              Les pièces ont changé depuis votre lecture. Relisez, puis décidez à nouveau.
+            </fold-callout>
+          }
+          @if (!current.pending) {
+            <fold-callout variant="info" data-decided>{{ current.outcome }}</fold-callout>
+          }
+          <fold-card>
+            <div class="content">
+              <fold-element-title
+                variant="title"
+                [title]="current.kind === 'inventaires' ? 'Les écarts' : 'Les pièces perdues'"
+                [subtitle]="current.story ?? 'Ce qui est compté, moins ce que le stock croyait.'"
+              >
+                @if (canReadStock()) {
+                  <a
+                    titleAction
+                    foldButton
+                    emphasis="outline"
+                    intent="neutral"
+                    [routerLink]="['/folie-shop/stock', current.kind, current.id]"
+                    >Voir la fiche</a
+                  >
+                }
+              </fold-element-title>
+              @if (current.rows.length === 0) {
+                <fold-empty-state title="Aucun écart" subtitle="Le compté est égal au stock." />
+              } @else {
+                <fold-data-table
+                  caption="Pièces et valeur, par adresse"
+                  narrowLayout="cards"
+                  zebra
+                  [columns]="columns"
+                  [rows]="current.rows"
+                  [rowKey]="rowKey"
+                />
+                <p class="note" data-total>
+                  En tout : <strong>{{ current.total }}</strong
+                  >{{
+                    current.kind === 'inventaires' ? ', les plus et les moins additionnés.' : '.'
+                  }}
+                </p>
+              }
+              @if (current.hasUnvalued) {
+                <fold-callout variant="warning" data-unvalued>
+                  Le coût de certaines pièces n’est pas connu : le total ne les compte pas.
+                </fold-callout>
+              }
+            </div>
+          </fold-card>
+          @if (gesture.refusal(); as message) {
+            <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+          }
+          @if (canDecide()) {
+            <app-approval-decision-card
+              [sheet]="current"
+              [role]="role()"
+              [busy]="gesture.busy()"
+              (approved)="approve()"
+              (refused)="refuse($event)"
+            />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

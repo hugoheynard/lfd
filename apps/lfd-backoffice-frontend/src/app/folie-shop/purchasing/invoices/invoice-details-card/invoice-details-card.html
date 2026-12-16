@@ -1,0 +1,39 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="La facture" [subtitle]="status()" />
+    <fold-field-list>
+      <fold-field label="Fournisseur">
+        @if (withLinks()) {
+          <a [routerLink]="['/folie-shop/achats/fournisseurs', invoice().supplierId]">{{
+            invoice().supplierName
+          }}</a>
+        } @else {
+          {{ invoice().supplierName }}
+        }
+      </fold-field>
+      @if (!editable()) {
+        <fold-field label="Numéro">{{ invoice().number }}</fold-field>
+        <fold-field label="Date">{{ day() }}</fold-field>
+      }
+      <fold-field label="Devise">{{ currency() }}</fold-field>
+      <fold-field label="Total des lignes"
+        ><strong data-total>{{ total() }}</strong></fold-field
+      >
+    </fold-field-list>
+    @if (editable()) {
+      <form class="row" (submit)="$event.preventDefault(); save()" data-details>
+        <fold-input class="field" label="Numéro" required [(value)]="number" />
+        <fold-date class="field" label="Date" required [(value)]="issuedOn" />
+        <button
+          foldButton
+          type="submit"
+          emphasis="outline"
+          [disabled]="!canSave()"
+          [loading]="gestures.busy()"
+        >
+          Enregistrer
+        </button>
+      </form>
+    }
+  </div>
+</fold-card>

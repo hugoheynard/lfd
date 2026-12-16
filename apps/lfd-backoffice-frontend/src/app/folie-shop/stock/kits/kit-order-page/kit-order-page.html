@@ -1,0 +1,63 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Kits assemblés"
+    routerLink="/folie-shop/stock/assemblages"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’assemblage…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger l’assemblage">
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (order(); as current) {
+        @if (words(); as shown) {
+          <div class="content">
+            <fold-card>
+              <div class="content">
+                <fold-element-title variant="title" title="Ce qui a été fait" />
+                <fold-field-list>
+                  <fold-field label="Kit">{{ shown.kit }}</fold-field>
+                  <fold-field label="Nombre">{{ shown.kits }}</fold-field>
+                  <fold-field label="Adresse">{{ shown.place }}</fold-field>
+                  <fold-field label="Le">{{ shown.performed }}</fold-field>
+                </fold-field-list>
+                <fold-data-table
+                  narrowLayout="cards"
+                  zebra
+                  [caption]="shown.components"
+                  [columns]="columns"
+                  [rows]="current.lines"
+                  [rowKey]="rowKey"
+                />
+                <fold-callout variant="info" data-inverse>
+                  {{ shown.components }}. Ce geste ne se modifie plus : une erreur se corrige en
+                  faisant l’inverse.
+                  @if (canWrite()) {
+                    <a
+                      actions
+                      foldButton
+                      emphasis="outline"
+                      routerLink="/folie-shop/stock/assemblages/nouveau"
+                      [queryParams]="{ recette: current.recipeId, geste: shown.inverse }"
+                      >{{ shown.inverseLabel }}</a
+                    >
+                  }
+                </fold-callout>
+              </div>
+            </fold-card>
+            @if (canSeeValue()) {
+              <app-kit-order-value-card [orderId]="current.id" />
+            }
+          </div>
+        }
+      }
+    }
+  }
+</fold-page-layout>

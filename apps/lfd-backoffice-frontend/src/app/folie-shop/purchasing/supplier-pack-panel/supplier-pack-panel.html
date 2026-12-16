@@ -1,0 +1,73 @@
+<fold-panel-header
+  title="Nouveau carton"
+  [subtitle]="data().supplierName + '. Son contenu ne se modifie plus ensuite.'"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    <fold-input
+      label="Référence chez le fournisseur"
+      placeholder="TS-12"
+      required
+      [(value)]="reference"
+    />
+    <fold-input label="Code-barres du carton" optional [(value)]="barcode" />
+    @for (line of lines(); track line.key; let index = $index) {
+      <div class="row">
+        <fold-input
+          class="sku"
+          placeholder="FS-K7M3QT-M-03"
+          required
+          [label]="'Référence de l’article ' + (index + 1)"
+          [value]="line.sku"
+          (valueChange)="edit(line.key, { sku: $event })"
+        />
+        <fold-number-input
+          class="pieces"
+          label="Pièces"
+          required
+          integer
+          spinner="none"
+          [min]="1"
+          [value]="line.pieces"
+          (valueChange)="edit(line.key, { pieces: $event })"
+        />
+        @if (lines().length > 1) {
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [attr.aria-label]="'Retirer l’article ' + (index + 1)"
+            (click)="remove(line.key)"
+          >
+            Retirer
+          </button>
+        }
+      </div>
+    }
+    <div>
+      <button foldButton type="button" size="sm" emphasis="outline" icon="plus" (click)="add()">
+        Ajouter un article
+      </button>
+    </div>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    Créer le carton
+  </button>
+</fold-panel-footer>

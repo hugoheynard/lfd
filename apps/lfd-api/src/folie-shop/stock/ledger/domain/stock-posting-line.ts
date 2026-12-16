@@ -53,8 +53,29 @@ export interface MoveLine extends LineCommon {
   readonly to: StockPlace;
 }
 
+/**
+ * Une revalorisation (`plan-stock.md`, § 4.5, § 4.7) : un coût connu après la
+ * réception. Aucune pièce ne bouge. `quantity` est ce que la réception a fait
+ * entrer de l'article : la part de ces pièces qui peut encore être en stock
+ * prend sa part du montant, le reste est un écart de coût.
+ */
+export interface RevaluationLine extends LineCommon {
+  readonly kind: "revaluation";
+  readonly reason: "revaluation";
+  /** L'adresse de naissance de l'entrepôt de la réception. */
+  readonly place: StockPlace;
+  /** Signé, en millicentimes : une baisse de prix est négative. */
+  readonly amountMillicents: bigint;
+  /**
+   * Ce que le stock en prend au plus, en valeur absolue ; absent : sans borne.
+   * Une contre-passation ne lui reprend pas plus que l'original n'y avait mis.
+   */
+  readonly stockLimitMillicents?: bigint | undefined;
+}
+
 /** Une ligne d'écriture au stock, telle qu'un geste la demande. */
-export type StockPostingLine = ValuedEntryLine | AverageEntryLine | ExitLine | MoveLine;
+export type StockPostingLine =
+  ValuedEntryLine | AverageEntryLine | ExitLine | MoveLine | RevaluationLine;
 
 /** Ce qui a causé l'écriture : une réception, un transfert, un inventaire… (`sourceType`, `sourceId`). */
 export interface StockPostingSource {
@@ -69,9 +90,33 @@ export interface StockMovement {
   readonly binId: string;
   readonly itemRef: string;
   readonly lotRef: string;
-  /** Signé, dans l'unité de l'article. */
+  /** Signé, dans l'unité de l'article ; nul pour une revalorisation. */
   readonly delta: number;
-  /** Signé comme `delta`, en millicentimes. */
+  /** Signé comme `delta`, en millicentimes ; d'un signe ou de l'autre pour une revalorisation. */
   readonly valueMillicents: bigint;
   readonly reason: StockMovementReason;
+}
+
+/**
+ * Un **écart de coût** (`plan-stock.md`, § 9.3) : la part d'un coût que la
+ * valeur du stock ne porte pas.
+ *
+ * 🔴 Le signe, pour toutes les sources : **positif, la période coûte plus ;
+ * négatif, elle coûte moins.**
+ *
+ * - un frais tardif ou une hausse de prix, sur des pièces sorties : positif ;
+ *   une baisse de prix, ou sa part qui ferait passer la valeur sous zéro :
+ *   négatif ;
+ * - une contre-passation : l'opposé du coût qu'elle annule, moins ce que le
+ *   stock en rend ;
+ * - un retour au fournisseur soldé (§ 4.8) : valeur sortie moins avoir.
+ *   Positif si l'avoir rend moins, négatif s'il rend plus, toute la valeur
+ *   sortie si le fournisseur refuse.
+ */
+export interface CostVariance {
+  readonly id: string;
+  /** `null` : aucun article ne pouvait porter ce coût. */
+  readonly itemRef: string | null;
+  /** Signé, jamais nul, en millicentimes. */
+  readonly amountMillicents: bigint;
 }

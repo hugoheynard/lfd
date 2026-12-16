@@ -1,0 +1,135 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Retours"
+    routerLink="/folie-shop/achats/retours"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du retour…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le retour">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (current(); as supplierReturn) {
+        <div class="content">
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" title="Le retour" [subtitle]="status()" />
+              <fold-field-list>
+                <fold-field label="Fournisseur">
+                  <a
+                    [routerLink]="['/folie-shop/achats/fournisseurs', supplierReturn.supplierId]"
+                    >{{ supplierReturn.supplierName }}</a
+                  >
+                </fold-field>
+                <fold-field
+                  label="Commande d’origine"
+                  placeholder="Pas connue"
+                  [empty]="supplierReturn.orderId === null"
+                >
+                  <a [routerLink]="['/folie-shop/achats/commandes', supplierReturn.orderId]">{{
+                    supplierReturn.orderReference
+                  }}</a>
+                </fold-field>
+                @if (shippedOn(); as day) {
+                  <fold-field label="Expédié le">{{ day }}</fold-field>
+                }
+                @if (creditLabel(); as credit) {
+                  <fold-field label="Avoir du fournisseur">{{ credit }}</fold-field>
+                }
+                @if (supplierReturn.refusalReason; as reason) {
+                  <fold-field label="Refusé par le fournisseur">{{ reason }}</fold-field>
+                }
+              </fold-field-list>
+            </div>
+          </fold-card>
+
+          <app-return-lines-card
+            [supplierReturn]="supplierReturn"
+            [editable]="canWrite() && supplierReturn.status === 'draft'"
+            (changed)="refresh()"
+          />
+
+          @if (canSeeValue() && supplierReturn.shippedAt !== null) {
+            <app-return-value-card [supplierReturn]="supplierReturn" />
+          }
+
+          @if (canWrite() && supplierReturn.status === 'draft') {
+            <fold-card>
+              <div class="content">
+                <fold-element-title
+                  variant="title"
+                  title="Expédier"
+                  subtitle="Quand le colis part chez le fournisseur : les pièces sortent alors du stock, sans retour possible."
+                />
+                <div>
+                  <button
+                    foldButton
+                    intent="primary"
+                    icon="truck"
+                    [disabled]="supplierReturn.lines.length === 0"
+                    (click)="ship(supplierReturn)"
+                    data-ship
+                  >
+                    Expédier le retour
+                  </button>
+                </div>
+              </div>
+            </fold-card>
+            <fold-danger-zone
+              appearance="section"
+              title="Abandonner le brouillon"
+              actionLabel="Abandonner"
+              message="Les pièces restent au stock. Le brouillon ne se reprend pas."
+              [confirmPhrase]="supplierReturn.reference"
+              (confirmed)="abandon()"
+              data-abandon
+            />
+          }
+
+          @if (supplierReturn.status === 'shipped' && (canWrite() || canCredit())) {
+            <fold-card>
+              <div class="content">
+                <fold-element-title
+                  variant="title"
+                  title="La réponse du fournisseur"
+                  subtitle="Il rend un avoir, ou il refuse. Le retour se solde une seule fois."
+                />
+                @if (!canCredit()) {
+                  <fold-callout variant="info" data-credit-held>
+                    Enregistrer un avoir demande le droit « Folie Shop — Valeur du stock » :
+                    prévenez une personne qui l’a. Vous pouvez constater un refus.
+                  </fold-callout>
+                }
+                <div class="actions">
+                  @if (canCredit()) {
+                    <button foldButton (click)="credit(supplierReturn)" data-credit>
+                      Enregistrer l’avoir
+                    </button>
+                  }
+                  @if (canWrite()) {
+                    <button
+                      foldButton
+                      emphasis="outline"
+                      intent="neutral"
+                      (click)="refuse(supplierReturn)"
+                      data-refuse
+                    >
+                      Il refuse
+                    </button>
+                  }
+                </div>
+              </div>
+            </fold-card>
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

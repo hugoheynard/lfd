@@ -1,0 +1,45 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" [title]="title()" [subtitle]="subtitle()" />
+    <fold-data-table
+      narrowLayout="cards"
+      zebra
+      [caption]="'Pièces proposées, ' + title()"
+      [columns]="columns"
+      [rows]="route().lines"
+      [rowKey]="rowKey"
+    />
+    @if (editable()) {
+      @if (route().kind === 'transfer') {
+        <div class="action">
+          <button
+            foldButton
+            size="lg"
+            [disabled]="locked()"
+            [loading]="busy()"
+            [attr.aria-label]="'Créer le brouillon de transfert, ' + title()"
+            (click)="drafted.emit()"
+            data-draft
+          >
+            Créer le brouillon de transfert
+          </button>
+        </div>
+      } @else {
+        <p class="note" data-no-travel>
+          Rien ne voyage : ces pièces restent sur leur étagère et changent seulement de côté.
+        </p>
+        <div class="action">
+          <a
+            foldButton
+            size="lg"
+            routerLink="/folie-shop/stock/web"
+            [queryParams]="{ reassort: route().destination.id }"
+            data-allocate
+          >
+            Donner au web
+          </a>
+        </div>
+      }
+    }
+  </div>
+</fold-card>

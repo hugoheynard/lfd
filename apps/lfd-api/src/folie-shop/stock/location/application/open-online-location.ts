@@ -6,7 +6,7 @@ import { StockLocation } from "../domain/entities/stock-location.js";
 import { OnlineAlreadyHostedError } from "../domain/errors/location-errors.js";
 import { LocationUniqueness } from "../domain/ports/location-uniqueness.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { requireLocation } from "./location-support.js";
+import { holdLocation } from "./location-support.js";
 
 export class OpenOnlineLocationCommand {
   constructor(
@@ -37,12 +37,15 @@ export class OpenOnlineLocationHandler implements ICommandHandler<
   ) {}
 
   async execute(command: OpenOnlineLocationCommand): Promise<string> {
-    const host = await requireLocation(this.locations, command.hostId);
-    const online = StockLocation.openOnline({ id: this.ids.next(), name: command.name, host });
-    if (await this.uniqueness.hasActiveOnline(host.id)) {
-      throw new OnlineAlreadyHostedError(host.name);
-    }
-    await this.uow.run(() => this.locations.save(online));
-    return online.id;
+    return this.uow.run(async () => {
+      // Verrouillé : l'entrepôt ne s'archive pas pendant qu'on ouvre chez lui.
+      const host = await holdLocation(this.locations, command.hostId);
+      const online = StockLocation.openOnline({ id: this.ids.next(), name: command.name, host });
+      if (await this.uniqueness.hasActiveOnline(host.id)) {
+        throw new OnlineAlreadyHostedError(host.name);
+      }
+      await this.locations.save(online);
+      return online.id;
+    });
   }
 }

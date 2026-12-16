@@ -1,0 +1,51 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Ce qui repart" [subtitle]="subtitle()" />
+    @if (supplierReturn().lines.length === 0) {
+      <fold-empty-state
+        title="Aucune pièce"
+        [subtitle]="editable() ? 'Dites d’où elles partent, et pourquoi.' : ''"
+      >
+        <fold-icon empty-icon name="package" [size]="28" />
+      </fold-empty-state>
+    } @else {
+      <fold-data-table
+        caption="Pièces du retour"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="supplierReturn().lines"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gestures.busy()"
+            [attr.aria-label]="'Retirer ' + lineOf(row).sku + ' à l’adresse ' + lineOf(row).binCode"
+            (click)="remove(lineOf(row))"
+            data-remove-line
+          >
+            Retirer
+          </button>
+        </ng-template>
+      </fold-data-table>
+    }
+    @if (editable()) {
+      @if (canReadStock()) {
+        <fold-element-title
+          title="Ajouter des pièces"
+          subtitle="L’abîmé est en quarantaine, le plus souvent. Un article déjà dans la liste, à la même adresse, prend la nouvelle quantité."
+        />
+        <app-return-line-form [returnId]="supplierReturn().id" (changed)="changed.emit()" />
+      } @else {
+        <fold-callout variant="info" data-stock-held>
+          Ajouter des pièces demande aussi le droit « Folie Shop — Stock », en lecture : il dit où
+          elles sont rangées. Demandez-le à la personne qui gère les accès de l’équipe.
+        </fold-callout>
+      }
+    }
+  </div>
+</fold-card>

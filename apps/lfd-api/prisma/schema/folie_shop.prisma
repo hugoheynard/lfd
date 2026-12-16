@@ -566,6 +566,20 @@ model FolieShopStockLocation {
   hosted     FolieShopStockLocation[]   @relation("FolieShopStockLocationHost")
   status     FolieShopStockStatus       @default(active)
   bins       FolieShopStockBin[]
+  departures FolieShopStockTransfer[]   @relation("FolieShopStockTransferOrigin")
+  arrivals   FolieShopStockTransfer[]   @relation("FolieShopStockTransferDestination")
+  counts     FolieShopStockCount[]
+  writeOffs  FolieShopStockWriteOff[]
+  shopSales  FolieShopStockShopSales[]
+  gaps       FolieShopStockDiscrepancy[]
+  rules      FolieShopStockReplenishmentRule[]
+  doubts     FolieShopStockDoubt[]
+  lastCounts FolieShopStockLastCount[]
+  kitOrders  FolieShopStockKitOrder[]
+  webSource  FolieShopStockWebSource?
+  lineSales  FolieShopStockOrderLineSale[]
+  preorderQuotas  FolieShopStockPreorderQuota[]
+  customerReturns FolieShopStockCustomerReturn[]
 
   @@index([hostedInId])
   @@map("stock_location")
@@ -641,6 +655,9 @@ model FolieShopStockAllocation {
   lotRef     String @default("NONE") @map("lot_ref")
   onHand     Int    @map("on_hand")
   reserved   Int    @default(0)
+  /// Une garde propre à cet article, que personne n'écrit : le réglage est
+  /// celui de la boutique (`stock_web_source.safety_stock`). La réservation
+  /// d'une commande en ligne retient la plus grande des deux.
   webSafety  Int    @default(0) @map("web_safety")
 
   @@id([locationId, itemRef, lotRef])
@@ -660,6 +677,30 @@ model FolieShopStockValue {
   lastAverageMillicents BigInt? @map("last_average_millicents")
 
   @@map("stock_value")
+  @@schema("folie_shop")
+}
+
+/// Un **écart de coût** (§ 4.5, § 9.3) : la part d'un coût connu après la
+/// réception que le stock n'a pas pu prendre. Hors du registre, parce qu'il
+/// n'entre pas dans la valeur du stock. En ajout seul (un déclencheur le tient).
+model FolieShopStockCostVariance {
+  id               String   @id
+  /// `null` : le conteneur n'a fait entrer que du hors commande, aucun article ne portait le coût.
+  itemRef          String?  @map("item_ref")
+  /// Signé, jamais nul.
+  amountMillicents BigInt   @map("amount_millicents")
+  sourceType       String   @map("source_type")
+  sourceId         String   @map("source_id")
+  /// L'instant du `Clock` du geste.
+  occurredAt       DateTime @map("occurred_at") @db.Timestamptz(3)
+  actorType        String   @map("actor_type")
+  /// `null` pour un acteur `system`.
+  actorId          String?  @map("actor_id")
+
+  @@index([itemRef])
+  @@index([sourceType, sourceId])
+  @@index([occurredAt])
+  @@map("stock_cost_variance")
   @@schema("folie_shop")
 }
 
@@ -752,6 +793,9 @@ model FolieShopSupplier {
   orders                FolieShopPurchaseOrder[]
   packingLists          FolieShopPackingList[]
   packingListLayout     FolieShopPackingListLayout?
+  invoices              FolieShopSupplierInvoice[]
+  returns               FolieShopSupplierReturn[]
+  credits               FolieShopSupplierCredit[]
 
   @@map("supplier")
   @@schema("folie_shop")
@@ -820,10 +864,17 @@ model FolieShopPurchaseOrder {
   /// L'instant du `Clock` du passage ; `null` tant qu'elle est en brouillon,
   /// ou abandonnée en brouillon (`purchase_order_placed_at_by_status`).
   placedAt              DateTime?                    @map("placed_at") @db.Timestamptz(3)
+  /// La saison qu'elle sert ; `null` : aucune. Figée une fois passée
+  /// (`purchase_order_season_draft_only`).
+  seasonId              String?                      @map("season_id")
+  season                FolieShopSeason?             @relation(fields: [seasonId], references: [id], onDelete: Restrict)
   lines                 FolieShopPurchaseOrderLine[]
+  returns               FolieShopSupplierReturn[]
+  budgetAcceptances     FolieShopOrderBudgetAcceptance[]
 
   @@index([supplierId, status])
   @@index([status])
+  @@index([seasonId, status])
   @@map("purchase_order")
   @@schema("folie_shop")
 }
@@ -865,6 +916,7 @@ model FolieShopPurchaseOrderItem {
   shipmentLines FolieShopShipmentLine[]
   receiptLines  FolieShopShipmentReceiptLine[]
   cartonLines   FolieShopPackingCartonLine[]
+  invoiceLines  FolieShopSupplierInvoiceLine[]
 
   @@unique([lineId, itemRef])
   @@index([itemRef])
@@ -982,6 +1034,11 @@ model FolieShopLandedCost {
   addedAt          DateTime                      @map("added_at") @db.Timestamptz(3)
   /// L'instant du retrait ; `null` : le frais compte.
   withdrawnAt      DateTime?                     @map("withdrawn_at") @db.Timestamptz(3)
+  /// Connu après la réception : il a revalorisé le stock, et ne se retire plus.
+  late             Boolean                       @default(false)
+  /// L'instant de sa contre-passation, une seule, pour un frais tardif ; il reste écrit.
+  reversedAt       DateTime?                     @map("reversed_at") @db.Timestamptz(3)
+  reversalReason   String?                       @map("reversal_reason")
 
   @@index([shipmentId])
   @@map("landed_cost")
@@ -1071,6 +1128,214 @@ model FolieShopShipmentReceiptLine {
   @@id([shipmentId, orderItemId])
   @@index([orderItemId])
   @@map("shipment_receipt_line")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les factures fournisseur et leur rapprochement (lot S7 de
+// documentation/folie-shop/plan-stock.md, § 4.7).
+// Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'une facture fournisseur (§ 4.7) : une valeur écrite, elle garde son nom.
+/// `reversed` : validée par erreur, et contre-passée.
+enum FolieShopSupplierInvoiceStatus {
+  draft
+  validated
+  cancelled
+  reversed
+
+  @@map("supplier_invoice_status")
+  @@schema("folie_shop")
+}
+
+/// Un écart du rapprochement : facturé sans être reçu, un prix différent de la
+/// commande, reçu sans être facturé.
+enum FolieShopSupplierInvoiceGapKind {
+  unreceived
+  price
+  uninvoiced
+
+  @@map("supplier_invoice_gap_kind")
+  @@schema("folie_shop")
+}
+
+/// Une **facture fournisseur** (§ 4.7), dans la devise des commandes qu'elle
+/// vise. Le numéro est unique par fournisseur parmi les brouillons et les
+/// validées (`supplier_invoice_number`, unicité partielle posée par la migration).
+/// Validée, elle ne peut plus que se contre-passer, une fois ; annulée ou
+/// contre-passée, elle ne change plus (un déclencheur le tient).
+model FolieShopSupplierInvoice {
+  id           String                         @id
+  supplierId   String                         @map("supplier_id")
+  supplier     FolieShopSupplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// Le numéro que porte la facture du fournisseur.
+  number       String
+  issuedOn     DateTime                       @map("issued_on") @db.Date
+  currencyCode String                         @map("currency_code")
+  status       FolieShopSupplierInvoiceStatus @default(draft)
+  draftedAt    DateTime                       @map("drafted_at") @db.Timestamptz(3)
+  validatedAt  DateTime?                      @map("validated_at") @db.Timestamptz(3)
+  cancelledAt  DateTime?                      @map("cancelled_at") @db.Timestamptz(3)
+  reversedAt     DateTime?                    @map("reversed_at") @db.Timestamptz(3)
+  reversalReason String?                      @map("reversal_reason")
+  lines        FolieShopSupplierInvoiceLine[]
+
+  @@index([supplierId, status])
+  @@index([status, issuedOn])
+  @@map("supplier_invoice")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de facture : des pièces d'un article de commande, à un prix par
+/// pièce en unité mineure de la devise. Les trois quantités figent le
+/// rapprochement à la validation ; `null` avant.
+model FolieShopSupplierInvoiceLine {
+  invoiceId            String                     @map("invoice_id")
+  supplierInvoice      FolieShopSupplierInvoice   @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  orderItemId          String                     @map("order_item_id")
+  orderItem            FolieShopPurchaseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  /// L'ordre d'ajout, à partir de 1.
+  position             Int
+  pieces               Int
+  unitPriceMinor       Int                        @map("unit_price_minor")
+  orderedPieces        Int?                       @map("ordered_pieces")
+  receivedPieces       Int?                       @map("received_pieces")
+  /// Les pièces que d'autres factures validées couvraient déjà.
+  invoicedBeforePieces Int?                       @map("invoiced_before_pieces")
+
+  acceptedGaps FolieShopSupplierInvoiceGap[]
+
+  @@id([invoiceId, orderItemId])
+  @@index([orderItemId])
+  @@map("supplier_invoice_line")
+  @@schema("folie_shop")
+}
+
+/// Un **écart accepté**, avec son motif et la mesure acceptée : si l'écart
+/// change ensuite, l'acceptation ne vaut plus et la validation la redemande.
+model FolieShopSupplierInvoiceGap {
+  invoiceId    String                          @map("invoice_id")
+  orderItemId  String                          @map("order_item_id")
+  line         FolieShopSupplierInvoiceLine    @relation(fields: [invoiceId, orderItemId], references: [invoiceId, orderItemId], onDelete: Restrict)
+  kind         FolieShopSupplierInvoiceGapKind
+  pieces       Int
+  /// Prix facturé moins prix commandé, par pièce ; seulement pour un écart de prix.
+  unitGapMinor Int?                            @map("unit_gap_minor")
+  reason       String
+  acceptedAt   DateTime                        @map("accepted_at") @db.Timestamptz(3)
+
+  @@id([invoiceId, orderItemId, kind])
+  @@map("supplier_invoice_gap")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les retours au fournisseur et leurs avoirs (lot S7 de
+// documentation/folie-shop/plan-stock.md, § 4.8).
+// Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'un retour au fournisseur (§ 4.8) : une valeur écrite, elle garde son nom.
+enum FolieShopSupplierReturnStatus {
+  draft
+  shipped
+  settled
+  cancelled
+
+  @@map("supplier_return_status")
+  @@schema("folie_shop")
+}
+
+/// Pourquoi des pièces repartent : un défaut, une erreur de taille ou de couleur, un surplus.
+enum FolieShopSupplierReturnReason {
+  defect
+  wrong_item
+  surplus
+
+  @@map("supplier_return_reason")
+  @@schema("folie_shop")
+}
+
+/// Comment un retour s'est soldé : un avoir, ou le refus du fournisseur.
+enum FolieShopSupplierReturnOutcome {
+  credited
+  refused
+
+  @@map("supplier_return_outcome")
+  @@schema("folie_shop")
+}
+
+/// Un **retour au fournisseur** (§ 4.8). Ses dates suivent son état, et il ne
+/// revient jamais en arrière (des contraintes et un déclencheur le tiennent).
+model FolieShopSupplierReturn {
+  id            String                          @id
+  /// `RF-<année>-<numéro>` ; jamais réécrit.
+  reference     String                          @unique
+  supplierId    String                          @map("supplier_id")
+  supplier      FolieShopSupplier               @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// La commande d'origine ; `null` : on ne la connaît pas.
+  orderId       String?                         @map("order_id")
+  order         FolieShopPurchaseOrder?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status        FolieShopSupplierReturnStatus   @default(draft)
+  outcome       FolieShopSupplierReturnOutcome?
+  /// Ce que le fournisseur a répondu ; seulement pour un refus.
+  refusalReason String?                         @map("refusal_reason")
+  draftedAt     DateTime                        @map("drafted_at") @db.Timestamptz(3)
+  shippedAt     DateTime?                       @map("shipped_at") @db.Timestamptz(3)
+  settledAt     DateTime?                       @map("settled_at") @db.Timestamptz(3)
+  cancelledAt   DateTime?                       @map("cancelled_at") @db.Timestamptz(3)
+  lines         FolieShopSupplierReturnLine[]
+  credit        FolieShopSupplierCredit?
+
+  @@index([supplierId, status])
+  @@index([status, draftedAt])
+  @@index([orderId])
+  @@map("supplier_return")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de retour : des pièces d'un SKU à une adresse du stock, citée par
+/// identifiant opaque avec son nom du moment. `value_millicents` fige la
+/// valeur sortie à l'expédition ; `null` avant.
+model FolieShopSupplierReturnLine {
+  returnId        String                        @map("return_id")
+  supplierReturn  FolieShopSupplierReturn       @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  locationId      String                        @map("location_id")
+  binId           String                        @map("bin_id")
+  itemRef         String                        @map("item_ref")
+  /// L'ordre d'ajout, à partir de 1.
+  position        Int
+  locationName    String                        @map("location_name")
+  binCode         String                        @map("bin_code")
+  pieces          Int
+  reason          FolieShopSupplierReturnReason
+  valueMillicents BigInt?                       @map("value_millicents")
+
+  @@id([returnId, locationId, binId, itemRef])
+  @@map("supplier_return_line")
+  @@schema("folie_shop")
+}
+
+/// L'**avoir** d'un fournisseur (§ 4.8), rapproché de son retour et jamais d'une
+/// commande. Le numéro est unique par fournisseur, sans égard à la casse
+/// (`supplier_credit_number`, posée par la migration). Écrit une fois.
+model FolieShopSupplierCredit {
+  returnId        String                  @id @map("return_id")
+  supplierReturn  FolieShopSupplierReturn @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  supplierId      String                  @map("supplier_id")
+  supplier        FolieShopSupplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  number          String
+  issuedOn        DateTime                @map("issued_on") @db.Date
+  currencyCode    String                  @map("currency_code")
+  /// En unité mineure de la devise (ISO 4217).
+  amountMinor     Int                     @map("amount_minor")
+  /// Combien d'unités de la devise valent un euro, en millionièmes.
+  perEuroMicros   BigInt                  @map("per_euro_micros")
+  /// Le montant converti en euros, au taux figé.
+  valueMillicents BigInt                  @map("value_millicents")
+
+  @@map("supplier_credit")
   @@schema("folie_shop")
 }
 
@@ -1242,5 +1507,1012 @@ model FolieShopStockReceiptLineValue {
   landedMillicents BigInt                    @map("landed_millicents")
 
   @@map("stock_receipt_line_value")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les transferts (lot S6 de documentation/folie-shop/plan-stock.md, § 5.7).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// L'état d'un transfert (§ 5.7) : une valeur écrite, elle garde son nom.
+enum FolieShopStockTransferStatus {
+  draft
+  prepared
+  shipped
+  received
+  cancelled
+
+  @@map("stock_transfer_status")
+  @@schema("folie_shop")
+}
+
+/// Les deux comptages d'un transfert : au départ, puis à l'arrivée.
+enum FolieShopStockTransferPhase {
+  picking
+  arrival
+
+  @@map("stock_transfer_phase")
+  @@schema("folie_shop")
+}
+
+/// Pourquoi des pièces expédiées ne sont pas arrivées.
+enum FolieShopStockTransferLossReason {
+  lost_in_transit
+
+  @@map("stock_transfer_loss_reason")
+  @@schema("folie_shop")
+}
+
+/// Le dernier numéro de transfert tiré dans l'année de Paris ; il ne revient jamais en arrière.
+model FolieShopStockTransferCounter {
+  year Int @id
+  last Int
+
+  @@map("stock_transfer_counter")
+  @@schema("folie_shop")
+}
+
+/// Un **transfert** (§ 5.7) : des pièces qui vont d'un emplacement à un autre,
+/// par le transit. Ses dates suivent son état (`stock_transfer_dates_by_status`) ;
+/// son trajet ne change jamais, et réceptionné ou annulé il est figé, lui et ce
+/// qu'il porte (des déclencheurs le tiennent).
+model FolieShopStockTransfer {
+  id                String                       @id
+  /// `TR-<année>-<numéro>` ; jamais réécrit.
+  reference         String                       @unique
+  originId          String                       @map("origin_id")
+  origin            FolieShopStockLocation       @relation("FolieShopStockTransferOrigin", fields: [originId], references: [id], onDelete: Restrict)
+  destinationId     String                       @map("destination_id")
+  destination       FolieShopStockLocation       @relation("FolieShopStockTransferDestination", fields: [destinationId], references: [id], onDelete: Restrict)
+  status            FolieShopStockTransferStatus @default(draft)
+  /// Le jour de Paris où la destination l'attend ; obligatoire une fois expédié.
+  expectedArrivalOn DateTime?                    @map("expected_arrival_on") @db.Date
+  /// L'adresse où les pièces sont entrées ; `null` jusqu'à la réception.
+  receivingBinId    String?                      @map("receiving_bin_id")
+  draftedAt         DateTime                     @map("drafted_at") @db.Timestamptz(3)
+  preparedAt        DateTime?                    @map("prepared_at") @db.Timestamptz(3)
+  shippedAt         DateTime?                    @map("shipped_at") @db.Timestamptz(3)
+  receivedAt        DateTime?                    @map("received_at") @db.Timestamptz(3)
+  cancelledAt       DateTime?                    @map("cancelled_at") @db.Timestamptz(3)
+
+  lines  FolieShopStockTransferLine[]
+  picks  FolieShopStockTransferPick[]
+  counts FolieShopStockTransferCount[]
+  scans  FolieShopStockTransferScan[]
+  pickChanges     FolieShopStockPickChange[]
+  latenessNotices FolieShopStockTransferLatenessNotice[]
+
+  @@index([status, expectedArrivalOn])
+  @@index([originId, status])
+  @@index([destinationId, status])
+  @@map("stock_transfer")
+  @@schema("folie_shop")
+}
+
+/// Une ligne de transfert : un article, une seule fois. `received` et `lost`
+/// s'écrivent ensemble à la réception, et leur somme est `quantity`.
+model FolieShopStockTransferLine {
+  transferId String                            @map("transfer_id")
+  transfer   FolieShopStockTransfer            @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  itemRef    String                            @map("item_ref")
+  position   Int
+  quantity   Int
+  received   Int?
+  lost       Int?
+  lossReason FolieShopStockTransferLossReason? @map("loss_reason")
+
+  @@id([transferId, itemRef])
+  @@index([itemRef])
+  @@map("stock_transfer_line")
+  @@schema("folie_shop")
+}
+
+/// Ce qui est **pris** d'un article à une adresse de l'origine.
+model FolieShopStockTransferPick {
+  transferId String                 @map("transfer_id")
+  transfer   FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  binId      String                 @map("bin_id")
+  itemRef    String                 @map("item_ref")
+  quantity   Int
+
+  @@id([transferId, binId, itemRef])
+  @@map("stock_transfer_pick")
+  @@schema("folie_shop")
+}
+
+/// Le **compté** d'un article à l'arrivée ; il peut ne pas être sur le
+/// transfert, ce qui retient la réception.
+model FolieShopStockTransferCount {
+  transferId String                 @map("transfer_id")
+  transfer   FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  itemRef    String                 @map("item_ref")
+  counted    Int
+
+  @@id([transferId, itemRef])
+  @@map("stock_transfer_count")
+  @@schema("folie_shop")
+}
+
+/// Une **lecture** de code (§ 6), sous l'identifiant tiré au poste : la clé
+/// primaire empêche de compter deux fois un lot renvoyé. Jamais effacée ;
+/// `dismissed_at` date un code inconnu qu'on a traité à la main.
+model FolieShopStockTransferScan {
+  transferId  String                      @map("transfer_id")
+  transfer    FolieShopStockTransfer      @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  phase       FolieShopStockTransferPhase
+  scanId      String                      @map("scan_id")
+  code        String
+  /// L'adresse du prélèvement ; `null` à l'arrivée.
+  binId       String?                     @map("bin_id")
+  /// L'article que le code désigne ; `null` : code inconnu, mis de côté.
+  itemRef     String?                     @map("item_ref")
+  /// L'instant du `Clock` de sa réception par le serveur.
+  scannedAt   DateTime                    @map("scanned_at") @db.Timestamptz(3)
+  dismissedAt DateTime?                   @map("dismissed_at") @db.Timestamptz(3)
+
+  @@id([transferId, phase, scanId])
+  @@map("stock_transfer_scan")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les inventaires, les pertes et les ventes de boutique saisies (lot S6 de
+// documentation/folie-shop/plan-stock.md, § 5.8 et § 8). Propriétaire : le
+// sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Les pièces qui ont leur suite de numéros : les inventaires, les pertes, les
+/// retours au fournisseur, les assemblages de kits et les retours clients.
+enum FolieShopStockDocumentSeries {
+  count
+  write_off
+  supplier_return
+  kit_order
+  customer_return
+
+  @@map("stock_document_series")
+  @@schema("folie_shop")
+}
+
+/// L'état d'un inventaire (§ 5.8) : une valeur écrite.
+enum FolieShopStockCountStatus {
+  counting
+  pending_approval
+  validated
+  cancelled
+
+  @@map("stock_count_status")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'un inventaire compte : tout l'emplacement, des articles, des adresses.
+enum FolieShopStockCountScope {
+  all
+  items
+  bins
+
+  @@map("stock_count_scope")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'une personne a fait dans un inventaire ; chacune lui refuse l'approbation.
+enum FolieShopStockCountRole {
+  opened
+  counted
+  finished
+
+  @@map("stock_count_role")
+  @@schema("folie_shop")
+}
+
+/// Une saisie d'inventaire : une lecture, un compté à la main, une remise à zéro.
+enum FolieShopStockCountEntryKind {
+  scan
+  manual
+  recount
+
+  @@map("stock_count_entry_kind")
+  @@schema("folie_shop")
+}
+
+/// Pourquoi une ligne est à recompter : du stock a bougé entre la lecture, faite
+/// sans réseau, et sa réception.
+enum FolieShopStockCountRecountReason {
+  moved_since_reading
+
+  @@map("stock_count_recount_reason")
+  @@schema("folie_shop")
+}
+
+/// Pourquoi des pièces sont perdues.
+enum FolieShopStockWriteOffReason {
+  damaged
+  stolen
+  lost
+  sample
+  other
+
+  @@map("stock_write_off_reason")
+  @@schema("folie_shop")
+}
+
+/// L'état d'une perte : `posted`, ses pièces sont sorties du stock.
+enum FolieShopStockWriteOffStatus {
+  pending_approval
+  posted
+  rejected
+
+  @@map("stock_write_off_status")
+  @@schema("folie_shop")
+}
+
+/// Le dernier numéro tiré dans l'année de Paris ; il ne revient jamais en arrière.
+model FolieShopStockDocumentCounter {
+  series FolieShopStockDocumentSeries
+  year   Int
+  last   Int
+
+  @@id([series, year])
+  @@map("stock_document_counter")
+  @@schema("folie_shop")
+}
+
+/// Le **seuil d'approbation** de la société (§ 5.8), une seule ligne. Absente :
+/// tout écart et toute perte attendent une autre personne.
+model FolieShopStockApprovalThreshold {
+  /// Toujours `company` (`stock_approval_threshold_single`).
+  id               String   @id
+  amountMillicents BigInt   @map("amount_millicents")
+  setBy            String   @map("set_by")
+  setAt            DateTime @map("set_at") @db.Timestamptz(3)
+
+  @@map("stock_approval_threshold")
+  @@schema("folie_shop")
+}
+
+/// Un **inventaire** (§ 5.8). Ses dates suivent son état
+/// (`stock_count_dates_by_status`) ; validé ou abandonné, il est figé, lui et
+/// ce qu'il porte (des déclencheurs le tiennent).
+model FolieShopStockCount {
+  id              String                    @id
+  /// `INV-<année>-<numéro>` ; jamais réécrit.
+  reference       String                    @unique
+  locationId      String                    @map("location_id")
+  location        FolieShopStockLocation    @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  scope           FolieShopStockCountScope
+  /// Les SKU ou les adresses comptés ; vide pour `all`.
+  scopeRefs       String[]                  @default([]) @map("scope_refs")
+  status          FolieShopStockCountStatus @default(counting)
+  openedAt        DateTime                  @map("opened_at") @db.Timestamptz(3)
+  finishedAt      DateTime?                 @map("finished_at") @db.Timestamptz(3)
+  validatedAt     DateTime?                 @map("validated_at") @db.Timestamptz(3)
+  cancelledAt     DateTime?                 @map("cancelled_at") @db.Timestamptz(3)
+  /// Qui a approuvé ; `null` quand l'écart est resté sous le seuil.
+  approvedBy      String?                   @map("approved_by")
+  sendBackReason  String?                   @map("send_back_reason")
+  /// Les promesses que sa validation a relâchées, par leur nom.
+  releasedHolders String[]                  @default([]) @map("released_holders")
+
+  lines         FolieShopStockCountLine[]
+  participants  FolieShopStockCountParticipant[]
+  entries       FolieShopStockCountEntry[]
+  discrepancies FolieShopStockDiscrepancy[]
+  settledDoubts FolieShopStockDoubt[]
+  lastCounts    FolieShopStockLastCount[]
+
+  @@index([status, openedAt])
+  @@index([locationId, status])
+  @@map("stock_count")
+  @@schema("folie_shop")
+}
+
+/// Un article à une adresse dans un inventaire. `expected` est figé à
+/// l'ouverture, pour l'écran ; l'écart est `counted - last_balance`.
+model FolieShopStockCountLine {
+  countId      String              @map("count_id")
+  count        FolieShopStockCount @relation(fields: [countId], references: [id], onDelete: Restrict)
+  binId        String              @map("bin_id")
+  binCode      String              @map("bin_code")
+  itemRef      String              @map("item_ref")
+  expected     Int
+  counted      Int?
+  /// Le solde de l'étagère à la première, puis à la dernière lecture.
+  firstBalance Int?                @map("first_balance")
+  lastBalance  Int?                @map("last_balance")
+  /// Le solde a bougé d'une lecture à l'autre, même s'il est revenu.
+  moved        Boolean             @default(false)
+  /// Les ajustements d'inventaire déjà au registre, à la dernière lecture.
+  corrections  Int?
+  countedAt    DateTime?           @map("counted_at") @db.Timestamptz(3)
+  /// Pourquoi la ligne se recompte, quand ce n'est pas un solde qui a bougé
+  /// entre deux lectures ; n'a de sens qu'avec `moved`.
+  recountReason FolieShopStockCountRecountReason? @map("recount_reason")
+
+  @@id([countId, binId, itemRef])
+  @@index([itemRef])
+  @@map("stock_count_line")
+  @@schema("folie_shop")
+}
+
+/// Qui a touché à un inventaire : aucune de ces personnes ne l'approuve.
+model FolieShopStockCountParticipant {
+  countId     String                  @map("count_id")
+  count       FolieShopStockCount     @relation(fields: [countId], references: [id], onDelete: Restrict)
+  staffUserId String                  @map("staff_user_id")
+  role        FolieShopStockCountRole
+
+  @@id([countId, staffUserId, role])
+  @@map("stock_count_participant")
+  @@schema("folie_shop")
+}
+
+/// Une **saisie** d'inventaire (§ 6), sous l'identifiant tiré au poste : la clé
+/// primaire empêche de la compter deux fois. Jamais effacée ; `dismissed_at`
+/// date un code inconnu qu'on a traité à la main.
+model FolieShopStockCountEntry {
+  countId     String                       @map("count_id")
+  count       FolieShopStockCount          @relation(fields: [countId], references: [id], onDelete: Restrict)
+  entryId     String                       @map("entry_id")
+  kind        FolieShopStockCountEntryKind
+  binId       String                       @map("bin_id")
+  /// Le code lu ; `null` à la main.
+  code        String?
+  /// L'article ; `null` : code inconnu, mis de côté.
+  itemRef     String?                      @map("item_ref")
+  /// Le compté posé à la main.
+  counted     Int?
+  enteredBy   String                       @map("entered_by")
+  /// L'instant du `Clock` de sa réception par le serveur.
+  enteredAt   DateTime                     @map("entered_at") @db.Timestamptz(3)
+  /// L'ancienneté de la lecture à sa réception, dite par le poste ; `null` : non dite.
+  ageSeconds  Int?                         @map("age_seconds")
+  dismissedAt DateTime?                    @map("dismissed_at") @db.Timestamptz(3)
+
+  @@id([countId, entryId])
+  @@map("stock_count_entry")
+  @@schema("folie_shop")
+}
+
+/// Une **perte** (§ 5.8) : casse, vol, égarement, échantillon. Ses lignes ne
+/// changent jamais ; seule la décision s'ajoute, une fois.
+model FolieShopStockWriteOff {
+  id              String                       @id
+  /// `PER-<année>-<numéro>` ; jamais réécrit.
+  reference       String                       @unique
+  locationId      String                       @map("location_id")
+  location        FolieShopStockLocation       @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  reason          FolieShopStockWriteOffReason
+  /// Obligatoire pour `other`.
+  note            String?
+  status          FolieShopStockWriteOffStatus
+  declaredBy      String                       @map("declared_by")
+  declaredAt      DateTime                     @map("declared_at") @db.Timestamptz(3)
+  postedAt        DateTime?                    @map("posted_at") @db.Timestamptz(3)
+  /// Qui l'a approuvée ; `null` sous le seuil. Jamais qui l'a déclarée.
+  approvedBy      String?                      @map("approved_by")
+  rejectedAt      DateTime?                    @map("rejected_at") @db.Timestamptz(3)
+  rejectedBy      String?                      @map("rejected_by")
+  rejectionReason String?                      @map("rejection_reason")
+
+  lines FolieShopStockWriteOffLine[]
+
+  @@index([status, declaredAt])
+  @@index([locationId])
+  @@map("stock_write_off")
+  @@schema("folie_shop")
+}
+
+model FolieShopStockWriteOffLine {
+  writeOffId String                 @map("write_off_id")
+  writeOff   FolieShopStockWriteOff @relation(fields: [writeOffId], references: [id], onDelete: Restrict)
+  binId      String                 @map("bin_id")
+  binCode    String                 @map("bin_code")
+  itemRef    String                 @map("item_ref")
+  quantity   Int
+
+  @@id([writeOffId, binId, itemRef])
+  @@map("stock_write_off_line")
+  @@schema("folie_shop")
+}
+
+/// Un **lot de ventes de boutique** (§ 8) : un constat, figé dès qu'il est
+/// écrit. Un seul lot par boutique et par jour, compléments mis à part : une
+/// unicité partielle posée par la migration (`stock_shop_sales_single_day`).
+model FolieShopStockShopSales {
+  id              String                 @id
+  locationId      String                 @map("location_id")
+  location        FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  /// Le jour de Paris des ventes.
+  soldOn          DateTime               @map("sold_on") @db.Date
+  supplement      Boolean                @default(false)
+  recordedBy      String                 @map("recorded_by")
+  recordedAt      DateTime               @map("recorded_at") @db.Timestamptz(3)
+  /// Les promesses que ce constat a relâchées, par leur nom.
+  releasedHolders String[]               @default([]) @map("released_holders")
+
+  lines   FolieShopStockShopSalesLine[]
+  origins FolieShopStockDiscrepancyOrigin[]
+
+  @@index([locationId, soldOn])
+  @@index([soldOn])
+  @@map("stock_shop_sales")
+  @@schema("folie_shop")
+}
+
+/// Un article vendu : `posted` pièces sorties du stock, `missing` que le
+/// système croyait absentes ; leur somme est `quantity`.
+model FolieShopStockShopSalesLine {
+  shopSalesId String                  @map("shop_sales_id")
+  shopSales   FolieShopStockShopSales @relation(fields: [shopSalesId], references: [id], onDelete: Restrict)
+  itemRef     String                  @map("item_ref")
+  quantity    Int
+  posted      Int
+  missing     Int
+  /// Ce qu'un kit virtuel vendu a sorti ; vide pour un article ordinaire.
+  components  FolieShopStockShopSalesComponent[]
+
+  @@id([shopSalesId, itemRef])
+  @@index([itemRef])
+  @@map("stock_shop_sales_line")
+  @@schema("folie_shop")
+}
+
+/// Un **composant d'un kit virtuel vendu** (§ 7.5) : la ligne garde le SKU du
+/// kit, ses composants disent ce qui est sorti du stock et ce qui manquait.
+model FolieShopStockShopSalesComponent {
+  shopSalesId String                      @map("shop_sales_id")
+  kitRef      String                      @map("kit_ref")
+  line        FolieShopStockShopSalesLine @relation(fields: [shopSalesId, kitRef], references: [shopSalesId, itemRef], onDelete: Restrict)
+  itemRef     String                      @map("item_ref")
+  quantity    Int
+  posted      Int
+  missing     Int
+
+  @@id([shopSalesId, kitRef, itemRef])
+  @@map("stock_shop_sales_component")
+  @@schema("folie_shop")
+}
+
+/// Un **écart** (§ 8) : des pièces vendues que le système n'avait pas, jusqu'à
+/// l'inventaire qui le ferme. Un seul ouvert par boutique et article : une
+/// unicité partielle posée par la migration (`stock_discrepancy_single_open`).
+model FolieShopStockDiscrepancy {
+  id              String                 @id
+  locationId      String                 @map("location_id")
+  location        FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef         String                 @map("item_ref")
+  openedAt        DateTime               @map("opened_at") @db.Timestamptz(3)
+  closedAt        DateTime?              @map("closed_at") @db.Timestamptz(3)
+  closedByCountId String?                @map("closed_by_count_id")
+  closedByCount   FolieShopStockCount?   @relation(fields: [closedByCountId], references: [id], onDelete: Restrict)
+
+  origins FolieShopStockDiscrepancyOrigin[]
+
+  @@index([locationId, itemRef])
+  @@map("stock_discrepancy")
+  @@schema("folie_shop")
+}
+
+/// D'où vient un écart : les ventes qui l'ont ouvert, puis creusé.
+model FolieShopStockDiscrepancyOrigin {
+  discrepancyId String                    @map("discrepancy_id")
+  discrepancy   FolieShopStockDiscrepancy @relation(fields: [discrepancyId], references: [id], onDelete: Restrict)
+  shopSalesId   String                    @map("shop_sales_id")
+  shopSales     FolieShopStockShopSales   @relation(fields: [shopSalesId], references: [id], onDelete: Restrict)
+  pieces        Int
+  at            DateTime                  @db.Timestamptz(3)
+
+  @@id([discrepancyId, shopSalesId])
+  @@map("stock_discrepancy_origin")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Le réassort des boutiques, les retards de transfert et l'inventaire tournant
+// (lot S8 de documentation/folie-shop/plan-stock.md, § 10.1, § 10.2, § 10.4).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Le **seuil de réassort** d'un article à un point de vente (§ 10.1) :
+/// `0 <= minimum <= target`. Retiré, il reste écrit et ne propose plus rien.
+model FolieShopStockReplenishmentRule {
+  locationId  String                 @map("location_id")
+  location    FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef     String                 @map("item_ref")
+  minimum     Int
+  target      Int
+  withdrawnAt DateTime?              @map("withdrawn_at") @db.Timestamptz(3)
+
+  @@id([locationId, itemRef])
+  @@map("stock_replenishment_rule")
+  @@schema("folie_shop")
+}
+
+/// Un retard de transfert **déjà signalé** (§ 10.2) : la clé `(transfert, date
+/// prévue)` empêche d'avertir deux fois.
+model FolieShopStockTransferLatenessNotice {
+  transferId        String                 @map("transfer_id")
+  transfer          FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  expectedArrivalOn DateTime               @map("expected_arrival_on") @db.Date
+  noticedAt         DateTime               @map("noticed_at") @db.Timestamptz(3)
+
+  @@id([transferId, expectedArrivalOn])
+  @@map("stock_transfer_lateness_notice")
+  @@schema("folie_shop")
+}
+
+/// Quand un carton a pris ou rendu des pièces d'une étagère : le registre ne le
+/// sait pas, et un inventaire lu sans réseau doit le savoir (§ 6). Ajout seul.
+model FolieShopStockPickChange {
+  transferId String                 @map("transfer_id")
+  transfer   FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  binId      String                 @map("bin_id")
+  itemRef    String                 @map("item_ref")
+  changedAt  DateTime               @map("changed_at") @db.Timestamptz(3)
+
+  @@id([transferId, binId, itemRef, changedAt])
+  @@index([binId, itemRef, changedAt])
+  @@map("stock_pick_change")
+  @@schema("folie_shop")
+}
+
+/// Les **fréquences de l'inventaire tournant** (§ 10.4), une seule ligne.
+/// Absente : un, trois et douze mois.
+model FolieShopStockCountCadence {
+  /// Toujours `company` (`stock_count_cadence_single`).
+  id      String @id
+  aMonths Int    @map("a_months")
+  bMonths Int    @map("b_months")
+  cMonths Int    @map("c_months")
+
+  @@map("stock_count_cadence")
+  @@schema("folie_shop")
+}
+
+/// Le dernier inventaire validé qui a cherché un article **partout** dans un
+/// emplacement, et quand (§ 10.4).
+model FolieShopStockLastCount {
+  locationId String                 @map("location_id")
+  location   FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef    String                 @map("item_ref")
+  countId    String                 @map("count_id")
+  count      FolieShopStockCount    @relation(fields: [countId], references: [id], onDelete: Restrict)
+  countedAt  DateTime               @map("counted_at") @db.Timestamptz(3)
+
+  @@id([locationId, itemRef])
+  @@map("stock_last_count")
+  @@schema("folie_shop")
+}
+
+/// Un **doute** sur un solde (§ 10.4) : une étagère trouvée vide. Un article
+/// n'en a qu'un d'ouvert par entrepôt ; un inventaire validé le lève.
+model FolieShopStockDoubt {
+  id               String                 @id
+  locationId       String                 @map("location_id")
+  location         FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef          String                 @map("item_ref")
+  /// L'étagère du dernier signalement.
+  binId            String                 @map("bin_id")
+  raisedAt         DateTime               @map("raised_at") @db.Timestamptz(3)
+  /// Le dernier signalement : un comptage plus ancien ne le lève pas.
+  lastRaisedAt     DateTime               @map("last_raised_at") @db.Timestamptz(3)
+  settledAt        DateTime?              @map("settled_at") @db.Timestamptz(3)
+  settledByCountId String?                @map("settled_by_count_id")
+  settledByCount   FolieShopStockCount?   @relation(fields: [settledByCountId], references: [id], onDelete: Restrict)
+
+  @@index([locationId, itemRef])
+  @@map("stock_doubt")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les saisons, leur budget d'achat et leur plan de ventes, et les réglages des
+// prévisions (lot S8 de documentation/folie-shop/plan-stock.md, § 10.3 et
+// § 10.3 bis). Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// `product_id`, `category_id` et `size_code` sont ceux du catalogue, sans clé
+// étrangère : les achats ne lisent pas ses tables.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Une **saison** (`PE27`) : quand on l'achète, quand on la vend. Les jours
+/// sont de Paris, bornes comprises (`season_days_in_order`).
+model FolieShopSeason {
+  id         String                    @id
+  /// En capitales ; unique, archivées comprises.
+  code       String                    @unique
+  buyingFrom DateTime                  @map("buying_from") @db.Date
+  buyingTo   DateTime                  @map("buying_to") @db.Date
+  salesFrom  DateTime                  @map("sales_from") @db.Date
+  salesTo    DateTime                  @map("sales_to") @db.Date
+  status     FolieShopPurchasingStatus @default(active)
+  products   FolieShopSeasonProduct[]
+  rates      FolieShopSeasonPlanRate[]
+  budgets    FolieShopSeasonBudget[]
+  orders     FolieShopPurchaseOrder[]
+  acceptances FolieShopOrderBudgetAcceptance[]
+
+  @@map("season")
+  @@schema("folie_shop")
+}
+
+/// Un produit de l'**assortiment** d'une saison, et sa ligne du plan de ventes.
+model FolieShopSeasonProduct {
+  seasonId            String          @map("season_id")
+  season              FolieShopSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  productId           String          @map("product_id")
+  /// Permanent : il se réassort à sa vitesse de vente, pas par le plan.
+  carryOver           Boolean         @map("carry_over")
+  /// Les pièces à vendre sur la saison ; `null` : pas encore visées.
+  targetPieces        Int?            @map("target_pieces")
+  /// Les produits dont la vente sert de première estimation à un produit neuf.
+  referenceProductIds String[]        @default([]) @map("reference_product_ids")
+
+  @@id([seasonId, productId])
+  @@index([productId])
+  @@map("season_product")
+  @@schema("folie_shop")
+}
+
+/// Le **taux de plan** d'une devise pour une saison, en millionièmes : combien
+/// d'unités de la devise valent un euro.
+model FolieShopSeasonPlanRate {
+  seasonId      String          @map("season_id")
+  season        FolieShopSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  currencyCode  String          @map("currency_code")
+  perEuroMicros BigInt          @map("per_euro_micros")
+
+  @@id([seasonId, currencyCode])
+  @@map("season_plan_rate")
+  @@schema("folie_shop")
+}
+
+/// Le **budget d'achat** d'une catégorie pour une saison, en centimes d'euro de coût.
+model FolieShopSeasonBudget {
+  seasonId    String          @map("season_id")
+  season      FolieShopSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  categoryId  String          @map("category_id")
+  budgetCents BigInt          @map("budget_cents")
+
+  @@id([seasonId, categoryId])
+  @@map("season_budget")
+  @@schema("folie_shop")
+}
+
+/// Un **accord sur le budget** : une personne qui voit les montants accepte
+/// qu'un brouillon dépasse. Le dernier de la commande vaut, en ajout seulement.
+model FolieShopOrderBudgetAcceptance {
+  id         String                               @id
+  orderId    String                               @map("order_id")
+  order      FolieShopPurchaseOrder               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  seasonId   String                               @map("season_id")
+  season     FolieShopSeason                      @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  acceptedBy String                               @map("accepted_by")
+  acceptedAt DateTime                             @map("accepted_at") @db.Timestamptz(3)
+  lines      FolieShopOrderBudgetAcceptanceLine[]
+
+  @@index([orderId, acceptedAt])
+  @@index([seasonId])
+  @@map("order_budget_acceptance")
+  @@schema("folie_shop")
+}
+
+/// Ce qui a été accepté pour une catégorie, figé, en centimes d'euro.
+model FolieShopOrderBudgetAcceptanceLine {
+  acceptanceId  String                         @map("acceptance_id")
+  acceptance    FolieShopOrderBudgetAcceptance @relation(fields: [acceptanceId], references: [id], onDelete: Restrict)
+  categoryId    String                         @map("category_id")
+  budgetCents   BigInt                         @map("budget_cents")
+  /// Sans la commande.
+  engagedCents  BigInt                         @map("engaged_cents")
+  receivedCents BigInt                         @map("received_cents")
+  orderCents    BigInt                         @map("order_cents")
+  /// `null` : non comparable, un taux de plan manquait.
+  overrunCents  BigInt?                        @map("overrun_cents")
+  uncounted     FolieShopOrderBudgetAcceptanceUncounted[]
+
+  @@id([acceptanceId, categoryId])
+  @@map("order_budget_acceptance_line")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'une devise sans taux de plan pesait dans la catégorie acceptée, en
+/// unité mineure de la devise.
+model FolieShopOrderBudgetAcceptanceUncounted {
+  acceptanceId String                             @map("acceptance_id")
+  categoryId   String                             @map("category_id")
+  line         FolieShopOrderBudgetAcceptanceLine @relation(fields: [acceptanceId, categoryId], references: [acceptanceId, categoryId], onDelete: Restrict)
+  currencyCode String                             @map("currency_code")
+  amountMinor  BigInt                             @map("amount_minor")
+
+  @@id([acceptanceId, categoryId, currencyCode])
+  @@map("order_budget_acceptance_uncounted")
+  @@schema("folie_shop")
+}
+
+/// La **courbe de tailles** saisie d'une catégorie, tant qu'aucune saison
+/// passée n'en donne une. Retirée, elle reste écrite.
+model FolieShopSizeCurve {
+  categoryId  String                     @id @map("category_id")
+  withdrawnAt DateTime?                  @map("withdrawn_at") @db.Timestamptz(3)
+  weights     FolieShopSizeCurveWeight[]
+
+  @@map("size_curve")
+  @@schema("folie_shop")
+}
+
+model FolieShopSizeCurveWeight {
+  categoryId String             @map("category_id")
+  curve      FolieShopSizeCurve @relation(fields: [categoryId], references: [categoryId], onDelete: Restrict)
+  sizeCode   String             @map("size_code")
+  /// Sa part, relative aux autres.
+  weight     Int
+
+  @@id([categoryId, sizeCode])
+  @@map("size_curve_weight")
+  @@schema("folie_shop")
+}
+
+/// La **couverture voulue** d'une catégorie : combien de semaines de ventes une
+/// commande doit couvrir après son arrivée. Retirée, elle reste écrite.
+model FolieShopPurchaseCoverage {
+  categoryId  String    @id @map("category_id")
+  weeks       Int
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+
+  @@map("purchase_coverage")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les kits (lot S10 de documentation/folie-shop/plan-stock.md, § 7.5).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// La façon de tenir un kit (§ 7.5) : `assembled`, il a un stock réel ;
+/// `virtual`, son disponible se calcule sur ses composants.
+enum FolieShopStockKitMode {
+  assembled
+  virtual
+
+  @@map("stock_kit_mode")
+  @@schema("folie_shop")
+}
+
+/// Assembler ou désassembler.
+enum FolieShopStockKitOperation {
+  assemble
+  disassemble
+
+  @@map("stock_kit_operation")
+  @@schema("folie_shop")
+}
+
+/// La **recette d'un kit** (§ 7.5). Elle ne change jamais, elle s'archive. Une
+/// seule en service par kit : une unicité partielle posée par la migration
+/// (`stock_kit_recipe_single_active`).
+model FolieShopStockKitRecipe {
+  id         String                @id
+  /// Le SKU du kit.
+  kitRef     String                @map("kit_ref")
+  mode       FolieShopStockKitMode
+  status     FolieShopStockStatus  @default(active)
+  declaredAt DateTime              @map("declared_at") @db.Timestamptz(3)
+  archivedAt DateTime?             @map("archived_at") @db.Timestamptz(3)
+
+  components FolieShopStockKitRecipeComponent[]
+  orders     FolieShopStockKitOrder[]
+
+  @@index([kitRef])
+  @@map("stock_kit_recipe")
+  @@schema("folie_shop")
+}
+
+model FolieShopStockKitRecipeComponent {
+  recipeId String                  @map("recipe_id")
+  recipe   FolieShopStockKitRecipe @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  itemRef  String                  @map("item_ref")
+  /// Par kit.
+  quantity Int
+
+  @@id([recipeId, itemRef])
+  @@index([itemRef])
+  @@map("stock_kit_recipe_component")
+  @@schema("folie_shop")
+}
+
+/// Un **assemblage ou un désassemblage** (§ 7.5) : figé dès qu'il est écrit.
+/// Sa valeur est au registre, dans ses mouvements `kit_assembly`.
+model FolieShopStockKitOrder {
+  id          String                     @id
+  /// `KIT-<année>-<numéro>` ; jamais réécrit.
+  reference   String                     @unique
+  operation   FolieShopStockKitOperation
+  recipeId    String                     @map("recipe_id")
+  recipe      FolieShopStockKitRecipe    @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  kitRef      String                     @map("kit_ref")
+  /// Combien de kits.
+  quantity    Int
+  locationId  String                     @map("location_id")
+  location    FolieShopStockLocation     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  binId       String                     @map("bin_id")
+  binCode     String                     @map("bin_code")
+  performedBy String                     @map("performed_by")
+  performedAt DateTime                   @map("performed_at") @db.Timestamptz(3)
+
+  lines FolieShopStockKitOrderLine[]
+
+  @@index([performedAt])
+  @@index([recipeId])
+  @@index([locationId])
+  @@map("stock_kit_order")
+  @@schema("folie_shop")
+}
+
+/// Les pièces d'un composant, pour tous les kits de l'ordre.
+model FolieShopStockKitOrderLine {
+  orderId  String                 @map("order_id")
+  order    FolieShopStockKitOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  itemRef  String                 @map("item_ref")
+  quantity Int
+
+  @@id([orderId, itemRef])
+  @@map("stock_kit_order_line")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Ce que le stock tient pour la boutique en ligne : sources, ventes, précommandes,
+// retours clients (lot S9 de documentation/folie-shop/plan-stock.md, § 7).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`. Une ligne de commande
+// y est une référence opaque : ni nom, ni adresse, ni montant.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Ce qu'une **boutique** ouvre à la vente en ligne (§ 7.4). Sans ligne, elle
+/// n'ouvre rien.
+model FolieShopStockWebSource {
+  locationId  String                 @id @map("location_id")
+  location    FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  /// Commander en ligne, retirer ici.
+  pickup      Boolean
+  /// Une commande en ligne peut partir d'ici.
+  shipping    Boolean
+  /// L'ordre d'essai entre boutiques : la plus petite d'abord.
+  priority    Int
+  /// Par article, les pièces que la vente en ligne ne voit jamais.
+  safetyStock Int                    @map("safety_stock")
+
+  @@map("stock_web_source")
+  @@schema("folie_shop")
+}
+
+/// Une **ligne de commande en ligne dont les pièces sont parties** : sa clé
+/// tient qu'une ligne ne se vend qu'une fois. Sa valeur est au registre, dans
+/// ses mouvements `sale`.
+model FolieShopStockOrderLineSale {
+  orderLineRef String                 @id @map("order_line_ref")
+  /// L'emplacement qui l'a servie : l'en-ligne, ou une boutique.
+  locationId   String                 @map("location_id")
+  location     FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  soldAt       DateTime               @map("sold_at") @db.Timestamptz(3)
+
+  items   FolieShopStockOrderLineSaleItem[]
+  returns FolieShopStockCustomerReturn[]
+
+  @@index([locationId])
+  @@map("stock_order_line_sale")
+  @@schema("folie_shop")
+}
+
+/// Un article sorti avec la ligne (un par composant pour un kit virtuel), et ce
+/// qui en est revenu : jamais plus que vendu (un CHECK le tient).
+model FolieShopStockOrderLineSaleItem {
+  orderLineRef String                      @map("order_line_ref")
+  sale         FolieShopStockOrderLineSale @relation(fields: [orderLineRef], references: [orderLineRef], onDelete: Restrict)
+  itemRef      String                      @map("item_ref")
+  quantity     Int
+  /// Rentrées, remises en vente ou abîmées ; une pièce perdue n'y est pas.
+  returned     Int                         @default(0)
+
+  @@id([orderLineRef, itemRef])
+  @@map("stock_order_line_sale_item")
+  @@schema("folie_shop")
+}
+
+/// Le **contingent de précommande** d'un article à un en-ligne (§ 7.2) : combien
+/// la boutique peut vendre de ce qui est à venir. À zéro, il est fermé.
+model FolieShopStockPreorderQuota {
+  locationId String                  @map("location_id")
+  location   FolieShopStockLocation  @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef    String                  @map("item_ref")
+  cap        Int
+  reserved   Int                     @default(0)
+  preorders  FolieShopStockPreorder[]
+
+  @@id([locationId, itemRef])
+  @@index([itemRef])
+  @@map("stock_preorder_quota")
+  @@schema("folie_shop")
+}
+
+/// L'état d'une précommande : une valeur écrite. Seule `live` pèse au contingent.
+enum FolieShopStockPreorderState {
+  live
+  served
+  released
+  expired
+
+  @@map("stock_preorder_state")
+  @@schema("folie_shop")
+}
+
+/// Une **précommande** : des pièces pas encore arrivées, promises à une ligne de
+/// commande. Servie en partie, elle garde son rang pour le reste.
+model FolieShopStockPreorder {
+  id           String                      @id
+  orderLineRef String                      @map("order_line_ref")
+  locationId   String                      @map("location_id")
+  itemRef      String                      @map("item_ref")
+  quota        FolieShopStockPreorderQuota @relation(fields: [locationId, itemRef], references: [locationId, itemRef], onDelete: Restrict)
+  quantity     Int
+  /// Les pièces arrivées, passées en réservation du stock.
+  served       Int                         @default(0)
+  state        FolieShopStockPreorderState @default(live)
+  /// `null` : elle ne s'échoit pas.
+  expiresAt    DateTime?                   @map("expires_at") @db.Timestamptz(3)
+  placedAt     DateTime                    @map("placed_at") @db.Timestamptz(3)
+  endedAt      DateTime?                   @map("ended_at") @db.Timestamptz(3)
+
+  @@index([orderLineRef])
+  @@index([locationId, itemRef, state, placedAt])
+  @@index([state, expiresAt])
+  @@map("stock_preorder")
+  @@schema("folie_shop")
+}
+
+/// Le verdict du contrôle d'une pièce rendue (§ 7.3) : une valeur écrite.
+enum FolieShopStockReturnVerdict {
+  restocked
+  damaged
+  lost
+
+  @@map("stock_return_verdict")
+  @@schema("folie_shop")
+}
+
+/// Un **retour client** (§ 7.3) : figé dès qu'il est écrit. Sa valeur est au
+/// registre, dans ses mouvements `customer_return` et `return_damaged`.
+model FolieShopStockCustomerReturn {
+  id           String                      @id
+  /// `RC-<année>-<numéro>` ; jamais réécrit.
+  reference    String                      @unique
+  orderLineRef String                      @map("order_line_ref")
+  sale         FolieShopStockOrderLineSale @relation(fields: [orderLineRef], references: [orderLineRef], onDelete: Restrict)
+  /// L'entrepôt où le colis est arrivé.
+  warehouseId  String                      @map("warehouse_id")
+  warehouse    FolieShopStockLocation      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  receivedBy   String                      @map("received_by")
+  receivedAt   DateTime                    @map("received_at") @db.Timestamptz(3)
+
+  lines FolieShopStockCustomerReturnLine[]
+
+  @@index([orderLineRef])
+  @@index([warehouseId])
+  @@index([receivedAt])
+  @@map("stock_customer_return")
+  @@schema("folie_shop")
+}
+
+model FolieShopStockCustomerReturnLine {
+  returnId     String                       @map("return_id")
+  return       FolieShopStockCustomerReturn @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  itemRef      String                       @map("item_ref")
+  verdict      FolieShopStockReturnVerdict
+  quantity     Int
+  /// Où la pièce est rentrée ; `null` pour une pièce perdue.
+  locationId   String?                      @map("location_id")
+  binId        String?                      @map("bin_id")
+
+  @@id([returnId, itemRef, verdict])
+  @@map("stock_customer_return_line")
   @@schema("folie_shop")
 }

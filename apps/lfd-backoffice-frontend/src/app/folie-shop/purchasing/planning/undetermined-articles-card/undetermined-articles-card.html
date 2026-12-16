@@ -1,0 +1,48 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Articles qu’on ne sait pas encore calculer"
+      subtitle="Un besoin se calcule sur une semaine entière de ventes et sur la couverture voulue de sa catégorie."
+    />
+    @if (uncovered() > 0) {
+      <p class="note" data-uncovered>
+        La couverture voulue se règle une fois par catégorie :
+        <a routerLink="/folie-shop/achats/reglages">voir toutes les catégories</a>.
+      </p>
+    }
+    <fold-data-table
+      caption="Articles sans besoin calculé"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns()"
+      [rows]="shown()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="actions" let-row>
+        @if (lacksCoverage(row)) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            [attr.aria-label]="'Régler la couverture pour ' + rowKey(row)"
+            (click)="cover(row)"
+            data-cover
+          >
+            Régler la couverture
+          </button>
+        }
+      </ng-template>
+    </fold-data-table>
+    @if (articles().length > pageSize) {
+      <fold-paginator
+        [currentPage]="page()"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[]"
+        [totalItems]="articles().length"
+        [labels]="labels"
+        (pageChange)="page.set($event)"
+      />
+    }
+  </div>
+</fold-card>

@@ -3,7 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { StockLocationRepository } from "../domain/ports/stock-location.repository.js";
-import { requireLocation } from "./location-support.js";
+import { holdLocation } from "./location-support.js";
 
 export class AddStockBinCommand {
   constructor(
@@ -29,10 +29,12 @@ export class AddStockBinHandler implements ICommandHandler<AddStockBinCommand, s
   ) {}
 
   async execute(command: AddStockBinCommand): Promise<string> {
-    const location = await requireLocation(this.locations, command.locationId);
     const binId = this.ids.next();
-    location.addBin(binId, command.code);
-    await this.uow.run(() => this.locations.save(location));
+    await this.uow.run(async () => {
+      const location = await holdLocation(this.locations, command.locationId);
+      location.addBin(binId, command.code);
+      await this.locations.save(location);
+    });
     return binId;
   }
 }

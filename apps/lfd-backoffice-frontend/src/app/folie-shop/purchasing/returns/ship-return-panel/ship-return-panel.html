@@ -1,0 +1,44 @@
+<fold-panel-header
+  title="Expédier le retour"
+  [subtitle]="shown().reference + ', pour ' + shown().supplierName"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    <p class="note">
+      {{ pieces() }} sortent du stock aussitôt. C’est sans retour possible : le retour ne se modifie
+      plus, et rien ne ramène les pièces au stock. Expédiez quand le colis part vraiment.
+    </p>
+    @if (changed()) {
+      <fold-callout variant="warning" announce data-changed>
+        Le retour a changé depuis que vous l’avez lu. Relisez-le, puis confirmez.
+      </fold-callout>
+    }
+    <fold-data-table
+      caption="Pièces qui repartent"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="shown().lines"
+      [rowKey]="rowKey"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Pas encore
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="shown().status !== 'draft' || shown().lines.length === 0"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+    data-confirm
+  >
+    Expédier {{ pieces() }}
+  </button>
+</fold-panel-footer>

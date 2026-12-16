@@ -1,0 +1,52 @@
+<fold-panel-header closeLabel="Fermer" title="Couverture voulue" [subtitle]="data().name" />
+<fold-panel-body>
+  <form id="coverage" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-number-input
+      label="Semaines de ventes à couvrir"
+      hint="Après l’arrivée d’une commande, son stock doit tenir aussi longtemps. Les délais du fournisseur s’ajoutent tout seuls."
+      required
+      integer
+      spinner="none"
+      [min]="1"
+      [max]="weeksMax"
+      [(value)]="weeks"
+    />
+    @if (data().weeks !== null) {
+      <div>
+        <fold-inline-confirm
+          message="Les produits permanents de cette catégorie ne se proposeront plus à l’achat."
+          (confirmed)="withdraw()"
+        >
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gesture.busy()"
+            data-withdraw
+          >
+            Retirer ce réglage
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="coverage"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

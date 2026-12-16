@@ -1,0 +1,43 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Écarts de coût"
+      subtitle="À part : ils ne changent pas la valeur du stock."
+    />
+    <p class="note" data-meaning>
+      Un coût connu trop tard : quand la facture ou le transport est arrivé, les pièces étaient déjà
+      parties. Avec un « + », on a payé plus que prévu ; avec un « - », moins.
+    </p>
+    <app-paged-section
+      loadingMessage="Chargement des écarts de coût…"
+      failedTitle="Impossible de charger les écarts de coût"
+      [reading]="reading"
+    >
+      <div class="content">
+        @if (items().length === 0) {
+          <fold-empty-state title="Aucun écart de coût sur la période">
+            <fold-icon empty-icon name="coins" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <p class="note" data-total>
+            En tout : <strong>{{ total() }}</strong
+            >.
+          </p>
+          <fold-data-table
+            caption="Écarts de coût de la période"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="items()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="source" let-row>
+              <app-source-link [source]="sourceOf(row)" />
+            </ng-template>
+          </fold-data-table>
+        }
+      </div>
+    </app-paged-section>
+  </div>
+</fold-card>

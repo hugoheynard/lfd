@@ -1,0 +1,11 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

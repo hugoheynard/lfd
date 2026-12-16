@@ -5,7 +5,8 @@ import { OncePerIntent } from "../../../../../platform/intent/once-per-intent.js
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { SellableVariantsReader, type Sellability } from "../../../../catalogue/channels/index.js";
-import { ActiveWarehousesReader } from "../../../../stock/channels/index.js";
+import { ActiveWarehousesReader, type ActiveWarehouse } from "../../../../stock/channels/index.js";
+import { SeasonNotFoundError } from "../../../planning/season/domain/errors/season-errors.js";
 import {
   SupplierPack,
   type SupplierPackSnapshot,
@@ -13,11 +14,15 @@ import {
 import { SupplierPackRepository } from "../../../supplier-pack/domain/ports/supplier-pack.repository.js";
 import { Supplier, type SupplierSnapshot } from "../../../supplier/domain/entities/supplier.js";
 import { SupplierNameHolders } from "../../../supplier/domain/ports/supplier-name-holders.js";
+import { SupplierOpenInvoices } from "../../../supplier/domain/ports/supplier-open-invoices.js";
 import { SupplierOpenOrders } from "../../../supplier/domain/ports/supplier-open-orders.js";
+import { SupplierOpenReturns } from "../../../supplier/domain/ports/supplier-open-returns.js";
 import { SupplierRepository } from "../../../supplier/domain/ports/supplier.repository.js";
 import { PurchaseOrder, type PurchaseOrderSnapshot } from "../../domain/entities/purchase-order.js";
 import { PurchaseOrderNumbering } from "../../domain/ports/purchase-order-numbering.js";
 import { PurchaseOrderRepository } from "../../domain/ports/purchase-order.repository.js";
+import { OrderSeasons } from "../../domain/ports/order-seasons.js";
+import { SeasonBudgetGate } from "../../domain/ports/season-budget.gate.js";
 import { ShippedOrderPieces, type ShippedOrder } from "../../domain/ports/shipped-order-pieces.js";
 
 /**
@@ -110,6 +115,24 @@ export class CalculatedOpenOrders extends SupplierOpenOrders {
   }
 }
 
+/** Les factures en brouillon de chaque fournisseur, réglées par le test ; aucune par défaut. */
+export class SettableOpenInvoices extends SupplierOpenInvoices {
+  readonly bySupplier = new Map<string, readonly string[]>();
+
+  numbersOf(supplierId: string): Promise<readonly string[]> {
+    return Promise.resolve(this.bySupplier.get(supplierId) ?? []);
+  }
+}
+
+/** Les retours ouverts de chaque fournisseur, réglés par le test ; aucun par défaut. */
+export class SettableOpenReturns extends SupplierOpenReturns {
+  readonly bySupplier = new Map<string, readonly string[]>();
+
+  referencesOf(supplierId: string): Promise<readonly string[]> {
+    return Promise.resolve(this.bySupplier.get(supplierId) ?? []);
+  }
+}
+
 /** Ce que les conteneurs emportent de chaque commande, réglé par le test ; rien par défaut. */
 export class SettableShippedPieces extends ShippedOrderPieces {
   readonly byOrder = new Map<string, ShippedOrder>();
@@ -166,6 +189,40 @@ export class SettableWarehouses extends ActiveWarehousesReader {
       ),
     );
   }
+
+  all(): Promise<readonly ActiveWarehouse[]> {
+    return Promise.resolve([...this.names].map(([id, name]) => ({ id, name })));
+  }
+}
+
+/** Les saisons en service, réglées par le test ; une inconnue se refuse. */
+export class SettableSeasons extends OrderSeasons {
+  readonly codes = new Map<string, string>();
+
+  openCode(seasonId: string): Promise<string> {
+    return this.code(seasonId);
+  }
+
+  code(seasonId: string): Promise<string> {
+    const code = this.codes.get(seasonId);
+    return code === undefined
+      ? Promise.reject(new SeasonNotFoundError(seasonId))
+      : Promise.resolve(code);
+  }
+}
+
+/** Le budget, réglé par le test : il laisse passer, ou refuse. */
+export class SettableBudgetGate extends SeasonBudgetGate {
+  refusal: Error | null = null;
+  readonly cleared: string[] = [];
+
+  clear(order: PurchaseOrder): Promise<void> {
+    if (this.refusal !== null) {
+      return Promise.reject(this.refusal);
+    }
+    this.cleared.push(order.id);
+    return Promise.resolve();
+  }
 }
 
 /** L'instant du test : une seule constante, que les assertions visent aussi. */
@@ -181,8 +238,12 @@ export function purchasingWorld() {
     packs: new InMemoryPacks(),
     orders,
     openOrders: new CalculatedOpenOrders(orders),
+    openInvoices: new SettableOpenInvoices(),
+    openReturns: new SettableOpenReturns(),
     shipped: new SettableShippedPieces(),
     numbering: new CountingNumbering(),
+    seasons: new SettableSeasons(),
+    budget: new SettableBudgetGate(),
     catalogue: new SettableCatalogue(),
     warehouses: new SettableWarehouses(),
     journal: new RecordingJournal(),

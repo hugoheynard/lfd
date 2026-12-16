@@ -1,0 +1,77 @@
+<fold-checkbox
+  label="Montrer aussi les lignes sans problème"
+  [checked]="showAll()"
+  (checkedChange)="showAll.set($event)"
+/>
+@if (visible().length === 0) {
+  <fold-empty-state
+    title="Aucune ligne à corriger"
+    subtitle="Chaque ligne du fichier se rattache à une commande en cours."
+  >
+    <fold-icon empty-icon name="check-circle" [size]="28" />
+  </fold-empty-state>
+} @else {
+  <fold-data-table
+    caption="Lignes de la liste de colisage"
+    narrowLayout="cards"
+    zebra
+    [columns]="columns"
+    [rows]="visible()"
+    [rowKey]="rowKey"
+  >
+    <ng-template foldCell="outcome" let-row>
+      <span class="outcome">
+        <fold-badge [variant]="badgeOf(rowOf(row)).variant" [content]="badgeOf(rowOf(row)).label" />
+        @if (detailOf(rowOf(row)); as detail) {
+          <span>{{ detail }}</span>
+        }
+      </span>
+    </ng-template>
+    <ng-template foldCell="sku" let-row>
+      <fold-input
+        size="sm"
+        [ariaLabel]="'Article, ligne ' + rowOf(row).line"
+        [placeholder]="rowOf(row).sku ?? 'FS-…'"
+        [disabled]="draftOf(rowOf(row)).discarded"
+        [value]="draftOf(rowOf(row)).sku"
+        (valueChange)="edit(rowOf(row), { sku: $event })"
+      />
+    </ng-template>
+    <ng-template foldCell="pieces" let-row>
+      <fold-number-input
+        size="sm"
+        integer
+        spinner="none"
+        [ariaLabel]="'Pièces, ligne ' + rowOf(row).line"
+        [placeholder]="rowOf(row).pieces === null ? '' : '' + rowOf(row).pieces"
+        [min]="1"
+        [disabled]="draftOf(rowOf(row)).discarded"
+        [value]="draftOf(rowOf(row)).pieces"
+        (valueChange)="edit(rowOf(row), { pieces: $event })"
+      />
+    </ng-template>
+    <ng-template foldCell="carton" let-row>
+      <fold-input
+        size="sm"
+        [ariaLabel]="'Carton, ligne ' + rowOf(row).line"
+        [placeholder]="rowOf(row).carton"
+        [disabled]="draftOf(rowOf(row)).discarded"
+        [value]="draftOf(rowOf(row)).carton"
+        (valueChange)="edit(rowOf(row), { carton: $event })"
+      />
+    </ng-template>
+    <ng-template foldCell="discard" let-row>
+      <fold-checkbox
+        [ariaLabel]="'Écarter la ligne ' + rowOf(row).line"
+        [checked]="draftOf(rowOf(row)).discarded"
+        (checkedChange)="edit(rowOf(row), { discarded: $event })"
+      />
+    </ng-template>
+  </fold-data-table>
+  @if (hidden() > 0) {
+    <fold-callout variant="info" data-hidden-rows>
+      {{ hidden() }} lignes de plus ne sont pas montrées. Corrigez celles-ci, puis relancez
+      l’aperçu.
+    </fold-callout>
+  }
+}

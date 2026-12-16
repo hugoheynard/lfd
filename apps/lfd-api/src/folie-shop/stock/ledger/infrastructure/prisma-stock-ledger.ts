@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { currentRequestContext } from "../../../../platform/context/request-context.store.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { staysInLocation } from "../domain/movement-reasons.js";
 import { StockLedger, type StockShortage } from "../domain/ports/stock-ledger.js";
 import type { StockMovement, StockPostingSource } from "../domain/stock-posting-line.js";
 
@@ -13,6 +14,7 @@ import type { StockMovement, StockPostingSource } from "../domain/stock-posting-
  * le physique reste positif, sur l'emplacement, tant qu'il reste au moins le
  * réservé. Zéro ligne touchée : la sortie est refusée, et rien ne se lit
  * avant d'écrire. Les `CHECK` de la base tiennent la même règle en dernier.
+ * Une revalorisation ne bouge aucune pièce : elle n'a pas de solde à écrire.
  */
 @Injectable()
 export class PrismaStockLedger extends StockLedger {
@@ -36,7 +38,7 @@ export class PrismaStockLedger extends StockLedger {
         actorId: actor.id,
       })),
     });
-    for (const movement of movements) {
+    for (const movement of movements.filter(({ delta }) => delta !== 0)) {
       const shortage = movement.delta > 0 ? await this.enter(movement) : await this.leave(movement);
       if (shortage !== null) {
         return shortage;
@@ -52,6 +54,9 @@ export class PrismaStockLedger extends StockLedger {
       VALUES (${locationId}, ${binId}, ${itemRef}, ${lotRef}, ${delta})
       ON CONFLICT ("location_id", "bin_id", "item_ref", "lot_ref")
       DO UPDATE SET "on_hand" = "stock_level"."on_hand" + EXCLUDED."on_hand"`;
+    if (staysInLocation(movement.reason)) {
+      return null;
+    }
     await this.prisma.$executeRaw`
       INSERT INTO "folie_shop"."stock_allocation" ("location_id", "item_ref", "lot_ref", "on_hand")
       VALUES (${locationId}, ${itemRef}, ${lotRef}, ${delta})
@@ -68,7 +73,10 @@ export class PrismaStockLedger extends StockLedger {
         AND "item_ref" = ${itemRef} AND "lot_ref" = ${lotRef}
         AND "on_hand" + ${delta} >= 0`;
     if (atBin === 0) {
-      return this.shortage(movement, await this.binOnHand(movement));
+      return { ...this.shortage(movement, await this.binOnHand(movement)), binId };
+    }
+    if (staysInLocation(movement.reason)) {
+      return null;
     }
     const atLocation = await this.prisma.$executeRaw`
       UPDATE "folie_shop"."stock_allocation" SET "on_hand" = "on_hand" + ${delta}

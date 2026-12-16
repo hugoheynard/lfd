@@ -1,0 +1,90 @@
+<fold-page-layout icon="coins" title="Valeur du stock" separator>
+  <p description>
+    Ce que les pièces ont coûté, frais d’approche compris. Jamais leur prix de vente.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    <fold-card>
+      <div class="content">
+        <fold-element-title
+          variant="title"
+          title="À quel moment ?"
+          subtitle="Pour un inventaire de fin d’exercice, choisissez son dernier jour."
+        />
+        <div class="choice">
+          <app-day-form
+            label="À la fin du jour"
+            action="Voir ce jour-là"
+            [max]="yesterday"
+            [saved]="jour() ?? null"
+            (submitted)="show($event)"
+          />
+          @if (jour() !== undefined) {
+            <a foldButton emphasis="outline" routerLink="/folie-shop/stock/valeur" data-now>
+              Voir maintenant
+            </a>
+          }
+        </div>
+      </div>
+    </fold-card>
+
+    <app-paged-section
+      loadingMessage="Calcul de la valeur…"
+      failedTitle="Impossible de lire la valeur du stock"
+      [reading]="reading"
+    >
+      <div class="content">
+        @if (total(); as sum) {
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" [title]="title()" />
+              <p class="note" data-total>
+                Le stock vaut <strong>{{ sum.value }}</strong
+                >, pour {{ sum.pieces }}.
+              </p>
+              @if (locations(); as places) {
+                @if (places.length > 0) {
+                  <fold-data-table
+                    caption="Valeur par emplacement"
+                    narrowLayout="cards"
+                    zebra
+                    [columns]="locationColumns"
+                    [rows]="places"
+                    [rowKey]="locationKey"
+                  />
+                }
+              } @else {
+                <p class="note" data-no-places>
+                  Pour un jour passé, la valeur se lit par article, pas par emplacement.
+                </p>
+              }
+            </div>
+          </fold-card>
+        }
+
+        @if (items().length === 0) {
+          <fold-empty-state
+            title="Aucune pièce en stock à ce moment"
+            subtitle="La valeur paraît dès qu’une réception est validée."
+          >
+            <fold-icon empty-icon name="coins" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <fold-element-title variant="title" title="Par article" />
+          <fold-data-table
+            caption="Valeur par article"
+            narrowLayout="cards"
+            zebra
+            [clickable]="canOpenItem()"
+            [columns]="itemColumns()"
+            [rows]="items()"
+            [rowKey]="itemKey"
+            (rowClick)="openItem($event.sku)"
+          />
+        }
+      </div>
+    </app-paged-section>
+  </div>
+</fold-page-layout>

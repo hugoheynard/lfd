@@ -1,0 +1,66 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Articles commandés"
+      [subtitle]="total() + '. Une ligne en cartons se lit article par article.'"
+    />
+    @if (rows().length === 0) {
+      <fold-empty-state
+        title="Aucun article"
+        [subtitle]="drafting() ? 'Ajoutez un premier article ci-dessous.' : ''"
+      >
+        <fold-icon empty-icon name="package" [size]="28" />
+      </fold-empty-state>
+    } @else {
+      <fold-data-table
+        caption="Articles de la commande"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="priced" let-row>
+          @if (rowOf(row).line.priced) {
+            Posé
+          } @else {
+            <fold-badge variant="warning" content="À poser" />
+          }
+        </ng-template>
+        <ng-template foldCell="actions" let-row>
+          @if (drafting()) {
+            @if (rowOf(row).first) {
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="neutral"
+                [disabled]="gestures.busy()"
+                [attr.aria-label]="'Retirer la ligne ' + rowOf(row).line.position"
+                (click)="remove(rowOf(row))"
+                data-remove-line
+              >
+                Retirer la ligne
+              </button>
+            }
+          } @else if (rowOf(row).item.pieces > 0) {
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              [attr.aria-label]="'Réduire la quantité de ' + rowOf(row).item.sku"
+              (click)="reduce(rowOf(row))"
+              data-reduce-line
+            >
+              Réduire
+            </button>
+          }
+        </ng-template>
+      </fold-data-table>
+    }
+    @if (drafting()) {
+      <app-add-order-line [order]="order()" (added)="changed.emit()" />
+    }
+  </div>
+</fold-card>

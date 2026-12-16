@@ -1,0 +1,82 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Que voulez-vous faire ?"
+      subtitle="Les pièces ne bougent pas de leur étagère : elles changent seulement de côté."
+    />
+    <fold-choice-group
+      label="Sens"
+      [columns]="2"
+      [value]="direction()"
+      (valueChange)="chooseDirection($event)"
+    >
+      <fold-choice-card
+        value="allocate"
+        title="Donner au web"
+        description="Les pièces pourront se vendre en ligne"
+      />
+      <fold-choice-card
+        value="deallocate"
+        title="Reprendre au web"
+        description="Les pièces reviennent à l’entrepôt"
+      />
+    </fold-choice-group>
+    <form class="form" (submit)="$event.preventDefault(); add()">
+      <fold-combobox
+        class="article"
+        label="Article"
+        placeholder="Chercher une référence"
+        emptyText="Aucune pièce de cette référence, ni à l’entrepôt ni au web"
+        size="lg"
+        [options]="options()"
+        [(value)]="sku"
+      />
+      <fold-number-input
+        class="quantity"
+        label="Quantité"
+        size="lg"
+        integer
+        [min]="1"
+        [max]="max"
+        [(value)]="quantity"
+      />
+      <button foldButton type="submit" size="lg" emphasis="outline" [disabled]="!canAdd()" data-add>
+        Ajouter
+      </button>
+    </form>
+    @if (rows().length > 0) {
+      <fold-data-table
+        caption="Articles demandés"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [attr.aria-label]="'Retirer ' + rowOf(row).sku"
+            (click)="remove(rowOf(row).sku)"
+          >
+            Retirer
+          </button>
+        </ng-template>
+      </fold-data-table>
+      <button
+        foldButton
+        type="button"
+        size="lg"
+        block
+        [loading]="busy()"
+        (click)="asked.emit()"
+        data-propose
+      >
+        Voir de quelles adresses
+      </button>
+    }
+  </div>
+</fold-card>

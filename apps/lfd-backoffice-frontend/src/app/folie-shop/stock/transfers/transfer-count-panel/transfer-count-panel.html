@@ -1,0 +1,64 @@
+<fold-panel-header
+  [title]="picking() ? 'Pièces prises' : 'Pièces arrivées'"
+  [subtitle]="subtitle()"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="transfer-count" class="body" (submit)="$event.preventDefault(); submit()">
+    <p class="lead">
+      {{
+        picking()
+          ? 'Écrivez le total pris à cette adresse, pas ce que vous ajoutez.'
+          : 'Écrivez le total arrivé, pas ce que vous ajoutez. Comptez aussi les pièces abîmées.'
+      }}
+      Il remplace ce que le scan a compté.
+    </p>
+    @if (data().sku === null) {
+      <fold-listbox
+        label="Article"
+        placeholder="Choisir un article du transfert"
+        size="lg"
+        required
+        [options]="skuOptions()"
+        [(value)]="sku"
+      />
+    }
+    @if (picking() && data().bin === null) {
+      <fold-listbox
+        label="Adresse"
+        placeholder="Choisir une adresse"
+        size="lg"
+        required
+        [options]="binOptions()"
+        [(value)]="binId"
+      />
+    }
+    <fold-number-input
+      label="Pièces, en tout"
+      size="lg"
+      integer
+      required
+      [min]="0"
+      [max]="max"
+      [(value)]="counted"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    size="lg"
+    form="transfer-count"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

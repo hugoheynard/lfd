@@ -1,13 +1,23 @@
+import { InvalidReversalReasonError } from "../../../shared/domain/purchasing-shared-errors.js";
 import {
+  CostAlreadyReversedError,
+  CostNotLateError,
   InvalidLandedCostAmountError,
   LandedCostNotFoundError,
   LandedCostsClosedError,
+  LateCostBeforeReceiptError,
 } from "../../domain/errors/landed-cost-errors.js";
 import { ShipmentNotFoundError } from "../../../shipment/domain/errors/shipment-errors.js";
 import { shipmentWorld } from "../../../shipment/application/__tests__/shipment-doubles.js";
 import { LandedCosts, type LandedCostsSnapshot } from "../../domain/entities/landed-costs.js";
 import { LandedCostsRepository } from "../../domain/ports/landed-costs.repository.js";
+import { RecordingRevaluationDesk } from "../../../supplier-invoice/application/__tests__/supplier-invoice-doubles.js";
+import { AddLateLandedCostCommand, AddLateLandedCostHandler } from "../add-late-landed-cost.js";
 import { AddLandedCostCommand, AddLandedCostHandler } from "../add-landed-cost.js";
+import {
+  ReverseLateLandedCostCommand,
+  ReverseLateLandedCostHandler,
+} from "../reverse-late-landed-cost.js";
 import { WithdrawLandedCostCommand, WithdrawLandedCostHandler } from "../withdraw-landed-cost.js";
 
 class InMemoryCosts extends LandedCostsRepository {
@@ -142,5 +152,86 @@ describe("les frais d'approche : les refus ne laissent aucune trace", () => {
       payload: { costId: id, kind: "customs_duty" },
     });
     expect(JSON.stringify(w.journal.facts)).not.toContain("48200");
+  });
+});
+
+describe("un frais connu après la réception", () => {
+  function receivedWorld() {
+    const w = world();
+    const desk = new RecordingRevaluationDesk([]);
+    w.costs.rows.set("sh-1", {
+      shipmentId: "sh-1",
+      shipmentReference: "MSKU-1",
+      shipmentStatus: "received",
+      costs: [],
+    });
+    const { costs, journal, uow, ids, clock, intents } = w;
+    return {
+      ...w,
+      desk,
+      addLate: new AddLateLandedCostHandler(costs, desk, journal, uow, ids, clock, intents),
+      reverse: new ReverseLateLandedCostHandler(costs, desk, journal, uow, clock),
+    };
+  }
+
+  it("s'écrit une fois par intention, part au stock, et ne se retire plus", async () => {
+    const w = receivedWorld();
+    const command = new AddLateLandedCostCommand("sh-1", DUTY, "staff-1", "k-1");
+    const id = await w.addLate.execute(command);
+    expect(await w.addLate.execute(command)).toBe(id);
+    expect(w.desk.lateCosts).toEqual([
+      { costId: id, shipmentId: "sh-1", amountCents: 48_200, allocation: "value" },
+    ]);
+    expect(w.costs.rows.get("sh-1")?.costs).toMatchObject([{ id, late: true, withdrawnAt: null }]);
+    expect(w.journal.types()).toEqual(["folie_shop_shipment.late_cost_added"]);
+    expect(JSON.stringify(w.journal.facts)).not.toContain("48200");
+    await expect(
+      w.withdraw.execute(new WithdrawLandedCostCommand("sh-1", id)),
+    ).rejects.toBeInstanceOf(LandedCostsClosedError);
+  });
+
+  it("se contre-passe une fois, avec un motif que le journal tait", async () => {
+    const w = receivedWorld();
+    const id = await w.addLate.execute(
+      new AddLateLandedCostCommand("sh-1", DUTY, "staff-1", "k-1"),
+    );
+    await expect(
+      w.reverse.execute(new ReverseLateLandedCostCommand("sh-1", id, " ")),
+    ).rejects.toBeInstanceOf(InvalidReversalReasonError);
+    await w.reverse.execute(new ReverseLateLandedCostCommand("sh-1", id, "saisi 482 € de trop"));
+    expect(w.desk.reversedCosts).toEqual([{ costId: id, shipmentId: "sh-1" }]);
+    expect(w.costs.rows.get("sh-1")?.costs).toMatchObject([
+      { amountCents: 48_200, reversal: { at: w.clock.now(), reason: "saisi 482 € de trop" } },
+    ]);
+    expect(w.journal.types().at(-1)).toBe("folie_shop_shipment.late_cost_reversed");
+    expect(JSON.stringify(w.journal.facts)).not.toContain("482");
+    await expect(
+      w.reverse.execute(new ReverseLateLandedCostCommand("sh-1", id, "encore")),
+    ).rejects.toBeInstanceOf(CostAlreadyReversedError);
+    expect(w.desk.reversedCosts).toHaveLength(1);
+  });
+
+  it("un frais saisi avant la réception ne se contre-passe pas", async () => {
+    const w = world();
+    const id = await w.add.execute(new AddLandedCostCommand("sh-1", DUTY, "staff-1", "k-1"));
+    const desk = new RecordingRevaluationDesk([]);
+    const reverse = new ReverseLateLandedCostHandler(w.costs, desk, w.journal, w.uow, w.clock);
+    await expect(
+      reverse.execute(new ReverseLateLandedCostCommand("sh-1", id, "erreur")),
+    ).rejects.toBeInstanceOf(CostNotLateError);
+    expect(desk.reversedCosts).toEqual([]);
+  });
+
+  it("est refusé avant la réception : rien écrit, rien demandé au stock", async () => {
+    const w = receivedWorld();
+    const row = w.costs.rows.get("sh-1");
+    if (row !== undefined) {
+      w.costs.rows.set("sh-1", { ...row, shipmentStatus: "arrived" });
+    }
+    await expect(
+      w.addLate.execute(new AddLateLandedCostCommand("sh-1", DUTY, "staff-1", "k-1")),
+    ).rejects.toBeInstanceOf(LateCostBeforeReceiptError);
+    expect(w.desk.lateCosts).toEqual([]);
+    expect(w.costs.rows.get("sh-1")?.costs).toEqual([]);
   });
 });

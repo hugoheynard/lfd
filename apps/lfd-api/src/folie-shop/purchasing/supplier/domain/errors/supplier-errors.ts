@@ -79,11 +79,29 @@ export class SupplierHasOpenOrdersError extends BusinessError {
   }
 }
 
+export class SupplierHasOpenInvoicesError extends BusinessError {
+  constructor(name: string, numbers: readonly string[]) {
+    super(
+      "folie_shop.supplier.has_open_invoices",
+      `Le fournisseur « ${name} » a des factures non validées (${numbers.join(", ")}) : validez-les ou annulez-les avant de l'archiver.`,
+    );
+  }
+}
+
+export class SupplierHasOpenReturnsError extends BusinessError {
+  constructor(name: string, references: readonly string[]) {
+    super(
+      "folie_shop.supplier.has_open_returns",
+      `Le fournisseur « ${name} » a des retours ouverts (${references.join(", ")}) : abandonnez ceux en brouillon, et soldez ceux qui sont partis, par un avoir ou un refus, avant de l'archiver.`,
+    );
+  }
+}
+
 export class SupplierArchivedError extends BusinessError {
   constructor(name: string) {
     super(
       "folie_shop.supplier.archived",
-      `Le fournisseur « ${name} » est archivé : restaurez-le avant de lui déclarer un carton ou de lui commander.`,
+      `Le fournisseur « ${name} » est archivé : restaurez-le avant de lui déclarer un carton, de lui commander, de saisir sa facture ou de lui renvoyer des pièces.`,
     );
   }
 }

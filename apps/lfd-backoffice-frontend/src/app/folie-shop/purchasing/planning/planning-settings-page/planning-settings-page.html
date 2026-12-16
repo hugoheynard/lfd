@@ -1,0 +1,75 @@
+<fold-page-layout icon="sliders" title="Réglages des achats" separator>
+  <p description>
+    Par catégorie : combien de temps une commande doit tenir, et comment une quantité se partage
+    entre les tailles.
+  </p>
+
+  <div class="content">
+    <app-purchasing-tabs />
+
+    <app-reading-section
+      loadingMessage="Chargement des réglages…"
+      failedTitle="Impossible de charger les réglages"
+      [reading]="reading"
+    >
+      @if (choices.state() === 'failed') {
+        <fold-callout variant="alert" data-categories-failed>
+          Les catégories n’ont pas pu être lues : il manque peut-être des lignes.
+          <button actions foldButton size="sm" emphasis="outline" (click)="choices.load()">
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+      @if (rows().length === 0) {
+        @if (choices.state() !== 'loading') {
+          <fold-empty-state
+            title="Aucune catégorie réglée"
+            subtitle="Sans couverture voulue, aucun produit permanent ne se propose à l’achat."
+          >
+            <fold-icon empty-icon name="sliders" [size]="28" />
+          </fold-empty-state>
+        }
+      } @else {
+        <fold-card>
+          <fold-data-table
+            caption="Réglages par catégorie"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns()"
+            [rows]="rows()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="actions" let-row>
+              <div class="actions">
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  [attr.aria-label]="'Régler la couverture de ' + row.name"
+                  (click)="editCoverage(row)"
+                  data-edit-coverage
+                >
+                  Couverture
+                </button>
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  [attr.aria-label]="'Régler la courbe de tailles de ' + row.name"
+                  (click)="editCurve(row)"
+                  data-edit-curve
+                >
+                  Tailles
+                </button>
+              </div>
+            </ng-template>
+          </fold-data-table>
+        </fold-card>
+      }
+      <p class="note">
+        Les délais de fabrication et de transport se règlent sur la fiche de chaque
+        <a routerLink="/folie-shop/achats/fournisseurs">fournisseur</a>.
+      </p>
+    </app-reading-section>
+  </div>
+</fold-page-layout>

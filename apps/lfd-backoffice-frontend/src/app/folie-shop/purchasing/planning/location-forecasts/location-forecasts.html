@@ -1,0 +1,19 @@
+@if (forecast().locations.length === 0) {
+  <p class="note">Cet article n’a encore été dans aucune boutique, ni en ligne.</p>
+} @else {
+  <fold-data-table
+    narrowLayout="cards"
+    density="compact"
+    [caption]="'Par point de vente, ' + forecast().sku"
+    [columns]="columns"
+    [rows]="forecast().locations"
+    [rowKey]="rowKey"
+  />
+  <p class="note">
+    Les semaines où l’article a manqué ne comptent pas.
+    @if (!forecast().seasonalityLearned) {
+      L’effet de la saison n’est pas encore pris en compte : il faut un an de ventes dans la
+      catégorie.
+    }
+  </p>
+}

@@ -1,0 +1,54 @@
+<fold-panel-header [title]="title()" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="correct-count" class="body" (submit)="$event.preventDefault(); submit()">
+    <p class="lead">
+      Écrivez le total de l’article, pas ce que vous ajoutez. Il remplace ce que le scan a compté.
+    </p>
+    @if (data().sku === null) {
+      <fold-input
+        label="Référence de l’article"
+        placeholder="FS-K7M3QT-M-03"
+        hint="Elle est sur la fiche du produit."
+        size="lg"
+        required
+        [(value)]="sku"
+      />
+    }
+    <fold-number-input
+      label="Pièces bonnes, en tout"
+      size="lg"
+      integer
+      required
+      [min]="0"
+      [max]="max"
+      [(value)]="good"
+    />
+    <fold-number-input
+      label="Pièces abîmées, en tout"
+      size="lg"
+      integer
+      required
+      [min]="0"
+      [max]="max"
+      [(value)]="damaged"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    size="lg"
+    form="correct-count"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

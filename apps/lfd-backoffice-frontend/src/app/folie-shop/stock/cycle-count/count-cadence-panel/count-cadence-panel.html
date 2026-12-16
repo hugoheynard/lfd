@@ -1,0 +1,59 @@
+<fold-panel-header
+  title="Tous les combien compter"
+  subtitle="Pour tous les entrepôts. Un nombre de mois entre deux comptages."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="count-cadence" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-number-input
+      label="Les articles qui se vendent le plus"
+      hint="À eux seuls, l’essentiel des ventes."
+      size="lg"
+      integer
+      required
+      [min]="1"
+      [max]="max"
+      [(value)]="often"
+    />
+    <fold-number-input
+      label="Ceux qui se vendent moins"
+      size="lg"
+      integer
+      required
+      [min]="1"
+      [max]="max"
+      [(value)]="sometimes"
+    />
+    <fold-number-input
+      label="Tous les autres"
+      hint="Ceux qui se vendent peu, ou pas encore."
+      size="lg"
+      integer
+      required
+      [min]="1"
+      [max]="max"
+      [(value)]="rarely"
+    />
+    @if (problem(); as message) {
+      <fold-callout variant="warning" announce data-problem>{{ message }}</fold-callout>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="count-cadence"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

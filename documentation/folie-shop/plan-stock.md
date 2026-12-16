@@ -1,8 +1,10 @@
 # Plan du stock de la Folie Shop
 
-> **État : 🟡 en cours** (2026-12-15). S1 à S5 sont bâtis sur 11 lots, côté
-> serveur seulement : aucun écran encore. Le détail est dans « Où on en est »,
-> ci-dessous. Le flux est celui de Hugo.
+> **État : 🟡 bâti, en attente de livraison** (2026-12-16). S1 à S5 sont en
+> production. S6 à S11 sont bâtis sur la branche `feat/folie-shop-stock-s6`,
+> écrans compris. La partie boutique de S9 attend le plan de la boutique en
+> ligne. Le détail est dans « Où on en est », ci-dessous. Le flux est celui de
+> Hugo.
 > Décidé par Hugo le 2026-12-14 : les achats sont suivis en amont de la
 > réception (« pour suivre ce qui va arriver »), et le plan couvre tout ce
 > qu'un stock complet demande : disponible, scan, cartons, seuils, retards,
@@ -18,77 +20,101 @@
 > fournisseur, retrait et expédition depuis une boutique, kits, scan sans
 > réseau.
 
+> **Pour comprendre comment ça marche**, lire la doc d'état :
+> [`le-stock-et-les-achats.md`](le-stock-et-les-achats.md). Ce plan garde le
+> pourquoi et ce qui reste à confirmer.
+
 ## Où on en est
 
-Au 2026-12-15, le serveur sait suivre la marchandise **de la commande au
-fournisseur jusqu'à son entrée à l'entrepôt**, avec ce qu'elle a coûté. Il ne
-sait pas encore la répartir entre les points de vente, ni la vendre. Et
-**rien ne se voit au back-office** : les écrans sont le lot S11.
+Au 2026-12-16, l'outil suit la marchandise **de la commande au fournisseur
+jusqu'à la vente en boutique**, avec ce qu'elle a coûté, au serveur et au
+back-office. Il ne vend pas en ligne : le stock est prêt pour la boutique, qui
+n'existe pas encore.
 
 ```mermaid
 flowchart LR
-    F["Fournisseur"] --> C["Commande fournisseur"]
-    C --> K["Conteneur"]
-    K --> R["Réception au scan"]
+    P["Saison, budget, prévisions"] --> F["Commande fournisseur"]
+    F --> C["Conteneur"]
+    C --> R["Réception au scan"]
     R --> E["Stock de l'entrepôt"]
-    E -.-> T["Transferts et inventaires"]
-    T -.-> V["Boutiques et site web"]
+    E --> T["Transferts, kits, inventaires"]
+    T --> V["Boutiques"]
+    T --> S["Stock du web"]
+    S -.-> W["Vente en ligne"]
     classDef fait fill:#d7f0dd,stroke:#2e7d4f,color:#111
     classDef reste fill:#f3f3f3,stroke:#999,color:#111
-    class F,C,K,R,E fait
-    class T,V reste
+    class P,F,C,R,E,T,V,S fait
+    class W reste
 ```
 
 En vert, ce qui est bâti ; en gris, ce qui reste.
 
-**Ce que le serveur sait faire**
+**Ce que l'équipe peut faire**
 
-- **Tenir le stock** (S1) : des entrepôts, des boutiques, un emplacement en
-  ligne, une quarantaine, avec leurs adresses. Chaque mouvement est écrit pour
-  toujours, et le stock ne descend jamais sous zéro.
-- **Promettre une pièce** (S2) : une réservation bloque une pièce pour un
-  panier ou un transfert, et expire toute seule. Deux paniers ne prennent
-  jamais la même dernière pièce.
-- **Commander** (S3) : des fournisseurs, leurs cartons, des commandes en pièces
-  ou en cartons, aux prix et dans la devise du fournisseur.
-- **Suivre ce qui arrive** (S4) : des conteneurs, leurs dates, leurs frais, la
-  liste de colisage lue d'un CSV, et une alerte à la cloche en cas de retard.
-- **Recevoir** (S5) : compter au scan, mettre l'abîmé à part, traiter une pièce
-  non annoncée, puis faire entrer le tout avec son coût complet.
+- **Acheter** : fournisseurs, cartons, commandes, conteneurs et leurs dates,
+  liste de colisage ; saisons, budget, prévisions et propositions de commande.
+- **Recevoir** au scan, même sans réseau : les lectures restent sur le poste et
+  partent une seule fois au retour du réseau.
+- **Contrôler ce qu'on paie** : facture rapprochée de la commande et du reçu,
+  frais arrivés après coup, retour au fournisseur et avoir, annulation d'une
+  erreur validée.
+- **Répartir** : transferts, stock du web, rangement, réassort proposé, kits.
+- **Compter** : inventaires, petite liste du jour, pertes, ventes d'une boutique,
+  approbation par une deuxième personne.
+- **Savoir ce que vaut le stock** : aujourd'hui, à une date passée, sur une
+  période, et un export par mois fini.
 
 **État de chaque lot**
 
-| Lot | Sujet                              | État                             | Commits                  |
-| --- | ---------------------------------- | -------------------------------- | ------------------------ |
-| S1  | Le socle du stock                  | ✅ en production                 | `bdd283913`, `db7fb3610` |
-| S2  | Les réservations                   | ✅ en production                 | `af673ed1d`, `8982fe80a` |
-| S3  | Les achats                         | 🟦 bâti, pas en production       | `83b8de320`, `8fa9afc57` |
-| S4  | Les conteneurs                     | 🟦 bâti, pas en production       | `c15b46821`, `ce23653a1` |
-| S5  | La réception et la valeur          | 🟦 bâti, pas en production       | `4ab76959b`              |
-| S6  | Transferts, inventaires, pertes    | 📝 à bâtir                       |                          |
-| S7  | Factures fournisseur, retours      | 📝 à bâtir                       |                          |
-| S8  | Seuils, budget d'achat, prévisions | 📝 à bâtir                       |                          |
-| S9  | Précommandes, retours clients      | 📝 attend le plan de la boutique |                          |
-| S10 | Kits                               | 📝 à bâtir                       |                          |
-| S11 | Les écrans                         | 📝 à bâtir                       |                          |
+| Lot | Sujet                           | État                                                         | Commits principaux                                                           |
+| --- | ------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| S1  | Le socle du stock               | ✅ en production                                             | `bdd283913`, `db7fb3610`                                                     |
+| S2  | Les réservations                | ✅ en production                                             | `af673ed1d`, `8982fe80a`                                                     |
+| S3  | Les achats                      | ✅ en production                                             | `83b8de320`, `8fa9afc57`                                                     |
+| S4  | Les conteneurs                  | ✅ en production                                             | `c15b46821`, `ce23653a1`                                                     |
+| S5  | La réception et la valeur       | ✅ en production                                             | `4ab76959b`                                                                  |
+| S6  | Transferts, inventaires, pertes | 🟦 sur la branche                                            | `2e280b011`, `564107bec`                                                     |
+| S7  | Factures, retours, valeur       | 🟦 sur la branche                                            | `8ca079964`, `2e538579d`, `3722250cf`                                        |
+| S8  | Réassort, saisons, prévisions   | 🟦 sur la branche                                            | `e46d7ffde`, `4ed64fe22`                                                     |
+| S9  | Précommandes, retours clients   | 🟦 le stock ; 📝 la boutique, qui attend son plan (§ 12 bis) | `67d3e5e06`                                                                  |
+| S10 | Kits                            | 🟦 sur la branche                                            | `3e0081470`                                                                  |
+| S11 | Les écrans                      | 🟦 sur la branche                                            | `aed2c4055`, `b631ac0c5`, `d1a4e9302`, `6f787040d`, `0baf42be3`, `6cd3334fc` |
 
-**Ce que les lots bâtis laissent ouvert**
+**Avant de s'en servir**
 
-- Les trois droits (`folie_shop_stock`, `folie_shop_purchasing`,
-  `folie_shop_stock_value`) ne sont accordés à personne par la migration : ils
-  s'accordent à l'écran des rôles.
-- La liste de colisage ne lit pas les fichiers Excel : il faut la dépendance
-  `exceljs`. D'ici là, on enregistre le fichier en CSV (S4).
-- Les gestes sur les emplacements n'écrivent rien au journal (S1).
-- Les faits des achats et des réceptions vont au journal, pas à la boîte
-  d'envoi. S9 y mettra ceux qu'il écoute (§ 7.2, § 11).
-- Archiver un fournisseur qui a une facture non rapprochée sera refusé avec les
-  factures (S7). `ReceivedQuantitiesReader` (§ 11) vient avec elles, et
-  `IncomingStockReader` avec les transferts (S6).
+- Accorder les trois droits (`folie_shop_stock`, `folie_shop_purchasing`,
+  `folie_shop_stock_value`) à l'écran des rôles : aucune migration ne les donne.
+- Régler le **seuil d'approbation** (Valeur, Approbations) : d'ici là, tout écart
+  et toute perte attendent une deuxième personne (§ 5.8).
+- Essayer sur place : le scan avec une vraie douchette, et une planche
+  d'étiquettes sur papier. Les deux n'ont été éprouvés que dans Chromium.
+
+**Ce qu'il faut savoir**
+
+- ⚠️ **Saisir les ventes et les pertes avant de compter** : une pièce déjà vue
+  manquante serait retirée deux fois, et le système ne peut pas le voir (§ 8).
+- ⚠️ Garder un produit dans **une seule saison de vente à la fois** (§ 10.5).
+- Un transfert remis en brouillon garde ce qui est déjà pris, mais ces pièces ne
+  sont plus réservées. L'écran le dit.
+- Un retour au fournisseur **expédié par erreur** se solde par un refus, puis un
+  inventaire remet les pièces (§ 4.8).
+- À l'arrivée d'un transfert, les pièces abîmées se comptent avec les autres,
+  puis partent en quarantaine par un second transfert.
+- Un conteneur qui part vers un autre entrepôt que celui de sa commande ne
+  prévient pas les précommandes quand son contenu change (§ 7.2).
+
+**Ce qui reste**
+
+- **La boutique en ligne**, dont le plan doit tenir le § 12 bis : vendre,
+  rembourser, prévenir le client. Les portes du stock existent, sans appelant.
+- Le format de l'export comptable (§ 13, Q6), et la durée de conservation du nom
+  de qui a compté, approuvé ou saisi (`documentation/legal/rgpd-registre.json`).
+- Un conteneur en retard ne liste pas encore les précommandes qu'il touche.
 
 Les choix faits en bâtissant sont dans les blocs « Tranché au bâti » : § 4.3
-(S3), § 4.5 (S4), § 5.4 (S2) et § 5.6 (S5). Ceux de S3, S4 et S5 attendent la
-confirmation de Hugo.
+(S3), § 4.5 (S4), § 5.4 (S2), § 5.6 (S5), § 5.7, § 5.8 et § 8 (S6), § 4.8 et
+§ 9.3 (S7), § 10.5 (S8), § 7.6 (S9 et S10), § 6 (S11). Ceux de S3 à S11
+attendent la confirmation de Hugo.
 
 ## 1. En deux mots
 
@@ -384,9 +410,11 @@ Le fournisseur envoie avec chaque conteneur sa **liste de colisage** : un
 fichier, carton par carton, de ce qu'il a chargé. L'importer remplit les
 lignes du conteneur au lieu de les saisir.
 
-- **Le fichier** : CSV, et XLSX (la forme la plus fréquente chez les
-  fournisseurs textile). S4 lit le CSV ; le XLSX reste à faire, avec une
-  bibliothèque standard (`exceljs`), absente du dépôt.
+- **Le fichier** : CSV ou XLSX, reconnu à son contenu. On choisit la feuille et la
+  ligne d'en-têtes. Il vient d'un tiers : taille, feuilles, lignes et cellules sont
+  bornées pendant la lecture (`xlsx-limits.ts`), et aucune formule n'est évaluée.
+  Ce qu'Excel a pu abîmer se demande au lieu de se deviner : un nombre de plus de
+  15 chiffres, une date née de « 6-8 », une quantité fusionnée.
 - **La correspondance** : une ligne se reconnaît par le SKU, le GTIN ou la
   référence fournisseur du modèle avec sa taille et sa couleur ; les colonnes
   se désignent une fois par fournisseur, et le système retient ce choix.
@@ -394,6 +422,10 @@ lignes du conteneur au lieu de les saisir.
   ligne, avec ce qui ne se rattache à rien (un code inconnu, une ligne qui
   dépasse le reste à expédier de la commande) ; on corrige ou on écarte, puis
   on confirme. Le fichier d'origine est gardé avec le conteneur.
+- **Ce qui part se voit** : l'aperçu montre les pièces qui diminuent ou quittent
+  le conteneur. Celles d'une commande **soldée** y sont reconnues à hauteur de ce
+  que le conteneur en porte déjà, jamais au-delà, et ne s'y remettent pas une fois
+  retirées : l'import refuse d'en retirer une que l'aperçu n'a pas montrée.
 - **Les cartons** : chaque carton de la liste garde son numéro et son contenu.
   À la réception, scanner l'étiquette d'un carton fermé compte son contenu
   annoncé d'un coup ; un carton ouvert se compte pièce par pièce.
@@ -423,10 +455,15 @@ coût** de la période. Les pièces étant fongibles en coût moyen, « encore e
 stock » se mesure ainsi, et seulement ainsi :
 
 ```
-fraction en stock = min(pièces reçues par ce conteneur, StockValue.quantity du SKU) ÷ pièces reçues par ce conteneur
+pièces reçues     = toutes celles de ce SKU dans les réceptions que le geste vise
+fraction en stock = min(pièces reçues, StockValue.quantity du SKU) ÷ pièces reçues
 part revalorisée  = arrondi(part × fraction en stock)
 écart de coût     = part − part revalorisée
 ```
+
+La fraction se mesure **une fois par SKU et par geste**, jamais ligne par
+ligne : deux réceptions de 10 pièces dont il en reste 10 compteraient sinon deux
+fois les mêmes, et le stock prendrait tout l'écart au lieu de la moitié.
 
 `StockValue.quantity` compte quarantaine et transit (§ 9.2). Si elle est à
 zéro, toute la part est un écart. Rien ne réécrit
@@ -466,9 +503,8 @@ _Les frais_
 
 _La liste de colisage_
 
-- **CSV seulement** (virgule, point-virgule ou tabulation ; UTF-8 ou
-  Windows-1252), par un petit lecteur testé. Un classeur XLSX est refusé avec
-  le geste à faire : l'enregistrer en CSV. Le lire demande `exceljs` ;
+- le CSV se lit avec une virgule, un point-virgule ou une tabulation, en UTF-8 ou
+  en Windows-1252, par un petit lecteur testé ;
 - la première ligne porte les en-têtes, et la colonne du carton est
   obligatoire ;
 - une liste vaut pour **un fournisseur** : elle remplace ses lignes du
@@ -561,6 +597,42 @@ stateDiagram-v2
   différence est un écart de coût de la période. Un refus du fournisseur solde
   à zéro : toute la valeur sortie est une perte, nommée comme telle.
 - Un retour fournisseur ouvert empêche d'archiver le fournisseur.
+
+**Tranché au bâti de S7** (2026-12-15), à confirmer par Hugo :
+
+_La facture_
+
+- une ligne vise un article de commande (un SKU), une seule fois par facture, et
+  toujours dans la devise de la commande ;
+- les trois sortes d'écart demandent un motif, « reçu non facturé » compris :
+  une facture partielle en demande donc un ;
+- un écart de prix ne se valide pas tant que des pièces de la ligne sont
+  attendues : on réceptionne d'abord. Une commande qui n'attend plus rien
+  revalorise ses seules pièces reçues ;
+- une acceptation vaut pour l'écart lu. S'il change avant la validation, elle est
+  redemandée ;
+- l'écart se convertit au taux figé de la réception où les pièces sont entrées,
+  réceptions dans l'ordre, après celles qu'une facture validée couvre déjà.
+
+_Corriger une erreur validée_
+
+- une facture validée et un frais tardif se **contre-passent** une fois, avec un
+  motif : ce qu'ils avaient écrit est relu au registre, jamais recalculé, et
+  repris en entier. Le stock ne rend **jamais plus** que ce que l'original y avait
+  mis, même s'il a remonté depuis ; le reste va en écart de coût. L'original
+  reste écrit ;
+- la facture la plus récente d'abord : une facture dont les pièces servent de
+  base à une autre ne se contre-passe pas avant elle.
+
+_Le retour au fournisseur_
+
+- son numéro est `RF-<année>-<numéro>` ; une ligne par article et par adresse ;
+- un brouillon ne réserve rien : le disponible se vérifie à l'expédition. Ni une
+  pièce promise ni une pièce déjà dans un carton ne part ;
+- l'écart entre la valeur sortie et l'avoir se répartit au prorata de la valeur
+  sortie. Un avoir plus grand donne un écart négatif ;
+- ⚠️ un retour **expédié par erreur** n'a pas de contre-passation : on le solde
+  par un refus, et un inventaire remet les pièces.
 
 ## 5. Le stock
 
@@ -870,6 +942,7 @@ d'arrivée prévue.
 stateDiagram-v2
     [*] --> draft
     draft --> prepared: préparer (réserve à l'origine)
+    prepared --> draft: remettre en brouillon (relâche)
     draft --> cancelled: abandonner
     prepared --> shipped: expédier (sortie de l'origine)
     prepared --> cancelled: annuler (relâche)
@@ -894,6 +967,33 @@ stateDiagram-v2
   n'en font qu'un (§ 5.1).
 
 Un transfert peut naître d'une **proposition de réassort** (§ 10.1).
+
+**Tranché au bâti de S6a** (2026-12-15), à confirmer par Hugo :
+
+_Le transfert_
+
+- son numéro est `TR-<année>-<numéro>`, tiré au brouillon dans l'année de Paris.
+  Son trajet ne change jamais : un autre trajet est un autre transfert ;
+- un transfert préparé se **remet en brouillon** : c'est la sortie quand une
+  pièce ne se trouve pas, puisqu'une expédition sort exactement ce qui est
+  réservé. Ce qui est déjà pris reste noté ;
+- le prélevé égale la ligne, SKU par SKU, ou l'expédition est refusée. Les
+  pièces qu'un autre transfert préparé a déjà prises ne sont plus proposées ;
+- une pièce comptée au-delà de l'expédié n'entre pas : on recompte, ou on
+  réceptionne l'expédié, on inventorie l'origine et on refait un transfert ;
+- rien de compté demande de confirmer que **tout est perdu** ;
+- le jour prévu se corrige jusqu'à la réception ; il est obligatoire au départ ;
+- un emplacement vers lequel un transfert est préparé ou en route ne s'archive
+  pas : ses pièces n'auraient plus où entrer.
+
+_L'allocation et le rangement_ (§ 5.1, § 5.2)
+
+- l'écriture porte toujours ses adresses : l'écran demande la proposition, puis
+  la renvoie telle quelle ou corrigée ;
+- elles n'ont pas de table : le registre et un fait du journal, reliés par
+  l'identifiant du geste, en sont la trace ;
+- une pièce **réservée** se range comme une autre : la réservation se tient à
+  l'emplacement, pas à l'étagère.
 
 ### 5.8 `StockCount` — l'inventaire
 
@@ -925,6 +1025,65 @@ La validation écrit un `count_adjust` par écart, valorisé comme au § 9.2.
 **L'inventaire tournant** (§ 10.4) n'est rien d'autre qu'une suite de petits
 inventaires que le système propose.
 
+**Tranché au bâti de S6b** (2026-12-15), à confirmer par Hugo :
+
+_Compter sans corriger deux fois_
+
+- l'attendu figé à l'ouverture ne sert qu'à l'écran. L'écart d'une ligne est
+  **compté moins ce que le système croyait au moment où on l'a comptée**, et il
+  s'applique au solde du moment de la validation ;
+- le solde d'une étagère additionne l'entrepôt et l'en-ligne, sans les pièces
+  déjà dans le carton d'un transfert préparé : elles n'y sont plus ;
+- si le solde bouge entre deux lectures d'une même ligne, même s'il revient,
+  la ligne se recompte depuis zéro. Si un autre inventaire a corrigé l'étagère
+  entre-temps, aussi ;
+- l'étagère ne couvre plus l'écart : la validation est refusée, et dit quoi
+  recompter ;
+- un compté à la main et une remise à zéro portent eux aussi un identifiant
+  tiré au poste. Sans lui, un renvoi tardif relirait un solde qui a bougé, et
+  inventerait un écart.
+
+_Ce qu'on compte_
+
+- un entrepôt, une boutique ou une quarantaine. L'en-ligne se compte avec son
+  entrepôt, et le transit ne se compte pas ;
+- un article demandé par son nom et introuvable a sa ligne, à zéro : il faut
+  dire qu'il n'y est pas ;
+- son numéro est `INV-<année>-<numéro>`, celui d'une perte
+  `PER-<année>-<numéro>`.
+
+_Les quatre yeux_
+
+- tant qu'aucun seuil n'est réglé, **tout** écart et toute perte attendent une
+  autre personne ;
+- un écart se pèse en additionnant les valeurs absolues : un plus ne compense
+  pas un moins. Il attend si cette somme est **strictement** au-dessus du seuil ;
+- des pièces **sans coût connu** attendent toujours une autre personne, à
+  l'inventaire comme en perte : leur zéro veut dire « inconnu », pas « sous le
+  seuil » ;
+- qui a ouvert, lu une pièce, écarté un code ou terminé n'approuve pas, même
+  après un renvoi au comptage. La base le refuse aussi ;
+- qui répond de la valeur du stock voit ce qui attend, avec sa valeur, sans
+  avoir le droit de compter.
+
+_Une perte_
+
+- elle ne touche ni une pièce promise, ni une pièce déjà dans un carton. En
+  attente, elle ne réserve rien : le disponible se revérifie à l'approbation ;
+- son motif est abîmé, volé, égaré, échantillon ou autre ; « autre »
+  s'explique ;
+- une perte en route reste écrite aussitôt. Au-dessus du seuil, ou sans seuil
+  réglé, elle sonne chez les porteurs de `folie_shop_stock_value`.
+
+_Les promesses en surplus_ (inventaire et ventes de boutique)
+
+- les plus récentes tombent d'abord, et chaque détenteur **en entier**. Un
+  transfert préparé revient au brouillon, ce qui en était pris reste noté ;
+- l'équipe le lit à la cloche et sur la fiche de l'inventaire ou des ventes,
+  par le numéro du transfert. Réacheminer une commande web vient avec S9 ;
+- une promesse née pendant le geste le fait refuser (« réessayez ») : rien
+  n'est écrit, et rien ne s'interbloque.
+
 ## 6. Le scan et les étiquettes
 
 **Ce qu'on scanne** : le GTIN d'une déclinaison (déjà au catalogue), le code
@@ -947,8 +1106,7 @@ sans GTIN, une **étiquette interne** qui porte son SKU en Code 128.
   la main avant validation.
 - **Sans réseau** : un entrepôt a souvent un wifi troué. L'écran de comptage
   (réception, préparation, inventaire) garde chaque scan dans le navigateur
-  (IndexedDB, par une petite bibliothèque standard ; aucune n'est au dépôt,
-  vérifié le 2026-12-14) et les envoie par lots dès que le réseau revient.
+  (IndexedDB, par `idb`) et les envoie par lots dès que le réseau revient.
   Chaque scan porte un identifiant tiré au poste, et la base tient
   `UNIQUE (session de comptage, identifiant du scan)` : l'envoi fait
   `INSERT … ON CONFLICT DO NOTHING`, donc un scan renvoyé, seul ou dans un lot
@@ -957,6 +1115,24 @@ sans GTIN, une **étiquette interne** qui porte son SKU en Code 128.
   et rien ne se compte double ; seule la **validation** demande le réseau, et
   elle refuse tant que des scans attendent d'être envoyés. L'écran montre en
   permanence combien de scans sont en attente.
+
+**Tranché au bâti de S11** (2026-12-16), à confirmer par Hugo :
+
+- une lecture s'écrit sur le poste **avant** d'être montrée comptée, et n'en sort
+  qu'une fois le lot accepté par le serveur, ou sur un retrait confirmé ;
+- un poste n'envoie que les lectures de la **personne connectée**. Celles d'une
+  autre attendent sa reconnexion : sinon elle pourrait approuver un inventaire
+  qu'elle a compté elle-même ;
+- valider, finir ou expédier attend que rien ne reste à envoyer sur ce poste. Un
+  autre poste ne se voit pas : le récapitulatif demande de vérifier ;
+- l'inventaire montre la quantité attendue pendant le comptage ;
+- les étiquettes s'impriment sur une planche A4 : 24 de 70 × 37 mm, ou 65 de
+  38,1 × 21,2 mm. Un article qui a un GTIN de 12 ou 13 chiffres porte un EAN-13,
+  les autres leur référence. Le QR dit **exactement le texte des barres** : deux
+  textes différents compteraient la pièce deux fois. Sur la petite planche, une
+  référence ne tient qu'en QR, qu'une douchette à code-barres simple ne lit pas ;
+- là où le navigateur n'a pas de lecteur (Safari), un moteur **servi par nous** le
+  remplace (`barcode-detector`), chargé au premier allumage de la caméra.
 
 ---
 
@@ -1094,6 +1270,37 @@ moyen connu fait répartir au nombre de pièces. Une recette utilisée ne change
 plus (elle s'archive, comme un carton fournisseur). La marge d'un kit virtuel
 se lit sur la somme des sorties de ses composants.
 
+### 7.6 Ce qui a été tranché en bâtissant S9 et S10
+
+Le 2026-12-16, à confirmer par Hugo.
+
+_La vente en ligne, vue du stock_ (aucun appelant à ce jour)
+
+- chaque ligne de commande est son propre détenteur, et n'a qu'une promesse.
+  Vendre une ligne deux fois ne sort ses pièces qu'une fois ;
+- le stock de sécurité se lit au moment de réserver : un réglage vaut aussitôt
+  pour tous les articles de la boutique ;
+- une ligne que sa boutique ne peut plus servir est réacheminée en entier, vers
+  une source qui expédie, ou pas du tout ;
+- une pièce rendue revient à la valeur de sa sortie. Une pièce dite perdue
+  n'épuise pas le droit au retour : arrivée plus tard, elle se rend ;
+- annuler une commande fournisseur ou un conteneur réduit l'à venir, et prévient
+  donc aussi des précommandes touchées ;
+- seule une **réception** sert les précommandes. Des pièces entrées autrement ne
+  les servent pas.
+
+_Les kits_
+
+- une recette ne change jamais : elle s'archive, et une autre la remplace.
+  Archivée, elle sert encore à désassembler ;
+- un article ne devient virtuel que s'il n'a ni pièces, ni promesse, ni arrivée,
+  ni seuil, ni écart ouvert ;
+- un kit virtuel ne se commande, ne se reçoit, ne se transfère ni ne se compte.
+  Ses ventes sortent ses composants, et c'est sur eux que les prévisions les
+  lisent ;
+- deux kits virtuels qui partagent un composant montrent chacun leur disponible :
+  ils ne s'additionnent pas.
+
 ## 8. Les boutiques physiques et leur caisse
 
 Rien ne s'encaisse au comptoir par notre système : une boutique a sa propre
@@ -1119,6 +1326,24 @@ SKU et dans une transaction :
 
 Les `CHECK` tiennent donc toujours, et aucun fait réel n'est perdu : il est
 soit écrit, soit ouvert en écart, jamais refusé.
+
+**Tranché au bâti de S6b** (2026-12-15), à confirmer par Hugo :
+
+- un lot par boutique et par jour de Paris, jamais un jour à venir. Un second
+  lot du même jour se dit **complément**, ou il est refusé ;
+- un SKU que le catalogue ignore est une faute de frappe : tout le lot est
+  refusé, et le refus le nomme ;
+- les pièces sortent de `GENERAL`, puis des adresses dans l'ordre de leur code,
+  et en dernier de celles qui sont dans un carton ;
+- un article n'a qu'un écart ouvert par boutique ; les ventes suivantes
+  l'augmentent, et chacune y reste nommée ;
+- un inventaire validé ferme l'écart s'il a cherché l'article **partout** dans
+  la boutique et **après** la dernière vente qui l'a creusé, même s'il n'a rien
+  trouvé à corriger. Un geste ouvre l'inventaire des articles en écart.
+
+⚠️ **Saisir les ventes avant de compter.** Une vente déjà faite et pas encore
+saisie manque sur l'étagère : l'inventaire la retire, puis sa saisie la retire
+une seconde fois. Le système ne peut pas le voir.
 
 ## 9. Le coût et la valeur du stock
 
@@ -1175,6 +1400,20 @@ retombe à zéro, en millicentimes.
 - **Un export comptable** du mois : entrées, sorties, pertes, écarts,
   variation de stock, en CSV. Le format se tranche avec la comptabilité
   (§ 13, Q6) ; le stock n'écrit pas d'écriture comptable.
+
+**Tranché au bâti de S7** (2026-12-15), à confirmer par Hugo :
+
+- **la marge n'est pas publiée** : le stock ignore le prix de vente. Il publie le
+  coût des ventes (`SalesCostReader`), par SKU et par période ; la marge se
+  lira là où les ventes portent leur prix ;
+- une période compte en jours de Paris. Ouverture, mouvements et clôture
+  s'enchaînent au millicentime ;
+- un inventaire en plus est une entrée, un inventaire en moins une perte ;
+- les frais qu'aucune ligne ne pouvait porter à la réception se lisent avec les
+  écarts de coût, sans y être recopiés ;
+- l'export ne sort que pour un **mois fini** : il ne changera plus. Ses totaux
+  sont l'arrondi de la somme exacte, et une ligne « Arrondi » dit la différence
+  avec le détail. Son format reste à confirmer (§ 13, Q6).
 
 Les colonnes de valeur sont en `bigint` : un stock de quelques millions
 d'euros dépasse déjà l'entier 32 bits en millicentimes.
@@ -1246,6 +1485,8 @@ des mois avant de la vendre. Le plan d'achat se tient donc par saison.
 - **Un produit neuf** n'a pas d'historique : on lui désigne un ou plusieurs
   **produits de référence** (« comme le t-shirt col rond de l'an dernier »),
   dont la vente de la saison correspondante sert de première estimation.
+  Un produit archivé peut servir de référence, jamais entrer dans
+  l'assortiment.
 - **L'écoulement** (`sell-through`) : par saison, produit et taille, la part
   vendue de ce qui a été reçu, semaine après semaine de la saison. C'est la
   mesure qui dit, en cours de saison, quoi réassortir et quoi solder (les
@@ -1262,6 +1503,52 @@ liste à compter par entrepôt, pour que chaque A soit compté une fois par mois
 chaque B par trimestre, chaque C par an, plus tout SKU dont le solde a été
 signalé douteux (un scan a trouvé une étagère vide). La liste devient un
 inventaire (§ 5.8) sur ces SKU ; les fréquences se règlent.
+
+### 10.5 Ce qui a été tranché en bâtissant S8
+
+Le 2026-12-16, à confirmer par Hugo.
+
+_Le réassort_
+
+- un stock rare sert **chacun jusqu'à son minimum**, puis seulement chacun
+  jusqu'à sa cible ; le plus démuni d'abord. Un besoin n'a qu'un entrepôt
+  d'origine, et l'en-ligne n'est servi que par celui qui l'héberge ;
+- ce qui est déjà en brouillon vers l'emplacement compte : deux clics ne
+  proposent pas deux fois les mêmes pièces. Les quantités se recalculent au clic ;
+- un transfert en retard sonne par le passage de nuit des conteneurs.
+
+_L'inventaire tournant_
+
+- les classes suivent le **coût** des ventes sur 12 mois, faute de prix de vente
+  au stock, pour toute la société. Un article sans coût connu est classé C ;
+- un article compté est un article qu'un inventaire **validé** a cherché partout
+  dans l'entrepôt. Les inventaires d'avant S8 ne sont pas repris : au départ tout
+  se lit « jamais compté ».
+
+_Le comptage sans réseau_
+
+- une lecture porte son **ancienneté**, une durée, pour ne pas dépendre de
+  l'horloge du poste. Si l'étagère a bougé depuis, la ligne se recompte.
+
+_Les saisons et le budget_
+
+- une commande choisit sa saison au brouillon, ou n'en a pas ;
+- l'accord d'un dépassement se donne sous `folie_shop_stock_value`, par quelqu'un
+  qui voit les montants ; passer la commande reste aux achats. L'accord tombe si
+  le dépassement grandit. Un taux de plan manquant demande le même accord ;
+- une catégorie sans budget ne bloque rien, et s'affiche comme telle ;
+- le budget suit le coût à la réception : un frais tardif ou un écart de facture
+  ne l'ajuste pas.
+
+_Les prévisions_
+
+- la vitesse de référence est celle de 12 semaines finies, ou de 52 si moins de 4
+  ont été observées. Sans semaine observée, il n'y a **aucun chiffre** ;
+- la saisonnalité est le rapport entre les semaines à venir et les semaines
+  mesurées : multiplier par l'indice seul compterait la saison deux fois ;
+- un permanent suit sa vitesse, un produit de saison son plan, jamais les deux ;
+- ⚠️ un produit dans **deux saisons ouvertes** voit son stock déduit des deux
+  plans : le garder dans une seule saison de vente à la fois.
 
 ---
 
@@ -1307,11 +1594,14 @@ préfixe ; les valeurs écrites sont `folie_shop_variant.added`,
   dans l'écran du stock (« 42 pièces d'un produit archivé »). Le catalogue ne
   refuse pas l'archivage ; le stock ne le refuse pas non plus, il le montre.
 
-**Deux de ces faits n'arrivent pas encore à la boîte d'envoi** :
-`CATALOGUE_DURABLE_FACTS` (`catalogue/channels/catalogue-facts.ts`) en
-déclare sept, sans `variant.reactivated` ni `product.archived`, qui ne vont
-qu'au journal (vérifié le 2026-12-14). Le lot S6 les y ajoute. Cela tranche
-la question ouverte du catalogue sur `variant.reactivated`.
+Tous ces faits partent à la boîte d'envoi (`CATALOGUE_DURABLE_FACTS`,
+`catalogue/channels/catalogue-facts.ts`), `variant.reactivated` et
+`product.archived` compris. **Le stock n'a pourtant aucun abonné** : « ce qui
+reste d'un produit archivé » et « les déclinaisons sans stock » se lisent à la
+demande, en croisant ses soldes avec deux lectures du catalogue
+(`ArchivedVariantsReader`, `ActiveVariantsReader`). Rien à tenir d'un fait à
+l'autre, donc rien qui se désaccorde. Commander une déclinaison arrêtée est
+refusé par les achats, qui lisent le catalogue au geste (`orderable-skus.ts`).
 
 `VariantByBarcodeReader` normalise le code lu comme le catalogue normalise le
 GTIN (`gtin_key`, complété à 14 chiffres) : un UPC-A à 12 chiffres et l'EAN-13

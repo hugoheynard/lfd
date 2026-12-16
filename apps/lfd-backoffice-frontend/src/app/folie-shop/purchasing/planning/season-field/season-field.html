@@ -1,0 +1,25 @@
+@switch (list().state()) {
+  @case ('ready') {
+    <fold-listbox
+      clearLabel="Aucune saison"
+      [label]="label()"
+      [hint]="hint()"
+      [placeholder]="placeholder()"
+      [optional]="optional()"
+      [allowClear]="optional()"
+      [options]="options()"
+      [(value)]="seasonId"
+    />
+  }
+  @case ('failed') {
+    <fold-callout variant="alert" data-seasons-failed>
+      Les saisons n’ont pas pu être lues.
+      <button actions foldButton type="button" size="sm" emphasis="outline" (click)="list().load()">
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+  @default {
+    <fold-loading message="Lecture des saisons…" />
+  }
+}

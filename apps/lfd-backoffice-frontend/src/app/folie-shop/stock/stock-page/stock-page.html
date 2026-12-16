@@ -1,0 +1,135 @@
+<fold-page-layout icon="warehouse" title="Stock" separator>
+  <p description>
+    Les pièces présentes, celles déjà promises à un panier ou à un transfert, et celles qui restent
+    disponibles.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    <fold-card>
+      <form class="search" (submit)="$event.preventDefault(); search()">
+        <fold-input
+          class="search-field"
+          label="Référence de l’article"
+          placeholder="FS-K7M3QT-M-03"
+          hint="Ouvre l’article à tous ses emplacements, avec ce qui arrive."
+          [value]="searchedSku()"
+          (valueChange)="searchedSku.set($event)"
+        />
+        <button
+          foldButton
+          type="submit"
+          emphasis="outline"
+          icon="search"
+          [disabled]="searchedSku().trim() === ''"
+        >
+          Voir l’article
+        </button>
+      </form>
+    </fold-card>
+
+    @switch (locationsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des emplacements…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les emplacements">
+          <button foldButton (click)="loadLocations()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (location(); as current) {
+          <fold-card>
+            <div class="content">
+              <app-stock-place-picker
+                [withBin]="true"
+                binPlaceholder="Toutes les adresses"
+                binClearLabel="Toutes les adresses"
+                [locations]="locations()"
+                [locationId]="locationId()"
+                [binId]="binId()"
+                (locationIdChange)="chooseLocation($event)"
+                (binIdChange)="chooseBin($event)"
+              />
+
+              @switch (stockState()) {
+                @case ('loading') {
+                  <fold-loading message="Chargement du stock…" />
+                }
+                @case ('error') {
+                  <fold-empty-state tone="alert" title="Impossible de charger le stock">
+                    <button foldButton (click)="reloadStock()">Réessayer</button>
+                  </fold-empty-state>
+                }
+                @default {
+                  @if (bin(); as shelf) {
+                    <fold-element-title
+                      variant="title"
+                      [title]="'Adresse ' + shelf.code"
+                      subtitle="Tout ce qui est posé sur l’étagère. Un entrepôt et la boutique en ligne qu’il héberge partagent leurs adresses : chaque ligne dit à qui sont les pièces."
+                    />
+                    @if (shelfRows().length === 0) {
+                      <fold-empty-state
+                        title="Aucune pièce à cette adresse"
+                        subtitle="Choisissez une autre adresse, ou « Toutes les adresses »."
+                      >
+                        <fold-icon empty-icon name="package" [size]="28" />
+                      </fold-empty-state>
+                    } @else {
+                      <fold-data-table
+                        narrowLayout="cards"
+                        zebra
+                        clickable
+                        [caption]="'Pièces à l’adresse ' + shelf.code"
+                        [columns]="shelfColumns()"
+                        [rows]="shelfRows()"
+                        [rowKey]="shelfRowKey"
+                        (rowClick)="openItem($event.sku)"
+                      >
+                        <ng-template foldCell="actions" let-row>
+                          @if (expectedShelf(row); as expected) {
+                            <app-empty-shelf-button [shelf]="expected" />
+                          }
+                        </ng-template>
+                      </fold-data-table>
+                    }
+                  } @else {
+                    <fold-element-title variant="title" [title]="current.name" />
+                    @if (locationRows().length === 0) {
+                      <fold-empty-state
+                        title="Aucune pièce à cet emplacement"
+                        subtitle="Les pièces paraissent ici dès qu’elles y entrent."
+                      >
+                        <fold-icon empty-icon name="package" [size]="28" />
+                      </fold-empty-state>
+                    } @else {
+                      <fold-data-table
+                        narrowLayout="cards"
+                        zebra
+                        clickable
+                        [caption]="'Stock de ' + current.name"
+                        [columns]="locationColumns"
+                        [rows]="locationRows()"
+                        [rowKey]="locationRowKey"
+                        (rowClick)="openItem($event.sku)"
+                      />
+                    }
+                  }
+                }
+              }
+            </div>
+          </fold-card>
+        } @else {
+          <fold-empty-state
+            title="Aucun emplacement en service"
+            subtitle="Le stock se range dans un entrepôt ou une boutique : ouvrez-en un d’abord."
+          >
+            <fold-icon empty-icon name="warehouse" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+          </fold-empty-state>
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

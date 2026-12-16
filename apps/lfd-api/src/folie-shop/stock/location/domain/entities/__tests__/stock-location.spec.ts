@@ -13,7 +13,7 @@ import {
 } from "../../errors/location-errors.js";
 import { StockLocation } from "../stock-location.js";
 
-const EMPTY = { holdsStock: false, activeHosted: [] };
+const EMPTY = { holdsStock: false, activeHosted: [], incomingTransfers: [] };
 
 function warehouse(id = "w1"): StockLocation {
   return StockLocation.openWarehouse({ id, name: "Entrepôt de Lyon", binId: `${id}-general` });
@@ -149,15 +149,15 @@ describe("StockLocation — l'archivage", () => {
   });
 
   it("refuse un emplacement qui a du stock, un entrepôt qui héberge encore", () => {
-    expect(() => warehouse().archive({ holdsStock: true, activeHosted: [] })).toThrow(
-      StockLocationHoldsStockError,
-    );
-    expect(() => warehouse().archive({ holdsStock: false, activeHosted: ["En ligne"] })).toThrow(
-      /héberge encore « En ligne »/u,
-    );
-    expect(() => warehouse().archive({ holdsStock: false, activeHosted: ["X"] })).toThrow(
-      StockLocationHostsActiveError,
-    );
+    expect(() =>
+      warehouse().archive({ holdsStock: true, activeHosted: [], incomingTransfers: [] }),
+    ).toThrow(StockLocationHoldsStockError);
+    expect(() =>
+      warehouse().archive({ holdsStock: false, activeHosted: ["En ligne"], incomingTransfers: [] }),
+    ).toThrow(/héberge encore « En ligne »/u);
+    expect(() =>
+      warehouse().archive({ holdsStock: false, activeHosted: ["X"], incomingTransfers: [] }),
+    ).toThrow(StockLocationHostsActiveError);
   });
 
   it("le transit ne s'archive pas", () => {

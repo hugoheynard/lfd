@@ -1,0 +1,19 @@
+<form class="form" (submit)="$event.preventDefault(); show()">
+  <fold-date class="field" label="Du" required [max]="today()" [(value)]="from" />
+  <fold-date
+    class="field"
+    label="Au"
+    required
+    [max]="today()"
+    [errors]="errors()"
+    [touched]="reversed()"
+    [(value)]="to"
+  />
+  <button foldButton type="submit" [disabled]="!canShow()">Afficher</button>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="thisMonth()">
+    Ce mois-ci
+  </button>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="previousMonth()">
+    Le mois dernier
+  </button>
+</form>

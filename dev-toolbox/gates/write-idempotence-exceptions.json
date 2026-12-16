@@ -410,6 +410,12 @@
       "verified": "2026-12-13"
     },
     {
+      "route": "apps/lfd-api/src/folie-shop/stock/doubt/http/admin-stock-doubts.controller.ts#raise",
+      "effects": ["creates"],
+      "reason": "un doute ouvert par article et par entrepôt : stock_doubt_single_open (index unique partiel de folie_shop.stock_doubt sur location_id et item_ref, settled_at NULL), lu sous le verrou de la valeur de l'article ; rejoué, le signalement rafraîchit le doute qu'il a ouvert. Rejoué après l'inventaire qui l'a levé, il en rouvre un : l'article se recompte une fois de trop, aucune pièce ne bouge",
+      "verified": "2026-12-16"
+    },
+    {
       "route": "apps/lfd-api/src/folie-shop/stock/location/http/admin-stock-locations.controller.ts#openOnline",
       "effects": ["creates"],
       "reason": "un en-ligne actif par entrepôt : stock_location_single_online (index unique partiel de folie_shop.stock_location sur hosted_in_id, kind = 'online' et status = 'active'), et le geste le vérifie avant (LocationUniqueness) ; rejouée, l'ouverture bute sur l'en-ligne qu'elle a ouvert (OnlineAlreadyHostedError, 409) avant toute écriture, et la base tranche une course",

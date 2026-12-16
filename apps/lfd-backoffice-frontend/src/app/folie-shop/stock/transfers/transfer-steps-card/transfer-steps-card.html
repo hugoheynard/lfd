@@ -1,0 +1,95 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" [title]="title()" [subtitle]="subtitle()" />
+    @if (blockers().length > 0) {
+      <div class="content">
+        <p class="lead" id="transfer-blockers">Avant de continuer :</p>
+        <ul class="blockers" aria-labelledby="transfer-blockers" data-blockers>
+          @for (blocker of blockers(); track blocker) {
+            <li>{{ blocker }}</li>
+          }
+        </ul>
+      </div>
+    }
+    @switch (transfer().status) {
+      @case ('draft') {
+        <button
+          foldButton
+          size="lg"
+          block
+          icon="check"
+          [disabled]="blockers().length > 0"
+          [loading]="gestures.busy()"
+          (click)="prepare()"
+          data-prepare
+        >
+          Réserver et préparer
+        </button>
+      }
+      @case ('prepared') {
+        <button
+          foldButton
+          size="lg"
+          block
+          icon="truck"
+          [disabled]="blockers().length > 0"
+          [loading]="checking()"
+          (click)="ship()"
+          data-ship
+        >
+          Relire et expédier
+        </button>
+      }
+      @case ('shipped') {
+        <button
+          foldButton
+          size="lg"
+          block
+          icon="package-check"
+          [disabled]="blockers().length > 0"
+          [loading]="checking()"
+          (click)="receive()"
+          data-receive
+        >
+          Relire les écarts et réceptionner
+        </button>
+      }
+    }
+    @if (cancellable()) {
+      <div class="exits">
+        @if (transfer().status === 'prepared') {
+          <fold-inline-confirm
+            intent="primary"
+            message="Les pièces ne seront plus réservées : elles pourront partir ailleurs. Ce qui est déjà pris reste noté."
+            (confirmed)="reopen()"
+          >
+            <button
+              foldButton
+              size="lg"
+              emphasis="outline"
+              intent="neutral"
+              [loading]="gestures.busy()"
+              data-reopen
+            >
+              Remettre en brouillon
+            </button>
+          </fold-inline-confirm>
+        }
+        <button
+          foldButton
+          size="lg"
+          emphasis="outline"
+          intent="danger"
+          [disabled]="desk.cancelHeld() !== null"
+          (click)="cancel()"
+          data-cancel
+        >
+          Annuler le transfert
+        </button>
+      </div>
+      @if (desk.cancelHeld(); as reason) {
+        <p class="lead" data-cancel-held>Pour annuler : {{ reason }}</p>
+      }
+    }
+  </div>
+</fold-card>

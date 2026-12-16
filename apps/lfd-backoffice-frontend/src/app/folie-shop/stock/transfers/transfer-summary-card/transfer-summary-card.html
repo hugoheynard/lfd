@@ -1,0 +1,34 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Trajet" />
+    <fold-field-list>
+      <fold-field label="De">{{ transfer().origin.name }} ({{ originKind() }})</fold-field>
+      <fold-field label="Vers"
+        >{{ transfer().destination.name }} ({{ destinationKind() }})</fold-field
+      >
+      <fold-field label="État">
+        <span class="state">
+          <fold-badge [variant]="statusTone()" [content]="statusLabel()" />
+          @if (transfer().late) {
+            <fold-badge variant="warning" content="En retard" data-late />
+          }
+        </span>
+      </fold-field>
+      <fold-field label="Arrivée prévue" placeholder="Pas encore donnée" [empty]="!expected()">{{
+        expected()
+      }}</fold-field>
+      @for (event of events(); track event.label) {
+        <fold-field [label]="event.label">{{ event.when }}</fold-field>
+      }
+    </fold-field-list>
+    @if (canChangeDay()) {
+      <app-day-form
+        label="Jour d’arrivée prévu"
+        action="Enregistrer le jour"
+        [saved]="transfer().expectedArrivalOn"
+        [busy]="gestures.busy()"
+        (submitted)="changeDay($event)"
+      />
+    }
+  </div>
+</fold-card>

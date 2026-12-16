@@ -533,9 +533,9 @@ async function triggerQualityUploadSweep(env: Env): Promise<void> {
     // la trace de la facturation comparée au bloc `payment`, chaque nuit.
     // Il ne corrige rien ; un écart sonne la cloche.
     "admin/accounting/bank-transfers/consistency",
-    // Les conteneurs de la Folie Shop devenus en retard
-    // (`documentation/folie-shop/plan-stock.md`, § 4.4) : un avis à la cloche
-    // par conteneur et par date prévue, jamais un par nuit.
+    // Les conteneurs et les transferts de la Folie Shop devenus en retard
+    // (`documentation/folie-shop/plan-stock.md`, § 4.4, § 10.2) : un avis à la
+    // cloche par envoi et par date prévue, jamais un par nuit.
     "folie-shop/admin/shipments/lateness-sweep",
     // Le rattrapage des codes NAF que l'annuaire n'a pas rendus à la
     // déclaration. En DERNIER : il attend un tiers, et un annuaire en panne ne

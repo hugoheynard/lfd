@@ -60,7 +60,19 @@ export class PrismaShippableItemsReader extends ShippableItemsReader {
     exceptShipmentId: string | null,
   ): Promise<readonly ShippableItem[]> {
     const rows = await this.prisma.folieShopPurchaseOrderItem.findMany({
-      where: { line: { order: { supplierId, status: "placed" } } },
+      where: {
+        OR: [
+          { line: { order: { supplierId, status: "placed" } } },
+          ...(exceptShipmentId === null
+            ? []
+            : [
+                {
+                  line: { order: { supplierId, status: "closed" as const } },
+                  shipmentLines: { some: { shipmentId: exceptShipmentId } },
+                },
+              ]),
+        ],
+      },
       select: ITEM_SELECT,
       orderBy: [
         { line: { order: { placedAt: "asc" } } },
@@ -122,6 +134,9 @@ function toItem(row: ItemRow, exceptShipmentId: string | null): ShippableItem {
     ordered: row.pieces,
     shippedElsewhere: [...row.shipmentLines, ...row.receiptLines]
       .filter((line) => line.shipmentId !== exceptShipmentId)
+      .reduce((sum, line) => sum + line.pieces, 0),
+    carriedHere: row.shipmentLines
+      .filter((line) => line.shipmentId === exceptShipmentId)
       .reduce((sum, line) => sum + line.pieces, 0),
   };
 }

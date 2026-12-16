@@ -1,0 +1,157 @@
+<fold-page-layout icon="store" title="Saisir les ventes d’un jour" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Ventes des boutiques"
+    routerLink="/folie-shop/stock/ventes"
+  />
+  <p description>
+    Ce que la caisse a vendu dans la journée, un total par article. Aucun prix à saisir.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des boutiques…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les boutiques">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (shopOptions().length === 0) {
+        <fold-empty-state
+          title="Aucune boutique en service"
+          subtitle="Les ventes se saisissent sur la boutique qui a encaissé."
+        >
+          <fold-icon empty-icon name="store" [size]="28" />
+          <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+        </fold-empty-state>
+      } @else {
+        <div class="content">
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" title="Où et quand" />
+              <div class="fields">
+                <fold-listbox
+                  class="field"
+                  label="Boutique"
+                  placeholder="Choisir une boutique"
+                  size="lg"
+                  required
+                  [options]="shopOptions()"
+                  [(value)]="shopId"
+                />
+                <fold-date
+                  class="field"
+                  label="Jour des ventes"
+                  size="lg"
+                  required
+                  [max]="today"
+                  [(value)]="soldOn"
+                />
+              </div>
+              @if (shopReadFailed()) {
+                <fold-callout variant="warning" announce data-shop-error>
+                  Le stock de cette boutique, ou ses jours déjà saisis, ne se chargent pas. Vous
+                  pouvez saisir quand même.
+                </fold-callout>
+              }
+              @if (alreadyRecorded()) {
+                <fold-callout variant="warning" announce data-already>
+                  Les ventes du {{ dayLabel() }} sont déjà saisies pour cette boutique. N’ajoutez
+                  que ce qui manquait.
+                </fold-callout>
+              }
+              @if (offersSupplement()) {
+                <fold-checkbox
+                  label="C’est un complément : ces ventes s’ajoutent à celles déjà saisies ce jour-là"
+                  [(checked)]="supplement"
+                />
+              }
+            </div>
+          </fold-card>
+
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" title="Scanner ou écrire" />
+              <app-scan-field
+                label="Scanner une pièce vendue"
+                hint="Son étiquette ou son code-barres : une lecture par pièce."
+                [verdict]="draft.verdict()"
+                (scanned)="scan($event)"
+              />
+              <form class="fields" (submit)="$event.preventDefault(); add()">
+                <fold-input
+                  class="field"
+                  label="Ou écrire la référence"
+                  placeholder="FS-K7M3QT-M-03"
+                  size="lg"
+                  autocomplete="off"
+                  [errors]="skuErrors()"
+                  [(value)]="sku"
+                />
+                <fold-number-input
+                  class="field"
+                  label="Quantité"
+                  size="lg"
+                  integer
+                  [min]="1"
+                  [max]="max"
+                  [(value)]="quantity"
+                />
+                <button
+                  foldButton
+                  type="submit"
+                  size="lg"
+                  emphasis="outline"
+                  [disabled]="!canAdd()"
+                >
+                  Ajouter à la liste
+                </button>
+              </form>
+            </div>
+          </fold-card>
+
+          <app-paste-sales-card [busy]="gesture.busy()" (added)="draft.add($event)" />
+
+          <app-sales-lines-card
+            [rows]="draft.rows()"
+            [busy]="gesture.busy()"
+            (removed)="draft.remove($event)"
+          />
+
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" title="Enregistrer" />
+              @if (gesture.refusal(); as message) {
+                <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+              }
+              @if (blockers().length > 0) {
+                <ul class="blockers" aria-label="Avant d’enregistrer" data-blockers>
+                  @for (blocker of blockers(); track blocker) {
+                    <li>{{ blocker }}</li>
+                  }
+                </ul>
+              }
+              <div>
+                <fold-inline-confirm intent="primary" [message]="recap()" (confirmed)="record()">
+                  <button
+                    foldButton
+                    size="lg"
+                    icon="check"
+                    [disabled]="blockers().length > 0"
+                    [loading]="gesture.busy()"
+                    data-record
+                  >
+                    Enregistrer les ventes
+                  </button>
+                </fold-inline-confirm>
+              </div>
+            </div>
+          </fold-card>
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

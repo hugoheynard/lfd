@@ -328,6 +328,22 @@ describe("le contenu : les frontières du reste à expédier", () => {
     );
   });
 
+  it("confirme ou réduit d'une liste les pièces d'une commande soldée déjà là, sans les monter", () => {
+    const shipment = plannedShipment();
+    shipment.setLine(shippable(), 5);
+    const closed = shippable({ orderStatus: "closed" });
+    shipment.loadList(["it-1"], [{ item: closed, pieces: 5 }]);
+    shipment.loadList(["it-1"], [{ item: closed, pieces: 3 }]);
+    expect(contents(shipment)).toEqual({ "it-1": 3 });
+    expect(() => shipment.loadList(["it-1"], [{ item: closed, pieces: 4 }])).toThrow(
+      OrderNotShippableError,
+    );
+    const cancelled = shippable({ orderStatus: "cancelled" });
+    expect(() => shipment.loadList(["it-1"], [{ item: cancelled, pieces: 3 }])).toThrow(
+      OrderNotShippableError,
+    );
+  });
+
   it("prend jusqu'au reste exact d'une liste, pas une pièce de plus", () => {
     const shipment = plannedShipment();
     const item = shippable({ ordered: 100, shippedElsewhere: 30 });

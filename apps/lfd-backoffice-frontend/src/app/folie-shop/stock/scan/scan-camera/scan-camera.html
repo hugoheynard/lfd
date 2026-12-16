@@ -1,0 +1,77 @@
+<div class="camera">
+  @switch (stage()) {
+    @case ('unsupported') {
+      <p class="note" data-camera-unsupported>
+        Cet appareil ne donne pas de caméra à la page. Scannez avec une douchette, ou écrivez la
+        référence à la main.
+      </p>
+    }
+    @default {
+      @if (stage() === 'starting' || stage() === 'scanning') {
+        <!-- La vidéo reste dans les deux états : la recréer redemanderait l'autorisation. -->
+        <video
+          #preview
+          class="preview"
+          [muted]="true"
+          playsinline
+          aria-label="Image de la caméra"
+        ></video>
+        @if (stage() === 'starting') {
+          <fold-loading message="Ouverture de la caméra…" />
+        } @else {
+          <p class="note">
+            Placez le code au centre de l’image. Deux pièces du même article : éloignez le code un
+            instant entre les deux.
+          </p>
+        }
+        <button
+          foldButton
+          size="lg"
+          block
+          emphasis="outline"
+          icon="close"
+          (click)="stop()"
+          data-camera-off
+        >
+          Éteindre la caméra
+        </button>
+      } @else {
+        @switch (stage()) {
+          @case ('denied') {
+            <fold-callout variant="warning" announce data-camera-denied>
+              L’accès à la caméra est refusé. Rechargez la page, relancez la caméra, puis répondez «
+              Autoriser ». Si la question ne revient pas, autorisez l’appareil photo pour ce site
+              dans les réglages du navigateur ; sur iPhone, dans Réglages, Safari, Appareil photo.
+              Sinon, scannez avec une douchette, ou écrivez la référence à la main.
+            </fold-callout>
+          }
+          @case ('unavailable') {
+            <fold-callout variant="warning" announce data-camera-unavailable>
+              La caméra ne s’ouvre pas : l’appareil n’en a pas, ou une autre application s’en sert.
+              Fermez-la, puis réessayez. Sinon, scannez avec une douchette, ou écrivez la référence
+              à la main.
+            </fold-callout>
+          }
+          @case ('no-reader') {
+            <fold-callout variant="warning" announce data-camera-no-reader>
+              La lecture des codes ne s’est pas chargée : le réseau manque peut-être. Scannez avec
+              une douchette, ou écrivez la référence à la main. Pour retrouver la caméra, rechargez
+              la page quand le réseau revient.
+            </fold-callout>
+          }
+        }
+        <button
+          foldButton
+          size="lg"
+          block
+          emphasis="outline"
+          icon="barcode"
+          (click)="start()"
+          data-camera-on
+        >
+          Scanner avec la caméra
+        </button>
+      }
+    }
+  }
+</div>

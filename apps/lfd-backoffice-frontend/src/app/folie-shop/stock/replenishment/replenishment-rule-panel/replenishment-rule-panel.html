@@ -1,0 +1,108 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  [title]="corrected() === null ? 'Poser un seuil' : 'Corriger le seuil'"
+  [subtitle]="'À ' + data().location.name"
+/>
+<fold-panel-body>
+  <div class="content">
+    @if (corrected(); as article) {
+      <p class="note" data-article>{{ article }}</p>
+    } @else {
+      <fold-choice-group label="Pour quoi" [value]="scope()" (valueChange)="chooseScope($event)">
+        <fold-choice-card
+          value="items"
+          title="Des articles"
+          description="Ceux que vous choisissez, tous avec le même seuil"
+        />
+        <fold-choice-card
+          value="product"
+          title="Un produit entier"
+          description="Le même seuil pour chacune de ses tailles et couleurs"
+        />
+      </fold-choice-group>
+      @if (choicesFailed()) {
+        <fold-callout variant="alert" announce data-choices-error>
+          Les articles ne se chargent pas.
+          {{
+            scope() === 'items'
+              ? 'Vous pouvez écrire leur référence.'
+              : 'Fermez ce panneau et rouvrez-le pour choisir un produit.'
+          }}
+        </fold-callout>
+      }
+    }
+    @if (corrected() === null && scope() === 'product') {
+      <fold-combobox
+        label="Produit"
+        placeholder="Chercher un produit"
+        emptyText="Aucun produit de ce nom : passez par ses articles, avec leur référence"
+        size="lg"
+        [options]="products()"
+        [(value)]="productId"
+      />
+    }
+  </div>
+  @if (corrected() === null && scope() === 'items') {
+    <div class="content">
+      <app-pick-list
+        label="Articles"
+        emptyText="Aucun article de ce nom : écrivez sa référence"
+        [withReference]="true"
+        [options]="articles()"
+        [(picked)]="skus"
+      />
+      @if (searching()) {
+        <p class="note">Un code-barres se cherche encore.</p>
+      }
+      @if (tooMany()) {
+        <fold-callout variant="warning" announce>
+          {{ rulesMax }} articles au plus à la fois : posez-les en plusieurs fois.
+        </fold-callout>
+      }
+    </div>
+  }
+  <form id="replenishment-rule" class="levels" (submit)="$event.preventDefault(); submit()">
+    <fold-number-input
+      class="level"
+      label="Minimum"
+      hint="En dessous, on propose d’en envoyer."
+      size="lg"
+      integer
+      required
+      [min]="0"
+      [max]="max"
+      [(value)]="minimum"
+    />
+    <fold-number-input
+      class="level"
+      label="Cible"
+      hint="Le nombre de pièces qu’on veut retrouver."
+      size="lg"
+      integer
+      required
+      [min]="0"
+      [max]="max"
+      [errors]="targetErrors()"
+      [touched]="targetErrors().length > 0"
+      [(value)]="target"
+    />
+  </form>
+  @if (gesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="replenishment-rule"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

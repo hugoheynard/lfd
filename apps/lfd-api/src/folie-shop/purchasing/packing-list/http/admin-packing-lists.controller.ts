@@ -27,6 +27,7 @@ import {
   PreviewPackingListQuery,
   type PackingListPreview,
 } from "../application/preview-packing-list.js";
+import { PACKING_LIST_MEDIA_TYPES } from "../domain/value-objects/packing-list-format.js";
 import {
   PACKING_LIST_REQUEST_FIELD,
   PackingListRequestPipe,
@@ -37,13 +38,13 @@ import {
 } from "./packing-list-http.js";
 
 /** Le nom servi quand celui du dépôt ne survit pas à l'assainissement. */
-const FALLBACK_DOWNLOAD_NAME = "liste-de-colisage.csv";
+const FALLBACK_DOWNLOAD_NAME = "liste-de-colisage";
 
 /**
  * **La liste de colisage d'un conteneur** — l'aperçu, la confirmation, le
  * fichier d'origine (`plan-stock.md`, § 4.4 bis). En multipart : le fichier
- * CSV (`file`) et la demande en JSON (`request` : fournisseur, colonnes,
- * corrections). Les cartons se lisent avec le conteneur.
+ * CSV ou Excel (`file`) et la demande en JSON (`request` : fournisseur,
+ * feuille, ligne d'en-têtes, colonnes, corrections). Les cartons se lisent avec le conteneur.
  *
  * Monté sous `/folie-shop` :
  * `/folie-shop/admin/purchasing/shipments/:shipmentId/packing-lists`.
@@ -97,11 +98,13 @@ export class AdminPackingListsController {
     const file = await this.queries.execute<GetPackingListFileQuery, PackingListFile>(
       new GetPackingListFileQuery(shipmentId, listId),
     );
-    response.setHeader("Content-Type", "text/csv");
+    response.setHeader("Content-Type", PACKING_LIST_MEDIA_TYPES[file.format]);
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader(
       "Content-Disposition",
-      contentDispositionAttachment(sanitiseFileName(file.fileName, FALLBACK_DOWNLOAD_NAME)),
+      contentDispositionAttachment(
+        sanitiseFileName(file.fileName, `${FALLBACK_DOWNLOAD_NAME}.${file.format}`),
+      ),
     );
     return new StreamableFile(file.bytes);
   }

@@ -1,0 +1,69 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Ventes des boutiques"
+    routerLink="/folie-shop/stock/ventes"
+  />
+  <p description>{{ recorded() }}</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des ventes…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger ces ventes">
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (sales(); as current) {
+        <div class="content">
+          @if (missing(); as pieces) {
+            <fold-callout variant="warning" data-missing>
+              {{ pieces }} vendues que le stock croyait absentes : un écart est ouvert. Un
+              inventaire de ces articles le ferme.
+              <a actions foldButton emphasis="outline" routerLink="/folie-shop/stock/ecarts"
+                >Voir les écarts ouverts</a
+              >
+            </fold-callout>
+          }
+          @if (released(); as holders) {
+            <fold-callout variant="warning" data-released>
+              Il ne restait plus assez de pièces pour : {{ holders }}. Leur réservation est annulée.
+            </fold-callout>
+          }
+          <fold-card>
+            <div class="content">
+              <fold-element-title
+                variant="title"
+                title="Les articles vendus"
+                subtitle="Cette saisie ne se modifie plus. Ce qui manque s’ajoute par un complément."
+              />
+              <fold-data-table
+                caption="Articles vendus"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns"
+                [rows]="current.lines"
+                [rowKey]="rowKey"
+                [rowNote]="hasComponents"
+              >
+                <ng-template foldRowNote let-row>
+                  <div class="components" data-components>
+                    Kit monté à la vente. Ce sont ses composants qui sont sortis du stock :
+                    <ul class="pieces">
+                      @for (piece of lineOf(row).components; track piece.sku) {
+                        <li>{{ pieceLabel(piece) }}</li>
+                      }
+                    </ul>
+                  </div>
+                </ng-template>
+              </fold-data-table>
+            </div>
+          </fold-card>
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

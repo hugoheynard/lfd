@@ -1,0 +1,75 @@
+<fold-panel-header
+  title="Réceptionner le transfert"
+  [subtitle]="transfer().reference + ', vers ' + transfer().destination.name"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="body">
+    @if (changed()) {
+      <fold-callout variant="warning" announce data-changed>
+        Le compté a changé pendant votre relecture : un autre poste compte peut-être encore.
+        Relisez, puis confirmez à nouveau.
+      </fold-callout>
+    }
+    <fold-field-list>
+      <fold-field label="Expédié">{{ words().shipped }}</fold-field>
+      <fold-field label="Arrivé, entre au stock">{{ words().arrived }}</fold-field>
+      <fold-field label="Perdu en route">{{ words().lost }}</fold-field>
+    </fold-field-list>
+    @if (missing().length === 0) {
+      <p class="lead" data-no-gap>Tout est arrivé.</p>
+    } @else {
+      <fold-data-table
+        caption="Pièces manquantes"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="missing()"
+        [rowKey]="rowKey"
+      />
+    }
+    @if (nothingArrived()) {
+      <fold-callout variant="alert" data-nothing-arrived>
+        Rien n’est compté. Si des pièces sont là, fermez ce panneau et comptez-les.
+      </fold-callout>
+      <fold-checkbox
+        label="Rien n’est arrivé : tout est perdu en route"
+        [(checked)]="everythingLost"
+      />
+    } @else if (binOptions().length > 0) {
+      <fold-listbox
+        label="Adresse où les ranger"
+        placeholder="L’adresse d’arrivée"
+        hint="Sans choix, elles vont à l’adresse créée avec l’emplacement."
+        size="lg"
+        allowClear
+        clearLabel="L’adresse d’arrivée"
+        [options]="binOptions()"
+        [(value)]="binId"
+      />
+    }
+    <fold-callout variant="warning">
+      C’est définitif. Ce qui est compté entre au stock, ce qui manque devient une perte. Une erreur
+      se corrigera par un inventaire. Vérifiez qu’aucun autre poste n’a de lectures à envoyer.
+    </fold-callout>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Continuer à compter
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+    data-confirm
+  >
+    Réceptionner définitivement
+  </button>
+</fold-panel-footer>

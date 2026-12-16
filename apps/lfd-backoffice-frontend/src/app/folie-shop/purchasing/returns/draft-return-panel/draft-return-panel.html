@@ -1,0 +1,63 @@
+<fold-panel-header
+  title="Nouveau retour"
+  subtitle="Il commence en brouillon : vous dites ensuite quelles pièces repartent."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Lecture des fournisseurs et de leurs commandes…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les fournisseurs">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (supplierOptions().length === 0) {
+          <fold-callout variant="warning" data-no-supplier>
+            Aucun fournisseur n’est en service : créez-en un dans l’onglet « Fournisseurs ».
+          </fold-callout>
+        } @else {
+          <fold-listbox
+            label="Fournisseur"
+            placeholder="Choisir un fournisseur"
+            required
+            [options]="supplierOptions()"
+            [value]="supplierId()"
+            (selectionChange)="chooseSupplier($event)"
+          />
+          <fold-listbox
+            label="Commande d’origine"
+            placeholder="Je ne sais pas"
+            hint="Si vous savez de quelle commande viennent les pièces."
+            optional
+            allowClear
+            clearLabel="Je ne sais pas"
+            [disabled]="supplierId() === null"
+            [options]="orderOptions()"
+            [(value)]="orderId"
+          />
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    (click)="submit()"
+  >
+    Commencer le retour
+  </button>
+</fold-panel-footer>

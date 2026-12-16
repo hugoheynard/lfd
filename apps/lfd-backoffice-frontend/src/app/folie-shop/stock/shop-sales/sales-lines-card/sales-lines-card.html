@@ -1,0 +1,44 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les ventes à enregistrer"
+      subtitle="Rien n’est enregistré tant que vous n’avez pas fini : gardez cette page ouverte."
+    />
+    @if (rows().length === 0) {
+      <fold-empty-state
+        title="Aucune vente dans la liste"
+        subtitle="Scannez, écrivez ou collez les ventes du jour."
+      />
+    } @else {
+      @if (beyond(); as pieces) {
+        <fold-callout variant="info" data-beyond>
+          {{ pieces }} de plus que le stock n’en connaît. Vérifiez la quantité. Si elle est juste,
+          enregistrez : un écart s’ouvrira, à fermer par un inventaire.
+        </fold-callout>
+      }
+      <fold-data-table
+        caption="Ventes à enregistrer"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="busy()"
+            [attr.aria-label]="'Retirer ' + rowOf(row).sku"
+            (click)="removed.emit(rowOf(row).sku)"
+            data-remove
+          >
+            Retirer
+          </button>
+        </ng-template>
+      </fold-data-table>
+    }
+  </div>
+</fold-card>

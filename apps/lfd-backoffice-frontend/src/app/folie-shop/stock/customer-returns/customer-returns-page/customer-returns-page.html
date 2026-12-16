@@ -1,0 +1,86 @@
+<fold-page-layout icon="package-return" title="Retours clients" separator>
+  <p description>
+    Les pièces qu’un client du site renvoie : chacune est contrôlée, puis remise en vente ou mise de
+    côté.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+    <app-online-shop-notice>
+      Rien n’a encore été vendu sur le site, donc rien ne peut en revenir : il est normal que cette
+      page soit vide. Un achat fait dans une boutique ne se rend pas ici.
+    </app-online-shop-notice>
+
+    @if (canWrite()) {
+      <div>
+        <a
+          foldButton
+          size="lg"
+          icon="plus"
+          routerLink="/folie-shop/stock/retours-clients/nouveau"
+          data-record
+          >Enregistrer un retour</a
+        >
+      </div>
+    }
+
+    <form class="search" (submit)="$event.preventDefault(); search()">
+      <fold-input
+        class="field"
+        label="Chercher une ligne de commande"
+        placeholder="Sa référence exacte"
+        autocomplete="off"
+        [(value)]="typed"
+      />
+      <button foldButton type="submit" emphasis="outline">Chercher</button>
+      @if (searched() !== null) {
+        <button
+          foldButton
+          type="button"
+          emphasis="outline"
+          intent="neutral"
+          (click)="showAll()"
+          data-all
+        >
+          Tout voir
+        </button>
+      }
+    </form>
+
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des retours…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les retours">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (returns().length === 0) {
+          <fold-empty-state
+            [title]="searched() === null ? 'Aucun retour pour l’instant' : 'Aucun retour trouvé'"
+            [subtitle]="
+              searched() === null
+                ? 'Un retour enregistré paraît ici avec ses pièces.'
+                : 'Aucun retour pour « ' + searched() + ' ». Écrivez la référence en entier.'
+            "
+          >
+            <fold-icon empty-icon name="package-return" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <fold-data-table
+            caption="Retours clients"
+            narrowLayout="cards"
+            zebra
+            clickable
+            [columns]="columns"
+            [rows]="returns()"
+            [rowKey]="rowKey"
+            (rowClick)="open($event.id)"
+          />
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

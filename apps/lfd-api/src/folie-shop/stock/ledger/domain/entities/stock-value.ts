@@ -78,12 +78,21 @@ export class StockValue {
    * valorisé, et `unvalued` le dit pour que l'écart soit nommé.
    */
   receiveAtAverage(quantity: number): AverageEntry {
+    const entry = this.averageOf(quantity);
+    this.receive(quantity, entry.value);
+    return entry;
+  }
+
+  /**
+   * Ce que `quantity` pièces valent au coût moyen du moment, sans rien
+   * bouger : de quoi peser un écart ou une perte avant de l'écrire.
+   */
+  averageOf(quantity: number): AverageEntry {
     const unvalued = this.currentQuantity === 0 && this.lastAverage === null;
     const value =
       this.currentQuantity > 0
         ? share(this.currentValue, quantity, this.currentQuantity)
         : (this.lastAverage ?? 0n) * BigInt(quantity);
-    this.receive(quantity, value);
     return { value, unvalued };
   }
 
@@ -128,6 +137,24 @@ export class StockValue {
     const applied = this.currentValue + amount < 0n ? -this.currentValue : amount;
     this.currentValue += applied;
     this.remember();
+    return { applied, overflow: amount - applied };
+  }
+
+  /**
+   * La part d'un coût tardif qui revient au stock (§ 4.5) : des `entered`
+   * pièces qu'une réception a fait entrer, celles qui peuvent encore y être
+   * sont au plus ce que la société possède. Le reste est un écart de coût.
+   * `applied + overflow` redonne toujours `amount`.
+   *
+   * @param limit ce que le stock en prend au plus, en valeur absolue : des
+   *        pièces entrées depuis ne font pas reprendre à une contre-passation
+   *        plus que son original n'avait mis.
+   */
+  revalueEntered(amount: bigint, entered: number, limit?: bigint): Revaluation {
+    const held = Math.min(entered, this.currentQuantity);
+    const due = share(amount < 0n ? -amount : amount, held, entered);
+    const magnitude = limit !== undefined && limit < due ? limit : due;
+    const { applied } = this.revalue(amount < 0n ? -magnitude : magnitude);
     return { applied, overflow: amount - applied };
   }
 
