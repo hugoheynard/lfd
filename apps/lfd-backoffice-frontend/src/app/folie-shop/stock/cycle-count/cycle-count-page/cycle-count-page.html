@@ -1,0 +1,136 @@
+<fold-page-layout icon="check-circle" title="Compter aujourd’hui" separator>
+  <p description>
+    Quelques articles chaque jour, et tout le stock finit par être vérifié sans jamais fermer.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @switch (locationsState()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des entrepôts…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les entrepôts">
+          <button foldButton (click)="loadLocations()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (warehouse(); as current) {
+          <fold-listbox
+            label="Entrepôt"
+            size="lg"
+            [options]="options()"
+            [value]="current.id"
+            (selectionChange)="choose($event)"
+          />
+
+          @if (failure(); as message) {
+            <fold-empty-state
+              tone="alert"
+              title="Impossible de charger la liste du jour"
+              [subtitle]="message"
+            >
+              <button foldButton (click)="reload()">Réessayer</button>
+            </fold-empty-state>
+          } @else if (progress(); as shown) {
+            @if (lines().length === 0) {
+              <fold-empty-state
+                title="Tout est compté"
+                subtitle="Rien à compter aujourd’hui ici. Les articles reviendront à leur tour."
+              >
+                <fold-icon empty-icon name="check-circle" [size]="28" />
+              </fold-empty-state>
+            } @else {
+              <fold-card>
+                <div class="content">
+                  <fold-element-title
+                    variant="title"
+                    [title]="shown.title"
+                    [subtitle]="shown.text"
+                    data-progress
+                  />
+                  @if (canWrite()) {
+                    <div>
+                      <button
+                        foldButton
+                        emphasis="outline"
+                        intent="neutral"
+                        (click)="toggleAll()"
+                        data-toggle-all
+                      >
+                        {{ allPicked() ? 'Tout décocher' : 'Tout cocher' }}
+                      </button>
+                    </div>
+                  }
+                  <fold-data-table
+                    caption="Articles à compter aujourd’hui"
+                    narrowLayout="cards"
+                    zebra
+                    [selectable]="canWrite()"
+                    [selectionLabel]="selectionLabel"
+                    [columns]="columns()"
+                    [rows]="lines()"
+                    [rowKey]="rowKey"
+                    [(selected)]="picked"
+                  >
+                    <ng-template foldCell="name" let-row>
+                      <span class="name">
+                        {{ nameOf(row) }}
+                        @if (doubtOf(row); as doubt) {
+                          <fold-badge variant="warning" [content]="doubt" data-doubt />
+                        }
+                      </span>
+                    </ng-template>
+                  </fold-data-table>
+                  <p class="note">
+                    Un article déjà dans un inventaire en cours n’est pas dans cette liste.
+                  </p>
+                </div>
+              </fold-card>
+              @if (canWrite()) {
+                <app-count-reminder before="ouvrir" />
+                <div>
+                  <button
+                    foldButton
+                    size="lg"
+                    [disabled]="picked().size === 0"
+                    [loading]="gestures.busy()"
+                    (click)="open()"
+                    data-open
+                  >
+                    {{ openLabel() }}
+                  </button>
+                </div>
+              }
+            }
+            @if (canWrite()) {
+              <div>
+                <button
+                  foldButton
+                  emphasis="outline"
+                  intent="neutral"
+                  icon="settings"
+                  (click)="setCadence()"
+                  data-cadence
+                >
+                  Régler les fréquences
+                </button>
+              </div>
+            }
+          } @else {
+            <fold-loading message="Chargement de la liste du jour…" />
+          }
+        } @else {
+          <fold-empty-state
+            title="Aucun entrepôt en service"
+            subtitle="Cette liste se fait par entrepôt. Pour une boutique, ouvrez un inventaire."
+          >
+            <fold-icon empty-icon name="warehouse" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/inventaires">Voir les inventaires</a>
+          </fold-empty-state>
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

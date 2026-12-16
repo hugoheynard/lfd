@@ -1,0 +1,9 @@
+@if (screen(); as shown) {
+  @if (opens()) {
+    <a foldButton size="sm" emphasis="outline" [routerLink]="shown.link">{{ shown.label }}</a>
+  } @else {
+    {{ shown.label }}
+  }
+} @else {
+  Document introuvable
+}

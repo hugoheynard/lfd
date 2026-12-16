@@ -2499,6 +2499,48 @@ export type {
   SetFolieShopCountedLinePayload,
 } from "./folie-shop/stock-count.js";
 export type {
+  FolieShopCostVarianceView,
+  FolieShopCostVariancesView,
+  FolieShopCurrentStockValueView,
+  FolieShopHeldItemValueView,
+  FolieShopItemAmountView,
+  FolieShopItemFlowView,
+  FolieShopItemSoldCostView,
+  FolieShopItemStockValueView,
+  FolieShopLocationValueView,
+  FolieShopPastStockValueView,
+  FolieShopSalesCostsView,
+  FolieShopSoldCostView,
+  FolieShopSourceDocumentView,
+  FolieShopStockAmountView,
+  FolieShopStockFlowView,
+  FolieShopStockLossView,
+  FolieShopStockLossesView,
+  FolieShopStockPeriodView,
+  FolieShopStockSourceView,
+} from "./folie-shop/stock-valuation.js";
+export type {
+  DraftFolieShopReplenishmentPayload,
+  FolieShopReplenishmentEndView,
+  FolieShopReplenishmentLineView,
+  FolieShopReplenishmentProposalView,
+  FolieShopReplenishmentRouteView,
+  FolieShopReplenishmentRuleView,
+  FolieShopUnmetNeedView,
+  SetFolieShopProductReplenishmentPayload,
+  SetFolieShopReplenishmentRulesPayload,
+  WithdrawFolieShopReplenishmentRulesPayload,
+} from "./folie-shop/stock-replenishment.js";
+export type {
+  FolieShopCountCadenceView,
+  FolieShopCycleCountLineView,
+  FolieShopCycleCountListView,
+  FolieShopItemClass,
+  FolieShopShelfDoubtView,
+  OpenFolieShopCycleCountPayload,
+  RaiseFolieShopStockDoubtPayload,
+} from "./folie-shop/stock-cycle-count.js";
+export type {
   DeclareFolieShopWriteOffPayload,
   FolieShopWriteOffLineView,
   FolieShopWriteOffReason,

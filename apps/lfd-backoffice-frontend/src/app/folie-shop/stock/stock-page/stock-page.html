@@ -82,11 +82,17 @@
                         zebra
                         clickable
                         [caption]="'Pièces à l’adresse ' + shelf.code"
-                        [columns]="shelfColumns"
+                        [columns]="shelfColumns()"
                         [rows]="shelfRows()"
                         [rowKey]="shelfRowKey"
                         (rowClick)="openItem($event.sku)"
-                      />
+                      >
+                        <ng-template foldCell="actions" let-row>
+                          @if (expectedShelf(row); as expected) {
+                            <app-empty-shelf-button [shelf]="expected" />
+                          }
+                        </ng-template>
+                      </fold-data-table>
                     }
                   } @else {
                     <fold-element-title variant="title" [title]="current.name" />

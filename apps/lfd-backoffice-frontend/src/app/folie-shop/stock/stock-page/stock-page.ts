@@ -16,6 +16,7 @@ import type {
 import {
   FoldButtonComponent,
   FoldCardComponent,
+  FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
@@ -26,6 +27,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { articleName } from '../data/article-name';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
@@ -33,9 +35,14 @@ import {
   activeBins,
   binsLabel,
   shelfContent,
+  shelfOwner,
   shelfSharers,
   type ShelfRow,
 } from '../data/stock-places';
+import {
+  EmptyShelfButton,
+  type ExpectedShelf,
+} from '../doubts/empty-shelf-button/empty-shelf-button';
 import { StockPlacePicker } from '../stock-place-picker/stock-place-picker';
 import { StockTabs } from '../stock-tabs/stock-tabs';
 
@@ -67,14 +74,17 @@ const SHELF_COLUMNS: readonly FoldTableColumn<ShelfRow>[] = [
  *
  * À l'ouverture : **2 appels** (les emplacements, le contenu du premier). Une
  * adresse d'entrepôt en demande un de plus : l'en-ligne qu'il héberge range
- * sur les mêmes étagères, et l'étagère se montre entière.
+ * sur les mêmes étagères, et l'étagère se montre entière. Trouvée vide, elle se
+ * signale de sa ligne (`plan-stock.md`, § 10.4).
  */
 @Component({
   selector: 'app-stock-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyShelfButton,
     FoldButtonComponent,
     FoldCardComponent,
+    FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
@@ -92,6 +102,7 @@ const SHELF_COLUMNS: readonly FoldTableColumn<ShelfRow>[] = [
 export class StockPage {
   private readonly locationsApi = inject(StockLocationsService);
   private readonly levels = inject(StockLevelsService);
+  private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
 
   /** Les paramètres `?emplacement=` et `?adresse=` de l'URL. */
@@ -99,7 +110,6 @@ export class StockPage {
   readonly adresse = input<string>();
 
   protected readonly locationColumns = LOCATION_COLUMNS;
-  protected readonly shelfColumns = SHELF_COLUMNS;
   protected readonly locationRowKey = (row: FolieShopStockWithBinsView): string => row.sku;
   protected readonly shelfRowKey = (row: ShelfRow): string => `${row.locationId}/${row.sku}`;
 
@@ -121,6 +131,20 @@ export class StockPage {
   });
   protected readonly locationId = computed(() => this.location()?.id ?? null);
   protected readonly binId = computed(() => this.bin()?.id ?? null);
+
+  /** L'entrepôt qui porte l'étagère : un doute ne se signale que là. */
+  private readonly doubtWarehouse = computed(() => {
+    const location = this.location();
+    const owner = location === null ? null : shelfOwner(location, this.locations());
+    return owner?.kind === 'warehouse' && this.permissions.can('folie_shop_stock:write')
+      ? owner
+      : null;
+  });
+  protected readonly shelfColumns = computed<readonly FoldTableColumn<ShelfRow>[]>(() =>
+    this.doubtWarehouse() === null
+      ? SHELF_COLUMNS
+      : [...SHELF_COLUMNS, { key: 'actions', label: 'Actions' }],
+  );
 
   protected readonly locationRows = computed(() =>
     this.stock().filter((row) => row.locationId === this.locationId()),
@@ -172,6 +196,13 @@ export class StockPage {
 
   async chooseBin(id: string | null): Promise<void> {
     await this.show({ emplacement: this.locationId(), adresse: id });
+  }
+
+  protected expectedShelf({ sku }: ShelfRow): ExpectedShelf | null {
+    const [warehouse, bin] = [this.doubtWarehouse(), this.bin()];
+    return warehouse === null || bin === null
+      ? null
+      : { warehouseId: warehouse.id, binId: bin.id, binCode: bin.code, sku };
   }
 
   protected openItem(sku: string): void {

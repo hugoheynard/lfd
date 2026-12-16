@@ -22,6 +22,10 @@ import { PageGestures } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { articleName, namedSku } from '../../data/article-name';
 import type { BinChoice } from '../../data/stock-places';
+import {
+  EmptyShelfButton,
+  type ExpectedShelf,
+} from '../../doubts/empty-shelf-button/empty-shelf-button';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import { TransferDesk } from '../data/transfer-desk';
 import { type StopRow, stopRows, transferTotals, unplacedReadings } from '../data/transfer-rows';
@@ -35,12 +39,14 @@ import {
  * **La liste de prélèvement** (`plan-stock.md`, § 5.7), adresse par adresse
  * dans l'ordre où on les parcourt : ce qui est pris, et ce qui reste à prendre
  * d'après le serveur. Tout se fait aussi à la main, une fois les lectures de ce
- * poste envoyées : une lecture partie après s'ajouterait au total écrit.
+ * poste envoyées : une lecture partie après s'ajouterait au total écrit. Une
+ * étagère trouvée vide se signale de sa ligne (§ 10.4), sans rien y noter.
  */
 @Component({
   selector: 'app-transfer-picking-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyShelfButton,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -104,6 +110,14 @@ export class TransferPickingCard {
   /** Typage du gabarit : `let-row` d'une cellule fold n'est pas typé. */
   protected rowOf(row: StopRow): StopRow {
     return row;
+  }
+
+  /** `null` : l'étagère n'est pas en entrepôt, ou on n'y attend plus rien. */
+  protected emptyShelf({ binId, binLabel, sku, toPick }: StopRow): ExpectedShelf | null {
+    const { origin } = this.transfer();
+    return origin.kind === 'warehouse' && toPick > 0
+      ? { warehouseId: origin.id, binId, binCode: binLabel, sku }
+      : null;
   }
 
   async takeAll(): Promise<void> {

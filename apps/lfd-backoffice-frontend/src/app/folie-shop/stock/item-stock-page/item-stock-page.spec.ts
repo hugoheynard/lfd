@@ -4,14 +4,17 @@ import type {
   FolieShopIncomingStockView,
   FolieShopItemStockView,
   FolieShopStockLocationView,
+  StaffPermission,
 } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { parisToday } from '../../../shared/paris-today';
 import { settled } from '../__tests__/settled';
 import { AT_WAREHOUSE, LOCATIONS } from '../__tests__/stock-fixture';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
+import { StockValueService } from '../value/data/stock-value.service';
 import { ItemStockPage } from './item-stock-page';
 
 const DAY_MS = 86_400_000;
@@ -26,14 +29,23 @@ function arriving(inDays: number): FolieShopIncomingStockView {
   };
 }
 
+const READ: readonly StaffPermission[] = ['folie_shop_stock:read'];
+
 async function render(
   item: Partial<FolieShopItemStockView> | Error,
   list: () => Promise<readonly FolieShopStockLocationView[]> = async () => LOCATIONS,
+  granted = READ,
+  value = vi.fn(async (): Promise<unknown> => undefined),
 ) {
   TestBed.configureTestingModule({
     imports: [ItemStockPage],
     providers: [
       provideRouter([]),
+      {
+        provide: PermissionsStore,
+        useValue: { can: (permission: StaffPermission) => granted.includes(permission) },
+      },
+      { provide: StockValueService, useValue: { item: value } },
       { provide: StockLocationsService, useValue: { list } },
       {
         provide: StockLevelsService,
@@ -55,6 +67,25 @@ async function render(
 }
 
 describe('ItemStockPage', () => {
+  it('sans le droit de la valeur, ni carte ni appel ; avec, la valeur de l’article', async () => {
+    const value = vi.fn(async () => ({
+      sku: AT_WAREHOUSE.sku,
+      article: null,
+      pieces: 15,
+      valueMillicents: '15000000',
+      averageMillicents: '1000000',
+      locations: [],
+    }));
+    const without = await render({ locations: [AT_WAREHOUSE] }, undefined, READ, value);
+    expect(without.querySelector('app-item-value-card')).toBeNull();
+    expect(value).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const granted: readonly StaffPermission[] = [...READ, 'folie_shop_stock_value:read'];
+    const root = await render({ locations: [AT_WAREHOUSE] }, undefined, granted, value);
+    expect(value).toHaveBeenCalledExactlyOnceWith(AT_WAREHOUSE.sku);
+    expect(root.querySelector('app-item-value-card')?.textContent).toContain('150,00');
+  });
+
   it('montre les pièces de chaque emplacement, et l’à venir vers son nom', async () => {
     const root = await render({ locations: [AT_WAREHOUSE], incoming: [arriving(5)] });
     expect(root.textContent).toContain('A-03-2 (12), GENERAL (3)');

@@ -1,0 +1,41 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Valeur"
+      subtitle="Visible seulement avec le droit « Valeur du stock »."
+    />
+    @if (failure(); as message) {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de lire la valeur de l’article"
+        [subtitle]="message"
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else if (words(); as shown) {
+      @if (shown.average === null) {
+        <p class="note" data-unvalued>
+          Cet article n’a pas encore de coût : il en prend un à sa première réception.
+        </p>
+      } @else {
+        <fold-field-list>
+          <fold-field [label]="shown.averageName">{{ shown.average }}</fold-field>
+          <fold-field label="Valeur en stock">{{ shown.total }}</fold-field>
+        </fold-field-list>
+        @if (shown.locations.length > 0) {
+          <fold-data-table
+            caption="Valeur de l’article par emplacement"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="shown.locations"
+            [rowKey]="rowKey"
+          />
+        }
+      }
+    } @else {
+      <fold-loading message="Chargement de la valeur…" />
+    }
+  </div>
+</fold-card>

@@ -3,13 +3,17 @@ import { provideRouter, Router } from '@angular/router';
 import type {
   FolieShopStockLocationView,
   FolieShopStockWithBinsView,
+  StaffPermission,
 } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
+import { NotifyService } from '../../../notify.service';
 import { settled } from '../__tests__/settled';
 import { AT_ONLINE, AT_WAREHOUSE, LOCATIONS } from '../__tests__/stock-fixture';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
+import { StockDoubtsService } from '../doubts/data/stock-doubts.service';
 import { StockPage } from './stock-page';
 
 async function stockAt(id: string): Promise<readonly FolieShopStockWithBinsView[]> {
@@ -22,9 +26,11 @@ async function render(
     readonly adresse?: string;
     readonly list?: () => Promise<readonly FolieShopStockLocationView[]>;
     readonly at?: typeof stockAt;
+    readonly granted?: readonly StaffPermission[];
   } = {},
 ) {
   const at = vi.fn(options.at ?? stockAt);
+  const granted = options.granted ?? ['folie_shop_stock:read', 'folie_shop_stock:write'];
   TestBed.configureTestingModule({
     imports: [StockPage],
     providers: [
@@ -34,6 +40,12 @@ async function render(
         useValue: { list: options.list ?? (async () => LOCATIONS) },
       },
       { provide: StockLevelsService, useValue: { at } },
+      {
+        provide: PermissionsStore,
+        useValue: { can: (permission: StaffPermission) => granted.includes(permission) },
+      },
+      { provide: StockDoubtsService, useValue: { raise: vi.fn() } },
+      { provide: NotifyService, useValue: { success: vi.fn(), refused: vi.fn() } },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -44,6 +56,7 @@ async function render(
   return {
     fixture,
     page: fixture.componentInstance,
+    root: fixture.nativeElement as HTMLElement,
     text: () => (fixture.nativeElement as HTMLElement).textContent,
     at,
     navigate,
@@ -64,6 +77,33 @@ describe('StockPage', () => {
     expect(at.mock.calls).toEqual([['loc_w'], ['loc_o']]);
     expect(text()).toContain('Adresse A-03-2');
     expect(text()).toContain('Site web');
+  });
+
+  it('une étagère d’entrepôt se signale vide, article par article, pas la quarantaine', async () => {
+    const { root } = await render({ emplacement: 'loc_o', adresse: 'bin_a' });
+    expect(root.querySelector('[data-empty-shelf]')?.getAttribute('aria-label')).toContain(
+      'A-03-2 vide, article FS-K7M3QT-M-03',
+    );
+    TestBed.resetTestingModule();
+    const inQuarantine = { ...AT_WAREHOUSE, locationId: 'loc_q' };
+    const { root: quarantine } = await render({
+      emplacement: 'loc_q',
+      adresse: 'bin_q',
+      at: async () => [
+        { ...inQuarantine, bins: [{ binId: 'bin_q', binCode: 'QUARANTAINE', quantity: 1 }] },
+      ],
+    });
+    expect(quarantine.textContent).toContain('FS-K7M3QT-M-03');
+    expect(quarantine.querySelector('[data-empty-shelf]')).toBeNull();
+  });
+
+  it('sans le droit d’écrire, rien ne se signale', async () => {
+    const { root } = await render({
+      emplacement: 'loc_w',
+      adresse: 'bin_a',
+      granted: ['folie_shop_stock:read'],
+    });
+    expect(root.querySelector('app-empty-shelf-button')).toBeNull();
   });
 
   it('une autre adresse de la même étagère ne relit rien', async () => {

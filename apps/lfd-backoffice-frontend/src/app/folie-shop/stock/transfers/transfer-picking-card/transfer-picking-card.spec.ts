@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../../notify.service';
+import { StockDoubtsService } from '../../doubts/data/stock-doubts.service';
 import { panelsDouble } from '../../receiving/__tests__/receipt-fixture';
 import { BINS, deskDouble, PICKING_LIST, PREPARED, queued } from '../__tests__/transfer-fixture';
 import { TransfersService } from '../data/transfers.service';
@@ -16,6 +17,7 @@ async function render(editable = true) {
       provider,
       panels.provider,
       { provide: TransfersService, useValue: { setPicks } },
+      { provide: StockDoubtsService, useValue: { raise: vi.fn() } },
       { provide: NotifyService, useValue: { success: vi.fn(), refused: vi.fn() } },
     ],
   });
@@ -64,8 +66,18 @@ describe('TransferPickingCard', () => {
     expect(open.mock.calls[0]?.[1].data).toMatchObject({ sku: null, bin: null, bins: BINS });
   });
 
+  it('signale vide l’étagère où il reste à prendre, pas celle où tout est pris', async () => {
+    const { root } = await render();
+    const labels = [...root.querySelectorAll('[data-empty-shelf]')].map((button) =>
+      button.getAttribute('aria-label'),
+    );
+    expect(labels).toEqual(['Signaler l’étagère A-03-2 vide, article FS-A-M']);
+  });
+
   it('en lecture seule, aucun geste de prélèvement', async () => {
     const { root } = await render(false);
-    expect(root.querySelector('[data-take], [data-correct], [data-take-all]')).toBeNull();
+    expect(
+      root.querySelector('[data-take], [data-correct], [data-take-all], [data-empty-shelf]'),
+    ).toBeNull();
   });
 });

@@ -1,0 +1,26 @@
+@if (reading().value() === null) {
+  @if (reading().failure(); as message) {
+    <fold-empty-state tone="alert" [title]="failedTitle()" [subtitle]="message">
+      <button foldButton (click)="reading().restart()">Réessayer</button>
+    </fold-empty-state>
+  } @else {
+    <fold-loading [message]="loadingMessage()" />
+  }
+} @else {
+  <ng-content />
+  @if (reading().failure(); as message) {
+    <fold-callout variant="alert" announce data-page-refused>
+      La page demandée ne s’affiche pas. {{ message }}
+    </fold-callout>
+  }
+  @if (reading().count() > pageSize) {
+    <fold-paginator
+      [currentPage]="reading().page()"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[]"
+      [totalItems]="reading().count()"
+      [labels]="labels"
+      (pageChange)="reading().open($event)"
+    />
+  }
+}

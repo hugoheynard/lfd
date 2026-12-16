@@ -35,6 +35,7 @@ describe('StockTabs', () => {
       'Transferts',
       'Web',
       'Rangement',
+      'Réassort',
     ]);
     expect(links.filter((link) => link.getAttribute('aria-current') === 'page')).toHaveLength(1);
   });
@@ -53,30 +54,38 @@ describe('StockTabs', () => {
     const moves = await at('/folie-shop/stock/web');
     TestBed.resetTestingModule();
     const control = await at('/folie-shop/stock/ecarts');
-    const hrefs = [...stock.links, ...moves.links, ...control.links].map(
+    TestBed.resetTestingModule();
+    const value = await at('/folie-shop/stock/valeur');
+    const hrefs = [...stock.links, ...moves.links, ...control.links, ...value.links].map(
       (link) => link.getAttribute('href') ?? '',
     );
-    expect(hrefs).toHaveLength(12);
+    expect(hrefs).toHaveLength(17);
     for (const href of hrefs) {
       expect(hrefs.filter((other) => other.startsWith(href))).toEqual([href]);
     }
   });
 
-  it('les approbations demandent le droit de la valeur', async () => {
-    const { links } = await at('/folie-shop/stock/inventaires', ['folie_shop_stock:read']);
+  it('sans le droit de la valeur, son groupe ne paraît pas', async () => {
+    const { root, links } = await at('/folie-shop/stock/inventaires', ['folie_shop_stock:read']);
     expect(links.map((link) => link.textContent.trim())).toEqual([
       'Inventaires',
+      'À compter',
       'Pertes',
       'Ventes',
       'Écarts',
     ]);
+    expect(root?.textContent).not.toContain('Valeur');
   });
 
-  it('qui ne tient que la valeur ne voit que les approbations', async () => {
+  it('qui ne tient que la valeur ne voit que son groupe', async () => {
     const { root, links } = await at('/folie-shop/stock/approbations', [
       'folie_shop_stock_value:read',
     ]);
-    expect(links.map((link) => link.textContent.trim())).toEqual(['Approbations']);
+    expect(links.map((link) => link.textContent.trim())).toEqual([
+      'Ce qu’il vaut',
+      'Période',
+      'Approbations',
+    ]);
     expect(root?.textContent).not.toContain('Mouvements');
   });
 });

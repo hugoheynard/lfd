@@ -166,6 +166,31 @@ export const folieShopRoutes: Routes = [
       import('./stock/stock-watch-page/stock-watch-page').then((m) => m.StockWatchPage),
   },
   {
+    path: 'stock/reassort',
+    canActivate: [STOCK_READ],
+    title: 'Réassort — Folie Shop',
+    loadComponent: () =>
+      import('./stock/replenishment/replenishment-page/replenishment-page').then(
+        (m) => m.ReplenishmentPage,
+      ),
+  },
+  {
+    path: 'stock/seuils',
+    canActivate: [STOCK_READ],
+    title: 'Seuils de réassort — Folie Shop',
+    loadComponent: () =>
+      import('./stock/replenishment/replenishment-rules-page/replenishment-rules-page').then(
+        (m) => m.ReplenishmentRulesPage,
+      ),
+  },
+  {
+    path: 'stock/a-compter',
+    canActivate: [STOCK_READ],
+    title: 'Compter aujourd’hui — Folie Shop',
+    loadComponent: () =>
+      import('./stock/cycle-count/cycle-count-page/cycle-count-page').then((m) => m.CycleCountPage),
+  },
+  {
     path: 'stock/inventaires',
     canActivate: [STOCK_READ],
     title: 'Inventaires — Folie Shop',
@@ -232,7 +257,21 @@ export const folieShopRoutes: Routes = [
         (m) => m.DiscrepanciesPage,
       ),
   },
-  // Des montants : la liste d'attente, sa valeur et le seuil sont sous leur droit à eux.
+  // Des montants : la valeur du stock, la liste d'attente et son seuil sont sous leur droit à eux.
+  {
+    path: 'stock/valeur',
+    canActivate: [STOCK_VALUE_READ],
+    title: 'Valeur du stock — Folie Shop',
+    loadComponent: () =>
+      import('./stock/value/stock-value-page/stock-value-page').then((m) => m.StockValuePage),
+  },
+  {
+    path: 'stock/periode',
+    canActivate: [STOCK_VALUE_READ],
+    title: 'Valeur sur une période — Folie Shop',
+    loadComponent: () =>
+      import('./stock/value/stock-period-page/stock-period-page').then((m) => m.StockPeriodPage),
+  },
   {
     path: 'stock/approbations',
     canActivate: [STOCK_VALUE_READ],

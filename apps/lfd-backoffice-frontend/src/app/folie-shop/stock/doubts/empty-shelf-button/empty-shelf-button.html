@@ -1,0 +1,20 @@
+@if (raised()) {
+  <fold-badge variant="info" content="Signalée vide" data-raised />
+} @else {
+  <fold-inline-confirm
+    intent="primary"
+    message="Il n’y a aucune pièce de cet article ici ? Le stock ne change pas : l’article sera recompté en premier."
+    (confirmed)="raise()"
+  >
+    <button
+      foldButton
+      emphasis="outline"
+      intent="neutral"
+      [loading]="gestures.busy()"
+      [attr.aria-label]="'Signaler l’étagère ' + shelf().binCode + ' vide, article ' + shelf().sku"
+      data-empty-shelf
+    >
+      Étagère vide
+    </button>
+  </fold-inline-confirm>
+}

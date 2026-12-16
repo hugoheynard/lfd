@@ -30,12 +30,14 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { parisToday } from '../../../shared/paris-today';
 import { articleName } from '../data/article-name';
 import { expectedDayLabel, isLate, sourceLabel } from '../data/incoming-stock';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
 import { binsLabel, LOCATION_KIND_LABELS } from '../data/stock-places';
+import { ItemValueCard } from '../value/item-value-card/item-value-card';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -54,7 +56,8 @@ const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] =
  *
  * À l'ouverture : **2 appels**, l'article et les emplacements, dont l'à venir
  * ne porte que l'identifiant. Les noms manquants ne cachent pas les pièces :
- * l'échec se dit à côté.
+ * l'échec se dit à côté. Sa valeur a sa carte, montée (1 appel de plus) sous
+ * `folie_shop_stock_value` seulement.
  */
 @Component({
   selector: 'app-item-stock-page',
@@ -72,6 +75,7 @@ const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] =
     FoldIconComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    ItemValueCard,
   ],
   templateUrl: './item-stock-page.html',
   styleUrl: './item-stock-page.scss',
@@ -79,6 +83,7 @@ const LOCATION_COLUMNS: readonly FoldTableColumn<FolieShopStockWithBinsView>[] =
 export class ItemStockPage {
   private readonly levels = inject(StockLevelsService);
   private readonly locationsApi = inject(StockLocationsService);
+  private readonly permissions = inject(PermissionsStore);
 
   /** Le segment `:sku` de la route. */
   readonly sku = input.required<string>();
@@ -94,6 +99,9 @@ export class ItemStockPage {
   private readonly locations = signal<readonly FolieShopStockLocationView[] | null>([]);
   private readonly today = signal(parisToday());
 
+  protected readonly canSeeValue = computed(() =>
+    this.permissions.can('folie_shop_stock_value:read'),
+  );
   protected readonly name = computed(() => articleName(this.item()?.article));
 
   protected readonly namesMissing = computed(

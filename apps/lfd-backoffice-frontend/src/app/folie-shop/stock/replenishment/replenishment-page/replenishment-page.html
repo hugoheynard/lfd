@@ -1,0 +1,87 @@
+<fold-page-layout icon="truck" title="Réassort" separator>
+  <p description>Ce qu’il faudrait envoyer aux boutiques et au web, d’après leurs seuils.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    @if (failure(); as message) {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de calculer le réassort"
+        [subtitle]="message"
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else if (proposal(); as current) {
+      <div class="actions">
+        <button
+          foldButton
+          emphasis="outline"
+          intent="neutral"
+          icon="reload"
+          [disabled]="gestures.busy()"
+          (click)="load()"
+        >
+          Actualiser
+        </button>
+        <a foldButton emphasis="outline" intent="neutral" routerLink="/folie-shop/stock/seuils">
+          Voir les seuils
+        </a>
+      </div>
+
+      @if (current.routes.length === 0 && current.unmet.length === 0) {
+        <fold-empty-state
+          title="Rien à envoyer"
+          subtitle="Aucun article n’est passé sous son minimum. Un article sans seuil ne se propose jamais : posez-lui un minimum et une cible."
+        >
+          <fold-icon empty-icon name="check-circle" [size]="28" />
+        </fold-empty-state>
+      }
+
+      @if (current.truncated) {
+        <fold-callout variant="warning" data-truncated>
+          D’autres articles attendent au-delà de ceux-ci. Servez ces trajets, puis actualisez.
+        </fold-callout>
+      }
+
+      @if (current.routes.length > 0) {
+        <p class="note" data-recomputed>
+          Les quantités sont recalculées au moment du clic : si quelqu’un a pris des pièces
+          entre-temps, le brouillon en tient compte.
+        </p>
+      }
+
+      @for (route of current.routes; track routeKey(route)) {
+        <app-replenishment-route-card
+          [route]="route"
+          [editable]="canWrite()"
+          [busy]="drafting() === routeKey(route)"
+          [locked]="gestures.busy()"
+          (drafted)="draft(route)"
+        />
+      }
+
+      @if (current.unmet.length > 0) {
+        <fold-card data-unmet>
+          <div class="content">
+            <fold-element-title
+              variant="title"
+              title="Ce qu’aucun entrepôt ne peut servir"
+              subtitle="Il manque ces pièces pour atteindre la cible : à commander à un fournisseur."
+            />
+            <fold-data-table
+              caption="Pièces qu’aucun entrepôt ne peut servir"
+              narrowLayout="cards"
+              zebra
+              [columns]="unmetColumns"
+              [rows]="current.unmet"
+              [rowKey]="unmetKey"
+            />
+          </div>
+        </fold-card>
+      }
+    } @else {
+      <fold-loading message="Calcul du réassort…" />
+    }
+  </div>
+</fold-page-layout>

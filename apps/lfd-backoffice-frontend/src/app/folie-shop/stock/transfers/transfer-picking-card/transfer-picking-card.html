@@ -81,6 +81,9 @@
             >
               Corriger
             </button>
+            @if (emptyShelf(rowOf(row)); as shelf) {
+              <app-empty-shelf-button [shelf]="shelf" />
+            }
           </div>
         </ng-template>
       </fold-data-table>

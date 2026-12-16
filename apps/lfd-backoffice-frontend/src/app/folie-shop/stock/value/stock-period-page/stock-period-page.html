@@ -1,0 +1,24 @@
+<fold-page-layout icon="stats" title="Valeur sur une période" separator>
+  <p description>Ce qui a fait monter ou descendre la valeur du stock, et les pertes.</p>
+
+  <div class="content">
+    <app-stock-tabs />
+
+    <fold-card>
+      <div class="content">
+        <fold-element-title
+          variant="title"
+          title="La période"
+          subtitle="Les deux jours sont compris."
+        />
+        <app-period-form [days]="days()" [today]="today" (chosen)="show($event)" />
+      </div>
+    </fold-card>
+
+    <app-value-flow-card [days]="days()" [today]="today" />
+    <app-sales-costs-card [days]="days()" />
+    <app-losses-card [days]="days()" />
+    <app-cost-variances-card [days]="days()" />
+    <app-month-export-card [today]="today" />
+  </div>
+</fold-page-layout>

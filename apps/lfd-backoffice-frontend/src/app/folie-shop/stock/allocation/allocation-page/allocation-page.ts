@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   untracked,
 } from '@angular/core';
@@ -36,10 +37,17 @@ import { articleName } from '../../data/article-name';
 import { StockLevelsService } from '../../data/stock-levels.service';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { StockMovesService } from '../../data/stock-moves.service';
+import { ReplenishmentService } from '../../replenishment/data/replenishment.service';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
 import { AllocationProposalCard } from '../allocation-proposal-card/allocation-proposal-card';
 import { AllocationRequestCard } from '../allocation-request-card/allocation-request-card';
-import { type AskedLine, type TwoSides, twoSides, webStocks } from '../data/allocation-rows';
+import {
+  type AskedLine,
+  restockLines,
+  type TwoSides,
+  twoSides,
+  webStocks,
+} from '../data/allocation-rows';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -57,6 +65,8 @@ const COLUMNS: readonly FoldTableColumn<TwoSides>[] = [
  * n'est écrit avant, et le geste inverse l'annule.
  *
  * À l'ouverture : **3 appels** (les emplacements, le stock de chaque côté).
+ * Venu du réassort (`?reassort=`, la boutique en ligne), 1 de plus : la demande
+ * se remplit de ce qui est proposé à cet instant (§ 10.1).
  */
 @Component({
   selector: 'app-allocation-page',
@@ -85,8 +95,12 @@ export class AllocationPage {
   private readonly moves = inject(StockMovesService);
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly replenishment = inject(ReplenishmentService);
   private readonly intents = new GestureIntents();
   protected readonly gestures = new PageGestures();
+
+  /** Le paramètre `?reassort=` de l'URL : la boutique en ligne à remonter. */
+  readonly reassort = input<string>();
 
   protected readonly columns = COLUMNS;
   protected readonly rowKey = (row: TwoSides): string => row.sku;
@@ -106,7 +120,8 @@ export class AllocationPage {
   protected readonly choices = computed(() => webStocks(this.locations()));
   protected readonly chosen = computed(() => {
     const choices = this.choices();
-    return choices.find(({ online }) => online.id === this.chosenId()) ?? choices[0] ?? null;
+    const wanted = this.chosenId() ?? this.reassort();
+    return choices.find(({ online }) => online.id === wanted) ?? choices[0] ?? null;
   });
   protected readonly options = computed(() =>
     this.choices().map(({ online, warehouse }) => ({
@@ -120,6 +135,7 @@ export class AllocationPage {
   );
   /** Le numéro de la dernière lecture : une réponse en retard ne remplace pas la bonne. */
   private reading = 0;
+  private filled = false;
 
   constructor() {
     void this.loadLocations();
@@ -127,7 +143,7 @@ export class AllocationPage {
       if (this.chosen() !== null) {
         untracked(() => {
           this.restart();
-          void this.loadStock();
+          void this.loadStock().then(() => this.fillFromReplenishment());
         });
       }
     });
@@ -175,6 +191,23 @@ export class AllocationPage {
       if (reading === this.reading) {
         this.stockState.set('error');
       }
+    }
+  }
+
+  /** Une fois : une demande déjà remplie, ou déjà envoyée, ne se réécrit pas. */
+  private async fillFromReplenishment(): Promise<void> {
+    const onlineId = this.chosen()?.online.id;
+    if (this.filled || onlineId === undefined || onlineId !== this.reassort() || !this.canWrite()) {
+      return;
+    }
+    this.filled = true;
+    try {
+      const lines = restockLines(await this.replenishment.proposals(), onlineId);
+      if (this.chosen()?.online.id === onlineId && this.lines().length === 0) {
+        this.lines.set(lines);
+      }
+    } catch (error) {
+      this.notify.refused(error, 'Le réassort proposé n’a pas pu être lu : choisissez les pièces.');
     }
   }
 

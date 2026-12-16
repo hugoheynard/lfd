@@ -1,6 +1,7 @@
 import type {
   FolieShopArticleLabelView,
   FolieShopAllocationProposalLineView,
+  FolieShopReplenishmentProposalView,
   FolieShopStockLocationView,
   FolieShopStockWithBinsView,
 } from '@lfd/backoffice-contracts';
@@ -61,6 +62,20 @@ export function sideOptions(sides: readonly TwoSides[]): readonly FoldSelectOpti
 export interface AskedLine {
   readonly sku: string;
   readonly quantity: number;
+}
+
+/** Le plus de lignes par demande (`LINES_MAX` du serveur, vérifié le 2026-12-16). */
+const LINES_MAX = 500;
+
+/** Ce que le réassort propose de donner à cette boutique en ligne par son entrepôt. */
+export function restockLines(
+  { routes }: FolieShopReplenishmentProposalView,
+  onlineId: string,
+): readonly AskedLine[] {
+  return routes
+    .filter(({ kind, destination }) => kind === 'allocation' && destination.id === onlineId)
+    .flatMap(({ lines }) => lines.map(({ sku, quantity }) => ({ sku, quantity })))
+    .slice(0, LINES_MAX);
 }
 
 /** Un article à une adresse du côté d'où partent les pièces, et ce qu'on y prend. */

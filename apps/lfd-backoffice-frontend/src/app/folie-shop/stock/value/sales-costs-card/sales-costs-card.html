@@ -1,0 +1,43 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Coût des ventes"
+      subtitle="Ce que les pièces vendues avaient coûté."
+    />
+    <p class="note" data-no-margin>
+      Ce n’est pas la marge : le stock ne connaît pas les prix de vente, elle ne se calcule donc pas
+      ici.
+    </p>
+    <app-paged-section
+      loadingMessage="Calcul du coût des ventes…"
+      failedTitle="Impossible de lire le coût des ventes"
+      [reading]="reading"
+    >
+      <div class="content">
+        @if (items().length === 0) {
+          <fold-empty-state
+            title="Aucune vente sur la période"
+            subtitle="Les ventes des boutiques y paraissent une fois saisies."
+          >
+            <fold-icon empty-icon name="store" [size]="28" />
+          </fold-empty-state>
+        } @else {
+          <fold-field-list data-totals>
+            @for (total of totals(); track total.key) {
+              <fold-field [label]="total.label">{{ total.words }}</fold-field>
+            }
+          </fold-field-list>
+          <fold-data-table
+            caption="Coût des ventes par article"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="items()"
+            [rowKey]="rowKey"
+          />
+        }
+      </div>
+    </app-paged-section>
+  </div>
+</fold-card>

@@ -19,8 +19,9 @@ interface StockGroup {
 }
 
 /**
- * Trois questions, une par groupe : qu'est-ce qu'on a, qu'est-ce qui bouge,
- * est-ce que c'est juste. Un écran neuf s'ajoute à son groupe.
+ * Quatre questions, une par groupe : qu'est-ce qu'on a, qu'est-ce qui bouge,
+ * est-ce que c'est juste, combien ça vaut. Un écran neuf s'ajoute à son groupe ;
+ * tout ce qui montre un montant est dans le dernier, sous son droit.
  */
 const GROUPS: readonly StockGroup[] = [
   {
@@ -31,6 +32,7 @@ const GROUPS: readonly StockGroup[] = [
       { key: 'items', label: 'Articles', link: '/folie-shop/stock/articles' },
       { key: 'locations', label: 'Emplacements', link: '/folie-shop/stock/emplacements' },
       { key: 'watch', label: 'À surveiller', link: '/folie-shop/stock/a-surveiller' },
+      { key: 'rules', label: 'Seuils', link: '/folie-shop/stock/seuils' },
     ],
   },
   {
@@ -42,6 +44,7 @@ const GROUPS: readonly StockGroup[] = [
       { key: 'transfers', label: 'Transferts', link: '/folie-shop/stock/transferts' },
       { key: 'web', label: 'Web', link: '/folie-shop/stock/web' },
       { key: 'bins', label: 'Rangement', link: '/folie-shop/stock/rangement' },
+      { key: 'replenishment', label: 'Réassort', link: '/folie-shop/stock/reassort' },
     ],
   },
   {
@@ -50,9 +53,29 @@ const GROUPS: readonly StockGroup[] = [
     icon: 'check-circle',
     views: [
       { key: 'counts', label: 'Inventaires', link: '/folie-shop/stock/inventaires' },
+      { key: 'due', label: 'À compter', link: '/folie-shop/stock/a-compter' },
       { key: 'write-offs', label: 'Pertes', link: '/folie-shop/stock/pertes' },
       { key: 'sales', label: 'Ventes', link: '/folie-shop/stock/ventes' },
       { key: 'discrepancies', label: 'Écarts', link: '/folie-shop/stock/ecarts' },
+    ],
+  },
+  {
+    key: 'value',
+    label: 'Valeur',
+    icon: 'coins',
+    views: [
+      {
+        key: 'now',
+        label: 'Ce qu’il vaut',
+        link: '/folie-shop/stock/valeur',
+        permission: 'folie_shop_stock_value:read',
+      },
+      {
+        key: 'period',
+        label: 'Période',
+        link: '/folie-shop/stock/periode',
+        permission: 'folie_shop_stock_value:read',
+      },
       {
         key: 'approvals',
         label: 'Approbations',
