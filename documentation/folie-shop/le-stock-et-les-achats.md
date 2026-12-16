@@ -51,6 +51,12 @@ flowchart LR
 poste garde les lectures et les envoie au retour. L'abîmé part en quarantaine.
 Rien n'entre au stock avant la validation, qui est définitive.
 
+**On scanne** avec une douchette, ou avec la caméra d'un téléphone, iPhone compris.
+Une pièce sans code-barres reçoit une étiquette imprimée depuis l'outil.
+
+**Le fournisseur envoie sa liste de colisage** en Excel ou en CSV : l'outil la lit,
+montre ce qu'il a compris, et n'écrit rien avant la confirmation.
+
 **Une boutique manque de pièces.** Le réassort propose un transfert quand elle
 passe sous son seuil. On le relit, on prépare le carton, on l'expédie, et la
 boutique compte à l'arrivée.
@@ -186,6 +192,10 @@ après son hôte.
   appliqué au solde de la validation. Une lecture faite sans réseau porte son
   ancienneté ; si l'étagère a bougé depuis, la ligne se recompte.
 
+- La caméra passe par le lecteur du navigateur. Là où il manque (Safari), un moteur
+  servi par le back-office prend le relais (`stock/scan/data/fallback-reader.ts`).
+  Il se charge au premier allumage, donc avec du réseau.
+
 ## 6. Ce qui se publie
 
 **Les lectures** sont rangées dans `stock/channels/index.ts` et
@@ -224,6 +234,8 @@ Les portes existent et sont éprouvées : `AvailableStockReader`, `OnlineSaleDes
 - La durée de conservation du nom de qui a compté, approuvé ou saisi
   (`documentation/legal/rgpd-registre.json`).
 - Un conteneur en retard ne liste pas les précommandes qu'il touche.
+- Des essais sur place : un vrai iPhone, une vraie douchette, une planche
+  d'étiquettes sur papier, un vrai fichier Excel de fournisseur.
 
 Le plan sera retiré quand la boutique en ligne sera branchée : d'ici là, le code
 renvoie encore à ses sections.

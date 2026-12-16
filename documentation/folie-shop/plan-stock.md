@@ -107,9 +107,6 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 
 - **La boutique en ligne**, dont le plan doit tenir le § 12 bis : vendre,
   rembourser, prévenir le client. Les portes du stock existent, sans appelant.
-- La liste de colisage lit le CSV, pas l'Excel : il faut la dépendance `exceljs`.
-- La caméra d'un iPhone ne lit pas les codes-barres : il faut une bibliothèque de
-  lecture (§ 6).
 - Le format de l'export comptable (§ 13, Q6), et la durée de conservation du nom
   de qui a compté, approuvé ou saisi (`documentation/legal/rgpd-registre.json`).
 - Un conteneur en retard ne liste pas encore les précommandes qu'il touche.
@@ -413,9 +410,11 @@ Le fournisseur envoie avec chaque conteneur sa **liste de colisage** : un
 fichier, carton par carton, de ce qu'il a chargé. L'importer remplit les
 lignes du conteneur au lieu de les saisir.
 
-- **Le fichier** : CSV, et XLSX (la forme la plus fréquente chez les
-  fournisseurs textile). S4 lit le CSV ; le XLSX reste à faire, avec une
-  bibliothèque standard (`exceljs`), absente du dépôt.
+- **Le fichier** : CSV ou XLSX, reconnu à son contenu. On choisit la feuille et la
+  ligne d'en-têtes. Il vient d'un tiers : taille, feuilles, lignes et cellules sont
+  bornées pendant la lecture (`xlsx-limits.ts`), et aucune formule n'est évaluée.
+  Ce qu'Excel a pu abîmer se demande au lieu de se deviner : un nombre de plus de
+  15 chiffres, une date née de « 6-8 », une quantité fusionnée.
 - **La correspondance** : une ligne se reconnaît par le SKU, le GTIN ou la
   référence fournisseur du modèle avec sa taille et sa couleur ; les colonnes
   se désignent une fois par fournisseur, et le système retient ce choix.
@@ -504,9 +503,8 @@ _Les frais_
 
 _La liste de colisage_
 
-- **CSV seulement** (virgule, point-virgule ou tabulation ; UTF-8 ou
-  Windows-1252), par un petit lecteur testé. Un classeur XLSX est refusé avec
-  le geste à faire : l'enregistrer en CSV. Le lire demande `exceljs` ;
+- le CSV se lit avec une virgule, un point-virgule ou une tabulation, en UTF-8 ou
+  en Windows-1252, par un petit lecteur testé ;
 - la première ligne porte les en-têtes, et la colonne du carton est
   obligatoire ;
 - une liste vaut pour **un fournisseur** : elle remplace ses lignes du
@@ -1129,12 +1127,12 @@ sans GTIN, une **étiquette interne** qui porte son SKU en Code 128.
   autre poste ne se voit pas : le récapitulatif demande de vérifier ;
 - l'inventaire montre la quantité attendue pendant le comptage ;
 - les étiquettes s'impriment sur une planche A4 : 24 de 70 × 37 mm, ou 65 de
-  38,1 × 21,2 mm. Un article qui a un GTIN porte un EAN-13, les autres leur
-  référence en Code 128. ⚠️ Une **référence ne tient pas** sur la petite planche :
-  elle ne sert qu'aux articles qui ont un GTIN ;
-- ⚠️ la **caméra** ne lit pas les codes-barres dans Safari, donc sur iPhone : il y
-  faut une bibliothèque de plus. D'ici là, une douchette Bluetooth ou la
-  référence à la main.
+  38,1 × 21,2 mm. Un article qui a un GTIN de 12 ou 13 chiffres porte un EAN-13,
+  les autres leur référence. Le QR dit **exactement le texte des barres** : deux
+  textes différents compteraient la pièce deux fois. Sur la petite planche, une
+  référence ne tient qu'en QR, qu'une douchette à code-barres simple ne lit pas ;
+- là où le navigateur n'a pas de lecteur (Safari), un moteur **servi par nous** le
+  remplace (`barcode-detector`), chargé au premier allumage de la caméra.
 
 ---
 
