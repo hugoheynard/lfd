@@ -82,8 +82,8 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
   `folie_shop_stock_value`) à l'écran des rôles : aucune migration ne les donne.
 - Régler le **seuil d'approbation** (Valeur, Approbations) : d'ici là, tout écart
   et toute perte attendent une deuxième personne (§ 5.8).
-- Essayer le scan avec une vraie douchette et un iPhone : il a été éprouvé dans
-  Chromium seulement.
+- Essayer sur place : le scan avec une vraie douchette, et une planche
+  d'étiquettes sur papier. Les deux n'ont été éprouvés que dans Chromium.
 
 **Ce qu'il faut savoir**
 
@@ -104,6 +104,8 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 - **La boutique en ligne**, dont le plan doit tenir le § 12 bis : vendre,
   rembourser, prévenir le client. Les portes du stock existent, sans appelant.
 - La liste de colisage lit le CSV, pas l'Excel : il faut la dépendance `exceljs`.
+- La caméra d'un iPhone ne lit pas les codes-barres : il faut une bibliothèque de
+  lecture (§ 6).
 - Le format de l'export comptable (§ 13, Q6), et la durée de conservation du nom
   de qui a compté, approuvé ou saisi (`documentation/legal/rgpd-registre.json`).
 - Un conteneur en retard ne liste pas encore les précommandes qu'il touche.
@@ -1122,7 +1124,13 @@ sans GTIN, une **étiquette interne** qui porte son SKU en Code 128.
 - valider, finir ou expédier attend que rien ne reste à envoyer sur ce poste. Un
   autre poste ne se voit pas : le récapitulatif demande de vérifier ;
 - l'inventaire montre la quantité attendue pendant le comptage ;
-- les étiquettes ne s'impriment pas encore depuis le back-office.
+- les étiquettes s'impriment sur une planche A4 : 24 de 70 × 37 mm, ou 65 de
+  38,1 × 21,2 mm. Un article qui a un GTIN porte un EAN-13, les autres leur
+  référence en Code 128. ⚠️ Une **référence ne tient pas** sur la petite planche :
+  elle ne sert qu'aux articles qui ont un GTIN ;
+- ⚠️ la **caméra** ne lit pas les codes-barres dans Safari, donc sur iPhone : il y
+  faut une bibliothèque de plus. D'ici là, une douchette Bluetooth ou la
+  référence à la main.
 
 ---
 
