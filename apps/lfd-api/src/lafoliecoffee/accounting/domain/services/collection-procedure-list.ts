@@ -86,6 +86,12 @@ export interface ProcedureListInput {
    * compte calculé (« — »).
    */
   readonly candidateOrderCounts: ReadonlyMap<string, number>;
+  /**
+   * Les factures que la clôture à préparer attend encore (`toPrepare`) ; ses
+   * commandes n'entrent dans aucun lot tant qu'elles ne sont pas facturées,
+   * donc dans aucun compte de candidates. Absent : rien à émettre.
+   */
+  readonly toIssue?: { readonly invoices: number; readonly orders: number } | undefined;
 }
 
 export interface ProcedureRow {
@@ -105,6 +111,8 @@ export interface ProcedureRow {
    * candidates ; `null` quand elles ne sont pas calculées (Hugo, 2026-10-24).
    */
   readonly orderCount: number | null;
+  /** Les factures à émettre d'une clôture passée ; `0` ailleurs. */
+  readonly invoicesToIssue: number;
 }
 
 /** Les lignes, dans l'ordre de la table (cf. {@link byMostRecent}). */
@@ -176,6 +184,7 @@ function batchRow(input: ProcedureListInput, batches: readonly ListedBatch[]): P
     depositDeadline: followed?.depositDeadline ?? null,
     warnings: batchWarnings(input, batches, followed, open),
     orderCount: liveOrderCountOf(batches),
+    invoicesToIssue: 0,
   };
 }
 
@@ -215,10 +224,12 @@ function closureRow(
   closure: ClosureToCome,
   phase: "open" | "upcoming" | "missed",
 ): ProcedureRow {
-  const orderCount = input.candidateOrderCounts.get(closureDayOf(closure.closesAt)) ?? null;
+  const candidates = input.candidateOrderCounts.get(closureDayOf(closure.closesAt)) ?? null;
   if (phase === "missed") {
-    return { ...missedRow(input.legalEntityId, closure), orderCount };
+    return { ...missedRow(input.legalEntityId, closure), orderCount: candidates };
   }
+  const toIssue = phase === "open" ? (input.toIssue ?? null) : null;
+  const orderCount = toIssue === null ? candidates : (candidates ?? 0) + toIssue.orders;
   // Sans commande, rien à déposer : aucune limite à tenir. Un compte inconnu
   // (`null`) garde l'avertissement — dans le doute, on prévient.
   const deposit =
@@ -242,6 +253,7 @@ function closureRow(
     depositDeadline: closure.depositDeadline,
     warnings: [...deposit, ...entityWarnings(input)],
     orderCount,
+    invoicesToIssue: toIssue?.invoices ?? 0,
   };
 }
 

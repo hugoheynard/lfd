@@ -239,6 +239,18 @@ describe('la table « Procédure de prélèvement »', () => {
     expect(root(fixture).querySelector('[data-collection]')).toBeNull();
   });
 
+  it('une clôture pas encore facturée dit ses factures à émettre, jamais « Rien à prélever »', async () => {
+    procedures.list = {
+      ...procedures.list,
+      rows: [
+        procedureRow({ batches: [], followedBatchId: null, orderCount: 15, invoicesToIssue: 1 }),
+      ],
+    };
+    const text = root(await render()).textContent ?? '';
+    expect(text).toContain('1 facture à émettre');
+    expect(text).not.toContain('Rien à prélever');
+  });
+
   it('la colonne « Commandes » : le compte servi, « — » quand il n’est pas calculé', async () => {
     procedures.list = {
       ...procedures.list,

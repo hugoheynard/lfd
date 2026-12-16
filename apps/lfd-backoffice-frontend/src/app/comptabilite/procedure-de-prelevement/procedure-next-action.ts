@@ -1,7 +1,12 @@
 import type { CollectionProcedureRowView } from '@lfd/backoffice-contracts';
 
 import { day } from '../invoice-dossier-format';
-import { deadlineMissed, nothingToCollect, procedureRowTitle } from './procedure-list-wording';
+import {
+  deadlineMissed,
+  hasInvoicesToIssue,
+  nothingToCollect,
+  procedureRowTitle,
+} from './procedure-list-wording';
 
 /**
  * **Ce qu'il faut faire maintenant**, en tête de la table des procédures :
@@ -67,7 +72,8 @@ export function nextClosureOf(
 }
 
 /**
- * La ligne à traiter d'abord : une clôture manquée, sinon la procédure
+ * La ligne à traiter d'abord : une clôture manquée, sinon des factures pas
+ * encore émises (rien ne se prélève sans elles), sinon la procédure
  * ouverte dont la limite est la plus proche et qui attend un geste de nous.
  */
 export function nextActionOf(rows: readonly CollectionProcedureRowView[]): ProcedureNextAction {
@@ -77,6 +83,15 @@ export function nextActionOf(rows: readonly CollectionProcedureRowView[]): Proce
       row: missed,
       text: `${procedureRowTitle(missed)} n’a jamais été préparée : préparer la dernière clôture, qui reprend ses commandes.`,
       tone: 'alert',
+    };
+  }
+  const unissued = rows.find(hasInvoicesToIssue);
+  if (unissued !== undefined) {
+    const count = unissued.invoicesToIssue ?? 0;
+    return {
+      row: unissued,
+      text: `Émettre ${count === 1 ? 'la facture' : `les ${String(count)} factures`} — ${procedureRowTitle(unissued)}.`,
+      tone: 'warning',
     };
   }
   const actionable = rows

@@ -29,6 +29,11 @@ const STAGE_LABELS: Readonly<Record<CollectionProcedureStageView, string>> = {
   closed: 'Close',
 };
 
+/** La clôture est passée, et des factures n'en sont pas parties. */
+export function hasInvoicesToIssue(row: CollectionProcedureRowView): boolean {
+  return row.phase === 'open' && (row.invoicesToIssue ?? 0) > 0;
+}
+
 /**
  * Une clôture ouverte, sans lot vivant ni commande : il n'y a rien à
  * prélever, donc ni fichier à préparer ni limite à tenir.
@@ -37,10 +42,16 @@ export function nothingToCollect(row: CollectionProcedureRowView): boolean {
   return (
     row.phase === 'open' &&
     row.orderCount === 0 &&
+    !hasInvoicesToIssue(row) &&
     row.batches.every(
       (batch) => batch.status === 'cancelled' || batch.status === 'rejected_by_bank',
     )
   );
+}
+
+/** « 1 facture à émettre ». */
+function invoicesToIssueLabel(count: number): string {
+  return count === 1 ? '1 facture à émettre' : `${String(count)} factures à émettre`;
 }
 
 /**
@@ -55,6 +66,10 @@ export function stageLabel(row: CollectionProcedureRowView): string {
   }
   if (nothingToCollect(row)) {
     return 'Rien à prélever';
+  }
+  // Avant toute étape bancaire : sans facture, il n'y a rien à prélever.
+  if (hasInvoicesToIssue(row)) {
+    return invoicesToIssueLabel(row.invoicesToIssue ?? 0);
   }
   const label = STAGE_LABELS[row.stage];
   if (row.phase === 'upcoming') {

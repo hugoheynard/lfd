@@ -30,6 +30,7 @@ import {
 } from "../../domain/ports/mandate-bank-exports.reader.js";
 import { MandatesForBankExportReader } from "../../domain/ports/mandates-for-bank-export.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
+import { UpcomingInvoicesCounter } from "../../domain/ports/upcoming-invoices.counter.js";
 import { PayerStandingsReader } from "../../domain/ports/payer-standings.reader.js";
 import {
   procedureRowsOf,
@@ -99,6 +100,7 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     private readonly checks: BankReturnChecksReader,
     private readonly attestations: CollectionBatchAttestationsReader,
     private readonly assembly: CollectionAssemblyReaders,
+    private readonly upcoming: UpcomingInvoicesCounter,
   ) {}
 
   async execute(query: ListCollectionProceduresQuery): Promise<CollectionProcedureListView> {
@@ -131,12 +133,10 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     const followed = BILLING_MODES.filter((mode) => isRhythmFollowed(mode, counts.get(mode) ?? 0));
     const toPrepare = toPrepareOf(entity.id, calendar, stored, now);
     const toPrepareAt = toPrepare === null ? null : new Date(toPrepare.closesAt);
-    const candidateOrderCounts = await readCandidateOrderCounts(
-      this.assembly,
-      entity.id,
-      now,
-      toPrepareAt !== null,
-    );
+    const [candidateOrderCounts, issuable] = await Promise.all([
+      readCandidateOrderCounts(this.assembly, entity.id, now, toPrepareAt !== null),
+      toPrepareAt === null ? null : this.upcoming.count(entity.id, calendar, toPrepareAt),
+    ]);
     const closedSince = query.includeClosed
       ? addDays(local.day, -CLOSED_PROCEDURES_LOOKBACK_DAYS)
       : null;
@@ -153,6 +153,9 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
       upcoming: upcomingClosures(dates.modes, followed, calendar, settings, now),
       closedSince,
       candidateOrderCounts,
+      ...(issuable === null || issuable.toIssue === 0
+        ? {}
+        : { toIssue: { invoices: issuable.toIssue, orders: issuable.ordersToIssue ?? 0 } }),
     });
     return {
       legalEntityId: entity.id,

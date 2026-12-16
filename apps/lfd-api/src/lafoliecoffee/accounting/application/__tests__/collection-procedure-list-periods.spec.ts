@@ -24,6 +24,7 @@ function row(): ProcedureRow {
     depositDeadline: null,
     warnings: [],
     orderCount: null,
+    invoicesToIssue: 0,
   };
 }
 

@@ -15,6 +15,7 @@ import {
   FixedPayerModes,
   weeklySince2026,
 } from "../../commands/__tests__/monthly-invoice-doubles.js";
+import { FixedUpcomingInvoices } from "../../services/__tests__/procedure-invoices-doubles.js";
 import { FixedInvoicePeriods } from "../../services/__tests__/issued-invoice-doubles.js";
 import {
   FixedBatches,
@@ -63,6 +64,7 @@ function world(payerModes: PayerBillingModesReader = new FixedPayerModes(), paye
     payers.map((id) => signedMandate(entity.record.id, id)),
   );
   const assembly = { candidates: new FakeCandidates(new Steps()), mandates: new FakeMandates() };
+  const upcoming = new FixedUpcomingInvoices();
   const handler = new ListCollectionProceduresHandler(
     entity,
     accounts.accounts,
@@ -84,11 +86,24 @@ function world(payerModes: PayerBillingModesReader = new FixedPayerModes(), paye
     checks,
     attestations,
     assemblyReaders(assembly, payerModes),
+    upcoming,
   );
   const id = entity.record.id;
   const list = (includeClosed = false, entityId = id): Promise<CollectionProcedureListView> =>
     handler.execute(new ListCollectionProceduresQuery(entityId, includeClosed));
-  return { id, entity, assembly, mandates, batches, returns, coverage, checks, attestations, list };
+  return {
+    id,
+    entity,
+    assembly,
+    mandates,
+    batches,
+    returns,
+    coverage,
+    checks,
+    attestations,
+    upcoming,
+    list,
+  };
 }
 
 describe("ListCollectionProceduresHandler — la liste des procédures", () => {
@@ -110,6 +125,19 @@ describe("ListCollectionProceduresHandler — la liste des procédures", () => {
     expect(open?.warnings).toContainEqual({ code: "deadline_passed", count: null });
     expect(upcoming?.modes).toEqual(["monthly"]);
     expect(upcoming?.warnings).toEqual([]);
+  });
+
+  /** Régression : une clôture pas encore facturée se lisait « Rien à prélever » (2026-12-16). */
+  it("des factures pas encore émises : leurs commandes comptent, sur la clôture passée seule", async () => {
+    const w = world();
+    w.upcoming.result = { toIssue: 1, retained: 0, ordersToIssue: 15 };
+
+    const view = await w.list();
+
+    const open = view.rows.find((row) => row.phase === "open");
+    const upcoming = view.rows.find((row) => row.phase === "upcoming");
+    expect(open).toMatchObject({ orderCount: 15, invoicesToIssue: 1 });
+    expect(upcoming?.invoicesToIssue).toBe(0);
   });
 
   it("limite non réglée : chaque ligne à venir le dit", async () => {

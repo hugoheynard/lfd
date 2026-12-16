@@ -118,5 +118,6 @@ export function procedureRowView(
     signatureToAttest: row.followed?.status === "deposited" && !row.followed.remittanceSigned,
     warnings: row.warnings,
     orderCount: row.orderCount,
+    invoicesToIssue: row.invoicesToIssue,
   };
 }

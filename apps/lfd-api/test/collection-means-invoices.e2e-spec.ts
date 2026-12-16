@@ -16,12 +16,17 @@
  * absolue : le mois est le précédent du jour du test.
  */
 import type { LegalEntityView } from "@lfd/contracts";
+import type {
+  ClosureInvoicesTableView,
+  CollectionProcedureListView,
+} from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import {
   clock,
   closesAt,
   COLLECTION,
   ctx,
+  DAY_MS,
   depositedLine,
   HOUR_MS,
   invoicedPayer,
@@ -159,6 +164,43 @@ describe("la facture d'une période au virement (K10)", () => {
 
     expect(await ctx.prisma.collectionBatchLine.count()).toBe(0);
     expect(await ctx.prisma.orderCollection.count()).toBe(0);
+  });
+});
+
+/** Régression : sa facture partait sans IBAN, et sa clôture disait « Rien à prélever » (2026-12-16). */
+describe("mis au virement en cours de période, sans mandat", () => {
+  it("la clôture annonce sa facture à émettre, au virement ; émise, elle porte le code 58 et son échéance", async () => {
+    const entityId = await setUpEntity(staff);
+    const payer = await invoicedPayer(ctx, staff, entityId, closesAt);
+    await ctx.prisma.paymentMandate.updateMany({ data: { status: "revoked" } });
+    await changeMeans(entityId, payer, "bank_transfer");
+    const change = await ctx.prisma.payerCollectionMeans.findFirstOrThrow();
+    expect(change.effectiveFrom).toEqual(closesAt);
+    clock.set(new Date(closesAt.getTime() + 2 * HOUR_MS));
+
+    const openRow = async () =>
+      jsonBody<CollectionProcedureListView>(
+        await staff()
+          .get(`/admin/accounting/collection-procedures?legalEntityId=${entityId}`)
+          .expect(200),
+      ).rows.find((row) => row.phase === "open");
+    expect(await openRow()).toMatchObject({ orderCount: 1, invoicesToIssue: 1 });
+    const table = jsonBody<ClosureInvoicesTableView>(
+      await staff()
+        .get("/admin/accounting/collection-procedure/invoices-table")
+        .query({ legalEntityId: entityId, periodClosesAt: closesAt.toISOString() })
+        .expect(200),
+    );
+    expect(table.rows[0]?.payment?.means).toBe("bank_transfer");
+    expect(table.balance?.cases.map((entry) => entry.name)).toEqual(["transfer_expected"]);
+
+    await issue(entityId);
+
+    const invoice = await ctx.prisma.invoice.findFirstOrThrow({ where: { payerCompanyId: payer } });
+    expect(invoice.paymentMeans).toEqual({ code: "58" });
+    const days = ((invoice.dueOn?.getTime() ?? 0) - invoice.issuedOn.getTime()) / DAY_MS;
+    expect(days).toBe(15);
+    expect(await openRow()).toMatchObject({ orderCount: 0, invoicesToIssue: 0 });
   });
 });
 

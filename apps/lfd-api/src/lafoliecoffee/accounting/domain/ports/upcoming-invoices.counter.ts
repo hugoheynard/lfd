@@ -4,6 +4,8 @@ import type { InvoicingCalendar } from "../services/invoicing-calendar.js";
 export interface UpcomingInvoices {
   readonly toIssue: number;
   readonly retained: number;
+  /** Les commandes des factures qui partiront. */
+  readonly ordersToIssue?: number;
 }
 
 /**
