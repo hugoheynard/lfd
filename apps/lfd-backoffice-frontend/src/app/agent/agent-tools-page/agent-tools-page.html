@@ -34,6 +34,21 @@
     faut la reposer, puis laisser une seconde à la page pour s'en apercevoir.
   </fold-callout>
 
+  <section class="tools" data-read-tools>
+    <h2>Lire tout le back-office</h2>
+    <ul>
+      @for (tool of readTools(); track tool) {
+        <li>
+          <code>{{ tool }}</code>
+        </li>
+      }
+    </ul>
+    <p class="excluded">
+      L'un cherche quelle lecture répond, l'autre la fait, dans la limite des droits de
+      <strong>votre compte</strong>. Aucun n'écrit. Les fichiers et les jetons ne sont pas rendus.
+    </p>
+  </section>
+
   <section class="tools">
     <h2>Référentiel</h2>
     @if (pimAllowed) {

@@ -37,6 +37,7 @@ import {
 } from "../application/queries/mandate-bank-export-queries.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 
 /**
  * **Les mandats à la banque** — l'export du fichier d'import des mandats du
@@ -89,6 +90,7 @@ export class AdminMandateBankExportsController {
    * pas un téléchargement, et un fichier qu'on n'a pas pu journaliser ne part pas.
    */
   @Get(":id/mandate-exports/:exportId/file.csv")
+  @NotForAgent("trace le téléchargement bancaire")
   @RequirePermission("b2b_accounting:write")
   @Header("Content-Type", "text/csv; charset=us-ascii")
   @Header("Cache-Control", "no-store")

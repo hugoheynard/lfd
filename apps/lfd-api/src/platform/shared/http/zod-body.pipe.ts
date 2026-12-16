@@ -49,6 +49,19 @@ export class ZodQuery<T> implements PipeTransform<unknown, T> {
     return parseOrThrow(this.schema, value, metadata?.data ?? "paramètre");
   }
 
+  /**
+   * Le schéma JSON de ce que l'appelant ENVOIE — celui même qui valide, pas une
+   * copie. Ce qui ne s'exprime pas en JSON Schema (une condition entre deux
+   * filtres) se tait, et le refus le dira.
+   */
+  describe(): Readonly<Record<string, unknown>> {
+    const { $schema: _dialect, ...description } = z.toJSONSchema(this.schema, {
+      io: "input",
+      unrepresentable: "any",
+    });
+    return description;
+  }
+
   private refuseUnknown(value: unknown): void {
     const admitted = this.admitted;
     if (admitted === null || typeof value !== "object" || value === null) {

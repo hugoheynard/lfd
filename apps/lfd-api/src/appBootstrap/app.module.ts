@@ -61,6 +61,7 @@ import { OrderWaiversModule } from "../lafoliecoffee/order-waivers/order-waivers
 import { ResupplyModule } from "../lafoliecoffee/resupply/resupply.module.js";
 import { CatalogModule } from "../lafoliecoffee/catalog/catalog.module.js";
 import { OpsModule } from "../ops/ops.module.js";
+import { AgentReadsModule } from "../platform/agent-reads/agent-reads.module.js";
 import { PimModule } from "../pim/pim.module.js";
 import { HandoverModule } from "../handover/handover.module.js";
 import { ProductionModule } from "../production/production.module.js";
@@ -245,6 +246,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // Le référentiel produit — même processus, **sa** base (cf. PimDatabaseModule),
     // ses routes sous `pim/`.
     OpsModule,
+    AgentReadsModule,
     PimModule,
     // Le fil entre les deux, relié ici : le port est au PIM, l'adaptateur à la
     // plateforme, et seule la racine a le droit de les voir tous les deux.

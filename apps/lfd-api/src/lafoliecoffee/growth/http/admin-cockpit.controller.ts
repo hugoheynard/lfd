@@ -1,4 +1,5 @@
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
+import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
@@ -16,6 +17,7 @@ export class AdminCockpitController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @NotForAgent("inscrit « recommandation montrée » dans l'historique de chaque client")
   list(): Promise<LeadScoreView[]> {
     return this.queries.execute<GetCockpitQuery, LeadScoreView[]>(new GetCockpitQuery());
   }

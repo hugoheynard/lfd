@@ -5,6 +5,7 @@ import type { Response } from "express";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { RecordDeliveryNotePrintCommand } from "../application/commands/record-delivery-note-print.command.js";
 import {
   type CounterCarrierNotePdf,
@@ -41,6 +42,7 @@ export class AdminCounterDeliveryNotesController {
   ) {}
 
   @Get("carrier.pdf")
+  @NotForAgent("trace l'impression du bon de transport")
   async carrierPdf(
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,

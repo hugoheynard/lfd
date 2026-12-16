@@ -15,6 +15,7 @@
   "packages/contracts/backoffice/src/activity-journal.ts": "backoffice",
   "packages/contracts/backoffice/src/admin-events.ts": "backoffice",
   "packages/contracts/backoffice/src/admin-order-estimate.ts": "backoffice",
+  "packages/contracts/backoffice/src/agent-reads.ts": "backoffice",
   "packages/contracts/backoffice/src/agent-tool.ts": "backoffice",
   "packages/contracts/backoffice/src/audiences.ts": "backoffice",
   "packages/contracts/backoffice/src/auto-invoicing.ts": "backoffice",

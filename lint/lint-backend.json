@@ -410,6 +410,14 @@
       "watch": ["apps/lfd-api/src/**"]
     },
     {
+      "name": "agent-reads",
+      "script": "dev-toolbox/gates/agent-reads.mjs",
+      "holds": "Une lecture qui écrit n'est pas dans l'annuaire de l'agent : un `@Get` qui exécute une commande porte `@NotForAgent`, et un handler de lecture ne reçoit pas de quoi écrire.",
+      "since": "2026-12-16",
+      "doc": "documentation/ops/lecture-par-l-agent.md",
+      "watch": ["apps/lfd-api/src/**"]
+    },
+    {
       "name": "handler-per-file",
       "script": "dev-toolbox/gates/handler-per-file.mjs",
       "holds": "Un seul handler par fichier.",

@@ -17,6 +17,7 @@ import { declareIngredientAgentTools } from '../ingredient-agent-tools';
 import { declareMediaAgentTools } from '../media-agent-tools';
 import { declareOpsAgentTools } from '../ops-agent-tools';
 import { declarePimAgentTools } from '../pim-agent-tools';
+import { declareReadAgentTools } from '../read-agent-tools';
 import { declareSuggestionAgentTools } from '../suggestion-agent-tools';
 import { declareVehicleAgentTools } from '../vehicle-agent-tools';
 
@@ -108,6 +109,12 @@ export class AgentToolsPage {
    * survivrait à un outil supprimé, et l'écran annoncerait une capacité absente.
    */
   protected readonly tools = signal<readonly string[]>([]);
+
+  /**
+   * La lecture de tout le back-office — toujours déclarée : l'API ne rend dans
+   * l'annuaire que les routes permises au compte, et revérifie chaque lecture.
+   */
+  protected readonly readTools = signal<readonly string[]>([]);
 
   /**
    * La trousse de la médiathèque — vide sans `media_library:write` (celle du
@@ -238,8 +245,9 @@ export class AgentToolsPage {
     return true;
   }
 
-  /** Déclare les neuf trousses ; à appeler dans le contexte d'injection du composant. */
+  /** Déclare la lecture générale et les neuf trousses ; à appeler dans le contexte d'injection du composant. */
   private declareAll(): void {
+    this.readTools.set(declareReadAgentTools());
     this.tools.set(this.pimAllowed ? declarePimAgentTools(this.reemitAllowed) : []);
     this.mediaTools.set(this.mediaAllowed ? declareMediaAgentTools() : []);
     this.opsTools.set(this.opsAllowed ? declareOpsAgentTools() : []);
