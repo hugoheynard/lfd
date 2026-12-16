@@ -107,14 +107,24 @@ const place = (id: string, agent = admin()) => agent.post(`${ORDERS}/${id}/place
 interface SeenRead {
   readonly categoryId: string | null;
   readonly overrunCents: number | null;
+  readonly engagedCents: number;
+  readonly receivedCents: number;
+  readonly orderCents: number;
   readonly uncounted: readonly { readonly currencyCode: string; readonly amountMinor: number }[];
 }
 /** Ce que l'écran montre maintenant, tel qu'il le renvoie avec l'accord. */
 const seenOn = async (id: string) =>
   jsonBody<{ categories: readonly SeenRead[] }>(
     await admin().get(`${BUDGETS}/orders/${id}`).expect(200),
-  ).categories.flatMap(({ categoryId, overrunCents, uncounted }) =>
-    categoryId === null ? [] : [{ categoryId, overrunCents, uncounted }],
+  ).categories.flatMap(({ categoryId, overrunCents, uncounted, ...counted }) =>
+    categoryId === null
+      ? []
+      : [
+          {
+            ...{ categoryId, overrunCents, uncounted },
+            countedCents: counted.engagedCents + counted.receivedCents + counted.orderCents,
+          },
+        ],
   );
 const acceptSeen = (id: string, seen: readonly object[], agent = admin()) =>
   agent.post(`${BUDGETS}/orders/${id}/accept`).set(INTENT_KEY, freshIntent()).send({ seen });

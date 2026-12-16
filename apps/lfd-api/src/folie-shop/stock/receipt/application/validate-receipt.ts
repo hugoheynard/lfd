@@ -78,6 +78,11 @@ export class ValidateReceiptHandler implements ICommandHandler<ValidateReceiptCo
             attached: line.attached,
           })),
         );
+        await this.allocation.review({
+          ...{ id: receipt.id, reference: receipt.shipmentReference },
+          warehouseId: receipt.warehouseId,
+          skus: [...new Set([...valued.lines, ...receipt.offOrder].map(({ sku }) => sku))],
+        });
         await this.announce(receipt, valued);
       },
       { timeoutMs: VALIDATION_TIMEOUT_MS },

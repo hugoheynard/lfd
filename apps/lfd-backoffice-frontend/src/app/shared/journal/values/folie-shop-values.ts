@@ -47,6 +47,13 @@ export const KIT_MODE = domain('façon de tenir un kit', {
   virtual: 'Monté à la vente',
 });
 
+/** Le verdict d'une pièce rendue par un client (`folie-shop/plan-stock.md`, § 7.3). */
+export const CUSTOMER_RETURN_VERDICT = domain('verdict d’un retour client', {
+  restocked: 'Remise en vente',
+  damaged: 'Abîmée',
+  lost: 'Perdue',
+});
+
 export const FOLIE_SHOP_VALUES: ValueFamily = {
   enums: [
     LANDED_COST_KIND,
@@ -55,5 +62,6 @@ export const FOLIE_SHOP_VALUES: ValueFamily = {
     SUPPLIER_INVOICE_GAP,
     SUPPLIER_RETURN_REASON,
     KIT_MODE,
+    CUSTOMER_RETURN_VERDICT,
   ],
 };

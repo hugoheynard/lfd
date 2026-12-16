@@ -2,6 +2,7 @@ import { addDays, instantToLocal } from "@lfd/contracts";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { PostStockMovementsCommand } from "../../src/folie-shop/stock/ledger/application/post-stock-movements.js";
+import { OnlineSaleDesk } from "../../src/folie-shop/stock/channels/index.js";
 import { jsonBody, type E2eContext } from "../e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
@@ -521,6 +522,7 @@ const PLANNING_SCENARIOS: ScenarioSet = {
         {
           categoryId: (await ctx.prisma.folieShopProduct.findFirstOrThrow()).categoryId,
           overrunCents: null,
+          countedCents: 0,
           uncounted: [{ currencyCode: "USD", amountMinor: 4_500 }],
         },
       ],
@@ -682,18 +684,57 @@ const KIT_SCENARIOS: ScenarioSet = {
   }) => seededKitOrder(ctx, "disassemble"),
 };
 
+/** Une ligne de commande partie d'un en-ligne, par les portes du stock : la boutique n'existe pas encore. */
+const ONLINE_SCENARIOS: ScenarioSet = {
+  [routeKey(
+    "folie-shop/stock/customer-return/http/admin-customer-returns.controller.ts",
+    "record",
+  )]: async ({ ctx }) => {
+    const sku = STOCKED_SKU;
+    const { locationId: warehouseId, binId } = await seededStock(ctx, sku);
+    const online = await ctx
+      .asSub(STAFF)
+      .post(`${STOCK_LOCATIONS}/online`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ name: "En ligne", hostId: warehouseId })
+      .expect(201);
+    const sourceId = jsonBody<{ id: string }>(online).id;
+    await ctx
+      .asSub(STAFF)
+      .post("/folie-shop/admin/stock/allocations")
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        onlineLocationId: sourceId,
+        direction: "allocate",
+        lines: [{ binId, sku, quantity: 2 }],
+      })
+      .expect(201);
+    const orderLineRef = "line-replay";
+    const desk = ctx.app.get(OnlineSaleDesk);
+    const line = { orderLineRef, sourceId, delivery: "shipping", sku, quantity: 2 } as const;
+    await desk.reserve([line], null);
+    await desk.sell(orderLineRef);
+    return {
+      sub: STAFF,
+      path: "/folie-shop/admin/stock/customer-returns",
+      body: { orderLineRef, warehouseId, pieces: [{ sku, verdict: "restocked", quantity: 1 }] },
+    };
+  },
+};
+
 /**
  * Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une
  * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine,
  * d'une réception, un transfert en brouillon, une allocation, un rangement, un inventaire, une
  * perte, un lot de ventes, l'inventaire de ses écarts, la recette d'un kit, son assemblage et son
- * inverse.
+ * inverse, un retour client.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
  * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage, un frais
  * tardif, une facture fournisseur ; une saison, la commande que son plan propose.
  */
 export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   ...KIT_SCENARIOS,
+  ...ONLINE_SCENARIOS,
   [routeKey(
     "folie-shop/catalogue/reference/size-chart/http/admin-size-charts.controller.ts",
     "declare",

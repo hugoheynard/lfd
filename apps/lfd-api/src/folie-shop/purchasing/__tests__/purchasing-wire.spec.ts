@@ -316,6 +316,8 @@ const PROOFS = {
     serves<void>()(answer<AdminPurchaseOrdersController, "cancel">()),
   "AdminPurchaseOrdersController.close": () =>
     serves<void>()(answer<AdminPurchaseOrdersController, "close">()),
+  "AdminPurchasingReferencesController.products": noContract,
+  "AdminPurchasingReferencesController.categories": noContract,
   "AdminPurchasingReferencesController.currencies": () => {
     serves<readonly FolieShopCurrencyView[]>()(
       answer<AdminPurchasingReferencesController, "currencies">(),

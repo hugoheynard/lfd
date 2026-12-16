@@ -66,6 +66,14 @@ export { ProductVariantsReader } from "./product-variants.reader.js";
 export type { ProductVariant, ProductVariants } from "./product-variants.reader.js";
 /** Par lot de catégories : leur nom (les achats, qui tiennent un budget par catégorie). */
 export { CategoryNamesReader } from "./category-names.reader.js";
+/** Chercher un produit ou une catégorie à planifier, une page à la fois (les achats, sans le droit du catalogue). */
+export { CategoryDirectoryReader, ProductDirectoryReader } from "./catalogue-directory.readers.js";
+export type {
+  DirectoryCategory,
+  DirectoryPage,
+  DirectoryProduct,
+  DirectorySearch,
+} from "./catalogue-directory.readers.js";
 export type { LocalizedText } from "../shared/domain/localized-text.js";
 /** Par lot de codes lus : le SKU qu'un code-barres ou une étiquette désigne (le stock). */
 export { VariantByBarcodeReader } from "./variant-by-barcode.reader.js";

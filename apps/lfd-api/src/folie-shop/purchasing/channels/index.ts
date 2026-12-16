@@ -15,3 +15,11 @@ export type { IncomingSupply, IncomingSupplySource } from "./incoming-supply.rea
 /** Par fournisseur et par devise : ce qui est facturé et validé (la comptabilité). */
 export { SupplierLiabilityReader } from "./supplier-liability.reader.js";
 export type { SupplierLiability } from "./supplier-liability.reader.js";
+
+/**
+ * ## Ce que les achats annoncent
+ *
+ * Écrits dans la boîte d'envoi, dans la transaction du geste ; un abonné s'y
+ * branche par `@DurableHandler`.
+ */
+export { PURCHASING_DURABLE_FACTS } from "./purchasing-facts.js";

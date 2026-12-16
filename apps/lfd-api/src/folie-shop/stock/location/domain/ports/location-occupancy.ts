@@ -17,4 +17,7 @@ export abstract class LocationOccupancy {
 
   /** Les numéros des transferts préparés ou en route vers cet emplacement. */
   abstract incomingTransfers(locationId: string): Promise<readonly string[]>;
+
+  /** Les SKU dont un contingent de précommande est ouvert ici. */
+  abstract preorderedSkus(locationId: string): Promise<readonly string[]>;
 }

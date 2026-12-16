@@ -23,6 +23,8 @@ export interface SeenCategory {
   readonly categoryId: string;
   /** `null` : l'écran disait qu'on ne peut pas comparer. */
   readonly overrunCents: number | null;
+  /** L'engagé, le reçu et la commande additionnés : tout ce qu'on sait compter. */
+  readonly countedCents: number;
   readonly uncounted: readonly UncountedAmount[];
 }
 
@@ -63,7 +65,7 @@ export class BudgetAcceptance {
       throw new NothingToAcceptError(input.orderReference);
     }
     const read = new Map(seen.map((one) => [one.categoryId, one]));
-    if (!categories.every((now) => wasSeen(now, read.get(now.categoryId)))) {
+    if (!categories.every((now) => wasShown(now, read.get(now.categoryId)))) {
       throw new BudgetMovedSinceReadError(input.orderReference, input.seasonCode);
     }
     const { id, orderId, seasonId, acceptedBy, acceptedAt } = input;
@@ -102,14 +104,26 @@ export class BudgetAcceptance {
  * chiffre apparu depuis, ni l'inverse : personne ne l'a vu.
  */
 function noWorse(now: AcceptedCategory, then: AcceptedCategory): boolean {
-  return wasSeen(now, then) && (now.overrunCents !== null || countedGap(now) <= countedGap(then));
+  return isCovered(now, then) && (now.overrunCents !== null || countedGap(now) <= countedGap(then));
 }
 
-/** La situation est-elle égale ou meilleure que ce qui a été montré ? Une catégorie jamais montrée ne l'est pas. */
-function wasSeen(now: SeenCategory, seen: SeenCategory | undefined): boolean {
-  if (seen === undefined) {
-    return false;
-  }
+/**
+ * La situation est-elle égale ou meilleure que ce que l'écran montrait ? Une
+ * catégorie jamais montrée ne l'est pas. Sans dépassement chiffré, la part en
+ * euros se compare aussi : c'est tout ce que la personne pouvait lire.
+ */
+function wasShown(now: AcceptedCategory, seen: SeenCategory | undefined): boolean {
+  return (
+    seen !== undefined &&
+    isCovered(now, seen) &&
+    (now.overrunCents !== null || countedOf(now) <= seen.countedCents)
+  );
+}
+
+type Comparable = Pick<SeenCategory, "overrunCents" | "uncounted">;
+
+/** Le dépassement chiffré, ou chaque devise sans taux, ne dépasse pas ce qui a été vu. */
+function isCovered(now: Comparable, seen: Comparable): boolean {
   if (now.overrunCents !== null || seen.overrunCents !== null) {
     return (
       now.overrunCents !== null &&
@@ -125,7 +139,11 @@ function wasSeen(now: SeenCategory, seen: SeenCategory | undefined): boolean {
 
 /** Ce qu'on sait compter, moins le budget ; négatif tant qu'il reste de la place. */
 function countedGap(one: AcceptedCategory): number {
-  return one.engagedCents + one.receivedCents + one.orderCents - one.budgetCents;
+  return countedOf(one) - one.budgetCents;
+}
+
+function countedOf(one: AcceptedCategory): number {
+  return one.engagedCents + one.receivedCents + one.orderCents;
 }
 
 function acceptedOf(impact: OrderImpact): readonly AcceptedCategory[] {

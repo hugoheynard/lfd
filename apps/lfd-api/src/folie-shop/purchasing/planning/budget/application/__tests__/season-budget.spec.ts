@@ -59,8 +59,15 @@ async function world() {
   let intents = 0;
   /** Ce que l'écran montre maintenant, tel qu'il le renvoie. */
   const seen = async () =>
-    (await readOrder()).categories.flatMap(({ categoryId, overrunCents, uncounted }) =>
-      categoryId === null ? [] : [{ categoryId, overrunCents, uncounted }],
+    (await readOrder()).categories.flatMap(({ categoryId, overrunCents, uncounted, ...counted }) =>
+      categoryId === null
+        ? []
+        : [
+            {
+              ...{ categoryId, overrunCents, uncounted },
+              countedCents: counted.engagedCents + counted.receivedCents + counted.orderCents,
+            },
+          ],
     );
   const accept = async (
     key = `k-${String((intents += 1))}`,

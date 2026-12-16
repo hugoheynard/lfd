@@ -22,6 +22,10 @@ import { toDomain } from "./stock-reservation.mapper.js";
  * de lignes touchées, jamais à une lecture faite avant. Les `CHECK` de
  * `stock_allocation` et le déclencheur de `stock_reservation` tiennent la
  * même règle en dernier.
+ *
+ * Le stock de sécurité d'une boutique (§ 7.4) se relit DANS cette instruction :
+ * son réglage vaut aussitôt pour chaque article, y compris celui qui n'a encore
+ * aucune pièce ici.
  */
 @Injectable()
 export class PrismaStockReservationRepository extends StockReservationRepository {
@@ -66,7 +70,10 @@ export class PrismaStockReservationRepository extends StockReservationRepository
     const reserved = await this.prisma.$executeRaw`
       UPDATE "folie_shop"."stock_allocation" SET "reserved" = "reserved" + ${quantity}
       WHERE "location_id" = ${locationId} AND "item_ref" = ${itemRef} AND "lot_ref" = ${lotRef}
-        AND "on_hand" - "reserved" - (CASE WHEN ${withSafety} THEN "web_safety" ELSE 0 END) >= ${quantity}`;
+        AND "on_hand" - "reserved" - (CASE WHEN ${withSafety} THEN GREATEST("web_safety", COALESCE((
+              SELECT "safety_stock" FROM "folie_shop"."stock_web_source"
+              WHERE "location_id" = ${locationId}
+            ), 0)) ELSE 0 END) >= ${quantity}`;
     if (reserved === 0) {
       return this.available({ locationId, itemRef, lotRef }, withSafety);
     }
@@ -120,6 +127,17 @@ export class PrismaStockReservationRepository extends StockReservationRepository
     if (row === null) {
       return 0;
     }
-    return row.onHand - row.reserved - (withSafety ? row.webSafety : 0);
+    return row.onHand - row.reserved - (withSafety ? await this.safetyOf(row) : 0);
+  }
+
+  private async safetyOf(row: {
+    readonly locationId: string;
+    readonly webSafety: number;
+  }): Promise<number> {
+    const source = await this.prisma.folieShopStockWebSource.findUnique({
+      where: { locationId: row.locationId },
+      select: { safetyStock: true },
+    });
+    return Math.max(row.webSafety, source?.safetyStock ?? 0);
   }
 }

@@ -105,6 +105,15 @@
       "information": false
     },
     {
+      "colonne": "folie_shop.stock_customer_return.received_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a contrôlé les pièces d'un retour client (`folie_shop.stock_customer_return`, documentation/folie-shop/plan-stock.md, § 7.3). Le document ne change plus ; aucune durée n'est encore décidée. La ligne de commande n'y est qu'une référence opaque : ni nom ni adresse de client.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_shop.stock_shop_sales.recorded_by",
       "personne": "staff",
       "categorie": "auteur-geste",

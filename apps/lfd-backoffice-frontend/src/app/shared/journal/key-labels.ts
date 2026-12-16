@@ -531,6 +531,17 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   components: 'Composants',
   kitSku: 'Kit',
   kits: 'Nombre de kits',
+  // La vente en ligne : sources, précommandes, retours (`folie-shop/plan-stock.md`, § 7).
+  webPickup: 'Retrait en boutique',
+  webShipping: 'Expédition depuis la boutique',
+  webPriority: 'Ordre d’essai',
+  safetyStock: 'Stock de sécurité (pièces)',
+  receiptId: 'Réception (identifiant)',
+  preorderCap: 'Plafond restant (pièces)',
+  served: 'Servies',
+  waiting: 'Encore en attente',
+  orderLineRef: 'Ligne de commande',
+  returnVerdict: 'Verdict',
   // Le réassort et l’inventaire tournant (`folie-shop/plan-stock.md`, § 10.1, § 10.4).
   minimumPieces: 'Minimum (pièces)',
   targetPieces: 'Cible (pièces)',

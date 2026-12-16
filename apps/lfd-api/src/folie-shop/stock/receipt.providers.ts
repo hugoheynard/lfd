@@ -14,10 +14,6 @@ import { OpenReceiptHandler } from "./receipt/application/open-receipt.js";
 import { RecordReceiptScansHandler } from "./receipt/application/record-receipt-scans.js";
 import { SetReceiptRateHandler } from "./receipt/application/set-receipt-rate.js";
 import { ValidateReceiptHandler } from "./receipt/application/validate-receipt.js";
-import {
-  NoReceiptAllocation,
-  ReceiptAllocationPolicy,
-} from "./receipt/domain/ports/receipt-allocation.policy.js";
 import { ReceiptScanLog } from "./receipt/domain/ports/receipt-scan-log.js";
 import { ReceiptValuesReader } from "./receipt/domain/ports/receipt-values.reader.js";
 import { ReceiptReader } from "./receipt/domain/ports/receipt.reader.js";
@@ -48,7 +44,6 @@ export const RECEIPT_PROVIDERS: readonly Provider[] = [
   { provide: ReceiptValuesReader, useClass: PrismaReceiptValuesReader },
   { provide: ReceiptScanLog, useClass: PrismaReceiptScanLog },
   { provide: WarehouseQuarantines, useClass: PrismaWarehouseQuarantines },
-  { provide: ReceiptAllocationPolicy, useClass: NoReceiptAllocation },
   OpenReceiptHandler,
   ChangeReceivingBinHandler,
   RecordReceiptScansHandler,

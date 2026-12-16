@@ -11,6 +11,7 @@ import {
   StockLocationHoldsStockError,
   StockLocationHostsActiveError,
   StockLocationNotActiveError,
+  StockLocationPreorderedError,
   TransitArchiveError,
 } from "../errors/location-errors.js";
 import { binCode, FOUNDING_BIN_CODES } from "../value-objects/bin-code.js";
@@ -40,6 +41,8 @@ export interface LocationOccupancyFacts {
   readonly activeHosted: readonly string[];
   /** Les numéros des transferts préparés ou en route vers lui. */
   readonly incomingTransfers: readonly string[];
+  /** Les SKU ouverts en précommande ici ; absent : aucun. Seul un en-ligne peut en avoir. */
+  readonly preorderedSkus?: readonly string[];
 }
 
 /** Ce qu'il faut savoir pour rouvrir un emplacement, lu par le geste. */
@@ -202,6 +205,7 @@ export class StockLocation {
    * @throws {StockLocationHoldsStockError} du physique ou des réservations.
    * @throws {StockLocationHostsActiveError} un entrepôt qui héberge un en-ligne ou une quarantaine actifs.
    * @throws {StockLocationAwaitsTransfersError} des pièces sont en chemin : elles n'auraient plus où entrer.
+   * @throws {StockLocationPreorderedError} des précommandes y seraient servies.
    */
   archive(facts: LocationOccupancyFacts): boolean {
     if (this.currentStatus === "archived") {
@@ -218,6 +222,9 @@ export class StockLocation {
     }
     if (facts.incomingTransfers.length > 0) {
       throw new StockLocationAwaitsTransfersError(this.name, facts.incomingTransfers);
+    }
+    if (facts.preorderedSkus !== undefined && facts.preorderedSkus.length > 0) {
+      throw new StockLocationPreorderedError(this.name, facts.preorderedSkus);
     }
     this.currentStatus = "archived";
     return true;

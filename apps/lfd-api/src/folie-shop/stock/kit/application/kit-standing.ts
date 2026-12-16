@@ -47,7 +47,7 @@ export class KitStandings {
   /** Ce qui retient l'article au stock, en mots : le refus les lit tels quels. */
   private async holdingsOf(sku: string): Promise<readonly string[]> {
     await this.values.lockMany([sku]);
-    const { pieces, replenishedAt, discrepanciesAt } = await this.holdings.of(sku);
+    const { pieces, replenishedAt, discrepanciesAt, preorderedAt } = await this.holdings.of(sku);
     const coming = (await this.incoming.incomingOf([sku])).get(sku) ?? [];
     return [
       ...pieces.map(({ locationName, onHand, reserved }) => {
@@ -59,6 +59,7 @@ export class KitStandings {
       ),
       ...replenishedAt.map((name) => `un seuil de réassort à « ${name} »`),
       ...discrepanciesAt.map((name) => `un écart de vente à inventorier à « ${name} »`),
+      ...(preorderedAt ?? []).map((name) => `une précommande ouverte à « ${name} »`),
     ];
   }
 }

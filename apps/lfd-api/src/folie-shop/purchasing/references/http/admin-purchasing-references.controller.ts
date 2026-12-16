@@ -1,17 +1,28 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
+import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import type {
+  DirectoryCategory,
+  DirectoryPage,
+  DirectoryProduct,
+} from "../../../catalogue/channels/index.js";
 import type { ActiveWarehouse } from "../../../stock/channels/index.js";
 import { ListCurrenciesQuery, type CurrencyView } from "../application/list-currencies.js";
 import { ListDestinationWarehousesQuery } from "../application/list-destination-warehouses.js";
+import { SearchCategoriesQuery } from "../application/search-categories.js";
+import { SearchProductsQuery } from "../application/search-products.js";
+import { directoryQuerySchema, type DirectoryQuery } from "./reference-payloads.js";
 
 /**
- * **Ce qu'un écran des achats propose à choisir** : les devises acceptées et
- * les entrepôts en service (`plan-stock.md`, § 4.3, § 4.6).
+ * **Ce qu'un écran des achats propose à choisir** : les devises acceptées, les
+ * entrepôts en service, les produits et les catégories (`plan-stock.md`, § 4.3,
+ * § 4.6, § 10.3 bis). Sous le droit des achats seul : ni celui du stock, ni
+ * celui du catalogue.
  *
- * Monté sous `/folie-shop` : `/folie-shop/admin/purchasing/currencies` et
- * `/folie-shop/admin/purchasing/warehouses`.
+ * Monté sous `/folie-shop` : `/folie-shop/admin/purchasing/currencies`,
+ * `…/warehouses`, `…/products` et `…/categories`.
  */
 @Controller("admin/purchasing")
 @AdminSurface("folie_shop_purchasing")
@@ -29,6 +40,26 @@ export class AdminPurchasingReferencesController {
   warehouses(): Promise<readonly ActiveWarehouse[]> {
     return this.queries.execute<ListDestinationWarehousesQuery, readonly ActiveWarehouse[]>(
       new ListDestinationWarehousesQuery(),
+    );
+  }
+
+  /** Par nom, une page à la fois ; `?search=` : un morceau du nom ou du code. */
+  @Get("products")
+  products(
+    @Query(new ZodQuery(directoryQuerySchema)) { search, offset, limit }: DirectoryQuery,
+  ): Promise<DirectoryPage<DirectoryProduct>> {
+    return this.queries.execute<SearchProductsQuery, DirectoryPage<DirectoryProduct>>(
+      new SearchProductsQuery({ search: search ?? null, offset, limit }),
+    );
+  }
+
+  /** Par nom, une page à la fois ; `?search=` : un morceau du nom. */
+  @Get("categories")
+  categories(
+    @Query(new ZodQuery(directoryQuerySchema)) { search, offset, limit }: DirectoryQuery,
+  ): Promise<DirectoryPage<DirectoryCategory>> {
+    return this.queries.execute<SearchCategoriesQuery, DirectoryPage<DirectoryCategory>>(
+      new SearchCategoriesQuery({ search: search ?? null, offset, limit }),
     );
   }
 }

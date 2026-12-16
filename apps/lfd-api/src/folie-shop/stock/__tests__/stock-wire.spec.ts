@@ -3,6 +3,7 @@ import type {
   AttachFolieShopItemPayload,
   ChangeFolieShopTransferArrivalPayload,
   CountFolieShopDiscrepanciesPayload,
+  DeclareFolieShopKitRecipePayload,
   DeclareFolieShopWriteOffPayload,
   DraftFolieShopReplenishmentPayload,
   DraftFolieShopTransferPayload,
@@ -20,6 +21,10 @@ import type {
   FolieShopCycleCountListView,
   FolieShopItemStockValueView,
   FolieShopItemStockView,
+  FolieShopKitOrderPayload,
+  FolieShopKitOrderValueView,
+  FolieShopKitOrderView,
+  FolieShopKitRecipeView,
   FolieShopPastStockValueView,
   FolieShopPendingApprovalsView,
   FolieShopPickingListView,
@@ -122,6 +127,10 @@ import type {
   AdminStockDoubtsController,
   raiseDoubtSchema,
 } from "../doubt/http/admin-stock-doubts.controller.js";
+import type { AdminKitOrderValuesController } from "../kit/http/admin-kit-order-values.controller.js";
+import type { AdminKitOrdersController } from "../kit/http/admin-kit-orders.controller.js";
+import type { AdminKitRecipesController } from "../kit/http/admin-kit-recipes.controller.js";
+import type { declareKitRecipeSchema, kitOrderSchema } from "../kit/http/kit-payloads.js";
 import type { AdminStockLocationsController } from "../location/http/admin-stock-locations.controller.js";
 import type {
   addStockBinSchema,
@@ -302,15 +311,44 @@ const PROOFS = {
     serves<void>()(answer<AdminStockDoubtsController, "raise">());
     takes<typeof raiseDoubtSchema>()(payload<RaiseFolieShopStockDoubtPayload>());
   },
-  "AdminKitOrderValuesController.one": noContract,
-  "AdminKitOrdersController.list": noContract,
-  "AdminKitOrdersController.one": noContract,
-  "AdminKitOrdersController.assemble": noContract,
-  "AdminKitOrdersController.disassemble": noContract,
-  "AdminKitRecipesController.list": noContract,
-  "AdminKitRecipesController.one": noContract,
-  "AdminKitRecipesController.declare": noContract,
-  "AdminKitRecipesController.archive": noContract,
+  "AdminKitOrderValuesController.one": () => {
+    serves<FolieShopKitOrderValueView>()(answer<AdminKitOrderValuesController, "one">());
+  },
+  "AdminKitOrdersController.list": () => {
+    serves<readonly FolieShopKitOrderView[]>()(answer<AdminKitOrdersController, "list">());
+  },
+  "AdminKitOrdersController.one": () => {
+    serves<FolieShopKitOrderView>()(answer<AdminKitOrdersController, "one">());
+  },
+  "AdminKitOrdersController.assemble": () => {
+    serves<FolieShopCreatedView>()(answer<AdminKitOrdersController, "assemble">());
+    takes<typeof kitOrderSchema>()(payload<FolieShopKitOrderPayload>());
+  },
+  "AdminKitOrdersController.disassemble": () => {
+    serves<FolieShopCreatedView>()(answer<AdminKitOrdersController, "disassemble">());
+    takes<typeof kitOrderSchema>()(payload<FolieShopKitOrderPayload>());
+  },
+  "AdminKitRecipesController.list": () => {
+    serves<readonly FolieShopKitRecipeView[]>()(answer<AdminKitRecipesController, "list">());
+  },
+  "AdminKitRecipesController.one": () => {
+    serves<FolieShopKitRecipeView>()(answer<AdminKitRecipesController, "one">());
+  },
+  "AdminKitRecipesController.declare": () => {
+    serves<FolieShopCreatedView>()(answer<AdminKitRecipesController, "declare">());
+    takes<typeof declareKitRecipeSchema>()(payload<DeclareFolieShopKitRecipePayload>());
+  },
+  "AdminKitRecipesController.archive": () =>
+    serves<void>()(answer<AdminKitRecipesController, "archive">()),
+  "AdminWebSourcesController.list": noContract,
+  "AdminWebSourcesController.configure": noContract,
+  "AdminPreorderQuotasController.list": noContract,
+  "AdminPreorderQuotasController.setCap": noContract,
+  "AdminPreorderQuotasController.close": noContract,
+  "AdminCustomerReturnsController.list": noContract,
+  "AdminCustomerReturnsController.one": noContract,
+  "AdminCustomerReturnsController.record": noContract,
+  "AdminCustomerReturnValuesController.one": noContract,
   "AdminStockChecksController.balances": noContract,
   "AdminStockValueChecksController.values": noContract,
   "AdminStockLocationsController.list": () => {

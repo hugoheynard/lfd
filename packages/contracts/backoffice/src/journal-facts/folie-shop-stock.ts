@@ -99,6 +99,33 @@ const kitOrder = () =>
 /** Une vente saisie : ce que la caisse dit, et ce que le stock n'avait pas. */
 const soldPieces = () => ({ sku: z.string().min(1), quantity: count(), missingPieces: count() });
 
+/** Des pièces promises à une ligne de commande, par sa référence opaque. */
+const orderLinePieces = () =>
+  z.array(payload({ orderLineRef: z.string().min(1), quantity: count() }));
+
+/** Un contingent de précommande ; `from` et `to` : son plafond, en pièces. */
+const preorderCap = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      location: z.string().min(1),
+      from: count(),
+      to: count(),
+    }),
+  );
+
+/** Une ligne de commande qui a perdu sa source. */
+const displacedOrderLine = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      originLocationId: z.string().min(1),
+      lines: components(),
+      ...extra,
+    }),
+  );
+
 export const FOLIE_SHOP_STOCK_FACTS = {
   /** `subjectLabel` : le nom après le geste. */
   "folie_shop_stock_location.renamed": fact(
@@ -310,6 +337,54 @@ export const FOLIE_SHOP_STOCK_FACTS = {
   "folie_shop_kit_recipe.archived": named(),
   "folie_shop_stock.kit_assembled": kitOrder(),
   "folie_shop_stock.kit_disassembled": kitOrder(),
+  /** Par boutique : ce qu'elle ouvre à la vente en ligne ; `safetyStock` : les pièces que le web ne voit jamais. */
+  "folie_shop_stock.web_source_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      webPickup: z.boolean(),
+      webShipping: z.boolean(),
+      webPriority: count(),
+      safetyStock: count(),
+    }),
+  ),
+  /** Par article, à un emplacement en ligne. */
+  "folie_shop_stock_preorder.opened": preorderCap(),
+  "folie_shop_stock_preorder.cap_changed": preorderCap(),
+  "folie_shop_stock_preorder.closed": preorderCap(),
+  /** Une réception a servi des précommandes ; `waiting` : celles qui attendent encore. */
+  "folie_shop_stock_preorder.served": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      location: z.string().min(1),
+      receiptId: z.string().min(1),
+      preorderCap: count(),
+      served: orderLinePieces(),
+      waiting: orderLinePieces(),
+    }),
+  ),
+  /** Un retour client contrôlé, cité par son numéro (`RC-2026-0001`) ; la ligne de commande est une référence opaque. */
+  "folie_shop_stock.returned": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      orderLineRef: z.string().min(1),
+      warehouseId: z.string().min(1),
+      lines: z.array(
+        payload({
+          sku: z.string().min(1),
+          returnVerdict: z.enum(["restocked", "damaged", "lost"]),
+          quantity: count(),
+        }),
+      ),
+    }),
+  ),
+  /** Une ligne de commande en ligne, citée par sa référence, repart d'une autre source. */
+  "folie_shop_stock.order_line_rerouted": displacedOrderLine({
+    destinationLocationId: z.string().min(1),
+    destination: z.string().min(1),
+  }),
+  /** Aucune source ne peut plus la servir : sa réservation est perdue. */
+  "folie_shop_stock.order_line_unserved": displacedOrderLine(),
   "folie_shop_stock_discrepancy.opened": discrepancy({
     shopSalesId: z.string().min(1),
     missingPieces: count(),

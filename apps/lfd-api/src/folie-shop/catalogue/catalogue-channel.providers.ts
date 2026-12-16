@@ -6,6 +6,10 @@ import { PLATFORM_JOURNAL } from "./channels/platform-journal.module.js";
 import { CatalogueAnnouncer } from "./channels/catalogue-announcer.js";
 import { ActiveVariantsReader } from "./channels/active-variants.reader.js";
 import { ArchivedVariantsReader } from "./channels/archived-variants.reader.js";
+import {
+  CategoryDirectoryReader,
+  ProductDirectoryReader,
+} from "./channels/catalogue-directory.readers.js";
 import { CategoryNamesReader } from "./channels/category-names.reader.js";
 import { ListingReader } from "./channels/listing.reader.js";
 import { ProductSkusReader } from "./channels/product-skus.reader.js";
@@ -17,6 +21,7 @@ import { SellableVariantsReader } from "./channels/sellable-variants.reader.js";
 import { VariantByBarcodeReader } from "./channels/variant-by-barcode.reader.js";
 import { VariantClassificationReader } from "./channels/variant-classification.reader.js";
 import { VariantSnapshotReader } from "./channels/variant-snapshot.reader.js";
+import { PrismaCategoryDirectoryReader } from "./category/infrastructure/prisma-category-directory.reader.js";
 import { PrismaCategoryNamesReader } from "./category/infrastructure/prisma-category-names.reader.js";
 import { PrismaPublishedCollectionReader } from "./collection/infrastructure/prisma-published-collection.reader.js";
 import { RebuildListingHandler } from "./listing/application/rebuild-listing.js";
@@ -27,6 +32,7 @@ import { PrismaListingRebuildSources } from "./listing/infrastructure/prisma-lis
 import { PrismaListingReader } from "./listing/infrastructure/prisma-listing.reader.js";
 import { PrismaActiveVariantsReader } from "./product/infrastructure/prisma-active-variants.reader.js";
 import { PrismaArchivedVariantsReader } from "./product/infrastructure/prisma-archived-variants.reader.js";
+import { PrismaProductDirectoryReader } from "./product/infrastructure/prisma-product-directory.reader.js";
 import { PrismaProductSkusReader } from "./product/infrastructure/prisma-product-skus.reader.js";
 import { PrismaProductVariantsReader } from "./product/infrastructure/prisma-product-variants.reader.js";
 import { PrismaPublishedProductReader } from "./product/infrastructure/prisma-published-product.reader.js";
@@ -54,6 +60,8 @@ export const CATALOGUE_READINGS = [
   ProductSkusReader,
   ProductVariantsReader,
   CategoryNamesReader,
+  ProductDirectoryReader,
+  CategoryDirectoryReader,
 ] as const;
 
 /**
@@ -89,4 +97,6 @@ export const CATALOGUE_CHANNEL_PROVIDERS: readonly Provider[] = [
   { provide: ProductSkusReader, useClass: PrismaProductSkusReader },
   { provide: ProductVariantsReader, useClass: PrismaProductVariantsReader },
   { provide: CategoryNamesReader, useClass: PrismaCategoryNamesReader },
+  { provide: ProductDirectoryReader, useClass: PrismaProductDirectoryReader },
+  { provide: CategoryDirectoryReader, useClass: PrismaCategoryDirectoryReader },
 ];

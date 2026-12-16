@@ -576,6 +576,10 @@ model FolieShopStockLocation {
   doubts     FolieShopStockDoubt[]
   lastCounts FolieShopStockLastCount[]
   kitOrders  FolieShopStockKitOrder[]
+  webSource  FolieShopStockWebSource?
+  lineSales  FolieShopStockOrderLineSale[]
+  preorderQuotas  FolieShopStockPreorderQuota[]
+  customerReturns FolieShopStockCustomerReturn[]
 
   @@index([hostedInId])
   @@map("stock_location")
@@ -651,6 +655,9 @@ model FolieShopStockAllocation {
   lotRef     String @default("NONE") @map("lot_ref")
   onHand     Int    @map("on_hand")
   reserved   Int    @default(0)
+  /// Une garde propre à cet article, que personne n'écrit : le réglage est
+  /// celui de la boutique (`stock_web_source.safety_stock`). La réservation
+  /// d'une commande en ligne retient la plus grande des deux.
   webSafety  Int    @default(0) @map("web_safety")
 
   @@id([locationId, itemRef, lotRef])
@@ -1656,12 +1663,13 @@ model FolieShopStockTransferScan {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Les pièces qui ont leur suite de numéros : les inventaires, les pertes, les
-/// retours au fournisseur et les assemblages de kits.
+/// retours au fournisseur, les assemblages de kits et les retours clients.
 enum FolieShopStockDocumentSeries {
   count
   write_off
   supplier_return
   kit_order
+  customer_return
 
   @@map("stock_document_series")
   @@schema("folie_shop")
@@ -2349,5 +2357,162 @@ model FolieShopStockKitOrderLine {
 
   @@id([orderId, itemRef])
   @@map("stock_kit_order_line")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Ce que le stock tient pour la boutique en ligne : sources, ventes, précommandes,
+// retours clients (lot S9 de documentation/folie-shop/plan-stock.md, § 7).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`. Une ligne de commande
+// y est une référence opaque : ni nom, ni adresse, ni montant.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Ce qu'une **boutique** ouvre à la vente en ligne (§ 7.4). Sans ligne, elle
+/// n'ouvre rien.
+model FolieShopStockWebSource {
+  locationId  String                 @id @map("location_id")
+  location    FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  /// Commander en ligne, retirer ici.
+  pickup      Boolean
+  /// Une commande en ligne peut partir d'ici.
+  shipping    Boolean
+  /// L'ordre d'essai entre boutiques : la plus petite d'abord.
+  priority    Int
+  /// Par article, les pièces que la vente en ligne ne voit jamais.
+  safetyStock Int                    @map("safety_stock")
+
+  @@map("stock_web_source")
+  @@schema("folie_shop")
+}
+
+/// Une **ligne de commande en ligne dont les pièces sont parties** : sa clé
+/// tient qu'une ligne ne se vend qu'une fois. Sa valeur est au registre, dans
+/// ses mouvements `sale`.
+model FolieShopStockOrderLineSale {
+  orderLineRef String                 @id @map("order_line_ref")
+  /// L'emplacement qui l'a servie : l'en-ligne, ou une boutique.
+  locationId   String                 @map("location_id")
+  location     FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  soldAt       DateTime               @map("sold_at") @db.Timestamptz(3)
+
+  items   FolieShopStockOrderLineSaleItem[]
+  returns FolieShopStockCustomerReturn[]
+
+  @@index([locationId])
+  @@map("stock_order_line_sale")
+  @@schema("folie_shop")
+}
+
+/// Un article sorti avec la ligne (un par composant pour un kit virtuel), et ce
+/// qui en est revenu : jamais plus que vendu (un CHECK le tient).
+model FolieShopStockOrderLineSaleItem {
+  orderLineRef String                      @map("order_line_ref")
+  sale         FolieShopStockOrderLineSale @relation(fields: [orderLineRef], references: [orderLineRef], onDelete: Restrict)
+  itemRef      String                      @map("item_ref")
+  quantity     Int
+  /// Rentrées, remises en vente ou abîmées ; une pièce perdue n'y est pas.
+  returned     Int                         @default(0)
+
+  @@id([orderLineRef, itemRef])
+  @@map("stock_order_line_sale_item")
+  @@schema("folie_shop")
+}
+
+/// Le **contingent de précommande** d'un article à un en-ligne (§ 7.2) : combien
+/// la boutique peut vendre de ce qui est à venir. À zéro, il est fermé.
+model FolieShopStockPreorderQuota {
+  locationId String                  @map("location_id")
+  location   FolieShopStockLocation  @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef    String                  @map("item_ref")
+  cap        Int
+  reserved   Int                     @default(0)
+  preorders  FolieShopStockPreorder[]
+
+  @@id([locationId, itemRef])
+  @@index([itemRef])
+  @@map("stock_preorder_quota")
+  @@schema("folie_shop")
+}
+
+/// L'état d'une précommande : une valeur écrite. Seule `live` pèse au contingent.
+enum FolieShopStockPreorderState {
+  live
+  served
+  released
+  expired
+
+  @@map("stock_preorder_state")
+  @@schema("folie_shop")
+}
+
+/// Une **précommande** : des pièces pas encore arrivées, promises à une ligne de
+/// commande. Servie en partie, elle garde son rang pour le reste.
+model FolieShopStockPreorder {
+  id           String                      @id
+  orderLineRef String                      @map("order_line_ref")
+  locationId   String                      @map("location_id")
+  itemRef      String                      @map("item_ref")
+  quota        FolieShopStockPreorderQuota @relation(fields: [locationId, itemRef], references: [locationId, itemRef], onDelete: Restrict)
+  quantity     Int
+  /// Les pièces arrivées, passées en réservation du stock.
+  served       Int                         @default(0)
+  state        FolieShopStockPreorderState @default(live)
+  /// `null` : elle ne s'échoit pas.
+  expiresAt    DateTime?                   @map("expires_at") @db.Timestamptz(3)
+  placedAt     DateTime                    @map("placed_at") @db.Timestamptz(3)
+  endedAt      DateTime?                   @map("ended_at") @db.Timestamptz(3)
+
+  @@index([orderLineRef])
+  @@index([locationId, itemRef, state, placedAt])
+  @@index([state, expiresAt])
+  @@map("stock_preorder")
+  @@schema("folie_shop")
+}
+
+/// Le verdict du contrôle d'une pièce rendue (§ 7.3) : une valeur écrite.
+enum FolieShopStockReturnVerdict {
+  restocked
+  damaged
+  lost
+
+  @@map("stock_return_verdict")
+  @@schema("folie_shop")
+}
+
+/// Un **retour client** (§ 7.3) : figé dès qu'il est écrit. Sa valeur est au
+/// registre, dans ses mouvements `customer_return` et `return_damaged`.
+model FolieShopStockCustomerReturn {
+  id           String                      @id
+  /// `RC-<année>-<numéro>` ; jamais réécrit.
+  reference    String                      @unique
+  orderLineRef String                      @map("order_line_ref")
+  sale         FolieShopStockOrderLineSale @relation(fields: [orderLineRef], references: [orderLineRef], onDelete: Restrict)
+  /// L'entrepôt où le colis est arrivé.
+  warehouseId  String                      @map("warehouse_id")
+  warehouse    FolieShopStockLocation      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  receivedBy   String                      @map("received_by")
+  receivedAt   DateTime                    @map("received_at") @db.Timestamptz(3)
+
+  lines FolieShopStockCustomerReturnLine[]
+
+  @@index([orderLineRef])
+  @@index([warehouseId])
+  @@index([receivedAt])
+  @@map("stock_customer_return")
+  @@schema("folie_shop")
+}
+
+model FolieShopStockCustomerReturnLine {
+  returnId     String                       @map("return_id")
+  return       FolieShopStockCustomerReturn @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  itemRef      String                       @map("item_ref")
+  verdict      FolieShopStockReturnVerdict
+  quantity     Int
+  /// Où la pièce est rentrée ; `null` pour une pièce perdue.
+  locationId   String?                      @map("location_id")
+  binId        String?                      @map("bin_id")
+
+  @@id([returnId, itemRef, verdict])
+  @@map("stock_customer_return_line")
   @@schema("folie_shop")
 }

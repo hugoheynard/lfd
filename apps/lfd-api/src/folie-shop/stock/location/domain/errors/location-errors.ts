@@ -171,6 +171,16 @@ export class StockLocationAwaitsTransfersError extends BusinessError {
   }
 }
 
+/** Une réception y servirait des précommandes : il n'y aurait plus où les servir. */
+export class StockLocationPreorderedError extends BusinessError {
+  constructor(location: string, skus: readonly string[]) {
+    super(
+      "folie_shop.stock_location.preordered",
+      `Des précommandes sont ouvertes à « ${location} » (${namedList(skus)}) : fermez-les, et attendez que celles des clients soient servies ou relâchées avant de l'archiver.`,
+    );
+  }
+}
+
 export class TransitArchiveError extends BusinessError {
   constructor() {
     super(

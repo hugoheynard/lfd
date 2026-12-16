@@ -71,12 +71,14 @@ export class KitHoldsStockError extends BusinessError {
 }
 
 /** Ce qu'on voulait faire d'un kit virtuel, comme l'équipe le dit. */
-export type StockedGesture = "counted" | "moved" | "ordered" | "received" | "replenished";
+export type StockedGesture =
+  "counted" | "moved" | "ordered" | "preordered" | "received" | "replenished";
 
 const REFUSED_GESTURES: Readonly<Record<StockedGesture, string>> = {
   counted: "ne se compte pas : comptez ses composants",
   moved: "n'entre, ne sort et ne se transfère pas : choisissez ses composants",
   ordered: "ne se commande pas à un fournisseur : commandez ses composants",
+  preordered: "ne s'ouvre pas en précommande : ouvrez-la sur un article simple ou un kit assemblé",
   received: "ne se reçoit pas : comptez ses composants à la place",
   replenished: "n'a pas de seuil de réassort : posez-le sur ses composants",
 };

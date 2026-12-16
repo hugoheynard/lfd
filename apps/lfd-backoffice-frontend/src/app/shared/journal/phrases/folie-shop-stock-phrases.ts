@@ -22,6 +22,15 @@ const SHOP: Noun = { the: 'la boutique', a: 'une boutique' };
 const ITEM: Noun = { the: "l'article", a: 'un article' };
 const LOCATION: Noun = { the: "l'emplacement", a: 'un emplacement' };
 const RECIPE: Noun = { the: 'la recette du kit', a: "la recette d'un kit" };
+const PREORDER: Noun = {
+  the: 'la précommande de l’article',
+  a: 'la précommande d’un article',
+};
+const CUSTOMER_RETURN: Noun = { the: 'le retour client', a: 'un retour client' };
+const ORDER_LINE: Noun = {
+  the: 'la ligne de commande en ligne',
+  a: 'une ligne de commande en ligne',
+};
 const KIT_ORDER: Noun = { the: 'le numéro', a: 'un numéro' };
 
 export const FOLIE_SHOP_STOCK_PHRASES = {
@@ -86,4 +95,18 @@ export const FOLIE_SHOP_STOCK_PHRASES = {
   'folie_shop_kit_recipe.archived': onSubject('a archivé', RECIPE),
   'folie_shop_stock.kit_assembled': onSubject('a assemblé des kits, sous', KIT_ORDER),
   'folie_shop_stock.kit_disassembled': onSubject('a désassemblé des kits, sous', KIT_ORDER),
+  'folie_shop_stock.web_source_set': onSubject('a réglé la vente en ligne depuis', SHOP),
+  'folie_shop_stock_preorder.opened': onSubject('a ouvert', PREORDER),
+  'folie_shop_stock_preorder.cap_changed': onSubject('a changé le plafond de', PREORDER),
+  'folie_shop_stock_preorder.closed': onSubject('a fermé', PREORDER),
+  'folie_shop_stock_preorder.served': onSubject('a servi, en validant une réception,', PREORDER),
+  'folie_shop_stock.returned': onSubject('a contrôlé', CUSTOMER_RETURN),
+  'folie_shop_stock.order_line_rerouted': onSubject(
+    'a fait repartir d’une autre source',
+    ORDER_LINE,
+  ),
+  'folie_shop_stock.order_line_unserved': onSubject(
+    'a laissé sans source, faute de pièces,',
+    ORDER_LINE,
+  ),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

@@ -8,9 +8,10 @@ const PREFIXES: Readonly<Record<StockDocumentSeries, string>> = {
   write_off: "PER",
   supplier_return: "RF",
   kit_order: "KIT",
+  customer_return: "RC",
 };
 
-/** `INV-2026-0001`, `PER-2026-0001`, `RF-2026-0001`, `KIT-2026-0001` : l'année de Paris, et le numéro sur quatre chiffres au moins. */
+/** `INV-2026-0001`, `PER-2026-0001`, `RF-2026-0001`, `KIT-2026-0001`, `RC-2026-0001` : l'année de Paris, et le numéro sur quatre chiffres au moins. */
 export function stockDocumentReference(
   series: StockDocumentSeries,
   year: number,

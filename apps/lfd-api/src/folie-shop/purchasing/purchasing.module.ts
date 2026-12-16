@@ -1,8 +1,14 @@
 import { Module } from "@nestjs/common";
 
+import { Journal } from "../../platform/journal/journal.js";
 import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
+import {
+  FolieShopPlatformJournalModule,
+  PLATFORM_JOURNAL,
+} from "../catalogue/channels/platform-journal.module.js";
 import { FolieShopStockModule } from "../stock/stock.module.js";
 import { IncomingSupplyReader } from "./channels/incoming-supply.reader.js";
+import { PurchasingAnnouncer } from "./channels/purchasing-announcer.js";
 import { SupplierLiabilityReader } from "./channels/supplier-liability.reader.js";
 import { PLANNING_CONTROLLERS, PLANNING_PROVIDERS } from "./planning.providers.js";
 import { AddPackLineHandler } from "./purchase-order/application/add-pack-line.js";
@@ -36,6 +42,8 @@ import { CatalogueAndKitStandings } from "./shared/application/sku-standings.js"
 import { SkuStandingsReader } from "./shared/domain/ports/sku-standings.reader.js";
 import { ListCurrenciesHandler } from "./references/application/list-currencies.js";
 import { ListDestinationWarehousesHandler } from "./references/application/list-destination-warehouses.js";
+import { SearchCategoriesHandler } from "./references/application/search-categories.js";
+import { SearchProductsHandler } from "./references/application/search-products.js";
 import { AdminPurchasingReferencesController } from "./references/http/admin-purchasing-references.controller.js";
 import { RECEIVING_IMPLEMENTATIONS, RECEIVING_PROVIDERS } from "./receiving.providers.js";
 import { SHIPMENT_CONTROLLERS, SHIPMENT_PROVIDERS } from "./shipment.providers.js";
@@ -90,7 +98,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
  * `SupplierReturnDesk`.
  */
 @Module({
-  imports: [FolieShopCatalogueModule, FolieShopStockModule],
+  imports: [FolieShopCatalogueModule, FolieShopStockModule, FolieShopPlatformJournalModule],
   controllers: [
     AdminSuppliersController,
     AdminSupplierPacksController,
@@ -103,6 +111,16 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     ...PLANNING_CONTROLLERS,
   ],
   providers: [
+    PurchasingAnnouncer,
+    // Tout handler des achats qui injecte `Journal` reçoit le journal annonceur :
+    // un fait de `PURCHASING_DURABLE_FACTS` part dans la boîte d'envoi au moment
+    // où il s'inscrit, dans la transaction du geste.
+    {
+      provide: Journal,
+      useFactory: (announcer: PurchasingAnnouncer, platform: Journal) =>
+        announcer.alongside(platform),
+      inject: [PurchasingAnnouncer, PLATFORM_JOURNAL],
+    },
     { provide: SupplierRepository, useClass: PrismaSupplierRepository },
     { provide: SupplierReader, useClass: PrismaSupplierReader },
     { provide: SupplierNameHolders, useClass: PrismaSupplierNameHolders },
@@ -143,6 +161,8 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     GetPurchaseOrderPricingHandler,
     ListCurrenciesHandler,
     ListDestinationWarehousesHandler,
+    SearchProductsHandler,
+    SearchCategoriesHandler,
     ...SHIPMENT_PROVIDERS,
     ...RECEIVING_PROVIDERS,
     ...SUPPLIER_INVOICE_PROVIDERS,

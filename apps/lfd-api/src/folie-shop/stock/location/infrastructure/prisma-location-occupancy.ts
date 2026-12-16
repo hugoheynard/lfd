@@ -41,4 +41,13 @@ export class PrismaLocationOccupancy extends LocationOccupancy {
     });
     return rows.map((row) => row.reference);
   }
+
+  async preorderedSkus(locationId: string): Promise<readonly string[]> {
+    const rows = await this.prisma.folieShopStockPreorderQuota.findMany({
+      where: { locationId, cap: { gt: 0 } },
+      select: { itemRef: true },
+      orderBy: { itemRef: "asc" },
+    });
+    return rows.map((row) => row.itemRef);
+  }
 }

@@ -90,6 +90,12 @@ export class SettableOccupancy extends LocationOccupancy {
     return Promise.resolve(this.transfersTo.get(locationId) ?? []);
   }
 
+  readonly preorderedAt = new Map<string, readonly string[]>();
+
+  preorderedSkus(locationId: string): Promise<readonly string[]> {
+    return Promise.resolve(this.preorderedAt.get(locationId) ?? []);
+  }
+
   activeHostedNames(locationId: string): Promise<readonly string[]> {
     return Promise.resolve(
       [...this.locations.rows.values()]

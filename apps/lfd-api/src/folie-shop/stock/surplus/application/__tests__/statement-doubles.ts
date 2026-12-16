@@ -13,6 +13,12 @@ import { ApprovalThresholdRepository } from "../../../approval/domain/ports/appr
 import { StockDiscrepancy } from "../../../discrepancy/domain/entities/stock-discrepancy.js";
 import { StockDiscrepancyRepository } from "../../../discrepancy/domain/ports/stock-discrepancy.repository.js";
 import { StockValue } from "../../../ledger/domain/entities/stock-value.js";
+import { OrderLineRerouting } from "../../../fulfillment/application/order-line-rerouting.js";
+import { StockAnnouncer } from "../../../shared/application/stock-announcer.js";
+import {
+  RecordingOutbox,
+  SettableSources,
+} from "../../../fulfillment/application/__tests__/fulfillment-doubles.js";
 import { NO_LOT } from "../../../ledger/domain/stock-item-ref.js";
 import { StockLocation } from "../../../location/domain/entities/stock-location.js";
 import { StockDocumentNumbering } from "../../../numbering/domain/ports/stock-document-numbering.js";
@@ -199,11 +205,20 @@ export function statementWorld() {
   const journal = new RecordingJournal();
   const reserved = new InMemoryReservedStock(stock.reservations);
   const notifier = new RecordingNotifier();
+  const sources = new SettableSources();
+  const outbox = new RecordingOutbox();
+  const announcer = new StockAnnouncer(journal, outbox, stock.ids);
+  const rerouting = new OrderLineRerouting(
+    ...([sources, stock.reservations, announcer, stock.ids, stock.clock] as const),
+  );
   let minute = 0;
   return {
     ...stock,
+    ...{ sources, outbox, announcer },
     ...{ transfers, journal, reserved, notifier, shelves: new SettableShelves() },
-    surplus: new SurplusReservations(reserved, stock.reservations, transfers, journal, stock.clock),
+    surplus: new SurplusReservations(
+      ...([reserved, stock.reservations, transfers, journal, stock.clock, rerouting] as const),
+    ),
     bell: new StockBell(notifier, new AmbientAfterCommit(), new BackgroundWork(), stock.clock),
     thresholds: new SettableThreshold(),
     discrepancies: new InMemoryDiscrepancies(),

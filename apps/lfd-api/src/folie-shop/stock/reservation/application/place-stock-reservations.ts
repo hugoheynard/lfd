@@ -25,6 +25,8 @@ export interface ReservationRequest {
   /** `NO_LOT` par défaut. */
   readonly lotRef?: string | undefined;
   readonly quantity: number;
+  /** Le détenteur de CETTE ligne ; absent : celui de la commande. Deux lignes d'une commande en ligne ont chacune le leur. */
+  readonly holder?: StockReservationHolder | undefined;
 }
 
 /** Une réservation à poser ; `kit` : le kit virtuel dont elle est un composant, et combien il lui en faut. */
@@ -108,7 +110,10 @@ export class PlaceStockReservationsHandler implements ICommandHandler<
   ): Promise<readonly DraftReservation[]> {
     const kits = await this.kits.among([...new Set(lines.map(({ itemRef }) => itemRef))]);
     const draft = (line: ReservationRequest): StockReservation =>
-      StockReservation.place({ ...line, id: this.ids.next(), holder, expiresAt }, now);
+      StockReservation.place(
+        { ...line, id: this.ids.next(), holder: line.holder ?? holder, expiresAt },
+        now,
+      );
     return lines
       .flatMap((line): readonly DraftReservation[] => {
         // Juge la ligne telle qu'on la demande : une quantité fausse se dit du kit, pas d'un composant.
@@ -117,9 +122,9 @@ export class PlaceStockReservationsHandler implements ICommandHandler<
         if (components === undefined) {
           return [{ reservation: whole, kit: null }];
         }
-        const { locationId, itemRef: sku, quantity: count } = line;
+        const { locationId, itemRef: sku, quantity: count, holder: own } = line;
         return piecesFor(components, count).map(({ sku: itemRef, quantity }) => ({
-          reservation: draft({ locationId, itemRef, quantity }),
+          reservation: draft({ locationId, itemRef, quantity, holder: own }),
           kit: { sku, perKit: quantity / count },
         }));
       })

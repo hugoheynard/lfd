@@ -16,6 +16,8 @@ export const acceptOrderBudgetSchema = z.strictObject({
       z.strictObject({
         categoryId: z.string().min(1),
         overrunCents: z.number().int().nullable(),
+        /** L'engagé, le reçu et la commande que l'écran montrait, additionnés. */
+        countedCents: z.number().int(),
         uncounted: z
           .array(
             z.strictObject({

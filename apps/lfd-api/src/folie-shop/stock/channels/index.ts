@@ -48,6 +48,9 @@ export { VirtualKitsReader } from "./virtual-kits.reader.js";
 export type { VirtualKitComponent } from "./virtual-kits.reader.js";
 /** Par lot d'articles de commande : ce que le reçu a coûté, frais d'approche compris (les achats, qui tiennent un budget). */
 export { ReceivedValuesReader } from "./received-values.reader.js";
+/** Par lot de SKU et par source : ce que la boutique en ligne peut vendre ou précommander. Personne ne l'appelle encore. */
+export { AvailableStockReader } from "./available-stock.reader.js";
+export type { AvailableStock, StockSource } from "./available-stock.reader.js";
 
 /**
  * ## Le calcul que le stock partage
@@ -63,10 +66,29 @@ export {
   RATE_SCALE,
   rateText,
 } from "../receipt/domain/value-objects/exchange-rate.js";
+/**
+ * D'où part chaque ligne d'une commande, sur ce que rend `AvailableStockReader` :
+ * une seule source si l'une d'elles sert tout. Pur ; la réservation tranche.
+ */
+export { FulfillmentRouting } from "../fulfillment/domain/services/fulfillment-routing.js";
+export type {
+  FulfillmentPlan,
+  LineToServe,
+  ServedLine,
+} from "../fulfillment/domain/services/fulfillment-routing.js";
 
 /**
  * ## Ce qu'on peut demander au stock d'écrire
  */
+/**
+ * Réserver, relâcher et vendre une ligne de commande, et précommander (la
+ * boutique en ligne). Personne ne les appelle encore : chaque port dit ce que
+ * la boutique devra fournir.
+ */
+export { OnlineSaleDesk } from "./online-sale.desk.js";
+export type { OrderLineDelivery, OrderLineToReserve, PickedPieces } from "./online-sale.desk.js";
+export { PreorderDesk } from "./preorder.desk.js";
+export type { PreorderToPlace } from "./preorder.desk.js";
 /** Un frais tardif ou un écart de facture, et leur contre-passation : la valeur suit le coût réel (les achats). */
 export { StockRevaluationDesk } from "./stock-revaluation.desk.js";
 export type { LateApproachCost, ReceivedPriceGap } from "./stock-revaluation.desk.js";
@@ -76,3 +98,11 @@ export { LateTransfersSweep } from "./late-transfers.sweep.js";
 export { SupplierReturnReferences } from "./supplier-return-references.js";
 export { SupplierReturnDesk } from "./supplier-return.desk.js";
 export type { ReturnCredit, ReturnedPieces, ReturnSettlement } from "./supplier-return.desk.js";
+
+/**
+ * ## Ce que le stock annonce
+ *
+ * Écrits dans la boîte d'envoi, dans la transaction du geste ; la boutique en
+ * ligne s'y branchera par `@DurableHandler`.
+ */
+export { STOCK_DURABLE_FACTS } from "./stock-facts.js";

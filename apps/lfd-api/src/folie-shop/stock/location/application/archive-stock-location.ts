@@ -12,7 +12,7 @@ export class ArchiveStockLocationCommand {
 /**
  * Archive un emplacement vide (`plan-stock.md`, § 5.1) : ni physique ni
  * réservation, et, pour un entrepôt, plus d'en-ligne ni de quarantaine
- * actifs, ni transfert en chemin vers lui. Archiver un emplacement archivé ne fait rien.
+ * actifs, ni transfert en chemin vers lui ; pour un en-ligne, plus de précommande ouverte. Archiver un emplacement archivé ne fait rien.
  *
  * @sans-journal le plan ne nomme pas de fait d'emplacement (§ 11) ; la trace
  * du stock est son registre de mouvements.
@@ -35,6 +35,7 @@ export class ArchiveStockLocationHandler implements ICommandHandler<
         holdsStock: await this.occupancy.holdsStock(location.id),
         activeHosted: await this.occupancy.activeHostedNames(location.id),
         incomingTransfers: await this.occupancy.incomingTransfers(location.id),
+        preorderedSkus: await this.occupancy.preorderedSkus(location.id),
       };
       if (location.archive(facts)) {
         await this.locations.save(location);

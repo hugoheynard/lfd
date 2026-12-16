@@ -5,7 +5,7 @@ import { KitHoldingsReader, type KitHoldings } from "../domain/ports/kit-holding
 
 const NAMED = { location: { select: { name: true } } } as const;
 
-/** Quatre requêtes, dans le stock seulement. */
+/** Cinq requêtes, dans le stock seulement. */
 @Injectable()
 export class PrismaKitHoldingsReader extends KitHoldingsReader {
   constructor(private readonly prisma: PrismaService) {
@@ -13,7 +13,7 @@ export class PrismaKitHoldingsReader extends KitHoldingsReader {
   }
 
   async of(sku: string): Promise<KitHoldings> {
-    const [held, rules, gaps] = await Promise.all([
+    const [held, rules, gaps, quotas] = await Promise.all([
       this.prisma.folieShopStockAllocation.findMany({
         where: { itemRef: sku, onHand: { gt: 0 } },
         orderBy: { locationId: "asc" },
@@ -24,6 +24,10 @@ export class PrismaKitHoldingsReader extends KitHoldingsReader {
       }),
       this.prisma.folieShopStockDiscrepancy.findMany({
         where: { itemRef: sku, closedAt: null },
+        select: NAMED,
+      }),
+      this.prisma.folieShopStockPreorderQuota.findMany({
+        where: { itemRef: sku, cap: { gt: 0 } },
         select: NAMED,
       }),
     ]);
@@ -39,6 +43,7 @@ export class PrismaKitHoldingsReader extends KitHoldingsReader {
       })),
       replenishedAt: rules.map(({ location }) => location.name),
       discrepanciesAt: gaps.map(({ location }) => location.name),
+      preorderedAt: quotas.map(({ location }) => location.name),
     };
   }
 }

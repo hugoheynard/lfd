@@ -3,7 +3,8 @@
  * retour au fournisseur est aux achats, qui tirent son numéro par
  * `SupplierReturnReferences`.
  */
-export type StockDocumentSeries = "count" | "write_off" | "supplier_return" | "kit_order";
+export type StockDocumentSeries =
+  "count" | "write_off" | "supplier_return" | "kit_order" | "customer_return";
 
 /**
  * Le compteur de ces pièces. Il ne revient jamais en arrière :

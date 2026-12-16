@@ -16,8 +16,15 @@ const unknown = (overrides: Partial<OrderImpact> = {}) =>
   });
 /** Ce que l'écran montrait, tel que la lecture le rend. */
 const seen = (...impacts: readonly OrderImpact[]): readonly SeenCategory[] =>
-  impacts.flatMap(({ categoryId, overrunCents, uncounted: missing }) =>
-    categoryId === null ? [] : [{ categoryId, overrunCents, uncounted: missing }],
+  impacts.flatMap(({ categoryId, overrunCents, uncounted: missing, ...counted }) =>
+    categoryId === null
+      ? []
+      : [
+          {
+            ...{ categoryId, overrunCents, uncounted: missing },
+            countedCents: counted.engagedCents + counted.receivedCents + counted.orderCents,
+          },
+        ],
   );
 const giveSeen = (read: readonly SeenCategory[], ...impacts: readonly OrderImpact[]) =>
   BudgetAcceptance.give(
@@ -89,6 +96,7 @@ describe("On n'accepte que ce qu'on a lu", () => {
       { overrunCents: 100 },
     ]);
     expect(() => giveSeen(seen(impact()), impact())).not.toThrow();
+    expect(() => giveSeen(seen(unknown()), unknown({ engagedCents: 599 }))).not.toThrow();
   });
 
   it.each([
@@ -99,6 +107,10 @@ describe("On n'accepte que ce qu'on a lu", () => {
     ["un inconnu apparu depuis", seen(impact()), unknown()],
     ["une devise sans taux de plus", seen(unknown()), unknown({ uncounted: uncounted(1, "USD") })],
     ["la même devise, plus lourde", seen(unknown()), unknown({ uncounted: uncounted(501) })],
+    // Régression : sans dépassement chiffré, la part en euros grandissait sans refus.
+    ["non comparable, un centime engagé de plus", seen(unknown()), unknown({ engagedCents: 601 })],
+    ["non comparable, un centime reçu de plus", seen(unknown()), unknown({ receivedCents: 1 })],
+    ["non comparable, une commande plus lourde", seen(unknown()), unknown({ orderCents: 1 })],
   ])("%s : refusé, sans montant", (_, read, now) => {
     const refused = () => giveSeen(read, now);
     expect(refused).toThrow(BudgetMovedSinceReadError);
