@@ -80,6 +80,11 @@ export type {
   BlockedRevenueView,
 } from "./blocked-revenue.js";
 export type {
+  ClosureBalanceCaseName,
+  ClosureBalanceCaseView,
+  ClosureBalanceView,
+} from "./closure-balance.js";
+export type {
   ClosureInvoiceDayKindView,
   ClosureInvoicePaymentView,
   ClosureInvoiceRowView,

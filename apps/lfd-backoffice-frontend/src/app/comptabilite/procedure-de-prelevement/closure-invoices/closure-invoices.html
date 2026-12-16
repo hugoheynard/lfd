@@ -1,6 +1,9 @@
 @if (error(); as message) {
   <fold-callout variant="alert" data-closure-invoices-error>{{ message }}</fold-callout>
 }
+@if (balance(); as shown) {
+  <app-closure-balance [balance]="shown" />
+}
 @if (lines().length > 0) {
   <div class="ci-stack">
     <fold-data-table

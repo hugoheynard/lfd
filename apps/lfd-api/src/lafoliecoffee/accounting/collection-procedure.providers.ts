@@ -7,6 +7,9 @@ import { WithdrawBankReturnCheckHandler } from "./application/commands/withdraw-
 import { GetCollectionProcedureHandler } from "./application/queries/get-collection-procedure.handler.js";
 import { ClosureUpcomingInvoices } from "./application/services/closure-upcoming-invoices.js";
 import { GetBlockedRevenueHandler } from "./application/queries/get-blocked-revenue.handler.js";
+import { ClosureBalanceReading } from "./application/services/closure-balance-reading.js";
+import { InvoiceOrderStatesReader } from "./domain/ports/invoice-order-states.reader.js";
+import { PrismaInvoiceOrderStatesReader } from "./infrastructure/prisma-invoice-order-states.reader.js";
 import { GetClosureInvoicesTableHandler } from "./application/queries/get-closure-invoices-table.handler.js";
 import { UpcomingInvoicesCounter } from "./domain/ports/upcoming-invoices.counter.js";
 import { PayerNamesReader } from "./domain/ports/payer-names.reader.js";
@@ -37,6 +40,8 @@ export const COLLECTION_PROCEDURE_PROVIDERS: readonly Provider[] = [
   ListCollectionProceduresHandler,
   GetClosureInvoicesTableHandler,
   GetBlockedRevenueHandler,
+  ClosureBalanceReading,
+  { provide: InvoiceOrderStatesReader, useClass: PrismaInvoiceOrderStatesReader },
   { provide: UpcomingInvoicesCounter, useClass: ClosureUpcomingInvoices },
   { provide: PayerNamesReader, useClass: PrismaPayerNamesReader },
   AttestBankReturnCheckHandler,

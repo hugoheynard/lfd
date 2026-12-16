@@ -189,14 +189,14 @@ de l'équipe ou externes, réglés par société, et une trace par envoi.
 
 ### 2.8 Les lots
 
-| Lot | Ce qu'il livre                                                                     |
-| --- | ---------------------------------------------------------------------------------- |
-| S1  | la prévision et le bilan, dans la page d'aujourd'hui                               |
-| S2  | la clôture attendue, télécharger vaut envoi, « pas envoyé », « refaire » (serveur) |
-| S3  | le réglage et la page simplifiée, avec le retour de la banque                      |
-| S4  | le zip : fichier, factures, écritures                                              |
-| S5  | les codes clients créés tout seuls, éteints                                        |
-| S6  | l'envoi par e-mail                                                                 |
+| Lot | Ce qu'il livre                                                                                          |
+| --- | ------------------------------------------------------------------------------------------------------- |
+| S1  | 🟦 la prévision et le bilan, dans la page d'aujourd'hui ([§ 16](plan-page-procedure-de-prelevement.md)) |
+| S2  | la clôture attendue, télécharger vaut envoi, « pas envoyé », « refaire » (serveur)                      |
+| S3  | le réglage et la page simplifiée, avec le retour de la banque                                           |
+| S4  | le zip : fichier, factures, écritures                                                                   |
+| S5  | les codes clients créés tout seuls, éteints                                                             |
+| S6  | l'envoi par e-mail                                                                                      |
 
 Le réglage n'est proposé qu'en S3 : avant, la page simplifiée n'aurait pas ses gardes.
 

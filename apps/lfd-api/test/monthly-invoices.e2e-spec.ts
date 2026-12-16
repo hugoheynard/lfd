@@ -26,6 +26,7 @@ import {
   type IssuedInvoicesView,
 } from "@lfd/contracts";
 import {
+  type ClosureInvoicesTableView,
   type CollectionCycleView,
   type CollectionProcedureView,
   type CycleStatementView,
@@ -376,6 +377,45 @@ describe("la facture du mois, puis le lot qui l'encaisse (E4)", () => {
       await staff().get(`${COLLECTION}/cycle?legalEntityId=${id}`).expect(200),
     );
     expect(cycle.batches[0]?.lines[0]?.invoiceNumbers).toEqual([invoice.number]);
+  });
+
+  it("le bilan de la clôture : prévu, puis émis, il dit le mandat révoqué entre-temps", async () => {
+    const id = await entity();
+    await payer(id);
+    const revoked = await payer(id);
+    const table = async (): Promise<ClosureInvoicesTableView> =>
+      jsonBody<ClosureInvoicesTableView>(
+        await staff()
+          .get("/admin/accounting/collection-procedure/invoices-table")
+          .query({ legalEntityId: id, periodClosesAt: closesAt.toISOString() })
+          .expect(200),
+      );
+
+    const forecast = (await table()).balance;
+    expect(forecast?.cases.map((row) => [row.name, row.invoiceCount])).toEqual([
+      ["in_collection", 2],
+    ]);
+    expect(forecast?.forecastCents).toBe(forecast?.totalCents);
+
+    await issueByHand(id);
+    await ctx.prisma.paymentMandate.updateMany({
+      where: { companyId: revoked.id },
+      data: { status: "revoked" },
+    });
+    const issued = (await table()).balance;
+    expect(issued).toMatchObject({ invoiceCount: 2, forecastCents: 0 });
+    expect(issued?.cases).toMatchObject([
+      { name: "in_collection", invoiceCount: 1 },
+      { name: "not_collectable", reason: "no_mandate", clients: [{ companyId: revoked.id }] },
+    ]);
+    expect(issued?.missingCents).toBe(issued?.cases[1]?.amountCents);
+
+    // Le lot préparé, la facture prélevée garde sa case.
+    clock.set(new Date(closesAt.getTime() + 2 * HOUR_MS));
+    await pass();
+    const collected = (await table()).balance;
+    expect(collected?.cases.map((row) => row.name)).toEqual(["in_collection", "not_collectable"]);
+    expect(collected?.totalCents).toBe(issued?.totalCents);
   });
 
   it("le passage horaire de 23h15 le dernier jour n'émet pas le mois (E4b)", async () => {

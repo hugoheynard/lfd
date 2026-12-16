@@ -1,3 +1,4 @@
+import type { ClosureBalanceView } from "./closure-balance.js";
 import type { PointageOrderBlockerCode } from "./accounting-pointage.js";
 import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
 import type { InvoiceNoticeHoldView } from "./monthly-invoices.js";
@@ -82,4 +83,6 @@ export interface ClosureInvoiceRowView {
 export interface ClosureInvoicesTableView {
   /** Émises d'abord, puis à venir ; dans chaque part, par client. */
   readonly rows: readonly ClosureInvoiceRowView[];
+  /** Ce qui rentre, et pourquoi pas le reste. Absent d'une réponse d'avant ce champ. */
+  readonly balance?: ClosureBalanceView;
 }

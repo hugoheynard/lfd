@@ -8,15 +8,10 @@ import {
   type BoardClosure,
 } from "../../adjustments/domain/services/closure-board.js";
 import { closuresInWindow } from "../../adjustments/domain/services/closure-window.js";
-import {
-  CollectionFloorMissingError,
-  CollectionNotYetOpenError,
-} from "../../domain/errors/collection-errors.js";
-import { calendarCycleAt } from "../../domain/services/calendar-cycles.js";
 import { CollectionAssemblyReaders } from "../collection-constitution-ports.js";
-import { readAssembly } from "../collection-constitution-support.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
-import { blockedRevenue, type JudgedCollection } from "../services/blocked-revenue.js";
+import { blockedRevenue } from "../services/blocked-revenue.js";
+import { judgedCollection } from "../services/judged-collection.js";
 import { GetBlockedRevenueQuery } from "./collection-procedure-queries.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -50,7 +45,7 @@ export class GetBlockedRevenueHandler implements IQueryHandler<
     const now = this.clock.now();
     const [closures, collection] = await Promise.all([
       this.closures(query.legalEntityId, now),
-      this.collection(query.legalEntityId, now),
+      judgedCollection(this.readers, query.legalEntityId, now),
     ]);
     return blockedRevenue(closures, collection);
   }
@@ -64,28 +59,5 @@ export class GetBlockedRevenueHandler implements IQueryHandler<
       MAX_CLOSURES,
     );
     return closureBoard(await this.source.read(legalEntityId, calendar, closures), closures);
-  }
-
-  /**
-   * Le jugement du fichier, sur le cycle qui court : aucun lot ne l'a encore
-   * pris, donc aucun bon n'est tu parce qu'un lot vit déjà. `null` tant que le
-   * prélèvement n'est pas en service.
-   */
-  private async collection(legalEntityId: string, at: Date): Promise<JudgedCollection | null> {
-    try {
-      return await readAssembly(this.readers, null, legalEntityId, at, {
-        cycleOf: calendarCycleAt,
-        simulateUninvoiced: true,
-        lockRows: false,
-      });
-    } catch (caught) {
-      if (
-        caught instanceof CollectionNotYetOpenError ||
-        caught instanceof CollectionFloorMissingError
-      ) {
-        return null;
-      }
-      throw caught;
-    }
   }
 }

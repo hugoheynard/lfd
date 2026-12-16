@@ -1,0 +1,67 @@
+@if (balance(); as view) {
+  <fold-card>
+    <fold-element-title cardHeader variant="title" icon="stats" [title]="title()" />
+    <div class="cb-stack">
+      <dl class="cb-figures">
+        <div>
+          <dt>Total facturé</dt>
+          <dd data-balance-total>{{ euros(view.totalCents) }}</dd>
+          <dd class="cb-muted">
+            {{ countLabel(view.invoiceCount) }}
+            @if (view.forecastCents > 0) {
+              <span data-balance-forecast>, dont {{ euros(view.forecastCents) }} à émettre</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Ne rentre pas</dt>
+          <dd [class.cb-missing]="view.missingCents > 0" data-balance-missing>
+            {{ euros(view.missingCents) }}
+          </dd>
+        </div>
+      </dl>
+      @for (group of groups(); track group.key) {
+        <section class="cb-group" [attr.data-balance-group]="group.key">
+          <h3 class="cb-title">{{ group.title }}</h3>
+          @for (entry of group.cases; track entry.key) {
+            <details class="cb-case" [attr.data-balance-case]="entry.name">
+              <summary class="cb-row">
+                <span class="cb-label">
+                  <fold-icon class="cb-chevron" name="chevron-right" />
+                  <span>
+                    {{ entry.label }}
+                    <span class="cb-muted">· {{ countLabel(entry.invoiceCount) }}</span>
+                  </span>
+                </span>
+                <span class="cb-amount">{{ euros(entry.amountCents) }}</span>
+              </summary>
+              <ul class="cb-clients">
+                @for (client of entry.clients; track client.companyId) {
+                  <li class="cb-row">
+                    <a [routerLink]="['/comptes-clients', client.companyId, 'facturation']">{{
+                      client.name
+                    }}</a>
+                    <span class="cb-amount">{{ euros(client.amountCents) }}</span>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        </section>
+      }
+      @if (view.retainedCents > 0 || view.quotedCents > 0) {
+        <p class="cb-muted cb-aside" data-balance-aside>
+          Pas compté dans le total&nbsp;:
+          @if (view.retainedCents > 0) {
+            {{ euros(view.retainedCents) }} de factures retenues{{
+              view.quotedCents > 0 ? ',' : '.'
+            }}
+          }
+          @if (view.quotedCents > 0) {
+            {{ euros(view.quotedCents) }} en devis, dans l’attente d’un engagement.
+          }
+        </p>
+      }
+    </div>
+  </fold-card>
+}

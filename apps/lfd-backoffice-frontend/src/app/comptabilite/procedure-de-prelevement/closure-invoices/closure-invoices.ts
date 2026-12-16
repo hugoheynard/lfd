@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import type {
+  ClosureBalanceView,
   ClosureInvoiceRowView,
   MonthlyInvoiceView,
   ProcedureOrderStatusView,
@@ -28,6 +29,7 @@ import {
 
 import { CollectionProcedureService } from '../../collection-procedure.service';
 import { euros } from '../../invoice-dossier-format';
+import { ClosureBalance } from '../closure-balance/closure-balance';
 import { clientNames, type ClientNames } from '../client-names';
 import { ProcedureOrders } from '../procedure-orders/procedure-orders';
 import { onlyStatus, ordersByInvoice, type InvoiceWithOrders } from './invoice-orders';
@@ -140,6 +142,7 @@ function groupOf(
   selector: 'app-closure-invoices',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ClosureBalance,
     FoldBadgeComponent,
     FoldCalloutComponent,
     FoldDataTableCellDirective,
@@ -195,6 +198,8 @@ export class ClosureInvoices {
     computation: (status) =>
       new Set(status === null ? [] : untracked(this.lines).map((line) => line.key)),
   });
+  /** Le bilan de la clôture ; `null` : aucune facture, ou une réponse d'avant ce champ. */
+  protected readonly balance = signal<ClosureBalanceView | null>(null);
   protected readonly error = signal<string | null>(null);
 
   constructor() {
@@ -208,8 +213,9 @@ export class ClosureInvoices {
 
   private async load(legalEntityId: string, periodClosesAt: string): Promise<void> {
     try {
-      const { rows } = await this.api.invoicesTable(legalEntityId, periodClosesAt);
+      const { rows, balance } = await this.api.invoicesTable(legalEntityId, periodClosesAt);
       this.table.set(rows);
+      this.balance.set(balance !== undefined && balance.invoiceCount > 0 ? balance : null);
       this.error.set(null);
     } catch (caught) {
       this.error.set(httpErrorMessage(caught, 'Les factures de la clôture sont illisibles.'));

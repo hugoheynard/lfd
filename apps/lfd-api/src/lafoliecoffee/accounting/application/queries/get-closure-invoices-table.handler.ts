@@ -11,6 +11,7 @@ import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.
 import { PayerNamesReader } from "../../domain/ports/payer-names.reader.js";
 import { parsePeriodClosure } from "../../domain/services/invoicing-closures.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
+import { ClosureBalanceReading } from "../services/closure-balance-reading.js";
 import { closureInvoiceRows, type IssuedAmounts } from "../services/closure-invoice-rows.js";
 import { unique } from "../unique-ids.js";
 import { GetClosureInvoicesTableQuery } from "./collection-procedure-queries.js";
@@ -35,6 +36,7 @@ export class GetClosureInvoicesTableHandler implements IQueryHandler<
     private readonly invoices: MonthlyInvoicesReader,
     private readonly headers: InvoiceHeaders,
     private readonly names: PayerNamesReader,
+    private readonly balance: ClosureBalanceReading,
   ) {}
 
   async execute(query: GetClosureInvoicesTableQuery): Promise<ClosureInvoicesTableView> {
@@ -73,15 +75,17 @@ export class GetClosureInvoicesTableHandler implements IQueryHandler<
         },
       ]),
     );
+    const rows = closureInvoiceRows({
+      closesAt,
+      board,
+      issued: read.invoices,
+      issuedAmounts,
+      shelvedQuotes: read.periodQuotes,
+      names,
+    });
     return {
-      rows: closureInvoiceRows({
-        closesAt,
-        board,
-        issued: read.invoices,
-        issuedAmounts,
-        shelvedQuotes: read.periodQuotes,
-        names,
-      }),
+      rows,
+      balance: await this.balance.read(query.legalEntityId, read.invoices, rows),
     };
   }
 }

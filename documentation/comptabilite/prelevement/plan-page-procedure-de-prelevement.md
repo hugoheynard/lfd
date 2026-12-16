@@ -945,3 +945,18 @@ additionne deux calculs existants, sans rien rejuger (`blockedRevenue`) :
 
 Un bon ne compte qu'une fois. N'y sont pas : nos restaurants, et les prélèvements
 **rejetés** par la banque, qui se suivent dans les retours.
+
+## 16. Le bilan d'une clôture (🟦 sur `dev`, 2026-12-16)
+
+En tête des factures d'une clôture : le total facturé, ce qui rentre, ce qui ne
+rentre pas et pourquoi. Il vient avec la table (`ClosureInvoicesTableView.balance`).
+
+- **Chaque facture est dans une seule case**, la première règle qui s'applique gagne
+  (`placeOf`) : son règlement, sinon le verdict du fichier aujourd'hui, sinon l'état de
+  ses bons, sinon le virement si son payeur y est passé, sinon **« À vérifier »**.
+- **Avant l'émission, c'est une prévision** : les factures à venir se rangent par le
+  moyen et le mandat que l'émission y mettrait.
+- **Hors du total** : les factures retenues et les devis de période. Les avoirs ne
+  sont pas déduits.
+- Un mandat tenu par une autre société tombe dans « À vérifier ».
+- Un bilan passé peut grossir : un devis facturé plus tard s'inscrit sur sa clôture.

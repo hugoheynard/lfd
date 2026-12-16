@@ -1,3 +1,4 @@
+import { PayersCollectionMeans } from "../../domain/services/payers-collection-means.js";
 import { InvalidCollectionDayError } from "../../domain/errors/collection-errors.js";
 import {
   CREDITOR,
@@ -27,6 +28,7 @@ function input(nextId: () => string): BuildInput {
     companyNames: new Map(),
     invoices: new Map(),
     follows: [],
+    means: PayersCollectionMeans.none(),
   };
   return {
     read,

@@ -73,6 +73,8 @@ export interface ReadAssembly {
   readonly invoices: AssemblyInput["invoices"];
   /** Qui paie pour qui : le payeur d'un bon écarté se nomme avec. */
   readonly follows: AssemblyInput["follows"];
+  /** Le moyen de chaque payeur : une facture sans mandat peut être passée au virement depuis. */
+  readonly means: PayersCollectionMeans;
 }
 
 /**
@@ -163,7 +165,17 @@ export async function readAssembly(
     invoicingFloor: mode.simulateUninvoiced ? null : await readers.cycle.invoicingFloor(),
   });
   const { companyNames, invoices, follows } = parties;
-  return { cycle, previousClosure, calendar, floor, assembly, companyNames, invoices, follows };
+  return {
+    cycle,
+    previousClosure,
+    calendar,
+    floor,
+    assembly,
+    companyNames,
+    invoices,
+    follows,
+    means,
+  };
 }
 
 /** Ce que les candidats appellent : factures, payeurs, sites, mandats et noms. */
