@@ -53,6 +53,11 @@ Ce qu'il faut retenir :
 - **Une période de facturation n'a qu'un moyen.** Un changement prend
   effet à la prochaine clôture du payeur — tout de suite pour un payeur qui
   n'a jamais commandé.
+- **Mis au virement entre-temps, sans mandat** : la facture de la période en
+  cours part elle aussi au virement, avec l'IBAN (décidé par Hugo le
+  2026-12-16). Rien ne pourrait la prélever. Avec un mandat actif, la période
+  reste prélevée (`meansOfGroup`, `monthly-invoicing.ts`). Un organisme public
+  garde sa règle : sa facture se refuse, elle ne change pas de moyen.
 - **La facture fait foi** : le lot de prélèvement ne prend jamais un bon dont
   la facture demande un virement, et inversement.
 - **L'IBAN ne voyage jamais par e-mail** (décidé par Hugo le 2026-11-12) :

@@ -249,7 +249,9 @@ function judgementOf(
   const next = nextPayerClosure(facts.calendar, group.payerId, closesAt);
   return {
     payerName: context.names.get(group.payerId) ?? group.payerId,
-    collectionMeans: context.collectionMeansOf(group.payerId),
+    // Celui que la facture figera, pas celui de la période : ils diffèrent pour
+    // un payeur sans mandat passé au virement depuis.
+    collectionMeans: group.means,
     period: facts.calendar.payerPeriodOf(group.payerId, closesAt),
     settledOn,
     openStops: facts.openStops,
