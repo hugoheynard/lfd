@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "zxing_reader.wasm",
+                "input": "node_modules/zxing-wasm/dist/reader",
+                "output": "barcode-engine"
               }
             ],
             "styles": [
@@ -68,6 +73,11 @@
                   "glob": "*.pmtiles",
                   "input": "map-tiles",
                   "output": "map-tiles"
+                },
+                {
+                  "glob": "zxing_reader.wasm",
+                  "input": "node_modules/zxing-wasm/dist/reader",
+                  "output": "barcode-engine"
                 }
               ],
               "fileReplacements": [

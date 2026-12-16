@@ -4,6 +4,7 @@ import type { Barcode } from './barcode';
 import { code128 } from './code128';
 import { ean13 } from './ean13';
 import type { LabelFormat } from './label-formats';
+import { type SizedQr, sizedQr } from './label-qr';
 
 /** Un code et sa taille : combien de millimètres vaut un module. */
 export interface SizedCode {
@@ -21,10 +22,36 @@ const MODULE_MM = {
   ean13: { min: 0.264, max: 0.33 },
 } as const;
 
+/** Ce qu'une étiquette porte à scanner : l'un des deux au moins. */
+export interface LabelCodes {
+  readonly bars: SizedCode | null;
+  readonly qr: SizedQr | null;
+}
+
 /**
- * **Le code d'une étiquette** (`plan-stock.md`, § 6) : l'EAN-13 du fabricant
- * quand l'article en a un, sinon sa référence en Code 128 ; `null` si ses
- * barres seraient trop fines pour ce format.
+ * **Les codes d'une étiquette** (`plan-stock.md`, § 6) ; `null` si aucun n'est
+ * lisible sur ce format.
+ *
+ * La grande porte le code-barres et un QR qui dit **exactement le même texte** :
+ * une douchette ou une caméra qui lit les deux lit un seul code. La petite n'a la place que d'un :
+ * l'EAN-13 du fabricant, sinon le QR de la référence.
+ */
+export function codesFor(
+  label: Pick<FolieShopArticlePrintLabelView, 'sku' | 'gtin'>,
+  format: LabelFormat,
+): LabelCodes | null {
+  const bars = codeFor(label, format);
+  const qr =
+    format.id === 'a4-65' && bars !== null
+      ? null
+      : sizedQr(bars?.code.text ?? label.sku, format.qrSideMm);
+  return bars === null && qr === null ? null : { bars, qr };
+}
+
+/**
+ * **Le code-barres d'une étiquette** : l'EAN-13 du fabricant quand l'article en a
+ * un, sinon sa référence en Code 128 ; `null` si ses barres seraient trop fines
+ * pour ce format.
  */
 export function codeFor(
   { sku, gtin }: Pick<FolieShopArticlePrintLabelView, 'sku' | 'gtin'>,

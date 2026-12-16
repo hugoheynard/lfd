@@ -32,7 +32,7 @@ import { centsLabel } from '../../data/stock-euros';
 import { ReceiptsService } from '../../receiving/data/receipts.service';
 import { ScanField } from '../../scan/scan-field/scan-field';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
-import { codeFor } from '../data/label-code';
+import { codesFor } from '../data/label-code';
 import {
   goodPieces,
   LabelDraft,
@@ -40,12 +40,7 @@ import {
   LABELS_MAX,
   labelsLabel,
 } from '../data/label-draft';
-import {
-  LABEL_FORMATS,
-  type LabelFormat,
-  type LabelFormatId,
-  perSheet,
-} from '../data/label-formats';
+import { LABEL_FORMATS, type LabelFormatId, perSheet } from '../data/label-formats';
 import { type PrintableLabel, printableLabel, sheetsOf } from '../data/label-sheet';
 import { LabelSheets } from '../label-sheets/label-sheets';
 
@@ -54,8 +49,7 @@ import { LabelSheets } from '../label-sheets/label-sheets';
  * des articles scannés ou écrits, ou toutes les pièces bonnes d'une réception
  * validée (`?reception=`), sur une planche A4 du commerce, même entamée.
  *
- * Un code dont les barres seraient trop fines ne s'imprime pas : l'écran le dit
- * et propose la grande planche.
+ * Un article dont aucun code ne serait lisible ne s'imprime pas : l'écran le dit.
  *
  * Aucun appel à l'ouverture, ou **2** depuis une réception ; **2 appels** par
  * article ajouté : le code, puis son étiquette.
@@ -124,16 +118,14 @@ export class LabelsPage {
   ];
   protected readonly rowKey = ({ label }: LabelLine): string => label.sku;
 
-  /** Les références dont le code serait illisible sur cette planche ; d'abord celles qu'aucune ne porte. */
+  /** Les références dont aucun code ne serait lisible sur cette planche. */
   readonly tooWide = computed(() => {
-    const unfit = (format: LabelFormat): readonly string[] =>
-      this.draft
-        .lines()
-        .filter(({ label }) => label.article !== null && codeFor(label, format) === null)
-        .map(({ label }) => label.sku);
-    const nowhere = unfit(LABEL_FORMATS['a4-24']);
-    const here = nowhere.length > 0 ? nowhere : unfit(this.format());
-    return here.length === 0 ? null : { skus: here.join(', '), fitsLarge: nowhere.length === 0 };
+    const format = this.format();
+    const unfit = this.draft
+      .lines()
+      .filter(({ label }) => label.article !== null && codesFor(label, format) === null)
+      .map(({ label }) => label.sku);
+    return unfit.length === 0 ? null : unfit.join(', ');
   });
 
   readonly blockers = computed<readonly string[]>(() => {

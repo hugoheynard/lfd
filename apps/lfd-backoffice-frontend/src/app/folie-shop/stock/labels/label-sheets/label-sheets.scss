@@ -24,11 +24,29 @@
   line-height: 1.15;
 }
 
+.head {
+  display: flex;
+  flex: none;
+  gap: 1mm;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.8mm;
+  min-width: 0;
+  padding-inline: 3mm;
+}
+
 .name,
 .details,
 .clear {
   margin: 0;
-  padding-inline: 3mm;
+}
+
+.qr {
+  flex: none;
 }
 
 .name {
@@ -65,9 +83,22 @@
 
 .clear {
   flex: none;
-  text-align: center;
+  overflow-wrap: anywhere;
   font-family: var(--fold-font-mono);
   font-size: 2.8mm;
+}
+
+/* Le fabricant puis la référence, sur une ligne s'ils y tiennent. */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 3mm;
+}
+
+/* Sans barres, le QR et ses mots tiennent le milieu de l'étiquette. */
+.qr-only {
+  justify-content: center;
 }
 
 .small .label {
@@ -76,9 +107,8 @@
   font-size: 2.2mm;
 }
 
-.small .name,
-.small .details,
-.small .clear {
+.small .words {
+  gap: 0.3mm;
   padding-inline: 0.8mm;
 }
 
@@ -88,6 +118,20 @@
 
 .small .clear {
   font-size: 2mm;
+}
+
+/* À côté du QR, la place des mots est étroite et haute. */
+.small .qr-only .name {
+  -webkit-line-clamp: 2;
+}
+
+.small .qr-only .details {
+  flex-wrap: wrap;
+  row-gap: 0.3mm;
+}
+
+.small .qr-only .price {
+  margin-left: 0;
 }
 
 /* Les contours de la découpe et la planche montrée : des repères d'écran, que

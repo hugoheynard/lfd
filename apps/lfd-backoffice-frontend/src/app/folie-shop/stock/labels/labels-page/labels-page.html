@@ -1,7 +1,7 @@
 <fold-page-layout icon="barcode" title="Étiquettes" separator>
   <p description>
-    Pour les pièces qui n’en ont pas : le nom, le prix, la référence, et un code-barres que les
-    écrans de comptage lisent.
+    Pour les pièces qui n’en ont pas : le nom, le prix, la référence, et de quoi les scanner, un
+    code-barres, un QR, ou les deux.
   </p>
 
   <div class="content">
@@ -106,12 +106,12 @@
           <fold-choice-card
             value="a4-24"
             [title]="formats['a4-24'].name"
-            description="Feuille A4. Convient à tous les articles."
+            description="Feuille A4. Un code-barres et un QR qui disent le même code : scannez l’un ou l’autre."
           />
           <fold-choice-card
             value="a4-65"
             [title]="formats['a4-65'].name"
-            description="Feuille A4. Seulement pour les articles qui ont un code-barres de fabricant."
+            description="Feuille A4. Le code-barres du fabricant ; un article qui n’en a pas reçoit un QR seul, qu’une douchette à code-barres simple ne lit pas."
           />
         </fold-choice-group>
         <fold-number-input
@@ -124,26 +124,10 @@
           (valueChange)="firstCell.set($event)"
         />
         @if (tooWide(); as wide) {
-          @if (wide.fitsLarge) {
-            <fold-callout variant="warning" announce data-too-wide>
-              Sur cette petite étiquette, les barres seraient trop fines pour être lues :
-              {{ wide.skus }}. Prenez la planche de 24.
-              <button
-                actions
-                foldButton
-                size="sm"
-                emphasis="outline"
-                (click)="chooseFormat('a4-24')"
-              >
-                Prendre la planche de 24
-              </button>
-            </fold-callout>
-          } @else {
-            <fold-callout variant="warning" announce data-too-wide>
-              Ce code-barres ne tient sur aucune planche : {{ wide.skus }}. Retirez ces articles de
-              la liste.
-            </fold-callout>
-          }
+          <fold-callout variant="warning" announce data-too-wide>
+            Ces références sont trop longues pour un code lisible : {{ wide }}. Retirez ces articles
+            de la liste.
+          </fold-callout>
         }
       </div>
     </fold-card>
@@ -193,7 +177,7 @@
               }
             </ul>
           } @else {
-            <p class="note">Changez de planche, ou retirez les articles signalés.</p>
+            <p class="note">Retirez les articles signalés.</p>
           }
         }
       </div>

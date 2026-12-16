@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+/* Le noir est absolu : un code au gris d'un thème se lit mal. */
+svg {
+  display: block;
+  fill: black;
+}

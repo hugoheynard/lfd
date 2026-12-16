@@ -1,14 +1,29 @@
-/** Lit l'image courante d'une vidéo : le contenu d'un code, ou `null`. */
-export type BarcodeReader = (video: HTMLVideoElement) => Promise<string | null>;
+import { InjectionToken } from '@angular/core';
 
-/** Ce que porte une pièce ou un carton : un GTIN, une étiquette interne en Code 128, un code d'expédition. */
+import { nearestFirst, type SeenCode } from './seen-code';
+
+/** Lit l'image courante d'une vidéo : les codes visibles, le plus proche du centre d'abord. */
+export type BarcodeReader = (video: HTMLVideoElement) => Promise<readonly SeenCode[]>;
+
+/** Charge le lecteur de secours. Un jeton, pour que les specs le remplacent. */
+export const FALLBACK_READER = new InjectionToken<() => Promise<BarcodeReader>>('FALLBACK_READER', {
+  providedIn: 'root',
+  factory: () => async () => (await import('./fallback-reader')).fallbackReader(),
+});
+
+/** Ce que porte une pièce ou un carton : un GTIN, une étiquette interne, un code d'expédition. */
 const WANTED_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'itf', 'qr_code'] as const;
-/** Sans lui, la caméra ne lirait pas une étiquette de vêtement : autant ne pas la proposer. */
+/** Sans lui, l'API du navigateur ne lirait pas une étiquette de vêtement. */
 const REQUIRED_FORMAT = 'ean_13';
 
 /** La part de l'API qu'on appelle : elle n'est pas dans les types du DOM de TypeScript. */
+interface DetectedCode {
+  readonly rawValue: string;
+  readonly format: string;
+  readonly boundingBox: DOMRectReadOnly;
+}
 interface Detector {
-  detect(source: CanvasImageSource): Promise<readonly { readonly rawValue: string }[]>;
+  detect(source: CanvasImageSource): Promise<readonly DetectedCode[]>;
 }
 interface DetectorClass {
   new (options: { readonly formats: readonly string[] }): Detector;
@@ -20,14 +35,26 @@ function isDetectorClass(value: unknown): value is DetectorClass {
 }
 
 /**
- * **Le lecteur de codes-barres de ce navigateur**, par `BarcodeDetector`
- * (`plan-stock.md`, § 6) ; `null` s'il n'en a pas, ou s'il ne lit pas les
- * GTIN. Le décodeur de secours du dépôt (jsQR, `frame-decoder.ts`) ne lit que
- * les QR : il n'aiderait pas ici.
+ * **Le lecteur de codes-barres de cet appareil** (`plan-stock.md`, § 6) : l'API
+ * `BarcodeDetector` du navigateur quand elle lit les GTIN, sinon un moteur servi
+ * par nous (`fallback-reader.ts`), téléchargé à cet instant seulement. Safari,
+ * donc tout iPhone, prend le second chemin.
+ *
+ * À appeler une fois la caméra ouverte : refusée, rien ne se télécharge.
+ *
+ * @throws si le moteur ne se charge pas (pas de réseau). Un nouvel appel redemande
+ *         le `.wasm`, mais pas le code qui l'entoure : le navigateur retient l'échec
+ *         d'un `import()` jusqu'au rechargement de la page.
  */
-export async function barcodeReader(): Promise<BarcodeReader | null> {
+export async function barcodeReader(
+  fallback: () => Promise<BarcodeReader>,
+): Promise<BarcodeReader> {
+  return (await nativeReader()) ?? fallback();
+}
+
+async function nativeReader(): Promise<BarcodeReader | null> {
   const found: unknown = Reflect.get(globalThis, 'BarcodeDetector');
-  if (!isDetectorClass(found) || typeof navigator.mediaDevices?.getUserMedia !== 'function') {
+  if (!isDetectorClass(found)) {
     return null;
   }
   const supported = await found.getSupportedFormats().catch((): readonly string[] => []);
@@ -39,11 +66,11 @@ export async function barcodeReader(): Promise<BarcodeReader | null> {
   });
   return async (video) => {
     try {
-      const [code] = await detector.detect(video);
-      return code?.rawValue ?? null;
+      const codes = await detector.detect(video);
+      return nearestFirst(codes, video.videoWidth, video.videoHeight);
     } catch {
       // Une image pas encore prête lève : le tour suivant réessaie.
-      return null;
+      return [];
     }
   };
 }

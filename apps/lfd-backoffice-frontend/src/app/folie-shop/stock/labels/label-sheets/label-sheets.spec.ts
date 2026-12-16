@@ -23,6 +23,7 @@ describe('LabelSheets', () => {
     expect(sheets[0]?.querySelectorAll('[data-empty]')).toHaveLength(23);
     expect(sheets[0]?.textContent).toContain('FS-K7M3QT-M-03');
     expect(sheets[0]?.textContent).toContain('25,00');
+    expect(root.querySelectorAll('[data-qr]')).toHaveLength(2);
     // Une seule planche à l'écran ; l'imprimante les prend toutes.
     expect(sheets.map((sheet) => sheet.classList.contains('aside'))).toEqual([false, true]);
     expect(sheets[1]?.textContent).toContain(EAN);

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { BarcodeSvg } from '../barcode-svg/barcode-svg';
 import type { LabelFormat } from '../data/label-formats';
 import type { LabelSheet } from '../data/label-sheet';
+import { QrSvg } from '../qr-svg/qr-svg';
 
 /**
  * **Les planches d'étiquettes**, à l'échelle 1 : ce qu'on voit est ce qui
@@ -14,7 +15,7 @@ import type { LabelSheet } from '../data/label-sheet';
 @Component({
   selector: 'app-label-sheets',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BarcodeSvg],
+  imports: [BarcodeSvg, QrSvg],
   templateUrl: './label-sheets.html',
   styleUrl: './label-sheets.scss',
   host: { class: 'print-sheets' },

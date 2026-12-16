@@ -14,6 +14,8 @@ export interface LabelFormat {
   readonly topMm: number;
   /** La place d'un code, zones blanches comprises. */
   readonly codeWidthMm: number;
+  /** Le côté du carré réservé au QR, zone blanche comprise. */
+  readonly qrSideMm: number;
 }
 
 const A4_WIDTH_MM = 210;
@@ -31,11 +33,13 @@ export const LABEL_FORMATS: Readonly<Record<LabelFormatId, LabelFormat>> = {
     ...{ id: 'a4-24', name: '24 étiquettes de 70 × 37 mm' },
     ...{ columns: 3, rows: 8, widthMm: 70, heightMm: 37, columnGapMm: 0 },
     codeWidthMm: 70 - 2 * CODE_INSET_MM.large,
+    qrSideMm: 14,
   }),
   'a4-65': centred({
     ...{ id: 'a4-65', name: '65 étiquettes de 38,1 × 21,2 mm' },
     ...{ columns: 5, rows: 13, widthMm: 38.1, heightMm: 21.2, columnGapMm: 2.5 },
     codeWidthMm: 38.1 - 2 * CODE_INSET_MM.small,
+    qrSideMm: 15,
   }),
 };
 

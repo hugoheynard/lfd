@@ -2,7 +2,7 @@ import type { FolieShopArticlePrintLabelView } from '@lfd/backoffice-contracts';
 
 import { formatCents } from '@lfd/b2b-ui/order';
 
-import { codeFor, type SizedCode } from './label-code';
+import { codesFor, type LabelCodes } from './label-code';
 import { type LabelFormat, perSheet } from './label-formats';
 
 /** Une étiquette telle qu'elle s'imprime. */
@@ -13,19 +13,19 @@ export interface PrintableLabel {
   readonly details: string;
   /** « 25,00 € », TTC ; `null` : l'article n'a pas encore de prix. */
   readonly price: string | null;
-  readonly sized: SizedCode;
+  readonly codes: LabelCodes;
 }
 
 /** Une feuille : une étiquette par case, `null` pour une case laissée vide. */
 export type LabelSheet = readonly (PrintableLabel | null)[];
 
-/** `null` : le catalogue ne connaît pas l'article, ou son code ne tient pas sur ce format. */
+/** `null` : le catalogue ne connaît pas l'article, ou aucun code ne tient sur ce format. */
 export function printableLabel(
   label: FolieShopArticlePrintLabelView,
   format: LabelFormat,
 ): PrintableLabel | null {
-  const sized = codeFor(label, format);
-  if (label.article === null || sized === null) {
+  const codes = codesFor(label, format);
+  if (label.article === null || codes === null) {
     return null;
   }
   const { productName, sizeCode, colourName } = label.article;
@@ -34,7 +34,7 @@ export function printableLabel(
     name: productName.fr,
     details: [sizeCode, colourName?.fr].filter((part) => part).join(' · '),
     price: label.priceCents === null ? null : formatCents(label.priceCents),
-    sized,
+    codes,
   };
 }
 

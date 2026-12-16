@@ -11,7 +11,7 @@ import { settled } from '../../__tests__/settled';
 import { StockArticlesService } from '../../data/stock-articles.service';
 import { READY } from '../../receiving/__tests__/receipt-fixture';
 import { ReceiptsService } from '../../receiving/data/receipts.service';
-import { EAN, label } from '../__tests__/label-fixture';
+import { label } from '../__tests__/label-fixture';
 import { LabelsPage } from './labels-page';
 
 const VALIDATED: FolieShopReceiptView = { ...READY, status: 'validated' };
@@ -88,29 +88,23 @@ describe('LabelsPage', () => {
     expect(page.draft.lines()).toEqual([]);
   });
 
-  it('sur la petite planche, un code illisible ne s’imprime pas : elle propose la grande', async () => {
-    const { fixture, page, root, articles } = await render();
+  it('la petite planche prend un article sans GTIN : il y porte un QR', async () => {
+    const { fixture, page, root } = await render();
     await page.scan('FS-K7M3QT-M-03');
     page.chooseFormat('a4-65');
     await settled(fixture);
-    expect(root.querySelector('[data-too-wide]')?.textContent).toContain('FS-K7M3QT-M-03');
-    expect(root.querySelector('[data-print]')).toBeNull();
-    root.querySelector<HTMLButtonElement>('[data-too-wide] button')?.click();
-    await settled(fixture);
+    expect(root.querySelector('[data-too-wide]')).toBeNull();
     expect(root.querySelector('[data-print]')).not.toBeNull();
-    page.draft.remove('FS-K7M3QT-M-03');
-    articles.labels.mockResolvedValueOnce([label({ sku: 'FS-MUG', gtin: EAN })]);
-    await page.scan('FS-MUG');
-    page.chooseFormat('a4-65');
-    expect(page.tooWide()).toBeNull();
-    expect(page.sheets()).toHaveLength(1);
+    expect(root.querySelectorAll('[data-qr]')).toHaveLength(1);
   });
 
   it('une référence qui ne tient nulle part se retire', async () => {
     const { fixture, page, root } = await render();
-    await page.scan(`FS-${'X'.repeat(30)}`);
+    const sku = `FS-${'X'.repeat(80)}`;
+    await page.scan(sku);
     await settled(fixture);
-    expect(page.tooWide()?.fitsLarge).toBe(false);
-    expect(root.querySelector('[data-too-wide]')?.textContent).toContain('aucune planche');
+    expect(page.tooWide()).toBe(sku);
+    expect(root.querySelector('[data-too-wide]')?.textContent).toContain(sku);
+    expect(root.querySelector('[data-print]')).toBeNull();
   });
 });

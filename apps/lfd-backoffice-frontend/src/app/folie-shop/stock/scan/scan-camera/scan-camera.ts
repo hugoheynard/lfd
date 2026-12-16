@@ -1,32 +1,54 @@
+import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   effect,
   type ElementRef,
   inject,
+  Injector,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent } from 'fold-ng';
 
+import { cameraAvailable } from '../../../../handover-shop/scan-dialog/frame-decoder';
 import { CameraLease } from '../../../../livraison/camera-lease';
-import { type BarcodeReader, barcodeReader } from '../data/barcode-reader';
+import { type BarcodeReader, barcodeReader, FALLBACK_READER } from '../data/barcode-reader';
+import { PieceGuard } from '../data/piece-guard';
 
-type Stage = 'unsupported' | 'off' | 'starting' | 'scanning' | 'denied';
+type Stage =
+  | 'unsupported'
+  | 'off'
+  | 'starting'
+  | 'scanning'
+  /** La personne, ou un réglage, a refusé la caméra. */
+  | 'denied'
+  /** Pas de caméra, ou une autre application la tient. */
+  | 'unavailable'
+  /** Le moteur de lecture ne s'est pas chargé. */
+  | 'no-reader';
 
+/** Entre deux images lues, une fois la précédente finie : le reste du temps, le processeur se repose. */
 const READ_INTERVAL_MS = 200;
-/** Le même code doit quitter l'image ce temps-là pour être une seconde pièce. */
-const SAME_CODE_GONE_MS = 1_000;
 
 /**
- * **Lire un code-barres par la caméra** (`plan-stock.md`, § 6), quand le
- * navigateur sait le faire ; sinon l'écran le dit, et la douchette ou le
- * clavier restent. La caméra ne s'allume que sur un geste.
+ * La caméra arrière, en 1080p : un EAN-13 tenu à 15 cm y occupe deux à trois
+ * pixels par barre fine ; à la résolution par défaut (640 × 480), un seul.
+ */
+const CAMERA: MediaStreamConstraints = {
+  video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+};
+
+/**
+ * **Lire un code-barres ou un QR par la caméra** (`plan-stock.md`, § 6). Elle ne
+ * s'allume que sur un geste, et s'éteint à la fermeture comme au passage de la
+ * page en arrière-plan. Sans caméra, la douchette ou le clavier restent.
  *
- * Un code tenu devant la caméra ne compte qu'une fois : pour une seconde pièce
- * du même article, on éloigne puis on représente le code.
+ * L'ordre compte : la caméra d'abord, au plus près du geste (Safari), le moteur
+ * de lecture ensuite.
  */
 @Component({
   selector: 'app-scan-camera',
@@ -34,26 +56,26 @@ const SAME_CODE_GONE_MS = 1_000;
   imports: [FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent],
   templateUrl: './scan-camera.html',
   styleUrl: './scan-camera.scss',
+  host: { '(document:visibilitychange)': 'stopWhenHidden()' },
 })
 export class ScanCamera {
   /** Le code lu, tel quel. */
   readonly scanned = output<string>();
 
   private readonly lease = inject(CameraLease);
+  private readonly fallback = inject(FALLBACK_READER);
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('preview');
   private readonly token = Symbol('scan-camera');
-  private reader: BarcodeReader | null = null;
+  private readonly guard = new PieceGuard();
   private stream: MediaStream | null = null;
-  private last: { readonly code: string; readonly seenAt: number } | null = null;
+  /** Le rang de l'allumage en cours : éteindre le périme, même en pleine attente. */
+  private run = 0;
 
-  /** `null` : on ne sait pas encore ce que ce navigateur sait lire. */
-  readonly stage = signal<Stage | null>(null);
+  readonly stage = signal<Stage>(cameraAvailable() ? 'off' : 'unsupported');
 
   constructor() {
-    void barcodeReader().then((reader) => {
-      this.reader = reader;
-      this.stage.set(reader === null ? 'unsupported' : 'off');
-    });
     inject(DestroyRef).onDestroy(() => this.release());
     // Un autre lecteur de la page s'est allumé : celui-ci s'éteint.
     effect(() => {
@@ -66,34 +88,22 @@ export class ScanCamera {
   }
 
   async start(): Promise<void> {
-    const reader = this.reader;
-    if (reader === null) {
-      return;
-    }
+    this.release();
+    const run = this.run;
     this.lease.claim(this.token);
     this.stage.set('starting');
+    const video = await this.open(run);
+    if (video === null) {
+      return;
+    }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-      });
-      const video = this.video()?.nativeElement;
-      if (this.lease.holder() !== this.token) {
-        // Éteinte, ou quittée, pendant la demande d'autorisation.
-        stopTracks(stream);
-        return;
+      const reader = await barcodeReader(this.fallback);
+      if (run === this.run) {
+        this.stage.set('scanning');
+        void this.watch(video, reader, run);
       }
-      this.stream = stream;
-      if (video === undefined) {
-        this.stop();
-        return;
-      }
-      video.srcObject = stream;
-      await video.play();
-      this.stage.set('scanning');
-      void this.watch(video, reader);
     } catch {
-      this.release();
-      this.stage.set('denied');
+      this.fail('no-reader', run);
     }
   }
 
@@ -102,7 +112,55 @@ export class ScanCamera {
     this.stage.set('off');
   }
 
+  /** iOS fige la caméra d'une page en arrière-plan : l'éteindre évite une image morte au retour. */
+  protected stopWhenHidden(): void {
+    if (this.document.hidden && this.stream !== null) {
+      this.stop();
+    }
+  }
+
+  /** Ouvre la caméra dans l'image ; `null` si elle a été refusée, ou éteinte entre-temps. */
+  private async open(run: number): Promise<HTMLVideoElement | null> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(CAMERA);
+      if (run !== this.run) {
+        stopTracks(stream);
+        return null;
+      }
+      this.stream = stream;
+      // Déjà autorisée, la caméra peut s'ouvrir avant que l'image soit dessinée.
+      const video = this.video()?.nativeElement ?? (await this.drawn());
+      if (run !== this.run) {
+        return null;
+      }
+      if (video === undefined || this.document.hidden || this.lease.holder() !== this.token) {
+        this.stop();
+        return null;
+      }
+      video.srcObject = stream;
+      await video.play();
+      return run === this.run ? video : null;
+    } catch (error) {
+      this.fail(isRefusal(error) ? 'denied' : 'unavailable', run);
+      return null;
+    }
+  }
+
+  private drawn(): Promise<HTMLVideoElement | undefined> {
+    return new Promise((resolve) => {
+      afterNextRender(() => resolve(this.video()?.nativeElement), { injector: this.injector });
+    });
+  }
+
+  private fail(stage: Stage, run: number): void {
+    if (run === this.run) {
+      this.release();
+      this.stage.set(stage);
+    }
+  }
+
   private release(): void {
+    this.run += 1;
     if (this.stream !== null) {
       stopTracks(this.stream);
       this.stream = null;
@@ -110,24 +168,21 @@ export class ScanCamera {
     this.lease.release(this.token);
   }
 
-  private async watch(video: HTMLVideoElement, read: BarcodeReader): Promise<void> {
-    const stream = this.stream;
-    while (stream !== null && this.stream === stream) {
-      const code = await read(video);
-      if (code !== null && this.stream === stream && this.isNewPiece(code)) {
+  /** Une image à la fois : la suivante attend la fin de la lecture. */
+  private async watch(video: HTMLVideoElement, read: BarcodeReader, run: number): Promise<void> {
+    while (run === this.run) {
+      const codes = await read(video);
+      const code = run === this.run ? this.guard.next(codes, performance.now()) : null;
+      if (code !== null) {
         this.scanned.emit(code);
       }
       await new Promise((resolve) => setTimeout(resolve, READ_INTERVAL_MS));
     }
   }
+}
 
-  private isNewPiece(code: string): boolean {
-    const now = performance.now();
-    const held =
-      this.last !== null && this.last.code === code && now - this.last.seenAt < SAME_CODE_GONE_MS;
-    this.last = { code, seenAt: now };
-    return !held;
-  }
+function isRefusal(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'NotAllowedError';
 }
 
 function stopTracks(stream: MediaStream): void {

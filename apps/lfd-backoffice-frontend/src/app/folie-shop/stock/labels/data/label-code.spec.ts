@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EAN, label } from '../__tests__/label-fixture';
-import { codeFor, fullWidth } from './label-code';
+import { codeFor, codesFor, fullWidth } from './label-code';
 import { LABEL_FORMATS, perSheet } from './label-formats';
 
 const [LARGE, SMALL] = [LABEL_FORMATS['a4-24'], LABEL_FORMATS['a4-65']];
@@ -47,7 +47,33 @@ describe('codeFor', () => {
     }
   });
 
-  it('une référence démesurée ne tient nulle part', () => {
+  it('une référence longue n’a pas de barres lisibles', () => {
     expect(codeFor(label({ sku: `FS-${'X'.repeat(30)}` }), LARGE)).toBeNull();
+  });
+});
+
+describe('codesFor', () => {
+  const kinds = (gtin: string | null, format: typeof LARGE) => {
+    const codes = codesFor(label({ gtin }), format);
+    return [codes?.bars?.code.symbology ?? null, codes?.qr?.text ?? null];
+  };
+
+  it('la grande porte les deux, et le QR dit le texte du code-barres', () => {
+    expect(kinds(null, LARGE)).toEqual(['code128', 'FS-K7M3QT-M-03']);
+    expect(kinds(EAN, LARGE)).toEqual(['ean13', EAN]);
+    // Un UPC-A s'imprime en EAN-13 : le QR prend aussi le zéro de tête.
+    expect(kinds('036000291452', LARGE)).toEqual(['ean13', '0036000291452']);
+    // Un EAN-8 ne s'imprime pas : la référence des deux côtés.
+    expect(kinds('96385074', LARGE)).toEqual(['code128', 'FS-K7M3QT-M-03']);
+  });
+
+  it('la petite porte l’EAN-13 s’il existe, sinon le QR', () => {
+    expect(kinds(EAN, SMALL)).toEqual(['ean13', null]);
+    expect(kinds(null, SMALL)).toEqual([null, 'FS-K7M3QT-M-03']);
+  });
+
+  it('une référence longue garde le QR ; démesurée, plus rien', () => {
+    expect(codesFor(label({ sku: `FS-${'X'.repeat(30)}` }), LARGE)).toMatchObject({ bars: null });
+    expect(codesFor(label({ sku: `FS-${'X'.repeat(80)}` }), LARGE)).toBeNull();
   });
 });
