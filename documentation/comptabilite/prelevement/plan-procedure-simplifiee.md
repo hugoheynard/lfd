@@ -191,7 +191,7 @@ de l'équipe ou externes, réglés par société, et une trace par envoi.
 
 | Lot | Ce qu'il livre                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------------- |
-| S1  | 🟦 la prévision et le bilan, dans la page d'aujourd'hui ([§ 16](plan-page-procedure-de-prelevement.md)) |
+| S1  | ✅ la prévision et le bilan, dans la page d'aujourd'hui ([§ 16](plan-page-procedure-de-prelevement.md)) |
 | S2  | la clôture attendue, télécharger vaut envoi, « pas envoyé », « refaire » (serveur)                      |
 | S3  | le réglage et la page simplifiée, avec le retour de la banque                                           |
 | S4  | le zip : fichier, factures, écritures                                                                   |

@@ -946,7 +946,7 @@ additionne deux calculs existants, sans rien rejuger (`blockedRevenue`) :
 Un bon ne compte qu'une fois. N'y sont pas : nos restaurants, et les prélèvements
 **rejetés** par la banque, qui se suivent dans les retours.
 
-## 16. Le bilan d'une clôture (🟦 sur `dev`, 2026-12-16)
+## 16. Le bilan d'une clôture (✅ en production le 2026-12-16)
 
 En tête des factures d'une clôture : le total facturé, ce qui rentre, ce qui ne
 rentre pas et pourquoi. Il vient avec la table (`ClosureInvoicesTableView.balance`).
