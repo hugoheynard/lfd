@@ -336,6 +336,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_shop_sales.",
     "folie_shop_stock_discrepancy.",
     "folie_shop_kit_recipe.",
+    "folie_shop_stock_preorder.",
   ],
 };
 

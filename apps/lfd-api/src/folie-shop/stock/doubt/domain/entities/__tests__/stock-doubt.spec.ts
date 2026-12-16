@@ -26,6 +26,15 @@ describe("StockDoubt", () => {
     expect([doubt.raisedAt, doubt.lastRaisedAt]).toEqual([at(0), at(5)]);
   });
 
+  /** Régression : deux signalements simultanés rendaient un 500, le second parti ayant écrit d'abord. */
+  it("un signal arrivé avant, écrit après, ne recule pas le dernier instant", () => {
+    const doubt = StockDoubt.raise({
+      ...{ id: "d", location: warehouse, sku: "TEE", binId: "w-gen", at: at(3) },
+    });
+    doubt.repeat(warehouse, "w-gen", at(2));
+    expect([doubt.raisedAt, doubt.lastRaisedAt]).toEqual([at(3), at(3)]);
+  });
+
   it("se lève une fois, et ne se rafraîchit plus", () => {
     const doubt = raised();
     doubt.settle("c", at(1));

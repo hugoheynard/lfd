@@ -64,11 +64,17 @@ export class StockDoubt {
     return this.state.lastRaisedAt;
   }
 
-  /** Encore une étagère vide pour cet article. @throws {DoubtSettledError} */
+  /**
+   * Encore une étagère vide pour cet article. Deux signalements simultanés
+   * s'écrivent dans un ordre quelconque : le dernier instant ne recule pas.
+   *
+   * @throws {DoubtSettledError}
+   */
   repeat(location: StockLocation, binId: string, at: Date): void {
     this.assertOpen();
     assertShelf(location, binId);
-    this.state = { ...this.state, binId, lastRaisedAt: at };
+    const last = this.state.lastRaisedAt;
+    this.state = { ...this.state, binId, lastRaisedAt: at > last ? at : last };
   }
 
   /** @throws {DoubtSettledError} */
