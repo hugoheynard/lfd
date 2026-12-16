@@ -17,8 +17,8 @@ import { InHouseTab, inHouseCardsOf, monthTitle } from './in-house-tab';
 
 /**
  * Ce que ces cas tiennent : un restaurant par carte, ses commandes avec leur
- * valeur et leurs écarts ; « Valider » n'est offert qu'à une commande sans
- * écart, « Retirer la validation » à une pointée ; la recherche filtre les restaurants ;
+ * valeur et leurs écarts ; « Pointer » n'est offert qu'à une commande sans
+ * écart, « Retirer le pointage » à une pointée ; la recherche filtre les restaurants ;
  * pas de « Constater l'annulation ». Des jours seulement affichés.
  */
 
@@ -117,13 +117,13 @@ describe('InHouseTab', () => {
     const { page } = await render();
 
     expect(page.querySelector('[data-restaurant="co_resto"]')?.textContent).toContain('Le Bistrot');
-    expect(page.textContent).toContain('2 commandes à valider');
+    expect(page.textContent).toContain('2 commandes à pointer');
     expect(page.textContent).toContain('36,00');
     expect(page.textContent).toContain('Aucune date de livraison');
     expect(page.textContent).toContain('pas remise');
   });
 
-  it('« Valider » seulement sans écart, « Retirer la validation » sur une pointée, jamais l’annulation', async () => {
+  it('« Pointer » seulement sans écart, « Retirer le pointage » sur une pointée, jamais l’annulation', async () => {
     const { page } = await render();
 
     expect(page.querySelector('[data-point-order="ord_1"]')).not.toBeNull();
@@ -169,12 +169,12 @@ describe('inHouseCardsOf', () => {
     expect(inHouseCardsOf(VIEW, '')[0]?.pointable.map((line) => line.orderId)).toEqual(['ord_1']);
   });
 
-  it('dit « Tout est validé » quand rien ne reste', () => {
+  it('dit « Tout est pointé » quand rien ne reste', () => {
     const [card] = inHouseCardsOf(
       { month: '2026-11', restaurants: [{ ...VIEW.restaurants[0]!, toPoint: 0 }] },
       '',
     );
-    expect(card?.subtitle).toBe('Tout est validé');
+    expect(card?.subtitle).toBe('Tout est pointé');
   });
 });
 

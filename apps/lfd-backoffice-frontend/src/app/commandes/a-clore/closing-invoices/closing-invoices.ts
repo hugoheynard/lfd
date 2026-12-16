@@ -43,7 +43,7 @@ const ORDER_COLUMNS: readonly FoldTableColumn[] = [
  * **Les factures d'un cycle, une ligne chacune** : le client, le montant, où
  * elle en est, et le geste qui lui manque. Ses bons sont dessous, repliés.
  *
- * On valide un bon ou tous ceux d'une facture : le serveur refuse le lot entier
+ * On pointe un bon ou tous ceux d'une facture : le serveur refuse le lot entier
  * si l'un a un écart, donc seuls les bons sans écart partent. Un écart se règle
  * sur la fiche de la commande, que son numéro ouvre en panneau.
  */
@@ -120,7 +120,7 @@ export class ClosingInvoices {
     await this.reload()();
   }
 
-  /** Valide ces bons d'une facture. La clé suit le contenu : un rejeu n'écrit pas deux fois. */
+  /** Pointe ces bons d'une facture. La clé suit le contenu : un rejeu n'écrit pas deux fois. */
   protected async validate(
     line: ClosingInvoiceLine,
     orders: readonly ClosingOrderLine[],
@@ -139,9 +139,9 @@ export class ClosingInvoices {
           this.intents.keyFor(subject),
         );
         this.intents.done(subject);
-        this.notify.success(`${countOf(orderIds.length, 'bon validé', 'bons validés')}.`);
+        this.notify.success(`${countOf(orderIds.length, 'bon pointé', 'bons pointés')}.`);
       },
-      'Les bons n’ont pas pu être validés.',
+      'Les bons n’ont pas pu être pointés.',
     );
   }
 
@@ -152,9 +152,9 @@ export class ClosingInvoices {
       async () => {
         await this.api.retractPointage(order.orderId, this.intents.keyFor(subject));
         this.intents.done(subject);
-        this.notify.success(`Le bon ${order.orderNumber} est de nouveau à valider.`);
+        this.notify.success(`Le bon ${order.orderNumber} est de nouveau à pointer.`);
       },
-      'La validation n’a pas pu être retirée.',
+      'Le pointage n’a pas pu être retiré.',
     );
   }
 

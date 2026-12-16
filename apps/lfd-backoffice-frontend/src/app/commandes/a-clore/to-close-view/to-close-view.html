@@ -94,7 +94,7 @@
             <dd>{{ shown.ready }} / {{ shown.invoices }}</dd>
           </div>
           <div>
-            <dt>Bons à valider</dt>
+            <dt>Bons à pointer</dt>
             <dd>{{ shown.toValidate }}</dd>
           </div>
         </dl>
@@ -103,7 +103,7 @@
         <p class="tc-note">
           Les commandes remises d’ici l’émission s’ajouteront à ces factures.
           @if (holdOff()) {
-            Le réglage est éteint&nbsp;: une facture part même si ses bons ne sont pas validés.
+            Le réglage est éteint&nbsp;: une facture part même si ses bons ne sont pas pointés.
           }
         </p>
       }

@@ -41,9 +41,9 @@ const PANE_PARAM = 'volet';
 const RESTAURANTS = 'restaurants';
 
 /**
- * **Commandes › À pointer** — la validation finale, rangée par les factures du
+ * **Commandes › À pointer** — le pointage, rangé par les factures du
  * prochain cycle de prélèvement (décidé par Hugo le 2026-12-15) : leur montant,
- * ce qui reste à valider et ce qui bloque. Les cycles passés dont une facture
+ * ce qui reste à pointer et ce qui bloque. Les cycles passés dont une facture
  * est retenue se choisissent à côté. Nos restaurants, sans facture, ont leur
  * volet.
  *

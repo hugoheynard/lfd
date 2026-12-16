@@ -71,7 +71,7 @@ describe('pointage-wording', () => {
   it('les bloqueurs se lisent en une phrase', () => {
     expect(blockersSentence([])).toBeNull();
     expect(blockersSentence(['order_not_pointed', 'order_unsettled'])).toBe(
-      'Parce que des bons restent à valider et des bons ne sont pas encore soldés.',
+      'Parce que des bons restent à pointer et des bons ne sont pas encore soldés.',
     );
     // Une proposition qui attend : le français élide devant « un ».
     expect(blockersSentence(['adjustment_pending'])).toBe(
@@ -97,7 +97,7 @@ describe('pointage-wording', () => {
 
   it('allumé, le réglage retient tout bon soldé, quelle que soit sa date ; éteint, rien', () => {
     expect(holdSentence({ holds: true, enabledFrom: ISSUES_AT })).toBe(
-      'La validation retient la facture : tout bon soldé qui n’est pas validé retient la facture ' +
+      'Le pointage retient la facture : tout bon soldé qui n’est pas pointé retient la facture ' +
         'de son client, quelle que soit sa date.',
     );
     expect(holdSentence({ holds: false, enabledFrom: null })).toContain('est éteint');

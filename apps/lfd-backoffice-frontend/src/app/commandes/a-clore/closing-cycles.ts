@@ -102,7 +102,7 @@ export type InvoiceState = 'to_validate' | 'blocked' | 'ready' | 'resumed';
 const STATE_BADGES: Readonly<
   Record<InvoiceState, { readonly label: string; readonly variant: FoldBadgeVariant }>
 > = {
-  to_validate: { label: 'À valider', variant: 'warning' },
+  to_validate: { label: 'À pointer', variant: 'warning' },
   blocked: { label: 'Bloquée', variant: 'alert' },
   ready: { label: 'Prête', variant: 'success' },
   resumed: { label: 'Reprise', variant: 'info' },
@@ -122,7 +122,7 @@ export interface ClosingOrderLine {
   readonly gaps: readonly string[];
   readonly note: string | null;
   readonly validated: boolean;
-  /** Sans écart et pas encore validé : le serveur refuserait les autres. */
+  /** Sans écart et pas encore pointé : le serveur refuserait les autres. */
   readonly validable: boolean;
 }
 
@@ -217,7 +217,7 @@ export function invoiceLineOf(
     settlement: settlementLine(group),
     period: periodLabel(group.periodStartsAt, closure.closesAt),
     total: cents === null ? '—' : euros(cents),
-    progress: `${String(validated)} / ${countOf(orders.length, 'bon validé', 'bons validés')}`,
+    progress: `${String(validated)} / ${countOf(orders.length, 'bon pointé', 'bons pointés')}`,
     state,
     badge: STATE_BADGES[state],
     orders,

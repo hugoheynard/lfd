@@ -1,5 +1,5 @@
 /**
- * Les mots de la **validation avant facture** (« pointage » dans le code) (plan
+ * Les mots du **pointage avant facture** (plan
  * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : les écarts d'un bon, le sort d'une facture à sa
  * clôture, le décompte de ce qui reste à pointer, et la phrase d'une facture
  * retenue.
@@ -41,7 +41,7 @@ export const POINTAGE_GAP_LABELS: Readonly<Record<PointageGapCode, string>> = {
 
 /** Ce qui, sur ses bons, retient une facture. */
 export const POINTAGE_ORDER_BLOCKER_LABELS: Readonly<Record<PointageOrderBlockerCode, string>> = {
-  order_not_pointed: 'des bons restent à valider',
+  order_not_pointed: 'des bons restent à pointer',
   order_unsettled: 'des bons ne sont pas encore soldés',
   order_delivery_unknown: 'des bons n’ont pas de date de livraison',
   adjustment_pending: 'un rattrapage proposé attend sa validation',
@@ -104,7 +104,7 @@ export function retainedSentence(retainedUntil: string | null, passed: boolean):
   return `${head} — à émettre ${deadline}, sinon ses livraisons partiront sur la facture suivante.`;
 }
 
-/** « Retenue parce que des bons restent à valider et des bons ne sont pas encore soldés. » */
+/** « Retenue parce que des bons restent à pointer et des bons ne sont pas encore soldés. » */
 export function blockersSentence(codes: readonly PointageOrderBlockerCode[]): string | null {
   if (codes.length === 0) {
     return null;
@@ -163,10 +163,10 @@ export function groupQualifier(group: PointageClosureGroupView): string | null {
  */
 export function holdSentence(hold: PointageHoldView): string {
   if (!hold.holds || hold.enabledFrom === null) {
-    return 'Le réglage est éteint : aucune facture n’est retenue faute de validation.';
+    return 'Le réglage est éteint : aucune facture n’est retenue faute de pointage.';
   }
   return (
-    'La validation retient la facture : tout bon soldé qui n’est pas validé retient la facture de ' +
+    'Le pointage retient la facture : tout bon soldé qui n’est pas pointé retient la facture de ' +
     'son client, quelle que soit sa date.'
   );
 }

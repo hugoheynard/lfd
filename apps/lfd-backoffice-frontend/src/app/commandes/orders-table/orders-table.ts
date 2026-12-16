@@ -151,7 +151,7 @@ export class OrdersTable {
       : []),
     { key: 'totalCents', label: 'Total TTC', width: '8rem', align: 'right' },
     ...(this.pointed() !== null
-      ? [{ key: 'pointed', label: 'Validée', width: '6rem', align: 'center' as const }]
+      ? [{ key: 'pointed', label: 'Pointée', width: '6rem', align: 'center' as const }]
       : []),
   ]);
 

@@ -165,7 +165,7 @@ const OPEN_CARTS_TAB = 'open_carts';
  */
 const TO_CONFIRM_TAB = 'to_confirm';
 const TO_APPROVE_TAB = 'adjustments_to_approve';
-/** « À pointer » : la validation finale, par facture du prochain cycle (Hugo, 2026-12-15). */
+/** « À pointer » : le pointage, par facture du prochain cycle (Hugo, 2026-12-15). */
 const TO_CLOSE_TAB = 'to_close';
 
 /**
@@ -563,7 +563,7 @@ export class OrdersListPage {
   protected readonly toConfirmTab = computed(() => this.adjustmentsView() === TO_CONFIRM_TAB);
   /** « Rattrapages à valider » : les propositions qui attendent leur validation. */
   protected readonly toApproveTab = computed(() => this.adjustmentsView() === TO_APPROVE_TAB);
-  /** « À pointer » : les factures du prochain cycle et leurs bons à valider. */
+  /** « À pointer » : les factures du prochain cycle et leurs bons à pointer. */
   protected readonly toCloseTab = computed(() => this.adjustmentsView() === TO_CLOSE_TAB);
   /** Un onglet de rattrapage : la recherche du bandeau, et rien d'autre. */
   protected readonly adjustmentsTab = computed(

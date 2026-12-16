@@ -17,7 +17,7 @@ export const BLOCKED_REASON_LABELS: Readonly<Record<BlockedRevenueReasonView, st
   payer_incomplete: 'Fiche incomplète — il y manque une mention obligatoire de la facture',
   order_delivery_unknown: 'Aucune date de livraison — la constater sur le bon',
   order_unsettled: 'Bon remis, mais pas encore soldé',
-  order_not_pointed: 'Bons à valider — dans Commandes, « À pointer »',
+  order_not_pointed: 'Bons à pointer — dans Commandes, « À pointer »',
   adjustment_pending: 'Un rattrapage proposé attend sa validation',
   awaiting_remainder: 'En partie livré — se facture au sort du reste',
   retained_at_closure: 'Retenue à sa clôture, plus rien ne la bloque — l’émettre',

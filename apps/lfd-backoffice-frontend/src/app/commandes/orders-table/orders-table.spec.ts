@@ -106,7 +106,7 @@ describe('OrdersTable', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     const all = headers(el);
-    expect(all.indexOf('Validée')).toBe(all.indexOf('Total TTC') + 1);
+    expect(all.indexOf('Pointée')).toBe(all.indexOf('Total TTC') + 1);
     expect(el.querySelectorAll('[data-pointed]')).toHaveLength(1);
     expect(el.querySelectorAll('[data-not-pointed]')).toHaveLength(1);
   });
@@ -148,7 +148,7 @@ describe('OrdersTable', () => {
   });
 
   it('sans lecture du pointage, la colonne se tait', () => {
-    expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Validée');
+    expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Pointée');
   });
 
   it('« Par carte » suit « Payée » quand la commande a été réglée en ligne', () => {

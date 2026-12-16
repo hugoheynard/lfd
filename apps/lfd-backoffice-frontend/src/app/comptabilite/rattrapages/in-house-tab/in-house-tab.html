@@ -17,7 +17,7 @@
     />
   </div>
   <p class="iht-lead">
-    Les commandes de nos restaurants, par mois de service. Valider, c’est constater que ce qui est
+    Les commandes de nos restaurants, par mois de service. Pointer, c’est constater que ce qui est
     parti est parti : aucune facture ni prélèvement ne suit.
   </p>
 
@@ -60,8 +60,8 @@
             >
               {{
                 busy() === card.restaurant.companyId
-                  ? 'Validation…'
-                  : 'Valider les ' + card.pointable.length + ' commandes'
+                  ? 'Pointage…'
+                  : 'Pointer les ' + card.pointable.length + ' commandes'
               }}
             </button>
           }
@@ -105,12 +105,12 @@
                 <fold-icon
                   name="check"
                   class="iht-pointed"
-                  aria-label="Validée"
+                  aria-label="Pointée"
                   [attr.data-order-pointed]="line(o).orderId"
                 />
               } @else {
                 <fold-badge
-                  content="À valider"
+                  content="À pointer"
                   variant="warning"
                   [attr.data-order-to-point]="line(o).orderId"
                 />
@@ -126,7 +126,7 @@
                     [attr.data-point-order]="line(o).orderId"
                     (click)="point(card, [line(o)], line(o).orderId)"
                   >
-                    {{ busy() === line(o).orderId ? 'Validation…' : 'Valider' }}
+                    {{ busy() === line(o).orderId ? 'Pointage…' : 'Pointer' }}
                   </button>
                 } @else if (line(o).pointed) {
                   <button
@@ -139,7 +139,7 @@
                     [attr.data-retract-order]="line(o).orderId"
                     (click)="retract(line(o))"
                   >
-                    {{ busy() === line(o).orderId ? 'Un instant…' : 'Retirer la validation' }}
+                    {{ busy() === line(o).orderId ? 'Un instant…' : 'Retirer le pointage' }}
                   </button>
                 }
               }

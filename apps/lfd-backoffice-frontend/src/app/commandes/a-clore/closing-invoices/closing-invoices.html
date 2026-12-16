@@ -44,8 +44,8 @@
       >
         {{
           invoice(row).validable.length === 1
-            ? 'Valider le bon'
-            : 'Valider les ' + invoice(row).validable.length + ' bons'
+            ? 'Pointer le bon'
+            : 'Pointer les ' + invoice(row).validable.length + ' bons'
         }}
       </button>
     } @else if (canIssue() && invoice(row).issuable) {
@@ -100,9 +100,9 @@
               <span class="ci-gap" data-order-gap>{{ gap }}</span>
             }
           } @else if (bon(o).validated) {
-            <fold-badge variant="success" content="Validé" />
+            <fold-badge variant="success" content="Pointé" />
           } @else {
-            <fold-badge variant="warning" content="À valider" />
+            <fold-badge variant="warning" content="À pointer" />
           }
           @if (bon(o).note; as note) {
             <span class="ci-muted">«&nbsp;{{ note }}&nbsp;»</span>
@@ -121,7 +121,7 @@
             (click)="validate(invoice(row), [bon(o)], bon(o).orderId)"
             [attr.data-validate-order]="bon(o).orderId"
           >
-            Valider
+            Pointer
           </button>
         } @else if (canValidate() && bon(o).validated) {
           <button
@@ -135,7 +135,7 @@
             (click)="retract(bon(o))"
             [attr.data-retract-order]="bon(o).orderId"
           >
-            Retirer la validation
+            Retirer le pointage
           </button>
         }
       </ng-template>

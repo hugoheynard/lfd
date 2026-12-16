@@ -71,7 +71,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'order', label: 'Commande' },
   { key: 'value', label: 'Valeur', numeric: true },
   { key: 'gaps', label: 'Écarts' },
-  { key: 'pointage', label: 'Validation' },
+  { key: 'pointage', label: 'Pointage' },
   { key: 'actions', label: 'Rattrapages' },
 ];
 
@@ -114,8 +114,8 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
         title: restaurant.tradeName ?? restaurant.legalName,
         subtitle:
           restaurant.toPoint === 0
-            ? 'Tout est validé'
-            : `${countOf(restaurant.toPoint, 'commande à valider', 'commandes à valider')}`,
+            ? 'Tout est pointé'
+            : `${countOf(restaurant.toPoint, 'commande à pointer', 'commandes à pointer')}`,
         lines,
         pointable: lines.filter((line) => line.pointable),
       };
@@ -225,7 +225,7 @@ export class InHouseTab {
     const month = this.month();
     const restaurantId = card.restaurant.companyId;
     const subject = `in-house:${restaurantId}:${month}:${orderIds.join(',')}`;
-    await this.gesture(key, 'Les commandes n’ont pas pu être validées.', async () => {
+    await this.gesture(key, 'Les commandes n’ont pas pu être pointées.', async () => {
       await this.api.point(
         month,
         restaurantId,
@@ -233,7 +233,7 @@ export class InHouseTab {
         this.intents.keyFor(subject),
       );
       this.intents.done(subject);
-      this.notify.success(`${countOf(orderIds.length, 'commande validée', 'commandes validées')}.`);
+      this.notify.success(`${countOf(orderIds.length, 'commande pointée', 'commandes pointées')}.`);
     });
   }
 
@@ -243,10 +243,10 @@ export class InHouseTab {
       return;
     }
     const subject = `retract:${line.orderId}`;
-    await this.gesture(line.orderId, 'La validation n’a pas pu être retirée.', async () => {
+    await this.gesture(line.orderId, 'Le pointage n’a pas pu être retiré.', async () => {
       await this.adjustments.retractPointage(line.orderId, this.intents.keyFor(subject));
       this.intents.done(subject);
-      this.notify.success(`La commande ${line.orderNumber} est de nouveau à valider.`);
+      this.notify.success(`La commande ${line.orderNumber} est de nouveau à pointer.`);
     });
   }
 

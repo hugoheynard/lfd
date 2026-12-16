@@ -124,7 +124,7 @@ describe('Commandes › À pointer', () => {
     expect(host(fixture).querySelector('[data-invoice-total]')?.textContent).toMatch(/10,00/);
   });
 
-  it('valide les seuls bons sans écart d’une facture, puis relit', async () => {
+  it('pointe les seuls bons sans écart d’une facture, puis relit', async () => {
     const { fixture, points, reads } = await render({
       closures: [
         cycleOf({
@@ -142,7 +142,7 @@ describe('Commandes › À pointer', () => {
       ],
     });
     const button = host(fixture).querySelector<HTMLButtonElement>('[data-validate-invoice]');
-    expect(button?.textContent).toContain('Valider les 2 bons');
+    expect(button?.textContent).toContain('Pointer les 2 bons');
     button?.click();
     await settle(fixture);
 
@@ -158,7 +158,7 @@ describe('Commandes › À pointer', () => {
     expect(host(fixture).querySelector('[data-invoice-total]')).not.toBeNull();
   });
 
-  it('une facture retenue, tout validé, s’émet d’ici', async () => {
+  it('une facture retenue, tout pointé, s’émet d’ici', async () => {
     const { fixture, issued } = await render({
       closures: [
         cycleOf({

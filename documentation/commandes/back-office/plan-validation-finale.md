@@ -1,4 +1,4 @@
-# Les contrôles d'une commande, et la validation finale
+# Les contrôles d'une commande, et le pointage
 
 > ✅ **En production depuis le 2026-12-15** : « À vérifier » et « À pointer »
 > (né « À clore », renommé par Hugo le 2026-12-16 ; l'adresse reste `/commandes/a-clore`).
@@ -22,8 +22,8 @@ flowchart LR
   sont **à servir**. Remise, ou d'un jour passé, une commande en sort : il n'y a
   plus d'erreur à éviter.
 - **À pointer** : les **factures du prochain cycle de prélèvement**, avec leur
-  montant, ce qui reste à valider et ce qui bloque. On valide un bon, ou tous
-  ceux d'une facture. La validation reste un geste humain. Elle remplace la page
+  montant, ce qui reste à pointer et ce qui bloque. On pointe un bon, ou tous
+  ceux d'une facture. Le pointage reste un geste humain. Il remplace la page
   Comptabilité › Pointage.
 
 ## Partie 2 — la technique
@@ -39,7 +39,7 @@ n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
 ### 2.2 « À pointer »
 
 - `/commandes/a-clore`, sous `b2b_orders:read`, `b2b_accounting_adjustments:read`
-  et `b2b_accounting:read` (elle lit les entités émettrices). Valider demande
+  et `b2b_accounting:read` (elle lit les entités émettrices). Pointer demande
   `b2b_accounting_adjustments:write`, émettre une retenue `b2b_accounting:write`.
 - Code : `apps/lfd-backoffice-frontend/src/app/commandes/a-clore/`. Le cycle
   ouvert est la première clôture à venir qui a des factures ; les clôtures
@@ -51,14 +51,14 @@ n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
   bons. Il bouge tant que des commandes du cycle restent à remettre.
 - « Nos restaurants » est un volet de la même page (`?volet=restaurants`).
 - La règle d'argent ne change pas : le réglage, ce qui retient une facture, le
-  tout ou rien d'un lot, la chute de la validation quand un bon change. Tables,
+  tout ou rien d'un lot, la chute du pointage quand un bon change. Tables,
   faits, routes et droits gardent le mot « pointage ».
 
 ### 2.3 Ce que la page Pointage faisait, et où c'est
 
 | Dans Pointage                                   | Maintenant                                           |
 | ----------------------------------------------- | ---------------------------------------------------- |
-| pointer, dépointer                              | À pointer : « Valider », « Retirer la validation »   |
+| pointer, dépointer                              | À pointer : « Pointer », « Retirer le pointage »     |
 | les gestes de rattrapage sur une ligne          | la fiche de la commande, ouverte par son numéro      |
 | le calendrier et la vue par jour                | retirés ; `GET …/days` et `GET …/day` restent servis |
 | la note posée en pointant                       | retirée ; les notes écrites se lisent                |

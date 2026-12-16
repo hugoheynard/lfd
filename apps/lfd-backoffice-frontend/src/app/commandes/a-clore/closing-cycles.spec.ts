@@ -30,7 +30,7 @@ describe('les cycles à clore', () => {
     expect(closingCycles([settled, cycleOf({ groups: [] }), emptyWeek])).toEqual([emptyWeek]);
   });
 
-  it('compte les factures, leur total et les bons à valider, sans une reprise', () => {
+  it('compte les factures, leur total et les bons à pointer, sans une reprise', () => {
     const figures = cycleFigures(
       cycleOf({
         groups: [
@@ -51,7 +51,7 @@ describe('les cycles à clore', () => {
 });
 
 describe('les factures d’un cycle', () => {
-  it('met en tête ce qui bloque, puis ce qui se valide', () => {
+  it('met en tête ce qui bloque, puis ce qui se pointe', () => {
     const lines = invoiceLines(
       cycleOf({
         groups: [
@@ -74,7 +74,7 @@ describe('les factures d’un cycle', () => {
     expect(lines[0]?.reasons).toEqual(['ORD-o2 : Retiré, mais pas encore soldé']);
   });
 
-  it('une retenue passée, tout validé, peut s’émettre et dit sa date limite', () => {
+  it('une retenue passée, tout pointé, peut s’émettre et dit sa date limite', () => {
     const [line] = invoiceLines(
       cycleOf({
         passed: true,
