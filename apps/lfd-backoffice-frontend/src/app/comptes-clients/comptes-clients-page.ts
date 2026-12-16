@@ -36,6 +36,7 @@ import { WarningsPanel, type WarningsPanelData } from './warnings-panel/warnings
 import { SubAccountBadge } from './sub-account-badge/sub-account-badge';
 import { KbisCell } from './kbis-cell/kbis-cell';
 import { SiretCell } from '../shared/siret-cell/siret-cell';
+import { CsvExportButton } from '../shared/download/csv-export-button/csv-export-button';
 import { parisToday } from '../shared/paris-today';
 import { SelfSignupPipeline } from './self-signup-pipeline/self-signup-pipeline';
 import { PortfolioMetricsService } from './portfolio-metrics.service';
@@ -122,6 +123,7 @@ const SEARCH_PARAM = 'q';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CompanyCell,
+    CsvExportButton,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldDataTableComponent,
@@ -202,6 +204,8 @@ export class ComptesClientsPage {
   protected readonly pendingAlerts = signal<Readonly<Record<string, number>>>({});
   /** L'état du portefeuille — `null` tant qu'on ne sait pas, et si la lecture échoue. */
   protected readonly metrics = signal<PortfolioMetricsView | null>(null);
+
+  protected readonly exportCsv = (): Promise<Blob> => this.api.exportCsv();
 
   protected readonly paginatorLabels = PAGINATOR_LABELS;
   protected readonly pageSizes = PAGE_SIZES;

@@ -45,7 +45,7 @@ import {
   type OtherBatchGesture,
 } from './procedure-file-step/procedure-file-step';
 import { ProcedureReturnsStep } from './procedure-returns-step/procedure-returns-step';
-import { PROCEDURE_LIST_ROUTE } from './procedure-list-wording';
+import { CLOSURES_ROUTE, PROCEDURE_LIST_ROUTE } from './procedure-list-wording';
 import { PROCEDURE_TAB_PARAM, requestedTab } from './procedure-tab-param';
 import {
   LOCK_REASONS,
@@ -122,7 +122,7 @@ export class ProcedureDePrelevementPage {
   /** Les intentions de « Envoyer aux clients », une par clôture. */
   private readonly noticeIntents = new GestureIntents();
 
-  protected readonly listRoute = PROCEDURE_LIST_ROUTE;
+  protected readonly listRoute = CLOSURES_ROUTE;
   protected readonly entities = signal<readonly LegalEntityView[]>([]);
   /** La procédure de l'adresse (entité × clôture) — l'identifiant que la table donne. */
   private readonly procedureId = signal(this.route.snapshot.paramMap.get('id') ?? '');

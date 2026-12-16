@@ -55,7 +55,13 @@ const STATUS_VARIANTS: Readonly<Record<ProcedureOrderStatusView, 'warning' | 'in
 export class ProcedureOrders {
   readonly orders = input.required<readonly ProcedureOrderView[]>();
 
-  protected readonly columns = COLUMNS;
+  readonly caption = input('Les commandes de la période');
+  /** `false` sous une facture dont tous les bons sont au nom du client qu'elle dit déjà. */
+  readonly showClient = input(true);
+
+  protected readonly columns = computed(() =>
+    this.showClient() ? COLUMNS : COLUMNS.filter((column) => column.key !== 'company'),
+  );
   protected readonly rowKey = (row: { readonly orderId: string }): string => row.orderId;
 
   /** Les lignes telles que la table les écrit — le gabarit n'indexe rien. */

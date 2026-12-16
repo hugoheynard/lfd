@@ -1,0 +1,92 @@
+<!-- Pas de `title` sur le layout : le `<h1>` est dans la page Comptabilité. -->
+<fold-page-layout>
+  @if (loading()) {
+    <fold-loading message="Lecture de la prochaine clôture…" />
+  } @else if (loadError(); as message) {
+    <fold-empty-state
+      tone="alert"
+      title="Impossible de lire les procédures de prélèvement"
+      [subtitle]="message"
+    >
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (entityId(); as currentEntityId) {
+    <div class="po-stack">
+      @if (entityOptions().length > 1) {
+        <fold-listbox
+          label="Entité émettrice"
+          [options]="entityOptions()"
+          [value]="currentEntityId"
+          (valueChange)="choose($event)"
+        />
+      }
+      @if (cutoffMissing()) {
+        <fold-callout variant="warning" data-cutoff-missing>
+          La limite de dépôt n’est pas réglée&nbsp;: l’outil ne peut pas vous dire jusqu’à quand
+          déposer le fichier à la banque. Un fichier déposé trop tard est prélevé plus tard que la
+          date annoncée à vos clients.
+          <a
+            [routerLink]="['/finance/entites-juridiques', currentEntityId]"
+            [fragment]="depositAnchor"
+            data-cutoff-link
+            >Régler la limite de dépôt</a
+          >
+        </fold-callout>
+      }
+      @if (action(); as todo) {
+        @if (todo.row; as row) {
+          <fold-callout [variant]="todo.tone" icon="alert" data-next-action>
+            <strong>À faire&nbsp;:</strong>
+            {{ todo.text }}
+            <a actions foldButton [routerLink]="[detailRoute, row.id]" data-open-next>Ouvrir</a>
+          </fold-callout>
+        }
+      }
+      <div class="po-cards">
+        <fold-card data-next-closure>
+          <fold-element-title
+            cardHeader
+            variant="title"
+            icon="calendar"
+            title="Prochaine clôture"
+          />
+          @if (next(); as row) {
+            <div class="po-next">
+              <p class="po-day">{{ day(row.closureDay) }}</p>
+              <p class="po-line">{{ rowTitle(row) }}</p>
+              @if (row.orderCount !== null) {
+                <p class="po-line" data-order-count>
+                  {{ row.orderCount }} commande{{ row.orderCount > 1 ? 's' : '' }} au prélèvement
+                </p>
+              }
+              @if (deadlineLabel(row); as deadline) {
+                <p class="po-muted">{{ deadline }}</p>
+              }
+              @if (collectionLabel(row); as collection) {
+                <p class="po-muted">{{ collection }}</p>
+              }
+              <a
+                foldButton
+                emphasis="outline"
+                intent="neutral"
+                [routerLink]="[detailRoute, row.id]"
+                data-open-closure
+                >Ouvrir la clôture</a
+              >
+            </div>
+          } @else {
+            <p class="po-line">Aucune clôture à venir pour cette entité.</p>
+          }
+        </fold-card>
+        <app-blocked-revenue-card [entityId]="currentEntityId" />
+      </div>
+    </div>
+  } @else {
+    <fold-empty-state
+      title="Aucune entité émettrice"
+      subtitle="La procédure se suit sous une entité juridique qui peut encaisser."
+    >
+      <fold-icon empty-icon name="banknote" />
+    </fold-empty-state>
+  }
+</fold-page-layout>

@@ -1,3 +1,9 @@
+.pl-lead {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
 .pl-stack {
   display: flex;
   flex-direction: column;

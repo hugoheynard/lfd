@@ -12,6 +12,7 @@ import type { CollectionNotice } from "../../domain/entities/collection-notice.j
 import type { OrderCollection } from "../../domain/entities/order-collection.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
 import { NothingToCollectError } from "../../domain/errors/collection-errors.js";
+import { ClosureNotLatestError } from "../../domain/errors/collection-sending-errors.js";
 import { BillingStatementIssuedEvent } from "../../domain/events/billing-statement.events.js";
 import { CollectionNoticeQueuedFact } from "../../domain/events/collection-notice-queued.fact.js";
 import { CollectionNoticeEvent } from "../../domain/events/collection-notice.events.js";
@@ -127,6 +128,7 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
       await this.lock.acquire(legalEntityId);
       const at = this.clock.now();
       const read = await readAssembly(this.readers, this.rows, legalEntityId, at);
+      assertExpectedClosure(command.expectedClosesAt, read.cycle.closesAt);
       const made = await this.make(command, creditor, read, at);
       // Le refus n'arrive que si rien n'a bougé : une annulation à envoyer
       // est un effet, et un 409 la ferait disparaître avec la transaction.
@@ -235,6 +237,13 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
         new BillingStatementIssuedEvent(statement, batch, entity, payer, at),
       );
     }
+  }
+}
+
+/** @throws {ClosureNotLatestError} l'écran montrait une autre clôture. */
+function assertExpectedClosure(expected: Date | null, latest: Date): void {
+  if (expected !== null && expected.getTime() !== latest.getTime()) {
+    throw new ClosureNotLatestError(expected, latest);
   }
 }
 

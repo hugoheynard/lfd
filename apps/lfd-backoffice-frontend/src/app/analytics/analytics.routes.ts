@@ -27,6 +27,16 @@ export const analyticsRoutes: Routes = [
           import('./chiffre-d-affaires/revenue-page/revenue-page').then((m) => m.RevenuePage),
       },
       {
+        // Les clients commandent-ils seuls
+        // (`documentation/commandes/adoption-marketplace.md`).
+        path: 'adoption-marketplace',
+        title: 'Adoption marketplace — LFC B2B admin',
+        loadComponent: () =>
+          import('./adoption-marketplace/order-adoption-page/order-adoption-page').then(
+            (m) => m.OrderAdoptionPage,
+          ),
+      },
+      {
         path: 'croissance',
         title: 'Croissance — LFC B2B admin',
         loadComponent: () => import('./croissance/croissance-page').then((m) => m.CroissancePage),

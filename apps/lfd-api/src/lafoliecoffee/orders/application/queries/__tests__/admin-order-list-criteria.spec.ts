@@ -8,7 +8,7 @@ import { adminOrderListCriteriaOf } from "../admin-order-list-criteria.js";
  * calendrier) et ne sont jamais comparées à l'horloge.
  */
 const criteriaOf = (raw: Record<string, string>) =>
-  adminOrderListCriteriaOf(adminOrdersQuerySchema.parse(raw));
+  adminOrderListCriteriaOf(adminOrdersQuerySchema.parse(raw), "2026-10-12");
 
 describe("adminOrderListCriteriaOf", () => {
   it("borne la passation à minuit de PARIS, l'été comme l'hiver — jamais minuit UTC", () => {

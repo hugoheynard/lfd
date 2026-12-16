@@ -16,20 +16,16 @@ import {
   ADJUSTMENT_DRAFT_GESTURES,
   BILLING_RHYTHM_KIND_LABELS,
   instantToLocal,
-  weekdayOf,
   type AdjustmentDraftGesture,
   type BillingRhythmKind,
 } from '@lfd/contracts';
 import {
   type MonthlyInvoiceReportView,
   type PointageClosureGroupView,
-  type PointageClosureVerdict,
   type PointageGapCode,
   type PointageHoldView,
-  type PointageMarkView,
   type PointageOrderBlockerCode,
 } from '@lfd/backoffice-contracts';
-import type { FoldBadgeVariant } from 'fold-ng';
 
 import { civilDayLabel } from './handover-adjustment-wording';
 
@@ -66,46 +62,6 @@ export function draftMarksOf(gestures: readonly AdjustmentDraftGesture[]): reado
   );
 }
 
-/** Un sort tel qu'une pastille le montre. */
-export interface VerdictBadge {
-  readonly label: string;
-  readonly variant: FoldBadgeVariant;
-}
-
-/**
- * Le sort d'une facture : « Partira », « Sera retenue » avant la clôture,
- * « Retenue » après, « Reprise le … » quand ses bons ont été facturés depuis.
- */
-export function verdictBadge(
-  verdict: PointageClosureVerdict,
-  passed: boolean,
-  resumedOn: string | null,
-): VerdictBadge {
-  switch (verdict) {
-    case 'will_leave':
-      return { label: 'Partira', variant: 'success' };
-    case 'retained':
-      return passed
-        ? { label: 'Retenue', variant: 'alert' }
-        : { label: 'Sera retenue', variant: 'warning' };
-    case 'resumed':
-      return {
-        label: resumedOn === null ? 'Reprise' : `Reprise le ${civilDayLabel(resumedOn)}`,
-        variant: 'info',
-      };
-  }
-}
-
-const WEEKDAYS: readonly string[] = [
-  'dimanche',
-  'lundi',
-  'mardi',
-  'mercredi',
-  'jeudi',
-  'vendredi',
-  'samedi',
-];
-
 /** « 30 novembre 2026 » → « 30 novembre » : les clôtures listées tiennent dans quelques mois. */
 function dayAndMonth(day: string): string {
   return civilDayLabel(day).replace(/\s\d{4}$/, '');
@@ -123,14 +79,6 @@ export function momentLabel(iso: string): string {
   return `${dayAndMonth(local.day)}, ${shortClock(local.time)}`;
 }
 
-/** « Dimanche 30 novembre, 23h55 » — le titre d'une clôture : l'instant où sa facture part. */
-export function closureTitle(issuesAt: string): string {
-  const local = instantToLocal(new Date(issuesAt));
-  const weekday = WEEKDAYS[weekdayOf(local.day)] ?? '';
-  const title = `${weekday} ${dayAndMonth(local.day)}, ${shortClock(local.time)}`;
-  return title.charAt(0).toUpperCase() + title.slice(1);
-}
-
 /** « Mensuel, Hebdomadaire » — les rythmes qui clôturent ici. */
 export function modesLabel(modes: readonly BillingRhythmKind[]): string {
   return modes.map((mode) => BILLING_RHYTHM_KIND_LABELS[mode]).join(', ');
@@ -139,18 +87,6 @@ export function modesLabel(modes: readonly BillingRhythmKind[]): string {
 /** « 1 bon », « 3 bons » ; « 1 client », « 18 clients ». */
 export function countOf(count: number, singular: string, plural: string): string {
   return `${String(count)} ${count > 1 ? plural : singular}`;
-}
-
-/**
- * Le décompte d'une clôture : « 9 bons à pointer avant le 30 novembre,
- * 23h55 » tant qu'elle n'est pas passée ; passée, il n'y a plus d'« avant ».
- */
-export function toPointSentence(toPoint: number, issuesAt: string, passed: boolean): string {
-  if (toPoint === 0) {
-    return 'Aucun bon à pointer.';
-  }
-  const count = `${countOf(toPoint, 'bon', 'bons')} à pointer`;
-  return passed ? `${count}.` : `${count} avant le ${momentLabel(issuesAt)}.`;
 }
 
 /**
@@ -221,27 +157,13 @@ export function groupQualifier(group: PointageClosureGroupView): string | null {
 }
 
 /**
- * « Pointé le 28 novembre 2026 à 7 h 12, par vous » : la vue ne nomme pas
- * l'auteur, seulement sa fiche — l'écran ne sait dire que « vous » ou « un
- * membre de l'équipe ».
- */
-export function pointedSentence(mark: PointageMarkView, myStaffId: string | null): string {
-  const local = instantToLocal(new Date(mark.pointedAt));
-  const who = mark.pointedByStaffId === myStaffId ? 'par vous' : 'par un membre de l’équipe';
-  return `Pointé le ${civilDayLabel(local.day)} à ${shortClock(local.time)}, ${who}`;
-}
-
-/**
  * Le réglage « Le pointage retient la facture », dit en tête de la liste :
  * allumé, depuis quand et ce que ça engage ; éteint (ou jamais posé), que
  * rien n'est retenu.
  */
 export function holdSentence(hold: PointageHoldView): string {
   if (!hold.holds || hold.enabledFrom === null) {
-    return (
-      'Le réglage « Le pointage retient la facture » est éteint : aucune facture n’est retenue ' +
-      'faute de pointage.'
-    );
+    return 'Le réglage est éteint : aucune facture n’est retenue faute de pointage.';
   }
   return (
     'Le pointage retient la facture : tout bon soldé qui n’est pas pointé retient la facture de ' +
@@ -279,22 +201,4 @@ export function issueOutcomeFor(
     issued: false,
     text: 'Aucune facture n’a été émise pour ce client : relisez la clôture.',
   };
-}
-
-/** La fenêtre que la vue « Par clôture » demande, en jours de Paris `[from, to[`. */
-export interface ClosuresWindow {
-  readonly from: string;
-  readonly to: string;
-}
-
-/**
- * Cinq semaines en arrière — une facture retenue se règle avant la clôture
- * suivante de son client, au plus un mois plus tard — et neuf en avant.
- */
-const WINDOW_DAYS_BEFORE = 35;
-const WINDOW_DAYS_AFTER = 63;
-
-/** La fenêtre des clôtures, vue d'aujourd'hui (`today`, jour de Paris). */
-export function closuresWindow(today: string): ClosuresWindow {
-  return { from: addDays(today, -WINDOW_DAYS_BEFORE), to: addDays(today, WINDOW_DAYS_AFTER) };
 }

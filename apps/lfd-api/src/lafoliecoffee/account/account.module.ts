@@ -227,6 +227,7 @@ import { PrismaBillingNatureNeighboursReader } from "./infrastructure/prisma-bil
 import { InHouseBillingNeighboursReader } from "./domain/ports/in-house-billing-neighbours.reader.js";
 import { InHouseDeclarationReader } from "./domain/ports/in-house-declaration.reader.js";
 import { InHousePayerReader } from "./domain/ports/in-house-payer.reader.js";
+import { InHousePayersReader } from "./domain/ports/in-house-payers.reader.js";
 import { InHouseMonthPayersReader } from "./domain/ports/in-house-month-payers.reader.js";
 import { InHousePeriodsReader } from "./domain/ports/in-house-periods.reader.js";
 import {
@@ -236,7 +237,10 @@ import {
 import { InHousePayerRepository } from "./domain/ports/in-house-payer.repository.js";
 import { PrismaInHouseBillingNeighboursReader } from "./infrastructure/prisma-in-house-billing-neighbours.reader.js";
 import { PrismaInHouseDeclarationReader } from "./infrastructure/prisma-in-house-declaration.reader.js";
-import { PrismaInHousePayerReader } from "./infrastructure/prisma-in-house-payer.reader.js";
+import {
+  PrismaInHousePayerReader,
+  PrismaInHousePayersReader,
+} from "./infrastructure/prisma-in-house-payer.reader.js";
 import { PrismaInHousePayerRepository } from "./infrastructure/prisma-in-house-payer.repository.js";
 import { AdminCompanyInHouseController } from "./http/admin-company-in-house.controller.js";
 import { GetInHousePayerHandler } from "./application/queries/get-in-house-payer.handler.js";
@@ -511,6 +515,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // La nature « maison » (restaurants-maison.md) : un dépôt, et trois lectures étroites.
     { provide: InHousePayerRepository, useClass: PrismaInHousePayerRepository },
     { provide: InHousePayerReader, useClass: PrismaInHousePayerReader },
+    { provide: InHousePayersReader, useClass: PrismaInHousePayersReader },
     { provide: InHouseMonthPayersReader, useClass: PrismaInHouseMonthPayersReader },
     { provide: InHousePeriodsReader, useClass: PrismaInHousePeriodsReader },
     { provide: InHouseDeclarationReader, useClass: PrismaInHouseDeclarationReader },
@@ -744,6 +749,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // La lecture publiée de la nature « maison » (restaurants-maison.md) :
     // les passations la liront pour décider du régime d'une commande.
     InHousePayerReader,
+    InHousePayersReader,
     // Les payeurs maison d'un mois et les périodes d'un payeur (D9) : le
     // récapitulatif des BL les lit pour ses issues et ses mois manqués.
     InHouseMonthPayersReader,

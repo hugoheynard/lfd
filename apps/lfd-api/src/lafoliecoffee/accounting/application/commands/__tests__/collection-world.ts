@@ -1,3 +1,4 @@
+import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
@@ -153,5 +154,6 @@ export function assemblyReaders(
     new FixedModeDates(),
     payerModes,
     means,
+    new FixedInHousePayers(),
   );
 }

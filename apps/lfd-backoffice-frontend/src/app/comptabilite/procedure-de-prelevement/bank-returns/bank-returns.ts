@@ -14,6 +14,7 @@ import type {
   CollectionBatchView,
 } from '@lfd/backoffice-contracts';
 import {
+  FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
@@ -34,6 +35,7 @@ import {
   ChooseReturnLinePanel,
   type ChooseReturnLinePanelData,
 } from '../choose-return-line-panel/choose-return-line-panel';
+import { EARLIER_CYCLE_BADGE, earlierCycleSentence } from '../earlier-cycle-wording';
 import { ImportReturnsPanel } from '../import-returns-panel/import-returns-panel';
 import {
   ResolveReturnPanel,
@@ -66,6 +68,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
   selector: 'app-bank-returns',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
@@ -93,6 +96,7 @@ export class BankReturns {
   readonly changed = output();
 
   protected readonly columns = COLUMNS;
+  protected readonly earlierCycleBadge = EARLIER_CYCLE_BADGE;
   protected readonly rowKey = (row: CollectionBatchLineView): string => String(row.rank);
 
   protected readonly chosenId = signal<string | null>(null);
@@ -128,6 +132,10 @@ export class BankReturns {
 
   protected hasReturn(line: CollectionBatchLineView): boolean {
     return this.returnedRanks().has(line.rank);
+  }
+
+  protected earlierCycleOf(line: CollectionBatchLineView): string | null {
+    return earlierCycleSentence(line.earlierCycle);
   }
 
   protected amountOf(line: CollectionBatchLineView): string {

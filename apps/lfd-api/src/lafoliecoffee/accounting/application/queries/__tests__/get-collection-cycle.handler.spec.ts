@@ -132,6 +132,43 @@ describe("GetCollectionCycle — les modes des clients prélevés par chaque lot
   });
 });
 
+describe("GetCollectionCycle — les lignes d'un autre cycle", () => {
+  it("marque la facture d'une clôture passée et la commande sans facture, pas la semaine", async () => {
+    const line = {
+      rank: 1,
+      debtorName: "Chalet",
+      amountCents: 100,
+      ordersTotalCents: 100,
+      billingStatementId: null,
+      invoiceNumbers: [],
+      notice: null,
+      invoiceIds: ["inv_month"],
+      priorOrderCount: 0,
+    };
+    const batch = {
+      ...stored([
+        { payerCompanyId: "c_month", invoiceId: "inv_month" },
+        { payerCompanyId: "c_week", invoiceId: "inv_week" },
+        { payerCompanyId: "c_old", invoiceId: null },
+      ]),
+      lines: [
+        line,
+        { ...line, rank: 2, invoiceIds: ["inv_week"] },
+        { ...line, rank: 3, invoiceIds: [], priorOrderCount: 1 },
+      ],
+    };
+
+    const view = await handlerOver([batch]).execute(new GetCollectionCycleQuery("le_1"));
+
+    expect(view.batches[0]?.lines.map((row) => row.earlierCycle)).toEqual([
+      { invoicePeriodLabels: ["du 1er au 30 septembre 2026"], uninvoicedOrderCount: 0 },
+      null,
+      { invoicePeriodLabels: [], uninvoicedOrderCount: 1 },
+    ]);
+    expect(view.batches[0]?.lines[0]).not.toHaveProperty("invoiceIds");
+  });
+});
+
 describe("GetCollectionCycle — le rejet déclaré par la banque", () => {
   const REFS = [{ payerCompanyId: "c_week", invoiceId: "inv_week" }];
 

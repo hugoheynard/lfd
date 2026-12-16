@@ -142,9 +142,9 @@ section « Rattrapage » qui réunit la durée (réglée avec l'heure, sous
 `lfc_order_settings`), les dérogations (`cutoff-waivers-card`, sous
 `b2b_order_waivers:read`) et la surtaxe **en lecture**
 (`late-fee-summary-card` : montant et taux sous `b2b_late_fee:read` — sans ce
-droit la carte le dit et ne lit rien ; lien « Modifier dans Comptabilité »
-sous `b2b_late_fee:write`). La surtaxe se règle toujours en Comptabilité
-(`/comptabilite/surtaxe-de-retard`), dont l'écran renvoie à cette page.
+droit la carte le dit et ne lit rien ; lien « Modifier »
+sous `b2b_late_fee:write`). La surtaxe se règle sur la page voisine
+(`/reglages/commandes/surtaxe-de-retard`), qui renvoie à celle-ci.
 
 **Le devis du comptoir** (`POST admin/orders/quote`, 2026-10-21) signale
 l'heure limite du jour visé quand on lui donne `requestedDeliveryDate` :

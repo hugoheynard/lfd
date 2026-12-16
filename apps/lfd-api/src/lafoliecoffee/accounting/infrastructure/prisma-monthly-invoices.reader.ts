@@ -22,6 +22,7 @@ import {
   monthlyIssuedInvoices,
   type MonthlyIssuedInvoice,
 } from "./monthly-issued-invoices.js";
+import { invoiceCollectionMeansOf } from "./invoice-collection-means.js";
 import { awaitingPeriodQuotesOf } from "./period-quote-views.js";
 import { BLOCKED_OUTCOME, ISSUED_OUTCOME } from "./prisma-monthly-invoice-outcomes.js";
 
@@ -227,6 +228,7 @@ function monthlyInvoiceViewOf(
     mandateReference: mandateReferenceOf(
       invoicePaymentMeansSchema.safeParse(header.paymentMeans).data ?? null,
     ),
+    collectionMeans: invoiceCollectionMeansOf(header),
     unbillableOrders: row.unbillableOrders,
     ...commitmentViewOf(row),
     ...chorusViewOf(invoice),

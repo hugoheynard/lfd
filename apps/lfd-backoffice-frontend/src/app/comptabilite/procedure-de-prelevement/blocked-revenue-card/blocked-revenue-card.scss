@@ -1,0 +1,84 @@
+.br-stack,
+.br-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.br-stack {
+  gap: var(--fold-space-lg);
+}
+
+.br-stage {
+  gap: var(--fold-space-xs);
+}
+
+.br-total,
+.br-none,
+.br-title {
+  margin: 0;
+}
+
+.br-total {
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+}
+
+.br-none {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+}
+
+.br-title,
+.br-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+}
+
+.br-title {
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.br-reason {
+  font-size: var(--fold-text-sm);
+}
+
+.br-reason > summary {
+  padding-block: var(--fold-space-xs);
+  cursor: pointer;
+}
+
+.br-amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.br-clients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding: var(--fold-space-xs) 0 var(--fold-space-sm) var(--fold-space-lg);
+  list-style: none;
+}
+
+/* Un `summary` en flex perd son triangle : le chevron dit que la ligne s'ouvre. */
+.br-label {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+.br-chevron {
+  flex: none;
+  font-size: var(--fold-text-xs);
+}
+
+.br-reason[open] .br-chevron {
+  transform: rotate(90deg);
+}
+
+.br-row {
+  align-items: center;
+}

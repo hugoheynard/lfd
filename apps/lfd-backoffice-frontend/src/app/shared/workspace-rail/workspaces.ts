@@ -430,6 +430,15 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     needs: 'lfc_order_settings:read',
   },
   {
+    // Son propre droit : qui règle la surtaxe n'ouvre pas forcément l'heure limite.
+    key: 'commandes-surtaxe-de-retard',
+    label: 'Surtaxe de retard',
+    link: '/reglages/commandes/surtaxe-de-retard',
+    icon: 'clock',
+    section: 'Commandes',
+    needs: 'b2b_late_fee:read',
+  },
+  {
     // Où le contrôle qualité se rend (Hugo, 2026-10-26, `le-controle-qualite.md` D10).
     key: 'commandes-controle-qualite',
     label: 'Contrôle qualité',
@@ -539,6 +548,15 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     label: 'Facturation automatique',
     link: '/reglages/comptabilite/facturation-automatique',
     icon: 'receipt',
+    section: 'Comptabilité',
+    needs: 'b2b_accounting:read',
+  },
+  {
+    // Les papiers rendus sur des données d'exemple (`planche-des-documents.md`).
+    key: 'planche-des-documents',
+    label: 'Planche des documents',
+    link: '/reglages/comptabilite/documents',
+    icon: 'eye',
     section: 'Comptabilité',
     needs: 'b2b_accounting:read',
   },
@@ -854,114 +872,6 @@ export function adminEntryPermissions(): readonly [StaffPermission, ...StaffPerm
 }
 
 /**
- * Les vues de la **Comptabilité**.
- *
- * Chaque vue porte son droit, même quand toutes partagent le même aujourd'hui :
- * le jour où les factures et les lots de prélèvement arrivent, ils ne relèveront
- * pas forcément du même mur — émettre une facture et déposer un lot à la banque ne sont pas
- * le même geste. Le déclarer maintenant coûte une ligne ; le rattraper après
- * coup demande de rouvrir chaque entrée.
- */
-export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
-  {
-    // En TÊTE : c'est la vue qu'on ouvre tous les jours, quand les entités
-    // juridiques se règlent trois fois dans une vie.
-    key: 'tableau-de-bord',
-    label: 'Tableau de bord',
-    link: '/comptabilite/tableau-de-bord',
-    icon: 'dashboard',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    key: 'blocages-prelevement',
-    label: 'Blocages du prélèvement',
-    link: '/comptabilite/blocages-prelevement',
-    icon: 'lock',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    // Les factures au virement échues sans virement reçu (V8) : on signale.
-    key: 'virements-en-retard',
-    label: 'Virements en retard',
-    link: '/comptabilite/virements-en-retard',
-    icon: 'receipt',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    // Les bons vérifiés avant que la facture parte — son propre droit
-    // (`le-pointage-et-les-rattrapages.md`). Les rattrapages, eux, vivent
-    // dans Commandes (plan `plan-rattrapages-dans-commandes.md`).
-    key: 'rattrapages',
-    label: 'Pointage',
-    link: '/comptabilite/pointage',
-    icon: 'wrench',
-    needs: 'b2b_accounting_adjustments:read',
-  },
-  {
-    // Le fil d'une clôture, de ses factures à ses retours ; il a repris
-    // « Prélèvement du mois », retiré le 2026-10-24 (plan
-    // `plan-page-procedure-de-prelevement.md`, § 12).
-    key: 'procedure-de-prelevement',
-    label: 'Procédure de prélèvement',
-    link: '/comptabilite/procedure-de-prelevement',
-    icon: 'timeline',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    // Son propre droit : `collection_test`, la ressource la plus dangereuse du
-    // bloc (plan `plan-prelevement-d-essai.md`). Après le prélèvement réel.
-    key: 'prelevement-d-essai',
-    label: "Prélèvement d'essai",
-    link: '/comptabilite/prelevement-d-essai',
-    icon: 'receipt',
-    needs: 'collection_test:read',
-  },
-  {
-    // Les sociétés à nous, seules visées par l'essai — même droit (Q1).
-    key: 'nos-etablissements',
-    label: 'Nos établissements',
-    link: '/comptabilite/nos-etablissements',
-    icon: 'company',
-    needs: 'collection_test:read',
-  },
-  // « Fidélité » est partie en Gestion Boutique le 2026-10-16 (Hugo), sous
-  // son droit `lfc_loyalty` : elle est au rail principal et au lanceur mobile,
-  // dans `app.html`.
-  // « Limites de prix » est partie en Gestion Boutique le 2026-10-26 (décision
-  // de Hugo), sous `lfc_price_limits` : rail principal et lanceur mobile, dans
-  // `app.html`.
-
-  {
-    // Son propre droit aussi : la surtaxe de retard relève de `b2b_late_fee`,
-    // sortie des Réglages le 2026-09-29 (Hugo).
-    key: 'surtaxe-de-retard',
-    label: 'Surtaxe de retard',
-    link: '/comptabilite/surtaxe-de-retard',
-    icon: 'clock',
-    needs: 'b2b_late_fee:read',
-  },
-  {
-    // Le simulateur : la facture d'un payeur, ses bons et leurs écarts (plan
-    // `simulateur-dossier-de-facturation.md`).
-    key: 'dossier-de-facturation',
-    label: 'Dossier de facturation',
-    link: '/comptabilite/dossier-de-facturation',
-    icon: 'receipt',
-    needs: 'b2b_accounting:read',
-  },
-  {
-    // Les papiers rendus sur des données d'exemple, pour les regarder (plan
-    // `planche-des-documents.md`) — rail ET lanceur mobile, qui lisent tous
-    // deux cette table.
-    key: 'planche-des-documents',
-    label: 'Planche des documents',
-    link: '/comptabilite/planche-des-documents',
-    icon: 'eye',
-    needs: 'b2b_accounting:read',
-  },
-];
-
-/**
  * Les vues de l'**espace Finance** — la société : qui émet, ce qui est émis,
  * et comment on se fait régler. Mêmes droits que leurs routes
  * (`finance/finance.routes.ts`), donc que les routes d'API qu'elles lisent :
@@ -991,6 +901,14 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     label: 'Récap des factures',
     link: '/finance/recap-des-factures',
     icon: 'receipt',
+    needs: 'b2b_accounting:read',
+  },
+  {
+    // Les factures au virement échues sans virement reçu : on signale.
+    key: 'virements-en-retard',
+    label: 'Virements en retard',
+    link: '/finance/virements-en-retard',
+    icon: 'clock',
     needs: 'b2b_accounting:read',
   },
   {
@@ -1056,6 +974,15 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     icon: 'credit-card',
     needs: 'pay_link_test:read',
   },
+  {
+    // Son propre droit : `collection_test` (`prelevement-sepa.md`, § 7 bis).
+    // « Nos établissements » s'ouvre depuis cette page.
+    key: 'prelevement-d-essai',
+    label: "Prélèvement d'essai",
+    link: '/finance/prelevement-d-essai',
+    icon: 'receipt',
+    needs: ['b2b_accounting:read', 'collection_test:read'],
+  },
 ];
 
 /**
@@ -1069,6 +996,13 @@ export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
     label: 'Chiffre d’affaires',
     link: '/analytics/chiffre-d-affaires',
     icon: 'receipt',
+    needs: 'b2b_growth:read',
+  },
+  {
+    key: 'adoption-marketplace',
+    label: 'Adoption marketplace',
+    link: '/analytics/adoption-marketplace',
+    icon: 'store',
     needs: 'b2b_growth:read',
   },
   {
@@ -1208,12 +1142,6 @@ export const WORKSPACES = {
   // L'espace « E-commerce LFC » (`b2b`) a été supprimé le 2026-10-17 (Hugo) :
   // il n'avait plus aucune vue. Ses anciennes adresses `/b2b/…` redirigent
   // (`b2b/b2b.routes.ts`).
-  comptabilite: {
-    key: 'comptabilite',
-    title: 'Comptabilité',
-    icon: 'receipt',
-    views: COMPTABILITE_VIEWS,
-  },
   // Le même titre que son entrée au menu de l'espace Finance.
   finance: { key: 'finance', title: 'Comptabilité', icon: 'receipt', views: FINANCE_VIEWS },
   // Le même titre que son entrée au menu de l'espace Analytics.

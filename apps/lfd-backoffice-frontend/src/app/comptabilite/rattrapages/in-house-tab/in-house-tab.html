@@ -24,7 +24,7 @@
   @if (loadError(); as message) {
     <fold-empty-state
       tone="alert"
-      title="Impossible de lire le pointage des restaurants"
+      title="Impossible de lire les commandes des restaurants"
       [subtitle]="message"
     >
       <button foldButton type="button" (click)="load()">Réessayer</button>
@@ -139,7 +139,7 @@
                     [attr.data-retract-order]="line(o).orderId"
                     (click)="retract(line(o))"
                   >
-                    {{ busy() === line(o).orderId ? 'Un instant…' : 'Dépointer' }}
+                    {{ busy() === line(o).orderId ? 'Un instant…' : 'Retirer le pointage' }}
                   </button>
                 }
               }

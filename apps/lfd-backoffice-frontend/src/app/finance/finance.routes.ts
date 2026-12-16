@@ -69,6 +69,45 @@ export const financeRoutes: Routes = [
           ),
       },
       {
+        // Les factures au virement échues sans virement reçu, toutes sociétés
+        // (`le-paiement-par-virement.md`) : une lecture.
+        path: 'virements-en-retard',
+        canActivate: [permissionGuard('b2b_accounting:read')],
+        title: 'Virements en retard — LFC B2B admin',
+        loadComponent: () =>
+          import('../comptabilite/virements-en-retard/virements-en-retard-page').then(
+            (m) => m.VirementsEnRetardPage,
+          ),
+      },
+      {
+        // Un pain.008 sur un de nos établissements (`prelevement-sepa.md`, § 7 bis).
+        // Les gestes demandent `collection_test:write`.
+        path: 'prelevement-d-essai',
+        canActivate: [
+          permissionGuard('b2b_accounting:read'),
+          permissionGuard('collection_test:read'),
+        ],
+        title: "Prélèvement d'essai — LFC B2B admin",
+        loadComponent: () =>
+          import('../comptabilite/prelevement-d-essai/prelevement-d-essai-page').then(
+            (m) => m.PrelevementDEssaiPage,
+          ),
+      },
+      {
+        // Les sociétés à nous, que seul l'essai vise : ouverte depuis l'essai,
+        // sans entrée de menu.
+        path: 'nos-etablissements',
+        canActivate: [
+          permissionGuard('b2b_accounting:read'),
+          permissionGuard('collection_test:read'),
+        ],
+        title: 'Nos établissements — LFC B2B admin',
+        loadComponent: () =>
+          import('../comptabilite/nos-etablissements/nos-etablissements-page').then(
+            (m) => m.NosEtablissementsPage,
+          ),
+      },
+      {
         path: 'codes-comptables',
         canActivate: [permissionGuard('company_finance:read')],
         title: 'Codes comptables — LFC B2B admin',

@@ -1,3 +1,4 @@
+import type { ClosureBalanceView } from "./closure-balance.js";
 import type { PointageOrderBlockerCode } from "./accounting-pointage.js";
 import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
 import type { InvoiceNoticeHoldView } from "./monthly-invoices.js";
@@ -31,6 +32,17 @@ export type ClosureInvoiceStatusView =
  */
 export type ClosureInvoiceDayKindView = "issued" | "planned" | "before" | "shelved";
 
+/**
+ * Comment une facture se règle : prélèvement, virement, ou rien à payer (un
+ * total nul). Figé sur une facture émise ; celui de la période du payeur pour
+ * une facture à venir.
+ */
+export interface ClosureInvoicePaymentView {
+  readonly means: "sepa_debit" | "bank_transfer" | "nothing_due";
+  /** La RUM ; `null` sous `sepa_debit` : mandat manquant, elle ne sera pas prélevée. */
+  readonly mandateReference: string | null;
+}
+
 export interface ClosureInvoiceRowView {
   /** Unique dans la table. */
   readonly key: string;
@@ -43,11 +55,21 @@ export interface ClosureInvoiceRowView {
   readonly day: string | null;
   readonly dayKind: ClosureInvoiceDayKindView;
   readonly orderCount: number;
+  /**
+   * Les bons d'une facture à venir, ceux que `orderCount` compte : l'écran les
+   * range sous elle. Vide pour une facture émise (la commande porte son
+   * numéro) et pour un devis rangé. Absent d'une réponse d'avant ce champ.
+   */
+  readonly orderIds?: readonly string[];
   /** `null` : la pièce ne le porte pas (devis rangé, TTC seul). */
   readonly htCents: number | null;
   readonly vatCents: number | null;
   readonly ttcCents: number;
   readonly status: ClosureInvoiceStatusView;
+  /** `null` : inconnu (un devis rangé, une pièce illisible). Absent d'une réponse d'avant ce champ. */
+  readonly payment?: ClosureInvoicePaymentView | null;
+  /** Le numéro d'engagement d'une facture à venir (organisme public) ; `null` sans. Absent d'avant ce champ. */
+  readonly commitmentNumber?: string | null;
   /** Le numéro de la facture ou du devis ; `null` à venir. */
   readonly number: string | null;
   readonly orderBlockers: readonly PointageOrderBlockerCode[];
@@ -61,4 +83,6 @@ export interface ClosureInvoiceRowView {
 export interface ClosureInvoicesTableView {
   /** Émises d'abord, puis à venir ; dans chaque part, par client. */
   readonly rows: readonly ClosureInvoiceRowView[];
+  /** Ce qui rentre, et pourquoi pas le reste. Absent d'une réponse d'avant ce champ. */
+  readonly balance?: ClosureBalanceView;
 }

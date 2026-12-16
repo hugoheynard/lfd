@@ -4,6 +4,7 @@ import type { StaffPermission } from '@lfd/backoffice-contracts';
 import type { AutoInvoicingView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { AutoInvoicingService } from '../auto-invoicing.service';
 import { AutoInvoicingPage, parisMoment } from './auto-invoicing-page';
@@ -75,6 +76,13 @@ async function mount(
     imports: [AutoInvoicingPage],
     providers: [
       { provide: AutoInvoicingService, useValue: api },
+      {
+        provide: AccountingAdjustmentsService,
+        useValue: {
+          pointageHold: () => Promise.resolve({ holds: false, enabledFrom: null }),
+          adjustmentFourEyes: () => Promise.resolve({ enabled: true }),
+        },
+      },
       {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },

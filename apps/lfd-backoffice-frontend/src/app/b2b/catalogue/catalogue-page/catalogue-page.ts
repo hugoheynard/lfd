@@ -17,6 +17,7 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
+import { CsvExportButton } from '../../../shared/download/csv-export-button/csv-export-button';
 import { watchGlobalSubjects } from '../../../shared/version/watch-global-subjects';
 import { CatalogueScreenStore } from '../catalogue-screen.store';
 import { CatalogueService, type ShopAudience } from '../catalogue.service';
@@ -72,6 +73,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   selector: 'app-catalogue-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CsvExportButton,
     ProductSearch,
     FoldBadgeComponent,
     FoldButtonComponent,
@@ -114,6 +116,8 @@ export class CataloguePage {
 
   /** Le réglage sur mesure, par SKU (L1a) — seuls les articles qui en portent un. */
   protected readonly marks = this.store.marks;
+
+  protected readonly exportCsv = (): Promise<Blob> => this.catalogue.exportCsv();
 
   /** Une validation est en vol : les boutons du callout attendent. */
   protected readonly approving = signal(false);

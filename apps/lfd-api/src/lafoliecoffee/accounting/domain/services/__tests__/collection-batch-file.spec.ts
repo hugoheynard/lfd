@@ -17,6 +17,7 @@ function debits() {
     mandates: [mandate("c_port")],
     collectionForms: new Map(),
     consumedMandates: new Set(),
+    inHousePayers: new Set(),
     companyNames: new Map([["c_port", "Boulangerie du Port"]]),
     liveSchemes: [],
     invoices: new Map(),

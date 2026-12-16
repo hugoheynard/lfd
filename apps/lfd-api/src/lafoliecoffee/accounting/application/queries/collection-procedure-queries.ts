@@ -25,6 +25,11 @@ export class ListCollectionProceduresQuery {
   ) {}
 }
 
+/** **L'argent bloqué** d'une entité, par raison, au moment de la lecture. */
+export class GetBlockedRevenueQuery {
+  constructor(readonly legalEntityId: string) {}
+}
+
 /**
  * **Les factures d'une clôture, une ligne par facture** (plan
  * `plan-page-procedure-de-prelevement.md`, § 13) : `periodClosesAt` est

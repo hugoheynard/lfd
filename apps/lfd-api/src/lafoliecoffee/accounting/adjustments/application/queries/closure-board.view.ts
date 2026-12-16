@@ -11,6 +11,7 @@ import type {
 import type { LivePointage } from "../../domain/ports/live-pointages.reader.js";
 import type { BoardClosure } from "../../domain/services/closure-board.js";
 import type { BoardGroup, BoardOrder } from "../../domain/services/closure-board-group.js";
+import { upcomingInvoiceOf } from "../../domain/services/upcoming-invoice.js";
 import type { PointageHold } from "../../domain/services/pointage-hold.js";
 
 /** Le réglage, pour l'écran : ligne absente, éteint et sans mise en service. */
@@ -54,6 +55,8 @@ export function groupViewOf(group: BoardGroup): PointageClosureGroupView {
     periodStartsAt: group.period.startsAt.toISOString(),
     orderCount: group.orders.length,
     toPointCount: group.toPointCount,
+    // Reprise : ses bons sont sur une autre facture, celle-ci ne vaut plus rien.
+    totalTtcCents: group.verdict === "resumed" ? null : upcomingInvoiceOf(group).ttcCents,
     verdict: group.verdict,
     orderBlockers: [...group.orderBlockers],
     payerBlockers: group.payerBlockers.map((blocker) => ({ ...blocker })),

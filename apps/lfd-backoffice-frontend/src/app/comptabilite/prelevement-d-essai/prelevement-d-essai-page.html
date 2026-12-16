@@ -1,7 +1,7 @@
 <fold-page-layout title="Prélèvement d'essai" separator>
   <p description>
     Un fichier de prélèvement d'une ou plusieurs lignes, chacune sur un de
-    <a routerLink="/comptabilite/nos-etablissements">nos établissements</a>, pour éprouver ce que la
+    <a routerLink="/finance/nos-etablissements">nos établissements</a>, pour éprouver ce que la
     banque accepte. Il ne touche ni facture, ni bon, ni lot&nbsp;; l'outil ne le dépose pas.
   </p>
 
@@ -17,7 +17,7 @@
     @if (noEstablishment()) {
       <fold-callout variant="info">
         Aucun établissement déclaré&nbsp;: déclarez d'abord une société qui est à nous dans
-        <a routerLink="/comptabilite/nos-etablissements">Nos établissements</a>.
+        <a routerLink="/finance/nos-etablissements">Nos établissements</a>.
       </fold-callout>
     }
     @for (debtor of refused(); track debtor.companyId) {

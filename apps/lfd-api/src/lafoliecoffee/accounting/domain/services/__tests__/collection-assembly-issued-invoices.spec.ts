@@ -28,6 +28,7 @@ function input(overrides: Partial<AssemblyInput>): AssemblyInput {
     mandates: [mandate("c_port"), mandate("c_quai")],
     collectionForms: new Map(),
     consumedMandates: new Set(),
+    inHousePayers: new Set(),
     companyNames: new Map([
       ["c_port", "Boulangerie du Port"],
       ["c_quai", "Café du Quai"],

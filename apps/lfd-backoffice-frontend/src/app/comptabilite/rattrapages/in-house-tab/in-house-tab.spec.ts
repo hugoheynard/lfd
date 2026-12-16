@@ -18,7 +18,7 @@ import { InHouseTab, inHouseCardsOf, monthTitle } from './in-house-tab';
 /**
  * Ce que ces cas tiennent : un restaurant par carte, ses commandes avec leur
  * valeur et leurs écarts ; « Pointer » n'est offert qu'à une commande sans
- * écart, « Dépointer » à une pointée ; la recherche filtre les restaurants ;
+ * écart, « Retirer le pointage » à une pointée ; la recherche filtre les restaurants ;
  * pas de « Constater l'annulation ». Des jours seulement affichés.
  */
 
@@ -123,7 +123,7 @@ describe('InHouseTab', () => {
     expect(page.textContent).toContain('pas remise');
   });
 
-  it('« Pointer » seulement sans écart, « Dépointer » sur une pointée, jamais l’annulation', async () => {
+  it('« Pointer » seulement sans écart, « Retirer le pointage » sur une pointée, jamais l’annulation', async () => {
     const { page } = await render();
 
     expect(page.querySelector('[data-point-order="ord_1"]')).not.toBeNull();

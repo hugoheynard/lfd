@@ -100,6 +100,10 @@ import { AdminAvailabilityController } from "./http/admin-availability.controlle
 import { AppointmentsController } from "./http/appointments.controller.js";
 import { AdminCockpitController } from "./http/admin-cockpit.controller.js";
 import { AdminGrowthController } from "./http/admin-growth.controller.js";
+import { AdminOrderAdoptionController } from "./http/admin-order-adoption.controller.js";
+import { GetOrderAdoptionHandler } from "./application/queries/get-order-adoption.handler.js";
+import { OrderAdoptionReader } from "./domain/ports/order-adoption.reader.js";
+import { PrismaOrderAdoptionReader } from "./infrastructure/prisma-order-adoption.reader.js";
 import { AdminRevenueReportController } from "./http/admin-revenue-report.controller.js";
 import { GetRevenueBarsHandler } from "./application/queries/get-revenue-bars.handler.js";
 import { GetRevenueReportHandler } from "./application/queries/get-revenue-report.handler.js";
@@ -183,6 +187,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminGrowthController,
     AdminMadeToOrderReportsController,
     AdminRevenueReportController,
+    AdminOrderAdoptionController,
     AdminShopTillOrdersController,
     AdminMarketController,
     AdminAppointmentsController,
@@ -234,6 +239,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AcquisitionMetricsReader, useClass: PrismaAcquisitionMetricsReader },
     { provide: SectorRevenueReader, useClass: PrismaSectorRevenueReader },
     { provide: RevenueReportReader, useClass: PrismaRevenueReportReader },
+    { provide: OrderAdoptionReader, useClass: PrismaOrderAdoptionReader },
     { provide: MadeToOrderMonthlyReader, useClass: PrismaMadeToOrderMonthlyReader },
     { provide: MadeToOrderClientReader, useClass: PrismaMadeToOrderClientReader },
     { provide: ShopTillOrdersReader, useClass: PrismaShopTillOrdersReader },
@@ -259,6 +265,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetMadeToOrderMonthlyHandler,
     GetRevenueReportHandler,
     GetRevenueBarsHandler,
+    GetOrderAdoptionHandler,
     GetMadeToOrderByClientHandler,
     GetShopTillOrdersReportHandler,
     GetTerminationStatsHandler,

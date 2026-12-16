@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { OwnEstablishmentView } from '@lfd/backoffice-contracts';
 import {
+  FoldBackLinkComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
@@ -46,6 +48,7 @@ const BASE_COLUMNS: readonly FoldTableColumn[] = [
   selector: 'app-nos-etablissements-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldBackLinkComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
@@ -55,6 +58,7 @@ const BASE_COLUMNS: readonly FoldTableColumn[] = [
     FoldIconComponent,
     FoldInlineConfirmComponent,
     FoldPageLayoutComponent,
+    RouterLink,
   ],
   templateUrl: './nos-etablissements-page.html',
   styleUrl: './nos-etablissements-page.scss',

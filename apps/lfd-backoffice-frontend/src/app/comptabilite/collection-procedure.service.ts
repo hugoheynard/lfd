@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  BlockedRevenueView,
   ClosureInvoicesTableView,
   CollectionProcedureListView,
   CollectionProcedureView,
@@ -53,6 +54,15 @@ export class CollectionProcedureService {
     const params = { legalEntityId, includeClosed: String(includeClosed) };
     return firstValueFrom(
       this.http.get<CollectionProcedureListView>(`${this.base}/collection-procedures`, { params }),
+    );
+  }
+
+  /** L'argent bloqué de l'entité, par raison. */
+  async blockedRevenue(legalEntityId: string): Promise<BlockedRevenueView> {
+    return firstValueFrom(
+      this.http.get<BlockedRevenueView>(`${this.base}/collection-procedure/blocked-revenue`, {
+        params: { legalEntityId },
+      }),
     );
   }
 

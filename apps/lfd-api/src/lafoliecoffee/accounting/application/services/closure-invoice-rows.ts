@@ -7,8 +7,8 @@ import { instantToLocal } from "@lfd/contracts";
 
 import type { BoardClosure } from "../../adjustments/domain/services/closure-board.js";
 import type { BoardGroup } from "../../adjustments/domain/services/closure-board-group.js";
+import { upcomingInvoiceOf } from "../../adjustments/domain/services/upcoming-invoice.js";
 import type { PayerNames } from "../../domain/ports/payer-names.reader.js";
-import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
 import { lastDayOf } from "../../domain/services/invoicing-closures.js";
 
 /** Les trois montants figés d'une pièce émise (`InvoiceHeaders`). */
@@ -66,10 +66,16 @@ function issuedRow(
     day: invoice.issuedOn,
     dayKind: "issued",
     orderCount: invoice.orderCount,
+    orderIds: [],
     htCents: amounts?.htCents ?? null,
     vatCents: amounts?.vatCents ?? null,
     ttcCents: amounts?.ttcCents ?? invoice.totalCents,
     status: "issued",
+    payment:
+      invoice.collectionMeans === undefined
+        ? null
+        : { means: invoice.collectionMeans, mandateReference: invoice.mandateReference },
+    commitmentNumber: null,
     number: invoice.number,
     notice: invoice.notice ?? null,
     ...NO_BLOCKERS,
@@ -87,11 +93,14 @@ function shelvedRow(
     day: instantToLocal(new Date(quote.createdAt)).day,
     dayKind: "shelved",
     orderCount: quote.orderCount,
+    orderIds: [],
     // Un devis n'est pas une facture : il ne porte que son TTC (§ 13.4, S6).
     htCents: null,
     vatCents: null,
     ttcCents: quote.totalCents,
     status: "quote_shelved",
+    payment: null,
+    commitmentNumber: null,
     number: `${quote.number} · v${quote.version}`,
     notice: null,
     ...NO_BLOCKERS,
@@ -99,8 +108,7 @@ function shelvedRow(
 }
 
 function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): ClosureInvoiceRowView {
-  const billable = group.orders.filter((row) => row.billable).map((row) => row.order.frozen);
-  const { vat } = simulateInvoiceDossier(billable).invoice;
+  const { billable, htCents, vatCents, ttcCents } = upcomingInvoiceOf(group);
   const retained = group.verdict === "retained";
   return {
     key: `upcoming:${group.payerId}:${group.mandateReference ?? ""}:${group.budgetCommitmentNumber ?? ""}`,
@@ -108,10 +116,16 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
     ...namesOf(group.payerId, group.payerName, input.names),
     ...dayOf(group, input),
     orderCount: billable.length,
-    htCents: vat.taxableBaseCents,
-    vatCents: vat.vatCents,
-    ttcCents: vat.totalCents,
+    orderIds: billable.map((order) => order.orderId),
+    htCents,
+    vatCents,
+    ttcCents,
     status: retained ? "retained" : group.periodQuote ? "period_quote" : "to_issue",
+    payment:
+      group.collectionMeans === null
+        ? null
+        : { means: group.collectionMeans, mandateReference: group.mandateReference },
+    commitmentNumber: group.budgetCommitmentNumber,
     number: null,
     notice: null,
     orderBlockers: [...group.orderBlockers],

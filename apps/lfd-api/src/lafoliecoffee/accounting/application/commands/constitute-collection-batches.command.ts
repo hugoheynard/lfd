@@ -19,5 +19,11 @@ export class ConstituteCollectionBatchesCommand {
      * mêmes lots. `null` pour l'automatisme, que son cycle tient déjà.
      */
     readonly intentKey: string | null = null,
+    /**
+     * La clôture que l'écran montre : la préparation prend toujours la dernière
+     * atteinte, et refuse si ce n'est pas celle-là. `null` : la dernière, sans
+     * vérifier (l'automatisme, la procédure complète).
+     */
+    readonly expectedClosesAt: Date | null = null,
   ) {}
 }

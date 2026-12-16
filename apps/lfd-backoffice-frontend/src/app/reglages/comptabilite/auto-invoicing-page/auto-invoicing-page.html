@@ -73,4 +73,10 @@
       }
     }
   }
+
+  <!-- Ce qui retient une facture avant qu'elle parte ; chaque carte se lit et s'enregistre seule. -->
+  @if (canWrite()) {
+    <app-pointage-hold-card />
+    <app-four-eyes-card />
+  }
 </fold-page-layout>

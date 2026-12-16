@@ -1,6 +1,9 @@
 @if (error(); as message) {
   <fold-callout variant="alert" data-closure-invoices-error>{{ message }}</fold-callout>
 }
+@if (balance(); as shown) {
+  <app-closure-balance [balance]="shown" />
+}
 @if (lines().length > 0) {
   <div class="ci-stack">
     <fold-data-table
@@ -9,6 +12,8 @@
       [columns]="columns"
       [rows]="lines()"
       [rowKey]="rowKey"
+      [(expanded)]="expanded"
+      expandMode="multi"
       data-closure-invoices
     >
       <ng-template foldCell="client" let-row>
@@ -19,7 +24,21 @@
           }
         </span>
       </ng-template>
-      <ng-template foldCell="day" let-row>{{ row.day }}</ng-template>
+      <ng-template foldCell="payment" let-row>
+        @if (row.payment; as payment) {
+          <fold-badge [variant]="payment.variant" [content]="payment.label" data-invoice-payment />
+        } @else {
+          —
+        }
+      </ng-template>
+      <ng-template foldCell="day" let-row>
+        <span class="ci-day">
+          {{ row.day }}
+          @if (row.due !== null) {
+            <span class="ci-muted" data-invoice-due>échéance : {{ row.due }}</span>
+          }
+        </span>
+      </ng-template>
       <ng-template foldCell="orders" let-row>{{ row.orderCount }}</ng-template>
       <ng-template foldCell="ht" let-row>{{ row.ht }}</ng-template>
       <ng-template foldCell="vat" let-row>{{ row.vat }}</ng-template>
@@ -35,6 +54,21 @@
           }
         </span>
       </ng-template>
+      <ng-template foldRowDetail let-row>
+        @if (row.facts.length > 0) {
+          <p class="ci-facts" data-invoice-facts>{{ row.facts.join(' · ') }}</p>
+        }
+        @if (row.orders.length > 0) {
+          <app-procedure-orders
+            [orders]="row.orders"
+            [caption]="'Les bons de la facture de ' + row.primaryName"
+            [showClient]="row.severalClients"
+            [attr.data-invoice-orders]="row.key"
+          />
+        } @else {
+          <p data-invoice-orders-none>Aucun bon de cette période sous cette facture.</p>
+        }
+      </ng-template>
     </fold-data-table>
     @if (upcoming()) {
       <fold-callout variant="info" data-closure-invoices-note>
@@ -42,5 +76,11 @@
         calculés à la lecture : ils restent indicatifs jusqu’à l’émission.
       </fold-callout>
     }
+  </div>
+}
+@if (others().length > 0) {
+  <div class="ci-stack" data-orders-without-invoice>
+    <fold-element-title variant="title" title="Commandes sans facture" />
+    <app-procedure-orders [orders]="others()" caption="Les commandes de la période sans facture" />
   </div>
 }

@@ -264,7 +264,8 @@ flowchart LR
   n'active le bouton qu'à écart nul. Les paiements partiels ne sont pas pris
   en charge. **Un avoir ne se déduit pas d'un virement** : le panneau le dit.
 - **Les virements en retard** : `unpaid-transfer-invoices.reader.ts`, la
-  page `comptabilite/virements-en-retard/` et la carte de la fiche client
+  page `comptabilite/virements-en-retard/` (espace Comptabilité,
+  `/finance/virements-en-retard`) et la carte de la fiche client
   `fiche-client/transfer-invoices-card/`.
 - **« Réglée par virement le … »** : `IssuedInvoiceView.settledByTransferOn`
   (le jour de réception, demandé au bloc `payment` par

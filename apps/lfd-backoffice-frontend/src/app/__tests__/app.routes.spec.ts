@@ -63,6 +63,11 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'commandes/a-constater': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
   'commandes/a-reprendre': ['b2b_subscriptions:read'],
   'commandes/rattrapages-a-valider': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
+  'commandes/a-clore': [
+    'b2b_orders:read',
+    'b2b_accounting_adjustments:read',
+    'b2b_accounting:read',
+  ],
   'commandes/:orderId': 'b2b_orders:read',
   'commandes/:orderId/modifier': 'b2b_place_order:write',
   // Transformer un reliquat en commande, pro ou particulier : c'est passer une
@@ -87,25 +92,16 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // `b2b_settings: "read"`, et cet écran décide de la destination des virements.
   // La coquille porte le mur ; la vue hérite, comme dans l'espace B2B.
   comptabilite: 'b2b_accounting:read',
-  'comptabilite/tableau-de-bord': null,
   'comptabilite/blocages-prelevement': null,
-  'comptabilite/virements-en-retard': null,
   'comptabilite/entites/:id/prelevement': null,
   'comptabilite/procedure-de-prelevement': null,
+  'comptabilite/clotures': null,
   'comptabilite/procedure-de-prelevement/:id': null,
   'comptabilite/arretes-de-facturation/:id': null,
   // Le prélèvement d'essai et nos établissements (2026-10-22, plan-prelevement-d-essai.md).
-  'comptabilite/prelevement-d-essai': 'collection_test:read',
-  'comptabilite/nos-etablissements': 'collection_test:read',
-  // Le pointage (comptabilite/facturation/le-pointage-et-les-rattrapages.md), son propre droit.
-  // L'ancienne adresse `comptabilite/rattrapages` n'est plus qu'une redirection.
-  'comptabilite/pointage': 'b2b_accounting_adjustments:read',
-  'comptabilite/pointage/restaurants': 'b2b_accounting_adjustments:read',
   // Son propre droit, venu des Réglages le 2026-09-29 : ni `b2b_settings`, que
   // le commercial lit, ni `b2b_accounting`.
-  'comptabilite/surtaxe-de-retard': 'b2b_late_fee:read',
   'comptabilite/dossier-de-facturation': null,
-  'comptabilite/planche-des-documents': null,
 
   // FINANCE — la société (plan-espace-lfd-et-espace-lfc.md, § 2.10) : chaque
   // écran exige ce qu'exigent ses routes d'API. L'un ou l'autre à l'entrée ;
@@ -117,6 +113,9 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'finance/entites-juridiques/:id': 'company_finance:read',
   'finance/recap-des-factures': 'b2b_accounting:read',
   'finance/factures/:id': 'b2b_accounting:read',
+  'finance/virements-en-retard': 'b2b_accounting:read',
+  'finance/prelevement-d-essai': ['b2b_accounting:read', 'collection_test:read'],
+  'finance/nos-etablissements': ['b2b_accounting:read', 'collection_test:read'],
   'finance/codes-comptables': 'company_finance:read',
   // La facture libre (plan-facture-libre.md, § 2.12 septies) : la saisie et
   // les articles lisent aussi les entités ou les activités, Finance seules.
@@ -539,6 +538,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'reglages/comptoir/suivi-du-stock': 'lfc_order_settings:read',
   // Réglages › Comptabilité : le droit de la comptabilité, comme la route d'API.
   'reglages/comptabilite/facturation-automatique': 'b2b_accounting:read',
+  'reglages/comptabilite/documents': 'b2b_accounting:read',
+  'reglages/commandes/surtaxe-de-retard': 'b2b_late_fee:read',
   // Un QR de sa propre origine et un mode d'emploi : rien à garder.
   'app-mobile': OPEN,
   // 🔴 **L'outillage de développement**, et son absence de garde est le point.
@@ -574,6 +575,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // L'espace Analytics : un droit à l'entrée, dont chaque vue hérite.
   analytics: 'b2b_growth:read',
   'analytics/chiffre-d-affaires': null,
+  'analytics/adoption-marketplace': null,
   'analytics/croissance': null,
   // Les audiences de la clientèle (plan-audiences.md, A1, 2026-10-18).
   'analytics/audiences': null,
@@ -736,8 +738,7 @@ describe("l'arbre de routes du back-office", () => {
       ['tarification/frise', '/promotions/frise'],
       ['tarification/simulateur', '/promotions/simulateur'],
       ['retraits-livraisons', '/reglages/sites'],
-      // Partie en Comptabilité sous son propre droit (2026-09-29).
-      ['surtaxe-de-retard', '/comptabilite/surtaxe-de-retard'],
+      ['surtaxe-de-retard', '/reglages/commandes/surtaxe-de-retard'],
       // Les deux derniers écrans, partis le 2026-10-10.
       ['facturation', '/documentation/facturation'],
       // L'entrée de la section Réglages › Commandes : « Qui commande ».
@@ -973,13 +974,18 @@ describe("l'arbre de routes du back-office", () => {
 
   it('ne renvoie plus vers « Prélèvement du mois », retiré sans renvoi', () => {
     // Retiré le 2026-10-24 avec son ancienne adresse `lots-de-prelevement`
-    // (Hugo : « tu dégages son ancienne adresse ») : seul le tableau de bord
-    // reste un renvoi de la comptabilité.
+    // (Hugo : « tu dégages son ancienne adresse »). Les pages rangées ailleurs
+    // le 2026-12-15, elles, gardent un renvoi.
     const comptabilite = routes.find((route) => route.path === 'comptabilite');
     const moved = (comptabilite?.children ?? [])
       .filter((child) => typeof child.redirectTo === 'string')
       .map((child) => [child.path, child.redirectTo]);
-    expect(moved).toEqual([['', 'tableau-de-bord']]);
+    expect(moved).toEqual([
+      ['', 'procedure-de-prelevement'],
+      ['tableau-de-bord', '/comptabilite/procedure-de-prelevement'],
+      ['surtaxe-de-retard', '/reglages/commandes/surtaxe-de-retard'],
+      ['planche-des-documents', '/reglages/comptabilite/documents'],
+    ]);
     const paths = (comptabilite?.children ?? []).map((child) => child.path);
     expect(paths).not.toContain('prelevement-du-mois');
     expect(paths).not.toContain('lots-de-prelevement');

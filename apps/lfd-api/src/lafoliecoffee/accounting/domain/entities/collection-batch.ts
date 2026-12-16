@@ -22,6 +22,12 @@ import {
   InvalidBankRejectionReasonError,
   RejectedBatchHasReturnsError,
 } from "../errors/batch-bank-rejection-errors.js";
+import {
+  CollectionDayReachedError,
+  NeverSentButSignedError,
+  NeverSentHasReturnsError,
+  NeverSentNotDepositedError,
+} from "../errors/collection-sending-errors.js";
 import { isBatchDepositable } from "./collection-batch-depositability.js";
 import type { CollectionBatchLine } from "./collection-batch-line.js";
 import type {
@@ -40,6 +46,9 @@ export type {
   ConstitutionStamp,
   StaffStamp,
 } from "./collection-batch-stamps.js";
+
+/** Ce que l'équipe atteste en déclarant un fichier jamais envoyé. */
+const NEVER_SENT_REASON = "Jamais envoyé : vérifié sur CENET, aucune remise.";
 
 export interface CollectionBatchState {
   readonly id: string;
@@ -250,6 +259,63 @@ export class CollectionBatch {
       ...this.state,
       status: "rejected_by_bank",
       rejected: { ...rejection, reason },
+    };
+  }
+
+  /**
+   * **Télécharger vaut envoi** (`plan-procedure-simplifiee.md`, § 2.4) : le
+   * fichier servi et le dépôt s'inscrivent ensemble. Les relectures du dépôt
+   * restent toutes (`markDeposited`) ; s'y ajoute l'échéance, qu'un fichier
+   * envoyé trop tard ne tiendrait plus.
+   *
+   * @param today le jour de Paris.
+   * @throws {CollectionDayReachedError} l'échéance est atteinte, ou inconnue.
+   */
+  send(
+    stamp: StaffStamp,
+    problems: readonly string[],
+    notices: ReadonlyMap<number, CollectionNoticeStatus>,
+    today: string,
+  ): void {
+    this.assertConstituted();
+    const day = this.state.requestedCollectionDay;
+    if (day === null || !day.isAfter(CollectionDay.of(today))) {
+      throw new CollectionDayReachedError(this.state.id, this.state.scheme, day?.value ?? null);
+    }
+    this.recordDownload(stamp.at);
+    this.markDeposited(stamp, problems, notices);
+  }
+
+  /**
+   * **« Je ne l'ai pas envoyé »** : un lot dit envoyé dont le fichier n'est
+   * jamais parti. Même fin que le rejet par la banque — terminal, la trace du
+   * dépôt reste, les commandes redeviennent à prélever — sous sa propre
+   * origine : écrire que la banque a rejeté serait faux.
+   *
+   * Permis APRÈS l'échéance, contrairement au rejet : c'est la seule sortie
+   * d'un fichier oublié, qui resterait sinon « prélevé » pour toujours.
+   *
+   * @param returnedDebtors les payeurs dont la ligne a un retour enregistré.
+   * @param remittanceSigned quelqu'un atteste avoir signé la remise sur CENET.
+   */
+  declareNeverSent(
+    stamp: StaffStamp,
+    returnedDebtors: readonly string[],
+    remittanceSigned: boolean,
+  ): void {
+    if (this.state.status !== "deposited") {
+      throw new NeverSentNotDepositedError(this.state.id, this.state.status);
+    }
+    if (returnedDebtors.length > 0) {
+      throw new NeverSentHasReturnsError(returnedDebtors);
+    }
+    if (remittanceSigned) {
+      throw new NeverSentButSignedError(this.state.id);
+    }
+    this.state = {
+      ...this.state,
+      status: "rejected_by_bank",
+      rejected: { ...stamp, reason: NEVER_SENT_REASON, origin: "never_sent" },
     };
   }
 

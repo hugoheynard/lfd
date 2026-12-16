@@ -5,6 +5,7 @@ import type { LivePointagesView } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
+import { inBatches } from '../../shared/in-batches';
 import { PermissionsStore } from '../../auth/permissions.store';
 
 const POINTAGES_URL = `${B2B_API_BASE}/admin/accounting/adjustments/pointages`;
@@ -30,12 +31,18 @@ export class PointedOrders {
       return new Set();
     }
     try {
-      const view = await firstValueFrom(
-        this.http.get<LivePointagesView>(POINTAGES_URL, {
-          params: new HttpParams().set('orderIds', rows.map((row) => row.id).join(',')),
-        }),
+      const pointed = await inBatches(
+        rows.map((row) => row.id),
+        async (ids) => {
+          const view = await firstValueFrom(
+            this.http.get<LivePointagesView>(POINTAGES_URL, {
+              params: new HttpParams().set('orderIds', ids.join(',')),
+            }),
+          );
+          return view.pointages.map((pointage) => pointage.orderId);
+        },
       );
-      return new Set(view.pointages.map((pointage) => pointage.orderId));
+      return new Set(pointed);
     } catch {
       return null;
     }

@@ -73,7 +73,20 @@ export type {
   CollectionProcedureMonthlyOverLimitView,
 } from "./collection-procedure-bank-limits.js";
 export type {
+  BlockedRevenueClientView,
+  BlockedRevenueLineView,
+  BlockedRevenueReasonView,
+  BlockedRevenueStageView,
+  BlockedRevenueView,
+} from "./blocked-revenue.js";
+export type {
+  ClosureBalanceCaseName,
+  ClosureBalanceCaseView,
+  ClosureBalanceView,
+} from "./closure-balance.js";
+export type {
   ClosureInvoiceDayKindView,
+  ClosureInvoicePaymentView,
   ClosureInvoiceRowView,
   ClosureInvoiceStatusView,
   ClosureInvoicesTableView,
@@ -206,6 +219,9 @@ export {
   ORDER_COLLECTION_STATE_LABELS,
   constituteBatchesPayloadSchema,
   rejectBatchByBankPayloadSchema,
+  sendClosureBatchesPayloadSchema,
+  redoClosureBatchesPayloadSchema,
+  declareNeverSentPayloadSchema,
   settleOrderOtherwisePayloadSchema,
 } from "./collection-batch.js";
 export type {
@@ -218,6 +234,7 @@ export type {
   CollectionCycleView,
   CollectionExclusionReasonView,
   CollectionExclusionView,
+  CollectionLineEarlierCycleView,
   CollectionLineNoticeView,
   CollectionNoticeKindView,
   CollectionNoticeStatusView,
@@ -228,6 +245,9 @@ export type {
   ConstitutedBatchesView,
   OrderCollectionStateView,
   RejectBatchByBankPayload,
+  SendClosureBatchesPayload,
+  RedoClosureBatchesPayload,
+  DeclareNeverSentPayload,
   SettleOrderOtherwisePayload,
 } from "./collection-batch.js";
 export type {
@@ -1722,6 +1742,15 @@ export {
   type RevenueShare,
   type RevenueTotals,
 } from "./revenue-report.js";
+export {
+  ADOPTION_HORIZONS,
+  orderAdoptionQuerySchema,
+  type AdoptionCounts,
+  type AdoptionHorizon,
+  type AdoptionShare,
+  type OrderAdoptionQuery,
+  type OrderAdoptionView,
+} from "./order-adoption.js";
 export {
   DEFAULT_MADE_TO_ORDER_MONTH_WINDOW,
   MADE_TO_ORDER_MAX_PERIOD_DAYS,

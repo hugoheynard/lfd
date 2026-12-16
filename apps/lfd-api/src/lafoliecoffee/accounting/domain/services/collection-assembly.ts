@@ -97,6 +97,8 @@ export interface AssemblyInput {
   readonly collectionForms: ReadonlyMap<string, CollectionFormName>;
   readonly consumedMandates: ReadonlySet<string>;
   readonly companyNames: ReadonlyMap<string, string>;
+  /** Les payeurs qui sont nos restaurants maintenant : aucun de leurs bons ne se prélève. */
+  readonly inHousePayers: ReadonlySet<string>;
   readonly liveSchemes: readonly SepaScheme[];
   /** Les factures émises (380) qui couvrent ces bons, par bon (E4). */
   readonly invoices: ReadonlyMap<string, CollectableInvoice>;
@@ -125,12 +127,24 @@ export interface AssemblyInput {
 /**
  * Le verdict sur le moyen figé, sauf un bon sans mandat d'un payeur passé
  * au virement depuis : celui-là sort du prélèvement comme un virement.
+ *
+ * Un payeur **maison** n'est jamais prélevé, quelle que soit la date de la
+ * commande (Hugo, 2026-12-15) : son bon est écarté et nommé, au lieu de
+ * disparaître — « Réglée autrement » l'en sort. Jugé ici parce que le payeur
+ * d'un vieux bon se résout par son suivi à date, que SQL ne connaît pas.
  */
 function judged(order: CollectableOrder, context: VerdictContext, input: AssemblyInput): Verdict {
   const verdict = judgeMandate(order, context);
+  const payerId = billedPayerOf(order, input.follows);
+  if (
+    input.inHousePayers.has(payerId) &&
+    (verdict.kind === "debit" || verdict.kind === "exclude")
+  ) {
+    return { kind: "exclude", reason: "in_house_payer", payerId };
+  }
   return verdict.kind === "exclude" &&
     verdict.reason === "no_mandate" &&
-    input.currentMeansOf?.(billedPayerOf(order, input.follows)) === "bank_transfer"
+    input.currentMeansOf?.(payerId) === "bank_transfer"
     ? { kind: "bank_transfer", payerId: verdict.payerId }
     : verdict;
 }

@@ -97,6 +97,13 @@
                 [routerLink]="['/comptes-clients', bill.payerCompanyId, 'facturation']"
                 >Fiche du client</a
               >
+              <a
+                class="client-link"
+                routerLink="/comptabilite/dossier-de-facturation"
+                [queryParams]="{ societe: bill.payerCompanyId }"
+                data-invoice-dossier
+                >Dossier de facturation</a
+              >
             </fold-card>
           </div>
 

@@ -58,10 +58,12 @@ function urgency(row: CollectionProcedureRowView): string {
   return deadline === null ? '9999-12-31T23:59' : `${deadline.day}T${deadline.time}`;
 }
 
-/** Le jour de la prochaine clôture à venir, ou `null`. */
-function nextClosureDay(rows: readonly CollectionProcedureRowView[]): string | null {
-  const days = rows.filter((row) => row.phase === 'upcoming').map((row) => row.closureDay);
-  return days.length === 0 ? null : days.reduce((min, current) => (current < min ? current : min));
+/** La clôture à venir la plus proche, ou `null`. */
+export function nextClosureOf(
+  rows: readonly CollectionProcedureRowView[],
+): CollectionProcedureRowView | null {
+  const upcoming = rows.filter((row) => row.phase === 'upcoming');
+  return upcoming.sort((a, b) => a.closureDay.localeCompare(b.closureDay))[0] ?? null;
 }
 
 /**
@@ -90,7 +92,7 @@ export function nextActionOf(rows: readonly CollectionProcedureRowView[]): Proce
       tone: late ? 'alert' : 'warning',
     };
   }
-  const next = nextClosureDay(rows);
+  const next = nextClosureOf(rows)?.closureDay ?? null;
   return {
     row: null,
     text:

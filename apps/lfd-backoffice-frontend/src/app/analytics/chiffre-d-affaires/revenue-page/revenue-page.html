@@ -60,6 +60,14 @@
 
           <app-revenue-bars-card />
 
+          <app-revenue-share-card
+            title="Par activité"
+            subtitle="Clients pros, d’après le code NAF de leur société"
+            percentLabel="% du CA pro"
+            [rows]="activity()"
+            [total]="proTotal()"
+          />
+
           <div class="shares">
             <app-revenue-share-card
               title="Pros et particuliers"
@@ -70,13 +78,6 @@
               title="Retrait ou livraison"
               [rows]="fulfillment()"
               [total]="total()"
-            />
-            <app-revenue-share-card
-              title="Par activité"
-              subtitle="Clients pros, d’après le code NAF de leur société"
-              percentLabel="% du CA pro"
-              [rows]="activity()"
-              [total]="proTotal()"
             />
           </div>
 

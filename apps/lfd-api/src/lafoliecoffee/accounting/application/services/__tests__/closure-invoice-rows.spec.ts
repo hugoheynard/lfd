@@ -104,6 +104,7 @@ describe("closureInvoiceRows — les factures d'une clôture, une ligne par fact
       expect.objectContaining({
         status: "to_issue",
         orderCount: 1,
+        orderIds: [kept.orderId],
         htCents: vat.taxableBaseCents,
         vatCents: vat.vatCents,
         ttcCents: vat.totalCents,
@@ -223,6 +224,22 @@ describe("closureInvoiceRows — les factures d'une clôture, une ligne par fact
     expect(rows.map((row) => [row.status, row.notice])).toEqual([
       ["issued", "send_requested"],
       ["to_issue", null],
+    ]);
+  });
+
+  it("dit comment chacune se règle : figé pour une émise, de la période pour une à venir", () => {
+    const rows = closureInvoiceRows(
+      input({
+        issued: [{ ...ISSUED, collectionMeans: "sepa_debit" }],
+        board: board([
+          group({ collectionMeans: "bank_transfer", budgetCommitmentNumber: "1300012345" }),
+        ]),
+      }),
+    );
+
+    expect(rows.map((row) => [row.payment, row.commitmentNumber])).toEqual([
+      [{ means: "sepa_debit", mandateReference: "RUM-1" }, null],
+      [{ means: "bank_transfer", mandateReference: null }, "1300012345"],
     ]);
   });
 

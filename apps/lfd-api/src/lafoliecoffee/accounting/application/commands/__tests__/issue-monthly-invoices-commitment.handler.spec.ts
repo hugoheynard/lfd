@@ -1,3 +1,4 @@
+import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -169,6 +170,7 @@ function harness(
     events,
     clock,
     uow,
+    new FixedInHousePayers(),
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));

@@ -37,6 +37,13 @@ export class CatalogueService {
     );
   }
 
+  /** Le catalogue vendu en CSV ; en `blob`, pour garder le BOM qu'attend le tableur. */
+  exportCsv(): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${B2B_API_BASE}/admin/catalog/export.csv`, { responseType: 'blob' }),
+    );
+  }
+
   /**
    * **L'écran Catalogue en une lecture** — la vue publiée, le paramétrage, les
    * marqueurs du sur mesure si le poste les lit, et le numéro `catalog-admin`

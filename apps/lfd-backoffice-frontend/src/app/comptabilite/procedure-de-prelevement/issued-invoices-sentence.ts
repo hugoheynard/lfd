@@ -1,7 +1,7 @@
 import type { MonthlyInvoiceReportView } from '@lfd/backoffice-contracts';
 
 import { day } from '../invoice-dossier-format';
-import { periodLastDay } from './month-invoices/month-invoices';
+import { periodLastDay } from './closure-invoices/issued-invoice-facts';
 
 /**
  * Le compte rendu d'une émission, en une phrase : ce qui est parti, ce qui

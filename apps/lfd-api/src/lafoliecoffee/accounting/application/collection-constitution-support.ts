@@ -3,6 +3,7 @@ import {
   CollectionNotYetOpenError,
   CollectionRowsLockMissingError,
 } from "../domain/errors/collection-errors.js";
+import type { InHousePayersReader } from "../../account/domain/ports/in-house-payers.reader.js";
 import type { CollectionCalendarReader } from "../domain/ports/collection-calendar.reader.js";
 import type {
   CollectableOrder,
@@ -49,6 +50,8 @@ export interface ConstitutionReaders {
   readonly mandates: CollectionMandatesReader;
   /** Le moyen d'encaissement des payeurs, en une lecture (K9). */
   readonly means: PayersCollectionMeansReader;
+  /** Nos restaurants, lus après le verrou des bons : jamais prélevés. */
+  readonly inHouse: InHousePayersReader;
   /**
    * Le calendrier de la facture (M3) : le cycle du lot va de clôture en
    * clôture du calendrier — celles d'au moins un payeur.
@@ -66,6 +69,12 @@ export interface ReadAssembly {
   readonly assembly: Assembly;
   /** Les raisons sociales des payeurs et des sites lus — l'aperçu les nomme. */
   readonly companyNames: ReadonlyMap<string, string>;
+  /** Les factures émises des candidats, par bon. */
+  readonly invoices: AssemblyInput["invoices"];
+  /** Qui paie pour qui : le payeur d'un bon écarté se nomme avec. */
+  readonly follows: AssemblyInput["follows"];
+  /** Le moyen de chaque payeur : une facture sans mandat peut être passée au virement depuis. */
+  readonly means: PayersCollectionMeans;
 }
 
 /**
@@ -151,10 +160,22 @@ export async function readAssembly(
     currentMeansOf: (payer) => means.latest(payer),
     orders,
     ...parties,
+    inHousePayers: await readers.inHouse.inHouseAmong(payers),
     liveSchemes: await readers.cycle.liveSchemes(legalEntityId, cycle.closesAt),
     invoicingFloor: mode.simulateUninvoiced ? null : await readers.cycle.invoicingFloor(),
   });
-  return { cycle, previousClosure, calendar, floor, assembly, companyNames: parties.companyNames };
+  const { companyNames, invoices, follows } = parties;
+  return {
+    cycle,
+    previousClosure,
+    calendar,
+    floor,
+    assembly,
+    companyNames,
+    invoices,
+    follows,
+    means,
+  };
 }
 
 /** Ce que les candidats appellent : factures, payeurs, sites, mandats et noms. */

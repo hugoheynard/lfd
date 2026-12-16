@@ -1,4 +1,4 @@
-import { type AdminOrderRow, adminOrdersQuerySchema } from "@lfd/contracts";
+import { type AdminOrderRow, adminOrdersQuerySchema, instantToLocal } from "@lfd/contracts";
 
 import { InscribedOrdersReader } from "../../../../../production/channels/commerce/index.js";
 import {
@@ -19,6 +19,7 @@ import {
   type AdminOrderListSlice,
 } from "../../../domain/ports/admin-order-list.reader.js";
 import { AdminOrderCursor } from "../../../domain/value-objects/admin-order-cursor.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { ListAdminOrdersHandler } from "../list-admin-orders.handler.js";
 import { ListAdminOrdersQuery } from "../list-admin-orders.query.js";
 
@@ -131,7 +132,13 @@ function handlerOf(
   staff: StaffAuthorDirectory = new OneAuthorDirectory(),
   inscribed: InscribedOrdersReader = new FixedInscribedOrders(),
 ): ListAdminOrdersHandler {
-  return new ListAdminOrdersHandler(reader, reviews, staff, inscribed);
+  return new ListAdminOrdersHandler(
+    reader,
+    reviews,
+    staff,
+    inscribed,
+    new FixedClock(new Date(LATEST)),
+  );
 }
 
 const offPlanRowOf = (id: string): AdminOrderRow => ({ ...rowOf(id, EARLIER), offPlan: true });
@@ -218,7 +225,9 @@ describe("ListAdminOrdersHandler", () => {
 
     await handlerOf(reader).execute(queryOf({ view: "to_review" }));
 
-    expect(reader.received.map((criteria) => criteria.view)).toEqual(["to_review"]);
+    expect(reader.received.map(({ view, today }) => [view, today])).toEqual([
+      ["to_review", instantToLocal(new Date(LATEST)).day],
+    ]);
   });
 
   it("porte sur chaque ligne son visa en cours, nommé en une lecture de l'annuaire pour la page", async () => {

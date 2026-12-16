@@ -835,6 +835,29 @@ réceptions, pas les factures qui partiront. Au-dessus d'elle, l'onglet
   (`GetClosureInvoicesTableHandler`), calcul pur `closureInvoiceRows` ; écran
   `procedure-de-prelevement/closure-invoices/`.
 
+### 13.1 bis Les bons, repliés sous leur facture (Hugo, 2026-12-15)
+
+Chaque facture ouvre un tiroir, fermé à l'arrivée, avec ses commandes
+(`ordersByInvoice`). Une facture émise se reconnaît au
+numéro que la commande porte ; une facture à venir dit ses bons
+(`ClosureInvoiceRowView.orderIds`). La colonne « Client » ne paraît dans le
+tiroir que si un bon est au nom d'un sous-compte. Les commandes sans facture
+(réception à confirmer, reste à relivrer, devis rangé) se listent dessous,
+sous « Commandes sans facture » ; si la table des factures est illisible,
+toutes y sont. Un chiffre clé choisi ne garde que les factures qui ont une
+commande de ce statut, et ouvre leur tiroir.
+
+### 13.1 ter Une seule table, et le règlement en tête (Hugo, 2026-12-15)
+
+Les factures ne se listent que là : la carte du dessous (`month-invoices`)
+garde la clôture, ses lots, la tentative automatique et les devis en attente.
+La colonne **Règlement** suit le client (`ClosureInvoiceRowView.payment`) :
+« Prélèvement », « Prélèvement · mandat manquant », « Virement », « Rien à
+payer » — figé sur une facture émise (`invoiceCollectionMeansOf`), celui de la
+période du payeur pour une facture à venir. L'échéance est sous le jour de la
+facture ; le mandat, l'engagement, « émise en retard » et les bons laissés
+dehors sont en tête du tiroir.
+
 ### 13.1 Le badge et le bouton comptent des factures
 
 Le badge de l'onglet « Factures » compte les factures qui vont être produites
@@ -899,3 +922,41 @@ admin/accounting/collection-procedure/send-invoice-notices`, une fois par
   envoyée comme avant ; « Envoyer » prend toutes les retenues non envoyées de
   la clôture, quel que soit le réglage au moment de leur émission. Allumer
   l'automatique ne relâche rien.
+
+## 15. Trois onglets, et l'argent bloqué (✅ en production le 2026-12-16)
+
+Décidé par Hugo le 2026-12-15. La Comptabilité de La Folie Coffee est **une page à
+trois onglets**, sans menu secondaire :
+
+| Onglet              | Adresse                                  | Ce qu'on y voit                                            |
+| ------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| Prélèvement         | `/comptabilite/procedure-de-prelevement` | ce qu'il faut faire, la prochaine clôture, l'argent bloqué |
+| Clôtures            | `/comptabilite/clotures`                 | la table du § 11                                           |
+| Blocage des crédits | `/comptabilite/blocages-prelevement`     | les clients passés à la carte                              |
+
+**L'argent bloqué** (`GET admin/accounting/collection-procedure/blocked-revenue`)
+additionne deux calculs existants, sans rien rejuger (`blockedRevenue`) :
+
+- **pas pu être facturé** : les factures retenues aux clôtures passées, sur six mois,
+  lues au tableau des clôtures (`closureBoard`) ;
+- **facturé, pas prélevable** : les factures que l'assemblage du fichier écarte
+  (`assembleCollection`), pour leur total figé ;
+- **à corriger avant la prochaine clôture** : hors du total, encore rattrapable.
+
+Un bon ne compte qu'une fois. N'y sont pas : nos restaurants, et les prélèvements
+**rejetés** par la banque, qui se suivent dans les retours.
+
+## 16. Le bilan d'une clôture (✅ en production le 2026-12-16)
+
+En tête des factures d'une clôture : le total facturé, ce qui rentre, ce qui ne
+rentre pas et pourquoi. Il vient avec la table (`ClosureInvoicesTableView.balance`).
+
+- **Chaque facture est dans une seule case**, la première règle qui s'applique gagne
+  (`placeOf`) : son règlement, sinon le verdict du fichier aujourd'hui, sinon l'état de
+  ses bons, sinon le virement si son payeur y est passé, sinon **« À vérifier »**.
+- **Avant l'émission, c'est une prévision** : les factures à venir se rangent par le
+  moyen et le mandat que l'émission y mettrait.
+- **Hors du total** : les factures retenues et les devis de période. Les avoirs ne
+  sont pas déduits.
+- Un mandat tenu par une autre société tombe dans « À vérifier ».
+- Un bilan passé peut grossir : un devis facturé plus tard s'inscrit sur sa clôture.

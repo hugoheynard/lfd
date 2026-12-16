@@ -289,7 +289,8 @@ export const adminOrdersQuerySchema = z
      * tentatives — annulées sans avoir jamais été payées (décidé par Hugo le
      * 2026-11-13 : elles gardent leur numéro, mais se consultent à part).
      * `to_review` : les commandes passées par un client pro seul qui
-     * attendent un visa, ou modifiées depuis le leur.
+     * attendent un visa, ou modifiées depuis le leur, tant qu'elles restent à
+     * servir : ni remises, ni d'un jour passé.
      */
     view: adminOrderListViewSchema.optional(),
     /** L'ordre de la liste ; absent : `placed_desc`. Un autre ordre exclut le `cursor`. */

@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
@@ -41,6 +42,7 @@ async function render(
   TestBed.configureTestingModule({
     imports: [NosEtablissementsPage],
     providers: [
+      provideRouter([]),
       { provide: CollectionTestsService, useValue: new FakeApi() },
       {
         provide: PermissionsStore,

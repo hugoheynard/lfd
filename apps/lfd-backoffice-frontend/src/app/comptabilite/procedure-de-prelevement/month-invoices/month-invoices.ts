@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { instantToLocal, type BudgetCommitmentView } from '@lfd/contracts';
 import {
   type MonthlyClosureBatchView,
   type MonthlyClosureView,
@@ -17,20 +16,8 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
-import { budgetCommitmentLabel } from '../../../commandes/budget-commitment';
-import { dueCell } from '../../chorus-due-wording';
 import { longDay, periodWithModes } from '../../collection-month-wording';
-import { day, euros, instant } from '../../invoice-dossier-format';
-
-const INVOICE_COLUMNS: readonly FoldTableColumn[] = [
-  { key: 'number', label: 'Facture' },
-  { key: 'payer', label: 'Payeur' },
-  { key: 'orders', label: 'Bons', numeric: true },
-  { key: 'total', label: 'Total TTC', numeric: true },
-  { key: 'due', label: 'Échéance' },
-  { key: 'mandate', label: 'Mandat (RUM)' },
-  { key: 'commitment', label: 'Engagement' },
-];
+import { euros, instant } from '../../invoice-dossier-format';
 
 const QUOTE_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'number', label: 'Devis' },
@@ -39,40 +26,6 @@ const QUOTE_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'total', label: 'Total TTC', numeric: true },
   { key: 'shelved', label: 'Rangé et envoyé' },
 ];
-
-const SIGNAL_COLUMNS: readonly FoldTableColumn[] = [
-  { key: 'payer', label: 'Payeur' },
-  { key: 'mandate', label: 'Mandat (RUM)' },
-  { key: 'commitment', label: 'Engagement' },
-  { key: 'message', label: 'Pourquoi la facture n’est pas partie' },
-];
-
-export interface MonthlyInvoiceRow {
-  readonly key: string;
-  readonly number: string;
-  readonly payerName: string;
-  readonly orderCount: number;
-  readonly total: string;
-  readonly due: string;
-  /** « — » quand aucun mandat unique n'a été figé. */
-  readonly mandate: string;
-  /** Cf. {@link commitmentLabel}. */
-  readonly commitment: string;
-  /** « Émise en retard, le … » quand elle l'a été après la période ; `null` sinon. */
-  readonly late: string | null;
-  /** « Bons non facturables : … », ou `null`. */
-  readonly unbillable: string | null;
-}
-
-export interface MonthlySignalRow {
-  readonly key: string;
-  readonly payerName: string;
-  /** « — » pour la facture des bons sans mandat. */
-  readonly mandate: string;
-  /** Cf. {@link commitmentLabel}. */
-  readonly commitment: string;
-  readonly message: string;
-}
 
 /** Un devis de période en attente de son engagement, dans la carte d'une clôture. */
 export interface MonthlyQuoteRow {
@@ -102,25 +55,6 @@ export function batchSentence(batch: MonthlyClosureBatchView): string {
   );
 }
 
-/**
- * Une facture émise après le dernier jour de sa période porte le jour réel de
- * son émission — jamais antidatée : l'écran le dit, la période reste la même.
- *
- * @param lastDay `AAAA-MM-JJ`, la veille de la clôture (R3).
- */
-export function lateSentence(issuedOn: string, lastDay: string): string | null {
-  return issuedOn > lastDay ? `Émise en retard, le ${day(issuedOn)}` : null;
-}
-
-/**
- * **L'engagement budgétaire d'une facture** (organisme public, une facture par
- * engagement) : « n° 1300012345 · service SRV-01 », l'une ou l'autre part
- * seule quand l'autre est vide, « — » sans engagement.
- */
-export function commitmentLabel(commitment: BudgetCommitmentView | undefined): string {
-  return budgetCommitmentLabel(commitment) ?? '—';
-}
-
 /** La tentative automatique du mois, en une phrase. */
 export function autopilotSentence(run: MonthlyInvoiceAutopilotRunView): string {
   const at = instant(run.ranAt);
@@ -139,22 +73,13 @@ export function autopilotSentence(run: MonthlyInvoiceAutopilotRunView): string {
   }
 }
 
-/** `AAAA-MM-JJ` — le dernier jour (Paris) de la période : la veille de sa clôture. */
-export function periodLastDay(periodClosesAtIso: string): string {
-  return instantToLocal(new Date(new Date(periodClosesAtIso).getTime() - 1)).day;
-}
-
 /**
- * **Les factures de la période** (plan `facture-emise.md` ; par clôture depuis R3) :
- * émises la veille de la clôture à 23h55, une par payeur légal et par mandat (E4b) ;
- * les factures SIGNALÉES (refusées, avec le geste de sortie). Le bouton qui émet ou
- * reprend vit en tête de l'onglet « Factures » depuis le 2026-10-24 : il est
- * compté sur les réceptions confirmées, que cette carte ne lit pas.
- * Le lot du 1er encaisse ces factures — il n'y a plus d'arrêté à figer.
+ * **La clôture** sous la table de ses factures : ses lots en une phrase, la
+ * tentative automatique, les devis de période qui attendent leur engagement.
+ * Les factures, émises et retenues, sont dans la table du dessus
+ * (`ClosureInvoices`) et nulle part ailleurs (Hugo, 2026-12-15).
  *
- * Depuis M4c (plan `plan-rythme-de-facturation.md`, §16.13), une carte par
- * CLÔTURE : son titre dit les modes qui y closent quand ils sont mêlés, et
- * elle nomme ses lots.
+ * Son titre dit les modes qui y closent quand ils sont mêlés (M4c).
  */
 @Component({
   selector: 'app-month-invoices',
@@ -179,15 +104,13 @@ export class MonthInvoices {
   /** L'échec de la lecture : il ne coûte que cette carte. */
   readonly error = input<string | null>(null);
 
-  protected readonly invoiceColumns = INVOICE_COLUMNS;
-  protected readonly signalColumns = SIGNAL_COLUMNS;
   protected readonly quoteColumns = QUOTE_COLUMNS;
   protected readonly rowKey = (row: { readonly key: string }): string => row.key;
 
   protected readonly title = computed(() => {
     const view = this.view();
     const period = view === null ? '' : periodWithModes(view.periodLabel, view.modes);
-    return `Les factures ${period}`;
+    return `La clôture ${period}`;
   });
 
   protected readonly subtitle = computed(() => {
@@ -232,43 +155,6 @@ export class MonthInvoices {
       : `La facture par période est en service à partir du ${longDay(view.floorAt)} ; ` +
           `les bons d’avant gardent l’arrêté de facturation du lot.`;
   });
-
-  protected readonly invoices = computed((): readonly MonthlyInvoiceRow[] => {
-    const view = this.view();
-    return (view?.invoices ?? []).map((invoice) => ({
-      key: invoice.invoiceId,
-      number: invoice.number,
-      payerName: invoice.payerName,
-      orderCount: invoice.orderCount,
-      total: euros(invoice.totalCents),
-      due: dueCell(invoice.dueOn, invoice.chorus),
-      mandate: invoice.mandateReference ?? '—',
-      commitment: commitmentLabel(invoice.budgetCommitment),
-      late:
-        view === null ? null : lateSentence(invoice.issuedOn, periodLastDay(view.periodClosesAt)),
-      unbillable:
-        invoice.unbillableOrders.length === 0
-          ? null
-          : `Bons non facturables, laissés hors de la facture : ${invoice.unbillableOrders.join(', ')}`,
-    }));
-  });
-
-  protected readonly signaled = computed((): readonly MonthlySignalRow[] =>
-    (this.view()?.signaled ?? []).map((row) => ({
-      // Un payeur a une issue PAR MANDAT ET PAR ENGAGEMENT (E4b, E4′) : la RUM,
-      // le numéro et le code service complètent la clé.
-      key: [
-        row.payerCompanyId,
-        row.mandateReference ?? '',
-        row.budgetCommitment?.number ?? '',
-        row.budgetCommitment?.serviceCode ?? '',
-      ].join(':'),
-      payerName: row.payerName,
-      mandate: row.mandateReference ?? '—',
-      commitment: commitmentLabel(row.budgetCommitment),
-      message: row.message,
-    })),
-  );
 
   /**
    * Les devis de période de la clôture qui attendent leur engagement

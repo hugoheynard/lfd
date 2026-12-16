@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal, untracked } from '@angular/core';
 import type { StaffMeView, StaffPermission } from '@lfd/backoffice-contracts';
 import { firstValueFrom, timeout } from 'rxjs';
 
@@ -111,8 +111,18 @@ export class PermissionsStore {
     return this.permissions().includes(permission);
   }
 
-  /** Charge une fois. Les appels concurrents partagent la même lecture. */
-  async ensureLoaded(): Promise<void> {
+  /**
+   * Charge une fois. Les appels concurrents partagent la même lecture.
+   *
+   * `untracked` : un effet qui appelle cette méthode ne doit pas dépendre de
+   * l'état qu'elle change. Sinon un échec relance l'effet, donc la lecture, en
+   * boucle — c'est à l'écran de proposer « Réessayer ».
+   */
+  ensureLoaded(): Promise<void> {
+    return untracked(() => this.loadOnce());
+  }
+
+  private async loadOnce(): Promise<void> {
     if (this.state() === 'ready' || this.state() === 'denied') {
       return;
     }

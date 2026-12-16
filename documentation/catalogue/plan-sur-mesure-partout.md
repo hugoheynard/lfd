@@ -78,9 +78,7 @@ marqueur ne peut **pas** être un `*`.
 Le CA par secteur existe (`apps/lfd-api/src/lafoliecoffee/growth/application/queries/get-sector-revenue.handler.ts`).
 **Aucun rapport « ventes par article » n'a été trouvé** (recherche `ventes par
 article` dans le back-office et `documentation/`, vide le 2026-10-30 — un grep
-vide n'est pas une preuve, à confirmer au lot R). Le tableau de bord de la
-comptabilité compte des articles en vente, pas des ventes
-(`apps/lfd-backoffice-frontend/src/app/comptabilite/tableau-de-bord/tableau-de-bord-page.html:140`).
+vide n'est pas une preuve, à confirmer au lot R).
 
 ## 2. La décision structurante : le snapshot fige
 

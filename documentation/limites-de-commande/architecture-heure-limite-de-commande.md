@@ -638,20 +638,19 @@ bug dans le calcul de TVA.
 
 ### L'écran, et pourquoi il est là où il est
 
-Le réglage vit sous **« Comptabilité → Surtaxe de retard »**
-(`/comptabilite/surtaxe-de-retard`), une vue à lui, gardée par **son propre
+Le réglage vit sous **« Réglages → Commandes → Surtaxe de retard »**
+(`/reglages/commandes/surtaxe-de-retard`), une vue à lui, gardée par **son propre
 droit, `b2b_late_fee`** — lecture pour l'écran et `GET /admin/order-late-fee`,
 écriture pour `PUT` et `DELETE`. Accordé à `admin` et `comptabilite`, à eux
 seuls.
 
-⚠️ **Il a vécu sous « Réglages » et sous `b2b_settings` jusqu'au 2026-09-29.**
-Hugo l'en a sorti (« c'est très spécifique ça ») : `b2b_settings` édite toutes
-les règles de la plateforme et le commercial le lit, alors que le montant d'une
-pénalité facturée relève de la comptabilité. L'ancienne adresse
-`/reglages/surtaxe-de-retard` redirige vers la nouvelle. Afficher la surtaxe
-sur une commande, un bon ou un mail n'en dépend pas : seul le **réglage** est
-muré par ce droit. Le paragraphe ci-dessous sur « les Réglages plutôt que
-l'espace B2B » est historique.
+Elle est rangée à côté de l'heure limite (décidé par Hugo le 2026-12-15), mais
+**pas sous `b2b_settings`** : ce droit édite toutes les règles de la plateforme
+et le commercial le lit, alors que le montant d'une pénalité facturée relève de
+la comptabilité. Les anciennes adresses `/reglages/surtaxe-de-retard` et
+`/comptabilite/surtaxe-de-retard` redirigent. Afficher la surtaxe sur une
+commande, un bon ou un mail ne dépend pas de ce droit : seul le **réglage** est
+muré.
 
 Les deux autres ajustements de panier vivent pourtant sous « Retraits &
 livraisons », et y poser le troisième aurait été le geste facile. Mais ces

@@ -4,8 +4,16 @@ import { AttestBankReturnCheckHandler } from "./application/commands/attest-bank
 import { AttestCollectionBatchHandler } from "./application/commands/attest-collection-batch.handler.js";
 import { WithdrawCollectionBatchAttestationHandler } from "./application/commands/withdraw-collection-batch-attestation.handler.js";
 import { WithdrawBankReturnCheckHandler } from "./application/commands/withdraw-bank-return-check.handler.js";
+import { DeclareCollectionBatchNeverSentHandler } from "./application/commands/declare-collection-batch-never-sent.handler.js";
+import { RedoCollectionBatchesHandler } from "./application/commands/redo-collection-batches.handler.js";
+import { SendCollectionBatchesHandler } from "./application/commands/send-collection-batches.handler.js";
+import { AdminCollectionClosuresController } from "./http/admin-collection-closures.controller.js";
 import { GetCollectionProcedureHandler } from "./application/queries/get-collection-procedure.handler.js";
 import { ClosureUpcomingInvoices } from "./application/services/closure-upcoming-invoices.js";
+import { GetBlockedRevenueHandler } from "./application/queries/get-blocked-revenue.handler.js";
+import { ClosureBalanceReading } from "./application/services/closure-balance-reading.js";
+import { InvoiceOrderStatesReader } from "./domain/ports/invoice-order-states.reader.js";
+import { PrismaInvoiceOrderStatesReader } from "./infrastructure/prisma-invoice-order-states.reader.js";
 import { GetClosureInvoicesTableHandler } from "./application/queries/get-closure-invoices-table.handler.js";
 import { UpcomingInvoicesCounter } from "./domain/ports/upcoming-invoices.counter.js";
 import { PayerNamesReader } from "./domain/ports/payer-names.reader.js";
@@ -35,12 +43,18 @@ export const COLLECTION_PROCEDURE_PROVIDERS: readonly Provider[] = [
   GetCollectionProcedureHandler,
   ListCollectionProceduresHandler,
   GetClosureInvoicesTableHandler,
+  GetBlockedRevenueHandler,
+  ClosureBalanceReading,
+  { provide: InvoiceOrderStatesReader, useClass: PrismaInvoiceOrderStatesReader },
   { provide: UpcomingInvoicesCounter, useClass: ClosureUpcomingInvoices },
   { provide: PayerNamesReader, useClass: PrismaPayerNamesReader },
   AttestBankReturnCheckHandler,
   WithdrawBankReturnCheckHandler,
   { provide: BankReturnCheckRepository, useClass: PrismaBankReturnCheckRepository },
   { provide: BankReturnChecksReader, useClass: PrismaBankReturnChecksReader },
+  SendCollectionBatchesHandler,
+  RedoCollectionBatchesHandler,
+  DeclareCollectionBatchNeverSentHandler,
   AttestCollectionBatchHandler,
   WithdrawCollectionBatchAttestationHandler,
   {
@@ -52,6 +66,7 @@ export const COLLECTION_PROCEDURE_PROVIDERS: readonly Provider[] = [
 
 export const COLLECTION_PROCEDURE_CONTROLLERS: readonly Type[] = [
   AdminCollectionProcedureController,
+  AdminCollectionClosuresController,
   AdminCollectionProceduresController,
   AdminBankReturnChecksController,
   AdminCollectionBatchAttestationsController,

@@ -44,7 +44,7 @@ flowchart TB
   subgraph E4["Opérations datées"]
     R6["⑥ Fenêtre d'opération<br/>commande du … au …"]
   end
-  subgraph E5["Comptabilité › Surtaxe de retard<br/>droit b2b_late_fee"]
+  subgraph E5["Réglages › Surtaxe de retard<br/>droit b2b_late_fee"]
     R8["⑧ Surtaxe de retard<br/>montant + taux de TVA,<br/>ajoutée quand une dérogation sert"]
   end
 ```

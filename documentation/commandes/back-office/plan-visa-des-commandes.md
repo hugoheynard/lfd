@@ -38,6 +38,8 @@ Une commande est **à vérifier** quand, ensemble :
 - sa clientèle est **pro** ;
 - elle n'est ni **annulée**, ni une **tentative abandonnée** ;
 - elle a été passée **après la mise en service** ;
+- elle est **encore à servir** : ni remise, ni d'un jour passé (décidé par Hugo
+  le 2026-12-15) ;
 - elle n'a **pas de visa en cours**, ou elle a été **révisée depuis** son
   visa (voir V2).
 

@@ -1,3 +1,4 @@
+import { AccountModule } from "../account/account.module.js";
 import { AdminIssuedInvoicesController } from "./http/admin-issued-invoices.controller.js";
 import { AdminCompanyPeriodQuotesController } from "./http/admin-company-period-quotes.controller.js";
 import { AdminPeriodQuotesController } from "./http/admin-period-quotes.controller.js";
@@ -248,7 +249,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `OrdersModule` n'importe pas la comptabilité, il n'y a pas de cycle. Le
   // guichet du livré corrigé (§ 34) vient des bons de livraison, qui
   // n'importent pas la comptabilité non plus.
-  imports: [CompanySnapshotModule, OrdersModule, DeliveryNotesModule],
+  // `AccountModule` publie qui est un de nos restaurants ; il n'importe pas la
+  // comptabilité non plus.
+  imports: [AccountModule, CompanySnapshotModule, OrdersModule, DeliveryNotesModule],
   controllers: [
     AdminCollectionReturnsController,
     // Trois surfaces de l'application sur l'adresse des entités, à côté de

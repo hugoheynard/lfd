@@ -1,5 +1,6 @@
-<fold-page-layout [title]="title" separator>
-  <p description>
+<!-- Pas de `title` sur le layout : le `<h1>` est dans la page Comptabilité. -->
+<fold-page-layout>
+  <p class="pl-lead">
     Une ligne par clôture, la plus récente en haut&nbsp;: les procédures ouvertes, les clôtures
     manquées et la prochaine de chaque rythme. Ouvrir une ligne pour la suivre onglet par onglet.
   </p>
@@ -14,32 +15,8 @@
     >
       <button foldButton (click)="load()">Réessayer</button>
     </fold-empty-state>
-  } @else if (entityId(); as currentEntityId) {
+  } @else if (entityId() !== null) {
     <div class="pl-stack">
-      @if (cutoffMissing()) {
-        <fold-callout variant="warning" data-cutoff-missing>
-          La limite de dépôt n’est pas réglée&nbsp;: l’outil ne peut pas vous dire jusqu’à quand
-          déposer le fichier à la banque. Un fichier déposé trop tard est prélevé plus tard que la
-          date annoncée à vos clients.
-          <a [routerLink]="entityRoute(currentEntityId)" [fragment]="depositAnchor" data-cutoff-link
-            >Régler la limite de dépôt</a
-          >
-        </fold-callout>
-      }
-      @if (list() !== null) {
-        @let action = nextAction();
-        <fold-callout
-          [variant]="action.tone"
-          [icon]="action.row === null ? 'check' : 'alert'"
-          data-next-action
-        >
-          <strong>{{ action.row === null ? 'Rien à faire' : 'À faire' }}&nbsp;:</strong>
-          {{ action.text }}
-          @if (action.row; as row) {
-            <button actions foldButton (click)="open(row)" data-open-next>Ouvrir</button>
-          }
-        </fold-callout>
-      }
       <div class="pl-filters">
         @if (entityOptions().length > 1) {
           <fold-listbox

@@ -5,7 +5,7 @@
 > B2B/B2C, retrait/livraison, couleurs, transfert) est notée dans
 > [`plan-planche-des-documents-v2.md`](plan-planche-des-documents-v2.md).
 
-**Ce que c'est.** Un écran de la Comptabilité — `/comptabilite/planche-des-documents`
+**Ce que c'est.** Un écran des Réglages — `/reglages/comptabilite/documents`
 — qui montre les papiers tels qu'ils sortent, rendus à partir de **données
 d'exemple fixes** : jamais une vraie commande, **rien d'écrit en base, rien
 d'archivé, rien d'envoyé**. On choisit un document à gauche, l'aperçu PDF
@@ -44,7 +44,7 @@ préfixe** et le **même droit**, et l'écran les assemble :
 
 ```mermaid
 flowchart LR
-  screen["Back-office<br/>Comptabilité › Planche des documents"]
+  screen["Back-office<br/>Réglages › Planche des documents"]
   screen -->|order-sheet-*.pdf| orders["b2b/orders<br/>AdminOrderSheetSpecimensController"]
   screen -->|order-summary.pdf| summary["b2b/orders<br/>AdminOrderSummarySpecimenController"]
   screen -->|in-house-recap.pdf| recaps["b2b/in-house-recaps<br/>AdminInHouseRecapSpecimenController"]

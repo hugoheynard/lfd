@@ -3,7 +3,6 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import type { CollectionBatch } from "../../domain/entities/collection-batch.js";
 import { CollectionBatchDepositedEvent } from "../../domain/events/collection.events.js";
 import { BatchNoticeStatesReader } from "../../domain/ports/batch-notice-states.reader.js";
 import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reader.js";
@@ -11,8 +10,8 @@ import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js
 import { CollectionBatchRepository } from "../../domain/ports/collection-batch.repository.js";
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
 import { MandateRecheckReader } from "../../domain/ports/mandate-recheck.reader.js";
-import { depositRecheckProblems } from "../../domain/services/deposit-recheck.js";
 import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { depositLockedBatch, type BatchDepositPorts } from "../collection-batch-deposit.js";
 import { batchEntity, loadBatchOrFail } from "../collection-batch-support.js";
 import { DepositCollectionBatchCommand } from "./deposit-collection-batch.command.js";
 
@@ -59,25 +58,16 @@ export class DepositCollectionBatchHandler implements ICommandHandler<
       // simultanés se sérialisent, et le second lit ce que le premier a écrit.
       await this.lock.lock(command.batchId);
       const batch = await loadBatchOrFail(this.batches, command.batchId);
-      const problems = await this.recheck(batch);
-      const notices = await this.notices.ofBatch(batch.id);
-      batch.markDeposited({ at, staffId: command.staffUserId }, problems, notices);
-      const collected = await this.orders.ofBatch(batch.id);
-      for (const order of collected) {
-        order.collect(at);
-      }
-      await this.batches.save(batch);
-      await this.orders.saveAll(collected);
+      await depositLockedBatch(this.depositPorts(), batch, at, (problems, notices) => {
+        batch.markDeposited({ at, staffId: command.staffUserId }, problems, notices);
+      });
       const entity = await batchEntity(this.entities, batch);
       await this.events.publishTraced(new CollectionBatchDepositedEvent(batch, entity, at));
     });
   }
 
-  /** Ce qui a changé depuis la constitution — le monde relu, jugé par le domaine. */
-  private async recheck(batch: CollectionBatch): Promise<readonly string[]> {
-    const { lines } = batch;
-    const mandates = await this.mandates.currentOf(lines.map((line) => line.mandateId));
-    const cancelled = await this.cancelled.cancelledAmong(lines.flatMap((line) => line.orderIds));
-    return depositRecheckProblems(lines, mandates, cancelled);
+  private depositPorts(): BatchDepositPorts {
+    const { batches, orders, mandates, cancelled, notices } = this;
+    return { batches, orders, mandates, cancelled, notices };
   }
 }

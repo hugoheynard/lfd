@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { StaffMeView } from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -268,5 +269,23 @@ describe('PermissionsStore — une API qui ne répond pas', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+/**
+ * Régression : sur un échec de `/admin/me`, l'effet de la coquille relançait la
+ * lecture sans fin, jusqu'au `429` pour tous les onglets (2026-12-16).
+ */
+describe('PermissionsStore — appelé depuis un effet', () => {
+  it.each([401, 429, 503])('un échec %i ne relance pas la lecture', async (status) => {
+    TestBed.runInInjectionContext(() => effect(() => void store.ensureLoaded()));
+    TestBed.tick();
+    ctrl.expectOne(`${B2B_API_BASE}/admin/me`).flush(null, { status, statusText: 'Échec' });
+    // Laisse la promesse de la lecture se régler avant de rejouer les effets.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    TestBed.tick();
+
+    ctrl.expectNone(`${B2B_API_BASE}/admin/me`);
+    expect(store.loading()).toBe(false);
   });
 });

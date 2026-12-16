@@ -28,6 +28,7 @@
       À traiter · {{ warningCount() }}
     </button>
   }
+  <app-csv-export-button [load]="exportCsv" fileName="comptes-clients.csv" />
   <!-- Une PAGE, pas un tiroir : on ouvre un compte pendant un appel, on y
        revient, on le garde à l'écran — un tiroir se ferme au premier clic à
        côté et emporte la saisie. -->

@@ -30,6 +30,9 @@ export const LEGACY_FINANCE_PATHS = [
   'chorus-pro',
   'liens-de-paiement',
   'lien-de-paiement-d-essai',
+  'virements-en-retard',
+  'prelevement-d-essai',
+  'nos-etablissements',
 ] as const;
 
 /** Les renvois, à ranger sous `/comptabilite` — un littéral, que la porte `route-access-table` lit. */
@@ -41,4 +44,7 @@ export const LEGACY_FINANCE_REDIRECTS: Routes = [
   { path: 'chorus-pro', pathMatch: 'full', redirectTo: legacyFinanceRedirect },
   { path: 'liens-de-paiement', pathMatch: 'full', redirectTo: legacyFinanceRedirect },
   { path: 'lien-de-paiement-d-essai', pathMatch: 'full', redirectTo: legacyFinanceRedirect },
+  { path: 'virements-en-retard', pathMatch: 'full', redirectTo: legacyFinanceRedirect },
+  { path: 'prelevement-d-essai', pathMatch: 'full', redirectTo: legacyFinanceRedirect },
+  { path: 'nos-etablissements', pathMatch: 'full', redirectTo: legacyFinanceRedirect },
 ];

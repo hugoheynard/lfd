@@ -54,7 +54,7 @@ Légende, sur chaque geste :
 - **Fiche de l'entité** — `/comptabilite/entites-juridiques/:id` (carte
   « Prélèvement automatique » ; les comptes et les mandats à la banque n'y
   sont plus qu'un renvoi vers la procédure depuis le 2026-10-24) ;
-- **Prélèvement d'essai** — `/comptabilite/prelevement-d-essai`.
+- **Prélèvement d'essai** — `/finance/prelevement-d-essai`.
 
 Routes API sous `apps/lfd-api/src/lafoliecoffee/accounting/http/` (abrégé `http/`).
 
@@ -269,6 +269,14 @@ Qui : la comptabilité. Où : Procédure de prélèvement › onglet « Fichier 
   `http/admin-collection-batches.controller.ts:133`, IBAN masqués) et le relire :
   un débiteur par ligne, montants égaux à la somme TTC de ses factures,
   échéance.
+- 🔴 Regarder les lignes marquées **« Autre cycle »** avant de déposer : le lot
+  reprend tout ce qui reste à prélever. Le badge dit la période de la facture
+  reprise, ou « commande d'un cycle passé, **sans facture** » — une commande
+  d'avant la facture du mois, que le pointage ne montre pas
+  (`earlierCycleOf`, `CollectionBatchLineView.earlierCycle`). Une commande qui
+  ne doit pas être prélevée se sort par « Marquer réglée » avant le dépôt.
+  Un de nos restaurants n'entre jamais au lot : ses bons sont écartés et
+  nommés ([`restaurants-maison.md`](../facturation/restaurants-maison.md) § 4).
 - Relire les **exclusions** (sans mandat, payeur détaché, mandat ponctuel déjà
   débité, créancier ambigu…). Une **société sans mandat** ne bloque pas le
   dépôt (décidé par Hugo le 2026-12-01) : ses bons sont écartés `no_mandate`,

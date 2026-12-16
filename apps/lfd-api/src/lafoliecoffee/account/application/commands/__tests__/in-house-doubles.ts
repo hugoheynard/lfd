@@ -4,6 +4,7 @@ import {
   type InHouseBillingNeighbours,
 } from "../../../domain/ports/in-house-billing-neighbours.reader.js";
 import { InHousePayerReader } from "../../../domain/ports/in-house-payer.reader.js";
+import { InHousePayersReader } from "../../../domain/ports/in-house-payers.reader.js";
 import { InHousePayerRepository } from "../../../domain/ports/in-house-payer.repository.js";
 
 /** La lecture publiée, sur une liste fixe de payeurs maison (aucun par défaut). */
@@ -15,6 +16,18 @@ export class KnownInHousePayers extends InHousePayerReader {
   }
   isInHousePayer(payerId: string): Promise<boolean> {
     return Promise.resolve(this.ids.has(payerId));
+  }
+}
+
+/** La lecture par lot, sur une liste fixe ; un test peut marquer un payeur en cours de route. */
+export class FixedInHousePayers extends InHousePayersReader {
+  readonly ids: Set<string>;
+  constructor(ids: Iterable<string> = []) {
+    super();
+    this.ids = new Set(ids);
+  }
+  inHouseAmong(payerIds: readonly string[]): Promise<ReadonlySet<string>> {
+    return Promise.resolve(new Set(payerIds.filter((id) => this.ids.has(id))));
   }
 }
 

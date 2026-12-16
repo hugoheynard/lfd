@@ -1,7 +1,6 @@
 # Le geste commercial sur une ligne remise
 
-> 🟦 **Doc d'état** (2026-12-15). La lecture est en production ; l'écriture sur
-> le bon, l'écran et la reprise sont sur `dev`. Décidé par Hugo le 2026-12-15 :
+> ✅ **En production depuis le 2026-12-15.** Décidé par Hugo le 2026-12-15 :
 > le geste vit sur le bon remis, jamais dans une commande à part, une ligne en
 > porte plusieurs, et il se modifie jusqu'à la facture.
 
@@ -155,7 +154,7 @@ rien. Faits : `order.gestures_changed`, `order.gesture_moved_to_note`.
 ## 6. Déploiement et retour arrière
 
 🔴 Deux déploiements : le premier lit et réécrit les colonnes (en production le
-2026-12-15), le second écrit. On ne revient **jamais** avant le premier dès
+2026-12-15), le second écrit (le même jour). On ne revient **jamais** avant le premier dès
 qu'un geste est écrit sur un bon : une impression l'effacerait.
 
 ## 7. Les tests qui le tiennent

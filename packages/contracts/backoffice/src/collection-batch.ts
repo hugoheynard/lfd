@@ -47,7 +47,8 @@ export type CollectionExclusionReasonView =
   | "one_off_consumed"
   | "ambiguous_creditor"
   | "unbillable"
-  | "invoice_split";
+  | "invoice_split"
+  | "in_house_payer";
 
 /** Ce que l'écran dit d'une raison d'exclusion — et le geste de sortie. */
 export const COLLECTION_EXCLUSION_REASON_LABELS: Readonly<
@@ -59,6 +60,8 @@ export const COLLECTION_EXCLUSION_REASON_LABELS: Readonly<
   ambiguous_creditor: "Deux mandats actifs chez deux entités — en révoquer un",
   unbillable:
     "Non facturable — bon incohérent ou sans taux de TVA : le signaler à l'équipe technique, ou régler autrement",
+  in_house_payer:
+    "Un de nos restaurants — il ne se prélève pas : « Réglée autrement » la retire de la liste",
   invoice_split:
     "Sa facture tomberait sur plusieurs mandats — une facture ne se prélève pas en morceaux : régler autrement, ou ne garder qu'un mandat",
 };
@@ -126,6 +129,21 @@ export interface CollectionLineNoticeView {
 }
 
 /**
+ * Ce qu'une ligne prélève d'un cycle ANTÉRIEUR à celui de son lot : un lot
+ * reprend tout ce qui reste à prélever, et l'écran doit le montrer avant le
+ * dépôt.
+ */
+export interface CollectionLineEarlierCycleView {
+  /** « du 1er au 30 novembre 2026 » — les périodes de ses factures d'une clôture passée. */
+  readonly invoicePeriodLabels: readonly string[];
+  /**
+   * Les commandes d'un cycle passé prélevées SANS facture (une ligne
+   * d'arrêté, d'avant la facture du mois) ; `0` pour une ligne de factures.
+   */
+  readonly uninvoicedOrderCount: number;
+}
+
+/**
  * Une ligne de débit du lot, telle que l'écran la lit (plan
  * `documentation/comptabilite/facturation/le-prelevement-suit-la-facture.md`).
  */
@@ -147,6 +165,8 @@ export interface CollectionBatchLineView {
    * Une ligne a l'un ou l'autre, jamais les deux.
    */
   readonly invoiceNumbers: readonly string[];
+  /** Ce qui vient d'un autre cycle ; `null` : rien. Absent d'une réponse d'avant ce champ. */
+  readonly earlierCycle?: CollectionLineEarlierCycleView | null;
   /** `null` pour un lot constitué avant les avis (PA2, 2026-10-08) : il ne se dépose pas. */
   readonly notice: CollectionLineNoticeView | null;
 }
@@ -248,8 +268,30 @@ export type SettleOrderOtherwisePayload = z.infer<typeof settleOrderOtherwisePay
 /** `POST …/batches` — l'entité est demandée, jamais devinée. */
 export const constituteBatchesPayloadSchema = z.strictObject({
   legalEntityId: z.string().min(1),
+  /** ISO — la clôture que l'écran montre ; 409 si ce n'est pas la dernière. Absente : la dernière. */
+  periodClosesAt: z.string().min(1).optional(),
 });
 export type ConstituteBatchesPayload = z.infer<typeof constituteBatchesPayloadSchema>;
+
+/** `POST …/closures/send` — télécharger vaut envoi : tous les fichiers de la clôture, ou aucun. */
+export const sendClosureBatchesPayloadSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  periodClosesAt: z.string().min(1),
+});
+export type SendClosureBatchesPayload = z.infer<typeof sendClosureBatchesPayloadSchema>;
+
+/** `POST …/closures/redo` — annule les fichiers pas envoyés et les prépare de nouveau. */
+export const redoClosureBatchesPayloadSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  periodClosesAt: z.string().min(1),
+  /** « J'ai vérifié sur CENET : aucune remise » — exigé si un fichier a été téléchargé. */
+  notSentAttested: z.boolean(),
+});
+export type RedoClosureBatchesPayload = z.infer<typeof redoClosureBatchesPayloadSchema>;
+
+/** `POST …/batches/:id/never-sent` — « J'ai vérifié sur CENET : aucune remise ». */
+export const declareNeverSentPayloadSchema = z.strictObject({ attested: z.literal(true) });
+export type DeclareNeverSentPayload = z.infer<typeof declareNeverSentPayloadSchema>;
 
 /**
  * Une ligne de l'**aperçu du mois** : ce que la prochaine préparation du lot

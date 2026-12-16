@@ -1,0 +1,6 @@
+@if (error(); as message) {
+  <fold-callout appearance="inset" variant="alert" data-rhythms-error>{{ message }}</fold-callout>
+}
+@if (calendar(); as shown) {
+  <app-rhythm-lanes [calendar]="shown" (monthChange)="showMonth($event)" />
+}

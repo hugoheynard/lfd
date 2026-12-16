@@ -31,8 +31,9 @@
     @if (narrow() && !notOrdersTab()) {
       <ng-container ngProjectAs="button" *ngTemplateOutlet="filterToggle" />
     }
-    <!-- La recherche et le filtre, dans le bandeau ; leur panneau reste dans
-         le corps. Les brouillons n'en ont pas. -->
+    <!-- La recherche, puis les filtres à sa suite (décidé par Hugo le
+         2026-12-16) : tout le réglage de la liste tient dans le bandeau. Les
+         brouillons n'en ont pas. -->
     @if (!notOrdersTab() || adjustmentsTab()) {
       <div class="ol-bar" mastheadBar>
         <fold-search
@@ -53,30 +54,24 @@
              montent sur la ligne du cadrage, et la recherche prend la largeur. -->
         @if (!narrow() && !adjustmentsTab()) {
           <ng-container *ngTemplateOutlet="filterToggle" />
+          <div
+            id="ol-more"
+            class="ol-filters"
+            role="group"
+            aria-label="Filtres"
+            [class.is-open]="filtersOpen()"
+          >
+            <ng-container *ngTemplateOutlet="filterFields" />
+          </div>
         }
       </div>
     }
   </app-orders-list-masthead>
-
-  <!-- Les brouillons et les paniers ne sont pas des commandes : ni filtres ni cadrage. -->
-  @if (!notOrdersTab()) {
-    <!-- Les filtres restent à l'écran dans les quatre états : c'est par eux qu'on
-       sort d'une liste vide ou d'un échec. -->
-    <section class="ol-filters" aria-label="Filtres">
-      <!-- Au téléphone, les champs montent dans une feuille du bas (voir
-           `toggleFilters`) ; ailleurs, ils se déplient ici. -->
-      @if (!narrow()) {
-        <div id="ol-more" class="ol-more" [class.is-open]="filtersOpen()">
-          <ng-container *ngTemplateOutlet="filterFields" />
-        </div>
-      }
-    </section>
-  }
 </fold-page-layout>
 
 <!-- La liste, hors de la mise en page : elle prend la hauteur qui reste sous
      la bande et les filtres, et c'est le tableau qui défile, son en-tête
-     collé en haut. La pagination reste visible dessous. -->
+     collé en haut. « Voir les suivantes » reste visible dessous. -->
 <div #body class="ol-body" data-orders-body>
   <fold-tab-panel class="ol-panel" [tabs]="bar" [key]="tab()">
     @if (toConfirmTab()) {
@@ -89,6 +84,8 @@
         [search]="adjustmentsSearch()"
         (countChange)="queues.toApprove.set($event)"
       />
+    } @else if (toCloseTab()) {
+      <app-to-close-view [search]="adjustmentsSearch()" />
     } @else if (draftsTab()) {
       <app-order-drafts-list />
     } @else if (openCartsTab()) {
@@ -142,30 +139,26 @@
             />
           }
 
-          @if (narrow()) {
-            @if (remaining() > 0) {
-              <!-- Au téléphone, la suite s'ajoute sous la liste, d'un geste. -->
-              <button
-                foldButton
-                emphasis="soft"
-                intent="neutral"
-                class="ol-more-rows"
-                (click)="showMore()"
-                data-show-more
-              >
-                Voir les {{ remaining() < pageSize ? remaining() : pageSize }} suivantes
-                <span class="ol-more-count">· {{ rows().length }} sur {{ total() }}</span>
-              </button>
-            }
-          } @else if (total() > pageSize) {
-            <fold-paginator
-              [currentPage]="currentPage()"
-              [pageSize]="pageSize"
-              [totalItems]="total()"
-              [pageSizeOptions]="pageSizes"
-              [labels]="paginatorLabels"
-              (pageChange)="goToPage($event)"
-            />
+          <!-- La suite s'ajoute en approchant du bas ; le bouton reste, pour
+               le clavier et après un échec. -->
+          @if (remaining() > 0) {
+            <button
+              foldButton
+              emphasis="soft"
+              intent="neutral"
+              class="ol-more-rows"
+              [loading]="extending()"
+              (click)="showMore()"
+              data-show-more
+            >
+              Voir les {{ remaining() < pageSize ? remaining() : pageSize }} suivantes
+              <span class="ol-more-count">· {{ rows().length }} sur {{ total() }}</span>
+            </button>
+          }
+          @if (extendFailed()) {
+            <fold-callout variant="alert" announce data-extend-failed>
+              La suite n’a pas pu être chargée. Réessayez avec le bouton.
+            </fold-callout>
           }
         }
       }
@@ -203,6 +196,7 @@
     foldButton
     emphasis="soft"
     intent="neutral"
+    class="ol-stats"
     size="sm"
     icon="stats"
     aria-label="Statistiques"
@@ -215,7 +209,7 @@
 <!-- Les champs des filtres, une seule fois : dépliés sous la recherche, ou
      dans la feuille du bas au téléphone. -->
 <ng-template #filterFields>
-  <div class="ol-more is-open">
+  <div class="ol-fields">
     <div class="ol-row">
       <fold-listbox
         size="sm"
@@ -265,34 +259,38 @@
      n'existent que sous « Toutes ». -->
     <div class="ol-row">
       @if (!dayScoped()) {
-        <fold-date
-          size="sm"
-          label="Passée du"
-          [value]="filters().placedFrom ?? ''"
-          (valueChange)="setDay('placedFrom', $event)"
-          data-filter="placedFrom"
-        />
-        <fold-date
-          size="sm"
-          label="au"
-          [value]="filters().placedTo ?? ''"
-          (valueChange)="setDay('placedTo', $event)"
-          data-filter="placedTo"
-        />
-        <fold-date
-          size="sm"
-          label="Pour le (retrait ou livraison) du"
-          [value]="filters().fulfillmentFrom ?? ''"
-          (valueChange)="setDay('fulfillmentFrom', $event)"
-          data-filter="fulfillmentFrom"
-        />
-        <fold-date
-          size="sm"
-          label="au"
-          [value]="filters().fulfillmentTo ?? ''"
-          (valueChange)="setDay('fulfillmentTo', $event)"
-          data-filter="fulfillmentTo"
-        />
+        <div class="ol-pair">
+          <fold-date
+            size="sm"
+            label="Passée du"
+            [value]="filters().placedFrom ?? ''"
+            (valueChange)="setDay('placedFrom', $event)"
+            data-filter="placedFrom"
+          />
+          <fold-date
+            size="sm"
+            label="au"
+            [value]="filters().placedTo ?? ''"
+            (valueChange)="setDay('placedTo', $event)"
+            data-filter="placedTo"
+          />
+        </div>
+        <div class="ol-pair">
+          <fold-date
+            size="sm"
+            label="Pour le (retrait ou livraison) du"
+            [value]="filters().fulfillmentFrom ?? ''"
+            (valueChange)="setDay('fulfillmentFrom', $event)"
+            data-filter="fulfillmentFrom"
+          />
+          <fold-date
+            size="sm"
+            label="au"
+            [value]="filters().fulfillmentTo ?? ''"
+            (valueChange)="setDay('fulfillmentTo', $event)"
+            data-filter="fulfillmentTo"
+          />
+        </div>
       }
       @if (filtered()) {
         <button

@@ -30,7 +30,7 @@ import {
   modesClients,
   notYetOpenSentence,
 } from '../../collection-month-wording';
-import { ComptabiliteDashboardService } from '../../comptabilite-dashboard.service';
+import { CycleDraftsService } from '../../cycle-drafts.service';
 import { euros, signedEuros } from '../../invoice-dossier-format';
 
 const LINE_COLUMNS: readonly FoldTableColumn[] = [
@@ -99,7 +99,7 @@ interface PreviewLineRow {
   styleUrl: './month-preview.scss',
 })
 export class MonthPreview {
-  private readonly drafts = inject(ComptabiliteDashboardService);
+  private readonly drafts = inject(CycleDraftsService);
 
   readonly entity = input.required<LegalEntityView>();
   readonly preview = input.required<CollectionPreviewView | null>();

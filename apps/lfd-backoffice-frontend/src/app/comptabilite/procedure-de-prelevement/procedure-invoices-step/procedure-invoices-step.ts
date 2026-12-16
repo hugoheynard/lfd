@@ -26,8 +26,8 @@ import {
  * 2. « Émettre les factures des réceptions confirmées (N) », seulement si N > 0 ;
  *    « Envoyer N factures aux clients » quand des émises sont retenues (§ 14) ;
  * 3. les factures de la clôture, une ligne par facture, émises et à venir
- *    (Hugo, 2026-12-07 ; plan § 13), puis le détail : UNE liste des
- *    commandes de la période, un statut chacune ;
+ *    (Hugo, 2026-12-07 ; plan § 13), ses commandes repliées dessous (Hugo,
+ *    2026-12-15), puis celles qui n'ont pas de facture ;
  * 4. la carte de la clôture (ses factures, ses signalements, ses lots) ;
  * 5. les factures carte qui ne sont pas parties.
  *
@@ -75,6 +75,15 @@ export class ProcedureInvoicesStep {
       label: FIGURE_LABELS[status],
     })).filter((figure) => figure.status !== 'awaiting_remainder' || figure.count > 0),
   );
+
+  /** La table des factures porte les commandes ; `null` : elle ne se lit pas, la liste nue la remplace. */
+  protected readonly invoicesTable = computed(() => {
+    const closure = this.view().closure;
+    const legalEntityId = this.legalEntityId();
+    return legalEntityId !== null && closure !== null && closure.open
+      ? { legalEntityId, periodClosesAt: closure.periodClosesAt }
+      : null;
+  });
 
   protected readonly orders = computed(() => {
     const active = this.filter();

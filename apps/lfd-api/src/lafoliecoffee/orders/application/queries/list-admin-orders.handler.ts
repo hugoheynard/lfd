@@ -1,7 +1,9 @@
 import type { AdminOrderRow, AdminOrdersPage } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { InscribedOrdersReader } from "../../../../production/channels/commerce/index.js";
+import { Clock } from "../../../../platform/time/clock.js";
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { OrderReviewListNotReadableError } from "../../domain/errors/admin-order-list-errors.js";
 import { AdminOrderListReader } from "../../domain/ports/admin-order-list.reader.js";
@@ -34,13 +36,15 @@ export class ListAdminOrdersHandler implements IQueryHandler<
     private readonly reviews: CurrentOrderReviewsReader,
     private readonly staff: StaffAuthorDirectory,
     private readonly inscribed: InscribedOrdersReader,
+    private readonly clock: Clock,
   ) {}
 
   async execute(query: ListAdminOrdersQuery): Promise<AdminOrdersPage> {
     if (query.filters.view === "to_review" && !query.mayReadReviews) {
       throw new OrderReviewListNotReadableError();
     }
-    const slice = await this.orders.page(adminOrderListCriteriaOf(query.filters));
+    const today = instantToLocal(this.clock.now()).day;
+    const slice = await this.orders.page(adminOrderListCriteriaOf(query.filters, today));
     const last = slice.rows.at(-1);
     return {
       rows: await this.withReviews(await this.withoutInscribedOffPlan(slice.rows)),

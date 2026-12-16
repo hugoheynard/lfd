@@ -13,7 +13,7 @@ import type {
 
 import { B2B_API_BASE } from '../api/api-config';
 import { attachmentFileName } from '../shared/download/content-disposition';
-import type { NamedBlob } from './comptabilite-dashboard.service';
+import type { NamedBlob } from '../shared/download/named-blob';
 import { intentOptions } from '../shared/gesture-intents';
 
 /**

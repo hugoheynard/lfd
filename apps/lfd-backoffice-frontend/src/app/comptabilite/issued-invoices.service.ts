@@ -13,7 +13,7 @@ import type {
 
 import { B2B_API_BASE } from '../api/api-config';
 import { attachmentFileName } from '../shared/download/content-disposition';
-import type { NamedBlob } from './comptabilite-dashboard.service';
+import type { NamedBlob } from '../shared/download/named-blob';
 
 /**
  * Les **factures émises** (plan `documentation/comptabilite/facturation/facture-emise.md`) : celles d'une société pour l'onglet « Facturation » de sa fiche, et

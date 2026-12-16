@@ -1,0 +1,144 @@
+<fold-data-table
+  caption="Les factures du cycle"
+  narrowLayout="cards"
+  [columns]="columns"
+  [rows]="lines()"
+  [rowKey]="lineKey"
+  [rowNote]="hasReasons"
+  [empty]="nothing()"
+  [(expanded)]="expanded"
+  expandMode="multi"
+  data-closing-invoices
+>
+  <ng-template foldCell="client" let-row>
+    <app-company-cell
+      [tradeName]="invoice(row).tradeName"
+      [legalName]="invoice(row).payerName"
+      [companyId]="invoice(row).payerCompanyId"
+    >
+      @if (invoice(row).settlement; as settlement) {
+        <span class="ci-muted">{{ settlement }}</span>
+      }
+    </app-company-cell>
+  </ng-template>
+  <ng-template foldCell="period" let-row>{{ invoice(row).period }}</ng-template>
+  <ng-template foldCell="total" let-row>
+    <strong data-invoice-total>{{ invoice(row).total }}</strong>
+  </ng-template>
+  <ng-template foldCell="state" let-row>
+    <span class="ci-stack" [attr.data-invoice-state]="invoice(row).state">
+      <fold-badge [variant]="invoice(row).badge.variant" [content]="invoice(row).badge.label" />
+      <span class="ci-muted">{{ invoice(row).progress }}</span>
+    </span>
+  </ng-template>
+  <ng-template foldCell="action" let-row>
+    @if (canValidate() && invoice(row).validable.length > 0) {
+      <button
+        foldButton
+        size="sm"
+        type="button"
+        [loading]="busy() === invoice(row).key"
+        [disabled]="busy() !== null"
+        (click)="validate(invoice(row), invoice(row).validable, invoice(row).key)"
+        [attr.data-validate-invoice]="invoice(row).payerCompanyId"
+      >
+        {{
+          invoice(row).validable.length === 1
+            ? 'Pointer le bon'
+            : 'Pointer les ' + invoice(row).validable.length + ' bons'
+        }}
+      </button>
+    } @else if (canIssue() && invoice(row).issuable) {
+      <button
+        foldButton
+        size="sm"
+        type="button"
+        [loading]="busy() === invoice(row).key"
+        [disabled]="busy() !== null"
+        (click)="issue(invoice(row))"
+        [attr.data-issue-invoice]="invoice(row).payerCompanyId"
+      >
+        Émettre la facture
+      </button>
+    }
+  </ng-template>
+  <ng-template foldRowNote let-row>
+    <ul class="ci-reasons" data-invoice-reasons>
+      @for (reason of invoice(row).reasons; track $index) {
+        <li>{{ reason }}</li>
+      }
+    </ul>
+  </ng-template>
+  <ng-template foldRowDetail let-row>
+    <fold-data-table
+      [caption]="'Les bons de la facture de ' + (invoice(row).tradeName ?? invoice(row).payerName)"
+      density="compact"
+      narrowLayout="cards"
+      [columns]="orderColumns"
+      [rows]="invoice(row).orders"
+      [rowKey]="orderKey"
+      [attr.data-invoice-orders]="invoice(row).payerCompanyId"
+    >
+      <ng-template foldCell="received" let-o>{{ received(bon(o)) }}</ng-template>
+      <ng-template foldCell="order" let-o>
+        <span class="ci-stack">
+          <fold-link
+            (clicked)="openOrder(bon(o).orderId)"
+            [attr.data-open-order]="bon(o).orderId"
+            >{{ bon(o).orderNumber }}</fold-link
+          >
+          @if (bon(o).site; as site) {
+            <span class="ci-muted">{{ site }}</span>
+          }
+        </span>
+      </ng-template>
+      <ng-template foldCell="total" let-o>{{ bon(o).total }}</ng-template>
+      <ng-template foldCell="state" let-o>
+        <span class="ci-stack">
+          @if (bon(o).gaps.length > 0) {
+            @for (gap of bon(o).gaps; track gap) {
+              <span class="ci-gap" data-order-gap>{{ gap }}</span>
+            }
+          } @else if (bon(o).validated) {
+            <fold-badge variant="success" content="Pointé" />
+          } @else {
+            <fold-badge variant="warning" content="À pointer" />
+          }
+          @if (bon(o).note; as note) {
+            <span class="ci-muted">«&nbsp;{{ note }}&nbsp;»</span>
+          }
+        </span>
+      </ng-template>
+      <ng-template foldCell="action" let-o>
+        @if (canValidate() && bon(o).validable) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="soft"
+            type="button"
+            [loading]="busy() === bon(o).orderId"
+            [disabled]="busy() !== null"
+            (click)="validate(invoice(row), [bon(o)], bon(o).orderId)"
+            [attr.data-validate-order]="bon(o).orderId"
+          >
+            Pointer
+          </button>
+        } @else if (canValidate() && bon(o).validated) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            [loading]="busy() === bon(o).orderId"
+            [disabled]="busy() !== null"
+            (click)="retract(bon(o))"
+            [attr.data-retract-order]="bon(o).orderId"
+          >
+            Retirer le pointage
+          </button>
+        }
+      </ng-template>
+    </fold-data-table>
+  </ng-template>
+</fold-data-table>

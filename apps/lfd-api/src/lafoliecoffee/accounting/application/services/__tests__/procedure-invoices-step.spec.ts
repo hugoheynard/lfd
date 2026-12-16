@@ -85,6 +85,25 @@ describe("ProcedureInvoicesStep — l'onglet Factures de la procédure", () => {
     expect(view).toMatchObject({ state: "to_do", reason: "receipts_to_confirm" });
   });
 
+  it("n'annonce pas « à facturer » la commande d'un de nos restaurants, mais garde sa facture émise", async () => {
+    const world = invoicesStepWorld();
+    world.invoices.floorAt = FLOOR;
+    world.invoices.invoices = [invoice("inv1", "FA-LFD-2026-000001")];
+    world.orders.rows = [
+      procedureRow("given", { serviceDay: "2026-10-12" }),
+      procedureRow("billed", {
+        serviceDay: "2026-10-05",
+        invoice: { invoiceId: "inv1", number: "FA-LFD-2026-000001" },
+      }),
+    ];
+    world.inHouse.ids.add(world.orders.rows[0]?.companyId ?? "");
+
+    const view = await read(world);
+
+    expect(view.orders.map((order) => order.orderNumber)).toEqual(["ORD-billed"]);
+    expect(view.issuableCount).toBe(0);
+  });
+
   it("compte les factures à venir quand l'onglet est à faire, pas autrement", async () => {
     const world = invoicesStepWorld();
     world.invoices.floorAt = FLOOR;

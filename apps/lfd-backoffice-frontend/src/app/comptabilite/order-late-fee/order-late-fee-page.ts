@@ -8,6 +8,7 @@ import {
   FoldEmptyStateComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
+  FoldPageLayoutComponent,
   type FoldSelectOption,
 } from 'fold-ng';
 
@@ -37,28 +38,13 @@ function percentLabel(percent: number): string {
 }
 
 /**
- * Vue **Surtaxe de retard** de la Comptabilité — ce qu'une dérogation coûte.
+ * **Réglages › Commandes › Surtaxe de retard** — ce qu'une dérogation coûte.
  *
- * ## Pourquoi dans la Comptabilité, sous son propre droit
- *
- * Elle a vécu dans les Réglages, sous `b2b_settings`, jusqu'au 2026-09-29.
- * Hugo l'en a sortie avec un droit à elle, `b2b_late_fee` : le montant d'une
- * pénalité facturée n'est pas une règle de la plateforme parmi d'autres, et
- * `b2b_settings` s'ouvre au commercial. Le bouton d'enregistrement suit
- * `b2b_late_fee:write` ; sans lui, l'écran se lit seulement.
- *
- * ## Pourquoi elle n'est pas dans « Retraits & livraisons »
- *
- * Les deux autres ajustements de panier y vivent — la remise d'un point de
- * retrait, le frais d'une zone —, et il aurait été facile d'y poser le
- * troisième. Mais ces deux-là appartiennent à un OBJET d'acheminement : ils
- * sont là parce qu'un point et une zone y sont édités. La surtaxe
- * n'appartient à rien de tout ça ; c'est une politique de la maison.
- *
- * La rangeant là, on aurait refait exactement la faute que tout ce dossier
- * corrige : l'heure limite globale a vécu sous « Retraits & livraisons » et a
- * enseigné pendant des mois — sans jamais l'écrire — qu'elle était une affaire
- * d'acheminement. L'emplacement d'un écran est une affirmation sur le modèle.
+ * Rangée à côté de l'heure limite (décidé par Hugo le 2026-12-15), sous son
+ * propre droit `b2b_late_fee` : le montant d'une pénalité facturée ne se règle
+ * pas avec les droits des autres réglages. Sans `b2b_late_fee:write`, l'écran
+ * se lit seulement. Elle n'est pas dans « Retraits & livraisons » : elle
+ * n'appartient ni à un point ni à une zone, c'est une politique de la maison.
  *
  * ## Le taux n'a pas de défaut, et l'écran le dit
  *
@@ -79,6 +65,7 @@ function percentLabel(percent: number): string {
     FoldEmptyStateComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
+    FoldPageLayoutComponent,
     PriceAlterationField,
   ],
   templateUrl: './order-late-fee-page.html',

@@ -1,6 +1,7 @@
+import type { DebugElement } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { FoldPanelHostService } from 'fold-ng';
+import { FoldPanelHostService, type FoldViewToggleComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import type { DirectDebitBlockView } from '@lfd/contracts';
@@ -14,9 +15,8 @@ import { BlocagesPrelevementPage } from './blocages-prelevement-page';
 /**
  * Ce que ces cas tiennent, et que ni `tsc` ni le build ne disent :
  *
- * - chaque colonne rend quelque chose (`fold-data-table` n'a aucun rendu par
- *   défaut) — l'état, l'agent, la raison ;
- * - le filtre « Bloquées » retire les sociétés au prélèvement ;
+ * - les bloqués sont en tête, avec leur raison et leur auteur ;
+ * - un panneau annulé ou un refus ramène l'interrupteur à l'état réel ;
  * - sans `b2b_deferred_payment_block:write`, aucun geste ne s'affiche — même
  *   avec `b2b_accounting:write` ;
  * - un refus du serveur s'affiche avec SES mots, et la liste reste à l'écran.
@@ -106,9 +106,25 @@ async function render(
 const text = (fixture: ComponentFixture<BlocagesPrelevementPage>): string =>
   (fixture.nativeElement as HTMLElement).textContent ?? '';
 
-function buttons(fixture: ComponentFixture<BlocagesPrelevementPage>, label: string): HTMLElement[] {
-  const all = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('button');
-  return Array.from(all).filter((b) => b.textContent?.trim() === label);
+function toggles(fixture: ComponentFixture<BlocagesPrelevementPage>): DebugElement[] {
+  return fixture.debugElement.queryAll(By.css('fold-view-toggle'));
+}
+
+/** La position de l'interrupteur d'un client, telle que le gabarit la lui donne. */
+function position(fixture: ComponentFixture<BlocagesPrelevementPage>, companyId: string): unknown {
+  const toggle = fixture.debugElement.query(By.css(`[data-means="${companyId}"]`));
+  return (toggle.componentInstance as FoldViewToggleComponent).value();
+}
+
+function choose(
+  fixture: ComponentFixture<BlocagesPrelevementPage>,
+  companyId: string,
+  label: 'Prélèvement' | 'Carte',
+): void {
+  const host = (fixture.nativeElement as HTMLElement).querySelector(`[data-means="${companyId}"]`);
+  [...(host?.querySelectorAll<HTMLElement>('button') ?? [])]
+    .find((button) => button.textContent?.trim() === label)
+    ?.click();
 }
 
 async function settle(fixture: ComponentFixture<BlocagesPrelevementPage>): Promise<void> {
@@ -117,62 +133,32 @@ async function settle(fixture: ComponentFixture<BlocagesPrelevementPage>): Promi
 }
 
 describe('BlocagesPrelevementPage', () => {
-  it('rend l’état, l’agent et la raison de chaque ligne', async () => {
+  it('montre les bloqués en tête, avec leur raison, leur jour et leur auteur', async () => {
     const fixture = await render(new FakeApi());
     const body = text(fixture);
 
-    expect(body).toContain('Le Lac');
-    expect(body).toContain('Café des Alpes SARL');
-    expect(body).toContain('Au prélèvement');
-    expect(body).toContain('Prélèvement bloqué');
-    expect(body).toContain('Camille Martin');
+    expect(body.indexOf('Café des Alpes SARL')).toBeLessThan(body.indexOf('Le Lac'));
+    expect(body).toContain('1 bloqué sur 2 clients');
     expect(body).toContain('Deux rejets de prélèvement');
+    expect(body).toContain('par Camille Martin');
+    expect(position(fixture, 'c1')).toBe('debit');
+    expect(position(fixture, 'c2')).toBe('card');
   });
 
-  it('le filtre « Bloquées » ne garde que les sociétés bloquées, « Toutes » les rend', async () => {
-    const fixture = await render(new FakeApi());
-    const listbox = fixture.debugElement.query(By.css('fold-listbox'));
-
-    listbox.triggerEventHandler('selectionChange', 'blocked');
-    await settle(fixture);
-    expect(text(fixture)).toContain('Café des Alpes SARL');
-    expect(text(fixture)).not.toContain('Le Lac');
-
-    listbox.triggerEventHandler('selectionChange', 'all');
-    await settle(fixture);
-    expect(text(fixture)).toContain('Le Lac');
-    expect(text(fixture)).toContain('Café des Alpes SARL');
-  });
-
-  it('« Bloquées » sans aucune société bloquée : la liste se vide, pas l’écran', async () => {
-    const api = new FakeApi();
-    api.rows = [row()];
-    const fixture = await render(api);
-
-    fixture.debugElement
-      .query(By.css('fold-listbox'))
-      .triggerEventHandler('selectionChange', 'blocked');
-    await settle(fixture);
-
-    expect(text(fixture)).not.toContain('Le Lac');
-    expect(fixture.debugElement.query(By.css('fold-listbox'))).not.toBeNull();
-  });
-
-  it('sans droit d’écriture, ni « Bloquer » ni « Débloquer »', async () => {
+  it('sans droit d’écriture, des badges et aucun interrupteur', async () => {
     const fixture = await render(new FakeApi(), ['b2b_accounting:read']);
 
-    expect(buttons(fixture, 'Bloquer')).toHaveLength(0);
-    expect(buttons(fixture, 'Débloquer')).toHaveLength(0);
+    expect(toggles(fixture)).toHaveLength(0);
+    expect(text(fixture)).toContain('Carte');
   });
 
   it('`b2b_accounting:write` ne suffit pas : le geste a son propre droit', async () => {
     const fixture = await render(new FakeApi(), ['b2b_accounting:read', 'b2b_accounting:write']);
 
-    expect(buttons(fixture, 'Bloquer')).toHaveLength(0);
-    expect(buttons(fixture, 'Débloquer')).toHaveLength(0);
+    expect(toggles(fixture)).toHaveLength(0);
   });
 
-  it('« Bloquer » ouvre le dialogue sur la société, puis relit la liste', async () => {
+  it('« Carte » ouvre le panneau de la raison, puis relit la liste', async () => {
     const api = new FakeApi();
     const opened: Opened[] = [];
     const fixture = await render(api, undefined, opened, true);
@@ -187,30 +173,37 @@ describe('BlocagesPrelevementPage', () => {
       BLOCKED,
     ];
 
-    buttons(fixture, 'Bloquer')[0]?.click();
+    choose(fixture, 'c1', 'Carte');
     await settle(fixture);
 
     expect(opened).toEqual([{ data: { companyId: 'c1', companyName: 'Le Lac' } }]);
     expect(text(fixture)).toContain('Mandat contesté');
+    expect(position(fixture, 'c1')).toBe('card');
   });
 
-  it('« Débloquer » demande confirmation avant d’écrire', async () => {
+  it('un panneau annulé ramène l’interrupteur sur « Prélèvement »', async () => {
+    const opened: Opened[] = [];
+    const fixture = await render(new FakeApi(), undefined, opened, undefined);
+
+    choose(fixture, 'c1', 'Carte');
+    await settle(fixture);
+
+    expect(opened).toHaveLength(1);
+    expect(position(fixture, 'c1')).toBe('debit');
+  });
+
+  it('« Prélèvement » débloque, une seule fois', async () => {
     const api = new FakeApi();
     const fixture = await render(api);
 
-    buttons(fixture, 'Débloquer')[0]?.click();
-    await settle(fixture);
-    expect(api.unblocked).toEqual([]);
-
-    const confirm = buttons(fixture, 'Débloquer').at(-1);
-    confirm?.click();
+    choose(fixture, 'c2', 'Prélèvement');
     await settle(fixture);
 
     expect(api.unblocked).toEqual(['c2']);
-    expect(text(fixture)).not.toContain('Prélèvement bloqué');
+    expect(text(fixture)).toContain('Aucun prélèvement bloqué sur 2 clients');
   });
 
-  it('un refus du serveur s’affiche avec ses mots, la liste reste', async () => {
+  it('un refus du serveur s’affiche avec ses mots, et l’interrupteur revient', async () => {
     const api = new FakeApi();
     api.refuse = {
       status: 409,
@@ -218,12 +211,10 @@ describe('BlocagesPrelevementPage', () => {
     };
     const fixture = await render(api);
 
-    buttons(fixture, 'Débloquer')[0]?.click();
-    await settle(fixture);
-    buttons(fixture, 'Débloquer').at(-1)?.click();
+    choose(fixture, 'c2', 'Prélèvement');
     await settle(fixture);
 
     expect(text(fixture)).toContain("Le prélèvement de ce client n'est pas bloqué.");
-    expect(text(fixture)).toContain('Café des Alpes SARL');
+    expect(position(fixture, 'c2')).toBe('card');
   });
 });

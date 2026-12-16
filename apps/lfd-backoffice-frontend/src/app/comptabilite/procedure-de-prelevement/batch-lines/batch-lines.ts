@@ -14,6 +14,7 @@ import {
 import { noticeBadge, type NoticeBadge } from '../../collection-notice-wording';
 import { euros, signedEuros } from '../../invoice-dossier-format';
 import { periodWithModes } from '../../collection-month-wording';
+import { EARLIER_CYCLE_BADGE, earlierCycleSentence } from '../earlier-cycle-wording';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'rank', label: 'Ligne', numeric: true },
@@ -38,6 +39,8 @@ export interface BatchLineRow {
   readonly invoiceNumbers: readonly string[];
   /** L'état de l'avis (PA2) — envoyé, en attente, échec, non envoyable. */
   readonly notice: NoticeBadge;
+  /** D'où vient une somme d'un cycle passé ; `null` : de ce cycle. */
+  readonly earlierCycle: string | null;
 }
 
 /**
@@ -68,6 +71,7 @@ export class BatchLines {
   readonly batch = input.required<CollectionBatchView>();
 
   protected readonly columns = COLUMNS;
+  protected readonly earlierCycleBadge = EARLIER_CYCLE_BADGE;
   protected readonly rowKey = (row: BatchLineRow): string => String(row.rank);
 
   protected readonly title = computed(() => {
@@ -84,6 +88,7 @@ export function toRow(line: CollectionBatchLineView): BatchLineRow {
     debtorName: line.debtorName,
     billed: euros(line.amountCents),
     notice: noticeBadge(line.notice),
+    earlierCycle: earlierCycleSentence(line.earlierCycle),
   };
   const ordersTotal = line.ordersTotalCents;
   const invoiceNumbers = line.invoiceNumbers;

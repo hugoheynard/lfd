@@ -79,7 +79,12 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
       },
       deposited: stamp(row.depositedAt, row.depositedByStaffId),
       cancelled: stamp(row.cancelledAt, row.cancelledByStaffId),
-      rejected: bankRejectionFromRow(row.rejectedAt, row.rejectedByStaffId, row.rejectionReason),
+      rejected: bankRejectionFromRow(
+        row.rejectedAt,
+        row.rejectedByStaffId,
+        row.rejectionReason,
+        row.rejectionOrigin,
+      ),
       unmandatedCompanies: row.unmandatedCompanies,
       lines: row.lines.map((line) => ({
         rank: line.rank,
@@ -214,6 +219,7 @@ function mutableColumns(state: CollectionBatchState) {
     rejectedAt: state.rejected?.at ?? null,
     rejectedByStaffId: state.rejected?.staffId ?? null,
     rejectionReason: state.rejected?.reason ?? null,
+    rejectionOrigin: state.rejected?.origin ?? null,
     lastDownloadedAt: state.lastDownloadedAt,
   };
 }

@@ -41,29 +41,37 @@
    plus son haut, et le masthead annule la gouttière qu'elle pose. */
 .ol-page {
   --fold-page-pad-top: 0;
+  /* Le bandeau touche la liste, dont le corps a déjà son air. */
+  --fold-page-pad-bottom: 0;
 }
 
 .ol-masthead {
   margin-inline: calc(-1 * var(--fold-page-gutter));
 }
 
-.ol-filters {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fold-space-md);
-}
-
+/* La recherche, puis les filtres à sa suite : ils passent à la ligne quand la
+   largeur manque, chaque champ gardant la sienne. */
 .ol-bar {
   display: flex;
-  align-items: center;
-  gap: var(--fold-space-sm);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-sm) var(--fold-space-md);
 }
 
 .ol-search {
-  flex: 0 1 32rem;
+  flex: 1 1 18rem;
   min-width: 0;
+  max-width: 32rem;
 }
 
+/* `contents` : les champs sont des voisins de la recherche, pas un bloc à part. */
+.ol-filters,
+.ol-filters .ol-fields,
+.ol-filters .ol-row {
+  display: contents;
+}
+
+.ol-fields,
 .ol-row {
   display: flex;
   flex-wrap: wrap;
@@ -71,18 +79,16 @@
   gap: var(--fold-space-md);
 }
 
-.ol-clear {
-  align-self: flex-start;
-}
-
-.ol-row .ol-clear {
-  align-self: flex-end;
-}
-
-.ol-more {
+/* « du … au … » ne se sépare pas. */
+.ol-pair {
   display: flex;
-  flex-direction: column;
-  gap: var(--fold-space-md);
+  align-items: flex-end;
+  gap: var(--fold-space-xs);
+}
+
+/* Au bureau, les filtres suivent la recherche ; les statistiques ferment la ligne. */
+.ol-stats {
+  order: 1;
 }
 
 /* Bureau : tout est à l'écran, le bouton n'a pas lieu d'être. */
@@ -91,7 +97,7 @@
   flex: none;
 }
 
-/* Mobile et tablette : la recherche, et le bouton qui déplie le reste. */
+/* Tablette : la recherche, et le bouton qui déplie les champs dessous. */
 @media (max-width: 1040px) {
   .ol-search {
     flex: 1 1 auto;
@@ -101,24 +107,26 @@
     display: inline-flex;
   }
 
-  .ol-more:not(.is-open) {
+  .ol-stats {
+    order: 0;
+  }
+
+  .ol-filters {
     display: none;
   }
 
-  /* Repliée, la section n'a plus rien à montrer : elle ne garde pas son écart. */
-  .ol-filters:not(:has(.ol-more.is-open)) {
-    display: none;
+  .ol-filters.is-open {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--fold-space-md);
   }
 }
 
 /* Au téléphone, les cartes prennent un peu plus de largeur : la gouttière du
    corps se resserre, le bandeau garde la sienne. */
 @media (max-width: 40rem) {
-  /* Le bandeau touche la liste : la page ne paie pas son bas ici. */
-  .ol-page {
-    --fold-page-pad-bottom: 0;
-  }
-
   .ol-body {
     padding-inline: var(--fold-space-sm);
     padding-block-start: var(--fold-space-sm);
@@ -132,6 +140,14 @@
 @media (max-width: 40rem) {
   .ol-row > * {
     flex: 1 1 calc(50% - var(--fold-space-md));
+  }
+
+  .ol-row > .ol-pair {
+    flex-basis: 100%;
+  }
+
+  .ol-pair > * {
+    flex: 1 1 0;
   }
 }
 

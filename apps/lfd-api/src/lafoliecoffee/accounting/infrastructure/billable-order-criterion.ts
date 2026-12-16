@@ -85,6 +85,10 @@ const SETTLED = {
  * qui rend une commande prélevable est la décision prise à SA passation
  * (décision de Hugo, 2026-09-10).
  *
+ * Nos restaurants non plus n'y sont pas écartés : leur payeur se juge en
+ * mémoire, après `billedPayerOf` (`InHousePayersReader`,
+ * `restaurants-maison.md` § 4).
+ *
  * Partagé par les lecteurs de l'assiette — la facture, l'aperçu du lot, la
  * constitution et l'état d'encaissement (relu le 2026-10-22) : deux copies du
  * critère finiraient par diverger. Le relevé et le dossier n'y lisent plus

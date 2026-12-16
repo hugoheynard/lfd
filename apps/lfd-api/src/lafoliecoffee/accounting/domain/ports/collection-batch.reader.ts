@@ -1,4 +1,8 @@
-import type { CollectionBatchView, CollectionExclusionView } from "@lfd/backoffice-contracts";
+import type {
+  CollectionBatchLineView,
+  CollectionBatchView,
+  CollectionExclusionView,
+} from "@lfd/backoffice-contracts";
 
 import type { BatchCsvLine } from "../services/collection-batch-csv.js";
 import type { LotPayerRef } from "../services/lot-payer-modes.js";
@@ -21,6 +25,13 @@ export interface StoredBatchFile {
   readonly fileSha256: string;
 }
 
+/** Une ligne telle que la base la rend, avec de quoi dire son cycle (`earlierCycleOf`). */
+export interface StoredBatchLine extends Omit<CollectionBatchLineView, "earlierCycle"> {
+  readonly invoiceIds: readonly string[];
+  /** Ses commandes de cycles antérieurs, comptées à la constitution du lot. */
+  readonly priorOrderCount: number;
+}
+
 /**
  * Port de LECTURE des lots — l'écran du cycle et les téléchargements. Il ne
  * rend jamais l'agrégat : une lecture n'a rien à muter.
@@ -29,7 +40,8 @@ export interface StoredBatchFile {
  * Un lot tel que la base le rend : la vue, sans les modes de ses clients —
  * qui demandent le calendrier — mais avec ce qu'il faut pour les calculer.
  */
-export type StoredBatchView = Omit<CollectionBatchView, "payerModes" | "rejection"> & {
+export type StoredBatchView = Omit<CollectionBatchView, "payerModes" | "rejection" | "lines"> & {
+  readonly lines: readonly StoredBatchLine[];
   /** Une entrée par facture prélevée ; une par ligne d'arrêté (`invoiceId: null`). */
   readonly payerRefs: readonly LotPayerRef[];
   /** Le rejet déclaré, avec la fiche de son auteur — nommée par l'application. */
