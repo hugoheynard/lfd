@@ -28,7 +28,7 @@ import {
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { NotifyService } from '../../../../notify.service';
 import { GestureIntents, sentOnce } from '../../../../shared/gesture-intents';
-import { instantDayLabel } from '../../../stock/data/instant-day';
+import { instantDayLabel } from '../../../data/day-label';
 import { PanelGesture } from '../../data/gestures';
 import { PurchasingReferencesService } from '../../data/purchasing-references.service';
 import {

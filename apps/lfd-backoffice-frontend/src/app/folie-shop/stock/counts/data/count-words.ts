@@ -4,6 +4,8 @@ import type {
   FolieShopStockLocationKind,
 } from '@lfd/backoffice-contracts';
 
+import { signedPieces } from '../../../data/signed-label';
+
 export const COUNT_STATUS_LABELS: Readonly<Record<FolieShopStockCountStatus, string>> = {
   counting: 'En cours',
   pending_approval: 'À approuver',
@@ -31,9 +33,4 @@ export function gapLabel(gap: number | null): string {
     return '—';
   }
   return gap === 0 ? 'Aucun' : signedPieces(gap);
-}
-
-/** Avec son signe : « − 3 » se lit mieux que « -3 ». */
-export function signedPieces(pieces: number): string {
-  return `${pieces < 0 ? '−' : '+'}\u00a0${String(Math.abs(pieces))}`;
 }

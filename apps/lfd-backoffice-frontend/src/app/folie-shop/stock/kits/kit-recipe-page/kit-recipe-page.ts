@@ -25,7 +25,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { articleName } from '../../data/article-name';
 import { KIT_MODE_EXPLANATIONS, KIT_MODE_LABELS, kitName } from '../data/kit-words';
@@ -77,8 +77,8 @@ export class KitRecipePage {
       : {
           mode: KIT_MODE_LABELS[recipe.mode],
           explanation: KIT_MODE_EXPLANATIONS[recipe.mode],
-          declared: `${recipe.kitSku}. Recette déclarée le ${factWhen(recipe.declaredAt)}.`,
-          archived: recipe.archivedAt === null ? null : factWhen(recipe.archivedAt),
+          declared: `${recipe.kitSku}. Recette déclarée le ${momentLabel(recipe.declaredAt)}.`,
+          archived: recipe.archivedAt === null ? null : momentLabel(recipe.archivedAt),
         };
   });
   protected readonly columns: readonly FoldTableColumn<FolieShopKitComponentView>[] = [

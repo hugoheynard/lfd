@@ -28,7 +28,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
-import { expectedDayLabel } from '../../stock/data/incoming-stock';
+import { dayLabel } from '../../data/day-label';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
 import { DraftOrderPanel } from '../draft-order-panel/draft-order-panel';
 import { PurchasingTabs } from '../purchasing-tabs/purchasing-tabs';
@@ -76,7 +76,7 @@ const COLUMNS: readonly FoldTableColumn<FolieShopPurchaseOrderSummaryView>[] = [
   {
     key: 'estimatedArrivalOn',
     label: 'Arrivée estimée',
-    value: (row) => expectedDayLabel(row.estimatedArrivalOn),
+    value: (row) => dayLabel(row.estimatedArrivalOn),
   },
 ];
 

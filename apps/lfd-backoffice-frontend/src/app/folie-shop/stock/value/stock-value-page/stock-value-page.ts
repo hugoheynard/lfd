@@ -28,9 +28,9 @@ import {
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { parisToday } from '../../../../shared/paris-today';
+import { dayLabel } from '../../../data/day-label';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { DayForm } from '../../../purchasing/day-form/day-form';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { eurosLabel } from '../../data/stock-euros';
 import { LOCATION_KIND_LABELS } from '../../data/stock-places';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
@@ -108,9 +108,7 @@ export class StockValuePage {
   );
   protected readonly title = computed(() => {
     const value = this.reading.value();
-    return value !== null && 'day' in value
-      ? `Le ${expectedDayLabel(value.day)} au soir`
-      : 'Maintenant';
+    return value !== null && 'day' in value ? `Le ${dayLabel(value.day)} au soir` : 'Maintenant';
   });
   protected readonly total = computed(() => {
     const total = this.reading.value()?.total;

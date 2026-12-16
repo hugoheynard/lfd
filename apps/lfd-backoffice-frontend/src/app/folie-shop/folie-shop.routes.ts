@@ -190,6 +190,49 @@ export const folieShopRoutes: Routes = [
     loadComponent: () =>
       import('./stock/cycle-count/cycle-count-page/cycle-count-page').then((m) => m.CycleCountPage),
   },
+  // CE QUE LE STOCK OUVRE À LA BOUTIQUE EN LIGNE (§ 7.2 à § 7.4). Elle n'est pas
+  // encore branchée : chaque écran le dit.
+  {
+    path: 'stock/boutiques-en-ligne',
+    canActivate: [STOCK_READ],
+    title: 'Boutiques et vente en ligne — Folie Shop',
+    loadComponent: () =>
+      import('./stock/online/web-sources-page/web-sources-page').then((m) => m.WebSourcesPage),
+  },
+  {
+    path: 'stock/precommandes',
+    canActivate: [STOCK_READ],
+    title: 'Précommandes — Folie Shop',
+    loadComponent: () =>
+      import('./stock/online/preorders-page/preorders-page').then((m) => m.PreordersPage),
+  },
+  {
+    path: 'stock/retours-clients',
+    canActivate: [STOCK_READ],
+    title: 'Retours clients — Folie Shop',
+    loadComponent: () =>
+      import('./stock/customer-returns/customer-returns-page/customer-returns-page').then(
+        (m) => m.CustomerReturnsPage,
+      ),
+  },
+  {
+    path: 'stock/retours-clients/nouveau',
+    canActivate: [STOCK_WRITE],
+    title: 'Enregistrer un retour client — Folie Shop',
+    loadComponent: () =>
+      import('./stock/customer-returns/record-return-page/record-return-page').then(
+        (m) => m.RecordReturnPage,
+      ),
+  },
+  {
+    path: 'stock/retours-clients/:id',
+    canActivate: [STOCK_READ],
+    title: 'Retour client — Folie Shop',
+    loadComponent: () =>
+      import('./stock/customer-returns/customer-return-page/customer-return-page').then(
+        (m) => m.CustomerReturnPage,
+      ),
+  },
   {
     path: 'stock/kits',
     canActivate: [STOCK_READ],

@@ -34,10 +34,10 @@ import {
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { GestureIntents, sentOnce } from '../../../../shared/gesture-intents';
+import { instantDayLabel } from '../../../data/day-label';
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { CountReminder } from '../../counts/count-reminder/count-reminder';
 import { articleName } from '../../data/article-name';
-import { instantDayLabel } from '../../data/instant-day';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
 import {

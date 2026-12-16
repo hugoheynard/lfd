@@ -12,21 +12,13 @@
       failedTitle="Impossible de charger les réglages"
       [reading]="reading"
     >
-      @switch (choices.state()) {
-        @case ('forbidden') {
-          <fold-callout variant="info" data-no-catalogue>
-            Seules les catégories déjà réglées se voient ici. Pour voir les autres, il faut aussi le
-            droit « Folie Shop — Catalogue ».
-          </fold-callout>
-        }
-        @case ('failed') {
-          <fold-callout variant="alert" data-categories-failed>
-            Les catégories du catalogue n’ont pas pu être lues : il manque peut-être des lignes.
-            <button actions foldButton size="sm" emphasis="outline" (click)="choices.load()">
-              Réessayer
-            </button>
-          </fold-callout>
-        }
+      @if (choices.state() === 'failed') {
+        <fold-callout variant="alert" data-categories-failed>
+          Les catégories n’ont pas pu être lues : il manque peut-être des lignes.
+          <button actions foldButton size="sm" emphasis="outline" (click)="choices.load()">
+            Réessayer
+          </button>
+        </fold-callout>
       }
       @if (rows().length === 0) {
         @if (choices.state() !== 'loading') {

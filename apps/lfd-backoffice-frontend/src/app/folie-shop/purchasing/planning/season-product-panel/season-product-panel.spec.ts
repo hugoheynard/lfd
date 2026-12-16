@@ -1,34 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import type { FolieShopProductStatus, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ProductsService } from '../../../data/products.service';
 import { settled } from '../../../stock/__tests__/settled';
+import { directoryProduct } from '../../__tests__/directory-fixture';
 import { grant, WRITE } from '../../__tests__/purchasing-fixture';
-import { SEASON, WRITE_CATALOGUE } from '../__tests__/planning-fixture';
+import { PurchasingReferencesService } from '../../data/purchasing-references.service';
+import { SEASON } from '../__tests__/planning-fixture';
 import { SeasonsService } from '../data/seasons.service';
 import { SeasonProductPanel } from './season-product-panel';
 
-function summary(id: string, status: FolieShopProductStatus) {
-  const category = { categoryId: 'cat_mugs', categoryName: { fr: 'Mugs' } };
-  return { id, code: id.toUpperCase(), name: { fr: id }, ...category, status, variantCount: 1 };
-}
-
-async function render(editing: boolean, granted: readonly StaffPermission[] = WRITE_CATALOGUE) {
-  const list = vi.fn(async (status: FolieShopProductStatus) =>
-    status === 'published'
-      ? [summary('prd_1', status), summary('prd_2', status)]
-      : status === 'archived'
-        ? [summary('prd_old', status)]
-        : [],
-  );
+async function render(editing: boolean) {
+  const products = vi.fn(async () => [directoryProduct('prd_1'), directoryProduct('prd_2')]);
   const setProduct = vi.fn(async () => undefined);
   const close = vi.fn();
   TestBed.configureTestingModule({
     providers: [
-      grant(granted),
-      { provide: ProductsService, useValue: { list } },
+      grant(WRITE),
+      { provide: PurchasingReferencesService, useValue: { products } },
       { provide: SeasonsService, useValue: { setProduct } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
@@ -42,7 +31,7 @@ async function render(editing: boolean, granted: readonly StaffPermission[] = WR
   return {
     panel: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
-    list,
+    products,
     setProduct,
     close,
   };
@@ -54,20 +43,20 @@ describe('SeasonProductPanel', () => {
     await panel.submit();
     expect(setProduct).not.toHaveBeenCalled();
     panel.productId.set('prd_2');
-    panel.references.set(['prd_old']);
+    panel.references.set(['prd_1']);
     await panel.submit();
     expect(setProduct).toHaveBeenCalledWith('sea_1', 'prd_2', {
       carryOver: false,
       targetPieces: null,
-      referenceProductIds: ['prd_old'],
+      referenceProductIds: ['prd_1'],
     });
     expect(close).toHaveBeenCalledWith(true);
   });
 
-  it('sans le droit du catalogue, ne l’appelle pas et garde les références', async () => {
-    const { panel, root, list, setProduct } = await render(true, WRITE);
-    expect(list).not.toHaveBeenCalled();
-    expect(root.querySelector('[data-no-catalogue]')).not.toBeNull();
+  it('corrige une ligne sous le seul droit des achats, et garde une référence archivée', async () => {
+    const { panel, root, setProduct } = await render(true);
+    expect(root.textContent).not.toContain('droit');
+    expect(root.querySelector('fold-multiselect')).not.toBeNull();
     panel.targetPieces.set(400);
     await panel.submit();
     expect(setProduct).toHaveBeenCalledWith('sea_1', 'prd_1', {

@@ -22,10 +22,10 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { dayLabel } from '../../../data/day-label';
 import { PanelGesture } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { articleName } from '../../data/article-name';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { sameCounts } from '../data/transfer-rows';
 import { routeLabel } from '../data/transfer-words';
 import { TransfersService } from '../data/transfers.service';
@@ -74,7 +74,7 @@ export class ConfirmTransferPanel {
   );
   protected readonly expected = computed(() => {
     const day = this.transfer().expectedArrivalOn;
-    return day === null ? null : expectedDayLabel(day);
+    return day === null ? null : dayLabel(day);
   });
   /** Ce qu'une annulation laisse à remettre en rayon. */
   protected readonly toPutBack = computed(() => {

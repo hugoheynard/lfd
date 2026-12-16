@@ -28,10 +28,9 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
-import { factWhen } from '../../../../shared/journal/units';
+import { dayLabel, momentLabel } from '../../../data/day-label';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { articleName, namedSku } from '../../data/article-name';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { namedList } from '../../receiving/data/named-list';
 import { ShopSalesService } from '../data/shop-sales.service';
 
@@ -71,13 +70,13 @@ export class ShopSalePage {
     const sales = this.sales();
     return sales === null
       ? 'Ventes d’une boutique'
-      : `${sales.shop.name}, ${expectedDayLabel(sales.soldOn)}`;
+      : `${sales.shop.name}, ${dayLabel(sales.soldOn)}`;
   });
   protected readonly recorded = computed(() => {
     const sales = this.sales();
     return sales === null
       ? ''
-      : `Saisies le ${factWhen(sales.recordedAt)}${sales.supplement ? ', en complément' : ''}.`;
+      : `Saisies le ${momentLabel(sales.recordedAt)}${sales.supplement ? ', en complément' : ''}.`;
   });
   protected readonly missing = computed(() => {
     // D'un kit virtuel, ce sont les pièces de ses composants qui manquent.

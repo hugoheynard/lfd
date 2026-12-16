@@ -5,8 +5,9 @@ import type {
 } from '@lfd/backoffice-contracts';
 import type { FoldTableColumn } from 'fold-ng';
 
+import { dayLabel } from '../../../data/day-label';
+import { signedPieces } from '../../../data/signed-label';
 import { articleName } from '../../data/article-name';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { eurosLabel, signedEurosLabel } from '../../data/stock-euros';
 
 interface ArticleRow {
@@ -34,11 +35,6 @@ export interface FlowStep {
   readonly value: string;
 }
 
-/** « + 12 », « -3 », « 0 ». */
-export function signedPieces(pieces: number): string {
-  return pieces > 0 ? `+ ${String(pieces)}` : String(pieces);
-}
-
 /**
  * De la valeur du début à celle de la fin, dans l'ordre où elles s'ajoutent :
  * la dernière ligne est la somme des autres (`plan-stock.md`, § 9.3).
@@ -61,16 +57,16 @@ export function flowSteps(
     {
       key: 'opening',
       label: 'Au début',
-      detail: `Le ${expectedDayLabel(days.from)} au matin`,
+      detail: `Le ${dayLabel(days.from)} au matin`,
       pieces: String(flow.opening.pieces),
       value: eurosLabel(flow.opening.valueMillicents),
     },
     moved(
       'entries',
       'Entrées',
-      'Achats reçus, retours de clients, pièces en plus trouvées à l’inventaire',
+      'Achats reçus, retours de clients, pièces retrouvées, kits assemblés ou désassemblés',
     ),
-    moved('exits', 'Sorties', 'Ventes, retours au fournisseur'),
+    moved('exits', 'Sorties', 'Ventes, retours au fournisseur, kits assemblés ou désassemblés'),
     moved(
       'losses',
       'Pertes',
@@ -86,7 +82,7 @@ export function flowSteps(
     {
       key: 'closing',
       label: 'À la fin',
-      detail: days.to === today ? 'Maintenant' : `Le ${expectedDayLabel(days.to)} au soir`,
+      detail: days.to === today ? 'Maintenant' : `Le ${dayLabel(days.to)} au soir`,
       pieces: `= ${String(flow.closing.pieces)}`,
       value: `= ${eurosLabel(flow.closing.valueMillicents)}`,
     },

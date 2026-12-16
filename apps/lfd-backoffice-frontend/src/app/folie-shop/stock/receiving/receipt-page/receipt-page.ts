@@ -20,7 +20,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { ScanQueueBanner } from '../../scan/scan-queue-banner/scan-queue-banner';
 import { ReceiptDesk } from '../data/receipt-desk';
@@ -87,7 +87,7 @@ export class ReceiptPage {
   );
   protected readonly validatedAt = computed(() => {
     const at = this.desk.receipt()?.validatedAt ?? null;
-    return at === null ? null : factWhen(at);
+    return at === null ? null : momentLabel(at);
   });
   protected readonly hasUnannounced = computed(() => {
     const receipt = this.desk.receipt();

@@ -25,7 +25,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
 import {
   WRITE_OFF_REASON_LABELS,
@@ -86,7 +86,7 @@ export class WriteOffsPage {
       numeric: true,
       value: ({ lines }) => lines.reduce((sum, { quantity }) => sum + quantity, 0),
     },
-    { key: 'declared', label: 'Déclarée le', value: (row) => factWhen(row.declaredAt) },
+    { key: 'declared', label: 'Déclarée le', value: (row) => momentLabel(row.declaredAt) },
     { key: 'status', label: 'État' },
   ];
   protected readonly rowKey = (row: Row): string => row.id;

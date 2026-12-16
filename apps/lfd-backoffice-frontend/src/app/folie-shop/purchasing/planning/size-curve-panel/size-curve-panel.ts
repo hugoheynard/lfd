@@ -6,7 +6,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
-import type { FolieShopSizeChartView, FolieShopSizeWeight } from '@lfd/backoffice-contracts';
+import type { FolieShopSizeWeight } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -24,14 +24,13 @@ import {
 
 import { PanelGesture } from '../../data/gestures';
 import { PlanningService } from '../data/planning.service';
+import { ProductChoices, sizeSets } from '../data/product-choices';
 
 export interface SizeCurvePanelData {
   readonly categoryId: string;
   readonly name: string;
   /** `null` : pas encore réglée. */
   readonly weights: readonly FolieShopSizeWeight[] | null;
-  /** Les grilles du catalogue, pour partir de leurs tailles ; vide sans leur droit. */
-  readonly sizeCharts: readonly FolieShopSizeChartView[];
 }
 
 /** Une taille en cours de saisie ; `key` la suit quand on en retire une autre. */
@@ -50,6 +49,8 @@ function drafted(weights: readonly Omit<SizeDraft, 'key'>[]): readonly SizeDraft
  * combien de pièces on prend combien de chaque taille. Elle sert tant qu'aucune
  * saison passée n'en donne une. Une taille qu'on n'achète pas ne s'écrit pas :
  * une part vide ne part pas. Le geste pose la courbe entière.
+ *
+ * À l'ouverture : **1 appel** par 200 produits, pour partir de tailles connues.
  */
 @Component({
   selector: 'app-size-curve-panel',
@@ -73,6 +74,7 @@ export class SizeCurvePanel {
 
   private readonly api = inject(PlanningService);
   private readonly ref = inject<FoldPanelRef<true>>(FoldPanelRef);
+  protected readonly choices = new ProductChoices();
   protected readonly gesture = new PanelGesture();
 
   readonly data = input.required<SizeCurvePanelData>();
@@ -82,8 +84,11 @@ export class SizeCurvePanel {
     drafted(this.data().weights ?? [{ sizeCode: '', weight: null }]),
   );
 
-  protected readonly chartOptions = computed<readonly FoldSelectOption<string>[]>(() =>
-    this.data().sizeCharts.map(({ id, name }) => ({ value: id, label: name.fr })),
+  private readonly known = computed(() =>
+    sizeSets(this.choices.products(), this.data().categoryId),
+  );
+  protected readonly sizeOptions = computed<readonly FoldSelectOption<string>[]>(() =>
+    this.known().map(({ key, label }) => ({ value: key, label })),
   );
   private readonly weights = computed<readonly FolieShopSizeWeight[]>(() =>
     this.sizes().flatMap(({ sizeCode, weight }) =>
@@ -98,16 +103,12 @@ export class SizeCurvePanel {
     () => this.weights().length > 0 && !this.orphan() && !this.gesture.busy(),
   );
 
-  /** Reprend les tailles en service d'une grille, en gardant les parts déjà saisies. */
-  startFrom(chartId: string): void {
-    const chart = this.data().sizeCharts.find(({ id }) => id === chartId);
+  /** Reprend les tailles d'un produit, en gardant les parts déjà saisies. */
+  startFrom(key: string): void {
+    const sizes = this.known().find((set) => set.key === key)?.sizes ?? [];
     const typed = new Map(this.sizes().map(({ sizeCode, weight }) => [sizeCode.trim(), weight]));
     this.sizes.set(
-      drafted(
-        (chart?.sizes ?? [])
-          .filter(({ retired }) => !retired)
-          .map(({ code }) => ({ sizeCode: code, weight: typed.get(code) ?? null })),
-      ),
+      drafted(sizes.map((sizeCode) => ({ sizeCode, weight: typed.get(sizeCode) ?? null }))),
     );
   }
 

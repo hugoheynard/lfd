@@ -1,0 +1,80 @@
+<fold-page-layout icon="globe" title="Boutiques et vente en ligne" separator>
+  <p description>
+    Ce que chaque boutique accepte de faire pour les commandes du site. Au départ, rien : le site ne
+    vend que son propre stock.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+    <app-online-shop-notice>
+      Vous pouvez préparer ces réglages : ils serviront le jour de son ouverture.
+    </app-online-shop-notice>
+
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des boutiques…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les boutiques">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (shops().length === 0) {
+          <fold-empty-state
+            title="Aucune boutique en service"
+            subtitle="Ouvrez une boutique dans les emplacements : elle paraîtra ici, fermée à la vente en ligne."
+          >
+            <fold-icon empty-icon name="store" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+          </fold-empty-state>
+        } @else {
+          <fold-card>
+            <fold-data-table
+              caption="Ce que chaque boutique ouvre à la vente en ligne"
+              narrowLayout="cards"
+              zebra
+              [columns]="columns()"
+              [rows]="shops()"
+              [rowKey]="rowKey"
+            >
+              <ng-template foldCell="actions" let-row>
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  [attr.aria-label]="'Régler ' + shopOf(row).locationName"
+                  (click)="edit(shopOf(row))"
+                  data-edit
+                >
+                  Régler
+                </button>
+              </ng-template>
+            </fold-data-table>
+          </fold-card>
+        }
+        <fold-card>
+          <div class="content">
+            <fold-element-title variant="title" title="Ce que veulent dire ces réglages" />
+            <fold-field-list>
+              <fold-field label="Retrait">
+                Le client commande sur le site, et vient chercher sa commande dans cette boutique.
+              </fold-field>
+              <fold-field label="Expédition">
+                Quand le stock du site ne suffit pas, le colis peut partir de cette boutique.
+              </fold-field>
+              <fold-field label="Ordre">
+                Si plusieurs boutiques expédient, on essaie d’abord la numéro 1, puis la 2.
+              </fold-field>
+              <fold-field label="Pièces gardées">
+                Pour chaque article, des pièces que le site ne voit jamais. La caisse de la boutique
+                n’annonce ses ventes qu’à la saisie : ces pièces évitent de vendre sur le site ce
+                qui vient de partir au comptoir.
+              </fold-field>
+            </fold-field-list>
+          </div>
+        </fold-card>
+      }
+    }
+  </div>
+</fold-page-layout>

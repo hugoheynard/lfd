@@ -33,7 +33,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { expectedDayLabel } from '../../data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import { ScanSessions } from '../../scan/data/scan-sessions.service';
@@ -81,7 +81,7 @@ const COLUMNS: readonly FoldTableColumn<Row>[] = [
   {
     key: 'expected',
     label: 'Arrivée prévue',
-    value: ({ expectedArrivalOn: day }) => (day === null ? '—' : expectedDayLabel(day)),
+    value: ({ expectedArrivalOn: day }) => (day === null ? '—' : dayLabel(day)),
   },
 ];
 

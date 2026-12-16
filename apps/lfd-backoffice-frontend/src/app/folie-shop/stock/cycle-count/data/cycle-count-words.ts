@@ -4,8 +4,7 @@ import type {
   FolieShopCycleCountListView,
   FolieShopItemClass,
 } from '@lfd/backoffice-contracts';
-
-import { expectedDayLabel } from '../../data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 
 const MONTHS_PER_YEAR = 12;
 
@@ -31,7 +30,7 @@ export function frequencyLabel(
 }
 
 export function lastCountLabel({ lastCountedOn }: FolieShopCycleCountLineView): string {
-  return lastCountedOn === null ? 'Jamais compté' : expectedDayLabel(lastCountedOn);
+  return lastCountedOn === null ? 'Jamais compté' : dayLabel(lastCountedOn);
 }
 
 function articlesLabel(count: number): string {

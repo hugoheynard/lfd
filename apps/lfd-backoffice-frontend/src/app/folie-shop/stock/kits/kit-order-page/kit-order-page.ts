@@ -30,7 +30,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { articleName } from '../../data/article-name';
 import { KIT_OPERATION_LABELS, kitName, kitsLabel } from '../data/kit-words';
 import { KitsService } from '../data/kits.service';
@@ -97,7 +97,7 @@ export class KitOrderPage {
       kit: `${kitName(order)} (${order.kitSku})`,
       kits: `${kitsLabel(order.quantity)}, ${assembled ? 'entrés au stock' : 'sortis du stock'}`,
       place: `${order.location.name}, ${order.binCode}`,
-      performed: factWhen(order.performedAt),
+      performed: momentLabel(order.performedAt),
       components: assembled ? 'Composants sortis du stock' : 'Composants rentrés au stock',
       inverse: INVERSE[order.operation],
       inverseLabel: assembled ? 'Désassembler ces kits' : 'Assembler ces kits',

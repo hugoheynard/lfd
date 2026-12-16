@@ -3,10 +3,17 @@ import { inject, Injectable } from '@angular/core';
 import type {
   FolieShopCurrencyView,
   FolieShopDestinationWarehouseView,
+  FolieShopDirectoryCategoriesView,
+  FolieShopDirectoryCategoryView,
+  FolieShopDirectoryProductsView,
+  FolieShopDirectoryProductView,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { PURCHASING_BASE } from './purchasing-api';
+
+/** Le plus par page (`PAGE_MAX` du serveur, vérifié le 2026-12-16). */
+const PAGE = 200;
 
 /** Les entrepôts en service, ou la panne qui les cache. */
 export type WarehousesRead =
@@ -14,9 +21,10 @@ export type WarehousesRead =
   | { readonly state: 'failed' };
 
 /**
- * **Ce que les achats proposent à choisir** (`plan-stock.md`, § 4.3, § 4.6) :
- * l'entrepôt de destination et la devise. Sous le droit
- * `folie_shop_purchasing` : celui du stock n'est pas demandé.
+ * **Ce que les achats proposent à choisir** (`plan-stock.md`, § 4.3, § 4.6,
+ * § 10.3 bis) : l'entrepôt de destination, la devise, un produit, une
+ * catégorie. Sous le droit `folie_shop_purchasing` seul : ni celui du stock, ni
+ * celui du catalogue.
  */
 @Injectable({ providedIn: 'root' })
 export class PurchasingReferencesService {
@@ -41,6 +49,41 @@ export class PurchasingReferencesService {
       this.http.get<readonly FolieShopCurrencyView[]>(`${PURCHASING_BASE}/currencies`),
     );
   }
+
+  /** Par nom ; ni archivés ni supprimés. 1 appel par page de 200. */
+  async products(): Promise<readonly FolieShopDirectoryProductView[]> {
+    return everyPage((offset) =>
+      firstValueFrom(
+        this.http.get<FolieShopDirectoryProductsView>(`${PURCHASING_BASE}/products`, {
+          params: { offset, limit: PAGE },
+        }),
+      ),
+    );
+  }
+
+  /** Par nom ; ni archivées ni supprimées. 1 appel par page de 200. */
+  async categories(): Promise<readonly FolieShopDirectoryCategoryView[]> {
+    return everyPage((offset) =>
+      firstValueFrom(
+        this.http.get<FolieShopDirectoryCategoriesView>(`${PURCHASING_BASE}/categories`, {
+          params: { offset, limit: PAGE },
+        }),
+      ),
+    );
+  }
+}
+
+/** La première page dit combien il y en a ; les autres partent ensemble. */
+async function everyPage<T>(
+  read: (offset: number) => Promise<{ readonly total: number; readonly rows: readonly T[] }>,
+): Promise<readonly T[]> {
+  const first = await read(0);
+  const offsets: number[] = [];
+  for (let offset = PAGE; offset < first.total; offset += PAGE) {
+    offsets.push(offset);
+  }
+  const others = await Promise.all(offsets.map(read));
+  return [first, ...others].flatMap(({ rows }) => rows);
 }
 
 /** Le nom d'un entrepôt ; un entrepôt archivé depuis n'est pas dans la liste. */

@@ -17,7 +17,7 @@ import {
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { PurchasingTabs } from '../../purchasing-tabs/purchasing-tabs';
 import { CoveragePanel, type CoveragePanelData } from '../coverage-panel/coverage-panel';
-import { CatalogueChoices } from '../data/catalogue-choices';
+import { CategoryList } from '../data/category-list';
 import { PlanningService } from '../data/planning.service';
 import { curveLabel, knownName, weeksLabel } from '../data/planning-words';
 import { Reading } from '../data/reading';
@@ -52,8 +52,8 @@ const COLUMNS: readonly FoldTableColumn<Row>[] = [
  * § 10.3, § 10.3 bis), par catégorie : la couverture voulue et la courbe de
  * tailles. Les délais sont sur la fiche du fournisseur.
  *
- * Le serveur ne rend que les catégories réglées : les autres viennent du
- * catalogue, sous son droit. À l'ouverture : **2 appels** au plus.
+ * Le serveur ne rend que les catégories réglées : les autres viennent de la
+ * liste des catégories. À l'ouverture : **2 appels**.
  */
 @Component({
   selector: 'app-planning-settings-page',
@@ -78,7 +78,7 @@ export class PlanningSettingsPage {
   private readonly api = inject(PlanningService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
-  protected readonly choices = new CatalogueChoices();
+  protected readonly choices = new CategoryList();
 
   protected readonly reading = new Reading(() => this.api.settings());
   protected readonly canWrite = computed(() => this.permissions.can('folie_shop_purchasing:write'));
@@ -86,7 +86,7 @@ export class PlanningSettingsPage {
     this.canWrite() ? [...COLUMNS, { key: 'actions', label: 'Actions' }] : COLUMNS,
   );
   protected readonly rowKey = (row: Row): string => row.id;
-  /** Les catégories du catalogue dans l'ordre du menu, puis celles qui n'y sont plus. */
+  /** Les catégories en service, par nom, puis celles qui n'y sont plus. */
   readonly rows = computed<readonly Row[]>(() => {
     const set = (this.reading.value() ?? []).map(
       ({ categoryId, categoryName, coverageWeeks, sizeCurve }) => ({
@@ -94,10 +94,10 @@ export class PlanningSettingsPage {
       }),
     );
     const byId = new Map(set.map((row) => [row.id, row]));
-    const inMenu = this.choices.categories();
-    const known = new Set(inMenu.map(({ id }) => id));
+    const inService = this.choices.categories();
+    const known = new Set(inService.map(({ id }) => id));
     return [
-      ...inMenu.map(
+      ...inService.map(
         (category) =>
           byId.get(category.id) ?? { ...category, coverageWeeks: null, sizeCurve: null },
       ),
@@ -118,8 +118,7 @@ export class PlanningSettingsPage {
   }
 
   async editCurve({ id, name, sizeCurve }: Row): Promise<void> {
-    const sizeCharts = this.choices.sizeCharts();
-    const data: SizeCurvePanelData = { categoryId: id, name, weights: sizeCurve, sizeCharts };
+    const data: SizeCurvePanelData = { categoryId: id, name, weights: sizeCurve };
     await this.rereadAfter(
       this.panels.open<SizeCurvePanelData, true>(SizeCurvePanel, { data }).closed,
     );

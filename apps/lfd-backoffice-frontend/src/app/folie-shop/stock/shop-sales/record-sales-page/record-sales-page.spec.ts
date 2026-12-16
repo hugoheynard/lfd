@@ -88,7 +88,7 @@ describe('RecordSalesPage', () => {
     await page.scan('FS-A');
     page.soldOn.set(SALES.soldOn);
     await settled(fixture);
-    expect(root.querySelector('[data-already]')?.textContent).toContain('1 mars 2020');
+    expect(root.querySelector('[data-already]')?.textContent).toContain('1er mars 2020');
     await page.record();
     expect(record).not.toHaveBeenCalled();
     page.supplement.set(true);

@@ -10,7 +10,7 @@ import {
 } from 'fold-ng';
 
 import { parisToday } from '../../../shared/paris-today';
-import { expectedDayLabel } from '../../stock/data/incoming-stock';
+import { dayLabel } from '../../data/day-label';
 import { PageGestures } from '../data/gestures';
 import { isOnTheWay, SHIPMENT_STATUS_LABELS } from '../data/shipment-words';
 import { ShipmentsService } from '../data/shipments.service';
@@ -55,7 +55,7 @@ export class ShipmentDatesCard {
   });
 
   protected dayOf(day: string | null): string {
-    return day === null ? '' : expectedDayLabel(day);
+    return day === null ? '' : dayLabel(day);
   }
 
   async changeExpectedArrival(day: string): Promise<void> {

@@ -1,0 +1,101 @@
+<fold-page-layout icon="clock" title="Précommandes" separator>
+  <p description>
+    Vendre sur le site des pièces qui ne sont pas encore arrivées. Vous dites combien, article par
+    article.
+  </p>
+
+  <div class="content">
+    <app-stock-tabs />
+    <app-online-shop-notice>
+      Vous pouvez déjà ouvrir des précommandes, mais aucun client ne peut encore en passer.
+    </app-online-shop-notice>
+
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des précommandes…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de charger les précommandes">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (canWrite() && places().length > 0) {
+          <div>
+            <button foldButton size="lg" icon="plus" (click)="edit(null)" data-open>
+              Ouvrir une précommande
+            </button>
+          </div>
+        }
+        @if (quotas().length > 0) {
+          <fold-card>
+            <div class="content">
+              <fold-element-title
+                variant="title"
+                title="Articles ouverts"
+                subtitle="À l’arrivée du conteneur, les clients qui attendent sont servis d’abord, dans l’ordre de leurs commandes."
+              />
+              <fold-data-table
+                caption="Articles ouverts en précommande"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns()"
+                [rows]="quotas()"
+                [rowKey]="rowKey"
+                [rowTone]="rowTone"
+                [rowNote]="isOverpromised"
+              >
+                <ng-template foldCell="actions" let-row>
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    [attr.aria-label]="'Changer la précommande de ' + quotaOf(row).sku"
+                    (click)="edit(quotaOf(row))"
+                    data-edit
+                  >
+                    Changer
+                  </button>
+                </ng-template>
+                <ng-template foldRowNote let-row>
+                  <fold-callout variant="alert" data-overpromised>
+                    {{ overpromiseOf(quotaOf(row)) }}
+                  </fold-callout>
+                </ng-template>
+                <ng-template foldRowDetail let-row>
+                  @if (quotaOf(row).waiting.length === 0) {
+                    <p class="note">Aucun client n’attend cet article.</p>
+                  } @else {
+                    <fold-data-table
+                      narrowLayout="cards"
+                      density="compact"
+                      [caption]="'Commandes qui attendent ' + quotaOf(row).sku"
+                      [columns]="waitingColumns"
+                      [rows]="quotaOf(row).waiting"
+                      [rowKey]="waitingKey"
+                    />
+                  }
+                </ng-template>
+              </fold-data-table>
+            </div>
+          </fold-card>
+        } @else if (places().length === 0) {
+          <fold-empty-state
+            title="Aucun emplacement en ligne"
+            subtitle="Une précommande s’ouvre sur le stock du site : ouvrez d’abord une boutique en ligne, hébergée par un entrepôt, dans les emplacements."
+          >
+            <fold-icon empty-icon name="globe" [size]="28" />
+            <a foldButton routerLink="/folie-shop/stock/emplacements">Voir les emplacements</a>
+          </fold-empty-state>
+        } @else {
+          <fold-empty-state
+            title="Aucun article en précommande"
+            subtitle="Ouvrez-en un quand ses pièces sont commandées au fournisseur : on ne vend d’avance que ce qui arrive."
+          >
+            <fold-icon empty-icon name="clock" [size]="28" />
+          </fold-empty-state>
+        }
+      }
+    }
+  </div>
+</fold-page-layout>

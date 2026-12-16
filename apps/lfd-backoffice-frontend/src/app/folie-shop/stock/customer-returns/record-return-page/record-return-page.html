@@ -1,0 +1,162 @@
+<fold-page-layout icon="package-return" title="Enregistrer un retour client" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Retours clients"
+    routerLink="/folie-shop/stock/retours-clients"
+  />
+  <p description>
+    Ouvrez le colis, et dites pour chaque pièce dans quel état elle est. Le client se rembourse sur
+    sa commande, pas ici.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des entrepôts…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les entrepôts">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        <app-online-shop-notice>
+          Tant que rien ne s’est vendu sur le site, aucun retour ne peut s’enregistrer : le serveur
+          ne trouvera pas la commande.
+        </app-online-shop-notice>
+
+        <fold-card>
+          <div class="content">
+            <fold-element-title variant="title" title="1. La commande, et l’entrepôt" />
+            <fold-input
+              label="Référence de la ligne de commande"
+              hint="Elle est sur le bon de retour. Un retour par ligne de commande."
+              size="lg"
+              required
+              autocomplete="off"
+              [errors]="referenceErrors()"
+              [(value)]="orderLineRef"
+            />
+            <app-stock-place-picker
+              label="Où le colis est arrivé"
+              binPlaceholder="Adresse générale de l’entrepôt"
+              binClearLabel="Revenir à l’adresse générale"
+              [withBin]="true"
+              [kinds]="kinds"
+              [locations]="locations()"
+              [(locationId)]="warehouseId"
+              [(binId)]="binId"
+            />
+            <p class="note">
+              L’adresse est celle des pièces remises en vente. Les pièces abîmées vont d’elles-mêmes
+              en quarantaine.
+            </p>
+          </div>
+        </fold-card>
+
+        <fold-card>
+          <div class="content">
+            <fold-element-title
+              variant="title"
+              title="2. Les pièces"
+              subtitle="Choisissez l’état, puis scannez les pièces dans cet état. Pour un kit monté à la vente, scannez chaque composant."
+            />
+            <fold-listbox
+              label="État des pièces"
+              size="lg"
+              [options]="verdictOptions"
+              [value]="verdict()"
+              (selectionChange)="verdict.set($event)"
+            />
+            <app-scan-field
+              hint="Son étiquette ou son code-barres : une lecture par pièce."
+              action="Ajouter"
+              [label]="scanLabel()"
+              [verdict]="draft.verdict()"
+              (scanned)="put($event, 1)"
+            />
+            <form class="fields" (submit)="$event.preventDefault(); add()">
+              <fold-input
+                class="field"
+                label="Ou écrire la référence"
+                placeholder="FS-K7M3QT-M-03"
+                size="lg"
+                autocomplete="off"
+                [(value)]="code"
+              />
+              <fold-number-input
+                class="field"
+                label="Quantité"
+                size="lg"
+                integer
+                [min]="1"
+                [max]="max"
+                [(value)]="quantity"
+              />
+              <button foldButton type="submit" size="lg" emphasis="outline" [disabled]="!canAdd()">
+                Ajouter à la liste
+              </button>
+            </form>
+            @if (draft.lines().length > 0) {
+              <fold-data-table
+                caption="Pièces contrôlées"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns"
+                [rows]="draft.lines()"
+                [rowKey]="rowKey"
+              >
+                <ng-template foldCell="actions" let-row>
+                  <button
+                    foldButton
+                    emphasis="outline"
+                    intent="neutral"
+                    [disabled]="gesture.busy()"
+                    [attr.aria-label]="
+                      'Retirer ' + lineOf(row).sku + ', ' + labels[lineOf(row).verdict]
+                    "
+                    (click)="draft.remove(lineOf(row))"
+                    data-remove
+                  >
+                    Retirer
+                  </button>
+                </ng-template>
+              </fold-data-table>
+            }
+          </div>
+        </fold-card>
+
+        <fold-card>
+          <div class="content">
+            <fold-element-title variant="title" title="3. Enregistrer" />
+            @if (gesture.refusal(); as message) {
+              <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+            }
+            @if (blockers().length > 0) {
+              <ul class="blockers" aria-label="Avant d’enregistrer" data-blockers>
+                @for (blocker of blockers(); track blocker) {
+                  <li>{{ blocker }}</li>
+                }
+              </ul>
+            }
+            <div>
+              <fold-inline-confirm intent="primary" [message]="recap()" (confirmed)="record()">
+                <button
+                  foldButton
+                  size="lg"
+                  icon="check"
+                  [disabled]="blockers().length > 0"
+                  [loading]="gesture.busy()"
+                  data-record
+                >
+                  Enregistrer le retour
+                </button>
+              </fold-inline-confirm>
+            </div>
+          </div>
+        </fold-card>
+      </div>
+    }
+  }
+</fold-page-layout>

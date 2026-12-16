@@ -30,7 +30,7 @@ describe('SellThroughCard', () => {
   it('avant la vente, dit quand elle commence et n’invente aucune part', async () => {
     const none = { sold: 0, received: 0, permille: null, weeks: [] };
     const root = await render([{ ...SOLD, ...none, sizes: [{ sizeCode: 'S', ...none }] }]);
-    expect(root.querySelector('[data-not-started]')?.textContent).toContain('1 mars 2027');
+    expect(root.querySelector('[data-not-started]')?.textContent).toContain('1er mars 2027');
     expect(root.textContent).toContain('Rien reçu');
   });
 });

@@ -48,7 +48,7 @@ async function render(items: readonly unknown[]) {
 describe('LossesCard', () => {
   it('dit chaque perte, son total, et mène à son document', async () => {
     const root = await render([LOSS]);
-    expect(root.querySelector('[data-total]')?.textContent).toMatch(/-10,00.*1 pièce/su);
+    expect(root.querySelector('[data-total]')?.textContent).toMatch(/−\s10,00.*1 pièce/su);
     expect(root.textContent).toContain('Pas retrouvé à l’inventaire');
     expect(root.querySelector('a')?.getAttribute('href')).toBe(
       '/folie-shop/stock/inventaires/cnt_1',

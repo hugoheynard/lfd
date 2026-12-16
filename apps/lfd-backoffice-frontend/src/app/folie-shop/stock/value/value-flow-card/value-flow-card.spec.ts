@@ -22,9 +22,9 @@ describe('ValueFlowCard', () => {
     fixture.componentRef.setInput('today', '2025-04-02');
     await settled(fixture);
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Le 1 mars 2025 au matin');
+    expect(root.textContent).toContain('Le 1er mars 2025 au matin');
     expect(root.textContent).toMatch(/= 115,00/u);
-    expect(root.querySelector('[data-variation]')?.textContent).toMatch(/\+ 15,00/u);
+    expect(root.querySelector('[data-variation]')?.textContent).toMatch(/\+\s15,00/u);
     expect(root.textContent).toContain('T-shirt Folie, M, Noir');
     // L'écart de coût a sa carte : ici, il fausserait l'addition sous les yeux.
     expect(root.textContent).not.toContain('2,50');

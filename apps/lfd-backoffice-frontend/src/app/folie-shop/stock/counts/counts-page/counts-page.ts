@@ -31,7 +31,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import { ScanSessions } from '../../scan/data/scan-sessions.service';
@@ -117,7 +117,7 @@ export class CountsPage {
       numeric: true,
       value: (row) => `${String(row.countedLines)} sur ${String(row.lines)}`,
     },
-    { key: 'opened', label: 'Ouvert le', value: (row) => factWhen(row.openedAt) },
+    { key: 'opened', label: 'Ouvert le', value: (row) => momentLabel(row.openedAt) },
   ];
   protected readonly rowKey = (row: Row): string => row.id;
 

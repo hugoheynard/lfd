@@ -2581,6 +2581,19 @@ export type {
   FolieShopKitRecipeView,
 } from "./folie-shop/stock-kit.js";
 export type {
+  FolieShopPreorderQuotaView,
+  FolieShopWebSourceSettings,
+  FolieShopWebSourceView,
+  SetFolieShopPreorderCapPayload,
+} from "./folie-shop/stock-online.js";
+export type {
+  FolieShopCustomerReturnLineView,
+  FolieShopCustomerReturnValueView,
+  FolieShopCustomerReturnView,
+  FolieShopReturnVerdict,
+  RecordFolieShopCustomerReturnPayload,
+} from "./folie-shop/stock-customer-return.js";
+export type {
   DeclareFolieShopWriteOffPayload,
   FolieShopWriteOffLineView,
   FolieShopWriteOffReason,
@@ -2639,6 +2652,12 @@ export type {
   RecordFolieShopDeparturePayload,
   SetFolieShopShipmentLinePayload,
 } from "./folie-shop/purchasing.js";
+export type {
+  FolieShopDirectoryCategoriesView,
+  FolieShopDirectoryCategoryView,
+  FolieShopDirectoryProductsView,
+  FolieShopDirectoryProductView,
+} from "./folie-shop/purchasing-directory.js";
 export type {
   AddFolieShopLandedCostPayload,
   FolieShopLandedCostAllocation,

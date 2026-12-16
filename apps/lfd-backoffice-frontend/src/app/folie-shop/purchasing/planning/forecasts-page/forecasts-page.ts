@@ -26,7 +26,7 @@ import { PagedReading } from '../../../stock/value/data/paged-reading';
 import { PagedSection } from '../../../stock/value/paged-section/paged-section';
 import { PurchasingTabs } from '../../purchasing-tabs/purchasing-tabs';
 import { CategoryField } from '../category-field/category-field';
-import { CatalogueChoices } from '../data/catalogue-choices';
+import { CategoryList } from '../data/category-list';
 import { PlanningService } from '../data/planning.service';
 import { velocityLabel, weeksLabel } from '../data/planning-words';
 import { LocationForecasts } from '../location-forecasts/location-forecasts';
@@ -60,8 +60,7 @@ const COLUMNS: readonly FoldTableColumn<Article>[] = [
  * tient, et sur combien de semaines ce chiffre repose. Sans historique, aucun
  * chiffre : l'écran le dit, il n'en invente pas.
  *
- * À l'ouverture : **2 appels** au plus (la première page, et les catégories
- * sous leur droit), 1 par page ou par catégorie choisie.
+ * À l'ouverture : **2 appels** (la première page, et les catégories), 1 par page ou par catégorie choisie.
  */
 @Component({
   selector: 'app-forecasts-page',
@@ -86,7 +85,7 @@ const COLUMNS: readonly FoldTableColumn<Article>[] = [
 })
 export class ForecastsPage {
   private readonly api = inject(PlanningService);
-  protected readonly choices = new CatalogueChoices();
+  protected readonly choices = new CategoryList();
 
   /** Le filtre — public pour que la spec joue le geste sans le DOM de fold. */
   readonly categoryId = signal<string | null>(null);

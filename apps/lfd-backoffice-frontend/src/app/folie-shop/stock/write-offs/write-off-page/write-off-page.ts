@@ -26,7 +26,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { articleName } from '../../data/article-name';
 import { WRITE_OFF_REASON_LABELS } from '../data/write-off-words';
 import { WriteOffsService } from '../data/write-offs.service';
@@ -71,7 +71,7 @@ export class WriteOffPage {
   protected readonly dates = computed(() => {
     const writeOff = this.writeOff();
     const when = (at: string | null | undefined): string =>
-      at === null || at === undefined ? '' : factWhen(at);
+      at === null || at === undefined ? '' : momentLabel(at);
     return {
       declared: when(writeOff?.declaredAt),
       posted: when(writeOff?.postedAt),

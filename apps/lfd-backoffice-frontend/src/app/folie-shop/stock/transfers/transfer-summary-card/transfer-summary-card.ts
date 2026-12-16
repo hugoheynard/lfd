@@ -8,10 +8,9 @@ import {
   FoldFieldListComponent,
 } from 'fold-ng';
 
-import { factWhen } from '../../../../shared/journal/units';
+import { dayLabel, momentLabel } from '../../../data/day-label';
 import { DayForm } from '../../../purchasing/day-form/day-form';
 import { PageGestures } from '../../../purchasing/data/gestures';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { LOCATION_KIND_LABELS } from '../../data/stock-places';
 import { TransferDesk } from '../data/transfer-desk';
 import { TRANSFER_STATUS_LABELS, TRANSFER_STATUS_TONES } from '../data/transfer-words';
@@ -52,7 +51,7 @@ export class TransferSummaryCard {
   );
   protected readonly expected = computed(() => {
     const day = this.transfer().expectedArrivalOn;
-    return day === null ? null : expectedDayLabel(day);
+    return day === null ? null : dayLabel(day);
   });
   /** Ce qui s'est passé, dans l'ordre. */
   protected readonly events = computed(() => {
@@ -63,7 +62,7 @@ export class TransferSummaryCard {
       { label: 'Expédié le', at: shippedAt },
       { label: 'Réceptionné le', at: receivedAt },
       { label: 'Annulé le', at: cancelledAt },
-    ].flatMap(({ label, at }) => (at === null ? [] : [{ label, when: factWhen(at) }]));
+    ].flatMap(({ label, at }) => (at === null ? [] : [{ label, when: momentLabel(at) }]));
   });
   protected readonly canChangeDay = computed(
     () => this.editable() && ['draft', 'prepared', 'shipped'].includes(this.transfer().status),

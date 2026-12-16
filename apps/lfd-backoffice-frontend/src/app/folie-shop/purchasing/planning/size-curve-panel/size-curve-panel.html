@@ -6,12 +6,27 @@
       Laissez vide une taille que vous n’achetez pas. Dès qu’une saison passée a vendu dans cette
       catégorie, ce sont ses ventes qui comptent.
     </p>
-    @if (chartOptions().length > 0) {
+    @if (choices.state() === 'failed') {
+      <fold-callout variant="warning" data-sizes-failed>
+        Les tailles déjà connues n’ont pas pu être lues : écrivez-les, ou réessayez.
+        <button
+          actions
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          (click)="choices.load()"
+        >
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+    @if (sizeOptions().length > 0) {
       <fold-listbox
-        label="Partir d’une grille de tailles"
-        placeholder="Choisir une grille"
+        label="Partir des tailles d’un produit"
+        placeholder="Choisir des tailles"
         optional
-        [options]="chartOptions()"
+        [options]="sizeOptions()"
         (selectionChange)="startFrom($event)"
       />
     }

@@ -1,0 +1,133 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  [title]="corrected() === null ? 'Ouvrir une précommande' : 'Changer la précommande'"
+  [subtitle]="place()?.name ?? ''"
+/>
+<fold-panel-body>
+  <form id="preorder-cap" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (corrected(); as article) {
+      <p class="note" data-article>{{ article }}</p>
+    } @else {
+      @if (data().places.length > 1) {
+        <fold-listbox
+          label="Vendu sur"
+          placeholder="Choisir la boutique en ligne"
+          size="lg"
+          required
+          [options]="placeOptions()"
+          [value]="locationId()"
+          (selectionChange)="choosePlace($event)"
+        />
+      }
+      @switch (choicesState()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des articles…" />
+        }
+        @case ('error') {
+          <fold-callout variant="alert" data-choices-error>
+            Les articles ne se chargent pas.
+            <button
+              actions
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="outline"
+              (click)="loadChoices()"
+            >
+              Réessayer
+            </button>
+          </fold-callout>
+        }
+        @default {
+          <fold-combobox
+            label="Article"
+            placeholder="Chercher un nom ou une référence"
+            emptyText="Aucun article de ce nom, ou il est déjà ouvert"
+            size="lg"
+            required
+            [options]="articles()"
+            [(value)]="sku"
+          />
+        }
+      }
+    }
+
+    @if (sku() !== null && place() !== null) {
+      @switch (arrivalsState()) {
+        @case ('loading') {
+          <fold-loading message="Lecture de ce qui arrive…" />
+        }
+        @case ('error') {
+          <fold-callout variant="warning" data-arrivals-error>
+            Ce qui arrive n’a pas pu être lu. Le serveur vérifiera quand même qu’on ne vend pas plus
+            que ce qui arrive.
+          </fold-callout>
+        }
+        @default {
+          @if (arrivals().length === 0) {
+            <fold-callout variant="warning" data-nothing-coming>
+              Aucune pièce de cet article n’arrive à « {{ place()?.warehouse?.name }} ». Passez
+              d’abord une commande au fournisseur.
+            </fold-callout>
+          } @else {
+            <div data-arrivals>
+              <p class="note">Ce qui arrive à « {{ place()?.warehouse?.name }} » :</p>
+              <ul class="arrivals">
+                @for (line of arrivals(); track line) {
+                  <li>{{ line }}</li>
+                }
+              </ul>
+            </div>
+          }
+        }
+      }
+      <fold-number-input
+        label="Pièces à vendre d’avance, en tout"
+        size="lg"
+        integer
+        required
+        [hint]="capHint()"
+        [min]="1"
+        [max]="max"
+        [errors]="capErrors()"
+        [touched]="capErrors().length > 0"
+        [(value)]="cap"
+      />
+    }
+
+    @if (canClose()) {
+      <div>
+        <fold-inline-confirm [message]="closeMessage()" (confirmed)="close()">
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gesture.busy()"
+            data-close
+          >
+            Ne plus rien vendre d’avance
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" size="lg" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="preorder-cap"
+    size="lg"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    {{ corrected() === null ? 'Ouvrir' : 'Enregistrer' }}
+  </button>
+</fold-panel-footer>

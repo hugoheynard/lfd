@@ -19,7 +19,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { shareLabel } from '../data/planning-words';
 import { Reading } from '../data/reading';
 import { SeasonsService } from '../data/seasons.service';
@@ -73,10 +73,10 @@ export class SellThroughCard {
     const view = this.reading.value();
     return view === null || view.products.some(({ weeks }) => weeks.length > 0)
       ? null
-      : expectedDayLabel(view.salesFrom);
+      : dayLabel(view.salesFrom);
   });
   protected readonly receivedFrom = computed(() =>
-    expectedDayLabel(this.reading.value()?.receivedFrom ?? ''),
+    dayLabel(this.reading.value()?.receivedFrom ?? ''),
   );
   protected readonly beyond = computed(() =>
     this.products().some(

@@ -12,7 +12,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
 import { KIT_OPERATION_LABELS, kitName } from '../data/kit-words';
 import { KitsService } from '../data/kits.service';
@@ -59,7 +59,7 @@ export class KitOrdersPage {
       label: 'Où',
       value: ({ location, binCode }) => `${location.name}, ${binCode}`,
     },
-    { key: 'performed', label: 'Le', value: (row) => factWhen(row.performedAt) },
+    { key: 'performed', label: 'Le', value: (row) => momentLabel(row.performedAt) },
   ];
   protected readonly rowKey = (row: Row): string => row.id;
 

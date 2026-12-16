@@ -1,0 +1,56 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Retours clients"
+    routerLink="/folie-shop/stock/retours-clients"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du retour…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger le retour">
+        <button foldButton size="lg" (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (customerReturn(); as current) {
+        <div class="content">
+          <fold-card>
+            <div class="content">
+              <fold-element-title variant="title" title="Le contrôle du colis" />
+              <fold-field-list>
+                <fold-field label="Ligne de commande">{{ current.orderLineRef }}</fold-field>
+                <fold-field label="Entrepôt">{{ current.warehouse.name }}</fold-field>
+                <fold-field label="Enregistré le">{{ received() }}</fold-field>
+              </fold-field-list>
+              <fold-data-table
+                caption="Pièces contrôlées"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns()"
+                [rows]="current.lines"
+                [rowKey]="rowKey"
+              >
+                <ng-template foldCell="verdict" let-row>
+                  <fold-badge
+                    [variant]="tones[lineOf(row).verdict]"
+                    [content]="labels[lineOf(row).verdict]"
+                  />
+                </ng-template>
+              </fold-data-table>
+              <fold-callout variant="info">
+                Ce retour ne se modifie plus. Rembourser le client se fait sur sa commande, pas ici.
+              </fold-callout>
+            </div>
+          </fold-card>
+          @if (canSeeValue()) {
+            <app-customer-return-value-card [customerReturn]="current" />
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

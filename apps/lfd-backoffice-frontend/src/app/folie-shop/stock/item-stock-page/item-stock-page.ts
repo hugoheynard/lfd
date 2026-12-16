@@ -32,8 +32,9 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { parisToday } from '../../../shared/paris-today';
+import { dayLabel } from '../../data/day-label';
 import { articleName } from '../data/article-name';
-import { expectedDayLabel, isLate, sourceLabel } from '../data/incoming-stock';
+import { isLate, sourceLabel } from '../data/incoming-stock';
 import { StockLevelsService } from '../data/stock-levels.service';
 import { StockLocationsService } from '../data/stock-locations.service';
 import { heldLabel, LOCATION_KIND_LABELS, whereLabel } from '../data/stock-places';
@@ -145,7 +146,7 @@ export class ItemStockPage {
 
   /** Typage du gabarit : `let-row` d'une cellule fold n'est pas typé. */
   protected dayOf(row: FolieShopIncomingStockView): string {
-    return expectedDayLabel(row.expectedOn);
+    return dayLabel(row.expectedOn);
   }
 
   protected late(row: FolieShopIncomingStockView): boolean {

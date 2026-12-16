@@ -11,7 +11,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { shareLabel } from '../data/planning-words';
 
 type Size = FolieShopSizeSellThroughView;
@@ -28,7 +28,7 @@ const SIZE_COLUMNS: readonly FoldTableColumn<Size>[] = [
 ];
 
 const WEEK_COLUMNS: readonly FoldTableColumn<Week>[] = [
-  { key: 'week', label: 'Semaine du', value: (row) => expectedDayLabel(row.monday) },
+  { key: 'week', label: 'Semaine du', value: (row) => dayLabel(row.monday) },
   { key: 'sold', label: 'Vendues cette semaine', numeric: true, value: (row) => row.sold },
   { key: 'soldToDate', label: 'Vendues en tout', numeric: true, value: (row) => row.soldToDate },
   {

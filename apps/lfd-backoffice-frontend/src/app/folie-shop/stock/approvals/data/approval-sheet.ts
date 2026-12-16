@@ -7,7 +7,7 @@ import type {
 
 import { articleName } from '../../data/article-name';
 import { eurosLabel } from '../../data/stock-euros';
-import { signedPieces } from '../../counts/data/count-words';
+import { signedPieces } from '../../../data/signed-label';
 import { WRITE_OFF_REASON_LABELS } from '../../write-offs/data/write-off-words';
 
 /** Le segment d'adresse qui dit ce qu'on approuve. */

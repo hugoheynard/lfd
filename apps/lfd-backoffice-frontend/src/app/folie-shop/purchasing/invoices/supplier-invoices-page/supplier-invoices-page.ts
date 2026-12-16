@@ -30,7 +30,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { PurchasingTabs } from '../../purchasing-tabs/purchasing-tabs';
 import { SupplierInvoicesService } from '../data/supplier-invoices.service';
 import { DraftInvoicePanel } from '../draft-invoice-panel/draft-invoice-panel';
@@ -68,7 +68,7 @@ const EMPTY: Readonly<
 const COLUMNS: readonly FoldTableColumn<Row>[] = [
   { key: 'number', label: 'Numéro', value: (row) => row.number },
   { key: 'supplier', label: 'Fournisseur', value: (row) => row.supplierName },
-  { key: 'issuedOn', label: 'Date', value: (row) => expectedDayLabel(row.issuedOn) },
+  { key: 'issuedOn', label: 'Date', value: (row) => dayLabel(row.issuedOn) },
   { key: 'currency', label: 'Devise', value: (row) => row.currencyCode },
   { key: 'pieces', label: 'Pièces', numeric: true, value: (row) => row.pieces },
 ];

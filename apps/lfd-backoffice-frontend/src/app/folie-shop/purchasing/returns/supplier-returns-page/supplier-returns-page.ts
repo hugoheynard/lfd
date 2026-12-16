@@ -28,6 +28,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
+import { instantDayLabel } from '../../../data/day-label';
 import { PurchasingTabs } from '../../purchasing-tabs/purchasing-tabs';
 import { OUTCOME_LABELS } from '../data/return-words';
 import { SupplierReturnsService } from '../data/supplier-returns.service';
@@ -63,8 +64,6 @@ const EMPTY: Readonly<
   },
 };
 
-const ON_DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' });
-
 const COLUMNS: readonly FoldTableColumn<Row>[] = [
   { key: 'reference', label: 'Référence', value: (row) => row.reference },
   { key: 'supplier', label: 'Fournisseur', value: (row) => row.supplierName },
@@ -73,7 +72,7 @@ const COLUMNS: readonly FoldTableColumn<Row>[] = [
   {
     key: 'shippedAt',
     label: 'Expédié le',
-    value: ({ shippedAt }) => (shippedAt === null ? '—' : ON_DAY.format(new Date(shippedAt))),
+    value: ({ shippedAt }) => (shippedAt === null ? '—' : instantDayLabel(shippedAt)),
   },
 ];
 

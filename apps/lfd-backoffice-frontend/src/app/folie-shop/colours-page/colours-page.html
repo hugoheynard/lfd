@@ -57,7 +57,10 @@
   <div class="content">
     <fold-tabs
       #bar="foldTabs"
+      direction="horizontal"
       size="compact"
+      activeStyle="fill"
+      background="transparent"
       [tabs]="tabs"
       [activeKey]="tab()"
       (activeKeyChange)="showTab($event)"

@@ -3,19 +3,11 @@ import type { FolieShopSizeWeight } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
+import { settled } from '../../../stock/__tests__/settled';
+import { directoryProduct } from '../../__tests__/directory-fixture';
+import { PurchasingReferencesService } from '../../data/purchasing-references.service';
 import { PlanningService } from '../data/planning.service';
 import { SizeCurvePanel } from './size-curve-panel';
-
-const CHART = {
-  id: 'chart_1',
-  name: { fr: 'Adulte' },
-  status: 'active',
-  sizes: [
-    { id: 's', code: 'S', label: null, retired: false, measurements: [] },
-    { id: 'm', code: 'M', label: null, retired: false, measurements: [] },
-    { id: 'xs', code: 'XS', label: null, retired: true, measurements: [] },
-  ],
-} as const;
 
 async function render(weights: readonly FolieShopSizeWeight[] | null) {
   const setSizeCurve = vi.fn(async () => undefined);
@@ -24,20 +16,24 @@ async function render(weights: readonly FolieShopSizeWeight[] | null) {
   TestBed.configureTestingModule({
     providers: [
       { provide: PlanningService, useValue: { setSizeCurve, withdrawSizeCurve } },
+      {
+        provide: PurchasingReferencesService,
+        useValue: { products: async () => [directoryProduct('prd_1', ['S', 'M'])] },
+      },
       { provide: FoldPanelRef, useValue: { close } },
     ],
   });
   const fixture = TestBed.createComponent(SizeCurvePanel);
-  const data = { categoryId: 'cat_mugs', name: 'Mugs', weights, sizeCharts: [CHART] };
+  const data = { categoryId: 'cat_mugs', name: 'Mugs', weights };
   fixture.componentRef.setInput('data', data);
-  await fixture.whenStable();
+  await settled(fixture);
   return { panel: fixture.componentInstance, setSizeCurve, withdrawSizeCurve, close };
 }
 
 describe('SizeCurvePanel', () => {
-  it('part d’une grille en gardant les parts saisies, sans les tailles retirées', async () => {
+  it('part des tailles d’un produit en gardant les parts saisies', async () => {
     const { panel } = await render([{ sizeCode: 'M', weight: 2 }]);
-    panel.startFrom('chart_1');
+    panel.startFrom('S, M');
     expect(panel.sizes().map(({ sizeCode, weight }) => [sizeCode, weight])).toEqual([
       ['S', null],
       ['M', 2],
@@ -46,7 +42,7 @@ describe('SizeCurvePanel', () => {
 
   it('n’envoie pas une taille sans part, et refuse une part sans taille', async () => {
     const { panel, setSizeCurve, close } = await render(null);
-    panel.startFrom('chart_1');
+    panel.startFrom('S, M');
     expect(panel.canSubmit()).toBe(false);
     panel.edit(0, { weight: 1 });
     panel.add();

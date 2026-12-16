@@ -6,15 +6,13 @@
   <div class="content">
     <app-purchasing-tabs />
 
-    @if (choices.state() !== 'forbidden') {
-      <app-category-field
-        class="filter"
-        optional
-        placeholder="Toutes les catégories"
-        [choices]="choices"
-        [(categoryId)]="categoryId"
-      />
-    }
+    <app-category-field
+      class="filter"
+      optional
+      placeholder="Toutes les catégories"
+      [choices]="choices"
+      [(categoryId)]="categoryId"
+    />
 
     <app-paged-section
       loadingMessage="Calcul des prévisions…"

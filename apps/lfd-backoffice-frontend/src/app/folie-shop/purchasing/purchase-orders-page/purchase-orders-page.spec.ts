@@ -44,7 +44,7 @@ describe('PurchaseOrdersPage', () => {
   it('s’ouvre sur les commandes passées, puis filtre par état', async () => {
     const { fixture, page, root, list } = await render();
     expect(root.textContent).toContain('PO-TEST-0001');
-    expect(root.textContent).toContain('1 mars 2020');
+    expect(root.textContent).toContain('1er mars 2020');
     page.tab.set('draft');
     await settled(fixture);
     expect(list.mock.calls).toEqual([['placed'], ['draft']]);

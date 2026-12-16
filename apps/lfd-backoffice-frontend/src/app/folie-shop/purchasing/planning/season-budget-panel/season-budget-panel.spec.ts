@@ -3,23 +3,23 @@ import type { FolieShopSeasonBudgetLineView } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { vocabulariesView } from '../../../__tests__/vocabularies-fixture';
-import { VocabulariesService } from '../../../data/vocabularies.service';
 import { settled } from '../../../stock/__tests__/settled';
+import { MUGS } from '../../__tests__/directory-fixture';
 import { grant } from '../../__tests__/purchasing-fixture';
+import { PurchasingReferencesService } from '../../data/purchasing-references.service';
 import { BUDGET, WRITE_VALUE } from '../__tests__/planning-fixture';
 import { SeasonBudgetsService } from '../data/season-budgets.service';
 import { SeasonBudgetPanel } from './season-budget-panel';
 
 async function render(line: FolieShopSeasonBudgetLineView | null) {
   const setBudget = vi.fn(async () => undefined);
-  const read = vi.fn(async () => vocabulariesView());
+  const read = vi.fn(async () => [MUGS]);
   const close = vi.fn();
   TestBed.configureTestingModule({
     providers: [
       grant(WRITE_VALUE),
       { provide: SeasonBudgetsService, useValue: { setBudget } },
-      { provide: VocabulariesService, useValue: { read } },
+      { provide: PurchasingReferencesService, useValue: { categories: read } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
   });

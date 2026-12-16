@@ -10,13 +10,11 @@ import type {
   StaffPermission,
 } from '@lfd/backoffice-contracts';
 
-import { READ, TSHIRT, WRITE } from '../../__tests__/purchasing-fixture';
+import { READ, TSHIRT } from '../../__tests__/purchasing-fixture';
 
-export const READ_CATALOGUE: readonly StaffPermission[] = [...READ, 'folie_shop_catalogue:read'];
-export const WRITE_CATALOGUE: readonly StaffPermission[] = [...WRITE, 'folie_shop_catalogue:read'];
 export const READ_VALUE: readonly StaffPermission[] = [...READ, 'folie_shop_stock_value:read'];
 export const WRITE_VALUE: readonly StaffPermission[] = [
-  ...READ_CATALOGUE,
+  ...READ,
   'folie_shop_stock_value:read',
   'folie_shop_stock_value:write',
 ];

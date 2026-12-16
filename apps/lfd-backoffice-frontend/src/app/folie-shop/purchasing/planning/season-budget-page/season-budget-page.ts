@@ -12,7 +12,6 @@ import type {
   FolieShopSeasonBudgetLineView,
   FolieShopSeasonBudgetView,
 } from '@lfd/backoffice-contracts';
-import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldButtonComponent,
   FoldCardComponent,
@@ -30,6 +29,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
+import { centsLabel } from '../../../stock/data/stock-euros';
 import { PurchasingTabs } from '../../purchasing-tabs/purchasing-tabs';
 import { knownName } from '../data/planning-words';
 import { Reading } from '../data/reading';
@@ -55,20 +55,20 @@ const COLUMNS: readonly FoldTableColumn<Line>[] = [
     key: 'budget',
     label: 'Budget',
     numeric: true,
-    value: ({ budgetCents }) => (budgetCents === null ? 'Aucun' : formatCents(budgetCents)),
+    value: ({ budgetCents }) => (budgetCents === null ? 'Aucun' : centsLabel(budgetCents)),
   },
   {
     key: 'engaged',
     label: 'Commandé, pas encore reçu',
     numeric: true,
-    value: (row) => formatCents(row.engagedCents),
+    value: (row) => centsLabel(row.engagedCents),
   },
-  { key: 'received', label: 'Reçu', numeric: true, value: (row) => formatCents(row.receivedCents) },
+  { key: 'received', label: 'Reçu', numeric: true, value: (row) => centsLabel(row.receivedCents) },
   {
     key: 'remaining',
     label: 'Reste',
     numeric: true,
-    value: ({ remainingCents }) => (remainingCents === null ? '—' : formatCents(remainingCents)),
+    value: ({ remainingCents }) => (remainingCents === null ? '—' : centsLabel(remainingCents)),
   },
 ];
 
@@ -131,7 +131,7 @@ export class SeasonBudgetPage {
   protected readonly columns = computed<readonly FoldTableColumn<Line>[]>(() =>
     this.editable() ? [...COLUMNS, { key: 'actions', label: 'Actions' }] : COLUMNS,
   );
-  protected readonly euros = formatCents;
+  protected readonly euros = centsLabel;
   protected readonly nameOf = lineName;
   protected readonly rowKey = (row: Line): string => row.categoryId ?? '';
   protected readonly hasNote = (row: Line): boolean => this.noteOf(row) !== null;

@@ -26,7 +26,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { PageGestures } from '../../data/gestures';
 import { Reading } from '../data/reading';
 import { SeasonsService } from '../data/seasons.service';
@@ -96,7 +96,7 @@ export class SeasonPage {
   protected readonly editable = computed(
     () => this.canWrite() && this.season()?.status === 'active',
   );
-  protected readonly dayLabel = expectedDayLabel;
+  protected readonly dayLabel = dayLabel;
 
   constructor() {
     effect(() => {

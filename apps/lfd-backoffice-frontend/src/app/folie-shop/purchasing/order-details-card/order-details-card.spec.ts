@@ -48,6 +48,6 @@ describe('OrderDetailsCard', () => {
   it('soldée, se lit sans formulaire', async () => {
     const { root } = await render({ ...ORDER, status: 'closed' });
     expect(root.querySelector('form')).toBeNull();
-    expect(root.textContent).toContain('1 mars 2020');
+    expect(root.textContent).toContain('1er mars 2020');
   });
 });

@@ -4,6 +4,7 @@ import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldViewNavComponent, type FoldViewNavItem } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { ActiveTabInView } from '../../active-tab-in-view/active-tab-in-view';
 
 interface StockView extends FoldViewNavItem {
   readonly link: string;
@@ -20,8 +21,8 @@ interface StockGroup {
 
 /**
  * Quatre questions, une par groupe : qu'est-ce qu'on a, qu'est-ce qui bouge,
- * est-ce que c'est juste, combien ça vaut. Les kits ont le leur : leurs recettes
- * et leurs assemblages se lisent ensemble. Un écran neuf s'ajoute à son groupe ;
+ * est-ce que c'est juste, combien ça vaut. La vente en ligne et les kits ont le
+ * leur : ce qui se règle et ce qui en revient se lisent ensemble. Un écran neuf s'ajoute à son groupe ;
  * tout ce qui montre un montant est dans le dernier, sous son droit.
  */
 const GROUPS: readonly StockGroup[] = [
@@ -46,6 +47,16 @@ const GROUPS: readonly StockGroup[] = [
       { key: 'web', label: 'Web', link: '/folie-shop/stock/web' },
       { key: 'bins', label: 'Rangement', link: '/folie-shop/stock/rangement' },
       { key: 'replenishment', label: 'Réassort', link: '/folie-shop/stock/reassort' },
+    ],
+  },
+  {
+    key: 'online',
+    label: 'Vente en ligne',
+    icon: 'globe',
+    views: [
+      { key: 'web-sources', label: 'Boutiques', link: '/folie-shop/stock/boutiques-en-ligne' },
+      { key: 'preorders', label: 'Précommandes', link: '/folie-shop/stock/precommandes' },
+      { key: 'returns', label: 'Retours clients', link: '/folie-shop/stock/retours-clients' },
     ],
   },
   {
@@ -99,7 +110,8 @@ const GROUPS: readonly StockGroup[] = [
 /**
  * **Les vues du stock** de la Folie Shop, sous une seule entrée de menu
  * (`documentation/folie-shop/plan-stock.md`, S11), sur deux rangs : le groupe,
- * puis ses vues. Au téléphone, chaque rang tient ainsi sur une ligne.
+ * puis ses vues. Au téléphone, un rang défile en largeur, et
+ * l'onglet ouvert y est centré à l'arrivée.
  *
  * Chaque vue est une route, et aucun chemin n'est préfixe d'un autre : une
  * seule s'allume. Choisir un groupe ouvre sa première vue. Une vue dont la
@@ -108,7 +120,7 @@ const GROUPS: readonly StockGroup[] = [
 @Component({
   selector: 'app-stock-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldViewNavComponent],
+  imports: [ActiveTabInView, FoldViewNavComponent],
   templateUrl: './stock-tabs.html',
   styleUrl: './stock-tabs.scss',
 })
@@ -131,6 +143,13 @@ export class StockTabs {
   protected readonly groupKey = signal(groupAt(this.router.url)?.key ?? 'stock');
   protected readonly views = computed(
     () => this.open().find(({ key }) => key === this.groupKey())?.views ?? [],
+  );
+
+  protected readonly groupIndex = computed(() =>
+    this.open().findIndex(({ key }) => key === this.groupKey()),
+  );
+  protected readonly viewIndex = computed(() =>
+    this.views().findIndex(({ link }) => this.router.url.startsWith(link)),
   );
 
   async choose(key: string): Promise<void> {

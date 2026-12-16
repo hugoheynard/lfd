@@ -37,10 +37,9 @@ export interface SeasonProductPanelData {
 /**
  * **Un produit de la saison** (`plan-stock.md`, § 10.3 bis) : permanent ou non,
  * la quantité visée, et les produits auxquels il ressemble. Le geste pose la
- * ligne entière, sans clé d'intention.
- *
- * Choisir un produit lit le catalogue, sous son droit à lui : sans ce droit, on
- * corrige une ligne sans toucher à ses produits de référence.
+ * ligne entière, sans clé d'intention. À l'ouverture : **1 appel** par 200
+ * produits. La liste ne porte pas les produits archivés : une référence
+ * archivée se garde, mais ne se choisit plus.
  */
 @Component({
   selector: 'app-season-product-panel',
@@ -85,13 +84,13 @@ export class SeasonProductPanel {
   /** Un produit n'est qu'une fois dans une saison. */
   protected readonly productOptions = computed(() => {
     const present = new Set(this.data().season.products.map(({ productId }) => productId));
-    return this.choices.sellable().filter(({ value }) => !present.has(value));
+    return this.choices.options().filter(({ value }) => !present.has(value));
   });
   protected readonly referenceOptions = computed<readonly FoldSelectOption<string>[]>(() => {
-    const known = this.choices.all();
+    const known = this.choices.options();
     const missing = (this.data().product?.referenceProductIds ?? [])
       .filter((id) => !known.some(({ value }) => value === id))
-      .map((id) => ({ value: id, label: 'Produit supprimé du catalogue' }));
+      .map((id) => ({ value: id, label: 'Produit archivé ou supprimé' }));
     return [...known.filter(({ value }) => value !== this.productId()), ...missing];
   });
   readonly canSubmit = computed(() => this.productId() !== null && !this.gesture.busy());

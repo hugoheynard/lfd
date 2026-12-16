@@ -18,6 +18,8 @@ import type {
   FolieShopCountCadenceView,
   FolieShopCreatedView,
   FolieShopCurrentStockValueView,
+  FolieShopCustomerReturnValueView,
+  FolieShopCustomerReturnView,
   FolieShopCycleCountListView,
   FolieShopItemStockValueView,
   FolieShopItemStockView,
@@ -28,6 +30,7 @@ import type {
   FolieShopPastStockValueView,
   FolieShopPendingApprovalsView,
   FolieShopPickingListView,
+  FolieShopPreorderQuotaView,
   FolieShopReceiptSummaryView,
   FolieShopReceiptValueView,
   FolieShopReceiptView,
@@ -46,6 +49,8 @@ import type {
   FolieShopTransferSummaryView,
   FolieShopTransferView,
   FolieShopVariantWithoutStockView,
+  FolieShopWebSourceSettings,
+  FolieShopWebSourceView,
   FolieShopWriteOffValueView,
   FolieShopWriteOffView,
   MoveFolieShopAllocationPayload,
@@ -60,6 +65,7 @@ import type {
   RaiseFolieShopStockDoubtPayload,
   ReceiveFolieShopTransferPayload,
   RecordFolieShopArrivalScansPayload,
+  RecordFolieShopCustomerReturnPayload,
   RecordFolieShopPickScansPayload,
   RecordFolieShopReceiptScansPayload,
   RecordFolieShopShopSalesPayload,
@@ -69,6 +75,7 @@ import type {
   RenameFolieShopStockLocationPayload,
   SetFolieShopApprovalThresholdPayload,
   SetFolieShopCountedLinePayload,
+  SetFolieShopPreorderCapPayload,
   SetFolieShopProductReplenishmentPayload,
   SetFolieShopReceiptCountPayload,
   SetFolieShopReceiptRatePayload,
@@ -114,6 +121,9 @@ import type {
   recountSchema,
   sendBackSchema,
 } from "../count/http/count-payloads.js";
+import type { AdminCustomerReturnValuesController } from "../customer-return/http/admin-customer-return-values.controller.js";
+import type { AdminCustomerReturnsController } from "../customer-return/http/admin-customer-returns.controller.js";
+import type { customerReturnSchema } from "../customer-return/http/customer-return-payloads.js";
 import type { AdminCycleCountsController } from "../cycle-count/http/admin-cycle-counts.controller.js";
 import type {
   countCadenceSchema,
@@ -127,6 +137,8 @@ import type {
   AdminStockDoubtsController,
   raiseDoubtSchema,
 } from "../doubt/http/admin-stock-doubts.controller.js";
+import type { AdminWebSourcesController } from "../fulfillment/http/admin-web-sources.controller.js";
+import type { webSourceSchema } from "../fulfillment/http/web-source-payloads.js";
 import type { AdminKitOrderValuesController } from "../kit/http/admin-kit-order-values.controller.js";
 import type { AdminKitOrdersController } from "../kit/http/admin-kit-orders.controller.js";
 import type { AdminKitRecipesController } from "../kit/http/admin-kit-recipes.controller.js";
@@ -139,6 +151,8 @@ import type {
   openTransitSchema,
   renameLocationSchema,
 } from "../location/http/stock-location-payloads.js";
+import type { AdminPreorderQuotasController } from "../preorder/http/admin-preorder-quotas.controller.js";
+import type { preorderCapSchema } from "../preorder/http/preorder-payloads.js";
 import type { AdminStockReceiptValuesController } from "../receipt/http/admin-stock-receipt-values.controller.js";
 import type { AdminStockReceiptsController } from "../receipt/http/admin-stock-receipts.controller.js";
 import type {
@@ -340,15 +354,41 @@ const PROOFS = {
   },
   "AdminKitRecipesController.archive": () =>
     serves<void>()(answer<AdminKitRecipesController, "archive">()),
-  "AdminWebSourcesController.list": noContract,
-  "AdminWebSourcesController.configure": noContract,
-  "AdminPreorderQuotasController.list": noContract,
-  "AdminPreorderQuotasController.setCap": noContract,
-  "AdminPreorderQuotasController.close": noContract,
-  "AdminCustomerReturnsController.list": noContract,
-  "AdminCustomerReturnsController.one": noContract,
-  "AdminCustomerReturnsController.record": noContract,
-  "AdminCustomerReturnValuesController.one": noContract,
+  "AdminWebSourcesController.list": () => {
+    serves<readonly FolieShopWebSourceView[]>()(answer<AdminWebSourcesController, "list">());
+  },
+  "AdminWebSourcesController.configure": () => {
+    serves<void>()(answer<AdminWebSourcesController, "configure">());
+    takes<typeof webSourceSchema>()(payload<FolieShopWebSourceSettings>());
+  },
+  "AdminPreorderQuotasController.list": () => {
+    serves<readonly FolieShopPreorderQuotaView[]>()(
+      answer<AdminPreorderQuotasController, "list">(),
+    );
+  },
+  "AdminPreorderQuotasController.setCap": () => {
+    serves<void>()(answer<AdminPreorderQuotasController, "setCap">());
+    takes<typeof preorderCapSchema>()(payload<SetFolieShopPreorderCapPayload>());
+  },
+  "AdminPreorderQuotasController.close": () =>
+    serves<void>()(answer<AdminPreorderQuotasController, "close">()),
+  "AdminCustomerReturnsController.list": () => {
+    serves<readonly FolieShopCustomerReturnView[]>()(
+      answer<AdminCustomerReturnsController, "list">(),
+    );
+  },
+  "AdminCustomerReturnsController.one": () => {
+    serves<FolieShopCustomerReturnView>()(answer<AdminCustomerReturnsController, "one">());
+  },
+  "AdminCustomerReturnsController.record": () => {
+    serves<FolieShopCreatedView>()(answer<AdminCustomerReturnsController, "record">());
+    takes<typeof customerReturnSchema>()(payload<RecordFolieShopCustomerReturnPayload>());
+  },
+  "AdminCustomerReturnValuesController.one": () => {
+    serves<FolieShopCustomerReturnValueView>()(
+      answer<AdminCustomerReturnValuesController, "one">(),
+    );
+  },
   "AdminStockChecksController.balances": noContract,
   "AdminStockValueChecksController.values": noContract,
   "AdminStockLocationsController.list": () => {

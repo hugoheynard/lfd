@@ -17,11 +17,11 @@ import {
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { GestureIntents, sentOnce } from '../../../../shared/gesture-intents';
+import { dayLabel } from '../../../data/day-label';
 import { PageGestures } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { CountReminder } from '../../counts/count-reminder/count-reminder';
 import { articleName } from '../../data/article-name';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
 import { DiscrepanciesService } from '../data/discrepancies.service';
 
@@ -106,7 +106,7 @@ export class DiscrepanciesPage {
   }
 
   protected originLabel({ soldOn, pieces }: Row['origins'][number]): string {
-    return `${expectedDayLabel(soldOn)} (${piecesLabel(pieces)})`;
+    return `${dayLabel(soldOn)} (${piecesLabel(pieces)})`;
   }
 
   protected countMessage({ name }: ShopGroup): string {

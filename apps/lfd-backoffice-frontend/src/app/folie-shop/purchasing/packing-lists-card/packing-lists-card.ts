@@ -25,6 +25,7 @@ import {
 } from 'fold-ng';
 
 import { saveBlob } from '../../../shared/download/save-blob';
+import { instantDayLabel } from '../../data/day-label';
 import { PageGestures } from '../data/gestures';
 import { contentLabel } from '../data/order-words';
 import { isOnTheWay } from '../data/shipment-words';
@@ -35,11 +36,6 @@ const COLUMNS: readonly FoldTableColumn<FolieShopAnnouncedCartonView>[] = [
   { key: 'number', label: 'Carton', value: (row) => row.number },
   { key: 'content', label: 'Contenu annoncé', value: (row) => contentLabel(row.lines) },
 ];
-
-const IMPORTED_ON = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'long',
-  timeZone: 'Europe/Paris',
-});
 
 /**
  * **Les listes de colisage d'un conteneur** (`plan-stock.md`, § 4.4 bis) : ce
@@ -89,7 +85,7 @@ export class PackingListsCard {
 
   protected summary({ fileName, importedAt, cartons }: FolieShopPackingListView): string {
     const count = `${String(cartons.length)} ${cartons.length > 1 ? 'cartons' : 'carton'}`;
-    return `${fileName}, importé le ${IMPORTED_ON.format(new Date(importedAt))} — ${count}`;
+    return `${fileName}, importé le ${instantDayLabel(importedAt)} — ${count}`;
   }
 
   async download(list: FolieShopPackingListView): Promise<void> {

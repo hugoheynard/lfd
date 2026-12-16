@@ -27,7 +27,7 @@ import {
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
 import { NotifyService } from '../../../../notify.service';
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel, instantDayLabel } from '../../../data/day-label';
 import { PageGestures } from '../../data/gestures';
 import { ReasonPanel, type ReasonPanelData } from '../../reason-panel/reason-panel';
 import {
@@ -39,8 +39,6 @@ import { SupplierReturnsService } from '../data/supplier-returns.service';
 import { ReturnLinesCard } from '../return-lines-card/return-lines-card';
 import { ReturnValueCard } from '../return-value-card/return-value-card';
 import { ShipReturnPanel, type ShipReturnPanelData } from '../ship-return-panel/ship-return-panel';
-
-const ON_DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' });
 
 /**
  * **Un retour au fournisseur** (`documentation/folie-shop/plan-stock.md`,
@@ -102,11 +100,11 @@ export class SupplierReturnPage {
   );
   protected readonly shippedOn = computed(() => {
     const at = this.current()?.shippedAt ?? null;
-    return at === null ? null : ON_DAY.format(new Date(at));
+    return at === null ? null : instantDayLabel(at);
   });
   protected readonly creditLabel = computed(() => {
     const credit = this.current()?.credit ?? null;
-    return credit === null ? null : `${credit.number}, du ${expectedDayLabel(credit.issuedOn)}`;
+    return credit === null ? null : `${credit.number}, du ${dayLabel(credit.issuedOn)}`;
   });
   private reading = 0;
 

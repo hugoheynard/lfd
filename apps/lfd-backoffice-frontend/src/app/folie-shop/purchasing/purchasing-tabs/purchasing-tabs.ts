@@ -4,6 +4,7 @@ import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldViewNavComponent, type FoldViewNavItem } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { ActiveTabInView } from '../../active-tab-in-view/active-tab-in-view';
 
 interface PurchasingView extends FoldViewNavItem {
   readonly link: string;
@@ -69,7 +70,7 @@ const DEFAULT_PERMISSIONS: readonly StaffPermission[] = ['folie_shop_purchasing:
 @Component({
   selector: 'app-purchasing-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldViewNavComponent],
+  imports: [ActiveTabInView, FoldViewNavComponent],
   templateUrl: './purchasing-tabs.html',
   styleUrl: './purchasing-tabs.scss',
 })
@@ -92,6 +93,13 @@ export class PurchasingTabs {
   protected readonly groupKey = signal(groupAt(this.router.url)?.key ?? 'order');
   protected readonly views = computed(
     () => this.open().find(({ key }) => key === this.groupKey())?.views ?? [],
+  );
+
+  protected readonly groupIndex = computed(() =>
+    this.open().findIndex(({ key }) => key === this.groupKey()),
+  );
+  protected readonly viewIndex = computed(() =>
+    this.views().findIndex(({ link }) => this.router.url.startsWith(link)),
   );
 
   async choose(key: string): Promise<void> {

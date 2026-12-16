@@ -32,6 +32,7 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { GestureIntents, sentOnce } from '../../../shared/gesture-intents';
+import { instantDayLabel } from '../../data/day-label';
 import { PageGestures } from '../data/gestures';
 import { COST_ALLOCATION_LABELS, COST_KIND_LABELS } from '../data/landed-cost-words';
 import { PurchasingValueService } from '../data/purchasing-value.service';
@@ -55,8 +56,6 @@ const COLUMNS: readonly FoldTableColumn<FolieShopLandedCostView>[] = [
   },
 ];
 
-const ON_DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' });
-
 const REVERSED_COLUMNS: readonly FoldTableColumn<FolieShopReversedLandedCostView>[] = [
   { key: 'kind', label: 'Nature', value: (row) => COST_KIND_LABELS[row.kind] },
   { key: 'invoice', label: 'Facture', value: (row) => row.invoiceReference ?? '—' },
@@ -66,7 +65,7 @@ const REVERSED_COLUMNS: readonly FoldTableColumn<FolieShopReversedLandedCostView
     numeric: true,
     value: (row) => formatCents(row.amountCents),
   },
-  { key: 'on', label: 'Annulé le', value: (row) => ON_DAY.format(new Date(row.reversal.at)) },
+  { key: 'on', label: 'Annulé le', value: (row) => instantDayLabel(row.reversal.at) },
   { key: 'reason', label: 'Motif', value: (row) => row.reversal.reason },
 ];
 

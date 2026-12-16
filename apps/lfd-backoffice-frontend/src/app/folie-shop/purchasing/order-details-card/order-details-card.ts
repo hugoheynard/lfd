@@ -19,7 +19,7 @@ import {
   FoldInputComponent,
 } from 'fold-ng';
 
-import { expectedDayLabel } from '../../stock/data/incoming-stock';
+import { dayLabel } from '../../data/day-label';
 import { PageGestures } from '../data/gestures';
 import { ORDER_STATUS_LABELS } from '../data/order-words';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
@@ -60,7 +60,7 @@ export class OrderDetailsCard {
   readonly supplierReference = linkedSignal(() => this.order().supplierReference ?? '');
 
   protected readonly statusLabel = computed(() => ORDER_STATUS_LABELS[this.order().status]);
-  protected readonly arrival = computed(() => expectedDayLabel(this.order().estimatedArrivalOn));
+  protected readonly arrival = computed(() => dayLabel(this.order().estimatedArrivalOn));
   protected readonly editable = computed(() => {
     const { status } = this.order();
     return this.canWrite() && (status === 'draft' || status === 'placed');

@@ -20,7 +20,15 @@
       }
     </fold-element-title>
 
-    <fold-tabs #bar="foldTabs" size="compact" [tabs]="tabs" [(activeKey)]="tab" />
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [(activeKey)]="tab"
+    />
     <fold-tab-panel [tabs]="bar" [key]="tab()">
       @switch (state()) {
         @case ('loading') {

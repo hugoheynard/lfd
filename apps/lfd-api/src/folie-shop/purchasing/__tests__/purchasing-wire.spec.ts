@@ -20,6 +20,8 @@ import type {
   FolieShopCreatedView,
   FolieShopCurrencyView,
   FolieShopDestinationWarehouseView,
+  FolieShopDirectoryCategoriesView,
+  FolieShopDirectoryProductsView,
   FolieShopForecastsView,
   FolieShopItemToShipView,
   FolieShopLandedCostsView,
@@ -316,8 +318,16 @@ const PROOFS = {
     serves<void>()(answer<AdminPurchaseOrdersController, "cancel">()),
   "AdminPurchaseOrdersController.close": () =>
     serves<void>()(answer<AdminPurchaseOrdersController, "close">()),
-  "AdminPurchasingReferencesController.products": noContract,
-  "AdminPurchasingReferencesController.categories": noContract,
+  "AdminPurchasingReferencesController.products": () => {
+    serves<FolieShopDirectoryProductsView>()(
+      answer<AdminPurchasingReferencesController, "products">(),
+    );
+  },
+  "AdminPurchasingReferencesController.categories": () => {
+    serves<FolieShopDirectoryCategoriesView>()(
+      answer<AdminPurchasingReferencesController, "categories">(),
+    );
+  },
   "AdminPurchasingReferencesController.currencies": () => {
     serves<readonly FolieShopCurrencyView[]>()(
       answer<AdminPurchasingReferencesController, "currencies">(),

@@ -23,8 +23,8 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
+import { dayLabel } from '../../../data/day-label';
 import { statusTabs } from '../../../data/reference-status';
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
 import { PurchasingTabs } from '../../purchasing-tabs/purchasing-tabs';
 import { Reading } from '../data/reading';
 import { SeasonsService } from '../data/seasons.service';
@@ -34,7 +34,7 @@ import { SeasonPanel, type SeasonPanelData } from '../season-panel/season-panel'
 type Row = FolieShopSeasonSummaryView;
 
 function period(from: string, to: string): string {
-  return `${expectedDayLabel(from)} → ${expectedDayLabel(to)}`;
+  return `${dayLabel(from)} → ${dayLabel(to)}`;
 }
 
 const COLUMNS: readonly FoldTableColumn<Row>[] = [

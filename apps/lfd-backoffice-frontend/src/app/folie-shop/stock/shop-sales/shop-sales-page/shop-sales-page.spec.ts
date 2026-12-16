@@ -30,7 +30,7 @@ async function render(granted: readonly StaffPermission[] = STOCK_WRITE) {
 describe('ShopSalesPage', () => {
   it('montre les jours saisis et leurs écarts, puis ceux d’une boutique', async () => {
     const { fixture, page, root, list } = await render();
-    expect(root.textContent).toContain('1 mars 2020');
+    expect(root.textContent).toContain('1er mars 2020');
     expect(root.querySelector('[data-missing]')?.textContent).toContain('1 pièce en écart');
     page.shopId.set('loc_s');
     await settled(fixture);

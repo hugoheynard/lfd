@@ -11,7 +11,7 @@
       }
       @case ('failed') {
         <fold-callout variant="alert" data-products-failed>
-          Les produits du catalogue n’ont pas pu être lus.
+          Les produits n’ont pas pu être lus.
           <button
             actions
             foldButton
@@ -22,17 +22,6 @@
           >
             Réessayer
           </button>
-        </fold-callout>
-      }
-      @case ('forbidden') {
-        <fold-callout variant="warning" data-no-catalogue>
-          @if (data().product === null) {
-            Choisir un produit demande aussi le droit « Folie Shop — Catalogue » : demandez-le, ou
-            prévenez une personne qui l’a.
-          } @else {
-            Changer ses produits de référence demande aussi le droit « Folie Shop — Catalogue ». Le
-            reste se corrige ici.
-          }
         </fold-callout>
       }
       @default {

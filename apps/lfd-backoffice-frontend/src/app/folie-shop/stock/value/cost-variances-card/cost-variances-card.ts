@@ -21,8 +21,8 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { instantDayLabel } from '../../../data/day-label';
 import { namedSku } from '../../data/article-name';
-import { instantDayLabel } from '../../data/instant-day';
 import { signedEurosLabel } from '../../data/stock-euros';
 import type { DayRange } from '../data/days';
 import { PagedReading } from '../data/paged-reading';

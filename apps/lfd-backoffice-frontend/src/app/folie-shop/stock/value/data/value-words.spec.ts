@@ -16,7 +16,17 @@ describe('flowSteps', () => {
       'revaluations',
       'closing',
     ]);
-    expect(steps.map(({ pieces }) => pieces)).toEqual(['10', '+ 5', '-3', '-1', '—', '= 11']);
+    expect(steps.map(({ pieces }) => pieces)).toEqual([
+      '10',
+      '+\u00a05',
+      '−\u00a03',
+      '−\u00a01',
+      '—',
+      '= 11',
+    ]);
+    // Régression : les kits comptent dans les deux sens, et aucune étape ne le disait.
+    expect(steps[1]?.detail).toContain('kits assemblés');
+    expect(steps[2]?.detail).toContain('kits assemblés');
     expect(steps.at(-1)?.value).toMatch(/^= 115,00/u);
     expect(steps.at(-1)?.detail).toBe('Le 31 mars 2025 au soir');
   });

@@ -10,7 +10,7 @@ import type {
   FolieShopSupplyPosition,
 } from '@lfd/backoffice-contracts';
 
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { piecesLabel } from '../../data/order-words';
 
 const DECIMAL = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
@@ -71,7 +71,7 @@ export function referenceLabel({ referenceEstimate }: FolieShopPlannedProductVie
     return null;
   }
   const { from, to, pieces } = referenceEstimate;
-  const when = `du ${expectedDayLabel(from)} au ${expectedDayLabel(to)}`;
+  const when = `du ${dayLabel(from)} au ${dayLabel(to)}`;
   return pieces === null
     ? `Ses produits de référence n’ont rien vendu ${when}.`
     : `Ses produits de référence ont vendu ${piecesLabel(pieces)} en moyenne ${when}.`;

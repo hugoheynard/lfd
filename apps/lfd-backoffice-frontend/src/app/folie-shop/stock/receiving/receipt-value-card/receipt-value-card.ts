@@ -28,8 +28,8 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
+import { dayLabel } from '../../../data/day-label';
 import { articleName } from '../../data/article-name';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { ReceiptDesk } from '../data/receipt-desk';
 import { ReceiptValuesService } from '../data/receipt-values.service';
 import { ReceiptRateForm } from '../receipt-rate-form/receipt-rate-form';
@@ -101,7 +101,7 @@ export class ReceiptValueCard {
       label:
         rate === null
           ? 'Taux pas encore saisi'
-          : `1 € = ${rate.perEuro.replace('.', ',')} ${code}, le ${expectedDayLabel(rate.ratedOn)} (${rate.source})`,
+          : `1 € = ${rate.perEuro.replace('.', ',')} ${code}, le ${dayLabel(rate.ratedOn)} (${rate.source})`,
     })),
   );
   protected readonly entered = computed(() => {

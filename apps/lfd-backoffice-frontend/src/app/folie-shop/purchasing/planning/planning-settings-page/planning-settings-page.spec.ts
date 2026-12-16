@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { StaffPermission } from '@lfd/backoffice-contracts';
+import type { FolieShopDirectoryCategoryView, StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { vocabulariesView } from '../../../__tests__/vocabularies-fixture';
-import { VocabulariesService } from '../../../data/vocabularies.service';
 import { settled } from '../../../stock/__tests__/settled';
 import { panelsDouble } from '../../../stock/receiving/__tests__/receipt-fixture';
+import { MUGS } from '../../__tests__/directory-fixture';
 import { grant, READ, WRITE } from '../../__tests__/purchasing-fixture';
-import { WRITE_CATALOGUE } from '../__tests__/planning-fixture';
+import { PurchasingReferencesService } from '../../data/purchasing-references.service';
 import { PlanningService } from '../data/planning.service';
 import { PlanningSettingsPage } from './planning-settings-page';
 
@@ -19,9 +18,11 @@ const CAPS = {
   sizeCurve: [{ sizeCode: 'M', weight: 2 }],
 };
 
-async function render(granted: readonly StaffPermission[] = WRITE_CATALOGUE) {
+async function render(
+  granted: readonly StaffPermission[] = WRITE,
+  categories: () => Promise<readonly FolieShopDirectoryCategoryView[]> = async () => [MUGS],
+) {
   const settings = vi.fn(async () => [CAPS]);
-  const read = vi.fn(async () => vocabulariesView());
   const panels = panelsDouble(true);
   TestBed.configureTestingModule({
     providers: [
@@ -29,7 +30,7 @@ async function render(granted: readonly StaffPermission[] = WRITE_CATALOGUE) {
       grant(granted),
       panels.provider,
       { provide: PlanningService, useValue: { settings } },
-      { provide: VocabulariesService, useValue: { read } },
+      { provide: PurchasingReferencesService, useValue: { categories } },
     ],
   });
   const fixture = TestBed.createComponent(PlanningSettingsPage);
@@ -38,7 +39,6 @@ async function render(granted: readonly StaffPermission[] = WRITE_CATALOGUE) {
     page: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
     settings,
-    read,
     open: panels.open,
   };
 }
@@ -66,11 +66,10 @@ describe('PlanningSettingsPage', () => {
     expect(settings).toHaveBeenCalledTimes(2);
   });
 
-  it('sans le droit du catalogue, dit que des catégories manquent', async () => {
-    const { page, root, read } = await render(WRITE);
-    expect(read).not.toHaveBeenCalled();
+  it('une liste illisible se dit, et les réglages posés restent', async () => {
+    const { page, root } = await render(WRITE, () => Promise.reject(new Error('réseau')));
     expect(page.rows()).toHaveLength(1);
-    expect(root.querySelector('[data-no-catalogue]')).not.toBeNull();
+    expect(root.querySelector('[data-categories-failed]')).not.toBeNull();
   });
 
   it('en lecture seule, aucun geste', async () => {

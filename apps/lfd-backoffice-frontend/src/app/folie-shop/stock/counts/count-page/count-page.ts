@@ -20,7 +20,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
+import { momentLabel } from '../../../data/day-label';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { activeBins, type BinChoice } from '../../data/stock-places';
 import { namedList } from '../../receiving/data/named-list';
@@ -82,7 +82,7 @@ export class CountPage {
     const count = this.desk.count();
     return count === null
       ? ''
-      : `${count.location.name}. ${COUNT_SCOPE_LABELS[count.scope.kind]}. Ouvert le ${factWhen(count.openedAt)}.`;
+      : `${count.location.name}. ${COUNT_SCOPE_LABELS[count.scope.kind]}. Ouvert le ${momentLabel(count.openedAt)}.`;
   });
   /** Les adresses de l'emplacement, ou celles que l'inventaire a choisies. */
   protected readonly bins = computed<readonly BinChoice[]>(() => {
@@ -122,7 +122,7 @@ export class CountPage {
   protected readonly settledAt = computed(() => {
     const count = this.desk.count();
     const at = count?.validatedAt ?? count?.cancelledAt ?? null;
-    return at === null ? '' : factWhen(at);
+    return at === null ? '' : momentLabel(at);
   });
   /** Inventaire clos et file vide : le bandeau n'a plus rien à dire. */
   protected readonly queue = computed(() => {

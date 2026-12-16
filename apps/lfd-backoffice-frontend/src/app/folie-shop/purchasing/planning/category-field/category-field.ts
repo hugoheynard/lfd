@@ -13,11 +13,10 @@ import {
   FoldLoadingStateComponent,
 } from 'fold-ng';
 
-import type { CatalogueChoices } from '../data/catalogue-choices';
+import type { CategoryList } from '../data/category-list';
 
 /**
- * **Choisir une catégorie du catalogue.** Aucun appel : la liste est lue par
- * l'écran. Sans le droit du catalogue, le champ le dit à la place.
+ * **Choisir une catégorie.** Aucun appel : la liste est lue par l'écran.
  */
 @Component({
   selector: 'app-category-field',
@@ -31,7 +30,7 @@ import type { CatalogueChoices } from '../data/catalogue-choices';
   templateUrl: './category-field.html',
 })
 export class CategoryField {
-  readonly choices = input.required<CatalogueChoices>();
+  readonly choices = input.required<CategoryList>();
   /** Celles qu'on ne propose pas. */
   readonly excluded = input<readonly string[]>([]);
   /** Un filtre s'efface ; une catégorie à régler, non. */
@@ -41,7 +40,7 @@ export class CategoryField {
 
   protected readonly options = computed(() =>
     this.choices()
-      .categoryOptions()
+      .options()
       .filter(({ value }) => !this.excluded().includes(value)),
   );
 }

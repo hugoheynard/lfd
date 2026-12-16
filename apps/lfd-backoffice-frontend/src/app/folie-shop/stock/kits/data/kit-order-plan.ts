@@ -6,7 +6,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption, FoldTableColumn } from 'fold-ng';
 
-import { instantDayLabel } from '../../data/instant-day';
+import { instantDayLabel } from '../../../data/day-label';
 import type { BinChoice } from '../../data/stock-places';
 import { type ComponentRow, componentRows, kitsInWarehouse, kitsPossible } from './kit-capacity';
 import { componentsLabel, kitName, kitsLabel } from './kit-words';

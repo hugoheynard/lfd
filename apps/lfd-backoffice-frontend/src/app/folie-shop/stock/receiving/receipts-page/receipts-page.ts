@@ -32,8 +32,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
-import { factWhen } from '../../../../shared/journal/units';
-import { expectedDayLabel } from '../../data/incoming-stock';
+import { dayLabel, momentLabel } from '../../../data/day-label';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { readingsLabel } from '../../scan/data/scan-reading';
 import { ScanSessions } from '../../scan/data/scan-sessions.service';
@@ -106,7 +105,7 @@ export class ReceiptsPage {
     readonly FoldTableColumn<FolieShopAwaitedShipmentView>[]
   >(() => [
     { key: 'reference', label: 'Conteneur', value: (row) => row.reference },
-    { key: 'arrived', label: 'Arrivé le', value: (row) => expectedDayLabel(row.arrivedOn) },
+    { key: 'arrived', label: 'Arrivé le', value: (row) => dayLabel(row.arrivedOn) },
     { key: 'warehouse', label: 'Entrepôt', value: (row) => this.warehouseName(row.warehouseId) },
     { key: 'pieces', label: 'Pièces annoncées', numeric: true, value: (row) => row.pieces },
     ...(this.canWrite() ? [{ key: 'actions', label: 'Actions' }] : []),
@@ -116,14 +115,14 @@ export class ReceiptsPage {
   >(() => [
     { key: 'reference', label: 'Conteneur' },
     { key: 'warehouse', label: 'Entrepôt', value: (row) => this.warehouseName(row.warehouseId) },
-    { key: 'opened', label: 'Ouverte le', value: (row) => factWhen(row.openedAt) },
+    { key: 'opened', label: 'Ouverte le', value: (row) => momentLabel(row.openedAt) },
     ...(this.tab() === 'validated'
       ? [
           {
             key: 'validated',
             label: 'Validée le',
             value: (row: FolieShopReceiptSummaryView) =>
-              row.validatedAt === null ? '—' : factWhen(row.validatedAt),
+              row.validatedAt === null ? '—' : momentLabel(row.validatedAt),
           },
         ]
       : []),

@@ -24,7 +24,7 @@ import {
 } from 'fold-ng';
 
 import { CategoryField } from '../category-field/category-field';
-import { CatalogueChoices } from '../data/catalogue-choices';
+import { CategoryList } from '../data/category-list';
 import { PanelGesture } from '../../data/gestures';
 import { minorUnitsErrors, minorUnitsField, minorUnitsOf } from '../../data/minor-units';
 import { knownName } from '../data/planning-words';
@@ -64,7 +64,7 @@ export class SeasonBudgetPanel implements OnInit {
 
   private readonly api = inject(SeasonBudgetsService);
   private readonly ref = inject<FoldPanelRef<true>>(FoldPanelRef);
-  protected readonly choices = new CatalogueChoices();
+  protected readonly choices = new CategoryList();
   protected readonly gesture = new PanelGesture();
 
   readonly data = input.required<SeasonBudgetPanelData>();

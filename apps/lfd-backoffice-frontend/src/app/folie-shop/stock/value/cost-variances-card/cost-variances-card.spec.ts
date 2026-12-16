@@ -37,7 +37,7 @@ describe('CostVariancesCard', () => {
     await settled(fixture);
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('[data-meaning]')?.textContent).toContain('connu trop tard');
-    expect(root.querySelector('[data-total]')?.textContent).toMatch(/\+ 2,50/u);
+    expect(root.querySelector('[data-total]')?.textContent).toMatch(/\+\s2,50/u);
     expect(root.textContent).toContain('Aucun article en particulier');
   });
 });

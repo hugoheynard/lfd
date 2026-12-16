@@ -53,7 +53,7 @@ describe('DiscrepanciesPage', () => {
     expect(root.querySelectorAll('[data-shop]')).toHaveLength(2);
     expect(root.querySelectorAll('[data-shop="loc_Annecy"] tbody tr')).toHaveLength(2);
     const origin = root.querySelector('a[href="/folie-shop/stock/ventes/sal_1"]');
-    expect(origin?.textContent).toContain('1 mars 2020 (3 pièces)');
+    expect(origin?.textContent).toContain('1er mars 2020 (3 pièces)');
   });
 
   it('« compter ces articles » rappelle les ventes d’abord, et ouvre l’inventaire', async () => {

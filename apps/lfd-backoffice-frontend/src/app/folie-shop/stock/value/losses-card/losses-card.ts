@@ -18,10 +18,11 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { instantDayLabel } from '../../../data/day-label';
 import { piecesLabel } from '../../../purchasing/data/order-words';
-import { instantDayLabel } from '../../data/instant-day';
 import { eurosLabel } from '../../data/stock-euros';
 import type { DayRange } from '../data/days';
+import { signedPieces } from '../../../data/signed-label';
 import { PagedReading } from '../data/paged-reading';
 import { StockValueService } from '../data/stock-value.service';
 import { ARTICLE_COLUMNS, LOSS_REASON_LABELS } from '../data/value-words';
@@ -33,7 +34,7 @@ const COLUMNS: readonly FoldTableColumn<FolieShopStockLossView>[] = [
   { key: 'day', label: 'Le', value: (row) => instantDayLabel(row.occurredAt) },
   { key: 'location', label: 'Emplacement', value: (row) => row.locationName },
   { key: 'reason', label: 'Pourquoi', value: (row) => LOSS_REASON_LABELS[row.reason] },
-  { key: 'pieces', label: 'Pièces', numeric: true, value: (row) => row.pieces },
+  { key: 'pieces', label: 'Pièces', numeric: true, value: (row) => signedPieces(row.pieces) },
   { key: 'value', label: 'Valeur', numeric: true, value: (r) => eurosLabel(r.valueMillicents) },
   { key: 'source', label: 'Document' },
 ];

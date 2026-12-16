@@ -19,7 +19,7 @@ import {
   FoldInputComponent,
 } from 'fold-ng';
 
-import { expectedDayLabel } from '../../../stock/data/incoming-stock';
+import { dayLabel } from '../../../data/day-label';
 import { PageGestures } from '../../data/gestures';
 import { codeLabel, currencyName } from '../../data/iso-names';
 import { invoiceAmount, INVOICE_STATUS_LABELS } from '../data/invoice-words';
@@ -62,7 +62,7 @@ export class InvoiceDetailsCard {
   readonly issuedOn = linkedSignal(() => this.invoice().issuedOn);
 
   protected readonly status = computed(() => INVOICE_STATUS_LABELS[this.invoice().status]);
-  protected readonly day = computed(() => expectedDayLabel(this.invoice().issuedOn));
+  protected readonly day = computed(() => dayLabel(this.invoice().issuedOn));
   protected readonly total = computed(() => {
     const invoice = this.invoice();
     return invoiceAmount(invoice.totalMinor, invoice);

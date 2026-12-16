@@ -1,15 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { expectedDayLabel, isLate, sourceLabel } from './incoming-stock';
+import { isLate, sourceLabel } from './incoming-stock';
 
 describe('l’à venir', () => {
   it('est en retard le lendemain du jour attendu, pas le jour même', () => {
     expect(isLate('2026-03-01', '2026-03-01')).toBe(false);
     expect(isLate('2026-03-01', '2026-03-02')).toBe(true);
-  });
-
-  it('écrit le jour sans le décaler', () => {
-    expect(expectedDayLabel('2026-03-01')).toBe('1 mars 2026');
   });
 
   it('nomme d’où viennent les pièces', () => {

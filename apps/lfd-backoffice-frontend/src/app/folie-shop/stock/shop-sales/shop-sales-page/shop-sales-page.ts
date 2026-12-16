@@ -24,8 +24,8 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';
+import { dayLabel } from '../../../data/day-label';
 import { piecesLabel } from '../../../purchasing/data/order-words';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { StockTabs } from '../../stock-tabs/stock-tabs';
 import { ShopSalesService } from '../data/shop-sales.service';
@@ -71,7 +71,7 @@ export class ShopSalesPage {
   private readonly router = inject(Router);
 
   protected readonly columns: readonly FoldTableColumn<Row>[] = [
-    { key: 'day', label: 'Jour', value: (row) => expectedDayLabel(row.soldOn) },
+    { key: 'day', label: 'Jour', value: (row) => dayLabel(row.soldOn) },
     { key: 'shop', label: 'Boutique', value: (row) => row.shop.name },
     {
       key: 'pieces',

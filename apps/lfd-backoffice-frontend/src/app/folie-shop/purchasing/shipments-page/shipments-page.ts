@@ -27,7 +27,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
-import { expectedDayLabel } from '../../stock/data/incoming-stock';
+import { dayLabel } from '../../data/day-label';
 import {
   PurchasingReferencesService,
   warehouseName,
@@ -191,9 +191,7 @@ export class ShipmentsPage {
 /** Le jour constaté s'il l'est, sinon le jour prévu. */
 function arrivalLabel({ arrivedOn, expectedArrivalOn }: FolieShopShipmentSummaryView): string {
   if (arrivedOn !== null) {
-    return `Arrivé le ${expectedDayLabel(arrivedOn)}`;
+    return `Arrivé le ${dayLabel(arrivedOn)}`;
   }
-  return expectedArrivalOn === null
-    ? 'Date inconnue'
-    : `Prévue le ${expectedDayLabel(expectedArrivalOn)}`;
+  return expectedArrivalOn === null ? 'Date inconnue' : `Prévue le ${dayLabel(expectedArrivalOn)}`;
 }

@@ -35,11 +35,11 @@ import {
 import { NotifyService } from '../../../../notify.service';
 import { GestureIntents, sentOnce } from '../../../../shared/gesture-intents';
 import { parisToday } from '../../../../shared/paris-today';
+import { dayLabel } from '../../../data/day-label';
 import { PanelGesture } from '../../../purchasing/data/gestures';
 import { piecesLabel } from '../../../purchasing/data/order-words';
 import { skuFrom } from '../../data/article-name';
 import { CodeSearch } from '../../data/code-search';
-import { expectedDayLabel } from '../../data/incoming-stock';
 import { StockLevelsService } from '../../data/stock-levels.service';
 import { StockLocationsService } from '../../data/stock-locations.service';
 import { isPieceCount, STOCK_PIECES_MAX } from '../../data/stock-pieces';
@@ -120,7 +120,7 @@ export class RecordSalesPage {
     () => this.shops().find(({ id }) => id === this.shopId()) ?? null,
   );
   protected readonly dayLabel = computed(() =>
-    this.soldOn() === '' ? '' : expectedDayLabel(this.soldOn()),
+    this.soldOn() === '' ? '' : dayLabel(this.soldOn()),
   );
   protected readonly alreadyRecorded = computed(
     () => this.recordedDays()?.has(this.soldOn()) === true,
