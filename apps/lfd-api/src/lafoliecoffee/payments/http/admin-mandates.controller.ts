@@ -54,6 +54,7 @@ import { GetCardPublishableKeyQuery } from "../../../payment/channels/requests/i
 import { ORDER_CARD_SUBJECT_TYPE } from "../../orders/application/services/order-card-subject.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { inlineFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Backstop DoS du multipart, aligné sur le KBIS (le domaine tranche à 10 Mo). */
 const PROOF_UPLOAD_HARD_LIMIT = 20 * 1024 * 1024;
@@ -99,6 +100,7 @@ export class AdminMandatesController {
    * société inconnue y répond donc 404, là où le mandat seul rendait `null`.
    */
   @Get(":companyId/mandate")
+  @AgentRead("Le mandat de prélèvement d'un client, et ce qui empêche d'en créer un")
   async mandate(@Param("companyId") companyId: string): Promise<MandateSectionView> {
     const mandate = await this.queries.execute<GetCompanyMandateQuery, PaymentMandateView | null>(
       new GetCompanyMandateQuery(companyId),

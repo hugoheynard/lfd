@@ -17,6 +17,7 @@ import {
   type DeclareSupplierPackBody,
   type SupplierPacksQuery,
 } from "./supplier-pack-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 interface Created {
   readonly id: string;
@@ -40,6 +41,7 @@ export class AdminSupplierPacksController {
 
   /** Les cartons d'un fournisseur (`?supplierId=`), en service par défaut. */
   @Get()
+  @AgentRead("Les cartons d'un fournisseur de la Folie Shop")
   list(
     @Query(new ZodQuery(supplierPacksQuerySchema)) query: SupplierPacksQuery,
   ): Promise<readonly SupplierPackView[]> {
@@ -50,6 +52,7 @@ export class AdminSupplierPacksController {
 
   /** Un carton et son contenu ; 404 s'il n'existe pas. */
   @Get(":id")
+  @AgentRead("Un carton fournisseur de la Folie Shop et son contenu")
   one(@Param("id") id: string): Promise<SupplierPackView> {
     return this.queries.execute<GetSupplierPackQuery, SupplierPackView>(
       new GetSupplierPackQuery(id),

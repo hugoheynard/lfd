@@ -30,6 +30,7 @@ import { CreateManualInvoiceArticleCommand } from "../application/commands/creat
 import { RestoreManualInvoiceArticleCommand } from "../application/commands/restore-manual-invoice-article.command.js";
 import { ReviseManualInvoiceArticleCommand } from "../application/commands/revise-manual-invoice-article.command.js";
 import { ListManualInvoiceArticlesQuery } from "../application/queries/list-manual-invoice-articles.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Surface **staff** des articles de la facture libre (`plan-facture-libre.md`, § 2.8). */
 @Controller("admin/accounting/manual-invoice-articles")
@@ -42,6 +43,7 @@ export class AdminManualInvoiceArticlesController {
 
   /** Les articles par code ; `archived=true` : les archivés aussi. */
   @Get()
+  @AgentRead("Les articles proposés dans une facture libre")
   list(
     @Query(new ZodQuery(manualInvoiceArticlesQuerySchema)) query: ManualInvoiceArticlesQuery,
   ): Promise<ManualInvoiceArticlesView> {

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -40,6 +41,7 @@ export class AdminStockWriteOffValuesController {
   ) {}
 
   @Get()
+  @AgentRead("La valeur d'une perte de la Folie Shop et sa décision")
   async one(@Param("id") id: string): Promise<WriteOffValueBody> {
     const view = await this.queries.execute<GetWriteOffValueQuery, NamedWriteOffValueView>(
       new GetWriteOffValueQuery(id),

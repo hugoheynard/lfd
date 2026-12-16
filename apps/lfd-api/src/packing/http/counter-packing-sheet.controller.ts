@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { GetCounterPackingSheetQuery } from "../application/counter/get-counter-packing-sheet.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La fiche de colis d'une commande, servie au comptoir** (2026-11-03).
@@ -19,6 +20,7 @@ export class CounterPackingSheetController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("packing-sheet")
+  @AgentRead("La fiche de colis d'une commande, vue du comptoir")
   sheet(@Param("orderId") orderId: string): Promise<CounterPackingSheetView> {
     return this.queries.execute<GetCounterPackingSheetQuery, CounterPackingSheetView>(
       new GetCounterPackingSheetQuery(orderId),

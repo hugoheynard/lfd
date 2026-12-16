@@ -31,6 +31,7 @@ import { GetOperationQuery } from "../application/queries/get-operation.query.js
 import { ListOperationsQuery } from "../application/queries/list-operations.query.js";
 import { calendarOf, scheduleOf } from "./operation-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les opérations datées, écrites au commerce** — `/admin/operations`
@@ -57,6 +58,7 @@ export class AdminOperationsController {
   ) {}
 
   @Get()
+  @AgentRead("Les opérations commerciales datées, comme une fête ou une saison")
   list(): Promise<readonly CommerceOperationView[]> {
     return this.queries.execute<ListOperationsQuery, readonly CommerceOperationView[]>(
       new ListOperationsQuery(),
@@ -64,6 +66,7 @@ export class AdminOperationsController {
   }
 
   @Get(":key")
+  @AgentRead("Une opération commerciale datée : ses dates et ses articles")
   get(@Param("key") key: string): Promise<CommerceOperationView> {
     return this.queries.execute<GetOperationQuery, CommerceOperationView>(
       new GetOperationQuery(key),

@@ -12,6 +12,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetStaffNoticeAudienceCommand } from "../application/commands/set-staff-notice-audience.command.js";
 import { ListStaffNoticeAudiencesQuery } from "../application/queries/list-staff-notice-audiences.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Admin › Destinataires des avis** (lot P1c) : à quels rôles et à quels
@@ -28,6 +29,7 @@ export class AdminStaffNoticeAudiencesController {
   ) {}
 
   @Get()
+  @AgentRead("À quels rôles et à quels membres part chaque avis automatique à l'équipe")
   list(): Promise<StaffNoticeAudiencesView> {
     return this.queries.execute<ListStaffNoticeAudiencesQuery, StaffNoticeAudiencesView>(
       new ListStaffNoticeAudiencesQuery(),

@@ -13,6 +13,7 @@ import {
   ListOrderInvoicesQuery,
 } from "../application/queries/card-invoice-queries.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** de la facture carte (plan
@@ -29,6 +30,7 @@ export class AdminCardInvoicesController {
   ) {}
 
   @Get("card-invoices/signals")
+  @AgentRead("Les factures de paiements par carte signalées en anomalie")
   signals(): Promise<CardInvoiceSignalsView> {
     return this.queries.execute<GetCardInvoiceSignalsQuery, CardInvoiceSignalsView>(
       new GetCardInvoiceSignalsQuery(),
@@ -48,6 +50,7 @@ export class AdminCardInvoicesController {
   }
 
   @Get("orders/:orderId/invoices")
+  @AgentRead("Les factures et avoirs d'une commande")
   orderInvoices(@Param("orderId") orderId: string): Promise<OrderInvoicesView> {
     return this.queries.execute<ListOrderInvoicesQuery, OrderInvoicesView>(
       new ListOrderInvoicesQuery(orderId),

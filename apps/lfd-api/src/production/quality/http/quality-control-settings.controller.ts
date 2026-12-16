@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetQualityControlSettingsCommand } from "../application/commands/set-quality-control-settings.command.js";
 import { GetQualityControlSettingsQuery } from "../application/queries/get-quality-control-settings.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réglages › Commandes › Contrôle qualité** (décision de Hugo, 2026-10-26).
@@ -31,6 +32,7 @@ export class QualityControlSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("Le réglage du contrôle qualité de la production")
   read(): Promise<QualityControlSettingsView> {
     return this.queries.execute<GetQualityControlSettingsQuery, QualityControlSettingsView>(
       new GetQualityControlSettingsQuery(),

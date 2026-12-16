@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";
 
@@ -70,6 +71,7 @@ export class AdminStockValuationController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("current")
+  @AgentRead("Ce que vaut le stock de la Folie Shop aujourd'hui, par emplacement et par article")
   async current(
     @Query(new ZodQuery(pageQuerySchema)) page: PageQuery,
   ): Promise<CurrentStockValueBody> {
@@ -81,6 +83,7 @@ export class AdminStockValuationController {
   }
 
   @Get("items/:sku")
+  @AgentRead("Ce que valent les pièces d'un article de la Folie Shop, et son coût moyen")
   async item(@Param("sku") sku: string): Promise<ItemStockValueBody> {
     return itemBody(
       await this.queries.execute<GetItemStockValueQuery, Labelled<ItemStockValueView>>(
@@ -91,6 +94,7 @@ export class AdminStockValuationController {
 
   /** À la fin d'un jour de Paris passé (`?day=`). */
   @Get("past")
+  @AgentRead("Ce que valait le stock de la Folie Shop à la fin d'un jour passé")
   async past(
     @Query(new ZodQuery(dayQuerySchema)) { day, ...page }: DayQuery,
   ): Promise<PastStockValueBody> {
@@ -103,6 +107,9 @@ export class AdminStockValuationController {
 
   /** Entrées, sorties, pertes, revalorisations, écarts et variation (`?from=&to=`, bornes comprises). */
   @Get("period")
+  @AgentRead(
+    "Ce qui a fait changer la valeur du stock de la Folie Shop entre deux jours : entrées, sorties, pertes",
+  )
   async period(
     @Query(new ZodQuery(periodQuerySchema)) { from, to, ...page }: PeriodQuery,
   ): Promise<StockValuationBody> {
@@ -115,6 +122,9 @@ export class AdminStockValuationController {
 
   /** Ce que les pièces vendues avaient coûté ; jamais une marge, le prix de vente n'est pas ici. */
   @Get("sales-costs")
+  @AgentRead(
+    "Ce qu'avaient coûté les pièces vendues de la Folie Shop sur une période, sans la marge",
+  )
   async salesCosts(
     @Query(new ZodQuery(periodQuerySchema)) { from, to, ...page }: PeriodQuery,
   ): Promise<SalesCostsBody> {
@@ -126,6 +136,7 @@ export class AdminStockValuationController {
   }
 
   @Get("losses")
+  @AgentRead("Les pertes du stock de la Folie Shop sur une période, en détail et en valeur")
   async losses(
     @Query(new ZodQuery(periodQuerySchema)) { from, to, ...page }: PeriodQuery,
   ): Promise<LossesBody> {
@@ -137,6 +148,9 @@ export class AdminStockValuationController {
   }
 
   @Get("variances")
+  @AgentRead(
+    "Les coûts de la Folie Shop connus après la réception que le stock n'a pas pris, sur une période",
+  )
   async variances(
     @Query(new ZodQuery(periodQuerySchema)) { from, to, ...page }: PeriodQuery,
   ): Promise<CostVariancesBody> {

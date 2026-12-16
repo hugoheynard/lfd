@@ -13,6 +13,7 @@ import {
   type CounterAccountConversion,
 } from "../application/commands/convert-counter-account.command.js";
 import { ListCounterOpenedAccountsQuery } from "../application/queries/list-counter-opened-accounts.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La page « Comptes du comptoir »** de l'espace commerce
@@ -34,6 +35,7 @@ export class AdminCounterOpenedAccountsController {
 
   /** La table, du plus ancien au plus récent, et le total du dû. */
   @Get()
+  @AgentRead("Les comptes ouverts au comptoir et ce qu'ils doivent")
   list(): Promise<CounterOpenedAccountsView> {
     return this.queries.execute<ListCounterOpenedAccountsQuery, CounterOpenedAccountsView>(
       new ListCounterOpenedAccountsQuery(),

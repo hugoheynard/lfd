@@ -16,6 +16,7 @@ import { ListContactPhonesQuery } from "../application/queries/list-contact-phon
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Les **numéros de contact** de la boutique au back-office, sous `b2b_contact`. */
 @Controller("admin/contact/phones")
@@ -27,6 +28,7 @@ export class AdminContactPhonesController {
   ) {}
 
   @Get()
+  @AgentRead("Les numéros de téléphone de contact de la boutique")
   list(): Promise<ContactPhoneView[]> {
     return this.queries.execute<ListContactPhonesQuery, ContactPhoneView[]>(
       new ListContactPhonesQuery(),

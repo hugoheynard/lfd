@@ -15,6 +15,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetResupplySwitchQuery } from "../application/get-resupply-switch.query.js";
 import { SetResupplySwitchCommand } from "../application/set-resupply-switch.command.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réglages › Production › Fournil — l'interrupteur du réassort** (décidé
@@ -32,6 +33,7 @@ export class AdminResupplySwitchController {
   ) {}
 
   @Get()
+  @AgentRead("Si le réassort des boutiques est allumé")
   @RequireAnyPermission(
     "production_settings:read",
     "production_resupply:read",

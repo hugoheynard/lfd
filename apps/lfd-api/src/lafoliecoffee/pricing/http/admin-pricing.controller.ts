@@ -56,6 +56,7 @@ import type { PriceScope } from "../domain/price-rule.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { instantFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const comparisonFilters = z.strictObject({ from: instantFilter, to: instantFilter });
 const boardFilters = z.strictObject({ at: instantFilter.optional() });
@@ -91,6 +92,7 @@ export class AdminPricingController {
    * le prix facturé, le tarif canonique n'étant pas historisé.
    */
   @Get()
+  @AgentRead("Le tableau des prix : familles, articles, règles et prix calculés, à une date donnée")
   read(
     @Query(new ZodQuery(boardFilters)) filters: z.infer<typeof boardFilters>,
   ): Promise<PricingBoardView> {
@@ -108,6 +110,7 @@ export class AdminPricingController {
    * n'existe dans aucune des deux lectures.
    */
   @Get("comparison")
+  @AgentRead("Ce qui a changé dans les prix et les volumes entre deux dates")
   compare(
     @Query(new ZodQuery(comparisonFilters)) filters: z.infer<typeof comparisonFilters>,
   ): Promise<PricingComparisonView> {
@@ -125,6 +128,7 @@ export class AdminPricingController {
    * secondes aux premières alourdirait chaque nœud de l'écran.
    */
   @Get("rules/archived")
+  @AgentRead("Les règles de prix archivées")
   archivedRules(): Promise<PriceRuleView[]> {
     return this.queries.execute<ListArchivedPriceRulesQuery, PriceRuleView[]>(
       new ListArchivedPriceRulesQuery(),

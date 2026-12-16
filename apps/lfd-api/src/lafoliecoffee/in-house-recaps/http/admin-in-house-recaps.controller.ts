@@ -27,6 +27,7 @@ import type {
 } from "../application/queries/in-house-recap.views.js";
 import { ListPayerInHouseRecapsQuery } from "../application/queries/list-payer-in-house-recaps.query.js";
 import { ListRevisedInHouseRecapsQuery } from "../application/queries/list-revised-in-house-recaps.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les récapitulatifs des BL** d'un restaurant maison, pour l'onglet de la
@@ -45,6 +46,7 @@ export class AdminInHouseRecapsController {
 
   /** Les récapitulatifs du payeur, ses mois vides et ses mois manqués. */
   @Get("companies/:companyId/in-house-recaps")
+  @AgentRead("Les récapitulatifs mensuels d'un restaurant maison, mois manqués compris")
   list(@Param("companyId") companyId: string): Promise<PayerInHouseRecapsView> {
     return this.queries.execute<ListPayerInHouseRecapsQuery, PayerInHouseRecapsView>(
       new ListPayerInHouseRecapsQuery(companyId),
@@ -53,6 +55,7 @@ export class AdminInHouseRecapsController {
 
   /** Les signalements : les récapitulatifs dont un BL a été révisé depuis l'émission. */
   @Get("in-house-recaps/revised")
+  @AgentRead("Les récapitulatifs de restaurants maison dont un bon a changé depuis l'émission")
   revised(): Promise<readonly RevisedInHouseRecapView[]> {
     return this.queries.execute<ListRevisedInHouseRecapsQuery, readonly RevisedInHouseRecapView[]>(
       new ListRevisedInHouseRecapsQuery(),
@@ -61,6 +64,7 @@ export class AdminInHouseRecapsController {
 
   /** Le détail ; `404` sur un récapitulatif inconnu. */
   @Get("in-house-recaps/:recapId")
+  @AgentRead("Un récapitulatif mensuel de restaurant maison, en détail")
   detail(@Param("recapId") recapId: string): Promise<InHouseRecapDetailView> {
     return this.queries.execute<GetInHouseRecapQuery, InHouseRecapDetailView>(
       new GetInHouseRecapQuery(recapId),

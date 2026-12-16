@@ -12,6 +12,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { SetAdjustmentFourEyesCommand } from "../application/commands/set-adjustment-four-eyes.command.js";
 import { GetAdjustmentFourEyesQuery } from "../application/queries/get-adjustment-four-eyes.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le réglage **« Validation à quatre yeux »**
@@ -30,6 +31,7 @@ export class AdminAdjustmentFourEyesController {
   ) {}
 
   @Get()
+  @AgentRead("Le réglage de la validation à deux des rattrapages, côté réglages de la comptabilité")
   read(): Promise<AdjustmentFourEyesView> {
     return this.queries.execute<GetAdjustmentFourEyesQuery, AdjustmentFourEyesView>(
       new GetAdjustmentFourEyesQuery(),

@@ -39,6 +39,7 @@ import {
   mailDocumentTrialPayloadSchema,
 } from "./mail-template-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'éditeur d'e-mails par blocs** (plan `plan-editeur-par-blocs.md`, S4c ;
@@ -58,6 +59,7 @@ export class AdminMailTemplatesController {
   ) {}
 
   @Get()
+  @AgentRead("La liste des e-mails de l'éditeur par blocs")
   list(): Promise<MailEditorListView> {
     return this.queries.execute<ListMailTemplatesQuery, MailEditorListView>(
       new ListMailTemplatesQuery(),
@@ -84,6 +86,7 @@ export class AdminMailTemplatesController {
 
   /** Ouvre un e-mail : rien n'est écrit, le document de départ est calculé. */
   @Get(":template")
+  @AgentRead("Le document d'un e-mail dans l'éditeur par blocs")
   read(@Param("template") template: string): Promise<MailEditorView> {
     return this.queries.execute<GetMailTemplateQuery, MailEditorView>(
       new GetMailTemplateQuery(template),
@@ -91,6 +94,7 @@ export class AdminMailTemplatesController {
   }
 
   @Get(":template/history")
+  @AgentRead("Les versions passées d'un e-mail de l'éditeur par blocs")
   history(@Param("template") template: string): Promise<MailDocumentHistoryView> {
     return this.queries.execute<GetMailDocumentHistoryQuery, MailDocumentHistoryView>(
       new GetMailDocumentHistoryQuery(template),

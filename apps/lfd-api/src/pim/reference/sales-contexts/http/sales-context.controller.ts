@@ -18,6 +18,7 @@ import { ArchiveSalesContextCommand } from "../application/archive-sales-context
 import { RestoreSalesContextCommand } from "../application/restore-sales-context.js";
 import { UpdateSalesContextCommand } from "../application/update-sales-context.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **contextes de vente** — le registre, en lecture ET en écriture.
@@ -56,6 +57,7 @@ export class SalesContextController {
    * finit par ne jamais être trouvée.
    */
   @Get("active")
+  @AgentRead("Les contextes de vente en service, en version courte")
   activeSalesContexts(): Promise<SalesContextView[]> {
     return this.queries.execute<ListActiveSalesContextsQuery, SalesContextView[]>(
       new ListActiveSalesContextsQuery(),
@@ -63,6 +65,7 @@ export class SalesContextController {
   }
 
   @Get()
+  @AgentRead("Tous les contextes de vente, hors service compris, avec ce qui les retient")
   list(): Promise<SalesContextAdminView[]> {
     return this.queries.execute<ListSalesContextsQuery, SalesContextAdminView[]>(
       new ListSalesContextsQuery(),

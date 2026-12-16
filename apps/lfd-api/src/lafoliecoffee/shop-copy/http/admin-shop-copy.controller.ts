@@ -21,6 +21,7 @@ import { SaveShopCopyDraftCommand } from "../application/commands/save-shop-copy
 import { GetShopCopyAdminQuery } from "../application/queries/get-shop-copy-admin.query.js";
 import { GetShopCopyHistoryQuery } from "../application/queries/get-shop-copy-history.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Édition **staff** des textes de la boutique (plan §3, §10) — sous le droit
@@ -39,6 +40,7 @@ export class AdminShopCopyController {
   ) {}
 
   @Get()
+  @AgentRead("Les textes modifiables de la boutique, publiés et en attente")
   list(): Promise<ShopCopyAdminView> {
     return this.queries.execute<GetShopCopyAdminQuery, ShopCopyAdminView>(
       new GetShopCopyAdminQuery(),
@@ -99,6 +101,7 @@ export class AdminShopCopyController {
 
   /** Les publications passées, telles que le journal les garde. */
   @Get("publications")
+  @AgentRead("Les publications passées des textes de la boutique")
   history(
     @Query(new ZodQuery(shopCopyHistoryQuerySchema)) query: ShopCopyHistoryQuery,
   ): Promise<ActivityPageView> {

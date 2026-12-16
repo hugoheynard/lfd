@@ -32,7 +32,7 @@ export function declareReadAgentTools(): readonly string[] {
   void declareExperimentalWebMcpTool({
     name: 'read_find',
     description:
-      'Cherche une lecture du back-office : rend les chemins dont le nom porte TOUS les mots de `query` (en anglais : orders, invoices, collection, delivery, packing), avec leurs paramètres et leurs filtres. À appeler avant read_get. Lecture seule.',
+      'Cherche une lecture du back-office : rend celles dont la description ou le chemin porte TOUS les mots de `query` (en français : facture, prélèvement, tournée ; ou en anglais comme les chemins : orders, invoices), avec ce que chacune rend, leurs paramètres et leurs filtres. À appeler avant read_get. Lecture seule.',
     inputSchema: {
       type: 'object',
       properties: { query: { type: 'string' } },

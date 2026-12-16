@@ -16,6 +16,13 @@ import { FoldCalloutComponent, FoldDisclosureComponent, FoldNumberInputComponent
 import { formatCents, formatMillicents } from '../../../client/format-money';
 import { ClientDialog } from '../../../client/dialog/client-dialog';
 import { ClientCopyService, fill } from '../../../client/copy/client-copy.service';
+import {
+  LineOptionsPicker,
+  offeredChoicesOnly,
+  settleLineOptions,
+  type LineOptionChoice,
+  type LineOptionsPickerWords,
+} from '@lfd/b2b-ui/line-options';
 import type { ShopItemView } from '@lfd/contracts';
 import { millicentsFromCents, unitPriceCents } from '@lfd/money';
 
@@ -28,6 +35,7 @@ import { FavoriteToggle } from '../favorite-toggle/favorite-toggle';
 import { HouseMark } from '../house-mark/house-mark';
 import { mediaSrcset, sizedMedia, SHEET_WIDTHS } from '../media-source';
 import { ShopCatalogue } from '../shop-catalogue.store';
+import { ShopOptionGroups } from '../shop-option-groups.store';
 import {
   perKiloHintLabel,
   ShopPriceBasis,
@@ -57,7 +65,15 @@ import { StaffSuggestionCard } from '../../suggestions/staff-suggestion-card/sta
 const BATCHES: readonly number[] = [6, 12, 24];
 
 /** Ce que le bouton du pied dit, selon le panier et le brouillon. */
-export type SheetCtaState = 'add' | 'update' | 'inCart';
+export type SheetCtaState = 'none' | 'add' | 'update' | 'remove' | 'inCart';
+
+/** Ce que la fiche pose au panier d'un geste : la quantité, et ses options. */
+export interface SheetSelection {
+  readonly quantity: number;
+  readonly optionChoices: readonly LineOptionChoice[];
+}
+
+const NO_CHOICES: readonly LineOptionChoice[] = [];
 
 /**
  * La fiche d'une pièce — le geste LENT du rayon.
@@ -68,8 +84,10 @@ export type SheetCtaState = 'add' | 'update' | 'inCart';
  *
  * 🔴 **La quantité y est un BROUILLON.** Le stepper et les raccourcis de lot
  * règlent une quantité locale, initialisée à ce qui est au panier (ou 1) ; seul
- * le bouton du pied l'écrit, par `quantitySet`. On compose un lot de douze sans
- * que le panier passe par un, deux, trois… sous les yeux.
+ * le bouton du pied l'écrit, par `selectionSet`. On compose un lot de douze sans
+ * que le panier passe par un, deux, trois… sous les yeux. Elle descend à zéro :
+ * la ligne au panier sort alors au clic du pied ; sans ligne, il n'y a rien à
+ * ajouter. Les options (« dont 2 tranchés ») sont du même brouillon.
  *
  * Ce que la maquette montre et que le serveur ne sert pas — pièce, clôture —
  * n'a PAS de ligne ici : une ligne vide ou inventée mentirait (plan
@@ -87,6 +105,7 @@ export type SheetCtaState = 'add' | 'update' | 'inCart';
     HouseMark,
     NgTemplateOutlet,
     QuantityRail,
+    LineOptionsPicker,
     FoldNumberInputComponent,
     StaffSuggestionCard,
   ],
@@ -102,14 +121,18 @@ export class ProductSheet {
 
   readonly closed = output<void>();
 
-  /** La quantité à poser au panier pour cette pièce — le brouillon validé. */
-  readonly quantitySet = output<number>();
+  /** Les options AU PANIER — la référence du brouillon, jamais modifiée ici. */
+  readonly optionChoices = input<readonly LineOptionChoice[]>(NO_CHOICES);
+
+  /** La quantité et les options à poser au panier — le brouillon validé. */
+  readonly selectionSet = output<SheetSelection>();
 
   protected readonly t = inject(ClientCopyService).t;
   private readonly offers = inject(FulfillmentOfferLabels);
   private readonly basis = inject(ShopPriceBasis);
   private readonly catalogue = inject(ShopCatalogue);
   private readonly locale = inject(ClientLocale);
+  private readonly options = inject(ShopOptionGroups);
 
   /**
    * La suggestion du staff sous l'article (RS2, fiche) : demandée une fois
@@ -123,7 +146,14 @@ export class ProductSheet {
   constructor() {
     effect(() => {
       const sku = this.openSku();
-      untracked(() => (sku === null ? this.staffPick.close() : this.staffPick.open(sku)));
+      untracked(() => {
+        if (sku === null) {
+          this.staffPick.close();
+          return;
+        }
+        this.staffPick.open(sku);
+        void this.options.hydrate();
+      });
     });
     inject(DestroyRef).onDestroy(() => this.staffPick.close());
   }
@@ -167,7 +197,38 @@ export class ProductSheet {
    * Le brouillon : ce qui est au panier, ou une pièce. Il se réaligne quand la
    * fiche change de pièce ou que le panier bouge sous elle.
    */
-  protected readonly draft = linkedSignal(() => Math.max(this.quantity(), this.first()));
+  protected readonly draft = linkedSignal({
+    // La pièce entre dans la source : deux pièces au même départ partageraient
+    // sinon le brouillon de la première.
+    source: () => ({ sku: this.openSku(), start: Math.max(this.quantity(), this.first()) }),
+    computation: ({ start }) => start,
+  });
+
+  /** Les options proposées sur la pièce, à la clientèle que le serveur a résolue. */
+  protected readonly optionGroups = computed(() => {
+    const sku = this.openSku();
+    return sku === null ? [] : this.options.groupsOf(sku);
+  });
+
+  /** Les mots du sélecteur, ceux du panier. */
+  protected readonly optionWords = computed<LineOptionsPickerWords>(() => ({
+    count: this.t().cart.optionCount,
+    countHint: this.t().cart.optionCountHint,
+  }));
+
+  /** Les options voulues, avant d'être bornées par la quantité. */
+  private readonly wantedChoices = linkedSignal({
+    source: () => ({ sku: this.openSku(), choices: this.optionChoices() }),
+    computation: ({ choices }) => choices,
+  });
+
+  /**
+   * Les options du brouillon, bornées par sa quantité. Les voulues restent :
+   * passer par 1 puis revenir à 3 rend les 2 tranchés.
+   */
+  protected readonly draftChoices = computed(() =>
+    this.settled(this.wantedChoices(), this.draft()),
+  );
 
   /**
    * La plus petite quantité de la fiche : une pièce ; au poids, le premier
@@ -385,10 +446,17 @@ export class ProductSheet {
 
   protected readonly ctaState = computed<SheetCtaState>(() => {
     const inCart = this.quantity();
+    const draft = this.draft();
     if (inCart === 0) {
-      return 'add';
+      return draft === 0 ? 'none' : 'add';
     }
-    return this.draft() === inCart ? 'inCart' : 'update';
+    if (draft === 0) {
+      return 'remove';
+    }
+    return draft === inCart &&
+      sameChoices(this.draftChoices(), this.settled(this.optionChoices(), inCart))
+      ? 'inCart'
+      : 'update';
   });
 
   private readonly proVisit = inject(ProVisit).active;
@@ -400,10 +468,13 @@ export class ProductSheet {
       return c.signInToOrder;
     }
     switch (this.ctaState()) {
+      case 'none':
       case 'add':
         return fill(c.addCount, { n: this.draftLabel() });
       case 'update':
         return c.update;
+      case 'remove':
+        return c.removeFromCart;
       case 'inCart':
         return c.inCart;
     }
@@ -467,18 +538,44 @@ export class ProductSheet {
     });
   }
 
-  /** Un pas de moins, jamais sous la première quantité : la fiche n'ajoute pas zéro. */
+  /** Un pas de moins, et zéro sous la première quantité — comme au rayon. */
   protected decrement(): void {
     const product = this.product();
-    this.draft.update((n) =>
-      Math.max(product === null ? n - 1 : previousQuantity(product, n), this.first()),
-    );
+    this.draft.update((n) => (product === null ? 0 : previousQuantity(product, n)));
   }
 
+  protected chooseOptions(choices: readonly LineOptionChoice[]): void {
+    this.wantedChoices.set(choices);
+  }
+
+  /** Rien à poser : zéro sans ligne au panier, ou un brouillon égal au panier. */
+  protected readonly idle = computed(
+    () => this.ctaState() === 'inCart' || this.ctaState() === 'none',
+  );
+
   protected commit(): void {
-    if (this.ctaState() !== 'inCart') {
-      this.quantitySet.emit(this.draft());
+    if (!this.idle()) {
+      this.selectionSet.emit({ quantity: this.draft(), optionChoices: this.draftChoices() });
     }
+  }
+
+  /**
+   * Des options bornées à une quantité. Tant que rien n'est proposé (pas
+   * encore lu, ou lecture en échec), celles du panier sont gardées telles
+   * quelles : la fiche ne les efface pas faute de les connaître.
+   */
+  private settled(
+    choices: readonly LineOptionChoice[],
+    quantity: number,
+  ): readonly LineOptionChoice[] {
+    if (quantity === 0) {
+      return NO_CHOICES;
+    }
+    const groups = this.optionGroups();
+    return settleLineOptions(groups.length === 0 ? choices : offeredChoicesOnly(choices, groups), {
+      quantity,
+      saleUnit: this.byWeight() ? 'weight' : 'piece',
+    });
   }
 
   /**
@@ -503,9 +600,8 @@ export class ProductSheet {
 
   /**
    * Retient la saisie en quittant le champ ou sur Entrée, aux crans des
-   * boutons ({@link typedQuantity}) et sous le reste d'aujourd'hui. Vide ou
-   * zéro : la ligne au panier sortira au clic du pied, comme un « − » ; sans
-   * ligne, la fiche revient à la première quantité — elle n'ajoute pas zéro.
+   * boutons ({@link typedQuantity}) et sous le reste d'aujourd'hui. Vide vaut
+   * zéro : la ligne au panier sortira au clic du pied, comme un « − ».
    */
   protected commitTyped(): void {
     const product = this.product();
@@ -514,9 +610,21 @@ export class ProductSheet {
     }
     const state = this.shelfStock.stateOf(product.sku);
     const ceiling = state === null || state === 'absent' ? null : state.left;
-    const typed = typedQuantity(product, this.typed(), ceiling);
-    const next = typed === 0 && this.quantity() === 0 ? this.first() : typed;
+    const next = typedQuantity(product, this.typed(), ceiling);
     this.draft.set(next);
     this.typed.set(next || null);
   }
+}
+
+/** Les mêmes options, quel que soit leur ordre. */
+function sameChoices(
+  left: readonly LineOptionChoice[],
+  right: readonly LineOptionChoice[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((a) =>
+      right.some((b) => a.group === b.group && a.choice === b.choice && a.quantity === b.quantity),
+    )
+  );
 }

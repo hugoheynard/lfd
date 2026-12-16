@@ -14,6 +14,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ChooseInitialPayerBillingModeCommand } from "../application/commands/choose-initial-payer-billing-mode.command.js";
 import { GetInitialPayerBillingModeQuery } from "../application/queries/get-initial-payer-billing-mode.query.js";
 import { ListBillingModeEntitiesQuery } from "../application/queries/list-billing-mode-entities.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le premier choix du mode de facturation**, depuis la fiche d'un compte
@@ -38,6 +39,7 @@ export class AdminCompanyBillingModeController {
    * évident.
    */
   @Get("billing-mode/entities")
+  @AgentRead("Les sociétés émettrices proposées à l'ouverture d'un compte client")
   async listEntities(): Promise<readonly BillingModeEntityView[]> {
     return this.queries.execute<ListBillingModeEntitiesQuery, readonly BillingModeEntityView[]>(
       new ListBillingModeEntitiesQuery(),
@@ -49,6 +51,7 @@ export class AdminCompanyBillingModeController {
    * a un mode à choisir (faux pour un site facturé chez son principal).
    */
   @Get(":companyId/billing-mode/initial")
+  @AgentRead("Le premier choix du rythme de facturation d'un client, fait ou à faire")
   async readInitial(@Param("companyId") companyId: string): Promise<InitialPayerBillingModeView> {
     return this.queries.execute<GetInitialPayerBillingModeQuery, InitialPayerBillingModeView>(
       new GetInitialPayerBillingModeQuery(companyId),

@@ -149,11 +149,10 @@ describe('le visuel EN RAYON', () => {
     expect(tileArtOf(piece()).url).toBe(HOUSE_MARK);
   });
 
-  it('ne remonte JAMAIS la vignette en ouverture de fiche', () => {
-    // Le repli va de la vignette VERS l'ouverture, jamais l'inverse : une
-    // vignette cadrée serré étirée en 3/2 montrerait un gros plan là où on
-    // attend la pièce entière.
-    expect(artOf(piece({ thumbnail: VIGNETTE })).url).toBe(HOUSE_MARK);
+  /** Régression : 66 articles à vignette seule ouvraient une fiche sans photo (2026-12-16). */
+  it("la fiche prend la vignette faute d'ouverture, et préfère l'ouverture", () => {
+    expect(artOf(piece({ thumbnail: VIGNETTE })).url).toBe(VIGNETTE.url);
+    expect(artOf(piece()).url).toBe(HOUSE_MARK);
     expect(artOf(piece({ image: HERO, thumbnail: VIGNETTE })).url).toBe(HERO.url);
   });
 });

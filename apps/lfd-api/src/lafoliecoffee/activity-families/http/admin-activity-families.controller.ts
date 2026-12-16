@@ -11,6 +11,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ReplaceActivityFamiliesCommand } from "../application/commands/replace-activity-families.command.js";
 import { GetActivityFamiliesQuery } from "../application/queries/get-activity-families.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des familles d'activité (Réglages ▸ Commercial ▸ Familles
@@ -26,6 +27,7 @@ export class AdminActivityFamiliesController {
   ) {}
 
   @Get()
+  @AgentRead("Les familles d'activité des clients")
   families(): Promise<ActivityFamiliesView> {
     return this.queries.execute<GetActivityFamiliesQuery, ActivityFamiliesView>(
       new GetActivityFamiliesQuery(),

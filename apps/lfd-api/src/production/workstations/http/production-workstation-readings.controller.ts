@@ -17,6 +17,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetProductionGroupingQuery } from "../application/queries/get-production-grouping.query.js";
 import { GetUnplacedProductsOfDayQuery } from "../application/queries/get-unplaced-products-of-day.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Ce que les postes servent aux autres écrans du fournil** (plan
@@ -50,6 +51,7 @@ export class ProductionWorkstationReadingsController {
 
   /** L'alerte du Prod manager : les produits du jour sans poste. */
   @Get("unplaced")
+  @AgentRead("Les produits d'un jour qui ne sont affectés à aucun poste du fournil")
   @RequireAnyPermission("production_plan:read")
   unplaced(
     @Query(new ZodQuery(unplacedProductsOfDayQuerySchema)) query: UnplacedProductsOfDayQuery,

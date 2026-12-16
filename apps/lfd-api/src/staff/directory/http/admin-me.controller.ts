@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetStaffMeQuery } from "../application/get-staff-me.query.js";
 import { UpdateStaffNavPrefsCommand } from "../application/update-staff-nav-prefs.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * « Qui suis-je, et que puis-je faire » — **le seul point** par lequel un écran
@@ -36,6 +37,7 @@ export class AdminMeController {
   ) {}
 
   @Get()
+  @AgentRead("La personne connectée et ses droits effectifs")
   me(@StaffUserId() staffUserId: string): Promise<StaffMeView> {
     return this.queries.execute<GetStaffMeQuery, StaffMeView>(new GetStaffMeQuery(staffUserId));
   }

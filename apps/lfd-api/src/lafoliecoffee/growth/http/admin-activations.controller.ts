@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { ListActivationsQuery } from "../application/queries/list-activations.query.js";
 import type { ActivationView } from "@lfd/backoffice-contracts";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** : le **tunnel d'activation** (complétion des pièces,
@@ -16,6 +17,7 @@ export class AdminActivationsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Où en est l'activation de chaque nouveau client, et ce qui le bloque")
   list(): Promise<ActivationView[]> {
     return this.queries.execute<ListActivationsQuery, ActivationView[]>(new ListActivationsQuery());
   }

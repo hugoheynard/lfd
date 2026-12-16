@@ -21,6 +21,7 @@ import {
   GetCycleStatementQuery,
   ListStatementCyclesQuery,
 } from "../application/queries/cycle-statement-queries.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * `?periodClosesAt=<ISO>`, facultatif : absent, c'est la période en cours. La
@@ -50,6 +51,9 @@ export class AdminCycleStatementsController {
    * payeur `?companyId=`, sinon celles du calendrier de l'entité (M4a).
    */
   @Get("cycles")
+  @AgentRead(
+    "Les périodes de relevé d'un client ou d'une société émettrice, la plus récente d'abord",
+  )
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   async cycles(
     @Query(new ZodQuery(payerFilters)) { companyId }: z.infer<typeof payerFilters>,
@@ -65,6 +69,7 @@ export class AdminCycleStatementsController {
    * `409` si plusieurs entités sont en service.
    */
   @Get("companies/:companyId")
+  @AgentRead("Le relevé provisoire des commandes d'un client pour une période")
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   async statement(
     @Param("companyId") companyId: string,

@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetAccountingSettingsCommand } from "../application/commands/set-accounting-settings.command.js";
 import { GetAccountingSettingsQuery } from "../application/queries/get-accounting-settings.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **réglages de la comptabilité** — aujourd'hui le seul plafond d'un lien
@@ -28,6 +29,7 @@ export class AdminAccountingSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("Le plafond d'un lien de paiement libre")
   read(): Promise<AccountingSettingsView> {
     return this.queries.execute<GetAccountingSettingsQuery, AccountingSettingsView>(
       new GetAccountingSettingsQuery(),

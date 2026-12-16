@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -46,6 +47,7 @@ export class AdminSupplierReturnValuesController {
   ) {}
 
   @Get()
+  @AgentRead("La valeur d'un retour au fournisseur de la Folie Shop et l'avoir reçu")
   async one(@Param("id") id: string): Promise<SupplierReturnValueBody> {
     const view = await this.queries.execute<GetSupplierReturnValueQuery, SupplierReturnValueView>(
       new GetSupplierReturnValueQuery(id),

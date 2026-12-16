@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetCounterLateToleranceQuery } from "../application/queries/get-counter-late-tolerance.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La tolérance de retard, lue au comptoir** (Hugo, 2026-11-03). Le comptoir
@@ -17,6 +18,7 @@ export class AdminCounterLateToleranceController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("La tolérance de retard au retrait, vue du comptoir")
   async lateTolerance(): Promise<CounterLateToleranceView> {
     return this.queries.execute<GetCounterLateToleranceQuery, CounterLateToleranceView>(
       new GetCounterLateToleranceQuery(),

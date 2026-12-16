@@ -11,6 +11,7 @@ import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-su
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetPackingQuery } from "../application/queries/get-packing.query.js";
 import { GetProductionBatchQuery } from "../application/queries/get-production-batch.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Ce que le **labo** doit fabriquer — la matière des fiches de fonction.
@@ -35,6 +36,9 @@ export class AdminProductionController {
    * le labo travaille pour un jour de sortie, pas pour un jour de saisie.
    */
   @Get("batch")
+  @AgentRead(
+    "Les quantités à fabriquer pour une journée de service, avec les commandes qui les demandent",
+  )
   async batch(
     @Query(new ZodQuery(productionBatchQuerySchema)) query: ProductionBatchQuery,
   ): Promise<ProductionBatchView> {
@@ -50,6 +54,7 @@ export class AdminProductionController {
    * farineuse.
    */
   @Get("packing/:reference")
+  @AgentRead("La fiche de colisage d'une commande, cherchée par son numéro")
   @RequirePermission("production_packing:read")
   async packing(@Param("reference") reference: string): Promise<OrderPackingView> {
     return this.queries.execute<GetPackingQuery, OrderPackingView>(new GetPackingQuery(reference));

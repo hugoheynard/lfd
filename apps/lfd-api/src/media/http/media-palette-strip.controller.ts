@@ -9,6 +9,7 @@ import {
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { ReadPaletteStripQuery } from "../application/read-palette-strip.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La frise des couleurs** (2026-10-11) — `GET /media/palette-strip`.
@@ -24,6 +25,7 @@ export class MediaPaletteStripController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("L'évolution des couleurs des images de la médiathèque dans le temps")
   async strip(
     @Query(new ZodQuery(mediaPaletteStripQuerySchema)) query: MediaPaletteStripQuery,
   ): Promise<MediaPaletteStripView> {

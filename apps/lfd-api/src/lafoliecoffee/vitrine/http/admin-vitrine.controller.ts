@@ -40,6 +40,7 @@ import { ListVitrineSubscribersQuery } from "../application/queries/list-vitrine
 import { PreviewVitrineNoticeQuery } from "../application/queries/preview-vitrine-notice.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les abonnés du webhook de la vitrine** au back-office, Gestion Boutique
@@ -56,6 +57,7 @@ export class AdminVitrineController {
   ) {}
 
   @Get("subscribers")
+  @AgentRead("Les abonnés aux annonces automatiques de la vitrine")
   list(): Promise<readonly VitrineSubscriberView[]> {
     return this.queries.execute<ListVitrineSubscribersQuery, readonly VitrineSubscriberView[]>(
       new ListVitrineSubscribersQuery(),
@@ -164,6 +166,7 @@ export class AdminVitrineController {
   }
 
   @Get("subscribers/:id/deliveries")
+  @AgentRead("Les envois faits à un abonné de la vitrine, réussis ou non")
   deliveries(@Param("id") id: string): Promise<readonly VitrineDeliveryView[]> {
     return this.queries.execute<ListVitrineDeliveriesQuery, readonly VitrineDeliveryView[]>(
       new ListVitrineDeliveriesQuery(id),
@@ -226,6 +229,7 @@ export class AdminVitrineController {
   }
 
   @Get("notices")
+  @AgentRead("Les dernières annonces envoyées aux abonnés de la vitrine")
   notices(): Promise<readonly VitrineNoticeView[]> {
     return this.queries.execute<ListVitrineNoticesQuery, readonly VitrineNoticeView[]>(
       new ListVitrineNoticesQuery(),

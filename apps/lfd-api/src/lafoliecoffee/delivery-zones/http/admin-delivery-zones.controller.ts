@@ -28,6 +28,7 @@ import { UpdateDeliveryZoneCommand } from "../application/update-delivery-zone.c
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Gestion **staff** des zones de livraison (Exploitation › Livraison › Zones
@@ -48,6 +49,7 @@ export class AdminDeliveryZonesController {
    * publique `GET /delivery-zones` ne sert pas.
    */
   @Get()
+  @AgentRead("Les zones de livraison, leurs codes postaux et leurs frais")
   list(): Promise<readonly AdminDeliveryZoneView[]> {
     return this.queries.execute<ListAdminDeliveryZonesQuery, readonly AdminDeliveryZoneView[]>(
       new ListAdminDeliveryZonesQuery(),
@@ -60,6 +62,7 @@ export class AdminDeliveryZonesController {
    * d'ajouter un tarif.
    */
   @Get("uncovered-postal-codes")
+  @AgentRead("Les codes postaux de clients qu'aucune zone de livraison ne couvre")
   uncoveredPostalCodes(): Promise<readonly UncoveredPostalCodeView[]> {
     return this.queries.execute<ListUncoveredPostalCodesQuery, readonly UncoveredPostalCodeView[]>(
       new ListUncoveredPostalCodesQuery(),

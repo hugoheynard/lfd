@@ -48,6 +48,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
 import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const entityFilters = z.strictObject({ legalEntityId: idFilter });
 
@@ -66,6 +67,7 @@ export class AdminCollectionBatchesController {
 
   /** Les lots d'une entité et les commandes écartées. */
   @Get("cycle")
+  @AgentRead("Les lots de prélèvement d'une société émettrice et les commandes écartées")
   cycle(
     @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
   ): Promise<CollectionCycleView> {
@@ -79,6 +81,7 @@ export class AdminCollectionBatchesController {
    * n'est écrit ni verrouillé (plan `prelevement-automatique.md`, PA4).
    */
   @Get("preview")
+  @AgentRead("L'aperçu du prochain lot de prélèvement, calculé sans rien enregistrer")
   preview(
     @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
   ): Promise<CollectionPreviewView> {

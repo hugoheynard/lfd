@@ -6,6 +6,7 @@ import type { TrafficReport } from "@lfd/ops-contract";
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { ReadTrafficQuery } from "./read-traffic.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Jamais de refus sur la valeur : illisible, le défaut ; hors bornes, la borne. C'est un diagnostic. */
 const trafficFilters = z.strictObject({
@@ -28,6 +29,7 @@ export class AdminTrafficController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Le trafic vu par la passerelle : requêtes, erreurs et temps de réponse")
   read(
     @Query(new ZodQuery(trafficFilters)) filters: z.infer<typeof trafficFilters>,
   ): Promise<TrafficReport> {

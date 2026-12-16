@@ -12,6 +12,7 @@ import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
 import { SetDoorstepSettingsCommand } from "../application/commands/set-doorstep-settings.command.js";
 import { GetDoorstepSettingsQuery } from "../application/queries/get-doorstep-settings.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La décision réglée d'avance à la porte**, le réglage GLOBAL
@@ -33,6 +34,7 @@ export class DoorstepSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("La règle générale en cas d'absence à la porte : demander, déposer ou rapporter")
   read(): Promise<DoorstepSettingsView> {
     return this.queries.execute<GetDoorstepSettingsQuery, DoorstepSettingsView>(
       new GetDoorstepSettingsQuery(),

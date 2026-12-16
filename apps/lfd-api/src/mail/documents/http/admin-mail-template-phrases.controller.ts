@@ -17,6 +17,7 @@ import {
   mailPhraseResetPayloadSchema,
 } from "./mail-template-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les phrases d'un e-mail, sous le droit de l'éditeur** (plan
@@ -39,6 +40,7 @@ export class AdminMailTemplatePhrasesController {
   ) {}
 
   @Get(":template/phrases")
+  @AgentRead("Les phrases réglables d'un e-mail de l'éditeur par blocs")
   phrases(@Param("template") template: string): Promise<MailEditorPhrasesView> {
     return this.queries.execute<GetMailTemplatePhrasesQuery, MailEditorPhrasesView>(
       new GetMailTemplatePhrasesQuery(template),

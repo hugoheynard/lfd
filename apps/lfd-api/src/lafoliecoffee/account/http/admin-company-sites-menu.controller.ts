@@ -12,6 +12,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetPrincipalSitesMenuByStaffCommand } from "../application/commands/set-principal-sites-menu-by-staff.command.js";
 import { GetPrincipalSitesMenuForStaffQuery } from "../application/queries/get-principal-sites-menu-for-staff.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La carte commune des sites**, sur la fiche client du principal
@@ -26,6 +27,7 @@ export class AdminCompanySitesMenuController {
   ) {}
 
   @Get(":companyId/sites-menu")
+  @AgentRead("La carte commune à tous les sites d'un compte principal")
   async read(@Param("companyId") companyId: string): Promise<PrincipalSitesMenuView> {
     return this.queries.execute<GetPrincipalSitesMenuForStaffQuery, PrincipalSitesMenuView>(
       new GetPrincipalSitesMenuForStaffQuery(companyId),

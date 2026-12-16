@@ -1,6 +1,7 @@
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import {
   GetKitOrderValueQuery,
@@ -27,6 +28,7 @@ export class AdminKitOrderValuesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get(":id")
+  @AgentRead("La valeur d'un assemblage de kits de la Folie Shop et de ses composants")
   async one(@Param("id") id: string): Promise<KitOrderValueBody> {
     const view = await this.queries.execute<GetKitOrderValueQuery, KitOrderValueView>(
       new GetKitOrderValueQuery(id),

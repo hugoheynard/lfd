@@ -2,5 +2,6 @@
   [product]="piece()"
   [quantity]="quantity()"
   (closed)="close()"
-  (quantitySet)="setQuantity($event)"
+  [optionChoices]="optionChoices()"
+  (selectionSet)="setQuantity($event)"
 />

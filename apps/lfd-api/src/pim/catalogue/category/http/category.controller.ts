@@ -35,6 +35,7 @@ import { RenameCategoryCommand } from "../application/rename-category.js";
 import { SetCategoryVatCommand } from "../application/set-category-vat.js";
 import { SetCategoryAudienceCommand } from "../application/set-category-audience.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Familles du catalogue — dispatchées sur les bus CQRS.
@@ -53,6 +54,7 @@ export class CategoryController {
   ) {}
 
   @Get()
+  @AgentRead("Les familles du catalogue du référentiel")
   listCategories(): Promise<CategoryView[]> {
     return this.queries.execute<ListCategoriesQuery, CategoryListItem[]>(new ListCategoriesQuery());
   }
@@ -63,6 +65,7 @@ export class CategoryController {
    * ligne n'affiche.
    */
   @Get(":id")
+  @AgentRead("Une famille du référentiel avec ses textes et ses visuels")
   getCategory(@Param("id") id: string): Promise<CategoryDetailView> {
     return this.queries.execute<GetCategoryDetailQuery, CategoryDetail>(
       new GetCategoryDetailQuery(id),

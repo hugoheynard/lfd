@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SaveAlertRuleCommand } from "../application/commands/save-alert-rule.command.js";
 import { ListAlertRulesQuery } from "../application/queries/list-alert-rules.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **réglages globaux d'alerte**, côté staff (Commercial › Réglages ›
@@ -36,6 +37,7 @@ export class AdminAlertRulesController {
   ) {}
 
   @Get()
+  @AgentRead("Les règles d'alerte générales")
   async list(): Promise<AlertRuleView[]> {
     return this.queries.execute<ListAlertRulesQuery, AlertRuleView[]>(new ListAlertRulesQuery());
   }

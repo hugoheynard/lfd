@@ -11,6 +11,7 @@ import { idFilter } from "../../../platform/shared/http/query-filters.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ListPickupAddressesQuery } from "../../pickup-addresses/application/list-pickup-addresses.query.js";
 import { ListCustomerPickupsQuery } from "../application/queries/list-customer-pickups.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const pickupFilters = z.strictObject({ companyId: idFilter.optional() });
 
@@ -34,6 +35,7 @@ export class AdminOfferedPickupsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les points de retrait, tous ou ceux qu'un client peut choisir")
   @RequireAnyPermission(
     "b2b_place_order:read",
     "b2b_orders:read",

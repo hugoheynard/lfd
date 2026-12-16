@@ -15,6 +15,7 @@ import { ListAccountAlertsQuery } from "../application/queries/list-account-aler
 import { ListOrderAlertsQuery } from "../application/queries/list-order-alerts.query.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le **journal d'alertes** d'un compte (fiche client, onglet Alertes) et son
@@ -39,6 +40,7 @@ export class AdminAccountAlertsController {
    * segment fixe placé après un paramètre finit par être avalé par lui.
    */
   @Get("alerts/pending")
+  @AgentRead("Le nombre d'alertes clients à traiter, pour la liste des comptes")
   async pending(): Promise<PendingAlertCounts> {
     return this.queries.execute<CountPendingAlertsQuery, PendingAlertCounts>(
       new CountPendingAlertsQuery(),
@@ -51,6 +53,7 @@ export class AdminAccountAlertsController {
    * chaque ligne (plan du visa des commandes, V4).
    */
   @Get("alerts")
+  @AgentRead("Les alertes de quelques commandes données")
   async ofOrders(
     @Query(new ZodQuery(orderAlertsQuerySchema)) query: OrderAlertsQuery,
   ): Promise<AccountAlertView[]> {
@@ -60,6 +63,7 @@ export class AdminAccountAlertsController {
   }
 
   @Get("companies/:companyId/alerts")
+  @AgentRead("Les alertes d'un client, traitées ou non")
   async list(@Param("companyId") companyId: string): Promise<AccountAlertView[]> {
     return this.queries.execute<ListAccountAlertsQuery, AccountAlertView[]>(
       new ListAccountAlertsQuery(companyId),

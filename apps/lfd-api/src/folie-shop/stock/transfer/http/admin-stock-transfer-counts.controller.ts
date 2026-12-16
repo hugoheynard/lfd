@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -42,6 +43,7 @@ export class AdminStockTransferCountsController {
 
   /** Triée par adresse : ce qui est pris, et d'où prendre le reste. */
   @Get("picking-list")
+  @AgentRead("Les pièces à prendre pour un transfert de la Folie Shop, dans l'ordre des adresses")
   pickingList(@Param("id") id: string): Promise<NamedPickingListView> {
     return this.queries.execute<GetPickingListQuery, NamedPickingListView>(
       new GetPickingListQuery(id),

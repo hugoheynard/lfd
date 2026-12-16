@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { z } from "zod";
 
 import { type Labelled } from "../../../catalogue/channels/index.js";
@@ -35,6 +36,9 @@ export class AdminStockDiscrepanciesController {
   ) {}
 
   @Get()
+  @AgentRead(
+    "Les pièces vendues par une boutique de la Folie Shop au-delà de son stock connu, pas encore inventoriées",
+  )
   open(): Promise<readonly Labelled<OpenDiscrepancy>[]> {
     return this.queries.execute<ListOpenDiscrepanciesQuery, readonly Labelled<OpenDiscrepancy>[]>(
       new ListOpenDiscrepanciesQuery(),

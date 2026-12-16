@@ -12,6 +12,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ActivateProductOptionGroupCommand } from "../options/activate-product-option-group.js";
 import { DeactivateProductOptionGroupCommand } from "../options/deactivate-product-option-group.js";
 import { ListProductOptionGroupsQuery } from "../options/list-product-option-groups.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les options de commande d'une fiche** (`plan-options-de-commande.md`,
@@ -27,6 +28,7 @@ export class ProductOptionGroupsController {
   ) {}
 
   @Get(":id/option-groups")
+  @AgentRead("Les groupes d'options de commande d'une fiche produit, activés ou non")
   list(@Param("id") id: string): Promise<ProductOptionGroupView[]> {
     return this.queries.execute<ListProductOptionGroupsQuery, ProductOptionGroupView[]>(
       new ListProductOptionGroupsQuery(id),

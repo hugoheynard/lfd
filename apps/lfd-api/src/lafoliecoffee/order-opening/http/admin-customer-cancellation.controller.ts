@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { UpdateCustomerCancellationSettingsCommand } from "../application/commands/update-customer-cancellation-settings.command.js";
 import { GetCustomerCancellationSettingsQuery } from "../application/queries/get-customer-cancellation-settings.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Réglage **staff** « Réglages › Commandes » : les particuliers peuvent-ils
@@ -33,6 +34,7 @@ export class AdminCustomerCancellationController {
   ) {}
 
   @Get()
+  @AgentRead("Si les particuliers peuvent annuler leur commande, et jusqu'à quand")
   read(): Promise<CustomerCancellationSettingsView> {
     return this.queries.execute<
       GetCustomerCancellationSettingsQuery,

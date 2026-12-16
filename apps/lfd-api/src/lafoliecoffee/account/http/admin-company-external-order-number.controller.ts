@@ -12,6 +12,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetExternalOrderNumberScopeCommand } from "../application/commands/set-external-order-number-scope.command.js";
 import { GetExternalOrderNumberScopeQuery } from "../application/queries/get-external-order-number-scope.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **« Ce client donne une référence de commande »**, sur la fiche client (plan
@@ -30,6 +31,7 @@ export class AdminCompanyExternalOrderNumberController {
 
   /** Le réglage de la société et, pour un principal, de chacun de ses sites ; `404` : inconnue. */
   @Get(":companyId/external-order-number")
+  @AgentRead("Si un client donne une référence de commande, et chacun de ses sites")
   read(@Param("companyId") companyId: string): Promise<ExternalOrderNumberScopeView> {
     return this.queries.execute<GetExternalOrderNumberScopeQuery, ExternalOrderNumberScopeView>(
       new GetExternalOrderNumberScopeQuery(companyId),

@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -46,6 +47,7 @@ export class AdminStockTransfersController {
 
   /** Ceux en cours (`?status=open`, par défaut), ou d'un seul état. */
   @Get()
+  @AgentRead("Les transferts de la Folie Shop entre emplacements, par état")
   list(
     @Query(new ZodQuery(transferStatusQuerySchema)) query: TransferStatusQuery,
   ): Promise<readonly TransferSummaryView[]> {
@@ -55,6 +57,7 @@ export class AdminStockTransfersController {
   }
 
   @Get(":id")
+  @AgentRead("Un transfert de la Folie Shop : son trajet, ses pièces et ce qui est arrivé")
   one(@Param("id") id: string): Promise<NamedTransferView> {
     return this.queries.execute<GetTransferQuery, NamedTransferView>(new GetTransferQuery(id));
   }

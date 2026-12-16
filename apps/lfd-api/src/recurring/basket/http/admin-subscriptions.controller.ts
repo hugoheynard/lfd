@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ListCompanyBasketsQuery } from "../application/queries/list-company-baskets.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **paniers récurrents d'un compte**, vus du back-office.
@@ -23,6 +24,7 @@ export class AdminSubscriptionsController {
 
   /** Les paniers des membres de la société, plus récents d'abord. */
   @Get()
+  @AgentRead("Les paniers récurrents d'un client")
   async list(@Param("companyId") companyId: string): Promise<readonly AdminSubscriptionRow[]> {
     return this.queries.execute<ListCompanyBasketsQuery, readonly AdminSubscriptionRow[]>(
       new ListCompanyBasketsQuery(companyId),

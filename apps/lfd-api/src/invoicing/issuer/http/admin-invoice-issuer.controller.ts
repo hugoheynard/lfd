@@ -19,6 +19,7 @@ import {
   SetTransferDueDaysCommand,
 } from "../application/commands/issuer-commands.js";
 import { GetInvoiceIssuerQuery } from "../application/queries/get-invoice-issuer.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les réglages de l'émetteur** (`invoice_issuer`) : ce qui s'imprime sur la
@@ -43,6 +44,7 @@ export class AdminInvoiceIssuerController {
    * l'entité n'existe pas.
    */
   @Get(":id/invoice-issuer")
+  @AgentRead("Ce qui s'imprime sur les factures d'une société : mentions, préfixe, échéance")
   async invoiceIssuer(@Param("id") id: string): Promise<InvoiceIssuerView> {
     return this.queries.execute<GetInvoiceIssuerQuery, InvoiceIssuerView>(
       new GetInvoiceIssuerQuery(id),

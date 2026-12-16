@@ -44,6 +44,7 @@ import { GetManualInvoiceQuery } from "../application/queries/get-manual-invoice
 import { ListManualInvoicesQuery } from "../application/queries/list-manual-invoices.query.js";
 import { PreviewManualInvoiceQuery } from "../application/queries/preview-manual-invoice.query.js";
 import { invoicePdfResponse } from "../../http/invoice-pdf-response.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Surface **staff** de la facture libre (`plan-facture-libre.md`, § 2.7). */
 @Controller("admin/accounting/manual-invoices")
@@ -56,6 +57,7 @@ export class AdminManualInvoicesController {
 
   /** Les factures libres et leurs avoirs, par société, période, acheteur et activité. */
   @Get()
+  @AgentRead("Les factures libres et leurs avoirs, par société, période, acheteur ou activité")
   list(
     @Query(new ZodQuery(manualInvoicesQuerySchema)) filters: ManualInvoicesQuery,
   ): Promise<ManualInvoicesView> {
@@ -83,6 +85,7 @@ export class AdminManualInvoicesController {
 
   /** Une facture libre, ses avoirs et son calcul figé ; `404` pour une pièce de bons. */
   @Get(":invoiceId")
+  @AgentRead("Une facture libre, ses avoirs et le détail de son calcul")
   detail(@Param("invoiceId") invoiceId: string): Promise<ManualInvoiceDetailView> {
     return this.queries.execute<GetManualInvoiceQuery, ManualInvoiceDetailView>(
       new GetManualInvoiceQuery(invoiceId),

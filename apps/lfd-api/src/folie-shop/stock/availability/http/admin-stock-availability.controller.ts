@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { z } from "zod";
 
 import { type Labelled } from "../../../catalogue/channels/index.js";
@@ -35,6 +36,9 @@ export class AdminStockAvailabilityController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("on-hand")
+  @AgentRead(
+    "Les pièces présentes, réservées et disponibles de plusieurs articles de la Folie Shop",
+  )
   onHand(
     @Query(new ZodQuery(skusQuerySchema)) query: SkusQuery,
   ): Promise<readonly Labelled<StockOnHand>[]> {
@@ -44,6 +48,9 @@ export class AdminStockAvailabilityController {
   }
 
   @Get("incoming")
+  @AgentRead(
+    "Les pièces qui arrivent pour plusieurs articles de la Folie Shop, par conteneur, commande ou transfert",
+  )
   incoming(
     @Query(new ZodQuery(skusQuerySchema)) query: SkusQuery,
   ): Promise<readonly Labelled<IncomingStock>[]> {
@@ -54,6 +61,7 @@ export class AdminStockAvailabilityController {
 
   /** La fiche du stock d'un SKU : chaque emplacement, ses adresses, et l'à venir. */
   @Get("items/:sku")
+  @AgentRead("Le stock d'un article de la Folie Shop à chaque emplacement, et ce qui arrive")
   item(@Param("sku") sku: string): Promise<Labelled<ItemStockView>> {
     return this.queries.execute<GetItemStockQuery, Labelled<ItemStockView>>(
       new GetItemStockQuery(sku),
@@ -62,6 +70,7 @@ export class AdminStockAvailabilityController {
 
   /** Tout ce qu'un emplacement tient, avec ses adresses. */
   @Get("locations/:id/items")
+  @AgentRead("Tout le stock d'un emplacement de la Folie Shop, adresse par adresse")
   location(@Param("id") id: string): Promise<readonly Labelled<StockWithBins>[]> {
     return this.queries.execute<GetLocationStockQuery, readonly Labelled<StockWithBins>[]>(
       new GetLocationStockQuery(id),

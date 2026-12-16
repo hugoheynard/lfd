@@ -43,6 +43,7 @@ import type { MandateBankFile } from "../application/queries/export-mandate-bank
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le prélèvement d'essai** — Comptabilité › Prélèvement › « Prélèvement
@@ -62,6 +63,7 @@ export class AdminCollectionTestsController {
 
   /** Nos établissements, prélevables à l'essai ou pourquoi pas. */
   @Get("debtors")
+  @AgentRead("Nos établissements prélevables à l'essai, ou pourquoi ils ne le sont pas")
   debtors(): Promise<CollectionTestDebtorsView> {
     return this.queries.execute<GetCollectionTestDebtorsQuery, CollectionTestDebtorsView>(
       new GetCollectionTestDebtorsQuery(),
@@ -70,6 +72,7 @@ export class AdminCollectionTestsController {
 
   /** La liste « Essais ». Sans IBAN. */
   @Get()
+  @AgentRead("Les prélèvements d'essai déjà faits")
   list(): Promise<CollectionTestsView> {
     return this.queries.execute<ListCollectionTestsQuery, CollectionTestsView>(
       new ListCollectionTestsQuery(),

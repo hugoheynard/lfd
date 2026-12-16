@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { GetVocabulariesQuery, type VocabulariesView } from "../application/get-vocabularies.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les vocabulaires de l'écran** — grilles, couleurs, catégories en service
@@ -18,6 +19,7 @@ export class AdminVocabulariesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les grilles, couleurs, catégories et listes textiles de la Folie Shop, en un appel")
   vocabularies(): Promise<FolieShopVocabulariesView> {
     return this.queries.execute<GetVocabulariesQuery, VocabulariesView>(new GetVocabulariesQuery());
   }

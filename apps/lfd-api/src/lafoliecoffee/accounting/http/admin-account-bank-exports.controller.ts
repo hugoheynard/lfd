@@ -40,6 +40,7 @@ import type { AccountBankFile } from "../application/queries/export-account-bank
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les comptes à la banque** — l'export du fichier des comptes destinataires
@@ -61,6 +62,7 @@ export class AdminAccountBankExportsController {
 
   /** À exporter (nommés), en vol, connus, écartés, exports passés. Sans IBAN. */
   @Get(":id/account-exports")
+  @AgentRead("Les comptes bancaires des clients à exporter vers la banque, et les exports passés")
   list(@Param("id") id: string): Promise<AccountBankExportsView> {
     return this.queries.execute<GetAccountBankExportsQuery, AccountBankExportsView>(
       new GetAccountBankExportsQuery(id),

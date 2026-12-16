@@ -12,6 +12,7 @@ import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
 import { ChooseDepartureCommand } from "../application/commands/choose-departure.command.js";
 import { GetDepartureQuery } from "../application/queries/get-departure.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **D'où partent les tournées** — un point de retrait, référencé
@@ -31,6 +32,7 @@ export class DepartureController {
    * départ demande de voir ce réglage, jamais de le modifier.
    */
   @Get()
+  @AgentRead("Le point de départ des tournées")
   @RequireAnyPermission("delivery_settings:read", "delivery_rounds:read")
   read(): Promise<DepartureView> {
     return this.queries.execute<GetDepartureQuery, DepartureView>(new GetDepartureQuery());

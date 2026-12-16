@@ -9,6 +9,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ChangeMailSenderCommand } from "../application/commands/change-mail-sender.command.js";
 import { GetMailSenderQuery } from "../application/queries/get-mail-sender.query.js";
 import { mailSenderPayloadSchema } from "./mail-sender-payloads.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'identité d'envoi d'un espace d'e-mails** (plan
@@ -35,12 +36,14 @@ export class AdminMailSendersController {
 
   /** L'identité de l'espace (ou aucune), celle par défaut, et les domaines vérifiés chez Resend. */
   @Get(":space")
+  @AgentRead("L'expéditeur des e-mails d'un espace, celui par défaut et les domaines vérifiés")
   read(@Param("space") space: string): Promise<MailSenderView> {
     return this.readOfNature(space, TRANSACTIONAL);
   }
 
   /** L'identité de l'espace pour cette nature, son repli, et les domaines vérifiés. */
   @Get(":space/:nature")
+  @AgentRead("L'expéditeur d'un espace pour une nature d'e-mail précise, et son repli")
   readOfNature(
     @Param("space") space: string,
     @Param("nature") nature: string,

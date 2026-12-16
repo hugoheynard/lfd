@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -28,6 +29,9 @@ export class AdminReplenishmentProposalsController {
   ) {}
 
   @Get()
+  @AgentRead(
+    "Les transferts proposés pour réassortir les boutiques de la Folie Shop et le stock du web",
+  )
   current(): Promise<ReplenishmentProposalView> {
     return this.queries.execute<GetReplenishmentProposalQuery, ReplenishmentProposalView>(
       new GetReplenishmentProposalQuery(),

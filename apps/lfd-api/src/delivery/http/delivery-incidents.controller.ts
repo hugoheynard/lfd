@@ -11,6 +11,7 @@ import { GetDeliveryIncidentsDayQuery } from "../application/queries/get-deliver
 import { GetIncidentPhotoQuery } from "../application/queries/get-incident-photo.query.js";
 import { GetUndeliveredStopsQuery } from "../application/queries/get-undelivered-stops.query.js";
 import { serveStepPhoto } from "./step-photo-http.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour, validé dans sa FORME — le message nomme le paramètre. */
 const dateQuerySchema = z.object({
@@ -32,6 +33,7 @@ export class DeliveryIncidentsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("incidents")
+  @AgentRead("Les incidents signalés par les livreurs un jour donné")
   ofDay(@Query(new ZodQuery(dateQuerySchema)) query: DateQuery): Promise<DeliveryIncidentsDayView> {
     return this.queries.execute<GetDeliveryIncidentsDayQuery, DeliveryIncidentsDayView>(
       new GetDeliveryIncidentsDayQuery(query.date),
@@ -39,6 +41,7 @@ export class DeliveryIncidentsController {
   }
 
   @Get("not-handed-over")
+  @AgentRead("Les livraisons parties qui n'ont pas été remises")
   undelivered(): Promise<UndeliveredStopsView> {
     return this.queries.execute<GetUndeliveredStopsQuery, UndeliveredStopsView>(
       new GetUndeliveredStopsQuery(),

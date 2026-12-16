@@ -17,6 +17,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AbandonAdjustmentDraftCommand } from "../application/commands/abandon-adjustment-draft.command.js";
 import { SaveAdjustmentDraftCommand } from "../application/commands/save-adjustment-draft.command.js";
 import { GetAdjustmentDraftQuery } from "../application/queries/get-adjustment-draft.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le geste de ce brouillon, au CHECK de la table. */
 const GESTURE = "supplement";
@@ -44,6 +45,7 @@ export class AdminSupplementDraftController {
    * début de la saisie.
    */
   @Get("orders/:orderId/supplement/draft")
+  @AgentRead("La saisie en cours des articles ajoutés après coup à une commande")
   @RequirePermission("b2b_accounting_adjustments:write")
   read(
     @Param("orderId") orderId: string,

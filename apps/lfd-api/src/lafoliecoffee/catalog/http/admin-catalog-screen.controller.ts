@@ -13,6 +13,7 @@ import { StaffPermissions } from "../../../platform/auth/staff.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetCatalogScreenRowsQuery } from "../application/queries/get-catalog-screen-rows.query.js";
 import { GetCatalogScreenQuery } from "../application/queries/get-catalog-screen.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'écran Catalogue du back-office, lu une fois**
@@ -32,6 +33,7 @@ export class AdminCatalogScreenController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Tout l'écran Catalogue : articles, prix, visibilité et marqueurs")
   screen(@StaffPermissions() permissions: readonly StaffPermission[]): Promise<CatalogScreenView> {
     return this.queries.execute<GetCatalogScreenQuery, CatalogScreenView>(
       new GetCatalogScreenQuery(permissions),
@@ -40,6 +42,7 @@ export class AdminCatalogScreenController {
 
   /** `?sku=A,B` — les fiches de ces articles, entières. */
   @Get("rows")
+  @AgentRead("Les lignes de l'écran Catalogue pour quelques articles donnés")
   rows(
     @Query(new ZodQuery(catalogScreenRowsQuerySchema)) query: CatalogScreenRowsQuery,
   ): Promise<CatalogScreenRowsView> {

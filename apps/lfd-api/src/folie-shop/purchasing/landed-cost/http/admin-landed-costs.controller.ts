@@ -18,6 +18,7 @@ import {
   type AddLandedCostBody,
   type ReverseLandedCostBody,
 } from "./landed-cost-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les frais d'approche d'un conteneur** — les lire, en ajouter, en retirer
@@ -36,6 +37,7 @@ export class AdminLandedCostsController {
   ) {}
 
   @Get(":shipmentId")
+  @AgentRead("Les frais d'approche d'un conteneur de la Folie Shop")
   of(@Param("shipmentId") shipmentId: string): Promise<LandedCostsView> {
     return this.queries.execute<GetLandedCostsQuery, LandedCostsView>(
       new GetLandedCostsQuery(shipmentId),

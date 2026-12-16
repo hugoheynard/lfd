@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../../platform/shared/http/idempotent.decorator.js";
@@ -48,6 +49,7 @@ export class AdminSeasonsController {
   ) {}
 
   @Get()
+  @AgentRead("Les saisons d'achat de la Folie Shop et leurs dates")
   list(
     @Query(new ZodQuery(seasonStatusQuerySchema)) query: SeasonStatusQuery,
   ): Promise<readonly SeasonSummary[]> {
@@ -57,18 +59,25 @@ export class AdminSeasonsController {
   }
 
   @Get(":id")
+  @AgentRead("Une saison de la Folie Shop : ses dates et ses produits, avec la quantité visée")
   one(@Param("id") id: string): Promise<SeasonView> {
     return this.queries.execute<GetSeasonQuery, SeasonView>(new GetSeasonQuery(id));
   }
 
   /** Le plan de ventes, taille par taille, et ce qu'il reste à acheter. */
   @Get(":id/sales-plan")
+  @AgentRead(
+    "Le plan de ventes d'une saison de la Folie Shop, taille par taille, et ce qu'il reste à acheter",
+  )
   salesPlan(@Param("id") id: string): Promise<SalesPlanView> {
     return this.queries.execute<GetSalesPlanQuery, SalesPlanView>(new GetSalesPlanQuery(id));
   }
 
   /** Vendu sur reçu, par produit et par taille, semaine après semaine. */
   @Get(":id/sell-through")
+  @AgentRead(
+    "La part vendue de ce qui a été reçu pour une saison de la Folie Shop, semaine après semaine",
+  )
   sellThrough(@Param("id") id: string): Promise<SellThroughView> {
     return this.queries.execute<GetSellThroughQuery, SellThroughView>(new GetSellThroughQuery(id));
   }

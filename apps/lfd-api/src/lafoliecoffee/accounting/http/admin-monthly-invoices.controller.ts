@@ -14,6 +14,7 @@ import { GetMonthlyInvoicesQuery } from "../application/queries/get-monthly-invo
 import type { MonthlyInvoiceReport } from "../domain/services/monthly-invoice-report.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * La FORME du bouton seulement : l'instant est-il une clôture de l'entité,
@@ -41,6 +42,7 @@ export class AdminMonthlyInvoicesController {
   ) {}
 
   @Get()
+  @AgentRead("Les factures de la dernière clôture d'une société émettrice, émises ou à émettre")
   month(
     @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
   ): Promise<MonthlyInvoicesView> {

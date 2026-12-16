@@ -37,6 +37,7 @@ import {
 import { ComparePlanVersionsQuery } from "../application/queries/compare-plan-versions.query.js";
 import { ListDossierDispatchesQuery } from "../application/queries/list-dossier-dispatches.query.js";
 import { ListPlanVersionsQuery } from "../application/queries/list-plan-versions.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const DAY = new ZodParam(productionBatchQuerySchema.shape.date, "date");
 const VERSION = new ZodParam(planVersionParamSchema, "version");
@@ -61,6 +62,7 @@ export class ProductionPlanVersionsController {
 
   /** Les versions, de la première à la dernière ; vide pour une journée jamais versionnée. */
   @Get("batch/:date/plan-history")
+  @AgentRead("Les versions du plan de production d'une journée")
   list(@Param("date", DAY) date: string): Promise<readonly PlanVersionView[]> {
     return this.queries.execute<ListPlanVersionsQuery, readonly PlanVersionView[]>(
       new ListPlanVersionsQuery(date),
@@ -72,6 +74,7 @@ export class ProductionPlanVersionsController {
    * inversé, 404 sur une version que la journée n'a pas.
    */
   @Get("batch/:date/plan-history/compare")
+  @AgentRead("Ce qui a changé entre deux versions du plan de production d'une journée")
   compare(
     @Param("date", DAY) date: string,
     @Query(new ZodQuery(planVersionRangeQuerySchema)) range: PlanVersionRangeQuery,
@@ -83,6 +86,9 @@ export class ProductionPlanVersionsController {
 
   /** Les destinataires du dossier, et la dernière version que chacun a reçue de la journée. */
   @Get("batch/:date/plan-history/dispatches")
+  @AgentRead(
+    "La dernière version du dossier de production envoyée à chaque destinataire, pour une journée",
+  )
   dispatches(@Param("date", DAY) date: string): Promise<readonly DossierDispatchView[]> {
     return this.queries.execute<ListDossierDispatchesQuery, readonly DossierDispatchView[]>(
       new ListDossierDispatchesQuery(date),

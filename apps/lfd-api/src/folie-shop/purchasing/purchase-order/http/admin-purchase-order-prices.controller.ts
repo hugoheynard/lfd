@@ -8,6 +8,7 @@ import { GetPurchaseOrderPricingQuery } from "../application/get-purchase-order-
 import { PricePurchaseOrderLineCommand } from "../application/price-purchase-order-line.js";
 import type { PurchaseOrderPricingView } from "../domain/ports/purchase-order-pricing.reader.js";
 import { unitPriceSchema, type UnitPriceBody } from "./purchase-order-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les prix des commandes fournisseur** — les lire, et poser celui d'une
@@ -28,6 +29,7 @@ export class AdminPurchaseOrderPricesController {
 
   /** Les prix d'une commande, ligne par ligne, et son total ; 404 si elle n'existe pas. */
   @Get(":id")
+  @AgentRead("Les prix d'une commande fournisseur de la Folie Shop, ligne par ligne")
   one(@Param("id") id: string): Promise<PurchaseOrderPricingView> {
     return this.queries.execute<GetPurchaseOrderPricingQuery, PurchaseOrderPricingView>(
       new GetPurchaseOrderPricingQuery(id),

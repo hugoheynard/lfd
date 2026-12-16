@@ -9,6 +9,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetShopTillOrdersReportQuery } from "../application/queries/get-shop-till-orders-report.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les commandes notées au comptoir, à régler en boutique** —
@@ -25,6 +26,7 @@ export class AdminShopTillOrdersController {
 
   /** Le montant commandé et la part remise, par jour de retrait et par point. */
   @Get()
+  @AgentRead("Les commandes notées au comptoir à régler en boutique, par jour et par point")
   report(
     @Query(new ZodQuery(shopTillOrdersReportQuerySchema)) query: ShopTillOrdersReportQuery,
   ): Promise<ShopTillOrdersReportView> {

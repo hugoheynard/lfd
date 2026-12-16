@@ -56,6 +56,7 @@ import { ListMediaTagsQuery } from "../application/list-media-tags.js";
 import { RenameMediaTagCommand } from "../application/rename-media-tag.js";
 import { RemoveMediaTagCommand } from "../application/remove-media-tag.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Garde-fou DoS du multipart, **très au-dessus** de la limite métier (le
@@ -123,6 +124,7 @@ export class MediaLibraryController {
    * conversion des jours en instants sont dans le handler.
    */
   @Get()
+  @AgentRead("Les images de la médiathèque, filtrées, page par page")
   async browse(
     @Query(new ZodQuery(mediaLibraryQuerySchema)) query: MediaLibraryQuery,
   ): Promise<MediaLibraryPageView> {
@@ -153,6 +155,7 @@ export class MediaLibraryController {
    * Inconnue (ou vide) : 404 `media.not_in_library`.
    */
   @Get("one")
+  @AgentRead("Une image de la médiathèque, par son adresse")
   async one(
     @Query(new ZodQuery(imageUrlQuerySchema)) query: ImageUrlQuery,
   ): Promise<LibraryMediaView> {
@@ -173,6 +176,7 @@ export class MediaLibraryController {
    * Elle dit quoi retrouver et pourquoi ça a échoué.
    */
   @Get("failures")
+  @AgentRead("Les derniers dépôts d'images refusés, et pourquoi")
   async failures(
     @Query(new ZodQuery(failuresQuerySchema)) query: FailuresQuery,
   ): Promise<readonly MediaUploadFailureView[]> {
@@ -194,6 +198,7 @@ export class MediaLibraryController {
    * chose qui sert d'identité ici. C'est déjà le choix de `DELETE /media`.
    */
   @Get("carriers")
+  @AgentRead("Où une image est affichée : fiches et familles")
   async carriers(
     @Query(new ZodQuery(imageUrlQuerySchema)) query: ImageUrlQuery,
   ): Promise<readonly MediaCarrierView[]> {
@@ -209,6 +214,7 @@ export class MediaLibraryController {
    * images chargées, et un mot porté hors de la page n'existait pas pour elle.
    */
   @Get("tags")
+  @AgentRead("Les mots-clés de la médiathèque, et combien d'images portent chacun")
   async tags(): Promise<readonly MediaTagView[]> {
     return this.queries.execute<ListMediaTagsQuery, readonly MediaTagView[]>(
       new ListMediaTagsQuery(),

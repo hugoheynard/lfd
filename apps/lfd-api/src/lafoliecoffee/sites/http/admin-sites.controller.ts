@@ -47,6 +47,7 @@ import { SetSiteRolesCommand } from "../application/set-site-roles.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réglages › Sites** — l'API de l'écran, sous `lfc_site_settings` (doc
@@ -72,6 +73,7 @@ export class AdminSitesController {
   ) {}
 
   @Get()
+  @AgentRead("Les sites de l'entreprise et leurs réglages")
   list(): Promise<readonly SiteView[]> {
     return this.queries.execute<ListSitesQuery, readonly SiteView[]>(new ListSitesQuery());
   }
@@ -87,6 +89,7 @@ export class AdminSitesController {
    * AVANT `:id`, qui l'avalerait sinon.
    */
   @Get("palette")
+  @AgentRead("Les couleurs et noms des sites, en version courte")
   @RequireAnyPermission(
     "production_packing:read",
     "delivery_rounds:read",
@@ -100,6 +103,7 @@ export class AdminSitesController {
   }
 
   @Get(":id")
+  @AgentRead("Un site et tous ses réglages")
   get(@Param("id") id: string): Promise<SiteView> {
     return this.queries.execute<GetSiteQuery, SiteView>(new GetSiteQuery(id));
   }
@@ -171,6 +175,7 @@ export class AdminSitesController {
   }
 
   @Get(":id/creneaux-publics")
+  @AgentRead("L'horaire de retrait des particuliers d'un point, vu de la page d'un site")
   publicSchedule(@Param("id") id: string): Promise<PublicPickupScheduleView> {
     return this.queries.execute<GetPublicPickupScheduleQuery, PublicPickupScheduleView>(
       new GetPublicPickupScheduleQuery(id),

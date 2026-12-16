@@ -26,6 +26,7 @@ import { ListOpenOrderCutoffWaiversQuery } from "../application/list-open-order-
 import { ListOrderCutoffWaiversQuery } from "../application/list-order-cutoff-waivers.query.js";
 import { RevokeOrderCutoffWaiverCommand } from "../application/revoke-order-cutoff-waiver.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Dérogations d'heure limite** — autoriser un client à commander en retard
@@ -57,6 +58,7 @@ export class AdminOrderCutoffWaiversController {
    * ne sont pas le même droit.
    */
   @Get()
+  @AgentRead("Les autorisations de commander en retard pour des journées à venir, tous clients")
   async listOpen(): Promise<readonly OpenOrderCutoffWaiverView[]> {
     return this.queries.execute<
       ListOpenOrderCutoffWaiversQuery,
@@ -66,6 +68,7 @@ export class AdminOrderCutoffWaiversController {
 
   /** Les dérogations d'un client, la plus récente d'abord. */
   @Get(":companyId")
+  @AgentRead("Les autorisations de commander en retard données à un client")
   async list(@Param("companyId") companyId: string): Promise<readonly OrderCutoffWaiverView[]> {
     return this.queries.execute<ListOrderCutoffWaiversQuery, readonly OrderCutoffWaiverView[]>(
       new ListOrderCutoffWaiversQuery(companyId),

@@ -7,6 +7,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { MarkNotificationReadCommand } from "../application/commands/mark-notification-read.command.js";
 import { GetStaffNotificationsQuery } from "../application/queries/get-staff-notifications.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * La **cloche** du back-office.
@@ -23,6 +24,7 @@ export class AdminStaffNotificationsController {
   ) {}
 
   @Get()
+  @AgentRead("Les notifications communes à l'équipe, la cloche du back-office")
   async summary(): Promise<StaffNotificationsSummary> {
     return this.queries.execute<GetStaffNotificationsQuery, StaffNotificationsSummary>(
       new GetStaffNotificationsQuery(),

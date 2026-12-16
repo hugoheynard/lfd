@@ -32,6 +32,7 @@ import { UpdatePickupAddressCommand } from "../application/update-pickup-address
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Gestion **staff** des points de retrait (page Réglages). Ajouter / éditer /
@@ -96,6 +97,9 @@ export class AdminPickupAddressesController {
    * route rend deux listes vides se comporte exactement comme avant (D6).
    */
   @Get(":id/creneaux-publics")
+  @AgentRead(
+    "L'horaire de retrait des particuliers d'un point, vu de la page des points de retrait",
+  )
   publicSchedule(@Param("id") id: string): Promise<PublicPickupScheduleView> {
     return this.queries.execute<GetPublicPickupScheduleQuery, PublicPickupScheduleView>(
       new GetPublicPickupScheduleQuery(id),

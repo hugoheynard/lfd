@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -48,6 +49,7 @@ export class AdminSupplierReturnsController {
   ) {}
 
   @Get()
+  @AgentRead("Les retours au fournisseur de la Folie Shop, par état")
   list(
     @Query(new ZodQuery(returnStatusQuerySchema)) query: ReturnStatusQuery,
   ): Promise<readonly SupplierReturnSummary[]> {
@@ -57,6 +59,7 @@ export class AdminSupplierReturnsController {
   }
 
   @Get(":id")
+  @AgentRead("Un retour au fournisseur de la Folie Shop : ses pièces et leur motif, sans montant")
   one(@Param("id") id: string): Promise<NamedSupplierReturnView> {
     return this.queries.execute<GetSupplierReturnQuery, NamedSupplierReturnView>(
       new GetSupplierReturnQuery(id),

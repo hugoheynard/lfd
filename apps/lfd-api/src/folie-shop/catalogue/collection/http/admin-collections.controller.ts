@@ -42,6 +42,7 @@ import {
   type SetCollectionSeoBody,
 } from "./collection-payloads.js";
 import { collectionSummaryView, collectionView } from "./collection-views.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les collections de la Folie Shop** — la liste, une collection, et ses
@@ -62,6 +63,7 @@ export class AdminCollectionsController {
 
   /** Les collections en service (`?status=active`, par défaut) ou archivées, par nom. */
   @Get()
+  @AgentRead("Les collections de la Folie Shop")
   async list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
   ): Promise<readonly FolieShopCollectionSummaryView[]> {
@@ -74,6 +76,7 @@ export class AdminCollectionsController {
 
   /** Une collection et ses produits dans l'ordre ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
+  @AgentRead("Une collection de la Folie Shop et ses produits")
   async one(@Param("id") id: string): Promise<FolieShopCollectionView> {
     return collectionView(
       await this.queries.execute<GetCollectionQuery, CollectionView>(new GetCollectionQuery(id)),

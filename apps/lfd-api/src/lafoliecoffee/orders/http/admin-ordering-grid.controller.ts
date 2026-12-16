@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetClientOrderingFactsQuery } from "../application/queries/get-client-ordering-facts.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **« Voir pour un client »** de la page « Qui commande »
@@ -19,6 +20,7 @@ export class AdminOrderingGridController {
 
   /** `404` si la société n'existe pas. */
   @Get("companies/:companyId")
+  @AgentRead("Les conditions de commande d'une société : statut, règlement au compte, dérogations")
   company(@Param("companyId") companyId: string): Promise<ClientOrderingFactsView> {
     return this.queries.execute<GetClientOrderingFactsQuery, ClientOrderingFactsView>(
       new GetClientOrderingFactsQuery({ kind: "company", companyId }),
@@ -27,6 +29,7 @@ export class AdminOrderingGridController {
 
   /** `404` sans fiche ; `409` pour une fiche rattachée à une société ou désactivée. */
   @Get("particulars/:userId")
+  @AgentRead("Les conditions de commande d'un particulier, pour la page Qui commande")
   particular(@Param("userId") userId: string): Promise<ClientOrderingFactsView> {
     return this.queries.execute<GetClientOrderingFactsQuery, ClientOrderingFactsView>(
       new GetClientOrderingFactsQuery({ kind: "particular", userId }),

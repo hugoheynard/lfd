@@ -23,6 +23,7 @@ import { ProposeDeliveredReviewCommand } from "../application/commands/propose-d
 import { GetDeliveredReviewStateQuery } from "../application/queries/get-delivered-review-state.query.js";
 import { PreviewDeliveredReviewQuery } from "../application/queries/preview-delivered-review.query.js";
 import type { ProposalOutcome } from "../application/services/proposal-outcomes.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface de **« Revoir le bon remis »** (`documentation/comptabilite/facturation/plan-revoir-le-bon-remis.md`,
@@ -45,6 +46,7 @@ export class AdminDeliveredReviewController {
    * inconnue ; 409 sans bon remis.
    */
   @Get("orders/:orderId/delivered-review/state")
+  @AgentRead("Le livré et les gestes commerciaux en place, pour revoir le bon remis d'une commande")
   @RequirePermission("b2b_accounting_adjustments:read")
   state(@Param("orderId") orderId: string): Promise<DeliveredReviewStateView> {
     return this.queries.execute<GetDeliveredReviewStateQuery, DeliveredReviewStateView>(

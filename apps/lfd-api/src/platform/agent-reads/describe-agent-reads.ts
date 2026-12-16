@@ -20,6 +20,7 @@ import {
   ADMIN_SELF_KEY,
 } from "../auth/admin-surface.keys.js";
 import { ZodQuery } from "../shared/http/zod-body.pipe.js";
+import { AGENT_READ_KEY } from "./agent-read.decorator.js";
 import { NOT_FOR_AGENT_KEY } from "./not-for-agent.decorator.js";
 
 /** Un contrôleur, et le préfixe que son module lui donne (`RouterModule`). */
@@ -82,6 +83,7 @@ function readOf(
   ) {
     return [];
   }
+  const description: unknown = Reflect.getMetadata(AGENT_READ_KEY, method);
   const pipe = args
     .filter(({ kind }) => kind === Number(RouteParamtypes.QUERY))
     .flatMap(({ pipes }) => pipes)
@@ -90,6 +92,7 @@ function readOf(
     pathsOf(method).map((path) => ({
       path: joined(prefix, base, path),
       handler: `${controller.name}.${name}`,
+      description: typeof description === "string" ? description : "",
       permissions,
       filters: pipe?.describe() ?? null,
     })),

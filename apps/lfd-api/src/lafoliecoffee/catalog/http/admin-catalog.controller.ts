@@ -34,6 +34,7 @@ import { ExportCatalogCsvQuery } from "../application/queries/export-catalog-csv
 import { GetCatalogSummaryQuery } from "../application/queries/get-catalog-summary.query.js";
 import { ListCatalogQuery } from "../application/queries/list-catalog.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le paramétrage du catalogue** : ce que la plateforme décide par-dessus le
@@ -65,6 +66,7 @@ export class AdminCatalogController {
 
   /** Tout le catalogue, **masqués compris** : le back-office doit les voir pour les rouvrir. */
   @Get()
+  @AgentRead("Les réglages du catalogue en vente, articles masqués compris")
   list(): Promise<CatalogAdminItemView[]> {
     return this.queries.execute<ListCatalogQuery, CatalogAdminItemView[]>(new ListCatalogQuery());
   }
@@ -77,6 +79,7 @@ export class AdminCatalogController {
    * l'écran lui ferait télécharger le catalogue entier pour afficher « 312 ».
    */
   @Get("summary")
+  @AgentRead("Combien d'articles du catalogue sont en vente, masqués ou sans taux de TVA")
   summary(): Promise<CatalogSummaryView> {
     return this.queries.execute<GetCatalogSummaryQuery, CatalogSummaryView>(
       new GetCatalogSummaryQuery(),
@@ -129,6 +132,9 @@ export class AdminCatalogController {
    * liste à valider pour la boutique publique.
    */
   @Get("published")
+  @AgentRead(
+    "Le catalogue reçu du référentiel : état de chaque article pour les pros et pour le public",
+  )
   published(): Promise<PublishedCatalogView> {
     return this.queries.execute<GetPublishedCatalogQuery, PublishedCatalogView>(
       new GetPublishedCatalogQuery(),

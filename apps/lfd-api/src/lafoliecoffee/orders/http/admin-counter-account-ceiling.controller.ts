@@ -12,6 +12,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetCounterAccountCeilingCommand } from "../application/commands/set-counter-account-ceiling.command.js";
 import { GetCounterAccountCeilingQuery } from "../application/queries/get-counter-account-ceiling.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Réglage **staff** du plafond des comptes ouverts au comptoir
@@ -31,6 +32,7 @@ export class AdminCounterAccountCeilingController {
   ) {}
 
   @Get()
+  @AgentRead("Le plafond de dû des comptes ouverts au comptoir")
   read(): Promise<CounterAccountCeilingView> {
     return this.queries.execute<GetCounterAccountCeilingQuery, CounterAccountCeilingView>(
       new GetCounterAccountCeilingQuery(),

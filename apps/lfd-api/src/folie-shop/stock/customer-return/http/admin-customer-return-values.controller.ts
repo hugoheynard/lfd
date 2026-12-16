@@ -1,6 +1,7 @@
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import {
   GetCustomerReturnValueQuery,
@@ -30,6 +31,7 @@ export class AdminCustomerReturnValuesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get(":id")
+  @AgentRead("La valeur avec laquelle un retour client est rentré au stock de la Folie Shop")
   async one(@Param("id") id: string): Promise<CustomerReturnValueBody> {
     const view = await this.queries.execute<GetCustomerReturnValueQuery, CustomerReturnValueView>(
       new GetCustomerReturnValueQuery(id),

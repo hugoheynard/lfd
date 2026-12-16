@@ -34,6 +34,7 @@ import { GetChorusDepositPdfQuery } from "../application/queries/get-chorus-depo
 import { ListChorusInvoicesDepositedQuery } from "../application/queries/list-chorus-invoices-deposited.query.js";
 import { ListChorusInvoicesToDepositQuery } from "../application/queries/list-chorus-invoices-to-deposit.query.js";
 import { invoicePdfResponse } from "../../documents/http/invoice-pdf-response.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const depositFilters = z.strictObject({ legalEntityId: idFilter.optional() });
 
@@ -54,6 +55,7 @@ export class AdminChorusDepositsController {
 
   /** « À déposer » — les plus anciennes d'abord. */
   @Get("to-deposit")
+  @AgentRead("Les factures à déposer sur Chorus Pro, les plus anciennes d'abord")
   toDeposit(
     @Query(new ZodQuery(depositFilters)) filters: z.infer<typeof depositFilters>,
   ): Promise<ChorusInvoicesView> {
@@ -64,6 +66,7 @@ export class AdminChorusDepositsController {
 
   /** « Déposées » — échéance effective, rejet, mise en paiement. */
   @Get("deposited")
+  @AgentRead("Les factures déposées sur Chorus Pro : échéance, rejet, mise en paiement")
   deposited(
     @Query(new ZodQuery(depositFilters)) filters: z.infer<typeof depositFilters>,
   ): Promise<ChorusInvoicesView> {

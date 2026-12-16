@@ -17,6 +17,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AbandonAdjustmentDraftCommand } from "../application/commands/abandon-adjustment-draft.command.js";
 import { SaveAdjustmentDraftCommand } from "../application/commands/save-adjustment-draft.command.js";
 import { GetAdjustmentDraftQuery } from "../application/queries/get-adjustment-draft.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le geste de ce brouillon, au CHECK de la table. */
 const GESTURE = "delivered_correction";
@@ -43,6 +44,7 @@ export class AdminDeliveredCorrectionDraftController {
    * début de la saisie, les écarts sont à rejouer sur le bon d'aujourd'hui.
    */
   @Get("orders/:orderId/delivered-correction/draft")
+  @AgentRead("La saisie en cours d'une correction des quantités livrées d'une commande")
   @RequirePermission("b2b_accounting_adjustments:write")
   read(
     @Param("orderId") orderId: string,

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AdminSurface, RequireAnyPermission } from "../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetDeliveryPackingRoundsQuery } from "../application/queries/get-delivery-packing-rounds.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour de service, validé dans sa FORME — le message nomme le paramètre. */
 const dayQuerySchema = z.object({
@@ -34,6 +35,9 @@ export class DeliveryPackingController {
    * ranger ses bacs ne demande pas de pouvoir en déclarer.
    */
   @Get("rounds")
+  @AgentRead(
+    "Les tournées d'un jour vues du colisage : où va chaque commande, et combien sont prêtes",
+  )
   @RequireAnyPermission("production_packing:read", "delivery_loading:read")
   rounds(@Query(new ZodQuery(dayQuerySchema)) query: DayQuery): Promise<DeliveryPackingRoundsView> {
     return this.queries.execute<GetDeliveryPackingRoundsQuery, DeliveryPackingRoundsView>(

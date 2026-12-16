@@ -36,6 +36,7 @@ import type { CustomerMandatePdf } from "../application/queries/preview-customer
 import { PreviewCustomerMandateQuery } from "../application/queries/preview-customer-mandate.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { inlineFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const fileFilters = z.strictObject({ inline: inlineFilter });
 
@@ -71,6 +72,7 @@ export class AdminCompanyBankAccountController {
    * réponse qui finit dans un journal d'accès.
    */
   @Get(":companyId/bank-account")
+  @AgentRead("Le compte bancaire d'un client, quatre derniers caractères de l'IBAN seulement")
   async read(@Param("companyId") companyId: string): Promise<CompanyBankAccountSectionView> {
     // Enveloppé, jamais rendu nu : Nest sérialise un `null` de contrôleur en
     // CORPS VIDE, et le front recevrait `""` plutôt que `null`.

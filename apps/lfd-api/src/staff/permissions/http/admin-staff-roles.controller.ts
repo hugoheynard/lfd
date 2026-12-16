@@ -32,6 +32,7 @@ import {
   UpdateStaffRoleCommand,
 } from "../application/staff-role.commands.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **admin** des rôles : les voir, en définir, les modifier, les retirer.
@@ -58,6 +59,7 @@ export class AdminStaffRolesController {
   ) {}
 
   @Get()
+  @AgentRead("Les rôles de l'équipe et les droits de chacun")
   list(): Promise<readonly StaffRoleView[]> {
     return this.queries.execute<ListStaffRolesQuery, readonly StaffRoleView[]>(
       new ListStaffRolesQuery(),

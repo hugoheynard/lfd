@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { UpdateDeliveryAvailabilityCommand } from "../application/commands/update-delivery-availability.command.js";
 import { GetDeliveryAvailabilityQuery } from "../application/queries/get-delivery-availability.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Réglage **staff** de la livraison par clientèle (Exploitation › Livraison ›
@@ -29,6 +30,7 @@ export class AdminDeliveryAvailabilityController {
   ) {}
 
   @Get()
+  @AgentRead("À quelles clientèles la livraison est proposée")
   read(): Promise<DeliveryAvailabilityView> {
     return this.queries.execute<GetDeliveryAvailabilityQuery, DeliveryAvailabilityView>(
       new GetDeliveryAvailabilityQuery(),

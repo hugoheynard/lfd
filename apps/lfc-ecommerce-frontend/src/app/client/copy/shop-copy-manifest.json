@@ -2201,6 +2201,20 @@
           "variables": []
         },
         {
+          "key": "product.removeFromCart",
+          "fr": "Retirer du panier",
+          "en": "Remove from basket",
+          "it": "Rimuovi dal carrello",
+          "variables": []
+        },
+        {
+          "key": "product.optionsTitle",
+          "fr": "Options disponibles",
+          "en": "Available options",
+          "it": "Opzioni disponibili",
+          "variables": []
+        },
+        {
           "key": "product.inCart",
           "fr": "Déjà au panier",
           "en": "Already in basket",

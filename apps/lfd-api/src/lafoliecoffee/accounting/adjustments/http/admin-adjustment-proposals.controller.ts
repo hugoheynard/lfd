@@ -35,6 +35,7 @@ import { WithdrawProposalCommand } from "../application/commands/withdraw-propos
 import { GetOrderAdjustmentStateQuery } from "../application/queries/get-order-adjustment-state.query.js";
 import { ListAdjustmentProposalsQuery } from "../application/queries/list-adjustment-proposals.query.js";
 import { PreviewObservedCancellationQuery } from "../application/queries/preview-observed-cancellation.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface de la **validation à deux des rattrapages d'argent**
@@ -56,6 +57,7 @@ export class AdminAdjustmentProposalsController {
    * inconnue.
    */
   @Get("orders/:orderId/adjustment-state")
+  @AgentRead("L'état des rattrapages d'une commande : réception, pointage et proposition en cours")
   state(
     @StaffUserId() staffUserId: string,
     @Param("orderId") orderId: string,
@@ -72,6 +74,7 @@ export class AdminAdjustmentProposalsController {
    * doublon, ou donnée hors doublon.
    */
   @Get("orders/:orderId/observed-cancellation/preview")
+  @AgentRead("L'aperçu de l'annulation constatée d'une commande : ce qui serait rendu, ou le refus")
   preview(
     @Param("orderId") orderId: string,
     @Query(new ZodQuery<ObservedCancellationPreviewQuery>(observedCancellationPreviewQuerySchema))
@@ -115,6 +118,7 @@ export class AdminAdjustmentProposalsController {
 
   /** « À valider » et « Mes propositions », paginées ; 400 au-delà du plafond. */
   @Get("proposals")
+  @AgentRead("Les propositions de rattrapage à valider, et les miennes")
   list(
     @StaffUserId() staffUserId: string,
     @Query(new ZodQuery<AdjustmentProposalsQuery>(adjustmentProposalsQuerySchema))

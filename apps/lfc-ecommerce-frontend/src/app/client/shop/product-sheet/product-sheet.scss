@@ -109,6 +109,28 @@
   color: var(--lfc-color-text-subtle);
 }
 
+/* Les options : le titre d'étiquette des allergènes, puis le sélecteur du panier. */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+
+  /* Un compteur, pas un champ de saisie : la largeur du sélecteur de quantité. */
+  lfd-line-options-picker {
+    max-width: 14rem;
+  }
+}
+
+.options-title {
+  margin: 0;
+  font-family: var(--fold-font-label);
+  font-size: var(--fold-text-2xs);
+  font-weight: var(--lfc-weight-black);
+  letter-spacing: var(--lfc-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--lfc-color-text-subtle);
+}
+
 .allergen-line {
   margin: 0;
   font-size: var(--fold-text-sm);

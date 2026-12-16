@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetOrderCutoffSettingsQuery } from "../application/get-order-cutoff-settings.query.js";
 import { UpdateOrderCutoffSettingsCommand } from "../application/update-order-cutoff-settings.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le **jour même** — Réglages › Commandes › Jour même (§8.3 ; sa page depuis
@@ -34,6 +35,7 @@ export class AdminOrderCutoffSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("Les réglages de la commande pour le jour même")
   read(): Promise<OrderCutoffSettingsView> {
     return this.queries.execute<GetOrderCutoffSettingsQuery, OrderCutoffSettingsView>(
       new GetOrderCutoffSettingsQuery(),

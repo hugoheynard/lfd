@@ -10,6 +10,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { issuePasswordLinkPayloadSchema, type IssuePasswordLinkPayload } from "@lfd/contracts";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des accès à remettre à la main — le canal de secours quand
@@ -31,6 +32,7 @@ export class AdminAccessPendingController {
 
   /** Qui attend, depuis quand, pour quelle société. Aucun lien ici. */
   @Get()
+  @AgentRead("Les clients dont l'accès reste à remettre à la main")
   list(): Promise<readonly PendingAccessView[]> {
     return this.queries.execute<ListPendingAccessQuery, readonly PendingAccessView[]>(
       new ListPendingAccessQuery(),

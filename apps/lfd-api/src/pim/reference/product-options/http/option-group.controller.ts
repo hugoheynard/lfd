@@ -16,6 +16,7 @@ import { CreateOptionGroupCommand } from "../application/create-option-group.js"
 import { ListOptionGroupsQuery } from "../application/list-option-groups.js";
 import { RestoreOptionGroupCommand } from "../application/restore-option-group.js";
 import { UpdateOptionGroupCommand } from "../application/update-option-group.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **options de commande** — groupes et choix (`plan-options-de-commande.md`,
@@ -31,6 +32,7 @@ export class OptionGroupController {
   ) {}
 
   @Get()
+  @AgentRead("Les groupes d'options de commande du référentiel et leurs choix")
   list(): Promise<OptionGroupView[]> {
     return this.queries.execute<ListOptionGroupsQuery, OptionGroupView[]>(
       new ListOptionGroupsQuery(),

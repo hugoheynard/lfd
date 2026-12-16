@@ -15,6 +15,7 @@ import { SubscribeStaffPushCommand } from "../application/commands/subscribe-sta
 import { UnsubscribeStaffPushCommand } from "../application/commands/unsubscribe-staff-push.command.js";
 import { GetPushCapabilityQuery } from "../application/queries/get-push-capability.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * L'**abonnement du navigateur** aux notifications poussées.
@@ -40,6 +41,7 @@ export class AdminStaffPushController {
    * signature — la garder secrète n'aurait aucun sens.
    */
   @Get("key")
+  @AgentRead("La clé publique pour abonner un navigateur aux notifications de toute l'équipe")
   key(): Promise<PushCapability> {
     return this.queries.execute<GetPushCapabilityQuery, PushCapability>(
       new GetPushCapabilityQuery(),

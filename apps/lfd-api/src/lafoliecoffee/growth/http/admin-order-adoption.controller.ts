@@ -10,6 +10,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetOrderAdoptionQuery } from "../application/queries/get-order-adoption.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'adoption de la marketplace** — `GET /admin/growth/order-adoption`
@@ -22,6 +23,7 @@ export class AdminOrderAdoptionController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Qui passe les commandes, le client ou l'équipe, comparé à la période d'avant")
   read(
     @Query(new ZodQuery(orderAdoptionQuerySchema)) query: OrderAdoptionQuery,
   ): Promise<OrderAdoptionView> {

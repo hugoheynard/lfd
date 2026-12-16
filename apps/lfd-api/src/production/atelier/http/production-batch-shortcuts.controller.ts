@@ -17,6 +17,7 @@ import { RemoveBatchShortcutCommand } from "../application/commands/remove-batch
 import { UpdateBatchShortcutCommand } from "../application/commands/update-batch-shortcut.command.js";
 import { GetBatchShortcutsSettingsQuery } from "../application/queries/get-batch-shortcuts-settings.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le code de retour d'un geste qui n'a rien à rendre — le client relit. */
 const NO_CONTENT = 204;
@@ -41,6 +42,7 @@ export class ProductionBatchShortcutsController {
 
   /** Les articles vendables, dans l'ordre du catalogue, et les raccourcis vivants. */
   @Get()
+  @AgentRead("Le réglage des raccourcis de fournée, avec les articles vendables")
   settings(): Promise<BatchShortcutsSettingsView> {
     return this.queries.execute<GetBatchShortcutsSettingsQuery, BatchShortcutsSettingsView>(
       new GetBatchShortcutsSettingsQuery(),

@@ -25,6 +25,7 @@ import { ClearOrderLateFeeCommand } from "../application/clear-order-late-fee.co
 import { ReadOrderLateFeeQuery } from "../application/read-order-late-fee.query.js";
 import { SaveOrderLateFeeCommand } from "../application/save-order-late-fee.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La surtaxe de commande tardive** — un réglage, une seule valeur.
@@ -53,6 +54,7 @@ export class AdminOrderLateFeeController {
 
   /** Le réglage, ou `null` — aucune surtaxe, ce qui est un choix. */
   @Get()
+  @AgentRead("La surtaxe d'une commande tardive")
   async read(): Promise<OrderLateFeeView> {
     const setting = await this.queries.execute<ReadOrderLateFeeQuery, LateFeeSetting | null>(
       new ReadOrderLateFeeQuery(),

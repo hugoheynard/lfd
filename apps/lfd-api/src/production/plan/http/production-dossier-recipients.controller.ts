@@ -17,6 +17,7 @@ import { RemoveDossierRecipientCommand } from "../application/commands/remove-do
 import { ListDossierRecipientsQuery } from "../application/queries/list-dossier-recipients.query.js";
 import { ListDossierStaffCandidatesQuery } from "../application/queries/list-dossier-staff-candidates.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le code de retour d'un geste qui n'a rien à rendre — le client relit. */
 const NO_CONTENT = 204;
@@ -39,6 +40,7 @@ export class ProductionDossierRecipientsController {
 
   /** La liste, fiches du personnel relues dans l'annuaire. */
   @Get()
+  @AgentRead("Les destinataires du dossier de production du jour")
   list(): Promise<readonly DossierRecipientView[]> {
     return this.queries.execute<ListDossierRecipientsQuery, readonly DossierRecipientView[]>(
       new ListDossierRecipientsQuery(),
@@ -47,6 +49,9 @@ export class ProductionDossierRecipientsController {
 
   /** Le personnel qu'on peut choisir : non suspendu, avec une adresse. */
   @Get("staff-candidates")
+  @AgentRead(
+    "Les membres de l'équipe qu'on peut ajouter aux destinataires du dossier de production",
+  )
   staffCandidates(): Promise<readonly DossierStaffCandidateView[]> {
     return this.queries.execute<
       ListDossierStaffCandidatesQuery,

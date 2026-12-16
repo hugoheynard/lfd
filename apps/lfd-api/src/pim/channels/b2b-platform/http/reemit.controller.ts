@@ -14,6 +14,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { GetCatalogReemissionQuery } from "../application/get-catalog-reemission.js";
 import { GetLatestCatalogReemissionQuery } from "../application/get-latest-catalog-reemission.js";
 import { StartCatalogReemissionCommand } from "../application/start-catalog-reemission.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * La réémission du catalogue, **suivie comme un travail** (2026-10-18).
@@ -49,6 +50,7 @@ export class B2bReemitController {
 
   // `latest` AVANT `:id`, sinon le paramètre l'avale.
   @Get("latest")
+  @AgentRead("La dernière réémission du catalogue vers la plateforme de vente, et son avancement")
   latest(): Promise<LatestCatalogReemissionView> {
     return this.queries.execute<GetLatestCatalogReemissionQuery, LatestCatalogReemissionView>(
       new GetLatestCatalogReemissionQuery(),
@@ -56,6 +58,7 @@ export class B2bReemitController {
   }
 
   @Get(":id")
+  @AgentRead("Une réémission du catalogue vers la plateforme de vente, par son identifiant")
   byId(@Param("id") id: string): Promise<CatalogReemissionView> {
     return this.queries.execute<GetCatalogReemissionQuery, CatalogReemissionView>(
       new GetCatalogReemissionQuery(id),

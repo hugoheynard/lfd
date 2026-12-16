@@ -19,6 +19,7 @@ import { SetProductionTranchesCommand } from "../application/commands/set-produc
 import { RemoveProductionClosedDayCommand } from "../application/commands/remove-production-closed-day.command.js";
 import { GetProductionSettingsQuery } from "../application/queries/get-production-settings.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le code de retour d'un geste qui n'a rien à rendre — le client relit. */
 const NO_CONTENT = 204;
@@ -46,6 +47,7 @@ export class ProductionSettingsController {
 
   /** L'arrêt automatique (lu de l'heure limite générale) et les jours fermés à venir. */
   @Get()
+  @AgentRead("Les réglages de la production : arrêt automatique du plan, jours fermés, tranches")
   settings(): Promise<ProductionSettingsView> {
     return this.queries.execute<GetProductionSettingsQuery, ProductionSettingsView>(
       new GetProductionSettingsQuery(),

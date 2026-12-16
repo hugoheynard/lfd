@@ -5,6 +5,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetCounterCustomerQuery } from "../application/queries/get-counter-customer.query.js";
 import { ListCounterCustomersQuery } from "../application/queries/list-counter-customers.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface du **Comptoir** : ce qu'un vendeur voit d'un client pour lui prendre
@@ -23,6 +24,7 @@ export class AdminCounterCustomersController {
 
   /** Les cartes de recherche des clients actifs. */
   @Get()
+  @AgentRead("Les clients actifs à choisir au comptoir")
   list(): Promise<readonly CounterCustomerCard[]> {
     return this.queries.execute<ListCounterCustomersQuery, readonly CounterCustomerCard[]>(
       new ListCounterCustomersQuery(),
@@ -31,6 +33,7 @@ export class AdminCounterCustomersController {
 
   /** Le détail d'un client actif — 404 s'il est inconnu ou non actif. */
   @Get(":companyId")
+  @AgentRead("Un client actif vu du comptoir, pour prendre sa commande")
   one(@Param("companyId") companyId: string): Promise<CounterCustomerView> {
     return this.queries.execute<GetCounterCustomerQuery, CounterCustomerView>(
       new GetCounterCustomerQuery(companyId),

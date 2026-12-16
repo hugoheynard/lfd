@@ -7,6 +7,7 @@ import {
   GetGarmentVocabularyQuery,
   type GarmentVocabulary,
 } from "../garment/get-garment-vocabulary.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les listes fermées de la fiche textile** — fibres, symboles d'entretien,
@@ -19,6 +20,7 @@ export class AdminGarmentVocabularyController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les fibres, symboles d'entretien, coupes et pays proposés pour une fiche textile")
   vocabulary(): Promise<FolieShopGarmentVocabulary> {
     return this.queries.execute<GetGarmentVocabularyQuery, GarmentVocabulary>(
       new GetGarmentVocabularyQuery(),

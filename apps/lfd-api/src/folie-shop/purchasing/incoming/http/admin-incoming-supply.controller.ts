@@ -8,6 +8,7 @@ import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import type { IncomingSupply } from "../../channels/incoming-supply.reader.js";
 import { ListIncomingSupplyQuery } from "../application/list-incoming-supply.js";
 import { ListItemsToShipQuery, type ItemToShip } from "../application/list-items-to-ship.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 const toShipQuerySchema = z.strictObject({ supplierId: z.string().min(1) });
 type ToShipQuery = z.infer<typeof toShipQuerySchema>;
@@ -25,6 +26,7 @@ export class AdminIncomingSupplyController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("incoming")
+  @AgentRead("Les pièces à recevoir par la Folie Shop, l'arrivée la plus proche d'abord")
   incoming(): Promise<readonly Labelled<IncomingSupply>[]> {
     return this.queries.execute<ListIncomingSupplyQuery, readonly Labelled<IncomingSupply>[]>(
       new ListIncomingSupplyQuery(),
@@ -33,6 +35,7 @@ export class AdminIncomingSupplyController {
 
   /** Le reste à expédier d'un fournisseur (`?supplierId=`) : de quoi remplir un conteneur. */
   @Get("to-ship")
+  @AgentRead("Les pièces commandées à un fournisseur de la Folie Shop et pas encore expédiées")
   toShip(
     @Query(new ZodQuery(toShipQuerySchema)) query: ToShipQuery,
   ): Promise<readonly Labelled<ItemToShip>[]> {

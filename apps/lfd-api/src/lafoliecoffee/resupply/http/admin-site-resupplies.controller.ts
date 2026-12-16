@@ -48,6 +48,7 @@ import { SendSiteResupplyCommand } from "../application/send-site-resupply.comma
 import { WithdrawSiteResupplyLineCommand } from "../application/withdraw-site-resupply-line.command.js";
 import { skuParam } from "./resupply-params.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const targetParamSchema = z.enum(RESUPPLY_TARGETS);
 
@@ -79,6 +80,7 @@ export class AdminSiteResuppliesController {
   ) {}
 
   @Get(":siteId")
+  @AgentRead("Les réassorts commandés par un point de vente, pour aujourd'hui et demain")
   @RequirePermission("handover_counter:read")
   list(@Param("siteId") siteId: string): Promise<SiteResuppliesView> {
     return this.queries.execute<ListSiteResuppliesQuery, SiteResuppliesView>(

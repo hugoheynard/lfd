@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -33,6 +34,7 @@ export class AdminShopSalesController {
 
   /** Tous les lots, ou ceux d'une boutique (`?locationId=`). */
   @Get()
+  @AgentRead("Les ventes saisies des boutiques de la Folie Shop, jour par jour, en pièces")
   list(
     @Query(new ZodQuery(shopSalesQuerySchema)) query: ShopSalesQuery,
   ): Promise<readonly NamedShopSalesDetail[]> {
@@ -42,6 +44,7 @@ export class AdminShopSalesController {
   }
 
   @Get(":id")
+  @AgentRead("Les ventes saisies d'une boutique de la Folie Shop pour un jour, article par article")
   one(@Param("id") id: string): Promise<NamedShopSalesDetail> {
     return this.queries.execute<GetShopSalesQuery, NamedShopSalesDetail>(new GetShopSalesQuery(id));
   }

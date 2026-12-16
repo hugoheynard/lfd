@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -28,6 +29,7 @@ export class AdminPreorderQuotasController {
   ) {}
 
   @Get()
+  @AgentRead("Les précommandes ouvertes de la Folie Shop : combien, qui attend, et ce qui arrive")
   list(): Promise<readonly PreorderQuotaView[]> {
     return this.queries.execute<ListPreorderQuotasQuery, readonly PreorderQuotaView[]>(
       new ListPreorderQuotasQuery(),

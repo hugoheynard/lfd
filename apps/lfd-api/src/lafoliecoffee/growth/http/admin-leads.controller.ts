@@ -17,6 +17,7 @@ import { ListLeadsQuery } from "../application/queries/list-leads.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des leads cold (démarchage). Saisir un lead + lister la file.
@@ -31,6 +32,7 @@ export class AdminLeadsController {
   ) {}
 
   @Get()
+  @AgentRead("Les contacts à démarcher saisis par l'équipe")
   list(): Promise<LeadView[]> {
     return this.queries.execute<ListLeadsQuery, LeadView[]>(new ListLeadsQuery());
   }

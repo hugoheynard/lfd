@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { z } from "zod";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
@@ -48,6 +49,9 @@ export class AdminStockApprovalsController {
   ) {}
 
   @Get()
+  @AgentRead(
+    "Les inventaires et les pertes de la Folie Shop qui attendent l'accord d'une deuxième personne",
+  )
   async pending(): Promise<PendingApprovalsBody> {
     const { counts, writeOffs } = await this.queries.execute<
       ListPendingApprovalsQuery,
@@ -67,6 +71,7 @@ export class AdminStockApprovalsController {
 
   /** `null` : pas réglé, et tout écart attend une approbation. */
   @Get("threshold")
+  @AgentRead("Le montant au-dessus duquel un écart de stock de la Folie Shop demande un accord")
   threshold(): Promise<ApprovalThresholdView> {
     return this.queries.execute<GetApprovalThresholdQuery, ApprovalThresholdView>(
       new GetApprovalThresholdQuery(),

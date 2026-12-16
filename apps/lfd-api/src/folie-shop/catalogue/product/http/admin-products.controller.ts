@@ -32,6 +32,7 @@ import {
   type RenameProductBody,
   type SetProductionReferenceBody,
 } from "./product-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les produits de la Folie Shop** — la liste, un produit, et les gestes sur
@@ -52,6 +53,7 @@ export class AdminProductsController {
 
   /** Les brouillons (`?status=draft`, par défaut) ou les archivés, d'une catégorie (`?categoryId=`). */
   @Get()
+  @AgentRead("Les produits de la Folie Shop, brouillons ou archivés")
   list(
     @Query(new ZodQuery(listProductsQuerySchema)) query: ListProductsFilter,
   ): Promise<readonly FolieShopProductSummaryView[]> {
@@ -66,6 +68,7 @@ export class AdminProductsController {
    * n'existe pas ou a été supprimé.
    */
   @Get(":id")
+  @AgentRead("Un produit de la Folie Shop : déclinaisons, prix et manques")
   one(@Param("id") id: string): Promise<FolieShopProductView> {
     return this.queries.execute<GetProductQuery, ProductDetailView>(new GetProductQuery(id));
   }

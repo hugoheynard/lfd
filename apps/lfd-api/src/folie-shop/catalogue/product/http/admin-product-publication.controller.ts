@@ -19,6 +19,7 @@ import {
   type ChangeProductSlugBody,
   type SetProductSeoBody,
 } from "./publication-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'adresse et la mise en ligne d'un produit de la Folie Shop**
@@ -36,6 +37,7 @@ export class AdminProductPublicationController {
 
   /** Les manques, chacun nommé avec ses SKU ou ses couleurs : vide, le produit est publiable. */
   @Get("publication-gaps")
+  @AgentRead("Ce qui manque à un produit de la Folie Shop pour être publié")
   gaps(@Param("id") id: string): Promise<FolieShopPublicationGapsView> {
     return this.queries.execute<GetPublicationGapsQuery, PublicationGapsView>(
       new GetPublicationGapsQuery(id),

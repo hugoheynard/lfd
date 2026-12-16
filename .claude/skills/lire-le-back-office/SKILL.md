@@ -43,7 +43,7 @@ window.__show = async (calls) => {
 ## 2. Chercher, puis lire
 
 ```js
-await window.__show([["read_find", { query: "orders list" }]]);
+await window.__show([["read_find", { query: "factures client" }]]);
 ```
 
 ```js
@@ -65,8 +65,9 @@ une chaîne de requête.
 
 ## 3. Règles
 
-- Les chemins sont en anglais : chercher `orders`, `invoices`, `collection`
-  (prélèvement), `delivery`, `packing`, `production`.
+- Chaque lecture porte une phrase en français : chercher `facture client`,
+  `prélèvement lot`, `tournée jour`. Les mots du chemin marchent aussi (`orders`,
+  `collection`). Trop de mots ne trouve rien : en enlever un.
 - Demander des `fields` : moins de données de clients dans la conversation.
 - « LISTES COUPÉES » ou « NON MONTRÉE(S) » en tête : la réponse est partielle. Ne
   jamais compter ni totaliser dessus sans relire avec plus d'`items` ou une page.

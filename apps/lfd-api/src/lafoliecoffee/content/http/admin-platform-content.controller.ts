@@ -28,6 +28,7 @@ import { RemoveLegalDocumentParagraphCommand } from "../application/remove-legal
 import { SetLegalDocumentTitleCommand } from "../application/set-legal-document-title.command.js";
 import { LegalMentionParam } from "./legal-mention.pipe.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Édition **staff** des mentions légales (back-office → Réglages › Légal).
@@ -55,6 +56,7 @@ export class AdminPlatformContentController {
    * correctif, et rien à l'écran ne les aurait distinguées.
    */
   @Get("legal/:mention")
+  @AgentRead("Un texte légal du site, avec sa révision")
   legalDocument(
     @Param("mention", LegalMentionParam) mention: LegalDocumentKey,
   ): Promise<LegalDocumentView> {

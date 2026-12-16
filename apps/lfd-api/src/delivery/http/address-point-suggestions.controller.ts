@@ -13,6 +13,7 @@ import { ApplyAddressPointSuggestionCommand } from "../application/commands/appl
 import { IgnoreAddressPointSuggestionCommand } from "../application/commands/ignore-address-point-suggestion.command.js";
 import { GetAddressPointSuggestionsQuery } from "../application/queries/get-address-point-suggestions.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **« Carnet à corriger »** (`documentation/livraisons/livreur/gps-y-aller-et-position.md`,
@@ -32,6 +33,7 @@ export class AddressPointSuggestionsController {
   ) {}
 
   @Get()
+  @AgentRead("Les corrections d'adresse suggérées par les livraisons : portes et stationnements")
   @RequirePermission("delivery_rounds:write")
   suggestions(): Promise<AddressPointSuggestionsView> {
     return this.queries.execute<GetAddressPointSuggestionsQuery, AddressPointSuggestionsView>(

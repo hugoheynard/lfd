@@ -13,6 +13,7 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetCustomerNudgesQuery } from "../application/queries/get-customer-nudges.query.js";
 import { GetDaySupervisionQuery } from "../application/queries/get-day-supervision.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * La **Supervision du jour** — une vue en lecture seule, à part des postes de
@@ -32,6 +33,7 @@ export class AdminSupervisionController {
    * jour courant du serveur à Paris : l'écran n'a pas à choisir sa journée.
    */
   @Get("day")
+  @AgentRead("La Supervision d'un jour : toutes les commandes à servir et leur avancement")
   day(
     @Query(new ZodQuery(daySupervisionQuerySchema)) query: DaySupervisionQuery,
   ): Promise<DaySupervisionView> {
@@ -47,6 +49,7 @@ export class AdminSupervisionController {
    * l'équipe et un instant.
    */
   @Get("customer-nudges")
+  @AgentRead("Les relances de retrait en retard d'un jour, faites et à faire")
   customerNudges(
     @Query(new ZodQuery(customerNudgesQuerySchema)) query: CustomerNudgesQuery,
   ): Promise<CustomerNudgesView> {

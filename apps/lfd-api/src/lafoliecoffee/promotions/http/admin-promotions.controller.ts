@@ -48,6 +48,7 @@ import { promotionTermsOf } from "./promotion-terms.mapper.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const promotionFilters = z.strictObject({
   pickupId: idFilter.optional(),
@@ -81,6 +82,7 @@ export class AdminPromotionsController {
    * `companyId` à celles dont le public nomme cette société.
    */
   @Get()
+  @AgentRead("Les promotions, archivées comprises, filtrables par point ou par client")
   @RequireAnyPermission("b2b_pricing:read", "lfc_site_settings:read")
   list(
     @Query(new ZodQuery(promotionFilters)) filters: z.infer<typeof promotionFilters>,
@@ -96,6 +98,7 @@ export class AdminPromotionsController {
    * `:id`, qui l'avalerait sinon.
    */
   @Get("source")
+  @AgentRead("Quel calcul fait foi pour les promotions : l'ancien ou le nouveau")
   @RequireAnyPermission("b2b_pricing:read", "lfc_site_settings:read", "b2b_settings:read")
   source(): Promise<PromotionsSourceView> {
     return this.queries.execute<GetPromotionsSourceQuery, PromotionsSourceView>(
@@ -104,6 +107,7 @@ export class AdminPromotionsController {
   }
 
   @Get(":id")
+  @AgentRead("Une promotion : ses articles, ses dates et son public")
   @RequireAnyPermission("b2b_pricing:read", "lfc_site_settings:read")
   get(@Param("id") id: string): Promise<PromotionView> {
     return this.queries.execute<GetPromotionQuery, PromotionView>(new GetPromotionQuery(id));

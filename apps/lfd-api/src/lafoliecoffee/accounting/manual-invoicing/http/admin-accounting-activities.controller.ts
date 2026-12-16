@@ -16,6 +16,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AddActivityAccountCommand } from "../application/commands/add-activity-account.command.js";
 import { CreateAccountingActivityCommand } from "../application/commands/create-accounting-activity.command.js";
 import { ListAccountingActivitiesQuery } from "../application/queries/list-accounting-activities.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des activités et de leurs comptes de produit, dans
@@ -31,6 +32,7 @@ export class AdminAccountingActivitiesController {
 
   /** Les activités et toutes leurs versions de comptes, par taux. */
   @Get()
+  @AgentRead("Les activités comptables et leurs comptes de produit par taux de TVA")
   list(): Promise<AccountingActivitiesView> {
     return this.queries.execute<ListAccountingActivitiesQuery, AccountingActivitiesView>(
       new ListAccountingActivitiesQuery(),

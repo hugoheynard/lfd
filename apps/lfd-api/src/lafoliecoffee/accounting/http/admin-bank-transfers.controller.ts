@@ -21,6 +21,7 @@ import { flagFilter, idFilter } from "../../../platform/shared/http/query-filter
 import { RecordBankTransferCommand } from "../application/commands/record-bank-transfer.command.js";
 import { ListUnpaidTransferInvoicesQuery } from "../application/queries/list-unpaid-transfer-invoices.query.js";
 import { PreviewBankTransferQuery } from "../application/queries/preview-bank-transfer.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** La requête d'aperçu, une fois la chaîne de factures découpée. */
 interface PreviewParams {
@@ -74,6 +75,7 @@ export class AdminBankTransfersController {
    * de facture que la saisie. Lecture de la comptabilité.
    */
   @Get("legal-entities/:id/bank-transfers/preview")
+  @AgentRead("L'écart entre un virement reçu et les factures choisies, avant de l'enregistrer")
   preview(
     @Param("id") legalEntityId: string,
     @Query(new ZodQuery<PreviewParams>(bankTransferPreviewQuerySchema)) params: PreviewParams,
@@ -85,6 +87,7 @@ export class AdminBankTransfersController {
 
   /** Les factures au virement non réglées, les plus en retard d'abord. */
   @Get("transfer-invoices/unpaid")
+  @AgentRead("Les factures au virement non réglées, les plus en retard d'abord")
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   unpaid(
     @Query(new ZodQuery(unpaidFilters)) filters: z.infer<typeof unpaidFilters>,

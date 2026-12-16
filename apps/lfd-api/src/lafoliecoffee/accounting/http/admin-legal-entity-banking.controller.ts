@@ -28,6 +28,7 @@ import {
 import { SetMandateSchemeCommand } from "../application/commands/set-mandate-scheme.command.js";
 import { GetMandateSchemeUsageQuery } from "../application/queries/get-mandate-scheme-usage.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les réglages du prélèvement** de l'entité — réglages de mandat, schéma,
@@ -104,6 +105,7 @@ export class AdminLegalEntityBankingController {
    * `PUT` — sur la même surface, parce que c'est la même décision.
    */
   @Get(":id/mandate-scheme")
+  @AgentRead("Les mandats qu'un changement de schéma de prélèvement laisserait derrière lui")
   mandateSchemeUsage(@Param("id") id: string): Promise<MandateSchemeUsageView> {
     return this.queries.execute<GetMandateSchemeUsageQuery, MandateSchemeUsageView>(
       new GetMandateSchemeUsageQuery(id),

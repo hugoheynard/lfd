@@ -6,6 +6,7 @@ import { agentReadRequest } from './agent-read-request';
 const read = (path: string, filters: AgentReadView['filters'] = null): AgentReadView => ({
   path,
   handler: 'C.m',
+  description: 'Une lecture',
   permissions: [],
   filters,
 });

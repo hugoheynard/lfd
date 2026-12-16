@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -50,6 +51,7 @@ export class AdminStockCountsController {
 
   /** Ceux en cours (`?status=open`, par défaut), ou d'un seul état. */
   @Get()
+  @AgentRead("Les inventaires de la Folie Shop, par état")
   list(
     @Query(new ZodQuery(countStatusQuerySchema)) query: CountStatusQuery,
   ): Promise<readonly CountRecord[]> {
@@ -59,6 +61,9 @@ export class AdminStockCountsController {
   }
 
   @Get(":id")
+  @AgentRead(
+    "Un inventaire de la Folie Shop : attendu, compté et écart de chaque article, sans montant",
+  )
   one(@Param("id") id: string): Promise<NamedCountView> {
     return this.queries.execute<GetStockCountQuery, NamedCountView>(new GetStockCountQuery(id));
   }

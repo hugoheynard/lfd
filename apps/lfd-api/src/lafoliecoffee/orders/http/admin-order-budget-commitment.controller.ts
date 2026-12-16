@@ -12,6 +12,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CorrectOrderBudgetCommitmentCommand } from "../application/commands/correct-order-budget-commitment.command.js";
 import { GetBudgetCommitmentRequirementsQuery } from "../application/queries/get-budget-commitment-requirements.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'engagement budgétaire d'un organisme public, vu de l'équipe** (plan
@@ -31,6 +32,7 @@ export class AdminOrderBudgetCommitmentController {
    * suit la facturation). `404` : société inconnue.
    */
   @Get("companies/:companyId/budget-commitment-requirements")
+  @AgentRead("Les références budgétaires que le payeur d'un client exige à la commande")
   @RequirePermission("b2b_place_order:write")
   requirements(@Param("companyId") companyId: string): Promise<BudgetCommitmentRequirementsView> {
     return this.queries.execute<

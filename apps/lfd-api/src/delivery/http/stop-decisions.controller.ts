@@ -21,6 +21,7 @@ import { GetDecisionIncidentPhotoQuery } from "../application/queries/get-decisi
 import { GetPendingStopDecisionsQuery } from "../application/queries/get-pending-stop-decisions.query.js";
 import { serveStepPhoto } from "./step-photo-http.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le commercial décide** (`documentation/livraisons/livreur/a-la-porte.md`,
@@ -43,6 +44,7 @@ export class StopDecisionsController {
   ) {}
 
   @Get()
+  @AgentRead("Les arrêts où le livreur attend une décision du commercial")
   pending(): Promise<PendingStopDecisionsView> {
     return this.queries.execute<GetPendingStopDecisionsQuery, PendingStopDecisionsView>(
       new GetPendingStopDecisionsQuery(),

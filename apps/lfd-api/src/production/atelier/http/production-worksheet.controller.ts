@@ -33,6 +33,7 @@ import { ListProductionContainersQuery } from "../application/queries/list-produ
 import { GetCurrentProductionWorksheetQuery } from "../application/queries/get-current-production-worksheet.query.js";
 import { GetProductionWorksheetQuery } from "../application/queries/get-production-worksheet.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le jour du chemin, validé dans sa FORME avant d'entrer.
@@ -93,6 +94,9 @@ export class ProductionWorksheetController {
    * figure des échéances (`batch/:date/due-thresholds`), ouvertes aux deux.
    */
   @Get("worksheet")
+  @AgentRead(
+    "La fiche d'atelier d'un jour : ce que le fournil doit sortir et ce qui est déjà sorti",
+  )
   @RequireAnyPermission("production_worksheet:read", "production_plan:read")
   async worksheet(
     @Query(new ZodQuery(productionWorksheetQuerySchema)) query: ProductionWorksheetQuery,
@@ -111,6 +115,7 @@ export class ProductionWorksheetController {
    * qui reste servie pour les liens partagés.
    */
   @Get("worksheet/current")
+  @AgentRead("La fiche d'atelier de la journée en cours de travail, choisie par le serveur")
   async currentWorksheet(): Promise<ProductionWorksheetView> {
     return this.queries.execute<GetCurrentProductionWorksheetQuery, ProductionWorksheetView>(
       new GetCurrentProductionWorksheetQuery(),
@@ -213,6 +218,9 @@ export class ProductionWorksheetController {
    * la fiche ET par la page des raccourcis, qui les règle (plan fournée v3, §5).
    */
   @Get("containers")
+  @AgentRead(
+    "Combien d'unités de chaque article tiennent dans un contenant du fournil (plaque, grille)",
+  )
   @RequireAnyPermission("production_worksheet:read", "production_settings:read")
   async containers(): Promise<readonly ProductionContainerView[]> {
     return this.queries.execute<ListProductionContainersQuery, readonly ProductionContainerView[]>(

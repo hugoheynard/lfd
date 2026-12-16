@@ -17,6 +17,7 @@ import {
 } from "../application/commands/issue-export-reader-key.command.js";
 import { RevokeExportReaderKeyCommand } from "../application/commands/revoke-export-reader-key.command.js";
 import { ListExportReaderKeysQuery } from "../application/queries/list-export-reader-keys.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les clés de l'export des ventes** au back-office, sous `exports` (plan
@@ -33,6 +34,7 @@ export class AdminExportKeysController {
 
   /** Les clés, sans secret ni haché. */
   @Get()
+  @AgentRead("Les clés d'accès à l'export des ventes, sans leur secret")
   list(): Promise<ExportReaderKeyView[]> {
     return this.queries.execute<ListExportReaderKeysQuery, ExportReaderKeyView[]>(
       new ListExportReaderKeysQuery(),

@@ -1,6 +1,7 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import type {
@@ -35,6 +36,7 @@ export class AdminPurchasingReferencesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("currencies")
+  @AgentRead("Les devises acceptées pour les achats de la Folie Shop")
   currencies(): Promise<readonly CurrencyView[]> {
     return this.queries.execute<ListCurrenciesQuery, readonly CurrencyView[]>(
       new ListCurrenciesQuery(),
@@ -42,6 +44,7 @@ export class AdminPurchasingReferencesController {
   }
 
   @Get("warehouses")
+  @AgentRead("Les entrepôts où la Folie Shop peut faire livrer une commande fournisseur")
   warehouses(): Promise<readonly ActiveWarehouse[]> {
     return this.queries.execute<ListDestinationWarehousesQuery, readonly ActiveWarehouse[]>(
       new ListDestinationWarehousesQuery(),
@@ -50,6 +53,7 @@ export class AdminPurchasingReferencesController {
 
   /** Par nom, une page à la fois ; `?search=` : un morceau du nom ou du code ; `?withArchived=true` : les archivés aussi. */
   @Get("products")
+  @AgentRead("Les produits de la Folie Shop à choisir pour un achat ou une saison, par nom ou code")
   products(
     @Query(new ZodQuery(productDirectoryQuerySchema))
     { search, withArchived, offset, limit }: ProductDirectoryQuery,
@@ -61,6 +65,7 @@ export class AdminPurchasingReferencesController {
 
   /** Par nom, une page à la fois ; `?search=` : un morceau du nom. */
   @Get("categories")
+  @AgentRead("Les catégories de la Folie Shop à choisir pour un budget ou un réglage d'achat")
   categories(
     @Query(new ZodQuery(directoryQuerySchema)) { search, offset, limit }: DirectoryQuery,
   ): Promise<DirectoryPage<DirectoryCategory>> {

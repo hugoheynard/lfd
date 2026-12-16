@@ -18,6 +18,7 @@ import { GetArticleReservationQuery } from "../application/queries/get-article-r
 import { ListCompanyReservedArticlesQuery } from "../application/queries/list-company-reserved-articles.query.js";
 import { ListMadeToOrderMarksQuery } from "../application/queries/list-made-to-order-marks.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les articles sur mesure et leur réservation** (plan
@@ -43,6 +44,7 @@ export class AdminMadeToOrderController {
 
   /** Les articles qui portent un réglage — l'écran les joint au catalogue par SKU. */
   @Get("made-to-order")
+  @AgentRead("Les articles marqués sur mesure, et leur visibilité")
   marks(): Promise<MadeToOrderMarkView[]> {
     return this.queries.execute<ListMadeToOrderMarksQuery, MadeToOrderMarkView[]>(
       new ListMadeToOrderMarksQuery(),
@@ -51,6 +53,7 @@ export class AdminMadeToOrderController {
 
   /** Les articles réservés à une société, et ceux de son principal. */
   @Get("reservations/:companyId")
+  @AgentRead("Les articles réservés à un client et à son compte principal")
   ofCompany(@Param("companyId") companyId: string): Promise<CompanyReservedArticlesView> {
     return this.queries.execute<ListCompanyReservedArticlesQuery, CompanyReservedArticlesView>(
       new ListCompanyReservedArticlesQuery(companyId),
@@ -58,6 +61,7 @@ export class AdminMadeToOrderController {
   }
 
   @Get(":sku/reservation")
+  @AgentRead("Le client à qui un article est réservé")
   ofArticle(@Param("sku") sku: string): Promise<ArticleReservationView> {
     return this.queries.execute<GetArticleReservationQuery, ArticleReservationView>(
       new GetArticleReservationQuery(sku),

@@ -49,6 +49,7 @@ import { UnassignDeliveryDriverCommand } from "../application/commands/unassign-
 import { GetDeliveryRoundsDayQuery } from "../application/queries/get-delivery-rounds-day.query.js";
 import { ListDeliveryDriversQuery } from "../application/queries/list-delivery-drivers.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour de service, validé dans sa FORME — le message nomme le paramètre. */
 const dayQuerySchema = z.object({
@@ -82,6 +83,7 @@ export class DeliveryRoundsController {
   ) {}
 
   @Get()
+  @AgentRead("Les tournées d'un jour et les commandes encore à répartir")
   day(@Query(new ZodQuery(dayQuerySchema)) query: DayQuery): Promise<DeliveryRoundsDayView> {
     return this.queries.execute<GetDeliveryRoundsDayQuery, DeliveryRoundsDayView>(
       new GetDeliveryRoundsDayQuery(query.day),
@@ -93,6 +95,7 @@ export class DeliveryRoundsController {
    * gestes à la porte (audit 2026-10-07, B8), pas la clé du rôle.
    */
   @Get("drivers")
+  @AgentRead("Les livreurs qu'on peut affecter à une tournée")
   drivers(): Promise<DeliveryDriversView> {
     return this.queries.execute<ListDeliveryDriversQuery, DeliveryDriversView>(
       new ListDeliveryDriversQuery(),

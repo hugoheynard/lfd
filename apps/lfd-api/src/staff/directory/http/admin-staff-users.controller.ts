@@ -39,6 +39,7 @@ import {
   UpdateStaffUserCommand,
 } from "../application/staff-user.commands.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **admin** (staff) de l'annuaire des users staff : lister, ajouter,
@@ -54,6 +55,7 @@ export class AdminStaffUsersController {
   ) {}
 
   @Get()
+  @AgentRead("L'annuaire de l'équipe : membres, rôles et statut")
   list(): Promise<readonly StaffUserView[]> {
     return this.queries.execute<ListStaffUsersQuery, readonly StaffUserView[]>(
       new ListStaffUsersQuery(),

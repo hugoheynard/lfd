@@ -38,6 +38,7 @@ import {
   type SetVariantPackagesBody,
   type SetVariantSupplierReferenceBody,
 } from "./product-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les déclinaisons d'un produit de la Folie Shop** — ajouter, générer la
@@ -58,6 +59,7 @@ export class AdminProductVariantsController {
 
   /** L'historique des prix d'une déclinaison, du plus récent au plus ancien. */
   @Get("variants/:variantId/price-history")
+  @AgentRead("L'historique des prix d'une déclinaison de la Folie Shop")
   priceHistory(
     @Param("id") id: string,
     @Param("variantId") variantId: string,

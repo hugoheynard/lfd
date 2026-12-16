@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -24,6 +25,9 @@ export class AdminWebSourcesController {
   ) {}
 
   @Get()
+  @AgentRead(
+    "Ce que chaque boutique de la Folie Shop accepte pour les commandes du site : retrait, expédition, pièces gardées",
+  )
   list(): Promise<readonly ShopSource[]> {
     return this.queries.execute<ListWebSourcesQuery, readonly ShopSource[]>(
       new ListWebSourcesQuery(),

@@ -40,6 +40,7 @@ import {
   type SetCategoryRankBody,
   type SetCategorySeoBody,
 } from "./category-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les catégories de la Folie Shop** — l'arbre, une catégorie, et ses gestes :
@@ -59,6 +60,7 @@ export class AdminCategoriesController {
 
   /** L'arbre des catégories en service (`?status=active`, par défaut) ou archivées. */
   @Get()
+  @AgentRead("L'arbre des catégories de la Folie Shop")
   list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
   ): Promise<readonly FolieShopCategoryNode[]> {
@@ -69,6 +71,7 @@ export class AdminCategoriesController {
 
   /** Une catégorie ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
+  @AgentRead("Une catégorie de la Folie Shop")
   one(@Param("id") id: string): Promise<FolieShopCategoryView> {
     return this.queries.execute<GetCategoryQuery, CategoryView>(new GetCategoryQuery(id));
   }

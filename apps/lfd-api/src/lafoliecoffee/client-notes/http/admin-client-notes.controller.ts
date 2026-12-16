@@ -42,6 +42,7 @@ import { GetClientNoteThumbnailQuery } from "../application/queries/get-client-n
 import { GetClientNotebookQuery } from "../application/queries/get-client-notebook.query.js";
 import { noteImageBytes, noteImagesUpload, type UploadedNoteImages } from "./client-note-http.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const NOTES = ":companyId/notes";
 
@@ -62,6 +63,7 @@ export class AdminClientNotesController {
   ) {}
 
   @Get(NOTES)
+  @AgentRead("Les notes du commercial sur un client")
   read(@Param("companyId") companyId: string): Promise<ClientNotebookView> {
     return this.queries.execute<GetClientNotebookQuery, ClientNotebookView>(
       new GetClientNotebookQuery(companyId),

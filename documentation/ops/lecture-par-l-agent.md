@@ -25,10 +25,10 @@ Code : `apps/lfd-backoffice-frontend/src/app/agent/read-agent-tools.ts`,
 l'adresse composée dans `agent-read-request.ts`, le texte rendu dans
 `agent-read-text.ts`.
 
-| Outil       | Entrée                                      | Ce qu'il rend                                                                 |
-| ----------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
-| `read_find` | des mots, en anglais comme les chemins      | les lectures qui les portent tous, leurs paramètres, leurs filtres et valeurs |
-| `read_get`  | un chemin de l'annuaire, paramètres, champs | la réponse, réduite aux champs demandés, 50 éléments par liste sauf demande   |
+| Outil       | Entrée                                      | Ce qu'il rend                                                                        |
+| ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `read_find` | des mots, en français ou ceux du chemin     | les lectures qui les portent tous : ce que chacune rend, ses paramètres, ses filtres |
+| `read_get`  | un chemin de l'annuaire, paramètres, champs | la réponse, réduite aux champs demandés, 50 éléments par liste sauf demande          |
 
 - **Ce qui manque se dit** : liste coupée, lecture non montrée, champ absent.
   Coupé en silence, l'agent répondrait faux.
@@ -45,7 +45,13 @@ montés. Chemins, droits, et le schéma **même** que `ZodQuery` applique, conve
 en JSON Schema. Un filtre ajouté au schéma est dans l'annuaire au démarrage
 suivant, et l'annuaire servi est toujours celui de l'API en ligne.
 
-Il faut pour cela que chaque filtre ait un schéma : la porte `query-schema` le
+**Chaque lecture dit ce qu'elle rend**, en une phrase posée sur la route :
+`@AgentRead("Les factures et avoirs d'un client")`. L'agent choisit là-dessus, et
+la recherche porte sur ces mots. La porte `agent-reads` refuse une lecture sans
+phrase, une phrase trop courte, et deux phrases identiques. Elle ne sait pas si
+la phrase est **vraie** : qui change ce qu'une route rend relit sa phrase.
+
+Il faut aussi que chaque filtre ait un schéma : la porte `query-schema` le
 tient. La réponse ne contient que les lectures permises au compte qui demande.
 
 ## 3. Ce qui empêche d'écrire

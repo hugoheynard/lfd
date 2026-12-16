@@ -7,6 +7,7 @@ import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-su
 import { ListCatalogQuery } from "../application/queries/list-catalog.query.js";
 import { ListCustomerSkusQuery } from "../application/queries/list-customer-skus.query.js";
 import { ReadCustomerShelfPricesQuery } from "../application/queries/read-customer-shelf-prices.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le **catalogue vu du back-office** — ce qu'il faut pour composer une commande
@@ -49,6 +50,7 @@ export class AdminCatalogController {
    * B2B, qui marche.
    */
   @Get("sellable")
+  @AgentRead("Le catalogue vendable par rayon, avec les prix publics, pour saisir une commande")
   async list(): Promise<readonly CatalogItemView[]> {
     return this.queries.execute<ListCatalogQuery, readonly CatalogItemView[]>(
       new ListCatalogQuery(),
@@ -62,6 +64,7 @@ export class AdminCatalogController {
    * cas n'apprendrait rien à l'écran.
    */
   @Get("companies/:companyId")
+  @AgentRead("Les articles qu'un client a déjà commandés, les plus repris d'abord")
   async forCompany(@Param("companyId") companyId: string): Promise<readonly CustomerSkuStat[]> {
     return this.queries.execute<ListCustomerSkusQuery, readonly CustomerSkuStat[]>(
       new ListCustomerSkusQuery(companyId),
@@ -78,6 +81,9 @@ export class AdminCatalogController {
    * commander pour elle. Société inconnue → 404 ; terminée → 409.
    */
   @Get("companies/:companyId/shelf-prices")
+  @AgentRead(
+    "Les prix qu'un client pro voit dans sa boutique, article par article, pour saisir sa commande",
+  )
   @RequirePermission("b2b_place_order:write")
   async shelfPrices(@Param("companyId") companyId: string): Promise<CustomerShelfPricesView> {
     return this.queries.execute<ReadCustomerShelfPricesQuery, CustomerShelfPricesView>(

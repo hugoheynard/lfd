@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -60,6 +61,7 @@ export class AdminSupplierInvoicesController {
   ) {}
 
   @Get()
+  @AgentRead("Les factures des fournisseurs de la Folie Shop, par état et par fournisseur")
   list(
     @Query(new ZodQuery(invoiceStatusQuerySchema)) query: InvoiceStatusQuery,
   ): Promise<readonly SupplierInvoiceSummary[]> {
@@ -70,6 +72,7 @@ export class AdminSupplierInvoicesController {
 
   /** Ce qui est facturé et validé, par fournisseur et par devise. */
   @Get("liabilities")
+  @AgentRead("Ce que la Folie Shop doit à chaque fournisseur, d'après les factures validées")
   async liabilities(): Promise<readonly SupplierLiabilityBody[]> {
     const due = await this.queries.execute<
       ListSupplierLiabilitiesQuery,
@@ -80,6 +83,7 @@ export class AdminSupplierInvoicesController {
 
   /** Une facture et son rapprochement ; 404 si elle n'existe pas. */
   @Get(":id")
+  @AgentRead("Une facture fournisseur de la Folie Shop, comparée à ce qui est commandé et reçu")
   one(@Param("id") id: string): Promise<SupplierInvoiceView> {
     return this.queries.execute<GetSupplierInvoiceQuery, SupplierInvoiceView>(
       new GetSupplierInvoiceQuery(id),

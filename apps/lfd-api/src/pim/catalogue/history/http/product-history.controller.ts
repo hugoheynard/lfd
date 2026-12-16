@@ -9,6 +9,7 @@ import {
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { GetProductHistoryQuery } from "../application/get-product-history.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'onglet « Historique » d'une fiche produit.**
@@ -29,6 +30,7 @@ export class ProductHistoryController {
 
   /** Une page de l'historique, dans un instantané ancré par `asOf`. */
   @Get(":id/history")
+  @AgentRead("L'historique d'une fiche produit : qui a changé quoi, par page")
   history(
     @Param("id") id: string,
     @Query(new ZodQuery(productHistoryQuerySchema)) query: ProductHistoryQuery,

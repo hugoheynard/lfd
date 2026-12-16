@@ -7,6 +7,7 @@ import { AdminSurface, RequireAnyPermission } from "../../platform/auth/admin-su
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetDayInternalTransfersQuery } from "../application/queries/get-day-internal-transfers.query.js";
 import { GetInternalTransferManifestQuery } from "../application/queries/get-internal-transfer-manifest.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour de service, validé dans sa FORME — le message nomme le paramètre. */
 const dayQuerySchema = z.object({
@@ -31,6 +32,7 @@ export class InternalTransfersController {
 
   /** Les transferts du jour, de quoi ouvrir le manifeste depuis l'encadré d'un site. */
   @Get()
+  @AgentRead("Les transferts internes entre sites d'un jour")
   @RequireAnyPermission("delivery_rounds:read", "production_packing:read", "b2b_supervision:read")
   day(@Query(new ZodQuery(dayQuerySchema)) query: DayQuery): Promise<DayInternalTransfersView> {
     return this.queries.execute<GetDayInternalTransfersQuery, DayInternalTransfersView>(
@@ -40,6 +42,7 @@ export class InternalTransfersController {
 
   /** Ce que le transfert transporte : calculé s'il est prévu, figé s'il est parti. */
   @Get(":transferId/manifest")
+  @AgentRead("Ce qu'un transfert interne transporte")
   @RequireAnyPermission("delivery_rounds:read", "production_packing:read", "b2b_supervision:read")
   manifest(@Param("transferId") transferId: string): Promise<InternalTransferManifestView> {
     return this.queries.execute<GetInternalTransferManifestQuery, InternalTransferManifestView>(

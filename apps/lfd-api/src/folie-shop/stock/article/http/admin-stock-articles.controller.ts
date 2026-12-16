@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { z } from "zod";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
@@ -37,6 +38,7 @@ export class AdminStockArticlesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("by-code")
+  @AgentRead("Quel article de la Folie Shop porte un code-barres ou une référence lus")
   byCode(@Query(new ZodQuery(codesQuerySchema)) query: CodesQuery): Promise<readonly CodeLookup[]> {
     return this.queries.execute<FindArticlesByCodeQuery, readonly CodeLookup[]>(
       new FindArticlesByCodeQuery(query.code),
@@ -44,6 +46,7 @@ export class AdminStockArticlesController {
   }
 
   @Get("labels")
+  @AgentRead("Le prix et le code-barres des articles de la Folie Shop à étiqueter")
   labels(
     @Query(new ZodQuery(labelsQuerySchema)) query: LabelsQuery,
   ): Promise<readonly PrintedLabel[]> {

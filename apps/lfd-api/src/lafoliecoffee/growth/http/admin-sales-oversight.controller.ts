@@ -10,6 +10,7 @@ import {
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetSalesOversightQuery } from "../application/queries/get-sales-oversight.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le suivi commercial**, en lecture : une ligne par fiche principale, son
@@ -24,6 +25,7 @@ export class AdminSalesOversightController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Le suivi commercial : chaque client, son état, ce qui lui manque et ses signaux")
   read(
     @Query(new ZodQuery(salesOversightQuerySchema)) filters: SalesOversightQuery,
   ): Promise<SalesOversightView> {

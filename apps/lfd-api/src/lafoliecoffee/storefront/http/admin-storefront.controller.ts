@@ -19,6 +19,7 @@ import { SaveStorefrontCommand } from "../application/save-storefront.command.js
 import { GetStorefrontSettingsQuery } from "../application/get-storefront-settings.query.js";
 import { SetStorefrontAllergenDisplayCommand } from "../application/set-storefront-allergen-display.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'éditeur de la vitrine** — charger, enregistrer (plan
@@ -38,6 +39,7 @@ export class AdminStorefrontController {
   ) {}
 
   @Get()
+  @AgentRead("La composition de la vitrine de la boutique : rayons, cases et visuels")
   read(): Promise<StorefrontView> {
     return this.queries.execute<GetStorefrontQuery, StorefrontView>(new GetStorefrontQuery());
   }
@@ -48,6 +50,7 @@ export class AdminStorefrontController {
    * compose la vitrine sans avoir à voir le paramétrage du catalogue.
    */
   @Get("catalog")
+  @AgentRead("Les rayons et articles qu'on peut placer dans la vitrine, sans prix")
   catalog(): Promise<StorefrontCatalogView> {
     return this.queries.execute<GetStorefrontCatalogQuery, StorefrontCatalogView>(
       new GetStorefrontCatalogQuery(),
@@ -75,6 +78,7 @@ export class AdminStorefrontController {
 
   /** Les réglages globaux de la vitrine — la place des allergènes (2026-10-27). */
   @Get("settings")
+  @AgentRead("Les réglages généraux de la vitrine, dont la place des allergènes")
   settings(): Promise<StorefrontSettingsView> {
     return this.queries.execute<GetStorefrontSettingsQuery, StorefrontSettingsView>(
       new GetStorefrontSettingsQuery(),

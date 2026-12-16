@@ -21,6 +21,7 @@ import {
   GetCollectionProcedureQuery,
 } from "../application/queries/collection-procedure-queries.js";
 import { parseProcedureId } from "../domain/services/collection-procedure-id.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** L'une des deux adresses, jamais les deux : ensemble, elles peuvent se contredire. */
 const procedureFilters = z
@@ -77,6 +78,7 @@ export class AdminCollectionProcedureController {
    * épingle le lot suivi (404 s'il n'est pas de l'entité).
    */
   @Get()
+  @AgentRead("L'état d'une procédure de prélèvement, étape par étape, pour une clôture")
   read(
     @Query(new ZodQuery(procedureFilters)) filters: z.infer<typeof procedureFilters>,
   ): Promise<CollectionProcedureView> {
@@ -95,6 +97,7 @@ export class AdminCollectionProcedureController {
 
   /** L'argent bloqué de l'entité, par raison ; 404 si elle n'existe pas. */
   @Get("blocked-revenue")
+  @AgentRead("L'argent bloqué avant prélèvement d'une société émettrice, par raison")
   blockedRevenue(
     @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
   ): Promise<BlockedRevenueView> {
@@ -109,6 +112,7 @@ export class AdminCollectionProcedureController {
    * est pas une, 404 si l'entité n'existe pas.
    */
   @Get("invoices-table")
+  @AgentRead("Les factures d'une clôture, émises et à venir, une ligne chacune")
   invoicesTable(
     @Query(new ZodQuery(closureFilters)) filters: z.infer<typeof closureFilters>,
   ): Promise<ClosureInvoicesTableView> {

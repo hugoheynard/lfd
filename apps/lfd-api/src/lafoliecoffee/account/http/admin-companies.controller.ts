@@ -37,6 +37,7 @@ import { accountHolderPayloadSchema, type AccountHolderPayload } from "@lfd/cont
 import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 import { adminCompaniesListQuery, type AdminCompaniesListQueryParams } from "./payloads.js";
 import { adminCreateCompanyPayloadSchema, type AdminCreateCompanyPayload } from "@lfd/contracts";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **admin** (staff) : la **liste** des comptes clients et leur
@@ -60,6 +61,7 @@ export class AdminCompaniesController {
    * écartés ; `?archived=only` ne rend qu'eux (le filtre « Supprimés »).
    */
   @Get()
+  @AgentRead("La liste des comptes clients professionnels, supprimés à part")
   list(
     @Query(new ZodQuery(adminCompaniesListQuery)) query: AdminCompaniesListQueryParams,
   ): Promise<readonly AdminCompanyView[]> {
@@ -76,6 +78,7 @@ export class AdminCompaniesController {
    * démarrage du back-office. Déclarée avant `:companyId`, qui la capturerait.
    */
   @Get("warnings-count")
+  @AgentRead("Combien d'avertissements portent les comptes clients")
   warningsCount(): Promise<CompanyWarningsCountView> {
     return this.queries.execute<CountCompanyWarningsQuery, CompanyWarningsCountView>(
       new CountCompanyWarningsQuery(),
@@ -91,6 +94,7 @@ export class AdminCompaniesController {
    * afficher « 84 ».
    */
   @Get("portfolio")
+  @AgentRead("Combien de comptes clients sont actifs, en attente, suspendus ou nouveaux")
   portfolio(): Promise<CustomerPortfolioView> {
     return this.queries.execute<GetCustomerPortfolioQuery, CustomerPortfolioView>(
       new GetCustomerPortfolioQuery(),
@@ -124,6 +128,7 @@ export class AdminCompaniesController {
    * agrège des chiffres et se lit pendant un appel, celle-là décrit un dossier.
    */
   @Get(":companyId/customer-sheet")
+  @AgentRead("La fiche commerciale d'un client : ce qu'il pèse et ce qu'il commande")
   customerSheet(@Param("companyId") companyId: string): Promise<CustomerSheetView> {
     return this.queries.execute<GetCustomerSheetQuery, CustomerSheetView>(
       new GetCustomerSheetQuery(companyId),
@@ -135,6 +140,7 @@ export class AdminCompaniesController {
    * `delivery_procedures:read` (`plan-droits-par-geste.md`, DG-D8).
    */
   @Get(":companyId")
+  @AgentRead("Le dossier d'un client : identité, contacts, adresses et état du compte")
   getOne(
     @Param("companyId") companyId: string,
     @StaffPermissions() permissions: readonly StaffPermission[],

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../../platform/shared/http/idempotent.decorator.js";
@@ -37,6 +38,9 @@ export class AdminSeasonBudgetsController {
 
   /** Ce que cette commande fait, ou a fait, au budget de sa saison. */
   @Get("orders/:orderId")
+  @AgentRead(
+    "Le poids d'une commande fournisseur de la Folie Shop sur le budget de sa saison, et l'accord donné",
+  )
   order(@Param("orderId") orderId: string): Promise<OrderBudgetView> {
     return this.queries.execute<GetOrderBudgetQuery, OrderBudgetView>(
       new GetOrderBudgetQuery(orderId),
@@ -61,6 +65,7 @@ export class AdminSeasonBudgetsController {
   }
 
   @Get(":seasonId")
+  @AgentRead("Le budget d'achat d'une saison de la Folie Shop, par catégorie : engagé, reçu, reste")
   one(@Param("seasonId") seasonId: string): Promise<SeasonBudgetView> {
     return this.queries.execute<GetSeasonBudgetQuery, SeasonBudgetView>(
       new GetSeasonBudgetQuery(seasonId),

@@ -12,6 +12,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CorrectExternalOrderNumberCommand } from "../application/commands/correct-external-order-number.command.js";
 import { GetExternalOrderNumberAcceptanceQuery } from "../application/queries/get-external-order-number-acceptance.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La référence de commande du client, corrigée par l'équipe** (plan
@@ -36,6 +37,7 @@ export class AdminOrderExternalOrderNumberController {
    * `404` si on la lui envoie.
    */
   @Get("orders/external-order-number-policy/:companyId")
+  @AgentRead("Si un client peut donner sa propre référence à la commande")
   @RequirePermission("b2b_place_order:write")
   acceptance(@Param("companyId") companyId: string): Promise<MyExternalOrderNumberView> {
     return this.queries.execute<GetExternalOrderNumberAcceptanceQuery, MyExternalOrderNumberView>(

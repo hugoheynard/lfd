@@ -14,6 +14,7 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetMadeToOrderByClientQuery } from "../application/queries/get-made-to-order-by-client.query.js";
 import { GetMadeToOrderMonthlyQuery } from "../application/queries/get-made-to-order-monthly.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les rapports du sur mesure** — `GET /admin/growth/made-to-order/*`
@@ -29,6 +30,7 @@ export class AdminMadeToOrderReportsController {
 
   /** Le sur mesure par mois : 6, 12 (par défaut) ou 24 mois glissants. */
   @Get("monthly")
+  @AgentRead("Les ventes d'articles sur mesure, mois par mois")
   monthly(
     @Query(new ZodQuery(madeToOrderMonthlyQuerySchema)) query: MadeToOrderMonthlyQuery,
   ): Promise<MadeToOrderMonthlyView> {
@@ -39,6 +41,7 @@ export class AdminMadeToOrderReportsController {
 
   /** Le sur mesure par client et par article, du jour `from` au jour `to`. */
   @Get("clients")
+  @AgentRead("Les ventes d'articles sur mesure, par client et par article")
   byClient(
     @Query(new ZodQuery(madeToOrderByClientQuerySchema)) query: MadeToOrderByClientQuery,
   ): Promise<MadeToOrderByClientView> {

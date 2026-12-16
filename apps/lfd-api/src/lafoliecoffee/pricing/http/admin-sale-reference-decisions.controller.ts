@@ -13,6 +13,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CarryOverMercurialeLineCommand } from "../application/commands/carry-over-mercuriale-line.command.js";
 import { ListSaleReferenceDecisionsQuery } from "../application/queries/list-sale-reference-decisions.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les décisions tarifaires debout sur une référence de vente**
@@ -29,6 +30,7 @@ export class AdminSaleReferenceDecisionsController {
   ) {}
 
   @Get(":sku/decisions")
+  @AgentRead("Les décisions de prix qui visent encore une référence de vente")
   async list(@Param("sku") sku: string): Promise<readonly SaleReferenceDecisionView[]> {
     return this.queries.execute<
       ListSaleReferenceDecisionsQuery,

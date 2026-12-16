@@ -138,6 +138,22 @@
         }
       </div>
 
+      <!-- Les options de la pièce (« dont 2 tranchés »), bornées par la
+           quantité du pied : à zéro, il n'y a rien à trancher. -->
+      @if (gate()?.orderable !== false && optionGroups().length > 0 && draft() > 0) {
+        <section class="options" aria-labelledby="sheet-options" data-sheet-options>
+          <h3 class="options-title" id="sheet-options">{{ t().product.optionsTitle }}</h3>
+          <lfd-line-options-picker
+            [groups]="optionGroups()"
+            [choices]="draftChoices()"
+            [quantity]="draft()"
+            [saleUnit]="byWeight() ? 'weight' : 'piece'"
+            [words]="optionWords()"
+            (choicesChange)="chooseOptions($event)"
+          />
+        </section>
+      }
+
       @if (staffPick.current(); as view) {
         @if (view.sku !== piece.sku) {
           <app-staff-suggestion-card
@@ -157,7 +173,6 @@
         <div class="picker">
           <app-quantity-rail
             size="lg"
-            [min]="first()"
             [quantity]="draft()"
             [label]="byWeight() ? draftLabel() : null"
             [addLabel]="addLabel()"
@@ -198,7 +213,7 @@
           class="cta"
           type="button"
           [attr.data-state]="ctaState()"
-          [disabled]="ctaState() === 'inCart'"
+          [disabled]="idle()"
           (click)="commit()"
         >
           <span>{{ ctaLabel() }}</span>

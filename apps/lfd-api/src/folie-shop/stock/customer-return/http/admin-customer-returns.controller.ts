@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -34,6 +35,7 @@ export class AdminCustomerReturnsController {
 
   /** Les 200 derniers ; `?orderLineRef=` : ceux d'une ligne de commande. */
   @Get()
+  @AgentRead("Les retours des clients du site de la Folie Shop, par ligne de commande")
   list(
     @Query(new ZodQuery(customerReturnsQuerySchema)) { orderLineRef }: CustomerReturnsQuery,
   ): Promise<readonly CustomerReturnView[]> {
@@ -43,6 +45,7 @@ export class AdminCustomerReturnsController {
   }
 
   @Get(":id")
+  @AgentRead("Un retour client de la Folie Shop : l'état de chaque pièce, sans montant")
   one(@Param("id") id: string): Promise<CustomerReturnView> {
     return this.queries.execute<GetCustomerReturnQuery, CustomerReturnView>(
       new GetCustomerReturnQuery(id),

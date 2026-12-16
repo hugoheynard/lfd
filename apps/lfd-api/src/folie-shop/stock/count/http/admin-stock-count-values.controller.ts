@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -37,6 +38,7 @@ export class AdminStockCountValuesController {
   ) {}
 
   @Get()
+  @AgentRead("La valeur des écarts d'un inventaire de la Folie Shop")
   async one(@Param("id") id: string): Promise<CountValueBody> {
     const view = await this.queries.execute<GetStockCountValueQuery, NamedCountValueView>(
       new GetStockCountValueQuery(id),

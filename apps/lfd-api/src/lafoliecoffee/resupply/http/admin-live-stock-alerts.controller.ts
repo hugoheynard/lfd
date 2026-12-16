@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { ListLiveStockAlertsQuery } from "../application/list-live-stock-alerts.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les alertes de stock vivantes de tous les points** — l'en-tête de
@@ -16,6 +17,7 @@ export class AdminLiveStockAlertsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les alertes de rupture et de stock faible de tous les points de vente")
   @RequirePermission("production_resupply:read")
   list(): Promise<LiveStockAlertsView> {
     return this.queries.execute<ListLiveStockAlertsQuery, LiveStockAlertsView>(

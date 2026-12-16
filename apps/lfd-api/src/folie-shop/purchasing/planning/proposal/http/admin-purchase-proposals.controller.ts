@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../../platform/shared/http/intent-key.decorator.js";
@@ -33,6 +34,9 @@ export class AdminPurchaseProposalsController {
 
   /** Les permanents, ou les produits d'une saison (`?seasonId=`). */
   @Get()
+  @AgentRead(
+    "Ce que la Folie Shop devrait commander à ses fournisseurs, et d'où vient chaque quantité",
+  )
   current(
     @Query(new ZodQuery(proposalQuerySchema)) query: ProposalQuery,
   ): Promise<PurchaseProposalView> {

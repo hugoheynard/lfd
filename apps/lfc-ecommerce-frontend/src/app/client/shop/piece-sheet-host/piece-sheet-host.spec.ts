@@ -23,7 +23,7 @@ describe('PieceSheetHost — la fiche ouverte sur place', () => {
         provideRouter([]),
         // Aucun article connu : la fiche reste fermée, seul le routage compte ici.
         { provide: ShopCatalogue, useValue: { itemOf: () => null } },
-        { provide: ClientCart, useValue: { quantityOf: () => 0 } },
+        { provide: ClientCart, useValue: { quantityOf: () => 0, optionsOf: () => [] } },
         { provide: ProductAudience, useValue: { record: () => undefined } },
         {
           provide: PieceQuantity,

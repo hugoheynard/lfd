@@ -39,6 +39,7 @@ import type { PriceFloorPolicy } from "../domain/floor-policy.js";
 import type { PriceFloor, PriceScope } from "../domain/price-rule.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les limites** — ce qui empêche l'empilement des étages de descendre trop bas.
@@ -68,6 +69,7 @@ export class AdminPriceFloorsController {
 
   /** Les limites en vigueur d'une clientèle — la vue Comptabilité. */
   @Get("floors")
+  @AgentRead("Les prix planchers en vigueur pour une clientèle")
   async listFloors(
     @Query(new ZodQuery(floorClienteleQuerySchema)) query: FloorClienteleQuery,
   ): Promise<PriceLimitsView> {

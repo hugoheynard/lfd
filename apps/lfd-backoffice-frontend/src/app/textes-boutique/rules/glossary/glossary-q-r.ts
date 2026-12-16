@@ -34,6 +34,7 @@ export const GLOSSARY_Q_R: Readonly<Record<string, string>> = {
   removeBusy: 'Suppression en cours',
   removeConfirm: 'Suppression — question',
   removeExplanation: 'Suppression — explication',
+  removeFromCart: 'Fiche — bouton « Retirer du panier »',
   removeGroup: 'Suppression — lecteur d’écran',
   removePhoto: 'Retirer la photo',
   removeTitle: 'Suppression — titre',

@@ -34,6 +34,7 @@ import {
 } from "../application/commands/resolve-stop-after-the-fact.command.js";
 import { GetFlowRateQuery } from "../application/queries/get-flow-rate.query.js";
 import { ListOpenStopsQuery } from "../application/queries/list-open-stops.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface des **rattrapages de la comptabilité**
@@ -53,6 +54,7 @@ export class AdminAccountingAdjustmentsController {
    * constatés — la lecture de la facture du mois, sous le droit de la page.
    */
   @Get("unconfirmed-deliveries")
+  @AgentRead("Les bons servis que personne n'a encore constatés, pour l'écran des rattrapages")
   unconfirmedDeliveries(): Promise<UnconfirmedDeliveriesView> {
     return this.queries.execute<ListUnconfirmedDeliveriesQuery, UnconfirmedDeliveriesView>(
       new ListUnconfirmedDeliveriesQuery(),
@@ -128,6 +130,7 @@ export class AdminAccountingAdjustmentsController {
    * une taille au-delà du plafond est un 400.
    */
   @Get("open-stops")
+  @AgentRead("Les arrêts de livraison restés sans issue dans des tournées parties")
   openStops(
     @Query(new ZodQuery<OpenStopsQuery>(openStopsQuerySchema)) query: OpenStopsQuery,
   ): Promise<OpenStopsView> {
@@ -144,6 +147,7 @@ export class AdminAccountingAdjustmentsController {
    * fin qui ne suit pas le début, ou plus de 400 jours.
    */
   @Get("flow-rate")
+  @AgentRead("Le taux de commandes sans rattrapage sur une période, par geste, motif et mode")
   flowRate(
     @Query(new ZodQuery<FlowRateQuery>(flowRateQuerySchema)) query: FlowRateQuery,
   ): Promise<FlowRateView> {

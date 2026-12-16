@@ -1,6 +1,7 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../../../platform/shared/http/zod-body.pipe.js";
 import { ListForecastsQuery, type ForecastsView } from "../application/list-forecasts.js";
@@ -19,6 +20,9 @@ export class AdminForecastsController {
 
   /** Par SKU, une page à la fois ; `?categoryId=` pour une catégorie. */
   @Get()
+  @AgentRead(
+    "La vitesse de vente des articles de la Folie Shop et combien de semaines tient leur stock",
+  )
   list(
     @Query(new ZodQuery(forecastsQuerySchema)) { categoryId, offset, limit }: ForecastsQuery,
   ): Promise<ForecastsView> {

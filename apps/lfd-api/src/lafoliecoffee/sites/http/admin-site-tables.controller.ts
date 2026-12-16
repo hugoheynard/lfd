@@ -26,6 +26,7 @@ import { SetSiteTableCountCommand } from "../application/set-site-table-count.co
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réglages › Sites › Tables** — la grille de la salle d'un site, sous
@@ -44,6 +45,7 @@ export class AdminSiteTablesController {
   ) {}
 
   @Get()
+  @AgentRead("Les tables de la salle d'un site")
   list(@Param("id") id: string): Promise<SiteTablesView> {
     return this.queries.execute<GetSiteTablesQuery, SiteTablesView>(new GetSiteTablesQuery(id));
   }

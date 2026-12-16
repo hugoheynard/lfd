@@ -33,6 +33,7 @@ import { DeclareEventCommand } from "../application/commands/declare-event.comma
 import { ReviseEventCommand } from "../application/commands/revise-event.command.js";
 import { GetEventQuery } from "../application/queries/get-event.query.js";
 import { ListEventsQuery } from "../application/queries/list-events.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les événements** du back-office — la table, le détail, créer, renommer ou
@@ -49,6 +50,7 @@ export class AdminEventsController {
 
   /** La table, archivés exclus, plus proche d'abord. */
   @Get()
+  @AgentRead("Les événements à venir et passés, hors archivés")
   list(
     @Query(new ZodQuery(listEventsQuerySchema)) query: ListEventsParams,
   ): Promise<readonly EventSummaryView[]> {
@@ -73,6 +75,7 @@ export class AdminEventsController {
 
   /** Le détail et ses fiches en vigueur. */
   @Get(":id")
+  @AgentRead("Un événement et ses fiches de fonction")
   detail(@Param("id") id: string): Promise<EventDetailView> {
     return this.queries.execute<GetEventQuery, EventDetailView>(new GetEventQuery(id));
   }

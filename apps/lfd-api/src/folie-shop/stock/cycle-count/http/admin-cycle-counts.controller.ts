@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -39,6 +40,7 @@ export class AdminCycleCountsController {
   ) {}
 
   @Get("cadence")
+  @AgentRead("Tous les combien de mois la Folie Shop compte ses articles, selon leur importance")
   cadence(): Promise<CountCadenceSnapshot> {
     return this.queries.execute<GetCountCadenceQuery, CountCadenceSnapshot>(
       new GetCountCadenceQuery(),
@@ -54,6 +56,7 @@ export class AdminCycleCountsController {
 
   /** La liste du jour, le plus pressé d'abord. */
   @Get("warehouses/:id")
+  @AgentRead("Les articles à compter aujourd'hui dans un entrepôt de la Folie Shop")
   list(
     @Param("id") id: string,
     @Query(new ZodQuery(cycleListQuerySchema)) query: CycleListQuery,

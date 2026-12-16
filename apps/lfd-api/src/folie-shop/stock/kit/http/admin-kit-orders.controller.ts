@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -30,6 +31,7 @@ export class AdminKitOrdersController {
 
   /** Les 200 derniers. */
   @Get()
+  @AgentRead("Les assemblages et désassemblages de kits de la Folie Shop, les plus récents")
   list(): Promise<readonly KitOrderView[]> {
     return this.queries.execute<ListKitOrdersQuery, readonly KitOrderView[]>(
       new ListKitOrdersQuery(),
@@ -37,6 +39,7 @@ export class AdminKitOrdersController {
   }
 
   @Get(":id")
+  @AgentRead("Un assemblage de kits de la Folie Shop : où, combien, et quels composants")
   one(@Param("id") id: string): Promise<KitOrderView> {
     return this.queries.execute<GetKitOrderQuery, KitOrderView>(new GetKitOrderQuery(id));
   }

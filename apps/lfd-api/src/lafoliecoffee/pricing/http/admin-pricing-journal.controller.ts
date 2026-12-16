@@ -16,6 +16,7 @@ import { ReadPricingJournalQuery } from "../application/queries/read-pricing-jou
 import { ReadSubjectJournalPageQuery } from "../application/queries/read-subject-journal-page.query.js";
 import { ReadSubjectJournalQuery } from "../application/queries/read-subject-journal.query.js";
 import { UnknownPricingSubjectError } from "../domain/pricing-errors.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le journal des décisions tarifaires** — qui a posé, qui a arrêté, quand.
@@ -32,6 +33,7 @@ export class AdminPricingJournalController {
 
   /** Les derniers actes, tous sujets confondus — « qui a touché aux prix ». */
   @Get()
+  @AgentRead("Les dernières décisions de prix, tous sujets confondus")
   recent(): Promise<PricingJournalEntryView[]> {
     return this.queries.execute<ReadPricingJournalQuery, PricingJournalEntryView[]>(
       new ReadPricingJournalQuery(),
@@ -45,6 +47,7 @@ export class AdminPricingJournalController {
    * tableau nu que le front en ligne lit, et une page porte son total.
    */
   @Get(":subjectType/:subjectId/pages")
+  @AgentRead("Le journal d'une règle de prix ou d'un plancher, page par page")
   pageForSubject(
     @Param("subjectType") subjectType: string,
     @Param("subjectId") subjectId: string,
@@ -70,6 +73,7 @@ export class AdminPricingJournalController {
    * déployé, pas avant, et sa forme ne change pas d'ici là.
    */
   @Get(":subjectType/:subjectId")
+  @AgentRead("Le journal d'une règle de prix ou d'un plancher, deux cents actes au plus")
   forSubject(
     @Param("subjectType") subjectType: string,
     @Param("subjectId") subjectId: string,

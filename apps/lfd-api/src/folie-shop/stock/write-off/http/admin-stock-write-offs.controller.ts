@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -33,6 +34,7 @@ export class AdminStockWriteOffsController {
   ) {}
 
   @Get()
+  @AgentRead("Les pertes déclarées de la Folie Shop, par état, sans montant")
   list(
     @Query(new ZodQuery(writeOffStatusQuerySchema)) query: WriteOffStatusQuery,
   ): Promise<readonly NamedWriteOffDetail[]> {
@@ -42,6 +44,7 @@ export class AdminStockWriteOffsController {
   }
 
   @Get(":id")
+  @AgentRead("Une perte déclarée de la Folie Shop : où, quelles pièces et pourquoi")
   one(@Param("id") id: string): Promise<NamedWriteOffDetail> {
     return this.queries.execute<GetWriteOffQuery, NamedWriteOffDetail>(new GetWriteOffQuery(id));
   }

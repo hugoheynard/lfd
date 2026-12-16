@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetStaffShelfStockQuery } from "../application/queries/get-staff-shelf-stock.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le reste du jour à une vitrine**, pour la saisie de l'équipe.
@@ -20,6 +21,7 @@ export class AdminStaffShelfStockController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("shelf-stock/:siteId")
+  @AgentRead("Le stock restant du jour dans la vitrine d'un site, pour saisir une commande")
   @RequirePermission("b2b_place_order:write")
   async read(@Param("siteId") siteId: string): Promise<StaffShelfStockView> {
     return this.queries.execute<GetStaffShelfStockQuery, StaffShelfStockView>(

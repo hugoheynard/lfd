@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import type { Labelled } from "../../../catalogue/channels/index.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -37,6 +38,7 @@ export class AdminReplenishmentRulesController {
   ) {}
 
   @Get()
+  @AgentRead("Les seuils de réassort de la Folie Shop, par boutique et par article")
   list(
     @Query(new ZodQuery(rulesQuerySchema)) query: RulesQuery,
   ): Promise<readonly Labelled<ReplenishmentRuleView>[]> {

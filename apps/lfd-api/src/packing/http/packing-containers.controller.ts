@@ -45,6 +45,7 @@ import { WithdrawFromContainerCommand } from "../application/containers/withdraw
 import { packingDayOf as dayOf } from "./packing-day-path.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** `?sacs=c1,c2` — les sacs à imprimer, validés dans leur FORME ; absent : tous. */
 const bagLabelsQuerySchema = z.object({ sacs: z.string().optional() });
@@ -201,6 +202,7 @@ export class PackingContainersController {
 
   /** **« Proposer »** — la proposition de la livraison ; une lecture. */
   @Get("proposal")
+  @AgentRead("La répartition en bacs proposée pour une commande")
   async proposal(
     @Param("date") date: string,
     @Param("orderId") orderId: string,
@@ -233,6 +235,7 @@ export class PackingContainersController {
 
   /** Les moitiés libres des arrêts voisins, à partager — une lecture. */
   @Get("shareable-halves")
+  @AgentRead("Les demi-bacs libres des arrêts voisins, à partager avec une commande")
   async shareableHalves(
     @Param("date") date: string,
     @Param("orderId") orderId: string,
@@ -245,6 +248,7 @@ export class PackingContainersController {
 
   /** Les étiquettes des sacs de la commande, à imprimer — une lecture. */
   @Get("bag-labels")
+  @AgentRead("Les étiquettes des sacs d'une commande")
   async bagLabels(
     @Param("date") date: string,
     @Param("orderId") orderId: string,

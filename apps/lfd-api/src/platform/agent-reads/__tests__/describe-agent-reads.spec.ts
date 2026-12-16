@@ -8,6 +8,7 @@ import {
 } from "../../auth/admin-surface.decorator.js";
 import { flagFilter, idFilter } from "../../shared/http/query-filters.js";
 import { ZodQuery } from "../../shared/http/zod-body.pipe.js";
+import { AgentRead } from "../agent-read.decorator.js";
 import { describeAgentReads } from "../describe-agent-reads.js";
 import { NotForAgent } from "../not-for-agent.decorator.js";
 
@@ -19,6 +20,7 @@ const filters = z
 @AdminSurface("b2b_orders", "b2b_companies")
 class ThingsController {
   @Get()
+  @AgentRead("Les choses, par client")
   list(@Query(new ZodQuery(filters)) query: unknown): unknown {
     return query;
   }
@@ -89,6 +91,7 @@ describe("describeAgentReads", () => {
   it("décrit les filtres par le schéma que la route applique, côté saisie", () => {
     expect(reads.find(({ path }) => path === "/pim/things")).toMatchObject({
       handler: "ThingsController.list",
+      description: "Les choses, par client",
       filters: {
         type: "object",
         properties: {

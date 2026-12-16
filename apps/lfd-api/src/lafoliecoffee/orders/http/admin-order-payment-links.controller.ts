@@ -7,6 +7,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ResendOrderPaymentLinkCommand } from "../application/commands/resend-order-payment-link.command.js";
 import { ListOrdersAwaitingPaymentQuery } from "../application/queries/list-orders-awaiting-payment.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **comptabilité** des commandes à régler par carte (plan liens de
@@ -24,6 +25,7 @@ export class AdminOrderPaymentLinksController {
   ) {}
 
   @Get()
+  @AgentRead("Les commandes qui attendent un règlement par carte")
   list(): Promise<readonly OrderAwaitingPaymentView[]> {
     return this.queries.execute<
       ListOrdersAwaitingPaymentQuery,

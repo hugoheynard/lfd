@@ -7,6 +7,7 @@ import { AdminSurface, RequirePermission } from "../../platform/auth/admin-surfa
 import { GetDeliveryAddressBookQuery } from "../application/queries/get-delivery-address-book.query.js";
 import { GetDeliveryDayAddressesQuery } from "../application/queries/get-delivery-day-addresses.query.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "jour attendu au format AAAA-MM-JJ");
 
@@ -22,6 +23,9 @@ export class DeliveryAddressBookController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead(
+    "Le carnet des adresses de livraison de tous les clients : points, consignes, procédures",
+  )
   @RequirePermission("delivery_rounds:read")
   addressBook(): Promise<DeliveryAddressBookView> {
     return this.queries.execute<GetDeliveryAddressBookQuery, DeliveryAddressBookView>(
@@ -31,6 +35,7 @@ export class DeliveryAddressBookController {
 
   /** Les livraisons attendues ce jour-là : la vue « Aujourd'hui / Demain ». */
   @Get("day/:day")
+  @AgentRead("Les adresses à livrer un jour donné, avec leurs consignes")
   @RequirePermission("delivery_rounds:read")
   dayAddresses(
     @Param("day", new ZodQuery(daySchema)) day: string,

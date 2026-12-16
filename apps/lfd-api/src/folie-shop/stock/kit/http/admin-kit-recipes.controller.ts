@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
@@ -35,6 +36,7 @@ export class AdminKitRecipesController {
 
   /** Les recettes en service, ou `?status=archived`. */
   @Get()
+  @AgentRead("Les recettes de kits de la Folie Shop, en service ou archivées")
   list(
     @Query(new ZodQuery(kitRecipesQuerySchema)) query: KitRecipesQuery,
   ): Promise<readonly KitRecipeView[]> {
@@ -44,6 +46,7 @@ export class AdminKitRecipesController {
   }
 
   @Get(":id")
+  @AgentRead("Une recette de kit de la Folie Shop et ses composants")
   one(@Param("id") id: string): Promise<KitRecipeView> {
     return this.queries.execute<GetKitRecipeQuery, KitRecipeView>(new GetKitRecipeQuery(id));
   }

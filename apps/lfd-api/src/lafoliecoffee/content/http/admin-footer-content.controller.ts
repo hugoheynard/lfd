@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetFooterContentQuery } from "../application/get-footer-content.query.js";
 import { SaveFooterContentCommand } from "../application/save-footer-content.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Édition **staff** du pied de page de la vitrine — sous `b2b_settings`.
@@ -34,6 +35,7 @@ export class AdminFooterContentController {
   ) {}
 
   @Get("footer")
+  @AgentRead("Le contenu du pied de page de la boutique")
   footer(): Promise<FooterContentView> {
     return this.queries.execute<GetFooterContentQuery, FooterContentView>(
       new GetFooterContentQuery(),

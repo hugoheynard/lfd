@@ -30,6 +30,7 @@ import { ListAppointmentsQuery } from "../application/queries/list-appointments.
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** de la file des rendez-vous : la lire, poser un rendez-vous
@@ -47,6 +48,7 @@ export class AdminAppointmentsController {
   ) {}
 
   @Get("appointments")
+  @AgentRead("Les rendez-vous commerciaux d'une période")
   list(
     @Query(new ZodQuery(appointmentRangeQuerySchema)) range: AppointmentRangeQuery,
   ): Promise<readonly AppointmentView[]> {
@@ -57,6 +59,7 @@ export class AdminAppointmentsController {
 
   /** **Un** rendez-vous, pour sa page dédiée (lien direct, rafraîchissement). */
   @Get("appointments/:id")
+  @AgentRead("Un rendez-vous commercial")
   byId(@Param("id") id: string): Promise<AppointmentView> {
     return this.queries.execute<GetAppointmentQuery, AppointmentView>(new GetAppointmentQuery(id));
   }
