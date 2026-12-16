@@ -26,7 +26,7 @@ import { ListBundlesQuery } from "../application/queries/list-bundles.query.js";
 import { SearchBundleChoicesQuery } from "../application/queries/search-bundle-choices.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 
-const searchTermSchema = z.string().optional();
+const searchFilters = z.strictObject({ q: z.string().optional() });
 
 /**
  * **Les formules** — `/admin/bundles` (`documentation/formules/plan-les-formules.md`,
@@ -61,10 +61,10 @@ export class AdminBundlesController {
   /** Les articles qu'on peut ajouter : servis au public, pas réservés aux opérations. */
   @Get("bundle-choices")
   searchChoices(
-    @Query("q", new ZodQuery(searchTermSchema)) term: string | undefined,
+    @Query(new ZodQuery(searchFilters)) filters: z.infer<typeof searchFilters>,
   ): Promise<readonly BundleChoiceCandidateView[]> {
     return this.queries.execute<SearchBundleChoicesQuery, readonly BundleChoiceCandidateView[]>(
-      new SearchBundleChoicesQuery(term ?? ""),
+      new SearchBundleChoicesQuery(filters.q ?? ""),
     );
   }
 

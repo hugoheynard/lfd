@@ -615,6 +615,18 @@ besoin de la même lecture la réécrira. `controller-buses` la tient, sans dett
 ⚠️ La règle vise les **contrôleurs**. Un service applicatif injecte des ports :
 c'est son travail.
 
+### Un filtre de route a un schéma
+
+Tout `@Query` passe par `ZodQuery` : on décrit les filtres de la route d'un bloc,
+avec les briques de `src/platform/shared/http/query-filters.ts`
+(`z.strictObject({ companyId: idFilter.optional() })`). Strict : un nom de filtre
+inconnu, un identifiant vide ou une valeur non prévue se refusent en 400, en
+citant ce qui est admis. Un filtre ignoré rend la liste entière, et l'appelant —
+un agent surtout — la prend pour le résultat filtré. Deux tolérances : les
+lectures de diagnostic (`ops`, les journaux), qui ramènent une valeur illisible à
+leur défaut, et les routes publiques (`ZodPublicQuery`), dont les adresses sont
+enregistrées ailleurs et où un paramètre en trop s'ignore. `query-schema` le tient.
+
 ### Commerce (`lafoliecoffee`) — fichiers command/handler séparés
 
 Une intention = une classe `Command`/`Query` + **un** handler dédié. Les
@@ -1236,7 +1248,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 97 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 98 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>

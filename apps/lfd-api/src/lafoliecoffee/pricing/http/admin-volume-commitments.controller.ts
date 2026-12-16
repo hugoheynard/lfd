@@ -9,10 +9,11 @@ import {
 } from "@lfd/contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CloseVolumeCommitmentCommand } from "../application/commands/close-volume-commitment.command.js";
 import { SignVolumeCommitmentCommand } from "../application/commands/sign-volume-commitment.command.js";
 import { CarryOverVolumeCommitmentCommand } from "../application/commands/carry-over-volume-commitment.command.js";
@@ -20,6 +21,9 @@ import { ListVolumeCommitmentsQuery } from "../application/queries/list-volume-c
 import type { CreatedIdResponse } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
+
+const commitmentFilters = z.strictObject({ companyId: idFilter });
 
 /**
  * **Les engagements de volume**, côté back-office.
@@ -40,9 +44,11 @@ export class AdminVolumeCommitmentsController {
 
   /** Le suivi d'un client : ses engagements, et le volume atteint sur chacun. */
   @Get()
-  async list(@Query("companyId") companyId: string): Promise<readonly VolumeCommitmentView[]> {
+  async list(
+    @Query(new ZodQuery(commitmentFilters)) filters: z.infer<typeof commitmentFilters>,
+  ): Promise<readonly VolumeCommitmentView[]> {
     return this.queries.execute<ListVolumeCommitmentsQuery, readonly VolumeCommitmentView[]>(
-      new ListVolumeCommitmentsQuery(companyId),
+      new ListVolumeCommitmentsQuery(filters.companyId),
     );
   }
 

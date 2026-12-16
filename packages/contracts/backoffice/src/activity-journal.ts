@@ -127,8 +127,8 @@ export type ActivityQuery = z.infer<typeof activityQuerySchema>;
  * La tranche est bornée au serveur par une liste fermée de types — taux de TVA,
  * TVA d'une famille ou d'une fiche, règles comptables. Un module n'y ajouterait
  * rien qu'une intersection vide ou redondante ; il est donc retiré du contrat
- * plutôt qu'accepté et ignoré. Un `module` envoyé quand même est écarté par le
- * schéma, comme tout paramètre inconnu : il ne peut pas élargir la tranche.
+ * plutôt qu'accepté et ignoré. Un `module` envoyé quand même est refusé par la
+ * route, comme tout filtre inconnu : il ne peut pas élargir la tranche.
  */
 export const taxActivityQuerySchema = activityFiltersSchema
   .omit({ module: true })

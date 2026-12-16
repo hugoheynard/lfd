@@ -23,11 +23,12 @@ import {
   Res,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import type { Response } from "express";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CancelCollectionBatchCommand } from "../application/commands/cancel-collection-batch.command.js";
 import { ConstituteCollectionBatchesCommand } from "../application/commands/constitute-collection-batches.command.js";
 import { DepositCollectionBatchCommand } from "../application/commands/deposit-collection-batch.command.js";
@@ -45,6 +46,9 @@ import type { CollectionBatchFile } from "../application/queries/export-collecti
 import { parsePeriodClosure } from "../domain/services/invoicing-closures.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
+
+const entityFilters = z.strictObject({ legalEntityId: idFilter });
 
 /**
  * Surface **staff** des lots de prélèvement figés (plan
@@ -61,9 +65,11 @@ export class AdminCollectionBatchesController {
 
   /** Les lots d'une entité et les commandes écartées. */
   @Get("cycle")
-  cycle(@Query("legalEntityId") legalEntityId: string): Promise<CollectionCycleView> {
+  cycle(
+    @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
+  ): Promise<CollectionCycleView> {
     return this.queries.execute<GetCollectionCycleQuery, CollectionCycleView>(
-      new GetCollectionCycleQuery(legalEntityId),
+      new GetCollectionCycleQuery(filters.legalEntityId),
     );
   }
 
@@ -72,9 +78,11 @@ export class AdminCollectionBatchesController {
    * n'est écrit ni verrouillé (plan `prelevement-automatique.md`, PA4).
    */
   @Get("preview")
-  preview(@Query("legalEntityId") legalEntityId: string): Promise<CollectionPreviewView> {
+  preview(
+    @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
+  ): Promise<CollectionPreviewView> {
     return this.queries.execute<GetCollectionPreviewQuery, CollectionPreviewView>(
-      new GetCollectionPreviewQuery(legalEntityId),
+      new GetCollectionPreviewQuery(filters.legalEntityId),
     );
   }
 

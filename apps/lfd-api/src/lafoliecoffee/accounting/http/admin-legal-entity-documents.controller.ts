@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query, Res, StreamableFile } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import {
   contentDispositionAttachment,
   contentDispositionInline,
@@ -8,8 +9,12 @@ import {
 import type { Response } from "express";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
+import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { inlineFilter } from "../../../platform/shared/http/query-filters.js";
 import type { SampleMandatePdf } from "../application/queries/export-sample-mandate.handler.js";
 import { ExportSampleMandateQuery } from "../application/queries/legal-entity-queries.js";
+
+const fileFilters = z.strictObject({ inline: inlineFilter });
 
 /**
  * **La fiche de mandat SEPA** préremplie de notre bloc créancier, en PDF.
@@ -42,7 +47,7 @@ export class AdminLegalEntityDocumentsController {
   async sampleMandate(
     @Param("id") id: string,
     @Res({ passthrough: true }) response: Response,
-    @Query("inline") inline?: string,
+    @Query(new ZodQuery(fileFilters)) filters: z.infer<typeof fileFilters>,
   ): Promise<StreamableFile> {
     const pdf = await this.queries.execute<ExportSampleMandateQuery, SampleMandatePdf>(
       new ExportSampleMandateQuery(id),
@@ -63,7 +68,7 @@ export class AdminLegalEntityDocumentsController {
     // `.svg` dans notre origine, c'est-à-dire un XSS stocké.
     response.setHeader(
       "Content-Disposition",
-      inline === "1" ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
+      filters.inline ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
     );
     return new StreamableFile(pdf.bytes);
   }

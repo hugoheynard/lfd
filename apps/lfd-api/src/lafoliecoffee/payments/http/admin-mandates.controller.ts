@@ -24,6 +24,7 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import {
   contentDispositionAttachment,
   contentDispositionInline,
@@ -34,7 +35,7 @@ import type { Response } from "express";
 import { InvalidScannedDocumentError } from "../../../platform/shared/errors/storage-errors.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AttachMandateProofCommand } from "../application/commands/attach-mandate-proof.command.js";
 import { RevokeMandateCommand } from "../application/commands/revoke-mandate.command.js";
 import { MintMandateCommand } from "../application/commands/mint-mandate.command.js";
@@ -52,6 +53,7 @@ import { GetCompanyMandateQuery } from "../application/queries/get-company-manda
 import { GetCardPublishableKeyQuery } from "../../../payment/channels/requests/index.js";
 import { ORDER_CARD_SUBJECT_TYPE } from "../../orders/application/services/order-card-subject.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { inlineFilter } from "../../../platform/shared/http/query-filters.js";
 
 /** Backstop DoS du multipart, aligné sur le KBIS (le domaine tranche à 10 Mo). */
 const PROOF_UPLOAD_HARD_LIMIT = 20 * 1024 * 1024;
@@ -61,6 +63,8 @@ interface UploadedFilePart {
   readonly originalname: string;
   readonly buffer: Buffer;
 }
+
+const fileFilters = z.strictObject({ inline: inlineFilter });
 
 /**
  * Surface **staff** du mandat de prélèvement d'une société.
@@ -242,7 +246,7 @@ export class AdminMandatesController {
   async proof(
     @Param("companyId") companyId: string,
     @Param("mandateId") mandateId: string,
-    @Query("inline") inline: string | undefined,
+    @Query(new ZodQuery(fileFilters)) filters: z.infer<typeof fileFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
     const proof = await this.queries.execute<GetMandateProofQuery, MandateProofFile | null>(
@@ -255,7 +259,7 @@ export class AdminMandatesController {
     response.setHeader("Content-Type", proof.contentType);
     response.setHeader(
       "Content-Disposition",
-      inline === "1" ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
+      filters.inline ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
     );
     return new StreamableFile(proof.bytes);
   }
@@ -271,7 +275,7 @@ export class AdminMandatesController {
   @Get(":companyId/mandate/proof")
   async currentProof(
     @Param("companyId") companyId: string,
-    @Query("inline") inline: string | undefined,
+    @Query(new ZodQuery(fileFilters)) filters: z.infer<typeof fileFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
     const current = await this.queries.execute<GetCompanyMandateQuery, PaymentMandateView | null>(
@@ -280,7 +284,7 @@ export class AdminMandatesController {
     if (current === null) {
       throw new MandateNotFoundError(companyId);
     }
-    return this.proof(companyId, current.id, inline, response);
+    return this.proof(companyId, current.id, filters, response);
   }
 
   /**

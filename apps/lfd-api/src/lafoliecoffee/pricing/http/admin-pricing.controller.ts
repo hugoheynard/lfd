@@ -25,6 +25,7 @@ import {
   Query,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ComparePricingBoardQuery } from "../application/queries/compare-pricing-board.query.js";
@@ -32,7 +33,7 @@ import { ListArchivedPriceRulesQuery } from "../application/queries/list-archive
 import { ProjectPriceQuery } from "../application/queries/project-price.query.js";
 import { ReadPricingBoardQuery } from "../application/queries/read-pricing-board.query.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ArchivePriceRuleCommand } from "../application/commands/archive-price-rule.command.js";
 import { CreatePriceRuleCommand } from "../application/commands/create-price-rule.command.js";
 import { PausePriceRuleCommand } from "../application/commands/pause-price-rule.command.js";
@@ -54,6 +55,10 @@ import type { PricingRuleDraft } from "../domain/entities/pricing-rule.js";
 import type { PriceScope } from "../domain/price-rule.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { instantFilter } from "../../../platform/shared/http/query-filters.js";
+
+const comparisonFilters = z.strictObject({ from: instantFilter, to: instantFilter });
+const boardFilters = z.strictObject({ at: instantFilter.optional() });
 
 /**
  * **Le paramétrage tarifaire.**
@@ -86,9 +91,11 @@ export class AdminPricingController {
    * le prix facturé, le tarif canonique n'étant pas historisé.
    */
   @Get()
-  read(@Query("at") at?: string): Promise<PricingBoardView> {
+  read(
+    @Query(new ZodQuery(boardFilters)) filters: z.infer<typeof boardFilters>,
+  ): Promise<PricingBoardView> {
     return this.queries.execute<ReadPricingBoardQuery, PricingBoardView>(
-      new ReadPricingBoardQuery(at === undefined ? undefined : parseInstant(at)),
+      new ReadPricingBoardQuery(filters.at === undefined ? undefined : parseInstant(filters.at)),
     );
   }
 
@@ -101,9 +108,11 @@ export class AdminPricingController {
    * n'existe dans aucune des deux lectures.
    */
   @Get("comparison")
-  compare(@Query("from") from: string, @Query("to") to: string): Promise<PricingComparisonView> {
+  compare(
+    @Query(new ZodQuery(comparisonFilters)) filters: z.infer<typeof comparisonFilters>,
+  ): Promise<PricingComparisonView> {
     return this.queries.execute<ComparePricingBoardQuery, PricingComparisonView>(
-      new ComparePricingBoardQuery(parseInstant(from), parseInstant(to)),
+      new ComparePricingBoardQuery(parseInstant(filters.from), parseInstant(filters.to)),
     );
   }
 

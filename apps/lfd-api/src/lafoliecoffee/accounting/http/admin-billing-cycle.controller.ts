@@ -4,9 +4,11 @@ import { Controller, Get, Header, Query, Res } from "@nestjs/common";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";
 import { QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
 import type { CycleAuditFile } from "../application/queries/export-cycle-audit.handler.js";
 import type { CycleDraftFile } from "../application/queries/export-cycle-draft.handler.js";
 import {
@@ -16,7 +18,10 @@ import {
 } from "../application/queries/billing-cycle-queries.js";
 
 /** `?scheme=CORE|B2B` — facultatif, pour ne pas casser l'écran déjà en ligne. */
-const schemeQuerySchema = sepaSchemeSchema.optional();
+const draftFilters = z.strictObject({
+  legalEntityId: idFilter,
+  scheme: sepaSchemeSchema.optional(),
+});
 
 /**
  * Le schéma rendu quand `?scheme` est absent : `B2B`, le seul fichier que la
@@ -72,12 +77,11 @@ export class AdminBillingCycleController {
   @Get("draft.xml")
   @Header("Content-Type", "application/xml; charset=utf-8")
   async draft(
-    @Query("legalEntityId") legalEntityId: string,
-    @Query("scheme", new ZodQuery(schemeQuerySchema)) scheme: SepaScheme | undefined,
+    @Query(new ZodQuery(draftFilters)) filters: z.infer<typeof draftFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     const file = await this.queries.execute<ExportCycleDraftQuery, CycleDraftFile>(
-      new ExportCycleDraftQuery(legalEntityId, scheme ?? LEGACY_DEFAULT_SCHEME),
+      new ExportCycleDraftQuery(filters.legalEntityId, filters.scheme ?? LEGACY_DEFAULT_SCHEME),
     );
     response.setHeader(
       "Content-Disposition",
@@ -102,12 +106,11 @@ export class AdminBillingCycleController {
   @Get("draft-audit.csv")
   @Header("Content-Type", "text/csv; charset=utf-8")
   async draftAudit(
-    @Query("legalEntityId") legalEntityId: string,
-    @Query("scheme", new ZodQuery(schemeQuerySchema)) scheme: SepaScheme | undefined,
+    @Query(new ZodQuery(draftFilters)) filters: z.infer<typeof draftFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     const file = await this.queries.execute<ExportCycleAuditQuery, CycleAuditFile>(
-      new ExportCycleAuditQuery(legalEntityId, scheme ?? LEGACY_DEFAULT_SCHEME),
+      new ExportCycleAuditQuery(filters.legalEntityId, filters.scheme ?? LEGACY_DEFAULT_SCHEME),
     );
     response.setHeader(
       "Content-Disposition",

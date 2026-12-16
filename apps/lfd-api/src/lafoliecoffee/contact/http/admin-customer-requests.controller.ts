@@ -1,9 +1,7 @@
 import {
   customerRequestKindFilterSchema,
-  type CustomerRequestStatus,
   customerRequestStatusSchema,
   type CustomerRequestView,
-  type RequestKind,
 } from "@lfd/contracts";
 import {
   Controller,
@@ -17,6 +15,7 @@ import {
   StreamableFile,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import type { Response } from "express";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
@@ -28,6 +27,11 @@ import { MarkCustomerRequestHandledCommand } from "../application/commands/mark-
 import { GetCustomerRequestPhotoQuery } from "../application/queries/get-customer-request-photo.query.js";
 import { ListCustomerRequestsQuery } from "../application/queries/list-customer-requests.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+
+const requestFilters = z.strictObject({
+  status: customerRequestStatusSchema,
+  kind: customerRequestKindFilterSchema,
+});
 
 /**
  * La boîte **« Demandes clients »** au back-office (`/commercial/demandes`), sous
@@ -45,8 +49,7 @@ export class AdminCustomerRequestsController {
   /** `kind` absent = tous les types : la requête du badge et du compteur de menu. */
   @Get()
   list(
-    @Query("status", new ZodQuery(customerRequestStatusSchema)) status: CustomerRequestStatus,
-    @Query("kind", new ZodQuery(customerRequestKindFilterSchema)) kind: RequestKind | undefined,
+    @Query(new ZodQuery(requestFilters)) { status, kind }: z.infer<typeof requestFilters>,
   ): Promise<CustomerRequestView[]> {
     return this.queries.execute<ListCustomerRequestsQuery, CustomerRequestView[]>(
       new ListCustomerRequestsQuery(status, kind ?? null),

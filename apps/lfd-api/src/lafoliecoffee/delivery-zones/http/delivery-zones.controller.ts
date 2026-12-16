@@ -10,7 +10,7 @@ import type { Response } from "express";
 import { z } from "zod";
 
 import { Public } from "../../../platform/auth/public.decorator.js";
-import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodPublicQuery, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { cachePublicSettings } from "../../shared/public-settings-cache/http/public-settings-cache-headers.js";
 import { GetDeliveryDayWindowsQuery } from "../application/get-delivery-day-windows.query.js";
 import { ListDeliveryZonesQuery } from "../application/list-delivery-zones.query.js";
@@ -83,7 +83,7 @@ export class DeliveryZonesController {
    */
   @Get("windows")
   async dayWindows(
-    @Query(new ZodQuery(dayWindowsSchema)) query: z.infer<typeof dayWindowsSchema>,
+    @Query(new ZodPublicQuery(dayWindowsSchema)) query: z.infer<typeof dayWindowsSchema>,
   ): Promise<DeliveryDayWindowsView> {
     return this.queries.execute<GetDeliveryDayWindowsQuery, DeliveryDayWindowsView>(
       new GetDeliveryDayWindowsQuery(query.postalCode, query.day),

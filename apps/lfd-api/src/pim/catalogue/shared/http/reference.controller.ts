@@ -1,9 +1,15 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import { SOURCE_LOCALE, type AllergenReference } from "@lfd/pim-contracts";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
+import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ReadAllergenReferenceQuery } from "../../../reference/allergens/application/read-allergen-reference.js";
+
+const allergenFilters = z.strictObject({
+  scope: z.enum(["eu", "world"], { error: "`eu` ou `world` attendu" }).default("eu"),
+});
 
 /**
  * Le référentiel des **allergènes**, tel que la fiche produit le consomme.
@@ -34,12 +40,14 @@ export class ReferenceController {
    * obligation UE compris.
    */
   @Get("allergens")
-  allergens(@Query("scope") scope?: string): Promise<AllergenReference> {
+  allergens(
+    @Query(new ZodQuery(allergenFilters)) filters: z.infer<typeof allergenFilters>,
+  ): Promise<AllergenReference> {
     return this.queries.execute<ReadAllergenReferenceQuery, AllergenReference>(
       // Le français fait foi : c'est la langue source du catalogue, et le fil
       // n'a jamais porté qu'un libellé par entrée. Le choix de la langue par
       // l'appelant est un autre sujet, et il n'a pas de demandeur.
-      new ReadAllergenReferenceQuery(scope === "world" ? "world" : "eu", SOURCE_LOCALE),
+      new ReadAllergenReferenceQuery(filters.scope, SOURCE_LOCALE),
     );
   }
 }

@@ -6,6 +6,7 @@ import {
 } from "@lfd/backoffice-contracts";
 import { Controller, Get, Header, Param, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";
 
@@ -25,10 +26,10 @@ import {
  * `?periodClosesAt=<ISO>`, facultatif : absent, c'est la période en cours. La
  * période suit le mode du payeur (M4a).
  */
-const periodQuerySchema = statementPeriodSchema.optional();
+const periodFilters = z.strictObject({ periodClosesAt: statementPeriodSchema.optional() });
 
 /** `?companyId=<payeur>`, facultatif : absent, le calendrier de l'entité (M4a). */
-const payerQuerySchema = statementPayerSchema.optional();
+const payerFilters = z.strictObject({ companyId: statementPayerSchema.optional() });
 
 /**
  * Surface **staff** du relevé de cycle (plan `agregation-des-commandes`, A1).
@@ -51,7 +52,7 @@ export class AdminCycleStatementsController {
   @Get("cycles")
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   async cycles(
-    @Query("companyId", new ZodQuery(payerQuerySchema)) companyId: string | undefined,
+    @Query(new ZodQuery(payerFilters)) { companyId }: z.infer<typeof payerFilters>,
   ): Promise<StatementCyclesView> {
     return this.queries.execute<ListStatementCyclesQuery, StatementCyclesView>(
       new ListStatementCyclesQuery(companyId ?? null),
@@ -67,7 +68,7 @@ export class AdminCycleStatementsController {
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   async statement(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
   ): Promise<CycleStatementView> {
     return this.queries.execute<GetCycleStatementQuery, CycleStatementView>(
       new GetCycleStatementQuery(companyId, periodClosesAt),
@@ -79,7 +80,7 @@ export class AdminCycleStatementsController {
   @Header("Content-Type", "text/csv; charset=utf-8")
   async export(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     const file = await this.queries.execute<ExportCycleStatementQuery, CycleStatementFile>(

@@ -1,10 +1,12 @@
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { z } from "zod";
 
 import { AppConfig } from "../config/app-config.js";
 import { Public } from "../auth/public.decorator.js";
 import { RecomputeGuard } from "../auth/recompute.guard.js";
 import { Auth0IdentityGateway, type IdentityFootprint } from "./auth0-identity.gateway.js";
 import { Auth0ManagementClient, type IdentityDiagnosis } from "./auth0-management.client.js";
+import { ZodQuery } from "../shared/http/zod-body.pipe.js";
 
 /** Le constat, plus les deux connexions visées — c'est le mur, il se vérifie de vue. */
 interface IdentityCheckResult extends IdentityDiagnosis {
@@ -14,6 +16,14 @@ interface IdentityCheckResult extends IdentityDiagnosis {
   /** Présent seulement si une adresse a été demandée. */
   readonly footprint?: readonly IdentityFootprint[];
 }
+
+const identityFilters = z.strictObject({
+  email: z
+    .string()
+    .trim()
+    .pipe(z.email({ error: "adresse e-mail attendue" }))
+    .optional(),
+});
 
 /**
  * **Le contrôle du canal d'identité**, jumeau de celui du courrier.
@@ -48,15 +58,17 @@ export class OpsIdentityCheckController {
    *   l'erreur qui en sort est un `500` neutre.
    */
   @Get()
-  async check(@Query("email") email?: string): Promise<IdentityCheckResult> {
+  async check(
+    @Query(new ZodQuery(identityFilters)) filters: z.infer<typeof identityFilters>,
+  ): Promise<IdentityCheckResult> {
     const base: IdentityCheckResult = {
       ...(await this.api.diagnose()),
       domain: this.config.auth0Domain(),
       customerConnection: this.config.auth0DatabaseConnection(),
       staffConnection: this.config.auth0StaffConnection(),
     };
-    const asked = email?.trim() ?? "";
-    if (asked === "") {
+    const asked = filters.email;
+    if (asked === undefined) {
       return base;
     }
     return { ...base, footprint: await this.identities.describeEmail(asked) };

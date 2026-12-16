@@ -7,11 +7,12 @@ import {
   AdminSurface,
   RequireAnyPermission,
 } from "../../../platform/auth/admin-surface.decorator.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ListPickupAddressesQuery } from "../../pickup-addresses/application/list-pickup-addresses.query.js";
 import { ListCustomerPickupsQuery } from "../application/queries/list-customer-pickups.query.js";
 
-const companyIdSchema = z.string().trim().min(1).optional();
+const pickupFilters = z.strictObject({ companyId: idFilter.optional() });
 
 /**
  * **Les points de retrait, vus de l'équipe** (Hugo, 2026-10-15).
@@ -46,7 +47,7 @@ export class AdminOfferedPickupsController {
     "resupply_templates:read",
   )
   list(
-    @Query("companyId", new ZodQuery(companyIdSchema)) companyId: string | undefined,
+    @Query(new ZodQuery(pickupFilters)) { companyId }: z.infer<typeof pickupFilters>,
   ): Promise<readonly PickupAddressView[]> {
     const query =
       companyId === undefined

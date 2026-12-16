@@ -1,6 +1,7 @@
 import { statementPeriodSchema, type InvoiceDossierView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Header, Param, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";
 
@@ -14,7 +15,7 @@ import {
 } from "../application/queries/invoice-dossier-queries.js";
 
 /** `?periodClosesAt=<ISO>`, facultatif : la même période que le relevé, dont le dossier prend le périmètre. */
-const periodQuerySchema = statementPeriodSchema.optional();
+const periodFilters = z.strictObject({ periodClosesAt: statementPeriodSchema.optional() });
 
 /**
  * Surface **staff** du dossier de facturation simulé (plan
@@ -34,7 +35,7 @@ export class AdminInvoiceDossiersController {
   @Get("companies/:companyId")
   async dossier(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
   ): Promise<InvoiceDossierView> {
     return this.queries.execute<GetInvoiceDossierQuery, InvoiceDossierView>(
       new GetInvoiceDossierQuery(companyId, periodClosesAt),
@@ -46,7 +47,7 @@ export class AdminInvoiceDossiersController {
   @Header("Content-Type", "text/csv; charset=utf-8")
   async invoice(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     return this.export(companyId, periodClosesAt, "invoice", response);
@@ -57,7 +58,7 @@ export class AdminInvoiceDossiersController {
   @Header("Content-Type", "text/csv; charset=utf-8")
   async orders(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     return this.export(companyId, periodClosesAt, "orders", response);
@@ -68,7 +69,7 @@ export class AdminInvoiceDossiersController {
   @Header("Content-Type", "text/csv; charset=utf-8")
   async lines(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     return this.export(companyId, periodClosesAt, "lines", response);
@@ -79,7 +80,7 @@ export class AdminInvoiceDossiersController {
   @Header("Content-Type", "text/csv; charset=utf-8")
   async gaps(
     @Param("companyId") companyId: string,
-    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
     return this.export(companyId, periodClosesAt, "gaps", response);

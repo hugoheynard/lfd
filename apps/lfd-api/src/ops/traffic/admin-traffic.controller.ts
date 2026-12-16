@@ -1,9 +1,16 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import type { TrafficReport } from "@lfd/ops-contract";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
+import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { ReadTrafficQuery } from "./read-traffic.query.js";
+
+/** Jamais de refus sur la valeur : illisible, le défaut ; hors bornes, la borne. C'est un diagnostic. */
+const trafficFilters = z.strictObject({
+  minutes: z.string().optional().describe("Fenêtre en minutes, entier de 1 à 1440 ; 60 par défaut"),
+});
 
 /**
  * La surface de lecture d'OPS : ce que la gateway a vu passer.
@@ -21,7 +28,11 @@ export class AdminTrafficController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
-  read(@Query("minutes") minutes?: string): Promise<TrafficReport> {
-    return this.queries.execute<ReadTrafficQuery, TrafficReport>(new ReadTrafficQuery(minutes));
+  read(
+    @Query(new ZodQuery(trafficFilters)) filters: z.infer<typeof trafficFilters>,
+  ): Promise<TrafficReport> {
+    return this.queries.execute<ReadTrafficQuery, TrafficReport>(
+      new ReadTrafficQuery(filters.minutes),
+    );
   }
 }

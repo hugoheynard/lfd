@@ -1,7 +1,6 @@
 import {
   type CreatedIdResponse,
   requestKindQuerySchema,
-  type RequestKind,
   type RequestReasonPayload,
   requestReasonPayloadSchema,
   type RequestReasonView,
@@ -18,6 +17,7 @@ import {
   Query,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
@@ -28,6 +28,8 @@ import { ListRequestReasonsQuery } from "../application/queries/list-request-rea
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+
+const reasonFilters = z.strictObject({ kind: requestKindQuerySchema });
 
 /**
  * Les **motifs des demandes** au back-office (Réglages › Motifs des demandes,
@@ -45,7 +47,7 @@ export class AdminRequestReasonsController {
 
   @Get()
   list(
-    @Query("kind", new ZodQuery(requestKindQuerySchema)) kind: RequestKind,
+    @Query(new ZodQuery(reasonFilters)) { kind }: z.infer<typeof reasonFilters>,
   ): Promise<RequestReasonView[]> {
     return this.queries.execute<ListRequestReasonsQuery, RequestReasonView[]>(
       new ListRequestReasonsQuery(kind),
