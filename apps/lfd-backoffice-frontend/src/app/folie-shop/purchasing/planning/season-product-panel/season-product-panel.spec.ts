@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { FoldPanelRef } from 'fold-ng';
+import { By } from '@angular/platform-browser';
+import { FoldComboboxComponent, FoldMultiselectComponent, FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
 import { settled } from '../../../stock/__tests__/settled';
@@ -11,7 +12,11 @@ import { SeasonsService } from '../data/seasons.service';
 import { SeasonProductPanel } from './season-product-panel';
 
 async function render(editing: boolean) {
-  const products = vi.fn(async () => [directoryProduct('prd_1'), directoryProduct('prd_2')]);
+  const products = vi.fn(async (_withArchived: boolean) => [
+    directoryProduct('prd_1'),
+    directoryProduct('prd_2'),
+    { ...directoryProduct('prd_old'), archived: true },
+  ]);
   const setProduct = vi.fn(async () => undefined);
   const close = vi.fn();
   TestBed.configureTestingModule({
@@ -28,7 +33,15 @@ async function render(editing: boolean) {
     product: editing ? SEASON.products[0] : null,
   });
   await settled(fixture);
+  const choices = (tag: 'combobox' | 'multiselect'): readonly string[] => {
+    const type = tag === 'combobox' ? FoldComboboxComponent : FoldMultiselectComponent;
+    const field = fixture.debugElement.query(By.directive(type)).componentInstance as {
+      options(): readonly { readonly label: string }[];
+    };
+    return field.options().map(({ label }) => label);
+  };
   return {
+    choices,
     panel: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
     products,
@@ -51,6 +64,15 @@ describe('SeasonProductPanel', () => {
       referenceProductIds: ['prd_1'],
     });
     expect(close).toHaveBeenCalledWith(true);
+  });
+
+  /** Régression : les archivés avaient disparu des références avec la lecture du catalogue. */
+  it('propose un archivé comme référence, jamais pour l’assortiment', async () => {
+    const { choices, products } = await render(false);
+    expect(products.mock.calls).toEqual([[true]]);
+    expect(choices('multiselect')).toContain('prd_old (Mugs), archivé');
+    expect(choices('combobox').join()).not.toContain('prd_old');
+    expect(choices('combobox')).toContain('prd_2 (Mugs)');
   });
 
   it('corrige une ligne sous le seul droit des achats, et garde une référence archivée', async () => {

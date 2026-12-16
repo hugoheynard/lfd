@@ -10,3 +10,12 @@ export const directoryQuerySchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(PAGE_MAX).default(PAGE),
 });
 export type DirectoryQuery = z.infer<typeof directoryQuerySchema>;
+
+export const productDirectoryQuerySchema = directoryQuerySchema.extend({
+  // Pas `z.coerce.boolean()` : le texte « false » y vaudrait vrai.
+  withArchived: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+});
+export type ProductDirectoryQuery = z.infer<typeof productDirectoryQuerySchema>;

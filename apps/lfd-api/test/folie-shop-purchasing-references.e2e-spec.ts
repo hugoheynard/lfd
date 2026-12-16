@@ -16,6 +16,7 @@ const CATEGORIES = "/folie-shop/admin/purchasing/categories";
 interface Page {
   readonly total: number;
   readonly rows: readonly {
+    readonly id: string;
     readonly name: { readonly fr: string };
     readonly category?: { readonly name: { readonly fr: string } };
     readonly sizes?: readonly string[];
@@ -38,7 +39,7 @@ beforeEach(async () => {
   await ctx.reset();
 });
 
-const { admin, category, onlineMug, onlineTee, wardrobe } = shelfScene(() => ctx);
+const { admin, category, onlineMug, onlineTee, wardrobe, read } = shelfScene(() => ctx);
 const page = async (path: string): Promise<Page> =>
   jsonBody<Page>(await admin().get(path).expect(200));
 const names = ({ rows }: Page) => rows.map(({ name }) => name.fr);
@@ -73,6 +74,46 @@ describe("Folie Shop — ce que les achats proposent à choisir", () => {
     // Un joker tapé reste un caractère.
     expect((await page(`${PRODUCTS}?search=%25`)).total).toBe(0);
     expect(JSON.stringify(all)).not.toContain("rice");
+  });
+
+  /** Régression : un archivé ne pouvait plus servir de référence à un produit neuf. */
+  it("rend aussi les archivés quand on les demande, avec les tailles qu'ils ont eues ; jamais un supprimé", async () => {
+    const tees = await category("tees", ["size", "colour"]);
+    const room = await wardrobe(["S", "M"], ["Rouge"]);
+    const tee = (slug: string) =>
+      onlineTee(tees, slug, room, { sizes: ["S", "M"], colours: ["Rouge"], priceCents: 2_000 });
+    const gesture = (id: string, path: string) =>
+      admin().post(`/folie-shop/admin/products/${id}/${path}`).expect(204);
+    const [old, live, gone] = [await tee("ancien"), await tee("courant"), await tee("parti")];
+    const { defaultVariantId } = await read(old.id);
+    for (const product of [old, live]) {
+      const kept = product === old ? defaultVariantId : (await read(live.id)).defaultVariantId;
+      const stopped = product.variants.find(({ id }) => id !== kept)?.id ?? "";
+      await gesture(product.id, `variants/${stopped}/discontinue`);
+    }
+    for (const { id } of [old, gone]) {
+      await gesture(id, "unpublish");
+      await gesture(id, "archive");
+    }
+    await gesture(gone.id, "delete");
+
+    expect(names(await page(`${PRODUCTS}?withArchived=false`))).toEqual(["T-shirt courant"]);
+    const all = await page(`${PRODUCTS}?withArchived=true`);
+    expect(all).toMatchObject({
+      total: 2,
+      rows: [
+        { id: old.id, archived: true, sizes: ["S", "M"] },
+        { id: live.id, archived: false },
+      ],
+    });
+    expect(all.rows[1]?.sizes).toHaveLength(1);
+    const { code } = await ctx.prisma.folieShopProduct.findUniqueOrThrow({ where: { id: old.id } });
+    expect(all.rows[0]).toMatchObject({ code });
+    expect(names(await page(`${PRODUCTS}?withArchived=true&search=${code}`))).toEqual([
+      "T-shirt ancien",
+    ]);
+    await admin().get(`${PRODUCTS}?withArchived=oui`).expect(400);
+    await admin().get(`${CATEGORIES}?withArchived=true`).expect(400);
   });
 
   it("pagine, et dit le total même au-delà de la dernière page", async () => {

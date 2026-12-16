@@ -6,7 +6,7 @@ import { PurchasingReferencesService } from '../../data/purchasing-references.se
 
 /**
  * **Les produits à choisir**, lus à la création : 1 appel par 200 produits, sous
- * le seul droit des achats. Un produit archivé n'y est pas. À créer dans un
+ * le seul droit des achats, archivés compris si on les demande. À créer dans un
  * contexte d'injection.
  */
 export class ProductChoices {
@@ -21,25 +21,42 @@ export class ProductChoices {
     return this.read() === null ? 'loading' : 'ready';
   });
   readonly products = computed(() => this.read() ?? []);
-  readonly options = computed<readonly FoldSelectOption<string>[]>(() =>
-    this.products().map(({ id, name, category }) => ({
-      value: id,
-      label: `${name.fr} (${category.name.fr})`,
-    })),
-  );
 
-  constructor() {
+  constructor(private readonly withArchived = false) {
     void this.load();
   }
 
   async load(): Promise<void> {
     this.broken.set(false);
     try {
-      this.read.set(await this.references.products());
+      this.read.set(await this.references.products(this.withArchived));
     } catch {
       this.broken.set(true);
     }
   }
+}
+
+/**
+ * « Mug Noël (Mugs) », « Mug Noël (Mugs), FS-K7M3QT, archivé ». Le code ne se
+ * montre que quand deux produits de la liste portent le même nom.
+ */
+export function productOptions(
+  products: readonly FolieShopDirectoryProductView[],
+): readonly FoldSelectOption<string>[] {
+  const named = ({ name }: FolieShopDirectoryProductView): string => name.fr.trim().toLowerCase();
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const name of products.map(named)) {
+    (seen.has(name) ? shared : seen).add(name);
+  }
+  return products.map((product) => ({
+    value: product.id,
+    label: [
+      `${product.name.fr} (${product.category.name.fr})`,
+      ...(shared.has(named(product)) ? [product.code] : []),
+      ...(product.archived ? ['archivé'] : []),
+    ].join(', '),
+  }));
 }
 
 /** Des tailles d'où partir, et un produit qui les porte. */

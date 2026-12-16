@@ -15,7 +15,7 @@ import { staffWithRole } from "./delivery-driver-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { purchasingScene, PURCHASING } from "./folie-shop-purchasing-scene.js";
-import { messageOf, statuses, stockScene } from "./folie-shop-stock-scene.js";
+import { messageOf, STOCK, statuses, stockScene } from "./folie-shop-stock-scene.js";
 import { InMemoryMediaStore } from "./in-memory-media-store.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 
@@ -45,7 +45,9 @@ beforeEach(async () => {
   await ctx.reset();
 });
 
-const { admin, created, warehouse, otherAdmin, expectBooksBalanced } = stockScene(() => ctx);
+const { admin, created, warehouse, shop, stock, otherAdmin, expectBooksBalanced } = stockScene(
+  () => ctx,
+);
 const { supplier, skus, received } = purchasingScene(() => ctx);
 
 interface BudgetRead {
@@ -176,6 +178,41 @@ describe("Folie Shop — les saisons", () => {
     const read = await admin().get(`${SEASONS}/${first}`).expect(200);
     expect(jsonBody<object>(read)).toMatchObject({
       products: [{ productId: product.id, ...line, productName: { fr: "Mug mug-0" } }],
+    });
+  });
+});
+
+describe("Folie Shop — les produits de référence", () => {
+  it("un archivé sert de référence avec ses ventes d'il y a un an, et n'entre pas dans l'assortiment", async () => {
+    const seasonId = await created(SEASONS, PE);
+    const boutique = await shop();
+    const [sku = ""] = await skus(2);
+    const { productId: oldId } = await ctx.prisma.folieShopVariant.findUniqueOrThrow({
+      where: { sku },
+    });
+    const { id: freshId } = await ctx.prisma.folieShopProduct.findFirstOrThrow({
+      where: { id: { not: oldId } },
+    });
+    await stock(boutique, sku, 10);
+    // Soixante jours dans la fenêtre de vente, un an plus tôt.
+    const soldOn = addDays(TODAY, 90 - 365);
+    await created(`${STOCK}/shop-sales`, {
+      ...{ locationId: boutique.id, soldOn, supplement: false, lines: [{ sku, quantity: 7 }] },
+    });
+    for (const gesture of ["unpublish", "archive"]) {
+      await admin().post(`/folie-shop/admin/products/${oldId}/${gesture}`).expect(204);
+    }
+    const put = (productId: string, referenceProductIds: readonly string[]) =>
+      admin()
+        .put(`${SEASONS}/${seasonId}/products/${productId}`)
+        .send({ carryOver: false, targetPieces: null, referenceProductIds });
+    expect(messageOf(await put(oldId, []).expect(409))).toContain("archivé");
+    await put(freshId, [oldId]).expect(204);
+    const plan = jsonBody<object>(
+      await admin().get(`${SEASONS}/${seasonId}/sales-plan`).expect(200),
+    );
+    expect(plan).toMatchObject({
+      products: [{ productId: freshId, referenceEstimate: { pieces: 7 } }],
     });
   });
 });

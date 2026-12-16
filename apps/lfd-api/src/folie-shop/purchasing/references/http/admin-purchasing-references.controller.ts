@@ -13,7 +13,12 @@ import { ListCurrenciesQuery, type CurrencyView } from "../application/list-curr
 import { ListDestinationWarehousesQuery } from "../application/list-destination-warehouses.js";
 import { SearchCategoriesQuery } from "../application/search-categories.js";
 import { SearchProductsQuery } from "../application/search-products.js";
-import { directoryQuerySchema, type DirectoryQuery } from "./reference-payloads.js";
+import {
+  directoryQuerySchema,
+  productDirectoryQuerySchema,
+  type DirectoryQuery,
+  type ProductDirectoryQuery,
+} from "./reference-payloads.js";
 
 /**
  * **Ce qu'un écran des achats propose à choisir** : les devises acceptées, les
@@ -43,13 +48,14 @@ export class AdminPurchasingReferencesController {
     );
   }
 
-  /** Par nom, une page à la fois ; `?search=` : un morceau du nom ou du code. */
+  /** Par nom, une page à la fois ; `?search=` : un morceau du nom ou du code ; `?withArchived=true` : les archivés aussi. */
   @Get("products")
   products(
-    @Query(new ZodQuery(directoryQuerySchema)) { search, offset, limit }: DirectoryQuery,
+    @Query(new ZodQuery(productDirectoryQuerySchema))
+    { search, withArchived, offset, limit }: ProductDirectoryQuery,
   ): Promise<DirectoryPage<DirectoryProduct>> {
     return this.queries.execute<SearchProductsQuery, DirectoryPage<DirectoryProduct>>(
-      new SearchProductsQuery({ search: search ?? null, offset, limit }),
+      new SearchProductsQuery({ search: search ?? null, withArchived, offset, limit }),
     );
   }
 

@@ -50,12 +50,12 @@ export class PurchasingReferencesService {
     );
   }
 
-  /** Par nom ; ni archivés ni supprimés. 1 appel par page de 200. */
-  async products(): Promise<readonly FolieShopDirectoryProductView[]> {
+  /** Par nom ; jamais un supprimé, un archivé seulement demandé. 1 appel par page de 200. */
+  async products(withArchived: boolean): Promise<readonly FolieShopDirectoryProductView[]> {
     return everyPage((offset) =>
       firstValueFrom(
         this.http.get<FolieShopDirectoryProductsView>(`${PURCHASING_BASE}/products`, {
-          params: { offset, limit: PAGE },
+          params: { withArchived, offset, limit: PAGE },
         }),
       ),
     );

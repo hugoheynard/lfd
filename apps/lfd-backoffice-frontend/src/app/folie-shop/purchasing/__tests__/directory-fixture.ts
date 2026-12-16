@@ -10,5 +10,5 @@ export function directoryProduct(
   id: string,
   sizes: readonly string[] = [],
 ): FolieShopDirectoryProductView {
-  return { id, name: { fr: id }, category: MUGS, sizes };
+  return { id, code: id.toUpperCase(), name: { fr: id }, archived: false, category: MUGS, sizes };
 }

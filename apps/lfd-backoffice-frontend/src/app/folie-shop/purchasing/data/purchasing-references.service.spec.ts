@@ -20,12 +20,13 @@ describe('PurchasingReferencesService', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
-    const reading = TestBed.inject(PurchasingReferencesService).products();
+    const reading = TestBed.inject(PurchasingReferencesService).products(true);
     http
       .expectOne(({ params }) => params.get('offset') === '0')
       .flush({ total: 201, rows: rows(PAGE) });
     await new Promise((resolve) => setTimeout(resolve));
     const second = http.expectOne(({ params }) => params.get('offset') === '200');
+    expect(second.request.params.get('withArchived')).toBe('true');
     expect(second.request.url).toContain('/purchasing/products');
     second.flush({ total: 201, rows: rows(1, PAGE) });
     const products = await reading;

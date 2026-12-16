@@ -6,17 +6,19 @@ import {
   ProductDirectoryReader,
   type DirectoryPage,
   type DirectoryProduct,
-  type DirectorySearch,
+  type ProductDirectorySearch,
 } from "../../channels/catalogue-directory.readers.js";
 import { FOLIE_SHOP_LANGUAGES, type LocalizedText } from "../../shared/domain/localized-text.js";
 
 const DIRECTORY_SELECT = {
   id: true,
+  code: true,
   name: true,
+  status: true,
   category: { select: { id: true, name: true } },
   variants: {
-    where: { status: "active" },
-    select: { size: { select: { code: true, position: true } } },
+    where: { status: { not: "deleted" } },
+    select: { status: true, size: { select: { code: true, position: true } } },
   },
 } as const;
 
@@ -30,12 +32,17 @@ export class PrismaProductDirectoryReader extends ProductDirectoryReader {
     super();
   }
 
-  async find({ search, offset, limit }: DirectorySearch): Promise<DirectoryPage<DirectoryProduct>> {
+  async find({
+    search,
+    withArchived,
+    offset,
+    limit,
+  }: ProductDirectorySearch): Promise<DirectoryPage<DirectoryProduct>> {
     const text = (search ?? "").trim();
     const found = await this.prisma.$queryRaw<{ id: string | null; total: number }[]>`
       WITH "found" AS (
         SELECT "id", "name" ->> 'fr' AS "label" FROM "folie_shop"."product"
-        WHERE "status" IN ('draft', 'published')
+        WHERE ("status" IN ('draft', 'published') OR (${withArchived}::boolean AND "status" = 'archived'))
           AND (strpos(lower("name" ->> 'fr'), lower(${text})) > 0
             OR strpos(lower("code"), lower(${text})) > 0)
       ), "page" AS (
@@ -59,12 +66,18 @@ export class PrismaProductDirectoryReader extends ProductDirectoryReader {
           : [
               {
                 id,
+                code: row.code,
+                archived: row.status === "archived",
                 name: nameOf(row.name, "folie_shop.product.name"),
                 category: {
                   id: row.category.id,
                   name: nameOf(row.category.name, "folie_shop.category.name"),
                 },
-                sizes: sizesOf(row.variants),
+                sizes: sizesOf(
+                  row.variants.filter(
+                    ({ status }) => status === "active" || row.status === "archived",
+                  ),
+                ),
               },
             ];
       }),

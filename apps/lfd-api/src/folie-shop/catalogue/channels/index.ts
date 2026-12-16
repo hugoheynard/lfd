@@ -72,6 +72,7 @@ export type {
   DirectoryCategory,
   DirectoryPage,
   DirectoryProduct,
+  ProductDirectorySearch,
   DirectorySearch,
 } from "./catalogue-directory.readers.js";
 export type { LocalizedText } from "../shared/domain/localized-text.js";

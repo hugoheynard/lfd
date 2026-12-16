@@ -4,17 +4,18 @@ import {
   ProductDirectoryReader,
   type DirectoryPage,
   type DirectoryProduct,
-  type DirectorySearch,
+  type ProductDirectorySearch,
 } from "../../../catalogue/channels/index.js";
 
 export class SearchProductsQuery {
-  constructor(readonly search: DirectorySearch) {}
+  constructor(readonly search: ProductDirectorySearch) {}
 }
 
 /**
  * Les produits qu'un plan de ventes ou un budget désigne. Les achats les
  * servent eux-mêmes, sous leur droit : qui planifie n'a pas forcément celui du
- * catalogue.
+ * catalogue. Un archivé ne sort que demandé : il sert de référence à un
+ * produit neuf (`plan-stock.md`, § 10.3 bis).
  */
 @QueryHandler(SearchProductsQuery)
 export class SearchProductsHandler implements IQueryHandler<

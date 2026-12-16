@@ -25,7 +25,7 @@ import {
 
 import { PanelGesture } from '../../data/gestures';
 import { knownName } from '../data/planning-words';
-import { ProductChoices } from '../data/product-choices';
+import { ProductChoices, productOptions } from '../data/product-choices';
 import { SeasonsService } from '../data/seasons.service';
 
 export interface SeasonProductPanelData {
@@ -38,8 +38,8 @@ export interface SeasonProductPanelData {
  * **Un produit de la saison** (`plan-stock.md`, § 10.3 bis) : permanent ou non,
  * la quantité visée, et les produits auxquels il ressemble. Le geste pose la
  * ligne entière, sans clé d'intention. À l'ouverture : **1 appel** par 200
- * produits. La liste ne porte pas les produits archivés : une référence
- * archivée se garde, mais ne se choisit plus.
+ * produits, archivés compris : l'un d'eux peut servir de référence, « comme le
+ * t-shirt de l'an dernier », mais n'entre jamais dans l'assortiment.
  */
 @Component({
   selector: 'app-season-product-panel',
@@ -64,7 +64,7 @@ export class SeasonProductPanel {
 
   private readonly api = inject(SeasonsService);
   private readonly ref = inject<FoldPanelRef<true>>(FoldPanelRef);
-  protected readonly choices = new ProductChoices();
+  protected readonly choices = new ProductChoices(true);
   protected readonly gesture = new PanelGesture();
 
   readonly data = input.required<SeasonProductPanelData>();
@@ -81,16 +81,18 @@ export class SeasonProductPanel {
     const { product } = this.data();
     return product === null ? 'Ajouter un produit' : knownName(product.productName);
   });
-  /** Un produit n'est qu'une fois dans une saison. */
+  /** Un produit n'est qu'une fois dans une saison, et un archivé n'y entre pas. */
   protected readonly productOptions = computed(() => {
     const present = new Set(this.data().season.products.map(({ productId }) => productId));
-    return this.choices.options().filter(({ value }) => !present.has(value));
+    return productOptions(
+      this.choices.products().filter(({ id, archived }) => !archived && !present.has(id)),
+    );
   });
   protected readonly referenceOptions = computed<readonly FoldSelectOption<string>[]>(() => {
-    const known = this.choices.options();
+    const known = productOptions(this.choices.products());
     const missing = (this.data().product?.referenceProductIds ?? [])
       .filter((id) => !known.some(({ value }) => value === id))
-      .map((id) => ({ value: id, label: 'Produit archivé ou supprimé' }));
+      .map((id) => ({ value: id, label: 'Produit supprimé du catalogue' }));
     return [...known.filter(({ value }) => value !== this.productId()), ...missing];
   });
   readonly canSubmit = computed(() => this.productId() !== null && !this.gesture.busy());
