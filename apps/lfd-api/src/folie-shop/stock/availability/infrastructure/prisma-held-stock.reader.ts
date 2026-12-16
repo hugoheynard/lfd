@@ -3,12 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { Prisma } from "../../../../platform/database/client/client.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import {
-  StockOnHandReader,
-  type StockHolderKind,
-  type StockOnHand,
-} from "../../channels/stock-on-hand.reader.js";
-import { LocationStockReader } from "../domain/ports/location-stock.reader.js";
+import type { StockHolderKind, StockOnHand } from "../../channels/stock-on-hand.reader.js";
+import { HeldStockReader } from "../domain/ports/held-stock.reader.js";
 
 interface OnHandRow {
   readonly item_ref: string;
@@ -19,9 +15,9 @@ interface OnHandRow {
   readonly reserved: number;
 }
 
-/** La lecture publiée : une requête, quel que soit le lot. */
+/** Une requête, quel que soit le lot. */
 @Injectable()
-export class PrismaStockOnHandReader extends StockOnHandReader {
+export class PrismaHeldStockReader extends HeldStockReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
@@ -29,7 +25,7 @@ export class PrismaStockOnHandReader extends StockOnHandReader {
     super();
   }
 
-  async onHandOf(skus: readonly string[]): Promise<ReadonlyMap<string, readonly StockOnHand[]>> {
+  async of(skus: readonly string[]): Promise<ReadonlyMap<string, readonly StockOnHand[]>> {
     const bySku = new Map<string, StockOnHand[]>();
     if (skus.length === 0) {
       return bySku;
@@ -39,17 +35,6 @@ export class PrismaStockOnHandReader extends StockOnHandReader {
       bySku.set(stock.sku, [...(bySku.get(stock.sku) ?? []), stock]);
     }
     return bySku;
-  }
-}
-
-/** Le même calcul, pour un emplacement entier. */
-@Injectable()
-export class PrismaLocationStockReader extends LocationStockReader {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly clock: Clock,
-  ) {
-    super();
   }
 
   at(locationId: string): Promise<readonly StockOnHand[]> {
@@ -88,5 +73,6 @@ async function readOnHand(
     onHand: row.on_hand,
     reserved: row.reserved,
     available: row.on_hand - row.reserved,
+    computed: false,
   }));
 }

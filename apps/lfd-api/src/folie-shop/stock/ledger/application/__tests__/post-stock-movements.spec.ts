@@ -10,9 +10,11 @@ import {
   StockValueShortageError,
   UnknownStockItemError,
 } from "../../domain/errors/ledger-errors.js";
+import { VirtualKitNotStockedError } from "../../../kit/domain/errors/kit-errors.js";
 import type { StockPostingLine, ValuedEntryLine } from "../../domain/stock-posting-line.js";
 import { PostStockMovementsCommand, PostStockMovementsHandler } from "../post-stock-movements.js";
 import { ledgerWorld } from "./ledger-doubles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 type World = ReturnType<typeof ledgerWorld>;
 
@@ -20,7 +22,7 @@ const SOURCE = { type: "test", id: "t1" };
 const W_GEN = { locationId: "w", binId: "w-gen" };
 const O_GEN = { locationId: "o", binId: "w-gen" };
 
-function handler(world: World): PostStockMovementsHandler {
+function handler(world: World, kits = new InMemoryVirtualKits()): PostStockMovementsHandler {
   return new PostStockMovementsHandler(
     world.locations,
     world.items,
@@ -30,6 +32,7 @@ function handler(world: World): PostStockMovementsHandler {
     world.uow,
     world.ids,
     world.clock,
+    kits,
   );
 }
 
@@ -63,6 +66,36 @@ describe("PostStockMovementsHandler", () => {
     ]);
     expect(world.items.rows.get("SKU-A")).toMatchObject({ unit: "piece" });
     expect(world.values.rows.get("SKU-A")).toMatchObject({ quantity: 2, valueMillicents: 300n });
+  });
+
+  it("un kit virtuel n'entre ni ne sort, et le refus se lit sous le verrou de la valeur", async () => {
+    const world = ledgerWorld();
+    const kits = new InMemoryVirtualKits().declare("BOX", { SKU: 1 });
+    const among = kits.among.bind(kits);
+    kits.among = (skus) => {
+      world.log.calls.push("kits.among");
+      return among(skus);
+    };
+    const command = new PostStockMovementsCommand(SOURCE, [receipt("BOX", 1, 1n)]);
+    await expect(handler(world, kits).execute(command)).rejects.toThrow(VirtualKitNotStockedError);
+    expect(world.log.calls).toEqual(["values.lockMany", "kits.among"]);
+    expect(world.ledger.movements).toEqual([]);
+  });
+
+  it("un coût tardif sur un article devenu kit virtuel va en écart, sans refus", async () => {
+    const world = ledgerWorld();
+    await post(world, receipt("BOX", 1, 1n));
+    await post(world, { kind: "exit", reason: "sale", itemRef: "BOX", quantity: 1, place: W_GEN });
+    const kits = new InMemoryVirtualKits().declare("BOX", { SKU: 1 });
+    await handler(world, kits).execute(
+      new PostStockMovementsCommand(SOURCE, [
+        {
+          ...{ kind: "revaluation", reason: "revaluation", itemRef: "BOX", quantity: 1 },
+          ...{ place: W_GEN, amountMillicents: 50n },
+        },
+      ]),
+    );
+    expect(world.variances.rows).toMatchObject([{ itemRef: "BOX", amountMillicents: 50n }]);
   });
 
   it("le registre et la valeur disent la même somme, déplacement compris", async () => {

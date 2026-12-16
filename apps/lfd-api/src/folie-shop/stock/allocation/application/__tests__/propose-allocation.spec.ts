@@ -5,6 +5,7 @@ import { StockReservation } from "../../../reservation/domain/entities/stock-res
 import { NotAnOnlineLocationError } from "../../domain/errors/allocation-errors.js";
 import { ProposeAllocationHandler, ProposeAllocationQuery } from "../propose-allocation.js";
 import { AllocationsOnHand } from "./allocation-doubles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 const level = (locationId: string, binCode: string, sku: string, quantity: number) => ({
   sku,
@@ -31,6 +32,7 @@ function world() {
     stock.locations,
     bins,
     new AllocationsOnHand(stock.reservations),
+    new InMemoryVirtualKits(),
   );
   return { ...stock, bins, handler };
 }

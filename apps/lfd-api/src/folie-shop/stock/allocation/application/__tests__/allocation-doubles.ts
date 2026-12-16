@@ -22,6 +22,7 @@ export class AllocationsOnHand extends StockOnHandReader {
                 onHand: row.onHand,
                 reserved: row.reserved,
                 available: row.onHand - row.reserved,
+                computed: false,
               },
             ];
       });

@@ -3,6 +3,8 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { VariantByBarcodeReader } from "../../../catalogue/channels/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { UnknownReceivedSkuError } from "../domain/errors/receipt-errors.js";
 import { ReceiptRepository } from "../domain/ports/receipt.repository.js";
 import { RECEIPT_FACTS } from "../domain/receipt-facts.js";
@@ -32,6 +34,7 @@ export class CorrectReceiptCountHandler implements ICommandHandler<
     private readonly variants: VariantByBarcodeReader,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   async execute(command: CorrectReceiptCountCommand): Promise<void> {
@@ -39,6 +42,10 @@ export class CorrectReceiptCountHandler implements ICommandHandler<
     const sku = (await this.variants.skusByCode([command.sku])).get(command.sku);
     if (sku === undefined) {
       throw new UnknownReceivedSkuError(command.sku);
+    }
+    if (good !== 0 || damaged !== 0) {
+      // Remettre à zéro reste permis : l'article a pu devenir virtuel en cours de réception.
+      await refuseVirtualKits(this.kits, [sku], "received");
     }
     await mutateReceipt(
       { receipts: this.receipts, journal: this.journal, uow: this.uow },

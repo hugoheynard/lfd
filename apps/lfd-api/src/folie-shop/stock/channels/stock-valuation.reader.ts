@@ -19,9 +19,12 @@ export interface StockAmount {
  */
 export interface StockFlow {
   readonly opening: StockAmount;
-  /** Les achats reçus, les retours clients, un inventaire qui trouve des pièces en plus. */
+  /**
+   * Les achats reçus, les retours clients, un inventaire qui trouve des pièces en
+   * plus, et les kits assemblés, ou les composants d'un kit défait.
+   */
   readonly entries: StockAmount;
-  /** Les ventes, les retours au fournisseur. */
+  /** Les ventes, les retours au fournisseur, et l'autre côté d'un assemblage, pour la même valeur. */
   readonly exits: StockAmount;
   /** Les pertes déclarées ou en route, et ce qu'un inventaire n'a pas retrouvé. */
   readonly losses: StockAmount;

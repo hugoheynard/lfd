@@ -8,15 +8,17 @@ import { GetItemStockHandler } from "./availability/application/get-item-stock.j
 import { GetLocationStockHandler } from "./availability/application/get-location-stock.js";
 import { ListIncomingStockHandler } from "./availability/application/list-incoming-stock.js";
 import { ListStockOnHandHandler } from "./availability/application/list-stock-on-hand.js";
+import {
+  KitAwareLocationStock,
+  KitAwareStockOnHand,
+} from "./availability/application/kit-aware-stock.js";
 import { BinStockReader } from "./availability/domain/ports/bin-stock.reader.js";
+import { HeldStockReader } from "./availability/domain/ports/held-stock.reader.js";
 import { LocationStockReader } from "./availability/domain/ports/location-stock.reader.js";
 import { TransfersInTransit } from "./availability/domain/ports/transfers-in-transit.js";
 import { AdminStockAvailabilityController } from "./availability/http/admin-stock-availability.controller.js";
 import { PrismaBinStockReader } from "./availability/infrastructure/prisma-bin-stock.reader.js";
-import {
-  PrismaLocationStockReader,
-  PrismaStockOnHandReader,
-} from "./availability/infrastructure/prisma-stock-on-hand.reader.js";
+import { PrismaHeldStockReader } from "./availability/infrastructure/prisma-held-stock.reader.js";
 import { PrismaTransfersInTransit } from "./availability/infrastructure/prisma-transfers-in-transit.js";
 import { MoveBetweenBinsHandler } from "./bin-move/application/move-between-bins.js";
 import { AdminStockBinMovesController } from "./bin-move/http/admin-stock-bin-moves.controller.js";
@@ -36,9 +38,10 @@ export const AVAILABILITY_CONTROLLERS: readonly Type[] = [
  */
 export const AVAILABILITY_PROVIDERS: readonly Provider[] = [
   { provide: BinStockReader, useClass: PrismaBinStockReader },
-  { provide: LocationStockReader, useClass: PrismaLocationStockReader },
+  { provide: HeldStockReader, useClass: PrismaHeldStockReader },
+  { provide: LocationStockReader, useClass: KitAwareLocationStock },
   { provide: TransfersInTransit, useClass: PrismaTransfersInTransit },
-  { provide: StockOnHandReader, useClass: PrismaStockOnHandReader },
+  { provide: StockOnHandReader, useClass: KitAwareStockOnHand },
   { provide: IncomingStockReader, useClass: AssembledIncomingStock },
   ListStockOnHandHandler,
   ListIncomingStockHandler,

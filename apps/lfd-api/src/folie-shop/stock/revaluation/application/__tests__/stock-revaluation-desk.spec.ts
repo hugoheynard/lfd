@@ -16,6 +16,7 @@ import {
   enteredReceipt,
 } from "../../domain/services/__tests__/revaluation-fixtures.js";
 import { PostingStockRevaluationDesk } from "../stock-revaluation-desk.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 /** Les réceptions validées, par conteneur ; l'identifiant de la réception est le sien. */
 class InMemoryEnteredReceipts extends EnteredReceiptsReader {
@@ -56,6 +57,7 @@ async function world(receipt = enteredReceipt([enteredLine({})]), left = 6) {
       stock.uow,
       stock.ids,
       stock.clock,
+      new InMemoryVirtualKits(),
     ),
   );
   const place = { locationId: "w", binId: "w-gen" };

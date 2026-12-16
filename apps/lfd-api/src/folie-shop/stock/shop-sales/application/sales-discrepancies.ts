@@ -11,7 +11,7 @@ import type { ShopSales } from "../domain/entities/shop-sales.js";
 /**
  * **Les ventes que le stock ne savait pas servir** (`plan-stock.md`, § 8) :
  * chaque article en manque ouvre un écart, ou augmente celui qui l'attend
- * déjà. À appeler sous le verrou de la valeur de ces articles, qui range deux
+ * déjà ; pour un kit virtuel, l'écart est sur le composant. À appeler sous le verrou de la valeur de ces articles, qui range deux
  * lots simultanés l'un derrière l'autre.
  */
 @Injectable()
@@ -23,7 +23,7 @@ export class SalesDiscrepancies {
   ) {}
 
   async raise(sales: ShopSales, shopName: string): Promise<void> {
-    const short = sales.lines.filter((line) => line.missing > 0);
+    const short = sales.stockPieces.filter((pieces) => pieces.missing > 0);
     if (short.length === 0) {
       return;
     }

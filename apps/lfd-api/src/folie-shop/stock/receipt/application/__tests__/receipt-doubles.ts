@@ -36,6 +36,7 @@ import { ReceiptScanLog } from "../../domain/ports/receipt-scan-log.js";
 import { ReceiptReader, type ReceiptSummary } from "../../domain/ports/receipt.reader.js";
 import { ReceiptRepository } from "../../domain/ports/receipt.repository.js";
 import { WarehouseQuarantines, type Quarantine } from "../../domain/ports/warehouse-quarantines.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 /** Les réceptions et leurs lectures en mémoire : un agrégat neuf à chaque lecture. */
 export class InMemoryReceipts extends ReceiptRepository {
@@ -215,6 +216,7 @@ export function receiptWorld() {
     stock.uow,
     stock.ids,
     stock.clock,
+    new InMemoryVirtualKits(),
   );
   return {
     ...stock,

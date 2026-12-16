@@ -4,6 +4,8 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SellableVariantsReader } from "../../../catalogue/channels/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { ShelfReader } from "../../shelf/domain/ports/shelf-reader.js";
@@ -44,6 +46,7 @@ export class SetCountedLineHandler implements ICommandHandler<SetCountedLineComm
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   execute(command: SetCountedLineCommand): Promise<void> {
@@ -58,6 +61,10 @@ export class SetCountedLineHandler implements ICommandHandler<SetCountedLineComm
         const location = await requireLocation(this.locations, count.locationId);
         const book = await this.shelves.at(location.id, [sku]);
         await this.assertKnown(count, sku, book);
+        if (counted !== 0) {
+          // Remettre à zéro reste permis : l'article a pu devenir virtuel en cours de comptage.
+          await refuseVirtualKits(this.kits, [sku], "counted");
+        }
         count.setCounted(entryId, { binId, binCode: binCodeIn(location, binId), sku }, counted, {
           book,
           by: staffUserId,

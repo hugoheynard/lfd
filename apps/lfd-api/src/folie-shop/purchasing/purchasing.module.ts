@@ -32,6 +32,8 @@ import { PrismaPurchaseOrderPricingReader } from "./purchase-order/infrastructur
 import { PrismaPurchaseOrderReader } from "./purchase-order/infrastructure/prisma-purchase-order.reader.js";
 import { PrismaPurchaseOrderRepository } from "./purchase-order/infrastructure/prisma-purchase-order.repository.js";
 import { PrismaShippedOrderPieces } from "./purchase-order/infrastructure/prisma-shipped-order-pieces.js";
+import { CatalogueAndKitStandings } from "./shared/application/sku-standings.js";
+import { SkuStandingsReader } from "./shared/domain/ports/sku-standings.reader.js";
 import { ListCurrenciesHandler } from "./references/application/list-currencies.js";
 import { ListDestinationWarehousesHandler } from "./references/application/list-destination-warehouses.js";
 import { AdminPurchasingReferencesController } from "./references/http/admin-purchasing-references.controller.js";
@@ -106,6 +108,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     { provide: SupplierNameHolders, useClass: PrismaSupplierNameHolders },
     { provide: SupplierOpenOrders, useClass: PrismaSupplierOpenOrders },
     { provide: SupplierOpenInvoices, useClass: PrismaSupplierOpenInvoices },
+    { provide: SkuStandingsReader, useClass: CatalogueAndKitStandings },
     DeclareSupplierHandler,
     ChangeSupplierDetailsHandler,
     ArchiveSupplierHandler,

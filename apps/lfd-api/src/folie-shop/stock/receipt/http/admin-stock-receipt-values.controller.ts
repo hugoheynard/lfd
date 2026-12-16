@@ -8,13 +8,14 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { GetReceiptValueQuery, type ReceiptValueView } from "../application/get-receipt-value.js";
 import { SetReceiptRateCommand } from "../application/set-receipt-rate.js";
 import { rateText } from "../domain/value-objects/exchange-rate.js";
+import type { ReceiptStatus } from "../domain/entities/receipt-state.js";
 import { receiptRateSchema, type ReceiptRateBody } from "./stock-receipt-payloads.js";
 
 /** La valeur d'une réception telle que la route la rend : les millicentimes en texte, exacts. */
 export interface ReceiptValueBody {
   readonly id: string;
   readonly shipmentReference: string;
-  readonly status: string;
+  readonly status: ReceiptStatus;
   readonly currencies: readonly {
     readonly code: string;
     readonly rate: {

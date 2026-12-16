@@ -31,20 +31,24 @@ export class SalesSettlement {
 
   async settle(sales: ShopSales, shopName: string): Promise<readonly ReleasedHolder[]> {
     const { locationId } = sales;
-    const skus = sales.lines.map((line) => line.sku);
+    const skus = sales.stockPieces.map((pieces) => pieces.sku);
     const keys = skus.map((itemRef) => ({ locationId, itemRef, lotRef: NO_LOT }));
     const foreseen = await this.surplus.foresee(keys);
     await this.values.lockMany([...new Set([...skus, ...foreseen.itemRefs])].sort(compareCodes));
     const present = await this.shelves.at(locationId, skus);
     sales.measureAgainst((sku) => present.onHandOf(sku, locationId));
-    const deltas = sales.lines
+    const deltas = sales.stockPieces
       .filter((line) => line.posted > 0)
       .map(({ sku, posted }) => ({ locationId, itemRef: sku, lotRef: NO_LOT, delta: -posted }))
       .sort((a, b) => compareCodes(a.itemRef, b.itemRef));
     const released = await this.surplus.cover(deltas, foreseen);
     sales.noteReleased(released.map(({ name }) => name));
     // Relues après la relâche : le carton d'un transfert rendu au brouillon ne compte plus.
-    const exits = salePosting(locationId, sales.lines, await this.shelves.at(locationId, skus));
+    const exits = salePosting(
+      locationId,
+      sales.stockPieces,
+      await this.shelves.at(locationId, skus),
+    );
     if (exits.length > 0) {
       await this.postings.post({ type: SHOP_SALES_SOURCE_TYPE, id: sales.id }, exits);
     }

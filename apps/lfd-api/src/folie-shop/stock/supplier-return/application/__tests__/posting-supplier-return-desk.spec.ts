@@ -21,6 +21,7 @@ import { ReturnNotShippedError, TransitReturnError } from "../../domain/supplier
 import { ActiveDeparturePlacesReader } from "../active-departure-places.reader.js";
 import { NumberedSupplierReturnReferences } from "../numbered-supplier-return-references.js";
 import { PostingSupplierReturnDesk } from "../posting-supplier-return-desk.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 class HandledPostings extends StockPostings {
   constructor(private readonly handler: PostStockMovementsHandler) {
@@ -44,7 +45,17 @@ async function world() {
   const { locations, items, values, ledger, variances, uow, ids, clock } = stock;
   locations.seed(StockLocation.openShop({ id: "s", name: "Boutique", binId: "s-gen" }));
   const postings = new HandledPostings(
-    new PostStockMovementsHandler(locations, items, values, ledger, variances, uow, ids, clock),
+    new PostStockMovementsHandler(
+      locations,
+      items,
+      values,
+      ledger,
+      variances,
+      uow,
+      ids,
+      clock,
+      new InMemoryVirtualKits(),
+    ),
   );
   const entries = [
     ["w", "w-gen", "TEE", 6, 600_001n],

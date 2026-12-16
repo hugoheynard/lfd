@@ -13,7 +13,7 @@ import type { OpenDiscrepancy } from "../domain/ports/stock-discrepancy.reader.j
 
 const SKUS_MAX = 500;
 
-const discrepancyCountSchema = z.strictObject({
+export const discrepancyCountSchema = z.strictObject({
   locationId: z.string().min(1),
   /** Absents ou `null` : tous les articles en écart de la boutique. */
   skus: z.array(z.string().min(1)).min(1).max(SKUS_MAX).nullable().default(null),

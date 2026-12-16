@@ -8,8 +8,8 @@ import { onSubject } from './referential-support';
  * **Le stock de la Folie Shop** — les emplacements, les réceptions, les transferts,
  * l'allocation, le rangement, les inventaires, les pertes et les ventes de
  * boutique (`documentation/folie-shop/plan-stock.md`, § 5, § 8). Le sujet est
- * le conteneur, le transfert, l'inventaire ou la perte, par son numéro, sinon
- * l'emplacement ou l'article ; le SKU et les pièces passent au détail. Ni
+ * le conteneur, le transfert, l'inventaire, la perte ou l'assemblage, par son
+ * numéro, sinon l'emplacement, l'article ou le kit ; le SKU et les pièces passent au détail. Ni
  * montant ni taux n'est au journal.
  */
 const RECEIPT: Noun = { the: 'la réception du conteneur', a: "la réception d'un conteneur" };
@@ -21,6 +21,8 @@ const THRESHOLD: Noun = { the: 'le réglage', a: 'un réglage' };
 const SHOP: Noun = { the: 'la boutique', a: 'une boutique' };
 const ITEM: Noun = { the: "l'article", a: 'un article' };
 const LOCATION: Noun = { the: "l'emplacement", a: 'un emplacement' };
+const RECIPE: Noun = { the: 'la recette du kit', a: "la recette d'un kit" };
+const KIT_ORDER: Noun = { the: 'le numéro', a: 'un numéro' };
 
 export const FOLIE_SHOP_STOCK_PHRASES = {
   'folie_shop_stock_location.renamed': onSubject('a renommé', LOCATION),
@@ -80,4 +82,8 @@ export const FOLIE_SHOP_STOCK_PHRASES = {
   'folie_shop_stock_discrepancy.opened': onSubject('a ouvert un écart sur', ITEM),
   'folie_shop_stock_discrepancy.increased': onSubject("a augmenté l'écart sur", ITEM),
   'folie_shop_stock_discrepancy.closed': onSubject("a fermé l'écart sur", ITEM),
+  'folie_shop_kit_recipe.declared': onSubject('a déclaré', RECIPE),
+  'folie_shop_kit_recipe.archived': onSubject('a archivé', RECIPE),
+  'folie_shop_stock.kit_assembled': onSubject('a assemblé des kits, sous', KIT_ORDER),
+  'folie_shop_stock.kit_disassembled': onSubject('a désassemblé des kits, sous', KIT_ORDER),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

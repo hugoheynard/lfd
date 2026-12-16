@@ -575,6 +575,7 @@ model FolieShopStockLocation {
   rules      FolieShopStockReplenishmentRule[]
   doubts     FolieShopStockDoubt[]
   lastCounts FolieShopStockLastCount[]
+  kitOrders  FolieShopStockKitOrder[]
 
   @@index([hostedInId])
   @@map("stock_location")
@@ -1654,12 +1655,13 @@ model FolieShopStockTransferScan {
 // sous-contexte `src/folie-shop/stock/`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Les pièces qui ont leur suite de numéros : les inventaires, les pertes et
-/// les retours au fournisseur.
+/// Les pièces qui ont leur suite de numéros : les inventaires, les pertes, les
+/// retours au fournisseur et les assemblages de kits.
 enum FolieShopStockDocumentSeries {
   count
   write_off
   supplier_return
+  kit_order
 
   @@map("stock_document_series")
   @@schema("folie_shop")
@@ -1939,10 +1941,28 @@ model FolieShopStockShopSalesLine {
   quantity    Int
   posted      Int
   missing     Int
+  /// Ce qu'un kit virtuel vendu a sorti ; vide pour un article ordinaire.
+  components  FolieShopStockShopSalesComponent[]
 
   @@id([shopSalesId, itemRef])
   @@index([itemRef])
   @@map("stock_shop_sales_line")
+  @@schema("folie_shop")
+}
+
+/// Un **composant d'un kit virtuel vendu** (§ 7.5) : la ligne garde le SKU du
+/// kit, ses composants disent ce qui est sorti du stock et ce qui manquait.
+model FolieShopStockShopSalesComponent {
+  shopSalesId String                      @map("shop_sales_id")
+  kitRef      String                      @map("kit_ref")
+  line        FolieShopStockShopSalesLine @relation(fields: [shopSalesId, kitRef], references: [shopSalesId, itemRef], onDelete: Restrict)
+  itemRef     String                      @map("item_ref")
+  quantity    Int
+  posted      Int
+  missing     Int
+
+  @@id([shopSalesId, kitRef, itemRef])
+  @@map("stock_shop_sales_component")
   @@schema("folie_shop")
 }
 
@@ -2232,5 +2252,102 @@ model FolieShopPurchaseCoverage {
   withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(3)
 
   @@map("purchase_coverage")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les kits (lot S10 de documentation/folie-shop/plan-stock.md, § 7.5).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// La façon de tenir un kit (§ 7.5) : `assembled`, il a un stock réel ;
+/// `virtual`, son disponible se calcule sur ses composants.
+enum FolieShopStockKitMode {
+  assembled
+  virtual
+
+  @@map("stock_kit_mode")
+  @@schema("folie_shop")
+}
+
+/// Assembler ou désassembler.
+enum FolieShopStockKitOperation {
+  assemble
+  disassemble
+
+  @@map("stock_kit_operation")
+  @@schema("folie_shop")
+}
+
+/// La **recette d'un kit** (§ 7.5). Elle ne change jamais, elle s'archive. Une
+/// seule en service par kit : une unicité partielle posée par la migration
+/// (`stock_kit_recipe_single_active`).
+model FolieShopStockKitRecipe {
+  id         String                @id
+  /// Le SKU du kit.
+  kitRef     String                @map("kit_ref")
+  mode       FolieShopStockKitMode
+  status     FolieShopStockStatus  @default(active)
+  declaredAt DateTime              @map("declared_at") @db.Timestamptz(3)
+  archivedAt DateTime?             @map("archived_at") @db.Timestamptz(3)
+
+  components FolieShopStockKitRecipeComponent[]
+  orders     FolieShopStockKitOrder[]
+
+  @@index([kitRef])
+  @@map("stock_kit_recipe")
+  @@schema("folie_shop")
+}
+
+model FolieShopStockKitRecipeComponent {
+  recipeId String                  @map("recipe_id")
+  recipe   FolieShopStockKitRecipe @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  itemRef  String                  @map("item_ref")
+  /// Par kit.
+  quantity Int
+
+  @@id([recipeId, itemRef])
+  @@index([itemRef])
+  @@map("stock_kit_recipe_component")
+  @@schema("folie_shop")
+}
+
+/// Un **assemblage ou un désassemblage** (§ 7.5) : figé dès qu'il est écrit.
+/// Sa valeur est au registre, dans ses mouvements `kit_assembly`.
+model FolieShopStockKitOrder {
+  id          String                     @id
+  /// `KIT-<année>-<numéro>` ; jamais réécrit.
+  reference   String                     @unique
+  operation   FolieShopStockKitOperation
+  recipeId    String                     @map("recipe_id")
+  recipe      FolieShopStockKitRecipe    @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  kitRef      String                     @map("kit_ref")
+  /// Combien de kits.
+  quantity    Int
+  locationId  String                     @map("location_id")
+  location    FolieShopStockLocation     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  binId       String                     @map("bin_id")
+  binCode     String                     @map("bin_code")
+  performedBy String                     @map("performed_by")
+  performedAt DateTime                   @map("performed_at") @db.Timestamptz(3)
+
+  lines FolieShopStockKitOrderLine[]
+
+  @@index([performedAt])
+  @@index([recipeId])
+  @@index([locationId])
+  @@map("stock_kit_order")
+  @@schema("folie_shop")
+}
+
+/// Les pièces d'un composant, pour tous les kits de l'ordre.
+model FolieShopStockKitOrderLine {
+  orderId  String                 @map("order_id")
+  order    FolieShopStockKitOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  itemRef  String                 @map("item_ref")
+  quantity Int
+
+  @@id([orderId, itemRef])
+  @@map("stock_kit_order_line")
   @@schema("folie_shop")
 }

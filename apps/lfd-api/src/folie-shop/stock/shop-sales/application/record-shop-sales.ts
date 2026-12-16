@@ -8,12 +8,14 @@ import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/on
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SellableVariantsReader } from "../../../catalogue/channels/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import type { ReleasedHolder } from "../../surplus/application/surplus-reservations.js";
 import { ShopSales } from "../domain/entities/shop-sales.js";
 import { UnknownSoldSkuError } from "../domain/errors/shop-sales-errors.js";
 import { SHOP_SALES_FACTS, SHOP_SALES_SUBJECT } from "../domain/shop-sales-facts.js";
+import type { SoldPieces } from "../domain/services/sold-pieces.js";
 import { ShopSalesRepository } from "../domain/ports/shop-sales.repository.js";
 import { SalesDiscrepancies } from "./sales-discrepancies.js";
 import { SalesSettlement } from "./sales-settlement.js";
@@ -40,7 +42,7 @@ const SALES_TIMEOUT_MS = 30_000;
  * **Saisit les ventes d'une boutique** pour un jour, et rend l'identifiant du
  * lot (`plan-stock.md`, § 8). Les pièces sortent dans la limite du physique ;
  * ce qui dépasse ouvre un écart. Les promesses que le stock ne tient plus
- * sont relâchées.
+ * sont relâchées. Un kit virtuel vendu sort ses composants (§ 7.5).
  *
  * @throws {ShopSalesAlreadyRecordedError} ce jour est saisi, et le lot ne se dit pas complément.
  */
@@ -57,6 +59,7 @@ export class RecordShopSalesHandler implements ICommandHandler<RecordShopSalesCo
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly intents: OncePerIntent,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   execute({ payload, staffUserId, intentKey }: RecordShopSalesCommand): Promise<string> {
@@ -89,6 +92,7 @@ export class RecordShopSalesHandler implements ICommandHandler<RecordShopSalesCo
       today: instantToLocal(at).day,
       supplement: payload.supplement,
       lines: payload.lines,
+      kits: await this.kits.among(payload.lines.map(({ sku }) => sku)),
     });
     await this.assertKnown(sales);
     const released = await this.settlement.settle(sales, shop.name);
@@ -123,9 +127,9 @@ export class RecordShopSalesHandler implements ICommandHandler<RecordShopSalesCo
         locationId: sales.locationId,
         soldOn: sales.soldOn,
         supplement,
-        lines: sales.lines.map(({ sku, quantity, missing }) => ({
-          ...{ sku, quantity },
-          missingPieces: missing,
+        lines: sales.lines.map(({ components, ...line }) => ({
+          ...pieces(line),
+          ...(components.length === 0 ? {} : { components: components.map(pieces) }),
         })),
         released: released.map(({ type, id, name }) => ({
           ...{ holderType: type, holderId: id },
@@ -134,4 +138,9 @@ export class RecordShopSalesHandler implements ICommandHandler<RecordShopSalesCo
       },
     });
   }
+}
+
+/** Des pièces vendues, comme le journal les dit. */
+function pieces({ sku, quantity, missing }: SoldPieces) {
+  return { sku, quantity, missingPieces: missing };
 }

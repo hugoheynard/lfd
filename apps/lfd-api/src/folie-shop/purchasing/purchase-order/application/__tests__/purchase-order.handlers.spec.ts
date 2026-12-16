@@ -56,6 +56,7 @@ import {
   RemovePurchaseOrderLineHandler,
 } from "../remove-purchase-order-line.js";
 import { NOW, purchasingWorld, type PurchasingWorld } from "./purchasing-doubles.js";
+import { InMemoryVirtualKits } from "../../../../stock/channels/__tests__/in-memory-virtual-kits.js";
 
 const TODAY = instantToLocal(NOW).day;
 const YEAR = Number(TODAY.slice(0, 4));
@@ -81,7 +82,15 @@ const addPacks = (w: PurchasingWorld) =>
   new AddPackLineHandler(w.orders, w.packs, w.catalogue, w.journal, w.uow, w.ids, w.intents);
 const price = (w: PurchasingWorld) => new PricePurchaseOrderLineHandler(w.orders, w.journal, w.uow);
 const place = (w: PurchasingWorld) =>
-  new PlacePurchaseOrderHandler(w.orders, w.suppliers, w.journal, w.uow, w.clock, w.budget);
+  new PlacePurchaseOrderHandler(
+    w.orders,
+    w.suppliers,
+    w.journal,
+    w.uow,
+    w.clock,
+    w.budget,
+    new InMemoryVirtualKits(),
+  );
 
 function world(): PurchasingWorld {
   const w = purchasingWorld();

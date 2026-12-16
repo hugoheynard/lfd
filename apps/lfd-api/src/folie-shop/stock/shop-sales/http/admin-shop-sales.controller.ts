@@ -5,9 +5,10 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
-import { GetShopSalesQuery, type NamedShopSalesDetail } from "../application/get-shop-sales.js";
+import { GetShopSalesQuery } from "../application/get-shop-sales.js";
 import { ListShopSalesQuery } from "../application/list-shop-sales.js";
 import { RecordShopSalesCommand } from "../application/record-shop-sales.js";
+import type { NamedShopSalesDetail } from "../application/shop-sales-view.js";
 import {
   recordShopSalesSchema,
   shopSalesQuerySchema,

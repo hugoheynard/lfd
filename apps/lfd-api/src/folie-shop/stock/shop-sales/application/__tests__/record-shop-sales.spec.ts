@@ -9,6 +9,7 @@ import { ShopSalesRepository } from "../../domain/ports/shop-sales.repository.js
 import { RecordShopSalesHandler } from "../record-shop-sales.js";
 import { SalesDiscrepancies } from "../sales-discrepancies.js";
 import { SalesSettlement } from "../sales-settlement.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 class InMemoryShopSales extends ShopSalesRepository {
   readonly rows = new Map<string, ShopSalesSnapshot>();
@@ -30,11 +31,13 @@ function world(now: Date | null = null) {
   const sales = new InMemoryShopSales();
   const { locations, variants, shelves, surplus, values, postings, bell, discrepancies } = stock;
   const { journal, uow, ids, clock, intents } = stock;
+  const kits = new InMemoryVirtualKits();
   const handler = new RecordShopSalesHandler(
     ...([sales, locations, variants] as const),
     new SalesSettlement(shelves, surplus, values, postings, bell),
     new SalesDiscrepancies(discrepancies, journal, ids),
     ...([journal, uow, ids, now === null ? clock : new FixedClock(now), intents] as const),
+    kits,
   );
   const record = (lines: Readonly<Record<string, number>>, intentKey = "k", soldOn = CLOCK_DAY) =>
     handler.execute({
@@ -45,7 +48,7 @@ function world(now: Date | null = null) {
       staffUserId: "ana",
       intentKey,
     });
-  return { ...stock, sales, record };
+  return { ...stock, sales, record, kits };
 }
 
 describe("saisir les ventes d'une boutique", () => {
@@ -70,6 +73,29 @@ describe("saisir les ventes d'une boutique", () => {
       "folie_shop_stock_discrepancy.increased",
       "folie_shop_shop_sales.recorded",
     ]);
+  });
+
+  it("un kit virtuel vendu sort ses composants, un mouvement chacun, et garde son SKU", async () => {
+    const { record, postings, sales, discrepancies, journal, kits } = world();
+    kits.declare("CAP", { MUG: 1, TEE: 2 });
+    const id = await record({ CAP: 2 });
+    expect(postings.posted[0]?.lines).toMatchObject([
+      { itemRef: "TEE", quantity: 4, reason: "shop_sales" },
+    ]);
+    expect(sales.rows.get(id)?.lines).toMatchObject([
+      {
+        ...{ sku: "CAP", quantity: 2, posted: 0, missing: 2 },
+        components: [
+          { sku: "MUG", posted: 0, missing: 2 },
+          { sku: "TEE", posted: 4, missing: 0 },
+        ],
+      },
+    ]);
+    const open = await discrepancies.openAt("s");
+    expect(open.map((one) => [one.sku, one.pieces])).toEqual([["MUG", 2]]);
+    expect(journal.facts.at(-1)?.payload).toMatchObject({
+      lines: [{ sku: "CAP", missingPieces: 2, components: [{ sku: "MUG" }, { sku: "TEE" }] }],
+    });
   });
 
   it("une fois par intention", async () => {

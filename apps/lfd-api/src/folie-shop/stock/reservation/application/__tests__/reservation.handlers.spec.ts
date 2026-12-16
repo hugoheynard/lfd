@@ -27,6 +27,7 @@ import {
   SweepExpiredStockReservationsHandler,
 } from "../sweep-expired-stock-reservations.js";
 import { reservationWorld } from "./reservation-doubles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 /** Une liste d'échues figée : la lecture du balayage, périmée au moment où il écrit. */
 class StaleDueStockReservations extends DueStockReservations {
@@ -58,6 +59,7 @@ function place(
     world.uow,
     world.ids,
     world.clock,
+    new InMemoryVirtualKits(),
   ).execute(
     new PlaceStockReservationsCommand(
       options.holder ?? CART,

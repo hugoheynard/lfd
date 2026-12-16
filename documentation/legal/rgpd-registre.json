@@ -96,6 +96,15 @@
       "information": false
     },
     {
+      "colonne": "folie_shop.stock_kit_order.performed_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a assemblé ou désassemblé des kits (`folie_shop.stock_kit_order`, documentation/folie-shop/plan-stock.md, § 7.5). Le document ne change plus ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_shop.stock_shop_sales.recorded_by",
       "personne": "staff",
       "categorie": "auteur-geste",

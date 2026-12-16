@@ -3,6 +3,8 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { BinStockReader } from "../../availability/domain/ports/bin-stock.reader.js";
 import type { BinHolding } from "../../availability/domain/services/take-from-bins.js";
 import { StockOnHandReader } from "../../channels/stock-on-hand.reader.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import {
@@ -42,12 +44,14 @@ export class ProposeAllocationHandler implements IQueryHandler<
     private readonly locations: StockLocationRepository,
     private readonly stock: BinStockReader,
     private readonly onHand: StockOnHandReader,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   async execute(query: ProposeAllocationQuery): Promise<readonly AllocationProposalLine[]> {
     const online = await requireLocation(this.locations, query.onlineLocationId);
     const route = allocationRoute(online, query.direction);
     const skus = [...new Set(query.lines.map((line) => line.sku))];
+    await refuseVirtualKits(this.kits, skus, "moved");
     const [stock, held] = await Promise.all([
       this.stock.placed({ locationIds: [route.from, route.to], skus }),
       this.onHand.onHandOf(skus),

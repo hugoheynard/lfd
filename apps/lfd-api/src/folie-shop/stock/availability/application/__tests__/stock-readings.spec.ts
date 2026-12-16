@@ -21,6 +21,7 @@ const onHand = (sku: string, locationId: string, quantity: number): StockOnHand 
   onHand: quantity,
   reserved: 0,
   available: quantity,
+  computed: false,
 });
 
 class OnHandRows extends StockOnHandReader {

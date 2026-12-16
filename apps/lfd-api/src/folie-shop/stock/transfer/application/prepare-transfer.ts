@@ -3,6 +3,8 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { TransferReservations } from "../domain/ports/transfer-reservations.js";
@@ -18,7 +20,8 @@ export class PrepareTransferCommand {
 /**
  * **Prépare** un transfert : ses pièces sont réservées à l'origine, et ne partent
  * plus dans un panier pendant qu'on fait le carton (`plan-stock.md`, § 5.7). Le
- * trajet se revérifie : un emplacement a pu être archivé depuis le brouillon.
+ * trajet se revérifie : un emplacement a pu être archivé depuis le brouillon, et
+ * un article devenir un kit virtuel, dont les composants ne sont pas au transfert.
  *
  * @throws {StockUnavailableError} une ligne dépasse le disponible ; rien n'est réservé.
  */
@@ -31,6 +34,7 @@ export class PrepareTransferHandler implements ICommandHandler<PrepareTransferCo
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   execute(command: PrepareTransferCommand): Promise<void> {
@@ -42,6 +46,11 @@ export class PrepareTransferHandler implements ICommandHandler<PrepareTransferCo
         assertRoute(
           await requireLocation(this.locations, transfer.originId),
           await requireLocation(this.locations, transfer.destinationId),
+        );
+        await refuseVirtualKits(
+          this.kits,
+          transfer.lines.map(({ sku }) => sku),
+          "moved",
         );
         transfer.prepare(this.clock.now());
         await this.reservations.hold(transfer.id, transfer.originId, transfer.lines);

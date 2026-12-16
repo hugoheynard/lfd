@@ -28,6 +28,7 @@ import { TransferReservations } from "../../domain/ports/transfer-reservations.j
 import { TransferScanLog } from "../../domain/ports/transfer-scan-log.js";
 import { TransferRepository } from "../../domain/ports/transfer.repository.js";
 import { TransitPlace } from "../../domain/ports/transit-place.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 /** Les transferts et leurs lectures en mémoire : un agrégat neuf à chaque chargement. */
 export class InMemoryTransfers extends TransferRepository {
@@ -163,7 +164,14 @@ class HandledReservations extends TransferReservations {
     lines: readonly { readonly sku: string; readonly quantity: number }[],
   ): Promise<void> {
     const { reservations, locations, uow, ids, clock } = this.world;
-    return new PlaceStockReservationsHandler(reservations, locations, uow, ids, clock).execute({
+    return new PlaceStockReservationsHandler(
+      reservations,
+      locations,
+      uow,
+      ids,
+      clock,
+      new InMemoryVirtualKits(),
+    ).execute({
       holder: { type: "transfer", id: transferId },
       lines: lines.map(({ sku, quantity }) => ({ locationId: originId, itemRef: sku, quantity })),
       expiresAt: null,

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { VariantClassificationReader } from "../../../../catalogue/channels/index.js";
-import { ActiveWarehousesReader } from "../../../../stock/channels/index.js";
+import { ActiveWarehousesReader, VirtualKitsReader } from "../../../../stock/channels/index.js";
 import { SupplierReader } from "../../../supplier/domain/ports/supplier.reader.js";
 import {
   SalesForecasts,
@@ -58,6 +58,9 @@ type SourceFor = (sku: string) => ArticleSource;
  * produit n'est jamais des deux côtés. Un brouillon de commande compte déjà
  * comme couvert : la même pièce ne se propose pas deux fois.
  *
+ * Un kit virtuel n'y est pas : il se monte à la vente, ses composants
+ * s'achètent (§ 7.5), et leurs sorties portent déjà ses ventes.
+ *
  * Hors d'un handler : la proposition lue et le geste qui la prend comptent
  * pareil.
  */
@@ -73,6 +76,7 @@ export class PurchaseNeedsBoard {
     private readonly suppliers: SupplierReader,
     private readonly warehouses: ActiveWarehousesReader,
     private readonly catalogue: VariantClassificationReader,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   /** @param seasonId `null` : les permanents. @throws {SeasonNotFoundError} */
@@ -86,9 +90,11 @@ export class PurchaseNeedsBoard {
       this.coverages.all(),
       this.seasons.seasonalProductIds(),
     ]);
-    const articles = forecasts.articles.filter(
+    const candidates = forecasts.articles.filter(
       ({ classification }) => !seasonal.has(classification.productId),
     );
+    const virtual = await this.kits.among(candidates.map(({ sku }) => sku));
+    const articles = candidates.filter(({ sku }) => !virtual.has(sku));
     const missing = articles.map((one) => ({ one, missing: missingFor(one, coverages) }));
     const ready = missing.filter((entry) => entry.missing.length === 0).map(({ one }) => one);
     const skus = ready.map(({ sku }) => sku);
@@ -119,8 +125,10 @@ export class PurchaseNeedsBoard {
       throw new SeasonNotFoundError(seasonId);
     }
     const planned = (await this.plans.of(season)).filter(({ carryOver }) => !carryOver);
-    const short = planned
-      .flatMap(({ lines }) => lines)
+    const lines = planned.flatMap((product) => product.lines);
+    const virtual = await this.kits.among(lines.map(({ sku }) => sku));
+    const short = lines
+      .filter(({ sku }) => !virtual.has(sku))
       .map((line) => ({ line, need: Math.max(0, line.need - line.drafted) }))
       .filter(({ need }) => need > 0);
     const { sourceFor, packs } = await this.sourcesOf(
@@ -172,11 +180,16 @@ export class PurchaseNeedsBoard {
     return { packs, sourceFor: () => source };
   }
 
-  /** Un carton qui contient une déclinaison arrêtée ne se commande plus (§ 4.3). */
+  /** Un carton qui contient une déclinaison arrêtée, ou un kit virtuel, ne se commande plus (§ 4.3). */
   private async orderable(offers: readonly PackOffer[]): Promise<readonly PackOffer[]> {
     const skus = [...new Set(offers.flatMap(({ lines }) => lines.map(({ sku }) => sku)))];
-    const known = await this.catalogue.classificationsOf(skus);
-    return offers.filter(({ lines }) => lines.every(({ sku }) => known.get(sku)?.active === true));
+    const [known, virtual] = await Promise.all([
+      this.catalogue.classificationsOf(skus),
+      this.kits.among(skus),
+    ]);
+    return offers.filter(({ lines }) =>
+      lines.every(({ sku }) => known.get(sku)?.active === true && !virtual.has(sku)),
+    );
   }
 }
 

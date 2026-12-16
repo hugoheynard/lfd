@@ -5,6 +5,8 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SellableVariantsReader } from "../../../catalogue/channels/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { StockValues } from "../../ledger/domain/ports/stock-values.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import type { StockLocation } from "../../location/domain/entities/stock-location.js";
@@ -46,12 +48,14 @@ export class RaiseStockDoubtHandler implements ICommandHandler<RaiseStockDoubtCo
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   async execute({ locationId, binId, sku }: RaiseStockDoubtCommand): Promise<void> {
     await this.uow.run(async () => {
       const location = await requireLocation(this.locations, locationId);
       await this.assertKnown(location, sku);
+      await refuseVirtualKits(this.kits, [sku], "counted");
       await this.values.lockMany([sku]);
       const at = this.clock.now();
       const [open] = await this.doubts.openAt(locationId, [sku]);

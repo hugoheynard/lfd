@@ -105,7 +105,7 @@ export class InMemoryPreparedTransfers extends TransferRepository {
   }
 }
 
-class SettableThreshold extends ApprovalThresholdRepository {
+export class SettableThreshold extends ApprovalThresholdRepository {
   private current = ApprovalThreshold.unset();
 
   set(amountCents: number): void {
@@ -141,7 +141,7 @@ class InMemoryDiscrepancies extends StockDiscrepancyRepository {
   }
 }
 
-class CountingNumbering extends StockDocumentNumbering {
+export class CountingNumbering extends StockDocumentNumbering {
   private last = 0;
 
   next(): Promise<number> {

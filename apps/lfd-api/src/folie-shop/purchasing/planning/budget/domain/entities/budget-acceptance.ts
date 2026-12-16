@@ -3,7 +3,7 @@ import {
   type OrderImpact,
   type UncountedAmount,
 } from "../services/budget-board.js";
-import { NothingToAcceptError } from "../errors/budget-errors.js";
+import { BudgetMovedSinceReadError, NothingToAcceptError } from "../errors/budget-errors.js";
 
 /** Ce qui a été accepté pour une catégorie, figé. */
 export interface AcceptedCategory {
@@ -14,6 +14,14 @@ export interface AcceptedCategory {
   readonly receivedCents: number;
   readonly orderCents: number;
   /** `null` : non comparable, un taux de plan manquait. */
+  readonly overrunCents: number | null;
+  readonly uncounted: readonly UncountedAmount[];
+}
+
+/** Ce que l'écran montrait d'une catégorie à la personne qui accepte. */
+export interface SeenCategory {
+  readonly categoryId: string;
+  /** `null` : l'écran disait qu'on ne peut pas comparer. */
   readonly overrunCents: number | null;
   readonly uncounted: readonly UncountedAmount[];
 }
@@ -35,14 +43,28 @@ export interface BudgetAcceptanceSnapshot {
 export class BudgetAcceptance {
   private constructor(private readonly state: BudgetAcceptanceSnapshot) {}
 
-  /** @throws {NothingToAcceptError} la commande tient dans le budget, ou rien ne la compare. */
+  /**
+   * On n'accepte que ce qu'on a lu : une situation égale ou meilleure que celle
+   * de l'écran passe, et c'est la situation réelle qui se fige.
+   *
+   * @throws {NothingToAcceptError} la commande tient dans le budget, ou rien ne la compare.
+   * @throws {BudgetMovedSinceReadError} c'est pire que ce qui a été lu.
+   */
   static give(
-    input: Omit<BudgetAcceptanceSnapshot, "categories"> & { readonly orderReference: string },
+    input: Omit<BudgetAcceptanceSnapshot, "categories"> & {
+      readonly orderReference: string;
+      readonly seasonCode: string;
+    },
     impacts: readonly OrderImpact[],
+    seen: readonly SeenCategory[],
   ): BudgetAcceptance {
     const categories = impacts.filter(needsAcceptance).flatMap(acceptedOf);
     if (categories.length === 0) {
       throw new NothingToAcceptError(input.orderReference);
+    }
+    const read = new Map(seen.map((one) => [one.categoryId, one]));
+    if (!categories.every((now) => wasSeen(now, read.get(now.categoryId)))) {
+      throw new BudgetMovedSinceReadError(input.orderReference, input.seasonCode);
     }
     const { id, orderId, seasonId, acceptedBy, acceptedAt } = input;
     return new BudgetAcceptance({ id, orderId, seasonId, acceptedBy, acceptedAt, categories });
@@ -80,19 +102,24 @@ export class BudgetAcceptance {
  * chiffre apparu depuis, ni l'inverse : personne ne l'a vu.
  */
 function noWorse(now: AcceptedCategory, then: AcceptedCategory): boolean {
-  if (now.overrunCents !== null || then.overrunCents !== null) {
+  return wasSeen(now, then) && (now.overrunCents !== null || countedGap(now) <= countedGap(then));
+}
+
+/** La situation est-elle égale ou meilleure que ce qui a été montré ? Une catégorie jamais montrée ne l'est pas. */
+function wasSeen(now: SeenCategory, seen: SeenCategory | undefined): boolean {
+  if (seen === undefined) {
+    return false;
+  }
+  if (now.overrunCents !== null || seen.overrunCents !== null) {
     return (
       now.overrunCents !== null &&
-      then.overrunCents !== null &&
-      now.overrunCents <= then.overrunCents
+      seen.overrunCents !== null &&
+      now.overrunCents <= seen.overrunCents
     );
   }
-  const before = new Map(then.uncounted.map((one) => [one.currencyCode, one.amountMinor]));
-  return (
-    countedGap(now) <= countedGap(then) &&
-    now.uncounted.every(
-      ({ currencyCode, amountMinor }) => amountMinor <= (before.get(currencyCode) ?? 0),
-    )
+  const before = new Map(seen.uncounted.map((one) => [one.currencyCode, one.amountMinor]));
+  return now.uncounted.every(
+    ({ currencyCode, amountMinor }) => amountMinor <= (before.get(currencyCode) ?? 0),
   );
 }
 

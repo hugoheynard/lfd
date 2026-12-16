@@ -7,7 +7,6 @@ import {
   CREATED_ID_REPLAY,
   OncePerIntent,
 } from "../../../../../platform/intent/once-per-intent.js";
-import { SellableVariantsReader } from "../../../../catalogue/channels/index.js";
 import { PurchaseOrderDrafter } from "../../../purchase-order/application/purchase-order-drafter.js";
 import type { PurchaseOrder } from "../../../purchase-order/domain/entities/purchase-order.js";
 import { OrderSeasons } from "../../../purchase-order/domain/ports/order-seasons.js";
@@ -21,6 +20,7 @@ import { NothingToBuyError } from "../domain/errors/proposal-errors.js";
 import { PlanningLock } from "../domain/ports/planning-lock.js";
 import { purchaseGroups, type ProposedOrder } from "../domain/services/purchase-groups.js";
 import { PurchaseNeedsBoard } from "./purchase-needs.js";
+import { SkuStandingsReader } from "../../../shared/domain/ports/sku-standings.reader.js";
 
 /** Le calcul relit un an de ventes de tous les articles, puis écrit une ligne par article. */
 const DRAFT_TIMEOUT_MS = 30_000;
@@ -63,7 +63,7 @@ export class DraftPurchaseProposalHandler implements ICommandHandler<
     private readonly suppliers: SupplierRepository,
     private readonly packs: SupplierPackRepository,
     private readonly seasons: OrderSeasons,
-    private readonly catalogue: SellableVariantsReader,
+    private readonly catalogue: SkuStandingsReader,
     private readonly drafter: PurchaseOrderDrafter,
     private readonly lock: PlanningLock,
     private readonly uow: UnitOfWork,

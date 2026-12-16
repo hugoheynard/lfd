@@ -4,6 +4,8 @@ import { Injectable } from "@nestjs/common";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { Transfer } from "../domain/entities/transfer.js";
@@ -28,11 +30,14 @@ export interface DraftingPorts {
   readonly journal: Journal;
   readonly ids: IdGenerator;
   readonly clock: Clock;
+  readonly kits: VirtualKitsReader;
 }
 
 /**
  * Ouvre un transfert en brouillon, et rend son identifiant (`plan-stock.md`,
  * § 5.7). À appeler dans une unité de travail.
+ *
+ * @throws {VirtualKitNotStockedError} une ligne vise un kit virtuel.
  */
 export async function draftTransfer(
   ports: DraftingPorts,
@@ -40,6 +45,11 @@ export async function draftTransfer(
 ): Promise<string> {
   const origin = await requireLocation(ports.locations, payload.originLocationId);
   const destination = await requireLocation(ports.locations, payload.destinationLocationId);
+  await refuseVirtualKits(
+    ports.kits,
+    payload.lines.map(({ sku }) => sku),
+    "moved",
+  );
   const draftedAt = ports.clock.now();
   const year = Number(instantToLocal(draftedAt).day.slice(0, 4));
   const transfer = Transfer.draft({
@@ -72,11 +82,13 @@ export class TransferDrafter {
     private readonly journal: Journal,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   /** À appeler dans une unité de travail. */
   draft(payload: DraftTransferPayload): Promise<string> {
-    const { transfers, locations, numbering, journal, ids, clock } = this;
-    return draftTransfer({ transfers, locations, numbering, journal, ids, clock }, payload);
+    const { transfers, locations, numbering, journal, ids, clock, kits } = this;
+    const ports = { transfers, locations, numbering, journal, ids, clock, kits };
+    return draftTransfer(ports, payload);
   }
 }

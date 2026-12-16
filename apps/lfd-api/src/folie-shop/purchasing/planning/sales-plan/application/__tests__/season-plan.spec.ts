@@ -99,7 +99,7 @@ async function finished(w: World, productId: string) {
 
 const held = (sku: string, kind: "warehouse" | "quarantine" | "transit", available: number) => ({
   ...{ sku, locationId: kind, locationName: kind, locationKind: kind },
-  ...{ onHand: available, reserved: 0, available },
+  ...{ onHand: available, reserved: 0, available, computed: false },
 });
 
 describe("Le plan de ventes", () => {

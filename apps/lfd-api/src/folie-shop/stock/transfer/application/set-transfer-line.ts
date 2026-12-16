@@ -2,6 +2,8 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { TransferRepository } from "../domain/ports/transfer.repository.js";
 import { TRANSFER_FACTS } from "../domain/transfer-facts.js";
 import { mutateTransfer } from "./transfer-support.js";
@@ -23,6 +25,7 @@ export class SetTransferLineHandler implements ICommandHandler<SetTransferLineCo
     private readonly transfers: TransferRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   execute(command: SetTransferLineCommand): Promise<void> {
@@ -30,10 +33,12 @@ export class SetTransferLineHandler implements ICommandHandler<SetTransferLineCo
       { transfers: this.transfers, journal: this.journal, uow: this.uow },
       command.transferId,
       TRANSFER_FACTS.lineSet,
-      (transfer) =>
-        transfer.setLine(command.sku, command.quantity)
+      async (transfer) => {
+        await refuseVirtualKits(this.kits, [command.sku], "moved");
+        return transfer.setLine(command.sku, command.quantity)
           ? { sku: command.sku, quantity: command.quantity }
-          : null,
+          : null;
+      },
     );
   }
 }

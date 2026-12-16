@@ -13,6 +13,7 @@ import { DeparturePlacesReader } from "./channels/departure-places.reader.js";
 import { StockRevaluationDesk } from "./channels/stock-revaluation.desk.js";
 import { SupplierReturnReferences } from "./channels/supplier-return-references.js";
 import { SupplierReturnDesk } from "./channels/supplier-return.desk.js";
+import { VirtualKitsReader } from "./channels/virtual-kits.reader.js";
 import { COUNT_CONTROLLERS, COUNT_PROVIDERS } from "./count.providers.js";
 import { CYCLE_COUNT_CONTROLLERS, CYCLE_COUNT_PROVIDERS } from "./cycle-count.providers.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
@@ -30,6 +31,7 @@ import { PrismaStockItems } from "./ledger/infrastructure/prisma-stock-items.js"
 import { PrismaStockLedger } from "./ledger/infrastructure/prisma-stock-ledger.js";
 import { PrismaStockValueChecks } from "./ledger/infrastructure/prisma-stock-value-checks.js";
 import { PrismaStockValues } from "./ledger/infrastructure/prisma-stock-values.js";
+import { KIT_CONTROLLERS, KIT_PROVIDERS } from "./kit.providers.js";
 import { LOCATION_CONTROLLERS, LOCATION_PROVIDERS } from "./location.providers.js";
 import { RECEIPT_CONTROLLERS, RECEIPT_PROVIDERS } from "./receipt.providers.js";
 import { ConsumeStockReservationsHandler } from "./reservation/application/consume-stock-reservations.js";
@@ -55,7 +57,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
  * **Le stock de la Folie Shop** — emplacements et adresses, registre des
  * mouvements, soldes et valeur, réceptions, transferts, allocations,
  * inventaires, pertes, ventes de boutique saisies, réassort, inventaire
- * tournant (`documentation/folie-shop/plan-stock.md`, § 2, § 5, § 8 à § 10).
+ * tournant, kits (`documentation/folie-shop/plan-stock.md`, § 2, § 5, § 7.5, § 8 à § 10).
  *
  * Il lit le catalogue (quel SKU porte ce code-barres ?) par les lectures que
  * son module exporte, et demande aux achats ce que déclare
@@ -83,6 +85,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     ...VALUATION_CONTROLLERS,
     ...REPLENISHMENT_CONTROLLERS,
     ...CYCLE_COUNT_CONTROLLERS,
+    ...KIT_CONTROLLERS,
   ],
   providers: [
     ...LOCATION_PROVIDERS,
@@ -111,6 +114,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     ...VALUATION_PROVIDERS,
     ...REPLENISHMENT_PROVIDERS,
     ...CYCLE_COUNT_PROVIDERS,
+    ...KIT_PROVIDERS,
     ...SALES_HISTORY_PROVIDERS,
   ],
   exports: [
@@ -125,6 +129,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     StockValuationReader,
     SalesCostReader,
     LateTransfersSweep,
+    VirtualKitsReader,
     ...SALES_HISTORY_READINGS,
   ],
 })

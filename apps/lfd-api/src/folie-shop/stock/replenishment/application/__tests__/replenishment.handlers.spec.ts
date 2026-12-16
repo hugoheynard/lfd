@@ -34,6 +34,7 @@ import { ReplenishmentRuleBook } from "../replenishment-rule-book.js";
 import { SetProductReplenishmentHandler } from "../set-product-replenishment.js";
 import { SetReplenishmentRulesHandler } from "../set-replenishment-rules.js";
 import { WithdrawReplenishmentRulesHandler } from "../withdraw-replenishment-rules.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 class InMemoryRules extends ReplenishmentRuleRepository {
   readonly rows = new Map<string, ReplenishmentRuleSnapshot>();
@@ -96,10 +97,17 @@ class NeedsLessDrafts extends ReplenishmentNeedsReader {
 function world() {
   const w = transferWorld();
   const rules = new InMemoryRules();
-  const book = new ReplenishmentRuleBook(rules, w.locations, w.journal, w.uow);
+  const book = new ReplenishmentRuleBook(
+    rules,
+    w.locations,
+    w.journal,
+    w.uow,
+    new InMemoryVirtualKits(),
+  );
   const needs = new NeedsLessDrafts(w.transfers);
   const drafter = new TransferDrafter(
     ...([w.transfers, w.locations, w.numbering, w.journal, w.ids, w.clock] as const),
+    new InMemoryVirtualKits(),
   );
   const lock = new RecordingGestureLock();
   const draft = new DraftReplenishmentTransferHandler(

@@ -16,7 +16,7 @@ import {
 } from "../application/list-pending-approvals.js";
 import { SetApprovalThresholdCommand } from "../application/set-approval-threshold.js";
 
-const thresholdSchema = z.strictObject({ amountCents: z.number() });
+export const thresholdSchema = z.strictObject({ amountCents: z.number() });
 type ThresholdBody = z.infer<typeof thresholdSchema>;
 
 /** Ce qui attend, sans ses lignes : la fiche de chacun les donne. Les millicentimes en texte. */

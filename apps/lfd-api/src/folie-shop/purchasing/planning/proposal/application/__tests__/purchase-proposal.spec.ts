@@ -45,6 +45,7 @@ import {
 } from "../draft-purchase-proposal.js";
 import { GetPurchaseProposalHandler, GetPurchaseProposalQuery } from "../get-purchase-proposal.js";
 import { PurchaseNeedsBoard } from "../purchase-needs.js";
+import { InMemoryVirtualKits } from "../../../../../stock/channels/__tests__/in-memory-virtual-kits.js";
 
 const MONDAYS = finishedWeeks(instantToLocal(NOW).day, 53);
 
@@ -102,6 +103,7 @@ class HeldLock extends PlanningLock {
 
 function world() {
   const w = purchasingWorld();
+  const kits = new InMemoryVirtualKits();
   w.suppliers.seed(declaredSupplier());
   w.warehouses.names.set("wh-1", "Lyon");
   for (const sku of ["MUG", "TEE-M"]) {
@@ -147,6 +149,7 @@ function world() {
     new ActiveSuppliers(w.suppliers.rows),
     w.warehouses,
     catalogue.classifications,
+    kits,
   );
   const read = (seasonId: string | null = null) =>
     new GetPurchaseProposalHandler(board, catalogue.classifications).execute(
@@ -184,7 +187,7 @@ function world() {
       new ListForecastsQuery(null, { offset: 0, limit: 50 }),
     );
   const ports = { catalogue, sales, coverages, seasons, onHand, drafted, sourcing, lock };
-  return { ...w, ...ports, orderSeasons: w.seasons, read, draft, list };
+  return { ...w, ...ports, kits, orderSeasons: w.seasons, read, draft, list };
 }
 
 type World = ReturnType<typeof world>;
@@ -228,7 +231,7 @@ describe("Les prévisions", () => {
     sells(w, 6, 2);
     w.onHand.rows.push({
       ...{ sku: "MUG", locationId: "shop-1", locationName: "shop-1", locationKind: "shop" },
-      ...{ onHand: 15, reserved: 0, available: 15 },
+      ...{ onHand: 15, reserved: 0, available: 15, computed: false },
     });
     const [mug] = (await w.list()).articles;
     expect(mug).toMatchObject({
@@ -282,6 +285,17 @@ describe("La proposition de commande", () => {
     expect(orders).toMatchObject([
       { supplier: null, packs: [], lines: [{ need: 12, basis: { leadDays: null } }] },
     ]);
+  });
+
+  it("un kit virtuel ne se propose pas, ni seul, ni par un carton qui le contient", async () => {
+    const w = world();
+    sells(w, 3, 12);
+    w.coverages.weeks.set("mugs", 4);
+    await pack(w, "MUG", 12);
+    w.kits.declare("MUG", { "TEE-M": 1 });
+    const { orders, undeterminedArticles } = await w.read();
+    expect(orders).toEqual([]);
+    expect(undeterminedArticles.map(({ sku }) => sku)).toEqual(["TEE-M"]);
   });
 
   it("additionne les points de vente", async () => {

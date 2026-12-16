@@ -1,9 +1,15 @@
-import { DiscontinuedSkuError, UnknownSkuError } from "./purchasing-shared-errors.js";
+import {
+  DiscontinuedSkuError,
+  UnknownSkuError,
+  VirtualKitNotOrderableError,
+} from "./purchasing-shared-errors.js";
 
-/** Ce que les achats doivent savoir d'un SKU au catalogue : existe-t-il, est-il arrêté ? */
+/** Ce que les achats doivent savoir d'un SKU : existe-t-il, est-il arrêté, est-ce un kit monté à la vente ? */
 export interface SkuStanding {
   /** Ni arrêtée, ni supprimée. */
   readonly active: boolean;
+  /** Un kit virtuel : il n'a pas de stock à lui, ses composants s'achètent à sa place (§ 7.5). */
+  readonly virtualKit?: boolean | undefined;
 }
 
 /**
@@ -13,6 +19,7 @@ export interface SkuStanding {
  * @param standings le catalogue, par SKU ; un SKU absent n'existe pas.
  * @throws {UnknownSkuError} un SKU n'existe pas au catalogue.
  * @throws {DiscontinuedSkuError} un SKU est arrêté.
+ * @throws {VirtualKitNotOrderableError} un SKU est un kit virtuel.
  */
 export function assertOrderable(
   skus: readonly string[],
@@ -25,6 +32,9 @@ export function assertOrderable(
     }
     if (!standing.active) {
       throw new DiscontinuedSkuError(sku);
+    }
+    if (standing.virtualKit === true) {
+      throw new VirtualKitNotOrderableError(sku);
     }
   }
 }

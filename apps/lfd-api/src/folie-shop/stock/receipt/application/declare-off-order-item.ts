@@ -2,6 +2,8 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { ReceiptRepository } from "../domain/ports/receipt.repository.js";
 import { RECEIPT_FACTS } from "../domain/receipt-facts.js";
 import { mutateReceipt } from "./receipt-support.js";
@@ -27,6 +29,7 @@ export class DeclareOffOrderItemHandler implements ICommandHandler<
     private readonly receipts: ReceiptRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   execute(command: DeclareOffOrderItemCommand): Promise<void> {
@@ -34,7 +37,10 @@ export class DeclareOffOrderItemHandler implements ICommandHandler<
       { receipts: this.receipts, journal: this.journal, uow: this.uow },
       command.receiptId,
       RECEIPT_FACTS.itemOffOrder,
-      (receipt) => (receipt.declareOffOrder(command.sku) ? { sku: command.sku } : null),
+      async (receipt) => {
+        await refuseVirtualKits(this.kits, [command.sku], "received");
+        return receipt.declareOffOrder(command.sku) ? { sku: command.sku } : null;
+      },
     );
   }
 }

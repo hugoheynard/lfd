@@ -3,6 +3,8 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { VariantByBarcodeReader } from "../../../catalogue/channels/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { stockedSkus } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { distinctReadings } from "../../shared/domain/scan-readings.js";
@@ -24,8 +26,8 @@ export class RecordCountScansCommand {
  * Compte un lot de lectures (`plan-stock.md`, § 5.8, § 6) : une pièce par
  * lecture, et le solde du moment relu avec elle. Une lecture déjà reçue ne se
  * compte pas deux fois, même dans un lot recomposé ; une lecture ancienne dont
- * l'étagère a bougé depuis met sa ligne à recompter ; un code inconnu est mis
- * de côté, jamais ignoré.
+ * l'étagère a bougé depuis met sa ligne à recompter ; un code inconnu, ou celui
+ * d'un kit virtuel, est mis de côté, jamais ignoré.
  *
  * @throws {OutOfCountScopeError} une pièce hors de ce qu'on compte : rien du lot n'est compté.
  *
@@ -42,11 +44,13 @@ export class RecordCountScansHandler implements ICommandHandler<RecordCountScans
     private readonly variants: VariantByBarcodeReader,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   async execute({ countId, readings, staffUserId }: RecordCountScansCommand): Promise<void> {
     const batch = distinctReadings(readings);
-    const skus = await this.variants.skusByCode([...new Set(batch.map(({ code }) => code))]);
+    const codes = [...new Set(batch.map(({ code }) => code))];
+    const skus = await stockedSkus(this.kits, await this.variants.skusByCode(codes));
     await this.uow.run(
       async () => {
         const count = await requireCount(this.counts, countId);

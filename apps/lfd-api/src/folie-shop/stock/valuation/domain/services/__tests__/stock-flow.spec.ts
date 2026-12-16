@@ -60,6 +60,28 @@ describe("stockValuation", () => {
     expect(tee?.revaluationsMillicents).toBe(777n);
   });
 
+  it("un assemblage n'est ni une vente ni une perte : il sort et entre pour la même valeur", () => {
+    const sums = {
+      opening: SUMS.opening,
+      movements: [
+        moved("TEE", "kit_assembly", -4, -400_000n),
+        moved("CAP", "kit_assembly", -1, -7n),
+        moved("BOX", "kit_assembly", 2, 400_007n),
+      ],
+    };
+    const { totals, items } = stockValuation(
+      { ...sums, opening: [...sums.opening, { sku: "CAP", pieces: 1, valueMillicents: 7n }] },
+      [],
+    );
+    for (const flow of [totals, ...items]) {
+      expectIdentity(flow);
+      expect(flow.losses).toEqual({ pieces: 0, valueMillicents: 0n });
+    }
+    expect(totals.variationMillicents).toBe(0n);
+    expect(totals.entries.valueMillicents).toBe(-totals.exits.valueMillicents);
+    expect(salesCosts(sums.movements)).toEqual([]);
+  });
+
   it("un écart de coût n'entre pas au stock, et garde son total même sans article", () => {
     const { totals, items } = stockValuation(SUMS, [
       { sku: "TEE", amountMillicents: 40n },

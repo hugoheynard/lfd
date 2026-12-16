@@ -6,6 +6,7 @@ import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { TransferNumbering } from "../domain/ports/transfer-numbering.js";
 import { TransferRepository } from "../domain/ports/transfer.repository.js";
@@ -36,10 +37,11 @@ export class DraftTransferHandler implements ICommandHandler<DraftTransferComman
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly intents: OncePerIntent,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   execute({ payload, staffUserId, intentKey }: DraftTransferCommand): Promise<string> {
-    const { transfers, locations, numbering, journal, ids, clock } = this;
+    const { transfers, locations, numbering, journal, ids, clock, kits } = this;
     return this.intents.runSealed(
       {
         actorId: staffUserId,
@@ -50,7 +52,7 @@ export class DraftTransferHandler implements ICommandHandler<DraftTransferComman
       CREATED_ID_REPLAY,
       (seal) =>
         this.uow.run(async () => {
-          const ports = { transfers, locations, numbering, journal, ids, clock };
+          const ports = { transfers, locations, numbering, journal, ids, clock, kits };
           const id = await draftTransfer(ports, payload);
           await seal(id);
           return id;

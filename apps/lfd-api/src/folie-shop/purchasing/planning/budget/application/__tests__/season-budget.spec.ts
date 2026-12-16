@@ -19,6 +19,7 @@ import {
 import {
   BudgetAcceptanceOutdatedError,
   BudgetCategoryUnknownError,
+  BudgetMovedSinceReadError,
   NothingToAcceptError,
   OrderNotAcceptableError,
   SeasonBudgetExceededError,
@@ -56,7 +57,15 @@ async function world() {
     );
   const control = new SeasonBudgetControl(seasons, budgets, spendings, acceptances, categories);
   let intents = 0;
-  const accept = (key = `k-${String((intents += 1))}`) =>
+  /** Ce que l'écran montre maintenant, tel qu'il le renvoie. */
+  const seen = async () =>
+    (await readOrder()).categories.flatMap(({ categoryId, overrunCents, uncounted }) =>
+      categoryId === null ? [] : [{ categoryId, overrunCents, uncounted }],
+    );
+  const accept = async (
+    key = `k-${String((intents += 1))}`,
+    read?: Awaited<ReturnType<typeof seen>>,
+  ) =>
     new AcceptOrderBudgetHandler(
       w.orders,
       seasons,
@@ -69,7 +78,7 @@ async function world() {
       w.ids,
       w.clock,
       w.intents,
-    ).execute(new AcceptOrderBudgetCommand("po-1", "staff-1", key));
+    ).execute(new AcceptOrderBudgetCommand("po-1", read ?? (await seen()), "staff-1", key));
   const read = () =>
     new GetSeasonBudgetHandler(seasons.reader, budgets, spendings, categories).execute(
       new GetSeasonBudgetQuery("se-1"),
@@ -83,7 +92,7 @@ async function world() {
       acceptances,
       categories,
     ).execute(new GetOrderBudgetQuery("po-1"));
-  const other = { purchases, received, acceptances, control, accept, read, readOrder };
+  const other = { purchases, received, acceptances, control, accept, seen, read, readOrder };
   return { ...w, seasons, budgets, setBudget, setRate, ...other };
 }
 
@@ -239,11 +248,25 @@ describe("Passer une commande qui dépasse", () => {
 
   it("un envoi rejoué plus tard n'accepte pas ce qui a grandi entre-temps", async () => {
     const w = await drafted(3_000);
-    await w.accept("k-rejoue");
+    const read = await w.seen();
+    await w.accept("k-rejoue", read);
     await w.setBudget("tees", 1);
-    await w.accept("k-rejoue");
+    await w.accept("k-rejoue", read);
     expect(w.acceptances.rows).toHaveLength(1);
     await expect(w.control.clear(order())).rejects.toThrow(BudgetAcceptanceOutdatedError);
+  });
+
+  /** Régression : l'accord figeait la situation de l'envoi, pire que celle de l'écran. */
+  it("le budget a baissé entre la lecture et l'envoi : rien n'est accepté, et rien ne s'inscrit", async () => {
+    const w = await drafted(3_000);
+    const read = await w.seen();
+    await w.setBudget("tees", 2_999);
+    const facts = w.journal.facts.length;
+    await expect(w.accept("k", read)).rejects.toThrow(BudgetMovedSinceReadError);
+    expect(w.acceptances.rows).toEqual([]);
+    expect(w.journal.facts).toHaveLength(facts);
+    await w.accept();
+    expect(w.acceptances.rows).toMatchObject([{ categories: [{ overrunCents: 1_001 }] }]);
   });
 
   it("la commande elle-même a grandi : l'accord ne vaut plus", async () => {

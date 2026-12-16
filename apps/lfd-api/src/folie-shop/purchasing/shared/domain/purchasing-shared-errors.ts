@@ -33,6 +33,16 @@ export class DiscontinuedSkuError extends BusinessError {
   }
 }
 
+/** Il ne se recevrait pas : le stock refuse toute pièce sous ce SKU. */
+export class VirtualKitNotOrderableError extends BusinessError {
+  constructor(sku: string) {
+    super(
+      "folie_shop.purchasing.virtual_kit",
+      `« ${sku} » est un kit virtuel, monté à la vente : il ne se commande pas à un fournisseur. Commandez ses composants.`,
+    );
+  }
+}
+
 export class InvalidReversalReasonError extends DomainError {
   constructor(max: number) {
     super(

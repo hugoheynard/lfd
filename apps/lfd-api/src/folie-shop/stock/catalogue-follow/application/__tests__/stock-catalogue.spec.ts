@@ -7,6 +7,7 @@ import {
 import { StockTotalsReader } from "../../domain/stock-totals.reader.js";
 import { ListArchivedProductStockHandler } from "../list-archived-product-stock.js";
 import { ListVariantsWithoutStockHandler } from "../list-variants-without-stock.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 const variant = (sku: string): NamedVariant => ({
   ...{ sku, productId: `p-${sku}` },
@@ -46,7 +47,11 @@ describe("le stock face au catalogue", () => {
   });
 
   it("montre les déclinaisons actives sans une pièce", async () => {
-    const without = await new ListVariantsWithoutStockHandler(new Totals(), new Active()).execute();
+    const without = await new ListVariantsWithoutStockHandler(
+      new Totals(),
+      new Active(),
+      new InMemoryVirtualKits(),
+    ).execute();
     expect(without.map((one) => one.sku)).toEqual(["CAP"]);
   });
 });

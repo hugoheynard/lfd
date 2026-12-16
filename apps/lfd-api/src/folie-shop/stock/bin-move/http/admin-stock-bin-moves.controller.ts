@@ -11,7 +11,7 @@ import { MoveBetweenBinsCommand } from "../application/move-between-bins.js";
 const LINES_MAX = 500;
 
 /** La forme seulement : les quantités et les adresses se refusent dans le domaine. */
-const binMovesSchema = z.strictObject({
+export const binMovesSchema = z.strictObject({
   locationId: z.string().min(1),
   lines: z
     .array(

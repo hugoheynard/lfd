@@ -32,7 +32,18 @@ export class PrismaShopSalesRepository extends ShopSalesRepository {
       throw error;
     }
     await this.prisma.folieShopStockShopSalesLine.createMany({
-      data: lines.map(({ sku, ...line }) => ({ ...line, shopSalesId: columns.id, itemRef: sku })),
+      data: lines.map(({ sku, quantity, posted, missing }) => ({
+        ...{ quantity, posted, missing },
+        ...{ shopSalesId: columns.id, itemRef: sku },
+      })),
+    });
+    await this.prisma.folieShopStockShopSalesComponent.createMany({
+      data: lines.flatMap(({ sku: kitRef, components }) =>
+        components.map(({ sku, ...pieces }) => ({
+          ...pieces,
+          ...{ shopSalesId: columns.id, kitRef, itemRef: sku },
+        })),
+      ),
     });
   }
 }

@@ -59,6 +59,16 @@ export class BudgetAcceptanceOutdatedError extends BusinessError {
   }
 }
 
+/** Aucun montant, pour la même raison ; l'écran les relit, sous son droit. */
+export class BudgetMovedSinceReadError extends BusinessError {
+  constructor(order: string, season: string) {
+    super(
+      "folie_shop.season_budget.moved_since_read",
+      `Le budget de ${season} a bougé depuis que vous avez lu ce que la commande ${order} y fait, et rien n'a été accepté. Relisez-le, puis donnez votre accord.`,
+    );
+  }
+}
+
 export class NothingToAcceptError extends BusinessError {
   constructor(order: string) {
     super(

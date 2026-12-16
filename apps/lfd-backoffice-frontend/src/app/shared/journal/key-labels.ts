@@ -527,6 +527,10 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   shopSalesId: 'Ventes (identifiant)',
   countId: 'Inventaire (identifiant)',
   countReference: 'Inventaire',
+  // Les kits (`folie-shop/plan-stock.md`, § 7.5).
+  components: 'Composants',
+  kitSku: 'Kit',
+  kits: 'Nombre de kits',
   // Le réassort et l’inventaire tournant (`folie-shop/plan-stock.md`, § 10.1, § 10.4).
   minimumPieces: 'Minimum (pièces)',
   targetPieces: 'Cible (pièces)',

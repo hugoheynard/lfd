@@ -7,7 +7,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { RaiseStockDoubtCommand } from "../application/raise-stock-doubt.js";
 
-const raiseDoubtSchema = z.strictObject({
+export const raiseDoubtSchema = z.strictObject({
   /** L'entrepôt. */
   locationId: z.string().min(1),
   /** L'étagère trouvée vide. */

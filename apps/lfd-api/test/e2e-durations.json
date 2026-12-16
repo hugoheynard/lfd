@@ -334,6 +334,7 @@
   "test/folie-shop-cost-reversals.e2e-spec.ts": 24000,
   "test/folie-shop-cycle-counts.e2e-spec.ts": 20000,
   "test/folie-shop-forecasts.e2e-spec.ts": 20000,
+  "test/folie-shop-kits.e2e-spec.ts": 33500,
   "test/folie-shop-listing.e2e-spec.ts": 13800,
   "test/folie-shop-product-details.e2e-spec.ts": 12400,
   "test/folie-shop-product-garment.e2e-spec.ts": 14000,

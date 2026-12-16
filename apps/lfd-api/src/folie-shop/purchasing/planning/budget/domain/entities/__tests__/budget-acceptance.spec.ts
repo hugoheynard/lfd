@@ -1,6 +1,6 @@
-import { NothingToAcceptError } from "../../errors/budget-errors.js";
+import { BudgetMovedSinceReadError, NothingToAcceptError } from "../../errors/budget-errors.js";
 import type { OrderImpact } from "../../services/budget-board.js";
-import { BudgetAcceptance } from "../budget-acceptance.js";
+import { BudgetAcceptance, type SeenCategory } from "../budget-acceptance.js";
 
 /** Un dépassement de 100 sur un budget de 1000, sauf ce que le test change. */
 const impact = (overrides: Partial<OrderImpact> = {}): OrderImpact => ({
@@ -14,14 +14,22 @@ const unknown = (overrides: Partial<OrderImpact> = {}) =>
     ...{ orderCents: 0, overrunCents: null, verdict: "unknown", uncounted: uncounted(500) },
     ...overrides,
   });
-const give = (...impacts: readonly OrderImpact[]) =>
+/** Ce que l'écran montrait, tel que la lecture le rend. */
+const seen = (...impacts: readonly OrderImpact[]): readonly SeenCategory[] =>
+  impacts.flatMap(({ categoryId, overrunCents, uncounted: missing }) =>
+    categoryId === null ? [] : [{ categoryId, overrunCents, uncounted: missing }],
+  );
+const giveSeen = (read: readonly SeenCategory[], ...impacts: readonly OrderImpact[]) =>
   BudgetAcceptance.give(
     {
       ...{ id: "ac-1", orderId: "po-1", orderReference: "PO-1", seasonId: "se-1" },
+      seasonCode: "PE27",
       ...{ acceptedBy: "staff-1", acceptedAt: new Date(0) },
     },
     impacts,
+    read,
   );
+const give = (...impacts: readonly OrderImpact[]) => giveSeen(seen(...impacts), ...impacts);
 
 describe("L'accord de dépasser un budget", () => {
   it("fige ce qui dépasse, et rien de ce qui tient", () => {
@@ -71,5 +79,34 @@ describe("L'accord de dépasser un budget", () => {
   it("un chiffre que personne n'a vu n'est pas couvert, ni un inconnu apparu depuis", () => {
     expect(give(unknown()).covers("se-1", [impact({ overrunCents: 1 })])).toBe(false);
     expect(give(impact()).covers("se-1", [unknown()])).toBe(false);
+  });
+});
+
+describe("On n'accepte que ce qu'on a lu", () => {
+  it("égal ou meilleur passe, et c'est la situation réelle qui se fige", () => {
+    const read = seen(impact({ overrunCents: 120 }));
+    expect(giveSeen(read, impact()).toPersistence().categories).toMatchObject([
+      { overrunCents: 100 },
+    ]);
+    expect(() => giveSeen(seen(impact()), impact())).not.toThrow();
+  });
+
+  it.each([
+    ["un centime de plus", seen(impact()), impact({ overrunCents: 101 })],
+    ["une catégorie que l'écran ne montrait pas", seen(), impact()],
+    ["elle tenait, elle dépasse", seen(impact({ overrunCents: 0 })), impact({ overrunCents: 1 })],
+    ["un chiffre que personne n'a vu", seen(unknown()), impact({ overrunCents: 1 })],
+    ["un inconnu apparu depuis", seen(impact()), unknown()],
+    ["une devise sans taux de plus", seen(unknown()), unknown({ uncounted: uncounted(1, "USD") })],
+    ["la même devise, plus lourde", seen(unknown()), unknown({ uncounted: uncounted(501) })],
+  ])("%s : refusé, sans montant", (_, read, now) => {
+    const refused = () => giveSeen(read, now);
+    expect(refused).toThrow(BudgetMovedSinceReadError);
+    expect(refused).toThrow(/Relisez/u);
+    expect(refused).not.toThrow(/\d{3}|€/u);
+  });
+
+  it("une catégorie lue qui ne dépasse plus ne retient rien", () => {
+    expect(() => giveSeen(seen(impact(), impact({ categoryId: "mugs" })), impact())).not.toThrow();
   });
 });

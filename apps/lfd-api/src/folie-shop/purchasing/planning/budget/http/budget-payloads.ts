@@ -6,6 +6,30 @@ import { z } from "zod";
 export const seasonBudgetSchema = z.strictObject({ budgetCents: z.number().nullable() });
 export type SeasonBudgetBody = z.infer<typeof seasonBudgetSchema>;
 
+const CATEGORIES_MAX = 500;
+const CURRENCIES_MAX = 200;
+
+/** Ce que l'écran montrait à la personne qui accepte, tel que la lecture le lui a donné. */
+export const acceptOrderBudgetSchema = z.strictObject({
+  seen: z
+    .array(
+      z.strictObject({
+        categoryId: z.string().min(1),
+        overrunCents: z.number().int().nullable(),
+        uncounted: z
+          .array(
+            z.strictObject({
+              currencyCode: z.string().min(1),
+              amountMinor: z.number().int().min(0),
+            }),
+          )
+          .max(CURRENCIES_MAX),
+      }),
+    )
+    .max(CATEGORIES_MAX),
+});
+export type AcceptOrderBudgetBody = z.infer<typeof acceptOrderBudgetSchema>;
+
 /** Combien d'unités de la devise valent un euro, comme la banque l'affiche ; `null` : plus de taux. */
 export const planRateSchema = z.strictObject({ perEuro: z.string().nullable() });
 export type PlanRateBody = z.infer<typeof planRateSchema>;

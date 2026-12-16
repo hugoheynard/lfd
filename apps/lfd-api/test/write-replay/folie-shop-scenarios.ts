@@ -515,6 +515,16 @@ const PLANNING_SCENARIOS: ScenarioSet = {
   )]: async ({ ctx }) => ({
     sub: STAFF,
     path: `${SEASON_BUDGETS}/orders/${await seededOverBudgetOrder(ctx)}/accept`,
+    // Dix pièces à 4,50 $, sans taux de plan : ce que l'écran montre ne se compare pas.
+    body: {
+      seen: [
+        {
+          categoryId: (await ctx.prisma.folieShopProduct.findFirstOrThrow()).categoryId,
+          overrunCents: null,
+          uncounted: [{ currencyCode: "USD", amountMinor: 4_500 }],
+        },
+      ],
+    },
   }),
   [routeKey(
     "folie-shop/purchasing/planning/proposal/http/admin-purchase-proposals.controller.ts",
@@ -615,16 +625,75 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
   },
 };
 
+const KIT_RECIPES = "/folie-shop/admin/stock/kit-recipes";
+const KIT_ORDERS = "/folie-shop/admin/stock/kit-orders";
+
+/** Un second mug, dans la catégorie du premier ; son SKU. */
+async function seededOtherSku(ctx: E2eContext): Promise<string> {
+  const { categoryId } = await ctx.prisma.folieShopProduct.findFirstOrThrow();
+  const product = await ctx
+    .asSub(STAFF)
+    .post("/folie-shop/admin/products")
+    .set(INTENT_KEY, freshIntent())
+    .send({ name: { fr: "Coffret Folie" }, categoryId })
+    .expect(201);
+  const { variants } = jsonBody<{ variants: readonly { sku: string }[] }>(
+    await ctx
+      .asSub(STAFF)
+      .get(`/folie-shop/admin/products/${jsonBody<{ id: string }>(product).id}`)
+      .expect(200),
+  );
+  return variants[0]?.sku ?? "";
+}
+
+/** La recette d'un kit de deux mugs, pas encore déclarée. */
+async function kitRecipeBody(ctx: E2eContext) {
+  const component = await seededSku(ctx);
+  const kitSku = await seededOtherSku(ctx);
+  return { kitSku, mode: "assembled", components: [{ sku: component, quantity: 2 }] };
+}
+
+/** Un kit à assembler ou à défaire, les pièces qu'il faut à une adresse. */
+async function seededKitOrder(ctx: E2eContext, operation: "assemble" | "disassemble") {
+  const body = await kitRecipeBody(ctx);
+  const recipe = await ctx
+    .asSub(STAFF)
+    .post(KIT_RECIPES)
+    .set(INTENT_KEY, freshIntent())
+    .send(body)
+    .expect(201);
+  const leaving = operation === "assemble" ? body.components[0]?.sku : body.kitSku;
+  const { locationId, binId } = await seededStock(ctx, leaving);
+  return {
+    sub: STAFF,
+    path: `${KIT_ORDERS}/${operation}`,
+    body: { recipeId: jsonBody<{ id: string }>(recipe).id, locationId, binId, quantity: 1 },
+  };
+}
+
+const KIT_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/stock/kit/http/admin-kit-recipes.controller.ts", "declare")]: async ({
+    ctx,
+  }) => ({ sub: STAFF, path: KIT_RECIPES, body: await kitRecipeBody(ctx) }),
+  [routeKey("folie-shop/stock/kit/http/admin-kit-orders.controller.ts", "assemble")]: ({ ctx }) =>
+    seededKitOrder(ctx, "assemble"),
+  [routeKey("folie-shop/stock/kit/http/admin-kit-orders.controller.ts", "disassemble")]: ({
+    ctx,
+  }) => seededKitOrder(ctx, "disassemble"),
+};
+
 /**
  * Le catalogue de la Folie Shop : la déclaration d'une grille de tailles, d'une catégorie, d'une
  * collection, et le brouillon d'un produit. Le stock : l'ouverture d'un emplacement, d'une quarantaine,
  * d'une réception, un transfert en brouillon, une allocation, un rangement, un inventaire, une
- * perte, un lot de ventes, l'inventaire de ses écarts.
+ * perte, un lot de ventes, l'inventaire de ses écarts, la recette d'un kit, son assemblage et son
+ * inverse.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
  * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage, un frais
  * tardif, une facture fournisseur ; une saison, la commande que son plan propose.
  */
 export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
+  ...KIT_SCENARIOS,
   [routeKey(
     "folie-shop/catalogue/reference/size-chart/http/admin-size-charts.controller.ts",
     "declare",

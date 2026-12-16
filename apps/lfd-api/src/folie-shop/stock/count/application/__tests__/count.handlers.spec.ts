@@ -34,6 +34,7 @@ import { RecordCountScansHandler } from "../record-count-scans.js";
 import { RecountLineHandler } from "../recount-line.js";
 import { SendBackStockCountHandler } from "../send-back-stock-count.js";
 import { SetCountedLineHandler } from "../set-counted-line.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 class InMemoryCounts extends StockCountRepository {
   readonly rows = new Map<string, CountSnapshot>();
@@ -85,14 +86,17 @@ function world() {
   );
   const opener = new CountOpener(
     ...([counts, locations, shelves, variants, stock.numbering, journal, ids, clock] as const),
+    new InMemoryVirtualKits(),
   );
   const handlers = {
     open: new OpenStockCountHandler(opener, uow, intents),
     scan: new RecordCountScansHandler(
       ...([counts, locations, log, shelves, new KnownBarcodes(), uow, clock] as const),
+      new InMemoryVirtualKits(),
     ),
     set: new SetCountedLineHandler(
       ...([counts, locations, log, shelves, variants, journal, uow, clock] as const),
+      new InMemoryVirtualKits(),
     ),
     recount: new RecountLineHandler(counts, log, journal, uow, clock),
     dismiss: new DismissCountScanHandler(counts, journal, uow, clock),

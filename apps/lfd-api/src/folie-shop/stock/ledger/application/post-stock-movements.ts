@@ -6,6 +6,8 @@ import { Clock } from "../../../../platform/time/clock.js";
 import type { StockLocation } from "../../location/domain/entities/stock-location.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { requireLocation } from "../../location/application/location-support.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { StockShortageError } from "../domain/errors/ledger-errors.js";
 import { CostVariances } from "../domain/ports/cost-variances.js";
 import { StockItems } from "../domain/ports/stock-items.js";
@@ -39,6 +41,11 @@ export class PostStockMovementsCommand {
  * registre et les soldes s'écrivent — une sortie au-delà du physique y est
  * refusée par la ligne du solde, et toute l'écriture est annulée.
  *
+ * Un kit virtuel n'a ni pièce ni valeur : le refus se lit APRÈS le verrou, que
+ * prend aussi la déclaration de sa recette. Aucune pièce n'entre donc sous un
+ * SKU qui devient virtuel au même moment.
+ *
+ * @throws {VirtualKitNotStockedError} une ligne vise un kit virtuel.
  * @throws {StockShortageError} une sortie au-delà du libre d'une adresse ou d'un emplacement.
  *
  * @sans-journal le registre des mouvements EST la trace du stock : daté,
@@ -55,6 +62,7 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
     private readonly uow: UnitOfWork,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   async execute(command: PostStockMovementsCommand): Promise<void> {
@@ -63,6 +71,7 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
       const locations = await this.loadLocations(posting.locationIds);
       assertPlacements(posting.lines, locations);
       const values = await this.values.lockMany(posting.itemRefs);
+      await refuseVirtualKits(this.kits, piecesOf(posting), "moved");
       const created = posting.newItems(
         await this.items.loadMany(posting.itemRefs),
         this.clock.now(),
@@ -99,6 +108,13 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
     }
     return loaded;
   }
+}
+
+/** Les articles dont des pièces bougent ; un coût connu après coup n'en bouge aucune. */
+function piecesOf({ lines }: StockPosting): readonly string[] {
+  return [
+    ...new Set(lines.filter(({ kind }) => kind !== "revaluation").map(({ itemRef }) => itemRef)),
+  ];
 }
 
 /** Le code d'une adresse, cherché aussi chez l'entrepôt hôte d'un en-ligne. */

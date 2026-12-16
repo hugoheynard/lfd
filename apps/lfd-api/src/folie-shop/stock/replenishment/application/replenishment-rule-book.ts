@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import {
@@ -30,14 +32,23 @@ export class ReplenishmentRuleBook {
     private readonly locations: StockLocationRepository,
     private readonly journal: Journal,
     private readonly uow: UnitOfWork,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
-  /** @throws {NotAPointOfSaleError | InvalidReplenishmentLevelsError | DuplicateReplenishmentSkuError} */
+  /**
+   * @throws {NotAPointOfSaleError | InvalidReplenishmentLevelsError | DuplicateReplenishmentSkuError}
+   * @throws {VirtualKitNotStockedError} un kit virtuel n'a pas de seuil.
+   */
   async set(locationId: string, lines: readonly LevelsOfSku[]): Promise<void> {
     assertOnce(lines);
     await this.uow.run(async () => {
       const location = await requireLocation(this.locations, locationId);
       assertPointOfSale(location);
+      await refuseVirtualKits(
+        this.kits,
+        lines.map(({ sku }) => sku),
+        "replenished",
+      );
       const known = await this.rules.loadMany(
         locationId,
         lines.map(({ sku }) => sku),

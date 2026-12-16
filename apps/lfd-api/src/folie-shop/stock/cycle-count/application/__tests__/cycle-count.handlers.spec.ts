@@ -23,6 +23,7 @@ import {
   SettableSalesCosts,
   SettableScopes,
 } from "./cycle-count-doubles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 /** Ouvrir un inventaire le rend visible aux suivants, comme la requête des inventaires ouverts. */
 class CountsSeenAsOpen extends StockCountRepository {
@@ -70,6 +71,7 @@ function world() {
   );
   const opener = new CountOpener(
     ...([counts, locations, shelves, variants, stock.numbering, journal, ids, clock] as const),
+    new InMemoryVirtualKits(),
   );
   const open = new OpenCycleCountHandler(board, opener, lock, uow, intents);
   return {
@@ -82,6 +84,7 @@ function world() {
       open.execute(new OpenCycleCountCommand({ warehouseId, skus }, "ana", key)),
     doubt: new RaiseStockDoubtHandler(
       ...([doubts, locations, shelves, variants, stock.values, journal, uow, ids, clock] as const),
+      new InMemoryVirtualKits(),
     ),
     setCadence: new SetCountCadenceHandler(cadences, journal, uow),
   };

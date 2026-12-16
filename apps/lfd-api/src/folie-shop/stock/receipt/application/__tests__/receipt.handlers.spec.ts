@@ -39,6 +39,7 @@ import { RecordReceiptScansCommand, RecordReceiptScansHandler } from "../record-
 import { ValidateReceiptCommand, ValidateReceiptHandler } from "../validate-receipt.js";
 import { receiptWorld, type ReceiptWorld } from "./receipt-doubles.js";
 import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 let world: ReceiptWorld;
 let receiptId: string;
@@ -75,6 +76,7 @@ const scan = (...readings: readonly (readonly [string, string])[]) =>
     world.packages,
     world.uow,
     world.clock,
+    new InMemoryVirtualKits(),
   ).execute(
     new RecordReceiptScansCommand(
       receiptId,
@@ -83,9 +85,13 @@ const scan = (...readings: readonly (readonly [string, string])[]) =>
   );
 
 const correct = (sku: string, good: number, damaged = 0) =>
-  new CorrectReceiptCountHandler(world.receipts, world.barcodes, world.journal, world.uow).execute(
-    new CorrectReceiptCountCommand(receiptId, sku, { good, damaged }),
-  );
+  new CorrectReceiptCountHandler(
+    world.receipts,
+    world.barcodes,
+    world.journal,
+    world.uow,
+    new InMemoryVirtualKits(),
+  ).execute(new CorrectReceiptCountCommand(receiptId, sku, { good, damaged }));
 
 const validate = () =>
   new ValidateReceiptHandler(
@@ -251,9 +257,12 @@ describe("valider", () => {
     });
     world.shipments.rows.length = 0;
     const declare = (sku: string) =>
-      new DeclareOffOrderItemHandler(world.receipts, world.journal, world.uow).execute(
-        new DeclareOffOrderItemCommand(receiptId, sku),
-      );
+      new DeclareOffOrderItemHandler(
+        world.receipts,
+        world.journal,
+        world.uow,
+        new InMemoryVirtualKits(),
+      ).execute(new DeclareOffOrderItemCommand(receiptId, sku));
     const state = world.receipts.rows.get(receiptId);
     if (state !== undefined) {
       const lines = state.lines.filter((line) => line.sku === "MUG");
@@ -398,9 +407,12 @@ describe("tout hors commande : rien ne se répartit", () => {
       lastAverageMillicents: 250_000n,
     });
     await correct("TEE", 3, 1);
-    await new DeclareOffOrderItemHandler(world.receipts, world.journal, world.uow).execute(
-      new DeclareOffOrderItemCommand(receiptId, "TEE"),
-    );
+    await new DeclareOffOrderItemHandler(
+      world.receipts,
+      world.journal,
+      world.uow,
+      new InMemoryVirtualKits(),
+    ).execute(new DeclareOffOrderItemCommand(receiptId, "TEE"));
     await validate();
     // 4 pièces au dernier coût moyen (2,50 €) : 10 € de marchandise, pas un centime de frais.
     const held = [...world.values.rows.values()].reduce(
@@ -488,9 +500,12 @@ describe("reposer un geste à l'identique ne trace rien", () => {
       world.uow,
     ).execute(new ChangeReceivingBinCommand(receiptId, binId));
   const declare = (sku: string) =>
-    new DeclareOffOrderItemHandler(world.receipts, world.journal, world.uow).execute(
-      new DeclareOffOrderItemCommand(receiptId, sku),
-    );
+    new DeclareOffOrderItemHandler(
+      world.receipts,
+      world.journal,
+      world.uow,
+      new InMemoryVirtualKits(),
+    ).execute(new DeclareOffOrderItemCommand(receiptId, sku));
 
   it("la même adresse, le même hors commande", async () => {
     await changeBin("w-gen");

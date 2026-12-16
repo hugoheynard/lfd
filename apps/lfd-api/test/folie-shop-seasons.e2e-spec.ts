@@ -104,8 +104,23 @@ async function scene(budgetCents: number) {
 }
 
 const place = (id: string, agent = admin()) => agent.post(`${ORDERS}/${id}/place`);
-const accept = (id: string, agent = admin()) =>
-  agent.post(`${BUDGETS}/orders/${id}/accept`).set(INTENT_KEY, freshIntent());
+interface SeenRead {
+  readonly categoryId: string | null;
+  readonly overrunCents: number | null;
+  readonly uncounted: readonly { readonly currencyCode: string; readonly amountMinor: number }[];
+}
+/** Ce que l'écran montre maintenant, tel qu'il le renvoie avec l'accord. */
+const seenOn = async (id: string) =>
+  jsonBody<{ categories: readonly SeenRead[] }>(
+    await admin().get(`${BUDGETS}/orders/${id}`).expect(200),
+  ).categories.flatMap(({ categoryId, overrunCents, uncounted }) =>
+    categoryId === null ? [] : [{ categoryId, overrunCents, uncounted }],
+  );
+const acceptSeen = (id: string, seen: readonly object[], agent = admin()) =>
+  agent.post(`${BUDGETS}/orders/${id}/accept`).set(INTENT_KEY, freshIntent()).send({ seen });
+const accept = async (id: string, status = 204, agent = admin()): Promise<void> => {
+  await acceptSeen(id, await seenOn(id), agent).expect(status);
+};
 const orderBudget = async (id: string) =>
   jsonBody<object>(await admin().get(`${BUDGETS}/orders/${id}`).expect(200));
 
@@ -159,7 +174,7 @@ describe("Folie Shop — le budget d'achat", () => {
     const id = await order(100);
     expect(await budgetOf(seasonId)).toMatchObject([{ engagedCents: 0, remainingCents: 100_000 }]);
     await place(id).expect(409);
-    await accept(id).expect(204);
+    await accept(id);
     await place(id).expect(204);
     expect(await budgetOf(seasonId)).toMatchObject([{ engagedCents: 0, missingRates: ["USD"] }]);
     await rate("1,25");
@@ -188,8 +203,8 @@ describe("Folie Shop — le budget d'achat", () => {
       categories: [{ verdict: "exceeded", orderCents: 40_000, overrunCents: 1 }],
     });
     await place(id).send({ acceptBudgetOverrun: true }).expect(409);
-    await accept(id).expect(204);
-    await accept(id).expect(204);
+    await accept(id);
+    await accept(id);
     expect(await orderBudget(id)).toMatchObject({
       acceptanceNeeded: false,
       acceptance: { covers: true, categories: [{ categoryId, overrunCents: 1 }] },
@@ -204,10 +219,10 @@ describe("Folie Shop — le budget d'achat", () => {
     expect(await orderBudget(id)).toMatchObject({
       ...{ acceptanceNeeded: true, acceptance: { covers: false } },
     });
-    await accept(id).expect(204);
+    await accept(id);
     await place(id).expect(204);
     await place(id).expect(204);
-    await accept(id).expect(409);
+    await accept(id, 409);
     expect(await orderBudget(id)).toMatchObject({ acceptance: { covers: null } });
     const given = await ctx.prisma.folieShopOrderBudgetAcceptance.findMany({
       include: { lines: true },
@@ -225,6 +240,29 @@ describe("Folie Shop — le budget d'achat", () => {
     await expect(
       ctx.prisma.folieShopOrderBudgetAcceptanceLine.deleteMany({ where: { categoryId } }),
     ).rejects.toThrow(/ajout seulement/u);
+  });
+
+  /** Régression : l'accord figeait la situation de l'envoi, pire que celle que l'écran montrait. */
+  it("n'accepte que ce qui a été lu : le budget a baissé entre-temps, il faut relire", async () => {
+    const { seasonId, categoryId, rate, order } = await scene(39_999);
+    await rate("1.25");
+    const id = await order(100);
+    const read = await seenOn(id);
+    const budget = (budgetCents: number) =>
+      admin()
+        .put(`${BUDGETS}/${seasonId}/categories/${categoryId}`)
+        .send({ budgetCents })
+        .expect(204);
+    await budget(39_998);
+    const refused = messageOf(await acceptSeen(id, read).expect(409));
+    expect(refused).toContain("Relisez");
+    expect(refused).not.toMatch(/400|399|0,0|€/u);
+    expect(await ctx.prisma.folieShopOrderBudgetAcceptance.count()).toBe(0);
+    await acceptSeen(id, []).expect(409);
+    await admin().post(`${BUDGETS}/orders/${id}/accept`).set(INTENT_KEY, freshIntent()).expect(400);
+    await budget(40_000 - 1);
+    await acceptSeen(id, read).expect(204);
+    await place(id).expect(204);
   });
 
   it("deux commandes passées ensemble ne se croient pas toutes deux dans le budget", async () => {
@@ -248,8 +286,8 @@ describe("Folie Shop — le budget d'achat", () => {
     const { rate, order } = await scene(39_000);
     await rate("1.25");
     const [first, second] = [await order(100), await order(100)];
-    await accept(first).expect(204);
-    await accept(second).expect(204);
+    await accept(first);
+    await accept(second);
     const other = await otherAdmin("acheteuse");
     const both = await Promise.all([place(first), place(second, other)]);
     expect(statuses(both)).toEqual([204, 409]);
@@ -282,7 +320,7 @@ describe("Folie Shop — le budget d'achat", () => {
     const buyer = (await staffWithRole(ctx, "acheteuse", "achats")).agent;
     await buyer.get(`${BUDGETS}/${seasonId}`).expect(403);
     await buyer.get(`${BUDGETS}/orders/${id}`).expect(403);
-    await accept(id, buyer).expect(403);
+    await accept(id, 403, buyer);
     await place(id, buyer).expect(409);
     await buyer
       .put(`${BUDGETS}/${seasonId}/categories/${categoryId}`)

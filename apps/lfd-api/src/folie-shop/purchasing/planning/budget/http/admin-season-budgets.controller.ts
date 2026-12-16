@@ -12,8 +12,10 @@ import { GetSeasonBudgetQuery, type SeasonBudgetView } from "../application/get-
 import { SetSeasonBudgetCommand } from "../application/set-season-budget.js";
 import { SetSeasonPlanRateCommand } from "../application/set-season-plan-rate.js";
 import {
+  acceptOrderBudgetSchema,
   planRateSchema,
   seasonBudgetSchema,
+  type AcceptOrderBudgetBody,
   type PlanRateBody,
   type SeasonBudgetBody,
 } from "./budget-payloads.js";
@@ -41,16 +43,20 @@ export class AdminSeasonBudgetsController {
     );
   }
 
-  /** Accepte ce que ce brouillon dépasse, ou qu'on ne puisse pas le dire. */
+  /**
+   * Accepte ce que ce brouillon dépasse, ou qu'on ne puisse pas le dire. 409 si
+   * c'est pire que ce que l'écran montrait : il se relit.
+   */
   @Post("orders/:orderId/accept")
   @HttpCode(204)
   async accept(
     @Param("orderId") orderId: string,
+    @Body(new ZodBody(acceptOrderBudgetSchema)) body: AcceptOrderBudgetBody,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
   ): Promise<void> {
     await this.commands.execute<AcceptOrderBudgetCommand, void>(
-      new AcceptOrderBudgetCommand(orderId, staffUserId, intentKey),
+      new AcceptOrderBudgetCommand(orderId, body.seen, staffUserId, intentKey),
     );
   }
 

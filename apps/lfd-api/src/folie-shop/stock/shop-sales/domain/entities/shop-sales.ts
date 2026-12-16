@@ -2,6 +2,7 @@ import { addDays } from "@lfd/contracts";
 
 import { InvalidStockQuantityError } from "../../../ledger/domain/errors/ledger-errors.js";
 import { itemRef, STOCK_QUANTITY_MAX } from "../../../ledger/domain/stock-item-ref.js";
+import { piecesFor, type VirtualKitContents } from "../../../kit/domain/services/virtual-kits.js";
 import type { StockLocation } from "../../../location/domain/entities/stock-location.js";
 import { StockLocationNotActiveError } from "../../../location/domain/errors/location-errors.js";
 import {
@@ -11,18 +12,12 @@ import {
   InvalidSalesDayError,
   NotAShopError,
 } from "../errors/shop-sales-errors.js";
+import { measured, stockPieces, type SoldLine, type SoldPieces } from "../services/sold-pieces.js";
 
 const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Une ligne de ventes : ce que la caisse dit, et ce que le stock en a pu sortir. */
-export interface ShopSalesLine {
-  readonly sku: string;
-  readonly quantity: number;
-  /** Sorties du stock : au plus le physique. */
-  readonly posted: number;
-  /** Vendues alors que le système les croyait absentes ; `posted + missing = quantity`. */
-  readonly missing: number;
-}
+export type ShopSalesLine = SoldLine;
 
 /** Le lot à plat. */
 export interface ShopSalesSnapshot {
@@ -48,6 +43,8 @@ export interface ShopSalesInput {
   readonly today: string;
   readonly supplement: boolean;
   readonly lines: readonly { readonly sku: string; readonly quantity: number }[];
+  /** Les kits virtuels du lot, et leur contenu ; absent : il n'y en a pas. */
+  readonly kits?: VirtualKitContents | undefined;
   readonly by: string;
   readonly at: Date;
 }
@@ -57,6 +54,9 @@ export interface ShopSalesInput {
  * une demande — les pièces sont déjà parties. Il ne se refuse donc jamais
  * pour manque de stock : ce qui dépasse le physique se note `missing`, et
  * devient un écart à inventorier. Enregistré, il ne change plus.
+ *
+ * Un **kit virtuel** vendu reste lisible comme le kit : sa ligne garde son SKU,
+ * et ses composants disent ce qui est sorti (§ 7.5).
  */
 export class ShopSales {
   private constructor(private state: ShopSalesSnapshot) {}
@@ -84,6 +84,10 @@ export class ShopSales {
         ...{ sku, quantity },
         posted: quantity,
         missing: 0,
+        components: piecesFor(input.kits?.get(sku) ?? [], quantity).map((one) => ({
+          ...{ sku: one.sku, quantity: one.quantity },
+          ...{ posted: one.quantity, missing: 0 },
+        })),
       })),
       releasedHolders: [],
     });
@@ -102,13 +106,14 @@ export class ShopSales {
     return this.state.lines;
   }
 
+  /** Ce que le lot demande au stock, article par article : les composants à la place de leur kit. */
+  get stockPieces(): readonly SoldPieces[] {
+    return stockPieces(this.state.lines);
+  }
+
   /** Confronte les ventes au physique : on ne sort que ce qu'il y a. */
   measureAgainst(onHandOf: (sku: string) => number): void {
-    const lines = this.state.lines.map(({ sku, quantity }) => {
-      const posted = Math.min(quantity, Math.max(onHandOf(sku), 0));
-      return { sku, quantity, posted, missing: quantity - posted };
-    });
-    this.state = { ...this.state, lines };
+    this.state = { ...this.state, lines: measured(this.state.lines, onHandOf) };
   }
 
   /** Garde le nom des promesses que le constat a relâchées. */

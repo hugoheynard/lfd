@@ -2,7 +2,7 @@ import { takeFromBins } from "../../../availability/domain/services/take-from-bi
 import { compareCodes } from "../../../ledger/domain/services/stock-posting.js";
 import type { ExitLine } from "../../../ledger/domain/stock-posting-line.js";
 import type { ShelfBook } from "../../../shelf/domain/shelf-book.js";
-import type { ShopSalesLine } from "../entities/shop-sales.js";
+import type { SoldPieces } from "./sold-pieces.js";
 
 /** La source des mouvements d'un lot de ventes au registre : une valeur écrite. */
 export const SHOP_SALES_SOURCE_TYPE = "shop_sales";
@@ -18,10 +18,12 @@ interface SaleBin {
  * `GENERAL`, puis les adresses par code. La caisse ne dit pas d'où on les a
  * prises ; les pièces d'un carton préparé ne servent donc qu'en dernier, le
  * client n'a pas acheté dans le carton.
+ *
+ * @param lines par article du stock : un kit virtuel y est déjà ses composants.
  */
 export function salePosting(
   shopId: string,
-  lines: readonly ShopSalesLine[],
+  lines: readonly SoldPieces[],
   book: ShelfBook,
 ): readonly ExitLine[] {
   return lines.flatMap(({ sku, posted }) => {

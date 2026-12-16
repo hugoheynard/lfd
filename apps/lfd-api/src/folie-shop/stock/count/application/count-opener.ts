@@ -5,6 +5,8 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SellableVariantsReader } from "../../../catalogue/channels/index.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
+import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { StockDocumentNumbering } from "../../numbering/domain/ports/stock-document-numbering.js";
@@ -40,6 +42,7 @@ export class CountOpener {
     private readonly journal: Journal,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly kits: VirtualKitsReader,
   ) {}
 
   /** À appeler dans une unité de travail. */
@@ -52,6 +55,7 @@ export class CountOpener {
     const book = await this.shelves.at(locationId);
     if (scope.kind === "items") {
       await this.assertKnown(scope.skus, book);
+      await refuseVirtualKits(this.kits, scope.skus, "counted");
     }
     const at = this.clock.now();
     const year = Number(instantToLocal(at).day.slice(0, 4));

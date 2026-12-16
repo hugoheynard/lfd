@@ -40,6 +40,7 @@ import { SetTransferPicksHandler } from "../set-transfer-picks.js";
 import { ShipTransferHandler } from "../ship-transfer.js";
 import { transferWorld } from "./transfer-doubles.js";
 import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
+import { InMemoryVirtualKits } from "../../../channels/__tests__/in-memory-virtual-kits.js";
 
 type World = ReturnType<typeof transferWorld>;
 
@@ -61,6 +62,7 @@ const prepare = (w: World) =>
     w.journal,
     w.uow,
     w.clock,
+    new InMemoryVirtualKits(),
   ).execute(ID);
 const ship = (w: World) =>
   new ShipTransferHandler(
@@ -100,6 +102,7 @@ describe("DraftTransferHandler", () => {
       w.ids,
       w.clock,
       w.intents,
+      new InMemoryVirtualKits(),
     );
     const command = new DraftTransferCommand(
       {
@@ -130,6 +133,7 @@ describe("DraftTransferHandler — ce qu'il refuse", () => {
       w.ids,
       w.clock,
       w.intents,
+      new InMemoryVirtualKits(),
     ).execute(
       new DraftTransferCommand(
         {
@@ -318,7 +322,11 @@ const reopen = (w: World) =>
 const scans = (w: World) =>
   new RecordTransferScansHandler(w.transfers, w.locations, w.scanLog, w.barcodes, w.uow, w.clock);
 const setLine = (w: World, sku: string, quantity: number) =>
-  new SetTransferLineHandler(w.transfers, w.journal, w.uow).execute({ ...ID, sku, quantity });
+  new SetTransferLineHandler(w.transfers, w.journal, w.uow, new InMemoryVirtualKits()).execute({
+    ...ID,
+    sku,
+    quantity,
+  });
 const status = (w: World) => w.transfers.rows.get("tr")?.status;
 const quantityOf = (lines: readonly { itemRef: string; quantity: number }[], sku: string) =>
   lines.filter((line) => line.itemRef === sku).reduce((sum, line) => sum + line.quantity, 0);
@@ -375,6 +383,7 @@ describe("Rouvrir, rétrécir, re-préparer", () => {
         w.journal,
         w.uow,
         w.clock,
+        new InMemoryVirtualKits(),
       ).execute({ transferId: "tr2" });
     await expect(prepareOther()).rejects.toThrow(/« TEE ».*il n'en reste que 0/u);
     expect(w.transfers.rows.get("tr2")?.status).toBe("draft");
@@ -676,6 +685,7 @@ describe("L'en-ligne et son entrepôt", () => {
       w.ids,
       w.clock,
       w.intents,
+      new InMemoryVirtualKits(),
     );
     await expect(
       handler.execute(
@@ -736,6 +746,7 @@ describe("Le jour de Paris", () => {
         w.ids,
         w.clock,
         w.intents,
+        new InMemoryVirtualKits(),
       ).execute(
         new DraftTransferCommand(
           { originLocationId: "w", destinationLocationId: "s", expectedArrivalOn: null, lines: [] },

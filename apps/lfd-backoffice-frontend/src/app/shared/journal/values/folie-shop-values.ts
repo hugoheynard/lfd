@@ -41,6 +41,12 @@ export const SUPPLIER_RETURN_REASON = domain('motif d’un retour au fournisseur
   surplus: 'Surplus',
 });
 
+/** La façon de tenir un kit (`folie-shop/plan-stock.md`, § 7.5). */
+export const KIT_MODE = domain('façon de tenir un kit', {
+  assembled: 'Assemblé à l’avance',
+  virtual: 'Monté à la vente',
+});
+
 export const FOLIE_SHOP_VALUES: ValueFamily = {
   enums: [
     LANDED_COST_KIND,
@@ -48,5 +54,6 @@ export const FOLIE_SHOP_VALUES: ValueFamily = {
     WRITE_OFF_REASON,
     SUPPLIER_INVOICE_GAP,
     SUPPLIER_RETURN_REASON,
+    KIT_MODE,
   ],
 };

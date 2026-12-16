@@ -43,6 +43,9 @@ export type { LocationSales, WeekOfSales } from "./weekly-sales.reader.js";
 /** Par lot de SKU et entre deux jours : le vendu et le reçu (les achats, qui suivent une saison). */
 export { ReceivedPiecesReader, SoldPiecesReader } from "./weekly-pieces.readers.js";
 export type { WeeklyPieces } from "./weekly-pieces.readers.js";
+/** Par lot de SKU : les kits virtuels en service, et leur contenu (les achats, qui ne les commandent pas). */
+export { VirtualKitsReader } from "./virtual-kits.reader.js";
+export type { VirtualKitComponent } from "./virtual-kits.reader.js";
 /** Par lot d'articles de commande : ce que le reçu a coûté, frais d'approche compris (les achats, qui tiennent un budget). */
 export { ReceivedValuesReader } from "./received-values.reader.js";
 

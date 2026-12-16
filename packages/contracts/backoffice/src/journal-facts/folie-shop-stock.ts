@@ -9,8 +9,9 @@ import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from 
  * par les handlers de `folie-shop/stock/`, par `journal.append`, dans la
  * transaction du geste. Une réception s'y cite par le numéro de son
  * conteneur ; un transfert, un inventaire et une perte par le leur
- * (`TR-2026-0001`, `INV-2026-0001`, `PER-2026-0001`) ; une allocation, un
- * rangement et des ventes par leur emplacement ; un écart par son SKU.
+ * (`TR-2026-0001`, `INV-2026-0001`, `PER-2026-0001`), comme un assemblage
+ * (`KIT-2026-0001`) ; une allocation, un rangement et des ventes par leur
+ * emplacement ; un écart par son SKU, une recette par celui de son kit.
  *
  * Les lectures de codes n'y sont pas : chacune est écrite avec la réception,
  * et les mouvements ont leur registre.
@@ -77,6 +78,26 @@ const discrepancy = (extra: Readonly<Record<string, z.ZodType>>) =>
       ...extra,
     }),
   );
+
+/** Des pièces par SKU : la recette d'un kit, ou ce qu'un assemblage a bougé. */
+const components = () => z.array(payload({ sku: z.string().min(1), quantity: count() }));
+
+/** Un assemblage ou son inverse. `kits` : combien ; `components` : leurs pièces, en tout. */
+const kitOrder = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      locationId: z.string().min(1),
+      location: z.string().min(1),
+      binId: z.string().min(1),
+      kitSku: z.string().min(1),
+      kits: count(),
+      components: components(),
+    }),
+  );
+
+/** Une vente saisie : ce que la caisse dit, et ce que le stock n'avait pas. */
+const soldPieces = () => ({ sku: z.string().min(1), quantity: count(), missingPieces: count() });
 
 export const FOLIE_SHOP_STOCK_FACTS = {
   /** `subjectLabel` : le nom après le geste. */
@@ -269,11 +290,26 @@ export const FOLIE_SHOP_STOCK_FACTS = {
       soldOn: day(),
       supplement: z.boolean(),
       lines: z.array(
-        payload({ sku: z.string().min(1), quantity: count(), missingPieces: count() }),
+        payload({
+          ...soldPieces(),
+          /** Ce qu'un kit virtuel vendu a sorti ; absent pour un article ordinaire. */
+          components: z.array(payload(soldPieces())).optional(),
+        }),
       ),
       released: released(),
     }),
   ),
+  /** Par kit : sa recette ne change plus. `mode` : s'il a un stock à lui. */
+  "folie_shop_kit_recipe.declared": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      mode: z.enum(["assembled", "virtual"]),
+      components: components(),
+    }),
+  ),
+  "folie_shop_kit_recipe.archived": named(),
+  "folie_shop_stock.kit_assembled": kitOrder(),
+  "folie_shop_stock.kit_disassembled": kitOrder(),
   "folie_shop_stock_discrepancy.opened": discrepancy({
     shopSalesId: z.string().min(1),
     missingPieces: count(),

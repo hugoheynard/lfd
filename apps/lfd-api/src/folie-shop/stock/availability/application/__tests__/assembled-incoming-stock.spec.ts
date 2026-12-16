@@ -65,6 +65,7 @@ describe("withBins", () => {
       onHand: 1,
       reserved: 0,
       available: 1,
+      computed: false,
     });
     const bin = (locationId: string, quantity: number) => ({
       sku: "TEE",
