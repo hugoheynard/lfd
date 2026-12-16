@@ -75,7 +75,7 @@ export const comptabiliteRoutes: Routes = [
       // Le tableau de bord est retiré (décidé par Hugo le 2026-12-15) : son
       // calendrier des rythmes ouvre la procédure, où son adresse mène.
       { path: 'tableau-de-bord', redirectTo: '/comptabilite/procedure-de-prelevement' },
-      // Le pointage est devenu « Commandes › À clore » (décidé par Hugo le
+      // Le pointage est devenu « Commandes › À pointer » (décidé par Hugo le
       // 2026-12-15, plan-validation-finale.md).
       { path: 'pointage', pathMatch: 'full', redirectTo: legacyPointageRedirect },
       { path: 'pointage/restaurants', redirectTo: legacyPointageRedirect },

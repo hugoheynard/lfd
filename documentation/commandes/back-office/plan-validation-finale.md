@@ -1,6 +1,7 @@
 # Les contrôles d'une commande, et la validation finale
 
-> ✅ **En production depuis le 2026-12-15** : « À vérifier » et « À clore ».
+> ✅ **En production depuis le 2026-12-15** : « À vérifier » et « À pointer »
+> (né « À clore », renommé par Hugo le 2026-12-16 ; l'adresse reste `/commandes/a-clore`).
 > Le contrôle du jour J est mis de côté jusqu'à leur mise en service (§ 2.4).
 
 ## Partie 1 — l'explication simple
@@ -13,14 +14,14 @@ flowchart LR
   V["À vérifier<br/>avant de servir : le client<br/>s'est-il trompé ?"] --> J["Le contrôle du jour<br/>ce qu'on envoie est-il bon ?<br/>qualité, quantité"]
   J --> C["À constater<br/>le retrait n'a pas été saisi"]
   C --> R["Rattrapages à valider<br/>une correction attend"]
-  R --> F["À clore<br/>dernier regard, par facture"]
+  R --> F["À pointer<br/>dernier regard, par facture"]
   F --> P["La facture part,<br/>puis le prélèvement"]
 ```
 
 - **À vérifier** : les commandes qu'un client pro a passées seul, tant qu'elles
   sont **à servir**. Remise, ou d'un jour passé, une commande en sort : il n'y a
   plus d'erreur à éviter.
-- **À clore** : les **factures du prochain cycle de prélèvement**, avec leur
+- **À pointer** : les **factures du prochain cycle de prélèvement**, avec leur
   montant, ce qui reste à valider et ce qui bloque. On valide un bon, ou tous
   ceux d'une facture. La validation reste un geste humain. Elle remplace la page
   Comptabilité › Pointage.
@@ -35,7 +36,7 @@ La vue `to_review` (`admin-order-list-view.where.ts`) ajoute à la règle du vis
 Paris donné par le `Clock`. Sans jour demandé, la commande reste. Aucun visa
 n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
 
-### 2.2 « À clore »
+### 2.2 « À pointer »
 
 - `/commandes/a-clore`, sous `b2b_orders:read`, `b2b_accounting_adjustments:read`
   et `b2b_accounting:read` (elle lit les entités émettrices). Valider demande
@@ -57,7 +58,7 @@ n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
 
 | Dans Pointage                                   | Maintenant                                           |
 | ----------------------------------------------- | ---------------------------------------------------- |
-| pointer, dépointer                              | À clore : « Valider », « Retirer la validation »     |
+| pointer, dépointer                              | À pointer : « Valider », « Retirer la validation »   |
 | les gestes de rattrapage sur une ligne          | la fiche de la commande, ouverte par son numéro      |
 | le calendrier et la vue par jour                | retirés ; `GET …/days` et `GET …/day` restent servis |
 | la note posée en pointant                       | retirée ; les notes écrites se lisent                |
@@ -77,4 +78,4 @@ Décidé par Hugo le 2026-12-15 : dans Commandes, le commercial laissera **une
 trace** (OK, ou une réserve) sur ce qui part le jour même. Il ne retient pas la
 commande, et ne libère pas ce que le superviseur retient
 ([`le-controle-qualite.md`](../../fournil/le-controle-qualite.md)). Livré après
-la mise en service d'« À clore ».
+la mise en service d'« À pointer ».

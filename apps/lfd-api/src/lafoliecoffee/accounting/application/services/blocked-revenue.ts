@@ -32,7 +32,7 @@ const STAGES: readonly BlockedRevenueStageView[] = ["not_invoiced", "not_collect
 
 /**
  * **L'argent bloqué, par raison** — additionne ce que deux calculs disent
- * déjà : le tableau des clôtures (celui de « À clore » et de l'émission) pour
+ * déjà : le tableau des clôtures (celui de « À pointer » et de l'émission) pour
  * ce qui n'est pas facturé, l'assemblage du fichier bancaire pour ce qui n'est
  * pas prélevable. Rien n'est rejugé ici.
  *

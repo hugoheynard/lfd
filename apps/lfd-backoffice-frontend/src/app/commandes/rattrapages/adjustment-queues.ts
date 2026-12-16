@@ -21,7 +21,7 @@ export class AdjustmentQueues {
 
   /** Les onglets existent-ils pour cette personne ? */
   readonly visible = this.permissions.can('b2b_accounting_adjustments:read');
-  /** « À clore » lit aussi les entités émettrices et la facture : le droit comptable en plus. */
+  /** « À pointer » lit aussi les entités émettrices et la facture : le droit comptable en plus. */
   readonly closable = this.visible && this.permissions.can('b2b_accounting:read');
   /** Les commandes servies dont personne n'a constaté le retrait ; `null` : inconnu. */
   readonly toConfirm = signal<number | null>(null);

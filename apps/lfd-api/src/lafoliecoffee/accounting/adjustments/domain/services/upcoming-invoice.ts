@@ -13,7 +13,7 @@ export interface UpcomingInvoice {
 /**
  * **Ce que serait la facture d'un groupe, émise maintenant** — le calcul même
  * de l'émission, sur ses seuls bons facturables. La procédure de prélèvement et
- * « À clore » le partagent : deux écrans qui chiffreraient chacun la même
+ * « À pointer » le partagent : deux écrans qui chiffreraient chacun la même
  * facture finiraient par se contredire. La somme des bons n'en tient pas lieu,
  * la TVA se calcule une fois sur la facture.
  */

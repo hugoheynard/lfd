@@ -8,7 +8,7 @@
 > partie.
 
 > ⚠️ **2026-12-15** : la page Comptabilité › Pointage est remplacée par
-> **Commandes › À clore**
+> **Commandes › À pointer**
 > ([`plan-validation-finale.md`](../../commandes/back-office/plan-validation-finale.md)).
 > Les écrans « par date » et « par clôture » décrits ici n'existent plus, et
 > l'écran dit « valider » pour « pointer ». Les règles, elles, n'ont pas changé.
@@ -1271,7 +1271,7 @@ le brouillon que s'il est présent.
   pures de `pointage-days.view.ts` : `daysOfMonth` (comptes du jour et de
   chaque payeur ; un bon lu sous deux clôtures ne compte qu'une fois) et `closuresOfDay` (les factures et
   clôtures sans bon ce jour sortent, les comptes sont recalculés). Aucun
-  écran ne les appelle plus (2026-12-15) : « À clore » lit la vue par clôture.
+  écran ne les appelle plus (2026-12-15) : « À pointer » lit la vue par clôture.
 - **Les écarts** d'un bon : `pointageGapsOf` (`pointage-gaps.ts`).
 - **Pointer** (`point-orders.handler.ts`) : le lot (500 au plus, sans
   doublon), les arrêts ouverts lus hors transaction, puis une unité : les

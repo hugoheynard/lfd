@@ -22,7 +22,7 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
  * collé dans une conversation, un onglet resté ouvert : l'adresse en
  * production `/comptabilite/rattrapages?onglet=a-constater&client=port` ouvre
  * `/commandes/a-constater?q=port`. Sans onglet, ou un onglet inconnu :
- * « À clore », qui a repris le pointage.
+ * « À pointer », qui a repris le pointage.
  */
 export function legacyAdjustmentsRedirect(redirect: { readonly queryParams: Params }): UrlTree {
   const onglet: unknown = redirect.queryParams['onglet'];

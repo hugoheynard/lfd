@@ -59,7 +59,7 @@ describe('legacyAdjustmentsRedirect', () => {
     expect(redirect({ onglet: 'statistiques' })).toBe('/commandes');
   });
 
-  it('le pointage mène à « À clore », avec son client ; sans onglet, aussi', () => {
+  it('le pointage mène à « À pointer », avec son client ; sans onglet, aussi', () => {
     expect(redirect({ onglet: 'clotures', vue: 'cloture', client: 'port' })).toBe(
       '/commandes/a-clore?q=port',
     );

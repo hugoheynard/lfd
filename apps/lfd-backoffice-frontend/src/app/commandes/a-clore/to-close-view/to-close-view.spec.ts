@@ -111,7 +111,7 @@ async function settle(fixture: ComponentFixture<ToCloseView>): Promise<void> {
 const host = (fixture: ComponentFixture<ToCloseView>): HTMLElement =>
   fixture.nativeElement as HTMLElement;
 
-describe('Commandes › À clore', () => {
+describe('Commandes › À pointer', () => {
   it('ouvre sur les factures du prochain cycle : le jour du prélèvement, le total, le reste', async () => {
     const { fixture } = await render({ closures: [cycleOf()] });
     const card = host(fixture).querySelector('[data-close-cycle]');

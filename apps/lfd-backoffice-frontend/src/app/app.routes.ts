@@ -526,7 +526,7 @@ export const routes: Routes = [
       permissionGuard('b2b_accounting_adjustments:read'),
       permissionGuard('b2b_accounting:read'),
     ],
-    title: 'À clore — LFC B2B admin',
+    title: 'À pointer — LFC B2B admin',
     data: { adjustmentsView: 'to_close' },
     loadComponent: () =>
       import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),

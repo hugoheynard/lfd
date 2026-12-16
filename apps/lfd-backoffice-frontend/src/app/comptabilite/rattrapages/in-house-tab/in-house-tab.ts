@@ -123,7 +123,7 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
 }
 
 /**
- * **Commandes › À clore › Nos restaurants** (voir `commandes-a-zero-et-offertes.md`,
+ * **Commandes › À pointer › Nos restaurants** (voir `commandes-a-zero-et-offertes.md`,
  * § 8) : les commandes de nos restaurants, par mois civil, un restaurant par
  * carte. Pointer, c'est constater que ce qui est parti est parti — sans
  * argent : aucune facture ni prélèvement ne suit. On y pointe, on y dépointe,
