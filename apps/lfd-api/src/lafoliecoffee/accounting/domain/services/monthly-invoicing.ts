@@ -107,8 +107,9 @@ export interface PayerOrders {
 export interface PayerInvoicePlan {
   readonly payerId: string;
   /**
-   * Le moyen de la période du payeur (K10) — celui que la facture fige. Au
-   * virement, aucun mandat : une seule facture, `mandate` vaut `null`.
+   * Celui que la facture fige : le moyen de la période du payeur (K10), ou le
+   * virement d'un payeur sans mandat qui y est passé depuis. Au virement,
+   * `mandate` vaut `null`.
    */
   readonly means: CollectionMeans;
   /** Le mandat effectif de tous ses bons ; `null` : aucun mandat unique. */
@@ -134,7 +135,14 @@ export interface MonthlyInvoicePlan {
 export type MandateContext = Pick<
   VerdictContext,
   "legalEntityId" | "follows" | "mandates" | "collectionForms" | "collectionMeansOf"
->;
+> & {
+  /**
+   * Le dernier moyen posé sur la fiche du payeur, programmé compris. Il ne joue
+   * que pour un payeur SANS mandat ({@link meansOfGroup}). Absent : le moyen de
+   * la période seul.
+   */
+  readonly currentMeansOf?: (payerId: string) => CollectionMeans;
+};
 
 /**
  * La clé d'une facture dans sa période (clôture) : le payeur, le mandat
@@ -222,7 +230,6 @@ export function planMonthlyInvoices(
  * pour tous ; sans engagement (tout payeur privé), un seul groupe par mandat.
  */
 function byInvoiceKey(payer: PayerOrders, context: MandateContext): readonly PayerInvoicePlan[] {
-  const means = context.collectionMeansOf(payer.payerId);
   const groups = new Map<
     string,
     {
@@ -241,7 +248,35 @@ function byInvoiceKey(payer: PayerOrders, context: MandateContext): readonly Pay
     (!held && isBillable(order.frozen) ? group.billable : group.unbillable).push(order);
     groups.set(key, group);
   }
-  return [...groups.values()].map((group) => ({ payerId: payer.payerId, means, ...group }));
+  return [...groups.values()].map((group) => ({
+    payerId: payer.payerId,
+    means: meansOfGroup(payer.payerId, group.mandate, context),
+    ...group,
+  }));
+}
+
+/**
+ * Le moyen que la facture fige : celui de la période du payeur — sauf un payeur
+ * passé au virement depuis, **sans aucun mandat actif** (décidé par Hugo le
+ * 2026-12-16). Rien ne pourrait prélever sa facture ; au prélèvement, elle
+ * n'imprimerait ni IBAN ni référence, et il ne saurait pas comment payer.
+ *
+ * La même condition que le lot (`currentMeansOf`, `collection-assembly.ts`) et
+ * que le suivi des virements (`transfer-trace.sql.ts`). Avec un mandat actif,
+ * la période reste prélevée (K2) ; sans changement sur la fiche, la facture
+ * reste « mandat manquant », à faire signer.
+ */
+function meansOfGroup(
+  payerId: string,
+  mandate: CollectionMandate | null,
+  context: MandateContext,
+): CollectionMeans {
+  const means = context.collectionMeansOf(payerId);
+  const unmandated =
+    mandate === null && !context.mandates.some((active) => active.companyId === payerId);
+  return unmandated && context.currentMeansOf?.(payerId) === "bank_transfer"
+    ? "bank_transfer"
+    : means;
 }
 
 /**

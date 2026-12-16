@@ -119,6 +119,11 @@ export interface CollectionProcedureRowView {
    * plus proche.
    */
   readonly orderCount: number | null;
+  /**
+   * Les factures pas encore émises d'une clôture passée ; leurs commandes sont
+   * dans `orderCount`. Absent d'une réponse d'avant ce champ.
+   */
+  readonly invoicesToIssue?: number;
 }
 
 /** La table : une ligne par clôture, la plus récente en haut (Hugo, 2026-10-24). */

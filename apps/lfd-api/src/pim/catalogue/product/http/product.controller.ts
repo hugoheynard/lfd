@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import {
   createProductPayloadSchema,
   productEditorialPayloadSchema,
@@ -42,7 +43,7 @@ import { ListProductComplianceWarningsQuery } from "../regulatory/list-product-c
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { AddProductVariantCommand } from "../variants/add-product-variant.js";
 import { RenameProductVariantCommand } from "../variants/rename-product-variant.js";
 import { SetVariantShopNameCommand } from "../variants/set-variant-shop-name.js";
@@ -68,6 +69,9 @@ import { UpdateProductEditorialCommand } from "../media/update-product-editorial
 import { UpdateProductIdentityCommand } from "../lifecycle/update-product-identity.js";
 import { UpdateVariantPricingCommand } from "../sale/update-variant-pricing.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { idFilter } from "../../../../platform/shared/http/query-filters.js";
+
+const complianceFilters = z.strictObject({ productId: idFilter.optional() });
 
 /**
  * Produits du catalogue — dispatchés sur les bus CQRS. L'édition se fait **par
@@ -116,12 +120,10 @@ export class ProductController {
    */
   @Get("compliance-warnings")
   complianceWarnings(
-    @Query("productId") productId?: string,
+    @Query(new ZodQuery(complianceFilters)) filters: z.infer<typeof complianceFilters>,
   ): Promise<ProductComplianceWarningView[]> {
     return this.queries.execute<ListProductComplianceWarningsQuery, ProductComplianceWarningView[]>(
-      new ListProductComplianceWarningsQuery(
-        productId === undefined || productId === "" ? null : productId,
-      ),
+      new ListProductComplianceWarningsQuery(filters.productId ?? null),
     );
   }
 

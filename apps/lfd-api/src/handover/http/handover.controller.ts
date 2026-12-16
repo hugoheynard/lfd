@@ -6,6 +6,7 @@ import {
 } from "@lfd/contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../platform/auth/staff.decorator.js";
@@ -13,11 +14,12 @@ import { ConfirmHandoverCommand } from "../application/commands/confirm-handover
 import { ConfirmManualHandoverCommand } from "../application/commands/confirm-manual-handover.command.js";
 import { ReceiveTransferAtCounterCommand } from "../application/commands/receive-transfer-at-counter.command.js";
 import { ReceiveTransferByIdAtCounterCommand } from "../application/commands/receive-transfer-by-id-at-counter.command.js";
-import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetHandoverByOrderQuery } from "../application/queries/get-handover-by-order.query.js";
 import { GetHandoverQueueQuery } from "../application/queries/get-handover-queue.query.js";
 import { GetHandoverQuery } from "../application/queries/get-handover.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { dayFilter } from "../../platform/shared/http/query-filters.js";
 
 /**
  * Le chemin de cette surface. Le QR d'un client n'encode pas ce chemin mais la
@@ -25,6 +27,8 @@ import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
  * d'API peut changer, et l'écran se redéploie avec lui.
  */
 const HANDOVER_ROUTES = ["admin/handover"];
+
+const queueFilters = z.strictObject({ jour: dayFilter });
 
 /**
  * Le **retrait** — la surface que le QR d'un client ouvre, et son chemin de
@@ -84,9 +88,11 @@ export class HandoverController {
    * (périmètre `counter`). La journée entière est à la Supervision.
    */
   @Get("file")
-  async queue(@Query("jour") day: string): Promise<HandoverQueueView> {
+  async queue(
+    @Query(new ZodQuery(queueFilters)) filters: z.infer<typeof queueFilters>,
+  ): Promise<HandoverQueueView> {
     return this.queries.execute<GetHandoverQueueQuery, HandoverQueueView>(
-      new GetHandoverQueueQuery(day, "counter"),
+      new GetHandoverQueueQuery(filters.jour, "counter"),
     );
   }
 

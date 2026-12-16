@@ -1,5 +1,5 @@
-import type { PipeTransform } from "@nestjs/common";
-import type { ZodType } from "zod";
+import type { ArgumentMetadata, PipeTransform } from "@nestjs/common";
+import { z, type ZodType } from "zod";
 
 import { DomainError } from "../errors/app-error.js";
 
@@ -26,15 +26,49 @@ export class ZodBody<T> implements PipeTransform<unknown, T> {
 }
 
 /**
- * Même validation, appliquée à la **chaîne de requête**. Un pipe distinct plutôt
- * qu'un réemploi de {@link ZodBody} pour une seule raison : le message d'erreur.
- * « corps : limit » sur un paramètre d'URL enverrait chercher le problème dans
- * un corps qui n'existe pas.
+ * Même validation, appliquée à la **chaîne de requête**, et elle refuse en plus
+ * un filtre que la route ne connaît pas, même si le schéma l'ignorerait.
+ *
+ * Un filtre mal orthographié qu'on ignore rend la liste ENTIÈRE, et l'appelant
+ * — un agent surtout — la prend pour le résultat filtré. Le refus cite les
+ * filtres admis.
  *
  * Les valeurs arrivant toujours en chaîne, les schémas de requête doivent
  * coercer eux-mêmes (`z.coerce.number()`).
  */
 export class ZodQuery<T> implements PipeTransform<unknown, T> {
+  private readonly admitted: readonly string[] | null;
+
+  constructor(private readonly schema: ZodType<T>) {
+    this.admitted = keysOf(schema);
+  }
+
+  /** `metadata.data` est le nom donné à `@Query("nom")` : le refus le cite. */
+  transform(value: unknown, metadata?: Pick<ArgumentMetadata, "data">): T {
+    this.refuseUnknown(value);
+    return parseOrThrow(this.schema, value, metadata?.data ?? "paramètre");
+  }
+
+  private refuseUnknown(value: unknown): void {
+    const admitted = this.admitted;
+    if (admitted === null || typeof value !== "object" || value === null) {
+      return;
+    }
+    const unknown = Object.keys(value).filter((key) => !admitted.includes(key));
+    if (unknown.length > 0) {
+      throw new InvalidPayloadError([
+        `filtre inconnu : ${unknown.join(", ")} (admis : ${admitted.join(", ")})`,
+      ]);
+    }
+  }
+}
+
+/**
+ * Les filtres d'une route **publique**, appelée par des adresses enregistrées
+ * ailleurs (un site, un tableur) : un paramètre en trop y est ignoré, jamais
+ * refusé, pour ne pas couper un usage en place. Les valeurs, elles, se valident.
+ */
+export class ZodPublicQuery<T> implements PipeTransform<unknown, T> {
   constructor(private readonly schema: ZodType<T>) {}
 
   transform(value: unknown): T {
@@ -59,6 +93,14 @@ export class ZodParam<T> implements PipeTransform<unknown, T> {
   transform(value: unknown): T {
     return parseOrThrow(this.schema, value, this.name);
   }
+}
+
+/** Les clés d'un schéma d'objet, à travers un `.transform()` ; `null` pour une valeur seule. */
+function keysOf(schema: z.core.$ZodType): readonly string[] | null {
+  if (schema instanceof z.ZodObject) {
+    return Object.keys(schema.shape);
+  }
+  return schema instanceof z.ZodPipe ? keysOf(schema.in) : null;
 }
 
 /** Valide, ou lève une erreur qui dit OÙ chercher. */

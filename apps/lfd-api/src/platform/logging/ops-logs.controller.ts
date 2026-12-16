@@ -1,9 +1,11 @@
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { z } from "zod";
 
 import { AppConfig } from "../config/app-config.js";
 import { Public } from "../auth/public.decorator.js";
 import { RecomputeGuard } from "../auth/recompute.guard.js";
 import { RECENT_LOGS, type RecordedLog } from "./log-buffer.js";
+import { ZodQuery } from "../shared/http/zod-body.pipe.js";
 
 /** Combien de lignes au maximum, quoi qu'on demande. */
 const MAX_LINES = 200;
@@ -16,6 +18,11 @@ interface LogsReport {
   /** Les plus récentes d'abord. */
   readonly lines: readonly RecordedLog[];
 }
+
+/** Jamais de refus sur la valeur : illisible, le défaut ; hors bornes, la borne. C'est un diagnostic. */
+const logFilters = z.strictObject({
+  limit: z.string().optional().describe("Nombre de lignes, entier de 1 à 200 ; 50 par défaut"),
+});
 
 /**
  * **Les dernières lignes d'incident de l'instance qui répond.**
@@ -41,11 +48,11 @@ export class OpsLogsController {
   constructor(private readonly config: AppConfig) {}
 
   @Get()
-  logs(@Query("limit") limit?: string): LogsReport {
+  logs(@Query(new ZodQuery(logFilters)) filters: z.infer<typeof logFilters>): LogsReport {
     return {
       revision: this.config.revision(),
       kept: RECENT_LOGS.size(),
-      lines: RECENT_LOGS.recent(linesAsked(limit)),
+      lines: RECENT_LOGS.recent(linesAsked(filters.limit)),
     };
   }
 }

@@ -2,10 +2,15 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import type { SupportRequestView } from "@lfd/contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { HandleSupportRequestCommand } from "../application/commands/handle-support-request.command.js";
 import { ListSupportRequestsQuery } from "../application/queries/list-support-requests.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { flagFilter } from "../../../platform/shared/http/query-filters.js";
+
+const supportFilters = z.strictObject({ all: flagFilter });
 
 /**
  * Surface **staff** des demandes de contact : la file, et sa clôture.
@@ -24,9 +29,11 @@ export class AdminSupportController {
 
   /** Les demandes ouvertes par défaut ; `?all=true` rend aussi l'historique. */
   @Get()
-  list(@Query("all") all?: string): Promise<readonly SupportRequestView[]> {
+  list(
+    @Query(new ZodQuery(supportFilters)) filters: z.infer<typeof supportFilters>,
+  ): Promise<readonly SupportRequestView[]> {
     return this.queries.execute<ListSupportRequestsQuery, readonly SupportRequestView[]>(
-      new ListSupportRequestsQuery(all !== "true"),
+      new ListSupportRequestsQuery(!filters.all),
     );
   }
 

@@ -27,13 +27,14 @@ import {
   Query,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import {
   AdminSurface,
   RequireAnyPermission,
 } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ArchivePromotionCommand } from "../application/commands/archive-promotion.command.js";
 import { PausePromotionCommand } from "../application/commands/pause-promotion.command.js";
 import { PosePromotionCommand } from "../application/commands/pose-promotion.command.js";
@@ -46,6 +47,12 @@ import { ListPromotionsQuery } from "../application/queries/list-promotions.quer
 import { promotionTermsOf } from "./promotion-terms.mapper.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
+
+const promotionFilters = z.strictObject({
+  pickupId: idFilter.optional(),
+  companyId: idFilter.optional(),
+});
 
 /**
  * **L'écran Promotions** (`documentation/promotions/promotions.md`, § 2.9, lots L7-L8), sous `b2b_pricing` — la ressource des règles de prix :
@@ -76,11 +83,10 @@ export class AdminPromotionsController {
   @Get()
   @RequireAnyPermission("b2b_pricing:read", "lfc_site_settings:read")
   list(
-    @Query("pickupId") pickupId: string | undefined,
-    @Query("companyId") companyId: string | undefined,
+    @Query(new ZodQuery(promotionFilters)) filters: z.infer<typeof promotionFilters>,
   ): Promise<PromotionListView> {
     return this.queries.execute<ListPromotionsQuery, PromotionListView>(
-      new ListPromotionsQuery(presentOrNull(pickupId), presentOrNull(companyId)),
+      new ListPromotionsQuery(filters.pickupId ?? null, filters.companyId ?? null),
     );
   }
 
@@ -195,9 +201,4 @@ export class AdminPromotionsController {
       new ArchivePromotionCommand(id, staffUserId, payload.reason),
     );
   }
-}
-
-/** Un paramètre de requête absent ou vide ne filtre pas. */
-function presentOrNull(value: string | undefined): string | null {
-  return value === undefined || value === "" ? null : value;
 }

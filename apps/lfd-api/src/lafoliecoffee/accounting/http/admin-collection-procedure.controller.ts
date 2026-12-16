@@ -7,11 +7,13 @@ import {
 } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { idFilter, instantFilter } from "../../../platform/shared/http/query-filters.js";
 import { RequestClosureInvoiceNoticesCommand } from "../application/commands/request-closure-invoice-notices.command.js";
 import {
   GetBlockedRevenueQuery,
@@ -19,6 +21,22 @@ import {
   GetCollectionProcedureQuery,
 } from "../application/queries/collection-procedure-queries.js";
 import { parseProcedureId } from "../domain/services/collection-procedure-id.js";
+
+/** L'une des deux adresses, jamais les deux : ensemble, elles peuvent se contredire. */
+const procedureFilters = z
+  .strictObject({
+    legalEntityId: idFilter.optional(),
+    procedureId: idFilter.optional(),
+    batchId: idFilter.optional(),
+  })
+  .refine(
+    (filters) => (filters.legalEntityId === undefined) !== (filters.procedureId === undefined),
+    {
+      error: "`legalEntityId` ou `procedureId` attendu, l'un des deux seulement",
+    },
+  );
+const entityFilters = z.strictObject({ legalEntityId: idFilter });
+const closureFilters = z.strictObject({ legalEntityId: idFilter, periodClosesAt: instantFilter });
 
 /**
  * **La procédure de prélèvement** — la lecture d'état de la page du même nom
@@ -60,18 +78,16 @@ export class AdminCollectionProcedureController {
    */
   @Get()
   read(
-    @Query("legalEntityId") legalEntityId: string | undefined,
-    @Query("procedureId") procedureId: string | undefined,
-    @Query("batchId") batchId: string | undefined,
+    @Query(new ZodQuery(procedureFilters)) filters: z.infer<typeof procedureFilters>,
   ): Promise<CollectionProcedureView> {
     const address =
-      procedureId === undefined || procedureId === ""
-        ? { legalEntityId: legalEntityId ?? "", closureDay: null }
-        : parseProcedureId(procedureId);
+      filters.procedureId === undefined
+        ? { legalEntityId: filters.legalEntityId ?? "", closureDay: null }
+        : parseProcedureId(filters.procedureId);
     return this.queries.execute<GetCollectionProcedureQuery, CollectionProcedureView>(
       new GetCollectionProcedureQuery(
         address.legalEntityId,
-        batchId === undefined || batchId === "" ? null : batchId,
+        filters.batchId ?? null,
         address.closureDay,
       ),
     );
@@ -80,10 +96,10 @@ export class AdminCollectionProcedureController {
   /** L'argent bloqué de l'entité, par raison ; 404 si elle n'existe pas. */
   @Get("blocked-revenue")
   blockedRevenue(
-    @Query("legalEntityId") legalEntityId: string | undefined,
+    @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
   ): Promise<BlockedRevenueView> {
     return this.queries.execute<GetBlockedRevenueQuery, BlockedRevenueView>(
-      new GetBlockedRevenueQuery(legalEntityId ?? ""),
+      new GetBlockedRevenueQuery(filters.legalEntityId),
     );
   }
 
@@ -94,11 +110,10 @@ export class AdminCollectionProcedureController {
    */
   @Get("invoices-table")
   invoicesTable(
-    @Query("legalEntityId") legalEntityId: string | undefined,
-    @Query("periodClosesAt") periodClosesAt: string | undefined,
+    @Query(new ZodQuery(closureFilters)) filters: z.infer<typeof closureFilters>,
   ): Promise<ClosureInvoicesTableView> {
     return this.queries.execute<GetClosureInvoicesTableQuery, ClosureInvoicesTableView>(
-      new GetClosureInvoicesTableQuery(legalEntityId ?? "", periodClosesAt ?? ""),
+      new GetClosureInvoicesTableQuery(filters.legalEntityId, filters.periodClosesAt),
     );
   }
 }

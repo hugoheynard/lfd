@@ -9,7 +9,7 @@ import { Throttle } from "@nestjs/throttler";
 import type { Response } from "express";
 
 import { Public } from "../../../platform/auth/public.decorator.js";
-import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodPublicQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetPublishedShopCopyQuery } from "../application/queries/get-published-shop-copy.query.js";
 import {
   clientHasEtag,
@@ -40,7 +40,7 @@ export class ShopCopyController {
 
   @Get()
   async published(
-    @Query(new ZodQuery(shopCopyLocaleQuerySchema)) query: ShopCopyLocaleQuery,
+    @Query(new ZodPublicQuery(shopCopyLocaleQuerySchema)) query: ShopCopyLocaleQuery,
     @Headers("if-none-match") ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<PublishedShopCopyView | undefined> {

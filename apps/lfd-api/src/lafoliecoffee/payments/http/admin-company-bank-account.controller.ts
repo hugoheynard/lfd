@@ -19,6 +19,7 @@ import {
   StreamableFile,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import {
   contentDispositionAttachment,
   contentDispositionInline,
@@ -27,13 +28,16 @@ import {
 import type { Response } from "express";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetCompanyBankAccountCommand } from "../application/commands/set-company-bank-account.command.js";
 import { SetMandateOptionsCommand } from "../application/commands/set-mandate-options.command.js";
 import { GetCompanyBankAccountQuery } from "../application/queries/get-company-bank-account.query.js";
 import type { CustomerMandatePdf } from "../application/queries/preview-customer-mandate.handler.js";
 import { PreviewCustomerMandateQuery } from "../application/queries/preview-customer-mandate.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { inlineFilter } from "../../../platform/shared/http/query-filters.js";
+
+const fileFilters = z.strictObject({ inline: inlineFilter });
 
 /**
  * Surface **staff** du RIB d'une société cliente.
@@ -150,7 +154,7 @@ export class AdminCompanyBankAccountController {
   async previewMandate(
     @Param("companyId") companyId: string,
     @Res({ passthrough: true }) response: Response,
-    @Query("inline") inline?: string,
+    @Query(new ZodQuery(fileFilters)) filters: z.infer<typeof fileFilters>,
   ): Promise<StreamableFile> {
     const pdf = await this.queries.execute<PreviewCustomerMandateQuery, CustomerMandatePdf>(
       new PreviewCustomerMandateQuery(companyId),
@@ -163,7 +167,7 @@ export class AdminCompanyBankAccountController {
     // `1` exactement, défaut à l'enregistrement.
     response.setHeader(
       "Content-Disposition",
-      inline === "1" ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
+      filters.inline ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
     );
     return new StreamableFile(pdf.bytes);
   }

@@ -261,15 +261,13 @@ describe("la tranche fiscale — ce que la comptabilité relit", () => {
     expect(typesOf(found.events).every(isFiscal)).toBe(true);
   });
 
-  it("ignore un `module` qui voudrait l'élargir, et un type hors tranche ne rend rien", async () => {
+  it("refuse un `module` qui voudrait l'élargir, et un type hors tranche ne rend rien", async () => {
     await seedJournal();
 
-    const widened = await readTax({ module: "comptes", limit: "200" });
     const outside = await readTax({ type: "company.identity_edited" });
     const bySubject = await readTax({ subjectType: "other_subject" });
 
-    expect(widened.total).toBe(FISCAL_TOTAL);
-    expect(typesOf(widened.events).every(isFiscal)).toBe(true);
+    await accountant().get(TAX_JOURNAL).query({ module: "comptes" }).expect(400);
     expect(outside).toEqual({ events: [], nextBefore: null, total: 0, page: 1, asOf: null });
     expect(bySubject.total).toBe(0);
   });

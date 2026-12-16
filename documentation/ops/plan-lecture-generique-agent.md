@@ -84,8 +84,8 @@ Personne n'écrit l'annuaire à la main, et il ne recopie aucun paramètre :
    séparément. Servi par l'API, il part avec le code qu'il décrit. Cela coûte
    une route de lecture.
 4. **Ce que le générateur ne sait pas lire le fait échouer**, jamais un
-   paramètre omis en silence. Les quarante `@Query("nom")` sans schéma y sont
-   inscrits « texte, non décrit ».
+   paramètre omis en silence. Chaque filtre a un schéma à lire : la porte
+   `query-schema` le tient.
 
 ## 4. Ce qui sort vers l'agent
 

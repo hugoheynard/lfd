@@ -3,7 +3,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
 
 import { Public } from "../../../platform/auth/public.decorator.js";
-import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodPublicQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetSalesExportQuery } from "../application/queries/get-sales-export.query.js";
 import type { SalesExportView } from "../application/queries/sales-export.view.js";
 import { ExportReaderKeyGuard } from "./export-reader-key.guard.js";
@@ -38,7 +38,7 @@ export class SalesExportController {
   @Throttle({ default: { limit: EXPORTS_PER_MINUTE, ttl: MINUTE_MS } })
   @Header("Cache-Control", "private, no-store")
   sales(
-    @Query(new ZodQuery(salesExportQuerySchema)) params: SalesExportQueryParams,
+    @Query(new ZodPublicQuery(salesExportQuerySchema)) params: SalesExportQueryParams,
   ): Promise<SalesExportView> {
     return this.queries.execute<GetSalesExportQuery, SalesExportView>(
       new GetSalesExportQuery(params.from, params.to),

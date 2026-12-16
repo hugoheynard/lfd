@@ -8,11 +8,12 @@ import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { IssueMonthlyInvoicesCommand } from "../application/commands/issue-monthly-invoices.command.js";
 import { GetMonthlyInvoicesQuery } from "../application/queries/get-monthly-invoices.query.js";
 import type { MonthlyInvoiceReport } from "../domain/services/monthly-invoice-report.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
 
 /**
  * La FORME du bouton seulement : l'instant est-il une clôture de l'entité,
@@ -24,6 +25,8 @@ const issueMonthlyInvoicesPayloadSchema = z.strictObject({
   legalEntityId: z.string().min(1),
   periodClosesAt: z.iso.datetime(),
 });
+
+const entityFilters = z.strictObject({ legalEntityId: idFilter });
 
 /**
  * Surface **staff** de la facture par période (clôture du rythme de l'entité, R3) (plan `facture-emise.md`) : `GET` lit, `POST` émet (`b2b_accounting:write`) — la même
@@ -38,9 +41,11 @@ export class AdminMonthlyInvoicesController {
   ) {}
 
   @Get()
-  month(@Query("legalEntityId") legalEntityId: string): Promise<MonthlyInvoicesView> {
+  month(
+    @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
+  ): Promise<MonthlyInvoicesView> {
     return this.queries.execute<GetMonthlyInvoicesQuery, MonthlyInvoicesView>(
-      new GetMonthlyInvoicesQuery(legalEntityId),
+      new GetMonthlyInvoicesQuery(filters.legalEntityId),
     );
   }
 

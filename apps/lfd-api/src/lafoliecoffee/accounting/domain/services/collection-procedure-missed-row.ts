@@ -23,5 +23,7 @@ export function missedRow(
     collectionDay: closure.collectionDay,
     depositDeadline: closure.depositDeadline,
     warnings: [{ code: "missed_closure", count: null }],
+    // Ses bons partent avec la dernière clôture : c'est elle qui les facture.
+    invoicesToIssue: 0,
   };
 }

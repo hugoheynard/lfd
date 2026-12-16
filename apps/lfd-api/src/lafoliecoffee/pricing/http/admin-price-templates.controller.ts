@@ -6,7 +6,6 @@ import {
   type ApplyPriceTemplatePayload,
   type CarryOverDecisionPayload,
   type MercurialeBenchmarkView,
-  type PriceTemplateKind,
   type PriceTemplateView,
   type SavePriceTemplatePayload,
 } from "@lfd/contracts";
@@ -23,10 +22,11 @@ import {
   Query,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
-import { ZodBody, ZodParam } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ApplyPriceTemplateCommand } from "../application/commands/apply-price-template.command.js";
 import { ArchivePriceTemplateCommand } from "../application/commands/archive-price-template.command.js";
 import { SavePriceTemplateCommand } from "../application/commands/save-price-template.command.js";
@@ -38,6 +38,8 @@ import { ListPriceTemplatesQuery } from "../application/queries/list-price-templ
 import { ReadMercurialeBenchmarkQuery } from "../application/queries/read-mercuriale-benchmark.query.js";
 import type { CreatedIdResponse, PosedRulesResponse } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+
+const templateFilters = z.strictObject({ kind: priceTemplateKindSchema });
 
 /**
  * **Les gabarits tarifaires** — mercuriales et devis, même surface.
@@ -71,7 +73,7 @@ export class AdminPriceTemplatesController {
 
   @Get()
   async list(
-    @Query("kind", new ZodParam(priceTemplateKindSchema, "kind")) kind: PriceTemplateKind,
+    @Query(new ZodQuery(templateFilters)) { kind }: z.infer<typeof templateFilters>,
   ): Promise<readonly PriceTemplateView[]> {
     return this.queries.execute<ListPriceTemplatesQuery, readonly PriceTemplateView[]>(
       new ListPriceTemplatesQuery(kind),

@@ -1,3 +1,4 @@
+import { isPublicBuyerForm } from "../../../invoicing/channels/documents/index.js";
 import type { StatementBuyer } from "../domain/entities/billing-statement.js";
 import type { CollectionMandate } from "../domain/ports/collection-mandates.reader.js";
 import type { CollectionMandatesReader } from "../domain/ports/collection-mandates.reader.js";
@@ -52,6 +53,8 @@ export interface MonthlyContext {
    * (V3', K10) : la facture le fige, le lot le relira sur elle.
    */
   readonly collectionMeansOf: (payerId: string) => CollectionMeans;
+  /** Le dernier moyen posé sur la fiche : il vaut pour un payeur sans mandat. */
+  readonly currentMeansOf?: (payerId: string) => CollectionMeans;
   /**
    * L'exigence d'engagement des payeurs publics (E7) et le moment du numéro
    * (P2 bis) ; absent = rien d'exigé, à la commande.
@@ -131,10 +134,16 @@ export function monthlyContextOf(
   periodStartOf: (payerId: string) => Date,
 ): MonthlyContext {
   const { means, ...read } = facts;
+  const ofPeriod = (payerId: string): CollectionMeans => means.at(payerId, periodStartOf(payerId));
   return {
     follows,
     ...read,
-    collectionMeansOf: (payerId: string): CollectionMeans =>
-      means.at(payerId, periodStartOf(payerId)),
+    collectionMeansOf: ofPeriod,
+    // Un organisme public garde le moyen de la période : sa facture se refuse
+    // en nommant le réglage, elle ne change pas de moyen en silence.
+    currentMeansOf: (payerId: string): CollectionMeans =>
+      isPublicBuyerForm(read.buyers.get(payerId)?.legalForm ?? "")
+        ? ofPeriod(payerId)
+        : means.latest(payerId),
   };
 }

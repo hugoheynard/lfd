@@ -201,6 +201,52 @@ describe("planMonthlyInvoices — une facture par payeur légal et par mandat (E
   });
 });
 
+/**
+ * Régression : un payeur sans mandat, mis au virement en cours de période,
+ * recevait une facture sans IBAN ni moyen de paiement (2026-12-16).
+ */
+describe("un payeur mis au virement entre-temps", () => {
+  function planned(overrides: Partial<MandateContext>) {
+    const { invoices } = planMonthlyInvoices(
+      [{ payerId: "c_port", orders: [bon("c_port")] }],
+      {
+        legalEntityId: ENTITY_ID,
+        follows: [],
+        mandates: [],
+        collectionForms: new Map(),
+        collectionMeansOf: () => "sepa_debit",
+        ...overrides,
+      },
+      new Set(),
+    );
+    return invoices.map((invoice) => invoicePaymentMeansOf(invoice)?.code ?? null);
+  }
+
+  it("sans mandat : sa facture part au virement", () => {
+    expect(planned({ currentMeansOf: () => "bank_transfer" })).toEqual(["58"]);
+  });
+
+  it("avec un mandat actif : la période reste prélevée", () => {
+    expect(
+      planned({ currentMeansOf: () => "bank_transfer", mandates: [mandate("c_port")] }),
+    ).toEqual(["59"]);
+  });
+
+  it("un mandat actif chez une autre société suffit à ne rien changer", () => {
+    expect(
+      planned({
+        currentMeansOf: () => "bank_transfer",
+        mandates: [mandate("c_port", { creditorId: "le_autre" })],
+      }),
+    ).toEqual([null]);
+  });
+
+  it("resté au prélèvement, sans mandat : rien ne change, le mandat est à faire signer", () => {
+    expect(planned({ currentMeansOf: () => "sepa_debit" })).toEqual([null]);
+    expect(planned({})).toEqual([null]);
+  });
+});
+
 describe("invoicePaymentMeansOf — le moyen de paiement figé (BG-16)", () => {
   it("prélèvement SEPA, sous le mandat de la facture", () => {
     expect(invoicePaymentMeansOf({ means: "sepa_debit", mandate: mandate("c_principal") })).toEqual(

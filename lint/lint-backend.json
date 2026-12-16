@@ -402,6 +402,14 @@
       "watch": ["apps/lfd-api/src/**"]
     },
     {
+      "name": "query-schema",
+      "script": "dev-toolbox/gates/query-schema.mjs",
+      "holds": "Un filtre de route a un schéma : tout `@Query` de l'API passe par un schéma Zod, les routes de l'équipe refusent un filtre inconnu, et personne ne lit `request.query` en direct.",
+      "since": "2026-12-16",
+      "doc": "CLAUDE.md",
+      "watch": ["apps/lfd-api/src/**"]
+    },
+    {
       "name": "handler-per-file",
       "script": "dev-toolbox/gates/handler-per-file.mjs",
       "holds": "Un seul handler par fichier.",

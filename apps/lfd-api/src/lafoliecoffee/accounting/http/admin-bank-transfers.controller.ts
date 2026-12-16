@@ -8,6 +8,7 @@ import {
 } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 
 import {
   AdminSurface,
@@ -16,6 +17,7 @@ import {
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { flagFilter, idFilter } from "../../../platform/shared/http/query-filters.js";
 import { RecordBankTransferCommand } from "../application/commands/record-bank-transfer.command.js";
 import { ListUnpaidTransferInvoicesQuery } from "../application/queries/list-unpaid-transfer-invoices.query.js";
 import { PreviewBankTransferQuery } from "../application/queries/preview-bank-transfer.query.js";
@@ -26,10 +28,11 @@ interface PreviewParams {
   readonly invoiceIds: readonly string[];
 }
 
-/** Un filtre de chaîne vide vaut « pas de filtre ». */
-function filterOf(value: string | undefined): string | null {
-  return value === undefined || value === "" ? null : value;
-}
+const unpaidFilters = z.strictObject({
+  legalEntityId: idFilter.optional(),
+  payerCompanyId: idFilter.optional(),
+  overdue: flagFilter,
+});
 
 /**
  * **Le virement reçu et les factures au virement à régler** (plan
@@ -84,15 +87,13 @@ export class AdminBankTransfersController {
   @Get("transfer-invoices/unpaid")
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   unpaid(
-    @Query("legalEntityId") legalEntityId: string | undefined,
-    @Query("payerCompanyId") payerCompanyId: string | undefined,
-    @Query("overdue") overdue: string | undefined,
+    @Query(new ZodQuery(unpaidFilters)) filters: z.infer<typeof unpaidFilters>,
   ): Promise<UnpaidTransferInvoicesView> {
     return this.queries.execute<ListUnpaidTransferInvoicesQuery, UnpaidTransferInvoicesView>(
       new ListUnpaidTransferInvoicesQuery(
-        filterOf(legalEntityId),
-        filterOf(payerCompanyId),
-        overdue === "true",
+        filters.legalEntityId ?? null,
+        filters.payerCompanyId ?? null,
+        filters.overdue,
       ),
     );
   }

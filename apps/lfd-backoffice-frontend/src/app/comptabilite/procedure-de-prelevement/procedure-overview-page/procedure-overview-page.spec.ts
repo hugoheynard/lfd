@@ -92,6 +92,20 @@ describe('l’accueil du prélèvement', () => {
     );
   });
 
+  /** Régression : elle se disait « Rien à prélever » et ne remontait pas (2026-12-16). */
+  it('des factures pas encore émises passent avant les étapes de la banque', async () => {
+    rows = [
+      procedureRow({ warnings: [{ code: 'deadline_passed', count: null }] }),
+      procedureRow({ id: 'le1~2026-11-16', batches: [], orderCount: 15, invoicesToIssue: 1 }),
+      NEXT,
+    ];
+    const callout = root(await render()).querySelector('[data-next-action]');
+    expect(callout?.textContent).toContain('Émettre la facture');
+    expect(callout?.querySelector('[data-open-next]')?.getAttribute('href')).toContain(
+      '2026-11-16',
+    );
+  });
+
   it('rien à faire : aucun bandeau', async () => {
     expect(root(await render()).querySelector('[data-next-action]')).toBeNull();
   });

@@ -18,12 +18,14 @@ import {
   StreamableFile,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import type { Response } from "express";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { idFilter } from "../../../platform/shared/http/query-filters.js";
 import type { InvoiceDocument } from "../../documents/application/invoice-document-support.js";
 import { NoteChorusAcceptanceCommand } from "../application/commands/note-chorus-acceptance.command.js";
 import { NoteChorusDepositCommand } from "../application/commands/note-chorus-deposit.command.js";
@@ -33,10 +35,7 @@ import { ListChorusInvoicesDepositedQuery } from "../application/queries/list-ch
 import { ListChorusInvoicesToDepositQuery } from "../application/queries/list-chorus-invoices-to-deposit.query.js";
 import { invoicePdfResponse } from "../../documents/http/invoice-pdf-response.js";
 
-/** Un filtre de chaîne vide vaut « pas de filtre ». */
-function filterOf(value: string | undefined): string | null {
-  return value === undefined || value === "" ? null : value;
-}
+const depositFilters = z.strictObject({ legalEntityId: idFilter.optional() });
 
 /**
  * **Le dépôt sur Chorus Pro, à la main** (plan `plan-clients-publics-chorus.md`,
@@ -56,20 +55,20 @@ export class AdminChorusDepositsController {
   /** « À déposer » — les plus anciennes d'abord. */
   @Get("to-deposit")
   toDeposit(
-    @Query("legalEntityId") legalEntityId: string | undefined,
+    @Query(new ZodQuery(depositFilters)) filters: z.infer<typeof depositFilters>,
   ): Promise<ChorusInvoicesView> {
     return this.queries.execute<ListChorusInvoicesToDepositQuery, ChorusInvoicesView>(
-      new ListChorusInvoicesToDepositQuery(filterOf(legalEntityId)),
+      new ListChorusInvoicesToDepositQuery(filters.legalEntityId ?? null),
     );
   }
 
   /** « Déposées » — échéance effective, rejet, mise en paiement. */
   @Get("deposited")
   deposited(
-    @Query("legalEntityId") legalEntityId: string | undefined,
+    @Query(new ZodQuery(depositFilters)) filters: z.infer<typeof depositFilters>,
   ): Promise<ChorusInvoicesView> {
     return this.queries.execute<ListChorusInvoicesDepositedQuery, ChorusInvoicesView>(
-      new ListChorusInvoicesDepositedQuery(filterOf(legalEntityId)),
+      new ListChorusInvoicesDepositedQuery(filters.legalEntityId ?? null),
     );
   }
 

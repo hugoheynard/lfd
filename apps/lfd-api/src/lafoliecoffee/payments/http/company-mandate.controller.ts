@@ -20,6 +20,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { z } from "zod";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
   contentDispositionAttachment,
@@ -32,7 +33,7 @@ import { CurrentUser } from "../../../platform/auth/current-user.decorator.js";
 import type { Principal } from "../../../platform/auth/principal.js";
 import { InvalidScannedDocumentError } from "../../../platform/shared/errors/storage-errors.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AttachMyCompanyMandateProofCommand } from "../application/commands/attach-my-company-mandate-proof.command.js";
 import { MintMyCompanyMandateCommand } from "../application/commands/mint-my-company-mandate.command.js";
 import { SetMyCompanyMandateOptionsCommand } from "../application/commands/set-my-company-mandate-options.command.js";
@@ -41,6 +42,7 @@ import { GetMyCompanyMandateOptionsQuery } from "../application/queries/get-my-c
 import { GetMyCompanyMandateQuery } from "../application/queries/get-my-company-mandate.query.js";
 import type { CustomerMandatePdf } from "../application/queries/preview-customer-mandate.handler.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { inlineFilter } from "../../../platform/shared/http/query-filters.js";
 
 /** Backstop DoS du multipart, aligné sur le staff et le KBIS (le domaine tranche à 10 Mo). */
 const PROOF_UPLOAD_HARD_LIMIT = 20 * 1024 * 1024;
@@ -50,6 +52,8 @@ interface UploadedFilePart {
   readonly originalname: string;
   readonly buffer: Buffer;
 }
+
+const fileFilters = z.strictObject({ inline: inlineFilter });
 
 /**
  * Surface **client** du mandat de prélèvement — la carte mandat de `/mon-compte`.
@@ -119,7 +123,7 @@ export class CompanyMandateController {
   async document(
     @CurrentUser() user: Principal,
     @Param("companyId") companyId: string,
-    @Query("inline") inline: string | undefined,
+    @Query(new ZodQuery(fileFilters)) filters: z.infer<typeof fileFilters>,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StreamableFile> {
     const pdf = await this.queries.execute<GetMyCompanyMandateDocumentQuery, CustomerMandatePdf>(
@@ -129,7 +133,7 @@ export class CompanyMandateController {
     response.setHeader("Content-Type", "application/pdf");
     response.setHeader(
       "Content-Disposition",
-      inline === "1" ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
+      filters.inline ? contentDispositionInline(fileName) : contentDispositionAttachment(fileName),
     );
     return new StreamableFile(pdf.bytes);
   }
