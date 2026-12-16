@@ -114,12 +114,12 @@
                 title="3. Confirmer"
                 subtitle="La liste remplace les articles de ce fournisseur déjà dans le conteneur. Ceux des autres restent."
               />
+              @if (current.reductions.length > 0) {
+                <app-packing-reductions [reductions]="current.reductions" />
+              }
               @if (canConfirm()) {
                 <div>
-                  <fold-inline-confirm
-                    message="Les articles de ce fournisseur seront remplacés par ceux de la liste."
-                    (confirmed)="confirm()"
-                  >
+                  <fold-inline-confirm [message]="confirmMessage()" (confirmed)="confirm()">
                     <button foldButton intent="primary" [loading]="busy()" data-confirm>
                       Remplir le conteneur
                     </button>

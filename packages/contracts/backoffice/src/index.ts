@@ -2448,6 +2448,7 @@ export type {
   AddFolieShopStockBinPayload,
   FolieShopArchivedProductStockView,
   FolieShopArticleCodeView,
+  FolieShopArticlePrintLabelView,
   FolieShopBinHoldingView,
   FolieShopIncomingSourceView,
   FolieShopIncomingStockView,
@@ -2751,6 +2752,7 @@ export type {
   FolieShopPackingListCorrection,
   FolieShopPackingListPreviewView,
   FolieShopPackingListProblem,
+  FolieShopPackingListReductionView,
   FolieShopPackingListRequest,
   FolieShopPackingListRowView,
 } from "./folie-shop/packing-list.js";

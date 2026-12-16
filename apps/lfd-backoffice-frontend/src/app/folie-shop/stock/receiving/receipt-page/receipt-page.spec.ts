@@ -83,6 +83,9 @@ describe('ReceiptPage', () => {
       STOCK_WRITE,
     );
     expect(root.querySelector('[data-validated]')).not.toBeNull();
+    expect(root.querySelector('[data-labels]')?.getAttribute('href')).toBe(
+      '/folie-shop/stock/etiquettes?reception=rcp_1',
+    );
     expect(root.querySelector('app-receipt-counting-card')).toBeNull();
     expect(root.querySelector('app-scan-queue-banner')).toBeNull();
     expect(root.querySelector('app-receipt-validation-card')).toBeNull();

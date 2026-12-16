@@ -295,6 +295,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-shop/stock/assemblages/:id': 'folie_shop_stock:read',
   'folie-shop/stock/reassort': 'folie_shop_stock:read',
   'folie-shop/stock/seuils': 'folie_shop_stock:read',
+  'folie-shop/stock/etiquettes': 'folie_shop_stock:read',
   'folie-shop/stock/a-compter': 'folie_shop_stock:read',
   'folie-shop/stock/valeur': 'folie_shop_stock_value:read',
   'folie-shop/stock/periode': 'folie_shop_stock_value:read',

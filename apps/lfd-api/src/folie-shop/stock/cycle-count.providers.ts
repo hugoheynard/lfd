@@ -1,6 +1,7 @@
 import type { Provider, Type } from "@nestjs/common";
 
 import { FindArticlesByCodeHandler } from "./article/application/find-articles-by-code.js";
+import { GetArticleLabelsHandler } from "./article/application/get-article-labels.js";
 import { AdminStockArticlesController } from "./article/http/admin-stock-articles.controller.js";
 import { CountFollowUp } from "./cycle-count/application/count-follow-up.js";
 import { CycleCountBoard } from "./cycle-count/application/cycle-count-board.js";
@@ -27,8 +28,8 @@ export const CYCLE_COUNT_CONTROLLERS: readonly Type[] = [
 ];
 
 /**
- * **L'inventaire tournant, les étagères douteuses et la lecture d'un code,
- * câblés** (`documentation/folie-shop/plan-stock.md`, § 6, § 10.4).
+ * **L'inventaire tournant, les étagères douteuses, la lecture d'un code et
+ * l'étiquette d'un article, câblés** (`documentation/folie-shop/plan-stock.md`, § 6, § 10.4).
  * `CountFollowUp` est ce que la validation d'un inventaire appelle.
  */
 export const CYCLE_COUNT_PROVIDERS: readonly Provider[] = [
@@ -44,4 +45,5 @@ export const CYCLE_COUNT_PROVIDERS: readonly Provider[] = [
   SetCountCadenceHandler,
   RaiseStockDoubtHandler,
   FindArticlesByCodeHandler,
+  GetArticleLabelsHandler,
 ];

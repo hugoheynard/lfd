@@ -35,6 +35,7 @@ const GROUPS: readonly StockGroup[] = [
       { key: 'locations', label: 'Emplacements', link: '/folie-shop/stock/emplacements' },
       { key: 'watch', label: 'À surveiller', link: '/folie-shop/stock/a-surveiller' },
       { key: 'rules', label: 'Seuils', link: '/folie-shop/stock/seuils' },
+      { key: 'labels', label: 'Étiquettes', link: '/folie-shop/stock/etiquettes' },
     ],
   },
   {

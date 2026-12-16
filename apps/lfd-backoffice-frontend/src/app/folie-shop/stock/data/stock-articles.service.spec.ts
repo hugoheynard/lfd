@@ -21,4 +21,16 @@ describe('StockArticlesService', () => {
     }
     expect((await answer).map(({ code }) => code)).toEqual(codes);
   });
+
+  it('demande les étiquettes par SKU', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const answer = TestBed.inject(StockArticlesService).labels(['FS-A', 'FS-B']);
+    const call = http.expectOne((request) => request.url.endsWith('/stock/articles/labels'));
+    expect(call.request.params.getAll('sku')).toEqual(['FS-A', 'FS-B']);
+    call.flush([]);
+    expect(await answer).toEqual([]);
+  });
 });

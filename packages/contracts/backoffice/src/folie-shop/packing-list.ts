@@ -31,6 +31,12 @@ export interface FolieShopPackingListRequest {
   /** `null` : les colonnes retenues pour ce fournisseur. */
   readonly columns: FolieShopPackingListColumns | null;
   readonly corrections: readonly FolieShopPackingListCorrection[];
+  /**
+   * À la confirmation : les `orderItemId` que l'aperçu montrait partir
+   * (`reductions`, `after` à zéro). Un départ absent de cette liste se refuse.
+   * `null` à l'aperçu, qui n'a encore rien montré.
+   */
+  readonly seenRemovals: readonly string[] | null;
 }
 
 export type FolieShopPackingListProblem =
@@ -53,12 +59,25 @@ export interface FolieShopPackingListRowView {
   readonly orders: readonly { readonly reference: string; readonly pieces: number }[];
 }
 
+/** Des pièces de ce fournisseur déjà dans le conteneur, que l'import baisserait ou retirerait. */
+export interface FolieShopPackingListReductionView {
+  readonly orderItemId: string;
+  readonly orderReference: string;
+  /** La commande est soldée : ce qui part du conteneur ne pourrait pas y être remis. */
+  readonly orderClosed: boolean;
+  readonly sku: string;
+  readonly before: number;
+  /** Zéro : la ligne part du conteneur. */
+  readonly after: number;
+}
+
 /** `POST …/packing-lists/preview` : rien n'est écrit. */
 export interface FolieShopPackingListPreviewView {
   readonly headers: readonly string[];
   /** `null` : les colonnes de ce fournisseur restent à désigner. */
   readonly columns: FolieShopPackingListColumns | null;
   readonly rows: readonly FolieShopPackingListRowView[];
+  readonly reductions: readonly FolieShopPackingListReductionView[];
   /** Aucune ligne en problème, et au moins une à charger. */
   readonly confirmable: boolean;
 }

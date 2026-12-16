@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../notify.service';
 import { settled } from '../../stock/__tests__/settled';
-import { packingRow } from '../__tests__/packing-fixture';
+import { packingReduction, packingRow } from '../__tests__/packing-fixture';
 import { SHIPMENT, SUPPLIER } from '../__tests__/purchasing-fixture';
 import { EMPTY_ROW_DRAFT } from '../data/packing-corrections';
 import { ShipmentsService } from '../data/shipments.service';
@@ -30,6 +30,7 @@ const READY: FolieShopPackingListPreviewView = {
   headers: ['CTN', 'QTY', 'SKU'],
   columns: COLUMNS,
   rows: [packingRow()],
+  reductions: [],
   confirmable: true,
 };
 const FILE = new File(['CTN;QTY;SKU'], 'colisage.csv');
@@ -80,6 +81,7 @@ describe('PackingListImportPage', () => {
       supplierId: 'sup_1',
       columns: null,
       corrections: [],
+      seenRemovals: null,
     });
     await settled(fixture);
     expect(root.querySelector('[data-confirm]')).not.toBeNull();
@@ -87,7 +89,7 @@ describe('PackingListImportPage', () => {
     expect(api.importPackingList).toHaveBeenCalledExactlyOnceWith(
       'shp_1',
       FILE,
-      { supplierId: 'sup_1', columns: COLUMNS, corrections: [] },
+      { supplierId: 'sup_1', columns: COLUMNS, corrections: [], seenRemovals: [] },
       expect.any(String),
     );
     expect(navigate).toHaveBeenCalledWith(['/folie-shop/achats/conteneurs', 'shp_1']);
@@ -123,6 +125,22 @@ describe('PackingListImportPage', () => {
     await settled(fixture);
     expect(root.querySelector('[data-refusal]')?.textContent).toContain('« CTN »');
     expect(root.querySelector('[data-columns]')).not.toBeNull();
+  });
+
+  it('montre ce qui diminue, et confirme les seuls départs qu’elle a montrés', async () => {
+    const { fixture, page, root, api } = await render({
+      ...READY,
+      reductions: [
+        packingReduction({ orderItemId: 'lowered', after: 4 }),
+        packingReduction({ orderItemId: 'gone', orderClosed: true }),
+      ],
+    });
+    await page.chooseSupplier('sup_1');
+    await page.pick([FILE]);
+    await settled(fixture);
+    expect(root.querySelector('app-packing-reductions')).not.toBeNull();
+    await page.confirm();
+    expect(api.importPackingList.mock.calls[0]?.[2].seenRemovals).toEqual(['gone']);
   });
 
   it('une correction pas encore relue ferme la confirmation', async () => {

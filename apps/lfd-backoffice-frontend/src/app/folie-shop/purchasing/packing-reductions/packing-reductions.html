@@ -1,0 +1,29 @@
+<fold-callout [variant]="touchesClosed() ? 'warning' : 'info'" data-reductions>
+  La liste annonce moins de pièces que le conteneur n’en a. Vérifiez que celles-ci n’y sont vraiment
+  pas.
+</fold-callout>
+<fold-data-table
+  caption="Pièces que l’import retire du conteneur"
+  narrowLayout="cards"
+  zebra
+  [columns]="columns"
+  [rows]="rows()"
+  [rowKey]="rowKey"
+>
+  <ng-template foldCell="order" let-row>
+    <span class="order">
+      {{ rowOf(row).orderReference }}
+      @if (rowOf(row).orderClosed) {
+        <fold-badge variant="warning" content="Soldée" />
+        <span data-closed>Ses pièces ne pourront pas y être remises.</span>
+      }
+    </span>
+  </ng-template>
+  <ng-template foldCell="after" let-row>
+    @if (rowOf(row).after === 0) {
+      <fold-badge variant="alert" content="Retiré" />
+    } @else {
+      {{ rowOf(row).after }}
+    }
+  </ng-template>
+</fold-data-table>

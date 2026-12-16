@@ -1,4 +1,7 @@
-import type { FolieShopPackingListRowView } from '@lfd/backoffice-contracts';
+import type {
+  FolieShopPackingListReductionView,
+  FolieShopPackingListRowView,
+} from '@lfd/backoffice-contracts';
 
 /** Une ligne rattachée, à changer par ce que la spec éprouve. */
 export function packingRow(
@@ -17,6 +20,21 @@ export function packingRow(
     problem: null,
     message: null,
     orders: [],
+    ...change,
+  };
+}
+
+/** Dix pièces d'une commande en cours, que la liste n'annonce plus. */
+export function packingReduction(
+  change: Partial<FolieShopPackingListReductionView> = {},
+): FolieShopPackingListReductionView {
+  return {
+    orderItemId: 'item_1',
+    orderReference: 'PO-1',
+    orderClosed: false,
+    sku: 'FS-A-M',
+    before: 10,
+    after: 0,
     ...change,
   };
 }

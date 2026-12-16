@@ -1,0 +1,114 @@
+/* Tout est en millimètres : ces règles décrivent du papier, pas un écran. Noir
+   sur blanc quel que soit le thème, pour la même raison. */
+:host {
+  display: block;
+}
+
+.sheet {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  width: 210mm;
+  height: 297mm;
+  background: white;
+  color: black;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+  overflow: hidden;
+  padding: 4mm 2mm 3mm;
+  font-size: 3.2mm;
+  line-height: 1.15;
+}
+
+.name,
+.details,
+.clear {
+  margin: 0;
+  padding-inline: 3mm;
+}
+
+.name {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+}
+
+.details {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 2mm;
+}
+
+.details span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.price {
+  flex: none;
+  margin-left: auto;
+}
+
+.code {
+  flex: 1;
+  min-height: 0;
+}
+
+.clear {
+  flex: none;
+  text-align: center;
+  font-family: var(--fold-font-mono);
+  font-size: 2.8mm;
+}
+
+.small .label {
+  gap: 0.3mm;
+  padding: 1.2mm 1mm 1mm;
+  font-size: 2.2mm;
+}
+
+.small .name,
+.small .details,
+.small .clear {
+  padding-inline: 0.8mm;
+}
+
+.small .name {
+  -webkit-line-clamp: 1;
+}
+
+.small .clear {
+  font-size: 2mm;
+}
+
+/* Les contours de la découpe et la planche montrée : des repères d'écran, que
+   l'imprimante ne voit pas. */
+@media screen {
+  .aside {
+    display: none;
+  }
+
+  .label {
+    outline: 1px dashed var(--fold-color-border);
+    outline-offset: -1px;
+  }
+}
+
+@media print {
+  .sheet {
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

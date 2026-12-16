@@ -2,8 +2,8 @@
   @switch (stage()) {
     @case ('unsupported') {
       <p class="note" data-camera-unsupported>
-        Ce navigateur ne lit pas les codes-barres avec la caméra. Utilisez une douchette, ou tapez
-        le code.
+        Ce navigateur ne lit pas les codes-barres avec la caméra. Scannez avec une douchette, ou
+        écrivez la référence à la main.
       </p>
     }
     @case (null) {}
@@ -33,7 +33,8 @@
         @if (stage() === 'denied') {
           <fold-callout variant="warning" announce data-camera-denied>
             La caméra ne s’ouvre pas : l’autorisation a été refusée, ou l’appareil n’en a pas.
-            Autorisez-la dans les réglages du navigateur, ou tapez le code.
+            Autorisez-la dans les réglages du navigateur. Sinon, scannez avec une douchette, ou
+            écrivez la référence à la main.
           </fold-callout>
         }
         <button

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { FindArticlesByCodeQuery, type CodeLookup } from "../application/find-articles-by-code.js";
+import { GetArticleLabelsQuery, type PrintedLabel } from "../application/get-article-labels.js";
 
 const CODES_MAX = 200;
 const CODE_MAX_LENGTH = 64;
@@ -19,11 +20,16 @@ const codesQuerySchema = z.strictObject({
 });
 type CodesQuery = z.infer<typeof codesQuerySchema>;
 
+/** `?sku=A&sku=B`, sous la même borne. */
+const labelsQuerySchema = z.strictObject({ sku: codesQuerySchema.shape.code });
+type LabelsQuery = z.infer<typeof labelsQuerySchema>;
+
 /**
- * **Du code à l'article** (`plan-stock.md`, § 6), pour les écrans qui scannent
- * hors d'un comptage.
+ * **Du code à l'article, et de l'article à son étiquette** (`plan-stock.md`,
+ * § 6). Le prix d'une étiquette est le prix de vente, public : il n'est pas la
+ * valeur du stock, et ne demande pas son droit.
  *
- * Monté sous `/folie-shop` : `/folie-shop/admin/stock/articles/by-code`.
+ * Monté sous `/folie-shop` : `/folie-shop/admin/stock/articles/…`.
  */
 @Controller("admin/stock/articles")
 @AdminSurface("folie_shop_stock")
@@ -34,6 +40,15 @@ export class AdminStockArticlesController {
   byCode(@Query(new ZodQuery(codesQuerySchema)) query: CodesQuery): Promise<readonly CodeLookup[]> {
     return this.queries.execute<FindArticlesByCodeQuery, readonly CodeLookup[]>(
       new FindArticlesByCodeQuery(query.code),
+    );
+  }
+
+  @Get("labels")
+  labels(
+    @Query(new ZodQuery(labelsQuerySchema)) query: LabelsQuery,
+  ): Promise<readonly PrintedLabel[]> {
+    return this.queries.execute<GetArticleLabelsQuery, readonly PrintedLabel[]>(
+      new GetArticleLabelsQuery(query.sku),
     );
   }
 }

@@ -68,7 +68,7 @@ describe('StockTabs', () => {
       ...control.links,
       ...value.links,
     ].map((link) => link.getAttribute('href') ?? '');
-    expect(hrefs).toHaveLength(22);
+    expect(hrefs).toHaveLength(23);
     for (const href of hrefs) {
       expect(hrefs.filter((other) => other.startsWith(href))).toEqual([href]);
     }

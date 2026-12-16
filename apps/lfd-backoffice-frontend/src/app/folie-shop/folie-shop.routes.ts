@@ -166,6 +166,12 @@ export const folieShopRoutes: Routes = [
       import('./stock/stock-watch-page/stock-watch-page').then((m) => m.StockWatchPage),
   },
   {
+    path: 'stock/etiquettes',
+    canActivate: [STOCK_READ],
+    title: 'Étiquettes — Folie Shop',
+    loadComponent: () => import('./stock/labels/labels-page/labels-page').then((m) => m.LabelsPage),
+  },
+  {
     path: 'stock/reassort',
     canActivate: [STOCK_READ],
     title: 'Réassort — Folie Shop',

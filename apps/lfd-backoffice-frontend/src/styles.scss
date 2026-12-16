@@ -249,6 +249,45 @@ body {
   }
 }
 
+/*
+ * Imprimer des PLANCHES (étiquettes de la Folie Shop) : seule la feuille sort,
+ * à l'échelle 1 et sans marge, sinon aucune étiquette ne tombe sur sa case. Ses
+ * ancêtres perdent donc aussi leurs retraits, que `print-standalone` garde.
+ */
+@page sheets {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .print-sheets {
+    page: sheets;
+  }
+
+  body:has(.print-sheets) *:not(:has(.print-sheets)):not(.print-sheets):not(.print-sheets *) {
+    display: none !important;
+  }
+
+  body:has(.print-sheets),
+  body:has(.print-sheets) *:has(.print-sheets) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    contain: none !important;
+  }
+}
+
 /* ── Les feuilles du bas montent jusqu'à la barre de l'app ───────────────────
    Hugo, 2026-11-03 : « en mobile les bottom panel doivent toujours toucher le
    app header ». Même règle que la boutique (`_lfc-app-theme.scss`) : fold fixe

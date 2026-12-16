@@ -29,6 +29,18 @@
             <fold-callout variant="success" data-validated>
               Validée le {{ at }} : les pièces sont au stock. Une erreur se corrige par un
               inventaire.
+              <a
+                actions
+                foldButton
+                size="sm"
+                emphasis="outline"
+                icon="barcode"
+                routerLink="/folie-shop/stock/etiquettes"
+                [queryParams]="{ reception: receipt.id }"
+                data-labels
+              >
+                Imprimer les étiquettes
+              </a>
             </fold-callout>
           }
           @if (counting()) {

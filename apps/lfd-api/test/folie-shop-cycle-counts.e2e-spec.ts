@@ -1,6 +1,7 @@
 /**
  * E2E de l'**inventaire tournant**, du **comptage sans réseau** et de la
- * lecture d'un code (`documentation/folie-shop/plan-stock.md`, § 6, § 10.4).
+ * lecture d'un code ou d'une étiquette (`documentation/folie-shop/plan-stock.md`,
+ * § 6, § 10.4).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : une
  * pièce partie dans un carton ou au registre depuis une lecture ancienne met
@@ -13,7 +14,7 @@ import { addDays, instantToLocal } from "@lfd/contracts";
 import { MediaStore } from "../src/platform/storage/media-store.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
-import { shelfScene } from "./folie-shop-shelf-scene.js";
+import { PRODUCTS, shelfScene } from "./folie-shop-shelf-scene.js";
 import {
   COUNTS,
   messageOf,
@@ -275,5 +276,34 @@ describe("Folie Shop — du code à l'article", () => {
       { code: mug, known: true, sku: mug, article: { productName: { fr: "Mug mug" } } },
     ]);
     await admin().get(`${STOCK}/articles/by-code`).expect(400);
+  });
+});
+
+describe("Folie Shop — l'étiquette d'un article", () => {
+  it("son nom, son code-barres et son prix TTC ; un SKU inconnu est dit inconnu", async () => {
+    const product = await onlineMug(await category("mugs"), "mug", 1250);
+    const { id = "", sku = "" } = product.variants[0] ?? {};
+    const labels = (skus: readonly string[]) =>
+      admin().get(`${STOCK}/articles/labels`).query({ sku: skus });
+    await admin()
+      .patch(`${PRODUCTS}/${product.id}/variants/${id}/barcode`)
+      .send({ gtin: "4006381333931" })
+      .expect(204);
+    expect(jsonBody<object>(await labels(["INCONNU", sku]).expect(200))).toEqual([
+      { sku: "INCONNU", article: null, gtin: null, priceCents: null },
+      {
+        sku,
+        article: {
+          productId: product.id,
+          productName: { fr: "Mug mug" },
+          sizeCode: null,
+          colourName: null,
+        },
+        gtin: "4006381333931",
+        priceCents: 1250,
+      },
+    ]);
+    await labels([]).expect(400);
+    await labels(Array.from({ length: 201 }, (_, rank) => `FS-${String(rank)}`)).expect(400);
   });
 });

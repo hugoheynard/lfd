@@ -93,6 +93,17 @@ export interface FolieShopArticleCodeView {
   readonly article: FolieShopArticleLabelView | null;
 }
 
+/** `GET …/stock/articles/labels?sku=A&sku=B` : 200 SKU au plus, ce qui s'imprime sur l'étiquette de chacun. */
+export interface FolieShopArticlePrintLabelView {
+  readonly sku: string;
+  /** `null` : le catalogue ne connaît pas ce SKU. */
+  readonly article: FolieShopArticleLabelView | null;
+  /** Le code-barres du fabricant, tel que saisi (8, 12, 13 ou 14 chiffres) ; `null` : aucun. */
+  readonly gtin: string | null;
+  /** Le prix de vente TTC, en centimes ; `null` : pas encore de prix. */
+  readonly priceCents: number | null;
+}
+
 /** D'où viennent les pièces attendues. */
 export interface FolieShopIncomingSourceView {
   readonly kind: "shipment" | "order" | "transfer";

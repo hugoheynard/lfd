@@ -1,5 +1,6 @@
 import type {
   FolieShopPackingListCorrection,
+  FolieShopPackingListReductionView,
   FolieShopPackingListRowView,
 } from '@lfd/backoffice-contracts';
 
@@ -42,4 +43,11 @@ export function rowsToReview(
   drafts: ReadonlyMap<number, RowDraft>,
 ): readonly FolieShopPackingListRowView[] {
   return rows.filter((row) => row.outcome !== 'matched' || drafts.has(row.line));
+}
+
+/** Les articles de commande que l'aperçu montre partir du conteneur : ce que la confirmation dit avoir vu. */
+export function removedItems(
+  reductions: readonly FolieShopPackingListReductionView[],
+): readonly string[] {
+  return reductions.filter(({ after }) => after === 0).map(({ orderItemId }) => orderItemId);
 }

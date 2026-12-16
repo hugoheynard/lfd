@@ -35,11 +35,12 @@ import {
 
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents, sentOnce } from '../../../shared/gesture-intents';
-import { correctionsOf, type RowDraft } from '../data/packing-corrections';
+import { correctionsOf, removedItems, type RowDraft } from '../data/packing-corrections';
 import { isOnTheWay } from '../data/shipment-words';
 import { ShipmentsService } from '../data/shipments.service';
 import { SuppliersService } from '../data/suppliers.service';
 import { PackingColumnsForm } from '../packing-columns-form/packing-columns-form';
+import { PackingReductions } from '../packing-reductions/packing-reductions';
 import { PackingRowsTable } from '../packing-rows-table/packing-rows-table';
 
 /** Le refus de l'API quand les colonnes ne vont pas avec ce fichier. */
@@ -52,7 +53,8 @@ const IMPORT_SUBJECT = 'import-packing-list';
  * corrige ligne à ligne, puis la confirmation.
  *
  * Ce qui se confirme est exactement ce que le dernier aperçu a lu : une
- * correction pas encore relue ferme le bouton. Le serveur relit le fichier.
+ * correction pas encore relue ferme le bouton. Le serveur relit le fichier, et
+ * refuse si une ligne doit partir du conteneur sans que cet aperçu l'ait montrée.
  *
  * **2 appels** à l'ouverture : le conteneur, les fournisseurs en service.
  */
@@ -73,6 +75,7 @@ const IMPORT_SUBJECT = 'import-packing-list';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     PackingColumnsForm,
+    PackingReductions,
     PackingRowsTable,
     RouterLink,
   ],
@@ -122,6 +125,14 @@ export class PackingListImportPage {
     const count = (outcome: (typeof rows)[number]['outcome']): string =>
       String(rows.filter((row) => row.outcome === outcome).length);
     return `${count('matched')} rattachées, ${count('problem')} à corriger, ${count('discarded')} écartées.`;
+  });
+
+  protected readonly confirmMessage = computed(() => {
+    const replaced = 'Les articles de ce fournisseur seront remplacés par ceux de la liste.';
+    const closed = this.preview()?.reductions.some(({ orderClosed }) => orderClosed) ?? false;
+    return closed
+      ? `${replaced} Des pièces d’une commande soldée partent, et ne pourront pas être remises dans ce conteneur.`
+      : replaced;
   });
 
   constructor() {
@@ -183,10 +194,11 @@ export class PackingListImportPage {
   }
 
   async confirm(): Promise<void> {
-    const [file, request] = [this.file(), this.request()];
-    if (file === null || request === null || !this.canConfirm()) {
+    const [file, read, preview] = [this.file(), this.request(), this.preview()];
+    if (file === null || read === null || preview === null || !this.canConfirm()) {
       return;
     }
+    const request = { ...read, seenRemovals: removedItems(preview.reductions) };
     await this.run('La liste n’a pas pu être importée.', async () => {
       await sentOnce(this.intents, IMPORT_SUBJECT, (key) =>
         this.api.importPackingList(this.id(), file, request, key),
@@ -200,7 +212,12 @@ export class PackingListImportPage {
     const supplierId = this.supplierId();
     return supplierId === null
       ? null
-      : { supplierId, columns: this.columns(), corrections: this.corrections() };
+      : {
+          supplierId,
+          columns: this.columns(),
+          corrections: this.corrections(),
+          seenRemovals: null,
+        };
   }
 
   private forgetPreview(): void {

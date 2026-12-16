@@ -12,6 +12,7 @@ import type {
   FolieShopApprovalThresholdView,
   FolieShopArchivedProductStockView,
   FolieShopArticleCodeView,
+  FolieShopArticlePrintLabelView,
   FolieShopAttachableItemView,
   FolieShopAwaitedShipmentView,
   FolieShopCostVariancesView,
@@ -229,6 +230,11 @@ const PROOFS = {
   },
   "AdminStockArticlesController.byCode": () => {
     serves<readonly FolieShopArticleCodeView[]>()(answer<AdminStockArticlesController, "byCode">());
+  },
+  "AdminStockArticlesController.labels": () => {
+    serves<readonly FolieShopArticlePrintLabelView[]>()(
+      answer<AdminStockArticlesController, "labels">(),
+    );
   },
   "AdminStockAvailabilityController.onHand": noContract,
   "AdminStockAvailabilityController.incoming": noContract,
