@@ -66,6 +66,11 @@ export interface RevaluationLine extends LineCommon {
   readonly place: StockPlace;
   /** Signé, en millicentimes : une baisse de prix est négative. */
   readonly amountMillicents: bigint;
+  /**
+   * Ce que le stock en prend au plus, en valeur absolue ; absent : sans borne.
+   * Une contre-passation ne lui reprend pas plus que l'original n'y avait mis.
+   */
+  readonly stockLimitMillicents?: bigint | undefined;
 }
 
 /** Une ligne d'écriture au stock, telle qu'un geste la demande. */
@@ -102,7 +107,8 @@ export interface StockMovement {
  * - un frais tardif ou une hausse de prix, sur des pièces sorties : positif ;
  *   une baisse de prix, ou sa part qui ferait passer la valeur sous zéro :
  *   négatif ;
- * - une contre-passation : l'opposé de ce qu'elle reprend ;
+ * - une contre-passation : l'opposé du coût qu'elle annule, moins ce que le
+ *   stock en rend ;
  * - un retour au fournisseur soldé (§ 4.8) : valeur sortie moins avoir.
  *   Positif si l'avoir rend moins, négatif s'il rend plus, toute la valeur
  *   sortie si le fournisseur refuse.

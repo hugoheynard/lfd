@@ -21,7 +21,8 @@ const REVERSAL_TIMEOUT_MS = 30_000;
 
 /**
  * **Contre-passe un frais tardif saisi par erreur** (`plan-stock.md`, § 4.5) :
- * le stock reprend l'opposé de ce qu'il avait écrit, dans la même transaction.
+ * l'opposé de ce qu'il avait écrit s'écrit au stock et en écart, dans la même
+ * transaction, le stock n'en rendant jamais plus qu'il n'en avait reçu.
  * Le conteneur se verrouille d'abord : lancée deux fois, une seule passe. Le
  * journal dit le geste, pas le motif : il peut citer un montant.
  */

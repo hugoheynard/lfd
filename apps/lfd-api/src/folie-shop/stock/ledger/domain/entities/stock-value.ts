@@ -145,10 +145,15 @@ export class StockValue {
    * pièces qu'une réception a fait entrer, celles qui peuvent encore y être
    * sont au plus ce que la société possède. Le reste est un écart de coût.
    * `applied + overflow` redonne toujours `amount`.
+   *
+   * @param limit ce que le stock en prend au plus, en valeur absolue : des
+   *        pièces entrées depuis ne font pas reprendre à une contre-passation
+   *        plus que son original n'avait mis.
    */
-  revalueEntered(amount: bigint, entered: number): Revaluation {
+  revalueEntered(amount: bigint, entered: number, limit?: bigint): Revaluation {
     const held = Math.min(entered, this.currentQuantity);
-    const magnitude = share(amount < 0n ? -amount : amount, held, entered);
+    const due = share(amount < 0n ? -amount : amount, held, entered);
+    const magnitude = limit !== undefined && limit < due ? limit : due;
     const { applied } = this.revalue(amount < 0n ? -magnitude : magnitude);
     return { applied, overflow: amount - applied };
   }

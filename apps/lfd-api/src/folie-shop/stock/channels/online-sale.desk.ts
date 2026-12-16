@@ -45,13 +45,21 @@ export abstract class OnlineSaleDesk {
    * Réserve des lignes, tout ou rien, dans la limite de ce que le web peut voir.
    *
    * @param expiresAt `null` : la réservation ne s'échoit pas.
-   * @throws {OrderLineAlreadyPromisedError} une ligne est déjà réservée, précommandée ou partie.
+   * @throws {OrderLineAlreadyPromisedError} une ligne a une promesse en cours, ou est partie ;
+   *         une promesse échue ne compte plus.
    * @throws {SourceNotOpenError} cette source ne sert pas ainsi la vente en ligne.
    * @throws {StockUnavailableError | VirtualKitUnavailableError} une pièce manque.
    */
   abstract reserve(lines: readonly OrderLineToReserve[], expiresAt: Date | null): Promise<void>;
 
-  /** Rend ce que ces lignes tiennent, réservations et précommandes. Sans effet sur ce qui est parti ou déjà rendu. */
+  /**
+   * Rend ce que ces lignes tiennent, réservations et précommandes : quand elle
+   * rend la main, plus rien ne leur est promis. Sans effet sur ce qui est parti
+   * ou déjà rendu.
+   *
+   * À appeler **une fois** par transaction, avec toutes les lignes : c'est ce
+   * qui range deux annulations croisées l'une derrière l'autre.
+   */
   abstract release(orderLineRefs: readonly string[]): Promise<void>;
 
   /**

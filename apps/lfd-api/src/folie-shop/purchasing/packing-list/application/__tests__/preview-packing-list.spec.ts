@@ -80,6 +80,7 @@ describe("PreviewPackingListHandler", () => {
       headers: ["CTN", "SKU", "QTY"],
       columns: null,
       rows: [],
+      reductions: [],
       confirmable: false,
     });
   });

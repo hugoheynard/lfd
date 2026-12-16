@@ -24,8 +24,9 @@ const REVERSAL_TIMEOUT_MS = 30_000;
 
 /**
  * **Contre-passe une facture validée par erreur** (`plan-stock.md`, § 4.7) :
- * elle ne compte plus, et le stock reprend l'opposé de ce qu'il avait écrit,
- * dans la même transaction. Les verrous de la validation, dans le même ordre :
+ * elle ne compte plus, et l'opposé de ce qu'elle avait écrit s'écrit au stock et
+ * en écart, dans la même transaction, le stock n'en rendant jamais plus qu'il
+ * n'en avait reçu. Les verrous de la validation, dans le même ordre :
  * la facture, les commandes, la valeur des articles. Lancée deux fois, une
  * seule passe. Le journal dit le geste, pas le motif : il peut citer un montant.
  */

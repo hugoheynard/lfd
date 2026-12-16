@@ -9,6 +9,7 @@ import { Journal } from "../../../../platform/journal/journal.js";
 import { ProductionDocumentStore } from "../../../../platform/storage/production-document-store.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { requireShipment, saveShipment } from "../../shipment/application/shipment-support.js";
+import type { Shipment } from "../../shipment/domain/entities/shipment.js";
 import { OrderItemNotFoundError } from "../../shipment/domain/errors/shipment-errors.js";
 import { ShipmentRepository } from "../../shipment/domain/ports/shipment.repository.js";
 import {
@@ -20,9 +21,15 @@ import { requireSupplier } from "../../supplier/application/supplier-support.js"
 import type { Supplier } from "../../supplier/domain/entities/supplier.js";
 import { SupplierRepository } from "../../supplier/domain/ports/supplier.repository.js";
 import { PackingList } from "../domain/entities/packing-list.js";
-import { PackingListLayoutMissingError } from "../domain/errors/packing-list-errors.js";
+import {
+  PackingListLayoutMissingError,
+  PackingListRemovalUnseenError,
+  ShipmentChangedDuringImportError,
+} from "../domain/errors/packing-list-errors.js";
 import { PackingListLayouts } from "../domain/ports/packing-list-layouts.js";
 import { PackingListRepository } from "../domain/ports/packing-list.repository.js";
+import type { Allocation } from "../domain/services/match-packing-list.js";
+import { reductionsOf, unseenRemoval } from "../domain/services/packing-list-reductions.js";
 import type { PackingListLayout } from "../domain/value-objects/packing-list-layout.js";
 import { PackingListAnalyser, type PackingListSubmission } from "./packing-list-analysis.js";
 
@@ -46,7 +53,9 @@ interface ConfirmedImport {
  * Confirme une liste de colisage et rend son identifiant (`plan-stock.md`,
  * § 4.4 bis) : elle remplit les lignes du conteneur pour ce fournisseur, garde
  * ses cartons et ses colonnes. Un second import du même fournisseur remplace
- * le premier ; les lignes des autres fournisseurs restent.
+ * le premier ; les lignes des autres fournisseurs restent. Les pièces d'une
+ * commande soldée déjà dans ce conteneur s'y confirment ou s'y réduisent : elles
+ * ne se remettraient pas, donc aucune ligne ne part sans que l'aperçu l'ait montrée.
  *
  * Le fichier se range avant la transaction : un appel réseau n'y a pas sa
  * place. Si l'écriture échoue, il se retire ici même. Le reste à expédier se
@@ -129,14 +138,21 @@ export class ImportPackingListHandler implements ICommandHandler<ImportPackingLi
     submission: PackingListSubmission,
     { list, layout, supplier }: ConfirmedImport,
   ): Promise<void> {
-    const announced = list.contents.map(({ item }) => item.orderItemId);
-    const held = await this.items.hold(announced, submission.shipmentId);
+    const held = await this.items.hold(
+      [
+        ...list.contents.map(({ item }) => item.orderItemId),
+        // Les commandes des lignes remplacées aussi : aucune ne se solde pendant l'import.
+        ...(await this.items.carriedFrom(supplier.id, submission.shipmentId)),
+      ],
+      submission.shipmentId,
+    );
     const shipment = await requireShipment(this.shipments, submission.shipmentId);
     const replaced = await this.items.carriedFrom(supplier.id, shipment.id);
-    shipment.loadList(
-      replaced,
-      list.contents.map(({ item, pieces }) => ({ item: requireHeld(held, item), pieces })),
-    );
+    const loaded = list.contents.map(({ item, pieces }) => ({
+      ...{ item: requireHeld(held, item), pieces },
+    }));
+    assertRemovalsSeen(shipment, replaced, held, loaded, submission.seenRemovals);
+    shipment.loadList(replaced, loaded);
     await saveShipment(
       { shipments: this.shipments, journal: this.journal },
       shipment,
@@ -157,6 +173,34 @@ export class ImportPackingListHandler implements ICommandHandler<ImportPackingLi
     await this.store.delete(list.storageKey).catch((cause: unknown) => {
       logger.warn(`Liste de colisage ${list.id} orpheline au stockage : ${String(cause)}`);
     });
+  }
+}
+
+/**
+ * @throws {ShipmentChangedDuringImportError} une ligne est entrée pendant l'import.
+ * @throws {PackingListRemovalUnseenError} une ligne partirait à l'insu de la personne.
+ */
+function assertRemovalsSeen(
+  shipment: Shipment,
+  replaced: readonly string[],
+  held: ReadonlyMap<string, ShippableItem>,
+  loaded: readonly Allocation[],
+  seen: readonly string[] | null,
+): void {
+  const carried = shipment.lines
+    .filter(({ orderItemId }) => replaced.includes(orderItemId))
+    .map(({ orderItemId, pieces }) => {
+      const item = held.get(orderItemId);
+      if (item === undefined) {
+        throw new ShipmentChangedDuringImportError(shipment.reference);
+      }
+      return { item, pieces };
+    });
+  const unseen = unseenRemoval(reductionsOf(carried, loaded), seen);
+  if (unseen !== null) {
+    const { sku, orderReference, orderStatus } = unseen.item;
+    const closed = orderStatus !== "placed";
+    throw new PackingListRemovalUnseenError(sku, orderReference, unseen.before, closed);
   }
 }
 

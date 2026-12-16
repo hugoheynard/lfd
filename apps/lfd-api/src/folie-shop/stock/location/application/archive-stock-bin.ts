@@ -15,7 +15,7 @@ export class ArchiveStockBinCommand {
 /**
  * Archive une adresse vide (`plan-stock.md`, § 5.2). Archiver une adresse
  * archivée ne fait rien. La lecture du stock posé et l'écriture partagent la
- * transaction.
+ * transaction, et le verrou de l'emplacement en écarte toute entrée de pièces.
  *
  * @sans-journal le plan ne nomme pas de fait d'emplacement (§ 11) ; la trace
  * du stock est son registre de mouvements.

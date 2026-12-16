@@ -101,7 +101,14 @@ async function world(receipt = enteredReceipt([enteredLine({})]), left = 6) {
     postings.post({ type: "test", id: "t" }, [
       { kind: "exit", reason: "shop_sales", itemRef: "SKU-A", quantity, place },
     ]);
-  return { ...stock, receipts, desk, writtenUnder, sell };
+  const restock = (quantity: number, valueMillicents: bigint) =>
+    postings.post({ type: "test", id: "t" }, [
+      {
+        ...{ kind: "entry", reason: "receipt", itemRef: "SKU-A", unit: "piece" },
+        ...{ quantity, valueMillicents, place },
+      },
+    ]);
+  return { ...stock, receipts, desk, writtenUnder, sell, restock };
 }
 
 const LATE = { costId: "c1", shipmentId: "sh-1", amountCents: 333, allocation: "value" } as const;
@@ -186,6 +193,49 @@ describe("PostingStockRevaluationDesk", () => {
     });
     expect(w.variances.rows.at(-1)).toMatchObject({ amountMillicents: -233_100n });
     expect(w.writtenUnder("folie_shop_landed_cost", "folie_shop_landed_cost_reversal")).toBe(0n);
+  });
+
+  /** Régression : le réassort arrivé entre-temps rendait deux fois ce que le frais avait mis au stock. */
+  it("des pièces arrivées depuis ne font pas reprendre plus que le geste n'avait mis", async () => {
+    const w = await world(undefined, 5);
+    await w.desk.addLateCost({ ...LATE, amountCents: 10_000 });
+    expect(w.ledger.written.at(-1)).toMatchObject({ valueMillicents: 5_000_000n });
+    await w.restock(20, 2_000_000n);
+    await w.desk.reverseLateCost(LATE);
+    expect(w.ledger.written.at(-1)).toMatchObject({
+      valueMillicents: -5_000_000n,
+      source: { type: "folie_shop_landed_cost_reversal" },
+    });
+    expect(w.values.rows.get("SKU-A")).toMatchObject({ quantity: 25, valueMillicents: 2_500_000n });
+    expect(w.writtenUnder("folie_shop_landed_cost", "folie_shop_landed_cost_reversal")).toBe(0n);
+  });
+
+  it.each([[-10], [10]])(
+    "une facture de %s centimes par pièce : l'annulation rend au plus ce qu'elle avait pris",
+    async (unitGapMinor) => {
+      const w = await world(undefined, 5);
+      const gaps = [
+        { receiptId: "r1", orderItemId: "i1", pieces: 10, unitGapMinor, currencyExponent: 2 },
+      ];
+      await w.desk.settlePriceGaps("inv-1", gaps);
+      const taken = w.ledger.written.at(-1)?.valueMillicents ?? 0n;
+      expect(taken).toBe(BigInt(unitGapMinor) * 5_000n);
+      await w.restock(20, 2_000_000n);
+      await w.desk.reversePriceGaps("inv-1", gaps);
+      expect(w.ledger.written.at(-1)).toMatchObject({ valueMillicents: -taken });
+      expect(
+        w.writtenUnder("folie_shop_supplier_invoice", "folie_shop_supplier_invoice_reversal"),
+      ).toBe(0n);
+    },
+  );
+
+  it("un geste dont rien n'était allé au stock ne lui reprend rien", async () => {
+    const w = await world(undefined, 0);
+    await w.desk.addLateCost(LATE);
+    await w.restock(20, 2_000_000n);
+    await w.desk.reverseLateCost(LATE);
+    expect(w.values.rows.get("SKU-A")).toMatchObject({ valueMillicents: 2_000_000n });
+    expect(w.variances.rows.map((row) => row.amountMillicents)).toEqual([333_000n, -333_000n]);
   });
 
   it("un frais contre-passé ne fait jamais passer la valeur sous zéro", async () => {

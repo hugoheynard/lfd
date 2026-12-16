@@ -1,4 +1,4 @@
-import { remainingOf, type ShippableItem } from "../../../shipment/domain/ports/shippable-items.js";
+import { loadableOf, type ShippableItem } from "../../../shipment/domain/ports/shippable-items.js";
 import type { PackingListRow } from "./read-packing-list.js";
 
 /** Ce que le catalogue sait d'un article commandé, pour le reconnaître dans la liste. */
@@ -39,11 +39,17 @@ export class ArticleIndex {
     return this.skus.get(folded(sku)) ?? null;
   }
 
-  /** Les articles de commande de ce SKU, la commande passée la première d'abord, et leur reste. */
+  /**
+   * Les articles de commande de ce SKU, et ce que le conteneur peut en emporter.
+   * Les commandes soldées d'abord : ses pièces y sont déjà, et une fois retirées
+   * elles n'y reviendraient plus. Puis la commande passée la première.
+   */
   itemsOf(sku: string): readonly { readonly item: ShippableItem; readonly remaining: number }[] {
-    return this.items
-      .filter((item) => item.sku === sku)
-      .map((item) => ({ item, remaining: remainingOf(item) }));
+    const same = this.items.filter((item) => item.sku === sku);
+    return [
+      ...same.filter((item) => item.orderStatus !== "placed"),
+      ...same.filter((item) => item.orderStatus === "placed"),
+    ].map((item) => ({ item, remaining: loadableOf(item) }));
   }
 
   private byCode(code: string): readonly string[] {

@@ -155,11 +155,14 @@ export function preorderWorld() {
     ...([readings, supply, bell, new AmbientAfterCommit(), work, clock] as const),
   );
   const sales = new InMemoryOrderLineSales();
+  const lock = new SilentGestureLock();
   let rank = 0;
   return {
-    ...{ ...stock, book, readings, supply, releases, overpromised, sales, work },
+    ...{ ...stock, book, readings, supply, releases, overpromised, sales, lock, work },
     ...{ catalogue: new Catalogue(), kits: new InMemoryVirtualKits() },
-    promises: new OrderLinePromises(new SilentGestureLock(), reservations, book, sales),
+    promises: new OrderLinePromises(
+      ...([lock, stock.values, reserved, reservations, book, releases, sales, clock] as const),
+    ),
     policy: new PreorderReceiptAllocation(
       ...([sources, readings, book, releases, reserved, reservations] as const),
       ...([postings, overpromised, announcer, bell, ids, clock] as const),

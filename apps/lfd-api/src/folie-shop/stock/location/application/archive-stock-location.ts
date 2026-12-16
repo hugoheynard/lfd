@@ -12,7 +12,11 @@ export class ArchiveStockLocationCommand {
 /**
  * Archive un emplacement vide (`plan-stock.md`, § 5.1) : ni physique ni
  * réservation, et, pour un entrepôt, plus d'en-ligne ni de quarantaine
- * actifs, ni transfert en chemin vers lui ; pour un en-ligne, plus de précommande ouverte. Archiver un emplacement archivé ne fait rien.
+ * actifs, ni transfert en chemin vers lui ; pour un en-ligne, plus de
+ * précommande ouverte. Archiver un emplacement archivé ne fait rien.
+ *
+ * Son verrou s'exclut avec celui de tout geste qui y pose ou y promet des pièces
+ * (`keepLocations`) : ce qui se lit ici ne change plus avant l'écriture.
  *
  * @sans-journal le plan ne nomme pas de fait d'emplacement (§ 11) ; la trace
  * du stock est son registre de mouvements.

@@ -54,6 +54,11 @@ export const packingListRequestSchema = z.strictObject({
       }),
     )
     .default([]),
+  /**
+   * Les articles de commande dont l'aperçu montrait le départ (`reductions`,
+   * `after` à zéro). Sans lui, retirer une ligne d'une commande soldée se refuse.
+   */
+  seenRemovals: z.array(z.string().min(1)).nullable().default(null),
 });
 export type PackingListRequest = z.infer<typeof packingListRequestSchema>;
 

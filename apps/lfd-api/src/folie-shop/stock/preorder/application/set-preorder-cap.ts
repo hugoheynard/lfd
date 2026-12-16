@@ -7,7 +7,11 @@ import { IncomingSupplyReader } from "../../../purchasing/channels/index.js";
 import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
 import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { StockValues } from "../../ledger/domain/ports/stock-values.js";
-import { requireLocation } from "../../location/application/location-support.js";
+import {
+  keepLocations,
+  keptAt,
+  requireLocation,
+} from "../../location/application/location-support.js";
 import type { StockLocation } from "../../location/domain/entities/stock-location.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { PreorderQuota, type IncomingRoof } from "../domain/entities/preorder-quota.js";
@@ -34,7 +38,8 @@ export class SetPreorderCapCommand {
  * **Ouvrir, relever ou baisser un contingent** de précommande (`plan-stock.md`,
  * § 7.2), dans la limite de ce qui arrive à l'entrepôt de l'en-ligne.
  *
- * La valeur de l'article se verrouille d'abord : une réception la tient jusqu'à
+ * L'en-ligne est gardé en l'état : il ne s'archive pas pendant qu'on y ouvre un
+ * contingent. La valeur de l'article se verrouille avant le contingent : une réception la tient jusqu'à
  * sa validation, donc l'à venir se lit avant elle ou après elle, jamais pendant.
  * Les achats, eux, ne la prennent pas : l'à venir se confronte une seconde fois
  * après la validation, et ce qui a fondu entre-temps se signale.
@@ -60,7 +65,7 @@ export class SetPreorderCapHandler implements ICommandHandler<SetPreorderCapComm
 
   async execute({ locationId, sku, cap }: SetPreorderCapCommand): Promise<void> {
     await this.uow.run(async () => {
-      const online = await requireLocation(this.locations, locationId);
+      const online = keptAt(await keepLocations(this.locations, [locationId]), locationId);
       if (online.kind !== "online" || online.status !== "active") {
         throw new PreorderPlaceError(online.name);
       }

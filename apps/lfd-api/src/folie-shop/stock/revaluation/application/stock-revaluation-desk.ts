@@ -105,8 +105,12 @@ export class PostingStockRevaluationDesk extends StockRevaluationDesk {
     const movements = await this.writtenMovements.of(source);
     const variances = await this.writtenVariances.of(source);
     return [
-      ...movements.map(({ itemRef, valueMillicents }) => ({ itemRef, amount: valueMillicents })),
-      ...variances.map(({ itemRef, amountMillicents }) => ({ itemRef, amount: amountMillicents })),
+      ...movements.map(({ itemRef, valueMillicents: amount }) => ({
+        ...{ itemRef, amount, inStock: true },
+      })),
+      ...variances.map(({ itemRef, amountMillicents: amount }) => ({
+        ...{ itemRef, amount, inStock: false },
+      })),
     ];
   }
 

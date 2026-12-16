@@ -36,13 +36,28 @@ export class ChangeOrderSeasonHandler implements ICommandHandler<ChangeOrderSeas
       if (!order.assignSeason(seasonId)) {
         return;
       }
-      const to = seasonId === null ? null : await this.seasons.openCode(seasonId);
+      const codes = await this.codesOf(from, seasonId);
       await saveOrder(
         { orders: this.orders, journal: this.journal },
         order,
         PURCHASE_ORDER_FACTS.seasonChanged,
-        { from: from === null ? null : await this.seasons.code(from), to },
+        codes,
       );
     });
+  }
+
+  /**
+   * Les deux codes, chaque saison verrouillée dans l'ordre des identifiants : deux
+   * commandes qui échangent leurs saisons ne s'attendent pas l'une l'autre.
+   */
+  private async codesOf(
+    from: string | null,
+    to: string | null,
+  ): Promise<{ readonly from: string | null; readonly to: string | null }> {
+    const codes = new Map<string | null, string>();
+    for (const id of [from, to].filter((one) => one !== null).sort()) {
+      codes.set(id, id === to ? await this.seasons.openCode(id) : await this.seasons.code(id));
+    }
+    return { from: codes.get(from) ?? null, to: codes.get(to) ?? null };
   }
 }

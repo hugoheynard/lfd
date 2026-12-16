@@ -54,6 +54,28 @@ export class PackingListUnresolvedError extends BusinessError {
   }
 }
 
+/** Une ligne partirait du conteneur sans que la personne l'ait vue dans l'aperçu. */
+export class PackingListRemovalUnseenError extends BusinessError {
+  constructor(sku: string, orderReference: string, pieces: number, closed: boolean) {
+    super(
+      "folie_shop.packing_list.removal_unseen",
+      closed
+        ? `La liste n'annonce pas ${pieces} pièces de « ${sku} » déjà dans ce conteneur, et leur commande ${orderReference} est soldée : une fois retirées, elles n'y reviendraient plus. Ajoutez-les à la liste ; si elles ne sont vraiment pas dans ce conteneur, retirez d'abord leur ligne du conteneur, puis recommencez.`
+        : `La liste retirerait ${pieces} pièces de « ${sku} » (commande ${orderReference}) que l'aperçu ne montrait pas : le conteneur a changé depuis. Relancez l'aperçu, puis confirmez.`,
+    );
+  }
+}
+
+/** Une ligne est entrée dans le conteneur pendant l'import. */
+export class ShipmentChangedDuringImportError extends BusinessError {
+  constructor(reference: string) {
+    super(
+      "folie_shop.packing_list.shipment_changed",
+      `Le contenu du conteneur ${reference} vient de changer : relancez l'aperçu, puis confirmez.`,
+    );
+  }
+}
+
 export class PackingListEmptyError extends BusinessError {
   constructor() {
     super(

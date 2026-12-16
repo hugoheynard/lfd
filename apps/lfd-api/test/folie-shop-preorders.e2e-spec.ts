@@ -11,6 +11,7 @@
  */
 import { addDays, instantToLocal } from "@lfd/contracts";
 
+import { PreorderDesk } from "../src/folie-shop/stock/channels/index.js";
 import type { Instant } from "../src/platform/context/request-context.js";
 import { MediaStore } from "../src/platform/storage/media-store.js";
 import { Clock } from "../src/platform/time/clock.js";
@@ -36,6 +37,8 @@ const RECEIPTS = `${STOCK}/receipts`;
 const TODAY = instantToLocal(new Date()).day;
 const HOUR_MS = 3_600_000;
 const STAGGER_MS = 8;
+/** Le temps qu'un geste lancé atteigne le verrou qu'il attend. */
+const REACHES_LOCK_MS = 400;
 
 const after = (delayMs: number): Promise<void> =>
   new Promise((resolve) => {
@@ -75,9 +78,8 @@ beforeEach(async () => {
 const { admin, created, warehouse, shop, online, stock, held, expectBooksBalanced } = stockScene(
   () => ctx,
 );
-const { preordered, offered, heldBy, movementsOf, notices, announced, release, sell } = onlineScene(
-  () => ctx,
-);
+const { preordered, reserved, offered, heldBy, movementsOf, notices, announced, release, sell } =
+  onlineScene(() => ctx);
 const { supplier, skus, placedOrder } = purchasingScene(() => ctx);
 
 interface QuotaView {
@@ -229,6 +231,37 @@ describe("Folie Shop — ouvrir une précommande", () => {
   });
 });
 
+describe("Folie Shop — un panier échu que rien n'a encore balayé", () => {
+  /** Régression : sa propre réservation échue bloquait la ligne jusqu'au balayage. */
+  it("se réserve de nouveau sous la même ligne, et la pièce n'est promise qu'une fois", async () => {
+    const { web, tee } = await incoming(2);
+    await stock(web, tee, 1);
+    const line = await reserved(web, tee, 1, { expiresAt: cartExpiry() });
+    await expect(reserved(web, tee, 1, { orderLineRef: line })).rejects.toThrow(
+      "a déjà une réservation",
+    );
+    clock.shiftMs = HOUR_MS;
+    await reserved(web, tee, 1, { orderLineRef: line });
+    expect(await heldBy(line)).toEqual([{ locationId: web.id, sku: tee, quantity: 1 }]);
+    expect(await held(web.id, tee)).toEqual({ onHand: 1, reserved: 1 });
+    await sell(line);
+    await expectBooksBalanced();
+  });
+
+  it("se précommande de nouveau, et le contingent ne compte que la seconde", async () => {
+    const { web, tee } = await incoming(2);
+    await setCap(web, tee, 2).expect(204);
+    const line = await preordered(web, tee, 2, cartExpiry());
+    clock.shiftMs = HOUR_MS;
+    await ctx.app
+      .get(PreorderDesk)
+      .place({ orderLineRef: line, sourceId: web.id, sku: tee, quantity: 1 }, null);
+    expect(await quotas()).toMatchObject([
+      { reserved: 1, waiting: [{ orderLineRef: line, pieces: 1 }] },
+    ]);
+  });
+});
+
 describe("Folie Shop — servir les précommandes à la réception", () => {
   it("par ordre d'arrivée, la dernière en partie, et le plafond baisse avec le réservé", async () => {
     const { lyon, web, tee, item } = await incoming(10);
@@ -301,7 +334,7 @@ describe("Folie Shop — servir les précommandes à la réception", () => {
     await expectBooksBalanced();
   });
 
-  it("une précommande relâchée pendant la réception est servie ou rendue, jamais les deux", async () => {
+  it("une précommande relâchée pendant la réception ne garde rien, servie ou non", async () => {
     for (let round = 0; round < RACE_ROUNDS; round += 1) {
       await ctx.reset();
       const { lyon, web, tee, item } = await incoming(4);
@@ -315,10 +348,34 @@ describe("Folie Shop — servir les précommandes à la réception", () => {
       expect([received.status, released.status]).toEqual(["fulfilled", "fulfilled"]);
       const kept = (await heldBy(line)).reduce((sum, { quantity }) => sum + quantity, 0);
       expect((await held(web.id, tee)).reserved).toBe(kept);
+      expect(kept).toBe(0);
       expect(await ctx.prisma.folieShopStockPreorder.count({ where: { state: "live" } })).toBe(0);
       expect(await quotas()).toMatchObject([{ reserved: 0 }]);
       await expectBooksBalanced();
     }
+  });
+
+  /** Régression : la relâche lisait la précommande, la réception la servait, et la réservation née restait. */
+  it("relâchée quand la réception la sert déjà, elle rend la réservation qui en naît", async () => {
+    const { lyon, web, tee, item } = await incoming(4);
+    await setCap(web, tee, 4).expect(204);
+    const line = await preordered(web, tee, 2);
+    const receiptId = await countedReceipt(lyon, item, 4, 4);
+    // Le contingent tenu ici arrête la réception après l'entrée des pièces, avant leur affectation.
+    const { both } = await ctx.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "cap" FROM "folie_shop"."stock_preorder_quota"
+        WHERE "location_id" = ${web.id} AND "item_ref" = ${tee} FOR UPDATE`;
+      const received = Promise.allSettled([validate(receiptId).expect(204)]);
+      await after(REACHES_LOCK_MS);
+      const released = Promise.allSettled([release(line)]);
+      await after(REACHES_LOCK_MS);
+      return { both: Promise.all([received, released]) };
+    });
+    expect((await both).flat().map(({ status }) => status)).toEqual(["fulfilled", "fulfilled"]);
+    expect(await heldBy(line)).toEqual([]);
+    expect(await held(web.id, tee)).toEqual({ onHand: 2, reserved: 0 });
+    await expectBooksBalanced();
   });
 
   it("des précommandes et la réception lancées ensemble : chacune servie ou en attente, et le compte est juste", async () => {

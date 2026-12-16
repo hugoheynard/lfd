@@ -95,10 +95,11 @@ export class DraftPurchaseProposalHandler implements ICommandHandler<
   private async draft(payload: PurchaseProposalPayload): Promise<string> {
     const { seasonId, supplierId, warehouseId, skus } = payload;
     await this.lock.hold();
-    (await requireSupplier(this.suppliers, supplierId)).assertActive();
+    // La saison avant le fournisseur : l'ordre est écrit sur `PurchaseOrderRepository`.
     if (seasonId !== null) {
       await this.seasons.openCode(seasonId);
     }
+    (await requireSupplier(this.suppliers, supplierId)).assertActive();
     const { needs, packs } = await this.board.of(seasonId, { supplierId, warehouseId });
     const [order] = purchaseGroups(
       needs.filter(({ sku }) => skus.includes(sku)),

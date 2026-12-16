@@ -41,7 +41,9 @@ const CARTON_MAX_LENGTH = 64;
  * **Rattache chaque ligne de la liste à ce qui reste à expédier**
  * (`plan-stock.md`, § 4.4 bis). Un SKU commandé deux fois s'impute dans
  * l'ordre de passage des commandes, chacune jusqu'à son reste ; une ligne qui
- * dépasse le total restant est un problème entier, et n'en consomme rien.
+ * dépasse le total restant est un problème entier, et n'en consomme rien. Les
+ * pièces d'une commande soldée déjà dans ce conteneur se reconnaissent aussi, à
+ * hauteur de ce qu'il en emporte.
  *
  * Rien ne se devine : une ligne sans problème se rattache à un seul article.
  *
@@ -102,13 +104,20 @@ function matchRow(
   }
   const allocations = allocate(sku, pieces, articles, taken);
   if (typeof allocations === "number") {
-    return refused(
-      "exceeds_order",
-      `${pieces} pièces annoncées, ${allocations} restent à expédier dans les commandes en cours.`,
-      sku,
-    );
+    return refused("exceeds_order", exceedMessage(pieces, allocations, articles.itemsOf(sku)), sku);
   }
   return { ...base, outcome: "matched", sku, allocations };
+}
+
+/** Une commande soldée n'a plus de reste : le refus dit ce qui peut encore se charger d'elle. */
+function exceedMessage(
+  announced: number,
+  available: number,
+  open: readonly { readonly item: ShippableItem }[],
+): string {
+  return open.some(({ item }) => item.orderStatus !== "placed")
+    ? `${announced} pièces annoncées, ${available} peuvent se charger : d'une commande soldée, seules les pièces déjà dans ce conteneur y restent.`
+    : `${announced} pièces annoncées, ${available} restent à expédier dans les commandes en cours.`;
 }
 
 function readPieces(value: string): number | null {

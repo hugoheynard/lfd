@@ -382,7 +382,8 @@ describe("Folie Shop — réacheminer une commande en ligne", () => {
   });
 
   it("une vente de boutique et des réservations web lancées ensemble ne s'interbloquent pas", async () => {
-    const { web, bellecour, tee } = await shelves({ web: 30, shop: 30 });
+    // Cinq pièces au comptoir par tour, et une de plus quand la ligne part avant la relâche.
+    const { web, bellecour, tee } = await shelves({ web: 30, shop: 6 * RACE_ROUNDS + 1 });
     await openShop(bellecour, { safetyStock: 0 }).expect(204);
     for (let round = 0; round < RACE_ROUNDS; round += 1) {
       const line = await reserved(bellecour, tee, 1);
@@ -401,6 +402,9 @@ describe("Folie Shop — réacheminer une commande en ligne", () => {
       expect(reasons.join(" ")).not.toContain("deadlock");
       const sold = await movementsOf("order_line", line);
       expect((await heldBy(line)).length + sold.length).toBeLessThanOrEqual(1);
+      // Rendue : partie entre-temps, ou plus rien de promis, nulle part.
+      expect(results[3].status).toBe("fulfilled");
+      expect(await heldBy(line)).toEqual([]);
     }
     await expectBooksBalanced();
   });

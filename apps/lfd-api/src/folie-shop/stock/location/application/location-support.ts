@@ -23,8 +23,9 @@ export async function requireLocation(
  * ainsi, dans sa transaction : l'écriture reprend l'agrégat entier, et un statut
  * lu avant un archivage le remettrait en service.
  *
- * Les gestes de stock ne verrouillent pas d'emplacement : ils ne font que le
- * citer, et ce verrou laisse passer les clés étrangères.
+ * Un geste qui ne fait que le citer passe à côté : ce verrou laisse passer les
+ * clés étrangères. Celui qui y pose ou y promet des pièces l'attend
+ * ({@link keepLocations}).
  */
 export async function holdLocation(
   locations: StockLocationRepository,
@@ -32,6 +33,31 @@ export async function holdLocation(
 ): Promise<StockLocation> {
   const location = await locations.hold(id);
   if (location === null) {
+    throw new StockLocationNotFoundError(id);
+  }
+  return location;
+}
+
+/**
+ * Les emplacements où un geste pose ou promet des pièces, et leurs entrepôts
+ * hôtes, gardés en l'état jusqu'à la fin de sa transaction, ou 404 : lus sans
+ * cela, l'un d'eux pourrait s'archiver avant que les pièces y soient.
+ */
+export async function keepLocations(
+  locations: StockLocationRepository,
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, StockLocation>> {
+  const kept = await locations.keep(ids);
+  for (const id of ids) {
+    keptAt(kept, id);
+  }
+  return kept;
+}
+
+/** L'un de ces emplacements gardés, ou 404. */
+export function keptAt(kept: ReadonlyMap<string, StockLocation>, id: string): StockLocation {
+  const location = kept.get(id);
+  if (location === undefined) {
     throw new StockLocationNotFoundError(id);
   }
   return location;

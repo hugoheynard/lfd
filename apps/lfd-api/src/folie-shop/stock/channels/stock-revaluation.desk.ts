@@ -24,9 +24,9 @@ export interface ReceivedPriceGap {
  * encore en stock revalorise, le reste devient un écart de coût, et les deux
  * redonnent exactement le montant.
  *
- * Contre-passer reprend l'opposé de ce qui a été écrit, article par article,
- * et le repasse par la même règle : rien n'est effacé. L'appelant tient que
- * le geste n'a lieu qu'une fois.
+ * Contre-passer reprend l'opposé de ce qui a été écrit, article par article :
+ * le stock en rend au plus ce que l'original y avait mis, le reste va en écart,
+ * et rien n'est effacé. L'appelant tient que le geste n'a lieu qu'une fois.
  *
  * À appeler dans l'unité de travail du geste, APRÈS les verrous des achats
  * (commandes, conteneur) : il prend ceux de la valeur, dans l'ordre des SKU.

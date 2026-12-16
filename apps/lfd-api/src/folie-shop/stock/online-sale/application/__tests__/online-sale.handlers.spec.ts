@@ -37,8 +37,12 @@ function world() {
   w.sources.online();
   w.sources.shop("s", 2, { shipping: false });
   const desk = new RecordingReservations();
-  const reserve = new ReserveOrderLinesHandler(w.promises, w.sources, w.locations, desk, w.uow);
-  const release = new ReleaseOrderLinesHandler(w.reservations, w.releases, w.uow, w.clock);
+  const reserve = new ReserveOrderLinesHandler(
+    ...([w.promises, w.sources, w.locations, desk, w.kits, w.uow] as const),
+  );
+  const release = new ReleaseOrderLinesHandler(
+    ...([w.lock, w.values, w.reservations, w.book, w.releases, w.uow, w.clock] as const),
+  );
   const sell = new SellOrderLineHandler(
     ...([w.sales, w.reservations, desk, w.book, w.locations, w.values, w.shelves] as const),
     ...([w.uow, w.clock] as const),
@@ -79,6 +83,46 @@ describe("Réserver des lignes de commande", () => {
     expect(desk.placed).toHaveLength(1);
   });
 
+  /** Régression : un panier échu que le balayage n'avait pas pris bloquait sa propre ligne. */
+  it("une promesse échue ne compte plus : elle expire, et la ligne se réserve de nouveau", async () => {
+    const { reserve, desk, promise, open, preorder, reservations, book } = world();
+    const past = new Date(0);
+    promise(orderLineHolder("l1"), "o", "TEE", 1, past);
+    open("CAP", 5);
+    preorder("l2", "CAP", 1, past);
+    await reserve({ orderLineRef: "l1" }, { orderLineRef: "l2" });
+    expect(desk.placed).toHaveLength(1);
+    expect([...reservations.rows.values()].map(({ state }) => state)).toEqual(["expired"]);
+    expect(reservations.reservedAt("o", "TEE")).toBe(0);
+    expect([...book.preorders.values()].map(({ state }) => state)).toEqual(["expired"]);
+    expect(book.quotas.get("o|CAP")).toMatchObject({ reserved: 0 });
+  });
+
+  it("une promesse encore en cours refuse tout, sans solder l'échue d'une autre ligne", async () => {
+    const { reserve, promise, reservations } = world();
+    promise(orderLineHolder("l1"), "o", "TEE", 1, new Date(0));
+    promise(orderLineHolder("l2"), "o", "TEE", 1, new Date(1));
+    await expect(reserve({ orderLineRef: "l1" }, { orderLineRef: "l2" })).rejects.toThrow(
+      OrderLineAlreadyPromisedError,
+    );
+    expect([...reservations.rows.values()].map(({ state }) => state)).toEqual(["live", "live"]);
+  });
+
+  it("une ligne vendue pendant qu'on solde sa réservation échue ne se réserve pas", async () => {
+    const { reserve, promise, reservations, sales, desk } = world();
+    promise(orderLineHolder("l1"), "o", "TEE", 1, new Date(0));
+    reservations.afterLiveOf = () => {
+      reservations.afterLiveOf = null;
+      const [held] = [...reservations.rows.values()];
+      reservations.endBehindTheScenes(held?.id ?? "", "consumed");
+      const pieces = [{ sku: "TEE", quantity: 1 }];
+      const sale = { orderLineRef: "l1", locationId: "o", pieces, at: new Date(0) };
+      sales.rows.set("l1", OrderLineSale.leave(sale).toPersistence());
+    };
+    await expect(reserve({ orderLineRef: "l1" })).rejects.toThrow("déjà partie");
+    expect(desk.placed).toEqual([]);
+  });
+
   it("refuse une source qui n'offre pas ce service, et la nomme", async () => {
     const { reserve } = world();
     await expect(reserve({ sourceId: "s" })).rejects.toThrow(SourceNotOpenError);
@@ -104,6 +148,61 @@ describe("Rendre des lignes de commande", () => {
     expect(book.quotas.get("o|TEE")).toMatchObject({ reserved: 0 });
     await release("l1", "l2", "l3", "inconnue");
     expect(reservations.reservedAt("o", "TEE")).toBe(0);
+  });
+});
+
+/**
+ * Régression : un réacheminement ou une réception qui passait entre la lecture
+ * et l'écriture laissait une réservation vivante, et la relâche réussissait.
+ */
+describe("Rendre une ligne pendant qu'un autre geste la déplace", () => {
+  it("un réacheminement la pose ailleurs : la nouvelle réservation est rendue aussi", async () => {
+    const { release, promise, reservations } = world();
+    promise(orderLineHolder("l1"), "o", "TEE", 2);
+    reservations.stock("s", "TEE", 5);
+    reservations.afterLiveOf = () => {
+      reservations.afterLiveOf = null;
+      const [held] = [...reservations.rows.values()];
+      reservations.endBehindTheScenes(held?.id ?? "", "released");
+      promise(orderLineHolder("l1"), "s", "TEE", 2);
+    };
+    await release("l1");
+    expect([...reservations.rows.values()].map(({ state }) => state)).toEqual([
+      "released",
+      "released",
+    ]);
+    expect(reservations.reservedAt("s", "TEE")).toBe(0);
+  });
+
+  it("une réception sert sa précommande : la réservation née est rendue aussi", async () => {
+    const { release, promise, open, preorder, reservations, book } = world();
+    open("TEE", 5);
+    preorder("l1", "TEE", 2);
+    reservations.afterLiveOf = () => {
+      reservations.afterLiveOf = null;
+      const [waiting] = book.live();
+      waiting?.serve(2, new Date(0));
+      if (waiting !== undefined) {
+        book.preorders.set(waiting.id, waiting.toPersistence());
+      }
+      promise(orderLineHolder("l1"), "o", "TEE", 2);
+    };
+    await release("l1");
+    expect(book.live()).toEqual([]);
+    expect(reservations.reservedAt("o", "TEE")).toBe(0);
+  });
+
+  it("prend les verrous dans l'ordre : les lignes, la valeur des SKU, les réservations", async () => {
+    const { release, promise, open, preorder, lock, log, values } = world();
+    promise(orderLineHolder("l2"), "o", "TEE", 1);
+    open("CAP", 5);
+    preorder("l1", "CAP", 1);
+    await release("l2", "l1");
+    expect(lock.held).toEqual(["order_line:l1", "order_line:l2"]);
+    expect(values.lockOrders).toEqual([["CAP", "TEE"]]);
+    expect(log.calls.indexOf("values.lockMany")).toBeLessThan(
+      log.calls.indexOf("reservations.settle:TEE:released"),
+    );
   });
 });
 

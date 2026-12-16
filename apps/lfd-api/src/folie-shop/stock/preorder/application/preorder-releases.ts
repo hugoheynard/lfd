@@ -6,6 +6,12 @@ import type { PreorderQuota } from "../domain/entities/preorder-quota.js";
 import type { Preorder } from "../domain/entities/preorder.js";
 import { PreorderBook } from "../domain/ports/preorder-book.js";
 
+/** Un contingent : un article, à un emplacement en ligne. */
+export interface QuotaKey {
+  readonly locationId: string;
+  readonly sku: string;
+}
+
 /**
  * **Rendre la place d'une précommande**, sous le verrou de son contingent. Les
  * gestes y passent dans une unité de travail. Commun à la pose, à la relâche,
@@ -46,6 +52,20 @@ export class PreorderReleases {
   }
 
   /**
+   * Fait expirer les précommandes échues de ces contingents, verrouillés
+   * ensemble dans l'ordre des SKU.
+   */
+  async settleDueAt(quotas: readonly QuotaKey[]): Promise<void> {
+    for (const { locationId, sku } of quotasOf(quotas)) {
+      const quota = await this.book.hold(locationId, sku);
+      if (quota !== null) {
+        await this.settleDue(quota);
+        await this.book.save(quota);
+      }
+    }
+  }
+
+  /**
    * Fait expirer les précommandes échues d'un contingent déjà verrouillé, et
    * rend celles qui attendent encore. L'appelant enregistre le contingent.
    */
@@ -64,11 +84,10 @@ export class PreorderReleases {
   }
 }
 
-function quotasOf(
-  preorders: readonly Preorder[],
-): readonly { readonly locationId: string; readonly sku: string }[] {
+/** Les contingents, une fois chacun, dans l'ordre de leurs verrous. */
+function quotasOf(quotas: readonly QuotaKey[]): readonly QuotaKey[] {
   const keys = new Map(
-    preorders.map(({ locationId, sku }) => [`${sku}\u0000${locationId}`, { locationId, sku }]),
+    quotas.map(({ locationId, sku }) => [`${sku}\u0000${locationId}`, { locationId, sku }]),
   );
   return [...keys].sort(([a], [b]) => compareCodes(a, b)).map(([, key]) => key);
 }

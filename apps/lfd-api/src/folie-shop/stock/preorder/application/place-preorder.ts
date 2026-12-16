@@ -42,7 +42,10 @@ export class PlacePreorderHandler implements ICommandHandler<PlacePreorderComman
   async execute({ preorder: asked, expiresAt }: PlacePreorderCommand): Promise<void> {
     const { orderLineRef, sourceId: locationId, sku, quantity } = asked;
     await this.uow.run(async () => {
-      await this.promises.claim([orderLineRef]);
+      await this.promises.claim([orderLineRef], {
+        balances: () => Promise.resolve([]),
+        quotas: [{ locationId, sku }],
+      });
       const preorder = Preorder.place(
         { id: this.ids.next(), orderLineRef, locationId, sku, quantity, expiresAt },
         this.clock.now(),

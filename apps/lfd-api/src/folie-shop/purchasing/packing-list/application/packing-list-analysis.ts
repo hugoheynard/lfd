@@ -17,6 +17,10 @@ import {
   type MatchedRow,
   type PackingListCorrection,
 } from "../domain/services/match-packing-list.js";
+import {
+  reductionsOf,
+  type PackingListReduction,
+} from "../domain/services/packing-list-reductions.js";
 import { packingListTable, readPackingList } from "../domain/services/read-packing-list.js";
 import {
   PackingListLayout,
@@ -35,6 +39,11 @@ export interface PackingListSubmission {
   /** `null` : les colonnes retenues pour ce fournisseur. */
   readonly columns: PackingListColumns | null;
   readonly corrections: readonly PackingListCorrection[];
+  /**
+   * Les articles de commande dont l'aperçu montrait le départ du conteneur ;
+   * `null` : l'appelant ne le dit pas. Ne change rien à l'aperçu.
+   */
+  readonly seenRemovals: readonly string[] | null;
 }
 
 export interface PackingListAnalysis {
@@ -42,6 +51,8 @@ export interface PackingListAnalysis {
   /** `null` : jamais désignées, donc aucune ligne lue. */
   readonly layout: PackingListLayout | null;
   readonly rows: readonly MatchedRow[];
+  /** Ce que la liste, en l'état, baisserait ou retirerait du conteneur. */
+  readonly reductions: readonly PackingListReduction[];
 }
 
 /**
@@ -64,15 +75,21 @@ export class PackingListAnalyser {
     const layout =
       columns === null ? await this.layouts.of(supplierId) : PackingListLayout.of(columns);
     if (layout === null) {
-      return { headers: table.headers, layout, rows: [] };
+      return { headers: table.headers, layout, rows: [], reductions: [] };
     }
     const rows = readPackingList(table, layout);
     const items = await this.items.ofSupplier(supplierId, shipmentId);
     const articles = new ArticleIndex(await this.identitiesOf(items), items);
+    const matched = matchPackingList(rows, articles, submission.corrections);
+    const carried = items
+      .filter(({ carriedHere }) => carriedHere > 0)
+      .map((item) => ({ item, pieces: item.carriedHere }));
     return {
-      headers: table.headers,
-      layout,
-      rows: matchPackingList(rows, articles, submission.corrections),
+      ...{ headers: table.headers, layout, rows: matched },
+      reductions: reductionsOf(
+        carried,
+        matched.flatMap(({ allocations }) => allocations),
+      ),
     };
   }
 

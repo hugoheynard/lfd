@@ -33,6 +33,7 @@ export function shippable(overrides: Partial<ShippableItem> = {}): ShippableItem
     sku: "MUG",
     ordered: 100,
     shippedElsewhere: 0,
+    carriedHere: 0,
     ...overrides,
   };
 }

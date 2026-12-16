@@ -57,7 +57,11 @@ const VALUERS: Valuers = {
     );
   },
   revaluation: (line: RevaluationLine, value) => {
-    const { applied, overflow } = value.revalueEntered(line.amountMillicents, line.quantity);
+    const { applied, overflow } = value.revalueEntered(
+      line.amountMillicents,
+      line.quantity,
+      line.stockLimitMillicents,
+    );
     return {
       // Le registre refuse un mouvement sans pièce ni valeur.
       legs: applied === 0n ? [] : [leg(line.place, 0, applied, line.reason)],

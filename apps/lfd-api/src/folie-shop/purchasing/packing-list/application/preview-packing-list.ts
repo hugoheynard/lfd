@@ -22,11 +22,26 @@ export interface PackingListPreviewRow {
   readonly orders: readonly { readonly reference: string; readonly pieces: number }[];
 }
 
+export interface PackingListPreviewReduction {
+  readonly orderItemId: string;
+  readonly orderReference: string;
+  readonly orderClosed: boolean;
+  readonly sku: string;
+  readonly before: number;
+  readonly after: number;
+}
+
 export interface PackingListPreview {
   readonly headers: readonly string[];
   /** `null` : les colonnes de ce fournisseur restent à désigner. */
   readonly columns: PackingListColumns | null;
   readonly rows: readonly PackingListPreviewRow[];
+  /**
+   * Les lignes de ce fournisseur déjà dans le conteneur que l'import baisserait,
+   * ou retirerait (`after` à zéro). Celles d'une commande soldée n'y
+   * reviendraient plus.
+   */
+  readonly reductions: readonly PackingListPreviewReduction[];
   /** Aucune ligne en problème, et au moins une à charger : l'import peut se confirmer. */
   readonly confirmable: boolean;
 }
@@ -50,11 +65,15 @@ export class PreviewPackingListHandler implements IQueryHandler<
     if ((await this.shipments.one(submission.shipmentId)) === null) {
       throw new ShipmentNotFoundError(submission.shipmentId);
     }
-    const { headers, layout, rows } = await this.analyser.analyse(submission);
+    const { headers, layout, rows, reductions } = await this.analyser.analyse(submission);
     return {
       headers,
       columns: layout?.columns ?? null,
       rows: rows.map(toPreviewRow),
+      reductions: reductions.map(({ item, before, after }) => ({
+        ...{ orderItemId: item.orderItemId, orderReference: item.orderReference },
+        ...{ orderClosed: item.orderStatus !== "placed", sku: item.sku, before, after },
+      })),
       confirmable:
         rows.some((row) => row.outcome === "matched") &&
         rows.every((row) => row.outcome !== "problem"),

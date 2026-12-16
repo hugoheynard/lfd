@@ -2,13 +2,16 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import type { OrderLineToReserve } from "../../channels/online-sale.desk.js";
+import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
 import { SourceNotOpenError } from "../../fulfillment/domain/errors/source-errors.js";
 import {
   SellingSourcesReader,
   type SellingSource,
 } from "../../fulfillment/domain/ports/selling-sources.reader.js";
+import { NO_LOT } from "../../ledger/domain/stock-item-ref.js";
 import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
+import type { StockReservationKey } from "../../reservation/domain/ports/reserved-stock.js";
 import { OrderLineReservations } from "../domain/ports/order-line-reservations.js";
 import { OrderLinePromises } from "./order-line-promises.js";
 
@@ -35,12 +38,16 @@ export class ReserveOrderLinesHandler implements ICommandHandler<ReserveOrderLin
     private readonly sources: SellingSourcesReader,
     private readonly locations: StockLocationRepository,
     private readonly reservations: OrderLineReservations,
+    private readonly kits: VirtualKitsReader,
     private readonly uow: UnitOfWork,
   ) {}
 
   async execute({ lines, expiresAt }: ReserveOrderLinesCommand): Promise<void> {
     await this.uow.run(async () => {
-      await this.promises.claim(lines.map(({ orderLineRef }) => orderLineRef));
+      await this.promises.claim(
+        lines.map(({ orderLineRef }) => orderLineRef),
+        { balances: () => this.balancesOf(lines), quotas: [] },
+      );
       const open = await this.sources.open();
       for (const line of lines) {
         await this.assertServes(
@@ -50,6 +57,18 @@ export class ReserveOrderLinesHandler implements ICommandHandler<ReserveOrderLin
       }
       await this.reservations.place(lines, expiresAt);
     });
+  }
+
+  /** Les soldes que ces lignes vont prendre, kits virtuels développés. */
+  private async balancesOf(
+    lines: readonly OrderLineToReserve[],
+  ): Promise<readonly StockReservationKey[]> {
+    const kits = await this.kits.among([...new Set(lines.map(({ sku }) => sku))]);
+    return lines.flatMap(({ sourceId: locationId, sku }) =>
+      (kits.get(sku)?.map((component) => component.sku) ?? [sku]).map((itemRef) => ({
+        ...{ locationId, itemRef, lotRef: NO_LOT },
+      })),
+    );
   }
 
   private async assertServes(

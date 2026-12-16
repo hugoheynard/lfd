@@ -28,6 +28,22 @@ export class InMemoryStockLocations extends StockLocationRepository {
     return this.load(id);
   }
 
+  /** Les emplacements gardés en l'état, geste par geste. */
+  readonly kept: (readonly string[])[] = [];
+
+  async keep(ids: readonly string[]): Promise<ReadonlyMap<string, StockLocation>> {
+    this.kept.push(ids);
+    const hosts = ids.map((id) => this.rows.get(id)?.hostedInId ?? null);
+    const found = new Map<string, StockLocation>();
+    for (const id of [...hosts, ...ids]) {
+      const location = id === null ? null : await this.load(id);
+      if (location !== null) {
+        found.set(location.id, location);
+      }
+    }
+    return found;
+  }
+
   save(location: StockLocation): Promise<void> {
     this.saves += 1;
     this.rows.set(location.id, location.toPersistence());

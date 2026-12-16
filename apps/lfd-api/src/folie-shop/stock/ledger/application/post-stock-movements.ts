@@ -5,7 +5,7 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { StockLocation } from "../../location/domain/entities/stock-location.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
-import { requireLocation } from "../../location/application/location-support.js";
+import { keepLocations } from "../../location/application/location-support.js";
 import { VirtualKitsReader } from "../../channels/virtual-kits.reader.js";
 import { refuseVirtualKits } from "../../kit/application/virtual-kit-guard.js";
 import { StockShortageError } from "../domain/errors/ledger-errors.js";
@@ -34,10 +34,11 @@ export class PostStockMovementsCommand {
  * touchera un solde autrement. Aucune route ne l'expose : un mouvement naît
  * d'un geste nommé, jamais d'une saisie libre.
  *
- * L'ordre compte. La valeur de chaque article est verrouillée d'abord, dans
- * l'ordre des SKU : c'est elle qui range l'une derrière l'autre deux
+ * L'ordre compte. Les emplacements sont gardés en l'état d'abord : aucun ne
+ * s'archive avant que ses pièces y soient. La valeur de chaque article est
+ * verrouillée ensuite, dans l'ordre des SKU : c'est elle qui range l'une derrière l'autre deux
  * écritures sur le même article, la première entrée d'un article neuf
- * comprise. Les lignes se valorisent ensuite dans ce même ordre, puis le
+ * comprise. Les lignes se valorisent dans ce même ordre, puis le
  * registre et les soldes s'écrivent — une sortie au-delà du physique y est
  * refusée par la ligne du solde, et toute l'écriture est annulée.
  *
@@ -68,7 +69,7 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
   async execute(command: PostStockMovementsCommand): Promise<void> {
     const posting = StockPosting.of(command.lines);
     await this.uow.run(async () => {
-      const locations = await this.loadLocations(posting.locationIds);
+      const locations = await keepLocations(this.locations, posting.locationIds);
       assertPlacements(posting.lines, locations);
       const values = await this.values.lockMany(posting.itemRefs);
       await refuseVirtualKits(this.kits, piecesOf(posting), "moved");
@@ -94,19 +95,6 @@ export class PostStockMovementsHandler implements ICommandHandler<PostStockMovem
         await this.variances.add(command.source, variances, now);
       }
     });
-  }
-
-  /** Les emplacements de l'écriture et les entrepôts qui hébergent ses en-lignes. */
-  private async loadLocations(ids: readonly string[]): Promise<ReadonlyMap<string, StockLocation>> {
-    const loaded = new Map<string, StockLocation>();
-    for (const id of ids) {
-      const location = await requireLocation(this.locations, id);
-      loaded.set(id, location);
-      if (location.hostedInId !== null && !loaded.has(location.hostedInId)) {
-        loaded.set(location.hostedInId, await requireLocation(this.locations, location.hostedInId));
-      }
-    }
-    return loaded;
   }
 }
 
