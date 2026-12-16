@@ -145,7 +145,7 @@ fait de bus) : le règlement se lit dans sa propre carte. e2e :
 - **Le tri par heure de départ** de la liste : cf.
   [`tri-depart-et-couleurs.md`](tri-depart-et-couleurs.md) (Q2).
 
-## Filtres et défilement (🟦 sur `dev`, 2026-12-16)
+## Filtres et défilement
 
 Décidé par Hugo le 2026-12-16.
 
