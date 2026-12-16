@@ -923,7 +923,7 @@ admin/accounting/collection-procedure/send-invoice-notices`, une fois par
   la clôture, quel que soit le réglage au moment de leur émission. Allumer
   l'automatique ne relâche rien.
 
-## 15. Trois onglets, et l'argent bloqué (🟦 sur `dev`, 2026-12-15)
+## 15. Trois onglets, et l'argent bloqué (✅ en production le 2026-12-16)
 
 Décidé par Hugo le 2026-12-15. La Comptabilité de La Folie Coffee est **une page à
 trois onglets**, sans menu secondaire :
