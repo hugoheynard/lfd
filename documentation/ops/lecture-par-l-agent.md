@@ -92,7 +92,10 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- Éprouver en production : en ligne depuis le 2026-12-16, pas encore essayé.
+- `read_get` répond « [champ absent] » à un nom de champ inventé, sans dire
+  lesquels existent : il faut relire sans `fields` pour les connaître.
+- Les factures d'un identifiant de client inconnu se lisent « aucune facture »,
+  pas 404 : prendre l'identifiant d'une lecture, jamais de mémoire.
 - Les PDF et CSV, et les lectures servies par un `POST`.
 - **L'écriture**, dans un plan à part : des gestes nommés un par un, jamais un
   « écrire n'importe quelle route ».
