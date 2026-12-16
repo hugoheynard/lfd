@@ -103,6 +103,7 @@ function scene(status: "placed" | "cancelled" | "closed" = "placed") {
       status,
       draftedAt: new Date(0),
       placedAt: new Date(0),
+      seasonId: null,
       lines: [line("l-1", "it-1", 40), line("l-2", "it-2", 10)],
     }).toPersistence(),
   );

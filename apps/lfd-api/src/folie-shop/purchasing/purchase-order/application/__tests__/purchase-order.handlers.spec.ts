@@ -40,6 +40,7 @@ import {
   ChangeSupplierOrderReferenceHandler,
 } from "../change-supplier-order-reference.js";
 import { ClosePurchaseOrderCommand, ClosePurchaseOrderHandler } from "../close-purchase-order.js";
+import { PurchaseOrderDrafter } from "../purchase-order-drafter.js";
 import {
   DraftPurchaseOrderCommand,
   DraftPurchaseOrderHandler,
@@ -68,14 +69,10 @@ const PAYLOAD: DraftPurchaseOrderPayload = {
 
 const draft = (w: PurchasingWorld) =>
   new DraftPurchaseOrderHandler(
-    w.orders,
-    w.suppliers,
+    new PurchaseOrderDrafter(w.orders, w.suppliers, w.numbering, w.journal, w.ids, w.clock),
     w.warehouses,
-    w.numbering,
-    w.journal,
+    w.seasons,
     w.uow,
-    w.ids,
-    w.clock,
     w.intents,
   );
 const addPieces = (w: PurchasingWorld) =>
@@ -84,7 +81,7 @@ const addPacks = (w: PurchasingWorld) =>
   new AddPackLineHandler(w.orders, w.packs, w.catalogue, w.journal, w.uow, w.ids, w.intents);
 const price = (w: PurchasingWorld) => new PricePurchaseOrderLineHandler(w.orders, w.journal, w.uow);
 const place = (w: PurchasingWorld) =>
-  new PlacePurchaseOrderHandler(w.orders, w.suppliers, w.journal, w.uow, w.clock);
+  new PlacePurchaseOrderHandler(w.orders, w.suppliers, w.journal, w.uow, w.clock, w.budget);
 
 function world(): PurchasingWorld {
   const w = purchasingWorld();

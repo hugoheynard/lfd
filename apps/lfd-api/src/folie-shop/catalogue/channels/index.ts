@@ -61,6 +61,12 @@ export type { ActiveVariant } from "./active-variants.reader.js";
 export type { NamedVariant } from "./archived-variants.reader.js";
 /** Les SKU en service d'un produit (le stock, qui pose un seuil par produit). */
 export { ProductSkusReader } from "./product-skus.reader.js";
+/** Par lot de produits : leurs déclinaisons et leurs tailles (les achats, qui planifient une saison). */
+export { ProductVariantsReader } from "./product-variants.reader.js";
+export type { ProductVariant, ProductVariants } from "./product-variants.reader.js";
+/** Par lot de catégories : leur nom (les achats, qui tiennent un budget par catégorie). */
+export { CategoryNamesReader } from "./category-names.reader.js";
+export type { LocalizedText } from "../shared/domain/localized-text.js";
 /** Par lot de codes lus : le SKU qu'un code-barres ou une étiquette désigne (le stock). */
 export { VariantByBarcodeReader } from "./variant-by-barcode.reader.js";
 

@@ -4,11 +4,13 @@ import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
 import { FolieShopStockModule } from "../stock/stock.module.js";
 import { IncomingSupplyReader } from "./channels/incoming-supply.reader.js";
 import { SupplierLiabilityReader } from "./channels/supplier-liability.reader.js";
+import { PLANNING_CONTROLLERS, PLANNING_PROVIDERS } from "./planning.providers.js";
 import { AddPackLineHandler } from "./purchase-order/application/add-pack-line.js";
 import { AddPieceLineHandler } from "./purchase-order/application/add-piece-line.js";
 import { CancelPurchaseOrderHandler } from "./purchase-order/application/cancel-purchase-order.js";
 import { ChangeEstimatedArrivalHandler } from "./purchase-order/application/change-estimated-arrival.js";
 import { ChangeSupplierOrderReferenceHandler } from "./purchase-order/application/change-supplier-order-reference.js";
+import { ChangeOrderSeasonHandler } from "./purchase-order/application/change-order-season.js";
 import { ClosePurchaseOrderHandler } from "./purchase-order/application/close-purchase-order.js";
 import { DraftPurchaseOrderHandler } from "./purchase-order/application/draft-purchase-order.js";
 import { GetPurchaseOrderPricingHandler } from "./purchase-order/application/get-purchase-order-pricing.js";
@@ -72,8 +74,9 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs, factures et retours au fournisseur
- * (`documentation/folie-shop/plan-stock.md`, § 4).
+ * commandes fournisseur, conteneurs, factures et retours au fournisseur, et
+ * ce qui les prépare : saisons, budget d'achat, prévisions, propositions
+ * (`documentation/folie-shop/plan-stock.md`, § 4, § 10.3).
  *
  * Il lit le catalogue (un SKU est-il commandable ?) et le stock (la
  * destination est-elle un entrepôt en service ?) par les lectures que leurs
@@ -95,6 +98,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     ...SHIPMENT_CONTROLLERS,
     ...SUPPLIER_INVOICE_CONTROLLERS,
     ...SUPPLIER_RETURN_CONTROLLERS,
+    ...PLANNING_CONTROLLERS,
   ],
   providers: [
     { provide: SupplierRepository, useClass: PrismaSupplierRepository },
@@ -127,6 +131,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     PricePurchaseOrderLineHandler,
     ChangeEstimatedArrivalHandler,
     ChangeSupplierOrderReferenceHandler,
+    ChangeOrderSeasonHandler,
     PlacePurchaseOrderHandler,
     CancelPurchaseOrderHandler,
     ClosePurchaseOrderHandler,
@@ -139,6 +144,7 @@ import { PrismaSupplierRepository } from "./supplier/infrastructure/prisma-suppl
     ...RECEIVING_PROVIDERS,
     ...SUPPLIER_INVOICE_PROVIDERS,
     ...SUPPLIER_RETURN_PROVIDERS,
+    ...PLANNING_PROVIDERS,
   ],
   exports: [IncomingSupplyReader, SupplierLiabilityReader, ...RECEIVING_IMPLEMENTATIONS],
 })

@@ -1,21 +1,11 @@
-import { instantToLocal } from "@lfd/contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
-import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
-import { Journal } from "../../../../platform/journal/journal.js";
-import { Clock } from "../../../../platform/time/clock.js";
 import { ActiveWarehousesReader } from "../../../stock/channels/index.js";
-import { requireSupplier } from "../../supplier/application/supplier-support.js";
-import { SupplierRepository } from "../../supplier/domain/ports/supplier.repository.js";
-import { PurchaseOrder } from "../domain/entities/purchase-order.js";
-import { PurchaseOrderNumbering } from "../domain/ports/purchase-order-numbering.js";
-import { PurchaseOrderRepository } from "../domain/ports/purchase-order.repository.js";
-import { PURCHASE_ORDER_FACTS } from "../domain/purchase-order-facts.js";
-import { purchaseOrderReference } from "../domain/value-objects/purchase-order-reference.js";
-import { saveOrder } from "./purchase-order-support.js";
+import { OrderSeasons } from "../domain/ports/order-seasons.js";
+import { PurchaseOrderDrafter } from "./purchase-order-drafter.js";
 
 export interface DraftPurchaseOrderPayload {
   readonly supplierId: string;
@@ -23,6 +13,8 @@ export interface DraftPurchaseOrderPayload {
   /** `null` : le jour du brouillon plus les délais du fournisseur. */
   readonly estimatedArrivalOn: string | null;
   readonly supplierReference: string | null;
+  /** La saison qu'elle sert ; absente ou `null` : aucune. */
+  readonly seasonId?: string | null | undefined;
 }
 
 export class DraftPurchaseOrderCommand {
@@ -46,14 +38,10 @@ export class DraftPurchaseOrderHandler implements ICommandHandler<
   string
 > {
   constructor(
-    private readonly orders: PurchaseOrderRepository,
-    private readonly suppliers: SupplierRepository,
+    private readonly drafter: PurchaseOrderDrafter,
     private readonly warehouses: ActiveWarehousesReader,
-    private readonly numbering: PurchaseOrderNumbering,
-    private readonly journal: Journal,
+    private readonly seasons: OrderSeasons,
     private readonly uow: UnitOfWork,
-    private readonly ids: IdGenerator,
-    private readonly clock: Clock,
     private readonly intents: OncePerIntent,
   ) {}
 
@@ -74,38 +62,24 @@ export class DraftPurchaseOrderHandler implements ICommandHandler<
     payload: DraftPurchaseOrderPayload,
     seal: (id: string) => Promise<void>,
   ): Promise<string> {
-    const names = await this.warehouses.namesOf([payload.destinationLocationId]);
-    const now = this.clock.now();
-    const today = instantToLocal(now).day;
+    const {
+      destinationLocationId: id,
+      supplierId,
+      supplierReference,
+      estimatedArrivalOn,
+    } = payload;
+    const names = await this.warehouses.namesOf([id]);
+    const seasonId = payload.seasonId ?? null;
     return this.uow.run(async () => {
-      const supplier = await requireSupplier(this.suppliers, payload.supplierId);
-      const year = Number(today.slice(0, 4));
-      const order = PurchaseOrder.draft({
-        id: this.ids.next(),
-        reference: purchaseOrderReference(year, await this.numbering.next(year)),
-        supplier,
-        destination: {
-          id: payload.destinationLocationId,
-          name: names.get(payload.destinationLocationId) ?? null,
-        },
-        estimatedArrivalOn: payload.estimatedArrivalOn,
-        supplierReference: payload.supplierReference,
-        today,
-        draftedAt: now,
+      if (seasonId !== null) {
+        await this.seasons.openCode(seasonId);
+      }
+      const orderId = await this.drafter.draft({
+        ...{ supplierId, supplierReference, estimatedArrivalOn, seasonId },
+        destination: { id, name: names.get(id) ?? null },
       });
-      await saveOrder(
-        { orders: this.orders, journal: this.journal },
-        order,
-        PURCHASE_ORDER_FACTS.drafted,
-        {
-          supplierId: supplier.id,
-          supplier: supplier.name,
-          destinationId: payload.destinationLocationId,
-          estimatedArrivalOn: order.estimatedArrivalOn,
-        },
-      );
-      await seal(order.id);
-      return order.id;
+      await seal(orderId);
+      return orderId;
     });
   }
 }

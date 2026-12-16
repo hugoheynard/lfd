@@ -6,11 +6,12 @@ import { onSubject } from './referential-support';
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs, factures et retours au fournisseur
- * (`documentation/folie-shop/plan-stock.md`, § 4.1 à 4.8). La phrase nomme le
+ * commandes fournisseur, conteneurs, factures et retours au fournisseur,
+ * saisons et réglages des prévisions
+ * (`documentation/folie-shop/plan-stock.md`, § 4.1 à 4.8, § 10.3). La phrase nomme le
  * geste et son sujet (un carton par sa référence, une commande par la nôtre,
  * une facture par le numéro du fournisseur) ; le fournisseur, les pièces et les dates passent
- * au détail. Ni prix ni frais n'ont leur montant au journal.
+ * au détail. Ni prix, ni frais, ni budget n'ont leur montant au journal.
  */
 const SUPPLIER: Noun = { the: 'le fournisseur', a: 'un fournisseur' };
 const PACK: Noun = { the: 'le carton fournisseur', a: 'un carton fournisseur' };
@@ -18,6 +19,8 @@ const ORDER: Noun = { the: 'la commande fournisseur', a: 'une commande fournisse
 const SHIPMENT: Noun = { the: 'le conteneur', a: 'un conteneur' };
 const INVOICE: Noun = { the: 'la facture fournisseur', a: 'une facture fournisseur' };
 const RETURN: Noun = { the: 'le retour au fournisseur', a: 'un retour au fournisseur' };
+const SEASON: Noun = { the: 'la saison', a: 'une saison' };
+const CATEGORY: Noun = { the: 'la catégorie', a: 'une catégorie' };
 
 export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_supplier.declared': onSubject('a déclaré', SUPPLIER),
@@ -37,6 +40,11 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   ),
   'folie_shop_purchase_order.supplier_reference_changed': onSubject(
     'a changé la référence fournisseur de',
+    ORDER,
+  ),
+  'folie_shop_purchase_order.season_changed': onSubject('a changé la saison de', ORDER),
+  'folie_shop_purchase_order.budget_overrun_accepted': onSubject(
+    'a accepté un dépassement de budget pour',
     ORDER,
   ),
   'folie_shop_purchase_order.placed': onSubject('a passé', ORDER),
@@ -85,4 +93,24 @@ export const FOLIE_SHOP_PURCHASING_PHRASES = {
   'folie_shop_supplier_return.credited': onSubject('a soldé par un avoir', RETURN),
   'folie_shop_supplier_return.refused': onSubject('a soldé sans avoir', RETURN),
   'folie_shop_supplier_return.cancelled': onSubject('a abandonné', RETURN),
+  'folie_shop_season.declared': onSubject('a déclaré', SEASON),
+  'folie_shop_season.details_changed': onSubject('a corrigé', SEASON),
+  'folie_shop_season.archived': onSubject('a archivé', SEASON),
+  'folie_shop_season.restored': onSubject('a remis en service', SEASON),
+  'folie_shop_season.product_set': onSubject('a planifié un produit dans', SEASON),
+  'folie_shop_season.product_removed': onSubject('a retiré un produit de', SEASON),
+  'folie_shop_season.budget_set': onSubject("a posé un budget d'achat pour", SEASON),
+  'folie_shop_season.budget_withdrawn': onSubject("a retiré un budget d'achat à", SEASON),
+  'folie_shop_season.plan_rate_set': onSubject('a posé un taux de plan pour', SEASON),
+  'folie_shop_season.plan_rate_withdrawn': onSubject('a retiré un taux de plan à', SEASON),
+  'folie_shop_purchasing.size_curve_set': onSubject('a réglé la courbe de tailles de', CATEGORY),
+  'folie_shop_purchasing.size_curve_withdrawn': onSubject(
+    'a retiré la courbe de tailles de',
+    CATEGORY,
+  ),
+  'folie_shop_purchasing.coverage_set': onSubject('a réglé la couverture voulue de', CATEGORY),
+  'folie_shop_purchasing.coverage_withdrawn': onSubject(
+    'a retiré la couverture voulue de',
+    CATEGORY,
+  ),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

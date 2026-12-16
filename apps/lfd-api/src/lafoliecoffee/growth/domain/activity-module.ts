@@ -323,6 +323,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_shipment.",
     "folie_shop_supplier_invoice.",
     "folie_shop_supplier_return.",
+    "folie_shop_season.",
+    "folie_shop_purchasing.",
     // Le stock : les emplacements, les réceptions, les transferts, les inventaires, les pertes, les ventes
     // saisies, et ce qui bouge (`plan-stock.md`, § 5.6–5.8, § 8, § 11).
     "folie_shop_stock_location.",

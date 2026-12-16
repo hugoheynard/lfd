@@ -14,12 +14,14 @@ import { toSnapshot, type OrderWithLines } from "./purchase-order.mapper.js";
 
 const READ_INCLUDE = {
   supplier: { select: { name: true } },
+  season: { select: { code: true } },
   lines: { include: { items: true } },
 } as const;
 
 /** La fiche d'une commande joint en plus l'expédié et le reçu de chaque article. */
 const VIEW_INCLUDE = {
   supplier: { select: { name: true } },
+  season: { select: { code: true } },
   lines: {
     include: {
       items: {
@@ -35,7 +37,10 @@ const VIEW_INCLUDE = {
   },
 } satisfies Prisma.FolieShopPurchaseOrderInclude;
 
-type ReadRow = OrderWithLines & { readonly supplier: { readonly name: string } };
+type ReadRow = OrderWithLines & {
+  readonly supplier: { readonly name: string };
+  readonly season: { readonly code: string } | null;
+};
 
 /**
  * Adaptateur Prisma de la lecture des commandes pour les achats. Aucun prix
@@ -70,6 +75,7 @@ function summaryOf(row: ReadRow): PurchaseOrderSummary {
   return {
     ...order,
     supplierName: row.supplier.name,
+    seasonCode: row.season?.code ?? null,
     pieces: lines.reduce((sum, line) => sum + linePieces(line), 0),
   };
 }

@@ -45,6 +45,7 @@ import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-
 import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
 import { REVALUATION_PROVIDERS } from "./revaluation.providers.js";
 import { REPLENISHMENT_CONTROLLERS, REPLENISHMENT_PROVIDERS } from "./replenishment.providers.js";
+import { SALES_HISTORY_PROVIDERS, SALES_HISTORY_READINGS } from "./sales-history.providers.js";
 import { SHOP_SALES_CONTROLLERS, SHOP_SALES_PROVIDERS } from "./shop-sales.providers.js";
 import { SUPPLIER_RETURN_PROVIDERS } from "./supplier-return.providers.js";
 import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.js";
@@ -110,6 +111,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     ...VALUATION_PROVIDERS,
     ...REPLENISHMENT_PROVIDERS,
     ...CYCLE_COUNT_PROVIDERS,
+    ...SALES_HISTORY_PROVIDERS,
   ],
   exports: [
     ActiveWarehousesReader,
@@ -123,6 +125,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     StockValuationReader,
     SalesCostReader,
     LateTransfersSweep,
+    ...SALES_HISTORY_READINGS,
   ],
 })
 export class FolieShopStockModule {}

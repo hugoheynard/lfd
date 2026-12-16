@@ -13,6 +13,9 @@ export interface PurchaseOrderSummary {
   readonly status: PurchaseOrderStatus;
   readonly draftedAt: Date;
   readonly placedAt: Date | null;
+  /** La saison qu'elle sert ; `null` : aucune. */
+  readonly seasonId: string | null;
+  readonly seasonCode: string | null;
   readonly pieces: number;
 }
 

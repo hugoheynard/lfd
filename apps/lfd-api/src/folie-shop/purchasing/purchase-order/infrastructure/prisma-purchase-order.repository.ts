@@ -58,6 +58,7 @@ export class PrismaPurchaseOrderRepository extends PurchaseOrderRepository {
         estimatedArrivalOn: row.estimatedArrivalOn,
         status: row.status,
         placedAt: row.placedAt,
+        seasonId: row.seasonId,
       },
     });
     if (order.status === "draft") {

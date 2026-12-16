@@ -43,6 +43,8 @@ export interface PurchaseOrderSnapshot {
   readonly status: PurchaseOrderStatus;
   readonly draftedAt: Date;
   readonly placedAt: Date | null;
+  /** La saison qu'elle sert ; `null` : aucune. */
+  readonly seasonId: string | null;
   readonly lines: readonly PurchaseOrderLine[];
 }
 
@@ -56,6 +58,8 @@ export interface PurchaseOrderDraft {
   /** `null` : le jour du brouillon plus les délais du fournisseur. */
   readonly estimatedArrivalOn: string | null;
   readonly supplierReference: string | null;
+  /** Absente ou `null` : aucune. */
+  readonly seasonId?: string | null;
   /** Le jour de Paris du brouillon. */
   readonly today: string;
   readonly draftedAt: Date;
@@ -103,6 +107,7 @@ export class PurchaseOrder {
         status: "draft",
         draftedAt: input.draftedAt,
         placedAt: null,
+        seasonId: input.seasonId ?? null,
       },
       [],
     );
@@ -140,6 +145,10 @@ export class PurchaseOrder {
 
   get supplierReference(): string | null {
     return this.state.supplierReference;
+  }
+
+  get seasonId(): string | null {
+    return this.state.seasonId;
   }
 
   get lines(): readonly PurchaseOrderLine[] {
@@ -207,6 +216,20 @@ export class PurchaseOrder {
     }
     this.currentLines = this.currentLines.map((line) => (line.id === lineId ? reduced.line : line));
     return reduced.from;
+  }
+
+  /**
+   * Rattache le brouillon à une saison ; `null` l'en détache.
+   *
+   * @returns `false` si c'est déjà la sienne.
+   */
+  assignSeason(seasonId: string | null): boolean {
+    this.assertDraft();
+    if (seasonId === this.state.seasonId) {
+      return false;
+    }
+    this.state = { ...this.state, seasonId };
+    return true;
   }
 
   /** @returns `false` si c'est déjà la date. */

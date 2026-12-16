@@ -1,4 +1,4 @@
-import { instantToLocal } from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { PostStockMovementsCommand } from "../../src/folie-shop/stock/ledger/application/post-stock-movements.js";
@@ -449,6 +449,98 @@ const STOCK_PROPOSAL_SCENARIOS: ScenarioSet = {
   },
 };
 
+const SEASONS = "/folie-shop/admin/purchasing/seasons";
+const SEASON_BUDGETS = "/folie-shop/admin/purchasing/season-budgets";
+
+/** Une saison en vente dans un mois, achetée depuis un mois. */
+function seasonBody() {
+  const { day } = instantToLocal(new Date());
+  return {
+    code: "PE27",
+    buyingFrom: addDays(day, -30),
+    buyingTo: addDays(day, 30),
+    salesFrom: addDays(day, 30),
+    salesTo: addDays(day, 150),
+  };
+}
+
+/** Une saison neuve ; son identifiant. */
+async function seededSeason(ctx: E2eContext): Promise<string> {
+  const season = await ctx
+    .asSub(STAFF)
+    .post(SEASONS)
+    .set(INTENT_KEY, freshIntent())
+    .send(seasonBody())
+    .expect(201);
+  return jsonBody<{ id: string }>(season).id;
+}
+
+/** Un brouillon chiffré d'une saison sans aucun budget à dépenser ; son identifiant. */
+async function seededOverBudgetOrder(ctx: E2eContext): Promise<string> {
+  const [sku, orderId, seasonId] = [
+    await seededSku(ctx),
+    await seededOrder(ctx),
+    await seededSeason(ctx),
+  ];
+  const { product } = await ctx.prisma.folieShopVariant.findUniqueOrThrow({
+    where: { sku },
+    select: { product: { select: { categoryId: true } } },
+  });
+  const staff = () => ctx.asSub(STAFF);
+  const line = await staff()
+    .post(`${ORDERS}/${orderId}/lines/pieces`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ sku, pieces: 10 })
+    .expect(201);
+  const lineId = jsonBody<{ id: string }>(line).id;
+  await staff()
+    .put(`/folie-shop/admin/purchasing/order-prices/${orderId}/lines/${lineId}`)
+    .send({ unitPriceMinor: 450 })
+    .expect(204);
+  await staff().put(`${ORDERS}/${orderId}/season`).send({ seasonId }).expect(204);
+  await staff()
+    .put(`${SEASON_BUDGETS}/${seasonId}/categories/${product.categoryId}`)
+    .send({ budgetCents: 0 })
+    .expect(204);
+  return orderId;
+}
+
+/** Une saison, son budget, et la commande que son plan de ventes propose (§ 10.3, § 10.3 bis). */
+const PLANNING_SCENARIOS: ScenarioSet = {
+  [routeKey("folie-shop/purchasing/planning/season/http/admin-seasons.controller.ts", "declare")]:
+    () => Promise.resolve({ sub: STAFF, path: SEASONS, body: seasonBody() }),
+  [routeKey(
+    "folie-shop/purchasing/planning/budget/http/admin-season-budgets.controller.ts",
+    "accept",
+  )]: async ({ ctx }) => ({
+    sub: STAFF,
+    path: `${SEASON_BUDGETS}/orders/${await seededOverBudgetOrder(ctx)}/accept`,
+  }),
+  [routeKey(
+    "folie-shop/purchasing/planning/proposal/http/admin-purchase-proposals.controller.ts",
+    "draft",
+  )]: async ({ ctx }) => {
+    const sku = await seededSku(ctx);
+    const { productId } = await ctx.prisma.folieShopVariant.findUniqueOrThrow({ where: { sku } });
+    const seasonId = await seededSeason(ctx);
+    await ctx
+      .asSub(STAFF)
+      .put(`${SEASONS}/${seasonId}/products/${productId}`)
+      .send({ carryOver: false, targetPieces: 10, referenceProductIds: [] })
+      .expect(204);
+    return {
+      sub: STAFF,
+      path: "/folie-shop/admin/purchasing/proposals/draft",
+      body: {
+        seasonId,
+        supplierId: await seededSupplier(ctx),
+        warehouseId: await seededWarehouse(ctx),
+        skus: [sku],
+      },
+    };
+  },
+};
+
 const PURCHASING_SCENARIOS: ScenarioSet = {
   [routeKey("folie-shop/purchasing/supplier/http/admin-suppliers.controller.ts", "declare")]: () =>
     Promise.resolve({ sub: STAFF, path: SUPPLIERS, body: SUPPLIER_BODY }),
@@ -530,7 +622,7 @@ const PURCHASING_SCENARIOS: ScenarioSet = {
  * perte, un lot de ventes, l'inventaire de ses écarts.
  * Les achats : la déclaration d'un fournisseur, d'un carton, le brouillon d'une commande et ses
  * deux ajouts de ligne ; un conteneur, un frais d'approche, l'import d'une liste de colisage, un frais
- * tardif, une facture fournisseur.
+ * tardif, une facture fournisseur ; une saison, la commande que son plan propose.
  */
 export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   [routeKey(
@@ -604,6 +696,7 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
     };
   },
   ...PURCHASING_SCENARIOS,
+  ...PLANNING_SCENARIOS,
   ...SHIPMENT_SCENARIOS,
   ...INVOICE_SCENARIOS,
   ...RECEIPT_SCENARIOS,

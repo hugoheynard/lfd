@@ -35,6 +35,7 @@ export function toSnapshot(row: OrderWithLines): PurchaseOrderSnapshot {
     status: row.status,
     draftedAt: row.draftedAt,
     placedAt: row.placedAt,
+    seasonId: row.seasonId,
     lines: [...row.lines].sort((a, b) => a.position - b.position).map(toLine),
   };
 }

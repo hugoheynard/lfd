@@ -856,11 +856,17 @@ model FolieShopPurchaseOrder {
   /// L'instant du `Clock` du passage ; `null` tant qu'elle est en brouillon,
   /// ou abandonnée en brouillon (`purchase_order_placed_at_by_status`).
   placedAt              DateTime?                    @map("placed_at") @db.Timestamptz(3)
+  /// La saison qu'elle sert ; `null` : aucune. Figée une fois passée
+  /// (`purchase_order_season_draft_only`).
+  seasonId              String?                      @map("season_id")
+  season                FolieShopSeason?             @relation(fields: [seasonId], references: [id], onDelete: Restrict)
   lines                 FolieShopPurchaseOrderLine[]
   returns               FolieShopSupplierReturn[]
+  budgetAcceptances     FolieShopOrderBudgetAcceptance[]
 
   @@index([supplierId, status])
   @@index([status])
+  @@index([seasonId, status])
   @@map("purchase_order")
   @@schema("folie_shop")
 }
@@ -2069,5 +2075,162 @@ model FolieShopStockDoubt {
 
   @@index([locationId, itemRef])
   @@map("stock_doubt")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les saisons, leur budget d'achat et leur plan de ventes, et les réglages des
+// prévisions (lot S8 de documentation/folie-shop/plan-stock.md, § 10.3 et
+// § 10.3 bis). Propriétaire : le sous-contexte `src/folie-shop/purchasing/`.
+// `product_id`, `category_id` et `size_code` sont ceux du catalogue, sans clé
+// étrangère : les achats ne lisent pas ses tables.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Une **saison** (`PE27`) : quand on l'achète, quand on la vend. Les jours
+/// sont de Paris, bornes comprises (`season_days_in_order`).
+model FolieShopSeason {
+  id         String                    @id
+  /// En capitales ; unique, archivées comprises.
+  code       String                    @unique
+  buyingFrom DateTime                  @map("buying_from") @db.Date
+  buyingTo   DateTime                  @map("buying_to") @db.Date
+  salesFrom  DateTime                  @map("sales_from") @db.Date
+  salesTo    DateTime                  @map("sales_to") @db.Date
+  status     FolieShopPurchasingStatus @default(active)
+  products   FolieShopSeasonProduct[]
+  rates      FolieShopSeasonPlanRate[]
+  budgets    FolieShopSeasonBudget[]
+  orders     FolieShopPurchaseOrder[]
+  acceptances FolieShopOrderBudgetAcceptance[]
+
+  @@map("season")
+  @@schema("folie_shop")
+}
+
+/// Un produit de l'**assortiment** d'une saison, et sa ligne du plan de ventes.
+model FolieShopSeasonProduct {
+  seasonId            String          @map("season_id")
+  season              FolieShopSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  productId           String          @map("product_id")
+  /// Permanent : il se réassort à sa vitesse de vente, pas par le plan.
+  carryOver           Boolean         @map("carry_over")
+  /// Les pièces à vendre sur la saison ; `null` : pas encore visées.
+  targetPieces        Int?            @map("target_pieces")
+  /// Les produits dont la vente sert de première estimation à un produit neuf.
+  referenceProductIds String[]        @default([]) @map("reference_product_ids")
+
+  @@id([seasonId, productId])
+  @@index([productId])
+  @@map("season_product")
+  @@schema("folie_shop")
+}
+
+/// Le **taux de plan** d'une devise pour une saison, en millionièmes : combien
+/// d'unités de la devise valent un euro.
+model FolieShopSeasonPlanRate {
+  seasonId      String          @map("season_id")
+  season        FolieShopSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  currencyCode  String          @map("currency_code")
+  perEuroMicros BigInt          @map("per_euro_micros")
+
+  @@id([seasonId, currencyCode])
+  @@map("season_plan_rate")
+  @@schema("folie_shop")
+}
+
+/// Le **budget d'achat** d'une catégorie pour une saison, en centimes d'euro de coût.
+model FolieShopSeasonBudget {
+  seasonId    String          @map("season_id")
+  season      FolieShopSeason @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  categoryId  String          @map("category_id")
+  budgetCents BigInt          @map("budget_cents")
+
+  @@id([seasonId, categoryId])
+  @@map("season_budget")
+  @@schema("folie_shop")
+}
+
+/// Un **accord sur le budget** : une personne qui voit les montants accepte
+/// qu'un brouillon dépasse. Le dernier de la commande vaut, en ajout seulement.
+model FolieShopOrderBudgetAcceptance {
+  id         String                               @id
+  orderId    String                               @map("order_id")
+  order      FolieShopPurchaseOrder               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  seasonId   String                               @map("season_id")
+  season     FolieShopSeason                      @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  acceptedBy String                               @map("accepted_by")
+  acceptedAt DateTime                             @map("accepted_at") @db.Timestamptz(3)
+  lines      FolieShopOrderBudgetAcceptanceLine[]
+
+  @@index([orderId, acceptedAt])
+  @@index([seasonId])
+  @@map("order_budget_acceptance")
+  @@schema("folie_shop")
+}
+
+/// Ce qui a été accepté pour une catégorie, figé, en centimes d'euro.
+model FolieShopOrderBudgetAcceptanceLine {
+  acceptanceId  String                         @map("acceptance_id")
+  acceptance    FolieShopOrderBudgetAcceptance @relation(fields: [acceptanceId], references: [id], onDelete: Restrict)
+  categoryId    String                         @map("category_id")
+  budgetCents   BigInt                         @map("budget_cents")
+  /// Sans la commande.
+  engagedCents  BigInt                         @map("engaged_cents")
+  receivedCents BigInt                         @map("received_cents")
+  orderCents    BigInt                         @map("order_cents")
+  /// `null` : non comparable, un taux de plan manquait.
+  overrunCents  BigInt?                        @map("overrun_cents")
+  uncounted     FolieShopOrderBudgetAcceptanceUncounted[]
+
+  @@id([acceptanceId, categoryId])
+  @@map("order_budget_acceptance_line")
+  @@schema("folie_shop")
+}
+
+/// Ce qu'une devise sans taux de plan pesait dans la catégorie acceptée, en
+/// unité mineure de la devise.
+model FolieShopOrderBudgetAcceptanceUncounted {
+  acceptanceId String                             @map("acceptance_id")
+  categoryId   String                             @map("category_id")
+  line         FolieShopOrderBudgetAcceptanceLine @relation(fields: [acceptanceId, categoryId], references: [acceptanceId, categoryId], onDelete: Restrict)
+  currencyCode String                             @map("currency_code")
+  amountMinor  BigInt                             @map("amount_minor")
+
+  @@id([acceptanceId, categoryId, currencyCode])
+  @@map("order_budget_acceptance_uncounted")
+  @@schema("folie_shop")
+}
+
+/// La **courbe de tailles** saisie d'une catégorie, tant qu'aucune saison
+/// passée n'en donne une. Retirée, elle reste écrite.
+model FolieShopSizeCurve {
+  categoryId  String                     @id @map("category_id")
+  withdrawnAt DateTime?                  @map("withdrawn_at") @db.Timestamptz(3)
+  weights     FolieShopSizeCurveWeight[]
+
+  @@map("size_curve")
+  @@schema("folie_shop")
+}
+
+model FolieShopSizeCurveWeight {
+  categoryId String             @map("category_id")
+  curve      FolieShopSizeCurve @relation(fields: [categoryId], references: [categoryId], onDelete: Restrict)
+  sizeCode   String             @map("size_code")
+  /// Sa part, relative aux autres.
+  weight     Int
+
+  @@id([categoryId, sizeCode])
+  @@map("size_curve_weight")
+  @@schema("folie_shop")
+}
+
+/// La **couverture voulue** d'une catégorie : combien de semaines de ventes une
+/// commande doit couvrir après son arrivée. Retirée, elle reste écrite.
+model FolieShopPurchaseCoverage {
+  categoryId  String    @id @map("category_id")
+  weeks       Int
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+
+  @@map("purchase_coverage")
   @@schema("folie_shop")
 }

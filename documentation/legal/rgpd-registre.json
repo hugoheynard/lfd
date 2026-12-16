@@ -24,6 +24,15 @@
       "information": false
     },
     {
+      "colonne": "folie_shop.order_budget_acceptance.accepted_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff de la direction a accepté qu'une commande fournisseur dépasse le budget d'achat de sa saison (`folie_shop.order_budget_acceptance`, documentation/folie-shop/plan-stock.md, § 10.3 bis). La trace ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "folie_shop.stock_approval_threshold.set_by",
       "personne": "staff",
       "categorie": "auteur-geste",

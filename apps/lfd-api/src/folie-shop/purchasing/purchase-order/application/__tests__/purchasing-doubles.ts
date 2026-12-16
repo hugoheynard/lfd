@@ -6,6 +6,7 @@ import { RecordingJournal } from "../../../../../platform/journal/__tests__/reco
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { SellableVariantsReader, type Sellability } from "../../../../catalogue/channels/index.js";
 import { ActiveWarehousesReader, type ActiveWarehouse } from "../../../../stock/channels/index.js";
+import { SeasonNotFoundError } from "../../../planning/season/domain/errors/season-errors.js";
 import {
   SupplierPack,
   type SupplierPackSnapshot,
@@ -20,6 +21,8 @@ import { SupplierRepository } from "../../../supplier/domain/ports/supplier.repo
 import { PurchaseOrder, type PurchaseOrderSnapshot } from "../../domain/entities/purchase-order.js";
 import { PurchaseOrderNumbering } from "../../domain/ports/purchase-order-numbering.js";
 import { PurchaseOrderRepository } from "../../domain/ports/purchase-order.repository.js";
+import { OrderSeasons } from "../../domain/ports/order-seasons.js";
+import { SeasonBudgetGate } from "../../domain/ports/season-budget.gate.js";
 import { ShippedOrderPieces, type ShippedOrder } from "../../domain/ports/shipped-order-pieces.js";
 
 /**
@@ -192,6 +195,36 @@ export class SettableWarehouses extends ActiveWarehousesReader {
   }
 }
 
+/** Les saisons en service, réglées par le test ; une inconnue se refuse. */
+export class SettableSeasons extends OrderSeasons {
+  readonly codes = new Map<string, string>();
+
+  openCode(seasonId: string): Promise<string> {
+    return this.code(seasonId);
+  }
+
+  code(seasonId: string): Promise<string> {
+    const code = this.codes.get(seasonId);
+    return code === undefined
+      ? Promise.reject(new SeasonNotFoundError(seasonId))
+      : Promise.resolve(code);
+  }
+}
+
+/** Le budget, réglé par le test : il laisse passer, ou refuse. */
+export class SettableBudgetGate extends SeasonBudgetGate {
+  refusal: Error | null = null;
+  readonly cleared: string[] = [];
+
+  clear(order: PurchaseOrder): Promise<void> {
+    if (this.refusal !== null) {
+      return Promise.reject(this.refusal);
+    }
+    this.cleared.push(order.id);
+    return Promise.resolve();
+  }
+}
+
 /** L'instant du test : une seule constante, que les assertions visent aussi. */
 export const NOW = new Date(0);
 
@@ -209,6 +242,8 @@ export function purchasingWorld() {
     openReturns: new SettableOpenReturns(),
     shipped: new SettableShippedPieces(),
     numbering: new CountingNumbering(),
+    seasons: new SettableSeasons(),
+    budget: new SettableBudgetGate(),
     catalogue: new SettableCatalogue(),
     warehouses: new SettableWarehouses(),
     journal: new RecordingJournal(),

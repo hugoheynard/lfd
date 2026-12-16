@@ -4,18 +4,22 @@ import { count, day, fact, payload, subjectLabel, type JournalFactFamily } from 
 
 /**
  * **Les achats de la Folie Shop** — fournisseurs, cartons fournisseur,
- * commandes fournisseur, conteneurs, factures et retours au fournisseur
- * (`documentation/folie-shop/plan-stock.md`, § 4.1–4.8 et § 11). Écrits par les handlers de `folie-shop/purchasing/`, par
- * `journal.append`, dans la transaction du geste.
+ * commandes fournisseur, conteneurs, factures et retours au fournisseur,
+ * saisons et réglages des prévisions
+ * (`documentation/folie-shop/plan-stock.md`, § 4.1–4.8, § 10.3 et § 11).
+ * Écrits par les handlers de `folie-shop/purchasing/`, par `journal.append`,
+ * dans la transaction du geste.
  *
  * Un fournisseur s'y cite par son nom figé à l'écriture, un carton par sa
  * référence chez le fournisseur, une commande par sa référence à nous
  * (`PO-2026-0001`), un conteneur par son numéro, une facture par celui que
- * le fournisseur lui a donné, un retour par le nôtre (`RF-2026-0001`).
+ * le fournisseur lui a donné, un retour par le nôtre (`RF-2026-0001`), une
+ * saison par son code (`PE27`), un réglage par le nom de sa catégorie.
  *
  * 🔴 Aucun prix : le journal se lit avec le droit de l'application, et le
  * coût est sous `folie_shop_stock_value` (§ 2). Un prix posé se dit sans son
- * montant (`line_priced`), un frais d'approche aussi (`cost_added`).
+ * montant (`line_priced`), un frais d'approche, un budget et un taux de plan
+ * aussi (`cost_added`, `budget_set`, `plan_rate_set`).
  */
 
 /** Un fait qui ne dit que son sujet. */
@@ -73,6 +77,32 @@ const returnedItem = () =>
     }),
   );
 
+/** Une saison et ses dates, des jours de Paris. */
+const season = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      buyingFrom: day(),
+      buyingTo: day(),
+      salesFrom: day(),
+      salesTo: day(),
+    }),
+  );
+
+/** Le budget d'une catégorie, jamais son montant. */
+const seasonBudget = () =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      categoryId: z.string().min(1),
+      category: z.string().min(1),
+    }),
+  );
+
+/** Le taux de plan d'une devise, jamais sa valeur. */
+const planRate = () =>
+  fact(payload({ subjectLabel: subjectLabel(), currencyCode: z.string().min(1) }));
+
 export const FOLIE_SHOP_PURCHASING_FACTS = {
   /** `countryCode` : ISO 3166-1 alpha-2 ; `currencyCode` : ISO 4217. */
   "folie_shop_supplier.declared": fact(
@@ -128,6 +158,26 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
       subjectLabel: subjectLabel(),
       from: z.string().nullable(),
       to: z.string().nullable(),
+    }),
+  ),
+  /** `from` et `to` : des codes de saison, `null` : aucune. */
+  "folie_shop_purchase_order.season_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      from: z.string().nullable(),
+      to: z.string().nullable(),
+    }),
+  ),
+  /**
+   * Un brouillon peut dépasser le budget de sa saison, ou passer sans qu'on
+   * puisse le dire ; `categories` : leurs noms. De combien reste sous le droit de la valeur.
+   */
+  "folie_shop_purchase_order.budget_overrun_accepted": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      seasonId: z.string().min(1),
+      season: z.string().min(1),
+      categories: z.array(z.string().min(1)).min(1),
     }),
   ),
   /** `pieces` : le total commandé, toutes lignes développées. */
@@ -225,4 +275,43 @@ export const FOLIE_SHOP_PURCHASING_FACTS = {
   /** Soldé sans rien ; le motif du fournisseur reste sur le retour. */
   "folie_shop_supplier_return.refused": ofSupplier({ pieces: count() }),
   "folie_shop_supplier_return.cancelled": named(),
+  "folie_shop_season.declared": season(),
+  "folie_shop_season.details_changed": season(),
+  "folie_shop_season.archived": named(),
+  "folie_shop_season.restored": named(),
+  /** `carryOver` : permanent ; `targetPieces` : les pièces à vendre, `null` : pas encore visées. */
+  "folie_shop_season.product_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      productId: z.string().min(1),
+      product: z.string().min(1),
+      carryOver: z.boolean(),
+      targetPieces: count().nullable(),
+      referenceProducts: z.array(z.string().min(1)),
+    }),
+  ),
+  "folie_shop_season.product_removed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      productId: z.string().min(1),
+      product: z.string().min(1),
+    }),
+  ),
+  "folie_shop_season.budget_set": seasonBudget(),
+  "folie_shop_season.budget_withdrawn": seasonBudget(),
+  "folie_shop_season.plan_rate_set": planRate(),
+  "folie_shop_season.plan_rate_withdrawn": planRate(),
+  /** La courbe de tailles d'une catégorie : des parts, relatives entre elles. */
+  "folie_shop_purchasing.size_curve_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      weights: z.array(payload({ sizeCode: z.string().min(1), weight: count() })).min(1),
+    }),
+  ),
+  "folie_shop_purchasing.size_curve_withdrawn": named(),
+  /** Combien de semaines de ventes une commande doit couvrir. */
+  "folie_shop_purchasing.coverage_set": fact(
+    payload({ subjectLabel: subjectLabel(), coverageWeeks: count() }),
+  ),
+  "folie_shop_purchasing.coverage_withdrawn": named(),
 } as const satisfies JournalFactFamily;

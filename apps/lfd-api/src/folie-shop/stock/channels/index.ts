@@ -37,6 +37,29 @@ export type {
 /** Par SKU et par période : ce que les pièces vendues avaient coûté (l'analytics, qui connaît le prix de vente). */
 export { SalesCostReader } from "./sales-cost.reader.js";
 export type { SalesCost, SoldCost } from "./sales-cost.reader.js";
+/** Par lot de SKU et par point de vente : les ventes de chaque semaine, et ses ruptures (les achats, qui prévoient). */
+export { WeeklySalesReader } from "./weekly-sales.reader.js";
+export type { LocationSales, WeekOfSales } from "./weekly-sales.reader.js";
+/** Par lot de SKU et entre deux jours : le vendu et le reçu (les achats, qui suivent une saison). */
+export { ReceivedPiecesReader, SoldPiecesReader } from "./weekly-pieces.readers.js";
+export type { WeeklyPieces } from "./weekly-pieces.readers.js";
+/** Par lot d'articles de commande : ce que le reçu a coûté, frais d'approche compris (les achats, qui tiennent un budget). */
+export { ReceivedValuesReader } from "./received-values.reader.js";
+
+/**
+ * ## Le calcul que le stock partage
+ *
+ * Un prix en devise se convertit et un total se répartit d'une seule façon : ce
+ * qu'un budget engage se lit comme la réception le valorisera.
+ */
+export { goodsInMillicents } from "../receipt/domain/services/receipt-valuation.js";
+export { splitByLargestRemainder } from "../receipt/domain/services/largest-remainder.js";
+export {
+  EURO,
+  microsOf,
+  RATE_SCALE,
+  rateText,
+} from "../receipt/domain/value-objects/exchange-rate.js";
 
 /**
  * ## Ce qu'on peut demander au stock d'écrire
