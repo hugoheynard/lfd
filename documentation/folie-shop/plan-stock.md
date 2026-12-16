@@ -1,8 +1,8 @@
 # Plan du stock de la Folie Shop
 
 > **État : 🟡 bâti, en attente de livraison** (2026-12-16). S1 à S5 sont en
-> production. S6 à S11 sont bâtis sur la branche `feat/folie-shop-stock-s6`,
-> écrans compris. La partie boutique de S9 attend le plan de la boutique en
+> production. S6 à S11 sont sur `dev` depuis le 2026-12-16
+> (PR 7), écrans compris, pas encore livrés. La partie boutique de S9 attend le plan de la boutique en
 > ligne. Le détail est dans « Où on en est », ci-dessous. Le flux est celui de
 > Hugo.
 > Décidé par Hugo le 2026-12-14 : les achats sont suivis en amont de la
@@ -73,12 +73,12 @@ En vert, ce qui est bâti ; en gris, ce qui reste.
 | S3  | Les achats                      | ✅ en production                                             | `83b8de320`, `8fa9afc57`                                                     |
 | S4  | Les conteneurs                  | ✅ en production                                             | `c15b46821`, `ce23653a1`                                                     |
 | S5  | La réception et la valeur       | ✅ en production                                             | `4ab76959b`                                                                  |
-| S6  | Transferts, inventaires, pertes | 🟦 sur la branche                                            | `2e280b011`, `564107bec`                                                     |
-| S7  | Factures, retours, valeur       | 🟦 sur la branche                                            | `8ca079964`, `2e538579d`, `3722250cf`                                        |
-| S8  | Réassort, saisons, prévisions   | 🟦 sur la branche                                            | `e46d7ffde`, `4ed64fe22`                                                     |
+| S6  | Transferts, inventaires, pertes | 🟦 sur `dev`                                                 | `2e280b011`, `564107bec`                                                     |
+| S7  | Factures, retours, valeur       | 🟦 sur `dev`                                                 | `8ca079964`, `2e538579d`, `3722250cf`                                        |
+| S8  | Réassort, saisons, prévisions   | 🟦 sur `dev`                                                 | `e46d7ffde`, `4ed64fe22`                                                     |
 | S9  | Précommandes, retours clients   | 🟦 le stock ; 📝 la boutique, qui attend son plan (§ 12 bis) | `67d3e5e06`                                                                  |
-| S10 | Kits                            | 🟦 sur la branche                                            | `3e0081470`                                                                  |
-| S11 | Les écrans                      | 🟦 sur la branche                                            | `aed2c4055`, `b631ac0c5`, `d1a4e9302`, `6f787040d`, `0baf42be3`, `6cd3334fc` |
+| S10 | Kits                            | 🟦 sur `dev`                                                 | `3e0081470`                                                                  |
+| S11 | Les écrans                      | 🟦 sur `dev`                                                 | `aed2c4055`, `b631ac0c5`, `d1a4e9302`, `6f787040d`, `0baf42be3`, `6cd3334fc` |
 
 **Avant de s'en servir**
 

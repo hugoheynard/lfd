@@ -1,8 +1,8 @@
 # Le stock et les achats de la Folie Shop
 
 > 🟦 **Doc d'état** (2026-12-16). Le socle, les achats, les conteneurs et la
-> réception sont **en production**. Le reste est bâti sur la branche
-> `feat/folie-shop-stock-s6`, pas encore livré. Rien ne vend en ligne : la
+> réception sont **en production**. Le reste est sur `dev`
+> depuis la même date, pas encore livré. Rien ne vend en ligne : la
 > boutique n'existe pas encore. Le pourquoi de chaque choix, et ce qui reste à
 > confirmer, sont dans [`plan-stock.md`](plan-stock.md).
 
