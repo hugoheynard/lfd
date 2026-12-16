@@ -125,25 +125,24 @@ gh workflow run deploy_lfd_api.yml --ref main
 la configuration :
 
 ```bash
-curl -s https://lfd-backoffice.pages.dev/ | grep -oE 'main-[A-Z0-9]+\.js' | head -1
-curl -s https://lfc-b2b-eu7.pages.dev/    | grep -oE 'main-[A-Z0-9]+\.js' | head -1
+curl -s https://lfd-backoffice.com/ | grep -oE 'main-[A-Z0-9]+\.js' | head -1
+curl -s https://lafoliecoffee.info/ | grep -oE 'main-[A-Z0-9]+\.js' | head -1
 ```
 
 puis chercher l'URL attendue dans ce fichier. C'est le seul contrôle qui
 distingue « déployé » de « configuré ».
 
-🔴 **L'adresse du back-office était FAUSSE ici jusqu'au 2026-09-13** :
-`lfc-b2b-admin.pages.dev`, qui ne résout plus. `curl` rend alors `000` et une
-sortie vide — c'est-à-dire exactement ce que rendrait un front mort. Un contrôle
-qui échoue comme la panne qu'il cherche est pire que pas de contrôle. Le projet
-Pages s'appelle **`lfd-backoffice`** — la section sur les URL de rappel Auth0,
-plus bas dans cette page, le disait déjà : le document se contredisait avec
-lui-même. La boutique, elle, est bien `lfc-b2b-eu7`.
+🔴 **Une sortie vide ne dit pas « front mort »** : `curl` rend la même chose
+pour une adresse qui n'existe plus. Vérifier d'abord le code HTTP :
 
-⚠️ L'ancienne origine reste **autorisée au CORS** (vérifié le 2026-09-13 :
-la passerelle renvoie son `access-control-allow-origin` pour les deux). Une
-adresse morte qu'on laisse dans une liste blanche ne gêne personne aujourd'hui
-et ne s'explique plus dans six mois.
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://lafoliecoffee.info/
+```
+
+`200` : l'adresse sert. `000` : elle ne résout pas, c'est l'adresse qu'il faut
+corriger ici. Les adresses de ce paragraphe ont été essayées le 2026-12-16. Le
+projet Pages `lfd-backoffice.pages.dev` sert le même back-office ;
+`lfc-b2b-eu7.pages.dev`, l'ancienne boutique, n'existe plus.
 
 ⚠️ **Chercher la chaîne attendue dans le BON fichier.** Les deux fronts
 découpent en chunks paresseux : `main-*.js` ne porte que ce qui est chargé au
@@ -184,8 +183,8 @@ trop tôt fait conclure à un échec qui n'existe pas.
 
 ```bash
 curl -s -D- -o /dev/null -X OPTIONS \
-  https://lfd-gateway.lafoliedouce.workers.dev/api/lfd/platform-settings \
-  -H "Origin: https://lfc-b2b-eu7.pages.dev" \
+  https://lfd-gateway.lafoliedouce.workers.dev/api/lfd/feature-access \
+  -H "Origin: https://lafoliecoffee.info" \
   -H "Access-Control-Request-Method: GET" | grep -i access-control
 ```
 
@@ -195,7 +194,7 @@ sans ça, on teste une porte ouverte, pas une serrure.
 ## Vérifier que le throttler limite le bon client
 
 ```bash
-U=https://lfd-gateway.lafoliedouce.workers.dev/api/lfd/platform-settings
+U=https://lfd-gateway.lafoliedouce.workers.dev/api/lfd/feature-access
 for i in $(seq 1 75); do curl -s -o /dev/null -w "%{http_code}\n" -H "x-lfc-client-ip: 198.51.100.$i" $U; done | sort | uniq -c
 ```
 

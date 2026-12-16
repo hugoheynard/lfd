@@ -56,12 +56,12 @@ secrets sont ceux qu'on croit.
 
 ## 2. Les URL, et lesquelles doivent résoudre
 
-| Variable             | Valeur                                                 | Doit résoudre ?                                                                                                                                           |
-| -------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LFD_API_URL`        | `https://lfd-gateway.lafoliedouce.workers.dev/api/lfd` | **oui** — compilée DANS les 2 fronts. Schéma ET préfixe obligatoires : l'hôte nu donne une URL relative, qui tombe sur le repli SPA de Pages en 200/HTML. |
-| `LFD_BACKOFFICE_URL` | `https://lfd-backoffice.pages.dev`                     | oui — liens dans les e-mails staff                                                                                                                        |
-| `LFC_BOUTIQUE_URL`   | `https://lfc-b2b-eu7.pages.dev`                        | **oui** — liens de création de mot de passe client                                                                                                        |
-| `AUTH0_*_AUDIENCE`   | `https://api-b2b.lafoliedouce.eu…`                     | **non** — ce sont des **identifiants**                                                                                                                    |
+| Variable             | Valeur                               | Doit résoudre ?                                                                                                                                           |
+| -------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LFD_API_URL`        | `https://lafoliecoffee.info/api/lfd` | **oui** — compilée DANS les 2 fronts. Schéma ET préfixe obligatoires : l'hôte nu donne une URL relative, qui tombe sur le repli SPA de Pages en 200/HTML. |
+| `LFD_BACKOFFICE_URL` | `https://lfd-backoffice.com`         | oui — liens dans les e-mails staff                                                                                                                        |
+| `LFC_BOUTIQUE_URL`   | `https://lafoliecoffee.info`         | **oui** — liens de création de mot de passe client                                                                                                        |
+| `AUTH0_*_AUDIENCE`   | `https://api-b2b.lafoliedouce.eu…`   | **non** — ce sont des **identifiants**                                                                                                                    |
 
 ⚠️ **La distinction que porte `AUTH0_*_AUDIENCE` est celle qui se perd.** Une audience
 Auth0 est une chaîne d'identification, pas une adresse à joindre. Ces domaines
