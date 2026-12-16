@@ -23,6 +23,7 @@ import { ReadProductIngredientsQuery } from "../application/read-product-ingredi
 import { SetIngredientAllergensCommand } from "../application/set-ingredient-allergens.js";
 import { SetProductIngredientsCommand } from "../application/set-product-ingredients.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **ingrédients** — la matière, ce qu'elle contient, et ce que chaque fiche
@@ -51,6 +52,7 @@ export class IngredientController {
   ) {}
 
   @Get("ingredients")
+  @AgentRead("Les ingrédients du référentiel et ce qu'ils contiennent")
   listIngredients(): Promise<IngredientView[]> {
     return this.queries.execute<ListIngredientsQuery, IngredientView[]>(new ListIngredientsQuery());
   }
@@ -119,6 +121,7 @@ export class IngredientController {
 
   /** Ce que CETTE fiche cite, dans son ordre d'affichage. */
   @Get("products/:id/ingredients")
+  @AgentRead("Les ingrédients cités par une fiche produit, dans leur ordre d'affichage")
   ofProduct(@Param("id") id: string): Promise<IngredientView[]> {
     return this.queries.execute<ReadProductIngredientsQuery, IngredientView[]>(
       new ReadProductIngredientsQuery(id),

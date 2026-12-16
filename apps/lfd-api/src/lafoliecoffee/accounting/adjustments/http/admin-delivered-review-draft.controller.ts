@@ -17,6 +17,7 @@ import {
   type SaveDeliveredReviewDraftPayload,
 } from "@lfd/backoffice-contracts";
 import { GetAdjustmentDraftQuery } from "../application/queries/get-adjustment-draft.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le geste de ce brouillon, au CHECK de la table. */
 const GESTURE = "delivered_review";
@@ -43,6 +44,7 @@ export class AdminDeliveredReviewDraftController {
    * début de la saisie.
    */
   @Get("orders/:orderId/delivered-review/draft")
+  @AgentRead("La saisie en cours d'une revue complète du bon remis d'une commande")
   @RequirePermission("b2b_accounting_adjustments:write")
   read(@Param("orderId") orderId: string): Promise<DeliveredReviewDraftResponse> {
     return this.queries.execute<GetAdjustmentDraftQuery, DeliveredReviewDraftResponse>(

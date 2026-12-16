@@ -13,7 +13,15 @@ interface RegisteredTool {
 }
 
 const DIRECTORY: AgentReadsView = {
-  reads: [{ path: '/admin/orders/:id', handler: 'O.detail', permissions: [], filters: null }],
+  reads: [
+    {
+      path: '/admin/orders/:id',
+      handler: 'O.detail',
+      description: 'Une commande',
+      permissions: [],
+      filters: null,
+    },
+  ],
 };
 
 function arm() {

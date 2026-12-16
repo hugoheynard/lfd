@@ -5,6 +5,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetDayStockOverviewQuery } from "../application/get-day-stock-overview.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'onglet Stock de la Supervision** (S1,
@@ -19,6 +20,7 @@ export class AdminSupervisionStockController {
 
   /** Une date de SERVICE, obligatoire : l'écran la tient de sa journée. */
   @Get(":day")
+  @AgentRead("Le stock de tous les points de vente un jour de service")
   day(
     @Param("day", new ZodQuery(resupplyServiceDaySchema)) day: string,
   ): Promise<DayStockOverviewView> {

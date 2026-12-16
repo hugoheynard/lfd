@@ -26,6 +26,7 @@ import {
   type DeclareColourBody,
   type RenameColourBody,
 } from "./colour-payloads.js";
+import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les couleurs de la Folie Shop** — lister, lire, déclarer, renommer,
@@ -44,6 +45,7 @@ export class AdminColoursController {
 
   /** Les couleurs en service (`?status=active`, par défaut) ou archivées. */
   @Get()
+  @AgentRead("Les couleurs de la Folie Shop")
   list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
   ): Promise<readonly FolieShopColourView[]> {
@@ -54,6 +56,7 @@ export class AdminColoursController {
 
   /** Une couleur ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
+  @AgentRead("Une couleur de la Folie Shop")
   one(@Param("id") id: string): Promise<FolieShopColourView> {
     return this.queries.execute<GetColourQuery, ColourView>(new GetColourQuery(id));
   }

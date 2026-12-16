@@ -12,6 +12,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetProductionTrackingCommand } from "../application/commands/set-production-tracking.command.js";
 import { GetProductionTrackingQuery } from "../application/queries/get-production-tracking.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le niveau de suivi du fournil** (
@@ -31,6 +32,7 @@ export class ProductionTrackingSettingsController {
   ) {}
 
   @Get("tracking")
+  @AgentRead("Le niveau de suivi réglé pour le fournil")
   tracking(): Promise<ProductionTrackingView> {
     return this.queries.execute<GetProductionTrackingQuery, ProductionTrackingView>(
       new GetProductionTrackingQuery(),

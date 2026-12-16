@@ -9,6 +9,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ListProductAudienceCountersQuery } from "../application/queries/list-product-audience-counters.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Lecture **staff** des compteurs d'audience, par SKU et par jour. Sous
@@ -21,6 +22,7 @@ export class AdminProductAudienceController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("L'audience de chaque article, jour par jour")
   list(
     @Query(new ZodQuery(productAudienceCountersQuerySchema)) query: ProductAudienceCountersQuery,
   ): Promise<readonly ProductAudienceCounterView[]> {

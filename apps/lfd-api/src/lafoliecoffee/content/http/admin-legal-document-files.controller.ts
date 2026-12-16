@@ -14,6 +14,7 @@ import { ListLegalDocumentFilesQuery } from "../application/list-legal-document-
 import { InvalidLegalPdfError } from "../domain/errors/legal-document-file-errors.js";
 import { SalesTermsDocumentParam } from "./sales-terms-document.pipe.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Backstop DoS du multipart : le domaine tranche à 10 Mo (`LegalPdf`), cette
@@ -45,6 +46,7 @@ export class AdminLegalDocumentFilesController {
   ) {}
 
   @Get(":mention/files")
+  @AgentRead("Les PDF déposés pour un texte légal, du plus récent au plus ancien")
   history(
     @Param("mention", SalesTermsDocumentParam) document: SalesTermsDocument,
   ): Promise<LegalDocumentFileHistoryView> {

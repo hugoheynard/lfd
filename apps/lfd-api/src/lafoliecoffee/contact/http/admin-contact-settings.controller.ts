@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { UpdateContactSettingsCommand } from "../application/commands/update-contact-settings.command.js";
 import { GetContactSettingsQuery } from "../application/queries/get-contact-settings.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** La **carte de contact** de la boutique au back-office, sous `b2b_contact`. */
 @Controller("admin/contact/settings")
@@ -23,6 +24,7 @@ export class AdminContactSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("La carte de contact affichée dans la boutique")
   read(): Promise<ContactSettingsView> {
     return this.queries.execute<GetContactSettingsQuery, ContactSettingsView>(
       new GetContactSettingsQuery(),

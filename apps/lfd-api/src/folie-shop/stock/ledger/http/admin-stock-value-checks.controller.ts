@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { CheckStockValueQuery } from "../application/check-stock-value.js";
 import type { ValueDiscrepancy } from "../domain/ports/stock-value-checks.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Un écart de valeur tel que la route le rend : les millicentimes en texte, exacts au-delà de 2⁵³. */
 export interface ValueDiscrepancyView {
@@ -29,6 +30,7 @@ export class AdminStockValueChecksController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les écarts entre la valeur du stock de la Folie Shop et son registre")
   async values(): Promise<readonly ValueDiscrepancyView[]> {
     const found = await this.queries.execute<CheckStockValueQuery, readonly ValueDiscrepancy[]>(
       new CheckStockValueQuery(),

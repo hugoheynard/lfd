@@ -38,6 +38,7 @@ import { ListPriceTemplatesQuery } from "../application/queries/list-price-templ
 import { ReadMercurialeBenchmarkQuery } from "../application/queries/read-mercuriale-benchmark.query.js";
 import type { CreatedIdResponse, PosedRulesResponse } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const templateFilters = z.strictObject({ kind: priceTemplateKindSchema });
 
@@ -65,6 +66,7 @@ export class AdminPriceTemplatesController {
    * gabarits (`:id`), sinon « benchmark » serait lu comme un identifiant.
    */
   @Get("benchmark")
+  @AgentRead("Ce que les clients paient déjà, article par article, pour situer une mercuriale")
   async benchmarkByProduct(): Promise<readonly MercurialeBenchmarkView[]> {
     return this.queries.execute<ReadMercurialeBenchmarkQuery, readonly MercurialeBenchmarkView[]>(
       new ReadMercurialeBenchmarkQuery(),
@@ -72,6 +74,7 @@ export class AdminPriceTemplatesController {
   }
 
   @Get()
+  @AgentRead("Les gabarits de mercuriales et de devis")
   async list(
     @Query(new ZodQuery(templateFilters)) { kind }: z.infer<typeof templateFilters>,
   ): Promise<readonly PriceTemplateView[]> {
@@ -85,6 +88,7 @@ export class AdminPriceTemplatesController {
    * d'erreur est servie à un front en service, et la déplacer la changerait.
    */
   @Get(":id")
+  @AgentRead("Un gabarit de mercuriale ou de devis, avec sa grille de prix")
   async byId(@Param("id") id: string): Promise<PriceTemplateView> {
     const template = await this.queries.execute<GetPriceTemplateQuery, PriceTemplateView | null>(
       new GetPriceTemplateQuery(id),

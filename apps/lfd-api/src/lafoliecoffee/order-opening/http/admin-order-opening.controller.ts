@@ -9,6 +9,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { UpdateOrderOpeningCommand } from "../application/commands/update-order-opening.command.js";
 import { GetOrderOpeningQuery } from "../application/queries/get-order-opening.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Réglage **staff** de l'ouverture du e-commerce (« Réglages › Commandes ›
@@ -27,6 +28,7 @@ export class AdminOrderOpeningController {
   ) {}
 
   @Get()
+  @AgentRead("Si la boutique en ligne est ouverte aux commandes")
   read(): Promise<OrderOpeningView> {
     return this.queries.execute<GetOrderOpeningQuery, OrderOpeningView>(new GetOrderOpeningQuery());
   }

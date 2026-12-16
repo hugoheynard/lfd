@@ -24,6 +24,7 @@ import {
 import { ListOrderRevisionsQuery } from "../application/queries/list-order-revisions.query.js";
 import { QuoteOrderRevisionQuery } from "../application/queries/quote-order-revision.query.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'équipe modifie une commande** (voir
@@ -54,6 +55,7 @@ export class AdminOrderRevisionsController {
    * les composer.
    */
   @Get(":id/revisions")
+  @AgentRead("Les versions précédentes d'une commande modifiée")
   revisions(@Param("id") id: string): Promise<readonly OrderRevisionEntryView[]> {
     return this.queries.execute<ListOrderRevisionsQuery, readonly OrderRevisionEntryView[]>(
       new ListOrderRevisionsQuery(id),

@@ -15,6 +15,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { HandOverPackedAtCounterCommand } from "../application/commands/hand-over-packed-at-counter.command.js";
 import { GetCounterIncompleteHandoverQuery } from "../application/queries/get-counter-incomplete-handover.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **« Remettre ce qui est au bac »** — le départ incomplet décidé au comptoir
@@ -47,6 +48,7 @@ export class AdminCounterIncompleteHandoverController {
    * inconnue.
    */
   @Get("incomplete-handover")
+  @AgentRead("L'aperçu d'une remise incomplète au comptoir : ce qui part et ce qui reste")
   async preview(@Param("orderId") orderId: string): Promise<CounterIncompleteHandoverView> {
     return this.queries.execute<GetCounterIncompleteHandoverQuery, CounterIncompleteHandoverView>(
       new GetCounterIncompleteHandoverQuery(orderId),

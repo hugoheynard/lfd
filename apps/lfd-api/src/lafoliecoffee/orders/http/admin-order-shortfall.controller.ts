@@ -15,6 +15,7 @@ import { DecideOrderShortfallCommand } from "../application/commands/decide-orde
 import { WriteShortfallLetterCommand } from "../application/commands/write-shortfall-letter.command.js";
 import { GetShortfallLetterDraftQuery } from "../application/queries/get-shortfall-letter-draft.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le départ incomplet, vu du staff** (lot E6b,
@@ -61,6 +62,7 @@ export class AdminOrderShortfallController {
    * (`409`) : départ non décidé, client déjà prévenu.
    */
   @Get(":id/shortfall-letter")
+  @AgentRead("Le message pré-rempli pour prévenir un client d'un départ incomplet")
   @RequirePermission("b2b_orders_shortfall:write")
   async draftLetter(@Param("id") id: string): Promise<AdminShortfallLetterDraft> {
     return this.queries.execute<GetShortfallLetterDraftQuery, AdminShortfallLetterDraft>(

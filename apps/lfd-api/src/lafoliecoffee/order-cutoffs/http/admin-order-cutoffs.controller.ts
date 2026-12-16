@@ -11,6 +11,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { DefineGeneralOrderCutoffCommand } from "../application/define-general-order-cutoff.command.js";
 import { GetGeneralOrderCutoffQuery } from "../application/get-general-order-cutoff.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Gestion **staff** de l'heure limite générale (Réglages › Commandes › Heure
@@ -33,6 +34,7 @@ export class AdminOrderCutoffsController {
 
   /** La règle générale, en vigueur ou non ; `rule: null` tant qu'elle n'est pas posée. */
   @Get("general")
+  @AgentRead("L'heure limite générale de commande, dans les réglages des commandes")
   async general(): Promise<GeneralOrderCutoffResponse> {
     return this.queries.execute<GetGeneralOrderCutoffQuery, GeneralOrderCutoffResponse>(
       new GetGeneralOrderCutoffQuery(),

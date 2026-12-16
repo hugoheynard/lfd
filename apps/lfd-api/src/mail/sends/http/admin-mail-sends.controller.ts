@@ -20,6 +20,7 @@ import { GetMailRecipientQuery } from "../application/queries/get-mail-recipient
 import { GetMailSendQuery } from "../application/queries/get-mail-send.query.js";
 import { ListMailSendsQuery } from "../application/queries/list-mail-sends.query.js";
 import { type MailSendsQueryParams, mailSendsQuerySchema } from "./mail-send-payloads.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 function dateOrNull(value: string | undefined): Date | null {
   return value === undefined ? null : new Date(value);
@@ -43,6 +44,9 @@ export class AdminMailSendsController {
 
   /** Les envois, les problèmes d'abord ; la sonde avec `scope=probes`, seule. */
   @Get()
+  @AgentRead(
+    "Le suivi des e-mails envoyés, ceux en problème d'abord ; filtrable, adresses masquées",
+  )
   list(
     @Query(new ZodQuery(mailSendsQuerySchema)) params: MailSendsQueryParams,
   ): Promise<MailSendListView> {
@@ -84,6 +88,9 @@ export class AdminMailSendsController {
 
   /** Les envois trouvés, figés à l'instant de la recherche ; `403` hors de son auteur ou après 5 minutes. */
   @Get("searches/:searchId")
+  @AgentRead(
+    "Les envois d'e-mails trouvés par une recherche d'adresse déjà lancée ; réservé à son auteur, cinq minutes",
+  )
   searchResults(
     @Param("searchId") searchId: string,
     @StaffUserId() staffUserId: string,
@@ -95,6 +102,9 @@ export class AdminMailSendsController {
 
   /** Un envoi : étapes, genre du retour, version du document — adresse masquée, sans raison d'échec. */
   @Get(":id")
+  @AgentRead(
+    "Un e-mail envoyé : ses étapes, son retour éventuel et la version du texte, adresse masquée",
+  )
   detail(@Param("id") id: string): Promise<MailSendDetailView> {
     return this.queries.execute<GetMailSendQuery, MailSendDetailView>(new GetMailSendQuery(id));
   }
@@ -119,6 +129,9 @@ export class AdminMailSendsController {
 
   /** L'adresse en clair et la raison d'un échec ; `403` nommé sans révélation en cours. */
   @Get(":id/recipient")
+  @AgentRead(
+    "L'adresse en clair et la raison d'échec d'un e-mail envoyé ; demande une révélation en cours",
+  )
   recipient(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,

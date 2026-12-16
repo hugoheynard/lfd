@@ -13,6 +13,7 @@ import { DeclareStockAlertCommand } from "../application/declare-stock-alert.com
 import { LiftStockAlertCommand } from "../application/lift-stock-alert.command.js";
 import { ListSiteStockAlertsQuery } from "../application/list-site-stock-alerts.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Rupture et stock faible** — Comptoir › Réassort, pour le point du
@@ -29,6 +30,7 @@ export class AdminSiteStockAlertsController {
   ) {}
 
   @Get(":siteId")
+  @AgentRead("Les alertes de rupture et de stock faible d'un point de vente")
   @RequirePermission("handover_counter:read")
   list(@Param("siteId") siteId: string): Promise<SiteStockAlertsView> {
     return this.queries.execute<ListSiteStockAlertsQuery, SiteStockAlertsView>(

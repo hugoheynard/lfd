@@ -13,6 +13,7 @@ import { ZodBody, ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetSimulationFromDayQuery } from "../application/queries/get-simulation-from-day.query.js";
 import { SimulateDeliveryRoundsQuery } from "../application/queries/simulate-delivery-rounds.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour de service, validé dans sa FORME — le message nomme le paramètre. */
 const dayQuerySchema = z.object({
@@ -51,6 +52,9 @@ export class DeliverySimulatorController {
    * droit qui montre déjà ces noms.
    */
   @Get("from-day")
+  @AgentRead(
+    "Les livraisons d'une vraie journée, copiées en point de départ du simulateur de tournée",
+  )
   fromDay(
     @Query(new ZodQuery(dayQuerySchema)) query: DayQuery,
   ): Promise<DeliverySimulationFromDayView> {

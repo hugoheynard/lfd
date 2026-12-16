@@ -8,6 +8,7 @@ import { GetReceiptValueQuery, type ReceiptValueView } from "../application/get-
 import { SetReceiptRateCommand } from "../application/set-receipt-rate.js";
 import { rateText } from "../domain/value-objects/exchange-rate.js";
 import { receiptRateSchema, type ReceiptRateBody } from "./stock-receipt-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /** La valeur d'une réception telle que la route la rend : les millicentimes en texte, exacts. */
 export interface ReceiptValueBody {
@@ -59,6 +60,7 @@ export class AdminStockReceiptValuesController {
   ) {}
 
   @Get(":id")
+  @AgentRead("Le taux de change et la valeur d'une réception de la Folie Shop")
   async one(@Param("id") id: string): Promise<ReceiptValueBody> {
     const view = await this.queries.execute<GetReceiptValueQuery, ReceiptValueView>(
       new GetReceiptValueQuery(id),

@@ -20,6 +20,7 @@ import {
 } from "../application/export-allergen-matrix-pdf.js";
 import { GetAllergenMatrixQuery } from "../application/get-allergen-matrix.js";
 import type { MatrixFilters } from "../domain/allergen-matrix.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 function filtersOf(query: AllergenMatrixQuery): MatrixFilters {
   return {
@@ -43,6 +44,7 @@ export class AllergenMatrixController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("allergen-matrix")
+  @AgentRead("La matrice des allergènes : chaque produit et les allergènes qu'il déclare")
   matrix(
     @Query(new ZodQuery(allergenMatrixQuerySchema)) query: AllergenMatrixQuery,
   ): Promise<AllergenMatrixView> {

@@ -22,6 +22,7 @@ import type { CreatedIdResponse } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const commitmentFilters = z.strictObject({ companyId: idFilter });
 
@@ -44,6 +45,7 @@ export class AdminVolumeCommitmentsController {
 
   /** Le suivi d'un client : ses engagements, et le volume atteint sur chacun. */
   @Get()
+  @AgentRead("Les engagements de volume d'un client, et le volume atteint")
   async list(
     @Query(new ZodQuery(commitmentFilters)) filters: z.infer<typeof commitmentFilters>,
   ): Promise<readonly VolumeCommitmentView[]> {

@@ -28,6 +28,7 @@ import { DeclarePurchaseBinCandidateCommand } from "../application/commands/decl
 import { ReactivatePurchaseBinCandidateCommand } from "../application/commands/reactivate-purchase-bin-candidate.command.js";
 import { ListPurchaseBinCandidatesQuery } from "../application/queries/list-purchase-bin-candidates.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La bibliothèque d'achat, formats de bacs candidats** — Livraison → Assistant d'achat
@@ -48,6 +49,7 @@ export class PurchaseBinCandidatesController {
 
   /** `?archives=inclure` rend aussi les archivés. */
   @Get()
+  @AgentRead("Les formats de bac candidats à l'achat")
   list(
     @Query(new ZodQuery(purchaseLibraryListQuerySchema)) query: PurchaseLibraryListQuery,
   ): Promise<PurchaseBinCandidatesView> {

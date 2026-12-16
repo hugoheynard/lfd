@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ListCustomerAccessQuery } from "../application/queries/list-customer-access.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * La page « Accès clients » : qui a un détenteur, et qui est entré.
@@ -18,6 +19,7 @@ export class AdminCustomerAccessController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Quels clients ont un accès, et lesquels se sont déjà connectés")
   list(): Promise<readonly CustomerAccessRowView[]> {
     return this.queries.execute<ListCustomerAccessQuery, readonly CustomerAccessRowView[]>(
       new ListCustomerAccessQuery(),

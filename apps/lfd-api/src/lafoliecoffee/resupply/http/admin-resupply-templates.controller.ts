@@ -33,6 +33,7 @@ import { ArchiveResupplyTemplateCommand } from "../application/archive-resupply-
 import { CreateResupplyTemplateCommand } from "../application/create-resupply-template.command.js";
 import { ListResupplyTemplatesQuery } from "../application/list-resupply-templates.query.js";
 import type { ResupplyTemplateContent } from "../domain/resupply-template.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La bibliothèque des modèles de réassort d'un point** (plan
@@ -54,6 +55,7 @@ export class AdminResupplyTemplatesController {
 
   /** Les modèles actifs du point, lignes inapplicables marquées. */
   @Get("sites/:siteId")
+  @AgentRead("Les modèles de réassort d'un point de vente")
   @RequireAnyPermission(
     "resupply_templates:read",
     "handover_counter:read",

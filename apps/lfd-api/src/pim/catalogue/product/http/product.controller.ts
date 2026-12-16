@@ -70,6 +70,7 @@ import { UpdateProductIdentityCommand } from "../lifecycle/update-product-identi
 import { UpdateVariantPricingCommand } from "../sale/update-variant-pricing.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { idFilter } from "../../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 const complianceFilters = z.strictObject({ productId: idFilter.optional() });
 
@@ -92,6 +93,7 @@ export class ProductController {
 
   /** La liste nue — l'assistant et tout lecteur qui n'a pas de copie à garder. */
   @Get()
+  @AgentRead("Toutes les fiches produit du référentiel, en liste")
   async listProducts(): Promise<ProductListView[]> {
     const listing = await this.listing();
     return [...listing.items];
@@ -103,6 +105,7 @@ export class ProductController {
    * qui l'avalerait sinon.
    */
   @Get("screen")
+  @AgentRead("Les fiches produit et leur numéro de version, pour l'écran du référentiel")
   listProductsScreen(): Promise<ProductListScreenView> {
     return this.listing();
   }
@@ -119,6 +122,7 @@ export class ProductController {
    * produits, elle, les lit dans sa propre réponse.
    */
   @Get("compliance-warnings")
+  @AgentRead("Les fiches produit qui ont un défaut de conformité, bloquant ou en avertissement")
   complianceWarnings(
     @Query(new ZodQuery(complianceFilters)) filters: z.infer<typeof complianceFilters>,
   ): Promise<ProductComplianceWarningView[]> {
@@ -129,6 +133,7 @@ export class ProductController {
 
   /** Détail complet d'un produit : le socle + sa couche éditoriale (pour l'édition). */
   @Get(":id")
+  @AgentRead("Une fiche produit complète : identité, déclinaisons, textes et visuels")
   getProduct(@Param("id") id: string): Promise<ProductDetailView | null> {
     return this.queries.execute<GetProductDetailQuery, ProductDetailView | null>(
       new GetProductDetailQuery(id),

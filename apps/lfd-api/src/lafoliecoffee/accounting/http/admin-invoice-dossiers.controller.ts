@@ -13,6 +13,7 @@ import {
   GetInvoiceDossierQuery,
   type InvoiceDossierSheet,
 } from "../application/queries/invoice-dossier-queries.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** `?periodClosesAt=<ISO>`, facultatif : la même période que le relevé, dont le dossier prend le périmètre. */
 const periodFilters = z.strictObject({ periodClosesAt: statementPeriodSchema.optional() });
@@ -33,6 +34,7 @@ export class AdminInvoiceDossiersController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("companies/:companyId")
+  @AgentRead("Le dossier de facturation simulé d'un client pour une clôture")
   async dossier(
     @Param("companyId") companyId: string,
     @Query(new ZodQuery(periodFilters)) { periodClosesAt }: z.infer<typeof periodFilters>,

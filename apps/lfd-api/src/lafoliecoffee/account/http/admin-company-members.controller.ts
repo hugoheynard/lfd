@@ -14,6 +14,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { InviteCompanyMemberCommand } from "../application/commands/invite-company-member.command.js";
 import { ListCompanyMembersQuery } from "../application/queries/list-company-members.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **accès** à l'espace d'une société, côté staff.
@@ -32,6 +33,7 @@ export class AdminCompanyMembersController {
   ) {}
 
   @Get()
+  @AgentRead("Les personnes qui ont accès à l'espace d'un client")
   list(@Param("companyId") companyId: string): Promise<readonly CompanyMemberView[]> {
     return this.queries.execute<ListCompanyMembersQuery, readonly CompanyMemberView[]>(
       new ListCompanyMembersQuery(companyId),

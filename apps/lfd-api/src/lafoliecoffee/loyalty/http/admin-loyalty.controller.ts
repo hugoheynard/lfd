@@ -23,6 +23,7 @@ import { GetLoyaltySettingsQuery } from "../application/queries/get-loyalty-sett
 import { ListLoyaltyBalancesQuery } from "../application/queries/list-loyalty-balances.query.js";
 import { ListLoyaltyVouchersQuery } from "../application/queries/list-loyalty-vouchers.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Gestion Boutique › Fidélité** (plan `plan-points-de-fidelite.md`, lot B) :
@@ -41,6 +42,7 @@ export class AdminLoyaltyController {
   ) {}
 
   @Get("settings")
+  @AgentRead("Les réglages du programme de fidélité")
   readSettings(): Promise<LoyaltySettingsView> {
     return this.queries.execute<GetLoyaltySettingsQuery, LoyaltySettingsView>(
       new GetLoyaltySettingsQuery(),
@@ -63,6 +65,7 @@ export class AdminLoyaltyController {
   }
 
   @Get("balances")
+  @AgentRead("Les soldes de points de fidélité des clients")
   balances(): Promise<readonly LoyaltyBalanceView[]> {
     return this.queries.execute<ListLoyaltyBalancesQuery, readonly LoyaltyBalanceView[]>(
       new ListLoyaltyBalancesQuery(),
@@ -70,6 +73,7 @@ export class AdminLoyaltyController {
   }
 
   @Get("vouchers")
+  @AgentRead("Les bons de fidélité émis, du plus récent au plus ancien")
   vouchers(): Promise<readonly LoyaltyVoucherView[]> {
     return this.queries.execute<ListLoyaltyVouchersQuery, readonly LoyaltyVoucherView[]>(
       new ListLoyaltyVouchersQuery(),

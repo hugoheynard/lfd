@@ -15,6 +15,7 @@ import { CreatePaymentLinkCommand } from "../application/commands/create-payment
 import { ListPaymentLinksQuery } from "../application/queries/list-payment-links.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **comptabilité** des liens de paiement libres (plan
@@ -34,6 +35,7 @@ export class AdminPaymentLinksController {
   ) {}
 
   @Get()
+  @AgentRead("Les liens de paiement libres créés par la comptabilité, et leur état")
   list(): Promise<readonly PaymentLinkView[]> {
     return this.queries.execute<ListPaymentLinksQuery, readonly PaymentLinkView[]>(
       new ListPaymentLinksQuery(),

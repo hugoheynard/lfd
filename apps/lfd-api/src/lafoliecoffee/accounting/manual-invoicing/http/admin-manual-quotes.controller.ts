@@ -41,6 +41,7 @@ import { SendManualQuoteCommand } from "../application/commands/send-manual-quot
 import { GetManualQuoteDocumentQuery } from "../application/queries/get-manual-quote-document.query.js";
 import { GetManualQuoteQuery } from "../application/queries/get-manual-quote.query.js";
 import { ListManualQuotesQuery } from "../application/queries/list-manual-quotes.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** du devis libre (`plan-facture-libre.md`, § 2.7, § 2.12
@@ -57,6 +58,7 @@ export class AdminManualQuotesController {
 
   /** Les devis, les plus récents d'abord, par société et par état (« expiré » compris). */
   @Get()
+  @AgentRead("Les devis libres, par société émettrice et par état")
   list(
     @Query(new ZodQuery(manualQuotesQuerySchema)) filters: ManualQuotesQuery,
   ): Promise<ManualQuotesView> {
@@ -67,6 +69,7 @@ export class AdminManualQuotesController {
 
   /** Un devis, sa saisie, ses montants figés et l'état de son e-mail. */
   @Get(":quoteId")
+  @AgentRead("Un devis libre : sa saisie, ses montants et l'état de son e-mail")
   detail(@Param("quoteId") quoteId: string): Promise<ManualQuoteDetailView> {
     return this.queries.execute<GetManualQuoteQuery, ManualQuoteDetailView>(
       new GetManualQuoteQuery(quoteId),

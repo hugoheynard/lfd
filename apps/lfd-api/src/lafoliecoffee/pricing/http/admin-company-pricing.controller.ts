@@ -49,6 +49,7 @@ import { ReadCompanyPricingQuery } from "../application/queries/read-company-pri
 import { ReadMercurialeDraftQuery } from "../application/queries/read-mercuriale-draft.query.js";
 import { PreviewMercurialeAmendmentQuery } from "../application/queries/preview-mercuriale-amendment.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La tarification d'UN client** — l'onglet « Tarifs » de sa fiche.
@@ -82,6 +83,7 @@ export class AdminCompanyPricingController {
 
   /** Ce que ce client paie **aujourd'hui**, article par article, et ses mercuriales. */
   @Get()
+  @AgentRead("La tarification d'un client : ce qu'il paie par article, et ses mercuriales")
   async read(@Param("companyId") companyId: string): Promise<CompanyPricingView> {
     return this.queries.execute<ReadCompanyPricingQuery, CompanyPricingView>(
       new ReadCompanyPricingQuery(companyId),
@@ -95,6 +97,7 @@ export class AdminCompanyPricingController {
    * inconnue → 404 ; résiliée ou supprimée → 409.
    */
   @Get("catalogue-prices")
+  @AgentRead("Tout le catalogue au prix calculé d'un client, pour l'export de ses tarifs")
   async cataloguePrices(
     @Param("companyId") companyId: string,
   ): Promise<CustomerCataloguePricesView> {
@@ -247,6 +250,7 @@ export class AdminCompanyPricingController {
    * et « pas de brouillon » cesserait de se distinguer de « pas de corps ».
    */
   @Get("mercuriale/draft")
+  @AgentRead("La mercuriale en cours de négociation d'un client")
   async draft(@Param("companyId") companyId: string): Promise<MercurialeDraftResponse> {
     const draft = await this.queries.execute<ReadMercurialeDraftQuery, MercurialeDraftView | null>(
       new ReadMercurialeDraftQuery(companyId),

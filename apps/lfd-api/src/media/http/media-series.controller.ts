@@ -14,6 +14,7 @@ import { DeclareMediaSeriesCommand } from "../application/declare-media-series.j
 import { DescribeMediaSeriesCommand } from "../application/describe-media-series.js";
 import { ListMediaSeriesQuery } from "../application/list-media-series.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les séries de la médiathèque** (2026-10-10, `mediatheque.md` §5) — ouvrir, corriger,
@@ -32,6 +33,7 @@ export class MediaSeriesController {
   ) {}
 
   @Get()
+  @AgentRead("Les séries d'images de la médiathèque")
   async list(): Promise<readonly MediaSeriesView[]> {
     return this.queries.execute<ListMediaSeriesQuery, readonly MediaSeriesView[]>(
       new ListMediaSeriesQuery(),

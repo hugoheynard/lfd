@@ -4,6 +4,7 @@ import type { CapabilitiesReport } from "@lfd/ops-contract";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { ReadCapabilitiesQuery } from "./read-capabilities.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les capacités éteintes, pour la carte OPS. **Staff only**, sous `ops_health`,
@@ -21,6 +22,7 @@ export class AdminCapabilitiesController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les capacités de l'API éteintes faute de configuration")
   read(): Promise<CapabilitiesReport> {
     return this.queries.execute<ReadCapabilitiesQuery, CapabilitiesReport>(
       new ReadCapabilitiesQuery(),

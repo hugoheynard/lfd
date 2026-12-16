@@ -15,6 +15,7 @@ import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pip
 import { ApplyIngredientAllergenPropagationCommand } from "../regulatory/apply-ingredient-allergen-propagation.js";
 import { PreviewIngredientAllergenPropagationQuery } from "../regulatory/preview-ingredient-allergen-propagation.js";
 import { ReadProductIngredientAllergensQuery } from "../regulatory/read-product-ingredient-allergens.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Ce que les allergènes des ingrédients font aux fiches** — l'aperçu et
@@ -41,6 +42,9 @@ export class ProductIngredientAllergensController {
    * ici à côté de l'écriture qu'il prolonge.
    */
   @Get("ingredients/:key/allergen-propagation")
+  @AgentRead(
+    "L'aperçu de ce que les allergènes d'un ingrédient changeraient sur les fiches qui le citent",
+  )
   previewAllergenPropagation(
     @Param("key") key: string,
     @Query(new ZodQuery(ingredientAllergenPropagationQuerySchema))
@@ -94,6 +98,9 @@ export class ProductIngredientAllergensController {
    * ⚠️ Une proposition vide ne dit RIEN : la liste d'ingrédients est éditoriale.
    */
   @Get("products/:id/ingredient-allergens")
+  @AgentRead(
+    "Les allergènes apportés par les ingrédients d'une fiche, comparés à ce que ses déclinaisons déclarent",
+  )
   citedAllergens(@Param("id") id: string): Promise<ProductIngredientAllergensView> {
     return this.queries.execute<
       ReadProductIngredientAllergensQuery,

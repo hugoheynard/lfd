@@ -15,6 +15,7 @@ import { UnloadMyBinCommand } from "../application/commands/unload-my-bin.comman
 import { GetMyLoadingPlanQuery } from "../application/queries/get-my-loading-plan.query.js";
 import { GetMyLoadingRoundQuery } from "../application/queries/get-my-loading-round.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Charger depuis « Ma tournée »** (`documentation/livraisons/livreur/parcours-du-livreur.md`,
@@ -37,6 +38,7 @@ export class MyDeliveryLoadingController {
   ) {}
 
   @Get(":roundId/loading")
+  @AgentRead("Le chargement d'une tournée du livreur connecté : bacs chargés et restants")
   round(
     @StaffUserId() staffUserId: string,
     @Param("roundId") roundId: string,
@@ -47,6 +49,7 @@ export class MyDeliveryLoadingController {
   }
 
   @Get(":roundId/loading/plan")
+  @AgentRead("L'ordre de chargement conseillé pour une tournée du livreur connecté")
   plan(
     @StaffUserId() staffUserId: string,
     @Param("roundId") roundId: string,

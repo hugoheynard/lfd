@@ -17,6 +17,7 @@ import { RemoveMarketNafCommand } from "../application/commands/remove-market-na
 import { RemoveMarketZoneCommand } from "../application/commands/remove-market-zone.command.js";
 import { GetMarketConfigQuery } from "../application/queries/get-market-config.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** de la config marché (Réglages ▸ Commercial). Gérer les zones
@@ -32,6 +33,7 @@ export class AdminMarketController {
   ) {}
 
   @Get()
+  @AgentRead("Les zones et secteurs d'activité ciblés, avec la taille du marché")
   config(): Promise<MarketConfigView> {
     return this.queries.execute<GetMarketConfigQuery, MarketConfigView>(new GetMarketConfigQuery());
   }

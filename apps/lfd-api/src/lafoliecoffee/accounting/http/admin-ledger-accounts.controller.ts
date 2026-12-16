@@ -15,6 +15,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AssignLedgerAccountsCommand } from "../application/commands/assign-ledger-accounts.command.js";
 import { ListLedgerAccountsQuery } from "../application/queries/list-ledger-accounts.query.js";
 import { ledgerAccountsCsv } from "../domain/services/ledger-accounts-csv.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Surface **staff** des codes comptables des clients, dans l'espace Finance. */
 @Controller("admin/accounting/ledger-accounts")
@@ -26,6 +27,7 @@ export class AdminLedgerAccountsController {
   ) {}
 
   @Get()
+  @AgentRead("Les codes comptables des clients")
   list(): Promise<LedgerAccountsView> {
     return this.queries.execute<ListLedgerAccountsQuery, LedgerAccountsView>(
       new ListLedgerAccountsQuery(),

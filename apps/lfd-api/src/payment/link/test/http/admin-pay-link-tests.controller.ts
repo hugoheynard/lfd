@@ -18,6 +18,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { SendPayLinkTestCommand } from "../application/commands/send-pay-link-test.command.js";
 import { ListPayLinkTestRecipientsQuery } from "../application/queries/list-pay-link-test-recipients.query.js";
 import { ListPayLinkTestsQuery } from "../application/queries/list-pay-link-tests.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le lien de paiement d'essai** (doc
@@ -34,6 +35,7 @@ export class AdminPayLinkTestsController {
   ) {}
 
   @Get()
+  @AgentRead("Les liens de paiement d'essai déjà créés, et leur état")
   @RequirePermission("pay_link_test:read")
   list(): Promise<readonly PayLinkTestView[]> {
     return this.queries.execute<ListPayLinkTestsQuery, readonly PayLinkTestView[]>(
@@ -43,6 +45,7 @@ export class AdminPayLinkTestsController {
 
   /** Les membres actifs joignables à qui l'on peut envoyer un essai — sans leur adresse. */
   @Get("recipients")
+  @AgentRead("Les membres de l'équipe à qui envoyer un lien de paiement d'essai, sans leur adresse")
   @RequirePermission("pay_link_test:read")
   recipients(): Promise<readonly PayLinkTestRecipient[]> {
     return this.queries.execute<ListPayLinkTestRecipientsQuery, readonly PayLinkTestRecipient[]>(

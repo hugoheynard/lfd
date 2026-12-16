@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetWorkshopShortcutsQuery } from "../application/queries/get-workshop-shortcuts.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les raccourcis, vus de la fiche d'atelier** (plan
@@ -21,6 +22,7 @@ export class ProductionWorkshopShortcutsController {
 
   /** Les raccourcis vivants par SKU, sans les articles. */
   @Get()
+  @AgentRead("Les raccourcis de fournée par article, pour la fiche d'atelier")
   shortcuts(): Promise<WorkshopShortcutsView> {
     return this.queries.execute<GetWorkshopShortcutsQuery, WorkshopShortcutsView>(
       new GetWorkshopShortcutsQuery(),

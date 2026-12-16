@@ -11,6 +11,7 @@ import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { StaffPermissions } from "../../platform/auth/staff.decorator.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetDeliveryRunSheetQuery } from "../application/queries/get-delivery-run-sheet.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Combien de commandes d'un autre jour une feuille peut nommer. */
 const MAX_ALSO_ORDERS = 200;
@@ -58,6 +59,7 @@ export class DeliveryRunSheetController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("run-sheet")
+  @AgentRead("La feuille de route des livraisons d'un jour")
   runSheet(
     @Query(new ZodQuery(runSheetQuerySchema)) query: RunSheetQuery,
     @StaffPermissions() permissions: readonly StaffPermission[],

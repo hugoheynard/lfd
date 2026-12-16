@@ -28,6 +28,7 @@ import { GetDeliveryLoadingPlanQuery } from "../application/queries/get-delivery
 import { GetDeliveryLoadingDayQuery } from "../application/queries/get-delivery-loading-day.query.js";
 import { GetDeliveryLoadingRoundQuery } from "../application/queries/get-delivery-loading-round.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour de service, validé dans sa FORME — le message nomme le paramètre. */
 const dayQuerySchema = z.object({
@@ -59,6 +60,7 @@ export class DeliveryLoadingController {
   ) {}
 
   @Get("loading")
+  @AgentRead("Le chargement de toutes les tournées d'un jour")
   day(@Query(new ZodQuery(dayQuerySchema)) query: DayQuery): Promise<DeliveryLoadingDayView> {
     return this.queries.execute<GetDeliveryLoadingDayQuery, DeliveryLoadingDayView>(
       new GetDeliveryLoadingDayQuery(query.day),
@@ -66,6 +68,7 @@ export class DeliveryLoadingController {
   }
 
   @Get("loading/:roundId")
+  @AgentRead("Le chargement d'une tournée : ses bacs, chargés ou non")
   round(@Param("roundId") roundId: string): Promise<DeliveryLoadingRoundView> {
     return this.queries.execute<GetDeliveryLoadingRoundQuery, DeliveryLoadingRoundView>(
       new GetDeliveryLoadingRoundQuery(roundId),
@@ -74,6 +77,7 @@ export class DeliveryLoadingController {
 
   /** Le plan de chargement (lot 4 bis, v2-5) : il suggère l'ordre de scan, sans l'imposer. */
   @Get("loading/:roundId/plan")
+  @AgentRead("L'ordre de chargement conseillé pour une tournée")
   plan(@Param("roundId") roundId: string): Promise<DeliveryLoadingPlanView> {
     return this.queries.execute<GetDeliveryLoadingPlanQuery, DeliveryLoadingPlanView>(
       new GetDeliveryLoadingPlanQuery(roundId),
@@ -122,6 +126,7 @@ export class DeliveryLoadingController {
 
   /** Les bacs d'un transfert, annulés compris — la page d'étiquettes (lot T3). */
   @Get("loading/transfers/:transferId/bins")
+  @AgentRead("Les bacs d'un transfert interne, pour leurs étiquettes")
   transferBins(@Param("transferId") transferId: string): Promise<DeliveryTransferBinsView> {
     return this.queries.execute<GetDeliveryTransferBinsQuery, DeliveryTransferBinsView>(
       new GetDeliveryTransferBinsQuery(transferId),

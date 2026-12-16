@@ -12,6 +12,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetInHousePayerCommand } from "../application/commands/set-in-house-payer.command.js";
 import { GetInHousePayerQuery } from "../application/queries/get-in-house-payer.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La nature « maison » d'un payeur**, sur sa fiche client
@@ -30,6 +31,7 @@ export class AdminCompanyInHouseController {
 
   /** La nature et l'instant du marquage ; `404` sur une société inconnue. */
   @Get(":companyId/in-house")
+  @AgentRead("Si un client est un restaurant maison, et depuis quand")
   read(@Param("companyId") companyId: string): Promise<InHousePayerView> {
     return this.queries.execute<GetInHousePayerQuery, InHousePayerView>(
       new GetInHousePayerQuery(companyId),

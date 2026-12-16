@@ -14,6 +14,7 @@ import { GrantOrderOpeningExemptionCommand } from "../application/commands/grant
 import { WithdrawOrderOpeningExemptionCommand } from "../application/commands/withdraw-order-opening-exemption.command.js";
 import { ListOrderOpeningExemptionsQuery } from "../application/queries/list-order-opening-exemptions.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les exemptions à la fermeture** (décision de Hugo du 2026-10-26) — sous
@@ -30,6 +31,7 @@ export class AdminOrderOpeningExemptionsController {
   ) {}
 
   @Get()
+  @AgentRead("Les clients autorisés à commander quand la boutique est fermée")
   list(): Promise<readonly OrderOpeningExemptionView[]> {
     return this.queries.execute<
       ListOrderOpeningExemptionsQuery,

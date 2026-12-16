@@ -16,6 +16,7 @@ import { GetDeliveryNoteVersionPdfQuery } from "../application/queries/get-deliv
 import { GetCarrierNotePdfQuery } from "../application/queries/get-carrier-note-pdf.query.js";
 import { ListOrderDeliveryNotesQuery } from "../application/queries/list-order-delivery-notes.query.js";
 import type { DeliveryNotePdf } from "../application/services/delivery-note-documents.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les bons de livraison d'une commande, vus de l'équipe** (plan
@@ -42,6 +43,7 @@ export class AdminOrderDeliveryNotesController {
   ) {}
 
   @Get()
+  @AgentRead("Les bons de livraison d'une commande")
   list(@Param("orderId") orderId: string): Promise<readonly AdminDeliveryNoteView[]> {
     return this.queries.execute<ListOrderDeliveryNotesQuery, readonly AdminDeliveryNoteView[]>(
       new ListOrderDeliveryNotesQuery(orderId),

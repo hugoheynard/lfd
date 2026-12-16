@@ -25,6 +25,7 @@ import { GetBundleQuery } from "../application/queries/get-bundle.query.js";
 import { ListBundlesQuery } from "../application/queries/list-bundles.query.js";
 import { SearchBundleChoicesQuery } from "../application/queries/search-bundle-choices.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const searchFilters = z.strictObject({ q: z.string().optional() });
 
@@ -49,17 +50,20 @@ export class AdminBundlesController {
   ) {}
 
   @Get("bundles")
+  @AgentRead("Les formules de la boutique, retirées comprises")
   list(): Promise<readonly BundleView[]> {
     return this.queries.execute<ListBundlesQuery, readonly BundleView[]>(new ListBundlesQuery());
   }
 
   @Get("bundles/:key")
+  @AgentRead("Une formule et sa composition")
   get(@Param("key") key: string): Promise<BundleView> {
     return this.queries.execute<GetBundleQuery, BundleView>(new GetBundleQuery(key));
   }
 
   /** Les articles qu'on peut ajouter : servis au public, pas réservés aux opérations. */
   @Get("bundle-choices")
+  @AgentRead("Les articles qu'on peut ajouter à une formule")
   searchChoices(
     @Query(new ZodQuery(searchFilters)) filters: z.infer<typeof searchFilters>,
   ): Promise<readonly BundleChoiceCandidateView[]> {

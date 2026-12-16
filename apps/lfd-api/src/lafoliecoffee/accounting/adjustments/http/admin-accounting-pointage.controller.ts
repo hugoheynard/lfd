@@ -31,6 +31,7 @@ import { ListLivePointagesQuery } from "../application/queries/list-live-pointag
 import { GetPointageDayQuery } from "../application/queries/get-pointage-day.query.js";
 import { ListPointageClosuresQuery } from "../application/queries/list-pointage-closures.query.js";
 import { ListPointageDaysQuery } from "../application/queries/list-pointage-days.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface du **pointage avant facture**
@@ -55,6 +56,9 @@ export class AdminAccountingPointageController {
    * inconnue ; 400 sur une fenêtre mal écrite.
    */
   @Get("closures")
+  @AgentRead(
+    "Le pointage par clôture de facturation : les bons de chaque facture et ce qui reste à pointer",
+  )
   closures(
     @Query(new ZodQuery<PointageClosuresQuery>(pointageClosuresQuerySchema))
     query: PointageClosuresQuery,
@@ -70,6 +74,7 @@ export class AdminAccountingPointageController {
    * lecture pour le mois. 404 sur une entité inconnue ; 400 sur un mois mal écrit.
    */
   @Get("days")
+  @AgentRead("Le calendrier du pointage d'un mois : chaque jour entièrement pointé ou non")
   days(
     @Query(new ZodQuery<PointageMonthQuery>(pointageMonthQuerySchema)) query: PointageMonthQuery,
   ): Promise<PointageMonthView> {
@@ -84,6 +89,7 @@ export class AdminAccountingPointageController {
    * mal écrit.
    */
   @Get("day")
+  @AgentRead("Le pointage d'un jour : les bons reçus ce jour, par clôture")
   day(
     @Query(new ZodQuery<PointageDayQuery>(pointageDayQuerySchema)) query: PointageDayQuery,
   ): Promise<PointageDayView> {
@@ -97,6 +103,7 @@ export class AdminAccountingPointageController {
    * listes de commandes, une lecture par page. 400 au-delà de 200 commandes.
    */
   @Get("pointages")
+  @AgentRead("Lesquelles des commandes données sont pointées, deux cents au plus")
   pointages(
     @Query(new ZodQuery<LivePointagesQuery>(livePointagesQuerySchema)) query: LivePointagesQuery,
   ): Promise<LivePointagesView> {
@@ -110,6 +117,7 @@ export class AdminAccountingPointageController {
    * leurs écarts. 400 sur un instant qui n'est pas une clôture de l'entité.
    */
   @Get("closures/:closesAt/companies/:companyId")
+  @AgentRead("Le pointage d'un client dans une clôture : factures, bons et écarts")
   closurePayer(
     @Param("closesAt") closesAt: string,
     @Param("companyId") companyId: string,

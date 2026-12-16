@@ -12,6 +12,7 @@ import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
 import { SetRoutingSettingsCommand } from "../application/commands/set-routing-settings.command.js";
 import { GetRoutingSettingsQuery } from "../application/queries/get-routing-settings.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les réglages du calcul de tournée** — détour, vitesse, départ au plus tôt,
@@ -32,6 +33,7 @@ export class RoutingSettingsController {
    * départ demande de voir ce réglage, jamais de le modifier.
    */
   @Get()
+  @AgentRead("Les réglages du calcul de tournée : détour, vitesse, temps d'arrêt, durée maximale")
   @RequireAnyPermission("delivery_settings:read", "delivery_rounds:read")
   read(): Promise<DeliveryRoutingSettingsView> {
     return this.queries.execute<GetRoutingSettingsQuery, DeliveryRoutingSettingsView>(

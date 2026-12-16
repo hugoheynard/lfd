@@ -60,6 +60,7 @@ import {
 import { ruleInputOf } from "./staff-suggestion-rule-input.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les suggestions décidées par le staff** — `/admin/suggestions`
@@ -80,6 +81,7 @@ export class AdminStaffSuggestionsController {
   ) {}
 
   @Get()
+  @AgentRead("Les suggestions de produits réglées par l'équipe")
   list(): Promise<readonly StaffSuggestionRuleView[]> {
     return this.queries.execute<ListStaffSuggestionsQuery, readonly StaffSuggestionRuleView[]>(
       new ListStaffSuggestionsQuery(),
@@ -87,6 +89,7 @@ export class AdminStaffSuggestionsController {
   }
 
   @Get("order")
+  @AgentRead("L'ordre de priorité entre les suggestions de produits")
   order(): Promise<StaffSuggestionOrderView> {
     return this.queries.execute<GetStaffSuggestionOrderQuery, StaffSuggestionOrderView>(
       new GetStaffSuggestionOrderQuery(),
@@ -109,6 +112,7 @@ export class AdminStaffSuggestionsController {
 
   /** Les règles qui s'appliquent aujourd'hui à un emplacement, dans l'ordre réglé. */
   @Get("applicable")
+  @AgentRead("Les suggestions de produits qui s'appliquent aujourd'hui à un emplacement")
   applicable(
     @Query(new ZodQuery(staffSuggestionApplicableQuerySchema))
     query: StaffSuggestionApplicableQuery,
@@ -120,6 +124,7 @@ export class AdminStaffSuggestionsController {
   }
 
   @Get("choices")
+  @AgentRead("Les articles et familles qu'on peut utiliser dans une suggestion")
   choices(): Promise<StaffSuggestionChoicesView> {
     return this.queries.execute<ListStaffSuggestionChoicesQuery, StaffSuggestionChoicesView>(
       new ListStaffSuggestionChoicesQuery(),
@@ -128,6 +133,7 @@ export class AdminStaffSuggestionsController {
 
   /** Affichée, cliquée, ajoutée, par règle, sur une période (RS3). */
   @Get("counters")
+  @AgentRead("Combien de fois chaque suggestion a été affichée, cliquée et ajoutée")
   counters(
     @Query(new ZodQuery(staffSuggestionCountersQuerySchema)) query: StaffSuggestionCountersQuery,
   ): Promise<readonly StaffSuggestionCountersView[]> {
@@ -142,6 +148,7 @@ export class AdminStaffSuggestionsController {
    * chiffre d'affaires HT ESTIMÉS, sur 7, 30 (défaut) ou 90 jours métier.
    */
   @Get("results")
+  @AgentRead("Les résultats de chaque suggestion : ajouts, commandes et chiffre d'affaires estimé")
   results(
     @Query(new ZodQuery(staffSuggestionResultsQuerySchema)) query: StaffSuggestionResultsQuery,
   ): Promise<StaffSuggestionResultsView> {
@@ -155,6 +162,7 @@ export class AdminStaffSuggestionsController {
    * ou dont le déclencheur ne peut plus être vrai. Calculées à la demande.
    */
   @Get("alerts")
+  @AgentRead("Les suggestions à corriger : article plus vendu ou déclencheur impossible")
   alerts(): Promise<StaffSuggestionAlertsView> {
     return this.queries.execute<ListStaffSuggestionAlertsQuery, StaffSuggestionAlertsView>(
       new ListStaffSuggestionAlertsQuery(),

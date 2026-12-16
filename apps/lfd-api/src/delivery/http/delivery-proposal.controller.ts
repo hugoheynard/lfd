@@ -20,6 +20,7 @@ import { GetDeliveryPlacementSuggestionsQuery } from "../application/queries/get
 import { GetDeliveryRoundProposalQuery } from "../application/queries/get-delivery-round-proposal.query.js";
 import { TimeDeliveryRoundsQuery } from "../application/queries/time-delivery-rounds.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 const dayField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "day attendu au format AAAA-MM-JJ");
 
@@ -81,6 +82,7 @@ export class DeliveryProposalController {
 
   /** Une proposition calculée, jamais écrite (L7-C6). */
   @Get("proposal")
+  @AgentRead("Une proposition de tournées calculée pour un jour, sans rien enregistrer")
   propose(
     @Query(new ZodQuery(proposalQuerySchema)) query: ProposalQuery,
   ): Promise<DeliveryRoundProposalView> {
@@ -95,6 +97,7 @@ export class DeliveryProposalController {
    * l'affectation `POST :roundId/arrets` avec son rang.
    */
   @Get("suggested-slots")
+  @AgentRead("La place conseillée, dans les tournées d'un jour, de chaque commande à répartir")
   suggestions(
     @Query(new ZodQuery(dayQuerySchema)) query: DayQuery,
   ): Promise<DeliveryPlacementSuggestionsView> {

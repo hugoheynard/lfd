@@ -19,6 +19,7 @@ import {
   type PurchasingStatusQuery,
   type SupplierDetailsBody,
 } from "./supplier-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 interface Created {
   readonly id: string;
@@ -41,6 +42,7 @@ export class AdminSuppliersController {
 
   /** Les fournisseurs en service (`?status=active`, par défaut) ou archivés. */
   @Get()
+  @AgentRead("Les fournisseurs de la Folie Shop")
   list(
     @Query(new ZodQuery(purchasingStatusQuerySchema)) query: PurchasingStatusQuery,
   ): Promise<readonly SupplierView[]> {
@@ -51,6 +53,7 @@ export class AdminSuppliersController {
 
   /** Un fournisseur ; 404 s'il n'existe pas. */
   @Get(":id")
+  @AgentRead("Un fournisseur de la Folie Shop")
   one(@Param("id") id: string): Promise<SupplierView> {
     return this.queries.execute<GetSupplierQuery, SupplierView>(new GetSupplierQuery(id));
   }

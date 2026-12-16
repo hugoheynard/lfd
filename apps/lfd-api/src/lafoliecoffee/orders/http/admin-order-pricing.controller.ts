@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ReconstructLineRulesQuery } from "../application/queries/reconstruct-line-rules.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Pourquoi une décision tarifaire n'a rien produit sur cette ligne** — le
@@ -33,6 +34,9 @@ export class AdminOrderPricingController {
    * greffer sur la commande la ferait payer à chaque ouverture d'écran.
    */
   @Get(":id/lines/:sku/rules")
+  @AgentRead(
+    "Pourquoi une règle de prix ne s'est pas appliquée à une ligne de commande ; reconstruit, pas figé",
+  )
   async lineRules(
     @Param("id") id: string,
     @Param("sku") sku: string,

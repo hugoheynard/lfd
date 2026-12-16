@@ -38,6 +38,7 @@ import {
   type ReduceLineBody,
   type SupplierOrderReferenceBody,
 } from "./purchase-order-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 interface Created {
   readonly id: string;
@@ -62,6 +63,7 @@ export class AdminPurchaseOrdersController {
 
   /** Les commandes d'un statut (`?status=placed`, par défaut), la plus récente d'abord. */
   @Get()
+  @AgentRead("Les commandes fournisseur de la Folie Shop, par statut")
   list(
     @Query(new ZodQuery(purchaseOrderStatusQuerySchema)) query: PurchaseOrderStatusQuery,
   ): Promise<readonly PurchaseOrderSummary[]> {
@@ -72,6 +74,7 @@ export class AdminPurchaseOrdersController {
 
   /** Une commande et ses lignes ; 404 si elle n'existe pas. */
   @Get(":id")
+  @AgentRead("Une commande fournisseur de la Folie Shop et ses lignes, sans prix")
   one(@Param("id") id: string): Promise<PurchaseOrderView> {
     return this.queries.execute<GetPurchaseOrderQuery, PurchaseOrderView>(
       new GetPurchaseOrderQuery(id),

@@ -40,6 +40,7 @@ import {
 } from "../application/queries/collection-return-queries.js";
 import { bankFileText, jsonField, type BankFilePart } from "./bank-return-file-upload.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Un relevé de retours pèse quelques dizaines de Ko ; au-delà, ce n'en est pas un. */
 const BANK_FILE_HARD_LIMIT = 5 * 1024 * 1024;
@@ -60,6 +61,7 @@ export class AdminCollectionReturnsController {
 
   /** Les retours d'un lot, et les motifs pour en saisir un. */
   @Get("batches/:batchId")
+  @AgentRead("Les rejets bancaires d'un lot de prélèvement, et les motifs possibles")
   ofBatch(@Param("batchId") batchId: string): Promise<BatchCollectionReturnsView> {
     return this.queries.execute<GetBatchCollectionReturnsQuery, BatchCollectionReturnsView>(
       new GetBatchCollectionReturnsQuery(batchId),
@@ -68,6 +70,7 @@ export class AdminCollectionReturnsController {
 
   /** Les retours d'un payeur — la fiche client. */
   @Get("payers/:companyId")
+  @AgentRead("Les rejets bancaires des prélèvements d'un client")
   ofPayer(@Param("companyId") companyId: string): Promise<readonly CollectionReturnView[]> {
     return this.queries.execute<GetPayerCollectionReturnsQuery, readonly CollectionReturnView[]>(
       new GetPayerCollectionReturnsQuery(companyId),

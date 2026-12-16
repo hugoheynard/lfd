@@ -14,6 +14,7 @@ import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { PointInHouseOrdersCommand } from "../application/commands/point-in-house-orders.command.js";
 import { GetInHousePointageQuery } from "../application/queries/get-in-house-pointage.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface du **pointage des commandes d'un restaurant** (voir
@@ -37,6 +38,7 @@ export class AdminInHousePointageController {
    * 400 sur un mois mal écrit.
    */
   @Get()
+  @AgentRead("Le pointage des commandes internes d'un mois, par restaurant maison")
   month(
     @Query(new ZodQuery<InHousePointageQuery>(inHousePointageQuerySchema))
     query: InHousePointageQuery,

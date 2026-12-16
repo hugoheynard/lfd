@@ -21,17 +21,37 @@ const plain = (text: string): string =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-/** Les lectures dont le chemin, le nom, le droit ou un filtre portent tous les mots. */
+/** Les mots qui ne désignent rien : les exiger écarterait la bonne lecture. */
+const EMPTY_WORDS = new Set(
+  'a au aux avec d dans de des du en est et l la le les ou par pour qui quel quelle quels quelles sur un une'.split(
+    ' ',
+  ),
+);
+
+/** Les mots cherchés, sans accent ni pluriel : « les factures » trouve « facture ». */
+const wordsOf = (query: string): readonly string[] =>
+  plain(query)
+    .split(/[^\p{L}\p{N}_/:-]+/u)
+    .filter((word) => word !== '' && !EMPTY_WORDS.has(word))
+    .map((word) => (word.length > 3 ? word.replace(/[sx]$/u, '') : word));
+
+/** Les lectures dont la description, le chemin, le nom, le droit ou un filtre portent tous les mots. */
 export function foundText(directory: readonly AgentReadView[], query: string): string {
-  const words = plain(query).split(/\s+/u).filter(Boolean);
+  const words = wordsOf(query);
   const matches = directory.filter((read) => {
     const text = plain(
-      [read.path, read.handler, ...read.permissions, ...Object.keys(shapesOf(read))].join(' '),
+      [
+        read.description,
+        read.path,
+        read.handler,
+        ...read.permissions,
+        ...Object.keys(shapesOf(read)),
+      ].join(' '),
     );
     return words.every((word) => text.includes(word));
   });
   if (matches.length === 0) {
-    return `Aucune lecture pour « ${query} » parmi ${directory.length}. Les chemins sont en anglais : essayer un seul mot (orders, invoices, collection, delivery, packing).`;
+    return `Aucune lecture pour « ${query} » parmi ${directory.length}. Essayer un seul mot, en français (commande, facture, prélèvement) ou celui du chemin (orders, invoices, collection).`;
   }
   // La plus générale d'abord : `/admin/orders` avant ses dix sous-routes.
   const shown = [...matches]
@@ -56,7 +76,7 @@ function lineOf(read: AgentReadView): string {
   });
   const parameters = pathParametersOf(read.path);
   return [
-    `${read.path} — ${read.handler}`,
+    `${read.path} — ${read.description}`,
     ...(parameters.length === 0 ? [] : [`  dans le chemin : ${parameters.join(', ')}`]),
     ...(filters.length === 0 ? [] : [`  filtres (* obligatoire) : ${filters.join(' ; ')}`]),
   ].join('\n');

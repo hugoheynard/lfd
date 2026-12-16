@@ -12,6 +12,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { SaveManualInvoiceSettingsCommand } from "../application/commands/save-manual-invoice-settings.command.js";
 import { GetManualInvoiceSettingsQuery } from "../application/queries/get-manual-invoice-settings.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des réglages de la facture libre d'une société
@@ -27,6 +28,7 @@ export class AdminManualInvoiceSettingsController {
 
   /** Les réglages de la société, ou les défauts si elle n'a rien réglé. `404` : société inconnue. */
   @Get(":legalEntityId")
+  @AgentRead("Les réglages de la facture libre d'une société émettrice")
   read(@Param("legalEntityId") legalEntityId: string): Promise<ManualInvoiceSettingsView> {
     return this.queries.execute<GetManualInvoiceSettingsQuery, ManualInvoiceSettingsView>(
       new GetManualInvoiceSettingsQuery(legalEntityId),

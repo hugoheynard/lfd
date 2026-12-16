@@ -27,6 +27,7 @@ import {
   mailCharterPublishPayloadSchema,
 } from "./mail-charter-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La charte d'un espace d'e-mails** (plan `plan-editeur-par-blocs.md`,
@@ -44,6 +45,7 @@ export class AdminMailChartersController {
 
   /** Ouvre la charte : rien n'est écrit, la charte de départ est calculée. */
   @Get(":space")
+  @AgentRead("La charte graphique des e-mails d'un espace, telle qu'elle s'applique")
   read(@Param("space") space: string): Promise<MailCharterView> {
     return this.queries.execute<GetMailCharterQuery, MailCharterView>(
       new GetMailCharterQuery(space),
@@ -51,6 +53,7 @@ export class AdminMailChartersController {
   }
 
   @Get(":space/history")
+  @AgentRead("Les versions passées de la charte graphique des e-mails d'un espace")
   history(@Param("space") space: string): Promise<MailCharterHistoryView> {
     return this.queries.execute<GetMailCharterHistoryQuery, MailCharterHistoryView>(
       new GetMailCharterHistoryQuery(space),

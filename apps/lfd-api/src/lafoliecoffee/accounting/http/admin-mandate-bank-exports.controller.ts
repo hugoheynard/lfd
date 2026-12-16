@@ -38,6 +38,7 @@ import {
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les mandats à la banque** — l'export du fichier d'import des mandats du
@@ -58,6 +59,7 @@ export class AdminMandateBankExportsController {
 
   /** À exporter, déjà importés, écartés nommés, exports passés. Sans IBAN. */
   @Get(":id/mandate-exports")
+  @AgentRead("Les mandats de prélèvement à exporter vers la banque, déjà importés ou écartés")
   list(@Param("id") id: string): Promise<MandateBankExportsView> {
     return this.queries.execute<GetMandateBankExportsQuery, MandateBankExportsView>(
       new GetMandateBankExportsQuery(id),

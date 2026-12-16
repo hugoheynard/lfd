@@ -12,6 +12,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetCounterSettingsQuery } from "../application/get-counter-settings.query.js";
 import { SetCounterSettingsCommand } from "../application/set-counter-settings.command.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réglages › Comptoir** — le suivi du stock au comptoir, point par point
@@ -27,6 +28,7 @@ export class AdminCounterSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("Quels points de vente suivent leur stock au comptoir")
   read(): Promise<CounterSettingsView> {
     return this.queries.execute<GetCounterSettingsQuery, CounterSettingsView>(
       new GetCounterSettingsQuery(),

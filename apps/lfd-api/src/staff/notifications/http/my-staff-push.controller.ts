@@ -15,6 +15,7 @@ import { SubscribeStaffPushCommand } from "../application/commands/subscribe-sta
 import { UnsubscribeStaffPushCommand } from "../application/commands/unsubscribe-staff-push.command.js";
 import { GetPushCapabilityQuery } from "../application/queries/get-push-capability.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Abonner MON appareil** (`a-la-porte.md`, B5 ; `plan-tournee-prete.md`,
@@ -36,6 +37,7 @@ export class MyStaffPushController {
 
   /** La clé publique VAPID, ou `null` — publique par construction. */
   @Get("key")
+  @AgentRead("La clé publique pour abonner mon propre appareil aux notifications")
   key(): Promise<PushCapability> {
     return this.queries.execute<GetPushCapabilityQuery, PushCapability>(
       new GetPushCapabilityQuery(),

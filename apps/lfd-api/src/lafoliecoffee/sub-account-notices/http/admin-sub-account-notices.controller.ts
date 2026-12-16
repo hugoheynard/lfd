@@ -16,6 +16,7 @@ import { SetSubAccountNoticesEnabledCommand } from "../application/commands/set-
 import { SetSubAccountNoticeRuleCommand } from "../application/commands/set-sub-account-notice-rule.command.js";
 import { GetSubAccountNoticeRulesQuery } from "../application/queries/get-sub-account-notice-rules.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le tableau des avis au principal**, depuis la fiche client du principal
@@ -37,6 +38,7 @@ export class AdminSubAccountNoticesController {
    * contrat cassé dans le même déploiement que l'écran qui le lit).
    */
   @Get()
+  @AgentRead("Les avis envoyés au compte principal sur l'activité de ses sites")
   async list(@Param("companyId") companyId: string): Promise<SubAccountNoticesView> {
     return this.queries.execute<GetSubAccountNoticeRulesQuery, SubAccountNoticesView>(
       new GetSubAccountNoticeRulesQuery(companyId),

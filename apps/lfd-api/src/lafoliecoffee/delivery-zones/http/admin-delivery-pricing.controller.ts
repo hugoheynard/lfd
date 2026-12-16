@@ -12,6 +12,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetDeliveryPricingQuery } from "../application/get-delivery-pricing.query.js";
 import { UpdateDeliveryPricingCommand } from "../application/update-delivery-pricing.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Réglage **staff** global de livraison, par audience (plan
@@ -32,6 +33,7 @@ export class AdminDeliveryPricingController {
   ) {}
 
   @Get()
+  @AgentRead("Les frais de livraison de base et le seuil de livraison offerte, par clientèle")
   read(): Promise<DeliveryPricingView> {
     return this.queries.execute<GetDeliveryPricingQuery, DeliveryPricingView>(
       new GetDeliveryPricingQuery(),

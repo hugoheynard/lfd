@@ -28,6 +28,7 @@ import { DeclarePurchaseVehicleCandidateCommand } from "../application/commands/
 import { ReactivatePurchaseVehicleCandidateCommand } from "../application/commands/reactivate-purchase-vehicle-candidate.command.js";
 import { ListPurchaseVehicleCandidatesQuery } from "../application/queries/list-purchase-vehicle-candidates.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La bibliothèque d'achat, véhicules candidats** — Livraison → Assistant d'achat
@@ -48,6 +49,7 @@ export class PurchaseVehicleCandidatesController {
 
   /** `?archives=inclure` rend aussi les archivés. */
   @Get()
+  @AgentRead("Les véhicules candidats à l'achat")
   list(
     @Query(new ZodQuery(purchaseLibraryListQuerySchema)) query: PurchaseLibraryListQuery,
   ): Promise<PurchaseVehicleCandidatesView> {

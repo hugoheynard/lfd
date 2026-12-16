@@ -9,6 +9,8 @@ export interface AgentReadView {
   readonly path: string;
   /** Ce qui répond : `AdminOrdersController.detail`. */
   readonly handler: string;
+  /** Ce que la lecture rend, en une phrase (`@AgentRead`) ; la porte `agent-reads` l'exige. */
+  readonly description: string;
   /** L'une suffit ; vide quand toute personne de l'équipe peut lire. */
   readonly permissions: readonly StaffPermission[];
   /** Le schéma JSON des filtres que la route applique ; `null` si elle n'en a pas. */

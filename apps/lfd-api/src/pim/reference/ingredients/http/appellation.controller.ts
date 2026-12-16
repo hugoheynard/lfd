@@ -16,6 +16,7 @@ import { RestoreAppellationCommand } from "../application/restore-appellation.js
 import { UpdateAppellationCommand } from "../application/update-appellation.js";
 import { ListAppellationsQuery } from "../application/list-appellations.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **appellations** — les signes de qualité et d'origine qu'une matière peut
@@ -44,6 +45,7 @@ export class AppellationController {
   ) {}
 
   @Get()
+  @AgentRead("Les appellations d'origine et de qualité (AOP, IGP, Label Rouge) du référentiel")
   list(): Promise<AppellationView[]> {
     return this.queries.execute<ListAppellationsQuery, AppellationView[]>(
       new ListAppellationsQuery(),

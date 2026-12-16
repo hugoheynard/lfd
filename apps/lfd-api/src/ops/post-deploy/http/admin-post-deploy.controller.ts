@@ -16,6 +16,7 @@ import { ReadPostDeployRunQuery } from "../application/read-post-deploy-run.quer
 import { SimulatePostDeployOperationCommand } from "../application/simulate-post-deploy-operation.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** « J'ai lu » coché (§ 7.10) : la forme seulement, le reste est la machine d'états. */
 const ApplySchema = z.object({ acknowledged: z.literal(true) });
@@ -38,6 +39,7 @@ export class AdminPostDeployController {
   ) {}
 
   @Get()
+  @AgentRead("Les opérations à faire après un déploiement, et leur état")
   list(): Promise<PostDeployOverview> {
     return this.queries.execute<ListPostDeployOperationsQuery, PostDeployOverview>(
       new ListPostDeployOperationsQuery(),
@@ -45,6 +47,7 @@ export class AdminPostDeployController {
   }
 
   @Get("runs/:runId")
+  @AgentRead("Le déroulé d'une opération d'après déploiement")
   run(@Param("runId") runId: string): Promise<PostDeployRunView> {
     return this.queries.execute<ReadPostDeployRunQuery, PostDeployRunView>(
       new ReadPostDeployRunQuery(runId),

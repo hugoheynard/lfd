@@ -16,6 +16,7 @@ import {
 } from "../application/queries/legal-entity-queries.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le registre** des entités juridiques émettrices, côté application : la
@@ -51,6 +52,7 @@ export class AdminLegalEntitiesController {
   ) {}
 
   @Get()
+  @AgentRead("Les sociétés émettrices avec leurs réglages de facturation et de prélèvement")
   async list(): Promise<readonly LegalEntityView[]> {
     return this.queries.execute<ListLegalEntitiesQuery, readonly LegalEntityView[]>(
       new ListLegalEntitiesQuery(),
@@ -58,6 +60,7 @@ export class AdminLegalEntitiesController {
   }
 
   @Get(":id")
+  @AgentRead("Une société émettrice avec ses réglages de facturation et de prélèvement")
   async one(@Param("id") id: string): Promise<LegalEntityView> {
     return this.queries.execute<GetLegalEntityQuery, LegalEntityView>(new GetLegalEntityQuery(id));
   }

@@ -31,6 +31,7 @@ import { SendMailCopyTrialCommand } from "../application/commands/send-mail-copy
 import { GetMailCopyAdminQuery } from "../application/queries/get-mail-copy-admin.query.js";
 import { GetMailCopyPreviewQuery } from "../application/queries/get-mail-copy-preview.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Édition **staff** des textes des e-mails (plan
@@ -50,6 +51,7 @@ export class AdminMailCopyController {
   ) {}
 
   @Get()
+  @AgentRead("Les textes des e-mails modifiables par l'équipe, avec leur valeur d'origine")
   list(): Promise<MailCopyAdminView> {
     return this.queries.execute<GetMailCopyAdminQuery, MailCopyAdminView>(
       new GetMailCopyAdminQuery(),
@@ -151,6 +153,7 @@ export class AdminMailCopyController {
 
   /** L'aperçu d'un e-mail : son vrai gabarit, des données d'exemple — rien d'écrit, rien d'envoyé. */
   @Get("previews")
+  @AgentRead("L'aperçu d'un e-mail dans son vrai gabarit, avec des données d'exemple")
   preview(
     @Query(new ZodQuery(mailCopyPreviewQuerySchema)) query: MailCopyPreviewQuery,
   ): Promise<MailCopyPreviewView> {

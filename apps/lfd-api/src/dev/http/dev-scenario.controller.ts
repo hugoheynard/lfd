@@ -9,6 +9,7 @@ import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../platform/auth/staff.decorator.js";
 import { DevScenarioService } from "../dev-scenario.service.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le scénario du jour, étape par étape**, depuis la page « Jeu de données »
@@ -28,6 +29,7 @@ export class DevScenarioController {
   constructor(private readonly scenario: DevScenarioService) {}
 
   @Get()
+  @AgentRead("L'avancement du jeu de données de démonstration, en développement seulement")
   state(): Promise<DevScenarioView> {
     return this.scenario.state();
   }

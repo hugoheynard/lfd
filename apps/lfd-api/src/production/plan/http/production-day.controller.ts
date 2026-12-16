@@ -33,6 +33,7 @@ import {
   dossierSelectionQuerySchema,
 } from "./dossier-selection.query-schema.js";
 import { type ProductionPaper, servePaper } from "../../shared/print/index.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le jour du chemin, validé dans sa FORME par un pipe : un `.parse` écrit dans
@@ -138,6 +139,7 @@ export class ProductionDayController {
    * surfaces ont chacune leur langue, et c'est déjà le partage du dépôt.
    */
   @Get("forecast")
+  @AgentRead("Le prévisionnel de production : quantités par produit et par jour sur une plage")
   async forecast(
     @Query(new ZodQuery(productionForecastQuerySchema)) query: ProductionForecastQuery,
   ): Promise<ProductionForecastView> {
@@ -155,6 +157,7 @@ export class ProductionDayController {
    * sa fiche aurait dit les tranches illisibles (relevé le 2026-10-28).
    */
   @Get("batch/:date/due-thresholds")
+  @AgentRead("Ce qui doit être sorti du four avant chaque heure, par produit, pour une journée")
   @RequireAnyPermission("production_plan:read", "production_worksheet:read")
   async dueThresholds(@Param("date", DAY) date: string): Promise<ProductionDueThresholdsView> {
     return this.queries.execute<GetProductionDueThresholdsQuery, ProductionDueThresholdsView>(
@@ -172,6 +175,9 @@ export class ProductionDayController {
    * la cherche. Zéro attendu ; autre chose se rattrape en reclosant.
    */
   @Get("batch/:date/status")
+  @AgentRead(
+    "L'état du plan de production d'une journée : arrêté ou non, et ce que le commerce n'a pas encore reçu",
+  )
   async status(@Param("date", DAY) date: string): Promise<ProductionDayStatus> {
     return this.queries.execute<GetProductionDayStatusQuery, ProductionDayStatus>(
       new GetProductionDayStatusQuery(date),

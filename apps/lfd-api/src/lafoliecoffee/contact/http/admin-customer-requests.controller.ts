@@ -27,6 +27,7 @@ import { MarkCustomerRequestHandledCommand } from "../application/commands/mark-
 import { GetCustomerRequestPhotoQuery } from "../application/queries/get-customer-request-photo.query.js";
 import { ListCustomerRequestsQuery } from "../application/queries/list-customer-requests.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const requestFilters = z.strictObject({
   status: customerRequestStatusSchema,
@@ -48,6 +49,7 @@ export class AdminCustomerRequestsController {
 
   /** `kind` absent = tous les types : la requête du badge et du compteur de menu. */
   @Get()
+  @AgentRead("Les demandes envoyées par les clients, par état et par type")
   list(
     @Query(new ZodQuery(requestFilters)) { status, kind }: z.infer<typeof requestFilters>,
   ): Promise<CustomerRequestView[]> {

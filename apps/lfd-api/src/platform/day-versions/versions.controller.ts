@@ -11,6 +11,7 @@ import { AdminSelfSurface } from "../auth/admin-surface.decorator.js";
 import { StaffPermissions } from "../auth/staff.decorator.js";
 import { ZodQuery } from "../shared/http/zod-body.pipe.js";
 import { GetVersionsQuery } from "./get-versions.query.js";
+import { AgentRead } from "../agent-reads/agent-read.decorator.js";
 
 /**
  * **La porte des versions** (`documentation/caching-usage/le-cache-du-back-office.md`,
@@ -29,6 +30,7 @@ export class VersionsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les numéros de version des données d'un jour, qui disent à un écran s'il doit relire")
   versions(
     @Query(new ZodQuery(versionsQuerySchema)) query: VersionsQuery,
     @StaffPermissions() permissions: readonly StaffPermission[],

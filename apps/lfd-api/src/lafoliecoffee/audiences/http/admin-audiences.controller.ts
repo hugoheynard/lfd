@@ -10,6 +10,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetAudiencesQuery } from "../application/queries/get-audiences.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les audiences de la clientèle** — `GET /admin/audiences` (lot A1,
@@ -27,6 +28,7 @@ export class AdminAudiencesController {
 
   /** Une période (7, 30 par défaut, 90 jours métier), une coupe ou toutes. */
   @Get()
+  @AgentRead("Qui commande, par segment de clientèle, sur 7, 30 ou 90 jours")
   read(@Query(new ZodQuery(audiencesQuerySchema)) query: AudiencesQuery): Promise<AudiencesView> {
     return this.queries.execute<GetAudiencesQuery, AudiencesView>(
       new GetAudiencesQuery(query.days ?? DEFAULT_AUDIENCE_PERIOD, query.dimension ?? null),

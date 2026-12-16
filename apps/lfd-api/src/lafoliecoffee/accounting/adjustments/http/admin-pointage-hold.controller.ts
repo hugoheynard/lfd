@@ -12,6 +12,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { SetPointageHoldCommand } from "../application/commands/set-pointage-hold.command.js";
 import { GetPointageHoldQuery } from "../application/queries/get-pointage-hold.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le réglage **« Le pointage retient la facture »**
@@ -30,6 +31,7 @@ export class AdminPointageHoldController {
   ) {}
 
   @Get()
+  @AgentRead("Le réglage qui fait attendre la facture tant que ses bons ne sont pas pointés")
   read(): Promise<PointageHoldView> {
     return this.queries.execute<GetPointageHoldQuery, PointageHoldView>(new GetPointageHoldQuery());
   }

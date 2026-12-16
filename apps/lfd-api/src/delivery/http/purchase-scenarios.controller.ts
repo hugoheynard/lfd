@@ -30,6 +30,7 @@ import { ReplacePurchaseScenarioCommand } from "../application/commands/replace-
 import { GetPurchaseScenarioQuery } from "../application/queries/get-purchase-scenario.query.js";
 import { ListPurchaseScenariosQuery } from "../application/queries/list-purchase-scenarios.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les scénarios d'achat** — Livraison → Assistant d'achat → Tableau
@@ -50,6 +51,7 @@ export class PurchaseScenariosController {
 
   /** `?archives=inclure` rend aussi les archivés. */
   @Get()
+  @AgentRead("Les scénarios d'achat de véhicules et de bacs enregistrés")
   list(
     @Query(new ZodQuery(purchaseScenarioListQuerySchema)) query: PurchaseScenarioListQuery,
   ): Promise<PurchaseScenariosView> {
@@ -63,6 +65,7 @@ export class PurchaseScenariosController {
    * `issues`, il n'empêche pas d'ouvrir ; un contenu illisible rend un 409.
    */
   @Get(":id")
+  @AgentRead("Un scénario d'achat de véhicules et de bacs, avec ses éléments introuvables")
   read(@Param("id") id: string): Promise<PurchaseScenarioView> {
     return this.queries.execute<GetPurchaseScenarioQuery, PurchaseScenarioView>(
       new GetPurchaseScenarioQuery(id),

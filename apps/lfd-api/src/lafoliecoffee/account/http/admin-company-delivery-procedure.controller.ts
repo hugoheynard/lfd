@@ -57,6 +57,7 @@ import {
 } from "../../shared/photo-cards/http/photo-card-http.js";
 import { deliveryStepPhotoUpload } from "./delivery-procedure-http.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const PROCEDURE = ":companyId/delivery-addresses/:addressId/procedure";
 const DOORSTEP_RULE = ":companyId/delivery-addresses/:addressId/doorstep-rule";
@@ -87,6 +88,7 @@ export class AdminCompanyDeliveryProcedureController {
   ) {}
 
   @Get(PROCEDURE)
+  @AgentRead("La procédure de livraison d'une adresse de client, étape par étape")
   async read(
     @Param("companyId") companyId: string,
     @Param("addressId") addressId: string,
@@ -97,6 +99,7 @@ export class AdminCompanyDeliveryProcedureController {
   }
 
   @Get(DOORSTEP_RULE)
+  @AgentRead("La règle en cas d'absence à une adresse de client")
   async readDoorstepRule(
     @Param("companyId") companyId: string,
     @Param("addressId") addressId: string,
@@ -122,6 +125,7 @@ export class AdminCompanyDeliveryProcedureController {
   }
 
   @Get(CRATE_DELIVERY)
+  @AgentRead("Si une adresse de client est livrée en caisses à récupérer")
   async readCrateDelivery(
     @Param("companyId") companyId: string,
     @Param("addressId") addressId: string,

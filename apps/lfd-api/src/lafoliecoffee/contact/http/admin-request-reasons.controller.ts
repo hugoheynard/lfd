@@ -28,6 +28,7 @@ import { ListRequestReasonsQuery } from "../application/queries/list-request-rea
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const reasonFilters = z.strictObject({ kind: requestKindQuerySchema });
 
@@ -46,6 +47,7 @@ export class AdminRequestReasonsController {
   ) {}
 
   @Get()
+  @AgentRead("Les motifs proposés aux clients dans leurs demandes, par type de demande")
   list(
     @Query(new ZodQuery(reasonFilters)) { kind }: z.infer<typeof reasonFilters>,
   ): Promise<RequestReasonView[]> {

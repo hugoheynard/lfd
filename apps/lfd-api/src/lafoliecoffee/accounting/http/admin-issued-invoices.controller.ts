@@ -33,6 +33,7 @@ import {
   ListCompanyInvoicesQuery,
 } from "../application/queries/issued-invoice-queries.js";
 import { invoiceArchiveResponse } from "./invoice-pdf-response.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des factures émises (E6) : la liste d'une société pour
@@ -74,6 +75,7 @@ export class AdminIssuedInvoicesController {
   }
 
   @Get("companies/:companyId/invoices")
+  @AgentRead("Les factures et avoirs d'un client")
   ofCompany(@Param("companyId") companyId: string): Promise<IssuedInvoicesView> {
     return this.queries.execute<ListCompanyInvoicesQuery, IssuedInvoicesView>(
       new ListCompanyInvoicesQuery(companyId),
@@ -82,6 +84,7 @@ export class AdminIssuedInvoicesController {
 
   /** Le récapitulatif des pièces émises sur un mois, toutes sociétés. */
   @Get("accounting/invoice-recap")
+  @AgentRead("Le récapitulatif des factures et avoirs émis sur un mois, toutes sociétés")
   recap(
     @Query(new ZodQuery(invoiceRecapQuerySchema)) query: InvoiceRecapQuery,
   ): Promise<InvoiceRecapView> {
@@ -91,6 +94,7 @@ export class AdminIssuedInvoicesController {
   }
 
   @Get("accounting/invoices/:invoiceId")
+  @AgentRead("Une facture ou un avoir émis, en détail")
   read(@Param("invoiceId") invoiceId: string): Promise<IssuedInvoiceView> {
     return this.queries.execute<GetIssuedInvoiceQuery, IssuedInvoiceView>(
       new GetIssuedInvoiceQuery(invoiceId),

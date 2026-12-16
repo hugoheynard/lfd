@@ -34,6 +34,7 @@ import { SetFeatureOverrideCommand } from "../application/commands/set-feature-o
 import { GetFeatureAccessBoardQuery } from "../application/queries/get-feature-access-board.query.js";
 import { ListExemptibleCompaniesQuery } from "../application/queries/list-exemptible-companies.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Pilotage **staff** de l'accès aux fonctionnalités (`/admin/feature-access`).
@@ -51,6 +52,7 @@ export class AdminFeatureAccessController {
   ) {}
 
   @Get()
+  @AgentRead("Les fonctionnalités ouvertes ou fermées, et les exceptions par client")
   board(): Promise<AdminFeatureAccessView> {
     return this.queries.execute<GetFeatureAccessBoardQuery, AdminFeatureAccessView>(
       new GetFeatureAccessBoardQuery(),
@@ -59,6 +61,7 @@ export class AdminFeatureAccessController {
 
   /** Les sociétés que le sélecteur propose : celles dont le compte n'est pas supprimé. */
   @Get("exemptible-companies")
+  @AgentRead("Les clients qu'on peut exempter d'une fermeture de fonctionnalité")
   exemptibleCompanies(): Promise<readonly ExemptibleCompanyView[]> {
     return this.queries.execute<ListExemptibleCompaniesQuery, readonly ExemptibleCompanyView[]>(
       new ListExemptibleCompaniesQuery(),

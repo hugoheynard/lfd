@@ -6,6 +6,7 @@ import { AdminSurface, RequirePermission } from "../../platform/auth/admin-surfa
 import { WakeRoadRoutingCommand } from "../application/commands/wake-road-routing.command.js";
 import { GetRoadRoutingReadinessQuery } from "../application/queries/get-road-routing-readiness.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réveiller le calcul routier, et savoir s'il est prêt** — appelé par le
@@ -37,6 +38,7 @@ export class RoadRoutingWakeController {
   }
 
   @Get("readiness")
+  @AgentRead("Si le calcul d'itinéraires routiers est prêt à répondre")
   @RequirePermission("delivery_rounds:read")
   readiness(): Promise<RoadRoutingReadinessView> {
     return this.queries.execute<GetRoadRoutingReadinessQuery, RoadRoutingReadinessView>(

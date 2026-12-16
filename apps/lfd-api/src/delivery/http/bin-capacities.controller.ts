@@ -11,6 +11,7 @@ import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
 import { SetBinCapacityCommand } from "../application/commands/set-bin-capacity.command.js";
 import { GetBinCapacitiesQuery } from "../application/queries/get-bin-capacities.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La grille des contenances** — bacs × produits (lot 4 bis, v2-2 : Q4
@@ -26,6 +27,9 @@ export class BinCapacitiesController {
   ) {}
 
   @Get()
+  @AgentRead(
+    "La grille des contenances : combien d'unités de chaque produit tiennent dans chaque bac",
+  )
   @RequireAnyPermission("delivery_settings:read", "delivery_rounds:read")
   grid(): Promise<BinCapacitiesView> {
     return this.queries.execute<GetBinCapacitiesQuery, BinCapacitiesView>(

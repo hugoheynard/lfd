@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetBillingStatementQuery } from "../application/queries/billing-statement-queries.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des arrêtés de facturation (plan
@@ -17,6 +18,7 @@ export class AdminBillingStatementsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get(":statementId")
+  @AgentRead("Un arrêté de facturation, tel qu'il a été figé avec son lot")
   statement(@Param("statementId") statementId: string): Promise<BillingStatementView> {
     return this.queries.execute<GetBillingStatementQuery, BillingStatementView>(
       new GetBillingStatementQuery(statementId),

@@ -12,6 +12,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetAutoInvoicingCommand } from "../application/commands/set-auto-invoicing.command.js";
 import { ListAutoInvoicingQuery } from "../application/queries/list-auto-invoicing.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'émission automatique des factures** — un réglage par entité émettrice.
@@ -31,6 +32,7 @@ export class AdminAutoInvoicingController {
 
   /** Chaque entité en service : son état, son instant d'allumage, sa prochaine émission. */
   @Get("auto-invoicing")
+  @AgentRead("L'émission automatique des factures, société émettrice par société émettrice")
   list(): Promise<AutoInvoicingView> {
     return this.queries.execute<ListAutoInvoicingQuery, AutoInvoicingView>(
       new ListAutoInvoicingQuery(),

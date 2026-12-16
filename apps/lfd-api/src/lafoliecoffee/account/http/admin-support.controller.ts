@@ -9,6 +9,7 @@ import { ListSupportRequestsQuery } from "../application/queries/list-support-re
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { flagFilter } from "../../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const supportFilters = z.strictObject({ all: flagFilter });
 
@@ -29,6 +30,7 @@ export class AdminSupportController {
 
   /** Les demandes ouvertes par défaut ; `?all=true` rend aussi l'historique. */
   @Get()
+  @AgentRead("Les demandes d'aide des clients, ouvertes ou toutes")
   list(
     @Query(new ZodQuery(supportFilters)) filters: z.infer<typeof supportFilters>,
   ): Promise<readonly SupportRequestView[]> {

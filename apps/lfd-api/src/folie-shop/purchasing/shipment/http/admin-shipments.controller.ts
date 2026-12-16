@@ -38,6 +38,7 @@ import {
   type ShipmentLineBody,
   type ShipmentStatusQuery,
 } from "./shipment-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les conteneurs de la Folie Shop** — lister, lire, prévoir, remplir,
@@ -58,6 +59,7 @@ export class AdminShipmentsController {
 
   /** Les conteneurs d'un état ; sans filtre, ceux qui ne sont pas encore au stock. */
   @Get()
+  @AgentRead("Les conteneurs de la Folie Shop, par état")
   list(
     @Query(new ZodQuery(shipmentStatusQuerySchema)) query: ShipmentStatusQuery,
   ): Promise<readonly ShipmentSummary[]> {
@@ -68,6 +70,7 @@ export class AdminShipmentsController {
 
   /** Un conteneur, ses lignes et ses cartons annoncés ; 404 s'il n'existe pas. */
   @Get(":id")
+  @AgentRead("Un conteneur de la Folie Shop : ses lignes et ses cartons annoncés")
   one(@Param("id") id: string): Promise<ShipmentView> {
     return this.queries.execute<GetShipmentQuery, ShipmentView>(new GetShipmentQuery(id));
   }

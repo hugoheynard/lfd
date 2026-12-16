@@ -31,6 +31,8 @@ describe("GET /admin/agent-reads", () => {
     expect(paths).not.toContain("/admin/cockpit");
     expect(paths.filter((path) => /\.(csv|pdf|xml|zip)$/u.test(path))).toEqual([]);
 
+    expect(reads.filter(({ description }) => description === "")).toEqual([]);
+
     const shapeless = reads.flatMap(({ path, filters }) =>
       Object.entries((filters?.["properties"] ?? {}) as Record<string, object>)
         .filter(([, shape]) => Object.keys(shape).length === 0)

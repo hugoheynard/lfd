@@ -15,6 +15,7 @@ import { CorrectBinTypeCommand } from "../application/commands/correct-bin-type.
 import { ReactivateBinTypeCommand } from "../application/commands/reactivate-bin-type.command.js";
 import { ListBinTypesQuery } from "../application/queries/list-bin-types.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le catalogue des bacs** — Livraison → Bacs
@@ -54,6 +55,7 @@ export class BinTypesController {
    * du catalogue reste à `delivery_settings`.
    */
   @Get()
+  @AgentRead("Les formats de bac de livraison")
   @RequireAnyPermission(
     "delivery_settings:read",
     "delivery_rounds:read",

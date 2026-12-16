@@ -6,6 +6,7 @@ import { answerText, foundText } from './agent-read-text';
 const ORDERS: AgentReadView = {
   path: '/admin/orders/:id/lines',
   handler: 'AdminOrdersController.lines',
+  description: "Les lignes d'une commande livrée",
   permissions: ['b2b_orders:read'],
   filters: {
     type: 'object',
@@ -19,6 +20,12 @@ const ORDERS: AgentReadView = {
 const all = { fields: [], items: 50 };
 
 describe('foundText', () => {
+  it('trouve par la phrase, sans accent, pluriel ni mot vide, et la montre', () => {
+    const text = foundText([ORDERS], 'les lignes des commandes livrees');
+    expect(text).toContain('/admin/orders/:id/lines — Les lignes d');
+    expect(foundText([ORDERS], 'les factures')).toContain('Aucune lecture');
+  });
+
   it('rend le chemin, ses paramètres, et les filtres avec leurs valeurs', () => {
     const text = foundText([ORDERS], 'Órders lines');
 
@@ -34,7 +41,7 @@ describe('foundText', () => {
   });
 
   it('dit qu’il n’a rien trouvé, et comment chercher', () => {
-    expect(foundText([ORDERS], 'factures')).toContain('en anglais');
+    expect(foundText([ORDERS], 'factures')).toContain('un seul mot');
   });
 
   it('dit combien de lectures il ne montre pas', () => {

@@ -8,6 +8,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodParam } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetDayResuppliesQuery } from "../application/queries/get-day-resupplies.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour du chemin, validé dans sa FORME par un pipe : un 400 qui nomme le paramètre. */
 const DAY = new ZodParam(productionBatchQuerySchema.shape.date, "date");
@@ -29,6 +30,7 @@ export class ProductionDayResuppliesController {
    * dossier du jour les montre à part des commandes.
    */
   @Get("batch/:date/resupplies")
+  @AgentRead("Les réassorts de boutique que le fournil doit produire pour une journée")
   async resupplies(@Param("date", DAY) date: string): Promise<ProductionDayResuppliesView> {
     return this.queries.execute<GetDayResuppliesQuery, ProductionDayResuppliesView>(
       new GetDayResuppliesQuery(date),

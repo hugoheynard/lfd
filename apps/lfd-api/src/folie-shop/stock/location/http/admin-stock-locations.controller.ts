@@ -28,6 +28,7 @@ import {
   type OpenTransitBody,
   type StockStatusQuery,
 } from "./stock-location-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 interface Created {
   readonly id: string;
@@ -50,6 +51,7 @@ export class AdminStockLocationsController {
 
   /** Les emplacements en service (`?status=active`, par défaut) ou archivés. */
   @Get()
+  @AgentRead("Les emplacements de stock de la Folie Shop")
   list(
     @Query(new ZodQuery(stockStatusQuerySchema)) query: StockStatusQuery,
   ): Promise<readonly StockLocationView[]> {
@@ -60,6 +62,7 @@ export class AdminStockLocationsController {
 
   /** Un emplacement et ses adresses ; 404 s'il n'existe pas. */
   @Get(":id")
+  @AgentRead("Un emplacement de stock de la Folie Shop et ses adresses")
   one(@Param("id") id: string): Promise<StockLocationView> {
     return this.queries.execute<GetStockLocationQuery, StockLocationView>(
       new GetStockLocationQuery(id),

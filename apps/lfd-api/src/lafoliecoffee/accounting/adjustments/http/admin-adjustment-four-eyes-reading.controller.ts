@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { GetAdjustmentFourEyesQuery } from "../application/queries/get-adjustment-four-eyes.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Lire la validation à quatre yeux depuis un geste de rattrapage** — sous
@@ -19,6 +20,7 @@ export class AdminAdjustmentFourEyesReadingController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Si les rattrapages demandent une validation à deux, vu de l'écran de rattrapage")
   read(): Promise<AdjustmentFourEyesView> {
     return this.queries.execute<GetAdjustmentFourEyesQuery, AdjustmentFourEyesView>(
       new GetAdjustmentFourEyesQuery(),

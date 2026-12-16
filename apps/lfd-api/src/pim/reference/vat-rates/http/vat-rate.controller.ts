@@ -10,6 +10,7 @@ import { ArchiveVatRateCommand } from "../application/archive-vat-rate.js";
 import { RestoreVatRateCommand } from "../application/restore-vat-rate.js";
 import { UpdateVatRateCommand } from "../application/update-vat-rate.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Taux de **TVA** — référence commerciale partagée (familles, fiches, canal). Le
@@ -35,6 +36,7 @@ export class VatRateController {
   ) {}
 
   @Get()
+  @AgentRead("Les taux de TVA du référentiel")
   list(): Promise<VatRateView[]> {
     return this.queries.execute<ListVatRatesQuery, VatRateView[]>(new ListVatRatesQuery());
   }

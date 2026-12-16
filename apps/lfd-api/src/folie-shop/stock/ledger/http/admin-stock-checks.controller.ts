@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { CheckStockBalancesQuery } from "../application/check-stock-balances.js";
 import type { StockBalanceReport } from "../domain/ports/stock-balance-checks.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La vérification des soldes du stock** (`plan-stock.md`, § 5.3) : les
@@ -19,6 +20,7 @@ export class AdminStockChecksController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("balances")
+  @AgentRead("Les écarts entre les quantités en stock de la Folie Shop et leur registre")
   balances(): Promise<StockBalanceReport> {
     return this.queries.execute<CheckStockBalancesQuery, StockBalanceReport>(
       new CheckStockBalancesQuery(),

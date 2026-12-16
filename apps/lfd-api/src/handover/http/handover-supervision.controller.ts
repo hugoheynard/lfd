@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetHandoverQueueQuery } from "../application/queries/get-handover-queue.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le jour de service de la file, validé dans sa FORME.
@@ -35,6 +36,7 @@ export class HandoverSupervisionController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("handover")
+  @AgentRead("La file du retrait d'un jour, vue de la Supervision")
   handover(
     @Query(new ZodQuery(supervisionHandoverQuerySchema)) query: SupervisionHandoverQuery,
   ): Promise<HandoverQueueView> {

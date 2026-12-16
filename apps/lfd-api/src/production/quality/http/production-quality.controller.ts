@@ -42,6 +42,7 @@ import {
   type UploadedQualityPhoto,
 } from "./quality-photo-http.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le contrôle qualité, depuis la Supervision** (plan
@@ -68,6 +69,7 @@ export class ProductionQualityController {
 
   /** Les pastilles de la journée — `read` suffit. */
   @Get()
+  @AgentRead("L'état du contrôle qualité des produits d'une journée")
   board(
     @Query(new ZodQuery(productionQualityQuerySchema)) query: ProductionQualityQuery,
   ): Promise<QualityBoardView> {
@@ -78,6 +80,7 @@ export class ProductionQualityController {
 
   /** L'historique des verdicts, notes comprises — `write` exigé (D3). */
   @Get("checks")
+  @AgentRead("L'historique des verdicts du contrôle qualité d'une journée, notes comprises")
   @RequirePermission("b2b_supervision:write")
   checks(
     @Query(new ZodQuery(productionQualityQuerySchema)) query: ProductionQualityQuery,

@@ -15,6 +15,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { RegisterCounterParticularCommand } from "../application/commands/register-counter-particular.command.js";
 import { SearchCounterParticularsQuery } from "../application/queries/search-counter-particulars.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface de la **saisie particulier au comptoir** : retrouver LA personne, ou
@@ -35,6 +36,7 @@ export class AdminCounterParticularsController {
 
   /** Au plus dix particuliers, coordonnées masquées. */
   @Get()
+  @AgentRead("Des particuliers cherchés au comptoir, dix au plus, coordonnées masquées")
   @RequirePermission("b2b_place_order:write")
   search(
     @Query(new ZodQuery(counterParticularSearchQuerySchema)) query: CounterParticularSearchQuery,

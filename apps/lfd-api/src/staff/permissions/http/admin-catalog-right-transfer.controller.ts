@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetCatalogRightTransferQuery } from "../application/get-catalog-right-transfer.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'aperçu du transfert du droit du catalogue** —
@@ -21,6 +22,7 @@ export class AdminCatalogRightTransferController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("catalog-right-transfer")
+  @AgentRead("L'aperçu de qui gagnerait ou perdrait le droit du catalogue lors de son transfert")
   get(): Promise<CatalogRightTransferView> {
     return this.queries.execute<GetCatalogRightTransferQuery, CatalogRightTransferView>(
       new GetCatalogRightTransferQuery(),

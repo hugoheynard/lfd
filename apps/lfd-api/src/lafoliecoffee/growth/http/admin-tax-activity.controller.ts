@@ -10,6 +10,7 @@ import {
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ReadTaxActivityJournalQuery } from "../application/queries/read-tax-activity-journal.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * La **tranche fiscale** du journal d'activité — ce qui a touché à un taux de
@@ -34,6 +35,7 @@ export class AdminTaxActivityController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Le journal des changements qui touchent à la TVA")
   @RequirePermission("pim_tax:write")
   read(
     @Query(new ZodQuery(taxActivityQuerySchema)) filters: TaxActivityQuery,

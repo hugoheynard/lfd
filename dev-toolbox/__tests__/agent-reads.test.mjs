@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { writingHandlerLine, writingReadsIn } from "../gates/agent-reads.mjs";
+import {
+  describedReadsIn,
+  descriptionFaults,
+  writingHandlerLine,
+  writingReadsIn,
+} from "../gates/agent-reads.mjs";
 
 const route = (decorators, body) => `class C {\n  ${decorators}\n  async m() { ${body} }\n}`;
 const COMMAND = "await this.commands.execute(new Trace());";
@@ -28,4 +33,38 @@ test("refuse un handler de lecture qui reçoit de quoi écrire", () => {
   assert.equal(writingHandlerLine(handler("QueryHandler", "ActivityRecorder")), 3);
   assert.equal(writingHandlerLine(handler("QueryHandler", "OrderReader")), null);
   assert.equal(writingHandlerLine(handler("CommandHandler", "ActivityRecorder")), null);
+});
+
+const staff = (decorators, parameters = "") =>
+  `@Controller("x")\n@AdminSurface("b2b_orders")\nclass C {\n  ${decorators}\n  m(${parameters}) {}\n}`;
+const descriptions = (source) => describedReadsIn(source).map(({ description }) => description);
+
+test("relève la phrase d'une lecture de l'équipe, et son absence", () => {
+  assert.deepEqual(descriptions(staff('@Get() @AgentRead("Les commandes du jour")')), [
+    "Les commandes du jour",
+  ]);
+  assert.deepEqual(descriptions(staff("@Get()")), [null]);
+  assert.deepEqual(descriptions(staff("@Get() @AgentRead(TEXT)")), [null]);
+});
+
+test("n'exige rien de ce que l'annuaire écarte", () => {
+  assert.deepEqual(descriptions(staff("@Post()")), []);
+  assert.deepEqual(descriptions(staff('@Get() @NotForAgent("trace")')), []);
+  assert.deepEqual(descriptions(staff("@Get()", "@Res() response")), []);
+  assert.deepEqual(descriptions(staff('@Get() @Header("Content-Type", "text/csv")')), []);
+  assert.deepEqual(descriptions('@Controller("shop")\nclass C { @Get() m() {} }'), []);
+});
+
+test("refuse une phrase absente, trop courte ou déjà prise", () => {
+  const read = (line, description) => ({ file: "a.ts", line, name: "m", description });
+  const faults = descriptionFaults([
+    read(1, "Les commandes du jour"),
+    read(2, null),
+    read(3, "Les commandes"),
+    read(4, "les commandes du jour"),
+  ]);
+  assert.deepEqual(
+    faults.map(({ line }) => line),
+    [2, 3, 4],
+  );
 });

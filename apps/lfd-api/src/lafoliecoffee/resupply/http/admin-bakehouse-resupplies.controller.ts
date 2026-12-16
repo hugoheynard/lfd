@@ -42,6 +42,7 @@ import { MarkResupplyMountedCommand } from "../application/mark-resupply-mounted
 import { draftLineOf } from "../domain/bakehouse-resupply-draft-content.js";
 import { SendBakehouseResupplyCommand } from "../application/send-bakehouse-resupply.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Envoyer un réassort depuis le fournil** — « je t'envoie ça » (R1d,
@@ -64,6 +65,7 @@ export class AdminBakehouseResuppliesController {
 
   /** Les articles proposables : le catalogue publié de la boutique, sans prix. */
   @Get("articles")
+  @AgentRead("Les articles que le fournil peut envoyer en réassort, sans prix")
   articles(): Promise<readonly ResupplyArticleView[]> {
     return this.queries.execute<ListResupplyArticlesQuery, readonly ResupplyArticleView[]>(
       new ListResupplyArticlesQuery(),
@@ -72,6 +74,7 @@ export class AdminBakehouseResuppliesController {
 
   /** Les noms déjà employés au point, proposés à la saisie (R1g). */
   @Get("sites/:siteId/names")
+  @AgentRead("Les noms de réassort déjà employés pour un point de vente")
   names(@Param("siteId") siteId: string): Promise<ResupplyUsedNamesView> {
     return this.queries.execute<ListResupplyUsedNamesQuery, ResupplyUsedNamesView>(
       new ListResupplyUsedNamesQuery(siteId),
@@ -127,6 +130,7 @@ export class AdminBakehouseResuppliesController {
 
   /** Les brouillons ouverts du fournil, le dernier enregistré d'abord. */
   @Get("drafts")
+  @AgentRead("Les réassorts commencés par le fournil et pas encore envoyés")
   drafts(): Promise<readonly BakehouseResupplyDraftView[]> {
     return this.queries.execute<
       ListBakehouseResupplyDraftsQuery,

@@ -12,6 +12,7 @@ import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
 import { SetPackingSettingsCommand } from "../application/settings/set-packing-settings.command.js";
 import { GetPackingSettingsQuery } from "../application/settings/get-packing-settings.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réglages › Colisage** (Hugo, 2026-10-25). Sous `delivery_settings`, le
@@ -32,6 +33,7 @@ export class PackingSettingsController {
   ) {}
 
   @Get()
+  @AgentRead("Les réglages du colisage")
   @RequireAnyPermission("delivery_settings:read", "production_packing:read")
   read(): Promise<PackingSettingsView> {
     return this.queries.execute<GetPackingSettingsQuery, PackingSettingsView>(

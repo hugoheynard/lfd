@@ -7,6 +7,7 @@ import {
   RequireAnyPermission,
 } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetDetachedUnpaidOrdersQuery } from "../application/queries/detached-unpaid-queries.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** des impayés de sites détachés (`sous-comptes.md`
@@ -20,6 +21,7 @@ export class AdminDetachedUnpaidController {
 
   /** Ce que `:companyId` a commandé en site détaché, ou réglait en principal. */
   @Get("companies/:companyId")
+  @AgentRead("Les commandes impayées d'un site détaché de son compte principal")
   @RequireAnyPermission("b2b_accounting:read", "b2b_companies:read")
   async ofCompany(@Param("companyId") companyId: string): Promise<DetachedUnpaidOrdersView> {
     return this.queries.execute<GetDetachedUnpaidOrdersQuery, DetachedUnpaidOrdersView>(

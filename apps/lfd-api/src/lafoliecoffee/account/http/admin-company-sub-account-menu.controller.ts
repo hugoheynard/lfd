@@ -15,6 +15,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { SetSubAccountMenuStateByStaffCommand } from "../application/commands/set-sub-account-menu-state-by-staff.command.js";
 import { SetSubAccountMenuByStaffCommand } from "../application/commands/set-sub-account-menu-by-staff.command.js";
 import { GetSubAccountMenuForStaffQuery } from "../application/queries/get-sub-account-menu-for-staff.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La carte d'un sous-compte**, sur sa fiche client (`carte-des-sites.md`,
@@ -30,6 +31,7 @@ export class AdminCompanySubAccountMenuController {
   ) {}
 
   @Get(":companyId/menu")
+  @AgentRead("La carte d'un site : les articles que ce sous-compte peut commander")
   async read(@Param("companyId") companyId: string): Promise<SubAccountMenuView> {
     return this.queries.execute<GetSubAccountMenuForStaffQuery, SubAccountMenuView>(
       new GetSubAccountMenuForStaffQuery(companyId),

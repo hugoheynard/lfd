@@ -37,6 +37,7 @@ import { QuoteBackorderQuery } from "../application/queries/quote-backorder.quer
 import { QuoteParticularBackorderQuery } from "../application/queries/quote-particular-backorder.query.js";
 import { AbandonBackorderCommand } from "../application/commands/abandon-backorder.command.js";
 import { ListBackordersQuery } from "../application/queries/list-backorders.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le reliquat de commande, vu de l'équipe** (`documentation/commandes/reliquat/reliquat.md`, § 6.3) :
@@ -63,6 +64,7 @@ export class AdminBackordersController {
    * particuliers y sont aussi : la surface est celle de l'équipe.
    */
   @Get()
+  @AgentRead("Les reliquats de commande à traiter, du plus ancien au plus récent")
   async list(
     @Query(new ZodQuery(adminBackorderListQuerySchema)) params: AdminBackorderListQuery,
   ): Promise<readonly AdminBackorderView[]> {

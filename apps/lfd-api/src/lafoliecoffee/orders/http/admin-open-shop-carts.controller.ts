@@ -6,6 +6,7 @@ import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-su
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { EmptyOpenShopCartCommand } from "../application/commands/empty-open-shop-cart.command.js";
 import { ListOpenShopCartsQuery } from "../application/queries/list-open-shop-carts.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **paniers pros en cours de construction**, vus du staff : ce que les
@@ -23,6 +24,7 @@ export class AdminOpenShopCartsController {
   ) {}
 
   @Get()
+  @AgentRead("Les paniers que les clients pros sont en train de composer")
   @RequirePermission("b2b_orders:read")
   async list(): Promise<readonly AdminOpenShopCartView[]> {
     return this.queries.execute<ListOpenShopCartsQuery, readonly AdminOpenShopCartView[]>(

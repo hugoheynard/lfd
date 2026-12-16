@@ -21,6 +21,7 @@ import { SaveBookingPolicyCommand } from "../application/commands/save-booking-p
 import { GetAvailabilityQuery } from "../application/queries/get-availability.query.js";
 import { GetSlotsQuery } from "../application/queries/get-slots.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Commercial › Réglages › Disponibilité** — déclarer quand un prospect peut
@@ -45,6 +46,7 @@ export class AdminAvailabilityController {
   ) {}
 
   @Get()
+  @AgentRead("Les disponibilités du commercial : grille, règles et exceptions")
   availability(): Promise<AvailabilityConfigView> {
     return this.queries.execute<GetAvailabilityQuery, AvailabilityConfigView>(
       new GetAvailabilityQuery(),
@@ -102,6 +104,7 @@ export class AdminAvailabilityController {
    * garantit que le commercial voit exactement ce qu'il vient d'ouvrir.
    */
   @Get("slots")
+  @AgentRead("Les créneaux de rendez-vous ouverts sur une période, tels que le client les voit")
   slots(
     @Query(new ZodQuery(appointmentRangeQuerySchema)) range: AppointmentRangeQuery,
   ): Promise<SlotsView> {

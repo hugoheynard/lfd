@@ -7,6 +7,7 @@ import { StaffPermissions, StaffUserId } from "../../../platform/auth/staff.deco
 import { MarkMyNotificationReadCommand } from "../application/commands/mark-my-notification-read.command.js";
 import { GetMyNotificationsQuery } from "../application/queries/get-my-notifications.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Mes notifications** — celles adressées à un droit que je tiens
@@ -27,6 +28,7 @@ export class MyStaffNotificationsController {
   ) {}
 
   @Get()
+  @AgentRead("Les notifications adressées à la personne connectée, selon ses droits")
   summary(
     @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<StaffNotificationsSummary> {

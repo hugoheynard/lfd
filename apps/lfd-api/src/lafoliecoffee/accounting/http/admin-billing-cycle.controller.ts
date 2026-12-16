@@ -16,6 +16,7 @@ import {
   ExportCycleDraftQuery,
   GetCurrentBillingCycleQuery,
 } from "../application/queries/billing-cycle-queries.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** `?scheme=CORE|B2B` — facultatif, pour ne pas casser l'écran déjà en ligne. */
 const draftFilters = z.strictObject({
@@ -49,6 +50,7 @@ export class AdminBillingCycleController {
 
   /** Le cycle en cours. Ne clôture rien : deux appels rendent la même fenêtre. */
   @Get("current")
+  @AgentRead("La période de facturation en cours, du début à la clôture")
   async current(): Promise<BillingCycleView> {
     return this.queries.execute<GetCurrentBillingCycleQuery, BillingCycleView>(
       new GetCurrentBillingCycleQuery(),

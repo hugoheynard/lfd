@@ -30,6 +30,7 @@ import { GetMyDeliveryRoundsQuery } from "../application/queries/get-my-delivery
 import { GetMyStopStepPhotoQuery } from "../application/queries/get-my-stop-step-photo.query.js";
 import { serveStepPhoto } from "./step-photo-http.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le jour, validé dans sa FORME — le message nomme le paramètre. */
 const dateQuerySchema = z.object({
@@ -60,6 +61,7 @@ export class MyDeliveryRoundController {
   ) {}
 
   @Get()
+  @AgentRead("Les tournées du livreur connecté pour un jour")
   mine(
     @StaffUserId() staffUserId: string,
     @Query(new ZodQuery(dateQuerySchema)) query: DateQuery,
@@ -70,6 +72,7 @@ export class MyDeliveryRoundController {
   }
 
   @Get(":roundId")
+  @AgentRead("Une tournée du livreur connecté : ses arrêts dans l'ordre")
   round(
     @StaffUserId() staffUserId: string,
     @Param("roundId") roundId: string,

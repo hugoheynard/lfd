@@ -31,6 +31,7 @@ import { ArchiveOrderTimeLimitCommand } from "../application/archive-order-time-
 import { RestoreOrderTimeLimitCommand } from "../application/restore-order-time-limit.js";
 import { SetOrderTimeLimitCommand } from "../application/set-order-time-limit.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Points d'arrêt de prise de commande** — jusqu'à quand on accepte une
@@ -56,6 +57,7 @@ export class OrderTimeLimitController {
   ) {}
 
   @Get()
+  @AgentRead("Les heures limites de commande réglées par produit ou par famille du référentiel")
   list(): Promise<readonly OrderTimeLimitListItem[]> {
     return this.queries.execute<ListOrderTimeLimitsQuery, readonly OrderTimeLimitListItem[]>(
       new ListOrderTimeLimitsQuery(),
@@ -64,6 +66,7 @@ export class OrderTimeLimitController {
 
   /** La limite effective d'un produit et sa provenance, pour sa fiche. */
   @Get("effective/:productId")
+  @AgentRead("L'heure limite de commande qui s'applique à un produit, et la règle dont elle vient")
   effective(@Param("productId") productId: string): Promise<EffectiveOrderTimeLimitView> {
     return this.queries.execute<ExplainProductOrderTimeLimitQuery, EffectiveOrderTimeLimitView>(
       new ExplainProductOrderTimeLimitQuery(productId),
@@ -76,6 +79,7 @@ export class OrderTimeLimitController {
    * sans demander le droit de la régler.
    */
   @Get("general-cutoff")
+  @AgentRead("L'heure limite générale de commande, vue du référentiel")
   generalCutoff(): Promise<GeneralOrderCutoffView> {
     return this.queries.execute<GetGeneralOrderCutoffQuery, GeneralOrderCutoffView>(
       new GetGeneralOrderCutoffQuery(),

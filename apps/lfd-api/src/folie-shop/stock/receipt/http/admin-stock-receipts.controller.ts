@@ -35,6 +35,7 @@ import {
   type ReceivingBinBody,
   type RecordScansBody,
 } from "./stock-receipt-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les réceptions de la Folie Shop** — ouvrir, compter au scan ou à la main,
@@ -54,6 +55,7 @@ export class AdminStockReceiptsController {
 
   /** Les réceptions en cours (`?status=counting`, par défaut) ou validées. */
   @Get()
+  @AgentRead("Les réceptions de la Folie Shop, en cours ou validées")
   list(
     @Query(new ZodQuery(receiptStatusQuerySchema)) query: ReceiptStatusQuery,
   ): Promise<readonly ReceiptSummary[]> {
@@ -64,6 +66,7 @@ export class AdminStockReceiptsController {
 
   /** Les conteneurs arrivés dont la réception n'est pas encore ouverte. */
   @Get("awaited")
+  @AgentRead("Les conteneurs de la Folie Shop arrivés, sans réception ouverte")
   awaited(): Promise<readonly AwaitedShipment[]> {
     return this.queries.execute<ListAwaitedShipmentsQuery, readonly AwaitedShipment[]>(
       new ListAwaitedShipmentsQuery(),
@@ -71,12 +74,14 @@ export class AdminStockReceiptsController {
   }
 
   @Get(":id")
+  @AgentRead("Une réception de la Folie Shop : pièces attendues et comptées")
   one(@Param("id") id: string): Promise<ReceiptView> {
     return this.queries.execute<GetReceiptQuery, ReceiptView>(new GetReceiptQuery(id));
   }
 
   /** Les commandes auxquelles rattacher une pièce non annoncée de ce SKU. */
   @Get(":id/unexpected/:sku/order-items")
+  @AgentRead("Les commandes fournisseur auxquelles rattacher une pièce non annoncée")
   attachable(
     @Param("id") id: string,
     @Param("sku") sku: string,

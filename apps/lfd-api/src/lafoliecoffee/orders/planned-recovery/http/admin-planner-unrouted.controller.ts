@@ -19,6 +19,7 @@ import type { AuthenticatedStaffRequest } from "../../../../platform/auth/staff-
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { DraftUnroutedPlannedColumnCommand } from "../application/commands/draft-unrouted-planned-column.command.js";
 import { ListUnroutedPlannedColumnsQuery } from "../application/queries/list-unrouted-planned-columns.query.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les commandes planifiées à reprendre**
@@ -38,6 +39,7 @@ export class AdminPlannerUnroutedController {
   ) {}
 
   @Get()
+  @AgentRead("Les commandes planifiées manquées faute de mode ou d'heure, à reprendre")
   @RequirePermission("b2b_subscriptions:read")
   async list(): Promise<readonly UnroutedPlannedColumnView[]> {
     return this.queries.execute<

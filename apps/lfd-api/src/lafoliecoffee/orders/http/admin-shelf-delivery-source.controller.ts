@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetShelfDeliverySourceQuery } from "../application/queries/get-shelf-delivery-source.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La vitrine d'une livraison sur stock**, pour la saisie de l'équipe.
@@ -20,6 +21,7 @@ export class AdminShelfDeliverySourceController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("shelf-delivery-source")
+  @AgentRead("La vitrine d'où part une livraison servie sur stock")
   @RequirePermission("b2b_place_order:write")
   async read(): Promise<ShelfDeliverySourceView> {
     return this.queries.execute<GetShelfDeliverySourceQuery, ShelfDeliverySourceView>(

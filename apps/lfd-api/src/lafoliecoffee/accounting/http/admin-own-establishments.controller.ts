@@ -13,6 +13,7 @@ import { DeclareOwnEstablishmentCommand } from "../application/commands/declare-
 import { WithdrawOwnEstablishmentCommand } from "../application/commands/withdraw-own-establishment.command.js";
 import { ListOwnEstablishmentsQuery } from "../application/queries/collection-test-queries.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Nos établissements** — les sociétés clientes déclarées « à nous », seules
@@ -29,6 +30,7 @@ export class AdminOwnEstablishmentsController {
   ) {}
 
   @Get()
+  @AgentRead("Les sociétés clientes déclarées comme nos propres établissements")
   list(): Promise<OwnEstablishmentsView> {
     return this.queries.execute<ListOwnEstablishmentsQuery, OwnEstablishmentsView>(
       new ListOwnEstablishmentsQuery(),

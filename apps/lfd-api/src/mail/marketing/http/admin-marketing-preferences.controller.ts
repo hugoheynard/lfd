@@ -31,6 +31,7 @@ import {
   mailPreferencesQuerySchema,
 } from "./admin-marketing-preference-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les désinscriptions et accords**, vus par le staff (plan
@@ -53,6 +54,9 @@ export class AdminMarketingPreferencesController {
 
   /** Le registre, les lignes les plus récentes d'abord, par espace et par état. */
   @Get()
+  @AgentRead(
+    "Le registre des désinscriptions et des accords marketing par e-mail, par espace et par état",
+  )
   list(
     @Query(new ZodQuery(mailPreferencesQuerySchema)) params: MailPreferencesQueryParams,
   ): Promise<MailPreferenceListView> {
@@ -105,6 +109,9 @@ export class AdminMarketingPreferencesController {
 
   /** Les lignes trouvées, figées à l'instant de la recherche ; `403` hors de son auteur ou après 5 minutes. */
   @Get("searches/:searchId")
+  @AgentRead(
+    "Les désinscriptions trouvées par une recherche d'adresse déjà lancée ; réservé à son auteur, cinq minutes",
+  )
   searchResults(
     @Param("searchId") searchId: string,
     @StaffUserId() staffUserId: string,
@@ -116,6 +123,7 @@ export class AdminMarketingPreferencesController {
 
   /** Une ligne et la preuve de son accord — adresse masquée. */
   @Get(":id")
+  @AgentRead("Une désinscription ou un accord marketing et sa preuve, adresse masquée")
   detail(@Param("id") id: string): Promise<MailPreferenceDetailView> {
     return this.queries.execute<GetMarketingPreferenceQuery, MailPreferenceDetailView>(
       new GetMarketingPreferenceQuery(id),
@@ -154,6 +162,9 @@ export class AdminMarketingPreferencesController {
 
   /** L'adresse en clair ; `403` nommé sans consultation en cours. */
   @Get(":id/recipient")
+  @AgentRead(
+    "L'adresse en clair d'une désinscription ou d'un accord ; demande une consultation en cours",
+  )
   recipient(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,

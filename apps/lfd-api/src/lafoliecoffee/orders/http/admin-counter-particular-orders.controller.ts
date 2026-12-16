@@ -21,6 +21,7 @@ import {
 } from "../application/commands/place-particular-order-at-counter.command.js";
 import { EstimateParticularOrderAtCounterQuery } from "../application/queries/estimate-particular-order-at-counter.query.js";
 import { ReadCounterParticularShelfPricesQuery } from "../application/queries/read-counter-particular-shelf-prices.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface de la **commande d'un particulier notée au comptoir**, à régler à
@@ -45,6 +46,7 @@ export class AdminCounterParticularOrdersController {
    * catalogue entier ni un prix pro (§ 5).
    */
   @Get("shelf-prices")
+  @AgentRead("Les articles et prix publics pour une commande de particulier au comptoir")
   @RequirePermission("b2b_place_order:write")
   shelfPrices(): Promise<CustomerShelfPricesView> {
     return this.queries.execute<ReadCounterParticularShelfPricesQuery, CustomerShelfPricesView>(

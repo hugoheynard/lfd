@@ -63,6 +63,7 @@ import { GetOrderHandoverProofQuery } from "../application/queries/get-order-han
 import type { StoredDocument } from "../../../platform/storage/document-store.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les commandes **vues du staff** — et, depuis la saisie assistée, prises par
@@ -197,6 +198,9 @@ export class AdminOrdersController {
    * `to_review` exige `b2b_order_review:read` (`403` sinon).
    */
   @Get()
+  @AgentRead(
+    "La liste des commandes, la plus récente d'abord ; filtrable par client, jour, état et mode",
+  )
   async list(
     @Query(new ZodQuery(adminOrdersQuerySchema)) filters: AdminOrdersQuery,
     @StaffPermissions() permissions: readonly StaffPermission[],
@@ -263,6 +267,7 @@ export class AdminOrdersController {
    * n'y sont que pour qui a `lfc_product_limit_override:read`.
    */
   @Get(":id")
+  @AgentRead("Une commande en détail : lignes, montants, état et qui l'a passée")
   async one(
     @Param("id") id: string,
     @StaffPermissions() permissions: readonly StaffPermission[],
@@ -278,6 +283,9 @@ export class AdminOrdersController {
    * Même garde que le détail : `b2b_orders:read`, par le verbe.
    */
   @Get(":id/history")
+  @AgentRead(
+    "L'historique d'une commande : deux cents faits au plus, du plus récent au plus ancien",
+  )
   history(@Param("id") id: string): Promise<readonly ActivityEventView[]> {
     return this.queries.execute<GetAdminOrderHistoryQuery, readonly ActivityEventView[]>(
       new GetAdminOrderHistoryQuery(id),
@@ -293,6 +301,7 @@ export class AdminOrdersController {
    * la porte d'un client ni sa signature. Les deux pièces suivent.
    */
   @Get(":id/delivery-proof")
+  @AgentRead("La preuve de livraison d'une commande : remise en main propre ou dépôt")
   @RequirePermission(DELIVERY_PROOF_PERMISSION)
   handoverProof(@Param("id") id: string): Promise<OrderHandoverProofResponse> {
     return this.queries.execute<GetOrderHandoverProofQuery, OrderHandoverProofResponse>(

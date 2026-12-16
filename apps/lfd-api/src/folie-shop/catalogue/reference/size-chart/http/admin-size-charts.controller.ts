@@ -25,6 +25,7 @@ import {
   type DeclareSizeChartBody,
   type RenameSizeChartBody,
 } from "./size-chart-payloads.js";
+import { AgentRead } from "../../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les grilles de tailles de la Folie Shop** — la grille elle-même : la
@@ -44,6 +45,7 @@ export class AdminSizeChartsController {
 
   /** Les grilles en service (`?status=active`, par défaut) ou archivées. */
   @Get()
+  @AgentRead("Les grilles de tailles de la Folie Shop")
   list(
     @Query(new ZodQuery(listedStatusQuerySchema)) query: ListedStatusQuery,
   ): Promise<readonly FolieShopSizeChartView[]> {
@@ -54,6 +56,7 @@ export class AdminSizeChartsController {
 
   /** Une grille ; 404 si elle n'existe pas ou a été supprimée. */
   @Get(":id")
+  @AgentRead("Une grille de tailles de la Folie Shop")
   one(@Param("id") id: string): Promise<FolieShopSizeChartView> {
     return this.queries.execute<GetSizeChartQuery, SizeChartView>(new GetSizeChartQuery(id));
   }

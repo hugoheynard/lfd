@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { ListProspectsQuery } from "../application/queries/list-prospects.query.js";
 import type { ProspectView } from "@lfd/backoffice-contracts";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **staff** du module croissance : la file des **prospects** — les
@@ -18,6 +19,7 @@ export class AdminProspectsController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les établissements démarchés qui ne sont pas encore clients")
   list(): Promise<ProspectView[]> {
     return this.queries.execute<ListProspectsQuery, ProspectView[]>(new ListProspectsQuery());
   }

@@ -27,6 +27,7 @@ import { RestoreAllergenCategoryCommand } from "../application/restore-allergen-
 import { RestoreAllergenEntryCommand } from "../application/restore-allergen-entry.js";
 import { ReviseAllergenEntryCommand } from "../application/revise-allergen-entry.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **L'administration du référentiel d'allergènes** — l'écran staff, pas la
@@ -54,6 +55,9 @@ export class AllergenController {
 
   /** Le référentiel entier — catégories, entrées, archivage compris. */
   @Get()
+  @AgentRead(
+    "Le référentiel complet des allergènes pour l'administrer, entrées archivées comprises",
+  )
   list(): Promise<AllergenCategoryAdminView[]> {
     return this.queries.execute<ListAllergenCatalogueQuery, AllergenCategoryAdminView[]>(
       new ListAllergenCatalogueQuery(),

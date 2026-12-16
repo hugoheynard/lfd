@@ -21,6 +21,7 @@ import {
   provisionalChoiceOf,
   provisionalPrintPayloadSchema,
 } from "./provisional-print.payload-schema.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const DAY = new ZodParam(productionBatchQuerySchema.shape.date, "date");
 
@@ -44,6 +45,7 @@ export class ProvisionalPrintController {
 
   /** L'état de la fenêtre : arrêté ou non, rayons ou postes, commandes, impressions. */
   @Get("batch/:date/print-options")
+  @AgentRead("L'état de l'impression du dossier d'une journée, et les impressions déjà faites")
   printOptions(@Param("date", DAY) date: string): Promise<ProductionPrintOptionsView> {
     return this.queries.execute<GetPrintOptionsQuery, ProductionPrintOptionsView>(
       new GetPrintOptionsQuery(date),

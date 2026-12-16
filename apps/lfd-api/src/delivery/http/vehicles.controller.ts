@@ -17,6 +17,7 @@ import { ReactivateVehicleCommand } from "../application/commands/reactivate-veh
 import { RetireVehicleCommand } from "../application/commands/retire-vehicle.command.js";
 import { ListVehiclesQuery } from "../application/queries/list-vehicles.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La flotte** — Livraison → Véhicules
@@ -39,6 +40,7 @@ export class VehiclesController {
    * départ demande de voir ce réglage, jamais de le modifier.
    */
   @Get()
+  @AgentRead("Les véhicules de livraison et leurs caractéristiques")
   @RequireAnyPermission("delivery_settings:read", "delivery_rounds:read")
   list(): Promise<VehiclesView> {
     return this.queries.execute<ListVehiclesQuery, VehiclesView>(new ListVehiclesQuery());

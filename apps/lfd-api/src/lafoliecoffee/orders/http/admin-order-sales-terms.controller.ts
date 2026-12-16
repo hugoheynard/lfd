@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetOrderSalesTermsQuery } from "../application/queries/get-order-sales-terms.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les CGV d'une commande**, vues du staff — le texte, sa révision et le PDF
@@ -21,6 +22,7 @@ export class AdminOrderSalesTermsController {
 
   /** `salesTerms: null` pour une commande passée avant l'enregistrement de la version. */
   @Get(":id/sales-terms")
+  @AgentRead("Les conditions générales de vente en vigueur quand la commande a été passée")
   salesTerms(@Param("id") id: string): Promise<OrderSalesTermsResponse> {
     return this.queries.execute<GetOrderSalesTermsQuery, OrderSalesTermsResponse>(
       new GetOrderSalesTermsQuery(id),

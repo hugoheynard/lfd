@@ -14,6 +14,7 @@ import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ResolveProblemCommand } from "../application/commands/resolve-problem.command.js";
 import { GetProductionWorksheetQuery } from "../application/queries/get-production-worksheet.query.js";
 import { ListOpenProductionProblemsQuery } from "../application/queries/list-open-production-problems.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le code de retour d'un geste qui n'a rien à rendre — le client relit. */
 const NO_CONTENT = 204;
@@ -44,6 +45,7 @@ export class ProductionSupervisionController {
 
   /** La colonne 1 — la fiche d'atelier du jour, comme `GET admin/production/worksheet`. */
   @Get("preparation")
+  @AgentRead("La préparation du fournil d'un jour, vue de la Supervision")
   preparation(
     @Query(new ZodQuery(productionWorksheetQuerySchema)) query: ProductionWorksheetQuery,
   ): Promise<ProductionWorksheetView> {
@@ -54,6 +56,7 @@ export class ProductionSupervisionController {
 
   /** Les problèmes ouverts du fournil, ce jour-là : en rouge jusqu'à « Marquer traité ». */
   @Get("production-problems")
+  @AgentRead("Les problèmes du fournil encore ouverts un jour donné")
   productionProblems(
     @Query(new ZodQuery(productionWorksheetQuerySchema)) query: ProductionWorksheetQuery,
   ): Promise<ProductionProblemsView> {

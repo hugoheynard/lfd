@@ -14,6 +14,7 @@ import { EnterPackedResupplyLineCommand } from "../application/resupplies/enter-
 import { ListPackingResuppliesQuery } from "../application/resupplies/list-packing-resupplies.query.js";
 import { packingDayOf } from "./packing-day-path.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** Le code de retour d'un geste qui n'a rien à rendre — le client relit la liste. */
 const NO_CONTENT = 204;
@@ -39,6 +40,7 @@ export class PackingResuppliesController {
   ) {}
 
   @Get()
+  @AgentRead("Les réassorts de boutique à coliser un jour donné")
   list(@Param("date") date: string): Promise<PackingResuppliesView> {
     return this.queries.execute<ListPackingResuppliesQuery, PackingResuppliesView>(
       new ListPackingResuppliesQuery(packingDayOf(date)),

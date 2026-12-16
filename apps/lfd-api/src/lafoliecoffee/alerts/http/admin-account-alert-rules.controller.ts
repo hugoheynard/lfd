@@ -25,6 +25,7 @@ import { ClearAccountAlertOverrideCommand } from "../application/commands/clear-
 import { SaveAccountAlertOverrideCommand } from "../application/commands/save-account-alert-override.command.js";
 import { GetAccountAlertRulesQuery } from "../application/queries/get-account-alert-rules.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les alertes **vues depuis un compte** (fiche client, onglet Alertes) : la règle
@@ -44,6 +45,7 @@ export class AdminAccountAlertRulesController {
   ) {}
 
   @Get()
+  @AgentRead("Les règles d'alerte qui s'appliquent à un client, dérogations comprises")
   async list(@Param("companyId") companyId: string): Promise<AccountAlertRuleView[]> {
     return this.queries.execute<GetAccountAlertRulesQuery, AccountAlertRuleView[]>(
       new GetAccountAlertRulesQuery(companyId),

@@ -10,6 +10,7 @@ import { UnblockDirectDebitCommand } from "../application/commands/unblock-direc
 import { ListDirectDebitBlocksQuery } from "../application/queries/list-direct-debit-blocks.query.js";
 import { blockDirectDebitPayloadSchema, type BlockDirectDebitPayload } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Surface **comptabilité** du blocage du prélèvement.
@@ -35,6 +36,7 @@ export class AdminDirectDebitBlocksController {
 
   /** Les sociétés au crédit mensuel, bloquées ou non. */
   @Get()
+  @AgentRead("Les clients au crédit mensuel, prélèvement bloqué ou non")
   list(): Promise<readonly DirectDebitBlockView[]> {
     return this.queries.execute<ListDirectDebitBlocksQuery, readonly DirectDebitBlockView[]>(
       new ListDirectDebitBlocksQuery(),

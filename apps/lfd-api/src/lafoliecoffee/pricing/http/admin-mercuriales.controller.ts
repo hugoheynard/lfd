@@ -4,6 +4,7 @@ import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ListMercurialesAcceptingPromotionQuery } from "../application/queries/list-mercuriales-accepting-promotion.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les mercuriales, tous clients confondus** — ce qu'une autre page demande
@@ -17,6 +18,7 @@ export class AdminMercurialesController {
 
   /** « Clients à tarif négocié : N mercuriales l'acceptent » (`plan-la-mercuriale-decide.md`, § 7). */
   @Get("accepting-promotion/:promotionId")
+  @AgentRead("Les mercuriales qui acceptent une promotion, et leur nombre")
   async accepting(
     @Param("promotionId") promotionId: string,
   ): Promise<MercurialesAcceptingPromotionView> {

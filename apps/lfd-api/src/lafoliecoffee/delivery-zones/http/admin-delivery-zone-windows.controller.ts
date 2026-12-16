@@ -17,6 +17,7 @@ import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.j
 import { ListPostalCodeWindowSourcesQuery } from "../application/list-postal-code-window-sources.query.js";
 import { GetDeliveryZoneWindowsQuery } from "../application/get-delivery-zone-windows.query.js";
 import { SaveDeliveryZoneWindowsCommand } from "../application/save-delivery-zone-windows.command.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /** Une fiche client a une poignée d'adresses ; au-delà, l'appel est une faute. */
 const MAX_POSTAL_CODES = 50;
@@ -64,6 +65,7 @@ export class AdminDeliveryZoneWindowsController {
    * le droit de régler les zones.
    */
   @Get("window-sources")
+  @AgentRead("D'où viennent les fenêtres de livraison de chaque code postal donné")
   @RequireAnyPermission("delivery_fee:read", "b2b_companies:read")
   windowSources(
     @Query(new ZodQuery(windowSourcesSchema)) query: z.infer<typeof windowSourcesSchema>,
@@ -75,6 +77,7 @@ export class AdminDeliveryZoneWindowsController {
   }
 
   @Get(":id/windows")
+  @AgentRead("Les fenêtres horaires d'une zone de livraison, et leurs règles")
   windows(@Param("id") id: string): Promise<DeliveryZoneWindowsView> {
     return this.queries.execute<GetDeliveryZoneWindowsQuery, DeliveryZoneWindowsView>(
       new GetDeliveryZoneWindowsQuery(id),

@@ -33,6 +33,7 @@ import { SetPayerBillingModeCommand } from "../application/commands/set-payer-bi
 import { GetBillingRhythmsCalendarQuery } from "../application/queries/get-billing-rhythms-calendar.query.js";
 import { GetPayerBillingModeQuery } from "../application/queries/get-payer-billing-mode.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les dates des modes de facturation, le mode des payeurs** (plan
@@ -90,6 +91,7 @@ export class AdminBillingModesController {
    * du lot. Lecture seule ; 404 si l'entité n'existe pas.
    */
   @Get(":id/billing-modes/calendar")
+  @AgentRead("Les clôtures, avis et échéances d'un mois, pour chaque rythme de facturation")
   async rhythmsCalendar(
     @Param("id") id: string,
     @Query(new ZodQuery<BillingRhythmsCalendarQuery>(billingRhythmsCalendarQuerySchema))
@@ -102,6 +104,7 @@ export class AdminBillingModesController {
 
   /** Le mode d'un payeur, ses dates programmées et ses trois prochaines clôtures. */
   @Get(":id/payers/:companyId/billing-mode")
+  @AgentRead("Le rythme de facturation d'un client et ses prochaines clôtures")
   async payerMode(
     @Param("id") id: string,
     @Param("companyId") companyId: string,

@@ -27,6 +27,7 @@ import { SaveOrderDraftCommand } from "../application/commands/save-order-draft.
 import { GetOrderDraftQuery } from "../application/queries/get-order-draft.query.js";
 import { ListOrderDraftSummariesQuery } from "../application/queries/list-order-draft-summaries.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Les **brouillons de commande** du back-office — une saisie interrompue,
@@ -58,6 +59,7 @@ export class AdminOrderDraftsController {
    * `:companyId` : la route sans segment ne doit pas lui être confondue.
    */
   @Get()
+  @AgentRead("Les brouillons de commande en attente, sans leur contenu")
   @RequirePermission("b2b_place_order:write")
   async list(): Promise<readonly OrderDraftSummaryView[]> {
     return this.queries.execute<ListOrderDraftSummariesQuery, readonly OrderDraftSummaryView[]>(
@@ -67,6 +69,7 @@ export class AdminOrderDraftsController {
 
   /** Le brouillon de cette société — `{ draft: null }` s'il n'y en a pas. */
   @Get(":companyId")
+  @AgentRead("Le brouillon de commande d'un client")
   @RequirePermission("b2b_place_order:write")
   async one(@Param("companyId") companyId: string): Promise<OrderDraftResponse> {
     const draft = await this.queries.execute<GetOrderDraftQuery, OrderDraftView | null>(

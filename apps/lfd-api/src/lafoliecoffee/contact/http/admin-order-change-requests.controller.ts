@@ -18,6 +18,7 @@ import { ApplyOrderChangeCommand } from "../application/commands/apply-order-cha
 import { RefuseOrderChangeCommand } from "../application/commands/refuse-order-change.command.js";
 import { QuoteOrderChangeQuery } from "../application/queries/quote-order-change.query.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Répondre à une demande de modification** dans la boîte « Demandes
@@ -39,6 +40,7 @@ export class AdminOrderChangeRequestsController {
    * (`@StaffPermissions()`) pour annoncer ce que l'application dépasserait.
    */
   @Get("quote")
+  @AgentRead("Le devis d'une demande de modification de commande en attente")
   quote(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,

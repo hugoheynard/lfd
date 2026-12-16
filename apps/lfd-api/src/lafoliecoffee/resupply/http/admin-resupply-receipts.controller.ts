@@ -38,6 +38,7 @@ import { ReceiveSiteResupplyCommand } from "../application/receive-site-resupply
 import { WithdrawUnorderedReceiptLineCommand } from "../application/withdraw-unordered-receipt-line.command.js";
 import { skuParam } from "./resupply-params.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La réception du réapprovisionnement** — Comptoir › Réassort boutique
@@ -66,6 +67,7 @@ export class AdminResupplyReceiptsController {
    * comptoir.
    */
   @Get("articles")
+  @AgentRead("Les articles qu'on peut réceptionner ou mettre dans un modèle de réassort, sans prix")
   @RequireAnyPermission("handover_counter:read", "resupply_templates:read")
   articles(): Promise<readonly ResupplyArticleView[]> {
     return this.queries.execute<ListResupplyArticlesQuery, readonly ResupplyArticleView[]>(
@@ -74,6 +76,7 @@ export class AdminResupplyReceiptsController {
   }
 
   @Get(":siteId/:day")
+  @AgentRead("Les réassorts reçus par un point un jour donné, avec le stock estimé")
   @RequirePermission("handover_counter:read")
   read(
     @Param("siteId") siteId: string,

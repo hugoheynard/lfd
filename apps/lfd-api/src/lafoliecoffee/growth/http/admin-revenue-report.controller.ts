@@ -15,6 +15,7 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetRevenueBarsQuery } from "../application/queries/get-revenue-bars.query.js";
 import { GetRevenueReportQuery } from "../application/queries/get-revenue-report.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le chiffre d'affaires** — `GET /admin/growth/revenue`
@@ -28,6 +29,7 @@ export class AdminRevenueReportController {
 
   /** Le mois en cours par défaut, un mois passé (`month`), ou 30, 90, 365 jours glissants. */
   @Get()
+  @AgentRead("Le chiffre d'affaires d'un mois ou d'une période glissante")
   read(
     @Query(new ZodQuery(revenueReportQuerySchema)) query: RevenueReportQuery,
   ): Promise<RevenueReportView> {
@@ -38,6 +40,7 @@ export class AdminRevenueReportController {
 
   /** En barres : 31 jours (par défaut), 8 semaines ou 12 mois. */
   @Get("bars")
+  @AgentRead("Le chiffre d'affaires en barres, par jour, semaine ou mois")
   bars(
     @Query(new ZodQuery(revenueBarsQuerySchema)) query: RevenueBarsQuery,
   ): Promise<RevenueBarsView> {

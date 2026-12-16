@@ -10,6 +10,7 @@ import {
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ReadActivityJournalQuery } from "../application/queries/read-activity-journal.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le **journal d'activité**, en lecture — qui a fait quoi, tous modules
@@ -26,6 +27,7 @@ export class AdminActivityController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Le journal d'activité du back-office : qui a fait quoi, tous modules")
   read(
     @Query(new ZodQuery(activityQuerySchema)) filters: ActivityQuery,
   ): Promise<ActivityPageView> {

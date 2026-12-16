@@ -36,6 +36,7 @@ import { ReorderWorkstationsCommand } from "../application/commands/reorder-work
 import { SetFinishingWorkstationCommand } from "../application/commands/set-finishing-workstation.command.js";
 import { SetWorkstationTrackingLevelCommand } from "../application/commands/set-workstation-tracking-level.command.js";
 import { ListWorkstationsQuery } from "../application/queries/list-workstations.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Prod manager › Postes** (`documentation/fournil/les-postes-du-fournil.md`, § 3.8),
@@ -54,6 +55,7 @@ export class ProductionWorkstationsController {
   ) {}
 
   @Get()
+  @AgentRead("Les postes du fournil et les produits affectés à chacun")
   list(): Promise<WorkstationsPageView> {
     return this.queries.execute<ListWorkstationsQuery, WorkstationsPageView>(
       new ListWorkstationsQuery(),

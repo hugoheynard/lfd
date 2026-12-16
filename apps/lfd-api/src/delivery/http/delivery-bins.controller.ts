@@ -9,6 +9,7 @@ import { VoidDeliveryBinCommand } from "../application/commands/void-delivery-bi
 import { GetDeliveryBinQuery } from "../application/queries/get-delivery-bin.query.js";
 import { GetDeliveryOrderBinsQuery } from "../application/queries/get-delivery-order-bins.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /** La commande dont on lit les bacs, validée dans sa FORME. */
 const orderQuerySchema = z.object({
@@ -61,6 +62,7 @@ export class DeliveryBinsController {
   ) {}
 
   @Get()
+  @AgentRead("Les bacs de livraison d'une commande")
   @RequireAnyPermission("production_packing:write", "delivery_loading:write")
   orderBins(
     @Query(new ZodQuery(orderQuerySchema)) query: OrderQuery,
@@ -71,6 +73,7 @@ export class DeliveryBinsController {
   }
 
   @Get(":binId")
+  @AgentRead("Un bac de livraison et son contenu, par son identifiant")
   @RequireAnyPermission("production_packing:read", "delivery_loading:read")
   bin(@Param("binId") binId: string): Promise<DeliveryBinDetailView> {
     return this.queries.execute<GetDeliveryBinQuery, DeliveryBinDetailView>(

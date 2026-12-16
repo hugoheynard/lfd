@@ -11,6 +11,7 @@ import { GetLandedCostsQuery } from "../application/get-landed-costs.js";
 import { WithdrawLandedCostCommand } from "../application/withdraw-landed-cost.js";
 import type { LandedCostsView } from "../domain/ports/landed-costs.reader.js";
 import { addLandedCostSchema, type AddLandedCostBody } from "./landed-cost-payloads.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les frais d'approche d'un conteneur** — les lire, en ajouter, en retirer
@@ -29,6 +30,7 @@ export class AdminLandedCostsController {
   ) {}
 
   @Get(":shipmentId")
+  @AgentRead("Les frais d'approche d'un conteneur de la Folie Shop")
   of(@Param("shipmentId") shipmentId: string): Promise<LandedCostsView> {
     return this.queries.execute<GetLandedCostsQuery, LandedCostsView>(
       new GetLandedCostsQuery(shipmentId),

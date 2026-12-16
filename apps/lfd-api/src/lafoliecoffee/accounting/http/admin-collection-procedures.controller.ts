@@ -7,6 +7,7 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { flagFilter, idFilter } from "../../../platform/shared/http/query-filters.js";
 import { ListCollectionProceduresQuery } from "../application/queries/collection-procedure-queries.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const procedureListFilters = z.strictObject({ legalEntityId: idFilter, includeClosed: flagFilter });
 
@@ -22,6 +23,7 @@ export class AdminCollectionProceduresController {
 
   /** Ouvertes et à venir ; `includeClosed=true` ajoute les closes des trois derniers mois. */
   @Get()
+  @AgentRead("Les procédures de prélèvement ouvertes et à venir, et les closes sur demande")
   list(
     @Query(new ZodQuery(procedureListFilters)) filters: z.infer<typeof procedureListFilters>,
   ): Promise<CollectionProcedureListView> {

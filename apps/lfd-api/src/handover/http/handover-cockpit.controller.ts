@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { GetCockpitHandoversQuery } from "../application/queries/get-cockpit-handovers.query.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 const cockpitHandoversQuerySchema = z.object({
   jour: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "jour attendu au format AAAA-MM-JJ"),
@@ -28,6 +29,9 @@ export class HandoverCockpitController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get("handovers")
+  @AgentRead(
+    "Combien de commandes d'un jour sont remises, au retrait et en livraison ; des compteurs, aucune commande",
+  )
   handovers(
     @Query(new ZodQuery(cockpitHandoversQuerySchema)) query: CockpitHandoversQuery,
   ): Promise<CockpitHandoversView> {

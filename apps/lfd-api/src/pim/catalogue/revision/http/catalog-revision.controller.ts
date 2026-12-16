@@ -24,6 +24,7 @@ import {
   type TakenRevision,
 } from "../application/take-catalog-revision.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le libellé qu'on donne à une ancre. Facultatif : la plupart des captures sont
@@ -53,6 +54,7 @@ export class CatalogRevisionController {
    * un article — sans construire la capture.
    */
   @Get("overview")
+  @AgentRead("La synthèse du catalogue du référentiel : fiches et articles, comptés")
   overview(): Promise<CatalogOverviewView> {
     return this.queries.execute<GetCatalogOverviewQuery, CatalogOverviewView>(
       new GetCatalogOverviewQuery(),
@@ -61,6 +63,7 @@ export class CatalogRevisionController {
 
   /** Les ancres, de la plus récente à la plus ancienne. */
   @Get()
+  @AgentRead("Les révisions du catalogue, de la plus récente à la plus ancienne")
   list(): Promise<readonly CatalogRevisionRowView[]> {
     return this.queries.execute<ListCatalogRevisionsQuery, readonly CatalogRevisionRowView[]>(
       new ListCatalogRevisionsQuery(),
@@ -79,6 +82,7 @@ export class CatalogRevisionController {
    * « retiré », et c'est voulu : on regarde parfois en arrière.
    */
   @Get(":from/diff/:to")
+  @AgentRead("Ce qui a changé dans le catalogue entre deux révisions")
   diff(@Param("from") from: string, @Param("to") to: string): Promise<CatalogRevisionDiffView> {
     return this.queries.execute<DiffCatalogRevisionsQuery, CatalogRevisionDiffView>(
       new DiffCatalogRevisionsQuery(from, to),

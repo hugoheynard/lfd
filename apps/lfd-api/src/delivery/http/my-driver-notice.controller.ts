@@ -12,6 +12,7 @@ import { ZodBody } from "../../platform/shared/http/zod-body.pipe.js";
 import { AcknowledgeDriverNoticeCommand } from "../application/commands/acknowledge-driver-notice.command.js";
 import { GetMyDriverNoticeQuery } from "../application/queries/get-my-driver-notice.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **« Mes données »** — le texte d'information du livreur et son accusé de
@@ -31,6 +32,7 @@ export class MyDriverNoticeController {
   ) {}
 
   @Get()
+  @AgentRead("Le texte d'information du livreur connecté sur ses données, et s'il l'a lu")
   notice(@StaffUserId() staffUserId: string): Promise<MyDriverNoticeView> {
     return this.queries.execute<GetMyDriverNoticeQuery, MyDriverNoticeView>(
       new GetMyDriverNoticeQuery(staffUserId),

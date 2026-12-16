@@ -13,6 +13,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CancelPayerCollectionMeansCommand } from "../application/commands/cancel-payer-collection-means.command.js";
 import { SetPayerCollectionMeansCommand } from "../application/commands/set-payer-collection-means.command.js";
 import { GetPayerCollectionMeansQuery } from "../application/queries/get-payer-collection-means.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Le moyen d'encaissement d'un payeur** — prélèvement ou virement (plan
@@ -32,6 +33,9 @@ export class AdminPayerCollectionMeansController {
 
   /** Le moyen en vigueur, depuis quand, et le programmé. */
   @Get(":id/payers/:companyId/collection-means")
+  @AgentRead(
+    "Le moyen d'encaissement d'un client : prélèvement ou virement, et le changement programmé",
+  )
   async read(
     @Param("id") id: string,
     @Param("companyId") companyId: string,

@@ -20,6 +20,7 @@ import { GetHandoverQueueQuery } from "../application/queries/get-handover-queue
 import { GetHandoverQuery } from "../application/queries/get-handover.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
 import { dayFilter } from "../../platform/shared/http/query-filters.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * Le chemin de cette surface. Le QR d'un client n'encode pas ce chemin mais la
@@ -88,6 +89,7 @@ export class HandoverController {
    * (périmètre `counter`). La journée entière est à la Supervision.
    */
   @Get("file")
+  @AgentRead("La file du comptoir : les commandes à remettre au retrait un jour de service")
   async queue(
     @Query(new ZodQuery(queueFilters)) filters: z.infer<typeof queueFilters>,
   ): Promise<HandoverQueueView> {
@@ -165,6 +167,7 @@ export class HandoverController {
    * poste où quelqu'un attend en face.
    */
   @Get("order/:id")
+  @AgentRead("Le contenu d'une commande à remettre, cherchée par son identifiant")
   async byOrder(@Param("id") orderId: string): Promise<OrderHandoverView> {
     return this.queries.execute<GetHandoverByOrderQuery, OrderHandoverView>(
       new GetHandoverByOrderQuery(orderId),
@@ -173,6 +176,7 @@ export class HandoverController {
 
   /** Ce qu'il y a derrière ce QR — avant de confirmer quoi que ce soit. */
   @Get(":token")
+  @AgentRead("Le contenu d'une commande à remettre, cherchée par le jeton de son QR")
   async one(@Param("token") token: string): Promise<OrderHandoverView> {
     return this.queries.execute<GetHandoverQuery, OrderHandoverView>(new GetHandoverQuery(token));
   }

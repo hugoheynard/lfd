@@ -10,6 +10,7 @@ import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-su
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { GetResupplyProductionDayQuery } from "../application/get-resupply-production-day.query.js";
 import { ListResuppliesToProduceQuery } from "../application/list-resupplies-to-produce.query.js";
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Réassorts à produire** — l'écran du fournil, EN LECTURE (R1, §12).
@@ -27,6 +28,7 @@ export class AdminResuppliesToProduceController {
   constructor(private readonly queries: QueryBus) {}
 
   @Get()
+  @AgentRead("Les réassorts de boutique à produire par le fournil, toutes journées ouvertes")
   @RequirePermission("production_resupply:read")
   list(): Promise<ResuppliesToProduceView> {
     return this.queries.execute<ListResuppliesToProduceQuery, ResuppliesToProduceView>(
@@ -39,6 +41,7 @@ export class AdminResuppliesToProduceController {
    * manager (R3d, 2026-10-21). Sous le même droit.
    */
   @Get(":day")
+  @AgentRead("Les réassorts de boutique d'une journée de production, figés compris")
   @RequirePermission("production_resupply:read")
   day(
     @Param("day", new ZodQuery(resupplyServiceDaySchema)) day: string,

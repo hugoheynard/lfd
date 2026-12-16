@@ -19,6 +19,7 @@ import { ReplaceSimulationScenarioCommand } from "../application/commands/replac
 import { GetSimulationScenarioQuery } from "../application/queries/get-simulation-scenario.query.js";
 import { ListSimulationScenariosQuery } from "../application/queries/list-simulation-scenarios.query.js";
 import { Idempotent } from "../../platform/shared/http/idempotent.decorator.js";
+import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les scénarios du simulateur** — Livraison → Simulateur
@@ -35,6 +36,7 @@ export class DeliverySimulationScenariosController {
   ) {}
 
   @Get()
+  @AgentRead("Les scénarios enregistrés du simulateur de tournée")
   list(): Promise<readonly DeliverySimulationScenarioSummaryView[]> {
     return this.queries.execute<
       ListSimulationScenariosQuery,
@@ -44,6 +46,7 @@ export class DeliverySimulationScenariosController {
 
   /** Un scénario qui ne se relit plus rend un 409 qui le nomme, jamais une 500. */
   @Get(":id")
+  @AgentRead("Un scénario du simulateur de tournée")
   read(@Param("id") id: string): Promise<DeliverySimulationScenarioView> {
     return this.queries.execute<GetSimulationScenarioQuery, DeliverySimulationScenarioView>(
       new GetSimulationScenarioQuery(id),
