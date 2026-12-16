@@ -176,5 +176,6 @@
   [product]="piece()"
   [quantity]="pieceQuantity()"
   (closed)="pieceAddress.close()"
-  (quantitySet)="setPieceQuantity($event)"
+  [optionChoices]="pieceOptions()"
+  (selectionSet)="setPieceQuantity($event)"
 />

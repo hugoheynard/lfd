@@ -230,6 +230,11 @@ export class ClientCart {
     return this.proVisit.active() ? 0 : this.store.quantityOf(productId);
   }
 
+  /** Les options de la ligne — vide sans ligne, ou sans option. */
+  optionsOf(productId: string): readonly LineOptionChoice[] {
+    return this.proVisit.active() ? [] : (this.store.options()[productId] ?? []);
+  }
+
   /**
    * **La porte de tout geste d'achat.** En visite pro, rien n'entre au panier :
    * la connexion s'ouvre à la place — la même que partout (`SignInDialog`) —

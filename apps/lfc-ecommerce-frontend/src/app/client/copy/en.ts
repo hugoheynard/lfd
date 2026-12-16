@@ -371,6 +371,8 @@ export const EN: ClientCopy = {
     batchAria: '{n} pieces',
     addCount: 'Add {n}',
     update: 'Update',
+    removeFromCart: 'Remove from basket',
+    optionsTitle: 'Available options',
     inCart: 'Already in basket',
     signInToOrder: 'Sign in to order',
     madeToOrderDays: 'Made to order — order {n} days ahead, by {time}',

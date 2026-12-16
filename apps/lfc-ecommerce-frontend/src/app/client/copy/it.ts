@@ -376,6 +376,8 @@ export const IT: ClientCopy = {
     batchAria: '{n} pezzi',
     addCount: 'Aggiungi {n}',
     update: 'Aggiorna',
+    removeFromCart: 'Rimuovi dal carrello',
+    optionsTitle: 'Opzioni disponibili',
     inCart: 'Già nel carrello',
     signInToOrder: 'Accedi per ordinare',
     madeToOrderDays: 'Preparato su ordinazione — da ordinare {n} giorni prima, entro le {time}',

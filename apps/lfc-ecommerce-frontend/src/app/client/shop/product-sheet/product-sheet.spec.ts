@@ -2,7 +2,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { CompanyView, ShopItemView } from '@lfd/contracts';
+import type { CompanyView, OfferedOptionGroupView, ShopItemView } from '@lfd/contracts';
 import type { ProductSuggestionView as ShopSuggestion } from '@lfd/shop-contracts';
 
 import { ClientCompany } from '../../client-company.service';
@@ -21,7 +21,8 @@ import { StaffProductSuggestion } from '../../suggestions/staff-product-suggesti
 import { Router } from '@angular/router';
 
 import { PieceRequest } from '../piece-request.service';
-import { ProductSheet } from './product-sheet';
+import { ShopOptionGroups } from '../shop-option-groups.store';
+import { ProductSheet, type SheetSelection } from './product-sheet';
 
 /** La suggestion de la fiche, servie à la main : aucune requête ne part des specs. */
 class StaffPickDouble {
@@ -72,7 +73,12 @@ describe('ProductSheet', () => {
     el().querySelectorAll<HTMLButtonElement>('app-quantity-rail button')[0] ?? null;
 
   /** `pro` : une société est injectée, donc l'assiette est le hors taxe. */
-  function mount(product: ShopItemView, quantity: number, pro: boolean): void {
+  function mount(
+    product: ShopItemView,
+    quantity: number,
+    pro: boolean,
+    groups: readonly OfferedOptionGroupView[] = [],
+  ): void {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [ProductSheet],
@@ -80,6 +86,10 @@ describe('ProductSheet', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         providePick(new StaffPickDouble()),
+        {
+          provide: ShopOptionGroups,
+          useValue: { hydrate: () => Promise.resolve(), groupsOf: () => groups },
+        },
         ...(pro
           ? [
               {
@@ -94,7 +104,7 @@ describe('ProductSheet', () => {
     fixture.componentRef.setInput('product', product);
     fixture.componentRef.setInput('quantity', quantity);
     set = [];
-    fixture.componentInstance.quantitySet.subscribe((n) => set.push(n));
+    fixture.componentInstance.selectionSet.subscribe(({ quantity }) => set.push(quantity));
     fixture.detectChanges();
   }
 
@@ -171,22 +181,50 @@ describe('ProductSheet', () => {
     expect(set).toEqual([3]);
   });
 
-  it('ne descend pas sous une pièce', () => {
+  /** Régression : la fiche s'arrêtait à une pièce, on ne pouvait rien en retirer (2026-12-16). */
+  it('descend de un à zéro, et n’a alors rien à ajouter', () => {
     mount(TEST_ITEMS[0] as ShopItemView, 0, true);
 
+    click(minus());
+
+    expect(el().querySelector('app-quantity-rail .qty')?.textContent?.trim()).toBe('0');
     expect(minus()?.disabled).toBe(true);
+    expect(cta()?.disabled).toBe(true);
+    click(plus());
+    expect(cta()?.textContent).toContain('Ajouter 1');
   });
 
-  // Plan quantité minimale, Q4 : la fiche part du minimum et son « − » s'y arrête.
-  it('part du minimum, ne descend pas dessous, et le dit sous le prix', () => {
+  it('à zéro avec une ligne au panier, le pied la retire', () => {
+    mount(TEST_ITEMS[0] as ShopItemView, 1, true);
+
+    click(minus());
+    expect(cta()?.textContent).toContain(FR.product.removeFromCart);
+    click(cta());
+
+    expect(set).toEqual([0]);
+  });
+
+  it('une autre pièce repart d’une pièce, pas du zéro de la précédente', () => {
+    mount(TEST_ITEMS[0] as ShopItemView, 0, true);
+    click(minus());
+
+    fixture.componentRef.setInput('product', TEST_ITEMS[1]);
+    fixture.detectChanges();
+
+    expect(el().querySelector('app-quantity-rail .qty')?.textContent?.trim()).toBe('1');
+  });
+
+  // Plan quantité minimale, Q4 : la fiche part du minimum ; rien ne se prend entre lui et zéro.
+  it('part du minimum, passe à zéro dessous, et le dit sous le prix', () => {
     mount({ ...(TEST_ITEMS[0] as ShopItemView), minQuantity: 6 }, 0, true);
 
     expect(el().querySelector('app-quantity-rail .qty')?.textContent?.trim()).toBe('6');
-    expect(minus()?.disabled).toBe(true);
     expect(el().querySelector('[data-minimum]')?.textContent?.trim()).toBe('Minimum 6 pièces');
     click(plus());
     click(minus());
     click(minus());
+    expect(el().querySelector('app-quantity-rail .qty')?.textContent?.trim()).toBe('0');
+    click(plus());
     click(cta());
     expect(set).toEqual([6]);
   });
@@ -326,7 +364,7 @@ describe('ProductSheet', () => {
       mount(SALMON, 0, false);
 
       expect(qty()).toBe('200 g');
-      expect(minus()?.disabled).toBe(true);
+      expect(minus()?.disabled).toBe(false);
       expect(cta()?.textContent).toContain('Ajouter 200 g');
       // 12,40 € × 200 g / 1000
       expect(cta()?.querySelector('.cta-total')?.textContent?.trim()).toBe('2,48 € TTC');
@@ -546,6 +584,96 @@ describe('ProductSheet', () => {
     expect(el().querySelector('[data-allergens]')).toBeNull();
   });
 
+  describe('les options disponibles (Hugo, 2026-12-16)', () => {
+    const SLICED = { group: 'g_slice', choice: 'sliced' };
+    const GROUPS = [
+      { id: 'g_slice', name: 'Tranchage', choices: [{ key: 'sliced', label: 'Tranché' }] },
+    ];
+    let selected: SheetSelection[];
+
+    function mountSliceable(
+      quantity: number,
+      choices: SheetSelection['optionChoices'] = [],
+      groups = GROUPS,
+      over: Partial<ShopItemView> = {},
+    ): void {
+      mount({ ...(TEST_ITEMS[0] as ShopItemView), ...over }, quantity, true, groups);
+      fixture.componentRef.setInput('optionChoices', choices);
+      selected = [];
+      fixture.componentInstance.selectionSet.subscribe((selection) => selected.push(selection));
+      fixture.detectChanges();
+    }
+    const section = (): HTMLElement | null => el().querySelector('[data-sheet-options]');
+    const more = (): HTMLButtonElement | null =>
+      [...(section()?.querySelectorAll('button') ?? [])].at(-1) ?? null;
+
+    it('dit le groupe et son compteur, et pose la quantité avec ses tranchés', () => {
+      mountSliceable(0);
+      click(plus());
+      click(plus());
+      expect(section()?.textContent).toContain(FR.product.optionsTitle);
+      expect(section()?.textContent).toContain('Tranchage');
+
+      click(more());
+      click(more());
+      click(cta());
+
+      expect(selected).toEqual([{ quantity: 3, optionChoices: [{ ...SLICED, quantity: 2 }] }]);
+    });
+
+    it('une option changée seule suffit à mettre à jour la ligne', () => {
+      mountSliceable(2, [{ ...SLICED, quantity: 1 }]);
+      expect(cta()?.disabled).toBe(true);
+
+      click(more());
+      expect(cta()?.textContent).toContain(FR.product.update);
+      click(cta());
+
+      expect(selected).toEqual([{ quantity: 2, optionChoices: [{ ...SLICED, quantity: 2 }] }]);
+    });
+
+    it('ne tranche jamais plus que la quantité, et rend les tranchés quand elle remonte', () => {
+      mountSliceable(3, [{ ...SLICED, quantity: 2 }]);
+      click(minus());
+      click(minus());
+      click(cta());
+      expect(selected).toEqual([{ quantity: 1, optionChoices: [{ ...SLICED, quantity: 1 }] }]);
+
+      click(plus());
+      click(plus());
+      expect(cta()?.textContent).toContain(FR.product.inCart);
+    });
+
+    it('à zéro, ni options à l’écran, ni options posées', () => {
+      mountSliceable(1, [{ ...SLICED, quantity: 1 }]);
+      click(minus());
+      expect(section()).toBeNull();
+      click(cta());
+      expect(selected).toEqual([{ quantity: 0, optionChoices: [] }]);
+    });
+
+    it('au poids, l’option vaut pour toute la ligne', () => {
+      mountSliceable(0, [], GROUPS, {
+        saleUnit: 'weight',
+        weightStepGrams: 100,
+        weightMinGrams: 200,
+      });
+      section()?.querySelector<HTMLElement>('input[type="checkbox"], [role="checkbox"]')?.click();
+      fixture.detectChanges();
+      click(plus());
+      click(cta());
+      expect(selected).toEqual([{ quantity: 300, optionChoices: [{ ...SLICED, quantity: 300 }] }]);
+    });
+
+    it('sans option proposée, aucun bloc, et celles du panier ne s’effacent pas', () => {
+      mountSliceable(2, [{ ...SLICED, quantity: 1 }], []);
+      expect(section()).toBeNull();
+      click(plus());
+      click(cta());
+      expect(selected).toEqual([{ quantity: 3, optionChoices: [{ ...SLICED, quantity: 1 }] }]);
+    });
+  });
+
   describe('la quantité tapée (Hugo, 2026-11-30)', () => {
     const field = (): HTMLInputElement | null =>
       el().querySelector<HTMLInputElement>('fold-number-input.typed input');
@@ -592,11 +720,11 @@ describe('ProductSheet', () => {
       expect(cta()?.textContent).toContain('Ajouter 6');
     });
 
-    it('sans ligne au panier, vide revient à la première quantité', () => {
+    it('sans ligne au panier, vide vaut zéro : rien à ajouter', () => {
       mount(TEST_ITEMS[0] as ShopItemView, 0, true);
       type('');
-      expect(field()?.value).toBe('1');
-      expect(cta()?.textContent).toContain('Ajouter 1');
+      expect(field()?.value).toBe('');
+      expect(cta()?.disabled).toBe(true);
     });
 
     it('avec une ligne au panier, zéro la retire au clic du pied', () => {

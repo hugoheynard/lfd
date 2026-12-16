@@ -13,7 +13,7 @@ import { ClientCart } from '../../cart/client-cart.service';
 import { ProductAudience } from '../../audience/product-audience.service';
 import { PieceQuantity } from '../piece-quantity.service';
 import { PieceRequest } from '../piece-request.service';
-import { ProductSheet } from '../product-sheet/product-sheet';
+import { ProductSheet, type SheetSelection } from '../product-sheet/product-sheet';
 import { ShopCatalogue } from '../shop-catalogue.store';
 
 /**
@@ -48,6 +48,11 @@ export class PieceSheetHost {
     return id === null ? 0 : this.cart.quantityOf(id);
   });
 
+  protected readonly optionChoices = computed(() => {
+    const id = this.sku();
+    return id === null ? [] : this.cart.optionsOf(id);
+  });
+
   constructor() {
     const pieces = inject(PieceRequest);
     inject(DestroyRef).onDestroy(pieces.attach());
@@ -67,9 +72,9 @@ export class PieceSheetHost {
     this.sku.set(null);
   }
 
-  protected setQuantity(quantity: number): void {
+  protected setQuantity(selection: SheetSelection): void {
     const id = this.sku();
-    if (id !== null && this.quantities.set(id, quantity)) {
+    if (id !== null && this.quantities.set(id, selection.quantity, selection.optionChoices)) {
       this.close();
     }
   }

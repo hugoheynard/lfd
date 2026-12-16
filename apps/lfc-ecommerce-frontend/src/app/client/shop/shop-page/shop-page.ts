@@ -39,7 +39,7 @@ import { OrderDoors } from '../order-doors';
 import { CartBar } from '../../cart/cart-bar/cart-bar';
 import { ClientBannerOutlet } from '../../nav/client-banner';
 import { ProductAudience } from '../../audience/product-audience.service';
-import { ProductSheet } from '../product-sheet/product-sheet';
+import { ProductSheet, type SheetSelection } from '../product-sheet/product-sheet';
 import { ProVisitNote } from '../pro-visit-note/pro-visit-note';
 import { ProVisit } from '../pro-visit.service';
 import { PieceRequest } from '../piece-request.service';
@@ -211,13 +211,18 @@ export class ShopPage {
     return id === null ? 0 : this.cart.quantityOf(id);
   });
 
+  protected readonly pieceOptions = computed(() => {
+    const id = this.openPiece();
+    return id === null ? [] : this.cart.optionsOf(id);
+  });
+
   /**
    * La fiche a validé son brouillon : la quantité est POSÉE, pas ajoutée, et la
    * fiche se ferme — on revient au rayon avec le lot au panier.
    */
-  protected setPieceQuantity(quantity: number): void {
+  protected setPieceQuantity(selection: SheetSelection): void {
     const id = this.openPiece();
-    if (id !== null && this.quantities.set(id, quantity)) {
+    if (id !== null && this.quantities.set(id, selection.quantity, selection.optionChoices)) {
       this.pieceAddress.close();
     }
   }

@@ -737,6 +737,10 @@ export interface ClientCopy {
     /** `{n}` = la quantité du brouillon de la fiche. */
     readonly addCount: string;
     readonly update: string;
+    /** Le bouton de la fiche quand la quantité d'une pièce au panier descend à zéro. */
+    readonly removeFromCart: string;
+    /** Le titre des options de la fiche (« Tranchage »). */
+    readonly optionsTitle: string;
     readonly inCart: string;
     /** Le bouton de la fiche en visite pro : il ouvre la connexion au lieu d'ajouter. */
     readonly signInToOrder: string;

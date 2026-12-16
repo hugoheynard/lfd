@@ -23,15 +23,18 @@ export function houseMarkArt(): ShopImageView {
 }
 
 /**
- * Le visuel d'un article **en ouverture de fiche** : celui du référentiel,
- * sinon le logo de la maison.
+ * Le visuel d'un article **en ouverture de fiche** : son ouverture, sinon sa
+ * vignette, sinon le logo de la maison. Une vignette agrandie vaut mieux
+ * qu'un logo : le rayon montrait la photo, la fiche la perdait (demandé par
+ * Hugo le 2026-12-16).
  *
  * Le repli est nommé et non silencieux : une vitrine sans photo montre la
  * marque plutôt qu'un cadre vide, en image décorative — pas d'alternative qui
  * mentirait sur une photo qui n'existe pas.
  */
 export function artOf(item: ShopItemView): ShopImageView {
-  return item.image ? named(item.image, item.name) : houseMarkArt();
+  const visual = item.image ?? item.thumbnail;
+  return visual ? named(visual, item.name) : houseMarkArt();
 }
 
 /**
@@ -53,10 +56,8 @@ export function named(image: ShopImageView, name: string): ShopImageView {
  * désigne une la voit en rayon ; une fiche qui n'en désigne pas garde
  * exactement le comportement d'hier.
  *
- * ⚠️ Le repli va de la vignette VERS l'ouverture, jamais l'inverse. Une
- * ouverture 3/2 recadrée en 4/3 perd ses bords, ce qui est acceptable ; une
- * vignette cadrée serré étirée en ouverture montrerait un gros plan là où on
- * attend la pièce entière.
+ * Chaque emplacement préfère SON visuel et se replie sur l'autre : le logo
+ * ne paraît que sans aucune photo.
  */
 export function tileArtOf(item: ShopItemView): ShopImageView {
   return item.thumbnail ? named(item.thumbnail, item.name) : artOf(item);
