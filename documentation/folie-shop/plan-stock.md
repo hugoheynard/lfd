@@ -20,6 +20,10 @@
 > fournisseur, retrait et expédition depuis une boutique, kits, scan sans
 > réseau.
 
+> **Pour comprendre comment ça marche**, lire la doc d'état :
+> [`le-stock-et-les-achats.md`](le-stock-et-les-achats.md). Ce plan garde le
+> pourquoi et ce qui reste à confirmer.
+
 ## Où on en est
 
 Au 2026-12-16, l'outil suit la marchandise **de la commande au fournisseur
