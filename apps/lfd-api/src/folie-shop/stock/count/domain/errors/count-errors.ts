@@ -87,6 +87,15 @@ export class InvalidCountedError extends DomainError {
   }
 }
 
+export class InvalidReadingAgeError extends DomainError {
+  constructor(maxSeconds: number) {
+    super(
+      "folie_shop.stock_count.reading_age_invalid",
+      `L'ancienneté de cette lecture ne va pas : un nombre entier de secondes, de 0 à ${String(maxSeconds)} (une semaine). Plus vieille, recomptez l'étagère.`,
+    );
+  }
+}
+
 export class CountLineNotFoundError extends ResourceNotFoundError {
   constructor(reference: string, sku: string) {
     super(

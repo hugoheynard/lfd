@@ -1,4 +1,10 @@
 import { VariantByBarcodeReader } from "../../../../catalogue/channels/index.js";
+import {
+  InMemoryDoubts,
+  InMemoryLastCounts,
+} from "../../../cycle-count/application/__tests__/cycle-count-doubles.js";
+import { CountFollowUp } from "../../../cycle-count/application/count-follow-up.js";
+import { StockDoubt } from "../../../doubt/domain/entities/stock-doubt.js";
 import { StockDiscrepancy } from "../../../discrepancy/domain/entities/stock-discrepancy.js";
 import { OpenDiscrepancyCountHandler } from "../../../discrepancy/application/open-discrepancy-count.js";
 import { NoOpenDiscrepancyError } from "../../../discrepancy/domain/errors/discrepancy-errors.js";
@@ -71,9 +77,11 @@ function world() {
   const counts = new InMemoryCounts();
   const log = new InMemoryEntryLog(counts);
   const { locations, shelves, variants, journal, uow, clock, ids, intents } = stock;
+  const [doubts, lastCounts] = [new InMemoryDoubts(), new InMemoryLastCounts()];
   const settlement = new CountSettlement(
     ...([locations, shelves, stock.surplus, stock.values, stock.postings] as const),
     ...([stock.discrepancies, stock.bell, journal, clock] as const),
+    new CountFollowUp(lastCounts, doubts, journal, clock),
   );
   const opener = new CountOpener(
     ...([counts, locations, shelves, variants, stock.numbering, journal, ids, clock] as const),
@@ -105,7 +113,16 @@ function world() {
     });
   const finish = (countId: string, missingIsAbsent = false) =>
     handlers.finish.execute({ countId, missingIsAbsent, staffUserId: "ana" });
-  return { ...stock, ...handlers, counts, openCount: open, setCounted: set, finishCount: finish };
+  return {
+    ...stock,
+    ...handlers,
+    counts,
+    doubts,
+    lastCounts,
+    openCount: open,
+    setCounted: set,
+    finishCount: finish,
+  };
 }
 
 describe("ouvrir un inventaire", () => {
@@ -445,5 +462,56 @@ describe("fermer un écart de vente", () => {
       closedByCountId: null,
     });
     expect(built.journal.types()).not.toContain("folie_shop_stock_discrepancy.closed");
+  });
+});
+
+describe("ce qu'un inventaire validé apprend à l'inventaire tournant", () => {
+  const raised = async (built: ReturnType<typeof world>, at: Date) => {
+    const location = await built.locations.load("w");
+    if (location !== null) {
+      const doubt = { id: "d", location, sku: "TEE", binId: "w-gen", at };
+      await built.doubts.save(StockDoubt.raise(doubt));
+    }
+  };
+
+  it("l'article est compté à sa plus ancienne lecture, et le doute se lève, sous son verrou", async () => {
+    const built = world();
+    built.thresholds.set(1_000_000);
+    await raised(built, built.clock.now());
+    built.clock.advanceMs(60_000);
+    const countId = await built.openCount();
+    await built.setCounted(countId, 10);
+    built.clock.advanceMs(60_000);
+    await built.finishCount(countId);
+    expect([...built.lastCounts.rows]).toEqual([
+      ["w|TEE", { sku: "TEE", countedAt: new Date(60_000), countId }],
+    ]);
+    expect(built.doubts.rows.get("d")).toMatchObject({ settledByCountId: countId });
+    expect(built.journal.types()).toContain("folie_shop_stock.doubt_settled");
+    expect(built.values.lockOrders).toContainEqual(["TEE"]);
+  });
+
+  it("une étagère signalée vide APRÈS avoir été comptée reste douteuse", async () => {
+    const built = world();
+    const countId = await built.openCount();
+    await built.setCounted(countId, 10);
+    await raised(built, new Date(60_000));
+    await built.finishCount(countId);
+    expect(built.doubts.rows.get("d")?.settledAt).toBeNull();
+  });
+
+  it("une seule adresse comptée, ou un inventaire pas encore approuvé : rien n'est compté", async () => {
+    const built = world();
+    const oneBin = await built.openCount("w", { kind: "bins", binIds: ["w-gen"] });
+    await built.setCounted(oneBin, 10);
+    await built.finishCount(oneBin);
+    expect(built.counts.rows.get(oneBin)?.status).toBe("validated");
+    const pending = await built.open.execute(
+      new OpenStockCountCommand({ locationId: "w", scope: { kind: "all" } }, "ana", "k2"),
+    );
+    await built.setCounted(pending, 9);
+    await built.finishCount(pending);
+    expect(built.counts.rows.get(pending)?.status).toBe("pending_approval");
+    expect(built.lastCounts.rows.size).toBe(0);
   });
 });

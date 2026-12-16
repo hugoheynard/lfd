@@ -44,6 +44,8 @@ export type { SalesCost, SoldCost } from "./sales-cost.reader.js";
 /** Un frais tardif ou un écart de facture, et leur contre-passation : la valeur suit le coût réel (les achats). */
 export { StockRevaluationDesk } from "./stock-revaluation.desk.js";
 export type { LateApproachCost, ReceivedPriceGap } from "./stock-revaluation.desk.js";
+/** Signaler les transferts en retard, dans la passe nocturne des conteneurs (les achats). */
+export { LateTransfersSweep } from "./late-transfers.sweep.js";
 /** Un retour au fournisseur : son numéro, la sortie de ses pièces, ce que l'avoir ne rend pas (les achats). */
 export { SupplierReturnReferences } from "./supplier-return-references.js";
 export { SupplierReturnDesk } from "./supplier-return.desk.js";

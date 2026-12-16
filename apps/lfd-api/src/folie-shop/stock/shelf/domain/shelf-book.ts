@@ -19,6 +19,12 @@ export interface Shelf {
   readonly holdings: readonly ShelfHolding[];
   /** Combien d'ajustements d'inventaire le registre y porte : il ne fait que croître. */
   readonly corrections: number;
+  /**
+   * Quand des pièces y sont entrées ou en sont sorties pour la dernière fois :
+   * un mouvement du registre, ou un carton de transfert. Une allocation n'y
+   * change rien : la pièce change de main, pas de place. Absent : jamais.
+   */
+  readonly lastMovedAt?: Date | null;
 }
 
 /** Les pièces qu'on trouverait sur l'étagère : le solde, moins ce qui est dans un carton. */
@@ -45,6 +51,12 @@ export class ShelfBook {
 
   correctionsAt(binId: string, sku: string): number {
     return this.byKey.get(shelfKey(binId, sku))?.corrections ?? 0;
+  }
+
+  /** Vrai si des pièces y ont bougé à cet instant ou après. */
+  movedSince(binId: string, sku: string, since: Date): boolean {
+    const movedAt = this.byKey.get(shelfKey(binId, sku))?.lastMovedAt ?? null;
+    return movedAt !== null && movedAt >= since;
   }
 
   holdingsAt(binId: string, sku: string): readonly ShelfHolding[] {

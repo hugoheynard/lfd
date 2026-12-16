@@ -43,7 +43,7 @@ export function toSnapshot(row: CountWithParts): CountSnapshot {
   };
 }
 
-function scopeOf({ scope, scopeRefs }: Pick<CountRow, "scope" | "scopeRefs">): CountScope {
+export function scopeOf({ scope, scopeRefs }: Pick<CountRow, "scope" | "scopeRefs">): CountScope {
   switch (scope) {
     case "all":
       return { kind: "all" };

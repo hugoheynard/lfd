@@ -14,6 +14,9 @@ const REASON_MAX_LENGTH = 1000;
 /** L'identifiant tiré au poste. */
 const entryId = z.string().min(1).max(TEXT_MAX_LENGTH);
 
+/** Depuis combien de secondes la lecture a été faite, sans réseau ; l'agrégat en tient les bornes. */
+const ageSeconds = z.number().optional();
+
 export const openCountSchema = z.strictObject({
   locationId: z.string().min(1),
   scope: z.discriminatedUnion("kind", [
@@ -31,6 +34,7 @@ export const countScansSchema = z.strictObject({
         scanId: entryId,
         binId: z.string().min(1),
         code: z.string().trim().min(1).max(TEXT_MAX_LENGTH),
+        ageSeconds,
       }),
     )
     .min(1)
@@ -43,6 +47,7 @@ export const countedLineSchema = z.strictObject({
   binId: z.string().min(1),
   sku: z.string().min(1),
   counted: z.number(),
+  ageSeconds,
 });
 export type CountedLineBody = z.infer<typeof countedLineSchema>;
 

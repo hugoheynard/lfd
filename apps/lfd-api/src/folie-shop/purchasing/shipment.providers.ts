@@ -43,6 +43,7 @@ import { RecordShipmentDepartureHandler } from "./shipment/application/record-sh
 import { RemoveShipmentLineHandler } from "./shipment/application/remove-shipment-line.js";
 import { SetShipmentLineHandler } from "./shipment/application/set-shipment-line.js";
 import { SweepLateShipmentsHandler } from "./shipment/application/sweep-late-shipments.js";
+import { SweepLateTransfersHandler } from "./shipment/application/sweep-late-transfers.js";
 import { LateShipments } from "./shipment/domain/ports/late-shipments.js";
 import { ShipmentReader } from "./shipment/domain/ports/shipment.reader.js";
 import { ShipmentRepository } from "./shipment/domain/ports/shipment.repository.js";
@@ -93,6 +94,7 @@ export const SHIPMENT_PROVIDERS: readonly Provider[] = [
   ListShipmentsHandler,
   GetShipmentHandler,
   SweepLateShipmentsHandler,
+  SweepLateTransfersHandler,
   { provide: LandedCostsRepository, useClass: PrismaLandedCostsRepository },
   { provide: LandedCostsReader, useClass: PrismaLandedCostsReader },
   AddLandedCostHandler,

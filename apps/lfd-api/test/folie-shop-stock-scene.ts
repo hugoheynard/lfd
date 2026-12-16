@@ -39,6 +39,7 @@ export interface CountRead {
     readonly counted: number | null;
     readonly gap: number | null;
     readonly toRecount: boolean;
+    readonly recountReason: string | null;
   }[];
 }
 

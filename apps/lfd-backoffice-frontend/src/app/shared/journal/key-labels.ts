@@ -527,6 +527,12 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   shopSalesId: 'Ventes (identifiant)',
   countId: 'Inventaire (identifiant)',
   countReference: 'Inventaire',
+  // Le réassort et l’inventaire tournant (`folie-shop/plan-stock.md`, § 10.1, § 10.4).
+  minimumPieces: 'Minimum (pièces)',
+  targetPieces: 'Cible (pièces)',
+  aMonths: 'Articles A, tous les (mois)',
+  bMonths: 'Articles B, tous les (mois)',
+  cMonths: 'Articles C, tous les (mois)',
   width: 'Largeur',
   windowMode: 'Créneau ou échéance',
   x: 'X',

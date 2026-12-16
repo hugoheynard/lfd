@@ -7,6 +7,7 @@ import {
   type CountSetAside,
   type CountScope,
   type CountStatus,
+  type RecountReason,
 } from "../domain/entities/count-state.js";
 import type { CountDetail, CountedLocation } from "../domain/ports/stock-count.reader.js";
 import { absoluteValue, valuedGaps } from "../domain/services/gap-valuation.js";
@@ -22,6 +23,8 @@ export interface CountLineView {
   readonly gap: number | null;
   /** Du stock a bougé pendant le comptage : la ligne est à recompter. */
   readonly toRecount: boolean;
+  /** Pourquoi ; `null` quand rien n'est à recompter. */
+  readonly recountReason: "moved_between_readings" | RecountReason | null;
 }
 
 /** L'inventaire tel que l'équipe le lit : des pièces, aucune valeur. */
@@ -65,6 +68,7 @@ export function countView({ state, location }: CountDetail): CountView {
       counted: line.counted,
       gap: line.counted === null ? null : gapOf(line),
       toRecount: line.moved,
+      recountReason: line.moved ? (line.recountReason ?? "moved_between_readings") : null,
     })),
     setAside: state.setAside,
     participants: state.participants,

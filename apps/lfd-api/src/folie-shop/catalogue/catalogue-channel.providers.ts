@@ -7,6 +7,7 @@ import { CatalogueAnnouncer } from "./channels/catalogue-announcer.js";
 import { ActiveVariantsReader } from "./channels/active-variants.reader.js";
 import { ArchivedVariantsReader } from "./channels/archived-variants.reader.js";
 import { ListingReader } from "./channels/listing.reader.js";
+import { ProductSkusReader } from "./channels/product-skus.reader.js";
 import { PublishedCollectionReader } from "./channels/published-collection.reader.js";
 import { PublishedProductReader } from "./channels/published-product.reader.js";
 import { ReferencePriceReader } from "./channels/reference-price.reader.js";
@@ -23,6 +24,7 @@ import { PrismaListingRebuildSources } from "./listing/infrastructure/prisma-lis
 import { PrismaListingReader } from "./listing/infrastructure/prisma-listing.reader.js";
 import { PrismaActiveVariantsReader } from "./product/infrastructure/prisma-active-variants.reader.js";
 import { PrismaArchivedVariantsReader } from "./product/infrastructure/prisma-archived-variants.reader.js";
+import { PrismaProductSkusReader } from "./product/infrastructure/prisma-product-skus.reader.js";
 import { PrismaPublishedProductReader } from "./product/infrastructure/prisma-published-product.reader.js";
 import { PrismaReferencePriceReader } from "./product/infrastructure/prisma-reference-price.reader.js";
 import { PrismaSellableVariantsReader } from "./product/infrastructure/prisma-sellable-variants.reader.js";
@@ -45,6 +47,7 @@ export const CATALOGUE_READINGS = [
   VariantByBarcodeReader,
   ArchivedVariantsReader,
   ActiveVariantsReader,
+  ProductSkusReader,
 ] as const;
 
 /**
@@ -77,4 +80,5 @@ export const CATALOGUE_CHANNEL_PROVIDERS: readonly Provider[] = [
   { provide: VariantByBarcodeReader, useClass: PrismaVariantByBarcodeReader },
   { provide: ArchivedVariantsReader, useClass: PrismaArchivedVariantsReader },
   { provide: ActiveVariantsReader, useClass: PrismaActiveVariantsReader },
+  { provide: ProductSkusReader, useClass: PrismaProductSkusReader },
 ];

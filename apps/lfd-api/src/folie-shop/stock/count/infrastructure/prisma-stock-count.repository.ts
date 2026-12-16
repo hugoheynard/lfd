@@ -122,6 +122,7 @@ function changed(row: Measured, line: Measured): boolean {
     row.firstBalance !== line.firstBalance ||
     row.lastBalance !== line.lastBalance ||
     row.moved !== line.moved ||
+    row.recountReason !== line.recountReason ||
     row.corrections !== line.corrections ||
     row.countedAt?.getTime() !== line.countedAt?.getTime()
   );

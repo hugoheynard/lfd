@@ -254,8 +254,25 @@ const RECEIPT_SCENARIOS: ScenarioSet = {
 const STOCK_LOCATIONS = "/folie-shop/admin/stock/locations";
 const STOCKED_SKU = "TSH-001-M";
 
+/** Une boutique neuve. */
+async function seededShop(ctx: E2eContext) {
+  const shop = await ctx
+    .asSub(STAFF)
+    .post(STOCK_LOCATIONS)
+    .set(INTENT_KEY, freshIntent())
+    .send({ kind: "shop", name: "Boutique Bellecour" })
+    .expect(201);
+  return { locationId: jsonBody<{ id: string }>(shop).id };
+}
+
+/** Le même stock, pour un article que le catalogue connaît : un seuil ne se pose que sur lui. */
+async function seededCatalogueStock(ctx: E2eContext) {
+  const sku = await seededSku(ctx);
+  return { ...(await seededStock(ctx, sku)), sku };
+}
+
 /** Dix pièces à l'adresse de naissance d'un entrepôt neuf, et une seconde adresse. */
-async function seededStock(ctx: E2eContext) {
+async function seededStock(ctx: E2eContext, sku = STOCKED_SKU) {
   const locationId = await seededWarehouse(ctx);
   const added = await ctx
     .asSub(STAFF)
@@ -271,7 +288,7 @@ async function seededStock(ctx: E2eContext) {
       {
         kind: "entry",
         reason: "receipt",
-        itemRef: STOCKED_SKU,
+        itemRef: sku,
         unit: "piece",
         quantity: 10,
         valueMillicents: 10_000n,
@@ -399,6 +416,37 @@ const STOCK_STATEMENT_SCENARIOS: ScenarioSet = {
         body: { locationId: sales.locationId, skus: null },
       };
     },
+};
+
+/** Ce qui part d'une proposition calculée : un réassort, l'inventaire tournant (§ 10.1, § 10.4). */
+const STOCK_PROPOSAL_SCENARIOS: ScenarioSet = {
+  [routeKey(
+    "folie-shop/stock/replenishment/http/admin-replenishment-proposals.controller.ts",
+    "draft",
+  )]: async ({ ctx }) => {
+    const { locationId, sku } = await seededCatalogueStock(ctx);
+    const { locationId: shopId } = await seededShop(ctx);
+    await ctx
+      .asSub(STAFF)
+      .put("/folie-shop/admin/stock/replenishment-rules")
+      .send({ locationId: shopId, lines: [{ sku, minimum: 1, target: 2 }] })
+      .expect(204);
+    return {
+      sub: STAFF,
+      path: "/folie-shop/admin/stock/replenishment-proposals/draft",
+      body: { originLocationId: locationId, destinationLocationId: shopId },
+    };
+  },
+  [routeKey("folie-shop/stock/cycle-count/http/admin-cycle-counts.controller.ts", "open")]: async ({
+    ctx,
+  }) => {
+    const { locationId } = await seededStock(ctx);
+    return {
+      sub: STAFF,
+      path: "/folie-shop/admin/stock/cycle-counts/open",
+      body: { warehouseId: locationId, skus: [STOCKED_SKU] },
+    };
+  },
 };
 
 const PURCHASING_SCENARIOS: ScenarioSet = {
@@ -561,4 +609,5 @@ export const FOLIE_SHOP_SCENARIOS: ScenarioSet = {
   ...RECEIPT_SCENARIOS,
   ...STOCK_MOVE_SCENARIOS,
   ...STOCK_STATEMENT_SCENARIOS,
+  ...STOCK_PROPOSAL_SCENARIOS,
 };

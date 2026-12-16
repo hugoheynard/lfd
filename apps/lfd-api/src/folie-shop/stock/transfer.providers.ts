@@ -8,6 +8,7 @@ import { DismissTransferScanHandler } from "./transfer/application/dismiss-trans
 import { DraftTransferHandler } from "./transfer/application/draft-transfer.js";
 import { GetPickingListHandler } from "./transfer/application/get-picking-list.js";
 import { GetTransferHandler } from "./transfer/application/get-transfer.js";
+import { LateTransferNotices } from "./transfer/application/late-transfer-notices.js";
 import { ListTransfersHandler } from "./transfer/application/list-transfers.js";
 import { PrepareTransferHandler } from "./transfer/application/prepare-transfer.js";
 import { ReceiveTransferHandler } from "./transfer/application/receive-transfer.js";
@@ -17,6 +18,9 @@ import { ReopenTransferHandler } from "./transfer/application/reopen-transfer.js
 import { SetTransferLineHandler } from "./transfer/application/set-transfer-line.js";
 import { SetTransferPicksHandler } from "./transfer/application/set-transfer-picks.js";
 import { ShipTransferHandler } from "./transfer/application/ship-transfer.js";
+import { TransferDrafter } from "./transfer/application/transfer-drafter.js";
+import { LateTransfersSweep } from "./channels/late-transfers.sweep.js";
+import { LateTransfers } from "./transfer/domain/ports/late-transfers.js";
 import { PendingPicksReader } from "./transfer/domain/ports/pending-picks.reader.js";
 import { TransferNumbering } from "./transfer/domain/ports/transfer-numbering.js";
 import { TransferReservations } from "./transfer/domain/ports/transfer-reservations.js";
@@ -27,6 +31,7 @@ import { TransitPlace } from "./transfer/domain/ports/transit-place.js";
 import { AdminStockTransferCountsController } from "./transfer/http/admin-stock-transfer-counts.controller.js";
 import { AdminStockTransfersController } from "./transfer/http/admin-stock-transfers.controller.js";
 import { BusTransferReservations } from "./transfer/infrastructure/bus-transfer-reservations.js";
+import { PrismaLateTransfers } from "./transfer/infrastructure/prisma-late-transfers.js";
 import { PrismaPendingPicksReader } from "./transfer/infrastructure/prisma-pending-picks.reader.js";
 import { PrismaTransferNumbering } from "./transfer/infrastructure/prisma-transfer-numbering.js";
 import { PrismaTransferScanLog } from "./transfer/infrastructure/prisma-transfer-scan-log.js";
@@ -51,6 +56,9 @@ export const TRANSFER_PROVIDERS: readonly Provider[] = [
   { provide: TransferReservations, useClass: BusTransferReservations },
   { provide: TransitPlace, useClass: PrismaTransitPlace },
   { provide: PendingPicksReader, useClass: PrismaPendingPicksReader },
+  { provide: LateTransfers, useClass: PrismaLateTransfers },
+  { provide: LateTransfersSweep, useClass: LateTransferNotices },
+  TransferDrafter,
   DraftTransferHandler,
   SetTransferLineHandler,
   RemoveTransferLineHandler,

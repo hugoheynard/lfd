@@ -572,6 +572,9 @@ model FolieShopStockLocation {
   writeOffs  FolieShopStockWriteOff[]
   shopSales  FolieShopStockShopSales[]
   gaps       FolieShopStockDiscrepancy[]
+  rules      FolieShopStockReplenishmentRule[]
+  doubts     FolieShopStockDoubt[]
+  lastCounts FolieShopStockLastCount[]
 
   @@index([hostedInId])
   @@map("stock_location")
@@ -1563,6 +1566,8 @@ model FolieShopStockTransfer {
   picks  FolieShopStockTransferPick[]
   counts FolieShopStockTransferCount[]
   scans  FolieShopStockTransferScan[]
+  pickChanges     FolieShopStockPickChange[]
+  latenessNotices FolieShopStockTransferLatenessNotice[]
 
   @@index([status, expectedArrivalOn])
   @@index([originId, status])
@@ -1695,6 +1700,15 @@ enum FolieShopStockCountEntryKind {
   @@schema("folie_shop")
 }
 
+/// Pourquoi une ligne est à recompter : du stock a bougé entre la lecture, faite
+/// sans réseau, et sa réception.
+enum FolieShopStockCountRecountReason {
+  moved_since_reading
+
+  @@map("stock_count_recount_reason")
+  @@schema("folie_shop")
+}
+
 /// Pourquoi des pièces sont perdues.
 enum FolieShopStockWriteOffReason {
   damaged
@@ -1768,6 +1782,8 @@ model FolieShopStockCount {
   participants  FolieShopStockCountParticipant[]
   entries       FolieShopStockCountEntry[]
   discrepancies FolieShopStockDiscrepancy[]
+  settledDoubts FolieShopStockDoubt[]
+  lastCounts    FolieShopStockLastCount[]
 
   @@index([status, openedAt])
   @@index([locationId, status])
@@ -1793,6 +1809,9 @@ model FolieShopStockCountLine {
   /// Les ajustements d'inventaire déjà au registre, à la dernière lecture.
   corrections  Int?
   countedAt    DateTime?           @map("counted_at") @db.Timestamptz(3)
+  /// Pourquoi la ligne se recompte, quand ce n'est pas un solde qui a bougé
+  /// entre deux lectures ; n'a de sens qu'avec `moved`.
+  recountReason FolieShopStockCountRecountReason? @map("recount_reason")
 
   @@id([countId, binId, itemRef])
   @@index([itemRef])
@@ -1830,6 +1849,8 @@ model FolieShopStockCountEntry {
   enteredBy   String                       @map("entered_by")
   /// L'instant du `Clock` de sa réception par le serveur.
   enteredAt   DateTime                     @map("entered_at") @db.Timestamptz(3)
+  /// L'ancienneté de la lecture à sa réception, dite par le poste ; `null` : non dite.
+  ageSeconds  Int?                         @map("age_seconds")
   dismissedAt DateTime?                    @map("dismissed_at") @db.Timestamptz(3)
 
   @@id([countId, entryId])
@@ -1950,5 +1971,103 @@ model FolieShopStockDiscrepancyOrigin {
 
   @@id([discrepancyId, shopSalesId])
   @@map("stock_discrepancy_origin")
+  @@schema("folie_shop")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Le réassort des boutiques, les retards de transfert et l'inventaire tournant
+// (lot S8 de documentation/folie-shop/plan-stock.md, § 10.1, § 10.2, § 10.4).
+// Propriétaire : le sous-contexte `src/folie-shop/stock/`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Le **seuil de réassort** d'un article à un point de vente (§ 10.1) :
+/// `0 <= minimum <= target`. Retiré, il reste écrit et ne propose plus rien.
+model FolieShopStockReplenishmentRule {
+  locationId  String                 @map("location_id")
+  location    FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef     String                 @map("item_ref")
+  minimum     Int
+  target      Int
+  withdrawnAt DateTime?              @map("withdrawn_at") @db.Timestamptz(3)
+
+  @@id([locationId, itemRef])
+  @@map("stock_replenishment_rule")
+  @@schema("folie_shop")
+}
+
+/// Un retard de transfert **déjà signalé** (§ 10.2) : la clé `(transfert, date
+/// prévue)` empêche d'avertir deux fois.
+model FolieShopStockTransferLatenessNotice {
+  transferId        String                 @map("transfer_id")
+  transfer          FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  expectedArrivalOn DateTime               @map("expected_arrival_on") @db.Date
+  noticedAt         DateTime               @map("noticed_at") @db.Timestamptz(3)
+
+  @@id([transferId, expectedArrivalOn])
+  @@map("stock_transfer_lateness_notice")
+  @@schema("folie_shop")
+}
+
+/// Quand un carton a pris ou rendu des pièces d'une étagère : le registre ne le
+/// sait pas, et un inventaire lu sans réseau doit le savoir (§ 6). Ajout seul.
+model FolieShopStockPickChange {
+  transferId String                 @map("transfer_id")
+  transfer   FolieShopStockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  binId      String                 @map("bin_id")
+  itemRef    String                 @map("item_ref")
+  changedAt  DateTime               @map("changed_at") @db.Timestamptz(3)
+
+  @@id([transferId, binId, itemRef, changedAt])
+  @@index([binId, itemRef, changedAt])
+  @@map("stock_pick_change")
+  @@schema("folie_shop")
+}
+
+/// Les **fréquences de l'inventaire tournant** (§ 10.4), une seule ligne.
+/// Absente : un, trois et douze mois.
+model FolieShopStockCountCadence {
+  /// Toujours `company` (`stock_count_cadence_single`).
+  id      String @id
+  aMonths Int    @map("a_months")
+  bMonths Int    @map("b_months")
+  cMonths Int    @map("c_months")
+
+  @@map("stock_count_cadence")
+  @@schema("folie_shop")
+}
+
+/// Le dernier inventaire validé qui a cherché un article **partout** dans un
+/// emplacement, et quand (§ 10.4).
+model FolieShopStockLastCount {
+  locationId String                 @map("location_id")
+  location   FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef    String                 @map("item_ref")
+  countId    String                 @map("count_id")
+  count      FolieShopStockCount    @relation(fields: [countId], references: [id], onDelete: Restrict)
+  countedAt  DateTime               @map("counted_at") @db.Timestamptz(3)
+
+  @@id([locationId, itemRef])
+  @@map("stock_last_count")
+  @@schema("folie_shop")
+}
+
+/// Un **doute** sur un solde (§ 10.4) : une étagère trouvée vide. Un article
+/// n'en a qu'un d'ouvert par entrepôt ; un inventaire validé le lève.
+model FolieShopStockDoubt {
+  id               String                 @id
+  locationId       String                 @map("location_id")
+  location         FolieShopStockLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  itemRef          String                 @map("item_ref")
+  /// L'étagère du dernier signalement.
+  binId            String                 @map("bin_id")
+  raisedAt         DateTime               @map("raised_at") @db.Timestamptz(3)
+  /// Le dernier signalement : un comptage plus ancien ne le lève pas.
+  lastRaisedAt     DateTime               @map("last_raised_at") @db.Timestamptz(3)
+  settledAt        DateTime?              @map("settled_at") @db.Timestamptz(3)
+  settledByCountId String?                @map("settled_by_count_id")
+  settledByCount   FolieShopStockCount?   @relation(fields: [settledByCountId], references: [id], onDelete: Restrict)
+
+  @@index([locationId, itemRef])
+  @@map("stock_doubt")
   @@schema("folie_shop")
 }

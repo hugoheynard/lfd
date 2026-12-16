@@ -1,4 +1,3 @@
-import { instantToLocal } from "@lfd/contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
@@ -7,21 +6,12 @@ import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import { requireLocation } from "../../location/application/location-support.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
-import { Transfer } from "../domain/entities/transfer.js";
 import { TransferNumbering } from "../domain/ports/transfer-numbering.js";
 import { TransferRepository } from "../domain/ports/transfer.repository.js";
-import { TRANSFER_FACTS } from "../domain/transfer-facts.js";
-import { transferReference } from "../domain/value-objects/transfer-values.js";
-import { saveTransfer } from "./transfer-support.js";
+import { draftTransfer, type DraftTransferPayload } from "./transfer-drafter.js";
 
-export interface DraftTransferPayload {
-  readonly originLocationId: string;
-  readonly destinationLocationId: string;
-  readonly expectedArrivalOn: string | null;
-  readonly lines: readonly { readonly sku: string; readonly quantity: number }[];
-}
+export type { DraftTransferPayload } from "./transfer-drafter.js";
 
 export class DraftTransferCommand {
   constructor(
@@ -48,50 +38,23 @@ export class DraftTransferHandler implements ICommandHandler<DraftTransferComman
     private readonly intents: OncePerIntent,
   ) {}
 
-  execute(command: DraftTransferCommand): Promise<string> {
+  execute({ payload, staffUserId, intentKey }: DraftTransferCommand): Promise<string> {
+    const { transfers, locations, numbering, journal, ids, clock } = this;
     return this.intents.runSealed(
       {
-        actorId: command.staffUserId,
-        key: command.intentKey,
+        actorId: staffUserId,
+        key: intentKey,
         gesture: "folie-shop.stock-transfer.draft",
-        subject: intentSubject("folie-shop-stock-transfer", command.payload),
+        subject: intentSubject("folie-shop-stock-transfer", payload),
       },
       CREATED_ID_REPLAY,
-      (seal) => this.uow.run(() => this.draft(command.payload, seal)),
+      (seal) =>
+        this.uow.run(async () => {
+          const ports = { transfers, locations, numbering, journal, ids, clock };
+          const id = await draftTransfer(ports, payload);
+          await seal(id);
+          return id;
+        }),
     );
-  }
-
-  private async draft(
-    payload: DraftTransferPayload,
-    seal: (id: string) => Promise<void>,
-  ): Promise<string> {
-    const origin = await requireLocation(this.locations, payload.originLocationId);
-    const destination = await requireLocation(this.locations, payload.destinationLocationId);
-    const draftedAt = this.clock.now();
-    const year = Number(instantToLocal(draftedAt).day.slice(0, 4));
-    const transfer = Transfer.draft({
-      id: this.ids.next(),
-      reference: transferReference(year, await this.numbering.next(year)),
-      origin,
-      destination,
-      expectedArrivalOn: payload.expectedArrivalOn,
-      lines: payload.lines,
-      draftedAt,
-    });
-    await saveTransfer(
-      { transfers: this.transfers, journal: this.journal },
-      transfer,
-      TRANSFER_FACTS.drafted,
-      {
-        originLocationId: origin.id,
-        origin: origin.name,
-        destinationLocationId: destination.id,
-        destination: destination.name,
-        expectedArrivalOn: transfer.expectedArrivalOn,
-        lines: transfer.lines.map(({ sku, quantity }) => ({ sku, quantity })),
-      },
-    );
-    await seal(transfer.id);
-    return transfer.id;
   }
 }

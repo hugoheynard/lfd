@@ -99,7 +99,10 @@ export class AdminStockCountsController {
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<SetCountedLineCommand, void>(
-      new SetCountedLineCommand(id, body.entryId, body.binId, body.sku, body.counted, staffUserId),
+      new SetCountedLineCommand(
+        ...([id, body.entryId, body.binId, body.sku, body.counted, staffUserId] as const),
+        body.ageSeconds,
+      ),
     );
   }
 

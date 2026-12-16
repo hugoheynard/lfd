@@ -186,6 +186,29 @@ export const FOLIE_SHOP_STOCK_FACTS = {
   "folie_shop_transfer.received": fact(
     payload({ subjectLabel: subjectLabel(), receivedPieces: count(), lostPieces: count() }),
   ),
+  /** Les seuils de réassort d'un point de vente, ceux que le geste a changés. */
+  "folie_shop_stock.replenishment_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      lines: z.array(
+        payload({ sku: z.string().min(1), minimumPieces: count(), targetPieces: count() }),
+      ),
+    }),
+  ),
+  "folie_shop_stock.replenishment_withdrawn": fact(
+    payload({ subjectLabel: subjectLabel(), skus: z.array(z.string().min(1)) }),
+  ),
+  /** Une étagère trouvée vide : l'article est à recompter. */
+  "folie_shop_stock.doubt_raised": onSku({ binId: z.string().min(1) }),
+  /** Levé par l'inventaire qui a cherché l'article partout. */
+  "folie_shop_stock.doubt_settled": onSku({
+    countId: z.string().min(1),
+    countReference: z.string().min(1),
+  }),
+  /** Tous les combien de mois se compte un article de chaque classe. */
+  "folie_shop_stock.count_cadence_set": fact(
+    payload({ subjectLabel: subjectLabel(), aMonths: count(), bMonths: count(), cMonths: count() }),
+  ),
   /** Le seuil d'approbation a changé ; à combien est sous le droit de la valeur. */
   "folie_shop_stock.approval_threshold_set": named(),
   /** `scope` : tout, des articles ou des adresses ; `lineCount` : les lignes à compter. */

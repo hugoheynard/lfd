@@ -4,6 +4,7 @@ import { FolieShopCatalogueModule } from "../catalogue/catalogue.module.js";
 import { AVAILABILITY_CONTROLLERS, AVAILABILITY_PROVIDERS } from "./availability.providers.js";
 import { ActiveWarehousesReader } from "./channels/active-warehouses.reader.js";
 import { IncomingStockReader } from "./channels/incoming-stock.reader.js";
+import { LateTransfersSweep } from "./channels/late-transfers.sweep.js";
 import { ReceivedQuantitiesReader } from "./channels/received-quantities.reader.js";
 import { SalesCostReader } from "./channels/sales-cost.reader.js";
 import { StockValuationReader } from "./channels/stock-valuation.reader.js";
@@ -13,6 +14,7 @@ import { StockRevaluationDesk } from "./channels/stock-revaluation.desk.js";
 import { SupplierReturnReferences } from "./channels/supplier-return-references.js";
 import { SupplierReturnDesk } from "./channels/supplier-return.desk.js";
 import { COUNT_CONTROLLERS, COUNT_PROVIDERS } from "./count.providers.js";
+import { CYCLE_COUNT_CONTROLLERS, CYCLE_COUNT_PROVIDERS } from "./cycle-count.providers.js";
 import { CheckStockBalancesHandler } from "./ledger/application/check-stock-balances.js";
 import { CheckStockValueHandler } from "./ledger/application/check-stock-value.js";
 import { PostStockMovementsHandler } from "./ledger/application/post-stock-movements.js";
@@ -42,6 +44,7 @@ import { BusStockPostings } from "./reservation/infrastructure/bus-stock-posting
 import { PrismaDueStockReservations } from "./reservation/infrastructure/prisma-due-stock-reservations.js";
 import { PrismaStockReservationRepository } from "./reservation/infrastructure/prisma-stock-reservation.repository.js";
 import { REVALUATION_PROVIDERS } from "./revaluation.providers.js";
+import { REPLENISHMENT_CONTROLLERS, REPLENISHMENT_PROVIDERS } from "./replenishment.providers.js";
 import { SHOP_SALES_CONTROLLERS, SHOP_SALES_PROVIDERS } from "./shop-sales.providers.js";
 import { SUPPLIER_RETURN_PROVIDERS } from "./supplier-return.providers.js";
 import { TRANSFER_CONTROLLERS, TRANSFER_PROVIDERS } from "./transfer.providers.js";
@@ -50,8 +53,8 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
 /**
  * **Le stock de la Folie Shop** — emplacements et adresses, registre des
  * mouvements, soldes et valeur, réceptions, transferts, allocations,
- * inventaires, pertes, ventes de boutique saisies
- * (`documentation/folie-shop/plan-stock.md`, § 2, § 5, § 8 et § 9).
+ * inventaires, pertes, ventes de boutique saisies, réassort, inventaire
+ * tournant (`documentation/folie-shop/plan-stock.md`, § 2, § 5, § 8 à § 10).
  *
  * Il lit le catalogue (quel SKU porte ce code-barres ?) par les lectures que
  * son module exporte, et demande aux achats ce que déclare
@@ -77,6 +80,8 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     ...COUNT_CONTROLLERS,
     ...SHOP_SALES_CONTROLLERS,
     ...VALUATION_CONTROLLERS,
+    ...REPLENISHMENT_CONTROLLERS,
+    ...CYCLE_COUNT_CONTROLLERS,
   ],
   providers: [
     ...LOCATION_PROVIDERS,
@@ -103,6 +108,8 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     ...COUNT_PROVIDERS,
     ...SHOP_SALES_PROVIDERS,
     ...VALUATION_PROVIDERS,
+    ...REPLENISHMENT_PROVIDERS,
+    ...CYCLE_COUNT_PROVIDERS,
   ],
   exports: [
     ActiveWarehousesReader,
@@ -115,6 +122,7 @@ import { VALUATION_CONTROLLERS, VALUATION_PROVIDERS } from "./valuation.provider
     SupplierReturnDesk,
     StockValuationReader,
     SalesCostReader,
+    LateTransfersSweep,
   ],
 })
 export class FolieShopStockModule {}

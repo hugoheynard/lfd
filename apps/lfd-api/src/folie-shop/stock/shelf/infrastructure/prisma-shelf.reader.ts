@@ -16,6 +16,7 @@ interface HoldingRow {
   readonly on_hand: number;
   readonly picked: number;
   readonly corrections: number;
+  readonly last_moved_at: Date | null;
 }
 
 /** Adaptateur SQL : une instruction, donc un seul instant du solde et des cartons. */
@@ -42,15 +43,26 @@ export class PrismaShelfReader extends ShelfReader {
         JOIN "folie_shop"."stock_transfer" t ON t."id" = p."transfer_id" AND t."status" = 'prepared'
         WHERE p."bin_id" IN (SELECT "id" FROM "folie_shop"."stock_bin" WHERE "location_id" = ${ownerId})
           ${only}
+      ), "shelf" AS (
+        SELECT "bin_id", "item_ref", "location_id",
+               SUM("on_hand")::int AS "on_hand", SUM("picked")::int AS "picked"
+        FROM "held"
+        GROUP BY "bin_id", "item_ref", "location_id"
       )
-      SELECT h."bin_id", b."code", b."founding", h."item_ref", h."location_id",
-             SUM(h."on_hand")::int AS "on_hand", SUM(h."picked")::int AS "picked",
-             (SELECT COUNT(*)::int FROM "folie_shop"."stock_movement" m
-              WHERE m."item_ref" = h."item_ref" AND m."lot_ref" = ${NO_LOT}
-                AND m."bin_id" = h."bin_id" AND m."reason" = 'count_adjust') AS "corrections"
-      FROM "held" h
-      JOIN "folie_shop"."stock_bin" b ON b."id" = h."bin_id"
-      GROUP BY h."bin_id", b."code", b."founding", h."item_ref", h."location_id"`;
+      SELECT s."bin_id", b."code", b."founding", s."item_ref", s."location_id",
+             s."on_hand", s."picked", m."corrections",
+             GREATEST(m."moved_at", (
+               SELECT MAX(p."changed_at") FROM "folie_shop"."stock_pick_change" p
+               WHERE p."bin_id" = s."bin_id" AND p."item_ref" = s."item_ref"
+             )) AS "last_moved_at"
+      FROM "shelf" s
+      JOIN "folie_shop"."stock_bin" b ON b."id" = s."bin_id"
+      CROSS JOIN LATERAL (
+        SELECT COUNT(*) FILTER (WHERE "reason" = 'count_adjust')::int AS "corrections",
+               MAX("occurred_at") FILTER (WHERE "delta" <> 0 AND "reason" <> 'allocate') AS "moved_at"
+        FROM "folie_shop"."stock_movement"
+        WHERE "item_ref" = s."item_ref" AND "lot_ref" = ${NO_LOT} AND "bin_id" = s."bin_id"
+      ) m`;
     return new ShelfBook(shelvesOf(rows));
   }
 }
@@ -65,6 +77,7 @@ function shelvesOf(rows: readonly HoldingRow[]): readonly Shelf[] {
       founding: row.founding,
       sku: row.item_ref,
       corrections: row.corrections,
+      lastMovedAt: row.last_moved_at,
       holdings: [],
     };
     shelf.holdings.push({

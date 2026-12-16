@@ -59,6 +59,8 @@ export { ArchivedVariantsReader } from "./archived-variants.reader.js";
 export { ActiveVariantsReader } from "./active-variants.reader.js";
 export type { ActiveVariant } from "./active-variants.reader.js";
 export type { NamedVariant } from "./archived-variants.reader.js";
+/** Les SKU en service d'un produit (le stock, qui pose un seuil par produit). */
+export { ProductSkusReader } from "./product-skus.reader.js";
 /** Par lot de codes lus : le SKU qu'un code-barres ou une étiquette désigne (le stock). */
 export { VariantByBarcodeReader } from "./variant-by-barcode.reader.js";
 

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { Clock } from "../../../../platform/time/clock.js";
 import { Transfer } from "../domain/entities/transfer.js";
 import type {
   ArrivalCount,
@@ -9,6 +10,7 @@ import type {
   TransferSnapshot,
 } from "../domain/entities/transfer-state.js";
 import { TransferRepository } from "../domain/ports/transfer.repository.js";
+import { changedPicks } from "./pick-changes.js";
 import { dateColumnOf, toSnapshot, TRANSFER_PARTS } from "./transfer.mapper.js";
 
 /**
@@ -19,7 +21,10 @@ import { dateColumnOf, toSnapshot, TRANSFER_PARTS } from "./transfer.mapper.js";
  */
 @Injectable()
 export class PrismaTransferRepository extends TransferRepository {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+  ) {
     super();
   }
 
@@ -38,6 +43,7 @@ export class PrismaTransferRepository extends TransferRepository {
     const { id } = snapshot;
     await this.create(snapshot);
     await this.saveLines(id, snapshot.lines);
+    await this.datePicks(snapshot);
     await this.savePicks(id, snapshot.picks);
     await this.saveCounts(id, snapshot.counts);
     await this.saveScans(transfer);
@@ -96,6 +102,31 @@ export class PrismaTransferRepository extends TransferRepository {
           data: { quantity, received, lost, lossReason },
         });
       }
+    }
+  }
+
+  /** Date chaque étagère où le carton a pris ou rendu des pièces : le registre ne le dira pas. */
+  private async datePicks(after: TransferSnapshot): Promise<void> {
+    const before = await this.prisma.folieShopStockTransfer.findUniqueOrThrow({
+      where: { id: after.id },
+      select: { status: true, picks: { select: { binId: true, itemRef: true, quantity: true } } },
+    });
+    const changed = changedPicks(
+      {
+        status: before.status,
+        picks: before.picks.map(({ itemRef, ...pick }) => ({ ...pick, sku: itemRef })),
+      },
+      after,
+    );
+    if (changed.length > 0) {
+      const changedAt = this.clock.now();
+      await this.prisma.folieShopStockPickChange.createMany({
+        data: changed.map(({ binId, sku }) => ({
+          ...{ transferId: after.id, binId, changedAt },
+          itemRef: sku,
+        })),
+        skipDuplicates: true,
+      });
     }
   }
 

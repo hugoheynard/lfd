@@ -6,6 +6,7 @@ import type { StockValue } from "../../ledger/domain/entities/stock-value.js";
 import { StockValues } from "../../ledger/domain/ports/stock-values.js";
 import { compareCodes } from "../../ledger/domain/services/stock-posting.js";
 import { requireLocation } from "../../location/application/location-support.js";
+import type { StockLocation } from "../../location/domain/entities/stock-location.js";
 import { StockLocationRepository } from "../../location/domain/ports/stock-location.repository.js";
 import { saveDiscrepancy } from "../../discrepancy/application/discrepancy-support.js";
 import { DISCREPANCY_FACTS } from "../../discrepancy/domain/discrepancy-facts.js";
@@ -20,8 +21,9 @@ import {
   type ReleasedHolder,
 } from "../../surplus/application/surplus-reservations.js";
 import { deltasOf } from "../../surplus/domain/reservation-surplus.js";
-import { countCovers } from "../domain/entities/count-coverage.js";
+import { CountCoverage } from "../domain/entities/count-coverage.js";
 import type { StockCount } from "../domain/entities/stock-count.js";
+import { CountFollowUp } from "../../cycle-count/application/count-follow-up.js";
 import { COUNT_SOURCE_TYPE, countAdjustments } from "../domain/services/count-posting.js";
 
 /** Le stock tel qu'il est une fois tout verrouillé : plus rien n'y bouge. */
@@ -33,8 +35,8 @@ export interface SettledStock {
 
 /**
  * **Ce qu'un inventaire validé écrit** (`plan-stock.md`, § 5.3, § 5.8) : les
- * promesses que le compté ne couvre plus, ses ajustements au registre, et les
- * écarts de vente qu'il ferme. Commun à la fin sous le seuil et à
+ * promesses que le compté ne couvre plus, ses ajustements au registre, les
+ * écarts de vente qu'il ferme, et ce qu'en retient l'inventaire tournant. Commun à la fin sous le seuil et à
  * l'approbation, qui écrivent la même chose.
  */
 @Injectable()
@@ -49,6 +51,7 @@ export class CountSettlement {
     private readonly bell: StockBell,
     private readonly journal: Journal,
     private readonly clock: Clock,
+    private readonly followUp: CountFollowUp,
   ) {}
 
   /**
@@ -60,7 +63,8 @@ export class CountSettlement {
     const before = await this.shelves.at(count.locationId, [...stake]);
     const foreseen = await this.surplus.foresee(before.keysOf(stake));
     const waiting = await this.discrepancies.openAt(count.locationId);
-    const skus = [...stake, ...foreseen.itemRefs, ...waiting.map(({ sku }) => sku)];
+    const doubted = await this.followUp.skusInDoubt(count.locationId);
+    const skus = [...stake, ...foreseen.itemRefs, ...waiting.map(({ sku }) => sku), ...doubted];
     const values = await this.values.lockMany([...new Set(skus)].sort(compareCodes));
     return { book: await this.shelves.at(count.locationId), values, foreseen };
   }
@@ -76,21 +80,22 @@ export class CountSettlement {
     if (lines.length > 0) {
       await this.postings.post({ type: COUNT_SOURCE_TYPE, id: count.id }, lines);
     }
-    await this.closeDiscrepancies(count, book);
+    const location = await requireLocation(this.locations, count.locationId);
+    const bins = location.bins.filter((bin) => bin.status === "active").map((bin) => bin.id);
+    const coverage = new CountCoverage(count.toPersistence(), bins, book);
+    await this.closeDiscrepancies(count, location, coverage);
+    await this.followUp.follow(count, location, coverage);
     this.bell.promiseReleased({ id: count.id, cause: `l'inventaire ${count.reference}` }, released);
     return released;
   }
 
-  private async closeDiscrepancies(count: StockCount, book: ShelfBook): Promise<void> {
-    const waiting = await this.discrepancies.openAt(count.locationId);
-    if (waiting.length === 0) {
-      return;
-    }
-    const location = await requireLocation(this.locations, count.locationId);
-    const bins = location.bins.filter((bin) => bin.status === "active").map((bin) => bin.id);
-    for (const discrepancy of waiting) {
-      const { sku, lastRaisedAt } = discrepancy;
-      if (countCovers(count.toPersistence(), sku, bins, book, lastRaisedAt)) {
+  private async closeDiscrepancies(
+    count: StockCount,
+    location: StockLocation,
+    coverage: CountCoverage,
+  ): Promise<void> {
+    for (const discrepancy of await this.discrepancies.openAt(count.locationId)) {
+      if (coverage.covers(discrepancy.sku, discrepancy.lastRaisedAt)) {
         discrepancy.close(count.id, this.clock.now());
         await saveDiscrepancy(
           { discrepancies: this.discrepancies, journal: this.journal },

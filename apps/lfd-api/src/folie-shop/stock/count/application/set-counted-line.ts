@@ -24,6 +24,8 @@ export class SetCountedLineCommand {
     readonly sku: string,
     readonly counted: number,
     readonly staffUserId: string,
+    /** Compté sans réseau, il y a tant de secondes. */
+    readonly ageSeconds?: number | undefined,
   ) {}
 }
 
@@ -45,7 +47,7 @@ export class SetCountedLineHandler implements ICommandHandler<SetCountedLineComm
   ) {}
 
   execute(command: SetCountedLineCommand): Promise<void> {
-    const { countId, entryId, binId, sku, counted, staffUserId } = command;
+    const { countId, entryId, binId, sku, counted, staffUserId, ageSeconds } = command;
     return mutateCount(
       { counts: this.counts, journal: this.journal, uow: this.uow },
       countId,
@@ -60,6 +62,7 @@ export class SetCountedLineHandler implements ICommandHandler<SetCountedLineComm
           book,
           by: staffUserId,
           at: this.clock.now(),
+          ageSeconds,
         });
         return { type: COUNT_FACTS.lineCounted, detail: { binId, sku, countedPieces: counted } };
       },

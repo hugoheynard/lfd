@@ -77,6 +77,7 @@ export function uncountedLine(
     firstBalance: null,
     lastBalance: null,
     moved: false,
+    recountReason: null,
     corrections: null,
     countedAt: null,
   };
@@ -113,6 +114,7 @@ export function countedOutright(
     firstBalance: balance,
     lastBalance: balance,
     moved: false,
+    recountReason: null,
     corrections: book.correctionsAt(line.binId, line.sku),
     countedAt: at,
   };

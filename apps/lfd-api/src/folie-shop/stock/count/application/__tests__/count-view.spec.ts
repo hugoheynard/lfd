@@ -86,6 +86,7 @@ describe("countView — ce que lit celui qui compte", () => {
         counted: 9,
         gap: -1,
         toRecount: false,
+        recountReason: null,
       },
     ]);
   });

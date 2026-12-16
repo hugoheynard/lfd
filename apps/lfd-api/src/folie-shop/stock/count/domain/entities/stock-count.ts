@@ -10,6 +10,7 @@ import {
 } from "../errors/count-errors.js";
 import { assertFinishable, assertOtherPerson, assertStillApplies } from "./count-checks.js";
 import { countedOutright, inScope, uncountedLine, withOneMore } from "./count-lines.js";
+import { asRead } from "./reading-age.js";
 import { openedCount, type CountOpening } from "./count-opening.js";
 import {
   gapsOf,
@@ -119,10 +120,11 @@ export class StockCount {
       const setAside = [...this.state.setAside, { entryId, binId, code }];
       this.state = { ...this.state, setAside };
     } else {
-      const line = this.lineAt({ binId, binCode, sku });
-      this.writeLine(withOneMore(line, moment.book, moment.at));
+      const line = withOneMore(this.lineAt({ binId, binCode, sku }), moment.book, moment.at);
+      this.writeLine(asRead(line, reading.ageSeconds, moment));
     }
-    this.enter({ entryId, kind: "scan", binId, code, sku, counted: null }, moment);
+    const { ageSeconds = null } = reading;
+    this.enter({ entryId, kind: "scan", binId, code, sku, counted: null, ageSeconds }, moment);
   }
 
   /**
@@ -131,14 +133,21 @@ export class StockCount {
    *
    * @throws {InvalidCountedError | OutOfCountScopeError}
    */
-  setCounted(entryId: string, place: CountPlace, counted: number, moment: CountMoment): void {
+  setCounted(
+    entryId: string,
+    place: CountPlace,
+    counted: number,
+    moment: CountMoment & { readonly ageSeconds?: number | undefined },
+  ): void {
     this.assertCounting();
     if (!Number.isInteger(counted) || counted < 0 || counted > STOCK_QUANTITY_MAX) {
       throw new InvalidCountedError(place.sku);
     }
-    this.writeLine(countedOutright(this.lineAt(place), counted, moment.book, moment.at));
+    const line = countedOutright(this.lineAt(place), counted, moment.book, moment.at);
+    this.writeLine(asRead(line, moment.ageSeconds, moment));
     const { binId, sku } = place;
-    this.enter({ entryId, kind: "manual", binId, code: null, sku, counted }, moment);
+    const { ageSeconds = null } = moment;
+    this.enter({ entryId, kind: "manual", binId, code: null, sku, counted, ageSeconds }, moment);
   }
 
   /** Remet une ligne à compter, depuis zéro. @throws {CountLineNotFoundError} */
@@ -149,7 +158,8 @@ export class StockCount {
       throw new CountLineNotFoundError(this.reference, sku);
     }
     this.writeLine(uncountedLine(line, line.expected));
-    this.enter({ entryId, kind: "recount", binId, code: null, sku, counted: null }, moment);
+    const restart = { kind: "recount", code: null, counted: null, ageSeconds: null } as const;
+    this.enter({ ...restart, entryId, binId, sku }, moment);
   }
 
   /** @returns le code écarté. @throws {CountScanNotSetAsideError} la lecture n'attend rien. */

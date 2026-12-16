@@ -23,7 +23,8 @@ export class RecordCountScansCommand {
 /**
  * Compte un lot de lectures (`plan-stock.md`, § 5.8, § 6) : une pièce par
  * lecture, et le solde du moment relu avec elle. Une lecture déjà reçue ne se
- * compte pas deux fois, même dans un lot recomposé ; un code inconnu est mis
+ * compte pas deux fois, même dans un lot recomposé ; une lecture ancienne dont
+ * l'étagère a bougé depuis met sa ligne à recompter ; un code inconnu est mis
  * de côté, jamais ignoré.
  *
  * @throws {OutOfCountScopeError} une pièce hors de ce qu'on compte : rien du lot n'est compté.

@@ -19,7 +19,13 @@ export type CountScope =
   | { readonly kind: "bins"; readonly binIds: readonly string[] };
 
 /**
- * Un article à une adresse. Les cinq derniers champs décrivent son comptage
+ * Du stock a bougé entre une lecture faite sans réseau et sa réception
+ * (`plan-stock.md`, § 6) : une valeur écrite.
+ */
+export type RecountReason = "moved_since_reading";
+
+/**
+ * Un article à une adresse. Les derniers champs décrivent son comptage
  * en cours : `null` (et `moved` faux) tant qu'on ne l'a pas compté.
  */
 export interface CountLine {
@@ -34,6 +40,8 @@ export interface CountLine {
   readonly lastBalance: number | null;
   /** Le solde a bougé d'une lecture à l'autre, même s'il est revenu. */
   readonly moved: boolean;
+  /** `null` : le solde a bougé d'une lecture à l'autre, ou la ligne n'est pas à recompter. */
+  readonly recountReason: RecountReason | null;
   /** Les corrections d'inventaire déjà écrites là, à la dernière lecture. */
   readonly corrections: number | null;
   readonly countedAt: Date | null;
@@ -59,6 +67,8 @@ export interface CountReading {
   readonly scanId: string;
   readonly binId: string;
   readonly code: string;
+  /** Depuis combien de secondes entières la pièce a été lue ; absent : le poste ne le dit pas. */
+  readonly ageSeconds?: number | undefined;
 }
 
 /**
@@ -76,6 +86,8 @@ export interface CountEntry {
   readonly sku: string | null;
   /** Le compté posé à la main. */
   readonly counted: number | null;
+  /** L'ancienneté que le poste a dite ; `null` : aucune. */
+  readonly ageSeconds: number | null;
   readonly by: string;
   readonly at: Date;
 }
