@@ -70,6 +70,10 @@
       "class": "local",
       "reason": "Le transport de la base elle-même : c'est la transaction, pas un tiers."
     },
+    "exceljs": {
+      "class": "local",
+      "reason": "Lit un classeur déjà en mémoire ; ni lien ni image externe n'est suivi."
+    },
     "express": { "class": "local", "reason": "Types et middlewares du serveur entrant." },
     "fflate": { "class": "local", "reason": "Compression d'archives en mémoire." },
     "lru-cache": {

@@ -21,6 +21,9 @@ import { PackingListLayouts } from "../../domain/ports/packing-list-layouts.js";
 import { PackingListRepository } from "../../domain/ports/packing-list.repository.js";
 import { ITEMS } from "../../domain/services/__tests__/packing-list-fixtures.js";
 import type { PackingListLayout } from "../../domain/value-objects/packing-list-layout.js";
+import { CsvPackingListDocumentReader } from "../../infrastructure/documents/csv-packing-list-document.reader.js";
+import { SniffedPackingListDocumentReader } from "../../infrastructure/documents/sniffed-packing-list-document.reader.js";
+import { XlsxPackingListDocumentReader } from "../../infrastructure/documents/xlsx-packing-list-document.reader.js";
 import { PackingListAnalyser, type PackingListSubmission } from "../packing-list-analysis.js";
 import { ImportPackingListHandler } from "../import-packing-list.js";
 
@@ -137,6 +140,10 @@ export function packingListWorld() {
   const lists = new RecordedLists();
   const bucket = new MemoryBucket();
   const analyser = new PackingListAnalyser(
+    new SniffedPackingListDocumentReader(
+      new CsvPackingListDocumentReader(),
+      new XlsxPackingListDocumentReader(),
+    ),
     new ItemsOfSupplier(w.items.items, w.shipments),
     layouts,
     new SilentClassifications(),
@@ -168,6 +175,8 @@ export function submission(
     supplierId: "sup-1",
     fileName: "ningbo.csv",
     bytes: Buffer.from(csv),
+    sheet: null,
+    headerLine: null,
     columns: COLUMNS,
     corrections: [],
     seenRemovals: null,

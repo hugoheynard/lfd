@@ -77,8 +77,13 @@ describe("PreviewPackingListHandler", () => {
     const w = packingListWorld();
     const view = await preview(w, "CTN;SKU;QTY\nC1;MUG;5\n", { columns: null });
     expect(view).toEqual({
+      sheets: [],
+      sheet: null,
+      headerLine: 1,
+      headerChoices: [{ line: 1, text: "CTN · SKU · QTY" }],
       headers: ["CTN", "SKU", "QTY"],
       columns: null,
+      columnsProblem: null,
       rows: [],
       reductions: [],
       confirmable: false,

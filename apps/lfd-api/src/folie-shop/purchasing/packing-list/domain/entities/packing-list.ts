@@ -3,6 +3,7 @@ import {
   PackingListUnresolvedError,
 } from "../errors/packing-list-errors.js";
 import type { Allocation, MatchedRow } from "../services/match-packing-list.js";
+import type { PackingListFormat } from "../value-objects/packing-list-format.js";
 
 /** Un carton annoncé : son numéro chez le fournisseur, et ses pièces par article de commande. */
 export interface AnnouncedCarton {
@@ -28,6 +29,8 @@ export interface PackingListImport {
   readonly fileName: string;
   readonly importedAt: Date;
   readonly rows: readonly MatchedRow[];
+  /** Le format du fichier d'origine, gardé tel quel. */
+  readonly format: PackingListFormat;
 }
 
 /**
@@ -47,7 +50,7 @@ export class PackingList {
    * @throws {PackingListEmptyError} toutes les lignes sont écartées.
    */
   static confirm(input: PackingListImport): PackingList {
-    const { rows, ...identity } = input;
+    const { rows, format, ...identity } = input;
     const unresolved = rows.filter((row) => row.outcome === "problem");
     if (unresolved.length > 0) {
       throw new PackingListUnresolvedError(unresolved.map(({ row }) => row.line));
@@ -59,7 +62,7 @@ export class PackingList {
     return new PackingList(
       {
         ...identity,
-        storageKey: `folie-shop/packing-lists/${input.id}.csv`,
+        storageKey: `folie-shop/packing-lists/${input.id}.${format}`,
         cartons: cartonsOf(matched),
       },
       summed(matched.flatMap((row) => row.allocations)),

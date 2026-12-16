@@ -3,11 +3,9 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { z } from "zod";
 
 import { InvalidPayloadError, ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
-import {
-  PACKING_LIST_MAX_BYTES,
-  type PackingListSubmission,
-} from "../application/packing-list-analysis.js";
+import type { PackingListSubmission } from "../application/packing-list-analysis.js";
 import { UnreadablePackingListError } from "../domain/errors/packing-list-errors.js";
+import { PACKING_LIST_MAX_BYTES } from "../domain/value-objects/packing-list-format.js";
 
 /** Le champ du fichier, et celui de la demande en JSON, dans le corps multipart. */
 export const PACKING_LIST_FILE_FIELD = "file";
@@ -21,10 +19,10 @@ export interface UploadedPackingList {
   readonly originalname: string;
 }
 
-/** Backstop DoS : le double de la borne de l'application, qui refuse dans ses mots. */
+/** Backstop DoS : le double de la plus haute borne, que la lecture refuse dans ses mots. */
 export function packingListUpload(): Type<NestInterceptor> {
   return FileInterceptor(PACKING_LIST_FILE_FIELD, {
-    limits: { fileSize: 2 * PACKING_LIST_MAX_BYTES },
+    limits: { fileSize: 2 * Math.max(...Object.values(PACKING_LIST_MAX_BYTES)) },
   });
 }
 
@@ -32,6 +30,8 @@ const optionalColumn = z.string().nullable().default(null);
 
 export const packingListRequestSchema = z.strictObject({
   supplierId: z.string().min(1),
+  sheet: z.string().min(1).nullable().default(null),
+  headerLine: z.number().int().min(1).nullable().default(null),
   columns: z
     .strictObject({
       carton: z.string(),
@@ -89,5 +89,5 @@ export function submissionOf(
     throw new UnreadablePackingListError("aucun fichier reçu. Choisissez-le, puis réessayez.");
   }
   const fileName = file.originalname.trim().slice(0, FILE_NAME_MAX_LENGTH);
-  return { shipmentId, fileName: fileName || "liste.csv", bytes: file.buffer, ...request };
+  return { shipmentId, fileName: fileName || "liste-de-colisage", bytes: file.buffer, ...request };
 }

@@ -2750,6 +2750,7 @@ export type {
 export type {
   FolieShopPackingListColumns,
   FolieShopPackingListCorrection,
+  FolieShopPackingListHeaderChoice,
   FolieShopPackingListPreviewView,
   FolieShopPackingListProblem,
   FolieShopPackingListReductionView,

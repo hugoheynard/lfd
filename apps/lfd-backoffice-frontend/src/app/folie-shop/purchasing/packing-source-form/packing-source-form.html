@@ -1,0 +1,22 @@
+@if (sheets().length > 1) {
+  <fold-listbox
+    label="Feuille du classeur"
+    hint="Celle qui porte la liste."
+    [disabled]="busy()"
+    [options]="sheetOptions()"
+    [value]="sheet()"
+    (selectionChange)="sheetChosen.emit($event)"
+    data-sheet
+  />
+}
+@if (headerChoices().length > 1) {
+  <fold-listbox
+    label="Ligne des en-têtes"
+    hint="Celle qui nomme les colonnes. Ce qui est au-dessus n’est pas lu."
+    [disabled]="busy()"
+    [options]="lineOptions()"
+    [value]="headerLine()"
+    (selectionChange)="headerLineChosen.emit($event)"
+    data-header-line
+  />
+}

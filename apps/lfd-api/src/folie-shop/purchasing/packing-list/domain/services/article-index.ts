@@ -12,6 +12,8 @@ export interface ArticleIdentity {
 }
 
 const GTIN_SHAPE = /^\d{8}$|^\d{12,14}$/;
+/** Un code lu d'un fichier a pu perdre ses zéros de tête, qu'un tableur ne garde pas. */
+const READ_CODE_SHAPE = /^\d{1,14}$/;
 const GTIN_KEY_LENGTH = 14;
 
 /**
@@ -31,7 +33,7 @@ export class ArticleIndex {
 
   /** Les SKU que la ligne peut désigner : un seul la rattache, aucun ou plusieurs non. */
   skusOf(row: PackingListRow): readonly string[] {
-    const byCode = this.byCode(row.code);
+    const byCode = this.skusOfCode(row.code);
     return byCode.length > 0 ? byCode : this.byReference(row);
   }
 
@@ -52,7 +54,8 @@ export class ArticleIndex {
     ].map((item) => ({ item, remaining: loadableOf(item) }));
   }
 
-  private byCode(code: string): readonly string[] {
+  /** Les SKU que ce code désigne à lui seul : notre référence, ou un code-barres. */
+  skusOfCode(code: string): readonly string[] {
     if (code === "") {
       return [];
     }
@@ -60,7 +63,7 @@ export class ArticleIndex {
     if (sku !== null) {
       return [sku];
     }
-    const key = gtinKey(code);
+    const key = READ_CODE_SHAPE.test(code) ? padded(code) : null;
     return key === null
       ? []
       : this.articles
@@ -85,7 +88,11 @@ export class ArticleIndex {
 
 /** Un UPC-A à 12 chiffres et l'EAN-13 du même article donnent la même clé, comme au catalogue. */
 function gtinKey(code: string): string | null {
-  return GTIN_SHAPE.test(code) ? code.padStart(GTIN_KEY_LENGTH, "0") : null;
+  return GTIN_SHAPE.test(code) ? padded(code) : null;
+}
+
+function padded(code: string): string {
+  return code.padStart(GTIN_KEY_LENGTH, "0");
 }
 
 function same(known: string | null, read: string): boolean {

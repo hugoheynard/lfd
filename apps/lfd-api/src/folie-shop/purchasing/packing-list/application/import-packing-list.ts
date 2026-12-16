@@ -30,6 +30,10 @@ import { PackingListLayouts } from "../domain/ports/packing-list-layouts.js";
 import { PackingListRepository } from "../domain/ports/packing-list.repository.js";
 import type { Allocation } from "../domain/services/match-packing-list.js";
 import { reductionsOf, unseenRemoval } from "../domain/services/packing-list-reductions.js";
+import {
+  PACKING_LIST_MEDIA_TYPES,
+  type PackingListFormat,
+} from "../domain/value-objects/packing-list-format.js";
 import type { PackingListLayout } from "../domain/value-objects/packing-list-layout.js";
 import { PackingListAnalyser, type PackingListSubmission } from "./packing-list-analysis.js";
 
@@ -47,6 +51,7 @@ interface ConfirmedImport {
   readonly list: PackingList;
   readonly layout: PackingListLayout;
   readonly supplier: Supplier;
+  readonly format: PackingListFormat;
 }
 
 /**
@@ -57,7 +62,7 @@ interface ConfirmedImport {
  * commande soldée déjà dans ce conteneur s'y confirment ou s'y réduisent : elles
  * ne se remettraient pas, donc aucune ligne ne part sans que l'aperçu l'ait montrée.
  *
- * Le fichier se range avant la transaction : un appel réseau n'y a pas sa
+ * Le fichier se lit et se range avant la transaction : un appel réseau n'y a pas sa
  * place. Si l'écriture échoue, il se retire ici même. Le reste à expédier se
  * relit sous le verrou des commandes : deux conteneurs ne chargent pas les
  * mêmes pièces.
@@ -101,7 +106,10 @@ export class ImportPackingListHandler implements ICommandHandler<ImportPackingLi
   ): Promise<string> {
     const confirmed = await this.confirm(submission);
     const { list } = confirmed;
-    await this.store.save(list.storageKey, { bytes: submission.bytes, contentType: "text/csv" });
+    await this.store.save(list.storageKey, {
+      bytes: submission.bytes,
+      contentType: PACKING_LIST_MEDIA_TYPES[confirmed.format],
+    });
     try {
       await this.uow.run(async () => {
         await this.load(submission, confirmed);
@@ -119,7 +127,10 @@ export class ImportPackingListHandler implements ICommandHandler<ImportPackingLi
     const { shipmentId, supplierId, fileName } = submission;
     (await requireShipment(this.shipments, shipmentId)).assertContentOpen();
     const supplier = await requireSupplier(this.suppliers, supplierId);
-    const { layout, rows } = await this.analyser.analyse(submission);
+    const { source, layout, misfit, rows } = await this.analyser.analyse(submission);
+    if (misfit !== null) {
+      throw misfit;
+    }
     if (layout === null) {
       throw new PackingListLayoutMissingError(supplier.name);
     }
@@ -130,8 +141,9 @@ export class ImportPackingListHandler implements ICommandHandler<ImportPackingLi
       fileName,
       importedAt: this.clock.now(),
       rows,
+      format: source.format,
     });
-    return { list, layout, supplier };
+    return { list, layout, supplier, format: source.format };
   }
 
   private async load(

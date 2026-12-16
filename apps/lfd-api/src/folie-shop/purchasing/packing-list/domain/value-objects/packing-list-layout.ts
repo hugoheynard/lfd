@@ -39,13 +39,19 @@ export class PackingListLayout {
         "désignez celle du code de l'article (SKU ou code-barres), ou celle de la référence du modèle.",
       );
     }
-    const named = Object.values(columns).filter((name) => name !== null);
-    if (new Set(named).size !== named.length) {
+    const layout = new PackingListLayout(columns);
+    if (new Set(layout.names).size !== layout.names.length) {
       throw new InvalidPackingListLayoutError(
         "la même colonne est désignée deux fois. Chaque information a la sienne.",
       );
     }
-    return new PackingListLayout(columns);
+    return layout;
+  }
+
+  /** Les en-têtes désignés, sans ceux que le fichier ne donne pas. */
+  get names(): readonly string[] {
+    const { carton, pieces, code, supplierReference, size, colour } = this.columns;
+    return [carton, pieces, code, supplierReference, size, colour].filter((name) => name !== null);
   }
 }
 

@@ -12,6 +12,7 @@
  */
 import { addDays, instantToLocal } from "@lfd/contracts";
 
+import { workbookBytes } from "../src/folie-shop/purchasing/packing-list/infrastructure/documents/__tests__/workbook-fixtures.js";
 import { IncomingSupplyReader } from "../src/folie-shop/purchasing/channels/index.js";
 import { MediaStore } from "../src/platform/storage/media-store.js";
 import { staffWithRole } from "./delivery-driver-scene.js";
@@ -360,11 +361,11 @@ describe("Folie Shop — les frais d'approche", () => {
 
 describe("Folie Shop — la liste de colisage", () => {
   const COLUMNS = { carton: "CTN", pieces: "QTY", code: "SKU" };
-  const send = (path: string, csv: string, request: object) =>
+  const send = (path: string, file: string | Buffer, request: object) =>
     admin()
       .post(path)
       .set(INTENT_KEY, freshIntent())
-      .attach("file", Buffer.from(csv), "ningbo.csv")
+      .attach("file", Buffer.from(file), "ningbo.csv")
       .field("request", JSON.stringify(request));
 
   it("montre l'aperçu sans rien écrire, puis charge, garde le fichier, et se remplace", async () => {
@@ -416,6 +417,47 @@ describe("Folie Shop — la liste de colisage", () => {
     await expect(
       ctx.prisma.folieShopPackingCarton.updateMany({ data: { number: "X" } }),
     ).rejects.toThrow(/ne change pas/);
+  });
+
+  it("lit un classeur Excel : sa feuille, ses en-têtes sous un logo, un carton fusionné", async () => {
+    const { supplierId, warehouseId, sku } = await scene(100);
+    const id = await shipment(warehouseId);
+    const lists = `${SHIPMENTS}/${id}/packing-lists`;
+    const file = await workbookBytes((cover, workbook) => {
+      cover.addRows([["Ningbo Textile Co."], ["Packing list"]]);
+      const sheet = workbook.addWorksheet("Cartons");
+      sheet.getCell("A1").value = "Ningbo Textile Co.";
+      sheet.getRow(3).values = ["CTN", "SKU", "QTY"];
+      sheet.getRow(4).values = ["C1", sku, 30];
+      sheet.getRow(5).values = [null, sku, { formula: "10*2", result: 20 }];
+      sheet.mergeCells("A4:A5");
+    });
+    const blind = await send(`${lists}/preview`, file, { supplierId }).expect(200);
+    expect(jsonBody<Preview>(blind)).toMatchObject({
+      sheets: ["Packing", "Cartons"],
+      sheet: "Packing",
+      columns: null,
+    });
+    const where = { supplierId, sheet: "Cartons", headerLine: 3, columns: COLUMNS };
+    const preview = await send(`${lists}/preview`, file, where).expect(200);
+    expect(jsonBody<Preview>(preview)).toMatchObject({ headerLine: 3, confirmable: true });
+
+    const listId = jsonBody<Created>(await send(lists, file, where).expect(201)).id;
+    const loaded = await readShipment(id);
+    expect(loaded.pieces).toBe(50);
+    expect(loaded.packingLists).toMatchObject([
+      { cartons: [{ number: "C1", lines: [{ sku, pieces: 50 }] }] },
+    ]);
+    const kept = await admin().get(`${lists}/${listId}/file`).responseType("blob").expect(200);
+    expect(kept.headers["content-type"]).toBe(
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    expect(Buffer.isBuffer(kept.body) && kept.body.equals(file)).toBe(true);
+
+    const broken = await send(`${lists}/preview`, file.subarray(0, 900), { supplierId }).expect(
+      400,
+    );
+    expect(jsonBody<{ code: string }>(broken).code).toBe("folie_shop.packing_list.unreadable");
   });
 });
 

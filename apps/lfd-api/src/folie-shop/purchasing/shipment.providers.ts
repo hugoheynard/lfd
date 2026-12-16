@@ -23,10 +23,14 @@ import { GetPackingListFileHandler } from "./packing-list/application/get-packin
 import { ImportPackingListHandler } from "./packing-list/application/import-packing-list.js";
 import { PackingListAnalyser } from "./packing-list/application/packing-list-analysis.js";
 import { PreviewPackingListHandler } from "./packing-list/application/preview-packing-list.js";
+import { PackingListDocumentReader } from "./packing-list/domain/ports/packing-list-document.reader.js";
 import { PackingListFilesReader } from "./packing-list/domain/ports/packing-list-files.reader.js";
 import { PackingListLayouts } from "./packing-list/domain/ports/packing-list-layouts.js";
 import { PackingListRepository } from "./packing-list/domain/ports/packing-list.repository.js";
 import { AdminPackingListsController } from "./packing-list/http/admin-packing-lists.controller.js";
+import { CsvPackingListDocumentReader } from "./packing-list/infrastructure/documents/csv-packing-list-document.reader.js";
+import { SniffedPackingListDocumentReader } from "./packing-list/infrastructure/documents/sniffed-packing-list-document.reader.js";
+import { XlsxPackingListDocumentReader } from "./packing-list/infrastructure/documents/xlsx-packing-list-document.reader.js";
 import { PrismaPackingListFilesReader } from "./packing-list/infrastructure/prisma-packing-list-files.reader.js";
 import { PrismaPackingListLayouts } from "./packing-list/infrastructure/prisma-packing-list-layouts.js";
 import { PrismaPackingListRepository } from "./packing-list/infrastructure/prisma-packing-list.repository.js";
@@ -105,6 +109,9 @@ export const SHIPMENT_PROVIDERS: readonly Provider[] = [
   { provide: PackingListRepository, useClass: PrismaPackingListRepository },
   { provide: PackingListLayouts, useClass: PrismaPackingListLayouts },
   { provide: PackingListFilesReader, useClass: PrismaPackingListFilesReader },
+  CsvPackingListDocumentReader,
+  XlsxPackingListDocumentReader,
+  { provide: PackingListDocumentReader, useClass: SniffedPackingListDocumentReader },
   PackingListAnalyser,
   PreviewPackingListHandler,
   ImportPackingListHandler,

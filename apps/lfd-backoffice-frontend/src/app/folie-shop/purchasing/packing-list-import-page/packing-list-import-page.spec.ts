@@ -27,6 +27,11 @@ const COLUMNS: FolieShopPackingListColumns = {
   colour: null,
 };
 const READY: FolieShopPackingListPreviewView = {
+  sheets: [],
+  sheet: null,
+  headerLine: 1,
+  headerChoices: [{ line: 1, text: 'CTN · QTY · SKU' }],
+  columnsProblem: null,
   headers: ['CTN', 'QTY', 'SKU'],
   columns: COLUMNS,
   rows: [packingRow()],
@@ -79,6 +84,8 @@ describe('PackingListImportPage', () => {
     await page.pick([FILE]);
     expect(api.previewPackingList).toHaveBeenCalledWith('shp_1', FILE, {
       supplierId: 'sup_1',
+      sheet: null,
+      headerLine: null,
       columns: null,
       corrections: [],
       seenRemovals: null,
@@ -89,7 +96,14 @@ describe('PackingListImportPage', () => {
     expect(api.importPackingList).toHaveBeenCalledExactlyOnceWith(
       'shp_1',
       FILE,
-      { supplierId: 'sup_1', columns: COLUMNS, corrections: [], seenRemovals: [] },
+      {
+        supplierId: 'sup_1',
+        sheet: null,
+        headerLine: 1,
+        columns: COLUMNS,
+        corrections: [],
+        seenRemovals: [],
+      },
       expect.any(String),
     );
     expect(navigate).toHaveBeenCalledWith(['/folie-shop/achats/conteneurs', 'shp_1']);
@@ -125,6 +139,45 @@ describe('PackingListImportPage', () => {
     await settled(fixture);
     expect(root.querySelector('[data-refusal]')?.textContent).toContain('« CTN »');
     expect(root.querySelector('[data-columns]')).not.toBeNull();
+  });
+
+  it('d’un classeur, confirme la feuille et la ligne d’en-têtes que l’aperçu a lues', async () => {
+    const { fixture, page, root, api } = await render({
+      ...READY,
+      sheets: ['Adresse', 'Cartons'],
+      sheet: 'Adresse',
+      headerLine: 4,
+    });
+    await page.chooseSupplier('sup_1');
+    await page.pick([FILE]);
+    await settled(fixture);
+    expect(root.querySelector('[data-sheet]')).not.toBeNull();
+    api.previewPackingList.mockResolvedValue({ ...READY, sheet: 'Cartons', headerLine: 2 });
+    await page.chooseSource('Cartons', null);
+    expect(api.previewPackingList.mock.lastCall?.[2]).toMatchObject({
+      sheet: 'Cartons',
+      headerLine: null,
+      columns: null,
+    });
+    await page.confirm();
+    expect(api.importPackingList.mock.calls[0]?.[2]).toMatchObject({
+      sheet: 'Cartons',
+      headerLine: 2,
+    });
+  });
+
+  it('dit pourquoi les colonnes retenues ne vont plus, avec celles du fichier à choisir', async () => {
+    const { fixture, page, root } = await render({
+      ...READY,
+      columns: null,
+      columnsProblem: 'Les colonnes ne vont pas : pas de colonne « Box ».',
+      rows: [],
+      confirmable: false,
+    });
+    await page.chooseSupplier('sup_1');
+    await page.pick([FILE]);
+    await settled(fixture);
+    expect(root.querySelector('[data-columns-misfit]')?.textContent).toContain('« Box »');
   });
 
   it('montre ce qui diminue, et confirme les seuls départs qu’elle a montrés', async () => {

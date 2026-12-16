@@ -42,14 +42,25 @@
               (selectionChange)="chooseSupplier($event)"
             />
             <fold-file-dropzone
-              accept=".csv,text/csv"
-              hint="Un fichier CSV. Depuis Excel : Enregistrer sous, format CSV."
+              hint="Un classeur Excel (.xlsx, 5 Mo au plus) ou un CSV."
               busyLabel="Lecture du fichier…"
+              [accept]="accepted"
               [label]="file()?.name ?? 'Déposer la liste de colisage'"
               [busy]="busy()"
               [disabled]="supplierId() === null"
               (filesPicked)="pick($event)"
             />
+            @if (source(); as found) {
+              <app-packing-source-form
+                [sheets]="found.sheets"
+                [sheet]="sheet()"
+                [headerChoices]="found.headerChoices"
+                [headerLine]="headerLine()"
+                [busy]="busy()"
+                (sheetChosen)="chooseSource($event, null)"
+                (headerLineChosen)="chooseSource(sheet(), $event)"
+              />
+            }
             @if (refusal(); as message) {
               <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
             }
@@ -64,6 +75,9 @@
                 title="2. Les colonnes"
                 subtitle="Dites ce que porte chaque colonne. Ce choix est retenu pour ce fournisseur une fois l’import confirmé."
               />
+              @if (columnsProblem(); as reason) {
+                <fold-callout variant="warning" data-columns-misfit>{{ reason }}</fold-callout>
+              }
               <app-packing-columns-form
                 [headers]="headers()"
                 [initial]="columns()"
