@@ -1,0 +1,44 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Saison"
+      [subtitle]="
+        order().status === 'draft'
+          ? 'Si la commande sert une saison, elle compte dans son budget. La saison ne change plus une fois la commande passée.'
+          : undefined
+      "
+    />
+    @if (editable() && seasons(); as list) {
+      <form class="form" (submit)="$event.preventDefault(); save()">
+        <app-season-field
+          class="field"
+          optional
+          label="La commande sert la saison"
+          placeholder="Aucune saison"
+          [list]="list"
+          [current]="current()"
+          [(seasonId)]="seasonId"
+        />
+        <button
+          foldButton
+          type="submit"
+          emphasis="outline"
+          [disabled]="!canSave()"
+          [loading]="gestures.busy()"
+          data-save-season
+        >
+          Enregistrer
+        </button>
+      </form>
+    } @else if (current(); as season) {
+      <p class="note">
+        Elle sert la saison
+        <a [routerLink]="['/folie-shop/achats/saisons', season.id]">{{ season.code }}</a
+        >.
+      </p>
+    } @else {
+      <p class="note">Elle ne sert aucune saison : aucun budget ne la compte.</p>
+    }
+  </div>
+</fold-card>

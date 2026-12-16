@@ -1,0 +1,9 @@
+@if (reading().failure(); as message) {
+  <fold-empty-state tone="alert" [title]="failedTitle()" [subtitle]="message">
+    <button foldButton type="button" (click)="reading().restart()" data-retry>Réessayer</button>
+  </fold-empty-state>
+} @else if (reading().value() === null) {
+  <fold-loading [message]="loadingMessage()" />
+} @else {
+  <ng-content />
+}

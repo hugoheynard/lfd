@@ -71,6 +71,7 @@ const COLUMNS: readonly FoldTableColumn<FolieShopPurchaseOrderSummaryView>[] = [
     label: 'Sa référence',
     value: (row) => row.supplierReference ?? '—',
   },
+  { key: 'season', label: 'Saison', value: (row) => row.seasonCode ?? '—' },
   { key: 'pieces', label: 'Pièces', numeric: true, value: (row) => row.pieces },
   {
     key: 'estimatedArrivalOn',

@@ -1,0 +1,59 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" [title]="title()" [subtitle]="subtitle()" />
+    @if (order().supplier === null) {
+      <fold-callout variant="info" data-no-source>
+        On ne sait pas à qui commander ces articles : ils n’ont jamais été commandés, ou plusieurs
+        fournisseurs les vendent. Leur délai de livraison n’est pas compté. Choisissez le
+        fournisseur : le brouillon tiendra compte de son délai et de ses cartons, et il sera retenu
+        la prochaine fois.
+      </fold-callout>
+    }
+    <p class="note" data-packs>{{ packs() }}</p>
+    <fold-data-table
+      narrowLayout="cards"
+      zebra
+      [caption]="'Articles proposés, ' + title()"
+      [selectable]="editable()"
+      [selectionLabel]="selectionLabel"
+      [columns]="columns()"
+      [rows]="needed()"
+      [rowKey]="rowKey"
+      [(selected)]="picked"
+    />
+    @if (brought() !== '') {
+      <p class="note" data-brought>
+        Viennent aussi, parce que leur carton les contient : {{ brought() }}.
+      </p>
+    }
+    @if (editable()) {
+      @if (order().supplier === null || order().warehouse === null) {
+        <app-order-source-fields
+          [asksSupplier]="order().supplier === null"
+          [asksWarehouse]="order().warehouse === null"
+          [(supplierId)]="supplierId"
+          [(warehouseId)]="warehouseId"
+        />
+      }
+      @if (needed().length > max) {
+        <p class="note" data-max>
+          Un brouillon prend {{ max }} articles au plus : créez celui-ci, les autres se proposeront
+          ensuite.
+        </p>
+      }
+      <div class="action">
+        <button
+          foldButton
+          size="lg"
+          [disabled]="!canDraft()"
+          [loading]="busy()"
+          [attr.aria-label]="'Créer le brouillon de commande, ' + title()"
+          (click)="draft()"
+          data-draft
+        >
+          Créer le brouillon de commande
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

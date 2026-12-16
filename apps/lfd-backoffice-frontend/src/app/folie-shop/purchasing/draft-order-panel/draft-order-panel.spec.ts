@@ -10,6 +10,8 @@ import {
   type WarehousesRead,
 } from '../data/purchasing-references.service';
 import { SuppliersService } from '../data/suppliers.service';
+import { SEASON_ROW } from '../planning/__tests__/planning-fixture';
+import { SeasonsService } from '../planning/data/seasons.service';
 import { DraftOrderPanel } from './draft-order-panel';
 
 async function render(warehouses = vi.fn(async (): Promise<WarehousesRead> => WAREHOUSES)) {
@@ -20,6 +22,7 @@ async function render(warehouses = vi.fn(async (): Promise<WarehousesRead> => WA
       { provide: PurchaseOrdersService, useValue: { draft } },
       { provide: SuppliersService, useValue: { list: async () => [SUPPLIER] } },
       { provide: PurchasingReferencesService, useValue: { warehouses } },
+      { provide: SeasonsService, useValue: { list: async () => [SEASON_ROW] } },
       { provide: FoldPanelRef, useValue: { close } },
     ],
   });
@@ -49,10 +52,23 @@ describe('DraftOrderPanel', () => {
         destinationLocationId: 'loc_w',
         estimatedArrivalOn: null,
         supplierReference: null,
+        seasonId: null,
       },
       expect.any(String),
     );
     expect(close).toHaveBeenCalledWith('po_new');
+  });
+
+  it('rattache le brouillon à la saison choisie', async () => {
+    const { panel, draft } = await render();
+    panel.supplierId.set('sup_1');
+    panel.destinationId.set('loc_w');
+    panel.seasonId.set('sea_1');
+    await panel.submit();
+    expect(draft).toHaveBeenCalledWith(
+      expect.objectContaining({ seasonId: 'sea_1' }),
+      expect.any(String),
+    );
   });
 
   it('dit la devise et la date que donneront les délais du fournisseur', async () => {

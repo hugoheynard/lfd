@@ -1,0 +1,69 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Plan de ventes"
+      subtitle="Ce qu’il reste à acheter : les pièces prévues, moins celles vendues, en stock et en route. Les brouillons de commande ne sont pas déduits. Une fois la vente finie, il ne reste rien à acheter."
+    />
+    <app-reading-section
+      loadingMessage="Calcul du plan de ventes…"
+      failedTitle="Impossible de calculer le plan de ventes"
+      [reading]="reading"
+    >
+      @if (products().length === 0) {
+        <fold-empty-state
+          title="Aucun produit à planifier"
+          subtitle="Ajoutez d’abord des produits à la saison, dans l’onglet « Produits »."
+        >
+          <fold-icon empty-icon name="planning" [size]="28" />
+        </fold-empty-state>
+      } @else {
+        <fold-data-table
+          caption="Plan de ventes, en pièces"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="products()"
+          [rowKey]="rowKey"
+          [rowNote]="hasNote"
+        >
+          <ng-template foldRowNote let-row>
+            @if (productOf(row).missing; as gap) {
+              <span data-missing>{{ gapOf(gap) }}</span>
+              @if (gap === 'size_curve') {
+                <a routerLink="/folie-shop/achats/reglages">Régler la courbe</a>
+              }
+            }
+            @if (productOf(row).sizesWithoutWeight.length > 0) {
+              <span data-sizes-without-weight>
+                Sans part dans la courbe de tailles :
+                {{ productOf(row).sizesWithoutWeight.join(', ') }}. Rien n’est prévu pour elles.
+              </span>
+            }
+          </ng-template>
+          <ng-template foldRowDetail let-row>
+            <div class="content">
+              @for (source of sourcesOf(row); track source) {
+                <p class="note">{{ source }}</p>
+              }
+              @if (productOf(row).lines.length > 0) {
+                <fold-data-table
+                  narrowLayout="cards"
+                  density="compact"
+                  [caption]="'Par taille, ' + nameOf(row)"
+                  [columns]="lineColumns"
+                  [rows]="productOf(row).lines"
+                  [rowKey]="lineKey"
+                />
+              } @else {
+                <fold-callout variant="info">
+                  La répartition par taille paraît dès que rien ne manque.
+                </fold-callout>
+              }
+            </div>
+          </ng-template>
+        </fold-data-table>
+      }
+    </app-reading-section>
+  </div>
+</fold-card>

@@ -24,6 +24,8 @@ import {
   type WarehousesRead,
 } from '../data/purchasing-references.service';
 import { SuppliersService } from '../data/suppliers.service';
+import { SeasonList } from '../planning/data/season-list';
+import { SeasonField } from '../planning/season-field/season-field';
 import { WarehouseField } from '../warehouse-field/warehouse-field';
 
 /**
@@ -31,7 +33,7 @@ import { WarehouseField } from '../warehouse-field/warehouse-field';
  * dans quel entrepôt. La devise est celle du fournisseur, et ne change plus.
  * Ferme sur l'identifiant du brouillon.
  *
- * **2 appels** à l'ouverture : les fournisseurs, les entrepôts.
+ * **3 appels** à l'ouverture : les fournisseurs, les entrepôts, les saisons.
  */
 @Component({
   selector: 'app-draft-order-panel',
@@ -47,6 +49,7 @@ import { WarehouseField } from '../warehouse-field/warehouse-field';
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
+    SeasonField,
     WarehouseField,
   ],
   templateUrl: './draft-order-panel.html',
@@ -61,6 +64,7 @@ export class DraftOrderPanel {
   private readonly ref = inject<FoldPanelRef<string>>(FoldPanelRef);
   private readonly intents = new GestureIntents();
   protected readonly gesture = new PanelGesture();
+  protected readonly seasons = new SeasonList();
 
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   protected readonly suppliers = signal<readonly FolieShopSupplierView[]>([]);
@@ -71,6 +75,7 @@ export class DraftOrderPanel {
   readonly destinationId = signal<string | null>(null);
   readonly estimatedArrivalOn = signal('');
   readonly supplierReference = signal('');
+  readonly seasonId = signal<string | null>(null);
 
   private readonly supplier = computed(
     () => this.suppliers().find(({ id }) => id === this.supplierId()) ?? null,
@@ -127,6 +132,7 @@ export class DraftOrderPanel {
       destinationLocationId,
       estimatedArrivalOn: this.estimatedArrivalOn() || null,
       supplierReference: this.supplierReference().trim() || null,
+      seasonId: this.seasonId(),
     };
     await this.gesture.run('La commande n’a pas pu être commencée.', async () => {
       const { id } = await sentOnce(this.intents, 'draft-order', (key) =>

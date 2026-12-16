@@ -1,0 +1,63 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Produits de la saison"
+      subtitle="Un produit permanent se recommande selon ses ventes ; les autres, selon la quantité visée."
+    >
+      @if (editable()) {
+        <button titleAction foldButton size="sm" icon="plus" (click)="edit(null)" data-add-product>
+          Ajouter un produit
+        </button>
+      }
+    </fold-element-title>
+    @if (season().products.length === 0) {
+      <fold-empty-state
+        title="Aucun produit dans cette saison"
+        subtitle="Ajoutez les produits que vous voulez y vendre, puis la quantité visée."
+      >
+        <fold-icon empty-icon name="tag" [size]="28" />
+      </fold-empty-state>
+    } @else {
+      <fold-data-table
+        caption="Produits de la saison"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="season().products"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="actions" let-row>
+          <div class="actions">
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              [attr.aria-label]="'Corriger ' + nameOf(row)"
+              (click)="edit(row)"
+              data-edit-product
+            >
+              Corriger
+            </button>
+            <fold-inline-confirm
+              message="Il sort de la saison, avec sa quantité visée."
+              (confirmed)="remove(row)"
+            >
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="neutral"
+                [disabled]="gestures.busy()"
+                [attr.aria-label]="'Retirer ' + nameOf(row)"
+                data-remove-product
+              >
+                Retirer
+              </button>
+            </fold-inline-confirm>
+          </div>
+        </ng-template>
+      </fold-data-table>
+    }
+  </div>
+</fold-card>

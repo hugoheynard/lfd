@@ -88,6 +88,9 @@ export interface FolieShopPurchaseOrderSummaryView {
   readonly status: FolieShopPurchaseOrderStatus;
   readonly draftedAt: string;
   readonly placedAt: string | null;
+  /** La saison qu'elle sert ; `null` : aucune. */
+  readonly seasonId: string | null;
+  readonly seasonCode: string | null;
   readonly pieces: number;
 }
 
@@ -130,6 +133,8 @@ export interface DraftFolieShopPurchaseOrderPayload {
   /** `null` : aujourd'hui plus les délais du fournisseur. */
   readonly estimatedArrivalOn: string | null;
   readonly supplierReference: string | null;
+  /** `null` : aucune saison. */
+  readonly seasonId: string | null;
 }
 
 /** `POST …/orders/:id/lines/packs`. */
@@ -146,6 +151,11 @@ export interface ChangeFolieShopEstimatedArrivalPayload {
 /** `PATCH …/orders/:id/supplier-reference`. */
 export interface ChangeFolieShopSupplierReferencePayload {
   readonly supplierReference: string | null;
+}
+
+/** `PUT …/orders/:id/season`, sur un brouillon ; `null` l'en détache. */
+export interface ChangeFolieShopOrderSeasonPayload {
+  readonly seasonId: string | null;
 }
 
 /** `GET …/to-ship?supplierId=` : un article de commande qui attend un conteneur. */

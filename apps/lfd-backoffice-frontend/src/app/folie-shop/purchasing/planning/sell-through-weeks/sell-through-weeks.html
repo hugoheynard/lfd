@@ -1,0 +1,29 @@
+@if (sized()) {
+  <fold-data-table
+    narrowLayout="cards"
+    density="compact"
+    [caption]="'Écoulement par taille, ' + product().productName.fr"
+    [columns]="sizeColumns"
+    [rows]="product().sizes"
+    [rowKey]="sizeKey"
+  />
+}
+@if (product().weeks.length > 0) {
+  @if (sized()) {
+    <fold-listbox
+      class="size"
+      label="Semaine par semaine, pour"
+      [options]="sizeOptions()"
+      [value]="size()"
+      (selectionChange)="size.set($event)"
+    />
+  }
+  <fold-data-table
+    narrowLayout="cards"
+    density="compact"
+    [caption]="'Écoulement par semaine, ' + product().productName.fr"
+    [columns]="weekColumns"
+    [rows]="weeks()"
+    [rowKey]="weekKey"
+  />
+}

@@ -44,6 +44,13 @@
             optional
             [(value)]="supplierReference"
           />
+          <app-season-field
+            optional
+            placeholder="Aucune saison"
+            hint="Si elle sert une saison, elle compte dans son budget."
+            [list]="seasons"
+            [(seasonId)]="seasonId"
+          />
         }
       }
     }

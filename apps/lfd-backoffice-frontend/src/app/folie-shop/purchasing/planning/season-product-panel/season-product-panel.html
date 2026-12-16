@@ -1,0 +1,97 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  [title]="title()"
+  [subtitle]="'Saison ' + data().season.code"
+/>
+<fold-panel-body>
+  <form id="season-product" class="content" (submit)="$event.preventDefault(); submit()">
+    @switch (choices.state()) {
+      @case ('loading') {
+        <fold-loading message="Lecture des produits…" />
+      }
+      @case ('failed') {
+        <fold-callout variant="alert" data-products-failed>
+          Les produits du catalogue n’ont pas pu être lus.
+          <button
+            actions
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            (click)="choices.load()"
+          >
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+      @case ('forbidden') {
+        <fold-callout variant="warning" data-no-catalogue>
+          @if (data().product === null) {
+            Choisir un produit demande aussi le droit « Folie Shop — Catalogue » : demandez-le, ou
+            prévenez une personne qui l’a.
+          } @else {
+            Changer ses produits de référence demande aussi le droit « Folie Shop — Catalogue ». Le
+            reste se corrige ici.
+          }
+        </fold-callout>
+      }
+      @default {
+        @if (data().product === null) {
+          <fold-combobox
+            label="Produit"
+            placeholder="Chercher un produit"
+            emptyText="Aucun produit de ce nom, ou il est déjà dans la saison"
+            required
+            [options]="productOptions()"
+            [(value)]="productId"
+          />
+        }
+      }
+    }
+    <fold-checkbox
+      label="Produit permanent"
+      hint="Il se vend toute l’année : on le recommande selon ses ventes, pas selon la quantité visée."
+      [(checked)]="carryOver"
+    />
+    <fold-number-input
+      label="Quantité à vendre sur la saison, en pièces"
+      hint="Toutes tailles et couleurs confondues. Laissez vide si vous ne la connaissez pas encore."
+      optional
+      integer
+      spinner="none"
+      [min]="1"
+      [(value)]="targetPieces"
+    />
+    @if (choices.state() === 'ready') {
+      <fold-multiselect
+        label="Produits de référence"
+        hint="Pour un produit neuf : ceux qui lui ressemblent. Leurs ventes de l’an dernier donnent une première idée."
+        placeholder="Aucun"
+        optional
+        searchable
+        searchLabel="Chercher un produit de référence"
+        searchPlaceholder="Chercher"
+        emptyText="Aucun produit de ce nom"
+        [options]="referenceOptions()"
+        [(value)]="references"
+      />
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="season-product"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    {{ data().product === null ? 'Ajouter' : 'Enregistrer' }}
+  </button>
+</fold-panel-footer>

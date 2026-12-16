@@ -1,0 +1,47 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Écoulement"
+      subtitle="La part vendue de ce qui a été reçu : ce qui part vite est à recommander, ce qui traîne est à solder."
+    />
+    <app-reading-section
+      loadingMessage="Calcul de l’écoulement…"
+      failedTitle="Impossible de calculer l’écoulement"
+      [reading]="reading"
+    >
+      @if (products().length === 0) {
+        <fold-empty-state
+          title="Aucun produit à suivre"
+          subtitle="Ajoutez d’abord des produits à la saison, dans l’onglet « Produits »."
+        >
+          <fold-icon empty-icon name="stats" [size]="28" />
+        </fold-empty-state>
+      } @else {
+        @if (startsOn(); as day) {
+          <fold-callout variant="info" data-not-started>
+            La vente commence le {{ day }}. D’ici là, on ne voit que ce qui est reçu.
+          </fold-callout>
+        }
+        @if (beyond()) {
+          <fold-callout variant="info" data-beyond>
+            Plus de 100 % : on a aussi vendu des pièces reçues avant la saison.
+          </fold-callout>
+        }
+        <fold-data-table
+          caption="Écoulement par produit"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="products()"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldRowDetail let-row>
+            <app-sell-through-weeks [product]="productOf(row)" />
+          </ng-template>
+        </fold-data-table>
+        <p class="note">Les pièces reçues comptent depuis le {{ receivedFrom() }}.</p>
+      }
+    </app-reading-section>
+  </div>
+</fold-card>

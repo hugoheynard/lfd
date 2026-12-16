@@ -1,0 +1,122 @@
+<fold-page-layout [title]="season()?.code ?? 'Saison'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Saisons"
+    routerLink="/folie-shop/achats/saisons"
+  />
+
+  <app-reading-section
+    loadingMessage="Chargement de la saison…"
+    failedTitle="Impossible de charger la saison"
+    [reading]="reading"
+  >
+    @if (season(); as current) {
+      <div class="sections">
+        @if (current.status === 'archived') {
+          <fold-callout variant="info" data-archived>
+            Cette saison est archivée : elle se lit encore, mais ne change plus.
+            @if (canWrite()) {
+              <button
+                actions
+                foldButton
+                size="sm"
+                emphasis="outline"
+                icon="undo"
+                [loading]="gestures.busy()"
+                (click)="restore()"
+                data-restore
+              >
+                Rouvrir
+              </button>
+            }
+          </fold-callout>
+        }
+
+        <fold-card>
+          <div class="sections">
+            <fold-element-title variant="title" title="Les dates">
+              @if (editable()) {
+                <button
+                  titleAction
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  (click)="correct()"
+                  data-correct
+                >
+                  Corriger
+                </button>
+              }
+            </fold-element-title>
+            <fold-field-list>
+              <fold-field label="On achète">
+                Du {{ dayLabel(current.buyingFrom) }} au {{ dayLabel(current.buyingTo) }}
+              </fold-field>
+              <fold-field label="On vend">
+                Du {{ dayLabel(current.salesFrom) }} au {{ dayLabel(current.salesTo) }}
+              </fold-field>
+            </fold-field-list>
+            <div class="links">
+              @if (current.status === 'active') {
+                <a
+                  foldButton
+                  emphasis="outline"
+                  intent="neutral"
+                  routerLink="/folie-shop/achats/propositions"
+                  [queryParams]="{ saison: current.id }"
+                  data-proposals
+                >
+                  Voir ce qu’il faut commander
+                </a>
+              }
+              @if (canSeeBudget()) {
+                <a
+                  foldButton
+                  emphasis="outline"
+                  intent="neutral"
+                  routerLink="/folie-shop/achats/budget"
+                  [queryParams]="{ saison: current.id }"
+                  data-budget
+                >
+                  Voir le budget
+                </a>
+              }
+            </div>
+          </div>
+        </fold-card>
+
+        <fold-tabs #bar="foldTabs" size="compact" [tabs]="tabs" [(activeKey)]="tab" />
+        <fold-tab-panel [tabs]="bar" [key]="tab()">
+          @switch (tab()) {
+            @case ('products') {
+              <app-season-products-card
+                [season]="current"
+                [editable]="editable()"
+                (changed)="reread()"
+              />
+            }
+            @case ('plan') {
+              <app-sales-plan-card [seasonId]="current.id" />
+            }
+            @case ('sell-through') {
+              <app-sell-through-card [seasonId]="current.id" />
+            }
+          }
+        </fold-tab-panel>
+
+        @if (editable()) {
+          <fold-danger-zone
+            appearance="section"
+            intent="warning"
+            title="Archiver la saison"
+            actionLabel="Archiver"
+            message="Plus aucune commande ne peut s’y rattacher, et ses produits ne se proposent plus avec elle. Vous pourrez la rouvrir."
+            (confirmed)="archive()"
+            data-archive
+          />
+        }
+      </div>
+    }
+  </app-reading-section>
+</fold-page-layout>

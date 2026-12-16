@@ -1,0 +1,36 @@
+@switch (choices().state()) {
+  @case ('ready') {
+    <fold-combobox
+      label="Catégorie"
+      emptyText="Aucune autre catégorie en service de ce nom"
+      [placeholder]="placeholder()"
+      [required]="!optional()"
+      [options]="options()"
+      [(value)]="categoryId"
+    />
+  }
+  @case ('failed') {
+    <fold-callout variant="alert" data-categories-failed>
+      Les catégories n’ont pas pu être lues.
+      <button
+        actions
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        (click)="choices().load()"
+      >
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+  @case ('forbidden') {
+    <fold-callout variant="warning" data-no-catalogue>
+      Choisir une catégorie demande aussi le droit « Folie Shop — Catalogue » : demandez-le, ou
+      prévenez une personne qui l’a.
+    </fold-callout>
+  }
+  @default {
+    <fold-loading message="Lecture des catégories…" />
+  }
+}

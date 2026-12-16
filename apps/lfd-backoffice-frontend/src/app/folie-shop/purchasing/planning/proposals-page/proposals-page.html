@@ -1,0 +1,95 @@
+<fold-page-layout icon="shopping-cart" title="Propositions de commande" separator>
+  <p description>Ce qu’il faudrait commander, et pourquoi. Rien ne se commande tout seul.</p>
+
+  <div class="content">
+    <app-purchasing-tabs />
+
+    <div class="choice">
+      <app-season-field
+        class="season"
+        label="Pour quelle saison ?"
+        placeholder="Les produits permanents"
+        hint="Sans saison, on propose les produits permanents, selon leurs ventes."
+        optional
+        [list]="seasons"
+        [seasonId]="seasonId()"
+        (seasonIdChange)="choose($event)"
+      />
+      <button
+        foldButton
+        emphasis="outline"
+        intent="neutral"
+        icon="reload"
+        [disabled]="gestures.busy()"
+        (click)="reread()"
+      >
+        Actualiser
+      </button>
+    </div>
+
+    <app-reading-section
+      loadingMessage="Calcul des propositions…"
+      failedTitle="Impossible de calculer les propositions"
+      [reading]="reading"
+    >
+      @if (proposal(); as current) {
+        @if (nothing()) {
+          <fold-empty-state
+            title="Rien à commander"
+            [subtitle]="
+              current.seasonId === null
+                ? 'Le stock, les arrivages et les brouillons couvrent les ventes prévues.'
+                : 'Le plan de cette saison est déjà couvert, ou elle n’a que des produits permanents.'
+            "
+          >
+            <fold-icon empty-icon name="check-circle" [size]="28" />
+          </fold-empty-state>
+        } @else if (current.orders.length === 0) {
+          <fold-callout variant="info" data-not-yet>
+            @if (current.seasonId === null) {
+              Rien à proposer pour l’instant. Au début, c’est normal : il faut une semaine entière
+              de ventes pour prévoir. D’ici là, choisissez une saison : son plan de ventes suffit.
+            } @else {
+              Rien à proposer pour l’instant : voici ce qu’il faut compléter.
+            }
+          </fold-callout>
+        } @else {
+          <p class="note" data-recomputed>
+            Les quantités et les cartons sont recalculés au moment du clic : le brouillon tient
+            compte de ce qui a changé entre-temps.
+          </p>
+        }
+        @if (current.truncated) {
+          <fold-callout variant="warning" data-truncated>
+            Il y a trop d’articles pour tout calculer à la fois : certains ne sont pas dans cette
+            liste.
+          </fold-callout>
+        }
+
+        @for (order of current.orders; track orderKey(order)) {
+          <app-proposed-order-card
+            [order]="order"
+            [editable]="canWrite()"
+            [busy]="drafting() === orderKey(order)"
+            [locked]="gestures.busy()"
+            (drafted)="draft(order, $event)"
+          />
+        }
+
+        @if (current.undeterminedProducts.length > 0 && current.seasonId !== null) {
+          <app-undetermined-products-card
+            [seasonId]="current.seasonId"
+            [products]="current.undeterminedProducts"
+          />
+        }
+        @if (current.undeterminedArticles.length > 0) {
+          <app-undetermined-articles-card
+            [articles]="current.undeterminedArticles"
+            [editable]="canWrite()"
+            (changed)="reread()"
+          />
+        }
+      }
+    </app-reading-section>
+  </div>
+</fold-page-layout>

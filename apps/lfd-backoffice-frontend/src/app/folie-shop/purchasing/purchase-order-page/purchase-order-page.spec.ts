@@ -5,11 +5,25 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { NotifyService } from '../../../notify.service';
 import { settled } from '../../stock/__tests__/settled';
-import { DRAFT, grant, ORDER, READ, WAREHOUSES, WRITE } from '../__tests__/purchasing-fixture';
+import { httpRefusal } from '../../stock/transfers/__tests__/http-refusal';
+import {
+  CURRENCIES,
+  DRAFT,
+  grant,
+  ORDER,
+  READ,
+  WAREHOUSES,
+  WRITE,
+} from '../__tests__/purchasing-fixture';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
 import { PurchasingReferencesService } from '../data/purchasing-references.service';
 import { PurchasingValueService } from '../data/purchasing-value.service';
+import { ORDER_BUDGET, SEASON_ROW } from '../planning/__tests__/planning-fixture';
+import { SeasonBudgetsService } from '../planning/data/season-budgets.service';
+import { SeasonsService } from '../planning/data/seasons.service';
 import { PurchaseOrderPage } from './purchase-order-page';
+
+const SEASONAL: FolieShopPurchaseOrderView = { ...DRAFT, seasonId: 'sea_1', seasonCode: 'PE27' };
 
 async function render(
   order: FolieShopPurchaseOrderView,
@@ -22,6 +36,7 @@ async function render(
     cancel: vi.fn(async () => undefined),
   };
   const pricingOf = vi.fn(() => new Promise(() => undefined));
+  const ofOrder = vi.fn(async () => ORDER_BUDGET);
   const refused = vi.fn();
   TestBed.configureTestingModule({
     providers: [
@@ -30,17 +45,24 @@ async function render(
       { provide: NotifyService, useValue: { success: () => {}, error: () => {}, refused } },
       { provide: PurchaseOrdersService, useValue: api },
       { provide: PurchasingValueService, useValue: { pricingOf } },
-      { provide: PurchasingReferencesService, useValue: { warehouses: async () => WAREHOUSES } },
+      { provide: SeasonBudgetsService, useValue: { ofOrder } },
+      { provide: SeasonsService, useValue: { list: async () => [SEASON_ROW] } },
+      {
+        provide: PurchasingReferencesService,
+        useValue: { warehouses: async () => WAREHOUSES, currencies: async () => CURRENCIES },
+      },
     ],
   });
   const fixture = TestBed.createComponent(PurchaseOrderPage);
   fixture.componentRef.setInput('id', order.id);
   await settled(fixture);
   return {
+    fixture,
     page: fixture.componentInstance,
     root: fixture.nativeElement as HTMLElement,
     api,
     pricingOf,
+    ofOrder,
     refused,
   };
 }
@@ -78,6 +100,26 @@ describe('PurchaseOrderPage', () => {
     await Promise.all([page.place(), page.place()]);
     expect(api.place).toHaveBeenCalledExactlyOnceWith('po_1');
     expect(api.one).toHaveBeenCalledTimes(2);
+  });
+
+  it('refusée faute d’accord, garde les mots du serveur, sans lire de montant', async () => {
+    const { fixture, page, root, api, ofOrder } = await render(SEASONAL);
+    expect(root.querySelector('[data-budget-ask]')).not.toBeNull();
+    api.place.mockRejectedValueOnce(httpRefusal('Elle dépasse le budget de PE27.'));
+    await page.place();
+    await settled(fixture);
+    expect(root.querySelector('[data-place-refused]')?.textContent).toContain('dépasse le budget');
+    expect(ofOrder).not.toHaveBeenCalled();
+    expect(root.querySelector('app-order-budget-card')).toBeNull();
+  });
+
+  it('compare au budget sous le droit de la valeur, et seulement avec une saison', async () => {
+    const value: readonly StaffPermission[] = [...WRITE, 'folie_shop_stock_value:read'];
+    expect((await render(DRAFT, value)).ofOrder).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const { root, ofOrder } = await render(SEASONAL, value);
+    expect(ofOrder).toHaveBeenCalledWith('po_1');
+    expect(root.querySelector('app-order-budget-card')).not.toBeNull();
   });
 
   it('refusée à l’annulation, montre le refus du serveur', async () => {

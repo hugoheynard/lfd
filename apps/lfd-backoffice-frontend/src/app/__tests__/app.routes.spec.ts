@@ -302,6 +302,13 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'folie-shop/achats/retours/:id': 'folie_shop_purchasing:read',
   'folie-shop/achats/fournisseurs': 'folie_shop_purchasing:read',
   'folie-shop/achats/fournisseurs/:id': 'folie_shop_purchasing:read',
+  'folie-shop/achats/propositions': 'folie_shop_purchasing:read',
+  'folie-shop/achats/saisons': 'folie_shop_purchasing:read',
+  'folie-shop/achats/saisons/:id': 'folie_shop_purchasing:read',
+  // Ses montants, et la liste des saisons pour en choisir une : deux droits.
+  'folie-shop/achats/budget': ['folie_shop_stock_value:read', 'folie_shop_purchasing:read'],
+  'folie-shop/achats/previsions': 'folie_shop_purchasing:read',
+  'folie-shop/achats/reglages': 'folie_shop_purchasing:read',
 
   // **Opérations datées** et **Promotions** — premier niveau depuis le
   // 2026-10-13 (Hugo), sous le mur des espaces qu'elles ont quittés :

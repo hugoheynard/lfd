@@ -11,7 +11,7 @@ import {
 import { type PagedReading, VALUE_PAGE_SIZE } from '../data/paged-reading';
 
 /** Le paginator parle anglais par défaut ; cet écran, non. */
-const PAGER_LABELS: Partial<FoldPaginatorLabels> = {
+export const PAGER_LABELS: Partial<FoldPaginatorLabels> = {
   nav: 'Pagination',
   previous: 'Page précédente',
   next: 'Page suivante',

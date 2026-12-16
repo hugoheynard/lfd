@@ -1,0 +1,58 @@
+<fold-panel-header
+  closeLabel="Fermer"
+  [title]="data().currencyCode === null ? 'Ajouter un taux' : 'Taux de ' + data().currencyCode"
+  [subtitle]="'Budget de la saison ' + data().code"
+/>
+<fold-panel-body>
+  <form id="plan-rate" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (data().currencyCode === null) {
+      <app-currency-field [list]="currencies" [(code)]="currencyCode" />
+    }
+    <fold-input
+      required
+      autocomplete="off"
+      placeholder="1,0832"
+      hint="Le taux que vous prévoyez pour la saison. Le changer recalcule tout le budget."
+      [label]="currencyCode() === null ? '1 euro vaut' : '1 euro vaut, en ' + currencyCode()"
+      [errors]="rateErrors()"
+      [(value)]="perEuro"
+    />
+    @if (data().perEuro !== null) {
+      <div>
+        <fold-inline-confirm
+          message="Les commandes dans cette devise ne compteront plus dans le budget."
+          (confirmed)="withdraw()"
+        >
+          <button
+            foldButton
+            type="button"
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="gesture.busy()"
+            data-withdraw
+          >
+            Retirer ce taux
+          </button>
+        </fold-inline-confirm>
+      </div>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="plan-rate"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

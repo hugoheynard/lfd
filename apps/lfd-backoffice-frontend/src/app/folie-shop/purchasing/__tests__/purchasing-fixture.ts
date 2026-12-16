@@ -77,6 +77,8 @@ export const ORDER: FolieShopPurchaseOrderView = {
   status: 'placed',
   draftedAt: '2020-01-01T09:00:00.000Z',
   placedAt: '2020-01-02T09:00:00.000Z',
+  seasonId: null,
+  seasonCode: null,
   pieces: 170,
   lines: [
     {

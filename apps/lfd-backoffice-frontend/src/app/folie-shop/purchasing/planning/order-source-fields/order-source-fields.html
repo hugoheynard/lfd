@@ -1,0 +1,40 @@
+@if (asksSupplier()) {
+  @if (suppliersFailed()) {
+    <fold-callout variant="alert" data-suppliers-failed>
+      Les fournisseurs n’ont pas pu être lus.
+      <button
+        actions
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        (click)="loadSuppliers()"
+      >
+        Réessayer
+      </button>
+    </fold-callout>
+  } @else if (suppliers() === null) {
+    <fold-loading message="Lecture des fournisseurs…" />
+  } @else if (supplierOptions().length === 0) {
+    <fold-callout variant="warning" data-no-supplier>
+      Aucun fournisseur n’est en service : créez-en un dans l’onglet « Fournisseurs ».
+    </fold-callout>
+  } @else {
+    <fold-listbox
+      class="field"
+      label="Fournisseur"
+      placeholder="Choisir un fournisseur"
+      required
+      [options]="supplierOptions()"
+      [(value)]="supplierId"
+    />
+  }
+}
+@if (asksWarehouse()) {
+  <app-warehouse-field
+    class="field"
+    [warehouses]="warehouses()"
+    [(locationId)]="warehouseId"
+    (retry)="loadWarehouses()"
+  />
+}

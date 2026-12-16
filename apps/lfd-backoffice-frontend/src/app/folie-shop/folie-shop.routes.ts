@@ -382,4 +382,52 @@ export const folieShopRoutes: Routes = [
     loadComponent: () =>
       import('./purchasing/supplier-page/supplier-page').then((m) => m.SupplierPage),
   },
+  // PLANIFIER (§ 10.3, § 10.3 bis). Le budget ne montre que des montants, et lit la
+  // liste des saisons, qui est aux achats : il demande les deux droits.
+  {
+    path: 'achats/propositions',
+    canActivate: [PURCHASING_READ],
+    title: 'Propositions de commande — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/planning/proposals-page/proposals-page').then((m) => m.ProposalsPage),
+  },
+  {
+    path: 'achats/saisons',
+    canActivate: [PURCHASING_READ],
+    title: 'Saisons — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/planning/seasons-page/seasons-page').then((m) => m.SeasonsPage),
+  },
+  {
+    path: 'achats/saisons/:id',
+    canActivate: [PURCHASING_READ],
+    title: 'Saison — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/planning/season-page/season-page').then((m) => m.SeasonPage),
+  },
+  {
+    path: 'achats/budget',
+    canActivate: [STOCK_VALUE_READ, PURCHASING_READ],
+    title: 'Budget d’achat — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/planning/season-budget-page/season-budget-page').then(
+        (m) => m.SeasonBudgetPage,
+      ),
+  },
+  {
+    path: 'achats/previsions',
+    canActivate: [PURCHASING_READ],
+    title: 'Prévisions de vente — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/planning/forecasts-page/forecasts-page').then((m) => m.ForecastsPage),
+  },
+  {
+    path: 'achats/reglages',
+    canActivate: [PURCHASING_READ],
+    title: 'Réglages des achats — Folie Shop',
+    loadComponent: () =>
+      import('./purchasing/planning/planning-settings-page/planning-settings-page').then(
+        (m) => m.PlanningSettingsPage,
+      ),
+  },
 ];

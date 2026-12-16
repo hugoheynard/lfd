@@ -25,7 +25,7 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
-import { PageGestures } from '../data/gestures';
+import { PageGestures, PanelGesture } from '../data/gestures';
 import { PurchaseOrdersService } from '../data/purchase-orders.service';
 import {
   PurchasingReferencesService,
@@ -35,6 +35,8 @@ import {
 import { OrderDetailsCard } from '../order-details-card/order-details-card';
 import { OrderLinesCard } from '../order-lines-card/order-lines-card';
 import { OrderPricesCard } from '../order-prices-card/order-prices-card';
+import { OrderBudgetCard } from '../planning/order-budget-card/order-budget-card';
+import { OrderSeasonCard } from '../planning/order-season-card/order-season-card';
 
 /**
  * **Une commande fournisseur** (`documentation/folie-shop/plan-stock.md`,
@@ -42,7 +44,8 @@ import { OrderPricesCard } from '../order-prices-card/order-prices-card';
  * gestes qui la font avancer — passer, solder, annuler.
  *
  * À l'ouverture : **1 appel** pour la commande, 1 pour le nom de l'entrepôt,
- * et 1 pour les prix sous leur droit.
+ * 1 pour les saisons sur un brouillon modifiable ; sous le droit de la valeur,
+ * 1 pour les prix, et 1 pour le budget si elle sert une saison.
  */
 @Component({
   selector: 'app-purchase-order-page',
@@ -58,9 +61,11 @@ import { OrderPricesCard } from '../order-prices-card/order-prices-card';
     FoldInlineConfirmComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    OrderBudgetCard,
     OrderDetailsCard,
     OrderLinesCard,
     OrderPricesCard,
+    OrderSeasonCard,
     RouterLink,
   ],
   templateUrl: './purchase-order-page.html',
@@ -72,6 +77,8 @@ export class PurchaseOrderPage {
   private readonly notify = inject(NotifyService);
   private readonly permissions = inject(PermissionsStore);
   protected readonly gestures = new PageGestures();
+  /** Passer : le refus du budget reste sous les yeux, il dit à qui s'adresser. */
+  protected readonly placing = new PanelGesture();
 
   /** Le segment `:id` de la route. */
   readonly id = input.required<string>();
@@ -134,10 +141,16 @@ export class PurchaseOrderPage {
     }
   }
 
+  /** Refusée, la commande se relit aussi : le budget a pu bouger depuis l'ouverture. */
   async place(): Promise<void> {
-    await this.play('Commande passée.', 'La commande n’a pas pu être passée.', () =>
-      this.api.place(this.id()),
-    );
+    if (this.placing.busy()) {
+      return;
+    }
+    await this.placing.run('La commande n’a pas pu être passée.', async () => {
+      await this.api.place(this.id());
+      this.notify.success('Commande passée.');
+    });
+    await this.refresh();
   }
 
   async close(): Promise<void> {

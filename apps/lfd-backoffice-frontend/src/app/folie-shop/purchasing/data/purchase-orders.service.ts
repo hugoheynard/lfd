@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type {
   AddFolieShopPackLinePayload,
   ChangeFolieShopEstimatedArrivalPayload,
+  ChangeFolieShopOrderSeasonPayload,
   ChangeFolieShopSupplierReferencePayload,
   DraftFolieShopPurchaseOrderPayload,
   FolieShopCreatedView,
@@ -117,6 +118,15 @@ export class PurchaseOrdersService {
       this.http.patch<void>(`${orderPath(id)}/supplier-reference`, {
         supplierReference,
       } satisfies ChangeFolieShopSupplierReferencePayload),
+    );
+  }
+
+  /** Sur un brouillon seulement ; `null` l'en détache. */
+  async changeSeason(id: string, seasonId: string | null): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`${orderPath(id)}/season`, {
+        seasonId,
+      } satisfies ChangeFolieShopOrderSeasonPayload),
     );
   }
 

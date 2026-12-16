@@ -56,4 +56,9 @@ export class PanelGesture {
       this.sending.set(false);
     }
   }
+
+  /** Ce qui causait le refus est levé : il ne dit plus rien de vrai. */
+  dismiss(): void {
+    this.refused.set(null);
+  }
 }

@@ -24,9 +24,13 @@
             [canWrite]="canWrite()"
             (changed)="refresh()"
           />
+          <app-order-season-card [order]="current" [canWrite]="canWrite()" (changed)="refresh()" />
           <app-order-lines-card [order]="current" [canWrite]="canWrite()" (changed)="refresh()" />
           @if (canSeeValue()) {
             <app-order-prices-card [order]="current" (changed)="refresh()" />
+            @if (current.seasonId !== null) {
+              <app-order-budget-card [order]="current" (accepted)="placing.dismiss()" />
+            }
           }
 
           @if (canWrite() && current.status === 'draft') {
@@ -40,12 +44,23 @@
                 @if (blocker(); as reason) {
                   <fold-callout variant="warning" data-blocker>{{ reason }}</fold-callout>
                 } @else {
+                  @if (placing.refusal(); as message) {
+                    <fold-callout variant="alert" announce data-place-refused>
+                      {{ message }}
+                    </fold-callout>
+                  } @else if (current.seasonId !== null && !canSeeValue()) {
+                    <p class="note" data-budget-ask>
+                      Si elle dépasse le budget de la saison {{ current.seasonCode }}, il faudra
+                      d’abord l’accord d’une personne qui a le droit « Folie Shop — Valeur du stock
+                      ».
+                    </p>
+                  }
                   <div>
                     <fold-inline-confirm
                       message="Les articles et les prix seront figés."
                       (confirmed)="place()"
                     >
-                      <button foldButton intent="primary" [loading]="gestures.busy()" data-place>
+                      <button foldButton intent="primary" [loading]="placing.busy()" data-place>
                         Passer la commande
                       </button>
                     </fold-inline-confirm>
