@@ -223,6 +223,8 @@ export class CockpitPage {
       this.state.set('error');
       return;
     }
+    // Une statistique : la perdre ne doit rien coûter à la page.
+    void this.cockpit.shown().catch(() => undefined);
     // Le reste est **accessoire** : un rail vide ne doit pas casser le tableau
     // de bord, dont la file scorée est le cœur.
     await Promise.all([

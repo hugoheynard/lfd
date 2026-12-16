@@ -41,7 +41,7 @@ describe("le lot figé", () => {
       { orderNumber: unpaid.orderNumber, reason: "no_mandate" },
     ]);
     const file = await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     expect(file.headers["content-disposition"]).not.toContain("BROUILLON");
 
@@ -67,7 +67,7 @@ describe("le lot figé", () => {
       data: { status: "revoked" },
     });
     await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     const refused = await staff()
       .post(`${BASE}/batches/${batchId ?? ""}/deposit`)
@@ -84,7 +84,7 @@ describe("le lot figé", () => {
     const [batchId] = await constitute(entity);
 
     await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     await staff()
       .post(`${BASE}/batches/${batchId ?? ""}/deposit`)
@@ -112,7 +112,7 @@ describe("le lot figé", () => {
     expect((await cycle(entity)).batches[0]?.lastDownloadedAt).toBeNull();
 
     await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     expect((await cycle(entity)).batches[0]?.lastDownloadedAt).not.toBeNull();
     const facts = await ctx.prisma.activityEvent.findMany({
@@ -138,7 +138,7 @@ describe("le lot figé", () => {
 
     const [batchId] = await constitute(entity);
     await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     await staff()
       .post(`${BASE}/batches/${batchId ?? ""}/deposit`)

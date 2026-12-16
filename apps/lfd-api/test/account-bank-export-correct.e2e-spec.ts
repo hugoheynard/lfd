@@ -29,7 +29,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
       `${exportsOf(entityId)}/${exportId}/accounts/${bankAccountId}`;
     const exportId = await prepare(entityId);
     await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
 
     const early = await staff()
@@ -78,7 +78,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
     const { bankAccountId } = await debtor(entityId, "Ligne en erreur");
     const exportId = await prepare(entityId);
     await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     await staff()
       .post(`${exportsOf(entityId)}/${exportId}/imported`)

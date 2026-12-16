@@ -32,7 +32,7 @@ describe("l'export des mandats pour la banque", () => {
 
     const exportId = await prepare(entityId);
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
 
     expect(file.headers["cache-control"]).toBe("no-store");
@@ -66,10 +66,10 @@ describe("l'export des mandats pour la banque", () => {
     await mandated(entityId, "Un clic");
     const exportId = await prepare(entityId);
     const first = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     const again = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
 
     expect(again.text).toBe(first.text);
@@ -111,7 +111,7 @@ describe("l'export des mandats pour la banque", () => {
 
     const rumsOf = async (exportId: string): Promise<readonly string[]> => {
       const file = await staff()
-        .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+        .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
         .expect(200);
       return file.text
         .split("\r\n")
@@ -157,7 +157,7 @@ describe("l'export des mandats pour la banque", () => {
     ]);
     const exportId = await prepare(entityId);
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     expect(file.text.split("\r\n")).toHaveLength(2);
     expect(file.text.startsWith(`${kept};`)).toBe(true);

@@ -15,7 +15,7 @@ const NOT_YET_WAIT_MS = 1_000;
 
 /**
  * **Le bon remis au client, au comptoir** (plan du jour J, lot L6) —
- * `GET /admin/counter/orders/:orderId/delivery-note/carrier.pdf`, sous
+ * `POST /admin/counter/orders/:orderId/delivery-note/carrier.pdf`, sous
  * `handover_counter:read`. Le BL **de transport** du retrait remis — non
  * chiffré, à faire signer, comme en livraison (Hugo, 2026-11-03 ; le chiffré
  * reste dans l'espace client et sur la fiche commande) —, sans numéro : le
@@ -55,8 +55,9 @@ export class CounterDeliveryNoteService {
 
   private download(orderId: string): Promise<Blob> {
     return firstValueFrom(
-      this.http.get(
+      this.http.post(
         `${B2B_API_BASE}/admin/counter/orders/${encodeURIComponent(orderId)}/delivery-note/carrier.pdf`,
+        {},
         { responseType: 'blob' },
       ),
     );

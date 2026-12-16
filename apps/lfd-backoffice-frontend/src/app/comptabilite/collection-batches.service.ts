@@ -80,16 +80,16 @@ export class CollectionBatchesService {
 
   /** Le fichier STOCKÉ du lot — le serveur vérifie son empreinte avant de le rendre. */
   async file(batchId: string): Promise<NamedBlob> {
-    return this.named(`${this.base}/batches/${batchId}/file.xml`);
+    return this.named('POST', `${this.base}/batches/${batchId}/file.xml`);
   }
 
   async audit(batchId: string): Promise<NamedBlob> {
-    return this.named(`${this.base}/batches/${batchId}/audit.csv`);
+    return this.named('GET', `${this.base}/batches/${batchId}/audit.csv`);
   }
 
-  private async named(url: string): Promise<NamedBlob> {
+  private async named(method: 'GET' | 'POST', url: string): Promise<NamedBlob> {
     const response = await firstValueFrom(
-      this.http.get(url, { responseType: 'blob', observe: 'response' }),
+      this.http.request(method, url, { responseType: 'blob', observe: 'response' }),
     );
     if (response.body === null) {
       throw new Error('Le fichier est arrivé sans contenu.');

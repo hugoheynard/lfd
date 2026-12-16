@@ -296,7 +296,7 @@ sequenceDiagram
   entre dans la facture du mois.
 - **Le bon remis au client** : le BL **de transport**, non chiffré, qu'on
   tend et fait signer (articles, quantités, « Reçu par, le, signature ») —
-  `GET /admin/counter/orders/:orderId/delivery-note/carrier.pdf`
+  `POST /admin/counter/orders/:orderId/delivery-note/carrier.pdf`
   (`lafoliecoffee/delivery-notes/http/admin-counter-delivery-notes.controller.ts`),
   handler `get-counter-carrier-note-pdf.handler.ts`. ⚠️ **Décision du
   2026-11-03 (Hugo)**, qui revient sur celle du 2026-11-02 (BL client chiffré,

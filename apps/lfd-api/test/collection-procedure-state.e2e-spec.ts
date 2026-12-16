@@ -43,7 +43,7 @@ describe("la procédure de prélèvement — la lecture d'état", () => {
 
     // « Importé » ne se dit que d'un fichier téléchargé (règle de l'agrégat).
     await staff()
-      .get(`${exportsOf(entityId, "account")}/${accountExport}/file.csv`)
+      .post(`${exportsOf(entityId, "account")}/${accountExport}/file.csv`)
       .expect(200);
     await staff()
       .post(`${exportsOf(entityId, "account")}/${accountExport}/imported`)
@@ -95,7 +95,7 @@ async function importAtBank(entityId: string, kind: "account" | "mandate"): Prom
     created,
   ).exportId;
   await staff()
-    .get(`${exportsOf(entityId, kind)}/${exportId}/file.csv`)
+    .post(`${exportsOf(entityId, kind)}/${exportId}/file.csv`)
     .expect(200);
   await staff()
     .post(`${exportsOf(entityId, kind)}/${exportId}/imported`)

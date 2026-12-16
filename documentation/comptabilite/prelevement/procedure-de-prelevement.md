@@ -315,7 +315,7 @@ un retour, ou un remboursement hors de l'outil, la défait.
 
 ### 2.5 Télécharger le fichier `pain.008` — ✅
 
-- Bouton **« Fichier »** (`GET batches/:id/file.xml`, `:120`) : le XML stocké,
+- Bouton **« Fichier »** (`POST batches/:id/file.xml`, `:120`) : le XML stocké,
   sous le nom `CENET-PRL-<AAMMJJ>-<rythmes>-<schéma>-echeance-<jour>-<n>-debits.xml`
   (§ 4 bis, 2026-10-23),
   pas re-rendu ; l'empreinte est vérifiée au téléchargement. Droit d'**écriture**

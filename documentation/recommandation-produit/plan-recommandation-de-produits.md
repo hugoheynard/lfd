@@ -96,10 +96,10 @@ Garde-fous : ne recommander que ce qui se vend à CE client ; mesurer l'effet
 - **Le « moteur de reco » commercial** (`documentation/b2b/espace-commercial-prospects-leads.md` §8)
   recommande des **coups commerciaux** (verrouille / rescousse / upgrade /
   win-back) sur des **prospects et comptes**, pas des produits. Ce qui en est
-  bâti : le cockpit lit un top 5 (`apps/lfd-api/src/lafoliecoffee/growth/application/queries/get-cockpit.handler.ts:12`)
-  et **journalise `reco.shown`**, best-effort, idempotent par (sujet, fenêtre de
-  recalcul) (`…:15-20`). La boucle `action → issue → recalibrage` est annoncée
-  « Phase 2 » (`…:17`) : **non bâtie**. Le moteur d'offre (« croissants 5×/sem →
+  bâti : le cockpit lit un top 5 (`apps/lfd-api/src/lafoliecoffee/growth/application/cockpit-queue.ts`)
+  et l'écran **fait inscrire `reco.shown`** (`record-cockpit-shown.handler.ts`), best-effort, idempotent par (sujet, fenêtre de
+  recalcul). La boucle `action → issue → recalibrage` est annoncée
+  « Phase 2 » : **non bâtie**. Le moteur d'offre (« croissants 5×/sem →
   abonnement ») du §8 n'existe pas.
 - **`ActivityRecorder`** (`apps/lfd-api/src/lafoliecoffee/growth/domain/ports/activity-recorder.ts:10-29`)
   offre deux garanties ; `record()` est best-effort et idempotent, et son

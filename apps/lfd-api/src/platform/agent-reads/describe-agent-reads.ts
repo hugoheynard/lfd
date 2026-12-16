@@ -21,7 +21,6 @@ import {
 } from "../auth/admin-surface.keys.js";
 import { ZodQuery } from "../shared/http/zod-body.pipe.js";
 import { AGENT_READ_KEY } from "./agent-read.decorator.js";
-import { NOT_FOR_AGENT_KEY } from "./not-for-agent.decorator.js";
 
 /** Un contrôleur, et le préfixe que son module lui donne (`RouterModule`). */
 export interface MountedController {
@@ -47,8 +46,7 @@ const scanner = new MetadataScanner();
  * `ZodQuery` applique. Rien n'est recopié ni généré : l'annuaire ne peut pas
  * dire autre chose que le code en service.
  *
- * Écartées : les routes hors de l'équipe, celles qui portent `@NotForAgent`, et
- * les fichiers.
+ * Écartées : les routes hors de l'équipe, et les fichiers.
  */
 export function describeAgentReads(mounted: readonly MountedController[]): AgentReadView[] {
   return mounted
@@ -78,7 +76,6 @@ function readOf(
   if (
     Reflect.getMetadata(METHOD_METADATA, method) !== RequestMethod.GET ||
     permissions === null ||
-    Reflect.hasMetadata(NOT_FOR_AGENT_KEY, method) ||
     servesFile(method, args)
   ) {
     return [];

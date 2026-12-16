@@ -34,7 +34,7 @@ describe("l'export des mandats pour la banque", () => {
       .post(`${exportsOf(entityId)}/${rejected}/imported`)
       .expect(409);
     await staff()
-      .get(`${exportsOf(entityId)}/${rejected}/file.csv`)
+      .post(`${exportsOf(entityId)}/${rejected}/file.csv`)
       .expect(409);
 
     const card = jsonBody<MandateBankExportsView>(
@@ -46,7 +46,7 @@ describe("l'export des mandats pour la banque", () => {
 
     const second = await prepare(entityId);
     await staff()
-      .get(`${exportsOf(entityId)}/${second}/file.csv`)
+      .post(`${exportsOf(entityId)}/${second}/file.csv`)
       .expect(200);
     await staff()
       .post(`${exportsOf(entityId)}/${second}/imported`)
@@ -66,7 +66,7 @@ describe("l'export des mandats pour la banque", () => {
     });
 
     const refused = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(409);
     expect(refused.text).toContain(rum);
   });

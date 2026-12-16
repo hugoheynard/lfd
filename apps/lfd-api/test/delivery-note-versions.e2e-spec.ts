@@ -182,7 +182,10 @@ describe("l'historique d'un départ partiel (B4b.3)", () => {
   it("dit le signal, la décision, l'impression et la lettre, avec qui et quand", async () => {
     const order = await decidedOrder();
     const [note] = await notesOf(order.id);
-    await getPdf(`${notesPath(order.id)}/${note?.number ?? ""}/client.pdf`).expect(200);
+    await ctx
+      .asSub(STAFF)
+      .post(`${notesPath(order.id)}/${note?.number ?? ""}/client.pdf`)
+      .expect(200);
     await ctx
       .asSub(STAFF)
       .post(`/admin/orders/${order.id}/shortfall-letter`)

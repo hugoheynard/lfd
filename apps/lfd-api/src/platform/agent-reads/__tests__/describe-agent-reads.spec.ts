@@ -10,7 +10,6 @@ import { flagFilter, idFilter } from "../../shared/http/query-filters.js";
 import { ZodQuery } from "../../shared/http/zod-body.pipe.js";
 import { AgentRead } from "../agent-read.decorator.js";
 import { describeAgentReads } from "../describe-agent-reads.js";
-import { NotForAgent } from "../not-for-agent.decorator.js";
 
 const filters = z
   .object({ companyId: idFilter.optional(), all: flagFilter })
@@ -30,10 +29,6 @@ class ThingsController {
   lines(@Param("id") id: string): string {
     return id;
   }
-
-  @Get("traced")
-  @NotForAgent("écrit une trace")
-  traced(): void {}
 
   @Get("file.pdf")
   file(@Res() response: unknown): unknown {
@@ -72,7 +67,7 @@ describe("describeAgentReads", () => {
     { controller: CustomerController, prefix: "" },
   ]);
 
-  it("garde les seules lectures de l'équipe, sans fichier ni lecture qui écrit", () => {
+  it("garde les seules lectures de l'équipe, sans fichier", () => {
     expect(reads.map(({ path }) => path)).toEqual([
       "/admin/me",
       "/pim/things",

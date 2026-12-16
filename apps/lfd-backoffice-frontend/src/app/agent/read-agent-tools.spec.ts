@@ -86,7 +86,7 @@ describe('les outils de lecture', () => {
 
   it('n’appelle rien pour une route hors de l’annuaire', async () => {
     const { run, server } = arm();
-    const refused = run('read_get', { path: '/admin/cockpit' });
+    const refused = run('read_get', { path: '/admin/inconnue' });
     server.expectOne(endsWith('/admin/agent-reads')).flush(DIRECTORY);
 
     expect(await refused).toContain('REFUSÉ');

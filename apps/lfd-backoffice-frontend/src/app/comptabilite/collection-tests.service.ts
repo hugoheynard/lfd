@@ -88,9 +88,13 @@ export class CollectionTestsService {
    */
   async bankAccountFile(companyId: string): Promise<Blob> {
     return firstValueFrom(
-      this.http.get(`${this.tests}/debtors/${companyId}/bank-account.csv`, {
-        responseType: 'blob',
-      }),
+      this.http.post(
+        `${this.tests}/debtors/${companyId}/bank-account.csv`,
+        {},
+        {
+          responseType: 'blob',
+        },
+      ),
     );
   }
 

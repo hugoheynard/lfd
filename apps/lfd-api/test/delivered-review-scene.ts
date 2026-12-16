@@ -111,7 +111,7 @@ export async function supplementNoteText(ctx: E2eContext, orderId: string): Prom
     await admin.get(`/admin/orders/${orderId}/delivery-notes`).expect(200),
   );
   const response = await admin
-    .get(`/admin/orders/${orderId}/delivery-notes/${note?.number ?? ""}/client.pdf`)
+    .post(`/admin/orders/${orderId}/delivery-notes/${note?.number ?? ""}/client.pdf`)
     .buffer(true)
     .parse((res, callback) => {
       const chunks: Buffer[] = [];

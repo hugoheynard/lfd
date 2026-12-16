@@ -251,7 +251,9 @@ describe("l'aller-retour : réécrire les lignes d'un bon ne perd pas ses gestes
     const { number, contentVersion } = await noteOf(ctx, order.id);
     const { companyId } = await ctx.prisma.order.findUniqueOrThrow({ where: { id: order.id } });
 
-    await staff().get(`/admin/orders/${order.id}/delivery-notes/${number}/carrier.pdf`).expect(200);
+    await staff()
+      .post(`/admin/orders/${order.id}/delivery-notes/${number}/carrier.pdf`)
+      .expect(200);
     expect((await noteOf(ctx, order.id)).printedVersion).toBe(contentVersion);
     expect(await noteLinesOf(ctx, order.id)).toEqual(before);
 

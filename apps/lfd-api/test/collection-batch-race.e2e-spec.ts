@@ -97,7 +97,7 @@ async function readyBatch(): Promise<string> {
   const { id } = await ctx.prisma.collectionBatch.findFirstOrThrow({
     where: { status: "constituted" },
   });
-  await staff().get(`${COLLECTION}/batches/${id}/file.xml`).expect(200);
+  await staff().post(`${COLLECTION}/batches/${id}/file.xml`).expect(200);
   return id;
 }
 
@@ -154,7 +154,7 @@ describe("l'écriture conditionnelle du lot", () => {
     const id = await readyBatch();
     await staff().post(`${COLLECTION}/batches/${id}/cancel`).expect(NO_CONTENT);
 
-    await staff().get(`${COLLECTION}/batches/${id}/file.xml`).expect(200);
+    await staff().post(`${COLLECTION}/batches/${id}/file.xml`).expect(200);
 
     const batch = await ctx.prisma.collectionBatch.findUniqueOrThrow({ where: { id } });
     expect(batch.status).toBe("cancelled");

@@ -19,6 +19,7 @@ import { AddMarketNafHandler } from "./application/commands/add-market-naf.handl
 import { AddMarketZoneHandler } from "./application/commands/add-market-zone.handler.js";
 import { CaptureLeadHandler } from "./application/commands/capture-lead.handler.js";
 import { ChangeLeadStatusHandler } from "./application/commands/change-lead-status.handler.js";
+import { RecordCockpitShownHandler } from "./application/commands/record-cockpit-shown.handler.js";
 import { RecomputeLeadScoresHandler } from "./application/commands/recompute-lead-scores.handler.js";
 import { RefreshMarketHandler } from "./application/commands/refresh-market.handler.js";
 import { RemoveMarketNafHandler } from "./application/commands/remove-market-naf.handler.js";
@@ -250,6 +251,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AppointmentBookedAlert, useClass: MailAppointmentBookedAlert },
     RecomputeGuard,
     RecomputeLeadScoresHandler,
+    RecordCockpitShownHandler,
     CaptureLeadHandler,
     ChangeLeadStatusHandler,
     GetCockpitHandler,

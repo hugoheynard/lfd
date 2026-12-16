@@ -30,7 +30,7 @@ describe("l'export des mandats pour la banque", () => {
       .expect(409);
     expect(JSON.stringify(refused.body)).toContain("jamais été téléchargé");
     await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     await staff()
       .post(`${exportsOf(entityId)}/${exportId}/imported`)
@@ -43,7 +43,7 @@ describe("l'export des mandats pour la banque", () => {
     await mandated(entityId, "Rejeté");
     const exportId = await prepare(entityId);
     await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     const read = async () =>
       jsonBody<MandateBankExportsView>(await staff().get(exportsOf(entityId)).expect(200));

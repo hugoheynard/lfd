@@ -451,7 +451,7 @@ describe("le lot d'un principal et de ses sites (§2.1 ter)", () => {
 
     const [batchId] = await constitute(entity);
     const file = await staff()
-      .get(`${COLLECTION}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${COLLECTION}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
 
     expect(file.text).toContain(SITE_IBAN);

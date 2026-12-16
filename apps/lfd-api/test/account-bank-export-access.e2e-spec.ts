@@ -41,7 +41,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
 
     await asReader().get(exportsOf(entityId)).expect(200);
     await asReader()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(403);
     await asReader().post(exportsOf(entityId)).set(INTENT_KEY, freshIntent()).expect(403);
     await asReader()
@@ -62,7 +62,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
     const exportId = await prepare(entityId);
     for (let round = 0; round < 2; round += 1) {
       await staff()
-        .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+        .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
         .expect(200);
     }
     await staff()

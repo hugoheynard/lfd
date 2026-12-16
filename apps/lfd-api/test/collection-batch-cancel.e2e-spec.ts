@@ -29,7 +29,7 @@ describe("le lot figé", () => {
 
     const [first] = await constitute(entity);
     const before = await staff()
-      .get(`${BASE}/batches/${first ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${first ?? ""}/file.xml`)
       .expect(200);
     await staff()
       .post(`${BASE}/batches/${first ?? ""}/cancel`)
@@ -37,7 +37,7 @@ describe("le lot figé", () => {
     expect(await stateOf(placed.id)).toBe("due");
     const [second] = await constitute(entity);
     const after = await staff()
-      .get(`${BASE}/batches/${second ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${second ?? ""}/file.xml`)
       .expect(200);
 
     expect(messageIdOf(after.text)).not.toBe(messageIdOf(before.text));
@@ -51,7 +51,7 @@ describe("le lot figé", () => {
     const placed = await orderOf(port);
     const [batchId] = await constitute(entity);
     await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     await staff()
       .post(`${BASE}/batches/${batchId ?? ""}/deposit`)

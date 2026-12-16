@@ -60,11 +60,17 @@ tient. La réponse ne contient que les lectures permises au compte qui demande.
 2. Il refuse une route absente de l'annuaire. L'adresse est composée depuis le
    gabarit, chaque valeur encodée, `.` et `..` refusés : une valeur ne peut pas
    viser une autre route.
-3. **Quelques `GET` écrivent** : cinq téléchargements ou impressions laissent une
-   trace, et le cockpit inscrit « recommandation montrée » pour chaque client.
-   Ils portent `@NotForAgent("raison")` et sortent de l'annuaire. La porte
-   `agent-reads` l'exige de tout `GET` qui exécute une commande, et refuse un
-   handler de lecture qui reçoit de quoi écrire.
+3. **Un `GET` n'écrit pas.** La porte `agent-reads` refuse un `@Get` qui exécute
+   une commande, même par une autre méthode du contrôleur, et un handler de
+   lecture qui reçoit de quoi écrire. Sortir un fichier bancaire ou imprimer un
+   bon laisse une trace : ce sont des `POST`, qui tracent puis rendent le
+   fichier. Le cockpit dit lui-même ce qu'il a affiché (`POST
+/admin/cockpit/shown`).
+
+Sept anciennes adresses `GET` de ces fichiers restent servies pour les pages
+ouvertes avant le passage au `POST` ; elles délèguent au même geste et se
+retirent au déploiement suivant (`OLD_ADDRESSES`, dans la porte). Aucune n'est
+dans l'annuaire : les fichiers n'y entrent pas.
 
 ⚠️ Ces gardes évitent une **erreur** de l'agent. Elles n'arrêtent pas un agent
 hostile : la session de Hugo, elle, sait écrire (même limite que

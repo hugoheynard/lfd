@@ -19,4 +19,9 @@ export class CockpitService {
   async list(): Promise<readonly LeadScoreView[]> {
     return firstValueFrom(this.http.get<readonly LeadScoreView[]>(`${B2B_API_BASE}/admin/cockpit`));
   }
+
+  /** Dit au serveur que la queue est à l'écran : c'est lui qui l'inscrit. */
+  async shown(): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${B2B_API_BASE}/admin/cockpit/shown`, {}));
+  }
 }

@@ -111,7 +111,7 @@ describe("le lot figé", () => {
       depositDeadlineOf(expectedDay, { businessDaysBefore: 2, time: "16:00" }),
     );
     const file = await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     expect(file.text).toContain(`<ReqdColltnDt>${expectedDay}</ReqdColltnDt>`);
   });
@@ -234,7 +234,7 @@ describe("le prélèvement suit la facture (F2)", () => {
     });
     const total = lines.reduce((sum, line) => sum + line.amountCents, 0);
     const xml = await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     expect(ctrlSumOf(xml.text)).toBe((total / 100).toFixed(2));
     const view = await cycle(entity);

@@ -159,7 +159,7 @@ describe("les retours bancaires (R5a)", () => {
       include: { statement: true },
     });
     expect(line.statement).not.toBeNull();
-    await staff().get(`${COLLECTION}/batches/${line.batchId}/file.xml`).expect(200);
+    await staff().post(`${COLLECTION}/batches/${line.batchId}/file.xml`).expect(200);
     await staff().post(`${COLLECTION}/batches/${line.batchId}/deposit`).expect(204);
     const returnId = await signal(line.batchId);
 

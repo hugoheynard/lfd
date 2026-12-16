@@ -39,7 +39,6 @@ import {
 import type { AccountBankFile } from "../application/queries/export-account-bank-file.handler.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
@@ -108,8 +107,9 @@ export class AdminAccountBankExportsController {
    * est abandonné. Calculé D'ABORD, journalisé ENSUITE : un refus n'est pas un
    * téléchargement, et un fichier qu'on n'a pas pu journaliser ne part pas.
    */
-  @Get(":id/account-exports/:exportId/file.csv")
-  @NotForAgent("trace le téléchargement bancaire")
+  @Post(":id/account-exports/:exportId/file.csv")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même fichier ; chaque envoi reçu est un téléchargement, et sa trace le dit")
   @RequirePermission("b2b_accounting:write")
   @Header("Content-Type", "text/csv; charset=iso-8859-1")
   @Header("Cache-Control", "no-store")
@@ -132,6 +132,20 @@ export class AdminAccountBankExportsController {
     // Des octets, pas une chaîne : Express réécrirait le jeu en `utf-8`. Le
     // contenu est de l'ASCII (`sepa()`), donc identique en Latin-1.
     return new StreamableFile(Buffer.from(file.csv, "latin1"));
+  }
+
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get(":id/account-exports/:exportId/file.csv")
+  @RequirePermission("b2b_accounting:write")
+  @Header("Content-Type", "text/csv; charset=iso-8859-1")
+  @Header("Cache-Control", "no-store")
+  fileByGet(
+    @StaffUserId() staffUserId: string,
+    @Param("id") id: string,
+    @Param("exportId") exportId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    return this.file(staffUserId, id, exportId, response);
   }
 
   /** La banque l'a importé ; 409 si l'export est déjà clos. */

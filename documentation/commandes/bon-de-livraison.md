@@ -269,14 +269,14 @@ flowchart TD
 forme du bon de commande
 ([`bon-et-pieces/architecture-bon-de-commande.md`](bon-et-pieces/architecture-bon-de-commande.md)).
 
-| Projection      | Lecteur                                     | Contenu                                                                                                   | Où                                                                                                                |
-| --------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `carrierNoteOf` | colisage, livreur, personne qui réceptionne | articles et quantités, zone « Reçu par, le, signature » ; **aucun montant dans son type** (`CarrierNote`) | `GET admin/orders/:orderId/delivery-notes/:number/carrier.pdf` (ouvert, à imprimer)                               |
-| `clientNoteOf`  | client, service facturation, comptabilité   | le même, plus prix, totaux, TVA (pro HT, public TTC)                                                      | `GET orders/:orderId/delivery-note.pdf` (client, sous le mur, dernier BL remis) ; `…/:number/client.pdf` (équipe) |
-| `staffNoteOf`   | l'équipe                                    | la liste des BL de la commande, leur état, `reprintNeeded`                                                | `GET admin/orders/:orderId/delivery-notes` (`b2b_orders`)                                                         |
+| Projection      | Lecteur                                     | Contenu                                                                                                   | Où                                                                                                                     |
+| --------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `carrierNoteOf` | colisage, livreur, personne qui réceptionne | articles et quantités, zone « Reçu par, le, signature » ; **aucun montant dans son type** (`CarrierNote`) | `POST admin/orders/:orderId/delivery-notes/:number/carrier.pdf` (ouvert, à imprimer)                                   |
+| `clientNoteOf`  | client, service facturation, comptabilité   | le même, plus prix, totaux, TVA (pro HT, public TTC)                                                      | `GET orders/:orderId/delivery-note.pdf` (client, sous le mur, dernier BL remis) ; `POST …/:number/client.pdf` (équipe) |
+| `staffNoteOf`   | l'équipe                                    | la liste des BL de la commande, leur état, `reprintNeeded`                                                | `GET admin/orders/:orderId/delivery-notes` (`b2b_orders`)                                                              |
 
 - **Au comptoir** (Hugo, 2026-11-03) : le BL tendu et signé est celui de
-  transport, `GET admin/counter/orders/:orderId/delivery-note/carrier.pdf`
+  transport, `POST admin/counter/orders/:orderId/delivery-note/carrier.pdf`
   (`handover_counter`, le BL remis d'un retrait, sans numéro), comme en
   livraison — cf. `limites-de-commande/jour-meme-sur-stock.md` § 8.
 - **Seulement les lignes remises** (Hugo, 2026-11-03) : sur les deux PDF,

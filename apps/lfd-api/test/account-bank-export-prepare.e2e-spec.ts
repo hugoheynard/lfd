@@ -29,7 +29,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
     const exportId = await prepare(entityId);
     expect((await card(entityId)).exports[0]?.lastDownloadedAt).toBeNull();
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     expect((await card(entityId)).exports[0]?.lastDownloadedAt).toEqual(expect.any(String));
 
@@ -66,7 +66,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
     ]);
     const exportId = await prepare(entityId);
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     expect(file.text).toContain("I;SAS Les Tommeuses titulaire;");
     expect(file.text).not.toContain("Fromagerie Tom");
@@ -80,7 +80,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
 
     const second = await prepare(entityId);
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${second}/file.csv`)
+      .post(`${exportsOf(entityId)}/${second}/file.csv`)
       .expect(200);
     expect(file.text.split("\r\n")).toEqual([expect.stringContaining("I;Second titulaire;"), ""]);
   });
@@ -94,7 +94,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
       .expect(204);
 
     await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(409);
     expect((await card(entityId)).toExport).toHaveLength(1);
   });
@@ -108,7 +108,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
 
     const first = await prepare(entityId);
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${first}/file.csv`)
+      .post(`${exportsOf(entityId)}/${first}/file.csv`)
       .expect(200);
     expect(file.text.split("\r\n")).toHaveLength(201);
     expect(await card(entityId)).toMatchObject({ inFlightCount: 200 });
@@ -127,7 +127,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
       .expect(204);
     const second = await prepare(entityId);
     const last = await staff()
-      .get(`${exportsOf(entityId)}/${second}/file.csv`)
+      .post(`${exportsOf(entityId)}/${second}/file.csv`)
       .expect(200);
     expect(last.headers["content-disposition"]).toMatch(
       /filename="?CENET-EXC-2-comptes-2-sur-2-1-compte-\d{4}-\d{2}-\d{2}\.csv/u,
@@ -145,7 +145,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
     ]);
     const exportId = await prepare(entityId);
     const file = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     expect(file.text.split("\r\n")).toHaveLength(2);
     expect(file.text).not.toContain("Sans Bic");
@@ -156,10 +156,10 @@ describe("l'export des comptes destinataires pour la banque", () => {
     await debtor(entityId, "Un clic");
     const exportId = await prepare(entityId);
     const first = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     const again = await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
 
     expect(again.text).toBe(first.text);

@@ -4,11 +4,21 @@ import {
   contentDispositionInline,
   sanitiseFileName,
 } from "@lfd/storage";
-import { Controller, Get, Param, ParseIntPipe, Res, StreamableFile } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Post,
+  Res,
+  StreamableFile,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";
 
-import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
+import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { RecordDeliveryNotePrintCommand } from "../application/commands/record-delivery-note-print.command.js";
 import { GetAdminClientNotePdfQuery } from "../application/queries/get-admin-client-note-pdf.query.js";
@@ -17,6 +27,7 @@ import { GetCarrierNotePdfQuery } from "../application/queries/get-carrier-note-
 import { ListOrderDeliveryNotesQuery } from "../application/queries/list-order-delivery-notes.query.js";
 import type { DeliveryNotePdf } from "../application/services/delivery-note-documents.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
+import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 
 /**
  * **Les bons de livraison d'une commande, vus de l'équipe** (plan
@@ -51,7 +62,10 @@ export class AdminOrderDeliveryNotesController {
   }
 
   /** Le BL de transport, ouvert dans le navigateur pour l'imprimer. Aucun montant. */
-  @Get(":number/carrier.pdf")
+  @Post(":number/carrier.pdf")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même papier ; chaque envoi reçu est une impression, et sa trace le dit")
+  @RequirePermission("b2b_orders:read")
   async carrierPdf(
     @Param("orderId") orderId: string,
     @Param("number") number: string,
@@ -70,8 +84,22 @@ export class AdminOrderDeliveryNotesController {
     return new StreamableFile(pdf.bytes);
   }
 
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get(":number/carrier.pdf")
+  carrierPdfByGet(
+    @Param("orderId") orderId: string,
+    @Param("number") number: string,
+    @StaffUserId() staffUserId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    return this.carrierPdf(orderId, number, staffUserId, response);
+  }
+
   /** Le BL chiffré, téléchargé — le même que celui du client. */
-  @Get(":number/client.pdf")
+  @Post(":number/client.pdf")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même papier ; chaque envoi reçu est une impression, et sa trace le dit")
+  @RequirePermission("b2b_orders:read")
   async clientPdf(
     @Param("orderId") orderId: string,
     @Param("number") number: string,
@@ -88,6 +116,17 @@ export class AdminOrderDeliveryNotesController {
       contentDispositionAttachment(sanitiseFileName(pdf.fileName, "bon-de-livraison.pdf")),
     );
     return new StreamableFile(pdf.bytes);
+  }
+
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get(":number/client.pdf")
+  clientPdfByGet(
+    @Param("orderId") orderId: string,
+    @Param("number") number: string,
+    @StaffUserId() staffUserId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    return this.clientPdf(orderId, number, staffUserId, response);
   }
 
   /** Une version figée du BL chiffré, téléchargée — sans trace d'impression. */

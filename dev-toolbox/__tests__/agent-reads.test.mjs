@@ -11,20 +11,27 @@ import {
 const route = (decorators, body) => `class C {\n  ${decorators}\n  async m() { ${body} }\n}`;
 const COMMAND = "await this.commands.execute(new Trace());";
 
-test("refuse un GET qui exécute une commande, sauf exclu de l'annuaire", () => {
-  assert.equal(writingReadsIn(route('@Get("x.csv")', COMMAND)).violations.length, 1);
-  assert.deepEqual(writingReadsIn(route('@Get("x.csv") @NotForAgent("trace")', COMMAND)), {
-    excluded: 1,
-    violations: [],
-  });
+test("refuse un GET qui exécute une commande", () => {
+  assert.equal(writingReadsIn(route('@Get("x.csv")', COMMAND)).length, 1);
+});
+
+/** Régression : l'impression du bon passait par `this.recordPrint`, et la porte ne la voyait pas. */
+test("refuse un GET qui écrit par une autre méthode de la classe", () => {
+  const source = `class C {
+    @Get("x.pdf") async pdf() { await this.trace(); }
+    @Get() list() { return this.queries.execute(q); }
+    private async trace() { await this.write(); }
+    private async write() { ${COMMAND} }
+  }`;
+  assert.deepEqual(
+    writingReadsIn(source).map(({ name }) => name),
+    ["pdf"],
+  );
 });
 
 test("laisse un GET qui lit, et un POST qui écrit", () => {
-  assert.equal(
-    writingReadsIn(route("@Get()", "await this.queries.execute(q);")).violations.length,
-    0,
-  );
-  assert.equal(writingReadsIn(route("@Post()", COMMAND)).violations.length, 0);
+  assert.deepEqual(writingReadsIn(route("@Get()", "await this.queries.execute(q);")), []);
+  assert.deepEqual(writingReadsIn(route("@Post()", COMMAND)), []);
 });
 
 test("refuse un handler de lecture qui reçoit de quoi écrire", () => {
@@ -49,7 +56,6 @@ test("relève la phrase d'une lecture de l'équipe, et son absence", () => {
 
 test("n'exige rien de ce que l'annuaire écarte", () => {
   assert.deepEqual(descriptions(staff("@Post()")), []);
-  assert.deepEqual(descriptions(staff('@Get() @NotForAgent("trace")')), []);
   assert.deepEqual(descriptions(staff("@Get()", "@Res() response")), []);
   assert.deepEqual(descriptions(staff('@Get() @Header("Content-Type", "text/csv")')), []);
   assert.deepEqual(descriptions('@Controller("shop")\nclass C { @Get() m() {} }'), []);

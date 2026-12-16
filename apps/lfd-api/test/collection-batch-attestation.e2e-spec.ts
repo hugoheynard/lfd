@@ -41,7 +41,7 @@ async function lot(
   await orderOf(port);
   const [batchId = ""] = await constitute(entity);
   if (deposit) {
-    await staff().get(`${BASE}/batches/${batchId}/file.xml`).expect(200);
+    await staff().post(`${BASE}/batches/${batchId}/file.xml`).expect(200);
     await staff().post(`${BASE}/batches/${batchId}/deposit`).expect(204);
   }
   return { entity, batchId };

@@ -51,10 +51,10 @@ describe("le lot figé", () => {
       .expect(200);
     await ctx
       .asSub("staff-lecture")
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(403);
     await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
   });
 
@@ -66,10 +66,10 @@ describe("le lot figé", () => {
 
     const [batchId] = await constitute(entity);
     const first = await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
     const second = await staff()
-      .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
+      .post(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
 
     expect(second.text).toBe(first.text);

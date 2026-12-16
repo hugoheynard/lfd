@@ -42,7 +42,7 @@ describe("l'export des mandats pour la banque", () => {
 
     await asReader().get(exportsOf(entityId)).expect(200);
     await asReader()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(403);
     await asReader().post(exportsOf(entityId)).set(INTENT_KEY, freshIntent()).send({}).expect(403);
     await asReader()
@@ -60,7 +60,7 @@ describe("l'export des mandats pour la banque", () => {
     const exportId = await prepare(owner);
 
     await staff()
-      .get(`${exportsOf(other)}/${exportId}/file.csv`)
+      .post(`${exportsOf(other)}/${exportId}/file.csv`)
       .expect(404);
     await staff()
       .post(`${exportsOf(other)}/${exportId}/imported`)
@@ -76,7 +76,7 @@ describe("l'export des mandats pour la banque", () => {
     const exportId = await prepare(entityId);
     for (let round = 0; round < 2; round += 1) {
       await staff()
-        .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+        .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
         .expect(200);
     }
     await staff()

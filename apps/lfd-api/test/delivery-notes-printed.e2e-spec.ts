@@ -145,17 +145,14 @@ async function markFulfilled(orderId: string, at = new Date()): Promise<Date> {
 }
 
 /** Le corps brut : supertest ne parse pas un PDF tout seul. */
-function getPdf(agent: ReturnType<E2eContext["asSub"]>, path: string): request.Test {
-  return agent
-    .get(path)
-    .buffer(true)
-    .parse((res, callback) => {
-      const chunks: Buffer[] = [];
-      res.on("data", (chunk: Buffer) => chunks.push(chunk));
-      res.on("end", () => {
-        callback(null, Buffer.concat(chunks));
-      });
+function pdfOf(sent: request.Test): request.Test {
+  return sent.buffer(true).parse((res, callback) => {
+    const chunks: Buffer[] = [];
+    res.on("data", (chunk: Buffer) => chunks.push(chunk));
+    res.on("end", () => {
+      callback(null, Buffer.concat(chunks));
     });
+  });
 }
 
 function bytesOf(response: request.Response): Buffer {
@@ -183,16 +180,14 @@ describe("le BL vu de l'équipe (plan E5a, § 3)", () => {
     expect(note).toMatchObject({ audience: "staff", status: "handed_over" });
     const number = note?.number ?? "";
 
-    const carrier = await getPdf(
-      staff(),
-      `/admin/orders/${orderId}/delivery-notes/${number}/carrier.pdf`,
+    const carrier = await pdfOf(
+      staff().post(`/admin/orders/${orderId}/delivery-notes/${number}/carrier.pdf`),
     ).expect(200);
     expect(carrier.headers["content-disposition"]).toContain("inline");
     expect(bytesOf(carrier).subarray(0, 5).toString("latin1")).toBe("%PDF-");
 
-    const priced = await getPdf(
-      staff(),
-      `/admin/orders/${orderId}/delivery-notes/${number}/client.pdf`,
+    const priced = await pdfOf(
+      staff().post(`/admin/orders/${orderId}/delivery-notes/${number}/client.pdf`),
     ).expect(200);
     expect(priced.headers["content-disposition"]).toContain("attachment");
     expect(bytesOf(priced).subarray(0, 5).toString("latin1")).toBe("%PDF-");
@@ -201,7 +196,7 @@ describe("le BL vu de l'équipe (plan E5a, § 3)", () => {
   it("404 sur un numéro que la commande ne porte pas", async () => {
     const orderId = await handedOver(await scene());
 
-    await staff().get(`/admin/orders/${orderId}/delivery-notes/BL-0-1/carrier.pdf`).expect(404);
+    await staff().post(`/admin/orders/${orderId}/delivery-notes/BL-0-1/carrier.pdf`).expect(404);
   });
 });
 
@@ -209,9 +204,9 @@ describe("le BL dans l'espace client (plan E5a, § 3)", () => {
   it("le client télécharge le BL chiffré de sa commande remise", async () => {
     const orderId = await handedOver(await scene());
 
-    const response = await getPdf(ctx.asSub(BUYER), `/orders/${orderId}/delivery-note.pdf`).expect(
-      200,
-    );
+    const response = await pdfOf(
+      ctx.asSub(BUYER).get(`/orders/${orderId}/delivery-note.pdf`),
+    ).expect(200);
 
     expect(response.headers["content-disposition"]).toContain("attachment");
     expect(bytesOf(response).subarray(0, 5).toString("latin1")).toBe("%PDF-");

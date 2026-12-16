@@ -1,21 +1,19 @@
 #!/usr/bin/env node
 /**
- * Gate : **l'annuaire de l'agent dit ce que rend chaque lecture, et n'en offre
- * aucune qui écrit.**
+ * Gate : **un `GET` n'écrit pas, et l'annuaire de l'agent dit ce que rend chaque
+ * lecture.**
  *
  * `platform/agent-reads` offre à l'agent toutes les lectures `GET` de l'équipe,
- * décrites par les contrôleurs. Quelques `GET` écrivent pourtant : un
- * téléchargement bancaire laisse une trace, le cockpit inscrit ce qu'il a
- * montré. L'agent qui les essaierait pour chercher une réponse remplirait ces
- * historiques.
+ * décrites par les contrôleurs. Un `GET` se rejoue, se précharge et s'essaie :
+ * s'il écrit, il inscrit des gestes que personne n'a faits (`CLAUDE.md`, § 4).
  *
  * Elle refuse :
  *
- * - dans un contrôleur, un `@Get` qui exécute une commande sans `@NotForAgent` ;
+ * - dans un contrôleur, un `@Get` qui exécute une commande, en direct ou par une
+ *   autre méthode de la classe — sauf les anciennes adresses d'`OLD_ADDRESSES`,
+ *   comptées, qui ne peuvent que décroître ;
  * - un `@QueryHandler` qui reçoit de quoi écrire (`CommandBus`,
- *   `ActivityRecorder`), sauf ceux d'`ADMITTED`, dont la route porte
- *   `@NotForAgent`.
- *
+ *   `ActivityRecorder`) ;
  * - une lecture de l'annuaire sans `@AgentRead("…")`, ou dont la phrase est trop
  *   courte, n'est pas un texte littéral, ou sert déjà à une autre route : l'agent
  *   choisit sa route sur cette phrase, et deux pareilles ne la lui disent pas.
@@ -37,9 +35,19 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SRC = join(ROOT, "apps", "lfd-api", "src");
 const SKIP_DIRS = new Set(["__tests__", "client"]);
 
-/** Les lectures qui écrivent à dessein ; leur route porte `@NotForAgent`. */
-const ADMITTED = new Set([
-  "apps/lfd-api/src/lafoliecoffee/growth/application/queries/get-cockpit.handler.ts",
+/**
+ * Les `GET` devenus des `POST` le 2026-12-16, gardés pour les pages ouvertes avant
+ * ce déploiement. À vider au déploiement suivant ; rien n'y entre.
+ */
+const HTTP = "apps/lfd-api/src/lafoliecoffee";
+const OLD_ADDRESSES = new Set([
+  `${HTTP}/accounting/http/admin-account-bank-exports.controller.ts#fileByGet`,
+  `${HTTP}/accounting/http/admin-collection-batches.controller.ts#fileByGet`,
+  `${HTTP}/accounting/http/admin-collection-tests.controller.ts#bankAccountByGet`,
+  `${HTTP}/accounting/http/admin-mandate-bank-exports.controller.ts#fileByGet`,
+  `${HTTP}/delivery-notes/http/admin-counter-delivery-notes.controller.ts#carrierPdfByGet`,
+  `${HTTP}/delivery-notes/http/admin-order-delivery-notes.controller.ts#carrierPdfByGet`,
+  `${HTTP}/delivery-notes/http/admin-order-delivery-notes.controller.ts#clientPdfByGet`,
 ]);
 
 /** Les décorateurs qui ouvrent une route à l'équipe (`admin-surface.decorator.ts`). */
@@ -61,24 +69,27 @@ const decoratorsOf = (node) =>
     .filter(ts.isCallExpression)
     .map(({ expression }) => expression.getText());
 
-/** Les `@Get` d'une source qui exécutent une commande : combien, et ceux sans exclusion. */
+/** Les `@Get` d'une source qui exécutent une commande, même par une autre méthode de la classe. */
 export function writingReadsIn(source) {
   const tree = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, true);
-  const violations = [];
-  let excluded = 0;
-  const visit = (node) => {
-    if (ts.isMethodDeclaration(node) && COMMAND.test(node.body?.getText() ?? "")) {
-      const names = decoratorsOf(node);
-      if (names.includes("Get")) {
-        if (names.includes("NotForAgent")) excluded += 1;
-        else
-          violations.push({ line: lineAt(source, node.getStart(tree)), name: node.name.getText() });
+  return tree.statements.filter(ts.isClassDeclaration).flatMap((declaration) => {
+    const methods = declaration.members.filter(ts.isMethodDeclaration).map((method) => ({
+      method,
+      name: method.name.getText(),
+      body: method.body?.getText() ?? "",
+    }));
+    const writers = new Set(methods.filter(({ body }) => COMMAND.test(body)).map((m) => m.name));
+    let before;
+    do {
+      before = writers.size;
+      for (const { name, body } of methods) {
+        if ([...writers].some((writer) => body.includes(`this.${writer}(`))) writers.add(name);
       }
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(tree);
-  return { excluded, violations };
+    } while (writers.size !== before);
+    return methods
+      .filter(({ method, name }) => writers.has(name) && decoratorsOf(method).includes("Get"))
+      .map(({ method, name }) => ({ line: lineAt(source, method.getStart(tree)), name }));
+  });
 }
 
 const callsOf = (node) =>
@@ -96,7 +107,7 @@ const servesFile = (method, calls) =>
 /**
  * Les lectures de l'annuaire d'une source, avec leur phrase ; `null` si elle
  * manque ou n'est pas un texte littéral. Mêmes exclusions que
- * `describe-agent-reads.ts` : hors de l'équipe, `@NotForAgent`, fichiers.
+ * `describe-agent-reads.ts` : hors de l'équipe, et les fichiers.
  */
 export function describedReadsIn(source) {
   const tree = ts.createSourceFile("source.ts", source, ts.ScriptTarget.Latest, true);
@@ -107,7 +118,7 @@ export function describedReadsIn(source) {
       const calls = callsOf(method);
       const names = calls.map((call) => call.expression.getText());
       const staff = [...surface, ...names].some((name) => STAFF.has(name));
-      if (!staff || !names.includes("Get") || names.includes("NotForAgent")) continue;
+      if (!staff || !names.includes("Get")) continue;
       if (servesFile(method, calls)) continue;
       const text = calls.find((call) => call.expression.getText() === "AgentRead")?.arguments[0];
       reads.push({
@@ -164,22 +175,26 @@ function* sources(dir) {
 function main() {
   const found = [];
   const reads = [];
-  let excluded = 0;
+  const old = new Set();
   for (const path of sources(SRC)) {
     const source = readFileSync(path, "utf8");
     const file = relative(ROOT, path);
     if (path.endsWith(".controller.ts")) {
       reads.push(...describedReadsIn(source).map((read) => ({ file, ...read })));
-      const result = writingReadsIn(source);
-      excluded += result.excluded;
-      for (const { line, name } of result.violations) {
-        found.push({ file, line, message: `\`${name}\` est un GET qui exécute une commande` });
+      for (const { line, name } of writingReadsIn(source)) {
+        if (OLD_ADDRESSES.has(`${file}#${name}`)) old.add(`${file}#${name}`);
+        else found.push({ file, line, message: `\`${name}\` est un GET qui exécute une commande` });
       }
     }
-    const line = ADMITTED.has(file) ? null : writingHandlerLine(source);
+    const line = writingHandlerLine(source);
     if (line !== null) {
       found.push({ file, line, message: "ce handler de lecture reçoit de quoi écrire" });
     }
+  }
+  for (const gone of OLD_ADDRESSES) {
+    if (old.has(gone)) continue;
+    const [file] = gone.split("#");
+    found.push({ file, line: 1, message: `\`${gone}\` n'écrit plus : le retirer d'OLD_ADDRESSES` });
   }
   const faults = descriptionFaults(reads);
   if (faults.length > 0) {
@@ -195,14 +210,14 @@ function main() {
     console.error(`\n${FAIL} agent-reads\n`);
     for (const { file, line, message } of found) flag({ file, line, message });
     console.error(
-      "\n   L'agent lirait cette route en cherchant une réponse, et elle écrirait.\n" +
-        '   Poser `@NotForAgent("ce qu\'elle écrit")` sur la route, ou sortir\n' +
+      "\n   Un GET se rejoue, se précharge et s'essaie : il ne doit rien écrire.\n" +
+        "   Faire du geste un `@Post`, qui écrit puis rend sa réponse, ou sortir\n" +
         "   l'écriture de la lecture.\n",
     );
     process.exit(1);
   }
   console.log(
-    `${OK} agent-reads : ${String(reads.length)} lecture(s) décrites ; ${String(excluded + ADMITTED.size)} exclues parce qu'elles écrivent.`,
+    `${OK} agent-reads : ${String(reads.length)} lecture(s) décrites ; ${String(old.size)} ancienne(s) adresse(s) GET qui écrivent, à retirer.`,
   );
 }
 

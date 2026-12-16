@@ -47,7 +47,6 @@ import { parsePeriodClosure } from "../domain/services/invoicing-closures.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { idFilter } from "../../../platform/shared/http/query-filters.js";
-import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 const entityFilters = z.strictObject({ legalEntityId: idFilter });
@@ -167,8 +166,9 @@ export class AdminCollectionBatchesController {
    * Le téléchargement s'inscrit APRÈS le calcul (un refus n'en est pas un) :
    * il ouvre « J'ai déposé le fichier dans CENET » (2026-10-23).
    */
-  @Get("batches/:id/file.xml")
-  @NotForAgent("trace le téléchargement du fichier de prélèvement")
+  @Post("batches/:id/file.xml")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même fichier ; chaque envoi reçu est un téléchargement, et sa trace le dit")
   @RequirePermission("b2b_accounting:write")
   @Header("Content-Type", "application/xml; charset=utf-8")
   async file(
@@ -187,6 +187,18 @@ export class AdminCollectionBatchesController {
       contentDispositionAttachment(sanitiseFileName(file.fileName, "prelevement.xml")),
     );
     return file.xml;
+  }
+
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get("batches/:id/file.xml")
+  @RequirePermission("b2b_accounting:write")
+  @Header("Content-Type", "application/xml; charset=utf-8")
+  fileByGet(
+    @StaffUserId() staffUserId: string,
+    @Param("id") id: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<string> {
+    return this.file(staffUserId, id, response);
   }
 
   @Get("batches/:id/audit.csv")

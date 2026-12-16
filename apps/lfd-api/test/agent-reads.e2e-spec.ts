@@ -27,8 +27,7 @@ describe("GET /admin/agent-reads", () => {
     expect(paths).toContain("/admin/orders");
     // Montée par `RouterModule` : le préfixe du module doit y être.
     expect(paths).toContain("/pim/catalogue/products/compliance-warnings");
-    // Ouvrir le cockpit inscrit un fait par client.
-    expect(paths).not.toContain("/admin/cockpit");
+    expect(paths).toContain("/admin/cockpit");
     expect(paths.filter((path) => /\.(csv|pdf|xml|zip)$/u.test(path))).toEqual([]);
 
     expect(reads.filter(({ description }) => description === "")).toEqual([]);

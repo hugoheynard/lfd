@@ -96,7 +96,7 @@ async function depositedBatch(entityId: string): Promise<string> {
   const batch = await ctx.prisma.collectionBatch.findFirstOrThrow({
     where: { status: "constituted" },
   });
-  await staff().get(`${COLLECTION}/batches/${batch.id}/file.xml`).expect(200);
+  await staff().post(`${COLLECTION}/batches/${batch.id}/file.xml`).expect(200);
   await staff().post(`${COLLECTION}/batches/${batch.id}/deposit`).expect(204);
   return batch.id;
 }
@@ -173,7 +173,7 @@ describe("« La banque a rejeté ce fichier »", () => {
       status: "rejected_by_bank",
       rejection: { reason: REASON, byName: "Claire Compta" },
     });
-    const file = await staff().get(`${COLLECTION}/batches/${batchId}/file.xml`).expect(200);
+    const file = await staff().post(`${COLLECTION}/batches/${batchId}/file.xml`).expect(200);
     expect(String(file.headers["content-disposition"])).toContain("REJETE-");
   });
 
@@ -238,7 +238,7 @@ describe("« La banque a rejeté ce fichier »", () => {
       .send({ attested: false, reason: REASON })
       .expect(400);
 
-    await staff().get(`${COLLECTION}/batches/${prepared.id}/file.xml`).expect(200);
+    await staff().post(`${COLLECTION}/batches/${prepared.id}/file.xml`).expect(200);
     await staff().post(`${COLLECTION}/batches/${prepared.id}/deposit`).expect(204);
     await reject(prepared.id, "   ").expect(400);
     const day = prepared.requestedCollectionDay?.toISOString().slice(0, 10) ?? "";
@@ -308,7 +308,7 @@ describe("la base tient la transition", () => {
       ctx.prisma.collectionBatch.update({ where: { id }, data: rejection }),
     ).rejects.toThrow(/seul un lot déposé peut être rejeté/u);
 
-    await staff().get(`${COLLECTION}/batches/${id}/file.xml`).expect(200);
+    await staff().post(`${COLLECTION}/batches/${id}/file.xml`).expect(200);
     await staff().post(`${COLLECTION}/batches/${id}/deposit`).expect(204);
     await expect(
       ctx.prisma.collectionBatch.update({

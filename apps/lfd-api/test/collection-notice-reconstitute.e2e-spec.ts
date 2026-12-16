@@ -49,7 +49,7 @@ describe("annuler puis reconstituer : un avis parti se corrige", () => {
       amountCents: firstBon.totalCents + secondBon.totalCents,
     });
     expect(correction.previousAmountCents).toBe(firstBon.totalCents);
-    await staff().get(`${BASE}/batches/${second}/file.xml`).expect(200);
+    await staff().post(`${BASE}/batches/${second}/file.xml`).expect(200);
     await staff().post(`${BASE}/batches/${second}/deposit`).expect(204);
   });
 
@@ -66,7 +66,7 @@ describe("annuler puis reconstituer : un avis parti se corrige", () => {
     expect(sentMails).toHaveLength(1);
     const [batch] = (await cycle(entity)).batches;
     expect(batch?.lines[0]?.notice).toMatchObject({ kind: "unchanged", status: "sent" });
-    await staff().get(`${BASE}/batches/${second}/file.xml`).expect(200);
+    await staff().post(`${BASE}/batches/${second}/file.xml`).expect(200);
     await staff().post(`${BASE}/batches/${second}/deposit`).expect(204);
   });
 

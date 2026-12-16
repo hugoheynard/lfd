@@ -42,7 +42,6 @@ import type { CollectionTestFileDownload } from "../application/collection-test-
 import type { MandateBankFile } from "../application/queries/export-mandate-bank-file.handler.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
@@ -130,8 +129,9 @@ export class AdminCollectionTestsController {
    * Ne fige ni ne marque aucun export. Calculé D'ABORD, journalisé ENSUITE :
    * un refus n'est pas un téléchargement.
    */
-  @Get("debtors/:companyId/bank-account.csv")
-  @NotForAgent("trace le téléchargement bancaire")
+  @Post("debtors/:companyId/bank-account.csv")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même fichier ; chaque envoi reçu est un téléchargement, et sa trace le dit")
   @RequirePermission("collection_test:write")
   @Header("Content-Type", "text/csv; charset=iso-8859-1")
   @Header("Cache-Control", "no-store")
@@ -156,6 +156,19 @@ export class AdminCollectionTestsController {
       contentDispositionAttachment(sanitiseFileName(file.fileName, "rib-banque.csv")),
     );
     return new StreamableFile(Buffer.from(file.csv, "latin1"));
+  }
+
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get("debtors/:companyId/bank-account.csv")
+  @RequirePermission("collection_test:write")
+  @Header("Content-Type", "text/csv; charset=iso-8859-1")
+  @Header("Cache-Control", "no-store")
+  bankAccountByGet(
+    @StaffUserId() staffUserId: string,
+    @Param("companyId") companyId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    return this.bankAccount(staffUserId, companyId, response);
   }
 
   /**

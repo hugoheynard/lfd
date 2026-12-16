@@ -88,14 +88,14 @@ Règles :
 Routes `admin/accounting/collection` (`http/admin-collection-batches.controller.ts`,
 `b2b_accounting`) :
 
-| Geste              | Route                                   | Effet                                                                                                                                                         |
-| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Le cycle, l'aperçu | `GET cycle`, `GET preview`              | le cycle en cours ; l'aperçu recalculé, non déposable                                                                                                         |
-| Constituer         | `POST batches`                          | sous verrou par entité, `cycle_closes_at ≤ now` : lignes, exclusions, XML stocké                                                                              |
-| Annuler            | `POST batches/:id/cancel`               | `constituted` seulement ; ses commandes repassent `due`                                                                                                       |
-| Marquer déposé     | `POST batches/:id/deposit`              | relit mandats, comptes et commandes : mandat révoqué, IBAN changé, commande annulée, société sans mandat ou avis non envoyé → refus nommé ; sinon `collected` |
-| Télécharger        | `GET batches/:id/file.xml`, `audit.csv` | le fichier stocké (**écriture** exigée : IBAN en clair, A16) ; le CSV de contrôle (IBAN masqué)                                                               |
-| Réglée autrement   | `POST orders/:orderId/settle-otherwise` | `due` ou `excluded` → `settled_otherwise`, avec une note                                                                                                      |
+| Geste              | Route                                          | Effet                                                                                                                                                         |
+| ------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Le cycle, l'aperçu | `GET cycle`, `GET preview`                     | le cycle en cours ; l'aperçu recalculé, non déposable                                                                                                         |
+| Constituer         | `POST batches`                                 | sous verrou par entité, `cycle_closes_at ≤ now` : lignes, exclusions, XML stocké                                                                              |
+| Annuler            | `POST batches/:id/cancel`                      | `constituted` seulement ; ses commandes repassent `due`                                                                                                       |
+| Marquer déposé     | `POST batches/:id/deposit`                     | relit mandats, comptes et commandes : mandat révoqué, IBAN changé, commande annulée, société sans mandat ou avis non envoyé → refus nommé ; sinon `collected` |
+| Télécharger        | `POST batches/:id/file.xml`, `GET … audit.csv` | le fichier stocké (**écriture** exigée : IBAN en clair, A16) ; le CSV de contrôle (IBAN masqué)                                                               |
+| Réglée autrement   | `POST orders/:orderId/settle-otherwise`        | `due` ou `excluded` → `settled_otherwise`, avec une note                                                                                                      |
 
 La constitution se fait aussi **toute seule** une fois par mois
 (`POST admin/accounting/collection/autopilot`, réglage de l'entité) : voir

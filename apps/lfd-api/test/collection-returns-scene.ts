@@ -210,7 +210,7 @@ export async function depositedLine(entityId: string): Promise<{ batchId: string
     .expect(201);
   await ctx.drain();
   const line = await ctx.prisma.collectionBatchLine.findFirstOrThrow();
-  await staff().get(`${COLLECTION}/batches/${line.batchId}/file.xml`).expect(200);
+  await staff().post(`${COLLECTION}/batches/${line.batchId}/file.xml`).expect(200);
   await staff().post(`${COLLECTION}/batches/${line.batchId}/deposit`).expect(204);
   return { batchId: line.batchId, e2e: line.endToEndId };
 }

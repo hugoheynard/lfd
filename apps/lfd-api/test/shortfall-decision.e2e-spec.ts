@@ -74,7 +74,7 @@ async function notesOf(orderId: string): Promise<readonly StaffNote[]> {
 async function printCarrier(orderId: string, number: string): Promise<void> {
   await ctx
     .asSub(STAFF)
-    .get(`/admin/orders/${orderId}/delivery-notes/${number}/carrier.pdf`)
+    .post(`/admin/orders/${orderId}/delivery-notes/${number}/carrier.pdf`)
     .expect(200);
 }
 

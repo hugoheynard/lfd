@@ -119,7 +119,7 @@ describe("préparer la clôture que l'écran montre", () => {
 describe("refaire le fichier", () => {
   it("un fichier téléchargé demande d'avoir vérifié sur CENET ; la même clé ne refait pas deux fois", async () => {
     const { entityId, batchId } = await prepared();
-    await staff().get(`${COLLECTION}/batches/${batchId}/file.xml`).expect(200);
+    await staff().post(`${COLLECTION}/batches/${batchId}/file.xml`).expect(200);
 
     await redo(entityId, false).expect(409);
     expect(await statuses()).toEqual(["constituted"]);

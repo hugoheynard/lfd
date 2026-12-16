@@ -613,7 +613,7 @@ jamais par un nom résolu aujourd'hui (§6.2 du plan).
 | Chemin                                                 | Avant                                                 | Depuis                                                                                        |
 | ------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `user.registered` (`OnUserRegistered`)                 | `{ email }`                                           | `{ subjectLabel? }` — le nom de la fiche s'il y en a un                                       |
-| `reco.shown` (`GetCockpitHandler`)                     | sans libellé, parce que celui du cockpit EST l'e-mail | `subjectLabel` : le nom de la fiche d'une personne, l'enseigne d'une société ou d'un prospect |
+| `reco.shown` (`RecordCockpitShownHandler`)             | sans libellé, parce que celui du cockpit EST l'e-mail | `subjectLabel` : le nom de la fiche d'une personne, l'enseigne d'une société ou d'un prospect |
 | `actor_name` d'un client sans nom (`PrismaActorNamer`) | son e-mail                                            | `null`                                                                                        |
 
 La file des prospects, qui lisait l'e-mail dans la charge de

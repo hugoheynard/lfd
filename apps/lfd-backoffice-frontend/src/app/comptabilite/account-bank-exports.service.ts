@@ -49,10 +49,14 @@ export class AccountBankExportsService {
   /** Le fichier, recalculé par le serveur et journalisé — 409 si un RIB a changé depuis. */
   async file(entityId: string, exportId: string): Promise<NamedBlob> {
     const response = await firstValueFrom(
-      this.http.get(`${this.base}/${entityId}/account-exports/${exportId}/file.csv`, {
-        responseType: 'blob',
-        observe: 'response',
-      }),
+      this.http.post(
+        `${this.base}/${entityId}/account-exports/${exportId}/file.csv`,
+        {},
+        {
+          responseType: 'blob',
+          observe: 'response',
+        },
+      ),
     );
     if (response.body === null) {
       throw new Error('Le fichier est arrivé sans contenu.');

@@ -37,7 +37,6 @@ import {
 } from "../application/queries/mandate-bank-export-queries.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
-import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
@@ -91,8 +90,9 @@ export class AdminMandateBankExportsController {
    * est abandonné. Calculé D'ABORD, journalisé ENSUITE (R8) : un refus n'est
    * pas un téléchargement, et un fichier qu'on n'a pas pu journaliser ne part pas.
    */
-  @Get(":id/mandate-exports/:exportId/file.csv")
-  @NotForAgent("trace le téléchargement bancaire")
+  @Post(":id/mandate-exports/:exportId/file.csv")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même fichier ; chaque envoi reçu est un téléchargement, et sa trace le dit")
   @RequirePermission("b2b_accounting:write")
   @Header("Content-Type", "text/csv; charset=us-ascii")
   @Header("Cache-Control", "no-store")
@@ -113,6 +113,20 @@ export class AdminMandateBankExportsController {
       contentDispositionAttachment(sanitiseFileName(file.fileName, "mandats-banque.csv")),
     );
     return file.csv;
+  }
+
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get(":id/mandate-exports/:exportId/file.csv")
+  @RequirePermission("b2b_accounting:write")
+  @Header("Content-Type", "text/csv; charset=us-ascii")
+  @Header("Cache-Control", "no-store")
+  fileByGet(
+    @StaffUserId() staffUserId: string,
+    @Param("id") id: string,
+    @Param("exportId") exportId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<string> {
+    return this.file(staffUserId, id, exportId, response);
   }
 
   /** La banque l'a importé ; 409 si c'est déjà dit. */

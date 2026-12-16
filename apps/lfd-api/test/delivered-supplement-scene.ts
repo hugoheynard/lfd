@@ -100,9 +100,9 @@ export async function clientNotePdfText(
     `/admin/orders/${orderId}/delivery-notes/${number}` +
     (edition === undefined ? "" : `/editions/${String(edition)}`) +
     "/client.pdf";
-  const response = await ctx
-    .asSub(E2E_STAFF_SUB)
-    .get(path)
+  const staff = ctx.asSub(E2E_STAFF_SUB);
+  // Une version figée se lit ; le bon en vigueur s'imprime, et laisse sa trace.
+  const response = await (edition === undefined ? staff.post(path) : staff.get(path))
     .buffer(true)
     .parse((res, callback) => {
       const chunks: Buffer[] = [];

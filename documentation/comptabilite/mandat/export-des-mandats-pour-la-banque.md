@@ -48,7 +48,7 @@ tout `+ - = @` de tête (injection de formule).
 ```mermaid
 flowchart LR
   P["« Préparer un export »<br/>POST …/mandate-exports"] --> E["mandate_bank_export<br/>+ lignes : RUM, empreinte de l'IBAN"]
-  E --> F["GET …/:exportId/file.csv<br/>recalculé, empreintes revérifiées"]
+  E --> F["POST …/:exportId/file.csv<br/>recalculé, empreintes revérifiées"]
   F -->|"importé sur le portail"| M["POST …/:exportId/imported"]
   M --> N["les mandats de cet export<br/>ne sont plus « à exporter »"]
 ```
@@ -88,7 +88,7 @@ flowchart LR
   `CollectionCandidatesReader` le 2026-10-24, même adaptateur).
 - **Routes** (`http/admin-mandate-bank-exports.controller.ts`, sous
   `admin/accounting/legal-entities/:id/mandate-exports`) : `GET` (la carte,
-  lecture), `POST` (préparer, `b2b_accounting:write`), `GET
+  lecture), `POST` (préparer, `b2b_accounting:write`), `POST
 …/:exportId/file.csv` (**`b2b_accounting:write`**), `POST …/:exportId/imported`.
 - **Faits** `mandate_bank_export.created` et `mandate_bank_export.imported`
   (sujet : l'entité ; `mandateCount` ; jamais un IBAN ni l'id de l'export).

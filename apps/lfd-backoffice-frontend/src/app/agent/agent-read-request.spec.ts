@@ -29,7 +29,7 @@ describe('agentReadRequest', () => {
 
   it('refuse une route absente de l’annuaire, même proche', () => {
     expect(() => agentReadRequest(DIRECTORY, '/admin/orders/ord_1', {})).toThrow('read_find');
-    expect(() => agentReadRequest(DIRECTORY, '/admin/cockpit', {})).toThrow('read_find');
+    expect(() => agentReadRequest(DIRECTORY, '/admin/inconnue', {})).toThrow('read_find');
   });
 
   it.each(['', '.', '..'])('refuse l’identifiant « %s », qui viserait une autre route', (id) => {

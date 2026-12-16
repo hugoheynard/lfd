@@ -179,7 +179,7 @@ factures, aux bons, aux lots ni à l'état d'encaissement.
   l'export groupé sans preuve. Refus nommés : société non déclarée, zéro ou
   plusieurs mandats, entité sans ICS, mandat écarté de l'export (repris, sans
   RIB, sans BIC).
-- **RIB pour la banque** (2026-10-26, Hugo) : `GET
+- **RIB pour la banque** (2026-10-26, Hugo) : `POST
 /admin/accounting/collection-tests/debtors/:companyId/bank-account.csv` sous
   `collection_test:write`. Le fichier des comptes destinataires
   (`prerequis-export-ribs.md`), même rendu `accountBankCsvOf` et même encodage

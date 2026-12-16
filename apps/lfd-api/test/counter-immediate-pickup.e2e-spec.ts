@@ -234,7 +234,7 @@ describe("« Valider et remettre » (lot L6)", () => {
     // Le BL est né à la remise ; le vendeur du comptoir imprime celui de
     // TRANSPORT, sans son numéro (Hugo, 2026-11-03 : non chiffré, comme en livraison).
     const pdf = await seller
-      .get(`/admin/counter/orders/${placed.id}/delivery-note/carrier.pdf`)
+      .post(`/admin/counter/orders/${placed.id}/delivery-note/carrier.pdf`)
       .buffer(true)
       .expect(200);
     expect(pdf.headers["content-type"]).toBe("application/pdf");
@@ -384,11 +384,13 @@ describe("le BL client au comptoir — le mur (lot L6)", () => {
 
     const seller = await counterSeller();
     const refused = await seller
-      .get(`/admin/counter/orders/${planned.id}/delivery-note/carrier.pdf`)
+      .post(`/admin/counter/orders/${planned.id}/delivery-note/carrier.pdf`)
       .expect(404);
     expect(jsonBody<{ code: string }>(refused).code).toBe("delivery_notes.counter.out_of_reach");
     // La route de l'équipe Commandes reste fermée au vendeur.
-    await seller.get(`/admin/orders/${planned.id}/delivery-notes/${number}/client.pdf`).expect(403);
+    await seller
+      .post(`/admin/orders/${planned.id}/delivery-notes/${number}/client.pdf`)
+      .expect(403);
     // Aucune impression tracée pour un bon refusé.
     const note = await ctx.prisma.deliveryNote.findFirstOrThrow({
       where: { orderId: planned.id },

@@ -167,7 +167,7 @@ Sous `apps/lfd-api/src/lafoliecoffee/accounting/` :
 | `domain/services/mandate-bank-export-csv.ts:54-86`               | rendu : `sepa()` (ASCII), `;` terminateur, CRLF, sans en-tête, neutralisation des débuts de formule                                                                                                          |
 | `application/commands/export-mandates-for-bank.handler.ts:47-71` | fige l'export dans une transaction, publie `mandate_bank_export.created`                                                                                                                                     |
 | `application/queries/export-mandate-bank-file.handler.ts:39-49`  | recalcule le fichier, **jamais rangé**                                                                                                                                                                       |
-| `http/admin-mandate-bank-exports.controller.ts:42-103`           | `@AdminSurface("b2b_accounting")` ; le `GET …/file.csv` exige `b2b_accounting:write` (l. 73), `no-store`, pièce jointe                                                                                       |
+| `http/admin-mandate-bank-exports.controller.ts:42-103`           | `@AdminSurface("b2b_accounting")` ; le `POST …/file.csv` exige `b2b_accounting:write` (l. 73), `no-store`, pièce jointe                                                                                      |
 | `domain/ports/mandates-for-bank-export.reader.ts:54-56`          | lecteur par créancier, implémenté par `payments` (qui descelle), écartés nommés (`taken_over`, `no_account`, `no_bic`)                                                                                       |
 | `domain/events/mandate-bank-export.events.ts:16-29`              | fait au journal : sujet l'entité, `mandateCount`, jamais d'IBAN                                                                                                                                              |
 | back-office                                                      | carte « Mandats à la banque », onglet 2 de la procédure de prélèvement (retirée de la fiche de l'entité le 2026-10-24) (`apps/lfd-backoffice-frontend/src/app/comptabilite/mandate-bank-exports.service.ts`) |
@@ -358,7 +358,7 @@ de la ligne d'un export déposé** :
 ```mermaid
 flowchart LR
   P["Préparer<br/>POST …/account-exports"] --> E["account_bank_export<br/>+ lignes : empreinte"]
-  E --> F["Télécharger<br/>GET …/file.csv<br/>(b2b_accounting:write)"]
+  E --> F["Télécharger<br/>POST …/file.csv<br/>(b2b_accounting:write)"]
   F --> J["journal : downloaded"]
   E --> I["Marquer importé"]
   E --> A["Abandonner<br/>(rejeté par la banque)"]

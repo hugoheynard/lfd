@@ -1,16 +1,25 @@
 import { contentDispositionInline, sanitiseFileName } from "@lfd/storage";
-import { Controller, Get, Param, Res, StreamableFile } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Res,
+  StreamableFile,
+} from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";
 
-import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
+import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
-import { NotForAgent } from "../../../platform/agent-reads/not-for-agent.decorator.js";
 import { RecordDeliveryNotePrintCommand } from "../application/commands/record-delivery-note-print.command.js";
 import {
   type CounterCarrierNotePdf,
   GetCounterCarrierNotePdfQuery,
 } from "../application/queries/get-counter-carrier-note-pdf.query.js";
+import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 
 /**
  * **Le bon remis au client, imprimé au comptoir** (plan
@@ -41,8 +50,10 @@ export class AdminCounterDeliveryNotesController {
     private readonly commands: CommandBus,
   ) {}
 
-  @Get("carrier.pdf")
-  @NotForAgent("trace l'impression du bon de transport")
+  @Post("carrier.pdf")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent("rend le même papier ; chaque envoi reçu est une impression, et sa trace le dit")
+  @RequirePermission("handover_counter:read")
   async carrierPdf(
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,
@@ -60,5 +71,15 @@ export class AdminCounterDeliveryNotesController {
       contentDispositionInline(sanitiseFileName(pdf.fileName, "bon-de-livraison-transport.pdf")),
     );
     return new StreamableFile(pdf.bytes);
+  }
+
+  /** L'ancienne adresse du même geste, pour les pages ouvertes avant le `POST` ; à retirer au déploiement suivant. */
+  @Get("carrier.pdf")
+  carrierPdfByGet(
+    @Param("orderId") orderId: string,
+    @StaffUserId() staffUserId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    return this.carrierPdf(orderId, staffUserId, response);
   }
 }

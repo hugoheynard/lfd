@@ -91,7 +91,7 @@ describe("GET /admin/cockpit", () => {
     await ctx.http().get("/admin/cockpit").expect(401);
   });
 
-  it("rend la queue top-5 du read-model matérialisé et journalise reco.shown", async () => {
+  it("rend la queue top-5 du read-model matérialisé ; l'affichage seul journalise reco.shown", async () => {
     const id = await captureLead("Bistrot du Coin");
     await recompute();
 
@@ -99,7 +99,9 @@ describe("GET /admin/cockpit", () => {
     expect(queue).toHaveLength(1);
     expect(queue[0]).toMatchObject({ subjectId: id, play: "nurture" });
 
-    // reco.shown a bien été journalisé pour le coup affiché.
+    // Régression : la lecture inscrivait elle-même l'affichage (2026-12-16).
+    expect(await ctx.prisma.activityEvent.count({ where: { type: "reco.shown" } })).toBe(0);
+    await staff().post("/admin/cockpit/shown").expect(204);
     const shown = await ctx.prisma.activityEvent.findMany({ where: { type: "reco.shown" } });
     expect(shown).toHaveLength(1);
     expect(shown[0]).toMatchObject({ subjectType: "lead", subjectId: id });
@@ -115,7 +117,7 @@ describe("GET /admin/cockpit", () => {
     await captureLead("Bistrot du Coin");
     await recompute();
 
-    await staff().get("/admin/cockpit").expect(200);
+    await staff().post("/admin/cockpit/shown").expect(204);
 
     const shown = await ctx.prisma.activityEvent.findMany({ where: { type: "reco.shown" } });
     expect(shown).toHaveLength(1);
@@ -126,8 +128,8 @@ describe("GET /admin/cockpit", () => {
     await captureLead("Bistrot du Coin");
     await recompute();
 
-    await staff().get("/admin/cockpit").expect(200);
-    await staff().get("/admin/cockpit").expect(200);
+    await staff().post("/admin/cockpit/shown").expect(204);
+    await staff().post("/admin/cockpit/shown").expect(204);
 
     const shown = await ctx.prisma.activityEvent.count({ where: { type: "reco.shown" } });
     expect(shown).toBe(1);

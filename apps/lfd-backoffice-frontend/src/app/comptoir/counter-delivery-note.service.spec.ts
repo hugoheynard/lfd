@@ -89,7 +89,7 @@ describe('CounterDeliveryNoteService', () => {
     const pending = service.carrierPdf('ord_1');
     ctrl
       .expectOne({
-        method: 'GET',
+        method: 'POST',
         url: `${B2B_API_BASE}/admin/counter/orders/ord_1/delivery-note/carrier.pdf`,
       })
       .flush(new Blob(['%PDF-']));

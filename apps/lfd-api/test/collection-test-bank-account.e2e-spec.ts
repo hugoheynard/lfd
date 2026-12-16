@@ -35,7 +35,7 @@ describe("le RIB de l'établissement pour la banque", () => {
       where: { id: mandateId },
     });
 
-    const file = await staff().get(fileOf(companyId)).buffer(true).expect(200);
+    const file = await staff().post(fileOf(companyId)).buffer(true).expect(200);
 
     expect(file.headers["cache-control"]).toBe("no-store");
     expect(file.headers["content-type"]).toContain("text/csv");
@@ -62,7 +62,7 @@ describe("le RIB de l'établissement pour la banque", () => {
     const entityId = await entity();
     const { companyId } = await ourCompany(entityId);
 
-    await staff().get(fileOf(companyId)).expect(409);
+    await staff().post(fileOf(companyId)).expect(409);
 
     expect(
       await ctx.prisma.activityEvent.count({
@@ -83,6 +83,6 @@ describe("le RIB de l'établissement pour la banque", () => {
         auth0Id: ACCOUNTANT.sub,
       },
     });
-    await ctx.asSub(ACCOUNTANT.sub).get(fileOf("c")).expect(403);
+    await ctx.asSub(ACCOUNTANT.sub).post(fileOf("c")).expect(403);
   });
 });

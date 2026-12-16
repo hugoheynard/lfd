@@ -33,7 +33,7 @@ describe("l'export des comptes destinataires pour la banque", () => {
     expect((await card(entityId)).exports[0]?.importedAt).toBeNull();
 
     await staff()
-      .get(`${exportsOf(entityId)}/${exportId}/file.csv`)
+      .post(`${exportsOf(entityId)}/${exportId}/file.csv`)
       .expect(200);
     await staff()
       .post(`${exportsOf(entityId)}/${exportId}/imported`)

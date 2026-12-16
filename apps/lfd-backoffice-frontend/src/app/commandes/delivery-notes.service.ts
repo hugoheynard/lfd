@@ -66,9 +66,13 @@ export class DeliveryNotesService {
 
   private pdf(orderId: string, noteNumber: string, file: 'carrier' | 'client'): Promise<Blob> {
     return firstValueFrom(
-      this.http.get(`${this.base(orderId)}/${encodeURIComponent(noteNumber)}/${file}.pdf`, {
-        responseType: 'blob',
-      }),
+      this.http.post(
+        `${this.base(orderId)}/${encodeURIComponent(noteNumber)}/${file}.pdf`,
+        {},
+        {
+          responseType: 'blob',
+        },
+      ),
     );
   }
 

@@ -412,7 +412,7 @@
     {
       "name": "agent-reads",
       "script": "dev-toolbox/gates/agent-reads.mjs",
-      "holds": "Chaque lecture de l'équipe porte une phrase `@AgentRead` à elle, et une lecture qui écrit n'est pas dans l'annuaire de l'agent : un `@Get` qui exécute une commande porte `@NotForAgent`, et un handler de lecture ne reçoit pas de quoi écrire.",
+      "holds": "Un `GET` n'écrit pas : ni `@Get` qui exécute une commande, ni handler de lecture qui reçoit de quoi écrire ; et chaque lecture de l'équipe porte une phrase `@AgentRead` à elle.",
       "since": "2026-12-16",
       "doc": "documentation/ops/lecture-par-l-agent.md",
       "watch": ["apps/lfd-api/src/**"]
