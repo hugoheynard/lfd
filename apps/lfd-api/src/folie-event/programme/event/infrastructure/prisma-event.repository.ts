@@ -9,6 +9,7 @@ import { EventSlugTakenError } from "../domain/errors/event-errors.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import {
   eventColumns,
+  standingColumns,
   sessionColumns,
   ticketTypeColumns,
   toSnapshot,
@@ -26,13 +27,39 @@ export class PrismaEventRepository extends EventRepository {
   }
 
   async load(id: string, scope: CompanyScope): Promise<Event | null> {
+    const [event] = await this.loadAll([id], scope);
+    return event ?? null;
+  }
+
+  async loadAll(ids: readonly string[], scope: CompanyScope): Promise<readonly Event[]> {
     await this.prisma
-      .$queryRaw`SELECT "id" FROM "folie_event"."event" WHERE "id" = ${id} FOR UPDATE`;
-    const row = await this.prisma.folieEventEvent.findFirst({
-      where: { id, legalEntityId: { in: [...scope.legalEntityIds] } },
+      .$queryRaw`SELECT "id" FROM "folie_event"."event" WHERE "id" = ANY(${[...ids]}) ORDER BY "id" FOR UPDATE`;
+    const rows = await this.prisma.folieEventEvent.findMany({
+      where: { id: { in: [...ids] }, legalEntityId: { in: [...scope.legalEntityIds] } },
       include: WITH_PARTS,
+      orderBy: { id: "asc" },
     });
-    return row === null ? null : Event.rehydrate(toSnapshot(row));
+    return rows.map((row) => Event.rehydrate(toSnapshot(row)));
+  }
+
+  /** Une écriture par état distinct : des brouillons préparés ensemble partent en une seule. */
+  async saveStandings(events: readonly Event[], scope: CompanyScope): Promise<void> {
+    const groups = new Map<string, EventSnapshot[]>();
+    for (const snapshot of events.map((event) => event.toPersistence())) {
+      const key = JSON.stringify(standingColumns(snapshot));
+      groups.set(key, [...(groups.get(key) ?? []), snapshot]);
+    }
+    for (const [first, ...others] of groups.values()) {
+      if (first !== undefined) {
+        await this.prisma.folieEventEvent.updateMany({
+          where: {
+            id: { in: [first, ...others].map(({ id }) => id) },
+            legalEntityId: { in: [...scope.legalEntityIds] },
+          },
+          data: standingColumns(first),
+        });
+      }
+    }
   }
 
   async save(event: Event, scope: CompanyScope, at: Date): Promise<void> {

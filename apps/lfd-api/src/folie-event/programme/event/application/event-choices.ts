@@ -7,7 +7,7 @@ import { ThemeNotFoundError } from "../../theme/domain/errors/theme-errors.js";
 import type { VenueSnapshot } from "../../venue/domain/entities/venue.js";
 import { VenueNotFoundError } from "../../venue/domain/errors/venue-errors.js";
 import { VenueReader } from "../../venue/domain/ports/venue.reader.js";
-import type { Choice } from "../domain/entities/event.js";
+import type { Choice } from "../domain/entities/event-choices.js";
 import type { EventDetailsChanges } from "../domain/entities/event-details.js";
 
 /** Le lieu et le thème qu'un geste cite, lus dans le périmètre de la personne. */

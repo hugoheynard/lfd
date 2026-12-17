@@ -40,6 +40,15 @@ import { VenueRepository } from "./venue/domain/ports/venue.repository.js";
 import { PrismaVenueRepository } from "./venue/infrastructure/prisma-venue.repository.js";
 import { AdminEventVenuesController } from "./venue/http/admin-event-venues.controller.js";
 import { AdminTicketedEventsController } from "./event/http/admin-ticketed-events.controller.js";
+import { AdminEventLifecycleController } from "./event/http/admin-event-lifecycle.controller.js";
+import { ArchiveEventHandler } from "./event/application/archive-event.js";
+import { CancelEventHandler } from "./event/application/cancel-event.js";
+import { PauseEventHandler } from "./event/application/pause-event.js";
+import { PublicationChecks } from "./event/application/publication-checks.js";
+import { PublishEventsHandler } from "./event/application/publish-events.js";
+import { RestoreEventHandler } from "./event/application/restore-event.js";
+import { ResumeEventHandler } from "./event/application/resume-event.js";
+import { WithdrawEventHandler } from "./event/application/withdraw-event.js";
 import { EventChoiceReader } from "./event/application/event-choices.js";
 import { EventRegistry } from "./event/application/event-registry.js";
 import { CorrectEventDetailsHandler } from "./event/application/correct-event-details.js";
@@ -73,6 +82,7 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
     AdminEventVenuesController,
     AdminEventThemesController,
     AdminTicketedEventsController,
+    AdminEventLifecycleController,
   ],
   providers: [
     { provide: CompanyAccessRepository, useClass: PrismaCompanyAccessRepository },
@@ -87,6 +97,14 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
     PosterMediaCarriers,
     EventChoiceReader,
     EventRegistry,
+    PublicationChecks,
+    PublishEventsHandler,
+    WithdrawEventHandler,
+    PauseEventHandler,
+    ResumeEventHandler,
+    CancelEventHandler,
+    ArchiveEventHandler,
+    RestoreEventHandler,
     CorrectEventDetailsHandler,
     DraftEventHandler,
     DuplicateEventHandler,

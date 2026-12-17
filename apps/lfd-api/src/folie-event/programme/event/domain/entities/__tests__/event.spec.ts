@@ -12,7 +12,8 @@ import {
   UnknownEventLineError,
   VenueNotSelectableError,
 } from "../../errors/event-errors.js";
-import { Event, type Choice } from "../event.js";
+import type { Choice } from "../event-choices.js";
+import { Event } from "../event.js";
 import type { EventDetailsInput } from "../event-details.js";
 import type { SessionInput } from "../session-list.js";
 import type { TicketTypeInput } from "../ticket-type-list.js";
@@ -88,7 +89,12 @@ describe("Event — la fiche", () => {
   });
 
   it("hors brouillon, rien ne se modifie, mais l'affiche suit la médiathèque", () => {
-    const row = { ...draft().toPersistence(), posterUrl: "old", status: "cancelled" as const };
+    const row = {
+      ...draft().toPersistence(),
+      posterUrl: "old",
+      status: "cancelled" as const,
+      cancellationReason: "Neige",
+    };
     const event = Event.rehydrate(row);
     expect(() => event.correct(INPUT, NONE, 1)).toThrow(EventNotEditableError);
     expect(() => event.setSessions([session()], ids(), 1)).toThrow(EventNotEditableError);

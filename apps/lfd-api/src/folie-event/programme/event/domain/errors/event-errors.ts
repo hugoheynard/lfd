@@ -3,6 +3,26 @@ import {
   DomainError,
   ResourceNotFoundError,
 } from "../../../../../platform/shared/errors/app-error.js";
+import type { EventStatus, EventTransition } from "../entities/event-lifecycle.js";
+
+/** Où en est l'événement, et ce qu'on peut en faire : la fin de chaque refus. */
+const WHAT_REMAINS: Readonly<Record<EventStatus, string>> = {
+  draft: "c'est un brouillon, il se publie ou s'archive.",
+  published: "il est publié, il se suspend, repasse en brouillon ou s'annule.",
+  paused: "il est suspendu, il se reprend, repasse en brouillon ou s'annule.",
+  cancelled: "il est annulé, et c'est définitif. Copiez-le pour refaire la soirée.",
+  archived: "il est archivé, restaurez-le d'abord.",
+};
+
+const REFUSED_GESTURE: Readonly<Record<EventTransition, string>> = {
+  publish: "publier",
+  withdraw: "repasser en brouillon",
+  pause: "suspendre",
+  resume: "reprendre",
+  cancel: "annuler",
+  archive: "archiver",
+  restore: "restaurer",
+};
 
 export class EventNotFoundError extends ResourceNotFoundError {
   constructor() {
@@ -13,11 +33,69 @@ export class EventNotFoundError extends ResourceNotFoundError {
   }
 }
 
+/** Annulé ou archivé : plus rien ne s'y change. */
 export class EventNotEditableError extends BusinessError {
-  constructor(title: string) {
+  constructor(title: string, status: EventStatus) {
     super(
       "folie_event.event.not_editable",
-      `« ${title} » n'est plus un brouillon : repassez-le en brouillon avant de le modifier.`,
+      `« ${title} » ne peut plus être modifié : ${WHAT_REMAINS[status]}`,
+    );
+  }
+}
+
+/** Publié ou suspendu : où et quand ne bougent pas sous les yeux du public. */
+export class DraftRequiredError extends BusinessError {
+  constructor(title: string) {
+    super(
+      "folie_event.event.draft_required",
+      `Le lieu et les séances de « ${title} » ne changent qu'en brouillon : repassez-le en brouillon, corrigez, puis publiez-le à nouveau.`,
+    );
+  }
+}
+
+export class IllegalEventTransitionError extends BusinessError {
+  constructor(title: string, status: EventStatus, transition: EventTransition) {
+    super(
+      "folie_event.event.transition_illegal",
+      `Impossible de ${REFUSED_GESTURE[transition]} « ${title} » : ${WHAT_REMAINS[status]}`,
+    );
+  }
+}
+
+/** Tous les manques d'un coup : l'équipe les règle en une fois. */
+export class EventNotPublishableError extends BusinessError {
+  constructor(title: string, missing: readonly string[]) {
+    super(
+      "folie_event.event.not_publishable",
+      `« ${title} » n'est pas prêt à être publié : ${missing.join(" ; ")}.`,
+    );
+  }
+}
+
+export class EventMustStayPublishableError extends BusinessError {
+  constructor(title: string, missing: readonly string[]) {
+    super(
+      "folie_event.event.must_stay_publishable",
+      `« ${title} » est en ligne et doit rester complet : ${missing.join(" ; ")}. Pour enregistrer quand même, repassez-le d'abord en brouillon.`,
+    );
+  }
+}
+
+/** Une publication groupée refusée : aucune n'est partie, chaque refus est nommé. */
+export class EventsNotPublishedError extends BusinessError {
+  constructor(refusals: readonly string[]) {
+    super(
+      "folie_event.event.batch_not_published",
+      `Aucun événement n'a été publié. ${refusals.join(" — ")}`,
+    );
+  }
+}
+
+export class InvalidCancellationReasonError extends DomainError {
+  constructor(max: number) {
+    super(
+      "folie_event.event.cancellation_reason_invalid",
+      `Donnez le motif de l'annulation, en ${String(max)} caractères au plus.`,
     );
   }
 }

@@ -1,5 +1,6 @@
 import type { CompanyScope } from "../../../access/domain/company-scope.js";
-import type { EventSnapshot, EventStatus } from "../entities/event.js";
+import type { EventStatus } from "../entities/event-lifecycle.js";
+import type { EventSnapshot } from "../entities/event.js";
 
 export interface EventFilters {
   readonly legalEntityId?: string | undefined;

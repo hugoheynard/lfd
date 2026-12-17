@@ -88,4 +88,11 @@ export const FOLIE_EVENT_FACTS = {
   }),
   "folie_event_event.sessions_changed": onLines(),
   "folie_event_event.ticket_types_changed": onLines(),
+  "folie_event_event.published": onEvent(),
+  "folie_event_event.withdrawn": onEvent(),
+  "folie_event_event.paused": onEvent(),
+  "folie_event_event.resumed": onEvent(),
+  "folie_event_event.cancelled": onEvent({ reason: z.string().min(1) }),
+  "folie_event_event.archived": onEvent(),
+  "folie_event_event.restored": onEvent(),
 } as const satisfies JournalFactFamily;

@@ -5,7 +5,8 @@ import { CREATED_ID_REPLAY, OncePerIntent } from "../../../../platform/intent/on
 import { Clock } from "../../../../platform/time/clock.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
-import type { Event, EventChoices } from "../domain/entities/event.js";
+import type { EventChoices } from "../domain/entities/event-choices.js";
+import type { Event } from "../domain/entities/event.js";
 import { EventNotFoundError } from "../domain/errors/event-errors.js";
 import { EVENT_FACTS } from "../domain/event-facts.js";
 import { EventRepository } from "../domain/ports/event.repository.js";

@@ -29,4 +29,11 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.details_changed': onSubjectChanges(EVENT),
   'folie_event_event.sessions_changed': onSubject('a changé les séances de', EVENT),
   'folie_event_event.ticket_types_changed': onSubject('a changé les tarifs de', EVENT),
+  'folie_event_event.published': onSubject('a publié', EVENT),
+  'folie_event_event.withdrawn': onSubject('a repassé en brouillon', EVENT),
+  'folie_event_event.paused': onSubject('a suspendu', EVENT),
+  'folie_event_event.resumed': onSubject('a remis en ligne', EVENT),
+  'folie_event_event.cancelled': onSubject('a annulé', EVENT),
+  'folie_event_event.archived': onSubject('a archivé', EVENT),
+  'folie_event_event.restored': onSubject('a restauré', EVENT),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

@@ -61,6 +61,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
       salesCloseAt: type.salesCloseAt,
     })),
     status: row.status,
+    cancellationReason: row.cancellationReason,
     version: row.version,
   };
 }
@@ -74,9 +75,13 @@ export function eventColumns(event: EventSnapshot) {
     opensAt: event.opensAt,
     venueId: event.venueId,
     themeId: event.themeId,
-    status: event.status,
-    version: event.version,
+    ...standingColumns(event),
   };
+}
+
+/** Ce qu'un changement d'état réécrit, et rien d'autre. */
+export function standingColumns({ status, cancellationReason, version }: EventSnapshot) {
+  return { status, cancellationReason, version };
 }
 
 export function sessionColumns({ id, ...columns }: Session) {

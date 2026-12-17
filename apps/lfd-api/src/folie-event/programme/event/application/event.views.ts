@@ -1,7 +1,7 @@
 import { instantToLocal } from "@lfd/contracts";
 
 import type { LocalizedText } from "../../shared/domain/localized-text.js";
-import type { EventStatus } from "../domain/entities/event.js";
+import type { EventStatus } from "../domain/entities/event-lifecycle.js";
 import { minutesBetween, totalCapacity, type Session } from "../domain/entities/session-list.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
 import type { EventRecord, NamedChoice } from "../domain/ports/event.reader.js";
@@ -49,6 +49,8 @@ export interface TicketTypeView extends Omit<TicketType, "salesOpenAt" | "salesC
 export interface EventView extends EventSummaryView {
   readonly text: LocalizedText | null;
   readonly slug: string;
+  /** Le motif, si l'événement est annulé. */
+  readonly cancellationReason: string | null;
   readonly opensAt: ParisMoment | null;
   readonly sessions: readonly SessionView[];
   readonly ticketTypes: readonly TicketTypeView[];
@@ -77,6 +79,7 @@ export function eventView(record: EventRecord): EventView {
     ...eventSummaryView(record),
     text: event.text,
     slug: event.slug,
+    cancellationReason: event.cancellationReason,
     opensAt: localOrNull(event.opensAt),
     sessions: event.sessions.map((session) => sessionView(session, venue?.maxAttendance ?? null)),
     ticketTypes: event.ticketTypes.map((type) => ({

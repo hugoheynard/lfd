@@ -40,8 +40,14 @@ class NoEvents extends EventRepository {
   load(): Promise<null> {
     return Promise.resolve(null);
   }
+  loadAll(): Promise<readonly []> {
+    return Promise.resolve([]);
+  }
   save(): Promise<void> {
     return Promise.reject(new Error("aucun événement à écrire"));
+  }
+  saveStandings(): Promise<void> {
+    return this.save();
   }
 }
 

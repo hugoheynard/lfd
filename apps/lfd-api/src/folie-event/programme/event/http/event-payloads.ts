@@ -83,6 +83,25 @@ export const eventTicketTypesSchema = z.strictObject({
 });
 export type EventTicketTypesBody = z.infer<typeof eventTicketTypesSchema>;
 
+const MAX_PUBLISHED_AT_ONCE = 100;
+
+export const publishEventsSchema = z.strictObject({
+  events: z
+    .array(z.strictObject({ id: z.string().min(1), version: seenVersionSchema }))
+    .min(1)
+    .max(MAX_PUBLISHED_AT_ONCE)
+    .refine((events) => new Set(events.map(({ id }) => id)).size === events.length, {
+      message: "le même événement y est deux fois",
+    }),
+});
+export type PublishEventsBody = z.infer<typeof publishEventsSchema>;
+
+export const cancelEventSchema = z.strictObject({
+  version: seenVersionSchema,
+  reason: z.string(),
+});
+export type CancelEventBody = z.infer<typeof cancelEventSchema>;
+
 export const duplicateEventSchema = z.strictObject({
   legalEntityId: z.string().min(1),
   day: day.nullable(),

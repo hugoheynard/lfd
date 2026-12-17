@@ -1,8 +1,8 @@
 # Folie Event — plan du lot E1 : préparer sa saison
 
 > 🟦 **Plan, 2026-12-17.** E1.0 (les droits), E1.1 (le schéma, le mur entre
-> sociétés, le module branché), E1.2 (lieux, thèmes, affiches) et E1.3 (l'événement en
-> brouillon) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
+> sociétés, le module branché), E1.2 (lieux, thèmes, affiches), E1.3 (l'événement en
+> brouillon) et E1.4 (publier, suspendre, annuler) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -106,7 +106,7 @@ stateDiagram-v2
 
 - 🔴 **« Publiable » est un invariant, pas un contrôle au moment de publier.** Une
   société en service, un lieu, une séance, un tarif, une affiche, une adresse web, et
-  **aucun tarif payant** (`PaidSalesNotOpenError`, jusqu'à E4). L'agrégat le vérifie à
+  **aucun tarif payant**, jusqu'à E4 (`entities/publishability.ts`). L'agrégat le vérifie à
   chaque écriture sur un événement publié ou suspendu : on ne publie pas en gratuit pour
   passer ensuite en payant. Le refus donne tous les manques d'un coup.
 - **Publier et reprendre** exigent en plus une séance à venir, et relisent que la société
@@ -115,6 +115,12 @@ stateDiagram-v2
   événement ailleurs, on le duplique dans l'autre société. Le lieu et les horaires ne
   changent qu'en brouillon. Les textes, l'affiche
   et les tarifs changent aussi une fois publié, sous l'invariant ci-dessus.
+- **Un lieu archivé après la publication** ne retire pas l'événement de la vente : il se
+  relit à la prochaine publication ou reprise.
+- **Annuler** demande un motif, gardé sur l'événement et au journal. Un brouillon ne
+  s'annule pas, il s'archive.
+- **La publication groupée** prend 100 événements au plus. Un refus cite chacun par son
+  numéro et son premier jour, puisque les dates d'un rendez-vous ont le même titre.
 - **Retirer** vaut tant qu'aucun billet n'existe ; E2 ajoutera ce refus.
 - `cancelled` est final.
 
@@ -190,7 +196,8 @@ composites le tiennent en base.
 
 🔴 **Tous les gestes du rendez-vous passent un par un.** Préparer, sauter, reprendre,
 ajouter, imposer un thème et modifier chargent d'abord la ligne `recurring_event` en
-`FOR UPDATE`, puis seulement les événements, toujours dans l'ordre des jours. Sans ce
+`FOR UPDATE`, puis seulement les événements, toujours dans l'ordre de leurs identifiants,
+comme la publication groupée (`EventRepository.loadAll`). Sans ce
 verrou, quelqu'un saute un jeudi pendant qu'un autre le prépare, et un brouillon reste
 sur un jour sauté. L'unicité en base n'est que le filet.
 
@@ -296,20 +303,20 @@ encaissement pour le compte d'un tiers) n'est pas étudié ici.
 
 ## 7. Les données — schéma `folie_event`
 
-| Table                   | Contraintes portées par la base                                                                                                                                                                                                                                                                                                                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0` ; `version`                                                                                                                                                                                                                                                                      |
-| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `version` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                                                                                                  |
-| `event`                 | `number` unique et non nul ; un déclencheur refuse de le changer et refuse tout `DELETE` ; unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clés étrangères composites vers le rendez-vous, le lieu et le thème, `legal_entity_id` compris ; motif si annulé ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
-| `event_number_counter`  | l'année en clé primaire, le dernier numéro donné                                                                                                                                                                                                                                                                                                           |
-| `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                                                                                                                                          |
-| `session`               | `capacity > 0`, `doors_at <= starts_at < ends_at`, `archived_at`                                                                                                                                                                                                                                                                                           |
-| `ticket_type`           | `price_cents >= 0`, `quota IS NULL OR quota > 0`, fermeture après ouverture, `archived_at`                                                                                                                                                                                                                                                                 |
-| `recurring_event`       | unique `(id, legal_entity_id)` ; `ends_on >= starts_on` ; `every_weeks` entre 1 et 4 ; clé composite vers le lieu ; `version`                                                                                                                                                                                                                              |
-| `recurring_event_day`   | unique `(recurring_event_id, day)` : sauté, ajouté, ou thème imposé ; clés composites, société comprise                                                                                                                                                                                                                                                    |
-| `recurring_event_theme` | unique `(recurring_event_id, position)` : la rotation ; une seule ligne, c'est le thème unique ; clés composites, société comprise                                                                                                                                                                                                                         |
-| `recurring_ticket_type` | comme `ticket_type`, bornes en minutes avant le début                                                                                                                                                                                                                                                                                                      |
-| `company_access`        | clé primaire `(staff_user_id, legal_entity_id)`                                                                                                                                                                                                                                                                                                            |
+| Table                   | Contraintes portées par la base                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0` ; `version`                                                                                                                                                                                                                                                                                                                              |
+| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `version` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                                                                                                                                                          |
+| `event`                 | `number` unique et non nul ; un déclencheur refuse de le changer et refuse tout `DELETE` ; unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clés étrangères composites vers le rendez-vous, le lieu et le thème, `legal_entity_id` compris ; motif si et seulement si annulé ; lieu et affiche si publié ou suspendu ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
+| `event_number_counter`  | l'année en clé primaire, le dernier numéro donné                                                                                                                                                                                                                                                                                                                                                                   |
+| `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                                                                                                                                                                                                  |
+| `session`               | `capacity > 0`, `doors_at <= starts_at < ends_at`, `archived_at`                                                                                                                                                                                                                                                                                                                                                   |
+| `ticket_type`           | `price_cents >= 0`, `quota IS NULL OR quota > 0`, fermeture après ouverture, `archived_at`                                                                                                                                                                                                                                                                                                                         |
+| `recurring_event`       | unique `(id, legal_entity_id)` ; `ends_on >= starts_on` ; `every_weeks` entre 1 et 4 ; clé composite vers le lieu ; `version`                                                                                                                                                                                                                                                                                      |
+| `recurring_event_day`   | unique `(recurring_event_id, day)` : sauté, ajouté, ou thème imposé ; clés composites, société comprise                                                                                                                                                                                                                                                                                                            |
+| `recurring_event_theme` | unique `(recurring_event_id, position)` : la rotation ; une seule ligne, c'est le thème unique ; clés composites, société comprise                                                                                                                                                                                                                                                                                 |
+| `recurring_ticket_type` | comme `ticket_type`, bornes en minutes avant le début                                                                                                                                                                                                                                                                                                                                                              |
+| `company_access`        | clé primaire `(staff_user_id, legal_entity_id)`                                                                                                                                                                                                                                                                                                                                                                    |
 
 - Modèles `FolieEvent…`. Clés étrangères **dans** le schéma seulement, en `RESTRICT`.
   `legal_entity_id`, `staff_user_id` et l'URL de l'affiche sont opaques.

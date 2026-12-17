@@ -89,27 +89,29 @@ enum FolieEventEventStatus {
 /// changement de son numéro ou de sa société (`event_identity_kept`). Les
 /// places prises n'y sont pas : elles vivront avec les billets (E2).
 model FolieEventEvent {
-  id            String                 @id
+  id                 String                 @id
   /// `EV-2026-0042` : un repère pour l'équipe, jamais une référence.
-  number        String                 @unique
-  legalEntityId String                 @map("legal_entity_id")
+  number             String                 @unique
+  legalEntityId      String                 @map("legal_entity_id")
   /// `{ fr, en? }`
-  title         Json
+  title              Json
   /// `{ fr, en? }`, ou `null`.
-  text          Json?
-  posterUrl     String?                @map("poster_url")
+  text               Json?
+  posterUrl          String?                @map("poster_url")
   /// Quand la page publiée devient visible ; `null` : tout de suite.
-  opensAt       DateTime?              @map("opens_at") @db.Timestamptz(3)
-  venueId       String?                @map("venue_id")
-  themeId       String?                @map("theme_id")
-  status        FolieEventEventStatus  @default(draft)
-  version       Int                    @default(1)
+  opensAt            DateTime?              @map("opens_at") @db.Timestamptz(3)
+  venueId            String?                @map("venue_id")
+  themeId            String?                @map("theme_id")
+  status             FolieEventEventStatus  @default(draft)
+  /// Non nul si et seulement si l'événement est annulé (contrainte SQL).
+  cancellationReason String?                @map("cancellation_reason")
+  version            Int                    @default(1)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
-  venue         FolieEventVenue?       @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
-  theme         FolieEventTheme?       @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
-  slugs         FolieEventEventSlug[]
-  sessions      FolieEventSession[]
-  ticketTypes   FolieEventTicketType[]
+  venue              FolieEventVenue?       @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  theme              FolieEventTheme?       @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  slugs              FolieEventEventSlug[]
+  sessions           FolieEventSession[]
+  ticketTypes        FolieEventTicketType[]
 
   @@index([legalEntityId, status])
   @@index([posterUrl])

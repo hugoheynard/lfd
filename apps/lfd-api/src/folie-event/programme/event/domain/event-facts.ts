@@ -6,6 +6,13 @@ export const EVENT_FACTS = {
   detailsChanged: "folie_event_event.details_changed",
   sessionsChanged: "folie_event_event.sessions_changed",
   ticketTypesChanged: "folie_event_event.ticket_types_changed",
+  published: "folie_event_event.published",
+  withdrawn: "folie_event_event.withdrawn",
+  paused: "folie_event_event.paused",
+  resumed: "folie_event_event.resumed",
+  cancelled: "folie_event_event.cancelled",
+  archived: "folie_event_event.archived",
+  restored: "folie_event_event.restored",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export const EVENT_SUBJECT = "folie_event_event";

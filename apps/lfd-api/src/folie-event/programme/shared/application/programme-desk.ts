@@ -48,32 +48,45 @@ export class ProgrammeDesk {
     if (!scope.includes(legalEntityId)) {
       throw new CompanyNotManagedError();
     }
-    const companies = await this.inService.list();
-    if (!companies.some((company) => company.id === legalEntityId)) {
+    if (!(await this.companiesInService()).has(legalEntityId)) {
       throw new CompanyOutOfServiceError();
     }
     return scope;
   }
 
+  async companiesInService(): Promise<ReadonlySet<string>> {
+    return new Set((await this.inService.list()).map((company) => company.id));
+  }
+
   /** Le geste et son fait, ensemble ou pas du tout. `null` : rien n'a changé, rien ne s'inscrit. */
   async write(gesture: () => Promise<ProgrammeFact | null>): Promise<void> {
-    await this.uow.run(async () => {
+    await this.writeAll(async () => {
       const fact = await gesture();
-      if (fact === null) {
+      return fact === null ? [] : [fact];
+    });
+  }
+
+  /** Un geste sur plusieurs fiches : un fait par fiche, tout ou rien. */
+  async writeAll(gesture: () => Promise<readonly ProgrammeFact[]>): Promise<void> {
+    await this.uow.run(async () => {
+      const facts = await gesture();
+      if (facts.length === 0) {
         return;
       }
-      const names = await this.names.namesOf([fact.legalEntityId]);
-      await this.journal.append({
-        type: fact.type,
-        subjectType: fact.subjectType,
-        subjectId: fact.subjectId,
-        payload: {
-          subjectLabel: fact.subjectLabel,
-          legalEntityId: fact.legalEntityId,
-          legalEntity: names.get(fact.legalEntityId) ?? null,
-          ...fact.details,
-        },
-      });
+      const names = await this.names.namesOf([...new Set(facts.map((f) => f.legalEntityId))]);
+      await this.journal.appendAll(
+        facts.map(({ type, subjectType, subjectId, subjectLabel, legalEntityId, details }) => ({
+          type,
+          subjectType,
+          subjectId,
+          payload: {
+            subjectLabel,
+            legalEntityId,
+            legalEntity: names.get(legalEntityId) ?? null,
+            ...details,
+          },
+        })),
+      );
     });
   }
 }
