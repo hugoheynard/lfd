@@ -38,15 +38,20 @@ flowchart LR
 - **Rien ne s'efface** : on archive, on annule, on saute une date.
 - **Un tarif payant se prépare, mais ne se publie pas** avant le lot qui encaisse.
 
-## 3. Ce que Hugo doit trancher
+## 3. Ce que Hugo a tranché
 
-| #   | Question                                                                                        | Proposition                                                                                                      |
-| --- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | Chaque équipe ne voit-elle que les événements de ses sociétés ?                                 | Oui (§ 6). Ce mur se pose au premier jour : l'ajouter après demande de reprendre toutes les lectures             |
-| 2   | Les lieux et les thèmes sont-ils communs à toutes les sociétés ?                                | Oui : un même thème peut tourner dans deux maisons                                                               |
-| 3   | Le choix du compte d'encaissement passe-t-il du lot E1 au lot E4 ?                              | Oui : un seul compte existe et rien ne s'encaisse avant E4. Le choisir ici serait un réglage que personne ne lit |
-| 4   | Deux jours par semaine (jeudi et samedi), est-ce un rendez-vous ou deux ?                       | Deux : chacun a son heure, ses thèmes et ses tarifs                                                              |
-| 5   | Le Journal et la médiathèque peuvent-ils montrer les noms d'événements de toutes les sociétés ? | Oui pour commencer, en ne donnant ces deux droits qu'à qui peut tout voir ; les filtrer est un chantier à part   |
+Le 2026-12-17 :
+
+| #   | Question                                                           | Réponse                                   |
+| --- | ------------------------------------------------------------------ | ----------------------------------------- |
+| 1   | Chaque équipe ne voit-elle que les événements de ses sociétés ?    | **Oui** (§ 6)                             |
+| 2   | Les lieux et les thèmes sont-ils communs à toutes les sociétés ?   | **Non** : chacun appartient à une société |
+| 3   | Le choix du compte d'encaissement passe-t-il du lot E1 au lot E4 ? | **Oui**                                   |
+| 4   | Jeudi et samedi, est-ce un rendez-vous ou deux ?                   | **Deux**                                  |
+
+**Encore ouverte** : le Journal et la médiathèque montrent les noms d'événements de toutes
+les sociétés. Proposition : l'accepter au début, en ne donnant ces deux droits qu'à qui
+peut tout voir. À trancher avant E1.2.
 
 ---
 
@@ -68,17 +73,16 @@ flowchart LR
 
 Cinq agrégats, chacun avec l'invariant qui le justifie.
 
-| Agrégat          | Il tient                                                                                                  | Il refuse                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Venue`          | nom, adresse, nombre maximum de présents                                                                  | un maximum nul ; être choisi une fois archivé                                                                   |
-| `Theme`          | nom, affiche, texte                                                                                       | être choisi une fois archivé                                                                                    |
-| `Event`          | textes, affiche, lieu, société, thème, séances, tarifs, adresse web, ouverture, état, date d'origine      | une transition illégale ; être publié **ou le rester** en étant incomplet                                       |
-| `RecurringEvent` | société, lieu, cadence, période, horaires, modèle de tarifs, rotation des thèmes, jours sautés ou ajoutés | une période de plus de 366 jours ; un jour ajouté déjà prévu ; changer de société après la première préparation |
-| `CompanyAccess`  | les sociétés qu'une personne de l'équipe gère                                                             | l'ajout d'une société inconnue ou archivée                                                                      |
+| Agrégat          | Il tient                                                                                                  | Il refuse                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `Venue`          | société, nom, adresse, nombre maximum de présents                                                         | un maximum nul ; changer de société ; être choisi une fois archivé                             |
+| `Theme`          | société, nom, affiche, texte                                                                              | changer de société ; être choisi une fois archivé                                              |
+| `Event`          | textes, affiche, lieu, société, thème, séances, tarifs, adresse web, ouverture, état, date d'origine      | une transition illégale ; changer de société ; être publié **ou le rester** en étant incomplet |
+| `RecurringEvent` | société, lieu, cadence, période, horaires, modèle de tarifs, rotation des thèmes, jours sautés ou ajoutés | une période de plus de 366 jours ; un jour ajouté déjà prévu ; changer de société              |
+| `CompanyAccess`  | les sociétés qu'une personne de l'équipe gère                                                             | l'ajout d'une société inconnue ou archivée                                                     |
 
 **Copié ou lu en direct ?** L'affiche et le texte d'un thème sont **copiés** dans
-l'événement : modifier un thème ne change jamais un événement existant, encore moins
-celui d'une autre société. Le nom, l'adresse et le maximum d'un lieu sont **lus en
+l'événement : modifier un thème ne change jamais un événement existant. Le nom, l'adresse et le maximum d'un lieu sont **lus en
 direct** : une adresse corrigée doit l'être partout. L'identifiant du thème reste sur
 l'événement, pour grouper et filtrer.
 
@@ -105,7 +109,9 @@ stateDiagram-v2
   passer ensuite en payant. Le refus donne tous les manques d'un coup.
 - **Publier et reprendre** exigent en plus une séance à venir, et relisent que la société
   et le lieu sont en service.
-- La société, le lieu et les horaires ne changent qu'en brouillon. Les textes, l'affiche
+- **La société ne change jamais** : le lieu et le thème lui appartiennent. Pour passer un
+  événement ailleurs, on le duplique dans l'autre société. Le lieu et les horaires ne
+  changent qu'en brouillon. Les textes, l'affiche
   et les tarifs changent aussi une fois publié, sous l'invariant ci-dessus.
 - **Retirer** vaut tant qu'aucun billet n'existe ; E2 ajoutera ce refus.
 - `cancelled` est final.
@@ -157,8 +163,8 @@ jeudi ne décale pas les suivants.
 - le jour réel : celui de ses séances. Déplacer un brouillon au vendredi ne libère pas
   son jeudi, qui ne sera donc pas recréé. Le calendrier affiche « déplacé au vendredi ».
 
-**La société d'une date est celle de son rendez-vous**, pour toujours. Une clé étrangère
-composite le tient en base.
+**Lieu, thèmes, rendez-vous et dates sont d'une même société.** Des clés étrangères
+composites le tiennent en base.
 
 🔴 **Tous les gestes du rendez-vous passent un par un.** Préparer, sauter, reprendre,
 ajouter, imposer un thème et modifier chargent d'abord la ligne `recurring_event` en
@@ -202,14 +208,14 @@ avec un délai propre et une erreur qui dit de recommencer. L'adresse web est
 
 ## 6. Le mur entre sociétés
 
-> Suppose la proposition 1 du § 3 acceptée.
+Décidé par Hugo le 2026-12-17.
 
 **Deux ressources de droit**, accordées à l'écran, jamais par la migration :
 
-| Ressource               | Lecture                                                   | Écriture                                                          |
-| ----------------------- | --------------------------------------------------------- | ----------------------------------------------------------------- |
-| `folie_event_programme` | les événements **de ses sociétés**, les lieux, les thèmes | préparer et publier les événements ; créer et modifier les thèmes |
-| `folie_event_settings`  | qui gère quelle société                                   | régler ces accès ; créer et modifier les lieux                    |
+| Ressource               | Lecture                                                          | Écriture                             |
+| ----------------------- | ---------------------------------------------------------------- | ------------------------------------ |
+| `folie_event_programme` | les événements, rendez-vous, lieux et thèmes **de ses sociétés** | les créer, les modifier, les publier |
+| `folie_event_settings`  | qui gère quelle société                                          | régler ces accès                     |
 
 Avoir `folie_event_settings` ne fait pas voir toutes les sociétés : on se les ajoute, et
 l'ajout est au journal. **Sans ligne, on ne voit rien** : l'oubli ferme, il n'ouvre pas.
@@ -217,11 +223,11 @@ l'ajout est au journal. **Sans ligne, on ne voit rien** : l'oubli ferme, il n'ou
 - Le périmètre se lit en base à chaque requête, à partir du `staffUserId` que le garde a
   résolu. Pas de cache au début : une personne retirée perd l'accès à la requête suivante.
 - 🔴 **Il est dans la requête SQL** (`legal_entity_id IN (…)`), listes et comptes compris.
-- **Il est structurel** : les ports de lecture et d'écriture de `Event` et de
-  `RecurringEvent` prennent un `CompanyScope`, que seul `CompanyScopes.of(staffUserId)`
+- **Il est structurel** : les ports de lecture et d'écriture des événements, rendez-vous, lieux
+  et thèmes prennent un `CompanyScope`, que seul `CompanyScopes.of(staffUserId)`
   fabrique. L'oublier ne compile pas.
-- L'événement d'une autre société répond **404**. Changer la société d'un brouillon isolé
-  exige les deux, celle de départ et celle d'arrivée.
+- L'événement d'une autre société répond **404**. Dupliquer vers une autre
+  société exige les deux, celle de départ et celle d'arrivée.
 - Une société archivée **après** l'accès reste visible : son passé se consulte. Elle ne
   se choisit plus.
 - Une adresse web déjà prise se refuse **sans nommer** l'événement qui la tient s'il est
@@ -235,28 +241,28 @@ test de porte refuse tout appelant autre que l'adaptateur de `media/channels/car
 
 ⚠️ **Deux écrans existants voient au-delà du mur** : le Journal d'activité, pour qui a le
 droit `activity`, et la médiathèque, pour qui a `media_library`. Ils montrent des noms
-d'événements de toutes les sociétés. C'est la question 5 du § 3.
+d'événements de toutes les sociétés. C'est la question ouverte du § 3.
 
 ## 7. Les données — schéma `folie_event`
 
-| Table                   | Contraintes portées par la base                                                                                                                                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `venue`                 | `max_attendance > 0`                                                                                                                                                                                                             |
-| `theme`                 | nom unique parmi les thèmes en service                                                                                                                                                                                           |
-| `event`                 | unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clé étrangère composite `(recurring_event_id, legal_entity_id)` ; motif si annulé ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
-| `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                |
-| `session`               | `capacity > 0`, `doors_at <= starts_at < ends_at`, `archived_at`                                                                                                                                                                 |
-| `ticket_type`           | `price_cents >= 0`, `quota IS NULL OR quota > 0`, fermeture après ouverture, `archived_at`                                                                                                                                       |
-| `recurring_event`       | unique `(id, legal_entity_id)` ; `ends_on >= starts_on` ; `every_weeks` entre 1 et 4 ; `first_prepared_at` ; `version`                                                                                                           |
-| `recurring_event_day`   | unique `(recurring_event_id, day)` : sauté, ajouté, ou thème imposé                                                                                                                                                              |
-| `recurring_event_theme` | unique `(recurring_event_id, position)` : la rotation ; une seule ligne, c'est le thème unique                                                                                                                                   |
-| `recurring_ticket_type` | comme `ticket_type`, bornes en minutes avant le début                                                                                                                                                                            |
-| `company_access`        | clé primaire `(staff_user_id, legal_entity_id)`                                                                                                                                                                                  |
+| Table                   | Contraintes portées par la base                                                                                                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0`                                                                                                                                                                                       |
+| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                   |
+| `event`                 | unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clés étrangères composites vers le rendez-vous, le lieu et le thème, `legal_entity_id` compris ; motif si annulé ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
+| `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                                               |
+| `session`               | `capacity > 0`, `doors_at <= starts_at < ends_at`, `archived_at`                                                                                                                                                                                                |
+| `ticket_type`           | `price_cents >= 0`, `quota IS NULL OR quota > 0`, fermeture après ouverture, `archived_at`                                                                                                                                                                      |
+| `recurring_event`       | unique `(id, legal_entity_id)` ; `ends_on >= starts_on` ; `every_weeks` entre 1 et 4 ; clé composite vers le lieu ; `version`                                                                                                                                   |
+| `recurring_event_day`   | unique `(recurring_event_id, day)` : sauté, ajouté, ou thème imposé ; clés composites, société comprise                                                                                                                                                         |
+| `recurring_event_theme` | unique `(recurring_event_id, position)` : la rotation ; une seule ligne, c'est le thème unique ; clés composites, société comprise                                                                                                                              |
+| `recurring_ticket_type` | comme `ticket_type`, bornes en minutes avant le début                                                                                                                                                                                                           |
+| `company_access`        | clé primaire `(staff_user_id, legal_entity_id)`                                                                                                                                                                                                                 |
 
 - Modèles `FolieEvent…`. Clés étrangères **dans** le schéma seulement, en `RESTRICT`.
   `legal_entity_id`, `staff_user_id` et l'URL de l'affiche sont opaques.
-- La clé composite ne s'applique pas à un événement isolé, dont `recurring_event_id` est
-  nul : c'est le comportement voulu.
+- Une clé composite ne s'applique pas quand sa référence est nulle (événement isolé, ou
+  sans thème) : c'est le comportement voulu.
 - Montants et jauges en entiers ; jours en `date` ; instants en `timestamptz`.
 - **Migrations additives** : un schéma, des tables, deux valeurs de `StaffResource`, dans
   une migration **à part**. Aucune donnée existante n'est lue ni modifiée.
@@ -282,7 +288,7 @@ transaction ; les autres gestes sont `Idempotent`, avec leur raison.
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `venues`, `themes`                                                                        | lister, lire, créer, modifier, archiver, restaurer                   |
 | `events`                                                                                  | lister (société, état, période, rendez-vous), lire, créer, dupliquer |
-| `events/:id/details`, `/sessions`, `/ticket-types`, `/company`                            | modifier                                                             |
+| `events/:id/details`, `/sessions`, `/ticket-types`                                        | modifier                                                             |
 | `events/:id/publish`, `/withdraw`, `/pause`, `/resume`, `/cancel`, `/archive`, `/restore` | une transition chacun                                                |
 | `events/publish`                                                                          | plusieurs d'un coup, **tout ou rien**, manques nommés par date       |
 | `recurring-events`                                                                        | lister, lire, créer                                                  |
@@ -297,8 +303,10 @@ transaction ; les autres gestes sont `Idempotent`, avec leur raison.
 - **Un envoi rejoué** après une réponse perdue trouve sa version dépassée. Si l'état ou
   le contenu demandé est déjà en place, la réponse est un succès sans écriture ; le 409
   ne sert qu'à un vrai désaccord.
-- **Dupliquer** copie textes, affiche, lieu, société, thème, horaires et tarifs, jamais
-  l'origine : la copie est un brouillon isolé, à une date que l'appelant donne.
+- **Dupliquer** copie textes, affiche, lieu, thème, horaires et tarifs, jamais l'origine :
+  la copie est un brouillon isolé, à une date que l'appelant donne. Vers une autre
+  société, le lieu et le thème ne suivent pas : on donne un lieu de l'autre société.
+- **Un thème se duplique aussi** vers une autre société, pour ne pas le ressaisir.
 - Les contrats vont dans `packages/contracts/backoffice/src/folie-event/` : ce lot n'a
   d'écrans qu'au back-office. Un paquet public naîtra en E2, avec le site.
 
@@ -355,7 +363,7 @@ cron, aucun e-mail, aucun secret, aucun appel réseau.
 
 | Lot  | Contenu                                                                         | Dépend de  |
 | ---- | ------------------------------------------------------------------------------- | ---------- |
-| E1.0 | Les deux ressources de droit, **déployées seules**, par `dev` puis `main` (§ 7) | § 3, 1     |
+| E1.0 | Les deux ressources de droit, **déployées seules**, par `dev` puis `main` (§ 7) | rien       |
 | E1.1 | Schéma, mur par société, module monté, enregistrements (§ 9)                    | E1.0       |
 | E1.2 | Lieux et thèmes ; affiches et porteurs d'images                                 | E1.1       |
 | E1.3 | Événement en brouillon : textes, séances, tarifs, adresse, duplication          | E1.2       |
