@@ -903,6 +903,21 @@ export const staffResourceSchema = z.enum([
    */
   "folie_shop_stock_value",
   /**
+   * **Le programme de Folie Event** — événements, rendez-vous récurrents,
+   * lieux et thèmes (`documentation/folie-event/plan-e1.md`, § 6). Elle ouvre
+   * le geste, pas les données : seules les sociétés qu'on gère se voient.
+   * Ajoutée sans être accordée : elle s'accorde à l'écran ; la graine ne la
+   * donne qu'à l'administrateur.
+   */
+  "folie_event_programme",
+  /**
+   * **Les réglages de Folie Event** — qui gère quelle société (`plan-e1.md`,
+   * § 6). À part du programme : préparer des soirées n'autorise pas à
+   * s'ouvrir celles d'une autre société. Ajoutée sans être accordée : elle
+   * s'accorde à l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "folie_event_settings",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1103,6 +1118,8 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_shop_stock: "Folie Shop — Stock",
   folie_shop_purchasing: "Folie Shop — Achats",
   folie_shop_stock_value: "Folie Shop — Valeur du stock",
+  folie_event_programme: "Folie Event — Programme",
+  folie_event_settings: "Folie Event — Réglages",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1247,6 +1264,10 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     folie_shop_stock: "write",
     folie_shop_purchasing: "write",
     folie_shop_stock_value: "write",
+    // L'administrateur seul (2026-12-17, Folie Event, E1.0) : en production,
+    // accordées à l'écran.
+    folie_event_programme: "write",
+    folie_event_settings: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

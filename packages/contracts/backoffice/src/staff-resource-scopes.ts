@@ -485,6 +485,16 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Poser les prix d'achat, les frais, les taux de change et les budgets, et tenir les factures et les avoirs des fournisseurs. Approuver ou refuser un inventaire ou une perte, régler le seuil au-dessus duquel il faut un accord, et accepter une commande qui dépasse le budget.",
   },
+  folie_event_programme: {
+    read: "N'ouvre encore rien : les écrans de Folie Event ne sont pas en service. Ouvrira les événements, les rendez-vous, les lieux et les thèmes des sociétés que la personne gère, et d'aucune autre.",
+    write:
+      "N'ouvre encore rien. Permettra de préparer et de publier ces événements, et de tenir les lieux et les thèmes de ses sociétés.",
+  },
+  folie_event_settings: {
+    read: "N'ouvre encore rien : les écrans de Folie Event ne sont pas en service. Montrera qui gère quelle société dans Folie Event.",
+    write:
+      "N'ouvre encore rien. Permettra de choisir les sociétés que chaque personne gère, la sienne comprise.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:
