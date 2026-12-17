@@ -760,8 +760,8 @@ describe("l'arbre de routes du back-office", () => {
       // Réglages › Production (2026-10-13) : l'entrée de la section.
       ['production', '/reglages/production/fournil'],
       // Les adresses d'avant les onglets du Plan de production.
-      ['production/postes', '/reglages/production/plan/postes'],
-      ['production/simulation', '/reglages/production/plan/simulation'],
+      ['production/postes', 'production/plan/postes'],
+      ['production/simulation', 'production/plan/simulation'],
       // Réglages › Comptoir : l'entrée de la section, le suivi du stock.
       ['comptoir', '/reglages/comptoir/suivi-du-stock'],
       // Revenus en Réglages › Commercial le 2026-10-13 : l'entrée de la section.

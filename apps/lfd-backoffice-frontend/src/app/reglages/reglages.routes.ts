@@ -262,9 +262,10 @@ export const reglagesRoutes: Routes = [
           },
         ],
       },
-      // Les adresses d'avant les onglets : des favoris, et `?filtre=` suit.
-      { path: 'production/postes', redirectTo: '/reglages/production/plan/postes' },
-      { path: 'production/simulation', redirectTo: '/reglages/production/plan/simulation' },
+      // Les adresses d'avant les onglets : des favoris. Relatives, parce qu'une
+      // redirection absolue perd la requête, et `?filtre=a-ranger` doit suivre.
+      { path: 'production/postes', redirectTo: 'production/plan/postes' },
+      { path: 'production/simulation', redirectTo: 'production/plan/simulation' },
       {
         // Le niveau de suivi du fournil et de ses postes
         // (`documentation/fournil/les-niveaux-de-suivi.md`).
