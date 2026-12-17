@@ -6,6 +6,7 @@ import { type DayDossier, dayDossierFrom, dayDossierOf } from "../day-dossier.js
 import { recapNameOf } from "../day-dossier-recap-pdf.js";
 import { type DossierStamp, dayDossierPdfKey, renderDayDossierPdf } from "../day-dossier-pdf.js";
 import { dossierCalendarOf } from "../day-dossier-calendar.js";
+import { type DossierPart, WHOLE_DOSSIER } from "../day-dossier-selection.js";
 import { PAPER_LOGO } from "../../../../shared/print/domain/services/__tests__/paper-logo.fixture.js";
 import { pdfPages } from "../../../../../platform/pdf/__tests__/pdf-text.js";
 
@@ -829,5 +830,35 @@ describe("renderDayDossierPdf — le tampon d'une impression provisoire", () => 
     for (const page of pdfPages(pdf)) {
       expect(page).not.toContain("PROVISOIRE");
     }
+  });
+});
+
+describe("renderDayDossierPdf — des parties retirées", () => {
+  const PRINT = {
+    logo: PAPER_LOGO,
+    colisageUrlOf: () => "",
+    colors: NO_COLORS,
+    resupplyColors: NO_COLORS,
+    deliveryNotes: new Map<string, DeliveryNoteDrawing>(),
+  };
+  const only = (part: DossierPart) => ({
+    selection: { ...WHOLE_DOSSIER, parts: new Set([part]) },
+    notice: null,
+  });
+
+  it("des calendriers en tête ne laissent pas de page blanche devant eux", async () => {
+    const calendar = dossierCalendarOf(DOSSIER.recap, new Map());
+    const pages = pdfPages(
+      await renderDayDossierPdf(DOSSIER, STAMP, PRINT, calendar, only("calendar")),
+    );
+    expect(pages).toHaveLength(1);
+    expect(pages[0]).toContain("par tranche horaire");
+    expect(pages[0]).toContain("1/1");
+  });
+
+  it("sans rien à dire ce jour-là, il reste la couverture", async () => {
+    const pages = pdfPages(await renderDayDossierPdf(DOSSIER, STAMP, PRINT, [], only("crates")));
+    expect(pages).toHaveLength(1);
+    expect(pages[0]).toContain("Dossier de production");
   });
 });

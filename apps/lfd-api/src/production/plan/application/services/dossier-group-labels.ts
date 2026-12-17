@@ -51,7 +51,7 @@ export class DossierGroupLabelsReading {
     return {
       grouping: settings.grouping,
       labels: dossier.recap.map((group) => group.label),
-      houseParts: [...housePartsOf(settings.dossierCalendar)],
+      houseParts: [...housePartsOf(settings.dossierCalendar, settings.dossierHiddenParts)],
     };
   }
 }

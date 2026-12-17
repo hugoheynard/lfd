@@ -77,6 +77,7 @@ function displayTerms(payload: Payload): Segment[] {
           `a classé les fiches de commande du dossier ${sheetOrderWords(payload['dossierSheetOrder'])}`,
         ]
       : []),
+    ...hiddenPartTerms(payload['dossierHiddenParts'], previous?.['dossierHiddenParts']),
   ];
   if (terms.length === 0 || changed('showSubcategories', false)) {
     terms.push(
@@ -86,6 +87,22 @@ function displayTerms(payload: Payload): Segment[] {
     );
   }
   return [text(terms.join(' et '))];
+}
+
+/** « a retiré du dossier : BL, couverture », « a remis au dossier : … ». */
+function hiddenPartTerms(raw: unknown, before: unknown): readonly string[] {
+  const now = Array.isArray(raw) ? raw : [];
+  const then = Array.isArray(before) ? before : [];
+  const named = (inside: readonly unknown[], outside: readonly unknown[]): string =>
+    DOSSIER_COPY_PARTS.filter(([part]) => inside.includes(part) && !outside.includes(part))
+      .map(([, label]) => label)
+      .join(', ');
+  const removed = named(now, then);
+  const restored = named(then, now);
+  return [
+    ...(removed === '' ? [] : [`a retiré du dossier : ${removed}`]),
+    ...(restored === '' ? [] : [`a remis au dossier : ${restored}`]),
+  ];
 }
 
 /** « par heure prévue, puis par client ». */
@@ -337,6 +354,7 @@ export const PRODUCTION_SETTINGS_PHRASES = {
       'dossierLineOrder',
       'dossierCalendar',
       'dossierSheetOrder',
+      'dossierHiddenParts',
       'previous',
     ]),
   'production_tracking_settings.updated': (fact) =>

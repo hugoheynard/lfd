@@ -133,18 +133,15 @@ export async function renderDayDossierPdf(
     (doc) => {
       const pages = new PaperPages(doc);
       const room = (at: number, needed: number): number => pages.room(at, needed);
+      const drawCover = (): void => {
+        const top = pages.open("Dossier de production");
+        drawDossierCover(doc, dossier, stamp.serviceDay, top, room, {
+          orders: print.colors,
+          resupplies: print.resupplyColors,
+        });
+      };
       for (let copy = 0; copy < copies("cover"); copy += 1) {
-        drawDossierCover(
-          doc,
-          dossier,
-          stamp.serviceDay,
-          pages.open("Dossier de production"),
-          room,
-          {
-            orders: print.colors,
-            resupplies: print.resupplyColors,
-          },
-        );
+        drawCover();
       }
       drawRecapWithCalendars(
         doc,
@@ -180,6 +177,11 @@ export async function renderDayDossierPdf(
           lotBanner(stamp),
           room,
         );
+      }
+      // Les parties tirées n'ont rien à dire ce jour-là (aucun contenant, aucun
+      // événement) : la couverture, plutôt qu'un papier sans page.
+      if (pages.empty) {
+        drawCover();
       }
       // Une impression provisoire n'a pas de bandeau : son tampon le remplace.
       const header = (stamp.provisional ?? null) === null ? dossierHeader(stamp) : null;

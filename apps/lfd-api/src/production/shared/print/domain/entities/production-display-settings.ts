@@ -1,8 +1,12 @@
-import type {
-  DossierLineOrder,
-  DossierSheetOrder,
-  ProductionGrouping,
+import {
+  type DossierLineOrder,
+  type DossierSheetOrder,
+  HIDEABLE_DOSSIER_PARTS,
+  type HideableDossierPart,
+  type ProductionGrouping,
 } from "@lfd/backoffice-contracts";
+
+import { DossierWithoutPartError } from "../errors/production-display-settings-errors.js";
 
 /** L'état tel qu'il se pose, se lit et se journalise. */
 export interface ProductionDisplaySettingsState {
@@ -16,10 +20,13 @@ export interface ProductionDisplaySettingsState {
   readonly dossierCalendar: boolean;
   /** L'ordre des fiches de commande du dossier du jour. */
   readonly dossierSheetOrder: DossierSheetOrder;
+  /** Les parties que le dossier ne porte pas, sans doublon, dans l'ordre du papier. */
+  readonly dossierHiddenParts: readonly HideableDossierPart[];
 }
 
 /** Les champs du contenu du dossier, qu'on peut taire. */
-type DossierContentKey = "dossierLineOrder" | "dossierCalendar" | "dossierSheetOrder";
+type DossierContentKey =
+  "dossierLineOrder" | "dossierCalendar" | "dossierSheetOrder" | "dossierHiddenParts";
 
 /** Ce qu'on pose : le contenu du dossier, absent, vaut son défaut. */
 export type ProductionDisplaySettingsValues = Omit<
@@ -36,8 +43,8 @@ export type ProductionDisplaySettingsValues = Omit<
  * `documentation/fournil/les-postes-du-fournil.md`) ; `showSubcategories` dit s'ils posent,
  * dans chaque groupe, un intertitre par sous-catégorie ou par rayon.
  * `dossierLineOrder`, `dossierCalendar` et `dossierSheetOrder` ne règlent que
- * le dossier du jour (Hugo, 2026-12-11 et 2026-12-17). Aucune
- * règle de cette classe ne refuse une écriture : la garde de bascule en mode
+ * le dossier du jour (Hugo, 2026-12-11 et 2026-12-17), comme
+ * `dossierHiddenParts`, qui ne peut pas le vider. La garde de bascule en mode
  * prod lit les postes, et vit dans le cas d'usage qui pose le réglage.
  */
 export class ProductionDisplaySettings implements ProductionDisplaySettingsState {
@@ -47,6 +54,7 @@ export class ProductionDisplaySettings implements ProductionDisplaySettingsState
     readonly dossierLineOrder: DossierLineOrder,
     readonly dossierCalendar: boolean,
     readonly dossierSheetOrder: DossierSheetOrder,
+    readonly dossierHiddenParts: readonly HideableDossierPart[],
   ) {}
 
   /**
@@ -55,16 +63,23 @@ export class ProductionDisplaySettings implements ProductionDisplaySettingsState
    * fiches par numéro de commande.
    */
   static defaults(): ProductionDisplaySettings {
-    return new ProductionDisplaySettings(false, "shelf", "quantity", true, "reference");
+    return new ProductionDisplaySettings(false, "shelf", "quantity", true, "reference", []);
   }
 
+  /** @throws {DossierWithoutPartError} plus aucune partie au dossier. */
   static of(values: ProductionDisplaySettingsValues): ProductionDisplaySettings {
+    const hidden = new Set(values.dossierHiddenParts ?? []);
+    const calendar = values.dossierCalendar ?? true;
+    if (!calendar && hidden.size === HIDEABLE_DOSSIER_PARTS.length) {
+      throw new DossierWithoutPartError();
+    }
     return new ProductionDisplaySettings(
       values.showSubcategories,
       values.grouping,
       values.dossierLineOrder ?? "quantity",
-      values.dossierCalendar ?? true,
+      calendar,
       values.dossierSheetOrder ?? "reference",
+      HIDEABLE_DOSSIER_PARTS.filter((part) => hidden.has(part)),
     );
   }
 
@@ -74,7 +89,8 @@ export class ProductionDisplaySettings implements ProductionDisplaySettingsState
       this.grouping === other.grouping &&
       this.dossierLineOrder === other.dossierLineOrder &&
       this.dossierCalendar === other.dossierCalendar &&
-      this.dossierSheetOrder === other.dossierSheetOrder
+      this.dossierSheetOrder === other.dossierSheetOrder &&
+      this.dossierHiddenParts.join() === other.dossierHiddenParts.join()
     );
   }
 }

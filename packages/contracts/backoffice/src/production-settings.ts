@@ -94,7 +94,30 @@ export interface ProductionDisplayView {
    * serveur l'émet toujours.
    */
   readonly dossierSheetOrder?: DossierSheetOrder;
+  /**
+   * Les parties que le dossier du jour ne porte pas, dans l'ordre du papier ;
+   * les calendriers ont leur réglage à eux, {@link dossierCalendar}. Sans
+   * réglage enregistré : aucune. Facultatif dans le TYPE pour les fixtures ;
+   * le serveur l'émet toujours.
+   */
+  readonly dossierHiddenParts?: readonly HideableDossierPart[];
 }
+
+/**
+ * Les parties du dossier qu'on peut retirer, dans l'ordre du papier. Sans
+ * `calendar`, qui se retire par `dossierCalendar` : une partie n'a qu'un
+ * réglage.
+ */
+export const HIDEABLE_DOSSIER_PARTS = [
+  "cover",
+  "recap",
+  "orders",
+  "deliveryNotes",
+  "resupplies",
+  "functionSheets",
+  "crates",
+] as const;
+export type HideableDossierPart = (typeof HIDEABLE_DOSSIER_PARTS)[number];
 
 /**
  * L'ordre des produits dans une catégorie du dossier : la plus grosse
@@ -172,6 +195,7 @@ export const productionDisplayPayloadSchema = z
     dossierLineOrder: z.enum(DOSSIER_LINE_ORDERS).optional(),
     dossierCalendar: z.boolean().optional(),
     dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
+    dossierHiddenParts: z.array(z.enum(HIDEABLE_DOSSIER_PARTS)).optional(),
   })
   .strict();
 export type ProductionDisplayPayload = z.infer<typeof productionDisplayPayloadSchema>;

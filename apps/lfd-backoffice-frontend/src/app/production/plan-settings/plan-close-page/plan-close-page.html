@@ -1,0 +1,115 @@
+<fold-page-layout title="Arrêt du plan" icon="clock">
+  <p description>Quand le plan du lendemain s’arrête, et les jours où le fournil ne produit pas.</p>
+
+  @switch (settings.state().status) {
+    @case ('loading') {
+      <fold-loading message="Lecture des réglages…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Les réglages n’ont pas pu être lus.">
+        <button foldButton emphasis="outline" (click)="settings.reload()" data-retry>
+          Réessayer
+        </button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      <div class="cards">
+        <fold-card data-close-settings>
+          <div class="stack">
+            <fold-element-title
+              variant="title"
+              title="Arrêt du plan"
+              subtitle="Le plan du lendemain s’arrête tout seul à l’heure limite générale de commande."
+            />
+
+            @if (automaticClose(); as when) {
+              <fold-callout variant="info" data-automatic-close>
+                Arrêt automatique à l’heure limite : {{ when }} — se règle dans
+                <a routerLink="/reglages/commandes/heure-limite"
+                  >Réglages › Commandes › Heure limite</a
+                >.
+              </fold-callout>
+            } @else {
+              <fold-callout variant="warning" data-no-cutoff>
+                Aucune heure limite générale n’est posée : rien n’arrête le plan tout seul. Elle se
+                pose dans
+                <a routerLink="/reglages/commandes/heure-limite"
+                  >Réglages › Commandes › Heure limite</a
+                >.
+              </fold-callout>
+            }
+            <p class="note">
+              Avant cette heure, un arrêt à la main est refusé : les clients peuvent encore
+              commander. Un plan arrêté se rouvre depuis le
+              <a routerLink="/prod-manager">Prod manager</a>, tant que rien n’a commencé.
+            </p>
+          </div>
+        </fold-card>
+
+        <fold-card data-closed-days>
+          <div class="stack">
+            <fold-element-title
+              variant="title"
+              title="Jours fermés du fournil"
+              subtitle="La veille d’un jour fermé, aucune alerte « rien à arrêter »."
+            />
+
+            @if (dayRefusal(); as message) {
+              <fold-callout variant="alert" announce data-day-refusal>{{ message }}</fold-callout>
+            }
+
+            @if (closedDays().length === 0) {
+              <fold-empty-state
+                title="Aucun jour fermé à venir"
+                subtitle="Le fournil produit tous les jours où l’on prend commande."
+              >
+                <fold-icon empty-icon name="calendar" />
+              </fold-empty-state>
+            } @else {
+              <ul class="days">
+                @for (day of closedDays(); track day.date) {
+                  <li class="day" data-closed-day>
+                    <span>{{ day.label }}</span>
+                    @if (canWrite()) {
+                      <fold-button-icon
+                        icon="close"
+                        size="sm"
+                        [tooltip]="'Rouvrir le ' + day.label"
+                        [disabled]="dayBusy()"
+                        (clicked)="removeDay(day.date)"
+                        data-remove-day
+                      />
+                    }
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (canWrite()) {
+              <div class="add">
+                <fold-date
+                  label="Fermer un jour"
+                  [min]="today"
+                  [value]="newDay()"
+                  (valueChange)="newDay.set($event)"
+                  data-new-day
+                />
+                <button
+                  foldButton
+                  emphasis="outline"
+                  icon="plus"
+                  [loading]="dayBusy()"
+                  [disabled]="!canAddDay()"
+                  (click)="addDay()"
+                  data-add-day
+                >
+                  Ajouter
+                </button>
+              </div>
+            }
+          </div>
+        </fold-card>
+      </div>
+    }
+  }
+</fold-page-layout>

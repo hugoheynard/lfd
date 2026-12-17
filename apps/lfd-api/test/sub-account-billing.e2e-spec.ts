@@ -388,7 +388,7 @@ describe("la passation d'un site (§2.3, §2.4)", () => {
     );
 
     expect(sheet.customer.legalName).toBe(PRINCIPAL_NAME);
-    expect(sheet.customer.tradeName).toMatch(/^Chalet /u);
+    expect(sheet.customer.tradeName).toMatch(/^SAS Alpes Chalets - Chalet /u);
   });
 });
 

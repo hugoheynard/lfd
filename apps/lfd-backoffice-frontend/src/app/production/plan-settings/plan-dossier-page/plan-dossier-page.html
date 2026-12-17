@@ -1,0 +1,37 @@
+<fold-page-layout title="Dossier du jour" icon="folder">
+  <p description>
+    Ce que le fournil imprime chaque soir : quelles parties, en combien d’exemplaires, dans quel
+    ordre.
+  </p>
+
+  @switch (settings.state().status) {
+    @case ('loading') {
+      <fold-loading message="Lecture des réglages…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Les réglages n’ont pas pu être lus.">
+        <button foldButton emphasis="outline" (click)="settings.reload()" data-retry>
+          Réessayer
+        </button>
+      </fold-empty-state>
+    }
+    @case ('ready') {
+      <div class="cards">
+        @if (dossierCopies(); as copies) {
+          <app-dossier-copies-card
+            [copies]="copies"
+            [display]="display()"
+            [canWrite]="settings.canWrite()"
+            (saved)="settings.reload()"
+          />
+        }
+
+        <app-dossier-content-card
+          [display]="display()"
+          [canWrite]="settings.canWrite()"
+          (saved)="settings.reload()"
+        />
+      </div>
+    }
+  }
+</fold-page-layout>

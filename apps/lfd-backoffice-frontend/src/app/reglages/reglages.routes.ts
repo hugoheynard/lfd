@@ -2,6 +2,7 @@ import { type ActivatedRouteSnapshot, type Routes } from '@angular/router';
 import { legalMentionLabels } from '@lfd/contracts/content-values';
 
 import { anyPermissionGuard, permissionGuard } from '../auth/permission.guard';
+import { firstPlanSettingsTab } from '../production/plan-settings/plan-settings-tabs';
 import { firstReglagesView } from './first-reglages-view';
 import { legalMentionOfSlug } from './legal-mention-slugs';
 
@@ -175,15 +176,13 @@ export const reglagesRoutes: Routes = [
           ),
       },
 
-      // RÉGLAGES › PRODUCTION (Hugo, 2026-10-13) — l'arrêt du plan et les
-      // jours fermés (arret-du-plan.md, lot A1), venus de `/production/reglages`.
-      // Une vue : la page n'a pas d'onglets. Lecture sous
-      // `production_settings:read`, la page se fige sans `:write`.
+      // RÉGLAGES › PRODUCTION (Hugo, 2026-10-13) — comment l'atelier travaille.
+      // Lecture sous `production_settings:read`, la page se fige sans `:write`.
       { path: 'production', pathMatch: 'full', redirectTo: '/reglages/production/fournil' },
       {
         path: 'production/fournil',
         canActivate: [permissionGuard('production_settings:read')],
-        title: 'Réglages du fournil — LFC B2B admin',
+        title: 'Fournil — LFC B2B admin',
         loadComponent: () =>
           import('../production/production-settings-page/production-settings-page').then(
             (m) => m.ProductionSettingsPage,
@@ -202,27 +201,71 @@ export const reglagesRoutes: Routes = [
           ),
       },
       {
-        // Les postes du fournil (`documentation/fournil/les-postes-du-fournil.md`,
-        // § 3.8) : un réglage, sous leur droit à part (Hugo, 2026-11-17).
-        path: 'production/postes',
-        canActivate: [permissionGuard('production_workstations:read')],
-        title: 'Postes du fournil — LFC B2B admin',
+        // LE PLAN DE PRODUCTION (Hugo, 2026-12-17) — cinq onglets, une route
+        // chacun : l'arrêt, le dossier, son envoi, les postes, la simulation.
+        // La coquille n'est pas gardée : les postes ont leur droit à part, et
+        // un garde commun fermerait un onglet à qui ne tient que l'autre.
+        path: 'production/plan',
         loadComponent: () =>
-          import('../production/workstations-page/workstations-page').then(
-            (m) => m.WorkstationsPage,
+          import('../production/plan-settings/plan-settings-shell/plan-settings-shell').then(
+            (m) => m.PlanSettingsShell,
           ),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: firstPlanSettingsTab },
+          {
+            path: 'arret',
+            canActivate: [permissionGuard('production_settings:read')],
+            title: 'Arrêt du plan — LFC B2B admin',
+            loadComponent: () =>
+              import('../production/plan-settings/plan-close-page/plan-close-page').then(
+                (m) => m.PlanClosePage,
+              ),
+          },
+          {
+            path: 'dossier',
+            canActivate: [permissionGuard('production_settings:read')],
+            title: 'Dossier du jour — LFC B2B admin',
+            loadComponent: () =>
+              import('../production/plan-settings/plan-dossier-page/plan-dossier-page').then(
+                (m) => m.PlanDossierPage,
+              ),
+          },
+          {
+            path: 'envoi',
+            canActivate: [permissionGuard('production_settings:read')],
+            title: 'Envoi du dossier — LFC B2B admin',
+            loadComponent: () =>
+              import('../production/plan-settings/plan-sending-page/plan-sending-page').then(
+                (m) => m.PlanSendingPage,
+              ),
+          },
+          {
+            // `documentation/fournil/les-postes-du-fournil.md`, § 3.8, sous
+            // leur droit à part (Hugo, 2026-11-17).
+            path: 'postes',
+            canActivate: [permissionGuard('production_workstations:read')],
+            title: 'Postes du fournil — LFC B2B admin',
+            loadComponent: () =>
+              import('../production/workstations-page/workstations-page').then(
+                (m) => m.WorkstationsPage,
+              ),
+          },
+          {
+            // `documentation/fournil/les-postes-du-fournil.md`, § 3.11.
+            path: 'simulation',
+            canActivate: [permissionGuard('production_workstations:read')],
+            title: 'Simuler le dossier de prod — LFC B2B admin',
+            loadComponent: () =>
+              import('../production/production-simulation-page/production-simulation-page').then(
+                (m) => m.ProductionSimulationPage,
+              ),
+          },
+        ],
       },
-      {
-        // Simuler le dossier de prod (`documentation/fournil/les-postes-du-fournil.md`,
-        // § 3.11) : une page dédiée (Hugo, 2026-11-17), sous le droit de sa route.
-        path: 'production/simulation',
-        canActivate: [permissionGuard('production_workstations:read')],
-        title: 'Simuler le dossier de prod — LFC B2B admin',
-        loadComponent: () =>
-          import('../production/production-simulation-page/production-simulation-page').then(
-            (m) => m.ProductionSimulationPage,
-          ),
-      },
+      // Les adresses d'avant les onglets : des favoris. Relatives, parce qu'une
+      // redirection absolue perd la requête, et `?filtre=a-ranger` doit suivre.
+      { path: 'production/postes', redirectTo: 'production/plan/postes' },
+      { path: 'production/simulation', redirectTo: 'production/plan/simulation' },
       {
         // Le niveau de suivi du fournil et de ses postes
         // (`documentation/fournil/les-niveaux-de-suivi.md`).

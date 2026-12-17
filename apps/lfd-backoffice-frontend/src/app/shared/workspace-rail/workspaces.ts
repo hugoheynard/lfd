@@ -208,14 +208,23 @@ export const PRODUCTION_VIEWS: readonly WorkspaceView[] = [
   // Le prévisionnel en est sorti le 2026-10-10 (Hugo) : c'est « Prod manager »,
   // entrée de premier niveau au-dessus du Fournil (`/prod-manager`).
   {
-    // Lot A1 du plan d'arrêt (2026-10-06) : l'arrêt du plan et les jours fermés.
-    // Sous `/reglages/` depuis le 2026-10-13 (Hugo). Une seule vue : la page n'a pas d'onglets, ses deux cartes
-    // partagent une lecture.
+    // Le réassort des boutiques, les tranches horaires, le rangement des fiches.
     key: 'reglages',
     label: 'Fournil',
     link: '/reglages/production/fournil',
     icon: 'sliders',
     needs: 'production_settings:read',
+  },
+  {
+    // Le Plan de production (Hugo, 2026-12-17) : l'arrêt, le dossier, son
+    // envoi, les postes et la simulation, un onglet chacun
+    // (`production/plan-settings/plan-settings-tabs.ts`). L'un des deux droits
+    // suffit : l'adresse mène au premier onglet qu'il ouvre.
+    key: 'reglages-plan',
+    label: 'Plan de production',
+    link: '/reglages/production/plan',
+    icon: 'calendar',
+    needsAny: ['production_settings:read', 'production_workstations:read'],
   },
   {
     // Les raccourcis du fournil (plan `fournil/la-fiche-d-atelier.md`,
@@ -225,25 +234,6 @@ export const PRODUCTION_VIEWS: readonly WorkspaceView[] = [
     link: '/reglages/production/raccourcis',
     icon: 'grid',
     needs: 'production_settings:read',
-  },
-  {
-    // Les postes du fournil (`documentation/fournil/les-postes-du-fournil.md`,
-    // § 3.8) : un réglage du fournil (Hugo, 2026-11-17), sous leur droit à part.
-    key: 'reglages-postes',
-    label: 'Postes du fournil',
-    link: '/reglages/production/postes',
-    icon: 'sliders',
-    needs: 'production_workstations:read',
-  },
-  {
-    // Simuler le dossier de prod (`documentation/fournil/les-postes-du-fournil.md`,
-    // § 3.11) : une page à part plutôt qu'une simulation par option (Hugo,
-    // 2026-11-17), sous le droit des postes comme sa route.
-    key: 'reglages-simulation',
-    label: 'Simuler le dossier de prod',
-    link: '/reglages/production/simulation',
-    icon: 'play',
-    needs: 'production_workstations:read',
   },
   {
     // Le niveau de suivi du fournil et de ses postes

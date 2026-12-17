@@ -46,6 +46,7 @@ export class ProductionDisplaySettingsController {
         lineOrder: body.dossierLineOrder,
         calendar: body.dossierCalendar,
         sheetOrder: body.dossierSheetOrder,
+        hiddenParts: body.dossierHiddenParts,
       }),
     );
   }

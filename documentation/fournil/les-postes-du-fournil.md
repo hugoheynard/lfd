@@ -20,7 +20,7 @@ La quiche est au rayon « Traiteur salé », et c'est la pâtisserie qui la fait
 Le fournil tient deux choses, et rien d'autre :
 
 - **sa liste de postes**, que l'on nomme et ordonne à l'écran
-  (Réglages › Production › Postes du fournil, `/reglages/production/postes`) ;
+  (Réglages › Production › Plan de production › Postes du fournil, `/reglages/production/plan/postes`) ;
 - **le poste de chaque produit**. Toutes ses déclinaisons (quiche 6 parts,
   8 parts) en héritent.
 
@@ -44,7 +44,7 @@ flowchart LR
   qu'aucun produit n'a de poste. S'il en reste sans poste parmi les produits
   commandés, une confirmation en donne le compte.
 - **On contrôle avant de basculer.** La page « Simuler le dossier de prod »
-  (Réglages › Production, `/reglages/production/simulation`) sort un dossier
+  (Réglages › Production, `/reglages/production/plan/simulation`) sort un dossier
   avec une pièce de chaque article vendable, rangé par le vrai code du
   dossier. On y choisit le rangement (mode boutique ou mode prod) et
   l'affichage des sous-catégories, pré-réglés sur le réglage en vigueur. Rien
@@ -56,7 +56,7 @@ flowchart LR
 - **Un produit oublié ne disparaît pas.** Il reste sous son rayon, marqué « à
   ranger ». La page Postes du fournil le compte, et le Prod manager affiche
   « N produits du jour à ranger » dès qu'il est commandé, avant l'arrêt ; son
-  lien « Les ranger » ouvre `/reglages/production/postes?filtre=a-ranger`.
+  lien « Les ranger » ouvre `/reglages/production/plan/postes?filtre=a-ranger`.
 - **« Partir des rayons »** crée un poste par rayon racine et y place les
   produits sans poste : un premier jeu de noms à corriger.
 - **Tout ce qui est commandé est « à produire »** : un article revendu tel quel
@@ -221,7 +221,7 @@ relecture.
 ### Les écrans
 
 - `production/production-simulation-page/` : « Simuler le dossier de prod »,
-  `/reglages/production/simulation`, sous `production_workstations:read`
+  `/reglages/production/plan/simulation`, sous `production_workstations:read`
   comme sa route, au rail comme aux tuiles. Le réglage se lit sous
   `production_settings:read` ; sans lui, les choix partent du mode boutique
   sans sous-catégories, et la page le dit. Le PDF s'ouvre dans un onglet, un
@@ -244,7 +244,7 @@ relecture.
   - **Général fournil** — le rangement (le mode, et un lien vers la
     simulation).
 
-  Elle vit aux Réglages (`/reglages/production/postes`,
+  Elle vit aux Réglages (`/reglages/production/plan/postes`,
   décidé par Hugo le 2026-11-17), au rail comme aux tuiles du menu mobile ;
   l'ancienne adresse `/prod-manager/postes` y redirige, filtre compris.
 

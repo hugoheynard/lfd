@@ -61,7 +61,7 @@ async function settle(fixture: ComponentFixture<DossierContentCard>): Promise<vo
 
 function check(
   fixture: ComponentFixture<DossierContentCard>,
-  box: 'alphabetical' | 'calendar',
+  box: 'alphabetical',
   value: boolean,
 ): void {
   fixture.debugElement
@@ -76,37 +76,30 @@ function checked(fixture: ComponentFixture<DossierContentCard>, box: string): bo
 }
 
 describe('DossierContentCard', () => {
-  it('sans réglage servi : par quantité, avec les pages par tranche horaire', async () => {
+  it('sans réglage servi : par quantité', async () => {
     const fixture = await boot({ showSubcategories: false });
 
     expect(checked(fixture, 'alphabetical')).toBe(false);
-    expect(checked(fixture, 'calendar')).toBe(true);
   });
 
-  it('chaque case part d’un geste, seule, sans toucher aux sous-catégories', async () => {
+  it('la case part d’un geste, seule, sans toucher aux sous-catégories', async () => {
     const fixture = await boot({ showSubcategories: true });
 
     check(fixture, 'alphabetical', true);
     await settle(fixture);
-    check(fixture, 'calendar', false);
-    await settle(fixture);
-
-    expect(wire.sent).toEqual([
-      { showSubcategories: true, dossierLineOrder: 'alphabetical' },
-      { showSubcategories: true, dossierCalendar: false },
-    ]);
-    expect(wire.saved).toBe(2);
+    expect(wire.sent).toEqual([{ showSubcategories: true, dossierLineOrder: 'alphabetical' }]);
+    expect(wire.saved).toBe(1);
   });
 
   it('un refus se dit avec les mots du serveur, et la case revient', async () => {
     const fixture = await boot({ showSubcategories: false });
     wire.refuse = 'Réglage refusé.';
 
-    check(fixture, 'calendar', false);
+    check(fixture, 'alphabetical', true);
     await settle(fixture);
 
     expect(wire.saved).toBe(0);
-    expect(checked(fixture, 'calendar')).toBe(true);
+    expect(checked(fixture, 'alphabetical')).toBe(false);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Réglage refusé.');
   });
 

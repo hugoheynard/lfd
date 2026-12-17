@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   DOSSIER_LINE_ORDERS,
   DOSSIER_SHEET_ORDERS,
+  HIDEABLE_DOSSIER_PARTS,
   PRODUCTION_GROUPINGS,
   PRODUCTION_TRACKING_LEVELS,
 } from "../production-settings.js";
@@ -46,7 +47,7 @@ const grouping = () => z.enum(PRODUCTION_GROUPINGS);
 /**
  * Le rangement du fournil. Les champs facultatifs sont absents des faits
  * écrits avant qu'ils existent : ils valaient alors `shelf`, `quantity`,
- * `true` et `reference`.
+ * `true`, `reference` et aucune partie retirée.
  */
 const displaySettings = () =>
   payload({
@@ -55,6 +56,7 @@ const displaySettings = () =>
     dossierLineOrder: z.enum(DOSSIER_LINE_ORDERS).optional(),
     dossierCalendar: z.boolean().optional(),
     dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
+    dossierHiddenParts: z.array(z.enum(HIDEABLE_DOSSIER_PARTS)).optional(),
   });
 
 /** Le niveau de suivi du fournil et sa marge, en minutes. */

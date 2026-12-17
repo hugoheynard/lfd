@@ -33,7 +33,20 @@ export class ProductionDisplaySettingsUpdatedEvent implements JournaledEvent {
 }
 
 function chargeOf(state: ProductionDisplaySettingsState) {
-  const { showSubcategories, grouping, dossierLineOrder, dossierCalendar, dossierSheetOrder } =
-    state;
-  return { showSubcategories, grouping, dossierLineOrder, dossierCalendar, dossierSheetOrder };
+  const {
+    showSubcategories,
+    grouping,
+    dossierLineOrder,
+    dossierCalendar,
+    dossierSheetOrder,
+    dossierHiddenParts,
+  } = state;
+  return {
+    showSubcategories,
+    grouping,
+    dossierLineOrder,
+    dossierCalendar,
+    dossierSheetOrder,
+    dossierHiddenParts: [...dossierHiddenParts],
+  };
 }

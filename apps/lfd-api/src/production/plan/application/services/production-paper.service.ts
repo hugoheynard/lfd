@@ -124,6 +124,11 @@ export class ProductionPaperRenderer {
     return wholeFor(selection, await this.house());
   }
 
+  /** Les parties que la maison tire (Réglages › Production). */
+  async houseParts(): Promise<ReadonlySet<DossierPart>> {
+    return housePartsFor(await this.house());
+  }
+
   /** Les réglages en vigueur, défauts compris. */
   private async house(): Promise<HouseSettings> {
     const [copies, display] = await Promise.all([this.copies.current(), this.display.current()]);
@@ -248,7 +253,7 @@ export class ProductionPaperRenderer {
     chosen: DossierSelection,
     house: HouseSettings,
   ): Promise<{ readonly bytes: Buffer; readonly inputs: DossierInputs }> {
-    const parts = partsOf(chosen, housePartsOf(house.display.dossierCalendar));
+    const parts = partsOf(chosen, housePartsFor(house));
     const selection = { ...withHouseCopies(chosen, house.copies), parts };
     const picked = { ...content, orders: selectedOrders(content.orders, selection) };
     const inputs = await this.dossierInputsOf(picked, parts, house.display);
@@ -314,12 +319,16 @@ export class ProductionPaperRenderer {
     ];
     const orderIds = snapshot.orders.map((order) => order.orderId);
     const withSheets = parts.has("functionSheets");
+    const withNotes = parts.has("deliveryNotes");
     const [marks, resupplyColors, logo, deliveryNotes, tranches, functionSheets] =
       await Promise.all([
         this.sheets.marksOf(orderIds),
         this.resupplyColors.colorsOf([...new Set(resupplies.map((resupply) => resupply.siteId))]),
         this.logo.load(),
-        this.deliveryNotesOrNull(snapshot.serviceDay, orderIds),
+        // Un dossier sans BL ne les lit pas, et ne les attend pas pour se ranger.
+        withNotes
+          ? this.deliveryNotesOrNull(snapshot.serviceDay, orderIds)
+          : Promise.resolve(new Map<string, DeliveryNoteDrawing>()),
         // Le calendrier par tranche : les tranches de la fiche d'atelier.
         // Illisibles, le dossier part sans calendrier et n'est pas archivé.
         parts.has("calendar")
@@ -342,7 +351,7 @@ export class ProductionPaperRenderer {
       logo,
       deliveryNotes,
       missingDeliveryNotes:
-        deliveryNotes === null
+        deliveryNotes === null || !withNotes
           ? 0
           : orderIds.filter((orderId) => !deliveryNotes.has(orderId)).length,
       tranches,
@@ -372,5 +381,10 @@ export class ProductionPaperRenderer {
 }
 
 function wholeFor(selection: DossierSelection, house: HouseSettings): boolean {
-  return isWholeDossier(selection, house.copies, housePartsOf(house.display.dossierCalendar));
+  return isWholeDossier(selection, house.copies, housePartsFor(house));
+}
+
+/** Les parties réglées pour la maison. */
+function housePartsFor(house: HouseSettings): ReadonlySet<DossierPart> {
+  return housePartsOf(house.display.dossierCalendar, house.display.dossierHiddenParts);
 }

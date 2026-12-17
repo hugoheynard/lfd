@@ -1,0 +1,9 @@
+<fold-view-nav
+  direction="horizontal"
+  activeStyle="underline"
+  [size]="narrow() ? 'compact' : 'comfortable'"
+  [collapsed]="narrow()"
+  [items]="tabs()"
+  data-plan-settings-tabs
+/>
+<router-outlet />

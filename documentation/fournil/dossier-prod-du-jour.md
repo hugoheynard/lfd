@@ -76,7 +76,7 @@ des parties du dossier figé, sans bandeau. Un extrait n'est jamais archivé ; s
 dossier archivé qui sort.
 
 **Le nombre d'exemplaires se règle pour la maison, et s'ajuste au tirage.**
-Réglages › Production › « Exemplaires du dossier » dit combien de fois chaque
+Réglages › Production › Plan de production › Dossier du jour dit combien de fois chaque
 document d'une partie sort, de 1 à 5 (par défaut un, et deux pour le BL).
 Le dossier rangé à l'arrêt applique ces nombres, et la fenêtre d'impression
 en part : à côté de chaque partie cochée, un champ permet de les changer pour
@@ -87,19 +87,24 @@ rangé (`?copies=deliveryNotes:3,orders:2`, ou `copies` dans le corps d'une
 impression provisoire). Un dossier déjà rangé garde les nombres de son
 premier tirage, comme ses rayons.
 
-**Le contenu se règle pour la maison** (décidé par Hugo le 2026-12-11).
-Réglages › Production › « Contenu du dossier » porte deux cases et une liste :
+**Chaque partie s'active ou se retire pour la maison** (décidé par Hugo le
+2026-12-17). La carte « Parties et exemplaires » porte une case par partie :
+décochée, la partie ne sort ni du dossier rangé à l'arrêt, ni de celui de
+l'e-mail, ni de l'impression directe ; la fenêtre d'impression s'ouvre avec elle
+décochée, et la recocher la sort pour ce tirage seulement (un extrait, jamais
+rangé). Son nombre d'exemplaires est gardé. Un dossier réglé **sans BL** ne les
+attend pas pour se tirer ; l'e-mail, lui, part toujours une fois les BL nés. On
+ne peut pas tout retirer (`DossierWithoutPartError`). Un jour où les parties
+gardées n'ont rien à dire (aucun contenant, aucun événement), la couverture sort
+seule.
+
+**L'ordre se règle aussi** (« Ordre du dossier ») :
 
 - **« Classer les produits par ordre alphabétique »** — dans chaque catégorie
   (ou poste), et dans chaque sous-catégorie quand elles s'affichent. Décochée
   (par défaut) : la plus grosse quantité d'abord. L'ordre vaut pour les totaux,
   leur calendrier et l'aperçu à l'écran ; ni le prévisionnel, ni la fiche
   d'atelier, ni les lignes d'un bon de commande ne le suivent.
-- **« Inclure les pages « par tranche horaire » »** — cochée par défaut.
-  Décochée, le dossier rangé à l'arrêt, celui de l'e-mail et l'impression
-  directe partent sans ces pages ; la fenêtre d'impression s'ouvre avec
-  « Calendriers » décoché, et le recocher les sort pour ce tirage seulement
-  (un extrait, jamais rangé).
 - **« Ordre des fiches de commande »** (décidé par Hugo le 2026-12-17) — par
   numéro de commande (par défaut), par heure prévue, par ordre alphabétique des
   clients, ou par heure prévue puis par client. L'heure est celle que la fiche
@@ -110,8 +115,9 @@ Réglages › Production › « Contenu du dossier » porte deux cases et une li
 
 Comme les exemplaires, ces réglages ne changent pas un dossier déjà rangé.
 Ils vivent sur la ligne du rangement du fournil
-(`production_display_settings.dossier_line_order`, `dossier_calendar` et
-`dossier_sheet_order`,
+(`production_display_settings.dossier_line_order`, `dossier_sheet_order`,
+`dossier_calendar` pour les pages « par tranche horaire », `dossier_hidden_parts`
+pour les autres parties,
 `PUT admin/production/settings/display`). Un tirage sans `?parts=` prend les
 parties de la maison (`housePartsOf`, `day-dossier-selection.ts`) ; les nommer
 toutes demande aussi celles que le réglage retire. La simulation du catalogue

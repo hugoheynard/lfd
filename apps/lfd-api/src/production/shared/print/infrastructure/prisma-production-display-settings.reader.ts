@@ -1,8 +1,10 @@
 import {
   DOSSIER_LINE_ORDERS,
   DOSSIER_SHEET_ORDERS,
+  HIDEABLE_DOSSIER_PARTS,
   type DossierLineOrder,
   type DossierSheetOrder,
+  type HideableDossierPart,
   PRODUCTION_GROUPINGS,
   type ProductionGrouping,
 } from "@lfd/backoffice-contracts";
@@ -68,6 +70,24 @@ function dossierSheetOrderFrom(raw: string): DossierSheetOrder {
   return known;
 }
 
+/** Une partie que le CHECK de la base aurait dû refuser. */
+class UnknownDossierPartError extends TechnicalError {
+  constructor(raw: string) {
+    super(
+      "production.display_settings.unknown_dossier_part",
+      `La partie du dossier « ${raw} » est inconnue du serveur : vérifiez la contrainte de la table production_display_settings.`,
+    );
+  }
+}
+
+function hiddenPartFrom(raw: string): HideableDossierPart {
+  const known = HIDEABLE_DOSSIER_PARTS.find((part) => part === raw);
+  if (known === undefined) {
+    throw new UnknownDossierPartError(raw);
+  }
+  return known;
+}
+
 /** Adaptateur Prisma de la lecture du rangement du fournil. */
 @Injectable()
 export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySettingsReader {
@@ -84,6 +104,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
         dossierLineOrder: true,
         dossierCalendar: true,
         dossierSheetOrder: true,
+        dossierHiddenParts: true,
       },
     });
     return row === null
@@ -94,6 +115,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
           dossierLineOrder: dossierLineOrderFrom(row.dossierLineOrder),
           dossierCalendar: row.dossierCalendar,
           dossierSheetOrder: dossierSheetOrderFrom(row.dossierSheetOrder),
+          dossierHiddenParts: row.dossierHiddenParts.map(hiddenPartFrom),
         });
   }
 }
