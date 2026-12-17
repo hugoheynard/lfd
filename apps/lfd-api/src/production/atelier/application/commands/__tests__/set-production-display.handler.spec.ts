@@ -142,6 +142,7 @@ describe("SetProductionDisplayHandler", () => {
       new SetProductionDisplayCommand(true, "staff-1", undefined, {
         lineOrder: "alphabetical",
         calendar: false,
+        sheetOrder: "due_time",
       }),
     );
 
@@ -155,7 +156,12 @@ describe("SetProductionDisplayHandler", () => {
       payload: {
         dossierLineOrder: "alphabetical",
         dossierCalendar: false,
-        previous: { dossierLineOrder: "quantity", dossierCalendar: true },
+        dossierSheetOrder: "due_time",
+        previous: {
+          dossierLineOrder: "quantity",
+          dossierCalendar: true,
+          dossierSheetOrder: "reference",
+        },
       },
     });
   });
@@ -167,12 +173,14 @@ describe("SetProductionDisplayHandler", () => {
         grouping: "shelf",
         dossierLineOrder: "alphabetical",
         dossierCalendar: false,
+        dossierSheetOrder: "customer",
       }),
     );
 
     await handler.execute(new SetProductionDisplayCommand(true, "staff-1"));
 
     expect(settings.posed).toMatchObject({
+      dossierSheetOrder: "customer",
       dossierLineOrder: "alphabetical",
       dossierCalendar: false,
     });

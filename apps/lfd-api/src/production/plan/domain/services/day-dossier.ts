@@ -1,6 +1,8 @@
 import { type CatalogFamilyView } from "@lfd/contracts";
 import {
+  compareDossierSheets,
   type DossierLineOrder,
+  type DossierSheetOrder,
   type WorkshopLineRole,
   resupplyTitleOf,
 } from "@lfd/backoffice-contracts";
@@ -14,6 +16,7 @@ import type {
   ProductionResupplySnapshot,
 } from "../../../day/index.js";
 import {
+  dossierSheetHeadOf,
   groupingOf,
   sectionOrdered,
   type GroupingSource,
@@ -103,7 +106,7 @@ export interface DayDossier {
    * 2026-10-21 — « que ça passe quand même dans le compte total »).
    */
   readonly recap: readonly DossierRecapGroup[];
-  /** Un bon par commande, **par référence** : deux tirages rendent la même pile. */
+  /** Un bon par commande, dans l'ordre du réglage : deux tirages rendent la même pile. */
   readonly sheets: readonly ProductionOrderSnapshot[];
   /** Un bon par réassort, par point puis par identifiant — même raison. */
   readonly resupplySheets: readonly ProductionResupplySnapshot[];
@@ -151,13 +154,14 @@ export function dayDossierFrom(
   resupplies: readonly ProductionResupplySnapshot[] = [],
   showSubcategories = false,
   lineOrder: DossierLineOrder = "quantity",
+  sheetOrder: DossierSheetOrder = "reference",
 ): DayDossier {
   const tallies = talliesOf(orders, resupplies);
   const compare = LINE_ORDERS[lineOrder];
   const recap = recapOf(tallies, source, showSubcategories, compare);
   return {
     recap,
-    sheets: [...orders].sort((left, right) => compareCodes(left.reference, right.reference)),
+    sheets: sheetsIn(orders, sheetOrder),
     resupplySheets: [...resupplies].sort(
       (left, right) =>
         siteLabelOf(left).localeCompare(siteLabelOf(right), "fr") ||
@@ -168,6 +172,26 @@ export function dayDossierFrom(
     pieces: tallies.reduce((sum, line) => sum + recapPieces(line), 0),
     resupplyPieces: tallies.reduce((sum, line) => sum + recapResupplyPieces(line), 0),
   };
+}
+
+/**
+ * Les fiches de commande dans l'ordre réglé, lues sur ce qu'elles impriment :
+ * le nom en tête, et le début de la fenêtre (sinon sa fin). Une commande figée
+ * avant le bloc du bon n'a que son échéance.
+ */
+function sheetsIn(
+  orders: readonly ProductionOrderSnapshot[],
+  order: DossierSheetOrder,
+): readonly ProductionOrderSnapshot[] {
+  return orders
+    .map((sheet) => {
+      const window = sheet.sheetDetails?.window ?? null;
+      const dueAt = sheet.sheetDetails === null ? sheet.dueAt : (window?.start ?? window?.end);
+      const name = dossierSheetHeadOf(sheet).title;
+      return { sheet, key: { reference: sheet.reference, name, dueAt: dueAt ?? null } };
+    })
+    .sort((left, right) => compareDossierSheets(order, left.key, right.key))
+    .map(({ sheet }) => sheet);
 }
 
 /** Le nom du point ; un point sans nom figé se dit par son identifiant — rien d'autre n'est sûr. */

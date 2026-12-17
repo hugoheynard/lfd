@@ -7,22 +7,37 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { ProductionDisplayPayload, ProductionDisplayView } from '@lfd/backoffice-contracts';
+import {
+  DOSSIER_SHEET_ORDERS,
+  type DossierSheetOrder,
+  type ProductionDisplayPayload,
+  type ProductionDisplayView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldCalloutComponent,
   FoldCardComponent,
   FoldCheckboxComponent,
   FoldElementTitleComponent,
+  FoldSelectComponent,
 } from 'fold-ng';
 
 import { ProductionSettingsService } from '../production-settings.service';
 
+/** L'ordre des fiches, dans les mots de l'équipe. */
+const SHEET_ORDER_LABELS: Readonly<Record<DossierSheetOrder, string>> = {
+  reference: 'Par numéro de commande',
+  due_time: 'Par heure prévue',
+  customer: 'Par ordre alphabétique des clients',
+  due_time_customer: 'Par heure prévue, puis par client',
+};
+
 /**
  * **Le contenu du dossier du jour** (Hugo, 2026-12-11) — l'ordre des produits
- * dans chaque catégorie, et les pages « par tranche horaire ».
+ * dans chaque catégorie, les pages « par tranche horaire », et l'ordre des
+ * fiches de commande (Hugo, 2026-12-17).
  *
- * Chaque case s'enregistre d'un geste, comme le rangement des fiches : seul le
+ * Chaque réglage s'enregistre d'un geste, comme le rangement des fiches : seul le
  * champ touché part, et un refus remet la case à l'état servi.
  */
 @Component({
@@ -33,6 +48,7 @@ import { ProductionSettingsService } from '../production-settings.service';
     FoldCardComponent,
     FoldCheckboxComponent,
     FoldElementTitleComponent,
+    FoldSelectComponent,
   ],
   templateUrl: './dossier-content-card.html',
 })
@@ -51,6 +67,16 @@ export class DossierContentCard {
 
   protected setAlphabetical(alphabetical: boolean): Promise<void> {
     return this.save({ dossierLineOrder: alphabetical ? 'alphabetical' : 'quantity' });
+  }
+
+  protected readonly sheetOrders = DOSSIER_SHEET_ORDERS.map((value) => ({
+    value,
+    label: SHEET_ORDER_LABELS[value],
+  }));
+
+  protected setSheetOrder(value: string): Promise<void> {
+    const order = DOSSIER_SHEET_ORDERS.find((known) => known === value);
+    return order === undefined ? Promise.resolve() : this.save({ dossierSheetOrder: order });
   }
 
   protected setCalendar(dossierCalendar: boolean): Promise<void> {

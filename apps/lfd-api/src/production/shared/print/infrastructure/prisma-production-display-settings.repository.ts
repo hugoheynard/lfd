@@ -23,6 +23,7 @@ export class PrismaProductionDisplaySettingsRepository extends ProductionDisplay
       grouping: settings.grouping,
       dossierLineOrder: settings.dossierLineOrder,
       dossierCalendar: settings.dossierCalendar,
+      dossierSheetOrder: settings.dossierSheetOrder,
       updatedAt: at,
       updatedByStaffId: author.staffUserId,
       updatedByName: author.name,

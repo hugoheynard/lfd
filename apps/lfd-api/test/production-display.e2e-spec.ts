@@ -25,7 +25,11 @@ const SETTINGS = "/admin/production/settings";
 const DISPLAY = `${SETTINGS}/display`;
 const DAY = serviceDay();
 /** Le contenu du dossier que personne n'a réglé. */
-const DOSSIER = { dossierLineOrder: "quantity", dossierCalendar: true };
+const DOSSIER = {
+  dossierLineOrder: "quantity",
+  dossierCalendar: true,
+  dossierSheetOrder: "reference",
+};
 
 const stubAdminVerifier = {
   verify: (token: string): Promise<{ subject: string; scopes: string[] }> =>
@@ -145,7 +149,11 @@ describe("Réglages › Production › Rangement des fiches", () => {
   });
 
   it("règle le contenu du dossier, et le garde quand un autre réglage est posé", async () => {
-    const content = { dossierLineOrder: "alphabetical", dossierCalendar: false };
+    const content = {
+      dossierLineOrder: "alphabetical",
+      dossierCalendar: false,
+      dossierSheetOrder: "due_time_customer",
+    };
     await staff()
       .put(DISPLAY)
       .send({ showSubcategories: false, ...content })
@@ -175,5 +183,15 @@ describe("Réglages › Production › Rangement des fiches", () => {
         },
       }),
     ).rejects.toThrow(/production_display_settings_dossier_line_order/u);
+    await expect(
+      ctx.prisma.productionDisplaySettings.create({
+        data: {
+          key: "house",
+          dossierSheetOrder: "price",
+          updatedAt: new Date(),
+          updatedByStaffId: E2E_STAFF_ID,
+        },
+      }),
+    ).rejects.toThrow(/production_display_settings_dossier_sheet_order/u);
   });
 });

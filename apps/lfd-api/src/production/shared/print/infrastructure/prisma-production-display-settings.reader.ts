@@ -1,6 +1,8 @@
 import {
   DOSSIER_LINE_ORDERS,
+  DOSSIER_SHEET_ORDERS,
   type DossierLineOrder,
+  type DossierSheetOrder,
   PRODUCTION_GROUPINGS,
   type ProductionGrouping,
 } from "@lfd/backoffice-contracts";
@@ -48,6 +50,24 @@ function dossierLineOrderFrom(raw: string): DossierLineOrder {
   return known;
 }
 
+/** Un ordre des fiches que le CHECK de la base aurait dû refuser. */
+class UnknownDossierSheetOrderError extends TechnicalError {
+  constructor(raw: string) {
+    super(
+      "production.display_settings.unknown_dossier_sheet_order",
+      `L'ordre des fiches du dossier vaut « ${raw} », que le serveur ne connaît pas : vérifiez la contrainte de la table production_display_settings.`,
+    );
+  }
+}
+
+function dossierSheetOrderFrom(raw: string): DossierSheetOrder {
+  const known = DOSSIER_SHEET_ORDERS.find((order) => order === raw);
+  if (known === undefined) {
+    throw new UnknownDossierSheetOrderError(raw);
+  }
+  return known;
+}
+
 /** Adaptateur Prisma de la lecture du rangement du fournil. */
 @Injectable()
 export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySettingsReader {
@@ -63,6 +83,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
         grouping: true,
         dossierLineOrder: true,
         dossierCalendar: true,
+        dossierSheetOrder: true,
       },
     });
     return row === null
@@ -72,6 +93,7 @@ export class PrismaProductionDisplaySettingsReader extends ProductionDisplaySett
           grouping: groupingFrom(row.grouping),
           dossierLineOrder: dossierLineOrderFrom(row.dossierLineOrder),
           dossierCalendar: row.dossierCalendar,
+          dossierSheetOrder: dossierSheetOrderFrom(row.dossierSheetOrder),
         });
   }
 }

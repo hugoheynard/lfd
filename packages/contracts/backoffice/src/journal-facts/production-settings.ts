@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   DOSSIER_LINE_ORDERS,
+  DOSSIER_SHEET_ORDERS,
   PRODUCTION_GROUPINGS,
   PRODUCTION_TRACKING_LEVELS,
 } from "../production-settings.js";
@@ -43,8 +44,9 @@ const wave = () => payload({ label: z.string().min(1), startsAt: clockTime() });
 const grouping = () => z.enum(PRODUCTION_GROUPINGS);
 
 /**
- * Le rangement du fournil. Les trois champs facultatifs sont absents des faits
- * écrits avant qu'ils existent : ils valaient alors `shelf`, `quantity` et `true`.
+ * Le rangement du fournil. Les champs facultatifs sont absents des faits
+ * écrits avant qu'ils existent : ils valaient alors `shelf`, `quantity`,
+ * `true` et `reference`.
  */
 const displaySettings = () =>
   payload({
@@ -52,6 +54,7 @@ const displaySettings = () =>
     grouping: grouping().optional(),
     dossierLineOrder: z.enum(DOSSIER_LINE_ORDERS).optional(),
     dossierCalendar: z.boolean().optional(),
+    dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
   });
 
 /** Le niveau de suivi du fournil et sa marge, en minutes. */

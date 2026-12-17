@@ -1,5 +1,9 @@
 import { type CatalogFamilyView } from "@lfd/contracts";
-import { SHELF_LABEL_OFF_CATALOG, SHELF_LABEL_UNKNOWN } from "@lfd/backoffice-contracts";
+import {
+  type DossierSheetOrder,
+  SHELF_LABEL_OFF_CATALOG,
+  SHELF_LABEL_UNKNOWN,
+} from "@lfd/backoffice-contracts";
 
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 import { dayDossierFrom, dayDossierOf } from "../day-dossier.js";
@@ -335,5 +339,52 @@ describe("dayDossierOf", () => {
       ]);
       expect(group?.intertitles?.get("FIN-001")).toBe("Viennoiserie fine");
     });
+  });
+});
+
+describe("dayDossierFrom — l'ordre des fiches de commande", () => {
+  const sheet = (reference: string, customerLabel: string, dueAt: string | null) => ({
+    ...order(reference, [["VIE-001", "Croissant", 1]]),
+    customerLabel,
+    dueAt,
+  });
+  const ORDERS = [
+    sheet("ORD-4", "Zinc", "07:00"),
+    sheet("ORD-3", "Alpage", null),
+    sheet("ORD-2", "Épicerie", "07:00"),
+    sheet("ORD-1", "Chalet", "09:00"),
+  ];
+  const sorted = (order: DossierSheetOrder) =>
+    dayDossierFrom(
+      ORDERS,
+      { mode: "shelf", shelves: null },
+      [],
+      false,
+      "quantity",
+      order,
+    ).sheets.map(({ reference }) => reference);
+
+  it.each([
+    ["reference", ["ORD-1", "ORD-2", "ORD-3", "ORD-4"]],
+    ["due_time", ["ORD-2", "ORD-4", "ORD-1", "ORD-3"]],
+    ["customer", ["ORD-3", "ORD-1", "ORD-2", "ORD-4"]],
+    ["due_time_customer", ["ORD-2", "ORD-4", "ORD-1", "ORD-3"]],
+  ] as const)("%s", (order, expected) => {
+    expect(sorted(order)).toEqual(expected);
+  });
+
+  it("à la même heure, « puis par client » range par nom, l'heure seule par numéro", () => {
+    const same = [sheet("ORD-1", "Zinc", "07:00"), sheet("ORD-2", "Alpage", "07:00")];
+    const names = (order: DossierSheetOrder) =>
+      dayDossierFrom(
+        same,
+        { mode: "shelf", shelves: null },
+        [],
+        false,
+        "quantity",
+        order,
+      ).sheets.map(({ customerLabel }) => customerLabel);
+    expect(names("due_time")).toEqual(["Zinc", "Alpage"]);
+    expect(names("due_time_customer")).toEqual(["Alpage", "Zinc"]);
   });
 });

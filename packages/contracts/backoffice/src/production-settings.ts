@@ -88,6 +88,12 @@ export interface ProductionDisplayView {
    * serveur l'émet toujours.
    */
   readonly dossierCalendar?: boolean;
+  /**
+   * L'ordre des fiches de commande du dossier du jour. Sans réglage
+   * enregistré : `reference`. Facultatif dans le TYPE pour les fixtures ; le
+   * serveur l'émet toujours.
+   */
+  readonly dossierSheetOrder?: DossierSheetOrder;
 }
 
 /**
@@ -96,6 +102,60 @@ export interface ProductionDisplayView {
  */
 export const DOSSIER_LINE_ORDERS = ["quantity", "alphabetical"] as const;
 export type DossierLineOrder = (typeof DOSSIER_LINE_ORDERS)[number];
+
+/**
+ * L'ordre des fiches de commande du dossier : par numéro de commande, par
+ * heure prévue, par ordre alphabétique des clients, ou par heure prévue puis
+ * par client.
+ */
+export const DOSSIER_SHEET_ORDERS = [
+  "reference",
+  "due_time",
+  "customer",
+  "due_time_customer",
+] as const;
+export type DossierSheetOrder = (typeof DOSSIER_SHEET_ORDERS)[number];
+
+/** Ce que le tri lit d'une fiche : ce qu'elle imprime. */
+export interface SortableDossierSheet {
+  readonly reference: string;
+  /** Le nom en tête de la fiche. */
+  readonly name: string;
+  /** L'heure prévue `HH:mm` — le début de la fenêtre, sinon sa fin ; `null` : sans heure. */
+  readonly dueAt: string | null;
+}
+
+/**
+ * Compare deux fiches dans l'ordre réglé — le même pour le papier et pour son
+ * aperçu à l'écran. Une fiche sans heure vient après toutes les autres ; à
+ * égalité, le numéro de commande départage, pour que deux tirages rendent la
+ * même pile.
+ */
+export function compareDossierSheets(
+  order: DossierSheetOrder,
+  left: SortableDossierSheet,
+  right: SortableDossierSheet,
+): number {
+  const byTime = order === "due_time" || order === "due_time_customer";
+  const byName = order === "customer" || order === "due_time_customer";
+  return (
+    (byTime ? compareClocks(left.dueAt, right.dueAt) : 0) ||
+    (byName ? left.name.localeCompare(right.name, "fr") : 0) ||
+    compareText(left.reference, right.reference)
+  );
+}
+
+/** `HH:mm` zéro-paddé : l'ordre du texte est celui des heures. */
+function compareClocks(left: string | null, right: string | null): number {
+  if (left === null || right === null) {
+    return Number(left === null) - Number(right === null);
+  }
+  return compareText(left, right);
+}
+
+function compareText(left: string, right: string): number {
+  return left === right ? 0 : left < right ? -1 : 1;
+}
 
 /** Les deux rangements du fournil : par rayon de boutique, ou par poste. */
 export const PRODUCTION_GROUPINGS = ["shelf", "workstation"] as const;
@@ -111,6 +171,7 @@ export const productionDisplayPayloadSchema = z
     grouping: z.enum(PRODUCTION_GROUPINGS).optional(),
     dossierLineOrder: z.enum(DOSSIER_LINE_ORDERS).optional(),
     dossierCalendar: z.boolean().optional(),
+    dossierSheetOrder: z.enum(DOSSIER_SHEET_ORDERS).optional(),
   })
   .strict();
 export type ProductionDisplayPayload = z.infer<typeof productionDisplayPayloadSchema>;

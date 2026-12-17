@@ -301,6 +301,14 @@ export const DOSSIER_LINE_ORDER = domain('ordre des produits du dossier', {
   alphabetical: 'Alphabétique',
 });
 
+/** L'ordre des fiches de commande du dossier du jour (`production_display_settings.updated`). */
+export const DOSSIER_SHEET_ORDER = domain('ordre des fiches du dossier', {
+  reference: 'Par numéro de commande',
+  due_time: 'Par heure prévue',
+  customer: 'Par ordre alphabétique des clients',
+  due_time_customer: 'Par heure prévue, puis par client',
+});
+
 /**
  * Le niveau de suivi du fournil ou d'un poste (`production_tracking_settings.updated`,
  * `production_workstation.tracking_level_set`).
@@ -424,6 +432,7 @@ export const ORDERS_VALUES: ValueFamily = {
     PRODUCTION_CLOSE_MODE,
     PRODUCTION_GROUPING,
     DOSSIER_LINE_ORDER,
+    DOSSIER_SHEET_ORDER,
     PRODUCTION_TRACKING_LEVEL,
     PRODUCTION_TRANCHE_MODE,
     DOSSIER_RECIPIENT_KIND,

@@ -699,7 +699,9 @@ export type {
   WorkshopLineContainer,
 } from "./production-batches.js";
 export {
+  compareDossierSheets,
   DOSSIER_LINE_ORDERS,
+  DOSSIER_SHEET_ORDERS,
   MAX_DOSSIER_COPIES,
   MAX_FIXED_TRANCHES,
   PRODUCTION_GROUPINGS,
@@ -713,6 +715,8 @@ export {
 } from "./production-settings.js";
 export type {
   DossierLineOrder,
+  DossierSheetOrder,
+  SortableDossierSheet,
   ProductionAutomaticCloseView,
   ProductionClosedDayPayload,
   ProductionDisplayPayload,

@@ -42,7 +42,7 @@ function closeTerms(raw: unknown): Segment[] {
 
 /**
  * Ce qui a changé du rangement du fournil : le mode, les sous-catégories,
- * l'ordre des produits du dossier, ses pages « par tranche horaire ». Un champ
+ * l'ordre des produits et des fiches du dossier, ses pages « par tranche horaire ». Un champ
  * absent d'un fait ancien valait son défaut. Sans rien d'autre de changé, la
  * phrase dit les sous-catégories.
  */
@@ -72,6 +72,11 @@ function displayTerms(payload: Payload): Segment[] {
             : 'a remis au dossier les pages par tranche horaire',
         ]
       : []),
+    ...(changed('dossierSheetOrder', 'reference')
+      ? [
+          `a classé les fiches de commande du dossier ${sheetOrderWords(payload['dossierSheetOrder'])}`,
+        ]
+      : []),
   ];
   if (terms.length === 0 || changed('showSubcategories', false)) {
     terms.push(
@@ -81,6 +86,20 @@ function displayTerms(payload: Payload): Segment[] {
     );
   }
   return [text(terms.join(' et '))];
+}
+
+/** « par heure prévue, puis par client ». */
+function sheetOrderWords(raw: unknown): string {
+  switch (raw) {
+    case 'due_time':
+      return 'par heure prévue';
+    case 'customer':
+      return 'par ordre alphabétique des clients';
+    case 'due_time_customer':
+      return 'par heure prévue, puis par client';
+    default:
+      return 'par numéro de commande';
+  }
 }
 
 /** « toujours vert, marge de 15 min ». */
@@ -317,6 +336,7 @@ export const PRODUCTION_SETTINGS_PHRASES = {
       'grouping',
       'dossierLineOrder',
       'dossierCalendar',
+      'dossierSheetOrder',
       'previous',
     ]),
   'production_tracking_settings.updated': (fact) =>

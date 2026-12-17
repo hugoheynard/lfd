@@ -4,6 +4,7 @@ import { figureFontSize, lineFigure, piecesOfLines } from "../../../shared/print
 import { drawLineMentions, lineMentionsHeight } from "../../../shared/print/index.js";
 import { drawRouting } from "../../../shared/print/index.js";
 import {
+  BOLD,
   LEFT,
   MM,
   RIGHT,
@@ -106,9 +107,14 @@ function drawHead(
   color: string | null,
 ): number {
   let y = top;
-  put(doc, head.title, LEFT, y, { size: 16, bold: true, width: WIDTH * 0.55 });
+  const titleWidth = WIDTH * 0.55;
+  put(doc, head.title, LEFT, y, { size: 16, bold: true, width: titleWidth });
+  doc.font(BOLD).fontSize(16);
+  // Un nom sur plusieurs lignes (« principal - sous-compte ») pousse la suite.
+  const wrapped =
+    doc.heightOfString(head.title, { width: titleWidth }) - doc.currentLineHeight(true);
   drawRouting(doc, order, color, { right: RIGHT, y: y + 1, size: 12 });
-  y += 8 * MM;
+  y += 8 * MM + Math.max(0, wrapped);
   if (head.subtitle !== null) {
     // La raison sociale sous l'enseigne : elle lève l'ambiguïté entre deux
     // devantures voisines.

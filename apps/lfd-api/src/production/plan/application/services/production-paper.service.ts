@@ -258,6 +258,7 @@ export class ProductionPaperRenderer {
       picked.resupplies,
       house.display.showSubcategories,
       house.display.dossierLineOrder,
+      house.display.dossierSheetOrder,
     );
     const calendar: readonly CalendarPage[] =
       inputs.tranches === null

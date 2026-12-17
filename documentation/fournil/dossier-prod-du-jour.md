@@ -88,7 +88,7 @@ impression provisoire). Un dossier déjà rangé garde les nombres de son
 premier tirage, comme ses rayons.
 
 **Le contenu se règle pour la maison** (décidé par Hugo le 2026-12-11).
-Réglages › Production › « Contenu du dossier » porte deux cases :
+Réglages › Production › « Contenu du dossier » porte deux cases et une liste :
 
 - **« Classer les produits par ordre alphabétique »** — dans chaque catégorie
   (ou poste), et dans chaque sous-catégorie quand elles s'affichent. Décochée
@@ -100,14 +100,22 @@ Réglages › Production › « Contenu du dossier » porte deux cases :
   directe partent sans ces pages ; la fenêtre d'impression s'ouvre avec
   « Calendriers » décoché, et le recocher les sort pour ce tirage seulement
   (un extrait, jamais rangé).
+- **« Ordre des fiches de commande »** (décidé par Hugo le 2026-12-17) — par
+  numéro de commande (par défaut), par heure prévue, par ordre alphabétique des
+  clients, ou par heure prévue puis par client. L'heure est celle que la fiche
+  imprime : le début du créneau, sinon sa fin ; une commande sans heure sort à
+  la fin. Le nom est celui en tête de la fiche : un sous-compte se range sous
+  son principal. Le bon de livraison suit sa fiche, et l'aperçu à l'écran suit
+  le même ordre (`compareDossierSheets`, `@lfd/backoffice-contracts`).
 
 Comme les exemplaires, ces réglages ne changent pas un dossier déjà rangé.
 Ils vivent sur la ligne du rangement du fournil
-(`production_display_settings.dossier_line_order` et `dossier_calendar`,
+(`production_display_settings.dossier_line_order`, `dossier_calendar` et
+`dossier_sheet_order`,
 `PUT admin/production/settings/display`). Un tirage sans `?parts=` prend les
 parties de la maison (`housePartsOf`, `day-dossier-selection.ts`) ; les nommer
 toutes demande aussi celles que le réglage retire. La simulation du catalogue
-ne lit pas ces deux réglages.
+ne lit pas ces réglages.
 
 ```mermaid
 flowchart LR

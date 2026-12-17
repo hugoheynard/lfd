@@ -118,4 +118,18 @@ describe('DossierContentCard', () => {
 
     expect(wire.sent).toEqual([]);
   });
+
+  it('l’ordre des fiches part seul, et une valeur inconnue ne part pas', async () => {
+    const fixture = await boot({ showSubcategories: true });
+    const select = fixture.debugElement.query(By.css('[data-dossier-sheet-order]'));
+
+    select.triggerEventHandler('valueChange', 'due_time_customer');
+    await settle(fixture);
+    select.triggerEventHandler('valueChange', 'price');
+    await settle(fixture);
+
+    expect(wire.sent).toEqual([
+      { showSubcategories: true, dossierSheetOrder: 'due_time_customer' },
+    ]);
+  });
 });

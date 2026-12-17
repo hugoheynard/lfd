@@ -37,6 +37,7 @@ export class GetProductionGroupingHandler implements IQueryHandler<
       mode: settings.grouping,
       showSubcategories: settings.showSubcategories,
       dossierLineOrder: settings.dossierLineOrder,
+      dossierSheetOrder: settings.dossierSheetOrder,
       shelvesKnown: read.shelvesKnown,
       workstationsKnown: read.workstationsKnown,
       entries: groupingEntriesOf(skus, read.source, settings.showSubcategories),

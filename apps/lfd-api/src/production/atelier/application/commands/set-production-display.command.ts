@@ -1,9 +1,14 @@
-import type { DossierLineOrder, ProductionGrouping } from "@lfd/backoffice-contracts";
+import type {
+  DossierLineOrder,
+  DossierSheetOrder,
+  ProductionGrouping,
+} from "@lfd/backoffice-contracts";
 
 /** Ce qui règle le dossier du jour ; un champ absent ne change pas. */
 export interface DossierContentInput {
   readonly lineOrder?: DossierLineOrder | undefined;
   readonly calendar?: boolean | undefined;
+  readonly sheetOrder?: DossierSheetOrder | undefined;
 }
 
 /**

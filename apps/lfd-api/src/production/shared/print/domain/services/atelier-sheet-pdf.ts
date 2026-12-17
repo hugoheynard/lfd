@@ -2,8 +2,10 @@ import { Buffer } from "node:buffer";
 
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 import {
+  BOLD,
   LEFT,
   MM,
+  REGULAR,
   RIGHT,
   ROW_GRAY,
   WIDTH,
@@ -24,7 +26,7 @@ import { drawLineMentions, lineMentionsHeight } from "./line-mentions-pdf.js";
 import { type CountPaperRow, MADE_TO_ORDER_MENTION } from "./made-to-order.js";
 import { drawRouting } from "./order-routing-pdf.js";
 import { drawExternalOrderNumber } from "./external-order-number-pdf.js";
-import { externalOrderNumberLine } from "./dossier-sheet-head.js";
+import { dossierSheetHeadOf, externalOrderNumberLine } from "./dossier-sheet-head.js";
 import { PaperPages } from "../../../../../platform/pdf/paper-pages.js";
 
 /**
@@ -111,11 +113,18 @@ function drawParties(doc: Doc, order: ProductionOrderSnapshot, top: number): num
   const half = LEFT + WIDTH / 2;
   putCaps(doc, "DESTINATION", half, y);
   y += 5 * MM;
-  put(doc, order.customerLabel, LEFT, y, { size: 14, bold: true, width: half - LEFT - 6 * MM });
+  // Le nom du bon figé, comme au dossier : un sous-compte y porte son principal.
+  const name = dossierSheetHeadOf(order).title;
+  const nameWidth = half - LEFT - 6 * MM;
+  put(doc, name, LEFT, y, { size: 14, bold: true, width: nameWidth });
+  const nameTall = doc.font(BOLD).fontSize(14).heightOfString(name, { width: nameWidth });
   put(doc, order.destination, half, y, { size: 12, width: RIGHT - half });
   // Une adresse longue passe sur deux lignes : le trait descend avec elle.
-  const tall = doc.fontSize(12).heightOfString(order.destination, { width: RIGHT - half });
-  y += Math.max(8 * MM, tall + 3 * MM);
+  const tall = doc
+    .font(REGULAR)
+    .fontSize(12)
+    .heightOfString(order.destination, { width: RIGHT - half });
+  y += Math.max(8 * MM, tall + 3 * MM, nameTall + 2 * MM);
   rule(doc, y, 1);
   return y;
 }

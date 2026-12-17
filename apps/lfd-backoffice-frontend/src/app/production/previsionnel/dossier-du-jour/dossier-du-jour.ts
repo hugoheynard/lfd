@@ -21,11 +21,14 @@ import {
   FoldViewToggleComponent,
   type FoldViewToggleOption,
 } from 'fold-ng';
-import type {
-  ProductionBatchView,
-  ProductionDayResuppliesView,
-  ProductionGroupingView,
+import {
+  compareDossierSheets,
+  type ProductionBatchView,
+  type ProductionDayResuppliesView,
+  type ProductionGroupingView,
+  type SortableDossierSheet,
 } from '@lfd/backoffice-contracts';
+import type { AtelierSheet } from '@lfd/contracts';
 
 import { FicheProduction } from '../../fiche-production/fiche-production';
 import { productionRecap, recapSkus, resupplyPieces, totalPieces } from '../../production-recap';
@@ -63,6 +66,16 @@ function isoDay(date: Date): string {
   const month = `${date.getMonth() + 1}`.padStart(2, '0');
   const day = `${date.getDate()}`.padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** Ce que le tri lit d'une fiche : le nom et l'heure qu'elle affiche. */
+function sortKeyOf(sheet: AtelierSheet): SortableDossierSheet {
+  const { customer, fulfillment, reference } = sheet;
+  return {
+    reference,
+    name: customer.tradeName === '' ? customer.legalName : customer.tradeName,
+    dueAt: fulfillment.window?.start ?? fulfillment.window?.end ?? null,
+  };
 }
 
 /** Demain, par défaut : à la clôture, on tire le service suivant. */
@@ -107,7 +120,7 @@ export function defaultDossierDate(): string {
  * La production n'a pas d'écran de suivi, et le papier ne répond pas : si
  * l'imprimante manque de feuilles, une commande cesse d'exister pour le fournil
  * sans que personne l'apprenne. D'où le lot **compté**, chaque bon **numéroté**,
- * et un tirage **reproductible à l'identique** (ordre par référence, commandes
+ * et un tirage **reproductible à l'identique** (ordre réglé, commandes
  * déjà remises conservées).
  *
  * Le lot est **exhaustif par construction** : aucune commande ne peut être
@@ -165,7 +178,13 @@ export class DossierDuJour {
   /** Le rangement servi des SKU du lot (plan des postes, § 3.7). `null` : pas lu. */
   private readonly grouping = signal<ProductionGroupingView | null>(null);
 
-  protected readonly sheets = computed(() => this.batch()?.sheets ?? []);
+  /** Les fiches dans l'ordre réglé, celui du papier (`day-dossier.ts`). */
+  protected readonly sheets = computed(() => {
+    const order = this.grouping()?.dossierSheetOrder ?? 'reference';
+    return [...(this.batch()?.sheets ?? [])].sort((left, right) =>
+      compareDossierSheets(order, sortKeyOf(left), sortKeyOf(right)),
+    );
+  });
   /**
    * 🔴 Le rangement ou les rayons n'ont-ils pas pu être lus ?
    *

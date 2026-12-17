@@ -23,6 +23,18 @@
       [disabled]="!canWrite() || busy()"
       data-dossier-calendar
     />
+    <fold-select
+      label="Ordre des fiches de commande"
+      hint="Le bon de livraison suit sa fiche. L’heure prévue est celle du créneau, en livraison comme en retrait ; une commande sans heure sort à la fin."
+      [value]="view.dossierSheetOrder ?? 'reference'"
+      (valueChange)="setSheetOrder($event)"
+      [disabled]="!canWrite() || busy()"
+      data-dossier-sheet-order
+    >
+      @for (order of sheetOrders; track order.value) {
+        <option [value]="order.value">{{ order.label }}</option>
+      }
+    </fold-select>
   }
 
   @if (refusal(); as message) {

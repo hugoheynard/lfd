@@ -46,6 +46,7 @@ export class SetProductionDisplayHandler implements ICommandHandler<
         grouping: command.grouping ?? previous.grouping,
         dossierLineOrder: command.dossier.lineOrder ?? previous.dossierLineOrder,
         dossierCalendar: command.dossier.calendar ?? previous.dossierCalendar,
+        dossierSheetOrder: command.dossier.sheetOrder ?? previous.dossierSheetOrder,
       });
       if (previous.equals(next)) {
         return;

@@ -45,6 +45,7 @@ export class ProductionDisplaySettingsController {
       new SetProductionDisplayCommand(body.showSubcategories, staffUserId, body.grouping, {
         lineOrder: body.dossierLineOrder,
         calendar: body.dossierCalendar,
+        sheetOrder: body.dossierSheetOrder,
       }),
     );
   }

@@ -10,6 +10,7 @@ import {
   weekdayLongDate,
   type Doc,
 } from "../../../../platform/pdf/paper-pdf-kit.js";
+import { putOnOneLine } from "../../../../platform/pdf/paper-one-line.js";
 import type { MakeRoom } from "./day-dossier-resupplies-pdf.js";
 
 const TIME_WIDTH = 42 * MM;
@@ -62,7 +63,8 @@ function drawRow(doc: Doc, pickup: CratePickup, top: number): number {
   put(doc, pickup.moment, LEFT, top, { size: 11, bold: true, width: TIME_WIDTH - 2 * MM });
   const clientX = LEFT + TIME_WIDTH;
   const first = pickup.tradeName === "" ? pickup.legalName : pickup.tradeName;
-  put(doc, first, clientX, top, { size: 11, bold: true, width: CLIENT_WIDTH });
+  // Une ligne : un nom long rapetisse plutôt que de passer sur la raison sociale.
+  putOnOneLine(doc, first, clientX, top, { size: 11, bold: true, width: CLIENT_WIDTH });
   if (pickup.tradeName !== "") {
     put(doc, pickup.legalName, clientX, top + LINE_HEIGHT, { size: 9, width: CLIENT_WIDTH });
   }

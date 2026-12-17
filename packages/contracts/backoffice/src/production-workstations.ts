@@ -4,6 +4,7 @@ import type { CatalogFamilyView } from "@lfd/contracts";
 import { serviceDaySchema } from "./day-version.js";
 import {
   type DossierLineOrder,
+  type DossierSheetOrder,
   PRODUCTION_GROUPINGS,
   PRODUCTION_TRACKING_LEVELS,
   type ProductionGrouping,
@@ -264,6 +265,8 @@ export interface ProductionGroupingView {
    * fixtures ; le serveur l'émet toujours.
    */
   readonly dossierLineOrder?: DossierLineOrder;
+  /** L'ordre des fiches de commande du dossier ; son aperçu à l'écran le suit. Facultatif de même. */
+  readonly dossierSheetOrder?: DossierSheetOrder;
   /** `false` : les rayons n'ont pas pu être lus — tout est en « Rayon inconnu ». */
   readonly shelvesKnown: boolean;
   /** `false` : en mode prod, les postes n'ont pas pu être lus — rangé par rayon. */

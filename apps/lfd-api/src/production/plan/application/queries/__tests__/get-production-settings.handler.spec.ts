@@ -47,6 +47,7 @@ describe("GetProductionSettingsHandler", () => {
         grouping: "shelf",
         dossierLineOrder: "quantity",
         dossierCalendar: true,
+        dossierSheetOrder: "reference",
       },
       dossierCopies: {
         cover: 1,
@@ -82,6 +83,7 @@ describe("GetProductionSettingsHandler", () => {
         grouping: "shelf",
         dossierLineOrder: "quantity",
         dossierCalendar: true,
+        dossierSheetOrder: "reference",
       },
       dossierCopies: {
         cover: 1,
@@ -104,6 +106,7 @@ describe("GetProductionSettingsHandler", () => {
       showSubcategories: true,
       dossierLineOrder: "quantity",
       dossierCalendar: true,
+      dossierSheetOrder: "reference",
       grouping: "shelf",
     });
   });
