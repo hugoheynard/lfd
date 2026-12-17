@@ -160,8 +160,9 @@ export function billableSinceWhere(from: Date): Prisma.OrderWhereInput {
 
 /**
  * Un bon passé AU COMPTE et vivant, livré ou non — l'assiette sans sa
- * fenêtre. Les « Bons à constater » en partent : ce sont ceux qui y entreront
- * dès qu'on aura constaté leur remise.
+ * fenêtre. Les « Bons à constater » en partent, avec
+ * {@link cardOrderAwaitingInvoiceWhere} : ce sont ceux qui y entreront dès
+ * qu'on aura constaté leur remise.
  */
 export function accountOrderWhere(): Prisma.OrderWhereInput {
   return {
@@ -180,6 +181,23 @@ export function accountOrderWhere(): Prisma.OrderWhereInput {
 const ACCOUNT_SALE = {
   OR: [{ totalCents: { gt: 0 } }, { intendedSettlement: "account" }],
 } as const satisfies Prisma.OrderWhereInput;
+
+/**
+ * Une commande pro encaissée par carte et vivante : sa facture acquittée
+ * attend la remise, comme celle d'un bon au compte (`outsideCardInvoicing`,
+ * `domain/services/card-invoicing.ts`). Hors de l'assiette du mois : jamais
+ * prélevée, jamais sur une facture de période.
+ */
+export function cardOrderAwaitingInvoiceWhere(): Prisma.OrderWhereInput {
+  return {
+    paymentStatus: "paid",
+    status: { not: "cancelled" },
+    companyId: { not: null },
+    // `NULL` : une commande d'avant la colonne, pro puisqu'elle a une société.
+    OR: [{ clientele: "pro" }, { clientele: null }],
+    totalCents: { gt: 0 },
+  };
+}
 
 /** Le jour de Paris d'un instant, sous la forme d'une colonne `@db.Date`. */
 function parisDayOf(instant: Date): Date {

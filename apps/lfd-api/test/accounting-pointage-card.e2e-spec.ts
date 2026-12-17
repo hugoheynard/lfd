@@ -9,6 +9,8 @@
  *
  * Aucune date absolue : la commande est passée hier, remise aujourd'hui.
  */
+import type { UnconfirmedDeliveriesView } from "@lfd/backoffice-contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";
@@ -18,8 +20,9 @@ import { OutboxRelay } from "../src/platform/outbox/outbox-relay.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { cardPaid } from "./card-payments.js";
 import { setUpEntity } from "./collection-returns-scene.js";
-import { bootstrapE2e, daysAgo, type E2eContext } from "./e2e-harness.js";
+import { bootstrapE2e, daysAgo, jsonBody, placedDaysAgo, type E2eContext } from "./e2e-harness.js";
 import { addBillingAddress, attachTo, createCompany, createUser } from "./factories.js";
+import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { cardGatewayDouble, pickupSite, placeOrder } from "./order-factory.js";
 
 const STAFF = "staff-e2e";
@@ -95,3 +98,54 @@ describe("la facture carte et le pointage", () => {
     expect(await ctx.prisma.orderPointage.count()).toBe(0);
   });
 });
+
+/**
+ * Régression : « À constater » ne lisait que les commandes au compte. Une
+ * commande carte pro servie sans retrait enregistré n'y paraissait pas, et sa
+ * facture ne partait jamais sans que personne le voie.
+ */
+describe("« À constater » et la commande carte", () => {
+  it("la montre une fois payée, et son retrait enregistré après coup fait partir sa facture", async () => {
+    await setUpEntity(staff);
+    const company = await createCompany(ctx.prisma, { raisonSociale: "Chalets Carte" });
+    await addBillingAddress(ctx.prisma, company.id);
+    await ctx.prisma.company.update({
+      where: { id: company.id },
+      data: { vatNumber: "FR40303265045" },
+    });
+    const owner = await createUser(ctx.prisma, { auth0Sub: "constater-carte-owner" });
+    await attachTo(ctx.prisma, owner.id, company.id, CustomerRole.owner);
+    const order = await placeOrder(ctx, {
+      buyerUserId: owner.id,
+      companyId: company.id,
+      settlement: "card",
+      placedAt: new Date(placedDaysAgo(3)),
+      forDay: addDays(instantToLocal(new Date()).day, -1),
+      fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
+    });
+    // Pas encore payée : une tentative de carte n'est pas une commande servie.
+    expect(await unconfirmed()).toEqual([]);
+    await cardPaid(ctx, order.paymentIntentId ?? "");
+    await settle();
+
+    expect(await unconfirmed()).toEqual([order.id]);
+    await staff()
+      .post(`/admin/accounting/adjustments/orders/${order.id}/handover`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ reasonCode: "scan_missed" })
+      .expect(201);
+    await settle();
+
+    expect(await unconfirmed()).toEqual([]);
+    await expect(
+      ctx.prisma.invoice.count({ where: { orders: { some: { orderId: order.id } } } }),
+    ).resolves.toBe(1);
+  });
+});
+
+async function unconfirmed(): Promise<readonly string[]> {
+  const view = jsonBody<UnconfirmedDeliveriesView>(
+    await staff().get("/admin/accounting/adjustments/unconfirmed-deliveries").expect(200),
+  );
+  return view.orders.map((order) => order.orderId);
+}

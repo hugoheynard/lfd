@@ -7,7 +7,7 @@ import {
   UnconfirmedDeliveriesReader,
   type UnconfirmedDelivery,
 } from "../domain/ports/unconfirmed-deliveries.reader.js";
-import { accountOrderWhere } from "./billable-order-criterion.js";
+import { accountOrderWhere, cardOrderAwaitingInvoiceWhere } from "./billable-order-criterion.js";
 
 /** `AAAA-MM-JJ`. */
 const DAY_LENGTH = 10;
@@ -24,7 +24,8 @@ function utcMidnight(day: string): Date {
 }
 
 /**
- * Les bons à constater : l'assiette sans sa fenêtre (`accountOrderWhere`),
+ * Les bons à constater : au compte (l'assiette sans sa fenêtre,
+ * `accountOrderWhere`) ou payés par carte (`cardOrderAwaitingInvoiceWhere`),
  * pas soldés (`settled_on` nul, E6c2 — § 4.3), jour demandé passé. Une
  * commande remise en partie y reste, à son total COMMANDÉ, nommée « en
  * attente du reste » : rien n'est encore facturable — avec le jour prévu du
@@ -41,7 +42,7 @@ export class PrismaUnconfirmedDeliveriesReader extends UnconfirmedDeliveriesRead
   async servedBefore(day: string): Promise<readonly UnconfirmedDelivery[]> {
     const rows = await this.prisma.order.findMany({
       where: {
-        ...accountOrderWhere(),
+        OR: [accountOrderWhere(), cardOrderAwaitingInvoiceWhere()],
         settledOn: null,
         requestedDeliveryDate: { lt: utcMidnight(day) },
       },

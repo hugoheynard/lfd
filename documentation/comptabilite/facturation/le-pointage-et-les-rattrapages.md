@@ -125,6 +125,9 @@ Chacun vit là où on le cherche :
 #### Commandes › « À constater »
 
 Les bons servis jusqu'à aujourd'hui **inclus** dont personne n'a enregistré le retrait : ceux du jour à acheminer y sont aussi (décidé par Hugo le 2026-11-30).
+Les commandes pro **au compte** et celles **payées par carte** y sont : la facture
+de l'une comme de l'autre attend le retrait. Enregistrer le retrait d'une
+commande carte fait partir sa facture acquittée aussitôt.
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
 clôture, qui ne prend que des bons soldés ou remis.
 
