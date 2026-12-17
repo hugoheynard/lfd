@@ -155,6 +155,9 @@ doit donc retomber sur ce que le cabinet a déjà : les **13 premiers caractère
 Un code de 13 caractères ou moins ne bouge jamais. Les longs se coupent ensuite un
 par un (`assigned_at`, puis `payer_company_id`).
 
+**Aucun homonyme parmi les clients déjà importés** (Hugo, 2026-12-17). Le contrôle
+qui suit reste dans la migration, pour les codes figés depuis.
+
 Un cas ne se décide pas seul : deux clients dont les codes deviennent **identiques**
 une fois coupés, ou un homonyme qui perd son `-2`. S'ils sont tous deux déjà
 importés, le cabinet les a mêlés dans un même compte. La migration s'arrête
