@@ -671,6 +671,13 @@ model CatalogItemOverride {
   /// Sans réservation, la valeur ne joue pas. Valeurs tenues par un CHECK.
   reservedVisibility String @default("hidden") @map("reserved_visibility")
 
+  /// Qui peut commander l'article : `everyone`, `selected_accounts` (les
+  /// comptes réservataires, personne sans réservation) ou `staff_only`
+  /// (l'équipe saisit, aucun client ne le voit). `NULL` = jamais décidé ici :
+  /// la case « sur mesure » du référentiel et les réservations décident
+  /// (`plan-qui-peut-commander.md`, A2). Valeurs tenues par un CHECK.
+  orderAccess String? @map("order_access")
+
   @@map("catalog_item_overrides")
   @@schema("public")
 }

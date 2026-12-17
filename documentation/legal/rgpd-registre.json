@@ -1602,6 +1602,15 @@
       "information": false
     },
     {
+      "colonne": "public.ledger_export.created_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `ledger_export`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.account_bank_export.imported_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

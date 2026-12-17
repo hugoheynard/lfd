@@ -9,6 +9,7 @@ import {
 } from "../domain/served-to-viewer.js";
 import type { MenuMark } from "../domain/sub-account-menu-verdict.js";
 import { DECISION_COLUMNS } from "./catalog-decision-columns.js";
+import { orderAccessOfRow } from "./order-access-column.js";
 import { reservedVisibilityOf } from "./reserved-visibility-column.js";
 
 /**
@@ -20,6 +21,7 @@ import { reservedVisibilityOf } from "./reserved-visibility-column.js";
 export const ACCESS_DECISION_COLUMNS = {
   ...DECISION_COLUMNS,
   reservedVisibility: true,
+  orderAccess: true,
 } as const;
 
 /**
@@ -52,6 +54,7 @@ export interface AccessRow {
     readonly isHidden: boolean;
     readonly isHiddenPublic: boolean;
     readonly reservedVisibility: string;
+    readonly orderAccess: string | null;
   } | null;
   readonly _count: { readonly reservations: number };
   readonly reservations: readonly { readonly companyId: string }[];
@@ -59,14 +62,17 @@ export interface AccessRow {
 
 /** Ce que `servedTo` et `servedToResupply` lisent d'une ligne du miroir. */
 export function servableItemOf(row: AccessRow): ServableItem {
+  const orderAccess = orderAccessOfRow(row);
   return {
     audience: catalogAudienceOf(row.audience),
     isHidden: row.override?.isHidden ?? false,
     isHiddenPublic: row.override?.isHiddenPublic ?? false,
     publicReviewPending: row.publicReviewPending,
     proReviewPending: row.proReviewPending,
-    isReserved: row._count.reservations > 0,
-    isCustomRecipe: row.customRecipe,
+    // Hors de « certains clients », les réservations restantes ne comptent plus.
+    isReserved: orderAccess === "selected_accounts" && row._count.reservations > 0,
+    isCustomRecipe: orderAccess === "selected_accounts",
+    orderAccess,
   };
 }
 
@@ -76,6 +82,8 @@ export interface ItemAccess {
   readonly mark: CatalogReservationMark;
   /** La carte du sous-compte (`carte-des-sites.md`, § 3.4). */
   readonly menu: MenuMark;
+  /** « Équipe seulement » : ce que la saisie de l'équipe ajoute au rayon du client. */
+  readonly staffOnly?: true;
 }
 
 /** Ce que la carte lit d'une ligne : ses deux SKU, et la lignée de sa famille. */
@@ -100,5 +108,6 @@ export function accessOf(
     verdict: servedToViewer(item, reservation, viewer, subject),
     mark: reservationMarkOf(item, reservation, viewer),
     menu: menuMarkFor(subject, viewer),
+    ...(item.orderAccess === "staff_only" ? { staffOnly: true as const } : {}),
   };
 }

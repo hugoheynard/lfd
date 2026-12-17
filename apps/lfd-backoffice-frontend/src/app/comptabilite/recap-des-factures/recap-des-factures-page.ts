@@ -145,7 +145,7 @@ export class RecapDesFacturesPage {
   private readonly permissions = inject(PermissionsStore);
 
   /**
-   * L'export VE3 part sur une route Finance seule : sans `company_finance:read`,
+   * L'export comptable part sur une route Finance seule : sans `company_finance:read`,
    * ni la barre ni son appel. Le récap, lui, reste sous `b2b_accounting`.
    */
   protected readonly canExportLedger = computed(() => this.permissions.can('company_finance:read'));

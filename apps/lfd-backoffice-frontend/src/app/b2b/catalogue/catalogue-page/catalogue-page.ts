@@ -15,6 +15,8 @@ import {
   type FoldViewToggleOption,
 } from 'fold-ng';
 
+import type { OrderAccess } from '@lfd/backoffice-contracts';
+
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { CsvExportButton } from '../../../shared/download/csv-export-button/csv-export-button';
@@ -37,6 +39,7 @@ import {
   type PublishedRow,
   type PublishedShelf,
 } from '../published-catalogue';
+import { ORDER_ACCESS_LABELS } from '../order-access';
 import { ReviewCallout, type ReviewApproval } from '../review-callout/review-callout';
 import { ShelfCatalogue } from '../shelf-catalogue/shelf-catalogue';
 
@@ -99,7 +102,7 @@ export class CataloguePage {
 
   /**
    * Le sur mesure a son droit à part (Hugo, 2026-10-30) : sans sa lecture, ni
-   * compte des réservataires ni « Attribuer… », et la liste des marqueurs n'est pas demandée —
+   * compte des réservataires ni « Choisir les clients… », et la liste des marqueurs n'est pas demandée —
    * le serveur la refuserait et ferait tomber toute la page.
    */
   protected readonly canSeeMadeToOrder = computed(() =>
@@ -121,6 +124,9 @@ export class CataloguePage {
 
   /** Une validation est en vol : les boutons du callout attendent. */
   protected readonly approving = signal(false);
+
+  /** Un changement d'accès est en vol. */
+  protected readonly settingAccess = signal(false);
 
   /**
    * Le filtre de recherche. Quarante lignes ne se parcourent pas à l'œil : sans
@@ -233,6 +239,28 @@ export class CataloguePage {
       return;
     }
     await this.refreshRows([row.variant.sku]);
+  }
+
+  /** « Qui peut le commander » (`plan-qui-peut-commander.md`, A5), puis la ligne relue. */
+  protected async changeAccess(change: { row: PublishedRow; access: OrderAccess }): Promise<void> {
+    const { row, access } = change;
+    this.settingAccess.set(true);
+    try {
+      await this.catalogue.setOrderAccess(row.variant.sku, access);
+      this.notify.success(`${rowName(row)} : ${ORDER_ACCESS_LABELS[access].toLowerCase()}.`);
+    } catch (error) {
+      this.notify.error(error, "Le réglage n'a pas pu être enregistré.");
+      this.settingAccess.set(false);
+      return;
+    }
+    try {
+      await this.refreshRows([row.variant.sku]);
+      if (this.canSeeMadeToOrder()) {
+        await this.reloadMarks();
+      }
+    } finally {
+      this.settingAccess.set(false);
+    }
   }
 
   /**

@@ -39,6 +39,7 @@ const OVERRIDE = {
   isHidden: false,
   isHiddenPublic: false,
   reservedVisibility: "visible_locked",
+  orderAccess: null,
 };
 const B_LOCKED = proViewer({ companyId: "co_b", activePrincipalId: null }, "served_and_locked");
 const A = proViewer({ companyId: "co_a", activePrincipalId: null });

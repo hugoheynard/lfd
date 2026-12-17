@@ -67,7 +67,7 @@ function rig(options = new InMemoryShelfOptionGroups()) {
     ]),
   );
   return {
-    handler: new ReadCustomerShelfPricesHandler(companies, shelf, options),
+    handler: new ReadCustomerShelfPricesHandler(companies, shelf, options, computation.pricing),
     shelf,
     computation,
   };

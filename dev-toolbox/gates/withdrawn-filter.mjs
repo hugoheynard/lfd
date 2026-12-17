@@ -113,6 +113,10 @@ const ALLOWED = new Set([
   // négocié vérifie (`documentation/pricing/mercuriales/l-avenant-date.md`, § 6, 2026-10-30) :
   // elle PORTE le filtre (`...STILL_SOLD`) — on ne reporte pas sur un retiré.
   "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-detachment-origin.reader.ts",
+  // Qui peut commander un article (`plan-qui-peut-commander.md`) : le geste
+  // PORTE le filtre ; la lecture des origines, exempte et écrite, lit l'accès
+  // d'un article retiré sans le remettre en vente.
+  "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/prisma-article-accesses.ts",
   // La lignée de détachement sous laquelle les rapports par article
   // regroupent (`plan-pro-voit-les-declinaisons.md`, L7d-bis, 2026-10-30) :
   // exempte et écrite — une filiation, pas une mise en vente ; la référence

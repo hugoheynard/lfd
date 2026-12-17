@@ -17,7 +17,7 @@ const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/u;
 
 /**
  * Le journal VE3 en CSV : `;`, virgule décimale, UTF-8 avec BOM, CRLF —
- * les mêmes cellules que les autres CSV du service. Un mois sans pièce rend
+ * les mêmes cellules que les autres CSV du service. Aucune ligne rend
  * l'en-tête seul. Le fichier recopie les lignes, il ne calcule rien.
  */
 export function ledgerCsv(lines: readonly LedgerLine[]): string {

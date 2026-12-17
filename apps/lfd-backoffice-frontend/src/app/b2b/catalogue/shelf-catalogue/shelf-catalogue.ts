@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CatalogScreenItemView, MadeToOrderMarkView } from '@lfd/backoffice-contracts';
+import type {
+  CatalogScreenItemView,
+  MadeToOrderMarkView,
+  OrderAccess,
+} from '@lfd/backoffice-contracts';
 import { formatEuros } from '@lfd/catalog-ui';
 import { htMillicentsOf, MILLICENTS_PER_CENT, ttcCentsFromHtMillicents } from '@lfd/money';
 import {
@@ -18,6 +22,7 @@ import {
 
 import type { ShopAudience } from '../catalogue.service';
 import { customRecipeLabel, reservationCountLabel } from '../made-to-order';
+import { OrderAccessCell } from '../order-access-cell/order-access-cell';
 import { PublishedCell } from '../published-cell/published-cell';
 import type { ReviewApproval } from '../review-callout/review-callout';
 import { ReviewRowNote } from '../review-row-note/review-row-note';
@@ -76,6 +81,7 @@ import {
     FoldDataTableCellDirective,
     FoldDataTableRowNoteDirective,
     FoldPageSectionComponent,
+    OrderAccessCell,
     PublishedCell,
     ReviewRowNote,
     RouterLink,
@@ -95,11 +101,14 @@ export class ShelfCatalogue {
    */
   readonly marks = input<ReadonlyMap<string, MadeToOrderMarkView>>(new Map());
 
-  /** Le droit de lire le sur mesure (`lfc_made_to_order:read`) : sans lui, pas d'« Attribuer… ». */
+  /** Le droit de lire le sur mesure (`lfc_made_to_order:read`) : sans lui, pas d'« Choisir les clients… ». */
   readonly madeToOrderEnabled = input(false);
 
   /** Ouvrir l'attribution d'un article sur mesure. */
   readonly madeToOrderOpened = output<PublishedRow>();
+
+  /** « Qui peut le commander » a changé, choix confirmé dans la cellule. */
+  readonly accessChanged = output<{ row: PublishedRow; access: OrderAccess }>();
 
   /** Une validation est en vol : les boutons des notes attendent. */
   readonly busy = input(false);
@@ -119,6 +128,11 @@ export class ShelfCatalogue {
 
   protected markOf(row: PublishedRow): MadeToOrderMarkView | undefined {
     return this.marks().get(row.variant.sku);
+  }
+
+  /** Le nombre de comptes choisis — `null` sans le droit de les lire. */
+  protected accountsOf(row: PublishedRow): number | null {
+    return this.madeToOrderEnabled() ? (this.markOf(row)?.reservationCount ?? 0) : null;
   }
 
   protected readonly reservedLabel = (row: PublishedRow): string | null =>
@@ -146,6 +160,7 @@ export class ShelfCatalogue {
     { key: 'article', label: 'Article' },
     // L'audience du RÉFÉRENTIEL — ce qu'il vend, avant tout masquage d'ici.
     { key: 'audience', label: 'Audience', width: '8rem' },
+    { key: 'access', label: 'Qui peut le commander', width: '13rem' },
     // 🔴 **Deux lignes, et deux UNITÉS** (Hugo, 2026-09-21). Le référentiel
     // envoie les deux prix ; n'en montrer qu'un faisait passer le tarif du
     // canal professionnel pour « le » tarif du PIM.

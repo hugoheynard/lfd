@@ -31,6 +31,23 @@ export const setReservedVisibilityPayloadSchema = z.object({
 export type SetReservedVisibilityPayload = z.infer<typeof setReservedVisibilityPayloadSchema>;
 
 /**
+ * **Qui peut commander un article** — le réglage unique du Catalogue publié
+ * (`documentation/catalogue/plan-qui-peut-commander.md`). Une valeur de donnée,
+ * rangée telle quelle en base.
+ *
+ * - `everyone` : toute la clientèle de l'article ;
+ * - `selected_accounts` : les seuls comptes choisis — personne s'il n'y en a pas
+ *   (l'ancien « sur mesure ») ;
+ * - `staff_only` : aucun client ne le voit ; l'équipe le saisit pour un pro.
+ */
+export const ORDER_ACCESSES = ["everyone", "selected_accounts", "staff_only"] as const;
+export type OrderAccess = (typeof ORDER_ACCESSES)[number];
+
+/** Régler qui peut commander un article (`PUT admin/catalog/:sku/order-access`). */
+export const setOrderAccessPayloadSchema = z.object({ access: z.enum(ORDER_ACCESSES) });
+export type SetOrderAccessPayload = z.infer<typeof setOrderAccessPayloadSchema>;
+
+/**
  * Le réglage d'un article qui en porte un — sur mesure (fait de la fiche), ou
  * réservé à au moins une société (`GET admin/catalog/made-to-order`). Les autres n'y sont pas :
  * l'écran les joint au catalogue par SKU, et un article absent n'a rien de

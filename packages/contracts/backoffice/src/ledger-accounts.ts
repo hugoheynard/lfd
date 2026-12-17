@@ -10,12 +10,12 @@ import { z } from "zod";
 export const LEDGER_CODE_PATTERN = /^C[A-Z0-9]+(?:-\d+)?$/;
 
 /**
- * La longueur admise, `C` et rang compris. Une borne technique : la limite du
- * logiciel du cabinet n'est pas connue, et se pose ici avant de figer un code.
+ * La longueur admise : `C` et 12 caractères, rang d'homonyme compris (décidé
+ * par Hugo le 2026-12-17). Le logiciel du cabinet coupe au-delà.
  */
-export const LEDGER_CODE_MAX_LENGTH = 32;
+export const LEDGER_CODE_MAX_LENGTH = 13;
 
-/** Le code du refus de l'export VE3 quand des clients du mois n'ont pas de code figé. */
+/** La raison qui retient une pièce de l'export VE3 quand un client n'a pas de code figé. */
 export const LEDGER_EXPORT_MISSING_CODES = "accounting.ledger_export.missing_codes";
 
 /** Ce qu'une validation accepte d'un coup : tous les clients facturés, avec de la marge. */

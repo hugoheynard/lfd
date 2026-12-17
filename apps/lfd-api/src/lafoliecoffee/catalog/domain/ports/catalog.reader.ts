@@ -70,6 +70,8 @@ export interface ResolvedCatalogItem {
    * l'étiquette « hors carte ». Se lit avec `reservation` par `isOrderable`.
    */
   readonly menu: MenuMark;
+  /** « Équipe seulement » : rendu au personnel et à la saisie de l'équipe, jamais à un client. */
+  readonly staffOnly?: true;
   /**
    * Les traductions de `name`, `note`, `description` et `categoryName` (lot des langues,
    * 2026-10-18). Vides tant que rien n'est reçu : la vitrine sert alors le

@@ -205,6 +205,10 @@ export const ACCOUNTING_FACTS = {
   ),
   /** Le code comptable d'un payeur est validé, et figé ; sujet : le payeur. */
   "payer.ledger_code_assigned": fact(payload({ subjectLabel: subjectLabel(), code: z.string() })),
+  /** Un fichier de l'export comptable est généré ; sujet : la société émettrice. */
+  "ledger_export.created": fact(
+    payload({ subjectLabel: subjectLabel(), reference: z.string().min(1), pieceCount: count() }),
+  ),
   /**
    * Une FACTURE LIBRE est émise par le staff (`plan-facture-libre.md`, § 2.7) ;
    * sujet : la facture, nommée par son numéro. `buyerName` : l'acheteur figé

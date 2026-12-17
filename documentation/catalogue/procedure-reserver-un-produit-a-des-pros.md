@@ -14,35 +14,29 @@ selon le réglage. Les particuliers ne le voient jamais.
 
 ```mermaid
 flowchart LR
-    A["1. Référentiel<br/>case « Sur mesure »"] --> B["2. Fiche client<br/>« Articles réservés »"]
-    B --> C["3. Catalogue publié<br/>« Attribuer… »<br/>ce que voient les autres pros"]
+    A["1. Catalogue publié<br/>« Certains clients »"] --> B["2. Fiche client<br/>« Articles réservés »"]
+    B --> C["3. Catalogue publié<br/>« Choisir les clients… »<br/>ce que voient les autres pros"]
     C --> D["4. Fiche client<br/>Tarifs<br/>le prix du client"]
 ```
 
-**1. Déclarer la déclinaison sur mesure** — au **Référentiel**, sur la fiche
-du produit, ouvrir l'onglet de la déclinaison, carte **« Identité de la
-déclinaison »**, cocher **« Sur mesure »**. La case s'enregistre tout de
-suite, à part de « Tout enregistrer ».
+**1. Régler « Qui peut le commander »** — dans **Gestion Boutique › Catalogue
+publié**, sur la ligne du produit, choisir **« Certains clients »**, lire ce qui
+va changer, puis **« Appliquer »**. À faire **avant** de valider un produit neuf.
 
-- La case vaut pour **cette déclinaison seulement** : une fiche peut avoir
-  une déclinaison sur mesure et les autres ouvertes à tous. Pour tout le
-  produit, cocher chaque déclinaison.
-- 🔒 **Le défaut d'une fiche sans vignettes ne peut pas être sur mesure** :
-  le rayon ne montrerait que lui, et la fiche disparaîtrait pour tous. Le
-  serveur refuse, la case revient et le message le dit : cocher « montrer
-  chaque déclinaison en vignette », ou choisir un autre défaut.
+- Le réglage vaut pour **cette déclinaison seulement**.
 - La fiche reste en audience « pro », comme d'habitude.
 - 🔒 **Tant qu'aucun compte ne lui est attribué, aucun pro ne voit cette
   déclinaison**, et
   aucun particulier. C'est voulu : un produit fait pour un client ne peut pas
   apparaître chez tous les pros pendant qu'on le prépare.
 
-**2. Le réserver à un compte** — dans **Comptes clients**, ouvrir la fiche du
+**2. Le réserver à un compte** — sur la même ligne, **« Choisir les
+clients… »**, puis « Ajouter un client ». Ou, par l'autre bout, dans **Comptes clients**, ouvrir la fiche du
 client, onglet **« Articles réservés »**, champ **« Réserver un article à ce
 compte »** : chercher le produit par son nom ou sa référence, l'ajouter.
 
-- Seuls les produits cochés **« Sur mesure »** au geste 1 y sont proposés :
-  un produit absent de la liste n'a pas encore sa case.
+- Seuls les produits réglés sur **« Certains clients »** au geste 1 y sont
+  proposés.
 
 - **Un compte principal** : ses sites en profitent aussi. L'onglet du site
   les montre « via » le principal, en lecture seule.
@@ -51,7 +45,7 @@ compte »** : chercher le produit par son nom ou sa référence, l'ajouter.
 - Répéter pour chaque compte concerné.
 
 **3. Régler ce que voient les autres pros** — dans **Catalogue publié**, le
-produit porte un badge et un bouton **« Attribuer… »**. Le panneau montre à
+produit porte un badge et un bouton **« Choisir les clients… »**. Le panneau montre à
 qui il est réservé (avec un lien vers chaque fiche) et propose :
 
 | Réglage                       | Les autres pros…                                    |
@@ -65,13 +59,13 @@ droit, donc le produit réservé apparaît pour lui seul.
 
 ### Ce que voit chacun
 
-| Qui                                 | Le produit sur mesure                                                            |
-| ----------------------------------- | -------------------------------------------------------------------------------- |
-| Un compte à qui il est réservé      | dans son catalogue, commandable, à son prix                                      |
-| Un site dont le principal l'a       | pareil                                                                           |
-| Un autre pro                        | rien, ou grisé « Réservé à un autre compte » (réglage 3)                         |
-| Un pro non connecté, un particulier | jamais                                                                           |
-| L'équipe au back-office             | tout, avec le badge (« Sur mesure · à attribuer » s'il n'est réservé à personne) |
+| Qui                                 | Le produit sur mesure                                                       |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| Un compte à qui il est réservé      | dans son catalogue, commandable, à son prix                                 |
+| Un site dont le principal l'a       | pareil                                                                      |
+| Un autre pro                        | rien, ou grisé « Réservé à un autre compte » (réglage 3)                    |
+| Un pro non connecté, un particulier | jamais                                                                      |
+| L'équipe au back-office             | tout, avec le badge (« aucun compte choisi » s'il n'est réservé à personne) |
 
 ### Avant la première fois
 
@@ -80,8 +74,8 @@ droit, donc le produit réservé apparaît pour lui seul.
   décider qu'un produit est masqué ne dit pas à qui il est réservé. À
   accorder dans l'écran **Rôles** de l'administration (`/admin/roles`), aux
   rôles concernés, administrateur compris.
-- **Un produit déjà vendu à tous** que l'on passe sur mesure **disparaît**
-  du catalogue de tous les pros dès que la case est cochée, tant qu'aucun
+- **Un produit déjà vendu à tous** que l'on passe à « Certains clients » **disparaît**
+  du catalogue de tous les pros aussitôt, tant qu'aucun
   compte ne lui est réservé. Les commandes déjà passées gardent leurs lignes
   et leurs prix.
 
@@ -99,16 +93,13 @@ le fournil et le colisage : [`plan-sur-mesure-partout.md`](plan-sur-mesure-parto
 
 ### Qui tient quoi
 
-- **Le fait « sur mesure » appartient au référentiel, par déclinaison**
-  (`pim.product_variants.custom_recipe` ;
-  [`plan-sur-mesure-par-declinaison.md`](plan-sur-mesure-par-declinaison.md)),
-  posé par la case de la déclinaison
-  (`apps/lfd-backoffice-frontend/src/app/pim/catalogue/product-form/form-sections/variant-custom-recipe/`,
-  route `PUT /pim/catalogue/products/:id/variants/:variantId/custom-recipe`,
-  fait `product.variant_custom_recipe_changed`). `pim.products.custom_recipe`
-  est une colonne morte, plus lue ni écrite.
-  Il traverse le canal `pim/channels/b2b-platform/` vers le commerce
-  (`catalog_items.custom_recipe`). Le référentiel ne connaît aucun compte.
+- **« Qui peut le commander » appartient au commerce**
+  (`catalog_item_overrides.order_access`, route
+  `PUT /admin/catalog/:sku/order-access`,
+  [`plan-qui-peut-commander.md`](plan-qui-peut-commander.md)). Tant que rien n'y
+  est décidé, la case du référentiel (`pim.product_variants.custom_recipe`,
+  recopiée en `catalog_items.custom_recipe`) et les réservations décident : son
+  écran est retiré, sa valeur est encore lue.
 - **La réservation appartient au commerce** (`src/lafoliecoffee/catalog`) :
   une ligne par couple article × société, et la visibilité `hidden` /
   `visible_locked` par article. Commandes `ReserveArticleCommand`,

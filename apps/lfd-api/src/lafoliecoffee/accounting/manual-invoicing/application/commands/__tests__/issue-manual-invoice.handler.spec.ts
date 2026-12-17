@@ -147,7 +147,7 @@ describe("IssueManualInvoiceHandler", () => {
         payerKind: "one_off",
         legalName: "Traiteur Martin SARL",
         siren: "732829320",
-        code: "CTRAITEURMARTIN",
+        code: "CTRAITEURMART",
       },
     ]);
     const state = w.invoices.inserted[0]?.toState();

@@ -45,4 +45,13 @@ export const COMMERCE_MADE_TO_ORDER_FACTS = {
       visibility: z.enum(["hidden", "visible_locked"]),
     }),
   ),
+  /** Qui peut commander l'article, avant et après le geste. */
+  "catalog_item.order_access_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      sku: z.string(),
+      from: z.enum(["everyone", "selected_accounts", "staff_only"]),
+      to: z.enum(["everyone", "selected_accounts", "staff_only"]),
+    }),
+  ),
 } as const satisfies JournalFactFamily;

@@ -101,6 +101,13 @@ export const RESERVED_VISIBILITY = domain('visibilité d’un article réservé'
   visible_locked: 'Visible, non commandable',
 });
 
+/** Qui peut commander un article (`catalog_item.order_access_changed`). */
+export const ORDER_ACCESS = domain('qui peut commander un article', {
+  everyone: 'Tout le monde',
+  selected_accounts: 'Certains clients',
+  staff_only: 'Équipe seulement',
+});
+
 export const COMMERCE_VALUES: ValueFamily = {
   enums: [
     LEAD_STATUS,
@@ -114,6 +121,7 @@ export const COMMERCE_VALUES: ValueFamily = {
     SUGGESTION_PLACEMENT,
     SUGGESTION_ORDER,
     RESERVED_VISIBILITY,
+    ORDER_ACCESS,
   ],
   literals: {
     // `lead.converted` : converti à la main, ou rapproché à l'inscription.

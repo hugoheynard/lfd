@@ -7,6 +7,9 @@
 > deux fois par `vitruve` le même jour (v1 et v2) ; cette v3 intègre ses
 > objections et les décisions de Hugo qui ont suivi.
 >
+> 🔴 **F3 ne se réapplique pas** : remplacé par
+> [`plan-qui-peut-commander.md`](plan-qui-peut-commander.md) (Hugo, 2026-12-17).
+>
 > Origine : le « Pain de campagne 2kg » (P-MCABJN-3), décoché « sur mesure »
 > au référentiel, gardait ses quatre comptes attribués au commerce — donc
 > restait caché à tous les autres pros, sans écran pour les retirer.

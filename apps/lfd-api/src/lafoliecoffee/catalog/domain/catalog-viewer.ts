@@ -49,6 +49,12 @@ export interface ProCatalogViewer {
    * `OrderLinePricing.minimumsOf` le construit, par {@link keptLinesViewer}.
    */
   readonly waiveReservation?: true;
+  /**
+   * L'équipe saisit pour ce compte : les articles « Équipe seulement » lui sont
+   * ouverts (`plan-qui-peut-commander.md`, A4). Seul `CatalogViewers.forBilling`
+   * le pose ; un rayon gardé en cache ne le porte jamais.
+   */
+  readonly staffEntry?: true;
 }
 
 export interface StaffCatalogViewer {

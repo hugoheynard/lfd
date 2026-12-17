@@ -60,6 +60,7 @@ function line(overrides: Partial<CatalogAdminItemView>): CatalogAdminItemView {
     isFeaturedPro: false,
     isFeaturedPublic: false,
     isCustomRecipe: false,
+    orderAccess: "everyone",
     isReserved: false,
     operationOnly: false,
     decidedBy: null,

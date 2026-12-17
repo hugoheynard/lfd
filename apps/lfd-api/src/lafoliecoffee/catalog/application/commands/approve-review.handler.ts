@@ -9,6 +9,8 @@ import {
   CatalogItemPublicReviewApprovedEvent,
   type CatalogItemSubject,
 } from "../../domain/events/catalog-item.events.js";
+import { ArticleAccesses } from "../../domain/ports/article-accesses.js";
+import { DetachedFromRestrictedError } from "../../domain/errors/made-to-order-errors.js";
 import { CatalogItemRepository } from "../../domain/ports/catalog-item.repository.js";
 import type { ShopAudience } from "../../domain/ports/catalog.reader.js";
 import { ApproveReviewCommand } from "./approve-review.command.js";
@@ -40,6 +42,7 @@ const APPROVED: Readonly<Record<ShopAudience, (item: CatalogItemSubject) => Jour
 export class ApproveReviewHandler implements ICommandHandler<ApproveReviewCommand, void> {
   constructor(
     private readonly items: CatalogItemRepository,
+    private readonly accesses: ArticleAccesses,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
   ) {}
@@ -59,8 +62,46 @@ export class ApproveReviewHandler implements ICommandHandler<ApproveReviewComman
       if (changed.length === 0) {
         return;
       }
+      await this.refuseSilentOpening(changed);
       await this.items.saveReviewStates(changed);
       await this.events.publishTracedAll(facts);
     });
   }
+
+  /**
+   * Une déclinaison détachée arrive sous un SKU neuf, sans l'accès de son
+   * origine : la valider l'ouvrirait à tous, recette d'un client comprise.
+   *
+   * @throws {DetachedFromRestrictedError} son origine est restreinte, et rien n'est décidé ici.
+   */
+  private async refuseSilentOpening(changed: readonly CatalogItem[]): Promise<void> {
+    const detached = changed.filter((item) => originSkusOf(item).length > 0);
+    if (detached.length === 0) {
+      return;
+    }
+    const known = await this.accesses.loadAnyOf(
+      detached.flatMap((item) => [item.sku, ...originSkusOf(item)]),
+    );
+    for (const item of detached) {
+      const own = known.get(item.sku);
+      const origin = originSkusOf(item)
+        .map((sku) => known.get(sku))
+        .find((access) => access !== undefined);
+      if (
+        own?.effective === "everyone" &&
+        !own.isDecided &&
+        origin !== undefined &&
+        origin.effective !== "everyone"
+      ) {
+        throw new DetachedFromRestrictedError(item.name, origin.sku);
+      }
+    }
+  }
+}
+
+/** Les SKU dont l'article descend, le plus précis d'abord. */
+function originSkusOf(item: CatalogItem): readonly string[] {
+  return [item.detachedFromVariantSku, item.detachedFromSku].filter(
+    (sku): sku is string => sku !== null && sku !== item.sku,
+  );
 }

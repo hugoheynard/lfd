@@ -7,7 +7,7 @@ export interface LedgerVatShare {
   readonly vatCents: number;
 }
 
-/** Une pièce émise du mois, ce qu'il faut pour l'écrire au journal des ventes. */
+/** Une pièce émise, ce qu'il faut pour l'écrire au journal des ventes. */
 export interface LedgerPiece {
   readonly id: string;
   readonly number: string;
@@ -26,26 +26,30 @@ export interface LedgerPiece {
 }
 
 /**
- * **Les pièces émises d'une société par une application pour un mois civil**
- * — factures et avoirs, dans l'ordre des rangs, avec leur ventilation par taux relue par
- * le bloc qui l'écrit : l'export comptable ne relit pas le JSON de la pièce
- * avec une seconde définition. Une application ne reçoit que ses pièces :
- * ses comptes de ventes ne valent que pour elles, et une seconde application
- * émettant sous la même société a sa propre liste.
+ * **Les pièces émises par une application, pour le journal des ventes** —
+ * factures et avoirs, avec leur ventilation par taux relue par le bloc qui
+ * l'écrit : l'export comptable ne relit pas le JSON de la pièce avec une
+ * seconde définition. Une application ne reçoit que ses pièces : ses comptes de
+ * ventes ne valent que pour elles.
+ *
+ * Deux lectures, parce que l'appelant sait ce qu'il a déjà exporté et ce bloc
+ * non : les identifiants de tout, puis les seules pièces qu'il lui manque.
  */
-export abstract class EntityMonthLedger {
+export abstract class EntityLedger {
   /**
+   * Les identifiants des pièces, par société, dans l'ordre des rangs. Une
+   * société sans pièce est absente.
+   *
    * `issuingApplication` : la valeur opaque que l'application pose sur ses
-   * demandes (`lafoliecoffee`). `month` de 1 à 12. Un mois sans pièce rend une liste vide ; une société
-   * inconnue aussi — son existence se juge au canal `legal-entities`.
+   * demandes (`lafoliecoffee`).
+   */
+  abstract idsByEntity(issuingApplication: string): Promise<ReadonlyMap<string, readonly string[]>>;
+
+  /**
+   * Ces pièces, dans l'ordre des rangs.
    *
    * @throws {UnreadableInvoiceError} une pièce dont la ventilation ou
-   *   l'acheteur sort du schéma : tout le mois est refusé, jamais rendu à moitié.
+   *   l'acheteur sort du schéma : tout le lot est refusé, jamais rendu à moitié.
    */
-  abstract of(
-    legalEntityId: string,
-    issuingApplication: string,
-    year: number,
-    month: number,
-  ): Promise<readonly LedgerPiece[]>;
+  abstract pieces(invoiceIds: readonly string[]): Promise<readonly LedgerPiece[]>;
 }

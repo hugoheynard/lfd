@@ -27,6 +27,7 @@ function variant(
     isFeaturedPro: false,
     isFeaturedPublic: false,
     isCustomRecipe: false,
+    orderAccess: "everyone",
     isReserved: false,
     operationOnly: false,
     decidedBy: null,

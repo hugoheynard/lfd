@@ -7,6 +7,8 @@ import {
   REVIEW_BATCH_MAX,
   type SetCatalogFeaturedPayload,
   type SetMaskingPayload,
+  type OrderAccess,
+  type SetOrderAccessPayload,
   type CatalogAdminItemView,
   type CatalogScreenRowsView,
   type CatalogScreenView,
@@ -111,6 +113,15 @@ export class CatalogueService {
         audience,
         hidden,
       } satisfies SetMaskingPayload),
+    );
+  }
+
+  /** **Régler qui peut commander un article** (`plan-qui-peut-commander.md`, A5). */
+  async setOrderAccess(sku: string, access: OrderAccess): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`${B2B_API_BASE}/admin/catalog/${encodeURIComponent(sku)}/order-access`, {
+        access,
+      } satisfies SetOrderAccessPayload),
     );
   }
 

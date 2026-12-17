@@ -12,6 +12,7 @@ import { publicByContextOf } from "./public-by-context.js";
 import { STILL_SOLD } from "./sellable-filter.js";
 import { CatalogAdminReader } from "../domain/ports/catalog-admin.reader.js";
 import { catalogAudienceOf } from "../domain/served-to.js";
+import { orderAccessOfRow } from "./order-access-column.js";
 import { DECISION_COLUMNS } from "./catalog-decision-columns.js";
 
 /** La ligne rendue par Prisma, famille et décision jointes. */
@@ -46,6 +47,7 @@ interface AdminRow {
     readonly isFeaturedPublic: boolean;
     readonly decidedBy: string | null;
     readonly decidedAt: Date;
+    readonly orderAccess: string | null;
   } | null;
   readonly _count: { readonly reservations: number };
 }
@@ -68,7 +70,7 @@ export class PrismaCatalogAdminReader extends CatalogAdminReader {
       where: { ...STILL_SOLD },
       include: {
         category: true,
-        override: { select: DECISION_COLUMNS },
+        override: { select: { ...DECISION_COLUMNS, orderAccess: true } },
         _count: { select: { reservations: true } },
       },
       // 🔴 `sku` DÉPARTAGE, et ce n'est pas de la coquetterie : le référentiel
@@ -96,6 +98,7 @@ export class PrismaCatalogAdminReader extends CatalogAdminReader {
  * seul depuis le lot D (2026-10-15) : la plateforme ne décide plus de prix.
  */
 function toView(row: AdminRow, authors: StaffAuthors): CatalogAdminItemView {
+  const orderAccess = orderAccessOfRow(row);
   return {
     sku: row.sku,
     productSku: row.productSku,
@@ -133,9 +136,9 @@ function toView(row: AdminRow, authors: StaffAuthors): CatalogAdminItemView {
     proReviewPending: row.proReviewPending,
     isFeaturedPro: row.override?.isFeaturedPro ?? false,
     isFeaturedPublic: row.override?.isFeaturedPublic ?? false,
-    // Le fait de la fiche (fil v17), plus la colonne morte `is_made_to_order`.
-    isCustomRecipe: row.customRecipe,
-    isReserved: row._count.reservations > 0,
+    orderAccess,
+    isCustomRecipe: orderAccess === "selected_accounts",
+    isReserved: orderAccess === "selected_accounts" && row._count.reservations > 0,
     operationOnly: row.operationOnly,
     decidedBy: row.override?.decidedBy ?? null,
     decidedByName: authors.nameOf(row.override?.decidedBy ?? null),

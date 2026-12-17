@@ -132,10 +132,11 @@
         @for (shelf of shelves(); track shelf.id) {
           <app-shelf-catalogue
             [shelf]="shelf"
-            [busy]="approving()"
+            [busy]="approving() || settingAccess()"
             [marks]="marks()"
             [madeToOrderEnabled]="canSeeMadeToOrder()"
             (madeToOrderOpened)="openMadeToOrder($event)"
+            (accessChanged)="changeAccess($event)"
             (maskToggled)="toggleMasking($event)"
             (approve)="approve($event)"
           />

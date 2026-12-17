@@ -1,12 +1,16 @@
 import { LEDGER_EXPORT_MISSING_CODES } from "@lfd/backoffice-contracts";
 
-import { BusinessError, TechnicalError } from "../../../../platform/shared/errors/app-error.js";
+import {
+  BusinessError,
+  ResourceNotFoundError,
+  TechnicalError,
+} from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus de l'**export comptable du mois** (journal VE3). Chacun refuse le
- * fichier ENTIER : un export à trous passerait chez le cabinet pour complet.
- * Lus par la comptabilité sans le code sous les yeux : chacun nomme la pièce
- * et le geste de sortie.
+ * Ce qui retient une pièce hors de l'**export comptable** (journal VE3), et ce
+ * qui refuse un export entier. Une pièce retenue n'arrête pas les autres : elle
+ * reste à exporter, avec le message de son erreur à l'écran. Lus par la
+ * comptabilité sans le code sous les yeux : chacun nomme le geste de sortie.
  */
 
 /**
@@ -21,7 +25,7 @@ export class UnknownVatRateInLedgerError extends BusinessError {
   ) {
     super(
       "accounting.ledger_export.unknown_vat_rate",
-      `La pièce ${documentNumber} porte un taux de TVA de ${String(ratePercent).replace(".", ",")} % qui n'a pas de compte dans l'export comptable : l'export du mois est refusé en entier. Ajouter le compte de produit de ce taux à l'activité de la pièce (Finance › Activités), daté au plus tard du jour de la pièce, puis relancer l'export ; si c'est la TVA collectée qui manque, demander au cabinet son compte.`,
+      `La pièce ${documentNumber} porte un taux de TVA de ${String(ratePercent).replace(".", ",")} % qui n'a pas de compte dans l'export comptable. Ajouter le compte de produit de ce taux à l'activité de la pièce (Finance › Activités), daté au plus tard du jour de la pièce ; si c'est la TVA collectée qui manque, demander au cabinet son compte.`,
     );
   }
 }
@@ -37,7 +41,7 @@ export class UnbalancedLedgerDocumentError extends TechnicalError {
   ) {
     super(
       "accounting.ledger_export.unbalanced_document",
-      `La pièce ${documentNumber} ne s'équilibre pas (${detail}) : l'export du mois est refusé en entier pour ne pas envoyer au cabinet une écriture fausse. Signaler la pièce à l'équipe technique.`,
+      `La pièce ${documentNumber} ne s'équilibre pas (${detail}) : elle n'est pas envoyée au cabinet. Signaler la pièce à l'équipe technique.`,
     );
   }
 }
@@ -50,33 +54,33 @@ export class InvalidLedgerDayError extends TechnicalError {
   ) {
     super(
       "accounting.ledger_export.invalid_day",
-      `La pièce ${documentNumber} porte un jour d'émission illisible (« ${day} ») : l'export du mois est refusé en entier. Signaler la pièce à l'équipe technique.`,
+      `La pièce ${documentNumber} porte un jour d'émission illisible (« ${day} »). Signaler la pièce à l'équipe technique.`,
     );
   }
 }
 
 /**
- * Des clients facturés dans le mois n'ont pas de code comptable figé. Aucun
- * compte par défaut : leurs factures partiraient sur un compte faux.
+ * Le client de la pièce n'a pas de code comptable figé. Aucun compte par
+ * défaut : sa facture partirait sur un compte faux.
  */
-export class MissingLedgerCodesError extends BusinessError {
-  constructor(readonly payerNames: readonly string[]) {
+export class MissingLedgerCodeError extends BusinessError {
+  constructor(readonly payerName: string) {
     super(
       LEDGER_EXPORT_MISSING_CODES,
-      `Sans code comptable : ${payerNames.map((name) => `« ${name} »`).join(", ")}. L'export du mois est refusé en entier. Figer ${payerNames.length === 1 ? "son code" : "leurs codes"} dans Finance › Codes comptables, puis relancer l'export.`,
+      `« ${payerName} » n'a pas de code comptable. Le figer dans Finance › Codes comptables.`,
     );
   }
 }
 
 /**
- * Des acheteurs ponctuels du mois vont au compte « clients divers », et la
+ * L'acheteur ponctuel de la pièce va au compte « clients divers », et la
  * société n'en a pas réglé le code (`plan-facture-libre.md`, § 2.10).
  */
 export class SundryCustomersLedgerCodeMissingError extends BusinessError {
   constructor(readonly entityName: string) {
     super(
       "accounting.ledger_export.sundry_customers_code_missing",
-      `${entityName} a facturé ce mois des acheteurs ponctuels au compte « clients divers », qui n'a pas de code : l'export du mois est refusé en entier. Régler le code dans Comptabilité › Entités juridiques › Facture libre, puis relancer l'export.`,
+      `Le compte « clients divers » de ${entityName} n'a pas de code. Le régler dans Comptabilité › Entités juridiques › Facture libre.`,
     );
   }
 }
@@ -90,7 +94,83 @@ export class LedgerActivityMissingError extends TechnicalError {
   constructor(readonly activityId: string) {
     super(
       "accounting.ledger_export.activity_missing",
-      `L'activité ${activityId} est introuvable : l'export du mois est refusé en entier. Signaler l'activité à l'équipe technique.`,
+      `L'activité ${activityId} est introuvable. Signaler l'activité à l'équipe technique.`,
+    );
+  }
+}
+
+/** Aucune pièce ne peut partir : soit tout est déjà exporté, soit le reste est retenu. */
+export class NothingToExportError extends BusinessError {
+  constructor(readonly entityName: string) {
+    super(
+      "accounting.ledger_export.nothing_to_export",
+      `${entityName} n'a aucune pièce à exporter : tout ce qui peut partir est déjà dans un fichier. Le retrouver dans « Fichiers générés ».`,
+    );
+  }
+}
+
+/**
+ * Le premier fichier d'une société dit où il s'arrête : ce que le cabinet a
+ * déjà importé avant l'historique ne doit pas se mêler à la suite.
+ */
+export class LedgerExportStartMissingError extends BusinessError {
+  constructor(readonly entityName: string) {
+    super(
+      "accounting.ledger_export.start_missing",
+      `C'est le premier fichier de ${entityName} : choisir la dernière pièce qu'il contient. Si le cabinet a déjà importé des pièces, choisir la dernière importée.`,
+    );
+  }
+}
+
+/** Un premier fichier existe déjà : sa borne ne se choisit plus. */
+export class LedgerExportAlreadyStartedError extends BusinessError {
+  constructor(readonly entityName: string) {
+    super(
+      "accounting.ledger_export.already_started",
+      `${entityName} a déjà son premier fichier. Recharger la page : le suivant prend tout ce qui n'est pas encore parti.`,
+    );
+  }
+}
+
+/** La borne du premier fichier n'est pas une pièce à exporter de la société. */
+export class LedgerExportBoundUnknownError extends BusinessError {
+  constructor(readonly invoiceNumber: string) {
+    super(
+      "accounting.ledger_export.bound_unknown",
+      `La pièce ${invoiceNumber} n'est pas à exporter pour cette société. Recharger la page et choisir une pièce de la liste.`,
+    );
+  }
+}
+
+/**
+ * Le premier fichier couvre ce que le cabinet a déjà : une pièce retenue en
+ * sortirait, et repartirait plus tard en double.
+ */
+export class LedgerExportStartIncompleteError extends BusinessError {
+  constructor(readonly invoiceNumbers: readonly string[]) {
+    super(
+      "accounting.ledger_export.start_incomplete",
+      `Le premier fichier doit être complet, et ${invoiceNumbers.join(", ")} ne ${invoiceNumbers.length === 1 ? "peut" : "peuvent"} pas s'écrire. Corriger ce que l'écran indique pour ${invoiceNumbers.length === 1 ? "cette pièce" : "ces pièces"}, puis recommencer.`,
+    );
+  }
+}
+
+/** L'export par mois ne retenait rien : un onglet resté ouvert ressortirait des pièces déjà parties. */
+export class MonthlyLedgerExportRetiredError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.ledger_export.monthly_retired",
+      "L'export comptable a changé : recharger la page. Il ne se fait plus par mois, et chaque pièce ne part qu'une fois.",
+    );
+  }
+}
+
+/** Aucun export sous cet identifiant. */
+export class LedgerExportNotFoundError extends ResourceNotFoundError {
+  constructor(readonly exportId: string) {
+    super(
+      "accounting.ledger_export.not_found",
+      "Ce fichier est introuvable dans l'historique. Recharger la page.",
     );
   }
 }

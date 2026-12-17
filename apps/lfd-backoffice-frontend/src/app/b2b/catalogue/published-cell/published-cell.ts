@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { PublishedCellState } from '@lfd/backoffice-contracts';
+import type { OrderAccess, PublishedCellState } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldButtonComponent, FoldInlineConfirmComponent } from 'fold-ng';
 
+import { ORDER_ACCESS_LABELS } from '../order-access';
 import type { ShopAudience } from '../catalogue.service';
 // Une seule table des manques pour le back-office (2026-10-27).
 import { gapLabel } from '../../../pim/catalogue/product-compliance';
@@ -40,6 +41,8 @@ const OTHER: Readonly<Record<ShopAudience, string>> = {
 export class PublishedCell {
   readonly audience = input.required<ShopAudience>();
   readonly state = input.required<PublishedCellState>();
+  /** Qui peut le commander : « en vente » n'est vrai que s'il est ouvert à tous. */
+  readonly access = input<OrderAccess>('everyone');
   /** Le prix servi ou proposé, déjà formaté avec son unité ; `null` = aucun. */
   readonly price = input<string | null>(null);
   /** Ce qui manque à la déclinaison (codes du référentiel). */
@@ -50,6 +53,17 @@ export class PublishedCell {
 
   /** Masquer (depuis `en_vente`) ou afficher (depuis `masque`) — le parent lit l'état. */
   readonly maskToggled = output<void>();
+
+  /** L'article est en vente, mais pas pour toute cette audience. */
+  protected readonly restriction = computed<string | null>(() => {
+    const access = this.access();
+    if (access === 'everyone') {
+      return null;
+    }
+    return access === 'selected_accounts' && this.audience() === 'public'
+      ? 'jamais au public'
+      : ORDER_ACCESS_LABELS[access].toLowerCase();
+  });
 
   protected readonly to = computed(() => TO[this.audience()]);
 

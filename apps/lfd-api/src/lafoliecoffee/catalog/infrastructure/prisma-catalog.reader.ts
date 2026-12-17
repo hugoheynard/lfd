@@ -110,6 +110,7 @@ export interface ItemRow extends AccessRow {
     readonly isFeaturedPro: boolean;
     readonly isFeaturedPublic: boolean;
     readonly reservedVisibility: string;
+    readonly orderAccess: string | null;
   } | null;
 }
 
@@ -386,6 +387,7 @@ function resolve(
     audience: soldAudienceOf(row.sku, row.audience),
     reservation: access.mark,
     menu: access.menu,
+    ...(access.staffOnly === true ? { staffOnly: true as const } : {}),
     translations: {
       name: nameTranslationsOf(row),
       note: translationsColumnOf(row.noteTranslations),

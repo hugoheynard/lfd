@@ -23,9 +23,9 @@ import { setUpEntity } from "./collection-returns-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { addBillingAddress, createCompany } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
+import { exportedCsv } from "./ledger-export-gesture.js";
 
 const ROUTE = "/admin/accounting/manual-invoices";
-const EXPORT = "/admin/accounting/ledger-export";
 const ACCOUNTS = "/admin/accounting/ledger-accounts";
 const CLIENT_CODE = "CPORTAVOIR";
 
@@ -214,11 +214,8 @@ describe("l'export VE3 d'un mois qui porte l'avoir d'une facture libre", () => {
       .set(INTENT_KEY, freshIntent())
       .send({ accounts: [{ payerCompanyId: companyId, code: CLIENT_CODE }] })
       .expect(204);
-    const month = invoice.issuedOn.toISOString().slice(0, 7);
 
-    const response = await staff().get(EXPORT).query({ entity: entityId, month }).expect(200);
-
-    const noteRows = response.text
+    const noteRows = (await exportedCsv(staff(), entityId))
       .split("\n")
       .filter((row) => row.includes(`"${note.number}"`))
       .map((row) => row.trim());

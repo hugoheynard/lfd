@@ -1,35 +1,51 @@
-# L'export comptable du mois (journal VE3)
+# L'export comptable (journal VE3)
 
-> ✅ Bâti (X1–X4). Demande du DAF et du cabinet Necoh (fil « MATRICE — Pour
-> Hugo », 2–3 décembre 2026) : un fichier d'écritures par mois plutôt que les
-> PDF de factures un par un dans INGENEO. Comptes décidés par Hugo le
-> 2026-12-04. **Le format n'a pas encore été validé par Necoh** (§ 5).
+> ✅ Bâti, **pas encore en production** (2026-12-17). Le cabinet Necoh importe un
+> fichier d'écritures plutôt que les PDF un par un dans INGENEO. Comptes décidés
+> par Hugo le 2026-12-04 ; une pièce ne part qu'une fois, décidé par lui le
+> 2026-12-17.
 
 ## 1. En deux mots
 
-Dans le back-office, **Comptabilité › Récap des factures**, le bouton
-« Export comptable du mois » télécharge un CSV pour une entité émettrice et un
-mois. Chaque facture ou avoir émis ce mois-là y devient une **écriture
-équilibrée** : le client au TTC, le produit au HT par taux, la TVA par taux.
+Dans le back-office, **Finance › Récap des factures**, un clic sur « Export
+comptable » génère le fichier de toutes les factures et de tous les avoirs
+**jamais exportés**, et le télécharge. Le fichier va dans **« Fichiers
+générés »**, d'où il se retélécharge à l'identique. Pas de mois à choisir, pas de
+confirmation, pas d'annulation : c'est ce qui garantit qu'une pièce ne part pas
+deux fois.
 
 ```mermaid
 flowchart LR
-    F[Factures et avoirs émis du mois] --> E[Une écriture par pièce]
-    E --> C["CCLIENT : TTC"]
-    E --> P["70140x : HT par taux"]
-    E --> T["44570x : TVA par taux"]
-    C --> X[CSV VE3-AAAA-MM.csv]
-    P --> X
-    T --> X
+    B["Export comptable"] --> Q["Les pièces jamais exportées"]
+    Q --> F["Un fichier, téléchargé aussitôt"]
+    F --> H["Fichiers générés<br/>retélécharger le même"]
+    Q -->|"ne peut pas s'écrire"| R["Reste à exporter<br/>avec sa raison"]
+    R -->|"une fois corrigée"| Q
 ```
+
+- **Le premier fichier d'une société** demande où il s'arrête : on choisit la
+  dernière pièce que le cabinet a déjà. Pour la société `CRZ`, c'est
+  `FA-CRZ-2026-000029` (Hugo, 2026-12-17). C'est un vrai fichier, gardé comme les
+  autres ; le suivant commence à la pièce d'après.
+- **Une pièce émise tard**, ou avec une date antérieure, part dans le fichier
+  suivant.
+- **Une pièce qui ne peut pas s'écrire** (client sans code, taux sans compte) ne
+  bloque pas les autres : l'écran la nomme avec sa raison.
+
+Ce que le système n'empêche pas : que le cabinet importe deux fois le même
+fichier. Son numéro unique le rend reconnaissable. Une erreur dans un fichier
+parti se corrige avec le cabinet.
+
+Chaque pièce devient une **écriture équilibrée** : le client au TTC, le produit
+au HT par taux, la TVA par taux.
 
 Exemple, une facture de 100 € HT à 20 % :
 
-| Journal | Date       | N° pièce         | Compte         | Libellé            | Débit  | Crédit |
-| ------- | ---------- | ---------------- | -------------- | ------------------ | ------ | ------ |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | CJACQUESCHIRAC | JACQUES CHIRAC SAS | 120,00 |        |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | 701400         | JACQUES CHIRAC SAS |        | 100,00 |
-| VE3     | 02/12/2026 | FA-…-2026-000123 | 445700         | JACQUES CHIRAC SAS |        | 20,00  |
+| Journal | Date       | N° pièce         | Compte        | Libellé            | Débit  | Crédit |
+| ------- | ---------- | ---------------- | ------------- | ------------------ | ------ | ------ |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | CJACQUESCHIRA | JACQUES CHIRAC SAS | 120,00 |        |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | 701400        | JACQUES CHIRAC SAS |        | 100,00 |
+| VE3     | 02/12/2026 | FA-…-2026-000123 | 445700        | JACQUES CHIRAC SAS |        | 20,00  |
 
 Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 
@@ -45,14 +61,13 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 
 - **Compte client** : le code figé du payeur
   ([`codes-comptables-des-clients.md`](codes-comptables-des-clients.md)), jamais
-  recalculé de la raison sociale. Un client du mois sans code refuse l'export
-  (409, les clients nommés).
+  recalculé de la raison sociale, 13 caractères au plus. La pièce d'un client
+  sans code reste à exporter.
 - **Livraison** : dans le 70140x de son taux, avec les marchandises.
 - Les tables sont une constante du domaine
   (`lafoliecoffee/accounting/domain/services/ledger-accounts.ts`). Rien ne les
-  aligne sur les taux du référentiel : un taux vendu sans compte **refuse
-  l'export du mois entier** (409, la pièce et le taux nommés) jusqu'à ce
-  qu'un commit ajoute la ligne. Jamais de compte par défaut. Le taux se
+  aligne sur les taux du référentiel : un taux vendu sans compte **retient la
+  pièce**, nommée avec son taux, jusqu'à ce que le compte existe. Jamais de compte par défaut. Le taux se
   compare en pourcentage tel qu'écrit (`20`, `10`, `5.5`).
 - **Qui décide de quel compte** :
 
@@ -70,9 +85,8 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
 
 - **L'export lit les pièces d'une société ET d'une application.** Chaque
   pièce porte l'application qui l'a vendue (`invoice.issuing_application`,
-  figée à l'émission, recopiée par l'avoir) ; `EntityMonthLedger.of(société,
-application, année, mois)` filtre en base, et le handler de l'export ne
-  demande que `lafoliecoffee` (`LAFOLIECOFFEE_ISSUING_APPLICATION`) : les
+  figée à l'émission, recopiée par l'avoir) ; `EntityLedger.idsByEntity(application)` filtre en
+  base, et l'export ne demande que `lafoliecoffee` (`LAFOLIECOFFEE_ISSUING_APPLICATION`) : les
   comptes `LFC_BTOB_SALES_ACCOUNTS` ne valent que pour ses pièces, qui
   partent toutes en « BTOB - ventes PF ». Une seule application émet
   aujourd'hui (le `CHECK invoice_issuing_application_known` n'en admet
@@ -83,8 +97,9 @@ application, année, mois)` filtre en base, et le handler de l'export ne
 Lus sur la pièce figée, jamais recalculés : HT d'un taux =
 `taxableBaseCents` (remises et frais compris), TVA = `vatCents`, TTC =
 `total_ttc_cents`. Chaque pièce est contrôlée au centime (Σ HT, Σ TVA,
-HT + TVA = TTC) ; une pièce qui ne le tient pas refuse l'export (500,
-nommée), comme une pièce illisible ou une date illisible.
+HT + TVA = TTC) ; une pièce qui ne le tient pas, ou dont
+le jour est illisible, reste à exporter et se signale à l'équipe technique. Une
+pièce dont la ventilation est illisible refuse tout l'export (500, nommée).
 
 - Une ligne produit ou TVA à 0 n'est pas écrite.
 - Une pièce à 0 € écrit sa seule ligne client, à 0,00 au débit.
@@ -94,9 +109,14 @@ nommée), comme une pièce illisible ou une date illisible.
 
 ### 2.3 Le périmètre
 
-- Les pièces 380 et 381 dont `issued_on` tombe dans le mois civil, pour une
-  entité. Un mois se réexporte à l'identique ; le doublon se juge chez le
-  cabinet, sur le numéro de pièce.
+- Les pièces 380 et 381 d'une société, émises par La Folie Coffee, qui ne sont
+  dans aucun fichier. Le suivi se fait par identifiant, jamais par date.
+- Un fichier peut couvrir deux mois : le mois en cours part aussi.
+- **Le premier fichier doit être complet** jusqu'à la pièce choisie : une pièce
+  retenue en sortirait, et repartirait plus tard en double.
+- **Le nom** : le numéro unique, la première pièce, la dernière —
+  `VE3-2026-0001_FA-CRZ-2026-000001_FA-CRZ-2026-000029.csv`. Une suite par année,
+  toutes sociétés confondues. Une pièce retenue peut manquer entre les deux.
 - **BTOC à part** : l'émission refuse un acheteur sans SIREN ni numéro de TVA,
   donc aucun particulier n'a de facture émise. Le chiffre d'affaires des
   particuliers n'est dans aucun fichier.
@@ -111,44 +131,54 @@ en-tête `Journal;Date;N° pièce;Compte;Libellé écriture;Débit;Crédit`.
 ```mermaid
 sequenceDiagram
     participant BO as Back-office (ledger-export-bar)
-    participant C as AdminLedgerExportController
-    participant H as ExportLedgerHandler
-    participant LE as EntityNames (legal-entities)
-    participant I as EntityMonthLedger (invoicing)
-    BO->>C: GET /admin/accounting/ledger-export?entity&month
-    C->>H: ExportLedgerQuery
-    H->>LE: la société existe-t-elle ?
-    H->>I: les pièces du mois, ventilées par taux
-    H->>H: ledgerEntries puis ledgerCsv
-    C-->>BO: text/csv, VE3-AAAA-MM.csv
+    participant H as GenerateLedgerExportHandler
+    participant P as LedgerPending
+    participant I as EntityLedger (invoicing)
+    participant DB as ledger_export
+    BO->>H: POST /admin/accounting/ledger-exports
+    H->>DB: verrou des exports
+    H->>P: ce qui n'est dans aucun fichier
+    P->>I: les pièces, ventilées par taux
+    H->>DB: le fichier et ses pièces, dans la même transaction
+    H-->>BO: son identifiant
+    BO->>DB: GET /admin/accounting/ledger-exports/{id}/file
 ```
 
-- **Lecture** : `invoicing/channels/readings/entity-month-ledger.ts`, implémentée
-  par `prisma-entity-month-ledger.ts` en une requête ; la ventilation est
-  relue avec les schémas de l'émission.
-- **Calcul** : `lafoliecoffee/accounting/domain/services/ledger-entries.ts` et
-  `ledger-csv.ts` (sur `platform/csv/csv-cells.ts`), purs.
-- **HTTP** : `admin-ledger-export.controller.ts`, `@AdminSurface("b2b_accounting")`.
-  L'en-tête `text/csv` n'est posé qu'après le succès : un refus part en JSON.
-  Refus : 400 mois mal formé, 403 sans la permission, 404 entité inconnue,
-  409 taux ou client sans compte, 500 pièce abîmée.
-- **Back-office** : `comptabilite/recap-des-factures/ledger-export-bar/`, choix
-  de l'entité (présélectionnée s'il n'y en a qu'une) et du mois (le précédent
-  d'abord) ; un refus affiche le message du serveur.
+- **L'interdit est en base** : `ledger_export_piece.invoice_id` est une clé
+  primaire, et des déclencheurs refusent toute modification et tout effacement des
+  deux tables. Le texte du fichier est gardé tel quel dans `ledger_export.csv`.
+- **Lecture** : `invoicing/channels/readings/entity-ledger.ts`. Le commerce
+  retranche ce qu'il a déjà exporté (`application/ledger-pending.service.ts`) :
+  aucune jointure ne traverse les deux blocs.
+- **Calcul** : `domain/services/ledger-entries.ts` et `ledger-csv.ts`, purs. Le tri
+  entre pièces prêtes et retenues est dans
+  `application/ledger-export-documents.ts`.
+- **HTTP** : `admin-ledger-export.controller.ts`, `company_finance` : lire
+  l'historique demande la lecture, générer demande l'écriture. Un double clic
+  rend le fichier déjà généré (clé d'intention).
+- **L'ancienne route** `GET ledger-export`, par mois, refuse toujours (409,
+  « recharger la page ») : elle ressortirait des pièces déjà parties.
+- **Back-office** : `comptabilite/recap-des-factures/ledger-export-bar/`.
 
 ## 4. Les tests
 
-Unitaires du calcul et du CSV (`domain/services/__tests__/ledger-*.spec.ts`),
-du handler (`application/queries/__tests__/export-ledger.handler.spec.ts`),
-e2e `test/accounting-ledger-export.e2e-spec.ts`, spec du bouton.
+Unitaires du calcul et du CSV (`domain/services/__tests__/ledger-*.spec.ts`), du
+geste (`generate-ledger-export.handler.spec.ts`), e2e
+`test/accounting-ledger-export.e2e-spec.ts` (deux gestes simultanés, relecture à
+l'octet près, immuabilité en base), spec de la barre.
 
 ## 5. Reste à faire
 
-- **Faire valider le format par Necoh** sur un premier fichier réel : BOM,
-  `;`, et la ligne client à 0,00 d'une pièce offerte.
+- **Au premier déploiement** : générer le premier fichier de `CRZ` jusqu'à
+  `FA-CRZ-2026-000029`, avant tout autre.
+- **Necoh** : confirmer qu'un fichier peut couvrir deux mois.
+- Retirer l'ancienne route `GET ledger-export` au déploiement suivant.
+- La liste des pièces émises et celle des pièces parties se relisent en entier à
+  chaque ouverture de l'écran : à borner quand elles compteront des milliers de
+  lignes.
+- Le code « clients divers » d'une société n'est pas comparé à ceux des clients :
+  un client nommé « Divers » pourrait recevoir le même.
 - Le fichier des particuliers (comptes 70141x) : non décidé.
-- Le message du 404 (`LegalEntityNotFoundError`) nomme le cas, pas le geste de
-  sortie.
 - Les autres exports CSV posés par `@Header("Content-Type", "text/csv")`
   (dont `admin-cycle-statements.controller.ts`) étiquettent aussi leurs
   erreurs en CSV : à corriger à part.

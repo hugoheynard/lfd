@@ -18,6 +18,9 @@ Le point (`<site>`) est celui de la bande de tête : le retrait et le réassort 
 lisent à la même source (`HandoverQueueStore.activePlace`), et leurs onglets le
 nomment (`comptoir-masthead.ts`).
 
+> 📐 À venir, doc-first : [la restauration au compte](plan-restauration-au-compte.md)
+> (2026-12-17) — des plats saisis par l'équipe seulement.
+
 ## Le retrait commande
 
 La file du jour à gauche, le **rail** de la commande choisie à droite.

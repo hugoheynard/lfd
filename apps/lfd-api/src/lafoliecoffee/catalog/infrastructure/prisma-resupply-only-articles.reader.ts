@@ -13,6 +13,7 @@ import { familyView } from "../domain/catalog-family.js";
 import { saleUnitOf } from "./catalog-sale-unit.js";
 import { FLAT_LINEAGE, type Lineage, lineageFrom } from "./catalog-family-lineage.js";
 import { timeCatalogueRead } from "./catalogue-read-timing.js";
+import { orderAccessOfRow } from "./order-access-column.js";
 import { STILL_SOLD } from "./sellable-filter.js";
 
 /** La seule audience que cette lecture rend ; les autres passent par la vitrine. */
@@ -28,7 +29,7 @@ const ARTICLE_SELECT = {
   publicReviewPending: true,
   proReviewPending: true,
   category: { select: { id: true, name: true, position: true, slug: true, parentId: true } },
-  override: { select: { isHidden: true, isHiddenPublic: true } },
+  override: { select: { isHidden: true, isHiddenPublic: true, orderAccess: true } },
   _count: { select: { reservations: true } },
 } as const;
 
@@ -107,20 +108,26 @@ export interface ArticleRow {
     readonly slug: string;
     readonly parentId: string | null;
   };
-  readonly override: { readonly isHidden: boolean; readonly isHiddenPublic: boolean } | null;
+  readonly override: {
+    readonly isHidden: boolean;
+    readonly isHiddenPublic: boolean;
+    readonly orderAccess: string | null;
+  } | null;
   readonly _count: { readonly reservations: number };
 }
 
 /** L'article servi au réassort, ou `null` s'il ne l'est pas (masqué, réservé). */
 export function articleOf(row: ArticleRow, lineage: Lineage): ResupplyOnlyArticle | null {
+  const orderAccess = orderAccessOfRow(row);
   const served = servedToResupply({
     audience: "resupply",
     isHidden: row.override?.isHidden ?? false,
     isHiddenPublic: row.override?.isHiddenPublic ?? false,
     publicReviewPending: row.publicReviewPending,
     proReviewPending: row.proReviewPending,
-    isReserved: row._count.reservations > 0,
-    isCustomRecipe: row.customRecipe,
+    isReserved: orderAccess === "selected_accounts" && row._count.reservations > 0,
+    isCustomRecipe: orderAccess === "selected_accounts",
+    orderAccess,
   });
   if (!served) {
     return null;

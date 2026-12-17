@@ -1,3 +1,4 @@
+import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 import { invoicedWorld } from "./seeds.js";
 
@@ -44,6 +45,27 @@ export const INVOICE_RECAP_SCENARIOS: ScenarioSet = {
       sub: STAFF,
       path: "/admin/accounting/ledger-accounts",
       body: { accounts: [{ payerCompanyId: payerId, code: "CREJEU" }] },
+    };
+  },
+
+  // Rejoué, un second fichier n'est pas généré, et le premier n'est pas refusé.
+  [routeKey("lafoliecoffee/accounting/http/admin-ledger-export.controller.ts", "generate")]: async (
+    world,
+  ) => {
+    const { entityId, payerId } = await invoicedWorld(world);
+    await world.ctx
+      .asSub(STAFF)
+      .post("/admin/accounting/ledger-accounts")
+      .set(INTENT_KEY, freshIntent())
+      .send({ accounts: [{ payerCompanyId: payerId, code: "CREJEU" }] })
+      .expect(204);
+    const invoice = await world.ctx.prisma.invoice.findFirstOrThrow({
+      where: { payerCompanyId: payerId },
+    });
+    return {
+      sub: STAFF,
+      path: "/admin/accounting/ledger-exports",
+      body: { legalEntityId: entityId, upTo: invoice.number },
     };
   },
 };

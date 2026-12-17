@@ -1,7 +1,11 @@
 <div class="cell">
   @switch (state()) {
     @case ('en_vente') {
-      <fold-badge content="en vente" variant="success" />
+      @if (restriction(); as said) {
+        <fold-badge [content]="said" variant="neutral" />
+      } @else {
+        <fold-badge content="en vente" variant="success" />
+      }
       @if (price(); as amount) {
         <span class="price">{{ amount }}</span>
       }

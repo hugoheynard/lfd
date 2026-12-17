@@ -22,6 +22,7 @@ function item(over: Partial<ServableItem> = {}): ServableItem {
     proReviewPending: false,
     isReserved: false,
     isCustomRecipe: false,
+    orderAccess: "everyone",
     ...over,
   };
 }

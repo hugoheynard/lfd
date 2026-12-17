@@ -1,0 +1,32 @@
+<div class="cell">
+  <fold-select
+    size="sm"
+    [ariaLabel]="'Qui peut commander ' + name()"
+    [disabled]="busy()"
+    [(value)]="draft"
+  >
+    @for (choice of choices; track choice.value) {
+      <option [value]="choice.value">{{ choice.label }}</option>
+    }
+  </fold-select>
+
+  @if (message(); as said) {
+    <p class="message" role="status">{{ said }}</p>
+    <div class="actions">
+      <button foldButton size="sm" type="button" [loading]="busy()" (click)="apply()">
+        Appliquer
+      </button>
+      <button
+        foldButton
+        size="sm"
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        [disabled]="busy()"
+        (click)="cancel()"
+      >
+        Annuler
+      </button>
+    </div>
+  }
+</div>

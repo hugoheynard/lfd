@@ -11,7 +11,7 @@
     <fold-page-section
       title="Articles réservés"
       icon="tag"
-      description="Les articles sur mesure que ce compte est seul à pouvoir commander, avec ses sites."
+      description="Les articles que ce compte est seul à pouvoir commander, avec ses sites."
     >
       <div class="stack">
         @if (canReserve()) {
@@ -19,9 +19,9 @@
             size="sm"
             clearOnSelect
             label="Réserver un article à ce compte"
-            placeholder="Nom ou référence d'un article sur mesure"
-            hint="Seuls les articles cochés « Sur mesure » au référentiel sont proposés."
-            emptyText="Aucun article sur mesure ne correspond."
+            placeholder="Nom ou référence d'un article"
+            hint="Seuls les articles réglés sur « Certains clients » au Catalogue publié sont proposés."
+            emptyText="Aucun article « Certains clients » ne correspond."
             [disabled]="pending() !== null"
             [options]="options()"
             (selectionChange)="reserve($event)"
@@ -43,7 +43,7 @@
                 </span>
                 <span class="tags">
                   @if (article.isCustomRecipe) {
-                    <fold-badge content="Sur mesure" variant="accent" />
+                    <fold-badge content="Certains clients" variant="accent" />
                   }
                   <fold-badge [content]="visibility(article)" variant="neutral" />
                 </span>
@@ -104,7 +104,7 @@
                   </span>
                   <span class="tags">
                     @if (article.isCustomRecipe) {
-                      <fold-badge content="Sur mesure" variant="accent" />
+                      <fold-badge content="Certains clients" variant="accent" />
                     }
                   </span>
                 </li>

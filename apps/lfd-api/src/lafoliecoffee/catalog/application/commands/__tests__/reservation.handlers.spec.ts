@@ -4,6 +4,7 @@ import { ReleaseArticleCommand } from "../release-article.command.js";
 import { ReleaseArticleHandler } from "../release-article.handler.js";
 import { ReserveArticleCommand } from "../reserve-article.command.js";
 import { ReserveArticleHandler } from "../reserve-article.handler.js";
+import { InMemoryArticleAccesses } from "./article-accesses-double.js";
 import { facts, NAME, SKU } from "./catalog-decision-doubles.js";
 import {
   buildMadeToOrder,
@@ -20,7 +21,15 @@ function setup() {
   const { items, reservations, companies, events, uow, clock } = doubles;
   return {
     ...doubles,
-    reserve: new ReserveArticleHandler(items, reservations, companies, events, uow, clock),
+    reserve: new ReserveArticleHandler(
+      items,
+      new InMemoryArticleAccesses(),
+      reservations,
+      companies,
+      events,
+      uow,
+      clock,
+    ),
     release: new ReleaseArticleHandler(items, reservations, companies, events, uow),
   };
 }

@@ -317,6 +317,25 @@ const RESERVED_VISIBILITY_SAID: Readonly<Record<string, string>> = {
   visible_locked: ' visible mais non commandable par les autres professionnels',
 };
 
+/** Qui peut commander un article, dans les mots du Catalogue publié. */
+const ORDER_ACCESS_SAID: Readonly<Record<string, string>> = {
+  everyone: ' à tout le monde',
+  selected_accounts: ' à certains clients',
+  staff_only: ' à l’équipe seulement',
+};
+
+const orderAccessChanged: Phrase = (fact) => {
+  const to = optional(fact.payload['to']);
+  const said = to === null ? undefined : ORDER_ACCESS_SAID[to];
+  return byActor(
+    fact,
+    said === undefined
+      ? [text('a changé qui peut commander '), ...article(fact)]
+      : [text('a ouvert '), ...article(fact), text(said)],
+    said === undefined ? ARTICLE_KEYS : [...ARTICLE_KEYS, 'to'],
+  );
+};
+
 const reservedVisibilitySet: Phrase = (fact) => {
   const visibility = optional(fact.payload['visibility']);
   const said = visibility === null ? undefined : RESERVED_VISIBILITY_SAID[visibility];
@@ -394,6 +413,7 @@ export const COMMERCE_PHRASES = {
       RESERVATION_KEYS,
     ),
   'catalog_item.reserved_visibility_set': reservedVisibilitySet,
+  'catalog_item.order_access_changed': orderAccessChanged,
   'catalog_delivery.accepted': deliveryAccepted,
   'catalog_price_history.retraced': pricesRetraced,
   // La surcharge d'une opération datée reçue (D9, lot 2 du plan des opérations

@@ -3,6 +3,7 @@ import type { CustomerShelfPricesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { RecognisedShelf } from "../../../catalog/application/recognised-shelf.service.js";
+import { ShopCataloguePricing } from "../../../catalog/application/shop-catalogue-pricing.service.js";
 import { servedCompanyServiceOf } from "../../../catalog/domain/company-service.js";
 import { ServedCompanyReader } from "../../../catalog/domain/ports/served-company.reader.js";
 import { ShelfOptionGroupsReader } from "../../../catalog/domain/ports/shelf-option-groups.reader.js";
@@ -69,6 +70,7 @@ export class ReadCustomerShelfPricesHandler implements IQueryHandler<
     private readonly companies: ServedCompanyReader,
     private readonly shelf: RecognisedShelf,
     private readonly options: ShelfOptionGroupsReader,
+    private readonly pricing: ShopCataloguePricing,
   ) {}
 
   /**
@@ -78,14 +80,16 @@ export class ReadCustomerShelfPricesHandler implements IQueryHandler<
    */
   async execute({ companyId }: ReadCustomerShelfPricesQuery): Promise<CustomerShelfPricesView> {
     const service = await servedServiceForStaff(this.companies, companyId);
-    const [view, offered] = await Promise.all([
+    const [view, offered, staffOnly] = await Promise.all([
       this.shelf.read(companyId),
       // Les options à la clientèle du CLIENT (`plan-options-de-commande.md`,
       // § 3.3) : l'équipe qui saisit applique la sienne, jamais celle du staff.
       this.options.offeredTo(service),
+      // Les articles « Équipe seulement », hors du rayon gardé en cache.
+      service === "pro" ? this.pricing.staffOnlyItems(companyId) : [],
     ]);
     return {
-      items: view.items.map((item) => {
+      items: [...view.items, ...staffOnly].map((item) => {
         const groups = offered.get(item.sku);
         return groups === undefined
           ? shelfPriceOf(item)

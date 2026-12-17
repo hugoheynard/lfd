@@ -1,56 +1,76 @@
-import { invoiceRecapQuerySchema } from "@lfd/backoffice-contracts";
-import { Controller, Get, Query, Res } from "@nestjs/common";
-import { QueryBus } from "@nestjs/cqrs";
+import {
+  generateLedgerExportPayloadSchema,
+  type GenerateLedgerExportPayload,
+  type LedgerExportCreatedView,
+  type LedgerExportsView,
+} from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
+import { Body, Controller, Get, Param, Post, Res } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";
-import { z } from "zod";
 
+import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
-import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
-import type { LedgerFile } from "../application/queries/export-ledger.handler.js";
-import { ExportLedgerQuery } from "../application/queries/ledger-export-queries.js";
-
-/** `AAAA` dans `AAAA-MM`. */
-const YEAR_LENGTH = 4;
-
-/**
- * `?entity=<id>&month=AAAA-MM` — la forme seulement ; l'existence de la
- * société se juge dans la query (404 nommé). Le mois reprend la forme de
- * celui du récapitulatif des pièces émises.
- */
-const ledgerExportQuerySchema = invoiceRecapQuerySchema
-  .extend({ entity: z.string().min(1) })
-  .transform(({ entity, month }) => ({
-    entity,
-    year: Number(month.slice(0, YEAR_LENGTH)),
-    month: Number(month.slice(YEAR_LENGTH + 1)),
-  }));
-type LedgerExportQuery = z.output<typeof ledgerExportQuerySchema>;
+import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { GenerateLedgerExportCommand } from "../application/commands/generate-ledger-export.command.js";
+import type { LedgerFile } from "../application/queries/get-ledger-export-file.handler.js";
+import {
+  ExportMonthlyLedgerQuery,
+  GetLedgerExportFileQuery,
+  ListLedgerExportsQuery,
+} from "../application/queries/ledger-export-queries.js";
 
 /**
- * Surface **staff** de l'export comptable du mois (journal VE3), sous
- * `company_finance:read` : un fichier par
- * société et par mois, que le cabinet importe tel quel.
+ * Surface **staff** de l'export comptable (journal VE3), sous
+ * `company_finance` : un fichier par geste et par société, gardé, que le
+ * cabinet importe tel quel. Une pièce ne part qu'une fois.
  */
 @Controller("admin/accounting")
 // Lu par l'espace Finance seul : le droit est `company_finance`.
 @AdminSurface("company_finance")
 export class AdminLedgerExportController {
-  constructor(private readonly queries: QueryBus) {}
+  constructor(
+    private readonly queries: QueryBus,
+    private readonly commands: CommandBus,
+  ) {}
 
-  /**
-   * `VE3-AAAA-MM.csv`. `404` si la société n'existe pas ; un mois sans pièce
-   * rend l'en-tête seul ; `409` / `500` nommés si une pièce ne s'écrit pas
-   * (taux sans compte, pièce déséquilibrée ou illisible) — le mois entier est
-   * alors refusé.
-   */
-  @Get("ledger-export")
-  async export(
-    @Query(new ZodQuery(ledgerExportQuerySchema)) query: LedgerExportQuery,
+  /** Ce qui reste à exporter, par société, et les fichiers déjà générés. */
+  @Get("ledger-exports")
+  @AgentRead("Les exports comptables générés, et les pièces qui restent à exporter")
+  list(): Promise<LedgerExportsView> {
+    return this.queries.execute<ListLedgerExportsQuery, LedgerExportsView>(
+      new ListLedgerExportsQuery(),
+    );
+  }
+
+  /** Génère le fichier des pièces jamais exportées ; `409` nommé s'il n'y en a pas. */
+  @Post("ledger-exports")
+  async generate(
+    @Body(new ZodBody(generateLedgerExportPayloadSchema)) payload: GenerateLedgerExportPayload,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<LedgerExportCreatedView> {
+    const id = await this.commands.execute<GenerateLedgerExportCommand, string>(
+      new GenerateLedgerExportCommand(
+        payload.legalEntityId,
+        payload.upTo ?? null,
+        staffUserId,
+        intentKey,
+      ),
+    );
+    return { id };
+  }
+
+  /** Le fichier gardé, à l'identique à chaque téléchargement. */
+  @Get("ledger-exports/:exportId/file")
+  async file(
+    @Param("exportId") exportId: string,
     @Res({ passthrough: true }) response: Response,
   ): Promise<string> {
-    const file = await this.queries.execute<ExportLedgerQuery, LedgerFile>(
-      new ExportLedgerQuery(query.entity, query.year, query.month),
+    const file = await this.queries.execute<GetLedgerExportFileQuery, LedgerFile>(
+      new GetLedgerExportFileQuery(exportId),
     );
     // Posés au fichier rendu seulement : un refus reste du JSON lisible.
     response.setHeader("Content-Type", "text/csv; charset=utf-8");
@@ -59,5 +79,12 @@ export class AdminLedgerExportController {
       contentDispositionAttachment(sanitiseFileName(file.fileName, "VE3.csv")),
     );
     return file.csv;
+  }
+
+  /** L'export par mois, retiré : `409` qui dit de recharger l'écran. */
+  @Get("ledger-export")
+  @AgentRead("L'ancien export comptable par mois, retiré : il refuse toujours")
+  retired(): Promise<never> {
+    return this.queries.execute<ExportMonthlyLedgerQuery, never>(new ExportMonthlyLedgerQuery());
   }
 }

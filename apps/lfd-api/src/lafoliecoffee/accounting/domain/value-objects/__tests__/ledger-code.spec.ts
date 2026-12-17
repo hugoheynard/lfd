@@ -10,14 +10,14 @@ describe("LedgerCode.propose", () => {
     ["La Folie Douce SAS", "CLAFOLIEDOUCE"],
     ["S.A.R.L. L'Étoile & Co", "CLETOILECO"],
     ["SASU Café des Arts", "CCAFEDESARTS"],
-    ["Cœur des Alpes", "CCOEURDESALPES"],
-    ["Commune de Megève", "CCOMMUNEDEMEGEVE"],
+    ["Cœur des Alpes", "CCOEURDESALPE"],
+    ["Commune de Megève", "CCOMMUNEDEMEG"],
     ["Dupont, S.A.S.", "CDUPONT"],
     ["Dupont (SARL)", "CDUPONT"],
     ["Straße 12", "CSTRASSE12"],
     // Un sigle ne se retire que comme mot entier.
     ["Sasha", "CSASHA"],
-    ["Sarlat Traiteur", "CSARLATTRAITEUR"],
+    ["Sarlat Traiteur", "CSARLATTRAITE"],
     ["Maison Visa", "CMAISONVISA"],
     // Un nom qui n'est qu'un sigle reste entier.
     ["SAS", "CSAS"],
@@ -28,6 +28,12 @@ describe("LedgerCode.propose", () => {
 
   it.each(["", "   ", "東京", "&&"])("ne propose rien pour « %s »", (name) => {
     expect(LedgerCode.propose(name, FREE)).toBeNull();
+  });
+
+  it("compte le rang d'un homonyme dans les 12 caractères qui suivent le C", () => {
+    expect(LedgerCode.propose("Commune de Megève", new Set(["CCOMMUNEDEMEG"]))?.value).toBe(
+      "CCOMMUNEDEM-2",
+    );
   });
 
   it("donne le premier rang libre à un homonyme", () => {

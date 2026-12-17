@@ -40,4 +40,12 @@ export interface OrderParties {
    * minimum et le pas d'un article au poids, eux, tiennent toujours.
    */
   readonly minimumsWaived?: boolean;
+  /**
+   * C'est l'équipe qui SAISIT : les articles « Équipe seulement » lui sont
+   * ouverts. 🔴 Distinct de {@link minimumsWaived}, qui suit les règles
+   * appliquées : le devis d'une demande du CLIENT applique celles de l'équipe,
+   * et lui rendrait le nom et le prix d'un article qu'il ne doit pas voir.
+   * Absent = un client.
+   */
+  readonly staffEntry?: boolean;
 }

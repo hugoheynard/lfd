@@ -28,9 +28,9 @@ import { setUpEntity } from "./collection-returns-scene.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { addBillingAddress, createCompany } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
+import { exportedCsv, ledgerExports } from "./ledger-export-gesture.js";
 
 const ROUTE = "/admin/accounting/manual-invoices";
-const EXPORT = "/admin/accounting/ledger-export";
 const ACCOUNTS = "/admin/accounting/ledger-accounts";
 const EVENTS_ACTIVITY = "e2e-events";
 const SUNDRY = "CDIVERSE2E";
@@ -206,7 +206,7 @@ describe("POST /admin/accounting/manual-invoices — la facture libre", () => {
     expect(buyer).toMatchObject({ kind: "business", siren: "732829320", ledgerChoice: "own" });
     await expect(
       ctx.prisma.payerLedgerAccount.findUnique({ where: { payerCompanyId: buyer.id } }),
-    ).resolves.toMatchObject({ code: "CTRAITEURMARTIN", payerKind: "one_off", siren: "732829320" });
+    ).resolves.toMatchObject({ code: "CTRAITEURMART", payerKind: "one_off", siren: "732829320" });
   });
 
   it("reprend un pro ponctuel déjà saisi : deux pièces au même payeur, un seul code, un compte au VE3", async () => {
@@ -221,10 +221,8 @@ describe("POST /admin/accounting/manual-invoices — la facture libre", () => {
     expect((await issued(second.id)).payerCompanyId).toBe(buyerId);
     await expect(ctx.prisma.oneOffBuyer.count()).resolves.toBe(1);
     await expect(ctx.prisma.payerLedgerAccount.count()).resolves.toBe(1);
-    const month = (await issued(second.id)).issuedOn.toISOString().slice(0, 7);
-    const response = await staff().get(EXPORT).query({ entity: entityId, month }).expect(200);
-    const codes = new Set(response.text.match(/"CTRAITEURMARTIN[^"]*"/gu));
-    expect([...codes]).toEqual(['"CTRAITEURMARTIN"']);
+    const codes = new Set((await exportedCsv(staff(), entityId)).match(/"CTRAITEURMART[^"]*"/gu));
+    expect([...codes]).toEqual(['"CTRAITEURMART"']);
   });
 
   it("refuse de reprendre un ponctuel inconnu (404)", async () => {
@@ -299,13 +297,13 @@ describe("POST /admin/accounting/manual-invoices — la facture libre", () => {
   });
 });
 
-describe("l'export VE3 d'un mois qui porte des factures libres", () => {
+describe("l'export comptable de factures libres", () => {
   it("passe une pièce d'une autre activité à ses comptes, et un particulier au compte commun", async () => {
     await eventsActivity();
     const entityId = await setUpEntity(staff);
     await sundryCode(entityId);
     const companyId = await client();
-    const forClient = await issue(
+    await issue(
       body(entityId, { activityId: EVENTS_ACTIVITY, buyer: { kind: "company", companyId } }),
     );
     await issue(body(entityId));
@@ -314,17 +312,16 @@ describe("l'export VE3 d'un mois qui porte des factures libres", () => {
       .set(INTENT_KEY, freshIntent())
       .send({ accounts: [{ payerCompanyId: companyId, code: "CPORTE2E" }] })
       .expect(204);
-    const month = (await issued(forClient.id)).issuedOn.toISOString().slice(0, 7);
 
-    const response = await staff().get(EXPORT).query({ entity: entityId, month }).expect(200);
+    const csv = await exportedCsv(staff(), entityId);
 
-    expect(response.text).toMatch(/"CPORTE2E";"Boulangerie du Port"/u);
-    expect(response.text).toMatch(/"706100";"Boulangerie du Port"/u);
-    expect(response.text).toMatch(new RegExp(`"${SUNDRY}";"Jeanne Martin"`, "u"));
-    expect(response.text).toMatch(/"701400";"Jeanne Martin"/u);
+    expect(csv).toMatch(/"CPORTE2E";"Boulangerie du Port"/u);
+    expect(csv).toMatch(/"706100";"Boulangerie du Port"/u);
+    expect(csv).toMatch(new RegExp(`"${SUNDRY}";"Jeanne Martin"`, "u"));
+    expect(csv).toMatch(/"701400";"Jeanne Martin"/u);
   });
 
-  it("refuse le mois d'un particulier « clients divers » quand le code n'est plus réglé", async () => {
+  it("retient la pièce d'un particulier « clients divers » quand le code n'est plus réglé", async () => {
     const entityId = await setUpEntity(staff);
     await sundryCode(entityId);
     const { id } = await issue(body(entityId));
@@ -334,12 +331,19 @@ describe("l'export VE3 d'un mois qui porte des factures libres", () => {
         staffId: "staff-e2e",
         at: new Date(),
       });
-    const month = (await issued(id)).issuedOn.toISOString().slice(0, 7);
 
-    const response = await staff().get(EXPORT).query({ entity: entityId, month }).expect(409);
+    const { entities } = await ledgerExports(staff());
 
-    expect(jsonBody<{ code: string }>(response).code).toBe(
-      "accounting.ledger_export.sundry_customers_code_missing",
-    );
+    expect(entities).toEqual([
+      expect.objectContaining({
+        readyCount: 0,
+        blocked: [
+          expect.objectContaining({
+            number: (await issued(id)).number,
+            code: "accounting.ledger_export.sundry_customers_code_missing",
+          }),
+        ],
+      }),
+    ]);
   });
 });

@@ -161,7 +161,7 @@ describe("le référentiel de la facture libre en base", () => {
 
   it("le registre des codes exige toujours le SIREN d'une société, pas d'un ponctuel", async () => {
     const account = {
-      code: "CCAMILLEMARTIN",
+      code: "CCAMILLEMARTI",
       sourceName: "Camille Martin",
       siren: null,
       assignedAt: AT,

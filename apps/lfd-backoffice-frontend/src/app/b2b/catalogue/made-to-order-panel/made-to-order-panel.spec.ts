@@ -4,6 +4,7 @@ import type { ArticleReservationView } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
+import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { MadeToOrderService } from '../made-to-order.service';
@@ -33,6 +34,16 @@ class FakeMadeToOrder {
     return Promise.resolve(this.view);
   }
 
+  reserve(_sku: string, companyId: string): Promise<void> {
+    this.sent.push(`reserve:${companyId}`);
+    return Promise.resolve();
+  }
+
+  release(_sku: string, companyId: string): Promise<void> {
+    this.sent.push(`release:${companyId}`);
+    return Promise.resolve();
+  }
+
   setReservedVisibility(_sku: string, visibility: string): Promise<void> {
     this.sent.push(`visibility:${visibility}`);
     return Promise.resolve();
@@ -49,6 +60,7 @@ async function render(
     providers: [
       provideRouter([]),
       { provide: MadeToOrderService, useValue: api },
+      { provide: AdminCompaniesService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PermissionsStore, useValue: { can } },
       { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
       { provide: FoldPanelRef, useValue: new FoldPanelRef(1, (result) => closes.push(result)) },
@@ -91,7 +103,7 @@ describe('MadeToOrderPanel', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelector('input[type="checkbox"]')).toBeNull();
-    expect(text(fixture)).toContain('Attribuer');
+    expect(text(fixture)).toContain('Ajouter un client');
   });
 
   it('sans compte réservataire, dit qu’aucun pro ne le voit', async () => {
@@ -100,6 +112,25 @@ describe('MadeToOrderPanel', () => {
     const fixture = await render(api);
 
     expect(text(fixture)).toContain('Réservé à aucun compte : aucun pro ne le voit');
+  });
+
+  it('retirer un compte ne part qu’à Enregistrer', async () => {
+    const api = new FakeMadeToOrder();
+    const closes: unknown[] = [];
+    const fixture = await render(api, closes);
+    const root = fixture.nativeElement as HTMLElement;
+    const button = (label: string): HTMLButtonElement | undefined =>
+      [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
+
+    button('Retirer')?.click();
+    await settle(fixture);
+    expect(text(fixture)).toContain('Réservé à aucun compte');
+    expect(api.sent).toEqual([]);
+
+    button('Enregistrer')?.click();
+    await settle(fixture);
+    expect(api.sent).toEqual(['release:co_1']);
+    expect(closes).toEqual([true]);
   });
 
   it('la visibilité ne part qu’à Enregistrer', async () => {

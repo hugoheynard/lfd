@@ -47,7 +47,7 @@ export class CustomRecipeReconciliationOperation extends PostDeployOperation {
   readonly why =
     "Seul un article sur mesure s'attribue désormais à des comptes clients. Des articles ordinaires en ont encore : ils restent cachés aux autres pros sans qu'aucun écran le dise. On garde la décision en les passant sur mesure au référentiel.";
   readonly limit =
-    "Un article passé sur mesure ne se remet ouvert qu'à la main, sur sa fiche (« Désactiver sur mesure »), ce qui retire ses comptes attribués. Les attributions d'un article retiré de la vente sont supprimées : elles se reposent à la main.";
+    "Un article passé sur mesure ne se remet ouvert qu'à la main, dans Catalogue publié (« Qui peut le commander »). Les attributions d'un article retiré de la vente sont supprimées : elles se reposent à la main.";
   readonly after: readonly string[] = [];
 
   constructor(
@@ -142,7 +142,13 @@ export class PrismaAttributedOrdinaryArticles extends AttributedOrdinaryArticles
     // withdrawn-filter: exempt — les retirés sont lus EXPRÈS, pour retirer
     // leurs attributions ; rien n'est remis en vente.
     const rows = await this.prisma.catalogItem.findMany({
-      where: { customRecipe: false, reservations: { some: {} } },
+      // Un accès décidé au Catalogue publié a déjà tranché : ses réservations
+      // dormantes ne se retirent pas, et rien ne se reporte au référentiel.
+      where: {
+        customRecipe: false,
+        reservations: { some: {} },
+        OR: [{ override: { is: null } }, { override: { is: { orderAccess: null } } }],
+      },
       select: {
         sku: true,
         productId: true,

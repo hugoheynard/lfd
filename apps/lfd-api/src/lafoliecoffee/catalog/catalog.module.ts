@@ -7,12 +7,15 @@ import { RetracePricesFromReferentialHandler } from "./application/commands/retr
 import { CatalogPriceRetracer } from "./domain/ports/catalog-price-retracer.js";
 import { PrismaCatalogPriceRetracer } from "./infrastructure/prisma-catalog-price-retracer.js";
 import { SetMaskingHandler } from "./application/commands/set-masking.handler.js";
+import { SetOrderAccessHandler } from "./application/commands/set-order-access.handler.js";
 import { SetReservedVisibilityHandler } from "./application/commands/set-reserved-visibility.handler.js";
 import { ReserveArticleHandler } from "./application/commands/reserve-article.handler.js";
 import { ReleaseArticleHandler } from "./application/commands/release-article.handler.js";
 import { ListMadeToOrderMarksHandler } from "./application/queries/list-made-to-order-marks.handler.js";
 import { GetArticleReservationHandler } from "./application/queries/get-article-reservation.handler.js";
 import { ListCompanyReservedArticlesHandler } from "./application/queries/list-company-reserved-articles.handler.js";
+import { ArticleAccesses } from "./domain/ports/article-accesses.js";
+import { PrismaArticleAccesses } from "./infrastructure/prisma-article-accesses.js";
 import { MadeToOrderSettings } from "./domain/ports/made-to-order-settings.js";
 import { CatalogReservations } from "./domain/ports/catalog-reservations.js";
 import { ReservationCompanies } from "./domain/ports/reservation-companies.js";
@@ -257,12 +260,14 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ApproveReviewHandler,
     SetCatalogFeaturedHandler,
     // Le sur mesure et la réservation (L1a) : réglés ici, lus par le mur au L1b.
+    SetOrderAccessHandler,
     SetReservedVisibilityHandler,
     ReserveArticleHandler,
     ReleaseArticleHandler,
     ListMadeToOrderMarksHandler,
     GetArticleReservationHandler,
     ListCompanyReservedArticlesHandler,
+    { provide: ArticleAccesses, useClass: PrismaArticleAccesses },
     { provide: MadeToOrderSettings, useClass: PrismaMadeToOrderSettings },
     { provide: CatalogReservations, useClass: PrismaCatalogReservations },
     { provide: ReservationCompanies, useClass: PrismaReservationCompanies },

@@ -2159,15 +2159,6 @@ export class ProductFormStore {
     );
   }
 
-  /** La case « Sur mesure » d'une déclinaison, posée tout de suite (et remise sur un refus). */
-  setVariantCustomRecipe(variantId: string, customRecipe: boolean): void {
-    this.variantsValue.update((variants) =>
-      variants.map((variant) =>
-        variant.id === variantId ? { ...variant, customRecipe } : variant,
-      ),
-    );
-  }
-
   /** L'audience propre d'une déclinaison, posée tout de suite (et remise sur un refus). */
   setVariantAudience(variantId: string, audience: CatalogueAudience | null): void {
     this.variantsValue.update((variants) =>

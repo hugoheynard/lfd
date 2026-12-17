@@ -814,6 +814,12 @@ export const ACCOUNTING_PHRASES = {
     mandateCount,
     ['mandateCount', 'reference'],
   ),
+  'ledger_export.created': onEntity(
+    'a généré l’export comptable',
+    'de',
+    (fact) => exportTally(fact, countOf(fact.payload['pieceCount'], 'pièce', 'pièces')),
+    ['pieceCount', 'reference'],
+  ),
   'account_bank_export.created': onEntity(
     'a préparé l’export des comptes destinataires pour la banque',
     'de',

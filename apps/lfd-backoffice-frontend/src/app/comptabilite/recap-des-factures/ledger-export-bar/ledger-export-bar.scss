@@ -10,3 +10,13 @@
   align-items: flex-end;
   gap: var(--fold-space-md);
 }
+
+.status {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}
+
+.blocked {
+  margin: 0;
+  padding-inline-start: var(--fold-space-md);
+}
