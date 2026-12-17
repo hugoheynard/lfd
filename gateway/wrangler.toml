@@ -67,11 +67,9 @@ port = 8787
 # tous les assets.
 #
 # L'origine du front n'est PAS une variable d'ici : elle est lue dans
-# `@lfd/endpoints`, la même constante que la liste CORS. Le nom du projet Pages
-# est `lfc-b2b`, mais Cloudflare a suffixé son sous-domaine en silence — c'est
-# `lfc-b2b-eu7.pages.dev` qui sert, et l'autre rend une build plus ancienne. Le
-# dépôt a déjà payé ce piège une fois ; deux endroits qui écrivent l'adresse à la
-# main le paieraient une deuxième.
+# `@lfd/endpoints`, la même constante que la liste CORS. Cloudflare suffixe en
+# silence le sous-domaine d'un projet Pages dont le nom est déjà pris : écrite à
+# la main à deux endroits, l'adresse finirait par diverger.
 #
 # Vérifié dans le tableau de bord le 2026-08-27 :
 #   1. le token `LFD_GATEWAY` porte « Account · Workers Scripts · Edit » ET
