@@ -1,0 +1,47 @@
+<div class="head">
+  <fold-element-title variant="title" title="L’évolution" [subtitle]="span()" />
+  <fold-view-toggle
+    ariaLabel="Pas de temps de l’évolution"
+    size="sm"
+    [options]="grainOptions"
+    [value]="grain()"
+    (valueChange)="chooseGrain($event)"
+  />
+</div>
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading message="Chargement de l’évolution…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de charger l’évolution">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    @for (measure of measures(); track measure.key) {
+      <fold-card>
+        <div class="measure" [attr.data-measure]="measure.key">
+          <fold-element-title variant="title" [title]="measure.title" />
+          <app-chart [option]="measure.chart" height="280px" />
+          <fold-element-title [title]="measure.accountsTitle" />
+          <fold-data-table
+            narrowLayout="cards"
+            [caption]="measure.accountsTitle"
+            [columns]="measure.columns"
+            [rows]="measure.rows"
+            [rowKey]="rowKey"
+            [empty]="empty"
+          >
+            <ng-template foldCell="name" let-row>
+              @if (row.companyId; as id) {
+                <a [routerLink]="['/comptes-clients', id]">{{ row.name }}</a>
+              } @else {
+                {{ row.name }}
+              }
+            </ng-template>
+          </fold-data-table>
+        </div>
+      </fold-card>
+    }
+  }
+}

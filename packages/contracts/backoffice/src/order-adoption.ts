@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { REVENUE_PERIODS, type RevenuePeriodKey } from "./revenue-report.js";
+import {
+  REVENUE_GRAINS,
+  REVENUE_PERIODS,
+  type RevenueGrain,
+  type RevenuePeriodKey,
+} from "./revenue-report.js";
 
 /**
  * ── L'ADOPTION DE LA MARKETPLACE ───────────────────────────────────────────
@@ -52,4 +57,45 @@ export interface OrderAdoptionView {
   readonly previous: { readonly from: string; readonly to: string };
   /** Toujours les trois horizons, dans l'ordre d'`ADOPTION_HORIZONS`. */
   readonly byHorizon: readonly AdoptionShare[];
+}
+
+/**
+ * `GET /admin/growth/order-adoption/trend?grain=day|week|month` →
+ * `OrderAdoptionTrendView` : la même mesure dans le temps, sur les barres du
+ * chiffre d'affaires (31 jours, 8 semaines, 12 mois).
+ */
+export const orderAdoptionTrendQuerySchema = z.strictObject({
+  grain: z.enum(REVENUE_GRAINS, "pas attendu : jour, semaine ou mois").optional(),
+});
+export type OrderAdoptionTrendQuery = z.infer<typeof orderAdoptionTrendQuerySchema>;
+
+/** Un jour, une semaine ou un mois ; le dernier s'arrête aujourd'hui. */
+export interface AdoptionTrendPoint {
+  /** Bornes `AAAA-MM-JJ` comprises. */
+  readonly from: string;
+  readonly to: string;
+  readonly inAdvance: AdoptionCounts;
+  readonly immediatePickup: AdoptionCounts;
+}
+
+/** Un client dont l'équipe passe des commandes. */
+export interface AdoptionAccount {
+  readonly clientKey: string;
+  /** `null` pour un particulier : il n'a pas de fiche société. */
+  readonly companyId: string | null;
+  readonly name: string;
+  /** Ses commandes de cet horizon, quel que soit qui les a passées. */
+  readonly orders: number;
+  readonly teamOrders: number;
+}
+
+export interface OrderAdoptionTrendView {
+  readonly grain: RevenueGrain;
+  /** Du plus ancien à celui en cours ; un pas sans commande vaut zéro. */
+  readonly points: readonly AdoptionTrendPoint[];
+  /** Sur toute la durée affichée, du plus concerné au moins concerné. */
+  readonly accounts: {
+    readonly inAdvance: readonly AdoptionAccount[];
+    readonly immediatePickup: readonly AdoptionAccount[];
+  };
 }

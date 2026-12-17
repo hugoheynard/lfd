@@ -1765,10 +1765,15 @@ export {
 export {
   ADOPTION_HORIZONS,
   orderAdoptionQuerySchema,
+  orderAdoptionTrendQuerySchema,
+  type AdoptionAccount,
   type AdoptionCounts,
   type AdoptionHorizon,
   type AdoptionShare,
+  type AdoptionTrendPoint,
   type OrderAdoptionQuery,
+  type OrderAdoptionTrendQuery,
+  type OrderAdoptionTrendView,
   type OrderAdoptionView,
 } from "./order-adoption.js";
 export {

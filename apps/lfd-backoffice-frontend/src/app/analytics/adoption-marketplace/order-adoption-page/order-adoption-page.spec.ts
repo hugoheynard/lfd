@@ -1,9 +1,15 @@
+import { Component } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { AdoptionCounts, OrderAdoptionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { OrderAdoptionService } from '../order-adoption.service';
+import { OrderAdoptionTrend } from '../order-adoption-trend/order-adoption-trend';
 import { OrderAdoptionPage } from './order-adoption-page';
+
+/** L'évolution a sa propre spec, et son graphe demande un canvas. */
+@Component({ selector: 'app-order-adoption-trend', template: '' })
+class TrendStub {}
 
 const NONE: AdoptionCounts = { orders: 0, teamOrders: 0, clientOrders: 0, automaticOrders: 0 };
 
@@ -31,6 +37,10 @@ async function mount(read: ReturnType<typeof vi.fn>): Promise<ComponentFixture<O
   TestBed.configureTestingModule({
     providers: [{ provide: OrderAdoptionService, useValue: { read } }],
   });
+  TestBed.overrideComponent(OrderAdoptionPage, {
+    remove: { imports: [OrderAdoptionTrend] },
+    add: { imports: [TrendStub] },
+  });
   const fixture = TestBed.createComponent(OrderAdoptionPage);
   await fixture.whenStable();
   fixture.detectChanges();
@@ -49,6 +59,15 @@ describe('OrderAdoptionPage', () => {
     expect(headline(fixture, 'in_advance')).toContain('75 % sur la période d’avant');
     expect(headline(fixture, 'immediate_pickup')).toContain('7');
     expect(headline(fixture, 'immediate_pickup')).not.toContain('%');
+  });
+
+  /** Régression : les colonnes n'avaient pas de valeur, et le tableau s'affichait vide. */
+  it('remplit chaque cellule du tableau', async () => {
+    const fixture = await mount(vi.fn(() => Promise.resolve(VIEW)));
+    const [first] = root(fixture).querySelectorAll('tbody tr');
+    const cells = [...(first?.children ?? [])].map((cell) => cell.textContent.trim());
+
+    expect(cells).toEqual(['Pour le lendemain ou après', '10', '4', '5', '1', '40 %', '75 %']);
   });
 
   it('met un tiret, jamais 0 %, quand aucune commande n’existe', async () => {
