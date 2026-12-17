@@ -67,6 +67,13 @@ Trois tables neuves, écrites par `lafoliecoffee/accounting/` :
 modification du `csv` et des pièces, et n'admettent `released_at` qu'une fois, sur
 un export annulé.
 
+**Le nom du fichier** (Hugo, 2026-12-17) : le numéro unique, la première pièce,
+la dernière, dans l'ordre des rangs —
+`VE3-2026-0001_FA-CRZ-2026-000030_FA-CRZ-2026-000041.csv`. Il est figé avec
+l'export. Les bornes situent le fichier ; elles ne promettent pas que toutes les
+pièces entre les deux y sont (une pièce repartie après annulation peut manquer à
+la suite) : la liste des pièces fait foi.
+
 Le CSV vit en base, pas au stockage : il est petit, et s'écrit dans la même
 transaction que ses pièces, sans appel réseau.
 
@@ -143,9 +150,16 @@ qu'un acheteur ponctuel fige son code pendant l'émission de sa facture
    d'immuabilité le temps du geste, comme
    `20261211190000_le_code_comptable_sans_tiret`.
 
-La règle de coupe : un code de 13 caractères ou moins **ne bouge jamais**. Les
-longs se traitent ensuite un par un (`assigned_at`, puis `payer_company_id`), sur
-leur racine sans suffixe, au premier rang libre.
+**Les noms trop longs ont été coupés chez Necoh** (Hugo, 2026-12-17). La migration
+doit donc retomber sur ce que le cabinet a déjà : les **13 premiers caractères**.
+Un code de 13 caractères ou moins ne bouge jamais. Les longs se coupent ensuite un
+par un (`assigned_at`, puis `payer_company_id`).
+
+Un cas ne se décide pas seul : deux clients dont les codes deviennent **identiques**
+une fois coupés, ou un homonyme qui perd son `-2`. S'ils sont tous deux déjà
+importés, le cabinet les a mêlés dans un même compte. La migration s'arrête
+alors en les nommant ; la liste des codes concernés se lit avant de l'écrire, et
+leurs codes se fixent avec Necoh.
 
 Le compte « clients divers » prend la même borne, et le registre le compte parmi
 les codes pris : un client nommé « Divers » ne doit pas le partager. La
@@ -173,9 +187,6 @@ collision avec un code court, et des codes figés au même instant.
 
 ### 8. À trancher par Hugo
 
-- **Les comptes déjà importés chez Necoh** : raccourcir un code déjà importé
-  ouvrirait un second compte au même client. Necoh a-t-il gardé les codes longs,
-  ou son logiciel les a-t-il coupés ? La migration du § 5 attend la réponse.
 - **Le mois en cours part-il aussi ?** Proposé : oui. Un fichier peut alors
   couvrir deux mois : à confirmer avec Necoh.
 - **Une pièce qui ne peut pas s'écrire** bloque toutes les autres. Proposé : la
