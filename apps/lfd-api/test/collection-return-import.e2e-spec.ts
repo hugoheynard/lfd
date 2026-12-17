@@ -120,8 +120,9 @@ describe("le droit", () => {
     await readerStaff(ctx, "staff-sans-droit", null);
     const reader = ctx.asSub("staff-lecture");
 
-    await reader.get(`${RETURNS}/batches/lot_x`).expect(200);
-    await reader.get(`${RETURNS}/payers/co_x`).expect(200);
+    // Le droit passe : le refus vient du lot et du client, qui n'existent pas.
+    await reader.get(`${RETURNS}/batches/lot_x`).expect(404);
+    await reader.get(`${RETURNS}/payers/co_x`).expect(404);
     await reader
       .post(`${RETURNS}/batches/lot_x/lines/1`)
       .send({
