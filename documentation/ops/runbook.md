@@ -362,6 +362,21 @@ pas jusqu'à un. Cette moitié-là n'est tenue que par l'agrégat, qui redresse 
 carnet bancal à la lecture — donc seulement pour les sociétés dont quelqu'un
 touche les adresses.
 
+🔴 **Si le commit visé ne connaît pas un droit déjà accordé, retirer ce droit
+d'abord.** Un rôle qui porte une ressource inconnue de l'API devient illisible en
+entier : ses porteurs perdent **tous** leurs droits, administrateur compris. Dans
+`/admin/staff-roles`, l'enlever de chaque rôle, puis de chaque dérogation, et
+seulement ensuite redéployer.
+
+## Après avoir déployé les droits de Folie Event
+
+La migration `20261224090000_les_droits_de_folie_event` ajoute
+`folie_event_programme` et `folie_event_settings` **sans les accorder**. Ils
+n'ouvrent encore aucun écran : **ne rien accorder** avant la mise en service du
+premier lot ([`plan-e1.md`](../folie-event/plan-e1.md), § 7). Tant qu'aucun rôle ne
+les porte, revenir en arrière est sans risque ; ensuite, voir « Revenir en
+arrière ».
+
 ## Après avoir déployé « Nous écrire » : accorder `b2b_contact`
 
 La migration `20261009140000_nous_ecrire` ajoute la ressource `b2b_contact`

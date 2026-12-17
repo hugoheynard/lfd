@@ -340,6 +340,15 @@ enum StaffResource {
   /// `plan-stock.md`, § 2). Accordée à l'écran.
   folie_shop_stock_value
 
+  /// LE PROGRAMME DE FOLIE EVENT — événements, rendez-vous, lieux et thèmes
+  /// des sociétés qu'on gère (`documentation/folie-event/plan-e1.md`, § 6).
+  /// Accordée à l'écran.
+  folie_event_programme
+
+  /// LES RÉGLAGES DE FOLIE EVENT — qui gère quelle société (`plan-e1.md`,
+  /// § 6). Accordée à l'écran.
+  folie_event_settings
+
   @@schema("public")
 }
 
