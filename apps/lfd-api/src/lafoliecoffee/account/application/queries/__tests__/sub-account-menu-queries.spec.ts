@@ -12,6 +12,7 @@ import {
   SubAccountMenuReader,
   type SiteMenus,
 } from "../../../domain/ports/sub-account-menu.reader.js";
+import { KnownCompanies } from "../../../../shared/company-snapshot/domain/__tests__/known-companies.js";
 import { GetPrincipalSitesMenuHandler } from "../get-principal-sites-menu.handler.js";
 import { GetPrincipalSitesMenuQuery } from "../get-principal-sites-menu.query.js";
 import { GetSubAccountMenuForStaffHandler } from "../get-sub-account-menu-for-staff.handler.js";
@@ -142,6 +143,7 @@ describe("GetSubAccountMenuForStaffHandler", () => {
   it("rend `none` sans carte", async () => {
     const view = await new GetSubAccountMenuForStaffHandler(
       new SiteMenusOf({ own: null, common: null }),
+      new KnownCompanies("co_site"),
     ).execute(new GetSubAccountMenuForStaffQuery("co_site"));
     expect(view).toEqual({ companyId: "co_site", state: "none", menu: null, common: null });
   });

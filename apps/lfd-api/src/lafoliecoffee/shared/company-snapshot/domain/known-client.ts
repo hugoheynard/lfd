@@ -13,12 +13,12 @@ export class UnknownClientError extends ResourceNotFoundError {
 }
 
 /**
- * **Une liste vide n'est rendue que pour un client qui existe.** Sans ce
+ * **Une réponse vide n'est rendue que pour un client qui existe.** Sans ce
  * refus, « il n'a rien » et « il n'existe pas » se lisent pareil, et
  * l'appelant, un agent surtout, prend le second pour le premier.
  *
- * À appeler quand la liste est vide seulement : une ligne suffit à prouver que
- * le client existe. Un client supprimé existe encore : sa liste se lit.
+ * À appeler quand la réponse est vide seulement : une ligne suffit à prouver
+ * que le client existe. Un client supprimé existe encore : il se lit.
  *
  * @throws {UnknownClientError} aucun client à cet identifiant.
  */

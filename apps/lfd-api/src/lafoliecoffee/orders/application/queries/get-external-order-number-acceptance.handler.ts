@@ -3,6 +3,8 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ExternalOrderNumberPolicy } from "../../domain/ports/external-order-number-policy.js";
 import { GetExternalOrderNumberAcceptanceQuery } from "./get-external-order-number-acceptance.query.js";
+import { CompanySnapshots } from "../../../shared/company-snapshot/domain/company-snapshot.js";
+import { requireKnownClient } from "../../../shared/company-snapshot/domain/known-client.js";
 
 /**
  * Le réglage effectif de la société qui commanderait, lu par le port même
@@ -16,12 +18,19 @@ export class GetExternalOrderNumberAcceptanceHandler implements IQueryHandler<
   GetExternalOrderNumberAcceptanceQuery,
   MyExternalOrderNumberView
 > {
-  constructor(private readonly policy: ExternalOrderNumberPolicy) {}
+  constructor(
+    private readonly policy: ExternalOrderNumberPolicy,
+    private readonly companies: CompanySnapshots,
+  ) {}
 
   async execute(query: GetExternalOrderNumberAcceptanceQuery): Promise<MyExternalOrderNumberView> {
     if (query.companyId === null) {
       return { accepted: false };
     }
-    return { accepted: await this.policy.acceptsFor(query.companyId) };
+    const accepted = await this.policy.acceptsFor(query.companyId);
+    if (!accepted) {
+      await requireKnownClient(this.companies, query.companyId);
+    }
+    return { accepted };
   }
 }

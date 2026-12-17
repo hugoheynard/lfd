@@ -627,6 +627,17 @@ lectures de diagnostic (`ops`, les journaux), qui ramènent une valeur illisible
 leur défaut, et les routes publiques (`ZodPublicQuery`), dont les adresses sont
 enregistrées ailleurs et où un paramètre en trop s'ignore. `query-schema` le tient.
 
+### Une lecture refuse un sujet inconnu
+
+Une lecture qui désigne un sujet par son identifiant dans l'adresse
+(`/admin/companies/:companyId/members`) répond **404** quand il n'existe pas.
+Une réponse vide — `[]`, `null`, `false` — veut dire « il existe et n'a rien » :
+sans ce refus, un identifiant mal recopié se lit comme une réponse. L'existence
+ne se cherche que si la réponse est vide ; pour un client, c'est
+`requireKnownClient` (`lafoliecoffee/shared/company-snapshot/`), servi de la
+mémoire. `test/unknown-subject-reads.e2e-spec.ts` parcourt l'annuaire de l'agent
+et le tient, dette nommée ; la dette se vide, elle ne s'allonge pas.
+
 ### Commerce (`lafoliecoffee`) — fichiers command/handler séparés
 
 Une intention = une classe `Command`/`Query` + **un** handler dédié. Les

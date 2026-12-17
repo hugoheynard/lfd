@@ -287,7 +287,10 @@ describe("le champ de la saisie de l'équipe (§ 4, GET /admin/orders/external-o
 
     expect(await accepted(siteA)).toBe(true);
     expect(await accepted(siteB)).toBe(false);
-    expect(await accepted("societe-inconnue")).toBe(false);
+    await ctx
+      .asSub(counter)
+      .get("/admin/orders/external-order-number-policy/societe-inconnue")
+      .expect(404);
     // Il n'a pas la fiche : le réglage lui-même lui reste fermé.
     await ctx
       .asSub(counter)

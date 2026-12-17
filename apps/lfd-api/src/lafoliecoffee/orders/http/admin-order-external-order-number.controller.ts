@@ -33,8 +33,7 @@ export class AdminOrderExternalOrderNumberController {
    * **Le champ de la saisie paraît-il ?** — la règle même de la passation,
    * pour la société qui commande. Sous le droit de la saisie, pas de la
    * fiche client : le comptoir saisit sans lire la fiche. Une société
-   * inconnue n'accepte rien (`{ accepted: false }`) ; la passation dira
-   * `404` si on la lui envoie.
+   * inconnue se refuse (`404`), comme à la passation.
    */
   @Get("orders/external-order-number-policy/:companyId")
   @AgentRead("Si un client peut donner sa propre référence à la commande")

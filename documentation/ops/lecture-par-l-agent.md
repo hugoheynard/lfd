@@ -54,6 +54,13 @@ la phrase est **vraie** : qui change ce qu'une route rend relit sa phrase.
 Il faut aussi que chaque filtre ait un schéma : la porte `query-schema` le
 tient. La réponse ne contient que les lectures permises au compte qui demande.
 
+**Vide veut dire « rien », jamais « inconnu ».** Une lecture qui désigne un sujet
+par son identifiant dans l'adresse répond 404 s'il n'existe pas (`CLAUDE.md`,
+§ 4). `apps/lfd-api/test/unknown-subject-reads.e2e-spec.ts` appelle chaque
+lecture de l'annuaire avec un identifiant inconnu : une route neuve qui répond
+200 échoue. Le test ne juge pas les filtres : `/admin/orders?companyId=…` rend
+une liste vide pour un client inconnu.
+
 ## 3. Ce qui empêche d'écrire
 
 1. `read_get` n'a pas de paramètre de méthode : il n'émet que des `GET`.
@@ -96,12 +103,8 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- Une liste par client refuse un identifiant inconnu (404) : une liste vide veut
-  dire « ce client n'a rien ». Six lectures à valeur unique ne le font pas et
-  rendent `null` ou `false` (RIB, carte d'un sous-compte, carte commune,
-  brouillon de commande, n° de commande externe, brouillon de mercuriale) :
-  prendre l'identifiant dans une lecture, jamais de mémoire. La liste est tenue
-  par `apps/lfd-api/test/unknown-client-reads.e2e-spec.ts`.
+- **21 lectures répondent encore 200 à un identifiant inconnu** (commandes,
+  boutiques, articles, fiches produit), nommées dans la dette du test ci-dessus.
 - Les PDF et CSV, et les lectures servies par un `POST`.
 - **L'écriture**, dans un plan à part : des gestes nommés un par un, jamais un
   « écrire n'importe quelle route ».
