@@ -45,7 +45,8 @@ Chaque mot a un seul sens, dans le code comme à l'écran.
 | séance     | `session`    | une date et une heure de cet événement ; un événement simple en a une                                  |
 | jauge      | `capacity`   | le nombre de personnes admises à une séance, tous tarifs confondus                                     |
 | tarif      | `ticketType` | « Prévente », « VIP », « Sur place » : un prix, un quota, une période de vente                         |
-| commande   | `order`      | un achat, qui contient un ou plusieurs billets                                                         |
+| sélection  | `selection`  | ce que le client est en train d'acheter, places **gardées** pendant quelques minutes                   |
+| commande   | `order`      | un achat payé (ou gratuit) à **une** société, qui contient un ou plusieurs billets                     |
 | billet     | `ticket`     | le droit d'entrée d'**une** personne à **une** séance ; il porte le QR code                            |
 | invitation | `invitation` | un billet gratuit émis par l'équipe, au nom de quelqu'un                                               |
 | pass       | `pass`       | un nombre d'entrées à utiliser sur plusieurs événements au choix                                       |
@@ -152,9 +153,9 @@ réglant les problèmes ci-dessus. **V2** : le reste du niveau du marché.
 | Page publique de l'événement, pensée pour le téléphone, partageable ; **le billet en trois écrans** : choisir, payer, recevoir | V1    |
 | **Prix affiché = prix payé** : tout frais éventuel est dans le prix dès la première page                                       | V1    |
 | Achat **sans créer de compte** : un e-mail suffit, Apple Pay et Google Pay en premier                                          | V1    |
-| Panier abandonné et paiement refusé : les places restent gardées, on peut réessayer sans tout ressaisir                        | V1    |
+| Achat interrompu ou paiement refusé : les places restent gardées, on peut réessayer sans tout ressaisir                        | V1    |
 | **Mesure du parcours** : combien commencent, où ils s'arrêtent, sur quel téléphone                                             | V1    |
-| Places gardées quelques minutes pendant le paiement, puis rendues                                                              | V1    |
+| Places gardées pendant l'achat, puis rendues (« La sélection », ci-dessous)                                                    | V1    |
 | Un billet par personne, nominatif si l'événement le demande                                                                    | V1    |
 | Codes promo et tarifs cachés, ouverts par un lien ou un code                                                                   | V1    |
 | Invitations, une par une ou par liste                                                                                          | V1    |
@@ -163,6 +164,39 @@ réglant les problèmes ci-dessus. **V2** : le reste du niveau du marché.
 | Liens par ambassadeur ou partenaire, pour savoir qui fait vendre                                                               | V2    |
 | Vente intégrée à un autre site                                                                                                 | V3    |
 | Payer à plusieurs, chacun sa part                                                                                              | V3    |
+
+#### La sélection : un panier qui garde les places
+
+Décidé par Hugo le 2026-12-17 : faire ce qui se fait de mieux. Le client peut
+réunir **plusieurs soirées, options, pass et packages** dans un seul achat.
+
+```mermaid
+flowchart LR
+  A["Il ajoute une soirée"] --> S["Sa sélection<br/>places gardées, 10 minutes"]
+  B["Puis une autre,<br/>une option, un pass"] --> S
+  S --> P["Il paie une fois"]
+  P --> T["Tous ses billets"]
+  S -.->|"temps écoulé"| L["Les places sont rendues,<br/>sa liste reste"]
+```
+
+| Fonction                                                                                         | Quand |
+| ------------------------------------------------------------------------------------------------ | ----- |
+| **Achat direct** : pour une seule soirée, on va du choix au paiement sans étape « panier »       | V1    |
+| Plusieurs soirées et plusieurs tarifs dans une même sélection                                    | V1    |
+| Places et prix gardés, avec le temps restant affiché                                             | V1    |
+| Temps écoulé : la liste reste, un bouton reprend les places encore libres, **au prix du moment** | V1    |
+| Envoyer chaque billet directement à la bonne personne                                            | V1    |
+| Reprendre sa sélection sur un autre appareil, par un lien                                        | V2    |
+| « Cette sélection existe en package, 8 € de moins » : l'outil propose le meilleur prix           | V2    |
+| Suggestions utiles : vestiaire, navette, la soirée suivante du festival                          | V2    |
+
+- **Le temps ne se rallonge pas en ajoutant une soirée** : sinon on garderait des
+  places indéfiniment. Il est le même pour toute la sélection.
+- Un nombre maximum de places par personne vaut pour toute la sélection.
+- Si une des soirées est complète, on le dit tout de suite et le reste est gardé.
+- **Soirées de plusieurs sociétés** : le client ne voit qu'une sélection, qui devient
+  une commande par société. Tant que le circuit du § 4.9 n'est pas validé, il paie
+  société par société, en étant prévenu avant ; ensuite, en une fois.
 
 ### 4.3 Le billet
 
@@ -626,6 +660,8 @@ d'ouvrir un compte Stripe au nom des Arcs.
   même quand on ouvre plus de places que la jauge.
 - **Gratuit** : un billet à zéro euro ne passe jamais par `payment`. Le prix zéro et
   l'offert sont deux choses : l'offert garde le prix du tarif, son motif et son auteur.
+- **Sélection** : une seule échéance pour toutes ses places. Elles se prennent
+  toujours dans le même ordre, et une place gardée appartient à une seule sélection.
 - **Place gardée** : elle expire. Un paiement qui arrive après l'expiration
   reprend une place s'il en reste ; sinon il est remboursé et le client prévenu.
 - **Billet** : `valid → used`, `valid → cancelled`, `valid → transferred`. Une
@@ -654,6 +690,13 @@ d'ouvrir un compte Stripe au nom des Arcs.
   l'ancien billet meurt et le neuf naît **après** le paiement de l'acheteur ; le
   remboursement du vendeur part ensuite, suivi jusqu'à son aboutissement. Un
   billet déjà scanné ne se revend pas, un billet en vente scanné sort de la vente.
+
+### Pourquoi pas le bloc `shop-cart`
+
+Le panier de La Folie Coffee garde une liste d'articles, sans calcul de prix et
+sans échéance (`folie-shop/inventaire-des-blocs.md`, § 2). Ici, ajouter une ligne
+**prend une place dans la jauge**, dans la même écriture, et la rend à l'échéance.
+La sélection vit donc dans `ticketing`, avec la jauge.
 
 ## 10. Le scan sans réseau
 
