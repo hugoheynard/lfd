@@ -263,8 +263,12 @@ import { PrismaOrderProgressForDeliveryNote } from "./infrastructure/prisma-orde
 import { PrismaOrdersToReconcileDeliveryNotes } from "./infrastructure/prisma-orders-to-reconcile-delivery-notes.js";
 import { OnOrderHandedOver } from "./application/handlers/on-order-handed-over.handler.js";
 import { OnPackingOrderPacked } from "./application/handlers/on-packing-order-packed.handler.js";
-import { PrismaDayOrdersSource } from "./infrastructure/prisma-day-orders.source.js";
+import {
+  PrismaDayOrdersSource,
+  PrismaOrderCarrierFactsReader,
+} from "./infrastructure/prisma-day-orders.source.js";
 import { PrismaSiteDaySettingsReader } from "./infrastructure/prisma-site-day-settings.reader.js";
+import { OrderCarrierFactsReader } from "./domain/ports/order-carrier-facts.reader.js";
 import { DayOrdersSource } from "./domain/ports/day-orders.source.js";
 import { SiteArrivalOrdersReader } from "./domain/ports/site-arrival-orders.reader.js";
 import { PrismaSiteArrivalOrdersReader } from "./infrastructure/prisma-site-arrival-orders.reader.js";
@@ -648,6 +652,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Les commandes du fournil (lot T0, 2026-10-13) : la base rend, l'application
     // pose l'échéance depuis le site — `SitedDayOrders` implémente le port.
     { provide: DayOrdersSource, useClass: PrismaDayOrdersSource },
+    { provide: OrderCarrierFactsReader, useClass: PrismaOrderCarrierFactsReader },
     { provide: SiteDaySettingsReader, useClass: PrismaSiteDaySettingsReader },
     SiteDeadlines,
     SitedDayOrders,
@@ -892,6 +897,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
   // une seconde copie. Cf. `PricingAdminModule`.
   exports: [
     Ord35SheetOperation,
+    // Le contact et le contenant que le BL du transporteur imprime.
+    OrderCarrierFactsReader,
     // La passation d'une échéance et les CGV d'un panier, pour le fil des paniers récurrents.
     RecurringOccurrencePlacement,
     OrdersBasketSalesTerms,

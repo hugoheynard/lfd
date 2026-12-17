@@ -1,8 +1,11 @@
 import { companyDisplayName, type SheetCustomer } from "@lfd/contracts";
 
+import { type NamedAccount, subAccountNameOf } from "../domain/services/sub-account-name.js";
+
 /**
  * Le client que le bon de commande du client (et le BL qui le reprend) nomme :
- * l'enseigne en tête, la raison sociale en mention légale.
+ * l'enseigne en tête, la raison sociale en mention légale. Un sous-compte se
+ * nomme avec son principal, « principal - sous-compte » (`subAccountNameOf`).
  *
  * - un AUTRE a réglé (sous-comptes §2.3) : le nom du site, et la raison sociale
  *   du payeur copié ;
@@ -16,12 +19,12 @@ export function billedCustomerOf(row: {
   readonly companyId: string | null;
   readonly billedCompanyId: string | null;
   readonly billedCompany: { readonly raisonSociale: string } | null;
-  readonly company: { readonly raisonSociale: string; readonly enseigne: string } | null;
+  readonly company: NamedAccount | null;
 }): SheetCustomer | null {
   if (row.company === null) {
     return null;
   }
-  const tradeName = companyDisplayName(row.company);
+  const tradeName = subAccountNameOf(row.company) ?? companyDisplayName(row.company);
   if (
     row.billedCompanyId !== null &&
     row.billedCompanyId !== row.companyId &&

@@ -15,7 +15,9 @@ import type {
 } from "@lfd/backoffice-contracts";
 import { orderPretaxCents } from "@lfd/money";
 
+import type { OrderCarrierFacts } from "../../../orders/domain/ports/order-carrier-facts.reader.js";
 import { pickupDiscountBaseOf } from "../../../orders/domain/services/pickup-discount-base.js";
+import { carrierDeliveryOf } from "./carrier-delivery.js";
 import { reprintNeededOf, type DeliveryNoteState } from "../entities/delivery-note.js";
 import { DeliveryNoteWithoutTermsError } from "../errors/delivery-note-errors.js";
 import type {
@@ -325,8 +327,18 @@ function ttcFieldsOf(ttc: DeliveryNoteTtcTerms): Pick<SheetMoney, "ttcTerms" | "
  * Articles et quantités, une ligne par article, **aucun montant** — le type
  * n'a pas la propriété.
  */
-export function carrierNoteOf(note: DeliveryNoteState, head: DeliveryNoteOrderHead): CarrierNote {
-  return { ...commonOf(note, head), audience: "carrier", lines: carrierLinesOf(note.lines) };
+export function carrierNoteOf(
+  note: DeliveryNoteState,
+  head: DeliveryNoteOrderHead,
+  facts?: OrderCarrierFacts,
+): CarrierNote {
+  const delivery = carrierDeliveryOf(head.fulfillment, facts);
+  return {
+    ...commonOf(note, head),
+    audience: "carrier",
+    lines: carrierLinesOf(note.lines),
+    ...(delivery === undefined ? {} : { delivery }),
+  };
 }
 
 function pricedShapeOf(

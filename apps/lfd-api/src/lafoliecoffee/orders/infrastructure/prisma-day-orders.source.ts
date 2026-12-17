@@ -8,10 +8,15 @@ import type {
   ServiceDay,
   SheetCrate,
 } from "../../../production/channels/commerce/index.js";
+import {
+  OrderCarrierFactsReader,
+  type OrderCarrierFacts,
+} from "../domain/ports/order-carrier-facts.reader.js";
 import { DayOrdersSource, type SourcedDayOrder } from "../domain/ports/day-orders.source.js";
 import { contactOf, pickupLabelOf } from "./atelier-sheet-parts.js";
 import { CarnetCrates, NO_CARNET_CRATES, sheetCrateOf } from "./carnet-crates.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
+import { subAccountNameOf } from "../domain/services/sub-account-name.js";
 import { productionOptionsOf } from "../domain/services/production-line-options.js";
 import {
   ORDER_LINE_OPTIONS_SELECT,
@@ -71,47 +76,78 @@ export class PrismaDayOrdersSource extends DayOrdersSource {
       select: DAY_ORDER_SELECT,
     });
 
-    const carnet = await this.carnetCratesFor(rows);
+    const carnet = await carnetCratesFor(this.prisma, rows);
     return rows.map((row) => sourcedDayOrderOf(row, carnet));
   }
+}
 
-  /**
-   * Les adresses à contenant des sociétés dont une livraison n'est rattachée à
-   * aucune adresse du carnet — une seule requête par arrêt, et aucune quand
-   * toutes le sont.
-   */
-  private async carnetCratesFor(rows: readonly DayOrderRow[]): Promise<CarnetCrates> {
-    const companyIds = [
-      ...new Set(
-        rows
-          .filter((row) => row.fulfillmentMethod === "delivery" && row.deliveryAddress === null)
-          .map((row) => row.companyId)
-          .filter((id): id is string => id !== null),
-      ),
-    ];
-    if (companyIds.length === 0) {
-      return NO_CARNET_CRATES;
-    }
-    const addresses = await this.prisma.address.findMany({
-      where: {
-        companyId: { in: companyIds },
-        kind: AddressKind.delivery,
-        archivedAt: null,
-        cratePickupTime: { not: null },
-      },
-      select: {
-        companyId: true,
-        ligne1: true,
-        codePostal: true,
-        ville: true,
-        cratePickupMode: true,
-        cratePickupTime: true,
-        cratePickupEnd: true,
-        cratePickupDay: true,
-      },
-    });
-    return new CarnetCrates(addresses);
+/**
+ * Ce que le livreur doit savoir, lu et résolu comme sur la fiche de commande
+ * (`sheetDetailsOf`) : le bon de livraison ne peut pas dire autre chose.
+ */
+@Injectable()
+export class PrismaOrderCarrierFactsReader extends OrderCarrierFactsReader {
+  constructor(private readonly prisma: PrismaService) {
+    super();
   }
+
+  async ofOrders(orderIds: readonly string[]): Promise<ReadonlyMap<string, OrderCarrierFacts>> {
+    if (orderIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.prisma.order.findMany({
+      where: { id: { in: [...orderIds] } },
+      select: DAY_ORDER_SELECT,
+    });
+    const carnet = await carnetCratesFor(this.prisma, rows);
+    return new Map(
+      rows.map((row) => {
+        const { contact, crate } = sheetDetailsOf(row, carnet);
+        return [row.id, { contact, crate }];
+      }),
+    );
+  }
+}
+
+/**
+ * Les adresses à contenant des sociétés dont une livraison n'est rattachée à
+ * aucune adresse du carnet — une seule requête par arrêt, et aucune quand
+ * toutes le sont.
+ */
+async function carnetCratesFor(
+  prisma: PrismaService,
+  rows: readonly DayOrderRow[],
+): Promise<CarnetCrates> {
+  const companyIds = [
+    ...new Set(
+      rows
+        .filter((row) => row.fulfillmentMethod === "delivery" && row.deliveryAddress === null)
+        .map((row) => row.companyId)
+        .filter((id): id is string => id !== null),
+    ),
+  ];
+  if (companyIds.length === 0) {
+    return NO_CARNET_CRATES;
+  }
+  const addresses = await prisma.address.findMany({
+    where: {
+      companyId: { in: companyIds },
+      kind: AddressKind.delivery,
+      archivedAt: null,
+      cratePickupTime: { not: null },
+    },
+    select: {
+      companyId: true,
+      ligne1: true,
+      codePostal: true,
+      ville: true,
+      cratePickupMode: true,
+      cratePickupTime: true,
+      cratePickupEnd: true,
+      cratePickupDay: true,
+    },
+  });
+  return new CarnetCrates(addresses);
 }
 
 /** Ce que l'adaptateur lit d'une commande du jour. */
@@ -143,6 +179,7 @@ export const DAY_ORDER_SELECT = {
     select: {
       enseigne: true,
       raisonSociale: true,
+      parentCompany: { select: { enseigne: true, raisonSociale: true } },
       // Le détenteur : le repli du contact, comme sur la fiche de l'écran.
       memberships: {
         where: { role: "owner" },
@@ -273,8 +310,12 @@ interface SheetSource {
   readonly placedByStaffId: string | null;
   readonly company:
     | (Parameters<typeof contactOf>[1] & {
-        readonly enseigne: string | null;
+        readonly enseigne: string;
         readonly raisonSociale: string;
+        readonly parentCompany: {
+          readonly enseigne: string;
+          readonly raisonSociale: string;
+        } | null;
       })
     | null;
   readonly placedBy: {
@@ -301,7 +342,8 @@ function sheetDetailsOf(row: SheetSource, carnet: CarnetCrates): OrderSheetDetai
     row.fulfillmentMethod === "delivery" ? addressOf(row.deliveryAddressSnapshot) : pickup;
   const window = agreed.window.value;
   return {
-    tradeName: row.company?.enseigne ?? "",
+    // Un sous-compte se nomme avec son principal : « principal - sous-compte ».
+    tradeName: subAccountNameOf(row.company) ?? row.company?.enseigne ?? "",
     legalName: legalNameOf(row),
     pickupLabel: pickupLabelOf(pickup),
     address:

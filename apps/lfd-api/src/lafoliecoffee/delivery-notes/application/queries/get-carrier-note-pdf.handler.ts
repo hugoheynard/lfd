@@ -4,7 +4,6 @@ import {
   deliveryNotePdfFileName,
   renderCarrierNotePdf,
 } from "../../domain/services/delivery-note-pdf.js";
-import { carrierNoteOf } from "../../domain/services/delivery-note-sheet.js";
 import {
   type DeliveryNotePdf,
   DeliveryNoteDocuments,
@@ -23,7 +22,7 @@ export class GetCarrierNotePdfHandler implements IQueryHandler<
     const { owned, head } = await this.documents.order(query.orderId);
     const notes = await this.documents.listFor(query.orderId);
     const state = await this.documents.note(query.orderId, query.noteNumber);
-    const note = carrierNoteOf(state, head);
+    const note = await this.documents.carrierNote(state, head);
     const { undelivered, replacing } = await this.documents.mentionsOf(
       owned.view.lines,
       notes,

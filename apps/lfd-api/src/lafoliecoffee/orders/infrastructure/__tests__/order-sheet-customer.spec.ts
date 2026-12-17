@@ -1,6 +1,10 @@
 import { billedCustomerOf } from "../order-sheet-customer.js";
 
-const OWN = { raisonSociale: "SARL Trois Ponts", enseigne: "Hôtel des Trois Ponts" };
+const OWN = {
+  raisonSociale: "SARL Trois Ponts",
+  enseigne: "Hôtel des Trois Ponts",
+  parentCompany: null,
+};
 
 function row(over: Partial<Parameters<typeof billedCustomerOf>[0]> = {}) {
   return {
@@ -50,5 +54,14 @@ describe("billedCustomerOf — le client que le bon du client et le BL nomment",
       row({ billedCompanyId: "co_principal", billedCompany: { raisonSociale: "SAS Principal" } }),
     );
     expect(customer).toEqual({ tradeName: "Hôtel des Trois Ponts", legalName: "SAS Principal" });
+  });
+
+  it("un sous-compte se nomme avec son principal, la mention légale ne change pas", () => {
+    const parentCompany = { raisonSociale: "SAS Principal", enseigne: "Groupe des Cimes" };
+    const customer = billedCustomerOf(row({ company: { ...OWN, parentCompany } }));
+    expect(customer).toEqual({
+      tradeName: "Groupe des Cimes - Hôtel des Trois Ponts",
+      legalName: "SARL Trois Ponts",
+    });
   });
 });

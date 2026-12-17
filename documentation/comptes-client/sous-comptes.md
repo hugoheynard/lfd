@@ -377,13 +377,14 @@ déclaré par l'en-tête d'espace de travail.
 aux lectures serveur (prix, payeur, prélèvement), jamais à répondre « mes
 données » :
 
-| Route client                              | Sous-compte qui suit `billing`                                     |
-| ----------------------------------------- | ------------------------------------------------------------------ |
-| `GET companies/:companyId/bank-account`   | murée sur la société déclarée                                      |
-| `GET companies/:companyId/billed-to`      | « Facturé à _Principal_ », sans IBAN (`GetMyCompanyBilledToQuery`) |
-| mandat client (`get-my-company-mandate*`) | lit le débiteur résolu par `MandateDebtorReader`                   |
-| prix affichés, catalogue                  | le prix résolu (deux clés, §2.2), jamais la mercuriale en objet    |
-| bon de commande                           | la raison sociale du payeur copié                                  |
+| Route client                                             | Sous-compte qui suit `billing`                                                                                                                     |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET companies/:companyId/bank-account`                  | murée sur la société déclarée                                                                                                                      |
+| `GET companies/:companyId/billed-to`                     | « Facturé à _Principal_ », sans IBAN (`GetMyCompanyBilledToQuery`)                                                                                 |
+| mandat client (`get-my-company-mandate*`)                | lit le débiteur résolu par `MandateDebtorReader`                                                                                                   |
+| prix affichés, catalogue                                 | le prix résolu (deux clés, §2.2), jamais la mercuriale en objet                                                                                    |
+| bon de commande                                          | la raison sociale du payeur copié                                                                                                                  |
+| titre des bons (commande, livraison, fiche de l'atelier) | « principal - sous-compte » (`subAccountNameOf`) ; le principal n'est pas répété si le nom du site commence par lui. Décidé par Hugo le 2026-12-17 |
 
 ## 4. Les écrans d'administration
 

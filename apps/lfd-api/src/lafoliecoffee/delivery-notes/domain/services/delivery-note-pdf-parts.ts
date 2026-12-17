@@ -1,6 +1,7 @@
 import type { Buffer } from "node:buffer";
 
 import type { CarrierNote, ClientNote } from "@lfd/backoffice-contracts";
+import type { SheetFulfillment } from "@lfd/contracts";
 
 import {
   type Doc,
@@ -13,6 +14,7 @@ import {
   rule,
   WIDTH,
 } from "../../../../platform/pdf/paper-pdf-kit.js";
+import { putNameBlock } from "../../../../platform/pdf/paper-name-block.js";
 import { fulfillmentLines, methodLabel } from "../../../orders/domain/services/order-sheet-pdf.js";
 import { articlesHeading as linesHeading } from "../../../orders/domain/services/order-sheet-pdf-format.js";
 import {
@@ -62,6 +64,9 @@ export function noteHeader(doc: Doc, note: PrintableNote, logo: Buffer): number 
   );
 }
 
+const SIGNATURE = "Signature exigée à la remise";
+const HOLDER = "détenteur du compte";
+
 /** Le nom à imprimer, et la seconde ligne s'il y en a une. */
 function customerLines(note: PrintableNote): readonly [string, string | null] {
   if (note.audience === "client" && note.variant === "public") {
@@ -73,6 +78,39 @@ function customerLines(note: PrintableNote): readonly [string, string | null] {
   return [note.customer.tradeName, legal];
 }
 
+/** L'acheminement imprimé : pour le livreur, avec le contact résolu. */
+function deliveredAs(note: PrintableNote): SheetFulfillment {
+  const delivery = note.audience === "carrier" ? note.delivery : undefined;
+  if (delivery === undefined || delivery.contact === null) {
+    return note.fulfillment;
+  }
+  const { contact } = delivery;
+  const phone = contact.source === "holder" ? `${contact.phone} · ${HOLDER}` : contact.phone;
+  return { ...note.fulfillment, contact: { ...contact, phone } };
+}
+
+/**
+ * Ce qui se lit en gras sous l'adresse d'une livraison. La signature vaut pour
+ * les deux lecteurs ; l'absence d'heure ou de contact et le contenant ne
+ * regardent que le livreur, pour qui un blanc se lirait comme un oubli.
+ */
+function deliveryMentions(note: PrintableNote): readonly string[] {
+  if (note.fulfillment.method !== "delivery") {
+    return [];
+  }
+  const signature = note.fulfillment.signatureRequired ? [SIGNATURE] : [];
+  const delivery = note.audience === "carrier" ? note.delivery : undefined;
+  if (delivery === undefined) {
+    return signature;
+  }
+  return [
+    ...(note.fulfillment.window === null ? ["Sans heure convenue"] : []),
+    ...(delivery.contact === null ? ["Aucun contact sur place"] : []),
+    ...signature,
+    ...(delivery.cratePickup === null ? [] : [`Contenant à récupérer : ${delivery.cratePickup}`]),
+  ];
+}
+
 /** Les deux blocs de tête : à qui, et par quelle voie. */
 export function noteParties(doc: Doc, note: PrintableNote, top: number): number {
   const half = LEFT + WIDTH / 2;
@@ -81,17 +119,21 @@ export function noteParties(doc: Doc, note: PrintableNote, top: number): number 
   putCaps(doc, "ACHEMINEMENT", half, y);
   const body = y + 5 * MM;
   const [name, second] = customerLines(note);
-  put(doc, name, LEFT, body, { size: 13, bold: true });
-  if (second !== null) {
-    put(doc, second, LEFT, body + 5.5 * MM, { size: 10 });
-  }
+  const added = putNameBlock(doc, { name, second, x: LEFT, y: body, width: WIDTH / 2 - 6 * MM });
   put(doc, methodLabel(note.fulfillment), half, body, { size: 12, bold: true });
   let right = body + 5.5 * MM;
-  for (const line of fulfillmentLines(note.fulfillment)) {
-    put(doc, line, half, right, { size: 11 });
-    right += 4.4 * MM;
+  for (const line of fulfillmentLines(deliveredAs(note))) {
+    put(doc, line, half, right, { size: 11, width: WIDTH / 2 });
+    // Une ligne trop longue passe dessous au lieu de sortir de la page.
+    const wrapped = doc.heightOfString(line, { width: WIDTH / 2 }) - doc.currentLineHeight(true);
+    right += 4.4 * MM + Math.max(0, wrapped);
   }
-  const bottom = Math.max(right, body + 11 * MM) + 2 * MM;
+  for (const line of deliveryMentions(note)) {
+    const width = WIDTH / 2;
+    put(doc, line, half, right, { size: 11, bold: true, width });
+    right += doc.heightOfString(line, { width }) + 0.4 * MM;
+  }
+  const bottom = Math.max(right, body + 11 * MM + added) + 2 * MM;
   rule(doc, bottom, 1);
   return bottom + 1;
 }

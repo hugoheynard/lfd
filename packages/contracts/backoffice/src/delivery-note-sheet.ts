@@ -2,10 +2,12 @@ import { z } from "zod";
 
 import { lineOptionMentionSchema, type LineOptionMention } from "@lfd/contracts";
 import {
+  sheetContactSchema,
   sheetCustomerSchema,
   sheetFulfillmentSchema,
   sheetMoneySchema,
   sheetVariantSchema,
+  type SheetContact,
   type SheetCustomer,
   type SheetFulfillment,
   type SheetMoney,
@@ -144,15 +146,34 @@ export interface ClientNoteLine extends CarrierNoteLine {
   readonly priceMentions?: readonly string[];
 }
 
+/**
+ * **Ce que le livreur doit savoir avant de sonner**, en livraison seulement :
+ * ce que la fiche de commande du fournil dit, résolu par les mêmes règles.
+ */
+export interface CarrierDelivery {
+  /** Le contact de la commande, sinon le détenteur du compte ; `null` : personne à appeler. */
+  readonly contact: SheetContact | null;
+  /** « 14:00 – 16:00, le lendemain » : le contenant à récupérer ; `null` : aucun. */
+  readonly cratePickup: string | null;
+}
+
 /** Le BL de transport. **Aucune propriété monétaire** — pas même absente. */
 export const carrierNoteSchema = z.object({
   ...noteCommonShape,
   audience: z.literal("carrier"),
+  delivery: z
+    .object({
+      contact: sheetContactSchema.nullable(),
+      cratePickup: z.string().min(1).nullable(),
+    })
+    .optional(),
   lines: z.array(carrierNoteLineSchema),
 });
 export interface CarrierNote extends NoteCommon {
   readonly audience: "carrier";
   readonly lines: readonly CarrierNoteLine[];
+  /** Absent : un retrait, ou une commande dont ces faits n'ont pas été lus. */
+  readonly delivery?: CarrierDelivery;
 }
 
 const clientNoteShape = {

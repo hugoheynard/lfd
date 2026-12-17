@@ -2,6 +2,7 @@ import type { Buffer } from "node:buffer";
 
 import type { ClientSheet, OrderSheet, SheetFulfillment } from "@lfd/contracts";
 
+import { putNameBlock } from "../../../../platform/pdf/paper-name-block.js";
 import {
   type Doc,
   drawQr,
@@ -159,11 +160,11 @@ function windowLine(window: { readonly start: string | null; readonly end: strin
 
 /**
  * Le bloc client. Pro : l'enseigne, et la raison sociale si elle diffère.
- * Public : le nom de la personne, et son téléphone s'il en a un.
+ * Public : le nom de la personne, et son téléphone s'il en a un. Rend ce
+ * qu'un nom long ajoute à la hauteur.
  */
-function customerBlock(doc: Doc, sheet: ClientSheet, body: number): void {
+function customerBlock(doc: Doc, sheet: ClientSheet, body: number): number {
   const name = sheet.variant === "public" ? sheet.customer.legalName : sheet.customer.tradeName;
-  put(doc, name, CONTENT_LEFT, body, { size: 13, bold: true });
   const second =
     sheet.variant === "public"
       ? sheet.customerPhone === null
@@ -173,9 +174,13 @@ function customerBlock(doc: Doc, sheet: ClientSheet, body: number): void {
         sheet.customer.legalName === sheet.customer.tradeName
         ? null
         : sheet.customer.legalName;
-  if (second !== null) {
-    put(doc, second, CONTENT_LEFT, body + 5.5 * MM, { size: 10 });
-  }
+  return putNameBlock(doc, {
+    name,
+    second,
+    x: CONTENT_LEFT,
+    y: body,
+    width: CONTENT_WIDTH / 2 - 6 * MM,
+  });
 }
 
 /** Les deux blocs de tête : à qui, et par quelle voie. */
@@ -185,7 +190,7 @@ function parties(doc: Doc, sheet: ClientSheet, top: number): number {
   putCaps(doc, "CLIENT", CONTENT_LEFT, y);
   putCaps(doc, "ACHEMINEMENT", half, y);
   const body = y + 5 * MM;
-  customerBlock(doc, sheet, body);
+  const added = customerBlock(doc, sheet, body);
   put(doc, methodLabel(sheet.fulfillment), half, body, { size: 12, bold: true });
 
   let right = body + 5.5 * MM;
@@ -193,7 +198,7 @@ function parties(doc: Doc, sheet: ClientSheet, top: number): number {
     put(doc, line, half, right, { size: 11 });
     right += 4.4 * MM;
   }
-  const bottom = Math.max(right, body + 11 * MM) + 2 * MM;
+  const bottom = Math.max(right, body + 11 * MM + added) + 2 * MM;
   rule(doc, bottom, 1);
   return bottom + 1;
 }

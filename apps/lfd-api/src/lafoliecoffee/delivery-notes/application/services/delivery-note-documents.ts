@@ -1,11 +1,15 @@
 import type { Buffer } from "node:buffer";
 
-import type { ClientNote } from "@lfd/backoffice-contracts";
+import type { CarrierNote, ClientNote } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { BrandLogoSource } from "../../../../platform/brand/brand-logo.source.js";
 import { OrderNotFoundError } from "../../../orders/domain/errors/order-errors.js";
 import { type OwnedOrder, OrderReader } from "../../../orders/domain/ports/order.reader.js";
+import {
+  NoOrderCarrierFacts,
+  OrderCarrierFactsReader,
+} from "../../../orders/domain/ports/order-carrier-facts.reader.js";
 import { clientSheetOf } from "../../../orders/domain/services/order-sheet.js";
 import {
   NoOrderSubstitutions,
@@ -38,6 +42,7 @@ import {
 import type { OrderedLine } from "../../domain/services/undelivered-lines.js";
 import type { RenderedClientNote } from "../../domain/services/rendered-client-note.js";
 import {
+  carrierNoteOf,
   clientNoteOf,
   type DeliveryNoteOrderBilling,
   type DeliveryNoteOrderHead,
@@ -130,7 +135,15 @@ export class DeliveryNoteDocuments {
     private readonly corrections: OrderCorrectionsReader = new NoOrderCorrections(),
     // Les articles des compléments de geste, que le bon ne dit pas « non livrés ».
     private readonly gestures: GestureSupplementsReader = new NoGestureSupplements(),
+    // Qui appeler et quel contenant récupérer, pour le BL du transporteur.
+    private readonly carrierFacts: OrderCarrierFactsReader = new NoOrderCarrierFacts(),
   ) {}
+
+  /** Le BL du transporteur, avec ce que le livreur doit savoir avant de sonner. */
+  async carrierNote(state: DeliveryNoteState, head: DeliveryNoteOrderHead): Promise<CarrierNote> {
+    const facts = await this.carrierFacts.ofOrders([head.orderId]);
+    return carrierNoteOf(state, head, facts.get(head.orderId));
+  }
 
   /**
    * **Ce que le papier d'un bon dit sous son tableau** : ce qui manque encore

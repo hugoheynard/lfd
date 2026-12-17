@@ -1,3 +1,4 @@
+import type { OrderCarrierFacts } from "../../../orders/domain/ports/order-carrier-facts.reader.js";
 import { specimenClientSheet } from "../../../orders/application/document-specimens/specimen-data.js";
 import { DeliveryNote, type DeliveryNoteState } from "../../domain/entities/delivery-note.js";
 import type {
@@ -86,3 +87,12 @@ export function specimenDeliveryNote(now: Date): SpecimenDeliveryNote {
     billing: { variant: sheet.variant, customerPhone: sheet.customerPhone, money },
   };
 }
+
+/**
+ * Ce que le livreur lit sur le BL d'exemple : le contact de la commande, et
+ * un contenant à récupérer pour qu'on voie où il s'imprime.
+ */
+export const SPECIMEN_CARRIER_FACTS: OrderCarrierFacts = {
+  contact: { source: "holder", name: "EXEMPLE Réception", phone: "04 00 00 00 00" },
+  crate: { mode: "slot", pickupTime: "14:00", pickupEnd: "16:00", pickupDay: "next_day" },
+};

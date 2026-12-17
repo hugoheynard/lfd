@@ -10,7 +10,6 @@ import {
   deliveryNotePdfFileName,
   renderCarrierNotePdf,
 } from "../../domain/services/delivery-note-pdf.js";
-import { carrierNoteOf } from "../../domain/services/delivery-note-sheet.js";
 import { undeliveredOf } from "../../domain/services/undelivered-lines.js";
 import { DeliveryNoteDocuments } from "../services/delivery-note-documents.js";
 import {
@@ -56,7 +55,7 @@ export class GetCounterCarrierNotePdfHandler implements IQueryHandler<
       throw new CounterDeliveryNoteOutOfReachError(query.orderId);
     }
     const state = reach.note;
-    const note = carrierNoteOf(state, head);
+    const note = await this.documents.carrierNote(state, head);
     const undelivered = undeliveredOf(owned.view.lines, notes, state);
     const bytes = await renderCarrierNotePdf(note, await this.documents.art(), undelivered);
     return { number: state.number, bytes, fileName: deliveryNotePdfFileName(note) };

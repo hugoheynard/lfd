@@ -41,6 +41,7 @@ import {
   type OrderRefundsReading,
 } from "./order-card-refund-readings.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
+import { type NamedAccount, subAccountNameOf } from "../domain/services/sub-account-name.js";
 import { billedCustomerOf } from "./order-sheet-customer.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 import {
@@ -254,7 +255,13 @@ const OWNED_ORDER_SELECT = {
   billedCompanyId: true,
   billedCompany: { select: { raisonSociale: true } },
   // Élargit la sélection commune : le bon nomme le site par son enseigne.
-  company: { select: { raisonSociale: true, enseigne: true } },
+  company: {
+    select: {
+      raisonSociale: true,
+      enseigne: true,
+      parentCompany: { select: { raisonSociale: true, enseigne: true } },
+    },
+  },
   // Élargit aussi l'acheteur : le bon public imprime son téléphone.
   placedBy: { select: { firstName: true, lastName: true, email: true, phone: true } },
 } as const satisfies Prisma.OrderSelect;
@@ -432,6 +439,7 @@ export class PrismaOrderReader extends OrderReader {
           select: {
             raisonSociale: true,
             enseigne: true,
+            parentCompany: { select: { raisonSociale: true, enseigne: true } },
             // Le détenteur : le repli quand rien n'a été convenu. Une seule
             // ligne attendue — un compte a au plus un `owner`.
             memberships: {
@@ -465,7 +473,7 @@ export class PrismaOrderReader extends OrderReader {
       reference: row.orderNumber,
       audience: "atelier",
       customer: {
-        tradeName: row.company?.enseigne ?? "",
+        tradeName: subAccountNameOf(row.company) ?? row.company?.enseigne ?? "",
         legalName: customerLabelOf(row),
       },
       placedAt: row.createdAt.toISOString(),
@@ -517,8 +525,7 @@ interface ProductionRow {
   readonly revision: number;
   readonly revisedAt: Date | null;
   readonly fulfillment: Prisma.JsonValue | null;
-  readonly company:
-    (HolderSide & { readonly raisonSociale: string; readonly enseigne: string }) | null;
+  readonly company: (HolderSide & NamedAccount) | null;
   readonly placedBy: {
     readonly email: string;
     readonly firstName: string;

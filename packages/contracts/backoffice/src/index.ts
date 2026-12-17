@@ -1351,6 +1351,7 @@ export {
 export type {
   DeliveryNoteStatusView,
   DeliveryNoteAudience,
+  CarrierDelivery,
   CarrierNoteLine,
   ClientNoteLine,
   CarrierNote,

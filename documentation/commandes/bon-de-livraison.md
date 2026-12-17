@@ -275,6 +275,18 @@ forme du bon de commande
 | `clientNoteOf`  | client, service facturation, comptabilité   | le même, plus prix, totaux, TVA (pro HT, public TTC)                                                      | `GET orders/:orderId/delivery-note.pdf` (client, sous le mur, dernier BL remis) ; `POST …/:number/client.pdf` (équipe) |
 | `staffNoteOf`   | l'équipe                                    | la liste des BL de la commande, leur état, `reprintNeeded`                                                | `GET admin/orders/:orderId/delivery-notes` (`b2b_orders`)                                                              |
 
+**Ce que chacun dit de la livraison.** Le livreur n'a que le BL de transport :
+il y lit ce que la fiche de commande du fournil dit, résolu par les mêmes règles
+(`OrderCarrierFactsReader`).
+
+| Livraison                                           | BL de transport                                        | BL client |
+| --------------------------------------------------- | ------------------------------------------------------ | --------- |
+| adresse, créneau, contact de la commande            | oui                                                    | oui       |
+| « Signature exigée à la remise »                    | oui                                                    | oui       |
+| sans contact sur la commande                        | le détenteur du compte, ou « Aucun contact sur place » | rien      |
+| sans créneau                                        | « Sans heure convenue »                                | rien      |
+| contenant à récupérer (heure, jour même, lendemain) | oui                                                    | rien      |
+
 - **Au comptoir** (Hugo, 2026-11-03) : le BL tendu et signé est celui de
   transport, `POST admin/counter/orders/:orderId/delivery-note/carrier.pdf`
   (`handover_counter`, le BL remis d'un retrait, sans numéro), comme en

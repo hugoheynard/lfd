@@ -7,7 +7,14 @@ import {
 } from "../../../production/channels/commerce/index.js";
 import { BrandLogoSource } from "../../../platform/brand/brand-logo.source.js";
 import { OrderReader } from "../../orders/domain/ports/order.reader.js";
-import { specimenDeliveryNote } from "../application/document-specimens/specimen-delivery-note.js";
+import {
+  NoOrderCarrierFacts,
+  OrderCarrierFactsReader,
+} from "../../orders/domain/ports/order-carrier-facts.reader.js";
+import {
+  SPECIMEN_CARRIER_FACTS,
+  specimenDeliveryNote,
+} from "../application/document-specimens/specimen-delivery-note.js";
 import { orderPartsOf } from "../application/services/delivery-note-documents.js";
 import type { DeliveryNoteState } from "../domain/entities/delivery-note.js";
 import { DeliveryNoteReader } from "../domain/ports/delivery-note.reader.js";
@@ -40,6 +47,7 @@ export class ProductionPlannedDeliveryNotesReader extends PlannedDeliveryNotesRe
     private readonly orders: OrderReader,
     private readonly notes: DeliveryNoteReader,
     private readonly logo: BrandLogoSource,
+    private readonly carrierFacts: OrderCarrierFactsReader = new NoOrderCarrierFacts(),
   ) {
     super();
   }
@@ -49,6 +57,7 @@ export class ProductionPlannedDeliveryNotesReader extends PlannedDeliveryNotesRe
       return new Map();
     }
     const art = { logo: await this.logo.load() };
+    const facts = await this.carrierFacts.ofOrders([...new Set(orderIds)]);
     const drawings = new Map<string, DeliveryNoteDrawing>();
     for (const orderId of new Set(orderIds)) {
       const [owned, notes] = await Promise.all([
@@ -59,7 +68,7 @@ export class ProductionPlannedDeliveryNotesReader extends PlannedDeliveryNotesRe
       if (owned === null || travelling === null) {
         continue;
       }
-      const note = carrierNoteOf(travelling, orderPartsOf(owned).head);
+      const note = carrierNoteOf(travelling, orderPartsOf(owned).head, facts.get(orderId));
       drawings.set(orderId, (doc) => {
         drawCarrierNote(doc, note, art, undeliveredOf(owned.view.lines, notes, travelling));
       });
@@ -77,7 +86,7 @@ export class ProductionSpecimenDeliveryNoteReader extends SpecimenDeliveryNoteRe
 
   async specimenDrawing(now: Date): Promise<DeliveryNoteDrawing> {
     const { note, head } = specimenDeliveryNote(now);
-    const carrier = carrierNoteOf(note, head);
+    const carrier = carrierNoteOf(note, head, SPECIMEN_CARRIER_FACTS);
     const art = { logo: await this.logo.load() };
     return (doc) => {
       drawCarrierNote(doc, carrier, art);
