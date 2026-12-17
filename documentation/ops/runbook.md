@@ -370,7 +370,7 @@ seulement ensuite redéployer.
 
 ## Après avoir déployé les droits de Folie Event
 
-La migration `20261224090000_les_droits_de_folie_event` ajoute
+La migration `20261225090000_les_droits_de_folie_event` ajoute
 `folie_event_programme` et `folie_event_settings` **sans les accorder**. Ils
 n'ouvrent encore aucun écran : **ne rien accorder** avant la mise en service du
 premier lot ([`plan-e1.md`](../folie-event/plan-e1.md), § 7). Tant qu'aucun rôle ne
