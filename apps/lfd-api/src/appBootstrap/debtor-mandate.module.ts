@@ -2,6 +2,8 @@ import { Global, Module } from "@nestjs/common";
 
 import { DebtorMandateReader } from "../lafoliecoffee/accounting/domain/ports/debtor-mandate.reader.js";
 import { CollectionMandatesReader } from "../lafoliecoffee/accounting/domain/ports/collection-mandates.reader.js";
+import { MandateStandingsReader } from "../lafoliecoffee/accounting/domain/ports/mandate-standings.reader.js";
+import { PrismaMandateStandingsReader } from "../lafoliecoffee/payments/infrastructure/prisma-mandate-standings.reader.js";
 import { MandateRecheckReader } from "../lafoliecoffee/accounting/domain/ports/mandate-recheck.reader.js";
 import { AccountsForBankExportReader } from "../lafoliecoffee/accounting/domain/ports/accounts-for-bank-export.reader.js";
 import { MandatesForBankExportReader } from "../lafoliecoffee/accounting/domain/ports/mandates-for-bank-export.reader.js";
@@ -51,6 +53,7 @@ import { PrismaMandatesForBankExportReader } from "../lafoliecoffee/payments/inf
   providers: [
     { provide: DebtorMandateReader, useClass: PrismaDebtorMandateReader },
     { provide: CollectionMandatesReader, useClass: PrismaCollectionMandatesReader },
+    { provide: MandateStandingsReader, useClass: PrismaMandateStandingsReader },
     { provide: MandateRecheckReader, useClass: PrismaMandateRecheckReader },
     { provide: MandatesForBankExportReader, useClass: PrismaMandatesForBankExportReader },
     { provide: AccountsForBankExportReader, useClass: PrismaAccountsForBankExportReader },
@@ -58,6 +61,7 @@ import { PrismaMandatesForBankExportReader } from "../lafoliecoffee/payments/inf
   exports: [
     DebtorMandateReader,
     CollectionMandatesReader,
+    MandateStandingsReader,
     MandateRecheckReader,
     MandatesForBankExportReader,
     AccountsForBankExportReader,

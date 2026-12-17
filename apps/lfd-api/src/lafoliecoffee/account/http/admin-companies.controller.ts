@@ -102,13 +102,13 @@ export class AdminCompaniesController {
   }
 
   /**
-   * Le portefeuille en CSV — le fichier qu'on donne au comptable.
+   * Le portefeuille en CSV : identité, commandes et chiffre d'affaires, horaires
+   * de livraison, KBIS, compte principal.
    *
    * ⚠️ Ce fichier porte des données personnelles : un nom et une adresse
    * électronique par société. Il part par courriel, se copie, se retrouve dans
-   * des dossiers partagés. Les colonnes ont été choisies en conséquence
-   * (`customers-csv.ts`) — pas de téléphone, pas d'adresses, pas de membres. En
-   * ajouter une se décide, ça ne se complète pas.
+   * des dossiers partagés. Les colonnes sont choisies en conséquence
+   * (`customers-csv.ts`) — pas de téléphone, pas de rue, pas de membres.
    */
   @Get("export.csv")
   @Header("Content-Type", "text/csv; charset=utf-8")

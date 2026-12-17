@@ -92,6 +92,7 @@ import { ShopCartModule } from "../shop-cart/shop-cart.module.js";
 import { AccountFeatureLevelsModule } from "./account-feature-levels.module.js";
 import { ParticularNoShowCountsModule } from "./particular-no-show-counts.module.js";
 import { CompanyHasOrdersModule } from "./company-has-orders.module.js";
+import { CustomersExportModule } from "./customers-export.module.js";
 import { PackingFeedModule } from "./packing-feed.module.js";
 import { ShelfDrawsFeedModule } from "./shelf-draws-feed.module.js";
 import { ResupplyArrivalFeedModule } from "./resupply-arrival-feed.module.js";
@@ -306,6 +307,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     AccountFeatureLevelsModule,
     ParticularNoShowCountsModule,
     CompanyHasOrdersModule,
+    CustomersExportModule,
     PackingFeedModule,
     ShelfDrawsFeedModule,
     ResupplyArrivalFeedModule,
