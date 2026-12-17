@@ -6,6 +6,8 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { DayShelfStock } from "../../../resupply/application/day-shelf-stock.js";
 import { CounterImmediateWithoutStock } from "../../../resupply/domain/counter-immediate-without-stock.js";
 import { GetStaffShelfStockQuery } from "./get-staff-shelf-stock.query.js";
+import { PickupAddressNotFoundError } from "../../../pickup-addresses/domain/pickup-errors.js";
+import { SiteDaySettingsReader } from "../../domain/ports/site-day-settings.reader.js";
 
 /**
  * **Le reste du jour à une vitrine, pour la saisie de l'équipe** : lu par le
@@ -19,6 +21,8 @@ import { GetStaffShelfStockQuery } from "./get-staff-shelf-stock.query.js";
  * du point est servi, lu par le même port que la passation
  * (`CounterImmediateWithoutStock`) : il vaut pour toute saisie de l'équipe
  * (décidé par Hugo le 2026-12-13).
+ *
+ * @throws {PickupAddressNotFoundError} aucun reste, et aucun point à cet identifiant.
  */
 @QueryHandler(GetStaffShelfStockQuery)
 export class GetStaffShelfStockHandler implements IQueryHandler<
@@ -29,6 +33,7 @@ export class GetStaffShelfStockHandler implements IQueryHandler<
     private readonly stock: DayShelfStock,
     private readonly clock: Clock,
     private readonly withoutStock: CounterImmediateWithoutStock,
+    private readonly sites: SiteDaySettingsReader,
   ) {}
 
   async execute(query: GetStaffShelfStockQuery): Promise<StaffShelfStockView> {
@@ -37,6 +42,9 @@ export class GetStaffShelfStockHandler implements IQueryHandler<
       this.stock.at(query.siteId, today),
       this.withoutStock.allowsAt(query.siteId),
     ]);
+    if (lines.length === 0 && !(await this.sites.forDay(today, [query.siteId])).has(query.siteId)) {
+      throw new PickupAddressNotFoundError(query.siteId);
+    }
     return {
       stock: lines.map((line) => ({
         sku: line.sku,

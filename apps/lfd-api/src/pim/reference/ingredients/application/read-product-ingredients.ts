@@ -3,6 +3,8 @@ import type { IngredientView } from "@lfd/pim-contracts";
 
 import { IngredientRepository } from "../domain/ports/ingredient.repository.js";
 import { toIngredientView } from "./ingredient-support.js";
+import { ComposedProductNotFoundError } from "../domain/errors/ingredient-errors.js";
+import { CitedProductExistenceReader } from "../domain/ports/cited-product-existence.reader.js";
 
 /** Ce que CETTE fiche cite, dans son ordre d'affichage. */
 export class ReadProductIngredientsQuery {
@@ -19,16 +21,24 @@ export class ReadProductIngredientsQuery {
  * rien ici ne garantit l'exhaustivité, et la fiche obligatoire appartient à la
  * déclinaison. La lecture `ReadProductIngredientAllergensQuery` (catalogue) en tire
  * une PROPOSITION, jamais une déclaration.
+ *
+ * @throws {ComposedProductNotFoundError} aucun ingrédient, et aucune fiche à cet identifiant.
  */
 @QueryHandler(ReadProductIngredientsQuery)
 export class ReadProductIngredientsHandler implements IQueryHandler<
   ReadProductIngredientsQuery,
   IngredientView[]
 > {
-  constructor(private readonly ingredients: IngredientRepository) {}
+  constructor(
+    private readonly ingredients: IngredientRepository,
+    private readonly products: CitedProductExistenceReader,
+  ) {}
 
   async execute(query: ReadProductIngredientsQuery): Promise<IngredientView[]> {
     const records = await this.ingredients.ofProduct(query.productId);
+    if (records.length === 0 && !(await this.products.exists(query.productId))) {
+      throw new ComposedProductNotFoundError(query.productId);
+    }
     return records.map(toIngredientView);
   }
 }

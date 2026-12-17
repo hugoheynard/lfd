@@ -15,6 +15,8 @@ import { GetOrderHandoverProofImageQuery } from "../get-order-handover-proof-ima
 import { GetOrderHandoverProofHandler } from "../get-order-handover-proof.handler.js";
 import { GetOrderHandoverProofQuery } from "../get-order-handover-proof.query.js";
 import { toOrderHandoverProofView } from "../order-handover-proof-view.js";
+import { OrderNotFoundError } from "../../../domain/errors/order-errors.js";
+import { OrderExistenceReader } from "../../../domain/ports/order-existence.reader.js";
 
 const AT = new Date("2026-01-10T09:00:00.000Z");
 const PHOTO: StoredDocument = { bytes: Buffer.from([0xff, 0xd8, 0xff]), contentType: "image/jpeg" };
@@ -48,6 +50,27 @@ class FixedProofs extends HandoverProofReader {
   }
 }
 
+class KnownOrders extends OrderExistenceReader {
+  constructor(private readonly id: string) {
+    super();
+  }
+  exists(orderId: string): Promise<boolean> {
+    return Promise.resolve(orderId === this.id);
+  }
+}
+
+it("une commande inconnue se refuse : `proof: null` dirait « pas remise à la porte »", async () => {
+  const handler = new GetOrderHandoverProofHandler(
+    new FixedProofs(null),
+    new FixedStaffAuthorDirectory(new Map()),
+    new KnownOrders("ord_1"),
+  );
+
+  await expect(handler.execute(new GetOrderHandoverProofQuery("ord_9"))).rejects.toThrow(
+    OrderNotFoundError,
+  );
+});
+
 describe("toOrderHandoverProofView", () => {
   it("porte l'instant en ISO et le livreur par son nom, jamais son identifiant", () => {
     const view = toOrderHandoverProofView(HANDED, "Paul Livreur");
@@ -71,9 +94,11 @@ describe("GetOrderHandoverProofHandler", () => {
       authorsKnownAs({ firstName: "Paul", lastName: "Livreur" }, "stf_paul"),
     );
     const proofs = new FixedProofs(HANDED);
-    const response = await new GetOrderHandoverProofHandler(proofs, authors).execute(
-      new GetOrderHandoverProofQuery("ord_1"),
-    );
+    const response = await new GetOrderHandoverProofHandler(
+      proofs,
+      authors,
+      new KnownOrders("ord_1"),
+    ).execute(new GetOrderHandoverProofQuery("ord_1"));
 
     expect(response.proof?.courierName).toBe("Paul Livreur");
     expect(response.proof?.pieces?.receiverName).toBe("Mme Durand");
@@ -84,6 +109,7 @@ describe("GetOrderHandoverProofHandler", () => {
     const response = await new GetOrderHandoverProofHandler(
       new FixedProofs(HANDED),
       new FixedStaffAuthorDirectory(authorsKnownAs({ firstName: "X", lastName: "Y" }, "stf_x")),
+      new KnownOrders("ord_1"),
     ).execute(new GetOrderHandoverProofQuery("ord_1"));
 
     expect(response.proof?.courierName).toBeNull();
@@ -93,9 +119,11 @@ describe("GetOrderHandoverProofHandler", () => {
     const authors = new FixedStaffAuthorDirectory(
       authorsKnownAs({ firstName: "Paul", lastName: "Livreur" }, "stf_paul"),
     );
-    const response = await new GetOrderHandoverProofHandler(new FixedProofs(null), authors).execute(
-      new GetOrderHandoverProofQuery("ord_1"),
-    );
+    const response = await new GetOrderHandoverProofHandler(
+      new FixedProofs(null),
+      authors,
+      new KnownOrders("ord_1"),
+    ).execute(new GetOrderHandoverProofQuery("ord_1"));
 
     expect(response).toEqual({ proof: null });
     expect(authors.asked).toHaveLength(0);

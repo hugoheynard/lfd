@@ -23,6 +23,7 @@ import {
 } from "./site-resupply-doubles.js";
 import { TrackedSites } from "./counter-settings-doubles.js";
 import { CROISSANT, PAIN_AU_CHOCOLAT } from "./resupply-articles.js";
+import { AnySite } from "./site-resupply-doubles.js";
 
 /**
  * Le banc des réassorts envoyés — l'envoi du fournil, l'annulation, « à
@@ -89,6 +90,7 @@ export function setup(
       new InMemoryResupplyUsedNames(store),
       new TrackedSites([]),
       new FixedResupplyArrivals(),
+      new AnySite(),
     ),
     toProduce: new ListResuppliesToProduceHandler(
       reader,

@@ -11,6 +11,8 @@ import { SiteResupplyReader } from "../domain/site-resupply.reader.js";
 import { ListSiteResuppliesQuery } from "./list-site-resupplies.query.js";
 import { resupplyDays } from "./resupply-days.js";
 import { siteResupplyDraftView, siteResupplyView } from "./site-resupply-view.js";
+import { ResupplySiteLabels } from "../domain/resupply-site-labels.js";
+import { requireKnownSite } from "./known-site-support.js";
 
 /**
  * Sert la liste du comptoir : les demandes en cours du point (R1c) et
@@ -32,6 +34,7 @@ export class ListSiteResuppliesHandler implements IQueryHandler<
     private readonly names: ResupplyUsedNames,
     private readonly tracking: CounterStockTracking,
     private readonly arrivals: ResupplyArrivalSuggestions,
+    private readonly sites: ResupplySiteLabels,
   ) {}
 
   async execute(query: ListSiteResuppliesQuery): Promise<SiteResuppliesView> {
@@ -43,6 +46,9 @@ export class ListSiteResuppliesHandler implements IQueryHandler<
       this.tracking.isTrackedAt(query.siteId),
       this.arrivals.requiredArrivals(tomorrow, [query.siteId]),
     ]);
+    if (resupplies.length === 0 && usedNames.length === 0) {
+      await requireKnownSite(this.sites, query.siteId);
+    }
     return {
       siteId: query.siteId,
       today,

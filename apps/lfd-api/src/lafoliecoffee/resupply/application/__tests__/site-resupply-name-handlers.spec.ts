@@ -38,6 +38,7 @@ import {
 } from "./site-resupply-doubles.js";
 import { TrackedSites } from "./counter-settings-doubles.js";
 import { CROISSANT } from "./resupply-articles.js";
+import { AnySite } from "./site-resupply-doubles.js";
 
 /** 17 h à Paris le 2 janvier : les journées ne sont comparées qu'à cette horloge figée. */
 const NOW = new Date("2026-01-02T16:00:00Z");
@@ -94,8 +95,9 @@ function setup() {
       names,
       new TrackedSites([]),
       new FixedResupplyArrivals(),
+      new AnySite(),
     ),
-    usedNames: new ListResupplyUsedNamesHandler(names),
+    usedNames: new ListResupplyUsedNamesHandler(names, new AnySite()),
   };
 }
 

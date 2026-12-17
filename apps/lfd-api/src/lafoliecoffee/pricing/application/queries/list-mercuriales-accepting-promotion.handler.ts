@@ -5,10 +5,13 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { UnendedMercurialesReader } from "../../domain/ports/unended-mercuriales.reader.js";
 import { mercurialesAccepting } from "../../domain/services/mercuriales-accepting.js";
 import { ListMercurialesAcceptingPromotionQuery } from "./list-mercuriales-accepting-promotion.query.js";
+import { AcceptedPromotionNotFoundError } from "../../domain/errors/mercuriale-promotion-policy-errors.js";
+import { PolicyPromotionNamesReader } from "../../domain/ports/policy-promotion-names.reader.js";
 
 /**
- * Lecture seule : le réglage reste du côté de la mercuriale. Une promotion
- * inconnue ne lève rien — elle n'est simplement acceptée par personne.
+ * Lecture seule : le réglage reste du côté de la mercuriale.
+ *
+ * @throws {AcceptedPromotionNotFoundError} aucune mercuriale, et aucune promotion à cet identifiant.
  */
 @QueryHandler(ListMercurialesAcceptingPromotionQuery)
 export class ListMercurialesAcceptingPromotionHandler implements IQueryHandler<
@@ -18,6 +21,7 @@ export class ListMercurialesAcceptingPromotionHandler implements IQueryHandler<
   constructor(
     private readonly mercuriales: UnendedMercurialesReader,
     private readonly clock: Clock,
+    private readonly promotions: PolicyPromotionNamesReader,
   ) {}
 
   async execute(
@@ -29,6 +33,12 @@ export class ListMercurialesAcceptingPromotionHandler implements IQueryHandler<
       query.promotionId,
       at,
     );
+    if (
+      accepting.length === 0 &&
+      !(await this.promotions.namesOf([query.promotionId])).has(query.promotionId)
+    ) {
+      throw new AcceptedPromotionNotFoundError(query.promotionId);
+    }
     return {
       promotionId: query.promotionId,
       count: accepting.length,

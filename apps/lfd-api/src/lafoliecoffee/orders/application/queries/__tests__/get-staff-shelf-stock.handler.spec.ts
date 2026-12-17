@@ -1,10 +1,14 @@
 import { instantToLocal } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { FixedShelfStock } from "../../../application/services/__tests__/shelf-circuit-doubles.js";
+import {
+  FixedShelfStock,
+  FixedSiteDays,
+} from "../../../application/services/__tests__/shelf-circuit-doubles.js";
 import { FixedImmediateWithoutStock } from "../../../../resupply/application/__tests__/counter-settings-doubles.js";
 import { GetStaffShelfStockHandler } from "../get-staff-shelf-stock.handler.js";
 import { GetStaffShelfStockQuery } from "../get-staff-shelf-stock.query.js";
+import { PickupAddressNotFoundError } from "../../../../pickup-addresses/domain/pickup-errors.js";
 
 /**
  * Le reste du jour à une vitrine, lu par la saisie de l'équipe (plan de la
@@ -15,6 +19,23 @@ import { GetStaffShelfStockQuery } from "../get-staff-shelf-stock.query.js";
 const NOW = new Date();
 const TODAY = instantToLocal(NOW).day;
 const SITE = "site_village";
+const SITES = new FixedSiteDays(
+  new Map([
+    [
+      SITE,
+      {
+        label: "Village",
+        supply: "transfer",
+        transferMode: "integrated",
+        counterSetupMinutes: 0,
+        gps: null,
+        proPickup: null,
+        publicRules: [],
+        publicClosures: [],
+      },
+    ],
+  ]),
+);
 
 const croissant = {
   sku: "CRO-1",
@@ -34,6 +55,7 @@ describe("GetStaffShelfStockHandler", () => {
       stock,
       new FixedClock(NOW),
       new FixedImmediateWithoutStock(),
+      SITES,
     ).execute(new GetStaffShelfStockQuery(SITE));
 
     expect(view).toEqual({ stock: [croissant], immediateWithoutStock: false });
@@ -45,6 +67,7 @@ describe("GetStaffShelfStockHandler", () => {
       new FixedShelfStock(),
       new FixedClock(NOW),
       new FixedImmediateWithoutStock(),
+      SITES,
     ).execute(new GetStaffShelfStockQuery(SITE));
 
     expect(view).toEqual({ stock: [], immediateWithoutStock: false });
@@ -55,8 +78,22 @@ describe("GetStaffShelfStockHandler", () => {
       new FixedShelfStock(),
       new FixedClock(NOW),
       new FixedImmediateWithoutStock([SITE]),
+      SITES,
     ).execute(new GetStaffShelfStockQuery(SITE));
 
     expect(view.immediateWithoutStock).toBe(true);
+  });
+
+  it("un point inconnu se refuse : un reste vide dirait « rien reçu »", async () => {
+    const handler = new GetStaffShelfStockHandler(
+      new FixedShelfStock(),
+      new FixedClock(NOW),
+      new FixedImmediateWithoutStock(),
+      SITES,
+    );
+
+    await expect(handler.execute(new GetStaffShelfStockQuery("inconnu"))).rejects.toThrow(
+      PickupAddressNotFoundError,
+    );
   });
 });

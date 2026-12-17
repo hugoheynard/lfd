@@ -10,6 +10,7 @@ import {
   tarte,
 } from "../../shared/__tests__/audience-doubles.js";
 import type { VariantSnapshot } from "../../domain/entities/variant.js";
+import { ProductNotFoundError } from "../../domain/errors/product-errors.js";
 
 function sheet(declared: readonly string[]): VariantSnapshot["allergenSheet"] {
   return { declared, mayContain: [] };
@@ -73,10 +74,8 @@ describe("ReadProductIngredientAllergensHandler — jugé par le catalogue", () 
     expect(view.variants[0]?.citedNotDeclared).toEqual([]);
   });
 
-  it("rend des listes vides pour une fiche inconnue", async () => {
-    const view = await read(null, []);
-
-    expect(view).toEqual({ productId: PRODUCT_ID, citedByIngredients: [], variants: [] });
+  it("refuse une fiche inconnue : des listes vides diraient « rien à proposer »", async () => {
+    await expect(read(null, [])).rejects.toThrow(ProductNotFoundError);
   });
 
   /**

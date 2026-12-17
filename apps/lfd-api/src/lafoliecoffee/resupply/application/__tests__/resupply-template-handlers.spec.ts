@@ -22,6 +22,7 @@ import {
   InMemoryResupplyTemplateReader,
   InMemoryResupplyTemplates,
 } from "./resupply-template-doubles.js";
+import { AnySite } from "./site-resupply-doubles.js";
 
 const SITE = "site_village";
 const OTHER_SITE = "site_halles";
@@ -48,6 +49,7 @@ function world() {
     list: new ListResupplyTemplatesHandler(
       new InMemoryResupplyTemplateReader(templates),
       catalogue,
+      new AnySite(),
     ),
   };
 }

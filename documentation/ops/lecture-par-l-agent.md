@@ -103,8 +103,10 @@ La recette est la skill du dépôt
 
 ## 6. Ce qui reste
 
-- **21 lectures répondent encore 200 à un identifiant inconnu** (commandes,
-  boutiques, articles, fiches produit), nommées dans la dette du test ci-dessus.
+- **Deux lectures répondent encore 200 à un identifiant inconnu**, nommées dans
+  le même test : les décisions de prix d'une référence (le commerce ne connaît
+  pas un article en brouillon), et la fiche produit, qui rend `null`. Cette
+  dernière bascule en 404 une fois en production l'écran qui sait le lire.
 - Les PDF et CSV, et les lectures servies par un `POST`.
 - **L'écriture**, dans un plan à part : des gestes nommés un par un, jamais un
   « écrire n'importe quelle route ».

@@ -7,6 +7,8 @@ import type { ResupplyTemplateSnapshot } from "../domain/resupply-template.js";
 import { templateLineIssueOf } from "../domain/resupply-template-applicability.js";
 import { ResupplyTemplateReader } from "../domain/resupply-template.reader.js";
 import { ListResupplyTemplatesQuery } from "./list-resupply-templates.query.js";
+import { ResupplySiteLabels } from "../domain/resupply-site-labels.js";
+import { requireKnownSite } from "./known-site-support.js";
 
 function viewOf(
   template: ResupplyTemplateSnapshot,
@@ -47,11 +49,13 @@ export class ListResupplyTemplatesHandler implements IQueryHandler<
   constructor(
     private readonly reader: ResupplyTemplateReader,
     private readonly catalogue: ResupplyCatalogue,
+    private readonly sites: ResupplySiteLabels,
   ) {}
 
   async execute(query: ListResupplyTemplatesQuery): Promise<readonly ResupplyTemplateView[]> {
     const templates = await this.reader.listActive(query.siteId);
     if (templates.length === 0) {
+      await requireKnownSite(this.sites, query.siteId);
       return [];
     }
     const articles = new Map((await this.catalogue.articles()).map((a) => [a.sku, a] as const));

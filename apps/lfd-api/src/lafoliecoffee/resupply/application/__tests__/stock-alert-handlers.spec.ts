@@ -25,6 +25,7 @@ import {
 } from "./counter-settings-doubles.js";
 import { StockTrackingDisabledError } from "../../domain/counter-stock-settings-errors.js";
 import { CROISSANT, PAIN_AU_CHOCOLAT } from "./resupply-articles.js";
+import { AnySite } from "./site-resupply-doubles.js";
 
 /** Le 2 janvier au matin ; l'horloge double avance d'elle, jamais du calendrier. */
 const NOW = new Date("2026-01-02T08:00:00Z");
@@ -74,7 +75,7 @@ function bench() {
       new FixedIdGenerator("receipt"),
       uow,
     ),
-    list: new ListSiteStockAlertsHandler(reader),
+    list: new ListSiteStockAlertsHandler(reader, new AnySite()),
     live: new ListLiveStockAlertsHandler(reader, new SiteLabels(new Map([[VILLAGE, "Village"]]))),
   };
 }

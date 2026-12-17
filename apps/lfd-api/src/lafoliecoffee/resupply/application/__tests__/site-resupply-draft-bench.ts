@@ -22,6 +22,7 @@ import {
 } from "./site-resupply-doubles.js";
 import { TrackedSites } from "./counter-settings-doubles.js";
 import { CROISSANT, PAIN_AU_CHOCOLAT, SALMON } from "./resupply-articles.js";
+import { AnySite } from "./site-resupply-doubles.js";
 
 /**
  * Le banc de la demande en cours du comptoir, partagé par ses specs
@@ -94,6 +95,7 @@ export function setup(deadline: Date | null = null, stopped: readonly string[] =
       new InMemoryResupplyUsedNames(store),
       new TrackedSites([]),
       arrivals,
+      new AnySite(),
     ),
   };
 }

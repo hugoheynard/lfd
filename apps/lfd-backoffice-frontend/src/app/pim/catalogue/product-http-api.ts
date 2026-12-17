@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
   ProductDetailView,
@@ -288,18 +288,32 @@ export class ProductHttpApi {
     );
   }
 
+  /**
+   * Une fiche inconnue se lit `null`, que l'API le dise par `null` ou par un
+   * 404 : l'écran la montre « introuvable » dans les deux cas. Toute autre
+   * erreur remonte.
+   */
+  private async detailRow(id: string): Promise<ProductDetailView | null> {
+    try {
+      return await firstValueFrom(
+        this.http.get<ProductDetailView | null>(this.url(`products/${id}`)),
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
   async get(id: string): Promise<Product | null> {
-    const row = await firstValueFrom(
-      this.http.get<ProductDetailView | null>(this.url(`products/${id}`)),
-    );
+    const row = await this.detailRow(id);
     return row === null ? null : backendToProduct(row, row.editorial);
   }
 
   /** Détail complet pour l'édition : produit mappé + éditorial à plat. */
   async getDetail(id: string): Promise<ProductDetail | null> {
-    const row = await firstValueFrom(
-      this.http.get<ProductDetailView | null>(this.url(`products/${id}`)),
-    );
+    const row = await this.detailRow(id);
     if (row === null) {
       return null;
     }

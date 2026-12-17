@@ -19,6 +19,8 @@ import { GestureDocumentUnreadableError } from "../../gestures/adjustment-gestur
 import { LiveDrafts } from "../../services/live-drafts.js";
 import { GetAdjustmentDraftHandler } from "../get-adjustment-draft.handler.js";
 import { GetAdjustmentDraftQuery } from "../get-adjustment-draft.query.js";
+import { AccountedOrderNotFoundError } from "../../../../domain/errors/accounted-order-errors.js";
+import { OrderNumbersReader } from "../../../../domain/ports/order-numbers.reader.js";
 
 /**
  * Le brouillon vivant d'un geste : ouvert ET commande non engagée, une seule
@@ -37,6 +39,13 @@ const STORED: Readonly<Record<AdjustmentDraftGesture, GestureDocument>> = {
   delivered_review: { extras: [{ sku: "CHA", quantity: 3 }], replacementPricing: "replacement" },
 };
 
+/** Toute commande existe, sauf `inconnue`. */
+class KnownOrders extends OrderNumbersReader {
+  numberOf(orderId: string): Promise<string | null> {
+    return Promise.resolve(orderId === "inconnue" ? null : `ORD-${orderId}`);
+  }
+}
+
 function harness() {
   const drafts = new MemoryDrafts();
   const engagements = new ListedEngagements();
@@ -48,7 +57,7 @@ function harness() {
     new SupplementDraftForm(),
     new DeliveredReviewDraftForm(),
   ]);
-  const handler = new GetAdjustmentDraftHandler(live, forms, notes);
+  const handler = new GetAdjustmentDraftHandler(live, forms, notes, new KnownOrders());
   const put = (
     orderId: string,
     gesture: AdjustmentDraftGesture,
@@ -169,4 +178,17 @@ describe("LiveDrafts.gesturesAmong — la marque de la liste, tous gestes lus", 
     expect(h.drafts.reader.reads).toEqual([ADJUSTMENT_DRAFT_GESTURES]);
     expect([...h.engagements.asked].sort()).toEqual(["ord_1", "ord_2"]);
   });
+});
+
+it("une commande inconnue se refuse : `draft: null` dirait « aucun brouillon »", async () => {
+  const handler = new GetAdjustmentDraftHandler(
+    new LiveDrafts(new MemoryDrafts().reader, new ListedEngagements()),
+    new AdjustmentDraftForms([]),
+    new ListedNoteVersions(),
+    new KnownOrders(),
+  );
+
+  await expect(
+    handler.execute(new GetAdjustmentDraftQuery("substitution", "inconnue")),
+  ).rejects.toThrow(AccountedOrderNotFoundError);
 });

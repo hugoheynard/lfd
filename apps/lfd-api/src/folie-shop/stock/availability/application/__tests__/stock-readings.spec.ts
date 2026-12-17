@@ -12,6 +12,7 @@ import { GetLocationStockHandler, GetLocationStockQuery } from "../get-location-
 import { ListIncomingStockHandler, ListIncomingStockQuery } from "../list-incoming-stock.js";
 import { InMemoryBinStock } from "./availability-doubles.js";
 import { KnownArticles } from "../../../../catalogue/channels/__tests__/known-articles.js";
+import { UnknownArticleError } from "../../../shared/domain/unknown-article.error.js";
 
 const onHand = (sku: string, locationId: string, quantity: number): StockOnHand => ({
   sku,
@@ -195,16 +196,15 @@ describe("GetItemStockHandler — un SKU sans stock", () => {
       new OnHandRows([]),
       new InMemoryBinStock(),
       new AssembledIncomingStock(new Supply(), new InTransit()),
-      new KnownArticles(),
+      new KnownArticles("TEE"),
     ).execute(new GetItemStockQuery(sku));
 
-  it("rend des listes vides, jamais une erreur : un solde absent vaut zéro", async () => {
-    expect(await empty("INCONNU")).toEqual({
-      sku: "INCONNU",
-      article: null,
-      locations: [],
-      incoming: [],
-    });
+  it("un article du catalogue rend des listes vides : un solde absent vaut zéro", async () => {
+    expect(await empty("TEE")).toMatchObject({ sku: "TEE", locations: [], incoming: [] });
+  });
+
+  it("un SKU que ni le catalogue ni le stock ne connaissent se refuse", async () => {
+    await expect(empty("INCONNU")).rejects.toThrow(UnknownArticleError);
   });
 
   it("ne mêle pas les adresses d'un autre SKU posé au même emplacement", async () => {

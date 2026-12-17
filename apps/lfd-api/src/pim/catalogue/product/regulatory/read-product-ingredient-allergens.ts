@@ -5,6 +5,7 @@ import type { VariantSnapshot } from "../domain/entities/variant.js";
 import { CitedAllergensReader } from "../../../reference/ingredients/domain/ports/cited-allergens.reader.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
 import { citedNotDeclared } from "../domain/services/effective-allergens.js";
+import { ProductNotFoundError } from "../domain/errors/product-errors.js";
 
 /** Ce que la composition d'UNE fiche mentionne, en regard de ses déclarations. */
 export class ReadProductIngredientAllergensQuery {
@@ -28,8 +29,9 @@ export class ReadProductIngredientAllergensQuery {
  *
  * La **maille diffère** : les ingrédients sont cités par le PRODUIT, la
  * déclaration est portée par la DÉCLINAISON — toutes reçoivent le même
- * `citedByIngredients`. Une fiche inconnue rend des listes vides : la question
- * est « que mentionne-t-elle », pas « existe-t-elle ».
+ * `citedByIngredients`.
+ *
+ * @throws {ProductNotFoundError} aucune fiche à cet identifiant.
  */
 @QueryHandler(ReadProductIngredientAllergensQuery)
 export class ReadProductIngredientAllergensHandler implements IQueryHandler<
@@ -48,8 +50,11 @@ export class ReadProductIngredientAllergensHandler implements IQueryHandler<
       this.products.findById(query.productId),
       this.cited.ofProducts([query.productId]),
     ]);
+    if (product === null) {
+      throw new ProductNotFoundError(query.productId);
+    }
     const citedByIngredients = cited.get(query.productId) ?? [];
-    const variants = product === null ? [] : product.resolvedVariants();
+    const variants = product.resolvedVariants();
     return {
       productId: query.productId,
       citedByIngredients,

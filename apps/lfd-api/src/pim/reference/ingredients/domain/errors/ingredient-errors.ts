@@ -129,3 +129,13 @@ export class NoAllergenWithCodesError extends DomainError {
     );
   }
 }
+
+/** On demande la composition d'une fiche que le référentiel ne connaît pas. */
+export class ComposedProductNotFoundError extends ResourceNotFoundError {
+  constructor(readonly productId: string) {
+    super(
+      "ingredients.product.not_found",
+      `Produit « ${productId} » inconnu : rouvrir sa fiche depuis la liste des produits.`,
+    );
+  }
+}

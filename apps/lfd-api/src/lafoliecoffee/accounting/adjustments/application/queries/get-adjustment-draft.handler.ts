@@ -7,6 +7,8 @@ import type { AdjustmentDraftPayload } from "../drafts/adjustment-draft-form.js"
 import { AdjustmentDraftForms } from "../drafts/adjustment-draft-forms.js";
 import { LiveDrafts } from "../services/live-drafts.js";
 import { GetAdjustmentDraftQuery } from "./get-adjustment-draft.query.js";
+import { AccountedOrderNotFoundError } from "../../../domain/errors/accounted-order-errors.js";
+import { OrderNumbersReader } from "../../../domain/ports/order-numbers.reader.js";
 
 /**
  * **Le brouillon vivant d'un geste** sur une commande
@@ -16,6 +18,7 @@ import { GetAdjustmentDraftQuery } from "./get-adjustment-draft.query.js";
  * n'a plus la version du début de la saisie : les quantités ont été pensées
  * contre un bon qui n'existe plus, et la fenêtre le dit. Rien n'est écrit.
  *
+ * @throws {AccountedOrderNotFoundError} aucun brouillon, et aucune commande à cet identifiant.
  * @throws {GestureDocumentUnreadableError} la saisie rangée ne se relit plus.
  */
 @QueryHandler(GetAdjustmentDraftQuery)
@@ -27,6 +30,7 @@ export class GetAdjustmentDraftHandler implements IQueryHandler<
     private readonly drafts: LiveDrafts,
     private readonly forms: AdjustmentDraftForms,
     private readonly notes: HandedOverNoteVersionReader,
+    private readonly orders: OrderNumbersReader,
   ) {}
 
   async execute(
@@ -34,6 +38,9 @@ export class GetAdjustmentDraftHandler implements IQueryHandler<
   ): Promise<AdjustmentDraftResponse<AdjustmentDraftPayload>> {
     const state = await this.drafts.of(query.orderId, query.gesture);
     if (state === null) {
+      if ((await this.orders.numberOf(query.orderId)) === null) {
+        throw new AccountedOrderNotFoundError(query.orderId);
+      }
       return { draft: null };
     }
     const draft = AdjustmentDraft.rehydrate(state);

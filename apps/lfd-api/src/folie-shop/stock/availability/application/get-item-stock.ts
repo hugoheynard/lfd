@@ -9,6 +9,7 @@ import { IncomingStockReader, type IncomingStock } from "../../channels/incoming
 import { StockOnHandReader } from "../../channels/stock-on-hand.reader.js";
 import { BinStockReader } from "../domain/ports/bin-stock.reader.js";
 import { withBins, type StockWithBins } from "./stock-with-bins.js";
+import { UnknownArticleError } from "../../shared/domain/unknown-article.error.js";
 
 export class GetItemStockQuery {
   constructor(readonly sku: string) {}
@@ -21,7 +22,12 @@ export interface ItemStockView {
   readonly incoming: readonly IncomingStock[];
 }
 
-/** Un SKU sans stock rend des listes vides : un solde absent vaut zéro (`plan-stock.md`, § 12). */
+/**
+ * Un article sans stock rend des listes vides : un solde absent vaut zéro
+ * (`plan-stock.md`, § 12).
+ *
+ * @throws {UnknownArticleError} ni le stock ni le catalogue ne connaissent ce SKU.
+ */
 @QueryHandler(GetItemStockQuery)
 export class GetItemStockHandler implements IQueryHandler<
   GetItemStockQuery,
@@ -41,10 +47,14 @@ export class GetItemStockHandler implements IQueryHandler<
       this.incoming.incomingOf([sku]),
       articleLabeller(this.catalogue, [{ sku }]),
     ]);
-    return label({
+    const view = label({
       sku,
       locations: withBins(onHand.get(sku) ?? [], bins),
       incoming: incoming.get(sku) ?? [],
     });
+    if (view.article === null && view.locations.length === 0 && view.incoming.length === 0) {
+      throw new UnknownArticleError(sku);
+    }
+    return view;
   }
 }

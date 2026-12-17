@@ -19,6 +19,8 @@ import {
 } from "./in-memory-repositories.js";
 import { RecordingCatalogEmitter } from "../../../../shared/__tests__/catalog-emitter-doubles.js";
 import { DirectPimContents } from "../../../../changes/application/__tests__/direct-pim-contents.js";
+import { ComposedProductNotFoundError } from "../../domain/errors/ingredient-errors.js";
+import { CitedProductExistenceReader } from "../../domain/ports/cited-product-existence.reader.js";
 
 const PRODUCT = "prd_1";
 const APPELLATION = "aop-beaufort";
@@ -142,6 +144,13 @@ describe("ListIngredientsHandler", () => {
   });
 });
 
+/** Une seule fiche existe. */
+class KnownProduct extends CitedProductExistenceReader {
+  exists(productId: string): Promise<boolean> {
+    return Promise.resolve(productId === PRODUCT);
+  }
+}
+
 describe("ReadProductIngredientsHandler", () => {
   // L'ordre est une décision ÉDITORIALE : le trier par nom effacerait ce que le
   // staff a rangé à la main.
@@ -149,7 +158,7 @@ describe("ReadProductIngredientsHandler", () => {
     const ingredients = await declared(["beurre-de-savoie", "farine-de-meule"]);
     await cite(ingredients, ["farine-de-meule", "beurre-de-savoie"]);
 
-    const view = await new ReadProductIngredientsHandler(ingredients).execute(
+    const view = await new ReadProductIngredientsHandler(ingredients, new KnownProduct()).execute(
       new ReadProductIngredientsQuery(PRODUCT),
     );
 
@@ -160,7 +169,7 @@ describe("ReadProductIngredientsHandler", () => {
     const ingredients = await declared(["beurre-de-savoie"], APPELLATION);
     await cite(ingredients, ["beurre-de-savoie"]);
 
-    const view = await new ReadProductIngredientsHandler(ingredients).execute(
+    const view = await new ReadProductIngredientsHandler(ingredients, new KnownProduct()).execute(
       new ReadProductIngredientsQuery(PRODUCT),
     );
 
@@ -172,10 +181,21 @@ describe("ReadProductIngredientsHandler", () => {
   it("rend une composition vide pour une fiche qui ne cite rien", async () => {
     const ingredients = await declared(["beurre-de-savoie"]);
 
-    const view = await new ReadProductIngredientsHandler(ingredients).execute(
+    const view = await new ReadProductIngredientsHandler(ingredients, new KnownProduct()).execute(
       new ReadProductIngredientsQuery(PRODUCT),
     );
 
     expect(view).toEqual([]);
+  });
+
+  it("refuse une fiche inconnue : une liste vide dirait « ne cite rien »", async () => {
+    const handler = new ReadProductIngredientsHandler(
+      new InMemoryIngredientRepository(new InMemoryAppellationRepository()),
+      new KnownProduct(),
+    );
+
+    await expect(handler.execute(new ReadProductIngredientsQuery("inconnue"))).rejects.toThrow(
+      ComposedProductNotFoundError,
+    );
   });
 });

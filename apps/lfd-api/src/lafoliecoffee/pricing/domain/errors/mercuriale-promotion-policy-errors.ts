@@ -29,3 +29,13 @@ export class SelectedPromotionNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/** Aucune promotion ne porte l'identifiant dont on demande les mercuriales. */
+export class AcceptedPromotionNotFoundError extends ResourceNotFoundError {
+  constructor(readonly promotionId: string) {
+    super(
+      "pricing.mercuriale.promotion_policy.unknown_promotion",
+      `Promotion « ${promotionId} » introuvable. La rouvrir depuis la liste des promotions.`,
+    );
+  }
+}

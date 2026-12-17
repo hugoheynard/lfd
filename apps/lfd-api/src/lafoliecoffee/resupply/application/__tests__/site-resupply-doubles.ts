@@ -210,6 +210,13 @@ export class SiteLabels extends ResupplySiteLabels {
   }
 }
 
+/** Tout point est connu, nommé par son identifiant : les suites qui ne jugent pas l'existence. */
+export class AnySite extends ResupplySiteLabels {
+  labelsOf(siteIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(new Map(siteIds.map((id) => [id, id])));
+  }
+}
+
 /** Les réceptions connues, par (point, réassort) ; retient les questions posées. */
 export class KnownReceptions extends ResupplyReceptions {
   readonly asked: string[] = [];

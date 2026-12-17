@@ -14,32 +14,18 @@ import { createCompany } from "./factories.js";
 const UNKNOWN = "01JZZZZZZZZZZZZZZZZZZZZZZZ";
 
 /**
- * 🔴 La dette : ces lectures répondent 200 à un sujet inconnu. La liste se
- * vide, elle ne s'allonge pas ; une lecture corrigée en sort, sinon le test
- * échoue.
+ * 🔴 Ce qui répond encore 200 à un sujet inconnu, et pourquoi. La liste ne
+ * s'allonge pas ; une lecture corrigée en sort, sinon le test échoue.
+ *
+ * - **les décisions d'une référence** : la fiche produit les demande aussi pour
+ *   un article en brouillon, que le commerce ne connaît pas encore. « Inconnue
+ *   du commerce » n'y veut pas dire « inexistante » ;
+ * - **la fiche produit** : l'écran en ligne lit `null` comme « introuvable ».
+ *   Il sait lire un 404 ; la route bascule quand cet écran est en production.
  */
 const DEBT: readonly string[] = [
-  "/admin/accounting/adjustments/orders/:orderId/delivered-correction/draft",
-  "/admin/accounting/adjustments/orders/:orderId/delivered-review/draft",
-  "/admin/accounting/adjustments/orders/:orderId/substitution/draft",
-  "/admin/accounting/adjustments/orders/:orderId/supplement/draft",
-  "/admin/accounting/collection-returns/batches/:batchId",
-  "/admin/accounting/orders/:orderId/invoices",
-  "/admin/bakehouse-resupplies/sites/:siteId/names",
-  "/admin/orders/:id/delivery-proof",
-  "/admin/orders/shelf-stock/:siteId",
-  "/admin/pricing/mercuriales/accepting-promotion/:promotionId",
   "/admin/pricing/sale-references/:sku/decisions",
-  "/admin/resupply-templates/sites/:siteId",
-  "/admin/site-resupplies/sites/:siteId",
-  "/admin/site-stock-alerts/sites/:siteId",
-  "/admin/vitrine/subscribers/:id/deliveries",
-  "/folie-shop/admin/stock-value/items/:sku",
-  "/folie-shop/admin/stock/items/:sku",
   "/pim/catalogue/products/:id",
-  "/pim/catalogue/products/:id/option-groups",
-  "/pim/products/:id/ingredient-allergens",
-  "/pim/products/:id/ingredients",
 ];
 
 /** Les lectures par client qui rendent une réponse vide à un client sans rien. */

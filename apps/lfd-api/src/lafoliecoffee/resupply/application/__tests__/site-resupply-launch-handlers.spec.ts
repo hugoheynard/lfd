@@ -31,6 +31,7 @@ import {
 import { TrackedSites } from "./counter-settings-doubles.js";
 import { CapturedWarnings } from "./captured-warnings.js";
 import { CROISSANT } from "./resupply-articles.js";
+import { AnySite } from "./site-resupply-doubles.js";
 
 /**
  * Le commerce face au lancement d'un « au plus tôt » (R4a,
@@ -82,6 +83,7 @@ function setup() {
       new InMemoryResupplyUsedNames(store),
       new TrackedSites([]),
       new FixedResupplyArrivals(),
+      new AnySite(),
     ),
     toProduce: new ListResuppliesToProduceHandler(
       reader,

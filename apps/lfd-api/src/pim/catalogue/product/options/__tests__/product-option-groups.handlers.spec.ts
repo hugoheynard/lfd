@@ -39,6 +39,10 @@ import {
   ListProductOptionGroupsHandler,
   ListProductOptionGroupsQuery,
 } from "../list-product-option-groups.js";
+import {
+  ProductPlacementReader,
+  type ProductPlacement,
+} from "../../domain/ports/product-placement.reader.js";
 
 /**
  * Activer un groupe d'options sur une fiche (`plan-options-de-commande.md`,
@@ -126,6 +130,17 @@ const fiche = (status: "published" | "archived" = "published") =>
     ],
   });
 
+/** Une seule fiche existe. */
+class PlacedProduct extends ProductPlacementReader {
+  placementOf(productId: string): Promise<ProductPlacement | null> {
+    return Promise.resolve(
+      productId === PRODUCT_ID
+        ? { productId, categoryId: "cat_1", vatByContext: {}, variantSkus: [] }
+        : null,
+    );
+  }
+}
+
 function world(status: "published" | "archived" = "published") {
   const products = new OneProduct(fiche(status));
   const store = new StoredActivations();
@@ -147,7 +162,11 @@ function world(status: "published" | "archived" = "published") {
       uow,
       emitter,
     ),
-    list: new ListProductOptionGroupsHandler(new ActiveFromStore(store), offers),
+    list: new ListProductOptionGroupsHandler(
+      new ActiveFromStore(store),
+      offers,
+      new PlacedProduct(),
+    ),
   };
 }
 
@@ -242,5 +261,16 @@ describe("ListProductOptionGroupsHandler", () => {
       { groupId: TRANCHAGE.id, name: "Tranchage", archived: false, variantIds: [WEIGHED_ID] },
       { groupId: RETIRED.id, name: "Emballage", archived: true, variantIds: null },
     ]);
+  });
+});
+
+describe("ListProductOptionGroupsHandler — sans groupe", () => {
+  it("une fiche qui existe rend une liste vide, une inconnue se refuse", async () => {
+    const { list } = world();
+
+    expect(await list.execute(new ListProductOptionGroupsQuery(PRODUCT_ID))).toEqual([]);
+    await expect(list.execute(new ListProductOptionGroupsQuery("inconnue"))).rejects.toThrow(
+      ProductNotFoundError,
+    );
   });
 });

@@ -19,6 +19,8 @@ import {
   PrismaRepresentedRejectionsReader,
 } from "./infrastructure/prisma-collection-returns.reader.js";
 import { PrismaReturnableLinesReader } from "./infrastructure/prisma-returnable-lines.reader.js";
+import { CollectionBatchExistenceReader } from "./domain/ports/collection-batch-existence.reader.js";
+import { PrismaCollectionBatchExistenceReader } from "./infrastructure/prisma-collection-batch-existence.reader.js";
 
 /**
  * Les providers des retours bancaires (plan `retours-bancaires.md`).
@@ -29,6 +31,7 @@ import { PrismaReturnableLinesReader } from "./infrastructure/prisma-returnable-
 export const COLLECTION_RETURN_PROVIDERS: readonly Provider[] = [
   { provide: CollectionReturnRepository, useClass: PrismaCollectionReturnRepository },
   { provide: CollectionReturnsReader, useClass: PrismaCollectionReturnsReader },
+  { provide: CollectionBatchExistenceReader, useClass: PrismaCollectionBatchExistenceReader },
   { provide: ReturnableLinesReader, useClass: PrismaReturnableLinesReader },
   { provide: RepresentedRejectionsReader, useClass: PrismaRepresentedRejectionsReader },
   RecordCollectionReturnHandler,

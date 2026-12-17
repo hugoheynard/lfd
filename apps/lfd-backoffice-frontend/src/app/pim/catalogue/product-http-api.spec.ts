@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import type { VariantView } from '@lfd/pim-contracts';
 
-import { backendToProduct } from './product-http-api';
+import { backendToProduct, ProductHttpApi } from './product-http-api';
 
 /**
  * La déclinaison telle que l'API la rend — le TYPE DU CONTRAT, pas une copie.
@@ -117,5 +120,26 @@ describe('la dérogation de TVA', () => {
     const product = backendToProduct({ ...backendProduct(), vatByContext: { b2b: 'tva_20' } });
 
     expect(product.vatByContext).toEqual({ b2b: 'tva_20' });
+  });
+});
+
+describe('une fiche inconnue', () => {
+  function reading(status: number) {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const detail = TestBed.inject(ProductHttpApi).getDetail('inconnue');
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.endsWith('/products/inconnue'))
+      .flush({ message: 'refus' }, { status, statusText: 'refus' });
+    return detail;
+  }
+
+  it('se lit `null` sur un 404 : l’écran la montre « introuvable »', async () => {
+    await expect(reading(404)).resolves.toBeNull();
+  });
+
+  it('laisse remonter toute autre erreur : une panne n’est pas une absence', async () => {
+    await expect(reading(500)).rejects.toMatchObject({ status: 500 });
   });
 });
