@@ -27,6 +27,7 @@ export {
   type SheetContact,
   type SheetWindow,
 } from "./day-orders.reader.js";
+export { lineOptionKey, summedLineOptions } from "./line-options-sum.js";
 export { ServiceDay } from "../../day/domain/value-objects/service-day.value-object.js";
 // La version d'une journée du commerce, pour l'impression provisoire
 // (`documentation/fournil/dossier-prod-du-jour.md`).

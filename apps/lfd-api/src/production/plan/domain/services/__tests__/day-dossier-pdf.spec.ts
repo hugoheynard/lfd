@@ -345,7 +345,7 @@ describe("renderDayDossierPdf", () => {
 describe("dayDossierPdfKey — la version de mise en page", () => {
   it("n'est plus la clé d'avant E1b : un dossier archivé à l'ancien papier n'est jamais resservi", () => {
     expect(dayDossierPdfKey(DAY, CLOSED, null)).not.toBe(`${DAY}/dossier-du-jour.pdf`);
-    expect(dayDossierPdfKey(DAY, CLOSED, RETAKEN)).toContain("-v17-arret-");
+    expect(dayDossierPdfKey(DAY, CLOSED, RETAKEN)).toContain("-v18-arret-");
   });
 });
 
@@ -353,7 +353,7 @@ describe("dayDossierPdfKey", () => {
   it("une clé pour la clôture, une autre par retirage : le complément n'écrase pas l'original", () => {
     const original = dayDossierPdfKey(DAY, CLOSED, null);
     const completed = dayDossierPdfKey(DAY, CLOSED, RETAKEN);
-    expect(original).toBe(`${DAY}/dossier-du-jour-v17-arret-2026-10-07T18-00-00-000Z.pdf`);
+    expect(original).toBe(`${DAY}/dossier-du-jour-v18-arret-2026-10-07T18-00-00-000Z.pdf`);
     expect(completed).not.toBe(original);
     expect(completed.startsWith(`${DAY}/`)).toBe(true);
   });
@@ -703,6 +703,61 @@ describe("renderDayDossierPdf — la mise en page du 2026-10-25 (Hugo)", () => {
       ...pdf.toString("latin1").matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/gu),
     ].map((match) => Number(match[1]) > Number(match[2]));
     expect(boxes).toEqual([false, false, false, false, false]);
+  });
+});
+
+describe("renderDayDossierPdf — les options au récapitulatif et par heure", () => {
+  it("additionne « dont N tranché » sur les commandes, au total du rayon et dans la case de l'heure", async () => {
+    const sliced = (quantity: number) => ({
+      groupName: "Tranchage",
+      choiceLabel: "tranché",
+      quantity,
+    });
+    const withOptions = (reference: string, quantity: number, cut: number) => {
+      const base = order(reference, quantity);
+      return { ...base, lines: base.lines.map((line) => ({ ...line, options: [sliced(cut)] })) };
+    };
+    const dossier = dayDossierOf(
+      [withOptions("ORD-0001", 6, 2), withOptions("ORD-0002", 4, 3)],
+      new Map(),
+    );
+    const calendar = dossierCalendarOf(
+      dossier.recap,
+      new Map([
+        [
+          "VIE-001",
+          [
+            {
+              kind: "deadline" as const,
+              before: "05:00",
+              quantity: 6,
+              cumulative: 6,
+              options: [sliced(2)],
+            },
+          ],
+        ],
+      ]),
+    );
+    const pages = pdfPages(
+      await renderDayDossierPdf(
+        dossier,
+        STAMP,
+        {
+          logo: PAPER_LOGO,
+          colisageUrlOf: () => "",
+          colors: NO_COLORS,
+          resupplyColors: NO_COLORS,
+          deliveryNotes: new Map(),
+        },
+        calendar,
+      ),
+    );
+
+    expect(pages[1]).toContain("10 pièces");
+    expect(pages[1]).toContain("dont 5 tranché");
+    for (const mention of ["dont 2 tranché", "dont 3 tranché", "dont 5 tranché"]) {
+      expect(pages[2]).toContain(mention);
+    }
   });
 });
 

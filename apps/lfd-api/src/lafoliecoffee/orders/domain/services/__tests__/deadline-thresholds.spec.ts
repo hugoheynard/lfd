@@ -26,6 +26,36 @@ function order(
 
 const before = (end: string) => ({ start: null, end });
 
+describe("deadlineThresholds — les options", () => {
+  it("additionne les options de chaque échéance, sans changer les quantités", () => {
+    const sliced = (quantity: number) => ({
+      groupName: "Tranchage",
+      choiceLabel: "tranché",
+      quantity,
+    });
+    const cut = (end: string, quantity: number, count: number): DeadlineOrder => ({
+      fulfillmentMethod: "delivery",
+      window: before(end),
+      lines: [{ sku: "CAM", productName: "Campagne", quantity, options: [sliced(count)] }],
+    });
+
+    const [line] = deadlineThresholds(
+      [
+        cut("06:00", 4, 2),
+        cut("06:00", 6, 3),
+        order("delivery", before("06:00"), { CAM: 1 }),
+        order("delivery", before("08:00"), { CAM: 5 }),
+      ],
+      MARGINS,
+    );
+
+    expect(line?.thresholds).toEqual([
+      { kind: "deadline", before: "05:10", quantity: 11, cumulative: 11, options: [sliced(5)] },
+      { kind: "deadline", before: "07:10", quantity: 5, cumulative: 16 },
+    ]);
+  });
+});
+
 describe("deadlineThresholds — le compte à rebours par échéance", () => {
   it("cumule les seuils d'un SKU dans l'ordre des heures, quel que soit l'ordre des commandes", () => {
     const result = deadlineThresholds(

@@ -6,6 +6,8 @@ import {
 } from "@lfd/backoffice-contracts";
 import type { SaleUnit } from "@lfd/money";
 
+import type { ProductionLineOption } from "../../../channels/commerce/day-orders.reader.js";
+import { summedLineOptions } from "../../../channels/commerce/line-options-sum.js";
 import type {
   ProductionLineSnapshot,
   ProductionOrderSnapshot,
@@ -56,6 +58,11 @@ export interface DossierRecapLine {
   readonly resupplyQuantity: number;
   /** Sur combien de lignes de réassort : un réassort au poids compte pour une pièce (P6). */
   readonly resupplyCount: number;
+  /**
+   * Les options des commandes sur cet article, additionnées (« dont 12
+   * tranché ») ; absent = aucune. Un détail du total, qui ne le change pas.
+   */
+  readonly options?: readonly ProductionLineOption[];
 }
 
 /** Un rayon du récapitulatif — la fiche de poste. */
@@ -119,6 +126,7 @@ interface Tally {
   orderCount: number;
   resupplyQuantity: number;
   resupplyCount: number;
+  readonly options: ProductionLineOption[];
 }
 
 /** Monte le dossier d'une journée à partir de ses commandes et réassorts figés, rangé par rayon. */
@@ -187,9 +195,11 @@ function talliesOf(
       orderCount: 0,
       resupplyQuantity: 0,
       resupplyCount: 0,
+      options: [],
     };
     bySku.set(sku, tally);
     tally.quantity += quantity;
+    tally.options.push(...(line.options ?? []));
     if (fromOrder) {
       tally.orderCount += 1;
     } else {
@@ -207,7 +217,11 @@ function talliesOf(
       add(line, false);
     }
   }
-  return [...bySku].map(([sku, tally]) => ({ sku, ...tally }));
+  return [...bySku].map(([sku, { options, ...tally }]) => ({
+    sku,
+    ...tally,
+    ...(options.length === 0 ? {} : { options: summedLineOptions(options) }),
+  }));
 }
 
 function recapOf(

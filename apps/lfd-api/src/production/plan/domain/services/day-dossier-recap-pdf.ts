@@ -4,6 +4,7 @@ import type { DayDossier, DossierRecapGroup } from "./day-dossier.js";
 import type { MakeRoom } from "./day-dossier-resupplies-pdf.js";
 import { methodSplitOf } from "./dossier-addressees.js";
 import { figureFontSize, lineFigure } from "../../../shared/print/index.js";
+import { optionPartsOf } from "./option-parts.js";
 import {
   LEFT,
   MM,
@@ -22,7 +23,8 @@ import {
  * rayon (R3d-bis du réassort, Hugo 2026-10-21 : « comprendre le volume global
  * par produit »). Chaque produit dit d'abord son TOTAL, commandes + réassorts,
  * en gros ; la part de réassort vient en second, en petit (« dont 18
- * réassort »), jamais à part du total.
+ * réassort »), jamais à part du total, et les options de même (« dont 12
+ * tranché »).
  */
 
 function plural(count: number, word: string): string {
@@ -107,7 +109,13 @@ export function drawRecapGroup(
       putCaps(doc, intertitle.toUpperCase(), LEFT, y);
       y += 6 * MM;
     }
-    y = room(y, (line.resupplyQuantity > 0 ? 15 : 10) * MM);
+    const details = [
+      ...optionPartsOf(line.saleUnit, line.options ?? []),
+      ...(line.resupplyQuantity > 0
+        ? [resupplyPart(lineFigure({ quantity: line.resupplyQuantity, saleUnit: line.saleUnit }))]
+        : []),
+    ];
+    y = room(y, (10 + 5 * details.length) * MM);
     put(doc, lineFigure(line), LEFT, y - 1.2 * MM, { size: figureFontSize(line, 16), bold: true });
     put(doc, recapNameOf(line.productName, group.roles.get(line.sku)), LEFT + 20 * MM, y, {
       size: 12,
@@ -125,15 +133,9 @@ export function drawRecapGroup(
         10,
       );
     }
-    if (line.resupplyQuantity > 0) {
+    for (const detail of details) {
       y += 5 * MM;
-      put(
-        doc,
-        resupplyPart(lineFigure({ quantity: line.resupplyQuantity, saleUnit: line.saleUnit })),
-        LEFT + 20 * MM,
-        y,
-        { size: 9 },
-      );
+      put(doc, detail, LEFT + 20 * MM, y, { size: 9 });
     }
     y += 6 * MM;
     rule(doc, y, 0.6, ROW_GRAY);

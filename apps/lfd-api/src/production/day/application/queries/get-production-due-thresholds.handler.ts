@@ -49,7 +49,16 @@ export class GetProductionDueThresholdsHandler implements IQueryHandler<
       trancheLabels: { ...settings.trancheLabels() },
       lines: rangeInTranches(due.items, settings.rangingMode(), fixedTranches).map((line) => ({
         ...line,
-        thresholds: line.thresholds.map((threshold) => ({ ...threshold })),
+        thresholds: line.thresholds.map(
+          // Les options servent au papier : le contrat de l'écran ne les porte pas.
+          ({ kind, before, quantity, cumulative, earliest }) => ({
+            kind,
+            before,
+            quantity,
+            cumulative,
+            ...(earliest === undefined ? {} : { earliest }),
+          }),
+        ),
       })),
     };
   }

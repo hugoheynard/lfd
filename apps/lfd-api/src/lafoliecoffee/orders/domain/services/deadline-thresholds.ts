@@ -1,3 +1,8 @@
+import {
+  type ProductionLineOption,
+  summedLineOptions,
+} from "../../../../production/channels/commerce/index.js";
+
 /**
  * **Le compte à rebours du fournil** — pour chaque SKU d'une journée, ce qui
  * doit être sorti avant chaque heure, cumulé (plan production par vagues,
@@ -27,6 +32,8 @@ export interface DeadlineLine {
   readonly sku: string;
   readonly productName: string;
   readonly quantity: number;
+  /** Les options de la ligne ; absent ou `[]` = aucune. */
+  readonly options?: readonly ProductionLineOption[];
 }
 
 /** Une commande du jour, réduite à ce qui fixe son échéance. */
@@ -83,6 +90,8 @@ export interface DeadlineThreshold {
   readonly quantity: number;
   /** Ce qui doit être sorti avant ce seuil, tout compris. */
   readonly cumulative: number;
+  /** Les options de `quantity`, additionnées ; absent = aucune. */
+  readonly options?: readonly ProductionLineOption[];
 }
 
 export interface SkuDeadlineThresholds {
@@ -91,6 +100,12 @@ export interface SkuDeadlineThresholds {
   readonly total: number;
   /** Triés par heure croissante ; `undated` en dernier. */
   readonly thresholds: readonly DeadlineThreshold[];
+}
+
+/** Ce qu'une échéance demande d'un SKU, les options à la suite avant leur addition. */
+interface Due {
+  readonly quantity: number;
+  readonly options: readonly ProductionLineOption[];
 }
 
 const MINUTES_PER_HOUR = 60;
@@ -115,15 +130,19 @@ export function deadlineThresholds(
 ): readonly SkuDeadlineThresholds[] {
   const { deliveryMinutes, pickupMinutes } = margins;
   const set = { delivery: deliveryMinutes ?? 0, pickup: pickupMinutes ?? 0 };
-  const bySku = new Map<string, { productName: string; byMinute: Map<number, number> }>();
+  const bySku = new Map<string, { productName: string; byMinute: Map<number, Due> }>();
   for (const order of orders) {
     const minute = dueMinute(order, set);
     for (const line of order.lines) {
       const entry = bySku.get(line.sku) ?? {
         productName: line.productName,
-        byMinute: new Map<number, number>(),
+        byMinute: new Map<number, Due>(),
       };
-      entry.byMinute.set(minute, (entry.byMinute.get(minute) ?? 0) + line.quantity);
+      const due = entry.byMinute.get(minute);
+      entry.byMinute.set(minute, {
+        quantity: (due?.quantity ?? 0) + line.quantity,
+        options: [...(due?.options ?? []), ...(line.options ?? [])],
+      });
       bySku.set(line.sku, entry);
     }
   }
@@ -198,19 +217,21 @@ export function destinationDueAt(order: DeadlineOrder): string | null {
   return setup === 0 ? clock : clockOf(Math.max(0, minuteOf(clock) - setup));
 }
 
-function cumulate(byMinute: ReadonlyMap<number, number>): {
+function cumulate(byMinute: ReadonlyMap<number, Due>): {
   readonly total: number;
   readonly thresholds: readonly DeadlineThreshold[];
 } {
   let cumulative = 0;
   const thresholds = [...byMinute.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([minute, quantity]): DeadlineThreshold => {
+    .map(([minute, { quantity, options }]): DeadlineThreshold => {
       cumulative += quantity;
+      // Écrites seulement quand il y en a : un seuil sans option garde sa forme.
+      const said = options.length === 0 ? {} : { options: summedLineOptions(options) };
       if (minute !== UNDATED) {
-        return { kind: "deadline", before: clockOf(minute), quantity, cumulative };
+        return { kind: "deadline", before: clockOf(minute), quantity, cumulative, ...said };
       }
-      return { kind: "undated", before: null, quantity, cumulative };
+      return { kind: "undated", before: null, quantity, cumulative, ...said };
     });
   return { total: cumulative, thresholds };
 }

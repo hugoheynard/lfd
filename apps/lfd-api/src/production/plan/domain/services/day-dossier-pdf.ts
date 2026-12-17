@@ -370,7 +370,7 @@ export function drawRecapWithCalendars(
  * inatteignables les dossiers rangés des journées sans version (§ 1.10). Une
  * impression provisoire n'est pas archivée ici : elle ne la fait pas monter.
  */
-export const DOSSIER_LAYOUT_VERSION = "v17";
+export const DOSSIER_LAYOUT_VERSION = "v18";
 
 /** Le tirage dans le nom : l'arrêt, puis le dernier retirage s'il y en a un. */
 function printRunStamp(closedAt: Date, retakenAt: Date | null): string {

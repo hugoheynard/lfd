@@ -1,3 +1,4 @@
+import type { ProductionLineOption } from "./day-orders.reader.js";
 import type { ServiceDay } from "../../day/domain/value-objects/service-day.value-object.js";
 
 /**
@@ -16,6 +17,8 @@ export interface DueThreshold {
   readonly quantity: number;
   /** Ce qui doit être sorti avant ce seuil, tout compris. */
   readonly cumulative: number;
+  /** Les options de `quantity` (« dont 6 tranchés ») ; absent = aucune. */
+  readonly options?: readonly ProductionLineOption[];
 }
 
 /** Le compte à rebours d'un SKU sur la journée, seuils triés par heure. */

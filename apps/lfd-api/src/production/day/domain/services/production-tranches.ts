@@ -1,3 +1,5 @@
+import { type ProductionLineOption } from "../../../channels/commerce/day-orders.reader.js";
+import { summedLineOptions } from "../../../channels/commerce/line-options-sum.js";
 import type { TrancheMode } from "../entities/production-tranche-settings.js";
 
 /**
@@ -28,6 +30,8 @@ export interface DueNeed {
   readonly before: string | null;
   readonly quantity: number;
   readonly cumulative: number;
+  /** Les options de `quantity` ; absent = aucune. */
+  readonly options?: readonly ProductionLineOption[];
 }
 
 /** Un seuil rangé. */
@@ -37,6 +41,8 @@ export interface TrancheThreshold {
   readonly before: string | null;
   readonly quantity: number;
   readonly cumulative: number;
+  /** Les options de `quantity` ; absent = aucune. */
+  readonly options?: readonly ProductionLineOption[];
   /** `before_first` seulement : l'heure du besoin le plus pressé. */
   readonly earliest?: string;
 }
@@ -76,7 +82,15 @@ function thresholdsOf(
   if (fixedTranches.length === 0) {
     return line.total === 0
       ? []
-      : [{ kind: "day", before: null, quantity: line.total, cumulative: line.total }];
+      : [
+          {
+            kind: "day",
+            before: null,
+            quantity: line.total,
+            cumulative: line.total,
+            ...optionsSaid(line.thresholds.flatMap((need) => need.options ?? [])),
+          },
+        ];
   }
   return cumulate(bucketsOf(line.thresholds, fixedTranches));
 }
@@ -85,6 +99,8 @@ interface Bucket {
   readonly kind: TrancheThresholdKind;
   readonly before: string | null;
   quantity: number;
+  /** Les options des besoins du seau, à la suite ; additionnées à la sortie. */
+  options: ProductionLineOption[];
   earliest?: string;
 }
 
@@ -96,19 +112,33 @@ function bucketsOf(needs: readonly DueNeed[], fixedTranches: readonly string[]):
   let undated: Bucket | null = null;
   for (const need of needs) {
     if (need.kind === "undated" || need.before === null) {
-      undated ??= { kind: "undated", before: null, quantity: 0 };
+      undated ??= { kind: "undated", before: null, quantity: 0, options: [] };
       undated.quantity += need.quantity;
+      undated.options.push(...(need.options ?? []));
       continue;
     }
     const tranche = lastTrancheAtOrBefore(need.before, fixedTranches);
     if (tranche === null) {
-      early ??= { kind: "before_first", before: first, quantity: 0, earliest: need.before };
+      early ??= {
+        kind: "before_first",
+        before: first,
+        quantity: 0,
+        options: [],
+        earliest: need.before,
+      };
       early.quantity += need.quantity;
+      early.options.push(...(need.options ?? []));
       early.earliest = minClock(early.earliest ?? need.before, need.before);
       continue;
     }
-    const bucket = byTranche.get(tranche) ?? { kind: "deadline", before: tranche, quantity: 0 };
+    const bucket = byTranche.get(tranche) ?? {
+      kind: "deadline",
+      before: tranche,
+      quantity: 0,
+      options: [],
+    };
     bucket.quantity += need.quantity;
+    bucket.options.push(...(need.options ?? []));
     byTranche.set(tranche, bucket);
   }
   const ordered = fixedTranches.flatMap((time) => byTranche.get(time) ?? []);
@@ -141,7 +171,15 @@ function cumulate(buckets: readonly Bucket[]): readonly TrancheThreshold[] {
         before: bucket.before,
         quantity: bucket.quantity,
         cumulative,
+        ...optionsSaid(bucket.options),
       };
       return bucket.earliest === undefined ? base : { ...base, earliest: bucket.earliest };
     });
+}
+
+/** Écrites seulement quand il y en a : un seuil sans option garde sa forme. */
+function optionsSaid(options: readonly ProductionLineOption[]): {
+  readonly options?: readonly ProductionLineOption[];
+} {
+  return options.length === 0 ? {} : { options: summedLineOptions(options) };
 }

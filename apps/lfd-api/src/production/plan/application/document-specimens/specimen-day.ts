@@ -101,31 +101,37 @@ export const SPECIMEN_DAY_SHELVES: ReadonlyMap<string, CatalogFamilyView> = new 
 /**
  * Les tranches d'exemple de la fiche d'atelier (le calendrier du dossier,
  * 2026-11-02) : chaque produit a son échéance, parce que chaque commande a un
- * créneau. Jusqu'au 2026-11-09, le pain de campagne n'en avait pas et tombait
- * dans « Sans heure », avec pour raison « comme un vrai produit sans marge
- * réglée » — faux depuis le 2026-10-28 (une marge non réglée vaut zéro,
- * `deadline-thresholds.ts`), et le seul cas réel, une commande SANS FENÊTRE,
- * est refusé à la passation depuis le 2026-10-14
- * (`FulfillmentWindowRequiredError`). Un vestige n'a pas sa place dans un
- * exemple (Hugo, 2026-11-09). Totaux : ceux des commandes et réassorts
- * d'exemple ci-dessus.
+ * créneau. Ce que la première commande attend est dû avant 05:00, options
+ * comprises : « dont 12 tranché » doit se lire dans la case et au total.
  */
 export const SPECIMEN_DAY_TRANCHES: ReadonlyMap<string, readonly TrancheThreshold[]> = new Map([
   [
     "EXEMPLE-CRO",
     [
-      { kind: "deadline", before: "05:00", quantity: 20, cumulative: 20 },
-      { kind: "deadline", before: "07:00", quantity: 18, cumulative: 38 },
+      { kind: "deadline", before: "05:00", quantity: 80, cumulative: 80 },
+      { kind: "deadline", before: "07:00", quantity: 18, cumulative: 98 },
     ],
   ],
-  ["EXEMPLE-PAC", [{ kind: "deadline", before: "07:00", quantity: 24, cumulative: 24 }]],
+  [
+    "EXEMPLE-PAC",
+    [
+      { kind: "deadline", before: "05:00", quantity: 30, cumulative: 30 },
+      { kind: "deadline", before: "07:00", quantity: 24, cumulative: 54 },
+    ],
+  ],
   // Le pain de campagne de la seconde commande, retrait à 10:00.
   ["EXEMPLE-CAM", [{ kind: "deadline", before: "10:00", quantity: 6, cumulative: 6 }]],
   [
     "EXEMPLE-BAG",
     [
-      { kind: "deadline", before: "05:00", quantity: 15, cumulative: 15 },
-      { kind: "deadline", before: "07:00", quantity: 12, cumulative: 27 },
+      {
+        kind: "deadline",
+        before: "05:00",
+        quantity: 55,
+        cumulative: 55,
+        options: [{ groupName: "Tranchage", choiceLabel: "tranché", quantity: 12 }],
+      },
+      { kind: "deadline", before: "07:00", quantity: 12, cumulative: 67 },
     ],
   ],
 ]);

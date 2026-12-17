@@ -97,6 +97,28 @@ describe("rangeInTranches — mode fixe (plan des tranches, §2.1)", () => {
   });
 });
 
+describe("rangeInTranches — les options suivent leur besoin", () => {
+  const sliced = (quantity: number) => ({
+    groupName: "Tranchage",
+    choiceLabel: "tranché",
+    quantity,
+  });
+
+  it("additionne les options de deux besoins rangés dans la même tranche, ou dans la journée", () => {
+    const line = croissant(
+      { ...deadline("08:10", 6), options: [sliced(2)] },
+      { ...deadline("08:20", 4), options: [sliced(3)] },
+    );
+
+    expect(fixed(line, ["08:00"])).toEqual([
+      { kind: "deadline", before: "08:00", quantity: 10, cumulative: 10, options: [sliced(5)] },
+    ]);
+    expect(fixed(line, [])).toEqual([
+      { kind: "day", before: null, quantity: 10, cumulative: 10, options: [sliced(5)] },
+    ]);
+  });
+});
+
 describe("rangeInTranches — mode calculé", () => {
   it("rend les seuils du commerce tels quels, heures fixes ignorées", () => {
     const line = croissant(deadline("04:30", 5), deadline("06:40", 3));

@@ -34,6 +34,33 @@ function at(before: string, quantity: number, cumulative = quantity): TrancheThr
   return { kind: "deadline", before, quantity, cumulative };
 }
 
+const sliced = (quantity: number) => ({
+  groupName: "Tranchage",
+  choiceLabel: "tranché",
+  quantity,
+});
+
+describe("dossierCalendarOf — les options de chaque case", () => {
+  it("dit les options de chaque heure, et le reste en « Sans heure »", () => {
+    const [page] = dossierCalendarOf(
+      [group("Pains", [{ ...line("CAM", 20), options: [sliced(9)] }])],
+      new Map([["CAM", [{ ...at("05:00", 10), options: [sliced(6)] }, at("07:00", 4, 14)]]]),
+    );
+
+    expect(page?.rows[0]?.quantities).toEqual([10, 4, 6]);
+    expect(page?.rows[0]?.options).toEqual([[sliced(6)], [], [sliced(3)]]);
+  });
+
+  it("des échéances incohérentes laissent toutes les options en « Sans heure »", () => {
+    const [page] = dossierCalendarOf(
+      [group("Pains", [{ ...line("CAM", 4), options: [sliced(2)] }])],
+      new Map([["CAM", [{ ...at("05:00", 10), options: [sliced(6)] }]]]),
+    );
+
+    expect(page?.rows[0]?.options).toEqual([[sliced(2)]]);
+  });
+});
+
 describe("dossierCalendarOf", () => {
   it("répartit le total dans ses tranches, dans l'ordre des heures", () => {
     const [page] = dossierCalendarOf(

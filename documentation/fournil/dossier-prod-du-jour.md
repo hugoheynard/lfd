@@ -21,10 +21,10 @@ On n'imprime pas depuis le navigateur : le papier est toujours le PDF du
 serveur.
 
 Le PDF serveur ne bouge plus une fois tiré : il est archivé
-(`<jour>/dossier-du-jour-v17.pdf`, `DOSSIER_LAYOUT_VERSION` dans
+(`<jour>/dossier-du-jour-v18.pdf`, `DOSSIER_LAYOUT_VERSION` dans
 `day-dossier-pdf.ts`). Après un retirage qui ajoute des commandes, un second
 dossier « complété » est archivé à côté
-(`<jour>/dossier-du-jour-v17-retirage-<instant>.pdf`) ; l'original reste. Le
+(`<jour>/dossier-du-jour-v18-retirage-<instant>.pdf`) ; l'original reste. Le
 dossier ne porte **aucun prix ni total en euros** : le fournil fabrique, il ne
 facture pas.
 
@@ -128,7 +128,9 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
 1. **La couverture** — « Dossier de production du lundi 26 octobre 2026 », le
    lot compté, les commandes par acheminement, les rayons et leur total, les
    réassorts. Rien que les pages suivantes ne détaillent.
-2. **Un rayon par page** — « Viennoiseries — total à produire ».
+2. **Un rayon par page** — « Viennoiseries — total à produire ». Sous un
+   produit, ses options additionnées sur les commandes (« dont 12 tranché »),
+   puis sa part de réassort.
    **Suivi de son calendrier**, sauf réglage contraire — « Viennoiseries — par tranche horaire »,
    **tournée d'un quart de tour sur une feuille A4 portrait** : une vraie page
    paysage au milieu du dossier ferait poser la question du sens à
@@ -136,7 +138,8 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    feuille. Les produits du rayon en lignes (avec
    leurs sous-catégories si le réglage est actif), les tranches horaires en
    colonnes (« avant 05:00 »…, puis « Dans la journée » et « Sans heure »), la
-   quantité à sortir dans chaque case avec **une case à cocher**, le total du
+   quantité à sortir dans chaque case avec **une case à cocher**, et dessous
+   ses options (« dont 6 tranché » : combien en préparer pour cette heure), le total du
    produit à droite et celui de chaque tranche en bas (pièces seules : un
    article au poids n'y est pas compté, et la page le dit). Seules les
    tranches que le rayon touche ont une colonne ; au-delà de six, chiffres,

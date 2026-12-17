@@ -1,5 +1,7 @@
 import type { AdminPlacedOrderResponse, OrderView } from "@lfd/contracts";
 
+import type { ProductionDueThresholdsView } from "@lfd/backoffice-contracts";
+import { DueThresholdsReader, ServiceDay } from "../src/production/channels/commerce/index.js";
 import {
   CompanyStatus,
   CustomerRole,
@@ -183,6 +185,24 @@ describe("Passation — les options d'une ligne", () => {
         },
       });
     expect(await amounts(optioned)).toEqual(await amounts(bare));
+  });
+
+  it("le besoin par heure du fournil porte les options additionnées, et le contrat de l'écran n'en dit rien", async () => {
+    const at = await scene();
+    await placedFor(at, [{ sku: SKU, quantity: 4, optionChoices: [SLICED_2] }]);
+    await placedFor(at, [{ sku: SKU, quantity: 4, optionChoices: [SLICED_2] }]);
+
+    const due = await ctx.app.get(DueThresholdsReader).dueThresholdsFor(ServiceDay.of(DAY));
+    expect(due.items[0]?.thresholds).toMatchObject([
+      {
+        quantity: 8,
+        options: [{ groupName: "Tranchage", choiceLabel: "tranché", quantity: 4 }],
+      },
+    ]);
+    const view = jsonBody<ProductionDueThresholdsView>(
+      await staff().get(`/admin/production/batch/${DAY}/due-thresholds`).expect(200),
+    );
+    expect(view.lines[0]?.thresholds[0]).not.toHaveProperty("options");
   });
 
   it("une commande sans option n'écrit aucune option et sa vue n'en porte pas", async () => {

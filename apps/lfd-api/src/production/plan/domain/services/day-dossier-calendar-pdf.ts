@@ -1,10 +1,12 @@
 import type { CalendarPage, CalendarRow } from "./day-dossier-calendar.js";
 import type { MakeRoom } from "./day-dossier-resupplies-pdf.js";
 import { figureFontSize, lineFigure } from "../../../shared/print/index.js";
+import { optionPartsOf } from "./option-parts.js";
 import {
   BLACK,
   LEFT,
   MM,
+  REGULAR,
   ROW_GRAY,
   put,
   putCaps,
@@ -17,7 +19,8 @@ import { strokeBox } from "../../../../platform/pdf/paper-pdf-shapes.js";
  * racine : les produits en lignes, les tranches horaires en colonnes, la
  * quantité à sortir dans chaque case avec une case à cocher à côté (Hugo,
  * 2026-11-02 : « avec les cases »), le total du produit à droite et celui de
- * chaque tranche en bas.
+ * chaque tranche en bas. Sous une quantité, ses options (« dont 6 tranché ») :
+ * combien en préparer pour cette heure.
  *
  * Le papier est tiré à l'arrêt : il ne dit pas ce qui est sorti, il laisse la
  * place de le cocher. La largeur est celle de la page paysage, passée par
@@ -30,6 +33,11 @@ const HEAD_HEIGHT = 10 * MM;
 const ROW_HEIGHT = 11 * MM;
 const INTERTITLE_HEIGHT = 6.5 * MM;
 const FOOT_HEIGHT = 11 * MM;
+/** Une option sous sa quantité : la ligne grandit d'autant. */
+const OPTION_HEIGHT = 3.4 * MM;
+const OPTION_SIZE = 8;
+/** Plancher : une mention plus petite ne se lit plus. */
+const OPTION_MIN_SIZE = 6;
 const CHECK_SIZE = 4.5 * MM;
 const FIGURE_SIZE = 15;
 
@@ -88,15 +96,16 @@ export function drawCalendarPage(
     return next < at ? drawHead(doc, page, grid, next) : next;
   };
   for (const row of page.rows) {
+    const height = rowHeightOf(row);
     const intertitle = page.intertitles?.get(row.line.sku);
     if (intertitle !== undefined) {
-      y = ensure(y, INTERTITLE_HEIGHT + ROW_HEIGHT);
+      y = ensure(y, INTERTITLE_HEIGHT + height);
       putCaps(doc, intertitle.toUpperCase(), LEFT + 1 * MM, y + 1.8 * MM);
       y += INTERTITLE_HEIGHT;
     }
-    y = ensure(y, ROW_HEIGHT);
-    drawRow(doc, row, grid, y);
-    y += ROW_HEIGHT;
+    y = ensure(y, height);
+    drawRow(doc, row, grid, y, height);
+    y += height;
   }
   y = ensure(y, FOOT_HEIGHT + 8 * MM);
   return drawFoot(doc, page, grid, y);
@@ -127,8 +136,31 @@ function drawHead(doc: Doc, page: CalendarPage, grid: Grid, top: number): number
   return top + HEAD_HEIGHT;
 }
 
+/** La hauteur d'une ligne : les options de sa case la plus remplie s'y ajoutent. */
+function rowHeightOf(row: CalendarRow): number {
+  const most = Math.max(
+    row.line.options?.length ?? 0,
+    ...row.options.map((options) => options.length),
+  );
+  return ROW_HEIGHT + most * OPTION_HEIGHT;
+}
+
+/** Les options d'une quantité, une par ligne, centrées sous elle dans sa colonne. */
+function drawOptions(
+  doc: Doc,
+  parts: readonly string[],
+  column: { readonly x: number; readonly width: number; readonly scale: number },
+  top: number,
+): void {
+  const size = Math.max(OPTION_SIZE * column.scale, OPTION_MIN_SIZE);
+  parts.forEach((part, index) => {
+    const y = top + ROW_HEIGHT - 1.4 * MM + index * OPTION_HEIGHT;
+    centeredFit(doc, part, column, y, size);
+  });
+}
+
 /** Une ligne : le produit, ses quantités par tranche avec leur case, son total. */
-function drawRow(doc: Doc, row: CalendarRow, grid: Grid, top: number): void {
+function drawRow(doc: Doc, row: CalendarRow, grid: Grid, top: number, height: number): void {
   const nameWidth = NAME_WIDTH - 3 * MM;
   put(doc, row.line.productName, LEFT + 1 * MM, top + (row.mismatch ? 1.8 : 3.4) * MM, {
     size: 11,
@@ -143,7 +175,10 @@ function drawRow(doc: Doc, row: CalendarRow, grid: Grid, top: number): void {
   }
   row.quantities.forEach((quantity, index) => {
     if (quantity > 0) {
-      drawCell(doc, { quantity, saleUnit: row.line.saleUnit }, grid.columnX[index] ?? 0, grid, top);
+      const x = grid.columnX[index] ?? 0;
+      drawCell(doc, { quantity, saleUnit: row.line.saleUnit }, x, grid, top);
+      const parts = optionPartsOf(row.line.saleUnit, row.options[index] ?? []);
+      drawOptions(doc, parts, { x, width: grid.columnWidth, scale: grid.scale }, top);
     }
   });
   const total = { quantity: row.line.quantity, saleUnit: row.line.saleUnit };
@@ -156,8 +191,14 @@ function drawRow(doc: Doc, row: CalendarRow, grid: Grid, top: number): void {
     figureFontSize(total, 13),
     true,
   );
-  horizontal(doc, top + ROW_HEIGHT, grid, 0.6, ROW_GRAY);
-  verticals(doc, grid, top, ROW_HEIGHT);
+  drawOptions(
+    doc,
+    optionPartsOf(row.line.saleUnit, row.line.options ?? []),
+    { x: grid.totalX, width: TOTAL_WIDTH, scale: 1 },
+    top,
+  );
+  horizontal(doc, top + height, grid, 0.6, ROW_GRAY);
+  verticals(doc, grid, top, height);
 }
 
 /** La quantité, et la case à cocher à sa droite. */
@@ -226,6 +267,24 @@ function drawFoot(doc: Doc, page: CalendarPage, grid: Grid, top: number): number
     y += 6 * MM;
   }
   return y + 4 * MM;
+}
+
+/**
+ * Un texte centré qui tient sur UNE ligne : réduit si la colonne est trop
+ * étroite, jamais replié sur la ligne du dessous.
+ */
+function centeredFit(
+  doc: Doc,
+  text: string,
+  column: { readonly x: number; readonly width: number },
+  y: number,
+  size: number,
+): void {
+  const free = column.width - 1 * MM;
+  const natural = doc.font(REGULAR).fontSize(size).widthOfString(text);
+  const fitted = natural <= free ? size : (size * free) / natural;
+  const drawn = Math.min(natural, free);
+  put(doc, text, column.x + (column.width - drawn) / 2, y, { size: fitted });
 }
 
 function centered(

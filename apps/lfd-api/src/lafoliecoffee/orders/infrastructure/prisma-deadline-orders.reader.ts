@@ -6,6 +6,8 @@ import {
   type SitedDeadlineOrder,
 } from "../domain/ports/deadline-orders.reader.js";
 import { STATUSES_AWAITING_PICKUP } from "../domain/ports/site-arrival-orders.reader.js";
+import { productionOptionsOf } from "../domain/services/production-line-options.js";
+import { ORDER_LINE_OPTIONS_SELECT, optionChoicesOf } from "./order-line-row.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
 import { siteIdOf } from "./pickup-site.parse.js";
 import { productionWhere } from "./plan-filter.js";
@@ -39,7 +41,14 @@ export class PrismaDeadlineOrdersReader extends DeadlineOrdersReader {
         fulfillmentMethod: true,
         fulfillment: true,
         pickupAddress: true,
-        lines: { select: { sku: true, productNameSnapshot: true, quantity: true } },
+        lines: {
+          select: {
+            sku: true,
+            productNameSnapshot: true,
+            quantity: true,
+            options: ORDER_LINE_OPTIONS_SELECT,
+          },
+        },
       },
     });
     return rows.map((row) => ({
@@ -51,6 +60,7 @@ export class PrismaDeadlineOrdersReader extends DeadlineOrdersReader {
         sku: line.sku,
         productName: line.productNameSnapshot,
         quantity: line.quantity,
+        options: productionOptionsOf(optionChoicesOf(line.options)),
       })),
     }));
   }
