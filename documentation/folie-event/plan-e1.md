@@ -264,6 +264,21 @@ test de porte refuse tout appelant autre que l'adaptateur de `media/channels/car
 droit `activity`, et la médiathèque, pour qui a `media_library`. Ils montrent des noms
 d'événements de toutes les sociétés. C'est la question ouverte du § 3.
 
+### 6.1 Garder la porte ouverte à d'autres maisons
+
+Hugo envisage de proposer un jour l'outil à des tiers (2026-12-17). **Rien ne se
+construit pour cela maintenant** ; trois règles évitent seulement de s'en priver :
+
+1. **Chaque donnée porte sa société**, sans exception. Un étage « organisation »
+   pourra se poser au-dessus sans refaire les tables.
+2. **Aucun nom de maison en dur dans le bloc.** Nom, logo et conditions viennent de la
+   société de l'événement.
+3. **L'ULID est la seule référence entre tables.** La suite `EV-…`, commune à tous
+   aujourd'hui, pourra alors devenir propre à chaque maison.
+
+Ce qu'un tel service demanderait en plus (annuaire, Journal et médiathèque cloisonnés,
+encaissement pour le compte d'un tiers) n'est pas étudié ici.
+
 ## 7. Les données — schéma `folie_event`
 
 | Table                   | Contraintes portées par la base                                                                                                                                                                                                                                                                                                                            |
