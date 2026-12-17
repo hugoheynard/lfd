@@ -35,6 +35,8 @@ flowchart LR
   retouchées. L'écran montre lesquelles avant de valider.
 - **Une soirée qui finit à 4 h** appartient au jour où elle commence.
 - **Une date publiée ne change jamais toute seule**, quoi qu'on fasse au rendez-vous.
+- **Chaque événement a son numéro**, par exemple `EV-2026-0042`, jamais réattribué, même
+  s'il est sauté ou annulé.
 - **Rien ne s'efface** : on archive, on annule, on saute une date.
 - **Un tarif payant se prépare, mais ne se publie pas** avant le lot qui encaisse.
 
@@ -120,6 +122,25 @@ stateDiagram-v2
 dit quand la page devient visible ; il se compare à l'horloge à la lecture, sans cron. La
 vente d'un tarif s'ouvre au plus tard des deux : `opens_at` ou sa propre ouverture. Le
 rendez-vous porte la forme relative, « tant de jours avant », convertie à la création.
+
+**Deux repères, chacun son rôle** (décidé par Hugo le 2026-12-17) :
+
+|             | Identifiant                                  | Numéro                                               |
+| ----------- | -------------------------------------------- | ---------------------------------------------------- |
+| Exemple     | un ULID                                      | `EV-2026-0042`                                       |
+| Pour qui    | la machine : clés, liens, billets, paiements | l'équipe : écran, recherche, bilan, échanges         |
+| Il fait foi | **oui**                                      | non : aucune autre table ne le garde comme référence |
+
+- Les deux sont donnés à la création, brouillon compris, et ne changent plus. Une date
+  sautée puis reprise retrouve les siens ; une date annulée les garde pour toujours.
+- Le numéro suit **une seule suite pour toutes les sociétés**, remise à un chaque année ;
+  l'année est celle de la **création**, à l'heure de Paris, pas celle de la soirée. Des
+  trous sont normaux : ce n'est pas un numéro de facture.
+- Il ne dit pas le rang (« 7ᵉ jeudi »), qui bouge dès qu'on saute une date. Une « 7ᵉ
+  édition » affichée au public est un texte écrit par l'équipe.
+- **Refaire une soirée le jour d'une date annulée** crée un événement isolé, avec un
+  nouvel identifiant et un nouveau numéro. L'ancienne date garde sa place dans le
+  calendrier, et ses billets ne sont pas reportés.
 
 ### 5.2 Les séances
 
@@ -245,24 +266,28 @@ d'événements de toutes les sociétés. C'est la question ouverte du § 3.
 
 ## 7. Les données — schéma `folie_event`
 
-| Table                   | Contraintes portées par la base                                                                                                                                                                                                                                 |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0`                                                                                                                                                                                       |
-| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                   |
-| `event`                 | unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clés étrangères composites vers le rendez-vous, le lieu et le thème, `legal_entity_id` compris ; motif si annulé ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
-| `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                                               |
-| `session`               | `capacity > 0`, `doors_at <= starts_at < ends_at`, `archived_at`                                                                                                                                                                                                |
-| `ticket_type`           | `price_cents >= 0`, `quota IS NULL OR quota > 0`, fermeture après ouverture, `archived_at`                                                                                                                                                                      |
-| `recurring_event`       | unique `(id, legal_entity_id)` ; `ends_on >= starts_on` ; `every_weeks` entre 1 et 4 ; clé composite vers le lieu ; `version`                                                                                                                                   |
-| `recurring_event_day`   | unique `(recurring_event_id, day)` : sauté, ajouté, ou thème imposé ; clés composites, société comprise                                                                                                                                                         |
-| `recurring_event_theme` | unique `(recurring_event_id, position)` : la rotation ; une seule ligne, c'est le thème unique ; clés composites, société comprise                                                                                                                              |
-| `recurring_ticket_type` | comme `ticket_type`, bornes en minutes avant le début                                                                                                                                                                                                           |
-| `company_access`        | clé primaire `(staff_user_id, legal_entity_id)`                                                                                                                                                                                                                 |
+| Table                   | Contraintes portées par la base                                                                                                                                                                                                                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0`                                                                                                                                                                                                                                                                                  |
+| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                                                                                                              |
+| `event`                 | `number` unique et non nul ; un déclencheur refuse de le changer et refuse tout `DELETE` ; unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clés étrangères composites vers le rendez-vous, le lieu et le thème, `legal_entity_id` compris ; motif si annulé ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
+| `event_number_counter`  | l'année en clé primaire, le dernier numéro donné                                                                                                                                                                                                                                                                                                           |
+| `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                                                                                                                                          |
+| `session`               | `capacity > 0`, `doors_at <= starts_at < ends_at`, `archived_at`                                                                                                                                                                                                                                                                                           |
+| `ticket_type`           | `price_cents >= 0`, `quota IS NULL OR quota > 0`, fermeture après ouverture, `archived_at`                                                                                                                                                                                                                                                                 |
+| `recurring_event`       | unique `(id, legal_entity_id)` ; `ends_on >= starts_on` ; `every_weeks` entre 1 et 4 ; clé composite vers le lieu ; `version`                                                                                                                                                                                                                              |
+| `recurring_event_day`   | unique `(recurring_event_id, day)` : sauté, ajouté, ou thème imposé ; clés composites, société comprise                                                                                                                                                                                                                                                    |
+| `recurring_event_theme` | unique `(recurring_event_id, position)` : la rotation ; une seule ligne, c'est le thème unique ; clés composites, société comprise                                                                                                                                                                                                                         |
+| `recurring_ticket_type` | comme `ticket_type`, bornes en minutes avant le début                                                                                                                                                                                                                                                                                                      |
+| `company_access`        | clé primaire `(staff_user_id, legal_entity_id)`                                                                                                                                                                                                                                                                                                            |
 
 - Modèles `FolieEvent…`. Clés étrangères **dans** le schéma seulement, en `RESTRICT`.
   `legal_entity_id`, `staff_user_id` et l'URL de l'affiche sont opaques.
 - Une clé composite ne s'applique pas quand sa référence est nulle (événement isolé, ou
   sans thème) : c'est le comportement voulu.
+- Le compteur avance dans la transaction qui crée l'événement, en **une** écriture qui
+  réserve tout le lot (« 53 de plus »). Il se prend toujours après le verrou du
+  rendez-vous, pour que deux préparations ne se bloquent pas.
 - Montants et jauges en entiers ; jours en `date` ; instants en `timestamptz`.
 - **Migrations additives** : un schéma, des tables, deux valeurs de `StaffResource`, dans
   une migration **à part**. Aucune donnée existante n'est lue ni modifiée.
@@ -284,19 +309,19 @@ illisible **en entier** : ses porteurs perdent tous leurs droits
 Toutes sous `/folie-event/admin`. Les créations portent une `IntentKey`, scellée dans la
 transaction ; les autres gestes sont `Idempotent`, avec leur raison.
 
-| Adresse                                                                                   | Gestes                                                               |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `venues`, `themes`                                                                        | lister, lire, créer, modifier, archiver, restaurer                   |
-| `events`                                                                                  | lister (société, état, période, rendez-vous), lire, créer, dupliquer |
-| `events/:id/details`, `/sessions`, `/ticket-types`                                        | modifier                                                             |
-| `events/:id/publish`, `/withdraw`, `/pause`, `/resume`, `/cancel`, `/archive`, `/restore` | une transition chacun                                                |
-| `events/publish`                                                                          | plusieurs d'un coup, **tout ou rien**, manques nommés par date       |
-| `recurring-events`                                                                        | lister, lire, créer                                                  |
-| `recurring-events/:id/calendar`                                                           | le calendrier, états et alertes compris                              |
-| `recurring-events/:id/prepare`                                                            | créer les dates manquantes (`IntentKey`)                             |
-| `recurring-events/:id/days/:day`                                                          | sauter, reprendre, ajouter, imposer un thème                         |
-| `recurring-events/:id/preview`, `recurring-events/:id`                                    | voir l'effet d'un changement, puis le valider                        |
-| `company-access`                                                                          | qui gère quoi                                                        |
+| Adresse                                                                                   | Gestes                                                                       |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `venues`, `themes`                                                                        | lister, lire, créer, modifier, archiver, restaurer                           |
+| `events`                                                                                  | lister (société, état, période, rendez-vous, numéro), lire, créer, dupliquer |
+| `events/:id/details`, `/sessions`, `/ticket-types`                                        | modifier                                                                     |
+| `events/:id/publish`, `/withdraw`, `/pause`, `/resume`, `/cancel`, `/archive`, `/restore` | une transition chacun                                                        |
+| `events/publish`                                                                          | plusieurs d'un coup, **tout ou rien**, manques nommés par date               |
+| `recurring-events`                                                                        | lister, lire, créer                                                          |
+| `recurring-events/:id/calendar`                                                           | le calendrier, états et alertes compris                                      |
+| `recurring-events/:id/prepare`                                                            | créer les dates manquantes (`IntentKey`)                                     |
+| `recurring-events/:id/days/:day`                                                          | sauter, reprendre, ajouter, imposer un thème                                 |
+| `recurring-events/:id/preview`, `recurring-events/:id`                                    | voir l'effet d'un changement, puis le valider                                |
+| `company-access`                                                                          | qui gère quoi                                                                |
 
 - **Chaque écriture porte la version vue**, transitions comprises : on ne publie pas un
   contenu qu'on n'a pas lu. Une version dépassée rend un 409 qui propose de recharger.
@@ -354,6 +379,9 @@ cron, aucun e-mail, aucun secret, aucun appel réseau.
     liste vide, comptes compris. Le test parcourt les routes déclarées du bloc : une
     route neuve y entre seule ;
   - une image affichée par un événement d'une autre société ne se supprime pas ;
+  - deux préparations simultanées de rendez-vous différents : aucun numéro en double ;
+  - le numéro survit au saut, à la reprise et à l'annulation ; la base refuse de le
+    changer et de supprimer l'événement ;
   - 80 dates préparées, avec le nombre de requêtes mesuré ;
   - le rejeu de chaque création, dans `test/write-replay/`.
 - Les dates des tests sont relatives. Seules exceptions : le calcul pur du calendrier et
