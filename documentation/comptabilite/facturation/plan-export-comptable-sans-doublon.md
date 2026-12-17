@@ -46,10 +46,10 @@ Deux tables neuves, écrites par `lafoliecoffee/accounting/` :
 - **`ledger_export`** : `id`, `reference` unique (`VE3-2026-0001`, une suite pour
   toutes les sociétés, tenue par son propre compteur), `file_name`,
   `legal_entity_id`, `issuing_application`, auteur et instant, nombre, totaux,
-  `csv` (le texte exact).
+  `csv` (le texte
+  exact ; nul pour la seule ligne de reprise, § 4).
 - **`ledger_export_piece`** : `invoice_id` **clé primaire** (opaque, sans clé
-  étrangère : la facture est au bloc `invoicing`), `invoice_number`, `export_id`
-  (nul pour une pièce partie avant ce système, § 4).
+  étrangère : la facture est au bloc `invoicing`), `invoice_number`, `export_id`.
 
 **L'interdit est en base** : `invoice_id` en clé primaire, une pièce n'a qu'un
 export, pour toujours. Des déclencheurs refusent `UPDATE` et `DELETE` sur les deux
@@ -98,8 +98,11 @@ les années : à borner au bâti.
 ### 4. La reprise : ce qui est déjà parti
 
 Le cabinet a importé jusqu'à `FA-CRZ-2026-000029` comprise (Hugo, 2026-12-17). La
-migration inscrit ces pièces dans `ledger_export_piece`, sans export : aucun
-écran, aucun geste. Elle compare la société et le rang, pas la date. Le premier
+migration crée un **export de reprise** (Hugo, 2026-12-17), `VE3-2026-0000`, qui
+porte ces pièces : première ligne de l'historique, « Déjà importé par le cabinet,
+jusqu'à FA-CRZ-2026-000029 ». Il n'a pas de fichier à télécharger : le
+reconstituer donnerait un fichier qui n'est pas celui que le cabinet a reçu, et
+qu'on pourrait lui renvoyer. Aucun geste à l'écran. Elle compare la société et le rang, pas la date. Le premier
 fichier commence donc à la pièce suivante. Après le déploiement, et **avant le
 premier clic**, on vérifie que 29 pièces sont inscrites et que la première en
 attente est bien la suivante.
