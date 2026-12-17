@@ -1,6 +1,6 @@
 # L'export comptable (journal VE3)
 
-> ✅ Bâti, **pas encore en production** (2026-12-17). Le cabinet Necoh importe un
+> ✅ **En production depuis le 2026-12-17.** Le cabinet Necoh importe un
 > fichier d'écritures plutôt que les PDF un par un dans INGENEO. Comptes décidés
 > par Hugo le 2026-12-04 ; une pièce ne part qu'une fois, décidé par lui le
 > 2026-12-17.

@@ -1,7 +1,7 @@
 /**
  * **Les bons à constater** (plan
  * `documentation/comptabilite/facturation/plan-zero-faille.md`, lot ZL) :
- * les bons au compte dont le jour de service est aujourd'hui ou passé, et dont aucune remise
+ * les bons pro, au compte ou payés par carte, dont le jour de service est aujourd'hui ou passé, et dont aucune remise
  * n'a été attestée. Ils ne sont dans aucune facture tant qu'on ne l'a pas
  * fait — cette liste est ce qui empêche qu'ils y manquent en silence.
  * Types seulement : aucune valeur, rien n'entre dans le paquet exécuté.
