@@ -10,12 +10,15 @@ export abstract class RecurringDates {
   /** L'événement né de ce jour, sa ligne verrouillée ; `null` s'il n'est pas préparé. */
   abstract load(recurringEventId: string, day: string, scope: CompanyScope): Promise<Event | null>;
 
-  /** Les jours qui ont déjà leur événement, quel que soit son état. */
-  abstract preparedDays(
-    recurringEventId: string,
-    scope: CompanyScope,
-  ): Promise<ReadonlySet<string>>;
+  /** Toutes ses dates, écartées comprises, verrouillées dans l'ordre de leurs identifiants. */
+  abstract loadAll(recurringEventId: string, scope: CompanyScope): Promise<readonly Event[]>;
 
   /** Crée tout le lot, en un nombre d'écritures qui n'en dépend pas. */
   abstract insertAll(events: readonly Event[], scope: CompanyScope): Promise<void>;
+
+  /**
+   * Réécrit tout le lot, contenu et état, en un nombre d'écritures qui n'en
+   * dépend pas. Une ligne disparue est archivée `at`. L'adresse ne change pas.
+   */
+  abstract saveAll(events: readonly Event[], scope: CompanyScope, at: Date): Promise<void>;
 }

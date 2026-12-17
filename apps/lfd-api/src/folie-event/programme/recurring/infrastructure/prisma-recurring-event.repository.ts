@@ -40,6 +40,32 @@ export class PrismaRecurringEventRepository extends RecurringEventRepository {
     await this.prisma.folieEventRecurringTicketType.createMany({ data: templateRows(snapshot) });
   }
 
+  async savePlan(recurring: RecurringEvent, scope: CompanyScope, at: Date): Promise<void> {
+    assertManaged(recurring, scope);
+    const snapshot = recurring.toPersistence();
+    const { id, legalEntityId, ...columns } = recurringColumns(snapshot);
+    const where = { recurringEventId: id };
+    await this.prisma.folieEventRecurringEvent.update({
+      where: { id_legalEntityId: { id, legalEntityId } },
+      data: columns,
+    });
+    // La rotation n'est qu'un ordre, que rien ne cite : elle se réécrit. Le journal garde l'ancienne.
+    await this.prisma.folieEventRecurringEventTheme.deleteMany({ where });
+    await this.prisma.folieEventRecurringEventTheme.createMany({ data: rotationRows(snapshot) });
+    const templates = templateRows(snapshot);
+    await this.prisma.folieEventRecurringTicketType.updateMany({
+      where: { ...where, archivedAt: null, id: { notIn: templates.map((row) => row.id) } },
+      data: { archivedAt: at },
+    });
+    for (const { id: templateId, ...template } of templates) {
+      await this.prisma.folieEventRecurringTicketType.upsert({
+        where: { id: templateId },
+        create: { id: templateId, ...template },
+        update: template,
+      });
+    }
+  }
+
   async saveCalendar(recurring: RecurringEvent, scope: CompanyScope): Promise<void> {
     assertManaged(recurring, scope);
     const { id, legalEntityId, marks, version } = recurring.toPersistence();

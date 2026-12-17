@@ -16,6 +16,7 @@ import type {
   RecurringCalendarView,
   RecurringEventView,
 } from "../src/folie-event/programme/recurring/application/recurring-event.views.js";
+import type { RecurringPreviewView } from "../src/folie-event/programme/recurring/application/recurring-preview.view.js";
 import { SchemaOpsCounter } from "../src/platform/database/schema-ops.counter.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -30,6 +31,8 @@ const day = (week: number) => addDays(FIRST, week * 7);
 const THREE_WEEKS = 3 * 7 * 24 * 60;
 /** Verrous, lectures, réservation des numéros et écritures en lot : jamais par date. */
 const MAX_PREPARE_OPERATIONS = 20;
+/** Elle relit aussi le rendez-vous avant d'envoyer, comme l'écran. */
+const MAX_CHANGE_OPERATIONS = 28;
 
 let ctx: E2eContext;
 let arcs: string;
@@ -74,11 +77,11 @@ const theme = (name: string, posterUrl: string | null = null, legalEntityId = ar
     text: { fr: `Venez en ${name}` },
   });
 
-async function recurring(over: object = {}, legalEntityId = arcs): Promise<string> {
-  return created(RECURRING, {
-    legalEntityId,
+/** Les réglages d'un rendez-vous, tels que l'écran les envoie. */
+function plan(venueId: string, over: object = {}) {
+  return {
     title: { fr: "Les jeudis" },
-    venueId: await venue(legalEntityId),
+    venueId,
     startsOn: FIRST,
     endsOn: day(WEEKS - 1),
     everyWeeks: 1,
@@ -99,7 +102,10 @@ async function recurring(over: object = {}, legalEntityId = arcs): Promise<strin
       },
     ],
     ...over,
-  });
+  };
+}
+async function recurring(over: object = {}, legalEntityId = arcs): Promise<string> {
+  return created(RECURRING, { legalEntityId, ...plan(await venue(legalEntityId), over) });
 }
 async function calendar(id: string): Promise<RecurringCalendarView> {
   return jsonBody<RecurringCalendarView>(
@@ -135,6 +141,27 @@ async function rewrite(id: string, text: string): Promise<void> {
 }
 const facts = (verb: string) =>
   ctx.prisma.activityEvent.findMany({ where: { type: `folie_event_recurring_event.${verb}` } });
+
+async function venueOf(id: string): Promise<string> {
+  const view = await admin().get(`${RECURRING}/${id}`).expect(200);
+  return jsonBody<RecurringEventView>(view).venue.id;
+}
+async function preview(id: string, version: number, over: object): Promise<RecurringPreviewView> {
+  const body = { ...plan(await venueOf(id), over), version };
+  const answer = await admin().post(`${RECURRING}/${id}/preview`).send(body).expect(200);
+  return jsonBody<RecurringPreviewView>(answer);
+}
+/** Valide exactement ce que l'aperçu a montré. */
+async function change(id: string, over: object, seen: RecurringPreviewView) {
+  const dates = [...seen.updated, ...seen.setAside, ...seen.kept, ...seen.blocking];
+  const body = {
+    ...plan(await venueOf(id), over),
+    version: seen.version,
+    dates: dates.map(({ id: dateOf, version }) => ({ id: dateOf, version })),
+  };
+  return admin().put(`${RECURRING}/${id}`).send(body);
+}
+const daysIn = (dates: readonly { readonly day: string | null }[]) => dates.map((d) => d.day);
 
 describe("Folie Event — les rendez-vous", () => {
   it("montre toutes les dates avant de les créer, puis les prépare, complètes", async () => {
@@ -344,6 +371,12 @@ describe("Folie Event — les rendez-vous", () => {
     await marie().get(`${RECURRING}/${id}`).expect(404);
     await marie().get(`${RECURRING}/${id}/calendar`).expect(404);
     await prepare(id, 1, marie).expect(404);
+    const settings = { ...plan(await venueOf(id)), version: 1 };
+    await marie().post(`${RECURRING}/${id}/preview`).send(settings).expect(404);
+    await marie()
+      .put(`${RECURRING}/${id}`)
+      .send({ ...settings, dates: [] })
+      .expect(404);
     for (const verb of ["skip", "resume", "add"]) {
       await gesture(id, day(1), verb, { version: 1 }, marie).expect(404);
     }
@@ -366,5 +399,211 @@ describe("Folie Event — les rendez-vous", () => {
       },
       marie,
     ).expect(404);
+  });
+});
+
+describe("Folie Event — modifier un rendez-vous", () => {
+  const LATER = { startTime: "20:00" };
+
+  it("l'aperçu montre sans rien écrire, la validation fait exactement cela", async () => {
+    const image = await poster(ctx, 943);
+    const id = await recurring({ themeIds: [await theme("Disco", image)] });
+    const rotation = { themeIds: [(await calendar(id)).days[0]?.theme?.id] };
+    await prepare(id, 1).expect(204);
+    const [touched, live] = [await dateId(id, day(1)), await dateId(id, day(2))];
+    await rewrite(touched, "À nous");
+    await admin().post(`${EVENTS}/${live}/publish`).send({ version: 1 }).expect(204);
+
+    const over = { ...LATER, ...rotation };
+    const seen = await preview(id, 1, over);
+    expect(daysIn(seen.updated)).toEqual([day(0), day(3), day(4), day(5)]);
+    expect(seen.kept.map(({ day: on, reason }) => [on, reason])).toEqual([
+      [day(1), "hand_edited"],
+      [day(2), "published"],
+    ]);
+    expect(seen).toMatchObject({ setAside: [], blocking: [], daysToPrepare: [] });
+    const first = await dateId(id, day(0));
+    expect(await event(first)).toMatchObject({ version: 1, sessions: [{ startTime: "18:00" }] });
+
+    const before = await event(first);
+    expect((await change(id, over, seen)).status).toBe(204);
+    expect((await change(id, over, seen)).status).toBe(204);
+    const after = await event(first);
+    expect(after).toMatchObject({
+      version: 2,
+      number: before.number,
+      slug: before.slug,
+      posterUrl: image,
+      sessions: [{ id: before.sessions[0]?.id, startTime: "20:00" }],
+      ticketTypes: [{ id: before.ticketTypes[0]?.id, salesCloseAt: { day: FIRST, time: "19:00" } }],
+      origin: { handEdited: false },
+    });
+    expect(await event(touched)).toMatchObject({
+      text: { fr: "À nous" },
+      sessions: [{ startTime: "18:00" }],
+    });
+    expect(await event(live)).toMatchObject({
+      status: "published",
+      sessions: [{ startTime: "18:00" }],
+    });
+    const [fact, ...others] = await facts("changed");
+    expect(others).toEqual([]);
+    expect(fact?.payload).toMatchObject({
+      updatedDates: 4,
+      setAsideDates: 0,
+      changes: { startTime: { from: "18:00", to: "20:00" } },
+    });
+  });
+
+  it("modifier un thème ne change pas les dates, même si le rendez-vous change ensuite", async () => {
+    const disco = await theme("Disco");
+    const id = await recurring({ themeIds: [disco] });
+    await prepare(id, 1).expect(204);
+    await admin()
+      .put(`${EVENT_ROOT}/themes/${disco}`)
+      .send({ name: "Disco", posterUrl: null, text: { fr: "Nouveau texte" }, version: 1 })
+      .expect(204);
+    const over = { ...LATER, themeIds: [disco] };
+    expect((await change(id, over, await preview(id, 1, over))).status).toBe(204);
+    expect(await event(await dateId(id, FIRST))).toMatchObject({ text: { fr: "Venez en Disco" } });
+  });
+
+  it("une date changée, apparue ou disparue depuis l'aperçu : tout est refusé, rien n'est écrit", async () => {
+    const id = await recurring();
+    const none = await preview(id, 1, LATER);
+    expect(none.updated).toEqual([]);
+    expect(none.daysToPrepare).toHaveLength(WEEKS);
+    await prepare(id, 1).expect(204);
+    const appeared = await change(id, LATER, none);
+    expect(appeared.status).toBe(409);
+    expect(appeared.text).toContain("relancez l'aperçu");
+
+    const seen = await preview(id, 1, LATER);
+    await rewrite(await dateId(id, day(2)), "Entre-temps");
+    expect((await change(id, LATER, seen)).status).toBe(409);
+
+    const again = await preview(id, 1, LATER);
+    await gesture(id, day(3), "skip", { version: 1 }).expect(204);
+    expect((await change(id, LATER, again)).status).toBe(409);
+    expect((await change(id, LATER, { ...again, version: 2 })).status).toBe(409);
+    expect(await event(await dateId(id, FIRST))).toMatchObject({ version: 1 });
+    expect(await calendar(id)).toMatchObject({ version: 2 });
+    expect(await facts("changed")).toEqual([]);
+  });
+
+  it("raccourcir puis rallonger : les mêmes événements reviennent, au réglage du moment", async () => {
+    const id = await recurring();
+    await prepare(id, 1).expect(204);
+    const gone = (await dayOf(id, day(4))).date;
+    const shorter = { endsOn: day(3) };
+    const seen = await preview(id, 1, shorter);
+    expect(daysIn(seen.setAside)).toEqual([day(4), day(5)]);
+    expect(seen.updated).toEqual([]);
+    expect((await change(id, shorter, seen)).status).toBe(204);
+    expect((await calendar(id)).days).toHaveLength(4);
+    const aside = await event(gone?.id ?? "");
+    expect(aside.status).toBe("archived");
+
+    const back = await preview(id, 2, LATER);
+    expect(back.daysToPrepare).toEqual([day(4), day(5)]);
+    expect((await change(id, LATER, back)).status).toBe(204);
+    expect(await dayOf(id, day(4))).toMatchObject({ date: null });
+    await gesture(id, day(5), "skip", { version: 3 }).expect(204);
+    await prepare(id, 4).expect(204);
+    expect(await dayOf(id, day(4))).toMatchObject({
+      date: { id: gone?.id, number: gone?.number, status: "draft" },
+    });
+    expect(await event(gone?.id ?? "")).toMatchObject({ sessions: [{ startTime: "20:00" }] });
+    expect(await dayOf(id, day(5))).toMatchObject({ skipped: true, date: { status: "archived" } });
+    expect(await ctx.prisma.folieEventEvent.count()).toBe(WEEKS);
+  });
+
+  it("raccourcir est refusé tant qu'une date publiée ou retouchée sortirait ; l'annulée reste visible", async () => {
+    const id = await recurring({ themeIds: [await theme("Disco", await poster(ctx, 944))] });
+    const themeIds = [(await calendar(id)).days[0]?.theme?.id];
+    await prepare(id, 1).expect(204);
+    const [live, touched] = [await dateId(id, day(4)), await dateId(id, day(5))];
+    await admin().post(`${EVENTS}/${live}/publish`).send({ version: 1 }).expect(204);
+    await rewrite(touched, "À nous");
+    const shorter = { endsOn: day(3), themeIds };
+    const seen = await preview(id, 1, shorter);
+    expect(seen.blocking.map(({ reason }) => reason)).toEqual(["published", "hand_edited"]);
+    const refusal = await change(id, shorter, seen);
+    expect(refusal.status).toBe(409);
+    for (const blocked of [live, touched]) {
+      expect(refusal.text).toContain((await event(blocked)).number);
+    }
+    await admin()
+      .post(`${EVENTS}/${live}/cancel`)
+      .send({ version: 2, reason: "Neige" })
+      .expect(204);
+    await gesture(id, day(5), "skip", { version: 1, evenIfEdited: true }).expect(204);
+    expect((await change(id, shorter, await preview(id, 2, shorter))).status).toBe(204);
+    const { days } = await calendar(id);
+    expect(days.map((view) => [view.day, view.outOfPeriod])).toEqual([
+      ...[0, 1, 2, 3].map((week) => [day(week), false]),
+      [day(4), true],
+    ]);
+  });
+
+  it("change de jour de semaine, de tarifs et de thèmes d'un coup", async () => {
+    const [disco, rock] = [await theme("Disco"), await theme("Rock")];
+    const id = await recurring({ themeIds: [disco, rock] });
+    await prepare(id, 1).expect(204);
+    const ticketTypes = [
+      { name: { fr: "Libre" }, priceCents: 0, quota: null },
+      { name: { fr: "Invité" }, priceCents: 0, quota: 50 },
+    ].map((type) => ({
+      ...type,
+      maxPerOrder: 2,
+      salesOpenMinutesBefore: null,
+      salesCloseMinutesBefore: null,
+    }));
+    const two = { themeIds: [rock], ticketTypes };
+    expect((await change(id, two, await preview(id, 1, two))).status).toBe(204);
+    expect(await event(await dateId(id, FIRST))).toMatchObject({
+      theme: { name: "Rock" },
+      text: { fr: "Venez en Rock" },
+      ticketTypes: [{ name: { fr: "Libre" } }, { name: { fr: "Invité" }, quota: 50 }],
+    });
+    const none = { themeIds: [], ticketTypes: [] };
+    expect((await change(id, none, await preview(id, 2, none))).status).toBe(204);
+    expect(await event(await dateId(id, FIRST))).toMatchObject({ theme: null, ticketTypes: [] });
+    expect(await ctx.prisma.folieEventTicketType.count({ where: { archivedAt: null } })).toBe(0);
+
+    const friday = { ...none, startsOn: addDays(FIRST, 1), endsOn: addDays(day(2), 1) };
+    const seen = await preview(id, 3, friday);
+    expect(seen.setAside).toHaveLength(WEEKS);
+    expect(seen.daysToPrepare).toEqual([0, 1, 2].map((week) => addDays(day(week), 1)));
+    expect((await change(id, friday, seen)).status).toBe(204);
+    await prepare(id, 4).expect(204);
+    expect((await calendar(id)).days.every(({ date }) => date?.status === "draft")).toBe(true);
+  });
+
+  it("préparer pendant qu'on modifie : tout ou rien, jamais une date aux anciens réglages", async () => {
+    for (let round = 0; round < 4; round += 1) {
+      const id = await recurring({ title: { fr: `Tour ${String(round)}` } });
+      const over = { title: { fr: `Tour ${String(round)}` }, ...LATER };
+      const seen = await preview(id, 1, over);
+      const [prepared, changed] = await Promise.all([prepare(id, 1), change(id, over, seen)]);
+      expect([prepared.status, changed.status].sort()).toEqual([204, 409]);
+      const expected = changed.status === 204 ? null : "18:00";
+      const { date } = await dayOf(id, FIRST);
+      const held = date === null ? null : (await event(date.id)).sessions[0]?.startTime;
+      expect(held).toBe(expected);
+    }
+  });
+
+  it("une saison entière se modifie en un nombre de requêtes qui n'en dépend pas", async () => {
+    const season = { endsOn: day(52) };
+    const id = await recurring(season);
+    await prepare(id, 1).expect(204);
+    const over = { ...season, ...LATER };
+    const seen = await preview(id, 1, over);
+    expect(seen.updated).toHaveLength(53);
+    const counter = ctx.app.get(SchemaOpsCounter);
+    const before = counter.total();
+    expect((await change(id, over, seen)).status).toBe(204);
+    expect(counter.total() - before).toBeLessThan(MAX_CHANGE_OPERATIONS);
   });
 });

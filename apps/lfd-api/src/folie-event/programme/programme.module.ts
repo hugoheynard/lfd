@@ -50,6 +50,10 @@ import { RestoreEventHandler } from "./event/application/restore-event.js";
 import { ResumeEventHandler } from "./event/application/resume-event.js";
 import { WithdrawEventHandler } from "./event/application/withdraw-event.js";
 import { AddDayHandler } from "./recurring/application/add-day.js";
+import { ChangeRecurringEventHandler } from "./recurring/application/change-recurring-event.js";
+import { PreviewRecurringChangeHandler } from "./recurring/application/preview-recurring-change.js";
+import { RecurringChange } from "./recurring/application/recurring-change.js";
+import { RecurringChoiceReader } from "./recurring/application/recurring-choices.js";
 import { ChooseDayThemeHandler } from "./recurring/application/choose-day-theme.js";
 import { DeclareRecurringEventHandler } from "./recurring/application/declare-recurring-event.js";
 import { GetRecurringCalendarHandler } from "./recurring/application/get-recurring-calendar.js";
@@ -116,6 +120,10 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
     EventChoiceReader,
     EventRegistry,
     RecurringDesk,
+    RecurringChoiceReader,
+    RecurringChange,
+    ChangeRecurringEventHandler,
+    PreviewRecurringChangeHandler,
     DeclareRecurringEventHandler,
     PrepareDatesHandler,
     SkipDayHandler,

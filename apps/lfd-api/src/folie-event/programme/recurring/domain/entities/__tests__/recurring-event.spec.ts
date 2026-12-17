@@ -189,3 +189,51 @@ describe("RecurringEvent — le calendrier", () => {
     }).not.toThrow();
   });
 });
+
+describe("RecurringEvent — le changer", () => {
+  const CHOICES = { venue: VENUE, rotation: THEMES };
+  const change = (
+    recurring: RecurringEvent,
+    over: Partial<RecurringSettingsInput>,
+    version: number,
+    choices = CHOICES,
+  ) => recurring.change({ ...INPUT, ...over }, choices, () => "neuf", version);
+
+  it("dit ce qui change, l'ancien et le nouveau ; rejoué, rien ; dépassé, refusé", () => {
+    const recurring = declare();
+    const dearer = { startTime: "19:00", ticketTypes: [{ ...TICKET, priceCents: 500 }] };
+    expect(change(recurring, dearer, 1)).toEqual({
+      startTime: { from: "18:00", to: "19:00" },
+      ticketTypes: {
+        from: ["Entrée libre, 0,00 €, sans quota, 6 par commande"],
+        to: ["Entrée libre, 5,00 €, sans quota, 6 par commande"],
+      },
+    });
+    expect(change(recurring, dearer, 1)).toBeNull();
+    expect(() => change(recurring, {}, 1)).toThrow(StaleVersionError);
+    expect(recurring.toPersistence()).toMatchObject({ version: 2, ticketTypes: [{ id: "n1" }] });
+  });
+
+  it("garde un lieu ou un thème archivé depuis, mais n'en prend pas un nouveau", () => {
+    const recurring = declare();
+    const old = { inService: false };
+    const held = { venue: choice("v1", old), rotation: [choice("A", old)] };
+    expect(change(recurring, {}, 1, held)).toHaveProperty("rotation");
+    expect(() => change(recurring, {}, 2, { venue: VENUE, rotation: [choice("C", old)] })).toThrow(
+      ThemeNotSelectableError,
+    );
+    expect(() => change(recurring, {}, 2, { venue: choice("v2", old), rotation: [] })).toThrow(
+      VenueNotSelectableError,
+    );
+  });
+
+  it("un jour ajouté sort avec la période, et revient avec elle, sauté s'il l'était", () => {
+    const recurring = declare();
+    recurring.add(SATURDAY, seen(1));
+    recurring.skip(SATURDAY, seen(2));
+    change(recurring, { endsOn: NEXT }, 3);
+    expect(recurring.knows(SATURDAY)).toBe(false);
+    change(recurring, {}, 4);
+    expect(recurring.planned(SATURDAY)).toMatchObject({ added: true, skipped: true });
+  });
+});

@@ -31,6 +31,18 @@ export function recurringFact(
   };
 }
 
+/** Quatre-vingts dates au plus, en une vingtaine de requêtes : large, même base lointaine. */
+export const BATCH_TIMEOUT_MS = 20_000;
+
+/** Une date sortie de la période ne tient plus son jour : s'il revient, il se prépare. */
+export function daysTaken(dates: readonly Event[]): ReadonlySet<string> {
+  return new Set(
+    dates.flatMap(({ originDay, archiveReason }) =>
+      originDay === null || archiveReason === "out_of_period" ? [] : [originDay],
+    ),
+  );
+}
+
 /** Le jour visé, la version du calendrier que l'écran montrait, et la personne. */
 export interface DayTarget {
   readonly id: string;
@@ -46,6 +58,9 @@ export interface DayGesture {
   readonly seen: SeenCalendar;
   readonly scope: CompanyScope;
 }
+
+/** Ce qu'une date recopie d'un thème, ou de l'absence de thème. */
+export type ThemeLookup = (id: string | null) => ThemeCopy<LocalizedText>;
 
 /** Ce que tous les gestes d'un calendrier partagent : l'ordre des verrous, aujourd'hui, les thèmes. */
 @Injectable()
@@ -99,10 +114,7 @@ export class RecurringDesk {
   }
 
   /** Ce que chaque thème cité donne à recopier, en une lecture. */
-  async themesOf(
-    ids: readonly (string | null)[],
-    scope: CompanyScope,
-  ): Promise<(id: string | null) => ThemeCopy<LocalizedText>> {
+  async themesOf(ids: readonly (string | null)[], scope: CompanyScope): Promise<ThemeLookup> {
     const cited = [...new Set(ids.flatMap((id) => id ?? []))];
     const copies = new Map(
       (await this.themes.among(cited, scope)).map(({ id, posterUrl, text }) => [

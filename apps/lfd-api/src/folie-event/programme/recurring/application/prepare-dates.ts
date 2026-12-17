@@ -1,7 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
-import type { CompanyScope } from "../../access/domain/company-scope.js";
+import { Clock } from "../../../../platform/time/clock.js";
 import { EventRegistry } from "../../event/application/event-registry.js";
 import { Event } from "../../event/domain/entities/event.js";
 import { RecurringDates } from "../../event/domain/ports/recurring-dates.js";
@@ -11,7 +11,13 @@ import { PreparationInterruptedError } from "../domain/errors/recurring-errors.j
 import { RECURRING_FACTS } from "../domain/recurring-facts.js";
 import { assertStartTimeExists, dateContent } from "../domain/services/date-content.js";
 import type { PlannedDay } from "../domain/services/recurring-calendar.js";
-import { RecurringDesk, recurringFact } from "./recurring-support.js";
+import {
+  BATCH_TIMEOUT_MS,
+  daysTaken,
+  RecurringDesk,
+  recurringFact,
+  type ThemeLookup,
+} from "./recurring-support.js";
 
 export class PrepareDatesCommand {
   constructor(
@@ -21,10 +27,10 @@ export class PrepareDatesCommand {
   ) {}
 }
 
-/** Quatre-vingts dates au plus, en une quinzaine de requêtes : large, même base lointaine. */
-const PREPARATION_TIMEOUT_MS = 20_000;
-
-/** Crée en brouillon les dates à venir qui manquent, toutes ou aucune. Déjà là, une date n'est pas touchée. */
+/**
+ * Crée en brouillon les dates à venir qui manquent, toutes ou aucune. Une date
+ * sortie puis revenue dans la période est ranimée : même événement, même numéro.
+ */
 @CommandHandler(PrepareDatesCommand)
 export class PrepareDatesHandler implements ICommandHandler<PrepareDatesCommand, void> {
   constructor(
@@ -33,6 +39,7 @@ export class PrepareDatesHandler implements ICommandHandler<PrepareDatesCommand,
     private readonly dates: RecurringDates,
     private readonly registry: EventRegistry,
     private readonly ids: IdGenerator,
+    private readonly clock: Clock,
   ) {}
 
   async execute({ id, version, staffUserId }: PrepareDatesCommand): Promise<void> {
@@ -40,37 +47,63 @@ export class PrepareDatesHandler implements ICommandHandler<PrepareDatesCommand,
     await this.programme.write(
       async () => {
         const recurring = await this.desk.lock(id, scope);
-        const prepared = await this.dates.preparedDays(id, scope);
-        const days = recurring.daysToPrepare(prepared, { today: this.desk.today(), version });
+        const held = await this.dates.loadAll(id, scope);
+        const seen = { today: this.desk.today(), version };
+        const days = recurring.daysToPrepare(daysTaken(held), seen);
         const [first] = days;
         if (first === undefined) {
           return null;
         }
         await this.programme.assertInService(recurring.legalEntityId);
-        await this.dates.insertAll(await this.draftsFor(recurring, days, scope), scope);
+        assertStartTimeExists(
+          days.map(({ day }) => day),
+          recurring.settings.startTime,
+        );
+        const themeOf = await this.desk.themesOf(
+          days.map(({ themeId }) => themeId),
+          scope,
+        );
+        const revived = this.revive(recurring, days, held, themeOf);
+        const back = new Set(revived.map(({ originDay }) => originDay));
+        const missing = days.filter(({ day }) => !back.has(day));
+        await this.dates.saveAll(revived, scope, this.clock.now());
+        await this.dates.insertAll(await this.draftsFor(recurring, missing, themeOf), scope);
         return recurringFact(recurring, RECURRING_FACTS.prepared, {
           count: days.length,
           firstDay: first.day,
           lastDay: days.at(-1)?.day ?? first.day,
         });
       },
-      { timeoutMs: PREPARATION_TIMEOUT_MS, onTimeout: () => new PreparationInterruptedError() },
+      { timeoutMs: BATCH_TIMEOUT_MS, onTimeout: () => new PreparationInterruptedError() },
     );
+  }
+
+  private revive(
+    recurring: RecurringEvent,
+    days: readonly PlannedDay[],
+    held: readonly Event[],
+    themeOf: ThemeLookup,
+  ): readonly Event[] {
+    const byDay = new Map(held.map((event) => [event.originDay, event]));
+    return days.flatMap(({ day, themeId }) => {
+      const event = byDay.get(day);
+      if (event === undefined) {
+        return [];
+      }
+      const copied = { day, slug: event.slug, theme: themeOf(themeId) };
+      event.bringBack(dateContent(recurring, copied, () => this.ids.next()));
+      return [event];
+    });
   }
 
   private async draftsFor(
     recurring: RecurringEvent,
     days: readonly PlannedDay[],
-    scope: CompanyScope,
+    themeOf: ThemeLookup,
   ): Promise<readonly Event[]> {
-    assertStartTimeExists(
-      days.map(({ day }) => day),
-      recurring.settings.startTime,
-    );
-    const themeOf = await this.desk.themesOf(
-      days.map(({ themeId }) => themeId),
-      scope,
-    );
+    if (days.length === 0) {
+      return [];
+    }
     const identities = await this.registry.identities(recurring.legalEntityId, days.length);
     const born = identities.flatMap((identity, i) => {
       const planned = days[i];

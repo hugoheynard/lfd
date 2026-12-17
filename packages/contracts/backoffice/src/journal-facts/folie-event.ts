@@ -2,11 +2,13 @@ import { z } from "zod";
 
 import {
   changes,
+  clockTime,
   count,
   day,
   fact,
   instant,
   localizedText,
+  minutes,
   payload,
   subjectLabel,
   type JournalFactFamily,
@@ -101,6 +103,24 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.archived": onEvent(),
   "folie_event_event.restored": onEvent(),
   "folie_event_recurring_event.declared": onRecord(),
+  "folie_event_recurring_event.changed": onRecord({
+    changes: changes({
+      title: localizedText(),
+      venue: z.string().nullable(),
+      startsOn: day(),
+      endsOn: day(),
+      everyWeeks: count(),
+      startTime: clockTime(),
+      durationMinutes: minutes(),
+      doorsMinutesBefore: minutes(),
+      capacity: count(),
+      opensMinutesBefore: minutes().nullable(),
+      themes: z.string().nullable(),
+      ticketTypes: z.string().nullable(),
+    }),
+    updatedDates: count(),
+    setAsideDates: count(),
+  }),
   "folie_event_recurring_event.prepared": onRecord({
     count: count(),
     firstDay: day(),

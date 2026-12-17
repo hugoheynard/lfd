@@ -1,20 +1,26 @@
-import {
-  assertSelectable,
-  type Choice,
-  type EventChoices,
-} from "../../../event/domain/entities/event-choices.js";
+import { assertSelectable, type Choice } from "../../../event/domain/entities/event-choices.js";
 import { assertSeenVersion } from "../../../shared/domain/seen-version.js";
 import {
   DayAlreadyPlannedError,
   DayNotPlannedError,
   DayOutOfPeriodError,
   DayPassedError,
-  InvalidRecurringSettingsError,
   TooManyDaysError,
 } from "../errors/recurring-errors.js";
-import { plannedDays, type DayMark, type PlannedDay } from "../services/recurring-calendar.js";
 import {
-  checkedSettings,
+  awaitsPreparation,
+  plannedDays,
+  type DayMark,
+  type PlannedDay,
+} from "../services/recurring-calendar.js";
+import {
+  checkedPlan,
+  planChanges,
+  type PlanChanges,
+  type RecurringChoices,
+  type RecurringPlan,
+} from "./recurring-plan.js";
+import {
   isCalendarDay,
   type RecurringSettings,
   type RecurringSettingsInput,
@@ -40,7 +46,6 @@ export interface SeenCalendar {
 }
 
 const MAX_DAYS = 80;
-const MAX_ROTATION = 60;
 
 /**
  * **Un rendez-vous** : la cadence, les réglages que chaque date recopie, et les
@@ -52,9 +57,7 @@ const MAX_ROTATION = 60;
 export class RecurringEvent {
   private constructor(
     private readonly identity: RecurringEventIdentity,
-    readonly settings: RecurringSettings,
-    readonly venueId: string,
-    private readonly rotation: readonly string[],
+    private plan: RecurringPlan,
     private marks: ReadonlyMap<string, DayMark>,
     private currentVersion: number,
   ) {}
@@ -62,27 +65,22 @@ export class RecurringEvent {
   static declare(
     identity: RecurringEventIdentity,
     input: RecurringSettingsInput,
-    choices: { readonly venue: Choice; readonly rotation: readonly Choice[] },
+    choices: RecurringChoices,
     nextId: () => string,
   ): RecurringEvent {
-    const { venue, rotation } = choices;
-    if (rotation.length > MAX_ROTATION) {
-      throw new InvalidRecurringSettingsError(
-        `Une rotation compte ${String(MAX_ROTATION)} thèmes au plus.`,
-      );
-    }
-    for (const choice of [{ venue, theme: null }, ...rotation.map(themeOnly)]) {
-      assertSelectable(identity.legalEntityId, choice, null);
-    }
-    const settings = checkedSettings(input, nextId);
-    const themeIds = rotation.map(({ id }) => id);
-    return new RecurringEvent(identity, settings, venue.id, themeIds, new Map(), 1);
+    const plan = checkedPlan(identity.legalEntityId, input, choices, null, nextId);
+    return new RecurringEvent(identity, plan, new Map(), 1);
   }
 
   static rehydrate(row: RecurringEventSnapshot): RecurringEvent {
     const { id, legalEntityId, venueId, rotation, marks, version, ...settings } = row;
     const byDay = new Map(marks.map((mark) => [mark.day, mark]));
-    return new RecurringEvent({ id, legalEntityId }, settings, venueId, rotation, byDay, version);
+    return new RecurringEvent(
+      { id, legalEntityId },
+      { settings, venueId, rotation },
+      byDay,
+      version,
+    );
   }
 
   get id(): string {
@@ -97,8 +95,48 @@ export class RecurringEvent {
     return this.settings.title.fr;
   }
 
+  get settings(): RecurringSettings {
+    return this.plan.settings;
+  }
+
+  get venueId(): string {
+    return this.plan.venueId;
+  }
+
+  /**
+   * Remplace les réglages, le lieu et la rotation. `null` : ils disaient déjà
+   * cela. Les jours notés restent : sauté, un jour le reste s'il revient.
+   *
+   * Ne touche aucune date ; `effectsOnDates` dit ce que chacune devient.
+   */
+  change(
+    input: RecurringSettingsInput,
+    choices: RecurringChoices,
+    nextId: () => string,
+    seenVersion: number,
+  ): PlanChanges | null {
+    const before = this.plan;
+    const next = checkedPlan(this.legalEntityId, input, choices, before, nextId);
+    const changes = planChanges(before, next);
+    if (changes === null) {
+      return null;
+    }
+    this.assertSeen(seenVersion);
+    const days = plannedDays(next.settings, next.rotation, [...this.marks.values()]);
+    if (days.length > MAX_DAYS) {
+      throw new TooManyDaysError(MAX_DAYS);
+    }
+    this.plan = next;
+    this.currentVersion += 1;
+    return changes;
+  }
+
   knows(day: string): boolean {
     return this.calendar().some((planned) => planned.day === day);
+  }
+
+  calendar(): readonly PlannedDay[] {
+    return plannedDays(this.plan.settings, this.plan.rotation, [...this.marks.values()]);
   }
 
   /** @throws {DayNotPlannedError} ce jour n'est pas au calendrier. */
@@ -166,9 +204,7 @@ export class RecurringEvent {
    * @throws {StaleVersionError} le calendrier a changé depuis.
    */
   daysToPrepare(prepared: ReadonlySet<string>, seen: SeenCalendar): readonly PlannedDay[] {
-    const days = this.calendar().filter(
-      ({ day, skipped }) => day > seen.today && !skipped && !prepared.has(day),
-    );
+    const days = this.calendar().filter((day) => awaitsPreparation(day, prepared, seen.today));
     if (days.length > 0) {
       this.assertSeen(seen.version);
     }
@@ -189,16 +225,12 @@ export class RecurringEvent {
   toPersistence(): RecurringEventSnapshot {
     return {
       ...this.identity,
-      ...this.settings,
-      venueId: this.venueId,
-      rotation: this.rotation,
+      ...this.plan.settings,
+      venueId: this.plan.venueId,
+      rotation: this.plan.rotation,
       marks: [...this.marks.values()],
       version: this.currentVersion,
     };
-  }
-
-  private calendar(): readonly PlannedDay[] {
-    return plannedDays(this.settings, this.rotation, [...this.marks.values()]);
   }
 
   private setSkipped(day: string, skipped: boolean, seen: SeenCalendar): boolean {
@@ -219,8 +251,4 @@ export class RecurringEvent {
     this.marks = new Map([...this.marks, [day, { ...held, ...change }]]);
     this.currentVersion += 1;
   }
-}
-
-function themeOnly(theme: Choice): EventChoices {
-  return { venue: null, theme };
 }

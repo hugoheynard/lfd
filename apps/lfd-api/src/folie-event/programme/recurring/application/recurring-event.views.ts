@@ -45,7 +45,9 @@ export interface CalendarDayView {
   readonly theme: (NamedChoice & { readonly chosenByHand: boolean }) | null;
   /** `false` : la nuit du passage à l'heure d'été. Ce jour est à sauter. */
   readonly startTimeExists: boolean;
-  /** `null` : pas encore préparée. */
+  /** Le rendez-vous a changé depuis : ce jour n'y est plus, sa date reste visible. */
+  readonly outOfPeriod: boolean;
+  /** `null` : pas encore préparée, ou sortie puis revenue, et à préparer de nouveau. */
   readonly date: CalendarDateView | null;
 }
 
@@ -81,23 +83,32 @@ export function recurringCalendarView(
   dates: readonly EventRecord[],
   today: string,
 ): RecurringCalendarView {
-  const byDay = new Map(dates.map((record) => [record.event.origin?.day, record]));
+  const alive = dates.filter(({ event }) => event.archiveReason !== "out_of_period");
+  const byDay = new Map(alive.map((record) => [record.event.origin?.day, record]));
+  const planned = plannedDays(recurring, recurring.rotation, recurring.marks);
+  const known = new Set(planned.map(({ day }) => day));
+  const outside = alive.flatMap(({ event: { origin, status, themeId } }) =>
+    origin === null || status === "archived" || known.has(origin.day)
+      ? []
+      : [{ day: origin.day, added: false, skipped: false, themeId, themeImposed: false }],
+  );
   const dayView = ({ day, added, skipped, themeId, themeImposed }: PlannedDay): CalendarDayView => {
-    const theme = themeId === null ? undefined : themes.get(themeId);
     const date = byDay.get(day);
+    const theme = themeId === null ? null : (themes.get(themeId) ?? date?.theme ?? null);
     return {
       day,
       added,
       skipped,
       past: day <= today,
-      theme: theme === undefined ? null : { ...theme, chosenByHand: themeImposed },
+      theme: theme === null ? null : { ...theme, chosenByHand: themeImposed },
       startTimeExists: startTimeExists(day, recurring.startTime),
+      outOfPeriod: !known.has(day),
       date: date === undefined ? null : dateView(date, day),
     };
   };
   return {
     version: recurring.version,
-    days: plannedDays(recurring, recurring.rotation, recurring.marks).map(dayView),
+    days: [...planned, ...outside].sort((a, b) => a.day.localeCompare(b.day)).map(dayView),
   };
 }
 

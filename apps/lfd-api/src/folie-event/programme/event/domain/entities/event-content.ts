@@ -3,15 +3,17 @@ import { instantToLocal } from "@lfd/contracts";
 import { CopyDayRequiredError, QuotaAboveCapacityError } from "../errors/event-errors.js";
 import { daysBetween, instantOf, shifted } from "../value-objects/paris-moment.js";
 import type { ChoiceIds } from "./event-choices.js";
-import type { EventDetails } from "./event-details.js";
+import { detailsChanges, type EventDetails } from "./event-details.js";
+import { sayTheSame } from "./line-changes.js";
 import {
   minutesBetween,
+  saySession,
   sessionsFrom,
   totalCapacity,
   type Session,
   type SessionInput,
 } from "./session-list.js";
-import type { TicketType } from "./ticket-type-list.js";
+import { sayTicketType, type TicketType } from "./ticket-type-list.js";
 
 /** Ce que l'équipe saisit : la fiche, les séances et les tarifs. */
 export interface EventContent {
@@ -89,6 +91,15 @@ export function withKeptIds(held: EventContent, next: EventContent): EventConten
       id: held.ticketTypes[i]?.id ?? line.id,
     })),
   };
+}
+
+/** Les deux contenus disent-ils la même chose, aux identifiants près ? */
+export function saysTheSame(a: EventContent, b: EventContent): boolean {
+  return (
+    detailsChanges(a.details, b.details) === null &&
+    sayTheSame(a.sessions, b.sessions, saySession) &&
+    sayTheSame(a.ticketTypes, b.ticketTypes, sayTicketType)
+  );
 }
 
 function daysUntil([first]: readonly Session[], day: string | null): number {

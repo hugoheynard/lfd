@@ -67,12 +67,32 @@ export class TooManyDaysError extends BusinessError {
   }
 }
 
+/** L'aperçu validé ne dit plus la vérité : une date a changé, est apparue ou a disparu. */
+export class PreviewOutdatedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.recurring_event.preview_outdated",
+      "Des dates ont changé depuis l'aperçu, et rien n'a été enregistré : relancez l'aperçu, puis validez.",
+    );
+  }
+}
+
+/** Ces dates sortiraient du calendrier alors qu'elles comptent pour quelqu'un. */
+export class ChangeBlockedError extends BusinessError {
+  constructor(labels: readonly string[]) {
+    super(
+      "folie_event.recurring_event.change_blocked",
+      `Ce changement sortirait du calendrier des dates publiées ou modifiées à la main : ${labels.join(", ")}. Gardez leurs jours dans le rendez-vous ; sinon, annulez les dates publiées et sautez les autres d'abord.`,
+    );
+  }
+}
+
 /** Le passage à l'heure d'été : une heure entière manque cette nuit-là. */
 export class StartTimeMissingError extends BusinessError {
   constructor(days: readonly string[], time: string) {
     super(
       "folie_event.recurring_event.start_time_missing",
-      `${time} n'existe pas le ${days.join(", le ")} (passage à l'heure d'été) : sautez ce jour, puis préparez les autres dates.`,
+      `${time} n'existe pas le ${days.join(", le ")} (passage à l'heure d'été) : sautez ce jour, puis recommencez.`,
     );
   }
 }

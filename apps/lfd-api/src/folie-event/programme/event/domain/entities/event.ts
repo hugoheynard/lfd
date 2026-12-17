@@ -2,13 +2,11 @@ import { instantToLocal } from "@lfd/contracts";
 
 import { assertSeenVersion } from "../../../shared/domain/seen-version.js";
 import {
-  DateNotRewritableError,
   DateOfRecurringEventError,
   DraftRequiredError,
   EventMustStayPublishableError,
   EventNotEditableError,
   EventNotPublishableError,
-  HandEditedDateError,
 } from "../errors/event-errors.js";
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import { cancellationReason } from "../value-objects/cancellation-reason.js";
@@ -16,7 +14,6 @@ import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import {
   assertQuotasHold,
   copiedContent,
-  withKeptIds,
   type CopyTarget,
   type EventContent,
 } from "./event-content.js";
@@ -29,14 +26,22 @@ import {
 } from "./event-details.js";
 import {
   alreadyDone,
-  DRAFT,
   isOnline,
   standingAfter,
+  type EventStatus,
   type EventTransition,
   type SetAsideReason,
   type Standing,
 } from "./event-lifecycle.js";
 import type { DateOrigin, EventOrigin, ThemeCopy } from "./event-origin.js";
+import { newState, type EventState } from "./event-state.js";
+import {
+  dateBroughtBack,
+  dateRewritten,
+  dateSetAside,
+  dateWithTheme,
+  type EvenIfEdited,
+} from "./recurring-date.js";
 import type { LineChanges } from "./line-changes.js";
 import { missingContent, missingToPublish, type PublicationConditions } from "./publishability.js";
 import { sessionsEdit, ticketTypesEdit, type LinesEdit } from "./event-edits.js";
@@ -68,22 +73,19 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
 export class Event {
   private constructor(
     private readonly identity: EventIdentity,
-    private content: EventContent,
-    private standing: Standing,
-    private currentVersion: number,
-    private origin: EventOrigin | null = null,
+    private state: EventState,
   ) {}
 
   static draft(identity: EventIdentity, input: EventDetailsInput, choices: EventChoices): Event {
     assertSelectable(identity.legalEntityId, choices, null);
     const details = checkedDetails(input, idsOf(choices));
-    return new Event(identity, { details, sessions: [], ticketTypes: [] }, DRAFT, 1);
+    return new Event(identity, newState({ details, sessions: [], ticketTypes: [] }));
   }
 
   /** Une date d'un rendez-vous : un brouillon complet, qui vit ensuite sa vie. */
   static dateOf(identity: EventIdentity, origin: DateOrigin, content: EventContent): Event {
     assertQuotasHold(content);
-    return new Event(identity, content, DRAFT, 1, { ...origin, handEdited: false });
+    return new Event(identity, newState(content, { ...origin, handEdited: false }));
   }
 
   static rehydrate(row: EventSnapshot): Event {
@@ -91,10 +93,12 @@ export class Event {
     const { status, cancellationReason: motive, archiveReason, ...details } = rest;
     return new Event(
       { id, number, legalEntityId },
-      { details, sessions, ticketTypes },
-      { status, cancellationReason: motive, archiveReason },
-      version,
-      origin,
+      {
+        content: { details, sessions, ticketTypes },
+        standing: { status, cancellationReason: motive, archiveReason },
+        origin,
+        version,
+      },
     );
   }
 
@@ -111,23 +115,49 @@ export class Event {
   }
 
   get title(): string {
-    return this.content.details.title.fr;
+    return this.state.content.details.title.fr;
   }
 
   /** Le numéro et le premier jour : les dates d'un rendez-vous ont toutes le même titre. */
   get label(): string {
-    const [first] = this.content.sessions;
+    const [first] = this.state.content.sessions;
     return first === undefined
       ? this.number
       : `${this.number} (${instantToLocal(first.startsAt).day})`;
   }
 
   get slug(): string {
-    return this.content.details.slug;
+    return this.state.content.details.slug;
+  }
+
+  get status(): EventStatus {
+    return this.state.standing.status;
+  }
+
+  get archiveReason(): SetAsideReason | null {
+    return this.state.standing.archiveReason;
+  }
+
+  get version(): number {
+    return this.state.version;
+  }
+
+  /** Le jour du calendrier qui l'a créée ; `null` : un événement isolé. */
+  get originDay(): string | null {
+    return this.state.origin?.day ?? null;
+  }
+
+  get handEdited(): boolean {
+    return this.state.origin?.handEdited ?? false;
+  }
+
+  get theme(): ThemeCopy<LocalizedText> {
+    const { themeId, posterUrl, text } = this.state.content.details;
+    return { themeId, posterUrl, text };
   }
 
   get venueId(): string | null {
-    return this.content.details.venueId;
+    return this.state.content.details.venueId;
   }
 
   /** Corrige textes, affiche, adresse, ouverture, lieu et thème ; en ligne, pas le lieu. `null` : rien ne change. */
@@ -136,7 +166,7 @@ export class Event {
     choices: EventChoices,
     seenVersion: number,
   ): EventDetailsChanges | null {
-    const before = this.content.details;
+    const before = this.state.content.details;
     const details = checkedDetails(input, idsOf(choices));
     const changes = detailsChanges(before, details);
     if (changes === null) {
@@ -146,7 +176,7 @@ export class Event {
     assertSelectable(this.legalEntityId, choices, before);
     // L'adresse n'est pas un réglage copié : la changer seule ne retouche pas la date.
     const byHand = Object.keys(changes).some((key) => key !== "slug");
-    this.write({ ...this.content, details }, { byHand });
+    this.write({ ...this.state.content, details }, { byHand });
     return changes;
   }
 
@@ -156,7 +186,7 @@ export class Event {
     nextId: () => string,
     seenVersion: number,
   ): LineChanges | null {
-    const edit = sessionsEdit(this.content, inputs, nextId);
+    const edit = sessionsEdit(this.state.content, inputs, nextId);
     return this.replaceLines(seenVersion, { draftOnly: true }, edit);
   }
 
@@ -166,17 +196,17 @@ export class Event {
     nextId: () => string,
     seenVersion: number,
   ): LineChanges | null {
-    const edit = ticketTypesEdit(this.content, inputs, nextId);
+    const edit = ticketTypesEdit(this.state.content, inputs, nextId);
     return this.replaceLines(seenVersion, { draftOnly: false }, edit);
   }
 
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */
   repointPoster(from: string, to: string): boolean {
-    if (this.content.details.posterUrl !== from) {
+    if (this.state.content.details.posterUrl !== from) {
       return false;
     }
-    this.content = { ...this.content, details: { ...this.content.details, posterUrl: to } };
-    this.currentVersion += 1;
+    const { content } = this.state;
+    this.advance({ content: { ...content, details: { ...content.details, posterUrl: to } } });
     return true;
   }
 
@@ -211,81 +241,50 @@ export class Event {
   /** Annule pour de bon. `null` : déjà annulé pour ce même motif ; sinon, le motif retenu. */
   cancel(why: string, seenVersion: number): string | null {
     const reason = cancellationReason(why);
-    if (this.standing.cancellationReason === reason) {
+    if (this.state.standing.cancellationReason === reason) {
       return null;
     }
-    assertSeenVersion(this.currentVersion, seenVersion, this.title);
+    assertSeenVersion(this.state.version, seenVersion, this.title);
     this.stand("cancel", { cancellationReason: reason });
     return reason;
   }
 
-  /**
-   * Écarte la date de son rendez-vous. Son contenu et son numéro restent.
-   *
-   * @throws {HandEditedDateError} elle a été retouchée, et personne ne l'a confirmé.
-   * @throws {DateNotRewritableError} elle est publiée, suspendue ou annulée.
-   */
-  setAside(reason: SetAsideReason, { evenIfEdited }: { readonly evenIfEdited: boolean }): void {
-    this.assertRewritable();
-    if (this.origin?.handEdited === true && !evenIfEdited) {
-      throw new HandEditedDateError(this.label);
-    }
-    this.stand("archive", { archiveReason: reason });
+  // Les gestes du rendez-vous sur sa date. Leurs règles et leurs refus : `recurring-date.ts`.
+
+  setAside(reason: SetAsideReason, options: EvenIfEdited): void {
+    this.state = dateSetAside(this.state, this, reason, options);
   }
 
-  /** Ranime une date écartée, aux réglages du moment ; retouchée, elle revient telle quelle. */
+  /** `false` : elle disait déjà cela. */
+  rewrite(content: EventContent): boolean {
+    return this.follow(dateRewritten(this.state, this, content));
+  }
+
   bringBack(content: EventContent): void {
-    if (this.origin?.handEdited === false) {
-      assertQuotasHold(content);
-      this.content = withKeptIds(this.content, content);
-    }
-    this.stand("restore");
+    this.state = dateBroughtBack(this.state, this, content);
   }
 
-  /**
-   * Recopie l'affiche et le texte d'un thème. `false` : rien n'a changé, ou la
-   * date est retouchée et garde son contenu, ou elle est écartée et le prendra
-   * en revenant.
-   *
-   * @throws {DateNotRewritableError} elle est publiée, suspendue ou annulée.
-   */
-  takeTheme(
-    { themeId, posterUrl, text }: ThemeCopy<LocalizedText>,
-    { evenIfEdited }: { readonly evenIfEdited: boolean },
-  ): boolean {
-    if (this.standing.status === "archived") {
-      return false;
-    }
-    const before = this.content.details;
-    const details = { ...before, themeId, posterUrl, text };
-    if (detailsChanges(before, details) === null) {
-      return false;
-    }
-    this.assertRewritable();
-    if (this.origin?.handEdited === true && !evenIfEdited) {
-      return false;
-    }
-    this.content = { ...this.content, details };
-    this.currentVersion += 1;
-    return true;
+  /** `false` : elle garde ce qu'elle dit. */
+  takeTheme(theme: ThemeCopy<LocalizedText>, options: EvenIfEdited): boolean {
+    return this.follow(dateWithTheme(this.state, this, theme, options));
   }
 
   /** Un brouillon neuf au même contenu, décalé au jour donné (`copiedContent`). */
   copyFor(identity: EventIdentity, to: CopyTarget, choices: EventChoices): Event {
     assertSelectable(identity.legalEntityId, choices, null);
-    return new Event(identity, copiedContent(this.content, to, idsOf(choices)), DRAFT, 1);
+    return new Event(identity, newState(copiedContent(this.state.content, to, idsOf(choices))));
   }
 
   toPersistence(): EventSnapshot {
-    const { details, sessions, ticketTypes } = this.content;
+    const { details, sessions, ticketTypes } = this.state.content;
     return {
       ...this.identity,
       ...details,
       sessions,
       ticketTypes,
-      ...this.standing,
-      origin: this.origin,
-      version: this.currentVersion,
+      ...this.state.standing,
+      origin: this.state.origin,
+      version: this.state.version,
     };
   }
 
@@ -295,7 +294,7 @@ export class Event {
     seenVersion: number,
   ): boolean {
     return this.move(transition, seenVersion, () => {
-      const missing = missingToPublish(this.content, conditions);
+      const missing = missingToPublish(this.state.content, conditions);
       if (missing.length > 0) {
         throw new EventNotPublishableError(this.title, missing);
       }
@@ -303,11 +302,11 @@ export class Event {
   }
 
   private move(transition: EventTransition, seenVersion: number, check?: () => void): boolean {
-    if (alreadyDone(this.standing.status, transition)) {
+    if (alreadyDone(this.state.standing.status, transition)) {
       return false;
     }
-    assertSeenVersion(this.currentVersion, seenVersion, this.title);
-    if (this.origin !== null && (transition === "archive" || transition === "restore")) {
+    assertSeenVersion(this.state.version, seenVersion, this.title);
+    if (this.state.origin !== null && (transition === "archive" || transition === "restore")) {
       throw new DateOfRecurringEventError(this.label);
     }
     this.stand(transition, {}, check);
@@ -319,16 +318,18 @@ export class Event {
     why: Partial<Omit<Standing, "status">> = {},
     check?: () => void,
   ): void {
-    const next = standingAfter(this.standing, transition, this.title, why);
+    const next = standingAfter(this.state.standing, transition, this.title, why);
     check?.();
-    this.standing = next;
-    this.currentVersion += 1;
+    this.advance({ standing: next });
   }
 
-  private assertRewritable(): void {
-    if (this.standing.status !== "draft") {
-      throw new DateNotRewritableError(this.label, this.standing.status);
-    }
+  private follow(next: EventState | null): boolean {
+    this.state = next ?? this.state;
+    return next !== null;
+  }
+
+  private advance(change: Partial<Omit<EventState, "version">>): void {
+    this.state = { ...this.state, ...change, version: this.state.version + 1 };
   }
 
   private replaceLines(
@@ -336,7 +337,7 @@ export class Event {
     scope: { readonly draftOnly: boolean },
     { next, changes, replayed }: LinesEdit,
   ): LineChanges | null {
-    if (changes === null || (replayed && seenVersion < this.currentVersion)) {
+    if (changes === null || (replayed && seenVersion < this.state.version)) {
       return null;
     }
     this.assertEditable(seenVersion, scope);
@@ -349,8 +350,8 @@ export class Event {
     seenVersion: number,
     { draftOnly }: { readonly draftOnly: boolean },
   ): void {
-    assertSeenVersion(this.currentVersion, seenVersion, this.title);
-    const { status } = this.standing;
+    assertSeenVersion(this.state.version, seenVersion, this.title);
+    const { status } = this.state.standing;
     if (status !== "draft" && !isOnline(status)) {
       throw new EventNotEditableError(this.title, status);
     }
@@ -361,15 +362,14 @@ export class Event {
 
   /** Une saisie de l'équipe. En ligne, l'événement doit rester publiable. */
   private write(content: EventContent, { byHand }: { readonly byHand: boolean }): void {
-    const missing = isOnline(this.standing.status) ? missingContent(content) : [];
+    const missing = isOnline(this.state.standing.status) ? missingContent(content) : [];
     if (missing.length > 0) {
       throw new EventMustStayPublishableError(this.title, missing);
     }
-    this.content = content;
-    this.origin =
-      this.origin === null
-        ? null
-        : { ...this.origin, handEdited: byHand || this.origin.handEdited };
-    this.currentVersion += 1;
+    const { origin } = this.state;
+    this.advance({
+      content,
+      origin: origin === null ? null : { ...origin, handEdited: byHand || origin.handEdited },
+    });
   }
 }

@@ -40,6 +40,7 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.archived': onSubject('a archivé', EVENT),
   'folie_event_event.restored': onSubject('a restauré', EVENT),
   'folie_event_recurring_event.declared': onSubject('a créé', RECURRING),
+  'folie_event_recurring_event.changed': onSubjectChanges(RECURRING),
   'folie_event_recurring_event.prepared': onSubject('a préparé les dates de', RECURRING_BARE),
   'folie_event_recurring_event.day_skipped': onSubject('a sauté un jour dans', RECURRING),
   'folie_event_recurring_event.day_resumed': onSubject('a repris un jour sauté dans', RECURRING),

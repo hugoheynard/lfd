@@ -335,7 +335,7 @@
   "test/folie-event-journal-wall.e2e-spec.ts": 10060,
   "test/folie-event-lifecycle.e2e-spec.ts": 15186,
   "test/folie-event-programme.e2e-spec.ts": 16095,
-  "test/folie-event-recurring.e2e-spec.ts": 18335,
+  "test/folie-event-recurring.e2e-spec.ts": 21776,
   "test/folie-shop-admin-readings.e2e-spec.ts": 10900,
   "test/folie-shop-categories.e2e-spec.ts": 9414,
   "test/folie-shop-channels.e2e-spec.ts": 10900,

@@ -2,8 +2,8 @@
 
 > 🟦 **Plan, 2026-12-17.** E1.0 (les droits), E1.1 (le schéma, le mur entre
 > sociétés, le module branché), E1.2 (lieux, thèmes, affiches), E1.3 (l'événement en
-> brouillon), E1.4 (publier, suspendre, annuler) et E1.5 (les rendez-vous et leur
-> calendrier) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
+> brouillon), E1.4 (publier, suspendre, annuler), E1.5 (les rendez-vous et leur
+> calendrier) et E1.6 (modifier un rendez-vous) sont bâtis ; il reste E1.7, les écrans. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -243,6 +243,13 @@ avec un délai propre et une erreur qui dit de recommencer. L'adresse web est
 - **« Retouchée »** est un fait noté (`hand_edited_at`), posé par tout geste qui change un
   réglage copié, jamais déduit d'une comparaison.
 
+- **« Hors période » vaut pour tout jour qui sort du calendrier** : période raccourcie,
+  autre jour de semaine, autre cadence.
+- **Le jour d'une date passée ne compte plus** : elle ne figure pas dans l'aperçu.
+- **Un thème inchangé ne se recopie pas.** La date garde l'affiche et le texte qu'elle a
+  déjà, même si le thème a été modifié depuis.
+- **Une annulée sortie du calendrier y reste visible**, marquée hors période.
+
 **Modifier le rendez-vous** se fait en deux temps :
 
 1. **L'aperçu** (une lecture) rend la version du rendez-vous, les dates touchées avec la
@@ -250,6 +257,10 @@ avec un délai propre et une erreur qui dit de recommencer. L'adresse web est
 2. **La validation** renvoie toutes ces versions. Sous le verrou, la liste se recalcule ;
    si une date a changé, est apparue ou a disparu, tout est refusé (409) et l'aperçu se
    rejoue.
+
+L'aperçu ne cite que les dates que le changement concerne. Lui et la validation passent
+par le même calcul (`recurring/application/recurring-change.ts`) : ils ne peuvent pas se
+contredire. Une vingtaine d'opérations pour 53 dates, tenues par le même test.
 
 ## 6. Le mur entre sociétés
 

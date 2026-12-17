@@ -32,7 +32,7 @@ export interface PlannedDay extends DayMark {
  *
  * 🔴 La rotation compte les **pas de la cadence**, pas les dates tenues : sauter
  * un jeudi ne décale pas les thèmes suivants. Un jour ajouté prend le thème du
- * pas où il tombe.
+ * pas où il tombe ; hors de la période, il n'y est plus, et revient avec elle.
  */
 export function plannedDays(
   cadence: Cadence,
@@ -42,7 +42,9 @@ export function plannedDays(
   const marked = new Map(marks.map((mark) => [mark.day, mark]));
   const own = cadenceDays(cadence);
   const ownSet = new Set(own);
-  const added = marks.filter((mark) => mark.added && !ownSet.has(mark.day)).map(({ day }) => day);
+  const added = marks
+    .filter((mark) => mark.added && !ownSet.has(mark.day) && inPeriod(cadence, mark.day))
+    .map(({ day }) => day);
   return [...own, ...added].sort().map((day) => {
     const mark = marked.get(day);
     const imposed = mark?.themeId ?? null;
@@ -54,6 +56,19 @@ export function plannedDays(
       themeImposed: imposed !== null,
     };
   });
+}
+
+/** À venir, ni sauté, ni déjà pourvu. */
+export function awaitsPreparation(
+  { day, skipped }: PlannedDay,
+  taken: ReadonlySet<string>,
+  today: string,
+): boolean {
+  return day > today && !skipped && !taken.has(day);
+}
+
+function inPeriod({ startsOn, endsOn }: Cadence, day: string): boolean {
+  return day >= startsOn && day <= endsOn;
 }
 
 function cadenceDays({ startsOn, endsOn, everyWeeks }: Cadence): readonly string[] {

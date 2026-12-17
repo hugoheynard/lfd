@@ -3,6 +3,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 /** Des valeurs écrites : elles gardent leur nom. */
 export const RECURRING_FACTS = {
   declared: "folie_event_recurring_event.declared",
+  changed: "folie_event_recurring_event.changed",
   prepared: "folie_event_recurring_event.prepared",
   daySkipped: "folie_event_recurring_event.day_skipped",
   dayResumed: "folie_event_recurring_event.day_resumed",

@@ -232,6 +232,16 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   day: 'Jour',
   firstDay: 'Première date',
   lastDay: 'Dernière date',
+  // Les réglages d'un rendez-vous, et ce que leur changement a fait à ses dates.
+  everyWeeks: 'Toutes les (semaines)',
+  durationMinutes: 'Durée',
+  doorsMinutesBefore: 'Ouverture des portes, avant le début',
+  capacity: 'Places',
+  opensMinutesBefore: 'Ouverture de la page, avant le début',
+  themes: 'Thèmes, dans l’ordre',
+  ticketTypes: 'Tarifs',
+  updatedDates: 'Dates mises à jour',
+  setAsideDates: 'Dates sorties du calendrier',
   archived: 'Retirés',
   venue: 'Lieu',
   theme: 'Thème',
@@ -595,6 +605,7 @@ export const KEY_LABELS_BY_TYPE: Readonly<
   Partial<Record<JournalFactType, Readonly<Record<string, string>>>>
 > = {
   'allergen_entry.updated': { categoryId: 'Catégorie' },
+  'folie_event_recurring_event.changed': { startTime: 'Heure de début' },
   // Un conteneur cite la commande fournisseur par sa référence, pas un rang.
   'folie_shop_shipment.line_set': { order: 'Commande fournisseur' },
   'folie_shop_supplier_invoice.line_set': { order: 'Commande fournisseur' },

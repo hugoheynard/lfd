@@ -9,6 +9,9 @@ import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { transitionSchema, type TransitionBody } from "../../shared/http/programme-payloads.js";
 import { AddDayCommand } from "../application/add-day.js";
+import { ChangeRecurringEventCommand } from "../application/change-recurring-event.js";
+import { PreviewRecurringChangeQuery } from "../application/preview-recurring-change.js";
+import type { RecurringPreviewView } from "../application/recurring-preview.view.js";
 import { ChooseDayThemeCommand } from "../application/choose-day-theme.js";
 import { DeclareRecurringEventCommand } from "../application/declare-recurring-event.js";
 import { GetRecurringCalendarQuery } from "../application/get-recurring-calendar.js";
@@ -23,6 +26,10 @@ import type {
 import { ResumeDayCommand } from "../application/resume-day.js";
 import { SkipDayCommand } from "../application/skip-day.js";
 import {
+  changeRecurringEventSchema,
+  previewChangeSchema,
+  type ChangeRecurringEventBody,
+  type PreviewChangeBody,
   dayThemeSchema,
   declareRecurringEventSchema,
   recurringListSchema,
@@ -82,6 +89,34 @@ export class AdminRecurringEventsController {
       new DeclareRecurringEventCommand(body, staffUserId, intentKey),
     );
     return { id };
+  }
+
+  /** Ce que le changement ferait à chaque date, sans rien enregistrer. */
+  @Post(":id/preview")
+  @HttpCode(200)
+  @Idempotent("lecture en POST, pour son corps : n'écrit rien")
+  preview(
+    @Param("id") id: string,
+    @Body(new ZodBody(previewChangeSchema)) { version, ...plan }: PreviewChangeBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<RecurringPreviewView> {
+    return this.queries.execute<PreviewRecurringChangeQuery, RecurringPreviewView>(
+      new PreviewRecurringChangeQuery(id, plan, version, staffUserId),
+    );
+  }
+
+  @Put(":id")
+  @HttpCode(204)
+  @Idempotent("pose des valeurs : rejouée, les mêmes réglages ne s'écrivent pas")
+  async change(
+    @Param("id") id: string,
+    @Body(new ZodBody(changeRecurringEventSchema))
+    { version, dates, ...plan }: ChangeRecurringEventBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<ChangeRecurringEventCommand, void>(
+      new ChangeRecurringEventCommand(id, plan, version, dates, staffUserId),
+    );
   }
 
   /** Crée en brouillon les dates à venir qui manquent. */

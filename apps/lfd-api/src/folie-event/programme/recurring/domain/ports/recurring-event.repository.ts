@@ -11,6 +11,9 @@ export abstract class RecurringEventRepository {
 
   abstract insert(recurring: RecurringEvent, scope: CompanyScope): Promise<void>;
 
-  /** Écrit la version et les jours notés : les seuls à changer après la création. */
+  /** Écrit les réglages, la rotation et les tarifs modèles ; un tarif disparu est archivé `at`. */
+  abstract savePlan(recurring: RecurringEvent, scope: CompanyScope, at: Date): Promise<void>;
+
+  /** Écrit la version et les jours notés, rien d'autre. */
   abstract saveCalendar(recurring: RecurringEvent, scope: CompanyScope): Promise<void>;
 }

@@ -7,8 +7,7 @@ import { localizedInputSchema, seenVersionSchema } from "../../shared/http/progr
 export const recurringListSchema = z.strictObject({ legalEntityId: idFilter.optional() });
 export type RecurringListQuery = z.infer<typeof recurringListSchema>;
 
-export const declareRecurringEventSchema = z.strictObject({
-  legalEntityId: z.string().min(1),
+const recurringPlanSchema = z.strictObject({
   title: localizedInputSchema,
   venueId: z.string().min(1),
   startsOn: z.iso.date(),
@@ -31,7 +30,20 @@ export const declareRecurringEventSchema = z.strictObject({
     }),
   ),
 });
+
+export const declareRecurringEventSchema = recurringPlanSchema.extend({
+  legalEntityId: z.string().min(1),
+});
 export type DeclareRecurringEventBody = z.infer<typeof declareRecurringEventSchema>;
+
+export const previewChangeSchema = recurringPlanSchema.extend({ version: seenVersionSchema });
+export type PreviewChangeBody = z.infer<typeof previewChangeSchema>;
+
+export const changeRecurringEventSchema = previewChangeSchema.extend({
+  /** Toutes les dates de l'aperçu, avec la version qu'il montrait. */
+  dates: z.array(z.strictObject({ id: z.string().min(1), version: seenVersionSchema })),
+});
+export type ChangeRecurringEventBody = z.infer<typeof changeRecurringEventSchema>;
 
 export const skipDaySchema = z.strictObject({
   version: seenVersionSchema,

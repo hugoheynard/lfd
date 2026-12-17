@@ -4,6 +4,7 @@ import { buildLocalized } from "../../../../../platform/i18n/localized-text.js";
 import { assertQuotasWithin } from "../../../event/domain/entities/event-content.js";
 import { assertSessionNumbers } from "../../../event/domain/entities/session-list.js";
 import {
+  sayTicketType,
   ticketTypesFrom,
   type TicketTypeInput,
 } from "../../../event/domain/entities/ticket-type-list.js";
@@ -83,6 +84,16 @@ export function checkedSettings(
     opensMinutesBefore,
     ticketTypes,
   };
+}
+
+/** « Plein tarif, 25,00 €, quota 300, 6 par commande, jusqu'à 60 min avant ». */
+export function sayTemplate(template: TicketTemplate): string {
+  const { salesOpenMinutesBefore: opens, salesCloseMinutesBefore: closes } = template;
+  return [
+    sayTicketType({ ...template, salesOpenAt: null, salesCloseAt: null }),
+    ...(opens === null ? [] : [`vente dès ${String(opens)} min avant`]),
+    ...(closes === null ? [] : [`jusqu'à ${String(closes)} min avant`]),
+  ].join(", ");
 }
 
 /** Le 30 février n'existe pas, et le décaler en silence tromperait. */
