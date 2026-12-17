@@ -228,6 +228,10 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   posterUrl: 'Affiche',
   opensAt: 'Ouverture de la page',
   number: 'Numéro',
+  // Un jour du calendrier d'un rendez-vous, et les bornes d'une préparation.
+  day: 'Jour',
+  firstDay: 'Première date',
+  lastDay: 'Dernière date',
   archived: 'Retirés',
   venue: 'Lieu',
   theme: 'Thème',

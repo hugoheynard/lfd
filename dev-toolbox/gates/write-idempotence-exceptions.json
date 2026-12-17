@@ -432,6 +432,18 @@
       "effects": ["creates"],
       "reason": "un code par emplacement : stock_bin_location_id_code_key (folie_shop.stock_bin), et StockLocation.addBin refuse un code présent même archivé ; rejouée, la requête bute sur son propre code (BinCodeTakenError, 409) sans rien écrire",
       "verified": "2026-12-15"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/programme/recurring/http/admin-recurring-events.controller.ts#prepare",
+      "effects": ["creates"],
+      "reason": "un événement par jour de rendez-vous : event_recurring_event_id_origin_day_key (folie_event.event) ; sous le verrou du rendez-vous, PrepareDatesHandler lit les jours déjà pourvus et ne crée que les autres ; rejouée, la préparation n'en trouve plus et n'écrit rien, même en simultané (folie-event-recurring.e2e-spec.ts)",
+      "verified": "2026-12-17"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/programme/recurring/http/admin-recurring-events.controller.ts#resume",
+      "effects": ["creates"],
+      "reason": "ne crée aucun événement : il ranime celui du jour, et les identifiants tirés ne servent qu'aux lignes de séance et de tarif sans équivalent (withKeptIds) ; rejouée, RecurringEvent.resume trouve le jour déjà repris et rien ne s'écrit",
+      "verified": "2026-12-17"
     }
   ]
 }

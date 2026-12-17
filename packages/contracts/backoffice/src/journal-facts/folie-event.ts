@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   changes,
   count,
+  day,
   fact,
   instant,
   localizedText,
@@ -55,6 +56,10 @@ const onLines = () =>
     archived: z.array(z.string()),
   });
 
+/** Un jour d'un rendez-vous. `number` : sa date, si elle était déjà préparée. */
+const onDay = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  onRecord({ day: day(), number: z.string().nullable(), ...extra });
+
 export const FOLIE_EVENT_FACTS = {
   "folie_event_company_access.granted": onAccess(),
   "folie_event_company_access.revoked": onAccess(),
@@ -95,4 +100,14 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.cancelled": onEvent({ reason: z.string().min(1) }),
   "folie_event_event.archived": onEvent(),
   "folie_event_event.restored": onEvent(),
+  "folie_event_recurring_event.declared": onRecord(),
+  "folie_event_recurring_event.prepared": onRecord({
+    count: count(),
+    firstDay: day(),
+    lastDay: day(),
+  }),
+  "folie_event_recurring_event.day_skipped": onDay(),
+  "folie_event_recurring_event.day_resumed": onDay(),
+  "folie_event_recurring_event.day_added": onRecord({ day: day() }),
+  "folie_event_recurring_event.day_theme_chosen": onDay({ theme: z.string().nullable() }),
 } as const satisfies JournalFactFamily;

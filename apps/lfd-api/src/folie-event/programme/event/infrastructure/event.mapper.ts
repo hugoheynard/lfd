@@ -7,7 +7,9 @@ import {
 } from "../../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import { localizedColumn, readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
+import { dayColumn, readDayColumn } from "../../shared/infrastructure/day-column.js";
 import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
+import type { EventOrigin } from "../domain/entities/event-origin.js";
 import type { EventSnapshot } from "../domain/entities/event.js";
 import type { Session } from "../domain/entities/session-list.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
@@ -62,6 +64,8 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     })),
     status: row.status,
     cancellationReason: row.cancellationReason,
+    archiveReason: row.archiveReason,
+    origin: originOf(row),
     version: row.version,
   };
 }
@@ -80,8 +84,26 @@ export function eventColumns(event: EventSnapshot) {
 }
 
 /** Ce qu'un changement d'état réécrit, et rien d'autre. */
-export function standingColumns({ status, cancellationReason, version }: EventSnapshot) {
-  return { status, cancellationReason, version };
+export function standingColumns(event: EventSnapshot) {
+  const { status, cancellationReason, archiveReason, version } = event;
+  return { status, cancellationReason, archiveReason, version };
+}
+
+/** Ce qui s'écrit à la naissance et ne change plus jamais. */
+export function birthColumns({ id, number, legalEntityId, origin }: EventSnapshot) {
+  return {
+    id,
+    number,
+    legalEntityId,
+    recurringEventId: origin?.recurringEventId ?? null,
+    originDay: origin === null ? null : dayColumn(origin.day),
+  };
+}
+
+function originOf({ recurringEventId, originDay, handEditedAt }: EventRow): EventOrigin | null {
+  return recurringEventId === null || originDay === null
+    ? null
+    : { recurringEventId, day: readDayColumn(originDay), handEdited: handEditedAt !== null };
 }
 
 export function sessionColumns({ id, ...columns }: Session) {

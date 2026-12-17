@@ -32,20 +32,21 @@ enum FolieEventProgrammeStatus {
 
 /// **Un lieu**, d'une seule société (§ 5). Ses événements le lisent en direct.
 model FolieEventVenue {
-  id            String                    @id
-  legalEntityId String                    @map("legal_entity_id")
-  name          String
-  line1         String
-  line2         String
-  postalCode    String                    @map("postal_code")
-  city          String
-  countryCode   String                    @map("country_code")
+  id              String                     @id
+  legalEntityId   String                     @map("legal_entity_id")
+  name            String
+  line1           String
+  line2           String
+  postalCode      String                     @map("postal_code")
+  city            String
+  countryCode     String                     @map("country_code")
   /// Combien de présents à la fois ; au moins 1 (`venue_max_attendance_positive`).
-  maxAttendance Int                       @map("max_attendance")
-  status        FolieEventProgrammeStatus @default(active)
+  maxAttendance   Int                        @map("max_attendance")
+  status          FolieEventProgrammeStatus  @default(active)
   /// Avance à chaque écriture : un enregistrement fait sur une fiche dépassée est refusé.
-  version       Int                       @default(1)
-  events        FolieEventEvent[]
+  version         Int                        @default(1)
+  events          FolieEventEvent[]
+  recurringEvents FolieEventRecurringEvent[]
 
   @@unique([id, legalEntityId])
   @@index([legalEntityId, status])
@@ -56,21 +57,31 @@ model FolieEventVenue {
 /// **Un thème**, d'une seule société (§ 5) : ses événements en gardent une copie.
 /// Un seul en service par nom et par société (`theme_name_in_service_key`, en SQL).
 model FolieEventTheme {
-  id            String                    @id
-  legalEntityId String                    @map("legal_entity_id")
+  id            String                          @id
+  legalEntityId String                          @map("legal_entity_id")
   name          String
   /// L'adresse de l'affiche à la médiathèque, ou `null`.
-  posterUrl     String?                   @map("poster_url")
+  posterUrl     String?                         @map("poster_url")
   /// `{ fr, en? }`, ou `null`.
   text          Json?
-  status        FolieEventProgrammeStatus @default(active)
-  version       Int                       @default(1)
+  status        FolieEventProgrammeStatus       @default(active)
+  version       Int                             @default(1)
   events        FolieEventEvent[]
+  rotations     FolieEventRecurringEventTheme[]
+  days          FolieEventRecurringEventDay[]
 
   @@unique([id, legalEntityId])
   @@index([legalEntityId, status])
   @@index([posterUrl])
   @@map("theme")
+  @@schema("folie_event")
+}
+
+enum FolieEventArchiveReason {
+  skipped
+  out_of_period
+
+  @@map("archive_reason")
   @@schema("folie_event")
 }
 
@@ -89,30 +100,39 @@ enum FolieEventEventStatus {
 /// changement de son numéro ou de sa société (`event_identity_kept`). Les
 /// places prises n'y sont pas : elles vivront avec les billets (E2).
 model FolieEventEvent {
-  id                 String                 @id
+  id                 String                    @id
   /// `EV-2026-0042` : un repère pour l'équipe, jamais une référence.
-  number             String                 @unique
-  legalEntityId      String                 @map("legal_entity_id")
+  number             String                    @unique
+  legalEntityId      String                    @map("legal_entity_id")
   /// `{ fr, en? }`
   title              Json
   /// `{ fr, en? }`, ou `null`.
   text               Json?
-  posterUrl          String?                @map("poster_url")
+  posterUrl          String?                   @map("poster_url")
   /// Quand la page publiée devient visible ; `null` : tout de suite.
-  opensAt            DateTime?              @map("opens_at") @db.Timestamptz(3)
-  venueId            String?                @map("venue_id")
-  themeId            String?                @map("theme_id")
-  status             FolieEventEventStatus  @default(draft)
+  opensAt            DateTime?                 @map("opens_at") @db.Timestamptz(3)
+  venueId            String?                   @map("venue_id")
+  themeId            String?                   @map("theme_id")
+  status             FolieEventEventStatus     @default(draft)
   /// Non nul si et seulement si l'événement est annulé (contrainte SQL).
-  cancellationReason String?                @map("cancellation_reason")
-  version            Int                    @default(1)
+  cancellationReason String?                   @map("cancellation_reason")
+  /// Le rendez-vous et le jour qui l'ont créé : les deux ou aucun, et pour toujours.
+  recurringEventId   String?                   @map("recurring_event_id")
+  originDay          DateTime?                 @map("origin_day") @db.Date
+  /// La première fois qu'un réglage copié a été changé à la main.
+  handEditedAt       DateTime?                 @map("hand_edited_at") @db.Timestamptz(3)
+  /// Non nul si et seulement si une date de rendez-vous est archivée (contrainte SQL).
+  archiveReason      FolieEventArchiveReason?  @map("archive_reason")
+  version            Int                       @default(1)
+  recurringEvent     FolieEventRecurringEvent? @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
-  venue              FolieEventVenue?       @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
-  theme              FolieEventTheme?       @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  venue              FolieEventVenue?          @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  theme              FolieEventTheme?          @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   slugs              FolieEventEventSlug[]
   sessions           FolieEventSession[]
   ticketTypes        FolieEventTicketType[]
 
+  @@unique([recurringEventId, originDay])
   @@index([legalEntityId, status])
   @@index([posterUrl])
   @@index([venueId])
@@ -177,5 +197,90 @@ model FolieEventEventNumberCounter {
   lastRank Int @map("last_rank")
 
   @@map("event_number_counter")
+  @@schema("folie_event")
+}
+
+/// **Un rendez-vous** (§ 5.4) : la cadence et les réglages que ses dates recopient.
+/// Son jour de semaine est celui de `starts_on`.
+model FolieEventRecurringEvent {
+  id                 String                          @id
+  legalEntityId      String                          @map("legal_entity_id")
+  venueId            String                          @map("venue_id")
+  /// `{ fr, en? }`
+  title              Json
+  startsOn           DateTime                        @map("starts_on") @db.Date
+  endsOn             DateTime                        @map("ends_on") @db.Date
+  /// De 1 à 4.
+  everyWeeks         Int                             @map("every_weeks")
+  /// `HH:MM`, à l'heure de Paris.
+  startTime          String                          @map("start_time")
+  durationMinutes    Int                             @map("duration_minutes")
+  doorsMinutesBefore Int                             @map("doors_minutes_before")
+  capacity           Int
+  /// Quand la page de chaque date s'ouvre ; `null` : dès sa publication.
+  opensMinutesBefore Int?                            @map("opens_minutes_before")
+  version            Int                             @default(1)
+  venue              FolieEventVenue                 @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  events             FolieEventEvent[]
+  days               FolieEventRecurringEventDay[]
+  themes             FolieEventRecurringEventTheme[]
+  ticketTypes        FolieEventRecurringTicketType[]
+
+  @@unique([id, legalEntityId])
+  @@index([legalEntityId])
+  @@index([venueId])
+  @@map("recurring_event")
+  @@schema("folie_event")
+}
+
+/// Ce que l'équipe a noté sur un jour : ajouté, sauté, ou thème choisi à la main.
+model FolieEventRecurringEventDay {
+  recurringEventId String                   @map("recurring_event_id")
+  day              DateTime                 @db.Date
+  legalEntityId    String                   @map("legal_entity_id")
+  added            Boolean
+  skipped          Boolean
+  themeId          String?                  @map("theme_id")
+  recurringEvent   FolieEventRecurringEvent @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  theme            FolieEventTheme?         @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([recurringEventId, day])
+  @@index([themeId])
+  @@map("recurring_event_day")
+  @@schema("folie_event")
+}
+
+/// La rotation des thèmes ; une seule ligne, le même thème toute la période.
+model FolieEventRecurringEventTheme {
+  recurringEventId String                   @map("recurring_event_id")
+  position         Int
+  legalEntityId    String                   @map("legal_entity_id")
+  themeId          String                   @map("theme_id")
+  recurringEvent   FolieEventRecurringEvent @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  theme            FolieEventTheme          @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([recurringEventId, position])
+  @@index([themeId])
+  @@map("recurring_event_theme")
+  @@schema("folie_event")
+}
+
+/// Un tarif modèle. Ses bornes se comptent en minutes avant le début.
+model FolieEventRecurringTicketType {
+  id                      String                   @id
+  recurringEventId        String                   @map("recurring_event_id")
+  position                Int
+  /// `{ fr, en? }`
+  name                    Json
+  priceCents              Int                      @map("price_cents")
+  quota                   Int?
+  maxPerOrder             Int                      @map("max_per_order")
+  salesOpenMinutesBefore  Int?                     @map("sales_open_minutes_before")
+  salesCloseMinutesBefore Int?                     @map("sales_close_minutes_before")
+  archivedAt              DateTime?                @map("archived_at") @db.Timestamptz(3)
+  recurringEvent          FolieEventRecurringEvent @relation(fields: [recurringEventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([recurringEventId])
+  @@map("recurring_ticket_type")
   @@schema("folie_event")
 }

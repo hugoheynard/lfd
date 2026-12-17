@@ -16,6 +16,7 @@ export const eventListSchema = z.strictObject({
   legalEntityId: idFilter.optional(),
   status: z.enum(["draft", "published", "paused", "cancelled", "archived"]).optional(),
   number: idFilter.transform((value) => value.toUpperCase()).optional(),
+  recurringEventId: idFilter.optional(),
   /** Des jours de Paris, tous deux compris. */
   from: dayFilter.optional(),
   to: dayFilter.optional(),

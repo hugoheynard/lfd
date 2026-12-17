@@ -2,7 +2,8 @@
 
 > 🟦 **Plan, 2026-12-17.** E1.0 (les droits), E1.1 (le schéma, le mur entre
 > sociétés, le module branché), E1.2 (lieux, thèmes, affiches), E1.3 (l'événement en
-> brouillon) et E1.4 (publier, suspendre, annuler) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
+> brouillon), E1.4 (publier, suspendre, annuler) et E1.5 (les rendez-vous et leur
+> calendrier) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -201,9 +202,24 @@ comme la publication groupée (`EventRepository.loadAll`). Sans ce
 verrou, quelqu'un saute un jeudi pendant qu'un autre le prépare, et un brouillon reste
 sur un jour sauté. L'unicité en base n'est que le filet.
 
+**Le jour de semaine est celui de la première date.** Un jour ajouté l'est dans la
+période, et prend le thème de la semaine où il tombe. Le calendrier ne se change qu'à
+partir de demain.
+
+**Les délais se comptent en minutes avant le début**, les jours entiers au calendrier :
+« trois semaines avant 22 h » reste 22 h malgré le changement d'heure
+(`services/before-start.ts`).
+
+**Un rendez-vous n'a ni affiche ni texte à lui** : ils viennent du thème. Une date sans
+thème naît donc sans affiche, et il faut lui en donner une pour la publier.
+
+**Une nuit où l'heure de début n'existe pas** bloque la préparation en nommant le jour :
+on le saute, et les autres se préparent.
+
 **Préparer les dates** crée les brouillons manquants, de demain à la fin de la période,
 80 au plus par rendez-vous. Sous le verrou, les jours déjà pourvus sont lus et passés. Les écritures
-partent en lots (`createMany`), une dizaine de requêtes quel que soit le nombre de dates,
+partent en lots (`createMany`), quinze opérations pour 53 dates comme pour une (mesuré le
+2026-12-17, tenu par `test/folie-event-recurring.e2e-spec.ts`),
 avec un délai propre et une erreur qui dit de recommencer. L'adresse web est
 `<rendez-vous>-<jour>` ; si elle est prise, un suffixe est ajouté, sans échec.
 
@@ -358,8 +374,8 @@ transaction ; les autres gestes sont `Idempotent`, avec leur raison.
 | `events/publish`                                                                          | plusieurs d'un coup, **tout ou rien**, manques nommés par date               |
 | `recurring-events`                                                                        | lister, lire, créer                                                          |
 | `recurring-events/:id/calendar`                                                           | le calendrier, états et alertes compris                                      |
-| `recurring-events/:id/prepare`                                                            | créer les dates manquantes (`IntentKey`)                                     |
-| `recurring-events/:id/days/:day`                                                          | sauter, reprendre, ajouter, imposer un thème                                 |
+| `recurring-events/:id/prepare`                                                            | créer les dates manquantes (`Idempotent`)                                    |
+| `recurring-events/:id/days/:day/skip`, `/resume`, `/add`, `/theme`                        | sauter, reprendre, ajouter, imposer un thème                                 |
 | `recurring-events/:id/preview`, `recurring-events/:id`                                    | voir l'effet d'un changement, puis le valider                                |
 | `company-access`                                                                          | qui gère quoi                                                                |
 
@@ -393,7 +409,7 @@ Relevé là où la Folie Shop s'inscrit, le 2026-12-17.
 | `activity-journal.ts`, `activity-module.ts`, faits du journal                                   | le module et ses préfixes                                                                     | E1.1         |
 | `audiences.json`                                                                                | chaque fichier de contrat                                                                     | à chaque lot |
 | `AppModule` ; liens d'`appBootstrap/`                                                           | le module ; « ces images existent-elles ? » et les porteurs                                   | E1.1, E1.2   |
-| `MEDIA_CARRIER_KINDS` et `carrier-destinations.ts`                                              | événement, thème, rendez-vous                                                                 | E1.2         |
+| `MEDIA_CARRIER_KINDS` et `carrier-destinations.ts`                                              | événement, thème ; le rendez-vous n'a pas d'affiche                                           | E1.2         |
 | `test/write-replay/`, `test/e2e-durations.json`                                                 | scénarios et durées                                                                           | à chaque lot |
 | `app-spaces.ts` : La Folie Coffee, Folie Shop, Folie Events, puis les autres espaces            | l'espace « Folie Events » ; Folie Shop remonte en deuxième                                    | E1.7         |
 | Back-office : espaces, gardes, routes, phrases et valeurs du journal                            | les écrans                                                                                    | E1.7         |

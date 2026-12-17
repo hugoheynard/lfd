@@ -347,6 +347,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_event_venue.",
     "folie_event_theme.",
     "folie_event_event.",
+    "folie_event_recurring_event.",
   ],
 };
 

@@ -1,0 +1,87 @@
+import {
+  BusinessError,
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../../platform/shared/errors/app-error.js";
+
+export class RecurringEventNotFoundError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.recurring_event.not_found",
+      "Ce rendez-vous n'existe pas, ou il appartient à une société que vous ne gérez pas : rechargez la liste des rendez-vous.",
+    );
+  }
+}
+
+/** Un réglage impossible : la cadence, la période, l'heure, un tarif ou les thèmes. */
+export class InvalidRecurringSettingsError extends DomainError {
+  constructor(reason: string) {
+    super("folie_event.recurring_event.settings_invalid", reason);
+  }
+}
+
+export class DayNotPlannedError extends BusinessError {
+  constructor(day: string) {
+    super(
+      "folie_event.recurring_event.day_not_planned",
+      `Le ${day} n'est pas un jour de ce rendez-vous : ajoutez-le d'abord, ou choisissez un jour du calendrier.`,
+    );
+  }
+}
+
+export class DayAlreadyPlannedError extends BusinessError {
+  constructor(day: string, skipped: boolean) {
+    super(
+      "folie_event.recurring_event.day_already_planned",
+      skipped
+        ? `Le ${day} est déjà au calendrier, mais sauté : reprenez-le au lieu de l'ajouter.`
+        : `Le ${day} est déjà au calendrier de ce rendez-vous.`,
+    );
+  }
+}
+
+export class DayOutOfPeriodError extends BusinessError {
+  constructor(day: string, startsOn: string, endsOn: string) {
+    super(
+      "folie_event.recurring_event.day_out_of_period",
+      `Le ${day} est hors de la période du rendez-vous : choisissez un jour du ${startsOn} au ${endsOn}.`,
+    );
+  }
+}
+
+export class DayPassedError extends BusinessError {
+  constructor(day: string) {
+    super(
+      "folie_event.recurring_event.day_passed",
+      `Le ${day} est passé ou c'est aujourd'hui : le calendrier ne se change qu'à partir de demain.`,
+    );
+  }
+}
+
+export class TooManyDaysError extends BusinessError {
+  constructor(max: number) {
+    super(
+      "folie_event.recurring_event.too_many_days",
+      `Un rendez-vous compte ${String(max)} dates au plus : créez-en un second pour les suivantes.`,
+    );
+  }
+}
+
+/** Le passage à l'heure d'été : une heure entière manque cette nuit-là. */
+export class StartTimeMissingError extends BusinessError {
+  constructor(days: readonly string[], time: string) {
+    super(
+      "folie_event.recurring_event.start_time_missing",
+      `${time} n'existe pas le ${days.join(", le ")} (passage à l'heure d'été) : sautez ce jour, puis préparez les autres dates.`,
+    );
+  }
+}
+
+export class PreparationInterruptedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.recurring_event.preparation_interrupted",
+      "La préparation a pris trop de temps, et aucune date n'a été créée : recommencez.",
+    );
+  }
+}

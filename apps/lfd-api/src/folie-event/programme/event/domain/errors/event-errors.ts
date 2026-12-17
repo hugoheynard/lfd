@@ -91,6 +91,44 @@ export class EventsNotPublishedError extends BusinessError {
   }
 }
 
+/** Deux créations ont voulu la même adresse au même instant. */
+export class DatesConflictError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.event.dates_conflict",
+      "Une adresse de page vient d'être prise par un autre événement, et aucune date n'a été créée : recommencez.",
+    );
+  }
+}
+
+/** Archiver ou restaurer une date contredirait le calendrier de son rendez-vous. */
+export class DateOfRecurringEventError extends BusinessError {
+  constructor(label: string) {
+    super(
+      "folie_event.event.date_of_recurring_event",
+      `${label} est une date de rendez-vous : sautez ou reprenez ce jour depuis le calendrier du rendez-vous.`,
+    );
+  }
+}
+
+export class DateNotRewritableError extends BusinessError {
+  constructor(label: string, status: EventStatus) {
+    super(
+      "folie_event.event.date_not_rewritable",
+      `Le rendez-vous ne peut plus changer ${label} : ${WHAT_REMAINS[status]} Cette date se change sur l'événement lui-même.`,
+    );
+  }
+}
+
+export class HandEditedDateError extends BusinessError {
+  constructor(label: string) {
+    super(
+      "folie_event.event.date_hand_edited",
+      `${label} a été modifié à la main : confirmez pour l'écarter quand même. Son contenu reste, et reviendra si vous reprenez ce jour.`,
+    );
+  }
+}
+
 export class InvalidCancellationReasonError extends DomainError {
   constructor(max: number) {
     super(

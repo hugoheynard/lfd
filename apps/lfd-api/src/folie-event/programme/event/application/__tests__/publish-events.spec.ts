@@ -53,6 +53,8 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     ],
     status: "draft",
     cancellationReason: null,
+    archiveReason: null,
+    origin: null,
     version: 1,
   });
 }

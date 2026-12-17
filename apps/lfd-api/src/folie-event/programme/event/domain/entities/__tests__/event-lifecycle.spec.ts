@@ -47,6 +47,8 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     ticketTypes: [TICKET],
     status,
     cancellationReason: status === "cancelled" ? "Neige" : null,
+    archiveReason: null,
+    origin: null,
     version: SEEN,
     ...over,
   });

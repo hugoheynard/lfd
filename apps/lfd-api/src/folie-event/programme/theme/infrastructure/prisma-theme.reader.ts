@@ -24,6 +24,16 @@ export class PrismaThemeReader extends ThemeReader {
     return rows.map(toSnapshot);
   }
 
+  async among(ids: readonly string[], scope: CompanyScope): Promise<readonly ThemeSnapshot[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+    const rows = await this.prisma.folieEventTheme.findMany({
+      where: { id: { in: [...ids] }, legalEntityId: { in: [...scope.legalEntityIds] } },
+    });
+    return rows.map(toSnapshot);
+  }
+
   async one(id: string, scope: CompanyScope): Promise<ThemeSnapshot | null> {
     const row = await this.prisma.folieEventTheme.findFirst({
       where: { id, legalEntityId: { in: [...scope.legalEntityIds] } },

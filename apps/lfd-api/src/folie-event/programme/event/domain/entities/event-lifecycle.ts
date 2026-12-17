@@ -27,16 +27,35 @@ export function alreadyDone(status: EventStatus, transition: EventTransition): b
 }
 
 /** @throws {IllegalEventTransitionError} ce passage n'existe pas depuis cet état. */
-export function statusAfter(
-  status: EventStatus,
-  transition: EventTransition,
-  title: string,
-): EventStatus {
+function statusAfter(status: EventStatus, transition: EventTransition, title: string): EventStatus {
   const { from, to } = TRANSITIONS[transition];
   if (!from.includes(status)) {
     throw new IllegalEventTransitionError(title, status, transition);
   }
   return to;
+}
+
+/** Pourquoi une date de rendez-vous est écartée. Un événement isolé n'en a pas. */
+export type SetAsideReason = "skipped" | "out_of_period";
+
+export interface Standing {
+  readonly status: EventStatus;
+  /** Le motif, si et seulement si l'événement est annulé. */
+  readonly cancellationReason: string | null;
+  /** La raison, si et seulement si une date de rendez-vous est archivée. */
+  readonly archiveReason: SetAsideReason | null;
+}
+
+export const DRAFT: Standing = { status: "draft", cancellationReason: null, archiveReason: null };
+
+/** @throws {IllegalEventTransitionError} ce passage n'existe pas depuis cet état. */
+export function standingAfter(
+  { status }: Standing,
+  transition: EventTransition,
+  title: string,
+  why: Partial<Omit<Standing, "status">> = {},
+): Standing {
+  return { ...DRAFT, ...why, status: statusAfter(status, transition, title) };
 }
 
 /** Publié ou suspendu : il doit rester publiable à chaque écriture. */

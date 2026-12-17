@@ -13,12 +13,12 @@ export class PrismaEventNumbers extends EventNumbers {
     super();
   }
 
-  async next(year: number): Promise<number> {
+  async reserve(year: number, count: number): Promise<number> {
     const { lastRank } = await this.prisma.folieEventEventNumberCounter.upsert({
       where: { year },
-      create: { year, lastRank: 1 },
-      update: { lastRank: { increment: 1 } },
+      create: { year, lastRank: count },
+      update: { lastRank: { increment: count } },
     });
-    return lastRank;
+    return lastRank - count + 1;
   }
 }

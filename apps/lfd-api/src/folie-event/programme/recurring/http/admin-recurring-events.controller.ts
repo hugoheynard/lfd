@@ -1,0 +1,156 @@
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
+
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
+import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
+import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
+import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { transitionSchema, type TransitionBody } from "../../shared/http/programme-payloads.js";
+import { AddDayCommand } from "../application/add-day.js";
+import { ChooseDayThemeCommand } from "../application/choose-day-theme.js";
+import { DeclareRecurringEventCommand } from "../application/declare-recurring-event.js";
+import { GetRecurringCalendarQuery } from "../application/get-recurring-calendar.js";
+import { GetRecurringEventQuery } from "../application/get-recurring-event.js";
+import { ListRecurringEventsQuery } from "../application/list-recurring-events.js";
+import { PrepareDatesCommand } from "../application/prepare-dates.js";
+import type {
+  RecurringCalendarView,
+  RecurringEventSummaryView,
+  RecurringEventView,
+} from "../application/recurring-event.views.js";
+import { ResumeDayCommand } from "../application/resume-day.js";
+import { SkipDayCommand } from "../application/skip-day.js";
+import {
+  dayThemeSchema,
+  declareRecurringEventSchema,
+  recurringListSchema,
+  skipDaySchema,
+  type DayThemeBody,
+  type DeclareRecurringEventBody,
+  type RecurringListQuery,
+  type SkipDayBody,
+} from "./recurring-payloads.js";
+
+/** Les rendez-vous des sociétés que la personne gère : `/folie-event/admin/recurring-events`. */
+@Controller("admin/recurring-events")
+@AdminSurface("folie_event_programme")
+export class AdminRecurringEventsController {
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
+
+  @Get()
+  @AgentRead("Les rendez-vous récurrents de Folie Event, dans mes sociétés")
+  list(
+    @Query(new ZodQuery(recurringListSchema)) query: RecurringListQuery,
+    @StaffUserId() staffUserId: string,
+  ): Promise<readonly RecurringEventSummaryView[]> {
+    return this.queries.execute<ListRecurringEventsQuery, readonly RecurringEventSummaryView[]>(
+      new ListRecurringEventsQuery(query.legalEntityId, staffUserId),
+    );
+  }
+
+  @Get(":id")
+  @AgentRead("Un rendez-vous récurrent de Folie Event et ses réglages")
+  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<RecurringEventView> {
+    return this.queries.execute<GetRecurringEventQuery, RecurringEventView>(
+      new GetRecurringEventQuery(id, staffUserId),
+    );
+  }
+
+  @Get(":id/calendar")
+  @AgentRead("Le calendrier d'un rendez-vous de Folie Event : ses jours et leurs dates")
+  calendar(
+    @Param("id") id: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<RecurringCalendarView> {
+    return this.queries.execute<GetRecurringCalendarQuery, RecurringCalendarView>(
+      new GetRecurringCalendarQuery(id, staffUserId),
+    );
+  }
+
+  @Post()
+  async declare(
+    @Body(new ZodBody(declareRecurringEventSchema)) body: DeclareRecurringEventBody,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<{ readonly id: string }> {
+    const id = await this.commands.execute<DeclareRecurringEventCommand, string>(
+      new DeclareRecurringEventCommand(body, staffUserId, intentKey),
+    );
+    return { id };
+  }
+
+  /** Crée en brouillon les dates à venir qui manquent. */
+  @Post(":id/prepare")
+  @HttpCode(204)
+  @Idempotent("ne crée que les dates manquantes : rejouée, il n'en manque plus")
+  async prepare(
+    @Param("id") id: string,
+    @Body(new ZodBody(transitionSchema)) body: TransitionBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<PrepareDatesCommand, void>(
+      new PrepareDatesCommand(id, body.version, staffUserId),
+    );
+  }
+
+  @Post(":id/days/:day/skip")
+  @HttpCode(204)
+  @Idempotent("pose un état : déjà sauté, rien ne s'écrit")
+  async skip(
+    @Param("id") id: string,
+    @Param("day") day: string,
+    @Body(new ZodBody(skipDaySchema)) { version, evenIfEdited }: SkipDayBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SkipDayCommand, void>(
+      new SkipDayCommand({ id, day, version, staffUserId }, evenIfEdited),
+    );
+  }
+
+  @Post(":id/days/:day/resume")
+  @HttpCode(204)
+  @Idempotent("pose un état : déjà repris, rien ne s'écrit")
+  async resume(
+    @Param("id") id: string,
+    @Param("day") day: string,
+    @Body(new ZodBody(transitionSchema)) { version }: TransitionBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<ResumeDayCommand, void>(
+      new ResumeDayCommand({ id, day, version, staffUserId }),
+    );
+  }
+
+  @Post(":id/days/:day/add")
+  @HttpCode(204)
+  @Idempotent("pose un jour : déjà ajouté, rien ne s'écrit")
+  async add(
+    @Param("id") id: string,
+    @Param("day") day: string,
+    @Body(new ZodBody(transitionSchema)) { version }: TransitionBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<AddDayCommand, void>(
+      new AddDayCommand({ id, day, version, staffUserId }),
+    );
+  }
+
+  @Put(":id/days/:day/theme")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : le même thème ne s'écrit pas deux fois")
+  async chooseTheme(
+    @Param("id") id: string,
+    @Param("day") day: string,
+    @Body(new ZodBody(dayThemeSchema)) { version, themeId, evenIfEdited }: DayThemeBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<ChooseDayThemeCommand, void>(
+      new ChooseDayThemeCommand({ id, day, version, staffUserId }, themeId, evenIfEdited),
+    );
+  }
+}

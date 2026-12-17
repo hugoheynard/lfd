@@ -8,6 +8,7 @@ import { Event, type EventSnapshot } from "../domain/entities/event.js";
 import { EventSlugTakenError } from "../domain/errors/event-errors.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
 import {
+  birthColumns,
   eventColumns,
   standingColumns,
   sessionColumns,
@@ -64,7 +65,7 @@ export class PrismaEventRepository extends EventRepository {
 
   async save(event: Event, scope: CompanyScope, at: Date): Promise<void> {
     const snapshot = event.toPersistence();
-    const { id, number, legalEntityId } = snapshot;
+    const { id, legalEntityId, origin } = snapshot;
     if (!scope.includes(legalEntityId)) {
       throw new CompanyNotManagedError();
     }
@@ -75,7 +76,14 @@ export class PrismaEventRepository extends EventRepository {
     });
     if (changed.count === 0) {
       await this.prisma.folieEventEvent.create({
-        data: { id, number, legalEntityId, ...columns },
+        data: { ...birthColumns(snapshot), ...columns },
+      });
+    }
+    if (origin?.handEdited === true) {
+      // La première retouche fait foi : une date déjà notée garde la sienne.
+      await this.prisma.folieEventEvent.updateMany({
+        where: { id, handEditedAt: null },
+        data: { handEditedAt: at },
       });
     }
     await this.saveSlug(snapshot);

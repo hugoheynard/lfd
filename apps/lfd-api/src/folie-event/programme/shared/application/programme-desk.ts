@@ -3,7 +3,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { EntitiesInService } from "../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";
-import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { UnitOfWork, type UnitOfWorkOptions } from "../../../../platform/database/unit-of-work.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
@@ -48,10 +48,15 @@ export class ProgrammeDesk {
     if (!scope.includes(legalEntityId)) {
       throw new CompanyNotManagedError();
     }
+    await this.assertInService(legalEntityId);
+    return scope;
+  }
+
+  /** @throws {CompanyOutOfServiceError} archivée : on n'y crée plus rien. */
+  async assertInService(legalEntityId: string): Promise<void> {
     if (!(await this.companiesInService()).has(legalEntityId)) {
       throw new CompanyOutOfServiceError();
     }
-    return scope;
   }
 
   async companiesInService(): Promise<ReadonlySet<string>> {
@@ -59,15 +64,21 @@ export class ProgrammeDesk {
   }
 
   /** Le geste et son fait, ensemble ou pas du tout. `null` : rien n'a changé, rien ne s'inscrit. */
-  async write(gesture: () => Promise<ProgrammeFact | null>): Promise<void> {
+  async write(
+    gesture: () => Promise<ProgrammeFact | null>,
+    options?: UnitOfWorkOptions,
+  ): Promise<void> {
     await this.writeAll(async () => {
       const fact = await gesture();
       return fact === null ? [] : [fact];
-    });
+    }, options);
   }
 
   /** Un geste sur plusieurs fiches : un fait par fiche, tout ou rien. */
-  async writeAll(gesture: () => Promise<readonly ProgrammeFact[]>): Promise<void> {
+  async writeAll(
+    gesture: () => Promise<readonly ProgrammeFact[]>,
+    options?: UnitOfWorkOptions,
+  ): Promise<void> {
     await this.uow.run(async () => {
       const facts = await gesture();
       if (facts.length === 0) {
@@ -87,6 +98,6 @@ export class ProgrammeDesk {
           },
         })),
       );
-    });
+    }, options);
   }
 }

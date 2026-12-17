@@ -25,13 +25,37 @@ export class EventRegistry {
 
   /** À appeler dans la transaction qui crée l'événement. L'année est celle de Paris. */
   async identity(legalEntityId: string): Promise<EventIdentity> {
-    const year = Number(instantToLocal(this.clock.now()).day.slice(0, 4));
-    const number = eventNumber(year, await this.numbers.next(year));
-    return { id: this.ids.next(), number, legalEntityId };
+    const year = this.currentYear();
+    return this.identityOf(legalEntityId, year, await this.numbers.reserve(year, 1));
+  }
+
+  /** Autant d'identités qui se suivent, en une seule réservation. */
+  async identities(legalEntityId: string, count: number): Promise<readonly EventIdentity[]> {
+    const year = this.currentYear();
+    const first = await this.numbers.reserve(year, count);
+    return Array.from({ length: count }, (_, i) => this.identityOf(legalEntityId, year, first + i));
   }
 
   async freeSlug(title: string, number: string, day: string | null = null): Promise<string> {
-    const [wished, unique] = proposedSlugs(title, number, day);
-    return (await this.slugs.isTaken(wished)) ? unique : wished;
+    const [slug] = await this.freeSlugs(title, [{ number, day }]);
+    return slug ?? number.toLowerCase();
+  }
+
+  /** Une adresse libre par date, dans le même ordre ; une seule lecture. */
+  async freeSlugs(
+    title: string,
+    dates: readonly { readonly number: string; readonly day: string | null }[],
+  ): Promise<readonly string[]> {
+    const proposed = dates.map(({ number, day }) => proposedSlugs(title, number, day));
+    const taken = await this.slugs.takenAmong(proposed.map(([wished]) => wished));
+    return proposed.map(([wished, unique]) => (taken.has(wished) ? unique : wished));
+  }
+
+  private currentYear(): number {
+    return Number(instantToLocal(this.clock.now()).day.slice(0, 4));
+  }
+
+  private identityOf(legalEntityId: string, year: number, rank: number): EventIdentity {
+    return { id: this.ids.next(), number: eventNumber(year, rank), legalEntityId };
   }
 }

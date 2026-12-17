@@ -10,5 +10,7 @@ export interface ThemeFilters {
 /** La lecture, bornée aux sociétés de la personne. */
 export abstract class ThemeReader {
   abstract list(filters: ThemeFilters, scope: CompanyScope): Promise<readonly ThemeSnapshot[]>;
+  /** Ceux de ces identifiants qui existent dans le périmètre, archivés compris. */
+  abstract among(ids: readonly string[], scope: CompanyScope): Promise<readonly ThemeSnapshot[]>;
   abstract one(id: string, scope: CompanyScope): Promise<ThemeSnapshot | null>;
 }

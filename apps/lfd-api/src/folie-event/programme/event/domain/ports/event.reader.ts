@@ -7,6 +7,7 @@ export interface EventFilters {
   /** Absent : tous, sauf les archivés. */
   readonly status?: EventStatus | undefined;
   readonly number?: string | undefined;
+  readonly recurringEventId?: string | undefined;
   /** Des séances qui commencent dans `[from, until[`. */
   readonly from?: Date | undefined;
   readonly until?: Date | undefined;
@@ -29,5 +30,7 @@ export interface EventRecord {
 export abstract class EventReader {
   /** Le plus proche d'abord ; ceux qui n'ont pas encore de séance en tête. */
   abstract list(filters: EventFilters, scope: CompanyScope): Promise<readonly EventRecord[]>;
+  /** Toutes les dates d'un rendez-vous, écartées comprises. */
+  abstract datesOf(recurringEventId: string, scope: CompanyScope): Promise<readonly EventRecord[]>;
   abstract one(id: string, scope: CompanyScope): Promise<EventRecord | null>;
 }

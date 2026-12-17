@@ -9,7 +9,11 @@ export class PrismaEventSlugs extends EventSlugs {
     super();
   }
 
-  async isTaken(slug: string): Promise<boolean> {
-    return (await this.prisma.folieEventEventSlug.count({ where: { slug } })) > 0;
+  async takenAmong(slugs: readonly string[]): Promise<ReadonlySet<string>> {
+    const rows = await this.prisma.folieEventEventSlug.findMany({
+      where: { slug: { in: [...slugs] } },
+      select: { slug: true },
+    });
+    return new Set(rows.map(({ slug }) => slug));
   }
 }

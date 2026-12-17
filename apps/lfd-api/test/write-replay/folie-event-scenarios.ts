@@ -1,9 +1,18 @@
+import { addDays, instantToLocal } from "@lfd/contracts";
+
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "../e2e-harness.js";
 import { company, EVENT_ROOT as ROOT, manage } from "../folie-event-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 
 const EVENT = { title: { fr: "Années 80" }, venueId: null, themeId: null };
+const ADDRESS = {
+  line1: "Front de neige",
+  line2: "",
+  postalCode: "73700",
+  city: "Bourg",
+  countryCode: "FR",
+};
 const THEME = { name: "Années 80", posterUrl: null, text: null };
 
 /** Une société en service, ouverte à l'opérateur ; son identifiant. */
@@ -21,13 +30,7 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
       body: {
         legalEntityId: await managedCompany(ctx, "552100554"),
         name: "La Terrasse",
-        address: {
-          line1: "Front de neige",
-          line2: "",
-          postalCode: "73700",
-          city: "Bourg",
-          countryCode: "FR",
-        },
+        address: ADDRESS,
         maxAttendance: 800,
       },
     }),
@@ -51,6 +54,38 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         body: { legalEntityId: await managedCompany(ctx, "732829320") },
       };
     },
+  [routeKey(
+    "folie-event/programme/recurring/http/admin-recurring-events.controller.ts",
+    "declare",
+  )]: async ({ ctx }) => {
+    const legalEntityId = await managedCompany(ctx, "552100554");
+    const venue = await ctx
+      .asSub(STAFF)
+      .post(`${ROOT}/venues`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ legalEntityId, name: "La Terrasse", address: ADDRESS, maxAttendance: 800 })
+      .expect(201);
+    const today = instantToLocal(new Date()).day;
+    return {
+      sub: STAFF,
+      path: `${ROOT}/recurring-events`,
+      body: {
+        legalEntityId,
+        title: { fr: "Les jeudis" },
+        venueId: jsonBody<{ id: string }>(venue).id,
+        startsOn: today,
+        endsOn: addDays(today, 30),
+        everyWeeks: 1,
+        startTime: "18:00",
+        durationMinutes: 240,
+        doorsMinutesBefore: 30,
+        capacity: 500,
+        opensMinutesBefore: null,
+        themeIds: [],
+        ticketTypes: [],
+      },
+    };
+  },
   [routeKey("folie-event/programme/event/http/admin-ticketed-events.controller.ts", "draft")]:
     async ({ ctx }) => ({
       sub: STAFF,

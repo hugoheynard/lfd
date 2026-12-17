@@ -37,6 +37,15 @@ export class PrismaEventReader extends EventReader {
     return rows.map(toRecord).sort(byFirstSession);
   }
 
+  async datesOf(recurringEventId: string, scope: CompanyScope): Promise<readonly EventRecord[]> {
+    const rows = await this.prisma.folieEventEvent.findMany({
+      where: { recurringEventId, legalEntityId: { in: [...scope.legalEntityIds] } },
+      include: WITH_CHOICES,
+      orderBy: { originDay: "asc" },
+    });
+    return rows.map(toRecord);
+  }
+
   async one(id: string, scope: CompanyScope): Promise<EventRecord | null> {
     const row = await this.prisma.folieEventEvent.findFirst({
       where: { id, legalEntityId: { in: [...scope.legalEntityIds] } },
@@ -47,7 +56,7 @@ export class PrismaEventReader extends EventReader {
 }
 
 function whereOf(filters: EventFilters, scope: CompanyScope): Prisma.FolieEventEventWhereInput {
-  const { legalEntityId, status, number, from, until } = filters;
+  const { legalEntityId, status, number, recurringEventId, from, until } = filters;
   const companies = scope.legalEntityIds.filter(
     (id) => legalEntityId === undefined || id === legalEntityId,
   );
@@ -59,6 +68,7 @@ function whereOf(filters: EventFilters, scope: CompanyScope): Prisma.FolieEventE
     legalEntityId: { in: companies },
     status: status ?? { not: "archived" },
     ...(number === undefined ? {} : { number }),
+    ...(recurringEventId === undefined ? {} : { recurringEventId }),
     ...(from === undefined && until === undefined
       ? {}
       : { sessions: { some: { archivedAt: null, startsAt } } }),

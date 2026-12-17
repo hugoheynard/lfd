@@ -49,6 +49,23 @@ import { PublishEventsHandler } from "./event/application/publish-events.js";
 import { RestoreEventHandler } from "./event/application/restore-event.js";
 import { ResumeEventHandler } from "./event/application/resume-event.js";
 import { WithdrawEventHandler } from "./event/application/withdraw-event.js";
+import { AddDayHandler } from "./recurring/application/add-day.js";
+import { ChooseDayThemeHandler } from "./recurring/application/choose-day-theme.js";
+import { DeclareRecurringEventHandler } from "./recurring/application/declare-recurring-event.js";
+import { GetRecurringCalendarHandler } from "./recurring/application/get-recurring-calendar.js";
+import { GetRecurringEventHandler } from "./recurring/application/get-recurring-event.js";
+import { ListRecurringEventsHandler } from "./recurring/application/list-recurring-events.js";
+import { PrepareDatesHandler } from "./recurring/application/prepare-dates.js";
+import { RecurringDesk } from "./recurring/application/recurring-support.js";
+import { ResumeDayHandler } from "./recurring/application/resume-day.js";
+import { SkipDayHandler } from "./recurring/application/skip-day.js";
+import { RecurringEventReader } from "./recurring/domain/ports/recurring-event.reader.js";
+import { RecurringEventRepository } from "./recurring/domain/ports/recurring-event.repository.js";
+import { AdminRecurringEventsController } from "./recurring/http/admin-recurring-events.controller.js";
+import { PrismaRecurringEventReader } from "./recurring/infrastructure/prisma-recurring-event.reader.js";
+import { PrismaRecurringEventRepository } from "./recurring/infrastructure/prisma-recurring-event.repository.js";
+import { RecurringDates } from "./event/domain/ports/recurring-dates.js";
+import { PrismaRecurringDates } from "./event/infrastructure/prisma-recurring-dates.js";
 import { EventChoiceReader } from "./event/application/event-choices.js";
 import { EventRegistry } from "./event/application/event-registry.js";
 import { CorrectEventDetailsHandler } from "./event/application/correct-event-details.js";
@@ -83,6 +100,7 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
     AdminEventThemesController,
     AdminTicketedEventsController,
     AdminEventLifecycleController,
+    AdminRecurringEventsController,
   ],
   providers: [
     { provide: CompanyAccessRepository, useClass: PrismaCompanyAccessRepository },
@@ -97,6 +115,19 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
     PosterMediaCarriers,
     EventChoiceReader,
     EventRegistry,
+    RecurringDesk,
+    DeclareRecurringEventHandler,
+    PrepareDatesHandler,
+    SkipDayHandler,
+    ResumeDayHandler,
+    AddDayHandler,
+    ChooseDayThemeHandler,
+    ListRecurringEventsHandler,
+    GetRecurringEventHandler,
+    GetRecurringCalendarHandler,
+    { provide: RecurringEventRepository, useClass: PrismaRecurringEventRepository },
+    { provide: RecurringEventReader, useClass: PrismaRecurringEventReader },
+    { provide: RecurringDates, useClass: PrismaRecurringDates },
     PublicationChecks,
     PublishEventsHandler,
     WithdrawEventHandler,

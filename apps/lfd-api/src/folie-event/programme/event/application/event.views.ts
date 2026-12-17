@@ -2,6 +2,7 @@ import { instantToLocal } from "@lfd/contracts";
 
 import type { LocalizedText } from "../../shared/domain/localized-text.js";
 import type { EventStatus } from "../domain/entities/event-lifecycle.js";
+import type { EventOrigin } from "../domain/entities/event-origin.js";
 import { minutesBetween, totalCapacity, type Session } from "../domain/entities/session-list.js";
 import type { TicketType } from "../domain/entities/ticket-type-list.js";
 import type { EventRecord, NamedChoice } from "../domain/ports/event.reader.js";
@@ -25,6 +26,8 @@ export interface EventSummaryView {
   readonly startsAt: string | null;
   readonly sessionCount: number;
   readonly capacity: number;
+  /** Le rendez-vous et le jour qui l'ont créé ; `null` : un événement isolé. */
+  readonly origin: EventOrigin | null;
 }
 
 /** Une séance, dans les mots de la saisie, avec ses instants. */
@@ -70,6 +73,7 @@ export function eventSummaryView({ event, venue, theme }: EventRecord): EventSum
     startsAt: event.sessions[0]?.startsAt.toISOString() ?? null,
     sessionCount: event.sessions.length,
     capacity: totalCapacity(event.sessions),
+    origin: event.origin,
   };
 }
 

@@ -31,7 +31,13 @@ export function assertQuotasHold({ sessions, ticketTypes }: EventContent): void 
   if (sessions.length === 0) {
     return;
   }
-  const capacity = totalCapacity(sessions);
+  assertQuotasWithin(totalCapacity(sessions), ticketTypes);
+}
+
+export function assertQuotasWithin(
+  capacity: number,
+  ticketTypes: readonly Pick<TicketType, "name" | "quota">[],
+): void {
   for (const { name, quota } of ticketTypes) {
     if (quota !== null && quota > capacity) {
       throw new QuotaAboveCapacityError(name.fr, quota, capacity);
@@ -66,6 +72,21 @@ export function copiedContent(
       id: to.nextId(),
       salesOpenAt: moved(type.salesOpenAt),
       salesCloseAt: moved(type.salesCloseAt),
+    })),
+  };
+}
+
+/**
+ * Le contenu réécrit garde l'adresse de la page, et les identifiants des lignes
+ * qui restent, rang par rang : une séance ou un tarif ne change pas d'identité.
+ */
+export function withKeptIds(held: EventContent, next: EventContent): EventContent {
+  return {
+    details: { ...next.details, slug: held.details.slug },
+    sessions: next.sessions.map((line, i) => ({ ...line, id: held.sessions[i]?.id ?? line.id })),
+    ticketTypes: next.ticketTypes.map((line, i) => ({
+      ...line,
+      id: held.ticketTypes[i]?.id ?? line.id,
     })),
   };
 }

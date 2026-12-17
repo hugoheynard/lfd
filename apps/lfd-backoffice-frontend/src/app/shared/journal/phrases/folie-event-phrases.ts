@@ -12,6 +12,9 @@ const MANAGER: Noun = { the: 'à', a: 'à une personne' };
 
 const VENUE: Noun = { the: 'le lieu', a: 'un lieu' };
 const EVENT: Noun = { the: "l'événement", a: 'un événement' };
+const RECURRING: Noun = { the: 'le rendez-vous', a: 'un rendez-vous' };
+/** Après « de » ou « à », où l'article ferait « de le ». */
+const RECURRING_BARE: Noun = { the: '', a: 'un rendez-vous' };
 const THEME: Noun = { the: 'le thème', a: 'un thème' };
 
 export const FOLIE_EVENT_PHRASES = {
@@ -36,4 +39,13 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.cancelled': onSubject('a annulé', EVENT),
   'folie_event_event.archived': onSubject('a archivé', EVENT),
   'folie_event_event.restored': onSubject('a restauré', EVENT),
+  'folie_event_recurring_event.declared': onSubject('a créé', RECURRING),
+  'folie_event_recurring_event.prepared': onSubject('a préparé les dates de', RECURRING_BARE),
+  'folie_event_recurring_event.day_skipped': onSubject('a sauté un jour dans', RECURRING),
+  'folie_event_recurring_event.day_resumed': onSubject('a repris un jour sauté dans', RECURRING),
+  'folie_event_recurring_event.day_added': onSubject('a ajouté un jour à', RECURRING_BARE),
+  'folie_event_recurring_event.day_theme_chosen': onSubject(
+    'a choisi le thème d’un jour dans',
+    RECURRING,
+  ),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

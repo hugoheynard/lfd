@@ -1,5 +1,4 @@
-/** Les adresses déjà données, anciennes comprises et toutes sociétés confondues. */
+/** Les adresses de page déjà données, à quelque événement que ce soit. */
 export abstract class EventSlugs {
-  /** Ne dit que « prise ou libre » : qui la tient ne regarde pas l'appelant. */
-  abstract isTaken(slug: string): Promise<boolean>;
+  abstract takenAmong(slugs: readonly string[]): Promise<ReadonlySet<string>>;
 }

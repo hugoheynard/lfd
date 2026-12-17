@@ -67,9 +67,15 @@ export function minutesBetween(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / 60_000);
 }
 
-function sessionOf(id: string, input: SessionInput): Session {
-  const { durationMinutes, doorsMinutesBefore, capacity } = input;
-  const on = `Séance du ${input.day}`;
+/** Les nombres d'une séance, sans regarder son jour. `on` ouvre le refus. */
+export function assertSessionNumbers(
+  {
+    durationMinutes,
+    doorsMinutesBefore,
+    capacity,
+  }: Pick<SessionInput, "durationMinutes" | "doorsMinutesBefore" | "capacity">,
+  on: string,
+): void {
   if (!isWhole(durationMinutes, 1, MAX_DURATION_MINUTES)) {
     throw new InvalidSessionError(`${on} : la durée va d'une minute à trois jours.`);
   }
@@ -81,6 +87,11 @@ function sessionOf(id: string, input: SessionInput): Session {
   if (!isWhole(capacity, 1, MAX_CAPACITY)) {
     throw new InvalidSessionError(`${on} : donnez un nombre de places entier, d'au moins 1.`);
   }
+}
+
+function sessionOf(id: string, input: SessionInput): Session {
+  const { durationMinutes, doorsMinutesBefore, capacity } = input;
+  assertSessionNumbers(input, `Séance du ${input.day}`);
   const startsAt = instantOf({ day: input.day, time: input.startTime });
   return {
     id,
