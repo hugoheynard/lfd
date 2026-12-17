@@ -394,13 +394,13 @@ documents.
 
 ### Les écrans du back-office
 
-| Écran                                                                  | Où (`apps/lfd-backoffice-frontend/src/app/`)                               |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Prod manager › Prévisionnel (`/prod-manager/previsionnel`)             | `production/previsionnel/`                                                 |
-| Prod manager › Réassorts                                               | `production/reassorts-a-produire/`                                         |
-| Fournil — la fiche d'atelier (`/fournil`)                              | `production/fiche-atelier/`                                                |
-| Réglages › Production (`/reglages/production/fournil`, `…/raccourcis`) | `production/production-settings-page/`, `production/batch-shortcuts-page/` |
-| Supervision (contrôle qualité)                                         | `supervision/`                                                             |
+| Écran                                                                              | Où (`apps/lfd-backoffice-frontend/src/app/`)                                                            |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Prod manager › Prévisionnel (`/prod-manager/previsionnel`)                         | `production/previsionnel/`                                                                              |
+| Prod manager › Réassorts                                                           | `production/reassorts-a-produire/`                                                                      |
+| Fournil — la fiche d'atelier (`/fournil`)                                          | `production/fiche-atelier/`                                                                             |
+| Réglages › Production (`/reglages/production/fournil`, `…/plan/…`, `…/raccourcis`) | `production/production-settings-page/`, `production/plan-settings/`, `production/batch-shortcuts-page/` |
+| Supervision (contrôle qualité)                                                     | `supervision/`                                                                                          |
 
 `/production` et `/production/previsionnel` redirigent vers le Prod manager.
 

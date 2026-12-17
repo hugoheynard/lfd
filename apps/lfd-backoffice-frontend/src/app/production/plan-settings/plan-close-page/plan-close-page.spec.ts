@@ -5,10 +5,9 @@ import { provideRouter } from '@angular/router';
 import type { ProductionSettingsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
-import { PermissionsStore } from '../../auth/permissions.store';
-import { ResupplySwitchService } from '../../shared/resupply-switch/resupply-switch.service';
-import { ProductionSettingsService } from '../production-settings.service';
-import { automaticCloseLabel, ProductionSettingsPage } from './production-settings-page';
+import { PermissionsStore } from '../../../auth/permissions.store';
+import { ProductionSettingsService } from '../../production-settings.service';
+import { automaticCloseLabel, PlanClosePage } from './plan-close-page';
 
 const FAR_DAY = '2999-12-25';
 
@@ -25,7 +24,7 @@ function refusal(message: string): HttpErrorResponse {
   return new HttpErrorResponse({ status: 409, error: { code: 'x', message } });
 }
 
-async function boot(canWrite = true): Promise<ComponentFixture<ProductionSettingsPage>> {
+async function boot(canWrite = true): Promise<ComponentFixture<PlanClosePage>> {
   wire = {
     view: {
       automaticClose: { daysBefore: 1, time: '23:00' },
@@ -40,7 +39,7 @@ async function boot(canWrite = true): Promise<ComponentFixture<ProductionSetting
     wire.refuse === null ? Promise.resolve() : Promise.reject(refusal(wire.refuse));
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    imports: [ProductionSettingsPage],
+    imports: [PlanClosePage],
     providers: [
       {
         provide: ProductionSettingsService,
@@ -54,18 +53,9 @@ async function boot(canWrite = true): Promise<ComponentFixture<ProductionSetting
             wire.removed.push(date);
             return gate();
           },
-          dossierRecipients: () => Promise.resolve([]),
-          dossierStaffCandidates: () => Promise.resolve([]),
         } satisfies Partial<Record<keyof ProductionSettingsService, unknown>>,
       },
       provideRouter([]),
-      {
-        provide: ResupplySwitchService,
-        useValue: {
-          read: () => Promise.resolve({ enabled: false, updatedAt: null, updatedBy: null }),
-          set: () => Promise.resolve(),
-        } satisfies Record<keyof ResupplySwitchService, unknown>,
-      },
       {
         provide: PermissionsStore,
         useValue: {
@@ -74,12 +64,12 @@ async function boot(canWrite = true): Promise<ComponentFixture<ProductionSetting
       },
     ],
   });
-  const fixture = TestBed.createComponent(ProductionSettingsPage);
+  const fixture = TestBed.createComponent(PlanClosePage);
   await settle(fixture);
   return fixture;
 }
 
-async function settle(fixture: ComponentFixture<ProductionSettingsPage>): Promise<void> {
+async function settle(fixture: ComponentFixture<PlanClosePage>): Promise<void> {
   fixture.detectChanges();
   await new Promise((resolve) => setTimeout(resolve));
   await fixture.whenStable();
@@ -87,7 +77,7 @@ async function settle(fixture: ComponentFixture<ProductionSettingsPage>): Promis
 }
 
 function emit(
-  fixture: ComponentFixture<ProductionSettingsPage>,
+  fixture: ComponentFixture<PlanClosePage>,
   selector: string,
   event: string,
   value: unknown = undefined,
@@ -96,12 +86,12 @@ function emit(
   fixture.detectChanges();
 }
 
-function click(fixture: ComponentFixture<ProductionSettingsPage>, selector: string): void {
+function click(fixture: ComponentFixture<PlanClosePage>, selector: string): void {
   const button = fixture.nativeElement.querySelector(selector) as HTMLButtonElement;
   button.click();
 }
 
-const has = (fixture: ComponentFixture<ProductionSettingsPage>, selector: string): boolean =>
+const has = (fixture: ComponentFixture<PlanClosePage>, selector: string): boolean =>
   fixture.nativeElement.querySelector(selector) !== null;
 
 /** Depuis le 2026-10-21 (`plan-une-seule-heure.md` §5) : l'arrêt se lit, il ne se règle plus ici. */
@@ -129,7 +119,7 @@ describe('Production › Réglages — l’arrêt du plan, en lecture', () => {
   it('prévient quand aucune heure limite n’est posée', async () => {
     const fixture = await boot();
     wire.view = { ...wire.view, automaticClose: null };
-    await fixture.componentInstance['load']();
+    await fixture.componentInstance['settings'].reload();
     fixture.detectChanges();
 
     expect(has(fixture, '[data-no-cutoff]')).toBe(true);

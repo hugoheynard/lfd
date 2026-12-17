@@ -111,15 +111,25 @@ export class PaperPages {
   }
 
   /**
-   * Ouvre une section en **paysage**, toujours sur une page neuve. Ses pages
+   * Ouvre une section en **paysage** sur une page neuve (la première page du
+   * document sert à la première section, tournée). Ses pages
    * suivantes (`room`) restent en paysage ; la section d'après revient au
    * sens du document par `open`.
    */
   openLandscape(title: string): number {
-    this.newPage("landscape");
+    if (this.marks.length > 0) {
+      this.newPage("landscape");
+    } else {
+      this.twist("landscape");
+    }
     this.section += 1;
     this.marks.push({ section: this.section, title, layout: "landscape" });
     return CONTENT_TOP;
+  }
+
+  /** Aucune section ouverte : le papier n'a encore rien à dire. */
+  get empty(): boolean {
+    return this.marks.length === 0;
   }
 
   /** Le sens de la page courante. */
@@ -219,6 +229,11 @@ export class PaperPages {
   private newPage(layout: PageLayout): void {
     this.untwist();
     this.doc.addPage(this.doc.options);
+    this.twist(layout);
+  }
+
+  /** Tourne la page courante si la section est en paysage sur une feuille portrait. */
+  private twist(layout: PageLayout): void {
     if (layout === "landscape" && this.base === "portrait") {
       this.doc.save();
       turn(this.doc);

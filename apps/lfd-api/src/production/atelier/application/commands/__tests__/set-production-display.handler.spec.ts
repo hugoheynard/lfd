@@ -1,3 +1,4 @@
+import { HIDEABLE_DOSSIER_PARTS, type HideableDossierPart } from "@lfd/backoffice-contracts";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -184,5 +185,20 @@ describe("SetProductionDisplayHandler", () => {
       dossierLineOrder: "alphabetical",
       dossierCalendar: false,
     });
+  });
+
+  it("retire des parties du dossier, et refuse de le vider sans rien écrire", async () => {
+    const { handler, settings, events } = subject();
+    const set = (hiddenParts: readonly HideableDossierPart[], calendar = true) =>
+      handler.execute(
+        new SetProductionDisplayCommand(false, "staff-1", undefined, { hiddenParts, calendar }),
+      );
+
+    await set(["crates", "cover", "cover"]);
+    expect(settings.posed?.dossierHiddenParts).toEqual(["cover", "crates"]);
+
+    await expect(set(HIDEABLE_DOSSIER_PARTS, false)).rejects.toThrow(/au moins une partie/u);
+    expect(settings.posed?.dossierHiddenParts).toEqual(["cover", "crates"]);
+    expect(events.traced).toHaveLength(1);
   });
 });

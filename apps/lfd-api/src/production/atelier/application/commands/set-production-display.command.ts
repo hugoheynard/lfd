@@ -1,6 +1,7 @@
 import type {
   DossierLineOrder,
   DossierSheetOrder,
+  HideableDossierPart,
   ProductionGrouping,
 } from "@lfd/backoffice-contracts";
 
@@ -9,6 +10,8 @@ export interface DossierContentInput {
   readonly lineOrder?: DossierLineOrder | undefined;
   readonly calendar?: boolean | undefined;
   readonly sheetOrder?: DossierSheetOrder | undefined;
+  /** Toutes les parties retirées : la liste remplace celle en vigueur. */
+  readonly hiddenParts?: readonly HideableDossierPart[] | undefined;
 }
 
 /**

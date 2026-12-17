@@ -889,7 +889,7 @@ export const routes: Routes = [
         // Les postes vivent aux Réglages (Hugo, 2026-11-17) ; l'ancienne
         // adresse y mène, `?filtre=` compris (le routeur garde la requête).
         path: 'postes',
-        redirectTo: '/reglages/production/postes',
+        redirectTo: '/reglages/production/plan/postes',
       },
       {
         path: 'reassorts/brouillon/:draftId',

@@ -702,6 +702,7 @@ export {
   compareDossierSheets,
   DOSSIER_LINE_ORDERS,
   DOSSIER_SHEET_ORDERS,
+  HIDEABLE_DOSSIER_PARTS,
   MAX_DOSSIER_COPIES,
   MAX_FIXED_TRANCHES,
   PRODUCTION_GROUPINGS,
@@ -716,6 +717,7 @@ export {
 export type {
   DossierLineOrder,
   DossierSheetOrder,
+  HideableDossierPart,
   SortableDossierSheet,
   ProductionAutomaticCloseView,
   ProductionClosedDayPayload,

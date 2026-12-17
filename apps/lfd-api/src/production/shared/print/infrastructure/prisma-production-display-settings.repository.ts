@@ -24,6 +24,7 @@ export class PrismaProductionDisplaySettingsRepository extends ProductionDisplay
       dossierLineOrder: settings.dossierLineOrder,
       dossierCalendar: settings.dossierCalendar,
       dossierSheetOrder: settings.dossierSheetOrder,
+      dossierHiddenParts: [...settings.dossierHiddenParts],
       updatedAt: at,
       updatedByStaffId: author.staffUserId,
       updatedByName: author.name,

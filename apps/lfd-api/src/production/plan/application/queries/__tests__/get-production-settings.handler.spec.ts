@@ -48,6 +48,7 @@ describe("GetProductionSettingsHandler", () => {
         dossierLineOrder: "quantity",
         dossierCalendar: true,
         dossierSheetOrder: "reference",
+        dossierHiddenParts: [],
       },
       dossierCopies: {
         cover: 1,
@@ -84,6 +85,7 @@ describe("GetProductionSettingsHandler", () => {
         dossierLineOrder: "quantity",
         dossierCalendar: true,
         dossierSheetOrder: "reference",
+        dossierHiddenParts: [],
       },
       dossierCopies: {
         cover: 1,
@@ -107,6 +109,7 @@ describe("GetProductionSettingsHandler", () => {
       dossierLineOrder: "quantity",
       dossierCalendar: true,
       dossierSheetOrder: "reference",
+      dossierHiddenParts: [],
       grouping: "shelf",
     });
   });

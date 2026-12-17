@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type {
+  ProductionDisplayPayload,
+  ProductionDisplayView,
   ProductionDossierCopiesPayload,
   ProductionDossierCopyCounts,
 } from '@lfd/backoffice-contracts';
@@ -13,6 +15,7 @@ import { DossierCopiesCard } from './dossier-copies-card';
 
 interface Wire {
   sent: ProductionDossierCopiesPayload[];
+  toggled: ProductionDisplayPayload[];
   refuse: string | null;
   saved: number;
 }
@@ -22,8 +25,15 @@ let wire: Wire;
 async function boot(
   copies: ProductionDossierCopyCounts = FALLBACK_COPIES,
   canWrite = true,
+  display: ProductionDisplayView = { showSubcategories: true },
 ): Promise<ComponentFixture<DossierCopiesCard>> {
-  wire = { sent: [], refuse: null, saved: 0 };
+  wire = { sent: [], toggled: [], refuse: null, saved: 0 };
+  const gate = (): Promise<void> =>
+    wire.refuse === null
+      ? Promise.resolve()
+      : Promise.reject(
+          new HttpErrorResponse({ status: 400, error: { code: 'x', message: wire.refuse } }),
+        );
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [DossierCopiesCard],
@@ -33,14 +43,11 @@ async function boot(
         useValue: {
           saveDossierCopies: (payload: ProductionDossierCopiesPayload) => {
             wire.sent.push(payload);
-            return wire.refuse === null
-              ? Promise.resolve()
-              : Promise.reject(
-                  new HttpErrorResponse({
-                    status: 400,
-                    error: { code: 'x', message: wire.refuse },
-                  }),
-                );
+            return gate();
+          },
+          saveDisplay: (payload: ProductionDisplayPayload) => {
+            wire.toggled.push(payload);
+            return gate();
           },
         } satisfies Partial<Record<keyof ProductionSettingsService, unknown>>,
       },
@@ -48,6 +55,7 @@ async function boot(
   });
   const fixture = TestBed.createComponent(DossierCopiesCard);
   fixture.componentRef.setInput('copies', copies);
+  fixture.componentRef.setInput('display', display);
   fixture.componentRef.setInput('canWrite', canWrite);
   fixture.componentInstance.saved.subscribe(() => {
     wire.saved += 1;
@@ -122,5 +130,59 @@ describe('DossierCopiesCard', () => {
   it('sans le droit d’écrire, pas de bouton', async () => {
     const fixture = await boot(FALLBACK_COPIES, false);
     expect(saveButton(fixture)).toBeNull();
+  });
+
+  const box = (fixture: ComponentFixture<DossierCopiesCard>, part: string) =>
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      `[data-part="${part}"] input`,
+    );
+  const toggle = (
+    fixture: ComponentFixture<DossierCopiesCard>,
+    part: string,
+    active: boolean,
+  ): void =>
+    fixture.debugElement
+      .query(By.css(`[data-part="${part}"]`))
+      .triggerEventHandler('checkedChange', active);
+
+  it('retirer une partie part d’un geste, garde les autres retirées, sans les nombres', async () => {
+    const fixture = await boot(FALLBACK_COPIES, true, {
+      showSubcategories: true,
+      dossierHiddenParts: ['deliveryNotes'],
+    });
+    expect(box(fixture, 'deliveryNotes')?.checked).toBe(false);
+    expect(box(fixture, 'cover')?.checked).toBe(true);
+
+    toggle(fixture, 'cover', false);
+    await settle(fixture);
+
+    expect(wire.toggled).toEqual([
+      { showSubcategories: true, dossierHiddenParts: ['cover', 'deliveryNotes'] },
+    ]);
+    expect(wire.sent).toEqual([]);
+  });
+
+  it('les calendriers gardent leur réglage à eux', async () => {
+    const fixture = await boot();
+    toggle(fixture, 'calendar', false);
+    await settle(fixture);
+    expect(wire.toggled).toEqual([{ showSubcategories: true, dossierCalendar: false }]);
+  });
+
+  it('un refus se dit, et la case revient', async () => {
+    const fixture = await boot();
+    wire.refuse = 'Le dossier doit garder au moins une partie.';
+    toggle(fixture, 'orders', false);
+    await settle(fixture);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(wire.refuse);
+    expect(box(fixture, 'orders')?.checked).toBe(true);
+  });
+
+  it('une relecture aux mêmes nombres garde la saisie en cours', async () => {
+    const fixture = await boot();
+    type(fixture, 'orders', 3);
+    fixture.componentRef.setInput('copies', { ...FALLBACK_COPIES });
+    await settle(fixture);
+    expect(saveButton(fixture)?.disabled).toBe(false);
   });
 });

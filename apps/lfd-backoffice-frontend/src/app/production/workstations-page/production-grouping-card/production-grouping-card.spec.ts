@@ -145,7 +145,7 @@ describe('le rangement du fournil', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.querySelector('[data-simulation-link]')?.getAttribute('href')).toBe(
-      '/reglages/production/simulation',
+      '/reglages/production/plan/simulation',
     );
     expect(el.querySelector('[data-simulate]')).toBeNull();
   });

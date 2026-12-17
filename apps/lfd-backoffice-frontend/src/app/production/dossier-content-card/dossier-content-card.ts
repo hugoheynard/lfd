@@ -33,9 +33,8 @@ const SHEET_ORDER_LABELS: Readonly<Record<DossierSheetOrder, string>> = {
 };
 
 /**
- * **Le contenu du dossier du jour** (Hugo, 2026-12-11) — l'ordre des produits
- * dans chaque catégorie, les pages « par tranche horaire », et l'ordre des
- * fiches de commande (Hugo, 2026-12-17).
+ * **L'ordre du dossier du jour** — celui des produits dans chaque catégorie
+ * (Hugo, 2026-12-11) et celui des fiches de commande (Hugo, 2026-12-17).
  *
  * Chaque réglage s'enregistre d'un geste, comme le rangement des fiches : seul le
  * champ touché part, et un refus remet la case à l'état servi.
@@ -79,10 +78,6 @@ export class DossierContentCard {
     return order === undefined ? Promise.resolve() : this.save({ dossierSheetOrder: order });
   }
 
-  protected setCalendar(dossierCalendar: boolean): Promise<void> {
-    return this.save({ dossierCalendar });
-  }
-
   private async save(change: Omit<ProductionDisplayPayload, 'showSubcategories'>): Promise<void> {
     if (!this.canWrite() || this.busy()) {
       return;
@@ -94,9 +89,7 @@ export class DossierContentCard {
       await this.api.saveDisplay({ showSubcategories, ...change });
       this.saved.emit();
     } catch (error) {
-      this.refusal.set(
-        httpErrorMessage(error, 'Le contenu du dossier n’a pas pu être enregistré.'),
-      );
+      this.refusal.set(httpErrorMessage(error, 'L’ordre du dossier n’a pas pu être enregistré.'));
       this.shown.set([{ ...this.display() }]);
     } finally {
       this.busy.set(false);

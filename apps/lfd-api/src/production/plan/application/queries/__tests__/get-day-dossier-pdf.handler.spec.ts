@@ -6,6 +6,7 @@ import {
   producibleOrder,
 } from "../../../../channels/commerce/__tests__/producible-order.fixture.js";
 import type { CatalogFamilyView } from "@lfd/contracts";
+import { ProductionDisplaySettings } from "../../../../shared/print/index.js";
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
 import { instantToLocal } from "@lfd/contracts";
 
@@ -109,6 +110,7 @@ function setup(
   deliveryNotes = FixedPlannedDeliveryNotes.forEveryOrder(),
   tranches = new FixedTrancheReading(),
   born = new FixedDeliveryNotesBorn(),
+  display = new InMemoryDisplaySettings(),
 ): {
   handler: GetDayDossierPdfHandler;
   store: InMemoryProductionStore;
@@ -122,7 +124,7 @@ function setup(
     new FixedResupplyPrintColors(),
     new FixedPaperLogo(),
     deliveryNotes,
-    new InMemoryDisplaySettings().reader(),
+    display.reader(),
     tranches,
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
     new FixedDossierCopySettings(),
@@ -244,6 +246,28 @@ describe("GetDayDossierPdfHandler", () => {
     const paper = await handler.execute(new GetDayDossierPdfQuery(DAY));
     expect(pdfPages(paper.bytes).join("")).not.toContain("BON DE LIVRAISON");
     expect(store.objects.size).toBe(0);
+  });
+
+  it("réglé sans BL, il ne les lit pas, ne les attend pas, et se range", async () => {
+    const notes = FixedPlannedDeliveryNotes.forEveryOrder();
+    const { handler, store } = setup(
+      closedDay(),
+      new FixedOrderPrintColors(),
+      notes,
+      new FixedTrancheReading(),
+      new FixedDeliveryNotesBorn(["ord_1"]),
+      new InMemoryDisplaySettings(
+        ProductionDisplaySettings.of({
+          showSubcategories: false,
+          grouping: "shelf",
+          dossierHiddenParts: ["deliveryNotes"],
+        }),
+      ),
+    );
+    const paper = await handler.execute(new GetDayDossierPdfQuery(DAY));
+    expect(pdfPages(paper.bytes).join("")).not.toContain("BON DE LIVRAISON");
+    expect(notes.asked).toEqual([]);
+    expect(store.objects.size).toBe(1);
   });
 
   // Régression : un dossier tiré dans les minutes entre l'arrêt et la

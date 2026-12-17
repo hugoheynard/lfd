@@ -200,6 +200,17 @@ describe('le contenu du dossier (production_display_settings.updated)', () => {
       'Colette Martin a retiré du dossier les pages par tranche horaire',
     );
   });
+
+  it('nomme les parties retirées et celles remises', () => {
+    const changed = fact('production_display_settings.updated', {
+      ...base,
+      dossierHiddenParts: ['cover', 'deliveryNotes'],
+      previous: { ...base, dossierHiddenParts: ['cover', 'crates'] },
+    });
+    expect(sentence(changed)).toBe(
+      'Colette Martin a retiré du dossier : BL et a remis au dossier : récupération de contenant',
+    );
+  });
 });
 
 describe('le suivi du fournil (production_tracking_settings.updated)', () => {

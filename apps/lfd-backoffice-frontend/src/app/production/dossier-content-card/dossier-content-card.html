@@ -2,8 +2,8 @@
   <fold-element-title
     cardHeader
     variant="title"
-    title="Contenu du dossier"
-    subtitle="Ce que porte le dossier de production du jour, et dans quel ordre. Un dossier déjà rangé ne change pas."
+    title="Ordre du dossier"
+    subtitle="Dans quel ordre sortent les produits et les fiches. Un dossier déjà rangé ne change pas."
   />
 
   @for (view of shown(); track view) {
@@ -14,14 +14,6 @@
       (checkedChange)="setAlphabetical($event)"
       [disabled]="!canWrite() || busy()"
       data-dossier-alphabetical
-    />
-    <fold-checkbox
-      label="Inclure les pages « par tranche horaire »"
-      hint="Le calendrier derrière les totaux de chaque catégorie. Décoché, il reste possible de le cocher pour un tirage."
-      [checked]="view.dossierCalendar ?? true"
-      (checkedChange)="setCalendar($event)"
-      [disabled]="!canWrite() || busy()"
-      data-dossier-calendar
     />
     <fold-select
       label="Ordre des fiches de commande"

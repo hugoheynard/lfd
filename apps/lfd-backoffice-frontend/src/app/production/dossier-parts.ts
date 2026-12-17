@@ -1,5 +1,8 @@
 import {
+  HIDEABLE_DOSSIER_PARTS,
   MAX_DOSSIER_COPIES,
+  type ProductionDisplayPayload,
+  type ProductionDisplayView,
   type ProductionDossierCopyCounts,
   type ProductionDossierPart,
   type ProductionPrintOptionsView,
@@ -61,4 +64,34 @@ export function isCopyCount(value: number | null | undefined): value is number {
     value >= 1 &&
     value <= MAX_DOSSIER_COPIES
   );
+}
+
+/** Les parties que la maison tire : ni retirées, ni calendriers éteints. */
+export function activePartsOf(display: ProductionDisplayView): ReadonlySet<ProductionDossierPart> {
+  const hidden: readonly ProductionDossierPart[] = display.dossierHiddenParts ?? [];
+  const calendar = display.dossierCalendar ?? true;
+  return new Set(
+    ALL_PARTS.filter((part) => !hidden.includes(part) && (calendar || part !== 'calendar')),
+  );
+}
+
+/**
+ * Ce qu'un clic sur une partie envoie : les calendriers ont leur réglage à
+ * eux, les autres parties partagent la liste de celles qu'on retire.
+ */
+export function partToggle(
+  display: ProductionDisplayView,
+  part: ProductionDossierPart,
+  active: boolean,
+): Pick<ProductionDisplayPayload, 'dossierCalendar' | 'dossierHiddenParts'> {
+  if (part === 'calendar') {
+    return { dossierCalendar: active };
+  }
+  const hidden = new Set<ProductionDossierPart>(display.dossierHiddenParts ?? []);
+  if (active) {
+    hidden.delete(part);
+  } else {
+    hidden.add(part);
+  }
+  return { dossierHiddenParts: HIDEABLE_DOSSIER_PARTS.filter((known) => hidden.has(known)) };
 }

@@ -4,11 +4,22 @@
   gap: var(--fold-space-md);
 }
 
-/* Les sept parties, deux à trois par ligne selon la largeur. */
-.grid {
+/* Une partie par ligne, deux colonnes quand la largeur le permet. */
+.parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--fold-space-md) var(--fold-space-xl);
+}
+
+.part {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
   gap: var(--fold-space-md);
+}
+
+.count {
+  flex: 0 0 7rem;
 }
 
 .note {

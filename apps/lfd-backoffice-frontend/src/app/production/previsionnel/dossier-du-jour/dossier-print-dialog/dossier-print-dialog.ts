@@ -237,7 +237,9 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
       if (options.functionSheets.length === 0) {
         this.togglePart('functionSheets', false);
       } else if (!hadSheets) {
-        this.togglePart('functionSheets', true);
+        // Une fiche arrive pendant que la fenêtre est ouverte : sauf si la
+        // maison retire cette partie.
+        this.togglePart('functionSheets', housePartsOf(options).includes('functionSheets'));
       }
       this.sinceRun.set(options.prints.at(-1)?.run ?? null);
       if (this.ordersMode() === 'since' && (options.arrested || options.prints.length === 0)) {

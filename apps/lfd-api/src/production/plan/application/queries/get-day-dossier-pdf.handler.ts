@@ -24,7 +24,7 @@ import { GetDayDossierPdfQuery } from "./get-day-dossier-pdf.query.js";
  * l'abonné du commerce les fait naître après l'arrêt, en différé, et un
  * dossier tiré entre-temps sortait sans BL sans le dire. L'e-mail obéit à la
  * même règle (`ensureDeliveryNotesBorn`). Une fois rangé, il est relu sans
- * cette lecture. Un extrait qui demande les BL obéit à la même règle ; un
+ * cette lecture ; réglé sans BL, il ne les attend pas. Un extrait qui demande les BL obéit à la même règle ; un
  * extrait sans BL se tire tout de suite.
  *
  * @throws {DossierDeliveryNotesPendingError} des BL ne sont pas encore nés.
@@ -46,13 +46,16 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
     const slot = dayDossierSlotOf(day);
     if (await this.renderer.isHouseDossier(query.selection)) {
       return this.archive.storedOr(slot, async () => {
-        await this.ensureNotesBorn(day);
+        if ((await this.renderer.houseParts()).has("deliveryNotes")) {
+          await this.ensureNotesBorn(day);
+        }
         return this.renderer.dossierOf(day);
       });
     }
     // Tiré d'abord : une sélection fausse est refusée pour ce qu'elle est.
     const { bytes } = await this.renderer.dossierOf(day, query.selection);
-    if (partsOf(query.selection).has("deliveryNotes")) {
+    const parts = partsOf(query.selection, await this.renderer.houseParts());
+    if (parts.has("deliveryNotes")) {
       await this.ensureNotesBorn(day);
     }
     return { bytes, fileName: slot.fileName.replace(/\.pdf$/u, "-extrait.pdf") };

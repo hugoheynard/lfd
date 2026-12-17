@@ -309,6 +309,17 @@ export const DOSSIER_SHEET_ORDER = domain('ordre des fiches du dossier', {
   due_time_customer: 'Par heure prévue, puis par client',
 });
 
+/** Une partie retirée du dossier du jour (`production_display_settings.updated`). */
+export const DOSSIER_PART = domain('partie du dossier', {
+  cover: 'Couverture',
+  recap: 'Totaux par rayon',
+  orders: 'Fiches de commande',
+  deliveryNotes: 'BL',
+  resupplies: 'Fiches de réassort',
+  functionSheets: 'Fiches de fonction',
+  crates: 'Récupération de contenant',
+});
+
 /**
  * Le niveau de suivi du fournil ou d'un poste (`production_tracking_settings.updated`,
  * `production_workstation.tracking_level_set`).
@@ -433,6 +444,7 @@ export const ORDERS_VALUES: ValueFamily = {
     PRODUCTION_GROUPING,
     DOSSIER_LINE_ORDER,
     DOSSIER_SHEET_ORDER,
+    DOSSIER_PART,
     PRODUCTION_TRACKING_LEVEL,
     PRODUCTION_TRANCHE_MODE,
     DOSSIER_RECIPIENT_KIND,

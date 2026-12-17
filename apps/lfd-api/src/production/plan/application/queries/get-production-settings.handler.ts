@@ -68,7 +68,20 @@ export class GetProductionSettingsHandler implements IQueryHandler<
 
 /** Le rangement tel que l'écran des réglages le lit. */
 function displayView(display: ProductionDisplaySettings): ProductionDisplayView {
-  const { showSubcategories, grouping, dossierLineOrder, dossierCalendar, dossierSheetOrder } =
-    display;
-  return { showSubcategories, grouping, dossierLineOrder, dossierCalendar, dossierSheetOrder };
+  const {
+    showSubcategories,
+    grouping,
+    dossierLineOrder,
+    dossierCalendar,
+    dossierSheetOrder,
+    dossierHiddenParts,
+  } = display;
+  return {
+    showSubcategories,
+    grouping,
+    dossierLineOrder,
+    dossierCalendar,
+    dossierSheetOrder,
+    dossierHiddenParts: [...dossierHiddenParts],
+  };
 }

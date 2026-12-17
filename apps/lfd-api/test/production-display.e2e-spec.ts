@@ -29,6 +29,7 @@ const DOSSIER = {
   dossierLineOrder: "quantity",
   dossierCalendar: true,
   dossierSheetOrder: "reference",
+  dossierHiddenParts: [],
 };
 
 const stubAdminVerifier = {
@@ -153,6 +154,7 @@ describe("Réglages › Production › Rangement des fiches", () => {
       dossierLineOrder: "alphabetical",
       dossierCalendar: false,
       dossierSheetOrder: "due_time_customer",
+      dossierHiddenParts: ["cover", "deliveryNotes"],
     };
     await staff()
       .put(DISPLAY)
@@ -193,5 +195,36 @@ describe("Réglages › Production › Rangement des fiches", () => {
         },
       }),
     ).rejects.toThrow(/production_display_settings_dossier_sheet_order/u);
+  });
+
+  it("refuse un dossier sans aucune partie, en disant quoi faire", async () => {
+    const refused = await staff()
+      .put(DISPLAY)
+      .send({
+        showSubcategories: false,
+        dossierCalendar: false,
+        dossierHiddenParts: [
+          "cover",
+          "recap",
+          "orders",
+          "deliveryNotes",
+          "resupplies",
+          "functionSheets",
+          "crates",
+        ],
+      })
+      .expect(409);
+    expect(refused.text).toContain("au moins une partie");
+
+    await expect(
+      ctx.prisma.productionDisplaySettings.create({
+        data: {
+          key: "house",
+          dossierHiddenParts: ["calendar"],
+          updatedAt: new Date(),
+          updatedByStaffId: E2E_STAFF_ID,
+        },
+      }),
+    ).rejects.toThrow(/production_display_settings_dossier_hidden_parts/u);
   });
 });

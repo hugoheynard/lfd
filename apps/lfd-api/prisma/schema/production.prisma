@@ -890,6 +890,9 @@ model ProductionDisplaySettings {
   /// L'ordre des fiches de commande du dossier du jour : `reference`,
   /// `due_time`, `customer` ou `due_time_customer` — CHECK en base.
   dossierSheetOrder String   @default("reference") @map("dossier_sheet_order")
+  /// Les parties que le dossier du jour ne porte pas — CHECK en base ; les
+  /// pages « par tranche horaire » ont leur colonne, `dossier_calendar`.
+  dossierHiddenParts String[] @default([]) @map("dossier_hidden_parts")
   updatedAt         DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
   updatedByStaffId  String   @map("updated_by_staff_id")

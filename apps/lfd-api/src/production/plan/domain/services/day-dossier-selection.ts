@@ -76,9 +76,17 @@ export function copiesOf(selection: DossierSelection, part: DossierPart): number
 
 const ALL_PARTS: ReadonlySet<DossierPart> = new Set(DOSSIER_PARTS);
 
-/** Les parties du dossier de la maison : sans les pages « par tranche horaire » si le réglage les retire. */
-export function housePartsOf(calendar: boolean): ReadonlySet<DossierPart> {
-  return calendar ? ALL_PARTS : new Set(DOSSIER_PARTS.filter((part) => part !== "calendar"));
+/**
+ * Les parties du dossier de la maison : sans celles que le réglage retire
+ * (`hidden`), ni les pages « par tranche horaire » quand `calendar` est faux.
+ */
+export function housePartsOf(
+  calendar: boolean,
+  hidden: readonly DossierPart[] = [],
+): ReadonlySet<DossierPart> {
+  return new Set(
+    DOSSIER_PARTS.filter((part) => !hidden.includes(part) && (calendar || part !== "calendar")),
+  );
 }
 
 /** Les parties de ce tirage : celles qu'il nomme, ou celles de la maison. */

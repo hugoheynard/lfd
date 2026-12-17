@@ -461,10 +461,16 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'reglages/production/fournil': 'production_settings:read',
   // Les raccourcis du fournil (plan des raccourcis, S1, 2026-10-28).
   'reglages/production/raccourcis': 'production_settings:read',
+  // Le Plan de production et ses onglets (Hugo, 2026-12-17) : coquille
+  // ouverte, chaque onglet gardé — les postes ont leur droit à part.
+  'reglages/production/plan': OPEN,
+  'reglages/production/plan/arret': 'production_settings:read',
+  'reglages/production/plan/dossier': 'production_settings:read',
+  'reglages/production/plan/envoi': 'production_settings:read',
   // Les postes du fournil (plan des postes, § 3.8), un réglage depuis le 2026-11-17.
-  'reglages/production/postes': 'production_workstations:read',
+  'reglages/production/plan/postes': 'production_workstations:read',
   // La simulation du dossier de prod, une page des Réglages (2026-11-17).
-  'reglages/production/simulation': 'production_workstations:read',
+  'reglages/production/plan/simulation': 'production_workstations:read',
   'reglages/niveau-de-suivi': 'production_settings:read',
   'reglages/niveau-de-suivi/apercu': 'production_settings:read',
   // LE COMPTOIR non plus : la file de retrait (`handover_counter`) et la
@@ -753,6 +759,9 @@ describe("l'arbre de routes du back-office", () => {
       ['commandes/jour-meme', '/reglages/commandes/qui-commande'],
       // Réglages › Production (2026-10-13) : l'entrée de la section.
       ['production', '/reglages/production/fournil'],
+      // Les adresses d'avant les onglets du Plan de production.
+      ['production/postes', '/reglages/production/plan/postes'],
+      ['production/simulation', '/reglages/production/plan/simulation'],
       // Réglages › Comptoir : l'entrée de la section, le suivi du stock.
       ['comptoir', '/reglages/comptoir/suivi-du-stock'],
       // Revenus en Réglages › Commercial le 2026-10-13 : l'entrée de la section.
@@ -775,7 +784,7 @@ describe("l'arbre de routes du back-office", () => {
     // Partie aux Réglages le 2026-11-17 (Hugo) ; `?filtre=` suit la redirection.
     const prodManager = routes.find((route) => route.path === 'prod-manager');
     const old = (prodManager?.children ?? []).find((child) => child.path === 'postes');
-    expect(old?.redirectTo).toBe('/reglages/production/postes');
+    expect(old?.redirectTo).toBe('/reglages/production/plan/postes');
     expect(old?.loadComponent).toBeUndefined();
   });
 
