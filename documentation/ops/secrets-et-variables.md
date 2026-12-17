@@ -70,8 +70,9 @@ jetons en circulation.
 
 ⚠️ **`lfc-b2b.pages.dev` n'est pas la boutique.** Elle répond encore, mais sert
 une build **différente et plus ancienne**, qu'aucun workflow ne met à jour —
-vérifié le 2026-12-16 en comparant les bundles servis. Elle reste tolérée en
-CORS sous le nom `LEGACY_B2B_FRONT`, marquée à retirer.
+vérifié le 2026-12-16 en comparant les bundles servis. Elle est
+absente de la liste CORS (décidé par Hugo le 2026-12-17) : le navigateur refuse
+ses appels à l'API.
 
 ### Ces URL sont recopiées chez Auth0, et rien ne le rappelle 🔴
 

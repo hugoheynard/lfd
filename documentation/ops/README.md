@@ -62,8 +62,6 @@ app iPhone) et
   [`plan-ecran-de-mise-a-jour.md`](plan-ecran-de-mise-a-jour.md) — « mise à
   jour en cours » distinct de « en panne ».
 - `container/` **échappe à ESLint et Prettier** dans les deux backends.
-- `LEGACY_B2B_FRONT` (`lfc-b2b.pages.dev`) reste autorisée en CORS : une build
-  qu'aucun workflow ne met à jour.
 - Le **parcours utilisateur complet**, connexion Auth0 comprise, n'a jamais été
   vérifié de bout en bout.
 - **Faire servir la zone.** Le domaine est là ; aucune des sept choses

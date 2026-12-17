@@ -125,7 +125,7 @@ export const DEV_CORS_ORIGINS: string[] = [
  * d'environnement : une seule source de vérité, zéro câblage CI pour le CORS.
  *
  * Noms de projet Pages (cf. `.github/workflows/deploy_*_frontend*.yml`) :
- * `lfc-b2b` (boutique), `lfd-backoffice` (staff), `lfc-pim`. Quand un domaine
+ * `lfc-ecommerce` (boutique), `lfd-backoffice` (staff), `lfc-pim`. Quand un domaine
  * custom est branché (ex. `b2b.lafoliedouce.eu`), l'AJOUTER ici — le navigateur
  * envoie l'`Origin` du domaine réellement visité.
  */
@@ -159,17 +159,6 @@ export const PROD_FRONT_ORIGINS = {
   b2bAdminFront: "https://lfd-backoffice.com",
   pimFront: "https://lfc-pim.pages.dev",
 } as const;
-
-/**
- * Ancienne adresse de la boutique, servie par un déploiement que nos workflows
- * ne mettent plus à jour (probablement l'autre compte Cloudflare, celui qui
- * hébergeait aussi l'ancienne base). Gardée le temps que les liens déjà
- * distribués cessent d'être suivis.
- *
- * ⚠️ À RETIRER. Autoriser en CORS une origine dont on ne maîtrise plus le
- * contenu déployé, c'est faire confiance à du code qu'on ne relit plus.
- */
-const LEGACY_B2B_FRONT = "https://lfc-b2b.pages.dev";
 
 /**
  * L'ancienne adresse du back-office, gardée le temps de la bascule vers
@@ -223,7 +212,6 @@ export const PROD_CORS_ORIGINS: string[] = [
   PROD_FRONT_ORIGINS.b2bAdminFront,
   BACKOFFICE_PAGES_FRONT,
   PROD_FRONT_ORIGINS.pimFront,
-  LEGACY_B2B_FRONT,
   LEGACY_B2B_ADMIN_FRONT,
   ZONE_CLIENT_FRONT,
 ];

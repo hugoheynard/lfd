@@ -73,13 +73,17 @@ Vérifiée en production, préflight par préflight — **rejouée le 2026-12-16
 | `lfd-backoffice.com`       | autorisée — **le back-office**                   |
 | `lfd-backoffice.pages.dev` | autorisée — le projet Pages du back-office       |
 | `lfc-b2b-admin.pages.dev`  | autorisée — **héritée, morte au DNS, à retirer** |
-| `lfc-b2b.pages.dev`        | autorisée — **héritée, à retirer**               |
+| `lfc-b2b.pages.dev`        | refusée — une build que rien ne met plus à jour  |
 | `lfc-b2b-eu7.pages.dev`    | refusée — ancienne boutique, morte au DNS        |
 | `evil.example`             | refusée                                          |
 
 🔴 **Le tableau nomme les origines réellement servies.** Une liste blanche qui
 en oublie une se lit encore comme juste, parce que tout marche — et le jour où
 on la resserre, on retire la mauvaise ligne.
+
+⚠️ `lfc-b2b.pages.dev` est retirée de la liste (décidé par Hugo le 2026-12-17). La
+production la refuse à partir du déploiement de l'API qui porte ce retrait :
+rejouer son préflight juste après.
 
 ⚠️ `lfc-b2b-admin.pages.dev`, l'ancienne adresse du back-office, reste
 **autorisée** alors qu'elle ne résout plus : la retirer est un geste sur une
