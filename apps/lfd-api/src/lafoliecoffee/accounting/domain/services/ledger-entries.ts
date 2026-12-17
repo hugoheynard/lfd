@@ -18,7 +18,7 @@ export interface LedgerVatCategory {
 
 /**
  * Une pièce émise telle que l'export la lit — le modèle propre au service,
- * que la lecture du mois remplit. Un avoir est en POSITIF : l'écriture inverse
+ * que la lecture des pièces remplit. Un avoir est en POSITIF : l'écriture inverse
  * le sens, pas le signe.
  */
 export interface LedgerDocument {
@@ -35,7 +35,7 @@ export interface LedgerDocument {
   readonly categories: readonly LedgerVatCategory[];
   /**
    * Les comptes de produit de l'activité de la pièce, en vigueur à son jour
-   * d'émission ; un taux absent refuse l'export.
+   * d'émission ; un taux absent retient la pièce.
    */
   readonly salesAccounts: readonly RateAccount[];
 }
@@ -52,10 +52,8 @@ export interface LedgerLine {
 }
 
 /**
- * Les lignes d'écriture de TOUTES les pièces du mois, dans l'ordre reçu.
- *
- * Tout ou rien : la première pièce refusée refuse l'export entier — un
- * fichier à trous passerait chez le cabinet pour complet.
+ * Les lignes d'écriture de toutes ces pièces, dans l'ordre reçu. La première
+ * pièce refusée refuse le lot : l'appelant écarte avant celles qu'il retient.
  *
  * @throws {UnknownVatRateInLedgerError} un taux sans compte.
  * @throws {UnbalancedLedgerDocumentError} une pièce qui ne s'équilibre pas.

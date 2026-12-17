@@ -29,17 +29,20 @@ flowchart LR
 majuscules, accents et ligatures convertis (`É→E`, `Œ→OE`, `Æ→AE`, `ß→SS`),
 forme juridique retirée, seulement `A-Z` et `0-9`.
 
-| Raison sociale         | Proposition        |
-| ---------------------- | ------------------ |
-| La Folie Douce SAS     | `CLAFOLIEDOUCE`    |
-| S.A.R.L. L'Étoile & Co | `CLETOILECO`       |
-| Cœur des Alpes         | `CCOEURDESALPES`   |
-| Commune de Megève      | `CCOMMUNEDEMEGEVE` |
+| Raison sociale         | Proposition     |
+| ---------------------- | --------------- |
+| La Folie Douce SAS     | `CLAFOLIEDOUCE` |
+| S.A.R.L. L'Étoile & Co | `CLETOILECO`    |
+| Cœur des Alpes         | `CCOEURDESALPE` |
+| Commune de Megève      | `CCOMMUNEDEMEG` |
 
 - La forme juridique se retire comme **mot entier**, une fois au début et une
   fois à la fin, avec ou sans points : `SAS`, `SASU`, `SARL`, `EURL`, `SA`,
   `SNC`, `SCI`, `SCOP`, `EI`, `EIRL`, `SELARL`. « Sasha » garde son « sa ».
-- Un nom déjà pris reçoit `-2`, puis `-3`.
+- **13 caractères au plus** : `C` et 12 (Hugo, 2026-12-17). Le logiciel du
+  cabinet coupe au-delà.
+- Un nom déjà pris reçoit `-2`, puis `-3`, compris dans les 13 :
+  `CCOMMUNEDEM-2`.
 - Un nom vide ou sans caractère latin n'a pas de proposition : la comptabilité
   saisit le code. Rien n'est inventé, et rien ne bloque définitivement.
 
@@ -84,13 +87,14 @@ Table `public.payer_ledger_account`, écrite par `lafoliecoffee/accounting`
 seule : `payer_company_id` (clé primaire), `code` (unique), `source_name`,
 `siren`, `assigned_at`, `assigned_by_staff_id`. Un déclencheur refuse `UPDATE`
 et `DELETE`. Corriger un code validé par erreur demande donc une migration et
-l'accord du cabinet.
+l'accord du cabinet. `previous_code` garde le code d'avant la coupe à 13
+caractères (migration `20261226090000`), pour ceux qui étaient plus longs.
 
 ### 2.5 À l'export
 
-Un client sans code refuse le mois entier (409, code d'erreur dédié) ; le
-message nomme les clients et renvoie à l'écran « Codes comptables ». Aucun
-compte par défaut. L'émission des factures n'est pas touchée.
+Les pièces d'un client sans code restent à exporter ; l'écran les nomme et mène à
+« Codes comptables ». Aucun compte par défaut. L'émission des factures n'est pas
+touchée.
 
 ## 3. Où ça vit
 
@@ -98,7 +102,7 @@ compte par défaut. L'émission des factures n'est pas touchée.
   (la proposition et la forme), `domain/entities/ledger-code-register.ts`
   (un client, un code).
 - **Lectures** : `InvoicedPayers` (canal `invoicing`) rend les payeurs facturés
-  sous le nom de leur plus ancienne pièce ; `EntityMonthLedger` rend le payeur
+  sous le nom de leur plus ancienne pièce ; `EntityLedger` rend le payeur
   de chaque pièce ; l'export joint les deux en mémoire.
 - **HTTP** : `admin-ledger-accounts.controller.ts` (`GET`, `POST`, `GET export`).
 - **Écran** : `comptabilite/codes-comptables/`, sous Finance.
@@ -108,12 +112,7 @@ compte par défaut. L'émission des factures n'est pas touchée.
 
 ## 4. Reste à faire
 
-- **Necoh** : la longueur maximale d'un compte dans INGENEO, si le tiret est
-  accepté, et si les comptes doivent exister avant l'import. La borne actuelle
-  (`LEDGER_CODE_MAX_LENGTH`, 32 caractères) est technique. Pas de tiret après
-  le `C` (Hugo, 2026-12-11, migration `20261211190000`) ; le rang d'un homonyme
-  garde le sien (`CLECHALET-2`). Des codes sont déjà figés : si la réponse les contredit, les corriger demande une migration.
-- **Le cabinet a importé jusqu'à `FA-CRZ-2026-000029`** (Hugo, 2026-12-17) : les
-  codes de ces pièces sont chez lui, en changer un ouvre un second compte.
-- **Une borne de 13 caractères, `C` compris** (Hugo, 2026-12-17), pas encore
-  bâtie : [`plan-export-comptable-sans-doublon.md`](plan-export-comptable-sans-doublon.md), § 5.
+- **Necoh** : le tiret d'un homonyme (`CLECHALET-2`) est-il accepté ? Aucun client
+  déjà importé n'en a (Hugo, 2026-12-17).
+- **Le cabinet a importé jusqu'à `FA-CRZ-2026-000029`** (Hugo, 2026-12-17), les
+  codes trop longs coupés : la migration fait la même coupe.

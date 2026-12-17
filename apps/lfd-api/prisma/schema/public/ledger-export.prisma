@@ -1,0 +1,48 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Les exports comptables générés (journal VE3), et les pièces de chacun.
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/lafoliecoffee/accounting/`. Un clic écrit un export et
+// ses pièces dans une transaction ; rien ne se modifie ni ne s'efface ensuite
+// (déclencheurs `ledger_export_immutable` et `ledger_export_piece_immutable`).
+
+/// Un fichier généré, gardé à l'octet près.
+model LedgerExport {
+  /// ULID.
+  id               String   @id
+  /// `VE3-2026-0001` : une suite par année, toutes sociétés confondues.
+  reference        String   @unique
+  /// La référence, la première pièce, la dernière.
+  fileName         String   @map("file_name")
+  /// La société émettrice, OPAQUE : elle est au bloc `legal-entities`.
+  legalEntityId    String   @map("legal_entity_id")
+  createdAt        DateTime @map("created_at") @db.Timestamptz(3)
+  createdByStaffId String   @map("created_by_staff_id")
+  pieceCount       Int      @map("piece_count")
+  /// Factures moins avoirs.
+  netTtcCents      Int      @map("net_ttc_cents")
+  firstNumber      String   @map("first_number")
+  lastNumber       String   @map("last_number")
+  /// Le texte exact du fichier, BOM compris.
+  csv              String
+
+  pieces LedgerExportPiece[]
+
+  @@index([legalEntityId])
+  @@map("ledger_export")
+  @@schema("public")
+}
+
+/// Une pièce partie. `invoice_id` en clé primaire : elle ne part qu'une fois.
+model LedgerExportPiece {
+  /// La facture ou l'avoir, OPAQUE : la pièce est au bloc `invoicing`.
+  invoiceId     String @id @map("invoice_id")
+  invoiceNumber String @map("invoice_number")
+  exportId      String @map("export_id")
+
+  export LedgerExport @relation(fields: [exportId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([exportId])
+  @@map("ledger_export_piece")
+  @@schema("public")
+}

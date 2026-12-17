@@ -1,46 +1,90 @@
 <div class="ledger-export">
   <div class="ledger-export-row">
-    <fold-listbox
-      label="Entité émettrice"
-      placeholder="Choisir…"
-      [options]="entityOptions()"
-      [value]="entityId()"
-      (selectionChange)="chooseEntity($event)"
-    />
-    <fold-listbox
-      label="Mois"
-      [options]="monthOptions"
-      [value]="month()"
-      (selectionChange)="chooseMonth($event)"
-    />
+    @if (entityOptions().length > 1) {
+      <fold-listbox
+        label="Entité émettrice"
+        placeholder="Choisir…"
+        [options]="entityOptions()"
+        [value]="entity()?.legalEntityId ?? null"
+        (selectionChange)="chooseEntity($event)"
+      />
+    }
+    @if (needsStart()) {
+      <fold-listbox
+        label="Premier fichier, jusqu'à"
+        placeholder="Choisir la facture…"
+        data-ledger-export-start
+        [options]="startOptions()"
+        [value]="upTo()"
+        (selectionChange)="chooseStart($event)"
+      />
+    }
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="solid"
+      data-ledger-export
+      [disabled]="!canExport()"
+      [loading]="busy()"
+      (click)="export()"
+    >
+      <fold-icon name="download" /> Export comptable
+    </button>
     <button
       foldButton
       type="button"
       size="sm"
       emphasis="outline"
-      data-ledger-export
-      [disabled]="!canExport()"
-      [loading]="busy()"
-      (click)="download()"
+      data-ledger-export-files
+      [attr.aria-expanded]="historyOpen()"
+      (click)="historyOpen.set(!historyOpen())"
     >
-      <fold-icon name="download" /> Export comptable du mois
+      Fichiers générés ({{ files().length }})
     </button>
+    @if (status(); as text) {
+      <span class="status" data-ledger-export-status>{{ text }}</span>
+    }
   </div>
 
-  @if (entitiesError(); as message) {
+  @if (needsStart()) {
+    <p class="status">
+      Ce premier fichier garde la trace de ce que le cabinet a déjà. Le suivant prendra tout ce qui
+      vient après.
+    </p>
+  }
+  @if (view() !== null && !canWrite()) {
+    <p class="status">Générer un fichier demande le droit d'écriture sur Finance de la société.</p>
+  }
+  @if (loadError(); as message) {
     <fold-callout variant="alert" announce>
       {{ message }}
-      <button actions foldButton type="button" size="sm" (click)="loadEntities()">Réessayer</button>
+      <button actions foldButton type="button" size="sm" (click)="load()">Réessayer</button>
     </fold-callout>
   }
   @if (exportError(); as message) {
-    <fold-callout variant="alert" announce data-ledger-export-error>
-      {{ message }}
+    <fold-callout variant="alert" announce data-ledger-export-error>{{ message }}</fold-callout>
+  }
+  @if (blocked().length > 0) {
+    <fold-callout variant="warning" data-ledger-export-blocked>
+      Ces pièces restent à exporter :
+      <ul class="blocked">
+        @for (group of blocked(); track group.message) {
+          <li>{{ group.numbers }} — {{ group.message }}</li>
+        }
+      </ul>
       @if (codesMissing()) {
         <a actions routerLink="/finance/codes-comptables" data-ledger-export-codes>
           Ouvrir les codes comptables
         </a>
       }
     </fold-callout>
+  }
+  @if (historyOpen()) {
+    <app-ledger-export-history
+      [files]="files()"
+      [downloading]="downloading()"
+      (download)="download($event)"
+    />
   }
 </div>

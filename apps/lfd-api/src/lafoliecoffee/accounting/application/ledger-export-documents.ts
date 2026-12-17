@@ -1,10 +1,17 @@
 import type { LedgerPiece } from "../../../invoicing/channels/readings/index.js";
+import { AppError } from "../../../platform/shared/errors/app-error.js";
 import {
   LedgerActivityMissingError,
-  MissingLedgerCodesError,
+  MissingLedgerCodeError,
+  SundryCustomersLedgerCodeMissingError,
 } from "../domain/errors/ledger-export-errors.js";
 import type { RateAccount } from "../domain/services/ledger-accounts.js";
-import type { LedgerDocument } from "../domain/services/ledger-entries.js";
+import { ledgerCsv } from "../domain/services/ledger-csv.js";
+import {
+  documentEntries,
+  type LedgerDocument,
+  type LedgerLine,
+} from "../domain/services/ledger-entries.js";
 import {
   BTOB_SALES_ACTIVITY_ID,
   type AccountingActivity,
@@ -13,47 +20,82 @@ import {
 /** `381` : un avoir (UNTDID 1001). */
 const CREDIT_NOTE = "381";
 
-/** Ce que l'export sait des pièces du mois, lu avant d'écrire une ligne. */
+/** Ce que l'export sait des pièces d'une société, lu avant d'écrire une ligne. */
 export interface LedgerExportFacts {
+  /** La raison sociale de la société émettrice, pour les refus. */
+  readonly entityName: string;
   /** Le code figé de chaque payeur — société ou ponctuel `own`. */
   readonly codes: ReadonlyMap<string, string>;
-  /** Les ponctuels « clients divers » du mois. */
+  /** Les ponctuels « clients divers ». */
   readonly sundryPayers: ReadonlySet<string>;
-  /** Le code « clients divers » de la société ; `null` s'il n'y en a pas besoin. */
+  /** Le code « clients divers » de la société ; `null` s'il n'est pas réglé. */
   readonly sundryCode: string | null;
   /** L'activité de chaque pièce libre ; une pièce absente est une pièce de bons. */
   readonly pieceActivities: ReadonlyMap<string, string>;
   readonly activities: ReadonlyMap<string, AccountingActivity>;
 }
 
+/** Une pièce prête, avec ses écritures. */
+export interface ReadyLedgerPiece {
+  readonly piece: LedgerPiece;
+  readonly lines: readonly LedgerLine[];
+}
+
+/** Une pièce qui ne peut pas partir, et pourquoi. */
+export interface BlockedLedgerPiece {
+  readonly piece: LedgerPiece;
+  readonly reason: AppError;
+}
+
+export interface LedgerTriage {
+  readonly ready: readonly ReadyLedgerPiece[];
+  readonly blocked: readonly BlockedLedgerPiece[];
+}
+
 /**
- * Les pièces, chacune sous le code de son payeur — jamais recalculé du nom —
- * et sous les comptes de produit de son activité en vigueur à son jour
- * d'émission (`plan-facture-libre.md`, § 2.8, § 2.10). Un ponctuel « clients
- * divers » prend le code commun de la société.
- *
- * @throws {MissingLedgerCodesError} des payeurs sans code, nommés.
- * @throws {LedgerActivityMissingError} l'activité d'une pièce est introuvable.
+ * Trie les pièces : celles dont l'écriture se fait, et celles qui restent à
+ * exporter, chacune avec l'erreur qui la retient. Une erreur qui n'est pas la
+ * nôtre remonte : elle ne dit rien de la pièce.
  */
-export function ledgerDocuments(
+export function triageLedgerPieces(
   pieces: readonly LedgerPiece[],
   facts: LedgerExportFacts,
-): readonly LedgerDocument[] {
-  const missing = new Map<string, string>();
-  const documents = pieces.flatMap((piece) => {
-    const code =
-      facts.codes.get(piece.payerCompanyId) ??
-      (facts.sundryPayers.has(piece.payerCompanyId) ? facts.sundryCode : null);
-    if (code === null) {
-      missing.set(piece.payerCompanyId, piece.buyerName);
-      return [];
+): LedgerTriage {
+  const ready: ReadyLedgerPiece[] = [];
+  const blocked: BlockedLedgerPiece[] = [];
+  for (const piece of pieces) {
+    try {
+      const lines = documentEntries(ledgerDocumentOf(piece, facts));
+      // Le fichier refuse un jour illisible : le savoir ici, pièce par pièce.
+      ledgerCsv(lines);
+      ready.push({ piece, lines });
+    } catch (reason) {
+      if (!(reason instanceof AppError)) {
+        throw reason;
+      }
+      blocked.push({ piece, reason });
     }
-    return [ledgerDocumentOf(piece, code, salesAccountsOf(piece, facts))];
-  });
-  if (missing.size > 0) {
-    throw new MissingLedgerCodesError([...missing.values()]);
   }
-  return documents;
+  return { ready, blocked };
+}
+
+/**
+ * Le compte du client : son code figé, jamais recalculé du nom. Un ponctuel
+ * « clients divers » prend le code commun de la société
+ * (`plan-facture-libre.md`, § 2.8, § 2.10).
+ */
+function customerAccountOf(piece: LedgerPiece, facts: LedgerExportFacts): string {
+  const own = facts.codes.get(piece.payerCompanyId);
+  if (own !== undefined) {
+    return own;
+  }
+  if (!facts.sundryPayers.has(piece.payerCompanyId)) {
+    throw new MissingLedgerCodeError(piece.buyerName);
+  }
+  if (facts.sundryCode === null) {
+    throw new SundryCustomersLedgerCodeMissingError(facts.entityName);
+  }
+  return facts.sundryCode;
 }
 
 /** Les comptes de produit de la pièce : ceux de son activité, à son jour d'émission. */
@@ -69,13 +111,9 @@ function salesAccountsOf(piece: LedgerPiece, facts: LedgerExportFacts): readonly
   });
 }
 
-function ledgerDocumentOf(
-  piece: LedgerPiece,
-  customerAccount: string,
-  salesAccounts: readonly RateAccount[],
-): LedgerDocument {
+function ledgerDocumentOf(piece: LedgerPiece, facts: LedgerExportFacts): LedgerDocument {
   return {
-    customerAccount,
+    customerAccount: customerAccountOf(piece, facts),
     kind: piece.type === CREDIT_NOTE ? "credit_note" : "invoice",
     number: piece.number,
     issuedOn: piece.issuedOn,
@@ -88,6 +126,6 @@ function ledgerDocumentOf(
       taxableBaseCents: share.taxableBaseCents,
       vatCents: share.vatCents,
     })),
-    salesAccounts,
+    salesAccounts: salesAccountsOf(piece, facts),
   };
 }

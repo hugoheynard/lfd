@@ -1,7 +1,7 @@
 <fold-page-layout title="Codes comptables" separator>
   <p description>
     Un code par client facturé, pour le cabinet. Une fois figé, un code ne change plus, même si la
-    raison sociale change. L'export VE3 refuse un mois tant qu'un de ses clients n'a pas de code.
+    raison sociale change. Les factures d'un client sans code restent à exporter.
   </p>
 
   @if (loadError(); as message) {

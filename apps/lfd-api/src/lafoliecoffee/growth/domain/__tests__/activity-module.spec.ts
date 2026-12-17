@@ -200,6 +200,7 @@ describe("moduleOf — la comptabilité", () => {
     ["collection_batch_attestation.withdrawn", "comptabilite"],
     ["payer.billing_mode_changed", "comptabilite"],
     ["payer.ledger_code_assigned", "comptabilite"],
+    ["ledger_export.created", "comptabilite"],
     // L'encaissement par carte et ses remboursements (plan M2, lot P1.b, 2026-11-10).
     ["card_payment.stopped", "comptabilite"],
     ["card_payment.settled_elsewhere", "comptabilite"],
@@ -207,7 +208,7 @@ describe("moduleOf — la comptabilité", () => {
     expect(moduleOf(type)).toBe(module);
   });
 
-  it("le filtre du module ne ramène que ses vingt-six préfixes", () => {
+  it("le filtre du module ne ramène que ses vingt-sept préfixes", () => {
     expect(prefixesOf("comptabilite")).toEqual([
       "legal_entity.",
       "payment_mandate.",
@@ -229,6 +230,7 @@ describe("moduleOf — la comptabilité", () => {
       "invoice.",
       "mandate_bank_export.",
       "account_bank_export.",
+      "ledger_export.",
       "bank_return_check.",
       "collection_batch_attestation.",
       "period_quote.",

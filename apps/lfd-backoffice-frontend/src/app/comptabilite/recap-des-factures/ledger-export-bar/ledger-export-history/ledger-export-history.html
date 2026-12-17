@@ -1,0 +1,43 @@
+@if (files().length === 0) {
+  <fold-empty-state
+    title="Aucun fichier généré"
+    subtitle="Le premier export comptable apparaîtra ici."
+  >
+    <fold-icon empty-icon name="receipt" />
+  </fold-empty-state>
+} @else {
+  <fold-card>
+    <fold-data-table
+      caption="Fichiers de l'export comptable"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="files()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="created" let-row>
+        {{ instant(of(row).createdAt) }}
+        @if (of(row).byName; as name) {
+          par {{ name }}
+        }
+      </ng-template>
+      <ng-template foldCell="file" let-row>{{ of(row).fileName }}</ng-template>
+      <ng-template foldCell="entity" let-row>{{ of(row).entityName }}</ng-template>
+      <ng-template foldCell="pieces" let-row>{{ of(row).pieceCount }}</ng-template>
+      <ng-template foldCell="amount" let-row>{{ euros(of(row).netTtcCents) }}</ng-template>
+      <ng-template foldCell="download" let-row>
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          icon="download"
+          emphasis="outline"
+          [attr.aria-label]="'Télécharger ' + of(row).fileName"
+          [attr.data-ledger-file]="of(row).id"
+          [disabled]="downloading() === of(row).id"
+          (click)="download.emit(of(row))"
+        ></button>
+      </ng-template>
+    </fold-data-table>
+  </fold-card>
+}

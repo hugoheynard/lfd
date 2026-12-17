@@ -11,7 +11,10 @@
 model PayerLedgerAccount {
   /// La société payeuse, OPAQUE : le code survit à sa fiche.
   payerCompanyId    String   @id @map("payer_company_id")
+  /// 13 caractères au plus (`CHECK payer_ledger_account_code_length`).
   code              String   @unique
+  /// Le code d'avant la coupe à 13 caractères ; NULL pour les autres.
+  previousCode      String?  @map("previous_code")
   /// La raison sociale lue sur la plus ancienne facture, dont le code est tiré.
   sourceName        String   @map("source_name")
   /// `company` | `one_off` (un acheteur ponctuel, `one_off_buyer`).

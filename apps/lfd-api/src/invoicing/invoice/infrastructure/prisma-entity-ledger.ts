@@ -1,10 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import {
-  EntityMonthLedger,
-  type LedgerPiece,
-} from "../../channels/readings/entity-month-ledger.js";
+import { EntityLedger, type LedgerPiece } from "../../channels/readings/entity-ledger.js";
 import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
 import {
   invoiceBuyerSchema,
@@ -41,40 +38,48 @@ interface LedgerRow {
   readonly vatBreakdown: unknown;
 }
 
+/** L'ordre des rangs : celui des numéros. */
+const RANK_ORDER = [{ year: "asc" }, { rank: "asc" }] as const;
+
 /**
- * Une requête, bornée sur `issued_on` (`DATE`, déjà un jour local, rendue à
- * minuit UTC), sur la société et sur l'application émettrice, dans l'ordre des rangs. La ventilation et
- * l'acheteur se relisent par les schémas de l'émission
- * (`invoice-json.schema.ts`) : une pièce hors schéma refuse le mois entier.
+ * La ventilation et l'acheteur se relisent par les schémas de l'émission
+ * (`invoice-json.schema.ts`) : une pièce hors schéma refuse tout le lot.
  */
 @Injectable()
-export class PrismaEntityMonthLedger extends EntityMonthLedger {
+export class PrismaEntityLedger extends EntityLedger {
   constructor(private readonly prisma: PrismaService) {
     super();
   }
 
-  async of(
-    legalEntityId: string,
-    issuingApplication: string,
-    year: number,
-    month: number,
-  ): Promise<readonly LedgerPiece[]> {
+  async idsByEntity(issuingApplication: string): Promise<ReadonlyMap<string, readonly string[]>> {
     const rows = await this.prisma.invoice.findMany({
-      where: {
-        legalEntityId,
-        issuingApplication,
-        issuedOn: { gte: firstDayOf(year, month), lt: firstDayOf(year, month + 1) },
-      },
+      where: { issuingApplication },
+      select: { id: true, legalEntityId: true },
+      orderBy: [...RANK_ORDER],
+    });
+    const byEntity = new Map<string, string[]>();
+    for (const { id, legalEntityId } of rows) {
+      const ids = byEntity.get(legalEntityId);
+      if (ids === undefined) {
+        byEntity.set(legalEntityId, [id]);
+      } else {
+        ids.push(id);
+      }
+    }
+    return byEntity;
+  }
+
+  async pieces(invoiceIds: readonly string[]): Promise<readonly LedgerPiece[]> {
+    if (invoiceIds.length === 0) {
+      return [];
+    }
+    const rows = await this.prisma.invoice.findMany({
+      where: { id: { in: [...invoiceIds] } },
       select: LEDGER_SELECT,
-      orderBy: [{ year: "asc" }, { rank: "asc" }],
+      orderBy: [...RANK_ORDER],
     });
     return rows.map(ledgerPieceOf);
   }
-}
-
-/** Minuit UTC du premier jour — la forme sous laquelle Prisma rend une `DATE`. */
-function firstDayOf(year: number, month: number): Date {
-  return new Date(Date.UTC(year, month - 1, 1));
 }
 
 function ledgerPieceOf(row: LedgerRow): LedgerPiece {

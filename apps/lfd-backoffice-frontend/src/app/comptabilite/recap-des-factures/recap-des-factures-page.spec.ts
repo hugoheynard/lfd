@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../issued-invoices.service';
-import { LegalEntitiesService } from '../legal-entities.service';
+import { LedgerExportsService } from '../ledger-exports.service';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
 
 /** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
@@ -87,7 +87,10 @@ async function render(
         useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },
       },
       // La barre d'export comptable lit les entités : aucune ici.
-      { provide: LegalEntitiesService, useValue: { list: () => Promise.resolve([]) } },
+      {
+        provide: LedgerExportsService,
+        useValue: { list: () => Promise.resolve({ entities: [], files: [] }) },
+      },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },

@@ -1,42 +1,81 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { LEDGER_EXPORT_MISSING_CODES } from '@lfd/backoffice-contracts';
-import type { LegalEntityView } from '@lfd/contracts';
+import {
+  LEDGER_EXPORT_MISSING_CODES,
+  type GenerateLedgerExportPayload,
+  type LedgerExportEntityView,
+  type LedgerExportFileView,
+  type LedgerExportsView,
+} from '@lfd/backoffice-contracts';
+import { FoldListboxComponent } from 'fold-ng';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { NamedBlob } from '../../../shared/download/named-blob';
-import { IssuedInvoicesService } from '../../issued-invoices.service';
-import { LegalEntitiesService } from '../../legal-entities.service';
+import { PermissionsStore } from '../../../auth/permissions.store';
+import { LedgerExportsService } from '../../ledger-exports.service';
 import { LedgerExportBar } from './ledger-export-bar';
 
 /**
- * Ce que la barre tient : une seule entité se présélectionne ; sans entité
- * choisie, le bouton reste grisé ; le fichier part sous le nom du serveur, pour
- * l'entité et le mois choisis (le mois précédent par défaut) ; un refus du
- * serveur, arrivé en `Blob`, s'affiche tel quel.
+ * Ce que la barre tient : un clic génère puis télécharge, sans mois ni
+ * confirmation ; le premier fichier d'une société demande où il s'arrête ; une
+ * pièce retenue se nomme avec sa raison ; un fichier gardé se retélécharge.
  */
 
-/** La barre ne lit que `id` et `name`. */
-type EntityName = Pick<LegalEntityView, 'id' | 'name'>;
-const entity = (id: string, name: string): EntityName => ({ id, name });
+const entity = (patch: Partial<LedgerExportEntityView> = {}): LedgerExportEntityView => ({
+  legalEntityId: 'le1',
+  name: 'La Folie Douce',
+  readyCount: 2,
+  blocked: [],
+  startChoices: null,
+  ...patch,
+});
 
-const previousMonth = (): string => {
-  const now = new Date();
-  const index = now.getUTCFullYear() * 12 + now.getUTCMonth() - 1;
-  return `${String(Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, '0')}`;
+const FILE: LedgerExportFileView = {
+  id: 'ex1',
+  reference: 'VE3-2026-0001',
+  fileName: 'VE3-2026-0001_FA-1_FA-2.csv',
+  entityName: 'La Folie Douce',
+  createdAt: '2026-12-17T10:00:00.000Z',
+  byName: 'Jeanne Martin',
+  pieceCount: 2,
+  netTtcCents: 1_000,
+  firstNumber: 'FA-1',
+  lastNumber: 'FA-2',
 };
 
-async function mount(
-  entities: readonly EntityName[],
-  ledgerExport: (entity: string, month: string) => Promise<NamedBlob>,
-): Promise<ComponentFixture<LedgerExportBar>> {
+class Api {
+  readonly generated: { readonly payload: GenerateLedgerExportPayload; readonly key: string }[] =
+    [];
+  readonly downloaded: string[] = [];
+  refusal: HttpErrorResponse | null = null;
+
+  constructor(private view: LedgerExportsView) {}
+
+  list(): Promise<LedgerExportsView> {
+    return Promise.resolve(this.view);
+  }
+
+  generate(payload: GenerateLedgerExportPayload, key: string): Promise<string> {
+    this.generated.push({ payload, key });
+    if (this.refusal !== null) return Promise.reject(this.refusal);
+    this.view = { entities: [entity({ readyCount: 0 })], files: [FILE] };
+    return Promise.resolve(FILE.id);
+  }
+
+  file(id: string): Promise<Blob> {
+    this.downloaded.push(id);
+    return Promise.resolve(new Blob(['x']));
+  }
+}
+
+async function mount(api: Api, canWrite = true): Promise<ComponentFixture<LedgerExportBar>> {
   TestBed.configureTestingModule({
     imports: [LedgerExportBar],
     providers: [
       provideRouter([]),
-      { provide: LegalEntitiesService, useValue: { list: () => Promise.resolve(entities) } },
-      { provide: IssuedInvoicesService, useValue: { ledgerExport } },
+      { provide: LedgerExportsService, useValue: api },
+      { provide: PermissionsStore, useValue: { can: () => canWrite } },
     ],
   });
   const fixture = TestBed.createComponent(LedgerExportBar);
@@ -44,10 +83,18 @@ async function mount(
   return fixture;
 }
 
-const button = (fixture: ComponentFixture<LedgerExportBar>): HTMLButtonElement => {
-  const element: unknown = fixture.nativeElement.querySelector('[data-ledger-export]');
-  if (!(element instanceof HTMLButtonElement)) throw new Error('bouton absent');
-  return element;
+const element = (fixture: ComponentFixture<LedgerExportBar>, selector: string): HTMLElement => {
+  const found: unknown = fixture.nativeElement.querySelector(selector);
+  if (!(found instanceof HTMLElement)) throw new Error(`${selector} absent`);
+  return found;
+};
+const button = (
+  fixture: ComponentFixture<LedgerExportBar>,
+  selector = '[data-ledger-export]',
+): HTMLButtonElement => {
+  const found = element(fixture, selector);
+  if (!(found instanceof HTMLButtonElement)) throw new Error(`${selector} n’est pas un bouton`);
+  return found;
 };
 
 describe('LedgerExportBar', () => {
@@ -65,83 +112,119 @@ describe('LedgerExportBar', () => {
     });
   });
 
-  it('nomme le bouton « Export comptable du mois »', async () => {
-    const fixture = await mount([entity('le1', 'La Folie Douce')], () =>
-      Promise.resolve({ blob: new Blob(), fileName: null }),
-    );
-    expect(button(fixture).textContent).toContain('Export comptable du mois');
+  it('génère puis télécharge en un clic, et montre le fichier dans l’historique', async () => {
+    const api = new Api({ entities: [entity()], files: [] });
+    const fixture = await mount(api);
+    expect(element(fixture, '[data-ledger-export-status]').textContent).toBe('2 pièces à exporter');
+
+    button(fixture).click();
+    await fixture.whenStable();
+
+    expect(api.generated.map(({ payload }) => payload)).toEqual([{ legalEntityId: 'le1' }]);
+    expect(saved).toEqual([FILE.fileName]);
+    expect(fixture.nativeElement.textContent).toContain(FILE.fileName);
+    expect(button(fixture).disabled).toBe(true);
+    expect(element(fixture, '[data-ledger-export-status]').textContent).toBe('rien à exporter');
   });
 
-  it('grise le bouton tant qu’aucune entité n’est choisie', async () => {
+  it('retélécharge un fichier de l’historique sans rien générer', async () => {
+    const api = new Api({ entities: [entity({ readyCount: 0 })], files: [FILE] });
+    const fixture = await mount(api);
+
+    button(fixture, '[data-ledger-export-files]').click();
+    await fixture.whenStable();
+    button(fixture, '[data-ledger-file="ex1"]').click();
+    await fixture.whenStable();
+
+    expect(api.downloaded).toEqual(['ex1']);
+    expect(api.generated).toEqual([]);
+    expect(saved).toEqual([FILE.fileName]);
+  });
+
+  it('demande où s’arrête le premier fichier d’une société', async () => {
+    const api = new Api({
+      entities: [entity({ startChoices: ['FA-1', 'FA-2', 'FA-3'] })],
+      files: [],
+    });
+    const fixture = await mount(api);
+    expect(button(fixture).disabled).toBe(true);
+
+    fixture.debugElement
+      .query(By.directive(FoldListboxComponent))
+      .triggerEventHandler('selectionChange', 'FA-2');
+    await fixture.whenStable();
+    button(fixture).click();
+    await fixture.whenStable();
+
+    expect(api.generated.map(({ payload }) => payload)).toEqual([
+      { legalEntityId: 'le1', upTo: 'FA-2' },
+    ]);
+  });
+
+  it('nomme les pièces retenues et mène aux codes comptables', async () => {
+    const api = new Api({
+      entities: [
+        entity({
+          blocked: [
+            {
+              number: 'FA-7',
+              code: LEDGER_EXPORT_MISSING_CODES,
+              message: '« X » n’a pas de code.',
+            },
+            {
+              number: 'FA-8',
+              code: LEDGER_EXPORT_MISSING_CODES,
+              message: '« X » n’a pas de code.',
+            },
+          ],
+        }),
+      ],
+      files: [],
+    });
+    const fixture = await mount(api);
+
+    expect(element(fixture, '[data-ledger-export-blocked]').textContent).toContain(
+      'FA-7, FA-8 — « X » n’a pas de code.',
+    );
+    expect(element(fixture, '[data-ledger-export-codes]').getAttribute('href')).toBe(
+      '/finance/codes-comptables',
+    );
+    // Les pièces prêtes partent quand même.
+    expect(button(fixture).disabled).toBe(false);
+  });
+
+  it('ne choisit pas une société à la place du staff quand il y en a deux', async () => {
     const fixture = await mount(
-      [entity('le1', 'La Folie Douce'), entity('le2', 'La Folie Coffee')],
-      () => Promise.resolve({ blob: new Blob(), fileName: null }),
+      new Api({
+        entities: [entity(), entity({ legalEntityId: 'le2', name: 'Autre', readyCount: 1 })],
+        files: [],
+      }),
     );
     expect(button(fixture).disabled).toBe(true);
-  });
-
-  it('télécharge le mois précédent de la seule entité, sous le nom du serveur', async () => {
-    const asked: string[] = [];
-    const fixture = await mount([entity('le1', 'La Folie Douce')], (id, month) => {
-      asked.push(`${id}:${month}`);
-      return Promise.resolve({ blob: new Blob(['x']), fileName: 'VE3-serveur.csv' });
-    });
-    expect(button(fixture).disabled).toBe(false);
-    button(fixture).click();
-    await fixture.whenStable();
-    expect(asked).toEqual([`le1:${previousMonth()}`]);
-    expect(saved).toEqual(['VE3-serveur.csv']);
-  });
-
-  it('affiche au personnel le refus du serveur arrivé en Blob', async () => {
-    const refusal = new HttpErrorResponse({
-      status: 409,
-      error: new Blob(
-        [JSON.stringify({ code: 'autre', message: 'FA-0042 porte un taux de TVA inconnu.' })],
-        {
-          type: 'application/json',
-        },
-      ),
-    });
-    const fixture = await mount([entity('le1', 'La Folie Douce')], () => Promise.reject(refusal));
-    button(fixture).click();
-    await fixture.whenStable();
-    // `FileReader` répond en tâche : on laisse passer la lecture.
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const error: unknown = fixture.nativeElement.querySelector('[data-ledger-export-error]');
-    expect(error instanceof HTMLElement ? error.textContent : '').toContain(
-      'FA-0042 porte un taux de TVA inconnu.',
+    expect(element(fixture, '[data-ledger-export-status]').textContent).toBe(
+      'La Folie Douce : 2 pièces à exporter · Autre : 1 pièce à exporter',
     );
   });
 
-  it('mène aux codes comptables quand un client n’en a pas, et seulement alors', async () => {
-    let code = LEDGER_EXPORT_MISSING_CODES;
-    const fixture = await mount([entity('le1', 'La Folie Douce')], () =>
-      Promise.reject(
-        new HttpErrorResponse({
-          status: 409,
-          error: new Blob([JSON.stringify({ code, message: 'refusé' })]),
-        }),
-      ),
+  it('affiche le refus du serveur, et réessaie sous la même clé', async () => {
+    const api = new Api({ entities: [entity()], files: [] });
+    api.refusal = new HttpErrorResponse({ status: 409, error: { message: 'Recharger la page.' } });
+    const fixture = await mount(api);
+
+    button(fixture).click();
+    await fixture.whenStable();
+    expect(element(fixture, '[data-ledger-export-error]').textContent).toContain(
+      'Recharger la page.',
     );
-    const link = (): Element | null =>
-      fixture.nativeElement.querySelector('[data-ledger-export-codes]');
-    const click = async (): Promise<void> => {
-      button(fixture).click();
-      await vi.waitFor(() => {
-        fixture.detectChanges();
-        expect(button(fixture).disabled).toBe(false);
-        expect(fixture.nativeElement.querySelector('[data-ledger-export-error]')).not.toBeNull();
-      });
-    };
+    button(fixture).click();
+    await fixture.whenStable();
 
-    await click();
-    expect(link()?.getAttribute('href')).toBe('/finance/codes-comptables');
+    expect(api.generated).toHaveLength(2);
+    expect(api.generated[0]?.key).toBe(api.generated[1]?.key);
+  });
 
-    code = 'accounting.ledger_export.unknown_vat_rate';
-    await click();
-    expect(link()).toBeNull();
+  it('grise le bouton sans le droit d’écriture', async () => {
+    const fixture = await mount(new Api({ entities: [entity()], files: [] }), false);
+    expect(button(fixture).disabled).toBe(true);
   });
 });

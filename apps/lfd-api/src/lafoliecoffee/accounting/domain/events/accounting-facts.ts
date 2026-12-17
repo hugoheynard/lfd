@@ -27,6 +27,8 @@ export const ACCOUNTING_FACTS = {
   payerCollectionMeansChanged: "payer.collection_means_changed",
   /** Le code comptable d'un payeur est validé, et figé. */
   payerLedgerCodeAssigned: "payer.ledger_code_assigned",
+  /** Un fichier de l'export comptable est généré, pour toujours. */
+  ledgerExportCreated: "ledger_export.created",
   /** Un virement reçu règle des factures au virement (V7). */
   bankTransferReceived: "bank_transfer.received",
   /** La constitution automatique est activée — des lots partiront sans clic. */
