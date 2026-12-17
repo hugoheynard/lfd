@@ -74,6 +74,7 @@ import { BillingStatementReader } from "./domain/ports/billing-statement.reader.
 import { AdminBillingStatementsController } from "./http/admin-billing-statements.controller.js";
 import { PrismaBillingStatementReader } from "./infrastructure/prisma-billing-statement.reader.js";
 import { BillingStatementRepository } from "./domain/ports/billing-statement.repository.js";
+import { PortfolioBillingReadiness } from "./application/services/portfolio-billing-readiness.js";
 import { StatementBuyerReader } from "./domain/ports/statement-buyer.reader.js";
 import { InvoiceIssuersReader } from "./domain/ports/invoice-issuers.reader.js";
 import { PrismaInvoiceIssuersReader } from "./infrastructure/prisma-invoice-issuers.reader.js";
@@ -323,6 +324,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // L'arrêté de facturation figé (plan `le-prelevement-suit-la-facture.md`).
     { provide: BillingStatementRepository, useClass: PrismaBillingStatementRepository },
     { provide: StatementBuyerReader, useClass: PrismaStatementBuyerReader },
+    PortfolioBillingReadiness,
     { provide: InvoiceIssuersReader, useClass: PrismaInvoiceIssuersReader },
     PublicPayerOpener,
     CounterPayerOpener,
@@ -453,6 +455,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountOrderEngaging,
     AccountOrderRevaluing,
     AccountOrderSettling,
+    // « Ce client est-il facturable ? », pour l'export des comptes clients
+    // (`appBootstrap/customers-export.module.ts`).
+    PortfolioBillingReadiness,
     // Les avoirs émis d'une période, que l'export des ventes compose
     // (`documentation/commandes/export/plan-export-des-ventes.md`, § 3.4).
     IssuedCreditNotesReader,

@@ -216,6 +216,7 @@
   "test/customer-nudges.e2e-spec.ts": 5042,
   "test/customer-request-order-problem.e2e-spec.ts": 4754,
   "test/customer-sheet.e2e-spec.ts": 5548,
+  "test/customers-export.e2e-spec.ts": 8229,
   "test/cycle-statements-payer.e2e-spec.ts": 4630,
   "test/cycle-statements.e2e-spec.ts": 6681,
   "test/day-change-triggers.e2e-spec.ts": 4233,

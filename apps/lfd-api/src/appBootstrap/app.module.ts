@@ -95,6 +95,7 @@ import { ParticularNoShowCountsModule } from "./particular-no-show-counts.module
 import { FolieEventPosterLibraryModule } from "./folie-event-poster-library.module.js";
 import { JournalCompanyWallsModule } from "./journal-company-walls.module.js";
 import { CompanyHasOrdersModule } from "./company-has-orders.module.js";
+import { CustomersExportModule } from "./customers-export.module.js";
 import { PackingFeedModule } from "./packing-feed.module.js";
 import { ShelfDrawsFeedModule } from "./shelf-draws-feed.module.js";
 import { ResupplyArrivalFeedModule } from "./resupply-arrival-feed.module.js";
@@ -309,6 +310,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     AccountFeatureLevelsModule,
     ParticularNoShowCountsModule,
     CompanyHasOrdersModule,
+    CustomersExportModule,
     PackingFeedModule,
     ShelfDrawsFeedModule,
     ResupplyArrivalFeedModule,

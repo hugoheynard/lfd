@@ -273,6 +273,8 @@ import { ChangeCompanyStatusHandler } from "./application/commands/change-compan
 import { DeleteCompanyHandler } from "./application/commands/delete-company.handler.js";
 import { RestoreCompanyHandler } from "./application/commands/restore-company.handler.js";
 import { GetCustomerSheetHandler } from "./application/queries/get-customer-sheet.handler.js";
+import { DeliveryTimingsReader } from "./domain/ports/delivery-timings.reader.js";
+import { PrismaDeliveryTimingsReader } from "./infrastructure/prisma-delivery-timings.reader.js";
 import { CustomerSheetReader } from "./domain/ports/customer-sheet.reader.js";
 import { PrismaCustomerSheetReader } from "./infrastructure/prisma-customer-sheet.reader.js";
 import { CompanyAddressesController } from "./http/company-addresses.controller.js";
@@ -583,6 +585,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CustomerAccessOverviewReader, useClass: PrismaCustomerAccessOverviewReader },
     ListCustomerAccessHandler,
     IssuePasswordLinkHandler,
+    { provide: DeliveryTimingsReader, useClass: PrismaDeliveryTimingsReader },
     { provide: CustomerSheetReader, useClass: PrismaCustomerSheetReader },
     { provide: CompanyRepository, useClass: PrismaCompanyRepository },
     { provide: ChorusRoutingRepository, useClass: PrismaChorusRoutingRepository },
