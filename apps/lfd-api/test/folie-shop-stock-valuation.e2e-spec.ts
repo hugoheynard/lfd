@@ -251,10 +251,7 @@ describe("Folie Shop — la valeur du stock dans le temps", () => {
     expect(current.locations.reduce((sum, part) => sum + BigInt(part.valueMillicents), 0n)).toBe(
       await expectBooksBalanced(),
     );
-    expect(await read<object>("items/JAMAIS")).toEqual({
-      ...{ sku: "JAMAIS", article: null, pieces: 0, valueMillicents: "0" },
-      ...{ averageMillicents: null, locations: [] },
-    });
+    await admin().get(`${STOCK_VALUE}/items/JAMAIS`).expect(404);
   });
 
   it("exporte le mois fini, dont les totaux sont ceux de la période", async () => {
