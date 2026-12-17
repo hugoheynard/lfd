@@ -7,6 +7,7 @@ import {
   type OrderLineClassification,
   OrderLineClassificationReader,
 } from "../../orders/domain/ports/order-line-classification.reader.js";
+import { soldMadeToOrder } from "./order-access-column.js";
 import { STILL_SOLD } from "./sellable-filter.js";
 import { soldUnderShopSkus } from "./shop-sku-filter.js";
 import { shopSkuOf } from "../domain/shop-sku.js";
@@ -46,6 +47,7 @@ export class PrismaOrderLineClassificationReader extends OrderLineClassification
           isDefault: true,
           category: { select: { parentId: true } },
           customRecipe: true,
+          override: { select: { orderAccess: true } },
         },
         orderBy: [{ sku: "asc" }],
       }),
@@ -57,10 +59,7 @@ export class PrismaOrderLineClassificationReader extends OrderLineClassification
         productId: row.productId,
         categoryId: row.categoryId,
         categoryPath: lineage(row.categoryId),
-        // Le fait de la fiche (fil v17, `plan-articles-sur-mesure.md` § 13),
-        // figé sur la ligne sous son nom d'origine : `is_made_to_order` est une
-        // colonne morte depuis R3-1 (2026-11-02).
-        madeToOrder: row.customRecipe,
+        madeToOrder: soldMadeToOrder(row),
       });
     }
     return found;

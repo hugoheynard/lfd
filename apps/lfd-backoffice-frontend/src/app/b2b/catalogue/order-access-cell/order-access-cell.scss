@@ -1,0 +1,20 @@
+/* La table pose `nowrap` sur ses cellules : la phrase de confirmation doit
+   passer à la ligne. */
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--fold-space-xs);
+  white-space: normal;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}

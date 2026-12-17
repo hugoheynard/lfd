@@ -32,10 +32,10 @@ export function reservationCountLabel(mark: MadeToOrderMarkView | undefined): st
 }
 
 /**
- * L'étiquette d'un article **sur mesure** dans Catalogue publié (§ 13, D3 et
- * 13.6-7) : « Sur mesure · réservé à 2 comptes », « Sur mesure · à attribuer »,
- * et l'attente de validation pro quand il y en a une — un article sur mesure
- * n'est servi à un pro que validé ET attribué. `null` hors sur mesure.
+ * L'étiquette d'un article réglé sur **« Certains clients »** dans Catalogue
+ * publié : « Certains clients · réservé à 2 comptes », « … · aucun compte
+ * choisi », et l'attente de validation pro quand il y en a une — un tel article
+ * n'est servi à un pro que validé ET attribué. `null` sinon.
  *
  * `mark` absent alors que les réservations sont lisibles = aucune réservation.
  * Sans le droit de les lire (`countsKnown` faux), on ne dit que le fait.
@@ -48,9 +48,9 @@ export function customRecipeLabel(
   if (!item.isCustomRecipe) {
     return null;
   }
-  const parts = ['Sur mesure'];
+  const parts = ['Certains clients'];
   if (countsKnown) {
-    parts.push(reservationCountLabel(mark) ?? 'à attribuer');
+    parts.push(reservationCountLabel(mark) ?? 'aucun compte choisi');
   }
   if (item.proReviewPending) {
     parts.push('validation pro en attente');

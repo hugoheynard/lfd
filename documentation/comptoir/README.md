@@ -19,7 +19,7 @@ lisent à la même source (`HandoverQueueStore.activePlace`), et leurs onglets l
 nomment (`comptoir-masthead.ts`).
 
 > 📐 À venir, doc-first : [la restauration au compte](plan-restauration-au-compte.md)
-> (2026-12-17) — des plats saisis par l'équipe seulement, avec un ticket.
+> (2026-12-17) — des plats saisis par l'équipe seulement.
 
 ## Le retrait commande
 

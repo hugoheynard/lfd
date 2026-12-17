@@ -243,24 +243,6 @@
                 <app-variant-audience-form />
               </fold-page-section>
             </fold-card>
-            <!-- SUR MESURE — une carte à part, une ligne par déclinaison : le geste
-                 change qui voit l'article, il se confirme avant de partir.
-                 Écrit tout de suite, hors de « Tout enregistrer ». -->
-            <fold-card>
-              <fold-page-section
-                title="Produit sur mesure (clientèle restreinte)"
-                separator
-                collapsible
-                [open]="sectionOpen('sur-mesure')()"
-                (openChange)="setSectionOpen('sur-mesure', $event)"
-              >
-                <span sectionSubtitle>
-                  Une recette faite pour des comptes précis, qu'on lui attribue dans Catalogue
-                  publié.
-                </span>
-                <app-variant-custom-recipe-card />
-              </fold-page-section>
-            </fold-card>
           }
           @if (section.key === 'tarif') {
             <!-- OPTIONS DU COMMERCE — la quantité minimale de la déclinaison

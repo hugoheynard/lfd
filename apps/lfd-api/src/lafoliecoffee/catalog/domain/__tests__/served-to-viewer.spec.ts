@@ -49,6 +49,7 @@ function item(over: Partial<ServableItem> = {}): ServableItem {
     proReviewPending: false,
     isReserved: true,
     isCustomRecipe: false,
+    orderAccess: "everyone",
     ...over,
   };
 }
@@ -340,5 +341,27 @@ describe("servedToViewer — la carte du site", () => {
   it("le public et le pro anonyme ne lisent aucune carte", () => {
     expect(menuMarkFor(TART, PUBLIC_VIEWER)).toBe("on");
     expect(menuMarkFor(TART, PRO_ANONYMOUS_VIEWER)).toBe("on");
+  });
+});
+
+describe("servedToViewer — « Équipe seulement » (plan-qui-peut-commander.md)", () => {
+  const meal = item({ isReserved: false, orderAccess: "staff_only" });
+  const none = reservedTo(PRO_A, [], "hidden");
+
+  it.each<[string, CatalogViewer, ViewerVerdict]>([
+    ["le public", PUBLIC_VIEWER, "absent"],
+    ["le pro anonyme", PRO_ANONYMOUS_VIEWER, "absent"],
+    ["un pro reconnu", PRO_A, "absent"],
+    ["un pro, verrouillés compris", PRO_B_LOCKED, "absent"],
+    ["l'équipe qui saisit pour ce pro", { ...PRO_A, staffEntry: true }, "served"],
+    ["les lignes gardées d'une révision", keptLinesViewer(PRO_A.holders), "served"],
+    ["le personnel", STAFF, "served"],
+  ])("%s → %s", (_label, viewer, expected) => {
+    expect(servedToViewer(meal, none, viewer)).toBe(expected);
+  });
+
+  it("la saisie de l'équipe n'ouvre pas un article réservé à un autre compte", () => {
+    const viewer: CatalogViewer = { ...PRO_B, staffEntry: true };
+    expect(servedToViewer(item(), reservedTo(viewer, [A], "hidden"), viewer)).toBe("absent");
   });
 });

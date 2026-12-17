@@ -9,6 +9,7 @@ import {
   type CatalogScreenSource,
 } from "../domain/ports/catalog-screen.reader.js";
 import { catalogAudienceOf } from "../domain/served-to.js";
+import { orderAccessOfRow } from "./order-access-column.js";
 import { allergensOf, withPrecaution } from "./prisma-catalog-admin.reader.js";
 import {
   publishedEntryRowOf,
@@ -31,6 +32,7 @@ const SCREEN_DECISION_COLUMNS = {
   isFeaturedPro: true,
   isFeaturedPublic: true,
   decidedAt: true,
+  orderAccess: true,
 } as const;
 
 /** Un article lu dont la famille manque à la lecture des familles. */
@@ -57,15 +59,17 @@ interface ScreenItemRow extends PublishedItemSourceRow {
     readonly isFeaturedPro: boolean;
     readonly isFeaturedPublic: boolean;
     readonly decidedAt: Date;
+    readonly orderAccess: string | null;
   } | null;
+  /** Le nombre de réservations : l'accès effectif d'un article jamais décidé en dépend. */
+  readonly _count: { readonly reservations: number };
 }
 
 /**
  * L'écran Catalogue en une lecture par table (`le-cache-du-back-office.md`,
  * § 4.1) : les articles en vente (décisions jointes, une requête de plus par
  * Prisma), les fiches reçues, les familles. Ni `include` de la famille — son
- * nom vient de la lecture des familles —, ni compte des réservations, ni
- * auteurs.
+ * nom vient de la lecture des familles —, ni auteurs.
  */
 @Injectable()
 export class PrismaCatalogScreenReader extends CatalogScreenReader {
@@ -109,7 +113,10 @@ export class PrismaCatalogScreenReader extends CatalogScreenReader {
         ...STILL_SOLD,
         ...(productIds.length === 0 ? {} : { productId: { in: [...productIds] } }),
       },
-      include: { override: { select: SCREEN_DECISION_COLUMNS } },
+      include: {
+        override: { select: SCREEN_DECISION_COLUMNS },
+        _count: { select: { reservations: true } },
+      },
       orderBy: [{ position: "asc" }, { sku: "asc" }],
     });
   }
@@ -169,6 +176,7 @@ function familyPosition(
 
 /** La ligne de paramétrage, comme `PrismaCatalogAdminReader` la rend, auteurs et réservations en moins. */
 function screenItemOf(row: ScreenItemRow, categoryName: string): CatalogScreenItemView {
+  const orderAccess = orderAccessOfRow(row);
   return {
     sku: row.sku,
     productId: row.productId,
@@ -189,7 +197,8 @@ function screenItemOf(row: ScreenItemRow, categoryName: string): CatalogScreenIt
     proReviewPending: row.proReviewPending,
     isFeaturedPro: row.override?.isFeaturedPro ?? false,
     isFeaturedPublic: row.override?.isFeaturedPublic ?? false,
-    isCustomRecipe: row.customRecipe,
+    orderAccess,
+    isCustomRecipe: orderAccess === "selected_accounts",
     operationOnly: row.operationOnly,
     decidedAt: row.override?.decidedAt.toISOString() ?? null,
     receivedAt: row.receivedAt.toISOString(),

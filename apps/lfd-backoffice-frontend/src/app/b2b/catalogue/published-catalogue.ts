@@ -45,13 +45,24 @@ export interface PublishedShelf {
 }
 
 /** Les lectures du filtre de tête. Des clés, pas des libellés. */
-export const PUBLISHED_FILTERS = ['all', 'pro', 'public', 'masked', 'pending', 'inactive'] as const;
+export const PUBLISHED_FILTERS = [
+  'all',
+  'pro',
+  'public',
+  'selected',
+  'staff',
+  'masked',
+  'pending',
+  'inactive',
+] as const;
 export type PublishedFilter = (typeof PUBLISHED_FILTERS)[number];
 
 const FILTER_LABELS: Readonly<Record<PublishedFilter, string>> = {
   all: 'Tout',
   pro: 'Vu des pros',
   public: 'Vu du public',
+  selected: 'Certains clients',
+  staff: 'Équipe seulement',
   masked: 'Masqué',
   pending: 'En attente',
   inactive: 'Inactif',
@@ -92,9 +103,13 @@ export function keptBy(row: PublishedRow, filter: PublishedFilter): boolean {
     case 'all':
       return true;
     case 'pro':
-      return pro.state === 'en_vente';
+      return pro.state === 'en_vente' && row.item?.orderAccess !== 'staff_only';
     case 'public':
-      return pub.state === 'en_vente';
+      return pub.state === 'en_vente' && (row.item?.orderAccess ?? 'everyone') === 'everyone';
+    case 'selected':
+      return row.item?.orderAccess === 'selected_accounts';
+    case 'staff':
+      return row.item?.orderAccess === 'staff_only';
     case 'masked':
       return pro.state === 'masque' || pub.state === 'masque';
     case 'pending':

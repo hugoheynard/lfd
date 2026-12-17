@@ -70,9 +70,15 @@ export class CatalogViewers {
    * Ce qui se FACTURE à la société — devis et passation. La même décision,
    * mais une société fermée (résiliée ou supprimée) est refusée par son nom.
    *
+   * @param staffEntry l'équipe saisit pour ce compte : les articles « Équipe
+   *   seulement » s'ouvrent. Un particulier, lui, lit toujours le rayon public.
    * @throws {CompanyClosedOrderRefusedError} la société est fermée.
    */
-  async forBilling(companyId: string | null, show: ProCatalogShow): Promise<CatalogViewer> {
+  async forBilling(
+    companyId: string | null,
+    show: ProCatalogShow,
+    staffEntry = false,
+  ): Promise<CatalogViewer> {
     const served = await this.servedOf(companyId);
     if (served === null) {
       return PUBLIC_VIEWER;
@@ -81,7 +87,11 @@ export class CatalogViewers {
     if (service === "closed" && companyId !== null) {
       throw new CompanyClosedOrderRefusedError(companyId);
     }
-    return service === "pro" ? proViewer(served.holders, show, served.menu) : PUBLIC_VIEWER;
+    if (service !== "pro") {
+      return PUBLIC_VIEWER;
+    }
+    const viewer = proViewer(served.holders, show, served.menu);
+    return staffEntry ? { ...viewer, staffEntry: true } : viewer;
   }
 
   /**

@@ -7,9 +7,11 @@ import {
   type ReservedArticleView,
 } from "@lfd/backoffice-contracts";
 
+import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { StaffAuthorDirectory } from "../../../staff/directory/domain/staff-author-directory.js";
 import { MadeToOrderAdminReader } from "../domain/ports/made-to-order-admin.reader.js";
+import { orderAccessOfRow } from "./order-access-column.js";
 import { reservedVisibilityOf } from "./reserved-visibility-column.js";
 import { STILL_SOLD } from "./sellable-filter.js";
 import {
@@ -19,16 +21,34 @@ import {
 
 /**
  * La visibilité lue sur la ligne de décision (absente = le défaut de la base),
- * et le sur mesure sur l'article : un fait de la fiche depuis R3-1
- * (2026-11-02, § 13) — `is_made_to_order` est une colonne morte.
+ * et qui peut commander l'article.
  */
-const SETTING = { select: { reservedVisibility: true } } as const;
+const SETTING = { select: { reservedVisibility: true, orderAccess: true } } as const;
 
-type Setting = { readonly reservedVisibility: string } | null;
+type Setting = { readonly reservedVisibility: string; readonly orderAccess: string | null } | null;
 
-function settingOf(customRecipe: boolean, override: Setting) {
+/**
+ * Les articles réglés sur « certains clients » : décidés ainsi, ou fermés par
+ * le repli quand rien n'est décidé (`order-access.ts`) — écrit en filtre pour
+ * ne pas lire tout le catalogue.
+ */
+const SELECTED_ACCOUNTS = {
+  OR: [
+    { override: { is: { orderAccess: "selected_accounts" } } },
+    {
+      AND: [
+        { OR: [{ override: { is: null } }, { override: { is: { orderAccess: null } } }] },
+        { OR: [{ customRecipe: true }, { reservations: { some: {} } }] },
+      ],
+    },
+  ],
+} satisfies Prisma.CatalogItemWhereInput;
+
+function settingOf(customRecipe: boolean, override: Setting, reservations: number) {
   return {
-    isCustomRecipe: customRecipe,
+    isCustomRecipe:
+      orderAccessOfRow({ customRecipe, override, _count: { reservations } }) ===
+      "selected_accounts",
     reservedVisibility: reservedVisibilityOf(override?.reservedVisibility),
   };
 }
@@ -51,7 +71,7 @@ export class PrismaMadeToOrderAdminReader extends MadeToOrderAdminReader {
     const rows = await this.prisma.catalogItem.findMany({
       where: {
         ...STILL_SOLD,
-        OR: [{ customRecipe: true }, { reservations: { some: {} } }],
+        ...SELECTED_ACCOUNTS,
       },
       select: {
         sku: true,
@@ -63,7 +83,7 @@ export class PrismaMadeToOrderAdminReader extends MadeToOrderAdminReader {
     });
     return rows.map((row) => ({
       sku: row.sku,
-      ...settingOf(row.customRecipe, row.override),
+      ...settingOf(row.customRecipe, row.override, row._count.reservations),
       reservationCount: row._count.reservations,
     }));
   }
@@ -89,7 +109,7 @@ export class PrismaMadeToOrderAdminReader extends MadeToOrderAdminReader {
     return {
       sku: row.sku,
       name: row.name,
-      ...settingOf(row.customRecipe, row.override),
+      ...settingOf(row.customRecipe, row.override, row.reservations.length),
       holders: row.reservations.map((reservation) => ({
         companyId: reservation.companyId,
         companyName: names.get(reservation.companyId) ?? null,
@@ -130,7 +150,7 @@ export class PrismaMadeToOrderAdminReader extends MadeToOrderAdminReader {
     companyIds: readonly string[],
   ): Promise<ReadonlyMap<string, ReservedArticleView[]>> {
     const rows = await this.prisma.catalogItemReservation.findMany({
-      where: { companyId: { in: [...companyIds] }, item: { ...STILL_SOLD } },
+      where: { companyId: { in: [...companyIds] }, item: { ...STILL_SOLD, ...SELECTED_ACCOUNTS } },
       select: {
         companyId: true,
         reservedAt: true,
@@ -146,7 +166,8 @@ export class PrismaMadeToOrderAdminReader extends MadeToOrderAdminReader {
       list.push({
         sku: row.item.sku,
         name: row.item.name,
-        ...settingOf(row.item.customRecipe, row.item.override),
+        // Lu par une de ses réservations : il en a au moins une.
+        ...settingOf(row.item.customRecipe, row.item.override, 1),
         reservedAt: row.reservedAt.toISOString(),
         reservedByName: authors.nameOf(row.reservedBy),
       });

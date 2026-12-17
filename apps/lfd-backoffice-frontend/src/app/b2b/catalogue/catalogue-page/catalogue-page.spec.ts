@@ -56,6 +56,7 @@ function item(over: Partial<CatalogScreenItemView> = {}): CatalogScreenItemView 
     isFeaturedPro: false,
     isFeaturedPublic: false,
     isCustomRecipe: false,
+    orderAccess: 'everyone',
     operationOnly: false,
     decidedAt: null,
     receivedAt: '2026-09-01T08:00:00.000Z',
@@ -857,8 +858,8 @@ describe('le sur mesure (R3-2)', () => {
 
     const fixture = await render(api, madeToOrder);
 
-    expect(badgesOf(fixture)).toContain('Sur mesure · réservé à 2 comptes');
-    expect(text(fixture)).toContain('Attribuer…');
+    expect(badgesOf(fixture)).toContain('Certains clients · réservé à 2 comptes');
+    expect(text(fixture)).toContain('Choisir les clients…');
   });
 
   it('un article sur mesure sans réservation est « à attribuer », et dit sa validation pro', async () => {
@@ -867,14 +868,16 @@ describe('le sur mesure (R3-2)', () => {
 
     const fixture = await render(api, new FakeMadeToOrder());
 
-    expect(badgesOf(fixture)).toContain('Sur mesure · à attribuer · validation pro en attente');
+    expect(badgesOf(fixture)).toContain(
+      'Certains clients · aucun compte choisi · validation pro en attente',
+    );
   });
 
-  it('un article courant : ni badge, ni « Attribuer… »', async () => {
+  it('un article courant : ni badge, ni « Choisir les clients… »', async () => {
     const fixture = await render(new FakeCatalogue());
 
-    expect(badgesOf(fixture).some((badge) => badge.startsWith('Sur mesure'))).toBe(false);
-    expect(text(fixture)).not.toContain('Attribuer…');
+    expect(badgesOf(fixture).some((badge) => badge.startsWith('Certains clients'))).toBe(false);
+    expect(text(fixture)).not.toContain('Choisir les clients…');
     expect(text(fixture)).not.toContain('Sur mesure…');
   });
 
@@ -888,7 +891,7 @@ describe('le sur mesure (R3-2)', () => {
     );
 
     expect(madeToOrder.calls).toBe(0);
-    expect(text(fixture)).not.toContain('Attribuer…');
+    expect(text(fixture)).not.toContain('Choisir les clients…');
     expect(text(fixture)).toContain('Croissant');
   });
 });

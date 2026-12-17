@@ -859,7 +859,9 @@ export type {
 } from "./catalog-screen.js";
 
 export {
+  ORDER_ACCESSES,
   RESERVED_VISIBILITIES,
+  setOrderAccessPayloadSchema,
   setReservedVisibilityPayloadSchema,
 } from "./catalog-reservation.js";
 export type {
@@ -867,8 +869,10 @@ export type {
   ArticleReservationView,
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
+  OrderAccess,
   ReservedArticleView,
   ReservedVisibility,
+  SetOrderAccessPayload,
   SetReservedVisibilityPayload,
 } from "./catalog-reservation.js";
 export {

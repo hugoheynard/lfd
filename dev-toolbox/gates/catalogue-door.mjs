@@ -93,6 +93,8 @@ export const ADMITTED = {
     "administration : l'éditeur de vitrine voit tout le miroir des opérations",
   "lafoliecoffee/catalog/infrastructure/prisma-withdrawn-shop-skus.reader.ts":
     "administration : les décisions tarifaires nomment un article RETIRÉ, absent de l'instantané (§ 2.4)",
+  "lafoliecoffee/catalog/infrastructure/prisma-article-accesses.ts":
+    "administration : le geste « Qui peut le commander » relit l'article qu'il va écrire",
   "lafoliecoffee/catalog/infrastructure/prisma-detachment-origin.reader.ts":
     "administration : le report d'un prix négocié vérifie la filiation",
   "lafoliecoffee/catalog/infrastructure/prisma-sale-reference-lineage.reader.ts":

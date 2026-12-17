@@ -81,6 +81,7 @@ export async function prepareStaffOrder(
       exceedItemLimits,
       // L'équipe commande ce qu'il faut : pas de minimum d'achat (Hugo, 2026-11-23).
       minimumsWaived: true,
+      staffEntry: true,
       ...offerPartyOf(payload.offer),
     },
     payload,

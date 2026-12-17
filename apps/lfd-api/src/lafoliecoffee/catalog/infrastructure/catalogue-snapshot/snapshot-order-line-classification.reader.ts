@@ -5,6 +5,7 @@ import {
   OrderLineClassificationReader,
 } from "../../../orders/domain/ports/order-line-classification.reader.js";
 import { shopSkuOf } from "../../domain/shop-sku.js";
+import { soldMadeToOrder } from "../order-access-column.js";
 import { PrismaOrderLineClassificationReader } from "../prisma-order-line-classification.reader.js";
 import { CatalogueSnapshotStore } from "./catalogue-snapshot.store.js";
 
@@ -38,7 +39,7 @@ export class SnapshotOrderLineClassificationReader extends OrderLineClassificati
           productId: row.productId,
           categoryId: row.categoryId,
           categoryPath: articles.lineage(row.categoryId).path,
-          madeToOrder: row.customRecipe,
+          madeToOrder: soldMadeToOrder(row),
         });
       }
     }

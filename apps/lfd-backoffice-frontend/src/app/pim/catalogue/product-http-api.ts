@@ -42,7 +42,6 @@ import type { Product, ProductKind, Variant } from '../data/models';
 import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   SetProductOperationOnlyPayload,
-  SetVariantCustomRecipePayload,
   SetVariantAudiencePayload,
   SetProductColdRequirementPayload,
   UpdateVariantPricingPayload,
@@ -681,20 +680,6 @@ export class ProductHttpApi {
   }
 
   /**
-   * **Sur mesure, par déclinaison** — une écriture à part, journalisée par le
-   * serveur (`product.variant_custom_recipe_changed`), hors de l'enregistrement
-   * des sections.
-   */
-  async setVariantCustomRecipe(
-    productId: string,
-    variantId: string,
-    customRecipe: boolean,
-  ): Promise<void> {
-    const payload: SetVariantCustomRecipePayload = { customRecipe };
-    await this.put(`products/${productId}/variants/${variantId}/custom-recipe`, payload);
-  }
-
-  /**
    * **L'audience d'une déclinaison** (`plan-audience-par-declinaison.md`, A1) —
    * une écriture à part, journalisée par le serveur
    * (`product.variant_audience_changed`) ; `null` = elle suit sa fiche. Le
@@ -757,7 +742,6 @@ export class ProductHttpApi {
       | SaveVariantAllergensPayload
       | SaveVariantNutritionPayload
       | SetProductOperationOnlyPayload
-      | SetVariantCustomRecipePayload
       | SetVariantAudiencePayload
       | SetProductColdRequirementPayload
       | SetProductAudiencePayload

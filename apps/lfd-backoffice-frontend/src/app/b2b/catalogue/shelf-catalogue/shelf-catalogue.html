@@ -38,10 +38,8 @@
         @if (row.item?.vatRatePercent === null) {
           <fold-badge content="sans taux — invendable" variant="warning" />
         }
-        <!-- Le sur mesure (plan des articles sur mesure, § 13, R3-2) : le fait
-             vient de la fiche ; ici, le compte des réservataires, l'attente de
-             validation pro, et « Attribuer… » — pour un article sur mesure
-             seulement. -->
+        <!-- Les comptes choisis d'un article « Certains clients », et le geste
+             qui les montre. Le choix lui-même est dans sa colonne. -->
         @if (customLabel(row); as custom) {
           <fold-badge [content]="custom" variant="accent" />
         } @else if (reservedLabel(row); as reserved) {
@@ -49,7 +47,7 @@
         }
         @if (madeToOrderEnabled() && row.item?.isCustomRecipe) {
           <button foldButton size="sm" emphasis="soft" (click)="madeToOrderOpened.emit(row)">
-            Attribuer…
+            Choisir les clients…
           </button>
         }
       </span>
@@ -67,6 +65,22 @@
           <span class="sku">{{ from }}</span>
         }
       </span>
+    </ng-template>
+
+    <!-- Qui peut le commander — offert dès l'attente de validation, pour qu'un
+         article fait pour un client ne s'ouvre jamais à tous entre deux gestes. -->
+    <ng-template foldCell="access" let-row>
+      @if (row.item; as item) {
+        <app-order-access-cell
+          [access]="item.orderAccess"
+          [name]="name(row)"
+          [accounts]="accountsOf(row)"
+          [busy]="busy()"
+          (changed)="accessChanged.emit({ row, access: $event })"
+        />
+      } @else {
+        <span class="follows">pas en vente</span>
+      }
     </ng-template>
 
     <!--
@@ -128,6 +142,7 @@
     <ng-template foldCell="pros" let-row>
       <app-published-cell
         audience="pro"
+        [access]="row.item?.orderAccess ?? 'everyone'"
         [state]="row.variant.pro.state"
         [price]="proPrice(row)"
         [gaps]="row.variant.gaps"
@@ -140,6 +155,7 @@
     <ng-template foldCell="audiencePublic" let-row>
       <app-published-cell
         audience="public"
+        [access]="row.item?.orderAccess ?? 'everyone'"
         [state]="row.variant.public.state"
         [price]="publicPrice(row)"
         [gaps]="row.variant.gaps"

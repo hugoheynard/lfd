@@ -83,6 +83,10 @@ function reservationVerdict(
   if (viewer.kind === "pro" && viewer.waiveReservation === true) {
     return "served";
   }
+  // « Équipe seulement » : aucun client, sauf quand c'est l'équipe qui saisit pour lui.
+  if (item.orderAccess === "staff_only") {
+    return viewer.kind === "pro" && viewer.staffEntry === true ? "served" : "absent";
+  }
   if (!item.isReserved) {
     // D3 : sur mesure et attribué à personne — servi à aucun pro.
     return item.isCustomRecipe ? "absent" : "served";

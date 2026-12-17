@@ -1,6 +1,7 @@
 import { CatalogItemNotFoundError } from "../../../domain/errors/catalog-not-found.error.js";
 import { ApproveReviewCommand } from "../approve-review.command.js";
 import { ApproveReviewHandler } from "../approve-review.handler.js";
+import { InMemoryArticleAccesses } from "./article-accesses-double.js";
 import { build, facts, NAME, SKU } from "./catalog-decision-doubles.js";
 
 /** La validation par audience (lot 3 ; côté pro, Hugo, 2026-10-15) : un fait par article et par audience validée. */
@@ -16,7 +17,12 @@ function setup(
   );
   return {
     ...doubles,
-    approve: new ApproveReviewHandler(doubles.items, doubles.events, doubles.uow),
+    approve: new ApproveReviewHandler(
+      doubles.items,
+      new InMemoryArticleAccesses(),
+      doubles.events,
+      doubles.uow,
+    ),
   };
 }
 

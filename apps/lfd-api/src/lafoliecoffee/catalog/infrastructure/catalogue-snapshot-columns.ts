@@ -108,6 +108,7 @@ export const CATALOGUE_SNAPSHOT_COLUMNS = {
       "isFeaturedPro",
       "isFeaturedPublic",
       "reservedVisibility",
+      "orderAccess",
     ],
     catalog_item_reservations: ["sku", "companyId"],
   },

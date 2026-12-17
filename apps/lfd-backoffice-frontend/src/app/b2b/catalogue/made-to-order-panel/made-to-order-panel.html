@@ -1,5 +1,8 @@
 @if (data(); as article) {
-  <fold-panel-header title="Attribuer" [subtitle]="article.name + ' · ' + article.sku" />
+  <fold-panel-header
+    title="Clients qui peuvent le commander"
+    [subtitle]="article.name + ' · ' + article.sku"
+  />
 
   <fold-panel-body>
     @switch (state()) {
@@ -36,33 +39,55 @@
 
             <div class="field">
               <span class="field-label">
-                @if (current.holders.length === 0) {
+                @if (holders().length === 0) {
                   Réservé à aucun compte : aucun pro ne le voit
                 } @else {
-                  Réservé à {{ current.holders.length }} compte{{
-                    current.holders.length > 1 ? 's' : ''
-                  }}
+                  Réservé à {{ holders().length }} compte{{ holders().length > 1 ? 's' : '' }}
                 }
               </span>
+              @if (canAdd()) {
+                @if (companiesError()) {
+                  <span class="hint"
+                    >La liste des comptes n'a pas pu être lue : fermez et rouvrez ce panneau.</span
+                  >
+                } @else {
+                  <fold-combobox
+                    size="sm"
+                    clearOnSelect
+                    label="Ajouter un client"
+                    placeholder="Nom du client"
+                    hint="Un compte principal ouvre aussi l'article à ses sites."
+                    emptyText="Aucun client ne correspond."
+                    [disabled]="saving()"
+                    [options]="companyOptions()"
+                    (selectionChange)="add($event)"
+                  />
+                }
+              }
               <ul class="holders">
-                @for (holder of current.holders; track holder.companyId) {
+                @for (holder of holders(); track holder.companyId) {
                   <li>
                     <a [routerLink]="['/comptes-clients', holder.companyId, 'articles-reserves']">{{
-                      holder.companyName ?? holder.companyId
+                      holder.name
                     }}</a>
-                    <span class="hint"
-                      >depuis le {{ when(holder.reservedAt)
-                      }}{{
-                        holder.reservedByName === null ? '' : ' · ' + holder.reservedByName
-                      }}</span
-                    >
+                    <span class="hint">{{ holder.since ?? 'à enregistrer' }}</span>
+                    @if (canEdit()) {
+                      <button
+                        foldButton
+                        size="sm"
+                        type="button"
+                        emphasis="soft"
+                        intent="neutral"
+                        [attr.aria-label]="'Retirer ' + holder.name"
+                        [disabled]="saving()"
+                        (click)="remove(holder.companyId)"
+                      >
+                        Retirer
+                      </button>
+                    }
                   </li>
                 }
               </ul>
-              <span class="hint"
-                >On réserve et on retire depuis la fiche du client, onglet « Articles réservés
-                ».</span
-              >
             </div>
           </div>
         }

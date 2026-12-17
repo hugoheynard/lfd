@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { OrderAccess } from "./catalog-reservation.js";
+
 /**
  * Le catalogue **vu du paramétrage** — ce que le PIM envoie ET ce que la
  * plateforme décide (masquage, mise en avant), côte à côte.
@@ -135,11 +137,12 @@ export interface CatalogAdminItemView {
   readonly isFeaturedPro: boolean;
   readonly isFeaturedPublic: boolean;
   /**
-   * **Sur mesure** — un fait de la fiche du référentiel (fil v17,
-   * `documentation/catalogue/plan-articles-sur-mesure.md` § 13, D1) : jamais
-   * servi au public (S3) ; ~~ouvert à tous les pros (S4)~~ — sans réservation,
-   * servi à aucun pro (D3, 2026-11-02).
+   * **Qui peut le commander** — l'accès EFFECTIF : la décision du Catalogue
+   * publié, sinon le repli sur la case « sur mesure » du référentiel et les
+   * réservations (`plan-qui-peut-commander.md`, A2).
    */
+  readonly orderAccess: OrderAccess;
+  /** Réservé à certains clients (`orderAccess` = `selected_accounts`), gardé pour ses lecteurs. */
   readonly isCustomRecipe: boolean;
   /**
    * **Réservé à au moins un compte** (S1) : jamais servi au public, ni à la

@@ -43,6 +43,7 @@ import { catalogueArticle } from "../domain/catalogue-article.js";
 import { CATALOG_SOURCE_LANGUAGE } from "../domain/catalog-translations.js";
 import { ShopOrderCutoffsReader } from "../domain/ports/shop-order-cutoffs.reader.js";
 import { withOrderLimits } from "./shop-catalogue-order-limits.js";
+import { shopSkuOf } from "../domain/shop-sku.js";
 import { CatalogViewers } from "./catalog-viewers.service.js";
 import { pricingCompanyOf, viewerAudience, type CatalogViewer } from "../domain/catalog-viewer.js";
 import { shownVariantSkus, withPricesPerKg } from "./shop-catalogue-price-per-kg.js";
@@ -175,6 +176,26 @@ export class ShopCataloguePricing {
     const { viewer, principalId } = await this.viewers.forShelf(companyId, "served_and_locked");
     const buyer = { companyId: pricingCompanyOf(viewer), buyerKind };
     return { ...(await this.composedFor(viewer, buyer, language, SHELF_SCOPE)), principalId };
+  }
+
+  /**
+   * **Les articles « Équipe seulement », au prix de ce compte** — ce que la
+   * saisie de l'équipe ajoute au rayon du client (`plan-qui-peut-commander.md`, A4).
+   *
+   * 🔴 Une lecture à part, jamais rangée dans le cache des rayons : ce cache est
+   * celui que le client lit, et ces articles ne doivent pas y entrer.
+   */
+  async staffOnlyItems(companyId: string): Promise<readonly ShopItemView[]> {
+    const viewer = await this.viewers.forBilling(companyId, "served_and_locked", true);
+    const reserved = (await this.catalog.listSellable(viewer)).filter(
+      (item) => item.staffOnly === true,
+    );
+    if (reserved.length === 0) {
+      return [];
+    }
+    const buyer: ShelfBuyer = { companyId: pricingCompanyOf(viewer), buyerKind: "registered" };
+    const scope: ShelfScope = { only: new Set(reserved.map(shopSkuOf)), caller: "shelf" };
+    return (await this.pricedFor(viewer, buyer, CATALOG_SOURCE_LANGUAGE, scope)).items;
   }
 
   /** Le lecteur et l'acheteur de la route reconnue — la déduction de {@link priced}. */

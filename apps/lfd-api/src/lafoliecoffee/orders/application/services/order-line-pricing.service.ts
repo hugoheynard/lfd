@@ -14,6 +14,8 @@ type ServedCompany = Pick<PricingParties, "companyId">;
 type ServedBuyer = Pick<PricingParties, "companyId" | "buyerKind"> & {
   /** L'équipe saisit : pas de minimum d'achat en pièces (cf. `OrderParties`). */
   readonly minimumsWaived?: boolean;
+  /** L'équipe saisit : les articles « Équipe seulement » s'ouvrent (cf. `OrderParties`). */
+  readonly staffEntry?: boolean;
   /**
    * Le payeur et le jour de la commande, pour le tarif convenu (QD8) — posés
    * par la passation et par la révision, qui connaissent le payeur. Absent
@@ -332,12 +334,16 @@ export class OrderLinePricing {
     return { resolved, kept, removed: split.removed };
   }
 
-  private billingViewer(parties: ServedCompany): Promise<CatalogViewer> {
+  private billingViewer(parties: ServedBuyer): Promise<CatalogViewer> {
     // Verrouillés compris — pour les refuser par leur nom (S2), jamais pour
     // les tarifer : `refuseUnorderable` passe avant toute ligne.
     // Et la société terminée y est refusée par son nom (P0) : devis et
     // passation, client comme saisie staff, passent tous ici.
-    return this.viewers.forBilling(parties.companyId, "served_and_locked");
+    return this.viewers.forBilling(
+      parties.companyId,
+      "served_and_locked",
+      parties.staffEntry === true,
+    );
   }
 
   private async priceAll(

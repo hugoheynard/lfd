@@ -130,6 +130,7 @@ function requestOf(ask: SupplementPricingAsk): PricingRequest {
       buyerKind: origin.buyerKind,
       exceedItemLimits: false,
       minimumsWaived: true,
+      staffEntry: true,
     },
     revised: supplementReplayOf({ ...origin.discounts, lines: origin.lines }),
     caller: "adjustment",

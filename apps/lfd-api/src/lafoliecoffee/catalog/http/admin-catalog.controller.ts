@@ -1,5 +1,6 @@
 import {
   setMaskingPayloadSchema,
+  setOrderAccessPayloadSchema,
   approveReviewPayloadSchema,
   setCatalogFeaturedPayloadSchema,
   type ApproveReviewPayload,
@@ -7,6 +8,7 @@ import {
   type CatalogSummaryView,
   type PublishedCatalogView,
   type SetMaskingPayload,
+  type SetOrderAccessPayload,
   type SetCatalogFeaturedPayload,
 } from "@lfd/backoffice-contracts";
 import {
@@ -27,6 +29,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { RetracePricesFromReferentialCommand } from "../application/commands/retrace-prices-from-referential.command.js";
 import { ApproveReviewCommand } from "../application/commands/approve-review.command.js";
+import { SetOrderAccessCommand } from "../application/commands/set-order-access.command.js";
 import { SetMaskingCommand } from "../application/commands/set-masking.command.js";
 import { SetCatalogFeaturedCommand } from "../application/commands/set-catalog-featured.command.js";
 import { GetPublishedCatalogQuery } from "../application/queries/get-published-catalog.query.js";
@@ -177,6 +180,21 @@ export class AdminCatalogController {
   ): Promise<void> {
     await this.commands.execute<SetMaskingCommand, void>(
       new SetMaskingCommand(sku, payload.audience, payload.hidden, staffUserId),
+    );
+  }
+
+  /** « Qui peut le commander » (`plan-qui-peut-commander.md`, A5). */
+  @Put(":sku/order-access")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Idempotent(
+    "pose qui peut commander l'article : rejoué, l'accès ne change pas et le fait n'est journalisé que sur un changement",
+  )
+  async setOrderAccess(
+    @Param("sku") sku: string,
+    @Body(new ZodBody(setOrderAccessPayloadSchema)) payload: SetOrderAccessPayload,
+  ): Promise<void> {
+    await this.commands.execute<SetOrderAccessCommand, void>(
+      new SetOrderAccessCommand(sku, payload.access),
     );
   }
 

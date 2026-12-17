@@ -115,6 +115,7 @@ function screenItem(): CatalogScreenItemView {
     isFeaturedPro: false,
     isFeaturedPublic: false,
     isCustomRecipe: false,
+    orderAccess: "everyone",
     operationOnly: false,
     decidedAt: null,
     receivedAt: RECEIVED.toISOString(),

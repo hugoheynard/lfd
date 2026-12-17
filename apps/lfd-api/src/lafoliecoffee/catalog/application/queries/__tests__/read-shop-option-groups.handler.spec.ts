@@ -1,3 +1,5 @@
+import type { ResolvedCatalogItem } from "../../../domain/ports/catalog.reader.js";
+import { catalogItem, DefaultsCatalog } from "../../__tests__/sale-operations-doubles.js";
 import { CatalogViewers } from "../../catalog-viewers.service.js";
 import type { CatalogOptionGroup } from "../../../domain/option-groups/catalog-option-groups.js";
 import {
@@ -41,7 +43,18 @@ const WRAPPING: CatalogOptionGroup = {
   choices: [{ key: "gift", label: "paquet cadeau", audience: "public" }],
 };
 
-function rig() {
+/** Le rayon du lecteur, entier. */
+class ShelfOf extends DefaultsCatalog {
+  constructor(private readonly shown: readonly ResolvedCatalogItem[]) {
+    super(shown);
+  }
+
+  override listSellable(): Promise<ResolvedCatalogItem[]> {
+    return Promise.resolve([...this.shown]);
+  }
+}
+
+function rig(onShelf: readonly string[] = ["PAIN-A", "PAIN-B"]) {
   const options = new InMemoryShelfOptionGroups(
     new Map([
       ["PAIN-B", [SLICING]],
@@ -50,7 +63,11 @@ function rig() {
   );
   return {
     options,
-    handler: new ReadShopOptionGroupsHandler(options, new CatalogViewers(new OneActiveCompany())),
+    handler: new ReadShopOptionGroupsHandler(
+      options,
+      new CatalogViewers(new OneActiveCompany()),
+      new ShelfOf(onShelf.map((sku) => catalogItem(sku, { sku }))),
+    ),
   };
 }
 
@@ -91,6 +108,17 @@ describe("ReadShopOptionGroupsHandler — les options à la clientèle que le se
       "grp_slicing",
     ]);
     expect(view.items[0]?.groups[0]?.choices.map((c) => c.key)).toEqual(["sliced", "thin"]);
+  });
+
+  /** Régression : la route publique nommait les articles réservés et masqués (2026-12-17). */
+  it("ne nomme jamais un article que le rayon du lecteur ne montre pas", async () => {
+    const { handler } = rig(["PAIN-B"]);
+
+    const view = await handler.execute(
+      new ReadShopOptionGroupsQuery({ kind: "visitor", audience: "public" }),
+    );
+
+    expect(view.items.map((item) => item.sku)).toEqual(["PAIN-B"]);
   });
 
   it("sert l'espace perso (sans société) comme le public", async () => {

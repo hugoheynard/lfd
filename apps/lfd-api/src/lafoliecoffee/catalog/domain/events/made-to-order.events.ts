@@ -1,4 +1,4 @@
-import type { ReservedVisibility } from "@lfd/backoffice-contracts";
+import type { OrderAccess, ReservedVisibility } from "@lfd/backoffice-contracts";
 import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
@@ -17,6 +17,7 @@ export const MADE_TO_ORDER_FACTS = {
   reserved: "catalog_item.reserved",
   released: "catalog_item.reservation_released",
   visibilitySet: "catalog_item.reserved_visibility_set",
+  orderAccessChanged: "catalog_item.order_access_changed",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 const SUBJECT_TYPE = "catalog_item";
@@ -67,6 +68,29 @@ export class ReservedVisibilitySetEvent implements JournaledEvent {
       subjectType: SUBJECT_TYPE,
       subjectId: this.item.sku,
       payload: { subjectLabel: this.item.name, sku: this.item.sku, visibility: this.visibility },
+    };
+  }
+}
+
+/** Fait : qui peut commander l'article a changé. */
+export class OrderAccessChangedEvent implements JournaledEvent {
+  constructor(
+    readonly item: CatalogItemSubject,
+    readonly from: OrderAccess,
+    readonly to: OrderAccess,
+  ) {}
+
+  journalFact(): JournalFact {
+    return {
+      type: MADE_TO_ORDER_FACTS.orderAccessChanged,
+      subjectType: SUBJECT_TYPE,
+      subjectId: this.item.sku,
+      payload: {
+        subjectLabel: this.item.name,
+        sku: this.item.sku,
+        from: this.from,
+        to: this.to,
+      },
     };
   }
 }

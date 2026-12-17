@@ -87,9 +87,9 @@ export class ClientReservedArticlesPage {
     'Retirer cette réservation ? Ce compte et ses sites ne pourront plus le commander. S’il n’est réservé à aucun autre compte, plus aucun professionnel ne le verra.';
 
   /**
-   * Les articles sur mesure qu'on peut encore réserver à ce compte : réserver
+   * Les articles « Certains clients » qu'on peut encore réserver à ce compte : réserver
    * un article ouvert à tous ne restreindrait rien (Hugo, 2026-11-18). Un
-   * article se déclare sur mesure au référentiel, sur sa fiche.
+   * article se règle dans Gestion Boutique › Catalogue publié.
    */
   protected readonly options = computed<readonly FoldSelectOption<string>[]>(() => {
     const taken = new Set(this.view().own.map((article) => article.sku));

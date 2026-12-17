@@ -297,6 +297,9 @@ export class OrderRevising {
       exceedItemLimits: false,
       // L'équipe qui modifie n'est pas tenue aux minimums d'achat.
       minimumsWaived: actor === "staff",
+      // L'AUTEUR, pas `rulesOf` : une demande du client se chiffre aux règles
+      // de l'équipe, et ne lui ouvre pas ses articles.
+      staffEntry: author.kind === "staff",
     };
     const loaded = await this.composition.load({
       content,

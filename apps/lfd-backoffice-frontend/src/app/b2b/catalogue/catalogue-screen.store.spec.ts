@@ -49,6 +49,7 @@ function item(sku: string, over: Partial<CatalogScreenItemView> = {}): CatalogSc
     isFeaturedPro: false,
     isFeaturedPublic: false,
     isCustomRecipe: false,
+    orderAccess: 'everyone',
     operationOnly: false,
     decidedAt: null,
     receivedAt: '2026-09-01T08:00:00.000Z',

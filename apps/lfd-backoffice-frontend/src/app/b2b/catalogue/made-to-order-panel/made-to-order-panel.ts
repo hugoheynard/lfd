@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { companyDisplayName } from '@lfd/contracts';
 import {
   RESERVED_VISIBILITIES,
   type ArticleReservationView,
@@ -16,6 +17,7 @@ import {
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldComboboxComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPanelBodyComponent,
@@ -29,11 +31,13 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import type { AdminCompany } from '../../../comptes-clients/admin-company';
+import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { NotifyService } from '../../../notify.service';
 import { MadeToOrderService } from '../made-to-order.service';
 import { RESERVED_VISIBILITY_LABELS, reservationDate } from '../made-to-order';
 
-/** L'article sur mesure qu'on attribue. */
+/** L'article dont on choisit les comptes. */
 export interface MadeToOrderPanelData {
   readonly sku: string;
   readonly name: string;
@@ -41,20 +45,24 @@ export interface MadeToOrderPanelData {
 
 type LoadState = 'loading' | 'ready' | 'error';
 
+/** Un compte de la liste en cours de saisie. */
+interface DraftHolder {
+  readonly companyId: string;
+  readonly name: string;
+  /** « depuis le … » — `null` pour un compte ajouté ici, pas encore enregistré. */
+  readonly since: string | null;
+}
+
 /**
- * **Attribuer un article sur mesure** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, § 13, R3-2) : ce que
- * voient les autres pros, et les comptes à qui l'article est réservé. Le fait
- * « sur mesure » se déclare sur la fiche du référentiel (D1) ; ce panneau ne le
- * pose plus, il n'est ouvert que pour un article qui le porte.
- *
- * On réserve depuis la fiche du client (« Articles réservés ») : c'est là
- * qu'on sait à qui l'on parle. Ce panneau liste les comptes et y renvoie.
+ * **Les comptes d'un article « Certains clients »**
+ * (`documentation/catalogue/plan-qui-peut-commander.md`) : qui peut le
+ * commander, et ce qu'en voient les autres pros. La fiche du client
+ * (« Articles réservés ») fait le même geste, pris par l'autre bout.
  *
  * Règle « Saisir » (demande de Hugo, 2026-10-30) : la saisie reste locale
  * jusqu'à « Enregistrer », qui n'envoie que ce qui a changé ; le panneau se
- * ferme alors sur `true` et la ligne du catalogue relit. La liste des comptes
- * reste en lecture : elle se règle sur la fiche du client.
+ * ferme alors sur `true` et la ligne du catalogue relit. Réserver et retirer
+ * sont idempotents : réessayer après une panne renvoie tout le reste.
  *
  * ⚠️ `disableClose` : Échap passe par {@link cancel}, qui demande avant de
  * jeter une saisie. La croix de l'en-tête ferme sans demander —
@@ -66,6 +74,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldComboboxComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPanelBodyComponent,
@@ -84,11 +93,16 @@ export class MadeToOrderPanel implements FoldPanelContent<MadeToOrderPanelData> 
   readonly data = input<MadeToOrderPanelData | undefined>();
 
   private readonly api = inject(MadeToOrderService);
+  private readonly companiesApi = inject(AdminCompaniesService);
   private readonly notify = inject(NotifyService);
   private readonly panel = inject(FoldPanelRef);
   private readonly permissions = inject(PermissionsStore);
 
   protected readonly canEdit = computed(() => this.permissions.can('lfc_made_to_order:write'));
+  /** Choisir un compte demande aussi de lire la liste des comptes clients. */
+  protected readonly canAdd = computed(
+    () => this.canEdit() && this.permissions.can('b2b_companies:read'),
+  );
   protected readonly state = signal<LoadState>('loading');
   protected readonly view = signal<ArticleReservationView | null>(null);
   protected readonly saving = signal(false);
@@ -100,22 +114,45 @@ export class MadeToOrderPanel implements FoldPanelContent<MadeToOrderPanelData> 
   /** La saisie locale — rien ne part avant « Enregistrer ». */
   protected readonly visibility = signal<ReservedVisibility>('hidden');
 
+  protected readonly holders = signal<readonly DraftHolder[]>([]);
+
+  private readonly companies = signal<readonly AdminCompany[]>([]);
+  protected readonly companiesError = signal(false);
+  /** Les comptes qu'on peut encore ajouter, par nom. */
+  protected readonly companyOptions = computed(() => {
+    const taken = new Set(this.holders().map((holder) => holder.companyId));
+    return this.companies()
+      .filter((company) => !taken.has(company.id))
+      .map((company) => ({ value: company.id, label: companyDisplayName(company) }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+  });
+
+  private readonly added = computed(() => {
+    const before = new Set(this.view()?.holders.map((holder) => holder.companyId));
+    return this.holders().filter((holder) => !before.has(holder.companyId));
+  });
+  private readonly removed = computed(() => {
+    const kept = new Set(this.holders().map((holder) => holder.companyId));
+    return (this.view()?.holders ?? []).filter((holder) => !kept.has(holder.companyId));
+  });
+
   protected readonly visibilityChanged = computed(
     () => this.view() !== null && this.visibility() !== this.view()?.reservedVisibility,
   );
-  protected readonly dirty = computed(() => this.visibilityChanged());
+  protected readonly dirty = computed(
+    () => this.visibilityChanged() || this.added().length > 0 || this.removed().length > 0,
+  );
 
   protected readonly visibilities: readonly FoldViewToggleOption[] = RESERVED_VISIBILITIES.map(
     (value) => ({ value, label: RESERVED_VISIBILITY_LABELS[value] }),
   );
-
-  protected readonly when = reservationDate;
 
   constructor() {
     effect(() => {
       const data = this.data();
       if (data !== undefined) {
         void this.load(data.sku);
+        void this.loadCompanies();
       }
     });
   }
@@ -126,10 +163,46 @@ export class MadeToOrderPanel implements FoldPanelContent<MadeToOrderPanelData> 
       const view = await this.api.ofArticle(sku);
       this.view.set(view);
       this.visibility.set(view.reservedVisibility);
+      this.holders.set(
+        view.holders.map((holder) => ({
+          companyId: holder.companyId,
+          name: holder.companyName ?? holder.companyId,
+          since: `depuis le ${reservationDate(holder.reservedAt)}${
+            holder.reservedByName === null ? '' : ` · ${holder.reservedByName}`
+          }`,
+        })),
+      );
       this.state.set('ready');
     } catch {
       this.state.set('error');
     }
+  }
+
+  /** La liste des comptes à proposer. Son échec laisse le reste du panneau utilisable. */
+  private async loadCompanies(): Promise<void> {
+    if (!this.canAdd()) {
+      return;
+    }
+    try {
+      this.companies.set(await this.companiesApi.list());
+      this.companiesError.set(false);
+    } catch {
+      this.companiesError.set(true);
+    }
+  }
+
+  protected add(companyId: string): void {
+    const company = this.companyOptions().find((option) => option.value === companyId);
+    if (company !== undefined) {
+      this.holders.update((holders) => [
+        ...holders,
+        { companyId, name: company.label, since: null },
+      ]);
+    }
+  }
+
+  protected remove(companyId: string): void {
+    this.holders.update((holders) => holders.filter((holder) => holder.companyId !== companyId));
   }
 
   protected visibilityLabel(visibility: ReservedVisibility): string {
@@ -151,7 +224,7 @@ export class MadeToOrderPanel implements FoldPanelContent<MadeToOrderPanelData> 
     }
   }
 
-  /** N'envoie que ce qui a changé : la visibilité, seul réglage saisi ici. */
+  /** N'envoie que ce qui a changé : les comptes ajoutés, les retirés, la visibilité. */
   protected async save(): Promise<void> {
     const data = this.data();
     const current = this.view();
@@ -161,6 +234,12 @@ export class MadeToOrderPanel implements FoldPanelContent<MadeToOrderPanelData> 
     this.saving.set(true);
     this.saveError.set(null);
     try {
+      for (const holder of this.added()) {
+        await this.api.reserve(data.sku, holder.companyId);
+      }
+      for (const holder of this.removed()) {
+        await this.api.release(data.sku, holder.companyId);
+      }
       if (this.visibilityChanged()) {
         const visibility = this.visibility();
         await this.api.setReservedVisibility(data.sku, visibility);
@@ -168,7 +247,7 @@ export class MadeToOrderPanel implements FoldPanelContent<MadeToOrderPanelData> 
           view === null ? view : { ...view, reservedVisibility: visibility },
         );
       }
-      this.notify.success('Attribution enregistrée.');
+      this.notify.success('Comptes enregistrés.');
       this.panel.close(true);
     } catch {
       this.saveError.set(

@@ -1,3 +1,5 @@
+import type { OrderAccess } from "@lfd/backoffice-contracts";
+
 import type { ShopAudience } from "./ports/catalog.reader.js";
 import { ResupplyOnlySoldError } from "./errors/resupply-only-sold.error.js";
 
@@ -52,6 +54,12 @@ export interface ServableItem {
    * staff…) doivent continuer de la voir.
    */
   readonly isCustomRecipe: boolean;
+  /**
+   * Qui peut le commander, accès EFFECTIF (`order-access.ts`). Hors de
+   * `everyone`, jamais servi au public. Obligatoire : un lecteur qui
+   * l'oublierait montrerait un article que l'équipe garde pour elle.
+   */
+  readonly orderAccess: OrderAccess;
 }
 
 /**
@@ -80,7 +88,7 @@ export function servedTo(item: ServableItem, viewer: ShopAudience): boolean {
   }
   return viewer === "pro"
     ? !item.isHidden && !item.proReviewPending
-    : !item.isHiddenPublic && !item.publicReviewPending && !item.isReserved && !item.isCustomRecipe;
+    : !item.isHiddenPublic && !item.publicReviewPending && isOpenToAll(item);
 }
 
 /**
@@ -96,11 +104,7 @@ export function servedToResupply(item: ServableItem): boolean {
     return true;
   }
   return (
-    item.audience === "resupply" &&
-    !item.isHidden &&
-    !item.isHiddenPublic &&
-    !item.isReserved &&
-    !item.isCustomRecipe
+    item.audience === "resupply" && !item.isHidden && !item.isHiddenPublic && isOpenToAll(item)
   );
 }
 
@@ -121,9 +125,14 @@ export function audienceIncludes(audience: CatalogAudience | null, viewer: ShopA
  * vitrine.
  */
 export function servedToAnyone(item: ServableItem): boolean {
-  return (
-    servedTo(item, "public") || (servedTo(item, "pro") && !item.isReserved && !item.isCustomRecipe)
-  );
+  return servedTo(item, "public") || (servedTo(item, "pro") && isOpenToAll(item));
+}
+
+/** Ni réservé, ni sur mesure, ni gardé par l'équipe. */
+function isOpenToAll(
+  item: Pick<ServableItem, "isReserved" | "isCustomRecipe" | "orderAccess">,
+): boolean {
+  return !item.isReserved && !item.isCustomRecipe && item.orderAccess === "everyone";
 }
 
 /**
