@@ -338,6 +338,9 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_kit_recipe.",
     "folie_shop_stock_preorder.",
   ],
+  // Folie Event, la billetterie : un module à elle, comme la Folie Shop
+  // (`folie-event/plan-e1.md`, § 9).
+  folie_event: ["folie_event_company_access."],
 };
 
 /** Les préfixes d'un module — l'entrée du filtre côté base. */
@@ -356,6 +359,7 @@ const MODULES: readonly ActivityModule[] = [
   "comptabilite",
   "mediatheque",
   "folie_shop",
+  "folie_event",
 ];
 
 /** Le module d'un type, ou `null` si son préfixe n'est rattaché à aucun. */

@@ -1,0 +1,23 @@
+// Le schéma de Folie Event — la billetterie événementielle
+// (documentation/folie-event/plan-e1.md, § 7).
+//
+// UN schéma pour tout le bloc `src/folie-event/`. Aucune clé étrangère n'entre
+// ni ne sort : une personne, une société et une image s'y désignent par
+// identifiant ou adresse opaque.
+//
+// 🔴 Un modèle d'ici s'appelle `FolieEvent…`, et un modèle `FolieEvent…` vit
+// ici : le client Prisma est unique et ses noms sont globaux, `events` déclare
+// déjà `Event`. `pnpm gate prisma-schema-layout` tient les deux sens.
+
+/// **Qui gère quelle société** — le mur du bloc (§ 6). Sans ligne en vigueur, on
+/// ne voit rien. Un accès retiré garde sa ligne ; le rendre ranime la même.
+model FolieEventCompanyAccess {
+  staffUserId   String    @map("staff_user_id")
+  legalEntityId String    @map("legal_entity_id")
+  grantedAt     DateTime  @map("granted_at") @db.Timestamptz(6)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  @@id([staffUserId, legalEntityId])
+  @@map("company_access")
+  @@schema("folie_event")
+}

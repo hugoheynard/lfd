@@ -12,6 +12,7 @@
  */
 export const MODEL_PREFIX_OF_SCHEMA = {
   folie_shop: "FolieShop",
+  folie_event: "FolieEvent",
 };
 
 /**

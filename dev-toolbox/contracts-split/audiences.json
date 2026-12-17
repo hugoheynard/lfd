@@ -149,6 +149,7 @@
   "packages/contracts/backoffice/src/journal-facts/delivery-simulation.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/delivery-transfers.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/fact.ts": "backoffice",
+  "packages/contracts/backoffice/src/journal-facts/folie-event.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/folie-shop-catalogue.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/folie-shop-purchasing.ts": "backoffice",
   "packages/contracts/backoffice/src/journal-facts/folie-shop-stock.ts": "backoffice",

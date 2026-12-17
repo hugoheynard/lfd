@@ -285,10 +285,11 @@ const ALLOWED = {
   // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
   // connaissent pas (`plan-catalogue.md`, § 8.1).
   "folie-shop": new Set(["staff", "platform", "media"]),
-  // Le socle et la plateforme. Les canaux de l'encaissement, de la facture,
-  // des e-mails et de la médiathèque s'ouvriront avec le lot qui s'en sert
+  // Le socle, la plateforme et les lectures de la société, par son canal
+  // SEULEMENT (`PORT_SURFACE`) : quelles sociétés existent, et leur nom. Les
+  // autres canaux s'ouvriront avec le lot qui s'en sert
   // (`folie-event/concept.md`, § 7).
-  "folie-event": new Set(["staff", "platform"]),
+  "folie-event": new Set(["staff", "platform", "legal-entities"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -493,6 +494,9 @@ const PORT_SURFACE = {
   // d'autre d'elle (`plan-catalogue.md`, § 4). `media → folie-shop` reste
   // INTERDIT : la médiathèque ne sait pas qui la branche.
   "folie-shop→media": "media/channels/",
+  // Folie Event lit les sociétés qui tiennent des événements, rien de leur
+  // compte (`folie-event/plan-e1.md`, § 6) : les LECTURES, pas les gestes.
+  "folie-event→legal-entities": "legal-entities/channels/readings/",
 };
 
 /**

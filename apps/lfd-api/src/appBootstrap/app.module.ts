@@ -87,6 +87,7 @@ import { PackingModule } from "../packing/packing.module.js";
 import { MailModule } from "../mail/mail.module.js";
 import { LegalEntitiesModule } from "../legal-entities/legal-entities.module.js";
 import { InvoicingModule } from "../invoicing/invoicing.module.js";
+import { FolieEventModule } from "../folie-event/folie-event.module.js";
 import { FolieShopModule } from "../folie-shop/folie-shop.module.js";
 import { ShopCartModule } from "../shop-cart/shop-cart.module.js";
 import { AccountFeatureLevelsModule } from "./account-feature-levels.module.js";
@@ -328,6 +329,9 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // La Folie Shop, la seconde application : tout son bloc sous `/folie-shop`
     // (`folie-shop/plan-catalogue.md`, § 2).
     FolieShopModule,
+    // Folie Event, la billetterie : tout son bloc sous `/folie-event`
+    // (`folie-event/plan-e1.md`).
+    FolieEventModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de
     // tournée). Le fil relie les points de retrait du commerce à son port.

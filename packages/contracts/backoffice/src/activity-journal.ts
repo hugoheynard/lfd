@@ -28,6 +28,10 @@ import { z } from "zod";
  * (`documentation/folie-shop/plan-catalogue.md`, § 6.1) : ses faits portent le
  * préfixe `folie_shop_`. Même ordre de déploiement que `mediatheque`.
  *
+ * `folie_event` — la billetterie événementielle
+ * (`documentation/folie-event/plan-e1.md`, § 9) : ses faits portent le préfixe
+ * `folie_event_`. Même ordre de déploiement que `mediatheque`.
+ *
  * `comptabilite` — notre entité émettrice et les mandats SEPA (Hugo,
  * 2026-09-19) : le travail de la comptabilité, pas un compte client. Même
  * déploiement que `production` : le back-office déjà servi masque la pastille
@@ -45,6 +49,7 @@ export const activityModuleSchema = z.enum([
   "comptabilite",
   "mediatheque",
   "folie_shop",
+  "folie_event",
 ]);
 export type ActivityModule = z.infer<typeof activityModuleSchema>;
 

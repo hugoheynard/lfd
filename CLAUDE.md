@@ -213,10 +213,11 @@ src/
 │                   schéma `folie_shop`, routes sous `/folie-shop`, aucune clé
 │                   étrangère. N'importe que staff, platform et les canaux de
 │                   media ; seule la racine l'importe. Cf. folie-shop/plan-catalogue.md
-├── folie-event/  ▸ FOLIE EVENT — la billetterie événementielle, au stade du concept :
-│                   un module vide, pas monté. Distincte de `events`. N'importe que
-│                   staff et platform ; seule la racine l'importera.
-│                   Cf. folie-event/concept.md
+├── folie-event/  ▸ FOLIE EVENT — la billetterie événementielle ; schéma
+│                   `folie_event`, routes sous `/folie-event`, aucune clé étrangère.
+│                   Distincte de `events`. N'importe que staff, platform et les
+│                   lectures de legal-entities ; seule la racine l'importe.
+│                   Cf. folie-event/plan-e1.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals ;
 │                   il OBSERVE et ne possède rien
 ├── platform/     ▸ TECHNIQUE PURE — zéro connaissance métier
@@ -245,7 +246,7 @@ src/
 | **`legal-entities`** | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | —                   | ✗                   | ✗            | ✗             | ✓          |
 | **`invoicing`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | —                   | ✗            | ✗             | ✓          |
 | **`folie-shop`**     | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | —            | ✗             | ✓          |
-| **`folie-event`**    | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | —             | ✓          |
+| **`folie-event`**    | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | —             | ✓          |
 | **`ops`**            | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | —     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`platform`**       | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | —          |
 | **`appBootstrap`**   | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓                   | ✓                   | ✓            | ✓             | ✓          |

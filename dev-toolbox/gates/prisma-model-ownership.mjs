@@ -126,6 +126,9 @@ const BLOCKS = new Set([
   //   serait ignoré, et le commerce du café pourrait lire le schéma
   //   `folie_shop` sans que rien ne rougisse.
   "folie-shop",
+  // ▸ FOLIE EVENT (`folie-event/plan-e1.md`, § 9). Même raison : sans cette
+  //   ligne, le schéma `folie_event` serait lisible de partout, en silence.
+  "folie-event",
 ]);
 
 /**

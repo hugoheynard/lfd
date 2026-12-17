@@ -1,6 +1,7 @@
 # Folie Event — plan du lot E1 : préparer sa saison
 
-> 📝 **Plan, 2026-12-17. Rien n'est bâti.** Il met en œuvre le lot E1 du
+> 🟦 **Plan, 2026-12-17.** E1.0 (les droits) et E1.1 (le schéma, le mur entre
+> sociétés, le module branché) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -347,8 +348,9 @@ transaction ; les autres gestes sont `Idempotent`, avec leur raison.
   la copie est un brouillon isolé, à une date que l'appelant donne. Vers une autre
   société, le lieu et le thème ne suivent pas : on donne un lieu de l'autre société.
 - **Un thème se duplique aussi** vers une autre société, pour ne pas le ressaisir.
-- Les contrats vont dans `packages/contracts/backoffice/src/folie-event/` : ce lot n'a
-  d'écrans qu'au back-office. Un paquet public naîtra en E2, avec le site.
+- Les contrats naissent avec l'écran qui les lit (`pnpm gate contracts-audiences`) : en
+  E1.7, dans le paquet du back-office. D'ici là, les vues vivent dans l'API, à côté de
+  leurs lectures. Un paquet public naîtra en E2, avec le site.
 
 ## 9. Où le bloc s'enregistre
 
