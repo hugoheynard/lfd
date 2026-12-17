@@ -365,8 +365,8 @@ illisible **en entier** : ses porteurs perdent tous leurs droits
 (`packages/contracts/backoffice/src/staff-access.ts`, le commentaire de `b2b_catalog` ;
 `held-role.ts`). Donc :
 
-1. les deux ressources partent dans **un premier déploiement, seul**, sans rien
-   accorder ;
+1. les deux ressources partent dans **un premier déploiement**, avant le reste du bloc et
+   sans rien accorder (✅ en production depuis le 2026-12-17) ;
 2. elles ne s'accordent à l'écran qu'une fois ce déploiement stable ;
 3. **avant tout retour vers une version plus ancienne que lui, on les retire à l'écran**,
    rôles et dérogations. Cette phrase va au runbook avec E1.0.
