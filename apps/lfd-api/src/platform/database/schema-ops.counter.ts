@@ -437,7 +437,12 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FunctionSheet: "events",
   // Folie Event, la billetterie, dans son bloc `src/folie-event/`.
   FolieEventCompanyAccess: "folie_event",
+  FolieEventEvent: "folie_event",
+  FolieEventEventNumberCounter: "folie_event",
+  FolieEventEventSlug: "folie_event",
+  FolieEventSession: "folie_event",
   FolieEventTheme: "folie_event",
+  FolieEventTicketType: "folie_event",
   FolieEventVenue: "folie_event",
   // Le catalogue de la Folie Shop, dans son bloc `src/folie-shop/`.
   FolieShopCategory: "folie_shop",

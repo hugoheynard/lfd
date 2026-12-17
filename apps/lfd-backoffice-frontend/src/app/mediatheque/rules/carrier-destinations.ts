@@ -30,8 +30,9 @@ const CARRIER_DESTINATIONS: Readonly<
     word: 'Collection Folie Shop',
     path: (id) => ['/folie-shop', 'collections', id],
   },
-  // Sans lien : l'écran des thèmes naît avec l'espace Folie Event (lot E1.7).
+  // Sans lien : leurs écrans naissent avec l'espace Folie Event (lot E1.7).
   folie_event_theme: { word: 'Thème Folie Event', path: () => null },
+  folie_event_event: { word: 'Événement Folie Event', path: () => null },
   // Sans lien ni nom : la personne n'a pas accès à ce porteur.
   restricted: { word: 'Accès réservé', path: () => null },
 };

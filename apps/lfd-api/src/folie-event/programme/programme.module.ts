@@ -39,6 +39,24 @@ import { PrismaVenueReader } from "./venue/infrastructure/prisma-venue.reader.js
 import { VenueRepository } from "./venue/domain/ports/venue.repository.js";
 import { PrismaVenueRepository } from "./venue/infrastructure/prisma-venue.repository.js";
 import { AdminEventVenuesController } from "./venue/http/admin-event-venues.controller.js";
+import { AdminTicketedEventsController } from "./event/http/admin-ticketed-events.controller.js";
+import { EventChoiceReader } from "./event/application/event-choices.js";
+import { EventRegistry } from "./event/application/event-registry.js";
+import { CorrectEventDetailsHandler } from "./event/application/correct-event-details.js";
+import { DraftEventHandler } from "./event/application/draft-event.js";
+import { DuplicateEventHandler } from "./event/application/duplicate-event.js";
+import { GetEventHandler } from "./event/application/get-event.js";
+import { ListEventsHandler } from "./event/application/list-events.js";
+import { SetEventSessionsHandler } from "./event/application/set-event-sessions.js";
+import { SetEventTicketTypesHandler } from "./event/application/set-event-ticket-types.js";
+import { EventReader } from "./event/domain/ports/event.reader.js";
+import { PrismaEventReader } from "./event/infrastructure/prisma-event.reader.js";
+import { EventRepository } from "./event/domain/ports/event.repository.js";
+import { PrismaEventRepository } from "./event/infrastructure/prisma-event.repository.js";
+import { EventNumbers } from "./event/domain/ports/event-numbers.js";
+import { PrismaEventNumbers } from "./event/infrastructure/prisma-event-numbers.js";
+import { EventSlugs } from "./event/domain/ports/event-slugs.js";
+import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
 
 /**
  * **Le programme** — ce qui se prépare avant de vendre : lieux, thèmes,
@@ -54,6 +72,7 @@ import { AdminEventVenuesController } from "./venue/http/admin-event-venues.cont
     AdminManagedCompaniesController,
     AdminEventVenuesController,
     AdminEventThemesController,
+    AdminTicketedEventsController,
   ],
   providers: [
     { provide: CompanyAccessRepository, useClass: PrismaCompanyAccessRepository },
@@ -66,6 +85,19 @@ import { AdminEventVenuesController } from "./venue/http/admin-event-venues.cont
     ProgrammeDesk,
     { provide: PosterCarriers, useClass: PrismaPosterCarriers },
     PosterMediaCarriers,
+    EventChoiceReader,
+    EventRegistry,
+    CorrectEventDetailsHandler,
+    DraftEventHandler,
+    DuplicateEventHandler,
+    GetEventHandler,
+    ListEventsHandler,
+    SetEventSessionsHandler,
+    SetEventTicketTypesHandler,
+    { provide: EventReader, useClass: PrismaEventReader },
+    { provide: EventRepository, useClass: PrismaEventRepository },
+    { provide: EventNumbers, useClass: PrismaEventNumbers },
+    { provide: EventSlugs, useClass: PrismaEventSlugs },
     ArchiveThemeHandler,
     CorrectThemeHandler,
     DeclareThemeHandler,

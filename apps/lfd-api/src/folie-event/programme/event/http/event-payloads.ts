@@ -1,0 +1,91 @@
+import { addDays } from "@lfd/contracts";
+import { z } from "zod";
+
+import { dayFilter, idFilter } from "../../../../platform/shared/http/query-filters.js";
+import { localizedInputSchema, seenVersionSchema } from "../../shared/http/programme-payloads.js";
+import type { EventFilters } from "../domain/ports/event.reader.js";
+import { instantOf } from "../domain/value-objects/paris-moment.js";
+
+/** La forme seulement : les refus de fond sont au domaine, dans ses mots. */
+const day = z.iso.date();
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/u, "heure attendue au format HH:MM");
+const momentSchema = z.strictObject({ day, time });
+const choiceId = z.string().min(1).nullable();
+
+export const eventListSchema = z.strictObject({
+  legalEntityId: idFilter.optional(),
+  status: z.enum(["draft", "published", "paused", "cancelled", "archived"]).optional(),
+  number: idFilter.transform((value) => value.toUpperCase()).optional(),
+  /** Des jours de Paris, tous deux compris. */
+  from: dayFilter.optional(),
+  to: dayFilter.optional(),
+});
+export type EventListQuery = z.infer<typeof eventListSchema>;
+
+const MIDNIGHT = "00:00";
+
+export function eventFilters({ from, to, ...filters }: EventListQuery): EventFilters {
+  return {
+    ...filters,
+    from: from === undefined ? undefined : instantOf({ day: from, time: MIDNIGHT }),
+    until: to === undefined ? undefined : instantOf({ day: addDays(to, 1), time: MIDNIGHT }),
+  };
+}
+
+export const draftEventSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  title: localizedInputSchema,
+  venueId: choiceId,
+  themeId: choiceId,
+});
+export type DraftEventBody = z.infer<typeof draftEventSchema>;
+
+export const eventDetailsSchema = z.strictObject({
+  version: seenVersionSchema,
+  title: localizedInputSchema,
+  text: localizedInputSchema.nullable(),
+  posterUrl: z.string().nullable(),
+  slug: z.string(),
+  opensAt: momentSchema.nullable(),
+  venueId: choiceId,
+  themeId: choiceId,
+});
+export type EventDetailsBody = z.infer<typeof eventDetailsSchema>;
+
+export const eventSessionsSchema = z.strictObject({
+  version: seenVersionSchema,
+  sessions: z.array(
+    z.strictObject({
+      id: z.string().min(1).optional(),
+      day,
+      startTime: time,
+      durationMinutes: z.number(),
+      doorsMinutesBefore: z.number(),
+      capacity: z.number(),
+    }),
+  ),
+});
+export type EventSessionsBody = z.infer<typeof eventSessionsSchema>;
+
+export const eventTicketTypesSchema = z.strictObject({
+  version: seenVersionSchema,
+  ticketTypes: z.array(
+    z.strictObject({
+      id: z.string().min(1).optional(),
+      name: localizedInputSchema,
+      priceCents: z.number(),
+      quota: z.number().nullable(),
+      maxPerOrder: z.number(),
+      salesOpenAt: momentSchema.nullable(),
+      salesCloseAt: momentSchema.nullable(),
+    }),
+  ),
+});
+export type EventTicketTypesBody = z.infer<typeof eventTicketTypesSchema>;
+
+export const duplicateEventSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  day: day.nullable(),
+  venueId: choiceId,
+});
+export type DuplicateEventBody = z.infer<typeof duplicateEventSchema>;

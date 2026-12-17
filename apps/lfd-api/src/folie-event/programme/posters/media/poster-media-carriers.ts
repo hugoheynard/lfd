@@ -6,14 +6,17 @@ import {
   type ImageReplacement,
 } from "../../../../media/channels/carriers/media-carriers.js";
 import type { WriteTicket } from "../../../../platform/journal/scoped-journal.js";
+import { Clock } from "../../../../platform/time/clock.js";
+import type { CompanyScope } from "../../access/domain/company-scope.js";
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
+import { EventRepository } from "../../event/domain/ports/event.repository.js";
 import { ThemeRepository } from "../../theme/domain/ports/theme.repository.js";
-import { PosterCarriers } from "../domain/poster-carriers.js";
+import { PosterCarriers, type PosterCarrier } from "../domain/poster-carriers.js";
 import { PosterOfAnotherCompanyError } from "../domain/poster-errors.js";
 
 /**
- * **Ce que Folie Event répond à la médiathèque** : quels thèmes montrent une
- * image en affiche. Le compte ignore le mur entre sociétés, pour qu'aucune
+ * **Ce que Folie Event répond à la médiathèque** : quels thèmes et quels
+ * événements montrent une image en affiche. Le compte ignore le mur entre sociétés, pour qu'aucune
  * affiche ne se supprime ; les noms et le remplacement le suivent.
  */
 @Injectable()
@@ -22,6 +25,8 @@ export class PosterMediaCarriers extends MediaCarriers {
     private readonly carriers: PosterCarriers,
     private readonly scopes: CompanyScopes,
     private readonly themes: ThemeRepository,
+    private readonly events: EventRepository,
+    private readonly clock: Clock,
   ) {
     super();
   }
@@ -31,15 +36,19 @@ export class PosterMediaCarriers extends MediaCarriers {
   }
 
   async carriersOf(url: string, viewerStaffUserId: string): Promise<readonly Carrier[]> {
-    const themes = await this.carriers.themesShowing(url);
-    if (themes.length === 0) {
+    const showing = await this.carriers.showing(url);
+    if (showing.length === 0) {
       return [];
     }
     const scope = await this.scopes.of(viewerStaffUserId);
-    const visible = themes.filter((theme) => scope.includes(theme.legalEntityId));
-    const hidden = themes.length - visible.length;
+    const visible = showing.filter((carrier) => scope.includes(carrier.legalEntityId));
+    const hidden = showing.length - visible.length;
     return [
-      ...visible.map(({ id, label }) => ({ kind: "folie_event_theme" as const, id, label })),
+      ...visible.map(({ kind, id, label }) => ({
+        kind: `folie_event_${kind}` as const,
+        id,
+        label,
+      })),
       ...Array.from({ length: hidden }, (_, index) => ({
         kind: "restricted" as const,
         id: `folie_event_${String(index + 1)}`,
@@ -52,27 +61,44 @@ export class PosterMediaCarriers extends MediaCarriers {
    * Repointe par l'agrégat, dans la transaction de la médiathèque, qui a déjà
    * tracé le remplacement.
    *
-   * @throws {PosterOfAnotherCompanyError} un thème hors périmètre montre
+   * @throws {PosterOfAnotherCompanyError} une fiche hors périmètre montre
    *         l'image : tout le remplacement est annulé.
    */
   async repoint({ from, to, staffId }: ImageReplacement, ticket: WriteTicket): Promise<number> {
     void ticket;
-    const showing = await this.carriers.themesShowing(from);
+    const showing = await this.carriers.showing(from);
     if (showing.length === 0) {
       return 0;
     }
     const scope = await this.scopes.of(staffId);
-    if (showing.some((theme) => !scope.includes(theme.legalEntityId))) {
+    if (showing.some((carrier) => !scope.includes(carrier.legalEntityId))) {
       throw new PosterOfAnotherCompanyError();
     }
     let changed = 0;
-    for (const { id } of showing) {
-      const theme = await this.themes.load(id, scope);
-      if (theme?.repointPoster(from, to) === true) {
-        await this.themes.save(theme, scope);
-        changed += 1;
-      }
+    for (const carrier of showing) {
+      changed += (await this.repointOne(carrier, { from, to }, scope)) ? 1 : 0;
     }
     return changed;
+  }
+
+  private async repointOne(
+    { kind, id }: PosterCarrier,
+    { from, to }: { readonly from: string; readonly to: string },
+    scope: CompanyScope,
+  ): Promise<boolean> {
+    if (kind === "theme") {
+      const theme = await this.themes.load(id, scope);
+      if (theme?.repointPoster(from, to) !== true) {
+        return false;
+      }
+      await this.themes.save(theme, scope);
+      return true;
+    }
+    const event = await this.events.load(id, scope);
+    if (event?.repointPoster(from, to) !== true) {
+      return false;
+    }
+    await this.events.save(event, scope, this.clock.now());
+    return true;
   }
 }

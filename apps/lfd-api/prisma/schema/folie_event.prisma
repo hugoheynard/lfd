@@ -45,6 +45,7 @@ model FolieEventVenue {
   status        FolieEventProgrammeStatus @default(active)
   /// Avance à chaque écriture : un enregistrement fait sur une fiche dépassée est refusé.
   version       Int                       @default(1)
+  events        FolieEventEvent[]
 
   @@unique([id, legalEntityId])
   @@index([legalEntityId, status])
@@ -64,10 +65,115 @@ model FolieEventTheme {
   text          Json?
   status        FolieEventProgrammeStatus @default(active)
   version       Int                       @default(1)
+  events        FolieEventEvent[]
 
   @@unique([id, legalEntityId])
   @@index([legalEntityId, status])
   @@index([posterUrl])
   @@map("theme")
+  @@schema("folie_event")
+}
+
+enum FolieEventEventStatus {
+  draft
+  published
+  paused
+  cancelled
+  archived
+
+  @@map("event_status")
+  @@schema("folie_event")
+}
+
+/// **Un événement** (§ 5). Un déclencheur refuse sa suppression, et tout
+/// changement de son numéro ou de sa société (`event_identity_kept`). Les
+/// places prises n'y sont pas : elles vivront avec les billets (E2).
+model FolieEventEvent {
+  id            String                 @id
+  /// `EV-2026-0042` : un repère pour l'équipe, jamais une référence.
+  number        String                 @unique
+  legalEntityId String                 @map("legal_entity_id")
+  /// `{ fr, en? }`
+  title         Json
+  /// `{ fr, en? }`, ou `null`.
+  text          Json?
+  posterUrl     String?                @map("poster_url")
+  /// Quand la page publiée devient visible ; `null` : tout de suite.
+  opensAt       DateTime?              @map("opens_at") @db.Timestamptz(3)
+  venueId       String?                @map("venue_id")
+  themeId       String?                @map("theme_id")
+  status        FolieEventEventStatus  @default(draft)
+  version       Int                    @default(1)
+  /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
+  venue         FolieEventVenue?       @relation(fields: [venueId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  theme         FolieEventTheme?       @relation(fields: [themeId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
+  slugs         FolieEventEventSlug[]
+  sessions      FolieEventSession[]
+  ticketTypes   FolieEventTicketType[]
+
+  @@index([legalEntityId, status])
+  @@index([posterUrl])
+  @@index([venueId])
+  @@index([themeId])
+  @@map("event")
+  @@schema("folie_event")
+}
+
+/// Chaque adresse qu'un événement a portée. Une seule courante
+/// (`event_slug_current_key`, en SQL) ; aucune n'est reprise par un autre.
+model FolieEventEventSlug {
+  slug      String          @id
+  eventId   String          @map("event_id")
+  isCurrent Boolean         @map("is_current")
+  event     FolieEventEvent @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([eventId])
+  @@map("event_slug")
+  @@schema("folie_event")
+}
+
+/// Une séance. Retirée, elle porte `archived_at` et garde son identifiant.
+model FolieEventSession {
+  id         String          @id
+  eventId    String          @map("event_id")
+  doorsAt    DateTime        @map("doors_at") @db.Timestamptz(3)
+  startsAt   DateTime        @map("starts_at") @db.Timestamptz(3)
+  endsAt     DateTime        @map("ends_at") @db.Timestamptz(3)
+  capacity   Int
+  archivedAt DateTime?       @map("archived_at") @db.Timestamptz(3)
+  event      FolieEventEvent @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([eventId])
+  @@index([startsAt])
+  @@map("session")
+  @@schema("folie_event")
+}
+
+/// Un tarif, en centimes TTC. Retiré, il porte `archived_at`.
+model FolieEventTicketType {
+  id           String          @id
+  eventId      String          @map("event_id")
+  position     Int
+  /// `{ fr, en? }`
+  name         Json
+  priceCents   Int             @map("price_cents")
+  quota        Int?
+  maxPerOrder  Int             @map("max_per_order")
+  salesOpenAt  DateTime?       @map("sales_open_at") @db.Timestamptz(3)
+  salesCloseAt DateTime?       @map("sales_close_at") @db.Timestamptz(3)
+  archivedAt   DateTime?       @map("archived_at") @db.Timestamptz(3)
+  event        FolieEventEvent @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([eventId])
+  @@map("ticket_type")
+  @@schema("folie_event")
+}
+
+/// Le dernier rang donné dans l'année, toutes sociétés confondues.
+model FolieEventEventNumberCounter {
+  year     Int @id
+  lastRank Int @map("last_rank")
+
+  @@map("event_number_counter")
   @@schema("folie_event")
 }

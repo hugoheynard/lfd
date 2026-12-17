@@ -1,0 +1,78 @@
+import { buildLocalized } from "../../../../../platform/i18n/localized-text.js";
+import {
+  FOLIE_EVENT_LANGUAGES,
+  optionalText,
+  sameText,
+  type LocalizedInput,
+  type LocalizedText,
+} from "../../../shared/domain/localized-text.js";
+import { eventSlug } from "../value-objects/event-slug.js";
+import { instantOf, sameInstant, type ParisMoment } from "../value-objects/paris-moment.js";
+
+export interface EventDetailsInput {
+  readonly title: LocalizedInput;
+  readonly text: LocalizedInput | null;
+  readonly posterUrl: string | null;
+  readonly slug: string;
+  /** Quand la page devient visible, une fois publiée ; `null` : dès la publication. */
+  readonly opensAt: ParisMoment | null;
+}
+
+export interface EventDetails {
+  readonly title: LocalizedText;
+  readonly text: LocalizedText | null;
+  readonly posterUrl: string | null;
+  readonly slug: string;
+  readonly opensAt: Date | null;
+  readonly venueId: string | null;
+  readonly themeId: string | null;
+}
+
+type Change<T> = { readonly from: T; readonly to: T };
+export interface EventDetailsChanges {
+  readonly title?: Change<LocalizedText>;
+  readonly text?: Change<LocalizedText | null>;
+  readonly posterUrl?: Change<string | null>;
+  readonly slug?: Change<string>;
+  readonly opensAt?: Change<string | null>;
+  readonly venueId?: Change<string | null>;
+  readonly themeId?: Change<string | null>;
+}
+
+export function checkedDetails(
+  input: EventDetailsInput,
+  choices: { readonly venueId: string | null; readonly themeId: string | null },
+): EventDetails {
+  const poster = input.posterUrl?.trim() ?? "";
+  return {
+    title: buildLocalized(FOLIE_EVENT_LANGUAGES, "titre", input.title),
+    text: optionalText("texte de l'événement", input.text),
+    posterUrl: poster === "" ? null : poster,
+    slug: eventSlug(input.slug),
+    opensAt: input.opensAt === null ? null : instantOf(input.opensAt),
+    ...choices,
+  };
+}
+
+/** `null` : la fiche disait déjà cela. */
+export function detailsChanges(from: EventDetails, to: EventDetails): EventDetailsChanges | null {
+  const changes: EventDetailsChanges = {
+    ...(sameText(from.title, to.title) ? {} : { title: { from: from.title, to: to.title } }),
+    ...(sameText(from.text, to.text) ? {} : { text: { from: from.text, to: to.text } }),
+    ...(from.posterUrl === to.posterUrl
+      ? {}
+      : { posterUrl: { from: from.posterUrl, to: to.posterUrl } }),
+    ...(from.slug === to.slug ? {} : { slug: { from: from.slug, to: to.slug } }),
+    ...(sameInstant(from.opensAt, to.opensAt)
+      ? {}
+      : {
+          opensAt: {
+            from: from.opensAt?.toISOString() ?? null,
+            to: to.opensAt?.toISOString() ?? null,
+          },
+        }),
+    ...(from.venueId === to.venueId ? {} : { venueId: { from: from.venueId, to: to.venueId } }),
+    ...(from.themeId === to.themeId ? {} : { themeId: { from: from.themeId, to: to.themeId } }),
+  };
+  return Object.keys(changes).length === 0 ? null : changes;
+}

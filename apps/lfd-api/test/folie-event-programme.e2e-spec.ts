@@ -5,15 +5,17 @@
  * l'arrivée simultanée de deux corrections, et qu'une affiche montrée par une
  * autre société ne se supprime ni ne se remplace à la médiathèque.
  */
-import { CompanyAccessRepository } from "../src/folie-event/programme/access/domain/ports/company-access.repository.js";
-import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
-import { bootstrapE2e, E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";
+import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
+import {
+  ENTITIES,
+  EVENT_ROOT as ROOT,
+  eventScene,
+  MARIE_SUB,
+  poster,
+} from "./folie-event-scene.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
-const ROOT = "/folie-event/admin";
-const ENTITIES = "/admin/accounting/legal-entities";
-const MARIE_SUB = "staff-marie";
 const UNKNOWN = "01K00000000000000000000009";
 
 let ctx: E2eContext;
@@ -31,68 +33,11 @@ afterAll(async () => {
 /** L'admin gère les deux sociétés ; Marie, Les Arcs seulement. */
 beforeEach(async () => {
   await ctx.reset();
-  arcs = await company("La Folie Douce Les Arcs", "552100554");
-  isere = await company("La Folie Douce Val d'Isère", "732829320");
-  const marieId = await hireMarie();
-  await manage(E2E_STAFF_ID, [arcs, isere]);
-  await manage(marieId, [arcs]);
+  ({ arcs, isere } = await eventScene(ctx));
 });
 
 const admin = () => ctx.asSub("staff-e2e");
 const marie = () => ctx.asSub(MARIE_SUB);
-
-async function company(name: string, siren: string): Promise<string> {
-  const response = await admin()
-    .post(ENTITIES)
-    .set(INTENT_KEY, freshIntent())
-    .send({
-      name,
-      legalForm: "SAS",
-      siren,
-      rcs: `Chambéry B ${siren}`,
-      shareCapitalCents: 1_000_000,
-      vatNumber: "",
-      address: {
-        line1: "12 rue du Fournil",
-        line2: "",
-        postalCode: "73000",
-        city: "Chambéry",
-        countryCode: "FR",
-      },
-    })
-    .expect(201);
-  return jsonBody<{ id: string }>(response).id;
-}
-
-async function hireMarie(): Promise<string> {
-  const person = await ctx.prisma.staffUser.create({
-    data: {
-      firstName: "Marie",
-      lastName: "Blanc",
-      email: "marie@lfc.test",
-      role: "communication",
-      status: "active",
-      auth0Id: MARIE_SUB,
-    },
-  });
-  for (const resource of ["folie_event_programme", "media_library"] as const) {
-    await ctx.prisma.staffPermissionOverride.create({
-      data: { staffUserId: person.id, resource, action: "write", effect: "allow" },
-    });
-  }
-  return person.id;
-}
-
-async function manage(staffUserId: string, companies: readonly string[]): Promise<void> {
-  const accesses = ctx.app.get(CompanyAccessRepository, { strict: false });
-  await ctx.app.get(UnitOfWork).run(async () => {
-    const access = await accesses.load(staffUserId);
-    for (const id of companies) {
-      access.grant({ id, name: id, inService: true }, { name: staffUserId, active: true });
-    }
-    await accesses.save(access, new Date());
-  });
-}
 
 const VENUE = {
   name: "La Terrasse",
@@ -120,20 +65,6 @@ function create(kind: Kind, legalEntityId: string, details: object, as = admin) 
 }
 async function created(kind: Kind, legalEntityId: string, details: object): Promise<string> {
   return jsonBody<{ id: string }>(await create(kind, legalEntityId, details).expect(201)).id;
-}
-
-/** Un PNG dont la taille seule fait l'identité. */
-async function poster(width: number): Promise<string> {
-  const png = Buffer.alloc(24);
-  png.writeUInt32BE(0x89504e47, 0);
-  png.writeUInt32BE(0x0d0a1a0a, 4);
-  png.writeUInt32BE(width, 16);
-  png.writeUInt32BE(600, 20);
-  const deposit = await admin()
-    .post("/media")
-    .attach("file", png, `affiche-${String(width)}.png`);
-  expect(deposit.status).toBe(201);
-  return jsonBody<{ url: string }>(deposit).url;
 }
 
 describe("Folie Event — les lieux et les thèmes", () => {
@@ -260,7 +191,7 @@ describe("Folie Event — les lieux et les thèmes", () => {
 
 describe("Folie Event — les affiches à la médiathèque", () => {
   it("l'affiche d'une autre société compte sans se nommer, ne se supprime ni ne se remplace", async () => {
-    const [shared, next] = [await poster(901), await poster(902)];
+    const [shared, next] = [await poster(ctx, 901), await poster(ctx, 902)];
     const mine = await created("themes", arcs, theme("Années 80", shared));
     const theirs = await created("themes", isere, theme("Soirée secrète", shared));
 

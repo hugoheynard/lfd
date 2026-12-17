@@ -330,6 +330,7 @@
   "test/featured-by-audience-migration.e2e-spec.ts": 4272,
   "test/first-mandate-ledger.e2e-spec.ts": 4413,
   "test/folie-event-company-access.e2e-spec.ts": 12421,
+  "test/folie-event-events.e2e-spec.ts": 15784,
   "test/folie-event-journal-wall.e2e-spec.ts": 10060,
   "test/folie-event-programme.e2e-spec.ts": 16095,
   "test/folie-shop-admin-readings.e2e-spec.ts": 10900,

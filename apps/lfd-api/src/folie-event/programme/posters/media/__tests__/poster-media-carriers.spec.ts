@@ -1,7 +1,9 @@
 import { ScopedJournal } from "../../../../../platform/journal/scoped-journal.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { CompanyScope } from "../../../access/domain/company-scope.js";
 import { CompanyAccess } from "../../../access/domain/entities/company-access.js";
 import { CompanyScopes } from "../../../access/domain/ports/company-scopes.js";
+import { EventRepository } from "../../../event/domain/ports/event.repository.js";
 import { Theme } from "../../../theme/domain/entities/theme.js";
 import { ThemeRepository } from "../../../theme/domain/ports/theme.repository.js";
 import { PosterCarriers, type PosterCarrier } from "../../domain/poster-carriers.js";
@@ -33,21 +35,36 @@ class Themes extends ThemeRepository {
   }
 }
 
+/** Aucun événement ici : les e2e éprouvent leur affiche. */
+class NoEvents extends EventRepository {
+  load(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  save(): Promise<void> {
+    return Promise.reject(new Error("aucun événement à écrire"));
+  }
+}
+
 class Showing extends PosterCarriers {
   constructor(private readonly themes: Themes) {
     super();
   }
   async usesOf(urls: readonly string[]): Promise<ReadonlyMap<string, number>> {
     const counts = await Promise.all(
-      urls.map(async (url) => [url, (await this.themesShowing(url)).length] as const),
+      urls.map(async (url) => [url, (await this.showing(url)).length] as const),
     );
     return new Map(counts.filter(([, count]) => count > 0));
   }
-  themesShowing(url: string): Promise<readonly PosterCarrier[]> {
+  showing(url: string): Promise<readonly PosterCarrier[]> {
     return Promise.resolve(
       [...this.themes.rows.values()]
         .filter((theme) => theme.posterUrl === url)
-        .map(({ id, name, legalEntityId }) => ({ id, label: name, legalEntityId })),
+        .map(({ id, name, legalEntityId }) => ({
+          kind: "theme" as const,
+          id,
+          label: name,
+          legalEntityId,
+        })),
     );
   }
 }
@@ -68,7 +85,16 @@ function world() {
   ] as const) {
     themes.rows.set(id, Theme.declare({ id, legalEntityId }, { name, posterUrl: OLD, text: null }));
   }
-  return { themes, carriers: new PosterMediaCarriers(new Showing(themes), new Scopes(), themes) };
+  return {
+    themes,
+    carriers: new PosterMediaCarriers(
+      new Showing(themes),
+      new Scopes(),
+      themes,
+      new NoEvents(),
+      new FixedClock(AT),
+    ),
+  };
 }
 
 describe("PosterMediaCarriers", () => {

@@ -11,6 +11,7 @@ import { onSubject, onSubjectChanges } from './referential-support';
 const MANAGER: Noun = { the: 'à', a: 'à une personne' };
 
 const VENUE: Noun = { the: 'le lieu', a: 'un lieu' };
+const EVENT: Noun = { the: "l'événement", a: 'un événement' };
 const THEME: Noun = { the: 'le thème', a: 'un thème' };
 
 export const FOLIE_EVENT_PHRASES = {
@@ -24,4 +25,8 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_theme.details_changed': onSubjectChanges(THEME),
   'folie_event_theme.archived': onSubject('a archivé', THEME),
   'folie_event_theme.restored': onSubject('a remis en service', THEME),
+  'folie_event_event.drafted': onSubject('a commencé', EVENT),
+  'folie_event_event.details_changed': onSubjectChanges(EVENT),
+  'folie_event_event.sessions_changed': onSubject('a changé les séances de', EVENT),
+  'folie_event_event.ticket_types_changed': onSubject('a changé les tarifs de', EVENT),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

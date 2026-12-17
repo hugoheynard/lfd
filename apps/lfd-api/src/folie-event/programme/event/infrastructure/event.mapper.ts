@@ -1,0 +1,91 @@
+import {
+  Prisma,
+  type FolieEventEvent as EventRow,
+  type FolieEventEventSlug as SlugRow,
+  type FolieEventSession as SessionRow,
+  type FolieEventTicketType as TicketTypeRow,
+} from "../../../../platform/database/client/client.js";
+import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
+import { localizedColumn, readLocalizedColumn } from "../../../../platform/i18n/localized-text.js";
+import { FOLIE_EVENT_LANGUAGES } from "../../shared/domain/localized-text.js";
+import type { EventSnapshot } from "../domain/entities/event.js";
+import type { Session } from "../domain/entities/session-list.js";
+import type { TicketType } from "../domain/entities/ticket-type-list.js";
+
+/** Ce qu'il faut pour relire un événement entier : ses lignes en service, et son adresse courante. */
+export const WITH_PARTS = {
+  slugs: { where: { isCurrent: true } },
+  sessions: { where: { archivedAt: null }, orderBy: [{ startsAt: "asc" }, { id: "asc" }] },
+  ticketTypes: { where: { archivedAt: null }, orderBy: [{ position: "asc" }, { id: "asc" }] },
+} satisfies Prisma.FolieEventEventInclude;
+
+export type EventWithParts = EventRow & {
+  readonly slugs: readonly SlugRow[];
+  readonly sessions: readonly SessionRow[];
+  readonly ticketTypes: readonly TicketTypeRow[];
+};
+
+export function toSnapshot(row: EventWithParts): EventSnapshot {
+  const [slug] = row.slugs;
+  if (slug === undefined) {
+    throw new CorruptedRecordError("folie_event.event_slug");
+  }
+  return {
+    id: row.id,
+    number: row.number,
+    legalEntityId: row.legalEntityId,
+    title: readLocalizedColumn(FOLIE_EVENT_LANGUAGES, row.title, "folie_event.event.title"),
+    text:
+      row.text === null
+        ? null
+        : readLocalizedColumn(FOLIE_EVENT_LANGUAGES, row.text, "folie_event.event.text"),
+    posterUrl: row.posterUrl,
+    slug: slug.slug,
+    opensAt: row.opensAt,
+    venueId: row.venueId,
+    themeId: row.themeId,
+    sessions: row.sessions.map(({ id, doorsAt, startsAt, endsAt, capacity }) => ({
+      id,
+      doorsAt,
+      startsAt,
+      endsAt,
+      capacity,
+    })),
+    ticketTypes: row.ticketTypes.map((type) => ({
+      id: type.id,
+      name: readLocalizedColumn(FOLIE_EVENT_LANGUAGES, type.name, "folie_event.ticket_type.name"),
+      priceCents: type.priceCents,
+      quota: type.quota,
+      maxPerOrder: type.maxPerOrder,
+      salesOpenAt: type.salesOpenAt,
+      salesCloseAt: type.salesCloseAt,
+    })),
+    status: row.status,
+    version: row.version,
+  };
+}
+
+/** Les colonnes qu'un geste réécrit ; l'identité, le numéro et la société ne changent jamais. */
+export function eventColumns(event: EventSnapshot) {
+  return {
+    title: localizedColumn(FOLIE_EVENT_LANGUAGES, event.title),
+    text: event.text === null ? Prisma.DbNull : localizedColumn(FOLIE_EVENT_LANGUAGES, event.text),
+    posterUrl: event.posterUrl,
+    opensAt: event.opensAt,
+    venueId: event.venueId,
+    themeId: event.themeId,
+    status: event.status,
+    version: event.version,
+  };
+}
+
+export function sessionColumns({ id, ...columns }: Session) {
+  return { id, columns };
+}
+
+export function ticketTypeColumns({ id, name, ...columns }: TicketType, position: number) {
+  return {
+    id,
+    columns: { ...columns, position, name: localizedColumn(FOLIE_EVENT_LANGUAGES, name) },
+  };
+}

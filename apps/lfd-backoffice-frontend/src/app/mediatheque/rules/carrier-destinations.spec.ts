@@ -18,6 +18,7 @@ describe('où mène un porteur', () => {
     expect(carrierWord(carrier('folie_shop_product', 'p1'))).toBe('Produit Folie Shop');
     expect(carrierWord(carrier('folie_shop_collection', 'c1'))).toBe('Collection Folie Shop');
     expect(carrierWord(carrier('folie_event_theme', 't1'))).toBe('Thème Folie Event');
+    expect(carrierWord(carrier('folie_event_event', 'e1'))).toBe('Événement Folie Event');
     expect(carrierWord(carrier('restricted', 'x'))).toBe('Accès réservé');
   });
 

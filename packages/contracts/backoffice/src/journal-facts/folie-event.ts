@@ -4,6 +4,7 @@ import {
   changes,
   count,
   fact,
+  instant,
   localizedText,
   payload,
   subjectLabel,
@@ -42,6 +43,18 @@ const onRecord = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
     }),
   );
 
+/** Un geste sur un événement, son numéro compris. */
+const onEvent = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  onRecord({ number: z.string().min(1), ...extra });
+
+/** Une liste enregistrée : ce qui entre, ce qui change, ce qui sort, en mots. */
+const onLines = () =>
+  onEvent({
+    added: z.array(z.string()),
+    changed: z.array(z.string()),
+    archived: z.array(z.string()),
+  });
+
 export const FOLIE_EVENT_FACTS = {
   "folie_event_company_access.granted": onAccess(),
   "folie_event_company_access.revoked": onAccess(),
@@ -61,4 +74,18 @@ export const FOLIE_EVENT_FACTS = {
   }),
   "folie_event_theme.archived": onRecord(),
   "folie_event_theme.restored": onRecord(),
+  "folie_event_event.drafted": onEvent(),
+  "folie_event_event.details_changed": onEvent({
+    changes: changes({
+      title: localizedText(),
+      text: localizedText().nullable(),
+      posterUrl: z.string().nullable(),
+      slug: z.string(),
+      opensAt: instant().nullable(),
+      venue: z.string().nullable(),
+      theme: z.string().nullable(),
+    }),
+  }),
+  "folie_event_event.sessions_changed": onLines(),
+  "folie_event_event.ticket_types_changed": onLines(),
 } as const satisfies JournalFactFamily;

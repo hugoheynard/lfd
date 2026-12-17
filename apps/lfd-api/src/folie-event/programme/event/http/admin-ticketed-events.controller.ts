@@ -1,0 +1,125 @@
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
+
+import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
+import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
+import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
+import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
+import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { CorrectEventDetailsCommand } from "../application/correct-event-details.js";
+import { DraftEventCommand } from "../application/draft-event.js";
+import { DuplicateEventCommand } from "../application/duplicate-event.js";
+import type { EventSummaryView, EventView } from "../application/event.views.js";
+import { GetEventQuery } from "../application/get-event.js";
+import { ListEventsQuery } from "../application/list-events.js";
+import { SetEventSessionsCommand } from "../application/set-event-sessions.js";
+import { SetEventTicketTypesCommand } from "../application/set-event-ticket-types.js";
+import {
+  draftEventSchema,
+  duplicateEventSchema,
+  eventDetailsSchema,
+  eventFilters,
+  eventListSchema,
+  eventSessionsSchema,
+  eventTicketTypesSchema,
+  type DraftEventBody,
+  type DuplicateEventBody,
+  type EventDetailsBody,
+  type EventListQuery,
+  type EventSessionsBody,
+  type EventTicketTypesBody,
+} from "./event-payloads.js";
+
+/** Les événements des sociétés que la personne gère. Adresse : `/folie-event/admin/events`. */
+@Controller("admin/events")
+@AdminSurface("folie_event_programme")
+export class AdminTicketedEventsController {
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
+
+  @Get()
+  @AgentRead("Les événements de Folie Event, dans mes sociétés")
+  list(
+    @Query(new ZodQuery(eventListSchema)) query: EventListQuery,
+    @StaffUserId() staffUserId: string,
+  ): Promise<readonly EventSummaryView[]> {
+    return this.queries.execute<ListEventsQuery, readonly EventSummaryView[]>(
+      new ListEventsQuery(eventFilters(query), staffUserId),
+    );
+  }
+
+  @Get(":id")
+  @AgentRead("Un événement de Folie Event, ses séances et ses tarifs")
+  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<EventView> {
+    return this.queries.execute<GetEventQuery, EventView>(new GetEventQuery(id, staffUserId));
+  }
+
+  @Post()
+  async draft(
+    @Body(new ZodBody(draftEventSchema)) body: DraftEventBody,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<{ readonly id: string }> {
+    const id = await this.commands.execute<DraftEventCommand, string>(
+      new DraftEventCommand(body, staffUserId, intentKey),
+    );
+    return { id };
+  }
+
+  @Put(":id/details")
+  @HttpCode(204)
+  @Idempotent("pose des valeurs : rejouée, la même fiche ne s'écrit ni ne se journalise")
+  async correctDetails(
+    @Param("id") id: string,
+    @Body(new ZodBody(eventDetailsSchema)) body: EventDetailsBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    const { version, ...details } = body;
+    await this.commands.execute<CorrectEventDetailsCommand, void>(
+      new CorrectEventDetailsCommand(id, details, version, staffUserId),
+    );
+  }
+
+  @Put(":id/sessions")
+  @HttpCode(204)
+  @Idempotent("pose une liste : rejouée, les mêmes séances ne s'écrivent pas, neuves comprises")
+  async setSessions(
+    @Param("id") id: string,
+    @Body(new ZodBody(eventSessionsSchema)) body: EventSessionsBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetEventSessionsCommand, void>(
+      new SetEventSessionsCommand(id, body.sessions, body.version, staffUserId),
+    );
+  }
+
+  @Put(":id/ticket-types")
+  @HttpCode(204)
+  @Idempotent("pose une liste : rejouée, les mêmes tarifs ne s'écrivent pas, neufs compris")
+  async setTicketTypes(
+    @Param("id") id: string,
+    @Body(new ZodBody(eventTicketTypesSchema)) body: EventTicketTypesBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetEventTicketTypesCommand, void>(
+      new SetEventTicketTypesCommand(id, body.ticketTypes, body.version, staffUserId),
+    );
+  }
+
+  /** Un brouillon isolé au même contenu, à un autre jour ou dans une autre société. */
+  @Post(":id/duplicate")
+  async duplicate(
+    @Param("id") id: string,
+    @Body(new ZodBody(duplicateEventSchema)) body: DuplicateEventBody,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<{ readonly id: string }> {
+    const copyId = await this.commands.execute<DuplicateEventCommand, string>(
+      new DuplicateEventCommand(id, body, staffUserId, intentKey),
+    );
+    return { id: copyId };
+  }
+}

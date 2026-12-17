@@ -1,8 +1,8 @@
 # Folie Event — plan du lot E1 : préparer sa saison
 
 > 🟦 **Plan, 2026-12-17.** E1.0 (les droits), E1.1 (le schéma, le mur entre
-> sociétés, le module branché) et E1.2 (lieux, thèmes, affiches) sont bâtis ; la suite
-> ne l'est pas. Il met en œuvre le lot E1 du
+> sociétés, le module branché), E1.2 (lieux, thèmes, affiches) et E1.3 (l'événement en
+> brouillon) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -161,7 +161,8 @@ fiche que l'équipe est en train de corriger.
 ### 5.3 Les tarifs
 
 Nom, prix en centimes (zéro admis), quota facultatif, maximum par commande, ouverture et
-fermeture de la vente. Un quota ne dépasse pas la jauge totale des séances. Dans un
+fermeture de la vente. Un quota ne dépasse pas la jauge totale des séances ;
+tant qu'il n'y a pas de séance, il se saisit librement. Dans un
 rendez-vous, les bornes sont relatives au début. Aucun taux de TVA dans ce lot : il
 arrive avec la vente, en colonne ajoutée.
 
@@ -266,7 +267,7 @@ Pages, total et recherche tiennent la même règle. Chaque fait porte donc `lega
 un fait qui ne le porterait pas reste caché à tous, et un test du contrat le refuse. Le
 journal déclare `CompanyWalls`, Folie Event y répond, `appBootstrap/` les relie.
 
-**La médiathèque le suit aussi** (✅ bâti pour les thèmes, les événements suivront). Pour
+**La médiathèque le suit aussi** (✅ bâti). Pour
 une affiche hors périmètre :
 
 - la liste « qui affiche cette image ? » la compte en « Accès réservé », **sans nom ni
@@ -360,8 +361,11 @@ transaction ; les autres gestes sont `Idempotent`, avec leur raison.
 - **Un envoi rejoué** après une réponse perdue trouve sa version dépassée. Si l'état ou
   le contenu demandé est déjà en place, la réponse est un succès sans écriture ; le 409
   ne sert qu'à un vrai désaccord.
+- **L'adresse web** est proposée d'après le titre. Déjà prise, celle du nouvel événement finit
+  par son numéro, unique : `annees-80-ev-2026-0042`. Elle se change ensuite à la main.
 - **Dupliquer** copie textes, affiche, lieu, thème, horaires et tarifs, jamais l'origine :
-  la copie est un brouillon isolé, à une date que l'appelant donne. Vers une autre
+  la copie est un brouillon isolé, à une date que l'appelant donne. Dates de vente décalées d'autant,
+  mêmes heures ; l'ouverture de la page ne suit pas, ni un lieu ou un thème archivé. Vers une autre
   société, le lieu et le thème ne suivent pas : on donne un lieu de l'autre société.
 - **Un thème se duplique aussi** vers une autre société, pour ne pas le ressaisir.
 - Les contrats naissent avec l'écran qui les lit (`pnpm gate contracts-audiences`) : en

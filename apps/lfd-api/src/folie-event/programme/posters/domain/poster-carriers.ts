@@ -1,5 +1,6 @@
 /** Ce qui montre une affiche. La société sert à décider qui peut en lire le nom. */
 export interface PosterCarrier {
+  readonly kind: "theme" | "event";
   readonly id: string;
   readonly label: string;
   readonly legalEntityId: string;
@@ -16,6 +17,6 @@ export abstract class PosterCarriers {
   /** Combien de fiches montrent chaque image, archivées comprises ; absente si aucune. */
   abstract usesOf(urls: readonly string[]): Promise<ReadonlyMap<string, number>>;
 
-  /** Les thèmes qui montrent cette image, par nom. */
-  abstract themesShowing(url: string): Promise<readonly PosterCarrier[]>;
+  /** Les thèmes puis les événements qui montrent cette image. */
+  abstract showing(url: string): Promise<readonly PosterCarrier[]>;
 }
