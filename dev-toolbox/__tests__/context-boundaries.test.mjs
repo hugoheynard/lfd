@@ -111,3 +111,15 @@ test("seules la racine et dev importent folie-shop", () => {
     assert.equal(judgeImport(from, "../folie-shop/x.js").kind, "forbidden", from);
   }
 });
+
+test("folie-event n'atteint que le socle et la plateforme, et seule la racine l'importe", () => {
+  assert.equal(judgeImport("folie-event/x.ts", "../staff/x.js").kind, "ok");
+  assert.equal(judgeImport("folie-event/x.ts", "../platform/x.js").kind, "ok");
+  for (const target of ["events/x.js", "folie-shop/x.js", "lafoliecoffee/x.js"]) {
+    assert.equal(judgeImport("folie-event/x.ts", `../${target}`).kind, "forbidden", target);
+  }
+  assert.equal(judgeImport("appBootstrap/x.ts", "../folie-event/x.js").kind, "ok");
+  for (const from of ["events/x.ts", "folie-shop/x.ts", "lafoliecoffee/x.ts"]) {
+    assert.equal(judgeImport(from, "../folie-event/x.js").kind, "forbidden", from);
+  }
+});

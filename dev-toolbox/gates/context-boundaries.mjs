@@ -136,6 +136,11 @@ const BLOCK_OF = {
   //   Il n'atteint que le socle, la plateforme et les canaux de la
   //   médiathèque ; seule la racine l'importe.
   "folie-shop": "folie-shop",
+  // ▸ FOLIE EVENT — la billetterie événementielle
+  //   (`documentation/folie-event/concept.md`, § 7). Extractible comme la
+  //   Folie Shop ; distincte de `events`, qui range les journées d'event du
+  //   fournil. Seule la racine l'importe.
+  "folie-event": "folie-event",
 
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
@@ -280,6 +285,10 @@ const ALLOWED = {
   // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
   // connaissent pas (`plan-catalogue.md`, § 8.1).
   "folie-shop": new Set(["staff", "platform", "media"]),
+  // Le socle et la plateforme. Les canaux de l'encaissement, de la facture,
+  // des e-mails et de la médiathèque s'ouvriront avec le lot qui s'en sert
+  // (`folie-event/concept.md`, § 7).
+  "folie-event": new Set(["staff", "platform"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -301,6 +310,7 @@ const ALLOWED = {
     "legal-entities",
     "invoicing",
     "folie-shop",
+    "folie-event",
   ]),
 };
 
