@@ -37,22 +37,28 @@ Cinq personnes s'en servent :
 
 Chaque mot a un seul sens, dans le code comme à l'écran.
 
-| Français   | Code         | Ce que c'est                                                                                           |
-| ---------- | ------------ | ------------------------------------------------------------------------------------------------------ |
-| événement  | `event`      | ce qu'on annonce : un nom, une affiche, un lieu                                                        |
-| festival   | `series`     | un groupe d'événements sous un même nom et une même image, sur un week-end ou une saison               |
-| ensemble   | `eventSet`   | une liste d'événements du même genre, où un tiroir pioche : « les soirées DJ », « les soirées fondue » |
-| séance     | `session`    | une date et une heure de cet événement ; un événement simple en a une                                  |
-| jauge      | `capacity`   | le nombre de personnes admises à une séance, tous tarifs confondus                                     |
-| tarif      | `ticketType` | « Prévente », « VIP », « Sur place » : un prix, un quota, une période de vente                         |
-| sélection  | `selection`  | ce que le client est en train d'acheter, places **gardées** pendant quelques minutes                   |
-| commande   | `order`      | un achat payé (ou gratuit) à **une** société, qui contient un ou plusieurs billets                     |
-| billet     | `ticket`     | le droit d'entrée d'**une** personne à **une** séance ; il porte le QR code                            |
-| invitation | `invitation` | un billet gratuit émis par l'équipe, au nom de quelqu'un                                               |
-| pass       | `pass`       | un nombre d'entrées à utiliser sur plusieurs événements au choix                                       |
-| package    | `bundle`     | une offre à un prix, faite de plusieurs tiroirs                                                        |
-| tiroir     | `slot`       | un choix à faire dans un package : « une soirée parmi cinq », « une boisson parmi trois »              |
-| passage    | `admission`  | un scan à l'entrée, accepté ou refusé, avec sa raison                                                  |
+| Français          | Code              | Ce que c'est                                                                                                                  |
+| ----------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| événement         | `event`           | ce qu'on annonce : un nom, une affiche, un lieu                                                                               |
+| festival          | `series`          | un groupe d'événements sous un même nom et une même image, sur un week-end ou une saison                                      |
+| rendez-vous       | `recurringEvent`  | un événement qui revient, chaque semaine par exemple : il prépare les dates à l'avance                                        |
+| thème             | `theme`           | l'habillage d'une date : un nom, une affiche, un texte, et des tarifs si besoin                                               |
+| ensemble          | `eventSet`        | une liste d'événements du même genre, où un tiroir pioche : « les soirées DJ », « les soirées fondue »                        |
+| séance            | `session`         | une date et une heure de cet événement ; un événement simple en a une                                                         |
+| jauge             | `capacity`        | le nombre de personnes admises à une séance, tous tarifs confondus                                                            |
+| tarif             | `ticketType`      | « Prévente », « VIP », « Sur place » : un prix, un quota, une période de vente                                                |
+| sélection         | `selection`       | ce que le client est en train d'acheter, places **gardées** pendant quelques minutes                                          |
+| commande          | `order`           | un achat payé (ou gratuit) à **une** société, qui contient un ou plusieurs billets                                            |
+| entité maître     | `ownerEntity`     | la société qui vend, encaisse et **facture le client**                                                                        |
+| entité secondaire | `secondaryEntity` | une société de la maison **ou un partenaire extérieur**, associé à un événement, à qui l'entité maître doit reverser une part |
+| partenaire        | `partner`         | une société qui n'est pas à nous : producteur, festival, restaurant, association                                              |
+| reversement       | `payout`          | ce que l'entité maître a effectivement réglé à une entité secondaire                                                          |
+| billet            | `ticket`          | le droit d'entrée d'**une** personne à **une** séance ; il porte le QR code                                                   |
+| invitation        | `invitation`      | un billet gratuit émis par l'équipe, au nom de quelqu'un                                                                      |
+| pass              | `pass`            | un nombre d'entrées à utiliser sur plusieurs événements au choix                                                              |
+| package           | `bundle`          | une offre à un prix, faite de plusieurs tiroirs                                                                               |
+| tiroir            | `slot`            | un choix à faire dans un package : « une soirée parmi cinq », « une boisson parmi trois »                                     |
+| passage           | `admission`       | un scan à l'entrée, accepté ou refusé, avec sa raison                                                                         |
 
 **Les noms montrés au client** (retenus par Hugo le 2026-12-17) :
 
@@ -139,12 +145,38 @@ réglant les problèmes ci-dessus. **V2** : le reste du niveau du marché.
 | Une ou plusieurs séances, chacune avec sa jauge                                | V1    |
 | Tarifs : prix, quota, période de vente, nombre maximum par commande            | V1    |
 | Publier, mettre en pause, reporter, annuler                                    | V1    |
+| **Rendez-vous récurrents** et thèmes hebdomadaires (ci-dessous)                | V1    |
 | Dupliquer un événement passé                                                   | V1    |
 | **Prix dynamique** : paliers et règles automatiques (§ 4.7)                    | V1    |
 | Options : vestiaire, boisson, navette, parking, vendues avec un billet         | V2    |
 | Tables et espaces VIP : une table, un nombre de places, un minimum, un acompte | V2    |
 | **Pass et packages à tiroirs** (§ 4.9)                                         | V2    |
 | Places numérotées sur un plan                                                  | V3    |
+
+#### Les rendez-vous récurrents et leurs thèmes
+
+Demande de Hugo, 2026-12-17 : préparer des événements qui reviennent, avec des
+thèmes hebdomadaires. On règle le rendez-vous une fois, et les dates se préparent
+toutes seules.
+
+1. **Le rendez-vous** dit le jour, l'heure, le lieu, la jauge, les tarifs, la
+   société et la période : « tous les jeudis à 18 h, de décembre à avril ».
+2. **Les thèmes** s'y posent : le même toute la saison, une rotation (A, B, C, puis
+   A), ou un thème choisi à la main pour une semaine.
+3. **Le calendrier** montre toutes les dates avant de les créer. On en saute une, on
+   en ajoute une, on change un thème.
+4. **Les dates** sont créées en brouillon. L'équipe les publie une par une ou
+   d'un coup, ou règle une ouverture automatique, par exemple trois semaines avant.
+
+**Chaque date est un événement complet** : sa jauge, ses ventes, son bilan. On peut
+donc annuler un jeudi, ou changer son prix, sans toucher aux autres.
+
+**Changer le rendez-vous** ne touche que les dates encore en brouillon et jamais
+modifiées à la main ; l'écran les liste avant de valider. Une date publiée se change
+elle-même, pour que personne n'ait acheté autre chose que ce qui a lieu.
+
+Les dates d'un rendez-vous, ou d'un thème, peuvent former un **ensemble** : un Folie
+Pass « cinq jeudis au choix » s'appuie dessus (§ 4.9).
 
 ### 4.2 Vendre
 
@@ -194,9 +226,9 @@ flowchart LR
   places indéfiniment. Il est le même pour toute la sélection.
 - Un nombre maximum de places par personne vaut pour toute la sélection.
 - Si une des soirées est complète, on le dit tout de suite et le reste est gardé.
-- **Soirées de plusieurs sociétés** : le client ne voit qu'une sélection, qui devient
-  une commande par société. Tant que le circuit du § 4.9 n'est pas validé, il paie
-  société par société, en étant prévenu avant ; ensuite, en une fois.
+- **Soirées de plusieurs sociétés** : celles qui ont la même entité maître se paient
+  en une fois. Si les maîtres diffèrent et que rien ne les réunit dans un package, le
+  client paie société par société, en étant prévenu avant.
 
 ### 4.3 Le billet
 
@@ -339,17 +371,18 @@ flowchart LR
   P --> T3["Tiroir 3<br/>vestiaire, inclus"]
 ```
 
-| Fonction                                                                                     | Quand |
-| -------------------------------------------------------------------------------------------- | ----- |
-| Pass à N entrées, avec dates de validité et liste d'événements acceptés                      | V2    |
-| Le client voit son solde, réserve et annule seul                                             | V2    |
-| Package : chaque tiroir dit quoi choisir, combien, et le supplément éventuel d'un choix      | V2    |
-| **Package composite** : chaque tiroir pioche dans un ensemble différent                      | V2    |
-| Choisir à l'achat, ou plus tard avant une date limite, avec un rappel                        | V2    |
-| Un événement annulé **rend l'entrée** au pass, ou se rembourse pour sa part dans un package  | V2    |
-| Pass nominatif ou à partager entre amis, réglé sur le pass                                   | V2    |
-| Package et pass entre plusieurs sociétés : société qui vend, part de chacune, relevé mensuel | V2    |
-| Pass illimité sur une saison                                                                 | V3    |
+| Fonction                                                                                    | Quand |
+| ------------------------------------------------------------------------------------------- | ----- |
+| Pass à N entrées, avec dates de validité et liste d'événements acceptés                     | V2    |
+| Le client voit son solde, réserve et annule seul                                            | V2    |
+| Package : chaque tiroir dit quoi choisir, combien, et le supplément éventuel d'un choix     | V2    |
+| **Package composite** : chaque tiroir pioche dans un ensemble différent                     | V2    |
+| Choisir à l'achat, ou plus tard avant une date limite, avec un rappel                       | V2    |
+| Un événement annulé **rend l'entrée** au pass, ou se rembourse pour sa part dans un package | V2    |
+| Pass nominatif ou à partager entre amis, réglé sur le pass                                  | V2    |
+| **Entité maître et entités secondaires**, part de chacune, tableau de bord des reversements | V2    |
+| **Partenaires extérieurs** : fiche, contrat, accès en lecture seule à leurs chiffres        | V2    |
+| Pass illimité sur une saison                                                                | V3    |
 
 **Le package composite** (demandé par Hugo le 2026-12-17) réunit des ensembles
 différents. Exemple : une soirée DJ **et** une soirée fondue, à un seul prix.
@@ -378,7 +411,7 @@ longtemps. Un seul mécanisme sert donc les deux, sous deux écrans.
 **Les règles qui évitent les ennuis :**
 
 - Un pass ou un package peut réunir des événements de **plusieurs sociétés** : une
-  seule le vend et l'encaisse, puis les autres lui facturent leur part (ci-dessous).
+  entité maître le vend, et reverse leur part aux autres (ci-dessous).
 - Un billet pris avec un pass ne se revend pas ; il s'annule et l'entrée revient.
 - Le prix dynamique ne touche pas un pass déjà acheté.
 - Le prix d'un package se **répartit** entre ses éléments : c'est ce qui donne la
@@ -386,43 +419,126 @@ longtemps. Un seul mécanisme sert donc les deux, sous deux écrans.
   soirée n'ont pas forcément le même taux : le composite rend cette répartition
   obligatoire, et sa règle est à valider avec la compta.
 
-#### Quand les événements appartiennent à plusieurs sociétés
+#### Plusieurs entités : une maître, des secondaires
 
-Le cas va exister (Hugo, 2026-12-17) : la soirée fondue est vendue par une société,
-la soirée DJ par une autre. Trois circuits sont possibles :
-
-| Circuit                                                                    | Pour                                                         | Contre                                                                                                                 |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| **1. Une société vend tout, les autres lui facturent leur part** (proposé) | un seul paiement, marche avec toutes les banques et les pass | des factures entre sociétés, et un accord écrit entre elles                                                            |
-| 2. Un paiement par société                                                 | chacune encaisse sa part                                     | deux débits pour le client, un des deux peut échouer ; **impossible pour un pass** dont les dates ne sont pas choisies |
-| 3. Le prestataire partage le paiement                                      | automatique                                                  | toutes les sociétés chez le même prestataire ; même problème pour un pass                                              |
+Décidé par Hugo le 2026-12-17 : **une entité maître facture le client**, des
+**entités secondaires** sont associées aux événements, et un tableau de bord tient
+ce que la maître doit leur reverser.
 
 ```mermaid
 sequenceDiagram
   participant C as Client
-  participant A as Société qui vend le package
-  participant B as Société de la soirée fondue
-  C->>A: paie 60 €, un seul paiement
-  A-->>C: deux billets, une seule facture
-  Note over C,B: la soirée fondue a lieu
-  B->>A: facture sa part, 25 €
-  A->>B: règle par virement
+  participant M as Entité maître
+  participant S as Entité secondaire (soirée fondue)
+  C->>M: paie 60 €, un seul paiement
+  M-->>C: deux billets, une seule facture
+  Note over M,S: la soirée fondue a lieu
+  Note over M: tableau de bord, 25 € à reverser
+  M->>S: virement de 25 €, fait à la banque
+  Note over M: marqué « reversé », solde à zéro
 ```
 
-- **La société qui vend se choisit sur le package**, comme son compte
-  d'encaissement. C'est elle qui rembourse et qui répond au client.
-- **La part de chaque société se fixe avant la mise en vente** : un montant ou un
-  pourcentage par tiroir, par entrée pour un pass.
-- **La part est due quand la place est utilisée**, ou réservée sans venue. Une
-  entrée de pass jamais utilisée n'est due à personne : elle reste à la société qui
-  a vendu, sauf accord contraire.
-- Un remboursement annule la part, ou la reprend sur le relevé suivant.
-- Chaque mois, l'outil sort **un relevé par couple de sociétés** : qui doit combien
-  à qui, billet par billet. Les factures partent de là.
-- Chaque billet nomme la société qui tient **cette** soirée, en plus du vendeur.
+- **Sur quoi** : un événement, un package ou un pass a une entité maître. Un
+  événement a zéro, une ou plusieurs entités secondaires.
+- **Dans un package**, la maître est celle du package. Les événements qu'il contient
+  gardent leur propre entité quand ils se vendent seuls ; vendus dans le package, leur
+  entité y devient secondaire.
+- **La part se fixe avant la mise en vente** : un montant ou un pourcentage, de zéro à
+  la totalité, par type de recette, par événement, par tiroir, ou par entrée pour un pass. Elle est figée sur chaque billet
+  vendu : la changer ensuite ne vaut que pour les ventes suivantes.
+- **Elle est due quand la place est utilisée**, ou réservée sans venue. Avant la
+  soirée, elle est « à venir ». Une entrée de pass jamais utilisée reste à la maître.
+- **Un remboursement au client** annule la part. Si elle a déjà été reversée, elle
+  vient en moins du reversement suivant.
+- **Les billets offerts** ne donnent rien à reverser, sauf réglage contraire.
+- Chaque billet nomme l'entité qui tient la soirée, en plus de celle qui vend.
 
-⚠️ **À valider par l'expert-comptable et un avocat avant de bâtir** : la TVA entre les
-sociétés et vis-à-vis du client, l'accord entre elles, et laquelle déclare la
+Un paiement séparé par société a été écarté : le client verrait plusieurs débits, et
+c'est impossible pour un pass, dont les soirées ne sont pas connues à l'achat.
+
+**La part de la maître peut être à zéro** (demandé par Hugo le 2026-12-17). Exemple :
+nous gardons le bar, l'autre prend toute la billetterie. Le partage se règle donc **par
+type de recette** :
+
+| Recette (exemple)                    | Entité maître | Entité secondaire | Suivi par l'outil               |
+| ------------------------------------ | ------------- | ----------------- | ------------------------------- |
+| Billets                              | **0 %**       | 100 %             | oui                             |
+| Options vendues en ligne : vestiaire | 50 %          | 50 %              | oui                             |
+| Boissons prépayées en ligne          | 100 %         | 0 %               | oui                             |
+| Bar sur place                        | tout          | rien              | **non** : il est dans la caisse |
+
+- **Net zéro** (décidé par Hugo le 2026-12-17) : la maître **retient les frais** avant de
+  reverser. Elle ne gagne rien sur les billets, et n'y perd rien non plus. Exemple, avec
+  des frais de carte supposés de 0,70 € : sur 30 €, elle retient 0,70 € et reverse
+  29,30 €.
+- Les frais retenus sont **ceux que le prestataire a réellement pris**, paiement par
+  paiement, jamais une estimation. Ceux d'un billet remboursé restent dus s'il ne les
+  rend pas : ils se retiennent aussi.
+- Un achat qui mélange plusieurs recettes partage ses frais au prorata des montants.
+- Ce réglage est le défaut quand la part de la maître est à zéro. Pour un autre partage,
+  on choisit : retenus avant de partager, ou à la charge de la maître.
+- L'écran de réglage montre le résultat sur un billet type, frais compris, et le relevé
+  de la secondaire les affiche sur une ligne à part.
+- Le bilan de l'événement rappelle l'accord (« bar pour nous »), sans en donner le
+  montant : il ne connaît pas la caisse.
+- **Si l'autre est une société de la maison**, le plus simple est souvent d'en faire
+  l'entité maître : elle encaisse ses billets et il n'y a rien à reverser.
+
+⚠️ **Avec un partenaire extérieur qui prend toute la billetterie**, la règle « l'événement
+est toujours le nôtre » devient plus fragile : sur le papier, cela ressemble à une vente
+pour son compte. Ce cas précis est à montrer à l'avocat et à l'expert-comptable, TVA
+comprise, avant le premier contrat de ce type.
+
+**Une entité secondaire peut être un partenaire extérieur** (demandé par Hugo le
+2026-12-17) : un producteur, un festival co-marqué, un restaurant voisin.
+
+|                              | Société de la maison                  | Partenaire extérieur                                  |
+| ---------------------------- | ------------------------------------- | ----------------------------------------------------- |
+| Peut être entité maître      | oui                                   | **non** : il ne vend ni n'encaisse par l'outil        |
+| Peut être secondaire         | oui                                   | oui                                                   |
+| Sa fiche                     | celle de nos sociétés, déjà existante | une fiche partenaire : raison sociale, SIRET, contact |
+| Ce qu'il faut avant la vente | la part                               | la part **et un contrat signé**, déposé sur sa fiche  |
+| Ce qu'il voit                | ses événements et son solde           | pareil, par un accès en lecture seule à lui           |
+| Données des clients          | selon les droits de l'équipe          | **aucune** : des nombres, jamais un nom ni un e-mail  |
+
+- Un partenaire se crée une fois et sert sur plusieurs événements. Il s'archive, il ne
+  se supprime pas : ses reversements passés restent lisibles.
+- Son logo peut s'afficher sans qu'il touche une part, et l'inverse aussi : être
+  affiché et être payé sont deux réglages.
+- Ses coordonnées bancaires sont sensibles : un changement d'IBAN se confirme par une
+  seconde personne, et ne s'accepte jamais sur un simple e-mail. C'est la fraude
+  classique au faux virement.
+
+**L'événement est toujours le nôtre** (décidé par Hugo le 2026-12-17). Nous vendons
+nos billets, et le partenaire est payé pour sa contribution. L'outil ne vend donc
+jamais les billets d'un événement qui appartient à un autre : ce serait encaisser pour
+le compte d'un tiers. Chaque contrat doit le dire clairement, car c'est lui qui fait
+foi, pas l'outil.
+
+**Le tableau de bord des reversements**
+
+| Entité secondaire (exemple) | À venir | Dû      | Reversé | **Reste à reverser** |
+| --------------------------- | ------- | ------- | ------- | -------------------- |
+| Restaurant Les Arcs         | 1 200 € | 4 500 € | 3 000 € | **1 500 €**          |
+| Société du festival         | 800 €   | 2 000 € | 2 000 € | **0 €**              |
+
+| Fonction                                                                          | Quand |
+| --------------------------------------------------------------------------------- | ----- |
+| Le reste à reverser par entité, par événement et par période                      | V2    |
+| Le détail jusqu'au billet : quel achat, quelle part, quel remboursement           | V2    |
+| Frais retenus affichés à part, pour l'entité secondaire comme pour nous           | V2    |
+| Saisir un reversement : date, montant, référence du virement, événements couverts | V2    |
+| Relevé à envoyer à l'entité secondaire, et export pour la compta                  | V2    |
+| L'entité secondaire voit **sa** ligne et ses événements, jamais ceux des autres   | V2    |
+| Alerte sur un reste à reverser qui traîne                                         | V3    |
+
+**L'outil ne fait aucun virement.** Il dit combien, et garde la trace de ce qui a été
+réglé. Le virement part de la banque, fait par quelqu'un.
+
+⚠️ **À valider par l'expert-comptable et un avocat avant de bâtir** : la pièce qui
+accompagne un reversement (facture de la secondaire, ou établie pour elle), la TVA
+entre les entités et vis-à-vis du client, une part calculée hors taxe ou toutes
+taxes, comment facturer les frais retenus, l'accord écrit, et quelle entité déclare la
 billetterie. Si un package ajoute un jour l'hébergement ou le transport, vérifier
 aussi les règles des forfaits touristiques. Rien de cela n'a été étudié ici.
 
@@ -463,8 +579,9 @@ flowchart TB
   un nom ne peut pas promettre autre chose.
 - Retirer une date d'un festival ne l'enlève pas aux pass déjà vendus : le client
   garde ce qu'on lui a annoncé, ou son entrée lui revient.
-- Le partenaire prête son image. Il n'encaisse rien par l'outil et ne reçoit aucune
-  donnée de client sans l'accord de celui-ci (question 15).
+- Le partenaire prête son image. S'il touche une part, il est **entité secondaire** des
+  dates du festival (plus haut). Il n'encaisse rien par l'outil et ne reçoit aucune
+  donnée de client sans l'accord de celui-ci.
 
 ### 4.10 La société et l'encaissement
 
@@ -476,6 +593,8 @@ arrive l'argent**.
 | Soirée Folie Coffee | La Folie Coffee         | Stripe Folie Coffee     |
 | Concert aux Arcs    | La Folie Douce Les Arcs | CB Folie Douce Les Arcs |
 
+- La société qui vend est l'**entité maître** ; des entités secondaires peuvent être
+  associées à l'événement (§ 4.9).
 - On choisit d'abord la société ; l'écran ne propose ensuite que **ses** comptes.
   Encaisser sur le compte d'une autre société est refusé : elle toucherait
   l'argent d'une vente qu'elle n'a pas faite.
@@ -530,7 +649,8 @@ pas sur des inscriptions.
 
 ### 4.12 Ce qu'on ne fait pas
 
-- **Pas de place de marché.** On ne vend pas les billets d'organisateurs tiers :
+- **Pas de place de marché.** Un partenaire est associé à **nos** événements ; il ne
+  crée pas les siens et n'ouvre pas de vente. On ne vend pas les billets d'organisateurs tiers :
   garder puis reverser l'argent des autres est un autre métier, réglementé. Les
   sociétés de la maison encaissent chacune sur leur compte ; le cas des packages
   entre sociétés est traité au § 4.9, et à valider.
@@ -555,23 +675,23 @@ pas sur des inscriptions.
 
 ## 6. Ce que Hugo doit trancher
 
-| #   | Question                                                                                             | Proposition                                                                                                                                       |
-| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Quels sont nos vrais coûts chez Weezevent ?                                                          | Sortir les relevés d'une saison, par poste (§ 3) : c'est ce qui dira si on gagne de l'argent                                                      |
-| 2   | Quels événements, et combien par an ?                                                                | Les nôtres seulement ; le type (soirée, concert, dîner) fixe la TVA et les déclarations                                                           |
-| 3   | « CB Folie Douce Les Arcs » : quel contrat, chez quelle banque ?                                     | Il faut un contrat de vente **à distance** ; celui du terminal de la caisse ne suffit sans doute pas. La banque dit quel branchement écrire (§ 8) |
-| 4   | Le client a-t-il un compte ?                                                                         | Aucun compte en V1 ; plus tard, un compte propre à Folie Event, comme pour la Folie Shop                                                          |
-| 5   | Places numérotées ?                                                                                  | Non en V1 ; des tables en V2                                                                                                                      |
-| 6   | Un lien avec le bloc `events` du fournil ?                                                           | Non en V1 ; plus tard, un événement qui a besoin de production le lui signale par un canal                                                        |
-| 7   | Qui scanne, avec quoi ?                                                                              | Les téléphones de l'équipe, par une page web installable ; à essayer dans le noir                                                                 |
-| 8   | En prix libre, un vendeur peut-il revendre **plus cher** qu'il n'a payé ?                            | Non en V1 : libre jusqu'au prix payé. Au-delà, il faut verser un gain à un particulier (§ 4.8)                                                    |
-| 9   | La revente est-elle ouverte avant que l'événement soit complet ?                                     | Non par défaut : avant, elle concurrence nos propres ventes                                                                                       |
-| 10  | Le cashless de Weezevent sert-il aujourd'hui ?                                                       | Si oui, le garder à part et vérifier d'abord qu'il marche sans leur billetterie                                                                   |
-| 11  | Combien de sociétés, et l'équipe d'un lieu voit-elle les ventes des autres ?                         | Chaque équipe ne voit que les événements de sa société ; à décider avant E1, car cela touche toutes les lectures                                  |
-| 12  | Quelle offre Cloudflare avons-nous ?                                                                 | À vérifier avant le lot E7 : Waiting Room demande Business ou Enterprise (§ 11)                                                                   |
-| 13  | Entre sociétés : quel circuit, et quelle part pour chacune ?                                         | Une seule vend et encaisse, les autres lui facturent leur part (§ 4.9) ; à valider avec la compta                                                 |
-| 14  | Que devient une entrée de pass jamais utilisée ?                                                     | Perdue à la date de fin, annoncée à l'achat et rappelée un mois avant ; à faire valider                                                           |
-| 15  | Dans un festival co-marqué, le partenaire touche-t-il une part des ventes, et voit-il les chiffres ? | L'outil donne un bilan du festival à lui transmettre ; le partage de l'argent se règle par contrat et par facture, hors de l'outil                |
+| #   | Question                                                                     | Proposition                                                                                                                                       |
+| --- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Quels sont nos vrais coûts chez Weezevent ?                                  | Sortir les relevés d'une saison, par poste (§ 3) : c'est ce qui dira si on gagne de l'argent                                                      |
+| 2   | Quels événements, et combien par an ?                                        | Les nôtres seulement ; le type (soirée, concert, dîner) fixe la TVA et les déclarations                                                           |
+| 3   | « CB Folie Douce Les Arcs » : quel contrat, chez quelle banque ?             | Il faut un contrat de vente **à distance** ; celui du terminal de la caisse ne suffit sans doute pas. La banque dit quel branchement écrire (§ 8) |
+| 4   | Le client a-t-il un compte ?                                                 | Aucun compte en V1 ; plus tard, un compte propre à Folie Event, comme pour la Folie Shop                                                          |
+| 5   | Places numérotées ?                                                          | Non en V1 ; des tables en V2                                                                                                                      |
+| 6   | Un lien avec le bloc `events` du fournil ?                                   | Non en V1 ; plus tard, un événement qui a besoin de production le lui signale par un canal                                                        |
+| 7   | Qui scanne, avec quoi ?                                                      | Les téléphones de l'équipe, par une page web installable ; à essayer dans le noir                                                                 |
+| 8   | En prix libre, un vendeur peut-il revendre **plus cher** qu'il n'a payé ?    | Non en V1 : libre jusqu'au prix payé. Au-delà, il faut verser un gain à un particulier (§ 4.8)                                                    |
+| 9   | La revente est-elle ouverte avant que l'événement soit complet ?             | Non par défaut : avant, elle concurrence nos propres ventes                                                                                       |
+| 10  | Le cashless de Weezevent sert-il aujourd'hui ?                               | Si oui, le garder à part et vérifier d'abord qu'il marche sans leur billetterie                                                                   |
+| 11  | Combien de sociétés, et l'équipe d'un lieu voit-elle les ventes des autres ? | Chaque équipe ne voit que les événements de sa société ; à décider avant E1, car cela touche toutes les lectures                                  |
+| 12  | Quelle offre Cloudflare avons-nous ?                                         | À vérifier avant le lot E7 : Waiting Room demande Business ou Enterprise (§ 11)                                                                   |
+| 13  | Comment se calcule la part d'une entité secondaire ?                         | Un pourcentage ou un montant par type de recette, frais retenus d'abord ; hors taxe ou toutes taxes : à voir avec la compta                       |
+| 14  | Que devient une entrée de pass jamais utilisée ?                             | Perdue à la date de fin, annoncée à l'achat et rappelée un mois avant ; à faire valider                                                           |
+| 15  | Qui sont les premiers partenaires, et sous quel contrat ?                    | Un modèle de contrat unique, relu par un avocat : il dit que l'événement est le nôtre et comment la part se calcule (§ 4.9)                       |
 
 ---
 
@@ -660,6 +780,10 @@ d'ouvrir un compte Stripe au nom des Arcs.
   même quand on ouvre plus de places que la jauge.
 - **Gratuit** : un billet à zéro euro ne passe jamais par `payment`. Le prix zéro et
   l'offert sont deux choses : l'offert garde le prix du tarif, son motif et son auteur.
+- **Rendez-vous** : une seule date créée par rendez-vous et par jour prévu, tenue par
+  une contrainte d'unicité ; relancer la préparation ne crée pas de doublon. Une date
+  sautée reste notée, pour ne pas revenir. L'heure est celle de Paris, changement
+  d'heure compris. La date garde une **copie** des réglages, pas un lien vivant.
 - **Sélection** : une seule échéance pour toutes ses places. Elles se prennent
   toujours dans le même ordre, et une place gardée appartient à une seule sélection.
 - **Place gardée** : elle expire. Un paiement qui arrive après l'expiration
@@ -671,8 +795,17 @@ d'ouvrir un compte Stripe au nom des Arcs.
   prend la place dans la même écriture : jamais l'un sans l'autre. Le solde se lit
   sur un registre de mouvements (achat, réservation, retour, expiration), pas sur un
   compteur qu'on corrige.
-- **Part entre sociétés** : figée à la vente, en centimes. Ce qui est dû se lit sur un
-  registre de mouvements (dû, annulé, facturé) ; une part ne se facture qu'une fois.
+- **Partenaire** : il n'est jamais entité maître, et un événement payant ne se publie pas
+  avec un partenaire sans part fixée ni contrat déposé. Sa fiche vit dans Folie Event,
+  pas dans `legal-entities`, qui ne tient que les sociétés qui vendent et encaissent.
+- **Reversement** : la part est figée sur le billet à la vente, en centimes. Le reste à
+  reverser se calcule sur un registre (à venir, dû, annulé, reversé), jamais sur un
+  compteur qu'on corrige. Un reversement saisi par erreur s'annule par un mouvement
+  contraire. `parts des secondaires ≤ prix payé` sur
+  chaque billet, l'égalité étant permise : la maître peut ne rien garder.
+  Les frais retenus sont un mouvement du même registre, écrit quand le prestataire les
+  donne ; le bloc `payment` ne les lit pas aujourd'hui (vérifié le
+  2026-12-17) : c'est à y ajouter.
 - **Composite** : les places de plusieurs séances se prennent dans une seule
   transaction, toujours dans le même ordre, pour que deux achats croisés ne se
   bloquent pas l'un l'autre.
@@ -828,17 +961,17 @@ et accord du client avant toute campagne.
 
 ## 13. Les lots proposés
 
-| Lot | Contenu                                                                                                               | On peut alors…                                     |
-| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| E1  | Socle : schéma, routes, droits ; événements, séances, tarifs ; **société et compte par événement**                    | préparer un événement                              |
-| E2  | Jauge, places gardées, **page publique**, inscription gratuite, billets offerts, billet et QR code, e-mails et rappel | ouvrir les inscriptions d'un événement **gratuit** |
-| E3  | Scan, sans réseau compris, accès d'un soir, entrées sans billet et sorties                                            | **tenir un événement gratuit de bout en bout**     |
-| E4  | Paiement, codes promo, **prix dynamique**, mesure du parcours                                                         | vendre, en essai interne                           |
-| E5  | Remboursement, annulation, report, facture, bilan, export fiscal                                                      | **ouvrir au public payant**                        |
-| E6  | **Cession et revente**                                                                                                | **quitter Weezevent** pour un événement            |
-| E7  | **File à débit contrôlé**, essai de charge                                                                            | ouvrir une grosse vente                            |
-| E8  | **Pass et packages à tiroirs**, composites et entre sociétés, et les options qu'ils contiennent                       | **basculer une saison entière**                    |
-| E9  | Le reste de la V2 : tables, liste d'attente, règles de rythme, campagnes                                              | être au niveau du marché                           |
+| Lot | Contenu                                                                                                                                   | On peut alors…                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| E1  | Socle : schéma, routes, droits ; événements, séances, tarifs ; **rendez-vous récurrents et thèmes** ; **société et compte par événement** | préparer un événement                              |
+| E2  | Jauge, places gardées, **page publique**, inscription gratuite, billets offerts, billet et QR code, e-mails et rappel                     | ouvrir les inscriptions d'un événement **gratuit** |
+| E3  | Scan, sans réseau compris, accès d'un soir, entrées sans billet et sorties                                                                | **tenir un événement gratuit de bout en bout**     |
+| E4  | Paiement, codes promo, **prix dynamique**, mesure du parcours                                                                             | vendre, en essai interne                           |
+| E5  | Remboursement, annulation, report, facture, bilan, export fiscal                                                                          | **ouvrir au public payant**                        |
+| E6  | **Cession et revente**                                                                                                                    | **quitter Weezevent** pour un événement            |
+| E7  | **File à débit contrôlé**, essai de charge                                                                                                | ouvrir une grosse vente                            |
+| E8  | **Pass et packages à tiroirs**, composites, entités secondaires et tableau de bord des reversements, et les options qu'ils contiennent    | **basculer une saison entière**                    |
+| E9  | Le reste de la V2 : tables, liste d'attente, règles de rythme, campagnes                                                                  | être au niveau du marché                           |
 
 L'ordre est voulu : un événement gratuit éprouve la jauge et la
 porte **sans argent en jeu**. Rien ne se vend au public avant E5 : vendre sans savoir
