@@ -961,17 +961,17 @@ et accord du client avant toute campagne.
 
 ## 13. Les lots proposés
 
-| Lot | Contenu                                                                                                                                   | On peut alors…                                     |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| E1  | Socle : schéma, routes, droits ; événements, séances, tarifs ; **rendez-vous récurrents et thèmes** ; **société et compte par événement** | préparer un événement                              |
-| E2  | Jauge, places gardées, **page publique**, inscription gratuite, billets offerts, billet et QR code, e-mails et rappel                     | ouvrir les inscriptions d'un événement **gratuit** |
-| E3  | Scan, sans réseau compris, accès d'un soir, entrées sans billet et sorties                                                                | **tenir un événement gratuit de bout en bout**     |
-| E4  | Paiement, codes promo, **prix dynamique**, mesure du parcours                                                                             | vendre, en essai interne                           |
-| E5  | Remboursement, annulation, report, facture, bilan, export fiscal                                                                          | **ouvrir au public payant**                        |
-| E6  | **Cession et revente**                                                                                                                    | **quitter Weezevent** pour un événement            |
-| E7  | **File à débit contrôlé**, essai de charge                                                                                                | ouvrir une grosse vente                            |
-| E8  | **Pass et packages à tiroirs**, composites, entités secondaires et tableau de bord des reversements, et les options qu'ils contiennent    | **basculer une saison entière**                    |
-| E9  | Le reste de la V2 : tables, liste d'attente, règles de rythme, campagnes                                                                  | être au niveau du marché                           |
+| Lot | Contenu                                                                                                                                                      | On peut alors…                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| E1  | Socle : schéma, routes, droits ; événements, séances, tarifs ; **rendez-vous récurrents et thèmes** ; **société par événement** ([`plan-e1.md`](plan-e1.md)) | préparer un événement                              |
+| E2  | Jauge, places gardées, **page publique**, inscription gratuite, billets offerts, billet et QR code, e-mails et rappel                                        | ouvrir les inscriptions d'un événement **gratuit** |
+| E3  | Scan, sans réseau compris, accès d'un soir, entrées sans billet et sorties                                                                                   | **tenir un événement gratuit de bout en bout**     |
+| E4  | Paiement, **compte par événement**, codes promo, **prix dynamique**, mesure du parcours                                                                      | vendre, en essai interne                           |
+| E5  | Remboursement, annulation, report, facture, bilan, export fiscal                                                                                             | **ouvrir au public payant**                        |
+| E6  | **Cession et revente**                                                                                                                                       | **quitter Weezevent** pour un événement            |
+| E7  | **File à débit contrôlé**, essai de charge                                                                                                                   | ouvrir une grosse vente                            |
+| E8  | **Pass et packages à tiroirs**, composites, entités secondaires et tableau de bord des reversements, et les options qu'ils contiennent                       | **basculer une saison entière**                    |
+| E9  | Le reste de la V2 : tables, liste d'attente, règles de rythme, campagnes                                                                                     | être au niveau du marché                           |
 
 L'ordre est voulu : un événement gratuit éprouve la jauge et la
 porte **sans argent en jeu**. Rien ne se vend au public avant E5 : vendre sans savoir
