@@ -1,136 +1,108 @@
 # Plan — l'export comptable sans doublon
 
 > **Plan, 2026-12-17, rien de bâti.** Demandé par Hugo le 2026-12-17 : aucun
-> doublon dans l'export comptable, les fichiers exportés sont gardés, ce qui a
-> déjà été exporté est exclu du suivant, un seul bouton « Export comptable » et,
-> à côté, un bouton pour voir les fichiers générés. Un compte client ne dépasse
-> pas `C` et 12 caractères. L'état d'aujourd'hui est dans
+> doublon dans l'export comptable ; un seul bouton ; **aucune validation** : une
+> fois créé, le fichier va dans un historique d'où on le retélécharge. Un compte
+> client ne dépasse pas `C` et 12 caractères. L'état d'aujourd'hui est dans
 > [`export-comptable-ve3.md`](export-comptable-ve3.md).
 >
-> Contredit par `vitruve` le 2026-12-17 ; ses six bloquants et ses sérieux sont
-> corrigés ici, ou posés au § 8.
+> `vitruve` a contredit une première version, qui avait une annulation et un état
+> « transmis ». Les deux sont retirés, et avec eux les objections qui les
+> visaient. Cette version simplifiée n'a pas été recontredite.
 
 ## Partie 1 — en simple
-
-**Aujourd'hui**, le bouton recalcule le fichier du mois à chaque clic. Rien ne
-retient ce qui est parti. Exporter novembre deux fois donne deux fois les mêmes
-pièces, et c'est au cabinet de s'en apercevoir.
-
-**Demain**, une pièce ne part qu'une fois :
 
 ```mermaid
 flowchart LR
   B["Export comptable"] --> Q["Les pièces jamais exportées"]
-  Q --> F["Un fichier gardé<br/>avec la liste de ses pièces"]
-  F -->|"donné au cabinet"| T["Transmis<br/>ne s'annule plus"]
-  F -->|"faux, pas encore donné"| A["Annulé<br/>ne se télécharge plus"]
-  A -->|"ses pièces repartent"| Q
+  Q --> F["Un fichier, téléchargé aussitôt"]
+  F --> H["L'historique<br/>retélécharger le même"]
+  Q -->|"ne peut pas s'écrire"| R["Reste à exporter<br/>avec sa raison"]
+  R -->|"une fois corrigée"| Q
 ```
 
-- **« Export comptable »** prend toutes les factures et tous les avoirs jamais
-  exportés. Avant de confirmer, l'écran dit combien de pièces, de quelle date à
-  quelle date, et le total. Il n'y a plus de mois à choisir.
-- **« Fichiers générés »** liste les exports : date, auteur, nombre de pièces,
-  total, état. Retélécharger rend **le même fichier**, à l'octet près.
-- **« Marquer transmis »** se fait quand le fichier est donné au cabinet. À
-  partir de là, l'export ne s'annule plus.
-- **Un fichier faux, pas encore transmis,** s'annule avec un motif. Il reste dans
-  la liste mais ne se télécharge plus, et ses pièces repartent dans le suivant.
-- **Une facture émise après coup** part dans l'export suivant.
-- **Un fichier jamais téléchargé** est signalé avant tout nouvel export : sinon
-  ses pièces ne partiraient jamais, sans que personne le voie.
+- **« Export comptable »** dit à côté combien de pièces attendent. Un clic prend
+  toutes les factures et tous les avoirs jamais exportés, et télécharge le
+  fichier. Pas de mois à choisir, pas de confirmation.
+- **« Fichiers générés »** est l'historique : date, auteur, première et dernière
+  pièce, nombre, total. Retélécharger rend **le même fichier**, à l'octet près.
+- **Rien ne s'annule.** Une pièce exportée ne repart jamais dans un autre fichier.
+  Les factures émises ne changent pas, donc le fichier non plus. Une erreur de
+  compte se corrige avec le cabinet.
+- **Une pièce qui ne peut pas s'écrire** (client sans code, taux sans compte) ne
+  bloque pas les autres : elle reste à exporter, nommée à l'écran avec sa raison,
+  et part dans le premier export après correction.
+- **Rien à exporter** : le bouton est éteint et le dit.
 
-Ce que le système ne peut pas empêcher : que le cabinet importe deux fois le
-même fichier, ou qu'on annule un fichier déjà donné sans l'avoir marqué
-transmis. La confirmation de l'annulation pose la question.
+Ce que le système ne peut pas empêcher : que le cabinet importe deux fois le même
+fichier. Son numéro unique le rend reconnaissable.
 
 ## Partie 2 — la technique
 
 ### 1. Le modèle
 
-Trois tables neuves, écrites par `lafoliecoffee/accounting/` :
+Deux tables neuves, écrites par `lafoliecoffee/accounting/` :
 
 - **`ledger_export`** : `id`, `reference` unique (`VE3-2026-0001`, une suite pour
-  toutes les sociétés, tenue par son propre compteur), `legal_entity_id`,
-  `issuing_application`, auteur et instant, `piece_count`, totaux, `csv` (le texte
-  exact), `last_downloaded_at`, puis transmis (instant, auteur) **ou** annulé
-  (instant, auteur, motif). Un CHECK interdit les deux ensemble, comme
-  `account_bank_export_closed_once`.
-- **`ledger_export_piece`** : `export_id`, `invoice_id` (opaque, sans clé
-  étrangère : la facture est au bloc `invoicing`), `invoice_number`,
-  `released_at`.
-- **`ledger_export_start`** : la reprise (§ 4), une ligne par société et
-  application, et les pièces déclarées déjà transmises.
+  toutes les sociétés, tenue par son propre compteur), `file_name`,
+  `legal_entity_id`, `issuing_application`, auteur et instant, nombre, totaux,
+  `csv` (le texte exact).
+- **`ledger_export_piece`** : `invoice_id` **clé primaire** (opaque, sans clé
+  étrangère : la facture est au bloc `invoicing`), `invoice_number`, `export_id`
+  (nul pour une pièce partie avant ce système, § 4).
 
-**L'interdit est en base** : index unique partiel sur `invoice_id` où
-`released_at IS NULL`. Des déclencheurs refusent tout `DELETE`, toute
-modification du `csv` et des pièces, et n'admettent `released_at` qu'une fois, sur
-un export annulé.
+**L'interdit est en base** : `invoice_id` en clé primaire, une pièce n'a qu'un
+export, pour toujours. Des déclencheurs refusent `UPDATE` et `DELETE` sur les deux
+tables. Le CSV est petit : il s'écrit en base, dans la même transaction que ses
+pièces, sans appel réseau.
 
-**Le nom du fichier** (Hugo, 2026-12-17) : le numéro unique, la première pièce,
-la dernière, dans l'ordre des rangs —
-`VE3-2026-0001_FA-CRZ-2026-000030_FA-CRZ-2026-000041.csv`. Il est figé avec
-l'export. Les bornes situent le fichier ; elles ne promettent pas que toutes les
-pièces entre les deux y sont (une pièce repartie après annulation peut manquer à
-la suite) : la liste des pièces fait foi.
+**Le nom du fichier** (Hugo, 2026-12-17) : le numéro unique, la première pièce, la
+dernière, dans l'ordre des rangs —
+`VE3-2026-0001_FA-CRZ-2026-000030_FA-CRZ-2026-000041.csv`. Une pièce restée à
+exporter peut manquer entre les deux.
 
-Le CSV vit en base, pas au stockage : il est petit, et s'écrit dans la même
-transaction que ses pièces, sans appel réseau.
+### 2. Le geste
 
-### 2. Les gestes
+`POST admin/accounting/ledger-exports` (`company_finance:write`), avec une clé
+d'intention (`runSealed`) : un double clic rend l'export déjà créé. La commande
+rend un identifiant et pose un fait au journal. En une transaction : un verrou par
+société, pris avant toute lecture ; les pièces jamais exportées ; celles qui
+s'écrivent, par les services purs d'aujourd'hui (`ledgerDocuments`,
+`ledgerEntries`, `ledgerCsv`) ; l'export et ses pièces. L'écran télécharge
+ensuite ; si ce téléchargement échoue, le fichier est déjà dans l'historique.
+Aucune pièce écrivable : 409 qui le dit.
 
-Tous en `company_finance:write`, avec une clé d'intention (`runSealed`) et un
-fait au journal dans la même transaction. La commande rend un identifiant.
-
-- **Générer** porte le nombre et le total affichés à la confirmation ; s'ils ont
-  changé, 409 et l'écran relit. En une transaction : un verrou par société, pris
-  avant toute lecture ; les pièces jamais exportées ; les écritures et le CSV par
-  les services purs d'aujourd'hui (`ledgerDocuments`, `ledgerEntries`,
-  `ledgerCsv`) ; l'export et ses pièces. Aucune pièce : 409 qui le dit.
-- **Télécharger** est un `POST` : il garde l'instant. Refusé sur un export annulé,
-  comme `AccountBankExport.assertDownloadable`.
-- **Marquer transmis** demande un téléchargement préalable.
-- **Annuler** prend le même verrou, et refuse un export transmis.
+Les services d'aujourd'hui refusent tout le lot pour une pièce : il faut les
+appeler pièce par pièce, ou trier avant. Une pièce **illisible ou déséquilibrée**
+reste, elle, une panne à signaler à l'équipe technique, en plus de rester à
+exporter.
 
 `invoicing` publie une lecture neuve à côté d'`EntityMonthLedger` : les
 identifiants des pièces d'une société et d'une application, puis les pièces par
 identifiants. Le commerce soustrait ce qu'il a exporté. Aucune jointure ne
 traverse les deux propriétaires. Le suivi se fait par identifiant, jamais par
-date : une pièce tardive ne se perd pas. Les identifiants relus grossissent avec
-les années : à borner au bâti, et à mesurer.
-
-**Les refus d'aujourd'hui** (client sans code, taux sans compte, pièce illisible)
-nomment toutes les pièces en cause d'un coup et n'écrivent rien. Ils bloquent
-désormais **tout** l'export suivant, et non un seul mois (§ 8).
+date : une pièce tardive ne se perd pas. La lecture des identifiants grossit avec
+les années : à borner au bâti.
 
 ### 3. Les lectures et l'écran
 
-- `GET ledger-exports/pending` rend **chaque société**, avec le nombre de
-  pièces, le total et la date de la plus ancienne : une société oubliée se voit.
-- `GET ledger-exports` pour « Fichiers générés ».
+- `GET ledger-exports/pending` : pour **chaque société**, le nombre de pièces
+  prêtes, et celles qui ne peuvent pas partir, avec leur raison.
+- `GET ledger-exports` (l'historique) et `GET ledger-exports/:id/file`.
 - La barre du récap perd son champ « Mois », qui se lit à tort comme un filtre de
   la liste. Le choix de société ne paraît que s'il y en a plusieurs.
-- L'ancienne route `GET ledger-export` refuse **dès le premier lot** une société
-  qui a sa reprise : 409 « recharger l'écran ». Sinon un onglet resté ouvert
-  sortirait un mois entier, pièces déjà parties comprises. Elle disparaît au
-  déploiement suivant.
+- L'ancienne route `GET ledger-export` refuse **dès que la nouvelle est servie**
+  (409 « recharger l'écran ») : un onglet resté ouvert sortirait sinon un mois
+  entier, pièces déjà parties comprises. Elle disparaît au déploiement suivant.
 
 ### 4. La reprise : ce qui est déjà parti
 
-Aucune trace ne dit quels fichiers le cabinet a reçus. Avant le premier export
-d'une société, un geste unique : **« Rien n'a été transmis »**, ou la liste des
-pièces, où l'on désigne la **dernière pièce transmise par son numéro** et où l'on
-décoche les absentes, total affiché. Une date ne suffirait pas : une pièce émise
-l'après-midi d'un fichier du matin ne partirait jamais.
-
-**Le point de départ, dit par Hugo le 2026-12-17** : le cabinet a importé jusqu'à
-`FA-CRZ-2026-000029` comprise. La reprise de cette société part donc de là, et le
-premier export gardé commence à la pièce suivante. Elle se confirme à l'écran,
-liste sous les yeux.
-
-Sans ce geste, l'export est refusé. La reprise ne se défait plus après le premier
-fichier, et ne passe pas par le calcul des écritures : un client sans code ne la
-bloque pas.
+Le cabinet a importé jusqu'à `FA-CRZ-2026-000029` comprise (Hugo, 2026-12-17). La
+migration inscrit ces pièces dans `ledger_export_piece`, sans export : aucun
+écran, aucun geste. Elle compare la société et le rang, pas la date. Le premier
+fichier commence donc à la pièce suivante. Après le déploiement, et **avant le
+premier clic**, on vérifie que 29 pièces sont inscrites et que la première en
+attente est bien la suivante.
 
 ### 5. Le compte client : `C` et 12 caractères au plus (Hugo, 2026-12-17)
 
@@ -173,25 +145,23 @@ pas.
 
 ### 6. Les tests
 
-E2e : deux exports de suite, deux simultanés, deux sociétés, une pièce émise
-entre la confirmation et le geste, une pièce tardive, l'avoir d'une facture déjà
-exportée, une facture libre, annuler puis réexporter, annuler pendant un export,
-annuler un transmis, télécharger un annulé, retélécharger à l'identique, la
-reprise, l'ancienne route. La migration des codes s'éprouve sur un suffixe, une
-collision avec un code court, et des codes figés au même instant.
+E2e : deux exports de suite, deux simultanés, deux sociétés, une pièce tardive,
+l'avoir d'une facture déjà exportée, une facture libre, une pièce qui ne peut pas
+s'écrire puis qui part après correction, retélécharger à l'identique, la reprise,
+l'ancienne route. La migration des codes s'éprouve sur un suffixe, une collision
+avec un code court, et des codes figés au même instant.
 
 ### 7. Les lots
 
 1. Les codes neufs à 13 caractères.
 2. La migration des codes figés, au déploiement suivant.
-3. Les tables, les gestes, la reprise, l'ancienne route qui refuse.
-4. L'écran : bouton, confirmation, « Fichiers générés ».
+3. Les tables, la reprise, le geste, l'historique, l'ancienne route qui refuse.
+4. L'écran, dans le même déploiement que 3.
 5. Au déploiement suivant : retrait de l'ancienne route.
 
-### 8. À trancher par Hugo
+### 8. Reste à confirmer
 
-- **Le mois en cours part-il aussi ?** Proposé : oui. Un fichier peut alors
-  couvrir deux mois : à confirmer avec Necoh.
-- **Une pièce qui ne peut pas s'écrire** bloque toutes les autres. Proposé : la
-  mettre à l'écart avec un motif, toujours visible à l'écran jusqu'à ce qu'elle
-  parte.
+- **Necoh** : un fichier qui couvre deux mois leur convient-il ? Le mois en cours
+  part aussi.
+- **Les autres sociétés** : s'il en existe, rien n'est tenu pour déjà transmis, et
+  leur premier fichier prend tout.
