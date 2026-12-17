@@ -315,7 +315,7 @@ arrive l'argent**.
 | 9   | La revente est-elle ouverte avant que l'événement soit complet ?             | Non par défaut : avant, elle concurrence nos propres ventes                                                                                       |
 | 10  | Le cashless de Weezevent sert-il aujourd'hui ?                               | Si oui, le garder à part et vérifier d'abord qu'il marche sans leur billetterie                                                                   |
 | 11  | Combien de sociétés, et l'équipe d'un lieu voit-elle les ventes des autres ? | Chaque équipe ne voit que les événements de sa société ; à décider avant E1, car cela touche toutes les lectures                                  |
-| 12  | Ajoute-t-on un Redis pour BullMQ ?                                           | Trancher au lot E5, après avoir regardé si la boîte d'envoi suffit (§ 11)                                                                         |
+| 12  | Quelle offre Cloudflare avons-nous ?                                         | À vérifier avant le lot E7 : Waiting Room demande Business ou Enterprise (§ 11)                                                                   |
 
 ---
 
@@ -493,32 +493,30 @@ La passerelle porte déjà des limites de débit (`ratelimits` de
 `gateway/wrangler.toml`), mais elles **refusent** l'excédent au lieu de le faire
 patienter. Elles restent utiles contre les robots, pas à la place de la file.
 
-### BullMQ, pour le travail de fond
+### Le travail de fond, avec ce qu'on a déjà
 
-Demandé par Hugo le 2026-12-17. Rembourser 2 000 personnes, émettre ou envoyer
-2 000 billets : personne n'attend à l'écran, mais il faut un débit contrôlé, des
-reprises et un suivi. C'est le rôle de **BullMQ**, une file de tâches.
+Rembourser 2 000 personnes, émettre ou envoyer 2 000 billets : personne n'attend à
+l'écran, mais il faut un débit contrôlé, des reprises et un suivi.
 
-| File                     | Où                      | Ce qu'elle règle                                          |
-| ------------------------ | ----------------------- | --------------------------------------------------------- |
-| **L'entrée** (ci-dessus) | passerelle, avant l'API | combien de personnes achètent en même temps               |
-| **Le travail de fond**   | BullMQ, derrière l'API  | combien de remboursements ou d'envois partent par seconde |
+**Pas de BullMQ, donc pas de Redis** (décidé par Hugo le 2026-12-17). On reprend
+deux mécanismes déjà en place, lus dans le code ce jour-là :
 
-BullMQ ne remplace pas la file d'entrée : pour y mettre un client, l'API devrait
-déjà avoir reçu sa requête, donc la charge.
+- **La boîte d'envoi** (`src/platform/outbox/`) garde le fait dans la même
+  transaction que l'état, réessaie jusqu'à dix fois avec un délai croissant, puis
+  laisse l'échec visible et rejouable.
+- **Les remboursements par carte** sont des demandes en base, reprises une à une par
+  un balayage qui en prend un nombre limité à chaque passage.
 
-⚠️ **Il demande un Redis, et nous n'en avons pas** (vérifié le 2026-12-17) : un
-service de plus à choisir, payer et surveiller. À savoir avant de l'installer :
+Un envoi ou un remboursement en masse suit la seconde forme : **une ligne par
+personne à traiter**, dans le schéma de Folie Event, et un balayage qui en prend N
+par passage. Ce nombre est le débit ; les lignes donnent le suivi (« 1 840 sur
+2 000, 3 en échec »). Chaque ligne porte une clé : la traiter deux fois reste sans
+effet.
 
-- L'API a déjà une boîte d'envoi durable (`src/platform/outbox/`), qui garde un fait
-  dans la même transaction que l'état et réessaie. BullMQ vient **après** elle : le
-  fait est écrit en base, son abonné crée la tâche. Créer la tâche directement
-  perdrait un remboursement si Redis tombe au mauvais moment.
-- Une tâche peut tourner deux fois. Chaque tâche porte donc une clé, et
-  rembourser ou émettre deux fois le même billet reste sans effet.
-- La base reste la vérité : perdre Redis fait perdre du temps, pas de l'argent.
-- **À comparer d'abord** : régler le débit dans la boîte d'envoi suffit peut-être,
-  sans Redis. Le choix se fait au plan du lot E5, le premier qui en a besoin.
+⚠️ **Ne pas verser 2 000 faits d'un coup dans la boîte d'envoi** : toute l'API la
+partage, et son relais livre une livraison après l'autre, 200 au plus par passage.
+Ceux de La Folie Coffee attendraient derrière. Un seul fait y entre,
+« événement annulé » ; son abonné prépare les lignes.
 
 Tant que la file et l'essai de charge ne sont pas faits, **on n'ouvre pas de vente
 à fort trafic**.
