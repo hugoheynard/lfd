@@ -1,6 +1,6 @@
 # L'export CSV des comptes clients
 
-> État : bâti le 2026-12-17. Bouton « Exporter le CSV » de la page « Comptes
+> État : en production depuis le 2026-12-17. Bouton « Exporter le CSV » de la page « Comptes
 > clients ».
 
 ## En bref
