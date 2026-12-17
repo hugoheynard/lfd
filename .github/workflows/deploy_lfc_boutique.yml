@@ -28,10 +28,11 @@ name: deploy_lfc_boutique
 # dû avoir lieu. Le seul signe est dans le log, à la ligne « Successfully
 # created » — à lire quand un déploiement vert ne change rien à l'écran.
 #
-# ⚠️ Le renommage n'a PAS changé l'adresse : `lfc-b2b-eu7.pages.dev` reste la
-# bonne (vérifié le 2026-09-21). Ne pas toucher à `LFC_BOUTIQUE_URL` ni aux
-# adresses de retour Auth0 — c'est une bascule d'adresse qui avait cassé la
-# connexion en production une première fois (`documentation/ops/secrets-et-variables.md`).
+# ⚠️ La boutique répond sur `lafoliecoffee.info` (la valeur de
+# `LFC_BOUTIQUE_URL`), et l'adresse propre du projet Pages est
+# `lfc-ecommerce.pages.dev` (vérifié le 2026-12-17). Changer d'adresse demande
+# de mettre à jour les adresses de retour Auth0 dans le même geste, sinon la
+# connexion casse en production (`documentation/ops/secrets-et-variables.md`).
 #
 # Plus four repo VARIABLES (Settings → Secrets and variables → Actions →
 # *Variables* tab — NOT secrets: it's the SPA's PUBLIC Auth0 config, it ships in
