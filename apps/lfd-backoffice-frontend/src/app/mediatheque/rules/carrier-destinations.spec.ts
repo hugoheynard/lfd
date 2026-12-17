@@ -17,6 +17,13 @@ describe('où mène un porteur', () => {
     expect(carrierWord(carrier('operation', 'noel'))).toBe('Opération');
     expect(carrierWord(carrier('folie_shop_product', 'p1'))).toBe('Produit Folie Shop');
     expect(carrierWord(carrier('folie_shop_collection', 'c1'))).toBe('Collection Folie Shop');
+    expect(carrierWord(carrier('folie_event_theme', 't1'))).toBe('Thème Folie Event');
+    expect(carrierWord(carrier('restricted', 'x'))).toBe('Accès réservé');
+  });
+
+  it('n’ouvre ni un thème, sans écran, ni un porteur réservé', () => {
+    expect(carrierPath(carrier('folie_event_theme', 't1'))).toBeNull();
+    expect(carrierPath(carrier('restricted', 'x'))).toBeNull();
   });
 
   it('mène aux fiches et aux familles du référentiel, et à la vitrine sans identifiant', () => {

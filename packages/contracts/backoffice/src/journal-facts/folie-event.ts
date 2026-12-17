@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-import { fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
+import {
+  changes,
+  count,
+  fact,
+  localizedText,
+  payload,
+  subjectLabel,
+  type JournalFactFamily,
+} from "./fact.js";
 
 /**
  * **Folie Event** — la billetterie événementielle
@@ -23,7 +31,34 @@ const onAccess = () =>
     }),
   );
 
+/** Un geste sur une fiche de société : un lieu, un thème. Sa société l'accompagne. */
+const onRecord = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
+  fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      legalEntityId: z.string().min(1),
+      legalEntity: z.string().nullable(),
+      ...extra,
+    }),
+  );
+
 export const FOLIE_EVENT_FACTS = {
   "folie_event_company_access.granted": onAccess(),
   "folie_event_company_access.revoked": onAccess(),
+  "folie_event_venue.declared": onRecord(),
+  "folie_event_venue.details_changed": onRecord({
+    changes: changes({ name: z.string(), address: z.string(), maxAttendance: count() }),
+  }),
+  "folie_event_venue.archived": onRecord(),
+  "folie_event_venue.restored": onRecord(),
+  "folie_event_theme.declared": onRecord(),
+  "folie_event_theme.details_changed": onRecord({
+    changes: changes({
+      name: z.string(),
+      posterUrl: z.string().nullable(),
+      text: localizedText().nullable(),
+    }),
+  }),
+  "folie_event_theme.archived": onRecord(),
+  "folie_event_theme.restored": onRecord(),
 } as const satisfies JournalFactFamily;

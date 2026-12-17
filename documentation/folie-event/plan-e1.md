@@ -1,7 +1,8 @@
 # Folie Event — plan du lot E1 : préparer sa saison
 
-> 🟦 **Plan, 2026-12-17.** E1.0 (les droits) et E1.1 (le schéma, le mur entre
-> sociétés, le module branché) sont bâtis ; la suite ne l'est pas. Il met en œuvre le lot E1 du
+> 🟦 **Plan, 2026-12-17.** E1.0 (les droits), E1.1 (le schéma, le mur entre
+> sociétés, le module branché) et E1.2 (lieux, thèmes, affiches) sont bâtis ; la suite
+> ne l'est pas. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -52,6 +53,7 @@ Le 2026-12-17 :
 | 3   | Le choix du compte d'encaissement passe-t-il du lot E1 au lot E4 ? | **Oui**                                   |
 | 4   | Jeudi et samedi, est-ce un rendez-vous ou deux ?                   | **Deux**                                  |
 | 5   | Le Journal et la médiathèque suivent-ils le mur entre sociétés ?   | **Oui, dès maintenant** (§ 6)             |
+| 6   | Où se range l'espace dans le back-office ?                         | La Folie Coffee, Folie Shop, Folie Events |
 
 ---
 
@@ -264,10 +266,11 @@ Pages, total et recherche tiennent la même règle. Chaque fait porte donc `lega
 un fait qui ne le porterait pas reste caché à tous, et un test du contrat le refuse. Le
 journal déclare `CompanyWalls`, Folie Event y répond, `appBootstrap/` les relie.
 
-**La médiathèque le suivra dès la première affiche** (à bâtir en E1.2 : aucun événement
-n'y porte d'image avant). Pour un événement hors périmètre :
+**La médiathèque le suit aussi** (✅ bâti pour les thèmes, les événements suivront). Pour
+une affiche hors périmètre :
 
-- la liste « qui affiche cette image ? » dit combien, **sans nom ni lien** ;
+- la liste « qui affiche cette image ? » la compte en « Accès réservé », **sans nom ni
+  lien** ;
 - la suppression reste refusée : le compte, lui, ignore le mur ;
 - le remplacement est refusé : il changerait l'affiche d'une autre société.
 
@@ -294,8 +297,8 @@ encaissement pour le compte d'un tiers) n'est pas étudié ici.
 
 | Table                   | Contraintes portées par la base                                                                                                                                                                                                                                                                                                                            |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0`                                                                                                                                                                                                                                                                                  |
-| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                                                                                                              |
+| `venue`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `max_attendance > 0` ; `version`                                                                                                                                                                                                                                                                      |
+| `theme`                 | `legal_entity_id` ; unique `(id, legal_entity_id)` ; `version` ; nom unique parmi les thèmes en service **de la société**                                                                                                                                                                                                                                  |
 | `event`                 | `number` unique et non nul ; un déclencheur refuse de le changer et refuse tout `DELETE` ; unique `(recurring_event_id, origin_day)` ; les deux nuls ou aucun ; clés étrangères composites vers le rendez-vous, le lieu et le thème, `legal_entity_id` compris ; motif si annulé ; raison si une date de rendez-vous est archivée ; `opens_at` ; `version` |
 | `event_number_counter`  | l'année en clé primaire, le dernier numéro donné                                                                                                                                                                                                                                                                                                           |
 | `event_slug`            | adresse en clé primaire ; une seule courante par événement (index partiel). Les anciennes restent                                                                                                                                                                                                                                                          |
@@ -309,6 +312,9 @@ encaissement pour le compte d'un tiers) n'est pas étudié ici.
 
 - Modèles `FolieEvent…`. Clés étrangères **dans** le schéma seulement, en `RESTRICT`.
   `legal_entity_id`, `staff_user_id` et l'URL de l'affiche sont opaques.
+- Le nom d'un lieu ou d'un thème est un texte simple. Le texte d'un thème se range par
+  langue, français obligatoire et anglais facultatif, pour ne pas fermer la question des
+  langues du site, encore ouverte.
 - Une clé composite ne s'applique pas quand sa référence est nulle (événement isolé, ou
   sans thème) : c'est le comportement voulu.
 - Le compteur avance dans la transaction qui crée l'événement, en **une** écriture qui
@@ -378,6 +384,7 @@ Relevé là où la Folie Shop s'inscrit, le 2026-12-17.
 | `AppModule` ; liens d'`appBootstrap/`                                                           | le module ; « ces images existent-elles ? » et les porteurs                                   | E1.1, E1.2   |
 | `MEDIA_CARRIER_KINDS` et `carrier-destinations.ts`                                              | événement, thème, rendez-vous                                                                 | E1.2         |
 | `test/write-replay/`, `test/e2e-durations.json`                                                 | scénarios et durées                                                                           | à chaque lot |
+| `app-spaces.ts` : La Folie Coffee, Folie Shop, Folie Events, puis les autres espaces            | l'espace « Folie Events » ; Folie Shop remonte en deuxième                                    | E1.7         |
 | Back-office : espaces, gardes, routes, phrases et valeurs du journal                            | les écrans                                                                                    | E1.7         |
 
 **L'ordre de déploiement diffère selon la valeur** :

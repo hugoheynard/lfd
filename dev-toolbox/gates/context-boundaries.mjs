@@ -285,11 +285,12 @@ const ALLOWED = {
   // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
   // connaissent pas (`plan-catalogue.md`, § 8.1).
   "folie-shop": new Set(["staff", "platform", "media"]),
-  // Le socle, la plateforme et les lectures de la société, par son canal
-  // SEULEMENT (`PORT_SURFACE`) : quelles sociétés existent, et leur nom. Les
+  // Le socle, la plateforme, les lectures de la société et la médiathèque, par
+  // leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles sociétés existent, et
+  // « qui montre cette image ? », à quoi ses affiches répondent. Les
   // autres canaux s'ouvriront avec le lot qui s'en sert
   // (`folie-event/concept.md`, § 7).
-  "folie-event": new Set(["staff", "platform", "legal-entities"]),
+  "folie-event": new Set(["staff", "platform", "legal-entities", "media"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -497,6 +498,10 @@ const PORT_SURFACE = {
   // Folie Event lit les sociétés qui tiennent des événements, rien de leur
   // compte (`folie-event/plan-e1.md`, § 6) : les LECTURES, pas les gestes.
   "folie-event→legal-entities": "legal-entities/channels/readings/",
+  // Ses affiches viennent de la médiathèque : il implémente « qui affiche
+  // cette image ? », et ne voit rien d'autre d'elle. `media → folie-event`
+  // reste INTERDIT.
+  "folie-event→media": "media/channels/carriers/",
 };
 
 /**

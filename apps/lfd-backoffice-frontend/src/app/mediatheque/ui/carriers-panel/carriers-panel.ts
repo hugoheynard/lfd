@@ -81,13 +81,22 @@ export class CarriersPanel {
    * corriger — deux sujets, un seul écran.
    */
   protected open(carrier: MediaCarrierView): void {
-    void this.router.navigate([...carrierPath(carrier)]);
+    const path = carrierPath(carrier);
+    if (path === null) {
+      return;
+    }
+    void this.router.navigate([...path]);
     this.ref.close();
   }
 
   /** Le mot qui précède le libellé : « Fiche », « Famille », « Vitrine ». */
   protected word(carrier: MediaCarrierView): string {
     return carrierWord(carrier);
+  }
+
+  /** Un porteur sans écran, ou réservé, se lit sans s'ouvrir. */
+  protected opens(carrier: MediaCarrierView): boolean {
+    return carrierPath(carrier) !== null;
   }
 
   protected dismiss(): void {

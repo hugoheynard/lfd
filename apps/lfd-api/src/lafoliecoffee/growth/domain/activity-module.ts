@@ -340,7 +340,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
   ],
   // Folie Event, la billetterie : un module à elle, comme la Folie Shop
   // (`folie-event/plan-e1.md`, § 9).
-  folie_event: ["folie_event_company_access."],
+  folie_event: ["folie_event_company_access.", "folie_event_venue.", "folie_event_theme."],
 };
 
 /** Les préfixes d'un module — l'entrée du filtre côté base. */

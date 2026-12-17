@@ -215,8 +215,9 @@ src/
 │                   media ; seule la racine l'importe. Cf. folie-shop/plan-catalogue.md
 ├── folie-event/  ▸ FOLIE EVENT — la billetterie événementielle ; schéma
 │                   `folie_event`, routes sous `/folie-event`, aucune clé étrangère.
-│                   Distincte de `events`. N'importe que staff, platform et les
-│                   lectures de legal-entities ; seule la racine l'importe.
+│                   Distincte de `events`. N'importe que staff, platform, les
+│                   lectures de legal-entities et media/channels/carriers/ ;
+│                   seule la racine l'importe.
 │                   Cf. folie-event/plan-e1.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals ;
 │                   il OBSERVE et ne possède rien
@@ -246,7 +247,7 @@ src/
 | **`legal-entities`** | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | —                   | ✗                   | ✗            | ✗             | ✓          |
 | **`invoicing`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | —                   | ✗            | ✗             | ✓          |
 | **`folie-shop`**     | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | —            | ✗             | ✓          |
-| **`folie-event`**    | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | —             | ✓          |
+| **`folie-event`**    | ✓ (autorisation) | ✗                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | **port uniquement** | ✗                   | ✗            | —             | ✓          |
 | **`ops`**            | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | —     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | ✓          |
 | **`platform`**       | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✗            | ✗             | —          |
 | **`appBootstrap`**   | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓                   | ✓                   | ✓            | ✓             | ✓          |

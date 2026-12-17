@@ -28,6 +28,7 @@ import {
   type LibraryMediaView,
 } from "@lfd/pim-contracts";
 
+import { StaffUserId } from "../../platform/auth/staff.decorator.js";
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { ZodBody, ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
 import { depositFieldsSchema, type DepositFields } from "./deposit-fields.js";
@@ -201,9 +202,10 @@ export class MediaLibraryController {
   @AgentRead("Où une image est affichée : fiches et familles")
   async carriers(
     @Query(new ZodQuery(imageUrlQuerySchema)) query: ImageUrlQuery,
+    @StaffUserId() staffUserId: string,
   ): Promise<readonly MediaCarrierView[]> {
     return this.queries.execute<ListMediaCarriersQuery, readonly MediaCarrierView[]>(
-      new ListMediaCarriersQuery(query.url ?? ""),
+      new ListMediaCarriersQuery(query.url ?? "", staffUserId),
     );
   }
 

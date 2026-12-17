@@ -1,5 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
+import { FolieEventProgrammeModule } from "../folie-event/programme/programme.module.js";
+import { PosterMediaCarriers } from "../folie-event/programme/posters/media/poster-media-carriers.js";
 import { FolieShopCatalogueModule } from "../folie-shop/catalogue/catalogue.module.js";
 import { CollectionMediaCarriers as FolieShopCollectionMediaCarriers } from "../folie-shop/catalogue/channels/media/collection-media-carriers.js";
 import { ProductMediaCarriers as FolieShopProductMediaCarriers } from "../folie-shop/catalogue/channels/media/product-media-carriers.js";
@@ -39,7 +41,8 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
  * Les produits de la Folie Shop répondent aussi, par l'adaptateur que leur
  * catalogue publie (`ProductMediaCarriers`, `plan-catalogue.md`, § 5.8), et ses
  * collections pour leur couverture (`CollectionMediaCarriers`, § 5.11) : le
- * bloc a droit à `media/channels/`, il l'implémente chez lui.
+ * bloc a droit à `media/channels/`, il l'implémente chez lui. Folie Event de même, pour
+ * ses affiches (`PosterMediaCarriers`).
  *
  * `@Global` pour la raison des autres fils : le consommateur du port est
  * `media/`, qui ne peut pas importer le module qui le fournit sans devenir
@@ -53,6 +56,7 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
     CommerceCatalogModule,
     CommerceOperationsModule,
     FolieShopCatalogueModule,
+    FolieEventProgrammeModule,
   ],
   providers: [
     PimCatalogueMediaCarriers,
@@ -73,6 +77,7 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
         commerceOperations: CommerceOperationMediaCarriers,
         folieShop: FolieShopProductMediaCarriers,
         folieShopCollections: FolieShopCollectionMediaCarriers,
+        folieEventPosters: PosterMediaCarriers,
       ) =>
         new CompositeMediaCarriers([
           pimCatalogue,
@@ -80,6 +85,7 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
           commerceOperations,
           folieShop,
           folieShopCollections,
+          folieEventPosters,
         ]),
       inject: [
         PimCatalogueMediaCarriers,
@@ -87,6 +93,7 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
         CommerceOperationMediaCarriers,
         FolieShopProductMediaCarriers,
         FolieShopCollectionMediaCarriers,
+        PosterMediaCarriers,
       ],
     },
   ],

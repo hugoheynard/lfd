@@ -81,7 +81,7 @@ describe("CompositeMediaCarriers", () => {
       new StubCarriers(new Map(), [{ kind: "storefront", id: "obj_1", label: "Noël" }]),
     ]);
 
-    expect(await composite.carriersOf(A)).toEqual([
+    expect(await composite.carriersOf(A, "marie")).toEqual([
       { kind: "product", id: "prd_1", label: "Croissant" },
       { kind: "storefront", id: "obj_1", label: "Noël" },
     ]);
@@ -106,7 +106,7 @@ describe("CompositeMediaCarriers", () => {
       new BrokenCarriers(),
     ]);
 
-    await expect(composite.carriersOf(A)).rejects.toThrow("vitrine injoignable");
+    await expect(composite.carriersOf(A, "marie")).rejects.toThrow("vitrine injoignable");
   });
 
   describe("repoint", () => {

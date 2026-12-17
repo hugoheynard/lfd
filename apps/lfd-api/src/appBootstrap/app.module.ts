@@ -92,6 +92,7 @@ import { FolieShopModule } from "../folie-shop/folie-shop.module.js";
 import { ShopCartModule } from "../shop-cart/shop-cart.module.js";
 import { AccountFeatureLevelsModule } from "./account-feature-levels.module.js";
 import { ParticularNoShowCountsModule } from "./particular-no-show-counts.module.js";
+import { FolieEventPosterLibraryModule } from "./folie-event-poster-library.module.js";
 import { JournalCompanyWallsModule } from "./journal-company-walls.module.js";
 import { CompanyHasOrdersModule } from "./company-has-orders.module.js";
 import { PackingFeedModule } from "./packing-feed.module.js";
@@ -334,6 +335,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // (`folie-event/plan-e1.md`).
     FolieEventModule,
     JournalCompanyWallsModule,
+    FolieEventPosterLibraryModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de
     // tournée). Le fil relie les points de retrait du commerce à son port.

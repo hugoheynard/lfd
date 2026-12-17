@@ -21,3 +21,53 @@ model FolieEventCompanyAccess {
   @@map("company_access")
   @@schema("folie_event")
 }
+
+enum FolieEventProgrammeStatus {
+  active
+  archived
+
+  @@map("programme_status")
+  @@schema("folie_event")
+}
+
+/// **Un lieu**, d'une seule société (§ 5). Ses événements le lisent en direct.
+model FolieEventVenue {
+  id            String                    @id
+  legalEntityId String                    @map("legal_entity_id")
+  name          String
+  line1         String
+  line2         String
+  postalCode    String                    @map("postal_code")
+  city          String
+  countryCode   String                    @map("country_code")
+  /// Combien de présents à la fois ; au moins 1 (`venue_max_attendance_positive`).
+  maxAttendance Int                       @map("max_attendance")
+  status        FolieEventProgrammeStatus @default(active)
+  /// Avance à chaque écriture : un enregistrement fait sur une fiche dépassée est refusé.
+  version       Int                       @default(1)
+
+  @@unique([id, legalEntityId])
+  @@index([legalEntityId, status])
+  @@map("venue")
+  @@schema("folie_event")
+}
+
+/// **Un thème**, d'une seule société (§ 5) : ses événements en gardent une copie.
+/// Un seul en service par nom et par société (`theme_name_in_service_key`, en SQL).
+model FolieEventTheme {
+  id            String                    @id
+  legalEntityId String                    @map("legal_entity_id")
+  name          String
+  /// L'adresse de l'affiche à la médiathèque, ou `null`.
+  posterUrl     String?                   @map("poster_url")
+  /// `{ fr, en? }`, ou `null`.
+  text          Json?
+  status        FolieEventProgrammeStatus @default(active)
+  version       Int                       @default(1)
+
+  @@unique([id, legalEntityId])
+  @@index([legalEntityId, status])
+  @@index([posterUrl])
+  @@map("theme")
+  @@schema("folie_event")
+}

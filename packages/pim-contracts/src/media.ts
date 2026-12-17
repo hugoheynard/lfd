@@ -143,6 +143,9 @@ export interface MediaCarrierView {
  * identifiant), dans une de ses galeries (`folie-shop/plan-catalogue.md`, § 5.8).
  * `folie_shop_collection` = une collection de la Folie Shop (`id` = son
  * identifiant), par son image de couverture (même plan, § 5.11).
+ * `folie_event_theme` = un thème de Folie Event (`id` = son identifiant), par
+ * son affiche. `restricted` = un porteur que la personne n'a pas le droit de
+ * connaître : il compte, sans nom ni lien (`folie-event/plan-e1.md`, § 6).
  */
 export const MEDIA_CARRIER_KINDS = [
   "product",
@@ -151,6 +154,8 @@ export const MEDIA_CARRIER_KINDS = [
   "operation",
   "folie_shop_product",
   "folie_shop_collection",
+  "folie_event_theme",
+  "restricted",
 ] as const;
 export type MediaCarrierKind = (typeof MEDIA_CARRIER_KINDS)[number];
 

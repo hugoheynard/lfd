@@ -118,6 +118,24 @@ describe('CarriersPanel', () => {
     expect(TestBed.inject(Router).url).toBe('/vitrine');
   });
 
+  it('montre un porteur RÉSERVÉ sans bouton : il compte, mais ne s’ouvre pas', async () => {
+    const api = new FakeApi();
+    api.answer = [
+      { kind: 'restricted', id: 'folie_event_1', label: 'Folie Event' },
+      { kind: 'folie_event_theme', id: 'thm_1', label: 'Années 80' },
+    ];
+
+    const { fixture } = mount(api);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('2 porteur(s)');
+    expect(host.textContent).toContain('Accès réservé');
+    expect(host.querySelectorAll('button.carrier').length).toBe(0);
+  });
+
   it('montre DEUX porteurs de même kind et id quand leurs libellés diffèrent', async () => {
     // L'opération du référentiel et sa copie au commerce partagent `kind` et
     // `id` : suivies par ces deux seuls champs, Angular levait une clé en double.

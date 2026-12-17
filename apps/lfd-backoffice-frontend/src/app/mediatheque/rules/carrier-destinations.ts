@@ -18,7 +18,7 @@ import type { MediaCarrierView } from '@lfd/pim-contracts';
 const CARRIER_DESTINATIONS: Readonly<
   Record<
     MediaCarrierView['kind'],
-    { readonly word: string; readonly path: (id: string) => readonly string[] }
+    { readonly word: string; readonly path: (id: string) => readonly string[] | null }
   >
 > = {
   product: { word: 'Fiche', path: (id) => ['/pim', 'produits', id] },
@@ -30,6 +30,10 @@ const CARRIER_DESTINATIONS: Readonly<
     word: 'Collection Folie Shop',
     path: (id) => ['/folie-shop', 'collections', id],
   },
+  // Sans lien : l'écran des thèmes naît avec l'espace Folie Event (lot E1.7).
+  folie_event_theme: { word: 'Thème Folie Event', path: () => null },
+  // Sans lien ni nom : la personne n'a pas accès à ce porteur.
+  restricted: { word: 'Accès réservé', path: () => null },
 };
 
 /** Le mot qui précède le libellé d'un porteur : « Fiche », « Famille », « Vitrine ». */
@@ -37,7 +41,7 @@ export function carrierWord(carrier: MediaCarrierView): string {
   return CARRIER_DESTINATIONS[carrier.kind].word;
 }
 
-/** Le chemin du routeur qui ouvre un porteur. */
-export function carrierPath(carrier: MediaCarrierView): readonly string[] {
+/** Le chemin du routeur qui ouvre un porteur ; `null` : il ne s'ouvre pas. */
+export function carrierPath(carrier: MediaCarrierView): readonly string[] | null {
   return CARRIER_DESTINATIONS[carrier.kind].path(carrier.id);
 }

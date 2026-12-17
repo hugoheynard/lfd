@@ -2,7 +2,7 @@ import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import type { Noun, Phrase } from '../phrase';
 
-import { onSubject } from './referential-support';
+import { onSubject, onSubjectChanges } from './referential-support';
 
 /**
  * **Folie Event** (`documentation/folie-event/plan-e1.md`). La phrase nomme le
@@ -10,7 +10,18 @@ import { onSubject } from './referential-support';
  */
 const MANAGER: Noun = { the: 'à', a: 'à une personne' };
 
+const VENUE: Noun = { the: 'le lieu', a: 'un lieu' };
+const THEME: Noun = { the: 'le thème', a: 'un thème' };
+
 export const FOLIE_EVENT_PHRASES = {
   'folie_event_company_access.granted': onSubject('a ouvert une société de Folie Event', MANAGER),
   'folie_event_company_access.revoked': onSubject('a retiré une société de Folie Event', MANAGER),
+  'folie_event_venue.declared': onSubject('a créé', VENUE),
+  'folie_event_venue.details_changed': onSubjectChanges(VENUE),
+  'folie_event_venue.archived': onSubject('a archivé', VENUE),
+  'folie_event_venue.restored': onSubject('a remis en service', VENUE),
+  'folie_event_theme.declared': onSubject('a créé', THEME),
+  'folie_event_theme.details_changed': onSubjectChanges(THEME),
+  'folie_event_theme.archived': onSubject('a archivé', THEME),
+  'folie_event_theme.restored': onSubject('a remis en service', THEME),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

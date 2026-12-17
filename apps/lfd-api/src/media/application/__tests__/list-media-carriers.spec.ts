@@ -41,7 +41,7 @@ describe("ListMediaCarriers", () => {
     );
 
     const found = await new ListMediaCarriersHandler(carriers).execute(
-      new ListMediaCarriersQuery(IMAGE),
+      new ListMediaCarriersQuery(IMAGE, "marie"),
     );
 
     expect(found).toEqual([
@@ -56,7 +56,7 @@ describe("ListMediaCarriers", () => {
     const carriers = new FakeCarriers();
 
     const found = await new ListMediaCarriersHandler(carriers).execute(
-      new ListMediaCarriersQuery(IMAGE),
+      new ListMediaCarriersQuery(IMAGE, "marie"),
     );
 
     expect(found).toEqual([]);
@@ -68,7 +68,7 @@ describe("ListMediaCarriers", () => {
     const carriers = new FakeCarriers();
 
     const found = await new ListMediaCarriersHandler(carriers).execute(
-      new ListMediaCarriersQuery("   "),
+      new ListMediaCarriersQuery("   ", "marie"),
     );
 
     expect(found).toEqual([]);
@@ -83,7 +83,7 @@ describe("ListMediaCarriers", () => {
     );
 
     const found = await new ListMediaCarriersHandler(carriers).execute(
-      new ListMediaCarriersQuery(` ${IMAGE} `),
+      new ListMediaCarriersQuery(` ${IMAGE} `, "marie"),
     );
 
     expect(carriers.asked).toBe(IMAGE);

@@ -225,6 +225,9 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   method: 'Mode',
   mode: 'Mode',
   name: 'Nom',
+  posterUrl: 'Affiche',
+  text: 'Texte',
+  maxAttendance: 'Nombre maximum de présents',
   legalEntity: 'Société',
   legalEntityId: 'Société (identifiant)',
   // « Aucun allergène » déclaré sur un ingrédient (2026-10-26).

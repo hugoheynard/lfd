@@ -118,8 +118,12 @@ export abstract class MediaCarriers {
    *
    * Une URL que personne n'affiche rend une liste **vide**, jamais une erreur :
    * c'est le cas normal d'une image orpheline, pas une anomalie.
+   *
+   * `viewerStaffUserId` : la fiche de qui regarde. Un porteur que cette
+   * personne n'a pas le droit de connaître se rend en `restricted` : il compte,
+   * sans nom ni lien. Le taire ferait croire l'image libre.
    */
-  abstract carriersOf(url: string): Promise<readonly Carrier[]>;
+  abstract carriersOf(url: string, viewerStaffUserId: string): Promise<readonly Carrier[]>;
 
   /**
    * **Repointe** chacun des siens qui affiche `from` vers `to`, dans la
