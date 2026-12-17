@@ -22,13 +22,18 @@ export interface AdoptionRow {
 }
 
 export const ADOPTION_COLUMNS: readonly FoldTableColumn<AdoptionRow>[] = [
-  { key: 'label', label: 'Commande' },
-  { key: 'orders', label: 'Commandes', align: 'right' },
-  { key: 'team', label: 'Par l’équipe', align: 'right' },
-  { key: 'client', label: 'Par le client', align: 'right' },
-  { key: 'automatic', label: 'Automatiques', align: 'right' },
-  { key: 'rate', label: 'Taux équipe', align: 'right' },
-  { key: 'previousRate', label: 'Période d’avant', align: 'right' },
+  { key: 'label', label: 'Commande', value: (row) => row.label },
+  { key: 'orders', label: 'Commandes', align: 'right', value: (row) => row.orders },
+  { key: 'team', label: 'Par l’équipe', align: 'right', value: (row) => row.team },
+  { key: 'client', label: 'Par le client', align: 'right', value: (row) => row.client },
+  { key: 'automatic', label: 'Automatiques', align: 'right', value: (row) => row.automatic },
+  { key: 'rate', label: 'Taux équipe', align: 'right', value: (row) => row.rate },
+  {
+    key: 'previousRate',
+    label: 'Période d’avant',
+    align: 'right',
+    value: (row) => row.previousRate,
+  },
 ];
 
 /** La part prise par l'équipe ; un tiret sans commande. */

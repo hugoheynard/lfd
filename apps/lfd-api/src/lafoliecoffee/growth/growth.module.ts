@@ -102,6 +102,7 @@ import { AppointmentsController } from "./http/appointments.controller.js";
 import { AdminCockpitController } from "./http/admin-cockpit.controller.js";
 import { AdminGrowthController } from "./http/admin-growth.controller.js";
 import { AdminOrderAdoptionController } from "./http/admin-order-adoption.controller.js";
+import { GetOrderAdoptionTrendHandler } from "./application/queries/get-order-adoption-trend.handler.js";
 import { GetOrderAdoptionHandler } from "./application/queries/get-order-adoption.handler.js";
 import { OrderAdoptionReader } from "./domain/ports/order-adoption.reader.js";
 import { PrismaOrderAdoptionReader } from "./infrastructure/prisma-order-adoption.reader.js";
@@ -268,6 +269,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     GetRevenueReportHandler,
     GetRevenueBarsHandler,
     GetOrderAdoptionHandler,
+    GetOrderAdoptionTrendHandler,
     GetMadeToOrderByClientHandler,
     GetShopTillOrdersReportHandler,
     GetTerminationStatsHandler,

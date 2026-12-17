@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { OrderAdoptionView, RevenuePeriodKey } from '@lfd/backoffice-contracts';
+import type {
+  OrderAdoptionTrendView,
+  OrderAdoptionView,
+  RevenueGrain,
+  RevenuePeriodKey,
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -14,6 +19,14 @@ export class OrderAdoptionService {
     return firstValueFrom(
       this.http.get<OrderAdoptionView>(`${B2B_API_BASE}/admin/growth/order-adoption`, {
         params: { period },
+      }),
+    );
+  }
+
+  trend(grain: RevenueGrain): Promise<OrderAdoptionTrendView> {
+    return firstValueFrom(
+      this.http.get<OrderAdoptionTrendView>(`${B2B_API_BASE}/admin/growth/order-adoption/trend`, {
+        params: { grain },
       }),
     );
   }

@@ -27,6 +27,7 @@ import {
   type AdoptionRow,
   adoptionRowsOf,
 } from '../order-adoption-format';
+import { OrderAdoptionTrend } from '../order-adoption-trend/order-adoption-trend';
 import { OrderAdoptionService } from '../order-adoption.service';
 
 type LoadState = 'loading' | 'error' | 'ready';
@@ -49,6 +50,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldViewToggleComponent,
+    OrderAdoptionTrend,
   ],
   templateUrl: './order-adoption-page.html',
   styleUrl: './order-adoption-page.scss',

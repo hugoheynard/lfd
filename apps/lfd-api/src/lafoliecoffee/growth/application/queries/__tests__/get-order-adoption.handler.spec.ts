@@ -1,5 +1,9 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { AdoptionTally } from "../../../domain/adoption/order-adoption.js";
+import type {
+  AdoptionAccountTally,
+  AdoptionDayTally,
+} from "../../../domain/adoption/order-adoption-trend.js";
 import { OrderAdoptionReader } from "../../../domain/ports/order-adoption.reader.js";
 import type { RevenuePeriods } from "../../../domain/revenue/revenue-periods.js";
 import { GetOrderAdoptionHandler } from "../get-order-adoption.handler.js";
@@ -11,6 +15,14 @@ class FakeReader extends OrderAdoptionReader {
   tallies(periods: RevenuePeriods): Promise<readonly AdoptionTally[]> {
     this.asked.push(periods);
     return Promise.resolve([]);
+  }
+
+  dayTallies(): Promise<readonly AdoptionDayTally[]> {
+    return Promise.reject(new Error("la période ne lit pas l'évolution"));
+  }
+
+  topTeamAccounts(): Promise<readonly AdoptionAccountTally[]> {
+    return Promise.reject(new Error("la période ne lit pas les comptes"));
   }
 }
 

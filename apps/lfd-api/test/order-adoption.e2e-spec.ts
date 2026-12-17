@@ -6,7 +6,7 @@
  * mur `b2b_growth`.
  */
 import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
-import type { OrderAdoptionView } from "@lfd/backoffice-contracts";
+import type { OrderAdoptionTrendView, OrderAdoptionView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { Clock } from "../src/platform/time/clock.js";
@@ -164,8 +164,46 @@ it("range au jour même une prise en vitrine sans le raccourci du comptoir", asy
   ]);
 });
 
+it("suit l'évolution jour par jour, et nomme les comptes que l'équipe sert", async () => {
+  const tomorrow = addDays(today, 1);
+  await byTeam(tomorrow);
+  await byClient(tomorrow);
+  await byTeam(today, { supply: "shelf", entryShortcut: "immediate_pickup" });
+  clock.set(localToInstant(addDays(today, -1), "10:00") ?? new Date());
+  await byClient(today);
+  clock.set(todayAt("12:00"));
+
+  const view = jsonBody<OrderAdoptionTrendView>(
+    await staff().get(`${ADOPTION}/trend?grain=day`).expect(200),
+  );
+
+  expect(view.points).toHaveLength(31);
+  expect(view.points.slice(-2)).toEqual([
+    {
+      from: addDays(today, -1),
+      to: addDays(today, -1),
+      inAdvance: { orders: 1, teamOrders: 0, clientOrders: 1, automaticOrders: 0 },
+      immediatePickup: NONE,
+    },
+    {
+      from: today,
+      to: today,
+      inAdvance: { orders: 2, teamOrders: 1, clientOrders: 1, automaticOrders: 0 },
+      immediatePickup: { orders: 1, teamOrders: 1, clientOrders: 0, automaticOrders: 0 },
+    },
+  ]);
+  const account = { clientKey: `company:${pro.companyId}`, companyId: pro.companyId };
+  expect(view.accounts.inAdvance).toEqual([
+    expect.objectContaining({ ...account, orders: 3, teamOrders: 1 }),
+  ]);
+  expect(view.accounts.immediatePickup).toEqual([
+    expect.objectContaining({ ...account, orders: 1, teamOrders: 1 }),
+  ]);
+});
+
 it("refuse une période inconnue, et se ferme à qui n'a pas b2b_growth", async () => {
   await staff().get(`${ADOPTION}?period=7`).expect(400);
+  await staff().get(`${ADOPTION}/trend?grain=year`).expect(400);
   const outsider = await staffWith(ctx, "sans-croissance", [
     { resource: "b2b_orders", action: "read" },
   ]);
