@@ -51,10 +51,7 @@ Le 2026-12-17 :
 | 2   | Les lieux et les thèmes sont-ils communs à toutes les sociétés ?   | **Non** : chacun appartient à une société |
 | 3   | Le choix du compte d'encaissement passe-t-il du lot E1 au lot E4 ? | **Oui**                                   |
 | 4   | Jeudi et samedi, est-ce un rendez-vous ou deux ?                   | **Deux**                                  |
-
-**Encore ouverte** : le Journal et la médiathèque montrent les noms d'événements de toutes
-les sociétés. Proposition : l'accepter au début, en ne donnant ces deux droits qu'à qui
-peut tout voir. À trancher avant E1.2.
+| 5   | Le Journal et la médiathèque suivent-ils le mur entre sociétés ?   | **Oui, dès maintenant** (§ 6)             |
 
 ---
 
@@ -261,9 +258,22 @@ supprimer l'affiche d'une autre société. Un port à part, `PosterCarriers`, co
 et repointe les affiches **sans périmètre**. Il ne rend que l'identifiant et le nom, et un
 test de porte refuse tout appelant autre que l'adaptateur de `media/channels/carriers/`.
 
-⚠️ **Deux écrans existants voient au-delà du mur** : le Journal d'activité, pour qui a le
-droit `activity`, et la médiathèque, pour qui a `media_library`. Ils montrent des noms
-d'événements de toutes les sociétés. C'est la question ouverte du § 3.
+**Le Journal suit le mur** (✅ bâti). Le droit `activity` ouvre tous les modules, sauf les
+faits `folie_event_…` des sociétés que la personne ne gère pas, administrateur compris.
+Pages, total et recherche tiennent la même règle. Chaque fait porte donc `legalEntityId` ;
+un fait qui ne le porterait pas reste caché à tous, et un test du contrat le refuse. Le
+journal déclare `CompanyWalls`, Folie Event y répond, `appBootstrap/` les relie.
+
+**La médiathèque le suivra dès la première affiche** (à bâtir en E1.2 : aucun événement
+n'y porte d'image avant). Pour un événement hors périmètre :
+
+- la liste « qui affiche cette image ? » dit combien, **sans nom ni lien** ;
+- la suppression reste refusée : le compte, lui, ignore le mur ;
+- le remplacement est refusé : il changerait l'affiche d'une autre société.
+
+⚠️ Le fonds d'images, lui, reste commun : qui a `media_library` voit l'image elle-même,
+son nom de fichier et ses mots-clés. Un fonds par société reste à étudier avant d'ouvrir
+à des tiers.
 
 ### 6.1 Garder la porte ouverte à d'autres maisons
 
@@ -277,7 +287,7 @@ construit pour cela maintenant** ; trois règles évitent seulement de s'en priv
 3. **L'ULID est la seule référence entre tables.** La suite `EV-…`, commune à tous
    aujourd'hui, pourra alors devenir propre à chaque maison.
 
-Ce qu'un tel service demanderait en plus (annuaire, Journal et médiathèque cloisonnés,
+Ce qu'un tel service demanderait en plus (annuaire et fonds d'images cloisonnés,
 encaissement pour le compte d'un tiers) n'est pas étudié ici.
 
 ## 7. Les données — schéma `folie_event`

@@ -32,5 +32,7 @@ import { PrismaCompanyScopes } from "./access/infrastructure/prisma-company-scop
     GetCompanyAccessHandler,
     ListMyCompaniesHandler,
   ],
+  // Le journal d'activité suit le même mur : `appBootstrap/` le lui relie.
+  exports: [CompanyScopes],
 })
 export class FolieEventProgrammeModule {}

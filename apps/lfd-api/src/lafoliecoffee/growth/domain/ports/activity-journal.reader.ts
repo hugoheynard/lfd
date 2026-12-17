@@ -1,6 +1,6 @@
 import type { ActivityQuery, ActivityPageView } from "@lfd/backoffice-contracts";
 
-import type { ActivitySlice } from "../activity-slice.js";
+import type { JournalBounds } from "../company-wall.js";
 
 /**
  * Port de **lecture** du journal. Distinct de `ActivityRecorder` (l'écriture) :
@@ -13,14 +13,15 @@ export abstract class ActivityJournalReader {
    * les références de la même personne (id de fiche, `sub` actuel et anciens) ;
    * `null` = filtre par égalité stricte.
    *
-   * `slice` borne la lecture à une tranche fermée (la tranche fiscale) : pages,
-   * total et ancre se calculent DANS la tranche. `null` = le journal entier.
-   * Obligatoire plutôt que facultatif : un lecteur restreint qui l'oublierait
-   * lirait tout, sans que rien ne rougisse.
+   * `bounds` borne la lecture : une tranche fermée (la tranche fiscale), ou le
+   * journal entier derrière le mur entre sociétés. Pages, total et ancre se
+   * calculent DANS ces bornes. Obligatoire, et sans valeur « tout » : un
+   * lecteur qui l'oublierait lirait les faits des autres sociétés, sans que
+   * rien ne rougisse.
    */
   abstract page(
     query: ActivityQuery,
     actorIds: readonly string[] | null,
-    slice: ActivitySlice | null,
+    bounds: JournalBounds,
   ): Promise<ActivityPageView>;
 }

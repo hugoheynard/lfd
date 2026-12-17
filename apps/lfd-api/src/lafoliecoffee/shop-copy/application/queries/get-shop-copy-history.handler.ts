@@ -30,7 +30,7 @@ export class GetShopCopyHistoryHandler implements IQueryHandler<
         limit: query.filters.limit,
       },
       null,
-      null,
+      { types: [SHOP_COPY_FACTS.published], prefixes: [] },
     );
   }
 }

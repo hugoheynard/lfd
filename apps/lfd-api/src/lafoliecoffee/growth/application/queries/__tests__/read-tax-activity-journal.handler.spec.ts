@@ -1,7 +1,8 @@
 import type { ActivityPageView, ActivityQuery } from "@lfd/backoffice-contracts";
 
 import { StaffAuthorReferences } from "../../../../../staff/directory/domain/staff-author-directory.js";
-import { TAX_JOURNAL_SLICE, type ActivitySlice } from "../../../domain/activity-slice.js";
+import { TAX_JOURNAL_SLICE } from "../../../domain/activity-slice.js";
+import type { JournalBounds } from "../../../domain/company-wall.js";
 import { ActivityJournalReader } from "../../../domain/ports/activity-journal.reader.js";
 import { ReadTaxActivityJournalHandler } from "../read-tax-activity-journal.handler.js";
 import { ReadTaxActivityJournalQuery } from "../read-tax-activity-journal.query.js";
@@ -9,7 +10,7 @@ import { ReadTaxActivityJournalQuery } from "../read-tax-activity-journal.query.
 interface Call {
   readonly query: ActivityQuery;
   readonly actorIds: readonly string[] | null;
-  readonly slice: ActivitySlice | null;
+  readonly slice: JournalBounds;
 }
 
 /** Le journal qui note ce qu'on lui a demandé — tranche comprise. */
@@ -19,7 +20,7 @@ class RecordingJournalReader extends ActivityJournalReader {
   page(
     query: ActivityQuery,
     actorIds: readonly string[] | null,
-    slice: ActivitySlice | null,
+    slice: JournalBounds,
   ): Promise<ActivityPageView> {
     this.calls.push({ query, actorIds, slice });
     return Promise.resolve({ events: [], nextBefore: null, total: 0, page: 1, asOf: null });

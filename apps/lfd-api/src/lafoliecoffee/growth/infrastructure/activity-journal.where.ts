@@ -3,6 +3,7 @@ import type { ActivityQuery } from "@lfd/backoffice-contracts";
 import { Prisma } from "../../../platform/database/client/client.js";
 import { prefixesOf } from "../domain/activity-module.js";
 import type { ActivitySlice } from "../domain/activity-slice.js";
+import { WALLED_PREFIXES, type CompanyWall, type JournalBounds } from "../domain/company-wall.js";
 
 /**
  * Les filtres du journal, en **SQL** — un fragment par filtre, joints par `AND`.
@@ -22,18 +23,18 @@ import type { ActivitySlice } from "../domain/activity-slice.js";
  * seule égalité à `query.actorId`, et l'histoire d'une personne se coupe
  * entre ses identifiants.
  *
- * `slice` : le bord fermé d'une lecture restreinte (la tranche fiscale), posé
- * par le serveur. Il est joint par `AND` à tout le reste — les filtres de
+ * `bounds` : la tranche fiscale ou le mur entre sociétés, posé par le
+ * serveur. Il est joint par `AND` à tout le reste — les filtres de
  * l'appelant ne peuvent que le resserrer.
  */
 export function activityWhereOf(
   query: ActivityQuery,
   actorIds: readonly string[] | null = null,
   asOf: string | null = null,
-  slice: ActivitySlice | null = null,
+  bounds: JournalBounds | null = null,
 ): Prisma.Sql {
   return joined([
-    sliceClause(slice),
+    boundsClause(bounds),
     ...filterClauses(query, actorIds),
     anchorClause(asOf),
     // Le curseur : strictement AVANT la dernière ligne rendue (ULID décroissant).
@@ -52,9 +53,31 @@ export function activitySnapshotWhereOf(
   query: ActivityQuery,
   actorIds: readonly string[] | null = null,
   asOf: string | null = null,
-  slice: ActivitySlice | null = null,
+  bounds: JournalBounds | null = null,
 ): Prisma.Sql {
-  return joined([sliceClause(slice), ...filterClauses(query, actorIds), anchorClause(asOf)]);
+  return joined([boundsClause(bounds), ...filterClauses(query, actorIds), anchorClause(asOf)]);
+}
+
+function boundsClause(bounds: JournalBounds | null): Prisma.Sql | null {
+  if (bounds === null) {
+    return null;
+  }
+  return "visibleCompanyIds" in bounds ? wallClause(bounds) : sliceClause(bounds);
+}
+
+/**
+ * Le mur entre sociétés : un fait d'une famille murée ne passe que si SA
+ * société est visible. Sans société dans la charge, `->>` rend `NULL`, et la
+ * ligne reste dehors.
+ */
+function wallClause({ visibleCompanyIds }: CompanyWall): Prisma.Sql {
+  const walled = Prisma.join(
+    WALLED_PREFIXES.map((prefix) => Prisma.sql`starts_with(type, ${prefix})`),
+    " OR ",
+  );
+  return visibleCompanyIds.length === 0
+    ? Prisma.sql`NOT (${walled})`
+    : Prisma.sql`(NOT (${walled}) OR payload->>'legalEntityId' IN (${Prisma.join([...visibleCompanyIds])}))`;
 }
 
 /**
@@ -62,10 +85,7 @@ export function activitySnapshotWhereOf(
  * vide ne laisse RIEN passer — `FALSE`, et pas l'absence de clause, qui
  * ouvrirait le journal entier.
  */
-function sliceClause(slice: ActivitySlice | null): Prisma.Sql | null {
-  if (slice === null) {
-    return null;
-  }
+function sliceClause(slice: ActivitySlice): Prisma.Sql {
   const alternatives = [
     ...slice.types.map((type) => Prisma.sql`type = ${type}`),
     ...slice.prefixes.map((prefix) => Prisma.sql`starts_with(type, ${prefix})`),
