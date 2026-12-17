@@ -113,5 +113,7 @@ compte par défaut. L'émission des factures n'est pas touchée.
   (`LEDGER_CODE_MAX_LENGTH`, 32 caractères) est technique. Pas de tiret après
   le `C` (Hugo, 2026-12-11, migration `20261211190000`) ; le rang d'un homonyme
   garde le sien (`CLECHALET-2`). Des codes sont déjà figés : si la réponse les contredit, les corriger demande une migration.
-- **Aucun fichier VE3 n'est importé chez Necoh** (Hugo, 2026-12-11) : tous les
-  mois sortent avec ces codes, sans écriture de reprise.
+- **Le cabinet a importé jusqu'à `FA-CRZ-2026-000029`** (Hugo, 2026-12-17) : les
+  codes de ces pièces sont chez lui, en changer un ouvre un second compte.
+- **Une borne de 13 caractères, `C` compris** (Hugo, 2026-12-17), pas encore
+  bâtie : [`plan-export-comptable-sans-doublon.md`](plan-export-comptable-sans-doublon.md), § 5.
