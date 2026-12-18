@@ -38,17 +38,31 @@ export class PrismaOpenSessions extends OpenSessions {
     // Relue sous le verrou : la séance a pu être enlevée juste avant.
     const event = toSnapshot(row);
     const session = event.sessions.find(({ id }) => id === sessionId);
-    return session === undefined
-      ? null
-      : {
-          eventId: event.id,
-          legalEntityId: event.legalEntityId,
-          title: event.title,
-          status: publicStatus(event.status),
-          opensAt: event.opensAt,
-          session,
-          ticketTypes: event.ticketTypes,
-        };
+    if (session === undefined) {
+      return null;
+    }
+    return {
+      eventId: event.id,
+      legalEntityId: event.legalEntityId,
+      title: event.title,
+      status: publicStatus(event.status),
+      opensAt: event.opensAt,
+      session,
+      ticketTypes: event.ticketTypes,
+      venueName: await this.venueNameOf(event.venueId),
+      offerQuota: event.offerQuota,
+    };
+  }
+
+  private async venueNameOf(venueId: string | null): Promise<string | null> {
+    if (venueId === null) {
+      return null;
+    }
+    const venue = await this.prisma.folieEventVenue.findUnique({
+      where: { id: venueId },
+      select: { name: true },
+    });
+    return venue?.name ?? null;
   }
 }
 

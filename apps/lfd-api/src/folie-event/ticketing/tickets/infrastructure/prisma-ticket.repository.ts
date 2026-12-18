@@ -2,8 +2,19 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { TicketRepository } from "../domain/ports/ticket.repository.js";
-import { Ticket } from "../domain/ticket.js";
+import { Ticket, type TicketSnapshot } from "../domain/ticket.js";
 import { ticketRowOf, ticketSnapshotOf } from "./ticket.mapper.js";
+
+/** Les billets annulés d'un même geste partagent leur motif, leur note et leur instant. */
+function cancellationKey(ticket: TicketSnapshot): string {
+  const { legalEntityId, cancelledAt, cancellationReason, cancellationNote } = ticket;
+  return JSON.stringify([
+    legalEntityId,
+    cancelledAt?.toISOString(),
+    cancellationReason,
+    cancellationNote,
+  ]);
+}
 
 @Injectable()
 export class PrismaTicketRepository extends TicketRepository {
@@ -25,13 +36,48 @@ export class PrismaTicketRepository extends TicketRepository {
     return row === null ? null : Ticket.restore(ticketSnapshotOf(row));
   }
 
+  async loadWithin(ticketId: string, legalEntityIds: readonly string[]): Promise<Ticket | null> {
+    const row = await this.prisma.folieEventTicket.findFirst({
+      where: { id: ticketId, legalEntityId: { in: [...legalEntityIds] } },
+    });
+    return row === null ? null : Ticket.restore(ticketSnapshotOf(row));
+  }
+
+  async validOfEvent(eventId: string, legalEntityId: string): Promise<readonly Ticket[]> {
+    const rows = await this.prisma.folieEventTicket.findMany({
+      where: { eventId, legalEntityId, state: "valid" },
+      orderBy: { id: "asc" },
+    });
+    return rows.map((row) => Ticket.restore(ticketSnapshotOf(row)));
+  }
+
   async saveCancellation(ticket: Ticket): Promise<boolean> {
-    const { id, legalEntityId, cancelledAt, cancellationReason } = ticket.snapshot();
-    const cancelled = await this.prisma.$queryRaw<readonly { id: string }[]>`
-      UPDATE "folie_event"."ticket"
-         SET "state" = 'cancelled', "cancelled_at" = ${cancelledAt}, "cancellation_reason" = ${cancellationReason}
-       WHERE "id" = ${id} AND "legal_entity_id" = ${legalEntityId} AND "state" = 'valid'
-      RETURNING "id"`;
-    return cancelled.length === 1;
+    return (await this.saveCancellations([ticket])).has(ticket.id);
+  }
+
+  async saveCancellations(tickets: readonly Ticket[]): Promise<ReadonlySet<string>> {
+    const groups = new Map<string, TicketSnapshot[]>();
+    for (const snapshot of tickets.map((ticket) => ticket.snapshot())) {
+      const key = cancellationKey(snapshot);
+      groups.set(key, [...(groups.get(key) ?? []), snapshot]);
+    }
+    const cancelled = new Set<string>();
+    for (const [first, ...others] of groups.values()) {
+      if (first === undefined) {
+        continue;
+      }
+      const { legalEntityId, cancelledAt, cancellationReason, cancellationNote } = first;
+      const ids = [first, ...others].map(({ id }) => id);
+      const rows = await this.prisma.$queryRaw<readonly { id: string }[]>`
+        UPDATE "folie_event"."ticket"
+           SET "state" = 'cancelled', "cancelled_at" = ${cancelledAt},
+               "cancellation_reason" = ${cancellationReason}, "cancellation_note" = ${cancellationNote}
+         WHERE "id" = ANY(${ids}) AND "legal_entity_id" = ${legalEntityId} AND "state" = 'valid'
+        RETURNING "id"`;
+      for (const { id } of rows) {
+        cancelled.add(id);
+      }
+    }
+    return cancelled;
   }
 }

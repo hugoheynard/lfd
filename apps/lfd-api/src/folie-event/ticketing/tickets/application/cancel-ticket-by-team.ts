@@ -1,0 +1,88 @@
+import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+
+import { Clock } from "../../../../platform/time/clock.js";
+import { OpenSessions } from "../../../programme/channels/index.js";
+import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
+import { SeatReturn } from "../../seats/domain/seat-claim.js";
+import { GuestDesk, type GuestFact } from "../../shared/application/guest-desk.js";
+import { TicketRepository } from "../domain/ports/ticket.repository.js";
+import { TeamTicketNotFoundError } from "../domain/ticket-errors.js";
+import type { TeamCancellation, Ticket } from "../domain/ticket.js";
+
+export class CancelTicketByTeamCommand {
+  constructor(
+    readonly ticketId: string,
+    /** Le motif, écrit par l'équipe. */
+    readonly reason: string,
+    readonly staffUserId: string,
+  ) {}
+}
+
+const CANCELLED = "folie_event_ticket.cancelled";
+const TICKET_SUBJECT = "folie_event_ticket";
+
+/**
+ * **L'équipe annule un billet** (`plan-e2.md`, § 8.2), avec un motif. Permis
+ * même la séance commencée ; la place ne revient alors pas à la vente
+ * (§ 5.1). Refait, le geste ne fait rien.
+ *
+ * L'ordre des verrous est celui de « rendre un billet » : l'événement (en
+ * partage, par `OpenSessions`), puis le billet, puis la jauge. Seule la ligne
+ * que cet appel a réellement annulée rend sa place.
+ */
+@CommandHandler(CancelTicketByTeamCommand)
+export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketByTeamCommand, void> {
+  constructor(
+    private readonly desk: GuestDesk,
+    private readonly tickets: TicketRepository,
+    private readonly sessions: OpenSessions,
+    private readonly stock: SeatStock,
+    private readonly clock: Clock,
+  ) {}
+
+  /**
+   * @throws {TeamTicketNotFoundError} le billet n'existe pas, ou est hors du mur.
+   * @throws {InvalidTicketError} un motif vide ou trop long.
+   */
+  async execute({ ticketId, reason, staffUserId }: CancelTicketByTeamCommand): Promise<void> {
+    const scope = await this.desk.scopeOf(staffUserId);
+    const at = this.clock.now();
+    await this.desk.write(async () => {
+      const ticket = await this.tickets.loadWithin(ticketId, scope.legalEntityIds);
+      if (ticket === null) {
+        throw new TeamTicketNotFoundError();
+      }
+      const open = await this.sessions.of(ticket.sessionId);
+      // Une séance retirée depuis garde l'heure copiée sur le billet.
+      const startsAt = open?.session.startsAt ?? ticket.snapshot().print.startsAt;
+      const done = ticket.cancelByTeam(at, reason, startsAt);
+      if (done === null || !(await this.tickets.saveCancellation(ticket))) {
+        return null;
+      }
+      if (done.seatReturns) {
+        await this.giveBack(ticket);
+      }
+      return factOf(ticket, done);
+    });
+  }
+
+  private async giveBack(ticket: Ticket): Promise<void> {
+    const { legalEntityId, sessionId, ticketTypeId } = ticket.snapshot();
+    await this.stock.giveBack(
+      SeatReturn.of({ legalEntityId, sessionId, lines: [{ ticketTypeId, count: 1 }] }),
+    );
+  }
+}
+
+/** Le billet par son code et le titre de sa soirée ; jamais qui le tenait. */
+function factOf(ticket: Ticket, { note, seatReturns }: TeamCancellation): GuestFact {
+  const { id, code, legalEntityId, eventId, print } = ticket.snapshot();
+  return {
+    type: CANCELLED,
+    subjectType: TICKET_SUBJECT,
+    subjectId: id,
+    subjectLabel: print.eventTitle.fr,
+    legalEntityId,
+    details: { eventId, code, reason: note, seatReturned: seatReturns },
+  };
+}

@@ -1,7 +1,8 @@
 import { addDays, instantToLocal } from "@lfd/contracts";
 
 import { E2E_STAFF_ID, jsonBody, type E2eContext } from "../e2e-harness.js";
-import { company, EVENT_ROOT as ROOT, manage } from "../folie-event-scene.js";
+import { company, EVENT_ROOT as ROOT, manage, poster } from "../folie-event-scene.js";
+import { READY, move, readyEvent } from "../folie-event-seats-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 
@@ -105,6 +106,23 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         sub: STAFF,
         path: `${ROOT}/events/${jsonBody<{ id: string }>(source).id}/duplicate`,
         body: { legalEntityId, day: null, venueId: null },
+      };
+    },
+  [routeKey("folie-event/ticketing/offers/http/admin-offered-tickets.controller.ts", "offer")]:
+    async ({ ctx }) => {
+      const legalEntityId = await managedCompany(ctx, "552100554");
+      const event = await readyEvent(ctx, legalEntityId, await poster(ctx, 938));
+      await move(ctx, event.id, "publish", READY).expect(204);
+      return {
+        sub: STAFF,
+        path: `${ROOT}/events/${event.id}/offered-tickets`,
+        body: {
+          sessionId: event.sessionId,
+          ticketTypeId: event.ticketTypeId,
+          reason: "press",
+          note: "",
+          recipients: [{ name: "Ana", email: "ana@example.fr", language: "fr", count: 2 }],
+        },
       };
     },
 };

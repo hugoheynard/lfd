@@ -6,6 +6,16 @@ import { AccessTokens } from "./keys/domain/access-tokens.js";
 import { TicketSigner } from "./keys/domain/ticket-signer.js";
 import { Ed25519TicketSigner } from "./keys/infrastructure/ed25519-ticket-signer.js";
 import { HmacAccessTokens } from "./keys/infrastructure/hmac-access-tokens.js";
+import { GetOfferReportHandler } from "./offers/application/get-offer-report.js";
+import { OfferTicketsHandler } from "./offers/application/offer-tickets.js";
+import { SeatedOffer } from "./offers/application/seated-offer.js";
+import { OfferedTickets } from "./offers/domain/ports/offered-tickets.js";
+import { OfferReportReader } from "./offers/domain/ports/offer-report.reader.js";
+import { TicketOfferRepository } from "./offers/domain/ports/ticket-offer.repository.js";
+import { AdminOfferedTicketsController } from "./offers/http/admin-offered-tickets.controller.js";
+import { PrismaOfferReportReader } from "./offers/infrastructure/prisma-offer-report.reader.js";
+import { PrismaOfferedTickets } from "./offers/infrastructure/prisma-offered-tickets.js";
+import { PrismaTicketOfferRepository } from "./offers/infrastructure/prisma-ticket-offer.repository.js";
 import { RegisterHandler } from "./registration/application/register.js";
 import { SeatedRegistration } from "./registration/application/seated-registration.js";
 import { AddressTickets } from "./registration/domain/ports/address-tickets.js";
@@ -15,11 +25,14 @@ import { PrismaAddressTickets } from "./registration/infrastructure/prisma-addre
 import { PrismaRegistrationRepository } from "./registration/infrastructure/prisma-registration.repository.js";
 import { SeatStock } from "./seats/domain/ports/seat-stock.js";
 import { PrismaSeatStock } from "./seats/infrastructure/prisma-seat-stock.js";
+import { GuestDesk } from "./shared/application/guest-desk.js";
+import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
 import { ListMyTicketsHandler } from "./tickets/application/list-my-tickets.js";
 import { ReturnTicketHandler } from "./tickets/application/return-ticket.js";
 import { RegistrationTicketsReader } from "./tickets/domain/ports/registration-tickets.reader.js";
 import { TicketCodes } from "./tickets/domain/ports/ticket-codes.js";
 import { TicketRepository } from "./tickets/domain/ports/ticket.repository.js";
+import { AdminTicketsController } from "./tickets/http/admin-tickets.controller.js";
 import { PublicTicketsController } from "./tickets/http/public-tickets.controller.js";
 import { PrismaRegistrationTicketsReader } from "./tickets/infrastructure/prisma-registration-tickets.reader.js";
 import { PrismaTicketRepository } from "./tickets/infrastructure/prisma-ticket.repository.js";
@@ -33,13 +46,22 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
  * et le programme aucune des siennes. Ses lectures pour le programme sont dans
  * `channels/`.
  *
+ * L'équipe y offre des billets et en annule (`plan-e2.md`, § 5.5 et § 8.2),
+ * derrière le droit des inscrits et le mur entre sociétés, que le programme
+ * publie par sa porte.
+ *
  * Les clés (lien d'accès, QR) se lisent dans `AppConfig` au démarrage ;
  * absentes, les adaptateurs refusent chaque usage et les routes publiques
  * répondent 503.
  */
 @Module({
   imports: [ProgrammeReadingsModule],
-  controllers: [PublicRegistrationsController, PublicTicketsController],
+  controllers: [
+    PublicRegistrationsController,
+    PublicTicketsController,
+    AdminOfferedTicketsController,
+    AdminTicketsController,
+  ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
     { provide: RegistrationRepository, useClass: PrismaRegistrationRepository },
@@ -47,6 +69,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: TicketRepository, useClass: PrismaTicketRepository },
     { provide: RegistrationTicketsReader, useClass: PrismaRegistrationTicketsReader },
     { provide: TicketCodes, useClass: RandomTicketCodes },
+    { provide: OfferedTickets, useClass: PrismaOfferedTickets },
+    { provide: TicketOfferRepository, useClass: PrismaTicketOfferRepository },
+    { provide: OfferReportReader, useClass: PrismaOfferReportReader },
     {
       provide: AccessTokens,
       useFactory: (config: AppConfig) => new HmacAccessTokens(config.folieEventAccessKey()),
@@ -61,6 +86,11 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     RegisterHandler,
     ListMyTicketsHandler,
     ReturnTicketHandler,
+    GuestDesk,
+    SeatedOffer,
+    OfferTicketsHandler,
+    GetOfferReportHandler,
+    CancelTicketByTeamHandler,
   ],
 })
 export class FolieEventTicketingModule {}

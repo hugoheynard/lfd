@@ -14,7 +14,11 @@ import {
 
 const STATES: readonly TicketState[] = ["valid", "cancelled"];
 const MENTIONS: readonly TicketMention[] = ["free", "invitation"];
-const REASONS: readonly TicketCancellationReason[] = ["returned_by_holder"];
+const REASONS: readonly TicketCancellationReason[] = [
+  "returned_by_holder",
+  "cancelled_by_team",
+  "event_cancelled",
+];
 
 function oneOf<T extends string>(values: readonly T[], value: string, field: string): T {
   const found = values.find((candidate) => candidate === value);
@@ -26,10 +30,6 @@ function oneOf<T extends string>(values: readonly T[], value: string, field: str
 
 /** Une ligne `folie_event.ticket` relue ; un état ou une mention inconnus sont une corruption. */
 export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
-  if (row.registrationId === null) {
-    // Un billet d'offre arrivera avec E2.4 ; aujourd'hui `ticket_issued_by` l'interdit.
-    throw new CorruptedRecordError("folie_event.ticket.registration_id");
-  }
   return {
     id: row.id,
     code: row.code,
@@ -38,6 +38,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
     sessionId: row.sessionId,
     ticketTypeId: row.ticketTypeId,
     registrationId: row.registrationId,
+    offerId: row.offerId,
     holderName: row.holderName,
     holderEmail: row.holderEmail,
     print: {
@@ -64,6 +65,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
       row.cancellationReason === null
         ? null
         : oneOf(REASONS, row.cancellationReason, "folie_event.ticket.cancellation_reason"),
+    cancellationNote: row.cancellationNote,
   };
 }
 
@@ -78,6 +80,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     sessionId: ticket.sessionId,
     ticketTypeId: ticket.ticketTypeId,
     registrationId: ticket.registrationId,
+    offerId: ticket.offerId,
     holderName: ticket.holderName,
     holderEmail: ticket.holderEmail,
     printLegalEntityName: print.legalEntityName,
@@ -91,5 +94,6 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     issuedAt: ticket.issuedAt,
     cancelledAt: ticket.cancelledAt,
     cancellationReason: ticket.cancellationReason,
+    cancellationNote: ticket.cancellationNote,
   };
 }

@@ -57,6 +57,7 @@ function published(): Event {
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    offerQuota: null,
     version: SEEN,
   });
 }

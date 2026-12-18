@@ -14,6 +14,7 @@ import { DuplicateEventCommand } from "../application/duplicate-event.js";
 import { GetEventQuery } from "../application/get-event.js";
 import { ListEventsQuery } from "../application/list-events.js";
 import { SetEventSessionsCommand } from "../application/set-event-sessions.js";
+import { SetOfferQuotaCommand } from "../application/set-offer-quota.js";
 import { SetEventTicketTypesCommand } from "../application/set-event-ticket-types.js";
 import {
   draftEventSchema,
@@ -23,12 +24,14 @@ import {
   eventListSchema,
   eventSessionsSchema,
   eventTicketTypesSchema,
+  offerQuotaSchema,
   type DraftEventBody,
   type DuplicateEventBody,
   type EventDetailsBody,
   type EventListQuery,
   type EventSessionsBody,
   type EventTicketTypesBody,
+  type OfferQuotaBody,
 } from "./event-payloads.js";
 
 /** Les événements des sociétés que la personne gère. Adresse : `/folie-event/admin/events`. */
@@ -108,6 +111,20 @@ export class AdminTicketedEventsController {
   ): Promise<void> {
     await this.commands.execute<SetEventTicketTypesCommand, void>(
       new SetEventTicketTypesCommand(id, body.ticketTypes, body.version, staffUserId),
+    );
+  }
+
+  /** Le nombre de billets que l'équipe peut offrir pour l'événement. */
+  @Put(":id/offer-quota")
+  @HttpCode(204)
+  @Idempotent("pose une valeur : rejouée, le même quota ne s'écrit ni ne se journalise")
+  async setOfferQuota(
+    @Param("id") id: string,
+    @Body(new ZodBody(offerQuotaSchema)) body: OfferQuotaBody,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetOfferQuotaCommand, void>(
+      new SetOfferQuotaCommand(id, body.offerQuota, body.version, staffUserId),
     );
   }
 

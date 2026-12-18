@@ -66,6 +66,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
     cancellationReason: row.cancellationReason,
     archiveReason: row.archiveReason,
     origin: originOf(row),
+    offerQuota: row.offerQuota,
     version: row.version,
   };
 }
@@ -79,6 +80,7 @@ export function eventColumns(event: EventSnapshot) {
     opensAt: event.opensAt,
     venueId: event.venueId,
     themeId: event.themeId,
+    offerQuota: event.offerQuota,
     ...standingColumns(event),
   };
 }

@@ -8,9 +8,11 @@ export interface EventState {
   readonly standing: Standing;
   /** `null` : un événement isolé. */
   readonly origin: EventOrigin | null;
+  /** Le nombre de billets offerts au plus ; `null` : sans quota. */
+  readonly offerQuota: number | null;
   readonly version: number;
 }
 
 export function newState(content: EventContent, origin: EventOrigin | null = null): EventState {
-  return { content, standing: DRAFT, origin, version: 1 };
+  return { content, standing: DRAFT, origin, offerQuota: null, version: 1 };
 }

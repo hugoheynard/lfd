@@ -10,6 +10,12 @@ export abstract class TicketRepository {
 
   abstract load(ticketId: string): Promise<Ticket | null>;
 
+  /** Le billet, s'il est d'une de ces sociétés : le mur est dans la requête. */
+  abstract loadWithin(ticketId: string, legalEntityIds: readonly string[]): Promise<Ticket | null>;
+
+  /** Les billets encore valides d'un événement, de sa société seulement. */
+  abstract validOfEvent(eventId: string, legalEntityId: string): Promise<readonly Ticket[]>;
+
   /**
    * Écrit l'annulation d'un billet que la méthode métier vient d'annuler.
    *
@@ -23,4 +29,13 @@ export abstract class TicketRepository {
    *   geste l'avait déjà fait — alors la place ne se rend pas.
    */
   abstract saveCancellation(ticket: Ticket): Promise<boolean>;
+
+  /**
+   * {@link saveCancellation} pour plusieurs billets, en une écriture par motif
+   * et par instant : la même condition, `state = 'valid'`, ligne à ligne.
+   *
+   * @returns les identifiants que cet appel a réellement annulés ; eux seuls
+   *   rendent leur place.
+   */
+  abstract saveCancellations(tickets: readonly Ticket[]): Promise<ReadonlySet<string>>;
 }

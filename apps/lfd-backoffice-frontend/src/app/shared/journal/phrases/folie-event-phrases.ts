@@ -39,6 +39,12 @@ export const FOLIE_EVENT_PHRASES = {
   'folie_event_event.cancelled': onSubject('a annulé', EVENT),
   'folie_event_event.archived': onSubject('a archivé', EVENT),
   'folie_event_event.restored': onSubject('a restauré', EVENT),
+  'folie_event_event.offer_quota_changed': onSubject(
+    'a réglé le quota de billets offerts de',
+    EVENT,
+  ),
+  'folie_event_ticket.offered': onSubject('a offert des billets pour', EVENT),
+  'folie_event_ticket.cancelled': onSubject('a annulé un billet de', EVENT),
   'folie_event_recurring_event.declared': onSubject('a créé', RECURRING),
   'folie_event_recurring_event.changed': onSubjectChanges(RECURRING),
   'folie_event_recurring_event.prepared': onSubject('a préparé les dates de', RECURRING_BARE),

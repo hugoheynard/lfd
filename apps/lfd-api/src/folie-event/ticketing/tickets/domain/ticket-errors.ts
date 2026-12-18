@@ -33,3 +33,13 @@ export class InvalidTicketError extends DomainError {
     super("folie_event.tickets.invalid", reason);
   }
 }
+
+/** Un billet inconnu, ou d'une société que la personne ne gère pas : la même réponse. */
+export class TeamTicketNotFoundError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.tickets.not_found_for_team",
+      "Ce billet n'existe pas, ou il appartient à une société que vous ne gérez pas : rechargez la liste des inscrits.",
+    );
+  }
+}

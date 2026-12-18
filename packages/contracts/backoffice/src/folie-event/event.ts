@@ -71,6 +71,8 @@ export interface FolieEventEventView extends FolieEventEventSummaryView {
   readonly opensAt: FolieEventMoment | null;
   readonly sessions: readonly FolieEventSessionView[];
   readonly ticketTypes: readonly FolieEventTicketTypeView[];
+  /** Le nombre de billets que l'équipe peut offrir ; `null` : sans quota. */
+  readonly offerQuota: number | null;
 }
 
 export interface DraftFolieEventEventPayload {

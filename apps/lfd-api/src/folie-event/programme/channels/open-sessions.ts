@@ -20,11 +20,16 @@ export interface OpenSession {
   readonly session: Session;
   /** Les tarifs de l'événement, leurs quotas et leurs fenêtres de vente. */
   readonly ticketTypes: readonly TicketType[];
+  /** Le nom du lieu, tel qu'un billet le copie ; `null` : sans lieu. */
+  readonly venueName: string | null;
+  /** Le nombre de billets offerts au plus, pour tout l'événement ; `null` : sans quota. */
+  readonly offerQuota: number | null;
 }
 
 /**
  * **Ce qui se vend à une séance** (`plan-e2.md`, § 5) : déclarée et tenue par
- * le programme, lue par la billetterie au moment d'inscrire ou d'offrir.
+ * le programme, lue par la billetterie au moment d'inscrire, d'offrir ou
+ * d'annuler un billet.
  *
  * 🔴 À appeler **dans la transaction de l'appelant** : la lecture verrouille
  * l'événement en partage (`FOR SHARE`) jusqu'à la fin de cette transaction.

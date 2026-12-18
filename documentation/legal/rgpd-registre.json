@@ -639,6 +639,15 @@
       "information": false
     },
     {
+      "colonne": "folie_event.ticket_offer.offered_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a offert un billet de Folie Event, pour le bilan des offerts par personne (`folie_event.ticket_offer`, documentation/folie-event/plan-e2.md, § 5.5). L'offre ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.event.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

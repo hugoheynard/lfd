@@ -55,6 +55,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    offerQuota: null,
     version: 1,
   });
 }

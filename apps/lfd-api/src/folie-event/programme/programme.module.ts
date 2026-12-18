@@ -78,6 +78,7 @@ import { DuplicateEventHandler } from "./event/application/duplicate-event.js";
 import { GetEventHandler } from "./event/application/get-event.js";
 import { ListEventsHandler } from "./event/application/list-events.js";
 import { SetEventSessionsHandler } from "./event/application/set-event-sessions.js";
+import { SetOfferQuotaHandler } from "./event/application/set-offer-quota.js";
 import { SetEventTicketTypesHandler } from "./event/application/set-event-ticket-types.js";
 import { EventReader } from "./event/domain/ports/event.reader.js";
 import { PrismaEventReader } from "./event/infrastructure/prisma-event.reader.js";
@@ -160,6 +161,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     ListEventsHandler,
     SetEventSessionsHandler,
     SetEventTicketTypesHandler,
+    SetOfferQuotaHandler,
     { provide: EventReader, useClass: PrismaEventReader },
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventNumbers, useClass: PrismaEventNumbers },

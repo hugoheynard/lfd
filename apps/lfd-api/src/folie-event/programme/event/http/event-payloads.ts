@@ -112,6 +112,12 @@ export const cancelEventSchema = z.strictObject({
 }) satisfies z.ZodType<CancelFolieEventEventPayload>;
 export type CancelEventBody = z.infer<typeof cancelEventSchema>;
 
+export const offerQuotaSchema = z.strictObject({
+  version: seenVersionSchema,
+  offerQuota: z.number().int().nullable(),
+});
+export type OfferQuotaBody = z.infer<typeof offerQuotaSchema>;
+
 export const duplicateEventSchema = z.strictObject({
   legalEntityId: z.string().min(1),
   day: day.nullable(),

@@ -50,6 +50,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     cancellationReason: status === "cancelled" ? "Neige" : null,
     archiveReason: null,
     origin: null,
+    offerQuota: null,
     version: SEEN,
     ...over,
   });

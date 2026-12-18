@@ -123,6 +123,8 @@ model FolieEventEvent {
   handEditedAt       DateTime?                 @map("hand_edited_at") @db.Timestamptz(3)
   /// Non nul si et seulement si une date de rendez-vous est archivée (contrainte SQL).
   archiveReason      FolieEventArchiveReason?  @map("archive_reason")
+  /// Le nombre de billets offerts au plus ; `null` : sans quota. Positif (`event_offer_quota_positive`, en SQL).
+  offerQuota         Int?                      @map("offer_quota")
   version            Int                       @default(1)
   recurringEvent     FolieEventRecurringEvent? @relation(fields: [recurringEventId, legalEntityId], references: [id, legalEntityId], onDelete: Restrict, onUpdate: Restrict)
   /// La société entre dans la clé : le lieu d'une autre est refusé par la base.
@@ -356,8 +358,11 @@ model FolieEventTicket {
   eventId              String                  @map("event_id")
   sessionId            String                  @map("session_id")
   ticketTypeId         String                  @map("ticket_type_id")
-  /// L'inscription qui l'a émis ; une offre l'émettra aussi (E2.4).
+  /// L'inscription qui l'a émis, ou `null` pour un billet offert : l'une ou
+  /// l'autre, jamais les deux (`ticket_issued_by`, en SQL).
   registrationId       String?                 @map("registration_id")
+  /// L'offre qui l'a émis ; une offre par billet.
+  offerId              String?                 @unique @map("offer_id")
   holderName           String                  @map("holder_name")
   holderEmail          String                  @map("holder_email")
   printLegalEntityName String                  @map("print_legal_entity_name")
@@ -375,7 +380,10 @@ model FolieEventTicket {
   issuedAt             DateTime                @map("issued_at") @db.Timestamptz(3)
   cancelledAt          DateTime?               @map("cancelled_at") @db.Timestamptz(3)
   cancellationReason   String?                 @map("cancellation_reason")
+  /// Le motif écrit par l'équipe qui l'annule ; seulement sur un billet annulé.
+  cancellationNote     String?                 @map("cancellation_note")
   registration         FolieEventRegistration? @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  offer                FolieEventTicketOffer?  @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   session              FolieEventSession       @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   ticketType           FolieEventTicketType    @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
@@ -384,5 +392,29 @@ model FolieEventTicket {
   @@index([registrationId])
   @@index([ticketTypeId])
   @@map("ticket")
+  @@schema("folie_event")
+}
+
+/// **Un billet offert par l'équipe** (plan-e2, § 5.5) — la billetterie : le
+/// motif, une note, qui l'a offert (la fiche staff, sans clé : un autre bloc),
+/// la langue de ses e-mails et la valeur, le prix du tarif même nul. Le billet
+/// la désigne (`ticket.offer_id`, unique) ; motif, langue et valeur tenus en
+/// SQL ; un déclencheur refuse tout `DELETE`.
+model FolieEventTicketOffer {
+  id            String            @id
+  legalEntityId String            @map("legal_entity_id")
+  eventId       String            @map("event_id")
+  /// `artist`, `press`, `partner`, `commercial` ou `other`.
+  reason        String
+  note          String
+  offeredBy     String            @map("offered_by")
+  /// `fr` ou `en`.
+  language      String
+  valueCents    Int               @map("value_cents")
+  offeredAt     DateTime          @map("offered_at") @db.Timestamptz(3)
+  ticket        FolieEventTicket?
+
+  @@index([legalEntityId, eventId])
+  @@map("ticket_offer")
   @@schema("folie_event")
 }

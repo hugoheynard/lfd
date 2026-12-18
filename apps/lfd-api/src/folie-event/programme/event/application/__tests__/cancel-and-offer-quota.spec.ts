@@ -1,0 +1,155 @@
+import { EntitiesInService } from "../../../../../legal-entities/channels/readings/entities-in-service.js";
+import { EntityNames } from "../../../../../legal-entities/channels/readings/entity-names.js";
+import type { PrintableIdentityView } from "../../../../../legal-entities/channels/readings/printable-identity.js";
+import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { CompanyAccess } from "../../../access/domain/entities/company-access.js";
+import type { CompanyScope } from "../../../access/domain/company-scope.js";
+import { CompanyScopes } from "../../../access/domain/ports/company-scopes.js";
+import {
+  TicketsOfCancelledEvent,
+  type CancelledEvent,
+} from "../../../channels/tickets-of-cancelled-event.js";
+import { ProgrammeDesk } from "../../../shared/application/programme-desk.js";
+import { Event } from "../../domain/entities/event.js";
+import { EventRepository } from "../../domain/ports/event.repository.js";
+import { CancelEventCommand, CancelEventHandler } from "../cancel-event.js";
+import { SetOfferQuotaCommand, SetOfferQuotaHandler } from "../set-offer-quota.js";
+
+// L'horloge est fixée : l'instant n'est que transmis à la billetterie.
+const NOW = new Date("2026-03-01T10:00:00.000Z");
+const ARCS = "arcs";
+const SEEN = 4;
+
+function published(): Event {
+  return Event.rehydrate({
+    id: "e1",
+    number: "EV-2026-0001",
+    legalEntityId: ARCS,
+    title: { fr: "Années 80" },
+    text: null,
+    posterUrl: null,
+    slug: "annees-80",
+    opensAt: null,
+    venueId: null,
+    themeId: null,
+    sessions: [],
+    ticketTypes: [],
+    status: "published",
+    cancellationReason: null,
+    archiveReason: null,
+    origin: null,
+    offerQuota: null,
+    version: SEEN,
+  });
+}
+
+class LockedEvents extends EventRepository {
+  saved: Event | null = null;
+  constructor(
+    private readonly row: Event,
+    private readonly log: string[],
+  ) {
+    super();
+  }
+  load(): Promise<Event | null> {
+    this.log.push("événement verrouillé");
+    return Promise.resolve(this.row);
+  }
+  loadAll(): Promise<readonly Event[]> {
+    return Promise.resolve([this.row]);
+  }
+  saveStandings(events: readonly Event[]): Promise<void> {
+    this.log.push("état écrit");
+    this.saved = events[0] ?? null;
+    return Promise.resolve();
+  }
+  save(event: Event): Promise<void> {
+    this.log.push("fiche écrite");
+    this.saved = event;
+    return Promise.resolve();
+  }
+}
+
+class CancelledTickets extends TicketsOfCancelledEvent {
+  readonly calls: { readonly event: CancelledEvent; readonly at: Date }[] = [];
+  constructor(private readonly log: string[]) {
+    super();
+  }
+  cancelAll(event: CancelledEvent, at: Date): Promise<void> {
+    this.log.push("billets annulés");
+    this.calls.push({ event, at });
+    return Promise.resolve();
+  }
+}
+
+class Scopes extends CompanyScopes {
+  of(staffUserId: string): Promise<CompanyScope> {
+    return Promise.resolve(CompanyAccess.restore(staffUserId, [ARCS]).scope());
+  }
+}
+class Names extends EntityNames {
+  namesOf(): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(new Map([[ARCS, "La Folie Douce Les Arcs"]]));
+  }
+}
+class InService extends EntitiesInService {
+  list(): Promise<readonly PrintableIdentityView[]> {
+    return Promise.resolve([]);
+  }
+}
+
+function scene() {
+  const log: string[] = [];
+  const journal = new RecordingJournal();
+  const desk = new ProgrammeDesk(
+    new Scopes(),
+    new Names(),
+    new InService(),
+    journal,
+    new DirectUnitOfWork(),
+  );
+  const events = new LockedEvents(published(), log);
+  const tickets = new CancelledTickets(log);
+  const clock = new FixedClock(NOW);
+  return {
+    log,
+    journal,
+    events,
+    tickets,
+    cancel: new CancelEventHandler(desk, events, tickets, clock),
+    quota: new SetOfferQuotaHandler(desk, events, clock),
+  };
+}
+
+describe("Annuler une soirée annule ses billets (plan-e2, § 7)", () => {
+  it("sous le verrou de l'événement, dans la même transaction que l'annulation", async () => {
+    const { log, tickets, journal, cancel } = scene();
+    await cancel.execute(new CancelEventCommand("e1", "Tempête", SEEN, "marie"));
+    expect(log).toEqual(["événement verrouillé", "billets annulés", "état écrit"]);
+    expect(tickets.calls).toEqual([{ event: { eventId: "e1", legalEntityId: ARCS }, at: NOW }]);
+    expect(journal.facts.map(({ type }) => type)).toEqual(["folie_event_event.cancelled"]);
+  });
+
+  it("rejouée pour le même motif, ne demande rien à la billetterie", async () => {
+    const { tickets, cancel } = scene();
+    await cancel.execute(new CancelEventCommand("e1", "Tempête", SEEN, "marie"));
+    await cancel.execute(new CancelEventCommand("e1", "Tempête", SEEN, "marie"));
+    expect(tickets.calls).toHaveLength(1);
+  });
+});
+
+describe("Le quota de billets offerts (plan-e2, § 5.5)", () => {
+  it("s'enregistre et se journalise ; rejoué, ne s'écrit pas", async () => {
+    const { events, journal, quota } = scene();
+    await quota.execute(new SetOfferQuotaCommand("e1", 30, SEEN, "marie"));
+    await quota.execute(new SetOfferQuotaCommand("e1", 30, SEEN, "marie"));
+    expect(events.saved?.toPersistence().offerQuota).toBe(30);
+    expect(journal.facts).toHaveLength(1);
+    expect(journal.facts[0]).toMatchObject({
+      type: "folie_event_event.offer_quota_changed",
+      payload: { number: "EV-2026-0001", offerQuota: 30 },
+    });
+  });
+});

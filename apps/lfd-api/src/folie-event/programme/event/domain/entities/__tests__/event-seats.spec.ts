@@ -60,6 +60,7 @@ function event(status: EventStatus): Event {
     cancellationReason: null,
     archiveReason: null,
     origin: null,
+    offerQuota: null,
     version: SEEN,
   });
 }

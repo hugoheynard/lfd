@@ -47,6 +47,8 @@ export function openSession(over: Partial<OpenSession> = {}): OpenSession {
     opensAt: null,
     session: { id: "s1", doorsAt: STARTS, startsAt: STARTS, endsAt: STARTS, capacity: 10 },
     ticketTypes: [TICKET_TYPE],
+    venueName: "La Terrasse",
+    offerQuota: null,
     ...over,
   };
 }
@@ -196,9 +198,28 @@ export class Tickets extends TicketRepository {
   load(ticketId: string): Promise<Ticket | null> {
     return Promise.resolve(this.rows.find((ticket) => ticket.id === ticketId) ?? null);
   }
+  loadWithin(ticketId: string, walls: readonly string[]): Promise<Ticket | null> {
+    const found = this.rows.find((ticket) => ticket.id === ticketId);
+    return Promise.resolve(
+      found !== undefined && walls.includes(found.legalEntityId) ? found : null,
+    );
+  }
+  validOfEvent(eventId: string, wall: string): Promise<readonly Ticket[]> {
+    return Promise.resolve(
+      this.rows.filter((ticket) => {
+        const row = ticket.snapshot();
+        return ticket.isValid && row.eventId === eventId && row.legalEntityId === wall;
+      }),
+    );
+  }
   saveCancellation(ticket: Ticket): Promise<boolean> {
     this.log.push("billet annulé");
     return Promise.resolve(!ticket.isValid);
+  }
+  /** Comme en base : seul un billet que la méthode métier vient d'annuler s'écrit. */
+  saveCancellations(tickets: readonly Ticket[]): Promise<ReadonlySet<string>> {
+    this.log.push("billets annulés");
+    return Promise.resolve(new Set(tickets.filter((t) => !t.isValid).map(({ id }) => id)));
   }
 }
 

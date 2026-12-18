@@ -1,21 +1,30 @@
 import { Module } from "@nestjs/common";
 
+import { ScopedCompanyWalls } from "../access/application/scoped-company-walls.js";
+import { CompanyScopes } from "../access/domain/ports/company-scopes.js";
+import { PrismaCompanyScopes } from "../access/infrastructure/prisma-company-scopes.js";
+import { PrismaOfferQuotas } from "../event/infrastructure/prisma-offer-quotas.js";
 import { PrismaOpenSessions } from "../event/infrastructure/prisma-open-sessions.js";
 import { PrismaPublishedEvents } from "../event/infrastructure/prisma-published-events.js";
+import { CompanyWalls } from "./company-walls.js";
+import { OfferQuotas } from "./offer-quotas.js";
 import { OpenSessions } from "./open-sessions.js";
 import { PublishedEvents } from "./published-events.js";
 
 /**
  * Les lectures du programme, branchées pour qui les importe : ses routes
- * publiques, et la billetterie. Un module à part du module du programme, qui
- * lit lui-même la billetterie : deux modules qui s'importeraient l'un l'autre
- * ne se construiraient pas.
+ * publiques, et la billetterie — le mur entre sociétés compris. Un module à
+ * part du module du programme, qui lit lui-même la billetterie : deux modules
+ * qui s'importeraient l'un l'autre ne se construiraient pas.
  */
 @Module({
   providers: [
     { provide: OpenSessions, useClass: PrismaOpenSessions },
     { provide: PublishedEvents, useClass: PrismaPublishedEvents },
+    { provide: OfferQuotas, useClass: PrismaOfferQuotas },
+    { provide: CompanyScopes, useClass: PrismaCompanyScopes },
+    { provide: CompanyWalls, useClass: ScopedCompanyWalls },
   ],
-  exports: [OpenSessions, PublishedEvents],
+  exports: [OpenSessions, PublishedEvents, OfferQuotas, CompanyWalls],
 })
 export class ProgrammeReadingsModule {}

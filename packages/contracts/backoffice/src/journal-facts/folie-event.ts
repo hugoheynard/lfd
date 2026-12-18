@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  cents,
   changes,
   clockTime,
   count,
@@ -62,6 +63,14 @@ const onLines = () =>
 const onDay = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
   onRecord({ day: day(), number: z.string().nullable(), ...extra });
 
+/**
+ * Le motif d'un billet offert (`plan-e2.md`, § 5.5). Un geste de l'équipe sur
+ * des billets ne nomme jamais qui les tient : ni nom ni e-mail dans la charge.
+ * Offrir a pour sujet l'événement ; annuler, le billet, libellé du titre de sa
+ * soirée et accompagné de l'identifiant de l'événement.
+ */
+const offerReason = () => z.enum(["artist", "press", "partner", "commercial", "other"]);
+
 export const FOLIE_EVENT_FACTS = {
   "folie_event_company_access.granted": onAccess(),
   "folie_event_company_access.revoked": onAccess(),
@@ -102,6 +111,7 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_event.cancelled": onEvent({ reason: z.string().min(1) }),
   "folie_event_event.archived": onEvent(),
   "folie_event_event.restored": onEvent(),
+  "folie_event_event.offer_quota_changed": onEvent({ offerQuota: count().nullable() }),
   "folie_event_recurring_event.declared": onRecord(),
   "folie_event_recurring_event.changed": onRecord({
     changes: changes({
@@ -130,4 +140,15 @@ export const FOLIE_EVENT_FACTS = {
   "folie_event_recurring_event.day_resumed": onDay(),
   "folie_event_recurring_event.day_added": onRecord({ day: day() }),
   "folie_event_recurring_event.day_theme_chosen": onDay({ theme: z.string().nullable() }),
+  "folie_event_ticket.offered": onRecord({
+    count: count(),
+    reason: offerReason(),
+    valueCents: cents(),
+  }),
+  "folie_event_ticket.cancelled": onRecord({
+    eventId: z.string().min(1),
+    code: z.string().min(1),
+    reason: z.string().min(1),
+    seatReturned: z.boolean(),
+  }),
 } as const satisfies JournalFactFamily;

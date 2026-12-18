@@ -10,6 +10,7 @@ import {
 } from "../errors/event-errors.js";
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import { cancellationReason } from "../value-objects/cancellation-reason.js";
+import { checkedOfferQuota } from "../value-objects/offer-quota.js";
 import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
 import {
   assertQuotasHold,
@@ -66,6 +67,8 @@ export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
   readonly ticketTypes: readonly TicketType[];
   /** `null` : un événement isolé. */
   readonly origin: EventOrigin | null;
+  /** Le nombre de billets offerts au plus ; `null` : sans quota. */
+  readonly offerQuota: number | null;
   readonly version: number;
 }
 
@@ -95,7 +98,17 @@ export class Event {
   }
 
   static rehydrate(row: EventSnapshot): Event {
-    const { id, number, legalEntityId, sessions, ticketTypes, version, origin, ...rest } = row;
+    const {
+      id,
+      number,
+      legalEntityId,
+      sessions,
+      ticketTypes,
+      version,
+      origin,
+      offerQuota,
+      ...rest
+    } = row;
     const { status, cancellationReason: motive, archiveReason, ...details } = rest;
     return new Event(
       { id, number, legalEntityId },
@@ -103,6 +116,7 @@ export class Event {
         content: { details, sessions, ticketTypes },
         standing: { status, cancellationReason: motive, archiveReason },
         origin,
+        offerQuota,
         version,
       },
     );
@@ -259,6 +273,22 @@ export class Event {
     return this.move("restore", seenVersion);
   }
 
+  /**
+   * Règle le quota d'offerts ; permis tant que l'événement n'est ni annulé ni
+   * archivé. `false` : c'était déjà ce quota.
+   *
+   * @throws {InvalidOfferQuotaError} zéro, négatif ou non entier.
+   */
+  setOfferQuota(value: number | null, seenVersion: number): boolean {
+    const quota = checkedOfferQuota(value);
+    if (quota === this.state.offerQuota) {
+      return false;
+    }
+    this.assertEditable(seenVersion, { draftOnly: false });
+    this.advance({ offerQuota: quota });
+    return true;
+  }
+
   /** Annule pour de bon. `null` : déjà annulé pour ce même motif ; sinon, le motif retenu. */
   cancel(why: string, seenVersion: number): string | null {
     const reason = cancellationReason(why);
@@ -305,6 +335,7 @@ export class Event {
       ticketTypes,
       ...this.state.standing,
       origin: this.state.origin,
+      offerQuota: this.state.offerQuota,
       version: this.state.version,
     };
   }
