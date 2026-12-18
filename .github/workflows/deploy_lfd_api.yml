@@ -255,6 +255,13 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          # Les clés de la billetterie de Folie Event (plan-e2, § 10) : la clé
+          # du HMAC des liens d'accès aux billets, et la liste JSON des clés
+          # Ed25519 du QR (une seule avec sa partie privée). Absentes, l'API
+          # démarre et l'inscription répond 503 ; mal formées, elle refuse de
+          # démarrer. ⚠️ La retirer de GitHub ne la retire pas du Worker.
+          FOLIE_EVENT_ACCESS_KEY: ${{ secrets.FOLIE_EVENT_ACCESS_KEY }}
+          FOLIE_EVENT_TICKET_KEYS: ${{ secrets.FOLIE_EVENT_TICKET_KEYS }}
           # 🔴 La clé du coffre de champs — elle scelle les IBAN de nos clients au
           # repos (AES-256-GCM, 32 octets en base64).
           #
@@ -331,6 +338,7 @@ jobs:
                       CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_ANALYTICS_TOKEN \
                       CLOUDFLARE_API_CONTAINER_APPLICATION_ID \
                       VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT \
+                      FOLIE_EVENT_ACCESS_KEY FOLIE_EVENT_TICKET_KEYS \
                       RECOMPUTE_TOKEN \
                       FIELD_ENCRYPTION_KEY BAN_GEOCODER_URL ROUTE_PLANNER_URL ROUTE_PLANNER_TOKEN \
                       CATALOGUE_SNAPSHOT_MEMORY DIAGNOSTIC_SECRET DIAGNOSTIC_BASE_URL \

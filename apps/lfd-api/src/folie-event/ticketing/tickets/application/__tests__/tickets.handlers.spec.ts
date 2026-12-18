@@ -1,0 +1,146 @@
+import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
+import {
+  Keys,
+  NOW,
+  openSession,
+  Sessions,
+  Signer,
+  STARTS,
+  Stock,
+  Tickets,
+} from "../../../registration/application/__tests__/registration-doubles.js";
+import {
+  RegistrationTicketsReader,
+  type RegistrationTickets,
+} from "../../domain/ports/registration-tickets.reader.js";
+import { SessionStartedError, TicketNotFoundError } from "../../domain/ticket-errors.js";
+import { Ticket } from "../../domain/ticket.js";
+import { ListMyTicketsHandler, ListMyTicketsQuery } from "../list-my-tickets.js";
+import { ReturnTicketCommand, ReturnTicketHandler } from "../return-ticket.js";
+
+function ticket(id: string, registrationId = "r1"): Ticket {
+  return Ticket.issueForRegistration({
+    id,
+    code: `ABCD234${id.slice(-1)}`,
+    legalEntityId: "arcs",
+    eventId: "e1",
+    sessionId: "s1",
+    ticketTypeId: "t1",
+    registrationId,
+    holderName: "Ana",
+    holderEmail: "ana@example.fr",
+    print: {
+      legalEntityName: "Les Arcs SAS",
+      eventTitle: { fr: "Années 80" },
+      startsAt: STARTS,
+      venueName: "La Terrasse",
+      ticketTypeName: { fr: "Entrée libre" },
+      priceCents: 0,
+      mention: "free",
+    },
+    issuedAt: NOW,
+  });
+}
+
+function returning(at = NOW) {
+  const log: string[] = [];
+  const tickets = new Tickets(log);
+  tickets.rows.push(ticket("tk2"), ticket("tk3", "r2"));
+  const stock = new Stock(log);
+  stock.taken = 2;
+  const handler = new ReturnTicketHandler(
+    new Keys(),
+    tickets,
+    new Sessions(log, openSession()),
+    stock,
+    new DirectUnitOfWork(),
+    new FixedClock(at),
+  );
+  return { log, stock, handler };
+}
+
+describe("ReturnTicketHandler — « je ne viens plus »", () => {
+  it("annule le billet, puis rend sa place", async () => {
+    const { handler, log, stock } = returning();
+    await handler.execute(new ReturnTicketCommand("r1.ok", "tk2"));
+    expect(log).toEqual(["séance lue", "billet annulé", "places rendues"]);
+    expect(stock.taken).toBe(1);
+  });
+
+  it("refait, ne fait rien : la place ne revient qu'une fois", async () => {
+    const { handler, stock } = returning();
+    await handler.execute(new ReturnTicketCommand("r1.ok", "tk2"));
+    await handler.execute(new ReturnTicketCommand("r1.ok", "tk2"));
+    expect(stock.taken).toBe(1);
+  });
+
+  it.each([
+    ["un jeton absent", null, "tk2"],
+    ["un jeton faux", "r1.faux", "tk2"],
+    ["le billet d'une autre inscription", "r1.ok", "tk3"],
+    ["un billet inconnu", "r1.ok", "tk9"],
+  ])("%s : le même 404", async (_case, token, ticketId) => {
+    const { handler, stock } = returning();
+    await expect(handler.execute(new ReturnTicketCommand(token, ticketId))).rejects.toThrow(
+      TicketNotFoundError,
+    );
+    expect(stock.taken).toBe(2);
+  });
+
+  it("refusé dès le début de la séance", async () => {
+    const { handler, stock } = returning(STARTS);
+    await expect(handler.execute(new ReturnTicketCommand("r1.ok", "tk2"))).rejects.toThrow(
+      SessionStartedError,
+    );
+    expect(stock.taken).toBe(2);
+  });
+});
+
+class Reader extends RegistrationTicketsReader {
+  constructor(private readonly found: RegistrationTickets | null) {
+    super();
+  }
+  of(registrationId: string): Promise<RegistrationTickets | null> {
+    return Promise.resolve(this.found?.registrationId === registrationId ? this.found : null);
+  }
+}
+
+describe("ListMyTicketsHandler — mes billets", () => {
+  const cancelled = ticket("tk3");
+  cancelled.returnByHolder(NOW, STARTS);
+  const found: RegistrationTickets = {
+    registrationId: "r1",
+    holderName: "Ana",
+    language: "fr",
+    tickets: [ticket("tk2").snapshot(), cancelled.snapshot()],
+  };
+
+  it("rend les billets du jeton, un QR pour chaque billet valide seulement", async () => {
+    const handler = new ListMyTicketsHandler(new Keys(), new Signer(), new Reader(found));
+    const view = await handler.execute(new ListMyTicketsQuery("r1.ok"));
+    expect(view.tickets.map(({ id, state, qr }) => ({ id, state, qr }))).toEqual([
+      { id: "tk2", state: "valid", qr: "qr:tk2" },
+      { id: "tk3", state: "cancelled", qr: null },
+    ]);
+    expect(JSON.stringify(view)).not.toContain("ana@example.fr");
+  });
+
+  it("un jeton faux ou absent : 404", async () => {
+    const handler = new ListMyTicketsHandler(new Keys(), new Signer(), new Reader(found));
+    await expect(handler.execute(new ListMyTicketsQuery("r2.ok"))).rejects.toThrow(
+      TicketNotFoundError,
+    );
+    await expect(handler.execute(new ListMyTicketsQuery(null))).rejects.toThrow(
+      TicketNotFoundError,
+    );
+  });
+
+  it("sans clés : 503", async () => {
+    const handler = new ListMyTicketsHandler(new Keys(false), new Signer(false), new Reader(found));
+    await expect(handler.execute(new ListMyTicketsQuery("r1.ok"))).rejects.toThrow(
+      TicketingKeysMissingError,
+    );
+  });
+});

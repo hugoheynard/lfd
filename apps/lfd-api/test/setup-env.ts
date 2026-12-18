@@ -1,3 +1,5 @@
+import { generateKeyPairSync, randomBytes } from "node:crypto";
+
 /**
  * Env des tests — **le seul fichier de `test/` autorisé à lire `process.env`**
  * (allowlist explicite dans `eslint.config.mjs`). Les modules d'infra (DB, Auth)
@@ -240,6 +242,23 @@ process.env["RECOMPUTE_TOKEN"] = TEST_RECOMPUTE_TOKEN;
  * type oublié jusqu'au log d'erreur de la production.
  */
 process.env["JOURNAL_STRICT_FACTS"] = "true";
+
+/**
+ * Les clés de la billetterie de Folie Event — **fabriquées à chaque lancement**,
+ * jamais écrites dans le dépôt : une clé commitée finirait un jour dans une
+ * variable de production. Écrasement dur, comme Stripe : un `.env` local qui
+ * les poserait autrement ferait signer les e2e sous d'autres clés que la CI.
+ * La suite qui éprouve leur absence double les deux ports, sans toucher ici.
+ */
+const ticketKeys = generateKeyPairSync("ed25519");
+process.env["FOLIE_EVENT_ACCESS_KEY"] = randomBytes(32).toString("base64");
+process.env["FOLIE_EVENT_TICKET_KEYS"] = JSON.stringify([
+  {
+    kid: "e2e",
+    privateKey: ticketKeys.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+    publicKey: ticketKeys.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+  },
+]);
 
 /** URL de la base de test, une fois le défaut ci-dessus appliqué. */
 export function testDatabaseUrl(): string {

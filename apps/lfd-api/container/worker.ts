@@ -178,6 +178,12 @@ const RUNTIME_KEYS = [
   "VAPID_PUBLIC_KEY",
   "VAPID_PRIVATE_KEY",
   "VAPID_SUBJECT",
+  // Les clés de la billetterie de Folie Event : le HMAC des liens d'accès aux
+  // billets, et les clés Ed25519 qui signent le QR. Absentes, l'inscription
+  // répond 503 et le bulletin de démarrage le dit ; mal formées, l'API refuse
+  // de démarrer.
+  "FOLIE_EVENT_ACCESS_KEY",
+  "FOLIE_EVENT_TICKET_KEYS",
   // 🔴 La clé du coffre de champs, qui scelle les IBAN de nos clients au repos.
   //
   // Sans elle dans cette liste, le container ne la recevrait JAMAIS — et comme

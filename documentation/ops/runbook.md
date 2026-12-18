@@ -2125,6 +2125,35 @@ npx wrangler containers info <id>        # relit les `constraints` côté serveu
 
 La latence seule ne prouve rien : c'est `instances` qui donne l'emplacement.
 
+## Les clés de la billetterie de Folie Event
+
+Deux secrets sur le Worker de l'API, **puis** une image neuve (relancer le même
+commit ne redémarre pas le container) :
+
+- `FOLIE_EVENT_ACCESS_KEY` — la clé du HMAC des liens « mes billets » :
+  `openssl rand -base64 32`.
+- `FOLIE_EVENT_TICKET_KEYS` — les clés Ed25519 qui signent le QR, en JSON :
+  `[{"kid":"k1","privateKey":"<PKCS#8 DER base64>","publicKey":"<SPKI DER base64>"}]`.
+  Une seule porte sa partie privée.
+
+Absentes, l'API démarre : s'inscrire, « mes billets » et « rendre un billet »
+répondent 503, et le bulletin de démarrage le dit (capacité dégradée
+« Inscriptions de Folie Event »). Mal formées, l'API refuse de démarrer : un
+retour arrière se fait alors en retirant la valeur fautive.
+
+- **Changer la clé de signature** : ajouter la nouvelle avec sa partie privée,
+  retirer la partie privée de l'ancienne en gardant sa partie publique. Ne
+  jamais retirer une clé publique qui vérifie encore un billet d'une séance à
+  venir.
+- **Une clé privée volée** : la retirer **entièrement**. ⚠️ Tous les billets
+  qu'elle a signés deviennent alors invalides à la porte, légitimes compris,
+  jusqu'à leur réémission — un geste du back-office qui n'existe qu'à partir
+  du lot E3. Avant E3, il n'y a pas de porte, donc rien à refuser ; mais il
+  faut savoir qu'on le déclenche.
+- **La clé du HMAC volée** : en poser une neuve. Tous les liens d'accès déjà
+  envoyés cessent de marcher ; « retrouver mes billets » (lot E2.3) en
+  renverra de neufs.
+
 ## Symptômes fréquents
 
 | Ce qu'on voit                                                                           | Cause probable                                                                                                                                                              |

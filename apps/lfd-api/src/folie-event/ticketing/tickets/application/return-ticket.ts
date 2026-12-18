@@ -1,0 +1,69 @@
+import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+
+import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { Clock } from "../../../../platform/time/clock.js";
+import { OpenSessions } from "../../../programme/channels/index.js";
+import { AccessTokens } from "../../keys/domain/access-tokens.js";
+import { SeatStock } from "../../seats/domain/ports/seat-stock.js";
+import { SeatReturn } from "../../seats/domain/seat-claim.js";
+import { TicketRepository } from "../domain/ports/ticket.repository.js";
+import { TicketNotFoundError } from "../domain/ticket-errors.js";
+
+export class ReturnTicketCommand {
+  constructor(
+    readonly accessToken: string | null,
+    readonly ticketId: string,
+  ) {}
+}
+
+/**
+ * **Rendre un billet** (« je ne viens plus », `plan-e2.md`, § 5.1) : la place
+ * revient à la vente. Refait, le geste ne fait rien ; refusé dès le début de
+ * la séance. Un jeton qui n'ouvre pas ce billet répond 404, comme un billet
+ * inconnu : on ne devine pas un billet.
+ *
+ * L'ordre des verrous est celui de l'inscription : l'événement (en partage,
+ * par `OpenSessions`), puis le billet, puis la jauge. Seule la ligne que cet
+ * appel a réellement passée de `valid` à `cancelled` rend sa place, dans la
+ * même transaction : le porteur, l'équipe et l'annulation de la soirée
+ * peuvent se croiser, la place ne revient qu'une fois.
+ */
+@CommandHandler(ReturnTicketCommand)
+export class ReturnTicketHandler implements ICommandHandler<ReturnTicketCommand, void> {
+  constructor(
+    private readonly tokens: AccessTokens,
+    private readonly tickets: TicketRepository,
+    private readonly sessions: OpenSessions,
+    private readonly stock: SeatStock,
+    private readonly unitOfWork: UnitOfWork,
+    private readonly clock: Clock,
+  ) {}
+
+  /**
+   * @throws {TicketNotFoundError} le jeton n'ouvre pas ce billet.
+   * @throws {SessionStartedError} la séance a commencé.
+   */
+  async execute({ accessToken, ticketId }: ReturnTicketCommand): Promise<void> {
+    const registrationId = accessToken === null ? null : this.tokens.open(accessToken);
+    if (registrationId === null) {
+      throw new TicketNotFoundError();
+    }
+    const at = this.clock.now();
+    await this.unitOfWork.run(async () => {
+      const ticket = await this.tickets.load(ticketId);
+      if (ticket?.registrationId !== registrationId) {
+        throw new TicketNotFoundError();
+      }
+      const open = await this.sessions.of(ticket.sessionId);
+      // Une séance retirée depuis garde l'heure copiée sur le billet.
+      const startsAt = open?.session.startsAt ?? ticket.snapshot().print.startsAt;
+      if (!ticket.returnByHolder(at, startsAt) || !(await this.tickets.saveCancellation(ticket))) {
+        return;
+      }
+      const { legalEntityId, sessionId, ticketTypeId } = ticket.snapshot();
+      await this.stock.giveBack(
+        SeatReturn.of({ legalEntityId, sessionId, lines: [{ ticketTypeId, count: 1 }] }),
+      );
+    });
+  }
+}

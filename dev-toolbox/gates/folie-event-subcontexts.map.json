@@ -14,6 +14,8 @@
     "FolieEventRecurringEventTheme": "programme",
     "FolieEventRecurringTicketType": "programme",
     "FolieEventSeatStock": "ticketing",
-    "FolieEventTicketTypeStock": "ticketing"
+    "FolieEventTicketTypeStock": "ticketing",
+    "FolieEventRegistration": "ticketing",
+    "FolieEventTicket": "ticketing"
   }
 }

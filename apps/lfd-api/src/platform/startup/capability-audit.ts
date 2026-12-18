@@ -67,6 +67,8 @@ export interface CapabilitySnapshot {
    * estampille à chaque requête.
    */
   readonly hasStampListener: boolean;
+  /** Les deux clés de la billetterie de Folie Event : le lien d'accès ET la signature du QR. */
+  readonly hasFolieEventKeys: boolean;
 }
 
 /**
@@ -306,6 +308,17 @@ const CHECKS: readonly Check[] = [
       "chaque rayon se calcule depuis la base à chaque visite : la boutique fonctionne, mais chaque visite coûte ses lectures, et l'interrupteur `ops_shelf_cache` répond que le cache n'est pas configuré",
     severity: "degraded",
     present: (s) => s.hasShelfCache,
+  },
+  {
+    capability: "Inscriptions de Folie Event",
+    setting: "FOLIE_EVENT_ACCESS_KEY / FOLIE_EVENT_TICKET_KEYS",
+    // Dégradé : aucune page publique ne s'en sert avant FE3, et le reste de
+    // l'API n'en dépend pas. Les deux vont ensemble : sans l'une, on émettrait
+    // des billets dont le lien ou le QR ne se fabrique pas.
+    consequence:
+      "s'inscrire à une soirée, voir ses billets et en rendre un répondent 503 : aucun billet n'est émis ; le programme et le back-office fonctionnent",
+    severity: "degraded",
+    present: (s) => s.hasFolieEventKeys,
   },
   {
     capability: "Cache des numéros de journée",

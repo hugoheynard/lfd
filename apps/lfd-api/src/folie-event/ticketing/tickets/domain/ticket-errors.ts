@@ -1,0 +1,35 @@
+import {
+  BusinessError,
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../platform/shared/errors/app-error.js";
+
+/**
+ * Le jeton ne s'ouvre pas, ou le billet n'est pas de cette inscription : la
+ * même réponse, pour qu'on ne devine pas un billet (`plan-e2.md`, § 8.1).
+ */
+export class TicketNotFoundError extends ResourceNotFoundError {
+  constructor() {
+    super(
+      "folie_event.tickets.not_found",
+      "Ce billet est introuvable : ouvrez de nouveau le lien reçu par e-mail, en entier.",
+    );
+  }
+}
+
+/** La séance a commencé : un billet ne se rend plus au public (`plan-e2.md`, § 5.1). */
+export class SessionStartedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.session_started",
+      "La soirée a commencé : ce billet ne peut plus être rendu. Pour une demande particulière, écrivez à l'organisateur.",
+    );
+  }
+}
+
+/** Un billet mal formé : c'est le code qui se trompe, pas la personne. */
+export class InvalidTicketError extends DomainError {
+  constructor(reason: string) {
+    super("folie_event.tickets.invalid", reason);
+  }
+}
