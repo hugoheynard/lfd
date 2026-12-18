@@ -22,6 +22,7 @@ const REPORT: ShopTillOrdersReportView = {
       notCollectedCount: 1,
     },
   ],
+  groups: [],
 };
 
 async function mount(

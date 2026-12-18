@@ -22,6 +22,8 @@ describe("GetShopTillOrdersReportHandler", () => {
   it("lit la période demandée et range par jour et par point", async () => {
     const reader = new FixedShopTillOrders([
       {
+        mode: "shop_till",
+        appName: null,
         day: "2026-11-21",
         siteId: null,
         pickupLabel: "Boutique",
@@ -52,7 +54,40 @@ describe("GetShopTillOrdersReportHandler", () => {
           notCollectedCount: 0,
         },
       ],
+      groups: [
+        {
+          mode: "shop_till",
+          appName: null,
+          rows: [expect.objectContaining({ orderedTtcCents: 1_500, orderedCount: 1 })],
+        },
+      ],
     });
+  });
+
+  it("ne garde dans `rows`, lu par le front déjà servi, que les commandes à régler au retrait", async () => {
+    const order = { siteId: null, pickupLabel: "Boutique", handedOver: false, notCollected: false };
+    const reader = new FixedShopTillOrders([
+      { ...order, mode: "shop_till", appName: null, day: "2026-11-21", totalCents: 1_000 },
+      { ...order, mode: "shop_till_prepaid", appName: null, day: "2026-11-21", totalCents: 700 },
+      {
+        ...order,
+        mode: "third_party_app",
+        appName: "Deliveroo",
+        day: "2026-11-21",
+        totalCents: 300,
+      },
+    ]);
+
+    const view = await new GetShopTillOrdersReportHandler(reader).execute(
+      new GetShopTillOrdersReportQuery("2026-11-01", "2026-11-30"),
+    );
+
+    expect(view.rows.map((row) => row.orderedTtcCents)).toEqual([1_000]);
+    expect(view.groups.map((group) => [group.mode, group.appName])).toEqual([
+      ["shop_till", null],
+      ["shop_till_prepaid", null],
+      ["third_party_app", "Deliveroo"],
+    ]);
   });
 
   it("refuse une période illisible avant toute lecture", async () => {

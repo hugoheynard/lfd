@@ -14,6 +14,7 @@ import type { CreatedPickupResponse, OrderHandoverView } from "@lfd/contracts";
 import type {
   AdminOrderEstimateView,
   CounterParticularPlacedOrderResponse,
+  ShopTillOrdersReportView,
 } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
@@ -262,5 +263,46 @@ describe("la référence de l'application", () => {
     const orderId = await placedAtCounter(THIRD_PARTY);
 
     await record(orderId, "   ").expect(400);
+  });
+});
+
+describe("le rapport « réglées hors système »", () => {
+  function report(): Promise<ShopTillOrdersReportView> {
+    return staff()
+      .get(`/admin/growth/shop-till-orders?from=${SERVICE_DAY}&to=${SERVICE_DAY}`)
+      .expect(200)
+      .then((response) => jsonBody<ShopTillOrdersReportView>(response));
+  }
+
+  it("range une commande réglée par une application dans son groupe, jamais dans `rows`", async () => {
+    await placedAtCounter(THIRD_PARTY);
+
+    const view = await report();
+
+    expect(view.rows).toEqual([]);
+    expect(view.groups).toEqual([
+      {
+        mode: "third_party_app",
+        appName: "Uber Eats",
+        rows: [
+          expect.objectContaining({
+            day: SERVICE_DAY,
+            pickupLabel: "La Boutique",
+            orderedCount: 1,
+          }),
+        ],
+      },
+    ]);
+  });
+
+  it("range une commande prépayée en boutique dans son groupe, jamais dans `rows`", async () => {
+    await placedAtCounter(PREPAID);
+
+    const view = await report();
+
+    expect(view.rows).toEqual([]);
+    expect(view.groups).toEqual([
+      expect.objectContaining({ mode: "shop_till_prepaid", appName: null }),
+    ]);
   });
 });

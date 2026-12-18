@@ -1750,8 +1750,11 @@ export {
   type AudienceTopFamily,
 } from "./audiences.js";
 export {
+  OUTSIDE_SETTLEMENT_MODES,
   SHOP_TILL_ORDERS_MAX_PERIOD_DAYS,
   shopTillOrdersReportQuerySchema,
+  type OutsideSettlementGroup,
+  type OutsideSettlementMode,
   type ShopTillOrdersDay,
   type ShopTillOrdersReportQuery,
   type ShopTillOrdersReportView,

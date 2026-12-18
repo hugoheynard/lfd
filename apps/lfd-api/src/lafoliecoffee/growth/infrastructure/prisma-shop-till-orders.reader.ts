@@ -1,4 +1,5 @@
 import { pickupSnapshotSchema } from "@lfd/contracts";
+import type { OutsideSettlementMode } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
@@ -16,9 +17,31 @@ const HANDED_OVER = "fulfilled";
 const NOT_COLLECTED = "no_show";
 
 /**
- * Les commandes à régler en boutique d'une période de retrait — une requête,
+ * Le mode du rapport pour un lieu lu en base. Exhaustif : un lieu ajouté à
+ * l'enum ne compile plus tant qu'il n'est pas rangé ici.
+ */
+function modeOf(
+  venue: "shop_till" | "shop_till_prepaid" | "third_party_app",
+): OutsideSettlementMode {
+  switch (venue) {
+    case "shop_till":
+      return "shop_till";
+    case "shop_till_prepaid":
+      return "shop_till_prepaid";
+    case "third_party_app":
+      return "third_party_app";
+    default: {
+      const unknown: never = venue;
+      return unknown;
+    }
+  }
+}
+
+/**
+ * Les commandes réglées hors système d'une période de retrait — une requête,
  * bornée par le jour demandé (`@db.Date`). Statuts : ceux d'une commande
- * passée (`REVENUE_ORDER_STATUSES`) et la non retirée, le lieu `shop_till` en plus.
+ * passée (`REVENUE_ORDER_STATUSES`) et la non retirée, un lieu hors système
+ * posé en plus (`settlement_venue IS NOT NULL` : toute valeur l'est).
  */
 @Injectable()
 export class PrismaShopTillOrdersReader extends ShopTillOrdersReader {
@@ -29,22 +52,31 @@ export class PrismaShopTillOrdersReader extends ShopTillOrdersReader {
   async entries(from: string, to: string): Promise<readonly ShopTillOrderEntry[]> {
     const rows = await this.prisma.order.findMany({
       where: {
-        settlementVenue: "shop_till",
+        settlementVenue: { not: null },
         status: { in: [...REVENUE_ORDER_STATUSES, NOT_COLLECTED] },
         requestedDeliveryDate: {
           gte: new Date(`${from}T00:00:00.000Z`),
           lte: new Date(`${to}T00:00:00.000Z`),
         },
       },
-      select: { status: true, totalCents: true, requestedDeliveryDate: true, pickupAddress: true },
+      select: {
+        status: true,
+        totalCents: true,
+        requestedDeliveryDate: true,
+        pickupAddress: true,
+        settlementVenue: true,
+        thirdPartyAppName: true,
+      },
     });
     return rows.flatMap((row) => {
-      if (row.requestedDeliveryDate === null) {
+      if (row.requestedDeliveryDate === null || row.settlementVenue === null) {
         return [];
       }
       const pickup = pickupSnapshotSchema.safeParse(row.pickupAddress);
       return [
         {
+          mode: modeOf(row.settlementVenue),
+          appName: row.thirdPartyAppName,
           day: row.requestedDeliveryDate.toISOString().slice(0, 10),
           siteId: pickup.success ? (pickup.data.siteId ?? null) : null,
           pickupLabel: pickup.success && pickup.data.label !== "" ? pickup.data.label : null,

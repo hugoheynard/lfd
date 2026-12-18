@@ -12,9 +12,10 @@ import { GetShopTillOrdersReportQuery } from "../application/queries/get-shop-ti
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
- * **Les commandes notées au comptoir, à régler en boutique** —
+ * **Les commandes notées au comptoir, réglées hors système** —
  * `GET /admin/growth/shop-till-orders?from=&to=`
- * (`commande-particulier-reglee-en-boutique.md`, § 4.2).
+ * (`plan-modes-de-reglement-particulier.md`, § 4). L'adresse garde son nom :
+ * un front en ligne la lit.
  *
  * Sous `b2b_growth`, le droit des autres rapports de la croissance : des
  * chiffres lus pour comprendre. Aucune ressource neuve.
@@ -24,9 +25,11 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 export class AdminShopTillOrdersController {
   constructor(private readonly queries: QueryBus) {}
 
-  /** Le montant commandé et la part remise, par jour de retrait et par point. */
+  /** Le montant commandé et la part remise, par mode, par jour de retrait et par point. */
   @Get()
-  @AgentRead("Les commandes notées au comptoir à régler en boutique, par jour et par point")
+  @AgentRead(
+    "Les commandes notées au comptoir réglées hors système, par mode (et application), par jour et par point",
+  )
   report(
     @Query(new ZodQuery(shopTillOrdersReportQuerySchema)) query: ShopTillOrdersReportQuery,
   ): Promise<ShopTillOrdersReportView> {

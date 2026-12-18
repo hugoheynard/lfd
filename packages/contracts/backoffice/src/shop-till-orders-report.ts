@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * ── Les commandes notées au comptoir, à régler en boutique ─────────────────
+ * ── Les commandes notées au comptoir, réglées hors système ─────────────────
  *
  * `documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`,
  * § 4.2 : un suivi **à part** du chiffre d'affaires web, qui ne les compte
@@ -48,9 +48,44 @@ export interface ShopTillOrdersDay {
   readonly notCollectedCount: number;
 }
 
+/**
+ * Les modes d'un règlement hors système : à la caisse au retrait, prépayé à la
+ * caisse, ou par une application tierce
+ * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 4).
+ * Ordre d'affichage du rapport.
+ */
+export const OUTSIDE_SETTLEMENT_MODES = [
+  "shop_till",
+  "shop_till_prepaid",
+  "third_party_app",
+] as const;
+export type OutsideSettlementMode = (typeof OUTSIDE_SETTLEMENT_MODES)[number];
+
+/**
+ * Un groupe du rapport « réglées hors système » : un mode, et pour
+ * `third_party_app` une application — regroupée par nom normalisé (casse et
+ * espaces de bord ignorés), pour qu'une application choisie dans la liste et
+ * la même saisie en « Autre » tombent sur le même groupe.
+ */
+export interface OutsideSettlementGroup {
+  readonly mode: OutsideSettlementMode;
+  /** Le nom affiché de l'application (`third_party_app`), `null` pour les deux autres modes. */
+  readonly appName: string | null;
+  /** Par jour, puis par point de retrait. */
+  readonly rows: readonly ShopTillOrdersDay[];
+}
+
 export interface ShopTillOrdersReportView {
   readonly from: string;
   readonly to: string;
-  /** Par jour, puis par point de retrait. */
+  /**
+   * Les commandes à régler à la caisse au retrait (`shop_till`) seules, par
+   * jour puis par point de retrait.
+   *
+   * @deprecated Lire `groups`, qui ventile tous les modes hors système. Servi
+   * tel quel tant qu'un front en ligne le lit.
+   */
   readonly rows: readonly ShopTillOrdersDay[];
+  /** Tous les règlements hors système, par mode (ordre de `OUTSIDE_SETTLEMENT_MODES`) puis par application. */
+  readonly groups: readonly OutsideSettlementGroup[];
 }

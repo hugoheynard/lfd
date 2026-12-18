@@ -1,8 +1,9 @@
 import type { ShopTillOrderEntry } from "../shop-till/shop-till-orders-report.js";
 
 /**
- * Port de **lecture** des commandes notées au comptoir, à régler à la caisse
- * de la boutique (`settlement_venue = 'shop_till'`), passées — ni brouillon
+ * Port de **lecture** des commandes notées au comptoir, réglées hors système
+ * (`settlement_venue` posé : `shop_till`, `shop_till_prepaid` ou
+ * `third_party_app`), passées — ni brouillon
  * ni annulée ; non retirées comprises —, dont le jour de retrait tombe de `from` à `to` compris.
  *
  * Le pendant du chiffre d'affaires web, qui les exclut (`revenue-scope.ts`,
