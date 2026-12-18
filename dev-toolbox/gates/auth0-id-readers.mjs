@@ -100,6 +100,11 @@ const ADMITTED = new Map([
     "`auth0_sub IS NULL` est ce qui FAIT l'invité sans compte",
   ],
   [
+    `${ACCOUNT_DIR}infrastructure/prisma-counter-particular-file.repository.ts`,
+    "`auth0_sub IS NOT NULL` dit si la fiche particulier est connectable (une adresse " +
+      "ne s'ajoute qu'à une fiche sans connexion) ; un compte, jamais la valeur",
+  ],
+  [
     `${ACCOUNT_DIR}infrastructure/counter-buyer-guest-file.ts`,
     "`auth0_sub IS NULL` est ce qui FAIT l'acheteur sans accès d'un compte du comptoir",
   ],

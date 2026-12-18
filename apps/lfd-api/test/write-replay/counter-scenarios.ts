@@ -16,7 +16,10 @@ const MINUTE_MS = 60_000;
 const AFTER_SLOT_MINUTES = 30;
 
 /** Le panier d'un particulier inscrit, au point de retrait par défaut. */
-async function particularBasket(world: ReplayWorld): Promise<Record<string, unknown>> {
+async function particularBasket(
+  world: ReplayWorld,
+  settlement?: Readonly<Record<string, unknown>>,
+): Promise<Record<string, unknown>> {
   const site = await pickupPoint(world.ctx);
   const particular = await createUser(world.ctx.prisma, {
     auth0Sub: "auth0|replay-particulier",
@@ -24,6 +27,7 @@ async function particularBasket(world: ReplayWorld): Promise<Record<string, unkn
   });
   const basket = {
     buyerUserId: particular.id,
+    ...(settlement === undefined ? {} : { settlement }),
     fulfillmentMethod: "pickup",
     pickupAddressId: site,
     requestedDeliveryDate: serviceDay(),
@@ -51,6 +55,25 @@ async function overdueParticularOrder(world: ReplayWorld): Promise<string> {
   return placed.id;
 }
 
+/** Une commande réglée par une application tierce, sa référence non notée. */
+async function thirdPartyOrder(world: ReplayWorld): Promise<string> {
+  const basket = await particularBasket(world, { venue: "third_party_app", appName: "Uber Eats" });
+  const placed = jsonBody<CounterParticularPlacedOrderResponse>(
+    await staffOf(world.ctx)().post(ORDERS).set(INTENT_KEY, freshIntent()).send(basket).expect(201),
+  );
+  return placed.id;
+}
+
+/** Une fiche particulier ouverte au comptoir sans adresse. */
+async function particularWithoutEmail(world: ReplayWorld): Promise<string> {
+  const response = await staffOf(world.ctx)()
+    .post("/admin/counter/particulars")
+    .set(INTENT_KEY, freshIntent())
+    .send({ firstName: "Inès", phone: "0611223366" })
+    .expect(201);
+  return jsonBody<{ id: string }>(response).id;
+}
+
 /** La saisie d'un particulier au comptoir et la commande non retirée. */
 export const COUNTER_SCENARIOS: ScenarioSet = {
   [routeKey("lafoliecoffee/account/http/admin-counter-particulars.controller.ts", "register")]:
@@ -60,6 +83,22 @@ export const COUNTER_SCENARIOS: ScenarioSet = {
         path: "/admin/counter/particulars",
         body: { firstName: "Léa", email: "lea.replay@test.fr", phone: "0611223344" },
       }),
+
+  [routeKey("lafoliecoffee/account/http/admin-counter-particulars.controller.ts", "addEmail")]:
+    async (world) => ({
+      sub: STAFF,
+      path: `/admin/counter/particulars/${await particularWithoutEmail(world)}/email`,
+      body: { email: "ines.replay@test.fr" },
+    }),
+
+  [routeKey(
+    "lafoliecoffee/orders/http/admin-counter-third-party-reference.controller.ts",
+    "record",
+  )]: async (world) => ({
+    sub: STAFF,
+    path: `${ORDERS}/${await thirdPartyOrder(world)}/third-party-reference`,
+    body: { orderReference: "UE-4821" },
+  }),
 
   [routeKey("lafoliecoffee/account/http/admin-counter-accounts.controller.ts", "open")]: () =>
     Promise.resolve({

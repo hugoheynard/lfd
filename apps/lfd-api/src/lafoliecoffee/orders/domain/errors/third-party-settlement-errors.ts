@@ -39,3 +39,23 @@ export class ThirdPartyReferenceAlreadyRecordedError extends BusinessError {
     );
   }
 }
+
+/** L'application choisie n'est plus proposée : archivée entre l'ouverture de la saisie et sa validation, ou inconnue. */
+export class ThirdPartyAppNotProposedError extends BusinessError {
+  constructor(appId: string) {
+    super(
+      "orders.third_party.app_not_proposed",
+      `L'application tierce choisie (${appId}) n'est plus proposée : elle a été archivée ou n'existe pas. Rechargez la saisie et choisissez une application de la liste, ou « Autre ».`,
+    );
+  }
+}
+
+/** Le nom écrit en « Autre » est celui d'une application de la liste : il faut la choisir. */
+export class ThirdPartyAppListedError extends BusinessError {
+  constructor(listedName: string) {
+    super(
+      "orders.third_party.app_listed",
+      `« ${listedName} » est dans la liste des applications tierces : choisissez-la plutôt que « Autre ».`,
+    );
+  }
+}

@@ -19,7 +19,7 @@ import { hasWindowWhenPickedUp, pickupWindowIssue } from "@lfd/contracts";
  * (`plan-modes-de-reglement-particulier.md`, § 1–2) — à la caisse de la
  * boutique au retrait (`shop_till`, le défaut quand le champ manque), déjà à
  * la caisse (`shop_till_prepaid`), ou par une application tierce
- * (`third_party_app`, son nom et sa référence). Le contrat ne tient que la
+ * (`third_party_app` : l'application de la liste, ou « Autre » et son nom ; sa référence). Le contrat ne tient que la
  * forme ; longueurs et blancs sont jugés par le domaine. Ni société, ni
  * origine de saisie, ni marque d'approvisionnement : le serveur les pose. L'acheminement
  * reste au contrat parce que c'est la forme commune des paniers ; le domaine
@@ -31,8 +31,16 @@ export const counterParticularSettlementSchema = z.discriminatedUnion("venue", [
   z.strictObject({ venue: z.literal("shop_till_prepaid") }),
   z.strictObject({
     venue: z.literal("third_party_app"),
-    /** Le nom de l'application, tel que l'écran le montre (1 à 60 caractères). */
-    appName: z.string(),
+    /**
+     * L'application choisie dans la liste réglable (`GET admin/third-party-apps`) :
+     * le serveur en copie le nom, `appName` est alors ignoré.
+     */
+    appId: z.string().trim().min(1, "application requise").optional(),
+    /**
+     * « Autre » : le nom écrit à la main (1 à 60 caractères), refusé s'il est
+     * celui d'une application de la liste. Requis sans `appId`.
+     */
+    appName: z.string().optional(),
     /** La référence que l'application donne à la commande ; facultative, se complète plus tard. */
     orderReference: z.string().nullable().optional(),
   }),

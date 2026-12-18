@@ -1,4 +1,5 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
+import { ProposedThirdPartyApps } from "../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
 import { DEFAULT_DELIVERY_AVAILABILITY, type PickupAddressView } from "@lfd/contracts";
 import { type CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 
@@ -212,6 +213,8 @@ export const STAFF = "staff_counter";
 export const PARTICULAR = "usr_particular";
 export const MEMBER = "usr_member";
 export const DISABLED = "usr_disabled";
+/** Les applications tierces que la liste réglable propose à la saisie. */
+export const LISTED_APPS = [{ id: "app_deliveroo", name: "Deliveroo" }] as const;
 
 /** Le panier par défaut : deux croissants, en retrait au labo, créneau choisi. */
 export function counterPayload(
@@ -243,6 +246,7 @@ export function counterScene() {
     [DISABLED]: "disabled",
   });
   const composition = drafting();
+  const thirdPartyApps = new ProposedThirdPartyApps(LISTED_APPS);
   const handler = new PlaceParticularOrderAtCounterHandler(
     particulars,
     composition,
@@ -252,6 +256,7 @@ export function counterScene() {
     durable,
     inMemoryIntents(),
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
+    thirdPartyApps,
   );
   // La commande offerte à un particulier : le même mur, la même composition.
   const offerer = new PlaceOfferedParticularOrderHandler(
@@ -272,6 +277,7 @@ export function counterScene() {
     particulars,
     composition,
     cutoffNotice,
+    thirdPartyApps,
   );
   const offerEstimator = new EstimateOfferedParticularOrderHandler(
     particulars,

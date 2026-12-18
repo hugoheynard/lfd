@@ -5,6 +5,7 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
+import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
 import { OrderRepository } from "../../domain/ports/order.repository.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
@@ -47,6 +48,7 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
     durable: DurablePublisher,
     private readonly intents: OncePerIntent,
     cancellationDeadline: CustomerCancellationDeadline,
+    thirdPartyApps: ThirdPartyAppChoices,
   ) {
     this.placement = new ShopTillParticularPlacement({
       particulars,
@@ -56,6 +58,7 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
       unitOfWork,
       durable,
       cancellationDeadline,
+      thirdPartyApps,
     });
   }
 

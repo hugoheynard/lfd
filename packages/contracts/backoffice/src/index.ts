@@ -2860,3 +2860,13 @@ export {
   type ReplaceActivityFamiliesPayload,
 } from "./activity-families.js";
 export type { AgentReadAnswer, AgentReadsView, AgentReadView } from "./agent-reads.js";
+// Les applications tierces — la liste réglable (plan-modes-de-reglement-particulier.md, § 2).
+export {
+  thirdPartyAppNamePayloadSchema,
+  thirdPartyAppsQuerySchema,
+  type ThirdPartyAppCreatedView,
+  type ThirdPartyAppNamePayload,
+  type ThirdPartyAppsQuery,
+  type ThirdPartyAppsView,
+  type ThirdPartyAppView,
+} from "./third-party-apps.js";

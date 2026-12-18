@@ -31,6 +31,7 @@ import { REVIEW_SCENARIOS } from "./review-scenarios.js";
 import type { ScenarioSet } from "./scenario.js";
 import { SETTINGS_SCENARIOS } from "./settings-scenarios.js";
 import { SUBSTITUTION_SCENARIOS } from "./substitution-scenarios.js";
+import { THIRD_PARTY_APP_SCENARIOS } from "./third-party-app-scenarios.js";
 import { DELIVERED_REVIEW_SCENARIOS } from "./delivered-review-scenarios.js";
 
 /**
@@ -53,6 +54,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...COMMERCE_SCENARIOS,
   ...CONTACT_SCENARIOS,
   ...COUNTER_SCENARIOS,
+  ...THIRD_PARTY_APP_SCENARIOS,
   ...DELIVERED_CORRECTION_SCENARIOS,
   ...DELIVERED_SUPPLEMENT_SCENARIOS,
   ...SUBSTITUTION_SCENARIOS,

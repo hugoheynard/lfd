@@ -1,4 +1,5 @@
 import { DirectUnitOfWork } from "../../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { ProposedThirdPartyApps } from "../../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
 import { RecordingPublisher } from "../../../../../../platform/events/__tests__/recording-publisher.js";
 import { inMemoryIntents } from "../../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { RecordingJournal } from "../../../../../../platform/journal/__tests__/recording-journal.js";
@@ -105,6 +106,7 @@ function scene(
     backorders,
     replays,
     journal,
+    new ProposedThirdPartyApps(),
   );
   const quote = new QuoteParticularBackorderHandler(
     particulars,

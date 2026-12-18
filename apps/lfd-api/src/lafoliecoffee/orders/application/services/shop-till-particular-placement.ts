@@ -6,6 +6,7 @@ import type { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import type { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import type { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import type { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
+import type { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import type { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
 import type { Order } from "../../domain/entities/order.js";
 import type { OutsideSettlement } from "../../domain/value-objects/outside-settlement.js";
@@ -27,6 +28,8 @@ export interface ShopTillParticularPlacementPorts {
   readonly unitOfWork: UnitOfWork;
   readonly durable: DurablePublisher;
   readonly cancellationDeadline: CustomerCancellationDeadline;
+  /** L'application tierce choisie à la saisie, lue dans la liste réglable. */
+  readonly thirdPartyApps: ThirdPartyAppChoices;
 }
 
 /** Une commande de particulier notée par l'équipe : qui saisit, et le panier. */
@@ -65,7 +68,10 @@ export class ShopTillParticularPlacement {
   ): Promise<PlaceParticularOrderAtCounterResult> {
     const { payload } = request;
     // Jugé avant toute composition : un nom d'application refusé ne coûte rien.
-    const settlement = counterOutsideSettlementOf(payload.settlement);
+    const settlement = await counterOutsideSettlementOf(
+      payload.settlement,
+      this.ports.thirdPartyApps,
+    );
     // Sans société, la composition ne consulte jamais le registre des
     // dérogations : `waiverUsed` vaut `null` et n'est pas lu.
     const { order } = await prepareCounterParticularOrder(

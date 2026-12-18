@@ -19,15 +19,19 @@ export class PrismaCounterParticularFileRepository extends CounterParticularFile
   async load(userId: string): Promise<CounterParticularFile | null> {
     const row = await this.prisma.user.findFirst({
       where: { id: userId, status: { not: "disabled" } },
-      select: { id: true, email: true, auth0Sub: true, _count: { select: { memberships: true } } },
+      select: { id: true, email: true, _count: { select: { memberships: true } } },
     });
     if (row === null) {
       return null;
     }
+    // Connectable ou non : un booléen suffit, l'identifiant de connexion n'est pas lu.
+    const connectable = await this.prisma.user.count({
+      where: { id: userId, auth0Sub: { not: null } },
+    });
     return CounterParticularFile.rehydrate({
       id: row.id,
       email: row.email.trim() === "" ? null : EmailAddress.create(row.email),
-      connectable: row.auth0Sub !== null,
+      connectable: connectable > 0,
       member: row._count.memberships > 0,
     });
   }

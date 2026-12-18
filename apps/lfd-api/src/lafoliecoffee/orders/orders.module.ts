@@ -195,6 +195,7 @@ import { EstimateParticularOrderAtCounterHandler } from "./application/queries/e
 import { EstimateOfferedParticularOrderHandler } from "./application/queries/estimate-offered-particular-order.handler.js";
 import { GetClientOrderingFactsHandler } from "./application/queries/get-client-ordering-facts.handler.js";
 import { AccountModule } from "../account/account.module.js";
+import { ThirdPartyAppsModule } from "../third-party-apps/index.js";
 import { QuoteShopCartHandler } from "./application/queries/quote-shop-cart.handler.js";
 import { QuoteMyShopCartHandler } from "./application/queries/quote-my-shop-cart.handler.js";
 import { ShopCartQuoting } from "./application/services/shop-cart-quoting.service.js";
@@ -457,6 +458,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ResupplyModule,
     // La fiche choisie au comptoir est-elle un particulier ? (`ParticularStandingReader`)
     AccountModule,
+    // L'application tierce choisie à la saisie du comptoir (`ThirdPartyAppChoices`).
+    ThirdPartyAppsModule,
   ],
   controllers: [
     ...CUSTOMER_CANCELLATION_CONTROLLERS,

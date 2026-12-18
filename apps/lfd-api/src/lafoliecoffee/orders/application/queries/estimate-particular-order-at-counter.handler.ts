@@ -2,6 +2,7 @@ import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
+import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
 import { counterOutsideSettlementOf } from "../services/counter-outside-settlement.js";
 import { prepareCounterParticularOrder } from "../services/counter-particular-order-preparation.js";
@@ -30,13 +31,14 @@ export class EstimateParticularOrderAtCounterHandler implements IQueryHandler<
     private readonly particulars: ParticularStandingReader,
     private readonly drafting: OrderDrafting,
     private readonly cutoffNotice: OrderCutoffNotice,
+    private readonly thirdPartyApps: ThirdPartyAppChoices,
   ) {}
 
   /** Le catalogue lu dans l'instantané : l'estimation chiffre, la passation fait foi. */
   async execute(query: EstimateParticularOrderAtCounterQuery): Promise<AdminOrderEstimateView> {
     // Le règlement est jugé comme à la passation : un nom d'application refusé
     // l'est dès l'estimation, avant que l'équipe ne valide.
-    counterOutsideSettlementOf(query.payload.settlement);
+    await counterOutsideSettlementOf(query.payload.settlement, this.thirdPartyApps);
     return withCatalogueSnapshot(() =>
       estimateParticularOrder(
         () =>
