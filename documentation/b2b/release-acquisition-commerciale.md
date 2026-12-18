@@ -319,4 +319,4 @@ explicite, pas par oubli.
 | Page Calendrier (ex-Acquisition)        | `commercial/calendrier/calendrier-page.ts`                                                         |
 | Onglet Calendrier                       | `commercial/calendrier/calendrier-page.ts`                                                         |
 | Seuils d'alerte (localStorage)          | `commercial/settings/acquisition-settings.service.ts`                                              |
-| Panneau contact client (placeholders)   | `contact/contact-panel/contact-panel.ts`                                                           |
+| Panneau contact client (placeholders)   | contact-panel.ts (retiré avec legacy/)                                                             |

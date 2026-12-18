@@ -129,7 +129,7 @@ Paris** (urgent : argent).
   jour de Paris.
 - Même défaut, enjeu non tranché : `reglages/commercial/availability-card/availability-card.ts`
   (`isoDay`, commenté « jour local », calcule le jour UTC) et
-  `activation-support-panel.ts` côté boutique. Corrigés dans le même lot.
+  activation-support-panel.ts (retiré avec legacy/) côté boutique. Corrigés dans le même lot.
 
 **Lot 1 — les messages de refus disent le jour de Paris.**
 

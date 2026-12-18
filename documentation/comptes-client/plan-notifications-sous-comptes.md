@@ -683,7 +683,7 @@ dans N4e) :
 - **L'espace se déclare toujours** côté boutique (défaut pro, changé le
   2026-10-20) : la création passe par l'intercepteur global
   (`apps/lfc-ecommerce-frontend/src/app/app.config.ts`, `workspaceInterceptor`),
-  que les deux services (`legacy/commandes/subscriptions.service.ts`,
+  que les deux services (subscriptions.service.ts (retiré avec legacy/),
   `client/client-subscriptions.service.ts`, ce dernier en lecture seule)
   traversent comme toute requête vers l'API. En perso explicite, NULL.
 - **Le mur se ferme dans N4e** : un geste (pause, reprise, arrêt, dérogation
