@@ -282,6 +282,7 @@
   "test/delivery-pricing.e2e-spec.ts": 4156,
   "test/delivery-procedure-refusals.e2e-spec.ts": 5258,
   "test/delivery-procedure.e2e-spec.ts": 4060,
+  "test/delivery-purchase-acquisition.e2e-spec.ts": 6000,
   "test/delivery-purchase-assistant.e2e-spec.ts": 2671,
   "test/delivery-purchase-library.e2e-spec.ts": 2724,
   "test/delivery-purchase-scenarios.e2e-spec.ts": 3219,
