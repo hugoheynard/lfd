@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -72,6 +73,10 @@ import { kbisAgeOf } from '@lfd/backoffice-contracts';
 import { UncoveredDeliveryAddresses } from '../uncovered-delivery-addresses/uncovered-delivery-addresses';
 import { watchCompanySubjects } from '../../comptes-clients/company-cache/company-subjects';
 import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
+import { UiPrefsStore } from '../../shared/ui-prefs/ui-prefs.store';
+
+/** L'espace de rangement des sections repliées de cet onglet. */
+const FOLD_SCOPE = 'fiche-client.informations';
 
 /**
  * Fiche **détail** d'un compte client (staff) — reflète l'**état d'activation**
@@ -162,6 +167,33 @@ export class InformationsPage {
    * boutons que le serveur refusait (audit livraisons, § 3.3).
    */
   protected readonly canManage = computed(() => this.permissions.can('b2b_companies:write'));
+
+  private readonly uiPrefs = inject(UiPrefsStore);
+
+  /**
+   * L'état replié de chaque section, retenu d'une visite à l'autre — le même
+   * mécanisme que la fiche produit. Un signal par clé, lu dans le stockage UNE
+   * fois : une lecture dans un `computed` en ferait une source de vérité que
+   * rien n'invalide.
+   */
+  private readonly openState = new Map<string, WritableSignal<boolean>>();
+
+  /** Le signal d'ouverture d'une section, créé à la demande, déployée par défaut. */
+  protected sectionOpen(key: string): WritableSignal<boolean> {
+    const existing = this.openState.get(key);
+    if (existing !== undefined) {
+      return existing;
+    }
+    const created = signal(this.uiPrefs.isOpen(FOLD_SCOPE, key, true));
+    this.openState.set(key, created);
+    return created;
+  }
+
+  /** Le pli est un choix : on le retient. */
+  protected setSectionOpen(key: string, open: boolean): void {
+    this.sectionOpen(key).set(open);
+    this.uiPrefs.setOpen(FOLD_SCOPE, key, open);
+  }
 
   /** Saisie d'ouverture — le strict nécessaire pour que la société existe. */
   protected readonly identityDraft = signal<CompanyIdentityDraft>(EMPTY_COMPANY_IDENTITY_DRAFT);

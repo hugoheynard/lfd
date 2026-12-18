@@ -158,239 +158,310 @@
             <strong>section par section</strong>, dès que le compte est ouvert. Vous pourrez vous
             interrompre et reprendre : ce qui est enregistré est enregistré.
           </fold-callout>
-        } @else if (isSite()) {
-          <!-- Un SITE n'a pas d'identité propre : celle de son principal, en
-               lecture, sans KBIS ni édition (sous-comptes §2.1 bis). -->
-          @if (fiche.company(); as c) {
-            <app-site-name-card
-              [name]="c.enseigne"
-              [canManage]="canManage()"
-              (rename)="fiche.renameSite()"
-            />
-          }
-          @if (principal(); as p) {
-            <app-site-identity-card [principal]="p" />
-          }
-        } @else if (fiche.identity(); as id) {
-          <lfd-company-identity-card
-            [identity]="id"
-            [canManage]="canManage()"
-            [canManageKbis]="canManage()"
-            [canAccessKbis]="true"
-            (edit)="fiche.editIdentity()"
-            (kbisSelected)="onFile({ key: 'kbis', file: $event })"
-            (viewKbis)="viewKbis()"
-            (downloadKbis)="downloadKbis()"
-          >
-            <!-- La certification est un geste STAFF : elle vit avec la pièce
-                 qu'elle concerne, pas dans une carte voisine. Ce qu'elle
-                 affirme n'est pas « un fichier existe » mais « quelqu'un l'a
-                 ouvert et l'a confronté à l'identité saisie ». -->
-            @if (fiche.company()?.kbis; as kbis) {
-              <div kbisFooter class="kbis-certif">
-                @if (kbis.certified) {
-                  <!-- Le ton suit l'ÂGE de l'extrait, et la phrase le dit en
-                       clair : la couleur seule ne porterait pas l'information. -->
-                  <fold-callout [variant]="issuedTone()" class="kbis-certif-state">
-                    Extrait vérifié{{ certifiedBy() }}. {{ issuedLine() }}
-                  </fold-callout>
-                  <!-- Retirer la vérification SUSPEND le compte : la confirmation
-                       le dit, parce qu'un bouton qui coupe l'accès d'un client ne
-                       doit pas se cliquer par réflexe. -->
-                  @if (confirmingRevoke()) {
-                    <fold-inline-confirm
-                      [open]="true"
-                      intent="danger"
-                      message="Retirer la vérification suspend le compte : il ne pourra plus commander tant qu'un extrait n'aura pas été vérifié à nouveau."
-                      (confirmed)="revokeCertification()"
-                      (cancelled)="confirmingRevoke.set(false)"
-                    >
-                      <span hidden></span>
-                    </fold-inline-confirm>
-                  } @else {
-                    <button
-                      foldButton
-                      emphasis="outline"
-                      intent="danger"
-                      size="sm"
-                      (click)="confirmingRevoke.set(true)"
-                    >
-                      Retirer la vérification
-                    </button>
+        } @else {
+          <!-- La fiche se lit en sections, comme la fiche produit : chacune règle
+               un sujet, se replie, et garde son pli d'une visite à l'autre. Une
+               section dont aucune carte ne s'affiche n'est pas montrée. -->
+          @if ((isSite() && (fiche.company() || principal())) || (!isSite() && fiche.identity())) {
+            <fold-card>
+              <fold-page-section
+                title="Identité"
+                separator
+                collapsible
+                [open]="sectionOpen('identite')()"
+                (openChange)="setSectionOpen('identite', $event)"
+              >
+                <span sectionSubtitle
+                  >Qui est ce client : son nom, son identité légale et la pièce qui l'atteste.</span
+                >
+                @if (isSite()) {
+                  <!-- Un SITE n'a pas d'identité propre : celle de son principal, en
+                     lecture, sans KBIS ni édition (sous-comptes §2.1 bis). -->
+                  @if (fiche.company(); as c) {
+                    <app-site-name-card
+                      [name]="c.enseigne"
+                      [canManage]="canManage()"
+                      (rename)="fiche.renameSite()"
+                    />
                   }
-                } @else if (fiche.certifyingKbis()) {
-                  <app-kbis-certification />
-                } @else {
-                  <p class="kbis-certif-state">
-                    Déposé, <strong>pas encore vérifié</strong> — le compte ne peut pas être activé.
-                  </p>
-                  <button
-                    foldButton
-                    emphasis="solid"
-                    size="sm"
-                    (click)="fiche.certifyingKbis.set(true)"
+                  @if (principal(); as p) {
+                    <app-site-identity-card [principal]="p" />
+                  }
+                } @else if (fiche.identity(); as id) {
+                  <lfd-company-identity-card
+                    [identity]="id"
+                    [canManage]="canManage()"
+                    [canManageKbis]="canManage()"
+                    [canAccessKbis]="true"
+                    (edit)="fiche.editIdentity()"
+                    (kbisSelected)="onFile({ key: 'kbis', file: $event })"
+                    (viewKbis)="viewKbis()"
+                    (downloadKbis)="downloadKbis()"
                   >
-                    J'ai vérifié cet extrait
-                  </button>
+                    <!-- La certification est un geste STAFF : elle vit avec la pièce
+                       qu'elle concerne, pas dans une carte voisine. Ce qu'elle
+                       affirme n'est pas « un fichier existe » mais « quelqu'un l'a
+                       ouvert et l'a confronté à l'identité saisie ». -->
+                    @if (fiche.company()?.kbis; as kbis) {
+                      <div kbisFooter class="kbis-certif">
+                        @if (kbis.certified) {
+                          <!-- Le ton suit l'ÂGE de l'extrait, et la phrase le dit en
+                             clair : la couleur seule ne porterait pas l'information. -->
+                          <fold-callout [variant]="issuedTone()" class="kbis-certif-state">
+                            Extrait vérifié{{ certifiedBy() }}. {{ issuedLine() }}
+                          </fold-callout>
+                          <!-- Retirer la vérification SUSPEND le compte : la confirmation
+                             le dit, parce qu'un bouton qui coupe l'accès d'un client ne
+                             doit pas se cliquer par réflexe. -->
+                          @if (confirmingRevoke()) {
+                            <fold-inline-confirm
+                              [open]="true"
+                              intent="danger"
+                              message="Retirer la vérification suspend le compte : il ne pourra plus commander tant qu'un extrait n'aura pas été vérifié à nouveau."
+                              (confirmed)="revokeCertification()"
+                              (cancelled)="confirmingRevoke.set(false)"
+                            >
+                              <span hidden></span>
+                            </fold-inline-confirm>
+                          } @else {
+                            <button
+                              foldButton
+                              emphasis="outline"
+                              intent="danger"
+                              size="sm"
+                              (click)="confirmingRevoke.set(true)"
+                            >
+                              Retirer la vérification
+                            </button>
+                          }
+                        } @else if (fiche.certifyingKbis()) {
+                          <app-kbis-certification />
+                        } @else {
+                          <p class="kbis-certif-state">
+                            Déposé, <strong>pas encore vérifié</strong> — le compte ne peut pas être
+                            activé.
+                          </p>
+                          <button
+                            foldButton
+                            emphasis="solid"
+                            size="sm"
+                            (click)="fiche.certifyingKbis.set(true)"
+                          >
+                            J'ai vérifié cet extrait
+                          </button>
+                        }
+                      </div>
+                    }
+                  </lfd-company-identity-card>
+                  <!-- Un organisme public n'a pas de KBIS : sa fiche Chorus Pro en tient
+                     lieu, juste sous l'identité. -->
+                  @if (isPublic() && fiche.company(); as c) {
+                    <app-chorus-routing-card
+                      [company]="c"
+                      [canManage]="canManage()"
+                      (changed)="fiche.reload()"
+                    />
+                  }
                 }
-              </div>
-            }
-          </lfd-company-identity-card>
-          <!-- Un organisme public n'a pas de KBIS : sa fiche Chorus Pro en tient
-               lieu, juste sous l'identité. -->
-          @if (isPublic() && fiche.company(); as c) {
-            <app-chorus-routing-card
-              [company]="c"
-              [canManage]="canManage()"
-              (changed)="fiche.reload()"
-            />
+              </fold-page-section>
+            </fold-card>
           }
-        }
+          @if (fiche.company() && (fiche.company()?.hierarchy?.parent === null || !isPublic())) {
+            <fold-card>
+              <fold-page-section
+                title="Nature du compte"
+                separator
+                collapsible
+                [open]="sectionOpen('nature')()"
+                (openChange)="setSectionOpen('nature', $event)"
+              >
+                <span sectionSubtitle
+                  >Ce que ce compte est : une holding qui négocie, ou un de nos restaurants qui ne
+                  paie pas.</span
+                >
+                <!-- Ce que le compte EST : une holding qui
+                     négocie et ne commande pas. Jamais sur un sous-compte. -->
+                @if (fiche.company(); as c) {
+                  @if (c.hierarchy.parent === null) {
+                    <app-group-account-card [company]="c" (changed)="fiche.reload()" />
+                  }
+                }
 
-        <!-- Le service Chorus d'une société qui commande, sous son identité :
-             un organisme public, ou un site — l'unité sous le SIRET de son
-             principal — dont le payeur est public (le serveur le dit). -->
-        @if (!fiche.draft() && showsChorusService() && fiche.company(); as c) {
-          <app-chorus-service-card
-            [company]="c"
-            [canManage]="canManage()"
-            (changed)="fiche.reload()"
-          />
-        }
-
-        <!-- La référence de commande du client, à côté du service Chorus : les
-             deux parlent de SON bon de commande. Sur un principal, ses sites ;
-             sur un site, sa dérogation. -->
-        @if (!fiche.draft() && fiche.company(); as c) {
-          <app-external-order-number-card [companyId]="c.id" [canManage]="canManage()" />
-        }
-
-        <!-- Ce que le compte EST, juste sous son identité : une holding qui
-             négocie et ne commande pas. Jamais sur un sous-compte. -->
-        @if (!fiche.draft() && fiche.company(); as c) {
-          @if (c.hierarchy.parent === null) {
-            <app-group-account-card [company]="c" (changed)="fiche.reload()" />
+                <!-- Un de nos restaurants : ses commandes ne sont plus facturées. Pas
+                     sur un organisme public, que le serveur refuserait. -->
+                @if (!isPublic() && fiche.company(); as c) {
+                  <app-in-house-payer-card [companyId]="c.id" />
+                }
+              </fold-page-section>
+            </fold-card>
           }
-        }
+          <fold-card>
+            <fold-page-section
+              title="Interlocuteurs"
+              separator
+              collapsible
+              [open]="sectionOpen('interlocuteurs')()"
+              (openChange)="setSectionOpen('interlocuteurs', $event)"
+            >
+              <span sectionSubtitle
+                >Les personnes du client, le détenteur compris, et leur accès à l'espace
+                client.</span
+              >
+              <!-- UNE carte : les interlocuteurs, détenteur compris, chacun portant
+                   l'état de son accès. Éditable comme côté client — le commercial
+                   complète le dossier à la place du client, c'est la Porte B. -->
+              <lfd-company-contacts-card
+                [contacts]="fiche.contacts()"
+                [canManage]="canManage()"
+                [canChangeHolderEmail]="canManage()"
+                (changeHolderEmail)="fiche.changeHolderEmail()"
+                (add)="fiche.addContact()"
+                (editContact)="fiche.editContact($event)"
+                (removeContact)="fiche.removeContact($event)"
+                (inviteContact)="fiche.openAccess($event)"
+              >
+                <!-- La case « contacts » vit EN TÊTE de la carte qu'elle règle, pas
+                     dans une carte à part. -->
+                <ng-container ngProjectAs="[contactsLead]">
+                  @if (fiche.company(); as c) {
+                    @if (c.hierarchy.parent; as parent) {
+                      <app-follow-parent-toggle
+                        aspect="contacts"
+                        [parent]="parent"
+                        [follows]="c.hierarchy.follows"
+                      />
+                    }
+                  }
+                </ng-container>
+              </lfd-company-contacts-card>
+            </fold-page-section>
+          </fold-card>
+          <fold-card>
+            <fold-page-section
+              title="Livraison"
+              separator
+              collapsible
+              [open]="sectionOpen('livraison')()"
+              (openChange)="setSectionOpen('livraison', $event)"
+            >
+              <span sectionSubtitle>Où et comment la marchandise arrive chez ce client.</span>
+              <!-- Le staff saisit TOUJOURS les adresses de livraison, même service
+                   fermé : c'est le carnet d'adresses du client, pas une promesse de
+                   tournée. Le commercial les récupère au téléphone bien avant qu'on
+                   livre, et les perdre obligerait à tout resaisir le jour de
+                   l'ouverture. Ce que le réglage de livraison ferme, c'est l'OFFRE
+                   — le choix au panier, la préférence d'acheminement — pas la
+                   fiche. -->
+              <!-- Une adresse de livraison hors zone : le serveur refusera la
+                   commande livrée. Le commercial le lit ici avant le client. -->
+              <app-uncovered-delivery-addresses [deliveries]="fiche.deliveries()" />
 
-        <!-- Un de nos restaurants : ses commandes ne sont plus facturées. Pas
-             sur un organisme public, que le serveur refuserait. -->
-        @if (!fiche.draft() && !isPublic() && fiche.company(); as c) {
-          <app-in-house-payer-card [companyId]="c.id" />
-        }
+              <lfd-company-addresses-card
+                [billing]="isSite() ? (principal()?.addresses?.billing ?? null) : fiche.billing()"
+                [billingCarriedBy]="
+                  isSite() ? (fiche.company()?.hierarchy?.parent?.enseigne ?? null) : null
+                "
+                [deliveries]="fiche.deliveries()"
+                [canManage]="canManage()"
+                [signatureFloor]="
+                  fiche.company()?.fulfillmentPreference?.signatureRequired ?? false
+                "
+                (editBilling)="fiche.openStep('billing')"
+                (addDelivery)="fiche.addDelivery()"
+                (editDelivery)="fiche.editDelivery($event)"
+                (setDefault)="fiche.setDefaultDelivery($event)"
+                (remove)="fiche.removeDelivery($event)"
+                (openProcedure)="fiche.openProcedure($event)"
+                [showDeliveries]="true"
+                [showPickup]="fiche.deliveryHidden()"
+                [pickup]="fiche.preselectedPickup()"
+                [globalWindowMode]="fiche.windowMode()"
+                [replacedWindowsAddressIds]="replacedWindows.ids()"
+              />
 
-        @if (!fiche.draft()) {
-          <!-- UNE carte : les interlocuteurs, détenteur compris, chacun portant
-               l'état de son accès. Éditable comme côté client — le commercial
-               complète le dossier à la place du client, c'est la Porte B. -->
-          <lfd-company-contacts-card
-            [contacts]="fiche.contacts()"
-            [canManage]="canManage()"
-            [canChangeHolderEmail]="canManage()"
-            (changeHolderEmail)="fiche.changeHolderEmail()"
-            (add)="fiche.addContact()"
-            (editContact)="fiche.editContact($event)"
-            (removeContact)="fiche.removeContact($event)"
-            (inviteContact)="fiche.openAccess($event)"
-          >
-            <!-- La case « contacts » vit EN TÊTE de la carte qu'elle règle, pas
-                 dans une carte à part. -->
-            <ng-container ngProjectAs="[contactsLead]">
               @if (fiche.company(); as c) {
-                @if (c.hierarchy.parent; as parent) {
-                  <app-follow-parent-toggle
-                    aspect="contacts"
+                <!-- Où va la marchandise, d'habitude. Après les adresses : on ne
+                     choisit une préférence qu'une fois qu'il y a de quoi choisir.
+                     Voix staff : la carte est partagée avec l'app client, elle ne
+                     sait pas qui la regarde — les phrases qui changent de camp
+                     entrent par ses `input()`. -->
+                <lfd-company-fulfillment-card
+                  [preference]="c.fulfillmentPreference"
+                  [pickups]="fiche.pickups()"
+                  [deliveries]="fiche.deliveries()"
+                  [deliveryOffered]="!fiche.deliveryHidden()"
+                  [saving]="fiche.preferring()"
+                  description="Comment ce client est servi d'habitude. C'est le point de départ de ses commandes — il pourra en changer au panier."
+                  noPreferenceHint="Aucune préférence : ce client choisit son acheminement à chaque commande, comme aujourd'hui."
+                  noDeliveryHint="Cette société n'a pas encore d'adresse de livraison. Ajoutez-en une pour pouvoir en choisir une par défaut."
+                  (preferenceChange)="fiche.preferFulfillment($event)"
+                />
+              }
+            </fold-page-section>
+          </fold-card>
+          @if (fiche.company()) {
+            <fold-card>
+              <fold-page-section
+                title="Facturation et paiement"
+                separator
+                collapsible
+                [open]="sectionOpen('facturation')()"
+                (openChange)="setSectionOpen('facturation', $event)"
+              >
+                <span sectionSubtitle>Comment ce client est facturé et comment il règle.</span>
+                <!-- En dernier : c'est ce qu'on regarde en dernier, une fois le
+                     dossier constitué, et c'est là que vit le mandat SEPA. -->
+                @if (isSite() && fiche.company()?.hierarchy?.parent; as parent) {
+                  <app-site-payment-note
                     [parent]="parent"
-                    [follows]="c.hierarchy.follows"
+                    [settlesOnAccount]="fiche.company()?.payerSettlesOnAccount ?? false"
+                    [inHouse]="fiche.company()?.payerIsInHouse ?? false"
+                  />
+                  <!-- Un site n'a pas de bloc « Paiement différé » : la carte du mode
+                       reste sous sa note, et dit qu'il suit son payeur. -->
+                  @if (fiche.company(); as c) {
+                    <app-payer-billing-mode-card [company]="c" />
+                  }
+                } @else if (fiche.company(); as c) {
+                  <app-paiement-section
+                    [company]="c"
+                    [companyId]="c.id"
+                    [companyName]="c.raisonSociale"
+                    [siren]="c.siren"
+                    [companyLegalForm]="c.formeJuridique"
+                    [grantedTerms]="c.grantedTerms"
+                    [requestedTerm]="c.requestedTerm"
+                    (grantedTermsChange)="fiche.grantTerms($event)"
+                    (editIdentity)="fiche.editIdentity()"
+                    (debitSetupChange)="fiche.reload()"
                   />
                 }
-              }
-            </ng-container>
-          </lfd-company-contacts-card>
 
-          <!-- Le staff saisit TOUJOURS les adresses de livraison, même service
-               fermé : c'est le carnet d'adresses du client, pas une promesse de
-               tournée. Le commercial les récupère au téléphone bien avant qu'on
-               livre, et les perdre obligerait à tout resaisir le jour de
-               l'ouverture. Ce que le réglage de livraison ferme, c'est l'OFFRE
-               — le choix au panier, la préférence d'acheminement — pas la
-               fiche. -->
-          <!-- Une adresse de livraison hors zone : le serveur refusera la
-               commande livrée. Le commercial le lit ici avant le client. -->
-          <app-uncovered-delivery-addresses [deliveries]="fiche.deliveries()" />
+                <!-- Le service Chorus d'une société qui commande, avec sa facturation :
+                     un organisme public, ou un site — l'unité sous le SIRET de son
+                     principal — dont le payeur est public (le serveur le dit). -->
+                @if (showsChorusService() && fiche.company(); as c) {
+                  <app-chorus-service-card
+                    [company]="c"
+                    [canManage]="canManage()"
+                    (changed)="fiche.reload()"
+                  />
+                }
 
-          <lfd-company-addresses-card
-            [billing]="isSite() ? (principal()?.addresses?.billing ?? null) : fiche.billing()"
-            [billingCarriedBy]="
-              isSite() ? (fiche.company()?.hierarchy?.parent?.enseigne ?? null) : null
-            "
-            [deliveries]="fiche.deliveries()"
-            [canManage]="canManage()"
-            [signatureFloor]="fiche.company()?.fulfillmentPreference?.signatureRequired ?? false"
-            (editBilling)="fiche.openStep('billing')"
-            (addDelivery)="fiche.addDelivery()"
-            (editDelivery)="fiche.editDelivery($event)"
-            (setDefault)="fiche.setDefaultDelivery($event)"
-            (remove)="fiche.removeDelivery($event)"
-            (openProcedure)="fiche.openProcedure($event)"
-            [showDeliveries]="true"
-            [showPickup]="fiche.deliveryHidden()"
-            [pickup]="fiche.preselectedPickup()"
-            [globalWindowMode]="fiche.windowMode()"
-            [replacedWindowsAddressIds]="replacedWindows.ids()"
-          />
-
+                <!-- La référence de commande du client, à côté du service Chorus : les
+                     deux parlent de SON bon de commande. Sur un principal, ses sites ;
+                     sur un site, sa dérogation. -->
+                @if (fiche.company(); as c) {
+                  <app-external-order-number-card [companyId]="c.id" [canManage]="canManage()" />
+                }
+              </fold-page-section>
+            </fold-card>
+          }
+          <!-- Supprimer n'est pas résilier : la résiliation vit dans le rail. -->
           @if (fiche.company(); as c) {
-            <!-- Où va la marchandise, d'habitude. Après les adresses : on ne
-                 choisit une préférence qu'une fois qu'il y a de quoi choisir.
-                 Voix staff : la carte est partagée avec l'app client, elle ne
-                 sait pas qui la regarde — les phrases qui changent de camp
-                 entrent par ses `input()`. -->
-            <lfd-company-fulfillment-card
-              [preference]="c.fulfillmentPreference"
-              [pickups]="fiche.pickups()"
-              [deliveries]="fiche.deliveries()"
-              [deliveryOffered]="!fiche.deliveryHidden()"
-              [saving]="fiche.preferring()"
-              description="Comment ce client est servi d'habitude. C'est le point de départ de ses commandes — il pourra en changer au panier."
-              noPreferenceHint="Aucune préférence : ce client choisit son acheminement à chaque commande, comme aujourd'hui."
-              noDeliveryHint="Cette société n'a pas encore d'adresse de livraison. Ajoutez-en une pour pouvoir en choisir une par défaut."
-              (preferenceChange)="fiche.preferFulfillment($event)"
-            />
-          }
-
-          <!-- En bas de fiche : c'est ce qu'on regarde en dernier, une fois le
-               dossier constitué, et c'est là que vit le mandat SEPA. -->
-          @if (isSite() && fiche.company()?.hierarchy?.parent; as parent) {
-            <app-site-payment-note
-              [parent]="parent"
-              [settlesOnAccount]="fiche.company()?.payerSettlesOnAccount ?? false"
-              [inHouse]="fiche.company()?.payerIsInHouse ?? false"
-            />
-            <!-- Un site n'a pas de bloc « Paiement différé » : la carte du mode
-                 reste sous sa note, et dit qu'il suit son payeur. -->
-            @if (fiche.company(); as c) {
-              <app-payer-billing-mode-card [company]="c" />
+            @if (c.archivedAt === null) {
+              <app-account-deletion-zone [company]="c" (delete)="fiche.delete($event)" />
             }
-          } @else if (fiche.company(); as c) {
-            <app-paiement-section
-              [company]="c"
-              [companyId]="c.id"
-              [companyName]="c.raisonSociale"
-              [siren]="c.siren"
-              [companyLegalForm]="c.formeJuridique"
-              [grantedTerms]="c.grantedTerms"
-              [requestedTerm]="c.requestedTerm"
-              (grantedTermsChange)="fiche.grantTerms($event)"
-              (editIdentity)="fiche.editIdentity()"
-              (debitSetupChange)="fiche.reload()"
-            />
-          }
-        }
-        <!-- Supprimer n'est pas résilier : la résiliation vit dans le rail. -->
-        @if (!fiche.draft() && fiche.company(); as c) {
-          @if (c.archivedAt === null) {
-            <app-account-deletion-zone [company]="c" (delete)="fiche.delete($event)" />
           }
         }
         <!-- Le geste qui clôt le dossier, épinglé : il se perdait au fil d'une
