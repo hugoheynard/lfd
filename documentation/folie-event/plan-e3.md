@@ -141,7 +141,7 @@ du serveur. Ici, hors ligne, seule l'heure du téléphone dit **quand** la perso
 entrée. On garde donc les deux, et **rien ne se décide sur `device_at`** : il sert à
 afficher « entré à 23 h 12 selon la porte B ». L'ordre entre deux entrées d'un même
 billet est celui de la **réception**. Un `device_at` hors de `[création de l'accès,
-deposit_until]` est gardé tel quel et marqué `after_service`. **`first_entry_at` est
+scan_until]` est gardé tel quel et marqué `after_service`. **`first_entry_at` est
 `received_at`**, l'heure du `Clock` : c'est l'état métier.
 
 ### 6.3 Le billet

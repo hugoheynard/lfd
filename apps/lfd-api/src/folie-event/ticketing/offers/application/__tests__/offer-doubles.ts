@@ -20,7 +20,7 @@ export class Scopes extends CompanyWalls {
   }
 }
 
-/** Les offerts valides, lus dans les billets du double. */
+/** Les offerts valides ou entrés (le contrat du port), lus dans les billets du double. */
 export class Offered extends OfferedTickets {
   constructor(
     private readonly log: string[],
@@ -33,7 +33,7 @@ export class Offered extends OfferedTickets {
     return Promise.resolve(
       this.tickets.rows.filter((ticket) => {
         const row = ticket.snapshot();
-        return ticket.isValid && row.eventId === eventId && row.offerId !== null;
+        return (ticket.isValid || ticket.isUsed) && row.eventId === eventId && row.offerId !== null;
       }).length,
     );
   }

@@ -223,7 +223,7 @@ export class Tickets extends TicketRepository {
   }
 }
 
-/** Les billets valides d'une adresse, lus dans les billets du double. */
+/** Les billets valides ou entrés d'une adresse (le contrat du port), lus dans les billets du double. */
 export class Addresses extends AddressTickets {
   constructor(
     private readonly log: string[],
@@ -240,7 +240,11 @@ export class Addresses extends AddressTickets {
     const held = new Map<string, number>();
     for (const ticket of this.tickets.rows) {
       const row = ticket.snapshot();
-      if (ticket.isValid && row.sessionId === sessionId && row.holderEmail === email) {
+      if (
+        (ticket.isValid || ticket.isUsed) &&
+        row.sessionId === sessionId &&
+        row.holderEmail === email
+      ) {
         held.set(row.ticketTypeId, (held.get(row.ticketTypeId) ?? 0) + 1);
       }
     }

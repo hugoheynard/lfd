@@ -124,3 +124,73 @@ describe("DoorAccess — droits et coupure", () => {
     expect(access.snapshot()).toMatchObject({ revokedAt: later(2), revokedBy: "staff_2" });
   });
 });
+
+describe("DoorAccess — les bornes, veille, jour même, lendemain", () => {
+  const opened = (): DoorAccess => {
+    const access = issued();
+    access.open(SECRET, later(1));
+    return access;
+  };
+
+  it("une séance qui finit une milliseconde après l'instant ouvre un accès", () => {
+    expect(() => issued({ ...SESSION, endsAt: later(1) })).not.toThrow();
+  });
+
+  it("un nom de 60 caractères passe, même cerné de blancs ; 61 est refusé", () => {
+    expect(issued(SESSION, ` ${"x".repeat(MAX_DOOR_LABEL)} `).snapshot().label).toHaveLength(
+      MAX_DOOR_LABEL,
+    );
+    expect(() => issued(SESSION, "x".repeat(MAX_DOOR_LABEL + 1))).toThrow(InvalidDoorAccessError);
+  });
+
+  it("le code d'ouverture vaut jusqu'à la dernière milliseconde du quart d'heure, exclue", () => {
+    const veille = issued();
+    veille.open(SECRET, later(OPENING_VALIDITY_MS - 1));
+    expect(veille.snapshot().openedAt).toEqual(later(OPENING_VALIDITY_MS - 1));
+    const lendemain = issued();
+    expect(() => lendemain.open(SECRET, later(OPENING_VALIDITY_MS + 1))).toThrow(
+      DoorOpeningNotFoundError,
+    );
+    expect(issued().stateAt(later(OPENING_VALIDITY_MS - 1))).toBe("pending");
+  });
+
+  it("un code expiré refusé ne pose ni ouverture ni secret", () => {
+    const access = issued();
+    expect(() => access.open(SECRET, later(OPENING_VALIDITY_MS))).toThrow(DoorOpeningNotFoundError);
+    expect(access.snapshot()).toMatchObject({ openedAt: null, secretHash: null });
+  });
+
+  it("scanner s'éteint à `scan_until` exclu, déposer à `deposit_until` exclu", () => {
+    const access = opened();
+    const { scanUntil, depositUntil } = access.snapshot();
+    expect(access.rightsAt(new Date(scanUntil.getTime() - 1))).toEqual({
+      scan: true,
+      deposit: true,
+    });
+    expect(access.rightsAt(new Date(scanUntil.getTime() + 1))).toEqual({
+      scan: false,
+      deposit: true,
+    });
+    expect(access.rightsAt(new Date(depositUntil.getTime() - 1))).toEqual({
+      scan: false,
+      deposit: true,
+    });
+    expect(access.rightsAt(new Date(depositUntil.getTime() + 1))).toEqual({
+      scan: false,
+      deposit: false,
+    });
+    expect(access.stateAt(new Date(depositUntil.getTime() - 1))).toBe("opened");
+  });
+
+  it("couper un accès jamais ouvert le rend non ouvrable, même dans le quart d'heure", () => {
+    const access = issued();
+    expect(access.revoke("staff_2", later(1))).toBe(true);
+    expect(access.stateAt(later(2))).toBe("revoked");
+    expect(() => access.open(SECRET, later(2))).toThrow(DoorOpeningNotFoundError);
+  });
+
+  it("relire un accès gardé revalide le nom", () => {
+    const stored = issued().snapshot();
+    expect(() => DoorAccess.restore({ ...stored, label: "   " })).toThrow(InvalidDoorAccessError);
+  });
+});

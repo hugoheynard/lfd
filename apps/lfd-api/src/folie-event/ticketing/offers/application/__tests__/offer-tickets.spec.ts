@@ -160,6 +160,28 @@ describe("OfferTicketsHandler — offrir des billets", () => {
     expect(tickets.rows).toHaveLength(4);
   });
 
+  it("au seuil exact du quota, l'offre passe ; un billet de plus, refus nommé", async () => {
+    const { tickets, offer } = scene({ offerQuota: 4 });
+    await offer(); // 3 offerts
+    const one = (email: string) =>
+      payload({ recipients: [{ name: "Cléo", email, language: "fr", count: 1 }] });
+    await expect(offer(one("a@example.fr"), "k2")).resolves.toHaveLength(1);
+    await expect(offer(one("b@example.fr"), "k3")).rejects.toThrow(OfferQuotaReachedError);
+    expect(tickets.rows).toHaveLength(4);
+  });
+
+  it("un offert déjà entré compte encore au quota ; un offert annulé rend sa part", async () => {
+    const { tickets, offer } = scene({ offerQuota: 3 });
+    await offer();
+    const one = payload({
+      recipients: [{ name: "Cléo", email: "cleo@example.fr", language: "fr", count: 1 }],
+    });
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    await expect(offer(one, "k2")).rejects.toThrow(OfferQuotaReachedError);
+    tickets.rows[1]?.cancelWithEvent(NOW);
+    await expect(offer(one, "k3")).resolves.toHaveLength(1);
+  });
+
   it.each([
     ["un événement d'une société hors du mur", scene({}, ["isere"])],
     ["une séance d'un autre événement", scene({ eventId: "e9" })],

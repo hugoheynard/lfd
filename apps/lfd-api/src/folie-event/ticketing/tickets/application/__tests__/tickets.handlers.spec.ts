@@ -110,6 +110,41 @@ describe("ReturnTicketHandler — « je ne viens plus »", () => {
     expect(stock.taken).toBe(2);
   });
 
+  it("un billet offert ne se rend par aucun jeton : il n'a pas d'inscription, le même 404", async () => {
+    // Un billet d'offre porte `registrationId = null` : aucun lien d'accès ne
+    // l'ouvre, et un jeton ne doit pas « égaler » l'absence.
+    const { handler, stock, tickets } = returning();
+    tickets.rows.push(
+      Ticket.issueAsOffer({
+        id: "tk4",
+        code: "ABCD2344",
+        legalEntityId: "arcs",
+        eventId: "e1",
+        sessionId: "s1",
+        ticketTypeId: "t1",
+        offerId: "o1",
+        holderName: "Ana",
+        holderEmail: "ana@example.fr",
+        print: { ...ticket("tk4").snapshot().print, priceCents: 4500, mention: "invitation" },
+        issuedAt: NOW,
+      }),
+    );
+    await expect(handler.execute(new ReturnTicketCommand("r1.ok", "tk4"))).rejects.toBeInstanceOf(
+      TicketNotFoundError,
+    );
+    expect(tickets.rows[2]?.isValid).toBe(true);
+    expect(stock.taken).toBe(2);
+  });
+
+  it("refusé : le billet entré, même la séance commencée, dit qu'il est entré", async () => {
+    const { handler, stock, tickets } = returning(STARTS);
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    await expect(handler.execute(new ReturnTicketCommand("r1.ok", "tk2"))).rejects.toBeInstanceOf(
+      TicketAlreadyUsedError,
+    );
+    expect(stock.taken).toBe(2);
+  });
+
   it("un billet entré ne se rend plus : il le dit, la place ne revient pas", async () => {
     const { handler, stock, tickets } = returning();
     tickets.rows[0]?.markEntered(NOW, "p1");

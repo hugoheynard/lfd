@@ -188,3 +188,85 @@ describe("RecordDoorPassagesHandler — les passages d'un téléphone", () => {
     expect(result).toEqual({ clientId: "c1", outcome: "walk_in", afterService: true });
   });
 });
+
+describe("RecordDoorPassagesHandler — les frontières du lot", () => {
+  it("un lot vide ne classe rien et ne bouge aucun billet", async () => {
+    const { ledger, entries, send } = scene();
+    expect(await send([])).toEqual([]);
+    expect(ledger.rows).toEqual([]);
+    expect(entries.saved).toEqual([]);
+  });
+
+  it("un lot de 500 passages du même billet : une admission, 499 doublons, une seule écriture du billet", async () => {
+    const { ledger, entries, send } = scene();
+    const batch = Array.from({ length: 500 }, (_, index) => entry(`c${String(index)}`, "qr:tk1"));
+    const results = await send(batch);
+    expect(results).toHaveLength(500);
+    expect(results.filter(({ outcome }) => outcome === "admitted")).toHaveLength(1);
+    expect(results.filter(({ outcome }) => outcome === "duplicate")).toHaveLength(499);
+    expect(entries.saved).toEqual(["tk1"]);
+    expect(ledger.counted).toEqual([{ ticketEntries: 500, walkIns: 0, exits: 0 }]);
+  });
+
+  it("un lot à moitié rejoué : les connus gardent leur classement, seuls les neufs se comptent", async () => {
+    const { ledger, entries, send } = scene();
+    await send([entry("c1", "qr:tk1")]);
+    const results = await send([
+      entry("c2", "qr:tk1"),
+      entry("c1", "qr:tk1"),
+      { clientId: "c3", deviceAt: DURING, kind: "exit" },
+    ]);
+    expect(results.map(({ clientId, outcome }) => [clientId, outcome])).toEqual([
+      ["c2", "duplicate"],
+      // Le premier classement fait foi : rejoué après que le billet est entré, c1 reste `admitted`.
+      ["c1", "admitted"],
+      ["c3", "exit"],
+    ]);
+    expect(entries.saved).toEqual(["tk1"]);
+    expect(ledger.counted.at(-1)).toEqual({ ticketEntries: 1, walkIns: 0, exits: 1 });
+    expect(ledger.rows).toHaveLength(3);
+  });
+
+  it("deux billets passent dans un lot, le QR de l'un et l'identifiant de l'autre : deux admissions", async () => {
+    const { entries, send } = scene();
+    const results = await send([
+      entry("c1", "qr:tk1"),
+      { clientId: "c2", deviceAt: DURING, kind: "ticket_entry", ticket: { ticketId: "tk2" } },
+    ]);
+    expect(results.map(({ outcome }) => outcome)).toEqual(["admitted", "admitted"]);
+    expect(entries.saved.toSorted()).toEqual(["tk1", "tk2"]);
+  });
+
+  it("le billet annulé, le billet d'ailleurs et le QR faux ne s'écrivent pas comme entrés, mais se comptent", async () => {
+    const cancelled = ticket("tk1");
+    cancelled.cancelWithEvent(CREATED);
+    const { ledger, entries, send } = scene([cancelled, ticket("tkX", "isere")]);
+    const results = await send([entry("c1", "qr:tk1"), entry("c2", "qr:tkX"), entry("c3", "faux")]);
+    expect(results.map(({ outcome }) => outcome)).toEqual(["cancelled", "foreign", "unknown"]);
+    expect(entries.saved).toEqual([]);
+    expect(ledger.counted).toEqual([{ ticketEntries: 3, walkIns: 0, exits: 0 }]);
+  });
+
+  it("deux téléphones aux mêmes identifiants de passage ne se confondent pas", async () => {
+    const { ledger, send } = scene();
+    await send([{ clientId: "c1", deviceAt: DURING, kind: "walk_in" }]);
+    // Un autre accès, mêmes `client_id` : la clé est (accès, client), pas le client seul.
+    const other = new RecordDoorPassagesHandler(
+      new Signer(),
+      ledger,
+      new Entries([], []),
+      new DirectUnitOfWork(),
+      new FixedClock(RECEIVED),
+    );
+    const results = await other.execute(
+      new RecordDoorPassagesCommand({ ...DEPOSITOR, accessId: "a2" }, [
+        { clientId: "c1", deviceAt: DURING, kind: "exit" },
+      ]),
+    );
+    expect(results).toEqual([{ clientId: "c1", outcome: "exit", afterService: false }]);
+    expect(ledger.rows.map(({ accessId, outcome }) => [accessId, outcome])).toEqual([
+      ["a1", "walk_in"],
+      ["a2", "exit"],
+    ]);
+  });
+});

@@ -165,6 +165,32 @@ describe("CancelledEventTickets — les billets d'une soirée annulée", () => {
     expect(tickets.rows[1]?.snapshot().state).toBe("cancelled");
   });
 
+  it("soirée aux billets mêlés : seuls les valides rendent leur place, l'entré garde la sienne", async () => {
+    // tk5 entré, tk2 (autre séance) valide, tk3 déjà rendu, tk4 d'une autre soirée :
+    // 3 places tenues au départ (tk5, tk2, tk4) ; seule celle de tk2 revient.
+    const { tickets, stock, log, port } = eventScene();
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    await port.cancelAll({ eventId: "e1", legalEntityId: "arcs" }, NOW);
+    expect(stock.taken).toBe(2);
+    expect(log).toEqual(["billets annulés", "places rendues"]);
+    expect(tickets.rows.map((t) => t.snapshot().state)).toEqual([
+      "used",
+      "cancelled",
+      "cancelled",
+      "valid",
+    ]);
+    expect(tickets.rows[2]?.snapshot().cancellationReason).toBe("returned_by_holder");
+  });
+
+  it("une soirée dont tous les billets sont entrés ou rendus n'écrit rien", async () => {
+    const { tickets, stock, log, port } = eventScene();
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    tickets.rows[1]?.markEntered(NOW, "p2");
+    await port.cancelAll({ eventId: "e1", legalEntityId: "arcs" }, NOW);
+    expect(log).toEqual([]);
+    expect(stock.taken).toBe(3);
+  });
+
   it("refait, ne fait rien", async () => {
     const { log, stock, port } = eventScene();
     await port.cancelAll({ eventId: "e1", legalEntityId: "arcs" }, NOW);

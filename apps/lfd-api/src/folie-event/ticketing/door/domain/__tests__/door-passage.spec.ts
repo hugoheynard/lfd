@@ -174,3 +174,121 @@ describe("le compteur de la porte (plan-e3, § 6.5)", () => {
     );
   });
 });
+
+describe("recordPassage — les frontières", () => {
+  const at = (passage: ReportedPassage, tickets: readonly Ticket[] = []) =>
+    recordPassage(DEPOSITOR, passage, new Map(tickets.map((t) => [t.id, t])), RECEIVED);
+
+  it("la fenêtre du service est fermée aux deux bouts : `created_at` et `scan_until` eux-mêmes ne signalent pas", () => {
+    const walk = (deviceAt: Date): ReportedPassage => ({
+      clientId: "c1",
+      deviceAt,
+      kind: "walk_in",
+    });
+    expect(at(walk(CREATED)).afterService).toBe(false);
+    expect(at(walk(new Date(CREATED.getTime() - 1))).afterService).toBe(true);
+    expect(at(walk(SCAN_UNTIL)).afterService).toBe(false);
+    expect(at(walk(new Date(SCAN_UNTIL.getTime() + 1))).afterService).toBe(true);
+  });
+
+  it("une sortie et une entrée sans billet se marquent hors service comme un billet", () => {
+    const late = new Date(SCAN_UNTIL.getTime() + 1);
+    expect(at({ clientId: "c1", deviceAt: late, kind: "exit" }).afterService).toBe(true);
+    expect(at({ clientId: "c2", deviceAt: late, kind: "walk_in" }).afterService).toBe(true);
+  });
+
+  it("l'heure du téléphone ne décide de rien : un passage hors service d'un billet valide est `admitted`", () => {
+    const valid = ticket("tk1");
+    const late = new Date(SCAN_UNTIL.getTime() + 7 * 24 * 3_600_000);
+    const passage = at(byQr("c1", "tk1", late), [valid]);
+    expect(passage).toMatchObject({
+      outcome: "admitted",
+      afterService: true,
+      receivedAt: RECEIVED,
+    });
+    expect(valid.snapshot()).toMatchObject({ firstEntryAt: RECEIVED });
+  });
+
+  it("un billet d'une autre séance désigné par son identifiant : `foreign`, et le billet reste valide", () => {
+    const other = ticket("tk1", "s2");
+    expect(at(byId("c1", "tk1"), [other]).outcome).toBe("foreign");
+    expect(other.isValid).toBe(true);
+  });
+
+  it("un `foreign`, un `unknown` et un `cancelled` ne marquent aucun billet entré", () => {
+    const cancelled = ticket("tk1");
+    cancelled.cancelWithEvent(CREATED);
+    const elsewhere = ticket("tk2", "s2");
+    expect(at(byQr("c1", "tk1"), [cancelled]).outcome).toBe("cancelled");
+    expect(at(byQr("c2", "tk2"), [elsewhere]).outcome).toBe("foreign");
+    expect(at(byQr("c3", null)).outcome).toBe("unknown");
+    expect(cancelled.snapshot().state).toBe("cancelled");
+    expect(elsewhere.snapshot().state).toBe("valid");
+  });
+
+  it("un billet déjà entré par une autre porte : `duplicate`, et sa première entrée ne bouge pas", () => {
+    const valid = ticket("tk1");
+    at(byQr("c1", "tk1"), [valid]);
+    const second = recordPassage(
+      { ...DEPOSITOR, accessId: "a2" },
+      byQr("c9", "tk1"),
+      new Map([["tk1", valid]]),
+      new Date(RECEIVED.getTime() + 60_000),
+    );
+    expect(second.outcome).toBe("duplicate");
+    expect(valid.snapshot()).toMatchObject({
+      firstEntryAt: RECEIVED,
+      firstEntryPassage: passageRef("a1", "c1"),
+    });
+  });
+
+  it("un billet qui passe trois fois : une admission, deux doublons", () => {
+    const valid = ticket("tk1");
+    const outcomes = ["c1", "c2", "c3"].map((id) => at(byQr(id, "tk1"), [valid]).outcome);
+    expect(outcomes).toEqual(["admitted", "duplicate", "duplicate"]);
+  });
+});
+
+describe("le compteur — les frontières", () => {
+  it("un lot vide n'ajoute rien", () => {
+    expect(presenceDeltaOf([])).toEqual({ ticketEntries: 0, walkIns: 0, exits: 0 });
+  });
+
+  it("le maximum du lieu est atteint sans être dépassé ; un de plus le signale", () => {
+    expect(doorPresenceOf({ ticketEntries: 6, walkIns: 0, exits: 0 }, 6).overMaximum).toBe(false);
+    expect(doorPresenceOf({ ticketEntries: 6, walkIns: 1, exits: 0 }, 6).overMaximum).toBe(true);
+    expect(doorPresenceOf({ ticketEntries: 6, walkIns: 1, exits: 1 }, 6).overMaximum).toBe(false);
+  });
+
+  it("zéro présent n'est pas négatif ; un de moins l'est, et s'affiche à zéro", () => {
+    expect(doorPresenceOf({ ticketEntries: 2, walkIns: 0, exits: 2 }, 6)).toMatchObject({
+      present: 0,
+      negative: false,
+    });
+    expect(doorPresenceOf({ ticketEntries: 2, walkIns: 0, exits: 3 }, 6)).toMatchObject({
+      present: 0,
+      negative: true,
+    });
+  });
+
+  it("des sorties seules : jamais sous zéro, jamais un dépassement", () => {
+    expect(doorPresenceOf({ ticketEntries: 0, walkIns: 0, exits: 5 }, 0)).toMatchObject({
+      present: 0,
+      negative: true,
+      overMaximum: false,
+    });
+  });
+
+  it("un maximum de zéro est un lieu fermé : une seule personne le dépasse", () => {
+    expect(doorPresenceOf({ ticketEntries: 0, walkIns: 0, exits: 0 }, 0).overMaximum).toBe(false);
+    expect(doorPresenceOf({ ticketEntries: 0, walkIns: 1, exits: 0 }, 0).overMaximum).toBe(true);
+  });
+
+  it("le compteur garde les trois totaux bruts, même quand les présents sont rabattus à zéro", () => {
+    expect(doorPresenceOf({ ticketEntries: 1, walkIns: 0, exits: 4 }, null)).toMatchObject({
+      ticketEntries: 1,
+      walkIns: 0,
+      exits: 4,
+    });
+  });
+});

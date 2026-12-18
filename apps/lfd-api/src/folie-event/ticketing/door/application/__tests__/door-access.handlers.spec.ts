@@ -8,7 +8,7 @@ import type { DoorSession } from "../../../../programme/channels/index.js";
 import { Scopes } from "../../../offers/application/__tests__/offer-doubles.js";
 import { Names } from "../../../registration/application/__tests__/registration-doubles.js";
 import { GuestDesk } from "../../../shared/application/guest-desk.js";
-import { OPENING_VALIDITY_MS } from "../../domain/door-access.js";
+import { DEPOSIT_GRACE_MS, OPENING_VALIDITY_MS } from "../../domain/door-access.js";
 import {
   DoorAccessNotFoundError,
   DoorAccessRefusedError,
@@ -158,5 +158,48 @@ describe("ResolveDoorPassHandler et RevokeDoorAccessHandler", () => {
         ["Porte B", "expired"],
       ]),
     );
+  });
+});
+
+describe("ResolveDoorPassHandler — la fenêtre du jeton, à la milliseconde", () => {
+  const SESSION_END = doorSession().endsAt;
+
+  async function opened() {
+    const s = scene();
+    const { id, openingCode } = await s.issue();
+    const { token } = await s.open(openingCode);
+    return { ...s, id, token };
+  }
+
+  it("rend les droits de scan jusqu'à `scan_until` exclu, puis ceux de dépôt seuls", async () => {
+    const { resolve, token, clock } = await opened();
+    clock.set(new Date(SESSION_END.getTime() - 1));
+    expect((await resolve(token)).rights).toEqual({ scan: true, deposit: true });
+    clock.set(SESSION_END);
+    expect((await resolve(token)).rights).toEqual({ scan: false, deposit: true });
+  });
+
+  it("le dépôt vaut jusqu'à `deposit_until` exclu : la veille passe, le jour même est refusé", async () => {
+    const { resolve, token, clock } = await opened();
+    const end = new Date(SESSION_END.getTime() + DEPOSIT_GRACE_MS);
+    clock.set(new Date(end.getTime() - 1));
+    expect((await resolve(token)).rights).toEqual({ scan: false, deposit: true });
+    clock.set(end);
+    await expect(resolve(token)).rejects.toBeInstanceOf(DoorAccessRefusedError);
+  });
+
+  it("un jeton mal découpé est refusé : point en tête, point en queue, vide", async () => {
+    const { resolve, id, token } = await opened();
+    const secret = token.slice(id.length + 1);
+    for (const bad of ["", ".", `.${secret}`, `${id}.`, ` ${token}`]) {
+      await expect(resolve(bad)).rejects.toBeInstanceOf(DoorAccessRefusedError);
+    }
+  });
+
+  it("un accès jamais ouvert n'a pas de secret : aucun jeton ne le reconnaît", async () => {
+    const { resolve, issue } = scene();
+    const { id } = await issue();
+    await expect(resolve(`${id}.`)).rejects.toBeInstanceOf(DoorAccessRefusedError);
+    await expect(resolve(`${id}.x`)).rejects.toBeInstanceOf(DoorAccessRefusedError);
   });
 });

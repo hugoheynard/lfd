@@ -24,6 +24,7 @@ import {
   Registrations,
   Sessions,
   Signer,
+  STARTS,
   Stock,
   Tickets,
   TICKET_TYPE,
@@ -172,6 +173,40 @@ describe("RegisterHandler — s'inscrire à une soirée gratuite", () => {
     expect(log).toEqual(["séance lue", "adresse verrouillée", "places prises"]);
     expect(registrations.rows).toHaveLength(1);
     expect(tickets.rows).toHaveLength(3);
+  });
+
+  // Le maximum est de 4 par commande : on l'éprouve au billet près, valides ou
+  // entrés, jamais « au milieu ».
+  it("au seuil exact du plafond, la demande passe ; un billet de plus, elle se tait", async () => {
+    const { handler, registrations, tickets } = world();
+    await register(handler, { lines: [{ ticketTypeId: "t1", count: 3 }] });
+    await register(handler, { requestId: "req-2", lines: [{ ticketTypeId: "t1", count: 1 }] });
+    expect(tickets.rows).toHaveLength(4);
+    await expect(
+      register(handler, { requestId: "req-3", lines: [{ ticketTypeId: "t1", count: 1 }] }),
+    ).resolves.toBeUndefined();
+    expect(tickets.rows).toHaveLength(4);
+    expect(registrations.rows).toHaveLength(2);
+  });
+
+  it("des billets déjà entrés comptent encore au plafond : entrer ne libère rien", async () => {
+    const { handler, tickets } = world();
+    await register(handler, { lines: [{ ticketTypeId: "t1", count: 4 }] });
+    for (const ticket of tickets.rows) {
+      ticket.markEntered(NOW, "p1");
+    }
+    await register(handler, { requestId: "req-2", lines: [{ ticketTypeId: "t1", count: 1 }] });
+    expect(tickets.rows).toHaveLength(4);
+  });
+
+  it("des billets annulés ne comptent plus : l'adresse retrouve son maximum", async () => {
+    const { handler, tickets } = world();
+    await register(handler, { lines: [{ ticketTypeId: "t1", count: 4 }] });
+    for (const ticket of tickets.rows.slice(0, 2)) {
+      ticket.returnByHolder(NOW, STARTS);
+    }
+    await register(handler, { requestId: "req-2", lines: [{ ticketTypeId: "t1", count: 2 }] });
+    expect(tickets.rows).toHaveLength(6);
   });
 
   it("la même demande partie deux fois : la perdante relit la gagnante, et se tait", async () => {
