@@ -9,6 +9,8 @@ describe("le régime de règlement — à régler en boutique", () => {
       "account",
       "free",
       "shop_till",
+      "shop_till_prepaid",
+      "third_party_app",
       "offered",
       "in_house",
     ]);

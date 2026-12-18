@@ -3,6 +3,12 @@ import { IN_HOUSE_OFFER_NATURE, type PaymentStatus, type SettlementRegime } from
 import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 
+/** Les régimes que ce domaine rend aujourd'hui : le contrat en connaît deux de plus. */
+export type ServedSettlementRegime = Exclude<
+  SettlementRegime,
+  "shop_till_prepaid" | "third_party_app"
+>;
+
 const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "failed"]);
 
 /**
@@ -48,6 +54,10 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  * ensemble.
  *
  * Le type vit dans le contrat (`settlementRegimeSchema`) : la fiche le porte.
+ * Le contrat connaît aussi `shop_till_prepaid` et `third_party_app`, que les
+ * fronts apprennent avant que l'API ne les pose ; ce domaine ne les rend pas
+ * encore — son lieu (`SettlementVenue`) ne les porte pas —, d'où
+ * {@link ServedSettlementRegime}.
  */
 export function settlementRegimeOf(
   paymentStatus: PaymentStatus,
@@ -55,7 +65,7 @@ export function settlementRegimeOf(
   venue: SettlementVenue | null,
   offer: OfferMark,
   intended: IntendedSettlement | null,
-): SettlementRegime {
+): ServedSettlementRegime {
   if (offer === IN_HOUSE_OFFER_NATURE) {
     return "in_house";
   }

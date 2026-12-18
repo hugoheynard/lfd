@@ -192,7 +192,11 @@ export function originLabelOf(
  * - `refused` — passée par carte, paiement refusé par la banque ;
  * - `shop_till` — notée par l'équipe, à régler à la caisse de la boutique au
  *   retrait : jamais « réglée », notre système ne sait pas qu'elle l'est ;
- * - `in_house` — commande interne d'un de nos restaurants : ni facturée, ni réglée.
+ * - `shop_till_prepaid` — déjà réglée à la caisse de la boutique : rien au retrait ;
+ * - `third_party_app` — réglée par une application tierce ;
+ * - `in_house` — commande interne d'un de nos restaurants : ni facturée, ni réglée ;
+ * - `offline` — un régime que cet écran ne connaît pas encore (servi par une API
+ *   plus récente) : un mot neutre, jamais « réglée par carte » ni « au compte ».
  *
  * ⚠️ Ce type disait « il n'y a QUE deux états » jusqu'au 2026-10-09, et
  * l'étiquette « Réglée · CB » se lisait sur le régime : une commande carte
@@ -201,7 +205,16 @@ export function originLabelOf(
  * se règlent depuis l'écran de règlement de la même commande ; le serveur
  * annule celles qui restent en l'air.
  */
-export type OrderPayment = 'account' | 'card' | 'due' | 'refused' | 'shop_till' | 'in_house';
+export type OrderPayment =
+  | 'account'
+  | 'card'
+  | 'due'
+  | 'refused'
+  | 'shop_till'
+  | 'shop_till_prepaid'
+  | 'third_party_app'
+  | 'in_house'
+  | 'offline';
 
 /**
  * Ce que Stripe a rendu sur la commande (lot R1 du plan
@@ -507,26 +520,33 @@ function authorOf(author: CompanyOrderAuthorView | null, copy: RowCopy): string 
 
 /** Le règlement de la ligne : le régime d'abord, puis l'état réel de la carte. */
 function paymentOf(order: CustomerOrderView): OrderPayment {
-  // Avant tout : son `paymentStatus` (`not_required`) se lirait « réglée ».
-  if (order.settlement === 'shop_till') {
-    return 'shop_till';
-  }
-  if (order.settlement === 'in_house') {
-    return 'in_house';
-  }
+  // Le régime d'abord : un `paymentStatus` `not_required` se lirait « réglée ».
   // Une commande offerte se lit comme une commande à total nul : « Mes
   // commandes » ne liste que les commandes personnelles, et une commande
   // offerte à un particulier n'existe qu'avec le lot O7 de
   // `la-commande-offerte.md`, qui en dira le mot à l'écran.
-  if (
-    order.settlement === 'account' ||
-    order.settlement === 'free' ||
-    order.settlement === 'offered'
-  ) {
-    return 'account';
+  switch (order.settlement) {
+    case 'shop_till':
+    case 'shop_till_prepaid':
+    case 'third_party_app':
+    case 'in_house':
+      return order.settlement;
+    case 'account':
+    case 'free':
+    case 'offered':
+      return 'account';
+    case 'paid':
+    case 'due':
+      return cardPaymentOf(order);
+    default:
+      // Un régime servi par une API plus récente que ce front : jamais la carte
+      // ni le compte (HT), qui affirmeraient un règlement qu'on ne connaît pas.
+      return 'offline';
   }
-  // Réglée, ou réglée puis remboursée : l'étiquette dit la carte, `refundOf`
-  // dit le remboursement. La définition de « réglée » est celle du contrat.
+}
+
+/** Réglée, ou réglée puis remboursée : l'étiquette dit la carte, `refundOf` dit le remboursement. */
+function cardPaymentOf(order: CustomerOrderView): OrderPayment {
   if (isSettled(order.paymentStatus) || order.paymentStatus === 'refunded') {
     return 'card';
   }

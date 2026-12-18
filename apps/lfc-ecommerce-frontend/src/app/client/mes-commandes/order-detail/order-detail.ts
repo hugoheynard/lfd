@@ -119,6 +119,9 @@ export class OrderDetail {
       due: copy.payDue,
       refused: copy.payRefused,
       shop_till: copy.payShopTill,
+      shop_till_prepaid: copy.payShopTillPrepaid,
+      third_party_app: copy.payThirdPartyApp,
+      offline: copy.payOffline,
       in_house: copy.payInHouse,
     };
     return labels[this.order().payment];
@@ -224,6 +227,9 @@ export class OrderDetail {
       due: copy.payDueNote,
       refused: copy.payRefusedNote,
       shop_till: copy.payShopTillNote,
+      shop_till_prepaid: copy.payShopTillPrepaidNote,
+      third_party_app: copy.payThirdPartyAppNote,
+      offline: copy.payOfflineNote,
       in_house: copy.payInHouseNote,
     };
     return notes[this.order().payment];

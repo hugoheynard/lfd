@@ -52,6 +52,14 @@ describe('OrderNoShow — le client n’est pas venu', () => {
     expect(el(fixture).querySelector('[data-no-show-declare]')).not.toBeNull();
   });
 
+  it('se propose aussi sur une commande réglée d’avance, en boutique ou par une application', () => {
+    for (const settlement of ['shop_till_prepaid', 'third_party_app'] as const) {
+      const { fixture } = mount({ ...AWAITING, settlement }, COUNTER);
+      expect(el(fixture).querySelector('[data-no-show-declare]')).not.toBeNull();
+      expect(el(fixture).textContent).not.toContain('À régler');
+    }
+  });
+
   it('se tait hors de la caisse de la boutique, sur une remise, ou sans le droit', () => {
     expect(el(mount({ ...AWAITING, settlement: 'account' }, COUNTER).fixture).textContent).toBe('');
     expect(

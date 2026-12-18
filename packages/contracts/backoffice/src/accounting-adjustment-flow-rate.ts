@@ -20,9 +20,10 @@ export type FlowRateFulfillment = (typeof FLOW_RATE_FULFILLMENTS)[number];
 /**
  * Comment se règle une commande : `account` — hors ligne, hors boutique (la
  * facture du mois) ; `card` — en ligne ; `shop_till` — à la caisse de la
- * boutique.
+ * boutique, avant ou au retrait (un prépayé boutique passe par la même
+ * caisse) ; `third_party_app` — par une application tierce.
  */
-export const FLOW_RATE_SETTLEMENTS = ["account", "card", "shop_till"] as const;
+export const FLOW_RATE_SETTLEMENTS = ["account", "card", "shop_till", "third_party_app"] as const;
 export type FlowRateSettlement = (typeof FLOW_RATE_SETTLEMENTS)[number];
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;

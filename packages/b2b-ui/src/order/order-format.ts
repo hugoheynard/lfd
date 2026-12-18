@@ -134,14 +134,35 @@ export interface SettlementShown {
   readonly settlement: SettlementRegime;
 }
 
+/** Déjà réglée à la caisse de la boutique : rien à encaisser au retrait. */
+const SHOP_TILL_PREPAID: Labelled = { label: 'Prépayé en boutique', variant: 'neutral' };
+
+/** Réglée par une application tierce — son nom viendra avec la commande qui le porte. */
+const THIRD_PARTY_APP: Labelled = { label: 'Prépayé — application tierce', variant: 'neutral' };
+
+/** Un régime servi par une API plus récente que cet écran : un mot neutre, jamais vide. */
+const UNKNOWN_OFFLINE: Labelled = { label: 'Réglée hors ligne', variant: 'neutral' };
+
 function settlementShownOf(order: SettlementShown): Labelled {
-  if (order.settlement === 'offered') {
-    return OFFERED;
+  switch (order.settlement) {
+    case 'offered':
+      return OFFERED;
+    case 'in_house':
+      return IN_HOUSE;
+    case 'shop_till':
+      return SHOP_TILL;
+    case 'shop_till_prepaid':
+      return SHOP_TILL_PREPAID;
+    case 'third_party_app':
+      return THIRD_PARTY_APP;
+    case 'paid':
+    case 'due':
+    case 'account':
+    case 'free':
+      return PAYMENT[order.paymentStatus];
+    default:
+      return UNKNOWN_OFFLINE;
   }
-  if (order.settlement === 'in_house') {
-    return IN_HOUSE;
-  }
-  return order.settlement === 'shop_till' ? SHOP_TILL : PAYMENT[order.paymentStatus];
 }
 
 /** Le libellé du règlement d'une commande : son état, ou « À régler en boutique ». */

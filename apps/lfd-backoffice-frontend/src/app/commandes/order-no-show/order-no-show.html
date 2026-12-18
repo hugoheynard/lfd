@@ -1,9 +1,6 @@
-@if (shopTill() && (canDeclare() || noShow() !== null)) {
+@if (offSystem() && (canDeclare() || noShow() !== null)) {
   <fold-card>
-    <lfd-section-title
-      title="Retrait en boutique"
-      subtitle="À régler à la caisse de la boutique, au retrait."
-    />
+    <lfd-section-title title="Retrait en boutique" [subtitle]="settlementLine()" />
     <div class="body">
       @if (declaredLine(); as line) {
         <p class="line" data-no-show-declared>{{ line }}</p>

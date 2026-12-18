@@ -194,6 +194,12 @@ function settlementCopyKeyOf(sheet: ClientSheet): keyof OrderSettlementCopy {
   if (regime === "shop_till") {
     return "shopTill";
   }
+  if (regime === "shop_till_prepaid") {
+    return "shopTillPrepaid";
+  }
+  if (regime === "third_party_app") {
+    return "thirdPartyApp";
+  }
   if (regime === "in_house") {
     return "inHouse";
   }

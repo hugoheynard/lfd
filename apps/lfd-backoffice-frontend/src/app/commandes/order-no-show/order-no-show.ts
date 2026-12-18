@@ -31,6 +31,19 @@ const CLOSED: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
 /** La part de la fiche que lisent les deux gestes. */
 export type NoShowSubject = Pick<AdminOrderView, 'id' | 'status' | 'settlement' | 'noShow'>;
 
+/** Les lieux de règlement hors de chez nous, où le non-retrait se déclare. */
+const OFF_SYSTEM: ReadonlySet<string> = new Set([
+  'shop_till',
+  'shop_till_prepaid',
+  'third_party_app',
+]);
+
+const SETTLEMENT_LINES: Readonly<Record<string, string>> = {
+  shop_till: 'À régler à la caisse de la boutique, au retrait.',
+  shop_till_prepaid: 'Déjà réglée à la caisse de la boutique.',
+  third_party_app: 'Réglée par une application tierce.',
+};
+
 const DECLARE_INTENT = 'no-show';
 const NOTICE_INTENT = 'no-show-notice';
 
@@ -67,12 +80,17 @@ export class OrderNoShow {
   private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
 
-  protected readonly shopTill = computed(() => this.order().settlement === 'shop_till');
+  /** Réglée hors système : à la caisse de la boutique, avant ou au retrait, ou par une application. */
+  protected readonly offSystem = computed(() => OFF_SYSTEM.has(this.order().settlement));
+  /** Ce qu'on sait du règlement, sous le titre. */
+  protected readonly settlementLine = computed(
+    () => SETTLEMENT_LINES[this.order().settlement] ?? null,
+  );
   protected readonly noShow = computed(() => this.order().noShow ?? null);
-  /** « Le client n'est pas venu » : à régler en boutique, ni remise, ni annulée, sous le droit. */
+  /** « Le client n'est pas venu » : réglée hors système, ni remise, ni annulée, sous le droit. */
   protected readonly canDeclare = computed(
     () =>
-      this.shopTill() &&
+      this.offSystem() &&
       this.noShow() === null &&
       !CLOSED.has(this.order().status) &&
       this.permissions.can('b2b_place_order:write'),

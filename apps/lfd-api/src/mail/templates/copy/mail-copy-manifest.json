@@ -79,6 +79,16 @@
         "required": [],
         "fr": "À régler en boutique"
       },
+      "totalLabel.shopTillPrepaid": {
+        "variables": [],
+        "required": [],
+        "fr": "Réglée en boutique"
+      },
+      "totalLabel.thirdPartyApp": {
+        "variables": [],
+        "required": [],
+        "fr": "Réglée par une application"
+      },
       "totalLabel.offered": {
         "variables": [],
         "required": [],

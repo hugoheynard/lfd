@@ -81,6 +81,8 @@ const REGIME_WORDS: Readonly<Record<SettlementRegime, string>> = {
   offered: "offerte",
   in_house: "une commande interne",
   shop_till: "à régler à la caisse de la boutique",
+  shop_till_prepaid: "réglée à la caisse de la boutique",
+  third_party_app: "réglée par une application tierce",
 };
 
 /** La commande n'a pas pu être relue en entier : la lecture a perdu sa commande. */

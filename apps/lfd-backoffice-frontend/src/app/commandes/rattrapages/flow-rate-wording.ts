@@ -118,7 +118,15 @@ export const FLOW_RATE_SETTLEMENT_LABELS: Readonly<Record<FlowRateSettlement, st
   account: 'Au compte',
   card: 'Carte en ligne',
   shop_till: 'En boutique',
+  third_party_app: 'Application tierce',
 };
+
+const SETTLEMENT_LABELS: Readonly<Record<string, string>> = FLOW_RATE_SETTLEMENT_LABELS;
+
+/** Le libellé d'un règlement, ou « Réglée hors ligne » quand l'écran ne le connaît pas. */
+export function settlementLabel(code: string): string {
+  return SETTLEMENT_LABELS[code] ?? 'Réglée hors ligne';
+}
 
 /** « 92 % » — ou `null` sans commande servie : jamais un « 0 % » qui n'a rien compté. */
 export function rateLabel(rate: number | null): string | null {

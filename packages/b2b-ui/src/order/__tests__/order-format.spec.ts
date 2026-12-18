@@ -48,6 +48,15 @@ describe('settlementStatusLabel — une commande à régler à la caisse de la b
     expect(settlementStatusVariant(order)).toBe('neutral');
   });
 
+  it('dit « Prépayé en boutique » et « Prépayé — application tierce », jamais « au compte »', () => {
+    expect(
+      settlementStatusLabel({ paymentStatus: 'not_required', settlement: 'shop_till_prepaid' }),
+    ).toBe('Prépayé en boutique');
+    expect(
+      settlementStatusLabel({ paymentStatus: 'not_required', settlement: 'third_party_app' }),
+    ).toBe('Prépayé — application tierce');
+  });
+
   it('🔴 dit « Offerte » pour une commande offerte, jamais « au compte »', () => {
     const order = { paymentStatus: 'not_required', settlement: 'offered' } as const;
 

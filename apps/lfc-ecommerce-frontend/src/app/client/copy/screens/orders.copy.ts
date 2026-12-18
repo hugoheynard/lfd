@@ -602,6 +602,15 @@ export interface OrdersCopy {
    */
   readonly payShopTill: string;
   readonly payShopTillNote: string;
+  /** Déjà réglée à la caisse de la boutique : rien à régler au retrait. */
+  readonly payShopTillPrepaid: string;
+  readonly payShopTillPrepaidNote: string;
+  /** Réglée par une application tierce, qui tient la relation avec le client. */
+  readonly payThirdPartyApp: string;
+  readonly payThirdPartyAppNote: string;
+  /** Un règlement que cet écran ne connaît pas encore : un mot neutre, jamais vide. */
+  readonly payOffline: string;
+  readonly payOfflineNote: string;
   /** Une commande interne d'un de nos restaurants : ni facturée, ni réglée. */
   readonly payInHouse: string;
   readonly payInHouseNote: string;
@@ -814,6 +823,12 @@ export const ORDERS_FR: OrdersCopy = {
   payRefusedNote: 'votre banque a refusé la carte',
   payShopTill: 'À régler en boutique',
   payShopTillNote: 'à la caisse de la boutique, au retrait',
+  payShopTillPrepaid: 'Réglée en boutique',
+  payShopTillPrepaidNote: 'à la caisse de la boutique, rien à régler au retrait',
+  payThirdPartyApp: 'Réglée par une application',
+  payThirdPartyAppNote: 'dans l’application où vous l’avez passée',
+  payOffline: 'Réglée hors ligne',
+  payOfflineNote: 'hors de notre site',
   payInHouse: 'Commande interne',
   payInHouseNote: 'sans facturation, rien à régler',
   settle: 'Régler',
@@ -982,6 +997,12 @@ export const ORDERS_EN: OrdersCopy = {
   payRefusedNote: 'your bank declined the card',
   payShopTill: 'To pay at the shop',
   payShopTillNote: 'at the shop till, on collection',
+  payShopTillPrepaid: 'Paid at the shop',
+  payShopTillPrepaidNote: 'at the shop till, nothing to pay on collection',
+  payThirdPartyApp: 'Paid through an app',
+  payThirdPartyAppNote: 'in the app you ordered with',
+  payOffline: 'Paid offline',
+  payOfflineNote: 'outside our website',
   payInHouse: 'Internal order',
   payInHouseNote: 'not invoiced, nothing to pay',
   settle: 'Pay',
@@ -1150,6 +1171,12 @@ export const ORDERS_IT: OrdersCopy = {
   payRefusedNote: 'la tua banca ha rifiutato la carta',
   payShopTill: 'Da pagare in negozio',
   payShopTillNote: 'alla cassa del negozio, al ritiro',
+  payShopTillPrepaid: 'Pagato in negozio',
+  payShopTillPrepaidNote: 'alla cassa del negozio, nulla da pagare al ritiro',
+  payThirdPartyApp: 'Pagato tramite un’app',
+  payThirdPartyAppNote: 'nell’app con cui hai ordinato',
+  payOffline: 'Pagato offline',
+  payOfflineNote: 'fuori dal nostro sito',
   payInHouse: 'Ordine interno',
   payInHouseNote: 'senza fatturazione, nulla da pagare',
   settle: 'Paga',

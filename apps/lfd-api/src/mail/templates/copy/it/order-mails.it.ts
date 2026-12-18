@@ -15,6 +15,8 @@ export const ORDER_MAILS_IT: OrderMailsCopy = {
       due: "Ancora da pagare",
       account: "Addebitato sul suo conto",
       shopTill: "Da pagare in negozio",
+      shopTillPrepaid: "Pagato in negozio",
+      thirdPartyApp: "Pagato tramite un’app",
       offered: "Offerta",
       inHouse: "Ordine interno — senza fatturazione",
     },

@@ -95,6 +95,14 @@ describe('les lignes de l’écran des commandes', () => {
     expect(historyRowOf(shopTill, '', COPY).payment).toBe('shop_till');
   });
 
+  it('une commande réglée en boutique ou par une application se dit telle, en TTC, jamais au compte', () => {
+    for (const settlement of ['shop_till_prepaid', 'third_party_app'] as const) {
+      const order = { ...ORDER, paymentStatus: 'not_required', settlement } as const;
+
+      expect(historyRowOf(order, '', COPY)).toMatchObject({ payment: settlement, pretax: false });
+    }
+  });
+
   /**
    * Régression : « Réglée · CB » se lisait sur le régime, et une commande carte
    * jamais payée s'affichait réglée (plan commandes non réglées, 2026-10-09).

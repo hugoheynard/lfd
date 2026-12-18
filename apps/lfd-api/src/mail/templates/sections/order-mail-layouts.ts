@@ -14,6 +14,8 @@ const SETTLEMENTS = {
   due: "Commande à régler",
   account: "Commande au compte",
   shopTill: "Commande à régler à la caisse de la boutique",
+  shopTillPrepaid: "Commande déjà réglée à la caisse de la boutique",
+  thirdPartyApp: "Commande réglée par une application tierce",
   offered: "Commande offerte",
   inHouse: "Commande interne d'un de nos restaurants",
 };

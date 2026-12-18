@@ -10,10 +10,10 @@ import {
 
 import {
   FLOW_RATE_FULFILLMENT_LABELS,
-  FLOW_RATE_SETTLEMENT_LABELS,
   gestureLabel,
   rateLabel,
   reasonLabel,
+  settlementLabel,
 } from '../flow-rate-wording';
 
 /** Une ligne « combien de gestes, sur combien de commandes ». */
@@ -117,7 +117,7 @@ export class FlowRateDetail {
 
   protected readonly settlements = computed<readonly ShareRow[]>(() =>
     this.detail().bySettlement.map((row) =>
-      shareRow(row.settlement, FLOW_RATE_SETTLEMENT_LABELS[row.settlement], row),
+      shareRow(row.settlement, settlementLabel(row.settlement), row),
     ),
   );
 
