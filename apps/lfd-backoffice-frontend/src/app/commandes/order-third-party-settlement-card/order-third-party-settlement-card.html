@@ -1,0 +1,47 @@
+@if (settlement(); as paid) {
+  <fold-card data-third-party-settlement>
+    <lfd-section-title
+      cardHeader
+      title="Réglée par une application"
+      subtitle="L’application tierce prévient le client : aucun e-mail ne part de chez nous."
+    />
+    <fold-field-list>
+      <fold-field label="Application">
+        <span data-third-party-app>{{ paid.appName }}</span>
+      </fold-field>
+      <fold-field
+        label="Référence"
+        [empty]="paid.orderReference === null"
+        placeholder="Référence de l’application non notée"
+      >
+        <span data-third-party-reference>{{ paid.orderReference }}</span>
+      </fold-field>
+    </fold-field-list>
+    @if (canRecord()) {
+      <form class="record" (submit)="$event.preventDefault(); record()">
+        <fold-input
+          label="Référence de l’application"
+          hint="Une seule fois : une référence notée ne se réécrit pas."
+          [value]="draft()"
+          (valueChange)="draft.set($event)"
+          data-third-party-reference-input
+        />
+        <button
+          type="submit"
+          foldButton
+          size="sm"
+          [loading]="saving()"
+          [disabled]="draft().trim() === ''"
+          data-third-party-reference-record
+        >
+          Noter la référence
+        </button>
+      </form>
+    }
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-third-party-reference-error>{{
+        message
+      }}</fold-callout>
+    }
+  </fold-card>
+}

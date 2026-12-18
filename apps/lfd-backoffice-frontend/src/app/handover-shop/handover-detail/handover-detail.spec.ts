@@ -88,6 +88,8 @@ class FakeHandovers {
   lines: readonly OrderHandoverLine[] = [line()];
   /** À régler à la caisse de la boutique — `null` : toute autre commande. */
   settleAtShopTill: OrderHandoverView['settleAtShopTill'] = null;
+  /** Réglée hors de notre système — `null` : réglée chez nous ou au compte. */
+  settledOutside: OrderHandoverView['settledOutside'] = null;
   fails = false;
   readonly remitted: string[] = [];
 
@@ -114,6 +116,7 @@ class FakeHandovers {
       rank: 1,
       reference: 'CMD-1042',
       settleAtShopTill: this.settleAtShopTill,
+      settledOutside: this.settledOutside,
     });
   }
 
@@ -380,6 +383,59 @@ describe('HandoverDetail', () => {
     const fixture = await render(entry({ state: 'handed_over' }), { handovers });
 
     expect(buttonSaying(fixture, 'Le client n’est pas venu')).toBeNull();
+  });
+
+  it('prépayée en boutique : dit « déjà réglé », sans montant, et ouvre le non-retrait', async () => {
+    const handovers = new FakeHandovers();
+    handovers.settledOutside = { venue: 'shop_till_prepaid' };
+    const fixture = await render(entry(), { handovers });
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('[data-settled-outside]')?.textContent).toContain(
+      'Déjà réglé en boutique',
+    );
+    expect(element.querySelector('[data-shop-till]')).toBeNull();
+    expect(buttonSaying(fixture, 'Le client n’est pas venu')).not.toBeNull();
+  });
+
+  it('réglée par une application : son nom et sa référence', async () => {
+    const handovers = new FakeHandovers();
+    handovers.settledOutside = {
+      venue: 'third_party_app',
+      appName: 'Uber Eats',
+      orderReference: 'UE-77',
+    };
+    const fixture = await render(entry(), { handovers });
+    const note = (fixture.nativeElement as HTMLElement).querySelector('[data-settled-outside]');
+
+    expect(note?.textContent).toContain('Réglé par Uber Eats');
+    expect(note?.textContent).toContain('réf. UE-77');
+    expect(buttonSaying(fixture, 'Le client n’est pas venu')).not.toBeNull();
+  });
+
+  it('réglée par une application sans référence : le dit', async () => {
+    const handovers = new FakeHandovers();
+    handovers.settledOutside = {
+      venue: 'third_party_app',
+      appName: 'Deliveroo',
+      orderReference: null,
+    };
+    const fixture = await render(entry(), { handovers });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-settled-outside]')?.textContent,
+    ).toContain('référence non notée');
+  });
+
+  it('à régler en boutique : aucune phrase « déjà réglé »', async () => {
+    const handovers = new FakeHandovers();
+    handovers.settleAtShopTill = { totalCents: 1_840 };
+    handovers.settledOutside = { venue: 'shop_till' };
+    const fixture = await render(entry(), { handovers });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-settled-outside]'),
+    ).toBeNull();
   });
 
   it('montre ce qu’il y a dans le sac', async () => {

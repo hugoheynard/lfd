@@ -188,6 +188,37 @@ export class HandoverDetail {
     return till === null ? null : formatCents(till.totalCents);
   });
 
+  /**
+   * Une commande **déjà réglée** hors de chez nous : la phrase que le comptoir
+   * lit avant de tendre le sac. `null` pour `shop_till` (le montant à encaisser
+   * le dit déjà) et pour toute commande réglée chez nous ou au compte.
+   */
+  protected readonly prepaidNote = computed<string | null>(() => {
+    const outside = this.order()?.settledOutside ?? null;
+    if (outside === null) {
+      return null;
+    }
+    switch (outside.venue) {
+      case 'shop_till':
+        return null;
+      case 'shop_till_prepaid':
+        return 'Déjà réglé en boutique · rien à encaisser';
+      case 'third_party_app':
+        return `Réglé par ${outside.appName} · ${
+          outside.orderReference === null ? 'référence non notée' : `réf. ${outside.orderReference}`
+        }`;
+    }
+  });
+
+  /**
+   * Le non-retrait se déclare au comptoir pour toute commande réglée hors de
+   * notre système (plan des modes de règlement, § 1) : rien n'est attendu chez
+   * nous, le serveur juge l'heure.
+   */
+  protected readonly noShowAllowed = computed<boolean>(
+    () => this.shopTillAmount() !== null || (this.order()?.settledOutside ?? null) !== null,
+  );
+
   protected readonly abandoned = computed<readonly PackingAbandonedLine[]>(
     () => this.entry()?.abandonedRemainder ?? [],
   );

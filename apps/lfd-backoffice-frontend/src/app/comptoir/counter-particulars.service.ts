@@ -10,6 +10,7 @@ import type {
   CounterParticularEmailPayload,
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
+  CounterThirdPartyReferencePayload,
   CounterParticularPlacedOrderResponse,
   CustomerShelfPricesView,
 } from '@lfd/backoffice-contracts';
@@ -94,6 +95,25 @@ export class CounterParticularsService {
       this.http.post<void>(
         `${PARTICULAR_ORDERS}/${encodeURIComponent(orderId)}/no-show`,
         {},
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /**
+   * Note la référence que l'application tierce donne à la commande, une fois
+   * (plan des modes de règlement, § 2). `204` : la fiche se relit ; un refus
+   * (`409` déjà notée, `400` vide ou trop longue) porte sa phrase.
+   */
+  async recordThirdPartyReference(
+    orderId: string,
+    orderReference: string,
+    intentKey: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${PARTICULAR_ORDERS}/${encodeURIComponent(orderId)}/third-party-reference`,
+        { orderReference } satisfies CounterThirdPartyReferencePayload,
         intentOptions(intentKey),
       ),
     );
