@@ -5,7 +5,7 @@
 > faire ? » État : **inventaire fait ; E1 bâti (§6), E2 bâti (§7), E3 bâti
 > le 2026-10-06 par le lot DD1 de la livraison (§7 bis), E4a et E4b bâtis le
 > 2026-10-10 (§7 ter), E5 bâti le même jour (§7 quater)** ; E6 reste.
-> Suite de [`plan-boite-d-envoi.md`](plan-boite-d-envoi.md).
+> Suite de [`la-boite-d-envoi.md`](la-boite-d-envoi.md).
 
 ## 1. Ce qui ne change pas : le journal
 

@@ -1,6 +1,6 @@
 /**
  * La boîte d'envoi, contre le vrai Postgres (plan
- * `documentation/journalisation/plan-boite-d-envoi.md`, BE1).
+ * `documentation/journalisation/la-boite-d-envoi.md`).
  *
  * Ce qu'un test unitaire ne peut pas dire : que la ligne tombe AVEC la
  * transaction, que `SKIP LOCKED` sépare deux relais, et que le reçu et l'effet

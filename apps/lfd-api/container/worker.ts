@@ -617,7 +617,7 @@ async function postSweep(env: Env, token: string, path: string): Promise<void> {
  * Réveille le container et balaie la boîte d'envoi : livre les faits durables
  * que le chemin rapide n'a pas livrés — processus mort après la validation,
  * abonné en échec dont le délai est échu (plan
- * `documentation/journalisation/plan-boite-d-envoi.md`, §7 B3).
+ * `documentation/journalisation/la-boite-d-envoi.md`, « Relayer »).
  *
  * Sur le cron de RAFRAÎCHISSEMENT, pas sur un cron à lui : c'est déjà lui qui
  * réveille l'instance toutes les cinq minutes, et un fait en attente ne doit

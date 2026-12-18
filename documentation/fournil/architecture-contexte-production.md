@@ -364,7 +364,7 @@ chaque port à son adaptateur.
 
 Les faits sont **durables** : écrits dans la boîte d'envoi dans la même
 transaction que la journée, relayés après validation, repris en cas d'échec
-([`../journalisation/plan-boite-d-envoi.md`](../journalisation/plan-boite-d-envoi.md)).
+([`../journalisation/la-boite-d-envoi.md`](../journalisation/la-boite-d-envoi.md)).
 Rejouer l'arrêt réannonce le fait sous une clé neuve : c'est le filet.
 
 L'état de la journée (`GET admin/production/batch/:date/status`) rend trois

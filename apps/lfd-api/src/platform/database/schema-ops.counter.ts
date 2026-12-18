@@ -395,7 +395,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   // par l'abonné à la clôture — quelques écritures par jour.
   DeliveryDayReadiness: "delivery",
   DeliveryDayReadinessShipment: "delivery",
-  // La boîte d'envoi (plan-boite-d-envoi, BE1) : le relais l'écrit surtout en
+  // La boîte d'envoi (la-boite-d-envoi.md) : le relais l'écrit surtout en
   // SQL brut — compté dans le seau brut ; seul le rejeu passe par ces modèles.
   OutboxMessage: "platform",
   OutboxDelivery: "platform",

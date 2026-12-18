@@ -36,7 +36,7 @@
   quand on l'imprime : imprimer est une lecture.
 - La passerelle (`gateway/`) est le **seul** chemin public vers l'API ; l'API
   a un Durable Object (`Backend`) et dort après une heure d'inactivité.
-- La boîte d'envoi (`journalisation/plan-boite-d-envoi.md`, BE1 en cours)
+- La boîte d'envoi (`journalisation/la-boite-d-envoi.md`)
   donne la publication durable, l'état par abonné et le rejeu.
 
 ## 2. Le matériel : une Zebra Link-OS en Weblink

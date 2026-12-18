@@ -478,7 +478,7 @@
       "script": "dev-toolbox/gates/events-tracked.mjs",
       "holds": "Un abonné d'événement s'inscrit au travail de fond (BackgroundWork).",
       "since": "2026-08-12",
-      "doc": "documentation/journalisation/plan-boite-d-envoi.md",
+      "doc": "documentation/journalisation/la-boite-d-envoi.md",
       "watch": ["apps/**"]
     },
     {

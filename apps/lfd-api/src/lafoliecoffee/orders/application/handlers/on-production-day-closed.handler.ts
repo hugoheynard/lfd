@@ -41,7 +41,7 @@ export const ABSORB_TIMEOUT_MS = 30_000;
  * un container qui tombait entre la publication et l'écriture laissait des
  * commandes `placed` sur une journée close, et seule une re-clôture humaine
  * rattrapait. Le fait est désormais écrit dans la boîte d'envoi avec la clôture
- * (plan `documentation/journalisation/plan-boite-d-envoi.md`) : livré au moins
+ * (`documentation/journalisation/la-boite-d-envoi.md`) : livré au moins
  * une fois, et la garde du relais pose le reçu dans la même unité de travail
  * que l'écriture — un doublon est sauté.
  *

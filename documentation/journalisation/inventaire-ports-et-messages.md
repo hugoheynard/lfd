@@ -5,7 +5,7 @@
 > le compte des ports vient d'un relevé `Explore`, et ce qui n'a pas été
 > rouvert à la main est marqué « à revérifier ». Les décisions et l'ordre des
 > lots vivent dans [`plan-evenements-durables.md`](plan-evenements-durables.md)
-> et [`plan-boite-d-envoi.md`](plan-boite-d-envoi.md).
+> et [`la-boite-d-envoi.md`](la-boite-d-envoi.md).
 
 ## 1. La règle
 
@@ -25,7 +25,7 @@ tenue à jour par messages coûterait sa synchronisation sans rien ajouter.
 
 ## 2. Les messages durables (boîte d'envoi)
 
-Mécanisme : [`plan-boite-d-envoi.md`](plan-boite-d-envoi.md). Le fait s'écrit
+Mécanisme : [`la-boite-d-envoi.md`](la-boite-d-envoi.md). Le fait s'écrit
 dans la transaction du geste (`DurablePublisher`) ; le relais le livre à
 chaque abonné (`@DurableHandler`), au moins une fois ; l'abonné l'applique une
 seule fois ; après dix essais, il est mort, nommé et rejouable

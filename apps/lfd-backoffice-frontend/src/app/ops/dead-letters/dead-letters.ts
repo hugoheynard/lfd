@@ -19,7 +19,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 
 /**
  * Les messages morts de la boîte d'envoi
- * (`documentation/journalisation/plan-boite-d-envoi.md`, §9 bis) : chaque couple
+ * (`documentation/journalisation/la-boite-d-envoi.md`, « Messages morts et rejeu ») : chaque couple
  * message × abonné qui a épuisé ses essais, et le geste « Rejouer ».
  *
  * Vide, la section le DIT au lieu de disparaître : un zéro qu'on voit est une

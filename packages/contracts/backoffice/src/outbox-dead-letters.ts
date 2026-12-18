@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * **Un message mort** de la boîte d'envoi : un fait durable qu'UN abonné n'a
  * pas reçu après tous ses essais
- * (`documentation/journalisation/plan-boite-d-envoi.md`, §8).
+ * (`documentation/journalisation/la-boite-d-envoi.md`, « Messages morts et rejeu »).
  *
  * La file des messages morts vise un couple message × abonné, et elle nomme
  * l'abonné qui bloque : un fait a plusieurs abonnés, un seul peut être en

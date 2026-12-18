@@ -1,7 +1,7 @@
 import type { DurableFact } from "./durable-event.js";
 
 /**
- * Port de **publication durable** (plan `documentation/journalisation/plan-boite-d-envoi.md`) :
+ * Port de **publication durable** (`documentation/journalisation/la-boite-d-envoi.md`) :
  * écrire un fait dans la boîte d'envoi, dans la transaction ambiante. Livré au
  * moins une fois, appliqué une fois par chaque `@DurableHandler`.
  *

@@ -1,6 +1,6 @@
 /**
  * Un **fait durable** tel qu'un émetteur le décrit (plan
- * `documentation/journalisation/plan-boite-d-envoi.md`, §3 et §7).
+ * `documentation/journalisation/la-boite-d-envoi.md`, « Émettre »).
  *
  * Le reste — identifiant, instant, trace, abonnés — est dérivé par
  * l'adaptateur : un émetteur qui devrait le fournir finirait par se tromper.

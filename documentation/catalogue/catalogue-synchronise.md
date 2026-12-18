@@ -255,7 +255,7 @@ après leur geste : ils ne créent pas de travail suivi.
 ## 3. Le transport durable
 
 Les faits passent par la boîte d'envoi (`apps/lfd-api/src/platform/outbox/`,
-plan [`../journalisation/plan-boite-d-envoi.md`](../journalisation/plan-boite-d-envoi.md)) :
+doc [`../journalisation/la-boite-d-envoi.md`](../journalisation/la-boite-d-envoi.md)) :
 écrits dans la transaction ambiante par `DurablePublisher`
 (`apps/lfd-api/src/platform/outbox/durable-publisher.ts:15`), livrés par le
 relais **après** la validation, au moins une fois, à chaque abonné déclaré par
