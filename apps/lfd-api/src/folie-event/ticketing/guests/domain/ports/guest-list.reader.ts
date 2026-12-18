@@ -10,6 +10,8 @@ export interface GuestTicket {
   readonly ticketTypeName: TicketText;
   readonly state: TicketState;
   readonly cancelledAt: Date | null;
+  /** L'heure de sa première entrée ; `null` s'il n'est pas entré. */
+  readonly enteredAt: Date | null;
 }
 
 /** Une inscription et ses billets, ou une offre et son billet. */

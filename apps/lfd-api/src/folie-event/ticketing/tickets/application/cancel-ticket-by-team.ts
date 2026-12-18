@@ -43,6 +43,7 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
   /**
    * @throws {TeamTicketNotFoundError} le billet n'existe pas, ou est hors du mur.
    * @throws {InvalidTicketError} un motif vide ou trop long.
+   * @throws {TicketAlreadyUsedError} le billet est entré.
    */
   async execute({ ticketId, reason, staffUserId }: CancelTicketByTeamCommand): Promise<void> {
     const scope = await this.desk.scopeOf(staffUserId);
@@ -56,7 +57,12 @@ export class CancelTicketByTeamHandler implements ICommandHandler<CancelTicketBy
       // Une séance retirée depuis garde l'heure copiée sur le billet.
       const startsAt = open?.session.startsAt ?? ticket.snapshot().print.startsAt;
       const done = ticket.cancelByTeam(at, reason, startsAt);
-      if (done === null || !(await this.tickets.saveCancellation(ticket))) {
+      if (done === null) {
+        return null;
+      }
+      if (!(await this.tickets.saveCancellation(ticket))) {
+        // Un autre geste l'a passé avant nous : entré à la porte, il le dit.
+        (await this.tickets.loadWithin(ticketId, scope.legalEntityIds))?.refuseIfUsed();
         return null;
       }
       if (done.seatReturns) {

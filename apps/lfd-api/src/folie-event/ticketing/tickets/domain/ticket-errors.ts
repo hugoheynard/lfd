@@ -43,3 +43,13 @@ export class TeamTicketNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/** Le billet est entré : il a servi, il ne se rend ni ne s'annule plus (`plan-e3.md`, § 6.3). */
+export class TicketAlreadyUsedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.tickets.already_used",
+      "Ce billet a déjà servi à l'entrée : il ne se rend plus.",
+    );
+  }
+}

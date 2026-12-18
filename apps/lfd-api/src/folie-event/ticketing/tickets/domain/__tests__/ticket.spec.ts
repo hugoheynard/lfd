@@ -1,4 +1,8 @@
-import { InvalidTicketError, SessionStartedError } from "../ticket-errors.js";
+import {
+  InvalidTicketError,
+  SessionStartedError,
+  TicketAlreadyUsedError,
+} from "../ticket-errors.js";
 import { Ticket, type RegisteredTicketInput } from "../ticket.js";
 
 // Les dates sont le sujet et ne se comparent qu'entre elles.
@@ -64,5 +68,55 @@ describe("Ticket — un billet", () => {
     const ticket = Ticket.issueForRegistration(input());
     expect(() => ticket.returnByHolder(STARTS, STARTS)).toThrow(SessionStartedError);
     expect(ticket.isValid).toBe(true);
+  });
+});
+
+describe("Ticket — l'entrée à la porte", () => {
+  const ENTERED = new Date("2026-03-20T21:12:00.000Z");
+
+  it("valide → entré, à l'heure du serveur, une seule fois", () => {
+    const ticket = Ticket.issueForRegistration(input());
+    expect(ticket.markEntered(ENTERED, "p1")).toBe("admitted");
+    expect(ticket.snapshot()).toMatchObject({
+      state: "used",
+      firstEntryAt: ENTERED,
+      firstEntryPassage: "p1",
+      cancelledAt: null,
+    });
+    expect(ticket.markEntered(NOW, "p2")).toBe("duplicate");
+    expect(ticket.snapshot()).toMatchObject({ firstEntryAt: ENTERED, firstEntryPassage: "p1" });
+  });
+
+  it("un billet annulé qui passe est classé `cancelled`, sans changer d'état", () => {
+    const ticket = Ticket.issueForRegistration(input());
+    ticket.returnByHolder(NOW, STARTS);
+    expect(ticket.markEntered(ENTERED, "p1")).toBe("cancelled");
+    expect(ticket.snapshot()).toMatchObject({ state: "cancelled", firstEntryAt: null });
+  });
+
+  it("un billet entré ne se rend plus, ne s'annule plus, et reste entré si la soirée s'annule", () => {
+    const ticket = Ticket.issueForRegistration(input());
+    ticket.markEntered(ENTERED, "p1");
+    expect(() => ticket.returnByHolder(NOW, STARTS)).toThrow(TicketAlreadyUsedError);
+    expect(() => ticket.cancelByTeam(NOW, "Doublon", STARTS)).toThrow(TicketAlreadyUsedError);
+    expect(ticket.cancelWithEvent(NOW)).toBe(false);
+    expect(ticket.snapshot().state).toBe("used");
+  });
+
+  it("le refus dit le cas et le geste au personnel", () => {
+    expect(new TicketAlreadyUsedError().message).toBe(
+      "Ce billet a déjà servi à l'entrée : il ne se rend plus.",
+    );
+  });
+
+  it("relu, un billet entré sans heure reste lisible ; une heure d'entrée hors `used` est refusée", () => {
+    const issued = Ticket.issueForRegistration(input()).snapshot();
+    expect(Ticket.restore({ ...issued, state: "used" }).isUsed).toBe(true);
+    expect(() =>
+      Ticket.restore({ ...issued, firstEntryAt: ENTERED, firstEntryPassage: "p1" }),
+    ).toThrow(InvalidTicketError);
+    expect(() =>
+      Ticket.restore({ ...issued, state: "used", firstEntryAt: ENTERED, firstEntryPassage: null }),
+    ).toThrow(InvalidTicketError);
   });
 });

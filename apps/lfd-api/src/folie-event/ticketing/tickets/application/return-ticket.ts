@@ -19,7 +19,7 @@ export class ReturnTicketCommand {
 /**
  * **Rendre un billet** (« je ne viens plus », `plan-e2.md`, § 5.1) : la place
  * revient à la vente. Refait, le geste ne fait rien ; refusé dès le début de
- * la séance. Un jeton qui n'ouvre pas ce billet répond 404, comme un billet
+ * la séance, et refusé pour un billet entré, même entré pendant le geste. Un jeton qui n'ouvre pas ce billet répond 404, comme un billet
  * inconnu : on ne devine pas un billet.
  *
  * L'ordre des verrous est celui de l'inscription : l'événement (en partage,
@@ -42,6 +42,7 @@ export class ReturnTicketHandler implements ICommandHandler<ReturnTicketCommand,
   /**
    * @throws {TicketNotFoundError} le jeton n'ouvre pas ce billet.
    * @throws {SessionStartedError} la séance a commencé.
+   * @throws {TicketAlreadyUsedError} le billet est entré.
    */
   async execute({ accessToken, ticketId }: ReturnTicketCommand): Promise<void> {
     const registrationId = accessToken === null ? null : this.tokens.open(accessToken);
@@ -57,7 +58,12 @@ export class ReturnTicketHandler implements ICommandHandler<ReturnTicketCommand,
       const open = await this.sessions.of(ticket.sessionId);
       // Une séance retirée depuis garde l'heure copiée sur le billet.
       const startsAt = open?.session.startsAt ?? ticket.snapshot().print.startsAt;
-      if (!ticket.returnByHolder(at, startsAt) || !(await this.tickets.saveCancellation(ticket))) {
+      if (!ticket.returnByHolder(at, startsAt)) {
+        return;
+      }
+      if (!(await this.tickets.saveCancellation(ticket))) {
+        // Un autre geste l'a passé avant nous : entré à la porte, il le dit.
+        (await this.tickets.load(ticketId))?.refuseIfUsed();
         return;
       }
       const { legalEntityId, sessionId, ticketTypeId } = ticket.snapshot();

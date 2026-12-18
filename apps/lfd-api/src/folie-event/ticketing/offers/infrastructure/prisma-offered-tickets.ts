@@ -3,6 +3,9 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { OfferedTickets } from "../domain/ports/offered-tickets.js";
 
+/** Les offerts qui comptent au quota : un billet entré reste donné (`plan-e3.md`, § 6.3). */
+const GIVEN_STATES = ["valid", "used"];
+
 /**
  * Le verrou consultatif sur l'événement, puis le compte. Haché par Postgres
  * comme celui de l'adresse (`PrismaAddressTickets`) : deux événements qui
@@ -18,7 +21,7 @@ export class PrismaOfferedTickets extends OfferedTickets {
     const key = `folie_event.ticket_offer:${eventId}`;
     await this.prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
     return this.prisma.folieEventTicket.count({
-      where: { legalEntityId, eventId, offerId: { not: null }, state: "valid" },
+      where: { legalEntityId, eventId, offerId: { not: null }, state: { in: GIVEN_STATES } },
     });
   }
 }

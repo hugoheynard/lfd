@@ -73,6 +73,7 @@ function guestView({ kind, id, name, email, at, tickets }: Guest): FolieEventGue
       ticketTypeName: ticket.ticketTypeName,
       state: ticket.state,
       cancelledAt: ticket.cancelledAt?.toISOString() ?? null,
+      enteredAt: ticket.enteredAt?.toISOString() ?? null,
     })),
   };
 }

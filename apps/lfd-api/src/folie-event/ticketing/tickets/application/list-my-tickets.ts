@@ -16,7 +16,8 @@ export class ListMyTicketsQuery {
 
 /**
  * **Mes billets** (`plan-e2.md`, § 8.1) : les billets de l'inscription que le
- * jeton ouvre, annulés compris, chacun avec son QR signé. Un jeton absent,
+ * jeton ouvre, annulés compris, chacun avec son QR signé — un billet entré
+ * aussi, avec la mention de son entrée. Un jeton absent,
  * faux ou d'une inscription disparue répond 404, toujours le même.
  */
 @QueryHandler(ListMyTicketsQuery)
@@ -58,8 +59,10 @@ export class ListMyTicketsHandler implements IQueryHandler<
       priceCents: print.priceCents,
       mention: print.mention,
       organizer: print.legalEntityName,
-      qr: ticket.state === "valid" ? this.signer.sign(ticket.id) : null,
+      // Un billet entré garde son QR : on ressort et on revient avec lui.
+      qr: ticket.state === "cancelled" ? null : this.signer.sign(ticket.id),
       cancelledAt: ticket.cancelledAt?.toISOString() ?? null,
+      enteredAt: ticket.firstEntryAt?.toISOString() ?? null,
     };
   }
 }

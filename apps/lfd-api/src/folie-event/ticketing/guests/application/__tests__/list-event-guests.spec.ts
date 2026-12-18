@@ -12,6 +12,7 @@ import { ListEventGuestsHandler, ListEventGuestsQuery } from "../list-event-gues
 const AT = new Date("2026-03-01T10:00:00.000Z");
 const START = new Date("2026-03-20T21:00:00.000Z");
 const CANCELLED = new Date("2026-03-02T10:00:00.000Z");
+const ENTERED = new Date("2026-03-20T21:12:00.000Z");
 
 class Events extends OfferQuotas {
   readonly walls: (readonly string[])[] = [];
@@ -48,6 +49,18 @@ class Guests extends GuestListReader {
               ticketTypeName: { fr: "Entrée" },
               state: "cancelled",
               cancelledAt: CANCELLED,
+              enteredAt: null,
+            },
+            {
+              id: "k2",
+              code: "EFGH2345",
+              sessionId: "s1",
+              startsAt: START,
+              ticketTypeId: "t1",
+              ticketTypeName: { fr: "Entrée" },
+              state: "used",
+              cancelledAt: null,
+              enteredAt: ENTERED,
             },
           ],
         },
@@ -69,7 +82,7 @@ function list(companies: readonly string[] = ["arcs"]) {
 }
 
 describe("ListEventGuestsHandler — les inscrits d'un événement", () => {
-  it("lit la page dans la société de l'événement, avec la recherche", async () => {
+  it("lit la page dans la société de l'événement, avec la recherche, billets entrés compris", async () => {
     const { guests, read } = list();
     await expect(read()).resolves.toEqual({
       items: [
@@ -89,6 +102,18 @@ describe("ListEventGuestsHandler — les inscrits d'un événement", () => {
               ticketTypeName: { fr: "Entrée" },
               state: "cancelled",
               cancelledAt: CANCELLED.toISOString(),
+              enteredAt: null,
+            },
+            {
+              id: "k2",
+              code: "EFGH2345",
+              sessionId: "s1",
+              startsAt: START.toISOString(),
+              ticketTypeId: "t1",
+              ticketTypeName: { fr: "Entrée" },
+              state: "used",
+              cancelledAt: null,
+              enteredAt: ENTERED.toISOString(),
             },
           ],
         },

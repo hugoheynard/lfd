@@ -4,8 +4,9 @@ import type { OfferReason } from "../ticket-offer.js";
 export interface OfferReportLine {
   readonly reason: OfferReason;
   readonly offeredBy: string;
+  /** Les billets donnés : encore valides, ou entrés. */
   readonly validCount: number;
-  /** La somme des valeurs des billets encore valides. */
+  /** La somme de leurs valeurs. */
   readonly validValueCents: number;
   readonly cancelledCount: number;
 }

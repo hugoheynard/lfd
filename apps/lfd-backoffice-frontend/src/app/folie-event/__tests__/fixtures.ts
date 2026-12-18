@@ -140,6 +140,7 @@ export function guestTicket(
     ticketTypeName: { fr: 'Entrée' },
     state: 'valid',
     cancelledAt: null,
+    enteredAt: null,
     ...change,
   };
 }

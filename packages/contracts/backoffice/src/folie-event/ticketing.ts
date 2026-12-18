@@ -36,7 +36,8 @@ export interface FolieEventSeatsView {
 /** `registration` : la personne s'est inscrite ; `offer` : l'équipe lui a offert un billet. */
 export type FolieEventGuestKind = "registration" | "offer";
 
-export type FolieEventTicketState = "valid" | "cancelled";
+/** `used` : le billet est entré à la porte ; il ne se rend ni ne s'annule plus. */
+export type FolieEventTicketState = "valid" | "used" | "cancelled";
 
 /** Un billet, tel qu'il a été émis : la séance et le tarif qu'il imprime. */
 export interface FolieEventGuestTicketView {
@@ -49,8 +50,10 @@ export interface FolieEventGuestTicketView {
   readonly ticketTypeId: string;
   readonly ticketTypeName: FolieEventText;
   readonly state: FolieEventTicketState;
-  /** ISO ; `null` tant qu'il est valide. */
+  /** ISO ; `null` tant qu'il n'est pas annulé. */
   readonly cancelledAt: string | null;
+  /** L'heure de sa première entrée, ISO ; `null` s'il n'est pas entré. */
+  readonly enteredAt: string | null;
 }
 
 /** Une personne attendue : une inscription et ses billets, ou un billet offert. */
@@ -111,7 +114,7 @@ export interface FolieEventOfferedTicketsView {
   readonly ticketIds: readonly string[];
 }
 
-/** Des billets offerts comptés : combien sont encore valides, et à quelle valeur. */
+/** Des billets offerts comptés : combien sont donnés (valides ou entrés), et à quelle valeur. */
 export interface FolieEventOfferTally {
   readonly count: number;
   /** La somme de leurs valeurs, en centimes. */
@@ -128,7 +131,7 @@ export interface FolieEventOfferByStaffView extends FolieEventOfferTally {
   readonly staffName: string | null;
 }
 
-/** **Le bilan des offerts d'un événement**. « Combien sont venus » attend la porte (E3). */
+/** **Le bilan des offerts d'un événement**. Un billet entré compte avec les offerts donnés. */
 export interface FolieEventOfferReportView {
   /** `null` : sans quota. */
   readonly offerQuota: number | null;

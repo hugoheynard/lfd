@@ -12,7 +12,11 @@ import {
   Tickets,
 } from "../../../registration/application/__tests__/registration-doubles.js";
 import { GuestDesk } from "../../../shared/application/guest-desk.js";
-import { InvalidTicketError, TeamTicketNotFoundError } from "../../domain/ticket-errors.js";
+import {
+  InvalidTicketError,
+  TeamTicketNotFoundError,
+  TicketAlreadyUsedError,
+} from "../../domain/ticket-errors.js";
 import { Ticket } from "../../domain/ticket.js";
 import { CancelTicketByTeamCommand, CancelTicketByTeamHandler } from "../cancel-ticket-by-team.js";
 import { CancelledEventTickets } from "../cancelled-event-tickets.js";
@@ -60,7 +64,7 @@ function teamScene(at = NOW, companies: readonly string[] = ["arcs"]) {
   );
   const cancel = (ticketId = "tk2", reason = "Doublon") =>
     handler.execute(new CancelTicketByTeamCommand(ticketId, reason, "staff-1"));
-  return { log, stock, journal, cancel };
+  return { log, stock, journal, cancel, tickets };
 }
 
 describe("CancelTicketByTeamHandler — l'équipe annule un billet", () => {
@@ -112,6 +116,14 @@ describe("CancelTicketByTeamHandler — l'équipe annule un billet", () => {
     expect(stock.taken).toBe(2);
   });
 
+  it("un billet entré ne s'annule plus : refusé, rien n'est journalisé", async () => {
+    const { stock, journal, cancel, tickets } = teamScene();
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    await expect(cancel()).rejects.toThrow(TicketAlreadyUsedError);
+    expect(stock.taken).toBe(2);
+    expect(journal.facts).toEqual([]);
+  });
+
   it("un motif vide est refusé", async () => {
     const { cancel } = teamScene();
     await expect(cancel("tk2", "  ")).rejects.toThrow(InvalidTicketError);
@@ -143,6 +155,14 @@ describe("CancelledEventTickets — les billets d'une soirée annulée", () => {
       ["tk3", "returned_by_holder"],
       ["tk4", null],
     ]);
+  });
+
+  it("un billet entré le reste : il dit qui était là", async () => {
+    const { tickets, port } = eventScene();
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    await port.cancelAll({ eventId: "e1", legalEntityId: "arcs" }, NOW);
+    expect(tickets.rows[0]?.snapshot()).toMatchObject({ state: "used", cancelledAt: null });
+    expect(tickets.rows[1]?.snapshot().state).toBe("cancelled");
   });
 
   it("refait, ne fait rien", async () => {

@@ -13,7 +13,7 @@ import {
 } from "../domain/ticket.js";
 
 /** Les états qu'un billet relu peut porter ; tout autre est une corruption. */
-export const TICKET_STATES: readonly TicketState[] = ["valid", "cancelled"];
+export const TICKET_STATES: readonly TicketState[] = ["valid", "used", "cancelled"];
 const MENTIONS: readonly TicketMention[] = ["free", "invitation"];
 const REASONS: readonly TicketCancellationReason[] = [
   "returned_by_holder",
@@ -68,6 +68,9 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
         ? null
         : oneOf(REASONS, row.cancellationReason, "folie_event.ticket.cancellation_reason"),
     cancellationNote: row.cancellationNote,
+    // Les colonnes de l'entrée arrivent avec la migration de la porte (E3.3b).
+    firstEntryAt: null,
+    firstEntryPassage: null,
   };
 }
 

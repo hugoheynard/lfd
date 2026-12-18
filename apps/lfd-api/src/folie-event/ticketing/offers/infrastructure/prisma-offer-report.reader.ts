@@ -21,7 +21,11 @@ function reasonOf(value: string): OfferReason {
   return found;
 }
 
-/** Le bilan en une requête : chaque offre et son billet, comptés en base, la société dans le `where`. */
+/**
+ * Le bilan en une requête : chaque offre et son billet, comptés en base, la
+ * société dans le `where`. Un billet entré compte avec les offerts donnés
+ * (`plan-e3.md`, § 6.3).
+ */
 @Injectable()
 export class PrismaOfferReportReader extends OfferReportReader {
   constructor(private readonly prisma: PrismaService) {
@@ -31,8 +35,8 @@ export class PrismaOfferReportReader extends OfferReportReader {
   async of(eventId: string, legalEntityId: string): Promise<readonly OfferReportLine[]> {
     const rows = await this.prisma.$queryRaw<readonly ReportRow[]>`
       SELECT o."reason", o."offered_by",
-             (count(*) FILTER (WHERE t."state" = 'valid'))::int AS "valid_count",
-             (coalesce(sum(o."value_cents") FILTER (WHERE t."state" = 'valid'), 0))::int AS "valid_value_cents",
+             (count(*) FILTER (WHERE t."state" IN ('valid', 'used')))::int AS "valid_count",
+             (coalesce(sum(o."value_cents") FILTER (WHERE t."state" IN ('valid', 'used')), 0))::int AS "valid_value_cents",
              (count(*) FILTER (WHERE t."state" = 'cancelled'))::int AS "cancelled_count"
         FROM "folie_event"."ticket_offer" o
         JOIN "folie_event"."ticket" t ON t."offer_id" = o."id" AND t."legal_entity_id" = o."legal_entity_id"

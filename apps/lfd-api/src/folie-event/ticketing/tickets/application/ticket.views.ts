@@ -19,9 +19,14 @@ export interface FolieEventPublicTicketView {
   readonly priceCents: number;
   readonly mention: TicketMention;
   readonly organizer: string;
-  /** Le jeton signé du QR ; `null` pour un billet annulé, qui n'entre plus. */
+  /** Le jeton signé du QR ; `null` pour un billet annulé, qui n'entre plus. Un billet entré le garde. */
   readonly qr: string | null;
   readonly cancelledAt: string | null;
+  /**
+   * L'heure de sa première entrée (`state` vaut alors `used`, « entré ») ;
+   * `null` sinon, ou tant que la porte ne l'a pas écrite.
+   */
+  readonly enteredAt: string | null;
 }
 
 export interface FolieEventPublicTicketsView {

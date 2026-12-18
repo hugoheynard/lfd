@@ -7,6 +7,6 @@
  * « verrouiller, puis compter » ne puisse pas s'inverser.
  */
 export abstract class OfferedTickets {
-  /** Les billets offerts encore valides. Le mur : la société dans la requête. */
+  /** Les billets offerts encore valides, ou entrés. Le mur : la société dans la requête. */
   abstract heldUnderLock(legalEntityId: string, eventId: string): Promise<number>;
 }

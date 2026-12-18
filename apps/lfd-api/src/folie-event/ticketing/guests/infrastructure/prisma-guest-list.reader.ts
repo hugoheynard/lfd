@@ -129,6 +129,7 @@ export class PrismaGuestListReader extends GuestListReader {
           ticketTypeName: ticket.print.ticketTypeName,
           state: ticket.state,
           cancelledAt: ticket.cancelledAt,
+          enteredAt: ticket.firstEntryAt,
         },
       ]);
     }

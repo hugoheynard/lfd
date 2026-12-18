@@ -15,7 +15,11 @@ import {
   RegistrationTicketsReader,
   type RegistrationTickets,
 } from "../../domain/ports/registration-tickets.reader.js";
-import { SessionStartedError, TicketNotFoundError } from "../../domain/ticket-errors.js";
+import {
+  SessionStartedError,
+  TicketAlreadyUsedError,
+  TicketNotFoundError,
+} from "../../domain/ticket-errors.js";
 import { Ticket } from "../../domain/ticket.js";
 import { ListMyTicketsHandler, ListMyTicketsQuery } from "../list-my-tickets.js";
 import { ReturnTicketCommand, ReturnTicketHandler } from "../return-ticket.js";
@@ -44,9 +48,26 @@ function ticket(id: string, registrationId = "r1"): Ticket {
   });
 }
 
-function returning(at = NOW) {
+/** Un autre geste a fait entrer le billet entre la lecture et l'écriture conditionnelle. */
+class EnteredMeanwhile extends Tickets {
+  private reads = 0;
+  override load(ticketId: string): Promise<Ticket | null> {
+    this.reads += 1;
+    if (this.reads === 1) {
+      return super.load(ticketId);
+    }
+    const entered = ticket(ticketId);
+    entered.markEntered(NOW, "p1");
+    return Promise.resolve(entered);
+  }
+  override saveCancellation(_ticket: Ticket): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+}
+
+function returning(at = NOW, make = (log: string[]) => new Tickets(log)) {
   const log: string[] = [];
-  const tickets = new Tickets(log);
+  const tickets = make(log);
   tickets.rows.push(ticket("tk2"), ticket("tk3", "r2"));
   const stock = new Stock(log);
   stock.taken = 2;
@@ -58,7 +79,7 @@ function returning(at = NOW) {
     new DirectUnitOfWork(),
     new FixedClock(at),
   );
-  return { log, stock, handler };
+  return { log, stock, handler, tickets };
 }
 
 describe("ReturnTicketHandler — « je ne viens plus »", () => {
@@ -85,6 +106,23 @@ describe("ReturnTicketHandler — « je ne viens plus »", () => {
     const { handler, stock } = returning();
     await expect(handler.execute(new ReturnTicketCommand(token, ticketId))).rejects.toThrow(
       TicketNotFoundError,
+    );
+    expect(stock.taken).toBe(2);
+  });
+
+  it("un billet entré ne se rend plus : il le dit, la place ne revient pas", async () => {
+    const { handler, stock, tickets } = returning();
+    tickets.rows[0]?.markEntered(NOW, "p1");
+    await expect(handler.execute(new ReturnTicketCommand("r1.ok", "tk2"))).rejects.toThrow(
+      TicketAlreadyUsedError,
+    );
+    expect(stock.taken).toBe(2);
+  });
+
+  it("entré pendant le geste : l'écriture conditionnelle perd, et le refus se dit", async () => {
+    const { handler, stock } = returning(NOW, (log) => new EnteredMeanwhile(log));
+    await expect(handler.execute(new ReturnTicketCommand("r1.ok", "tk2"))).rejects.toThrow(
+      TicketAlreadyUsedError,
     );
     expect(stock.taken).toBe(2);
   });
@@ -125,6 +163,25 @@ describe("ListMyTicketsHandler — mes billets", () => {
       { id: "tk3", state: "cancelled", qr: null },
     ]);
     expect(JSON.stringify(view)).not.toContain("ana@example.fr");
+  });
+
+  it("un billet entré garde son QR, avec l'heure de son entrée", async () => {
+    const entered = ticket("tk4");
+    entered.markEntered(NOW, "p1");
+    const handler = new ListMyTicketsHandler(
+      new Keys(),
+      new Signer(),
+      new Reader({ ...found, tickets: [entered.snapshot()] }),
+    );
+    const view = await handler.execute(new ListMyTicketsQuery("r1.ok"));
+    expect(view.tickets).toEqual([
+      expect.objectContaining({
+        id: "tk4",
+        state: "used",
+        qr: "qr:tk4",
+        enteredAt: NOW.toISOString(),
+      }),
+    ]);
   });
 
   it("un jeton faux ou absent : 404", async () => {
