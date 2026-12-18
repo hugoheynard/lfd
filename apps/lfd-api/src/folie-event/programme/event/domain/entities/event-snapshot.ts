@@ -1,0 +1,60 @@
+import type { EventDetails } from "./event-details.js";
+import type { Standing } from "./event-lifecycle.js";
+import type { EventOrigin } from "./event-origin.js";
+import type { EventState } from "./event-state.js";
+import type { Session } from "./session-list.js";
+import type { TicketType } from "./ticket-type-list.js";
+
+/** Ce qui ne change jamais dans un événement : son identifiant, son numéro, sa société. */
+export interface EventIdentity {
+  readonly id: string;
+  /** `EV-2026-0042`, donné à la création et jamais changé. */
+  readonly number: string;
+  readonly legalEntityId: string;
+}
+
+/** L'événement à plat, tel que le dépôt l'écrit et le relit. */
+export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
+  readonly sessions: readonly Session[];
+  readonly ticketTypes: readonly TicketType[];
+  /** `null` : un événement isolé. */
+  readonly origin: EventOrigin | null;
+  /** Le nombre de billets offerts au plus ; `null` : sans quota. */
+  readonly offerQuota: number | null;
+  readonly version: number;
+}
+
+/** Sépare une ligne relue en ce qui ne bouge pas et ce qui avance avec la version. */
+export function fromSnapshot(row: EventSnapshot): {
+  readonly identity: EventIdentity;
+  readonly state: EventState;
+} {
+  const { id, number, legalEntityId, sessions, ticketTypes, version, origin, offerQuota, ...rest } =
+    row;
+  const { status, cancellationReason, archiveReason, ...details } = rest;
+  return {
+    identity: { id, number, legalEntityId },
+    state: {
+      content: { details, sessions, ticketTypes },
+      standing: { status, cancellationReason, archiveReason },
+      origin,
+      offerQuota,
+      version,
+    },
+  };
+}
+
+/** L'inverse de `fromSnapshot` : la ligne que le dépôt écrit. */
+export function toSnapshot(identity: EventIdentity, state: EventState): EventSnapshot {
+  const { details, sessions, ticketTypes } = state.content;
+  return {
+    ...identity,
+    ...details,
+    sessions,
+    ticketTypes,
+    ...state.standing,
+    origin: state.origin,
+    offerQuota: state.offerQuota,
+    version: state.version,
+  };
+}

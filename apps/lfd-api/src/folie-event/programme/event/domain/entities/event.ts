@@ -1,13 +1,5 @@
 import { instantToLocal } from "@lfd/contracts";
 
-import { assertSeenVersion } from "../../../shared/domain/seen-version.js";
-import {
-  DateOfRecurringEventError,
-  DraftRequiredError,
-  EventMustStayPublishableError,
-  EventNotEditableError,
-  EventNotPublishableError,
-} from "../errors/event-errors.js";
 import type { LocalizedText } from "../../../shared/domain/localized-text.js";
 import { cancellationReason } from "../value-objects/cancellation-reason.js";
 import { checkedOfferQuota } from "../value-objects/offer-quota.js";
@@ -20,21 +12,11 @@ import {
 } from "./event-content.js";
 import {
   checkedDetails,
-  detailsChanges,
-  type EventDetails,
   type EventDetailsChanges,
   type EventDetailsInput,
 } from "./event-details.js";
-import {
-  alreadyDone,
-  isOnline,
-  standingAfter,
-  type EventStatus,
-  type EventTransition,
-  type SetAsideReason,
-  type Standing,
-} from "./event-lifecycle.js";
-import type { DateOrigin, EventOrigin, ThemeCopy } from "./event-origin.js";
+import { type EventStatus, type EventTransition, type SetAsideReason } from "./event-lifecycle.js";
+import type { DateOrigin, ThemeCopy } from "./event-origin.js";
 import { newState, type EventState } from "./event-state.js";
 import {
   dateBroughtBack,
@@ -50,27 +32,27 @@ import {
   assertTicketTypesHoldTaken,
   type SeatsInUse,
 } from "./seats-in-use.js";
-import { missingContent, missingToPublish, type PublicationConditions } from "./publishability.js";
-import { sessionsEdit, ticketTypesEdit, type LinesEdit } from "./event-edits.js";
-import type { Session, SessionInput } from "./session-list.js";
-import type { TicketType, TicketTypeInput } from "./ticket-type-list.js";
+import type { PublicationConditions } from "./publishability.js";
+import { sessionsEdit, ticketTypesEdit } from "./event-edits.js";
+import type { SessionInput } from "./session-list.js";
+import type { TicketTypeInput } from "./ticket-type-list.js";
+import { assertPublishable, cancelled, moved } from "./event-standing.js";
+import {
+  DRAFT_OR_ONLINE,
+  DRAFT_ONLY,
+  detailsCorrected,
+  advanced,
+  assertEditable,
+  linesReplaced,
+} from "./event-editing.js";
+import {
+  fromSnapshot,
+  toSnapshot,
+  type EventIdentity,
+  type EventSnapshot,
+} from "./event-snapshot.js";
 
-export interface EventIdentity {
-  readonly id: string;
-  /** `EV-2026-0042`, donné à la création et jamais changé. */
-  readonly number: string;
-  readonly legalEntityId: string;
-}
-
-export interface EventSnapshot extends EventIdentity, EventDetails, Standing {
-  readonly sessions: readonly Session[];
-  readonly ticketTypes: readonly TicketType[];
-  /** `null` : un événement isolé. */
-  readonly origin: EventOrigin | null;
-  /** Le nombre de billets offerts au plus ; `null` : sans quota. */
-  readonly offerQuota: number | null;
-  readonly version: number;
-}
+export type { EventIdentity, EventSnapshot } from "./event-snapshot.js";
 
 /**
  * **Un événement** : ses textes, son lieu, ses séances et ses tarifs. D'une
@@ -98,28 +80,8 @@ export class Event {
   }
 
   static rehydrate(row: EventSnapshot): Event {
-    const {
-      id,
-      number,
-      legalEntityId,
-      sessions,
-      ticketTypes,
-      version,
-      origin,
-      offerQuota,
-      ...rest
-    } = row;
-    const { status, cancellationReason: motive, archiveReason, ...details } = rest;
-    return new Event(
-      { id, number, legalEntityId },
-      {
-        content: { details, sessions, ticketTypes },
-        standing: { status, cancellationReason: motive, archiveReason },
-        origin,
-        offerQuota,
-        version,
-      },
-    );
+    const { identity, state } = fromSnapshot(row);
+    return new Event(identity, state);
   }
 
   get id(): string {
@@ -186,18 +148,9 @@ export class Event {
     choices: EventChoices,
     seenVersion: number,
   ): EventDetailsChanges | null {
-    const before = this.state.content.details;
-    const details = checkedDetails(input, idsOf(choices));
-    const changes = detailsChanges(before, details);
-    if (changes === null) {
-      return null;
-    }
-    this.assertEditable(seenVersion, { draftOnly: changes.venueId !== undefined });
-    assertSelectable(this.legalEntityId, choices, before);
-    // L'adresse n'est pas un réglage copié : la changer seule ne retouche pas la date.
-    const byHand = Object.keys(changes).some((key) => key !== "slug");
-    this.write({ ...this.state.content, details }, { byHand });
-    return changes;
+    const correction = detailsCorrected(this.state, this, input, choices, seenVersion);
+    this.state = correction?.state ?? this.state;
+    return correction?.changes ?? null;
   }
 
   /**
@@ -212,9 +165,15 @@ export class Event {
     inUse: SeatsInUse,
   ): LineChanges | null {
     const edit = sessionsEdit(this.state.content, inputs, nextId);
-    return this.replaceLines(seenVersion, { draftOnly: true }, edit, (before, next) =>
-      assertSessionsHoldTaken(before, next, inUse),
+    const next = linesReplaced(
+      this.state,
+      seenVersion,
+      this.title,
+      DRAFT_ONLY,
+      edit,
+      (before, after) => assertSessionsHoldTaken(before, after, inUse),
     );
+    return this.follow(next) ? edit.changes : null;
   }
 
   /**
@@ -228,9 +187,15 @@ export class Event {
     inUse: SeatsInUse,
   ): LineChanges | null {
     const edit = ticketTypesEdit(this.state.content, inputs, nextId);
-    return this.replaceLines(seenVersion, { draftOnly: false }, edit, (before, next) =>
-      assertTicketTypesHoldTaken(before, next, inUse),
+    const next = linesReplaced(
+      this.state,
+      seenVersion,
+      this.title,
+      DRAFT_OR_ONLINE,
+      edit,
+      (before, after) => assertTicketTypesHoldTaken(before, after, inUse),
     );
+    return this.follow(next) ? edit.changes : null;
   }
 
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */
@@ -284,7 +249,7 @@ export class Event {
     if (quota === this.state.offerQuota) {
       return false;
     }
-    this.assertEditable(seenVersion, { draftOnly: false });
+    assertEditable(this.state, seenVersion, this.title, DRAFT_OR_ONLINE);
     this.advance({ offerQuota: quota });
     return true;
   }
@@ -292,12 +257,8 @@ export class Event {
   /** Annule pour de bon. `null` : déjà annulé pour ce même motif ; sinon, le motif retenu. */
   cancel(why: string, seenVersion: number): string | null {
     const reason = cancellationReason(why);
-    if (this.state.standing.cancellationReason === reason) {
-      return null;
-    }
-    assertSeenVersion(this.state.version, seenVersion, this.title);
-    this.stand("cancel", { cancellationReason: reason });
-    return reason;
+    const next = cancelled(this.state, reason, seenVersion, this.title);
+    return this.follow(next) ? reason : null;
   }
 
   // Les gestes du rendez-vous sur sa date. Leurs règles et leurs refus : `recurring-date.ts`.
@@ -327,17 +288,7 @@ export class Event {
   }
 
   toPersistence(): EventSnapshot {
-    const { details, sessions, ticketTypes } = this.state.content;
-    return {
-      ...this.identity,
-      ...details,
-      sessions,
-      ticketTypes,
-      ...this.state.standing,
-      origin: this.state.origin,
-      offerQuota: this.state.offerQuota,
-      version: this.state.version,
-    };
+    return toSnapshot(this.identity, this.state);
   }
 
   private goOnline(
@@ -345,34 +296,13 @@ export class Event {
     conditions: PublicationConditions,
     seenVersion: number,
   ): boolean {
-    return this.move(transition, seenVersion, () => {
-      const missing = missingToPublish(this.state.content, conditions);
-      if (missing.length > 0) {
-        throw new EventNotPublishableError(this.title, missing);
-      }
-    });
+    return this.move(transition, seenVersion, () =>
+      assertPublishable(this.state, conditions, this.title),
+    );
   }
 
   private move(transition: EventTransition, seenVersion: number, check?: () => void): boolean {
-    if (alreadyDone(this.state.standing.status, transition)) {
-      return false;
-    }
-    assertSeenVersion(this.state.version, seenVersion, this.title);
-    if (this.state.origin !== null && (transition === "archive" || transition === "restore")) {
-      throw new DateOfRecurringEventError(this.label);
-    }
-    this.stand(transition, {}, check);
-    return true;
-  }
-
-  private stand(
-    transition: EventTransition,
-    why: Partial<Omit<Standing, "status">> = {},
-    check?: () => void,
-  ): void {
-    const next = standingAfter(this.state.standing, transition, this.title, why);
-    check?.();
-    this.advance({ standing: next });
+    return this.follow(moved(this.state, transition, seenVersion, this, check));
   }
 
   private follow(next: EventState | null): boolean {
@@ -381,49 +311,6 @@ export class Event {
   }
 
   private advance(change: Partial<Omit<EventState, "version">>): void {
-    this.state = { ...this.state, ...change, version: this.state.version + 1 };
-  }
-
-  private replaceLines(
-    seenVersion: number,
-    scope: { readonly draftOnly: boolean },
-    { next, changes, replayed }: LinesEdit,
-    holdTaken: (before: EventContent, next: EventContent) => void,
-  ): LineChanges | null {
-    if (changes === null || (replayed && seenVersion < this.state.version)) {
-      return null;
-    }
-    this.assertEditable(seenVersion, scope);
-    holdTaken(this.state.content, next);
-    assertQuotasHold(next);
-    this.write(next, { byHand: true });
-    return changes;
-  }
-
-  private assertEditable(
-    seenVersion: number,
-    { draftOnly }: { readonly draftOnly: boolean },
-  ): void {
-    assertSeenVersion(this.state.version, seenVersion, this.title);
-    const { status } = this.state.standing;
-    if (status !== "draft" && !isOnline(status)) {
-      throw new EventNotEditableError(this.title, status);
-    }
-    if (draftOnly && status !== "draft") {
-      throw new DraftRequiredError(this.title);
-    }
-  }
-
-  /** Une saisie de l'équipe. En ligne, l'événement doit rester publiable. */
-  private write(content: EventContent, { byHand }: { readonly byHand: boolean }): void {
-    const missing = isOnline(this.state.standing.status) ? missingContent(content) : [];
-    if (missing.length > 0) {
-      throw new EventMustStayPublishableError(this.title, missing);
-    }
-    const { origin } = this.state;
-    this.advance({
-      content,
-      origin: origin === null ? null : { ...origin, handEdited: byHand || origin.handEdited },
-    });
+    this.state = advanced(this.state, change);
   }
 }

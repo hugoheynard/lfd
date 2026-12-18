@@ -1,0 +1,132 @@
+import { assertSeenVersion } from "../../../shared/domain/seen-version.js";
+import {
+  DraftRequiredError,
+  EventMustStayPublishableError,
+  EventNotEditableError,
+} from "../errors/event-errors.js";
+import { assertSelectable, idsOf, type EventChoices } from "./event-choices.js";
+import { assertQuotasHold, type EventContent } from "./event-content.js";
+import {
+  checkedDetails,
+  detailsChanges,
+  type EventDetailsChanges,
+  type EventDetailsInput,
+} from "./event-details.js";
+import type { LinesEdit } from "./event-edits.js";
+import { isOnline } from "./event-lifecycle.js";
+import type { EventState } from "./event-state.js";
+import { missingContent } from "./publishability.js";
+
+/** Jusqu'où une saisie peut aller : certaines ne se font qu'en brouillon. */
+export interface EditScope {
+  readonly draftOnly: boolean;
+}
+
+export const DRAFT_ONLY: EditScope = { draftOnly: true };
+export const DRAFT_OR_ONLINE: EditScope = { draftOnly: false };
+
+/** Applique un changement et fait avancer la version d'un cran. */
+export function advanced(
+  state: EventState,
+  change: Partial<Omit<EventState, "version">>,
+): EventState {
+  return { ...state, ...change, version: state.version + 1 };
+}
+
+/**
+ * Une saisie de l'équipe se fait sur la version vue, en brouillon ou en ligne ;
+ * jamais sur un événement annulé ou archivé.
+ *
+ * @throws {EventNotEditableError} l'événement n'est ni en brouillon ni en ligne.
+ * @throws {DraftRequiredError} la saisie demande un brouillon.
+ */
+export function assertEditable(
+  state: EventState,
+  seenVersion: number,
+  title: string,
+  { draftOnly }: EditScope,
+): void {
+  assertSeenVersion(state.version, seenVersion, title);
+  const { status } = state.standing;
+  if (status !== "draft" && !isOnline(status)) {
+    throw new EventNotEditableError(title, status);
+  }
+  if (draftOnly && status !== "draft") {
+    throw new DraftRequiredError(title);
+  }
+}
+
+/**
+ * Le contenu saisi par l'équipe. En ligne, l'événement doit rester publiable ;
+ * une date de rendez-vous retient qu'elle a été retouchée à la main.
+ *
+ * @throws {EventMustStayPublishableError} en ligne, il manquerait de quoi publier.
+ */
+export function written(
+  state: EventState,
+  content: EventContent,
+  title: string,
+  { byHand }: { readonly byHand: boolean },
+): EventState {
+  const missing = isOnline(state.standing.status) ? missingContent(content) : [];
+  if (missing.length > 0) {
+    throw new EventMustStayPublishableError(title, missing);
+  }
+  const { origin } = state;
+  return advanced(state, {
+    content,
+    origin: origin === null ? null : { ...origin, handEdited: byHand || origin.handEdited },
+  });
+}
+
+/**
+ * L'état après une liste de séances ou de tarifs remplacée ; `null` : rien ne
+ * change, ou c'est un envoi rejoué sur une version déjà dépassée. `holdTaken`
+ * refuse ce qui retirerait des places prises.
+ */
+export function linesReplaced(
+  state: EventState,
+  seenVersion: number,
+  title: string,
+  scope: EditScope,
+  { next, changes, replayed }: LinesEdit,
+  holdTaken: (before: EventContent, next: EventContent) => void,
+): EventState | null {
+  if (changes === null || (replayed && seenVersion < state.version)) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, scope);
+  holdTaken(state.content, next);
+  assertQuotasHold(next);
+  return written(state, next, title, { byHand: true });
+}
+
+/** Des réglages corrigés par l'équipe, et ce qui a changé. */
+export interface DetailsCorrection {
+  readonly state: EventState;
+  readonly changes: EventDetailsChanges;
+}
+
+/**
+ * L'état après une correction des réglages ; `null` : rien ne change. Le lieu
+ * ne change qu'en brouillon ; l'adresse seule ne compte pas comme une retouche
+ * à la main, ce n'est pas un réglage copié d'un rendez-vous.
+ */
+export function detailsCorrected(
+  state: EventState,
+  { title, legalEntityId }: { readonly title: string; readonly legalEntityId: string },
+  input: EventDetailsInput,
+  choices: EventChoices,
+  seenVersion: number,
+): DetailsCorrection | null {
+  const before = state.content.details;
+  const details = checkedDetails(input, idsOf(choices));
+  const changes = detailsChanges(before, details);
+  if (changes === null) {
+    return null;
+  }
+  assertEditable(state, seenVersion, title, { draftOnly: changes.venueId !== undefined });
+  assertSelectable(legalEntityId, choices, before);
+  const byHand = Object.keys(changes).some((key) => key !== "slug");
+  return { state: written(state, { ...state.content, details }, title, { byHand }), changes };
+}
