@@ -1,5 +1,7 @@
 # Plan — archiver une déclinaison, et en faire un produit
 
+> **État (vérifié le 2026-12-18)** : D1 à D4 bâtis et commités (migration `20261029040000_la_declinaison_detachee`, `e76218eae`) ; rien ne reste.
+>
 > 📐 **Doc-first**, écrit le 2026-10-29. Demande de Hugo : « supprimer une
 > déclinaison et transformer une déclinaison en produit (avec un nouvel id) ».
 > Ses trois réponses du même jour font foi (§ 2).

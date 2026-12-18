@@ -1,6 +1,8 @@
 # Plan — le visa des commandes pro passées par le client
 
-> **Plan, 2026-11-21.** Rien n'est bâti. Décidé par Hugo le 2026-11-21 :
+> **État (vérifié le 2026-12-18)** : bâti et commité — le serveur (`9c9887194`, migrations `20261121120000` et `20261121120100`) et l'écran (`2f14a0105`) ; « À vérifier » s'arrête au service (`d3ebf4ccf`).
+>
+> Décidé par Hugo le 2026-11-21 :
 > un onglet de vérification sur `/commandes`, « un seal of approval des
 > commerciaux sur les commandes passées par les clients pro seuls ».
 

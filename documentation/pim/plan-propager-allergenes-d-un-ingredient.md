@@ -1,6 +1,8 @@
 # Plan — propager l'allergène d'un ingrédient à ses fiches
 
-> 📝 **Plan, rien n'est bâti** (2026-10-27). Demande de Hugo : « si on ajoute
+> **État (vérifié le 2026-12-18)** : P1 et P2 bâtis et commités (`a5f133d09`, `403a76ea3`) ; le blocage qu'il décrit est remplacé par [`plan-allergenes-jamais-bloquants.md`](plan-allergenes-jamais-bloquants.md).
+>
+> 📝 **Plan** (2026-10-27). Demande de Hugo : « si on ajoute
 > un nouvel allergène à un ingrédient, un clic qui l'applique à toutes les
 > fiches qui contiennent cet ingrédient, pareil pour le retrait, avec un message
 > qui explique la différence et combien de fiches ça touche ».

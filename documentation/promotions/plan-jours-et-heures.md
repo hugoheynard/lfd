@@ -1,8 +1,6 @@
 # Plan — une promotion récurrente : jours et heures
 
-> 📝 **Étude du 2026-10-31**, doc-first. Touche l'**argent** (quand une remise
-> s'applique) : `vitruve` avant le bâti. Rien n'est bâti. Les questions du § 6
-> attendent Hugo.
+> **État (vérifié le 2026-12-18)** : bâti, commité et en production — le domaine (`d000aa9f6`, `promotion-weekly-hours.ts`) et les écrans (`ffcf69121`) ; le § 11 fait foi.
 
 ## 1. La demande (Hugo, 2026-10-31)
 

@@ -1,5 +1,7 @@
 # Plan — l'identité d'une déclinaison
 
+> **État (vérifié le 2026-12-18)** : bâti, commité et en production (`240b1ea25`, migration `20261029060000_le_libelle_interne_des_declinaisons`) ; rien ne reste.
+>
 > 📐 **Doc-first**, écrit le 2026-10-29. Hugo, le même jour : « une déclinaison
 > doit avoir une identité autonome, et le nom des déclinaisons à la création
 > doit devenir le français », puis « on construit l'identité et on aura le vrai

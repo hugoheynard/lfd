@@ -1,6 +1,8 @@
 # Plan — la quantité minimale, par audience
 
-> 📐 **Doc-first**, écrit le 2026-10-29. Rien n'est bâti au moment de l'écriture.
+> **État (vérifié le 2026-12-18)** : M1 à M4 bâtis et commités (`7a09c80e8` à `68b858ad2`, migrations `20261029030000` et `20261029030100`) ; rien ne reste.
+>
+> 📐 **Doc-first**, écrit le 2026-10-29.
 > Demande de Hugo, le 2026-10-29 : « dans commerce d'une fiche produit, la carte
 > audience doit être la première carte, ensuite tarifs et TVA et ensuite nouvelle
 > carte options du commerce avec qté minimale par audience », précisé « par

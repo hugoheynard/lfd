@@ -1,9 +1,6 @@
 # Folie Shop — plan du catalogue textile et goodies
 
-> 📝 **Plan, 2026-12-13. Rien n'est bâti.** Il fait suite à
-> [`inventaire-des-blocs.md`](inventaire-des-blocs.md) et à ses quatre décisions
-> de Hugo (2026-12-12). Les choix de ce plan ont été tranchés avec Hugo le
-> 2026-12-13, sauf les deux questions ouvertes du § 9.
+> **État (vérifié le 2026-12-18)** : C1 à C9 bâtis, commités et en production (`18a8d184f` à `5463c0ee3`) ; les deux questions ouvertes du § 9 : non vérifié. Suite de [`inventaire-des-blocs.md`](inventaire-des-blocs.md).
 
 ## 1. En deux mots
 

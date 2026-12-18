@@ -1,6 +1,6 @@
 # Plan — reprendre une commande planifiée gelée sans mode ni heure
 
-> État : **bâti sur dev, non commité** (2026-12-06), lots R1 à R3. Décisions de Hugo du
+> **État (vérifié le 2026-12-18)** : R1 à R3 bâtis et commités (`7e7a9d81e`). Décisions de Hugo du
 > 2026-12-06 : une **liste au back-office** des commandes à reprendre, et la
 > reprise passe par une **nouvelle commande pré-remplie** (la saisie de
 > l'équipe), dérogation et surtaxe selon la règle habituelle du rattrapage.

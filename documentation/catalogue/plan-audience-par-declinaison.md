@@ -1,5 +1,7 @@
 # L'audience par déclinaison — plan
 
+> **État (vérifié le 2026-12-18)** : AD1 et AD2 bâtis et commités (`aec4dc396`, migration `20261124210000_l_audience_par_declinaison`) ; rien ne reste.
+>
 > **Plan**, ouvert et contredit par `vitruve` le 2026-11-24, sur la demande de Hugo : le cookie des
 > formules doit pouvoir être une **déclinaison** du cookie vendu, réservée au
 > réassort des boutiques, et non une fiche à part. Suite de

@@ -1,12 +1,6 @@
 # Une société suspendue commande au prix pro, réglée par carte
 
-> 📝 Plan du 2026-11-03, doc-first : rien n'est bâti. Hugo : « on va rester
-> simple et passer les sociétés suspendues au prix pro » ; « première option
-> [son tarif à elle : mercuriale, paliers, promotions pros] mais règlement
-> carte pour suspendue ». Revient sur la décision du lot P0
-> ([`plan-pros-en-cours-d-inscription.md`](plan-pros-en-cours-d-inscription.md) § 4, Q9 :
-> « suspendue → public, le moins coûteux à se tromper »). Touche l'argent et
-> l'audience : contredit par `vitruve` avant Hugo.
+> **État (vérifié le 2026-12-18)** : S1 bâti, commité et en production (`52229ef26`) : une société suspendue est servie au prix pro, réglée par carte ; revient sur la décision Q9 de [`plan-pros-en-cours-d-inscription.md`](plan-pros-en-cours-d-inscription.md) § 4. Reste ce que le § 5 laisse ouvert.
 
 ## 1. La règle
 
@@ -54,7 +48,7 @@
 
 ## 4. Le lot
 
-**S1** ✅ bâti le 2026-11-03, non commité — la règle (`companyServiceOf`) et tout lecteur parallèle trouvé au §2 ;
+**S1** ✅ bâti (`52229ef26`) — la règle (`companyServiceOf`) et tout lecteur parallèle trouvé au §2 ;
 les messages et textes du §3 ; les tests (P0, golden master) ; la doc P0
 annotée (la décision Q9 est révisée, datée). Après T2/T3 du plan du total vu,
 ou avant sur décision de Hugo.

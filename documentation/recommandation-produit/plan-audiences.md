@@ -1,31 +1,7 @@
 # Plan — les audiences de la clientèle
 
-> 📐 **Doc-first, rien n'est bâti** (Hugo, 2026-10-18 : « on trie les
-> audiences alors ? », puis « fais le plan des audiences »). Après le lot R0 de
-> [`plan-recommandation-de-produits.md`](plan-recommandation-de-produits.md).
-> Chaque affirmation sur l'existant a été **ouverte le 2026-10-18** ; ce qui ne
-> l'a pas été est dit « non vérifié ».
->
-> **Hors argent, hors migration de données, hors frontière de sécurité** : pas
-> de `vitruve` d'office (CLAUDE.md §9 bis). Le seul point sensible est le
-> passage de l'agrégé à la personne (§5) — il est exclu de ce plan.
->
-> ✅ **A1 bâti le 2026-10-18** (non commité à l'écriture de ces lignes) :
-> le tableau des segments sûrs, décrit au présent dans
-> [`audiences.md`](audiences.md). Ce qui a été lu pour le bâtir est au §8 ;
-> le regroupement NAF y attend la décision de Hugo (Q4). A2–A4 restent.
->
-> ✅ **A3 bâti le 2026-10-18** (non commité à l'écriture de ces lignes) : la
-> langue de la commande et le profil de séjour **estimé**, décrits au présent
-> dans [`audiences.md`](audiences.md) §2 bis ; les décisions prises au lot sont
-> au §9. A2 et A4 restent.
->
-> **Relu le 2026-10-18 au soir** : R0, dont dépend A1, est bâti (les compteurs
-> d'audience anonymes de `growth`) ; rien de ce plan ne l'était alors. Ne pas confondre
-> ces segments de **clientèle** avec l'**audience d'un article** (`pro`,
-> `public`, `both`), qui dit à qui il est vendu, ni avec celle d'une règle du
-> staff ([`suggestions-du-staff.md`](suggestions-du-staff.md)), qui dit à qui
-> elle s'adresse.
+> **État (vérifié le 2026-12-18)** : A1 (tableau des segments sûrs, `72b436c00`) et A3 (langue de la commande, profil de séjour estimé, `8692dc01f`) bâtis, commités et en production, décrits dans [`audiences.md`](audiences.md) ; restent A2 et A4, et le regroupement NAF attend la décision de Hugo (Q4).
+> Hors argent, hors migration de données, hors frontière de sécurité : pas de `vitruve` d'office. Ne pas confondre ces segments de **clientèle** avec l'**audience d'un article** (`pro`, `public`, `both`) ni avec celle d'une règle du staff ([`suggestions-du-staff.md`](suggestions-du-staff.md)).
 
 ## 1. Ce qu'on veut
 

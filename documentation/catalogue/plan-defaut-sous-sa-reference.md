@@ -1,8 +1,10 @@
 # Plan : la déclinaison par défaut se vend sous sa propre référence
 
+> **État (vérifié le 2026-12-18)** : bâti et commité selon la révision 3, sans alias (`3178852f9`, migrations `20261029180000` puis `20261030140000`) : `shopSkuOf(item) = item.sku` ; rien ne reste.
+>
 > 📐 **Révision 2 du 2026-10-29. Elle remplace la révision 1, écrite le même jour, et intègre le § 6 de `vitruve`.** La raison est un fait nouveau donné par Hugo : « personne n'a encore de tarif négocié ». Aucune mercuriale, règle, plancher, palier, promotion, modèle de prix ni engagement ne vise aujourd'hui une référence de vente en production. La migration des décisions tarifaires disparaît donc. Un **garde-fou** la remplace : il compte et refuse, il ne déplace rien.
 >
-> La décision ne change pas : « B pour de bon ». Désormais `shopSkuOf(item) = item.sku` pour toute déclinaison, et le modèle reste à plat. Ce plan fait suite à [`plan-pro-voit-les-declinaisons.md`](plan-pro-voit-les-declinaisons.md) et à [`plan-declinaisons-en-vignette.md`](plan-declinaisons-en-vignette.md). **Rien n'est bâti.** Le chantier touche encore à l'argent : le garde-fou et la portée `product:` sont en jeu. Il passe donc par `vitruve` (CLAUDE.md § 9 bis), puis par `lecteur-de-migrations` pour chaque migration. Le code a été ouvert le 2026-10-29.
+> La décision ne change pas : « B pour de bon ». Désormais `shopSkuOf(item) = item.sku` pour toute déclinaison, et le modèle reste à plat. Ce plan fait suite à [`plan-pro-voit-les-declinaisons.md`](plan-pro-voit-les-declinaisons.md) et à [`plan-declinaisons-en-vignette.md`](plan-declinaisons-en-vignette.md). Le chantier touche encore à l'argent : le garde-fou et la portée `product:` sont en jeu. Il passe donc par `vitruve` (CLAUDE.md § 9 bis), puis par `lecteur-de-migrations` pour chaque migration. Le code a été ouvert le 2026-10-29.
 
 > 🔴 **Révision 3 du 2026-10-29 au soir — SANS ALIAS (décision de Hugo).** Les
 > § 2 à § 15 décrivent une bascule qui gardait l'ancienne référence comme clé

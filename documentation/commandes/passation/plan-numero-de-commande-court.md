@@ -1,6 +1,6 @@
 # Plan — un numéro de commande court : `ORD-1042`
 
-> **Bâti le 2026-10-23, non commité.** Migration
+> **État (vérifié le 2026-12-18)** : bâti et commité (`f78abfb09`). Migration
 > `20261023210000_le_numero_de_commande_court` (table `order_number_counter`,
 > une ligne, déclencheur `order_number_counter_forward`), `formatOrderNumber`
 > (`lafoliecoffee/orders/domain/services/order-number.ts`), rang pris par

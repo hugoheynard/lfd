@@ -1,6 +1,6 @@
 # Plan — la barre du panier accompagne le parcours
 
-> ✅ **Bâti le 2026-10-27 (non commité).** `OrderContextStore.draft`,
+> ✅ **État (vérifié le 2026-12-18)** : bâti et commité (`362c8e05c`). `OrderContextStore.draft`,
 > `OrderDoors` (`track`/`note`, `resume()`, `startAt()`), `CartBar` (états du
 > brouillon, entrée `docked`), `client/cart/journey-bar/` montée en `@defer`
 > dans le shell, pieds retirés des dialogues du jour et de l'heure. Écarts :

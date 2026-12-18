@@ -1,9 +1,8 @@
 # Vendre le variant, pas le produit — plan
 
-> **Non bâti** (vérifié le 2026-10-16) : l'adaptateur présente encore la
-> déclinaison par défaut sous le SKU produit
-> (`apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/catalog-backed-product-catalog.ts:64`,
-> `:81`). Les comptes du §3 et du §10 sont ceux du 2026-09-13, sur la base de
+> **État (vérifié le 2026-12-18)** : non bâti tel quel, remplacé par [`plan-defaut-sous-sa-reference.md`](plan-defaut-sous-sa-reference.md), qui est bâti.
+>
+> Les comptes du §3 et du §10 sont ceux du 2026-09-13, sur la base de
 > dev.
 
 > Écrit le 2026-09-13, **réécrit le même jour**.

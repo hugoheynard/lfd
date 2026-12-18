@@ -3,16 +3,13 @@
 > 🧭 **Rattaché à la [carte cible](carte-cible-facturation.md)**, qui prime
 > sur ce plan là où ils divergent (§ 4 de la carte).
 
-> ✅ **En production depuis le 2026-12-13** (lots L1 à L6d et L9 : la facture
-> libre, son avoir, le devis, leurs e-mails et le PDF). Restent L7 (le
-> rapprochement), L8 (le lien, Q1 au cabinet) et les prestations (Q7).
+> **État (vérifié le 2026-12-18)** : L1 à L6d et L9 bâtis et commités, sur `main` (la facture libre, son avoir, le devis, leurs e-mails et le PDF) ; restent L7 (le rapprochement), L8 (le lien, Q1 au cabinet) et les prestations (Q7).
 
 > 📝 **Plan à valider par Hugo** (écrit le 2026-12-02 ; **v5 le 2026-12-11** :
 > biens seulement, articles, activités, groupes, remises et frais, acheteur ponctuel au
 > journal VE3 et son rapprochement — § 2.8 à § 2.11, qui priment sur le reste
 > du plan là où ils divergent ; § 2.12 dit ce que la contradiction du
-> 2026-12-11 a changé). Aucune ligne n'est
-> bâtie. Il touche l'argent, la TVA et une migration : il passe par `vitruve`
+> 2026-12-11 a changé). Il touche l'argent, la TVA et une migration : il passe par `vitruve`
 > avant Hugo (CLAUDE.md, § 9 bis). **v3 (même jour)** : posée sur le bloc
 > `invoicing` ([`le-bloc-invoicing.md`](le-bloc-invoicing.md)), dont elle
 > attend le lot B5 ; v3.1 : elle vit dans l'application, pas dans le bloc

@@ -1,9 +1,8 @@
 # Plan — une vignette par déclinaison, et seul le sur mesure s'attribue
 
-> 🟦 Demandé par Hugo le 2026-11-27. **V1, V2, F1, F2 bâtis et partis en
-> production ensemble.** F3 a été bâti (`561f72521`) puis **retiré de dev par
-> un revert** pour ne pas partir avec eux : il se réapplique (`git revert` du
-> revert) une fois l'opération ops appliquée et sa simulation à zéro (§ 4 bis). Contredit
+> **État (vérifié le 2026-12-18)** : V1, V2, F1, F2 bâtis, commités et en production ; F3 ne se réapplique pas, remplacé par [`plan-qui-peut-commander.md`](plan-qui-peut-commander.md).
+>
+> 🟦 Demandé par Hugo le 2026-11-27. Contredit
 > deux fois par `vitruve` le même jour (v1 et v2) ; cette v3 intègre ses
 > objections et les décisions de Hugo qui ont suivi.
 >

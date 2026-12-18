@@ -1,6 +1,8 @@
 # Plan — la matrice des allergènes
 
-> 📐 **Plan v2, rien n'est bâti** (2026-10-20) — contredit par `vitruve` le même
+> **État (vérifié le 2026-12-18)** : AM0 à AM3 bâtis et commités (`930fb347e`, `48ac8ba59`, `f994a7107`) ; rien ne reste.
+>
+> 📐 **Plan v2** (2026-10-20) — contredit par `vitruve` le même
 > jour : trois objections BLOQUANTES corrigées (§6). Suggestion reçue par Hugo, retenue
 > le même jour : « une matrice allergène — chaque produit et les allergènes
 > qu'il comporte — générée depuis les fiches, à réimprimer à chaque

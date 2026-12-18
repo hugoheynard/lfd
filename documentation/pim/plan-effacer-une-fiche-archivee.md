@@ -1,5 +1,7 @@
 # Supprimer une fiche archivée
 
+> **État (vérifié le 2026-12-18)** : le soft delete (v4) est bâti et commité (`c8c52c934`, migration `20261110030000_une_fiche_supprimee`) ; rien ne reste.
+>
 > **Doc-first, 2026-11-10 — version 4, la simple.** Les trois premières
 > versions effaçaient **physiquement** une fiche archivée jamais vendue, et
 > chacune a pris des bloquants de `vitruve` au même endroit : savoir si la

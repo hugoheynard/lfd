@@ -1,9 +1,6 @@
 # Plan — les comptes du comptoir (doc-first, 2026-11-28)
 
-> 📐 **Doc-first : aucune ligne de code.** Le plan touche l'argent (un crédit
-> sans moyen d'encaisser) et une frontière (qui commande à crédit) :
-> **`vitruve` avant Hugo** (CLAUDE.md § 9 bis). Chaque affirmation sur
-> l'existant cite un fichier ouvert le 2026-11-28.
+> **État (vérifié le 2026-12-18)** : K1 à K5 bâtis, commités et en production (`20261128003100_le_compte_ouvert_au_comptoir` et suivantes, page des comptes du comptoir `0e8804b21`/`daf7a8578`) ; rien ne reste des lots du § 5.
 
 ## 1. En deux mots
 

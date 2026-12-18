@@ -1,11 +1,6 @@
 # Plan — le colisage simple, le retrait d'abord
 
-**État : 📐 plan, rien n'est bâti** (2026-11-18). Décisions de Hugo des
-2026-11-17 et 2026-11-18. Contredit deux fois par `vitruve` le 2026-11-18 ;
-ses objections sont reprises dans les décisions (§ 8). La réflexion qui le
-précède : [`reflexion-colisage-simple.md`](reflexion-colisage-simple.md). La
-carte des blocs et de tous les cas de figure :
-[`../commandes/la-chaine-de-la-commande.md`](../commandes/la-chaine-de-la-commande.md).
+> **État (vérifié le 2026-12-18)** : C0 à C4 bâtis, commités et en production (`e6d7601b5` à `36465c4b5`) ; reste C5 (doc d'état, retrait de [`reflexion-colisage-simple.md`](reflexion-colisage-simple.md), carte de la chaîne). Contredit deux fois par `vitruve` (§ 8) ; carte des blocs : [`../commandes/la-chaine-de-la-commande.md`](../commandes/la-chaine-de-la-commande.md).
 
 Chaque affirmation sur l'existant a été ouverte le 2026-11-18 (chemins relatifs
 à `apps/lfd-api/src/`).

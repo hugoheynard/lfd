@@ -1,15 +1,6 @@
 # Plan — l'écoute des estampilles, puis les droits du staff
 
-> **État : 📐 plan, écrit le 2026-12-05**, sur l'ordre décidé par Hugo le même
-> jour : d'abord l'invalidation poussée (lot P6 de
-> [`plan-l-estampille-generique.md`](plan-l-estampille-generique.md), § 12),
-> puis les droits du staff et l'index des auteurs sous un sujet `staff`. Rien
-> n'est bâti. Contredit par `vitruve` avant le bâti (§ 8).
-
-> 🟦 **Bâti et en production le 2026-12-05** (`9a523e7`, après une heure de
-> panne au premier déploiement : `pg` en dépendance de développement). Le
-> suivi de ce qui reste vit dans
-> [`les-lecteurs-du-staff.md`](les-lecteurs-du-staff.md).
+> **État (vérifié le 2026-12-18)** : bâti, commité et en production (`9a523e7`) : l'écoute des estampilles (P6 de [`plan-l-estampille-generique.md`](plan-l-estampille-generique.md)) et les droits du staff sous le sujet `staff` ; le suivi de ce qui reste vit dans [`les-lecteurs-du-staff.md`](les-lecteurs-du-staff.md).
 
 ## En bref
 

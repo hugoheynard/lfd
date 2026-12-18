@@ -1,11 +1,6 @@
 # Plan — l'estampille générique : un seul geste pour cacher un sujet
 
-> **État : 📐 plan, écrit le 2026-12-05**, à la demande de Hugo (« comment
-> mécaniser un peu la pratique pour avoir tout de suite des bonnes logiques de
-> cache sur les nouveaux sujets ? »). Rien n'est bâti. Premier utilisateur :
-> [`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md). Contredit
-> par `vitruve` le 2026-12-05 : deux bloquants et cinq sérieux, intégrés
-> ci-dessous (§ 11).
+> **État (vérifié le 2026-12-18)** : P1 à P6 bâtis, commités et en production (`20261205100000_l_estampille_generique`, porte `cache-stamps`, sujets société, staff et cloche, écoute poussée `9a523e7`) ; P7 (liste des tables sensibles, `staleWhileRevalidate` refusé) non vérifié. Premier utilisateur : [`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md) ; objections de `vitruve` au § 11.
 
 ## En bref
 

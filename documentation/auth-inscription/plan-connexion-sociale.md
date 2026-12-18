@@ -1,10 +1,6 @@
 # Plan — se connecter avec Google, Facebook ou Apple, et garder son compte
 
-**Statut** : 📐 plan, **version 2 du 2026-09-17**. **Rien n'est bâti.** Déplace
-une **frontière de sécurité** — qui entre dans quel compte — et revient sur une
-décision écrite
-([`architecture-inscription-zero-friction.md`](architecture-inscription-zero-friction.md) :
-« la porte Continue with Google disparaît du parcours »).
+> **État (vérifié le 2026-12-18)** : le lot 0 (le staff n'entre plus par son adresse) est bâti et commité ; le registre `user_identities` et la résolution (lots A, B, D) ne sont pas bâtis. Le rattachement explicite (lot C) est bâti autrement, par [`plan-rattachement-depuis-le-profil.md`](plan-rattachement-depuis-le-profil.md) sur les identités Auth0. Plan v2 du 2026-09-17 ; déplace une **frontière de sécurité**.
 
 La version 1 (rattachement automatique par adresse, sans condition sur le
 compte cible) a été **contredite par `vitruve` : 4 BLOQUANT, 11 SÉRIEUX**. Cette

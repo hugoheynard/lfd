@@ -1,6 +1,8 @@
 # Le bloc des paniers récurrents
 
-> 📝 **Plan, v2 du 2026-11-24. Rien n'est bâti.** Demandé par Hugo le
+> **État (vérifié le 2026-12-18)** : bâti et commité en un lot — le bloc `src/recurring/` et sa migration `20261125090000_le_bloc_des_paniers_recurrents` (`992ee6c3a`).
+
+> 📝 **Plan, v2 du 2026-11-24.** Demandé par Hugo le
 > 2026-11-24 (« la meilleure architecture possible pour ce sujet »). Il porte
 > une migration de **données vivantes** et touche l'argent : contredit une
 > première fois par `vitruve` le même jour (4 bloquants, 7 sérieux, tous

@@ -1,7 +1,6 @@
 # Plan — le retrait du jour sur stock, saisi par le commercial
 
-> **Statut : 🔨 bâti le 2026-11-29 (R1, R2, R2b, R3) — `575fbb7b4`,
-> `ced3c0af9`, `4977097c9`, `3bdec3b47` —, commits locaux, non poussés.**
+> **État (vérifié le 2026-12-18)** : R1, R2, R2b et R3 bâtis et commités (`575fbb7b4`, `ced3c0af9`, `4977097c9`, `3bdec3b47`), poussés sur `dev`.
 > L'e2e `test/commercial-shelf-pickup.e2e-spec.ts` est vert (8 cas), avec dix
 > suites voisines (passation sur stock, Retrait immédiat, file du comptoir,
 > suivi des BL). L'état est décrit dans

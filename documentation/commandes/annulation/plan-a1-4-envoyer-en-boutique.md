@@ -1,6 +1,8 @@
 # Plan A1.4 — envoyer en boutique le pain rendu : une sortie de réserve
 
-> 🟡 **2026-10-25 : A1.4 bâti, pas encore commité.** Migration
+> **État (vérifié le 2026-12-18)** : A1.4 bâti et commité (`a362a3823`).
+
+> 🟢 **A1.4 bâti.** Migration
 > `20261025220000_envoyer_la_reserve_en_boutique` ; `PackingStock.sendToShop`,
 > port `ReserveShopRelease` (`packing/channels/commerce/`), commande
 > `SendReserveToShop` (`lafoliecoffee/resupply/`), route `POST
@@ -12,7 +14,7 @@ admin/reserve-shop-releases/:serviceDay`, panneau « Envoyer en boutique » à
 > la réception d'un « au plus tôt » ne lit pas le lancement. E2E écrits, pas
 > lancés (`apps/lfd-api/test/reserve-sent-to-shop.e2e-spec.ts`).
 
-> **Doc-first, 2026-10-25, troisième version. Rien n'est bâti.** Lot A1.4 du
+> **Doc-first, 2026-10-25, troisième version.** Lot A1.4 du
 > [plan A1](plan-a1-retirer-une-commande-inscrite.md) (§ 4, Q4, Hugo). Rien
 > ne s'encaisse par notre système : la boutique vend à sa propre caisse.
 > Chemins relatifs à `apps/lfd-api/src/`.

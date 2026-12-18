@@ -1,27 +1,7 @@
 # Plan — suivre les pros qui s'inscrivent seuls, et remettre Prospects au propre
 
-> **P1 bâti, pas encore commité (2026-10-25).** Colonne `companies.declared_via`
-> (migration `20261025200000_le_canal_de_declaration`, rattrapée depuis le
-> journal), écrite par `Company.declare()` ; pièces du dossier lues sur la
-> société (`dossierPieces`) ; filtre « Inscrit seul · dossier incomplet » de
-> Comptes clients avec son pipeline (entonnoir, pièce par pièce, « bloqué
-> depuis », bascule inscrits seuls / tous). E2e écrits, pas encore joués.
-
-> **P3 bâti, pas encore commité (2026-10-25).** Prospects = les leads démarchés
-> à une étape ouverte (`ProspectView` refait : établissement, contact,
-> téléphone, e-mail, étape, depuis) ; `hot`/`mid` retirés de la file, du
-> cockpit (plays `rescue`/`nurture` seules) et des stats (KPI, cohortes de
-> sociétés, plus de bandes de chaleur) ; étage Activation retiré ; bouton
-> « Ajouter un établissement démarché ». E2e écrits, pas encore joués.
-
-> **Doc-first, 2026-10-25. Rien n'est bâti.** Demande de Hugo : « une table de
-> suivi des pros qui ont attaqué leur processus d'inscription seuls » ; puis,
-> après discussion : **pas de page neuve**, un filtre dans Comptes clients et
-> les demandes abandonnées dans Prospects ; conservation **90 jours** ; et
-> « mettre au propre la page Prospects, je ne sais pas à quoi sert _Ajouter un
-> lead_ ». Ouvre une route publique qui écrit des données personnelles :
-> `vitruve` avant Hugo (frontière de sécurité). Chemins relatifs à
-> `apps/lfd-api/src/` sauf mention ; affirmations ouvertes le 2026-10-25.
+> **État (vérifié le 2026-12-18)** : P1 (filtre « Inscrit seul · dossier incomplet », `companies.declared_via`) et P3 (Prospects remis au propre) bâtis et commités (`5d8a6b93e`), en production ; P2 (la demande d'ouverture par route publique, lead `self_started`) n'est pas bâti — `vitruve` avant Hugo, frontière de sécurité. Que leurs e2e passent : non vérifié.
+> Chemins relatifs à `apps/lfd-api/src/` sauf mention ; affirmations ouvertes le 2026-10-25.
 
 ## 0. Ce qui existe
 

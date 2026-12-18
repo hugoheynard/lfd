@@ -1,6 +1,8 @@
 # Plan — le lot rejeté par la banque (PSR1 après « Marquer déposé »)
 
-> 🚧 **Bâti le 2026-10-23, pas encore commité.** Décision de Hugo du 2026-10-23,
+> **État (vérifié le 2026-12-18)** : bâti et commité (`2af07d60f`, migrations `20261024070000` et `20261024070100`).
+>
+> Décision de Hugo du 2026-10-23,
 > option (b) : un lot **déposé** dont la banque rejette le **fichier entier**
 > (accusé PSR1, avant toute signature ni exécution) passe dans un état propre,
 > et ses commandes redeviennent à prélever. Contredit par `vitruve` le

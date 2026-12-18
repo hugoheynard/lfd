@@ -1,7 +1,6 @@
 # Plan — `/mon-profil`, la page de la personne
 
-**Statut** : 📐 plan, **version 1 du 2026-09-22**. Le §3 (mot de passe) déplace
-une **frontière de sécurité** → `vitruve` avant de bâtir cette partie-là.
+> **État (vérifié le 2026-12-18)** : P1 à P3 bâtis et commités : `/mon-profil` (identité, méthodes de connexion, compte pro) et `POST /me/password-link` ; rien ne reste du § 5.
 
 > « je pense que mon profil mérite une page structurée plutôt qu'un dialog, ça
 > nous permettra de mieux mettre en page » · « les 3 » — Hugo, 2026-09-22.

@@ -1,6 +1,8 @@
 # Plan A1 — retirer une commande inscrite au plan
 
-> 🟡 **2026-10-25 : A1.3 bâti, pas encore commité.** Les faits durables
+> **État (vérifié le 2026-12-18)** : A1.1 (`0fcb4c89a`), A1.2 (`2135bae0a`), A1.3 (`f1274c3d4`) et A1.4 (`a362a3823`, [plan A1.4](plan-a1-4-envoyer-en-boutique.md)) bâtis et commités.
+
+> 🟢 **A1.3 bâti et commité.** Les faits durables
 > `production.order_withdrawn_after_close` et `packing.sheet_withdrawn`, publiés
 > dans la transaction du retrait, sans abonné, journalisés
 > `production_day.order_withdrawn` / `packing_sheet.withdrawn` (libellés au
@@ -15,7 +17,7 @@
 > lecture pour l'aperçu et le compteur) ; la cloche reste muette quand
 > l'équipe annule elle-même, comme avant. E2E écrits, pas encore passés.
 
-> 🟡 **2026-10-25 : A1.2 bâti, pas encore commité.** Migration
+> 🟢 **A1.2 bâti et commité.** Migration
 > `20261025210000_retirer_une_commande_inscrite` (`order_withdrawal.after_inscription`,
 > `packing_order.withdrawn_at`). Le guichet du fournil prend l'autorisation ;
 > `PackingWithdrawalDesk` (`packing/channels/commerce/`) retire la feuille ou
@@ -28,7 +30,7 @@
 > faits et `order.cancelled` étendu restent au lot A1.3. E2E écrits, pas
 > encore passés.
 
-> 🟡 **2026-10-25 : A1.1 bâti, pas encore commité.** Le réglage
+> 🟢 **A1.1 bâti et commité.** Le réglage
 > `b2c_cancellable_until` (migration `20261025190000_jusqu_ou_un_particulier_annule`),
 > l'écran Réglages › Commandes, et l'autorisation calculée une fois par le
 > noyau (`CancellationAllowanceGate`). `before_packing` ne lève PAS encore le
@@ -36,7 +38,7 @@
 > bâti. Vérifié au bâti : l'arrêt automatique tombe au plus tôt à la fin de la
 > grâce (`production/day/domain/services/latest-order-cutoff.ts`, `planClosesAt`).
 
-> **Doc-first, 2026-10-25. Rien n'est bâti.** Premier lot né de
+> **Doc-first, 2026-10-25.** Premier lot né de
 > l'[étude de l'arrêt du plan](../etude-arret-du-plan-publication.md) (§ 5,
 > « A1 d'abord », Hugo le 2026-10-25). Touche l'argent (remboursement) et deux
 > migrations : contredit par `vitruve` le même jour (§ 6), corrigé ici.

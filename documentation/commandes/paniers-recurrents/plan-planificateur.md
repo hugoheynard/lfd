@@ -1,6 +1,8 @@
 # Le planificateur des paniers récurrents
 
-> 📝 **Plan, rédigé le 2026-11-22. Rien n'est bâti.** Il touche l'argent :
+> **État (vérifié le 2026-12-18)** : R1 à R4 bâtis et commités (`5ab93f773`, `9766608dc`, migrations `20261123140000` et `20261124230000`) ; le bloc qui les reprend est [`plan-bloc-recurrent.md`](plan-bloc-recurrent.md).
+
+> 📝 **Plan, rédigé le 2026-11-22.** Il touche l'argent :
 > contredit par `vitruve` le même jour (3 bloquants, 5 sérieux, tous intégrés,
 > § 9). Toutes les questions sont tranchées par Hugo (§ 8) : le plan est
 > prêt à bâtir, lot par lot.

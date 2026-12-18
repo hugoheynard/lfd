@@ -1,6 +1,6 @@
 # Plan — les rattrapages vivent dans Commandes
 
-📐 Plan du 2026-12-06, rien de bâti.
+> **État (vérifié le 2026-12-18)** : R1 à R4 bâtis et commités — `commandes/rattrapages/` (dialogues, menu « Rattrapage », cadrages) et les redirections des anciennes adresses (`comptabilite/legacy/`) ; le détail par lot n'est pas vérifié.
 
 **Décidé par Hugo le 2026-12-06** : « À constater » et les gestes de
 rattrapage sont des actions métier de la **commande**. Ils vivent dans

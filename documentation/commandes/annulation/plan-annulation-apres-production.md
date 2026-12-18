@@ -2,7 +2,8 @@
 
 > 🔴 **2026-10-25 : la mécanique de ce plan (§ 3.2–3.3) est remplacée par [`plan-a1-retirer-une-commande-inscrite.md`](plan-a1-retirer-une-commande-inscrite.md)** ; ses décisions restent.
 >
-> **État au 2026-10-13 : doc-first, prêt à bâtir, rien n'est bâti.**
+> **État (vérifié le 2026-12-18)** : ce plan n'est pas bâti tel quel ; sa mécanique est remplacée par [`plan-a1-retirer-une-commande-inscrite.md`](plan-a1-retirer-une-commande-inscrite.md), dont les lots A1.1 à A1.4 sont bâtis et commités.
+>
 > `vitruve` l'a contredit le 2026-10-13, et Hugo a répondu « corrige tous les
 > bloquants ». Ce plan s'ajoute à
 > [`annulation-par-le-client.md`](annulation-par-le-client.md), passe par le

@@ -1,8 +1,8 @@
 # Le marqueur « sur mesure » partout — plan
 
-> 🟨 **Partiel, 2026-10-30.** M1 à M4 bâtis le 2026-10-30 (non commités à
-> l'écriture de cette ligne) ; le lot R bâti le 2026-10-30 sur la réponse de
-> Hugo à Q6 (§ 5 ter, non commité à l'écriture de cette ligne). Q1–Q5 et Q7
+> **État (vérifié le 2026-12-18)** : périmé : M1 à M4 et le lot R ont été bâtis et commités, mais reposaient sur `catalog_items.is_made_to_order`, que plus aucun code ne lit ni n'écrit (le sur mesure vit au référentiel, cf. [`plan-fin-du-sur-mesure.md`](plan-fin-du-sur-mesure.md) et [`plan-qui-peut-commander.md`](plan-qui-peut-commander.md)).
+>
+> 🟨 **Partiel, 2026-10-30.** M1 à M4 et le lot R bâtis (§ 5 ter pour R). Q1–Q5 et Q7
 > **décidées par défaut le 2026-10-30, sur mandat de Hugo** (« fais tout ») :
 > les recommandations du plan, § 6. Ce qui suit était doc-first ; les écarts
 > bâtis sont dits en § 5 bis. Origine : Q6 du

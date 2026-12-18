@@ -1,11 +1,12 @@
 # Plan — le pro voit les déclinaisons en vignette
 
+> **État (vérifié le 2026-12-18)** : bâti et commité (L4, `fafe40968`) ; l'option de vignette a depuis disparu, toute déclinaison en vente paraît au rayon ([`plan-fin-du-sur-mesure.md`](plan-fin-du-sur-mesure.md), V1), et le défaut se vend sous sa référence ([`plan-defaut-sous-sa-reference.md`](plan-defaut-sous-sa-reference.md)).
+>
 > 📐 **Doc-first**, écrit le 2026-10-29. Demande de Hugo du jour : le
 > professionnel voit les déclinaisons en vignette comme le particulier, quand
 > elles sont dans son audience. Suite de
 > [`plan-declinaisons-en-vignette.md`](plan-declinaisons-en-vignette.md) § 5,
-> questions 1, 2 et 4. **Rien n'est bâti.** Touche à l'argent : `vitruve` avant
-> Hugo.
+> questions 1, 2 et 4. Touche à l'argent.
 
 > 🔴 **Révisé le 2026-10-29 au soir — le modèle est À PLAT.** Hugo : « tout le
 > monde a un SKU, ça devrait être flat ensuite, mercuriale etc. », puis « la

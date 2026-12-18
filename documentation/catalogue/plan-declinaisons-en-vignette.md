@@ -1,13 +1,15 @@
 # Plan — montrer chaque déclinaison en vignette
 
+> **État (vérifié le 2026-12-18)** : bâti puis retiré : l'option n'existe plus et ses colonnes sont supprimées par la migration `20261127220000_les_vignettes_sans_option` (V2 de [`plan-fin-du-sur-mesure.md`](plan-fin-du-sur-mesure.md)).
+>
 > 🔴 **Option retirée** (Hugo, 2026-11-27 — [`plan-fin-du-sur-mesure.md`](plan-fin-du-sur-mesure.md),
 > lot V1) : toute déclinaison en vente a sa vignette au rayon, sans case à
 > cocher. Le geste, sa route et la section de la fiche n'existent plus ; plus
 > aucun code ne lit ni n'écrit `variants_as_tiles`, dont les deux colonnes
-> partent au lot V2. Le fait `product.variants_as_tiles_changed` reste lisible
+> sont supprimées (V2). Le fait `product.variants_as_tiles_changed` reste lisible
 > au journal. Ce qui suit décrit l'option telle qu'elle a été bâtie.
 
-> 📐 Écrit et bâti le 2026-10-29 (un seul lot, non commité). Demande de Hugo
+> 📐 Écrit et bâti le 2026-10-29 (un seul lot). Demande de Hugo
 > du jour : une option par fiche, « Montrer chaque déclinaison en vignette » ;
 > cochée, chaque déclinaison vivante a sa vignette au rayon ; décochée, seule la
 > déclinaison par défaut, comme avant. « En comportement de base, on va affiner

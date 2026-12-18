@@ -1,6 +1,6 @@
 # Plan — les créneaux du retrait public
 
-> **Statut : 📐 plan, 2026-09-16. Rien n'est bâti.**
+> **État (vérifié le 2026-12-18)** : bâti et commité (`ac106ed1f`, migration `20260916100000_creneaux_publics_de_retrait`) ; ce qui resterait au-delà n'est pas vérifié.
 >
 > **Contredit par `vitruve` le 2026-09-16**, qui a rendu **4 BLOQUANT et 10
 > SÉRIEUX** sur la première version. Le sort de chacun est au §8. Trois des
