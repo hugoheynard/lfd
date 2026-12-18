@@ -208,13 +208,15 @@ describe("moduleOf — la comptabilité", () => {
     expect(moduleOf(type)).toBe(module);
   });
 
-  it("le filtre du module ne ramène que ses vingt-sept préfixes", () => {
+  it("le filtre du module ne ramène que ses vingt-neuf préfixes", () => {
     expect(prefixesOf("comptabilite")).toEqual([
       "legal_entity.",
       "payment_mandate.",
       "payer.billing_mode",
       "payer.collection_means",
       "payer.ledger_code",
+      "payer.card_invoicing",
+      "payer.card_grouped_invoice",
       "accounting_activity.",
       "manual_invoice_article.",
       "manual_quote.",
