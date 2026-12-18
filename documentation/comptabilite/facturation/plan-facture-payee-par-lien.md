@@ -1,6 +1,6 @@
 # Plan — la facture d'une période payée par lien (I0 → I2)
 
-> **Plan**, écrit le 2026-12-18. **I0 bâti** (commit `2b1202b784`), **I1
+> **En production le 2026-12-18** (`fc609f5d11`). **Plan**, écrit le 2026-12-18. **I0 bâti** (commit `2b1202b784`), **I1
 > bâti le 2026-12-18** (§ 4, et ce qui en a été bâti au § 4.4), **I2 bâti
 > le 2026-12-18, API et fronts** (§ 5.5 : ce qui est bâti, les écarts, ce
 > qui reste), **l'e-mail de la facture bâti le 2026-12-18**. Touche
