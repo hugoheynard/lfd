@@ -72,6 +72,9 @@
               (changed)="ticketsMoved()"
             />
           }
+          @if (canReadDoor() && current.sessions.length > 0) {
+            <app-fe-event-door-card [event]="current" [canWrite]="canWriteDoor()" />
+          }
         </div>
       }
     }

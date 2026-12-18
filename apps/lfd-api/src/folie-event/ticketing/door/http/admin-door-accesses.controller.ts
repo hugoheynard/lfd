@@ -2,7 +2,8 @@ import type {
   FolieEventDoorAccessIssuedView,
   FolieEventDoorAccessView,
 } from "../application/door-access.views.js";
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import type { FolieEventDoorCounterView } from "../application/door-counter.views.js";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
@@ -10,14 +11,20 @@ import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { GetDoorCounterQuery } from "../application/get-door-counter.js";
 import { IssueDoorAccessCommand } from "../application/issue-door-access.js";
 import { ListDoorAccessesQuery } from "../application/list-door-accesses.js";
 import { RevokeDoorAccessCommand } from "../application/revoke-door-access.js";
-import { issueDoorAccessSchema, type IssueDoorAccessBody } from "./door-payloads.js";
+import {
+  doorCounterQuerySchema,
+  issueDoorAccessSchema,
+  type DoorCounterQuery,
+  type IssueDoorAccessBody,
+} from "./door-payloads.js";
 
 /**
- * Les accès des téléphones de porte (`plan-e3.md`, § 7.1), sous
+ * Les accès des téléphones de porte et le compteur (`plan-e3.md`, § 7.1), sous
  * `/folie-event/admin` : le droit de la porte, et le mur entre sociétés — une
  * séance ou un accès d'une autre société répond 404.
  */
@@ -52,6 +59,20 @@ export class AdminDoorAccessesController {
   ): Promise<readonly FolieEventDoorAccessView[]> {
     return this.queries.execute<ListDoorAccessesQuery, readonly FolieEventDoorAccessView[]>(
       new ListDoorAccessesQuery(sessionId, staffUserId),
+    );
+  }
+
+  @Get("sessions/:id/door")
+  @AgentRead(
+    "Le compteur de la porte d'une séance de Folie Event : billets entrés et attendus, entrées avec et sans billet, sorties, présents contre le maximum du lieu, et une page des passages signalés (doubles, annulés, d'ailleurs, inconnus, hors service)",
+  )
+  counter(
+    @Param("id") sessionId: string,
+    @Query(new ZodQuery(doorCounterQuerySchema)) page: DoorCounterQuery,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventDoorCounterView> {
+    return this.queries.execute<GetDoorCounterQuery, FolieEventDoorCounterView>(
+      new GetDoorCounterQuery(sessionId, page, staffUserId),
     );
   }
 

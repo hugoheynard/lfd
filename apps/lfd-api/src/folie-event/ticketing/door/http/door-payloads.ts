@@ -1,9 +1,10 @@
+import type { IssueFolieEventDoorAccessPayload } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 /** La forme seulement : le nom de la porte se juge au domaine. */
 export const issueDoorAccessSchema = z.strictObject({
   label: z.string(),
-});
+}) satisfies z.ZodType<IssueFolieEventDoorAccessPayload>;
 export type IssueDoorAccessBody = z.infer<typeof issueDoorAccessSchema>;
 
 /** Le code lu dans le QR d'ouverture. */
@@ -69,3 +70,13 @@ export const doorPassagesSchema = z.strictObject({
     .max(MAX_DOOR_PASSAGES, `au plus ${String(MAX_DOOR_PASSAGES)} passages par envoi`),
 });
 export type DoorPassagesBody = z.infer<typeof doorPassagesSchema>;
+
+const FLAGGED_PAGE = 50;
+const FLAGGED_PAGE_MAX = 200;
+
+/** Une page bornée des passages signalés du compteur. */
+export const doorCounterQuerySchema = z.strictObject({
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(FLAGGED_PAGE_MAX).default(FLAGGED_PAGE),
+});
+export type DoorCounterQuery = z.infer<typeof doorCounterQuerySchema>;

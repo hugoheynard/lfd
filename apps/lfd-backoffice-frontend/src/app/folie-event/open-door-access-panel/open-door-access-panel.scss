@@ -1,0 +1,18 @@
+.content,
+.code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.code {
+  align-items: center;
+  /* Lu à bout de bras par un téléphone : le QR prend la place. */
+  --app-qr-size: 16rem;
+}
+
+.text {
+  font-size: var(--fold-text-lg);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

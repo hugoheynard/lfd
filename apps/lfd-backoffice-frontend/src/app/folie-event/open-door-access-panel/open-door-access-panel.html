@@ -1,0 +1,51 @@
+<fold-panel-header title="Ouvrir un accès" [subtitle]="data().sessionLabel" closeLabel="Fermer" />
+<fold-panel-body>
+  @if (issued(); as access) {
+    <div class="content" data-issued>
+      <fold-callout variant="warning" announce>
+        Ce code expire à {{ expiresAt() }}, dans 15 minutes, et ne se revoit pas : faites-le lire au
+        téléphone de « {{ label().trim() }} » avant de fermer ce panneau.
+      </fold-callout>
+      <div class="code">
+        <app-qr-code [url]="access.openingCode" />
+        <code class="text" data-code>{{ access.openingCode }}</code>
+      </div>
+    </div>
+  } @else {
+    <form id="open-door-access" class="content" (submit)="$event.preventDefault(); submit()">
+      <fold-input
+        label="Nom de la porte"
+        required
+        autocomplete="off"
+        placeholder="Porte B"
+        hint="Il nomme le téléphone dans la liste des accès et dans les passages signalés."
+        [(value)]="label"
+      />
+      @if (gesture.refusal(); as message) {
+        <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+      }
+    </form>
+  }
+</fold-panel-body>
+<fold-panel-footer>
+  @if (issued() === null) {
+    <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+      Fermer
+    </button>
+    <button
+      foldButton
+      type="submit"
+      form="open-door-access"
+      intent="primary"
+      [disabled]="!canSubmit()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      Ouvrir l’accès
+    </button>
+  } @else {
+    <button foldButton type="button" intent="primary" (click)="close()" data-done>
+      Le code est lu
+    </button>
+  }
+</fold-panel-footer>

@@ -1,0 +1,26 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="La porte"
+      subtitle="Les entrées et les sorties de chaque séance, et les téléphones qui scannent."
+    />
+    @if (chosen(); as session) {
+      @if (sessions().length > 1) {
+        <fold-listbox
+          label="Séance"
+          [options]="sessions()"
+          [value]="session.value"
+          (selectionChange)="sessionId.set($event)"
+        />
+      }
+      <app-fe-door-counter [sessionId]="session.value" />
+      <app-fe-door-accesses
+        [sessionId]="session.value"
+        [sessionLabel]="session.label"
+        [canWrite]="canWrite()"
+        [openable]="openable()"
+      />
+    }
+  </div>
+</fold-card>

@@ -1,0 +1,37 @@
+.content,
+.accesses,
+.access {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  gap: var(--fold-space-sm);
+}
+
+.accesses {
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.access {
+  align-items: flex-start;
+  gap: var(--fold-space-xs);
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.label {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.detail {
+  color: var(--fold-color-text-muted);
+}

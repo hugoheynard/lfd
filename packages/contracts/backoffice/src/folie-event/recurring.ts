@@ -24,6 +24,7 @@ import type {
   OfferFolieEventTicketsPayload,
   SetFolieEventOfferQuotaPayload,
 } from "./ticketing.js";
+import type { IssueFolieEventDoorAccessPayload } from "./door.js";
 
 /** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
 
@@ -191,5 +192,6 @@ export type FolieEventRequestBody =
   | OfferFolieEventTicketsPayload
   | CancelFolieEventTicketPayload
   | SetFolieEventOfferQuotaPayload
+  | IssueFolieEventDoorAccessPayload
   /** Les poses d'accès, sans corps. */
   | Readonly<Record<string, never>>;

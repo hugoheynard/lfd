@@ -5,6 +5,11 @@ import { ProgrammeReadingsModule } from "../programme/channels/programme-reading
 import { RecordDoorPassagesHandler } from "./door/application/record-door-passages.js";
 import { DoorPassageLedger } from "./door/domain/ports/door-passage-ledger.js";
 import { DoorPresenceReader } from "./door/domain/ports/door-presence.reader.js";
+import { GetDoorCounterHandler } from "./door/application/get-door-counter.js";
+import { DoorFlaggedPassagesReader } from "./door/domain/ports/door-flagged-passages.reader.js";
+import { DoorTicketTallyReader } from "./door/domain/ports/door-ticket-tally.reader.js";
+import { PrismaDoorFlaggedPassagesReader } from "./door/infrastructure/prisma-door-flagged-passages.reader.js";
+import { PrismaDoorTicketTallyReader } from "./door/infrastructure/prisma-door-ticket-tally.reader.js";
 import { PrismaDoorPassageLedger } from "./door/infrastructure/prisma-door-passage-ledger.js";
 import { PrismaDoorPresenceReader } from "./door/infrastructure/prisma-door-presence.reader.js";
 import { TicketEntries } from "./tickets/domain/ports/ticket-entries.js";
@@ -125,6 +130,8 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: DoorTicketSearch, useClass: PrismaDoorTicketSearch },
     { provide: DoorPassageLedger, useClass: PrismaDoorPassageLedger },
     { provide: DoorPresenceReader, useClass: PrismaDoorPresenceReader },
+    { provide: DoorTicketTallyReader, useClass: PrismaDoorTicketTallyReader },
+    { provide: DoorFlaggedPassagesReader, useClass: PrismaDoorFlaggedPassagesReader },
     { provide: TicketEntries, useClass: PrismaTicketEntries },
     {
       provide: AccessTokens,
@@ -161,6 +168,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     ListDoorChangesHandler,
     SearchDoorTicketsHandler,
     RecordDoorPassagesHandler,
+    GetDoorCounterHandler,
   ],
 })
 export class FolieEventTicketingModule {}

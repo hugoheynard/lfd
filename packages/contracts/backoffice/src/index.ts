@@ -2891,3 +2891,15 @@ export type {
   OfferFolieEventTicketsPayload,
   SetFolieEventOfferQuotaPayload,
 } from "./folie-event/ticketing.js";
+export type {
+  FolieEventDoorAccessIssuedView,
+  FolieEventDoorAccessState,
+  FolieEventDoorAccessView,
+  FolieEventDoorCounterView,
+  FolieEventDoorFlaggedPageView,
+  FolieEventDoorFlaggedPassageView,
+  FolieEventDoorFlaggedTicketView,
+  FolieEventDoorPassageKind,
+  FolieEventDoorPassageOutcome,
+  IssueFolieEventDoorAccessPayload,
+} from "./folie-event/door.js";

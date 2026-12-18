@@ -4,7 +4,7 @@ import type {
 } from "../../../../platform/database/client/client.js";
 import { oneOf } from "../../tickets/infrastructure/ticket.mapper.js";
 import type { DoorPassage, DoorPassageKind, DoorPassageOutcome } from "../domain/door-passage.js";
-import type { DoorPassageChange } from "../domain/door-roster.js";
+import { doorPassageChange, type DoorPassageChange } from "../domain/door-roster.js";
 
 const KINDS: readonly DoorPassageKind[] = ["ticket_entry", "walk_in", "exit"];
 const OUTCOMES: readonly DoorPassageOutcome[] = [
@@ -35,9 +35,7 @@ export function doorPassageOf(row: PassageRow): DoorPassage {
 
 /** Le passage, tel que les autres portes l'apprennent. */
 export function doorPassageChangeOf(row: PassageRow): DoorPassageChange {
-  const { accessId, clientId, kind, ticketId, outcome, deviceAt, afterService } =
-    doorPassageOf(row);
-  return { accessId, clientId, kind, ticketId, outcome, deviceAt, afterService };
+  return doorPassageChange(doorPassageOf(row));
 }
 
 /** Le passage → la ligne ; `rev` est posé au commit par le déclencheur. */

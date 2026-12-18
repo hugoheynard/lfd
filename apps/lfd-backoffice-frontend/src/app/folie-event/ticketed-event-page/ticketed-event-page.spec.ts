@@ -4,7 +4,17 @@ import type { FolieEventEventView, StaffPermission } from '@lfd/backoffice-contr
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
-import { company, event, notifyDouble, permissions, settle, venue } from '../__tests__/fixtures';
+import {
+  company,
+  doorCounter,
+  event,
+  notifyDouble,
+  permissions,
+  session,
+  settle,
+  venue,
+} from '../__tests__/fixtures';
+import { DoorService } from '../data/door.service';
 import { EventCopyPanel } from '../event-copy-panel/event-copy-panel';
 import { ProgrammeService } from '../data/programme.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
@@ -41,6 +51,10 @@ async function render(
       provider,
       permissions(...granted),
       { provide: TicketingService, useValue: TICKETING },
+      {
+        provide: DoorService,
+        useValue: { counter: async () => doorCounter(), accesses: async () => [] },
+      },
       { provide: TicketedEventsService, useValue: { one } },
       {
         provide: ProgrammeService,
@@ -78,6 +92,18 @@ describe('TicketedEventPage', () => {
     ]);
     expect(granted.root.querySelector('app-fe-event-guests-card')).not.toBeNull();
     expect(granted.root.querySelector('app-fe-event-offers-card')).not.toBeNull();
+  });
+
+  it('la porte ne s’affiche qu’avec son droit, et pour un événement qui a des séances', async () => {
+    const held = event({ sessions: [session('s_1')] });
+    const without = await render(held);
+    expect(without.root.querySelector('app-fe-event-door-card')).toBeNull();
+    TestBed.resetTestingModule();
+    const granted = await render(held, undefined, [
+      'folie_event_programme:read',
+      'folie_event_door:read',
+    ]);
+    expect(granted.root.querySelector('app-fe-event-door-card')).not.toBeNull();
   });
 
   it('relit l’événement quand une carte a enregistré ; un échec de relecture se dit', async () => {

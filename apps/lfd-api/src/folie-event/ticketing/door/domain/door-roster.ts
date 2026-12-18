@@ -43,6 +43,26 @@ export interface DoorRoster {
 export type DoorPassageChange = Omit<DoorPassage, "legalEntityId" | "sessionId" | "receivedAt">;
 
 /**
+ * Le passage tel que les portes l'apprennent. Un billet classé `foreign` ou
+ * `unknown` n'y est pas nommé : son identifiant vient du téléphone ou d'un QR
+ * d'une autre société, et le rendre dirait qu'il existe ailleurs. Aucune
+ * porte n'en a besoin — celle qui l'a envoyé reçoit son classement.
+ */
+export function doorPassageChange(passage: DoorPassage): DoorPassageChange {
+  const { accessId, clientId, kind, ticketId, outcome, deviceAt, afterService } = passage;
+  const hidden = outcome === "foreign" || outcome === "unknown";
+  return {
+    accessId,
+    clientId,
+    kind,
+    ticketId: hidden ? null : ticketId,
+    outcome,
+    deviceAt,
+    afterService,
+  };
+}
+
+/**
  * Une page de changements : billets et passages, par ordre de numéro.
  * `complete` : la page dit tout jusqu'au curseur courant ; sinon le
  * téléphone redemande depuis `cursor`.

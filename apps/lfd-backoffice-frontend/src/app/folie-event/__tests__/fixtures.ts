@@ -1,5 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import type {
+  FolieEventDoorAccessView,
+  FolieEventDoorCounterView,
+  FolieEventSessionView,
   FolieEventCalendarDayView,
   FolieEventCompanyView,
   FolieEventEventView,
@@ -172,4 +175,54 @@ export function notifyDouble() {
 /** Laisse passer les promesses en cours (un chargement lancé par un effet). */
 export function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+export function session(id: string, startsAt = '2030-01-10T21:00:00.000Z'): FolieEventSessionView {
+  return {
+    id,
+    day: '2030-01-10',
+    startTime: '22:00',
+    durationMinutes: 240,
+    doorsMinutesBefore: 30,
+    capacity: 100,
+    startsAt,
+    endsAt: '2030-01-11T01:00:00.000Z',
+    exceedsVenue: false,
+  };
+}
+
+export function doorAccess(
+  change: Partial<FolieEventDoorAccessView> = {},
+): FolieEventDoorAccessView {
+  return {
+    id: 'da_1',
+    label: 'Porte B',
+    state: 'opened',
+    createdAt: '2030-01-10T20:00:00.000Z',
+    createdBy: 'st_1',
+    openingExpiresAt: '2030-01-10T20:15:00.000Z',
+    openedAt: '2030-01-10T20:05:00.000Z',
+    scanUntil: '2030-01-11T01:00:00.000Z',
+    depositUntil: '2030-01-11T13:00:00.000Z',
+    revokedAt: null,
+    ...change,
+  };
+}
+
+export function doorCounter(
+  change: Partial<FolieEventDoorCounterView> = {},
+): FolieEventDoorCounterView {
+  return {
+    entered: 40,
+    expected: 100,
+    ticketEntries: 41,
+    walkIns: 5,
+    exits: 6,
+    present: 40,
+    maxAttendance: 200,
+    overMaximum: false,
+    negative: false,
+    flagged: { items: [], total: 0, offset: 0, limit: 20 },
+    ...change,
+  };
 }

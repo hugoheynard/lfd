@@ -87,6 +87,7 @@
   "packages/contracts/backoffice/src/delivery-stop-decision.ts": "backoffice",
   "packages/contracts/backoffice/src/dev-seed.ts": "backoffice",
   "packages/contracts/backoffice/src/export-reader-keys.ts": "backoffice",
+  "packages/contracts/backoffice/src/folie-event/door.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/event.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/programme.ts": "backoffice",
   "packages/contracts/backoffice/src/folie-event/recurring.ts": "backoffice",

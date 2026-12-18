@@ -26,6 +26,7 @@ import { type ProgrammeChoices, ProgrammeService } from '../data/programme.servi
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { EventCopyPanel, type EventCopyPanelData } from '../event-copy-panel/event-copy-panel';
 import { EventDetailsCard } from '../event-details-card/event-details-card';
+import { EventDoorCard } from '../event-door-card/event-door-card';
 import { EventGuestsCard } from '../event-guests-card/event-guests-card';
 import { EventOffersCard } from '../event-offers-card/event-offers-card';
 import { EventSeatsCard } from '../event-seats-card/event-seats-card';
@@ -46,6 +47,7 @@ type LoadState = 'loading' | 'error' | 'ready';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EventDetailsCard,
+    EventDoorCard,
     EventGuestsCard,
     EventOffersCard,
     EventSeatsCard,
@@ -84,6 +86,8 @@ export class TicketedEventPage {
   protected readonly canWriteGuests = computed(() =>
     this.permissions.can('folie_event_guests:write'),
   );
+  protected readonly canReadDoor = computed(() => this.permissions.can('folie_event_door:read'));
+  protected readonly canWriteDoor = computed(() => this.permissions.can('folie_event_door:write'));
   /** Monte quand un billet est offert ou annulé : les cartes de la billetterie se relisent. */
   protected readonly ticketing = signal(0);
   protected readonly canCopy = computed(

@@ -1,0 +1,115 @@
+<section class="content" aria-labelledby="door-counter">
+  <fold-element-title variant="caps" title="Le compteur" [level]="3" headingId="door-counter">
+    <button
+      titleAction
+      foldButton
+      emphasis="soft"
+      icon="reload"
+      [disabled]="state() === 'loading'"
+      (click)="load()"
+      data-reload
+    >
+      Actualiser
+    </button>
+  </fold-element-title>
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du compteur…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Le compteur n’a pas pu être lu">
+        <button foldButton (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (counter(); as door) {
+        @if (door.overMaximum) {
+          <fold-callout variant="alert" announce data-over-maximum>
+            Maximum du lieu dépassé : {{ door.present }} présents pour {{ door.maxAttendance }}.
+            Personne n’est refusé à la porte ; c’est à l’équipe de décider.
+          </fold-callout>
+        }
+        @if (door.negative) {
+          <fold-callout variant="warning" announce data-negative>
+            Compte négatif : des sorties sont arrivées avant les entrées d’une autre porte. Les
+            présents s’affichent à zéro jusqu’à ce qu’elles arrivent.
+          </fold-callout>
+        }
+        @if (door.maxAttendance !== null) {
+          <div class="row">
+            <fold-meter
+              label="Présents"
+              [value]="door.present"
+              [max]="door.maxAttendance"
+              [tone]="presentTone()"
+            />
+            <span class="muted"
+              >{{ door.present }} sur {{ door.maxAttendance }}, maximum du lieu</span
+            >
+          </div>
+        }
+        <dl class="figures">
+          <div>
+            <dt>Billets entrés</dt>
+            <dd data-entered>{{ door.entered }} sur {{ door.expected }} attendus</dd>
+          </div>
+          @if (door.maxAttendance === null) {
+            <div>
+              <dt>Présents</dt>
+              <dd>{{ door.present }} · le lieu n’a pas de maximum</dd>
+            </div>
+          }
+          <div>
+            <dt>Entrées sans billet</dt>
+            <dd>{{ door.walkIns }}</dd>
+          </div>
+          <div>
+            <dt>Sorties</dt>
+            <dd>{{ door.exits }}</dd>
+          </div>
+        </dl>
+
+        <fold-element-title
+          variant="caps"
+          title="Les passages signalés"
+          subtitle="Les plus récemment reçus d’abord. L’heure de la porte est celle du téléphone."
+          [level]="3"
+        />
+        <ul class="passages" aria-label="Passages signalés">
+          @for (row of flagged(); track row.key) {
+            <li class="passage" data-flagged>
+              <span class="reasons">{{ row.reasons }}</span>
+              <span>{{ row.kind }} · {{ row.door }}</span>
+              @if (row.ticket; as ticket) {
+                <span data-ticket>Billet {{ ticket }}</span>
+              }
+              <span class="muted">
+                {{ row.deviceAt }} selon la porte · reçu le {{ row.receivedAt }}
+              </span>
+            </li>
+          } @empty {
+            <li>
+              <fold-empty-state
+                title="Rien à signaler"
+                subtitle="Un doublon, un billet annulé, d’ailleurs ou inconnu, ou un passage après le service s’affichent ici."
+              >
+                <fold-icon empty-icon name="check-circle" />
+              </fold-empty-state>
+            </li>
+          }
+        </ul>
+        @if (flaggedTotal() > pageSize) {
+          <fold-paginator
+            [currentPage]="page()"
+            [totalItems]="flaggedTotal()"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[]"
+            [siblingCount]="1"
+            [labels]="paginatorLabels"
+            (pageChange)="page.set($event)"
+          />
+        }
+      }
+    }
+  }
+</section>
