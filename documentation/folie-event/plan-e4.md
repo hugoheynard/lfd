@@ -9,6 +9,10 @@
 > back-office** ; les écrans d'achat sont ceux du plan des écrans. 🔴 Il touche à
 > **l'argent** et ouvre une **frontière** (`folie-event → payment`) : il passe par
 > `vitruve` avant Hugo (`CLAUDE.md`, § 9 bis). Les questions pour Hugo sont au § 3.
+>
+> ⚠️ **L'ordre des verrous est celui de [`plan-e5.md`](plan-e5.md) § 6.0** (2026-12-18) : l'événement
+> d'abord, pris en partage par `lockSubject`, et `onPaid` refuse une soirée annulée. Les § 5.2 et
+> 5.3 ci-dessous se lisent avec cette correction.
 
 # Partie 1 — En simple
 
