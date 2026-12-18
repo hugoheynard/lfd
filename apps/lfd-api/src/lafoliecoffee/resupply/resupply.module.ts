@@ -157,7 +157,7 @@ import { PrismaCounterStockTracking } from "./infrastructure/prisma-counter-stoc
  * Depuis le plan du jour J (L2, 2026-11-02), le stock est DÉCOMPTÉ : les
  * prélèvements des commandes sur stock (`ShelfDrawsReader`, déclaré ici,
  * implémenté par `orders` qui possède les lignes, relié par
- * `appBootstrap/shelf-draws-feed.module.ts` depuis le 2026-11-03) et le
+ * `appBootstrap/wiring/lafoliecoffee/shelf-draws-feed.module.ts` depuis le 2026-11-03) et le
  * verrou du stock (`ShelfStockLock`). Le module ne lit toujours aucune table
  * des commandes lui-même.
  */

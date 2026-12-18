@@ -375,7 +375,7 @@ flowchart LR
   `renderAccountBankCsv` (16 colonnes, `;` séparateur sans terminateur, CRLF).
 - **Lecture des RIB** : `AccountsForBankExportReader`, déclaré par la
   comptabilité, implémenté par `payments` (descelle), relié dans
-  `appBootstrap/debtor-mandate.module.ts`. Compte sans BIC : écarté et nommé.
+  `appBootstrap/wiring/lafoliecoffee/debtor-mandate.module.ts`. Compte sans BIC : écarté et nommé.
 - **Tables** (migration `20261023235000_l_export_des_comptes_pour_la_banque`,
   additive) : `account_bank_export`, `account_bank_export_line`,
   `known_bank_account` — empreintes seulement, jamais d'IBAN ; auteurs au

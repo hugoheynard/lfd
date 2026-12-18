@@ -726,7 +726,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `StaffDirectory` : l'accès aux fonctionnalités fige l'auteur d'un écart par
   // le même port que la certification d'un KBIS (2026-09-14).
   exports: [
-    // Le numéro des comptes clients, relié au registre par `appBootstrap/day-version-sources.module.ts`.
+    // Le numéro des comptes clients, relié au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     CompaniesVersionSource,
     SiteGesturePublisher,
     // N4e (2026-10-20) : les paniers récurrents nomment leur site et murent

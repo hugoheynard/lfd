@@ -99,7 +99,7 @@ par le value object de la fiche, avec le geste de sortie : « Exportez la fiche 
   nom de l'événement, fiches dans l'ordre, octets lus au stockage) et
   `InForceFunctionSheetsReader` (la même chose sans les octets, pour la
   fenêtre d'impression). `events` les implémente
-  (`events/channels/production/`), `appBootstrap/events-feed.module.ts` les
+  (`events/channels/production/`), `appBootstrap/wiring/production/events-feed.module.ts` les
   relie. Le filtre « concerne `lafoliecoffee` » est dans l'implémentation.
   `production → events` reste interdit : le fournil ne sait pas qui lui
   fournit des fiches.

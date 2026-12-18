@@ -50,7 +50,7 @@ sequenceDiagram
 - **Chaque contexte métier déclare la sienne**, construite sur ses propres
   adaptateurs. **`appBootstrap` les relie** sous le jeton
   `POST_DEPLOY_OPERATIONS`
-  (`apps/lfd-api/src/appBootstrap/post-deploy-operations.module.ts`,
+  (`apps/lfd-api/src/appBootstrap/wiring/platform/post-deploy-operations.module.ts`,
   `@Global` parce que `ops` ne peut pas importer la racine). L'ordre de la
   liste est l'ordre d'affichage et d'exécution.
 - **`ops` montre et déclenche** (`apps/lfd-api/src/ops/post-deploy/`) : le

@@ -27,7 +27,7 @@ import { catalogueAudience } from "./referential-operations.js";
  * **Le référentiel — les fiches, leurs déclinaisons, les familles et les
  * révisions.** Écrits par les handlers du PIM (`pim/catalogue/`), par
  * `PimJournal.trace()` ; la clé `blast` y est versée par le journal du
- * référentiel (`appBootstrap/journal.module.ts`) quand le handler connaît la
+ * référentiel (`appBootstrap/wiring/platform/journal.module.ts`) quand le handler connaît la
  * portée.
  *
  * ## Lot B du plan des phrases (2026-09-19)

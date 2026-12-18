@@ -214,7 +214,7 @@ plan à part.
   (`on-handed-to-packing.handler.ts`). Les corrections publiées avant ce lot se
   rattrapent au déploiement, pour les journées non closes, par
   `OutputCorrectionsReader` (`production/channels/packing/output-corrections.reader.ts`,
-  relié dans `appBootstrap/packing-feed.module.ts`).
+  relié dans `appBootstrap/wiring/production/packing-feed.module.ts`).
 
 - **Bâti en C4 (2026-11-18), ce que le plan ne disait pas :**
   - le fait du fournil ne sert que de **signal** : l'abonné relit les cumuls

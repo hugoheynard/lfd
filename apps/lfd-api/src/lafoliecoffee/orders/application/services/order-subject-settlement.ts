@@ -34,7 +34,7 @@ const ORDER_SCREEN = "/commandes";
 /**
  * **La commande, sujet du bloc `card-payment`** (plan
  * `documentation/payment/le-bloc-payment.md`) — l'implémentation `order` du canal retour, reliée par
- * `appBootstrap/card-payment-feed.module.ts`.
+ * `appBootstrap/wiring/payment/card-payment-feed.module.ts`.
  *
  * Ce que faisait `ConfirmOrderPaymentHandler` (retiré au lot P0.c2), mais
  * APPELÉ par le webhook des cartes, dans SA transaction : le verrou de la

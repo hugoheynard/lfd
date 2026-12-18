@@ -12,7 +12,7 @@ import { restitutionOf } from "./voucher-restitution-outcome.js";
  * **L'aperçu de la restitution** pour le détail staff (doc
  * `documentation/commandes/annulation/fusion-du-bon.md`, C3b.5, C3b.7) : la règle pure, sans
  * verrou ni écriture. Implémente le port de lecture que la commande déclare,
- * relié dans `appBootstrap/loyalty-voucher.module.ts`.
+ * relié dans `appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts`.
  *
  * La commande affichée est vivante et porte le bon : elle seule peut le porter
  * (index unique partiel). « Engagé ailleurs » est donc faux par construction.

@@ -81,7 +81,7 @@ ligne et la colonne :
 - **les blocs métier ne l'atteignent que par `payment/channels/`** — aujourd'hui
   le seul `lafoliecoffee`, d'où la case « port uniquement » ;
 - il **déclare** `payment/channels/subjects/`, que chaque bloc sujet
-  implémente et qu'`appBootstrap/card-payment-feed.module.ts` relie.
+  implémente et qu'`appBootstrap/wiring/payment/card-payment-feed.module.ts` relie.
 
 ```
 payment/

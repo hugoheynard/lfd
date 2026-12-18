@@ -91,7 +91,7 @@ fiche au commerce dans la même unité de travail. Les refus sont dans
   `<SKU>-1`) naît inactif sous le nom de la déclinaison, avec tout ce qu'elle
   voyait — réglages propres et hérités, famille, TVA, textes, visuels, et la
   composition en ingrédients (`ProductCompositionCopier`, implémenté par la
-  provenance, relié dans `appBootstrap/cited-allergens-feed.module.ts`).
+  provenance, relié dans `appBootstrap/wiring/pim/cited-allergens-feed.module.ts`).
   L'audience : celle de la déclinaison si elle en a une, sinon celle **posée**
   sur la fiche d'origine (`null` compris). Les conditionnements ne sont pas
   copiés ; les tarifs posés sur l'ancienne référence ne suivent pas. La

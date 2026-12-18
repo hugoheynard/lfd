@@ -37,7 +37,7 @@ import { PrismaOperationSkuCatalogue } from "./infrastructure/prisma-operation-s
  * la source : aucune table neuve.
  *
  * N'exporte que son canal vers la médiathèque (lot 2, O3) : compter et
- * repointer ses images, que `appBootstrap/media-carriers.module.ts` branche.
+ * repointer ses images, que `appBootstrap/wiring/media/media-carriers.module.ts` branche.
  * Le port « décris-moi cette image »
  * (`OperationImageLibrary`) lui est fourni par `OperationImageLibraryModule`,
  * global. Les lectures du miroir ne changent pas.

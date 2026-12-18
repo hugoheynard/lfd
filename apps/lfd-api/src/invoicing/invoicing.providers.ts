@@ -93,8 +93,8 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
 /**
  * **La facture, sujet du bloc `payment`** (`plan-facture-payee-par-lien.md`,
  * § 4.2) : les deux implémenteurs du canal des sujets, exportés pour que la
- * racine de composition les range (`appBootstrap/card-payment-feed.module.ts`,
- * `appBootstrap/pay-link-feed.module.ts`), et ce qu'ils composent.
+ * racine de composition les range (`appBootstrap/wiring/payment/card-payment-feed.module.ts`,
+ * `appBootstrap/wiring/payment/pay-link-feed.module.ts`), et ce qu'ils composent.
  */
 export const INVOICING_CARD_SUBJECT: readonly Provider[] = [
   InvoiceCardReading,

@@ -374,7 +374,7 @@ d'usage (`USE_LABELS`).
 déclaré par le référentiel, lu par lot ; implémenté par le commerce
 (`lafoliecoffee/catalog/infrastructure/prisma-sale-reference-usage.ts`,
 `PrismaSaleReferenceUsage`) ; relié par
-`appBootstrap/sale-reference-usage.module.ts`. Le handler lit le port et
+`appBootstrap/wiring/pim/sale-reference-usage.module.ts`. Le handler lit le port et
 passe la réponse au domaine.
 
 **La lecture de l'écran** : `GET /pim/catalogue/products/:id/sale-unit-usage`

@@ -150,7 +150,7 @@ flowchart LR
 | `pim/channels/media/`      | le référentiel | la médiathèque (`PrismaImageCatalogue`)                                                                                                   |
 | `media/channels/carriers/` | la médiathèque | le référentiel (`PrismaMediaCarriers` : fiches, familles, opérations) **et** la vitrine (`StorefrontMediaCarriers`, dans `appBootstrap/`) |
 
-`appBootstrap/composite-media-carriers.ts` interroge **tous** les porteurs et
+`appBootstrap/wiring/media/composite-media-carriers.ts` interroge **tous** les porteurs et
 additionne leurs réponses. 🔴 **Il échoue dès qu'un seul échoue.** Un porteur
 muet ne vaut pas « zéro emploi » : sans cette règle, une panne de port
 deviendrait un effacement de masse.
@@ -530,7 +530,7 @@ sequenceDiagram
   `20261011140000_le_point_focal_jusqu_a_la_vitrine`). Le contrat public
   (`storefrontImageSchema`, `@lfd/contracts`) sert `focal`, facultatif.
 - **Quand la médiathèque redécrit** : `RefocusStorefrontOnMediaDescribed`
-  (`appBootstrap/storefront-media-focus.ts`, abonné durable
+  (`appBootstrap/wiring/media/storefront-media-focus.ts`, abonné durable
   `storefront.refocus-images`) écoute `media.asset_described`. Il vit dans la
   racine parce que `b2b → media` est hors de la matrice : seule elle voit les
   deux blocs. Il relit le point courant, pas celui du geste — un fait rejoué

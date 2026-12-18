@@ -43,7 +43,7 @@ import {
  * Le prélèvement d'essai et nos établissements (plan
  * `prelevement-sepa.md` § 7 bis). À part du module, qui dépasse déjà la taille
  * d'un fichier. Les mandats (`CollectionMandatesReader`) viennent de
- * `payments`, relié par `appBootstrap/debtor-mandate.module.ts`.
+ * `payments`, relié par `appBootstrap/wiring/lafoliecoffee/debtor-mandate.module.ts`.
  *
  * `CollectionTestReturnTargetsReader` et `CollectionTestRepository` servent
  * aussi l'import des retours (`COLLECTION_RETURN_PROVIDERS`).

@@ -33,7 +33,7 @@ const UNSETTLED = new Set(["pending", "failed"]);
 /**
  * La fidélité engage, rend et solde ses bons pour la commande (plan des
  * points, C3, C4, C5). Implémente le port d'écriture que la commande déclare ;
- * relié dans `appBootstrap/loyalty-voucher.module.ts`.
+ * relié dans `appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts`.
  *
  * Chaque geste suit le même cycle : ouvrir (ou rejoindre) l'unité de travail,
  * prendre le **verrou du titulaire**, RELIRE le bon sous ce verrou, le muter

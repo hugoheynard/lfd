@@ -12,7 +12,7 @@ import type { StoredDocument } from "../../../platform/storage/document-store.js
  * La livraison DÉCLARE, le commerce implémente en relisant l'image par le
  * MÊME chemin que la route du staff (clé sous le mur `(société, adresse)`,
  * type MIME relu dans les octets), relié dans
- * `appBootstrap/delivery-feed.module.ts`.
+ * `appBootstrap/wiring/delivery/delivery-feed.module.ts`.
  */
 export abstract class DeliveryStepPhotosReader {
   /**

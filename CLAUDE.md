@@ -221,7 +221,8 @@ src/
 │                   il OBSERVE et ne possède rien
 ├── platform/     ▸ TECHNIQUE PURE — zéro connaissance métier
 │                   auth, config, database, mailer, bus, http, errors, cache…
-├── appBootstrap/ racine de composition : AppModule + les bindings de ports
+├── appBootstrap/ racine de composition : AppModule à la racine ; les bindings de
+│                   ports dans wiring/<bloc>/, rangés par le bloc qui DÉCLARE le port
 ├── dev/          ▸ L'OUTILLAGE — semis de démonstration ; même bloc que la racine
 │                   pour la porte : semer demande de faire tourner les VRAIS handlers
 └── main.ts
@@ -340,7 +341,7 @@ d'un envoi remis sans avoir été colisé. `handover → packing` reste interdit
 [`documentation/fournil/la-fiche-d-atelier.md`](documentation/fournil/la-fiche-d-atelier.md) §3).
 La production DÉCLARE `OvenWaitingOrdersReader` dans `production/channels/packing/`
 et le colisage l'IMPLÉMENTE (`BoardOvenWaitingOrdersReader`), avec la règle de
-la Supervision (`awaitingProduction`) ; `appBootstrap/packing-feed.module.ts` les
+la Supervision (`awaitingProduction`) ; `appBootstrap/wiring/production/packing-feed.module.ts` les
 relie, comme `PackedOrdersReader`. Le fournil ne lit aucune table du colisage, il
 lit une réponse ; `production → packing` reste interdit. Une panne du colisage ne
 retient pas la fiche d'atelier : `waitingOrders` vaut `null` et la panne est

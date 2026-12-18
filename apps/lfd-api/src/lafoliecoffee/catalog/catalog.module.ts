@@ -246,7 +246,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ShopCatalogueOffers,
     CatalogViewers,
     // Le rayon reconnu passé par le magasin des rayons pro (C2) ; le magasin
-    // lui-même est relié par `appBootstrap/shop-shelf-cache.module.ts`.
+    // lui-même est relié par `appBootstrap/wiring/platform/shop-shelf-cache.module.ts`.
     RecognisedShelf,
     ReservedArticleGuard,
     { provide: ReservationHoldersReader, useClass: PrismaReservationHoldersReader },
@@ -349,7 +349,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // L'historique sort d'ici parce que l'écran de tarification en a besoin : sa
   // lecture datée doit rendre le tarif de CE jour-là, pas celui d'aujourd'hui.
   exports: [
-    // Le numéro de l'écran Catalogue, relié au registre par `appBootstrap/day-version-sources.module.ts`.
+    // Le numéro de l'écran Catalogue, relié au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     CatalogAdminVersionSource,
     CatalogReader,
     ResupplyOnlyArticlesReader,

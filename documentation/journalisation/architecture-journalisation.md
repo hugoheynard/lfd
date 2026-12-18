@@ -94,7 +94,7 @@ rare — celui qui doit être fiable — qui aurait pourri en silence.
 Les blocs métier ne voient pas `growth` (matrice des frontières, CLAUDE.md §3).
 Ils écrivent au port **`Journal`** de la plateforme
 (`platform/journal/journal.ts`, promu là le 2026-08-25), et c'est la racine de
-composition (`appBootstrap/journal.module.ts`) qui le branche sur
+composition (`appBootstrap/wiring/platform/journal.module.ts`) qui le branche sur
 `ActivityRecorder.recordOrFail`. `Journal.append` est donc **toujours
 bloquant**.
 
@@ -436,7 +436,7 @@ Pour ne pas les confondre :
 | Quoi                             | Où                                                                                                                                                 |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Le port des blocs métier         | `apps/lfd-api/src/platform/journal/journal.ts`, `journal-fact.ts`                                                                                  |
-| Le branchement                   | `apps/lfd-api/src/appBootstrap/journal.module.ts`                                                                                                  |
+| Le branchement                   | `apps/lfd-api/src/appBootstrap/wiring/platform/journal.module.ts`                                                                                  |
 | Le recorder, ses deux garanties  | `apps/lfd-api/src/lafoliecoffee/growth/domain/ports/activity-recorder.ts`, `infrastructure/prisma-activity-recorder.ts`                            |
 | La ligne et sa clé d'idempotence | `apps/lfd-api/src/lafoliecoffee/growth/domain/activity-event.ts`                                                                                   |
 | L'auteur figé                    | `apps/lfd-api/src/lafoliecoffee/growth/infrastructure/prisma-actor-namer.ts`                                                                       |

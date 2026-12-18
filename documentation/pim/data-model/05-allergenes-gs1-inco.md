@@ -467,7 +467,7 @@ mayContain, certified)` rend la liste des contradictions, par déclinaison. Pas
   rendant les codes que cite la composition d'un produit. Son adaptateur vit dans
   `ingredients/infrastructure/` et le **liage se fait dans `appBootstrap/`** :
   aucun des deux modules n'importe l'autre, donc pas de cycle, et la frontière
-  reste visible (`apps/lfd-api/src/appBootstrap/cited-allergens-feed.module.ts`). La dette
+  reste visible (`apps/lfd-api/src/appBootstrap/wiring/pim/cited-allergens-feed.module.ts`). La dette
   qu'on opposait ici — le lecteur Prisma des déclarations de déclinaisons, qui lisait les
   déclinaisons depuis `ingredients/` en SQL direct — est **remboursée le
   2026-10-27** : le lecteur est supprimé, et l'encart de composition d'une

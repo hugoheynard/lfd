@@ -16,7 +16,7 @@ import {
  * cette commande au compte, et **ferme sa ligne d'encaissement** quand
  * l'équipe l'annule (doc `documentation/commandes/annulation/annulation-par-le-staff.md`,
  * C5.4, C5.5). Implémente le port que la commande déclare ; relié dans
- * `appBootstrap/account-order-engagement.module.ts`.
+ * `appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`.
  *
  * Les deux gestes s'exécutent dans l'unité de travail de l'annulation, sous
  * son verrou de ligne `orders` : c'est ce verrou que l'émission mensuelle,

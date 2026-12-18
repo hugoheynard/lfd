@@ -68,7 +68,7 @@ import {
  * schéma `recurring` (`commandes/paniers-recurrents/les-paniers-recurrents.md`).
  *
  * Ce qu'il demande au commerce (`channels/commerce/`) est relié par
- * `appBootstrap/recurring-feed.module.ts`. **Global**, comme le panier de la
+ * `appBootstrap/wiring/recurring/recurring-feed.module.ts`. **Global**, comme le panier de la
  * boutique : le commerce n'importe que le canal, jamais ce module, et y lit
  * les deux lectures que le bloc publie.
  */

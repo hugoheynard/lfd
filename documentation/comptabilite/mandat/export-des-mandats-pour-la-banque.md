@@ -83,7 +83,7 @@ flowchart LR
   déclaré par la comptabilité (`lafoliecoffee/accounting/domain/ports/`), implémenté par
   `lafoliecoffee/payments` (`PrismaMandatesForBankExportReader`, même `FieldCipher` et
   même `debitedAccounts` que le lot), relié dans
-  `appBootstrap/debtor-mandate.module.ts`. L'ICS vient de l'entité, le nom du
+  `appBootstrap/wiring/lafoliecoffee/debtor-mandate.module.ts`. L'ICS vient de l'entité, le nom du
   débiteur de `CompanyNamesReader.companyNames` (port étroit sorti de
   `CollectionCandidatesReader` le 2026-10-24, même adaptateur).
 - **Routes** (`http/admin-mandate-bank-exports.controller.ts`, sous

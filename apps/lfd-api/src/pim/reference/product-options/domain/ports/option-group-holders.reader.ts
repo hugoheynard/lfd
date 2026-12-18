@@ -4,7 +4,7 @@
  * une restauration touche, et compter, sur la liste, ce qui l'active.
  *
  * Déclaré ici, implémenté par le catalogue (la fiche écrit son activation),
- * relié par la racine (`appBootstrap/option-group-holders-feed.module.ts`) :
+ * relié par la racine (`appBootstrap/wiring/pim/option-group-holders-feed.module.ts`) :
  * le catalogue lit déjà ce référentiel, l'inverse ferait un cycle.
  */
 export abstract class OptionGroupHoldersReader {

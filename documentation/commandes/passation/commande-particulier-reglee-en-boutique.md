@@ -278,7 +278,7 @@ lui (Hugo, 2026-11-20).
   `order.no_show` au journal. Libellé « Non retirée ». Ligne « non retirées »
   du rapport à part. La fiche du particulier compte ses no-shows
   (`ParticularNoShowCountsReader`, déclaré et implémenté par `orders`, composé
-  par la recherche d'`account`, relié par `appBootstrap/particular-no-show-counts.module.ts`) ;
+  par la recherche d'`account`, relié par `appBootstrap/wiring/lafoliecoffee/particular-no-show-counts.module.ts`) ;
   aucune règle ne le bloque.
 - **L'e-mail se décide par un superviseur** (Hugo, 2026-11-20) : le no-show
   n'en envoie aucun. « Prévenir le client » (`POST …/:id/no-show-notice`,

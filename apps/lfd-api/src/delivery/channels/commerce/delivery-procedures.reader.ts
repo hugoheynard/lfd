@@ -9,7 +9,7 @@
  * mode d'emploi.
  *
  * La livraison DÉCLARE, le commerce implémente (`lafoliecoffee/orders/infrastructure/`),
- * relié dans `appBootstrap/delivery-feed.module.ts`. Le commerce lit sous le
+ * relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`. Le commerce lit sous le
  * mur `(adresse, société)` : une adresse qui n'est pas à la société de la
  * commande ne rend aucune étape.
  */

@@ -14,7 +14,7 @@ import { SiteDeadlines } from "./site-deadlines.service.js";
  * l'échéance de chaque commande calculée depuis son site (lot T0).
  *
  * Implémente le port que la production déclare (`DayOrdersReader`), relié dans
- * `appBootstrap/production-feed.module.ts`. La base rend les commandes et leur
+ * `appBootstrap/wiring/production/production-feed.module.ts`. La base rend les commandes et leur
  * fenêtre (`DayOrdersSource`) ; `SiteDeadlines` résout les sites ; la règle de
  * l'heure « à destination » est la fonction pure `destinationDueAt`.
  *

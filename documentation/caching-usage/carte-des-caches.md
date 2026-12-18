@@ -231,7 +231,7 @@ table `shelves (key, body, version, principal, expires_at)` et table `meta`
 
 - **Clé** : `r:<révision>/company:<id>` ou `r:<révision>/personal`
   (`storageKeyOf`, `apps/lfd-api/container/shelf-store.ts:125`). La révision est celle
-  du déploiement (`config.revision()`, `appBootstrap/shop-shelf-cache.module.ts:56`) :
+  du déploiement (`config.revision()`, `appBootstrap/wiring/platform/shop-shelf-cache.module.ts:56`) :
   un déploiement ne lit jamais le rayon de l'autre. La société est celle que
   `@ActingCompany` a résolue en base, jamais une valeur du client.
 - **Durée** : `min(5 min, prochain instant d'opération datée)`
@@ -297,7 +297,7 @@ instances » dit ce qui resterait juste si ce chiffre montait.
 **Ce qui ressemble à un cache et n'en est pas un** (relu le 2026-11-05) :
 `InMemoryShopShelfCache` ne sert qu'aux tests d'application (le module ne
 branche que `DurableObjectShopShelfCache` ou `NoShopShelfCache`,
-`appBootstrap/shop-shelf-cache.module.ts:55-56`) ; `VitalsStore` et
+`appBootstrap/wiring/platform/shop-shelf-cache.module.ts:55-56`) ; `VitalsStore` et
 `InMemoryTimings` sont des fenêtres de mesure (30 min), pas des réponses
 gardées ; les `Map` des services de commande, de livraison et de prix sont
 locales à un appel.

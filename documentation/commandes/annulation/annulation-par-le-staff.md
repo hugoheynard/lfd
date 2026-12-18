@@ -330,7 +330,7 @@ Aucune transition comptable n'accepte cet état. « Régler autrement » prend
 `AccountOrderEngagement` (écriture : `engagementOf`, `closeForCancellation`)
 et `AccountOrderEngagementReader` (lecture, pour l'aperçu), déclarés par
 `lafoliecoffee/orders`, implémentés par la comptabilité (`AccountOrderEngaging`, relié
-par `appBootstrap/account-order-engagement.module.ts`), exécutés dans l'unité
+par `appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`), exécutés dans l'unité
 de travail de l'annulation. Pour `account`, un engagement illisible refuse
 (`engagement_unknown`), jamais « annulable ».
 

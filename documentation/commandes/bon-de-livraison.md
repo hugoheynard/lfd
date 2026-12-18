@@ -122,7 +122,7 @@ flowchart TD
   sauté et journalisé : il n'annule pas la confirmation.
 - **Le BL suit la commande** (`application/services/delivery-note-follower.ts`)
   par le port `DeliveryNoteFollowing` (`lafoliecoffee/orders/domain/ports/`), relié par
-  `appBootstrap/delivery-note-planning.module.ts`. Une commande prête ou remise
+  `appBootstrap/wiring/packing/delivery-note-planning.module.ts`. Une commande prête ou remise
   **hors plan**, sans BL, en reçoit un plein à ce moment (Q-E5).
 - **Le réconciliateur** (`application/commands/reconcile-delivery-notes.handler.ts`)
   passe toutes les heures (`container/worker.ts`, `triggerDeliveryNotesReconcile`

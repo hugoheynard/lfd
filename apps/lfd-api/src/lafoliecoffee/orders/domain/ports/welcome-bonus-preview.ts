@@ -8,7 +8,7 @@
  * Un port à part de {@link LoyaltyEarningPreview}, et non une méthode de plus :
  * le devis connecté ne le demande pas, et n'a pas à en dépendre (ISP).
  * Déclaré par la commande, implémenté par la fidélité avec la règle même du
- * crédit (`welcomeBonusFor`), relié dans `appBootstrap/loyalty-voucher.module.ts`.
+ * crédit (`welcomeBonusFor`), relié dans `appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts`.
  */
 export abstract class WelcomeBonusPreview {
   /**

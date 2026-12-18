@@ -84,7 +84,7 @@ Côté API, deux registres (`apps/lfd-api/src/platform/day-versions/`) :
 `GlobalVersionSource`). Chaque source déclare son nom, ses lecteurs (les
 droits qui l'ouvrent) et sa fenêtre de fraîcheur `freshMs`. Les sources
 vivent dans leur bloc et sont reliées par
-`appBootstrap/day-version-sources.module.ts` :
+`appBootstrap/wiring/platform/day-version-sources.module.ts` :
 
 | Sujet            | Source                                                                                                        | Fenêtre                        | Droit                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------- |

@@ -6,7 +6,7 @@
  * Déclarée ICI parce que `platform/` est le seul endroit que le commerce
  * (qui l'implémente) et `ops` (qui la conduit) lisent tous deux : `ops`
  * n'importe aucun bloc métier, et personne n'importe `ops`. La racine de
- * composition relie la liste (`appBootstrap/post-deploy-operations.module.ts`).
+ * composition relie la liste (`appBootstrap/wiring/platform/post-deploy-operations.module.ts`).
  *
  * Chaque implémentation enveloppe une reprise existante, rejouable ligne à
  * ligne : une ligne déjà reprise n'est plus candidate.

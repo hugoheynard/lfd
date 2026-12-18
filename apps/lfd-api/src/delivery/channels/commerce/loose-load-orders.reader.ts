@@ -1,7 +1,7 @@
 /**
  * **Les commandes qui partent en vrac** — ce que la livraison DÉCLARE et que le
  * commerce implémente (`lafoliecoffee/orders/infrastructure/`), relié dans
- * `appBootstrap/delivery-feed.module.ts`.
+ * `appBootstrap/wiring/delivery/delivery-feed.module.ts`.
  *
  * Une commande prise sur la vitrine (`supply = shelf`) ne passe ni au fournil
  * ni au colisage : elle n'a jamais de bac, et le livreur la met dans le camion

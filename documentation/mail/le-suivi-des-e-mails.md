@@ -89,7 +89,7 @@ flowchart LR
 5. **`ops.mail_send` n'est plus écrite** (T1b, dans le même déploiement que
    T1, décision de Hugo du 2026-11-08). La carte de santé lit le suivi par le
    port `MailDeliveryTally` (`platform/mailer/delivery-tally/`), que le bloc
-   `mail` sert (`BlockMailDeliveryTally`) et qu'`apps/lfd-api/src/appBootstrap/mail-delivery-tally.module.ts`
+   `mail` sert (`BlockMailDeliveryTally`) et qu'`apps/lfd-api/src/appBootstrap/wiring/platform/mail-delivery-tally.module.ts`
    relie : « Envoyés » compte les demandes **acceptées** (`sent` avec un
    `provider_id`), sans la sonde ni le mode à blanc ; « sans retour »,
    celles sans `delivery`. La veille sonne aussi pour un `bounced` /

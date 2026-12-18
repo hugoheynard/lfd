@@ -215,7 +215,7 @@ les lit que par ces ports.
 
 Le noyau implémente aussi, sur ses tables, quatre ports de canal que la racine
 relie en `useExisting` par son module : `PrismaArrestedPlanHold` (le verrou
-partagé de l'arrêt, `appBootstrap/packing-feed.module.ts`),
+partagé de l'arrêt, `appBootstrap/wiring/production/packing-feed.module.ts`),
 `PrismaClosedPlansReader` (`production-desk-feed.module.ts`),
 `PrismaFrozenResuppliesReader` (`production-delivery-feed.module.ts`) et
 `PrismaAtelierSheetsReader` (`handover-feed.module.ts`).

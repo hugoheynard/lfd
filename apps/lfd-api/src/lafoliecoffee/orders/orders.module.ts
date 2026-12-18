@@ -563,7 +563,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     GetGuestOrderAdmissionHandler,
     PlaceOrderHandler,
     // Ce que les paniers récurrents déclarent et que le commerce implémente
-    // (`recurring/channels/commerce/`), relié par `appBootstrap/recurring-feed.module.ts`.
+    // (`recurring/channels/commerce/`), relié par `appBootstrap/wiring/recurring/recurring-feed.module.ts`.
     UnattendedOrderPlacement,
     { provide: UnattendedOrdering, useExisting: UnattendedOrderPlacement },
     RecurringOccurrencePlacement,
@@ -580,7 +580,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Le paiement par carte, par le bloc `card-payment` (plan M2, lot P0.c2) :
     // les gestes du commerce sur le premier paiement, l'adoption d'une
     // intention d'avant le bloc, et l'implémentation `order` du canal retour
-    // — reliée par `appBootstrap/card-payment-feed.module.ts`.
+    // — reliée par `appBootstrap/wiring/payment/card-payment-feed.module.ts`.
     OrderCardPayments,
     { provide: OrderCardCancellation, useExisting: OrderCardPayments },
     { provide: OrderCardRetrieval, useExisting: OrderCardPayments },
@@ -615,7 +615,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ...ORDER_REVIEW_PROVIDERS,
     VoucherRestitutionRefusal,
     // Lot C5 : la règle d'annulation et l'engagement comptable — le port est
-    // relié par `appBootstrap/account-order-engagement.module.ts`.
+    // relié par `appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`.
     CancellationRule,
     CancellationAllowanceGate,
     CancellationPreview,
@@ -638,7 +638,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     GetOrderSummarySpecimenHandler,
     OrderSheetArchive,
     OrderSheetAttachment,
-    // La reprise de la confirmation d'ORD-35, reliée à la liste par `appBootstrap/post-deploy-operations.module.ts`.
+    // La reprise de la confirmation d'ORD-35, reliée à la liste par `appBootstrap/wiring/platform/post-deploy-operations.module.ts`.
     Ord35SheetOperation,
     // Le logo du bon (plan-bon-public §2.1), lu dans `assets/` comme les polices de la facture.
     // Le logo de la marque, lu par `platform/brand` (plan matrice des
@@ -912,7 +912,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Ce que dirait la passation d'un panier planifié, et sa passation, pour le planificateur.
     CommercePlannedBasketCheck,
     CommercePlannedColumnPlacement,
-    // La source du journal du commerce, reliée au registre par `appBootstrap/day-version-sources.module.ts`.
+    // La source du journal du commerce, reliée au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     OrdersDayVersionSource,
     // Le numéro de toutes les commandes, relié au registre au même endroit.
     AllOrdersVersionSource,
@@ -921,7 +921,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // pour être importés par le fournil : le token qu'il connaît est le sien.
     SitedDayOrders,
     CommerceTransferSites,
-    // Relié au port du réassort par `appBootstrap/resupply-arrival-feed.module.ts`.
+    // Relié au port du réassort par `appBootstrap/wiring/lafoliecoffee/resupply-arrival-feed.module.ts`.
     CommerceResupplyArrivals,
     PrismaHandoverSubjectReader,
     PrismaPendingOrdersReader,
@@ -948,7 +948,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // fidélité et son écran lisent (plan des points, C5, §11 bis S4, S6).
     VoucherOrderReader,
     // Le numéro reçu sur un devis de période, relié au port de la comptabilité
-    // par `appBootstrap/period-quote-commitment.module.ts` (QD6).
+    // par `appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts` (QD6).
     QuotedCommitmentAccepting,
     // Les numéros des commandes qui ont rapporté des points, que l'historique
     // du client montre (plan des points, E1.1).

@@ -244,7 +244,7 @@ Vérifié dans le code le 2026-11-07 sauf mention contraire.
 - **La veille et la carte de santé** : `ops` déclare
   `apps/lfd-api/src/ops/health/mail-backlog-readings.port.ts`, le bloc publie
   `apps/lfd-api/src/mail/channels/requests/mail-backlog-survey.ts`,
-  `apps/lfd-api/src/appBootstrap/mail-backlog-readings.module.ts` les relie.
+  `apps/lfd-api/src/appBootstrap/wiring/ops/mail-backlog-readings.module.ts` les relie.
   Le cron vit dans `apps/lfd-api/container/worker.ts` ; la sonde est appelée
   par `.github/workflows/deploy_lfd_api.yml`.
 - **La purge du suivi** : réglage `MAIL_REQUEST_PURGE`, `dry-run` par défaut

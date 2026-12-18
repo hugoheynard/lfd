@@ -71,7 +71,7 @@ import { PrismaWelcomeCandidateReader } from "./infrastructure/prisma-welcome-ca
  *
  * Le bon sur la commande (lot C) : `orders` DÉCLARE ce qu'il demande
  * (`LoyaltyVoucherQuoteReader`, `LoyaltyVoucherRedemption`), ce module
- * l'implémente et l'exporte, et `appBootstrap/loyalty-voucher.module.ts` relie
+ * l'implémente et l'exporte, et `appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts` relie
  * les deux — l'inverse de l'import ci-dessous ferait un cycle (§11 bis S8).
  */
 @Module({

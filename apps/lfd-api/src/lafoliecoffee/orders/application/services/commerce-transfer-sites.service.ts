@@ -15,7 +15,7 @@ import { SiteDeadlines } from "./site-deadlines.service.js";
  * fournil (`SiteDeadlines`, T0) : une seule vérité sur l'heure à tenir.
  *
  * Implémente le port que la livraison déclare, relié dans
- * `appBootstrap/delivery-feed.module.ts`. Lu hors transaction : le trajet
+ * `appBootstrap/wiring/delivery/delivery-feed.module.ts`. Lu hors transaction : le trajet
  * passe par le calcul routier.
  *
  * 🔴 **Les commandes qui fixent l'heure sont les retraits VIVANTS du jour**

@@ -38,7 +38,7 @@ import { PrismaDriverRoundsReader } from "./infrastructure/prisma-driver-rounds.
  * `StaffPermissionHolders` et `StaffAuthorDirectory` viennent du module
  * global de l'annuaire (`StaffAuthorsModule`) ; `DeliveryProceduresReader`
  * `DeliveryStepPhotosReader`, `DeliveryOrderLinesReader` et
- * `CommerceDayVersionReader` du fil relié dans `appBootstrap/delivery-feed.module.ts`.
+ * `CommerceDayVersionReader` du fil relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`.
  */
 export const DRIVER_CONTROLLERS: readonly Type[] = [
   MyDeliveryRoundController,

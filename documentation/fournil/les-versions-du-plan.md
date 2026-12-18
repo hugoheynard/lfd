@@ -171,7 +171,7 @@ sous-contexte que `plan/` et `resupply/` peuvent atteindre. Ce que
   (`application/services/ledger-plan-version-recorder.ts`) ;
 - `PlanVersionPaper` (`domain/ports/plan-version.paper.ts`) — déclaré par le
   noyau, implémenté par le plan (`ArchivedPlanVersionPaper`), relié par
-  `apps/lfd-api/src/appBootstrap/plan-version-paper-feed.module.ts` ;
+  `apps/lfd-api/src/appBootstrap/wiring/production/plan-version-paper-feed.module.ts` ;
 - trois lectures nommées : `PlanVersionListing` (la liste),
   `PlanVersionComparison` (le diff de deux versions),
   `PlanVersionSummaries` (le résumé « depuis la version n » de l'e-mail),

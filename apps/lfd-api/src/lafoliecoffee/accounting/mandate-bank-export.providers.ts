@@ -28,7 +28,7 @@ import {
  * l'export des mandats pour la banque. À part du module, qui dépasse déjà la
  * taille d'un fichier. Le lecteur des mandats descellés
  * (`MandatesForBankExportReader`) n'est pas ici : `payments` l'implémente, et
- * `appBootstrap/debtor-mandate.module.ts` le relie.
+ * `appBootstrap/wiring/lafoliecoffee/debtor-mandate.module.ts` le relie.
  */
 export const MANDATE_BANK_EXPORT_PROVIDERS: readonly Provider[] = [
   { provide: MandateBankExportNumbering, useClass: PrismaMandateBankExportNumbering },

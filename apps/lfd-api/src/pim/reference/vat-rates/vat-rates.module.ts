@@ -37,7 +37,7 @@ import { PrismaVatRateLock } from "./infrastructure/prisma-vat-rate.lock.js";
  * `VatRateUsageReader` (le compte de ce qui porte un taux) et
  * `VatRateContextUsageReader` (son usage par contexte) sont implémentés par la
  * racine sur ce que le catalogue publie, et reliés par
- * `appBootstrap/vat-rate-usage-feed.module.ts`.
+ * `appBootstrap/wiring/pim/vat-rate-usage-feed.module.ts`.
  */
 @Module({
   imports: [PimDatabaseModule, PimChangesModule, SalesContextsModule],

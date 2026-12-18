@@ -638,7 +638,7 @@ ORDER BY occurred_at DESC;
 | Vocabulaire du référentiel       | `pim/journal/pim-journal.ts`                                             |
 | Vocabulaire de la médiathèque    | `media/journal/media-journal.ts`                                         |
 | Diff `avant → après`             | `platform/journal/changes.ts`                                            |
-| Branchement ports → journal réel | `appBootstrap/journal.module.ts`                                         |
+| Branchement ports → journal réel | `appBootstrap/wiring/platform/journal.module.ts`                         |
 | Journal réel (append)            | `lafoliecoffee/growth/infrastructure/prisma-activity-recorder.ts`        |
 | Table                            | `prisma/schema/growth.prisma` → `model ActivityEvent`                    |
 | Porte CI                         | `dev-toolbox/gates/journal-tracked.mjs`                                  |

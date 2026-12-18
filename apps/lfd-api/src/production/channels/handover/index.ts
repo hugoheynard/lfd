@@ -12,7 +12,7 @@
  * que `handover/infrastructure/` implémente. La seconde est PUBLIÉE : la
  * production l'implémente elle-même (`production/infrastructure/`), et le
  * retrait la lit — la figure de `pim/channels/b2b-platform/`. Les deux sont
- * reliées dans `appBootstrap/handover-feed.module.ts`. La troisième suit la
+ * reliées dans `appBootstrap/wiring/handover/handover-feed.module.ts`. La troisième suit la
  * seconde, pour la même raison. La quatrième (2026-10-01, BQ) suit la
  * première : le retrait tient la garde, et dit au fournil ce qui est parti.
  *

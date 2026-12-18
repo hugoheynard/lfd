@@ -73,7 +73,7 @@ import { IngredientCompositionCopier } from "./infrastructure/ingredient-composi
   // fiche (`ProductCompositionReader`), et l'écrivain qu'il déclare pour le
   // détachement d'une déclinaison (`ProductCompositionCopier`).
   // Exporté, pas fourni sous son token : c'est la racine qui relie les deux
-  // côtés (`appBootstrap/cited-allergens-feed.module.ts`).
+  // côtés (`appBootstrap/wiring/pim/cited-allergens-feed.module.ts`).
   exports: [
     PrismaCitedAllergensReader,
     PrismaIngredientCitationsReader,

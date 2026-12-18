@@ -19,11 +19,11 @@ import { PrismaStopRoundLocator } from "./infrastructure/prisma-stop-round.locat
  * et le guichet des constats (`ObservedOrderRoundDesk`) qui range la tournée d'une commande constatée.
  * Aucune route ici — la comptabilité porte le droit, le motif, l'intention et
  * la cloche, et atteint ces deux réponses par le canal du commerce
- * (`appBootstrap/commerce-stop-adjustment.module.ts`).
+ * (`appBootstrap/wiring/delivery/commerce-stop-adjustment.module.ts`).
  *
  * `DeclaredHandoverAttestor` vient du fil du retrait
- * (`appBootstrap/delivery-handover-feed.module.ts`) ; `DeliveryOrderStatesReader`
- * et `DeliveryOrdersReader` du fil du commerce (`appBootstrap/delivery-feed.module.ts`) ;
+ * (`appBootstrap/wiring/delivery/delivery-handover-feed.module.ts`) ; `DeliveryOrderStatesReader`
+ * et `DeliveryOrdersReader` du fil du commerce (`appBootstrap/wiring/delivery/delivery-feed.module.ts`) ;
  * `StopDecisionRepository` de `doorstep.providers.ts`.
  */
 export const STOP_ADJUSTMENT_PROVIDERS: readonly Provider[] = [

@@ -13,7 +13,7 @@ import { PrismaExternalOrderNumberScopeRepository } from "./infrastructure/prism
  * `reference-de-commande-du-client.md`, § 1) : le geste et la lecture de
  * la carte de la fiche client. À part du module, qui dépasse déjà la taille
  * d'un fichier. La passation lit le réglage par `ExternalOrderNumberPolicy`,
- * relié dans `appBootstrap/external-order-number-policy.module.ts`.
+ * relié dans `appBootstrap/wiring/lafoliecoffee/external-order-number-policy.module.ts`.
  */
 export const EXTERNAL_ORDER_NUMBER_PROVIDERS: readonly Provider[] = [
   SetExternalOrderNumberScopeHandler,

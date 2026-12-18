@@ -13,7 +13,7 @@ import { InvoiceCardReading } from "./invoice-card-reading.js";
 /**
  * **« Combien, et pour qui ? » pour une facture** (plan
  * `plan-facture-payee-par-lien.md`, § 4.2) — l'implémentation `invoice` de
- * `LinkableSubject`, reliée par `appBootstrap/pay-link-feed.module.ts`.
+ * `LinkableSubject`, reliée par `appBootstrap/wiring/payment/pay-link-feed.module.ts`.
  *
  * Le reste dû au moment de l'ouverture de la page : TTC + arrondi − avoirs
  * émis − règlement déjà rangé. Jamais figé sur le lien. Le vendeur figé

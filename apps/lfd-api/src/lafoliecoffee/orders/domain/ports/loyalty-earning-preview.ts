@@ -18,7 +18,7 @@ export interface LoyaltyEarningBasis {
  * fidélité (plan des points, E1.2).
  *
  * Déclaré par la commande, implémenté par la fidélité avec la fonction même
- * du crédit (`earningFor`), relié dans `appBootstrap/loyalty-voucher.module.ts`.
+ * du crédit (`earningFor`), relié dans `appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts`.
  * Une règle recopiée ici divergerait au premier changement d'assiette.
  *
  * Réservé au particulier : le devis d'un espace société ne le demande pas

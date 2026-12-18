@@ -18,7 +18,7 @@ export interface MailBacklogFigures {
  * Port **MailBacklogReadings** — d'où OPS tire la veille du courrier différé.
  *
  * Déclaré ici parce qu'`ops` n'importe que `platform` : c'est
- * `appBootstrap/mail-backlog-readings.module.ts` qui le relie au canal du bloc
+ * `appBootstrap/wiring/ops/mail-backlog-readings.module.ts` qui le relie au canal du bloc
  * `mail`. Le bloc ne sait pas qu'on le regarde.
  */
 export abstract class MailBacklogReadings {

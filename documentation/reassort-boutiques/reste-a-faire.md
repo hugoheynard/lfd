@@ -288,7 +288,7 @@ Corrigé, chacun avec son test de régression :
 - La Supervision lit les prélèvements une fois pour la journée ; l'arrivée
   par transfert lit ses réassorts en une fois (`ResupplyArrival`, partagé
   avec « Monté ») ; `PrismaShelfDrawsReader` est relié par
-  `apps/lfd-api/src/appBootstrap/shelf-draws-feed.module.ts` ; les adaptateurs du fournil
+  `apps/lfd-api/src/appBootstrap/wiring/lafoliecoffee/shelf-draws-feed.module.ts` ; les adaptateurs du fournil
   (`ProductionDayResupplies`, `ProductionRangeResupplies`) sont rangés en
   `infrastructure/`.
 - Specs : plus aucune au-delà de 300 lignes dans `lafoliecoffee/resupply` ; un jeu

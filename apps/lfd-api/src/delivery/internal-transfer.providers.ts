@@ -52,7 +52,7 @@ import {
  *
  * Les ports que le commerce implémente (`TransferOrdersReader`,
  * `TransferSitesReader`, `TransferOrderContentsReader`) sont reliés dans
- * `appBootstrap/delivery-feed.module.ts`. Le réassort (lot R3c) lit la copie
+ * `appBootstrap/wiring/delivery/delivery-feed.module.ts`. Le réassort (lot R3c) lit la copie
  * figée du fournil (`FrozenResuppliesReader`, `production-delivery-feed`) et
  * l'emballé du colisage (`PackedResuppliesReader`, `packing-feed`).
  */

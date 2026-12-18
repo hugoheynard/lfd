@@ -55,5 +55,5 @@ lectures et les passe à une fonction pure, `customersCsv`.
 | `MandateStandingsReader`                      | déclarée par la comptabilité, implémentée par `payments` |
 | `DeliveryAvailabilityReader`                  | le réglage général de livraison                          |
 
-`appBootstrap/customers-export.module.ts` relie celles qui feraient un cycle. Le
+`appBootstrap/wiring/lafoliecoffee/customers-export.module.ts` relie celles qui feraient un cycle. Le
 nombre de requêtes ne dépend pas du nombre de comptes.

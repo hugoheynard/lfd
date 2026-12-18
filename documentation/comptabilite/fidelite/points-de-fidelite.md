@@ -436,7 +436,7 @@ stateDiagram-v2
   commande `paid`. Idempotent par l'unicité de `parent_voucher_id`.
 - **Les ports** : `orders` déclare `LoyaltyVoucherQuoteReader`,
   `LoyaltyVoucherRedemption` et `VoucherOrderReader` ; `loyalty` implémente les
-  deux premiers, `apps/lfd-api/src/appBootstrap/loyalty-voucher.module.ts` les relie.
+  deux premiers, `apps/lfd-api/src/appBootstrap/wiring/lafoliecoffee/loyalty-voucher.module.ts` les relie.
 - **L'assiette des points** : `sous-total − remise − bon` (C6, Hugo).
 
 **Le solde du reliquat est une marque** (`remainder_settled_at`, décision du

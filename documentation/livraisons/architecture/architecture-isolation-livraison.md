@@ -175,7 +175,7 @@ flowchart LR
 Le canal publie **dix classes abstraites et deux faits durables** (relevés dans
 `delivery/channels/commerce/index.ts` le 2026-10-07). **Dix** classes sont
 déclarées **par la livraison**, implémentées **par le commerce**, et reliées
-dans `appBootstrap/delivery-feed.module.ts` :
+dans `appBootstrap/wiring/delivery/delivery-feed.module.ts` :
 
 | Port                            | Méthodes                                                                       | Implémenté par                                                           | Pour quoi                                                                                           |
 | ------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
@@ -230,9 +230,9 @@ deux faits durables** (relevés le 2026-10-07) :
 | `DeliveryOrdersBroughtBackFact` | fait durable `delivery.orders_brought_back`               | le retrait (`handover.record-orders-brought-back`)                                                                      | « Rapporter » — le commercial, ou la décision réglée d'avance : le retrait garde le retour                                                                                                   |
 
 Les deux ports du retrait sont reliés dans
-`appBootstrap/delivery-handover-feed.module.ts` ; `RoundPlacementsReader`, que
+`appBootstrap/wiring/delivery/delivery-handover-feed.module.ts` ; `RoundPlacementsReader`, que
 la livraison implémente elle-même, dans
-`appBootstrap/delivery-round-placements.module.ts`.
+`appBootstrap/wiring/delivery/delivery-round-placements.module.ts`.
 
 Le retrait répond à `DepartureHoldsReader` par le port que la production
 publie (`QualityHoldsReader`), au jour demandé de chaque commande — comme au
@@ -267,7 +267,7 @@ sans savoir qui écoute, ni qui les branche.
 | `production/channels/delivery/` (2026-10-04, option B) | deux faits durables : `production.day_closed` (l'arrêt du plan) et `production.day_retaken` (le retirage)                                                                                                                                                                  | deux abonnés `@DurableHandler`, `delivery.learn-arrested-plan` et `delivery.learn-retaken-plan`, rangent l'ensemble du jour dans `delivery_day_readiness` et sonnent le bureau ([composition automatique](../tournees/composition-automatique.md), § 2.2) ; le détail des commandes, elle le lit au commerce |
 | `packing/channels/delivery/` (2026-10-04, K2b)         | `BinDesk` — déclarer, annuler, partager un bac, proposer, « ces bacs sont-ils vivants ? » —, que la livraison **implémente** (`delivery/application/delivery-bin-desk.ts`) dans la transaction du colisage ; `ContainerManagedOrders`, que le colisage implémente lui-même | `BinDesk` est injecté dans huit handlers du colisage (et dans le lecteur de son tableau) ; trois handlers de la livraison — déclarer, annuler, partager un bac — lisent `ContainerManagedOrders` et refusent une commande gérée au colisage                                                                  |
 
-Le colisage est relié dans `appBootstrap/packing-delivery-feed.module.ts`. Les
+Le colisage est relié dans `appBootstrap/wiring/packing/packing-delivery-feed.module.ts`. Les
 faits du fournil n'ont pas de port à relier : un abonné `@DurableHandler` est
 découvert au démarrage.
 
@@ -432,7 +432,7 @@ chargement, simulations, etc., tout part dans le schéma delivery ».
   de l'audit du 2026-10-07.
 - **Un besoin d'une donnée du commerce** : un port de plus dans
   `delivery/channels/commerce/`, implémenté côté `b2b/`, relié dans
-  `appBootstrap/delivery-feed.module.ts`. Jamais un `prisma.order…` dans
+  `appBootstrap/wiring/delivery/delivery-feed.module.ts`. Jamais un `prisma.order…` dans
   `delivery/`.
 - **Un besoin du retrait** : même forme — un port de plus dans
   `delivery/channels/handover/` (§ 4.1 bis), implémenté par le retrait.

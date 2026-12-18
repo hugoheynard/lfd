@@ -9,7 +9,7 @@ import { SiteDeadlines } from "./site-deadlines.service.js";
  * transfert (`SiteDeadlines`, `transferDeparture`) : une seule vérité.
  *
  * Exporté par `OrdersModule` et relié au port du réassort dans
- * `appBootstrap/resupply-arrival-feed.module.ts` : `OrdersModule` importe
+ * `appBootstrap/wiring/lafoliecoffee/resupply-arrival-feed.module.ts` : `OrdersModule` importe
  * `ResupplyModule`, l'inverse ferait un cycle.
  */
 @Injectable()

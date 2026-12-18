@@ -19,7 +19,7 @@ export interface OrderingChorusService {
  * `plan-clients-publics-chorus.md`, § 6 octies) — son code service et
  * l'engagement en cours de son bon, pour préremplir l'écran de passation.
  * Port étroit, déclaré par la commande, implémenté par le compte client (qui
- * possède la fiche) ; `appBootstrap/payer-commitment-requirements.module.ts`
+ * possède la fiche) ; `appBootstrap/wiring/lafoliecoffee/payer-commitment-requirements.module.ts`
  * les relie. Il ne décide rien à la passation : il propose.
  */
 export abstract class OrderingChorusServiceReader {

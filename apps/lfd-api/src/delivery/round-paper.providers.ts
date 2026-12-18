@@ -17,7 +17,7 @@ import {
 /**
  * **La feuille de tournée en PDF**, rangée à part pour que `delivery.module.ts`
  * reste lisible. `DeliveryOrdersReader` et `DeliveryProceduresReader` viennent
- * du fil relié dans `appBootstrap/delivery-feed.module.ts` ;
+ * du fil relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts` ;
  * `StaffAuthorDirectory` du module global de l'annuaire ; `Clock` du
  * `ContextModule` global.
  */

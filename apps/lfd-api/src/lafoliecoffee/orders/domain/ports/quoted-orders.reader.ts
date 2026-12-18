@@ -10,7 +10,7 @@ export interface QuotedOrder {
  * en attente ? (plan `plan-clients-publics-chorus.md`, § 6 sexies, QD2 et
  * QD6). Déclaré par la commande, implémenté par la comptabilité, qui possède
  * `period_quote_order` ; relié par
- * `appBootstrap/period-quote-commitment.module.ts`.
+ * `appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts`.
  *
  * Le numéro d'une commande en devis passe par le devis : la correction
  * d'engagement la refuse, « Engagement reçu » n'accepte qu'elle.

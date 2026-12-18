@@ -17,7 +17,7 @@
  */
 import type { PublicStorefrontPageView, StorefrontPayloadInput } from "@lfd/contracts";
 
-import { REFOCUS_STOREFRONT_IMAGES } from "../src/appBootstrap/storefront-media-focus.js";
+import { REFOCUS_STOREFRONT_IMAGES } from "../src/appBootstrap/wiring/media/storefront-media-focus.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { OutboxRelay } from "../src/platform/outbox/outbox-relay.js";
 import { OutboxRelayTrigger } from "../src/platform/outbox/outbox-relay-trigger.js";

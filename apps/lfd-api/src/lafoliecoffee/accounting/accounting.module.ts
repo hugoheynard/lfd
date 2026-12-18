@@ -454,11 +454,11 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // qui dessine le MÊME document que la fiche d'exemple ; le logo, lui, se lit
   // au canal `EntityLogo` du bloc `legal-entities`.
   // `AccountOrderEngaging` sort pour la commande, qui le reçoit sous SES
-  // tokens (`appBootstrap/account-order-engagement.module.ts`).
+  // tokens (`appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`).
   // `PublicPayerOpener` sort pour l'activation d'un organisme public, qui le
-  // reçoit sous le token d'`account` (`appBootstrap/public-payer-opening.module.ts`) ;
+  // reçoit sous le token d'`account` (`appBootstrap/wiring/lafoliecoffee/public-payer-opening.module.ts`) ;
   // `CounterPayerOpener` de même pour l'ouverture d'un compte au comptoir
-  // (`appBootstrap/counter-payer-opening.module.ts`).
+  // (`appBootstrap/wiring/lafoliecoffee/counter-payer-opening.module.ts`).
   exports: [
     PublicPayerOpener,
     CounterPayerOpener,
@@ -467,13 +467,13 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountOrderRevaluing,
     AccountOrderSettling,
     // « Ce client est-il facturable ? », pour l'export des comptes clients
-    // (`appBootstrap/customers-export.module.ts`).
+    // (`appBootstrap/wiring/lafoliecoffee/customers-export.module.ts`).
     PortfolioBillingReadiness,
     // Les avoirs émis d'une période, que l'export des ventes compose
     // (`documentation/commandes/export/plan-export-des-ventes.md`, § 3.4).
     IssuedCreditNotesReader,
     // Le devis en attente d'une commande, que la correction d'engagement lit
-    // (`appBootstrap/period-quote-commitment.module.ts`, QD2).
+    // (`appBootstrap/wiring/lafoliecoffee/period-quote-commitment.module.ts`, QD2).
     PrismaQuotedOrdersReader,
   ],
 })

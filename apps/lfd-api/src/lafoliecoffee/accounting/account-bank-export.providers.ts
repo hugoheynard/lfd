@@ -38,7 +38,7 @@ import { PrismaKnownAccountStampsReader } from "./infrastructure/prisma-known-ac
  * `prerequis-export-ribs.md`). À part du module, qui dépasse déjà la taille
  * d'un fichier. Le lecteur des comptes descellés (`AccountsForBankExportReader`)
  * n'est pas ici : `payments` l'implémente, et
- * `appBootstrap/debtor-mandate.module.ts` le relie.
+ * `appBootstrap/wiring/lafoliecoffee/debtor-mandate.module.ts` le relie.
  */
 export const ACCOUNT_BANK_EXPORT_PROVIDERS: readonly Provider[] = [
   { provide: AccountBankExportNumbering, useClass: PrismaAccountBankExportNumbering },

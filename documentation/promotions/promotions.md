@@ -761,7 +761,7 @@ pickupId }` ou `{ method: "delivery", zoneId }`. Admission
   commande peut être servie d'une façon que les deux admettent ; témoins :
   chaque point et chaque zone nommés, « un autre point », « une autre zone »,
   « livraison sans zone ».
-- **Ports, sans cycle** (`appBootstrap/promotion-fulfillment-targets.module.ts`) :
+- **Ports, sans cycle** (`appBootstrap/wiring/lafoliecoffee/promotion-fulfillment-targets.module.ts`) :
   `promotions` déclare `DeliveryZoneDirectory` et `PickupPointDirectory`
   (existence et libellés) ; `delivery-zones` déclare
   `PromotionsTargetingZoneReader`. Aucun module n'importe l'autre.

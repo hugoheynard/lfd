@@ -26,7 +26,7 @@ export interface OriginNotes {
  * **Les bons de la commande d'origine d'un complément, et de ceux déjà écrits
  * sur elle**
  * (`le-pointage-et-les-rattrapages.md`) — déclaré par les commandes,
- * implémenté par les bons de livraison (`appBootstrap/delivery-note-planning.module.ts`),
+ * implémenté par les bons de livraison (`appBootstrap/wiring/packing/delivery-note-planning.module.ts`),
  * qui importent déjà les commandes : l'inverse ferait un cycle. Le palier du
  * complément se juge sur la quantité remise — le bon de l'origine et ceux des
  * compléments déjà écrits —, et un envoi de rang supérieur refuse le geste.

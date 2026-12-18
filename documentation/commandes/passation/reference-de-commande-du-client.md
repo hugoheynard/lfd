@@ -141,7 +141,7 @@ siteOverrides: { siteId, enabled | null }[] }`, agrégat
   `GET /me/external-order-number` sur la société du contexte.
 - **Le port** déclaré par `orders`, `ExternalOrderNumberPolicy.acceptsFor`,
   implémenté par `account` en une requête et relié dans
-  `appBootstrap/external-order-number-policy.module.ts`.
+  `appBootstrap/wiring/lafoliecoffee/external-order-number-policy.module.ts`.
 
 ## 2. La commande et la passation (contexte `orders`)
 

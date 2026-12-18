@@ -15,7 +15,7 @@ import { PrismaOrderNoShowRepository } from "./infrastructure/prisma-order-no-sh
  *
  * Le compte par client publié pour la recherche des particuliers
  * (`ParticularNoShowCountsReader`) n'est pas ici : son consommateur est le
- * compte, et il est relié par `appBootstrap/particular-no-show-counts.module.ts`.
+ * compte, et il est relié par `appBootstrap/wiring/lafoliecoffee/particular-no-show-counts.module.ts`.
  */
 export const ORDER_NO_SHOW_PROVIDERS: readonly Provider[] = [
   DeclareOrderNoShowHandler,

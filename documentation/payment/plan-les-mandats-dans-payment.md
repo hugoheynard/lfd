@@ -96,7 +96,7 @@ Imports de `lafoliecoffee/payments` vers `lafoliecoffee/accounting`
   `companyBankAccount` et `paymentMandate`. Aujourd'hui aucune porte ne la
   voit (même bloc). Dans `payment`, `lint:prisma-model-ownership` la
   refuserait : elle passe par une lecture publiée.
-- `appBootstrap/site-mandate-revocation.module.ts`, `card-payment-feed.module.ts`,
+- `appBootstrap/wiring/lafoliecoffee/site-mandate-revocation.module.ts`, `card-payment-feed.module.ts`,
   `pay-link-feed.module.ts` et trois semis de `dev/` importent le contexte.
 
 ### 1.4 Le chiffrement des IBAN — vérifié, pas de piège

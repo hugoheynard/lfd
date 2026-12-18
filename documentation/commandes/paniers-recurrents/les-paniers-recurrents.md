@@ -87,7 +87,7 @@ Schéma Postgres `recurring`, sans clé étrangère vers personne ; migration
 `20261125090000_le_bloc_des_paniers_recurrents` (son retour arrière, à jouer à
 la main, est [`migration-inverse-du-bloc-recurrent.sql`](migration-inverse-du-bloc-recurrent.sql)).
 Le bloc n'importe que `platform`, `staff` et `mail/channels/` ; le commerce ne
-l'atteint que par `recurring/channels/`, et `appBootstrap/recurring-feed.module.ts`
+l'atteint que par `recurring/channels/`, et `appBootstrap/wiring/recurring/recurring-feed.module.ts`
 relie les ports.
 
 - **`basket`** : `buyer_user_id` (le mur), `company_id` opaque et nullable,

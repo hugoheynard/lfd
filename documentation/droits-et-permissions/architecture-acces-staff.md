@@ -101,7 +101,7 @@ l'autorisation, `staff` ne lit aucun d'eux.
 | `@lfd/contracts`       | `staff-access.ts` (ressources, `ROLE_GRANTS`, résolution) et `staff-role.ts` (rôles en base)       |
 
 `platform/auth` déclare le port `StaffAccessResolver` ; `staff/permissions` en
-fournit l'adaptateur ; `appBootstrap/staff-access.module.ts` les relie.
+fournit l'adaptateur ; `appBootstrap/wiring/platform/staff-access.module.ts` les relie.
 `platform` ne connaît donc pas l'annuaire.
 
 ---

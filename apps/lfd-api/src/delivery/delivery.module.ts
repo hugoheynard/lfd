@@ -155,7 +155,7 @@ import { ObservingOrderRoundDesk } from "./application/observing-order-round.des
  * Il ne déclare PAS `DepartureCandidatesReader`, `DeliveryOrdersReader` ni
  * `DeliveryProductsReader` : ce
  * sont les ports qu'il publie et que le commerce implémente, relié dans la racine de composition
- * (`appBootstrap/delivery-feed.module.ts`). Le brancher ici obligerait ce
+ * (`appBootstrap/wiring/delivery/delivery-feed.module.ts`). Le brancher ici obligerait ce
  * module à connaître `b2b`, ce que la matrice interdit.
  *
  * Style de fichiers : commande et handler SÉPARÉS, comme le B2B et ses
@@ -284,7 +284,7 @@ import { ObservingOrderRoundDesk } from "./application/observing-order-round.des
     RoutedTravelTimeReader,
   ],
   exports: [
-    // Les sources `delivery` et `my-round`, reliées au registre par `appBootstrap/day-version-sources.module.ts`.
+    // Les sources `delivery` et `my-round`, reliées au registre par `appBootstrap/wiring/platform/day-version-sources.module.ts`.
     DeliveryDayVersionSource,
     MyRoundDayVersionSource,
     DayComposer,

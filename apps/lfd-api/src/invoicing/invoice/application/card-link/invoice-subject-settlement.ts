@@ -25,7 +25,7 @@ import { InvoiceCardRefundOutcomes } from "./invoice-card-refund-outcomes.js";
 /**
  * **La facture, sujet du bloc `payment`** (plan
  * `plan-facture-payee-par-lien.md`, § 4.2, § 9.1 B3–B4) — l'implémentation
- * `invoice` du canal retour, reliée par `appBootstrap/card-payment-feed.module.ts`.
+ * `invoice` du canal retour, reliée par `appBootstrap/wiring/payment/card-payment-feed.module.ts`.
  * Chaque méthode qui écrit tourne dans la transaction de `payment`, sous le
  * verrou de la ligne `invoice` — le même que prend l'avoir d'une facture.
  *

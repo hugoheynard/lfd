@@ -121,7 +121,7 @@ flowchart LR
   lui passe les prélèvements, lus par le port `ShelfDrawsReader`
   (`lafoliecoffee/resupply/domain/shelf-draws.reader.ts:24`), déclaré par le réassort et
   implémenté par les commandes (`lafoliecoffee/orders/infrastructure/prisma-shelf-draws.reader.ts:25`),
-  relié par `apps/lfd-api/src/appBootstrap/shelf-draws-feed.module.ts` (2026-11-03).
+  relié par `apps/lfd-api/src/appBootstrap/wiring/lafoliecoffee/shelf-draws-feed.module.ts` (2026-11-03).
 - **Toute baisse d'une quantité reçue** (corriger une ligne réceptionnée,
   corriger ou retirer une ligne du réassort sans commande) passe par
   `ReceivedStockLowering.lower` (`lafoliecoffee/resupply/application/received-stock-lowering.ts:34`),
@@ -369,7 +369,7 @@ flowchart LR
 - **En livraison** : la livraison déclare `LooseLoadOrdersReader`
   (`apps/lfd-api/src/delivery/channels/commerce/loose-load-orders.reader.ts`),
   que le commerce implémente (`lafoliecoffee/orders/infrastructure/prisma-loose-load-orders.reader.ts`),
-  relié dans `appBootstrap/delivery-feed.module.ts`. `looseLoadStateOf`
+  relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`. `looseLoadStateOf`
   (`delivery/domain/entities/departure-readiness.ts`) tient pour chargé l'arrêt
   d'une commande sur stock **sans bac** ; un bac déclaré quand même se charge
   comme les autres. L'écran de chargement affiche « En vrac — à mettre dans le

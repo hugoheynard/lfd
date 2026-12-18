@@ -293,7 +293,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
     ...ADMIN_READING_PROVIDERS,
   ],
   // Les seuls fournisseurs qui sortent : ce que le catalogue répond à la
-  // médiathèque, que la racine ajoute aux porteurs (`appBootstrap/media-carriers.module.ts`),
+  // médiathèque, que la racine ajoute aux porteurs (`appBootstrap/wiring/media/media-carriers.module.ts`),
   // et ses lectures publiées.
   exports: [ProductMediaCarriers, CollectionMediaCarriers, ...CATALOGUE_READINGS],
 })

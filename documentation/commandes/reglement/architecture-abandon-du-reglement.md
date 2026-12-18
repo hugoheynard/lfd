@@ -215,11 +215,11 @@ balayage préalable, une journée où personne n'a payé ne se fermait jamais, e
 ses règlements en vol ne mouraient jamais. `production → b2b` étant interdit,
 le fournil **déclare** un port synchrone et le commerce l'implémente :
 
-| Pièce                                                                                                                               | Bloc                                     |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| [`PendingSettlementSweeper`](../../../apps/lfd-api/src/production/channels/commerce/pending-settlement.sweeper.ts) (`sweep(day)`)   | `production`, déclaré                    |
-| [`PendingSettlementSweep`](../../../apps/lfd-api/src/lafoliecoffee/orders/application/services/pending-settlement-sweep.service.ts) | `lafoliecoffee/orders`, implémenté       |
-| `{ provide: PendingSettlementSweeper, useExisting: PendingSettlementSweep }`                                                        | `appBootstrap/production-feed.module.ts` |
+| Pièce                                                                                                                               | Bloc                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`PendingSettlementSweeper`](../../../apps/lfd-api/src/production/channels/commerce/pending-settlement.sweeper.ts) (`sweep(day)`)   | `production`, déclaré                                      |
+| [`PendingSettlementSweep`](../../../apps/lfd-api/src/lafoliecoffee/orders/application/services/pending-settlement-sweep.service.ts) | `lafoliecoffee/orders`, implémenté                         |
+| `{ provide: PendingSettlementSweeper, useExisting: PendingSettlementSweep }`                                                        | `appBootstrap/wiring/production/production-feed.module.ts` |
 
 [`CloseProductionDayHandler`](../../../apps/lfd-api/src/production/plan/application/commands/close-production-day.handler.ts)
 appelle `sweep(day)` en **première** ligne (l. 94) : avant de charger la

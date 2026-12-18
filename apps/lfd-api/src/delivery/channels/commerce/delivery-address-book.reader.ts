@@ -3,7 +3,7 @@ import type { DeliveryAddressBookRow } from "@lfd/backoffice-contracts";
 /**
  * **Le carnet des adresses de livraison, entier** — ce que la livraison
  * DÉCLARE et que le commerce implémente (`lafoliecoffee/account/infrastructure/`),
- * relié dans `appBootstrap/delivery-feed.module.ts`.
+ * relié dans `appBootstrap/wiring/delivery/delivery-feed.module.ts`.
  *
  * Une interface à part (ISP) : seul l'onglet « Adresses » de Tour manager en
  * dépend. Les adresses archivées, celles d'une société supprimée et les

@@ -21,7 +21,7 @@ import { PayLinkTestRepository } from "../domain/ports/pay-link-test.repository.
 /**
  * **« Combien, et pour qui ? » pour un essai** — l'implémentation
  * `payment_test` de `LinkableSubject`, reliée par
- * `appBootstrap/pay-link-feed.module.ts`.
+ * `appBootstrap/wiring/payment/pay-link-feed.module.ts`.
  *
  * Toujours 1 € : le montant fait foi ICI, la colonne n'en est qu'une défense.
  * Payable tant que l'essai est envoyé et a moins de 24 heures ; au-delà la

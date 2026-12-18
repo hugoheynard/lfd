@@ -12,7 +12,7 @@
  * - **côté API** (`apps/lfd-api/src`) : aucune route dont un mot du chemin est
  *   `version` (`@Controller`, `@Get`, `@Post`…), sauf `admin/versions`. Un
  *   journal de plus est une source de plus dans
- *   `appBootstrap/day-version-sources.module.ts`, jamais une route ;
+ *   `appBootstrap/wiring/platform/day-version-sources.module.ts`, jamais une route ;
  * - **côté back-office** (`apps/lfd-backoffice-frontend/src`) : la porte
  *   `admin/versions` n'est appelée que par `shared/version/version.service.ts`,
  *   que seul le veilleur utilise. Un écran qui l'appellerait en direct reposerait
@@ -133,7 +133,7 @@ function main() {
         line,
         message:
           `la route « ${path} » rouvre une porte de version par journal. ` +
-          `Ajoutez une source au registre (appBootstrap/day-version-sources.module.ts) ; ` +
+          `Ajoutez une source au registre (appBootstrap/wiring/platform/day-version-sources.module.ts) ; ` +
           `les seules portes sont GET ${[...API_DOORS].join(" et GET ")}.`,
       });
     }

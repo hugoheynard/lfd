@@ -40,7 +40,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
  * (`payments/infrastructure/feature-access-customer-mandate-gate.ts`) le
  * consomme, comme l'ouverture du planificateur
  * (`infrastructure/feature-access-planner-access.ts`, reliée par
- * `appBootstrap/recurring-feed.module.ts`). Rien d'autre n'en sort.
+ * `appBootstrap/wiring/recurring/recurring-feed.module.ts`). Rien d'autre n'en sort.
  */
 @Module({
   imports: [CompanySnapshotModule, AccountModule],

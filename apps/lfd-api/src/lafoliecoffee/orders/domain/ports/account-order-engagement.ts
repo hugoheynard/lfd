@@ -35,7 +35,7 @@ export type AccountEngagement =
 /**
  * Port de **lecture** de l'engagement comptable (ISP) — l'aperçu du détail
  * staff n'a besoin que de lui. Déclaré par la commande, implémenté par la
- * comptabilité (`appBootstrap/account-order-engagement.module.ts`).
+ * comptabilité (`appBootstrap/wiring/lafoliecoffee/account-order-engagement.module.ts`).
  */
 export abstract class AccountOrderEngagementReader {
   /**

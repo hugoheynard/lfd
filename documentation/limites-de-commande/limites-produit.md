@@ -71,8 +71,8 @@ toutes les limites d'article tombent, donc toutes doivent y consentir.
 
 **La lignée d'un produit** : `order-time-limitation` ne lit pas les tables du
 catalogue. Il déclare `ProductLineageReader` (`domain/ports/`), que
-`appBootstrap/pim-catalogue-product-lineage.ts` implémente avec les lectures du
-catalogue, relié dans `appBootstrap/order-time-limit-targets-feed.module.ts`.
+`appBootstrap/wiring/pim/pim-catalogue-product-lineage.ts` implémente avec les lectures du
+catalogue, relié dans `appBootstrap/wiring/pim/order-time-limit-targets-feed.module.ts`.
 Il sert à refuser une famille inconnue (`family_not_found`, 404) et l'exclusion
 d'un produit hors de la famille (`exclusion_outside_family`, 409).
 
