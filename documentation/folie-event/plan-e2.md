@@ -3,7 +3,7 @@
 > 📝 **Plan, 2026-12-18. Rien n'est bâti.** Contredit par `vitruve` le 2026-12-18 ; ses
 > objections sont traitées dans le texte. Il met en œuvre le lot E2 du
 > [`concept.md`](concept.md) (§ 13) pour le **serveur** et le back-office. La page
-> publique elle-même est le lot FE3 de le plan des écrans (pas encore versé au dépôt) : ce plan lui
+> publique elle-même est le lot FE3 du plan des écrans, pas encore versé au dépôt : ce plan lui
 > prépare ses routes. Il suit [`plan-e1.md`](plan-e1.md), bâti. Les questions pour
 > Hugo sont au § 3.
 
