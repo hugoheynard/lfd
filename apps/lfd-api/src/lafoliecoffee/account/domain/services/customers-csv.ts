@@ -20,12 +20,12 @@ import { deliveryHoursWording, deliveryModeWording } from "./delivery-timing-wor
  *
  * ## Ce qu'il ne porte PAS, et c'est délibéré
  *
- * Ni téléphone, ni adresse de livraison, ni membres de l'espace client. Ce
- * fichier part par courriel, se copie sur des clés, se retrouve dans des
- * dossiers partagés — chaque donnée personnelle qu'on y met est une donnée
- * qu'on répand. L'interlocuteur et son e-mail y sont, pour appeler quand une
- * facture coince ; une adresse de livraison n'y est que par son NOM, jamais sa
- * rue.
+ * Ni adresse de livraison, ni membres de l'espace client. Ce fichier part par
+ * courriel, se copie sur des clés, se retrouve dans des dossiers partagés —
+ * chaque donnée personnelle qu'on y met est une donnée qu'on répand.
+ * L'interlocuteur, son e-mail et le téléphone du détenteur y sont, pour
+ * appeler (le téléphone : décidé par Hugo le 2026-12-18) ; une adresse de
+ * livraison n'y est que par son NOM, jamais sa rue.
  *
  * Un export « au cas où » est la façon habituelle dont une base client sort
  * d'une entreprise.
@@ -48,6 +48,7 @@ const HEADERS = [
   "Délais accordés",
   "Contact",
   "E-mail",
+  "Téléphone du détenteur",
   "Créé le",
   "Activé le",
   "Sous-compte",
@@ -159,6 +160,8 @@ function identityCells(company: AdminCompanyView): readonly string[] {
     csvQuoted(company.grantedTerms.map((term) => TERMS[term] ?? term).join(" + ")),
     csvQuoted(`${company.primaryContact.firstName} ${company.primaryContact.lastName}`.trim()),
     csvQuoted(company.primaryContact.email),
+    // Entre guillemets : sans eux, un tableur perd le zéro de tête.
+    csvQuoted(holderPhoneOf(company)),
     day(company.createdAt),
     // Vide, et non la date de création : un compte jamais activé n'a pas de date
     // d'activation, et y recopier autre chose ferait compter des clients qui
@@ -282,6 +285,15 @@ function mandateWording(mandate: CustomerBillingReadiness["papers"]["mandate"]):
     return "Aucun";
   }
   return mandate.state === "signed" ? "Signé" : "Édité, non signé";
+}
+
+/**
+ * Le téléphone du compte détenteur, celui de la fiche à défaut — la règle de
+ * l'adresse du détenteur (`holderEmailOf`) : le compte d'abord.
+ */
+function holderPhoneOf(company: AdminCompanyView): string {
+  const own = company.owner?.phone?.trim() ?? "";
+  return own === "" ? company.primaryContact.phone : own;
 }
 
 function usualName(company: AdminCompanyView): string {

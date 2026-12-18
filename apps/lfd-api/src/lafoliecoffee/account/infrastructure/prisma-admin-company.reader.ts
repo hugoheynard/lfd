@@ -82,7 +82,7 @@ const COMPANY_SELECT = {
   memberships: {
     where: { role: "owner" },
     orderBy: { createdAt: "asc" },
-    select: { user: { select: { firstName: true, lastName: true, email: true } } },
+    select: { user: { select: { firstName: true, lastName: true, email: true, phone: true } } },
     take: 1,
   },
   // Deux EXISTENCES pour la galerie d'avertissements — pas deux jointures

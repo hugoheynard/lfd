@@ -37,6 +37,12 @@ export interface CompanyOwnerView {
   readonly firstName: string;
   readonly lastName: string;
   readonly email: string;
+  /**
+   * Le téléphone de SON COMPTE (`users.phone`), vide s'il n'en a pas donné.
+   * Facultatif au type : une vue construite ailleurs que par la liste staff
+   * n'a pas à le porter.
+   */
+  readonly phone?: string | undefined;
 }
 
 export interface AdminCompanyView {
