@@ -1,5 +1,5 @@
 // Les visas des commandes — plan
-// `documentation/commandes/back-office/plan-visa-des-commandes.md`.
+// `documentation/commandes/back-office/le-visa-des-commandes.md`.
 //
 // Propriété du contexte `lafoliecoffee/orders` (agrégat `OrderReviews`, le
 // registre des visas d'UNE commande). Ce que Prisma ne sait pas écrire vit

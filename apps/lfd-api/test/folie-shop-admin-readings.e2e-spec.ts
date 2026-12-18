@@ -1,6 +1,6 @@
 /**
  * E2E des **lectures d'ouverture des écrans** de la Folie Shop
- * (`documentation/folie-shop/plan-catalogue.md`, § 8.0) : les vocabulaires en
+ * (`documentation/folie-shop/le-catalogue.md`, § 8.0) : les vocabulaires en
  * une réponse, et la fiche d'un produit qui porte le nom de sa catégorie, ses
  * manques et le prix le plus bas des 30 jours de chaque déclinaison.
  *

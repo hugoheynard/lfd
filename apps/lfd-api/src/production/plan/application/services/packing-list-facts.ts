@@ -40,7 +40,7 @@ export function packingListFactsOf(
             productName: line.productName,
             quantity: line.quantity,
             saleUnit: line.saleUnit,
-            // Additif (`plan-sur-mesure-partout.md`, M4) : `null` écrit tel
+            // Additif (`le-sur-mesure.md`, M4) : `null` écrit tel
             // quel, comme la journée l'a figé.
             madeToOrder: line.madeToOrder ?? null,
             // Additif (`plan-options-de-commande.md`, § 3.4) : écrites

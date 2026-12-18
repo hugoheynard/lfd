@@ -7,7 +7,7 @@ import { anyPermissionGuard, permissionGuard } from '../auth/permission.guard';
  * Chorus Pro, ses liens de paiement.
  *
  * Chaque écran exige exactement ce qu'exigent les routes d'API qu'il lit
- * (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.10) :
+ * (`documentation/comptabilite/les-espaces-du-back-office.md`) :
  * l'un ou l'autre droit à l'entrée, qui ouvre au moins une vue ;
  * `company_finance:read` sur le tableau de bord, les entités, Chorus Pro et
  * les liens de paiement, qui ne lisent que des contrôleurs Finance seuls ;

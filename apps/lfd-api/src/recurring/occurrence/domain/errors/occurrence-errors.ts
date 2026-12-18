@@ -14,7 +14,7 @@ const STATE_WORDS: Readonly<Record<string, string>> = {
 
 /**
  * Une transition que le cycle d'une échéance n'admet pas (plan
- * `plan-bloc-recurrent.md`, § 5) : on ne saute pas une échéance déjà passée,
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`) : on ne saute pas une échéance déjà passée,
  * on ne modifie pas une échéance annulée.
  */
 export class OccurrenceTransitionRefusedError extends BusinessError {

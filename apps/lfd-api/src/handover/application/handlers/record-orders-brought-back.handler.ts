@@ -19,7 +19,7 @@ export const RECORD_ORDERS_BROUGHT_BACK = "handover.record-orders-brought-back";
  * **La garde rentre au dépôt** (`a-la-porte.md`, B3, LB-Q2) : une commande
  * « rapportée » est revenue, le fournil peut de nouveau la contrôler.
  *
- * Abonné DURABLE depuis le 2026-10-06 (`plan-depart-durable.md`, DD1, B2) :
+ * Abonné DURABLE depuis le 2026-10-06 (`a-la-porte.md`, DD1, B2) :
  * il écrit la même ligne que le départ, et c'est l'instant porté par chacun
  * des deux faits qui les ordonne (`OrderDepartureRepository`, B1) — un retour
  * plus ancien que le dernier départ ne ramène pas une commande repartie.

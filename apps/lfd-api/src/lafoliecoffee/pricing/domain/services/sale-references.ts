@@ -33,7 +33,7 @@ export function saleReferenceOf(scope: PriceScope): string | null {
 
 /**
  * **Une décision tarifaire ne vise que ce qui se vend**
- * (`plan-pro-voit-les-declinaisons.md`, L5, 2026-10-29).
+ * (`les-declinaisons.md`, L5, 2026-10-29).
  *
  * Les inconnues d'abord : une faute de frappe se corrige avant de savoir
  * qu'une autre ligne vise un article retiré. Chaque refus nomme TOUTES les

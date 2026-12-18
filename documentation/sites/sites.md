@@ -61,7 +61,7 @@ n'a changé de table.
 un site peut être réservé au retrait des **pros** (société **active**) ou des
 **particuliers** (visiteur, espace perso, société en attente, suspendue ou
 résiliée — `audienceOf`, la règle de
-[`plan-remise-et-livraison-par-clientele.md`](../livraisons/clientele/plan-remise-et-livraison-par-clientele.md), D1).
+[`livraison-par-clientele.md`](../livraisons/clientele/livraison-par-clientele.md), D1).
 Réglé à l'écran, jamais en dur.
 
 - **En base** : `pickup_for_b2b`, `pickup_for_b2c`, `NOT NULL DEFAULT true` sur
@@ -129,7 +129,7 @@ Ce qui le remplace :
   devis de la boutique arrive au serveur sans point.
 - **Le départ des tournées** est un réglage de livraison : sans choix, il
   n'est déduit que d'un candidat unique — cf.
-  [`../livraisons/tournees/plan-preparation-de-tournee.md`](../livraisons/tournees/plan-preparation-de-tournee.md), Q9.
+  [`../livraisons/tournees/preparer-la-tournee.md`](../livraisons/tournees/preparer-la-tournee.md), Q9.
 - **L'archivage** : le premier site n'est plus protégé ; seul le site qui
   livre refuse d'être archivé. « Au moins un site » n'est plus tenu.
 

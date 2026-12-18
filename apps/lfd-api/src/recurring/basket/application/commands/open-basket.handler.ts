@@ -41,7 +41,7 @@ const OPEN_BASKET_GESTURE = "subscriptions.create";
  * ligne, acheminement cohérent, fin après le début) ; le handler confronte
  * d'abord les articles au catalogue, la société aux rattachements, et
  * enregistre la version des CGV en vigueur pour l'acheteur — obligatoire,
- * c'est celle que le panier applique (plan `plan-bloc-recurrent.md`, § 7).
+ * c'est celle que le panier applique (`commandes/paniers-recurrents/les-paniers-recurrents.md`).
  * Le panier, ses échéances des huit semaines à venir et le fait durable
  * `recurring.basket_opened` partent ensemble.
  *

@@ -82,7 +82,7 @@ export class AdressesSection {
 
   /**
    * Les adresses dont la zone génère les fenêtres (plan
-   * `plan-fenetres-par-zone.md`, D2) : la carte les tient pour utilisables et
+   * `fenetres-de-livraison.md`, D2) : la carte les tient pour utilisables et
    * grise les fenêtres du commercial, qu'elles ne proposent plus.
    */
   protected readonly replacedWindows = computed(() =>

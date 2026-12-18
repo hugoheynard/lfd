@@ -1,7 +1,7 @@
 /**
- * E2E du **rôle `livreur`** (`documentation/livraisons/livreur/plan-ma-tournee.md`,
+ * E2E du **rôle `livreur`** (`documentation/livraisons/livreur/app-coursier-ma-tournee.md`,
  * MT1, MT-D1 v2) — le rôle est créé À L'ÉCRAN, par la vraie route des rôles
- * (sa migration a été retirée le 2026-10-01, `plan-droits-par-geste.md`,
+ * (sa migration a été retirée le 2026-10-01, `droits-par-geste.md`,
  * DG-D6), et ce qu'il ouvre se lit sur les vraies routes.
  *
  * 🔴 Le livreur n'a QUE `delivery_driving:write` et `delivery_doorstep:write` :
@@ -83,7 +83,7 @@ describe("le rôle `livreur`, créé à l'écran", () => {
   });
 
   /**
-   * Régression évitée (plan `plan-droits-par-geste.md`, DG-D6) : le rôle était
+   * Régression évitée (plan `droits-par-geste.md`, DG-D6) : le rôle était
    * posé par une migration, ce que la règle « une migration ajoute une
    * ressource, jamais un droit à un rôle » interdit désormais. Une base semée
    * ne le connaît pas — il naît à l'écran.

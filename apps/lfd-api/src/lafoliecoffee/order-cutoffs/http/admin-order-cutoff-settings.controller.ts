@@ -23,7 +23,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
  * pour demain (lot R3a, 2026-10-21), les délais des relances (2026-10-25) et
  * les réglages du circuit du jour J (lot L3, 2026-11-02). L'interrupteur
  * de l'heure limite générale (`enabled`) est retiré le 2026-10-21
- * (`limites-de-commande/plan-une-seule-heure.md` §5) : une charge qui le porte
+ * (`fournil/arret-du-plan.md` §5) : une charge qui le porte
  * est refusée en 400.
  */
 @Controller("admin/order-cutoff-settings")

@@ -384,7 +384,7 @@ Ce qui est bâti est ce qu'il a choisi :
 | Q-C6.8 | cloche à chaque annulation client                | oui                                      |
 | Q-C6.9 | borne du lien d'invité                           | 90 jours                                 |
 
-**Après l'arrêt du plan de production** : plan C7, [`plan-annulation-apres-production.md`](plan-annulation-apres-production.md) (doc-first).
+**Après l'arrêt du plan de production** : [`plan-a1-retirer-une-commande-inscrite.md`](plan-a1-retirer-une-commande-inscrite.md) (A1.1 à A1.4 bâtis).
 
 **Hors périmètre** : annulation partielle (c'est l'avenant) ; délai pour les
 pros ; rattrapage des liens des commandes d'invité d'avant C6.

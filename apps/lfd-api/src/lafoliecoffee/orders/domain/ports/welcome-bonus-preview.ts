@@ -1,9 +1,9 @@
 /**
  * **« N points vous sont offerts »** — ce que la confirmation d'une commande
  * invité demande à la fidélité : le bonus de bienvenue que la personne
- * recevrait en créant son compte MAINTENANT (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * lot D).
+ * recevrait en créant son compte MAINTENANT (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 ter).
  *
  * Un port à part de {@link LoyaltyEarningPreview}, et non une méthode de plus :
  * le devis connecté ne le demande pas, et n'a pas à en dépendre (ISP).

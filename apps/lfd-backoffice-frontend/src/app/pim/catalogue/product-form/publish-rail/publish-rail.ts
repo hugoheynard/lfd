@@ -174,7 +174,7 @@ export class PublishRail {
    *
    * La contradiction « aucun allergène » ↔ composition retenait aussi la
    * signature jusqu'au 2026-10-27 ; elle n'existe plus comme refus
-   * (`plan-allergenes-jamais-bloquants.md`, règle A) : l'état servi ajoute ce
+   * (`pim/data-model/05-allergenes-gs1-inco.md`, règle A) : l'état servi ajoute ce
    * que la composition cite, et l'encart des allergènes le dit.
    */
   protected readonly signatureBlocked = computed(() => !this.complete());

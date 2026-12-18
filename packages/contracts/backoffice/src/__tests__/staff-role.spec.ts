@@ -84,7 +84,7 @@ describe("les graines", () => {
   });
 
   /**
-   * La graine est VALIDE (plan `plan-droits-par-geste.md`, DG-D5) : elle ne
+   * La graine est VALIDE (plan `droits-par-geste.md`, DG-D5) : elle ne
    * mire plus la production — c'est l'écran qui règle les rôles —, mais une
    * base vierge semée avec elle doit passer le schéma que l'écran applique.
    */

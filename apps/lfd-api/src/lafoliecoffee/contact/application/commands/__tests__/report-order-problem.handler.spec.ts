@@ -233,7 +233,7 @@ describe("ReportOrderProblemHandler — le fait durable pour le principal (N4a)"
   const SITE_ACTOR = { userId: "u1" };
 
   /**
-   * Lot C1 de `plan-commandes-des-sites.md` (§7.3, 2026-10-21) : la demande
+   * `commandes-des-sites.md` (« La société d'un geste ») : la demande
    * s'écrivait au nom de l'ESPACE DE TRAVAIL ; un membre du principal qui
    * signale sur la commande d'un site l'aurait rangée chez le principal.
    */

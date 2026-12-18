@@ -1,6 +1,6 @@
 /**
  * E2E des **CGV figées à la passation** (plan
- * `documentation/legal/plan-cgv-par-audience.md`, lot 3, C4′) — sur les TROIS
+ * `documentation/legal/cgv-par-audience.md`, « La version sur la commande ») — sur les TROIS
  * chemins de passation, contre la vraie base : le CHECK sur la clé, la clé
  * étrangère vers le PDF, et la relecture du détail de commande.
  *

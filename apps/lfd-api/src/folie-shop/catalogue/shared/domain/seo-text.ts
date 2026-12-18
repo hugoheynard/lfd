@@ -7,7 +7,7 @@ import {
 } from "./localized-text.js";
 import { InvalidSeoTextError } from "./shared-errors.js";
 
-/** Ce que les moteurs de recherche affichent sans couper (`plan-catalogue.md`, § 5.5). */
+/** Ce que les moteurs de recherche affichent sans couper (`le-catalogue.md`, § 5.5). */
 export const SEO_TITLE_MAX_LENGTH = 70;
 export const SEO_DESCRIPTION_MAX_LENGTH = 160;
 

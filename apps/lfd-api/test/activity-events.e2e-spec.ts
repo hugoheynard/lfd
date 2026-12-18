@@ -133,8 +133,7 @@ describe("journal activity_events (e2e SQL)", () => {
 });
 
 /**
- * Le journal **indulgent** — le mode de la production (D2 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, Hugo, 2026-09-19 :
+ * Le journal **indulgent** — le mode de la production (D2 du * `documentation/journalisation/architecture-journalisation.md`, Hugo, 2026-09-19 :
  * « en production, un fait mal décrit s'écrit quand même, avec une erreur au
  * journal applicatif ; jamais un geste bloqué »).
  *

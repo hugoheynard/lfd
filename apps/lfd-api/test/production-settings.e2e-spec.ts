@@ -68,7 +68,7 @@ async function holderOf(key: string, grants: readonly RoleGrant[]): Promise<requ
 }
 
 /**
- * Depuis le 2026-10-21 (`limites-de-commande/plan-une-seule-heure.md` §5),
+ * Depuis le 2026-10-21 (`fournil/arret-du-plan.md` §5),
  * l'arrêt automatique n'est plus un réglage du fournil : il suit l'heure
  * limite générale, et la page le lit.
  */

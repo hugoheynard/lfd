@@ -68,8 +68,7 @@ const NATURE_CLOCK = new FixedClock(new Date(0));
 const CORRECTED = { ...DELIVERY, ligne2: "Bâtiment B" };
 
 /**
- * **Ce que le client inscrit quand il touche au compte de sa société** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche
+ * **Ce que le client inscrit quand il touche au compte de sa société** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche
  * (c), 2026-09-19) : le même nom de fait que le geste staff jumeau, et jamais
  * une coordonnée de personne — une adresse par la charge du staff (id, ville,
  * code postal ; alignée le 2026-09-19, décision de Hugo), un contact par son id.

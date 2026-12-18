@@ -3,7 +3,7 @@ import { shopItemName, shopSkuOf } from "../shop-sku.js";
 /** Le SKU de vente et le nom d'une vignette. */
 describe("shopSkuOf", () => {
   /**
-   * Bascule du 2026-10-29 (`plan-defaut-sous-sa-reference.md`, L3) : le défaut
+   * Bascule du 2026-10-29 (`les-declinaisons.md`, L3) : le défaut
    * se vendait sous `VIE-001` jusque-là ; un changement de défaut faisait
    * glisser ce qui y était posé.
    */

@@ -27,8 +27,8 @@ interface RequestMemo {
  *   chaque appel, jamais gardée — rien ne dirait quand l'oublier.
  * - Un sujet `pushed` prend l'estampille de l'écoute ({@link StampFeed}) tant
  *   qu'elle est saine, sans rien lire (plan
- *   `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
- *   § 2.3). Après une écriture dans la requête, sa première lecture relit
+ *   `documentation/caching-usage/les-lecteurs-du-staff.md`,
+ *   § 1). Après une écriture dans la requête, sa première lecture relit
  *   l'estampille en base : si l'écoute la connaît déjà, rien ne reste ;
  *   sinon l'instance retient un **minimum exigé** pour ce sujet, et toute
  *   requête relit en base tant que l'écoute ne l'a pas atteint. Une requête

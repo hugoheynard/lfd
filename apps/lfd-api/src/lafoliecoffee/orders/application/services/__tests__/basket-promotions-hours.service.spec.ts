@@ -12,7 +12,7 @@ import { BasketPromotions, type BasketPromotionRequest } from "../basket-promoti
 
 /**
  * **Une promotion à jours et heures au point panier**
- * (`documentation/promotions/plan-jours-et-heures.md`, § 8) : l'instant jugé
+ * (`documentation/promotions/promotions.md`, § 2.18) : l'instant jugé
  * est celui de la commande (`now` du `Clock`) ou le créneau choisi ; sans
  * créneau, une promotion « au retrait » ne s'applique pas ; une remise finie
  * aujourd'hui se dit.

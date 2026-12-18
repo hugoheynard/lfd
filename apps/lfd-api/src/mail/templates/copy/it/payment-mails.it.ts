@@ -67,6 +67,8 @@ export const PAYMENT_MAILS_IT: PaymentMailsCopy = {
     nothingBilled: "Non le verrà addebitato nulla per questo ordine.",
     nothingCharged: "Nessun pagamento è stato prelevato.",
     nothingInvoiced: "Per questo ordine non verrà fatturato né addebitato nulla.",
+    refundAtShopTill:
+      "L'ha pagato alla cassa del negozio: il rimborso si effettua alla cassa del negozio.",
     refundToCard:
       "L'importo di {amount} pagato con carta e non ancora rimborsato vi sarà rimborsato sulla stessa carta. A seconda della banca, compare entro 5-10 giorni lavorativi.",
     alreadyRefunded: "Il pagamento di questo ordine vi è già stato rimborsato.",

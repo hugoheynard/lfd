@@ -41,8 +41,8 @@ interface Snapshot {
  *
  * L'index tient TOUTES les fiches et tous les `sub` — le staff se compte en
  * dizaines —, gardé sous l'estampille du sujet `staff` (plan
- * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
- * § 3.3) : une fiche, un rôle ou un `sub` qui change le fait relire, sur
+ * `documentation/caching-usage/les-lecteurs-du-staff.md`,
+ * § 3) : une fiche, un rôle ou un `sub` qui change le fait relire, sur
  * toutes les instances. Il se relit aussi quand une référence **jamais
  * cherchée depuis la dernière lecture** reste introuvable. Une référence déjà
  * cherchée en vain (le `sub` d'un client, un auteur système) ne relance rien

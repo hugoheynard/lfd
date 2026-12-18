@@ -162,7 +162,7 @@ export interface AdminCompanyDetailView extends AdminCompanyView {
   /**
    * La révision de la fiche lue : l'écran la renvoie en `If-Match` avec chaque
    * modification, et l'API refuse (409) une fiche réécrite entre-temps
-   * (`comptes-client/plan-fiche-perimee.md`).
+   * (`comptes-client/la-revision-de-la-fiche.md`).
    */
   readonly revision: number;
   /**

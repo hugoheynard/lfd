@@ -1,6 +1,6 @@
 /**
  * E2E des **catégories de la Folie Shop**, sous `/folie-shop/admin/categories`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.3, § 5.7, § 5.9, lot C3).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.3, § 5.7, § 5.9, lot C3).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : l'arbre
  * se relit rangé à travers la vraie table ; la chaîne des ancêtres est lue en

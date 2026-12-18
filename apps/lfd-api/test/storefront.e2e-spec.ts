@@ -342,7 +342,7 @@ describe("la lecture publique", () => {
 
   it("un rayon sans page rend une page vide — la boutique l'affiche en cartes", async () => {
     // `allergenDisplay` voyage sur toute page depuis le 2026-10-27 (réglage
-    // global de la vitrine, `plan-allergenes-en-boutique.md`).
+    // global de la vitrine, `pim/data-model/05-allergenes-gs1-inco.md`).
     expect(await publicPage("fam-sans-page")).toEqual({
       rows: 0,
       objects: [],

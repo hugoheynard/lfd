@@ -41,7 +41,7 @@ const FIELDS: readonly { readonly key: MinQuantityAudience; readonly label: stri
 ];
 
 /**
- * **La quantité minimale d'une déclinaison** (`plan-quantite-minimale.md`, M3) :
+ * **La quantité minimale d'une déclinaison** (`la-quantite-minimale.md`, M3) :
  * un minimum pour les particuliers, un pour les professionnels, en pièces, pour
  * la déclinaison ouverte dans la barre — et à côté, le multiple de commande
  * (« par 12 », `plan-multiple-de-commande.md`), écrit dans le même geste et

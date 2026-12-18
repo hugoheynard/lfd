@@ -112,7 +112,7 @@ Ce qui ment, ce sont des mots qui ne disent plus rien de vrai :
    `packing/application/**/__tests__/` qui l'importent, `packing.module.ts`,
    `packing-resupply-listing.ts`, `packing-list-withdrawal.ts`,
    `test/packing-reopen-withdrawal-race.e2e-spec.ts`, et les plans qui les
-   citent (`commandes/annulation/plan-annulation-apres-production.md`,
+   citent (`../commandes/annulation/plan-a1-retirer-une-commande-inscrite.md`,
    `formules/plan-tarification-des-formules.md`).
    Migration de données, même déploiement :
 

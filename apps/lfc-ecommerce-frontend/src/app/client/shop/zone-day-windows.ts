@@ -13,7 +13,7 @@ import { bookSlotsOfDay, deadlinesOfDay } from './delivery-window';
 
 /**
  * **Les heures de la zone de livraison, à l'écran** (plan
- * `plan-fenetres-par-zone.md`, D2, § 3.4 bis) : ce qu'une zone répond pour un
+ * `fenetres-de-livraison.md`, D2, § 3.4 bis) : ce qu'une zone répond pour un
  * code postal un jour donné, et ce que l'écran en tire.
  *
  * En zone générée, la grille de la zone REMPLACE les heures de l'adresse : ce

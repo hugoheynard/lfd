@@ -106,7 +106,7 @@ très au-dessus du réel. La décision ne coûte rien de mesurable.
    ⚠️ **Tant que ce n'est pas branché, tout changement du RENDU réécrit
    rétroactivement tous les bons passés.** C'est la raison pour laquelle R3 a
    choisi de **sceller** le taxe compris plutôt que de le dériver
-   ([`plan-bon-de-commande-public-en-ttc.md`](plan-bon-de-commande-public-en-ttc.md)).
+   ([`architecture-bon-de-commande.md`](architecture-bon-de-commande.md)).
 
 4. ~~**Le jour où le courriel joindra le bon**, l'archiver au même moment~~ :
    fait — le courriel joint le document que `OrderSheetArchive` garde (relu le

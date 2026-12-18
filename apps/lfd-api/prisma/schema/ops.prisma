@@ -112,7 +112,7 @@ model WebhookEvent {
 }
 
 /// **Une opération après déploiement, simulée puis peut-être appliquée**
-/// (`documentation/ops/plan-operations-apres-deploiement.md`, § 7.3).
+/// (`documentation/ops/les-operations-apres-deploiement.md`, « La trace et ses états »).
 ///
 /// Une ligne par SIMULATION. « Appliquer » fait avancer CETTE ligne :
 /// `simulated` → `running` → `succeeded` | `failed` | `interrupted`. Une

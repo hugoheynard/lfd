@@ -38,7 +38,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
  * main, que la surface publique n'a aucune raison de porter au client.
  *
  * 🔴 Sous `lfc_legal`, et plus `b2b_settings` (plan
- * `legal/plan-cgv-par-audience.md`, C0, 2026-10-15) : le pied de page, qui
+ * `legal/cgv-par-audience.md`, « Le droit `lfc_legal` », 2026-10-15) : le pied de page, qui
  * partageait ce contrôleur, reste sous `b2b_settings` dans
  * {@link AdminFooterContentController}. Un contrôleur ne mêle pas deux droits.
  */

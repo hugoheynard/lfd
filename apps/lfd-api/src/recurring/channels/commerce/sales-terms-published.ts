@@ -8,7 +8,7 @@ export const CONTENT_SALES_TERMS_PUBLISHED = "content.sales_terms_published";
  * **Une nouvelle version des CGV est publiée** — émis par le contenu du
  * commerce au dépôt du PDF d'un texte de CGV, dans la transaction du dépôt
  * (décidé par Hugo le 2026-11-25, Q-B7 : l'acte qui publie est le dépôt du
- * PDF ; plan `plan-bloc-recurrent.md`, § 7).
+ * PDF ; `commandes/paniers-recurrents/les-paniers-recurrents.md`).
  *
  * 🔴 Il vit dans le canal des paniers récurrents, et non chez le contenu :
  * `recurring → lafoliecoffee` est interdit, `lafoliecoffee → recurring/channels/`

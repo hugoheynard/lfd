@@ -4,7 +4,7 @@ import { count, day, fact, namedOrBare, payload, ref, subjectLabel } from "./fac
 
 /**
  * **Une sortie de la réserve du colisage vers une boutique** (plan A1, lot
- * A1.4, `documentation/commandes/annulation/plan-a1-4-envoyer-en-boutique.md`)
+ * A1.4, `documentation/commandes/annulation/envoyer-la-reserve-en-boutique.md`)
  * — le pain rendu par une annulation, ou tout surplus, envoyé à un point qui
  * le reçoit comme un réassort d'origine `reserve`.
  *

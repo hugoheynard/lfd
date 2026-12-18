@@ -103,7 +103,7 @@ export interface BasketPromotionOutcome {
   readonly beyondCap?: readonly string[];
   /**
    * Les remises à heures qui ont pris fin aujourd'hui et auraient touché ce
-   * panier (`plan-jours-et-heures.md`, § 8) — présent seulement s'il y en a :
+   * panier (`promotions.md`, § 2.18) — présent seulement s'il y en a :
    * le devis le dit au client.
    */
   readonly ended?: readonly EndedBasketPromotion[];

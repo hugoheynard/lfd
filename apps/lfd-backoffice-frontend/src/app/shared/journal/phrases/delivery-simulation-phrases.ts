@@ -15,7 +15,7 @@ import {
 } from '../phrase';
 
 /**
- * **Les scénarios du simulateur** (`plan-preparation-de-tournee.md`, lot 9,
+ * **Les scénarios du simulateur** (`preparer-la-tournee.md`, lot 9,
  * L9-C7) — le miroir de `DELIVERY_SIMULATION_FACTS` dans `@lfd/contracts`.
  * La charge ne porte que la taille de l'essai : on la dit.
  */

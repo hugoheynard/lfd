@@ -246,6 +246,7 @@ export const ORDER_CASES: Pick<
     teamPaid: CANCELLED,
     teamAlreadyRefunded: { ...CANCELLED, refund: null, sheet: FREE },
     selfFree: { ...CANCELLED, regime: "free", author: { kind: "self" } },
+    teamShopTillPrepaid: { ...CANCELLED, regime: "shop_till_prepaid", refund: null },
     selfDueNoDay: { ...CANCELLED, sheet: FREE, regime: "due", author: { kind: "self" } },
     memberAccount: {
       ...CANCELLED,

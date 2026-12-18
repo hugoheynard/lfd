@@ -16,7 +16,7 @@ export class ChangeCategorySlugCommand {
 
 /**
  * Change l'adresse de la page de la catégorie. L'ancienne reste à elle et
- * redirige (`plan-catalogue.md`, § 5.9) ; une adresse tenue ou tenue jadis
+ * redirige (`le-catalogue.md`, § 5.9) ; une adresse tenue ou tenue jadis
  * par une autre catégorie, même supprimée, est refusée.
  */
 @CommandHandler(ChangeCategorySlugCommand)

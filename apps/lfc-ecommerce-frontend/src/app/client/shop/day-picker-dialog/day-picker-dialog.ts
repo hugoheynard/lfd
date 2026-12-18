@@ -118,7 +118,7 @@ export class DayPickerDialog {
   /**
    * « Retraits et livraisons à partir du jeudi 30 octobre », ou `null` : aucune date pour
    * qui regarde, ou elle est atteinte (lot J4 du plan
-   * `plan-premier-jour-commandable.md`). Les jours d'avant restent grisés.
+   * `commandes/passation/ouverture-de-la-boutique.md`). Les jours d'avant restent grisés.
    * Une personne exemptée lit à la place son accès anticipé
    * ({@link OrderAdmissionStore.earlyAccess}).
    */

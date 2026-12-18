@@ -1,6 +1,6 @@
 /**
- * E2E des **outils agent de la gestion des droits**, côté serveur (plan
- * `documentation/droits-et-permissions/plan-outils-agent-droits.md`,
+ * E2E des **outils agent de la gestion des droits**, côté serveur (doc
+ * `documentation/droits-et-permissions/outils-agent-droits.md`,
  * corrections après vitruve) :
  *
  * - la **précondition** facultative — `expectedPermissions` sur

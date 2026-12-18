@@ -43,7 +43,7 @@ export class PortsCompanyPriceSheets extends CompanyPriceSheets {
   async sheetFor(companyId: string, parties: PricingParties, at: Date): Promise<CompanyPriceSheet> {
     const [ladders, catalogue] = await Promise.all([
       this.ladders.listAll(at),
-      // Au nom de CE client (`plan-articles-sur-mesure.md`, Q1) : ce qui est
+      // Au nom de CE client (`le-sur-mesure.md`, Q1) : ce qui est
       // réservé à un autre compte n'en sort pas ; une ligne déjà posée dessus
       // reste, étiquetée.
       this.viewers.regarding(companyId).then((viewer) => this.catalog.all(viewer)),

@@ -147,7 +147,7 @@ export class OrderDoors {
 
   /**
    * **Reprendre le parcours là où on l'a laissé** — le geste de la barre du
-   * panier tant qu'un brouillon existe (plan `plan-barre-qui-accompagne.md`).
+   * panier tant qu'un brouillon existe (`commandes/passation/parcours-de-service.md`).
    * Ce qui est déjà répondu ne se redemande pas ; sans brouillon, c'est
    * {@link choose}.
    */

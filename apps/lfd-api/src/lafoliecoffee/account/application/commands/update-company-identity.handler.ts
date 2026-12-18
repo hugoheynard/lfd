@@ -24,8 +24,7 @@ import { UpdateCompanyIdentityCommand } from "./company-settings-commands.js";
  * d'abord, puis on charge l'agrégat et on le mute par sa méthode métier
  * (`editSoftIdentity`, qui normalise et borne) — jamais une écriture de colonne.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) :
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) :
  * `company.identity_edited`, qui nomme les champs changés sans leurs valeurs.
  * Un envoi qui ne change rien n'écrit pas de fait.
  */

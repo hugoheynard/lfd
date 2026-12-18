@@ -7,7 +7,7 @@ import { WithdrawnShopSkusReader } from "../domain/ports/withdrawn-shop-skus.rea
  * Les articles retirés du miroir, par SKU de vente.
  *
  * Toute déclinaison se vend sous sa référence (`shopSkuOf`, depuis la bascule
- * du 2026-10-29 — `plan-defaut-sous-sa-reference.md`, L3) : la clause cherche
+ * du 2026-10-29 — `les-declinaisons.md`, L3) : la clause cherche
  * `sku IN …`, sa jumelle en requête. La branche « référence produit et
  * défaut » est tombée avec la bascule.
  */

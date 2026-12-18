@@ -1,7 +1,7 @@
 import type { ListingRow } from "../listing-rows.js";
 
 /**
- * Le port d'**écriture** de la vitrine filtrée (`plan-catalogue.md`, § 6.3).
+ * Le port d'**écriture** de la vitrine filtrée (`le-catalogue.md`, § 6.3).
  *
  * Une seule écriture : les lignes d'UN produit remplacent les siennes. Pas
  * de mise à jour ciblée par champ : la projection se redérive en entier du

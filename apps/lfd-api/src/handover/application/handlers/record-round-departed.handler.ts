@@ -21,7 +21,7 @@ export const RECORD_ROUND_DEPARTED = "handover.record-round-departed";
  * retrait retient, par commande, qu'elle est partie — le fournil cesse de la
  * contrôler (LB-Q1).
  *
- * Abonné DURABLE depuis le 2026-10-06 (`plan-depart-durable.md`, DD1) :
+ * Abonné DURABLE depuis le 2026-10-06 (`a-la-porte.md`, DD1) :
  * jusque-là, la livraison appelait un port du retrait en mémoire après la
  * validation, et un redémarrage entre les deux perdait la garde.
  *

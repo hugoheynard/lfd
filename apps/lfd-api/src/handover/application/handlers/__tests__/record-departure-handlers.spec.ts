@@ -15,7 +15,7 @@ import { RECORD_ROUND_DEPARTED, RecordRoundDeparted } from "../record-round-depa
 
 /*
  * Le retrait s'abonne aux faits durables de la livraison
- * (plan-depart-durable.md, DD1) : la garde passe au livreur au départ, et
+ * (a-la-porte.md, DD1) : la garde passe au livreur au départ, et
  * revient au dépôt sur une commande rapportée.
  */
 

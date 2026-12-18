@@ -179,7 +179,7 @@ function deadlinesDraft(
 /**
  * Les créneaux stockés vers le brouillon, lus par `slotsFor` — le seul point
  * de lecture (§14.1). Chaque adresse rangée porte sa liste depuis le
- * 2026-10-07 (`plan-retrait-slots.md`).
+ * 2026-10-07 (`fenetres-de-livraison.md`).
  */
 function slotsDraft(
   specs: Pick<DeliverySpecs, 'slotList'>,

@@ -259,7 +259,7 @@ export class DeliveryZonesSection {
   }
 
   /**
-   * Les fenêtres de livraison de la zone (plan `plan-fenetres-par-zone.md`,
+   * Les fenêtres de livraison de la zone (plan `fenetres-de-livraison.md`,
    * § 3.5) : en lecture sous `delivery_fee:read`, réglables sous `:write`.
    * Un enregistrement relit la liste, qui montre la source de chaque zone.
    */

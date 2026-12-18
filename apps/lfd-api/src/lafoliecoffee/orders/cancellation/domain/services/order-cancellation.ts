@@ -14,11 +14,7 @@ import {
   remainderCancelledRefusalOf,
   remainderEngagedRefusalOf,
 } from "./order-cancellation-voucher.js";
-import {
-  isOfferRegime,
-  settlementRegimeOf,
-  type OfferMark,
-} from "../../../domain/services/settlement-regime.js";
+import { settlementRegimeOf, type OfferMark } from "../../../domain/services/settlement-regime.js";
 import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 
@@ -37,7 +33,7 @@ export interface CancellationState {
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
   readonly totalCents: number;
-  /** Où le règlement se fera hors de chez nous — `shop_till`, ou `null`. */
+  /** Où le règlement se fait hors de chez nous (`SettlementVenue`), ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
   /** Le règlement voulu à la passation : une vente au compte à zéro est au compte. */
   readonly intendedSettlement: IntendedSettlement | null;
@@ -148,18 +144,23 @@ export type CancellationBlock =
 
 /**
  * Les régimes annulables : total nul, carte non payée, au compte tant que la
- * comptabilité n'a rien engagé (lot C5), et — depuis le lot C4 — payée par
- * carte, remboursement compris. 🔴 `account` et `paid` sont des VALEURS écrites
- * dans le fait `order.cancelled` : irréversibles dès la première annulation en
- * production (C5.7, C4.8).
+ * comptabilité n'a rien engagé (lot C5), payée par carte, remboursement
+ * compris, et prépayée à la caisse de la boutique (`shop_till_prepaid` : le
+ * remboursement se fait à la caisse, sans montant ni geste chez nous). 🔴
+ * Ce sont des VALEURS écrites dans le fait `order.cancelled` : irréversibles
+ * dès la première annulation en production ; une valeur s'ajoute, elle ne se
+ * renomme pas.
  */
-export type CancellableRegime = "free" | "due" | "account" | "paid";
+export type CancellableRegime = "free" | "due" | "account" | "paid" | "shop_till_prepaid";
 
 /**
- * Le régime sous lequel l'annulation se lit. Une commande à régler à la caisse
- * de la boutique s'annule comme une commande à total nul (`free`) : rien n'a
- * été encaissé chez nous, rien ne sera facturé ni prélevé, et la comptabilité
- * n'a aucun engagement à fermer — elle n'est jamais au compte.
+ * Le régime sous lequel l'annulation se lit. Rien n'a été encaissé chez nous
+ * pour une commande réglée hors système : à la caisse au retrait ou par une
+ * application tierce, elle s'annule comme un total nul (`free`) — rien ne
+ * sera facturé ni prélevé, la comptabilité n'a aucun engagement à fermer, et
+ * l'application tierce rembourse elle-même, sans e-mail de chez nous
+ * (`customerMailsAllowed`). Prépayée à la caisse, elle garde son régime : le
+ * client a payé, et l'e-mail dit que le remboursement se fait à la caisse.
  */
 function cancellableRegimeOf(state: CancellationState): CancellableRegime {
   const regime = settlementRegimeOf(
@@ -169,8 +170,19 @@ function cancellableRegimeOf(state: CancellationState): CancellableRegime {
     state.offered,
     state.intendedSettlement,
   );
-  // Rien n'a été encaissé chez nous, rien ne sera facturé ni prélevé.
-  return regime === "shop_till" || isOfferRegime(regime) ? "free" : regime;
+  switch (regime) {
+    case "shop_till":
+    case "third_party_app":
+    case "offered":
+    case "in_house":
+      return "free";
+    case "free":
+    case "due":
+    case "account":
+    case "paid":
+    case "shop_till_prepaid":
+      return regime;
+  }
 }
 
 /** La décision : annulable sous tel régime, ou bloquée, et pourquoi. */

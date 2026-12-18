@@ -18,7 +18,7 @@ import {
 
 /**
  * **Les opérations après déploiement, reliées**
- * (`documentation/ops/plan-operations-apres-deploiement.md`, § 3.3 et § 7.7).
+ * (`documentation/ops/les-operations-apres-deploiement.md`).
  *
  * Le contrat vit dans `platform/`, le commerce l'implémente, `ops` le conduit ;
  * seule la racine voit les trois. L'ORDRE de la liste est l'ordre d'affichage

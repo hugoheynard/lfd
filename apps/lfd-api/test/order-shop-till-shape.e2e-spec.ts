@@ -29,10 +29,15 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
  * déclencheur `orders_settlement_venue_frozen` fige le lieu et le règlement
  * « non requis ».
  *
- * Aucune passation n'écrit encore `shop_till` : la ligne se fabrique en
- * recopiant, en SQL, une vraie commande de l'équipe au comptoir, dont seules
- * les colonnes du sujet changent. C'est la base qu'on éprouve, pas un chemin
- * du domaine.
+ * Les mêmes portes tiennent les deux autres lieux hors système
+ * (`shop_till_prepaid`, `third_party_app`) et la forme de l'application tierce
+ * (`orders_third_party_shape`) : sa référence se complète une fois, son nom ne
+ * change jamais.
+ *
+ * La ligne se fabrique en recopiant, en SQL, une vraie commande de l'équipe
+ * au comptoir, dont seules les colonnes du sujet changent : c'est la base
+ * qu'on éprouve, pas un chemin du domaine (le chemin, c'est
+ * `counter-particular-prepaid.e2e-spec.ts`).
  */
 
 const BUYER = "auth0|acheteur-reglement-en-boutique";
@@ -188,5 +193,128 @@ describe("orders_settlement_venue_frozen — le lieu se fige à la passation", (
       select: { status: true, settlementVenue: true },
     });
     expect(row).toEqual({ status: OrderStatus.cancelled, settlementVenue: "shop_till" });
+  });
+});
+
+const PREPAID_SHAPE: Readonly<Record<string, unknown>> = {
+  ...SHOP_TILL_SHAPE,
+  settlement_venue: "shop_till_prepaid",
+};
+
+const THIRD_PARTY_SHAPE: Readonly<Record<string, unknown>> = {
+  ...SHOP_TILL_SHAPE,
+  settlement_venue: "third_party_app",
+  third_party_app_name: "Uber Eats",
+};
+
+describe("les lieux hors système — prépayé en boutique et application tierce", () => {
+  it("admet un prépayé en boutique, sans application", async () => {
+    await insertCopy((await counterOrder()).id, PREPAID_SHAPE);
+
+    const row = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: SHOP_TILL_ID },
+      select: { settlementVenue: true, paymentStatus: true, thirdPartyAppName: true },
+    });
+    expect(row).toEqual({
+      settlementVenue: "shop_till_prepaid",
+      paymentStatus: "not_required",
+      thirdPartyAppName: null,
+    });
+  });
+
+  it("admet une application tierce nommée, sans référence", async () => {
+    await insertCopy((await counterOrder()).id, THIRD_PARTY_SHAPE);
+
+    const row = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: SHOP_TILL_ID },
+      select: { settlementVenue: true, thirdPartyAppName: true, thirdPartyOrderReference: true },
+    });
+    expect(row).toEqual({
+      settlementVenue: "third_party_app",
+      thirdPartyAppName: "Uber Eats",
+      thirdPartyOrderReference: null,
+    });
+  });
+
+  it.each([
+    ["une application sans nom", { ...THIRD_PARTY_SHAPE, third_party_app_name: null }],
+    ["un nom blanc", { ...THIRD_PARTY_SHAPE, third_party_app_name: "   " }],
+    ["une référence blanche", { ...THIRD_PARTY_SHAPE, third_party_order_reference: " " }],
+    ["un nom sur un prépayé en boutique", { ...PREPAID_SHAPE, third_party_app_name: "Uber Eats" }],
+  ])("refuse %s", async (_, shape) => {
+    const source = await counterOrder();
+
+    await expect(insertCopy(source.id, shape)).rejects.toThrow(/orders_third_party_shape/u);
+  });
+
+  it.each([PREPAID_SHAPE, THIRD_PARTY_SHAPE])(
+    "tient la forme du comptoir : refuse une société ($settlement_venue)",
+    async (shape) => {
+      const source = await counterOrder();
+
+      await expect(
+        insertCopy(source.id, { ...shape, company_id: source.companyId }),
+      ).rejects.toThrow(/orders_shop_till_shape/u);
+    },
+  );
+
+  it.each([PREPAID_SHAPE, THIRD_PARTY_SHAPE])(
+    "refuse qu'une commande $settlement_venue quitte « non requis »",
+    async (shape) => {
+      await insertCopy((await counterOrder()).id, shape);
+
+      await expect(
+        ctx.prisma.order.update({ where: { id: SHOP_TILL_ID }, data: { paymentStatus: "failed" } }),
+      ).rejects.toThrow(/hors de notre système/u);
+    },
+  );
+
+  it("refuse de changer de lieu, même vers un autre lieu hors système", async () => {
+    await insertCopy((await counterOrder()).id, PREPAID_SHAPE);
+
+    await expect(
+      ctx.prisma.order.update({
+        where: { id: SHOP_TILL_ID },
+        data: { settlementVenue: "shop_till" },
+      }),
+    ).rejects.toThrow(/figé à la passation/u);
+  });
+
+  it("🔴 la référence passe une fois de NULL à une valeur, puis ne se réécrit plus", async () => {
+    await insertCopy((await counterOrder()).id, THIRD_PARTY_SHAPE);
+
+    await ctx.prisma.order.update({
+      where: { id: SHOP_TILL_ID },
+      data: { thirdPartyOrderReference: "UE-4471" },
+    });
+    await expect(
+      ctx.prisma.order.update({
+        where: { id: SHOP_TILL_ID },
+        data: { thirdPartyOrderReference: "UE-9999" },
+      }),
+    ).rejects.toThrow(/déjà notée/u);
+    await expect(
+      ctx.prisma.order.update({
+        where: { id: SHOP_TILL_ID },
+        data: { thirdPartyOrderReference: null },
+      }),
+    ).rejects.toThrow(/déjà notée/u);
+
+    const row = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: SHOP_TILL_ID },
+      select: { thirdPartyOrderReference: true },
+    });
+    expect(row.thirdPartyOrderReference).toBe("UE-4471");
+  });
+
+  it("refuse de renommer l'application", async () => {
+    await insertCopy((await counterOrder()).id, THIRD_PARTY_SHAPE);
+
+    await expect(
+      ctx.prisma.order.update({
+        where: { id: SHOP_TILL_ID },
+        data: { thirdPartyAppName: "Deliveroo" },
+      }),
+    ).rejects.toThrow(/figée à la passation/u);
   });
 });

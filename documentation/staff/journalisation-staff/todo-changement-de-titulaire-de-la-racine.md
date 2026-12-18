@@ -31,7 +31,7 @@ personne d'avant, et tout ce qui sera fait ensuite à la nouvelle.
 - **La fiche racine s'appelle « Admin La Folie Coffee »** (`bootstrap-admin.ts`)
   tant que personne ne la renomme : les faits écrits sous ce nom ne désignent
   personne. C'est aussi le nom qu'a figé la reprise du journal
-  ([`plan-reprise-du-journal-de-l-annuaire.md`](plan-reprise-du-journal-de-l-annuaire.md)).
+  ([`architecture-journal-de-l-annuaire.md`](architecture-journal-de-l-annuaire.md#s6bis), § 6 bis).
 - **`granted_by_staff_id` désigne la fiche, pas la personne** : un droit
   individuel accordé avant la passation et un droit accordé après pointent vers
   le même identifiant. Seule la date les sépare.

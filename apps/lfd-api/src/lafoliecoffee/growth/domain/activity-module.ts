@@ -309,7 +309,7 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
   // `media_series.` : les séries du fonds (L3, 2026-10-10).
   mediatheque: ["media_asset.", "media_tag.", "media_series."],
   // La Folie Shop, la seconde application : un module à elle, parce que
-  // l'écran Journal filtre par application (`folie-shop/plan-catalogue.md`, § 6.1).
+  // l'écran Journal filtre par application (`folie-shop/le-catalogue.md`, § 6.1).
   folie_shop: [
     "folie_shop_size_chart.",
     "folie_shop_colour.",

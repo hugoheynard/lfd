@@ -129,7 +129,7 @@ export function sealingOfShelf(
  * qui la couvrent, sans que son prix bouge. Elle se dit par le texte réglé
  * sur la promotion, dans la langue du rayon (« −20 % client Folie Coffee »),
  * sinon par la valeur seule — jamais par l'acheminement
- * (`plan-texte-de-la-vignette.md`). QUAND elle se dit ne change pas. Une vignette sans promotion garde sa forme : la clé est absente
+ * (`promotions.md`, § 2.20). QUAND elle se dit ne change pas. Une vignette sans promotion garde sa forme : la clé est absente
  * du fil, la surface publique reste étroite.
  *
  * 🔴 Sur un article que la mercuriale du lecteur fixe, une promotion que sa
@@ -138,7 +138,7 @@ export function sealingOfShelf(
  *
  * Une promotion à jours et heures dit ses heures, active ou non à `at` ; hors
  * de ses heures, elle n'est mentionnée que si elle a choisi de les dire
- * (`plan-jours-et-heures.md`, § 8).
+ * (`promotions.md`, § 2.18).
  */
 export function withFulfillmentOffers(
   catalogue: ShopCatalogueView,

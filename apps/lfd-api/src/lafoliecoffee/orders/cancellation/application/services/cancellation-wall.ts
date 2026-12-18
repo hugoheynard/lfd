@@ -17,7 +17,7 @@ const AUTHOR: CancellingStanding = { via: "own" };
  *   ACCEPTÉ sur la société DE LA COMMANDE, société `active` (B2) — jamais
  *   l'espace actif ; ou, depuis le lot C1 des sous-comptes (2026-10-21),
  *   l'`owner`/`admin` ACCEPTÉ d'un principal `active` sur la commande d'un
- *   de ses sites (`plan-commandes-des-sites.md`, §7.2).
+ *   de ses sites (`commandes-des-sites.md`, « Deux murs »).
  */
 @Injectable()
 export class CancellationWall {

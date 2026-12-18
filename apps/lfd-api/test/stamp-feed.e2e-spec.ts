@@ -1,6 +1,6 @@
 /**
  * E2E de **l'écoute des estampilles** — plan
- * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`, § 2.
+ * `documentation/caching-usage/les-lecteurs-du-staff.md`, § 1.
  *
  * Ce que seule la vraie base dit : une écriture validée sur une table attachée
  * arrive par `NOTIFY` à l'écoute de l'application ; à réception, une AUTRE

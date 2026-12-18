@@ -439,7 +439,7 @@ export class ProductsPage {
 
   /**
    * Une fiche publiée sans déclaration d'allergènes le dit d'un toast
-   * d'information — sans rien demander (`plan-allergenes-jamais-bloquants.md`, §2).
+   * d'information — sans rien demander (`pim/data-model/05-allergenes-gs1-inco.md`, §2).
    * Lu sur le constat du serveur que le rechargement vient de relire.
    */
   protected async publish(product: Product): Promise<void> {

@@ -219,7 +219,7 @@ le réceptionne comme les autres, marqué « Pain rendu, envoyé par la
 réserve ». Seule la réserve du jour sort. La clé du panneau est
 l'identifiant du réassort ; prise par un autre point, elle est refusée en
 409 (C-B, 2026-11-02), plus jamais avalée. Détail :
-[`../commandes/annulation/plan-a1-4-envoyer-en-boutique.md`](../commandes/annulation/plan-a1-4-envoyer-en-boutique.md).
+[`../commandes/annulation/envoyer-la-reserve-en-boutique.md`](../commandes/annulation/envoyer-la-reserve-en-boutique.md).
 
 ## 6. Les modèles de réassort — des raccourcis par point
 

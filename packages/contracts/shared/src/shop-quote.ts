@@ -253,8 +253,8 @@ export interface ShopQuoteView {
   readonly signInOffer?: SignInOfferView;
   /**
    * **Les remises à heures qui ont pris fin aujourd'hui** et qui auraient
-   * touché ce panier (`documentation/promotions/plan-jours-et-heures.md`,
-   * § 8 « Caches ») : un panier affiché à 18 h 59 et relu à 19 h dit « La
+   * touché ce panier (`documentation/promotions/promotions.md`, § 2.18)
+   * : un panier affiché à 18 h 59 et relu à 19 h dit « La
    * remise « X » a pris fin à 19 h » plutôt qu'un total qui change sans
    * explication. **Absente** sinon.
    */

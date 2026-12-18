@@ -55,7 +55,7 @@ export function roleCreatedFact(role: StaffRoleSnapshot): JournalFact {
  * édition vide n'écrit rien au journal.
  *
  * `changed` porte le **nouveau** niveau ; `agentTool` (l'outil agent qui a
- * écrit, sinon `null`) pose `via` (plan `plan-outils-agent-droits.md`).
+ * écrit, sinon `null`) pose `via` (`outils-agent-droits.md`).
  */
 export function roleUpdatedFact(
   before: StaffRoleSnapshot,

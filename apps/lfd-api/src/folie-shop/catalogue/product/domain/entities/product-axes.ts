@@ -41,7 +41,7 @@ export interface AxesDeclaration {
 }
 
 /**
- * **Les axes d'un produit** (`plan-catalogue.md`, § 5.4, § 9.3) : une grille
+ * **Les axes d'un produit** (`le-catalogue.md`, § 5.4, § 9.3) : une grille
  * de tailles ou aucune, une liste ordonnée de couleurs, une liste ordonnée de
  * formats. Immuable : `redeclare` rend de nouveaux axes.
  *

@@ -142,13 +142,13 @@ export const PIM_EVENTS = {
   /**
    * La FICHE est devenue sur mesure, ou redevenue ouverte — un fait du passé :
    * plus émis depuis que le sur mesure est posé par déclinaison
-   * (`plan-sur-mesure-par-declinaison.md`, V1). Il reste pour relire le
+   * (`le-sur-mesure.md`, V1). Il reste pour relire le
    * journal déjà écrit.
    */
   productCustomRecipeChanged: "product.custom_recipe_changed",
   /**
    * Une déclinaison devient sur mesure, ou redevient ouverte
-   * (`plan-sur-mesure-par-declinaison.md`, V1). Sur sa propre route : sans
+   * (`le-sur-mesure.md`, V1). Sur sa propre route : sans
    * compte attribué au commerce, il retire l'article à tous les pros.
    */
   variantCustomRecipeChanged: "product.variant_custom_recipe_changed",
@@ -161,13 +161,13 @@ export const PIM_EVENTS = {
   productOptionGroupDeactivated: "product.option_group_deactivated",
   /**
    * À qui une déclinaison vend, ou qu'elle suit sa fiche
-   * (`plan-audience-par-declinaison.md`, A8). Sur sa propre route : il change
+   * (`les-declinaisons.md`, A8). Sur sa propre route : il change
    * à qui l'article se vend, comme l'audience de la fiche.
    */
   variantAudienceChanged: "product.variant_audience_changed",
   /**
    * La quantité minimale d'achat d'une déclinaison change, ou se met à suivre
-   * le défaut (`plan-quantite-minimale.md`, M1). Un fait à part, sur sa
+   * le défaut (`la-quantite-minimale.md`, M1). Un fait à part, sur sa
    * propre route : il change COMBIEN on doit en prendre.
    */
   productMinQuantitiesChanged: "product.min_quantities_changed",
@@ -317,7 +317,7 @@ export const PIM_EVENTS = {
   variantRenamed: "variant.renamed",
   /**
    * Le **libellé interne** d'une déclinaison — l'onglet, pas la boutique
-   * (`plan-identite-de-declinaison.md`, § 3). `variant.renamed` garde son sens
+   * (`les-declinaisons.md`, § 3). `variant.renamed` garde son sens
    * d'origine : le nom de boutique.
    */
   variantInternalLabelChanged: "variant.internal_label_changed",
@@ -336,13 +336,13 @@ export const PIM_EVENTS = {
   productRestored: "product.restored",
   /**
    * **Une fiche archivée supprimée** — un soft delete, la ligne reste
-   * (`plan-effacer-une-fiche-archivee.md`, v4). Le fait porte le SKU et le
+   * (`la-fiche-supprimee.md`, v4). Le fait porte le SKU et le
    * nom : c'est par lui qu'on la retrouve si la suppression était une erreur.
    */
   productDeleted: "product.deleted",
   /**
    * **Une déclinaison archivée** — hors vente, en base pour toujours
-   * (`plan-gestes-de-declinaison.md`, D1). Préfixé `product.` comme le plan
+   * (`les-declinaisons.md`, D1). Préfixé `product.` comme le plan
    * le nomme : les deux gardes exhaustives (`content-facts.ts`,
    * `attribution.ts`) ne voient que ce préfixe.
    */

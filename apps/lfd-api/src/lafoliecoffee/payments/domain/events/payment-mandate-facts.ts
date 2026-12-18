@@ -5,7 +5,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
  * autorisation de débit.
  *
  * Tous partent par `publishTraced`, dans la transaction de l'écriture qu'ils
- * décrivent, **client comme staff** (plan `documentation/comptabilite/mandat/plan-mandat-client.md`
+ * décrivent, **client comme staff** (`documentation/comptabilite/mandat/le-mandat-cote-client.md`
  * §7 #7 et §9 #3). La raison est celle d'`ACCOUNTING_FACTS` : chacun de ces
  * gestes finit opposé en contestation, et « qui a frappé cette RUM, qui a
  * déposé ce scan, qui l'a activé » doit avoir une réponse.
@@ -26,7 +26,7 @@ export const PAYMENT_MANDATE_FACTS = {
   signed: "payment_mandate.signed",
   /**
    * Le staff révoque le mandat courant — actif ou brouillon — depuis la fiche
-   * (depuis le 2026-09-19, plan `documentation/journalisation/plan-journal-d-activite.md`
+   * (depuis le 2026-09-19, `documentation/journalisation/architecture-journalisation.md`
    * lot 1) : c'est le geste qui arrête les prélèvements, et il n'avait aucune
    * trace hors de la colonne `revoked_at`.
    */

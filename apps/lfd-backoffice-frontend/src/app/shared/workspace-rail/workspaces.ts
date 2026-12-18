@@ -200,7 +200,7 @@ export const COMMERCIAL_VIEWS: readonly CommercialView[] = [
  * `/production` ouvre Prod manager.
  * Les paragraphes ci-dessus parlent d'elle au passé de ce jour.
  *
- * Chaque vue porte son `needs` depuis le 2026-10-01 (`documentation/livraisons/droits/plan-droits-par-geste.md`,
+ * Chaque vue porte son `needs` depuis le 2026-10-01 (`documentation/livraisons/droits/droits-par-geste.md`,
  * DG-D1) : le prévisionnel est le plan du soir, la fournée la fiche d'atelier. La coquille n'est plus gardée — comme la Livraison —,
  * parce qu'un garde commun fermerait une vue à qui ne tient que l'autre.
  */
@@ -258,7 +258,7 @@ export const PRODUCTION_VIEWS: readonly WorkspaceView[] = [
 
 /**
  * Les vues de la **Livraison** — l'exploitation : ce qui part, avec quoi, et
- * d'où (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 2).
+ * d'où (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 2).
  *
  * Chaque vue porte son droit, et c'est ici obligatoire, pas une précaution :
  * la coquille n'est pas gardée, parce que la feuille de route, les tournées, le
@@ -552,7 +552,7 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
   },
   // RÉGLAGES › LÉGAL (Hugo, 2026-10-15) — les cinq mentions légales, venues de
   // E-commerce › Contenu, sous LEUR droit, `lfc_legal:read` (plan
-  // `legal/plan-cgv-par-audience.md`, C0). Une entrée chacune et non une page d'index : on
+  // `legal/cgv-par-audience.md`, « Le droit `lfc_legal` »). Une entrée chacune et non une page d'index : on
   // vient corriger une mention précise. DÉRIVÉES du vocabulaire — ordre et
   // mots viennent du contrat (sauf « CGV », libellé court du menu), l'adresse
   // de `LEGAL_MENTION_SLUGS`.
@@ -601,7 +601,7 @@ export function isExploitationUrl(url: string): boolean {
  * « Nouvelle commande » de la bande ouvre la page à part `/nouvelle-commande`,
  * la même que depuis la liste des commandes.
  *
- * Chaque vue porte son `needs` (`documentation/livraisons/droits/plan-droits-par-geste.md`) :
+ * Chaque vue porte son `needs` (`documentation/livraisons/droits/droits-par-geste.md`) :
  * le retrait et le réassort demandent `handover_counter:read`. Sans lui, un
  * poste verrait l'entrée, pour un refus du garde.
  */

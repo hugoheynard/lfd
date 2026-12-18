@@ -3,7 +3,7 @@ import type { FolieShopCategoryTemplate } from "./category.js";
 
 /**
  * Les réponses et les corps des gestes du référentiel de la Folie Shop
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à § 5.4) : ce qui passe
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.1 à § 5.4) : ce qui passe
  * sur le fil est typé par le contrat, dans les deux sens.
  */
 

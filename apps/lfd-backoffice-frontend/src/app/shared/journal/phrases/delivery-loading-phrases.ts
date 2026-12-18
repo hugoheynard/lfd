@@ -20,7 +20,7 @@ import {
 } from '../phrase';
 
 /**
- * **Le chargement** (`plan-preparation-de-tournee.md`, lot 4, v4 ; lot 4 bis,
+ * **Le chargement** (`preparer-la-tournee.md`, lot 4, v4 ; lot 4 bis,
  * tranche B) — le miroir de `DELIVERY_LOADING_FACTS` dans `@lfd/contracts`.
  *
  * Le sujet d'un fait de bac est le bac, nommé par son code court — celui

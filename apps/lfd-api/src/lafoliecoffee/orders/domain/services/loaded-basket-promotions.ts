@@ -37,7 +37,7 @@ export interface LoadedBasketPromotions {
  * seconde sélection des candidates finirait par en admettre d'autres.
  *
  * `handoverAt` : le créneau choisi, que juge une promotion « au retrait » ;
- * `null` sans créneau (`plan-jours-et-heures.md`, § 8.3).
+ * `null` sans créneau (`promotions.md`, § 2.18).
  */
 export function chooseLoadedBasketPromotion(
   loaded: LoadedBasketPromotions,

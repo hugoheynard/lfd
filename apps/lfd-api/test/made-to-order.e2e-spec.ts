@@ -1,6 +1,6 @@
 /**
  * E2E : **le sur mesure et la réservation, réglés au back-office** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a).
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a).
  *
  * Ce que seule cette suite prouve : les écritures tombent dans les VRAIES
  * tables (clé primaire du couple, CHECK de la visibilité, `decided_at` de

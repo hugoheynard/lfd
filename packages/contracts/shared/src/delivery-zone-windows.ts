@@ -5,7 +5,7 @@ import { weekdaySchema, type FulfillmentWindow } from "./address.js";
 /**
  * Contrat de fil de la **grille de fenêtres de livraison d'une zone**
  * (`GET|PUT /admin/delivery-zones/:id/windows`, plan
- * `documentation/livraisons/plan-fenetres-par-zone.md`).
+ * `documentation/livraisons/fenetres-de-livraison.md`).
  *
  * La zone choisit sa source : `commercial` (les fenêtres inscrites sur chaque
  * adresse, le défaut) ou `generated` (sa grille, découpée à pas constant). Le

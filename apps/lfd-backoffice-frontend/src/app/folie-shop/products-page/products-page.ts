@@ -41,12 +41,12 @@ type LoadState = 'loading' | 'error' | 'ready';
 const DRAFT_SUBJECT = 'draft-product';
 
 /**
- * **Les produits** de la Folie Shop (`plan-catalogue.md`, § 5.4, § 8.0) : un
+ * **Les produits** de la Folie Shop (`le-catalogue.md`, § 5.4, § 8.0) : un
  * onglet par statut, filtrés par catégorie. « Nouveau produit » crée un
  * brouillon avec ses axes (grille, couleurs, formats) — sans axe, il naît avec
  * sa déclinaison unique — et mène à sa fiche.
  *
- * À l'ouverture : **2 appels** (`plan-catalogue.md`, § 8.0) — les produits de
+ * À l'ouverture : **2 appels** (`le-catalogue.md`, § 8.0) — les produits de
  * l'onglet, qui portent le nom de leur catégorie, et les vocabulaires (l'arbre
  * du filtre, les grilles et les couleurs du formulaire de création). Changer
  * d'onglet ou de catégorie relit les produits seuls ; « Réessayer » relit les
@@ -143,7 +143,7 @@ export class ProductsPage {
   }
 
   /**
-   * Reconstruit la vitrine filtrée (`plan-catalogue.md`, § 6.3). L'API répond
+   * Reconstruit la vitrine filtrée (`le-catalogue.md`, § 6.3). L'API répond
    * 204 sans compte ni message : le succès se dit ici, un refus avec les mots
    * de l'API.
    */

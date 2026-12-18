@@ -4,9 +4,7 @@
 > sur le code porte son fichier ; rien n'est repris du plan sans avoir été
 > confronté au code.
 >
-> Elle **remplace [`plan-ma-tournee.md`](plan-ma-tournee.md) pour l'état**. Le
-> plan reste le document de décision (MT-Q1 à MT-Q7, MT-D1 à MT-D7 et leur v2)
-> — trois `migration.sql` le citent.
+> Les repères MT-Q et MT-D que le code cite sont au § 8 bis.
 
 ## 1. Ce que c'est, et pour qui
 
@@ -307,8 +305,7 @@ deux numéros (`shared/version/version.service.ts`).
 
 ## 8. Les décisions d'Hugo en vigueur
 
-Tranchées le 2026-10-01 et le 2026-10-07, texte dans
-[`plan-ma-tournee.md`](plan-ma-tournee.md) :
+Tranchées le 2026-10-01 et le 2026-10-07 :
 
 - **MT-Q1** — « Commencer ma tournée » est « Partir » : le même geste
   (`DeliveryRound.depart`).
@@ -325,6 +322,22 @@ Tranchées le 2026-10-01 et le 2026-10-07, texte dans
   Auth0).
 - **Audit Q6** et **audit § 3.3** (2026-10-07) — les deux écarts au mur du § 3,
   acceptés.
+
+## 8 bis. Les repères MT-D, cités par le code
+
+Les décisions de conception gardent leur nom ; le code les cite. La « v2 » est
+la version retenue après la contradiction de `vitruve` (2026-10-01).
+
+| Repère       | La règle                                                                                                                                                                                                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MT-D1 v2** | Le livreur est un rôle créé à l'écran avec `delivery_driving` (et `delivery_doorstep`) : aucune valeur `StaffRole`, aucune migration de rôle, et **pas de `staff_notifications`** — la cloche partagée s'éteint pour tous au premier lecteur (`delivery-driver-role.e2e-spec.ts`). |
+| **MT-D2 v2** | L'affectation (`driver_staff_id`, sans clé étrangère) se fonde sur le droit **effectif** `delivery_driving:write` et `delivery_doorstep:write` (`DriverAccess`), pas sur le nom du rôle ; un livreur sans accès s'affiche « réaffecter » (§ 1, « L'affectation »).                 |
+| **MT-D3 v2** | Le mur est dans une commande à part : `DepartMyRoundCommand` charge par `loadForDriverDeparture(roundId, staffId)` et appelle le même `depart` ; liste et détail partagent le même `where` ; les refus ont leurs phrases (§ 3, § 6).                                               |
+| **MT-D4**    | Les routes du livreur (§ 4).                                                                                                                                                                                                                                                       |
+| **MT-D5 v2** | Figés au départ : rang (`departure_rank`), point GPS, adresse, contact, fenêtre ; lus vivants : la procédure et ses photos (`DeliveryProceduresReader`, `DeliveryStepPhotosReader`) ; les bacs viennent des tables de la livraison. Un arrêt sans rang ni point le dit (§ 5).      |
+| **MT-D6**    | La navigation : trois étapes par lien Google Maps, « Y aller » au choix, le stationnement d'abord (§ 2.5).                                                                                                                                                                         |
+| **MT-D7 v2** | La page d'arrivée : `delivery_driving:read → /coursier` en tête de `LANDINGS` (`auth/permission.guard.ts`), prouvée par `permission.guard.spec.ts`.                                                                                                                                |
+| **MT-Q5**    | La route du chargeur part sans livreur affecté ; seule celle du livreur l'exige.                                                                                                                                                                                                   |
 
 ## 9. Ce qui reste
 

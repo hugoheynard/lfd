@@ -1,6 +1,6 @@
 /**
  * **Les éditeurs de mercuriale et d'engagement refusent une référence hors
- * vente** (L5 de `plan-pro-voit-les-declinaisons.md`, 2026-10-29). Avant, ni
+ * vente** (L5 de `les-declinaisons.md`, 2026-10-29). Avant, ni
  * l'un ni l'autre ne lisait le catalogue : un SKU inexistant, archivé ou mal
  * tapé créait une décision qui ne s'appliquait jamais.
  *

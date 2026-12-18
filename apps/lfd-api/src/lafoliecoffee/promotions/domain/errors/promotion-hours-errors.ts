@@ -28,8 +28,8 @@ const HOURS_MESSAGES: Readonly<Record<PromotionHoursFault, (detail: string) => s
 };
 
 /**
- * **Des jours et heures mal posés** (`documentation/promotions/plan-jours-et-heures.md`,
- * § 3 et § 8) — refusés à la pose, à la révision et à la relecture.
+ * **Des jours et heures mal posés** (`documentation/promotions/promotions.md`, § 2.18)
+ * — refusés à la pose, à la révision et à la relecture.
  */
 export class PromotionInvalidHoursError extends DomainError {
   constructor(

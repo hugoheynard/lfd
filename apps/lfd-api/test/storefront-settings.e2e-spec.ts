@@ -1,6 +1,6 @@
 /**
  * E2E — **la place des allergènes en boutique**, réglage global de la vitrine
- * (Hugo, 2026-10-27, `documentation/pim/plan-allergenes-en-boutique.md`).
+ * (Hugo, 2026-10-27, `documentation/pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * Ce que seul ce niveau prouve : la contrainte en base, le mur de la
  * ressource `b2b_storefront`, la trace au journal avec son auteur, et que la

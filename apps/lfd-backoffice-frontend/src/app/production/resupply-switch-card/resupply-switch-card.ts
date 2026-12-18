@@ -26,7 +26,7 @@ const MODIFIED_AT = new Intl.DateTimeFormat('fr-FR', {
 
 /**
  * **Le réassort des boutiques** — l'interrupteur global (plan
- * `reassort-boutiques/plan-interrupteur-du-reassort.md`, décidé par Hugo le
+ * `reassort-boutiques/interrupteur-du-reassort.md`, décidé par Hugo le
  * 2026-11-28). Éteint par défaut.
  *
  * S'enregistre d'un geste, comme le rangement des fiches : la case cochée

@@ -75,7 +75,7 @@ async function open(
   queue = new FakeQueue();
   TestBed.configureTestingModule({
     providers: [
-      // Le réassort allumé : ces onglets le montrent (plan-interrupteur-du-reassort.md).
+      // Le réassort allumé : ces onglets le montrent (interrupteur-du-reassort.md).
       {
         provide: ResupplySwitchStore,
         useValue: { ensureLoaded: () => Promise.resolve(), enabled: () => true },

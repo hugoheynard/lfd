@@ -9,6 +9,7 @@ import {
   ShopTillOrderNotPickupError,
 } from "../../../domain/errors/shop-till-order-errors.js";
 import { OrderPlacedEvent } from "../../../domain/events/order-placed.event.js";
+import { InvalidThirdPartyAppNameError } from "../../../domain/errors/third-party-settlement-errors.js";
 import { EstimateParticularOrderAtCounterQuery } from "../../queries/estimate-particular-order-at-counter.query.js";
 import { PlaceParticularOrderAtCounterCommand } from "../place-particular-order-at-counter.command.js";
 import {
@@ -219,5 +220,90 @@ describe("PlaceParticularOrderAtCounterHandler — une fois par intention", () =
     await handler.execute(new PlaceParticularOrderAtCounterCommand(STAFF, counterPayload(), KEY));
 
     expect(placed).toHaveLength(1);
+  });
+});
+
+describe("PlaceParticularOrderAtCounterHandler — le mode de règlement hors système", () => {
+  it("prépayée en boutique : son lieu, sans application", async () => {
+    const { handler, placed } = counterScene();
+
+    await handler.execute(
+      new PlaceParticularOrderAtCounterCommand(
+        STAFF,
+        counterPayload({ settlement: { venue: "shop_till_prepaid" } }),
+        KEY,
+      ),
+    );
+
+    expect(placed[0]).toMatchObject({
+      paymentStatus: "not_required",
+      settlementVenue: "shop_till_prepaid",
+      thirdPartyAppName: null,
+    });
+  });
+
+  it("réglée par une application tierce : nom et référence rognés, « Autre » sans id", async () => {
+    const { handler, placed } = counterScene();
+
+    await handler.execute(
+      new PlaceParticularOrderAtCounterCommand(
+        STAFF,
+        counterPayload({
+          settlement: { venue: "third_party_app", appName: " Uber Eats ", orderReference: "  " },
+        }),
+        KEY,
+      ),
+    );
+
+    expect(placed[0]).toMatchObject({
+      paymentStatus: "not_required",
+      settlementVenue: "third_party_app",
+      thirdPartyAppId: null,
+      thirdPartyAppName: "Uber Eats",
+      thirdPartyOrderReference: null,
+    });
+  });
+
+  it("un nom d'application vide est refusé avant toute écriture", async () => {
+    const { handler, placed } = counterScene();
+
+    await expect(
+      handler.execute(
+        new PlaceParticularOrderAtCounterCommand(
+          STAFF,
+          counterPayload({ settlement: { venue: "third_party_app", appName: "  " } }),
+          KEY,
+        ),
+      ),
+    ).rejects.toThrow(InvalidThirdPartyAppNameError);
+    expect(placed).toEqual([]);
+  });
+
+  it("l'estimation refuse le même nom vide", async () => {
+    const { estimator } = counterScene();
+
+    await expect(
+      estimator.execute(
+        new EstimateParticularOrderAtCounterQuery(
+          STAFF,
+          counterPayload({ settlement: { venue: "third_party_app", appName: "" } }),
+        ),
+      ),
+    ).rejects.toThrow(InvalidThirdPartyAppNameError);
+  });
+
+  it("🔴 la même clé renvoyée avec un autre mode est un autre panier, refusé", async () => {
+    const { handler } = counterScene();
+
+    await handler.execute(new PlaceParticularOrderAtCounterCommand(STAFF, counterPayload(), KEY));
+    await expect(
+      handler.execute(
+        new PlaceParticularOrderAtCounterCommand(
+          STAFF,
+          counterPayload({ settlement: { venue: "shop_till_prepaid" } }),
+          KEY,
+        ),
+      ),
+    ).rejects.toThrow(IntentKeyReusedError);
   });
 });

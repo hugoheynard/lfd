@@ -14,7 +14,7 @@
 // aucune de ses tables n'écrit plus dans celui du fournil.
 
 /// Le **journal des journées de la livraison** — le pendant de
-/// `production.day_change`, dans son propre schéma (plan-schema-delivery, SD-D3).
+/// `production.day_change`, dans son propre schéma (`architecture-isolation-livraison.md` § 5 bis, SD-D3).
 ///
 /// 🔴 Aucun code ne l'écrit : les déclencheurs d'instruction de
 /// `delivery_round`, `delivery_round_stop`, `delivery_stop_execution` et
@@ -72,7 +72,7 @@ model DeliveryVehicle {
   refrigeratedMinTempC     Int? @map("refrigerated_min_temp_c")
   refrigeratedMaxTempC     Int? @map("refrigerated_max_temp_c")
 
-  /// Les passages de roue (plan-geometrie-du-plancher, G-D2) : UNE paire
+  /// Les passages de roue (`geometrie-du-plancher.md`, G-D2) : UNE paire
   /// symétrique, en cm — longueur, saillie de CHAQUE côté, distance depuis le
   /// fond, hauteur (on empile par-dessus). Les quatre ou aucune, et jamais sans `cargo` : CHECK dans la
   /// migration `20260930100000_les_passages_de_roue`.

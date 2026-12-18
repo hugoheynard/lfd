@@ -414,7 +414,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
       changes: allergenChanges(),
       /**
        * L'ingrédient dont le changement a été PROPAGÉ à cette déclaration
-       * (2026-10-27, `plan-propager-allergenes-d-un-ingredient.md`). Absent =
+       * (2026-10-27, `pim/data-model/05-allergenes-gs1-inco.md`). Absent =
        * saisie à la main sur la fiche : c'est le seul fait qui distingue les
        * deux gestes à la relecture.
        */
@@ -499,7 +499,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
   ),
   /**
    * Une déclinaison devient sur mesure (`to: true`) ou redevient ouverte
-   * (`to: false`) — `plan-sur-mesure-par-declinaison.md`, V1.
+   * (`to: false`) — `le-sur-mesure.md`, V1.
    */
   "product.variant_custom_recipe_changed": fact(
     payload({
@@ -511,7 +511,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
   ),
   /**
    * À qui une déclinaison vend : sa propre clientèle, ou `null` — elle suit sa
-   * fiche (`plan-audience-par-declinaison.md`, A8). Le défaut n'en porte
+   * fiche (`les-declinaisons.md`, A8). Le défaut n'en porte
    * jamais : sa fiche décide pour lui.
    */
   "product.variant_audience_changed": fact(
@@ -523,7 +523,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
   ),
   /**
    * **La quantité minimale d'une déclinaison** — son minimum pro et son
-   * minimum public en pièces, ou « suit le défaut » (`plan-quantite-minimale.md`,
+   * minimum public en pièces, ou « suit le défaut » (`la-quantite-minimale.md`,
    * M1) — et ses multiples de commande. Avant et après en entier. Par audience
    * seulement : aucun contexte.
    */
@@ -551,7 +551,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
   "product.deleted": labelled(skuAndName()),
   /**
    * Une déclinaison archivée — hors vente, en base pour toujours
-   * (`plan-gestes-de-declinaison.md`, D1, 2026-10-29). Né avec `subjectLabel`.
+   * (`les-declinaisons.md`, D1, 2026-10-29). Né avec `subjectLabel`.
    */
   "product.variant_discontinued": fact(
     payload({ subjectLabel: subjectLabel(), variant: named("variant"), sku: z.string() }),
@@ -581,7 +581,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
     }),
   ),
   /**
-   * Une autre déclinaison devient celle par défaut (`plan-gestes-de-declinaison.md`,
+   * Une autre déclinaison devient celle par défaut (`les-declinaisons.md`,
    * G4, 2026-10-29) : la nouvelle, et celle qu'elle remplace.
    */
   "product.default_variant_changed": fact(
@@ -622,7 +622,7 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
   ),
   /**
    * **Le libellé interne d'une déclinaison a changé** — l'onglet du
-   * référentiel, jamais la boutique (`plan-identite-de-declinaison.md`, I5).
+   * référentiel, jamais la boutique (`les-declinaisons.md`, I5).
    * Fait distinct de `variant.renamed`, qui raconte depuis l'origine le nom de
    * BOUTIQUE et le garde : l'historique ne mêle pas les deux.
    */

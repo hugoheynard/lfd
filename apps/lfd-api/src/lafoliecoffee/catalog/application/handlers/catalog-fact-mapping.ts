@@ -74,11 +74,11 @@ export function receivedProductOf(fact: CatalogProductChangedFact): ReceivedCata
       requiresCold: product.requiresCold,
       // Le nom de la fiche, descendu sur chaque article (fil v16).
       productName: product.name,
-      // L7 de `plan-pro-voit-les-declinaisons.md` : la filiation du détachement.
+      // L7 de `les-declinaisons.md` : la filiation du détachement.
       detachedFromSku: product.detachedFromSku,
       // La trace de la déclinaison d'origine : sur l'article copié seul.
       detachedFromVariantSku: variant.detachedFromVariantSku,
-      // Le sur mesure (`plan-sur-mesure-par-declinaison.md`, V3) : celui de
+      // Le sur mesure (`le-sur-mesure.md`, V3) : celui de
       // la déclinaison (v18), sinon celui de la fiche (v17), sinon absent — la
       // colonne reste alors intacte. Jamais `false` par défaut.
       customRecipe: variant.customRecipe ?? product.customRecipe,

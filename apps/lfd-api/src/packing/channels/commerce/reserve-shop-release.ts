@@ -19,7 +19,7 @@ export interface ShopRelease {
 
 /**
  * **La sortie de réserve vers une boutique** (A1.4,
- * `documentation/commandes/annulation/plan-a1-4-envoyer-en-boutique.md` § 2)
+ * `documentation/commandes/annulation/envoyer-la-reserve-en-boutique.md`)
  * — déclaré ET implémenté par le colisage, appelé par le commerce DANS la
  * transaction de « Envoyer en boutique », APRÈS l'écriture du réassort. Même
  * figure que {@link ShortfallDesk}.

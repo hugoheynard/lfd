@@ -37,7 +37,7 @@ import { bareVariant, PRODUCT_ID, tarte } from "../../shared/__tests__/audience-
 import { CountingPimIds, RecordingDurable } from "../../shared/__tests__/durable-doubles.js";
 
 /**
- * **Les trois gestes d'une déclinaison** (`plan-gestes-de-declinaison.md`) :
+ * **Les trois gestes d'une déclinaison** (`les-declinaisons.md`) :
  * ce qu'ils écrivent, journalisent et émettent. Les refus sont ceux de
  * l'agrégat (suite du domaine) ; on vérifie ici qu'un refus n'écrit rien.
  */

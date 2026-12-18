@@ -1,6 +1,6 @@
 /**
  * E2E de **ce que le catalogue de la Folie Shop sait répondre**
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.9, § 5.10, § 5.11, § 6,
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.9, § 5.10, § 5.11, § 6,
  * lot C8) : les lectures publiées de `catalogue/channels/`, lues par leurs
  * ports sur la vraie base. La liste filtrée a son e2e (`folie-shop-listing`).
  *

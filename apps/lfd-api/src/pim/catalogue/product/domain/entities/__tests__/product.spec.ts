@@ -278,7 +278,7 @@ describe("l’agrégat Product", () => {
 
     /**
      * 🔴 Cas 2 — **des valeurs, aucune déclaration d'allergène.** Refusé
-     * jusqu'au 2026-10-27 (D3) ; depuis `plan-allergenes-jamais-bloquants.md`
+     * jusqu'au 2026-10-27 (D3) ; depuis `pim/data-model/05-allergenes-gs1-inco.md`
      * (règle B), la déclinaison se publie PAR PRÉCAUTION, signalée par le
      * constat `allergens_precautionary`. La déclaration n'est pas inventée.
      */

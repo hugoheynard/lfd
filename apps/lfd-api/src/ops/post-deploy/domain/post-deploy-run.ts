@@ -8,7 +8,7 @@ import {
 
 /**
  * **Un passage d'opération après déploiement** — la machine d'états du § 7.3
- * (`documentation/ops/plan-operations-apres-deploiement.md`) :
+ * (`documentation/ops/les-operations-apres-deploiement.md`) :
  *
  * ```
  * simulated ──start──▶ running ──▶ succeeded | failed | interrupted

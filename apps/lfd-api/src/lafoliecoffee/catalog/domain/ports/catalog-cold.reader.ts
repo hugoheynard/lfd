@@ -15,7 +15,7 @@ export abstract class CatalogColdReader {
    *
    * 🔴 Rendait des SKU PRODUIT jusqu'au 2026-10-29 : une ligne vendue sous une
    * déclinaison non défaut partait sèche en tournée (L0 de
-   * `catalogue/plan-pro-voit-les-declinaisons.md`).
+   * `catalogue/les-declinaisons.md`).
    */
   abstract coldShopSkus(): Promise<ReadonlySet<string>>;
 }

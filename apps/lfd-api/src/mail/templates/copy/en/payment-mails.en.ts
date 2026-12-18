@@ -67,6 +67,7 @@ export const PAYMENT_MAILS_EN: PaymentMailsCopy = {
     nothingBilled: "You will not be charged anything for this order.",
     nothingCharged: "No payment has been taken.",
     nothingInvoiced: "Nothing will be invoiced or debited for this order.",
+    refundAtShopTill: "You paid for it at the shop's till: the refund is made at the shop's till.",
     refundToCard:
       "The amount of {amount} paid by card and not already refunded to you will be refunded to the same card. Depending on your bank, it appears within 5 to 10 business days.",
     alreadyRefunded: "The payment for this order has already been refunded to you.",

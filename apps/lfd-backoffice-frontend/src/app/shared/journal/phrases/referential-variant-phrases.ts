@@ -119,7 +119,7 @@ function variantAdded(fact: PhraseFact): Said {
  */
 /**
  * Le **libellé interne** d'une déclinaison — l'onglet du référentiel, jamais
- * la boutique (`plan-identite-de-declinaison.md`, I5). La phrase le dit : un
+ * la boutique (`les-declinaisons.md`, I5). La phrase le dit : un
  * « renommé » nu se lirait comme un changement de vignette.
  */
 function variantInternalLabelChanged(fact: PhraseFact): Said {

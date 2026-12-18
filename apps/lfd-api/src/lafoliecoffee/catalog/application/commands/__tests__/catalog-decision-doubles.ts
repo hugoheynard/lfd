@@ -9,8 +9,7 @@ import {
 import { CatalogItemRepository } from "../../../domain/ports/catalog-item.repository.js";
 
 /**
- * Les faits des décisions de catalogue (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche
+ * Les faits des décisions de catalogue (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche
  * (b), 2026-09-19) : un fait par geste réel, écrit APRÈS l'article, et aucun
  * fait pour un geste sans effet. `receivedAt` n'est comparé à aucune horloge.
  */

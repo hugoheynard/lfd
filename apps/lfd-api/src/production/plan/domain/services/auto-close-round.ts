@@ -8,7 +8,7 @@ import type { AutoCloseOutcome } from "../ports/auto-close-attempts.js";
  *
  * Depuis le 2026-10-21, il n'y a plus de mode : le plan d'une journée s'arrête
  * TOUJOURS seul, à la fin du rattrapage de l'heure limite générale pour elle
- * (`planClosesAt`, `limites-de-commande/plan-une-seule-heure.md` §5). Plus
+ * (`planClosesAt`, `fournil/arret-du-plan.md` §5). Plus
  * d'heure d'arrêt à part, plus d'alerte du soir.
  *
  * Pur : l'instant d'arrêt et l'état des journées arrivent lus.

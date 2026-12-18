@@ -6,7 +6,10 @@ import { productionOptionsOf } from "../../../domain/services/production-line-op
 import type { OrderLineOptionChoice } from "../../../domain/value-objects/order-line-options.js";
 import { isOfferRegime, settlementRegimeOf } from "../../../domain/services/settlement-regime.js";
 import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
-import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
+import {
+  isSettledOutsideUs,
+  type SettlementVenue,
+} from "../../../domain/value-objects/settlement-venue.js";
 
 /**
  * **Changer les quantités d'une commande inscrite** (A2,
@@ -29,8 +32,9 @@ export const QUANTITIES_ONLY_NOTE =
 
 /**
  * § 7 : l'équipe, et une commande sans carte à suivre — au compte (`account`),
- * à régler à la caisse de la boutique (`shop_till`, dont la caisse encaisse le
- * total du jour du retrait), ou offerte (`offered`, rien n'est dû). Rien d'autre.
+ * réglée hors de chez nous (`isSettledOutsideUs` : la caisse de la boutique
+ * encaisse le total du jour du retrait, ou l'écart d'un prépayé ; une
+ * application tierce, le sien), ou offerte (`offered`, rien n'est dû). Rien d'autre.
  */
 export function quantitiesAfterArrestAllowed(
   actorKind: "customer" | "staff",
@@ -43,7 +47,7 @@ export function quantitiesAfterArrestAllowed(
   const regime = settlementRegimeOf(paymentStatus, totalCents, venue, offered, intended);
   return (
     actorKind === "staff" &&
-    (regime === "account" || regime === "shop_till" || isOfferRegime(regime))
+    (regime === "account" || isSettledOutsideUs(venue) || isOfferRegime(regime))
   );
 }
 

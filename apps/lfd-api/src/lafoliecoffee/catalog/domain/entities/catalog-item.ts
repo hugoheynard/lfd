@@ -118,7 +118,7 @@ export interface PimFacts {
   readonly weightStepGrams: number | null;
   /**
    * **La quantité minimale d'achat**, en pièces, par clientèle
-   * (`plan-quantite-minimale.md`, M2) — effective, telle que le référentiel la
+   * (`la-quantite-minimale.md`, M2) — effective, telle que le référentiel la
    * publie. Un article reçu avant le fil v15 n'en porte aucune.
    */
   readonly minQuantities: CatalogMinQuantities;
@@ -183,14 +183,14 @@ export interface PimFacts {
   readonly mayContain: readonly string[] | null;
   /**
    * **Servi par précaution** (règle B de
-   * `documentation/pim/plan-allergenes-jamais-bloquants.md`) : personne ne
+   * `documentation/pim/data-model/05-allergenes-gs1-inco.md`) : personne ne
    * s'est prononcé. `allergens` ne porte alors que la composition, et une
    * liste vide ne se lit surtout pas « aucun allergène ».
    */
   readonly allergensPrecautionary: boolean;
   /**
    * **Les libellés que le client lit, par langue** — allergènes puis traces,
-   * nommés par le référentiel (`plan-allergenes-en-boutique.md`, 2026-10-27).
+   * nommés par le référentiel (`pim/data-model/05-allergenes-gs1-inco.md`, 2026-10-27).
    * `null` = reçu avant le champ : la vitrine ne dit rien, jamais « aucun ».
    */
   readonly allergenTexts: AllergenTextsByLanguage | null;
@@ -253,7 +253,7 @@ export interface PimFacts {
   readonly productName: string | null;
   /**
    * **L'ancienne référence de vente** d'un article né d'un détachement
-   * (`plan-pro-voit-les-declinaisons.md`, L7) — un fait de la fiche, descendu
+   * (`les-declinaisons.md`, L7) — un fait de la fiche, descendu
    * sur chaque article. Absente ou `null` : l'article n'est pas né d'un
    * détachement, ou a été reçu avant ce lot. Optionnelle pour que les
    * articles construits avant elle restent valides sans la nommer.
@@ -261,13 +261,13 @@ export interface PimFacts {
   readonly detachedFromSku?: string | null | undefined;
   /**
    * **La déclinaison d'origine de CET article** — le SKU de celle dont il est
-   * la copie (`plan-pro-voit-les-declinaisons.md`, « Trace de la déclinaison
+   * la copie (`les-declinaisons.md`, « Trace de la déclinaison
    * d'origine »). Elle désigne le continuateur, là où `detachedFromSku` est
    * porté par tous les articles de la fiche née. Optionnelle, comme elle.
    */
   readonly detachedFromVariantSku?: string | null | undefined;
   /**
-   * **Sur mesure** (fil v17, `plan-articles-sur-mesure.md` § 13, D1) — un fait
+   * **Sur mesure** (fil v17, `le-sur-mesure.md` § 13, D1) — un fait
    * de la fiche, descendu sur chaque article. Sans réservation, l'article
    * n'est servi à aucun pro (D3, `servedToViewer`).
    *

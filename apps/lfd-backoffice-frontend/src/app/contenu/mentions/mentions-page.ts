@@ -67,7 +67,7 @@ const BLANK_DOCUMENT: LegalDocument = {
  *  désigne aucune mention, rien n'est demandé au serveur. */
 type LoadState = 'unknown' | 'loading' | 'ready' | 'error';
 
-/** Les deux onglets de la page des CGV (plan `legal/plan-cgv-par-audience.md`, C5). */
+/** Les deux onglets de la page des CGV (doc `legal/cgv-par-audience.md`, « Le droit `lfc_legal` »). */
 export type SalesTermsTab = 'consumers' | 'pro';
 
 const SALES_TERMS_TABS: readonly FoldTabItem<SalesTermsTab>[] = [

@@ -1,7 +1,7 @@
 import { BusinessError, DomainError } from "../../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus de la fiche textile et de la coupe (`plan-catalogue.md`, § 5.4,
+ * Les refus de la fiche textile et de la coupe (`le-catalogue.md`, § 5.4,
  * § 5.5). Chaque message nomme le cas et le geste de sortie.
  */
 

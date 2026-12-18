@@ -430,7 +430,7 @@ export class OrderRevising {
   }
 
   /**
-   * Le premier jour commandable (plan `plan-premier-jour-commandable.md`),
+   * Le premier jour commandable (`commandes/passation/ouverture-de-la-boutique.md`),
    * pour le client et quand la date CHANGE seulement : une commande déjà
    * passée pour une journée plus tôt n'est pas touchée, et l'équipe n'y est
    * pas soumise. La porte est celle de la passation, exemptions comprises ;

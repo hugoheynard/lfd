@@ -195,7 +195,7 @@ export class ClientShell {
 
   /**
    * **La barre du panier suit le parcours** hors de la boutique (plan
-   * `plan-barre-qui-accompagne.md`) : dès qu'un brouillon ou un choix existe.
+   * `commandes/passation/parcours-de-service.md`) : dès qu'un brouillon ou un choix existe.
    * La boutique monte la sienne, et deux barres se superposeraient.
    */
   protected readonly journeyBar = computed(

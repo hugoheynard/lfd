@@ -18,7 +18,6 @@ import {
   ttcByRateOf,
   vatMethodOf,
 } from "./order-money-columns.js";
-import { settlementVenueOf } from "./settlement-venue.column.js";
 
 /** Les colonnes d'une ligne que l'export sert, et les remises qui la couvrent. */
 const SALES_EXPORT_LINE_SELECT = {
@@ -138,7 +137,7 @@ function lineOf(row: SalesExportLineRow): SalesExportLine {
 export function salesExportOrderOf(row: SalesExportOrderRow): SalesExportOrder {
   const offered = row.offerNature !== null;
   const settled = billableOf(row);
-  const settlementVenue = settlementVenueOf(row.id, row.settlementVenue);
+  const settlementVenue = row.settlementVenue;
   return {
     orderId: row.id,
     orderNumber: row.orderNumber,

@@ -14,7 +14,7 @@ export interface OwnEstablishmentState {
 
 /**
  * **Un de nos établissements** — une société cliente que la comptabilité a
- * déclarée « à nous » (plan `plan-prelevement-d-essai.md`, Q1, Hugo
+ * déclarée « à nous » (`prelevement-sepa.md` § 7 bis, Hugo
  * 2026-10-22). C'est la seule porte du prélèvement d'essai : un essai ne vise
  * qu'une société déclarée ici.
  *

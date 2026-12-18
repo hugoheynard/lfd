@@ -156,7 +156,7 @@ const PRODUCTS = "/pim/catalogue/products";
 
 /**
  * Le cookie vendu au public et sa déclinaison « formule », ajoutée sans prix
- * et posée en `resupply` (`plan-audience-par-declinaison.md`, AD1).
+ * et posée en `resupply` (`les-declinaisons.md`, AD1).
  */
 async function cookieWithFormula(): Promise<{ cookie: Fiche; formulaSku: string }> {
   const cookie = await anActiveFiche(staff, "Cookie", "public");

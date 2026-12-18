@@ -116,7 +116,7 @@ boutique, et les e2e. Un lot serveur, puis un lot boutique.
   nom d'un site s'ouvrent (R5), et un site suspendu n'est plus lu par
   l'héritier (R1).
 - **Ouvert** : un site suspendu ferme l'héritage, lecture comprise — C1
-  (§7.7 de `plan-commandes-des-sites.md`) le laissait lire. À confirmer.
+  (`commandes-des-sites.md`, « L'annulation par le principal ») le laissait lire. À confirmer.
 
 ## 6. Lot boutique (2026-10-23) — arrêté sur un manque du contrat
 

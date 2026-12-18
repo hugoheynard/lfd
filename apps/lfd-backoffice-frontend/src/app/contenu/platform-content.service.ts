@@ -185,7 +185,7 @@ export class PlatformContentService {
 
   /**
    * L'historique des PDF de référence d'un texte de CGV, le plus récent
-   * d'abord (plan `legal/plan-cgv-par-audience.md`, C3, C5).
+   * d'abord (doc `legal/cgv-par-audience.md`, « Le PDF de référence »).
    */
   async legalFileHistory(document: SalesTermsDocument): Promise<LegalDocumentFileHistoryView> {
     return firstValueFrom(

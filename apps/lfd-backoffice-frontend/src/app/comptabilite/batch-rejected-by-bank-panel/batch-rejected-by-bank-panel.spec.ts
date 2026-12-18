@@ -8,7 +8,7 @@ import { BatchRejectedByBankPanel } from './batch-rejected-by-bank-panel';
 
 /**
  * Le panneau « La banque a rejeté ce fichier » (plan
- * `plan-lot-rejete-par-la-banque.md` § 7) : rien ne part sans l'attestation
+ * `procedure-de-prelevement.md` § 4.1 bis) : rien ne part sans l'attestation
  * cochée ET un motif.
  */
 class RecordingApi {

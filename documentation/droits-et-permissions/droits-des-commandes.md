@@ -20,7 +20,7 @@
 > le stockage et l'ordre de résolution dans
 > [`stockage-et-resolution-des-droits.md`](stockage-et-resolution-des-droits.md) ;
 > la sortie des gestes hors de `b2b_orders` dans
-> [`../livraisons/droits/plan-droits-par-geste.md`](../livraisons/droits/plan-droits-par-geste.md).
+> [`../livraisons/droits/droits-par-geste.md`](../livraisons/droits/droits-par-geste.md).
 
 ## Deux règles à garder en tête
 

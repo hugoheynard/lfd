@@ -169,14 +169,14 @@ export interface PromotionDraft {
    */
   readonly minBasket: string;
   /**
-   * Les jours et heures (`plan-jours-et-heures.md`) — remise au panier
+   * Les jours et heures (`promotions.md`, § 2.18) — remise au panier
    * seulement : gardés au prix affiché, mais pas envoyés.
    */
   readonly hours: DraftHours;
   /** Cumulable avec les autres promotions cumulables (§ 16) — point ligne seulement. */
   readonly cumulative: boolean;
   /**
-   * Le texte sur les vignettes (`plan-texte-de-la-vignette.md`) — remise au
+   * Le texte sur les vignettes (`promotions.md`, § 2.20) — remise au
    * panier seulement, la seule que la vignette mentionne : gardé au prix
    * affiché, mais pas envoyé.
    */

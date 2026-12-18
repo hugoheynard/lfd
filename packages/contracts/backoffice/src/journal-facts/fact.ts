@@ -8,7 +8,7 @@ import { z } from "zod";
  * nus : un `priceMillicents` et un `totalCents` sont deux `number` pour le
  * typage, et trois ordres de grandeur d'écart pour qui les affiche. L'unité est
  * portée par la métadonnée du schéma (`.meta({ unit })`) : c'est ce qui permet
- * au moteur de phrases (lot C du plan `plan-phrases-du-journal.md`) de choisir
+ * au moteur de phrases (lot C du `documentation/journalisation/architecture-journalisation.md`) de choisir
  * son formateur **d'après le schéma**, sans une table de clés tenue à la main.
  *
  * Même chose pour les **identifiants nus** (`.meta({ ref })`) : ils disent
@@ -62,8 +62,7 @@ export interface JournalFactEntry<S extends z.ZodType = z.ZodType, R extends boo
   readonly payload: S;
   readonly retired: R;
   /**
-   * Les formes **antérieures** de la charge, encore en base (lot B du plan
-   * `plan-phrases-du-journal.md`, 2026-09-19). Le journal ne se réécrit pas :
+   * Les formes **antérieures** de la charge, encore en base (lot B du * `documentation/journalisation/architecture-journalisation.md`, 2026-09-19). Le journal ne se réécrit pas :
    * quand une charge gagne un libellé ou perd une coordonnée, les lignes
    * d'avant gardent leur forme, et le lecteur doit savoir la lire. L'écriture,
    * elle, ne vérifie que `payload` — une forme ancienne ne s'écrit plus.

@@ -1,7 +1,7 @@
 # La bibliothèque d'achat — véhicules et bacs candidats, scénarios, tableau croisé
 
 > 🟡 **Plan, partiellement bâti** : B1 à B5 bâtis (2026-09-30 / 2026-10-01) ; reste B6 (« ajouter à la flotte », « mettre en service »). Relu contre le code le 2026-10-07 : les bacs candidats se mesurent au millimètre depuis le 2026-10-06 (`1524cb8c5`), le véhicule candidat reste en centimètres. Suite de
-> [`plan-geometrie-du-plancher.md`](plan-geometrie-du-plancher.md) : l'assistant
+> [`geometrie-du-plancher.md`](geometrie-du-plancher.md) : l'assistant
 > d'achat (G1-G3) calcule, mais tout se ressaisit à chaque ouverture.
 >
 > Hugo : « il faudrait que je puisse avoir une librairie de véhicules fictifs,

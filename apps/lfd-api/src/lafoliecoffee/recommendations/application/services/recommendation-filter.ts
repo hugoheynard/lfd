@@ -14,7 +14,7 @@ export interface RecommendationFilterInput {
   readonly candidates: readonly string[];
   /**
    * Qui regarde — la société et son principal pour un pro reconnu
-   * (`plan-articles-sur-mesure.md`, § 6) : un article réservé à un autre
+   * (`le-sur-mesure.md`, § 6) : un article réservé à un autre
    * compte n'est jamais suggéré, sauf aux habituels qui le montrent verrouillé
    * (S7, `served_and_locked`).
    */
@@ -99,7 +99,7 @@ export class RecommendationFilter {
    *
    * Lu en lecteur `staff` de l'audience : l'alerte est un écran du personnel,
    * et un article réservé n'y est pas « non servi » pour autant
-   * (`plan-articles-sur-mesure.md`, S5).
+   * (`le-sur-mesure.md`, S5).
    */
   async judgeOver(input: PeriodFilterInput): Promise<PeriodJudgement> {
     if (input.candidates.length === 0) {

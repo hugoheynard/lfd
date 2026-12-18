@@ -1,7 +1,7 @@
 # Les droits de la livraison et du colisage — tableau de refonte
 
 > 🔁 **Devenu une feuille de réglage** (2026-10-01) : le plan
-> [`plan-droits-par-geste.md`](plan-droits-par-geste.md) est bâti ; ce tableau
+> [`droits-par-geste.md`](droits-par-geste.md) est bâti ; ce tableau
 > est à **appliquer à l'écran** (`/admin/roles`, servi par la route d'API
 > `admin/staff-roles`), pas par migration.
 > Ligne ajoutée depuis : `delivery_doorstep` (les gestes à la porte) —
@@ -11,7 +11,7 @@
 > base EXISTANTE — production, dev — n'a `delivery_doorstep` que si on la
 > lui accorde à l'écran, comme `delivery_driving`. C'est vrai de **toute
 > ressource neuve** tant que l'admin n'est pas calculé
-> (`plan-droits-par-geste.md` § 5.4) : seule la fiche racine résout tout
+> (`droits-par-geste.md`, « Reste à faire ») : seule la fiche racine résout tout
 > d'office.
 >
 > 2026-10-02 : la décision réglée d'avance à la porte, réglage **global**
@@ -79,13 +79,13 @@ bac » au colisage : le poste charge les formats de bac par
 livraison (audit du dossier, B4). L'écriture et pas la lecture : le poste ne
 lit les formats que pour déclarer un bac neuf, et ce bouton n'existe qu'avec
 `production_packing:write` — la porte du panneau « Bacs »
-(`plan-droits-par-geste.md` § 5.3), qui laisse dehors le support, lecteur du
+(`droits-par-geste.md`, DG-D1), qui laisse dehors le support, lecteur du
 colisage. Avant, cette ligne cassait le poste : 403 sur les formats, donc plus
 de bac neuf. Elle tient désormais telle quelle.
 
 **Cette feuille fait foi** pour la colonne Procédures.
 L'ancien plan du droit des procédures (DP-D2, supprimé le 2026-10-07) y
-donnait la lecture au comptoir ; il a été remplacé par `plan-droits-par-geste.md`, dont la
+donnait la lecture au comptoir ; il a été remplacé par `droits-par-geste.md`, dont la
 feuille de réglage vise « procédures à l'admin et au commercial » (DG-D7) : le
 comptoir n'y a rien.
 
@@ -165,7 +165,7 @@ proposition du 2026-10-01 disait autre chose sur les trois premiers points._
 
 > Ce tableau est désormais une **feuille de réglage** à appliquer à l'écran
 > (`/admin/roles`) après la bascule de
-> [`plan-droits-par-geste.md`](plan-droits-par-geste.md) — plus un contenu de
+> [`droits-par-geste.md`](droits-par-geste.md) — plus un contenu de
 > migration.
 
 ## Au déploiement — `delivery_decisions` et `delivery_proofs` (2026-10-02)

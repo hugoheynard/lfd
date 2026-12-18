@@ -181,7 +181,7 @@ export class BasketPublicPayerError extends BusinessError {
 
 /**
  * Un panier enregistre la version des CGV qu'il applique (plan
- * `plan-bloc-recurrent.md`, § 7) : sans texte publié pour la clientèle de
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`) : sans texte publié pour la clientèle de
  * l'acheteur, il n'y a rien à accepter, et le panier ne s'ouvre pas.
  */
 export class BasketSalesTermsUnpublishedError extends BusinessError {

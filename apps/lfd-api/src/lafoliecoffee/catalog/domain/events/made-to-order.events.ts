@@ -6,7 +6,7 @@ import type { CatalogItemSubject } from "./catalog-item.events.js";
 
 /**
  * **Les faits des articles sur mesure** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a). Le sujet
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a). Le sujet
  * est l'article, comme pour les autres décisions de catalogue
  * (`catalog-item.events.ts`).
  */

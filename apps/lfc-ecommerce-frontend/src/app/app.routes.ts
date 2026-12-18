@@ -219,7 +219,7 @@ export const routes: Routes = [
           import('./client/mes-factures/invoices-page/invoices-page').then((m) => m.InvoicesPage),
       },
       {
-        // « MES PANIERS RÉCURRENTS » (plan `plan-bloc-recurrent.md`, § 5 et
+        // « MES PANIERS RÉCURRENTS » (`commandes/paniers-recurrents/les-paniers-recurrents.md` et
         // § 7) : l'adresse que donne l'e-mail des nouvelles CGV. Écran de
         // SOCIÉTÉ, même garde que les factures.
         path: 'paniers-recurrents',
@@ -421,7 +421,7 @@ export const routes: Routes = [
       },
       {
         // LES CGV, à une adresse qu'on partage (plan
-        // `legal/plan-cgv-par-audience.md`, bandeau du 2026-10-15). Sans
+        // `legal/cgv-par-audience.md`, Partie 1). Sans
         // garde : les deux textes sont publics. `?pour=pro` ouvre le texte
         // professionnel — le lien d'une landing pro. Le pied de page ouvre le
         // même contenu en dialogue.

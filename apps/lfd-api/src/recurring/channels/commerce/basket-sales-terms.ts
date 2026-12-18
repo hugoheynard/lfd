@@ -10,7 +10,7 @@ export interface SalesTermsInForce {
 /**
  * **Les CGV en vigueur pour l'acheteur d'un panier** — déclaré par les
  * paniers récurrents, implémenté par le commerce, qui seul sait quelle
- * clientèle une société désigne (plan `plan-bloc-recurrent.md`, § 7).
+ * clientèle une société désigne (`commandes/paniers-recurrents/les-paniers-recurrents.md`).
  */
 export abstract class BasketSalesTerms {
   /** `companyId` `null` : un panier perso, aux CGV des particuliers. */

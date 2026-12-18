@@ -12,7 +12,7 @@ import { playProductGesture } from '../data/product-gesture';
 import { ProductsService } from '../data/products.service';
 
 /**
- * **La mise en ligne d'un produit** (`plan-catalogue.md`, § 5.6, § 5.7) : ce
+ * **La mise en ligne d'un produit** (`le-catalogue.md`, § 5.6, § 5.7) : ce
  * qui manque pour publier, lu dans la vue du produit (`publicationGaps`, le
  * même calcul que la règle — aucun appel à part), publier et dépublier.
  * Publier reste proposé même avec des manques : le serveur fait foi, et son

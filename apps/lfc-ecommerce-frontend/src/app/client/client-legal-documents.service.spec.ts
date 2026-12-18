@@ -24,9 +24,8 @@ function boot(): { documents: ClientLegalDocuments; http: HttpTestingController 
 }
 
 /**
- * Plan `legal/plan-cgv-par-audience.md` : les CGV pro sont publiques, à leur
- * propre adresse, et leur PDF aussi. Les pages qui les montrent viendront au
- * lot de la boutique ; le service, lui, sait déjà les lire.
+ * Doc `legal/cgv-par-audience.md` : les CGV pro sont publiques, à leur
+ * propre adresse, et leur PDF aussi.
  */
 function proView(pdf: PublishedLegalDocumentView['pdf']): PublishedLegalDocumentView {
   return {

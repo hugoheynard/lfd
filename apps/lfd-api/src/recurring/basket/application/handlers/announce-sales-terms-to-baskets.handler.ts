@@ -36,7 +36,7 @@ interface BuyerAnnouncement {
 
 /**
  * **Une nouvelle version des CGV est publiée : les paniers l'apprennent**
- * (plan `commandes/paniers-recurrents/plan-bloc-recurrent.md`, § 7 ; Q-B7).
+ * (`commandes/paniers-recurrents/les-paniers-recurrents.md` ; Q-B7).
  *
  * Pour chaque panier actif ou en pause qui applique ce texte, le panier note
  * la version à venir et sa date d'effet (l'envoi + 30 jours) et se

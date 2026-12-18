@@ -30,7 +30,7 @@ export interface ProposalRequest {
 }
 
 /**
- * **Le calculateur de tournée** (`plan-preparation-de-tournee.md`, lot 7) :
+ * **Le calculateur de tournée** (`preparer-la-tournee.md`, lot 7) :
  * situer et appliquer sous `delivery_rounds:write`, proposer sous
  * `delivery_rounds:read`, ses réglages sous `delivery_settings`.
  *

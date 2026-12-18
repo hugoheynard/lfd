@@ -87,7 +87,7 @@ export class InMemoryCatalogOperations extends CatalogOperationsReader {
 
 /**
  * Le catalogue, réduit à la lecture par SKU de VENTE que `SaleOperations` fait
- * — celui de la déclinaison depuis la bascule (`plan-defaut-sous-sa-reference.md`,
+ * — celui de la déclinaison depuis la bascule (`les-declinaisons.md`,
  * L3 ; le SKU produit jusque-là). Une audience peut être fermée à un article :
  * il est alors absent, comme un article sans prix public l'est au lecteur réel.
  */

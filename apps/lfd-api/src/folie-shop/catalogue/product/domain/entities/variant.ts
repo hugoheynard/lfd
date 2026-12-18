@@ -3,7 +3,7 @@ import type { Gtin } from "../value-objects/gtin.js";
 import type { SupplierReference } from "../value-objects/references.js";
 
 /**
- * Où en est une déclinaison (`plan-catalogue.md`, § 5.7) :
+ * Où en est une déclinaison (`le-catalogue.md`, § 5.7) :
  *
  * - `active` : vendable ;
  * - `discontinued` : arrêtée — plus vendable, toujours visible sur le

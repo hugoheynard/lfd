@@ -118,6 +118,41 @@ https://<boutique>/boutique?retrait=<id du point de retrait>
   `SHOP_PUBLIC_URL` (variable `LFC_BOUTIQUE_URL` en déployé, la même que
   `CLIENT_BASE_URL` de l'API). Vide : la carte le dit, sans lien.
 
+## 2 ter. La barre qui accompagne le parcours
+
+### En simple
+
+Dès qu'une étape est répondue, la barre du panier se montre en bas et se
+complète au fil du parcours (idée de Hugo, 2026-10-27) : « Ma commande ·
+Retrait » puis « Le Labo · jeu. 29 oct. », avec l'étape qui manque sur son
+bouton (« Choisissez l'heure », « Choisissez l'adresse » en livraison). Son
+geste reprend là où l'on s'est arrêté. Dans les dialogues du jour et de
+l'heure, la barre **est** le pied du dialogue : plus de « Retour » ni de
+« Choisissez un créneau », une croix en haut à droite ferme. Un clic sur un
+jour ou une heure avance, sans bouton de validation (Hugo, 2026-10-27) : se
+tromper ne coûte rien, le seul geste qui engage reste « Régler ».
+
+### Technique
+
+- **Le brouillon** : `OrderContextStore.draft`, en mémoire, tous champs
+  facultatifs (`date` compris : partie d'une porte, la commande connaît son
+  mode avant son jour), avec `pickupAddressId` et `address` pour que la reprise
+  rouvre l'heure de la maison retenue. `OrderDoors` le pose à chaque étape
+  (`track`/`note`), `resume()` reprend ce qui manque, `startAt()` sert la carte
+  d'une maison de l'accueil. Il n'est gardé à la fermeture d'un dialogue que
+  s'il dit quelque chose et qu'aucun choix complet n'existe.
+- **La barre** : `CartBar`
+  (`apps/lfc-ecommerce-frontend/src/app/client/cart/cart-bar/cart-bar.ts`) lit
+  le brouillon puis le choix ; l'entrée `docked` la monte dans le pied d'un
+  dialogue, où l'étape est un état inactif — sans brouillon (modification
+  d'une commande passée) elle ne s'y montre pas. Dans le shell, `journey-bar`
+  (`client/cart/journey-bar/`, montée en `@defer` par
+  `client/shell/client-shell.html`) la porte hors boutique, où « Régler » mène
+  à `/boutique` ; la boutique garde la sienne. Au bureau, elle n'est visible
+  que tant qu'un brouillon existe.
+- La croix est celle de `fold-panel-header` (`closeLabel` pour son nom
+  accessible).
+
 ## 3. Ce qui le tient
 
 - **Les types** : les deux dialogues d'heure n'ont pas de champ de jour

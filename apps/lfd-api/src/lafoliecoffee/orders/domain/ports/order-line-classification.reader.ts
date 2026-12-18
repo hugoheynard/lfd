@@ -11,7 +11,7 @@ export interface OrderLineClassification {
   readonly categoryPath: readonly string[];
   /**
    * Le marqueur « sur mesure » de l'article au moment de la lecture (plan
-   * `documentation/catalogue/plan-sur-mesure-partout.md`, M1) — la passation
+   * `documentation/catalogue/le-sur-mesure.md`, M1) — la passation
    * le scelle sur la ligne, et plus personne ne le relit ensuite.
    */
   readonly madeToOrder: boolean;

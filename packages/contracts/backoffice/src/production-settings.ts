@@ -22,7 +22,7 @@ export interface ProductionAutomaticCloseView {
  *
  * Depuis le 2026-10-21, le fournil ne règle plus ni mode ni heure : le plan
  * d'une journée s'arrête tout seul à la fin du rattrapage de l'heure limite
- * générale (`documentation/limites-de-commande/plan-une-seule-heure.md` §5).
+ * générale (`documentation/fournil/arret-du-plan.md` §5).
  * La page le montre en lecture ; il se règle dans Réglages › Commandes ›
  * Heure limite.
  */

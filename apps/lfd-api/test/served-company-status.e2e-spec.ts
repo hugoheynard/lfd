@@ -1,6 +1,6 @@
 /**
  * E2E de **la décision « pro ou pas » sur le statut de la société agissante**
- * (`documentation/comptes-client/plan-pros-en-cours-d-inscription.md`, lot P0).
+ * (`documentation/comptes-client/pros-en-cours-d-inscription.md`).
  *
  * Régression : `CatalogViewers.forCompany` rendait un lecteur pro à TOUTE
  * société agissante, sans lire son statut. Une société suspendue ou terminée

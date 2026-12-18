@@ -26,7 +26,7 @@ import { priceCentsOf, priceLabel } from '../data/price-input';
 import { variantLabel, type AxisNames } from '../data/variant-grid';
 
 /**
- * **Les déclinaisons d'un produit** (`plan-catalogue.md`, § 5.4, § 5.10) :
+ * **Les déclinaisons d'un produit** (`le-catalogue.md`, § 5.4, § 5.10) :
  * leur combinaison, leur SKU (figé à la création), leur prix TTC, leur statut
  * et le colis que l'expédition prendra. Le **prix en lot** pose un prix sur
  * les déclinaisons cochées, en un geste — un fait par déclinaison côté

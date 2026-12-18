@@ -15,7 +15,7 @@ import { clientSheetOf } from "../../../domain/services/order-sheet.js";
  *
  * Destinataire : le compte qui a commandé — le contact de livraison n'a pas
  * d'e-mail (L6-C13). La clé d'idempotence est déterministe par commande ET
- * par tournée (`delivery.en_route:<orderId>:<roundId>`, `plan-depart-durable.md`,
+ * par tournée (`delivery.en_route:<orderId>:<roundId>`, `a-la-porte.md`,
  * §5) : un fait relivré ne fait pas partir de second message, et une commande
  * rapportée qui repart dans une autre tournée a le sien.
  */

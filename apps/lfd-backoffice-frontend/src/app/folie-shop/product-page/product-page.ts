@@ -50,7 +50,7 @@ import { VariantGridCard } from '../variant-grid-card/variant-grid-card';
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **La fiche d'un produit** (`plan-catalogue.md`, § 5.4 à § 5.9, § 8.0) :
+ * **La fiche d'un produit** (`le-catalogue.md`, § 5.4 à § 5.9, § 8.0) :
  * publication et manques ; identité, catégorie et référence de modèle ; axes ;
  * la grille en un geste ; les déclinaisons, leur prix en lot et leur prix le
  * plus bas des 30 jours ; la déclinaison ouverte ; fiche textile, coupe et

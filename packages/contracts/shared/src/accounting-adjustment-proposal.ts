@@ -75,8 +75,18 @@ export const OBSERVED_CANCELLATION_CAUSE_LABELS: Readonly<
   other: "Autre",
 };
 
-/** Les régimes d'argent sous lesquels une annulation se lit (règle de l'annulation). */
-export const OBSERVED_CANCELLATION_REGIMES = ["free", "due", "account", "paid"] as const;
+/**
+ * Les régimes d'argent sous lesquels une annulation se lit (règle de
+ * l'annulation) ; `shop_till_prepaid` : prépayée à la caisse de la boutique,
+ * remboursée à la caisse, rien chez nous.
+ */
+export const OBSERVED_CANCELLATION_REGIMES = [
+  "free",
+  "due",
+  "account",
+  "paid",
+  "shop_till_prepaid",
+] as const;
 export type ObservedCancellationRegime = (typeof OBSERVED_CANCELLATION_REGIMES)[number];
 
 /**

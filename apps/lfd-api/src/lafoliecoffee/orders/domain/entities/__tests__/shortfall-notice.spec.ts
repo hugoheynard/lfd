@@ -1,5 +1,8 @@
 import { BusinessError } from "../../../../../platform/shared/errors/app-error.js";
-import { ShortfallCustomerAlreadyNotifiedError } from "../../errors/shortfall-letter-errors.js";
+import {
+  ShortfallCustomerAlreadyNotifiedError,
+  ShortfallLetterToThirdPartyCustomerError,
+} from "../../errors/shortfall-letter-errors.js";
 import { ShortfallNotice } from "../shortfall-notice.js";
 
 // Instants comparés entre eux, jamais à l'horloge.
@@ -12,6 +15,7 @@ const fresh = (): ShortfallNotice =>
     reference: "ORD-0001",
     notifiedAt: null,
     notifiedBy: null,
+    settlementVenue: null,
   });
 
 describe("ShortfallNotice — le client prévenu, une fois par décision (E6d)", () => {
@@ -42,5 +46,18 @@ describe("ShortfallNotice — le client prévenu, une fois par décision (E6d)",
     }
     expect(refusal).toBeInstanceOf(BusinessError);
     expect(notice.toSnapshot()).toMatchObject({ notifiedAt: SENT_AT, notifiedBy: "staff_1" });
+  });
+});
+
+describe("ShortfallNotice — une application tierce tient la relation", () => {
+  it("🔴 refuse d'écrire au client d'une application tierce, sans rien tracer", () => {
+    const notice = ShortfallNotice.fromSnapshot({
+      ...fresh().toSnapshot(),
+      settlementVenue: "third_party_app",
+    });
+    expect(() => notice.notify(SENT_AT, "staff_1")).toThrow(
+      ShortfallLetterToThirdPartyCustomerError,
+    );
+    expect(notice.toSnapshot().notifiedAt).toBeNull();
   });
 });

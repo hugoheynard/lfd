@@ -11,7 +11,7 @@ export type SaleReferenceStanding = "on_sale" | "pro_only" | "public_only" | "wi
 
 /**
  * La seule question que les éditeurs de décisions tarifaires posent au
- * catalogue (`plan-pro-voit-les-declinaisons.md`, L5, 2026-10-29) : « ces
+ * catalogue (`les-declinaisons.md`, L5, 2026-10-29) : « ces
  * références sont-elles en vente, et à qui ? ».
  *
  * Par SKU de VENTE, résolu par le même chemin que la caisse : une décision

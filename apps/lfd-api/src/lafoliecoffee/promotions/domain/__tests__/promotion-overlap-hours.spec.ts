@@ -6,7 +6,7 @@ import { basketTerms } from "./promotion-terms.fixture.js";
 
 /**
  * **Le recouvrement de deux promotions à heures** et la phrase du journal
- * (`documentation/promotions/plan-jours-et-heures.md`, § 4 et § 8).
+ * (`documentation/promotions/promotions.md`, § 2.18).
  */
 
 const EVERY_DAY = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;

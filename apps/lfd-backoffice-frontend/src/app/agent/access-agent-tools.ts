@@ -32,7 +32,7 @@ const NO_INPUT = { type: 'object', properties: {}, additionalProperties: false }
 /**
  * **Les outils WebMCP des droits** (Hugo, 2026-10-15) — Équipe → Rôles et
  * Équipe → Annuaire, sans le clic. Plan :
- * `documentation/droits-et-permissions/plan-outils-agent-droits.md`.
+ * `documentation/droits-et-permissions/outils-agent-droits.md`.
  *
  * Les lectures rendent ce que le serveur a RÉSOLU (`StaffRoleView.permissions`,
  * `StaffUserView.permissions/overrides/isRescue`) : aucun outil ne recombine

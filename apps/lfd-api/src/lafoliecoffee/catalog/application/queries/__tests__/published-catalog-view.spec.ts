@@ -277,7 +277,7 @@ describe("publishedCatalogViewOf", () => {
 });
 
 /**
- * `plan-audience-par-declinaison.md`, AD1 : chaque cellule se juge sur
+ * `les-declinaisons.md`, AD1 : chaque cellule se juge sur
  * l'audience de SA déclinaison — la fiche publique du cookie, sa formule
  * réservée au réassort.
  */

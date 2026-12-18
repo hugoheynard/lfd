@@ -8,7 +8,7 @@ import { ClientCart } from '../client-cart.service';
 
 /**
  * **Les remises à heures qui ont pris fin** — « La remise « Goûter » a pris
- * fin à 19 h » (`documentation/promotions/plan-jours-et-heures.md`, § 8) :
+ * fin à 19 h » (`documentation/promotions/promotions.md`, § 2.18) :
  * le total a changé, on dit pourquoi. Informatif : rien n'est à faire.
  */
 @Component({

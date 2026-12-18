@@ -40,7 +40,7 @@ export function wallHourLabel(time: string, locale: string, copy: HoursCopy): st
 
 /**
  * **Les jours et heures d'une offre**, dits : « mardi et jeudi de 17 h à
- * 19 h » ; tous les jours, les jours se taisent (`plan-jours-et-heures.md`, § 8).
+ * 19 h » ; tous les jours, les jours se taisent (`promotions.md`, § 2.18).
  */
 export function offerHoursLabel(
   hours: PromotionOfferHoursView,
@@ -105,7 +105,7 @@ export function offerDiscountLabel(
 /**
  * **La mention d'UNE offre** — le texte réglé sur la promotion, servi dans la
  * langue du rayon, sinon la valeur seule (« −20 % »), et ses heures quand
- * elle n'agit pas maintenant (`documentation/promotions/plan-texte-de-la-vignette.md`).
+ * elle n'agit pas maintenant (`documentation/promotions/promotions.md`, § 2.20).
  * Plus d'acheminement : le serveur a déjà jugé qu'un acheminement ouvert au
  * lecteur l'applique, et la caisse le chiffre une fois l'acheminement choisi.
  */

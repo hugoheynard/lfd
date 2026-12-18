@@ -1,7 +1,7 @@
 import { citedNotDeclared, effectiveAllergens } from "../effective-allergens.js";
 
 /**
- * Les deux règles de `documentation/pim/plan-allergenes-jamais-bloquants.md` —
+ * Les deux règles de `documentation/pim/data-model/05-allergenes-gs1-inco.md` —
  * l'état SERVI, la déclaration enregistrée n'étant jamais réécrite.
  */
 describe("effectiveAllergens — règle A : ce que la composition cite est déclaré", () => {

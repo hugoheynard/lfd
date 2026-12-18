@@ -6,9 +6,9 @@ import { CreditWelcomeBonusCommand } from "../commands/credit-welcome-bonus.comm
 
 /**
  * Une personne vient de créer son compte : le bonus de bienvenue lui est dû
- * si son adresse est déjà prouvée (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * lot C). Une inscription dont l'adresse n'est pas encore prouvée ne reçoit
+ * si son adresse est déjà prouvée (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 bis). Une inscription dont l'adresse n'est pas encore prouvée ne reçoit
  * rien ici : la passe de nuit le lui écrira une fois la preuve faite.
  *
  * Abonné en mémoire, et c'est admis : `account` et `loyalty` sont du même bloc

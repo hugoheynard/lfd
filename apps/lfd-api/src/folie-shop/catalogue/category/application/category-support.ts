@@ -83,7 +83,7 @@ export interface CategoryWriting {
 
 /**
  * Enregistre la catégorie et inscrit son fait **dans la même transaction** :
- * une panne du journal annule le geste (`plan-catalogue.md`, § 6.1).
+ * une panne du journal annule le geste (`le-catalogue.md`, § 6.1).
  */
 export async function saveCategory(
   writing: CategoryWriting,

@@ -20,7 +20,7 @@ import { ServiceDay } from "../../domain/value-objects/service-day.value-object.
  * `legacy` n'a aucune trace au colisage.
  *
  * Lisible sous l'un des quatre gestes du fournil et du retrait
- * (`plan-droits-par-geste.md`, DG-D1) OU sous `b2b_supervision:read` — les
+ * (`droits-par-geste.md`, DG-D1) OU sous `b2b_supervision:read` — les
  * droits de ses deux anciennes portes, relevés le 2026-11-03 dans
  * `production-day-version.controller.ts` et `production-supervision.controller.ts`.
  *

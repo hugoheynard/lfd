@@ -94,7 +94,7 @@ export interface ListingPage {
 
 /**
  * **La liste d'une catégorie ou d'une collection, filtrée, triée, comptée**
- * (`plan-catalogue.md`, § 6.3). Lue sur la projection que le catalogue tient
+ * (`le-catalogue.md`, § 6.3). Lue sur la projection que le catalogue tient
  * lui-même, en un nombre de requêtes fixe quel que soit le nombre de produits
  * (§ 8.2). « Disponible seulement » n'en est pas : le catalogue ne connaît
  * pas le stock.

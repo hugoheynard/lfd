@@ -6,7 +6,7 @@ import {
 
 /**
  * Les refus d'un **envoi d'essai** — un fichier, plusieurs débiteurs (plan
- * `documentation/comptabilite/prelevement/plan-essai-a-plusieurs-debiteurs.md`).
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  * Ce que chaque ligne refuse seule reste dans `collection-test-errors.ts`.
  */
 

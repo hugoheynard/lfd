@@ -26,7 +26,7 @@ model Promotion {
   labelProsFr          String?   @map("label_pros_fr")
   labelProsEn          String?   @map("label_pros_en")
   labelProsIt          String?   @map("label_pros_it")
-  /// Le texte sur les vignettes (`plan-texte-de-la-vignette.md`) ; `NULL` =
+  /// Le texte sur les vignettes (`promotions.md`, § 2.20) ; `NULL` =
   /// la valeur seule. 60 caractères au plus, sans espaces de bord ; l'anglais
   /// et l'italien n'existent qu'avec le français (CHECK).
   tileTextFr           String?   @map("tile_text_fr")

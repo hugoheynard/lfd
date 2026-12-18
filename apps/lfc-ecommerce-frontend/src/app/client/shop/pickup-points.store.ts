@@ -140,7 +140,7 @@ export class ServicePoints {
   /**
    * Les journées servies, une par porte — telles que le serveur les rend,
    * relevées au **premier jour commandable** de qui regarde ({@link floorDaysAt},
-   * plan `plan-premier-jour-commandable.md`, lot J4) : le premier jour proposé
+   * `commandes/passation/ouverture-de-la-boutique.md`) : le premier jour proposé
    * est le plus tard des deux. `/fulfillment-days` dit ce que la production
    * permet ; la date dit ce que la clientèle a le droit de demander. Une
    * journée relevée perd son heure limite : celle servie valait pour une

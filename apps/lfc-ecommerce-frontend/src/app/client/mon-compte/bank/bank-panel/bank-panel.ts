@@ -107,7 +107,7 @@ export class BankPanel {
    * chiffres — aux deux cartes à la fois, puisqu'elles lisent la même source.
    *
    * Le **mandat** se relit aussi : enregistrer le RIB révoque le brouillon côté
-   * serveur (plan `plan-mandat-client.md` §8), dont le papier nommerait un
+   * serveur (`le-mandat-cote-client.md`), dont le papier nommerait un
    * compte qui n'est plus le RIB. Sans relecture, la carte mandat proposerait
    * encore de télécharger un brouillon que l'API refuse désormais.
    *

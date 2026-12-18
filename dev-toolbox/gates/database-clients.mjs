@@ -2,8 +2,8 @@
 /**
  * Gate : **aucun client de base hors de `platform/database/` et de l'écoute
  * des estampilles** (plan
- * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
- * § 2.1 ; `plan-l-estampille-generique.md`, § 14).
+ * `documentation/caching-usage/les-lecteurs-du-staff.md`,
+ * § 1 ; `plan-l-estampille-generique.md`, § 14).
  *
  * Toute connexion à la base passe par le client Prisma que
  * `platform/database/` construit : c'est lui que l'extension `$allOperations`
@@ -130,7 +130,7 @@ function main() {
     for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Passer par le client de platform/database/ ` +
-        "(plan-l-ecoute-et-les-droits-du-staff.md, § 2.1).\n",
+        "(les-lecteurs-du-staff.md, § 1).\n",
     );
     process.exit(1);
   }

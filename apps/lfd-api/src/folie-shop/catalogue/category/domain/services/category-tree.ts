@@ -2,7 +2,7 @@ import type { CategoryNode, CategoryView } from "../ports/category.reader.js";
 
 /**
  * Range des catégories à plat en arbre, dans l'ordre du menu : par rang, puis
- * par nom français (`plan-catalogue.md`, § 5.3).
+ * par nom français (`le-catalogue.md`, § 5.3).
  *
  * Une catégorie dont le parent n'est pas dans la liste — l'onglet « Archivées »
  * qui montre une branche archivée sous un parent en service — y devient une

@@ -5,6 +5,7 @@ import { pieceTally, saleQuantity, type SaleUnit } from "@lfd/money";
 import { FIRST_SHIPMENT_RANK } from "../../../production/channels/commerce/index.js";
 import type { HandoverQueueWindow } from "../domain/ports/order.reader.js";
 import type { OrderSupply } from "../domain/value-objects/order-supply.js";
+import { collectsAtHandover } from "../domain/value-objects/settlement-venue.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 import { siteIdOf } from "./pickup-site.parse.js";
@@ -238,7 +239,10 @@ export function toHandoverSubject(row: HandoverRow): {
     awaitingShortfallDecision: awaitingShortfallDecisionOf(row),
     fulfillmentMethod: row.fulfillmentMethod,
     note: row.note,
-    settleAtShopTill: row.settlementVenue === "shop_till" ? { totalCents: row.totalCents } : null,
+    // Seule la caisse au retrait encaisse : un prépayé n'a plus rien à prendre.
+    settleAtShopTill: collectsAtHandover(row.settlementVenue)
+      ? { totalCents: row.totalCents }
+      : null,
     lines: departureOf(row).lines,
   };
 }

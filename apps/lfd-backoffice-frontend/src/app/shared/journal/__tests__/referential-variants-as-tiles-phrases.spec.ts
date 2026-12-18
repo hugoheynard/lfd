@@ -5,7 +5,7 @@ import { renderFact, type FactInput, type RenderedFact } from '../render-fact';
 
 /**
  * **Chaque déclinaison en vignette** (`product.variants_as_tiles_changed`,
- * `plan-declinaisons-en-vignette.md`, V1) : les deux sens de la case.
+ * `les-declinaisons.md`, V1) : les deux sens de la case.
  */
 
 function on(to: boolean): FactInput {

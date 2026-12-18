@@ -2,7 +2,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 /**
  * Les faits de la catégorie, sous le sujet `folie_shop_category`. Des valeurs
- * écrites : elles gardent leur nom (`plan-catalogue.md`, § 6.1).
+ * écrites : elles gardent leur nom (`le-catalogue.md`, § 6.1).
  */
 export const CATEGORY_FACTS = {
   declared: "folie_shop_category.declared",

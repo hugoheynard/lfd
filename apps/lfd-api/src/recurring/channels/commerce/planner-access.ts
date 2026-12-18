@@ -2,7 +2,7 @@
  * **Pour qui l'on demande**, vu du planificateur : la société de l'espace,
  * vérifiée par le serveur (`@ActingCompany`) et dont la personne est membre
  * actuel. Jamais une adresse : le planificateur s'ouvre à un client, pas à
- * une personne (`documentation/b2b/plan-exemption-par-societe.md`, § 2).
+ * une personne (`documentation/b2b/exemption-par-societe.md`, Partie 1).
  */
 export interface PlannerCaller {
   readonly companyId: string;

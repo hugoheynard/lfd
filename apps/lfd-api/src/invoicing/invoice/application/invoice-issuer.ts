@@ -195,7 +195,11 @@ function prefixOrRefusal(
     partyRefusals(
       seller.facts,
       request.buyer,
-      settlementKindOf(request.paymentMeans, request.nothingDue ?? false),
+      settlementKindOf(
+        request.paymentMeans,
+        request.nothingDue ?? false,
+        request.prepayment !== null,
+      ),
       {
         requirement: request.commitmentRequirement ?? null,
         commitment: request.budgetCommitment ?? null,

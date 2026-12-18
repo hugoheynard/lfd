@@ -7,9 +7,9 @@ import { POST_DEPLOY_PATH } from '../../ops/post-deploy-path';
 import { PostDeployStore } from '../../ops/post-deploy.store';
 
 /**
- * **« Des opérations après déploiement sont à faire »**, en tête du
- * back-office, pour qui peut les voir (plan
- * `plan-operations-apres-deploiement.md`, § 7.11) : le bouton seul ne ferme
+ * **« Des opérations après déploiement sont à faire »**, en tête de
+ * la page Santé, pour qui peut les voir
+ * (`documentation/ops/les-operations-apres-deploiement.md`) : le bouton seul ne ferme
  * pas la fenêtre où une reprise attend.
  *
  * La lecture SIMULE côté serveur : elle se fait UNE fois, quand les droits

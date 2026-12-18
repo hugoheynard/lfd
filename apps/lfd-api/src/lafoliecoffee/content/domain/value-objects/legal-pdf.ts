@@ -10,7 +10,7 @@ const PDF_MAGIC = Buffer.from("%PDF-", "latin1");
  * **Un PDF de référence des CGV**, validé par ses octets.
  *
  * 🔴 Une garde DÉDIÉE, et non `ScannedDocument` (plan
- * `legal/plan-cgv-par-audience.md`, C3′) : celle-là admet aussi JPEG, PNG et
+ * `legal/cgv-par-audience.md`, « Le PDF de référence ») : celle-là admet aussi JPEG, PNG et
  * HEIC, parce qu'un commercial photographie un KBIS au comptoir. Un document
  * juridique ne se photographie pas ; seule la signature `%PDF-` passe.
  *

@@ -19,7 +19,7 @@ export type RecurringOccurrenceOutcome =
 
 /**
  * **L'issue d'une échéance** — écrite par le balayage dans la transaction où
- * il l'inscrit sur la ligne (plan `plan-bloc-recurrent.md`, § 6.2) :
+ * il l'inscrit sur la ligne (`commandes/paniers-recurrents/les-paniers-recurrents.md`) :
  *
  * - `recurring.occurrence_placed` : le commerce l'a passée, une fois par
  *   échéance (clé `<type>:<occurrenceId>`) ;

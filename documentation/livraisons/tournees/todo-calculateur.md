@@ -2,7 +2,7 @@
 
 > **Ouvert le 2026-09-29.** Ce que le lot 7 laisse derrière lui et que personne
 > n'a encore pris. La conception est dans
-> [`plan-preparation-de-tournee.md`](plan-preparation-de-tournee.md), **Lot 7**.
+> [`preparer-la-tournee.md`](preparer-la-tournee.md), **Lot 7**.
 >
 > **Relu contre le code le 2026-10-07.** La purge du cache de géocodage et le
 > glisser-déposer sont bâtis, rayés ci-dessous. Le préalable de
@@ -79,7 +79,7 @@ au cache part à la Base Adresse Nationale. Il suffit pour cela que la clé
   qu'une seule tiendrait — « un optimum local, pas une règle ». Le prix que
   ce point citait (« une tournée, 44 km et 69 min de plus » pour un arrêt
   protégé) lisait le tableau du lot 7 ter, d'avant CA2, dont la conclusion
-  s'est inversée ([`plan-preparation-de-tournee.md`](plan-preparation-de-tournee.md),
+  s'est inversée ([`preparer-la-tournee.md`](preparer-la-tournee.md),
   sous L7t-C4). Reste à juger à l'usage, sur de vraies journées : le poids
   de la marge (`MARGIN_WEIGHT`,
   `apps/lfd-api/src/delivery/domain/services/vehicle-plan.ts`) et sa durée

@@ -36,7 +36,7 @@ model Site {
   // À QUI la remise s'applique : les pros (société active) et/ou les
   // particuliers. Défaut `true` = l'existant, où toute requête la reçoit. Sans
   // remise, ces cases ne sont pas lues ; une remise qui n'en coche aucune est
-  // refusée par `PickupDiscount`. Cf. `plan-remise-et-livraison-par-clientele.md`, D2.
+  // refusée par `PickupDiscount`. Cf. `documentation/promotions/promotions.md`.
   //
   // ⚠️ Depuis le 2026-10-22 (`promotions.md`, § 2.17),
   // `discount_mode`/`discount_value` portent la remise des PROS, lue seulement
@@ -69,7 +69,7 @@ model Site {
 
   /// Le point GPS du lieu (`{ lat, lng }`, `gpsPointSchema`), ou `NULL` s'il
   /// n'est pas saisi. C'est d'ici que partira le calcul des distances quand le
-  /// point est le départ des tournées (2026-09-29, `plan-preparation-de-tournee.md`, Q9).
+  /// point est le départ des tournées (2026-09-29, `preparer-la-tournee.md`, Q9).
   gps Json?
 
   /// Le site REMET des commandes à des clients (retrait) : proposé au
@@ -223,7 +223,7 @@ model DeliveryZone {
   /// D'où viennent les fenêtres de livraison d'une adresse de la zone : de
   /// l'adresse (`commercial`, le défaut) ou de la grille de la zone
   /// (`generated`). Changer de source n'efface rien, ni d'un côté ni de
-  /// l'autre (plan `documentation/livraisons/plan-fenetres-par-zone.md`, D3).
+  /// l'autre (plan `documentation/livraisons/fenetres-de-livraison.md`, D3).
   windowSource DeliveryWindowSource @default(commercial) @map("window_source")
 
   /// La grille de la zone, lue quand elle est `generated`.
@@ -322,7 +322,7 @@ enum DeliveryWindowMode {
 /// Ligne absente = ouverte aux deux : c'est l'existant, et aucun semis n'est
 /// nécessaire pour le reproduire. Clé NATURELLE comme `PlatformContent` ; auteur
 /// figé comme `FeatureAccessOverride`. Propriétaire : `src/lafoliecoffee/delivery-availability/`.
-/// Cf. `documentation/livraisons/clientele/plan-remise-et-livraison-par-clientele.md`, D4.
+/// Cf. `documentation/livraisons/clientele/livraison-par-clientele.md`, « Le réglage ».
 model DeliveryAvailability {
   /// Toujours `delivery` : il n'y a qu'un réglage, et son nom est connu d'avance.
   key String @id
@@ -446,7 +446,7 @@ model OrderCutoffSettings {
 
   /// L'interrupteur de l'heure limite générale (lot O3). Ni lu ni écrit depuis
   /// le 2026-10-21 : l'heure limite déclenche l'arrêt du plan, elle est toujours
-  /// en vigueur (`limites-de-commande/plan-une-seule-heure.md` §5). Gardée, morte.
+  /// en vigueur (`fournil/arret-du-plan.md` §5). Gardée, morte.
   enabled                    Boolean                 @default(true)
   /// Une commande peut-elle viser AUJOURD'HUI ? (Hugo, 2026-10-14, §8.3.) Non
   /// par défaut ; aucune règle de délai codée en dur ailleurs.
@@ -572,7 +572,7 @@ model PlatformContent {
 
 /// **Un PDF de référence des CGV** — le document juridique, dont les
 /// paragraphes de `platform_content` ne sont que la lecture en ligne
-/// (`documentation/legal/plan-cgv-par-audience.md`, C3, C3′).
+/// (`documentation/legal/cgv-par-audience.md`, « Le PDF de référence »).
 ///
 /// 🔴 **Jamais écrasé, et la base le tient** : un déclencheur refuse tout
 /// `DELETE` et tout `UPDATE` autre que la pose de `superseded_at` quand elle
@@ -609,7 +609,7 @@ model LegalDocumentFile {
 /// découpée à pas constant pour le VISITEUR.
 ///
 /// 🔴 Elle ne remplace rien : `PickupAddress.opening` porte toujours les heures
-/// PRO, et ce plan n'y touche pas (`documentation/commandes/passation/plan-creneaux-de-retrait.md`,
+/// PRO, et ce plan n'y touche pas (`documentation/commandes/passation/les-creneaux-de-retrait-public.md`,
 /// §3). Les créneaux restent DÉRIVÉS (D1) — rien d'enregistré ici ne peut
 /// diverger de l'horaire réel, seule la règle est stockée.
 ///

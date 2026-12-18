@@ -6,7 +6,7 @@ import { UnknownLegalMentionError } from "../domain/errors/legal-document-errors
 /**
  * Valide le segment `:mention` contre le **vocabulaire fermé** du contrat —
  * les six mentions et les CGV professionnelles (`legalDocumentKeys`, plan
- * `legal/plan-cgv-par-audience.md`, C1).
+ * `legal/cgv-par-audience.md`, « Les textes »).
  *
  * 🔴 C'est la garde du bord, et elle n'est pas décorative : sans elle, une clé
  * libre ouvrirait un bloc de contenu que le pied de page ne peut pas cocher,

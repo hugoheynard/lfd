@@ -480,51 +480,121 @@ aucun des quarante-trois n'est prélevé.
 
 ---
 
-## 7 bis. Le prélèvement d'essai (2026-10-22)
+## 7 bis. Le prélèvement d'essai
 
-Plan : [`plan-prelevement-d-essai.md`](plan-prelevement-d-essai.md) (§7 pour ce
-qui est bâti et ce qui reste ouvert). Comptabilité › **Prélèvement d'essai** et
-› **Nos établissements**, sous le droit `collection_test` (administrateur seul
-dans la graine ; en production, accordé à l'écran).
+**En simple.** Avant de prélever de vrais clients, on prélève quelques
+centimes sur des sociétés à nous, clientes actives, pour voir comment la
+banque traite un vrai fichier (demandé par Hugo le 2026-10-22). Un **envoi
+d'essai** est UN fichier `pain.008` qui débite un ou plusieurs de nos
+établissements (jusqu'à dix) ; chaque établissement y a **sa ligne d'essai**,
+avec son montant, sa séquence, son retour et son remboursement. Rien ne touche
+aux factures, aux bons ni aux lots. Un fichier d'essai à deux établissements a
+été prélevé par la banque le 2026-11-23 (Hugo).
 
-- **Sur qui** : une société déclarée « à nous » (`own_establishment`), active,
-  avec **un** mandat actif chez une de nos entités. Sinon, refus nommé.
-- **Le fichier** : UN débit, rendu par le même `renderPain008Document` que les
-  lots, sans bandeau ; montant 1 à 100 centimes ; échéance au plus tôt J + 2
-  jours ouvrés TARGET2, sans pré-notification (ajustable, `question-banque.md` 3.4) ; séquence `RCUR` | `FRST` sur un mandat récurrent,
-  `OOFF` sur un mandat ponctuel qu'aucun lot non annulé ne porte — `FNAL`
-  inexprimable ; schéma = celui du mandat ; libellé « ESSAI PRELEVEMENT » par
-  défaut. Références `ESS-<ULID>` (`MsgId`, `EndToEndId`) et
-  `ESS-<ULID>-<séquence>` (`PmtInfId`). Contrôlé par `isAuditCoherent` avant
-  d'être gardé (`collection_test.xml`, empreinte vérifiée au téléchargement).
-- **Séquence par défaut : `RCUR`** (décision de Hugo du 2026-10-26, D3 de
-  [`reponses-de-la-banque.md`](reponses-de-la-banque.md) tranchée ainsi :
-  comme les vrais lots, réponse 20). L'écran la propose d'office dès que le
-  mandat l'admet (`defaultSequence`, panneau de génération) ; `FRST` et `OOFF`
-  restent possibles. L'API n'a pas de défaut : la séquence est obligatoire
-  dans la charge.
-- **Pas de jumeau** (décision de Hugo du 2026-10-26, réponse 21 : la banque
-  peut prendre pour un doublon deux débits au même débiteur, même montant,
-  même échéance, sur 10 à 15 jours) : l'agrégat refuse (409,
-  `CollectionTestLookalikeError`) un essai sur le même mandat avec le même
-  montant qu'un essai généré depuis moins de **15 jours**
-  (`LOOKALIKE_WINDOW_DAYS`, `domain/services/collection-test-lookalike.ts`,
-  compté depuis l'instant de génération du `Clock`). Le refus nomme l'essai
-  précédent, son jour, et dit « Choisissez un autre montant ».
+```mermaid
+flowchart LR
+  E["Envoi d'essai<br/>MsgId ESS-envoi<br/>un XML, une empreinte"] --> T1["Essai : établissement A<br/>EndToEndId ESS-essaiA"]
+  E --> T2["Essai : établissement B<br/>EndToEndId ESS-essaiB"]
+  T1 --> R1["retour ou remboursement de A"]
+  T2 --> R2["retour ou remboursement de B"]
+```
+
+**Technique.** Comptabilité › **Prélèvement d'essai** et › **Nos
+établissements**, sous le droit `collection_test` (administrateur seul dans la
+graine ; en production, accordé à l'écran). Code sous
+`apps/lfd-api/src/lafoliecoffee/accounting/`, routes
+`admin/accounting/collection-tests` (`http/admin-collection-tests.controller.ts`)
+et `admin/accounting/own-establishments`
+(`http/admin-own-establishments.controller.ts`).
+
+- **Nos établissements** : table `own_establishment` (pas de ligne = pas à
+  nous ; retirer garde la ligne), faits `collection.own_establishment_declared`
+  / `_withdrawn`. La décision de pré-notification y est affichée : pas d'avis
+  individuel pour nos propres établissements (décidé par Hugo le 2026-10-22).
+- **Sur qui** : une société déclarée « à nous », active, avec **un** mandat
+  actif chez une de nos entités. Sinon, refus nommé.
+- **L'envoi** (`domain/entities/collection-test-file.ts`, table
+  `collection_test_file`) : `CollectionTestFile.generate()` reçoit les
+  débiteurs jugés et rend l'envoi et ses `CollectionTest`. Il refuse : aucun
+  débiteur, plus de `MAX_DEBTORS_PER_TEST_FILE` (10), deux fois le même
+  établissement, deux créanciers, deux schémas (`CORE` / `B2B`) —
+  `domain/errors/collection-test-file-errors.ts`. L'échéance et le libellé
+  sont communs à l'envoi ; montant et séquence sont par ligne. Un seul port
+  d'écriture, `CollectionTestFileRepository.save`, écrit l'envoi et ses essais
+  ensemble.
+- **La ligne** (`domain/entities/collection-test.ts`, table `collection_test`,
+  colonne `file_id`) : montant 1 à `MAX_COLLECTION_TEST_CENTS` (100) centimes
+  **par ligne**, tenu par l'agrégat et un CHECK ; séquence `RCUR` | `FRST` sur
+  un mandat récurrent, `OOFF` sur un mandat ponctuel qu'aucun lot non annulé
+  ne porte — `FNAL` inexprimable ; schéma = celui du mandat.
+- **Le fichier** : rendu par le même `renderPain008Document` que les lots
+  (`domain/services/pain008-document.ts`, un `PmtInf` par séquence), relu par
+  `isAuditCoherent` avant d'être gardé, empreinte vérifiée au
+  téléchargement. Références (`domain/services/collection-test-identifiers.ts`) :
+  `MsgId` = `ESS-<ULID de l'envoi>`, `PmtInfId` = `ESS-<ULID de l'envoi>-<séquence>`,
+  `EndToEndId` = `ESS-<ULID de l'essai>` (c'est lui qui rattache les retours).
+  Libellé « ESSAI PRELEVEMENT » par défaut.
+- **Échéance** : au plus tôt **J + 2 jours ouvrés TARGET2** depuis le jour
+  (Paris) de la génération (`TEST_COLLECTION_MIN_BUSINESS_DAYS`), sans
+  pré-notification ; un jour plus tôt ou fermé de TARGET2 est refusé en
+  nommant la date minimale. Les lots réels gardent leur propre calendrier.
+- **Séquence par défaut : `RCUR`** (décidé par Hugo le 2026-10-26, D3 de
+  [`reponses-de-la-banque.md`](reponses-de-la-banque.md)) : l'écran la propose
+  dès que le mandat l'admet (`defaultSequence`) ; l'API n'a pas de défaut.
+- **Pas de jumeau** (décidé par Hugo le 2026-10-26, réponse 21) : un essai sur
+  le même mandat avec le même montant qu'un essai généré depuis moins de
+  `LOOKALIKE_WINDOW_DAYS` (15) jours est refusé (409,
+  `CollectionTestLookalikeError`, `domain/services/collection-test-lookalike.ts`) ;
+  le refus nomme l'essai précédent et dit « Choisissez un autre montant ».
+- **Idempotence** : `runSealed`, sujet = l'envoi entier, débiteurs triés par
+  société.
+- **Le journal** : un `collection.test_generated` **par ligne**, qui porte
+  `fileId`, `messageId` (le `MsgId` de l'envoi) et `endToEndId` (la ligne) —
+  contrat `packages/contracts/backoffice/src/journal-facts/collection-test.ts`.
+- **Téléchargements** : `GET files/:fileId/file.xml` rend l'envoi ;
+  `GET :id/file.xml` rend l'envoi de cet essai. Chaque ligne de la table
+  « Essais » porte trois boutons — **RIB**, **Mandat**, **Prélèvement** ; les
+  lignes d'un même envoi sont regroupées. RIB (`POST debtors/:companyId/bank-account.csv`)
+  et Mandat (`GET debtors/:companyId/mandate.csv`) sont des **lectures** :
+  le fichier de l'export groupé (même rendu, même encodage) réduit au seul
+  compte ou au seul mandat de l'établissement, sans rien figer ni marquer ; le
+  RIB n'est jamais rangé et chaque téléchargement est journalisé
+  (`collection.test_bank_account_exported`, jamais d'IBAN).
 - **Ce qu'il ne touche pas** : aucune facture, aucun bon, aucun lot, aucun état
-  d'encaissement — prouvé par l'e2e `apps/lfd-api/test/collection-test-generate.e2e-spec.ts`.
+  d'encaissement — prouvé par l'e2e `apps/lfd-api/test/collection-test-generate.e2e-spec.ts`
+  (l'envoi à plusieurs lignes : `apps/lfd-api/test/collection-test-file.e2e-spec.ts`).
 - **Après** : « à rembourser » une fois l'échéance passée sans retour, jusqu'au
-  geste « Marqué remboursé » (jour, auteur). Un retour bancaire `ESS-…` importé
-  (`pain.002` / `camt.054`) se rattache à son essai, jamais à un lot.
-- **Le mandat pour la banque** : depuis le panneau, le CSV `ModeleImportMandats`
-  du seul mandat de l'établissement choisi (même rendu que l'export des
-  mandats). Une lecture : aucun export figé, rien de marqué.
-- **Pré-notification** : décision écrite du 2026-10-22, affichée sur la page
-  Nos établissements — pas d'avis individuel pour nos propres établissements.
+  geste « Marqué remboursé » (jour, auteur) ; `refunded_and_returned` dit un
+  remboursement suivi d'un retour. Un retour bancaire `ESS-…` importé
+  (`pain.002` / `camt.054`) se rattache à son essai par l'`EndToEndId`, jamais
+  à un lot.
 - **Le XSD** : `pain.008.001.02` (ISO 20022, provenance dans
-  `apps/lfd-api/test/fixtures/pain008/README.md`) valide un lot réel et un
-  essai dans les specs — et, depuis le 2026-10-26, le rendu direct de
-  `renderTestFile` en `RCUR`, `FRST` et `OOFF`. Ce n'est pas le XSD restreint de l'EPC (non récupéré).
+  `apps/lfd-api/test/fixtures/pain008/README.md`) valide un lot réel et des
+  essais en `RCUR`, `FRST` et `OOFF`, à une et deux lignes. Ce n'est pas le XSD
+  restreint de l'EPC (non récupéré).
+- **Données personnelles** : `collection_test_file.xml` porte l'IBAN des
+  débiteurs en clair ; `collection_test.xml` est vidé et ne s'écrit plus. Les
+  deux, et l'auteur de l'envoi, sont au registre RGPD.
+
+**Questions ouvertes** (non tranchées) :
+
+- un rejet du **fichier entier** d'un envoi (`pain.002` `GrpSts`, `OrgnlMsgId`
+  seul) ne se rattache à aucune ligne : l'import ne lit que l'`EndToEndId` ;
+- un `OOFF` d'essai consomme le mandat ponctuel pour la banque, mais rien ne
+  l'interdit ensuite à un lot réel ;
+- rien ne sait si un fichier d'essai a été **déposé** : un essai jamais déposé
+  passe « à rembourser » à son échéance comme un autre ;
+- la **durée de conservation** du fichier gardé (IBAN en clair) : `a-decider`
+  au registre RGPD ;
+- le délai de J + 2 jours ouvrés face à la réponse de la banque (J-2, ou J-1
+  avant 13 h 45 en B2B) ;
+- un mandat ou un compte exporté depuis l'essai réapparaît dans l'export
+  groupé de l'entité : la banque le recevra deux fois si on l'exporte aussi
+  par là ;
+- les boutons RIB et Mandat visent le mandat ACTUEL de l'établissement, pas
+  forcément celui de l'essai ; un établissement retiré refuse (409) ;
+- envoi mixte `CORE` / `B2B` ou à plusieurs créanciers : refusé, non demandé
+  à la banque.
 
 ## 8. Le cycle mensuel et la transmission
 

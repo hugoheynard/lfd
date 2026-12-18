@@ -79,18 +79,18 @@ export interface CorpusProduct {
   readonly soldByWeight?: CorpusWeightTerms | undefined;
   /**
    * La quantité minimale d'achat de la déclinaison par défaut, par audience
-   * (`documentation/catalogue/plan-quantite-minimale.md`). Absent = aucune.
+   * (`documentation/catalogue/la-quantite-minimale.md`). Absent = aucune.
    */
   readonly minQuantities?: CorpusMinQuantities | undefined;
   /**
    * Les déclinaisons de plus, montrées en vignette au rayon
-   * (`documentation/catalogue/plan-declinaisons-en-vignette.md`). Absent = le
+   * (`documentation/catalogue/les-declinaisons.md`). Absent = le
    * défaut seul.
    */
   readonly variants?: readonly CorpusVariant[] | undefined;
   /**
    * **Sur mesure de la déclinaison par défaut**
-   * (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1). Absent
+   * (`documentation/catalogue/le-sur-mesure.md`, V1). Absent
    * = ouverte. Le corpus n'attribue l'article à aucun compte : c'est un geste
    * du commerce, et le semis montre l'état « à attribuer ».
    */
@@ -113,7 +113,7 @@ export interface CorpusMinQuantities {
  * qui rend le rejeu idempotent, comme le SKU d'une fiche.
  *
  * Deux noms, parce que l'écran en a deux depuis l'identité de déclinaison
- * (`documentation/catalogue/plan-identite-de-declinaison.md`) : le libellé
+ * (`documentation/catalogue/les-declinaisons.md`) : le libellé
  * INTERNE (l'onglet, l'atelier) et le nom de BOUTIQUE (vignette, commande).
  */
 export interface CorpusVariant {

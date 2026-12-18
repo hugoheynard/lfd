@@ -15,15 +15,35 @@ import { hasWindowWhenPickedUp, pickupWindowIssue } from "@lfd/contracts";
  * régler à la caisse de la boutique
  * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 4–5).
  *
- * Aucun champ de règlement : le lieu (la caisse de la boutique) est implicite
- * à la route, donc inexprimable autrement (§ 4.4). Ni société, ni origine de
- * saisie, ni marque d'approvisionnement : le serveur les pose. L'acheminement
+ * Le règlement se fait toujours hors de chez nous : `settlement` dit où
+ * (`plan-modes-de-reglement-particulier.md`, § 1–2) — à la caisse de la
+ * boutique au retrait (`shop_till`, le défaut quand le champ manque), déjà à
+ * la caisse (`shop_till_prepaid`), ou par une application tierce
+ * (`third_party_app`, son nom et sa référence). Le contrat ne tient que la
+ * forme ; longueurs et blancs sont jugés par le domaine. Ni société, ni
+ * origine de saisie, ni marque d'approvisionnement : le serveur les pose. L'acheminement
  * reste au contrat parce que c'est la forme commune des paniers ; le domaine
  * refuse toute livraison, en la nommant.
  */
+/** Le règlement hors de chez nous choisi à la saisie du comptoir. */
+export const counterParticularSettlementSchema = z.discriminatedUnion("venue", [
+  z.strictObject({ venue: z.literal("shop_till") }),
+  z.strictObject({ venue: z.literal("shop_till_prepaid") }),
+  z.strictObject({
+    venue: z.literal("third_party_app"),
+    /** Le nom de l'application, tel que l'écran le montre (1 à 60 caractères). */
+    appName: z.string(),
+    /** La référence que l'application donne à la commande ; facultative, se complète plus tard. */
+    orderReference: z.string().nullable().optional(),
+  }),
+]);
+export type CounterParticularSettlement = z.infer<typeof counterParticularSettlementSchema>;
+
 const counterParticularOrderEntryShape = {
   /** La fiche choisie à la recherche du comptoir — un particulier, vérifié au serveur. */
   buyerUserId: z.string().trim().min(1, "client requis"),
+  /** Absent : à la caisse de la boutique, au retrait — ce que l'écran d'avant envoie. */
+  settlement: counterParticularSettlementSchema.optional(),
   ...orderContentShape,
 };
 
@@ -48,7 +68,15 @@ export const counterParticularOrderPayloadSchema = z
   .refine(hasWindowWhenPickedUp, pickupWindowIssue());
 export type CounterParticularOrderPayload = z.infer<typeof counterParticularOrderPayloadSchema>;
 
-/** Ce que la passation rend : la commande, et le TTC à encaisser sur la caisse de la boutique. */
+/** La référence que l'application tierce donne à la commande, notée après coup. */
+export const counterThirdPartyReferencePayloadSchema = z.strictObject({
+  orderReference: z.string(),
+});
+export type CounterThirdPartyReferencePayload = z.infer<
+  typeof counterThirdPartyReferencePayloadSchema
+>;
+
+/** Ce que la passation rend : la commande, et son TTC (à encaisser au retrait pour `shop_till`). */
 export interface CounterParticularPlacedOrderResponse {
   readonly id: string;
   readonly orderNumber: string;

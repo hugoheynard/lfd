@@ -42,7 +42,7 @@ import { ReferenceLifecycle } from '../reference-lifecycle/reference-lifecycle';
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **Une collection** (`plan-catalogue.md`, § 5.7, § 5.11) : son nom, son
+ * **Une collection** (`le-catalogue.md`, § 5.7, § 5.11) : son nom, son
  * adresse et les anciennes, sa fenêtre d'affichage, sa couverture, ses textes
  * pour les moteurs de recherche, ses produits dans l'ordre choisi, et son
  * cycle de vie. Une collection archivée ne se modifie plus à l'écran : on la

@@ -17,7 +17,7 @@ export interface EventFunctionSheets {
 /**
  * **« Quelles fiches de fonction joindre au dossier de ce jour ? »** — port
  * étroit que le fournil DÉCLARE et que les événements IMPLÉMENTENT
- * (`documentation/evenements/plan-evenements.md`), relié dans `appBootstrap`.
+ * (`documentation/evenements/les-evenements.md`), relié dans `appBootstrap`.
  *
  * Les fiches **en vigueur** au moment de l'appel : une fiche remplacée sort
  * dans sa version la plus récente à chaque tirage. Seuls les événements non

@@ -23,7 +23,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
 
 /**
  * **L'adresse et la mise en ligne d'un produit de la Folie Shop**
- * (`plan-catalogue.md`, § 5.6, § 5.7, § 5.9) : l'adresse de sa page, ses
+ * (`le-catalogue.md`, § 5.6, § 5.7, § 5.9) : l'adresse de sa page, ses
  * textes pour les moteurs de recherche, publier, dépublier, et la liste de
  * ce qui manque pour publier.
  */

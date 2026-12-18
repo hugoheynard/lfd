@@ -1,6 +1,6 @@
 /**
  * E2E — **ce que la boutique propose au choix de l'heure de livraison** (plan
- * `documentation/livraisons/plan-fenetres-par-zone.md`, lot Z3).
+ * `documentation/livraisons/fenetres-de-livraison.md`, lot Z3).
  *
  * `GET /delivery-zones/windows` est publique : un visiteur choisit son heure
  * avant de se faire connaître. Ce que seul le vrai chemin prouve : la zone est

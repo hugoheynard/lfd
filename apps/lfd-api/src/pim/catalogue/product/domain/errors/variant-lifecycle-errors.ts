@@ -3,7 +3,7 @@ import { BusinessError } from "../../../../../platform/shared/errors/app-error.j
 /**
  * Les refus des gestes qui changent la place d'une déclinaison dans sa fiche —
  * l'archiver, en faire un produit, la désarchiver, ou en faire la déclinaison
- * par défaut (`plan-gestes-de-declinaison.md`, D1, D2, G3 et G4).
+ * par défaut (`les-declinaisons.md`, D1, D2, G3 et G4).
  *
  * Des `BusinessError` (409) : la demande est bien formée, c'est l'état de la
  * fiche qui la refuse, et chaque message dit le geste qui la rend possible.
@@ -127,7 +127,7 @@ export class DormantSheetWouldWakeError extends BusinessError {
 
 /**
  * **Le changement de déclinaison par défaut est fermé jusqu'à la bascule**
- * (`documentation/catalogue/plan-defaut-sous-sa-reference.md`, § 10, D-b).
+ * (`documentation/catalogue/les-declinaisons.md`, § 10, D-b).
  *
  * Tant que le défaut se vend sous la référence de sa fiche, changer de défaut
  * déplace tout ce qui est posé sur cette référence, et un seul changement en

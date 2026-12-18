@@ -80,6 +80,7 @@ import { QuotedCommitmentAccepting } from "./application/services/quoted-commitm
 import { ORDER_CUSTOMER_NUDGES_PROVIDERS } from "./order-customer-nudges.providers.js";
 import { ORDER_DAILY_SUMMARY_PROVIDERS } from "./order-daily-summary.providers.js";
 import { ORDER_NO_SHOW_PROVIDERS } from "./order-no-show.providers.js";
+import { ORDER_THIRD_PARTY_REFERENCE_PROVIDERS } from "./order-third-party-reference.providers.js";
 import { ORDER_LATE_TOLERANCE_PROVIDERS } from "./order-late-tolerance.providers.js";
 import { ORDER_ITEM_LIMIT_OVERRIDE_PROVIDERS } from "./order-item-limit-override.providers.js";
 import {
@@ -187,6 +188,7 @@ import { AdminOrderingGridController } from "./http/admin-ordering-grid.controll
 import { AdminCounterParticularOrdersController } from "./http/admin-counter-particular-orders.controller.js";
 import { AdminOfferedParticularOrdersController } from "./http/admin-offered-particular-orders.controller.js";
 import { AdminCounterNoShowController } from "./http/admin-counter-no-show.controller.js";
+import { AdminCounterThirdPartyReferenceController } from "./http/admin-counter-third-party-reference.controller.js";
 import { PlaceParticularOrderAtCounterHandler } from "./application/commands/place-particular-order-at-counter.handler.js";
 import { PlaceOfferedParticularOrderHandler } from "./application/commands/place-offered-particular-order.handler.js";
 import { EstimateParticularOrderAtCounterHandler } from "./application/queries/estimate-particular-order-at-counter.handler.js";
@@ -485,6 +487,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     AdminCounterParticularOrdersController,
     AdminOfferedParticularOrdersController,
     AdminCounterNoShowController,
+    AdminCounterThirdPartyReferenceController,
     AdminCounterOrderSheetController,
     AdminCounterLateToleranceController,
     AdminCounterAccountCeilingController,
@@ -757,6 +760,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ...ORDER_CUSTOMER_NUDGES_PROVIDERS,
     ...ORDER_DAILY_SUMMARY_PROVIDERS,
     ...ORDER_NO_SHOW_PROVIDERS,
+    ...ORDER_THIRD_PARTY_REFERENCE_PROVIDERS,
     ...ORDER_LATE_TOLERANCE_PROVIDERS,
     ...ORDER_ITEM_LIMIT_OVERRIDE_PROVIDERS,
     { provide: OrderPaymentLinkReader, useClass: PrismaOrderPaymentLinkReader },
@@ -846,7 +850,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
       useClass: PrismaCounterAccountCeilingSettingReader,
     },
     // Le mur des gestes sur une commande EXISTANTE, héritage du principal
-    // compris (lot C1 de `plan-commandes-des-sites.md`) ; distinct de
+    // compris (`commandes-des-sites.md`) ; distinct de
     // `roleOf`, qui garde la passation et le devis.
     { provide: OrderAccessReader, useClass: PrismaOrderAccessReader },
     { provide: CompanyOrderListReader, useClass: PrismaCompanyOrderListReader },
@@ -932,7 +936,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Le mur d'une commande existante, que le signalement d'un problème
     // (`lafoliecoffee/contact`) applique avec `isOrderVisible` : la règle d'accès d'une
     // commande, pas une seconde (`demandes-clients.md`, §6.4 ; héritage du
-    // principal depuis le lot C1 de `plan-commandes-des-sites.md`).
+    // principal (`commandes-des-sites.md`).
     OrderAccessReader,
     // Les commandes définitives, que la fidélité crédite (plan des points,
     // D3) : elle les lit par ce port, jamais dans les tables de la commande.

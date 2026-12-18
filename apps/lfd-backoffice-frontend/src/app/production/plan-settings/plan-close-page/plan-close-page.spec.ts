@@ -94,7 +94,7 @@ function click(fixture: ComponentFixture<PlanClosePage>, selector: string): void
 const has = (fixture: ComponentFixture<PlanClosePage>, selector: string): boolean =>
   fixture.nativeElement.querySelector(selector) !== null;
 
-/** Depuis le 2026-10-21 (`plan-une-seule-heure.md` §5) : l'arrêt se lit, il ne se règle plus ici. */
+/** Depuis le 2026-10-21 (`arret-du-plan.md` §5) : l'arrêt se lit, il ne se règle plus ici. */
 describe('Production › Réglages — l’arrêt du plan, en lecture', () => {
   it('dit l’arrêt automatique à l’heure limite, avec le lien pour la régler', async () => {
     const fixture = await boot();

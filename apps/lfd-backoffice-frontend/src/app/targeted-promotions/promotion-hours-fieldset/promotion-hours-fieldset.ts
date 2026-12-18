@@ -28,8 +28,8 @@ const MOMENT_OPTIONS: readonly { value: PromotionHoursMomentValue; label: string
 
 /**
  * **« Seulement certains jours et heures »** — la condition `weekly_hours`
- * d'une remise au panier (`documentation/promotions/plan-jours-et-heures.md`,
- * § 8 et § 11). Elle ne juge rien : la page lit `hoursProblem`, et le serveur
+ * d'une remise au panier (`documentation/promotions/promotions.md`, § 2.18)
+ *. Elle ne juge rien : la page lit `hoursProblem`, et le serveur
  * reste juge. Désactivée, elle ne publie aucun changement.
  */
 @Component({

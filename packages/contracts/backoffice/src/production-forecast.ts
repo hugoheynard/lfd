@@ -113,7 +113,7 @@ export interface ProductionForecastDay {
   /**
    * L'instant ISO où le plan de cette journée s'arrête tout seul : la fin du
    * rattrapage de l'heure limite générale pour elle (2026-10-21,
-   * `limites-de-commande/plan-une-seule-heure.md` §5). Avant, un arrêt à la
+   * `fournil/arret-du-plan.md` §5). Avant, un arrêt à la
    * main est refusé. `null` : aucune heure limite posée — rien ne l'arrête
    * seul, et l'arrêt à la main reste ouvert.
    */

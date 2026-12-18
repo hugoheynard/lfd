@@ -1,7 +1,7 @@
 /**
  * **Les pays de la norme ISO 3166-1**, par code alpha-2, avec leur nom
  * français court : la liste fermée dont `CountryCode` tire ses valeurs
- * (`plan-catalogue.md`, § 5.5). 249 codes officiellement attribués ; les codes
+ * (`le-catalogue.md`, § 5.5). 249 codes officiellement attribués ; les codes
  * réservés ou transitoires (`EU`, `UK`, `XK`…) n'en sont pas.
  *
  * Une donnée du domaine, pas une table : la norme la ferme, et aucune

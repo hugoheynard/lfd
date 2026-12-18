@@ -10,7 +10,7 @@ import { requireProduct } from "../../shared/product-support.js";
 import { OneProduct, PRODUCT_ID, tarte } from "../../shared/__tests__/audience-doubles.js";
 
 /**
- * **Supprimer une fiche archivée** (`documentation/pim/plan-effacer-une-fiche-archivee.md`,
+ * **Supprimer une fiche archivée** (`documentation/pim/la-fiche-supprimee.md`,
  * v4, points 3 et 7) : l'agrégat refuse, le handler orchestre — journal,
  * écriture, émission, dans cet ordre et dans la même unité de travail.
  */

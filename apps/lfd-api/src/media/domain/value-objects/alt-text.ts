@@ -100,7 +100,7 @@ export function imageAlt(draft: DraftAlt | null, url: string): LocalizedText {
  * L'alternative telle qu'elle se LIT : la rangée si elle décrit l'image,
  * {@link NO_ALT} sinon — colonne illisible, vide, ou héritée de l'ancien repli
  * sur l'URL (lignes déposées avant le 2026-10-26, cf.
- * `documentation/mediatheque/plan-alternatives-urls.md`).
+ * `documentation/mediatheque/mediatheque.md`, § 4, « Une alternative qui n’est qu’une URL ne décrit rien »).
  */
 export function storedAlt(stored: LocalizedText | null, url: string): LocalizedText {
   if (stored === null) {

@@ -7,7 +7,7 @@
  * Shop) multiplie les occasions — le commerce est monté à plat (`admin/…`,
  * `shop/…`, `me`) — et une collision ne se verrait qu'en production, par une
  * réponse qui vient du mauvais contrôleur
- * (`documentation/folie-shop/plan-catalogue.md`, § 3 et § 8.1).
+ * (`documentation/folie-shop/le-catalogue.md`, § 3 et § 8.1).
  *
  * Elle lit, pour chaque route de `apps/lfd-api/src` : le préfixe que
  * `RouterModule.register` monte sur le module qui DÉCLARE le contrôleur, le

@@ -453,7 +453,8 @@ export const ORDERS_PRODUCTION_FACTS = {
    * en production. Lot C4 : `regime` gagne `paid` (payée par carte — valeur
    * irréversible), et `refund` dit ce que l'annulation a promis de rendre sur
    * la carte (centimes TTC), `null` hors `paid` ou reste nul ; absent des faits
-   * d'avant C4.
+   * d'avant C4. `shop_till_prepaid` : prépayée à la caisse de la boutique,
+   * remboursée à la caisse, sans montant ni geste chez nous.
    *
    * Lot C6 (C6.6) : le CLIENT peut annuler. `cancelledBy` est alors `null`, et
    * `cancelledByKind` (`customer` | `guest`) et `cancelledByCustomer` (le client,
@@ -462,8 +463,7 @@ export const ORDERS_PRODUCTION_FACTS = {
    * délai appliqué à un particulier. Les quatre clés sont ABSENTES d'une
    * annulation staff, d'avant comme d'après C6.
    *
-   * Lot C1 des sous-comptes (`plan-commandes-des-sites.md`, §7.9,
-   * 2026-10-21) : `cancelledFromPrincipal` — le compte principal (son
+   * Sous-comptes (`commandes-des-sites.md`, « L'annulation par le principal ») : `cancelledFromPrincipal` — le compte principal (son
    * enseigne du moment) dont le client qui a annulé la commande d'un SITE est
    * membre, sans l'être du site. ABSENT sinon, et de tout fait d'avant.
    *
@@ -490,7 +490,7 @@ export const ORDERS_PRODUCTION_FACTS = {
       cancelledFromPrincipal: named("company").optional(),
       reasonCode: z.enum(CUSTOMER_CANCELLATION_REASON_CODES).nullable().optional(),
       policy: payload({ hoursBefore: count() }).nullable().optional(),
-      regime: z.enum(["free", "due", "account", "paid"]),
+      regime: z.enum(["free", "due", "account", "paid", "shop_till_prepaid"]),
       voucher: z
         .object({
           outcome: z.enum(["returned", "merged", "lapsed"]),
@@ -695,7 +695,7 @@ export const ORDERS_PRODUCTION_FACTS = {
    * **Le jour même** : l'état posé et celui qu'il remplace. Jusqu'au
    * 2026-10-21, la charge portait aussi l'interrupteur de l'heure limite
    * générale (`enabled`, lot O3, 2026-10-14) ; il est retiré
-   * (`limites-de-commande/plan-une-seule-heure.md` §5), et les lignes écrites
+   * (`fournil/arret-du-plan.md` §5), et les lignes écrites
    * avant gardent leur forme — l'historique ci-dessous.
    */
   "order_cutoff_settings.updated": fact(
@@ -806,7 +806,7 @@ export const ORDERS_PRODUCTION_FACTS = {
   "order_opening.exemption_withdrawn": fact(exemptionFact()),
 
   /**
-   * **La flotte** (2026-09-29, `plan-preparation-de-tournee.md`, lot 2). Le
+   * **La flotte** (2026-09-29, `preparer-la-tournee.md`, lot 2). Le
    * libellé est le nom du véhicule au moment du geste ; la plaque est sa forme
    * normalisée. Un véhicule retiré sans trace de qui l'a retiré est une
    * question à laquelle personne ne pourra répondre le jour d'une tournée

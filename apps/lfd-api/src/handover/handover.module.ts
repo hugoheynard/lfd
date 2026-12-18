@@ -62,7 +62,7 @@ import { DayVersionsModule } from "../platform/day-versions/day-versions.module.
  * les jetons de la livraison (`useExisting`) — pas ce module.
  *
  * Le départ et le retour d'une tournée arrivent en faits DURABLES
- * (`RecordRoundDeparted`, `RecordOrdersBroughtBack` — `plan-depart-durable.md`,
+ * (`RecordRoundDeparted`, `RecordOrdersBroughtBack` — `a-la-porte.md`,
  * DD1, 2026-10-06) : des `@DurableHandler` du retrait, plus aucun port
  * d'annonce que la livraison appellerait en mémoire.
  *

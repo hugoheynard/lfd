@@ -20,7 +20,7 @@ export class SetColourMediaCommand {
 }
 
 /**
- * Pose la **galerie d'une couleur** du produit (`plan-catalogue.md`, § 5.8) :
+ * Pose la **galerie d'une couleur** du produit (`le-catalogue.md`, § 5.8) :
  * la boutique la montre quand le client choisit cette couleur, avant la
  * galerie générale, et sa première image sert de vignette. La couleur doit
  * être de l'axe du produit ; chaque image déposée à la médiathèque, une fois.

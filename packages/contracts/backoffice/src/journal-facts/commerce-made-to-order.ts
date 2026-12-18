@@ -4,7 +4,7 @@ import { fact, payload, subjectLabel, type JournalFactFamily } from "./fact.js";
 
 /**
  * **Les articles sur mesure et leur réservation** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a, 2026-10-30).
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a, 2026-10-30).
  * Écrits par les handlers de `lafoliecoffee/catalog/`, par `publishTraced`, comme les
  * autres décisions de catalogue.
  *

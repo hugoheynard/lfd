@@ -61,7 +61,7 @@ compte **458 lignes** (règle : ≲ 300) et sa méthode `draft` en fait **~120**
 (règle : ≲ 40), mesuré le 2026-12-02. Elle était déjà à 455 lignes avant les
 fenêtres de livraison par zone, qui n'y ont ajouté que trois lignes (le port
 `ZoneWindowsReader` passé à `OrderComposition`,
-[`plan-fenetres-par-zone.md`](../livraisons/plan-fenetres-par-zone.md), § 3.4).
+[`fenetres-de-livraison.md`](../livraisons/fenetres-de-livraison.md), § 3.4).
 C'est le même symptôme que `order.ts` : chaque règle de passation (jour ouvert, circuit,
 heure limite, stock, payeur, CGV, fenêtre) entre dans la même méthode, quelle
 que soit la porte. À découper dans le même plan que l'entonnoir — une garde par

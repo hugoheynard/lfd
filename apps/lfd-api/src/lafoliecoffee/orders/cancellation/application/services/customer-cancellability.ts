@@ -59,6 +59,12 @@ export class CustomerCancellability {
     if (allowed !== true) {
       return refused(allowed);
     }
+    // Prépayée à la caisse de la boutique : le contrat de l'espace client n'a
+    // pas de mot pour « remboursée à la caisse » — l'annulation se demande à
+    // l'équipe, qui sait la dire.
+    if (decision.regime === "shop_till_prepaid") {
+      return refused("not_allowed");
+    }
     const applied = await this.policy.windowOf(subject, now);
     if (applied === null) {
       return cancellable(null, staffSubject, decision.regime);
@@ -72,6 +78,9 @@ export class CustomerCancellability {
   }
 }
 
+/** Les régimes dont l'espace client sait dire l'argent. */
+type CustomerMoneyRegime = Exclude<CancellableRegime, "shop_till_prepaid">;
+
 function refused(
   code: CustomerCancellationRefusal,
   until: Date | null = null,
@@ -82,7 +91,7 @@ function refused(
 function cancellable(
   until: Date | null,
   subject: CancellationSubject,
-  regime: CancellableRegime,
+  regime: CustomerMoneyRegime,
 ): OrderCancellability {
   return {
     cancellable: true,
@@ -95,7 +104,7 @@ function cancellable(
 /** Ce qui arrivera à l'argent, par régime (C6.8). */
 function moneyOf(
   subject: CancellationSubject,
-  regime: CancellableRegime,
+  regime: CustomerMoneyRegime,
 ): CustomerCancellationMoney {
   switch (regime) {
     case "free":

@@ -2,7 +2,7 @@ import type { PrismaClient } from "../../platform/database/client/client.js";
 
 /**
  * **Les références de vente des articles que le semis nomme**
- * (`documentation/catalogue/plan-defaut-sous-sa-reference.md`, L3).
+ * (`documentation/catalogue/les-declinaisons.md`, L3).
  *
  * Le corpus nomme ses articles par leur référence PRODUIT (`VIE-001`), lisible
  * et stable d'un semis du référentiel à l'autre. Depuis la bascule, la

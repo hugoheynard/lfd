@@ -18,7 +18,7 @@ const sku = (value: string): string => encodeURIComponent(value);
 
 /**
  * **Les articles sur mesure et leur réservation** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a) — un geste
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a) — un geste
  * nommé par route, comme le reste du paramétrage. Surface `lfc_catalog`.
  *
  * Le fait « sur mesure » ne se pose plus ici : il se déclare sur la fiche du

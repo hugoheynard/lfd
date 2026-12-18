@@ -22,7 +22,7 @@ import {
 import { LoadingFloor } from '../loading-floor/loading-floor';
 
 /**
- * **Le plan de chargement d'une tournée** (`plan-preparation-de-tournee.md`,
+ * **Le plan de chargement d'une tournée** (`preparer-la-tournee.md`,
  * lot 4 bis, L4b-C7, v2-5) : l'ordre SUGGÉRÉ, les piles et leur place sur le
  * plancher vu de dessus (G5) quand le véhicule a ses dimensions, le volume sec
  * et froid, et les alertes du serveur telles quelles.

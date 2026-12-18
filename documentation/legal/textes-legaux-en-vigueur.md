@@ -18,7 +18,7 @@
 
 Les textes s'éditent article par article ; chaque écriture fait monter la
 **révision**, et c'est la révision des CGV que la case du panier fait accepter
-(voir [`plan-cgv-par-audience.md`](plan-cgv-par-audience.md), C6). Les PDF sont
+(voir [`cgv-par-audience.md`](cgv-par-audience.md), « La case du panier »). Les PDF sont
 la version de référence ; le texte en ligne en facilite la lecture.
 
 ## 2. Ce qui vaut pour tous

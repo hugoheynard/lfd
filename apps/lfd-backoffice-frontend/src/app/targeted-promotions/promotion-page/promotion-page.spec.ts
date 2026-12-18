@@ -856,7 +856,7 @@ describe('PromotionPage', () => {
       expect(button(root, 'Ajouter une plage')).toBeUndefined();
     });
   });
-  describe('le texte sur les vignettes (plan-texte-de-la-vignette.md)', () => {
+  describe('le texte sur les vignettes (promotions.md)', () => {
     const basket = (over: Partial<PromotionView> = {}) =>
       promotionView({
         internalName: 'Folie Coffee',

@@ -174,7 +174,7 @@ export function keptQuantityChanges(
 
 /**
  * **Dérogation à R3, décidée par Hugo le 2026-10-29**
- * (`documentation/catalogue/plan-quantite-minimale.md`, M4) : une ligne gardée
+ * (`documentation/catalogue/la-quantite-minimale.md`, M4) : une ligne gardée
  * qu'on CHANGE de quantité ne descend pas sous le minimum que le catalogue
  * publie aujourd'hui pour la clientèle de la commande. Son prix, lui, reste
  * figé — seul le minimum est relu.

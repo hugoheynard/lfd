@@ -12,7 +12,7 @@ import { ProductFormStore } from '../product-form-store';
 
 /**
  * **Ce qui sort une déclinaison de sa fiche, ou l'y ramène**
- * (`plan-gestes-de-declinaison.md`, G1 et G2) — la carte « Déclinaisons » de
+ * (`les-declinaisons.md`, G1 et G2) — la carte « Déclinaisons » de
  * l'onglet « Danger » (demande de Hugo, 2026-10-29). Ces gestes vivaient sous
  * la barre des déclinaisons ; ce qui n'en retire rien y est resté
  * (`VariantLifecycle` : la filiation, « en faire le défaut »).

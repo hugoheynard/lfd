@@ -1,6 +1,6 @@
 /**
  * **La référence de vente de la déclinaison par défaut de chaque fiche**
- * (`documentation/catalogue/plan-defaut-sous-sa-reference.md`, L3).
+ * (`documentation/catalogue/les-declinaisons.md`, L3).
  *
  * Pour qui désigne une FICHE — une tuile de la vitrine éditoriale, qui garde
  * la référence produit choisie dans l'éditeur — et doit la montrer sous ce que

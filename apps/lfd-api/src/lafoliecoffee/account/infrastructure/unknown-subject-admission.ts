@@ -20,8 +20,8 @@ import { GuestAccountClaim } from "./guest-account-claim.js";
  * - `new` — aucun compte connectable ne porte son adresse : on peut créer ;
  * - `claimed` — c'était la première entrée d'un invité, et CETTE requête a
  *   rattaché son compte au nouveau `sub` — ou, depuis le 2026-10-11, posé ce
- *   `sub` sur l'unique fiche invité (sans `sub`) de l'adresse (R1, plan
- *   `comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`) ;
+ *   `sub` sur l'unique fiche invité (sans `sub`) de l'adresse (
+ *   `comptabilite/fidelite/points-de-fidelite.md`) ;
  * - `lost` — une autre requête a modifié le compte invité entre la lecture et
  *   l'écriture : relire avant de conclure.
  */

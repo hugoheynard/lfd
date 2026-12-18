@@ -72,6 +72,29 @@ encore sous le verrou : rouverte entre-temps, elle le repasse. Sans heure
 limite posée, rien n'arrête le plan tout seul et l'arrêt à la main reste
 ouvert.
 
+### Une seule heure (décidé par Hugo le 2026-10-21)
+
+« Manuel / automatique n'a plus de sens : on reste sur l'heure limite générale,
+et elle déclenche tout. » Ce qui en découle :
+
+- **Pas de mode d'arrêt.** Le plan de J s'arrête seul à la **fin du
+  rattrapage** de l'heure limite générale pour J, pas à l'heure limite nue :
+  une commande passée dans le rattrapage avec dérogation n'arrive jamais sur
+  un plan figé. L'heure du réassort peut seulement la repousser.
+- **Un arrêt anticipé est refusé**, jamais accepté avec un avertissement :
+  pour figer plus tôt, on avance l'heure limite, et le refus le dit.
+- **L'heure limite n'a pas d'interrupteur** : une heure limite qu'on coupe ne
+  déclencherait plus l'arrêt du plan
+  ([`../limites-de-commande/reglages-generaux.md`](../limites-de-commande/reglages-generaux.md) § 2).
+- **Le jour même garde son réglage, sur sa page** (Réglages › Commandes › Jour
+  même, `order_cutoff_settings.same_day_allowed`, droit `lfc_order_settings`) :
+  il se repensera avec la commande du jour sur stock.
+- **L'écran de l'heure limite dit la conséquence** : « Heure limite générale —
+  arrêt du plan de production pour le lendemain » ; passé cette heure, la
+  boutique ne prend plus de commande pour le lendemain et le plan se fige.
+- Aucune migration : `production_settings.close_mode`, `close_at`, `alert_at`
+  restent en base, ni lus ni écrits.
+
 ### Le handler, étape par étape
 
 `application/commands/close-production-day.handler.ts` ; avant le verrou

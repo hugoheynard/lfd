@@ -443,7 +443,7 @@ export const reglagesRoutes: Routes = [
       // redirige). UN écran paramétré par son segment français
       // (`legal-mention-slugs.ts`) : elles ont la même forme, et six
       // composants auraient divergé au premier correctif. Sous LEUR droit,
-      // `lfc_legal` (plan `legal/plan-cgv-par-audience.md`, C0) — elles ont
+      // `lfc_legal` (doc `legal/cgv-par-audience.md`, « Le droit `lfc_legal` ») — elles ont
       // gardé `b2b_settings` le temps du déménagement, et le commercial voyait
       // une entrée « Réglages » ouvrir sur les mentions légales.
       {

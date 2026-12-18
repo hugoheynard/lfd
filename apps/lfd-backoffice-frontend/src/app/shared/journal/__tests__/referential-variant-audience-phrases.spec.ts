@@ -5,7 +5,7 @@ import { renderFact, type FactInput, type RenderedFact } from '../render-fact';
 
 /**
  * **L'audience d'une déclinaison** (`product.variant_audience_changed`,
- * `plan-audience-par-declinaison.md`, A8) : `null` dit qu'elle suit sa fiche.
+ * `les-declinaisons.md`, A8) : `null` dit qu'elle suit sa fiche.
  */
 
 function on(from: string | null, to: string | null): FactInput {

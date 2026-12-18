@@ -3,7 +3,7 @@ import { ProductCodeExhaustedError } from "../errors/product-errors.js";
 import type { ProductCodeAvailability } from "../ports/product-code-availability.js";
 
 /**
- * **Le SKU d'une déclinaison** (`plan-catalogue.md`, § 5.4) : `FS-K7M3QT-M-03`.
+ * **Le SKU d'une déclinaison** (`le-catalogue.md`, § 5.4) : `FS-K7M3QT-M-03`.
  *
  * - `FS` dit l'application ; `K7M3QT`, la **racine du produit**, dérivée de son
  *   identifiant dans l'alphabet sans caractères ambigus de la plateforme

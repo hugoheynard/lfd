@@ -5,7 +5,7 @@ import type { FolieShopPublicationGap } from "./publication.js";
 /**
  * Les produits de la Folie Shop et leurs déclinaisons, tels que les routes
  * `/folie-shop/admin/products` les rendent et les reçoivent
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.4, § 5.7).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.4, § 5.7).
  *
  * Les prix sont **TTC, en centimes entiers** ; `null` : pas encore de prix.
  */

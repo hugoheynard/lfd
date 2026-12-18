@@ -60,7 +60,7 @@ export async function assertSlugFree(
 
 /**
  * La couverture doit être déposée à la médiathèque, comme toute image du
- * catalogue (`plan-catalogue.md`, § 5.8). La question part hors du verrou.
+ * catalogue (`le-catalogue.md`, § 5.8). La question part hors du verrou.
  *
  * @throws {UnknownCollectionCoverError}
  */
@@ -93,7 +93,7 @@ export interface CollectionChange {
 /**
  * Charge la collection (sa ligne verrouillée), la mute par `work`, puis
  * l'enregistre et inscrit son fait **dans la même transaction** : une panne
- * du journal annule le geste (`plan-catalogue.md`, § 6.1). Un geste qui ne
+ * du journal annule le geste (`le-catalogue.md`, § 6.1). Un geste qui ne
  * change rien n'écrit rien.
  */
 export function changeCollection(

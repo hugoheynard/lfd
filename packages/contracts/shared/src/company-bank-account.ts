@@ -109,7 +109,7 @@ export interface CompanyBankAccountSectionView {
  *
  * ⚠️ Amendé le 2026-09-14 : cette phrase justifiait l'absence des zones par
  * « des réglages du mandat que le staff pose ». Hugo a décidé ce jour-là que le
- * client les règle lui-même (plan `documentation/comptabilite/mandat/plan-mandat-client.md`
+ * client les règle lui-même (`documentation/comptabilite/mandat/le-mandat-cote-client.md`
  * §10). La vue ne change pas : les zones ne s'y ajoutent pas, elles ont leur
  * route, pour la même raison que côté staff.
  *
@@ -156,7 +156,7 @@ export type SetMandateOptionsPayload = z.infer<typeof setMandateOptionsPayloadSc
 
 /**
  * Les zones 14 et 19 telles que le **client** les lit et les règle, sur
- * `/mon-compte` (décidé par Hugo le 2026-09-14, plan mandat client §10).
+ * `/mon-compte` (décidé par Hugo le 2026-09-14, `le-mandat-cote-client.md`).
  *
  * Le même sous-ensemble que la vue staff, par construction : aucune zone que le
  * client ne verrait pas, aucune qu'il verrait seul.

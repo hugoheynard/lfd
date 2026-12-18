@@ -58,8 +58,8 @@ const STAFF_SELECT = {
  *   (rôle et dérogations compris) est gardée sous l'estampille du sujet
  *   `staff`, poussée par la base : elle n'est relue que quand une fiche, un
  *   rôle, une dérogation ou un `sub` change (plan
- *   `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
- *   § 3.2). Ce qui se garde est la LECTURE, jamais la décision : le statut,
+ *   `documentation/caching-usage/les-lecteurs-du-staff.md`,
+ *   § 3). Ce qui se garde est la LECTURE, jamais la décision : le statut,
  *   l'invitation vivante (à l'horloge) et le secours se rejouent à chaque
  *   requête sur la fiche gardée. Un `sub` introuvable ne se garde pas, et la
  *   recherche par e-mail (premier contact) non plus.

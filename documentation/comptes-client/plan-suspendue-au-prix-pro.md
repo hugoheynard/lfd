@@ -1,6 +1,6 @@
 # Une société suspendue commande au prix pro, réglée par carte
 
-> **État (vérifié le 2026-12-18)** : S1 bâti, commité et en production (`52229ef26`) : une société suspendue est servie au prix pro, réglée par carte ; revient sur la décision Q9 de [`plan-pros-en-cours-d-inscription.md`](plan-pros-en-cours-d-inscription.md) § 4. Reste ce que le § 5 laisse ouvert.
+> **État (vérifié le 2026-12-18)** : S1 bâti, commité et en production (`52229ef26`) : une société suspendue est servie au prix pro, réglée par carte ; revient sur le tarif public provisoire des suspendues (voir [`pros-en-cours-d-inscription.md`](pros-en-cours-d-inscription.md)). Reste ce que le § 5 laisse ouvert.
 
 ## 1. La règle
 

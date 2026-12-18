@@ -18,7 +18,7 @@ function stored(slotList: PreferredSlots): DeliverySpecs {
   return { ...BASE, slotList };
 }
 
-describe("withSlotList — les créneaux à écrire (plan-retrait-slots, S2)", () => {
+describe("withSlotList — les créneaux à écrire (fenetres-de-livraison.md, S2)", () => {
   it("écrit la liste de la charge, telle quelle", () => {
     const list: PreferredSlots = { mode: "perDay", byDay: { ...NO_DAYS, mon: [MORNING, EVENING] } };
     const written = withSlotList(payload(list), stored({ mode: "everyday", slots: [EVENING] }));

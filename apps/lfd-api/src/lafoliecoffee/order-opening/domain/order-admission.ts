@@ -33,7 +33,7 @@ export function firstServiceDayOfAudience(
 
 /**
  * **Le premier jour que CETTE personne peut commander** (plan
- * `plan-premier-jour-commandable.md`, 2026-10-28), ou `null` : pas de date
+ * `commandes/passation/ouverture-de-la-boutique.md`, 2026-10-28), ou `null` : pas de date
  * pour sa clientèle, une date déjà atteinte (`today` en est le jour ou l'a
  * dépassé), ou une exemption active qui la couvre — les exemptions passent
  * outre, comme pour la fermeture.

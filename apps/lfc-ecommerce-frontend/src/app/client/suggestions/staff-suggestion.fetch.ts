@@ -54,7 +54,7 @@ export function fetchStaffSuggestions(
 
 /**
  * **Jamais suggérer ce qu'on ne peut pas commander**
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, L3). Le serveur ne
+ * (`documentation/catalogue/le-sur-mesure.md`, L3). Le serveur ne
  * sert pas d'article verrouillé aux suggestions du panier (S7). Les habituels
  * font exception (Hugo, 2026-10-30) : le client l'a déjà commandé, et doit
  * comprendre pourquoi il ne peut plus — {@link usualSuggestionsFor} garde

@@ -105,7 +105,7 @@ describe("confirmer un import de retours (R5b)", () => {
   });
 });
 
-describe("un retour sur un prélèvement d'essai (ESS-, plan `plan-prelevement-d-essai.md`)", () => {
+describe("un retour sur un prélèvement d'essai (ESS-, `prelevement-sepa.md` § 7 bis)", () => {
   const ESSAI = `ESS-${TEST_ID}`;
   const MIXED = pain002("2026-11-05", [
     { endToEndId: ESSAI, amount: "1.00", code: "AM04" },

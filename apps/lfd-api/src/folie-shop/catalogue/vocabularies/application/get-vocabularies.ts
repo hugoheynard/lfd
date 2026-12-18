@@ -17,7 +17,7 @@ import {
 
 /**
  * **Tout ce qu'un écran du catalogue propose de choisir**, en une réponse
- * (`plan-catalogue.md`, § 8.0) : ce qui est en service, rien d'archivé.
+ * (`le-catalogue.md`, § 8.0) : ce qui est en service, rien d'archivé.
  */
 export interface VocabulariesView {
   /** Les grilles en service et leurs tailles, retirées comprises (marquées). */

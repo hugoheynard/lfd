@@ -19,7 +19,7 @@
  * chemin ; `delivery → handover` reste interdit.
  */
 export { DepartureHoldsReader } from "./departure-holds.reader.js";
-// Les deux faits durables (2026-10-06, `plan-depart-durable.md`, DD1) : ils
+// Les deux faits durables (2026-10-06, `a-la-porte.md`, DD1) : ils
 // remplacent les annonces `DepartedOrdersAnnouncer` / `BroughtBackOrdersAnnouncer`,
 // appelées en mémoire après la validation et perdues à un redémarrage.
 export {

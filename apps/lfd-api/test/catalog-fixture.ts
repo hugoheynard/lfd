@@ -20,7 +20,7 @@ import type { PrismaService } from "../src/platform/database/prisma.service.js";
  *
  * La forme suit le PIM, pas le seed : la déclinaison porte un SKU dérivé
  * (`VIE-001-1`), et c'est lui que la boutique vend depuis la bascule du
- * 2026-10-29 (`plan-defaut-sous-sa-reference.md`, L3) — elle vendait jusque-là
+ * 2026-10-29 (`les-declinaisons.md`, L3) — elle vendait jusque-là
  * le `productSku` (`VIE-001`), qui ne se vend plus.
  */
 

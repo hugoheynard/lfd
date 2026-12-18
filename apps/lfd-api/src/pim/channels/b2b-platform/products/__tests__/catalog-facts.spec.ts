@@ -112,7 +112,7 @@ describe("projectProductFact", () => {
   });
 
   /**
-   * Retourné le 2026-10-27 (`plan-allergenes-jamais-bloquants.md`, règle B) :
+   * Retourné le 2026-10-27 (`pim/data-model/05-allergenes-gs1-inco.md`, règle B) :
    * une déclinaison sans déclaration se vend par précaution — ses allergènes
    * sont ceux de la composition, ses traces l'union du catalogue publié.
    */
@@ -248,7 +248,7 @@ describe("projectProductFact", () => {
   });
 
   /**
-   * Fil v18 (`plan-sur-mesure-par-declinaison.md`, V3) : toujours émis sur
+   * Fil v18 (`le-sur-mesure.md`, V3) : toujours émis sur
    * chaque déclinaison, `false` compris — et l'en-tête ne le porte plus.
    */
   it("porte le sur mesure de chaque déclinaison, plus celui de la fiche", () => {
@@ -266,7 +266,7 @@ describe("projectProductFact", () => {
     );
   });
 
-  /** L7 de `plan-pro-voit-les-declinaisons.md` : la filiation du détachement voyage. */
+  /** L7 de `les-declinaisons.md` : la filiation du détachement voyage. */
   it("porte l'ancienne référence de vente d'une fiche née d'un détachement", () => {
     expect(projectProductFact(input()).product.detachedFromSku).toBeNull();
     expect(

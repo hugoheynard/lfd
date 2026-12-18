@@ -19,7 +19,6 @@ import {
   shortfallSnapshotOf,
 } from "./prisma-order-shortfall.repository.js";
 import { missingOptionsField } from "./missing-options.json.js";
-import { settlementVenueOf } from "./settlement-venue.column.js";
 
 const SUBJECT_SELECT = {
   id: true,
@@ -64,7 +63,7 @@ function lockedOf(row: SubjectRow, shipment: ShipmentRows): LockedShortfallSubje
       settlementRegime: settlementRegimeOf(
         row.paymentStatus,
         row.totalCents,
-        settlementVenueOf(row.id, row.settlementVenue),
+        row.settlementVenue,
         offerMarkOf(row.offerNature),
         row.intendedSettlement,
       ),

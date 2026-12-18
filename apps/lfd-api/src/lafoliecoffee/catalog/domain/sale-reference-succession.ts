@@ -1,6 +1,6 @@
 /**
  * **La référence la plus récente d'une lignée de détachement**
- * (`plan-pro-voit-les-declinaisons.md`, L7d-bis) — le calcul pur.
+ * (`les-declinaisons.md`, L7d-bis) — le calcul pur.
  *
  * Un article né d'un détachement porte la référence de vente dont il est né
  * (`detachedFromSku`). Les rapports par article regroupent sous la référence

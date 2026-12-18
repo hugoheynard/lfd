@@ -171,7 +171,7 @@ describe('CartBar — le pied collé', () => {
 const said = (node: Element | null): string =>
   (node?.textContent ?? '').replace(/\s+/gu, ' ').trim();
 
-/** Le même pied, un brouillon de parcours posé (plan `plan-barre-qui-accompagne.md`). */
+/** Le même pied, un brouillon de parcours posé (`commandes/passation/parcours-de-service.md`). */
 function bootDraft(draft: OrderDraft, docked = false): ComponentFixture<CartBar> {
   const fixture = boot({ choice: null });
   TestBed.inject(OrderContextStore).draft.set(draft);

@@ -2,7 +2,7 @@ import { DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * **Les refus du texte d'une promotion sur les vignettes**
- * (`documentation/promotions/plan-texte-de-la-vignette.md`). Rangés à part :
+ * (`documentation/promotions/promotions.md`, § 2.20). Rangés à part :
  * `promotion-errors.ts` dépasse déjà la taille d'un fichier.
  */
 

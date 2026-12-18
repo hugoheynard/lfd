@@ -40,7 +40,7 @@ const MAX_STEP = 240;
 /**
  * **Une règle de la grille d'une zone** — la forme du panneau des créneaux
  * publics du retrait (`slot-rule-panel`), sans capacité (D4 du plan
- * `plan-fenetres-par-zone.md`).
+ * `fenetres-de-livraison.md`).
  *
  * 🔴 Ici, un pas qui ne divise pas la plage est **refusé** avant d'être envoyé,
  * là où le retrait le tolère : le serveur le refuse (la base porte la même

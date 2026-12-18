@@ -24,7 +24,7 @@ export interface Candidate {
 
 /**
  * **Les articles attribués passent sur mesure** (`documentation/catalogue/
- * plan-fin-du-sur-mesure.md`, D5).
+ * le-sur-mesure.md`, D5).
  *
  * Seul le sur mesure s'attribue désormais. Une attribution posée sur un
  * article ordinaire est une décision humaine : on la garde, en passant

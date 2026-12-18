@@ -21,7 +21,7 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 /**
  * E2E — **le minimum d'une ligne GARDÉE qu'on change en révision staff**
  * (dérogation à R3 décidée par Hugo le 2026-10-29,
- * `documentation/catalogue/plan-quantite-minimale.md`, M4).
+ * `documentation/catalogue/la-quantite-minimale.md`, M4).
  *
  * Ce que seul ce niveau prouve : l'équipe qui modifie n'est pas tenue au
  * minimum que `catalog_items` porte aujourd'hui (décidé par Hugo le

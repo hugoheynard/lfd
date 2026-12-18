@@ -499,7 +499,7 @@ describe('ProductSheet', () => {
       expect(facts().some((fact) => fact.startsWith(FR.product.operationPickup))).toBe(false);
     });
   });
-  /** `plan-articles-sur-mesure.md`, L3 : ni quantité, ni ajout, la raison en phrase. */
+  /** `le-sur-mesure.md`, L3 : ni quantité, ni ajout, la raison en phrase. */
   it('dit qu’un article réservé à un autre compte ne se commande pas, sans stepper ni ajout', () => {
     mount(LOCKED_ITEM, 0, true);
 
@@ -529,7 +529,7 @@ describe('ProductSheet', () => {
     expect(el().querySelector('[data-made-to-order]')).toBeNull();
   });
 
-  /** Les allergènes (`plan-allergenes-en-boutique.md`, Hugo, 2026-10-27). */
+  /** Les allergènes (`pim/data-model/05-allergenes-gs1-inco.md`, Hugo, 2026-10-27). */
   const withAllergens = (allergens: ShopItemView['allergens']): ShopItemView => ({
     ...(TEST_ITEMS[0] as ShopItemView),
     ...(allergens === undefined ? {} : { allergens }),

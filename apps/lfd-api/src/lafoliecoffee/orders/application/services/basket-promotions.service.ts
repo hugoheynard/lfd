@@ -34,7 +34,7 @@ export interface BasketPromotionRequest {
    * Le créneau choisi, lu à la pendule de Paris — son début, sa fin sans
    * début ; `null` sans créneau (le devis de la boutique, une livraison sans
    * tranche) : une promotion jugée au créneau ne s'applique pas
-   * (`plan-jours-et-heures.md`, § 8.3).
+   * (`promotions.md`, § 2.18).
    */
   readonly handoverAt: LocalMoment | null;
 }
@@ -47,7 +47,7 @@ export interface BasketPromotionRequest {
  * les règles de prix au présent. Aucune lecture datée d'un panier n'existe
  * encore : quand elle viendra, elle passera son `at` (§ 14 S-instant).
  *
- * Les jours et heures (`plan-jours-et-heures.md`, § 8) se jugent au même
+ * Les jours et heures (`promotions.md`, § 2.18) se jugent au même
  * `now` — la commande — ou au créneau de la requête (`handoverAt`).
  */
 @Injectable()

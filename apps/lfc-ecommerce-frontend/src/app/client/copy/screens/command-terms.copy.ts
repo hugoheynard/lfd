@@ -35,7 +35,7 @@ export interface CommandTermsCopy {
   readonly slipped: string;
   /**
    * La journée retenue précédait le premier jour commandable : la boutique
-   * l'y a ramenée d'elle-même (plan `plan-premier-jour-commandable.md`, J4).
+   * l'y a ramenée d'elle-même (`commandes/passation/ouverture-de-la-boutique.md`).
    * `{day}` la date d'ouverture en toutes lettres. Une seule formule, comme
    * {@link slipped} : elle vaut en retrait comme en livraison.
    */
@@ -124,7 +124,7 @@ export interface CommandTermsCopy {
   /** Le même geste quand retrait ET livraison sont ouverts : la question du mode. */
   readonly chooseMode: string;
   /**
-   * La barre qui ACCOMPAGNE le parcours (plan `plan-barre-qui-accompagne.md`) :
+   * La barre qui ACCOMPAGNE le parcours (`commandes/passation/parcours-de-service.md`) :
    * l'étape qui reste, à la place de « Régler ». Le jour, puis l'heure (ou
    * l'adresse, en livraison).
    */

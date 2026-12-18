@@ -10,7 +10,7 @@ import { SALES_TERMS_ROW_KEYS } from "./legal-document-file.mapper.js";
 
 /**
  * Les CGV en vigueur, telles que la passation les fige (plan
- * `legal/plan-cgv-par-audience.md`, C4′) — implémenté ICI, où vivent les
+ * `legal/cgv-par-audience.md`, « La version sur la commande ») — implémenté ICI, où vivent les
  * textes et leurs PDF, pour le port que la commande déclare.
  *
  * Le texte : la révision de sa ligne, `null` si personne ne l'a jamais écrit.

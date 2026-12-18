@@ -296,7 +296,7 @@ describe("le déclencheur tient `role_key` en phase de l'ancien code", () => {
   });
 
   /**
-   * Régression évitée (plan `plan-droits-par-geste.md`, 5.2) : une fiche sans
+   * Régression évitée (plan `droits-par-geste.md`, 5.2) : une fiche sans
    * clé résolvait ses droits par `ROLE_GRANTS[role]`, tableau du code. Depuis
    * le 2026-10-01, `role_key` est `NOT NULL` : sans `role` ni `role_key`, la
    * base refuse la fiche plutôt que d'inventer un rôle.

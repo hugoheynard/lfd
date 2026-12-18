@@ -47,7 +47,7 @@ export function productionReferenceOf(reference: string, workshop: string): Prod
 }
 
 /**
- * **L'identité d'un produit** (`plan-catalogue.md`, § 5.4) : son nom dans les
+ * **L'identité d'un produit** (`le-catalogue.md`, § 5.4) : son nom dans les
  * trois langues, sa catégorie et sa référence de modèle (ce que la Folie Shop
  * produit : patron, fiche technique, atelier).
  *

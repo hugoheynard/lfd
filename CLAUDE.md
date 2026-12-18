@@ -202,7 +202,7 @@ src/
 │                   schéma `events`, sans clé étrangère. Transverse : chaque
 │                   événement nomme ses applications. N'importe que staff et
 │                   platform, IMPLÉMENTE `production/channels/events/` ; seule la
-│                   racine l'importe. Cf. evenements/plan-evenements.md
+│                   racine l'importe. Cf. evenements/les-evenements.md
 ├── legal-entities/ ▸ LA SOCIÉTÉ — l'entité émettrice, son compte créancier, le gel
 │                   du titulaire ; schéma `legal_entities`, sans clé étrangère.
 │                   Cf. comptabilite/facturation/plan-legal-entities.md
@@ -212,7 +212,7 @@ src/
 ├── folie-shop/   ▸ LA FOLIE SHOP — la seconde application, textile et goodies ;
 │                   schéma `folie_shop`, routes sous `/folie-shop`, aucune clé
 │                   étrangère. N'importe que staff, platform et les canaux de
-│                   media ; seule la racine l'importe. Cf. folie-shop/plan-catalogue.md
+│                   media ; seule la racine l'importe. Cf. folie-shop/le-catalogue.md
 ├── folie-event/  ▸ FOLIE EVENT — la billetterie événementielle, au stade du concept :
 │                   un module vide, pas monté. Distincte de `events`. N'importe que
 │                   staff et platform ; seule la racine l'importera.
@@ -490,7 +490,7 @@ en désaccord sans que personne le sache (`durable-cross-block`).
   `ROLE_GRANTS` n'est qu'une graine (base vierge, dev, e2e) : le runtime ne la
   lit pas. Seule exception, datée : la bascule des droits par geste
   (`20261001130200`,
-  [`documentation/livraisons/droits/plan-droits-par-geste.md`](documentation/livraisons/droits/plan-droits-par-geste.md)).
+  [`documentation/livraisons/droits/droits-par-geste.md`](documentation/livraisons/droits/droits-par-geste.md)).
 - **L'environnement se lit uniquement via `AppConfig`** (`src/platform/config/`) —
   interdiction ESLint de `process.env` partout ailleurs, allowlist explicite.
 

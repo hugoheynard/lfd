@@ -22,7 +22,7 @@ export async function assertOnSale(
 
 /**
  * **Une ligne de mercuriale ne vise pas un article réservé à un autre compte**
- * (`plan-articles-sur-mesure.md`, Q1) — le filet derrière l'écran, qui ne
+ * (`le-sur-mesure.md`, Q1) — le filet derrière l'écran, qui ne
  * propose déjà que les articles auxquels le client a droit.
  *
  * @throws {ReservedArticleRefusedError} le premier SKU réservé ailleurs.

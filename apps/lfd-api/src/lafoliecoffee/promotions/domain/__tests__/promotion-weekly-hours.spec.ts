@@ -15,7 +15,7 @@ import {
 import { basketTerms, lineTerms } from "./promotion-terms.fixture.js";
 
 /**
- * Les jours et heures d'une promotion (`documentation/promotions/plan-jours-et-heures.md`).
+ * Les jours et heures d'une promotion (`documentation/promotions/promotions.md`, § 2.18).
  *
  * Les dates absolues sont le SUJET : un instant comparé à une pendule de la
  * semaine, et les deux bascules d'heure — jamais à l'horloge du test.

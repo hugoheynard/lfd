@@ -94,20 +94,24 @@ export type InvoiceRequestRefusal<C extends InvoiceRequestRefusalCode = InvoiceR
 
 /**
  * Comment la facture demande d'être réglée, réduit à ce que le filet du payeur
- * public juge : `"transfer"` (virement), `"card"` (déjà payée),
- * `"nothing_due"` (rien à payer, plan des commandes à zéro, § 2.4), ou
- * `"other"` (prélèvement, ou aucun moyen nommé).
+ * public juge : `"transfer"` (virement), `"card"` (acquittée par carte : le
+ * code 48 ET un déjà-payé, BT-113), `"nothing_due"` (rien à payer, plan des
+ * commandes à zéro, § 2.4), ou `"other"` (prélèvement, aucun moyen nommé, ou
+ * une carte encore à payer — refusée à un payeur public, qui règle par
+ * virement).
  */
 export type InvoiceSettlementKind = "transfer" | "card" | "nothing_due" | "other";
 
 /**
  * Ce que le filet du payeur public lit du moyen de la facture. Une facture
  * rien à payer n'a pas de moyen, et n'est pas un prélèvement : elle se lit
- * avant le moyen.
+ * avant le moyen. Le code 48 ne dit pas à lui seul « déjà payée » : c'est le
+ * déjà-payé (`prepaid`) qui la fait acquittée.
  */
 export function settlementKindOf(
   means: InvoicePaymentMeans | null,
-  nothingDue = false,
+  nothingDue: boolean,
+  prepaid: boolean,
 ): InvoiceSettlementKind {
   if (nothingDue) {
     return "nothing_due";
@@ -115,7 +119,7 @@ export function settlementKindOf(
   if (means?.code === SEPA_CREDIT_TRANSFER) {
     return "transfer";
   }
-  return means?.code === BANK_CARD ? "card" : "other";
+  return means?.code === BANK_CARD && prepaid ? "card" : "other";
 }
 
 /**

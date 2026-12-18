@@ -50,7 +50,7 @@ export function automaticCloseLabel(close: ProductionAutomaticCloseView): string
  * pas.
  *
  * L'arrêt se lit ici, il ne s'y règle pas : il tombe à l'heure limite générale,
- * rattrapage compris (`limites-de-commande/plan-une-seule-heure.md`, § 5), avec
+ * rattrapage compris (`fournil/arret-du-plan.md`, § 5), avec
  * le lien vers Réglages › Commandes › Heure limite.
  */
 @Component({

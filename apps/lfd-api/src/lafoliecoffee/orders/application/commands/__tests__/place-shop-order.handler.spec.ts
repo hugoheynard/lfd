@@ -1016,7 +1016,7 @@ describe("PlaceShopOrderHandler — le premier jour commandable", () => {
 
 /**
  * Les CGV figées à la passation de la boutique (plan
- * `legal/plan-cgv-par-audience.md`, C4′) : une commande publique est sans
+ * `legal/cgv-par-audience.md`, « La version sur la commande ») : une commande publique est sans
  * société, donc tarifée et liée comme un particulier.
  */
 describe("PlaceShopOrderHandler — les CGV en vigueur", () => {

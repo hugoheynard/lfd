@@ -1515,11 +1515,15 @@ export type {
 export {
   counterParticularOrderEstimatePayloadSchema,
   counterParticularOrderPayloadSchema,
+  counterParticularSettlementSchema,
+  counterThirdPartyReferencePayloadSchema,
 } from "./counter-particular-order.js";
 export type {
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
   CounterParticularPlacedOrderResponse,
+  CounterParticularSettlement,
+  CounterThirdPartyReferencePayload,
 } from "./counter-particular-order.js";
 export {
   offeredParticularOrderEstimatePayloadSchema,
@@ -2418,7 +2422,7 @@ export {
   type ManualNoticeSending,
   type ReviseManualInvoiceArticlePayload,
 } from "./manual-invoicing-references.js";
-// Le catalogue de la Folie Shop — écrans du back-office (plan-catalogue.md, § 8.0, C9a).
+// Le catalogue de la Folie Shop — écrans du back-office (le-catalogue.md, § 8.0).
 export type {
   FolieShopListedStatus,
   FolieShopLocalizedInput,

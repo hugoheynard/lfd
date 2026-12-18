@@ -5,7 +5,7 @@ import {
 } from "../../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus de la collection (`plan-catalogue.md`, § 5.11). Chaque message
+ * Les refus de la collection (`le-catalogue.md`, § 5.11). Chaque message
  * nomme le cas et le geste de sortie : il est lu par l'équipe du catalogue,
  * sans le code sous les yeux.
  */
@@ -134,7 +134,7 @@ export class UnknownCollectionCoverError extends ResourceNotFoundError {
 
 /**
  * L'adresse est déjà portée — ou l'a été — par une autre collection. Une
- * adresse n'est jamais reprise (`plan-catalogue.md`, § 5.9).
+ * adresse n'est jamais reprise (`le-catalogue.md`, § 5.9).
  *
  * @param holder `null` quand c'est la base qui a refusé (deux saisies simultanées).
  */

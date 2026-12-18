@@ -12,7 +12,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 
 /**
  * **Sur mesure** — la case d'une déclinaison
- * (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1), sous le
+ * (`documentation/catalogue/le-sur-mesure.md`, V1), sous le
  * même préfixe et le même mur que les fiches, dans son propre contrôleur comme
  * la quantité minimale : la case s'enregistre hors de « Tout enregistrer ».
  */

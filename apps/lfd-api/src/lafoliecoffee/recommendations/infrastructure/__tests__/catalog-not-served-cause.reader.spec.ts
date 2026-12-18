@@ -75,7 +75,7 @@ describe("CatalogNotServedCauseReader", () => {
   });
 
   /**
-   * Bascule (`plan-defaut-sous-sa-reference.md`, L3) : la cause se lisait sur
+   * Bascule (`les-declinaisons.md`, L3) : la cause se lisait sur
    * toutes les déclinaisons de la fiche, par référence produit.
    */
   it("juge l'article seul, pas les autres déclinaisons de sa fiche", async () => {

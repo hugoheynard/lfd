@@ -457,6 +457,6 @@ servies à la boutique et enregistrées dans des vitrines.
 
 - **Des créneaux propres à l'opération** (le 24 au matin seulement) :
   `[pickupFrom, pickupUntil]` borne les jours ; les heures restent celles de la
-  maison. Voir `plan-creneaux-de-retrait.md`.
+  maison. Voir `../commandes/passation/les-creneaux-de-retrait-public.md`.
 - **La production** : le fournil voit les bûches comme les autres articles,
   par article (D5). Une vue « par opération » viendrait en plus.

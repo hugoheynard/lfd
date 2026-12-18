@@ -10,7 +10,7 @@ import { ReviewOrderCommand } from "../application/commands/review-order.command
 import { WithdrawOrderReviewCommand } from "../application/commands/withdraw-order-review.command.js";
 
 /**
- * **Le visa des commandes** (`documentation/commandes/back-office/plan-visa-des-commandes.md`) :
+ * **Le visa des commandes** (`documentation/commandes/back-office/le-visa-des-commandes.md`) :
  * un commercial vise une commande qu'un client pro a passée seul, ou retire
  * un visa. Une trace : rien ne se bloque. Les deux gestes portent la clé
  * d'intention de l'écran ; la commande se relit ensuite (`GET admin/orders/:id`).

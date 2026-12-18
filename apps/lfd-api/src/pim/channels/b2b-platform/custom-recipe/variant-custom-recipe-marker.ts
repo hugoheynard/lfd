@@ -7,7 +7,7 @@ export interface CustomRecipeTarget {
 /**
  * **Passer une déclinaison sur mesure, au référentiel** — ce que le
  * référentiel publie pour la plateforme, et que le commerce appelle pour
- * rapprocher ses attributions (`documentation/catalogue/plan-fin-du-sur-mesure.md`,
+ * rapprocher ses attributions (`documentation/catalogue/le-sur-mesure.md`,
  * D5).
  *
  * Le sur mesure est un fait de la fiche : il ne s'écrit qu'au référentiel,

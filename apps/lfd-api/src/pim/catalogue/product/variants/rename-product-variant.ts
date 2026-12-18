@@ -15,7 +15,7 @@ export class RenameProductVariantCommand {
 
 /**
  * **Rebaptise une déclinaison** — son libellé INTERNE seulement
- * (`documentation/catalogue/plan-identite-de-declinaison.md`, I5).
+ * (`documentation/catalogue/les-declinaisons.md`, I5).
  *
  * Le crayon de la barre des déclinaisons renommait le nom de boutique, faute
  * d'en avoir un autre : un onglet corrigé changeait la vignette, le devis et ce

@@ -159,3 +159,30 @@ describe("« Prévenir le client »", () => {
     expect(noShow.toSnapshot().noticeRequested?.byStaffId).toBe("staff_sup");
   });
 });
+
+describe("« Le client n'est pas venu » — les lieux hors système", () => {
+  it.each(["shop_till_prepaid", "third_party_app"] as const)(
+    "🔴 se déclare sur une commande %s : un prépayé non retiré n'est pas remboursé",
+    (venue) => {
+      const noShow = OrderNoShow.fromSnapshot(snapshot({ settlementVenue: venue }));
+      noShow.declare(SLOT_END, "staff_lea", false);
+      expect(noShow.toSnapshot().status).toBe("no_show");
+    },
+  );
+
+  it("🔴 « Prévenir le client » est refusé sur une commande d'application tierce", () => {
+    const noShow = OrderNoShow.fromSnapshot(snapshot({ settlementVenue: "third_party_app" }));
+    noShow.declare(SLOT_END, "staff_lea", false);
+    expect(() => noShow.requestNotice(minutesAfter(SLOT_END, 30), "staff_sup")).toThrow(
+      NoShowNoticeRefusedError,
+    );
+    expect(noShow.toSnapshot().noticeRequested).toBeNull();
+  });
+
+  it("« Prévenir le client » part sur un prépayé en boutique", () => {
+    const noShow = OrderNoShow.fromSnapshot(snapshot({ settlementVenue: "shop_till_prepaid" }));
+    noShow.declare(SLOT_END, "staff_lea", false);
+    noShow.requestNotice(minutesAfter(SLOT_END, 30), "staff_sup");
+    expect(noShow.toSnapshot().noticeRequested).not.toBeNull();
+  });
+});

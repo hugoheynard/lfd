@@ -6,7 +6,7 @@ import type { OrderProblemPayload } from "@lfd/contracts";
  * le domaine les valide.
  *
  * Aucune société reçue : celle qui fait foi est celle de la COMMANDE, lue
- * par le mur (`plan-commandes-des-sites.md`, §7.3, 2026-10-21).
+ * par le mur (`commandes-des-sites.md`, « La société d'un geste »).
  */
 export class ReportOrderProblemCommand {
   constructor(

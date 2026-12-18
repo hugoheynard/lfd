@@ -39,7 +39,7 @@ const DRY_RUN_ID = "dry-run";
  * confirmation disent ce que la saisie à la main dirait, sans seconde règle.
  *
  * 🔴 Une référence `ESS-…` est celle d'un prélèvement d'essai (plan
- * `plan-prelevement-d-essai.md`) : elle n'est cherchée QUE parmi les essais,
+ * `prelevement-sepa.md` § 7 bis) : elle n'est cherchée QUE parmi les essais,
  * jamais parmi les lignes de lot — un essai ne touche jamais un lot réel.
  */
 export async function classifyReturns(

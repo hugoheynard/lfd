@@ -193,7 +193,7 @@ describe('CartStore', () => {
     });
   });
 
-  /** Plan `catalogue/plan-quantite-minimale.md`, Q6 : la ligne garde son plancher. */
+  /** Plan `catalogue/la-quantite-minimale.md`, Q6 : la ligne garde son plancher. */
   describe('le minimum de pièces', () => {
     it('garde le minimum d’une pièce, et rien d’autre', () => {
       expect(saleLineOf({ minimum: 6 })).toEqual({ minimum: 6 });

@@ -14,7 +14,7 @@ export interface PublicPickupClosureState {
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
- * **Une fermeture datée du retrait public** (plan `plan-creneaux-de-retrait.md`, D4).
+ * **Une fermeture datée du retrait public** (`commandes/passation/les-creneaux-de-retrait-public.md`, D4).
  *
  * Un **intervalle** de jours et non un jour unique comme `AvailabilityException` :
  * une semaine de congés est une ligne, pas sept. Les bornes horaires vont par

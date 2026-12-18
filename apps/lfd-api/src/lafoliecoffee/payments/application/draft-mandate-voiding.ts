@@ -42,7 +42,7 @@ export interface DraftVoidingTrigger {
  * Écrit ce qui est imprimé sur le mandat — RIB ou zones 14/19 — et **révoque
  * le brouillon en cours dans la même unité de travail**.
  *
- * Plan `documentation/comptabilite/mandat/plan-mandat-client.md` §8 et §9 #4 (2026-09-14) :
+ * `documentation/comptabilite/mandat/le-mandat-cote-client.md` (2026-09-14) :
  * **toute** écriture, même identique, tant qu'un brouillon existe. Le papier
  * imprime titulaire, adresse, IBAN, BIC et les deux zones ; un brouillon signé
  * après un changement nommerait un compte qui n'est plus le RIB. Comparer champ

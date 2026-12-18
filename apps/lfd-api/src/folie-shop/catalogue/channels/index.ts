@@ -1,5 +1,5 @@
 /**
- * La porte du catalogue de la Folie Shop (`documentation/folie-shop/plan-catalogue.md`,
+ * La porte du catalogue de la Folie Shop (`documentation/folie-shop/le-catalogue.md`,
  * § 6) : ce qu'il sait répondre et ce qu'il annonce, pour la boutique, le
  * panier, le stock, la commande et la promotion. Aucun d'eux ne lit les
  * tables du catalogue : ils demandent une lecture ici, ou écoutent un fait.

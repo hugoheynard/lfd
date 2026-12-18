@@ -37,7 +37,7 @@ export function standaloneInvoiceState(input: IssueStandaloneInvoiceInput): Invo
     input.seller,
     input.buyer,
     [],
-    settlementKindOf(input.paymentMeans, nothingDue),
+    settlementKindOf(input.paymentMeans, nothingDue, input.prepayment !== null),
     { requirement: input.commitmentRequirement ?? null, commitment },
     input.buyerKind,
   );

@@ -311,7 +311,7 @@ describe("le rattrapage, quand il est réglé", () => {
  *
  * Le miroir stocke le SKU de la **déclinaison** (`VIE-001-1`), et c'est sous
  * lui que le checkout vend depuis la bascule du 2026-10-29
- * (`plan-defaut-sous-sa-reference.md`, L3) — il vendait jusque-là sous le SKU
+ * (`les-declinaisons.md`, L3) — il vendait jusque-là sous le SKU
  * produit, et ce semis en dérivait la déclinaison. Le paramètre est celui
  * qu'une commande porte.
  */
@@ -424,7 +424,7 @@ describe("la limite portée par l'ARTICLE, reçue du référentiel", () => {
   });
 
   // « heure limite générale désactivée : seule la limite de l'article compte »
-  // est retiré avec l'interrupteur le 2026-10-21 (`plan-une-seule-heure.md` §5) ;
+  // est retiré avec l'interrupteur le 2026-10-21 (`arret-du-plan.md` §5) ;
   // qu'une ligne résiduelle ne coupe plus rien est éprouvé dans
   // `order-cutoff-switch.e2e-spec.ts`.
 

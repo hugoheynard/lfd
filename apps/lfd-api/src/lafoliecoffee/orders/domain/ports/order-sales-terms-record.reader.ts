@@ -2,7 +2,7 @@ import type { OrderSalesTermsResponse } from "@lfd/contracts";
 
 /**
  * Port de **lecture** des CGV qu'une commande porte, pour son détail au
- * back-office (plan `legal/plan-cgv-par-audience.md`, C4, C4′). Distinct du
+ * back-office (doc `legal/cgv-par-audience.md`, « La version sur la commande »). Distinct du
  * port qui les lit EN VIGUEUR à la passation : l'un relit le passé figé,
  * l'autre le présent.
  *

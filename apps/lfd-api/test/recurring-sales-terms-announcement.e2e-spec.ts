@@ -1,6 +1,6 @@
 /**
  * E2E de **l'annonce d'une nouvelle version des CGV aux paniers récurrents**
- * (plan `documentation/commandes/paniers-recurrents/plan-bloc-recurrent.md`,
+ * (`documentation/commandes/paniers-recurrents/les-paniers-recurrents.md`,
  * § 7 ; Q-B7 : l'acte qui publie est le dépôt du PDF des CGV).
  *
  * Ce que seul le vrai chemin prouve : le fait `content.sales_terms_published`

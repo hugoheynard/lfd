@@ -209,7 +209,7 @@ describe('PublishRail — la déclaration « publiable »', () => {
   /**
    * La composition qui dément « aucun allergène » REFUSAIT la signature
    * (constaté par Hugo le 2026-09-01). Retourné le 2026-10-27
-   * (`plan-allergenes-jamais-bloquants.md`, règle A) : l'état servi ajoute ce
+   * (`pim/data-model/05-allergenes-gs1-inco.md`, règle A) : l'état servi ajoute ce
    * que la composition cite, il n'y a plus de contradiction à refuser.
    */
   describe('quand la composition dément la déclaration', () => {

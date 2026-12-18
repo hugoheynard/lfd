@@ -11,7 +11,7 @@ export type ProductKind = "daily" | "made_to_order" | "resale";
 /**
  * `deleted` : une fiche archivée qu'on a **supprimée** — elle disparaît de tout
  * le référentiel, archives comprises, mais la ligne reste en base et son SKU
- * reste pris (`documentation/pim/plan-effacer-une-fiche-archivee.md`, v4). Un
+ * reste pris (`documentation/pim/la-fiche-supprimee.md`, v4). Un
  * soft delete, parce que le dépôt n'efface pas un agrégat métier.
  */
 export type ProductStatus = "draft" | "published" | "archived" | "deleted";
@@ -78,7 +78,7 @@ export interface ProductSnapshot {
    */
   readonly audience: Audience | null;
   /**
-   * La déclinaison dont il est né par détachement (`plan-gestes-de-declinaison.md`,
+   * La déclinaison dont il est né par détachement (`les-declinaisons.md`,
    * G2) ; `null` = né d'une création. Facultatif à la LECTURE (absent = `null`),
    * comme `VariantSnapshot.detachedToProductId` : l'agrégat le rend toujours.
    */

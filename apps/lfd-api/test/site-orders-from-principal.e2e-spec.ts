@@ -1,7 +1,6 @@
 /**
  * E2E des **commandes des sites vues et touchées par le compte principal**
- * (plan `documentation/comptes-client/plan-commandes-des-sites.md`, lot C1,
- * §7) — une frontière de sécurité : le mur tenant.
+ * (doc `documentation/comptes-client/commandes-des-sites.md`) — une frontière de sécurité : le mur tenant.
  *
  * Ce que seul l'e2e prouve : l'héritage `effective-role` est lu par les vraies
  * requêtes (rattachement au principal ACCEPTÉ, principal `active`, parent

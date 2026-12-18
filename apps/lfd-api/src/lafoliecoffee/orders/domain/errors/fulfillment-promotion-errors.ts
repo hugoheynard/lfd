@@ -36,7 +36,7 @@ function messageOf(
 
 /**
  * **Un changement de créneau qui sort des heures d'une promotion jugée au
- * retrait** (`documentation/promotions/plan-jours-et-heures.md`, § 8.2) — refusé
+ * retrait** (`documentation/promotions/promotions.md`, § 2.18) — refusé
  * en nommant le cas réel, pas comme un changement d'acheminement : la
  * commande a été remisée pour ce créneau-là.
  */

@@ -1,7 +1,7 @@
 /**
  * E2E du **journal tarifaire paginé** — sur un vrai Postgres.
  *
- * Plan : `documentation/journalisation/plan-journal-d-activite.md`, lot 5, dans
+ * Plan : `documentation/journalisation/architecture-journalisation.md`, lot 5, dans
  * sa forme amendée (2026-09-19) : un paginateur à l'écran, donc un numéro de
  * page et un total, plutôt que le curseur `before` du plan.
  *

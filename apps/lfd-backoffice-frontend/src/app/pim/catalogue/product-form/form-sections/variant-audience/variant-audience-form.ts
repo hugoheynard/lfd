@@ -13,7 +13,7 @@ import { ProductHttpApi } from '../../../product-http-api';
 import { ProductFormStore } from '../../product-form-store';
 
 /**
- * **À qui la déclinaison ouverte vend** (`plan-audience-par-declinaison.md`,
+ * **À qui la déclinaison ouverte vend** (`les-declinaisons.md`,
  * Q2) : elle suit sa fiche, ou y déroge. Le défaut n'a pas d'audience propre
  * (A2) — l'audience de la fiche est la sienne, le sélecteur ne s'y montre pas.
  *

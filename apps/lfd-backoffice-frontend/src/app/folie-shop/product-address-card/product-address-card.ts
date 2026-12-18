@@ -44,7 +44,7 @@ export function seoPayloadOf(
 }
 
 /**
- * **L'adresse d'un produit et son référencement** (`plan-catalogue.md`,
+ * **L'adresse d'un produit et son référencement** (`le-catalogue.md`,
  * § 5.9) : la fin de l'adresse de sa page, ses anciennes adresses (qui
  * redirigent, et ne seront jamais reprises), et le titre et la description
  * pour les moteurs dans les trois langues — sans eux, la boutique prend le

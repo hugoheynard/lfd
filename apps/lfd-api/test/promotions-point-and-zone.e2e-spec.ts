@@ -197,7 +197,7 @@ describe("un point + une zone en UNE promotion", () => {
     const item = jsonBody<ShopCatalogueView>(
       await ctx.http().get("/shop/catalogue").expect(200),
     ).items.find((entry) => entry.sku === SKU);
-    // La mention ne cite plus l'acheminement (`plan-texte-de-la-vignette.md`).
+    // La mention ne cite plus l'acheminement (`promotions.md`, § 2.20).
     expect(item?.fulfillmentOffers).toEqual([{ effect: { kind: "percent", basisPoints: 1_000 } }]);
   });
 

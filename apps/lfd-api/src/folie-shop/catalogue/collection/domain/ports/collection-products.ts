@@ -11,7 +11,7 @@ export interface CollectionProductFacts {
 /**
  * Le port de lecture des produits au service de la collection. Étroit (ISP) :
  * l'état d'un produit, rien de ses déclinaisons. La collection référence ses
- * produits par identifiant (`plan-catalogue.md`, § 5.11) ; elle ne les charge pas.
+ * produits par identifiant (`le-catalogue.md`, § 5.11) ; elle ne les charge pas.
  */
 export abstract class CollectionProducts {
   /** Le produit, supprimés compris (la collection les refuse), ou `null`. */

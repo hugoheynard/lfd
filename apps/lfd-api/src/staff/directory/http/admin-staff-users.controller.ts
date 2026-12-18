@@ -79,7 +79,7 @@ export class AdminStaffUsersController {
    * Édite la fiche entière. `expectedUpdatedAt` (facultatif) refuse (409) une
    * fiche écrite depuis la lecture ; l'en-tête `x-lfd-agent-tool` est lu sans
    * être cru — il ne décide de rien, il est rangé dans les faits du journal
-   * (plan `plan-outils-agent-droits.md`).
+   * (`outils-agent-droits.md`).
    */
   @Patch(":id")
   @Idempotent(

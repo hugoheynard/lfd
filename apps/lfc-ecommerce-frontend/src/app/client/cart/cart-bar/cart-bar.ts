@@ -39,7 +39,7 @@ import { SoftKeyboard } from '../../soft-keyboard.service';
  * émet, et l'écran tranche (service manquant, invité, passation).
  *
  * 🔴 **Il ACCOMPAGNE le parcours** (plan `documentation/commandes/passation/
- * plan-barre-qui-accompagne.md`) : tant qu'un brouillon existe
+ * commandes/passation/parcours-de-service.md`) : tant qu'un brouillon existe
  * (`OrderContextStore.draft`), il dit ce qui est déjà répondu — mode, maison,
  * jour — et son geste nomme l'étape qui manque (« Choisissez le jour »,
  * « … l'heure », « … l'adresse ») au lieu de « Régler ». Le brouillon prime

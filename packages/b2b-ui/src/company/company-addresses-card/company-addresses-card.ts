@@ -106,7 +106,7 @@ export class CompanyAddressesCard {
   readonly globalWindowMode = input<WindowMode>('deadline');
   /**
    * Les adresses dont la zone de livraison **génère** ses fenêtres (plan
-   * `plan-fenetres-par-zone.md`, D2) : celles du commercial n'y sont plus
+   * `fenetres-de-livraison.md`, D2) : celles du commercial n'y sont plus
    * proposées, et s'affichent grisées. Elles restent enregistrées (D3). Vide
    * par défaut.
    */

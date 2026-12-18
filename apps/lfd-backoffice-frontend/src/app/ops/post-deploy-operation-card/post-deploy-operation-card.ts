@@ -55,7 +55,7 @@ const FINAL_STATES: ReadonlySet<PostDeployRunState> = new Set([
 /**
  * **Une opération après déploiement** : ce qu'elle fait, ce qu'elle trouverait,
  * ce qu'elle ne sait pas défaire — puis « Simuler », et « Appliquer » sur
- * cette simulation-là (plan `plan-operations-apres-deploiement.md`, § 7).
+ * cette simulation-là (`les-operations-apres-deploiement.md`).
  *
  * « Appliquer » n'existe qu'après une simulation faite ICI, par la personne
  * qui regarde, tant que sa fenêtre (`applicableUntil`) est ouverte, et

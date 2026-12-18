@@ -14,7 +14,7 @@ export { ENERGY_LABELS, ENERGY_OPTIONS, energyBadgeLabel, energyLabel } from './
 
 /**
  * **Le chargement d'un véhicule** — dimensions utiles et caisse réfrigérée
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 2 bis).
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 2 bis).
  *
  * Les bornes sont celles du domaine (L2b-C1, L2b-C2), dites AVANT l'envoi pour
  * qu'on corrige sans aller-retour ; le serveur refuse de toute façon, et c'est

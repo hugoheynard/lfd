@@ -1,9 +1,9 @@
 /**
- * Liste les commandes d'une entreprise — et de ses sites, pour son `owner` ou
- * son `admin` (lot C1 de `plan-commandes-des-sites.md`). `actorUserId`
+ * Liste les commandes d'une entreprise — et de ses sites, pour qui en
+ * hérite (`commandes-des-sites.md`). `actorUserId`
  * accompagne `companyId` : la lecture est **murée** ; `site` restreint à une
  * société du périmètre, `null` pour tout le périmètre ; `from`/`to` bornent
- * le jour de retrait/livraison, inclus (`plan-recapitulatif-des-commandes.md`,
+ * le jour de retrait/livraison, inclus (`commandes/boutique/le-recapitulatif-des-commandes.md`,
  * §6.6).
  */
 export class ListCompanyOrdersQuery {

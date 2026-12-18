@@ -206,7 +206,7 @@ export function inShopLanguage(
 
 /**
  * **Les articles montrés, par SKU de vente** — la clé de la vue
- * (`plan-declinaisons-en-vignette.md`, V4). Partagée par les décorations
+ * (`les-declinaisons.md`, V4). Partagée par les décorations
  * posées après la composition (langue, limites, prix au kilo, tarification) :
  * une seule définition de « quel article est derrière cette vignette ».
  */

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * **Les articles sur mesure et leur réservation**, vus du back-office (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1a).
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1a).
  *
  * Un article peut être réservé à une liste de sociétés. Depuis R3-1
  * (2026-11-02, § 13), « sur mesure » est un FAIT de la fiche du référentiel

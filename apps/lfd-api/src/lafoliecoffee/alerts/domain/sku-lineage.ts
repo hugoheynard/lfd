@@ -1,5 +1,5 @@
 /**
- * **L'historique d'un article, lignée comprise** (`plan-pro-voit-les-declinaisons.md`,
+ * **L'historique d'un article, lignée comprise** (`les-declinaisons.md`,
  * L7d-bis) — le calcul pur.
  *
  * Une ligne passée sous une ancienne référence compte pour chaque SKU évalué

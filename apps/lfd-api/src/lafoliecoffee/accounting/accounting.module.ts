@@ -393,7 +393,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...COLLECTION_PROCEDURE_PROVIDERS,
     ...ACCOUNT_BANK_EXPORT_PROVIDERS,
     ...COLLECTION_RETURN_PROVIDERS,
-    // Le prélèvement d'essai et nos établissements (plan `plan-prelevement-d-essai.md`).
+    // Le prélèvement d'essai et nos établissements (`prelevement-sepa.md` § 7 bis).
     ...COLLECTION_TEST_PROVIDERS,
     // La constitution automatique (PA3).
     { provide: CollectionAutopilotRuns, useClass: PrismaCollectionAutopilotRuns },

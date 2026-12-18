@@ -9,7 +9,7 @@ import {
 import { revisedShelfClaimOf, shelfClaimOf, type ShelfClaimSource } from "../shelf-circuit.js";
 
 /**
- * **Le point d'une prise sur stock** (plan-livraison-du-jour-sur-stock.md,
+ * **Le point d'une prise sur stock** (limites-de-commande/jour-meme-sur-stock.md,
  * § 4.2, lot D1) : la vitrine source quand la commande la porte, sinon son
  * point de retrait — le repli des commandes d'avant la colonne.
  *

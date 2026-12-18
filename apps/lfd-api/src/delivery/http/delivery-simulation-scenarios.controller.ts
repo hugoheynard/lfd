@@ -23,7 +23,7 @@ import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **Les scénarios du simulateur** — Livraison → Simulateur
- * (`plan-preparation-de-tournee.md`, lot 9, L9-C7). Lire sous
+ * (`preparer-la-tournee.md`, lot 9, L9-C7). Lire sous
  * `delivery_rounds:read`, écrire sous `delivery_rounds:write` : le verbe HTTP
  * dit l'action, et il ne ment sur aucune route ici. Il n'injecte que les bus.
  */

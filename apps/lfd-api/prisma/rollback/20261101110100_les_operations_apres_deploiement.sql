@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261101110100_les_operations_apres_deploiement
--- (documentation/ops/plan-operations-apres-deploiement.md, § 7.3).
+-- (documentation/ops/les-operations-apres-deploiement.md, § 7.3).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. Il se joue À LA MAIN, une fois,
 -- par l'URL DIRECTE. La migration reste inscrite « appliquée ».

@@ -18,7 +18,7 @@ export class SetProductionReferenceCommand {
 
 /**
  * Pose la référence de modèle d'un produit que la Folie Shop produit —
- * patron, fiche technique — et son atelier, ou l'efface (`plan-catalogue.md`,
+ * patron, fiche technique — et son atelier, ou l'efface (`le-catalogue.md`,
  * § 5.4). La même renvoyée ne s'écrit pas.
  */
 @CommandHandler(SetProductionReferenceCommand)

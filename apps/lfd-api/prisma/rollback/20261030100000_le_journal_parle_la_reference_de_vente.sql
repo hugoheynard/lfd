@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261030100000_le_journal_parle_la_reference_de_vente
--- (documentation/catalogue/plan-defaut-sous-sa-reference.md, § 16).
+-- (documentation/catalogue/les-declinaisons.md, § 16).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. Il se joue À LA MAIN, une fois,
 -- par l'URL DIRECTE, AVEC le retour arrière de la bascule

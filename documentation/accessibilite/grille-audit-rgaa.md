@@ -116,7 +116,7 @@ axe, écrans hors de la porte, onglets et toasts), décidé par Hugo le
 1. **Les textes alternatifs des images**, à saisir dans le back-office
    (Médiathèque → une image → « texte alternatif », fr/en/it). La lecture
    neutralise déjà l'ancien repli sur l'URL
-   ([`../mediatheque/plan-alternatives-urls.md`](../mediatheque/plan-alternatives-urls.md)),
+   ([`../mediatheque/mediatheque.md`](../mediatheque/mediatheque.md), § 4 « Une alternative qui n’est qu’une URL ne décrit rien »),
    mais une image sans description reste muette pour un lecteur d'écran. Les
    outils agent « décrire » peuvent proposer un premier jet, à relire.
 2. **L'audit complet sur la grille** : les 106 critères sur les 12 pages de

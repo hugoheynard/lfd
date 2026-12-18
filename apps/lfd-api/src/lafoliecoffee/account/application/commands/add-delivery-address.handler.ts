@@ -29,8 +29,7 @@ const ADD_DELIVERY_GESTURE = "account.add-delivery-address";
  * le défaut — notamment quand c'est la première, cas qu'aucun écran ne demande
  * mais que le modèle exige.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) —
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) —
  * sous le nom du geste staff jumeau, sans coordonnée.
  *
  * **Une fois par intention** : la clé de l'écran est réclamée après le mur et

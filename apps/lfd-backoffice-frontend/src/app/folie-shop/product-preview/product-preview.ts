@@ -19,7 +19,7 @@ export interface ProductPreviewData {
 
 /**
  * **L'aperçu d'un produit** tel que la boutique le présentera
- * (`plan-catalogue.md`, § 8.0, C9d) : nom, prix « à partir de », pastilles des
+ * (`le-catalogue.md`, § 8.0) : nom, prix « à partir de », pastilles des
  * couleurs, galerie de la couleur choisie, tailles, formats, composition,
  * entretien, coupe. Rendu à partir de la vue d'administration déjà chargée :
  * **aucun appel**. Aucun composant de la boutique du café n'est repris (§ 1) ;

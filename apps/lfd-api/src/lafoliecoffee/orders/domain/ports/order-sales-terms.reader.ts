@@ -10,7 +10,7 @@ export interface SalesTermsInForce {
 
 /**
  * Port de **lecture** des CGV en vigueur, vu depuis la passation (plan
- * `documentation/legal/plan-cgv-par-audience.md`, C4, C4′). Implémenté par le
+ * `documentation/legal/cgv-par-audience.md`, « La version sur la commande »). Implémenté par le
  * contexte du contenu, qui tient les textes et leurs PDF.
  *
  * Rend toujours une réponse : un texte jamais rédigé rend deux `null`, et la

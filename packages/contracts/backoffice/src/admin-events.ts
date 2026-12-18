@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * **Les événements et leurs fiches de fonction** — le contrat des routes
- * `/admin/events` (`documentation/evenements/plan-evenements.md`, E1–E2).
+ * `/admin/events` (`documentation/evenements/les-evenements.md`, § 4).
  *
  * Le contrat ne tient que la FORME : un nom vide, une date qui n'existe pas
  * (30 février) ou une fiche qui n'est pas un PDF sont refusés par le domaine,

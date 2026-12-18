@@ -2,7 +2,7 @@ import type { ReservedVisibility } from "@lfd/backoffice-contracts";
 
 /**
  * Port d'**écriture** de la visibilité d'un article réservé (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, § 4, lot L1a).
+ * `documentation/catalogue/le-sur-mesure.md`, § 4, lot L1a).
  *
  * Une colonne écrite à partir de primitives, et c'est voulu : aucune règle ne
  * peut refuser cette écriture (« CRUD, pas d'agrégat », § 4). L'existence de

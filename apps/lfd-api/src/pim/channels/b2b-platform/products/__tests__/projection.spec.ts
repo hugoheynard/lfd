@@ -99,7 +99,7 @@ describe("projectVariant", () => {
     expect(v).toMatchObject({ saleUnit: "weight", weightMinGrams: 200, weightStepGrams: 100 });
   });
 
-  /** Fil v15 (`plan-quantite-minimale.md`, M2) : les minimums de l'instantané. */
+  /** Fil v15 (`la-quantite-minimale.md`, M2) : les minimums de l'instantané. */
   it("porte la quantité minimale de la déclinaison, aucun minimum compris", () => {
     const grid = { pro: 6, public: 2 };
 
@@ -244,7 +244,7 @@ describe("projectVariant", () => {
   });
 
   /**
-   * Retourné le 2026-10-27 (règle B de `plan-allergenes-jamais-bloquants.md`) :
+   * Retourné le 2026-10-27 (règle B de `pim/data-model/05-allergenes-gs1-inco.md`) :
    * « aucune fiche » ne part plus à `null` mais par PRÉCAUTION — et c'est le
    * drapeau, pas la liste, qui la distingue de « fiche sans allergène ».
    */
@@ -292,7 +292,7 @@ describe("vatOf", () => {
 
 /**
  * Les libellés que le client lit, langue par langue
- * (`documentation/pim/plan-allergenes-en-boutique.md`, 2026-10-27) : le
+ * (`documentation/pim/data-model/05-allergenes-gs1-inco.md`, 2026-10-27) : le
  * référentiel les nomme, la boutique ne recopie aucun dictionnaire.
  */
 describe("projectVariant — les libellés par langue", () => {

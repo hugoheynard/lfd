@@ -58,7 +58,7 @@ export type OccurrencePlacementOutcome =
 
 /**
  * **« Passe cette échéance »** — déclaré par les paniers récurrents,
- * implémenté par le commerce (plan `plan-bloc-recurrent.md`, § 6.1). Le bloc
+ * implémenté par le commerce (`commandes/paniers-recurrents/les-paniers-recurrents.md`). Le bloc
  * ne sait pas ce qu'est une commande.
  *
  * **Une échéance, au plus une commande** — tenu par le commerce, en base : la

@@ -15,7 +15,7 @@ import {
  * règle (`OrderAccessReader` + `isOrderVisible`, celle de `GetOrderHandler` —
  * vérifié le 2026-10-21) : aucune requête sur leurs tables d'ici, aucune
  * seconde règle. L'`owner`/`admin` du principal signale donc sur la
- * commande d'un site (lot C1 de `plan-commandes-des-sites.md`).
+ * commande d'un site (`commandes-des-sites.md`).
  */
 @Injectable()
 export class OrderReportableOrderReader extends ReportableOrderReader {

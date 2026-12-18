@@ -35,7 +35,7 @@ export interface LivePromotion {
   readonly label: PromotionLabel;
   /** Les libellés Particuliers / Pros ; l'acheteur lit celui de son audience (§ 15.8). */
   readonly audienceLabels: PromotionAudienceLabels;
-  /** Le texte sur les vignettes ; `null` = la valeur seule (`plan-texte-de-la-vignette.md`). */
+  /** Le texte sur les vignettes ; `null` = la valeur seule (`promotions.md`, § 2.20). */
   readonly tileText: PromotionTileText | null;
   readonly effect: PromotionEffect;
   /** « Cumulable » (§ 16) — aux deux points depuis M7 (§ 18.6). */
@@ -102,7 +102,7 @@ export interface AdmittedPromotion extends LivePromotion {
  * pause posée avant l'instant l'éteint, une pause posée après ne dit rien de
  * cet instant. Le public admet si **au moins une** de ses cibles admet (§ 15.6).
  *
- * Les jours et heures (`plan-jours-et-heures.md`, § 8) se jugent à l'instant
+ * Les jours et heures (`promotions.md`, § 2.18) se jugent à l'instant
  * que la promotion choisit : `at` — la commande — ou `handoverAt`, le début
  * du créneau choisi (sa fin sans début) ; `null` = aucun créneau connu, et
  * une promotion jugée au créneau ne s'applique pas.

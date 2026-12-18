@@ -642,7 +642,7 @@
       "colonne": "events.event.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`created_by`) sur `event` (`evenements/plan-evenements.md`).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`created_by`) sur `event` (`evenements/les-evenements.md`).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -651,7 +651,7 @@
       "colonne": "events.function_sheet.uploaded_by",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`uploaded_by`) sur `function_sheet` (`evenements/plan-evenements.md`).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`uploaded_by`) sur `function_sheet` (`evenements/les-evenements.md`).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -1353,7 +1353,7 @@
       "colonne": "public.catalog_item_reservations.reserved_by",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a réservé un article sur mesure à une société (`plan-articles-sur-mesure.md` § 4).",
+      "finalite": "Tracer quel membre du staff a réservé un article sur mesure à une société (`le-sur-mesure.md` § 4).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -1443,7 +1443,7 @@
       "colonne": "public.collection_batch.rejected_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a déclaré le fichier du lot rejeté par la banque (`rejected_by_staff_id`) sur `collection_batch` — même finalité que ses voisines (plan-lot-rejete-par-la-banque, Q6, Hugo 2026-10-23).",
+      "finalite": "Tracer quel membre du staff a déclaré le fichier du lot rejeté par la banque (`rejected_by_staff_id`) sur `collection_batch` — même finalité que ses voisines (procedure-de-prelevement.md § 4.1 bis, Q6, Hugo 2026-10-23).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -1452,7 +1452,7 @@
       "colonne": "public.collection_batch.rejection_reason",
       "personne": "staff",
       "categorie": "contenu",
-      "finalite": "Le motif du rejet du fichier par la banque, recopié par le staff de l'accusé PSR1 : un texte libre, qui peut nommer une personne (plan-lot-rejete-par-la-banque, Q6, Hugo 2026-10-23).",
+      "finalite": "Le motif du rejet du fichier par la banque, recopié par le staff de l'accusé PSR1 : un texte libre, qui peut nommer une personne (procedure-de-prelevement.md § 4.1 bis, Q6, Hugo 2026-10-23).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -1515,7 +1515,7 @@
       "colonne": "public.invoice_v1_conversion_run.opened_by",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Dire quel membre du staff a ouvert en dernier la conversion des factures v1 (`invoice_v1_conversion_run`, plan-conversion-au-back-office.md § 4). Une seule ligne, réécrite à chaque ouverture ; la trace durable du geste est au journal d'activité (`invoice.v1_conversion_opened`). Aucune durée n'est encore décidée.",
+      "finalite": "Dire quel membre du staff a ouvert en dernier la conversion des factures v1 (`invoice_v1_conversion_run`, le-bloc-invoicing.md § 5.1). Une seule ligne, réécrite à chaque ouverture ; la trace durable du geste est au journal d'activité (`invoice.v1_conversion_opened`). Aucune durée n'est encore décidée.",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -2424,7 +2424,7 @@
       "colonne": "public.legal_document_files.uploaded_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a déposé un PDF de référence des CGV (`legal/plan-cgv-par-audience.md`, C3′) ; la ligne ne se supprime pas, comme le PDF.",
+      "finalite": "Tracer quel membre du staff a déposé un PDF de référence des CGV (`legal/cgv-par-audience.md`, « Le PDF de référence ») ; la ligne ne se supprime pas, comme le PDF.",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3462,7 +3462,7 @@
       "colonne": "public.own_establishment.declared_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`declared_by_staff_id`) sur `own_establishment` — déclarer une société parmi nos établissements (plan-prelevement-d-essai.md).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`declared_by_staff_id`) sur `own_establishment` — déclarer une société parmi nos établissements (prelevement-sepa.md § 7 bis).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3471,7 +3471,7 @@
       "colonne": "public.own_establishment.withdrawn_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`withdrawn_by_staff_id`) sur `own_establishment` — la retirer de nos établissements (plan-prelevement-d-essai.md).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`withdrawn_by_staff_id`) sur `own_establishment` — la retirer de nos établissements (prelevement-sepa.md § 7 bis).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3480,7 +3480,7 @@
       "colonne": "public.collection_test.created_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `collection_test` — générer un prélèvement d'essai (plan-prelevement-d-essai.md).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `collection_test` — générer un prélèvement d'essai (prelevement-sepa.md § 7 bis).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3489,7 +3489,7 @@
       "colonne": "public.collection_test.return_recorded_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`return_recorded_by_staff_id`) sur `collection_test` — rattacher le retour bancaire d'un essai (plan-prelevement-d-essai.md).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`return_recorded_by_staff_id`) sur `collection_test` — rattacher le retour bancaire d'un essai (prelevement-sepa.md § 7 bis).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3498,7 +3498,7 @@
       "colonne": "public.collection_test.refund_recorded_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`refund_recorded_by_staff_id`) sur `collection_test` — marquer un essai remboursé (plan-prelevement-d-essai.md).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`refund_recorded_by_staff_id`) sur `collection_test` — marquer un essai remboursé (prelevement-sepa.md § 7 bis).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3516,7 +3516,7 @@
       "colonne": "public.collection_test_file.created_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `collection_test_file` — générer un envoi de prélèvement d'essai (plan-essai-a-plusieurs-debiteurs.md).",
+      "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `collection_test_file` — générer un envoi de prélèvement d'essai (prelevement-sepa.md § 7 bis).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -3525,7 +3525,7 @@
       "colonne": "public.collection_test_file.xml",
       "personne": "tiers",
       "categorie": "coordonnees-bancaires",
-      "finalite": "Le fichier pain.008 d'un envoi de prélèvement d'essai, gardé tel qu'il a été rendu : il porte en clair l'IBAN, le BIC et le nom de chaque établissement débité — des sociétés déclarées « à nous » (plan-prelevement-d-essai.md, plan-essai-a-plusieurs-debiteurs.md), qui peuvent être des entreprises individuelles. Gardé pour le retélécharger à l'identique et rapprocher un retour bancaire. Ne sort que sous `collection_test:write`.",
+      "finalite": "Le fichier pain.008 d'un envoi de prélèvement d'essai, gardé tel qu'il a été rendu : il porte en clair l'IBAN, le BIC et le nom de chaque établissement débité — des sociétés déclarées « à nous » (prelevement-sepa.md § 7 bis), qui peuvent être des entreprises individuelles. Gardé pour le retélécharger à l'identique et rapprocher un retour bancaire. Ne sort que sous `collection_test:write`.",
       "conservation": "a-decider",
       "purge": null,
       "information": false
@@ -3597,7 +3597,7 @@
       "colonne": "ops.post_deploy_runs.simulated_by",
       "personne": "staff",
       "categorie": "auteur-geste",
-      "finalite": "Tracer quel membre du staff a simulé puis appliqué une reprise de données après déploiement : seule la personne qui a simulé peut appliquer (`documentation/ops/plan-operations-apres-deploiement.md`, § 3.6).",
+      "finalite": "Tracer quel membre du staff a simulé puis appliqué une reprise de données après déploiement : seule la personne qui a simulé peut appliquer (`documentation/ops/les-operations-apres-deploiement.md`).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false

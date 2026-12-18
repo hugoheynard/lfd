@@ -90,7 +90,7 @@ describe("shopCatalogueOf — l'audience", () => {
 });
 
 /**
- * Les allergènes de la vitrine (`plan-allergenes-en-boutique.md`,
+ * Les allergènes de la vitrine (`pim/data-model/05-allergenes-gs1-inco.md`,
  * 2026-10-27) : des libellés, dans la langue de la requête, et rien quand le
  * commerce ne sait pas.
  */

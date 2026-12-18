@@ -2,7 +2,7 @@ import type { ShipmentRef } from "../../../production/channels/handover/index.js
 
 /**
  * **« Lesquels sont déjà remis ? »** — lu dans `order_handover` par
- * l'abonné du départ (`plan-depart-durable.md`, §5, B3).
+ * l'abonné du départ (`a-la-porte.md`, §5, B3).
  *
  * Un port de LECTURE à part d'`OrderHandoverRepository` (ISP) : l'abonné ne
  * grave rien, il trie. Un envoi remis avant que le départ ne soit livré

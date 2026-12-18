@@ -248,5 +248,3 @@ rendez-vous qui disparaît de l'historique d'un client.
 Il ne juge **pas** les indicateurs (cockpit, croissance, scoring, Lorenz,
 market) : hors périmètre demandé. Il ne cherche pas non plus les micro-défauts de
 composant — seulement les endroits où un flux ne se referme pas.
-
-Suite opérationnelle : [`../release-plan-2026-08.md`](../release-plan-2026-08.md).

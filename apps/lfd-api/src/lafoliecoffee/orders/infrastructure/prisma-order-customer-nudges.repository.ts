@@ -47,6 +47,7 @@ export class PrismaOrderCustomerNudgesRepository extends OrderCustomerNudgesRepo
         pickupRemindedByStaffId: true,
         delayWarnedAt: true,
         delayWarnedByStaffId: true,
+        settlementVenue: true,
       },
     });
     if (row === null) {
@@ -64,6 +65,7 @@ export class PrismaOrderCustomerNudgesRepository extends OrderCustomerNudgesRepo
         windowEnd: windowOf(fulfillmentOf(row.fulfillment))?.end ?? null,
         pickupReminder: traceOf(row.pickupRemindedAt, row.pickupRemindedByStaffId),
         delayWarning: traceOf(row.delayWarnedAt, row.delayWarnedByStaffId),
+        settlementVenue: row.settlementVenue,
       }),
       placedByUserId: row.placedByUserId,
       locale: orderLocaleOf(row.locale),

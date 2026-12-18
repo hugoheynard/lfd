@@ -10,8 +10,8 @@ import { handoverMomentOf } from "./handover-moment.js";
 import { weeklyMomentOfLocal } from "../../../shared/weekly-clock/weekly-clock.js";
 
 /**
- * **L9, le créneau** (`documentation/promotions/plan-jours-et-heures.md`,
- * § 8.2 et § 11) — une remise acquise pour une promotion jugée « au retrait »
+ * **L9, le créneau** (`documentation/promotions/promotions.md`, § 2.18)
+ * — une remise acquise pour une promotion jugée « au retrait »
  * (`handover_at`) l'a été pour le créneau choisi. Changer le jour ou la
  * tranche se juge contre les heures FIGÉES de la remise : dans les heures, la
  * remise suit ; hors des heures (ou sans créneau), refus nommé — jamais une

@@ -6,7 +6,7 @@ import type { PlanStop } from "../../../day/index.js";
 
 /**
  * **Pas d'arrêt avant l'heure limite** (Hugo, 2026-10-21 —
- * `limites-de-commande/plan-une-seule-heure.md` §4 Q1, §5).
+ * `fournil/arret-du-plan.md` §4 Q1, §5).
  *
  * Le plan d'une journée s'arrête tout seul à `closesAt` (`planClosesAt`) ; un
  * arrêt demandé plus tôt est refusé, quel qu'en soit l'auteur. Le même seuil

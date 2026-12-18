@@ -33,7 +33,7 @@ import { FunctionSheetsCard } from '../function-sheets-card/function-sheets-card
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **Un événement** (`documentation/evenements/plan-evenements.md`, E1–E2) — son
+ * **Un événement** (`documentation/evenements/les-evenements.md`, § 4) — son
  * nom et sa date, modifiables, et ses fiches de fonction. Un événement archivé
  * ne bouge plus : le serveur le refuse, l'écran ne le propose pas.
  */

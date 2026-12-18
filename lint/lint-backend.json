@@ -159,7 +159,7 @@
       "script": "dev-toolbox/gates/no-role-grants-in-migrations.mjs",
       "holds": "Une migration ajoute une ressource, jamais un droit à un rôle.",
       "since": "2026-10-01",
-      "doc": "documentation/livraisons/droits/plan-droits-par-geste.md",
+      "doc": "documentation/livraisons/droits/droits-par-geste.md",
       "watch": ["apps/lfd-api/prisma/migrations/**"]
     },
     {
@@ -183,7 +183,7 @@
       "script": "dev-toolbox/gates/route-collisions.mjs",
       "holds": "Deux contrôleurs de l'API ne résolvent jamais la même méthode HTTP sur le même chemin complet (préfixe RouterModule, @Controller, décorateur de méthode) : Nest servirait le premier et tairait l'autre.",
       "since": "2026-12-13",
-      "doc": "documentation/folie-shop/plan-catalogue.md",
+      "doc": "documentation/folie-shop/le-catalogue.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -836,7 +836,7 @@
       "script": "dev-toolbox/gates/database-clients.mjs",
       "holds": "Aucun client de base hors de `platform/database/` et de la connexion d'écoute des estampilles (`platform/cache/pg-stamp-feed.ts`) : ni import du paquet `pg`, ni `new Client` / `new Pool`, ni second `PrismaClient` — un second client écrirait sans que le signal d'écriture le voie.",
       "since": "2026-12-05",
-      "doc": "documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md",
+      "doc": "documentation/caching-usage/les-lecteurs-du-staff.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/database-clients.mjs"]
     },
     {

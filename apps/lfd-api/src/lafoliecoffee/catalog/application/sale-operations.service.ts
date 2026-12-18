@@ -131,7 +131,7 @@ export class SaleOperations {
   /**
    * Les articles du panier qui ne se vendent QUE par une opération (D3).
    *
-   * Lu en lecteur `staff` de l'audience (`plan-articles-sur-mesure.md`, § 6) :
+   * Lu en lecteur `staff` de l'audience (`le-sur-mesure.md`, § 6) :
    * ce service ne liste rien à un client, il répond sur les SKU que le panier
    * porte déjà. Le mur des réservations est tenu par la porte du prix
    * (`OrderLinePricing`), que la caisse et le devis passent de toute façon.

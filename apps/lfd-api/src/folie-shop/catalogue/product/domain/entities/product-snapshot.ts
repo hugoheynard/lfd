@@ -8,7 +8,7 @@ import type { Fitting, GarmentSheet } from "./product-presentation.js";
 import type { Variant } from "./variant.js";
 
 /**
- * Où en est un produit (`plan-catalogue.md`, § 5.7) :
+ * Où en est un produit (`le-catalogue.md`, § 5.7) :
  *
  * - `draft` : en préparation, modifiable ;
  * - `published` : en ligne, dans la boutique ; il y entre par la règle de

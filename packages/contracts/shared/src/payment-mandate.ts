@@ -123,7 +123,7 @@ export interface PaymentMandateView {
 /**
  * Ce que le **client** voit de son mandat — `GET /companies/:companyId/mandate`.
  *
- * Plan `documentation/comptabilite/mandat/plan-mandat-client.md`, fin du §9 (2026-09-14).
+ * `documentation/comptabilite/mandat/le-mandat-cote-client.md` (2026-09-14).
  *
  * Plus étroite que {@link PaymentMandateView}, et chaque absence est voulue :
  * ni `last4`, ni `bankCode`, ni `country` — le client a déjà sa carte RIB, et

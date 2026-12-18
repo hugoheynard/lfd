@@ -14,7 +14,7 @@ import { PostDeployStore } from '../post-deploy.store';
 /**
  * **Après déploiement** : les reprises de données que le dernier déploiement
  * attend, simulées puis appliquées d'ici plutôt que depuis un poste
- * (`documentation/ops/plan-operations-apres-deploiement.md`).
+ * (`documentation/ops/les-operations-apres-deploiement.md`).
  *
  * L'ordre est celui du serveur, qui est l'ordre d'exécution. Ouvrir la page
  * relit l'état — c'est la seule lecture qu'une navigation déclenche.

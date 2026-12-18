@@ -79,7 +79,7 @@ export interface OrderFulfillmentInput {
    * L'adresse du CARNET dont vient `deliveryAddress`, ou `null` si elle a été
    * dictée à la volée. Le snapshot reste ce qui est livré ; le lien sert à
    * relire ce que l'adresse dit AUJOURD'HUI — consignes, procédure, GPS —
-   * sur la feuille de route (`plan-preparation-de-tournee.md`, lot 1).
+   * sur la feuille de route (`preparer-la-tournee.md`, lot 1).
    *
    * L'appelant ne la passe qu'après l'avoir lue sous le mur de la société
    * (`DeliveryDefaults.bookAddressId`) ; l'agrégat refuse, lui, un lien sans
@@ -232,7 +232,7 @@ export interface DraftOrderInput {
   readonly voucher: OrderVoucher | null;
   /**
    * Les CGV en vigueur pour l'audience qui a tarifé la commande, lues par
-   * l'appelant (plan `legal/plan-cgv-par-audience.md`, C4′). L'agrégat les
+   * l'appelant (doc `legal/cgv-par-audience.md`, « La version sur la commande »). L'agrégat les
    * fige : une révision écrite demain ne réécrit pas ce que la commande portait.
    */
   readonly salesTerms: OrderSalesTerms;
@@ -352,6 +352,10 @@ export interface OrderToPlace {
   readonly paymentStatus: PaymentStatus;
   /** Où le règlement se fera hors de chez nous, `null` sinon (cf. `SettlementVenue`). */
   readonly settlementVenue: SettlementVenue | null;
+  /** L'application tierce (`third_party_app` seulement, sinon trois `null`) : id, nom copié, référence. */
+  readonly thirdPartyAppId: string | null;
+  readonly thirdPartyAppName: string | null;
+  readonly thirdPartyOrderReference: string | null;
   /** Le règlement voulu à la passation, `null` sinon (cf. `IntendedSettlement`). */
   readonly intendedSettlement: IntendedSettlement | null;
   /** Le port offert d'une commande issue d'un reliquat, figé à la passation. */

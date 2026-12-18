@@ -72,7 +72,7 @@ export interface RevisableOrder {
    * pour que la commande reste offerte (`offerCarriedOn`).
    */
   readonly offer?: OrderOfferReason;
-  /** Où le règlement se fera hors de chez nous, figé à la passation — `shop_till`, ou `null`. */
+  /** Où le règlement se fait hors de chez nous, figé à la passation (`SettlementVenue`), ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
   /**
    * Le règlement voulu à la passation, `null` avant la colonne : une commande

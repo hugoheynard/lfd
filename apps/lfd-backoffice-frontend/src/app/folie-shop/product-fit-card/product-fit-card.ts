@@ -45,7 +45,7 @@ export function fitPayloadOf(
 }
 
 /**
- * **La coupe et le mannequin** (`plan-catalogue.md`, § 5.5) : une coupe de la
+ * **La coupe et le mannequin** (`le-catalogue.md`, § 5.5) : une coupe de la
  * liste fermée, et la taille que porte le mannequin avec sa hauteur. La
  * taille se prend dans la grille du produit, retirées exclues ; sans grille,
  * pas de mannequin. Joue son geste elle-même.

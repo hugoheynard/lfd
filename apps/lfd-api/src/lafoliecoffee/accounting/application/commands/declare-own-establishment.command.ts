@@ -1,6 +1,6 @@
 /**
  * Déclare une société cliente parmi nos établissements (plan
- * `plan-prelevement-d-essai.md`, Q1) — la seule porte du prélèvement d'essai.
+ * `prelevement-sepa.md` § 7 bis) — la seule porte du prélèvement d'essai.
  */
 export class DeclareOwnEstablishmentCommand {
   constructor(

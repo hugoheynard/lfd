@@ -58,7 +58,7 @@ flowchart LR
 - **Le comptoir crée déjà des clients** : `register-counter-particular`
   (particuliers) et `admin-counter-customers.controller.ts` (lecture).
   Aucune création de société pro au comptoir.
-- **La règle du 2026-11-05** (`plan-pros-en-cours-d-inscription.md` § 0 bis) :
+- **La règle du 2026-11-05** (`pros-en-cours-d-inscription.md`, Partie 1) :
   « le seul truc qu'on ne peut pas faire sur un pending, c'est au compte ».
   **Elle reste vraie** : un compte ouvert au comptoir n'est pas un pending.
 
@@ -94,7 +94,7 @@ vérifier »).
   période close reste-t-elle facturable plus tard ?).
 - **Transitions** : `counter_opened → pending` (le commerce complète la
   fiche ; le parcours d'activation normal reprend) ou `→ active` directement
-  si le verdict d'activation existant (`plan-mon-compte-a-completer.md`) est
+  si le verdict d'activation existant (`mon-compte-ce-qui-manque.md`) est
   vert — aucune garde neuve ; `→ terminated` comme les autres. Jamais
   `pending → counter_opened`.
 - **Audience** : pro (`audienceOf` rend `b2b`), comme un pending.

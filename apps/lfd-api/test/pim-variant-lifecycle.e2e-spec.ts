@@ -1,6 +1,6 @@
 /**
  * E2E — **archiver, détacher, désarchiver une déclinaison**
- * (`documentation/catalogue/plan-gestes-de-declinaison.md`, G1 à G3), et en
+ * (`documentation/catalogue/les-declinaisons.md`, G1 à G3), et en
  * faire la déclinaison par défaut (G4).
  *
  * Ce que seul ce niveau prouve : que `is_discontinued` et la filiation
@@ -228,7 +228,7 @@ describe("faire d'une déclinaison un produit", () => {
 describe("faire d'une déclinaison la déclinaison par défaut", () => {
   /**
    * Fermé du L1 à la bascule de la référence du défaut, rouvert par elle
-   * (`plan-defaut-sous-sa-reference.md`, L3) : le défaut se vend sous sa
+   * (`les-declinaisons.md`, L3) : le défaut se vend sous sa
    * propre référence, et en changer ne déplace plus rien de vendu.
    */
   it("bascule le défaut, lui donne en propre le tarif qu'elle suivait, et le commerce le lit", async () => {

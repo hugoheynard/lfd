@@ -29,7 +29,7 @@ import {
  * S4, S7, S8, lot A2), à l'heure de la maison.
  *
  * Depuis le 2026-10-21, l'heure limite générale déclenche tout
- * (`limites-de-commande/plan-une-seule-heure.md` §5) : pour le LENDEMAIN,
+ * (`fournil/arret-du-plan.md` §5) : pour le LENDEMAIN,
  * passé la fin du rattrapage de la règle générale pour lui, UNE tentative par
  * journée — la vraie clôture, balayage compris — dont la trace est prise en
  * base avant d'agir ; rien un jour fermé, rien sans heure limite posée. Plus

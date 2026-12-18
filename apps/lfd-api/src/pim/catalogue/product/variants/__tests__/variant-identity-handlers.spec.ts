@@ -12,7 +12,7 @@ import { SetVariantShopNameCommand, SetVariantShopNameHandler } from "../set-var
 
 /**
  * Les deux gestes sur le nom d'une déclinaison
- * (`plan-identite-de-declinaison.md`, § 3) : le crayon (libellé interne, fait
+ * (`les-declinaisons.md`, § 3) : le crayon (libellé interne, fait
  * nouveau, rien au catalogue) et la carte « Identité de la déclinaison » (nom
  * de boutique, `variant.renamed` inchangé, émis au catalogue).
  */

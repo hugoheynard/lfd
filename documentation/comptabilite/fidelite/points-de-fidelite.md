@@ -68,13 +68,13 @@ migration `20260926160000_la_fidelite`, purement additive).
 | `open_to_public`                    | la clientèle publique gagne et convertit                                       |
 | `open_to_pro`                       | la clientèle pro — **refusée à l'écriture** (§7)                               |
 | `voucher_validity_days`             | durée de validité d'un bon (365 au premier enregistrement proposé par l'écran) |
-| `public_opened_at`                  | la **première** ouverture au public — posée une fois, jamais effacée (R4)      |
+| `public_opened_at`                  | la **première** ouverture au public — posée une fois, jamais effacée (§ 4)     |
 | `welcome_bonus_points`              | le bonus de bienvenue : `NULL` = aucun, sinon un entier > 0 (`CHECK`)          |
 | `welcome_bonus_since`               | posé chaque fois que le bonus passe de `NULL` à un nombre                      |
 | `updated_at`, `updated_by_staff_id` | qui a posé le réglage, et quand                                                |
 
 Les trois colonnes du milieu viennent de `20261011210100_le_bonus_de_bienvenue`
-(lot B du [plan bienvenue](plan-bienvenue-et-invite-rattache.md)). Les deux
+(§ 4 bis). Les deux
 instants ne se saisissent pas : `LoyaltySettings.configure` les déduit du
 réglage relu, à chaque enregistrement. La reprise a posé `public_opened_at` =
 `updated_at` sur une ligne déjà ouverte au public — une approximation par
@@ -156,7 +156,7 @@ vident d'abord les deux tables de fidélité, par un seul `TRUNCATE`.
 - **Le titulaire** est `Order.companyId` pour `pro`, `Order.placedByUserId`
   pour `public`. Une `clientele` nulle (commandes d'avant ce champ) n'est
   jamais lue.
-- **Avant l'ouverture, rien** (R4 du plan bienvenue) : une commande de
+- **Avant l'ouverture, rien** : une commande de
   particulier dont l'instant de passation (`orders.created_at`, rendu par
   `CompletedOrderReader` en `placedAt`) précède `public_opened_at` ne
   rapporte rien, même rattrapée la nuit. Une fiche ancienne ne se crédite pas,
@@ -165,15 +165,14 @@ vident d'abord les deux tables de fidélité, par un seul `TRUNCATE`.
   passé **maintenant**.
 - **Un invité ne gagne rien** : `User.email` n'est pas unique, et ses points
   resteraient sur une fiche à laquelle personne ne peut se connecter.
-- **Un invité rattaché gagne** (depuis le 2026-10-11, lot A du
-  [plan bienvenue](plan-bienvenue-et-invite-rattache.md)) : quand sa première
+- **Un invité rattaché gagne** (§ 4 ter) : quand sa première
   entrée, par code e-mail ou Google, adresse prouvée, prend possession de
   l'unique fiche invité de son adresse, la fiche porte un `sub` et
   `buyerHasAccount` devient vrai pour toutes ses commandes. Ses commandes
   définitives sont créditées **aussitôt** (`GuestAccountClaimedEvent` →
   `credit-claimed-guest-points.handler.ts`, le rattrapage borné à ce
   titulaire) ; celles passées avant `public_opened_at` restent sans points
-  (R4). Le rattrapage de nuit reste le filet.
+  (règle ci-dessus). Le rattrapage de nuit reste le filet.
 
 ### Quand : une commande définitive
 
@@ -216,7 +215,6 @@ filet en base.
 
 ## 4 bis. Le bonus de bienvenue
 
-Bâti le 2026-10-11 (lot C du [plan bienvenue](plan-bienvenue-et-invite-rattache.md)).
 Une personne qui devient un compte reçoit une fois `welcome_bonus_points`, en
 une ligne `welcome` à son livre — titulaire `user`, toujours : il sert à ses
 commandes de particulier, quelle que soit la société qu'elle rejoint ensuite.
@@ -245,11 +243,11 @@ ne touche aucun bonus écrit.
 
 ### Quand
 
-| Déclencheur                                                  | Fichier                                            | Ce qu'il rattrape                               |
-| ------------------------------------------------------------ | -------------------------------------------------- | ----------------------------------------------- |
-| une création de compte (`UserRegisteredEvent`)               | `credit-welcome-bonus-on-registered.handler.ts`    | rien si l'adresse n'est pas encore prouvée      |
-| un invité devient un compte (`GuestAccountClaimedEvent`, R1) | `credit-welcome-bonus-on-guest-claimed.handler.ts` | le rattachement exige déjà la preuve            |
-| la passe de nuit                                             | `credit-pending-welcome-bonuses.handler.ts`        | l'abonné perdu, et l'adresse prouvée après coup |
+| Déclencheur                                                       | Fichier                                            | Ce qu'il rattrape                               |
+| ----------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------- |
+| une création de compte (`UserRegisteredEvent`)                    | `credit-welcome-bonus-on-registered.handler.ts`    | rien si l'adresse n'est pas encore prouvée      |
+| un invité devient un compte (`GuestAccountClaimedEvent`, § 4 ter) | `credit-welcome-bonus-on-guest-claimed.handler.ts` | le rattachement exige déjà la preuve            |
+| la passe de nuit                                                  | `credit-pending-welcome-bonuses.handler.ts`        | l'abonné perdu, et l'adresse prouvée après coup |
 
 Les deux abonnés sont en mémoire (même bloc que les comptes,
 `lint:durable-cross-block`) et passent par `BackgroundWork`. La création écrit
@@ -276,6 +274,71 @@ hors verrou (rien n'est verrouillé pour qui n'a rien à recevoir), puis :
 L'index unique `(user_id) WHERE kind = 'welcome'` est le filet : le dépôt
 traduit son refus en `WelcomeBonusAlreadyCreditedError`, que le crédit lit
 comme « déjà fait », pas comme une panne.
+
+## 4 ter. L'invité qui devient un compte
+
+**En simple.** Une personne qui a commandé sans compte, puis crée son compte
+avec la même adresse, **reprend ses commandes, avec leurs points** (décidé par
+Hugo le 2026-10-11). À condition de prouver qu'elle tient la boîte : connexion
+par code e-mail ou par Google. Elle reçoit aussi le bonus de bienvenue (§ 4 bis).
+
+```mermaid
+flowchart LR
+  P["Première entrée<br/>d'un sub inconnu"] --> Q{"adresse prouvée,<br/>code e-mail ou Google ?"}
+  Q -->|non| N["compte neuf"]
+  Q -->|oui| U{"exactement une<br/>fiche invité à l'adresse ?"}
+  U -->|non| N
+  U -->|oui| R["le sub est posé sur la fiche invité"]
+  R --> C["commandes définitives créditées aussitôt"]
+  R --> B["bonus de bienvenue"]
+```
+
+**Technique.**
+
+- **La règle** (`apps/lfd-api/src/lafoliecoffee/account/domain/services/guest-claim.ts`) :
+  `mayClaimGuestFile` exige une adresse non vide, prouvée par le jeton, et une
+  connexion de `GUEST_CLAIM_ROUTES` (`email_code`, `google`). Mot de passe et
+  Facebook ne rattachent pas. `soleGuestFile` : exactement une fiche invité à
+  l'adresse, sinon aucune.
+- **L'écriture** (`account/infrastructure/guest-account-claim.ts`) pose le
+  `sub` par une écriture conditionnelle (fiche encore sans `sub`) : deux
+  premières entrées concurrentes ne la prennent pas deux fois, la perdante
+  relit. Elle publie `GuestAccountClaimedEvent`
+  (`account/domain/events/guest-account-claimed.event.ts`), que la croissance
+  compte comme une inscription
+  (`growth/application/handlers/on-guest-account-claimed.handler.ts`).
+- **`users.became_account_at`** est posé à chaque passage d'une fiche à un
+  compte : création, rattachement, ouverture d'accès par le staff. C'est lui
+  que lit la passe de nuit du bonus, pas `created_at`.
+- **Les points** : `credit-points-on-guest-claimed.handler.ts` →
+  `CreditClaimedGuestPointsCommand`, le rattrapage borné au titulaire (§ 4) ;
+  le bonus : `credit-welcome-bonus-on-guest-claimed.handler.ts` (§ 4 bis).
+- **L'écran** : la confirmation d'une commande d'invité annonce les points
+  au futur (« cette commande vous rapportera N points ») et le bonus, lu par
+  le port `orders/domain/ports/welcome-bonus-preview.ts`.
+- **Les tests** : `apps/lfd-api/test/guest-account-claim.e2e-spec.ts`,
+  `apps/lfd-api/test/loyalty-welcome.e2e-spec.ts`.
+
+**Ce qui est accepté** (décidé par Hugo le 2026-10-11) :
+
+- toute commande anonyme qui porte une adresse est rangée sur la même fiche
+  invité, quel qu'en soit l'auteur ; le titulaire de la boîte en hérite au
+  rattachement, prénom, téléphone et adresses compris ;
+- les cas sans retour restent sur leur fiche : une inscription par mot de
+  passe à côté d'une fiche invité (aucun rattachement, ni alors ni plus tard),
+  une commande anonyme passée plus tard avec l'adresse d'un compte, une
+  commande anonyme en vol pendant le rattachement ;
+- une fiche passée compte par l'ouverture d'accès du staff est refusée à une
+  entrée par code (`AccountExistsUnderAnotherSignInError`).
+
+**Questions ouvertes** :
+
+- un geste staff « fusionner cette fiche invité dans ce compte » : non bâti ;
+- plusieurs fiches invité à la même adresse (antérieures au rangement par
+  adresse) ne se rattachent pas : leur nombre en production n'est pas mesuré ;
+- un point **offert** sans achat (le bonus) se traite-t-il comme un point
+  gagné pour la TVA du bon ? Question au cabinet
+  ([`question-cabinet-fidelite-et-cartes-cadeaux.md`](question-cabinet-fidelite-et-cartes-cadeaux.md)).
 
 ## 5. Convertir en bon de fidélité
 

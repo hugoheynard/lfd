@@ -56,7 +56,7 @@ const mineKeyOf = (workspace: string): ContextKey => ({ workspace, own: '' });
  * - sans compte : `POST /order-admission/guest`, pour l'adresse saisie, une
  *   fois par adresse — et seulement une fois la saisie complète.
  *
- * Depuis le 2026-10-28 (plan `plan-premier-jour-commandable.md`, lot J4), il
+ * Depuis le 2026-10-28 (`commandes/passation/ouverture-de-la-boutique.md`), il
  * demande AUSSI quand un premier jour commandable est posé pour la clientèle :
  * la réponse dit la date qui s'applique à CETTE personne (`null` si une
  * exemption la couvre), exposée par {@link firstServiceDay}.

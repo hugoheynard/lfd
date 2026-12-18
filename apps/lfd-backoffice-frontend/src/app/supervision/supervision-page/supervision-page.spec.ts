@@ -519,7 +519,7 @@ describe('SupervisionPage', () => {
   });
 
   /**
-   * Chaque renvoi a son droit depuis le 2026-10-01 (plan-droits-par-geste.md,
+   * Chaque renvoi a son droit depuis le 2026-10-01 (droits-par-geste.md,
    * 5.1) : qui ne tient que le retrait ne voit pas le renvoi vers la fournée.
    */
   it('ne montre que les renvois dont on tient le geste', async () => {

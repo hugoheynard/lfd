@@ -6,7 +6,7 @@ import type {
 
 /**
  * **Le texte d'une promotion sur les vignettes, côté écran**
- * (`documentation/promotions/plan-texte-de-la-vignette.md`) — pur : le
+ * (`documentation/promotions/promotions.md`, § 2.20) — pur : le
  * brouillon, son contrat, et l'aperçu de ce que la boutique lira.
  *
  * La borne et la règle « pas de traduction sans français » sont jugées par

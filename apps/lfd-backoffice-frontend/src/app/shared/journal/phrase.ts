@@ -8,8 +8,7 @@ import { formatCount, formatUnit } from './units';
 import { labelIn, stringDomain, type ValueDomain } from './values';
 
 /**
- * **Une phrase du journal, en segments** (D3 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`).
+ * **Une phrase du journal, en segments** (D3 du * `documentation/journalisation/architecture-journalisation.md`).
  *
  * Une phrase ne rend pas une chaîne : elle rend des segments — du texte, un nom
  * en gras, une valeur mise en forme, le sujet (lié à sa fiche quand une route
@@ -286,7 +285,7 @@ const UNNAMED_AUTHORS: Readonly<Record<ActorType, string>> = {
 
 /**
  * La **qualité** de l'auteur, dite après son nom (décision de Hugo du
- * 2026-10-30, §7 de `plan-phrases-du-journal.md`) : « staff LFD — Commercial »,
+ * 2026-10-30, §7 de `documentation/journalisation/architecture-journalisation.md`) : « staff LFD — Commercial »,
  * « staff LFD » sans fonction connue, « client pro » ou « client particulier »
  * — que l'API fige telle quelle dans `actorRole` pour un client. Une ligne
  * client d'avant n'en porte pas : rien plutôt qu'une qualité devinée.

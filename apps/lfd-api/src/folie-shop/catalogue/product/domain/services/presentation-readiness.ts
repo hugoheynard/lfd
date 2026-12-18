@@ -1,7 +1,7 @@
 import type { Product } from "../entities/product.js";
 
 /**
- * **Ce que la fiche et les galeries disent à la publication** (`plan-catalogue.md`,
+ * **Ce que la fiche et les galeries disent à la publication** (`le-catalogue.md`,
  * § 5.6) : deux questions pures, que la règle de publication posera. Elles
  * ne refusent rien ici — un brouillon incomplet s'enregistre — et c'est la
  * publication qui décide, avec le gabarit de la catégorie, si un manque

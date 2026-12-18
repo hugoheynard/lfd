@@ -1,6 +1,6 @@
 /**
  * Port de **lecture** de la lignée de détachement, déclaré par la
- * recommandation (`plan-pro-voit-les-declinaisons.md`, L7d-bis) : « vos
+ * recommandation (`les-declinaisons.md`, L7d-bis) : « vos
  * habituels » regroupe l'ancienne et la nouvelle référence d'une déclinaison
  * détachée sous la plus récente. Implémenté sur le catalogue, comme
  * `AudienceSkuReader`.

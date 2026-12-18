@@ -11,10 +11,9 @@ import {
 } from '@lfd/backoffice-contracts';
 
 /**
- * **La garde des outils agent des droits** (plan
- * `documentation/droits-et-permissions/plan-outils-agent-droits.md`, A4 et
- * corrections après vitruve) — ce que l'agent ne touche pas, même quand la
- * personne connectée le peut.
+ * **La garde des outils agent des droits** (doc
+ * `documentation/droits-et-permissions/outils-agent-droits.md`, « La garde ») —
+ * ce que l'agent ne touche pas, même quand la personne connectée le peut.
  *
  * Chaque fonction rend la RAISON du refus, ou `null`. Elle est consultée avant
  * tout appel d'écriture ; un refus n'envoie rien au serveur.

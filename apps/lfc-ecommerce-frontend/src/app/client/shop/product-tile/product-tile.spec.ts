@@ -123,7 +123,7 @@ describe('ProductTile', () => {
   });
 
   // Lot L10 du plan des promotions : une promotion d'acheminement se MENTIONNE,
-  // et le prix du rayon ne la compte pas. Depuis `plan-texte-de-la-vignette.md`,
+  // et le prix du rayon ne la compte pas. Depuis `promotions.md`, § 2.20,
   // elle se dit par son texte réglé, sinon par la valeur seule.
   it('mentionne le texte réglé, sinon la valeur seule, au prix inchangé', () => {
     const before = priceText();
@@ -568,7 +568,7 @@ describe('ProductTile', () => {
     });
   });
 
-  /** `plan-articles-sur-mesure.md`, L3 : visible, non commandable. */
+  /** `le-sur-mesure.md`, L3 : visible, non commandable. */
   describe('un article réservé à un autre compte', () => {
     const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
 

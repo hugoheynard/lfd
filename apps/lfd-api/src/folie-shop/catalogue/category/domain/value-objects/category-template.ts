@@ -2,7 +2,7 @@ import { Parcel } from "../../../shared/domain/parcel.js";
 import { InvalidCategoryTemplateError } from "../errors/category-errors.js";
 
 /**
- * Les axes sur lesquels un produit se décline (`plan-catalogue.md`, § 9.3),
+ * Les axes sur lesquels un produit se décline (`le-catalogue.md`, § 9.3),
  * dans leur ordre canonique : la taille, la couleur, le format.
  */
 export const VARIANT_AXES = ["size", "colour", "format"] as const;

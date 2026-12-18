@@ -10,7 +10,7 @@ const DURABLE_TYPES: ReadonlySet<string> = new Set(Object.values(CATALOGUE_DURAB
 
 /**
  * **Celui qui écrit les faits du catalogue dans la boîte d'envoi**
- * (`plan-catalogue.md`, § 6).
+ * (`le-catalogue.md`, § 6).
  *
  * Le module du catalogue lie le jeton `Journal` au journal que rend
  * {@link alongside} (`catalogue-channel.providers.ts`) : chaque fait qu'un

@@ -19,7 +19,7 @@ type OrderQuery = z.infer<typeof orderQuerySchema>;
 
 /**
  * **Les bacs déclarés** — lire, annuler
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 4,
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 4,
  * L4-C19, L4-C21 ; lot 4 bis, v2-4, tranche B).
  *
  * 🔴 Déclarer, partager et lister les moitiés libres ne passent plus par ici
@@ -35,7 +35,7 @@ type OrderQuery = z.infer<typeof orderQuerySchema>;
  * (Q21). Lire un bac ou les bacs d'une commande — la page imprimable, le QR
  * ouvert — n'écrit rien. Il n'injecte que les bus.
  *
- * 🔴 La porte s'ouvre AUSSI au colisage (2026-10-01, `documentation/livraisons/droits/plan-droits-par-geste.md`,
+ * 🔴 La porte s'ouvre AUSSI au colisage (2026-10-01, `documentation/livraisons/droits/droits-par-geste.md`,
  * 5.3) : chaque route exige `production_packing:write` OU
  * `delivery_loading:write`, sauf la fiche d'un bac (ci-dessous). On élargit la porte, on ne déplace aucun droit —
  * aucune dérogation n'a donc à fusionner.

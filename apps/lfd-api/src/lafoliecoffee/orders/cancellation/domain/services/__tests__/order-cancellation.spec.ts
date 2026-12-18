@@ -335,3 +335,22 @@ describe("plan E7 reliquat (L5a) — la commande en partie retirée", () => {
     );
   });
 });
+
+describe("cancellationOf — les règlements hors système", () => {
+  /**
+   * Régression : un prépayé en boutique tombait dans « au compte » (son
+   * statut est `not_required`), donc son e-mail disait « Rien ne sera facturé ».
+   */
+  it("🔴 une commande prépayée en boutique garde son régime, jamais « gratuite » ni au compte", () => {
+    const prepaid = state({ paymentStatus: "not_required", settlementVenue: "shop_till_prepaid" });
+    expect(cancellationOf(prepaid, BEFORE_INSCRIPTION)).toEqual({
+      cancellable: true,
+      regime: "shop_till_prepaid",
+    });
+  });
+
+  it("une commande d'application tierce s'annule sans rien chez nous, sans engagement comptable", () => {
+    const app = state({ paymentStatus: "not_required", settlementVenue: "third_party_app" });
+    expect(cancellationOf(app, BEFORE_INSCRIPTION)).toEqual({ cancellable: true, regime: "free" });
+  });
+});

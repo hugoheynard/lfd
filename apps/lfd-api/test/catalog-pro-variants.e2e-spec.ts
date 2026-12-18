@@ -1,5 +1,5 @@
 /**
- * E2E — **le pro voit les déclinaisons montrées** (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, L4).
+ * E2E — **le pro voit les déclinaisons montrées** (`documentation/catalogue/les-declinaisons.md`, L4).
  *
  * Ce que seul ce niveau prouve : que la déclinaison d'une fiche en vignette
  * traverse le vrai miroir jusqu'à la vitrine pro (quand elle a un prix pro et

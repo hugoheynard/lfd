@@ -15,7 +15,7 @@ export class RestoreProductVariantCommand {
 }
 
 /**
- * **Désarchive une déclinaison** (`plan-gestes-de-declinaison.md`, ajout du
+ * **Désarchive une déclinaison** (`les-declinaisons.md`, ajout du
  * 2026-10-29) : elle reprend son rang et sa référence, et revient en vente
  * selon l'état de la fiche — l'émission au catalogue la remet dans les faits.
  *

@@ -214,6 +214,54 @@ c'est voulu. Le panneau Visuels de la fiche n'en porte donc plus.
 Une image a **une** ligne : la lecture ne regroupe rien, la page est un
 `findMany` trié par date de dépôt (départagé par l'URL), le total un `count()`.
 
+### Une alternative qui n'est qu'une URL ne décrit rien
+
+**En simple.** Des images ont été rangées avec leur adresse en guise de
+description, et l'envoi du catalogue l'a recopiée dans les copies du commerce.
+Personne ne réécrit la base : chaque **lecture** traite une alternative qui ne
+décrit rien (une URL, un chemin, un nom de fichier) comme **absente**, et
+l'écran montre le champ vide, à remplir.
+
+**Technique.** La règle est `isDescriptiveAltText`
+(`packages/pim-contracts/src/media-alt.ts`).
+
+| Où                                         | Qui lit                                                                                                                             | Ce qui est servi                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `media.media_asset.alt`                    | `storedAlt` (`apps/lfd-api/src/media/domain/value-objects/alt-text.ts`)                                                             | `{ fr: "" }`, l'absence de la médiathèque |
+| `catalog_items.image_alt`, `thumbnail_alt` | `servedImageAlt` (`apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/catalog-image-alt.ts`), par les deux lecteurs du catalogue | `""`, l'absence que le commerce sert déjà |
+
+À l'écriture, une URL ou un nom de fichier est refusé comme description
+(`NonDescriptiveAltError`, 400, même fichier), et l'absence se range en
+source vide.
+
+**Pas de migration** (décidé le 2026-10-26) : un `update … set alt =
+'{"fr": ""}'` remplaçait le `jsonb` entier (traductions `en`/`it` écrasées),
+son retour arrière n'était pas borné, il n'aurait laissé aucun fait au
+journal ni aux copies du commerce — pour un gain nul, la lecture ne servant
+déjà plus l'URL.
+
+**Saisir les vrais textes** : Médiathèque → une image → panneau de détails,
+champ « texte alternatif » en français, anglais et italien (`PUT /media`) ;
+chaque saisie remplace la valeur stockée, URL comprise. Les outils agent
+([`outils-agent.md`](outils-agent.md)) savent aussi « décrire ». Une saisie
+publie le fait « visuels de la fiche » et la copie du commerce suit (§ 7).
+Pour réaligner toutes les copies d'un coup : Référentiel › Vue d'ensemble
+(`/pim/catalogue`) → « Tout réémettre », ou `POST /pim/channels/b2b/reemit`
+avec `{}` (une fiche : `{ "productId": "…" }`), droit `pim_channels:write`
+(`apps/lfd-api/src/pim/channels/b2b-platform/http/reemit.controller.ts`).
+
+**Ce qui reste à décrire** se mesure ainsi (la production n'est pas
+mesurée) ; une ligne du résultat est une image à décrire à l'écran, pas une
+donnée à corriger en base :
+
+```sql
+select id, url, alt
+from media.media_asset
+where btrim(alt->>'fr') = url
+   or alt->>'fr' ~* '^([a-z][a-z0-9+.-]*:|//)'
+   or alt->>'fr' ~* '\.(jpe?g|png|gif|webp|avif|svg|heic|heif|bmp|tiff?)$';
+```
+
 ---
 
 ## 5. Les gestes

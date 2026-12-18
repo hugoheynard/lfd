@@ -16,7 +16,7 @@ import { intentOptions } from '../shared/gesture-intents';
 
 /**
  * **Le prélèvement d'essai et nos établissements** (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`), sous
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis), sous
  * le droit `collection_test`.
  *
  * Le fichier porte l'IBAN du débiteur en clair : il se lit sous l'ÉCRITURE,

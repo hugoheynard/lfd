@@ -11,7 +11,7 @@ export interface CompanyOrderDayRange {
 
 /**
  * Le filtre de jour de « Mes commandes »
- * (`plan-recapitulatif-des-commandes.md`, §6.6). Le contrat n'a vérifié que
+ * (`commandes/boutique/le-recapitulatif-des-commandes.md`). Le contrat n'a vérifié que
  * la forme `AAAA-MM-JJ` ; ici, le jour doit exister au calendrier
  * (`addDays(day, 0)` normalise `2026-02-30` en `2026-03-02`) et le début ne
  * peut suivre la fin. Les jours se comparent comme des chaînes ISO.

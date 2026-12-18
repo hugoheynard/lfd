@@ -74,7 +74,7 @@ export interface OrderLineInput {
   /**
    * **L'article était-il « sur mesure » à la passation ?** Lu au catalogue par
    * la composition et scellé ici (plan
-   * `documentation/catalogue/plan-sur-mesure-partout.md`, M1) : le marqueur
+   * `documentation/catalogue/le-sur-mesure.md`, M1) : le marqueur
    * retiré demain ne réécrit pas la ligne d'hier. Absent ou `null` = on ne
    * savait pas (ligne fabriquée à la main, SKU que le catalogue ne connaît
    * pas, ligne écrite avant le lot) — jamais `false` inventé.

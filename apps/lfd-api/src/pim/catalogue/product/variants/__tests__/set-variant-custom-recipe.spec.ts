@@ -14,7 +14,7 @@ import {
 } from "../../shared/__tests__/audience-doubles.js";
 
 /**
- * La case « Sur mesure » d'une déclinaison (`plan-sur-mesure-par-declinaison.md`,
+ * La case « Sur mesure » d'une déclinaison (`le-sur-mesure.md`,
  * V1). Ce que ces cas tiennent : le geste passe par l'agrégat, s'écrit, s'émet
  * au catalogue — c'est le commerce qui en tire D3 — et se journalise, ou se
  * tait quand rien n'a bougé ; le défaut se coche comme ses sœurs.

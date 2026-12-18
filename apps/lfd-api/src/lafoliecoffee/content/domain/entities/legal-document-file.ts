@@ -39,7 +39,7 @@ export interface LegalDocumentFileState extends LegalDocumentFileDeposit {
 }
 
 /**
- * **Un PDF de référence des CGV** (plan `legal/plan-cgv-par-audience.md`, C3).
+ * **Un PDF de référence des CGV** (doc `legal/cgv-par-audience.md`, « Le PDF de référence »).
  *
  * Sa seule transition est d'être REMPLACÉ, une fois : rien d'autre ne bouge,
  * et la base le tient aussi (déclencheur sur `legal_document_files`). La clé de

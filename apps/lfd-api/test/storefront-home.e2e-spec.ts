@@ -163,7 +163,7 @@ describe("la page d'accueil", () => {
     );
 
     // `allergenDisplay` voyage sur toute page depuis le 2026-10-27
-    // (`plan-allergenes-en-boutique.md`) ; les portes restent à l'accueil seul.
+    // (`pim/data-model/05-allergenes-gs1-inco.md`) ; les portes restent à l'accueil seul.
     expect(home).toEqual({
       rows: 0,
       objects: [],

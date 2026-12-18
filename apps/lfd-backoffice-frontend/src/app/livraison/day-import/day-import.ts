@@ -21,7 +21,7 @@ import { DeliverySimulationScenariosService } from '../delivery-simulation-scena
 import { parisDayOf } from '../run-sheet';
 
 /**
- * **Partir d'une vraie journée** (`plan-preparation-de-tournee.md`, lot 9,
+ * **Partir d'une vraie journée** (`preparer-la-tournee.md`, lot 9,
  * L9-C8) : les livraisons du jour COPIÉES en arrêts inventés — aucun lien
  * vers les commandes. Remplacer un scénario modifié se confirme ; les
  * livraisons sans point sont listées à part, non chargées.

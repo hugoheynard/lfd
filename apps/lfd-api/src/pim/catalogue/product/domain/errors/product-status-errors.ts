@@ -121,7 +121,7 @@ function notDeletableMessage(status: string): string {
 }
 
 /**
- * On ne supprime que ce qui est archivé (`plan-effacer-une-fiche-archivee.md`,
+ * On ne supprime que ce qui est archivé (`la-fiche-supprimee.md`,
  * v4). Le message nomme le statut réel et le geste de sortie : une fiche en
  * vente s'archive d'abord, ce qui la retire du commerce.
  */

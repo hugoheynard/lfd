@@ -142,7 +142,7 @@ describe("CancelOrderByCustomerHandler — le délai P2 (C6.3)", () => {
     expect(factOf(scene).cancelledFromPrincipal).toBeNull();
   });
 
-  /** Lot C1 des sous-comptes (`plan-commandes-des-sites.md`, §7.9). */
+  /** Sous-comptes (`commandes-des-sites.md`, « L'annulation par le principal »). */
   it("admis par le compte PRINCIPAL : le fait porte le principal, pour le courriel et le journal", async () => {
     const principal = { companyId: "co_alpes", name: "Groupe Alpes" };
     const scene = handlerOf({

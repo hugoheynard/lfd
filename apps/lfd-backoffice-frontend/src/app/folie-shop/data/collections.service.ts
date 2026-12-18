@@ -29,7 +29,7 @@ function collectionPath(id: string): string {
 
 /**
  * **Les collections de la Folie Shop** — `/folie-shop/admin/collections`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.11). La collection se lit
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.11). La collection se lit
  * en un appel, ses produits dans l'ordre compris ; la déclaration porte une
  * clé d'intention.
  */

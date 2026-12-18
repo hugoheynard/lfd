@@ -77,7 +77,7 @@ describe('grantGroups', () => {
    *
    * `delivery_run_sheet` et `delivery_settings` l'ont fait passer à 32 le
    * 2026-09-29 : lire la feuille de route n'est pas régler la flotte
-   * (plan-preparation-de-tournee.md, lot 2, Q7).
+   * (preparer-la-tournee.md, lot 2, Q7).
    *
    * `delivery_rounds` l'a fait passer à 33 le même jour : composer les tournées
    * est un droit créé avec son écran (lot 3, Q12).
@@ -86,10 +86,10 @@ describe('grantGroups', () => {
    * n'est pas composer sa tournée (lot 4, Q21).
    *
    * `delivery_driving` l'a fait passer à 35 le 2026-10-01 : conduire sa
-   * tournée n'est pas la charger (plan-ma-tournee.md, MT-D1 v2). Puis à 41 le
+   * tournée n'est pas la charger (app-coursier-ma-tournee.md, MT-D1 v2). Puis à 41 le
    * même jour : `b2b_orders` découpé par geste (`b2b_place_order`, le plan,
    * la fiche, le colisage, le retrait) et les procédures de livraison
-   * (plan-droits-par-geste.md, DG-D1). Puis à 42 le même jour :
+   * (droits-par-geste.md, DG-D1). Puis à 42 le même jour :
    * `delivery_doorstep`, les gestes à la porte ne sont pas conduire
    * (a-la-porte.md, AP-D9). Puis à 44 le 2026-10-02 :
    * `delivery_decisions` (sorti de `b2b_companies`) et `delivery_proofs`
@@ -108,7 +108,7 @@ describe('grantGroups', () => {
    * motifs des demandes, sortis de `b2b_contact`. 56 le même jour :
    * `lfc_order_opening`, l'ouverture des commandes (plan-reglages-commandes.md, O0).
    * 57 le 2026-10-15 : `lfc_legal`, les mentions légales et le PDF des CGV,
-   * sortis de `b2b_settings` (legal/plan-cgv-par-audience.md, C0). 58 le même
+   * sortis de `b2b_settings` (legal/cgv-par-audience.md, « Le droit `lfc_legal` »). 58 le même
    * jour : `lfc_operations`, les opérations datées tenues au commerce
    * (operations-datees/plan-l-operation-passe-au-commerce.md, Q2). 59 le
    * 2026-10-16 : `lfc_catalog`, le catalogue publié, qui remplacera
@@ -128,11 +128,11 @@ describe('grantGroups', () => {
    * `production_resupply`, le réassort envoyé par le fournil
    * (reassort-boutiques/README.md, R1d). 65 le 2026-10-22 :
    * `collection_test`, le prélèvement d'essai
-   * (comptabilite/prelevement/plan-prelevement-d-essai.md). 66 le 2026-10-25 :
+   * (comptabilite/prelevement/prelevement-sepa.md § 7 bis). 66 le 2026-10-25 :
    * `b2b_orders_shortfall`, décider du départ incomplet
    * (plan E6 (`documentation/commandes/bon-de-livraison.md`), E6b). 67 le
    * 2026-10-30 : `lfc_made_to_order`, le sur mesure, détaché de `lfc_catalog`
-   * (catalogue/plan-articles-sur-mesure.md). 70 le 2026-11-08 : `mail_sends`,
+   * (catalogue/le-sur-mesure.md). 70 le 2026-11-08 : `mail_sends`,
    * le suivi des e-mails (mail/le-suivi-des-e-mails.md, T2). 71 le 2026-11-10 :
    * `card_payments`, les paiements par carte
    * (payment/le-bloc-payment.md, P1).
@@ -143,14 +143,14 @@ describe('grantGroups', () => {
    * `lfc_product_limit_override` (limites-de-commande/passer-outre-la-limite-d-un-produit.md)
    * et les modèles de réassort (reassort-boutiques). 77 le 2026-11-21 :
    * `b2b_order_review`, le visa des commandes
-   * (commandes/back-office/plan-visa-des-commandes.md, V1). 78 le 2026-11-22 :
+   * (commandes/back-office/le-visa-des-commandes.md, V1). 78 le 2026-11-22 :
    * `staff_notice_audiences`, les destinataires des avis
    * (payment/les-liens-de-paiement.md, P1c). 79 le 2026-11-23 :
    * `b2b_offer_order`, offrir une commande (commandes/passation/la-commande-offerte.md).
    * 80 le même jour : `exports`, les clés de l'export des ventes
    * (commandes/export/plan-export-des-ventes.md, E2). 81 le 2026-11-24 :
    * `pay_link_test`, le lien de paiement d'essai (payment/les-liens-de-paiement.md, § 4 bis).
-   * 82 le même jour : `events`, les événements (evenements/plan-evenements.md).
+   * 82 le même jour : `events`, les événements (evenements/les-evenements.md).
    * 83 : `b2b_in_house_payers`, les restaurants maison (restaurants-maison.md).
    * 84 : `b2b_counter_accounts`, les comptes du comptoir (plan-comptes-du-comptoir.md).
    * 85 le 2026-11-29 : `b2b_accounting_adjustments`, les rattrapages de la comptabilité
@@ -161,11 +161,11 @@ describe('grantGroups', () => {
    * puis 87 le même jour : elle est faite, la ressource est retirée
    * (comptabilite/facturation/le-bloc-invoicing.md, § 9.1).
    * 88 le 2026-12-10 : `company_finance`, l'espace Finance de la société
-   * (comptabilite/plan-espace-lfd-et-espace-lfc.md, § 2.10).
+   * (comptabilite/les-espaces-du-back-office.md).
    * 89 le 2026-12-12 : `manual_invoices`, la facture libre
    * (comptabilite/facturation/plan-facture-libre.md, § 2.7).
    * 90 le 2026-12-13 : `folie_shop_catalogue`, le catalogue de la Folie Shop
-   * (folie-shop/plan-catalogue.md, § 8).
+   * (folie-shop/le-catalogue.md, § 8).
    * 93 le 2026-12-15 : `folie_shop_stock`, `folie_shop_purchasing` et
    * `folie_shop_stock_value`, le stock de la Folie Shop (folie-shop/plan-stock.md, § 2).
    * 94 le même jour : `b2b_accounting_adjustments_gesture`, le geste commercial

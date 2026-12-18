@@ -15,7 +15,7 @@ export type ChangeStanding = "too_late" | "revisable" | "closed";
 export interface ChangeableOrder {
   readonly id: string;
   readonly number: string;
-  /** La société DE LA COMMANDE, `null` pour une commande personnelle (`plan-commandes-des-sites.md`, §7.3). */
+  /** La société DE LA COMMANDE, `null` pour une commande personnelle (`commandes-des-sites.md`, « La société d'un geste »). */
   readonly companyId: string | null;
   /** La révision courante. */
   readonly revision: number;

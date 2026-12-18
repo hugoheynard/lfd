@@ -9,7 +9,7 @@ export interface CatalogReservation {
 
 /**
  * Port d'**écriture** des réservations (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, § 4, lot L1a).
+ * `documentation/catalogue/le-sur-mesure.md`, § 4, lot L1a).
  *
  * Une ligne par couple article × société ; aucun invariant entre lignes que
  * la clé primaire ne tienne déjà. Retirer supprime la ligne : une réservation

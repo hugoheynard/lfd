@@ -219,7 +219,7 @@ export const COLLECTION_FACTS = {
   /**
    * Déposé, puis son fichier ENTIER refusé par la banque (accusé PSR1) : ses
    * commandes redeviennent à prélever, ses arrêtés sont annulés. `reason`
-   * est le motif recopié par l'équipe (plan `plan-lot-rejete-par-la-banque.md`).
+   * est le motif recopié par l'équipe (`procedure-de-prelevement.md` § 4.1 bis).
    */
   "collection.batch_rejected_by_bank": fact(
     payload({ ...batch, reason: z.string(), releasedOrderCount: count() }),

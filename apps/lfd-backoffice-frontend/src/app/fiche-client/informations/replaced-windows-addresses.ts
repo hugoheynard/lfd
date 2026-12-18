@@ -5,7 +5,7 @@ import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service'
 
 /**
  * **Les adresses d'un client dont la zone génère les fenêtres** (plan
- * `plan-fenetres-par-zone.md`, § 3.5) : leurs fenêtres du commercial ne sont
+ * `fenetres-de-livraison.md`, § 3.5) : leurs fenêtres du commercial ne sont
  * plus proposées, et la fiche les grise.
  *
  * Lu par `GET /admin/delivery-zones/window-sources`, en un appel pour tous

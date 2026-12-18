@@ -37,7 +37,7 @@ const BASE_COLUMNS: readonly FoldTableColumn[] = [
 /**
  * **Comptabilité › Nos établissements** — les sociétés clientes qui sont à
  * nous, seules visées par le prélèvement d'essai (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`, Q1).
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  *
  * Une page à elle, et pas une case de la fiche « Informations » de la société
  * (Hugo, 2026-10-22) : dire qu'une société est à nous ouvre un geste sur son

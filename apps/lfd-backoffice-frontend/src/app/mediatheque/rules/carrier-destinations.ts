@@ -13,7 +13,7 @@ import type { MediaCarrierView } from '@lfd/pim-contracts';
  * `documentation/operations-datees/architecture-operations-datees.md`.
  * Les produits de la Folie Shop mènent à `/folie-shop/produits/<id>`, les
  * collections à `/folie-shop/collections/<id>` : les fiches de l'espace Folie
- * Shop (`documentation/folie-shop/plan-catalogue.md`, § 8.0).
+ * Shop (`documentation/folie-shop/le-catalogue.md`, § 8.0).
  */
 const CARRIER_DESTINATIONS: Readonly<
   Record<

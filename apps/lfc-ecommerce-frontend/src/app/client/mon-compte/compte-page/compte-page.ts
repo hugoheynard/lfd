@@ -217,7 +217,7 @@ export class ComptePage {
   private readonly bank = inject(ClientBankAccount);
 
   /**
-   * La carte mandat (plan `plan-mandat-client.md` §3, lot B) — trois conditions,
+   * La carte mandat (`le-mandat-cote-client.md`) — trois conditions,
    * toutes nécessaires :
    *
    * - **le rôle du RIB** : le mandat autorise à débiter le compte que ces rôles
@@ -250,7 +250,7 @@ export class ComptePage {
   private readonly panels = inject(FoldPanelHostService);
 
   /**
-   * **Ce qui manque au dossier** (plan `plan-mon-compte-a-completer.md` §2.2) —
+   * **Ce qui manque au dossier** (`mon-compte-ce-qui-manque.md`, « Ce que la page liste ») —
    * la synthèse du haut et les encarts des cartes lisent cette seule liste.
    * Vide tant que le verdict du serveur n'est pas lu, et s'il ne l'est jamais.
    */

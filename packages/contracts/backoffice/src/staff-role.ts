@@ -145,7 +145,7 @@ export function fromRoleGrants(grants: RoleGrants): readonly RoleGrant[] {
  * `ROLE_GRANTS` n'est plus qu'une graine : ces lignes s'éditent à l'écran
  * comme n'importe quel autre rôle, et le runtime ne lit plus le tableau du
  * code — le repli `ROLE_GRANTS[role]` est retiré depuis que `role_key` est
- * `NOT NULL` (2026-10-01, `plan-droits-par-geste.md`, 5.2). Elle sème la base
+ * `NOT NULL` (2026-10-01, `droits-par-geste.md`, 5.2). Elle sème la base
  * des e2e à chaque remise à zéro, et une base de dev quand on lance
  * `db:seed:roles` à la main (2026-10-07) ; elle ne dit pas ce que la production
  * accorde.
@@ -179,8 +179,8 @@ export type CreateStaffRolePayload = z.infer<typeof createStaffRolePayloadSchema
 /**
  * La clé n'est pas modifiable : elle est écrite sur des fiches et dans le journal.
  *
- * `expectedPermissions` — la **précondition** facultative (plan
- * `plan-outils-agent-droits.md`, corrections après vitruve) : les droits
+ * `expectedPermissions` — la **précondition** facultative (doc
+ * `outils-agent-droits.md`, « Une précondition, toujours ») : les droits
  * résolus du rôle tels que l'appelant les a lus (`StaffRoleView.permissions`).
  * Si le rôle a changé depuis, le serveur refuse (409) au lieu d'écraser une
  * édition qu'il n'a pas vue. L'écran ne l'envoie pas ; les outils agent

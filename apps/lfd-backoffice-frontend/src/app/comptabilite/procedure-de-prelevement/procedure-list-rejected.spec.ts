@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { procedureRow } from '../__tests__/collection-procedure-fixture';
 import { rejectedByBankLabel } from './procedure-list-wording';
 
-/** La table des procédures dit le fichier rejeté par la banque (plan `plan-lot-rejete-par-la-banque.md` § 7). */
+/** La table des procédures dit le fichier rejeté par la banque (`procedure-de-prelevement.md` § 4.1 bis). */
 describe('la ligne d’une procédure dont le fichier a été rejeté', () => {
   it('le dit, et invite à préparer de nouveau, tant qu’aucun lot vivant ne le remplace', () => {
     const rejected = procedureRow({

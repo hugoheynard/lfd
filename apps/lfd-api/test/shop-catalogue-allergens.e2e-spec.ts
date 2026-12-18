@@ -1,6 +1,6 @@
 /**
  * E2E — **les allergènes de la vitrine publique**, du référentiel à
- * `GET /shop/catalogue?lang=` (`documentation/pim/plan-allergenes-en-boutique.md`,
+ * `GET /shop/catalogue?lang=` (`documentation/pim/data-model/05-allergenes-gs1-inco.md`,
  * décisions de Hugo du 2026-10-27).
  *
  * Ce que seul ce niveau prouve : que les libellés nommés AU RÉFÉRENTIEL, dans

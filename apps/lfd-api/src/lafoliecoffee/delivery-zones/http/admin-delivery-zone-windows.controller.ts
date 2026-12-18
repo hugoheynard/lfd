@@ -45,7 +45,7 @@ const windowSourcesSchema = z.object({
 
 /**
  * La grille de **fenêtres de livraison** d'une zone (plan
- * `documentation/livraisons/plan-fenetres-par-zone.md`, § 3.5) : la source
+ * `documentation/livraisons/fenetres-de-livraison.md`, § 3.5) : la source
  * — du commercial ou générées — et les règles. Périmètre `delivery_fee`,
  * celui que le plan nomme.
  */

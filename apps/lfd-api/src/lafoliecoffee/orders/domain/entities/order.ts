@@ -92,7 +92,9 @@ import { externalOrderNumberFor } from "../services/external-order-number-rule.j
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderLocale } from "../value-objects/order-locale.js";
 import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
+import type { OutsideSettlement } from "../value-objects/outside-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
+import type { ThirdPartySettlement } from "../value-objects/third-party-settlement.js";
 import { ShopTillOrderShapeError } from "../errors/shop-till-order-errors.js";
 import {
   OfferedDeliveryChargedError,
@@ -154,8 +156,9 @@ export class Order {
   private customerCancellableUntil: Date | null = null;
   private budgetCommitment: BudgetCommitment | null = null;
   private externalOrderNumberValue: ExternalOrderNumber | null = null;
-  // Posé par `settleAtShopTill` seulement, à la passation ; `null` sinon.
+  // Posés par `settleOutsideUs` seulement, à la passation ; `null` sinon.
   private settlementVenueValue: SettlementVenue | null = null;
+  private thirdPartyValue: ThirdPartySettlement | null = null;
   // Posé par `intendSettlement` à la passation ; `null` sinon.
   private intendedSettlementValue: IntendedSettlement | null = null;
   // Posé par `offerDelivery` seulement — la commande issue d'un reliquat.
@@ -598,17 +601,19 @@ export class Order {
   }
 
   /**
-   * Règlement **à la caisse de la boutique** : rien n'est attendu chez nous
-   * (`not_required`), et le lieu dit où l'argent sera pris
-   * (`commande-particulier-reglee-en-boutique.md`, § 4.1). Seulement pour
-   * un particulier, saisi par l'équipe au comptoir, en retrait — image du CHECK
-   * `orders_shop_till_shape` — et seulement tant que le règlement n'est pas
-   * décidé : la base fige ensuite le lieu.
+   * Règlement **hors de chez nous** : rien n'est attendu chez nous
+   * (`not_required`), et le lieu dit où l'argent est pris — à la caisse de la
+   * boutique au retrait, déjà à la caisse de la boutique, ou par une
+   * application tierce (`plan-modes-de-reglement-particulier.md`, § 1–2).
+   * Seulement pour un particulier, saisi par l'équipe au comptoir, en
+   * retrait — image des CHECK `orders_shop_till_shape` et
+   * `orders_third_party_shape` — et seulement tant que le règlement n'est pas
+   * décidé : la base fige ensuite le lieu et l'application.
    *
    * @throws {ShopTillOrderShapeError} société, saisie hors comptoir, ou règlement déjà décidé.
    * @throws {ShopTillOrderNotPickupError} une livraison.
    */
-  settleAtShopTill(): void {
+  settleOutsideUs(settlement: OutsideSettlement): void {
     if (
       this.payment !== null ||
       this.companyId !== null ||
@@ -619,7 +624,8 @@ export class Order {
     }
     ensureShopTillPickup(this.fulfillment.method);
     this.payment = { status: "not_required", intentId: null };
-    this.settlementVenueValue = "shop_till";
+    this.settlementVenueValue = settlement.venue;
+    this.thirdPartyValue = settlement.venue === "third_party_app" ? settlement.app : null;
   }
 
   /**
@@ -698,6 +704,11 @@ export class Order {
    */
   get settlementVenue(): SettlementVenue | null {
     return this.settlementVenueValue;
+  }
+
+  /** L'application tierce qui a encaissé, `null` hors `third_party_app`. Figée à la passation. */
+  get thirdPartySettlement(): ThirdPartySettlement | null {
+    return this.thirdPartyValue;
   }
 
   /** Prise sur la vitrine (`shelf`) — lu avant que le règlement soit décidé (Q7, lot L4). */
@@ -811,6 +822,9 @@ export class Order {
       offer: this.offerValue,
       paymentStatus: this.payment.status,
       settlementVenue: this.settlementVenueValue,
+      thirdPartyAppId: this.thirdPartyValue?.appId ?? null,
+      thirdPartyAppName: this.thirdPartyValue?.appName ?? null,
+      thirdPartyOrderReference: this.thirdPartyValue?.orderReference ?? null,
       intendedSettlement: this.intendedSettlementValue,
       deliveryOffered: this.deliveryOfferedValue,
       stripePaymentIntentId: this.payment.intentId,

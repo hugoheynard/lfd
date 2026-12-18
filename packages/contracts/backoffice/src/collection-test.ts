@@ -4,7 +4,7 @@ import type { CollectionReturnKindView } from "./collection-return.js";
 
 /**
  * **Le prélèvement d'essai et nos établissements** (plan
- * `documentation/comptabilite/prelevement/plan-prelevement-d-essai.md`).
+ * `documentation/comptabilite/prelevement/prelevement-sepa.md` § 7 bis).
  * Montants en centimes, jours en `AAAA-MM-JJ`, instants ISO. Jamais d'IBAN
  * entier : ses quatre derniers caractères au plus.
  *

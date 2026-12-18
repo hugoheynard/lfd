@@ -1,7 +1,7 @@
 /**
  * **Les opérations après déploiement**, telles que l'écran « Après
  * déploiement » et le bandeau du back-office les lisent
- * (`documentation/ops/plan-operations-apres-deploiement.md`).
+ * (`documentation/ops/les-operations-apres-deploiement.md`).
  *
  * Routes, sous le droit `ops_post_deploy` :
  *

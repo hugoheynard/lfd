@@ -14,7 +14,7 @@ export class DiscontinueProductVariantCommand {
 }
 
 /**
- * **Archive une déclinaison** (`plan-gestes-de-declinaison.md`, G1).
+ * **Archive une déclinaison** (`les-declinaisons.md`, G1).
  *
  * Les refus sont ceux de l'agrégat (le défaut, la dernière vivante, déjà
  * archivée). L'émission au catalogue fait le reste : les faits du produit

@@ -16,7 +16,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 
 /**
  * **Envoyer en boutique depuis la réserve** (A1.4,
- * `commandes/annulation/plan-a1-4-envoyer-en-boutique.md`) — le geste de
+ * `commandes/annulation/envoyer-la-reserve-en-boutique.md`) — le geste de
  * superviseur de la Supervision, sur le pain rendu par une annulation.
  *
  * Sous `production_resupply:write` (droit existant, l'envoi du fournil, R1d), accordé à

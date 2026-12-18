@@ -63,7 +63,7 @@ export interface IntakeStanding {
  * elle-même est {@link admitsOrder}, pure ; ce service ne fait que lire.
  *
  * Depuis le 2026-10-28, la même porte tient le **premier jour commandable**
- * de la clientèle (`plan-premier-jour-commandable.md`) : une journée plus tôt
+ * de la clientèle (`commandes/passation/ouverture-de-la-boutique.md`) : une journée plus tôt
  * est refusée, sauf exemption — l'équipe comprise depuis le 2026-11-03 (E2).
  */
 @Injectable()

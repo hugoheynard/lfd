@@ -8,10 +8,10 @@ export interface CompanyOrderWallScope {
 }
 
 /**
- * Le mur de « Mes commandes » (`plan-commandes-des-sites.md`, §7.5) : la
+ * Le mur de « Mes commandes » (`commandes-des-sites.md`, « La liste ») : la
  * société, et ses sites ACTUELS quand le demandeur en hérite — la condition
  * de la requête partagée (`inheritedSiteWhere`, S6, R1), jamais recopiée. Partagé
- * par la liste et le récapitulatif (`plan-recapitulatif-des-commandes.md`,
+ * par la liste et le récapitulatif (`commandes/boutique/le-recapitulatif-des-commandes.md`,
  * §2) : deux copies du mur finiraient par diverger.
  */
 export function companyOrderWallOf(scope: CompanyOrderWallScope): Prisma.OrderWhereInput {

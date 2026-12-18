@@ -75,7 +75,7 @@ export const ORDER_CANCELLED = "order.cancelled";
  * `cancelledBy` (la fiche staff) est `null`, et `reason` peut l'être (motif
  * facultatif, Q-C6.1).
  *
- * Lot C1 des sous-comptes (`plan-commandes-des-sites.md`, §7.9, 2026-10-21) :
+ * Sous-comptes (`commandes-des-sites.md`, « L'annulation par le principal ») :
  * `cancelledFromPrincipal`, ADDITIF — le compte principal par lequel le client
  * a atteint la commande d'un site dont il n'est pas membre. Un fait sans la
  * clé se lit `null`.
@@ -166,7 +166,7 @@ export class OrderCancelledEvent implements DurableEvent {
       orderId === null ||
       orderNumber === null ||
       placedByUserId === null ||
-      (regime !== "free" && regime !== "due" && regime !== "account" && regime !== "paid") ||
+      !isCancellableRegime(regime) ||
       voucher === undefined ||
       refund === undefined ||
       author === undefined ||
@@ -197,4 +197,16 @@ export class OrderCancelledEvent implements DurableEvent {
       observed.notifyCustomer,
     );
   }
+}
+
+const CANCELLABLE_REGIMES: readonly CancellableRegime[] = [
+  "free",
+  "due",
+  "account",
+  "paid",
+  "shop_till_prepaid",
+];
+
+function isCancellableRegime(value: unknown): value is CancellableRegime {
+  return CANCELLABLE_REGIMES.some((regime) => regime === value);
 }

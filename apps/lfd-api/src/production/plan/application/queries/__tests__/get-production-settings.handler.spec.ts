@@ -64,7 +64,7 @@ describe("GetProductionSettingsHandler", () => {
   });
 
   /**
-   * 2026-10-21 (`plan-une-seule-heure.md` §5) : l'arrêt automatique n'est plus
+   * 2026-10-21 (`arret-du-plan.md` §5) : l'arrêt automatique n'est plus
    * un réglage du fournil — il est lu de l'heure limite générale, rattrapage
    * compris, et servi en lecture.
    */

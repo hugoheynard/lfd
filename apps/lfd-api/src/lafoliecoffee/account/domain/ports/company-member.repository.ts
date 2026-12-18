@@ -117,8 +117,8 @@ export abstract class CompanyMemberRepository {
 
   /**
    * Pose le **premier** `sub` d'une fiche invité (sans identité de connexion),
-   * et l'instant où elle devient un compte (`became_account_at`, plan
-   * `comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`, §7 S1).
+   * et l'instant où elle devient un compte (`became_account_at`,
+   * `comptabilite/fidelite/points-de-fidelite.md`, § 4 ter).
    *
    * Distinct de {@link rebindSubject} : réaligner un `sub` périmé ne fait pas
    * d'un compte un compte une seconde fois. Conditionnel sur l'absence de

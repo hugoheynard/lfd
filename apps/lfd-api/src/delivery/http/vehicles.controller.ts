@@ -21,7 +21,7 @@ import { AgentRead } from "../../platform/agent-reads/agent-read.decorator.js";
 
 /**
  * **La flotte** — Livraison → Véhicules
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 2a).
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 2a).
  *
  * Sous `delivery_settings` : la lecture (`GET`) pour qui prépare les départs,
  * l'écriture pour qui règle la flotte. Retirer et réactiver sont des `POST`

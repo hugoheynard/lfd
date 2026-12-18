@@ -47,7 +47,7 @@ interface Tally {
 
 /**
  * **Le balayage des paniers récurrents** (cron horaire du Worker), en deux
- * temps (plan `plan-bloc-recurrent.md`, § 5 et § 6.1) :
+ * temps (`commandes/paniers-recurrents/les-paniers-recurrents.md`) :
  *
  * 1. la création à l'avance des paniers en retard sur huit semaines ;
  * 2. les échéances dues — à passer au plus tard aujourd'hui (Paris), prévues

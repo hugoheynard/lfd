@@ -23,7 +23,7 @@ export interface SaleReferenceDecisionOrigin {
 /**
  * Une décision tarifaire EN VIGUEUR (ou programmée) qui vise une référence de
  * vente — `GET admin/pricing/sale-references/:sku/decisions`
- * (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, L7).
+ * (`documentation/catalogue/les-declinaisons.md`, L7).
  *
  * Sert la fiche née d'un détachement : les décisions restées sur l'ancienne
  * référence ne la suivent pas (modèle à plat), et le staff choisit de les

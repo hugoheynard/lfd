@@ -324,7 +324,7 @@ describe("ApplyIngredientAllergenPropagation", () => {
    * Régression nommée par le plan du 2026-10-27 : propager écrit le gluten
    * dans la déclaration de la fiche qui déclarait « aucun allergène ». Elle
    * n'était plus bloquée avant (la composition corrige l'état servi depuis
-   * `plan-allergenes-jamais-bloquants.md`) ; la propagation reste le geste
+   * `pim/data-model/05-allergenes-gs1-inco.md`) ; la propagation reste le geste
    * qui ÉCRIT.
    */
   it("ajouter le gluten à un ingrédient puis propager écrit le gluten dans la fiche qui déclarait aucun allergène", async () => {

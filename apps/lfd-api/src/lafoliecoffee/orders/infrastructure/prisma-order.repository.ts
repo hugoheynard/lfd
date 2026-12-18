@@ -34,7 +34,7 @@ import { planWhere } from "./plan-filter.js";
 /**
  * La clé de ligne de chaque texte de CGV — tenue par le CHECK
  * `orders_sales_terms_key_check`, et la même que dans `platform_content`
- * (plan `legal/plan-cgv-par-audience.md`, C4). Une table explicite : un
+ * (doc `legal/cgv-par-audience.md`, « La version sur la commande »). Une table explicite : un
  * renommage de vocabulaire ne doit pas changer une valeur stockée.
  */
 const SALES_TERMS_ROW_KEYS: Readonly<Record<SalesTermsDocument, string>> = {
@@ -77,7 +77,7 @@ export class PrismaOrderRepository extends OrderRepository {
 
   /**
    * Numéro humain d'une commande — `ORD-<n>`, le rang suivant du compteur
-   * unique de la plateforme (plan `commandes/passation/plan-numero-de-commande-court.md`).
+   * unique de la plateforme (`commandes/passation/le-numero-de-commande.md`).
    * `INSERT … ON CONFLICT DO UPDATE … RETURNING`, comme le compteur des
    * factures : la ligne reste verrouillée jusqu'au COMMIT de la passation, une
    * passation concurrente attend puis prend le rang suivant. Un échec après
@@ -227,6 +227,10 @@ export class PrismaOrderRepository extends OrderRepository {
             paymentStatus: state.paymentStatus,
             // Figé ici : la base en refuse toute modification ultérieure.
             settlementVenue: state.settlementVenue,
+            // Figés ici aussi ; seule la référence se complète une fois (`RecordThirdPartyReference`).
+            thirdPartyAppId: state.thirdPartyAppId,
+            thirdPartyAppName: state.thirdPartyAppName,
+            thirdPartyOrderReference: state.thirdPartyOrderReference,
             // Figé ici : la base en refuse toute modification ultérieure.
             intendedSettlement: state.intendedSettlement,
             // Figé ici aussi : la base en refuse toute modification ultérieure.

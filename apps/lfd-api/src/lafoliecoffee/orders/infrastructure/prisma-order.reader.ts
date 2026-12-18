@@ -80,7 +80,6 @@ import {
   orderFreeDeliveryFieldOf,
   type FreeDeliveryRow,
 } from "./free-delivery.columns.js";
-import { settlementVenueOf } from "./settlement-venue.column.js";
 
 /** Une commande telle que Prisma la sélectionne. */
 export interface OrderRow extends FreeDeliveryRow {
@@ -279,6 +278,7 @@ function ownedOrderOf(row: OwnedOrderRow, reading: OrderRefundsReading): OwnedOr
     stripePaymentIntentId: row.stripePaymentIntentId,
     // Une commande payée prévient toujours ; une offerte, si l'équipe l'a choisi.
     customerNotified: row.offerNature === null || row.offerNotifiesCustomer === true,
+    settlementVenue: row.settlementVenue,
     ...offerOfRow(row),
     clientele: row.clientele,
     entryOrigin: orderEntryOriginOf(row),
@@ -609,7 +609,7 @@ export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderV
     settlement: settlementRegimeOf(
       row.paymentStatus,
       row.totalCents,
-      settlementVenueOf(row.id, row.settlementVenue),
+      row.settlementVenue,
       offerMarkOf(row.offerNature),
       row.intendedSettlement,
     ),

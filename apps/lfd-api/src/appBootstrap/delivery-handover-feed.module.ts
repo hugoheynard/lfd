@@ -22,7 +22,7 @@ import { HandoverModule } from "../handover/handover.module.js";
  *   (`le-pointage-et-les-rattrapages.md`).
  *
  * « Elles sont parties » et « elles sont revenues » ne passent plus par ici
- * depuis le 2026-10-06 (`plan-depart-durable.md`, DD1) : ce sont des faits
+ * depuis le 2026-10-06 (`a-la-porte.md`, DD1) : ce sont des faits
  * durables de la livraison, auxquels le retrait s'abonne lui-même.
  *
  * Les deux adaptateurs vivent dans `HandoverModule`, qui a ses ports : d'où

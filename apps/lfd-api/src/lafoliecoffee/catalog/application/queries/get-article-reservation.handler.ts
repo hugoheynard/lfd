@@ -6,7 +6,7 @@ import { MadeToOrderAdminReader } from "../../domain/ports/made-to-order-admin.r
 import { GetArticleReservationQuery } from "./get-article-reservation.query.js";
 
 /**
- * Le réglage d'un article, sociétés nommées (plan `plan-articles-sur-mesure.md`, § 7).
+ * Le réglage d'un article, sociétés nommées (plan `le-sur-mesure.md`, § 7).
  *
  * @throws {CatalogItemNotFoundError} le SKU n'est plus au catalogue.
  */

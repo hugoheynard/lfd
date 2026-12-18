@@ -8,8 +8,8 @@ import type { RevisableOrder } from "../order-revision.js";
 import { PROMO_A, revisedInput, terms, withActive } from "./order-revision-promotion.fixture.js";
 
 /**
- * **L9, le créneau** (`documentation/promotions/plan-jours-et-heures.md`, § 8.2
- * et § 11) : une remise d'une promotion jugée « au retrait » a été acquise
+ * **L9, le créneau** (`documentation/promotions/promotions.md`, § 2.18)
+ * : une remise d'une promotion jugée « au retrait » a été acquise
  * pour le créneau choisi ; changer de jour ou de tranche se juge contre ses
  * heures FIGÉES.
  *

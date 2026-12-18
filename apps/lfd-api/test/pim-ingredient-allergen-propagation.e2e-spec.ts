@@ -1,6 +1,6 @@
 /**
  * E2E de la **propagation des allergènes d'un ingrédient** à ses fiches
- * (`documentation/pim/plan-propager-allergenes-d-un-ingredient.md`, lot P1) —
+ * (`documentation/pim/data-model/05-allergenes-gs1-inco.md`, lot P1) —
  * sur un vrai Postgres.
  *
  * Ce que seul ce niveau prouve : le port qui lit les citations à travers la

@@ -66,7 +66,7 @@ export interface DoorstepDeposit {
 }
 
 /**
- * **« Ma tournée »** (`plan-ma-tournee.md`, MT-D4), sous `delivery_driving`.
+ * **« Ma tournée »** (`app-coursier-ma-tournee.md`, MT-D4), sous `delivery_driving`.
  *
  * Le livreur n'est jamais un paramètre : c'est la personne connectée, et le
  * serveur la met dans le `where`. Une tournée d'un autre rend 404.

@@ -17,7 +17,7 @@ export abstract class CanonicalPriceHistoryReader {
    * ## Pourquoi l'article, et plus le produit
    *
    * Parce que c'est l'unité que la plateforme **vend** : depuis la bascule du
-   * 2026-10-29 (`plan-defaut-sous-sa-reference.md`, L3), toute déclinaison se
+   * 2026-10-29 (`les-declinaisons.md`, L3), toute déclinaison se
    * vend sous sa propre référence (`shopSkuOf`), le défaut compris. L'index
    * était le SKU produit tant que le défaut se vendait sous lui ; il rendait
    * alors une ligne par produit, celle de la trace la plus récente quelle que

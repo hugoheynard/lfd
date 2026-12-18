@@ -5,7 +5,7 @@ import type { LocaleCode } from '../../client-locale.service';
 /**
  * **Ce que dit la page « Mes paniers récurrents »** (`/paniers-recurrents`)
  * et le dialogue qui modifie une échéance (plan
- * `documentation/commandes/paniers-recurrents/plan-bloc-recurrent.md`, § 5 et § 7).
+ * `documentation/commandes/paniers-recurrents/les-paniers-recurrents.md`).
  *
  * Une échéance refusée ou manquée ne dit jamais pourquoi : la cause est
  * écrite pour l'équipe, qui reprend contact (décision du plan, § 12).

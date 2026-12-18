@@ -225,6 +225,7 @@ export const ORDER_MAIL_LAYOUTS: Readonly<
           nothingBilled: "Commande gratuite",
           nothingCharged: "Carte non débitée",
           nothingInvoiced: "Commande au compte",
+          refundAtShopTill: "Prépayée en boutique : remboursement à la caisse",
           refundToCard: "Payée par carte : remboursement annoncé",
           alreadyRefunded: "Payée par carte : déjà remboursée",
           voucherReturned: "Bon de fidélité rendu",

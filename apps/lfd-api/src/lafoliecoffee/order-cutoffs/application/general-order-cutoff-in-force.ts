@@ -10,7 +10,7 @@ import { StoredOrderCutoffReader } from "../domain/stored-order-cutoff.reader.js
  * Elle lisait l'interrupteur d'abord (`SwitchedOrderCutoffs`, lot O3) et ne
  * servait rien quand il était coupé. Retiré le 2026-10-21 : l'heure limite
  * générale déclenche l'arrêt du plan, une heure limite qu'on coupe ne
- * l'arrêterait plus (`limites-de-commande/plan-une-seule-heure.md` §5). La
+ * l'arrêterait plus (`fournil/arret-du-plan.md` §5). La
  * colonne `order_cutoff_settings.enabled` reste en base ; elle n'est plus lue.
  */
 @Injectable()

@@ -8,7 +8,7 @@ import { PAPER_LOGO } from "./paper-logo.fixture.js";
 
 /**
  * **« SUR MESURE » sur les papiers du fournil** (plan
- * `documentation/catalogue/plan-sur-mesure-partout.md`, M3). Le marqueur vient
+ * `documentation/catalogue/le-sur-mesure.md`, M3). Le marqueur vient
  * de la ligne figée, jamais du catalogue ; `null` n'imprime rien. Instants
  * recopiés, jamais comparés à l'horloge.
  */

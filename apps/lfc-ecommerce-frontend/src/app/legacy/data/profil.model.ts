@@ -97,7 +97,7 @@ export type SlotListByDay = Readonly<Record<Weekday, readonly DeliverySlot[] | n
 
 /**
  * Créneaux préférés de livraison — la forme `slotList` du contrat, la seule
- * depuis le retrait de l'ancien créneau unique (`plan-retrait-slots.md`,
+ * depuis le retrait de l'ancien créneau unique (`fenetres-de-livraison.md`,
  * 2026-10-07). Deux régimes exclusifs :
  * - `everyday` — la même liste tous les jours,
  * - `perDay` — une liste par jour.

@@ -36,7 +36,7 @@ import {
 import { CompanySnapshotModule } from "../lafoliecoffee/shared/company-snapshot/company-snapshot.module.js";
 
 /**
- * **Le fil des paniers récurrents, relié** (plan `plan-bloc-recurrent.md`,
+ * **Le fil des paniers récurrents, relié** (`commandes/paniers-recurrents/les-paniers-recurrents.md`,
  * § 6.1) : les ports que `recurring/channels/commerce/` déclare, branchés sur
  * leurs implémentations du commerce — la passation d'une échéance, les CGV et
  * ce que dirait la passation d'un panier planifié et sa passation (`orders`), la fermeture générale d'un jour (`order-cutoffs`), les commandes directes d'une société (`orders`), l'acheteur et son adresse (`account`), les articles (`catalog`), les points de

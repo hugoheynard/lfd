@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
  * (§8, §8.1, 2026-10-14) : l'arrêt du plan de production devenu une limite,
  * et le jour même. L'interrupteur de l'heure limite générale, que ce fichier
  * éprouvait aussi, est retiré le 2026-10-21
- * (`limites-de-commande/plan-une-seule-heure.md` §5) : il prouve désormais
+ * (`fournil/arret-du-plan.md` §5) : il prouve désormais
  * qu'il ne coupe plus rien.
  *
  * Ce que seul le vrai SQL prouve :

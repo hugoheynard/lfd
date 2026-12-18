@@ -151,7 +151,7 @@ export class AgentToolsPage {
    * La trousse des droits (2026-10-15) — vide sans `staff_access:read`, le
    * droit de lecture des rôles et de l'annuaire ; ses outils d'écriture ne
    * sont déclarés qu'avec `staff_access:write`, et ils ont leur propre garde
-   * (plan `plan-outils-agent-droits.md`).
+   * (`outils-agent-droits.md`).
    */
   protected readonly accessTools = signal<readonly string[]>([]);
 

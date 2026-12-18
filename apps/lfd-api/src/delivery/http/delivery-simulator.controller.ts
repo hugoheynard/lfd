@@ -23,7 +23,7 @@ type DayQuery = z.infer<typeof dayQuerySchema>;
 
 /**
  * **Le simulateur de tournée** — Livraison → Simulateur
- * (`plan-preparation-de-tournee.md`, lot 9).
+ * (`preparer-la-tournee.md`, lot 9).
  *
  * Un `POST` parce que le scénario est un corps, pas parce qu'on écrit (L9-C1) :
  * la route se lit sous `delivery_rounds:read`. Il n'injecte que le bus.

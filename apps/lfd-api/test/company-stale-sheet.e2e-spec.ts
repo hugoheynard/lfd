@@ -1,5 +1,5 @@
 /**
- * E2E de la **fiche périmée** (`comptes-client/plan-fiche-perimee.md`) : un
+ * E2E de la **fiche périmée** (`comptes-client/la-revision-de-la-fiche.md`) : un
  * geste du back-office décidé sur une fiche lue à une révision dépassée est
  * refusé (409) au lieu d'écraser, et un rejeu à l'identique n'en est pas un.
  *

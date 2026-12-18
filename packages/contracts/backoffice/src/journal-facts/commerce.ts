@@ -177,7 +177,7 @@ export const COMMERCE_FACTS = {
 
   /**
    * **Où la boutique montre les allergènes, changé** (Hugo, 2026-10-27,
-   * `plan-allergenes-en-boutique.md`) : `sheet` (fiche ouverte seulement) ou
+   * `pim/data-model/05-allergenes-gs1-inco.md`) : `sheet` (fiche ouverte seulement) ou
    * `gallery` (aussi sur les cartes du rayon). Réglage global de la vitrine,
    * tracé à côté de ses enregistrements, sur le même sujet.
    */

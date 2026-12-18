@@ -93,7 +93,7 @@ describe('toCatalogProduct — un article au poids', () => {
   });
 });
 
-/** Plan `catalogue/plan-quantite-minimale.md`, Q6 : la saisie staff part du minimum de pièces. */
+/** Plan `catalogue/la-quantite-minimale.md`, Q6 : la saisie staff part du minimum de pièces. */
 describe('sale-terms — le minimum de pièces', () => {
   it('part du minimum de pièces de l’article', () => {
     const item = { ...CROISSANT, minQuantity: 6 };

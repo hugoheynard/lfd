@@ -33,7 +33,7 @@ export interface SizeChartWriting {
 
 /**
  * Enregistre la grille et inscrit son fait **dans la même transaction** : une
- * panne du journal annule le geste (`plan-catalogue.md`, § 6.1). Le fait cite
+ * panne du journal annule le geste (`le-catalogue.md`, § 6.1). Le fait cite
  * la grille par son nom français, figé à l'écriture.
  */
 export async function saveSizeChart(

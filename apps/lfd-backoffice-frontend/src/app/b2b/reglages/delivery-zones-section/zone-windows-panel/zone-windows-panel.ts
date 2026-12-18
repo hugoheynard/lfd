@@ -59,7 +59,7 @@ const SOURCE_OPTIONS: readonly { readonly value: DeliveryWindowSource; readonly 
   ];
 
 /**
- * **Les fenêtres de livraison d'une zone** (plan `plan-fenetres-par-zone.md`,
+ * **Les fenêtres de livraison d'une zone** (plan `fenetres-de-livraison.md`,
  * § 3.5) : leur source — inscrites par le commercial sur chaque adresse, ou
  * générées par la grille de la zone — et la grille elle-même, avec l'aperçu
  * de ses deux rendus pour un jour.

@@ -64,7 +64,7 @@ directe), pas par celui du container ; absent, elle échoue en le nommant — cf
 Une reprise de données qu'un déploiement laisse à faire ne se lance plus du
 poste, avec l'URL de production dans l'environnement : elle se **simule** puis
 s'**applique** depuis le back-office
-([`plan-operations-apres-deploiement.md`](plan-operations-apres-deploiement.md)).
+([`les-operations-apres-deploiement.md`](les-operations-apres-deploiement.md)).
 
 **Le premier jour — avant le déploiement qui en a besoin** (§ 7.9) : accorder
 `ops_post_deploy` à l'écran (`/admin/staff-roles`) à qui fera le geste.
@@ -690,7 +690,7 @@ qu'ils le sont.
 
 ## Avant de déployer « le sur mesure au référentiel » (R3-1, `20261102240000_le_sur_mesure_au_referentiel`)
 
-Plan : [`plan-articles-sur-mesure.md`](../catalogue/plan-articles-sur-mesure.md) § 13
+Doc d'état : [`catalogue/le-sur-mesure.md`](../catalogue/le-sur-mesure.md)
 (bâti le 2026-11-02, **non déployé**). « Sur mesure » quitte le commerce
 (`catalog_item_overrides.is_made_to_order`, colonne morte) pour la fiche du
 référentiel (`pim.product.custom_recipe`), et descend par le fil v17 en
@@ -753,7 +753,7 @@ déploiement n'y est pas — la requête de constat y est).
 
 ## Avant de déployer la bascule du défaut (`20261029180000_le_defaut_se_vend_sous_sa_reference`)
 
-Plan : [`plan-defaut-sous-sa-reference.md`](../catalogue/plan-defaut-sous-sa-reference.md), § 16
+Doc d'état : [`catalogue/les-declinaisons.md`](../catalogue/les-declinaisons.md), « La référence de vente »
 (révision 3, **sans alias** — décision de Hugo du 2026-10-29 ; bâtie, **non
 déployée**). La migration réécrit PARTOUT la référence produit d'un défaut
 (`PAI-001`) vers celle de sa déclinaison (`PAI-001-1`) : commandes, bons,

@@ -5,7 +5,7 @@ import type { Product } from "./product.js";
 import type { ProductLifecycle } from "./product-lifecycle.js";
 
 /**
- * **La mise en ligne d'un produit** (`plan-catalogue.md`, § 5.6, § 5.7) : la
+ * **La mise en ligne d'un produit** (`le-catalogue.md`, § 5.6, § 5.7) : la
  * règle de publication, publier, dépublier — et la garde qui fait qu'un
  * produit en ligne reste modifiable sans devenir incomplet. Le délégué du
  * produit ; le gabarit de sa catégorie lui est APPORTÉ (`PublicationFacts`).

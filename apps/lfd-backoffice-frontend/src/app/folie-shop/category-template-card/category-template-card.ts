@@ -76,7 +76,7 @@ export function templateOf(draft: TemplateDraft): FolieShopCategoryTemplate | nu
 }
 
 /**
- * **Le gabarit d'une catégorie** (`plan-catalogue.md`, § 5.3) : ce qu'elle
+ * **Le gabarit d'une catégorie** (`le-catalogue.md`, § 5.3) : ce qu'elle
  * exige d'un produit pour qu'il soit mis en ligne — les axes, une composition
  * — et le colis par défaut que ses déclinaisons reprennent. Changer le gabarit
  * ne dépublie rien : la règle s'applique à la prochaine publication.

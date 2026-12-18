@@ -27,7 +27,7 @@ export interface VariantDetailView extends VariantView {
 /**
  * La fiche d'un produit telle que l'écran l'ouvre : la vue du produit, ses
  * manques de publication et, par déclinaison, le prix de référence. La fiche
- * n'a rien à relire à côté (`plan-catalogue.md`, § 8.0).
+ * n'a rien à relire à côté (`le-catalogue.md`, § 8.0).
  */
 export interface ProductDetailView extends Omit<ProductView, "variants"> {
   readonly variants: readonly VariantDetailView[];

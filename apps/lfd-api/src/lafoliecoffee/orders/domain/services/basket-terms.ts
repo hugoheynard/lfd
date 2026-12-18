@@ -247,7 +247,7 @@ function classified(
 }
 
 /**
- * Le marqueur « sur mesure » à sceller (plan `plan-sur-mesure-partout.md`,
+ * Le marqueur « sur mesure » à sceller (plan `le-sur-mesure.md`,
  * M1). Une ligne qui le porte déjà — une ligne gardée en révision — garde ce
  * qu'elle a scellé, `null` compris : même règle que son prix figé (R3). Une
  * ligne neuve lit le catalogue du jour ; un SKU qu'il ne range pas reste

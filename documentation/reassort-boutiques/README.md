@@ -13,7 +13,7 @@
 >
 > 🔴 **Éteint par défaut** depuis le 2026-11-28 : un interrupteur global
 > l'allume dans Réglages › Production › Fournil — voir
-> [`plan-interrupteur-du-reassort.md`](plan-interrupteur-du-reassort.md).
+> [`interrupteur-du-reassort.md`](interrupteur-du-reassort.md).
 
 Le réassort, c'est ce qu'une **vitrine** — un point de retrait approvisionné
 (le Labo, le Village…) — reçoit du fournil pour vendre au comptoir. Ce qu'il
@@ -244,7 +244,7 @@ le même code privé de son verrou ([`reste-a-faire.md`](reste-a-faire.md) §3).
   réassort au poste.
 - [`../livraisons/transferts/plan-transfert-interne.md`](../livraisons/transferts/plan-transfert-interne.md)
   — le transfert interne qui porte le réassort du Village.
-- [`../commandes/annulation/plan-a1-4-envoyer-en-boutique.md`](../commandes/annulation/plan-a1-4-envoyer-en-boutique.md)
+- [`../commandes/annulation/envoyer-la-reserve-en-boutique.md`](../commandes/annulation/envoyer-la-reserve-en-boutique.md)
   — la sortie de réserve.
 - [`../limites-de-commande/schema-des-reglages.md`](../limites-de-commande/schema-des-reglages.md)
   — l'heure du réassort parmi les réglages de commande.

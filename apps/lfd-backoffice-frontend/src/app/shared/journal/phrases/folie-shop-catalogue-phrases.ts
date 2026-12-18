@@ -7,7 +7,7 @@ import { onSubject } from './referential-support';
 /**
  * **Le catalogue de la Folie Shop** — grilles de tailles, couleurs,
  * catégories, produits et déclinaisons, collections
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1 à 5.11). La phrase
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.1 à 5.11). La phrase
  * nomme le geste et son sujet (une déclinaison par son SKU) ; le code de la
  * taille, l'avant et l'après, le prix passent au détail.
  */

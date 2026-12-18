@@ -6,7 +6,7 @@ import { handoverMomentOf } from "../handover-moment.js";
 
 /**
  * **Le panier relu après la fin d'une plage** et **l'instant d'un créneau**
- * (`documentation/promotions/plan-jours-et-heures.md`, § 8). Instants comparés
+ * (`documentation/promotions/promotions.md`, § 2.18). Instants comparés
  * à la seule pendule de la promotion : un lundi de novembre à Paris (UTC+1).
  */
 

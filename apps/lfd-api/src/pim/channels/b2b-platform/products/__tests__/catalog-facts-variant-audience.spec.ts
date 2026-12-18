@@ -11,7 +11,7 @@ import { CatalogProductChangedFact } from "../catalog-product-changed.fact.js";
 
 /**
  * **Le fil porte l'audience de chaque déclinaison**
- * (`plan-audience-par-declinaison.md`, A5 et A6) : chaque déclinaison est
+ * (`les-declinaisons.md`, A5 et A6) : chaque déclinaison est
  * jugée et émise à SON audience effective, l'en-tête garde celle de la fiche.
  */
 

@@ -8,7 +8,7 @@ export interface CancellingPrincipal {
 /**
  * Pourquoi une personne peut annuler : membre de la société de la commande
  * (`own`), ou `owner`/`admin` de son principal sans l'être du site
- * (`principal`, lot C1 de `plan-commandes-des-sites.md`, §7.2, §7.9) — la
+ * (`principal`, `commandes-des-sites.md`, « Deux murs », « L'annulation par le principal ») — la
  * source que le courriel et le journal disent.
  */
 export type CancellingStanding =

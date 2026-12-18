@@ -1,6 +1,6 @@
 /**
  * E2E : **le mur des articles réservés** (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, lot L1b, § 9).
+ * `documentation/catalogue/le-sur-mesure.md`, lot L1b, § 9).
  *
  * Ce que seul le vrai SQL prouve : la réservation lue DANS la requête du
  * catalogue (`_count` et relation filtrée), le principal relu par

@@ -8,7 +8,7 @@ import type { Variant } from "./variant.js";
 import type { VariantRevision } from "./variant-changes.js";
 
 /**
- * **Les gestes de détail d'une déclinaison** (`plan-catalogue.md`, § 5.4),
+ * **Les gestes de détail d'une déclinaison** (`le-catalogue.md`, § 5.4),
  * délégués par le produit APRÈS qu'il a vérifié son propre état
  * (`Product.variantDetails()`). L'ensemble des déclinaisons refuse une
  * déclinaison arrêtée ou étrangère ; ici se tiennent les règles du détail.
@@ -47,7 +47,7 @@ export class VariantDetails {
 
 /**
  * Les détails d'une déclinaison — colis, code-barres, référence fournisseur
- * (`plan-catalogue.md`, § 5.4). Chaque fonction rend la déclinaison modifiée,
+ * (`le-catalogue.md`, § 5.4). Chaque fonction rend la déclinaison modifiée,
  * ou `null` si la valeur est déjà la sienne : un geste rejoué n'écrit rien.
  * `null` en entrée efface.
  */

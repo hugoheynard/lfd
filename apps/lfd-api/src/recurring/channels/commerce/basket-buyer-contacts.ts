@@ -2,7 +2,7 @@
  * **À qui écrire pour un panier** — déclaré par les paniers récurrents,
  * implémenté par le commerce (`account`, qui tient l'annuaire des clients).
  * Port étroit : l'abonné qui annonce une nouvelle version des CGV n'a besoin
- * que d'une adresse (plan `plan-bloc-recurrent.md`, § 7).
+ * que d'une adresse (`commandes/paniers-recurrents/les-paniers-recurrents.md`).
  */
 export abstract class BasketBuyerContacts {
   /**

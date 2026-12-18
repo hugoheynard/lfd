@@ -1,10 +1,10 @@
 /**
  * **Le SKU de vente d'un article** — celui que la vitrine montre, que le
  * panier, le devis et `POST /orders` renvoient
- * (`documentation/catalogue/plan-declinaisons-en-vignette.md`, V4).
+ * (`documentation/catalogue/les-declinaisons.md`, V4).
  *
  * 🔴 **Toute déclinaison se vend sous SA référence, le défaut compris**, depuis
- * la bascule du 2026-10-29 (`plan-defaut-sous-sa-reference.md`, L3). Le défaut
+ * la bascule du 2026-10-29 (`les-declinaisons.md`, L3). Le défaut
  * se vendait jusque-là sous le SKU de son produit (`PAI-001`), qui voulait
  * donc dire « le défaut du moment » : un changement de défaut faisait glisser
  * tout ce qui était posé dessus. La référence produit ne vend plus rien, et

@@ -20,7 +20,7 @@ export class MakeVariantDefaultCommand {
 }
 
 /**
- * **Fait d'une déclinaison la déclinaison par défaut** (`plan-gestes-de-declinaison.md`,
+ * **Fait d'une déclinaison la déclinaison par défaut** (`les-declinaisons.md`,
  * G4). Les refus et ce qui suit le défaut sont tenus par l'agrégat
  * (`Product.makeVariantDefault`) ; le handler persiste.
  *
@@ -32,7 +32,7 @@ export class MakeVariantDefaultCommand {
  * leurs ports dédiés, comme toute déclaration : `save` ne les écrit pas.
  *
  * La porte (`DefaultVariantChangeGate`) a été fermée du L1 à la bascule
- * (`plan-defaut-sous-sa-reference.md`, § 10, D-b) ; elle est OUVERTE depuis
+ * (`les-declinaisons.md`, § 10, D-b) ; elle est OUVERTE depuis
  * (L3) : le défaut se vend sous sa propre référence, et en changer ne fait
  * plus glisser ce qui est posé sur une référence de vente. Elle juge APRÈS les
  * refus de l'agrégat, pour qu'une demande impossible le dise par sa vraie

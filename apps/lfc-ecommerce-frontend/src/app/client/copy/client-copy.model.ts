@@ -620,7 +620,7 @@ export interface ClientCopy {
     readonly operationClosed: string;
     /**
      * À la place du « + » d'un article réservé à un autre compte et réglé
-     * « visible, non commandable » (`plan-articles-sur-mesure.md`, S2, L3) :
+     * « visible, non commandable » (`le-sur-mesure.md`, S2, L3) :
      * la mention courte de la vignette.
      */
     readonly reservedToOtherAccount: string;
@@ -700,7 +700,7 @@ export interface ClientCopy {
     readonly perKilogram: string;
     /**
      * `{n}` = le minimum de pièces de l'article (plan
-     * `catalogue/plan-quantite-minimale.md`, Q4), toujours au moins deux.
+     * `catalogue/la-quantite-minimale.md`, Q4), toujours au moins deux.
      */
     readonly minimumPieces: string;
     /**
@@ -765,7 +765,7 @@ export interface ClientCopy {
     /** Le jour même, en court : `{time}`. */
     readonly madeToOrderShortSameDay: string;
     /**
-     * Le bloc des allergènes de la fiche (`plan-allergenes-en-boutique.md`,
+     * Le bloc des allergènes de la fiche (`pim/data-model/05-allergenes-gs1-inco.md`,
      * Hugo, 2026-10-27). Les LIBELLÉS des allergènes viennent du serveur,
      * dans la langue de la requête : la boutique n'a aucun dictionnaire
      * d'allergènes, seulement ces quatre mots autour.
@@ -828,7 +828,7 @@ export interface ClientCopy {
     readonly signInOfferPrices: string;
     /**
      * Une ligne du panier gardé que le compte ne peut plus commander : l'article
-     * est réservé à un autre compte (`plan-articles-sur-mesure.md`, L3). Elle est
+     * est réservé à un autre compte (`le-sur-mesure.md`, L3). Elle est
      * exclue du décompte et de la commande. `{name}` = l'article.
      */
     readonly reservedLine: string;
@@ -1380,7 +1380,7 @@ export interface ClientCopy {
     readonly emptySubtitle: string;
     /**
      * Les **CGV**, lues dans le dialogue du pied de page comme sur `/cgv` (plan
-     * `legal/plan-cgv-par-audience.md`, bandeau du 2026-10-15) : un switch
+     * `legal/cgv-par-audience.md`, Partie 1) : un switch
      * Particulier / Pro, le PDF de référence du côté affiché, et l'état des CGV
      * pro pas encore rédigées — jamais le texte particulier à leur place.
      */

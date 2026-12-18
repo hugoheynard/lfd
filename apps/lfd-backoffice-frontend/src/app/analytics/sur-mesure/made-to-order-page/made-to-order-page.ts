@@ -34,7 +34,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 
 /**
  * **Analytics › Sur mesure** — les deux rapports du lot R
- * (`documentation/catalogue/plan-sur-mesure-partout.md`, § 5 ter), sous
+ * (`documentation/catalogue/le-sur-mesure.md`, § 5 ter), sous
  * `b2b_growth:read`.
  *
  * Par mois : le HT sur mesure et sa part du HT de toutes les lignes. Par

@@ -2,7 +2,7 @@ import { DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Les refus des value objects que plusieurs contextes du catalogue partagent
- * (`plan-catalogue.md`, § 5.5) : l'adresse d'une page, ses textes pour les
+ * (`le-catalogue.md`, § 5.5) : l'adresse d'une page, ses textes pour les
  * moteurs de recherche, un colis. Chaque message nomme le cas et la forme
  * attendue : il est lu par l'équipe du catalogue, sans le code sous les yeux.
  */

@@ -16,7 +16,7 @@ export const CARE_FAMILIES = {
 export type CareFamily = keyof typeof CARE_FAMILIES;
 
 /**
- * **Les symboles d'entretien** (`plan-catalogue.md`, § 5.5) : une liste
+ * **Les symboles d'entretien** (`le-catalogue.md`, § 5.5) : une liste
  * fermée, chaque symbole dans sa famille, avec son libellé français. Un
  * symbole de plus est une ligne de plus ici et dans le `CHECK`
  * `product_care_instructions_known` de la base.

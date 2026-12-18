@@ -379,7 +379,7 @@ describe('ShopQuote', () => {
 
   /**
    * Un panier gardé qui porte un article réservé à un autre compte
-   * (`plan-articles-sur-mesure.md`, L3) : le serveur refuserait TOUT le
+   * (`le-sur-mesure.md`, L3) : le serveur refuserait TOUT le
    * décompte pour cette ligne — elle ne part pas, les autres si.
    */
   it('n’envoie pas au devis un article verrouillé gardé au panier', () => {

@@ -2,7 +2,7 @@
  * E2E — **ce que la base refuse d'elle-même** dans le schéma `recurring` et
  * sur la provenance d'une commande (migration
  * `20261125090000_le_bloc_des_paniers_recurrents`, plan
- * `plan-bloc-recurrent.md`, § 8 bis).
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`).
  *
  * Les `CHECK` et le déclencheur ne se voient pas dans le schéma Prisma, ni
  * donc dans `schema-drift` : c'est cette suite qui les prouve. Chaque forme

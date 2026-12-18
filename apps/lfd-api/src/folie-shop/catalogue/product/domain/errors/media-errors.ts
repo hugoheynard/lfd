@@ -4,7 +4,7 @@ import {
   ResourceNotFoundError,
 } from "../../../../../platform/shared/errors/app-error.js";
 
-/** Les refus des galeries d'un produit (`plan-catalogue.md`, § 5.4, § 5.8). */
+/** Les refus des galeries d'un produit (`le-catalogue.md`, § 5.4, § 5.8). */
 
 export class DuplicateImageError extends DomainError {
   constructor(url: string) {

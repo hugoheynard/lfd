@@ -17,7 +17,7 @@ export interface ProductImagePickerData {
 
 /**
  * **Choisir une image de la médiathèque pour une galerie du produit**
- * (`plan-catalogue.md`, § 5.8) — la recherche par étiquette de la
+ * (`le-catalogue.md`, § 5.8) — la recherche par étiquette de la
  * médiathèque, en panneau, comme pour l'image d'une opération. Ferme sur
  * l'adresse choisie ; renoncer ne rend rien. Le fonds n'est lu qu'ici, au
  * geste « Ajouter une image » : la fiche n'en paie rien à l'ouverture.

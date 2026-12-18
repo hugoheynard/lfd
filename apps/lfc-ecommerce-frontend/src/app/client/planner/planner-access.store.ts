@@ -17,7 +17,7 @@ const keyOf = (workspace: string): ContextKey => ({ workspace, own: '' });
  * `GET /planner/access`, rangée par espace (`client/context-keyed/`).
  *
  * Le planificateur s'ouvre à une SOCIÉTÉ, pas à une personne (doc
- * `documentation/b2b/plan-exemption-par-societe.md`, § 3) : `GET /me`, lu sans
+ * `documentation/b2b/exemption-par-societe.md`, « Où l'accès se juge ») : `GET /me`, lu sans
  * espace et une fois par chargement, ne peut pas le dire. Ce lecteur demande
  * pour l'espace affiché, et changer d'espace le relit ; la réponse d'un autre
  * espace n'est jamais rendue.

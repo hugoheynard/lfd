@@ -22,7 +22,7 @@ export class SetProductFitCommand {
 
 /**
  * Pose la **coupe** d'un produit et ce que porte le mannequin
- * (`plan-catalogue.md`, § 5.4, § 5.5). La grille du produit est lue au
+ * (`le-catalogue.md`, § 5.4, § 5.5). La grille du produit est lue au
  * référentiel par le geste et apportée au produit, qui juge la taille : elle
  * doit être de sa grille, et encore proposée.
  *

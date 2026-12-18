@@ -48,7 +48,7 @@ const EFFECTS: Readonly<
   },
 };
 
-/** Ce que dit le champ date, sous chaque clientèle (plan-premier-jour-commandable.md, J3). */
+/** Ce que dit le champ date, sous chaque clientèle (commandes/passation/ouverture-de-la-boutique.md). */
 export const FIRST_DAY_HINT =
   'Les commandes client pour une journée antérieure sont refusées, sauf exemption ; l’équipe n’y est pas soumise.';
 

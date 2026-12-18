@@ -2,7 +2,7 @@ import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * **Un article que le rayon des particuliers ne sert pas**, demandé dans un
- * abonnement de particulier (`plan-articles-sur-mesure.md`, § 12) : audience
+ * abonnement de particulier (`le-sur-mesure.md`, § 12) : audience
  * pro, en attente de validation publique, masqué au public, réservé ou sur
  * mesure — tout ce que `servedTo(item, "public")` écarte, et un SKU inconnu.
  *

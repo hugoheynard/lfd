@@ -20,7 +20,7 @@ import { PrismaFunctionSheetReader } from "./function-sheet/infrastructure/prism
 
 /**
  * **Le bloc des événements** : l'événement et ses fiches de fonction, dans le
- * schéma `events` (`documentation/evenements/plan-evenements.md`). Il
+ * schéma `events` (`documentation/evenements/les-evenements.md`). Il
  * n'importe que le socle et la plateforme ; seule la racine l'importe.
  */
 @Module({

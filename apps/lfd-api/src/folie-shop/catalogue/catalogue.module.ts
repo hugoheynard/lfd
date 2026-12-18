@@ -156,7 +156,7 @@ import { PrismaSizeChartRepository } from "./reference/size-chart/infrastructure
 /**
  * **Le catalogue de la Folie Shop** — son référentiel (grilles de tailles,
  * couleurs), ses catégories, ses produits et ses collections
- * (`plan-catalogue.md`, § 4).
+ * (`le-catalogue.md`, § 4).
  *
  * Ce qui en sort : ce que produits et collections répondent à la médiathèque
  * (`ProductMediaCarriers`, `CollectionMediaCarriers`), et les lectures que le

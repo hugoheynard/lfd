@@ -1,6 +1,6 @@
 /**
  * Les textes et le statut communs aux écrans du catalogue de la **Folie Shop**
- * (`documentation/folie-shop/plan-catalogue.md`, § 8.0).
+ * (`documentation/folie-shop/le-catalogue.md`, § 8.0).
  *
  * Une langue à elle, et non celle du référentiel du café : le bloc
  * `folie-shop` ne partage rien avec `pim` (§ 1). Le français fait foi ;

@@ -24,7 +24,7 @@ import { priceCentsOf } from '../data/price-input';
 import { missingCombinations, type AxisNames } from '../data/variant-grid';
 
 /**
- * **La grille en un geste** (`plan-catalogue.md`, § 5.4) : toutes les
+ * **La grille en un geste** (`le-catalogue.md`, § 5.4) : toutes les
  * combinaisons des tailles, couleurs et formats choisis, à un prix commun —
  * les exceptions (le XXL plus cher) se corrigent ensuite. Seules les
  * combinaisons absentes naissent : rejouer le geste avec une couleur de plus

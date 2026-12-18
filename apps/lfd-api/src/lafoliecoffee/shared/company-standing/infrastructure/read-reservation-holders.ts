@@ -45,7 +45,7 @@ export interface SitePrincipal {
 /**
  * **Le principal ACTUEL d'une société** (`parent_company_id`, relu à chaque
  * appel) — la relation site → principal que la réservation d'un article lit
- * (`plan-articles-sur-mesure.md`, § 2, § 5), écrite ici une fois.
+ * (`le-sur-mesure.md`, § 2, § 5), écrite ici une fois.
  *
  * Deux lecteurs : {@link readReservationHolders} (le mur du catalogue), et la
  * fiche client « Articles réservés », qui montre aussi un principal non
@@ -128,7 +128,7 @@ export interface ServedCompanyRow {
 /**
  * **Le statut d'une société et ses porteurs de réservation, en UNE lecture**
  * — ce que la fabrique du lecteur du catalogue décide (plan
- * `plan-pros-en-cours-d-inscription.md`, lot P0). La même relation que
+ * `pros-en-cours-d-inscription.md`). La même relation que
  * {@link readReservationHolders}, plus le statut de la société elle-même :
  * le budget de lectures du devis ne bouge pas.
  *

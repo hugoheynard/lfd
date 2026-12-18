@@ -5,7 +5,7 @@ import { firstServiceDayOf } from "../first-service-day.js";
 import { admitsServiceDay, firstServiceDayFor } from "../order-admission.js";
 import { OrderOpeningExemption } from "../order-opening-exemption.js";
 
-/** Plan `plan-premier-jour-commandable.md` (2026-10-28) : la règle, pure. */
+/** `commandes/passation/ouverture-de-la-boutique.md` (2026-10-28) : la règle, pure. */
 
 // `today` est une ENTRÉE de la règle, pas l'horloge : les jours se placent
 // relativement à lui.

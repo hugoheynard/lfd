@@ -6,8 +6,8 @@ import { ActivityRecorder } from "../../domain/ports/activity-recorder.js";
 import { BackgroundWork } from "../../../../platform/events/background-work.js";
 
 /**
- * Une fiche invité est devenue un compte (R1 du plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`) :
+ * Une fiche invité est devenue un compte (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`) :
  * pour la croissance, c'est une **inscription**. Même ligne que
  * `OnUserRegistered` — `user.registered` sur la personne, sans charge —, et
  * même clé d'idempotence : une personne ne s'inscrit qu'une fois, par quelque

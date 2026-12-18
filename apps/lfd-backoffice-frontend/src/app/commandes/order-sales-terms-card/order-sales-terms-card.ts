@@ -31,7 +31,7 @@ const AUDIENCE_LABELS: Readonly<Record<OrderSalesTermsView['document'], string>>
 };
 
 /**
- * **Les CGV de la commande** (plan `legal/plan-cgv-par-audience.md`, C4, C4′),
+ * **Les CGV de la commande** (doc `legal/cgv-par-audience.md`, « La version sur la commande »),
  * en ligne de l'onglet « Documents » (groupe Conditions) : « CGV acceptées :
  * professionnelles, révision 4, PDF du 12/10/2026 », et CE PDF-là à
  * télécharger, même remplacé depuis.

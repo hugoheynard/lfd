@@ -137,7 +137,7 @@ export class AdminCompaniesController {
 
   /**
    * La fiche staff. Le nombre d'étapes de procédure du carnet n'y sort qu'avec
-   * `delivery_procedures:read` (`plan-droits-par-geste.md`, DG-D8).
+   * `delivery_procedures:read` (`droits-par-geste.md`, DG-D8).
    */
   @Get(":companyId")
   @AgentRead("Le dossier d'un client : identité, contacts, adresses et état du compte")

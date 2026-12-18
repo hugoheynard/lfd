@@ -11,7 +11,7 @@ import { SetProductMinQuantitiesCommand } from "../sale/set-product-min-quantiti
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 
 /**
- * **La quantité minimale d'une déclinaison** (`plan-quantite-minimale.md`, M1)
+ * **La quantité minimale d'une déclinaison** (`la-quantite-minimale.md`, M1)
  * — sous le même préfixe et le même mur que les fiches, dans son propre
  * contrôleur : `ProductController` dépasse déjà la taille d'un fichier, et ce
  * geste s'enregistre hors de « Tout enregistrer », comme l'audience.

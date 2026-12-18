@@ -30,6 +30,8 @@
 11. [Où est le code](#s11)
 12. [L'auteur est la fiche, jamais le `sub`](#s12)
 13. [Le catalogue des faits](#s13)
+14. [Les phrases du journal](#s14)
+15. [Reste à faire](#s15)
 
 ---
 
@@ -299,10 +301,24 @@ autres par la bande.
   faits arrivant en tête, une page 2 changerait entre deux clics. Un fait
   arrivé depuis apparaît en revenant en page 1. Le curseur `before` reste
   servi pour les lecteurs d'avant. Le journal tarifaire se lit de la même
-  façon (`…/pages`).
+  façon (`…/pages`, `admin-pricing-journal.controller.ts`, 20 par page, ancre
+  sur le couple `occurred_at`, `id`) ; son ancienne route au tableau nu reste
+  servie, marquée `@deprecated`. Chaque page coûte une lecture d'ancre et un
+  `count(*)` de plus.
+- **Les filtres d'identifiant vivent dans l'adresse** (`module`, `actorId`,
+  `subjectType` + `subjectId` — `admin/journal/journal-url.ts`), jamais `q` : un
+  terme cherché peut être nominatif, et l'URL voyage dans les journaux de la
+  passerelle. La fiche d'une personne de l'équipe y mène par « Voir son
+  activité » (`staff-user-panel.html`), affiché seulement à qui a
+  `activity:read`.
+- **L'index de l'auteur** — `activity_events.actor_id` est indexé (migration
+  `20260919100000_index_de_l_auteur_du_journal`) pour le filtre par personne.
+  Pas de colonne de recherche générée (sa construction verrouillerait toutes
+  les écritures opposables) ni d'index trigramme tant que la recherche reste
+  rapide. Rétention et partitionnement attendent un seuil écrit : un million
+  de lignes, ou une page au-delà de 500 ms.
 - **Le rendu** en phrases françaises vit au front, dans le moteur de phrases
-  (`lfd-backoffice-frontend/src/app/shared/journal/`, lot C du plan des
-  phrases, 2026-09-19) : `render-fact.ts` pour tous les faits, une phrase par
+  (`lfd-backoffice-frontend/src/app/shared/journal/`, [§14](#s14)) : `render-fact.ts` pour tous les faits, une phrase par
   type dans le dossier `phrases` (celles de l'équipe dans `team-phrases.ts`),
   le détail de ce que la phrase ne dit pas dans `detail-rows.ts`.
   `journal-line.ts` en fait une ligne de l'écran Journal.
@@ -528,8 +544,8 @@ sous un `sub` : [`../staff/requetes/inventaire-des-auteurs-staff.sql`](../staff/
 
 ## 13. Le catalogue des faits
 
-> Livré le 2026-09-19 — lot A du plan
-> [`plan-phrases-du-journal.md`](plan-phrases-du-journal.md) (D1, D2).
+> Décidé par Hugo le 2026-09-19 : en production, un fait mal décrit s'écrit
+> quand même, avec une erreur au journal applicatif.
 
 **Où.** `@lfd/contracts/journal-facts` (`packages/contracts/shared/src/journal-facts/`),
 une entrée du paquet **à part du baril** : elle embarque zod et tous les
@@ -569,10 +585,7 @@ vérification stricte.
 strict lève dans le travail de fond, que `BackgroundWork` journalise et avale :
 le test ne le voit que s'il attend le fait.
 
-### Les noms figés (lot B, 2026-09-19)
-
-> Lot B du plan [`plan-phrases-du-journal.md`](plan-phrases-du-journal.md)
-> (D5, D6, D7), 2026-09-19.
+### Les noms figés
 
 **Un fait cite ce dont il parle avec son nom du moment.** Un objet cité l'est
 en `{ id, name }` (`named` dans `fact.ts`) : l'id pour les liens et les
@@ -604,7 +617,7 @@ charge qui gagne un nom ou perd une coordonnée garde sa forme d'avant dans
 `history` (`fact(payload, [formes anciennes])`). L'écriture ne vérifie que la
 forme courante ; le lecteur les essaie toutes (`journalPayloadShapes`). Une
 ligne d'avant qui ne porte qu'un id se dit « une famille (identifiant …) »,
-jamais par un nom résolu aujourd'hui (§6.2 du plan).
+jamais par un nom résolu aujourd'hui (décision de Hugo du 2026-09-19).
 
 🔴 **Jamais de coordonnées au journal.** Aucune forme courante ne porte de clé
 `email`, à aucune profondeur. Trois chemins en écrivaient une jusqu'au
@@ -631,3 +644,95 @@ facultatif), aucune clé ne cite un objet par son seul id, aucune forme
 courante ne porte d'`email` — chaque règle avec sa liste d'exemptions, **et
 la raison de chacune**. Un type neuf qui n'y satisfait pas échoue ; l'exempter
 demande d'écrire pourquoi. Les listes se vident, elles ne grandissent pas.
+
+---
+
+<a id="s14"></a>
+
+## 14. Les phrases du journal
+
+### Partie 1 — l'explication simple
+
+Chaque ligne du journal se lit comme une phrase française, à la voix active et
+au passé composé : « Colette a passé le taux à emporter de « Tartes » de 5,5 %
+à 10 % ». Rien de ce que le fait contient ne se perd : la phrase dit
+l'essentiel, et tout le reste de la charge s'affiche en clair dessous (montants
+en euros, taux en %, dates en français, avant → après). L'écran ne montre
+jamais un type brut (`product.identity_saved`) ni un code d'énumération
+(`takeaway`).
+
+```mermaid
+flowchart LR
+  F[Fait en base<br/>type + charge] --> S[Schéma du catalogue<br/>unités, objets cités]
+  F --> P[Phrase du type<br/>clés consommées]
+  P --> L[Ligne : la phrase]
+  S --> D[Détail : les clés<br/>que la phrase n'a pas dites]
+```
+
+Un type sans phrase, une clé sans libellé : le front ne compile pas, ou un test
+échoue. La garantie est structurelle, pas une relecture.
+
+### Partie 2 — technique
+
+Le moteur vit au back-office, dans
+`apps/lfd-backoffice-frontend/src/app/shared/journal/` ; l'API sert des faits, pas
+des phrases. Le jour où un second consommateur (un export, un e-mail) en aura
+besoin, le moteur se déplacera dans un paquet partagé.
+
+| Pièce                                              | Ce qu'elle tient                                                                                                                                                                              |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phrases/phrase-registry.ts` (`PHRASES`)           | un `Readonly<Record<JournalFactType, Phrase>>` **complet** : un type ajouté au catalogue (§13) ne compile pas sans sa phrase. Un fichier de phrases par famille dans `phrases/`               |
+| `phrase.ts`                                        | une `Phrase` rend des **segments** (texte, nom en gras, montant, lien vers le sujet) — pas de `innerHTML` — et déclare les clés de la charge qu'elle a consommées                             |
+| `detail-rows.ts`, `detail-values.ts`, `units.ts`   | le détail : chaque clé non consommée, rendue d'après le schéma qui valide la ligne (forme courante ou ancienne) — unité, objet cité par son nom du moment, identifiant nu « (identifiant …) » |
+| `key-labels.ts`                                    | le libellé de chaque clé, par type quand le sens dépend du type                                                                                                                               |
+| `values/`                                          | le dictionnaire des valeurs d'un ensemble fermé (énumération, littéral, clé d'un record)                                                                                                      |
+| `render-fact.ts`, `fact-sentence/`, `fact-detail/` | le rendu, partagé par l'écran Journal (`admin/journal/journal-line.ts`), l'historique d'une fiche produit (`product-history.ts`) et le journal fiscal (`/pim/journal-fiscal`)                 |
+| `__tests__/closure.spec.ts`                        | parcourt le catalogue : pour chaque type, une charge d'exemple est rendue, et toute clé sans libellé ni consommation échoue                                                                   |
+
+- **Le panneau tarifaire** garde ses résumés figés à la pose (`summary`) : ils
+  sont déjà des phrases, écrites au moment du geste.
+- **Les lignes anciennes ne se réécrivent pas** : celles qui ne portent qu'un
+  identifiant se disent « une famille (identifiant …) » (§13).
+- **La première activation a son fait** : `staff_user.activated` (d'une fiche
+  en attente ou invitée vers active) est distinct de `staff_user.reinstated`
+  (de suspendue vers active). Les lignes `reinstated` d'avant la séparation se
+  disent « a activé ou rétabli l'accès », vrai des deux.
+- **La qualité de l'auteur suit son nom** (décision de Hugo du 2026-10-30,
+  `phrase.ts`, `__tests__/actor-quality.spec.ts`) : « (staff LFD — fonction) »,
+  « (staff LFD) » sans fonction connue, « (client pro) » ou « (client
+  particulier) ». Celle d'un client est figée à l'acte dans `actor_role` — pro
+  quand la requête agit pour une société active, selon `audienceOf`. Elle est
+  dite une fois : dans le sujet d'une phrase à la voix active, sinon après
+  « par ». Les lignes client sans qualité restent sans qualité.
+- **Le lieu de retrait est nommé** (décision de Hugo du 2026-10-30) :
+  `company.fulfillment_preference_set` et `subscription.deleted` portent
+  `pickupAddress` (`namedOrBare`), le nom du site figé à l'écriture. Les comptes
+  le lisent par le port `PickupPointNames`
+  (`lafoliecoffee/account/domain/ports/pickup-point-names.ts`), que les points de
+  retrait implémentent (`SitePickupPointNames`, archivés compris). Une ligne
+  sans lieu se dit « en retrait », sans inventer de lieu.
+
+<a id="s15"></a>
+
+## 15. Reste à faire
+
+Le détail vit dans [`todo-journal-activite.md`](todo-journal-activite.md). En
+résumé, ce qui touche aux sections ci-dessus :
+
+- **Retirer l'ancienne route au tableau nu** du journal tarifaire
+  (`GET …/:subjectType/:subjectId`, `@deprecated`) une fois qu'aucun front
+  en ligne ne la lit ; brancher ou retirer la route des dernières décisions de
+  prix (`GET /admin/pricing/journal`).
+- **Les gestes d'atelier** (coches fabriqué/emballé, bacs) restent hors journal
+  (`@sans-journal`) : une ligne par coche en écrirait des centaines par journée
+  (Hugo, 2026-09-19).
+- **Les faits de commande** écrits par la croissance (`order.placed`,
+  `order.ready`, `order.handed_over`) et ceux d'un abonné (création d'un
+  panier, déclaration) restent best-effort, hors de la transaction du geste.
+- **La publication** (`catalog_revision.pushed`, `catalog_delivery.accepted`)
+  n'a pas de fait de TVA dédié : hors de la tranche fiscale (§8).
+- **Une heure limite posée sur un produit** n'entre pas dans son historique :
+  son sujet est la limite.
+- **« Et aujourd'hui, ça touche quoi ? »** : déclenché par la première
+  contestation d'un changement de taux.
+- **`feature_access.exemption_*`** porte encore une adresse e-mail (§13).

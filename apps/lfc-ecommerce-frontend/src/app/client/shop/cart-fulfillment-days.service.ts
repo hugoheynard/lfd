@@ -26,7 +26,7 @@ import { isLocked } from './locked-item';
  *
  * Il pose enfin le premier jour commandable de qui regarde
  * ({@link ServicePoints.floorDaysAt}, lot J4 du plan
- * `plan-premier-jour-commandable.md`) : rien ne se propose avant.
+ * `commandes/passation/ouverture-de-la-boutique.md`) : rien ne se propose avant.
  *
  * À part de {@link ServicePoints} parce que ses lecteurs ne veulent pas tous
  * un panier : l'y injecter chargeait catalogue et espace chez un écran de

@@ -46,7 +46,7 @@ export type CartGesture = 'applied' | 'signInRequired' | 'shelfLimited';
  *    le panier doit se relire comme la boutique se parcourt.
  *
  * Un article **verrouillé** — réservé à un autre compte
- * (`plan-articles-sur-mesure.md`, L3) — est connu du catalogue mais n'entre
+ * (`le-sur-mesure.md`, L3) — est connu du catalogue mais n'entre
  * pas : la première règle le traite comme une référence inconnue. Un panier
  * GARDÉ qui en contient déjà un (composé avant la réservation, ou sur un autre
  * appareil) ne le perd pas en silence : la ligne sort des {@link lines}, donc

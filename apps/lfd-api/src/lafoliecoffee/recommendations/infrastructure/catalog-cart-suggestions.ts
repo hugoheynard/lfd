@@ -24,7 +24,7 @@ export class CatalogCartFamilyReader extends CartFamilyReader {
       return new Map();
     }
     // Les familles des SEULS articles du panier, qui ne sortent pas d'ici :
-    // lecteur `staff` (`plan-articles-sur-mesure.md`, § 6).
+    // lecteur `staff` (`le-sur-mesure.md`, § 6).
     const served = await this.catalog.resolveMany(skus, staffViewer(audience));
     const paths = new Map<string, readonly string[]>();
     for (const [sku, item] of served) {

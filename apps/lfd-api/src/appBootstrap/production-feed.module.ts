@@ -113,7 +113,7 @@ import {
     // sont au commerce, la production ne reçoit que des seuils.
     { provide: DueThresholdsReader, useExisting: DueThresholds },
     // L'heure limite générale, qui déclenche l'arrêt automatique du plan
-    // (2026-10-21, `plan-une-seule-heure.md` §5) : la règle est au commerce.
+    // (2026-10-21, `arret-du-plan.md` §5) : la règle est au commerce.
     { provide: OrderCutoffRulesReader, useClass: ProductionOrderCutoffRulesReader },
     // Le réassort au plan figé (lot R3a, 2026-10-21) : l'heure du réassort,
     // qui repousse l'arrêt, et les réassorts « pour demain » que l'arrêt fige.

@@ -22,7 +22,7 @@ import { LateFeeSummaryCard } from '../late-fee-summary-card/late-fee-summary-ca
  *
  * Trois blocs, dans cet ordre : l'heure limite générale, pour tout le monde,
  * qui déclenche l'arrêt du plan de production pour le lendemain (Hugo,
- * 2026-10-21 — `limites-de-commande/plan-une-seule-heure.md` §5), ses
+ * 2026-10-21 — `fournil/arret-du-plan.md` §5), ses
  * dérogations, et le renvoi vers la limite par produit, au référentiel. La
  * carte « Clientèle particulière — à venir » est retirée le même jour : le
  * modèle (schéma des réglages §0) n'a plus de limite par clientèle.

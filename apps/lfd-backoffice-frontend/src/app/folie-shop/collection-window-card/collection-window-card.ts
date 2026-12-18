@@ -28,7 +28,7 @@ import { CollectionsService } from '../data/collections.service';
 import { playProductGesture } from '../data/product-gesture';
 
 /**
- * **La fenêtre d'affichage d'une collection** (`plan-catalogue.md`, § 5.11) :
+ * **La fenêtre d'affichage d'une collection** (`le-catalogue.md`, § 5.11) :
  * un début et une fin, chacun facultatif ; la collection se montre entre les
  * deux, lus au `Clock` du serveur. L'écran dit « visible maintenant /
  * programmée / terminée » d'après l'heure du navigateur, **à titre

@@ -8,7 +8,7 @@ import { OrderDepartureRepository } from "../domain/ports/order-departure.reposi
  * Les départs annoncés (`handover.order_departure`, le schéma du retrait
  * depuis le 2026-11-03 ; rangée dans `production` avant).
  *
- * **Monotone par instant, pas par ordre d'arrivée** (`plan-depart-durable.md`,
+ * **Monotone par instant, pas par ordre d'arrivée** (`a-la-porte.md`,
  * §5, B1, 2026-10-06). Départ et retour arrivent par la boîte d'envoi, qui
  * peut livrer l'un des heures après l'autre : chaque écriture est donc gardée
  * DANS le `where` par l'instant qu'elle porte, et un fait plus ancien que

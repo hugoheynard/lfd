@@ -3,7 +3,7 @@
  * (`SELECT … FOR UPDATE` sur sa ligne `collection_batch`).
  *
  * Ferme la course entre « La banque a rejeté ce fichier » et l'enregistrement
- * d'un retour sur une de ses lignes (plan `plan-lot-rejete-par-la-banque.md`,
+ * d'un retour sur une de ses lignes (`procedure-de-prelevement.md` § 4.1 bis,
  * § 0.3) : les deux prennent ce verrou AVANT de lire l'état du lot, donc le
  * second lit ce que le premier a écrit. Sans lui, un retour enregistré
  * pendant le rejet trouverait ses commandes déjà rendues à prélever.

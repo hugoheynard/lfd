@@ -33,7 +33,7 @@ const NO_CONTENT = 204;
  *
  * Sous `production_settings` : lire en `GET`, régler sinon. `PUT close` (le
  * mode et ses heures) est retiré le 2026-10-21 : l'arrêt suit l'heure limite
- * générale (`limites-de-commande/plan-une-seule-heure.md` §5). Le contrôleur
+ * générale (`fournil/arret-du-plan.md` §5). Le contrôleur
  * ne juge que la FORME ; la date d'un jour fermé est jugée par le domaine. Il
  * n'injecte que les bus.
  */

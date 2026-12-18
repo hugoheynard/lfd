@@ -49,7 +49,7 @@ export interface RecordBankAccountDeps extends DraftVoidingDeps, MandateBellDeps
  *
  * Tant qu'un brouillon existe, toute écriture **qui change le RIB** du RIB le révoque, dans la
  * même unité de travail, fait au journal ; l'équipe est prévenue ensuite, hors
- * transaction (plan `documentation/comptabilite/mandat/plan-mandat-client.md` §9 #4).
+ * transaction (`documentation/comptabilite/mandat/le-mandat-cote-client.md`).
  *
  * ## Le changement lui-même est au journal (depuis le 2026-09-19)
  *
@@ -57,8 +57,7 @@ export interface RecordBankAccountDeps extends DraftVoidingDeps, MandateBellDeps
  * de travail que le RIB, brouillon ou pas : un journal en panne n'écrit pas le
  * RIB. Un seul fait par geste — celui du brouillon révoqué est un autre fait,
  * sur le mandat. Le compte y entre par ses quatre derniers caractères et son
- * titulaire, jamais par l'IBAN (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1).
+ * titulaire, jamais par l'IBAN (* `documentation/journalisation/architecture-journalisation.md`, lot 1).
  *
  * ## Le principal du site est prévenu (depuis le 2026-10-20, N4d)
  *

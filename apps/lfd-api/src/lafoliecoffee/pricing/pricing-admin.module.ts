@@ -249,7 +249,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: PricedCompanyReader, useClass: PrismaPricedCompanyReader },
     { provide: PolicyPromotionNamesReader, useClass: PrismaPolicyPromotionNamesReader },
     // « Cette référence est-elle en vente ? » — les éditeurs de décisions la
-    // posent avant d'écrire (L5 de `plan-pro-voit-les-declinaisons.md`).
+    // posent avant d'écrire (L5 de `les-declinaisons.md`).
     { provide: SaleReferenceReader, useClass: CatalogSaleReferenceReader },
     { provide: ReservedElsewhereReader, useClass: CatalogReservedElsewhereReader },
     // « De quelle ancienne référence est-elle née ? » — le report d'une
@@ -257,7 +257,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: SaleReferenceLineageReader, useClass: CatalogSaleReferenceLineageReader },
     { provide: PricedCompanyNamer, useClass: PrismaPricedCompanyNamer },
     // Les décisions debout sur une référence — la fiche née d'un détachement
-    // les liste pour son ancienne référence (L7 de `plan-pro-voit-les-declinaisons.md`).
+    // les liste pour son ancienne référence (L7 de `les-declinaisons.md`).
     { provide: SaleReferenceDecisionsReader, useClass: PrismaSaleReferenceDecisionsReader },
     ListSaleReferenceDecisionsHandler,
     { provide: PricingJournalReader, useClass: PrismaPricingJournalReader },

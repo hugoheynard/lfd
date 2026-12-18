@@ -34,7 +34,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * **Articles réservés** — l'onglet de la fiche client (plan
- * `documentation/catalogue/plan-articles-sur-mesure.md`, § 7, lot L1a) : les
+ * `documentation/catalogue/le-sur-mesure.md`, § 7, lot L1a) : les
  * articles réservés à ce compte, qu'on ajoute et qu'on retire ici, et ceux de
  * son principal, en lecture seule (ils se retirent sur SA fiche).
  *

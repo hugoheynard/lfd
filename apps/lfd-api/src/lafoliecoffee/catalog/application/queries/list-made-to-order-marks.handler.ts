@@ -6,7 +6,7 @@ import { ListMadeToOrderMarksQuery } from "./list-made-to-order-marks.query.js";
 
 /**
  * Le badge « Sur mesure » et le compte de réservataires de chaque article du
- * catalogue publié, en une lecture (plan `plan-articles-sur-mesure.md`, § 7).
+ * catalogue publié, en une lecture (plan `le-sur-mesure.md`, § 7).
  */
 @QueryHandler(ListMadeToOrderMarksQuery)
 export class ListMadeToOrderMarksHandler implements IQueryHandler<

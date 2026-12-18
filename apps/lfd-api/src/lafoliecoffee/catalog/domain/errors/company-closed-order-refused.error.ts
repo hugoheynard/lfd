@@ -2,8 +2,8 @@ import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * **Une société terminée ne commande plus à son nom**
- * (`documentation/comptes-client/plan-pros-en-cours-d-inscription.md`, § 1,
- * lot P0). Levée par le chemin qui facture — devis et passation, client comme
+ * (`documentation/comptes-client/pros-en-cours-d-inscription.md`).
+ * Levée par le chemin qui facture — devis et passation, client comme
  * saisie staff. La personne commande toujours en particulier, depuis son
  * espace perso.
  */

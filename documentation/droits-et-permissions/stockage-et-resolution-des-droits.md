@@ -155,7 +155,7 @@ code ferait `ROLE_GRANTS[null]`.
 
 ## 8. Ajouter un droit
 
-> ⚠️ **Réécrit le 2026-10-01** (`plan-droits-par-geste.md`, DG0 et DG4).
+> ⚠️ **Réécrit le 2026-10-01** (`droits-par-geste.md`, DG0 et DG4).
 > Ce paragraphe décrivait trois étapes — enum, migration qui accorde, entrée
 > dans `ROLE_GRANTS` — tenues par un test de parité. **Elles ne valent plus.**
 

@@ -14,7 +14,7 @@ export interface ProductSlugHolder {
 
 /**
  * Refuse une adresse tenue par un AUTRE produit, courante ou ancienne, même
- * supprimé (`plan-catalogue.md`, § 5.9) : une adresse n'est jamais reprise.
+ * supprimé (`le-catalogue.md`, § 5.9) : une adresse n'est jamais reprise.
  * Reprendre une de SES anciennes adresses est permis. L'espace est celui des
  * produits : une catégorie peut porter la même adresse.
  *

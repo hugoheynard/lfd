@@ -134,8 +134,7 @@ export class ClientFoot {
    * ouverture de la mention demandée.
    *
    * Les CGV ont leur dialogue : deux textes et un switch Particulier / Pro
-   * derrière un seul lien (plan `legal/plan-cgv-par-audience.md`, bandeau du
-   * 2026-10-15). Le même contenu vit à l'adresse `/cgv`.
+   * derrière un seul lien (doc `legal/cgv-par-audience.md`, Partie 1).   *  Le même contenu vit à l'adresse `/cgv`.
    *
    * ⚠️ Chargé à la demande : le pied de page est dans le paquet initial, et
    * le switch avec ses deux textes le faisait passer au-dessus du budget

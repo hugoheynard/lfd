@@ -1,6 +1,6 @@
 /**
  * E2E : **les paniers récurrents entrent au journal**, dans la transaction du
- * geste (plan `documentation/journalisation/plan-journal-d-activite.md`, lot 1,
+ * geste (`documentation/journalisation/architecture-journalisation.md`, lot 1,
  * tranche (c), 2026-09-19).
  *
  * Ce que seule cette suite prouve : le fait est écrit dans la VRAIE table, sur

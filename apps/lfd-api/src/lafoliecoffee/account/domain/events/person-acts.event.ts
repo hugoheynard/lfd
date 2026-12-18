@@ -4,7 +4,7 @@ import type { NamedRef, PersonRef } from "./journal-names.js";
 
 /**
  * Les faits qui touchent une **personne** plutôt qu'une société : son profil,
- * son accès (plan `documentation/journalisation/plan-journal-d-activite.md`,
+ * son accès (`documentation/journalisation/architecture-journalisation.md`,
  * lot 1, tranche (c), 2026-09-19).
  *
  * Aucun ne porte de coordonnée — ni l'e-mail, ni le téléphone, ni le lien de

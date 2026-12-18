@@ -3,7 +3,7 @@ import { catalogItem, quotingOf } from "./shop-cart-quoting.doubles.js";
 
 /**
  * **Le devis contre un article réservé à un autre compte**
- * (`documentation/catalogue/plan-articles-sur-mesure.md`, S2) : le catalogue
+ * (`documentation/catalogue/le-sur-mesure.md`, S2) : le catalogue
  * le rend verrouillé (`reservation: "other"`), la porte du prix le refuse par
  * son nom avant toute lecture de prix — distinct d'un article inconnu.
  */

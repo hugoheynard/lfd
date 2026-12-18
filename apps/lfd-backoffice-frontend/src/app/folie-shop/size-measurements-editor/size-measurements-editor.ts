@@ -53,7 +53,7 @@ export function measurementInputOf(draft: MeasurementDraft): FolieShopMeasuremen
 }
 
 /**
- * **Le guide des mesures d'une taille** (`plan-catalogue.md`, § 5.1) : tour de
+ * **Le guide des mesures d'une taille** (`le-catalogue.md`, § 5.1) : tour de
  * poitrine, longueur… en millimètres, une valeur exacte ou une fourchette. La
  * liste entière remplace le guide à l'enregistrement.
  *

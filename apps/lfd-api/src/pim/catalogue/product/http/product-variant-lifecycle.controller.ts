@@ -10,7 +10,7 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 
 /**
  * **Les gestes qui sortent une déclinaison de sa fiche, ou l'y ramènent**
- * (`plan-gestes-de-declinaison.md`, G1 et G2), et celui qui en fait le défaut (G4) — sous le même préfixe et le
+ * (`les-declinaisons.md`, G1 et G2), et celui qui en fait le défaut (G4) — sous le même préfixe et le
  * même mur que les fiches, dans leur propre contrôleur : `ProductController`
  * dépasse déjà la taille d'un fichier.
  *

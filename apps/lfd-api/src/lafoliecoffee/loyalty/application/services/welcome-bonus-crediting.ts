@@ -16,8 +16,8 @@ import { LoyaltyHolder } from "../../domain/value-objects/loyalty-holder.js";
 
 /**
  * **Écrire le bonus de bienvenue d'une personne**, une fois — partagé par les
- * deux abonnés (création, rattachement) et la passe de nuit (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`, lot C).
+ * deux abonnés (création, rattachement) et la passe de nuit (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`, § 4 bis).
  *
  * Même idempotence à deux étages que le gain d'une commande : la règle
  * ({@link welcomeBonusFor}) est jugée SOUS le verrou du titulaire, après

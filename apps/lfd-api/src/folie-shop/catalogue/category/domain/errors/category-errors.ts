@@ -106,7 +106,7 @@ function contentsMessage(
 
 /**
  * L'adresse est déjà portée — ou l'a été — par une autre catégorie. Une
- * adresse n'est jamais reprise (`plan-catalogue.md`, § 5.9) : un lien partagé
+ * adresse n'est jamais reprise (`le-catalogue.md`, § 5.9) : un lien partagé
  * ou un résultat de recherche mènerait ailleurs.
  *
  * @param holder `null` quand c'est la base qui a refusé (deux saisies

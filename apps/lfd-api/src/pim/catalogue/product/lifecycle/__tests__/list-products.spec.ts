@@ -143,7 +143,7 @@ describe("ListProductsHandler — l'activabilité", () => {
   );
 });
 
-/** `plan-effacer-une-fiche-archivee.md`, point 5 : une supprimée est absente partout. */
+/** `la-fiche-supprimee.md`, point 5 : une supprimée est absente partout. */
 describe("ListProductsHandler — les fiches supprimées", () => {
   it("garde une archivée (l'onglet « Archivées »)", async () => {
     const listed = await items(listing(tarte({ status: "archived" }), family("pro")));

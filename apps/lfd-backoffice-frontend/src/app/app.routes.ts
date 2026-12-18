@@ -43,7 +43,7 @@ const RESUPPLY_PROD_MANAGER = resupplyEnabledGuard('/prod-manager');
 /**
  * Les gardes de la commande pro au comptoir : LIRE les clients du comptoir
  * (`b2b_counter:read`) ET passer une commande (`b2b_place_order:write`, sortie
- * de `b2b_orders` le 2026-10-01 — `documentation/livraisons/droits/plan-droits-par-geste.md`, 5.1 bis). L'un sans
+ * de `b2b_orders` le 2026-10-01 — `documentation/livraisons/droits/droits-par-geste.md`, 5.1 bis). L'un sans
  * l'autre ouvrirait un écran dont la moitié des appels répondrait 403
  * (`documentation/comptoir/architecture-commande-au-comptoir.md`, Front). Deux gardes
  * plutôt qu'un garde composé : chacun porte sa permission, que la table des
@@ -55,7 +55,7 @@ const COUNTER_ORDER_GUARDS = [
 ];
 
 export const routes: Routes = [
-  // LA RACINE (plan-ma-tournee.md, MT-D7 v2) : vers les comptes clients, dont
+  // LA RACINE (app-coursier-ma-tournee.md, MT-D7 v2) : vers les comptes clients, dont
   // le garde renvoie qui n'y a pas droit vers sa première porte (`LANDINGS`) —
   // le livreur vers sa tournée. `comptes-clients` seul ne correspondait plus à
   // aucune route depuis qu'il est un onglet du Commercial (vérifié le 2026-10-01).
@@ -359,7 +359,7 @@ export const routes: Routes = [
   },
   {
     // **Événements** — les journées d'événement et leurs fiches de fonction
-    // (`documentation/evenements/plan-evenements.md`, E1–E2). Route de premier
+    // (`documentation/evenements/les-evenements.md`, § 4). Route de premier
     // niveau ; chaque écran porte SON droit, celui que les routes serveur
     // opposent (`@AdminSurface("events")`).
     path: 'evenements',
@@ -628,7 +628,7 @@ export const routes: Routes = [
     loadComponent: () => import('./ops/sante-page/sante-page').then((m) => m.SantePage),
   },
   {
-    // Les opérations après déploiement (plan-operations-apres-deploiement.md) :
+    // Les opérations après déploiement (les-operations-apres-deploiement.md) :
     // SOUS la carte de santé, pour que l'entrée OPS du menu reste allumée.
     // Son propre droit : simuler et appliquer n'est pas regarder la flotte.
     path: 'sante/apres-deploiement',
@@ -955,7 +955,7 @@ export const routes: Routes = [
       import('./livraison/my-round-loading/my-round-loading').then((m) => m.MyRoundLoading),
   },
   {
-    // LA LIVRAISON est un ESPACE (plan-preparation-de-tournee.md, lot 2). La
+    // LA LIVRAISON est un ESPACE (preparer-la-tournee.md, lot 2). La
     // coquille ne porte AUCUN garde : chaque vue relève de son propre droit, et
     // un garde commun fermerait la flotte à qui ne lit que la feuille de route
     // — ou l'inverse. Le garde est donc sur chaque enfant.
@@ -1014,7 +1014,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./livraison/simulator-page/simulator-page').then((m) => m.SimulatorPage),
       },
-      // L'ASSISTANT D'ACHAT (plan-geometrie-du-plancher.md, G3) : une LECTURE,
+      // L'ASSISTANT D'ACHAT (geometrie-du-plancher.md, G3) : une LECTURE,
       // sous le droit du simulateur (G-D3 : « pas de droit neuf »).
       {
         path: 'assistant-achat',
@@ -1239,7 +1239,7 @@ export const routes: Routes = [
     // prévisionnel dit quand ça tombe. La coquille ne dessine rien ; elle
     // publie le rail secondaire, et chaque vue garde son propre sommet.
     //
-    // La coquille n'est PAS gardée depuis le 2026-10-01 (`documentation/livraisons/droits/plan-droits-par-geste.md`,
+    // La coquille n'est PAS gardée depuis le 2026-10-01 (`documentation/livraisons/droits/droits-par-geste.md`,
     // DG-D1), comme la Livraison : le plan du soir, la fiche d'atelier et le
     // colisage sont trois droits, et un garde commun fermerait une vue à qui
     // ne tient que l'autre. Chaque vue porte le sien — une URL tapée ou un

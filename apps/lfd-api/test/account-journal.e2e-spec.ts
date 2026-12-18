@@ -1,7 +1,6 @@
 /**
  * E2E : **les gestes sur un compte client entrent au journal** — ceux du client
- * sur sa propre société comme ceux du staff qui ouvrent un accès (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche
+ * sur sa propre société comme ceux du staff qui ouvrent un accès (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche
  * (c), 2026-09-19).
  *
  * Ce que seule cette suite prouve : le fait est écrit dans la VRAIE table, sous

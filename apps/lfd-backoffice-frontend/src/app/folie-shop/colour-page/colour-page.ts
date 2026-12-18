@@ -39,7 +39,7 @@ import { ReferenceLifecycle } from '../reference-lifecycle/reference-lifecycle';
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **Une couleur** (`plan-catalogue.md`, § 5.2, § 5.7) : son nom (unique, dans
+ * **Une couleur** (`le-catalogue.md`, § 5.2, § 5.7) : son nom (unique, dans
  * les trois langues), sa pastille, et son cycle de vie. Une couleur archivée
  * ne se modifie plus à l'écran : on la restaure d'abord.
  *

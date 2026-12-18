@@ -25,7 +25,7 @@ export class SetProductGarmentCommand {
 
 /**
  * Pose la **fiche textile** d'un produit — composition, entretien,
- * traçabilité (`plan-catalogue.md`, § 5.4, § 5.5) — en une fois : c'est
+ * traçabilité (`le-catalogue.md`, § 5.4, § 5.5) — en une fois : c'est
  * l'étiquette entière qu'on recopie. Chaque partie est jugée par son value
  * object avant d'ouvrir le produit ; la même fiche renvoyée ne s'écrit pas.
  *

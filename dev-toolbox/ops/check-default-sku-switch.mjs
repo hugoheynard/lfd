@@ -2,7 +2,7 @@
 /**
  * **Constater, en lecture seule, ce que le garde-fou de la bascule du défaut
  * comptera** (`20261029180000_le_defaut_se_vend_sous_sa_reference`, plan
- * `documentation/catalogue/plan-defaut-sous-sa-reference.md`, runbook
+ * `documentation/catalogue/les-declinaisons.md`, runbook
  * « Avant de déployer la bascule du défaut »).
  *
  * Toutes les requêtes tournent dans une transaction `READ ONLY` annulée à la

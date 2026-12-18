@@ -9,7 +9,7 @@
  *   ou figure dans la liste écrite ci-dessous, avec sa raison. Une table neuve
  *   sans déclencheur fait échouer cette suite EN SE NOMMANT ;
  * - **D3, le cloisonnement** : un déclencheur de journal n'écrit que dans le
- *   journal du schéma de SA table (`plan-schema-delivery.md`, SD-D5) ;
+ *   journal du schéma de SA table (`architecture-isolation-livraison.md`, SD-D5) ;
  * - **D2** : un déclencheur d'instruction écrit une ligne par journée touchée,
  *   pas une par ligne ;
  * - **le balayage** retire les traces de plus de sept jours, et elles seules.
@@ -101,7 +101,7 @@ const UNWATCHED: Readonly<Record<string, string>> = {
     "un dépôt de photo en attente, sans journée — il n'y entre qu'en devenant une photo, surveillée",
   // Les bases de la livraison (lot 2, 2026-09-29) n'appartiennent à aucune
   // journée. Elles vivent dans le schéma `delivery` depuis le 2026-09-30
-  // (`plan-schema-delivery.md`, SD-D5) : les exceptions l'ont suivi, elles ne
+  // (`architecture-isolation-livraison.md`, SD-D5) : les exceptions l'ont suivi, elles ne
   // se sont pas effacées. ⚠️ La TOURNÉE (lot 3) en portera une : elle aura
   // son déclencheur, et n'entrera pas dans cette liste.
   "delivery.delivery_vehicle":

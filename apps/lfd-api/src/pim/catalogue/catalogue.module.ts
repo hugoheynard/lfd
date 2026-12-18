@@ -219,7 +219,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     RestoreProductVariantHandler,
     MakeVariantDefaultHandler,
     // Fermé du L1 à la bascule de la référence du défaut, ouvert par elle
-    // (`plan-defaut-sous-sa-reference.md`, L3) ; un retour arrière relie
+    // (`les-declinaisons.md`, L3) ; un retour arrière relie
     // `DefaultVariantChangeClosedUntilSwitch`.
     { provide: DefaultVariantChangeGate, useClass: DefaultVariantChangeOpen },
     SetCategoryAudienceHandler,
@@ -281,7 +281,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     ...CATALOGUE_READING_PORTS,
     EditorialReader,
     PublishedAllergensReader,
-    // L7 de `plan-pro-voit-les-declinaisons.md` : le fait d'une fiche née
+    // L7 de `les-declinaisons.md` : le fait d'une fiche née
     // d'un détachement porte l'ancienne référence de vente. Lecture seule.
     DetachmentLineageReader,
     ProductOptionActivationsReader,

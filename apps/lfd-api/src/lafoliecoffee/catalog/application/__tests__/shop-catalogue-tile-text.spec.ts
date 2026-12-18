@@ -18,8 +18,8 @@ import { shopCatalogueOf } from "../shop-catalogue-view.js";
 import { catalogItem } from "./sale-operations-doubles.js";
 
 /**
- * **Ce que la vignette dit d'une promotion** (`plan-texte-de-la-vignette.md`,
- * § 3) : le texte réglé, dans la langue du rayon, sinon la valeur seule.
+ * **Ce que la vignette dit d'une promotion** (`promotions.md`, § 2.20)
+ * : le texte réglé, dans la langue du rayon, sinon la valeur seule.
  * Les dates ne sont comparées qu'à l'horloge figée.
  */
 

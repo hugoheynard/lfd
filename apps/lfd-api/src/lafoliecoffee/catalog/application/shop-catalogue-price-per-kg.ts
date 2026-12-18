@@ -20,7 +20,7 @@ const NOT_ENTERED: CatalogPricePerKg = {
  * l'écran choisissait. C'était deux clientèles dans une seule réponse — le
  * prix au kilo pro sur la route publique sans `?audience=pro` — contre la
  * règle de Hugo du même jour (« chaque audience n'a le droit qu'à son
- * information », `plan-chaque-audience-son-information.md`). L'écran ne
+ * information », `promotions.md`, § 2.21). L'écran ne
  * montre jamais l'autre en repli : il lit l'assiette qu'il affiche
  * (`showsTtc()` — HT pour un pro, TTC pour un particulier).
  *

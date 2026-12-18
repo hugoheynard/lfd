@@ -9,7 +9,7 @@ import type { Weekday } from "./address.js";
  *   le prix (l'acheminement y est inconnu) : la fiche la MENTIONNE — par le
  *   texte réglé en back-office (« −20 % client Folie Coffee »), sinon par la
  *   valeur seule (« −20 % »), sans acheminement
- *   (`documentation/promotions/plan-texte-de-la-vignette.md`) ;
+ *   (`documentation/promotions/promotions.md`, § 2.20) ;
  * - au panier d'un INVITÉ, une promotion réservée aux inscrits se dit —
  *   « Vous avez un compte ? Connectez-vous pour profiter de −20 % » —, sans
  *   jamais vérifier l'adresse saisie (Hugo, 2026-10-30).
@@ -46,7 +46,7 @@ export interface PromotionOfferFulfillmentView {
 
 /**
  * **Les jours et heures d'une promotion qui n'agit qu'à certaines heures**
- * (`documentation/promotions/plan-jours-et-heures.md`, § 8) — à la pendule de
+ * (`documentation/promotions/promotions.md`, § 2.18) — à la pendule de
  * Paris. Une promotion hors de ses heures n'est servie ici que si elle a
  * choisi de les dire ; elle n'est jamais présentée comme active.
  */
@@ -69,7 +69,7 @@ export interface PromotionOfferHoursView {
  * Une promotion de panier qu'un acheminement ouvert au lecteur appliquerait
  * sur cet article. Le serveur a déjà jugé QUAND elle se dit (public, portée,
  * acheminement ouvert, mercuriale) ; la boutique ne dit plus l'acheminement
- * (`plan-texte-de-la-vignette.md`, contrat cassé le 2026-11-01, pré-release).
+ * (`promotions.md`, § 2.20).
  */
 export interface ShopItemFulfillmentOfferView {
   readonly effect: PromotionOfferEffectView;

@@ -1,8 +1,7 @@
 # L'ouverture de la boutique à la commande
 
-> ✅ **2026-10-28 — le premier jour commandable, par clientèle** (Hugo ; plan
-> [`plan-premier-jour-commandable.md`](plan-premier-jour-commandable.md), bâti
-> J1–J4). Deux dates sur le même réglage, `first_service_day_b2b` et
+> ✅ **Le premier jour commandable, par clientèle** (décidé par Hugo le
+> 2026-10-28). Deux dates sur le même réglage, `first_service_day_b2b` et
 > `first_service_day_b2c` (migration `20261028220000_le_premier_jour_commandable`,
 > additive, `NULL` = pas de restriction). Une commande client pour une journée
 > antérieure est refusée en 409 (`orders.service_day_before_first_orderable_day`,
@@ -15,7 +14,11 @@
 > boutique lit la date qui vise la personne (`firstServiceDay` de
 > `/order-admission/*`, sinon celle de la clientèle par `GET /order-opening`), ne
 > propose aucun jour avant, et ramène à la date une journée déjà choisie plus
-> tôt. `/fulfillment-days` n'est pas touché.
+> tôt, sans notice : seule la barre du panier nomme le nouveau jour (question
+> ouverte, § « Ce qui reste »). `/fulfillment-days` n'est pas touché : il dit
+> ce que la production permet, pas ce que la clientèle a le droit de demander ;
+> l'écran combine les deux, la passation fait foi. Une date passée ne
+> restreint plus rien ; une boutique fermée l'emporte sur la date.
 
 > ⚠️ **Relu le 2026-10-12.** `POST /shop/orders` est **servie** depuis le
 > 2026-10-11 (`shop-orders.controller.ts`, `orders.module.ts`). La migration
@@ -216,3 +219,6 @@ elles restent ouvertes aux professionnels ».
   `order-opening.e2e-spec.ts` sans passer par HTTP.
 - La boutique ne relit pas le réglage pendant la session : une fermeture se
   voit au prochain chargement ; entre-temps, le serveur refuse.
+- À trancher : une journée choisie avant le premier jour commandable est
+  ramenée à cette date sans notice ; seule la barre du panier nomme le
+  nouveau jour.

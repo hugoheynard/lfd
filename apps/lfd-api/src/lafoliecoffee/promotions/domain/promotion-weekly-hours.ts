@@ -10,7 +10,7 @@ import {
 
 /**
  * **Une promotion récurrente : jours et heures**
- * (`documentation/promotions/plan-jours-et-heures.md`, § 3, § 8 et § 11) — pur.
+ * (`documentation/promotions/promotions.md`, § 2.18) — pur.
  *
  * La récurrence s'inscrit DANS la période de la promotion : hors période,
  * rien ; dans la période, seulement aux jours et heures dits, à la pendule de

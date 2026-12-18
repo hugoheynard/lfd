@@ -99,7 +99,7 @@ export interface ShopItemView {
    * boutique vend depuis l'ouverture commerciale et qui est écrit dans les
    * commandes passées. Pour une autre déclinaison, montrée en vignette quand sa
    * fiche le demande, le SKU de **cette déclinaison** (2026-10-29,
-   * `documentation/catalogue/plan-declinaisons-en-vignette.md`, V4) ; la
+   * `documentation/catalogue/les-declinaisons.md`, V4) ; la
    * caisse les résout tous deux.
    */
   readonly sku: string;
@@ -194,7 +194,7 @@ export interface ShopItemView {
    * **La quantité minimale d'achat, en pièces**, déjà résolue pour la
    * clientèle de qui regarde — le minimum public pour la boutique publique, le
    * minimum pro pour le pro
-   * (`documentation/catalogue/plan-quantite-minimale.md`, M2). `null` = aucun
+   * (`documentation/catalogue/la-quantite-minimale.md`, M2). `null` = aucun
    * minimum. Absent
    * d'un serveur d'avant. Ni la vitrine ni le devis ne l'appliquent encore (M4).
    */
@@ -314,7 +314,7 @@ export interface ShopItemView {
   readonly isFeatured: boolean;
   /**
    * **Non commandable**, et pourquoi
-   * (`documentation/catalogue/plan-articles-sur-mesure.md`, S2, S7) : un
+   * (`documentation/catalogue/le-sur-mesure.md`, S2, S7) : un
    * article réservé à un autre compte, réglé « visible, non commandable ».
    * Seuls le rayon reconnu (`/shop/catalogue/mine`) et les habituels le
    * rendent ; le devis et la commande le refusent par son nom.
@@ -372,7 +372,7 @@ export interface ShopItemView {
   /**
    * **Les allergènes et les traces**, tels que le client les lit, dans la
    * langue de la requête (`?lang=`) — plan
-   * `documentation/pim/plan-allergenes-en-boutique.md`, décisions de Hugo du
+   * `documentation/pim/data-model/05-allergenes-gs1-inco.md`, décisions de Hugo du
    * 2026-10-27 : des LIBELLÉS, pas des codes (a) ; nommés par le référentiel,
    * aucun dictionnaire dans la boutique (b) ; « peut contenir » jamais sans
    * les allergènes (c).

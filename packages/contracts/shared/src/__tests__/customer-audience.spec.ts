@@ -4,7 +4,7 @@ import { pickupAnnouncementOf } from "../pickup-discount-scope.js";
 /**
  * Une société suspendue ou en attente est servie comme une active, sauf le
  * crédit (Hugo, 2026-11-03 pour la suspendue, 2026-11-05 pour l'attente —
- * `documentation/comptes-client/plan-pros-en-cours-d-inscription.md` § 0).
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`, Partie 1).
  */
 describe("audienceOf", () => {
   it.each([

@@ -11,8 +11,7 @@ import { ROOT_RECORD, type ValueDomain, type ValueFamily } from './value-domain'
 
 /**
  * **Le dictionnaire des valeurs** — ce que le détail sous une phrase affiche à
- * droite quand la valeur est un code pris dans un ensemble fermé (plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, lot D).
+ * droite quand la valeur est un code pris dans un ensemble fermé (* `documentation/journalisation/architecture-journalisation.md`, lot D).
  *
  * Les familles vivent chacune dans leur fichier, une par famille du catalogue
  * des faits : un lot de phrases qui découvre une valeur à nommer l'ajoute à SA

@@ -45,7 +45,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
  * grille, changer un prix ou plusieurs, choisir la déclinaison par défaut,
  * arrêter, réactiver, supprimer depuis l'arrêt ; poser le colis (un ou en
  * lot), le code-barres, la référence fournisseur ; lire l'historique des prix
- * (`plan-catalogue.md`, § 5.4, § 5.7, § 5.10).
+ * (`le-catalogue.md`, § 5.4, § 5.7, § 5.10).
  *
  * Monté sous `/folie-shop` : `/folie-shop/admin/products/:id/variants…`.
  */

@@ -5,7 +5,7 @@ import type { PlanVehicle } from "../loading-volume.js";
 
 /**
  * Les piles au sol revues par Hugo le 2026-10-08
- * (`documentation/livraisons/chargement/plan-piles-au-sol-revues.md`) : le jeu
+ * (`documentation/livraisons/chargement/algorithme-de-chargement.md`) : le jeu
  * est un réglage (G5a), une pile monte au-dessus d'un passage (G5b), une pile
  * sortie ne bloque plus les suivantes (G5c).
  */

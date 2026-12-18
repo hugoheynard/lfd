@@ -25,7 +25,7 @@ export interface CacheSubjectTable {
  * - `per-request` : relue en base une fois par requête (le défaut) ;
  * - `pushed` : reçue par l'écoute (`StampFeed`) tant qu'elle est saine, relue
  *   par requête sinon (plan
- *   `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`, § 2.3).
+ *   `documentation/caching-usage/les-lecteurs-du-staff.md`, § 1).
  */
 export type CacheRegime = "pushed" | "per-request";
 

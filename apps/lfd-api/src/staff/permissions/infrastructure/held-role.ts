@@ -36,7 +36,7 @@ export const HELD_ROLE_SELECT = {
  *
  * `roleKey` et sa définition ne sont jamais nuls depuis le 2026-10-01
  * (`staff_users.role_key NOT NULL`, clé étrangère vers la définition —
- * `documentation/livraisons/droits/plan-droits-par-geste.md`, 5.2). `role`, l'ancien
+ * `documentation/livraisons/droits/droits-par-geste.md`, 5.2). `role`, l'ancien
  * enum, n'est plus lu pour décider.
  */
 export interface HeldRoleRow {
@@ -88,7 +88,7 @@ export function heldRoleLabel(row: HeldRoleRow): string {
  *   rapportée avec la clé : une ligne corrompue ne fait tomber que ce rôle ;
  *
  * Le repli `role_key` nul → `ROLE_GRANTS[role]` est RETIRÉ (2026-10-01,
- * `plan-droits-par-geste.md`, 5.2) : la colonne est `NOT NULL`, et
+ * `droits-par-geste.md`, 5.2) : la colonne est `NOT NULL`, et
  * `ROLE_GRANTS` n'est plus qu'une graine. Plus aucun droit ne vient du code.
  */
 export function heldRoleGrants(row: HeldRoleRow, report: UnreadableGrantsReporter): RoleGrants {

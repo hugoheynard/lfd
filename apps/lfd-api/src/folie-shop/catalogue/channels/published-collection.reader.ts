@@ -20,7 +20,7 @@ export type PublishedCollectionLookup =
   | { readonly kind: "redirect"; readonly to: string };
 
 /**
- * **Une collection montrée, par son adresse** (`plan-catalogue.md`, § 5.11,
+ * **Une collection montrée, par son adresse** (`le-catalogue.md`, § 5.11,
  * § 6) : en service ET dans sa fenêtre, lue au `Clock` — pas de geste
  * « publier », la visibilité se déduit (`isCollectionOnShow`). Ses produits
  * en ligne seulement, dans l'ordre que l'équipe a choisi.

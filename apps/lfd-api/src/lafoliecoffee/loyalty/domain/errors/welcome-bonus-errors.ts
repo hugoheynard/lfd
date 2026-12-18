@@ -1,8 +1,8 @@
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus propres au **bonus de bienvenue** (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`).
+ * Les refus propres au **bonus de bienvenue** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`).
  * À part de `loyalty-errors.ts`, déjà au-delà de la taille d'un fichier.
  */
 

@@ -29,7 +29,7 @@ function categoryPath(id: string): string {
 
 /**
  * **Les catégories de la Folie Shop** — `/folie-shop/admin/categories`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.3, § 5.9). La liste rend
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.3, § 5.9). La liste rend
  * l'ARBRE d'un onglet, en un appel ; la déclaration porte une clé d'intention.
  */
 @Injectable({ providedIn: 'root' })

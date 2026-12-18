@@ -9,7 +9,7 @@ import { StoredOrderCutoffReader } from "../domain/stored-order-cutoff.reader.js
 /**
  * Le commerce sert au référentiel **sa règle générale** — ni point, ni jour,
  * la seule depuis le 2026-10-21. L'interrupteur qu'elle disait aussi est
- * retiré le même jour (`limites-de-commande/plan-une-seule-heure.md` §5).
+ * retiré le même jour (`fournil/arret-du-plan.md` §5).
  */
 @Injectable()
 export class CommerceGeneralOrderCutoffReader extends GeneralOrderCutoffReader {

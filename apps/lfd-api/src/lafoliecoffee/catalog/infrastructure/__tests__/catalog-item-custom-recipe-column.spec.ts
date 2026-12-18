@@ -5,7 +5,7 @@ import { itemUpsertStatements } from "../catalog-item-upsert.js";
 
 /**
  * **Le sur mesure, du fait reçu à la colonne** (fil v17,
- * `plan-articles-sur-mesure.md` § 13, D1 et 13.6-4).
+ * `le-sur-mesure.md` § 13, D1 et 13.6-4).
  *
  * Payloads écrits À LA MAIN, tels qu'ils dorment en boîte d'envoi. Ce que ces
  * cas tiennent : un fait qui porte le champ l'écrit ; un fait d'AVANT la v17

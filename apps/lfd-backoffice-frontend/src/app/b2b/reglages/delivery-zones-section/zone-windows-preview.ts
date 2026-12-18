@@ -14,7 +14,7 @@ export interface ZoneWindowsPreview {
 
 /**
  * **L'aperçu des fenêtres générées** d'une grille pour un jour de la semaine
- * (plan `plan-fenetres-par-zone.md`, § 1 et § 3.3) — pour l'affichage seulement.
+ * (plan `fenetres-de-livraison.md`, § 1 et § 3.3) — pour l'affichage seulement.
  *
  * Même découpe que `windowsOf` de l'API (lu le 2026-12-02) : une règle vaut le
  * jour qu'elle vise ou tous les jours ; en créneau, les morceaux

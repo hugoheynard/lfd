@@ -53,7 +53,7 @@ export function parseSizeCodes(text: string): string[] {
 }
 
 /**
- * **Les grilles de tailles** de la Folie Shop (`plan-catalogue.md`, § 5.1) :
+ * **Les grilles de tailles** de la Folie Shop (`le-catalogue.md`, § 5.1) :
  * en service ou archivées, et « Nouvelle grille » (un nom, ses tailles dans
  * l'ordre) qui mène à la grille une fois déclarée.
  *

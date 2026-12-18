@@ -1,6 +1,6 @@
 /**
  * E2E de la **livraison sur stock** saisie par le commercial (plan
- * `documentation/commandes/passation/plan-livraison-du-jour-sur-stock.md`,
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`,
  * § 4.1, § 4.2, lot D2).
  *
  * Un client appelle à 10 h : « livrez-moi des croissants cet après-midi ». Le

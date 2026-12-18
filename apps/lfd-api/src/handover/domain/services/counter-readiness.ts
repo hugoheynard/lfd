@@ -10,7 +10,7 @@ export interface CounterReadinessSource {
 
 /**
  * **Quand une commande est-elle prête pour le comptoir ?** (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`,
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`,
  * § 3.4).
  *
  * - Fabriquée : quand le fournil l'a déclarée prête (`readyAt`).

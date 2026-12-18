@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261102240000_le_sur_mesure_au_referentiel
--- (documentation/catalogue/plan-articles-sur-mesure.md, § 13, R3-1).
+-- (documentation/catalogue/le-sur-mesure.md, § 13, R3-1).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. Il se joue À LA MAIN, une fois,
 -- par l'URL DIRECTE. La migration reste inscrite « appliquée ».

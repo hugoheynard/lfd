@@ -19,7 +19,7 @@ export function driverLabelOf(driver: DeliveryRoundDriverView | null): string {
 }
 
 /**
- * **Le livreur d'une tournée** (`plan-ma-tournee.md`, MT-D2 v2) : qui est
+ * **Le livreur d'une tournée** (`app-coursier-ma-tournee.md`, MT-D2 v2) : qui est
  * affecté, et — pour qui compose — l'affecter ou le retirer, depuis un bouton
  * menu (avatar, nom, chevron ; `handoff-tournees/SPEC.md`, § 3.3).
  *

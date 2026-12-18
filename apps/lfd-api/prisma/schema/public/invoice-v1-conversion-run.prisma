@@ -5,11 +5,11 @@
 // Migration `20261204100100_l_etat_de_la_conversion_v1`. Plus rien ne l'écrit
 // ni ne la lit depuis le nettoyage (B8) : la conversion est faite et retirée.
 // Elle reste en base, inerte, jusqu'à une suppression que Hugo ordonnera ou
-// non (`plan-conversion-au-back-office.md`, § 7).
+// non (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5.1).
 
 /// **Une seule ligne** (`id = 'v1'`) : l'interrupteur et le dernier essai à
-/// sec (`documentation/comptabilite/facturation/plan-conversion-au-back-office.md`,
-/// § 4). Ouvrir efface l'essai ; une conversion refuse sans essai propre fait
+/// sec (`documentation/comptabilite/facturation/le-bloc-invoicing.md`,
+/// § 5.1). Ouvrir efface l'essai ; une conversion refuse sans essai propre fait
 /// par le serveur depuis l'ouverture, sur le même nombre de pièces v1.
 model InvoiceV1ConversionRun {
   /// Toujours `v1` (CHECK `invoice_v1_conversion_run_single`).

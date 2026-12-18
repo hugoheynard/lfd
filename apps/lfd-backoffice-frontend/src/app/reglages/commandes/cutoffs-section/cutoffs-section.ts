@@ -28,7 +28,7 @@ type LoadState = 'loading' | 'ready' | 'error';
  * **L'heure limite générale** — Réglages › Commandes › Heure limite de
  * commande. Pour tout le monde, et elle déclenche l'arrêt du plan de
  * production pour le lendemain (Hugo, 2026-10-21 —
- * `documentation/limites-de-commande/plan-une-seule-heure.md` §5).
+ * `documentation/fournil/arret-du-plan.md` §5).
  *
  * Une seule règle : la générale (décision de Hugo du 2026-10-21,
  * `documentation/limites-de-commande/schema-des-reglages.md` §4, point 4). Les

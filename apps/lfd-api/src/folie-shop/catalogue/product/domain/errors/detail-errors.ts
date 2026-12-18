@@ -2,7 +2,7 @@ import { BusinessError, DomainError } from "../../../../../platform/shared/error
 
 /**
  * Les refus des détails d'une déclinaison et d'un produit : code-barres,
- * références (`plan-catalogue.md`, § 5.4, § 5.5). Le colis a les siens,
+ * références (`le-catalogue.md`, § 5.4, § 5.5). Le colis a les siens,
  * partagés avec la catégorie (`InvalidParcelError`).
  */
 

@@ -5,7 +5,7 @@ import {
 } from "../../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus du produit lui-même (`plan-catalogue.md`, § 5.4, § 5.7). Chaque
+ * Les refus du produit lui-même (`le-catalogue.md`, § 5.4, § 5.7). Chaque
  * message nomme le cas et le geste de sortie : il est lu par l'équipe du
  * catalogue, sans le code sous les yeux.
  */

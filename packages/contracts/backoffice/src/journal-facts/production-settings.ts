@@ -92,7 +92,7 @@ export const PRODUCTION_SETTINGS_FACTS = {
   /**
    * Le mode ou une heure a changé. `before` est le réglage en vigueur, défaut compris.
    * Retiré le 2026-10-21 : l'arrêt du plan suit l'heure limite générale, il
-   * n'a plus de mode ni d'heure à lui (`limites-de-commande/plan-une-seule-heure.md`
+   * n'a plus de mode ni d'heure à lui (`fournil/arret-du-plan.md`
    * §5). Les lignes écrites avant restent lisibles.
    */
   "production_settings.close_changed": retired(

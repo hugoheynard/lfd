@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderFact, type FactInput } from '../render-fact';
 
 /**
- * **Les phrases du prélèvement d'essai** (plan `plan-prelevement-d-essai.md`) :
+ * **Les phrases du prélèvement d'essai** (`prelevement-sepa.md` § 7 bis) :
  * chaque fait se dit en une phrase, sans IBAN ni RUM, et le détail n'a rien à
  * ajouter (toutes les clés sont consommées).
  */

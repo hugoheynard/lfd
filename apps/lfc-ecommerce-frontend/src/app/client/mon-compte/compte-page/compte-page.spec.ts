@@ -288,7 +288,7 @@ describe('ComptePage', () => {
   });
 
   /**
-   * Plan `plan-mandat-client.md` §3, lot B : la carte mandat exige le rôle du
+   * `le-mandat-cote-client.md` : la carte mandat exige le rôle du
    * RIB, un RIB enregistré ET le drapeau ouvert. Elle suit le RIB — même rangée
    * au bureau, panneau suivant en pile — et le sommaire la compte.
    */
@@ -437,7 +437,7 @@ describe('ComptePage', () => {
     expect(el().querySelector('app-identity-desk-card')).toBeNull();
   });
   /**
-   * Plan `plan-mon-compte-a-completer.md` §2.3 : comme la fiche staff, une
+   * Doc `mon-compte-ce-qui-manque.md`, « La forme » : comme la fiche staff, une
    * synthèse en tête avec un raccourci par élément, et un encart dans chaque
    * carte concernée.
    */

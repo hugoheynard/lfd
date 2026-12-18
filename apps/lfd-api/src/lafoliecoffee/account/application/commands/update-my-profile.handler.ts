@@ -25,8 +25,7 @@ import { personName } from "../../domain/events/journal-names.js";
  * change rien du tout.
  *
  * `@hors-transaction` le changement d'adresse part chez Auth0 AVANT la
- * transaction, qui ne peut pas l'annuler (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1). Le
+ * transaction, qui ne peut pas l'annuler (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1). Le
  * fait `user.profile_updated` s'écrit donc après sa réussite, dans la
  * transaction du profil : un journal en panne n'écrit pas le profil, mais
  * laisse l'adresse déjà changée chez Auth0 — le même écart qu'une panne de base

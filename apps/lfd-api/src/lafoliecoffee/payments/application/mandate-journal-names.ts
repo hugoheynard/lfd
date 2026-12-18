@@ -4,7 +4,7 @@ import type { PaymentMandateRepository } from "../domain/payment-mandate.reposit
 
 /**
  * La société qu'un fait du mandat ou du RIB cite, **nommée** au moment du geste
- * (lot B du plan `documentation/journalisation/plan-phrases-du-journal.md`,
+ * (lot B du `documentation/journalisation/architecture-journalisation.md`,
  * D5) — par le port que le contexte a déjà pour l'identifier (`findHolder`).
  *
  * @throws {CompanyNotFoundForMandateError} aucune société sous cet identifiant.

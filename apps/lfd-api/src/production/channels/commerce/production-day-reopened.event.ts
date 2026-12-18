@@ -8,7 +8,7 @@ export const PRODUCTION_DAY_REOPENED = "production.day_reopened";
 
 /**
  * **Une journée arrêtée vient d'être rouverte** — fait DURABLE (Hugo,
- * 2026-10-14, `documentation/plan-de-lancement-2026-11-20.md`, §3).
+ * 2026-10-14).
  *
  * Le fournil le publie dans l'unité de travail de la réouverture ; il ne sait
  * pas qui l'écoute. Trois blocs en tirent ce qui les concerne : le commerce

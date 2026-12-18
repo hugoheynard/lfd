@@ -1,6 +1,6 @@
 /**
  * E2E — **la passation d'une échéance** (`OccurrencePlacement`, plan
- * `plan-bloc-recurrent.md`, § 6.1) : l'implémentation du commerce, appelée
+ * `commandes/paniers-recurrents/les-paniers-recurrents.md`) : l'implémentation du commerce, appelée
  * comme le balayage l'appelle, contre le vrai serveur.
  *
  * Ce que seul le vrai SQL prouve : la commande porte sa provenance complète

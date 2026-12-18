@@ -67,7 +67,7 @@
   de la file**, exposé avec le message du serveur, et le vidage continue ; une
   erreur qu'on ne sait pas lire est gardée.
 - **Décision à rouvrir** : L6-Q5, « pas de hors-ligne pour l'instant » (Hugo,
-  2026-09-29, `plan-preparation-de-tournee.md:2880`). Le dépôt a du réseau ; la
+  2026-09-29, `preparer-la-tournee.md`). Le dépôt a du réseau ; la
   vallée, pas toujours — **A-Q4 : les routes réelles ont-elles des trous ?**
   C'est ce qui fixe l'ordre du § D.
 - Le scan du code de retrait à la porte est tranché mais pas bâti

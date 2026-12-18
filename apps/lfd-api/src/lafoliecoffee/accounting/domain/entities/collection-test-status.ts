@@ -1,5 +1,5 @@
 /**
- * **Où en est un prélèvement d'essai** (plan `plan-prelevement-d-essai.md`,
+ * **Où en est un prélèvement d'essai** (`prelevement-sepa.md` § 7 bis,
  * Q4 — Hugo, 2026-10-22).
  *
  * - `awaiting_due_date` : l'échéance n'est pas atteinte ;

@@ -612,7 +612,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CompanyContactRepository, useClass: PrismaCompanyContactRepository },
     { provide: CompanyAddressRepository, useClass: PrismaCompanyAddressRepository },
     { provide: CompanyAddressReader, useClass: PrismaCompanyAddressReader },
-    // La procédure de livraison d'une adresse (plan `plan-procedure-de-livraison.md`) :
+    // La procédure de livraison d'une adresse (plan `procedure-de-livraison.md`) :
     // un dépôt pour l'agrégat, deux lectures étroites pour l'écran et la photo.
     { provide: DeliveryProcedureRepository, useClass: PrismaDeliveryProcedureRepository },
     // Sérialise les écritures d'une même procédure : il ne vit que sous l'unité de travail.

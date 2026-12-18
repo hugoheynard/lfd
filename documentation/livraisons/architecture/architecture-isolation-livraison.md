@@ -1,8 +1,8 @@
 # L'isolation de la livraison — ses tables, ses ports, ses journaux
 
-> ✅ **Référence**, écrite le 2026-09-30 avec le déménagement des tables dans le
-> schéma `delivery` ([`plan-schema-delivery.md`](plan-schema-delivery.md)).
-> Hugo : « on respecte vraiment le principe d'isolation, dialogue par port ».
+> ✅ **Référence.** Hugo (2026-09-30) : « attention, on respecte vraiment le
+> principe d'isolation, dialogue par port ». Les décisions du déménagement
+> dans le schéma `delivery` (SD-D1 à SD-D6), que le code cite, sont au § 5 bis.
 >
 > Ce document dit **ce qui est** : quelles tables appartiennent à la livraison,
 > par où elle parle aux autres blocs, et quelles portes empêchent de tricher.
@@ -315,15 +315,12 @@ tournées du bureau n'en suit aucun (relevé le 2026-10-07).
 | `packing.day_change`    | les tables du colisage (2026-10-04, K2)                                                                                                                                                                                     | les mêmes routes que le fournil : sa version **additionne** celle du colisage, par `PackingDayVersionReader` (`production/channels/packing/`, que le colisage implémente) |
 | `delivery.day_change`   | **sept** tables : `delivery_round`, `delivery_round_stop`, `delivery_stop_execution`, `delivery_bin_load`, `delivery_incident`, `stop_decision` ; `delivery_bin` par la journée des arrêts de sa commande (2026-10-01, PL4) | `GET admin/delivery/version` (suivie par le poste de colisage) ; `GET admin/delivery/my-round/version` (avec le commerce, par son port)                                   |
 
-**Jusqu'au 2026-09-30, les tables de livraison écrivaient dans le journal du
-fournil**, par douze déclencheurs branchés sur une fonction du fournil. C'était
-un dialogue direct en base, sans port, et la garde qui devait le voir ne
-regardait qu'une moitié du problème (elle comparait une fonction à son propre
-schéma, jamais au schéma de la table qui la déclenche). Effet de bord : les
-quatre écrans du fournil se relisaient **à chaque geste de tournée**, sans
-jamais lire une table de livraison.
+**Aucune table de livraison n'écrit dans le journal d'un autre bloc.** Un
+déclencheur qui écrirait chez le fournil serait un dialogue direct en base,
+sans port, et ferait relire les écrans du fournil à chaque geste de tournée
+sans qu'ils lisent jamais une table de livraison.
 
-Depuis le déménagement : la livraison a son journal, ses fonctions
+La livraison a son journal, ses fonctions
 (`record_day_change_by_service_day`, et `record_day_change_by_bin_order` pour
 le bac), sa route de version, et son **élagage** (7 jours), dans son bloc,
 déclenché par le même cron nocturne que celui du fournil
@@ -341,6 +338,43 @@ peut lire la livraison (`delivery_rounds:read` ou `delivery_loading:read`) :
 une tournée recomposée range la pile autrement (`watchedJournals`,
 `production/colisage/colisage.ts`). C'est **l'écran** qui suit les deux
 versions. Jamais un déclencheur qui écrit chez l'autre.
+
+## 5 bis. Le schéma `delivery` — les repères SD-D
+
+Décidé par Hugo le 2026-09-30 : « toutes les tables qu'on a faites pour
+chargement, simulations, etc., tout part dans le schéma delivery ».
+
+- **SD-D1 — un schéma à elle.** `delivery` est déclaré dans
+  `prisma/schema/datasource.prisma` ; les modèles vivent dans
+  `prisma/schema/delivery.prisma` en `@@schema("delivery")`, et
+  `platform/database/schema-ops.counter.ts` les compte sous `"delivery"`. Tout
+  ce qui naît au bloc `delivery` naît dans ce schéma.
+- **SD-D2 — un déplacement en deux déploiements.** Les tables ont quitté
+  `production` par `SET SCHEMA` (aucune ligne réécrite ; index, contraintes et
+  déclencheurs suivent), avec une vue de compatibilité par table pour l'ancien
+  binaire encore en service pendant `migrate deploy`
+  (`20260930140000_la_livraison_a_son_schema`), puis les vues sont tombées au
+  déploiement suivant (`20260930200000_les_vues_de_compatibilite_partent`).
+  C'est la forme à reprendre pour tout déplacement de table sur la base
+  vivante.
+- **SD-D3 — son journal, ses fonctions.** `delivery.day_change` et
+  `delivery.record_day_change_by_service_day()`, qualifiée par son schéma ;
+  côté code, `DeliveryDayVersionReader`, `DeliveryDayChangePruner` et
+  `PruneDeliveryDayChangesCommand`, tous dans `src/delivery/`, et la route
+  d'élagage `delivery-day-change-sweep.controller.ts`, appelée par le Worker
+  (`container/worker.ts`) dans le même cron nocturne que le fournil (§ 5).
+- **SD-D4 — l'écran compose, jamais la base.** Un écran qui a besoin de deux
+  journaux suit deux versions (`delivery-day-version.source.ts`, sous
+  `delivery_rounds:read` ou `delivery_loading:read`) ; aucun déclencheur
+  n'écrit chez l'autre.
+- **SD-D5 — la garde suit le schéma.** `test/day-change-triggers.e2e-spec.ts`
+  lit `pg_trigger` sur tous les schémas : schéma de la table = schéma de la
+  fonction = seul schéma cité dans son corps. Une exception se déplace avec sa
+  table, elle ne s'efface pas.
+- **SD-D6 — le retour arrière** d'un tel déplacement est une migration en
+  avant (`migrate deploy` ne rejoue rien à rebours), écrite et essayée en dev
+  avant la production ; une fois les vues de compatibilité tombées, l'ancien
+  binaire ne retrouve plus ses tables.
 
 ## 6. Les portes, et ce qu'elles ne voient pas
 

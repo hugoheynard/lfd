@@ -89,7 +89,7 @@ const reachIdsSchema = z.array(z.string().max(64)).max(200);
 /** L'acheminement : la forme seule ; « au moins un mode coché » est tenu par l'agrégat. */
 /**
  * **Les instants qu'une promotion à jours et heures peut juger**
- * (`documentation/promotions/plan-jours-et-heures.md`, § 6 Q1) : celui où le
+ * (`documentation/promotions/promotions.md`, § 2.18) : celui où le
  * client commande, ou le début du créneau choisi (sa fin s'il n'a pas de début).
  */
 export const PROMOTION_HOURS_MOMENT_VALUES = ["ordered_at", "handover_at"] as const;
@@ -185,7 +185,7 @@ export const promotionTermsPayloadSchema = z.object({
     .object({ individuals: labelSchema.nullable(), pros: labelSchema.nullable() })
     .default({ individuals: null, pros: null }),
   /**
-   * Le texte sur les vignettes de la boutique (`plan-texte-de-la-vignette.md`)
+   * Le texte sur les vignettes de la boutique (`promotions.md`, § 2.20)
    * — « −20 % client Folie Coffee ». Absent ou `null` = la valeur seule ;
    * anglais et italien `null` = repli sur le français. La FORME seule : le
    * serveur retire les espaces de bord, ramène le vide à `null`, refuse une

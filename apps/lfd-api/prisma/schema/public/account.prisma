@@ -297,7 +297,7 @@ model Company {
   createdAt DateTime @default(now()) @map("created_at")
   // Révision de la fiche : montée par chaque enregistrement de l'agrégat, lue
   // par l'écran et renvoyée en `If-Match` — une modification décidée sur une
-  // fiche périmée est refusée (comptes-client/plan-fiche-perimee.md).
+  // fiche périmée est refusée (comptes-client/la-revision-de-la-fiche.md).
   revision  Int      @default(0)
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -596,7 +596,7 @@ model User {
 
   // L'instant où la fiche est devenue un compte connectable — création,
   // rattachement d'un invité, ouverture d'accès staff. `null` = un invité.
-  // Posé par le lot A du plan `comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`.
+  // Voir `comptabilite/fidelite/points-de-fidelite.md`, § 4 ter.
   becameAccountAt DateTime? @map("became_account_at") @db.Timestamptz(6)
 
   // L'instant de la PREMIÈRE entrée réussie du client — posé une seule fois par
@@ -803,7 +803,7 @@ model Address {
 }
 
 // La procédure de livraison d'une adresse — plan
-// `documentation/livraisons/clientele/plan-procedure-de-livraison.md` §2.1.
+// `documentation/livraisons/clientele/procedure-de-livraison.md` §2.1.
 //
 // Racine d'agrégat (`DeliveryProcedure`) : elle naît à la première étape et ne
 // se supprime jamais. Ses étapes, elles, se suppriment physiquement (§2.2).

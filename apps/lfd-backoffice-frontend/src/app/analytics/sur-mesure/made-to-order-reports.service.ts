@@ -13,7 +13,7 @@ const BASE = `${B2B_API_BASE}/admin/growth/made-to-order`;
 
 /**
  * **Les rapports du sur mesure** — `GET /admin/growth/made-to-order/*`, sous
- * `b2b_growth:read` (`documentation/catalogue/plan-sur-mesure-partout.md`,
+ * `b2b_growth:read` (`documentation/catalogue/le-sur-mesure.md`,
  * § 5 ter). Transport pur : les sommes et la part sont faites par le serveur.
  */
 @Injectable({ providedIn: 'root' })

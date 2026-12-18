@@ -5,7 +5,7 @@ import type { PublicPickupSchedulePayload } from "@lfd/contracts";
  * ses fermetures datées.
  *
  * En bloc parce que le refus se juge sur l'ensemble — deux plages acceptables
- * séparément peuvent se chevaucher (plan `plan-creneaux-de-retrait.md`, D7). Et
+ * séparément peuvent se chevaucher (`commandes/passation/les-creneaux-de-retrait-public.md`, D7). Et
  * parce que c'est le geste réel de l'opérateur : il édite sa grille, il
  * l'enregistre.
  */

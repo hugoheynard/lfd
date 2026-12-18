@@ -454,7 +454,7 @@ describe('DeliveryAddressDialog', () => {
   });
 
   /**
-   * Lot Z3 (`plan-fenetres-par-zone.md`) : en zone générée, la passation
+   * Lot Z3 (`fenetres-de-livraison.md`) : en zone générée, la passation
    * refuse toute heure hors de la grille, pour le pro comme pour le
    * particulier. L'écran ne propose donc QUE la grille servie, liste fermée.
    */

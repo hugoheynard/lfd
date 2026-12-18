@@ -166,7 +166,7 @@ describe("B2bCatalogFactsEmitter", () => {
   });
 
   /**
-   * Fil v17 (13.6-4 de `plan-articles-sur-mesure.md`) : un fait resté dans la
+   * Fil v17 (13.6-4 de `le-sur-mesure.md`) : un fait resté dans la
    * boîte avant le sur mesure se lit ABSENT, pas `false` — lu `false`, il
    * défaisait au commerce le report de la migration.
    */

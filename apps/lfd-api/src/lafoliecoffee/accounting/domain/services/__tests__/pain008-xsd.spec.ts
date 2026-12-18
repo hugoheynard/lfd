@@ -16,7 +16,7 @@ import { pain008XsdErrors } from "./pain008-xsd.js";
 /**
  * Le XSD officiel `pain.008.001.02` (ISO 20022, `test/fixtures/pain008/`)
  * sur les DEUX fichiers que le dépôt sait produire : celui d'un lot réel et
- * celui d'un prélèvement d'essai (plan `plan-prelevement-d-essai.md`, §4).
+ * celui d'un prélèvement d'essai (`prelevement-sepa.md` § 7 bis).
  */
 function batchXml(): string {
   const { debits } = assembleCollection({

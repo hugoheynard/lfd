@@ -18,7 +18,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 
 /**
  * **Les rapports du sur mesure** — `GET /admin/growth/made-to-order/*`
- * (lot R, `documentation/catalogue/plan-sur-mesure-partout.md` § 5 ter).
+ * (lot R, `documentation/catalogue/le-sur-mesure.md` § 5 ter).
  *
  * Sous `b2b_growth`, le droit de la croissance et des audiences : des
  * chiffres de vente lus pour comprendre. Aucune ressource neuve.

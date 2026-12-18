@@ -518,7 +518,7 @@ export interface OrdersCopy {
   readonly colTotal: string;
   /**
    * Le site d'une commande — la colonne n'apparaît que si la liste en porte
-   * (le compte principal, plan `plan-commandes-des-sites.md`, C2).
+   * (le compte principal, `commandes-des-sites.md`).
    */
   readonly colSite: string;
   /** Le libellé du filtre par site. */

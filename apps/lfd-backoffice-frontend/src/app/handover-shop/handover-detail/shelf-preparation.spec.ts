@@ -6,7 +6,7 @@ import { shelfPreparationOf } from './shelf-preparation';
 
 /**
  * La préparation en boutique d'une commande prise en vitrine (plan
- * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`,
+ * `documentation/limites-de-commande/jour-meme-sur-stock.md`,
  * § 3.4) : une étape par produit, cochée d'office à la saisie.
  */
 

@@ -15,7 +15,7 @@ import {
 /**
  * Les panneaux de la fiche renvoient la révision lue, et un refus « fiche
  * périmée » ne se dit pas en toast : le panneau le montre et propose de relire
- * (`comptes-client/plan-fiche-perimee.md`).
+ * (`comptes-client/la-revision-de-la-fiche.md`).
  */
 
 const IDENTITY: AdminIdentitePanelData = {

@@ -18,7 +18,7 @@ import { withCatalogueSnapshot } from "../../catalog/application/catalogue-snaps
 /**
  * Le catalogue SERVI, aux deux audiences, réduit à l'unité par défaut de
  * chaque produit — sous son SKU de VENTE (`shopSkuOf`, la seule règle :
- * celui que la boutique vend, `plan-defaut-sous-sa-reference.md`, § 3). Un
+ * celui que la boutique vend, `les-declinaisons.md`, § 3). Un
  * article servi aux deux n'y paraît qu'une fois.
  */
 async function servedDefaults(catalog: CatalogReader): Promise<readonly ResolvedCatalogItem[]> {

@@ -47,7 +47,7 @@ interface CommerceOptionsState {
 /**
  * **Pose la quantité minimale d'achat d'une déclinaison** — et son multiple
  * de commande —, ou la fait suivre le défaut
- * (`documentation/catalogue/plan-quantite-minimale.md`, M1 ;
+ * (`documentation/catalogue/la-quantite-minimale.md`, M1 ;
  * `plan-multiple-de-commande.md`, X1 : un seul geste, pour que l'accord du
  * minimum et du multiple se juge sur une écriture).
  *

@@ -5,7 +5,7 @@ import { CompanyAddressesCard } from '@lfd/b2b-ui/company';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 /**
- * Une adresse en **zone générée** (plan `plan-fenetres-par-zone.md`, § 3.5) :
+ * Une adresse en **zone générée** (plan `fenetres-de-livraison.md`, § 3.5) :
  * ses fenêtres du commercial restent affichées, grisées, avec la mention
  * « remplacées par la zone » — elles ne sont plus proposées, mais pas effacées.
  */

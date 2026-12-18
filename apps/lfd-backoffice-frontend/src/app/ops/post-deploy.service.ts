@@ -16,7 +16,7 @@ const BASE = `${B2B_API_BASE}/admin/ops/post-deploy`;
 
 /**
  * Les opérations après déploiement, telles que l'API les rend
- * (`documentation/ops/plan-operations-apres-deploiement.md`). Aucun jugement
+ * (`documentation/ops/les-operations-apres-deploiement.md`). Aucun jugement
  * ici : « à faire », « bloquée » et la fenêtre d'application sont décidés
  * côté serveur.
  */

@@ -3,7 +3,7 @@ import { parisLongDay } from "./collection-errors.js";
 
 /**
  * Les refus de « La banque a rejeté ce fichier » (plan
- * `documentation/comptabilite/prelevement/plan-lot-rejete-par-la-banque.md`).
+ * `documentation/comptabilite/prelevement/procedure-de-prelevement.md` § 4.1 bis).
  *
  * Le risque qu'aucun code ne ferme est de déclarer rejeté un lot dont la
  * remise est PARTIE : le lot reconstitué débiterait une seconde fois. Chaque

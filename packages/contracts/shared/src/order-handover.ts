@@ -250,7 +250,7 @@ export interface HandoverQueueEntryView {
    * quand le fournil la déclare ; une commande prise en vitrine
    * ({@link fromShelf}), quand tous ses produits sont préparés en boutique —
    * d'office à la saisie aujourd'hui (plan
-   * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`, § 3.4).
+   * `documentation/limites-de-commande/jour-meme-sur-stock.md`).
    */
   readonly readyAt: string | null;
   /**

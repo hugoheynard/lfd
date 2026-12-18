@@ -447,7 +447,7 @@ describe('ProductsPage — « Activer la sélection »', () => {
       expect(rows(element)).toEqual(['V1']);
     });
 
-    /** `plan-allergenes-jamais-bloquants.md` §2 : un toast d'information, qui ne demande rien. */
+    /** `pim/data-model/05-allergenes-gs1-inco.md` §2 : un toast d'information, qui ne demande rien. */
     it('annonce d’un toast la publication d’une fiche sans déclaration d’allergènes', async () => {
       const products = [product('p2', 'pain', 'draft')];
       const notices: string[] = [];

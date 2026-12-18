@@ -7,7 +7,7 @@ import {
 } from "../index.js";
 
 /*
- * Les deux faits durables de la livraison (plan-depart-durable.md, DD1) :
+ * Les deux faits durables de la livraison (a-la-porte.md, DD1) :
  * leur clé, et leur contrat relu côté abonné. Depuis le reliquat (plan E7,
  * L3a), ils portent des ENVOIS (`shipments`) et relisent l'ancienne forme
  * `orderIds` au rang 1.

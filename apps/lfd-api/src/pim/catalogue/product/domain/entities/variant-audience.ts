@@ -7,7 +7,7 @@ import type { Variant } from "./variant.js";
 
 /**
  * **Les règles de l'audience par déclinaison**
- * (`documentation/catalogue/plan-audience-par-declinaison.md`, A2) — à part de
+ * (`documentation/catalogue/les-declinaisons.md`, A2) — à part de
  * {@link VariantLineup} parce qu'elles jugent l'audience de chaque
  * déclinaison, que la collection ne porte pas.
  *

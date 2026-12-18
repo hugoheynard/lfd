@@ -60,14 +60,14 @@ export interface CatalogProductHead {
   /**
    * **Sur mesure de la fiche** (fil v17) — **relu, plus émis** : depuis la v18,
    * le fait est porté par chaque déclinaison (`CatalogVariantFact.customRecipe`,
-   * `plan-sur-mesure-par-declinaison.md`, V3). Un fait v17 en vol le porte
+   * `le-sur-mesure.md`, V3). Un fait v17 en vol le porte
    * encore, et le commerce s'y replie quand la déclinaison ne dit rien ; absent
    * des deux, il laisse sa colonne intacte — jamais lu `false`.
    */
   readonly customRecipe?: boolean | undefined;
   /**
    * **L'ancienne référence de vente** d'une fiche née d'un détachement — le SKU
-   * de la déclinaison d'origine (`plan-pro-voit-les-declinaisons.md`, L7).
+   * de la déclinaison d'origine (`les-declinaisons.md`, L7).
    * Porté par le fait seul : l'instantané du push reste en v16, il ne la
    * demande pas. `null` pour toute autre fiche.
    * Le commerce s'en sert pour lister les décisions tarifaires restées sur
@@ -101,7 +101,7 @@ export type CatalogVariantFact = Omit<
   readonly orderMultiples: SyncOrderMultiples | null;
   /**
    * **Le SKU de la déclinaison dont celle-ci est la copie**, quand un
-   * détachement l'a fait naître (`plan-pro-voit-les-declinaisons.md`, « Trace
+   * détachement l'a fait naître (`les-declinaisons.md`, « Trace
    * de la déclinaison d'origine »). Fait seul, comme `detachedFromSku` : le
    * push reste en v16. `null` pour toute autre déclinaison, pour une copie
    * née avant la trace, et sur un fait émis avant elle.
@@ -159,7 +159,7 @@ export interface ProductFactInput {
   readonly showcase: Showcase | undefined;
   /**
    * Les allergènes que la composition de la fiche cite — ajoutés à ce que
-   * chaque déclinaison déclare (règle A de `plan-allergenes-jamais-bloquants.md`).
+   * chaque déclinaison déclare (règle A de `pim/data-model/05-allergenes-gs1-inco.md`).
    */
   readonly cited: readonly string[];
   /**

@@ -236,7 +236,7 @@ export function sourcedDayOrderOf(
         productName: line.productNameSnapshot,
         quantity: line.quantity,
         saleUnit: orderLineSaleUnitOf(line.sku, line.saleUnit),
-        // Scellé à la passation (`plan-sur-mesure-partout.md`, M2), servi
+        // Scellé à la passation (`le-sur-mesure.md`, M2), servi
         // tel quel : le fournil ne relit jamais le catalogue.
         madeToOrder: line.madeToOrder,
         // Les options figées (`plan-options-de-commande.md`, § 3.4) : le

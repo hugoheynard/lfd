@@ -4,7 +4,7 @@ import { ensureKeptMinimums, keptQuantityChanges, revisedLineRequests } from "..
 
 /**
  * Dérogation à R3, décidée par Hugo le 2026-10-29
- * (`documentation/catalogue/plan-quantite-minimale.md`, M4) : une ligne gardée
+ * (`documentation/catalogue/la-quantite-minimale.md`, M4) : une ligne gardée
  * dont la quantité change se tient au minimum que le catalogue publie.
  */
 

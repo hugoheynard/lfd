@@ -312,7 +312,7 @@ describe('OrderDoors — à qui le retrait est ouvert', () => {
 });
 
 /**
- * **Le brouillon du parcours** (plan `plan-barre-qui-accompagne.md`) : posé à
+ * **Le brouillon du parcours** (`commandes/passation/parcours-de-service.md`) : posé à
  * chaque étape, complété, effacé quand le choix s'écrit, gardé quand on ferme
  * en route — la barre du panier le dit.
  */

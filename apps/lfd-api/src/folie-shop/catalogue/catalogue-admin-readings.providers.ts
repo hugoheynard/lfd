@@ -9,7 +9,7 @@ import { AdminVocabulariesController } from "./vocabularies/http/admin-vocabular
 
 /**
  * **Ce que les écrans d'administration lisent à l'ouverture**
- * (`plan-catalogue.md`, § 8.0) : les vocabulaires en une réponse, et
+ * (`le-catalogue.md`, § 8.0) : les vocabulaires en une réponse, et
  * l'historique des prix d'un produit que sa fiche résume. À part du module,
  * qui resterait sinon au-delà de la taille d'un fichier.
  */

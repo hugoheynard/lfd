@@ -7,7 +7,7 @@ import { z } from "zod";
  * Cette vue portait aussi l'interrupteur de l'heure limite générale (lot O3,
  * 2026-10-14). Il est retiré le 2026-10-21 : l'heure limite déclenche l'arrêt
  * du plan, elle est donc toujours en vigueur
- * (`documentation/limites-de-commande/plan-une-seule-heure.md` §5). La colonne
+ * (`documentation/fournil/arret-du-plan.md` §5). La colonne
  * `enabled` reste en base, plus personne ne la lit ni ne l'écrit.
  */
 export interface OrderCutoffSettingsView {

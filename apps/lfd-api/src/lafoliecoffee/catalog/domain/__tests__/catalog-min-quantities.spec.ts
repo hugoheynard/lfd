@@ -1,6 +1,6 @@
 import { NO_CATALOG_MIN_QUANTITIES, minQuantityFor } from "../catalog-min-quantities.js";
 
-/** Le minimum de qui regarde (`plan-quantite-minimale.md`, M2) : par audience seulement. */
+/** Le minimum de qui regarde (`la-quantite-minimale.md`, M2) : par audience seulement. */
 describe("minQuantityFor", () => {
   const minimums = { pro: 6, public: 2 };
 

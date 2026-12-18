@@ -12,7 +12,7 @@ export class PrismaCanonicalPriceHistoryReader extends CanonicalPriceHistoryRead
 
   /**
    * `distinct` sur l'ARTICLE (`sku`, la référence de vente depuis la bascule —
-   * `plan-defaut-sous-sa-reference.md`, L3) — trié par date décroissante :
+   * `les-declinaisons.md`, L3) — trié par date décroissante :
    * Postgres le rend en `DISTINCT ON`, donc une seule ligne par article
    * **dans la requête**. Rapatrier tout l'historique pour n'en garder
    * que la dernière ligne coûterait de plus en plus cher pour un résultat de

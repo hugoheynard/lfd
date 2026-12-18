@@ -61,7 +61,7 @@ import { PrismaSalesTermsRevisionReader } from "./infrastructure/prisma-sales-te
     RemoveLegalDocumentParagraphHandler,
     MoveLegalDocumentParagraphHandler,
     AddRequiredLegalSectionHandler,
-    // Le PDF de référence des CGV (plan `legal/plan-cgv-par-audience.md`, C3) :
+    // Le PDF de référence des CGV (doc `legal/cgv-par-audience.md`, « Le PDF de référence ») :
     // deux ports, l'écran dépose, la boutique télécharge.
     { provide: LegalDocumentFileRepository, useClass: PrismaLegalDocumentFileRepository },
     { provide: LegalDocumentFileReader, useClass: PrismaLegalDocumentFileReader },

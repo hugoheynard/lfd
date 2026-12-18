@@ -286,7 +286,7 @@ export class ProductController {
 
   /**
    * **Rebaptise une déclinaison** — son libellé interne, l'onglet du
-   * référentiel (`plan-identite-de-declinaison.md`, I5). Le chemin garde
+   * référentiel (`les-declinaisons.md`, I5). Le chemin garde
    * `/name` : c'est le geste du crayon, et son appelant est le même.
    *
    * Un `PUT` sur `/name` et non un `PATCH` de la déclinaison entière : le nom

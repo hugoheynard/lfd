@@ -179,7 +179,7 @@ describe('PublishRail — Activer / Désactiver', () => {
     expect(store.error()).toBe('Archivé.');
   });
 
-  /** `plan-allergenes-jamais-bloquants.md` §2 : publier sans déclaration se dit, sans rien demander. */
+  /** `pim/data-model/05-allergenes-gs1-inco.md` §2 : publier sans déclaration se dit, sans rien demander. */
   it('annonce d’un toast d’information une publication sans déclaration d’allergènes', async () => {
     const { host, fixture, notices, store, complianceReads } = await setup(
       'draft',

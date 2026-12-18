@@ -32,7 +32,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * **Déclarer un de nos établissements** — une société cliente qui est à nous
- * (plan `plan-prelevement-d-essai.md`, Q1). La recherche est celle de la liste
+ * (`prelevement-sepa.md` § 7 bis). La recherche est celle de la liste
  * des comptes. Le serveur refuse une société déjà déclarée ; son message
  * s'affiche tel quel.
  */

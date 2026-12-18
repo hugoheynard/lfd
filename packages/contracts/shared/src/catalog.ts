@@ -99,7 +99,7 @@ export interface CatalogItemView {
   readonly weightMinGrams?: number | null;
   /**
    * **Le minimum d'achat en pièces** pour la clientèle PRO
-   * (`documentation/catalogue/plan-quantite-minimale.md`, Q6) : ce catalogue
+   * (`documentation/catalogue/la-quantite-minimale.md`, Q6) : ce catalogue
    * compose les commandes que l'équipe saisit pour une société, toujours pro.
    * `null` = aucun minimum (et toujours pour un article au poids). Facultatif
    * dans le type comme `saleUnit` ; le serveur l'émet toujours.

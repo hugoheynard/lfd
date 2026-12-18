@@ -9,7 +9,7 @@ import { unitWord } from "./unit-word.js";
 
 /**
  * **Les refus de l'envoi en boutique depuis la réserve** (plan A1, lot A1.4,
- * `documentation/commandes/annulation/plan-a1-4-envoyer-en-boutique.md`).
+ * `documentation/commandes/annulation/envoyer-la-reserve-en-boutique.md`).
  */
 
 /**

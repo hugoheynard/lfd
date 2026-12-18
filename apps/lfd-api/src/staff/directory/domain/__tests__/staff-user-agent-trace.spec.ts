@@ -7,7 +7,7 @@ import {
 import { STAFF_FACTS, staffUserEditFacts } from "../staff-facts.js";
 import type { StaffUserEdit, StaffUserSnapshot } from "../staff-user-state.js";
 
-/** La précondition d'une édition et la trace d'agent (plan `plan-outils-agent-droits.md`). */
+/** La précondition d'une édition et la trace d'agent (`outils-agent-droits.md`). */
 
 const BEFORE: StaffUserSnapshot = {
   id: "s1",

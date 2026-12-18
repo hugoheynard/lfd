@@ -1,6 +1,6 @@
 /**
  * Port de **lecture** de la lignée de détachement, déclaré par les alertes
- * (`plan-pro-voit-les-declinaisons.md`, L7d-bis) : une déclinaison détachée
+ * (`les-declinaisons.md`, L7d-bis) : une déclinaison détachée
  * change de référence, pas d'habitude. Sans ses ancêtres, sa première commande
  * sous la nouvelle référence crierait « jamais commandé ». Implémenté sur le
  * catalogue, comme `LatestSaleReferenceReader` côté recommandation.

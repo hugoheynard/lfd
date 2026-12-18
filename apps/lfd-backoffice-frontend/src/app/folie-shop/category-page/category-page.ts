@@ -47,7 +47,7 @@ import { ReferenceLifecycle } from '../reference-lifecycle/reference-lifecycle';
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **Une catégorie** (`plan-catalogue.md`, § 5.3, § 5.7, § 5.9) : son nom, sa
+ * **Une catégorie** (`le-catalogue.md`, § 5.3, § 5.7, § 5.9) : son nom, sa
  * place dans l'arbre (parent et rang), son gabarit et son colis par défaut,
  * son adresse et ses textes pour les moteurs de recherche, et son cycle de
  * vie. Une catégorie archivée ne se modifie plus à l'écran : on la restaure

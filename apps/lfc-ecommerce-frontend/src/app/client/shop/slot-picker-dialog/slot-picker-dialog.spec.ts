@@ -220,7 +220,7 @@ describe('SlotPickerDialog — les créneaux', () => {
   });
 
   /**
-   * Un clic sur une heure AVANCE (plan `plan-barre-qui-accompagne.md`, Hugo,
+   * Un clic sur une heure AVANCE (`commandes/passation/parcours-de-service.md`, Hugo,
    * 2026-10-27) : plus de pied, plus de « Je prends … ».
    */
   it('🔴 un clic sur une heure ferme sur ce créneau, sans bouton de validation', async () => {

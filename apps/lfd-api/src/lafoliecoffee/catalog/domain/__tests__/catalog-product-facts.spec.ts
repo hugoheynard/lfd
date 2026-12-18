@@ -93,7 +93,7 @@ describe("awaitsReview", () => {
 });
 
 /**
- * Q1 de `plan-audience-par-declinaison.md` (Hugo, 2026-11-24) : l'attente se
+ * Q1 de `les-declinaisons.md` (Hugo, 2026-11-24) : l'attente se
  * repose quand l'audience d'un article s'élargit à une clientèle.
  */
 describe("reviewReopenedBy", () => {

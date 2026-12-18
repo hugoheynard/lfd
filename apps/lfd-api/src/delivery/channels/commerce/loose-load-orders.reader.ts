@@ -7,7 +7,7 @@
  * ni au colisage : elle n'a jamais de bac, et le livreur la met dans le camion
  * telle quelle. « Partir » et l'écran de chargement tiennent donc son arrêt
  * pour chargé tant qu'aucun bac ne lui est déclaré
- * (`documentation/commandes/passation/plan-livraison-du-jour-sur-stock.md`,
+ * (`documentation/limites-de-commande/jour-meme-sur-stock.md`,
  * § 4.3). D'où elle vient se décide au commerce : la livraison lit une
  * réponse, jamais la colonne. Un port à lui (ISP).
  */

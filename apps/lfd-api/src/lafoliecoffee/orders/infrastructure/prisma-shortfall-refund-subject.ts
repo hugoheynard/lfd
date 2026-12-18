@@ -10,7 +10,6 @@ import {
 import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-regime.js";
 import type { ShortfallRefundSubject } from "../domain/services/shortfall-refund.js";
 import { LIVE_CARD_INCREASE_STATES } from "../revision/domain/entities/card-increase-proposal.js";
-import { settlementVenueOf } from "./settlement-venue.column.js";
 
 const SUBJECT_SELECT = {
   id: true,
@@ -61,7 +60,7 @@ export class PrismaShortfallRefundSubjects
       regime: settlementRegimeOf(
         row.paymentStatus,
         row.totalCents,
-        settlementVenueOf(row.id, row.settlementVenue),
+        row.settlementVenue,
         offerMarkOf(row.offerNature),
         row.intendedSettlement,
       ),

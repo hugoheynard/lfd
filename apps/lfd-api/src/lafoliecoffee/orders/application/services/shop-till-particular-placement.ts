@@ -8,9 +8,11 @@ import type { DurablePublisher } from "../../../../platform/outbox/durable-publi
 import type { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
 import type { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
 import type { Order } from "../../domain/entities/order.js";
+import type { OutsideSettlement } from "../../domain/value-objects/outside-settlement.js";
 import { OrderPlacedEvent } from "../../domain/events/order-placed.event.js";
 import type { OrderRepository, PlacedOrder } from "../../domain/ports/order.repository.js";
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
+import { counterOutsideSettlementOf } from "./counter-outside-settlement.js";
 import type { PlaceParticularOrderAtCounterResult } from "../commands/place-particular-order-at-counter.command.js";
 import { prepareCounterParticularOrder } from "./counter-particular-order-preparation.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
@@ -43,9 +45,10 @@ export interface ShopTillParticularRequest {
  *
  * Trois gestes qu'une copie finirait par oublier, et qui vivent donc ici
  * seulement : le délai d'annulation figé (`fixOn`), le total vu
- * (`ensureTotalSeen`) et le règlement à la caisse (`settleAtShopTill`, qui
- * pose `not_required` et le lieu `shop_till`). Oublié, le dernier laisserait
- * la commande en carte `pending`.
+ * (`ensureTotalSeen`) et le règlement hors de chez nous (`settleOutsideUs`,
+ * qui pose `not_required` et le lieu choisi — la caisse de la boutique au
+ * retrait quand la saisie n'en dit rien). Oublié, le dernier laisserait la
+ * commande en carte `pending`.
  *
  * Puis la transaction : le cas d'usage d'abord, la journée tenue, la
  * commande, le fait durable (accusé, situation de l'adresse), ce que le cas
@@ -61,6 +64,8 @@ export class ShopTillParticularPlacement {
     seal: (result: PlaceParticularOrderAtCounterResult) => Promise<void>,
   ): Promise<PlaceParticularOrderAtCounterResult> {
     const { payload } = request;
+    // Jugé avant toute composition : un nom d'application refusé ne coûte rien.
+    const settlement = counterOutsideSettlementOf(payload.settlement);
     // Sans société, la composition ne consulte jamais le registre des
     // dérogations : `waiverUsed` vaut `null` et n'est pas lu.
     const { order } = await prepareCounterParticularOrder(
@@ -70,7 +75,7 @@ export class ShopTillParticularPlacement {
       "checkout",
       policy,
     );
-    await this.settleAtShopTill(order, payload.expectedTotalCents);
+    await this.settle(order, payload.expectedTotalCents, settlement);
     const placed = await this.persist(order, payload.requestedDeliveryDate, binding, seal);
     this.ports.events.publish(
       new OrderPlacedEvent(
@@ -86,11 +91,15 @@ export class ShopTillParticularPlacement {
     return { id: placed.id, orderNumber: placed.orderNumber, totalCents: order.totalCents };
   }
 
-  /** Le délai d'annulation du particulier, le total vu, puis la caisse de la boutique. */
-  private async settleAtShopTill(order: Order, expectedTotalCents: number): Promise<void> {
+  /** Le délai d'annulation du particulier, le total vu, puis le règlement hors de chez nous. */
+  private async settle(
+    order: Order,
+    expectedTotalCents: number,
+    settlement: OutsideSettlement,
+  ): Promise<void> {
     await this.ports.cancellationDeadline.fixOn(order);
     ensureTotalSeen(order.totalCents, expectedTotalCents);
-    order.settleAtShopTill();
+    order.settleOutsideUs(settlement);
   }
 
   private persist(

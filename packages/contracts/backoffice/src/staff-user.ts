@@ -62,7 +62,7 @@ export type StaffUserPayload = z.infer<typeof staffUserPayloadSchema>;
  * dernière écriture lue dans {@link StaffUserView.updatedAt}. Si la fiche a
  * bougé depuis (identité, rôle, dérogations, statut), le serveur refuse (409)
  * au lieu d'écraser ce qu'il n'a pas vu. L'écran ne l'envoie pas ; les outils
- * agent l'envoient toujours (plan `plan-outils-agent-droits.md`).
+ * agent l'envoient toujours (`outils-agent-droits.md`).
  */
 export const updateStaffUserPayloadSchema = staffUserPayloadSchema.extend({
   expectedUpdatedAt: z.iso.datetime().optional(),

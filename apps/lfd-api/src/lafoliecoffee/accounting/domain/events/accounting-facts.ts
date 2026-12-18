@@ -112,7 +112,7 @@ export const ACCOUNT_BANK_EXPORT_FACT_TYPES = {
 
 /**
  * Les faits du prélèvement d'essai et de nos établissements (plan
- * `plan-prelevement-d-essai.md`). Sujet : la société ; JAMAIS un IBAN ni une RUM.
+ * `prelevement-sepa.md` § 7 bis). Sujet : la société ; JAMAIS un IBAN ni une RUM.
  */
 export const COLLECTION_TEST_FACT_TYPES = {
   establishmentDeclared: "collection.own_establishment_declared",

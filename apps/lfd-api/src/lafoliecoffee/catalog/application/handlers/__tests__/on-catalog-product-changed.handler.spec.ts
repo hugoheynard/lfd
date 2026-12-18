@@ -188,7 +188,7 @@ describe("OnCatalogProductChangedHandler", () => {
     expect(projection.kept).toEqual(["VIE-1-1"]);
   });
 
-  /** `plan-audience-par-declinaison.md`, A6 : présente, l'audience de la déclinaison gagne. */
+  /** `les-declinaisons.md`, A6 : présente, l'audience de la déclinaison gagne. */
   it("met chaque article en vente à l'audience de SA déclinaison", async () => {
     const projection = new SpyingProduct(true);
 
@@ -257,7 +257,7 @@ describe("OnCatalogProductChangedHandler", () => {
     });
   });
 
-  /** Les libellés par langue descendent sur l'article (`plan-allergenes-en-boutique.md`). */
+  /** Les libellés par langue descendent sur l'article (`pim/data-model/05-allergenes-gs1-inco.md`). */
   it("porte les libellés d'allergènes par langue jusqu'à l'article", async () => {
     const projection = new SpyingProduct(true);
     const allergenTexts = {
@@ -300,7 +300,7 @@ describe("OnCatalogProductChangedHandler", () => {
     });
   });
 
-  /** L7 de `plan-pro-voit-les-declinaisons.md` : la filiation du détachement descend sur l'article. */
+  /** L7 de `les-declinaisons.md` : la filiation du détachement descend sur l'article. */
   it("porte l'ancienne référence de vente d'une fiche née d'un détachement", async () => {
     const projection = new SpyingProduct(true);
     const base = productFact("active");

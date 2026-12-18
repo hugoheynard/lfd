@@ -21,7 +21,6 @@
 > `lafoliecoffee/growth`, aucun sur la demande de support.
 >
 > Audit : [`../b2b/audit-flux-plateforme-admin.md`](../b2b/audit-flux-plateforme-admin.md) §P0-3.
-> Jalon : [`../release-plan-2026-08.md`](../release-plan-2026-08.md) J2.
 
 ## Fait
 

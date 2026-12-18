@@ -69,7 +69,7 @@ export interface CollectionTestFileState {
 }
 
 /**
- * **Un envoi d'essai** (plan `plan-essai-a-plusieurs-debiteurs.md`) — UN
+ * **Un envoi d'essai** (`prelevement-sepa.md` § 7 bis) — UN
  * fichier `pain.008` déposable, un `MsgId`, une empreinte, et de un à
  * `MAX_DEBTORS_PER_TEST_FILE` débits sur nos établissements, chacun gardé en
  * `CollectionTest` avec son propre suivi.

@@ -1,6 +1,6 @@
 /**
  * **Le canal que la production déclare POUR les événements**
- * (`documentation/evenements/plan-evenements.md`).
+ * (`documentation/evenements/les-evenements.md`).
  *
  * | Pièce                         | Nature | Ce qu'elle porte                                         |
  * | ----------------------------- | ------ | -------------------------------------------------------- |

@@ -29,7 +29,7 @@ import { AT_PLACEMENT } from "../../../../domain/services/order-sheet.js";
 import { ShipmentRef } from "../../../../../../production/channels/commerce/index.js";
 
 /*
- * Le commerce entend le départ, fait durable (en-route.md ; plan-depart-durable.md,
+ * Le commerce entend le départ, fait durable (en-route.md ; a-la-porte.md,
  * DD1) : un courriel par commande encore en route, à l'auteur, avec une clé
  * par commande ET par tournée — DEMANDÉ au bloc `mail` dans la transaction de
  * la livraison depuis S2a (plan `plan-service-e-mails.md`).

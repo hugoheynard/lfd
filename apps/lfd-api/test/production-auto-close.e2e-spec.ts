@@ -3,7 +3,7 @@
  * `documentation/fournil/arret-du-plan.md`, §3, §4, B2, S4, S7, S8,
  * lot A2) — la route machine que le cron du Worker appelle toutes les cinq
  * minutes. Depuis le 2026-10-21, l'heure limite générale déclenche tout
- * (`limites-de-commande/plan-une-seule-heure.md` §5) : plus de mode, plus
+ * (`fournil/arret-du-plan.md` §5) : plus de mode, plus
  * d'alerte du soir.
  *
  * L'horloge est fixée : les commandes se passent à l'heure réelle pour la

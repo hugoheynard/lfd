@@ -11,7 +11,7 @@ import {
 export const PRICE_GAP = "price";
 /**
  * ⚠️ La déclaration d'allergènes n'est plus un manque depuis le 2026-10-27
- * (`plan-allergenes-jamais-bloquants.md`) : une déclinaison sans déclaration
+ * (`pim/data-model/05-allergenes-gs1-inco.md`) : une déclinaison sans déclaration
  * se sert par précaution (`effective-allergens.ts`, règle B). La clé
  * `allergens` ne vit plus que dans des manques publiés avant ; l'écran garde
  * son libellé pour les relire.

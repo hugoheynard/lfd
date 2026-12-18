@@ -65,7 +65,7 @@ const DEPARTURE_OPTIONS: readonly FoldViewToggleOption[] = [
 ];
 
 /**
- * **Le simulateur de tournée** (`plan-preparation-de-tournee.md`, lot 9,
+ * **Le simulateur de tournée** (`preparer-la-tournee.md`, lot 9,
  * L9-C1 à L9-C6) : le calculateur du lot 7 sur des arrêts INVENTÉS — un
  * libellé, un point GPS collé, une fenêtre facultative.
  *

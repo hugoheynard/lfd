@@ -25,7 +25,7 @@ export class SetVariantSupplierReferenceCommand {
 
 /**
  * Pose la référence fournisseur d'une déclinaison achetée — chez qui, sous
- * quelle référence — ou l'efface (`plan-catalogue.md`, § 5.4). Elle coexiste
+ * quelle référence — ou l'efface (`le-catalogue.md`, § 5.4). Elle coexiste
  * avec la référence de modèle du produit. La même renvoyée ne s'écrit pas.
  */
 @CommandHandler(SetVariantSupplierReferenceCommand)

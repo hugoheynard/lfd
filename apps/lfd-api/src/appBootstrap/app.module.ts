@@ -328,7 +328,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // La facture, émise pour qui la demande (`le-bloc-invoicing.md`, § 1).
     InvoicingModule,
     // La Folie Shop, la seconde application : tout son bloc sous `/folie-shop`
-    // (`folie-shop/plan-catalogue.md`, § 2).
+    // (`folie-shop/le-catalogue.md`, § 2).
     FolieShopModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de

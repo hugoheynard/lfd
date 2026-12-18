@@ -41,6 +41,7 @@ const BLANK: ShortfallNoticeSnapshot = {
   reference: "ORD-0001",
   notifiedAt: null,
   notifiedBy: null,
+  settlementVenue: null,
 };
 
 class FixedNotices extends ShortfallNoticeRepository {

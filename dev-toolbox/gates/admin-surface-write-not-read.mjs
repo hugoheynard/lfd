@@ -5,8 +5,8 @@
  *
  * `@AdminSurface("company_finance", "b2b_accounting")` exige
  * `<l'une>:<action du verbe>` — le mur reste au contrôleur, l'action reste au
- * verbe (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`,
- * § 2.10). Mais une permission explicite (`@RequirePermission`,
+ * verbe (`documentation/comptabilite/les-espaces-du-back-office.md`,
+ * § « Le droit `company_finance` »). Mais une permission explicite (`@RequirePermission`,
  * `@RequireAnyPermission`) REMPLACE l'action déduite : sur un contrôleur en
  * bascule, la liste explicite s'écrit en entier, à la main, et la première
  * faute ouvrirait un `POST` à qui n'a que la lecture. Aucun test ne le verrait :

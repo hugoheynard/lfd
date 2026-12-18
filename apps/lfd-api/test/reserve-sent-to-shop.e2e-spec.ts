@@ -1,6 +1,6 @@
 /**
  * **Envoyer en boutique le pain rendu** (plan A1, lot A1.4 —
- * `documentation/commandes/annulation/plan-a1-4-envoyer-en-boutique.md`).
+ * `documentation/commandes/annulation/envoyer-la-reserve-en-boutique.md`).
  *
  * Ce que seul le vrai Postgres prouve : la sortie de réserve et le réassort
  * `reserve` écrits dans la même transaction — ou rien, quand le libre manque

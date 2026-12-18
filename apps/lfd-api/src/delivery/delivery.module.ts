@@ -148,8 +148,8 @@ import { ObservingOrderRoundDesk } from "./application/observing-order-round.des
  * bacs, leur chargement et le départ (lot 4), puis le calculateur de tournée
  * (lot 7), par la route (lot 8), « Chronométrer » (lot 10 bis), et le
  * catalogue des bacs avec leurs contenances (lot 4 bis, tranche A)
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`). Code ici, tables
- * dans le schéma `delivery` depuis le 2026-09-30 (`plan-schema-delivery.md`,
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`). Code ici, tables
+ * dans le schéma `delivery` depuis le 2026-09-30 (`architecture-isolation-livraison.md`,
  * qui revient sur Q10).
  *
  * Il ne déclare PAS `DepartureCandidatesReader`, `DeliveryOrdersReader` ni

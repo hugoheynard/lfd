@@ -19,7 +19,7 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 
 /**
  * E2E — **la quantité minimale d'achat, refusée partout en dessous**
- * (`documentation/catalogue/plan-quantite-minimale.md`, M4, Q5, Q6).
+ * (`documentation/catalogue/la-quantite-minimale.md`, M4, Q5, Q6).
  *
  * Ce que seul ce niveau prouve : le minimum projeté dans `catalog_items` est
  * celui que la passation et le devis lisent, chacun pour SA clientèle — le pro

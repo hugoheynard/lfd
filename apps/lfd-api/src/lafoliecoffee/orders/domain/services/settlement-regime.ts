@@ -3,12 +3,6 @@ import { IN_HOUSE_OFFER_NATURE, type PaymentStatus, type SettlementRegime } from
 import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 
-/** Les régimes que ce domaine rend aujourd'hui : le contrat en connaît deux de plus. */
-export type ServedSettlementRegime = Exclude<
-  SettlementRegime,
-  "shop_till_prepaid" | "third_party_app"
->;
-
 const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "failed"]);
 
 /**
@@ -29,10 +23,14 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  * - `in_house` — une commande interne d'un de nos restaurants (`offer_nature`
  *   = `in_house`) : une offre sans offrant, qui se comporte comme `offered`
  *   partout où l'argent est jugé, et se dit « Commande interne » ;
- * - `shop_till` — notée au comptoir pour un particulier, à régler à la caisse
- *   de la boutique. Son `paymentStatus` est `not_required`, comme une commande
- *   au compte : c'est le LIEU (`settlement_venue`, figé en base à la passation)
- *   qui la distingue, et il prime sur tout le reste.
+ * - `shop_till`, `shop_till_prepaid`, `third_party_app` — notée au comptoir
+ *   pour un particulier, réglée hors de chez nous : à la caisse de la boutique
+ *   au retrait, déjà à la caisse de la boutique, ou par une application tierce.
+ *   Son `paymentStatus` est `not_required`, comme une commande au compte :
+ *   c'est le LIEU (`settlement_venue`, figé en base à la passation) qui la
+ *   distingue, il prime sur tout sauf l'offre, et chaque lieu est son régime
+ *   ({@link regimeOfVenue}, exhaustif : un lieu de plus ne compile pas tant
+ *   qu'il n'a pas le sien).
  *
  * Pourquoi c'est une DÉDUCTION : `not_required` n'est écrit
  * que par `Order.deferPayment()` à la passation, et aucune écriture postérieure
@@ -54,10 +52,6 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  * ensemble.
  *
  * Le type vit dans le contrat (`settlementRegimeSchema`) : la fiche le porte.
- * Le contrat connaît aussi `shop_till_prepaid` et `third_party_app`, que les
- * fronts apprennent avant que l'API ne les pose ; ce domaine ne les rend pas
- * encore — son lieu (`SettlementVenue`) ne les porte pas —, d'où
- * {@link ServedSettlementRegime}.
  */
 export function settlementRegimeOf(
   paymentStatus: PaymentStatus,
@@ -65,20 +59,32 @@ export function settlementRegimeOf(
   venue: SettlementVenue | null,
   offer: OfferMark,
   intended: IntendedSettlement | null,
-): ServedSettlementRegime {
+): SettlementRegime {
   if (offer === IN_HOUSE_OFFER_NATURE) {
     return "in_house";
   }
   if (offer) {
     return "offered";
   }
-  if (venue === "shop_till") {
-    return "shop_till";
+  if (venue !== null) {
+    return regimeOfVenue(venue);
   }
   if (paymentStatus === "not_required") {
     return totalCents > 0 || intended === "account" ? "account" : "free";
   }
   return DUE.has(paymentStatus) ? "due" : "paid";
+}
+
+/** Le régime d'un lieu hors de chez nous : un par lieu, sans défaut. */
+function regimeOfVenue(venue: SettlementVenue): SettlementRegime {
+  switch (venue) {
+    case "shop_till":
+      return "shop_till";
+    case "shop_till_prepaid":
+      return "shop_till_prepaid";
+    case "third_party_app":
+      return "third_party_app";
+  }
 }
 
 /**

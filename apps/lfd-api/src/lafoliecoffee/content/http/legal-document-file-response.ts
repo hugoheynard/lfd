@@ -6,7 +6,7 @@ import type { LegalDocumentFileDownload } from "../application/get-legal-documen
 
 /**
  * La réponse HTTP d'un PDF de référence, commune aux surfaces publique et
- * staff (plan `legal/plan-cgv-par-audience.md`, C3′) : `application/pdf`, en
+ * staff (doc `legal/cgv-par-audience.md`, « Le PDF de référence ») : `application/pdf`, en
  * `attachment` sous un nom daté.
  *
  * 🔴 `attachment`, jamais `inline` : ces octets sont TÉLÉVERSÉS. Même

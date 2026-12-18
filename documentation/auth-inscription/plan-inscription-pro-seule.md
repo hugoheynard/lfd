@@ -135,7 +135,6 @@ points. Le lot 7 les y inscrit, datés :
   `emailVerified` optionnel (`principal.ts:30`) ; la base a `users.email_verified`.
 - **Instances** : l'API tourne en **une seule instance**
   (`wrangler.jsonc:56`, `max_instances: 1`).
-- **La démo du 19/09 se joue en local** (`plan-demo-2026-09-19.md` §1.3).
 
 ### 1.7 🔴 Une adresse vérifiée le reste après avoir changé
 

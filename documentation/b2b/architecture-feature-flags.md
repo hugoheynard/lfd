@@ -43,6 +43,9 @@
 > `FeatureAccessGuard` avec lui. Il ne reste que `customerMandate`, gardé dans
 > ses propres handlers. Les lignes de base des clés retirées sont gardées et
 > signalées à l'écran (`unknown_key`), jamais appliquées.
+>
+> **Exemption par société** : la clé `orderPlanner` s'exempte société par
+> société — [`exemption-par-societe.md`](exemption-par-societe.md).
 
 ---
 

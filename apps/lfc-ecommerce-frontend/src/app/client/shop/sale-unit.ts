@@ -34,7 +34,7 @@ export function pieceMultipleOf(item: SaleTerms): number | null {
 
 /**
  * Le minimum de pièces de l'article pour qui regarde (plan
- * `documentation/catalogue/plan-quantite-minimale.md`, Q4) — `null` sans
+ * `documentation/catalogue/la-quantite-minimale.md`, Q4) — `null` sans
  * minimum, et toujours `null` au poids, qui a son `weightMinGrams`.
  */
 export function pieceMinimumOf(item: SaleTerms): number | null {

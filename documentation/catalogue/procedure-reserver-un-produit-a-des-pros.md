@@ -87,9 +87,9 @@ droit, donc le produit réservé apparaît pour lui seul.
 
 ## 2. Partie technique
 
-Le plan d'origine et ses décisions : [`plan-articles-sur-mesure.md`](plan-articles-sur-mesure.md)
+La doc d'état du sur mesure : [`le-sur-mesure.md`](le-sur-mesure.md)
 (§ 13 pour la révision qui a mis le fait au référentiel), et le marqueur dans
-le fournil et le colisage : [`plan-sur-mesure-partout.md`](plan-sur-mesure-partout.md).
+le fournil et le colisage : [`le-sur-mesure.md`](le-sur-mesure.md).
 
 ### Qui tient quoi
 

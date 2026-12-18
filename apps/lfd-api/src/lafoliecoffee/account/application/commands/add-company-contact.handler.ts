@@ -22,8 +22,7 @@ const ADD_CONTACT_GESTURE = "account.add-company-contact";
 /**
  * Ajoute un contact additionnel à une entreprise, réservé à son gestionnaire.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) —
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) —
  * sous le nom du geste staff jumeau, sans coordonnée.
  *
  * **Une fois par intention** : la clé de l'écran est réclamée après le mur et

@@ -5,7 +5,7 @@ import type { FolieShopSizeChartView } from "./size-chart.js";
 /**
  * Les vocabulaires de la Folie Shop — tout ce qu'un écran d'administration
  * propose de choisir, en une lecture : `GET /folie-shop/admin/vocabularies`
- * (`documentation/folie-shop/plan-catalogue.md`, § 8.0).
+ * (`documentation/folie-shop/le-catalogue.md`, § 8.0).
  */
 
 /** Un code d'une liste fermée et son libellé français. */

@@ -18,9 +18,10 @@ export interface OrderCancelledMailData {
   /**
    * `free` : total nul ; `due` : carte non payée, fermée chez Stripe ;
    * `account` : au compte, ni facturée ni prélevée (lot C5) ; `paid` : payée
-   * par carte, remboursée (lot C4).
+   * par carte, remboursée (lot C4) ; `shop_till_prepaid` : prépayée à la caisse
+   * de la boutique, remboursée à la caisse — aucun montant n'est écrit.
    */
-  readonly regime: "free" | "due" | "account" | "paid";
+  readonly regime: "free" | "due" | "account" | "paid" | "shop_till_prepaid";
   /**
    * Lot C4 (C4.8) : ce qui sera rendu sur la carte, en centimes TTC — `null`
    * hors `paid`, ou quand le paiement a déjà été rendu en entier. Absent des
@@ -86,6 +87,7 @@ const MONEY_SENTENCE: Readonly<
   free: (copy) => copy.nothingBilled,
   due: (copy) => copy.nothingCharged,
   account: (copy) => copy.nothingInvoiced,
+  shop_till_prepaid: (copy) => copy.refundAtShopTill,
   paid: (copy, data) => {
     const refund = data.refund ?? null;
     return refund === null

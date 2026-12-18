@@ -420,4 +420,4 @@ une ligne — le compte que débite le mandat de l'essai — par le même rendu
 (`accountBankCsvOf`) et le même encodage. Il ne fige aucun export et ne marque
 rien : le compte reste « à exporter » ici. Chaque téléchargement est
 journalisé (`collection.test_bank_account_exported`). Détail :
-[`plan-prelevement-d-essai.md`](plan-prelevement-d-essai.md) §7.
+[`prelevement-sepa.md`](prelevement-sepa.md) § 7 bis

@@ -17,7 +17,7 @@ import {
   tarte,
 } from "../../shared/__tests__/audience-doubles.js";
 
-/** La quantité minimale d'une déclinaison, par audience (`plan-quantite-minimale.md`, M1). */
+/** La quantité minimale d'une déclinaison, par audience (`la-quantite-minimale.md`, M1). */
 
 const DEFAULT_ID = "prd_tarte_v1";
 const SECOND_ID = "prd_tarte_v2";

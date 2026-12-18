@@ -23,14 +23,13 @@ export interface CompanyOrderEntry {
 
 /**
  * Port de **lecture** de « Mes commandes » d'une société, ses sites compris
- * (plan `documentation/comptes-client/plan-commandes-des-sites.md`, lot C1,
- * §2, §7.5).
+ * (doc `documentation/comptes-client/commandes-des-sites.md`, « La liste »).
  *
  * 🔴 Le mur est DANS la requête de l'adaptateur, jamais filtré après coup :
  * les commandes de la société, et celles de ses sites ACTUELS (parent relu à
  * chaque appel — détacher coupe) si — et seulement si — le demandeur est
- * `owner`/`admin` ACCEPTÉ de la société listée et qu'elle est `active` (la
- * règle d'`effectiveRole`). Le rattachement à la société listée elle-même est
+ * membre ACCEPTÉ de la société listée, quel que soit son rôle (Hugo,
+ * 2026-11-27), et qu'elle est `active` (`inheritedSiteWhere`). Le rattachement à la société listée elle-même est
  * vérifié AVANT par l'appelant (`OrderGuardReader.roleOf`).
  */
 export abstract class CompanyOrderListReader {

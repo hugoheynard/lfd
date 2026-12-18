@@ -3,7 +3,7 @@ import { STORED_INTEGER_MAX } from "./stored-integer.js";
 
 /**
  * **Les dimensions d'un colis**, en millimètres entiers strictement positifs
- * (`plan-catalogue.md`, § 5.5) : jamais de flottant en centimètres, un arrondi
+ * (`le-catalogue.md`, § 5.5) : jamais de flottant en centimètres, un arrondi
  * ne s'invite pas dans un tarif de transporteur.
  */
 export class PackageDimensions {

@@ -1,7 +1,7 @@
 /**
  * E2E des **détails d'un produit de la Folie Shop** — colis, code-barres,
  * références — sous `/folie-shop/admin/products`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.4, § 5.5, § 5.6, lot C4).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.4, § 5.5, § 5.6, lot C4).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : le
  * colis effectif se lit sur la vraie catégorie ; l'unicité du code-barres

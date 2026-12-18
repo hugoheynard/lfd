@@ -37,7 +37,7 @@ import { RefocusStorefrontOnMediaDescribed } from "./storefront-media-focus.js";
  * commerce.
  *
  * Les produits de la Folie Shop répondent aussi, par l'adaptateur que leur
- * catalogue publie (`ProductMediaCarriers`, `plan-catalogue.md`, § 5.8), et ses
+ * catalogue publie (`ProductMediaCarriers`, `le-catalogue.md`, § 5.8), et ses
  * collections pour leur couverture (`CollectionMediaCarriers`, § 5.11) : le
  * bloc a droit à `media/channels/`, il l'implémente chez lui.
  *

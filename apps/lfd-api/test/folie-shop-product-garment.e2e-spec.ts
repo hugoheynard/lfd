@@ -1,7 +1,7 @@
 /**
  * E2E de la **fiche textile, de la coupe et des galeries** d'un produit de la
  * Folie Shop, sous `/folie-shop/admin/products`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.4, § 5.5, § 5.8, lot C5).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.4, § 5.5, § 5.8, lot C5).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : la
  * fiche se range et se relit par les vraies colonnes et leurs CHECK ; une

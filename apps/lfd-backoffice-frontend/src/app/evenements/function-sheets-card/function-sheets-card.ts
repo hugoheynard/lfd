@@ -30,7 +30,7 @@ const COLUMNS: readonly FoldTableColumn<FunctionSheetView>[] = [
 
 /**
  * **Les fiches de fonction d'un événement**
- * (`documentation/evenements/plan-evenements.md`, E2) — les télécharger, en
+ * (`documentation/evenements/les-evenements.md`, § 4) — les télécharger, en
  * déposer une en PDF, en retirer une après confirmation. L'écran refuse avant
  * l'envoi un fichier qui n'est pas un PDF ou qui dépasse la borne ; pour le
  * reste, c'est le refus du serveur qui s'affiche.

@@ -63,8 +63,7 @@ import { SUB_ACCOUNT_PHRASES } from './sub-account-phrases';
 import { TEAM_PHRASES } from './team-phrases';
 
 /**
- * **Le registre des phrases** : une par type du catalogue (D3 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`).
+ * **Le registre des phrases** : une par type du catalogue (D3 du * `documentation/journalisation/architecture-journalisation.md`).
  *
  * Un `Record` COMPLET (lot D, 2026-09-19) : un type ajouté au catalogue ne
  * compile pas tant qu'il n'a pas sa phrase — le même mécanisme que

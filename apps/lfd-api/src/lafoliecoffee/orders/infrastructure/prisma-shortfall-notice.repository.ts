@@ -33,7 +33,9 @@ export class PrismaShortfallNoticeRepository extends ShortfallNoticeRepository {
         id: true,
         customerNotifiedAt: true,
         customerNotifiedByStaffId: true,
-        order: { select: { orderNumber: true, placedByUserId: true, locale: true } },
+        order: {
+          select: { orderNumber: true, placedByUserId: true, locale: true, settlementVenue: true },
+        },
       },
     });
     if (row === null) {
@@ -46,6 +48,7 @@ export class PrismaShortfallNoticeRepository extends ShortfallNoticeRepository {
         reference: row.order.orderNumber,
         notifiedAt: row.customerNotifiedAt,
         notifiedBy: row.customerNotifiedByStaffId,
+        settlementVenue: row.order.settlementVenue,
       }),
       placedByUserId: row.order.placedByUserId,
       locale: orderLocaleOf(row.order.locale),

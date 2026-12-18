@@ -42,7 +42,7 @@ export interface SheetDeposit {
 
 /**
  * **Un événement** — une journée d'event, les applications qu'elle concerne et
- * ses fiches de fonction (`documentation/evenements/plan-evenements.md`).
+ * ses fiches de fonction (`documentation/evenements/les-evenements.md`).
  *
  * Il porte ses fiches : leur rang et leur retrait sont ses règles, et la
  * première — « pas de dépôt sur un événement archivé » — s'écrit ici. Un

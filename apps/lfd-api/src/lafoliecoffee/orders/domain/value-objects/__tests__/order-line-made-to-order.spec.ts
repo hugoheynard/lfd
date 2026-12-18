@@ -2,7 +2,7 @@ import { OrderLine } from "../order-line.js";
 
 /**
  * Le marqueur « sur mesure » se scelle sur la ligne comme son prix (plan
- * `documentation/catalogue/plan-sur-mesure-partout.md`, M1) : ce que la ligne
+ * `documentation/catalogue/le-sur-mesure.md`, M1) : ce que la ligne
  * reçoit à sa création est ce qu'elle rend, et l'absence reste une absence.
  */
 const base = {

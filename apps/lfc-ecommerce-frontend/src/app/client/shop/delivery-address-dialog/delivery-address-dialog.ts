@@ -105,7 +105,7 @@ interface Entry {
  * Une adresse du carnet ne propose QUE ses échéances ou créneaux inscrits pour
  * le jour du panneau (Hugo, 2026-10-12 : « seules les échéances inscrites sont
  * valides ») ; en zone générée, la grille de la zone les remplace (plan
- * `plan-fenetres-par-zone.md`, D2). Seule la saisie libre hors zone générée
+ * `fenetres-de-livraison.md`, D2). Seule la saisie libre hors zone générée
  * tape son heure.
  *
  * Le choix porte l'`id` de l'adresse du carnet (`deliveryAddressId`) : le
@@ -303,7 +303,7 @@ export class DeliveryAddressDialog {
     this.freeEntry() ? null : (this.chosen()?.address ?? null),
   );
 
-  // ─── Les heures de la zone (plan `plan-fenetres-par-zone.md`, lot Z3) ───────
+  // ─── Les heures de la zone (plan `fenetres-de-livraison.md`, lot Z3) ───────
 
   /**
    * Le code postal livré et le jour : celui de l'adresse retenue, ou celui

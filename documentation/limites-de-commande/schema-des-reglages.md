@@ -151,7 +151,7 @@ admin/orders/quote`) : il prend `requestedDeliveryDate` (facultatif) et
   qu'une ressource, `GET`/`PUT admin/order-cutoffs/general`. ①bis disparaît
   de la carte. État : [`reglages-generaux.md`](reglages-generaux.md) §1.
 - ✅ **L'arrêt du plan** — tranché par Hugo le 2026-10-21, **bâti le
-  2026-10-21** (lot 2, [`plan-une-seule-heure.md`](plan-une-seule-heure.md)) :
+  2026-10-21** (lot 2, [`arret-du-plan.md`](../fournil/arret-du-plan.md)) :
   l'heure limite générale déclenche tout. Le plan de J s'arrête seul à la fin
   du rattrapage de ① pour J ; un arrêt à la main avant est refusé
   (`production.day.before_order_cutoff`) ; plus de mode ni d'alerte du soir ;

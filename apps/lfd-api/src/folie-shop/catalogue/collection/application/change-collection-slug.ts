@@ -16,7 +16,7 @@ export class ChangeCollectionSlugCommand {
 
 /**
  * Change l'adresse de la page de la collection. L'ancienne reste à elle et
- * redirigera (`plan-catalogue.md`, § 5.9) ; une adresse tenue ou tenue jadis
+ * redirigera (`le-catalogue.md`, § 5.9) ; une adresse tenue ou tenue jadis
  * par une autre collection, même supprimée, est refusée.
  */
 @CommandHandler(ChangeCollectionSlugCommand)

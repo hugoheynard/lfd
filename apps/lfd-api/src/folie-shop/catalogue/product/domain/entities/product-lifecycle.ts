@@ -14,7 +14,7 @@ import type { PublicationGap } from "../services/publication-gaps.js";
 import type { ProductStatus } from "./product-snapshot.js";
 
 /**
- * **Le cycle de vie d'un produit** (`plan-catalogue.md`, § 5.7) : brouillon,
+ * **Le cycle de vie d'un produit** (`le-catalogue.md`, § 5.7) : brouillon,
  * en ligne, archivé, supprimé — et la question que tout autre geste lui pose,
  * « peut-on encore le modifier ? ». Interne au produit, qui lui donne son
  * identifiant et son nom pour les refus.

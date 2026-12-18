@@ -1,6 +1,6 @@
 /**
  * E2E — **une décision tarifaire ne vise que ce qui se vend**
- * (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, L5).
+ * (`documentation/catalogue/les-declinaisons.md`, L5).
  *
  * Régression : ni la mercuriale ni l'engagement ne lisaient le catalogue. Un
  * SKU mal tapé, ou celui d'un article retiré, posait une décision qui ne

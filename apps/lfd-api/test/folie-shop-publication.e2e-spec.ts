@@ -1,6 +1,6 @@
 /**
  * E2E de l'**adresse et de la mise en ligne** d'un produit de la Folie Shop,
- * sous `/folie-shop/admin/products` (`documentation/folie-shop/plan-catalogue.md`,
+ * sous `/folie-shop/admin/products` (`documentation/folie-shop/le-catalogue.md`,
  * § 5.6, § 5.7, § 5.9, lot C6).
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : la

@@ -179,7 +179,7 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    aucun : les BL naissent à l'arrêt.
 4. **Une fiche par réassort** — « Fiche de réassort ».
 5. **Les fiches de fonction** des événements du jour
-   ([`../evenements/plan-evenements.md`](../evenements/plan-evenements.md)) —
+   ([`../evenements/les-evenements.md`](../evenements/les-evenements.md)) —
    par événement, un intercalaire « Événement : <nom> — fiches de fonction »
    qui liste les fiches et leurs pages, puis les pages des PDF déposés, dans
    l'ordre du rang, réduites pour tenir au-dessus du folio. Une page en

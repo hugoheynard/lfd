@@ -22,7 +22,7 @@ function colourPath(id: string): string {
 
 /**
  * **Les couleurs de la Folie Shop** — `/folie-shop/admin/colours`
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.2). Pas de clé
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.2). Pas de clé
  * d'intention : le nom d'une couleur est unique, et une déclaration rejouée
  * bute sur la couleur qu'elle a créée (409).
  */

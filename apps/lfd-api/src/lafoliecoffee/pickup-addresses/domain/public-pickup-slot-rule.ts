@@ -23,7 +23,7 @@ export interface PublicPickupSlotRuleState {
  *
  * Un value object et pas une entité : une règle n'a pas de cycle de vie, elle
  * est remplacée en bloc avec les autres. Ce qu'elle porte, ce sont **quatre
- * refus qui ne concernent qu'elle** (plan `plan-creneaux-de-retrait.md`, D7,
+ * refus qui ne concernent qu'elle** (`commandes/passation/les-creneaux-de-retrait-public.md`, D7,
  * vitruve S4) — la plage vide, la découpe qui n'ouvre rien, le badge vide et la
  * capacité qui ne sert personne. Le chevauchement, lui, regarde l'ensemble : il
  * appartient à {@link PickupSchedule}.

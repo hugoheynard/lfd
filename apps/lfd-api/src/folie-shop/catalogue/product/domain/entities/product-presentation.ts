@@ -12,7 +12,7 @@ import { ProductGalleries } from "./product-galleries.js";
 import type { ProductSnapshot } from "./product-snapshot.js";
 import { same } from "./variant-details.js";
 
-/** **La fiche textile** (`plan-catalogue.md`, § 5.4, § 5.5) : ce que l'étiquette dit. */
+/** **La fiche textile** (`le-catalogue.md`, § 5.4, § 5.5) : ce que l'étiquette dit. */
 export interface GarmentSheet {
   /** `null` : pas encore dite ; la publication l'exigera si le gabarit le veut (§ 5.6). */
   readonly composition: Composition | null;
@@ -78,7 +78,7 @@ export function presentationOf(snapshot: ProductSnapshot): PresentationState {
 
 /**
  * **Ce que le produit dit de lui hors de ses déclinaisons**
- * (`plan-catalogue.md`, § 5.4, § 5.5, § 5.8) : la référence de son modèle,
+ * (`le-catalogue.md`, § 5.4, § 5.5, § 5.8) : la référence de son modèle,
  * sa fiche textile, sa coupe, ses galeries. Le délégué du produit, comme
  * `VariantDetails` : chaque geste vérifie d'abord que le produit se modifie
  * encore (un archivé se restaure d'abord, un supprimé n'existe plus), puis

@@ -34,9 +34,8 @@ export interface LegalDocumentArticle {
  * Les **documents de mentions légales**, tels que la boutique les lit.
  *
  * Les CGV professionnelles (`salesTermsPro`) se lisent par la même route
- * publique, sans connexion (plan `legal/plan-cgv-par-audience.md`, C2′
- * remplacé le 2026-10-15) : quelle page les montre à qui reste à trancher au
- * lot des pages de la boutique. Jamais rédigées, elles rendent leur titre et
+ * publique, sans connexion (doc `legal/cgv-par-audience.md`, Partie 1) : la page `/cgv` les montre derrière
+ * un switch Particulier / Pro. Jamais rédigées, elles rendent leur titre et
  * aucun article — « en cours de rédaction ».
  *
  * Un service pour les CINQ, et non cinq services : les mentions ont exactement

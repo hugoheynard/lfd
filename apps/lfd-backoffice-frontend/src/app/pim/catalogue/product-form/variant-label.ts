@@ -21,7 +21,7 @@ import type { Variant } from '../../data/models';
  * porter un nom vide, et un onglet muet serait pire qu'un libellé générique.
  *
  * Depuis le 2026-10-29, l'onglet lit le **libellé interne**, et plus le nom de
- * boutique (`plan-identite-de-declinaison.md`, I1, I5) : celui-ci se saisit,
+ * boutique (`les-declinaisons.md`, I1, I5) : celui-ci se saisit,
  * avec ses langues, dans la carte « Identité de la déclinaison ».
  */
 export function variantTabLabel(variant: Variant): string {

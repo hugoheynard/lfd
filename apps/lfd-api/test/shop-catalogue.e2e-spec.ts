@@ -191,7 +191,7 @@ describe("la vitrine publique", () => {
     expect(Object.keys(body).sort()).toEqual(["items", "operations", "shelves"]);
     expect(Object.keys(body.items[0] ?? {}).sort()).toEqual([
       // ⚠️ **Un élargissement ASSUMÉ** (2026-10-27, Hugo —
-      // `documentation/pim/plan-allergenes-en-boutique.md`) : l'état et les
+      // `documentation/pim/data-model/05-allergenes-gs1-inco.md`) : l'état et les
       // LIBELLÉS des allergènes et des traces, dus au client avant l'achat
       // (règlement (UE) 1169/2011). Ni code, ni aveu d'incomplétude : la
       // forme du bloc est énumérée juste en dessous.
@@ -208,7 +208,7 @@ describe("la vitrine publique", () => {
       "image",
       "isFeatured",
       // ⚠️ **Un élargissement ASSUMÉ** (2026-10-29, Hugo — M2 de
-      // `documentation/catalogue/plan-quantite-minimale.md`) : la quantité
+      // `documentation/catalogue/la-quantite-minimale.md`) : la quantité
       // minimale en pièces, déjà résolue pour qui regarde — ce que le
       // sélecteur affichera et ce que la commande refusera (M4). Toujours
       // émise, `null` sans minimum.

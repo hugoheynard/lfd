@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261101120000_le_texte_des_vignettes
--- (documentation/promotions/plan-texte-de-la-vignette.md, § 2).
+-- (documentation/promotions/promotions.md, § 2.20).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. Il se joue À LA MAIN, une fois,
 -- par l'URL DIRECTE. La migration reste inscrite « appliquée ».

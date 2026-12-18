@@ -6,7 +6,7 @@ import { LIVE_FROM, livePromotion } from "./live-promotion.fixture.js";
 
 /**
  * **Le rayon, l'offre de connexion et l'annonce d'un point, pour une promotion
- * à jours et heures** (`documentation/promotions/plan-jours-et-heures.md`, § 8) :
+ * à jours et heures** (`documentation/promotions/promotions.md`, § 2.18) :
  * active maintenant ; hors de ses heures et montrable, avec ses heures ; hors
  * de ses heures et tue. Jamais présentée comme active hors de ses heures.
  *

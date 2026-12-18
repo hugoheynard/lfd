@@ -58,7 +58,7 @@ function dayOf(value: unknown): string | null | undefined {
 }
 
 /**
- * **Le premier jour commandable** (plan-premier-jour-commandable.md, J3) :
+ * **Le premier jour commandable** (commandes/passation/ouverture-de-la-boutique.md) :
  * « a ouvert les commandes des particuliers à partir du 30 octobre 2026 ».
  * Les faits antérieurs ne portent pas ces clés : rien n'est dit.
  */

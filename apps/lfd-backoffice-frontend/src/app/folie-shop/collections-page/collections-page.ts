@@ -33,7 +33,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 const DECLARE_SUBJECT = 'declare-collection';
 
 /**
- * **Les collections** de la Folie Shop (`plan-catalogue.md`, § 5.11) : la mise
+ * **Les collections** de la Folie Shop (`le-catalogue.md`, § 5.11) : la mise
  * en avant, en service ou archivées, et « Nouvelle collection » (un nom, une
  * adresse) qui mène à la collection une fois déclarée.
  *

@@ -195,7 +195,7 @@ describe("ListCustomerSkusHandler", () => {
     });
   });
 
-  /** S7 de `plan-articles-sur-mesure.md` : verrouillé, avec sa raison, jamais « commandable ». */
+  /** S7 de `le-sur-mesure.md` : verrouillé, avec sa raison, jamais « commandable ». */
   it("montre verrouillé un article réservé depuis à un autre compte", async () => {
     const locked = new InMemoryProductCatalog([
       {

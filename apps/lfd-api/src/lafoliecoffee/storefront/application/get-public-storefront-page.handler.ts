@@ -19,7 +19,7 @@ import { tileProductSkusOf, withSaleReferences } from "./storefront-sale-referen
  * (D11). Les opérations ne se lisent que si la page en annonce une : la route
  * est anonyme, et hors saison aucune page n'en porte. Chaque tuile d'article
  * sort sous la référence de vente du défaut de sa fiche (L3 de
- * `plan-defaut-sous-sa-reference.md`).
+ * `les-declinaisons.md`).
  */
 @QueryHandler(GetPublicStorefrontPageQuery)
 export class GetPublicStorefrontPageHandler implements IQueryHandler<

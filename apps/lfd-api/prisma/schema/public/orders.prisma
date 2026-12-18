@@ -285,8 +285,7 @@ model Order {
   /// avant le réglage = taux normal. Tenu par un CHECK.
   deliveryVatMode   String? @map("delivery_vat_mode")
 
-  // **Les CGV en vigueur à la passation** (`documentation/legal/plan-cgv-par-audience.md`,
-  // C4, C4′) — d'après l'audience qui a tarifé la commande (`audienceOf`).
+  // **Les CGV en vigueur à la passation** (`documentation/legal/cgv-par-audience.md`, « La version sur la commande ») — d'après l'audience qui a tarifé la commande (`audienceOf`).
   // Les trois `NULL` = commande passée avant la colonne : on n'en invente pas.
   /// `sales-terms` | `sales-terms-pro`. Tenu par un CHECK.
   salesTermsKey      String?            @map("sales_terms_key")
@@ -963,7 +962,7 @@ model OrderLine {
 
   /// **L'article était-il « sur mesure » à la passation ?** Scellé comme
   /// `pickup_discount_eligible` (plan
-  /// `documentation/catalogue/plan-sur-mesure-partout.md`, M1) : le marqueur
+  /// `documentation/catalogue/le-sur-mesure.md`, M1) : le marqueur
   /// retiré demain ne réécrit pas la commande d'hier. Trois états : `NULL` =
   /// ligne écrite avant le lot, on ne savait pas — aucune reprise, le marqueur
   /// d'aujourd'hui a pu changer ; `false` / `true` affirmés.

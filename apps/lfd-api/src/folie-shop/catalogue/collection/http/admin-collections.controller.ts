@@ -48,7 +48,7 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
  * **Les collections de la Folie Shop** — la liste, une collection, et ses
  * gestes : déclarer, renommer, changer l'adresse, programmer, poser la
  * couverture et les textes pour les moteurs de recherche, archiver,
- * restaurer, supprimer depuis l'archive (`plan-catalogue.md`, § 5.7, § 5.11).
+ * restaurer, supprimer depuis l'archive (`le-catalogue.md`, § 5.7, § 5.11).
  * Ses produits ont leur contrôleur (`AdminCollectionProductsController`).
  *
  * Monté sous `/folie-shop` : l'adresse est `/folie-shop/admin/collections`.

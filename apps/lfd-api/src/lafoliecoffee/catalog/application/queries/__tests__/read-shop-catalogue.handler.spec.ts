@@ -176,7 +176,7 @@ const RESERVED = "PRO-001";
 
 /**
  * La référence sous laquelle la vitrine sert la fiche : celle de sa
- * déclinaison par défaut depuis la bascule (`plan-defaut-sous-sa-reference.md`,
+ * déclinaison par défaut depuis la bascule (`les-declinaisons.md`,
  * L3) — la référence produit jusque-là.
  */
 function sold(productSku: string): string {
@@ -347,7 +347,7 @@ describe("ReadShopCatalogueHandler", () => {
         unitPriceMillicents: PUBLIC_MILLICENTS,
         fulfillmentOffers: [{ effect: { kind: "percent", basisPoints: 2_000 } }],
       });
-      // La mention ne cite plus l'acheminement (`plan-texte-de-la-vignette.md`).
+      // La mention ne cite plus l'acheminement (`promotions.md`, § 2.20).
       expect(view.items[0]?.fulfillmentOffers?.[0]).toEqual({
         effect: { kind: "percent", basisPoints: 2_000 },
       });

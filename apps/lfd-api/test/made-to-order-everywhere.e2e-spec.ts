@@ -22,7 +22,7 @@ import {
 
 /**
  * E2E — **le marqueur « sur mesure » scellé, puis porté jusqu'au fournil**
- * (`documentation/catalogue/plan-sur-mesure-partout.md`, M1 à M4).
+ * (`documentation/catalogue/le-sur-mesure.md`, M1 à M4).
  *
  * Ce que seul le vrai Postgres prouve : la passation lit le marqueur du
  * catalogue et le fige sur `order_lines.made_to_order` ; retirer le marqueur
@@ -62,7 +62,7 @@ beforeEach(async () => {
 
 /**
  * Le sur mesure est un fait de la fiche depuis R3-1 (2026-11-02, § 13 de
- * `plan-articles-sur-mesure.md`) ; coché, il est attribué à la société du
+ * `le-sur-mesure.md`) ; coché, il est attribué à la société du
  * commandeur — sans réservation, aucun pro ne le commanderait (D3).
  */
 async function mark(sku: string, customRecipe: boolean): Promise<void> {

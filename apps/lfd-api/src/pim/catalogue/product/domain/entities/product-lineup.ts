@@ -131,7 +131,7 @@ export class ProductLineup {
 
   /**
    * **Pose l'audience propre d'une déclinaison**, ou `null` pour qu'elle suive
-   * sa fiche (`plan-audience-par-declinaison.md`, A1–A4). Toute audience, plus
+   * sa fiche (`les-declinaisons.md`, A1–A4). Toute audience, plus
    * large ou plus étroite que la fiche ; jamais sur le défaut
    * ({@link changeVariantAudience}).
    *

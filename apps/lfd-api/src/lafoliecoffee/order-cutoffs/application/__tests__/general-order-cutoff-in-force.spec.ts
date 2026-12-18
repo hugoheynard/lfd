@@ -6,7 +6,7 @@ import { GeneralOrderCutoffInForce } from "../general-order-cutoff-in-force.js";
 /**
  * Les règles EN VIGUEUR : ce que la passation, la boutique, le fournil et la
  * relance lisent. La règle générale seule, toujours — l'interrupteur qui
- * pouvait l'éteindre est retiré le 2026-10-21 (`plan-une-seule-heure.md` §5).
+ * pouvait l'éteindre est retiré le 2026-10-21 (`arret-du-plan.md` §5).
  */
 
 const VEILLE: OrderCutoffView = {

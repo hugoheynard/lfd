@@ -16,9 +16,9 @@ import { ServedCompanyReader, type ServedCompany } from "../domain/ports/served-
 
 /**
  * **Le lecteur du catalogue d'une société servie** — la seule fabrique d'un
- * lecteur `pro` reconnu (`plan-articles-sur-mesure.md`, § 5, § 6), et LE lieu
- * de la décision « pro ou pas » (`plan-pros-en-cours-d-inscription.md`, § 3,
- * lot P0 ; règle : {@link servedCompanyServiceOf}).
+ * lecteur `pro` reconnu (`le-sur-mesure.md`, § 5, § 6), et LE lieu
+ * de la décision « pro ou pas » (`pros-en-cours-d-inscription.md`, « Une seule décision » ;
+ * règle : {@link servedCompanyServiceOf}).
  *
  * La société vient de l'appelant (`@ActingCompany`, ou la société d'une saisie
  * staff) ; son statut et son principal ACTIF sont relus ici, à chaque

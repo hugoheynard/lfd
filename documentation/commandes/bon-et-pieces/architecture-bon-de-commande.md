@@ -84,6 +84,24 @@ Pour tous : logo à gauche (`apps/lfd-api/assets/logo-la-folie-coffee-noir-et-bl
 « reçu par », ni « La Folie Coffee — B2B ». **Ce n'est pas une facture**, et le
 pied le dit (§6).
 
+### Le TTC d'une ligne est scellé, jamais dérivé
+
+Décidé par Hugo le 2026-09-21 : le prix TTC d'une ligne est **scellé** à la
+passation, dans `order_lines.unit_price_ttc_cents` et
+`order_lines.line_total_ttc_cents` (migration
+`20260921230000_ttc_scelle_sur_la_ligne_de_commande`, additive, nullable),
+remplis pour une commande sans société seulement. Le bon le lit
+(`order-sheet-pdf.ts`), il ne le recalcule pas. La raison est l'archive (§ 4) :
+un bon déjà rendu ne change pas d'octets, donc une règle de rendu qui
+dériverait le TTC changerait les bons non encore tirés et pas les autres. Aucun
+rattrapage : une ligne sans TTC scellé se rend en hors taxe, comme elle a été
+émise.
+
+Le TTC d'une ligne est le prix de la vitrine, **brut** : la remise est un terme
+de pied, pas de ligne. Le staff lit la même pièce que le client (« staff lit ce
+qui a été donné au client », Hugo, 2026-09-21) ; l'écran du back-office
+(`order-detail`) garde le hors taxe.
+
 ## 3. Le QR de retrait — la règle de l'autoscan
 
 Tout l'intérêt d'un scan est qu'il exige **deux parties** : l'un présente, l'autre

@@ -25,8 +25,7 @@ import { PreferFulfillmentCommand } from "./company-settings-commands.js";
  * de cette société — parce que c'est un invariant du modèle, pas une politique
  * d'écran.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) —
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) —
  * sous le nom du geste staff jumeau, sans coordonnée.
  */
 @CommandHandler(PreferFulfillmentCommand)

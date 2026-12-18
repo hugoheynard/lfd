@@ -1,6 +1,6 @@
 /**
  * E2E du texte d'une promotion sur les vignettes
- * (`documentation/promotions/plan-texte-de-la-vignette.md`, § 3), sur le vrai
+ * (`documentation/promotions/promotions.md`, § 2.20), sur le vrai
  * Postgres : le texte réglé au back-office traverse la colonne et revient au
  * rayon dans la langue demandée ; vide, la valeur seule ; une promotion
  * « inscrits » ne se dit pas à un invité, texte ou non.

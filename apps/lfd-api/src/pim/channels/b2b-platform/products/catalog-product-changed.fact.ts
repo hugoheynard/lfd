@@ -50,7 +50,7 @@ const payloadSchema = z.object({
     // (v18 : il est sur chaque déclinaison). Absent, il est lu ABSENT — pas
     // `false` : le commerce laisse alors sa colonne intacte.
     customRecipe: z.boolean().optional(),
-    // L7 de `plan-pro-voit-les-declinaisons.md` (fait seul, sans version
+    // L7 de `les-declinaisons.md` (fait seul, sans version
     // d'instantané) : absente d'un fait émis avant elle, et lue `null`. Une
     // fiche détachée avant ce lot la reçoit à sa prochaine émission.
     detachedFromSku: z.string().min(1).nullable().default(null),
@@ -68,7 +68,7 @@ const payloadSchema = z.object({
       saleUnit: syncSaleUnitSchema.default("piece"),
       weightMinGrams: z.number().int().positive().nullable().default(null),
       weightStepGrams: z.number().int().positive().nullable().default(null),
-      // La quantité minimale (fil v15, `plan-quantite-minimale.md`) : absente
+      // La quantité minimale (fil v15, `la-quantite-minimale.md`) : absente
       // d'un fait émis avant elle, et lue `null` : aucun minimum n'existait,
       // et le commerce la range sans minimum.
       minQuantities: syncMinQuantitiesSchema.nullable().default(null),
@@ -76,12 +76,12 @@ const payloadSchema = z.object({
       // absent d'un fait émis avant lui, et lu `null` — le commerce le range
       // sans multiple.
       orderMultiples: syncOrderMultiplesSchema.nullable().default(null),
-      // La trace de la déclinaison d'origine (`plan-pro-voit-les-declinaisons.md`,
+      // La trace de la déclinaison d'origine (`les-declinaisons.md`,
       // fait seul, sans version d'instantané) : absente d'un fait émis avant
       // elle, et lue `null` — la règle du défaut s'applique alors au commerce.
       detachedFromVariantSku: z.string().min(1).nullable().default(null),
       // Le sur mesure de la déclinaison (fil v18,
-      // `plan-sur-mesure-par-declinaison.md`, V3) : absent d'un fait émis
+      // `le-sur-mesure.md`, V3) : absent d'un fait émis
       // avant lui, et lu ABSENT — le commerce retombe sur l'en-tête v17.
       customRecipe: z.boolean().optional(),
       // Les groupes d'options actifs (fil v19, `plan-options-de-commande.md`,

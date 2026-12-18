@@ -152,7 +152,7 @@ dépôt de ce lot.
 
 | #   | Geste                                                                                                                                                                | Où                                                                                                                                                                                                                           | État                                                                                                                                                                                                                                                                                                                                                                |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1 | Le client saisit son **RIB** et **signe le mandat** (détenteur ou comptable de la société)                                                                           | boutique, `/mon-compte` ([`../mandat/rib-client.md`](../mandat/rib-client.md), [`../mandat/plan-mandat-client.md`](../mandat/plan-mandat-client.md))                                                                         | ✅                                                                                                                                                                                                                                                                                                                                                                  |
+| 1.1 | Le client saisit son **RIB** et **signe le mandat** (détenteur ou comptable de la société)                                                                           | boutique, `/mon-compte` ([`../mandat/rib-client.md`](../mandat/rib-client.md), [`../mandat/le-mandat-cote-client.md`](../mandat/le-mandat-cote-client.md))                                                                   | ✅                                                                                                                                                                                                                                                                                                                                                                  |
 | 1.2 | Exporter son **compte destinataire** et l'importer dans CENET (nouveaux seulement : un compte déjà connu fait rejeter **tout** l'import ; 200 lignes au plus)        | onglet 1 de la procédure (la fiche de l'entité n'en garde qu'un renvoi depuis le 2026-10-24) ; `admin/accounting/legal-entities/:id/account-exports` ([`prerequis-export-ribs.md`](prerequis-export-ribs.md) § 8)            | ✅ depuis le 2026-10-23 (`5a7e9c6f4`) : un seul bouton « Télécharger » (prépare s'il le faut, journalisé), « J'ai déposé le fichier dans CENET » (refusé avant téléchargement), abandonner, « importé dans CENET directement » ; après le dépôt, « signalé connu » / « rejeté » par ligne (§ 2.6, 2026-10-23) ; valeurs à confirmer par la banque (§ 7 du même doc) |
 | 1.3 | « Télécharger le fichier des mandats » (prépare l'export s'il n'y en a pas d'ouvert — un seul bouton depuis le 2026-10-23)                                           | onglet 2 de la procédure (la fiche de l'entité n'en garde qu'un renvoi depuis le 2026-10-24) ; `POST`/`GET admin/accounting/legal-entities/:id/mandate-exports…` (`http/admin-mandate-bank-exports.controller.ts:61`, `:78`) | ✅ conforme au modèle depuis le 2026-10-23 (F `AAAAMMJJ`, G `RECURRENT`/`PONCTUEL`, K `O` et L `N` supposés, 18 colonnes, 200 mandats par export, nom > 140 refusé — [`prerequis-export-mandats.md`](prerequis-export-mandats.md))                                                                                                                                  |
 | 1.4 | Sur CENET : **vérifier le fichier** d'abord (compte rendu d'anomalies), puis l'importer                                                                              | CENET                                                                                                                                                                                                                        | ✋                                                                                                                                                                                                                                                                                                                                                                  |
@@ -420,7 +420,7 @@ marqué déposé.
   refusé, la remise n'a pas été signée) : **« La banque a rejeté ce fichier »**
   sur le lot déposé (onglet Fichier de la procédure), attestation cochée et
   motif de l'accusé recopié. ✅ depuis le 2026-10-23
-  ([`plan-lot-rejete-par-la-banque.md`](plan-lot-rejete-par-la-banque.md)) :
+  (mécanique au § 4.1 bis) :
   le lot passe « Rejeté par la banque » (définitif), ses bons redeviennent à
   prélever, ses arrêtés sont annulés ; puis **« Préparer de nouveau »** — à la
   main, l'automatisme ne reprend pas la clôture. Les payeurs recevront un
@@ -496,6 +496,88 @@ lu par l'import).
    tardif garde l'ancienne échéance sans prévenir. Si la limite est passée,
    vérifier l'échéance du nouveau lot à la main ; ⛔ la repousser n'a pas de
    geste propre.
+
+### 4.1 bis Le lot déposé rejeté par la banque — la mécanique
+
+**En simple.** Un lot « Marqué déposé » dont la banque refuse le fichier
+entier (accusé PSR1, la remise n'a pas été signée) n'est ni annulé ni
+prélevé : il passe **« Rejeté par la banque »**, un état définitif. Ses bons
+redeviennent à prélever, ses arrêtés sont annulés, et l'équipe prépare un
+nouveau lot à la main (décidé par Hugo le 2026-10-23, option b). Pour toute
+question « ce lot est-il vivant ? », un lot rejeté se lit comme un lot
+annulé ; il n'en diffère qu'à l'écran et dans la trace.
+
+```mermaid
+stateDiagram-v2
+  [*] --> constituted
+  constituted --> deposited: Marquer déposé
+  constituted --> cancelled: Annuler
+  deposited --> rejected_by_bank: La banque a rejeté ce fichier
+  rejected_by_bank --> [*]
+  cancelled --> [*]
+```
+
+**Technique** (`apps/lfd-api/src/lafoliecoffee/accounting/`) :
+
+- **L'état** : `CollectionBatchStatus` porte `rejected_by_bank`
+  (`domain/entities/collection-batch-status.ts`). `DEAD_BATCH_STATUSES`
+  (`cancelled`, `rejected_by_bank`) et `isDeadBatchStatus` répondent en
+  domaine et en application ; `LIVE_BATCH_STATUS`
+  (`infrastructure/live-batch-status.ts`) en est la traduction Prisma, lue
+  par chaque lecteur qui décide qu'un lot est vivant (séquence d'un mandat
+  déjà présenté, chaînage des clôtures, un lot par clôture et schéma,
+  automatisme, avis, règlement affiché dans « Mes factures »).
+- **Le geste** : `POST admin/accounting/collection/batches/:id/rejected-by-bank`,
+  corps `{ attested: true, reason }`, ressource `b2b_accounting`
+  (`http/admin-collection-batches.controller.ts`) →
+  `RejectCollectionBatchByBankHandler`
+  (`application/commands/reject-collection-batch-by-bank.handler.ts`).
+  `CollectionBatch.rejectByBank` (`domain/entities/collection-batch.ts`)
+  refuse : lot non déposé (`BatchNotDepositedError`), une ligne qui porte un
+  retour (`RejectedBatchHasReturnsError`, la remise est partie), à partir du
+  jour d'échéance (`BankRejectionAfterCollectionDayError`), motif vide ou
+  trop long (`InvalidBankRejectionReasonError`) —
+  `domain/errors/batch-bank-rejection-errors.ts`.
+- **Une transaction** : verrou `SELECT … FOR UPDATE` sur la ligne du lot
+  (port `domain/ports/collection-batch-lock.ts`), relecture des retours, puis
+  le lot écrit **avant** les arrêtés ; les commandes passent `collected → due`
+  par `OrderCollection.releaseRejected` (`domain/entities/order-collection.ts`),
+  la ligne du lot garde la liste des commandes. Les factures n'ont rien à
+  écrire : leur règlement se dérive des lots.
+- **La base** (migration `20261024070100_le_lot_rejete_par_la_banque`) :
+  CHECK `collection_batch_deposited_is_signed` (trace du dépôt posée pour
+  `deposited` et `rejected_by_bank`) et `collection_batch_rejected_is_signed`
+  (`rejected_at`, `rejected_by_staff_id`, `rejection_reason` posés ssi
+  rejeté) ; l'index `collection_batch_one_live_per_cycle` exclut les lots
+  rejetés ; le déclencheur `collection_batch_transition` n'admet
+  `rejected_by_bank` que depuis `deposited` et n'en laisse pas sortir,
+  `collection_batch_born_live` refuse un lot inséré rejeté ;
+  `billing_statement_immutable` accepte l'annulation d'un arrêté dont le lot
+  est `constituted` ou `rejected_by_bank`.
+- **Le journal** : fait `collection.batch_rejected_by_bank`
+  (`domain/events/accounting-facts.ts`), plus un `billing_statement.cancelled`
+  par arrêté. L'auteur et le motif sont au registre RGPD.
+- **Après** : le fichier d'un lot rejeté se retélécharge préfixé `REJETE-`
+  (`application/queries/export-collection-batch-file.handler.ts`). Le lot
+  reconstitué a un nouvel ULID, donc un nouveau `MsgId` et de nouveaux
+  `EndToEndId`. Un retour saisi ou importé sur un lot rejeté reçoit
+  `ReturnOnRejectedBatchError`, qui nomme qui l'a déclaré, quand et pourquoi,
+  et parle de double débit (§ 4.7).
+- **L'écran** : « La banque a rejeté ce fichier » dans la barre du lot de la
+  procédure (`procedure-batch-actions`) et sur le prélèvement du mois
+  (`pending-batch`), panneau `batch-rejected-by-bank-panel` (attestation,
+  motif obligatoire).
+
+**Ce qui reste interdit** : annuler un lot déposé, rejeter une partie d'un
+lot (c'est un retour, § 3), sortir de `rejected_by_bank`. **Ce qu'aucun code
+ne ferme** : déclarer rejeté un lot dont la remise est en réalité signée et
+partie ; le lot suivant débiterait une seconde fois (§ 4.7). Défenses :
+l'attestation, le motif, le refus sur retour et à l'échéance, le journal
+nominatif. Les payeurs reçoivent un second avis sans mention « remplace »
+(décidé par Hugo le 2026-10-23). **Question ouverte** : un mandat dont le
+premier débit était dans un lot rejeté repart-il en `FRST` ? Sans objet tant
+que le lot réel est `RCUR` ou `OOFF` (CHECK `collection_batch_line_sequence`) ;
+à confirmer avec la banque si `FRST` y revient.
 
 ### 4.2 Annuler une remise déposée
 

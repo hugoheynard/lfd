@@ -50,7 +50,7 @@ const STATUS_BADGES: Readonly<
 };
 
 /**
- * **Les produits d'une collection, dans l'ordre choisi** (`plan-catalogue.md`,
+ * **Les produits d'une collection, dans l'ordre choisi** (`le-catalogue.md`,
  * § 5.11). Ajouter cherche dans la liste des produits — brouillons et en
  * ligne, lus au premier geste seulement (**2 appels**, un par onglet : l'API
  * ne liste qu'un statut à la fois et ne cherche pas par nom) — et place le

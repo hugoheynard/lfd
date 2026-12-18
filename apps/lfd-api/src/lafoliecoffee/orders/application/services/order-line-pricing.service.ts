@@ -201,7 +201,7 @@ export class OrderLinePricing {
    * soit tenue au minimum même qu'une ligne nouvelle. Un SKU sorti du
    * catalogue est ABSENT de la table rendue, jamais présent à `null`.
    *
-   * 🔴 **Réservation levée, ici seulement** (`plan-articles-sur-mesure.md`,
+   * 🔴 **Réservation levée, ici seulement** (`le-sur-mesure.md`,
    * § 5, Q4) : ces SKU sont déjà commandés par cette commande. Sans la levée,
    * un article dont la réservation a changé tomberait absent, et son minimum
    * serait sauté en silence (`ensureKeptMinimums`). Les lignes NOUVELLES
@@ -411,7 +411,7 @@ export class OrderLinePricing {
     // l'exigence que les deux s'accordent — `quote-order-parity` le tient, et
     // un e2e du rayon vérifie qu'il annonce ce que le devis chiffre.
     //
-    // Et le LECTEUR porte la société (`plan-articles-sur-mesure.md`, § 6) : un
+    // Et le LECTEUR porte la société (`le-sur-mesure.md`, § 6) : un
     // article réservé à un autre compte est refusé par son nom, un `hidden`
     // reste inconnu.
     const catalogue = loaded ?? (await this.catalog.resolveMany([...quantities.keys()], viewer));
@@ -432,7 +432,7 @@ export class OrderLinePricing {
       });
     }
     // Puis le TOTAL de chaque SKU contre le minimum de SA clientèle
-    // (`plan-quantite-minimale.md`, Q5) — la même audience que le prix, donc
+    // (`la-quantite-minimale.md`, Q5) — la même audience que le prix, donc
     // le même minimum que le rayon a annoncé. Devis et passation passent ici.
     // L'équipe n'y est pas tenue (décidé par Hugo le 2026-11-23).
     for (const [sku, quantity] of parties.minimumsWaived === true ? [] : quantities) {

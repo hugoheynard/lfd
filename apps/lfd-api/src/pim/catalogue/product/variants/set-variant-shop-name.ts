@@ -21,7 +21,7 @@ export class SetVariantShopNameCommand {
 
 /**
  * **Le nom de boutique d'une déclinaison**, et ses langues
- * (`documentation/catalogue/plan-identite-de-declinaison.md`, I1, § 3).
+ * (`documentation/catalogue/les-declinaisons.md`, I1, § 3).
  *
  * C'est le nom qui part sur le fil — vignette, devis, commande, facture, et ce
  * que lisent l'atelier et le colisage pour les commandes suivantes. Le fait

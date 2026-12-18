@@ -18,7 +18,7 @@ import { BasketCard } from '../basket-card/basket-card';
 
 /**
  * `/paniers-recurrents` — les paniers récurrents de la personne connectée,
- * une carte par panier (plan `plan-bloc-recurrent.md`, § 5 et § 7). C'est
+ * une carte par panier (`commandes/paniers-recurrents/les-paniers-recurrents.md`). C'est
  * l'adresse que l'e-mail des nouvelles CGV donne pour arrêter un panier.
  *
  * Page du shell client : bandeau `clientBanner`, pas de `fold-page-layout`.

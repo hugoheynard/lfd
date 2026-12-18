@@ -24,9 +24,9 @@ import { ProductCatalogReader, type CatalogItem } from "../domain/ports/product-
  * récurrents et tous les brouillons — pour un gain nul.
  *
  * Les autres déclinaisons se résolvent sous LEUR SKU quand leur fiche montre
- * chaque déclinaison en vignette (`plan-declinaisons-en-vignette.md`, V4,
+ * chaque déclinaison en vignette (`les-declinaisons.md`, V4,
  * 2026-10-29) : la caisse vend ce que la vitrine montre. `all()` les liste
- * aussi depuis le 2026-10-29 (`plan-pro-voit-les-declinaisons.md`, L4) : la
+ * aussi depuis le 2026-10-29 (`les-declinaisons.md`, L4) : la
  * saisie staff, le tableau des prix et la grille des bacs proposent ce que la
  * vitrine pro montre.
  */
@@ -64,7 +64,7 @@ export class CatalogBackedProductCatalog extends ProductCatalogReader {
    * prix pro, d'audience publique ou en attente de validation pro n'arrive pas
    * jusqu'ici : `listSellable` l'écarte déjà (Q3 a).
    *
-   * Le lecteur est celui de l'appelant (`plan-articles-sur-mesure.md`, § 6) :
+   * Le lecteur est celui de l'appelant (`le-sur-mesure.md`, § 6) :
    * ses appelants au 2026-10-30 sont tous des écrans du personnel ou des
    * lectures internes, et passent un lecteur `staff`.
    */

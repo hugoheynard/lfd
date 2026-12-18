@@ -7,7 +7,11 @@ import {
   NoShowRefusedError,
   NoShowTooEarlyError,
 } from "../errors/order-no-show-errors.js";
-import type { SettlementVenue } from "../value-objects/settlement-venue.js";
+import {
+  customerMailsAllowed,
+  isSettledOutsideUs,
+  type SettlementVenue,
+} from "../value-objects/settlement-venue.js";
 
 /** L'heure de fin d'un jour de retrait sans créneau : le jour entier. */
 const END_OF_DAY = "23:59";
@@ -44,13 +48,16 @@ export interface OrderNoShowSnapshot {
  *
  * Ses invariants, et c'est pour eux qu'elle existe :
  *
- * - **à régler en boutique seulement** : une commande réglée chez nous a son
- *   propre sort (annulation, remboursement) ; la base le tient aussi (CHECK) ;
+ * - **réglée hors de chez nous seulement** (`isSettledOutsideUs`) : une
+ *   commande réglée chez nous a son propre sort (annulation, remboursement) ;
+ *   la base le tient aussi (CHECK). Un prépayé non retiré n'est pas remboursé ;
  * - **une commande ouverte** : ni brouillon, ni annulée, ni retirée — même en
  *   partie —, ni déjà déclarée ;
  * - **pas avant la fin du créneau de retrait** : tant qu'il court, le client
  *   peut venir. Sans créneau, la fin du jour de retrait ;
- * - **prévenir suppose la déclaration**, et ne se fait qu'une fois.
+ * - **prévenir suppose la déclaration**, ne se fait qu'une fois, et jamais
+ *   sur une commande d'application tierce : l'application tient la relation
+ *   avec le client (`customerMailsAllowed`).
  *
  * Aucun automate : la déclaration est un geste du comptoir, qui sait qu'un
  * client en retard d'un jour vient encore chercher son pain.
@@ -75,7 +82,7 @@ export class OrderNoShow {
    * la garde — atteste une remise de cette commande, lue sous le verrou de la
    * commande ; la projection sur la commande peut la suivre de peu.
    *
-   * @throws {NoShowRefusedError} pas à régler en boutique, ou pas ouverte.
+   * @throws {NoShowRefusedError} pas réglée hors de chez nous, ou pas ouverte.
    * @throws {NoShowAlreadyDeclaredError} @throws {NoShowTooEarlyError}
    */
   declare(at: Date, byStaffId: string, attestedByHandover: boolean): void {
@@ -90,10 +97,15 @@ export class OrderNoShow {
   /**
    * « Prévenir le client » : l'e-mail « commande non retirée » est demandé.
    *
-   * @throws {NoShowNoticeRefusedError} la commande n'est pas déclarée non retirée.
+   * @throws {NoShowNoticeRefusedError} pas déclarée non retirée, ou réglée par une application tierce.
    * @throws {NoShowNoticeAlreadyRequestedError}
    */
   requestNotice(at: Date, byStaffId: string): void {
+    if (!customerMailsAllowed(this.state.settlementVenue)) {
+      throw new NoShowNoticeRefusedError(
+        `La commande ${this.reference} est réglée par une application tierce : c'est elle qui prévient le client, aucun e-mail ne part de chez nous.`,
+      );
+    }
     if (this.state.status !== "no_show") {
       throw new NoShowNoticeRefusedError(
         `La commande ${this.reference} n'est pas déclarée non retirée : il n'y a rien à annoncer au client. Déclarez d'abord « Le client n'est pas venu », après la fin du créneau.`,
@@ -115,9 +127,9 @@ export class OrderNoShow {
     if (status === "no_show") {
       throw new NoShowAlreadyDeclaredError(reference);
     }
-    if (settlementVenue !== "shop_till") {
+    if (!isSettledOutsideUs(settlementVenue)) {
       throw new NoShowRefusedError(
-        `La commande ${reference} ne se règle pas à la caisse de la boutique : « Le client n'est pas venu » ne vaut que pour ces commandes. Pour une autre commande, voyez l'annulation.`,
+        `La commande ${reference} ne se règle pas à la caisse de la boutique ni par une application tierce : « Le client n'est pas venu » ne vaut que pour les commandes réglées hors de notre système. Pour une autre commande, voyez l'annulation.`,
       );
     }
     if (status === "cancelled") {

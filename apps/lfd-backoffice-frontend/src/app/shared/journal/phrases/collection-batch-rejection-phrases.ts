@@ -5,7 +5,7 @@ import { byActor, cite, name, subject, subjectLabelOf, text, value, type Phrase 
 import { ENTITY } from './accounting-phrases';
 
 /**
- * **Le lot rejeté par la banque** (plan `plan-lot-rejete-par-la-banque.md`) —
+ * **Le lot rejeté par la banque** (`procedure-de-prelevement.md` § 4.1 bis) —
  * famille `accounting`. À part d'`accounting-phrases.ts`, qui dépasse déjà la
  * taille d'un fichier.
  *

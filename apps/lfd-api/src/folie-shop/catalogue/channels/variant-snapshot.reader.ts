@@ -27,7 +27,7 @@ export interface VariantSnapshot {
 }
 
 /**
- * **Le snapshot de déclinaisons, par lot de SKU** (`plan-catalogue.md`, § 6),
+ * **Le snapshot de déclinaisons, par lot de SKU** (`le-catalogue.md`, § 6),
  * pour la commande. Les déclinaisons arrêtées comprises — une commande peut
  * relire ce qu'elle a vendu —, jamais les supprimées. Un nombre de requêtes
  * fixe, quel que soit le lot.

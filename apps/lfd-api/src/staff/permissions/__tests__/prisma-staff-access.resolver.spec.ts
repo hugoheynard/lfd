@@ -648,7 +648,7 @@ describe("PrismaStaffAccessResolver — les droits viennent de la définition en
   });
 
   /**
-   * Régression évitée (plan `plan-droits-par-geste.md`, 5.2) : le repli
+   * Régression évitée (plan `droits-par-geste.md`, 5.2) : le repli
    * `ROLE_GRANTS[role]` faisait de la graine du code une source de droits en
    * production, que la bascule des droits par geste ne couvrait pas. Retiré
    * le 2026-10-01 avec `role_key NOT NULL` : l'ancien enum ne donne plus rien.

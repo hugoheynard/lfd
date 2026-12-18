@@ -127,7 +127,7 @@ function toLine(entry: ProductHistoryEntryView): HistoryLine {
 
 /**
  * **L'onglet « Historique » d'une fiche produit** — tout ce qui l'a touchée,
- * du plus récent au plus ancien (plan `journalisation/plan-journal-d-activite.md`,
+ * du plus récent au plus ancien (`documentation/journalisation/architecture-journalisation.md`,
  * lot 3 amendé le 2026-09-19).
  *
  * Trois cercles dans une même chronologie : la fiche elle-même, ce dont elle

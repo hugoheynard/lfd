@@ -31,7 +31,7 @@ flowchart LR
 ### 2.1 « À vérifier »
 
 La vue `to_review` (`admin-order-list-view.where.ts`) ajoute à la règle du visa
-([`plan-visa-des-commandes.md`](plan-visa-des-commandes.md)) : pas encore remise
+([`le-visa-des-commandes.md`](le-visa-des-commandes.md)) : pas encore remise
 (`handed_over_at` nul), et un jour demandé aujourd'hui ou plus tard, au jour de
 Paris donné par le `Clock`. Sans jour demandé, la commande reste. Aucun visa
 n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.

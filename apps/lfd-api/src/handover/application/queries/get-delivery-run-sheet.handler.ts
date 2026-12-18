@@ -27,7 +27,7 @@ import { GetDeliveryRunSheetQuery } from "./get-delivery-run-sheet.query.js";
 /**
  * **La feuille de route du jour** — ce que le commerce envoie en livraison,
  * croisé avec ce que le retrait a déjà attesté et ce que la production n'a pas
- * mis dans son plan (`plan-preparation-de-tournee.md`, lot 1).
+ * mis dans son plan (`preparer-la-tournee.md`, lot 1).
  *
  * La même rencontre que `GetHandoverQueueHandler`, et pour la même raison dans
  * un handler : chaque lecture reste chez son propriétaire. L'état se calcule

@@ -15,8 +15,7 @@ import {
 } from '../values';
 
 /**
- * **La clôture D4 — rien ne se perd** (plan
- * `documentation/journalisation/plan-phrases-du-journal.md`, lot C).
+ * **La clôture D4 — rien ne se perd** (* `documentation/journalisation/architecture-journalisation.md`, lot C).
  *
  * Pour CHAQUE type du catalogue, actifs et retirés, et pour CHAQUE forme de sa
  * charge (la courante et les anciennes, encore en base), une charge d'exemple

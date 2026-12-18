@@ -8,13 +8,19 @@ import {
   orderView,
 } from "../../../../application/handlers/__tests__/payment-failure-doubles.js";
 import { AT_PLACEMENT } from "../../../../domain/services/order-sheet.js";
+import type { SettlementVenue } from "../../../../domain/value-objects/settlement-venue.js";
 
 /** Le courriel de l'annulation staff (doc `documentation/commandes/annulation/annulation-par-le-staff.md`, C3.5). */
 
-function subscriber(email: string | null = "camille@example.test", customerNotified = true) {
+function subscriber(
+  email: string | null = "camille@example.test",
+  customerNotified = true,
+  settlementVenue: SettlementVenue | null = null,
+) {
   const mailer = new RecordingMail();
   const orders = new OneOrderReader({
     ...(customerNotified ? {} : { customerNotified: false }),
+    settlementVenue,
     view: orderView("cancelled", "failed"),
     companyId: null,
     placedByUserId: "user_7",
@@ -49,6 +55,32 @@ const FACT = new OrderCancelledEvent(
 ).durableFact();
 
 describe("SendOrderCancelledMail", () => {
+  it("🔴 se tait pour une commande réglée par une application tierce : elle prévient le client", async () => {
+    const { mailer, handler } = subscriber("camille@example.test", true, "third_party_app");
+
+    await handler.handle({ eventId: "evt_1", type: FACT.type, payload: FACT.payload });
+
+    expect(mailer.queued).toEqual([]);
+  });
+
+  it("prépayée en boutique : l'e-mail part, sous le régime du fait", async () => {
+    const { mailer, handler } = subscriber("camille@example.test", true, "shop_till_prepaid");
+    const prepaid = new OrderCancelledEvent(
+      "order_1",
+      "ORD-0001",
+      "user_7",
+      "fiche-marie",
+      "Le client a appelé",
+      "shop_till_prepaid",
+      null,
+    ).durableFact();
+
+    await handler.handle({ eventId: "evt_1", type: prepaid.type, payload: prepaid.payload });
+
+    expect(mailer.queued).toHaveLength(1);
+    expect(mailer.queued[0]).toMatchObject({ data: { regime: "shop_till_prepaid", refund: null } });
+  });
+
   it("🔴 se tait pour une commande offerte qui ne prévient pas le client", async () => {
     const { mailer, handler } = subscriber("camille@example.test", false);
 

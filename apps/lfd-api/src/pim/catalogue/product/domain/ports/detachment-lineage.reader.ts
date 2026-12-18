@@ -14,7 +14,7 @@ export interface LineageOrigin extends LineageProduct {
 }
 
 /**
- * **La filiation d'un détachement, en lecture** (`plan-gestes-de-declinaison.md`,
+ * **La filiation d'un détachement, en lecture** (`les-declinaisons.md`,
  * G2) — les noms des fiches de l'autre côté, pour le détail.
  *
  * Un port à part du dépôt (ISP) : le détail ne fait que nommer, il ne charge

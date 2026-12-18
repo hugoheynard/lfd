@@ -69,7 +69,7 @@ Le détail des caches est dans
 `/sante/apres-deploiement` (droit `ops_post_deploy:read`) liste les
 opérations à simuler puis appliquer après un déploiement
 (`/admin/ops/post-deploy`), et un bandeau les annonce en tête de la page
-Santé. Cf. [`plan-operations-apres-deploiement.md`](plan-operations-apres-deploiement.md).
+Santé. Cf. [`les-operations-apres-deploiement.md`](les-operations-apres-deploiement.md).
 
 ## 3. D'où viennent les données
 

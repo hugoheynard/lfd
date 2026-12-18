@@ -3,8 +3,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 
 /**
- * **Les faits des décisions de catalogue** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche (b),
+ * **Les faits des décisions de catalogue** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche (b),
  * 2026-09-19).
  *
  * Une décision de catalogue change ce qui est vendu. La ligne de décision n'en

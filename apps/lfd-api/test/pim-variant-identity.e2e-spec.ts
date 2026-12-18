@@ -1,6 +1,6 @@
 /**
  * E2E — **les deux noms d'une déclinaison**, du référentiel jusqu'au rayon
- * (`documentation/catalogue/plan-identite-de-declinaison.md`, I1–I5, § 3).
+ * (`documentation/catalogue/les-declinaisons.md`, I1–I5, § 3).
  *
  * Ce que seul ce niveau prouve : que le libellé interne ne part pas sur le fil
  * (`/shop/catalogue` inchangé après un coup de crayon), que le nom de boutique,

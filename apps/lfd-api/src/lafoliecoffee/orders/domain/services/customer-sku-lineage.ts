@@ -13,7 +13,7 @@ export function byReuseThenRecency(left: CustomerSkuTally, right: CustomerSkuTal
 
 /**
  * **Les habitudes d'une déclinaison détachée, sous une seule ligne**
- * (`plan-pro-voit-les-declinaisons.md`, L7d-bis) : chaque compte passe sous la
+ * (`les-declinaisons.md`, L7d-bis) : chaque compte passe sous la
  * référence la plus récente de sa lignée (`latest`, absente = elle-même), et
  * les comptes d'une même ligne s'additionnent. Lecture seule : aucune
  * commande n'est réécrite.

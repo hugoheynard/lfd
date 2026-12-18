@@ -47,8 +47,8 @@ const GUARD_HELP =
   'Refusé, avec la raison et sans rien écrire : tout droit staff_access:*, les rôles superadmin et admin, un rôle qui ouvre la gestion des droits, et votre propre rôle.';
 
 /**
- * **Les trois écritures des droits**, et leur garde (plan
- * `plan-outils-agent-droits.md`, A3, A4, corrections après vitruve).
+ * **Les trois écritures des droits**, et leur garde (doc
+ * `outils-agent-droits.md`, « La garde »).
  *
  * Chacune relit l'état, change UN élément, renvoie l'entité ENTIÈRE avec la
  * **précondition** (`expectedPermissions` pour un rôle, `expectedUpdatedAt`

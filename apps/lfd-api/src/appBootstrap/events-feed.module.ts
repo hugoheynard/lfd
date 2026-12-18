@@ -9,7 +9,7 @@ import {
 
 /**
  * **Le fil des événements vers le fournil, relié**
- * (`documentation/evenements/plan-evenements.md`).
+ * (`documentation/evenements/les-evenements.md`).
  *
  * - `EventFunctionSheetsReader` — la production DÉCLARE, les événements
  *   implémentent : les fiches de fonction en vigueur d'un jour, octets

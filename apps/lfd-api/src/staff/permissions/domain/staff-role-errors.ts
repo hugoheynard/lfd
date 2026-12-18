@@ -120,8 +120,8 @@ export class StaffRoleSelfRevokeError extends BusinessError {
 /**
  * **La précondition d'une redéfinition n'est plus vraie** : le rôle a changé
  * entre la lecture de l'appelant et son écriture. Renvoyer le rôle entier sur
- * un état périmé effacerait en silence l'édition de quelqu'un d'autre (plan
- * `plan-outils-agent-droits.md`, corrections après vitruve).
+ * un état périmé effacerait en silence l'édition de quelqu'un d'autre (doc
+ * `outils-agent-droits.md`, « Une précondition, toujours »).
  */
 export class StaffRoleChangedSinceReadError extends BusinessError {
   constructor(

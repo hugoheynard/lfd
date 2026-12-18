@@ -7,7 +7,7 @@ import { RebuildListingCommand } from "../application/rebuild-listing.js";
 
 /**
  * **L'entretien de la vitrine filtrée** de la Folie Shop
- * (`plan-catalogue.md`, § 6.3) : la reconstruire depuis les produits. À
+ * (`le-catalogue.md`, § 6.3) : la reconstruire depuis les produits. À
  * lancer une fois après le déploiement qui crée la projection, puis chaque
  * fois qu'on doute d'elle.
  *

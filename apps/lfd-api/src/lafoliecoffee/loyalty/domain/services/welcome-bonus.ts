@@ -30,9 +30,9 @@ export type WelcomeBonus =
   | { readonly kind: "skip"; readonly reason: WelcomeSkipReason };
 
 /**
- * **Le bonus de bienvenue est-il dû à cette personne, et combien ?** (plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * R2 corrigé par son §7 — B3, S8, S9). Il faut les quatre :
+ * **Le bonus de bienvenue est-il dû à cette personne, et combien ?** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 bis). Il faut les quatre :
  *
  * - un réglage, ouvert au public, avec un bonus (`welcome_bonus_points`) et
  *   l'instant où il a été allumé (`welcome_bonus_since`) ;

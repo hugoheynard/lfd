@@ -1680,7 +1680,7 @@ describe("PlaceOrderHandler — un article d'opération datée", () => {
 
   function handlerOver(operation: SellableOperation, sink: { placed: OrderToPlace | null }) {
     // L'article se vend sous la référence de sa déclinaison depuis la bascule
-    // (`plan-defaut-sous-sa-reference.md`, L3) : ici `VIE-001`, celle du panier.
+    // (`les-declinaisons.md`, L3) : ici `VIE-001`, celle du panier.
     const sale = saleOperationsOver({
       now: PRICED_AT,
       operations: [operation],
@@ -2216,7 +2216,7 @@ describe("PlaceOrderHandler — créneau ou échéance", () => {
     return sink.placed;
   }
 
-  /** Plan `plan-fenetres-par-zone.md`, D2 : la grille de la zone remplace l'adresse. */
+  /** Plan `fenetres-de-livraison.md`, D2 : la grille de la zone remplace l'adresse. */
   it("en zone générée, juge le pro contre la grille et demande la zone livrée, au jour servi", async () => {
     const zone = new FixedZoneWindows({
       source: "generated",
@@ -2762,7 +2762,7 @@ describe("PlaceOrderHandler — l'arrêt du plan", () => {
 });
 
 /**
- * Les CGV figées à la passation (plan `legal/plan-cgv-par-audience.md`, C4′) :
+ * Les CGV figées à la passation (doc `legal/cgv-par-audience.md`, « La version sur la commande ») :
  * celles de l'audience qui TARIFE la commande (`audienceOf`), lues au port.
  */
 describe("PlaceOrderHandler — les CGV en vigueur", () => {

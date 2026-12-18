@@ -14,8 +14,7 @@ import { AccountJournalNames } from "../services/account-journal-names.service.j
 /**
  * Enregistre l'adresse de facturation, réservé au gestionnaire de l'entreprise.
  *
- * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (plan
- * `documentation/journalisation/plan-journal-d-activite.md` §3, décision 1) —
+ * Journalisé dans la transaction de l'écriture depuis le 2026-09-19 (* `documentation/journalisation/architecture-journalisation.md` §3, décision 1) —
  * sous le nom du geste staff jumeau, sans coordonnée.
  */
 @CommandHandler(SaveBillingAddressCommand)

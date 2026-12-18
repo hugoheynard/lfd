@@ -21,7 +21,7 @@ import { MakeVariantDefaultCommand, MakeVariantDefaultHandler } from "../make-va
 import { bareVariant, PRODUCT_ID, tarte } from "../../shared/__tests__/audience-doubles.js";
 
 /**
- * **Changer la déclinaison par défaut** (`plan-gestes-de-declinaison.md`, G4) :
+ * **Changer la déclinaison par défaut** (`les-declinaisons.md`, G4) :
  * ce que le handler écrit, journalise et émet. Ce qui suit le défaut est tenu
  * par l'agrégat (suite du domaine).
  */
@@ -74,7 +74,7 @@ class Nutrition extends NutritionValuesRepository {
 
 /**
  * La porte OUVERTE, celle que le L3 reliera : le geste lui-même reste éprouvé
- * pendant qu'il est fermé en production (`plan-defaut-sous-sa-reference.md`, D-b).
+ * pendant qu'il est fermé en production (`les-declinaisons.md`, D-b).
  */
 class OpenGate extends DefaultVariantChangeGate {
   assertOpen(): void {}
@@ -169,7 +169,7 @@ describe("MakeVariantDefaultHandler", () => {
     expect(emitter.products).toEqual([]);
   });
 
-  /** La porte reliée depuis la bascule (`plan-defaut-sous-sa-reference.md`, L3). */
+  /** La porte reliée depuis la bascule (`les-declinaisons.md`, L3). */
   it("ouvert depuis la bascule : la porte reliée laisse passer le geste", async () => {
     const { handler, products, journal } = setup({}, new DefaultVariantChangeOpen());
 

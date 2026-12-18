@@ -21,7 +21,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
  *
  * **Les gestes du client sur son propre compte** (adresses, contacts, identité,
  * profil) partent AUSSI par `publishTraced`, sous les mêmes noms, depuis le
- * 2026-09-19 (plan `documentation/journalisation/plan-journal-d-activite.md`
+ * 2026-09-19 (`documentation/journalisation/architecture-journalisation.md`
  * §3, décision 1) — sans coordonnées (`member-acts.event.ts`).
  *
  * **Les faits du parcours** (`declared`, `step_reached`) décrivent l'entonnoir

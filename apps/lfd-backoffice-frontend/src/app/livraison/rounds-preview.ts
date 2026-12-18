@@ -26,7 +26,7 @@ export interface PreviewSnapshot {
 
 /**
  * **L'aperçu d'une proposition dans le tableau** (`handoff-tournees/SPEC.md`,
- * § 6) — repris du calculateur (`plan-preparation-de-tournee.md`, lots 7 et
+ * § 6) — repris du calculateur (`preparer-la-tournee.md`, lots 7 et
  * 10 bis), sans sa carte à part.
  *
  * Rien n'est écrit tant qu'on n'applique pas (L7-C6) : glisser recompose

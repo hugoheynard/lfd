@@ -18,7 +18,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
  * Édition **staff** du pied de page de la vitrine — sous `b2b_settings`.
  *
  * Coupé de l'édition des mentions le 2026-10-15 (plan
- * `legal/plan-cgv-par-audience.md`, C0) : les mentions passent sous
+ * `legal/cgv-par-audience.md`, « Le droit `lfc_legal` ») : les mentions passent sous
  * `lfc_legal`, le pied de page reste où il était. Même préfixe `admin/content`,
  * aucune adresse ne bouge.
  *

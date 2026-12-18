@@ -4,7 +4,7 @@ import { basketTermsOf } from "../basket-terms.js";
 
 /**
  * Le chiffrage scelle le marqueur « sur mesure » lu au catalogue (plan
- * `documentation/catalogue/plan-sur-mesure-partout.md`, M1) : une ligne neuve
+ * `documentation/catalogue/le-sur-mesure.md`, M1) : une ligne neuve
  * prend celui du jour, une ligne gardée en révision garde le sien.
  *
  * Déménagée d'`order-composition-made-to-order.spec.ts` avec la règle

@@ -23,7 +23,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * **Ce que le canal pro ne propose pas, et pourquoi**
- * (`plan-pro-voit-les-declinaisons.md`, L6).
+ * (`les-declinaisons.md`, L6).
  *
  * Le référentiel ne lit pas le commerce (CLAUDE.md §3) : c’est l’ÉCRAN qui
  * lit, par le même chemin que « Catalogue publié » (`GET

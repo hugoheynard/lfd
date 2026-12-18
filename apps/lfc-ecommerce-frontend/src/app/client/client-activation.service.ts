@@ -11,8 +11,8 @@ import { contextKeyed, type ContextKey, workspaceRequestOf } from './context-key
 
 /**
  * **Le verdict d'activation de la société**, tel que le serveur le rend au
- * client (`GET /companies/:companyId/activation`, plan
- * `documentation/comptes-client/plan-mon-compte-a-completer.md` §2.1).
+ * client (`GET /companies/:companyId/activation`, doc
+ * `documentation/comptes-client/mon-compte-ce-qui-manque.md`, « La lecture »).
  *
  * L'écran ne recalcule pas ce qui manque : il lit la même fonction que celle
  * qui garde la porte côté staff. Une règle écrite deux fois finit par se

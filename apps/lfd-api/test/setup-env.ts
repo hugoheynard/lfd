@@ -232,8 +232,7 @@ process.env["RECOMPUTE_TOKEN"] = TEST_RECOMPUTE_TOKEN;
 /**
  * Le journal est **strict** dans les tests : un fait dont le type n'est pas au
  * catalogue (`@lfd/contracts/journal-facts`), ou dont la charge ne suit pas son
- * schéma, lève au lieu d'être signalé (D2 du plan
- * `documentation/journalisation/plan-phrases-du-journal.md`).
+ * schéma, lève au lieu d'être signalé (D2 du * `documentation/journalisation/architecture-journalisation.md`).
  *
  * Écrasement dur : c'est ce qui rend le catalogue exact — tout fait qu'un test
  * écrit y est confronté. Un `.env` local qui le fermerait laisserait passer un

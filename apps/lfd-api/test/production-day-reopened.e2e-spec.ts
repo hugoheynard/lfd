@@ -1,6 +1,5 @@
 /**
- * **Rouvrir une journée arrêtée** (Hugo, 2026-10-14,
- * `documentation/plan-de-lancement-2026-11-20.md`, §3).
+ * **Rouvrir une journée arrêtée** (Hugo, 2026-10-14).
  *
  * Ce que seul le vrai Postgres prouve : que la réouverture défait l'arrêt
  * chez TOUS ceux qui l'avaient appris — le fournil, le commerce, le

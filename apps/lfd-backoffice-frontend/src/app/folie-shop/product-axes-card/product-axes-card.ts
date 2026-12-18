@@ -68,7 +68,7 @@ function sameAxes(a: AxesDraft, b: AxesDraft): boolean {
 }
 
 /**
- * **Les axes d'un produit** (`plan-catalogue.md`, § 5.4, § 9.3) : une grille
+ * **Les axes d'un produit** (`le-catalogue.md`, § 5.4, § 9.3) : une grille
  * de tailles, des couleurs, des formats — chacun facultatif. Retirer un axe
  * ou une valeur qu'une déclinaison utilise est refusé par le domaine, dans ses
  * mots ; les déclinaisons existantes ne bougent pas quand un axe s'ajoute.

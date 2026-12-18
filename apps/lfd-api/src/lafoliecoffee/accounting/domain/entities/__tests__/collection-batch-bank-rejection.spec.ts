@@ -17,7 +17,7 @@ import { OrderCollection } from "../order-collection.js";
 import { OrderCollectionTransitionError } from "../../errors/collection-errors.js";
 
 /**
- * « La banque a rejeté ce fichier » (plan `plan-lot-rejete-par-la-banque.md`).
+ * « La banque a rejeté ce fichier » (`procedure-de-prelevement.md` § 4.1 bis).
  * Les jours ne sont comparés qu'entre eux : `today` est un paramètre, aucune
  * horloge n'est lue.
  */

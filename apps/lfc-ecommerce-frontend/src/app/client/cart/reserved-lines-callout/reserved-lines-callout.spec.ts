@@ -7,7 +7,7 @@ import { LOCKED_ITEM } from '../../shop/shop-catalogue.fixture';
 import { ClientCart } from '../client-cart.service';
 import { ReservedLinesCallout } from './reserved-lines-callout';
 
-/** `plan-articles-sur-mesure.md`, L3 : la ligne gardée qu'on ne peut plus commander. */
+/** `le-sur-mesure.md`, L3 : la ligne gardée qu'on ne peut plus commander. */
 function render(items: readonly ShopItemView[]): {
   host: HTMLElement;
   dropReserved: ReturnType<typeof vi.fn>;

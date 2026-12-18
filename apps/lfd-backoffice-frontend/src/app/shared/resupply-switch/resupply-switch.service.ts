@@ -7,7 +7,7 @@ import { B2B_API_BASE } from '../../api/api-config';
 
 /**
  * **L'interrupteur du réassort** — Réglages › Production › Fournil (plan
- * `reassort-boutiques/plan-interrupteur-du-reassort.md`).
+ * `reassort-boutiques/interrupteur-du-reassort.md`).
  *
  * La pose est idempotente côté serveur (`@Idempotent` : rejouer pose le même
  * état) : aucune clé d'intention.

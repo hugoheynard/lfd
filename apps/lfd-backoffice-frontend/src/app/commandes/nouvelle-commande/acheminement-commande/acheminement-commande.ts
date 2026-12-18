@@ -553,7 +553,7 @@ export class AcheminementCommande {
   /**
    * La grille de la zone livrée ce jour-là quand elle génère ses fenêtres, sinon
    * `null`. Elle **remplace** les fenêtres du carnet : le serveur ne juge plus
-   * que la grille, pour tout requérant (plan `plan-fenetres-par-zone.md`, D2).
+   * que la grille, pour tout requérant (plan `fenetres-de-livraison.md`, D2).
    * Sauf à heure précise : l'adresse garde ses heures.
    */
   protected readonly zoneGrid = computed<GeneratedDayWindows | null>(() => {

@@ -1,6 +1,6 @@
 /**
  * E2E — **la lignée suit la déclinaison copiée, pas le défaut de la fiche née**
- * (`documentation/catalogue/plan-pro-voit-les-declinaisons.md`, « Trace de la
+ * (`documentation/catalogue/les-declinaisons.md`, « Trace de la
  * déclinaison d'origine », 2026-10-30).
  *
  * Ce que seul ce niveau prouve : qu'un détachement par le référentiel pose la

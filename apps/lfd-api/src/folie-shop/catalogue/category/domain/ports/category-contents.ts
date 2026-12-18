@@ -1,6 +1,6 @@
 /**
  * Ce qu'une catégorie contient encore de vivant au moment de l'archiver —
- * un fait apporté à `Category.archive()`, qui décide (`plan-catalogue.md`,
+ * un fait apporté à `Category.archive()`, qui décide (`le-catalogue.md`,
  * § 5.3 et § 5.7).
  */
 export interface CategoryContents {

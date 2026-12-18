@@ -92,7 +92,7 @@ const NO_CHOICES: readonly LineOptionChoice[] = [];
  * Ce que la maquette montre et que le serveur ne sert pas — pièce, clôture —
  * n'a PAS de ligne ici : une ligne vide ou inventée mentirait (plan
  * `architecture-boutique-pro-cartes-et-fiche.md`). Les allergènes, servis
- * depuis le 2026-10-27, ont leur bloc (`plan-allergenes-en-boutique.md`).
+ * depuis le 2026-10-27, ont leur bloc (`pim/data-model/05-allergenes-gs1-inco.md`).
  */
 @Component({
   selector: 'app-product-sheet',
@@ -173,7 +173,7 @@ export class ProductSheet {
     if (product === null) {
       return null;
     }
-    // Réservé à un autre compte (`plan-articles-sur-mesure.md`, L3) : ni
+    // Réservé à un autre compte (`le-sur-mesure.md`, L3) : ni
     // quantité, ni ajout — la raison en phrase, à leur place.
     const locked = lockedReason(product, this.t());
     if (locked !== null) {
@@ -305,7 +305,7 @@ export class ProductSheet {
   });
 
   /**
-   * **Les allergènes, puis les traces** (`plan-allergenes-en-boutique.md`,
+   * **Les allergènes, puis les traces** (`pim/data-model/05-allergenes-gs1-inco.md`,
    * Hugo, 2026-10-27) — des libellés servis dans la langue de la requête ;
    * cet écran n'en nomme aucun. Rien quand le serveur ne sait pas : jamais
    * « aucun allergène » par défaut.
@@ -370,7 +370,7 @@ export class ProductSheet {
   /**
    * « −20 % client Folie Coffee », ou la valeur seule — les promotions qu'un
    * acheminement ouvert au lecteur appliquerait, sans que le prix affiché les
-   * compte (L10, `plan-texte-de-la-vignette.md`).
+   * compte (L10, `promotions.md`, § 2.20).
    */
   protected readonly offerLabels = computed(() => {
     const product = this.product();

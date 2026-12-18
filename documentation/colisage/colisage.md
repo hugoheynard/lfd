@@ -382,7 +382,7 @@ déclaré et implémenté ici, implémentation `PackingSheetWithdrawalDesk`).
   quand le bac est fermé, et la Supervision compte les annulées après l'arrêt.
 
 - **Envoyer en boutique** (lot A1.4, bâti, pas encore commité ; plan
-  [`plan-a1-4-envoyer-en-boutique.md`](../commandes/annulation/plan-a1-4-envoyer-en-boutique.md)) :
+  [`../commandes/annulation/envoyer-la-reserve-en-boutique.md`](../commandes/annulation/envoyer-la-reserve-en-boutique.md)) :
   la réserve gagne `packing_stock.sent_to_shop`, et le libre devient
   reçu − rendu − au bac − envoyé en boutique − réservé.
   `PackingStock.sendToShop` refuse au-delà du libre

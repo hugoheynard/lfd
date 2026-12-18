@@ -18,8 +18,8 @@ export interface EndedBasketPromotion {
 
 /**
  * **Les remises à heures qui ont pris fin aujourd'hui et auraient touché ce
- * panier** (`documentation/promotions/plan-jours-et-heures.md`, § 8,
- * « Caches ») — pur. Un panier affiché à 18 h 59 et relu à 19 h dit « La
+ * panier** (`documentation/promotions/promotions.md`, § 2.18)
+ * — pur. Un panier affiché à 18 h 59 et relu à 19 h dit « La
  * remise « X » a pris fin à 19 h » plutôt qu'un total qui change sans
  * explication.
  *

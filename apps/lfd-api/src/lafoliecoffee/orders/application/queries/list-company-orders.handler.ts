@@ -11,10 +11,9 @@ import { ListCompanyOrdersQuery } from "./list-company-orders.query.js";
 
 /**
  * Sert les commandes d'une entreprise à l'un de ses membres (mur « membre »),
- * et celles de ses sites à qui en hérite (lot C1 de
- * `plan-commandes-des-sites.md`) — l'héritage est dans la requête du
- * lecteur, pas ici. Un `orders` ou un `billing` de la société listée n'y voit
- * que les commandes de celle-ci (§7.8).
+ * et celles de ses sites à qui en hérite (`commandes-des-sites.md`,
+ * « La liste ») — l'héritage est dans la requête du lecteur, pas ici : tout
+ * membre accepté de la société listée en hérite (Hugo, 2026-11-27).
  */
 @QueryHandler(ListCompanyOrdersQuery)
 export class ListCompanyOrdersHandler implements IQueryHandler<

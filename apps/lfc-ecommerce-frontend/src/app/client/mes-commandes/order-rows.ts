@@ -52,7 +52,7 @@ import { ticketOf, type OrderTicket } from './order-ticket';
 /**
  * **Une commande telle que la liste la rend** — la commande, plus son site et
  * son auteur quand la liste est celle d'une société
- * (`CompanyOrderListItemView`, plan `plan-commandes-des-sites.md`, C1).
+ * (`CompanyOrderListItemView`, `commandes-des-sites.md`).
  *
  * En perso (`GET /orders/mine`), le serveur ne rend ni l'un ni l'autre : `site`
  * vaut `null` (la commande est celle de la liste) et `author` aussi — on ne

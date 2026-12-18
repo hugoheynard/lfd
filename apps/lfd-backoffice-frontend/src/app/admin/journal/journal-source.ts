@@ -2,7 +2,7 @@ import type { Data } from '@angular/router';
 
 /**
  * **Quel journal l'écran lit** — le journal d'activité entier, ou sa tranche
- * fiscale (plan `journalisation/plan-journal-d-activite.md`, lot 4).
+ * fiscale (`documentation/journalisation/architecture-journalisation.md`, lot 4).
  *
  * Un seul écran pour les deux : ils se lisent de la même façon — mêmes lignes,
  * même recherche, mêmes pages figées — et ne diffèrent que par la route qu'ils

@@ -36,7 +36,7 @@ type RunSheetQuery = z.infer<typeof runSheetQuerySchema>;
 
 /**
  * **La feuille de route des livraisons** — lecture seule
- * (`documentation/livraisons/tournees/plan-preparation-de-tournee.md`, lot 1).
+ * (`documentation/livraisons/tournees/preparer-la-tournee.md`, lot 1).
  *
  * Sous `delivery_run_sheet` depuis le 2026-09-29 (plan, Q7/Q8) : elle était
  * servie sous `b2b_orders`, qui ouvrait les adresses et contacts de TOUTES les
@@ -45,7 +45,7 @@ type RunSheetQuery = z.infer<typeof runSheetQuerySchema>;
  * le `QueryBus`.
  *
  * La procédure de livraison (texte et photos) relève de `delivery_procedures`
- * depuis le 2026-10-01 (`plan-droits-par-geste.md`, DG-D8) : sans ce droit, la
+ * depuis le 2026-10-01 (`droits-par-geste.md`, DG-D8) : sans ce droit, la
  * feuille part avec des procédures vides.
  *
  * `orders` (2026-10-02) : les livraisons d'un autre jour que l'écran des

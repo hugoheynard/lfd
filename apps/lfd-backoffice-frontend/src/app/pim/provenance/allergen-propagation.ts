@@ -6,7 +6,7 @@ import type {
 /**
  * Ce que l'enregistrement des allergènes d'un ingrédient a CHANGÉ — le diff
  * que l'aperçu de propagation demande au serveur
- * (`documentation/pim/plan-propager-allergenes-d-un-ingredient.md`, § 4).
+ * (`documentation/pim/data-model/05-allergenes-gs1-inco.md`, § 4).
  */
 export interface IngredientAllergenChange {
   readonly key: string;

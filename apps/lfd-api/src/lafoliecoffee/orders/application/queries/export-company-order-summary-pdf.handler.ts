@@ -23,7 +23,7 @@ export interface CompanyOrderSummaryPdfFile {
 }
 
 /**
- * **Imprime le récapitulatif** (`plan-recapitulatif-des-commandes.md`, lot R2) :
+ * **Imprime le récapitulatif** (`commandes/boutique/le-recapitulatif-des-commandes.md`) :
  * le même récapitulatif que l'écran — mêmes refus —, daté par le `Clock`, le
  * logo lu par le port de la marque, comme la matrice des allergènes.
  *

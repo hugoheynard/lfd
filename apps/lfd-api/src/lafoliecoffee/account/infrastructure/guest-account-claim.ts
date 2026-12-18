@@ -26,9 +26,9 @@ interface GuestFile {
 }
 
 /**
- * **L'invité qui devient le compte** (R1 du plan
- * `documentation/comptabilite/fidelite/plan-bienvenue-et-invite-rattache.md`,
- * corrigé par son §7).
+ * **L'invité qui devient le compte** (
+ * `documentation/comptabilite/fidelite/points-de-fidelite.md`,
+ * § 4 ter).
  *
  * Appelé par `UnknownSubjectAdmission` quand AUCUN compte connectable ne
  * porte l'adresse du jeton — la règle anti-doublon a déjà parlé. Si la

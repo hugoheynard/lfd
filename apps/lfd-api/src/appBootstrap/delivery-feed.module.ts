@@ -70,7 +70,7 @@ import { ResolvedDepartureSiteReader } from "../delivery/infrastructure/resolved
  * implémente :
  *
  * - `DepartureCandidatesReader` — les points de retrait candidats au départ des
- *   tournées (`plan-preparation-de-tournee.md`, Q9) ;
+ *   tournées (`preparer-la-tournee.md`, Q9) ;
  * - `DeliveryOrdersReader` — les livraisons attendues d'un jour, et les
  *   commandes composées relues par leur id (lot 3, C4). Il n'a besoin que de
  *   `PrismaService`, global : aucun module du commerce à importer pour lui ;

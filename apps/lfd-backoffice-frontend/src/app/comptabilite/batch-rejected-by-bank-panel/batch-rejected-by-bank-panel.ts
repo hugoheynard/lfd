@@ -18,7 +18,7 @@ const REASON_MAX = 200;
 /**
  * **« La banque a rejeté ce fichier »** — un lot DÉPOSÉ dont la banque a
  * refusé le fichier entier (accusé PSR1), avant toute signature (plan
- * `plan-lot-rejete-par-la-banque.md`, § 7).
+ * `procedure-de-prelevement.md` § 4.1 bis).
  *
  * Le risque qu'aucun code ne ferme est de déclarer rejetée une remise
  * PARTIE : le lot reconstitué débiterait une seconde fois. D'où l'attestation

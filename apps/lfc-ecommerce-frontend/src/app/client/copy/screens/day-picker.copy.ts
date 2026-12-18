@@ -2,7 +2,7 @@ import type { LocaleCode } from '../../client-locale.service';
 
 /**
  * **Ce que dit le panneau du jour** — la première question d'une commande
- * neuve (plan `documentation/commandes/passation/parcours-de-service.md`).
+ * neuve (`documentation/commandes/passation/parcours-de-service.md`).
  */
 export interface DayPickerCopy {
   /**
@@ -31,7 +31,7 @@ export interface DayPickerCopy {
   readonly otherDate: string;
   /**
    * Le premier jour commandable de qui regarde (plan
-   * `plan-premier-jour-commandable.md`, lot J4) : `{day}` en toutes lettres.
+   * `commandes/passation/ouverture-de-la-boutique.md`) : `{day}` en toutes lettres.
    */
   readonly firstOrderableDay: string;
   /**

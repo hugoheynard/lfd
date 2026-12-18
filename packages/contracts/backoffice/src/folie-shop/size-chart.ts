@@ -7,7 +7,7 @@ import type {
 /**
  * Les grilles de tailles de la Folie Shop, telles que les routes
  * `/folie-shop/admin/size-charts` les rendent et les reçoivent
- * (`documentation/folie-shop/plan-catalogue.md`, § 5.1).
+ * (`documentation/folie-shop/le-catalogue.md`, § 5.1).
  */
 
 /** Une mesure du guide. `minMm === maxMm` : une valeur exacte. En millimètres. */

@@ -13,7 +13,7 @@ export interface ProductLineage {
 
 /**
  * Nomme les deux côtés d'un détachement pour le détail d'une fiche
- * (`plan-gestes-de-declinaison.md`, G2) : d'où elle vient, et ce que ses
+ * (`les-declinaisons.md`, G2) : d'où elle vient, et ce que ses
  * déclinaisons archivées sont devenues.
  */
 export async function detachmentLineageOf(

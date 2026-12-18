@@ -25,7 +25,7 @@ const PUBLIC_PAYER: OccurrencePlacementOutcome = {
 
 /**
  * **Passe l'échéance d'un panier récurrent** — l'implémentation, par le
- * commerce, du port que les paniers déclarent (plan `plan-bloc-recurrent.md`,
+ * commerce, du port que les paniers déclarent (`commandes/paniers-recurrents/les-paniers-recurrents.md`,
  * § 6.1), par la passation sans personne devant l'écran
  * ({@link UnattendedOrderPlacement}). Seuls le créneau du panier et la
  * version des CGV qu'il applique au jour servi sont imposés.

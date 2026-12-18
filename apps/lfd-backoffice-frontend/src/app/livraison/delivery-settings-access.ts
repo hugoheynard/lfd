@@ -5,7 +5,7 @@ import type { StaffPermission } from '@lfd/backoffice-contracts';
  *
  * Oui sous `delivery_settings:read` **ou** `delivery_rounds:read` : qui prépare
  * une tournée doit voir ces réglages, jamais les modifier — l'écriture reste
- * `delivery_settings:write` (plan-preparation-de-tournee.md, § 6, Q10 « A »).
+ * `delivery_settings:write` (preparer-la-tournee.md, § 6, Q10 « A »).
  * Le serveur applique la même règle (`@RequireAnyPermission` sur les trois `GET`).
  *
  * Les écrans de RÉGLAGE (Véhicules, Point de départ) gardent leur propre droit :

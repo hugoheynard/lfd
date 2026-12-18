@@ -3,8 +3,7 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 
 /**
- * **Les faits de la journée de production** (plan
- * `documentation/journalisation/plan-journal-d-activite.md`, lot 1, tranche (d),
+ * **Les faits de la journée de production** (* `documentation/journalisation/architecture-journalisation.md`, lot 1, tranche (d),
  * 2026-09-19).
  *
  * Arrêter une journée décide ce que le fournil fabrique et fait passer ses

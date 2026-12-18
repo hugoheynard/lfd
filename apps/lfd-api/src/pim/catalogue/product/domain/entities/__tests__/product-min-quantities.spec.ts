@@ -7,7 +7,7 @@ import { VariantNotFoundError } from "../../errors/product-errors.js";
 import { Product } from "../product.js";
 
 /**
- * **La quantité minimale, par déclinaison** (`plan-quantite-minimale.md`, M1) :
+ * **La quantité minimale, par déclinaison** (`la-quantite-minimale.md`, M1) :
  * l'agrégat refuse le défaut qui se suivrait et l'article
  * au poids ; son instantané résout l'héritage.
  */

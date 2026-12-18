@@ -6,7 +6,7 @@ import type { MenuReading } from "../../shared/company-standing/domain/sub-accou
 import type { ShopAudience } from "./ports/catalog.reader.js";
 
 /**
- * **Qui lit le catalogue** (`documentation/catalogue/plan-articles-sur-mesure.md`,
+ * **Qui lit le catalogue** (`documentation/catalogue/le-sur-mesure.md`,
  * § 5) — ce que le port reçoit à la place d'une simple audience.
  *
  * Un type somme pour qu'un appelant qui oublie la société ne compile plus :
@@ -132,7 +132,7 @@ export function viewerHolderIds(viewer: CatalogViewer): readonly string[] {
 
 /**
  * **La société à passer au tarificateur** — celle du lecteur pro, `null`
- * sinon (`plan-pros-en-cours-d-inscription.md`, § 11, B2). Le tarificateur
+ * sinon (`pros-en-cours-d-inscription.md`, « Une seule décision »). Le tarificateur
  * charge mercuriale et tarif de canal PAR société, indépendamment du lecteur :
  * une société servie au public ne lui passe donc jamais son identifiant brut.
  */

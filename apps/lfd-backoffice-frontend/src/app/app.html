@@ -21,7 +21,7 @@
     <!-- Rail primaire — le menu de l'app. Déployé par défaut, repliable. -->
     <fold-menu railPrimary collapsible tint="follow" level="primary" [(expanded)]="menuExpanded">
       <!-- La marque DEVIENT le sélecteur d'espace quand deux espaces sont
-           ouverts (plan-espace-lfd-et-espace-lfc.md, § 2.4) ; sinon elle reste. -->
+           ouverts (les-espaces-du-back-office.md) ; sinon elle reste. -->
       @if (canSwitchSpace()) {
         <app-space-switcher header [expanded]="menuExpanded() === true" />
       } @else {
@@ -141,7 +141,7 @@
 
             @if (canSeeEvents()) {
               <!-- ÉVÉNEMENTS — les journées d'événement et leurs fiches de fonction,
-               à côté de la production (evenements/plan-evenements.md). La même
+               à côté de la production (evenements/les-evenements.md). La même
                entrée existe aux tuiles. -->
               <a
                 fold-menu-item
@@ -596,7 +596,7 @@
       }
 
       <!-- L'ESPACE FOLIE SHOP — le catalogue, le stock et les achats de la
-           seconde application (folie-shop/plan-catalogue.md, § 8.0), chacun sous son
+           seconde application (folie-shop/le-catalogue.md, § 8.0), chacun sous son
            droit. Les MÊMES entrées existent aux
            tuiles. -->
       @if (space() === 'folie-shop') {

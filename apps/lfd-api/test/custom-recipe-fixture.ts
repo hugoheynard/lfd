@@ -3,7 +3,7 @@ import type { E2eContext } from "./e2e-harness.js";
 /**
  * **Pose « sur mesure » sur un article du catalogue semé**, comme un fait v18
  * du référentiel le pose : sur la déclinaison de CE SKU seule
- * (`documentation/catalogue/plan-sur-mesure-par-declinaison.md`, V1).
+ * (`documentation/catalogue/le-sur-mesure.md`, V1).
  *
  * La seule écriture de `catalog_items.custom_recipe` est la projection des
  * faits de fiche. Le catalogue du harnais est semé sans fiche au référentiel

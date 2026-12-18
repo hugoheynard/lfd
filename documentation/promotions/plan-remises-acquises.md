@@ -2,7 +2,7 @@
 
 > 📝 **Plan du 2026-10-31**, doc-first. Touche l'**argent** : `vitruve` avant
 > le bâti. Rien n'est bâti. Préalable du plan
-> [`plan-jours-et-heures.md`](plan-jours-et-heures.md) (§§ 9-10), qu'il
+> des jours et heures ([`promotions.md`, § 2.18](promotions.md)), qu'il
 > généralise.
 
 ## 1. La décision (Hugo, 2026-10-31)
@@ -203,8 +203,9 @@ couverture) sont abandonnés.
 ### 9.3 Les promotions à heures
 
 Rien de plus : une remise à heures acquise à la passation reste (§ 9.2) ; une
-hausse au même prix ne la change pas, un SKU neuf n'en reçoit pas. Les §§ 9-10
-de `plan-jours-et-heures.md` (la couverture) sont remplacés par ce plan.
+hausse au même prix ne la change pas, un SKU neuf n'en reçoit pas. La couverture
+par quantité des promotions à heures est remplacée par ce plan
+([`promotions.md`, § 2.18](promotions.md)).
 
 ## 10. Après vitruve, la version validée par Hugo (2026-10-31) — fait foi sur le § 9
 

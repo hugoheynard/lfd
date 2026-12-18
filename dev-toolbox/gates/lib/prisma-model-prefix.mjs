@@ -4,7 +4,7 @@
  * Il n'y a qu'un client Prisma pour toute la base : ses noms de modèles sont
  * globaux, quel que soit le schéma. `pim` déclare déjà `Product` et `Category` ;
  * la Folie Shop, qui en aura aussi, les nomme `FolieShopProduct`,
- * `FolieShopCategory` (`documentation/folie-shop/plan-catalogue.md`, § 3).
+ * `FolieShopCategory` (`documentation/folie-shop/le-catalogue.md`, § 3).
  *
  * La règle tient dans les DEUX sens : un modèle du schéma sans le préfixe se
  * lirait comme un modèle du café, et un modèle préfixé rangé ailleurs ferait

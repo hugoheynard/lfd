@@ -132,7 +132,7 @@ la priorité, la cloche, le compteur et l'anonymisation ne bougent pas.
   qu'**une** carte et ses numéros : `GET /contact-settings` (particuliers,
   `?audience=pro` pour la vitrine pro) et `GET /me/contact-settings` (audience
   établie : société active → pros, sinon particuliers) —
-  `promotions/plan-chaque-audience-son-information.md`, § 7.1. Formulaire coupé : pas de
+  `promotions/promotions.md`, § 2.21. Formulaire coupé : pas de
   « Écrire ». Les deux coupés : la carte montre son **message sans contact**
   (fr, en, it ; « Nous vous contacterons bientôt »), sans repli —
   `ContactSettings.pose` refuse le réglage s'il est vide en français

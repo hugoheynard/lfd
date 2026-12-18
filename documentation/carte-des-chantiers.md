@@ -38,7 +38,7 @@ Hugo les raye.
 | dès que possible      | Lire `_prisma_migrations` et l'enum `StaffResource` en production : la base de dev porte `20261013300000`, absente du dépôt (renommée `20261013500000`)                                                                                        | —                                                  |
 | **bloque l'émission** | **L'entité juridique** : numéro de TVA intracommunautaire et mentions de paiement (pénalités de retard, indemnité de 40 €) manquants — la facture du mois refuse de partir sans eux (`invoice-issuance-blockers.ts`, `missingSellerIdentity`)  | `comptabilite/facturation/todo-facture-du-mois.md` |
 | dès que possible      | **Vérifier les rôles en production** : `b2b_growth` accordé au commercial (le cockpit lit désormais `GET /admin/cockpit/handovers` sous ce droit) ; le vendeur comptoir (`handover_counter`) n'a plus besoin de `delivery_rounds` pour sa file | `droits-et-permissions/droits-des-commandes.md`    |
-| dès que possible      | **Tester la fiche périmée en production** : la même fiche dans deux onglets, enregistrer l'identité dans l'un puis l'autre → « Cette fiche a changé… » (`c137414e2`)                                                                           | `todos/plan-de-la-nuit-2026-11-12.md` § 7          |
+| dès que possible      | **Tester la fiche périmée en production** : la même fiche dans deux onglets, enregistrer l'identité dans l'un puis l'autre → « Cette fiche a changé… » (`c137414e2`)                                                                           | —                                                  |
 | dès que possible      | **Tester les liens de mot de passe Auth0** : une invitation reprise après le bail envoie-t-elle un premier lien devenu mort ? Si oui, s'ouvre le chantier « lien fabriqué à l'envoi » (§ 4)                                                    | `ops/l-idempotence-des-ecritures.md`               |
 | —                     | Préfixe de facture de l'entité ; « Nos établissements » ; RIB et mandat au portail de la banque ; remises de retrait et teintes de réassort des sites                                                                                          | `comptabilite/`                                    |
 | —                     | La photo de la porte « Je passe la prendre » au fonds, puis dans l'éditeur de vitrine ; Cloudflare au-delà de 5 000 transformations par mois                                                                                                   | `ops/cloudflare-images.md` §5                      |
@@ -49,25 +49,25 @@ Hugo les raye.
 En production depuis le 2026-11-01. Chaque ligne a son code ou sa migration,
 vérifiés le 2026-11-02.
 
-| Chantier                         | Ce qui est livré                                                                                                                                                                                                          | Doc                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Modifier une commande**        | M1, M3, M4 : au compte avant la préparation, écrans client et staff, demande après l'heure limite, courriel « modification appliquée » ; le prix convenu verrouillé ; le staff change les quantités d'un pro inscrit      | `commandes/modification/modifier-une-commande.md`                        |
-| **Annulation, suite**            | A1.1–A1.4 : délai du particulier réglé et figé à la commande, annulation après l'arrêt tracée, pain rendu envoyé en boutique                                                                                              | `commandes/annulation/`                                                  |
-| **Bon de livraison et reliquat** | E1–E6 (BL né à l'arrêt, imprimé, partiel, manque signalé et décidé, courriel au client) ; E7 L1–L5 et LB, **sans geste à l'écran** : rien ne crée encore un reste (L8)                                                    | `commandes/bon-de-livraison.md`, `commandes/reliquat/reliquat.md`        |
-| **Promotions**                   | L0–L12, M1–M7 : agrégat, publics et libellés par audience, cumul, acheminement coché, jours et heures, la mercuriale décide, remise par promotion jusqu'à Factur-X, texte de vignette, avertissement des décimales        | `promotions/promotions.md`                                               |
-| **Un seul calcul du prix**       | (2026-11-04) charger, calculer, juger : une commande ne naît que d'un panier chiffré ; le total vu est le total facturé ; les écrans lisent leurs montants (`lint:front-money-reads`) ; la saisie ne lit que l'estimation | `pricing/centime-et-tva/le-prix-d-un-panier.md`                          |
-| **Prix**                         | le prix pro n'a qu'une source, la saisie (R1–R3) ; prix au kilo (K0–K4) ; avenants datés d'une mercuriale ; report sur référence détachée ; export de grille de prix                                                      | `pricing/`                                                               |
-| **Vente au poids**               | P0–P7, du référentiel à la facture en KGM                                                                                                                                                                                 | `pricing/vente-au-poids.md`                                              |
-| **Particuliers en TTC**          | C1–C3 : commande composée en TTC (`exact-order-composition.ts`), part de chaque taux figée, BL, étiquette et e-mail en TTC ; prix barré TTC                                                                               | `pricing/centime-et-tva/`                                                |
-| **Référentiel**                  | déclinaisons (défaut, archiver, détacher, libellé interne) ; quantité minimale M1–M4 ; allergènes propagés depuis l'ingrédient, non bloquants, un seul juge de conformité ; publier en série ; sur mesure L1a, L1b        | `pim/`, `catalogue/`                                                     |
-| **Boutique**                     | une adresse par article ; le jour puis l'heure ; premier jour commandable par clientèle (J1–J4) ; CGV cochées au panier ; accessibilité (pré-audit, lots, porte axe en cliquet)                                           | `commandes/passation/plan-premier-jour-commandable.md`, `accessibilite/` |
-| **E-mails et demandes**          | les 32 e-mails au dictionnaire et l'écran « Textes des e-mails » (E1–E3) ; les réponses des clients entrent dans la boîte du back-office (R1–R3)                                                                          | `contenu-ecommerce/plan-textes-des-e-mails.md`                           |
-| **Prélèvement**                  | la procédure de bout en bout : fichier CENET, plafonds de la banque, retours, attestations, onglet Factures                                                                                                               | `comptabilite/prelevement/`                                              |
-| **Fournil et prod manager**      | fiche d'atelier v3 (paliers, pavé, horloge), tranches T1–T3, réassort en table par famille ; la journée par tranche et la grande horloge au prod manager                                                                  | `fournil/la-fiche-d-atelier.md`, `fournil/le-previsionnel.md`            |
-| **Livraison et colisage**        | Tour manager (feuille de route en onglet, dossier du jour en PDF, supprimer une tournée, cache des tuiles, réveil du calcul routier) ; étiquettes A6 ; manifeste du transfert                                             | `livraisons/`, `colisage/colisage.md`                                    |
-| **Supervision**                  | rappel au client en retard, décision d'un manque sur place, Pro/Particulier et acheminement, préparation par tranche, transfert dans les livraisons                                                                       | `supervision/`                                                           |
-| **Sous-comptes**                 | S6 : une seule requête de rôle effectif (`readCompanyStanding`), la boutique entre dans un site                                                                                                                           | `comptes-client/sous-comptes.md`                                         |
-| **Ops**                          | les opérations après déploiement se simulent puis s'appliquent depuis le back-office                                                                                                                                      | `ops/plan-operations-apres-deploiement.md`                               |
+| Chantier                         | Ce qui est livré                                                                                                                                                                                                          | Doc                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Modifier une commande**        | M1, M3, M4 : au compte avant la préparation, écrans client et staff, demande après l'heure limite, courriel « modification appliquée » ; le prix convenu verrouillé ; le staff change les quantités d'un pro inscrit      | `commandes/modification/modifier-une-commande.md`                   |
+| **Annulation, suite**            | A1.1–A1.4 : délai du particulier réglé et figé à la commande, annulation après l'arrêt tracée, pain rendu envoyé en boutique                                                                                              | `commandes/annulation/`                                             |
+| **Bon de livraison et reliquat** | E1–E6 (BL né à l'arrêt, imprimé, partiel, manque signalé et décidé, courriel au client) ; E7 L1–L5 et LB, **sans geste à l'écran** : rien ne crée encore un reste (L8)                                                    | `commandes/bon-de-livraison.md`, `commandes/reliquat/reliquat.md`   |
+| **Promotions**                   | L0–L12, M1–M7 : agrégat, publics et libellés par audience, cumul, acheminement coché, jours et heures, la mercuriale décide, remise par promotion jusqu'à Factur-X, texte de vignette, avertissement des décimales        | `promotions/promotions.md`                                          |
+| **Un seul calcul du prix**       | (2026-11-04) charger, calculer, juger : une commande ne naît que d'un panier chiffré ; le total vu est le total facturé ; les écrans lisent leurs montants (`lint:front-money-reads`) ; la saisie ne lit que l'estimation | `pricing/centime-et-tva/le-prix-d-un-panier.md`                     |
+| **Prix**                         | le prix pro n'a qu'une source, la saisie (R1–R3) ; prix au kilo (K0–K4) ; avenants datés d'une mercuriale ; report sur référence détachée ; export de grille de prix                                                      | `pricing/`                                                          |
+| **Vente au poids**               | P0–P7, du référentiel à la facture en KGM                                                                                                                                                                                 | `pricing/vente-au-poids.md`                                         |
+| **Particuliers en TTC**          | C1–C3 : commande composée en TTC (`exact-order-composition.ts`), part de chaque taux figée, BL, étiquette et e-mail en TTC ; prix barré TTC                                                                               | `pricing/centime-et-tva/`                                           |
+| **Référentiel**                  | déclinaisons (défaut, archiver, détacher, libellé interne) ; quantité minimale M1–M4 ; allergènes propagés depuis l'ingrédient, non bloquants, un seul juge de conformité ; publier en série ; sur mesure L1a, L1b        | `pim/`, `catalogue/`                                                |
+| **Boutique**                     | une adresse par article ; le jour puis l'heure ; premier jour commandable par clientèle (J1–J4) ; CGV cochées au panier ; accessibilité (pré-audit, lots, porte axe en cliquet)                                           | `commandes/passation/ouverture-de-la-boutique.md`, `accessibilite/` |
+| **E-mails et demandes**          | les 32 e-mails au dictionnaire et l'écran « Textes des e-mails » (E1–E3) ; les réponses des clients entrent dans la boîte du back-office (R1–R3)                                                                          | `contenu-ecommerce/plan-textes-des-e-mails.md`                      |
+| **Prélèvement**                  | la procédure de bout en bout : fichier CENET, plafonds de la banque, retours, attestations, onglet Factures                                                                                                               | `comptabilite/prelevement/`                                         |
+| **Fournil et prod manager**      | fiche d'atelier v3 (paliers, pavé, horloge), tranches T1–T3, réassort en table par famille ; la journée par tranche et la grande horloge au prod manager                                                                  | `fournil/la-fiche-d-atelier.md`, `fournil/le-previsionnel.md`       |
+| **Livraison et colisage**        | Tour manager (feuille de route en onglet, dossier du jour en PDF, supprimer une tournée, cache des tuiles, réveil du calcul routier) ; étiquettes A6 ; manifeste du transfert                                             | `livraisons/`, `colisage/colisage.md`                               |
+| **Supervision**                  | rappel au client en retard, décision d'un manque sur place, Pro/Particulier et acheminement, préparation par tranche, transfert dans les livraisons                                                                       | `supervision/`                                                      |
+| **Sous-comptes**                 | S6 : une seule requête de rôle effectif (`readCompanyStanding`), la boutique entre dans un site                                                                                                                           | `comptes-client/sous-comptes.md`                                    |
+| **Ops**                          | les opérations après déploiement se simulent puis s'appliquent depuis le back-office                                                                                                                                      | `ops/les-operations-apres-deploiement.md`                           |
 
 ## 1 bis. Livré du 2026-11-05 au 2026-11-12
 
@@ -100,7 +100,7 @@ Tout en production (`350d78c64`).
 
 ## 2. En cours
 
-- **Le catalogue de la Folie Shop** ([`folie-shop/plan-catalogue.md`](folie-shop/plan-catalogue.md)) : C1 à C9 bâtis le 2026-12-14 : le catalogue complet, API et écrans du back-office. Ouvert : une passe axe pour le back-office. Après déploiement : lancer une fois `POST /folie-shop/admin/listing/rebuild`. Ouvert : `variant.reactivated` durable, à trancher avant le stock.
+- **Le catalogue de la Folie Shop** ([`folie-shop/le-catalogue.md`](folie-shop/le-catalogue.md)) : C1 à C9 bâtis le 2026-12-14 : le catalogue complet, API et écrans du back-office. Ouvert : une passe axe pour le back-office. Après déploiement : lancer une fois `POST /folie-shop/admin/listing/rebuild`. Ouvert : `variant.reactivated` durable, à trancher avant le stock.
 
 ## 3. Prêts à bâtir, sans décision à prendre
 
@@ -116,7 +116,7 @@ puis le confort.
 | 5   | **Sous-comptes S5** : la période `contacts` s'écrit, aucune lecture ne la combine                                                                                                                                                                                                             | S      | —                         | `comptes-client/sous-comptes.md`                              |
 | 6   | **Le nom de contact d'une demande de rappel** : le courriel prend `subjectLabel` (`support-requested-mail.service.ts:83`, 2026-11-06)                                                                                                                                                         | S      | —                         | `todos/todo-notifications.md`                                 |
 | 7   | **« Mandat absent » à tort pour un site facturé chez son principal** : le moyen se lit sur le payeur réel, mais le crédit et le mandat sur la ligne du site (`company-warnings.projection.ts`)                                                                                                | S      | —                         | `comptes-client/architecture-activation-configuration-b2b.md` |
-| 8   | **Durées e2e** : les suites neuves ont des durées ajoutées à la main dans `test/e2e-durations.json` ; le geste est `pnpm tool e2e:durations-from-ci` sur le premier run vert de `dev` qui dépose les artefacts `e2e-durations-*`                                                              | S      | —                         | `todos/plan-de-la-nuit-2026-11-12.md`                         |
+| 8   | **Durées e2e** : les suites neuves ont des durées ajoutées à la main dans `test/e2e-durations.json` ; le geste est `pnpm tool e2e:durations-from-ci` sur le premier run vert de `dev` qui dépose les artefacts `e2e-durations-*`                                                              | S      | —                         | —                                                             |
 
 ## 4. Écrits, en attente d'une décision de Hugo
 
@@ -200,24 +200,21 @@ Un commit `docs:` par dossier.
 **Plans bâtis dont le bandeau dit encore le contraire** (à transformer en doc
 d'état, ou à corriger) :
 
-- `promotions/plan-jours-et-heures.md`, `promotions/plan-la-mercuriale-decide.md` (« rien n'est bâti ») ; `promotions/plan-chaque-audience-son-information.md`, `promotions/plan-texte-de-la-vignette.md` (« non commité ») ; `promotions/promotions.md` dit encore une partie « sur `dev` seulement » (`main` = `e35b566c9`).
-- `catalogue/plan-quantite-minimale.md` (« rien bâti » en tête, M4 écrans faits le 2026-10-29) ; `pim/plan-propager-allergenes-d-un-ingredient.md` (« rien n'est bâti », P1–P2 faits le 2026-10-27).
+- `promotions/plan-la-mercuriale-decide.md` (« rien n'est bâti ») ; `promotions/promotions.md` dit encore une partie « sur `dev` seulement » (`main` = `e35b566c9`).
+- `catalogue/la-quantite-minimale.md` (« rien bâti » en tête, M4 écrans faits le 2026-10-29) ; `pim/data-model/05-allergenes-gs1-inco.md` (« rien n'est bâti », P1–P2 faits le 2026-10-27).
 - `colisage/todo-colisage-tri-par-echeance.md` : pris par L2, à retirer.
 - `comptes-client/sous-comptes.md` l.541 « rien n'est bâti ».
 
 **Plans bâtis à transformer en doc d'état** (repris du 2026-10-10, encore
 présents) : `comptabilite/fidelite/plan-points-de-fidelite.md`,
-`comptabilite/mandat/plan-mandat-client.md`,
-`commandes/bon-et-pieces/plan-bon-de-commande-public-en-ttc.md`,
+`commandes/bon-et-pieces/architecture-bon-de-commande.md`,
 `commandes/bon-et-pieces/plan-agregation-des-commandes.md`,
-`livraisons/architecture/plan-schema-delivery.md`,
-`livraisons/chargement/plan-geometrie-du-plancher.md`,
-`livraisons/clientele/plan-remise-et-livraison-par-clientele.md`,
-`livraisons/clientele/plan-retrait-slots.md`,
-`livraisons/clientele/plan-procedure-de-livraison.md`,
-`ci-cd/plan-nouvelle-version-des-fronts.md`,
-`journalisation/plan-journal-d-activite.md`,
-`journalisation/plan-phrases-du-journal.md`.
+`livraisons/architecture/architecture-isolation-livraison.md`,
+`livraisons/chargement/geometrie-du-plancher.md`,
+`livraisons/clientele/livraison-par-clientele.md`,
+`livraisons/fenetres-de-livraison.md`,
+`livraisons/clientele/procedure-de-livraison.md`,
+`ci-cd/plan-nouvelle-version-des-fronts.md`.
 
 **Docs qui contredisent le code**, vérifiés le 2026-11-02 :
 

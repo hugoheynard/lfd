@@ -56,7 +56,7 @@ export interface StampFeedStatus {
 
 /**
  * **L'écoute des estampilles** (plan
- * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`, § 2).
+ * `documentation/caching-usage/les-lecteurs-du-staff.md`, § 1).
  *
  * - Ordre de (re)connexion : `LISTEN`, puis relecture de toutes les
  *   estampilles, puis seulement « saine ». Dans l'autre ordre, une

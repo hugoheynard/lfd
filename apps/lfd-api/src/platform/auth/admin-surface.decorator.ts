@@ -28,7 +28,7 @@ export { ADMIN_PERMISSION_KEY, ADMIN_RESOURCE_KEY, ADMIN_SELF_KEY };
  * **Plusieurs ressources** : `@AdminSurface("company_finance", "b2b_accounting")`
  * exige `<l'une>:<action du verbe>`. C'est la forme d'une bascule de droit :
  * le nouveau droit est accepté à côté de l'ancien, sans toucher à l'action que
- * le verbe déduit (`plan-espace-lfd-et-espace-lfc.md`, § 2.10). Une méthode à
+ * le verbe déduit (`les-espaces-du-back-office.md`). Une méthode à
  * permission explicite garde sa liste telle quelle — la porte
  * `admin-surface-write-not-read` y refuse un `:read` sur un verbe d'écriture.
  *

@@ -19,7 +19,7 @@ export interface PublicationGapsView {
 }
 
 /**
- * **« Est-il publiable ? »** (`plan-catalogue.md`, § 5.6) — la liste des
+ * **« Est-il publiable ? »** (`le-catalogue.md`, § 5.6) — la liste des
  * manques, chacun nommé, avec ses SKU ou ses couleurs : l'écran les montre
  * avant que l'équipe tente la mise en ligne. La règle porte sur l'agrégat :
  * la lecture le charge par son dépôt, sans rien écrire. Un produit en ligne

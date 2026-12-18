@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { renderFact } from '../render-fact';
 
-/** Le fait du lot rejeté par la banque (plan `plan-lot-rejete-par-la-banque.md`). */
+/** Le fait du lot rejeté par la banque (`procedure-de-prelevement.md` § 4.1 bis). */
 describe('le lot rejeté par la banque', () => {
   it('nomme l’auteur, le lot, l’entité, le motif et les commandes rendues à prélever', () => {
     const { sentence } = renderFact({

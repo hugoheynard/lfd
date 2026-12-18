@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * **Propager l'allergène d'un ingrédient à ses fiches** — le contrat du geste
- * (`documentation/pim/plan-propager-allergenes-d-un-ingredient.md`).
+ * (`documentation/pim/data-model/05-allergenes-gs1-inco.md`).
  *
  * La composition PROPOSE, elle ne décide jamais seule (D5) : l'aperçu se lit,
  * puis l'application est un geste explicite. Les codes ne sont jugés ici que

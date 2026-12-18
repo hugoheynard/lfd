@@ -30,7 +30,7 @@ function servedToViewer(
 }
 
 /**
- * La table de vérité du mur (`plan-articles-sur-mesure.md`, § 9) : public,
+ * La table de vérité du mur (`le-sur-mesure.md`, § 9) : public,
  * pro anonyme, pro dans R, site dont le principal est dans R, autre pro ×
  * `hidden` / `visible_locked`, personnel.
  */
@@ -134,7 +134,7 @@ describe("servedToViewer — sans réservation", () => {
 });
 
 /**
- * **D3 — la table de vérité du sur mesure** (`plan-articles-sur-mesure.md`
+ * **D3 — la table de vérité du sur mesure** (`le-sur-mesure.md`
  * § 13.2, 13.6) : sur mesure × réservation × lecteur. S4 (« ouvert à tous les
  * pros ») est remplacée : sans réservation, aucun pro ne le voit. Le personnel
  * et les lignes gardées d'une révision passent AVANT la règle (bloquant 1).

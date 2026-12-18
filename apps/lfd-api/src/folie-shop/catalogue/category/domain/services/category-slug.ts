@@ -11,7 +11,7 @@ export interface CategorySlugHolder {
 
 /**
  * Refuse une adresse tenue par une AUTRE catégorie, courante ou ancienne,
- * même supprimée (`plan-catalogue.md`, § 5.9) : une adresse n'est jamais
+ * même supprimée (`le-catalogue.md`, § 5.9) : une adresse n'est jamais
  * reprise. Reprendre une de SES anciennes adresses est permis.
  *
  * @throws {CategorySlugTakenError}

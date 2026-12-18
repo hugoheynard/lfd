@@ -1,6 +1,6 @@
 /**
  * E2E **les événements et leurs fiches de fonction**
- * (`documentation/evenements/plan-evenements.md`, E1–E2).
+ * (`documentation/evenements/les-evenements.md`, § 4).
  *
  * Ce que seul le vrai SQL et le vrai stockage prouvent :
  * - le schéma `events` et ses `CHECK` (applications connues, PDF seul) ;

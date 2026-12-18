@@ -288,7 +288,7 @@ sinon recalculée à J+2. **B2B** : avant **13 h 45**.
 **23. Test** : envoyer le fichier **par mail** à la banque, qui le teste.
 
 - 🔴 **Geste bloquant** : envoyer un fichier d'essai (le prélèvement d'essai,
-  [`plan-prelevement-d-essai.md`](plan-prelevement-d-essai.md)) **et** un
+  [`prelevement-sepa.md`](prelevement-sepa.md) § 7 bis) **et** un
   `BROUILLON` d'un vrai lot, avant la première vraie remise. ⚪ code.
 
 **24. Accusés PSR** sur la banque en ligne : **PSR1** (fichier KO seulement),
