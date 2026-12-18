@@ -1,0 +1,69 @@
+<fold-page-layout icon="store" title="Lieux" separator>
+  <p description>Où se tiennent vos soirées. Une adresse corrigée l’est dans toutes les soirées.</p>
+
+  @if (canCreate()) {
+    <div pageActions>
+      <button foldButton intent="primary" icon="plus" (click)="open(null)" data-create>
+        Nouveau lieu
+      </button>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="showTab($event)"
+    />
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les lieux">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (companies().length === 0) {
+            <fold-empty-state
+              icon="company"
+              title="Vous ne gérez encore aucune société"
+              subtitle="Demandez à ce qu’on vous en ouvre une dans Folie Events › Sociétés gérées."
+            />
+          } @else if (rows().length === 0) {
+            <fold-empty-state
+              icon="store"
+              [title]="tab() === 'active' ? 'Aucun lieu' : 'Rien d’archivé'"
+              [subtitle]="
+                tab() === 'active'
+                  ? 'Créez un lieu : il en faut un pour publier une soirée.'
+                  : 'Ce que vous archivez se retrouve ici.'
+              "
+            />
+          } @else {
+            <fold-card>
+              <fold-data-table
+                caption="Lieux"
+                narrowLayout="cards"
+                zebra
+                clickable
+                [columns]="columns()"
+                [rows]="rows()"
+                [rowKey]="rowKey"
+                (rowClick)="open($event)"
+              />
+            </fold-card>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

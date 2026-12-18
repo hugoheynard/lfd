@@ -1,0 +1,136 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title
+      variant="title"
+      title="Les tarifs"
+      subtitle="Dans l’ordre de la page. Prix toutes taxes comprises."
+    />
+    @if (paid()) {
+      <fold-callout variant="info">
+        Un tarif payant se prépare, mais ne se publie pas : la vente en ligne n’est pas encore
+        ouverte.
+      </fold-callout>
+    }
+    @for (draft of drafts(); track $index; let index = $index; let first = $first) {
+      <fold-card surface="sunken">
+        <div class="content" data-ticket>
+          <app-fe-text-fields
+            label="Nom du tarif"
+            required
+            [readOnly]="!editable()"
+            [value]="draft.name"
+            (valueChange)="set(index, { name: $event })"
+          />
+          <div class="row">
+            <fold-input
+              label="Prix (€)"
+              hint="0 pour un billet gratuit."
+              required
+              [readOnly]="!editable()"
+              [errors]="priceErrors(draft.price)"
+              [value]="draft.price"
+              (valueChange)="set(index, { price: $event })"
+            />
+            <fold-number-input
+              label="Quota"
+              hint="Vide : sans limite propre."
+              optional
+              integer
+              [min]="1"
+              [readOnly]="!editable()"
+              [value]="draft.quota"
+              (valueChange)="set(index, { quota: $event })"
+            />
+            <fold-number-input
+              label="Par commande, au plus"
+              required
+              integer
+              [min]="1"
+              [readOnly]="!editable()"
+              [value]="draft.maxPerOrder"
+              (valueChange)="set(index, { maxPerOrder: $event })"
+            />
+          </div>
+          <div class="row">
+            <fold-date
+              label="Vente à partir du"
+              optional
+              [readOnly]="!editable()"
+              [value]="draft.openDay"
+              (valueChange)="set(index, { openDay: $event })"
+            />
+            <fold-time
+              label="À"
+              optional
+              [readOnly]="!editable()"
+              [value]="draft.openTime"
+              (valueChange)="set(index, { openTime: $event })"
+            />
+            <fold-date
+              label="Vente jusqu’au"
+              optional
+              [readOnly]="!editable()"
+              [value]="draft.closeDay"
+              (valueChange)="set(index, { closeDay: $event })"
+            />
+            <fold-time
+              label="À"
+              optional
+              [readOnly]="!editable()"
+              [value]="draft.closeTime"
+              (valueChange)="set(index, { closeTime: $event })"
+            />
+          </div>
+          @if (editable()) {
+            <div class="actions">
+              @if (!first) {
+                <button
+                  foldButton
+                  type="button"
+                  emphasis="soft"
+                  intent="neutral"
+                  (click)="raise(index)"
+                  data-raise
+                >
+                  Monter
+                </button>
+              }
+              <button
+                foldButton
+                type="button"
+                emphasis="soft"
+                intent="neutral"
+                icon="bin"
+                (click)="remove(index)"
+              >
+                Retirer
+              </button>
+            </div>
+          }
+        </div>
+      </fold-card>
+    } @empty {
+      <p class="none">Aucun tarif. Il en faut un pour publier, même gratuit.</p>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button foldButton type="button" emphasis="outline" icon="plus" (click)="add()" data-add>
+          Ajouter un tarif
+        </button>
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer les tarifs
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

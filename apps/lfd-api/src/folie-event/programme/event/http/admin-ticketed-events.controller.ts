@@ -1,3 +1,4 @@
+import type { FolieEventEventSummaryView, FolieEventEventView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -10,7 +11,6 @@ import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pip
 import { CorrectEventDetailsCommand } from "../application/correct-event-details.js";
 import { DraftEventCommand } from "../application/draft-event.js";
 import { DuplicateEventCommand } from "../application/duplicate-event.js";
-import type { EventSummaryView, EventView } from "../application/event.views.js";
 import { GetEventQuery } from "../application/get-event.js";
 import { ListEventsQuery } from "../application/list-events.js";
 import { SetEventSessionsCommand } from "../application/set-event-sessions.js";
@@ -45,16 +45,18 @@ export class AdminTicketedEventsController {
   list(
     @Query(new ZodQuery(eventListSchema)) query: EventListQuery,
     @StaffUserId() staffUserId: string,
-  ): Promise<readonly EventSummaryView[]> {
-    return this.queries.execute<ListEventsQuery, readonly EventSummaryView[]>(
+  ): Promise<readonly FolieEventEventSummaryView[]> {
+    return this.queries.execute<ListEventsQuery, readonly FolieEventEventSummaryView[]>(
       new ListEventsQuery(eventFilters(query), staffUserId),
     );
   }
 
   @Get(":id")
   @AgentRead("Un événement de Folie Event, ses séances et ses tarifs")
-  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<EventView> {
-    return this.queries.execute<GetEventQuery, EventView>(new GetEventQuery(id, staffUserId));
+  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventEventView> {
+    return this.queries.execute<GetEventQuery, FolieEventEventView>(
+      new GetEventQuery(id, staffUserId),
+    );
   }
 
   @Post()

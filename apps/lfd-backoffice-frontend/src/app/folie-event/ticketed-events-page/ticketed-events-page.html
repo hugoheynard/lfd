@@ -1,0 +1,107 @@
+<fold-page-layout icon="calendar" title="Les événements" separator>
+  <p description>
+    Vos soirées, une par une. Pour celles qui reviennent chaque semaine, passez par les rendez-vous.
+  </p>
+
+  @if (canCreate()) {
+    <div pageActions>
+      <button foldButton intent="primary" icon="plus" (click)="create()" data-create>
+        Nouvel événement
+      </button>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="showTab($event)"
+    />
+    @if (companies().length > 1) {
+      <fold-listbox
+        size="sm"
+        label="Société"
+        placeholder="Toutes mes sociétés"
+        allowClear
+        [options]="companyFilter()"
+        [value]="company()"
+        (valueChange)="showCompany($event)"
+      />
+    }
+    @if (publishing.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des événements…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les événements">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (companies().length === 0) {
+            <fold-empty-state
+              icon="company"
+              title="Vous ne gérez encore aucune société"
+              subtitle="Demandez à ce qu’on vous en ouvre une dans Folie Events › Sociétés gérées."
+            />
+          } @else if (events().length === 0) {
+            <fold-empty-state
+              icon="calendar"
+              title="Aucun événement ici"
+              subtitle="Changez d’onglet, ou créez un événement."
+            />
+          } @else {
+            <div class="content">
+              @if (selectable()) {
+                <div class="batch">
+                  <span
+                    >Cochez les dates à publier ensemble : si une seule n’est pas prête, aucune ne
+                    part.</span
+                  >
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="selected().size === 0"
+                    [loading]="publishing.busy()"
+                    (click)="publishSelected()"
+                    data-publish-selected
+                  >
+                    Publier la sélection ({{ selected().size }})
+                  </button>
+                </div>
+              }
+              <fold-card>
+                <fold-data-table
+                  caption="Événements"
+                  narrowLayout="cards"
+                  zebra
+                  clickable
+                  [selectable]="selectable()"
+                  [(selected)]="selected"
+                  [columns]="columns()"
+                  [rows]="events()"
+                  [rowKey]="rowKey"
+                  (rowClick)="open($event)"
+                >
+                  <ng-template foldCell="status" let-row>
+                    <fold-badge [content]="badgeOf(row).label" [variant]="badgeOf(row).variant" />
+                  </ng-template>
+                </fold-data-table>
+              </fold-card>
+            </div>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

@@ -1,0 +1,104 @@
+<fold-page-layout [title]="recurring()?.title?.fr ?? 'Rendez-vous'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Rendez-vous"
+    routerLink="/folie-event/rendez-vous"
+  />
+  <p description>{{ description() }}</p>
+
+  @if (canWrite() && state() === 'ready') {
+    <div pageActions class="actions">
+      <fold-popover placement="bottom-end" [(open)]="addOpen">
+        <button foldButton foldPopoverTrigger emphasis="outline" icon="plus">
+          Ajouter un jour
+        </button>
+        <form
+          foldPopoverPanel
+          class="add"
+          role="dialog"
+          aria-label="Ajouter un jour"
+          (submit)="$event.preventDefault(); addDay()"
+        >
+          <fold-date
+            label="Jour"
+            hint="Dans la période du rendez-vous, à partir de demain."
+            required
+            [(value)]="newDay"
+          />
+          <button foldButton type="submit" intent="primary" [disabled]="newDay() === ''">
+            Ajouter
+          </button>
+        </form>
+      </fold-popover>
+      <a foldButton emphasis="outline" icon="edit" routerLink="modifier" data-change>Modifier</a>
+      <button
+        foldButton
+        intent="primary"
+        [disabled]="toPrepare() === 0"
+        [loading]="gesture.busy()"
+        (click)="prepare()"
+        data-prepare
+      >
+        Préparer les dates ({{ toPrepare() }})
+      </button>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du calendrier…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir ce rendez-vous"
+        subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        @if (canWrite()) {
+          <div class="batch">
+            <span
+              >Cochez des brouillons pour les publier ensemble. Cliquez un jour pour le
+              régler.</span
+            >
+            <button
+              foldButton
+              emphasis="outline"
+              [disabled]="publishable().length === 0 || gesture.busy()"
+              (click)="publishSelected()"
+              data-publish-selected
+            >
+              Publier la sélection ({{ publishable().length }})
+            </button>
+          </div>
+        }
+        <fold-card>
+          <fold-data-table
+            caption="Calendrier"
+            narrowLayout="cards"
+            zebra
+            clickable
+            [selectable]="canWrite()"
+            [(selected)]="selected"
+            [columns]="columns"
+            [rows]="calendar().days"
+            [rowKey]="rowKey"
+            (rowClick)="open($event)"
+          >
+            <ng-template foldCell="state" let-row>
+              <fold-badge [content]="stateOf(row).label" [variant]="stateOf(row).variant" />
+            </ng-template>
+          </fold-data-table>
+        </fold-card>
+      </div>
+    }
+  }
+</fold-page-layout>

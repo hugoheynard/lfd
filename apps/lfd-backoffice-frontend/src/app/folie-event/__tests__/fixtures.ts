@@ -1,0 +1,143 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import type {
+  FolieEventCalendarDayView,
+  FolieEventCompanyView,
+  FolieEventEventView,
+  FolieEventRecurringEventView,
+  FolieEventThemeView,
+  FolieEventVenueView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
+import { vi } from 'vitest';
+
+import { PermissionsStore } from '../../auth/permissions.store';
+import { NotifyService } from '../../notify.service';
+
+/**
+ * Les données de test de Folie Events. Les jours sont des sujets : aucun
+ * composant ne les compare à l'horloge (`past` vient de l'API).
+ */
+
+/** Un refus de l'API, dans ses mots. */
+export function refusal(message: string): HttpErrorResponse {
+  return new HttpErrorResponse({ status: 409, error: { message } });
+}
+
+export function company(id: string, archived = false): FolieEventCompanyView {
+  return { id, name: `Société ${id}`, archived };
+}
+
+export function venue(id: string, legalEntityId = 'le_1'): FolieEventVenueView {
+  return {
+    id,
+    legalEntityId,
+    name: `Lieu ${id}`,
+    address: { line1: '1 rue', line2: '', postalCode: '75001', city: 'Paris', countryCode: 'FR' },
+    maxAttendance: 200,
+    status: 'active',
+    version: 3,
+  };
+}
+
+export function theme(id: string, legalEntityId = 'le_1'): FolieEventThemeView {
+  return {
+    id,
+    legalEntityId,
+    name: `Thème ${id}`,
+    posterUrl: `https://cdn.test/${id}.jpg`,
+    text: { fr: `Texte ${id}` },
+    status: 'active',
+    version: 2,
+  };
+}
+
+export function event(change: Partial<FolieEventEventView> = {}): FolieEventEventView {
+  return {
+    id: 'ev_1',
+    number: 'EV-0001',
+    legalEntityId: 'le_1',
+    title: { fr: 'Soirée' },
+    posterUrl: null,
+    status: 'draft',
+    version: 7,
+    venue: { id: 'v_1', name: 'Lieu v_1', archived: false },
+    theme: null,
+    startsAt: null,
+    sessionCount: 0,
+    capacity: 0,
+    origin: null,
+    text: null,
+    slug: 'soiree',
+    cancellationReason: null,
+    opensAt: null,
+    sessions: [],
+    ticketTypes: [],
+    ...change,
+  };
+}
+
+export function recurring(
+  change: Partial<FolieEventRecurringEventView> = {},
+): FolieEventRecurringEventView {
+  return {
+    id: 'rec_1',
+    legalEntityId: 'le_1',
+    title: { fr: 'Jeudis' },
+    venue: { id: 'v_1', name: 'Lieu v_1', archived: false },
+    version: 4,
+    startsOn: '2030-01-03',
+    endsOn: '2030-03-28',
+    everyWeeks: 1,
+    startTime: '22:00',
+    durationMinutes: 300,
+    doorsMinutesBefore: 30,
+    capacity: 150,
+    opensMinutesBefore: 20160,
+    rotation: [{ id: 't_1', name: 'Thème t_1', archived: false }],
+    ticketTypes: [
+      {
+        id: 'tt_1',
+        name: { fr: 'Plein tarif' },
+        priceCents: 1250,
+        quota: null,
+        maxPerOrder: 6,
+        salesOpenMinutesBefore: null,
+        salesCloseMinutesBefore: 120,
+      },
+    ],
+    ...change,
+  };
+}
+
+export function calendarDay(
+  change: Partial<FolieEventCalendarDayView> = {},
+): FolieEventCalendarDayView {
+  return {
+    day: '2030-01-10',
+    added: false,
+    skipped: false,
+    past: false,
+    theme: null,
+    startTimeExists: true,
+    outOfPeriod: false,
+    date: null,
+    ...change,
+  };
+}
+
+export function permissions(...granted: StaffPermission[]) {
+  return {
+    provide: PermissionsStore,
+    useValue: { can: (permission: StaffPermission) => granted.includes(permission) },
+  };
+}
+
+export function notifyDouble() {
+  const notify = { success: vi.fn(), info: vi.fn(), error: vi.fn(), refused: vi.fn() };
+  return { notify, provider: { provide: NotifyService, useValue: notify } };
+}
+
+/** Laisse passer les promesses en cours (un chargement lancé par un effet). */
+export function settle(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}

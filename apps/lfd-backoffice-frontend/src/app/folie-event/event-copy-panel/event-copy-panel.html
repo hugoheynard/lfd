@@ -1,0 +1,52 @@
+<fold-panel-header title="Copier" [subtitle]="data().event.title.fr" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="event-copy" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (needsDay()) {
+      <fold-date
+        label="Jour de la copie"
+        hint="La première séance tombera ce jour. Tout se décale, les heures restent."
+        required
+        [(value)]="day"
+      />
+    }
+    <fold-listbox
+      label="Société"
+      required
+      [options]="companies()"
+      [value]="company()"
+      (selectionChange)="company.set($event)"
+    />
+    @if (elsewhere()) {
+      <fold-callout variant="info">
+        Vers une autre société, le lieu et le thème ne suivent pas. L’affiche et le texte, si.
+      </fold-callout>
+      <fold-listbox
+        label="Lieu"
+        placeholder="À choisir plus tard"
+        optional
+        allowClear
+        [options]="venues()"
+        [(value)]="venue"
+      />
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="event-copy"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Copier
+  </button>
+</fold-panel-footer>

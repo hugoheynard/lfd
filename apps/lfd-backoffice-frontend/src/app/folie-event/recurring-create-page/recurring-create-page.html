@@ -1,0 +1,58 @@
+<fold-page-layout title="Nouveau rendez-vous" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Rendez-vous"
+    routerLink="/folie-event/rendez-vous"
+  />
+  <p description>Vous verrez le calendrier complet avant de créer la moindre date.</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible d’ouvrir le formulaire">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <form class="content" (submit)="$event.preventDefault(); submit()">
+        <fold-card>
+          <fold-listbox
+            label="Société"
+            hint="Pour toujours : le rendez-vous et ses dates ne changent pas de société."
+            placeholder="Choisir une société"
+            required
+            [options]="companies()"
+            [value]="company()"
+            (selectionChange)="company.set($event)"
+          />
+        </fold-card>
+        @if (choicesFailed()) {
+          <fold-callout variant="alert">
+            Les lieux et les thèmes n’ont pas pu être chargés.
+            <button foldButton actions type="button" (click)="loadChoices()">Réessayer</button>
+          </fold-callout>
+        } @else if (company() !== null) {
+          <app-fe-recurring-form [(draft)]="draft" [venues]="venues()" [themes]="themes()" />
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        <div class="actions">
+          <button
+            foldButton
+            type="submit"
+            intent="primary"
+            [disabled]="!canSubmit()"
+            [loading]="gesture.busy()"
+            data-submit
+          >
+            Créer et voir le calendrier
+          </button>
+        </div>
+      </form>
+    }
+  }
+</fold-page-layout>

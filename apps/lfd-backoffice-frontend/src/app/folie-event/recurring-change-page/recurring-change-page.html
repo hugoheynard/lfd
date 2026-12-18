@@ -1,0 +1,68 @@
+<fold-page-layout [title]="'Modifier ' + (recurring()?.title?.fr ?? 'le rendez-vous')" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Le calendrier"
+    [routerLink]="['/folie-event/rendez-vous', id()]"
+  />
+  <p description>Rien ne change tant que vous n’avez pas vu l’aperçu, puis enregistré.</p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du rendez-vous…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir ce rendez-vous"
+        subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (draft(); as current) {
+        <form class="content" (submit)="$event.preventDefault(); showPreview()">
+          <app-fe-recurring-form
+            [draft]="current"
+            (draftChange)="edit($event)"
+            [venues]="venues()"
+            [themes]="themes()"
+          />
+          @if (preview(); as shown) {
+            <app-fe-recurring-preview [preview]="shown" />
+          }
+          @if (gesture.refusal(); as message) {
+            <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+          }
+          <div class="actions">
+            <button
+              foldButton
+              type="submit"
+              [intent]="preview() === null ? 'primary' : 'neutral'"
+              [emphasis]="preview() === null ? 'solid' : 'outline'"
+              [disabled]="!canPreview()"
+              [loading]="gesture.busy() && preview() === null"
+              data-preview
+            >
+              Voir ce qui va changer
+            </button>
+            @if (preview() !== null) {
+              <button
+                foldButton
+                type="button"
+                intent="primary"
+                [disabled]="!canSave()"
+                [loading]="gesture.busy()"
+                (click)="save()"
+                data-save
+              >
+                Enregistrer
+              </button>
+            }
+          </div>
+        </form>
+      }
+    }
+  }
+</fold-page-layout>

@@ -1,0 +1,59 @@
+<fold-page-layout icon="planning" title="Les rendez-vous" separator>
+  <p description>
+    « Tous les jeudis à 18 h, de décembre à avril » : réglez-le une fois, puis préparez toutes les
+    dates d’un geste.
+  </p>
+
+  @if (canCreate()) {
+    <div pageActions>
+      <a
+        foldButton
+        intent="primary"
+        icon="plus"
+        routerLink="/folie-event/rendez-vous/nouveau"
+        data-create
+      >
+        Nouveau rendez-vous
+      </a>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des rendez-vous…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les rendez-vous">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (companies().length === 0) {
+        <fold-empty-state
+          icon="company"
+          title="Vous ne gérez encore aucune société"
+          subtitle="Demandez à ce qu’on vous en ouvre une dans Folie Events › Sociétés gérées."
+        />
+      } @else if (rows().length === 0) {
+        <fold-empty-state
+          icon="planning"
+          title="Aucun rendez-vous"
+          subtitle="Créez-en un pour une soirée qui revient. Il vous faut d’abord un lieu."
+        />
+      } @else {
+        <fold-card>
+          <fold-data-table
+            caption="Rendez-vous"
+            narrowLayout="cards"
+            zebra
+            clickable
+            [columns]="columns()"
+            [rows]="rows()"
+            [rowKey]="rowKey"
+            (rowClick)="open($event)"
+          />
+        </fold-card>
+      }
+    }
+  }
+</fold-page-layout>

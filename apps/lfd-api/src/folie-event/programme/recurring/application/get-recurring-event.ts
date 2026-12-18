@@ -1,9 +1,10 @@
+import type { FolieEventRecurringEventView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
 import { RecurringEventNotFoundError } from "../domain/errors/recurring-errors.js";
 import { RecurringEventReader } from "../domain/ports/recurring-event.reader.js";
-import { recurringEventView, type RecurringEventView } from "./recurring-event.views.js";
+import { recurringEventView } from "./recurring-event.views.js";
 
 export class GetRecurringEventQuery {
   constructor(
@@ -16,14 +17,17 @@ export class GetRecurringEventQuery {
 @QueryHandler(GetRecurringEventQuery)
 export class GetRecurringEventHandler implements IQueryHandler<
   GetRecurringEventQuery,
-  RecurringEventView
+  FolieEventRecurringEventView
 > {
   constructor(
     private readonly scopes: CompanyScopes,
     private readonly reader: RecurringEventReader,
   ) {}
 
-  async execute({ id, staffUserId }: GetRecurringEventQuery): Promise<RecurringEventView> {
+  async execute({
+    id,
+    staffUserId,
+  }: GetRecurringEventQuery): Promise<FolieEventRecurringEventView> {
     const record = await this.reader.one(id, await this.scopes.of(staffUserId));
     if (record === null) {
       throw new RecurringEventNotFoundError();

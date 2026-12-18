@@ -5,18 +5,16 @@
  * Le vrai Postgres prouve les verrous : préparer deux fois à la fois, préparer
  * pendant qu'on saute, deux rendez-vous qui tirent leurs numéros ensemble.
  */
+import type {
+  FolieEventCalendarDayView,
+  FolieEventEventSummaryView,
+  FolieEventEventView,
+  FolieEventRecurringCalendarView,
+  FolieEventRecurringEventView,
+  FolieEventRecurringPreviewView,
+} from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
-import type {
-  EventSummaryView,
-  EventView,
-} from "../src/folie-event/programme/event/application/event.views.js";
-import type {
-  CalendarDayView,
-  RecurringCalendarView,
-  RecurringEventView,
-} from "../src/folie-event/programme/recurring/application/recurring-event.views.js";
-import type { RecurringPreviewView } from "../src/folie-event/programme/recurring/application/recurring-preview.view.js";
 import { SchemaOpsCounter } from "../src/platform/database/schema-ops.counter.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -107,12 +105,12 @@ function plan(venueId: string, over: object = {}) {
 async function recurring(over: object = {}, legalEntityId = arcs): Promise<string> {
   return created(RECURRING, { legalEntityId, ...plan(await venue(legalEntityId), over) });
 }
-async function calendar(id: string): Promise<RecurringCalendarView> {
-  return jsonBody<RecurringCalendarView>(
+async function calendar(id: string): Promise<FolieEventRecurringCalendarView> {
+  return jsonBody<FolieEventRecurringCalendarView>(
     await admin().get(`${RECURRING}/${id}/calendar`).expect(200),
   );
 }
-async function dayOf(id: string, which: string): Promise<CalendarDayView> {
+async function dayOf(id: string, which: string): Promise<FolieEventCalendarDayView> {
   const found = (await calendar(id)).days.find((view) => view.day === which);
   if (found === undefined) {
     throw new Error(`le ${which} n'est pas au calendrier`);
@@ -122,8 +120,8 @@ async function dayOf(id: string, which: string): Promise<CalendarDayView> {
 async function dateId(id: string, which: string): Promise<string> {
   return (await dayOf(id, which)).date?.id ?? "";
 }
-async function event(id: string): Promise<EventView> {
-  return jsonBody<EventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
+async function event(id: string): Promise<FolieEventEventView> {
+  return jsonBody<FolieEventEventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
 }
 const prepare = (id: string, version: number, as = admin) =>
   as().post(`${RECURRING}/${id}/prepare`).send({ version });
@@ -144,15 +142,19 @@ const facts = (verb: string) =>
 
 async function venueOf(id: string): Promise<string> {
   const view = await admin().get(`${RECURRING}/${id}`).expect(200);
-  return jsonBody<RecurringEventView>(view).venue.id;
+  return jsonBody<FolieEventRecurringEventView>(view).venue.id;
 }
-async function preview(id: string, version: number, over: object): Promise<RecurringPreviewView> {
+async function preview(
+  id: string,
+  version: number,
+  over: object,
+): Promise<FolieEventRecurringPreviewView> {
   const body = { ...plan(await venueOf(id), over), version };
   const answer = await admin().post(`${RECURRING}/${id}/preview`).send(body).expect(200);
-  return jsonBody<RecurringPreviewView>(answer);
+  return jsonBody<FolieEventRecurringPreviewView>(answer);
 }
 /** Valide exactement ce que l'aperçu a montré. */
-async function change(id: string, over: object, seen: RecurringPreviewView) {
+async function change(id: string, over: object, seen: FolieEventRecurringPreviewView) {
   const dates = [...seen.updated, ...seen.setAside, ...seen.kept, ...seen.blocking];
   const body = {
     ...plan(await venueOf(id), over),
@@ -193,9 +195,9 @@ describe("Folie Event — les rendez-vous", () => {
     expect(others).toEqual([]);
     expect(fact?.payload).toMatchObject({ count: WEEKS, firstDay: FIRST, legalEntityId: arcs });
     const list = await admin().get(`${EVENTS}?recurringEventId=${id}`).expect(200);
-    expect(jsonBody<readonly EventSummaryView[]>(list)).toHaveLength(WEEKS);
+    expect(jsonBody<readonly FolieEventEventSummaryView[]>(list)).toHaveLength(WEEKS);
     const view = await admin().get(`${RECURRING}/${id}`).expect(200);
-    expect(jsonBody<RecurringEventView>(view).rotation.map(({ name }) => name)).toEqual([
+    expect(jsonBody<FolieEventRecurringEventView>(view).rotation.map(({ name }) => name)).toEqual([
       "Disco",
       "Rock",
     ]);

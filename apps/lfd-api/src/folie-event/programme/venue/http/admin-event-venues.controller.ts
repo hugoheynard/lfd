@@ -1,3 +1,4 @@
+import type { FolieEventVenueView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -19,7 +20,6 @@ import { DeclareVenueCommand } from "../application/declare-venue.js";
 import { GetVenueQuery } from "../application/get-venue.js";
 import { ListVenuesQuery } from "../application/list-venues.js";
 import { RestoreVenueCommand } from "../application/restore-venue.js";
-import type { VenueSnapshot } from "../domain/entities/venue.js";
 import {
   correctVenueSchema,
   declareVenueSchema,
@@ -41,16 +41,18 @@ export class AdminEventVenuesController {
   list(
     @Query(new ZodQuery(programmeListSchema)) filters: ProgrammeListFilters,
     @StaffUserId() staffUserId: string,
-  ): Promise<readonly VenueSnapshot[]> {
-    return this.queries.execute<ListVenuesQuery, readonly VenueSnapshot[]>(
+  ): Promise<readonly FolieEventVenueView[]> {
+    return this.queries.execute<ListVenuesQuery, readonly FolieEventVenueView[]>(
       new ListVenuesQuery(filters, staffUserId),
     );
   }
 
   @Get(":id")
   @AgentRead("Un lieu de Folie Event")
-  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<VenueSnapshot> {
-    return this.queries.execute<GetVenueQuery, VenueSnapshot>(new GetVenueQuery(id, staffUserId));
+  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventVenueView> {
+    return this.queries.execute<GetVenueQuery, FolieEventVenueView>(
+      new GetVenueQuery(id, staffUserId),
+    );
   }
 
   @Post()

@@ -1,10 +1,10 @@
+import type { FolieEventCompanyView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { EntitiesInService } from "../../../../legal-entities/channels/readings/entities-in-service.js";
 import { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";
 import { CompanyScopes } from "../domain/ports/company-scopes.js";
 import { companiesNamed } from "./company-listing.js";
-import type { CompanyView } from "./company-access.views.js";
 
 export class ListMyCompaniesQuery {
   constructor(readonly staffUserId: string) {}
@@ -14,7 +14,7 @@ export class ListMyCompaniesQuery {
 @QueryHandler(ListMyCompaniesQuery)
 export class ListMyCompaniesHandler implements IQueryHandler<
   ListMyCompaniesQuery,
-  readonly CompanyView[]
+  readonly FolieEventCompanyView[]
 > {
   constructor(
     private readonly scopes: CompanyScopes,
@@ -22,7 +22,7 @@ export class ListMyCompaniesHandler implements IQueryHandler<
     private readonly inService: EntitiesInService,
   ) {}
 
-  async execute(query: ListMyCompaniesQuery): Promise<readonly CompanyView[]> {
+  async execute(query: ListMyCompaniesQuery): Promise<readonly FolieEventCompanyView[]> {
     const scope = await this.scopes.of(query.staffUserId);
     return companiesNamed(scope.legalEntityIds, { names: this.names, inService: this.inService });
   }

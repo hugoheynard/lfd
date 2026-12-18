@@ -1,0 +1,32 @@
+<fold-panel-header
+  title="Annuler l’événement"
+  [subtitle]="data().event.title.fr + ' · ' + data().event.number"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="cancel-event" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="warning">
+      C’est définitif. Pour une pause, choisissez plutôt « Suspendre ».
+    </fold-callout>
+    <fold-textarea label="Motif" required [rows]="3" [(value)]="reason" />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Ne pas annuler
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="cancel-event"
+    intent="danger"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Annuler l’événement
+  </button>
+</fold-panel-footer>

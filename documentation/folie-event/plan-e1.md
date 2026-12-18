@@ -3,7 +3,8 @@
 > 🟦 **Plan, 2026-12-17.** E1.0 (les droits), E1.1 (le schéma, le mur entre
 > sociétés, le module branché), E1.2 (lieux, thèmes, affiches), E1.3 (l'événement en
 > brouillon), E1.4 (publier, suspendre, annuler), E1.5 (les rendez-vous et leur
-> calendrier) et E1.6 (modifier un rendez-vous) sont bâtis ; il reste E1.7, les écrans. Il met en œuvre le lot E1 du
+> calendrier), E1.6 (modifier un rendez-vous) et E1.7 (les écrans) sont bâtis : le lot E1
+> est complet. Il met en œuvre le lot E1 du
 > [`concept.md`](concept.md). Les questions pour Hugo sont au § 3.
 > Contredit par `vitruve` le 2026-12-17 ; ses objections sont traitées dans le texte.
 
@@ -422,8 +423,8 @@ Relevé là où la Folie Shop s'inscrit, le 2026-12-17.
 | `AppModule` ; liens d'`appBootstrap/`                                                           | le module ; « ces images existent-elles ? » et les porteurs                                   | E1.1, E1.2   |
 | `MEDIA_CARRIER_KINDS` et `carrier-destinations.ts`                                              | événement, thème ; le rendez-vous n'a pas d'affiche                                           | E1.2         |
 | `test/write-replay/`, `test/e2e-durations.json`                                                 | scénarios et durées                                                                           | à chaque lot |
-| `app-spaces.ts` : La Folie Coffee, Folie Shop, Folie Events, puis les autres espaces            | l'espace « Folie Events » ; Folie Shop remonte en deuxième                                    | E1.7         |
-| Back-office : espaces, gardes, routes, phrases et valeurs du journal                            | les écrans                                                                                    | E1.7         |
+| `app-spaces.ts` : La Folie Coffee, Folie Shop, Folie Events, puis les autres espaces            | ✅ l'espace « Folie Events » ; Folie Shop remonte en deuxième                                 | E1.7         |
+| Back-office : `src/app/folie-event/`, routes sous `/folie-event`, contrats `folie-event/*.ts`   | ✅ les écrans (§ 13)                                                                          | E1.7         |
 
 **L'ordre de déploiement diffère selon la valeur** :
 
@@ -489,3 +490,32 @@ portes des nouvelles applications.
   fusion. Après, plus jamais.
 - **La CI** ne tourne sur cette branche que par une pull request : en ouvrir une en
   brouillon dès E1.1.
+
+## 13. Les écrans — `apps/lfd-backoffice-frontend/src/app/folie-event/`
+
+L'espace « Folie Events », troisième après La Folie Coffee et Folie Shop. À ne pas
+confondre avec `/evenements`, les journées d'événement du café.
+
+| Adresse                                 | Ce qu'on y fait                                                             | Droit                       |
+| --------------------------------------- | --------------------------------------------------------------------------- | --------------------------- |
+| `/folie-event/evenements`               | la liste par état ; créer ; cocher des brouillons et les publier ensemble   | `folie_event_programme`     |
+| `/folie-event/evenements/:id`           | l'état et ses passages, la fiche, les séances, les tarifs ; copier          | `folie_event_programme`     |
+| `/folie-event/rendez-vous`              | la liste des rendez-vous                                                    | `folie_event_programme`     |
+| `/folie-event/rendez-vous/nouveau`      | régler un rendez-vous ; aucune date n'est créée                             | `folie_event_programme` (é) |
+| `/folie-event/rendez-vous/:id`          | le calendrier : préparer, ajouter un jour, publier ensemble, régler un jour | `folie_event_programme`     |
+| `/folie-event/rendez-vous/:id/modifier` | modifier : l'aperçu, puis enregistrer                                       | `folie_event_programme` (é) |
+| `/folie-event/lieux`, `/themes`         | les fiches, dans un panneau ; un thème se copie vers une autre société      | `folie_event_programme`     |
+| `/folie-event/societes`                 | qui gère quelle société, une case par société                               | `folie_event_settings`      |
+
+(é) : l'écriture. Sinon, lire ouvre l'écran, et les gestes demandent l'écriture.
+
+- **Les contrats** vivent dans `packages/contracts/backoffice/src/folie-event/` ; l'API
+  les importe, et ses schémas d'entrée les tiennent (`satisfies z.ZodType<…>`).
+- **Chaque carte s'enregistre seule** et l'événement est relu ensuite ; une saisie en
+  cours dans une autre carte reste, tant que ce qu'elle montre n'a pas changé.
+- **Un refus reste sous les yeux**, dans la carte ou le panneau qui l'a reçu : la liste
+  de ce qui manque pour publier, les dates qui bloquent une modification.
+- **Modifier un rendez-vous** : toucher à la saisie efface l'aperçu ; on n'enregistre
+  que ce qu'on a vu.
+- **Les délais d'un rendez-vous** se saisissent en jours (page, ouverture de la vente)
+  et en heures (fermeture), et partent en minutes.

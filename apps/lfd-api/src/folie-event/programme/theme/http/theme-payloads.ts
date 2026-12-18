@@ -1,3 +1,8 @@
+import type {
+  CorrectFolieEventThemePayload,
+  DeclareFolieEventThemePayload,
+  DuplicateFolieEventThemePayload,
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { localizedInputSchema, seenVersionSchema } from "../../shared/http/programme-payloads.js";
@@ -10,11 +15,19 @@ const details = {
   text: localizedInputSchema.nullable(),
 };
 
-export const declareThemeSchema = z.strictObject({ legalEntityId: z.string().min(1), ...details });
+export const declareThemeSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  ...details,
+}) satisfies z.ZodType<DeclareFolieEventThemePayload>;
 export type DeclareThemeBody = z.infer<typeof declareThemeSchema>;
 
-export const correctThemeSchema = z.strictObject({ version: seenVersionSchema, ...details });
+export const correctThemeSchema = z.strictObject({
+  version: seenVersionSchema,
+  ...details,
+}) satisfies z.ZodType<CorrectFolieEventThemePayload>;
 export type CorrectThemeBody = z.infer<typeof correctThemeSchema>;
 
-export const duplicateThemeSchema = z.strictObject({ legalEntityId: z.string().min(1) });
+export const duplicateThemeSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+}) satisfies z.ZodType<DuplicateFolieEventThemePayload>;
 export type DuplicateThemeBody = z.infer<typeof duplicateThemeSchema>;

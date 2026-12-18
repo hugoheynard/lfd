@@ -1,10 +1,11 @@
+import type { FolieEventRecurringCalendarView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
 import { EventReader } from "../../event/domain/ports/event.reader.js";
 import { RecurringEventNotFoundError } from "../domain/errors/recurring-errors.js";
 import { RecurringEventReader } from "../domain/ports/recurring-event.reader.js";
-import { recurringCalendarView, type RecurringCalendarView } from "./recurring-event.views.js";
+import { recurringCalendarView } from "./recurring-event.views.js";
 import { RecurringDesk } from "./recurring-support.js";
 
 export class GetRecurringCalendarQuery {
@@ -18,7 +19,7 @@ export class GetRecurringCalendarQuery {
 @QueryHandler(GetRecurringCalendarQuery)
 export class GetRecurringCalendarHandler implements IQueryHandler<
   GetRecurringCalendarQuery,
-  RecurringCalendarView
+  FolieEventRecurringCalendarView
 > {
   constructor(
     private readonly scopes: CompanyScopes,
@@ -27,7 +28,10 @@ export class GetRecurringCalendarHandler implements IQueryHandler<
     private readonly desk: RecurringDesk,
   ) {}
 
-  async execute({ id, staffUserId }: GetRecurringCalendarQuery): Promise<RecurringCalendarView> {
+  async execute({
+    id,
+    staffUserId,
+  }: GetRecurringCalendarQuery): Promise<FolieEventRecurringCalendarView> {
     const scope = await this.scopes.of(staffUserId);
     const record = await this.reader.one(id, scope);
     if (record === null) {

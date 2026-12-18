@@ -1,3 +1,10 @@
+import type {
+  ChangeFolieEventRecurringEventPayload,
+  ChooseFolieEventDayThemePayload,
+  DeclareFolieEventRecurringEventPayload,
+  PreviewFolieEventRecurringChangePayload,
+  SkipFolieEventDayPayload,
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { idFilter } from "../../../../platform/shared/http/query-filters.js";
@@ -33,23 +40,27 @@ const recurringPlanSchema = z.strictObject({
 
 export const declareRecurringEventSchema = recurringPlanSchema.extend({
   legalEntityId: z.string().min(1),
-});
+}) satisfies z.ZodType<DeclareFolieEventRecurringEventPayload>;
 export type DeclareRecurringEventBody = z.infer<typeof declareRecurringEventSchema>;
 
-export const previewChangeSchema = recurringPlanSchema.extend({ version: seenVersionSchema });
+export const previewChangeSchema = recurringPlanSchema.extend({
+  version: seenVersionSchema,
+}) satisfies z.ZodType<PreviewFolieEventRecurringChangePayload>;
 export type PreviewChangeBody = z.infer<typeof previewChangeSchema>;
 
 export const changeRecurringEventSchema = previewChangeSchema.extend({
   /** Toutes les dates de l'aperçu, avec la version qu'il montrait. */
   dates: z.array(z.strictObject({ id: z.string().min(1), version: seenVersionSchema })),
-});
+}) satisfies z.ZodType<ChangeFolieEventRecurringEventPayload>;
 export type ChangeRecurringEventBody = z.infer<typeof changeRecurringEventSchema>;
 
 export const skipDaySchema = z.strictObject({
   version: seenVersionSchema,
   evenIfEdited: z.boolean().default(false),
-});
+}) satisfies z.ZodType<SkipFolieEventDayPayload>;
 export type SkipDayBody = z.infer<typeof skipDaySchema>;
 
-export const dayThemeSchema = skipDaySchema.extend({ themeId: z.string().min(1).nullable() });
+export const dayThemeSchema = skipDaySchema.extend({
+  themeId: z.string().min(1).nullable(),
+}) satisfies z.ZodType<ChooseFolieEventDayThemePayload>;
 export type DayThemeBody = z.infer<typeof dayThemeSchema>;

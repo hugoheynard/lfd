@@ -595,6 +595,65 @@
         }
       }
 
+      <!-- L'ESPACE FOLIE EVENTS — la billetterie (folie-event/plan-e1.md). Les MÊMES
+           entrées existent aux tuiles. -->
+      @if (space() === 'folie-event') {
+        @if (canSeeFolieEvent()) {
+          <a
+            fold-menu-item
+            icon="calendar"
+            label="Événements"
+            routerLink="/folie-event/evenements"
+            routerLinkActive
+            #feEventsRla="routerLinkActive"
+            [active]="feEventsRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
+            icon="planning"
+            label="Rendez-vous"
+            routerLink="/folie-event/rendez-vous"
+            routerLinkActive
+            #feRecurringRla="routerLinkActive"
+            [active]="feRecurringRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
+            icon="store"
+            label="Lieux"
+            routerLink="/folie-event/lieux"
+            routerLinkActive
+            #feVenuesRla="routerLinkActive"
+            [active]="feVenuesRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-menu-item
+            icon="palette"
+            label="Thèmes"
+            routerLink="/folie-event/themes"
+            routerLinkActive
+            #feThemesRla="routerLinkActive"
+            [active]="feThemesRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventCompanies()) {
+          <a
+            fold-menu-item
+            icon="company"
+            label="Sociétés gérées"
+            routerLink="/folie-event/societes"
+            routerLinkActive
+            #feCompaniesRla="routerLinkActive"
+            [active]="feCompaniesRla.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+
       <!-- L'ESPACE FOLIE SHOP — le catalogue, le stock et les achats de la
            seconde application (folie-shop/plan-catalogue.md, § 8.0), chacun sous son
            droit. Les MÊMES entrées existent aux
@@ -1486,6 +1545,62 @@
             routerLinkActive
             #fsPurchasingTile="routerLinkActive"
             [active]="fsPurchasingTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+      }
+      @if (space() === 'folie-event') {
+        @if (canSeeFolieEvent()) {
+          <a
+            fold-nav-tile
+            icon="calendar"
+            label="Événements"
+            routerLink="/folie-event/evenements"
+            routerLinkActive
+            #feEventsTile="routerLinkActive"
+            [active]="feEventsTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
+            icon="planning"
+            label="Rendez-vous"
+            routerLink="/folie-event/rendez-vous"
+            routerLinkActive
+            #feRecurringTile="routerLinkActive"
+            [active]="feRecurringTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
+            icon="store"
+            label="Lieux"
+            routerLink="/folie-event/lieux"
+            routerLinkActive
+            #feVenuesTile="routerLinkActive"
+            [active]="feVenuesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+          <a
+            fold-nav-tile
+            icon="palette"
+            label="Thèmes"
+            routerLink="/folie-event/themes"
+            routerLinkActive
+            #feThemesTile="routerLinkActive"
+            [active]="feThemesTile.isActive"
+            (click)="mobileNavOpen.set(false)"
+          ></a>
+        }
+        @if (canSeeFolieEventCompanies()) {
+          <a
+            fold-nav-tile
+            icon="company"
+            label="Sociétés gérées"
+            routerLink="/folie-event/societes"
+            routerLinkActive
+            #feCompaniesTile="routerLinkActive"
+            [active]="feCompaniesTile.isActive"
             (click)="mobileNavOpen.set(false)"
           ></a>
         }

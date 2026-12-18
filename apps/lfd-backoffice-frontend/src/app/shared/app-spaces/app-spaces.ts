@@ -2,7 +2,7 @@ import type { FoldIconName } from 'fold-ng';
 
 /** Les espaces du back-office — fermés, donc une faute de frappe ne compile pas. */
 export type AppSpaceKey =
-  'lfc' | 'finance' | 'analytics' | 'folie-shop' | 'media' | 'ops' | 'admin';
+  'lfc' | 'folie-shop' | 'folie-event' | 'finance' | 'analytics' | 'media' | 'ops' | 'admin';
 
 /**
  * Un **espace** du back-office : un menu principal à lui, et les adresses qui
@@ -11,7 +11,8 @@ export type AppSpaceKey =
  * Finance est la société — ses entités, ses factures ; La Folie
  * Coffee est l'application qu'elle exploite ; Analytics lit les chiffres de ses
  * applications, une entrée de menu par application ; la Folie Shop est la
- * seconde application, textile et goodies. La Médiathèque est le fonds
+ * seconde application, textile et goodies ; Folie Events la troisième, la
+ * billetterie. La Médiathèque est le fonds
  * d'images, qu'aucune application ne possède ; Ops observe la flotte ; l'Admin règle
  * qui entre et qui peut quoi. L'espace ouvert se lit sur
  * l'adresse, jamais dans un état retenu : un lien collé, une notification de
@@ -53,6 +54,28 @@ export const APP_SPACES: readonly AppSpace[] = [
     prefixes: [],
   },
   {
+    // La seconde application, textile et goodies : un espace à elle, pas une
+    // rubrique du référentiel du café (folie-shop/plan-catalogue.md, § 8.0).
+    key: 'folie-shop',
+    label: 'Folie Shop',
+    description: 'Textile et goodies',
+    icon: 'shopping-bag',
+    tint: 'var(--fold-ref-purple-600)',
+    landing: '/folie-shop',
+    prefixes: ['/folie-shop'],
+  },
+  {
+    // La billetterie (folie-event/plan-e1.md) : un espace à elle, comme la Folie
+    // Shop. L'ordre des trois applications est celui de Hugo (2026-12-17).
+    key: 'folie-event',
+    label: 'Folie Events',
+    description: 'Soirées et billetterie',
+    icon: 'calendar',
+    tint: 'var(--fold-ref-red-600)',
+    landing: '/folie-event',
+    prefixes: ['/folie-event'],
+  },
+  {
     key: 'finance',
     // Nommé Comptabilité par Hugo le 2026-12-11 ; la clé et `/finance` restent.
     label: 'Comptabilité',
@@ -70,17 +93,6 @@ export const APP_SPACES: readonly AppSpace[] = [
     tint: 'var(--fold-ref-grape-600)',
     landing: '/analytics',
     prefixes: ['/analytics'],
-  },
-  {
-    // La seconde application, textile et goodies : un espace à elle, pas une
-    // rubrique du référentiel du café (folie-shop/plan-catalogue.md, § 8.0).
-    key: 'folie-shop',
-    label: 'Folie Shop',
-    description: 'Textile et goodies',
-    icon: 'shopping-bag',
-    tint: 'var(--fold-ref-purple-600)',
-    landing: '/folie-shop',
-    prefixes: ['/folie-shop'],
   },
   {
     // Le fonds d'images : les fiches, les familles et la vitrine en portent,

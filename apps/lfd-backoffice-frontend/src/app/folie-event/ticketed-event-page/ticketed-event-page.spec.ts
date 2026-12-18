@@ -1,0 +1,76 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import type { FolieEventEventView } from '@lfd/backoffice-contracts';
+import { FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it, vi } from 'vitest';
+
+import { company, event, notifyDouble, permissions, settle, venue } from '../__tests__/fixtures';
+import { EventCopyPanel } from '../event-copy-panel/event-copy-panel';
+import { ProgrammeService } from '../data/programme.service';
+import { TicketedEventsService } from '../data/ticketed-events.service';
+import { TicketedEventPage } from './ticketed-event-page';
+
+async function render(held: FolieEventEventView, copied?: string) {
+  const one = vi.fn(async (_id: string) => held);
+  const choicesOf = vi.fn(async (_company: string) => ({ venues: [venue('v_1')], themes: [] }));
+  const open = vi.fn(() => ({ closed: Promise.resolve(copied) }));
+  const { notify, provider } = notifyDouble();
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      provider,
+      permissions('folie_event_programme:read', 'folie_event_programme:write'),
+      { provide: TicketedEventsService, useValue: { one } },
+      {
+        provide: ProgrammeService,
+        useValue: { companies: async () => [company('le_1')], choicesOf },
+      },
+      { provide: FoldPanelHostService, useValue: { open } },
+    ],
+  });
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+  const fixture = TestBed.createComponent(TicketedEventPage);
+  fixture.componentRef.setInput('id', 'ev_1');
+  await fixture.whenStable();
+  await settle();
+  await fixture.whenStable();
+  const root = fixture.nativeElement as HTMLElement;
+  return { fixture, page: fixture.componentInstance, root, one, choicesOf, open, navigate, notify };
+}
+
+describe('TicketedEventPage', () => {
+  it('s’ouvre sur l’événement et les choix de sa société', async () => {
+    const { root, one, choicesOf } = await render(event());
+    expect(one).toHaveBeenCalledWith('ev_1');
+    expect(choicesOf).toHaveBeenCalledExactlyOnceWith('le_1');
+    expect(root.querySelector('app-fe-event-state-card')).not.toBeNull();
+  });
+
+  it('relit l’événement quand une carte a enregistré ; un échec de relecture se dit', async () => {
+    const { page, one, notify } = await render(event());
+    one.mockClear();
+    await page.refresh();
+    expect(one).toHaveBeenCalledExactlyOnceWith('ev_1');
+    one.mockRejectedValueOnce(new Error('réseau'));
+    await page.refresh();
+    expect(notify.error).toHaveBeenCalledOnce();
+  });
+
+  it('copier ouvre son panneau, et mène à la copie', async () => {
+    const held = event();
+    const { page, open, navigate } = await render(held, 'ev_copy');
+    await page.copy(held);
+    expect(open).toHaveBeenCalledExactlyOnceWith(EventCopyPanel, {
+      data: { event: held, companies: [company('le_1')] },
+    });
+    expect(navigate).toHaveBeenCalledWith(['/folie-event/evenements', 'ev_copy']);
+  });
+
+  it('un échec de chargement montre l’état d’erreur', async () => {
+    const { fixture, page, root, one } = await render(event());
+    one.mockRejectedValueOnce(new Error('404'));
+    await page.load();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Impossible d’ouvrir cet événement');
+  });
+});

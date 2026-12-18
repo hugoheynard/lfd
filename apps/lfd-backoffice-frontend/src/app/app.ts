@@ -378,6 +378,16 @@ export class App {
       : null;
   });
 
+  /** Le programme de Folie Event : événements, rendez-vous, lieux, thèmes. */
+  protected readonly canSeeFolieEvent = computed(() =>
+    this.permissions.can('folie_event_programme:read'),
+  );
+
+  /** Qui gère quelle société dans Folie Event : un droit à part, qui n'ouvre pas le programme. */
+  protected readonly canSeeFolieEventCompanies = computed(() =>
+    this.permissions.can('folie_event_settings:read'),
+  );
+
   /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
@@ -699,6 +709,7 @@ export class App {
       finance: () => this.financeEntry(),
       analytics: () => (this.canSeeAnalytics() ? '/analytics' : null),
       'folie-shop': () => this.folieShopEntry(),
+      'folie-event': () => this.folieEventEntry(),
       media: () => (this.canSeeMedia() ? '/mediatheque' : null),
       ops: () => (this.canSeeOps() ? '/sante' : null),
       admin: () => (this.canSeeAdmin() ? '/admin' : null),
@@ -749,6 +760,14 @@ export class App {
         void this.push.reconcile();
       }
     });
+  }
+
+  /** L'entrée de l'espace Folie Events : le programme, sinon les sociétés gérées. */
+  private folieEventEntry(): string | null {
+    if (this.canSeeFolieEvent()) {
+      return '/folie-event';
+    }
+    return this.canSeeFolieEventCompanies() ? '/folie-event/societes' : null;
   }
 
   /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock, sinon ses achats. */

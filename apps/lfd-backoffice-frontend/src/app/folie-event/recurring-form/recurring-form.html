@@ -1,0 +1,223 @@
+<div class="content">
+  <fold-card>
+    <div class="content">
+      <fold-element-title variant="title" title="Le rendez-vous" />
+      <app-fe-text-fields
+        label="Titre"
+        required
+        [value]="draft().title"
+        (valueChange)="set({ title: $event })"
+      />
+      <fold-listbox
+        label="Lieu"
+        placeholder="Choisir un lieu"
+        required
+        [options]="venues()"
+        [value]="draft().venueId"
+        (selectionChange)="set({ venueId: $event })"
+      />
+    </div>
+  </fold-card>
+
+  <fold-card>
+    <div class="content">
+      <fold-element-title variant="title" title="Quand" [subtitle]="cadence()" />
+      <div class="row">
+        <fold-date
+          label="Première date"
+          required
+          [value]="draft().startsOn"
+          (valueChange)="set({ startsOn: $event })"
+        />
+        <fold-date
+          label="Jusqu’au"
+          hint="366 jours au plus."
+          required
+          [value]="draft().endsOn"
+          (valueChange)="set({ endsOn: $event })"
+        />
+        <fold-listbox
+          label="Revient"
+          [options]="cadences"
+          [value]="draft().everyWeeks"
+          (selectionChange)="set({ everyWeeks: $event })"
+        />
+      </div>
+      <div class="row">
+        <fold-time
+          label="Début"
+          required
+          [value]="draft().startTime"
+          (valueChange)="set({ startTime: $event })"
+        />
+        <fold-number-input
+          label="Durée (heures)"
+          required
+          [step]="0.5"
+          [min]="0"
+          [value]="draft().hours"
+          (valueChange)="set({ hours: $event })"
+        />
+        <fold-number-input
+          label="Portes (minutes avant)"
+          integer
+          [min]="0"
+          [value]="draft().doors"
+          (valueChange)="set({ doors: $event })"
+        />
+        <fold-number-input
+          label="Places"
+          required
+          integer
+          [min]="1"
+          [value]="draft().capacity"
+          (valueChange)="set({ capacity: $event })"
+        />
+        <fold-number-input
+          label="Page visible (jours avant)"
+          hint="Vide : dès la publication."
+          optional
+          [min]="0"
+          [value]="draft().pageDaysBefore"
+          (valueChange)="set({ pageDaysBefore: $event })"
+        />
+      </div>
+    </div>
+  </fold-card>
+
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        title="Les thèmes"
+        subtitle="Un seul vaut pour toute la période. Plusieurs se suivent, semaine après semaine, puis recommencent."
+      />
+      @for (themeId of draft().themeIds; track $index; let index = $index) {
+        <div class="theme" data-theme>
+          <fold-listbox
+            [label]="'Semaine ' + (index + 1)"
+            [options]="themes()"
+            [value]="themeId"
+            (selectionChange)="setTheme(index, $event)"
+          />
+          <button
+            foldButton
+            type="button"
+            emphasis="soft"
+            intent="neutral"
+            icon="bin"
+            (click)="removeTheme(index)"
+          >
+            Retirer
+          </button>
+        </div>
+      } @empty {
+        <p class="none">
+          Sans thème, les dates naissent sans affiche : il faudra leur en donner une pour les
+          publier.
+        </p>
+      }
+      <!-- Recréée à chaque ajout : la liste revient vide, prête pour le suivant. -->
+      @for (added of [draft().themeIds.length]; track added) {
+        <fold-listbox
+          label="Ajouter un thème"
+          placeholder="Choisir un thème"
+          [options]="themes()"
+          [value]="null"
+          (selectionChange)="addTheme($event)"
+          data-add-theme
+        />
+      }
+    </div>
+  </fold-card>
+
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        title="Les tarifs"
+        subtitle="Recopiés dans chaque date. Les délais se comptent avant le début."
+      >
+        <button
+          foldButton
+          titleAction
+          type="button"
+          emphasis="outline"
+          icon="plus"
+          (click)="addTicket()"
+          data-add-ticket
+        >
+          Ajouter un tarif
+        </button>
+      </fold-element-title>
+      @for (ticket of draft().tickets; track $index; let index = $index) {
+        <fold-card surface="sunken">
+          <div class="content" data-ticket>
+            <app-fe-text-fields
+              label="Nom du tarif"
+              required
+              [value]="ticket.name"
+              (valueChange)="setTicket(index, { name: $event })"
+            />
+            <div class="row">
+              <fold-input
+                label="Prix (€)"
+                hint="0 pour un billet gratuit."
+                required
+                [errors]="priceErrors(ticket.price)"
+                [value]="ticket.price"
+                (valueChange)="setTicket(index, { price: $event })"
+              />
+              <fold-number-input
+                label="Quota"
+                hint="Vide : sans limite propre."
+                optional
+                integer
+                [min]="1"
+                [value]="ticket.quota"
+                (valueChange)="setTicket(index, { quota: $event })"
+              />
+              <fold-number-input
+                label="Par commande, au plus"
+                required
+                integer
+                [min]="1"
+                [value]="ticket.maxPerOrder"
+                (valueChange)="setTicket(index, { maxPerOrder: $event })"
+              />
+              <fold-number-input
+                label="Vente ouverte (jours avant)"
+                hint="Vide : dès la publication."
+                optional
+                [min]="0"
+                [value]="ticket.openDaysBefore"
+                (valueChange)="setTicket(index, { openDaysBefore: $event })"
+              />
+              <fold-number-input
+                label="Vente fermée (heures avant)"
+                hint="Vide : sans fermeture."
+                optional
+                [value]="ticket.closeHoursBefore"
+                (valueChange)="setTicket(index, { closeHoursBefore: $event })"
+              />
+            </div>
+            <div class="actions">
+              <button
+                foldButton
+                type="button"
+                emphasis="soft"
+                intent="neutral"
+                icon="bin"
+                (click)="removeTicket(index)"
+              >
+                Retirer
+              </button>
+            </div>
+          </div>
+        </fold-card>
+      } @empty {
+        <p class="none">Aucun tarif. Il en faut un pour publier, même gratuit.</p>
+      }
+    </div>
+  </fold-card>
+</div>

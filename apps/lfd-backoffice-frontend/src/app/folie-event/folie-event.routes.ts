@@ -1,0 +1,82 @@
+import { type Routes } from '@angular/router';
+
+import { permissionGuard } from '../auth/permission.guard';
+
+const PROGRAMME_READ = permissionGuard('folie_event_programme:read');
+const PROGRAMME_WRITE = permissionGuard('folie_event_programme:write');
+const SETTINGS_READ = permissionGuard('folie_event_settings:read');
+
+/**
+ * Les routes de l'espace **Folie Events** — la billetterie
+ * (`documentation/folie-event/plan-e1.md`). À ne pas confondre avec
+ * `/evenements`, les journées d'événement du café.
+ *
+ * Chaque écran ne montre que les sociétés que la personne gère : c'est le
+ * serveur qui le tient. Toutes les vues sont paresseuses, ce fichier aussi.
+ */
+export const folieEventRoutes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'evenements' },
+  {
+    path: 'evenements',
+    canActivate: [PROGRAMME_READ],
+    title: 'Événements — Folie Events',
+    loadComponent: () =>
+      import('./ticketed-events-page/ticketed-events-page').then((m) => m.TicketedEventsPage),
+  },
+  {
+    path: 'evenements/:id',
+    canActivate: [PROGRAMME_READ],
+    title: 'Événement — Folie Events',
+    loadComponent: () =>
+      import('./ticketed-event-page/ticketed-event-page').then((m) => m.TicketedEventPage),
+  },
+  {
+    path: 'rendez-vous',
+    canActivate: [PROGRAMME_READ],
+    title: 'Rendez-vous — Folie Events',
+    loadComponent: () =>
+      import('./recurring-events-page/recurring-events-page').then((m) => m.RecurringEventsPage),
+  },
+  {
+    path: 'rendez-vous/nouveau',
+    canActivate: [PROGRAMME_WRITE],
+    title: 'Nouveau rendez-vous — Folie Events',
+    loadComponent: () =>
+      import('./recurring-create-page/recurring-create-page').then((m) => m.RecurringCreatePage),
+  },
+  {
+    path: 'rendez-vous/:id',
+    canActivate: [PROGRAMME_READ],
+    title: 'Rendez-vous — Folie Events',
+    loadComponent: () =>
+      import('./recurring-calendar-page/recurring-calendar-page').then(
+        (m) => m.RecurringCalendarPage,
+      ),
+  },
+  {
+    path: 'rendez-vous/:id/modifier',
+    canActivate: [PROGRAMME_WRITE],
+    title: 'Modifier un rendez-vous — Folie Events',
+    loadComponent: () =>
+      import('./recurring-change-page/recurring-change-page').then((m) => m.RecurringChangePage),
+  },
+  {
+    path: 'lieux',
+    canActivate: [PROGRAMME_READ],
+    title: 'Lieux — Folie Events',
+    loadComponent: () => import('./venues-page/venues-page').then((m) => m.VenuesPage),
+  },
+  {
+    path: 'themes',
+    canActivate: [PROGRAMME_READ],
+    title: 'Thèmes — Folie Events',
+    loadComponent: () => import('./themes-page/themes-page').then((m) => m.ThemesPage),
+  },
+  {
+    path: 'societes',
+    canActivate: [SETTINGS_READ],
+    title: 'Sociétés gérées — Folie Events',
+    loadComponent: () =>
+      import('./company-access-page/company-access-page').then((m) => m.CompanyAccessPage),
+  },
+];

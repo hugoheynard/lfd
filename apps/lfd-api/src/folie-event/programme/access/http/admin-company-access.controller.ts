@@ -1,3 +1,4 @@
+import type { FolieEventCompanyAccessView } from "@lfd/backoffice-contracts";
 import { Controller, Delete, Get, HttpCode, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -7,7 +8,6 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
 import { GetCompanyAccessQuery } from "../application/get-company-access.js";
 import { GrantCompanyAccessCommand } from "../application/grant-company-access.js";
 import { RevokeCompanyAccessCommand } from "../application/revoke-company-access.js";
-import type { CompanyAccessView } from "../application/company-access.views.js";
 
 /**
  * **Qui gère quelle société** (`documentation/folie-event/plan-e1.md`, § 6).
@@ -26,8 +26,8 @@ export class AdminCompanyAccessController {
 
   @Get()
   @AgentRead("Qui gère quelle société dans Folie Event")
-  read(): Promise<CompanyAccessView> {
-    return this.queries.execute<GetCompanyAccessQuery, CompanyAccessView>(
+  read(): Promise<FolieEventCompanyAccessView> {
+    return this.queries.execute<GetCompanyAccessQuery, FolieEventCompanyAccessView>(
       new GetCompanyAccessQuery(),
     );
   }

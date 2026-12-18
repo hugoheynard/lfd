@@ -1,0 +1,24 @@
+<div class="fields">
+  @for (language of languages; track language.key) {
+    @if (multiline()) {
+      <fold-textarea
+        [label]="label() + ' (' + language.name + ')'"
+        [rows]="4"
+        [required]="required() && language.key === 'fr'"
+        [optional]="!required() || language.key === 'en'"
+        [readOnly]="readOnly()"
+        [value]="value()[language.key]"
+        (valueChange)="set(language.key, $event)"
+      />
+    } @else {
+      <fold-input
+        [label]="label() + ' (' + language.name + ')'"
+        [required]="required() && language.key === 'fr'"
+        [optional]="!required() || language.key === 'en'"
+        [readOnly]="readOnly()"
+        [value]="value()[language.key]"
+        (valueChange)="set(language.key, $event)"
+      />
+    }
+  }
+</div>

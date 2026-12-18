@@ -1,0 +1,187 @@
+import type {
+  CancelFolieEventEventPayload,
+  CorrectFolieEventEventPayload,
+  DraftFolieEventEventPayload,
+  DuplicateFolieEventEventPayload,
+  FolieEventEventStatus,
+  PublishFolieEventEventsPayload,
+  SetFolieEventSessionsPayload,
+  SetFolieEventTicketTypesPayload,
+} from "./event.js";
+import type {
+  CorrectFolieEventThemePayload,
+  CorrectFolieEventVenuePayload,
+  DeclareFolieEventThemePayload,
+  DeclareFolieEventVenuePayload,
+  DuplicateFolieEventThemePayload,
+  FolieEventNamedChoice,
+  FolieEventText,
+  FolieEventTextInput,
+  FolieEventTransitionPayload,
+} from "./programme.js";
+
+/** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
+
+export interface FolieEventRecurringTimetable {
+  /** Son jour de semaine est celui de tout le rendez-vous. */
+  readonly startsOn: string;
+  readonly endsOn: string;
+  /** De 1 à 4. */
+  readonly everyWeeks: number;
+  /** `HH:MM`, à l'heure de Paris. */
+  readonly startTime: string;
+  readonly durationMinutes: number;
+  readonly doorsMinutesBefore: number;
+  readonly capacity: number;
+  /** Quand la page de chaque date s'ouvre ; `null` : dès sa publication. */
+  readonly opensMinutesBefore: number | null;
+}
+
+/** Un tarif modèle : ses bornes de vente se comptent en minutes **avant le début**. */
+export interface FolieEventTicketTemplateInput {
+  readonly name: FolieEventTextInput;
+  readonly priceCents: number;
+  readonly quota: number | null;
+  readonly maxPerOrder: number;
+  readonly salesOpenMinutesBefore: number | null;
+  readonly salesCloseMinutesBefore: number | null;
+}
+
+export interface FolieEventTicketTemplateView extends Omit<FolieEventTicketTemplateInput, "name"> {
+  readonly id: string;
+  readonly name: FolieEventText;
+}
+
+export interface FolieEventRecurringEventSummaryView extends Pick<
+  FolieEventRecurringTimetable,
+  "startsOn" | "endsOn" | "everyWeeks" | "startTime"
+> {
+  readonly id: string;
+  readonly legalEntityId: string;
+  readonly title: FolieEventText;
+  readonly venue: FolieEventNamedChoice;
+  readonly version: number;
+}
+
+export interface FolieEventRecurringEventView
+  extends FolieEventRecurringEventSummaryView, FolieEventRecurringTimetable {
+  /** Dans l'ordre ; un seul thème vaut pour toute la période. */
+  readonly rotation: readonly FolieEventNamedChoice[];
+  readonly ticketTypes: readonly FolieEventTicketTemplateView[];
+}
+
+/** La date créée pour un jour, telle que le calendrier la montre. */
+export interface FolieEventCalendarDateView {
+  readonly id: string;
+  readonly number: string;
+  readonly status: FolieEventEventStatus;
+  readonly version: number;
+  /** Le rendez-vous ne la réécrit plus sans qu'on le demande. */
+  readonly handEdited: boolean;
+  readonly theme: FolieEventNamedChoice | null;
+  /** Le jour de sa première séance, s'il n'est plus celui du calendrier. */
+  readonly movedTo: string | null;
+}
+
+export interface FolieEventCalendarDayView {
+  readonly day: string;
+  readonly added: boolean;
+  readonly skipped: boolean;
+  /** Aujourd'hui compris : le calendrier ne s'y change plus. */
+  readonly past: boolean;
+  /** Le thème prévu ; celui de la date peut différer si elle a été retouchée. */
+  readonly theme: (FolieEventNamedChoice & { readonly chosenByHand: boolean }) | null;
+  /** `false` : la nuit du passage à l'heure d'été. Ce jour est à sauter. */
+  readonly startTimeExists: boolean;
+  /** Le rendez-vous a changé depuis : ce jour n'y est plus, sa date reste visible. */
+  readonly outOfPeriod: boolean;
+  /** `null` : pas encore préparée, ou sortie puis revenue, et à préparer de nouveau. */
+  readonly date: FolieEventCalendarDateView | null;
+}
+
+export interface FolieEventRecurringCalendarView {
+  readonly version: number;
+  readonly days: readonly FolieEventCalendarDayView[];
+}
+
+/** Pourquoi une date ne suit pas un changement, ou le bloque. */
+export type FolieEventDateReason = "hand_edited" | "published" | "paused" | "cancelled";
+
+export interface FolieEventPreviewedDateView {
+  readonly id: string;
+  readonly number: string;
+  readonly day: string | null;
+  /** La version à renvoyer en validant. */
+  readonly version: number;
+  /** Pourquoi elle ne suit pas, ou bloque ; `null` si elle suit. */
+  readonly reason: FolieEventDateReason | null;
+}
+
+/** Une date que rien de ce changement ne concerne n'y figure pas. */
+export interface FolieEventRecurringPreviewView {
+  readonly version: number;
+  readonly updated: readonly FolieEventPreviewedDateView[];
+  /** Sorties du calendrier : archivées, elles reviennent si leur jour revient. */
+  readonly setAside: readonly FolieEventPreviewedDateView[];
+  readonly kept: readonly FolieEventPreviewedDateView[];
+  /** Tant qu'il y en a, le changement est refusé. */
+  readonly blocking: readonly FolieEventPreviewedDateView[];
+  /** Les jours qu'il faudra ensuite préparer. */
+  readonly daysToPrepare: readonly string[];
+}
+
+/** Les réglages d'un rendez-vous, tels que l'écran les envoie. */
+export interface FolieEventRecurringPlan extends FolieEventRecurringTimetable {
+  readonly title: FolieEventTextInput;
+  readonly venueId: string;
+  /** La rotation ; vide, aucune date n'a de thème. */
+  readonly themeIds: readonly string[];
+  readonly ticketTypes: readonly FolieEventTicketTemplateInput[];
+}
+
+export interface DeclareFolieEventRecurringEventPayload extends FolieEventRecurringPlan {
+  readonly legalEntityId: string;
+}
+
+export interface PreviewFolieEventRecurringChangePayload extends FolieEventRecurringPlan {
+  readonly version: number;
+}
+
+export interface ChangeFolieEventRecurringEventPayload extends PreviewFolieEventRecurringChangePayload {
+  /** Toutes les dates de l'aperçu, avec la version qu'il montrait. */
+  readonly dates: readonly { readonly id: string; readonly version: number }[];
+}
+
+export interface SkipFolieEventDayPayload {
+  readonly version: number;
+  /** La personne a vu que la date était retouchée, et confirme. */
+  readonly evenIfEdited?: boolean | undefined;
+}
+
+export interface ChooseFolieEventDayThemePayload extends SkipFolieEventDayPayload {
+  /** `null` : le jour reprend le thème de la rotation. */
+  readonly themeId: string | null;
+}
+
+/** Tout ce que les écrans envoient à `/folie-event/admin` : un corps sans contrat ne passe pas. */
+export type FolieEventRequestBody =
+  | FolieEventTransitionPayload
+  | DeclareFolieEventVenuePayload
+  | CorrectFolieEventVenuePayload
+  | DeclareFolieEventThemePayload
+  | CorrectFolieEventThemePayload
+  | DuplicateFolieEventThemePayload
+  | DraftFolieEventEventPayload
+  | CorrectFolieEventEventPayload
+  | SetFolieEventSessionsPayload
+  | SetFolieEventTicketTypesPayload
+  | DuplicateFolieEventEventPayload
+  | PublishFolieEventEventsPayload
+  | CancelFolieEventEventPayload
+  | DeclareFolieEventRecurringEventPayload
+  | PreviewFolieEventRecurringChangePayload
+  | ChangeFolieEventRecurringEventPayload
+  | SkipFolieEventDayPayload
+  | ChooseFolieEventDayThemePayload
+  /** Les poses d'accès, sans corps. */
+  | Readonly<Record<string, never>>;

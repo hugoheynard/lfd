@@ -1,3 +1,12 @@
+import type {
+  CancelFolieEventEventPayload,
+  CorrectFolieEventEventPayload,
+  DraftFolieEventEventPayload,
+  DuplicateFolieEventEventPayload,
+  PublishFolieEventEventsPayload,
+  SetFolieEventSessionsPayload,
+  SetFolieEventTicketTypesPayload,
+} from "@lfd/backoffice-contracts";
 import { addDays } from "@lfd/contracts";
 import { z } from "zod";
 
@@ -38,7 +47,7 @@ export const draftEventSchema = z.strictObject({
   title: localizedInputSchema,
   venueId: choiceId,
   themeId: choiceId,
-});
+}) satisfies z.ZodType<DraftFolieEventEventPayload>;
 export type DraftEventBody = z.infer<typeof draftEventSchema>;
 
 export const eventDetailsSchema = z.strictObject({
@@ -50,7 +59,7 @@ export const eventDetailsSchema = z.strictObject({
   opensAt: momentSchema.nullable(),
   venueId: choiceId,
   themeId: choiceId,
-});
+}) satisfies z.ZodType<CorrectFolieEventEventPayload>;
 export type EventDetailsBody = z.infer<typeof eventDetailsSchema>;
 
 export const eventSessionsSchema = z.strictObject({
@@ -65,7 +74,7 @@ export const eventSessionsSchema = z.strictObject({
       capacity: z.number(),
     }),
   ),
-});
+}) satisfies z.ZodType<SetFolieEventSessionsPayload>;
 export type EventSessionsBody = z.infer<typeof eventSessionsSchema>;
 
 export const eventTicketTypesSchema = z.strictObject({
@@ -81,7 +90,7 @@ export const eventTicketTypesSchema = z.strictObject({
       salesCloseAt: momentSchema.nullable(),
     }),
   ),
-});
+}) satisfies z.ZodType<SetFolieEventTicketTypesPayload>;
 export type EventTicketTypesBody = z.infer<typeof eventTicketTypesSchema>;
 
 const MAX_PUBLISHED_AT_ONCE = 100;
@@ -94,18 +103,18 @@ export const publishEventsSchema = z.strictObject({
     .refine((events) => new Set(events.map(({ id }) => id)).size === events.length, {
       message: "le même événement y est deux fois",
     }),
-});
+}) satisfies z.ZodType<PublishFolieEventEventsPayload>;
 export type PublishEventsBody = z.infer<typeof publishEventsSchema>;
 
 export const cancelEventSchema = z.strictObject({
   version: seenVersionSchema,
   reason: z.string(),
-});
+}) satisfies z.ZodType<CancelFolieEventEventPayload>;
 export type CancelEventBody = z.infer<typeof cancelEventSchema>;
 
 export const duplicateEventSchema = z.strictObject({
   legalEntityId: z.string().min(1),
   day: day.nullable(),
   venueId: choiceId,
-});
+}) satisfies z.ZodType<DuplicateFolieEventEventPayload>;
 export type DuplicateEventBody = z.infer<typeof duplicateEventSchema>;

@@ -1,8 +1,9 @@
+import type { FolieEventRecurringEventSummaryView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
 import { RecurringEventReader } from "../domain/ports/recurring-event.reader.js";
-import { recurringSummaryView, type RecurringEventSummaryView } from "./recurring-event.views.js";
+import { recurringSummaryView } from "./recurring-event.views.js";
 
 export class ListRecurringEventsQuery {
   constructor(
@@ -14,7 +15,7 @@ export class ListRecurringEventsQuery {
 @QueryHandler(ListRecurringEventsQuery)
 export class ListRecurringEventsHandler implements IQueryHandler<
   ListRecurringEventsQuery,
-  readonly RecurringEventSummaryView[]
+  readonly FolieEventRecurringEventSummaryView[]
 > {
   constructor(
     private readonly scopes: CompanyScopes,
@@ -24,7 +25,7 @@ export class ListRecurringEventsHandler implements IQueryHandler<
   async execute({
     legalEntityId,
     staffUserId,
-  }: ListRecurringEventsQuery): Promise<readonly RecurringEventSummaryView[]> {
+  }: ListRecurringEventsQuery): Promise<readonly FolieEventRecurringEventSummaryView[]> {
     const records = await this.reader.list({ legalEntityId }, await this.scopes.of(staffUserId));
     return records.map(recurringSummaryView);
   }

@@ -1,0 +1,8 @@
+<fold-panel-header
+  title="Choisir une affiche"
+  subtitle="Les images viennent de la médiathèque. Déposez-y d’abord celle qui manque."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <app-library-choice [currentUrl]="data().currentUrl ?? ''" (picked)="pick($event)" />
+</fold-panel-body>

@@ -1,3 +1,9 @@
+import type {
+  FolieEventRecurringCalendarView,
+  FolieEventRecurringEventSummaryView,
+  FolieEventRecurringEventView,
+  FolieEventRecurringPreviewView,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -11,18 +17,12 @@ import { transitionSchema, type TransitionBody } from "../../shared/http/program
 import { AddDayCommand } from "../application/add-day.js";
 import { ChangeRecurringEventCommand } from "../application/change-recurring-event.js";
 import { PreviewRecurringChangeQuery } from "../application/preview-recurring-change.js";
-import type { RecurringPreviewView } from "../application/recurring-preview.view.js";
 import { ChooseDayThemeCommand } from "../application/choose-day-theme.js";
 import { DeclareRecurringEventCommand } from "../application/declare-recurring-event.js";
 import { GetRecurringCalendarQuery } from "../application/get-recurring-calendar.js";
 import { GetRecurringEventQuery } from "../application/get-recurring-event.js";
 import { ListRecurringEventsQuery } from "../application/list-recurring-events.js";
 import { PrepareDatesCommand } from "../application/prepare-dates.js";
-import type {
-  RecurringCalendarView,
-  RecurringEventSummaryView,
-  RecurringEventView,
-} from "../application/recurring-event.views.js";
 import { ResumeDayCommand } from "../application/resume-day.js";
 import { SkipDayCommand } from "../application/skip-day.js";
 import {
@@ -54,16 +54,20 @@ export class AdminRecurringEventsController {
   list(
     @Query(new ZodQuery(recurringListSchema)) query: RecurringListQuery,
     @StaffUserId() staffUserId: string,
-  ): Promise<readonly RecurringEventSummaryView[]> {
-    return this.queries.execute<ListRecurringEventsQuery, readonly RecurringEventSummaryView[]>(
-      new ListRecurringEventsQuery(query.legalEntityId, staffUserId),
-    );
+  ): Promise<readonly FolieEventRecurringEventSummaryView[]> {
+    return this.queries.execute<
+      ListRecurringEventsQuery,
+      readonly FolieEventRecurringEventSummaryView[]
+    >(new ListRecurringEventsQuery(query.legalEntityId, staffUserId));
   }
 
   @Get(":id")
   @AgentRead("Un rendez-vous récurrent de Folie Event et ses réglages")
-  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<RecurringEventView> {
-    return this.queries.execute<GetRecurringEventQuery, RecurringEventView>(
+  one(
+    @Param("id") id: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<FolieEventRecurringEventView> {
+    return this.queries.execute<GetRecurringEventQuery, FolieEventRecurringEventView>(
       new GetRecurringEventQuery(id, staffUserId),
     );
   }
@@ -73,8 +77,8 @@ export class AdminRecurringEventsController {
   calendar(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,
-  ): Promise<RecurringCalendarView> {
-    return this.queries.execute<GetRecurringCalendarQuery, RecurringCalendarView>(
+  ): Promise<FolieEventRecurringCalendarView> {
+    return this.queries.execute<GetRecurringCalendarQuery, FolieEventRecurringCalendarView>(
       new GetRecurringCalendarQuery(id, staffUserId),
     );
   }
@@ -99,8 +103,8 @@ export class AdminRecurringEventsController {
     @Param("id") id: string,
     @Body(new ZodBody(previewChangeSchema)) { version, ...plan }: PreviewChangeBody,
     @StaffUserId() staffUserId: string,
-  ): Promise<RecurringPreviewView> {
-    return this.queries.execute<PreviewRecurringChangeQuery, RecurringPreviewView>(
+  ): Promise<FolieEventRecurringPreviewView> {
+    return this.queries.execute<PreviewRecurringChangeQuery, FolieEventRecurringPreviewView>(
       new PreviewRecurringChangeQuery(id, plan, version, staffUserId),
     );
   }

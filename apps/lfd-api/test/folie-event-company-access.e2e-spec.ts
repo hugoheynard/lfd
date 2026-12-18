@@ -6,12 +6,9 @@
  * périmètre se relit en base à chaque requête, il reste fermé tant que rien
  * n'est ouvert, et deux ouvertures simultanées n'écrivent qu'un fait.
  */
+import type { FolieEventCompanyAccessView, FolieEventCompanyView } from "@lfd/backoffice-contracts";
 import type { StaffResource } from "@lfd/backoffice-contracts";
 
-import type {
-  CompanyAccessView,
-  CompanyView,
-} from "../src/folie-event/programme/access/application/company-access.views.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
@@ -80,8 +77,8 @@ async function hireMarie(resource: StaffResource): Promise<string> {
   return person.id;
 }
 
-async function mine(): Promise<readonly CompanyView[]> {
-  return jsonBody<readonly CompanyView[]>(await marie().get(MINE).expect(200));
+async function mine(): Promise<readonly FolieEventCompanyView[]> {
+  return jsonBody<readonly FolieEventCompanyView[]>(await marie().get(MINE).expect(200));
 }
 
 function facts(type: string) {
@@ -172,7 +169,7 @@ describe("Folie Event — le mur entre sociétés", () => {
     const id = await hireMarie("folie_event_settings");
     await admin().put(`${ACCESS}/${id}/companies/${arcs}`).expect(204);
 
-    const view = jsonBody<CompanyAccessView>(await admin().get(ACCESS).expect(200));
+    const view = jsonBody<FolieEventCompanyAccessView>(await admin().get(ACCESS).expect(200));
 
     expect(view.companies).toEqual([
       { id: arcs, name: "La Folie Douce Les Arcs", archived: false },

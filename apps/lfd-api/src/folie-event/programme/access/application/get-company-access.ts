@@ -1,3 +1,7 @@
+import type {
+  FolieEventCompanyAccessView,
+  FolieEventCompanyManagerView,
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { EntitiesInService } from "../../../../legal-entities/channels/readings/entities-in-service.js";
@@ -6,7 +10,6 @@ import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-a
 import { StaffPermissionHolders } from "../../../../staff/directory/domain/staff-permission-holders.js";
 import { CompanyAccessReader } from "../domain/ports/company-access.reader.js";
 import { companiesNamed } from "./company-listing.js";
-import type { CompanyAccessView, CompanyManagerView } from "./company-access.views.js";
 
 export class GetCompanyAccessQuery {}
 
@@ -18,7 +21,7 @@ export class GetCompanyAccessQuery {}
 @QueryHandler(GetCompanyAccessQuery)
 export class GetCompanyAccessHandler implements IQueryHandler<
   GetCompanyAccessQuery,
-  CompanyAccessView
+  FolieEventCompanyAccessView
 > {
   constructor(
     private readonly accesses: CompanyAccessReader,
@@ -28,7 +31,7 @@ export class GetCompanyAccessHandler implements IQueryHandler<
     private readonly inService: EntitiesInService,
   ) {}
 
-  async execute(): Promise<CompanyAccessView> {
+  async execute(): Promise<FolieEventCompanyAccessView> {
     const [managed, holders, inService] = await Promise.all([
       this.accesses.all(),
       this.holders.holdersOf("folie_event_programme:read"),
@@ -43,7 +46,7 @@ export class GetCompanyAccessHandler implements IQueryHandler<
       ...managed.flatMap((row) => row.companyIds),
     ]);
 
-    const managers: CompanyManagerView[] = people.map((staffUserId) => ({
+    const managers: FolieEventCompanyManagerView[] = people.map((staffUserId) => ({
       staffUserId,
       name: authors.nameOf(staffUserId),
       holdsProgramme: holding.has(staffUserId),

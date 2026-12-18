@@ -706,6 +706,10 @@ export const routes: Routes = [
     path: 'folie-shop',
     loadChildren: () => import('./folie-shop/folie-shop.routes').then((m) => m.folieShopRoutes),
   },
+  {
+    path: 'folie-event',
+    loadChildren: () => import('./folie-event/folie-event.routes').then((m) => m.folieEventRoutes),
+  },
 
   {
     // LA DOCUMENTATION — au pied du menu, avec les Réglages : on ne l'ouvre pas

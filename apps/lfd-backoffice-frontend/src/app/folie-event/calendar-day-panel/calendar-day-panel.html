@@ -1,0 +1,112 @@
+<fold-panel-header [title]="title()" [subtitle]="data().recurring.title.fr" closeLabel="Fermer" />
+<fold-panel-body>
+  <div class="content">
+    <div class="state">
+      <fold-badge [content]="status().label" [variant]="status().variant" />
+      @if (notes() !== '') {
+        <span>{{ notes() }}</span>
+      }
+    </div>
+    @if (movedTo(); as moved) {
+      <p class="line">La soirée se tient le {{ moved }}.</p>
+    }
+    @if (day().date; as date) {
+      <a
+        foldButton
+        emphasis="outline"
+        icon="calendar"
+        [routerLink]="['/folie-event/evenements', date.id]"
+        (click)="close()"
+        data-open-event
+      >
+        Ouvrir {{ date.number }}
+      </a>
+    }
+    @if (!day().startTimeExists && !day().skipped) {
+      <fold-callout variant="alert">
+        Cette nuit-là, l’heure de début n’existe pas : on passe à l’heure d’été. Sautez ce jour.
+      </fold-callout>
+    }
+
+    @if (changeable()) {
+      @if (handEdited() && !day().skipped) {
+        <fold-callout variant="warning">
+          Cette date a été modifiée à la main. Pour sauter ce jour ou remplacer son affiche et son
+          texte, confirmez-le.
+        </fold-callout>
+        <fold-checkbox
+          label="Oui, même si la date a été modifiée"
+          [(checked)]="evenIfEdited"
+          data-even-if-edited
+        />
+      }
+      @if (!day().skipped) {
+        @if (themesFailed()) {
+          <fold-callout variant="alert">
+            Les thèmes n’ont pas pu être chargés. Fermez, puis rouvrez ce jour.
+          </fold-callout>
+        } @else {
+          <fold-listbox
+            label="Thème de ce jour"
+            hint="Vide : celui de la rotation."
+            [placeholder]="heldByRotation()"
+            allowClear
+            [options]="themes()"
+            [(value)]="theme"
+          />
+          <button
+            foldButton
+            emphasis="outline"
+            [disabled]="!canSaveTheme()"
+            [loading]="gesture.busy()"
+            (click)="saveTheme()"
+            data-save-theme
+          >
+            Enregistrer le thème
+          </button>
+        }
+      }
+    } @else {
+      <p class="line">Thème : {{ themeName() }}</p>
+      @if (data().canWrite) {
+        <p class="line">
+          Ce jour ne se change plus depuis le calendrier : il est passé, ou sa date se règle sur sa
+          page.
+        </p>
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  @if (changeable()) {
+    @if (day().skipped) {
+      <button
+        foldButton
+        intent="primary"
+        icon="undo"
+        [loading]="gesture.busy()"
+        (click)="resume()"
+        data-resume
+      >
+        Reprendre ce jour
+      </button>
+    } @else {
+      <button
+        foldButton
+        intent="warning"
+        [disabled]="!canSkip()"
+        [loading]="gesture.busy()"
+        (click)="skip()"
+        data-skip
+      >
+        Sauter ce jour
+      </button>
+    }
+  }
+</fold-panel-footer>

@@ -1,6 +1,6 @@
+import type { FolieEventCompanyView } from "@lfd/backoffice-contracts";
 import type { EntitiesInService } from "../../../../legal-entities/channels/readings/entities-in-service.js";
 import type { EntityNames } from "../../../../legal-entities/channels/readings/entity-names.js";
-import type { CompanyView } from "./company-access.views.js";
 
 /**
  * Les sociétés désignées, par nom, archivées comprises et dites telles. Un
@@ -9,7 +9,7 @@ import type { CompanyView } from "./company-access.views.js";
 export async function companiesNamed(
   ids: readonly string[],
   readings: { readonly names: EntityNames; readonly inService: EntitiesInService },
-): Promise<readonly CompanyView[]> {
+): Promise<readonly FolieEventCompanyView[]> {
   if (ids.length === 0) {
     return [];
   }

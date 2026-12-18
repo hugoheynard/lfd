@@ -1,0 +1,88 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title variant="title" title="La fiche" />
+    <app-fe-text-fields
+      label="Titre"
+      required
+      [readOnly]="!editable()"
+      [value]="draft().title"
+      (valueChange)="set({ title: $event })"
+    />
+    <div class="pair">
+      <fold-listbox
+        label="Lieu"
+        placeholder="Aucun lieu"
+        allowClear
+        [hint]="editable() && !venueEditable() ? 'Se change en brouillon.' : undefined"
+        [disabled]="!venueEditable()"
+        [options]="venues()"
+        [value]="draft().venueId"
+        (valueChange)="set({ venueId: $event })"
+      />
+      <fold-listbox
+        label="Thème"
+        hint="En changer recopie son affiche et son texte."
+        placeholder="Sans thème"
+        allowClear
+        [disabled]="!editable()"
+        [options]="themes()"
+        [value]="draft().themeId"
+        (valueChange)="chooseTheme($event)"
+      />
+    </div>
+    <app-fe-text-fields
+      label="Texte"
+      multiline
+      [readOnly]="!editable()"
+      [value]="draft().text"
+      (valueChange)="set({ text: $event })"
+    />
+    <app-fe-poster-field
+      [readOnly]="!editable()"
+      [url]="draft().posterUrl"
+      (urlChange)="set({ posterUrl: $event })"
+    />
+    <fold-input
+      label="Fin de l’adresse de la page"
+      hint="Minuscules, chiffres et tirets. Une ancienne adresse reste à cet événement."
+      required
+      [readOnly]="!editable()"
+      [value]="draft().slug"
+      (valueChange)="set({ slug: $event })"
+    />
+    <div class="pair">
+      <fold-date
+        label="Page visible à partir du"
+        hint="Vide : dès la publication."
+        optional
+        [readOnly]="!editable()"
+        [value]="draft().opensDay"
+        (valueChange)="set({ opensDay: $event })"
+      />
+      <fold-time
+        label="À"
+        optional
+        [readOnly]="!editable()"
+        [value]="draft().opensTime"
+        (valueChange)="set({ opensTime: $event })"
+      />
+    </div>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer la fiche
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

@@ -5,12 +5,9 @@
  * Le vrai Postgres prouve le tout ou rien, les gestes simultanés, les refus de
  * la base, et le mur sur chaque route.
  */
+import type { FolieEventEventSummaryView, FolieEventEventView } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
-import type {
-  EventSummaryView,
-  EventView,
-} from "../src/folie-event/programme/event/application/event.views.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ENTITIES, EVENT_ROOT, eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
@@ -84,8 +81,8 @@ async function ready(legalEntityId: string, venueId: string, title = "Années 80
   await put(id, "ticket-types", { version: 3, ticketTypes: [FREE] }).expect(204);
   return id;
 }
-async function read(id: string): Promise<EventView> {
-  return jsonBody<EventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
+async function read(id: string): Promise<FolieEventEventView> {
+  return jsonBody<FolieEventEventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
 }
 const put = (id: string, part: string, body: object) =>
   admin().put(`${EVENTS}/${id}/${part}`).send(body);
@@ -165,7 +162,7 @@ describe("Folie Event — les états d'un événement", () => {
     const answers = await Promise.all([publishAll(targets), publishAll([...targets].reverse())]);
     expect(answers.map(({ status }) => status)).toEqual([204, 204]);
     const list = await admin().get(`${EVENTS}?status=published`).expect(200);
-    const published = jsonBody<readonly EventSummaryView[]>(list);
+    const published = jsonBody<readonly FolieEventEventSummaryView[]>(list);
     expect(published).toHaveLength(BATCH);
     expect(published.every(({ version }) => version === READY + 1)).toBe(true);
     expect(await facts("published")).toHaveLength(BATCH);

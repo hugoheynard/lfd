@@ -6,12 +6,9 @@
  * numéros sous des créations simultanées, l'adresse jamais reprise, les
  * refus de la base, et le mur sur chaque route.
  */
+import type { FolieEventEventSummaryView, FolieEventEventView } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
-import type {
-  EventSummaryView,
-  EventView,
-} from "../src/folie-event/programme/event/application/event.views.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { EVENT_ROOT, eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
@@ -78,11 +75,13 @@ const theme = (legalEntityId: string, posterUrl: string | null = null) =>
     text: { fr: "Venez en disco" },
   });
 
-async function read(id: string): Promise<EventView> {
-  return jsonBody<EventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
+async function read(id: string): Promise<FolieEventEventView> {
+  return jsonBody<FolieEventEventView>(await admin().get(`${EVENTS}/${id}`).expect(200));
 }
-async function list(query = ""): Promise<readonly EventSummaryView[]> {
-  return jsonBody<readonly EventSummaryView[]>(await admin().get(`${EVENTS}${query}`).expect(200));
+async function list(query = ""): Promise<readonly FolieEventEventSummaryView[]> {
+  return jsonBody<readonly FolieEventEventSummaryView[]>(
+    await admin().get(`${EVENTS}${query}`).expect(200),
+  );
 }
 /** La fiche telle que l'écran la renvoie. */
 async function details(id: string, over: object = {}) {

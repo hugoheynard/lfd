@@ -1,0 +1,110 @@
+<fold-panel-header
+  [title]="held()?.name ?? 'Nouveau thème'"
+  [subtitle]="held() === null ? '' : company()"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="theme" class="content" (submit)="$event.preventDefault(); submit()">
+    @if (archived()) {
+      <fold-callout variant="info">
+        Ce thème est archivé : il ne se choisit plus. Remettez-le en service pour le modifier.
+      </fold-callout>
+    }
+    @if (held() === null) {
+      <fold-listbox
+        label="Société"
+        hint="Pour toujours : un thème ne change pas de société."
+        placeholder="Choisir une société"
+        required
+        [options]="companies()"
+        [value]="draft().legalEntityId"
+        (selectionChange)="set({ legalEntityId: $event })"
+      />
+    }
+    <fold-input
+      label="Nom"
+      required
+      [readOnly]="!editable()"
+      [value]="draft().name"
+      (valueChange)="set({ name: $event })"
+    />
+    <app-fe-poster-field
+      [readOnly]="!editable()"
+      [url]="draft().posterUrl"
+      (urlChange)="set({ posterUrl: $event })"
+    />
+    <app-fe-text-fields
+      label="Texte"
+      multiline
+      [readOnly]="!editable()"
+      [value]="draft().text"
+      (valueChange)="set({ text: $event })"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+  @if (data().canWrite && held() !== null && elsewhere().length > 0) {
+    <div class="copy">
+      <fold-listbox
+        label="Copier vers une autre société"
+        hint="Un thème neuf, sans lien avec celui-ci."
+        placeholder="Choisir une société"
+        [options]="elsewhere()"
+        [value]="copyTo()"
+        (selectionChange)="copyTo.set($event)"
+      />
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        [disabled]="copyTo() === null || gesture.busy()"
+        (click)="copy()"
+        data-copy
+      >
+        Copier
+      </button>
+    </div>
+  }
+
+  @if (data().canWrite && held() !== null && !archived()) {
+    <fold-danger-zone
+      appearance="section"
+      intent="warning"
+      title="Archiver"
+      actionLabel="Archiver"
+      message="Il ne se choisit plus. Les soirées déjà créées gardent son affiche et son texte. On peut le remettre en service."
+      (confirmed)="move('archive')"
+    />
+  }
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  @if (editable()) {
+    <button
+      foldButton
+      type="submit"
+      form="theme"
+      intent="primary"
+      [disabled]="!canSubmit()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      {{ held() === null ? 'Créer' : 'Enregistrer' }}
+    </button>
+  } @else if (data().canWrite) {
+    <button
+      foldButton
+      type="button"
+      intent="primary"
+      icon="undo"
+      [loading]="gesture.busy()"
+      (click)="move('restore')"
+      data-restore
+    >
+      Remettre en service
+    </button>
+  }
+</fold-panel-footer>

@@ -1,0 +1,61 @@
+<fold-page-layout [title]="event()?.title?.fr ?? 'Événement'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Événements"
+    routerLink="/folie-event/evenements"
+  />
+  <p description>{{ event()?.number }} · {{ company() }}</p>
+  @if (event(); as current) {
+    @if (canCopy()) {
+      <div pageActions>
+        <button foldButton emphasis="outline" icon="copy" (click)="copy(current)" data-copy>
+          Copier
+        </button>
+      </div>
+    }
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’événement…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir cet événement"
+        subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (event(); as current) {
+        <div class="content">
+          <app-fe-event-state-card
+            [event]="current"
+            [canWrite]="canWrite()"
+            (changed)="refresh()"
+          />
+          <app-fe-event-details-card
+            [event]="current"
+            [choices]="choices()"
+            [editable]="editable()"
+            [venueEditable]="draftEditable()"
+            (changed)="refresh()"
+          />
+          <app-fe-event-sessions-card
+            [event]="current"
+            [editable]="draftEditable()"
+            (changed)="refresh()"
+          />
+          <app-fe-event-tickets-card
+            [event]="current"
+            [editable]="editable()"
+            (changed)="refresh()"
+          />
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

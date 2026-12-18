@@ -1,3 +1,4 @@
+import type { FolieEventThemeView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -20,7 +21,6 @@ import { DuplicateThemeCommand } from "../application/duplicate-theme.js";
 import { GetThemeQuery } from "../application/get-theme.js";
 import { ListThemesQuery } from "../application/list-themes.js";
 import { RestoreThemeCommand } from "../application/restore-theme.js";
-import type { ThemeSnapshot } from "../domain/entities/theme.js";
 import {
   correctThemeSchema,
   declareThemeSchema,
@@ -44,16 +44,18 @@ export class AdminEventThemesController {
   list(
     @Query(new ZodQuery(programmeListSchema)) filters: ProgrammeListFilters,
     @StaffUserId() staffUserId: string,
-  ): Promise<readonly ThemeSnapshot[]> {
-    return this.queries.execute<ListThemesQuery, readonly ThemeSnapshot[]>(
+  ): Promise<readonly FolieEventThemeView[]> {
+    return this.queries.execute<ListThemesQuery, readonly FolieEventThemeView[]>(
       new ListThemesQuery(filters, staffUserId),
     );
   }
 
   @Get(":id")
   @AgentRead("Un thème de Folie Event")
-  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<ThemeSnapshot> {
-    return this.queries.execute<GetThemeQuery, ThemeSnapshot>(new GetThemeQuery(id, staffUserId));
+  one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventThemeView> {
+    return this.queries.execute<GetThemeQuery, FolieEventThemeView>(
+      new GetThemeQuery(id, staffUserId),
+    );
   }
 
   @Post()

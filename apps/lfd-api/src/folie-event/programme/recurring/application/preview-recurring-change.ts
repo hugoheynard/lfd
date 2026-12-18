@@ -1,3 +1,4 @@
+import type { FolieEventRecurringPreviewView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyScopes } from "../../access/domain/ports/company-scopes.js";
@@ -8,7 +9,7 @@ import { RecurringEventNotFoundError } from "../domain/errors/recurring-errors.j
 import { RecurringEventReader } from "../domain/ports/recurring-event.reader.js";
 import { RecurringChange } from "./recurring-change.js";
 import type { RecurringPlanPayload } from "./recurring-choices.js";
-import { recurringPreviewView, type RecurringPreviewView } from "./recurring-preview.view.js";
+import { recurringPreviewView } from "./recurring-preview.view.js";
 import { RecurringDesk } from "./recurring-support.js";
 
 export class PreviewRecurringChangeQuery {
@@ -24,7 +25,7 @@ export class PreviewRecurringChangeQuery {
 @QueryHandler(PreviewRecurringChangeQuery)
 export class PreviewRecurringChangeHandler implements IQueryHandler<
   PreviewRecurringChangeQuery,
-  RecurringPreviewView
+  FolieEventRecurringPreviewView
 > {
   constructor(
     private readonly scopes: CompanyScopes,
@@ -34,7 +35,7 @@ export class PreviewRecurringChangeHandler implements IQueryHandler<
     private readonly desk: RecurringDesk,
   ) {}
 
-  async execute(query: PreviewRecurringChangeQuery): Promise<RecurringPreviewView> {
+  async execute(query: PreviewRecurringChangeQuery): Promise<FolieEventRecurringPreviewView> {
     const { id, version, staffUserId } = query;
     const scope = await this.scopes.of(staffUserId);
     const record = await this.reader.one(id, scope);

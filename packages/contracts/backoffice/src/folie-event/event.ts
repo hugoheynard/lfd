@@ -1,0 +1,142 @@
+import type {
+  FolieEventMoment,
+  FolieEventNamedChoice,
+  FolieEventText,
+  FolieEventTextInput,
+} from "./programme.js";
+
+/** Les événements tels que `/folie-event/admin/events` les rend et les reçoit. */
+
+export type FolieEventEventStatus = "draft" | "published" | "paused" | "cancelled" | "archived";
+
+/** Le rendez-vous et le jour qui ont créé cette date. */
+export interface FolieEventOriginView {
+  readonly recurringEventId: string;
+  readonly day: string;
+  /** Modifiée à la main : le rendez-vous ne la réécrit plus sans qu'on le demande. */
+  readonly handEdited: boolean;
+}
+
+export interface FolieEventEventSummaryView {
+  readonly id: string;
+  /** `EV-2026-0042`. */
+  readonly number: string;
+  readonly legalEntityId: string;
+  readonly title: FolieEventText;
+  readonly posterUrl: string | null;
+  readonly status: FolieEventEventStatus;
+  readonly version: number;
+  readonly venue: FolieEventNamedChoice | null;
+  readonly theme: FolieEventNamedChoice | null;
+  /** Le début de la première séance, ISO ; `null` sans séance. */
+  readonly startsAt: string | null;
+  readonly sessionCount: number;
+  readonly capacity: number;
+  /** `null` : un événement isolé. */
+  readonly origin: FolieEventOriginView | null;
+}
+
+/** Une séance, dans les mots de la saisie, avec ses instants. */
+export interface FolieEventSessionView {
+  readonly id: string;
+  readonly day: string;
+  readonly startTime: string;
+  readonly durationMinutes: number;
+  readonly doorsMinutesBefore: number;
+  readonly capacity: number;
+  readonly startsAt: string;
+  readonly endsAt: string;
+  /** Plus de places que le lieu n'admet de présents : permis, à signaler. */
+  readonly exceedsVenue: boolean;
+}
+
+export interface FolieEventTicketTypeView {
+  readonly id: string;
+  readonly name: FolieEventText;
+  /** Toutes taxes comprises ; zéro pour un billet gratuit. */
+  readonly priceCents: number;
+  /** `null` : seules les places des séances limitent la vente. */
+  readonly quota: number | null;
+  readonly maxPerOrder: number;
+  readonly salesOpenAt: FolieEventMoment | null;
+  readonly salesCloseAt: FolieEventMoment | null;
+}
+
+export interface FolieEventEventView extends FolieEventEventSummaryView {
+  readonly text: FolieEventText | null;
+  readonly slug: string;
+  /** Le motif, si l'événement est annulé. */
+  readonly cancellationReason: string | null;
+  /** Quand la page devient visible, une fois publiée ; `null` : dès la publication. */
+  readonly opensAt: FolieEventMoment | null;
+  readonly sessions: readonly FolieEventSessionView[];
+  readonly ticketTypes: readonly FolieEventTicketTypeView[];
+}
+
+export interface DraftFolieEventEventPayload {
+  readonly legalEntityId: string;
+  readonly title: FolieEventTextInput;
+  readonly venueId: string | null;
+  /** Son affiche et son texte sont copiés. */
+  readonly themeId: string | null;
+}
+
+export interface CorrectFolieEventEventPayload {
+  readonly version: number;
+  readonly title: FolieEventTextInput;
+  readonly text: FolieEventTextInput | null;
+  readonly posterUrl: string | null;
+  readonly slug: string;
+  readonly opensAt: FolieEventMoment | null;
+  readonly venueId: string | null;
+  readonly themeId: string | null;
+}
+
+export interface FolieEventSessionInput {
+  /** Absent : une séance neuve. */
+  readonly id?: string | undefined;
+  readonly day: string;
+  readonly startTime: string;
+  readonly durationMinutes: number;
+  readonly doorsMinutesBefore: number;
+  readonly capacity: number;
+}
+
+/** Toute la liste : une séance qui n'y est plus est archivée. */
+export interface SetFolieEventSessionsPayload {
+  readonly version: number;
+  readonly sessions: readonly FolieEventSessionInput[];
+}
+
+export interface FolieEventTicketTypeInput {
+  readonly id?: string | undefined;
+  readonly name: FolieEventTextInput;
+  readonly priceCents: number;
+  readonly quota: number | null;
+  readonly maxPerOrder: number;
+  readonly salesOpenAt: FolieEventMoment | null;
+  readonly salesCloseAt: FolieEventMoment | null;
+}
+
+/** Toute la liste, dans l'ordre de la page. */
+export interface SetFolieEventTicketTypesPayload {
+  readonly version: number;
+  readonly ticketTypes: readonly FolieEventTicketTypeInput[];
+}
+
+export interface DuplicateFolieEventEventPayload {
+  readonly legalEntityId: string;
+  /** Obligatoire s'il y a des séances : la première tombera ce jour. */
+  readonly day: string | null;
+  readonly venueId: string | null;
+}
+
+/** Tout ou rien. */
+export interface PublishFolieEventEventsPayload {
+  readonly events: readonly { readonly id: string; readonly version: number }[];
+}
+
+export interface CancelFolieEventEventPayload {
+  readonly version: number;
+  readonly reason: string;
+}

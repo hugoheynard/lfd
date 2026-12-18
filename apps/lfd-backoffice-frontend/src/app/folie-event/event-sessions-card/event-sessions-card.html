@@ -1,0 +1,93 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title
+      variant="title"
+      title="Les séances"
+      subtitle="À l’heure de Paris. Une soirée qui finit à 4 h appartient au jour où elle commence."
+    />
+    @if (exceedsVenue()) {
+      <fold-callout variant="warning">
+        Une séance compte plus de places que le lieu n’admet de personnes en même temps. C’est
+        permis : le maximum se tient à la porte.
+      </fold-callout>
+    }
+    @for (draft of drafts(); track $index; let index = $index) {
+      <div class="row" data-session>
+        <fold-date
+          label="Jour"
+          required
+          [readOnly]="!editable()"
+          [value]="draft.day"
+          (valueChange)="set(index, { day: $event })"
+        />
+        <fold-time
+          label="Début"
+          required
+          [readOnly]="!editable()"
+          [value]="draft.startTime"
+          (valueChange)="set(index, { startTime: $event })"
+        />
+        <fold-number-input
+          label="Durée (heures)"
+          required
+          [step]="0.5"
+          [min]="0"
+          [readOnly]="!editable()"
+          [value]="draft.hours"
+          (valueChange)="set(index, { hours: $event })"
+        />
+        <fold-number-input
+          label="Portes (minutes avant)"
+          integer
+          [min]="0"
+          [readOnly]="!editable()"
+          [value]="draft.doors"
+          (valueChange)="set(index, { doors: $event })"
+        />
+        <fold-number-input
+          label="Places"
+          required
+          integer
+          [min]="1"
+          [readOnly]="!editable()"
+          [value]="draft.capacity"
+          (valueChange)="set(index, { capacity: $event })"
+        />
+        @if (editable()) {
+          <button
+            foldButton
+            type="button"
+            emphasis="soft"
+            intent="neutral"
+            icon="bin"
+            (click)="remove(index)"
+          >
+            Retirer
+          </button>
+        }
+      </div>
+    } @empty {
+      <p class="none">Aucune séance. Il en faut une à venir pour publier.</p>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button foldButton type="button" emphasis="outline" icon="plus" (click)="add()" data-add>
+          Ajouter une séance
+        </button>
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer les séances
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

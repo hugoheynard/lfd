@@ -1,0 +1,57 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="État" [subtitle]="explanation()">
+      <fold-badge titleAction [content]="label()" [variant]="variant()" />
+    </fold-element-title>
+
+    @if (event().cancellationReason; as reason) {
+      <fold-callout variant="alert">Motif de l’annulation : {{ reason }}</fold-callout>
+    }
+    @if (event().origin; as origin) {
+      <p class="origin">
+        Date du
+        <a [routerLink]="['/folie-event/rendez-vous', origin.recurringEventId]">rendez-vous</a>
+        pour le {{ originDay() }}.
+        {{
+          origin.handEdited
+            ? 'Modifiée à la main : les changements du rendez-vous ne la touchent plus.'
+            : 'Elle suit les changements du rendez-vous tant que personne ne la modifie.'
+        }}
+      </p>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (moves().length > 0 || cancellable()) {
+      <div class="actions">
+        @for (move of moves(); track move.move) {
+          <button
+            foldButton
+            [intent]="move.intent"
+            [emphasis]="move.intent === 'primary' ? 'solid' : 'outline'"
+            [disabled]="gesture.busy()"
+            (click)="play(move)"
+            [attr.data-move]="move.move"
+          >
+            {{ move.label }}
+          </button>
+        }
+        @if (cancellable()) {
+          <button foldButton intent="danger" emphasis="outline" (click)="cancel()" data-cancel>
+            Annuler l’événement
+          </button>
+        }
+      </div>
+    }
+    @if (archivable()) {
+      <fold-danger-zone
+        appearance="section"
+        intent="warning"
+        title="Archiver"
+        actionLabel="Archiver"
+        message="Pour un brouillon qui ne servira pas. Il se restaure depuis l’onglet des archivés."
+        (confirmed)="play({ move: 'archive', success: 'Événement archivé.' })"
+      />
+    }
+  </div>
+</fold-card>

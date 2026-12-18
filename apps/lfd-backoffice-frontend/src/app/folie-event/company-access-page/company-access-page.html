@@ -1,0 +1,55 @@
+<fold-page-layout icon="company" title="Sociétés gérées" separator>
+  <p description>
+    Chacun ne voit que les soirées, les lieux et les thèmes des sociétés cochées pour lui. Sans
+    aucune société, il ne voit rien.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des accès…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les accès">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (access().managers.length === 0) {
+        <fold-empty-state
+          icon="company"
+          title="Personne n’a encore accès à Folie Events"
+          subtitle="Donnez d’abord le droit « Folie Event — Programme » dans Admin › Rôles. La personne apparaîtra ici."
+        />
+      } @else {
+        <div class="people">
+          @for (manager of access().managers; track manager.staffUserId) {
+            <fold-card>
+              <div class="person">
+                <fold-element-title
+                  variant="title"
+                  [title]="manager.name ?? 'Personne sans nom dans l’annuaire'"
+                />
+                @if (!manager.holdsProgramme) {
+                  <fold-callout variant="warning">
+                    Cette personne n’a pas le droit « Programme » : ses sociétés ne lui ouvrent
+                    rien.
+                  </fold-callout>
+                }
+                <div class="companies">
+                  @for (company of companiesFor(manager); track company.id) {
+                    <fold-checkbox
+                      [label]="company.archived ? company.name + ' (archivée)' : company.name"
+                      [checked]="manager.companyIds.includes(company.id)"
+                      [disabled]="!canWrite() || busy()"
+                      (checkedChange)="toggle(manager, company, $event)"
+                    />
+                  }
+                </div>
+              </div>
+            </fold-card>
+          }
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

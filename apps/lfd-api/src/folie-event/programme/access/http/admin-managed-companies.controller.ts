@@ -1,3 +1,4 @@
+import type { FolieEventCompanyView } from "@lfd/backoffice-contracts";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
@@ -5,7 +6,6 @@ import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { ListMyCompaniesQuery } from "../application/list-my-companies.js";
-import type { CompanyView } from "../application/company-access.views.js";
 
 /**
  * Les sociétés que la personne qui appelle gère : celles pour lesquelles elle
@@ -18,8 +18,8 @@ export class AdminManagedCompaniesController {
 
   @Get()
   @AgentRead("Les sociétés que je gère dans Folie Event")
-  mine(@StaffUserId() staffUserId: string): Promise<readonly CompanyView[]> {
-    return this.queries.execute<ListMyCompaniesQuery, readonly CompanyView[]>(
+  mine(@StaffUserId() staffUserId: string): Promise<readonly FolieEventCompanyView[]> {
+    return this.queries.execute<ListMyCompaniesQuery, readonly FolieEventCompanyView[]>(
       new ListMyCompaniesQuery(staffUserId),
     );
   }
