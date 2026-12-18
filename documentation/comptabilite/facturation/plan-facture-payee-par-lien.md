@@ -134,7 +134,7 @@ alors qu'un PDF ne se réémet pas.
   d'envoi.
 - `onRefundOutcome` : un remboursement d'une facture se fait **par avoir**,
   pas depuis le lien. Le sujet enregistre l'issue et sonne la cloche ; il ne
-  défait pas le règlement (à confirmer, § 8).
+  défait pas le règlement (décidé par Hugo le 2026-12-18, § 8).
 - `describe` : « Facture F-… — <payeur> », lien vers la fiche de la facture.
 - Compte encaisseur : `lfc-stripe` (`CardAccountDefaults`).
 
@@ -164,8 +164,7 @@ jamais resserrer ; rollback : resserrer, refusé tant qu'une ligne
 Libellé : « carte bancaire, par lien ».
 
 Les gardes de `collection-means-payer.ts` restent : un client public (Chorus)
-ne passe pas en `card_link` (il paie par mandat administratif) — à confirmer
-§ 8.
+ne passe pas en `card_link` (il paie par mandat administratif) — décidé par Hugo le 2026-12-18.
 
 ### 5.2 L'émission
 
@@ -225,13 +224,13 @@ prélèvement.
 
 Chaque lot est déployable seul : I1 sans I2 n'émet aucune facture 48 à payer.
 
-## 8. Questions ouvertes
+## 8. Questions tranchées et ouvertes
 
-| Question                                              | Proposition                                                                              |
+| Question                                              | Décision                                                                                 |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Un client public peut-il choisir la carte par lien ?  | non (Chorus) ; à confirmer par Hugo                                                      |
+| Un client public peut-il choisir la carte par lien ?  | **non** (Chorus) — décidé par Hugo le 2026-12-18                                         |
 | Échéance d'une facture à payer par carte              | la même que le virement du payeur                                                        |
-| Relance d'une facture par lien non payée à l'échéance | plus tard ; la cloche des impayés suffit                                                 |
+| Relance d'une facture par lien non payée à l'échéance | **plus tard** ; la cloche des impayés suffit — décidé par Hugo le 2026-12-18             |
 | Remboursement d'un paiement de facture                | par avoir seulement ; le lien n'est pas défait                                           |
 | Code 48 sans avis du cabinet                          | décidé par Hugo le 2026-12-18 ; constante unique, changeable avant la mise en production |
 
@@ -248,7 +247,7 @@ payée » : `invoicing/invoice/domain/services/invoice-request-refusals.ts`
 `acquitted`). I0 les ajoute : la distinction se fait sur le **déjà-payé**
 (BT-113), pas sur le code. 48 + déjà-payé = acquittée ; 48 sans = à payer.
 Une facture 48 à payer d'un payeur public est **refusée** par le filet tant
-que § 8 n'a pas tranché.
+— décidé par Hugo le 2026-12-18 (§ 8).
 
 **B2 — l'invariant vit dans `invoice-prepayment.ts`**, fichier du chantier
 « facture carte regroupée », pas encore commité. Aujourd'hui
