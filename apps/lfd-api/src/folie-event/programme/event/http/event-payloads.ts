@@ -4,6 +4,7 @@ import type {
   DraftFolieEventEventPayload,
   DuplicateFolieEventEventPayload,
   PublishFolieEventEventsPayload,
+  SetFolieEventOfferQuotaPayload,
   SetFolieEventSessionsPayload,
   SetFolieEventTicketTypesPayload,
 } from "@lfd/backoffice-contracts";
@@ -115,7 +116,7 @@ export type CancelEventBody = z.infer<typeof cancelEventSchema>;
 export const offerQuotaSchema = z.strictObject({
   version: seenVersionSchema,
   offerQuota: z.number().int().nullable(),
-});
+}) satisfies z.ZodType<SetFolieEventOfferQuotaPayload>;
 export type OfferQuotaBody = z.infer<typeof offerQuotaSchema>;
 
 export const duplicateEventSchema = z.strictObject({

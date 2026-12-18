@@ -1,0 +1,99 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les billets offerts"
+      subtitle="Ils prennent une place comme un billet vendu."
+    />
+    <form class="quota" (submit)="$event.preventDefault(); save()">
+      <fold-number-input
+        label="Quota d’offerts"
+        hint="Vide : sans quota. Les billets annulés n’y comptent plus."
+        optional
+        integer
+        [min]="0"
+        [readOnly]="!canSetQuota()"
+        [(value)]="quota"
+      />
+      @if (canSetQuota()) {
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer le quota
+        </button>
+      }
+    </form>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+
+    @if (canReadReport()) {
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement du bilan…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Le bilan n’a pas pu être lu">
+            <button foldButton (click)="load()" data-retry>Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (offered(); as tally) {
+            @if (event().offerQuota; as max) {
+              <fold-meter
+                label="Offerts"
+                [value]="tally.count"
+                [max]="max"
+                [tone]="tally.count >= max ? 'alert' : 'accent'"
+              />
+            }
+            <p class="summary" data-summary>{{ offeredSummary() }}</p>
+          }
+          <div class="split">
+            <section class="group" aria-labelledby="offers-by-reason">
+              <fold-element-title
+                variant="caps"
+                title="Par motif"
+                [level]="3"
+                headingId="offers-by-reason"
+              />
+              <ul class="lines">
+                @for (line of byReason(); track line.key) {
+                  <li class="line" data-reason>
+                    <span>{{ line.label }}</span
+                    ><span class="summary">{{ line.summary }}</span>
+                  </li>
+                } @empty {
+                  <li class="summary">Aucun billet offert.</li>
+                }
+              </ul>
+            </section>
+            <section class="group" aria-labelledby="offers-by-staff">
+              <fold-element-title
+                variant="caps"
+                title="Par personne de l’équipe"
+                [level]="3"
+                headingId="offers-by-staff"
+              />
+              <ul class="lines">
+                @for (line of byStaff(); track line.key) {
+                  <li class="line" data-staff>
+                    <span>{{ line.label }}</span
+                    ><span class="summary">{{ line.summary }}</span>
+                  </li>
+                } @empty {
+                  <li class="summary">Aucun billet offert.</li>
+                }
+              </ul>
+            </section>
+          </div>
+        }
+      }
+    }
+  </div>
+</fold-card>

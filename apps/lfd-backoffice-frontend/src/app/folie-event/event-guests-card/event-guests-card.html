@@ -1,0 +1,99 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les inscrits"
+      subtitle="Inscriptions et billets offerts, les plus récents d’abord."
+    >
+      @if (canOffer()) {
+        <button titleAction foldButton emphasis="outline" icon="plus" (click)="offer()" data-offer>
+          Offrir des billets
+        </button>
+      }
+    </fold-element-title>
+    <fold-search
+      placeholder="Nom ou e-mail"
+      ariaLabel="Chercher un inscrit par nom ou e-mail"
+      clearLabel="Effacer la recherche"
+      [value]="search()"
+      (searchChange)="find($event)"
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des inscrits…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les inscrits n’ont pas pu être lus">
+          <button foldButton (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @for (row of rows(); track row.guest.kind + row.guest.id) {
+          <fold-card surface="sunken">
+            <div class="guest" data-guest>
+              <fold-element-title
+                variant="caps"
+                [title]="row.guest.name"
+                [subtitle]="row.subtitle"
+                [level]="3"
+              />
+              <ul class="tickets" [attr.aria-label]="'Billets de ' + row.guest.name">
+                @for (line of row.tickets; track line.ticket.id) {
+                  <li class="ticket" data-ticket>
+                    <span>{{ line.label }}</span>
+                    @if (line.ticket.state === 'valid') {
+                      <fold-badge content="Valide" variant="success" />
+                    } @else {
+                      <fold-badge content="Annulé" variant="neutral" />
+                    }
+                    @if (line.cancellable) {
+                      <button
+                        foldButton
+                        type="button"
+                        emphasis="soft"
+                        intent="neutral"
+                        size="sm"
+                        [attr.aria-label]="'Annuler le billet ' + line.ticket.code"
+                        (click)="cancel(row.guest.name, line.ticket)"
+                        data-cancel
+                      >
+                        Annuler ce billet
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          </fold-card>
+        } @empty {
+          @if (search() === '') {
+            <fold-empty-state
+              title="Personne pour l’instant"
+              subtitle="Les inscriptions et les billets offerts s’affichent ici."
+            >
+              <fold-icon empty-icon name="team" />
+            </fold-empty-state>
+          } @else {
+            <fold-empty-state
+              title="Aucun inscrit ne répond"
+              subtitle="Essayez une partie du nom ou de l’e-mail."
+            >
+              <fold-icon empty-icon name="search" />
+            </fold-empty-state>
+          }
+        }
+        @if (total() > pageSize) {
+          <fold-paginator
+            [currentPage]="page()"
+            [totalItems]="total()"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[]"
+            [siblingCount]="1"
+            [labels]="paginatorLabels"
+            (pageChange)="page.set($event)"
+          />
+        }
+      }
+    }
+  </div>
+</fold-card>

@@ -37,6 +37,11 @@ export class FolieEventApi {
     );
   }
 
+  /** Un geste qui rend autre chose qu'un identifiant, sous sa clé d'intention. */
+  send<T>(path: readonly string[], body: FolieEventRequestBody, intentKey: string): Promise<T> {
+    return firstValueFrom(this.http.post<T>(urlOf(path), body, intentOptions(intentKey)));
+  }
+
   post<T = void>(path: readonly string[], body: FolieEventRequestBody): Promise<T> {
     return firstValueFrom(this.http.post<T>(urlOf(path), body));
   }

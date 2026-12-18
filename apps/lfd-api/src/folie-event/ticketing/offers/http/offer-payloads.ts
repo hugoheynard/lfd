@@ -1,3 +1,7 @@
+import type {
+  CancelFolieEventTicketPayload,
+  OfferFolieEventTicketsPayload,
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 /** Une liste se saisit, elle ne s'importe pas en masse : au-delà, c'est une erreur de geste. */
@@ -19,10 +23,10 @@ export const offerTicketsSchema = z.strictObject({
       }),
     )
     .max(MAX_RECIPIENTS),
-});
+}) satisfies z.ZodType<OfferFolieEventTicketsPayload>;
 export type OfferTicketsBody = z.infer<typeof offerTicketsSchema>;
 
 export const cancelTicketSchema = z.strictObject({
   reason: z.string(),
-});
+}) satisfies z.ZodType<CancelFolieEventTicketPayload>;
 export type CancelTicketBody = z.infer<typeof cancelTicketSchema>;

@@ -54,6 +54,24 @@
             [editable]="editable()"
             (changed)="refresh()"
           />
+          <app-fe-event-seats-card [eventId]="current.id" [revision]="ticketing()" />
+          @if (canReadGuests() || canWrite()) {
+            <app-fe-event-offers-card
+              [event]="current"
+              [revision]="ticketing()"
+              [canReadReport]="canReadGuests()"
+              [canSetQuota]="canWrite()"
+              (changed)="refresh()"
+            />
+          }
+          @if (canReadGuests()) {
+            <app-fe-event-guests-card
+              [event]="current"
+              [revision]="ticketing()"
+              [canWrite]="canWriteGuests()"
+              (changed)="ticketsMoved()"
+            />
+          }
         </div>
       }
     }

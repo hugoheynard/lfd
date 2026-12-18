@@ -1,0 +1,29 @@
+<fold-panel-header title="Annuler ce billet" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="cancel-ticket" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-callout variant="warning">
+      C’est définitif : le billet ne passera plus la porte. Sa place revient à la vente si la séance
+      n’a pas commencé.
+    </fold-callout>
+    <fold-textarea label="Motif" required [rows]="3" [(value)]="reason" />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Garder le billet
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="cancel-ticket"
+    intent="danger"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Annuler ce billet
+  </button>
+</fold-panel-footer>

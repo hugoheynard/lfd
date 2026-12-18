@@ -1,0 +1,65 @@
+import { inject, Injectable } from '@angular/core';
+import type {
+  CancelFolieEventTicketPayload,
+  FolieEventGuestsPageView,
+  FolieEventOfferedTicketsView,
+  FolieEventOfferReportView,
+  FolieEventSeatsView,
+  OfferFolieEventTicketsPayload,
+  SetFolieEventOfferQuotaPayload,
+} from '@lfd/backoffice-contracts';
+
+import { FolieEventApi } from './folie-event-api';
+
+const EVENTS = 'events';
+
+/** Une page des inscrits : une recherche par nom ou e-mail, et une fenêtre. */
+export interface GuestsQuery {
+  readonly q: string;
+  readonly offset: number;
+  readonly limit: number;
+}
+
+/**
+ * **La billetterie vue par l'équipe** (`plan-e2.md`, § 8.2) : les places, les
+ * inscrits, les billets offerts et leur bilan, l'annulation d'un billet.
+ */
+@Injectable({ providedIn: 'root' })
+export class TicketingService {
+  private readonly api = inject(FolieEventApi);
+
+  seats(eventId: string): Promise<FolieEventSeatsView> {
+    return this.api.get([EVENTS, eventId, 'seats']);
+  }
+
+  /** Une recherche vide ne part pas : le serveur refuse un `q` vide. */
+  guests(eventId: string, { q, offset, limit }: GuestsQuery): Promise<FolieEventGuestsPageView> {
+    const text = q.trim();
+    return this.api.get([EVENTS, eventId, 'guests'], {
+      q: text === '' ? undefined : text,
+      offset: String(offset),
+      limit: String(limit),
+    });
+  }
+
+  /** Tout ou rien, sous la clé d'intention du geste : un double clic n'offre pas deux fois. */
+  offer(
+    eventId: string,
+    payload: OfferFolieEventTicketsPayload,
+    intentKey: string,
+  ): Promise<FolieEventOfferedTicketsView> {
+    return this.api.send([EVENTS, eventId, 'offered-tickets'], payload, intentKey);
+  }
+
+  offerReport(eventId: string): Promise<FolieEventOfferReportView> {
+    return this.api.get([EVENTS, eventId, 'offer-report']);
+  }
+
+  setOfferQuota(eventId: string, payload: SetFolieEventOfferQuotaPayload): Promise<void> {
+    return this.api.put([EVENTS, eventId, 'offer-quota'], payload);
+  }
+
+  async cancelTicket(ticketId: string, payload: CancelFolieEventTicketPayload): Promise<void> {
+    await this.api.post(['tickets', ticketId, 'cancel'], payload);
+  }
+}

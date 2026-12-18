@@ -26,6 +26,9 @@ import { type ProgrammeChoices, ProgrammeService } from '../data/programme.servi
 import { TicketedEventsService } from '../data/ticketed-events.service';
 import { EventCopyPanel, type EventCopyPanelData } from '../event-copy-panel/event-copy-panel';
 import { EventDetailsCard } from '../event-details-card/event-details-card';
+import { EventGuestsCard } from '../event-guests-card/event-guests-card';
+import { EventOffersCard } from '../event-offers-card/event-offers-card';
+import { EventSeatsCard } from '../event-seats-card/event-seats-card';
 import { EventSessionsCard } from '../event-sessions-card/event-sessions-card';
 import { EventStateCard } from '../event-state-card/event-state-card';
 import { EventTicketsCard } from '../event-tickets-card/event-tickets-card';
@@ -33,7 +36,8 @@ import { EventTicketsCard } from '../event-tickets-card/event-tickets-card';
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **Un événement** : son état, sa fiche, ses séances, ses tarifs. Chaque carte
+ * **Un événement** : son état, sa fiche, ses séances, ses tarifs, puis la
+ * billetterie — les places, les offerts, les inscrits. Chaque carte
  * s'enregistre seule ; l'événement est relu ensuite, et les saisies en cours des
  * autres cartes restent.
  */
@@ -42,6 +46,9 @@ type LoadState = 'loading' | 'error' | 'ready';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EventDetailsCard,
+    EventGuestsCard,
+    EventOffersCard,
+    EventSeatsCard,
     EventSessionsCard,
     EventStateCard,
     EventTicketsCard,
@@ -71,6 +78,14 @@ export class TicketedEventPage {
   protected readonly choices = signal<ProgrammeChoices>({ venues: [], themes: [] });
 
   protected readonly canWrite = computed(() => this.permissions.can('folie_event_programme:write'));
+  protected readonly canReadGuests = computed(() =>
+    this.permissions.can('folie_event_guests:read'),
+  );
+  protected readonly canWriteGuests = computed(() =>
+    this.permissions.can('folie_event_guests:write'),
+  );
+  /** Monte quand un billet est offert ou annulé : les cartes de la billetterie se relisent. */
+  protected readonly ticketing = signal(0);
   protected readonly canCopy = computed(
     () => this.canWrite() && companyOptions(this.companies()).length > 0,
   );
@@ -114,6 +129,11 @@ export class TicketedEventPage {
     } catch (error) {
       this.notify.error(error, 'L’événement n’a pas pu être relu : rechargez la page.');
     }
+  }
+
+  /** Un billet offert ou annulé : les places et le bilan changent. */
+  ticketsMoved(): void {
+    this.ticketing.update((count) => count + 1);
   }
 
   async copy(event: FolieEventEventView): Promise<void> {

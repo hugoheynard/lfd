@@ -1,0 +1,26 @@
+.content,
+.guest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.guest {
+  gap: var(--fold-space-sm);
+}
+
+.tickets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}

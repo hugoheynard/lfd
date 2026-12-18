@@ -3,6 +3,8 @@ import type {
   FolieEventCalendarDayView,
   FolieEventCompanyView,
   FolieEventEventView,
+  FolieEventGuestTicketView,
+  FolieEventGuestView,
   FolieEventRecurringEventView,
   FolieEventThemeView,
   FolieEventVenueView,
@@ -122,6 +124,34 @@ export function calendarDay(
     startTimeExists: true,
     outOfPeriod: false,
     date: null,
+    ...change,
+  };
+}
+
+export function guestTicket(
+  change: Partial<FolieEventGuestTicketView> = {},
+): FolieEventGuestTicketView {
+  return {
+    id: 'tk_1',
+    code: 'AB12CD',
+    sessionId: 's_1',
+    startsAt: '2030-01-10T21:00:00.000Z',
+    ticketTypeId: 'tt_1',
+    ticketTypeName: { fr: 'Entrée' },
+    state: 'valid',
+    cancelledAt: null,
+    ...change,
+  };
+}
+
+export function guest(change: Partial<FolieEventGuestView> = {}): FolieEventGuestView {
+  return {
+    kind: 'registration',
+    id: 'reg_1',
+    name: 'Ada Lovelace',
+    email: 'ada@test.fr',
+    at: '2030-01-02T10:00:00.000Z',
+    tickets: [guestTicket()],
     ...change,
   };
 }

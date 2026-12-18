@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { FolieEventEventView } from '@lfd/backoffice-contracts';
+import type { FolieEventEventView, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,9 +8,29 @@ import { company, event, notifyDouble, permissions, settle, venue } from '../__t
 import { EventCopyPanel } from '../event-copy-panel/event-copy-panel';
 import { ProgrammeService } from '../data/programme.service';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import { TicketingService } from '../data/ticketing.service';
 import { TicketedEventPage } from './ticketed-event-page';
 
-async function render(held: FolieEventEventView, copied?: string) {
+const TICKETING = {
+  seats: async () => ({ sessions: [], ticketTypes: [] }),
+  guests: async () => ({ items: [], total: 0, offset: 0, limit: 20 }),
+  offerReport: async () => ({
+    offerQuota: null,
+    offered: { count: 0, valueCents: 0 },
+    cancelledCount: 0,
+    byReason: [],
+    byStaff: [],
+  }),
+};
+
+async function render(
+  held: FolieEventEventView,
+  copied?: string,
+  granted: readonly StaffPermission[] = [
+    'folie_event_programme:read',
+    'folie_event_programme:write',
+  ],
+) {
   const one = vi.fn(async (_id: string) => held);
   const choicesOf = vi.fn(async (_company: string) => ({ venues: [venue('v_1')], themes: [] }));
   const open = vi.fn(() => ({ closed: Promise.resolve(copied) }));
@@ -19,7 +39,8 @@ async function render(held: FolieEventEventView, copied?: string) {
     providers: [
       provideRouter([]),
       provider,
-      permissions('folie_event_programme:read', 'folie_event_programme:write'),
+      permissions(...granted),
+      { provide: TicketingService, useValue: TICKETING },
       { provide: TicketedEventsService, useValue: { one } },
       {
         provide: ProgrammeService,
@@ -44,6 +65,19 @@ describe('TicketedEventPage', () => {
     expect(one).toHaveBeenCalledWith('ev_1');
     expect(choicesOf).toHaveBeenCalledExactlyOnceWith('le_1');
     expect(root.querySelector('app-fe-event-state-card')).not.toBeNull();
+  });
+
+  it('les inscrits ne s’affichent qu’avec leur droit ; les places, toujours', async () => {
+    const without = await render(event());
+    expect(without.root.querySelector('app-fe-event-seats-card')).not.toBeNull();
+    expect(without.root.querySelector('app-fe-event-guests-card')).toBeNull();
+    TestBed.resetTestingModule();
+    const granted = await render(event(), undefined, [
+      'folie_event_programme:read',
+      'folie_event_guests:read',
+    ]);
+    expect(granted.root.querySelector('app-fe-event-guests-card')).not.toBeNull();
+    expect(granted.root.querySelector('app-fe-event-offers-card')).not.toBeNull();
   });
 
   it('relit l’événement quand une carte a enregistré ; un échec de relecture se dit', async () => {

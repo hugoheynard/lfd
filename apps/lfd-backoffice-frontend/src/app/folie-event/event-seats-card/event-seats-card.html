@@ -1,0 +1,67 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les places"
+      subtitle="Données : inscriptions et billets offerts encore valides."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des places…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les places n’ont pas pu être lues">
+          <button foldButton (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        <section class="group" aria-labelledby="seats-sessions">
+          <fold-element-title
+            variant="caps"
+            title="Par séance"
+            [level]="3"
+            headingId="seats-sessions"
+          />
+          @for (row of sessions(); track row.id) {
+            <div class="row" data-session>
+              <fold-meter
+                [label]="row.label"
+                [value]="row.taken"
+                [max]="row.limit ?? row.taken"
+                [tone]="row.tone"
+              />
+              <span class="summary">{{ row.summary }}</span>
+            </div>
+          } @empty {
+            <p class="none">Aucune séance.</p>
+          }
+        </section>
+        <section class="group" aria-labelledby="seats-types">
+          <fold-element-title
+            variant="caps"
+            title="Par tarif"
+            [level]="3"
+            headingId="seats-types"
+          />
+          @for (row of ticketTypes(); track row.id) {
+            <div class="row" data-ticket-type>
+              @if (row.limit === null) {
+                <span>{{ row.label }}</span>
+              } @else {
+                <fold-meter
+                  [label]="row.label"
+                  [value]="row.taken"
+                  [max]="row.limit"
+                  [tone]="row.tone"
+                />
+              }
+              <span class="summary">{{ row.summary }}</span>
+            </div>
+          } @empty {
+            <p class="none">Aucun tarif.</p>
+          }
+        </section>
+      }
+    }
+  </div>
+</fold-card>

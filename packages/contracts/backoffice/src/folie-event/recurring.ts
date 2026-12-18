@@ -19,6 +19,11 @@ import type {
   FolieEventTextInput,
   FolieEventTransitionPayload,
 } from "./programme.js";
+import type {
+  CancelFolieEventTicketPayload,
+  OfferFolieEventTicketsPayload,
+  SetFolieEventOfferQuotaPayload,
+} from "./ticketing.js";
 
 /** Les rendez-vous tels que `/folie-event/admin/recurring-events` les rend et les reçoit. */
 
@@ -183,5 +188,8 @@ export type FolieEventRequestBody =
   | ChangeFolieEventRecurringEventPayload
   | SkipFolieEventDayPayload
   | ChooseFolieEventDayThemePayload
+  | OfferFolieEventTicketsPayload
+  | CancelFolieEventTicketPayload
+  | SetFolieEventOfferQuotaPayload
   /** Les poses d'accès, sans corps. */
   | Readonly<Record<string, never>>;
