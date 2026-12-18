@@ -1,4 +1,4 @@
-import type { CardInvoiceRetryView } from "@lfd/contracts";
+import { instantToLocal, type CardInvoiceRetryView } from "@lfd/contracts";
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
@@ -16,11 +16,14 @@ import { StatementBuyerReader } from "../../domain/ports/statement-buyer.reader.
 import {
   CARD_INVOICE_AWAITS_REFUND,
   CARD_INVOICE_AWAITS_SETTLEMENT,
+  cardInvoiceGroupedMessage,
   cardInvoiceVerdict,
+  reachesCardGrouping,
   type CardInvoiceVerdict,
 } from "../../domain/services/card-invoicing.js";
 import { prepareCardInvoice, type CardInvoicePreparation } from "../card-invoice-support.js";
 import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
+import { CardGroupingResolver } from "../services/card-grouping-resolver.js";
 import { RefundReconciler } from "../services/refund-reconciler.js";
 import { IssueCardInvoiceCommand } from "./issue-card-invoice.command.js";
 
@@ -29,7 +32,8 @@ import { IssueCardInvoiceCommand } from "./issue-card-invoice.command.js";
  * `facture-carte-et-remboursements.md`).
  *
  * Sous le verrou de la commande : lire (« déjà facturée ? »), juger
- * (`cardInvoiceVerdict`), préparer — tout refus se juge AVANT le numéro
+ * (`cardInvoiceVerdict`, avec la clôture que la facture regroupée attend —
+ * `CardGroupingResolver`), préparer — tout refus se juge AVANT le numéro
  * (`prepareCardInvoice`) — puis émettre par `OrderInvoiceRequests`, ranger l'issue,
  * et rapprocher les remboursements déjà notés (un remboursement partiel
  * d'avant le retrait devient son avoir aussitôt, § 2).
@@ -58,6 +62,7 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
     private readonly requests: OrderInvoiceRequests,
     private readonly outcomes: CardInvoiceOutcomes,
     private readonly reconciler: RefundReconciler,
+    private readonly grouping: CardGroupingResolver,
     private readonly journal: Journal,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -71,7 +76,16 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
       if (candidate === null) {
         throw new OrderToInvoiceNotFoundError(command.orderId);
       }
-      const verdict = cardInvoiceVerdict(candidate);
+      const awaitedClosure = reachesCardGrouping(candidate)
+        ? await this.grouping.awaitedClosureOf(candidate)
+        : null;
+      const verdict = cardInvoiceVerdict(candidate, awaitedClosure);
+      if (verdict === "grouped" && awaitedClosure !== null) {
+        // Elle partira dans la facture de sa période : rien à émettre, rien à
+        // signaler (`plan-facture-carte-regroupee.md`, § 3.3).
+        const closureDay = instantToLocal(awaitedClosure).day;
+        return { outcome: verdict, number: null, message: cardInvoiceGroupedMessage(closureDay) };
+      }
       if (verdict !== "issuable") {
         if (verdict === "already_invoiced") {
           // Le rattrapage d'un rapprochement interrompu ne coûte rien.

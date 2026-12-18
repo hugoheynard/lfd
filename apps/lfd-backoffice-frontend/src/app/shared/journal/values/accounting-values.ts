@@ -31,6 +31,12 @@ export const COLLECTION_MEANS = domain('moyen d’encaissement', {
   bank_transfer: 'Virement bancaire',
 });
 
+/** Comment se facturent les paiements par carte d'un pro : `CARD_GROUPINGS` des contrats. */
+export const CARD_GROUPING = domain('facture des paiements par carte', {
+  per_order: 'À chaque commande',
+  per_period: 'Regroupée',
+});
+
 /** La nature d'une demande de paiement libre — le registre des contrats. */
 export const FREE_CHARGE_NATURE = domain(
   'nature d’une demande de paiement libre',
@@ -271,6 +277,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     SEPA_SCHEME,
     BILLING_RHYTHM_KIND,
     COLLECTION_MEANS,
+    CARD_GROUPING,
     MANDATE_STATUS,
     FREE_CHARGE_NATURE,
     DRAFT_VOIDING_CAUSE,

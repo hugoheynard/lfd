@@ -60,7 +60,7 @@ export class PrismaTransferInvoicesReader extends TransferInvoicesReader {
           invoicePaymentMeansSchema.safeParse(header.paymentMeans).data?.code ?? null,
         payerMovedToTransfer: trace?.payer_moved_to_transfer ?? false,
         isCreditNote: header.type === CREDIT_NOTE,
-        remainingCents: header.totalTtcCents - (header.prepaidCents ?? 0),
+        remainingCents: header.totalTtcCents + header.roundingCents - (header.prepaidCents ?? 0),
         settledByTransferId: settled.get(header.id)?.bankTransferRef ?? null,
         orderIds: trace?.order_ids ?? [],
       };

@@ -79,7 +79,7 @@ function prepaid(): Invoice {
       orders: [{ reference: "ORD-001", receivedOn: "2026-09-29" }],
       dueOn: ISSUED_ON,
       paymentMeans: { code: BANK_CARD },
-      prepayment: { amountCents: TTC, paidOn: "2026-09-28" },
+      prepayment: { amountCents: TTC, paidOn: "2026-09-28", roundingCents: 0 },
     }),
   );
 }

@@ -40,6 +40,7 @@ function header(id: string, overrides: Partial<InvoiceHeader>): InvoiceHeader {
     totalVatCents: 2_000,
     totalTtcCents: 12_000,
     prepaidCents: null,
+    roundingCents: 0,
     paidOn: null,
     correctsInvoiceId: null,
     creditNoteCount: 0,

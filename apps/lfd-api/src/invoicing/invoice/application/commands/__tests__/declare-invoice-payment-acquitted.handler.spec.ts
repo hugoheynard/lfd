@@ -30,7 +30,7 @@ function cardInvoice(id: string, rank: number, prepaidCents: number): Invoice {
   return Invoice.issue({
     ...input,
     paymentMeans: { code: BANK_CARD },
-    prepayment: { amountCents: prepaidCents, paidOn: input.issuedOn },
+    prepayment: { amountCents: prepaidCents, paidOn: input.issuedOn, roundingCents: 0 },
   });
 }
 

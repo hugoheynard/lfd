@@ -6,7 +6,6 @@ import {
   InvoiceTotalsMismatchError,
 } from "../errors/invoice-errors.js";
 import {
-  BANK_CARD,
   SEPA_CREDIT_TRANSFER,
   SEPA_DIRECT_DEBIT,
   type InvoiceLineInput,
@@ -187,46 +186,6 @@ export function assertTransferPayee(means: InvoicePaymentMeans | null, creditorI
       "moyen de paiement",
       "facture au virement sans IBAN de l'entité : renseignez le compte créancier de l'entité " +
         "(Comptabilité › Entités), puis relancez l'émission",
-    );
-  }
-}
-
-/**
- * **La facture acquittée** (BT-113, lot E5a) : la carte et le « déjà payé »
- * vont ensemble — une carte sans encaissement, ou un encaissement sans la
- * carte, n'existe pas ici. Le déjà payé est un entier positif qui ne
- * dépasse pas le TTC, payé au plus tard le jour de l'émission.
- *
- * @throws {InvalidInvoiceError}
- */
-export function assertPrepayment(
-  number: string,
-  issuedOn: string,
-  means: InvoicePaymentMeans | null,
-  prepayment: InvoicePrepayment | null,
-  vat: InvoiceVatBreakdown,
-): void {
-  const field = `déjà payé de ${number}`;
-  if ((means?.code === BANK_CARD) !== (prepayment !== null)) {
-    throw new InvalidInvoiceError(field, "la carte et le montant déjà payé vont ensemble");
-  }
-  if (prepayment === null) {
-    return;
-  }
-  if (!Number.isSafeInteger(prepayment.amountCents) || prepayment.amountCents <= 0) {
-    throw new InvalidInvoiceError(field, "un montant entier positif est attendu");
-  }
-  if (prepayment.amountCents > vat.totalCents) {
-    throw new InvalidInvoiceError(
-      field,
-      `${String(prepayment.amountCents)} c dépassent le TTC de ${String(vat.totalCents)} c`,
-    );
-  }
-  assertCalendarDate("date du paiement", prepayment.paidOn);
-  if (prepayment.paidOn > issuedOn) {
-    throw new InvalidInvoiceError(
-      field,
-      `payée le ${prepayment.paidOn}, après l'émission du ${issuedOn}`,
     );
   }
 }

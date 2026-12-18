@@ -47,4 +47,20 @@ describe('issuedInvoicesSentence', () => {
       '0 facture(s) émise(s), 0 facture(s) signalée(s), 3 déjà émise(s) pour cette période.',
     );
   });
+
+  it('compte à part les factures acquittées par carte', () => {
+    const sentence = issuedInvoicesSentence(
+      report({
+        cardGrouped: {
+          issued: [{ payerCompanyId: 'c1', number: 'F-2' }],
+          blocked: [{ payerCompanyId: 'c2', message: 'refus' }],
+        },
+      }),
+      CLOSES_AT,
+    );
+
+    expect(sentence).toBe(
+      '0 facture(s) émise(s), 0 facture(s) signalée(s), 1 acquittée(s) par carte (1 signalée(s)).',
+    );
+  });
 });

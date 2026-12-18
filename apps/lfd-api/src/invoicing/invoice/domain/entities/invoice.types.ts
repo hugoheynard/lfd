@@ -237,12 +237,20 @@ export function mandateReferenceOf(means: InvoicePaymentMeans | null): string | 
 /**
  * **Ce qui a déjà été payé** à l'émission (BT-113, lot E5a) : une facture
  * carte est ACQUITTÉE — le montant encaissé et le jour (local) de
- * l'encaissement. Le reste dû (BT-115) en découle : TTC − déjà payé.
+ * l'encaissement. Le reste dû (BT-115) en découle : TTC + arrondi − déjà payé.
  */
 export interface InvoicePrepayment {
   readonly amountCents: number;
   /** `AAAA-MM-JJ` — le jour local de l'encaissement. */
   readonly paidOn: string;
+  /**
+   * **L'arrondi** (BT-114), en centimes signés, nul presque partout. Il vit
+   * ici, et nulle part ailleurs, parce qu'il n'existe que sur une facture
+   * acquittée : la TVA d'une facture se calcule une fois sur le total, alors
+   * que les paiements qu'elle constate ont chacun arrondi la leur ; l'arrondi
+   * rapproche le TTC de l'encaissé, il ne change ni la base ni la TVA.
+   */
+  readonly roundingCents: number;
 }
 
 /**

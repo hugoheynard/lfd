@@ -32,6 +32,7 @@ function header(id: string, number: string): InvoiceHeader {
     totalVatCents: 0,
     totalTtcCents: 0,
     prepaidCents: null,
+    roundingCents: 0,
     paidOn: null,
     correctsInvoiceId: null,
     creditNoteCount: 0,

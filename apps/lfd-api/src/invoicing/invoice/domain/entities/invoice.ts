@@ -18,11 +18,11 @@ import {
   assertNothingDueShape,
   assertPaymentMeans,
   assertTransferPayee,
-  assertPrepayment,
   assertSha256,
   assertTotals,
   assertWithinCorrected,
 } from "./invoice-invariants.js";
+import { amountDueCents, assertPrepayment } from "./invoice-prepayment.js";
 import {
   assertCorrectable,
   assertDates,
@@ -281,15 +281,17 @@ export class Invoice {
 
   /**
    * **Acquittée** : payée par carte à la commande, en entier — moyen figé
-   * carte ET déjà payé égal au TTC. Le paiement est un fait bancaire, pas une
-   * déclaration : ni le bureau ni le récap ne peuvent la dire impayée, un
+   * carte ET déjà payé égal au TTC arrondi (BT-114) : rien n'est dû. Le
+   * paiement est un fait bancaire, pas une déclaration : ni le bureau ni le
+   * récap ne peuvent la dire impayée, un
    * remboursement passe par un avoir. Une facture au moyen carte prépayée en
    * partie n'est pas acquittée : son reste se déclare comme les autres.
    */
   get isAcquitted(): boolean {
     return (
       this.state.paymentMeans?.code === BANK_CARD &&
-      this.state.prepayment?.amountCents === this.state.vat.totalCents
+      this.state.prepayment !== null &&
+      amountDueCents(this.state) === 0
     );
   }
 

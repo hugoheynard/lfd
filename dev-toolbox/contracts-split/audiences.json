@@ -209,6 +209,7 @@
   "packages/contracts/backoffice/src/packing-resupplies.ts": "backoffice",
   "packages/contracts/backoffice/src/packing-simple-gestures.ts": "backoffice",
   "packages/contracts/backoffice/src/pay-link-test.ts": "backoffice",
+  "packages/contracts/backoffice/src/payer-card-invoicing.ts": "backoffice",
   "packages/contracts/backoffice/src/payment-link.ts": "backoffice",
   "packages/contracts/backoffice/src/period-quotes.ts": "backoffice",
   "packages/contracts/backoffice/src/price-grid.ts": "backoffice",

@@ -9,6 +9,7 @@ import {
   NoScheduledBillingModeDatesError,
   NotABillingPayerError,
 } from "../../../domain/errors/billing-mode-errors.js";
+import { CardInvoicingChangeBlocksModeChangeError } from "../../../domain/errors/card-invoicing-errors.js";
 import { MeansChangeBlocksModeChangeError } from "../../../domain/errors/payer-change-pending-errors.js";
 import { InvalidBillingRhythmError } from "../../../domain/errors/billing-rhythm-errors.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
@@ -35,6 +36,10 @@ import {
   RecordingPayerLock,
   StorePayerMeansReader,
 } from "./collection-means-doubles.js";
+import {
+  PayerCardInvoicingStore,
+  StorePayerCardInvoicingReader,
+} from "./card-invoicing-doubles.js";
 import { declaredEntity, SettingSteps, StepEntities } from "./mandate-setting-doubles.js";
 
 /** Le 8 octobre 2026, horloge FIXE : la prochaine clôture du mensuel est le 1er novembre. */
@@ -71,6 +76,7 @@ function world(whileWaiting: (means: PayerMeansStore) => void = () => undefined)
   const dates = new ModeDatesStore();
   const payers = new PayerModesStore();
   const means = new PayerMeansStore();
+  const cardInvoicing = new PayerCardInvoicingStore();
   const lock = new RecordingPayerLock(() => {
     whileWaiting(means);
   });
@@ -81,6 +87,7 @@ function world(whileWaiting: (means: PayerMeansStore) => void = () => undefined)
   return {
     dates,
     payers,
+    cardInvoicing,
     lock,
     clock,
     events,
@@ -106,6 +113,7 @@ function world(whileWaiting: (means: PayerMeansStore) => void = () => undefined)
       new InMemoryPayerModes(payers),
       new FixedOrderHistory(new Set([PAYER.companyId])),
       new StorePayerMeansReader(means),
+      new StorePayerCardInvoicingReader(cardInvoicing),
       lock,
       clock,
       ids,
@@ -330,6 +338,34 @@ describe("SetPayerBillingModeHandler — un seul changement en attente, mode et 
     ).rejects.toThrow(MeansChangeBlocksModeChangeError);
     expect(w.lock.locked).toEqual([PAYER.companyId]);
     expect(w.payers.rows).toHaveLength(0);
+    expect(w.events.published).toHaveLength(0);
+  });
+});
+
+describe("SetPayerBillingModeHandler — un réglage de facture carte programmé retient le mode", () => {
+  it("refuse (409) en nommant le réglage, sa date et le geste de sortie, sans rien écrire", async () => {
+    const w = world();
+    w.cardInvoicing.rows.push({
+      id: "card_scheduled",
+      legalEntityId: "le1",
+      payerCompanyId: PAYER.companyId,
+      effectiveFrom: paris("2026-11-01"),
+      grouping: "per_period",
+      reason: "Le client veut une facture par mois",
+      createdAt: NOW,
+      createdByStaffId: "staff_autre",
+      cancelledAt: null,
+      cancelledByStaffId: null,
+    });
+
+    const attempt = w.setPayer.execute(
+      new SetPayerBillingModeCommand("le1", PAYER.companyId, "weekly", "staff_compta"),
+    );
+
+    await expect(attempt).rejects.toThrow(CardInvoicingChangeBlocksModeChangeError);
+    await expect(attempt).rejects.toThrow(
+      /passe déjà à la facture regroupée par période le 1er novembre 2026.*annulez d'abord le changement de facture des paiements par carte programmé/u,
+    );
     expect(w.events.published).toHaveLength(0);
   });
 });

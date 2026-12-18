@@ -1,4 +1,5 @@
 import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
+import { RecordingClosureCardGrouping } from "./card-grouped-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { mandateReferenceOf } from "../../../../../invoicing/channels/body/index.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
@@ -225,6 +226,7 @@ function harness(
     clock,
     uow,
     inHouse,
+    new RecordingClosureCardGrouping(),
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));
@@ -634,6 +636,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
         new FixedClock(AFTER_MOMENT),
         new DirectUnitOfWork(),
         new FixedInHousePayers(),
+        new RecordingClosureCardGrouping(),
       ).execute(other),
     ).rejects.toThrow(NotTheInvoicingEntityError);
   });

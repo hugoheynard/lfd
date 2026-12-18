@@ -7,6 +7,7 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
 import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { PayerChangeLock } from "../../domain/ports/payer-change-lock.js";
+import { PayerCardInvoicingReader } from "../../domain/ports/payer-card-invoicing.reader.js";
 import { PayerCollectionMeansReader } from "../../domain/ports/payer-collection-means.reader.js";
 import { PayerBillingModeRepository } from "../../domain/ports/payer-billing-mode.repository.js";
 import { PayerOrderHistoryReader } from "../../domain/ports/payer-order-history.reader.js";
@@ -34,6 +35,7 @@ export class SetPayerBillingModeHandler implements ICommandHandler<
     readonly payerModes: PayerBillingModeRepository,
     readonly orderHistory: PayerOrderHistoryReader,
     readonly payerMeans: PayerCollectionMeansReader,
+    readonly payerCardInvoicing: PayerCardInvoicingReader,
     readonly lock: PayerChangeLock,
     readonly clock: Clock,
     readonly ids: IdGenerator,

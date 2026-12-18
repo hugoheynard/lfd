@@ -383,6 +383,17 @@ export {
   billingRhythmsCalendarQuerySchema,
   CALENDAR_MONTH_PATTERN,
 } from "./billing-rhythms-calendar.js";
+export {
+  CARD_GROUPINGS,
+  CARD_GROUPING_REASON_MAX,
+  cardGroupingSchema,
+  setPayerCardInvoicingPayloadSchema,
+} from "./payer-card-invoicing.js";
+export type {
+  CardGroupingName,
+  PayerCardInvoicingView,
+  SetPayerCardInvoicingPayload,
+} from "./payer-card-invoicing.js";
 export { inHousePayerPayloadSchema } from "./in-house-payer.js";
 export type { InHousePayerPayload, InHousePayerView } from "./in-house-payer.js";
 export type {

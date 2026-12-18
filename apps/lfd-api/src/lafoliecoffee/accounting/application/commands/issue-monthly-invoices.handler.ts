@@ -15,6 +15,7 @@ import {
   PeriodNotYetInvoiceableError,
 } from "../../domain/errors/monthly-invoice-errors.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
+import { CardGroupedClosureInvoicing } from "../../domain/ports/card-grouped-closure-invoicing.js";
 import { CollectionMandatesReader } from "../../domain/ports/collection-mandates.reader.js";
 import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reader.js";
 import { CreditorReader } from "../../domain/ports/creditor.reader.js";
@@ -114,7 +115,9 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  *   le tableau du pointage ne le range pas non plus ;
  * - interrupteur de l'émission automatique coupé : l'e-mail de la facture est
  *   retenu dans sa transaction (`InvoiceNoticeHolding`), jusqu'à « Envoyer
- *   aux clients ».
+ *   aux clients » ;
+ * - puis les factures regroupées des payeurs qui paient par carte
+ *   (`CardGroupedClosureInvoicing`), à part ; le rapport ne les compte pas.
  *
  * ⚠️ L'échéance est celle du calendrier AU JOUR de l'émission : un lot
  * préparé tard (D4) prélève après elle ; la facture ne se réécrit pas.
@@ -152,6 +155,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
     private readonly inHouse: InHousePayersReader,
+    private readonly cardGrouped: CardGroupedClosureInvoicing,
   ) {}
 
   async execute(command: IssueMonthlyInvoicesCommand): Promise<MonthlyInvoiceReport> {
@@ -181,7 +185,15 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     for (const invoice of plan.toIssue) {
       issues.push(await this.issueFor(invoice, issuance));
     }
-    return report(issuance, issues, invoiced.size, plan.toIssue);
+    // Les factures regroupées des paiements par carte, à part : jamais mêlées
+    // aux bons au compte (`plan-facture-carte-regroupee.md`, § 3.4).
+    const cardGrouped = await this.cardGrouped.issueAt(
+      { id: command.legalEntityId, name: issuance.creditor.name },
+      calendar,
+      closesAt,
+      at,
+    );
+    return report(issuance, issues, invoiced.size, plan.toIssue, cardGrouped);
   }
 
   /** Tout ce qu'on lit avant la première facture — une fois pour tous les payeurs. */

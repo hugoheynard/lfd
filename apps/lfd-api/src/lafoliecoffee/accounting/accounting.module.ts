@@ -5,6 +5,7 @@ import { AdminPeriodQuotesController } from "./http/admin-period-quotes.controll
 import { CompanyInvoicesController } from "./http/company-invoices.controller.js";
 import { BANK_TRANSFER_CONTROLLERS, BANK_TRANSFER_PROVIDERS } from "./bank-transfer.providers.js";
 import { BILLING_MODE_CONTROLLERS, BILLING_MODE_PROVIDERS } from "./billing-mode.providers.js";
+import { CARD_GROUPING_CONTROLLERS, CARD_GROUPING_PROVIDERS } from "./card-grouping.providers.js";
 import { CARD_INVOICE_PROVIDERS } from "./card-invoice.providers.js";
 import { PERIOD_QUOTE_PROVIDERS } from "./period-quote.providers.js";
 import { UNCONFIRMED_DELIVERIES_PROVIDERS } from "./unconfirmed-deliveries.providers.js";
@@ -284,6 +285,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminCompanyPeriodQuotesController,
     CompanyInvoicesController,
     ...BILLING_MODE_CONTROLLERS,
+    ...CARD_GROUPING_CONTROLLERS,
     ...BANK_TRANSFER_CONTROLLERS,
     ...LEDGER_ACCOUNT_CONTROLLERS,
     ...MANUAL_INVOICING_CONTROLLERS,
@@ -381,6 +383,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ...MANUAL_QUOTE_PROVIDERS,
     ...INVOICE_NOTICE_HOLD_PROVIDERS,
     ...CARD_INVOICE_PROVIDERS,
+    ...CARD_GROUPING_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,
     ...UNCONFIRMED_DELIVERIES_PROVIDERS,
     ...ACCOUNTING_ADJUSTMENTS_PROVIDERS,

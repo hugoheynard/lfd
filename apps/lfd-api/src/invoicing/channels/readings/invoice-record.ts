@@ -31,6 +31,8 @@ export interface InvoiceHeader {
   readonly totalVatCents: number;
   readonly totalTtcCents: number;
   readonly prepaidCents: number | null;
+  /** L'arrondi (BT-114), 0 hors facture acquittée : reste dû = TTC + arrondi − déjà payé. */
+  readonly roundingCents: number;
   readonly paidOn: Date | null;
   /** La facture qu'un avoir corrige ; `null` pour une facture. */
   readonly correctsInvoiceId: string | null;

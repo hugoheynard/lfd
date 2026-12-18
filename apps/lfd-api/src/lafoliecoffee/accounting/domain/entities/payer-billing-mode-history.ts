@@ -3,7 +3,9 @@ import {
   PayerBillingModeAlreadyChosenError,
   PayerBillingModeChangePendingError,
 } from "../errors/billing-mode-errors.js";
+import { CardInvoicingChangeBlocksModeChangeError } from "../errors/card-invoicing-errors.js";
 import { MeansChangeBlocksModeChangeError } from "../errors/payer-change-pending-errors.js";
+import type { CardGrouping } from "../value-objects/card-grouping.js";
 import { PayerTimeline, type ModeTimelines } from "../services/payer-timeline.js";
 import { DEFAULT_BILLING_MODE, type BillingMode } from "../value-objects/billing-mode.js";
 import type { CollectionMeans } from "../value-objects/collection-means.js";
@@ -39,11 +41,20 @@ export interface PayerModeChange {
  * jamais eu de commande au compte, par aucun chemin de rattachement. C'est la
  * première condition de l'immédiat ; l'agrégat juge les deux autres.
  * `pendingMeans` — le changement de MOYEN programmé et pas encore en vigueur,
- * s'il y en a un (`le-paiement-par-virement.md`, K1).
+ * s'il y en a un (`le-paiement-par-virement.md`, K1). `pendingCardInvoicing`
+ * — le changement de FACTURE CARTE programmé, s'il y en a un
+ * (`plan-facture-carte-regroupee.md`, § 3.2).
  */
 export interface PayerOpening {
   readonly opening: boolean;
   readonly pendingMeans: PendingMeansChange | null;
+  readonly pendingCardInvoicing: PendingCardInvoicingChange | null;
+}
+
+/** Un changement de facture carte programmé : ce qu'un refus nomme. */
+export interface PendingCardInvoicingChange {
+  readonly grouping: CardGrouping;
+  readonly effectiveFrom: Date;
 }
 
 /** Un changement de moyen programmé : ce qu'un refus nomme. */
@@ -122,6 +133,8 @@ export class PayerBillingModeHistory {
    * @throws {PayerBillingModeChangePendingError} un changement n'a pas encore pris effet.
    * @throws {MeansChangeBlocksModeChangeError} un changement de moyen est programmé (K1) :
    *         le mode déplacerait la clôture où il tombe.
+   * @throws {CardInvoicingChangeBlocksModeChangeError} un changement de facture carte est
+   *         programmé, pour la même raison.
    */
   change(
     mode: BillingMode,
@@ -151,6 +164,13 @@ export class PayerBillingModeHistory {
         this.payer.name,
         payer.pendingMeans.means,
         payer.pendingMeans.effectiveFrom,
+      );
+    }
+    if (payer.pendingCardInvoicing !== null) {
+      throw new CardInvoicingChangeBlocksModeChangeError(
+        this.payer.name,
+        payer.pendingCardInvoicing.grouping,
+        payer.pendingCardInvoicing.effectiveFrom,
       );
     }
     this.entries = [

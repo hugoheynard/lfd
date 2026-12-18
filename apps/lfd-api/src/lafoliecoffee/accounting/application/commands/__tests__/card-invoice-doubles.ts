@@ -26,12 +26,24 @@ import {
 import type { CardInvoiceCandidate } from "../../../domain/services/card-invoicing.js";
 import type { InvoiceSellerFacts } from "../../../domain/services/invoice-issuance-blockers.js";
 import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures.js";
+import { CardGroupingResolver } from "../../services/card-grouping-resolver.js";
 import { RefundReconciler } from "../../services/refund-reconciler.js";
 import { IssueCardInvoiceHandler } from "../issue-card-invoice.handler.js";
 import { ReconcileRefundsHandler } from "../reconcile-refunds.handler.js";
 import { FixedBuyers, FixedCreditors, UlidSequence } from "./collection-doubles.js";
 import { FixedIssuers, MemoryInvoices } from "./monthly-invoice-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
+import {
+  ModeDatesStore,
+  PayerModesStore,
+  StoreModeDatesReader,
+  StorePayerModesReader,
+} from "./billing-mode-doubles.js";
+import { CardGroupedOutcomeStore, StoreCardGroupedOutcomeReader } from "./card-grouped-doubles.js";
+import {
+  PayerCardInvoicingStore,
+  StorePayerCardInvoicingReader,
+} from "./card-invoicing-doubles.js";
 
 /**
  * Doublés de la facture carte et du rapprochement (lots E5a, E5b), chacun
@@ -189,6 +201,16 @@ export function cardWorld(at: Date, issuers: readonly InvoiceSellerFacts[] = [SE
     journal,
     events,
     clock,
+    reader,
+  );
+  const cardInvoicing = new PayerCardInvoicingStore();
+  const groupedOutcomes = new CardGroupedOutcomeStore();
+  const grouping = new CardGroupingResolver(
+    new FixedIssuers(issuers),
+    new StorePayerCardInvoicingReader(cardInvoicing),
+    new StoreModeDatesReader(new ModeDatesStore()),
+    new StorePayerModesReader(new PayerModesStore()),
+    new StoreCardGroupedOutcomeReader(groupedOutcomes),
   );
   const handler = new IssueCardInvoiceHandler(
     lock,
@@ -199,6 +221,7 @@ export function cardWorld(at: Date, issuers: readonly InvoiceSellerFacts[] = [SE
     requests,
     outcomes,
     reconciler,
+    grouping,
     journal,
     ids,
     clock,
@@ -218,5 +241,7 @@ export function cardWorld(at: Date, issuers: readonly InvoiceSellerFacts[] = [SE
     handler,
     reconcile,
     clock,
+    cardInvoicing,
+    groupedOutcomes,
   };
 }

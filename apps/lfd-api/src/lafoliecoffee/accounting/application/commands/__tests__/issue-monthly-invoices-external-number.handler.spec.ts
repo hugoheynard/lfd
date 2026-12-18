@@ -1,4 +1,5 @@
 import { FixedInHousePayers } from "../../../../account/application/commands/__tests__/in-house-doubles.js";
+import { RecordingClosureCardGrouping } from "./card-grouped-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -139,6 +140,7 @@ function harness() {
     clock,
     uow,
     new FixedInHousePayers(),
+    new RecordingClosureCardGrouping(),
   );
   const run = () => handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, CLOSURE));
   return { reader, invoices, contents, externalNumbers, run };

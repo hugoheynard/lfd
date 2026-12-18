@@ -1,11 +1,14 @@
 import { instantToLocal } from "@lfd/contracts";
+import type { InvoiceVatBreakdown } from "@lfd/money";
 import { Injectable } from "@nestjs/common";
 
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { Invoice } from "../../../../invoicing/channels/body/index.js";
+import { GroupedRefundOrderMissingError } from "../../domain/errors/card-invoice-errors.js";
 import { RefundNotCreditedEvent } from "../../domain/events/refund-not-credited.event.js";
+import { CardInvoicingReader } from "../../domain/ports/card-invoicing.reader.js";
 import { OrderInvoicesReader } from "../../domain/ports/order-invoices.reader.js";
 import {
   RefundCreditLinks,
@@ -13,7 +16,9 @@ import {
   type CreditableRefund,
 } from "../../domain/ports/refunds-to-credit.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
+import { orderCreditablePart } from "../../domain/services/grouped-refund-part.js";
 import type { CitedOrder } from "../../domain/services/guarded-order-references.js";
+import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
 import { OrderInvoiceRequests, type RefundNotCreditedReason } from "./order-invoice-requests.js";
 
 /**
@@ -40,6 +45,15 @@ import { OrderInvoiceRequests, type RefundNotCreditedReason } from "./order-invo
  * vente (A11), il est signalé au journal et à la cloche. Un montant qui
  * dépasse ce que la facture porte encore (un avoir manuel est passé avant)
  * est signalé de même : jamais un avoir faux, jamais une boucle.
+ *
+ * Une facture carte REGROUPÉE (acquittée, plusieurs commandes,
+ * `plan-facture-carte-regroupee.md`, § 8.2) : l'avoir est plafonné à la
+ * **part de la commande** — sa ventilation seule, moins les avoirs qui la
+ * citent déjà (`orderCreditablePart`) — et se ventile sur elle seule ; le
+ * dernier qui la solde en prend le reste exact. Un remboursement au-delà de
+ * sa part est signalé (`exceeds_invoice`), jamais tronqué : celui de la
+ * commande A ne consomme pas la part de B. L'émission borne encore l'avoir
+ * par ce que toute la facture porte, avoirs de toutes ses commandes comptés.
  */
 @Injectable()
 export class RefundReconciler {
@@ -52,6 +66,7 @@ export class RefundReconciler {
     private readonly journal: Journal,
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
+    private readonly cardOrders: CardInvoicingReader,
   ) {}
 
   /** @returns le nombre d'avoirs émis. */
@@ -66,16 +81,30 @@ export class RefundReconciler {
     if (invoice === undefined) {
       return 0;
     }
+    // Les avoirs qui citent CETTE commande (`invoice_order`).
     const notes = pieces.filter((piece) => piece.toState().correctedInvoiceId === invoice.id);
+    const { allNotes, share } = await this.groupedScope(invoice, orderId, notes);
     const orders = await this.citedOf(invoice, orderId);
     let issued = 0;
     for (const refund of pending) {
+      const part =
+        share === null
+          ? null
+          : orderCreditablePart(
+              share,
+              notes.map((note) => note.toState().vat),
+            );
+      if (part !== null && refund.amountCents > part.totalCents) {
+        await this.signal(orderId, invoice, refund, "exceeds_invoice");
+        continue;
+      }
       const outcome = await this.requests.creditNote({
         issuedOn: instantToLocal(this.clock.now()).day,
         corrected: invoice,
-        priorCreditNotes: notes,
+        priorCreditNotes: allNotes,
         orders,
         amountCents: refund.amountCents,
+        ...(part === null ? {} : { part }),
       });
       if (outcome.kind === "not_credited") {
         await this.signal(orderId, invoice, refund, outcome.reason);
@@ -83,9 +112,54 @@ export class RefundReconciler {
       }
       await this.links.link(refund.refundId, outcome.creditNote.id, this.clock.now());
       notes.push(outcome.creditNote);
+      if (allNotes !== notes) {
+        allNotes.push(outcome.creditNote);
+      }
       issued += 1;
     }
     return issued;
+  }
+
+  /**
+   * Sur une facture regroupée : tous ses avoirs — ceux des autres commandes
+   * comptent dans ce que la facture porte encore — et la part de la commande.
+   * Sinon : les avoirs de la commande, et aucune part.
+   */
+  private async groupedScope(
+    invoice: Invoice,
+    orderId: string,
+    notes: Invoice[],
+  ): Promise<{ readonly allNotes: Invoice[]; readonly share: InvoiceVatBreakdown | null }> {
+    const orderIds = (await this.orderIds.orderIdsOf([invoice.id])).get(invoice.id) ?? [];
+    if (!invoice.isPrepaid || orderIds.length < 2) {
+      return { allNotes: notes, share: null };
+    }
+    return {
+      allNotes: await this.creditNotesOf(invoice, orderIds),
+      share: await this.shareOf(orderId, invoice),
+    };
+  }
+
+  /** Les avoirs d'une facture regroupée, quelle que soit la commande qu'ils citent. */
+  private async creditNotesOf(invoice: Invoice, orderIds: readonly string[]): Promise<Invoice[]> {
+    const byId = new Map<string, Invoice>();
+    for (const id of orderIds) {
+      for (const piece of await this.invoices.ofOrder(id)) {
+        if (piece.toState().correctedInvoiceId === invoice.id) {
+          byId.set(piece.id, piece);
+        }
+      }
+    }
+    return [...byId.values()];
+  }
+
+  /** La ventilation de la commande prise seule : ce que sa carte a payé. */
+  private async shareOf(orderId: string, invoice: Invoice): Promise<InvoiceVatBreakdown> {
+    const candidate = await this.cardOrders.candidate(orderId);
+    if (candidate === null) {
+      throw new GroupedRefundOrderMissingError(orderId, invoice.number);
+    }
+    return simulateInvoiceDossier([candidate.frozen]).invoice.vat;
   }
 
   /** Le bon de la commande sur la facture, sa pièce citée au rang de son `invoice_order`. */

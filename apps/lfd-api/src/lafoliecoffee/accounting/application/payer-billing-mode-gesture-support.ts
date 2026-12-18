@@ -12,6 +12,7 @@ import { PayerBillingModeChangedEvent } from "../domain/events/billing-mode.even
 import type { BillingModeDatesReader } from "../domain/ports/billing-mode-dates.reader.js";
 import type { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import type { PayerChangeLock } from "../domain/ports/payer-change-lock.js";
+import type { PayerCardInvoicingReader } from "../domain/ports/payer-card-invoicing.reader.js";
 import type { PayerCollectionMeansReader } from "../domain/ports/payer-collection-means.reader.js";
 import type { PayerBillingModeRepository } from "../domain/ports/payer-billing-mode.repository.js";
 import type { PayerOrderHistoryReader } from "../domain/ports/payer-order-history.reader.js";
@@ -30,6 +31,8 @@ export interface PayerModeGesturePorts {
   readonly orderHistory: PayerOrderHistoryReader;
   /** Le moyen du payeur : un moyen programmé bloque le mode (K1). */
   readonly payerMeans: PayerCollectionMeansReader;
+  /** La facture carte du payeur : un réglage programmé bloque le mode (§ 3.2). */
+  readonly payerCardInvoicing: PayerCardInvoicingReader;
   readonly lock: PayerChangeLock;
   readonly clock: Clock;
   readonly ids: IdGenerator;
@@ -60,9 +63,10 @@ export type PayerModeDecision = (
  * n'écrit rien et ne journalise rien. Sinon l'historique et le fait
  * `payer.billing_mode_changed` partent dans la même transaction.
  *
- * Sous le verrou du payeur (K11), pris AVANT de lire l'historique du mode et
- * celui du moyen : un geste de moyen simultané attend, puis lit ce mode
- * programmé (K1, un seul changement en attente, mode et moyen confondus).
+ * Sous le verrou du payeur (K11), pris AVANT de lire l'historique du mode,
+ * celui du moyen et celui de la facture carte : un geste simultané attend,
+ * puis lit ce mode programmé (K1, un seul changement en attente, mode et
+ * moyen confondus ; le réglage carte refuse de même un mode programmé).
  */
 export async function applyPayerModeGesture(
   ports: PayerModeGesturePorts,
@@ -82,6 +86,7 @@ export async function applyPayerModeGesture(
     const history = await ports.payerModes.load(entity.id, payer);
     const modes = await ports.modeDates.timelinesOf(entity.id);
     const means = pendingOf(await ports.payerMeans.entriesOf(entity.id, payer.id), at);
+    const card = pendingOf(await ports.payerCardInvoicing.entriesOf(entity.id, payer.id), at);
     const change = decide(
       history,
       mode,
@@ -91,6 +96,8 @@ export async function applyPayerModeGesture(
         opening: !(await ports.orderHistory.hasEverOrdered(payer.id)),
         pendingMeans:
           means === null ? null : { means: means.means, effectiveFrom: means.effectiveFrom },
+        pendingCardInvoicing:
+          card === null ? null : { grouping: card.grouping, effectiveFrom: card.effectiveFrom },
       },
     );
     if (change === null) {

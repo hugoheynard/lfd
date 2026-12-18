@@ -100,8 +100,10 @@ const BILLING_FRAMEWORK_ALREADY_PAID = "2";
  * règle BR-FR-08, obligatoire). Lettre : la nature de l'opération (`B` bien —
  * la livraison facturée est accessoire au bien, pas une prestation `M`).
  * Chiffre : `2` facture déjà payée — la facture carte acquittée EN ENTIER
- * (E5a) : le cadre impose BT-113 = BT-112 et un net à payer nul ; sinon `1`,
- * le dépôt d'une facture, déjà-payé partiel compris.
+ * (E5a) : BR-FR-CO-09 impose BT-113 = BT-112 et un net à payer nul ; sinon `1`,
+ * le dépôt d'une facture, déjà-payé partiel compris. Une facture qui porte un
+ * arrondi (BT-114) a BT-113 = BT-112 + BT-114 : même soldée, elle est en `1`,
+ * le seul cadre où BR-FR-CO-09 admet BT-113 ≠ BT-112.
  */
 export function billingFramework(state: InvoiceHead): string {
   const fullyPaid = state.prepayment?.amountCents === state.vat.totalCents;

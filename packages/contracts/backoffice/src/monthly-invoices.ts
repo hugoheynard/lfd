@@ -195,4 +195,12 @@ export interface MonthlyInvoiceReportView {
   readonly unbillableOrders: number;
   /** Devis de période rangés par ce passage (P2 bis) ; absent d'une réponse d'avant. */
   readonly quoted?: number;
+  /**
+   * Les factures des paiements par carte regroupées de cette clôture,
+   * comptées à part : acquittées, rien n'y est dû. Absent d'une réponse d'avant.
+   */
+  readonly cardGrouped?: {
+    readonly issued: readonly { readonly payerCompanyId: string; readonly number: string }[];
+    readonly blocked: readonly { readonly payerCompanyId: string; readonly message: string }[];
+  };
 }

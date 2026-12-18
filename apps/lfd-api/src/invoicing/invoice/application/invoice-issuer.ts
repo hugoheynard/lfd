@@ -131,6 +131,7 @@ export class InvoiceIssuer extends Invoices {
       request.corrected,
       request.priorCreditNotes,
       request.amountCents,
+      request.part,
     );
     const at = this.clock.now();
     return this.uow.run(async () => {

@@ -2,6 +2,7 @@ import type { IssuanceReadiness } from "../../../invoicing/channels/readings/ind
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import type { StatementBuyer } from "../domain/entities/billing-statement.js";
+import type { CardGroupedIssue } from "../domain/ports/card-grouped-closure-invoicing.js";
 import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-outcomes.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import { periodLabelOf } from "../domain/services/invoicing-closures.js";
@@ -13,7 +14,10 @@ import { ACCOUNT_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-or
 import { publicInvoiceDueOn } from "../../../invoicing/channels/documents/index.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
-import type { MonthlyInvoiceReport } from "../domain/services/monthly-invoice-report.js";
+import type {
+  CardGroupedReport,
+  MonthlyInvoiceReport,
+} from "../domain/services/monthly-invoice-report.js";
 import {
   invoicePaymentMeansOf,
   type PayerInvoicePlan,
@@ -185,6 +189,7 @@ export function report(
   issues: readonly PayerIssue[],
   alreadyInvoiced: number,
   invoices: readonly PayerInvoicePlan[],
+  cardGrouped: readonly CardGroupedIssue[],
 ): MonthlyInvoiceReport {
   return {
     periodClosesAt: issuance.period.closesAt.toISOString(),
@@ -203,6 +208,26 @@ export function report(
     alreadyInvoiced,
     unbillableOrders: invoices.reduce((sum, invoice) => sum + invoice.unbillable.length, 0),
     quoted: issues.filter((issue) => issue.kind === "quoted").length,
+    cardGrouped: cardGroupedReportOf(cardGrouped),
+  };
+}
+
+/**
+ * Les regroupées émises PAR CE PASSAGE et les payeurs signalés ; une issue
+ * déjà émise ou vide n'y figure pas.
+ */
+export function cardGroupedReportOf(issues: readonly CardGroupedIssue[]): CardGroupedReport {
+  return {
+    issued: issues.flatMap((issue) =>
+      issue.kind === "issued"
+        ? [{ payerCompanyId: issue.payerCompanyId, number: issue.number }]
+        : [],
+    ),
+    blocked: issues.flatMap((issue) =>
+      issue.kind === "blocked"
+        ? [{ payerCompanyId: issue.payerCompanyId, message: issue.message }]
+        : [],
+    ),
   };
 }
 

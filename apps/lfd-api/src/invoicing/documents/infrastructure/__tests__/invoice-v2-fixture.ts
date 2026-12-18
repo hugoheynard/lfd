@@ -58,6 +58,8 @@ const fixtureRowSchema = z
     nothingDue: z.boolean().default(false),
     prepaidCents: z.number().int().nullable(),
     paidOn: day.nullable(),
+    // Les pièces de la fixture précèdent l'arrondi : aucune n'en porte.
+    roundingCents: z.number().int().default(0),
     budgetCommitmentNumber: z.string().nullable(),
     budgetCommitmentServiceCode: z.string().nullable(),
     bodyVersion: z.number().int(),

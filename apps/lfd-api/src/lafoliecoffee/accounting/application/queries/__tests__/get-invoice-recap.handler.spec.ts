@@ -62,7 +62,7 @@ const CARD = Invoice.issue(
     number: InvoiceNumber.compose("LFD", 2026, 2),
     buyer: { ...BUYER, companyId: "c_card", name: "Café Rouge", legalForm: "SAS" },
     paymentMeans: { code: "48" },
-    prepayment: { amountCents: 100, paidOn: "2026-09-12" },
+    prepayment: { amountCents: 100, paidOn: "2026-09-12", roundingCents: 0 },
   }),
 );
 const NO_MANDATE = Invoice.issue(
@@ -282,7 +282,7 @@ describe("recapRowOf — acquitted", () => {
         id: "inv_7",
         number: InvoiceNumber.compose("LFD", 2026, 7),
         paymentMeans: { code: "48" },
-        prepayment: { amountCents: ttc, paidOn: DEBIT.toState().issuedOn },
+        prepayment: { amountCents: ttc, paidOn: DEBIT.toState().issuedOn, roundingCents: 0 },
       }),
     );
     const rowOf = (invoice: Invoice): boolean | undefined =>

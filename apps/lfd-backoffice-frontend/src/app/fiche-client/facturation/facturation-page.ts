@@ -30,6 +30,7 @@ import { AdminOrdersService } from '../../commandes/orders.service';
 import { IssuedInvoicesService } from '../../comptabilite/issued-invoices.service';
 import { NotifyService } from '../../notify.service';
 import { periodCsv, periodFileName } from './billing-csv';
+import { CardInvoicingChoice } from '../card-invoicing-choice/card-invoicing-choice';
 import { CycleStatementCard } from './cycle-statement-card/cycle-statement-card';
 import { CollectionReturnsCard } from '../collection-returns-card/collection-returns-card';
 import { DetachedUnpaidCard } from '../detached-unpaid-card/detached-unpaid-card';
@@ -75,6 +76,7 @@ const ORDERS_WINDOW = 200;
   selector: 'app-client-facturation-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CardInvoicingChoice,
     CollectionReturnsCard,
     CycleStatementCard,
     DetachedUnpaidCard,
