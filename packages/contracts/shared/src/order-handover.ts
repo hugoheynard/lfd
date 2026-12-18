@@ -154,7 +154,7 @@ export interface ShopTillSettlementView {
 
 /**
  * **Une commande réglée hors de notre système**, par mode
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 4) :
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.4) :
  *
  * - `shop_till` — à encaisser à la caisse de la boutique, au retrait ;
  * - `shop_till_prepaid` — déjà réglée à la caisse de la boutique ;

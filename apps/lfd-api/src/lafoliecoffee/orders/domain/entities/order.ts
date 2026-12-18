@@ -604,7 +604,7 @@ export class Order {
    * Règlement **hors de chez nous** : rien n'est attendu chez nous
    * (`not_required`), et le lieu dit où l'argent est pris — à la caisse de la
    * boutique au retrait, déjà à la caisse de la boutique, ou par une
-   * application tierce (`plan-modes-de-reglement-particulier.md`, § 1–2).
+   * application tierce (`commande-particulier-reglee-en-boutique.md`, § 8.1–8.2).
    * Seulement pour un particulier, saisi par l'équipe au comptoir, en
    * retrait — image des CHECK `orders_shop_till_shape` et
    * `orders_third_party_shape` — et seulement tant que le règlement n'est pas

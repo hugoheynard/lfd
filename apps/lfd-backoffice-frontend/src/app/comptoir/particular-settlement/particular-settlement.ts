@@ -27,7 +27,7 @@ const MODES: readonly ParticularSettlementMode[] = [
 
 /**
  * **Le mode de règlement d'une commande particulier** — quatre cartes
- * (`plan-modes-de-reglement-particulier.md`, § 1, § 2, § 6) : à la caisse au
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.1, § 8.2, § 8.6) : à la caisse au
  * retrait, déjà à la caisse, déjà par une application tierce, et le lien de
  * paiement, grisé « bientôt ».
  *

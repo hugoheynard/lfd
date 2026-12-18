@@ -12,7 +12,7 @@ import { CreateThirdPartyAppCommand } from "./create-third-party-app.command.js"
 const CREATE_GESTURE = "third-party-apps.create";
 
 /**
- * **Ajoute une application tierce à la liste** (`plan-modes-de-reglement-particulier.md`, § 2) :
+ * **Ajoute une application tierce à la liste** (`commande-particulier-reglee-en-boutique.md`, § 8.2) :
  * proposée aussitôt à la saisie du comptoir.
  *
  * @throws {InvalidThirdPartyAppListNameError} @throws {ThirdPartyAppNameTakenError}

@@ -1,6 +1,6 @@
 /**
  * E2E de la **fiche particulier sans adresse e-mail**, ouverte au comptoir
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 5).
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.5).
  *
  * Ce qui ne se prouve qu'ici : la ligne `users` écrite avec `email = ''` sous
  * le vrai `CHECK users_email_absent_shape`, deux fiches sans adresse jamais

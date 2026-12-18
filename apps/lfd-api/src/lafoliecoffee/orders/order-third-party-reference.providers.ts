@@ -6,7 +6,7 @@ import { PrismaOrderThirdPartyReferenceRepository } from "./infrastructure/prism
 
 /**
  * Les providers de la **référence d'application tierce** notée après la
- * passation (`plan-modes-de-reglement-particulier.md`, § 2). À part du module,
+ * passation (`commande-particulier-reglee-en-boutique.md`, § 8.2). À part du module,
  * qui dépasse déjà la taille d'un fichier. La route vit dans
  * `AdminCounterThirdPartyReferenceController`.
  */

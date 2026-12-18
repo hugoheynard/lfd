@@ -12,7 +12,7 @@ export const THIRD_PARTY_ORDER_REFERENCE_MAX_LENGTH = 80;
 /**
  * **Le règlement par une application tierce** : quelle application, et sous
  * quelle référence elle connaît la commande
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 2).
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.2).
  *
  * - `appId` — l'application choisie dans la liste réglable, `null` pour
  *   « Autre » ; opaque, sans clé étrangère : une application archivée reste

@@ -16,7 +16,7 @@ const APPS = `${B2B_API_BASE}/admin/third-party-apps`;
 /**
  * **La liste des applications tierces** — Réglages › Commandes › Applications
  * tierces, et ce que la saisie du comptoir propose
- * (`plan-modes-de-reglement-particulier.md`, § 2). Transport pur.
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2). Transport pur.
  *
  * Une application ne s'efface pas : elle s'archive et se désarchive. Chaque
  * écriture porte la clé d'intention de l'écran ; un nom déjà pris (archivées

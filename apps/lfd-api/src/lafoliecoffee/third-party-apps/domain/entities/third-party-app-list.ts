@@ -9,7 +9,7 @@ import { ThirdPartyApp, type ThirdPartyAppState } from "./third-party-app.js";
  * **La liste des applications tierces** — l'agrégat qui tient la règle
  * qu'aucune application ne tient seule : deux noms égaux sans casse ni
  * espaces ne s'y côtoient pas, archivées comprises
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 2).
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.2).
  * Sans elle, le rapport par application lirait « Uber Eats » et « uber eats »
  * sur deux lignes.
  *

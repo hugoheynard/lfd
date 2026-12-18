@@ -19,7 +19,7 @@ const ADD_INTENT = 'add-email';
 
 /**
  * **« Ajouter l'e-mail »** à une fiche ouverte au comptoir sans adresse
- * (`plan-modes-de-reglement-particulier.md`, § 5). Une adresse posée ne se
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.5). Une adresse posée ne se
  * remplace pas par ce geste ; un refus (adresse déjà celle d'une autre fiche,
  * fiche qui en a déjà une) s'affiche avec la phrase du serveur.
  *

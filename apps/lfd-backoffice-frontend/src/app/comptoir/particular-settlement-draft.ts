@@ -3,7 +3,7 @@ import type { CounterParticularSettlement } from '@lfd/backoffice-contracts';
 
 /**
  * **Le mode de règlement d'une commande particulier notée au comptoir**
- * (`plan-modes-de-reglement-particulier.md`, § 1–2). Trois lieux hors de chez
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.1–8.2). Trois lieux hors de chez
  * nous : notre système ne sait jamais qu'il a encaissé, il note seulement où.
  * Le lien de paiement (§ 6) n'est pas bâti : l'écran le montre grisé.
  */

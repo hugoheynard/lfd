@@ -9,7 +9,7 @@ const WHERE_PREPAID: Partial<Readonly<Record<SettlementRegime, string>>> = {
 
 /**
  * **L'écart d'une révision prépayée hors système**
- * (`plan-modes-de-reglement-particulier.md`, § 6 bis et § 7) : la commande a
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.7 et § 8.8) : la commande a
  * déjà été réglée ailleurs — à la caisse de la boutique, ou par une
  * application tierce —, et rien de l'écart ne s'enregistre chez nous.
  * L'écran le dit à l'équipe avant de valider, en plus ou en moins.

@@ -24,7 +24,7 @@ const CREATE_INTENT = 'create';
 
 /**
  * **Réglages › Commandes › Applications tierces**
- * (`plan-modes-de-reglement-particulier.md`, § 2) — la liste que la saisie du
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2) — la liste que la saisie du
  * comptoir propose quand une application a encaissé à notre place. Une liste
  * plutôt qu'un nom libre : le rapport « hors système » regroupe alors sans
  * fautes de frappe.

@@ -22,8 +22,8 @@ async function seededApp(world: ReplayWorld, archived: boolean): Promise<string>
 }
 
 /**
- * La liste des applications tierces (`plan-modes-de-reglement-particulier.md`,
- * § 2) : rejoué avec la même intention, un geste rend la même réponse sans
+ * La liste des applications tierces (`commande-particulier-reglee-en-boutique.md`,
+ * § 8.2) : rejoué avec la même intention, un geste rend la même réponse sans
  * se refaire — la création ne crée pas une seconde application, l'archivage
  * ne se refuse pas « déjà archivée ».
  */

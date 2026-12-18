@@ -1,6 +1,6 @@
-/// **Les applications tierces** qui encaissent à notre place (plan
-/// `documentation/commandes/passation/plan-modes-de-reglement-particulier.md`,
-/// § 2). Une liste réglable ; une application ne s'efface pas, elle s'archive.
+/// **Les applications tierces** qui encaissent à notre place (
+/// `documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`,
+/// § 8.2). Une liste réglable ; une application ne s'efface pas, elle s'archive.
 /// Deux noms égaux sans casse ni espaces sont refusés par l'index unique
 /// `third_party_apps_name_normalized_key` sur `lower(btrim(name))`, posé en SQL
 /// (Prisma ne décrit pas un index d'expression). Aucune clé étrangère ne la

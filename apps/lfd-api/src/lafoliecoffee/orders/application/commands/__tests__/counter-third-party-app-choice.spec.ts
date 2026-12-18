@@ -8,7 +8,7 @@ import { LISTED_APPS, STAFF, counterPayload, counterScene } from "./counter-part
 
 /**
  * **L'application tierce choisie à la saisie du comptoir**
- * (`plan-modes-de-reglement-particulier.md`, § 2) : dans la liste, son nom
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2) : dans la liste, son nom
  * copié ; en « Autre », un nom libre qui n'est pas celui d'une application
  * proposée.
  */

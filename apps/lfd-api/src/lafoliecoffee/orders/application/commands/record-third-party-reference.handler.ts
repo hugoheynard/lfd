@@ -18,7 +18,7 @@ const ORDER_SUBJECT = "order";
 
 /**
  * **La référence de l'application tierce, notée après la passation**
- * (`plan-modes-de-reglement-particulier.md`, § 2).
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2).
  *
  * Une transaction : la commande verrouillée, l'agrégat qui juge (réglée par
  * une application, référence encore vide, référence lisible), l'écriture de la

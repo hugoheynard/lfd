@@ -18,7 +18,7 @@ export interface OrderThirdPartyReferenceSnapshot {
 /**
  * **La référence de l'application tierce d'une commande** — la part de la
  * commande que le geste « Noter la référence » écrit
- * (`plan-modes-de-reglement-particulier.md`, § 2).
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2).
  *
  * Ses invariants, image du déclencheur `orders_settlement_venue_frozen` :
  *

@@ -15,7 +15,7 @@ import { PrismaThirdPartyAppListing } from "./infrastructure/prisma-third-party-
 
 /**
  * **Les applications tierces** — la liste réglable des applications qui
- * encaissent à notre place (`plan-modes-de-reglement-particulier.md`, § 2).
+ * encaissent à notre place (`commande-particulier-reglee-en-boutique.md`, § 8.2).
  * Possède `public.third_party_apps` et n'exporte que sa lecture publiée,
  * `ThirdPartyAppChoices`, que la passation des commandes lit.
  */

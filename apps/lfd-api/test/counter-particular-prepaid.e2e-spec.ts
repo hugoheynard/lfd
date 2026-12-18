@@ -1,8 +1,8 @@
 /**
  * E2E de la **commande d'un particulier notée au comptoir, déjà réglée hors de
  * chez nous** — prépayée à la caisse de la boutique, ou par une application
- * tierce (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`,
- * § 1–2, § 6 bis, § 7).
+ * tierce (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`,
+ * § 8.1, § 8.2, § 8.7, § 8.8).
  *
  * Ce qui ne se prouve qu'ici : la passation qui écrit le lieu et l'application
  * sous les vrais CHECK, le comptoir qui ne demande aucun montant, l'annulation

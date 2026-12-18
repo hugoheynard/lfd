@@ -10,7 +10,7 @@ import { UnarchiveThirdPartyAppCommand } from "./unarchive-third-party-app.comma
 const UNARCHIVE_GESTURE = "third-party-apps.unarchive";
 
 /**
- * **Désarchive une application tierce** (`plan-modes-de-reglement-particulier.md`, § 2) :
+ * **Désarchive une application tierce** (`commande-particulier-reglee-en-boutique.md`, § 8.2) :
  * un nom archivé se désarchive, il ne se recrée pas — l'index unique de la
  * base le tient pour toutes les applications, archivées comprises.
  *

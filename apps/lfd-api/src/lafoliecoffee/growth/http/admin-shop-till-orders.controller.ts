@@ -14,7 +14,7 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 /**
  * **Les commandes notées au comptoir, réglées hors système** —
  * `GET /admin/growth/shop-till-orders?from=&to=`
- * (`plan-modes-de-reglement-particulier.md`, § 4). L'adresse garde son nom :
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.4). L'adresse garde son nom :
  * un front en ligne la lit.
  *
  * Sous `b2b_growth`, le droit des autres rapports de la croissance : des

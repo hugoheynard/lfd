@@ -1,6 +1,6 @@
 /**
  * E2E de la **liste des applications tierces** et de son choix à la saisie du
- * comptoir (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 2).
+ * comptoir (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.2).
  *
  * Ce qui ne se prouve qu'ici : l'index unique `lower(btrim(name))` qui tient
  * l'agrégat, l'archivage qui n'efface rien, le refus d'« Autre » lu dans la

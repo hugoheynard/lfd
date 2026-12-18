@@ -2,7 +2,7 @@
  * **« Noter la référence de l'application »** — l'équipe complète, une fois,
  * la référence qu'une application tierce donne à une commande réglée chez
  * elle, quand elle manquait à la passation
- * (`plan-modes-de-reglement-particulier.md`, § 2).
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2).
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.
  */

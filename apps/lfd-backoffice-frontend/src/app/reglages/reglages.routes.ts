@@ -168,7 +168,7 @@ export const reglagesRoutes: Routes = [
       },
       {
         // La liste que la saisie du comptoir propose quand une application a
-        // encaissé à notre place (`plan-modes-de-reglement-particulier.md`, § 2),
+        // encaissé à notre place (`commande-particulier-reglee-en-boutique.md`, § 8.2),
         // sous `lfc_order_settings` comme l'API `admin/third-party-apps`.
         path: 'commandes/applications-tierces',
         canActivate: [permissionGuard('lfc_order_settings:read')],

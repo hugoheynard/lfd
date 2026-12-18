@@ -14,7 +14,7 @@ import { RecordThirdPartyReferenceCommand } from "../application/commands/record
 /**
  * **La référence de l'application tierce**, notée après la passation sur une
  * commande de particulier réglée par une application
- * (`plan-modes-de-reglement-particulier.md`, § 2).
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2).
  *
  * Surface du comptoir, sous le droit de la saisie (`b2b_place_order:write`),
  * comme la commande qu'elle complète. Rend `204` — la fiche se relit ; un

@@ -81,7 +81,7 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
  * rayon public, le serveur les applique, le devis les confirme. Les briques sont celles de la saisie pro :
  * la colonne des articles, le panier, le flux du devis. Le mode de règlement
  * dit OÙ l'argent est ou sera pris, hors de chez nous
- * (`plan-modes-de-reglement-particulier.md`, § 1) : notre système ne sait
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.1) : notre système ne sait
  * jamais que la commande est payée.
  *
  * Avec le droit d'offrir (`b2b_offer_order:write`), la même saisie offre la

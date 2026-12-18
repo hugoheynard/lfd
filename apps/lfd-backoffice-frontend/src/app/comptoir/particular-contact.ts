@@ -2,7 +2,7 @@ import type { CounterParticularCard } from '@lfd/backoffice-contracts';
 
 /**
  * **Les coordonnées d'une fiche particulier, à l'écran**
- * (`plan-modes-de-reglement-particulier.md`, § 5) : l'e-mail est facultatif,
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.5) : l'e-mail est facultatif,
  * et son absence se dit — « sans e-mail » — plutôt que rien.
  */
 

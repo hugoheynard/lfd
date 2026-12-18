@@ -10,7 +10,7 @@ import { RenameThirdPartyAppCommand } from "./rename-third-party-app.command.js"
 const RENAME_GESTURE = "third-party-apps.rename";
 
 /**
- * **Renomme une application tierce** (`plan-modes-de-reglement-particulier.md`, § 2).
+ * **Renomme une application tierce** (`commande-particulier-reglee-en-boutique.md`, § 8.2).
  * Les commandes déjà passées gardent le nom copié à leur passation.
  *
  * @throws {ThirdPartyAppNotFoundError} @throws {InvalidThirdPartyAppListNameError}

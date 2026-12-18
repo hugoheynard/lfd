@@ -4,7 +4,7 @@ import { z } from "zod";
  * ── LES APPLICATIONS TIERCES : la liste réglable ────────────────────────────
  *
  * Réglages › Applications tierces, sous `lfc_order_settings`
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 2).
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.2).
  * Une application ne s'efface pas : elle s'archive, et se désarchive. Deux noms
  * égaux sans casse ni espaces sont refusés (`409`), archivés compris.
  *

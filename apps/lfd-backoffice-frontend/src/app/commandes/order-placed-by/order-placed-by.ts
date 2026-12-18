@@ -18,7 +18,7 @@ export interface PlacedByLines {
   readonly person: string;
   /**
    * `null` : une fiche particulier ouverte au comptoir sans adresse (la chaîne
-   * vide, `plan-modes-de-reglement-particulier.md`, § 5) — la carte dit alors
+   * vide, `commande-particulier-reglee-en-boutique.md`, § 8.5) — la carte dit alors
    * « pas d'adresse » plutôt qu'un lien vide.
    */
   readonly email: string | null;
@@ -87,7 +87,7 @@ export class OrderPlacedByComponent {
   /**
    * Réglée par une application tierce : c'est elle qui tient la relation, et
    * aucun e-mail ne part de chez nous vers le client
-   * (`plan-modes-de-reglement-particulier.md`, § 6 bis).
+   * (`commande-particulier-reglee-en-boutique.md`, § 8.7).
    */
   protected readonly thirdPartyTellsCustomer = computed(
     () => this.order().settlement === 'third_party_app',

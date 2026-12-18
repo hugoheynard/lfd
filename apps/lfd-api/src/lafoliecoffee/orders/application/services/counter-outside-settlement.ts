@@ -15,7 +15,7 @@ type ThirdPartyEntry = Extract<CounterParticularSettlement, { venue: "third_part
 
 /**
  * **Le règlement de la saisie du comptoir**, lu sur la forme du contrat
- * (`plan-modes-de-reglement-particulier.md`, § 2) : un champ absent vaut la
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2) : un champ absent vaut la
  * caisse de la boutique au retrait — l'écran qui ne connaît pas encore les
  * modes l'envoie ainsi.
  *

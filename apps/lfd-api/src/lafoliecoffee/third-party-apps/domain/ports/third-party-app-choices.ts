@@ -7,7 +7,7 @@ export interface ProposedThirdPartyApp {
 /**
  * **Ce que la liste des applications tierces sait répondre à la saisie** :
  * l'application choisie, et celle qui porte déjà un nom écrit en « Autre »
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 2).
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.2).
  * Déclarée et implémentée ici ; la passation des commandes la lit, jamais la
  * table. Une archivée n'est plus proposée : les deux lectures l'ignorent.
  */

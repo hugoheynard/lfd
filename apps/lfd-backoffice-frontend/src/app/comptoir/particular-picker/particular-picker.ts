@@ -147,7 +147,7 @@ export class ParticularPicker {
 
   /**
    * « Nouvelle fiche » : prénom et téléphone exigés, nom de famille et e-mail
-   * facultatifs (`plan-modes-de-reglement-particulier.md`, § 5). Une fois par
+   * facultatifs (`commande-particulier-reglee-en-boutique.md`, § 8.5). Une fois par
    * intention ; la fiche créée se relit par son e-mail, ou à défaut son téléphone.
    */
   async create(): Promise<void> {

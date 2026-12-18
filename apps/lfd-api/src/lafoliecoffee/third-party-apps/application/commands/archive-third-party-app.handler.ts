@@ -11,7 +11,7 @@ import { ArchiveThirdPartyAppCommand } from "./archive-third-party-app.command.j
 const ARCHIVE_GESTURE = "third-party-apps.archive";
 
 /**
- * **Archive une application tierce** (`plan-modes-de-reglement-particulier.md`, § 2) :
+ * **Archive une application tierce** (`commande-particulier-reglee-en-boutique.md`, § 8.2) :
  * elle ne s'efface pas — une commande en garde l'id —, elle n'est plus
  * proposée, et son nom reste pris jusqu'à ce qu'elle soit désarchivée.
  *

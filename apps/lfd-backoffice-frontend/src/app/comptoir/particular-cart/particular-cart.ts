@@ -61,7 +61,7 @@ export const OFFERED_MENTION = 'Offerte : ni facturée, ni prélevée, ni régl�
  * note, les lignes et le devis (`commande-particulier-reglee-en-boutique.md`, § 5).
  *
  * Retrait seulement. Le mode de règlement se choisit parmi des lieux hors de
- * chez nous (`plan-modes-de-reglement-particulier.md`, § 1) : la mention dit où.
+ * chez nous (`commande-particulier-reglee-en-boutique.md`, § 8.1) : la mention dit où.
  * Les montants sont ceux du devis, rendus par la règle de toute commande
  * (`orderTotalRows`) avec le régime `shop_till` — TVA et TTC, jamais recalculés.
  * Les briques sont celles de la saisie pro : la rangée du panier, le détail
@@ -108,7 +108,7 @@ export class ParticularCart {
   /** L'offre en cours de saisie ; `null` sans le droit d'offrir. */
   readonly offer = input<ParticularOfferDraft | null>(null);
   /**
-   * Le mode de règlement (`plan-modes-de-reglement-particulier.md`, § 1) ;
+   * Le mode de règlement (`commande-particulier-reglee-en-boutique.md`, § 8.1) ;
    * `null` : la caisse de la boutique au retrait, sans choix à l'écran.
    */
   readonly settlement = input<ParticularSettlementDraft | null>(null);

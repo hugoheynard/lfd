@@ -438,7 +438,7 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     needs: 'lfc_order_settings:read',
   },
   {
-    // La liste que propose la saisie particulier au comptoir (`plan-modes-de-reglement-particulier.md`, § 2).
+    // La liste que propose la saisie particulier au comptoir (`commande-particulier-reglee-en-boutique.md`, § 8.2).
     key: 'commandes-applications-tierces',
     label: 'Applications tierces',
     link: '/reglages/commandes/applications-tierces',

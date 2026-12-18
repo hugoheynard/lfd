@@ -14,7 +14,7 @@ import { GetShopTillOrdersReportQuery } from "./get-shop-till-orders-report.quer
 
 /**
  * **Les commandes notées au comptoir, réglées hors système** — le suivi à
- * part du CA web (`plan-modes-de-reglement-particulier.md`, § 4) : la période
+ * part du CA web (`commande-particulier-reglee-en-boutique.md`, § 8.4) : la période
  * est validée par le domaine AVANT toute lecture, puis les commandes sont
  * ventilées par mode (et par application), et rangées par jour et par point.
  * `rows` garde le seul `shop_till`, le sens que lit le front déjà servi. Des

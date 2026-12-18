@@ -51,7 +51,7 @@ export interface ShopTillOrdersDay {
 /**
  * Les modes d'un règlement hors système : à la caisse au retrait, prépayé à la
  * caisse, ou par une application tierce
- * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 4).
+ * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 8.4).
  * Ordre d'affichage du rapport.
  */
 export const OUTSIDE_SETTLEMENT_MODES = [

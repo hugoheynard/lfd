@@ -35,7 +35,7 @@ import { ListThirdPartyAppsQuery } from "../application/queries/list-third-party
 
 /**
  * Surface **staff** de la liste des applications tierces — Réglages ›
- * Applications tierces (`plan-modes-de-reglement-particulier.md`, § 2), sous
+ * Applications tierces (`commande-particulier-reglee-en-boutique.md`, § 8.2), sous
  * `lfc_order_settings` comme les autres réglages des commandes. La liste se
  * lit aussi par qui saisit au comptoir (`b2b_place_order:write`) : c'est elle
  * que la saisie propose.

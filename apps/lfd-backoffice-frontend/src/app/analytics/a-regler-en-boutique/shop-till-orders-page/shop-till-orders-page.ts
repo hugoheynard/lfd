@@ -31,7 +31,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 /**
  * **Analytics › Commandes réglées hors système** — les commandes notées au
  * comptoir et réglées ailleurs que chez nous (`commande-particulier-reglee-en-boutique.md`,
- * § 4.2 ; `plan-modes-de-reglement-particulier.md`, § 1), sous `b2b_growth:read`.
+ * § 4.2 ; `commande-particulier-reglee-en-boutique.md`, § 8.1), sous `b2b_growth:read`.
  * Une carte par groupe que le serveur ventile : un mode, puis une application.
  *
  * Un suivi À PART : le CA web ne les compte pas, et aucun total d'ici ne s'y

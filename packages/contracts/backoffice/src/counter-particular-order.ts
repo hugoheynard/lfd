@@ -16,7 +16,7 @@ import { hasWindowWhenPickedUp, pickupWindowIssue } from "@lfd/contracts";
  * (`documentation/commandes/passation/commande-particulier-reglee-en-boutique.md`, § 4–5).
  *
  * Le règlement se fait toujours hors de chez nous : `settlement` dit où
- * (`plan-modes-de-reglement-particulier.md`, § 1–2) — à la caisse de la
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.1–8.2) — à la caisse de la
  * boutique au retrait (`shop_till`, le défaut quand le champ manque), déjà à
  * la caisse (`shop_till_prepaid`), ou par une application tierce
  * (`third_party_app` : l'application de la liste, ou « Autre » et son nom ; sa référence). Le contrat ne tient que la

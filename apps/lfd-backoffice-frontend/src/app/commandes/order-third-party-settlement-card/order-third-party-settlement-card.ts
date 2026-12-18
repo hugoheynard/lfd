@@ -36,7 +36,7 @@ const RECORD_INTENT = 'third-party-reference';
 
 /**
  * **Réglée par une application tierce** sur la fiche commande
- * (`plan-modes-de-reglement-particulier.md`, § 2 et § 6 bis) : le nom de
+ * (`commande-particulier-reglee-en-boutique.md`, § 8.2 et § 8.7) : le nom de
  * l'application, sa référence — ou son absence, signalée — et le geste qui la
  * note, une seule fois. L'application tient la relation : la fiche le dit, et
  * aucun e-mail ne part chez nous.
