@@ -206,6 +206,8 @@ export interface ClientCopy {
      * `{name}` est remplacé par son texte visible, qui reste en tête du nom.
      */
     readonly newTab: string;
+    /** Le nom de la barre des mentions légales, au pied de la boutique. */
+    readonly legalMentions: string;
     readonly logout: string;
     /** Le salut du menu. `{name}` est remplacé par le prénom reconnu. */
     readonly hello: string;

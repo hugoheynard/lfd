@@ -107,6 +107,7 @@ export const IT: ClientCopy = {
     soon: 'Presto',
     close: 'Chiudi il menu',
     newTab: '{name} (nuova scheda)',
+    legalMentions: 'Note legali',
     newOrder: 'Nuovo ordine',
     logout: 'Esci',
     hello: 'Ciao {name}.',

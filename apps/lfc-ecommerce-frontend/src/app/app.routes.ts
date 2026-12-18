@@ -1,4 +1,4 @@
-import type { Route, Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 
 import { authenticatedGuard } from './auth/authenticated.guard';
 import { DEV_BYPASS_AUTH } from './auth/dev-flags';
@@ -13,84 +13,7 @@ import { PRODUCT_SEGMENT } from '@lfd/shop-contracts/product-path';
 import { PIECE_SKU_PARAM } from './client/shop/piece-route';
 import { noProVisitGuard } from './client/shop/pro-visit.guard';
 import { settleGuard } from './client/commande/reglement-page/settle.guard';
-import { FEATURE_DASHBOARD, FEATURE_PRO_SPACE } from './feature-flags';
 import { plannerOpenGuard } from './client/planner/planner-open.guard';
-
-/**
- * Accueil `/` : le tableau de bord quand son feature flag est actif, sinon une
- * simple redirection vers Boutique (le dashboard reste alors inaccessible en
- * direct — masqué, pas seulement retiré du menu).
- */
-const homeRoute: Route = FEATURE_DASHBOARD
-  ? {
-      path: '',
-      pathMatch: 'full',
-      title: 'Tableau de bord — La Folie Coffee B2B',
-      canActivate: [authenticatedGuard],
-      loadComponent: () => import('./legacy/dashboard/dashboard-page').then((m) => m.DashboardPage),
-    }
-  : { path: '', pathMatch: 'full', redirectTo: 'boutique' };
-
-/**
- * L'espace PRO hérité, derrière son drapeau.
- *
- * Les composants restent dans le dépôt et continuent de compiler ; ce sont leurs
- * ADRESSES qui disparaissent. Une route absente n'est pas une route protégée :
- * ce qui garde les données, c'est le garde d'authentification et le mur de la
- * société côté API — ici on ne fait que borner la navigation le temps de montrer
- * l'app cliente.
- */
-const proRoutes: Routes = FEATURE_PRO_SPACE
-  ? [
-      // 🔴 `boutique`, `panier`, `mes-paniers` et `mes-paniers/:id` sont parties
-      // avec le panier hérité, le 2026-09-06. L'app cliente porte sa boutique et
-      // son panier ; garder les deux, c'était garder deux vérités sur le même
-      // client. Ce qui reste ici — commandes, entreprises, réglages — ne dépend
-      // pas du panier et n'a pas encore d'équivalent client.
-      //
-      // ⚠️ **« Mes paniers » n'existe nulle part ailleurs.** Le panier
-      // enregistré, nommé, réutilisable, est la seule fonctionnalité que cette
-      // suppression retire du produit — cf. le commit.
-      homeRoute,
-      // 🔴 `commandes` est partie le 2026-09-07 avec ses données de
-      // DÉMONSTRATION. Elle listait des commandes fabriquées par
-      // `buildDemoOrders`, des relevés mensuels dont le règlement ne changeait
-      // qu'une couleur, et des changements de régime inventés — sous un en-tête
-      // La Folie Coffee. La liste réelle est `/mes-commandes`, servie par
-      // l'API. Le DÉTAIL ci-dessous reste : il lit le serveur. Le règlement se
-      // fait sur `/reglement/:id`.
-      {
-        path: 'commandes/:id',
-        title: 'Commande — La Folie Coffee B2B',
-        canActivate: [authenticatedGuard],
-        loadComponent: () =>
-          import('./legacy/commandes/commande-page/commande-page').then((m) => m.CommandePage),
-      },
-      {
-        path: 'entreprises',
-        title: 'Mes entreprises — La Folie Coffee B2B',
-        canActivate: [authenticatedGuard],
-        loadComponent: () =>
-          import('./legacy/entreprises/entreprises-page/entreprises-page').then(
-            (m) => m.EntreprisesPage,
-          ),
-      },
-      {
-        // « Mon profil » a été scindée : la personne est passée dans Réglages, les
-        // sociétés dans « Mes entreprises ». La redirection garde les liens et
-        // signets existants valides.
-        path: 'profil',
-        redirectTo: 'entreprises',
-        pathMatch: 'full',
-      },
-      {
-        path: 'reglages',
-        title: 'Réglages — La Folie Coffee B2B',
-        canActivate: [authenticatedGuard],
-        loadComponent: () => import('./legacy/reglages/reglages-page').then((m) => m.ReglagesPage),
-      },
-    ]
-  : [];
 
 export const routes: Routes = [
   {
@@ -326,14 +249,6 @@ export const routes: Routes = [
         // ⚠️ Le reste du tunnel garde `commande/` : le panier, le règlement et
         // la confirmation sont, eux, une commande en cours. La boutique était
         // la seule des quatre à ne pas l'être.
-        //
-        // 🔴 LA RAISON ÉCRITE ICI ÉTAIT FAUSSE. Elle disait « `/boutique` est
-        // prise par la boutique PRO » — or cette route est partie avec le
-        // panier hérité le 2026-09-06, ce que le commentaire de `proRoutes`
-        // dit lui-même vingt lignes plus haut. Vérifié le 2026-09-21 : aucun
-        // `path: 'boutique'` dans ce fichier. Une justification qui parle
-        // d'ailleurs survit à ce qui la rendait vraie, et fait garder un
-        // détour pour une raison qui n'existe plus.
         path: 'boutique',
         data: pageTitle('shop'),
         loadComponent: () => import('./client/shop/shop-page/shop-page').then((m) => m.ShopPage),
@@ -520,6 +435,5 @@ export const routes: Routes = [
       { path: 'commande/confirmee', redirectTo: 'confirmation-de-commande' },
     ],
   },
-  ...proRoutes,
   { path: '**', redirectTo: '' },
 ];

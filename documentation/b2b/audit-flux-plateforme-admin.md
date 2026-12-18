@@ -156,7 +156,7 @@ Réparé le 2026-08-09 ; la cause, elle, ne l'est pas.
 
 ### P1-1 · Le catalogue est semé **en dur, deux fois**
 
-`apps/lfc-ecommerce-frontend/src/app/legacy/data/catalogue-seed.ts` (1 079 lignes) et
+`legacy/data/catalogue-seed.ts` de la boutique (1 079 lignes ; retiré avec `legacy/` le 2026-12-18) et
 `apps/lfd-api/test/catalog-seed.ts`
 décrivent le même catalogue, à la main, et doivent s'accorder **par SKU** —
 sinon le checkout refuse un produit que la boutique affiche.

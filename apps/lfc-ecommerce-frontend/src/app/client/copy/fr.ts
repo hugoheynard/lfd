@@ -99,6 +99,7 @@ export const FR: ClientCopy = {
     soon: 'Bientôt',
     close: 'Fermer le menu',
     newTab: '{name} (nouvel onglet)',
+    legalMentions: 'Mentions',
     newOrder: 'Nouvelle commande',
     logout: 'Se déconnecter',
     hello: 'Bonjour {name}.',

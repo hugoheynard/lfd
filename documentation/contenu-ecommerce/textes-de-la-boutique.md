@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2229 textes
+## Sommaire — 2236 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -37,9 +37,9 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
 | **Le reste de la boutique** | | |
 | [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 71 |
-| [La navigation](#espace-nav) | `nav` | 18 |
+| [La navigation](#espace-nav) | `nav` | 19 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 310 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 316 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 24 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2229** |
+| **Total** | | **2236** |
 
 ## Le parcours de commande
 
@@ -1065,7 +1065,7 @@ Source : `fr.ts · en.ts · it.ts` · 71 textes.
 
 ### La navigation — `nav`
 
-Source : `fr.ts · en.ts · it.ts` · 18 textes.
+Source : `fr.ts · en.ts · it.ts` · 19 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1083,6 +1083,7 @@ Source : `fr.ts · en.ts · it.ts` · 18 textes.
 | `nav.soon` | Bientôt | Soon | Presto |  |
 | `nav.close` | Fermer le menu | Close the menu | Chiudi il menu |  |
 | `nav.newTab` | {name} (nouvel onglet) | {name} (new tab) | {name} (nuova scheda) | `{name}` |
+| `nav.legalMentions` | Mentions | Legal notices | Note legali |  |
 | `nav.newOrder` | Nouvelle commande | New order | Nuovo ordine |  |
 | `nav.logout` | Se déconnecter | Sign out | Esci |  |
 | `nav.hello` | Bonjour {name}. | Hello {name}. | Ciao {name}. | `{name}` |
@@ -1105,7 +1106,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 310 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 316 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1332,6 +1333,12 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.payRefusedNote` | votre banque a refusé la carte | your bank declined the card | la tua banca ha rifiutato la carta |  |
 | `orders.payShopTill` | À régler en boutique | To pay at the shop | Da pagare in negozio |  |
 | `orders.payShopTillNote` | à la caisse de la boutique, au retrait | at the shop till, on collection | alla cassa del negozio, al ritiro |  |
+| `orders.payShopTillPrepaid` | Réglée en boutique | Paid at the shop | Pagato in negozio |  |
+| `orders.payShopTillPrepaidNote` | à la caisse de la boutique, rien à régler au retrait | at the shop till, nothing to pay on collection | alla cassa del negozio, nulla da pagare al ritiro |  |
+| `orders.payThirdPartyApp` | Réglée par une application | Paid through an app | Pagato tramite un’app |  |
+| `orders.payThirdPartyAppNote` | dans l’application où vous l’avez passée | in the app you ordered with | nell’app con cui hai ordinato |  |
+| `orders.payOffline` | Réglée hors ligne | Paid offline | Pagato offline |  |
+| `orders.payOfflineNote` | hors de notre site | outside our website | fuori dal nostro sito |  |
 | `orders.payInHouse` | Commande interne | Internal order | Ordine interno |  |
 | `orders.payInHouseNote` | sans facturation, rien à régler | not invoiced, nothing to pay | senza fatturazione, nulla da pagare |  |
 | `orders.settle` | Régler | Pay | Paga |  |

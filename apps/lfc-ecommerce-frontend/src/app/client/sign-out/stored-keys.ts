@@ -43,7 +43,8 @@ export const ERASED_ON_SIGN_OUT: readonly KeyRule[] = [
   exact('lfc.workspace-hint'),
   // Le mode de connexion du dernier départ (`auth/auth-redirect.ts`).
   exact('lfc-last-connection'),
-  // L'espace actif de l'ancienne surface (`legacy/commerce/commerce-context.service.ts`).
+  // L'espace actif de l'ancien espace pro, retiré : plus écrite, encore
+  // présente chez des clients qui l'ont utilisé.
   exact('lfc-b2b-commerce-company-v1'),
   // Restes d'anciennes versions, plus écrits mais encore chez des clients
   // (registre, relevé du 2026-10-26 ; `pro-visit.service.ts` ne la lit plus).

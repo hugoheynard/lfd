@@ -118,7 +118,7 @@
          d'avant (`legal.links`) ne sont plus rendus : ils invitaient à écrire
          une mention qui n'existe pas, et aucun rendu ne pouvait savoir de quoi
          il parlait — donc aucune ne pouvait devenir cliquable. -->
-    <nav class="legal-links" aria-label="Mentions">
+    <nav class="legal-links" [attr.aria-label]="mentionsLabel()">
       <!-- Chacune est VIVANTE : une mention qu'on affiche est une mention qu'on
            peut lire, et un libellé inerte à côté d'un lien ressemblait plus à un
            lien que le lien lui-même. Le mot vient du CONTRAT — la barre nomme

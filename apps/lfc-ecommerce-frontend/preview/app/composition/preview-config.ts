@@ -6,7 +6,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { ADDRESS_WRITER, LFD_NOTIFY } from '@lfd/b2b-ui/panel';
+import { LFD_NOTIFY } from '@lfd/b2b-ui/panel';
 import { provideFoldCommonLabels, provideFoldToasts } from 'fold-ng';
 
 import { routes } from '../../../src/app/app.routes';
@@ -15,7 +15,6 @@ import { workspaceInterceptor } from '../../../src/app/client/client-workspace.i
 import { ShopCopyComposer } from '../../../src/app/client/copy/shop-copy-composer';
 import { ClientFeatureAccess } from '../../../src/app/client/feature-access/client-feature-access.service';
 import { StripeLoader } from '../../../src/app/client/stripe-loader.service';
-import { AddressesService } from '../../../src/app/legacy/entreprises/addresses.service';
 import { NotifyService } from '../../../src/app/notify.service';
 import { CopyMarkers } from '../copy-picking/copy-markers';
 import { MarkedShopCopyComposer } from '../copy-picking/marked-shop-copy-composer';
@@ -81,7 +80,6 @@ export function previewConfig(world: PreviewWorld, markers: CopyMarkers): Applic
       }),
       provideFoldToasts({}),
       { provide: LFD_NOTIFY, useExisting: NotifyService },
-      { provide: ADDRESS_WRITER, useExisting: AddressesService },
     ],
   };
 }

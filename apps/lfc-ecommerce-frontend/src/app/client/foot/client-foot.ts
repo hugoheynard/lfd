@@ -74,6 +74,9 @@ export class ClientFoot {
    */
   private readonly t = inject(ClientCopyService).t;
 
+  /** Le nom de la barre des mentions, dans la langue de la boutique. */
+  protected readonly mentionsLabel = computed(() => this.t().nav.legalMentions);
+
   /**
    * Chaque réseau s'ouvre dans un nouvel onglet, et son NOM le dit (RGAA 13.2,
    * lot A3) : le libellé visible en tête, « nouvel onglet » à la suite.

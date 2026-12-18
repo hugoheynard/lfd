@@ -26,8 +26,7 @@ type Outcome =
  *
  * Le vrai `loadStripe` injecte un `<script>` distant et monte des iframes : il
  * n'existe ni en SSR ni dans une suite. C'est précisément pour ça que le
- * chargement vit dans `StripeLoader` — le composant de paiement `legacy/`, qui
- * appelle `loadStripe` en direct, n'est traversé par aucun test.
+ * chargement vit dans `StripeLoader`.
  */
 function stripeThatAnswers(outcome: Outcome, mounted: string[] = [], confirmed: unknown[] = []) {
   return {
