@@ -25,8 +25,12 @@ export interface MonthlyInvoiceView {
   readonly orderCount: number;
   /** La RUM figée (BG-16) — une facture par mandat (E4b) ; `null` : bons sans mandat effectif. */
   readonly mandateReference: string | null;
-  /** Comment elle se règle, figé à l'émission : sans mandat ET au prélèvement, rien ne la prélèvera. */
-  readonly collectionMeans?: "sepa_debit" | "bank_transfer" | "nothing_due";
+  /**
+   * Comment elle se règle, figé à l'émission : sans mandat ET au prélèvement,
+   * rien ne la prélèvera. `card` : le code 48, jamais prélevée ; un front le
+   * lit avant que l'API ne l'envoie (étendre, puis servir).
+   */
+  readonly collectionMeans?: "sepa_debit" | "bank_transfer" | "card" | "nothing_due";
   /** Bons du payeur signalés non facturables, laissés hors de la facture. */
   readonly unbillableOrders: readonly string[];
   /**

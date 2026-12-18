@@ -134,8 +134,10 @@ export interface MonthlyInvoicePlan {
  */
 export type MandateContext = Pick<
   VerdictContext,
-  "legalEntityId" | "follows" | "mandates" | "collectionForms" | "collectionMeansOf"
+  "legalEntityId" | "follows" | "mandates" | "collectionForms"
 > & {
+  /** Le moyen de la période du payeur — jamais la carte, qu'aucun payeur ne choisit. */
+  readonly collectionMeansOf: (payerId: string) => CollectionMeans;
   /**
    * Le dernier moyen posé sur la fiche du payeur, programmé compris. Il ne joue
    * que pour un payeur SANS mandat ({@link meansOfGroup}). Absent : le moyen de

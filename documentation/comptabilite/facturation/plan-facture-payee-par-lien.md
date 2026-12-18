@@ -145,10 +145,10 @@ règlement ; aucune clé vers `payment`.
 
 « Réglée ? » répond aussi pour la carte : la lecture existante qui sert
 « réglée par virement » (`invoice-transfer-settlements.ts`) a sa sœur
-`invoice-card-settlements.ts`, une capacité par port (ISP), pas un fourre-tout.
+invoice-card-settlements.ts (à créer), une capacité par port (ISP), pas un fourre-tout.
 
 Tests : unitaires du domaine (invariant 48, quote), application (onPaid :
-appliqué, déjà appliqué, refusé), e2e `invoice-card-settlement.e2e-spec.ts`
+appliqué, déjà appliqué, refusé), e2e invoice-card-settlement.e2e-spec.ts (à créer)
 (un lien payé règle la facture, un second webhook ne règle pas deux fois, un
 avoir total rend la page indisponible).
 
@@ -195,7 +195,7 @@ ne passe pas en `card_link` (il paie par mandat administratif) — décidé par 
 
 Tests : unitaires (`invoicePaymentMeansOf` pour `card_link`), application
 (l'émission ouvre un lien, une seule fois), e2e
-`card-link-billing.e2e-spec.ts` : payeur hebdomadaire en `card_link`, clôture,
+card-link-billing.e2e-spec.ts (à créer) : payeur hebdomadaire en `card_link`, clôture,
 facture 48, lien ouvert, paiement simulé, facture réglée, rien dans le lot de
 prélèvement.
 
@@ -299,7 +299,7 @@ cloche, la facture reste à payer.
   payeur `card_link`). `switch` exhaustifs là aussi.
 - **S7 — le récap.** Une facture 48 **à payer** est **impayée tant que
   `invoice_card_settlement` ne la règle pas**, à l'inverse du virement tenu
-  pour reçu. La lecture `invoice-card-settlements.ts` (I1) le dit ;
+  pour reçu. La lecture invoice-card-settlements.ts (à créer) (I1) le dit ;
   `invoice-recap-support.ts` et la clôture la lisent.
 - **S8 — le verdict du lot** : décidé, un `kind: "card"` **à part** ; la
   forme `bank_transfer` servie aujourd'hui ne bouge pas. `InvoiceCollectionMeans`

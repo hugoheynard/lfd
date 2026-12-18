@@ -9,6 +9,7 @@ import type {
 
 import type { OrderCollectionStateName } from "../../domain/entities/order-collection.js";
 import type { InvoiceCollectionFacts } from "../../domain/ports/invoice-settlement-facts.reader.js";
+import type { InvoiceCollectionMeans } from "../../domain/services/collection-assembly.js";
 import type { CollectionMeans } from "../../domain/value-objects/collection-means.js";
 import { settlementOf } from "../../domain/services/invoice-settlement.js";
 
@@ -19,7 +20,7 @@ export interface BalancedInvoice {
   readonly name: string;
   readonly totalCents: number;
   readonly dueOn: string | null;
-  readonly means: CollectionMeans | "nothing_due";
+  readonly means: InvoiceCollectionMeans;
   /** Absent : aucun prélèvement, aucun virement, aucun bon fermé. */
   readonly facts: InvoiceCollectionFacts | undefined;
   /** L'état de chacun de ses bons à régler. */
@@ -125,6 +126,32 @@ export function placeOf(
   verdicts: CollectionVerdicts | null,
   today: string,
 ): Placement {
+  switch (invoice.means) {
+    case "card":
+      return CARD_PLACE;
+    case "sepa_debit":
+    case "bank_transfer":
+    case "nothing_due":
+      return settledPlaceOf(invoice, verdicts, today);
+    default: {
+      const unknown: never = invoice.means;
+      return unknown;
+    }
+  }
+}
+
+/**
+ * Une facture à la carte (code 48) ne se prélève pas, et n'attend pas de
+ * virement : elle se regarde. Une carte acquittée n'est pas une facture de
+ * clôture, et le règlement d'une carte à payer n'est pas encore lu ici.
+ */
+const CARD_PLACE: Placement = { name: "to_check", reason: null };
+
+function settledPlaceOf(
+  invoice: BalancedInvoice,
+  verdicts: CollectionVerdicts | null,
+  today: string,
+): Placement {
   const transfer = invoice.means === "bank_transfer";
   const settlement = settlementOf({
     isCreditNote: false,
@@ -216,15 +243,25 @@ function closedPlaceOf(states: readonly OrderCollectionStateName[]): Placement |
 
 /** Une facture à venir : son moyen, et le mandat que l'émission y mettrait. */
 function forecastOf(row: ClosureInvoiceRowView): Placement {
-  if (row.ttcCents === 0 || row.payment?.means === "nothing_due") {
+  const means = row.payment?.means;
+  if (row.ttcCents === 0 || means === "nothing_due") {
     return place("nothing_due");
   }
-  if (row.payment?.means === "bank_transfer") {
-    return place("transfer_expected");
+  switch (means) {
+    case "bank_transfer":
+      return place("transfer_expected");
+    case "card":
+      return CARD_PLACE;
+    case "sepa_debit":
+    case undefined:
+      return row.payment?.mandateReference == null
+        ? { name: "not_collectable", reason: "no_mandate" }
+        : place("in_collection");
+    default: {
+      const unknown: never = means;
+      return unknown;
+    }
   }
-  return row.payment?.mandateReference == null
-    ? { name: "not_collectable", reason: "no_mandate" }
-    : place("in_collection");
 }
 
 function place(name: ClosureBalanceCaseName): Placement {
