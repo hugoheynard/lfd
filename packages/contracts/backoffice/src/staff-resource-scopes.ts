@@ -495,6 +495,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "N'ouvre encore rien. Permettra de choisir les sociétés que chaque personne gère, la sienne comprise.",
   },
+  folie_event_guests: {
+    read: "N'ouvre encore rien : les inscriptions de Folie Event ne sont pas en service. Montrera les inscrits des soirées des sociétés que la personne gère, avec leurs noms et leurs e-mails.",
+    write:
+      "N'ouvre encore rien. Permettra d'offrir des billets et d'annuler celui d'un inscrit, pour les soirées de ses sociétés.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

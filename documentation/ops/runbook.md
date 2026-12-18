@@ -377,6 +377,11 @@ premier lot ([`plan-e1.md`](../folie-event/plan-e1.md), § 7). Tant qu'aucun rô
 les porte, revenir en arrière est sans risque ; ensuite, voir « Revenir en
 arrière ».
 
+La migration `20261228090000_le_droit_des_inscrits_de_folie_event` ajoute de même
+`folie_event_guests`, la liste des inscrits et leurs e-mails, **sans l'accorder**.
+Ne rien accorder avant la mise en service des inscriptions
+([`plan-e2.md`](../folie-event/plan-e2.md), § 10).
+
 ## Après avoir déployé « Nous écrire » : accorder `b2b_contact`
 
 La migration `20261009140000_nous_ecrire` ajoute la ressource `b2b_contact`

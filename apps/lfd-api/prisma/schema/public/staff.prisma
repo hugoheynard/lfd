@@ -349,6 +349,10 @@ enum StaffResource {
   /// § 6). Accordée à l'écran.
   folie_event_settings
 
+  /// LES INSCRITS DE FOLIE EVENT — noms et e-mails des inscrits d'une soirée
+  /// (`documentation/folie-event/plan-e2.md`, § 3). Accordée à l'écran.
+  folie_event_guests
+
   @@schema("public")
 }
 

@@ -918,6 +918,15 @@ export const staffResourceSchema = z.enum([
    */
   "folie_event_settings",
   /**
+   * **Les inscrits de Folie Event** — la liste des inscrits d'une soirée, avec
+   * leurs noms et leurs e-mails (`documentation/folie-event/plan-e2.md`, § 3).
+   * À part du programme : préparer les affiches n'ouvre pas une liste
+   * d'adresses, et la porte en aura besoin sans préparer les soirées. Ajoutée
+   * sans être accordée : elle s'accorde à l'écran ; la graine ne la donne qu'à
+   * l'administrateur.
+   */
+  "folie_event_guests",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1120,6 +1129,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_shop_stock_value: "Folie Shop — Valeur du stock",
   folie_event_programme: "Folie Event — Programme",
   folie_event_settings: "Folie Event — Réglages",
+  folie_event_guests: "Folie Event — Inscrits",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1268,6 +1278,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // accordées à l'écran.
     folie_event_programme: "write",
     folie_event_settings: "write",
+    // L'administrateur seul (2026-12-18, Folie Event, E2.0) : en production,
+    // accordée à l'écran.
+    folie_event_guests: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",
