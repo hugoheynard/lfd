@@ -3,7 +3,7 @@
 > 📝 **Plan, 2026-12-18. Rien n'est bâti.** Contredit par `vitruve` le 2026-12-18 ; ses
 > objections sont traitées dans le texte. Il met en œuvre le lot E2 du
 > [`concept.md`](concept.md) (§ 13) pour le **serveur** et le back-office. La page
-> publique elle-même est le lot FE3 de [`plan-front.md`](plan-front.md) : ce plan lui
+> publique elle-même est le lot FE3 de le plan des écrans (pas encore versé au dépôt) : ce plan lui
 > prépare ses routes. Il suit [`plan-e1.md`](plan-e1.md), bâti. Les questions pour
 > Hugo sont au § 3.
 
@@ -77,9 +77,9 @@ tarif payant ne se publie toujours pas (E4).
 | Une route publique sans compte : `@Public()`, débit par IP (`@Throttle`) et par adresse (un garde), réponse 202 toujours        | `src/mail/marketing/http/newsletter.controller.ts`                                | la forme de l'inscription                                                                                 |
 | Une route publique sans acteur n'a pas de clé d'intention : elle est idempotente par nature ou par sa propre clé                | `documentation/ops/l-idempotence-des-ecritures.md`, § 2                           | l'écran envoie un identifiant de demande, unique en base                                                  |
 | Un cron toutes les heures (`0 * * * *`) et un toutes les cinq minutes existent déjà                                             | `apps/lfd-api/container/worker.ts`, `SETTLEMENT_REMINDERS_CRON`, `KEEP_WARM_CRON` | le rappel de la veille s'y ajoute, sans nouveau cron                                                      |
-| L'API compte 300 requêtes par minute et par IP                                                                                  | `apps/lfd-api/wrangler.jsonc`, `RATE_LIMITER`                                     | suffisant pour E2 ; les limites propres à Folie Event sont celles de FE4 (`plan-front.md`, § 4.5)         |
+| L'API compte 300 requêtes par minute et par IP                                                                                  | `apps/lfd-api/wrangler.jsonc`, `RATE_LIMITER`                                     | suffisant pour E2 ; les limites propres à Folie Event sont celles de FE4 (plan des écrans, § 4.5)         |
 | Retirer un événement est permis tant qu'il est publié ou suspendu                                                               | `event-lifecycle.ts`, `TRANSITIONS.withdraw`                                      | E2 ajoute le refus quand des billets existent (`plan-e1.md`, § 5.1)                                       |
-| Le site public n'existe pas : il passe par une maquette (FE0) et les portes des nouveaux fronts (FE1)                           | `plan-front.md`, § 8 et § 9                                                       | E2 se prouve par ses e2e, sans site ; le point d'entrée réservé au rendu serveur est laissé à FE3 (§ 8.4) |
+| Le site public n'existe pas : il passe par une maquette (FE0) et les portes des nouveaux fronts (FE1)                           | plan des écrans, § 8 et § 9                                                       | E2 se prouve par ses e2e, sans site ; le point d'entrée réservé au rendu serveur est laissé à FE3 (§ 8.4) |
 
 ## 5. Le contexte `ticketing` — `src/folie-event/ticketing/`
 
@@ -156,7 +156,7 @@ Un agrégat `Registration` : une personne, un événement, une séance, ses bill
 - **Le plafond se contourne par des alias** (`nom+soiree@…`) : on ne normalise que la
   casse. C'est un plafond contre l'erreur, pas contre l'abus, qui relève de la question 3.
 - **Le lien d'accès** est `…/billets#<jeton>` : le fragment ne part jamais au serveur
-  (`plan-front.md`, § 4.3), et l'écran l'envoie dans un en-tête. Le jeton est
+  (plan des écrans, § 4.3), et l'écran l'envoie dans un en-tête. Le jeton est
   `<identifiant de l'inscription>.<HMAC-SHA256 de cet identifiant>`, sous une clé secrète
   (§ 10). **Rien n'est gardé en base** : l'API le recalcule pour chaque e-mail (rappel,
   renvoi, « retrouver mes billets ») et le vérifie en temps constant. Il ne se régénère
@@ -243,7 +243,7 @@ clé d'idempotence déterministe ; aucun appel réseau dans la transaction.
 - **« Retrouver mes billets »** : le formulaire prend une adresse et répond toujours 202. L'e-mail liste les inscriptions à venir de cette adresse, avec leurs liens ; un
   par heure au plus.
 - ⚠️ **Le suivi des clics de Resend doit être coupé** pour ce domaine : il réécrit les
-  liens et pourrait perdre ou journaliser le fragment (`plan-front.md`, § 4.3). C'est un
+  liens et pourrait perdre ou journaliser le fragment (plan des écrans, § 4.3). C'est un
   réglage du domaine chez Resend : rien dans le code ne le pose (cherché le 2026-12-18).
 
 ## 7. Ce que le programme apprend
@@ -314,7 +314,7 @@ laisser un brouillon avec des billets.
 
 ### 8.4 Ce qui attend FE3
 
-Le point d'entrée réservé au rendu serveur du site (`plan-front.md`, § 4.4), la clé de
+Le point d'entrée réservé au rendu serveur du site (plan des écrans, § 4.4), la clé de
 cache de la passerelle et le domaine. Ils n'ont pas de consommateur avant le site ; les
 bâtir maintenant, c'est les deviner.
 
