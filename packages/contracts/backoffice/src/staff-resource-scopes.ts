@@ -500,6 +500,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "N'ouvre encore rien. Permettra d'offrir des billets et d'annuler celui d'un inscrit, pour les soirées de ses sociétés.",
   },
+  folie_event_door: {
+    read: "N'ouvre encore rien : la porte de Folie Event n'est pas en service. Montrera les accès des téléphones de porte et le compteur des séances des sociétés que la personne gère.",
+    write:
+      "N'ouvre encore rien. Permettra d'ouvrir l'accès d'un téléphone de porte pour une séance, et de le couper.",
+  },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",
     write:

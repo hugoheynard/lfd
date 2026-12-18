@@ -927,6 +927,14 @@ export const staffResourceSchema = z.enum([
    */
   "folie_event_guests",
   /**
+   * **La porte de Folie Event** — ouvrir et couper l'accès d'un téléphone de
+   * porte pour une séance, voir le compteur (`documentation/folie-event/plan-e3.md`,
+   * § 3). À part des inscrits : tenir la porte n'ouvre pas la liste des
+   * e-mails. Ajoutée sans être accordée : elle s'accorde à l'écran ; la graine
+   * ne la donne qu'à l'administrateur.
+   */
+  "folie_event_door",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1130,6 +1138,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_event_programme: "Folie Event — Programme",
   folie_event_settings: "Folie Event — Réglages",
   folie_event_guests: "Folie Event — Inscrits",
+  folie_event_door: "Folie Event — Porte",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1281,6 +1290,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-12-18, Folie Event, E2.0) : en production,
     // accordée à l'écran.
     folie_event_guests: "write",
+    // L'administrateur seul (2026-12-18, Folie Event, E3.0) : en production,
+    // accordée à l'écran.
+    folie_event_door: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

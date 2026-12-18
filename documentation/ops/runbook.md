@@ -382,6 +382,11 @@ La migration `20261228090000_le_droit_des_inscrits_de_folie_event` ajoute de mê
 Ne rien accorder avant la mise en service des inscriptions
 ([`plan-e2.md`](../folie-event/plan-e2.md), § 10).
 
+La migration `20261229090000_le_droit_de_la_porte_de_folie_event` ajoute de même
+`folie_event_door`, l'accès des téléphones de porte, **sans l'accorder**. Ne rien
+accorder avant la mise en service de la porte
+([`plan-e3.md`](../folie-event/plan-e3.md), § 11).
+
 ## Après avoir déployé « Nous écrire » : accorder `b2b_contact`
 
 La migration `20261009140000_nous_ecrire` ajoute la ressource `b2b_contact`

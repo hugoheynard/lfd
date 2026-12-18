@@ -353,6 +353,11 @@ enum StaffResource {
   /// (`documentation/folie-event/plan-e2.md`, § 3). Accordée à l'écran.
   folie_event_guests
 
+  /// LA PORTE DE FOLIE EVENT — ouvrir et couper l'accès d'un téléphone de
+  /// porte, voir le compteur (`documentation/folie-event/plan-e3.md`, § 3).
+  /// Accordée à l'écran.
+  folie_event_door
+
   @@schema("public")
 }
 

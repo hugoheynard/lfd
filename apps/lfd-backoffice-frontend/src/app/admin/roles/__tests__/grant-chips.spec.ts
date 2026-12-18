@@ -174,8 +174,10 @@ describe('grantGroups', () => {
    * billetterie Folie Event (folie-event/plan-e1.md, § 6).
    * 97 le 2026-12-18 : `folie_event_guests`, les inscrits de Folie Event
    * (folie-event/plan-e2.md, § 3).
+   * 98 le 2026-12-18 : `folie_event_door`, la porte de Folie Event
+   * (folie-event/plan-e3.md, § 3).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(97);
+    expect(RESOURCE_COUNT).toBe(98);
   });
 });
