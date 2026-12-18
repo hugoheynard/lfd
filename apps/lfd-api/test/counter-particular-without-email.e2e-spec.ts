@@ -129,6 +129,20 @@ describe("la fiche sans adresse", () => {
     expect(row.counterRegisteredAt).not.toBeNull();
   });
 
+  /**
+   * Régression : le CHECK n'admettait l'adresse vide que sur une fiche du
+   * comptoir, et la première connexion d'un client dont le jeton ne porte pas
+   * d'adresse rendait 500.
+   */
+  it("admet aussi le compte connecté dont le jeton ne portait pas d'adresse", async () => {
+    await ctx.asSub("auth0|sans-adresse").get("/me").expect(200);
+
+    const row = await ctx.prisma.user.findUniqueOrThrow({
+      where: { auth0Sub: "auth0|sans-adresse" },
+    });
+    expect(row).toMatchObject({ email: "", counterRegisteredAt: null });
+  });
+
   it("deux fiches sans adresse ne sont jamais confondues", async () => {
     const first = await register({ firstName: "Jean", phone: "06 11 11 11 11" });
     const second = await register({ firstName: "Jeanne", phone: "06 22 22 22 22" });

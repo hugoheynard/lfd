@@ -425,9 +425,11 @@ tierce prévient le client ».
   Auth0).
 - **La base** : `users.counter_registered_at` (nullable), posée par
   `ParticularRegistry.register` seulement, et `CHECK users_email_absent_shape` —
-  `email <> ''` OU (`auth0_sub IS NULL` ET `counter_registered_at IS NOT NULL`) :
-  seule une fiche ouverte au comptoir, sans connexion, peut être sans adresse.
-  Auth0 ne voit jamais le vide.
+  `email <> ''` OU `auth0_sub IS NOT NULL` OU `counter_registered_at IS NOT NULL`.
+  Deux formes ont le droit d'être sans adresse : la fiche ouverte au comptoir,
+  sans connexion, et le compte d'une personne inscrite elle-même dont le jeton
+  ne portait pas d'adresse (elle la renseigne dans son profil). Une ligne sans
+  connexion ni fiche de comptoir, elle, n'a personne à qui écrire : refusée.
 - **Le canal `mail`** saute une demande au destinataire vide : `mail.send` rend
   `requestId: null`, rien n'est demandé — un seul point pour tous les envois.
 - **Les rapprochements par adresse** prennent un `EmailAddress`, qui refuse le

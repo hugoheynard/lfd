@@ -58,8 +58,9 @@ export class PrismaParticularRegistry extends ParticularRegistry {
     // Une fiche invitée : sans `auth0Sub`, se connecter lui est inexprimable ;
     // `status: active` parce qu'il n'y a aucun accès à ouvrir, et l'adresse
     // n'est pas prouvée. L'absence d'adresse s'écrit `''`, que la base n'admet
-    // que sur une fiche ouverte au comptoir (`users_email_absent_shape`) :
-    // `counter_registered_at` est ce qui l'en distingue.
+    // sans connexion que sur une fiche ouverte au comptoir
+    // (`users_email_absent_shape`) : `counter_registered_at` est ce qui l'en
+    // distingue.
     const created = await this.prisma.user.create({
       data: {
         email: identity.email?.value ?? "",
