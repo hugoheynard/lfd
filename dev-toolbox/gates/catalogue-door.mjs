@@ -127,6 +127,12 @@ export const ADMITTED = {
     "écriture : charge la règle générale qu'elle enregistre",
   "lafoliecoffee/order-cutoffs/infrastructure/prisma-order-cutoff-settings.reader.ts":
     "⚠️ lu SUR le chemin du devis (jour même), décidé au § 12 : son port rend aussi la garde en rayon, à resserrer avant de le servir depuis l'instantané",
+  "lafoliecoffee/growth/infrastructure/prisma-product-sales.reader.ts":
+    "analytics : la famille d'un SKU vendu, retirés compris, agrégée en SQL avec les lignes (plan-analytics-produit.md) — hors du devis et du rayon",
+  "lafoliecoffee/growth/infrastructure/prisma-dormant-products.reader.ts":
+    "analytics : les produits servis jamais ou plus commandés, agrégés en SQL avec les lignes (plan-analytics-produit.md) — hors du devis et du rayon",
+  "lafoliecoffee/growth/infrastructure/product-trend-name.sql.ts":
+    "analytics : le nom d'un SKU vendu ou servi, retirés compris (plan-analytics-produit.md) — hors du devis et du rayon",
   "dev/": "semis de démonstration, hors requête",
 };
 

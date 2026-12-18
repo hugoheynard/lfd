@@ -1763,6 +1763,37 @@ export {
   type RevenueTotals,
 } from "./revenue-report.js";
 export {
+  productSalesQuerySchema,
+  type ProductFamilyId,
+  type ProductFamilySales,
+  type ProductSalesFigures,
+  type ProductSalesPeriod,
+  type ProductSalesQuery,
+  type ProductSalesRow,
+  type ProductSalesTotals,
+  type ProductSalesView,
+} from "./product-sales.js";
+export {
+  productClientsQuerySchema,
+  productTrendQuerySchema,
+  type ProductClient,
+  type ProductClientsQuery,
+  type ProductClientsView,
+  type ProductTrendBar,
+  type ProductTrendFigures,
+  type ProductTrendQuery,
+  type ProductTrendView,
+} from "./product-trend.js";
+export {
+  DEFAULT_DORMANT_DAYS,
+  dormantProductsQuerySchema,
+  MAX_DORMANT_DAYS,
+  type AsleepProduct,
+  type DormantProduct,
+  type DormantProductsQuery,
+  type DormantProductsView,
+} from "./dormant-products.js";
+export {
   ADOPTION_HORIZONS,
   orderAdoptionQuerySchema,
   orderAdoptionTrendQuerySchema,
