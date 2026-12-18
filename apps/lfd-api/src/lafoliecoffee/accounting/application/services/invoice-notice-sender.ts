@@ -8,7 +8,12 @@ import type { ByReference } from "../../../../mail/channels/requests/mail.js";
 import type { InvoiceIssuedMailData } from "../../../../mail/channels/templates/b2b-mails.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { MailSubject } from "../../../../mail/channels/requests/mail-subject.js";
-import type { Invoice } from "../../../../invoicing/channels/body/index.js";
+import {
+  INVOICE_PAYMENT_SUBJECT,
+  isCardToPay,
+  type Invoice,
+} from "../../../../invoicing/channels/body/index.js";
+import { PayLinks } from "../../../../payment/channels/requests/index.js";
 import { InvoiceNoticeEvent } from "../../domain/events/invoice-notice.events.js";
 import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
@@ -88,6 +93,7 @@ export class InvoiceNoticeSender {
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly mail: Mail,
+    private readonly payLinks: PayLinks,
   ) {}
 
   /**
@@ -232,8 +238,14 @@ export class InvoiceNoticeSender {
     }
     // Aucune langue de destinataire n'existe encore (cf. `mail-copy.ts`). Sans
     // espace client, le pied n'en parle pas (décidé par Hugo le 2026-12-12).
+    // Une facture à payer par carte porte le bouton de son lien, tant qu'il
+    // vit : réglée ou créditée entre-temps, l'e-mail retombe sur « Mes factures ».
+    const payByCardUrl = isCardToPay(state)
+      ? await this.payLinks.urlOf({ type: INVOICE_PAYMENT_SUBJECT, id: state.id })
+      : null;
     return {
       ...content,
+      payByCardUrl,
       locale: DEFAULT_MAIL_LOCALE,
       ...(isCompanyBuyer(invoice) ? {} : { accountless: true }),
     };

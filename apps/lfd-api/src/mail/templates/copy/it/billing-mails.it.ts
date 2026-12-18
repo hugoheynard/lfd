@@ -23,8 +23,10 @@ export const BILLING_MAILS_IT: BillingMailsCopy = {
     publicDue: "{days} giorni dal ricevimento della fattura su Chorus Pro",
     publicBankTransfer:
       "Tramite bonifico (mandato amministrativo), indicando il riferimento {number}: le coordinate bancarie sono riportate nella fattura allegata.",
+    cardLink: "Con carta, entro il {due}, con il pulsante «Paga la fattura» qui sotto.",
     totalLabel: "Totale IVA inclusa",
     cta: "Vedi le mie fatture",
+    payCta: "Paga la fattura",
     footer:
       "Questa fattura è consultabile in qualsiasi momento nella sua area clienti, sezione «Le mie fatture». Per qualsiasi domanda, risponda a questo messaggio.",
     accountlessFooter: "Per qualsiasi domanda, risponda a questa e-mail.",

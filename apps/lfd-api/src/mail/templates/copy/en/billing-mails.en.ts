@@ -23,8 +23,10 @@ export const BILLING_MAILS_EN: BillingMailsCopy = {
     publicDue: "{days} days from receipt of the invoice on Chorus Pro",
     publicBankTransfer:
       "By bank transfer (administrative mandate), quoting the reference {number}: the bank details are on the attached invoice.",
+    cardLink: "By card, before {due}, with the “Pay the invoice” button below.",
     totalLabel: "Total incl. VAT",
     cta: "See my invoices",
+    payCta: "Pay the invoice",
     footer:
       "This invoice is available at any time in your customer area, under “My invoices”. For any question, reply to this message.",
     accountlessFooter: "For any question, reply to this e-mail.",

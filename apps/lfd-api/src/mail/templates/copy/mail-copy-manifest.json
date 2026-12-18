@@ -1032,6 +1032,15 @@
         ],
         "fr": "Par virement (mandat administratif), en indiquant la référence {number} : les coordonnées bancaires figurent sur la facture jointe."
       },
+      "cardLink": {
+        "variables": [
+          "due"
+        ],
+        "required": [
+          "due"
+        ],
+        "fr": "Par carte bancaire, avant le {due}, avec le bouton « Payer la facture » ci-dessous."
+      },
       "totalLabel": {
         "variables": [],
         "required": [],
@@ -1041,6 +1050,11 @@
         "variables": [],
         "required": [],
         "fr": "Voir mes factures"
+      },
+      "payCta": {
+        "variables": [],
+        "required": [],
+        "fr": "Payer la facture"
       },
       "footer": {
         "variables": [],

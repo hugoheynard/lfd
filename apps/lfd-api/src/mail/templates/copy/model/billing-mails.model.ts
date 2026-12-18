@@ -48,8 +48,15 @@ export interface InvoiceIssuedCopy {
   readonly publicDue: string;
   /** `{number}` — la ligne « Règlement » d'une facture d'organisme public, sans date. */
   readonly publicBankTransfer: string;
+  /**
+   * `{due}` — la ligne « Règlement » d'une facture à payer par carte, par son
+   * lien : le bouton de l'e-mail mène à la page de paiement.
+   */
+  readonly cardLink: string;
   readonly totalLabel: string;
   readonly cta: string;
+  /** Le bouton d'une facture à payer par carte : il mène à la page de son lien. */
+  readonly payCta: string;
   readonly footer: string;
   /**
    * Le pied d'une facture adressée à un acheteur sans espace client (un

@@ -77,6 +77,27 @@ describe("le courriel « votre facture »", () => {
     expect(rendered.html).not.toContain("Période");
   });
 
+  it("à payer par carte : le bouton mène à la page du lien, la ligne dit la carte et l'échéance", () => {
+    const rendered = render({
+      paymentMeans: null,
+      payByCardUrl: "https://boutique.test/payer/tok_1",
+    });
+
+    expect(rendered.html).toContain("https://boutique.test/payer/tok_1");
+    expect(rendered.html).toContain("Payer la facture");
+    expect(rendered.html).toContain(
+      "Par carte bancaire, avant le jeudi 15 octobre 2026, avec le bouton « Payer la facture » ci-dessous.",
+    );
+    expect(rendered.html).not.toContain("https://boutique.test/mon-compte#compte-invoices");
+  });
+
+  it("sans lien vivant, la facture carte retombe sur « Mes factures »", () => {
+    const rendered = render({ paymentMeans: null, payByCardUrl: null });
+
+    expect(rendered.html).toContain("https://boutique.test/mon-compte#compte-invoices");
+    expect(rendered.html).not.toContain("Payer la facture");
+  });
+
   it("au virement : l'échéance et la référence, les coordonnées renvoyées à la facture jointe", () => {
     const rendered = render({ paymentMeans: null, bankTransferReference: "FA-LFD-2026-000007" });
 

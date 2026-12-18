@@ -25,6 +25,7 @@ import type {
 } from "../../../../domain/services/collection-notice-recipient.js";
 import { SendManualInvoiceNoticeHandler } from "../send-manual-invoice-notice.handler.js";
 import { NOW, RecordedActivities, manualWorld } from "./manual-invoice-doubles.js";
+import { RecordingInvoicePayLinks } from "../../../../application/services/__tests__/invoice-pay-link-doubles.js";
 
 class NoSites extends InvoiceSiteContactsReader {
   billingContactsOf(): Promise<readonly NoticeAddress[]> {
@@ -66,6 +67,7 @@ export function manualNoticeWorld(contacts: ReadonlyMap<string, PayerNoticeConta
     journal,
     uow,
     mails,
+    new RecordingInvoicePayLinks(),
   );
   const durable = new RecordingDurable();
   const send = new SendManualInvoiceNoticeHandler(

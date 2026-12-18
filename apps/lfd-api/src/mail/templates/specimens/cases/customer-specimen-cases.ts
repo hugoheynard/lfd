@@ -169,6 +169,11 @@ export const CUSTOMER_CASE_TABLES: Pick<
           publicPaymentDeadlineDays: 30,
         }),
       ),
+      variantCase("customer.invoice-issued", "cardLink", "Facture à payer par carte", (data) => ({
+        ...data,
+        paymentMeans: null,
+        payByCardUrl: "https://boutique.lafoliedouce.fr/payer/exemple",
+      })),
       variantCase(
         "customer.invoice-issued",
         "accountless",

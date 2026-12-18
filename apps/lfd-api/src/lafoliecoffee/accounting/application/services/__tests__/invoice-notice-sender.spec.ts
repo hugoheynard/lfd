@@ -9,7 +9,11 @@ import {
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/channels/body/index.js";
+import {
+  BANK_CARD,
+  INVOICE_PAYMENT_SUBJECT,
+  SEPA_CREDIT_TRANSFER,
+} from "../../../../../invoicing/channels/body/index.js";
 import { issueInput } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { InvoiceMailOrigins } from "../../../domain/ports/invoice-mail-origins.js";
 import { InvoiceSiteContactsReader } from "../../../domain/ports/invoice-site-contacts.reader.js";
@@ -25,6 +29,7 @@ import {
   FixedPayerContacts,
   MemoryInvoiceById,
 } from "./issued-invoice-doubles.js";
+import { RecordingInvoicePayLinks } from "./invoice-pay-link-doubles.js";
 
 /** Comparé au tampon du fait seulement, jamais au mur. */
 const NOW = new Date("2026-09-30T20:05:00.000Z");
@@ -57,13 +62,15 @@ class FixedOrigins extends InvoiceMailOrigins {
   }
 }
 
-function monthly(transfer = false): Invoice {
+function monthly(transfer = false, card = false): Invoice {
   return linkOrders(
     Invoice.issue(
       issueInput({
-        paymentMeans: transfer
-          ? { code: SEPA_CREDIT_TRANSFER }
-          : { code: "59", mandateReference: "RUM-PORT-1" },
+        paymentMeans: card
+          ? { code: BANK_CARD }
+          : transfer
+            ? { code: SEPA_CREDIT_TRANSFER }
+            : { code: "59", mandateReference: "RUM-PORT-1" },
       }),
     ),
     ["o_1", "o_2"],
@@ -78,9 +85,10 @@ function setup(
     readonly period?: BillingCycle;
     readonly documented?: boolean;
     readonly transfer?: boolean;
+    readonly card?: boolean;
   } = {},
 ) {
-  const invoice = monthly(options.transfer === true);
+  const invoice = monthly(options.transfer === true, options.card === true);
   if (options.documented === true) {
     invoice.attachDocument(DOCUMENT_KEY, "a".repeat(64));
   }
@@ -88,6 +96,7 @@ function setup(
   const mails = new RecordingMail(uow);
   const events = new RecordingPublisher();
   const sites = new FixedSites(options.sites ?? []);
+  const payLinks = new RecordingInvoicePayLinks();
   const payerId = invoice.toState().buyer.companyId;
   const sender = new InvoiceNoticeSender(
     new MemoryInvoiceById([invoice]),
@@ -125,8 +134,9 @@ function setup(
     events,
     uow,
     mails,
+    payLinks,
   );
-  return { sender, mails, events, sites, invoice };
+  return { sender, mails, events, sites, invoice, payLinks };
 }
 
 const PDF = { fileName: "FA-LFD-2026-000001.pdf", bytes: Buffer.from("%PDF-1.7 rendu") };
@@ -149,6 +159,26 @@ describe("« Votre facture » est demandée à l'émission (E6, Q3 ; S2d)", () =
     if (creditorBic !== null) {
       expect(stored).not.toContain(creditorBic);
     }
+  });
+
+  it("à payer par carte : la demande porte l'adresse du lien vivant de la facture", async () => {
+    const h = setup({ card: true });
+    const opened = await h.payLinks.open(
+      { type: INVOICE_PAYMENT_SUBJECT, id: h.invoice.id },
+      { origin: "lafoliecoffee", payerLabel: "Boulangerie du Port", by: "system", byLabel: null },
+    );
+
+    await h.sender.send(h.invoice.id, null);
+
+    expect(h.mails.queued[0]?.data).toMatchObject({ payByCardUrl: opened.url });
+  });
+
+  it("au prélèvement : aucune adresse de paiement par carte", async () => {
+    const h = setup();
+
+    await h.sender.send(h.invoice.id, null);
+
+    expect(h.mails.queued[0]?.data).toMatchObject({ payByCardUrl: null });
   });
 
   it("dit la période rangée du payeur — une semaine, pas le mois où elle s'achève (M4a)", async () => {
