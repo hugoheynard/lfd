@@ -7,7 +7,10 @@ import { BillingPayerNotFoundError } from "../../domain/errors/billing-mode-erro
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
 import { PayerCollectionMeansReader } from "../../domain/ports/payer-collection-means.reader.js";
 import { PayerStandingReader } from "../../domain/ports/payer-standing.reader.js";
-import { collectionMeansPayerOf } from "../../domain/services/collection-means-payer.js";
+import {
+  allowedMeansFor,
+  collectionMeansPayerOf,
+} from "../../domain/services/collection-means-payer.js";
 import { collectionMeansAt } from "../../domain/services/collection-means-timeline.js";
 import { GetPayerCollectionMeansQuery } from "./get-payer-collection-means.query.js";
 
@@ -15,6 +18,10 @@ import { GetPayerCollectionMeansQuery } from "./get-payer-collection-means.query
  * Le moyen d'un compte : en vigueur (prélèvement s'il n'a rien changé),
  * depuis quand, et le programmé. Un site qui suit la facturation de son
  * principal lit le moyen du principal (V1), qui est nommé.
+ *
+ * Elle dit aussi ce dont l'écran a besoin pour guider l'ordre des réglages :
+ * le payeur est-il au compte, et quels moyens le geste accepterait — la même
+ * règle que l'écriture (`ensureMeansAllowedFor`).
  */
 @QueryHandler(GetPayerCollectionMeansQuery)
 export class GetPayerCollectionMeansHandler implements IQueryHandler<
@@ -49,6 +56,8 @@ export class GetPayerCollectionMeansHandler implements IQueryHandler<
       payerCompanyId: payer.id,
       followsPayer: followed ? payer : null,
       means: inForce.means,
+      onAccount: standing.onAccount === true,
+      allowedMeans: followed ? [] : allowedMeansFor(standing),
       since: inForce.since?.toISOString() ?? null,
       scheduled:
         scheduled === undefined

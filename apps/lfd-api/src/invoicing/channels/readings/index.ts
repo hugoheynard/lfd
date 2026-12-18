@@ -18,6 +18,7 @@
  * - `TransferInvoiceCandidates` — les factures au virement à rapprocher ;
  * - `InvoiceTransferSettlements` — les factures réglées par virement, par lot ou depuis un instant ;
  * - `InvoiceCardSettlements` — les factures à payer par carte réglées par leur lien, par lot ;
+ * - `InvoiceCardRetentions` — ce qu'une facture réglée par carte garde de son paiement (le trop-perçu au-delà) ;
  * - `ChorusStandings` — l'état du dépôt Chorus d'une page de pièces.
  *
  * Une jointure entre les tables du bloc et celles d'une application se coupe
@@ -32,6 +33,7 @@ export { InvoicedPayers, type InvoicedPayer } from "./invoiced-payers.js";
 export { InvoiceById } from "./invoice-by-id.js";
 export { InvoiceHeaders } from "./invoice-headers.js";
 export { InvoiceRecap } from "./invoice-recap.js";
+export { InvoiceCardRetentions, type InvoiceCardRetention } from "./invoice-card-retentions.js";
 export {
   InvoiceCardSettlements,
   type InvoiceCardSettlementRecord,

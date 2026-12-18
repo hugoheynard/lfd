@@ -28,7 +28,8 @@ export interface AmountDue {
  * en perte, c'est renoncer) et celle « en cours de traitement » (Q-E : elle
  * attend NOTRE décision), et la facture rien à payer (`nothing_due`). Une
  * re-présentée attend un nouveau prélèvement : elle est due. Une facture au
- * virement l'est jusqu'au virement reçu.
+ * virement l'est jusqu'au virement reçu, une facture à payer par carte
+ * jusqu'à ce que son lien la règle.
  */
 const DUE: ReadonlySet<InvoiceSettlementStatus> = new Set([
   "collection_planned",
@@ -36,6 +37,8 @@ const DUE: ReadonlySet<InvoiceSettlementStatus> = new Set([
   "recollection_planned",
   "transfer_expected",
   "transfer_overdue",
+  "card_expected",
+  "card_overdue",
 ]);
 
 /**

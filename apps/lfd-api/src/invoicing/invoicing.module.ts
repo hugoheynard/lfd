@@ -22,7 +22,9 @@ import { InvoiceById } from "./channels/readings/invoice-by-id.js";
 import { InvoicedPayers } from "./channels/readings/invoiced-payers.js";
 import { InvoiceHeaders } from "./channels/readings/invoice-headers.js";
 import { InvoiceRecap } from "./channels/readings/invoice-recap.js";
+import { InvoiceCardRetentions } from "./channels/readings/invoice-card-retentions.js";
 import { InvoiceCardSettlements } from "./channels/readings/invoice-card-settlements.js";
+import { InvoiceCardRetentionReading } from "./invoice/application/card-link/invoice-card-retention-reading.js";
 import { InvoiceTransferSettlements } from "./channels/readings/invoice-transfer-settlements.js";
 import { IssuedCreditNotes } from "./channels/readings/issued-credit-notes.js";
 import { IssuerSettings } from "./channels/readings/issuer-settings.js";
@@ -80,6 +82,7 @@ const READINGS = [
   { provide: TransferInvoiceCandidates, useClass: PrismaTransferInvoiceCandidates },
   { provide: InvoiceTransferSettlements, useClass: PrismaInvoiceTransferSettlements },
   { provide: InvoiceCardSettlements, useClass: PrismaInvoiceCardSettlements },
+  { provide: InvoiceCardRetentions, useClass: InvoiceCardRetentionReading },
 ];
 
 @Global()

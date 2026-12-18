@@ -13,6 +13,7 @@ import { FOLIE_SHOP_SCENARIOS } from "./folie-shop-scenarios.js";
 import { DOCUMENTS_SCENARIOS } from "./documents-scenarios.js";
 import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
 import { IDENTITY_SCENARIOS } from "./identity-scenarios.js";
+import { INVOICE_CARD_LINK_SCENARIOS } from "./invoice-card-link-scenarios.js";
 import { INVOICE_RECAP_SCENARIOS } from "./invoice-recap-scenarios.js";
 import { MAIL_SCENARIOS } from "./mail-scenarios.js";
 import { MANUAL_INVOICE_SCENARIOS } from "./manual-invoice-scenarios.js";
@@ -45,6 +46,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...BACKORDER_SCENARIOS,
   ...CARD_PAYMENT_SCENARIOS,
   ...IDENTITY_SCENARIOS,
+  ...INVOICE_CARD_LINK_SCENARIOS,
   ...INVOICE_RECAP_SCENARIOS,
   ...MAIL_SCENARIOS,
   ...MANUAL_INVOICE_SCENARIOS,

@@ -16,7 +16,12 @@ import { isTransferOverdue } from "./transfer-arrears.js";
  *    § 2.4) : « rien à régler » dès l'émission, sans date — ni lot, ni
  *    virement, ni relance ;
  * 2. payée par carte → acquittée ;
- * 2 bis. au virement (`le-paiement-par-virement.md`, V7, V8) :
+ * 2 bis. à payer par carte sur son lien (48 sans déjà payé,
+ *    `plan-facture-payee-par-lien.md`, § 5.3) : réglée dès que son lien l'a
+ *    payée (le jour du règlement), sinon « à payer par carte », puis « en
+ *    retard » le lendemain de l'échéance — la règle de la page du lien. Le
+ *    lien n'expire pas : en retard, elle reste payable ;
+ * 2 ter. au virement (`le-paiement-par-virement.md`, V7, V8) :
  *    réglée dès qu'un virement reçu la règle (le jour de réception), sinon
  *    « virement attendu », puis « en retard » dès le premier jour ouvré qui
  *    suit l'échéance (`transferOverdueFrom`) ;
@@ -41,6 +46,8 @@ export type InvoiceSettlementStatus =
   | "processing"
   | "transfer_expected"
   | "transfer_overdue"
+  | "card_expected"
+  | "card_overdue"
   | "nothing_due";
 
 /** L'état d'un lot tel que la ligne le voit. */
@@ -81,7 +88,13 @@ export interface InvoiceSettlementFacts {
   readonly paidByTransfer: boolean;
   /** Le jour de réception du virement qui la règle ; `null` tant qu'aucun. */
   readonly transferReceivedOn: string | null;
-  /** Le jour de Paris où l'on lit — juge le retard d'un virement. */
+  /**
+   * À payer par carte sur son lien (48 sans déjà payé) : `settledOn` est le
+   * jour (Paris) où son lien l'a réglée, `null` tant qu'il ne l'a pas fait.
+   * Absent : une facture d'un autre moyen.
+   */
+  readonly cardLink?: { readonly settledOn: string | null };
+  /** Le jour de Paris où l'on lit — juge le retard d'un virement ou d'une carte. */
   readonly today: string;
 }
 
@@ -102,6 +115,9 @@ export function settlementOf(facts: InvoiceSettlementFacts): InvoiceSettlement |
   if (facts.paidOn !== null) {
     return settlement("card_paid", facts.paidOn, 0);
   }
+  if (facts.cardLink !== undefined) {
+    return cardLinkSettlement(facts.cardLink.settledOn, facts);
+  }
   if (facts.paidByTransfer) {
     return transferSettlement(facts);
   }
@@ -112,6 +128,18 @@ export function settlementOf(facts: InvoiceSettlementFacts): InvoiceSettlement |
   return facts.blocked
     ? settlement("processing", null, 0)
     : settlement("collection_planned", facts.dueOn, 0);
+}
+
+/** Une facture à payer par carte ne passe par aucun lot : son lien l'a réglée, ou l'échéance. */
+function cardLinkSettlement(
+  settledOn: string | null,
+  facts: InvoiceSettlementFacts,
+): InvoiceSettlement {
+  if (settledOn !== null) {
+    return settlement("settled", settledOn, 0);
+  }
+  const overdue = facts.dueOn !== null && facts.dueOn < facts.today;
+  return settlement(overdue ? "card_overdue" : "card_expected", facts.dueOn, 0);
 }
 
 /** Une facture au virement ne passe par aucun lot : le virement reçu, ou l'échéance. */

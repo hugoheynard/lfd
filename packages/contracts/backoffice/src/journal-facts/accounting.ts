@@ -186,7 +186,8 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
   /**
-   * Le MOYEN d'encaissement d'un payeur — prélèvement ou virement (plan
+   * Le MOYEN d'encaissement d'un payeur — prélèvement, virement ou carte par
+   * lien (plan
    * `le-paiement-par-virement.md`, V10) ; sujet : le payeur.
    * `effectiveAt` : la prochaine clôture de sa suite, ou la dernière passée
    * quand `immediate`. `cancelled` : le passage à `from` est annulé, `to`

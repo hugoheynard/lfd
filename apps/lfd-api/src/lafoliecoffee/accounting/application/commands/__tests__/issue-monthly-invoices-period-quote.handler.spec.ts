@@ -51,6 +51,7 @@ import { CurrentExternalNumbers } from "./external-number-doubles.js";
 import { CurrentContents } from "./live-content-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
+import { recordingPayLinkOpener } from "../../services/__tests__/invoice-pay-link-doubles.js";
 
 /**
  * **Le devis de période à la clôture** (plan `plan-clients-publics-chorus.md`,
@@ -176,6 +177,7 @@ function harness() {
     uow,
     new FixedInHousePayers(),
     new RecordingClosureCardGrouping(),
+    recordingPayLinkOpener().opener,
   );
   const run = () => handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, CLOSURE));
   return {

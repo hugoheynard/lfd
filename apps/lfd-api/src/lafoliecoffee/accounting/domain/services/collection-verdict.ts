@@ -49,9 +49,9 @@ export interface VerdictContext {
 }
 
 /**
- * Le moyen sous lequel on juge un bon : celui d'un payeur, ou la carte
- * (code 48) qu'une FACTURE seule peut avoir figée — aucun payeur ne la
- * choisit encore. Une facture à la carte n'est jamais prélevée.
+ * Le moyen sous lequel on juge un bon : celui d'un payeur (la carte par lien
+ * comprise), ou la carte (code 48) qu'une FACTURE a figée. Ni l'une ni
+ * l'autre n'est jamais prélevée.
  */
 export type JudgedMeans = CollectionMeans | "card";
 
@@ -69,7 +69,8 @@ export type Verdict =
    */
   | { readonly kind: "bank_transfer"; readonly payerId: string }
   /**
-   * La facture du bon se paie par carte (code 48) : comme un virement, il
+   * La facture du bon se paie par carte (code 48), ou son payeur règle par
+   * carte sur le lien de chaque facture : comme un virement, il
    * n'est ni prélevé ni écarté, jamais compté « sans mandat », et rien ne
    * s'écrit sur lui. Une forme à part : celle du virement est servie.
    */
@@ -87,6 +88,7 @@ export function judgeMandate(order: JudgedOrder, context: VerdictContext): Verdi
     case "bank_transfer":
       return { kind: "bank_transfer", payerId };
     case "card":
+    case "card_link":
       return { kind: "card", payerId };
     case "sepa_debit":
       return judgeDebit(order, payerId, context);
@@ -193,6 +195,7 @@ function isDebitMeans(means: JudgedMeans): boolean {
       return true;
     case "bank_transfer":
     case "card":
+    case "card_link":
       return false;
     default: {
       const unknown: never = means;

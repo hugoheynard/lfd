@@ -37,6 +37,7 @@ import {
 } from "../issued-invoice-queries.js";
 import { ListCompanyInvoicesHandler } from "../list-company-invoices.handler.js";
 import { ListMyCompanyInvoicesHandler } from "../list-my-company-invoices.handler.js";
+import { invoiceCardLinks } from "../../services/__tests__/invoice-pay-link-doubles.js";
 
 // Aucune pièce au virement ici : l'horloge ne juge aucun retard.
 const CLOCK = new FixedClock(new Date("2026-10-20T10:00:00.000Z"));
@@ -107,6 +108,7 @@ describe("« Mes factures » côté client (E6)", () => {
     chorus,
     new FixedSettlementFacts(),
     CLOCK,
+    invoiceCardLinks(),
   );
   const read = new GetMyCompanyInvoiceHandler(roles, visible, ...DETAIL);
 
@@ -140,6 +142,8 @@ describe("« Mes factures » côté client (E6)", () => {
       totalTtcCents: 1_655,
       documentAvailable: false,
       settlement: { status: "collection_planned", date: "2026-10-14", otherInvoicesOnDebit: 0 },
+      // Une facture au prélèvement n'a pas de lien de paiement.
+      payByCardUrl: null,
     });
   });
 
@@ -192,6 +196,7 @@ describe("« Mes factures » d'un site (E6, suite (a))", () => {
     chorus,
     new FixedSettlementFacts(),
     CLOCK,
+    invoiceCardLinks(),
   );
   const read = new GetMyCompanyInvoiceHandler(roles, siteVisible, ...DETAIL);
 
@@ -234,7 +239,15 @@ const REJECTED = {
 describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-factures, P1)", () => {
   it("chaque pièce porte son statut ; le total dû compte le prévu et le rejeté, lus en UNE fois", async () => {
     const facts = new FixedSettlementFacts(new Map([["inv_1", REJECTED]]));
-    const list = new ListMyCompanyInvoicesHandler(roles, visible, periods, chorus, facts, CLOCK);
+    const list = new ListMyCompanyInvoicesHandler(
+      roles,
+      visible,
+      periods,
+      chorus,
+      facts,
+      CLOCK,
+      invoiceCardLinks(),
+    );
 
     const view = await list.execute(new ListMyCompanyInvoicesQuery("u_compta", "c_port"));
 
@@ -259,7 +272,15 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
 
   it("le filtre choisit les lignes, jamais le total dû (§7.3)", async () => {
     const facts = new FixedSettlementFacts(new Map([["inv_1", REJECTED]]));
-    const list = new ListMyCompanyInvoicesHandler(roles, visible, periods, chorus, facts, CLOCK);
+    const list = new ListMyCompanyInvoicesHandler(
+      roles,
+      visible,
+      periods,
+      chorus,
+      facts,
+      CLOCK,
+      invoiceCardLinks(),
+    );
 
     const view = await list.execute(
       new ListMyCompanyInvoicesQuery("u_owner", "c_port", { year: 2026, month: 10, kind: null }),
@@ -286,6 +307,7 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
       chorus,
       facts,
       CLOCK,
+      invoiceCardLinks(),
     );
 
     const view = await list.execute(new ListMyCompanyInvoicesQuery("u_site", "c_site"));
@@ -295,7 +317,15 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
 
   it("le mur passe avant toute lecture : un autre rôle, 403, et rien n'est lu", async () => {
     const facts = new FixedSettlementFacts();
-    const list = new ListMyCompanyInvoicesHandler(roles, visible, periods, chorus, facts, CLOCK);
+    const list = new ListMyCompanyInvoicesHandler(
+      roles,
+      visible,
+      periods,
+      chorus,
+      facts,
+      CLOCK,
+      invoiceCardLinks(),
+    );
 
     await expect(
       list.execute(new ListMyCompanyInvoicesQuery("u_orders", "c_port")),
@@ -397,6 +427,7 @@ describe("« Mes factures » d'un organisme public : l'échéance part du dépô
       standings,
       new FixedSettlementFacts(),
       CLOCK,
+      invoiceCardLinks(),
     );
 
   it("non déposée : virement attendu, sans date, et l'état « à déposer »", async () => {

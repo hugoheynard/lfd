@@ -29,10 +29,14 @@ import type { IssuedInvoiceSummaryView } from "@lfd/contracts";
  * - `transfer_expected` — au virement, attendu (`date` = l'échéance) ;
  * - `transfer_overdue` — au virement, échéance passée sans virement reçu
  *   (`date` = l'échéance) ;
+ * - `card_expected` — à payer par carte, par son lien (`date` = l'échéance) ;
+ * - `card_overdue` — à payer par carte, échéance passée : toujours payable
+ *   par son lien, qui n'expire pas (`date` = l'échéance) ;
  * - `nothing_due` — son total est nul : rien à régler (`date` = `null`).
  *
  * Une facture au virement réglée par un virement reçu est `settled`, `date` =
- * le jour de réception.
+ * le jour de réception ; une facture à payer par carte réglée par son lien
+ * aussi, `date` = le jour du paiement.
  */
 export type MyInvoiceSettlementStatus =
   | "card_paid"
@@ -45,6 +49,8 @@ export type MyInvoiceSettlementStatus =
   | "processing"
   | "transfer_expected"
   | "transfer_overdue"
+  | "card_expected"
+  | "card_overdue"
   | "nothing_due";
 
 export interface MyInvoiceSettlementView {
@@ -63,6 +69,12 @@ export interface MyInvoiceSettlementView {
 export interface MyIssuedInvoiceView extends IssuedInvoiceSummaryView {
   /** `null` pour un avoir : il n'a pas de statut de règlement. */
   readonly settlement: MyInvoiceSettlementView | null;
+  /**
+   * L'adresse du lien de paiement d'une facture à payer par carte, tant
+   * qu'elle n'est pas réglée — le bouton « Payer ». `null` : une autre pièce,
+   * réglée, ou sans lien vivant. Absent : un serveur plus ancien.
+   */
+  readonly payByCardUrl?: string | null;
 }
 
 /**

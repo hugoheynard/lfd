@@ -67,6 +67,7 @@ import {
   MemoryInvoiceNoticeHolds,
   noticeHolding,
 } from "../../services/__tests__/invoice-notice-hold-doubles.js";
+import { recordingPayLinkOpener } from "../../services/__tests__/invoice-pay-link-doubles.js";
 
 /**
  * La facture par période (lot E4, par clôture depuis R3) — l'orchestration,
@@ -227,6 +228,7 @@ function harness(
     uow,
     inHouse,
     new RecordingClosureCardGrouping(),
+    recordingPayLinkOpener().opener,
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));
@@ -637,6 +639,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
         new DirectUnitOfWork(),
         new FixedInHousePayers(),
         new RecordingClosureCardGrouping(),
+        recordingPayLinkOpener().opener,
       ).execute(other),
     ).rejects.toThrow(NotTheInvoicingEntityError);
   });

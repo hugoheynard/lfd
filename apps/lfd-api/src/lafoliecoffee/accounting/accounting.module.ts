@@ -1,4 +1,5 @@
 import { AccountModule } from "../account/account.module.js";
+import { AdminInvoiceCardLinkController } from "./http/admin-invoice-card-link.controller.js";
 import { AdminIssuedInvoicesController } from "./http/admin-issued-invoices.controller.js";
 import { AdminCompanyPeriodQuotesController } from "./http/admin-company-period-quotes.controller.js";
 import { AdminPeriodQuotesController } from "./http/admin-period-quotes.controller.js";
@@ -92,6 +93,8 @@ import { CollectionCandidatesReader } from "./domain/ports/collection-candidates
 import { CompanyNamesReader } from "./domain/ports/company-names.reader.js";
 import { CollectionLock } from "./domain/ports/collection-lock.js";
 import { CollectionBatchLock } from "./domain/ports/collection-batch-lock.js";
+import { InvoiceCardLinks } from "./application/services/invoice-card-links.js";
+import { InvoicePayLinkOpener } from "./application/services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "./application/services/order-invoice-requests.js";
 import { IssuedCreditNotesReader } from "./domain/ports/issued-credit-notes.reader.js";
 import { PrismaIssuedCreditNotesReader } from "./infrastructure/prisma-issued-credit-notes.reader.js";
@@ -280,6 +283,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminDetachedUnpaidController,
     CompanyDetachedUnpaidController,
     AdminIssuedInvoicesController,
+    AdminInvoiceCardLinkController,
     AdminLedgerExportController,
     AdminPeriodQuotesController,
     AdminCompanyPeriodQuotesController,
@@ -350,6 +354,10 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: IssuedCreditNotesReader, useClass: PrismaIssuedCreditNotesReader },
     // La seule porte par laquelle l'application demande une pièce (§ 3.3).
     OrderInvoiceRequests,
+    // La facture à payer par carte : son lien s'ouvre à l'émission, ses pages le lisent
+    // (`plan-facture-payee-par-lien.md`, I2).
+    InvoicePayLinkOpener,
+    InvoiceCardLinks,
     // Le bon à zéro reçoit sa ligne `nothing_due` à l'émission (plan des commandes à zéro, § 2.1).
     { provide: OrderBillableAmountsReader, useClass: PrismaOrderBillableAmountsReader },
     NothingDueRecording,

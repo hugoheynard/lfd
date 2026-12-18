@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 
 import type { Invoice, InvoiceBuyerKind } from "../../../../invoicing/channels/body/index.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
+import { InvoicePayLinkOpener } from "../../application/services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "../../application/services/order-invoice-requests.js";
 import { InvoiceNoticeHolder } from "../../domain/ports/invoice-notice-holds.js";
 import { ManualInvoiceIssuedEvent } from "../domain/events/manual-invoice-issued.event.js";
@@ -35,8 +36,9 @@ export interface ManualEmissionRequest {
  * **Émet une facture libre** (`plan-facture-libre.md`, § 2.4 à § 2.10), sous
  * l'unité de travail de l'appelant : l'acheteur (un ponctuel neuf est créé
  * avec son compte), le moyen et son échéance, la facture et son numéro,
- * son activité (`manual_invoice`), la retenue de l'e-mail en envoi manuel,
- * et le fait `invoice.manually_issued`.
+ * le lien de paiement d'une facture à la carte par lien, son activité
+ * (`manual_invoice`), la retenue de l'e-mail en envoi manuel, et le fait
+ * `invoice.manually_issued`.
  *
  * Les montants arrivent faits : l'émission d'une saisie les calcule juste
  * avant, « Facturer ce devis » recopie ceux du devis sans recalculer.
@@ -52,6 +54,7 @@ export class ManualInvoiceEmission {
     private readonly recorder: ManualInvoiceActivityRecorder,
     private readonly holder: InvoiceNoticeHolder,
     private readonly events: DomainEventPublisher,
+    private readonly payLinks: InvoicePayLinkOpener,
   ) {}
 
   /** @throws les refus de l'acheteur, du moyen et de l'émission, nommés. */
@@ -81,6 +84,9 @@ export class ManualInvoiceEmission {
       prepayment: null,
       deliveryPeriod: request.deliveryPeriod,
     });
+    // Au compte, pour un payeur à la carte par lien : le lien de la facture,
+    // dans la même transaction.
+    await this.payLinks.openFor(invoice);
     await this.recorder.record({
       invoiceId: request.invoiceId,
       activityId: request.context.activity.id,

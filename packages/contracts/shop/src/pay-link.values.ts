@@ -25,6 +25,12 @@ export type PayLinkView =
       readonly reference: string;
       /** `AAAA-MM-JJ`, ou `null`. */
       readonly dueOn: string | null;
+      /**
+       * L'échéance est passée (jour de Paris, horloge du serveur) : la page
+       * dit « en retard ». Le lien reste payable — il n'expire pas. Absent :
+       * un serveur plus ancien, qui ne le dit pas.
+       */
+      readonly overdue?: boolean;
     }
   | { readonly payable: false; readonly reason: PayLinkUnpayableReason };
 

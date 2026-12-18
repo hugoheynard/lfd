@@ -179,6 +179,10 @@ function settledPlaceOf(
       return place(transfer ? "transfer_received" : "settled");
     case "card_paid":
       return place("settled");
+    // Une facture à payer par carte est rangée avant (`placeOf`) ; la table reste totale.
+    case "card_expected":
+    case "card_overdue":
+      return CARD_PLACE;
     case "collected":
       return place("in_collection");
     case "collection_rejected":

@@ -50,6 +50,7 @@ import { CurrentContents } from "./live-content-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
 import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
+import { recordingPayLinkOpener } from "../../services/__tests__/invoice-pay-link-doubles.js";
 
 /**
  * **Une facture par engagement budgétaire** (plan
@@ -173,6 +174,7 @@ function harness(
     uow,
     new FixedInHousePayers(),
     new RecordingClosureCardGrouping(),
+    recordingPayLinkOpener().opener,
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));

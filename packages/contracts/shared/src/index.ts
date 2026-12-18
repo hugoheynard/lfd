@@ -174,6 +174,8 @@ export type {
   IssuedInvoicesView,
   OrderInvoicesView,
 } from "./issued-invoices.js";
+export { revokeInvoiceCardLinkPayloadSchema } from "./invoice-card-link.js";
+export type { InvoiceCardLinkView, RevokeInvoiceCardLinkPayload } from "./invoice-card-link.js";
 export {
   adjustLoyaltyPointsPayloadSchema,
   cancelLoyaltyVoucherPayloadSchema,

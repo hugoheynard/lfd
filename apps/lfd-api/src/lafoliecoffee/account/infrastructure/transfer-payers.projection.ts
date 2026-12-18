@@ -4,12 +4,12 @@ import {
   collectionMeansAt,
   type PayerMeansEntry,
 } from "../../accounting/domain/services/collection-means-timeline.js";
+import { isSelfPaidMeans } from "../../accounting/domain/value-objects/collection-means.js";
 import { payerMeansEntryOf } from "../../accounting/infrastructure/collection-means.mapper.js";
 
-const TRANSFER = "bank_transfer";
-
 /**
- * **Les payeurs qui règlent par virement à `now`**, parmi `payerIds` — deux
+ * **Les payeurs qui règlent par virement — ou par carte sur le lien de chaque
+ * facture — à `now`**, parmi `payerIds` : aucun ne demande de mandat. Deux
  * lectures pour tout le lot (les entités, par le canal de la société, puis
  * les segments), jamais une par
  * société : la galerie et le compteur du menu parcourent tout le portefeuille.
@@ -48,9 +48,8 @@ export async function transferPayersAmong(
   const payers = new Set(rows.map((row) => row.payerCompanyId));
   return new Set(
     [...payers].filter((payerId) =>
-      entities.every(
-        (entityId) =>
-          collectionMeansAt(byKey.get(`${payerId}|${entityId}`) ?? [], now).means === TRANSFER,
+      entities.every((entityId) =>
+        isSelfPaidMeans(collectionMeansAt(byKey.get(`${payerId}|${entityId}`) ?? [], now).means),
       ),
     ),
   );

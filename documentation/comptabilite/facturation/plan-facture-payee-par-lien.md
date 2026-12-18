@@ -1,8 +1,9 @@
 # Plan — la facture d'une période payée par lien (I0 → I2)
 
 > **Plan**, écrit le 2026-12-18. **I0 bâti** (commit `2b1202b784`), **I1
-> bâti le 2026-12-18** (§ 4, et ce qui en a été bâti au § 4.4) ; I2 reste à
-> bâtir. Touche
+> bâti le 2026-12-18** (§ 4, et ce qui en a été bâti au § 4.4), **I2 bâti
+> côté API le 2026-12-18** (§ 5.5 : ce qui est bâti, les écarts, ce qui
+> reste — l'e-mail et les fronts). Touche
 > **l'argent** et élargit une valeur en base : contredit par `vitruve` avant
 > Hugo (§ 9).
 >
@@ -219,6 +220,21 @@ card-link-billing.e2e-spec.ts (à créer, I2) : payeur hebdomadaire en `card_lin
 facture 48, lien ouvert, paiement simulé, facture réglée, rien dans le lot de
 prélèvement.
 
+### 5.5 Ce que le bâti de l'API a tranché (2026-12-18)
+
+| Pièce                    | Où, et ce qui a été choisi                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La valeur                | `CollectionMeans` gagne `card_link` (« carte bancaire, par lien ») ; `isSelfPaidMeans` (exhaustif) dit les moyens que rien ne prélève. Migration `20261226160000_la_carte_par_lien_du_payeur` (CHECK élargi) ; son retour arrière, dans `prisma/rollback/`, refuse tant qu'un payeur a la carte pour dernier moyen et resserre `NOT VALID`                                                         |
+| L'ordre sur la fiche     | `ensureMeansAllowedFor` refuse `card_link` hors du compte (`CardLinkWithoutAccountTermsError`, « Accordez d'abord le paiement au compte ») et à un organisme public (`PublicPayerCardLinkRefusedError`). « Au compte » = un crédit accordé (`granted_terms` non vide), lu sur `PayerStanding.onAccount`. La lecture de la fiche sert `onAccount` et `allowedMeans` (même règle, `allowedMeansFor`) |
+| Le mode de facturation   | vérifié : son réglage ne demande PAS que le payeur soit au compte (`applyPayerModeGesture`) ; rien n'y est changé                                                                                                                                                                                                                                                                                  |
+| L'émission               | `card_link` → `{ code: "48" }`, sans mandat (verdict `card`, `effectiveMandateOf` nul) ; échéance du virement. Un payeur sans mandat passé depuis à la carte suit la règle du virement (`meansOfGroup`). `InvoicePayLinkOpener` ouvre le lien dans la transaction de la facture de période et de la facture libre « au compte » (`ManualInvoiceTerms` : virement ou carte)                         |
+| La page publique         | `POST /pay-links/view` sert `overdue` (échéance passée, jour de Paris, horloge du serveur) ; le lien n'expire pas                                                                                                                                                                                                                                                                                  |
+| « Mes factures »         | statuts `card_expected` / `card_overdue` (comptés au dû), `settled` au jour du règlement ; `payByCardUrl` tant qu'elle n'est pas réglée (`InvoiceCardLinks` : registre des règlements + `PayLinks.urlsOf`, deux lectures par page)                                                                                                                                                                 |
+| La fiche de la facture   | `GET admin/accounting/invoices/:id/card-link` (adresse, jour du règlement, trop-perçu), `POST …/revoke`, `POST …/reopen` (au nom du staff ; refusé si réglée), `POST …/refund-overpayment` (droit `b2b_accounting:write`)                                                                                                                                                                          |
+| Le trop-perçu (B3)       | `invoicing` publie `InvoiceCardRetentions` (ce que la facture garde de son paiement) ; le geste rend `remainderOf(paiement) − gardé` par `CardRefunds.requestAmount` (nature `adjustment`, raison `invoice_overpayment`), une fois par intention                                                                                                                                                   |
+| Écart — le suivi (§ 5.4) | non bâti : la clôture range toujours une facture carte non réglée en `to_check` (choix d'I1, § 4.4), pas dans une case « à encaisser » ; la liste « à rapprocher » des virements (V8) ne la prend pas. Les deux demandent un choix (voir § 8)                                                                                                                                                      |
+| Reste                    | l'e-mail (§ 5.3 : `payByCardUrl`, « Carte bancaire », « Payer la facture ») — le manifeste des copies et les goldens étaient en cours dans une autre session ; les fronts (fiche du payeur, « Mes factures », fiche facture, page `/payer`)                                                                                                                                                        |
+
 ## 6. Ce qui ne change pas
 
 - Le prélèvement et le virement : aucun comportement modifié (I0 est prouvé
@@ -246,13 +262,16 @@ Chaque lot est déployable seul : I1 sans I2 n'émet aucune facture 48 à payer.
 
 ## 8. Questions tranchées et ouvertes
 
-| Question                                              | Décision                                                                                 |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Un client public peut-il choisir la carte par lien ?  | **non** (Chorus) — décidé par Hugo le 2026-12-18                                         |
-| Échéance d'une facture à payer par carte              | la même que le virement du payeur                                                        |
-| Relance d'une facture par lien non payée à l'échéance | **plus tard** ; la cloche des impayés suffit — décidé par Hugo le 2026-12-18             |
-| Remboursement d'un paiement de facture                | par avoir seulement ; le lien n'est pas défait                                           |
-| Code 48 sans avis du cabinet                          | décidé par Hugo le 2026-12-18 ; constante unique, changeable avant la mise en production |
+| Question                                              | Décision                                                                                                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Un client public peut-il choisir la carte par lien ?  | **non** (Chorus) — décidé par Hugo le 2026-12-18 ✅ bâti                                                                                                                  |
+| Échéance d'une facture à payer par carte              | la même que le virement du payeur ✅ bâti                                                                                                                                 |
+| Relance d'une facture par lien non payée à l'échéance | **plus tard** ; la cloche des impayés suffit — décidé par Hugo le 2026-12-18                                                                                              |
+| Remboursement d'un paiement de facture                | par avoir seulement ; le lien n'est pas défait                                                                                                                            |
+| Code 48 sans avis du cabinet                          | décidé par Hugo le 2026-12-18 ; constante unique, changeable avant la mise en production                                                                                  |
+| Durée de validité du lien d'une facture               | **jusqu'au règlement** : il meurt réglée ou créditée en totalité, jamais à l'échéance ; la page dit l'échéance puis « en retard » — décidé par Hugo le 2026-12-18 ✅ bâti |
+| Ordre des réglages sur la fiche                       | l'écran guide : la carte par lien ne se choisit qu'au compte accordé ; un choix trop tôt est refusé avec le geste à faire d'abord — décidé par Hugo le 2026-12-18 ✅ bâti |
+| Geste de sortie d'un trop-perçu (B3)                  | aucune route staff ne rembourse partiellement un paiement nommé (vérifié le 2026-12-18) : I2 ajoute « Rembourser le trop-perçu » sur la facture ✅ bâti                   |
 
 ## 9. Contradiction — `vitruve`, 2026-12-18 : quatre BLOQUANTS, sept SÉRIEUX
 

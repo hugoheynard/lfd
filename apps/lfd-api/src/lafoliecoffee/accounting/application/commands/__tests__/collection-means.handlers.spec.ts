@@ -352,6 +352,9 @@ describe("GetPayerCollectionMeansHandler", () => {
       payerCompanyId: PAYER.companyId,
       followsPayer: null,
       means: "sepa_debit",
+      // Pas au compte : la carte par lien ne se propose pas encore.
+      onAccount: false,
+      allowedMeans: ["sepa_debit", "bank_transfer"],
       since: null,
       scheduled: null,
     });

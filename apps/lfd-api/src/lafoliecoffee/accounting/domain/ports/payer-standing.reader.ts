@@ -13,6 +13,12 @@ export interface PayerStanding {
    * (`plan-comptes-du-comptoir.md`, § 3.2). Absent = non.
    */
   readonly counterOpened?: boolean;
+  /**
+   * Un crédit lui est accordé (conditions de paiement, `granted_terms`) : il
+   * commande au compte. Absent = non — la carte par lien, qui règle une
+   * facture de période, lui est alors refusée.
+   */
+  readonly onAccount?: boolean;
   /** Les périodes `billing` où ce compte est le SITE, qui couvrent l'instant. */
   readonly follows: readonly BillingFollow[];
 }

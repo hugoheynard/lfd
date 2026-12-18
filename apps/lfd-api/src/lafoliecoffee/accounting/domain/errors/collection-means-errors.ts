@@ -147,3 +147,33 @@ export class CounterPayerDirectDebitRefusedError extends BusinessError {
     );
   }
 }
+
+/**
+ * **La carte par lien règle une facture de période** : elle ne se choisit que
+ * pour un payeur au compte. Choisie avant que le crédit soit accordé, elle
+ * n'aurait aucune facture à régler (décidé par Hugo le 2026-12-18).
+ */
+export class CardLinkWithoutAccountTermsError extends BusinessError {
+  constructor(readonly payerName: string) {
+    super(
+      "accounting.collection_means.card_link_without_account_terms",
+      `« ${payerName} » ne commande pas au compte : la carte par lien règle une facture de ` +
+        `période, il n'en reçoit pas. Accordez d'abord le paiement au compte sur sa fiche ` +
+        `(conditions de paiement), puis choisissez la carte par lien.`,
+    );
+  }
+}
+
+/**
+ * **Un organisme public ne règle pas par carte** : il paie par mandat
+ * administratif, sur Chorus (décidé par Hugo le 2026-12-18).
+ */
+export class PublicPayerCardLinkRefusedError extends BusinessError {
+  constructor(readonly payerName: string) {
+    super(
+      "accounting.collection_means.public_payer_card_link",
+      `« ${payerName} » est un organisme public : il règle par virement sur mandat ` +
+        `administratif, jamais par carte. Laissez le virement comme moyen d'encaissement.`,
+    );
+  }
+}

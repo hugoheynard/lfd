@@ -16,6 +16,7 @@ import {
   type LedgerFilter,
 } from "../domain/services/my-invoices-ledger.js";
 import { summaryOf } from "./issued-invoice-view-support.js";
+import type { InvoiceCardLinks } from "./services/invoice-card-links.js";
 
 /** Les deux ports de lecture qu'une page « Mes factures » appelle, en plus du mur. */
 export interface MyInvoicesReaders {
@@ -23,6 +24,8 @@ export interface MyInvoicesReaders {
   readonly settlements: InvoiceSettlementFactsReader;
   /** Le dépôt Chorus des pièces publiques : leur échéance effective (T3′). */
   readonly chorus: ChorusStandings;
+  /** Les factures à payer par carte : réglées par leur lien, et l'adresse du lien vivant. */
+  readonly cardLinks: InvoiceCardLinks;
 }
 
 type Entry = LedgerEntry & { readonly view: MyIssuedInvoiceView };
@@ -30,8 +33,10 @@ type Entry = LedgerEntry & { readonly view: MyIssuedInvoiceView };
 /**
  * « Mes factures » d'une société, sur des pièces DÉJÀ passées au mur : le
  * règlement de chacune, le total dû sur TOUTES (§7.3), puis le filtre et
- * l'ordre — les plus récentes d'abord. Deux lectures par lot, quel que soit
- * le nombre de pièces. `today` (jour de Paris) juge le retard d'un virement.
+ * l'ordre — les plus récentes d'abord. Un nombre fixe de lectures par lot,
+ * quel que soit le nombre de pièces. `today` (jour de Paris) juge le retard
+ * d'un virement ou d'une carte. Une facture à payer par carte porte
+ * l'adresse de son lien vivant tant qu'elle n'est pas réglée.
  */
 export async function myInvoicesViewOf(
   readers: MyInvoicesReaders,
@@ -40,15 +45,17 @@ export async function myInvoicesViewOf(
   today: string,
 ): Promise<MyIssuedInvoicesView> {
   const ids = visible.map((invoice) => invoice.id);
-  const [periods, facts, standings] = await Promise.all([
+  const [periods, facts, standings, cardLinks] = await Promise.all([
     readers.periods.periodsOf(ids),
     readers.settlements.factsOf(ids),
     readers.chorus.of(ids),
+    readers.cardLinks.of(visible),
   ]);
   const entries = visible.map((invoice): Entry => {
     const state = invoice.toState();
     const known = facts.get(invoice.id);
     const standing = standings.get(invoice.id) ?? null;
+    const cardLink = cardLinks.get(invoice.id);
     const settlement = settlementOf({
       isCreditNote: invoice.isCreditNote,
       nothingDue: invoice.isNothingDue,
@@ -59,6 +66,7 @@ export async function myInvoicesViewOf(
       blocked: known?.blocked ?? false,
       paidByTransfer: state.paymentMeans?.code === SEPA_CREDIT_TRANSFER,
       transferReceivedOn: known?.transferReceivedOn ?? null,
+      ...(cardLink === undefined ? {} : { cardLink: { settledOn: cardLink.settledOn } }),
       today,
     });
     return {
@@ -70,6 +78,7 @@ export async function myInvoicesViewOf(
       view: {
         ...clientSummaryOf(invoice, periods.get(invoice.id) ?? null, standing, []),
         settlement,
+        payByCardUrl: cardLink?.payUrl ?? null,
       },
     };
   });

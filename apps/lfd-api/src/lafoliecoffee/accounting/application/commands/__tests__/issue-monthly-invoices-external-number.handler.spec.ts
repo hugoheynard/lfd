@@ -44,6 +44,7 @@ import {
 import { RecordingDurable } from "./notice-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
+import { recordingPayLinkOpener } from "../../services/__tests__/invoice-pay-link-doubles.js";
 
 /**
  * **La référence de commande du client à l'émission** (plan
@@ -141,6 +142,7 @@ function harness() {
     uow,
     new FixedInHousePayers(),
     new RecordingClosureCardGrouping(),
+    recordingPayLinkOpener().opener,
   );
   const run = () => handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, CLOSURE));
   return { reader, invoices, contents, externalNumbers, run };

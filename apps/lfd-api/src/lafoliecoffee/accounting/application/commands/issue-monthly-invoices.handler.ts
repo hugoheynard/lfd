@@ -68,6 +68,7 @@ import { liveGroupUnderLock } from "../live-invoice-group.js";
 import { unique } from "../unique-ids.js";
 import { InHousePayersReader } from "../../../account/domain/ports/in-house-payers.reader.js";
 import { InvoiceNoticeHolding } from "../services/invoice-notice-holding.js";
+import { InvoicePayLinkOpener } from "../services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js";
@@ -96,8 +97,10 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  * - émise la **veille de la clôture** (jour local), échéance = la date de
  *   prélèvement du lot qui la prendra (`invoiceDueDay`) — sauf au virement :
  *   le jour d'émission plus le réglage de l'entité (`transferDueDay`, V6) ;
- * - moyen figé (BG-16) : le virement si SA période l'est (K10) ; sinon le
- *   mandat effectif, aucun pour la facture des bons sans mandat ;
+ * - moyen figé (BG-16) : le virement si SA période l'est (K10), la carte (48)
+ *   si elle est à la carte par lien — son lien de paiement s'ouvre alors dans
+ *   la transaction de la facture ; sinon le mandat effectif, aucun pour la
+ *   facture des bons sans mandat ;
  * - un refus (manque nommé, numérotation, base) : la facture n'est pas
  *   émise, le payeur est **signalé** — rangé dans `invoice_monthly_outcome`,
  *   journalisé (`invoice.signalled`, dans la transaction de l'issue) — et les
@@ -156,6 +159,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly uow: UnitOfWork,
     private readonly inHouse: InHousePayersReader,
     private readonly cardGrouped: CardGroupedClosureInvoicing,
+    private readonly payLinks: InvoicePayLinkOpener,
   ) {}
 
   async execute(command: IssueMonthlyInvoicesCommand): Promise<MonthlyInvoiceReport> {
@@ -290,6 +294,10 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
           await requestOf(payer, issuance, this.ids.next(), this.requests),
           "account",
         );
+        // Une facture à la carte par lien : son lien s'ouvre dans la même
+        // transaction (S10). Une clôture rejouée ne la réémet pas
+        // (`alreadyInvoiced`), donc n'en ouvre pas de second.
+        await this.payLinks.openFor(invoice);
         await this.outcomes.recordIssued(key, invoice.id);
         await this.notices.holdIfManual(key, invoice.id);
         return {

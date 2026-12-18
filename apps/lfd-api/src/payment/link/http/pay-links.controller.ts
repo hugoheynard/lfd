@@ -13,8 +13,8 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { StartPayLinkPaymentCommand } from "../application/commands/start-pay-link-payment.command.js";
 import type { PayLinkPaymentStart } from "../application/commands/start-pay-link-payment.handler.js";
+import type { PayLinkPageQuote } from "../application/queries/view-pay-link.handler.js";
 import { ViewPayLinkQuery } from "../application/queries/view-pay-link.query.js";
-import type { SubjectQuote } from "../../channels/subjects/linkable-subject.js";
 
 /**
  * **La page publique d'un lien de paiement** (doc
@@ -50,7 +50,7 @@ export class PayLinksController {
   async view(
     @Body(new ZodBody(payLinkTokenPayloadSchema)) payload: PayLinkTokenPayload,
   ): Promise<PayLinkView> {
-    return this.queries.execute<ViewPayLinkQuery, SubjectQuote>(
+    return this.queries.execute<ViewPayLinkQuery, PayLinkPageQuote>(
       new ViewPayLinkQuery(payload.token),
     );
   }

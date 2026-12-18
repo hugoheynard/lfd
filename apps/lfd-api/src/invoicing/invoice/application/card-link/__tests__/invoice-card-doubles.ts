@@ -85,6 +85,7 @@ export function cardWorld(now: Date) {
     notifier,
     durable,
     subject,
+    reading,
     linkable: new InvoiceLinkableSubject(reading),
   };
 }

@@ -2,7 +2,11 @@ import type { Provider } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
 import { ExportInvoiceRecapArchiveHandler } from "./application/queries/export-invoice-recap-archive.handler.js";
+import { RefundInvoiceOverpaymentHandler } from "./application/commands/refund-invoice-overpayment.handler.js";
+import { ReopenInvoiceCardLinkHandler } from "./application/commands/reopen-invoice-card-link.handler.js";
 import { ResendInvoiceNoticeHandler } from "./application/commands/resend-invoice-notice.handler.js";
+import { RevokeInvoiceCardLinkHandler } from "./application/commands/revoke-invoice-card-link.handler.js";
+import { GetInvoiceCardLinkHandler } from "./application/queries/get-invoice-card-link.handler.js";
 import { SendInvoiceNotice } from "./application/handlers/send-invoice-notice.handler.js";
 import { ExportMyCompanyInvoicesArchiveHandler } from "./application/queries/export-my-company-invoices-archive.handler.js";
 import { GetInvoiceSpecimenHandler } from "./application/queries/get-invoice-specimen.handler.js";
@@ -83,4 +87,9 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
   ExportInvoiceRecapArchiveHandler,
   // La facture d'EXEMPLE de la planche des documents (2026-10-20).
   GetInvoiceSpecimenHandler,
+  // Le lien d'une facture à payer par carte, sur sa fiche (`plan-facture-payee-par-lien.md`, I2).
+  GetInvoiceCardLinkHandler,
+  RevokeInvoiceCardLinkHandler,
+  ReopenInvoiceCardLinkHandler,
+  RefundInvoiceOverpaymentHandler,
 ];

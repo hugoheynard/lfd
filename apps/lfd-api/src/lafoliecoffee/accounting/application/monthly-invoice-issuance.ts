@@ -1,6 +1,6 @@
 import type { IssuanceReadiness } from "../../../invoicing/channels/readings/index.js";
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
+import { BANK_CARD, SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import type { StatementBuyer } from "../domain/entities/billing-statement.js";
 import type { CardGroupedIssue } from "../domain/ports/card-grouped-closure-invoicing.js";
 import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-outcomes.js";
@@ -152,9 +152,10 @@ function settlementTermsOf(
 /**
  * L'échéance figée d'une facture du mois. Un organisme public : date de
  * facture + délai légal de sa forme (T1′ — l'échéance au plus tôt, celle qui
- * compte part du dépôt sur Chorus). Sinon, seul le virement change
- * d'échéance ; le prélèvement et la facture sans mandat gardent celle du
- * cycle (Hugo, 2026-11-13).
+ * compte part du dépôt sur Chorus). Sinon, le virement et la carte par lien
+ * (décidé par Hugo le 2026-12-18) prennent l'échéance du virement ; le
+ * prélèvement et la facture sans mandat gardent celle du cycle (Hugo,
+ * 2026-11-13).
  */
 function dueOnOf(
   buyer: StatementBuyer | null,
@@ -166,7 +167,9 @@ function dueOnOf(
   if (publicDueOn !== null) {
     return publicDueOn;
   }
-  return meansCode === SEPA_CREDIT_TRANSFER ? issuance.transferDueOn : issuance.collectionDueOn;
+  return meansCode === SEPA_CREDIT_TRANSFER || meansCode === BANK_CARD
+    ? issuance.transferDueOn
+    : issuance.collectionDueOn;
 }
 
 export function outcomeKey(payer: PayerInvoicePlan, issuance: Issuance): MonthlyInvoiceOutcomeKey {
