@@ -110,8 +110,13 @@ enum OrderEntryOrigin {
 /// `payment_status` reste `not_required`, et le lieu dit où l'argent sera
 /// pris. `NULL` sur toute autre commande. Forme tenue par le CHECK
 /// `orders_shop_till_shape` ; figé à la passation par un déclencheur.
+/// `shop_till_prepaid` : déjà réglée à la caisse de la boutique ;
+/// `third_party_app` : réglée par une application tierce, dont le nom (et la
+/// référence) sont copiés sur la commande (CHECK `orders_third_party_shape`).
 enum SettlementVenue {
   shop_till
+  shop_till_prepaid
+  third_party_app
 
   @@schema("public")
 }
@@ -491,6 +496,15 @@ model Order {
   // Où le règlement se fera hors de chez nous (`SettlementVenue`), `null`
   // sinon. Figé à la passation : un déclencheur refuse sa modification.
   settlementVenue SettlementVenue? @map("settlement_venue")
+
+  // Le règlement par une application tierce (`settlement_venue =
+  // 'third_party_app'` seulement, CHECK `orders_third_party_shape`) : l'id de
+  // l'application de la liste (`null` pour « Autre », sans clé étrangère), la
+  // copie de son nom à la passation, et sa référence de commande. Figés par le
+  // même déclencheur que le lieu ; la référence se complète une fois.
+  thirdPartyAppId          String? @map("third_party_app_id")
+  thirdPartyAppName        String? @map("third_party_app_name")
+  thirdPartyOrderReference String? @map("third_party_order_reference")
 
   // Le règlement voulu à la passation (`IntendedSettlement`), `null` avant la
   // colonne. Une commande au compte à total nul n'est `account` que par lui.

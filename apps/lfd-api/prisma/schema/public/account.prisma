@@ -606,6 +606,11 @@ model User {
   // « Accès clients » dit alors « date inconnue ».
   firstLoginAt DateTime? @map("first_login_at") @db.Timestamptz(3)
 
+  // L'instant où la fiche particulier a été ouverte au comptoir, `null` sinon.
+  // Seule une telle fiche, sans `auth0Sub`, peut avoir `email = ''` (CHECK
+  // `users_email_absent_shape`).
+  counterRegisteredAt DateTime? @map("counter_registered_at") @db.Timestamptz(6)
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

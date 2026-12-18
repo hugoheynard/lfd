@@ -25,6 +25,7 @@ import { isMovedToNote } from "../supplement/infrastructure/moved-gesture-order.
 import { GESTURE_SUPPLEMENT_KIND } from "../supplement/infrastructure/substitution-of-supplement.select.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { pickupLabelOf, siteIdOf } from "./pickup-site.parse.js";
+import { settlementVenueOf } from "./settlement-venue.column.js";
 
 const ADMIN_ROW_SELECT = {
   id: true,
@@ -310,7 +311,7 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
     settlement: settlementRegimeOf(
       row.paymentStatus,
       row.totalCents,
-      row.settlementVenue,
+      settlementVenueOf(row.id, row.settlementVenue),
       offerMarkOf(row.offerNature),
       row.intendedSettlement,
     ),

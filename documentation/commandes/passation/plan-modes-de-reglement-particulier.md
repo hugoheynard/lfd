@@ -99,7 +99,7 @@ dans la liste : choisissez-la »). Le rapport regroupe par nom normalisé
 (`lower(btrim(name))`) : une application choisie et la même saisie en « Autre »
 avant son entrée dans la liste tombent sur la même ligne. Propriétaire : un
 contexte `lafoliecoffee/third-party-apps/`, schéma `public`, fichier
-`prisma/schema/public/third-party-apps.prisma` ; `orders` ne le lit que par une
+`apps/lfd-api/prisma/schema/public/third-party-apps.prisma` ; `orders` ne le lit que par une
 lecture nommée qu'il publie.
 
 Trois colonnes nullables sur `orders` :

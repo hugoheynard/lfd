@@ -10,6 +10,7 @@ import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-r
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 import { orderLocaleOf } from "./order-locale-column.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
+import { settlementVenueOf } from "./settlement-venue.column.js";
 
 /**
  * La proposition « Écrire au client » (E6d) — par le client routé, sans
@@ -54,7 +55,7 @@ export class PrismaShortfallLetterReader extends ShortfallLetterReader {
       settlementRegime: settlementRegimeOf(
         row.paymentStatus,
         row.totalCents,
-        row.settlementVenue,
+        settlementVenueOf(orderId, row.settlementVenue),
         offerMarkOf(row.offerNature),
         row.intendedSettlement,
       ),

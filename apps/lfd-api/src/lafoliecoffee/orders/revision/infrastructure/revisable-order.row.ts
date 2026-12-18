@@ -48,6 +48,8 @@ import {
   type OrderLineOptionRow,
   type OrderLineRow,
 } from "../../infrastructure/order-line-row.js";
+import type { SettlementVenue as SettlementVenueColumn } from "../../../../platform/database/client/client.js";
+import { settlementVenueOf } from "../../infrastructure/settlement-venue.column.js";
 
 /** La clé de ligne d'un texte de CGV → son document (cf. `PrismaOrderRepository`). */
 const DOCUMENT_OF_ROW_KEY: ReadonlyMap<string, SalesTermsDocument> = new Map([
@@ -177,7 +179,7 @@ export interface RevisableOrderRow {
   readonly buyerKind: string;
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
-  readonly settlementVenue: RevisableOrder["settlementVenue"];
+  readonly settlementVenue: SettlementVenueColumn | null;
   readonly intendedSettlement: RevisableOrder["intendedSettlement"];
   readonly deliveryOffered: boolean;
   readonly totalCents: number;
@@ -247,7 +249,7 @@ export function toRevisableOrder(row: RevisableOrderRow, refunds: RefundPosition
     buyerKind: buyerKindOf(row.id, row.buyerKind),
     status: row.status,
     paymentStatus: row.paymentStatus,
-    settlementVenue: row.settlementVenue,
+    settlementVenue: settlementVenueOf(row.id, row.settlementVenue),
     intendedSettlement: row.intendedSettlement,
     deliveryOffered: row.deliveryOffered,
     totalCents: row.totalCents,

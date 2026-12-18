@@ -10,6 +10,7 @@ import { pickupLabelOf } from "./handover-order.query.js";
 import { dayOf } from "./order-money-columns.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { orderLocaleOf } from "./order-locale-column.js";
+import { settlementVenueOf } from "./settlement-venue.column.js";
 
 /** Une trace lue en base : les deux colonnes vont ensemble (CHECK). */
 export function noShowTraceOf(at: Date | null, byStaffId: string | null): NoShowTrace | null {
@@ -53,7 +54,7 @@ export class PrismaOrderNoShowRepository extends OrderNoShowRepository {
         orderId: row.id,
         reference: row.orderNumber,
         status: row.status,
-        settlementVenue: row.settlementVenue,
+        settlementVenue: settlementVenueOf(row.id, row.settlementVenue),
         handedOver: row.handedOverAt !== null,
         serviceDay: dayOf(row.requestedDeliveryDate),
         windowEnd: windowOf(fulfillmentOf(row.fulfillment))?.end ?? null,

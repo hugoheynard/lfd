@@ -68,7 +68,7 @@ import { orderEntryOriginOf, orderOriginOf } from "../domain/services/order-orig
 import { pickupDiscountBaseOf } from "../domain/services/pickup-discount-base.js";
 import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-regime.js";
 import type { IntendedSettlement } from "../domain/value-objects/intended-settlement.js";
-import type { SettlementVenue } from "../domain/value-objects/settlement-venue.js";
+import type { SettlementVenue as SettlementVenueColumn } from "../../../platform/database/client/client.js";
 import { ORDER_TTC_TERMS_SELECT, orderTtcTermsFieldOf } from "./order-ttc-terms.columns.js";
 import {
   ORDER_DISCOUNT_AMOUNTS_SELECT,
@@ -80,6 +80,7 @@ import {
   orderFreeDeliveryFieldOf,
   type FreeDeliveryRow,
 } from "./free-delivery.columns.js";
+import { settlementVenueOf } from "./settlement-venue.column.js";
 
 /** Une commande telle que Prisma la sélectionne. */
 export interface OrderRow extends FreeDeliveryRow {
@@ -87,7 +88,7 @@ export interface OrderRow extends FreeDeliveryRow {
   readonly orderNumber: string;
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
-  readonly settlementVenue: SettlementVenue | null;
+  readonly settlementVenue: SettlementVenueColumn | null;
   readonly intendedSettlement: IntendedSettlement | null;
   readonly requestedDeliveryDate: Date | null;
   readonly fulfillmentMethod: FulfillmentMethod;
@@ -608,7 +609,7 @@ export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderV
     settlement: settlementRegimeOf(
       row.paymentStatus,
       row.totalCents,
-      row.settlementVenue,
+      settlementVenueOf(row.id, row.settlementVenue),
       offerMarkOf(row.offerNature),
       row.intendedSettlement,
     ),

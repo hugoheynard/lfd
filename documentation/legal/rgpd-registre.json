@@ -2340,6 +2340,15 @@
       "information": false
     },
     {
+      "colonne": "public.third_party_apps.created_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a ajouté l'application tierce (`created_by_staff_id`) sur `third_party_apps`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.counter_account_settings.updated_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
@@ -2704,6 +2713,24 @@
       "personne": "staff",
       "categorie": "auteur-geste",
       "finalite": "Tracer quel membre du staff a programmé le mode de facturation d'un client (`payer_billing_mode`, plan-rythme-de-facturation §16.6).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.payer_card_invoicing.cancelled_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a annulé le changement programmé de la facture des paiements par carte d'un client (`payer_card_invoicing`, plan-facture-carte-regroupee § 3.2).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.payer_card_invoicing.created_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a changé la facture des paiements par carte d'un client — à chaque commande ou regroupée (`payer_card_invoicing`, plan-facture-carte-regroupee § 3.2).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false

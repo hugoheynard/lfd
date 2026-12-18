@@ -71,7 +71,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
       regime: settlementRegimeOf(
         row.paymentStatus,
         row.totalCents,
-        row.settlementVenue,
+        order.settlementVenue,
         offerMarkOf(row.offerNature),
         row.intendedSettlement,
       ),
