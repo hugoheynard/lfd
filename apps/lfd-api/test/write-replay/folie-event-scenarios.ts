@@ -125,4 +125,17 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
         },
       };
     },
+  [routeKey("folie-event/ticketing/door/http/admin-door-accesses.controller.ts", "issue")]: async ({
+    ctx,
+  }) => {
+    const legalEntityId = await managedCompany(ctx, "552100554");
+    const event = await readyEvent(ctx, legalEntityId, await poster(ctx, 939));
+    await move(ctx, event.id, "publish", READY).expect(204);
+    return {
+      sub: STAFF,
+      path: `${ROOT}/sessions/${event.sessionId}/door-accesses`,
+      body: { label: "Porte B" },
+      replay: "shown-once",
+    };
+  },
 };

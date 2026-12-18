@@ -47,6 +47,17 @@ const onRecord = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
     }),
   );
 
+/**
+ * Un accès de téléphone de porte : son nom en sujet, la séance et le titre de
+ * la soirée en détail. Jamais le code ni le secret.
+ */
+const onDoorAccess = () =>
+  onRecord({
+    eventId: z.string().min(1),
+    sessionId: z.string().min(1),
+    eventTitle: z.string().nullable(),
+  });
+
 /** Un geste sur un événement, son numéro compris. */
 const onEvent = (extra: Readonly<Record<string, z.ZodType>> = {}) =>
   onRecord({ number: z.string().min(1), ...extra });
@@ -151,4 +162,6 @@ export const FOLIE_EVENT_FACTS = {
     reason: z.string().min(1),
     seatReturned: z.boolean(),
   }),
+  "folie_event_door_access.issued": onDoorAccess(),
+  "folie_event_door_access.revoked": onDoorAccess(),
 } as const satisfies JournalFactFamily;

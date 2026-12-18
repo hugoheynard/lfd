@@ -418,3 +418,33 @@ model FolieEventTicketOffer {
   @@map("ticket_offer")
   @@schema("folie_event")
 }
+
+/// **L'accès d'un téléphone de porte** à une séance (plan-e3, § 6.1) — la
+/// billetterie. Seules les empreintes SHA-256 du code d'ouverture et du secret
+/// de l'appareil sont gardées ; `opened_at` et `secret_hash` nuls ensemble,
+/// `deposit_until > scan_until`, la coupure et son auteur ensemble (en SQL).
+/// Sans clé vers la séance (au programme) ni vers la fiche staff (un autre
+/// bloc) ; un déclencheur refuse tout `DELETE`.
+model FolieEventDoorAccess {
+  id               String    @id
+  legalEntityId    String    @map("legal_entity_id")
+  eventId          String    @map("event_id")
+  sessionId        String    @map("session_id")
+  /// « Porte B », écrit par le responsable.
+  label            String
+  /// La fiche staff qui l'a créé.
+  createdBy        String    @map("created_by")
+  createdAt        DateTime  @map("created_at") @db.Timestamptz(3)
+  openingHash      String    @unique @map("opening_hash")
+  openingExpiresAt DateTime  @map("opening_expires_at") @db.Timestamptz(3)
+  openedAt         DateTime? @map("opened_at") @db.Timestamptz(3)
+  secretHash       String?   @map("secret_hash")
+  scanUntil        DateTime  @map("scan_until") @db.Timestamptz(3)
+  depositUntil     DateTime  @map("deposit_until") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedBy        String?   @map("revoked_by")
+
+  @@index([legalEntityId, sessionId])
+  @@map("door_access")
+  @@schema("folie_event")
+}

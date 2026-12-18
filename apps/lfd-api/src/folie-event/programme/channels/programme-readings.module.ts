@@ -3,10 +3,12 @@ import { Module } from "@nestjs/common";
 import { ScopedCompanyWalls } from "../access/application/scoped-company-walls.js";
 import { CompanyScopes } from "../access/domain/ports/company-scopes.js";
 import { PrismaCompanyScopes } from "../access/infrastructure/prisma-company-scopes.js";
+import { PrismaDoorSessions } from "../event/infrastructure/prisma-door-sessions.js";
 import { PrismaOfferQuotas } from "../event/infrastructure/prisma-offer-quotas.js";
 import { PrismaOpenSessions } from "../event/infrastructure/prisma-open-sessions.js";
 import { PrismaPublishedEvents } from "../event/infrastructure/prisma-published-events.js";
 import { CompanyWalls } from "./company-walls.js";
+import { DoorSessions } from "./door-sessions.js";
 import { OfferQuotas } from "./offer-quotas.js";
 import { OpenSessions } from "./open-sessions.js";
 import { PublishedEvents } from "./published-events.js";
@@ -22,9 +24,10 @@ import { PublishedEvents } from "./published-events.js";
     { provide: OpenSessions, useClass: PrismaOpenSessions },
     { provide: PublishedEvents, useClass: PrismaPublishedEvents },
     { provide: OfferQuotas, useClass: PrismaOfferQuotas },
+    { provide: DoorSessions, useClass: PrismaDoorSessions },
     { provide: CompanyScopes, useClass: PrismaCompanyScopes },
     { provide: CompanyWalls, useClass: ScopedCompanyWalls },
   ],
-  exports: [OpenSessions, PublishedEvents, OfferQuotas, CompanyWalls],
+  exports: [OpenSessions, PublishedEvents, OfferQuotas, DoorSessions, CompanyWalls],
 })
 export class ProgrammeReadingsModule {}
