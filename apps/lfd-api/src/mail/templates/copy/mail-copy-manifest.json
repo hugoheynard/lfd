@@ -862,6 +862,11 @@
         "required": [],
         "fr": "Rien ne sera facturé ni prélevé pour cette commande."
       },
+      "refundAtShopTill": {
+        "variables": [],
+        "required": [],
+        "fr": "Vous l'avez réglée à la caisse de la boutique : le remboursement se fait à la caisse de la boutique."
+      },
       "refundToCard": {
         "variables": [
           "amount"

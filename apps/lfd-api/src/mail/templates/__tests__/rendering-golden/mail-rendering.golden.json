@@ -117,6 +117,11 @@
       "htmlSha256": "6131d22b3bda506d92518049c7d7f7bbd377d9adc02edd5fbfe46e1cabc84247",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     },
+    "teamShopTillPrepaid": {
+      "subject": "Commande ORD-4812 annulée",
+      "htmlSha256": "8e3db6c02474fbfa16c3038744a8d92379cca5d0622beed3829ce41475a11caf",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
     "selfDueNoDay": {
       "subject": "Commande ORD-4812 annulée",
       "htmlSha256": "5a2af0a5aef6747e322bf999ef1b7760218586e50d4e3c04658fee11d16002c8",
