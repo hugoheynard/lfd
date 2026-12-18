@@ -143,6 +143,7 @@ export const CANCELLATION_REGIME = domain('régime d’une annulation', {
   due: 'Carte non réglée, paiement fermé chez Stripe',
   account: 'Au compte, ni facturée ni prélevée',
   paid: 'Payée par carte, remboursée',
+  shop_till_prepaid: 'Réglée à la caisse de la boutique, remboursée à la caisse',
 });
 
 /** Ce que l'annulation par l'équipe a fait du bon de fidélité (`order.cancelled`, lot C3b). */

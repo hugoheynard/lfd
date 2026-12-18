@@ -438,19 +438,19 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     needs: 'lfc_order_settings:read',
   },
   {
+    key: 'commandes-annulation',
+    label: 'Annulation de commande',
+    link: '/reglages/commandes/annulation',
+    icon: 'shopping-cart',
+    section: 'Commandes',
+    needs: 'lfc_order_settings:read',
+  },
+  {
     // La liste que propose la saisie particulier au comptoir (`commande-particulier-reglee-en-boutique.md`, § 8.2).
     key: 'commandes-applications-tierces',
     label: 'Applications tierces',
     link: '/reglages/commandes/applications-tierces',
     icon: 'phone',
-    section: 'Commandes',
-    needs: 'lfc_order_settings:read',
-  },
-  {
-    key: 'commandes-annulation',
-    label: 'Annulation de commande',
-    link: '/reglages/commandes/annulation',
-    icon: 'shopping-cart',
     section: 'Commandes',
     needs: 'lfc_order_settings:read',
   },
