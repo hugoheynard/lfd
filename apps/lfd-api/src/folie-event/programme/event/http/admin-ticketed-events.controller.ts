@@ -12,6 +12,8 @@ import { CorrectEventDetailsCommand } from "../application/correct-event-details
 import { DraftEventCommand } from "../application/draft-event.js";
 import { DuplicateEventCommand } from "../application/duplicate-event.js";
 import { GetEventQuery } from "../application/get-event.js";
+import type { FolieEventSeatsView } from "../application/event-seats.views.js";
+import { GetEventSeatsQuery } from "../application/get-event-seats.js";
 import { ListEventsQuery } from "../application/list-events.js";
 import { SetEventSessionsCommand } from "../application/set-event-sessions.js";
 import { SetOfferQuotaCommand } from "../application/set-offer-quota.js";
@@ -59,6 +61,16 @@ export class AdminTicketedEventsController {
   one(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventEventView> {
     return this.queries.execute<GetEventQuery, FolieEventEventView>(
       new GetEventQuery(id, staffUserId),
+    );
+  }
+
+  @Get(":id/seats")
+  @AgentRead(
+    "Les places d'un événement de Folie Event : données et restantes, par séance et par tarif",
+  )
+  seats(@Param("id") id: string, @StaffUserId() staffUserId: string): Promise<FolieEventSeatsView> {
+    return this.queries.execute<GetEventSeatsQuery, FolieEventSeatsView>(
+      new GetEventSeatsQuery(id, staffUserId),
     );
   }
 

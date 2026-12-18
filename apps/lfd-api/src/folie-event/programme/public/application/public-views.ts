@@ -6,6 +6,7 @@ import type {
 
 import type { SeatsTaken } from "../../../ticketing/channels/index.js";
 import type { PublishedEvent } from "../../channels/index.js";
+import { seatsLeft } from "../../event/domain/entities/seats-in-use.js";
 
 /** `null` : aucune séance à venir, et l'événement n'entre pas dans la liste. */
 export function publicSummaryView(
@@ -63,11 +64,11 @@ export function availabilityView(
   return {
     sessions: sessions.map(({ id, capacity }) => ({
       id,
-      remaining: Math.max(0, capacity - (taken.bySession.get(id) ?? 0)),
+      remaining: seatsLeft(capacity, taken.bySession.get(id) ?? 0),
     })),
     ticketTypes: ticketTypes.map(({ id, quota }) => ({
       id,
-      remaining: quota === null ? null : Math.max(0, quota - (taken.byTicketType.get(id) ?? 0)),
+      remaining: quota === null ? null : seatsLeft(quota, taken.byTicketType.get(id) ?? 0),
     })),
   };
 }

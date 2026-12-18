@@ -76,6 +76,7 @@ import { CorrectEventDetailsHandler } from "./event/application/correct-event-de
 import { DraftEventHandler } from "./event/application/draft-event.js";
 import { DuplicateEventHandler } from "./event/application/duplicate-event.js";
 import { GetEventHandler } from "./event/application/get-event.js";
+import { GetEventSeatsHandler } from "./event/application/get-event-seats.js";
 import { ListEventsHandler } from "./event/application/list-events.js";
 import { SetEventSessionsHandler } from "./event/application/set-event-sessions.js";
 import { SetOfferQuotaHandler } from "./event/application/set-offer-quota.js";
@@ -158,6 +159,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     DraftEventHandler,
     DuplicateEventHandler,
     GetEventHandler,
+    GetEventSeatsHandler,
     ListEventsHandler,
     SetEventSessionsHandler,
     SetEventTicketTypesHandler,

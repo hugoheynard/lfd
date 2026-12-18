@@ -2,6 +2,10 @@ import { Module } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
 import { ProgrammeReadingsModule } from "../programme/channels/programme-readings.module.js";
+import { ListEventGuestsHandler } from "./guests/application/list-event-guests.js";
+import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
+import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
+import { PrismaGuestListReader } from "./guests/infrastructure/prisma-guest-list.reader.js";
 import { AccessTokens } from "./keys/domain/access-tokens.js";
 import { TicketSigner } from "./keys/domain/ticket-signer.js";
 import { Ed25519TicketSigner } from "./keys/infrastructure/ed25519-ticket-signer.js";
@@ -61,6 +65,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     PublicTicketsController,
     AdminOfferedTicketsController,
     AdminTicketsController,
+    AdminEventGuestsController,
   ],
   providers: [
     { provide: SeatStock, useClass: PrismaSeatStock },
@@ -72,6 +77,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: OfferedTickets, useClass: PrismaOfferedTickets },
     { provide: TicketOfferRepository, useClass: PrismaTicketOfferRepository },
     { provide: OfferReportReader, useClass: PrismaOfferReportReader },
+    { provide: GuestListReader, useClass: PrismaGuestListReader },
     {
       provide: AccessTokens,
       useFactory: (config: AppConfig) => new HmacAccessTokens(config.folieEventAccessKey()),
@@ -91,6 +97,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     OfferTicketsHandler,
     GetOfferReportHandler,
     CancelTicketByTeamHandler,
+    ListEventGuestsHandler,
   ],
 })
 export class FolieEventTicketingModule {}

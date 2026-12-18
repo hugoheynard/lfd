@@ -77,6 +77,15 @@ export function assertTicketTypesHoldTaken(
   }
 }
 
+/**
+ * Ce qui reste sous une limite — la capacité d'une séance, le quota d'un
+ * tarif —, jamais sous zéro : une limite baissée à l'égal des places prises
+ * en laisse zéro. La page publique et l'équipe lisent le même compte.
+ */
+export function seatsLeft(limit: number, taken: number): number {
+  return Math.max(0, limit - taken);
+}
+
 function takenOf(counts: ReadonlyMap<string, number>, id: string): number {
   return counts.get(id) ?? 0;
 }

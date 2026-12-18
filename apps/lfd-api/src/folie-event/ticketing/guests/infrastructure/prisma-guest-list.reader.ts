@@ -1,0 +1,137 @@
+import { Injectable } from "@nestjs/common";
+
+import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
+import { ticketSnapshotOf } from "../../tickets/infrastructure/ticket.mapper.js";
+import {
+  GuestListReader,
+  type Guest,
+  type GuestPage,
+  type GuestSearch,
+  type GuestTicket,
+} from "../domain/ports/guest-list.reader.js";
+
+interface GuestRow {
+  readonly kind: string;
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+  readonly at: Date;
+}
+
+/** `%` et `_` d'une recherche se lisent comme du texte, pas comme des jokers. */
+function containing(text: string): string {
+  return `%${text.replace(/[\\%_]/g, (match) => `\\${match}`)}%`;
+}
+
+function kindOf(value: string): Guest["kind"] {
+  if (value === "registration" || value === "offer") {
+    return value;
+  }
+  throw new CorruptedRecordError("folie_event.guests.kind");
+}
+
+/**
+ * Les inscriptions et les offres d'un événement en une liste, la société dans
+ * chaque `where` ; puis les billets de la page seule, dans la même société.
+ */
+@Injectable()
+export class PrismaGuestListReader extends GuestListReader {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async page(search: GuestSearch): Promise<GuestPage> {
+    const { eventId, legalEntityId, offset, limit } = search;
+    const pattern = search.text === null ? null : containing(search.text);
+    // Une offre n'a qu'un billet : son nom et son adresse sont ceux du billet.
+    const rows = await this.prisma.$queryRaw<readonly (GuestRow & { readonly total: number })[]>`
+      WITH guests AS (
+        SELECT 'registration' AS "kind", r."id", r."name", r."email", r."registered_at" AS "at"
+          FROM "folie_event"."registration" r
+         WHERE r."event_id" = ${eventId} AND r."legal_entity_id" = ${legalEntityId}
+        UNION ALL
+        SELECT 'offer', o."id", t."holder_name", t."holder_email", o."offered_at"
+          FROM "folie_event"."ticket_offer" o
+          JOIN "folie_event"."ticket" t ON t."offer_id" = o."id" AND t."legal_entity_id" = o."legal_entity_id"
+         WHERE o."event_id" = ${eventId} AND o."legal_entity_id" = ${legalEntityId}
+      ), found AS (
+        SELECT * FROM guests
+         WHERE ${pattern}::text IS NULL OR "name" ILIKE ${pattern} OR "email" ILIKE ${pattern}
+      )
+      SELECT f.*, (SELECT count(*) FROM found)::int AS "total"
+        FROM found f
+       ORDER BY f."at" DESC, f."id" DESC
+      OFFSET ${offset} LIMIT ${limit}`;
+    const total = rows[0]?.total ?? (offset === 0 ? 0 : await this.count(search, pattern));
+    const tickets = await this.ticketsOf(rows, legalEntityId);
+    return {
+      total,
+      guests: rows.map((row) => ({
+        kind: kindOf(row.kind),
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        at: row.at,
+        tickets: tickets.get(row.id) ?? [],
+      })),
+    };
+  }
+
+  /** Une page au-delà de la dernière : le compte se lit seul. */
+  private async count(
+    { eventId, legalEntityId }: GuestSearch,
+    pattern: string | null,
+  ): Promise<number> {
+    const [row] = await this.prisma.$queryRaw<readonly { readonly total: number }[]>`
+      SELECT (
+        (SELECT count(*) FROM "folie_event"."registration" r
+          WHERE r."event_id" = ${eventId} AND r."legal_entity_id" = ${legalEntityId}
+            AND (${pattern}::text IS NULL OR r."name" ILIKE ${pattern} OR r."email" ILIKE ${pattern}))
+        + (SELECT count(*) FROM "folie_event"."ticket" t
+          WHERE t."event_id" = ${eventId} AND t."legal_entity_id" = ${legalEntityId} AND t."offer_id" IS NOT NULL
+            AND (${pattern}::text IS NULL OR t."holder_name" ILIKE ${pattern} OR t."holder_email" ILIKE ${pattern}))
+      )::int AS "total"`;
+    return row?.total ?? 0;
+  }
+
+  /** Les billets de la page, rangés sous leur inscription ou leur offre. */
+  private async ticketsOf(
+    rows: readonly GuestRow[],
+    legalEntityId: string,
+  ): Promise<ReadonlyMap<string, readonly GuestTicket[]>> {
+    const ids = rows.map(({ id }) => id);
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const found = await this.prisma.folieEventTicket.findMany({
+      where: {
+        legalEntityId,
+        OR: [{ registrationId: { in: ids } }, { offerId: { in: ids } }],
+      },
+      orderBy: [{ printStartsAt: "asc" }, { issuedAt: "asc" }, { id: "asc" }],
+    });
+    const byGuest = new Map<string, GuestTicket[]>();
+    for (const row of found) {
+      const ticket = ticketSnapshotOf(row);
+      const owner = ticket.registrationId ?? ticket.offerId;
+      if (owner === null) {
+        continue;
+      }
+      byGuest.set(owner, [
+        ...(byGuest.get(owner) ?? []),
+        {
+          id: ticket.id,
+          code: ticket.code,
+          sessionId: ticket.sessionId,
+          startsAt: ticket.print.startsAt,
+          ticketTypeId: ticket.ticketTypeId,
+          ticketTypeName: ticket.print.ticketTypeName,
+          state: ticket.state,
+          cancelledAt: ticket.cancelledAt,
+        },
+      ]);
+    }
+    return byGuest;
+  }
+}
