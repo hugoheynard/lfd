@@ -375,7 +375,7 @@ model FolieEventTicket {
   printPriceCents      Int                     @map("print_price_cents")
   /// `free` ou `invitation`.
   printMention         String                  @map("print_mention")
-  /// `valid` ou `cancelled`.
+  /// `valid`, `used` (entré à la porte) ou `cancelled`.
   state                String
   issuedAt             DateTime                @map("issued_at") @db.Timestamptz(3)
   cancelledAt          DateTime?               @map("cancelled_at") @db.Timestamptz(3)
@@ -387,6 +387,10 @@ model FolieEventTicket {
   /// changement d'état, jamais écrit à la main. 0 : pas encore numéroté,
   /// transaction en cours — jamais commité.
   doorRev              BigInt                  @default(0) @map("door_rev")
+  /// L'heure du serveur à la première entrée, et le passage qui l'a faite
+  /// (plan-e3, § 6.3) : posées ensemble, si et seulement si le billet est `used`.
+  firstEntryAt         DateTime?               @map("first_entry_at") @db.Timestamptz(3)
+  firstEntryPassage    String?                 @map("first_entry_passage")
   registration         FolieEventRegistration? @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   offer                FolieEventTicketOffer?  @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   session              FolieEventSession       @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -465,5 +469,45 @@ model FolieEventDoorSessionRev {
   rev           BigInt
 
   @@map("door_session_rev")
+  @@schema("folie_event")
+}
+
+/// **Le registre des passages de la porte** (plan-e3, § 6.2) — la billetterie :
+/// un passage est un fait, toujours enregistré, puis classé. Clé
+/// `(access_id, client_id)` : un lot rejoué ne double rien. `ticket_id` sans
+/// clé étrangère : un billet inconnu est un fait `unknown`. `device_at` est
+/// l'heure du téléphone, pour l'affichage ; `received_at` celle du serveur.
+/// `rev` est posé au commit par un déclencheur différé. Ne se supprime pas.
+model FolieEventDoorPassage {
+  accessId      String   @map("access_id")
+  clientId      String   @map("client_id")
+  legalEntityId String   @map("legal_entity_id")
+  sessionId     String   @map("session_id")
+  /// `ticket_entry`, `walk_in` ou `exit`.
+  kind          String
+  ticketId      String?  @map("ticket_id")
+  /// `admitted`, `duplicate`, `cancelled`, `foreign`, `unknown`, `walk_in` ou `exit`.
+  outcome       String
+  deviceAt      DateTime @map("device_at") @db.Timestamptz(3)
+  receivedAt    DateTime @map("received_at") @db.Timestamptz(3)
+  afterService  Boolean  @map("after_service")
+  rev           BigInt   @default(0)
+
+  @@id([accessId, clientId])
+  @@index([sessionId, rev])
+  @@map("door_passage")
+  @@schema("folie_event")
+}
+
+/// **Le compteur de la porte d'une séance** (plan-e3, § 6.5) — la billetterie :
+/// tenu dans la transaction de chaque lot de passages. Ne se supprime pas.
+model FolieEventDoorPresence {
+  sessionId     String @id @map("session_id")
+  legalEntityId String @map("legal_entity_id")
+  ticketEntries Int    @default(0) @map("ticket_entries")
+  walkIns       Int    @default(0) @map("walk_ins")
+  exits         Int    @default(0)
+
+  @@map("door_presence")
   @@schema("folie_event")
 }

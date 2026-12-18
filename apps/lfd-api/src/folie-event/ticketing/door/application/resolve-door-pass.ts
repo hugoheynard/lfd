@@ -23,6 +23,8 @@ export interface DoorPass {
   readonly sessionId: string;
   readonly label: string;
   readonly rights: DoorRights;
+  /** La création de l'accès : un passage dit fait avant est hors service. */
+  readonly createdAt: Date;
   readonly scanUntil: Date;
   readonly depositUntil: Date;
 }
@@ -54,7 +56,7 @@ export class ResolveDoorPassHandler implements IQueryHandler<ResolveDoorPassQuer
     if (!rights.deposit) {
       throw new DoorAccessRefusedError();
     }
-    const { id, legalEntityId, eventId, sessionId, label, scanUntil, depositUntil } =
+    const { id, legalEntityId, eventId, sessionId, label, createdAt, scanUntil, depositUntil } =
       access.snapshot();
     return {
       accessId: id,
@@ -63,6 +65,7 @@ export class ResolveDoorPassHandler implements IQueryHandler<ResolveDoorPassQuer
       sessionId,
       label,
       rights,
+      createdAt,
       scanUntil,
       depositUntil,
     };

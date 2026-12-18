@@ -2,8 +2,10 @@ import type {
   FolieEventDoorOpenedView,
   FolieEventDoorPassView,
 } from "../application/door-access.views.js";
+import type { DoorPassageResult } from "../application/record-door-passages.js";
 import type {
   FolieEventDoorChangesView,
+  FolieEventDoorPassagesView,
   FolieEventDoorSessionView,
   FolieEventDoorTicketView,
 } from "../application/door-session.views.js";
@@ -29,15 +31,21 @@ import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.in
 import { ListDoorChangesQuery } from "../application/list-door-changes.js";
 import { LoadDoorSessionQuery } from "../application/load-door-session.js";
 import { OpenDoorAccessCommand } from "../application/open-door-access.js";
+import {
+  RecordDoorPassagesCommand,
+  type SentPassage,
+} from "../application/record-door-passages.js";
 import type { DoorPass } from "../application/resolve-door-pass.js";
 import { SearchDoorTicketsQuery } from "../application/search-door-tickets.js";
 import type { DoorScope } from "../domain/door-roster.js";
 import { CurrentDoorPass, DoorAccessGuard, DoorRight } from "./door-access.guard.js";
 import {
   doorChangesQuerySchema,
+  doorPassagesSchema,
   doorSearchQuerySchema,
   openDoorSchema,
   type DoorChangesQuery,
+  type DoorPassagesBody,
   type DoorSearchQuery,
   type OpenDoorBody,
 } from "./door-payloads.js";
@@ -123,6 +131,41 @@ export class PublicDoorController {
     );
   }
 
+  /**
+   * Un lot de passages, 500 au plus. Rejoué, il ne compte rien deux fois et
+   * rend les mêmes classements. Accepté jusqu'à la fin du dépôt, même la
+   * séance finie : les passages faits ont eu lieu.
+   */
+  @Post("passages")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
+  @UseGuards(DoorAccessGuard)
+  @DoorRight("deposit")
+  @UseInterceptors(TicketingKeysMissingInterceptor)
+  @Idempotent(
+    "par nature : chaque passage porte son identifiant, et l'écriture fait ON CONFLICT DO NOTHING sur (accès, identifiant) ; rejoué, le lot rend les classements déjà écrits",
+  )
+  async passages(
+    @CurrentDoorPass() pass: DoorPass,
+    @Body(new ZodBody(doorPassagesSchema)) body: DoorPassagesBody,
+  ): Promise<FolieEventDoorPassagesView> {
+    const { accessId, legalEntityId, sessionId, createdAt, scanUntil } = pass;
+    const results = await this.commands.execute<
+      RecordDoorPassagesCommand,
+      readonly DoorPassageResult[]
+    >(
+      new RecordDoorPassagesCommand(
+        { accessId, legalEntityId, sessionId, createdAt, scanUntil },
+        body.passages.map(sentOf),
+      ),
+    );
+    const changes = await this.queries.execute<ListDoorChangesQuery, FolieEventDoorChangesView>(
+      new ListDoorChangesQuery(scopeOf(pass), body.since),
+    );
+    return { results, changes };
+  }
+
   /** Un billet par son code ou par une partie du nom, en ligne. */
   @Get("search")
   @Header("Cache-Control", "no-store")
@@ -137,6 +180,18 @@ export class PublicDoorController {
       new SearchDoorTicketsQuery(scopeOf(pass), query.q),
     );
   }
+}
+
+/** Le billet par son QR ou par son identifiant : la forme reçue, sans le nom du champ absent. */
+function sentOf(passage: DoorPassagesBody["passages"][number]): SentPassage {
+  const { clientId, deviceAt } = passage;
+  if ("qr" in passage) {
+    return { clientId, deviceAt, kind: "ticket_entry", ticket: { qr: passage.qr } };
+  }
+  if ("ticketId" in passage) {
+    return { clientId, deviceAt, kind: "ticket_entry", ticket: { ticketId: passage.ticketId } };
+  }
+  return { clientId, deviceAt, kind: passage.kind };
 }
 
 /** Le mur : la société et la séance de l'accès, jamais celles de la requête. */

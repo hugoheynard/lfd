@@ -334,6 +334,7 @@
   "test/folie-event-cancellations.e2e-spec.ts": 22417,
   "test/folie-event-company-access.e2e-spec.ts": 12421,
   "test/folie-event-door-access.e2e-spec.ts": 15000,
+  "test/folie-event-door-passages.e2e-spec.ts": 23000,
   "test/folie-event-door-session.e2e-spec.ts": 15000,
   "test/folie-event-events.e2e-spec.ts": 15784,
   "test/folie-event-journal-wall.e2e-spec.ts": 10060,

@@ -6,6 +6,8 @@ import type {
   DoorScope,
   DoorTicket,
 } from "../../domain/door-roster.js";
+import type { PresenceDelta } from "../../domain/door-passage.js";
+import { DoorPresenceReader } from "../../domain/ports/door-presence.reader.js";
 import { DoorChangesReader, DoorRosterReader } from "../../domain/ports/door-roster.reader.js";
 import { DoorTicketSearch } from "../../domain/ports/door-ticket-search.js";
 import { TicketingKeysMissingError } from "../../../keys/domain/key-errors.js";
@@ -36,8 +38,21 @@ function ticket(id: string, over: Partial<DoorTicket> = {}): DoorTicket {
     ticketTypeName: { fr: "Entrée" },
     state: "valid",
     holderName: "Ana Lopez",
+    firstEntryAt: null,
     ...over,
   };
+}
+
+/** Le compteur d'une séance ; retient ce qu'on lui demande. */
+class Presence extends DoorPresenceReader {
+  readonly asked: DoorScope[] = [];
+  constructor(private readonly counts: PresenceDelta = { ticketEntries: 0, walkIns: 0, exits: 0 }) {
+    super();
+  }
+  of(scope: DoorScope): Promise<PresenceDelta> {
+    this.asked.push(scope);
+    return Promise.resolve(this.counts);
+  }
 }
 
 /** Les billets d'une séance, derrière le mur de la porte ; retient ce qu'on lui demande. */
@@ -84,6 +99,8 @@ class Keys extends TicketVerificationKeys {
 }
 
 const KEYS = [{ kid: "k1", spki: "AAAA" }];
+// Comparée à rien : l'heure d'une entrée, rendue telle quelle.
+const ENTERED = new Date("2026-03-20T21:12:00.000Z");
 
 describe("charger la séance sur le téléphone", () => {
   it("la séance, ses tarifs, ses billets sans e-mail, les clés publiques et le curseur", async () => {
@@ -94,9 +111,11 @@ describe("charger la séance sur le téléphone", () => {
       ],
       cursor: 42n,
     });
-    const handler = new LoadDoorSessionHandler(new Sessions(), roster, new Keys(KEYS));
+    const presence = new Presence({ ticketEntries: 3, walkIns: 1, exits: 6 });
+    const handler = new LoadDoorSessionHandler(new Sessions(), roster, new Keys(KEYS), presence);
     const view = await handler.execute(new LoadDoorSessionQuery(SCOPE));
     expect(roster.asked).toEqual([SCOPE]);
+    expect(presence.asked).toEqual([SCOPE]);
     expect(view).toMatchObject({
       session: { id: "s1", title: { fr: "Années 80" }, maxAttendance: 800 },
       ticketTypes: [
@@ -108,6 +127,8 @@ describe("charger la séance sur le téléphone", () => {
         { id: "t2", state: "cancelled", ticketTypeId: "vip" },
       ],
       verificationKeys: KEYS,
+      // Plus de sorties que d'entrées : zéro présent, et le compte négatif se signale.
+      presence: { ticketEntries: 3, walkIns: 1, exits: 6, present: 0, negative: true },
       cursor: "42",
     });
     expect(view.tickets[0]).not.toHaveProperty("ticketTypeName");
@@ -116,7 +137,7 @@ describe("charger la séance sur le téléphone", () => {
   it("une séance d'une autre société, ou retirée : 404, et aucun billet lu", async () => {
     const roster = new Roster({ tickets: [], cursor: 0n });
     const elsewhere = new Sessions(doorSession({ legalEntityId: "isere" }));
-    const handler = new LoadDoorSessionHandler(elsewhere, roster, new Keys(KEYS));
+    const handler = new LoadDoorSessionHandler(elsewhere, roster, new Keys(KEYS), new Presence());
     await expect(handler.execute(new LoadDoorSessionQuery(SCOPE))).rejects.toThrow(
       DoorSessionNotFoundError,
     );
@@ -125,7 +146,12 @@ describe("charger la séance sur le téléphone", () => {
 
   it("sans clés posées : le refus nommé avant toute lecture", async () => {
     const roster = new Roster({ tickets: [], cursor: 0n });
-    const handler = new LoadDoorSessionHandler(new Sessions(), roster, new Keys(null));
+    const handler = new LoadDoorSessionHandler(
+      new Sessions(),
+      roster,
+      new Keys(null),
+      new Presence(),
+    );
     await expect(handler.execute(new LoadDoorSessionQuery(SCOPE))).rejects.toThrow(
       TicketingKeysMissingError,
     );
@@ -135,7 +161,22 @@ describe("charger la séance sur le téléphone", () => {
 
 describe("ce qui a changé depuis le curseur du téléphone", () => {
   it("une page bornée, depuis le curseur reçu, dans le mur de l'accès", async () => {
-    const changes = new Changes({ tickets: [ticket("t3")], cursor: 7n, complete: true });
+    const changes = new Changes({
+      tickets: [ticket("t3", { state: "used", firstEntryAt: ENTERED })],
+      passages: [
+        {
+          accessId: "a2",
+          clientId: "c1",
+          kind: "ticket_entry",
+          ticketId: "t3",
+          outcome: "admitted",
+          deviceAt: ENTERED,
+          afterService: false,
+        },
+      ],
+      cursor: 7n,
+      complete: true,
+    });
     const view = await new ListDoorChangesHandler(changes).execute(
       new ListDoorChangesQuery(SCOPE, 5n),
     );
@@ -147,8 +188,20 @@ describe("ce qui a changé depuis le curseur du téléphone", () => {
           id: "t3",
           code: "ABCDEFGH",
           ticketTypeId: "standard",
-          state: "valid",
+          state: "used",
           holderName: "Ana Lopez",
+          firstEntryAt: ENTERED.toISOString(),
+        },
+      ],
+      passages: [
+        {
+          accessId: "a2",
+          clientId: "c1",
+          kind: "ticket_entry",
+          ticketId: "t3",
+          outcome: "admitted",
+          deviceAt: ENTERED.toISOString(),
+          afterService: false,
         },
       ],
       cursor: "7",
@@ -171,6 +224,7 @@ describe("chercher un billet à la porte", () => {
         ticketTypeId: "standard",
         state: "valid",
         holderName: "Ana Lopez",
+        firstEntryAt: null,
       },
     ]);
   });

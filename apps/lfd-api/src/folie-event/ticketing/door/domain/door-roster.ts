@@ -1,4 +1,5 @@
 import type { TicketState, TicketText } from "../../tickets/domain/ticket.js";
+import type { DoorPassage } from "./door-passage.js";
 
 /**
  * Le mur de la porte : la société et la séance **lues sur l'accès**, jamais
@@ -21,6 +22,8 @@ export interface DoorTicket {
   readonly ticketTypeName: TicketText;
   readonly state: TicketState;
   readonly holderName: string;
+  /** L'heure du serveur à sa première entrée ; `null` s'il n'est pas entré. */
+  readonly firstEntryAt: Date | null;
 }
 
 /**
@@ -36,11 +39,16 @@ export interface DoorRoster {
   readonly cursor: DoorCursor;
 }
 
+/** Un passage d'une porte de la séance, tel que les autres portes l'apprennent. */
+export type DoorPassageChange = Omit<DoorPassage, "legalEntityId" | "sessionId" | "receivedAt">;
+
 /**
- * Une page de changements. `complete` : la page dit tout jusqu'au curseur
- * courant ; sinon le téléphone redemande depuis `cursor`.
+ * Une page de changements : billets et passages, par ordre de numéro.
+ * `complete` : la page dit tout jusqu'au curseur courant ; sinon le
+ * téléphone redemande depuis `cursor`.
  */
 export interface DoorChanges extends DoorRoster {
+  readonly passages: readonly DoorPassageChange[];
   readonly complete: boolean;
 }
 

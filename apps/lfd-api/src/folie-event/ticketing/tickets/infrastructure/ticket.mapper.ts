@@ -68,9 +68,8 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
         ? null
         : oneOf(REASONS, row.cancellationReason, "folie_event.ticket.cancellation_reason"),
     cancellationNote: row.cancellationNote,
-    // Les colonnes de l'entrée arrivent avec la migration de la porte (E3.3b).
-    firstEntryAt: null,
-    firstEntryPassage: null,
+    firstEntryAt: row.firstEntryAt,
+    firstEntryPassage: row.firstEntryPassage,
   };
 }
 
@@ -100,5 +99,7 @@ export function ticketRowOf(ticket: TicketSnapshot): Prisma.FolieEventTicketCrea
     cancelledAt: ticket.cancelledAt,
     cancellationReason: ticket.cancellationReason,
     cancellationNote: ticket.cancellationNote,
+    firstEntryAt: ticket.firstEntryAt,
+    firstEntryPassage: ticket.firstEntryPassage,
   };
 }

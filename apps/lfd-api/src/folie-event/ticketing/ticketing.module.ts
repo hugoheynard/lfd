@@ -2,6 +2,13 @@ import { Module } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
 import { ProgrammeReadingsModule } from "../programme/channels/programme-readings.module.js";
+import { RecordDoorPassagesHandler } from "./door/application/record-door-passages.js";
+import { DoorPassageLedger } from "./door/domain/ports/door-passage-ledger.js";
+import { DoorPresenceReader } from "./door/domain/ports/door-presence.reader.js";
+import { PrismaDoorPassageLedger } from "./door/infrastructure/prisma-door-passage-ledger.js";
+import { PrismaDoorPresenceReader } from "./door/infrastructure/prisma-door-presence.reader.js";
+import { TicketEntries } from "./tickets/domain/ports/ticket-entries.js";
+import { PrismaTicketEntries } from "./tickets/infrastructure/prisma-ticket-entries.js";
 import { ListDoorChangesHandler } from "./door/application/list-door-changes.js";
 import { LoadDoorSessionHandler } from "./door/application/load-door-session.js";
 import { SearchDoorTicketsHandler } from "./door/application/search-door-tickets.js";
@@ -116,6 +123,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: DoorRosterReader, useClass: PrismaDoorRosterReader },
     { provide: DoorChangesReader, useClass: PrismaDoorChangesReader },
     { provide: DoorTicketSearch, useClass: PrismaDoorTicketSearch },
+    { provide: DoorPassageLedger, useClass: PrismaDoorPassageLedger },
+    { provide: DoorPresenceReader, useClass: PrismaDoorPresenceReader },
+    { provide: TicketEntries, useClass: PrismaTicketEntries },
     {
       provide: AccessTokens,
       useFactory: (config: AppConfig) => new HmacAccessTokens(config.folieEventAccessKey()),
@@ -150,6 +160,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     LoadDoorSessionHandler,
     ListDoorChangesHandler,
     SearchDoorTicketsHandler,
+    RecordDoorPassagesHandler,
   ],
 })
 export class FolieEventTicketingModule {}

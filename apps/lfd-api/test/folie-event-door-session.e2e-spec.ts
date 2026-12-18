@@ -195,6 +195,7 @@ describe("Folie Event — ce qui a changé depuis le curseur", () => {
     expect(await changes(token, cursor)).toEqual({
       ticketTypes: [],
       tickets: [],
+      passages: [],
       cursor,
       complete: true,
     });

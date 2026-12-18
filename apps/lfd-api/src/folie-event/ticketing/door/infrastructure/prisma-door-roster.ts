@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { DoorChanges, DoorCursor, DoorRoster, DoorScope } from "../domain/door-roster.js";
 import { DoorChangesReader, DoorRosterReader } from "../domain/ports/door-roster.reader.js";
+import { doorPassageChangeOf } from "./door-passage.mapper.js";
 import { DOOR_TICKET_COLUMNS, doorTicketOf } from "./door-ticket.mapper.js";
 
 /**
@@ -41,7 +42,11 @@ export class PrismaDoorRosterReader extends DoorRosterReader {
   }
 }
 
-/** Les billets changés depuis un curseur, par ordre de numéro, dans un même instantané. */
+/**
+ * Les billets et les passages changés depuis un curseur, par ordre de numéro,
+ * dans un même instantané. Les deux suites se lisent chacune jusqu'à une page
+ * et un de plus, puis se fondent : la page garde les plus petits numéros.
+ */
 @Injectable()
 export class PrismaDoorChangesReader extends DoorChangesReader {
   constructor(private readonly prisma: PrismaService) {
@@ -53,7 +58,7 @@ export class PrismaDoorChangesReader extends DoorChangesReader {
     since: DoorCursor,
     limit: number,
   ): Promise<DoorChanges> {
-    const [counter, rows] = await this.prisma.$transaction(
+    const [counter, tickets, passages] = await this.prisma.$transaction(
       [
         this.prisma.folieEventDoorSessionRev.findFirst({
           where: { sessionId, legalEntityId },
@@ -65,14 +70,30 @@ export class PrismaDoorChangesReader extends DoorChangesReader {
           orderBy: { doorRev: "asc" },
           take: limit + 1,
         }),
+        this.prisma.folieEventDoorPassage.findMany({
+          where: { sessionId, legalEntityId, rev: { gt: since } },
+          orderBy: { rev: "asc" },
+          take: limit + 1,
+        }),
       ],
       SNAPSHOT,
     );
-    const page = rows.slice(0, limit);
-    const complete = rows.length <= limit;
+    const merged = [
+      ...tickets.map((row) => ({ rev: row.doorRev, ticket: row, passage: null })),
+      ...passages.map((row) => ({ rev: row.rev, ticket: null, passage: row })),
+    ].sort((a, b) => (a.rev < b.rev ? -1 : a.rev > b.rev ? 1 : 0));
+    const page = merged.slice(0, limit);
+    const complete = merged.length <= limit;
     const current = counter?.rev ?? 0n;
-    const last = page.at(-1)?.doorRev;
+    const last = page.at(-1)?.rev;
     const cursor = complete || last === undefined ? (current > since ? current : since) : last;
-    return { tickets: page.map(doorTicketOf), cursor, complete };
+    return {
+      tickets: page.flatMap(({ ticket }) => (ticket === null ? [] : [doorTicketOf(ticket)])),
+      passages: page.flatMap(({ passage }) =>
+        passage === null ? [] : [doorPassageChangeOf(passage)],
+      ),
+      cursor,
+      complete,
+    };
   }
 }
