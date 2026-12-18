@@ -261,6 +261,7 @@
   "packages/contracts/backoffice/src/staff-suggestion-results.ts": "backoffice",
   "packages/contracts/backoffice/src/staff-user.ts": "backoffice",
   "packages/contracts/backoffice/src/sub-account-notices.ts": "backoffice",
+  "packages/contracts/backoffice/src/third-party-apps.ts": "backoffice",
   "packages/contracts/backoffice/src/unconfirmed-deliveries.ts": "backoffice",
   "packages/contracts/backoffice/src/versions.ts": "backoffice",
   "packages/contracts/backoffice/src/vitrine.ts": "backoffice",

@@ -7,6 +7,7 @@ import type {
   AdminOrderEstimateView,
   CounterParticularCard,
   CounterParticularCreatePayload,
+  CounterParticularEmailPayload,
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
   CounterParticularPlacedOrderResponse,
@@ -46,6 +47,20 @@ export class CounterParticularsService {
       this.http.post<CreatedIdResponse>(PARTICULARS, payload, intentOptions(intentKey)),
     );
     return created.id;
+  }
+
+  /**
+   * « Ajouter l'e-mail » à une fiche ouverte sans adresse — 409 si une autre
+   * fiche la porte, ou si la fiche en a déjà une. `204` : l'appelant relit.
+   */
+  async addEmail(userId: string, email: string, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${PARTICULARS}/${encodeURIComponent(userId)}/email`,
+        { email } satisfies CounterParticularEmailPayload,
+        intentOptions(intentKey),
+      ),
+    );
   }
 
   /** Le rayon d'un particulier : ses articles, au TTC et aux promotions de son espace. */

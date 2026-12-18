@@ -63,11 +63,12 @@
       <fold-element-title
         variant="title"
         title="Nouvelle fiche"
-        subtitle="Les trois champs sont obligatoires : la confirmation de la commande part par e-mail."
+        subtitle="Prénom et téléphone obligatoires. Sans e-mail, aucun e-mail ne part : il s’ajoute plus tard."
       />
       <form class="form" (submit)="$event.preventDefault(); create()">
         <fold-input label="Prénom" required autocomplete="off" [(value)]="firstName" />
-        <fold-input label="E-mail" type="email" required autocomplete="off" [(value)]="email" />
+        <fold-input label="Nom de famille" optional autocomplete="off" [(value)]="lastName" />
+        <fold-input label="E-mail" type="email" optional autocomplete="off" [(value)]="email" />
         <fold-input label="Téléphone" type="tel" required autocomplete="off" [(value)]="phone" />
         @if (createError(); as message) {
           <fold-callout variant="alert" announce data-create-error>{{ message }}</fold-callout>

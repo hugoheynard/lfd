@@ -12,9 +12,7 @@
           variant="title"
           [title]="'Commande ' + order.orderNumber + ' notée'"
           [subtitle]="
-            'Total ' +
-            cents(order.totalCents) +
-            ' TTC — à régler à la caisse de la boutique, au retrait.'
+            'Total ' + cents(order.totalCents) + ' TTC — ' + (order.settlementMention ?? '')
           "
         />
       } @else {
@@ -52,9 +50,7 @@
               <fold-element-title
                 variant="title"
                 [title]="'Pour ' + (who.firstName + ' ' + who.lastName).trim()"
-                [subtitle]="
-                  who.maskedEmail + (who.maskedPhone === '' ? '' : ' · ' + who.maskedPhone)
-                "
+                [subtitle]="contactLineOf(who)"
               >
                 <button
                   titleAction
@@ -69,6 +65,9 @@
                   Changer de personne
                 </button>
               </fold-element-title>
+              @if (!hasEmailOf(who) && !who.connectable) {
+                <app-particular-email-add [person]="who" (added)="onEmailAdded($event)" />
+              }
             </fold-card>
 
             @if (placeError(); as message) {
@@ -101,6 +100,7 @@
                 [estimateReady]="estimateReady()"
                 [submitting]="submitting()"
                 [offer]="offer()"
+                [settlement]="settlementDraft"
                 (place)="onPlace()"
               />
             </div>

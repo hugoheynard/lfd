@@ -1,0 +1,47 @@
+@if (open()) {
+  <form class="form" (submit)="$event.preventDefault(); save()">
+    <fold-input
+      label="E-mail"
+      type="email"
+      required
+      autocomplete="off"
+      hint="Pour lui envoyer la confirmation et les nouvelles de sa commande."
+      [(value)]="email"
+      data-email-input
+    />
+    @if (error(); as message) {
+      <fold-callout variant="alert" announce data-email-error>{{ message }}</fold-callout>
+    }
+    <div class="actions">
+      <button foldButton type="submit" size="sm" [disabled]="!canSave()" [loading]="saving()">
+        Enregistrer l’e-mail
+      </button>
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        [disabled]="saving()"
+        (click)="toggle(false)"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+} @else {
+  <fold-callout variant="info" data-without-email>
+    Fiche sans e-mail : aucun e-mail ne lui part.
+    <button
+      actions
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="outline"
+      (click)="toggle(true)"
+      data-open-email
+    >
+      Ajouter l’e-mail
+    </button>
+  </fold-callout>
+}

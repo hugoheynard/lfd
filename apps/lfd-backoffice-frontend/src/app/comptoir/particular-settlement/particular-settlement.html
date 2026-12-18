@@ -1,0 +1,74 @@
+<div class="settlement">
+  <fold-choice-group
+    label="Mode de règlement"
+    [value]="draft().mode()"
+    (valueChange)="onMode($event)"
+    data-settlement-mode
+  >
+    <fold-choice-card
+      value="shop_till"
+      title="Paiement boutique à la réception"
+      description="Le client règle à la caisse de la boutique en venant retirer."
+    />
+    <fold-choice-card
+      value="shop_till_prepaid"
+      title="Prépaiement boutique"
+      description="Déjà réglée à la caisse de la boutique : rien à encaisser au retrait."
+    />
+    <fold-choice-card
+      value="third_party_app"
+      title="Prépaiement application tierce"
+      description="Déjà réglée par une application : elle prévient le client, aucun e-mail ne part."
+    />
+    <fold-choice-card
+      [value]="payLink"
+      title="Envoyer un lien de paiement"
+      description="Bientôt : un lien de paiement par carte, envoyé par e-mail."
+      disabled
+    />
+  </fold-choice-group>
+
+  @if (thirdParty()) {
+    @if (appsFailed()) {
+      <fold-callout variant="alert" announce data-apps-error>
+        La liste des applications n’a pas pu être lue. « Autre » reste possible.
+        <button actions foldButton type="button" size="sm" emphasis="outline" (click)="loadApps()">
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+    <fold-listbox
+      label="Application tierce"
+      required
+      placeholder="Quelle application a encaissé ?"
+      [options]="appOptions()"
+      [value]="draft().appChoice()"
+      (selectionChange)="onApp($event)"
+      data-app
+    />
+    @if (other()) {
+      <fold-input
+        label="Nom de l’application"
+        required
+        autocomplete="off"
+        [hint]="'Jusqu’à ' + nameMax + ' caractères. Si elle est dans la liste, choisissez-la.'"
+        [value]="draft().otherName()"
+        (valueChange)="draft().otherName.set($event)"
+        data-other-name
+      />
+    }
+    <fold-input
+      label="Référence de commande dans l’application"
+      optional
+      autocomplete="off"
+      [hint]="
+        'À noter maintenant si possible : c’est elle qui retrouve la commande dans l’application. Jusqu’à ' +
+        referenceMax +
+        ' caractères.'
+      "
+      [value]="draft().reference()"
+      (valueChange)="draft().reference.set($event)"
+      data-reference
+    />
+  }
+</div>

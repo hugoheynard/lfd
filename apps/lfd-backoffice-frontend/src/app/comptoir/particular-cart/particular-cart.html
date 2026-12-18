@@ -77,6 +77,12 @@
   }
 }
 
+@if (!offering()) {
+  @if (settlement(); as draft) {
+    <app-particular-settlement [draft]="draft" />
+  }
+}
+
 <fold-callout variant="info" data-shop-till-mention>{{ mention() }}</fold-callout>
 
 @if (cart().isEmpty()) {
@@ -136,8 +142,19 @@
         <strong>Confirmer.</strong> La commande part au plan du fournil, <strong>offerte</strong> :
         ni facturée, ni prélevée, ni réglée en boutique.
       } @else {
-        <strong>Confirmer.</strong> La commande part au plan du fournil. Le client la règle à la
-        caisse de la boutique en venant la retirer : rien n’est encaissé ici.
+        <strong>Confirmer.</strong> La commande part au plan du fournil.
+        @switch (settlementMode()) {
+          @case ('shop_till_prepaid') {
+            Elle est déjà réglée à la caisse de la boutique : rien n’est encaissé ici.
+          }
+          @case ('third_party_app') {
+            Elle est déjà réglée par l’application tierce : rien n’est encaissé ici.
+          }
+          @default {
+            Le client la règle à la caisse de la boutique en venant la retirer : rien n’est encaissé
+            ici.
+          }
+        }
       }
     </fold-callout>
     <div class="confirm">

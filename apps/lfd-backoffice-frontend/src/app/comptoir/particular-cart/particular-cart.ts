@@ -41,6 +41,14 @@ import {
   type ParticularOfferDraft,
 } from '../particular-offer-draft';
 import { particularBlockersOf, particularSlotsOf } from '../particular-order-draft';
+import { ParticularSettlement } from '../particular-settlement/particular-settlement';
+import {
+  chosenAppNameOf,
+  settlementBlockersOf,
+  settlementChoiceOf,
+  settlementMentionOf,
+  type ParticularSettlementDraft,
+} from '../particular-settlement-draft';
 
 /** La mention fixe : rien ne se règle chez nous (§ 1). */
 export const SHOP_TILL_MENTION = 'À régler à la caisse de la boutique, au retrait.';
@@ -52,7 +60,8 @@ export const OFFERED_MENTION = 'Offerte : ni facturée, ni prélevée, ni régl�
  * **Le panier d'une commande particulier** — le point, le jour, le créneau, la
  * note, les lignes et le devis (`commande-particulier-reglee-en-boutique.md`, § 5).
  *
- * Retrait seulement, aucun champ de règlement : la mention le dit une fois.
+ * Retrait seulement. Le mode de règlement se choisit parmi des lieux hors de
+ * chez nous (`plan-modes-de-reglement-particulier.md`, § 1) : la mention dit où.
  * Les montants sont ceux du devis, rendus par la règle de toute commande
  * (`orderTotalRows`) avec le régime `shop_till` — TVA et TTC, jamais recalculés.
  * Les briques sont celles de la saisie pro : la rangée du panier, le détail
@@ -79,6 +88,7 @@ export const OFFERED_MENTION = 'Offerte : ni facturée, ni prélevée, ni régl�
     MontantsPanier,
     OfferReasonFields,
     ParticularDeliveryFields,
+    ParticularSettlement,
   ],
   templateUrl: './particular-cart.html',
   styleUrl: './particular-cart.scss',
@@ -97,6 +107,11 @@ export class ParticularCart {
   readonly submitting = input(false);
   /** L'offre en cours de saisie ; `null` sans le droit d'offrir. */
   readonly offer = input<ParticularOfferDraft | null>(null);
+  /**
+   * Le mode de règlement (`plan-modes-de-reglement-particulier.md`, § 1) ;
+   * `null` : la caisse de la boutique au retrait, sans choix à l'écran.
+   */
+  readonly settlement = input<ParticularSettlementDraft | null>(null);
 
   readonly place = output<void>();
 
@@ -106,9 +121,21 @@ export class ParticularCart {
   protected readonly delivered = computed(
     () => this.offering() && this.offer()?.method() === 'delivery',
   );
-  protected readonly mention = computed(() =>
-    this.offering() ? OFFERED_MENTION : SHOP_TILL_MENTION,
-  );
+  private readonly settlementChoice = computed(() => {
+    const draft = this.settlement();
+    return draft === null ? null : settlementChoiceOf(draft);
+  });
+  /** Le mode choisi ; `shop_till` sans choix à l'écran. */
+  protected readonly settlementMode = computed(() => this.settlementChoice()?.mode ?? 'shop_till');
+  protected readonly mention = computed(() => {
+    if (this.offering()) {
+      return OFFERED_MENTION;
+    }
+    const choice = this.settlementChoice();
+    return choice === null
+      ? SHOP_TILL_MENTION
+      : settlementMentionOf(choice.mode, chosenAppNameOf(choice));
+  });
   protected readonly methods: readonly FoldViewToggleOption[] = [
     { value: 'pickup', icon: 'store', label: 'Retrait boutique' },
     { value: 'delivery', icon: 'truck', label: 'Livraison' },
@@ -177,9 +204,14 @@ export class ParticularCart {
       refusal: this.estimate()?.refusal ?? null,
     };
     const offer = this.offer();
-    return offer !== null && offer.offering()
-      ? offeredParticularBlockersOf({ ...facts, offer: offerChoiceOf(offer) })
-      : particularBlockersOf(facts);
+    if (offer !== null && offer.offering()) {
+      return offeredParticularBlockersOf({ ...facts, offer: offerChoiceOf(offer) });
+    }
+    const choice = this.settlementChoice();
+    return [
+      ...(choice === null ? [] : settlementBlockersOf(choice)),
+      ...particularBlockersOf(facts),
+    ];
   });
   protected readonly canPlace = computed(
     () => this.blockers().length === 0 && this.estimateReady() && !this.submitting(),

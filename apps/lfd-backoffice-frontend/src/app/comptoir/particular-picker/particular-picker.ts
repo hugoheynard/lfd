@@ -27,6 +27,7 @@ import {
 
 import { GestureIntents } from '../../shared/gesture-intents';
 import { CounterParticularsService } from '../counter-particulars.service';
+import { contactLineOf } from '../particular-contact';
 
 /** L'accalmie avant de chercher : la durée d'une frappe. */
 export const PARTICULAR_SEARCH_DELAY_MS = 300;
@@ -92,17 +93,14 @@ export class ParticularPicker {
 
   protected readonly creating = signal(false);
   protected readonly firstName = signal('');
+  protected readonly lastName = signal('');
   protected readonly email = signal('');
   protected readonly phone = signal('');
   protected readonly saving = signal(false);
   protected readonly createError = signal<string | null>(null);
 
   protected readonly canCreate = computed(
-    () =>
-      this.firstName().trim() !== '' &&
-      this.email().trim() !== '' &&
-      this.phone().trim() !== '' &&
-      !this.saving(),
+    () => this.firstName().trim() !== '' && this.phone().trim() !== '' && !this.saving(),
   );
 
   /** Cherche — en deçà de deux caractères, rien n'est demandé. */
@@ -147,7 +145,11 @@ export class ParticularPicker {
     this.createError.set(null);
   }
 
-  /** « Nouvelle fiche » : les trois champs, une fois par intention. */
+  /**
+   * « Nouvelle fiche » : prénom et téléphone exigés, nom de famille et e-mail
+   * facultatifs (`plan-modes-de-reglement-particulier.md`, § 5). Une fois par
+   * intention ; la fiche créée se relit par son e-mail, ou à défaut son téléphone.
+   */
   async create(): Promise<void> {
     if (!this.canCreate()) {
       return;
@@ -155,13 +157,21 @@ export class ParticularPicker {
     this.saving.set(true);
     this.createError.set(null);
     const email = this.email().trim();
+    const lastName = this.lastName().trim();
+    const phone = this.phone().trim();
+    const lookup = email === '' ? phone : email;
     try {
       const id = await this.api.create(
-        { firstName: this.firstName().trim(), email, phone: this.phone().trim() },
+        {
+          firstName: this.firstName().trim(),
+          ...(lastName === '' ? {} : { lastName }),
+          ...(email === '' ? {} : { email }),
+          phone,
+        },
         this.intents.keyFor(CREATE_INTENT),
       );
       this.intents.done(CREATE_INTENT);
-      await this.search(email);
+      await this.search(lookup);
       const created = this.results().find((card) => card.id === id);
       if (created !== undefined) {
         this.creating.set(false);
@@ -172,7 +182,7 @@ export class ParticularPicker {
       if (httpErrorCode(error) === CONTACT_TAKEN) {
         // La fiche existe : la faire apparaître, pour que l'équipe la choisisse.
         this.intents.done(CREATE_INTENT);
-        await this.search(email);
+        await this.search(lookup);
       }
     } finally {
       this.saving.set(false);
@@ -184,11 +194,9 @@ export class ParticularPicker {
     return `${card.firstName} ${card.lastName}`.trim();
   }
 
-  /** E-mail et téléphone tels que servis — masqués —, et la nature de la fiche. */
+  /** E-mail (ou « sans e-mail ») et téléphone tels que servis — masqués —, et la nature de la fiche. */
   protected detailOf(card: CounterParticularCard): string {
-    return [card.maskedEmail, card.maskedPhone, card.connectable ? 'compte' : 'invité']
-      .filter((part) => part !== '')
-      .join(' · ');
+    return `${contactLineOf(card)} · ${card.connectable ? 'compte' : 'invité'}`;
   }
 
   protected noShowLabel(count: number): string {

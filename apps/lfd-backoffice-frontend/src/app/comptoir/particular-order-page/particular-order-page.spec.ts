@@ -15,6 +15,7 @@ import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.serv
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
+import { ThirdPartyAppsService } from '../../reglages/commandes/third-party-apps.service';
 import { ParticularOrderPage } from './particular-order-page';
 
 function point(id: string, b2c = true): PickupAddressView {
@@ -122,6 +123,7 @@ function mount(
         provide: PickupAddressesService,
         useValue: { list: () => Promise.resolve([point('a'), point('b'), point('pro', false)]) },
       },
+      { provide: ThirdPartyAppsService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
   });
@@ -173,6 +175,7 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
         buyerUserId: 'u1',
         fulfillmentMethod: 'pickup',
         pickupAddressId: 'b',
+        settlement: { venue: 'shop_till' },
         expectedTotalCents: 528,
       }),
       expect.any(String),

@@ -92,6 +92,41 @@ describe('ParticularPicker — chercher, puis choisir', () => {
     expect(chosen.map((c) => c.id)).toEqual(['u_new']);
   });
 
+  it('crée sans e-mail ni nom de famille, puis reprend la fiche par son téléphone', async () => {
+    const bare = card('u_new', { maskedEmail: '', hasEmail: false });
+    const search = vi.fn(() => Promise.resolve([bare]));
+    const { fixture, api, chosen } = mount({ search });
+    fixture.componentInstance['firstName'].set('Jeanne');
+    fixture.componentInstance['phone'].set('0612345612');
+    await fixture.componentInstance.create();
+
+    expect(api.create).toHaveBeenCalledWith(
+      { firstName: 'Jeanne', phone: '0612345612' },
+      expect.any(String),
+    );
+    expect(search).toHaveBeenCalledWith('0612345612');
+    expect(chosen.map((c) => c.id)).toEqual(['u_new']);
+  });
+
+  it('envoie le nom de famille quand il est saisi', async () => {
+    const { fixture, api } = mount({ search: vi.fn(() => Promise.resolve([card('u_new')])) });
+    fill(fixture);
+    fixture.componentInstance['lastName'].set(' Martin ');
+    await fixture.componentInstance.create();
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({ lastName: 'Martin' }),
+      expect.any(String),
+    );
+  });
+
+  it('une fiche sans e-mail le dit sur sa carte', async () => {
+    const bare = card('u1', { maskedEmail: '', hasEmail: false });
+    const { fixture } = mount({ search: vi.fn(() => Promise.resolve([bare])) });
+    await fixture.componentInstance.search('06');
+    fixture.detectChanges();
+    expect(el(fixture).textContent).toContain('sans e-mail');
+  });
+
   it('sur « contact déjà pris », dit le message et relance la recherche avec l’e-mail saisi', async () => {
     const refusal = new HttpErrorResponse({
       status: 409,
