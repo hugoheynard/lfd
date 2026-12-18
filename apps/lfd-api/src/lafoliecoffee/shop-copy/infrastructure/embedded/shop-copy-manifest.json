@@ -7237,6 +7237,48 @@
           "variables": []
         },
         {
+          "key": "orders.payShopTillPrepaid",
+          "fr": "Réglée en boutique",
+          "en": "Paid at the shop",
+          "it": "Pagato in negozio",
+          "variables": []
+        },
+        {
+          "key": "orders.payShopTillPrepaidNote",
+          "fr": "à la caisse de la boutique, rien à régler au retrait",
+          "en": "at the shop till, nothing to pay on collection",
+          "it": "alla cassa del negozio, nulla da pagare al ritiro",
+          "variables": []
+        },
+        {
+          "key": "orders.payThirdPartyApp",
+          "fr": "Réglée par une application",
+          "en": "Paid through an app",
+          "it": "Pagato tramite un’app",
+          "variables": []
+        },
+        {
+          "key": "orders.payThirdPartyAppNote",
+          "fr": "dans l’application où vous l’avez passée",
+          "en": "in the app you ordered with",
+          "it": "nell’app con cui hai ordinato",
+          "variables": []
+        },
+        {
+          "key": "orders.payOffline",
+          "fr": "Réglée hors ligne",
+          "en": "Paid offline",
+          "it": "Pagato offline",
+          "variables": []
+        },
+        {
+          "key": "orders.payOfflineNote",
+          "fr": "hors de notre site",
+          "en": "outside our website",
+          "it": "fuori dal nostro sito",
+          "variables": []
+        },
+        {
           "key": "orders.payInHouse",
           "fr": "Commande interne",
           "en": "Internal order",
