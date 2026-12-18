@@ -8426,6 +8426,13 @@
           "variables": []
         },
         {
+          "key": "payLink.overdue",
+          "fr": "En retard",
+          "en": "Overdue",
+          "it": "In ritardo",
+          "variables": []
+        },
+        {
           "key": "payLink.submit",
           "fr": "Payer {amount}",
           "en": "Pay {amount}",
@@ -10748,6 +10755,13 @@
           "variables": []
         },
         {
+          "key": "account.termGrantedCardLinkSub",
+          "fr": "Paiement au compte, par carte bancaire : chaque facture arrive avec son lien de paiement, à régler avant l’échéance (Mes factures).",
+          "en": "Paid on account, by card: each invoice comes with its payment link, to be paid before the due date (My invoices).",
+          "it": "Pagamento su conto, con carta: ogni fattura arriva con il suo link di pagamento, da saldare entro la scadenza (Le mie fatture).",
+          "variables": []
+        },
+        {
           "key": "account.termRequestedSub",
           "fr": "Demande envoyée : votre commercial la valide.",
           "en": "Request sent: your sales contact will approve it.",
@@ -12156,6 +12170,27 @@
           "variables": []
         },
         {
+          "key": "account.invoices.statusCardExpected",
+          "fr": "Paiement par carte attendu",
+          "en": "Card payment expected",
+          "it": "Pagamento con carta atteso",
+          "variables": []
+        },
+        {
+          "key": "account.invoices.statusCardOverdue",
+          "fr": "Paiement par carte en retard, échéance passée",
+          "en": "Card payment overdue",
+          "it": "Pagamento con carta in ritardo",
+          "variables": []
+        },
+        {
+          "key": "account.invoices.payInvoice",
+          "fr": "Payer la facture",
+          "en": "Pay the invoice",
+          "it": "Paga la fattura",
+          "variables": []
+        },
+        {
           "key": "account.invoices.statusNothingDue",
           "fr": "Rien à régler",
           "en": "Nothing to pay",
@@ -12471,6 +12506,13 @@
           "en": "Paid by bank transfer on {date}",
           "it": "Pagata con bonifico il {date}",
           "variables": ["date"]
+        },
+        {
+          "key": "account.invoices.byCardLink",
+          "fr": "Par carte bancaire, sur son lien de paiement",
+          "en": "By card, through its payment link",
+          "it": "Con carta, tramite il suo link di pagamento",
+          "variables": []
         },
         {
           "key": "account.invoices.byTransfer",

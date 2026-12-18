@@ -268,7 +268,14 @@ export class InvoicesPage {
   protected open(row: MyIssuedInvoiceView): void {
     const id = this.companyId();
     if (id !== null) {
-      InvoiceDialog.open(this.panels, id, row.invoiceId, false, row.settlement);
+      InvoiceDialog.open(
+        this.panels,
+        id,
+        row.invoiceId,
+        false,
+        row.settlement,
+        row.payByCardUrl ?? null,
+      );
     }
   }
 

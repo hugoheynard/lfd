@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2236 textes
+## Sommaire — 2242 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -41,9 +41,9 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
 | [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 316 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
-| [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 24 |
+| [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
-| [Mon compte (factures comprises)](#espace-account) | `account` | 542 |
+| [Mon compte (factures comprises)](#espace-account) | `account` | 547 |
 | [Le compte pro — le dictionnaire général](#espace-pro) | `pro` | 8 |
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2236** |
+| **Total** | | **2242** |
 
 ## Le parcours de commande
 
@@ -1497,7 +1497,7 @@ Source : `screens/order-cancel.copy.ts` · 57 textes.
 
 ### Payer par lien — la page publique /payer — `payLink`
 
-Source : `screens/pay-link.copy.ts` · 24 textes.
+Source : `screens/pay-link.copy.ts` · 25 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1519,6 +1519,7 @@ Source : `screens/pay-link.copy.ts` · 24 textes.
 | `payLink.payer` | Payeur | Payer | Pagatore |  |
 | `payLink.reference` | Référence | Reference | Riferimento |  |
 | `payLink.dueOn` | Échéance | Due date | Scadenza |  |
+| `payLink.overdue` | En retard | Overdue | In ritardo |  |
 | `payLink.submit` | Payer {amount} | Pay {amount} | Paga {amount} | `{amount}` |
 | `payLink.submitting` | Paiement en cours… | Payment in progress… | Pagamento in corso… |  |
 | `payLink.refused` | Le paiement a été refusé. Vérifiez votre carte ou essayez-en une autre. | The payment was declined. Check your card or try another one. | Il pagamento è stato rifiutato. Verificate la carta o provatene un’altra. |  |
@@ -1577,7 +1578,7 @@ Source : `screens/loyalty.copy.ts` · 38 textes.
 
 ### Mon compte (factures comprises) — `account`
 
-Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 542 textes.
+Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 547 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1867,6 +1868,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.termMonthly` | Paiement au compte | Payment on account | Pagamento a conto |  |
 | `account.termGrantedSub` | Accordé par votre commercial : vos commandes se règlent sur facture, au rythme de votre facturation. | Granted by your sales contact: your orders are settled on invoice, at your billing frequency. | Concesso dal vostro commerciale: gli ordini si saldano su fattura, alla frequenza della vostra fatturazione. |  |
 | `account.termGrantedTransferSub` | Paiement au compte, par virement à réception de facture. Nos coordonnées bancaires et la référence à reporter figurent sur chaque facture (PDF). | Paid on account, by bank transfer on receipt of invoice. Our bank details and the reference to quote are on each invoice (PDF). | Pagamento su conto, con bonifico al ricevimento della fattura. Le nostre coordinate bancarie e la causale da indicare sono su ogni fattura (PDF). |  |
+| `account.termGrantedCardLinkSub` | Paiement au compte, par carte bancaire : chaque facture arrive avec son lien de paiement, à régler avant l’échéance (Mes factures). | Paid on account, by card: each invoice comes with its payment link, to be paid before the due date (My invoices). | Pagamento su conto, con carta: ogni fattura arriva con il suo link di pagamento, da saldare entro la scadenza (Le mie fatture). |  |
 | `account.termRequestedSub` | Demande envoyée : votre commercial la valide. | Request sent: your sales contact will approve it. | Richiesta inviata: il vostro commerciale la convalida. |  |
 | `account.termNoneSub` | Sur demande : votre commercial l’accorde société par société. | On request: your sales contact grants it company by company. | Su richiesta: il vostro commerciale lo concede società per società. |  |
 | `account.termParentSub` | Ce site est facturé par sa maison mère : le règlement au compte suit le sien, et se demande en son nom. | This site is invoiced through its parent company: payment on account follows the parent’s terms and is requested in its name. | Questo sito è fatturato tramite la società madre: il pagamento a conto segue le sue condizioni e si richiede a suo nome. |  |
@@ -2069,6 +2071,9 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.invoices.statusProcessing` | En cours de traitement | Being processed | In lavorazione |  |
 | `account.invoices.statusTransferExpected` | Virement attendu | Bank transfer expected | Bonifico atteso |  |
 | `account.invoices.statusTransferOverdue` | Virement en retard, échéance passée | Bank transfer overdue | Bonifico in ritardo |  |
+| `account.invoices.statusCardExpected` | Paiement par carte attendu | Card payment expected | Pagamento con carta atteso |  |
+| `account.invoices.statusCardOverdue` | Paiement par carte en retard, échéance passée | Card payment overdue | Pagamento con carta in ritardo |  |
+| `account.invoices.payInvoice` | Payer la facture | Pay the invoice | Paga la fattura |  |
 | `account.invoices.statusNothingDue` | Rien à régler | Nothing to pay | Nulla da pagare |  |
 | `account.invoices.processingHint` | notre équipe s’en occupe | our team is on it | se ne occupa il nostro team |  |
 | `account.invoices.statusOn` | le {date} | on {date} | il {date} | `{date}` |
@@ -2116,6 +2121,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.invoices.directDebit` | Prélèvement SEPA, mandat {rum} | SEPA direct debit, mandate {rum} | Addebito diretto SEPA, mandato {rum} | `{rum}` |
 | `account.invoices.paidByCard` | Acquittée par carte le {date} | Paid by card on {date} | Pagata con carta il {date} | `{date}` |
 | `account.invoices.settledByTransfer` | Réglée par virement le {date} | Paid by bank transfer on {date} | Pagata con bonifico il {date} | `{date}` |
+| `account.invoices.byCardLink` | Par carte bancaire, sur son lien de paiement | By card, through its payment link | Con carta, tramite il suo link di pagamento |  |
 | `account.invoices.byTransfer` | Paiement au compte, par virement à réception de facture — référence à reporter : {reference}. Nos coordonnées bancaires figurent sur la facture (PDF). | Paid on account, by bank transfer on receipt of invoice — reference to quote: {reference}. Our bank details are on the invoice (PDF). | Pagamento su conto, con bonifico al ricevimento della fattura — causale da indicare: {reference}. Le nostre coordinate bancarie sono sulla fattura (PDF). | `{reference}` |
 | `account.invoices.orders` | Commandes facturées | Invoiced orders | Ordini fatturati |  |
 | `account.invoices.received` | reçue le {date} | received on {date} | ricevuta il {date} | `{date}` |

@@ -336,6 +336,13 @@ describe('ComptePage', () => {
       expect(anchors().length).toBe(8);
     });
 
+    it('reste absent pour un client à la carte par lien : chaque facture porte son lien', () => {
+      fixture = boot([TOMMEUSES], { mandate: 'open', bank: RIB, means: 'card_link' });
+
+      expect(el().querySelector('#compte-mandate')).toBeNull();
+      expect(anchors()).not.toContain('compte-mandate');
+    });
+
     it('reste absent sans RIB enregistré, même drapeau ouvert', () => {
       fixture = boot([TOMMEUSES], { mandate: 'open', bank: null });
 

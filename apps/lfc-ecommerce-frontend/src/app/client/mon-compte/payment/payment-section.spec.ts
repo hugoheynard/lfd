@@ -54,6 +54,9 @@ describe('l’état du crédit mensuel', () => {
       FR.account.termGrantedSub,
     );
     expect(monthlyTermView('granted', FR.account, null).note).toBe(FR.account.termGrantedSub);
+    expect(monthlyTermView('granted', FR.account, 'card_link').note).toBe(
+      FR.account.termGrantedCardLinkSub,
+    );
   });
 
   /**

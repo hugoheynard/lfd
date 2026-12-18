@@ -7,6 +7,13 @@
     }}</fold-callout>
   } @else if (invoice(); as bill) {
     <p class="meta" data-invoice-meta>{{ meta() }}</p>
+    @if (payByCardUrl(); as url) {
+      <div class="actions">
+        <a foldButton intent="primary" icon="credit-card" [href]="url" data-invoice-pay>
+          {{ copy().payInvoice }}
+        </a>
+      </div>
+    }
     @if (bill.documentAvailable) {
       <div class="actions">
         <button

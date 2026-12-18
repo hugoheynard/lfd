@@ -19,7 +19,7 @@ import {
   TOMMEUSES,
 } from '../../mon-compte/account.fixture';
 import { InvoiceDialog } from '../invoice-dialog/invoice-dialog';
-import { AUGUST_REJECTED, CREDIT_NOTE, SEPTEMBER } from '../invoice.fixture';
+import { AUGUST_REJECTED, CREDIT_NOTE, OCTOBER_CARD_OVERDUE, SEPTEMBER } from '../invoice.fixture';
 import { InvoicesPage } from './invoices-page';
 
 const COPY = FR.account.invoices;
@@ -198,7 +198,25 @@ describe('InvoicesPage', () => {
       companyId: 'cmp_1',
       invoiceId: 'inv_1',
       settlement: { status: 'collection_planned', date: '2026-10-15', otherInvoicesOnDebit: 0 },
+      payByCardUrl: null,
     });
+  });
+
+  it('une facture à payer par carte en retard le dit, et « Payer la facture » mène à son lien', async () => {
+    answer = () => Promise.resolve({ ...VIEW, invoices: [OCTOBER_CARD_OVERDUE, SEPTEMBER] });
+    vi.stubGlobal('matchMedia', matchMediaAt(false));
+    const el = await render();
+
+    expect(text(el, '[data-status="inv_card"]')).toContain(
+      'Paiement par carte en retard, échéance passée le 15 nov. 2026',
+    );
+    const pay = el.querySelector<HTMLAnchorElement>('[data-pay="inv_card"]');
+    expect(pay?.getAttribute('href')).toBe('https://pay.example/p/inv_card');
+    expect(pay?.textContent).toContain('Payer la facture');
+    expect(el.querySelector('[data-pay="inv_1"]')).toBeNull();
+
+    el.querySelector<HTMLButtonElement>('[data-open="inv_card"]')?.click();
+    expect(openedPanel()?.data).toMatchObject({ payByCardUrl: 'https://pay.example/p/inv_card' });
   });
 
   it('télécharge tout l’affiché en un zip nommé par le serveur', async () => {

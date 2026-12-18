@@ -58,6 +58,8 @@ function statusLabel(status: MyInvoiceSettlementStatus, copy: AccountInvoicesCop
     processing: copy.statusProcessing,
     transfer_expected: copy.statusTransferExpected,
     transfer_overdue: copy.statusTransferOverdue,
+    card_expected: copy.statusCardExpected,
+    card_overdue: copy.statusCardOverdue,
     nothing_due: copy.statusNothingDue,
   };
   return labels[status];
@@ -91,6 +93,8 @@ export function settlementTone(status: MyInvoiceSettlementStatus): FoldBadgeVari
     processing: 'neutral',
     transfer_expected: 'info',
     transfer_overdue: 'warning',
+    card_expected: 'info',
+    card_overdue: 'warning',
     nothing_due: 'success',
   };
   return tones[status];

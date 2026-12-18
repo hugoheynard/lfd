@@ -14,6 +14,7 @@ import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import type { PayLinkView } from '@lfd/shop-contracts';
 import {
+  FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
@@ -74,6 +75,7 @@ type Payable = Extract<PayLinkView, { readonly payable: true }>;
   imports: [
     ClientBannerBlock,
     ClientBannerOutlet,
+    FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
@@ -105,6 +107,9 @@ export class PayLinkPage {
     const view = this.view();
     return view === null ? '' : formatCents(view.amountCents);
   });
+
+  /** L'échéance est passée (dit par le serveur, à son horloge) : la page dit « en retard ». */
+  protected readonly overdue = computed(() => this.view()?.overdue === true);
 
   protected readonly dueOn = computed(() => {
     const day = this.view()?.dueOn ?? null;

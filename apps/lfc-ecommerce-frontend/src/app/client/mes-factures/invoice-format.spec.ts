@@ -82,6 +82,8 @@ describe('les mises en forme de « Mes factures »', () => {
     expect(settlementTone('collected')).toBe('success');
     expect(settlementTone('card_paid')).toBe('success');
     expect(settlementTone('settled')).toBe('success');
+    expect(settlementTone('card_expected')).toBe('info');
+    expect(settlementTone('card_overdue')).toBe('warning');
     expect(settlementTone('closed')).toBe('neutral');
     expect(settlementTone('nothing_due')).toBe('success');
   });

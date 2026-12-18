@@ -74,15 +74,25 @@
            le-paiement-par-virement.md, § 6). Le dessous
            suit le choix ; tant qu'il n'est pas lu, c'est le prélèvement. -->
         @if (companyId(); as id) {
-          <app-collection-means-choice [companyId]="id" (shownChange)="shownMeans.set($event)" />
+          <app-collection-means-choice
+            [companyId]="id"
+            [onAccount]="settlesOnAccount()"
+            (shownChange)="shownMeans.set($event)"
+          />
         }
 
-        @if (byTransfer()) {
+        @if (means() === 'bank_transfer') {
           @if (shownMeans(); as shown) {
             @if (companyId(); as id) {
               <app-bank-transfer-means [entity]="shown.entity" [companyId]="id" />
             }
           }
+        } @else if (means() === 'card_link') {
+          <p class="pm-lede" data-means-card-link>
+            Chaque facture de période s'émet avec son <strong>lien de paiement</strong>&nbsp;: le
+            client la règle par carte, sans RIB ni mandat. Le lien reste valable jusqu'au
+            règlement&nbsp;; il se recopie, se révoque et se rouvre sur la fiche de la facture.
+          </p>
         } @else {
           <p class="pm-lede">
             Trois étapes, dans cet ordre&nbsp;: le <strong>RIB</strong> du client, le
@@ -400,7 +410,7 @@
         <fold-element-title
           variant="caps"
           icon="repeat"
-          [title]="byTransfer() ? 'Paiement au compte' : '3 · Paiement au compte'"
+          [title]="withoutMandate() ? 'Paiement au compte' : '3 · Paiement au compte'"
         />
 
         @for (row of rows(); track row.term) {
@@ -449,7 +459,7 @@
 
         <!-- Ce qu'on facture, il faut savoir l'encaisser. Dit sans bloquer la
              vente : le commercial débloque devant son client, le mandat suit. -->
-        @if (settlesOnAccount() && !debitable() && !byTransfer()) {
+        @if (settlesOnAccount() && !debitable() && !withoutMandate()) {
           <fold-callout appearance="inset" variant="warning">
             <strong>Rien pour encaisser.</strong> Ce client est facturé au terme, mais aucun mandat
             actif ne permet de le prélever — les échéances devront être réclamées à la main.

@@ -153,6 +153,20 @@ describe('PayLinkPage', () => {
     expect(payButton(el)?.disabled).toBe(false);
   });
 
+  it('dit « en retard » quand l’échéance est passée, et laisse payer', async () => {
+    const { el } = await boot(
+      new FakeGateway([{ kind: 'ready', view: { ...PAYABLE, overdue: true } }]),
+    );
+    expect(el.querySelector('[data-due] [data-overdue]')).not.toBeNull();
+    expect(el.querySelector('[data-due]')?.textContent).toContain('En retard');
+    expect(payButton(el)?.disabled).toBe(false);
+  });
+
+  it('ne dit pas « en retard » avant l’échéance', async () => {
+    const { el } = await boot(new FakeGateway([{ kind: 'ready', view: PAYABLE }]));
+    expect(el.querySelector('[data-overdue]')).toBeNull();
+  });
+
   it('n’affiche pas d’échéance quand il n’y en a pas', async () => {
     const { el } = await boot(
       new FakeGateway([{ kind: 'ready', view: { ...PAYABLE, dueOn: null } }]),

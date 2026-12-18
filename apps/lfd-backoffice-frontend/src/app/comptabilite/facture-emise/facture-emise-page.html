@@ -192,6 +192,10 @@
             </dl>
           </fold-card>
 
+          @if (bill.kind === 'invoice') {
+            <app-invoice-card-link-card [invoiceId]="bill.invoiceId" />
+          }
+
           <fold-card>
             <fold-element-title
               variant="title"

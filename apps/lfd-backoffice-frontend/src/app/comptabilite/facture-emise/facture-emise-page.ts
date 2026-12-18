@@ -32,6 +32,7 @@ import { dueClause } from '../chorus-due-wording';
 import { day, euros, ratePercent, unitPrice } from '../invoice-dossier-format';
 import { downloadIssuedInvoicePdf } from '../issued-invoice-pdf';
 import { IssuedInvoicesService } from '../issued-invoices.service';
+import { InvoiceCardLinkCard } from './invoice-card-link-card/invoice-card-link-card';
 import {
   basisPointsPercent,
   kindLabel,
@@ -68,6 +69,7 @@ type InvoiceState = 'loading' | 'ready' | 'not-found' | 'error';
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    InvoiceCardLinkCard,
     RouterLink,
   ],
   templateUrl: './facture-emise-page.html',

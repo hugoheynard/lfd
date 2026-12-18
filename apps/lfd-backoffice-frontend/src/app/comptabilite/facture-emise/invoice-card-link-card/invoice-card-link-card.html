@@ -1,0 +1,105 @@
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading message="Lecture du lien de paiement…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de lire le lien de paiement">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @case ('ready') {
+    @if (view(); as link) {
+      @if (link.cardToPay) {
+        <fold-card data-card-link>
+          <fold-element-title variant="title" title="Lien de paiement" [subtitle]="subtitle()" />
+          <div class="body">
+            @switch (standing()) {
+              @case ('live') {
+                <p class="url" data-card-link-url>{{ link.url }}</p>
+                <div class="actions">
+                  <button foldButton emphasis="outline" icon="copy" (click)="copy()">
+                    Copier le lien
+                  </button>
+                </div>
+                @if (canWrite()) {
+                  <fold-textarea
+                    label="Motif de la révocation"
+                    required
+                    [rows]="2"
+                    hint="Une phrase, gardée au journal. Le client ne pourra plus payer par ce lien."
+                    [(value)]="reason"
+                    data-card-link-reason
+                  />
+                  <div class="actions">
+                    <fold-inline-confirm
+                      intent="danger"
+                      message="Révoquer ce lien ? La facture restera à payer."
+                      [labels]="{ confirm: 'Révoquer' }"
+                      (confirmed)="revoke()"
+                    >
+                      <button
+                        foldButton
+                        emphasis="outline"
+                        intent="danger"
+                        [disabled]="!canRevoke()"
+                        data-card-link-revoke
+                      >
+                        Révoquer le lien
+                      </button>
+                    </fold-inline-confirm>
+                  </div>
+                }
+              }
+              @case ('revoked') {
+                <p class="said">
+                  La facture reste à payer par carte, mais aucun lien n’est ouvert&nbsp;: rouvrez-en
+                  un pour que le client puisse la régler.
+                </p>
+                @if (canWrite()) {
+                  <div class="actions">
+                    <button foldButton [loading]="busy()" (click)="reopen()" data-card-link-reopen>
+                      Rouvrir le lien
+                    </button>
+                  </div>
+                }
+              }
+              @case ('settled') {
+                <p class="said">Le lien s’est fermé au règlement de la facture.</p>
+              }
+            }
+
+            @if (overpaid(); as amount) {
+              <fold-callout appearance="inset" variant="warning" data-card-link-overpaid>
+                Le paiement par carte dépasse ce que la facture garde de {{ amount }}.
+                @if (canWrite()) {
+                  <div actions>
+                    <fold-inline-confirm
+                      intent="primary"
+                      [message]="'Rembourser ' + amount + ' au client, sur sa carte ?'"
+                      [labels]="{ confirm: 'Rembourser' }"
+                      (confirmed)="refund()"
+                    >
+                      <button
+                        foldButton
+                        size="sm"
+                        emphasis="outline"
+                        [disabled]="busy()"
+                        data-card-link-refund
+                      >
+                        Rembourser le trop-perçu
+                      </button>
+                    </fold-inline-confirm>
+                  </div>
+                }
+              </fold-callout>
+            }
+
+            @if (refusal(); as message) {
+              <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+            }
+          </div>
+        </fold-card>
+      }
+    }
+  }
+}

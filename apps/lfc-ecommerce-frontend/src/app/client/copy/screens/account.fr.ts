@@ -304,6 +304,8 @@ export const ACCOUNT_FR: AccountCopy = {
     'Accordé par votre commercial : vos commandes se règlent sur facture, au rythme de votre facturation.',
   termGrantedTransferSub:
     'Paiement au compte, par virement à réception de facture. Nos coordonnées bancaires et la référence à reporter figurent sur chaque facture (PDF).',
+  termGrantedCardLinkSub:
+    'Paiement au compte, par carte bancaire : chaque facture arrive avec son lien de paiement, à régler avant l’échéance (Mes factures).',
   termRequestedSub: 'Demande envoyée : votre commercial la valide.',
   termNoneSub: 'Sur demande : votre commercial l’accorde société par société.',
   termParentSub:

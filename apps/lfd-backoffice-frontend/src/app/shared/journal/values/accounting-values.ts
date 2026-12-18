@@ -29,6 +29,8 @@ export const BILLING_RHYTHM_KIND = domain('rythme de facturation', BILLING_RHYTH
 export const COLLECTION_MEANS = domain('moyen d’encaissement', {
   sepa_debit: 'Prélèvement SEPA',
   bank_transfer: 'Virement bancaire',
+  // « au paiement par carte » : la phrase du journal dit « passé au … ».
+  card_link: 'Paiement par carte, par lien',
 });
 
 /** Comment se facturent les paiements par carte d'un pro : `CARD_GROUPINGS` des contrats. */

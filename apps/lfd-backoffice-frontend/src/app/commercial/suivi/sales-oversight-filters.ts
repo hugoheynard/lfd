@@ -170,7 +170,11 @@ export function kbisCell(row: SalesOversightRowView): StepCell {
 }
 
 const RHYTHM_LABELS = { weekly: 'hebdo', semimonthly: '2×/mois', monthly: 'mensuel' } as const;
-const MEANS_LABELS = { sepa_debit: 'prélèvement', bank_transfer: 'virement' } as const;
+const MEANS_LABELS = {
+  sepa_debit: 'prélèvement',
+  bank_transfer: 'virement',
+  card_link: 'carte par lien',
+} as const;
 
 export function paymentCell(row: SalesOversightRowView): StepCell {
   const payment = row.steps.payment;

@@ -40,19 +40,21 @@ import { PayerCollectionMeansService } from '../facturation/payer-collection-mea
 
 type LoadState = 'loading' | 'ready' | 'error' | 'no-entity';
 
-/** Les deux moyens d'un paiement au compte, dans les mots de l'écran. */
+/** Les moyens d'un paiement au compte, dans les mots de l'écran. */
 export const COLLECTION_MEANS_LABELS: Readonly<Record<CollectionMeansName, string>> = {
   sepa_debit: 'Prélèvement SEPA',
   bank_transfer: 'Virement bancaire',
+  card_link: 'Carte bancaire, par lien',
 };
 
-const MEANS_OPTIONS: readonly FoldViewToggleOption[] = [
+const MEANS_OPTIONS: readonly (FoldViewToggleOption & { readonly value: CollectionMeansName })[] = [
   { value: 'sepa_debit', icon: 'repeat', label: COLLECTION_MEANS_LABELS.sepa_debit },
   { value: 'bank_transfer', icon: 'banknote', label: COLLECTION_MEANS_LABELS.bank_transfer },
+  { value: 'card_link', icon: 'credit-card', label: COLLECTION_MEANS_LABELS.card_link },
 ];
 
 function isMeans(value: string): value is CollectionMeansName {
-  return value === 'sepa_debit' || value === 'bank_transfer';
+  return MEANS_OPTIONS.some((option) => option.value === value);
 }
 
 /** Ce que la section montre sous le choix : le moyen affiché, et l'entité qui encaisse. */
@@ -62,8 +64,14 @@ export interface ShownCollectionMeans {
 }
 
 /**
- * **Comment un client au compte règle** — prélèvement SEPA ou virement
- * bancaire (`le-paiement-par-virement.md`, V1, V2, V10, § 6).
+ * **Comment un client au compte règle** — prélèvement SEPA, virement
+ * bancaire ou carte par lien (`le-paiement-par-virement.md`, V1, V2, V10, § 6 ;
+ * `plan-facture-payee-par-lien.md`, I2).
+ *
+ * Le toggle n'offre que les moyens que le serveur accepterait aujourd'hui
+ * (`allowedMeans`), plus celui qui fait foi. La carte par lien ne se choisit
+ * qu'au compte accordé (décidé par Hugo le 2026-12-18) : tant que le client
+ * n'y est pas, la section le dit et renvoie au geste « Paiement au compte ».
  *
  * Le `fold-view-toggle` dit ce que la section montre dessous ; il ne change
  * rien tant qu'on n'a pas enregistré. Changer de moyen demande un motif, et la
@@ -95,6 +103,11 @@ export interface ShownCollectionMeans {
 })
 export class CollectionMeansChoice {
   readonly companyId = input.required<string>();
+  /**
+   * Le paiement au compte est accordé, tel que la section le lit. Son
+   * changement relit le choix : les moyens permis en dépendent.
+   */
+  readonly onAccount = input<boolean | null>(null);
 
   /** Le moyen que la section doit montrer dessous ; `null` : rien de lisible, la section garde le prélèvement. */
   readonly shownChange = output<ShownCollectionMeans | null>();
@@ -108,7 +121,32 @@ export class CollectionMeansChoice {
   protected readonly canRead = computed(() => this.permissions.can('b2b_accounting:read'));
   protected readonly canWrite = computed(() => this.permissions.can('b2b_collection_means:write'));
 
-  protected readonly options = MEANS_OPTIONS;
+  /** Les moyens permis, et celui qui fait foi même s'il ne l'est plus : on ne cache pas l'état réel. */
+  protected readonly options = computed((): readonly FoldViewToggleOption[] => {
+    const view = this.view();
+    if (view === null) {
+      return MEANS_OPTIONS;
+    }
+    const standing = this.standing();
+    return MEANS_OPTIONS.filter(
+      (option) => view.allowedMeans.includes(option.value) || option.value === standing,
+    );
+  });
+
+  /**
+   * Pourquoi la carte par lien n'est pas offerte : le client n'est pas au
+   * compte (le geste à faire d'abord), ou le serveur la refuse pour une autre
+   * raison (organisme public). `null` : elle est offerte, ou le site suit son
+   * principal.
+   */
+  protected readonly cardLinkWithheld = computed((): 'not_on_account' | 'refused' | null => {
+    const view = this.view();
+    if (view === null || view.followsPayer !== null || view.allowedMeans.includes('card_link')) {
+      return null;
+    }
+    return view.onAccount ? 'refused' : 'not_on_account';
+  });
+
   protected readonly reasonMax = COLLECTION_MEANS_REASON_MAX;
 
   protected readonly state = signal<LoadState>('loading');
@@ -193,6 +231,7 @@ export class CollectionMeansChoice {
   constructor() {
     effect(() => {
       const id = this.companyId();
+      this.onAccount();
       untracked(() => {
         if (this.canRead()) {
           void this.load(id);

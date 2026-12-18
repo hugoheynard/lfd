@@ -129,7 +129,7 @@ export function periodLabel(periodStartsAt: string, closesAt: string): string {
 /** Ce qui distingue deux factures d'un même client à la même clôture : le mandat, l'engagement. */
 /**
  * Comment la facture se règle, sous le nom du client : « Prélèvement · mandat
- * RUM-1 », « Virement », suivi du numéro d'engagement d'un organisme public.
+ * RUM-1 », « Virement », « Carte, par lien », suivi du numéro d'engagement d'un organisme public.
  * Un prélèvement sans mandat le dit — c'est ce qui le retiendra. Sans moyen
  * connu (une facture reprise depuis), on retombe sur le mandat et
  * l'engagement seuls.
@@ -139,13 +139,24 @@ export function settlementLine(group: PointageClosureGroupView): string | null {
   if (means === null) {
     return groupQualifier(group);
   }
-  const how =
-    means === 'bank_transfer'
-      ? 'Virement'
-      : `Prélèvement · ${group.mandateReference === null ? 'mandat manquant' : `mandat ${group.mandateReference}`}`;
+  const how = settlementHow(means, group.mandateReference);
   return group.budgetCommitmentNumber === null
     ? how
     : `${how} · engagement ${group.budgetCommitmentNumber}`;
+}
+
+function settlementHow(
+  means: NonNullable<PointageClosureGroupView['collectionMeans']>,
+  mandateReference: string | null,
+): string {
+  switch (means) {
+    case 'bank_transfer':
+      return 'Virement';
+    case 'card_link':
+      return 'Carte, par lien';
+    case 'sepa_debit':
+      return `Prélèvement · ${mandateReference === null ? 'mandat manquant' : `mandat ${mandateReference}`}`;
+  }
 }
 
 export function groupQualifier(group: PointageClosureGroupView): string | null {

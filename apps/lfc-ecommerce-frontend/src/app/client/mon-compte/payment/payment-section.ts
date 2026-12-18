@@ -55,6 +55,19 @@ export function canRequestMonthly(company: CompanyView | null): boolean {
   );
 }
 
+/** La phrase d'un crédit accordé, selon le moyen lu ; un moyen pas encore lu garde la phrase commune. */
+function grantedNote(copy: AccountCopy, means: CollectionMeansName | null): string {
+  switch (means) {
+    case 'bank_transfer':
+      return copy.termGrantedTransferSub;
+    case 'card_link':
+      return copy.termGrantedCardLinkSub;
+    case 'sepa_debit':
+    case null:
+      return copy.termGrantedSub;
+  }
+}
+
 /**
  * Ce que la pastille et la phrase disent, par état. Une table : trois états,
  * trois lignes. Accordé et réglé par virement (`means`, lu au serveur), la
@@ -70,7 +83,7 @@ export function monthlyTermView(
       return {
         badge: copy.stateActive,
         variant: 'success',
-        note: means === 'bank_transfer' ? copy.termGrantedTransferSub : copy.termGrantedSub,
+        note: grantedNote(copy, means),
       };
     case 'suspended':
       return { badge: copy.stateSuspended, variant: 'warning', note: copy.termSuspendedSub };

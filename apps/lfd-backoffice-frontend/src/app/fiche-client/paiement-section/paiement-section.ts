@@ -327,8 +327,18 @@ export class PaiementSection {
    * prélèvement, comme avant que le virement existe.
    */
   protected readonly shownMeans = signal<ShownCollectionMeans | null>(null);
-  /** Le dessous suit le choix : le virement n'a ni RIB ni mandat. */
-  protected readonly byTransfer = computed(() => this.shownMeans()?.means === 'bank_transfer');
+  /** Le moyen montré ; tant qu'il n'est pas lu, le prélèvement. */
+  protected readonly means = computed(() => this.shownMeans()?.means ?? 'sepa_debit');
+  /** Le dessous suit le choix : le virement et la carte par lien n'ont ni RIB ni mandat. */
+  protected readonly withoutMandate = computed(() => {
+    switch (this.means()) {
+      case 'sepa_debit':
+        return false;
+      case 'bank_transfer':
+      case 'card_link':
+        return true;
+    }
+  });
 
   protected readonly settlesOnAccount = computed(() => this.grantedTerms().length > 0);
 

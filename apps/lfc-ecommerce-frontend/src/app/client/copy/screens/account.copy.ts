@@ -323,6 +323,11 @@ export interface AccountCopy {
    * mandat, et les coordonnées bancaires ne sont que sur la facture.
    */
   readonly termGrantedTransferSub: string;
+  /**
+   * Le crédit accordé, réglé par carte sur le lien de chaque facture (le
+   * staff l'a choisi) : pas de mandat, chaque facture porte son lien.
+   */
+  readonly termGrantedCardLinkSub: string;
   readonly termRequestedSub: string;
   readonly termNoneSub: string;
   /** Un site facturé par sa maison mère : le crédit est le sien, et se demande à son nom. */
