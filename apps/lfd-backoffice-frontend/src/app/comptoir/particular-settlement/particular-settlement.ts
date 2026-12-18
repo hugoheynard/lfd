@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  type OnInit,
+  signal,
+} from '@angular/core';
 import type { ThirdPartyAppView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
@@ -34,7 +42,8 @@ const MODES: readonly ParticularSettlementMode[] = [
  * Pour une application tierce : la liste réglable, ou « Autre » et son nom ;
  * la référence de commande est facultative, mais demandée en évidence — la
  * fiche commande signale son absence. La liste se lit au premier choix de ce
- * mode ; illisible, « Autre » reste ouvert.
+ * mode — ou dès l'ouverture quand le mode est gardé du client précédent ;
+ * illisible, « Autre » reste ouvert.
  */
 @Component({
   selector: 'app-particular-settlement',
@@ -50,7 +59,7 @@ const MODES: readonly ParticularSettlementMode[] = [
   templateUrl: './particular-settlement.html',
   styleUrl: './particular-settlement.scss',
 })
-export class ParticularSettlement {
+export class ParticularSettlement implements OnInit {
   private readonly api = inject(ThirdPartyAppsService);
 
   readonly draft = input.required<ParticularSettlementDraft>();
@@ -68,6 +77,13 @@ export class ParticularSettlement {
     ...this.apps().map((app) => ({ value: app.id, label: app.name })),
     { value: OTHER_APP_CHOICE, label: 'Autre…' },
   ]);
+
+  /** Un mode gardé du client précédent : la liste se relit pour vérifier l'application. */
+  ngOnInit(): void {
+    if (this.draft().mode() === 'third_party_app') {
+      void this.loadApps();
+    }
+  }
 
   /** Une carte choisie ; la carte grisée ne l'est jamais. */
   protected onMode(value: string | null): void {
@@ -92,9 +108,12 @@ export class ParticularSettlement {
     this.appsRequested = true;
     this.appsFailed.set(false);
     try {
-      this.apps.set(await this.api.list());
+      const apps = await this.api.list();
+      this.apps.set(apps);
+      this.draft().reconcileApps(apps);
     } catch {
       this.appsFailed.set(true);
+      this.draft().reconcileApps(null);
     }
   }
 }

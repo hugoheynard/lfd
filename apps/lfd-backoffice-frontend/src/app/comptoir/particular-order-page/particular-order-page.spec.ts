@@ -15,6 +15,7 @@ import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.serv
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
+import { OTHER_APP_CHOICE } from '../particular-settlement-draft';
 import { ThirdPartyAppsService } from '../../reglages/commandes/third-party-apps.service';
 import { ParticularOrderPage } from './particular-order-page';
 
@@ -183,6 +184,40 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-placed]')?.textContent).toContain('CMD-1');
     expect(el.querySelector('[data-placed-link]')?.getAttribute('href')).toBe('/commandes/o1');
+  });
+
+  it('au client suivant, garde le mode et l’application, mais vide la référence', async () => {
+    const { fixture, place } = mount();
+    await settle(fixture);
+    const page = fixture.componentInstance;
+    page['choose'](JEANNE);
+    page['cart'].add({ sku: 'S1', name: 'Bûche', unitPriceMillicents: 100_000 }, 1);
+    page['window'].set({ start: '08:00', end: '09:00' });
+    const draft = page['settlementDraft'];
+    draft.mode.set('third_party_app');
+    draft.appChoice.set(OTHER_APP_CHOICE);
+    draft.otherName.set('Weezevent');
+    draft.reference.set('WZ-1');
+    fixture.detectChanges();
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await page['onPlace']();
+    expect(place).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settlement: { venue: 'third_party_app', appName: 'Weezevent', orderReference: 'WZ-1' },
+      }),
+      expect.any(String),
+    );
+
+    page['next']();
+    page['choose'](JEANNE);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(draft.mode()).toBe('third_party_app');
+    expect(draft.appChoice()).toBe(OTHER_APP_CHOICE);
+    expect(draft.otherName()).toBe('Weezevent');
+    expect(draft.reference()).toBe('');
   });
 
   it('ne propose que son rayon, à son TTC — jamais un article réservé aux pros', async () => {

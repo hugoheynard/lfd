@@ -309,13 +309,13 @@ export class ParticularOrderPage {
     void this.router.navigateByUrl(returnTargetOf(this.retour()));
   }
 
-  /** Le client suivant : tout repart de zéro, sauf le point du comptoir. */
+  /** Le client suivant : tout repart de zéro, sauf le point du comptoir et le mode de règlement. */
   protected next(): void {
     this.placed.set(null);
     this.person.set(null);
     this.cart.clear();
     this.offerDraft.clear();
-    this.settlementDraft.clear();
+    this.settlementDraft.nextCustomer();
     this.window.set(null);
     this.note.set('');
     this.requestedDate.set(tomorrowIso());

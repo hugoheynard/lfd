@@ -28,13 +28,28 @@ export class ParticularSettlementDraft {
   readonly otherName = signal('');
   readonly reference = signal('');
 
-  /** Le client suivant : on repart du règlement à la réception. */
-  clear(): void {
-    this.mode.set('shop_till');
-    this.appChoice.set(null);
-    this.listedAppName.set(null);
-    this.otherName.set('');
+  /**
+   * Le client suivant : le mode et l'application restent (décidé par Hugo le
+   * 2026-12-18 — une boutique enchaîne vingt commandes réglées par la même
+   * application) ; la référence, propre à chaque commande, se vide.
+   */
+  nextCustomer(): void {
     this.reference.set('');
+  }
+
+  /**
+   * Confronte l'application gardée à la liste lue : archivée ou disparue, elle
+   * redevient « non désignée », et le panier bloque avec son message habituel.
+   * `null` = liste illisible : une application de la liste ne se vérifie plus.
+   */
+  reconcileApps(apps: readonly { readonly id: string; readonly name: string }[] | null): void {
+    const choice = this.appChoice();
+    if (choice === null || choice === OTHER_APP_CHOICE) {
+      return;
+    }
+    const kept = apps?.find((app) => app.id === choice);
+    this.appChoice.set(kept === undefined ? null : choice);
+    this.listedAppName.set(kept?.name ?? null);
   }
 }
 
