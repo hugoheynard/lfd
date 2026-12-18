@@ -49,7 +49,9 @@ tarif payant ne se publie toujours pas (E4).
 - **Un billet offert garde la valeur de son tarif**, son motif et le nom de qui l'a
   offert. Il prend une place comme un autre.
 
-## 3. Ce que Hugo doit trancher
+## 3. Ce que Hugo a tranché
+
+Hugo a validé les six propositions le 2026-12-18. Reste à nommer le domaine d'envoi de la question 1 : sans lui, E2.2 (les e-mails) ne se bâtit pas.
 
 | #   | Question                                                                                                                              | Proposition                                                                                                                                                                                                           |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
