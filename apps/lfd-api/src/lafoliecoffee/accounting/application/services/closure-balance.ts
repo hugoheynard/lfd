@@ -25,6 +25,8 @@ export interface BalancedInvoice {
   readonly facts: InvoiceCollectionFacts | undefined;
   /** L'état de chacun de ses bons à régler. */
   readonly orderStates: readonly OrderCollectionStateName[];
+  /** Un paiement par carte la règle (`InvoiceCardSettlements`) — lu pour le moyen carte seul. */
+  readonly cardSettled: boolean;
 }
 
 /** Ce que le fichier ferait aujourd'hui des factures encore à prélever. */
@@ -113,6 +115,7 @@ export function clientNameOf(row: Pick<ClosureInvoiceRowView, "tradeName" | "leg
 /**
  * **La case d'une facture émise — la première règle qui s'applique gagne.**
  *
+ * 0. Au moyen carte : réglée par son lien, sinon à regarder.
  * 1. Son règlement, quand il est dit : rien à payer, virement, ligne d'un lot
  *    vivant ou retour de la banque (`settlementOf`, la table de « Mes factures »).
  * 2. Sinon elle attend d'être prélevée : le verdict du fichier aujourd'hui.
@@ -128,7 +131,7 @@ export function placeOf(
 ): Placement {
   switch (invoice.means) {
     case "card":
-      return CARD_PLACE;
+      return invoice.cardSettled ? place("settled") : CARD_PLACE;
     case "sepa_debit":
     case "bank_transfer":
     case "nothing_due":
@@ -142,8 +145,9 @@ export function placeOf(
 
 /**
  * Une facture à la carte (code 48) ne se prélève pas, et n'attend pas de
- * virement : elle se regarde. Une carte acquittée n'est pas une facture de
- * clôture, et le règlement d'une carte à payer n'est pas encore lu ici.
+ * virement : réglée quand son lien l'a payée, elle est sinon IMPAYÉE et se
+ * regarde (`to_check`, compté au manque) — à l'inverse du virement, tenu pour
+ * reçu. Une carte acquittée n'est pas une facture de clôture.
  */
 const CARD_PLACE: Placement = { name: "to_check", reason: null };
 

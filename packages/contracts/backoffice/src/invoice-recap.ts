@@ -75,8 +75,12 @@ export interface InvoiceRecapCycleView {
  */
 export type InvoiceRecapSettlement = "paid" | "unpaid" | "not_applicable";
 
-/** Pourquoi une pièce est dite impayée : un geste du staff, ou un rejet bancaire. */
-export type InvoiceRecapUnpaidReason = "declared" | "bank_return";
+/**
+ * Pourquoi une pièce est dite impayée : un geste du staff, un rejet bancaire,
+ * ou une facture à payer par carte que son lien n'a pas encore réglée — à
+ * l'inverse du virement, elle n'est pas tenue pour reçue.
+ */
+export type InvoiceRecapUnpaidReason = "declared" | "bank_return" | "card_unpaid";
 
 /** Ce qu'un geste déclare. */
 export type InvoicePaymentDeclarationState = "unpaid" | "paid";

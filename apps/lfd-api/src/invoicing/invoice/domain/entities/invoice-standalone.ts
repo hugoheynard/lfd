@@ -8,7 +8,7 @@ import {
   assertTotals,
   assertTransferPayee,
 } from "./invoice-invariants.js";
-import { assertPrepayment } from "./invoice-prepayment.js";
+import { assertCardToPayDue, assertPrepayment } from "./invoice-prepayment.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import { assertDates, assertDeliveryPeriod } from "./invoice-shape.js";
 import { COMMERCIAL_INVOICE, INVOICE_BODY_V3, type InvoiceStateV3 } from "./invoice.types.js";
@@ -49,6 +49,7 @@ export function standaloneInvoiceState(input: IssueStandaloneInvoiceInput): Invo
   assertPaymentMeans(input.paymentMeans);
   assertTransferPayee(input.paymentMeans, input.seller.creditorIban);
   assertPrepayment(number, input.issuedOn, input.paymentMeans, input.prepayment, input.vat);
+  assertCardToPayDue(number, input);
   return {
     bodyVersion: INVOICE_BODY_V3,
     id: input.id,

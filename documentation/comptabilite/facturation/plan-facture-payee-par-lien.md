@@ -1,6 +1,8 @@
 # Plan — la facture d'une période payée par lien (I0 → I2)
 
-> **Plan, doc-first**, écrit le 2026-12-18. Rien n'est bâti. Touche
+> **Plan**, écrit le 2026-12-18. **I0 bâti** (commit `2b1202b784`), **I1
+> bâti le 2026-12-18** (§ 4, et ce qui en a été bâti au § 4.4) ; I2 reste à
+> bâtir. Touche
 > **l'argent** et élargit une valeur en base : contredit par `vitruve` avant
 > Hugo (§ 9).
 >
@@ -97,6 +99,9 @@ illisible) ; la spec du lot existante reste verte sans modification.
 
 ## 4. I1 — `invoicing` sait qu'une facture se paie par carte
 
+> ✅ Bâti le 2026-12-18 — selon le § 9 là où il l'emporte ; le § 4.4 dit ce
+> que le bâti a tranché.
+
 ### 4.1 Le moyen
 
 `BankCardMeans` existe. Ce qui change : une facture **48 à reste dû
@@ -127,11 +132,11 @@ alors qu'un PDF ne se réémet pas.
   est pris en compte.
 - `InvoiceSubjectSettlement.onPaid` : prend le verrou de la facture, range le
   règlement dans une table **neuve** `invoice_card_settlement`
-  (`invoice_id` PK, `card_payment_id` opaque, `amount_cents`, `settled_at`),
-  `already_applied` si une ligne existe, `refused` si le reste dû est 0 ou si
-  le montant encaissé ne vaut pas le reste dû (pas de paiement partiel,
-  règle du bloc). Puis publie `invoice.settled_by_card` dans la boîte
-  d'envoi.
+  (`invoice_id` PK, `card_payment_id` opaque et unique, `amount_cents`,
+  `refunded_cents`, `settled_at`), `already_applied` si la ligne est celle
+  du même paiement. Il ne refuse jamais (§ 9.1 B3) : le montant réellement
+  encaissé est rangé, un écart avec le reste dû sonne. Puis publie
+  `invoice.settled_by_card` dans la boîte d'envoi.
 - `onRefundOutcome` : un remboursement d'une facture se fait **par avoir**,
   pas depuis le lien. Le sujet enregistre l'issue et sonne la cloche ; il ne
   défait pas le règlement (décidé par Hugo le 2026-12-18, § 8).
@@ -145,12 +150,27 @@ règlement ; aucune clé vers `payment`.
 
 « Réglée ? » répond aussi pour la carte : la lecture existante qui sert
 « réglée par virement » (`invoice-transfer-settlements.ts`) a sa sœur
-invoice-card-settlements.ts (à créer), une capacité par port (ISP), pas un fourre-tout.
+`invoice-card-settlements.ts`, une capacité par port (ISP), pas un fourre-tout.
 
 Tests : unitaires du domaine (invariant 48, quote), application (onPaid :
-appliqué, déjà appliqué, refusé), e2e invoice-card-settlement.e2e-spec.ts (à créer)
+appliqué, déjà appliqué, trop-perçu, en partie), e2e `invoice-card-settlement.e2e-spec.ts`
 (un lien payé règle la facture, un second webhook ne règle pas deux fois, un
 avoir total rend la page indisponible).
+
+### 4.4 Ce que le bâti a tranché (2026-12-18)
+
+| Pièce                        | Où, et ce qui a été choisi                                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L'invariant                  | `invoice-prepayment.ts` : le déjà payé ne vient qu'avec 48 ; `assertCardToPayDue` exige l'échéance d'une 48 sans déjà payé, à l'émission (avec ou sans bon) et à la relecture ; `isCardToPay` est publiée par `invoicing/channels/body/`                                                                                            |
+| En base                      | `20261226130000_le_reglement_carte_de_la_facture` (vérification, `CHECK invoice_card_to_pay_has_due_on` posé `NOT VALID`, table, déclencheur `invoice_card_settlement_guard` : seul `refunded_cents` change, rien ne s'efface) ; `20261226130010_…` valide le CHECK dans un dossier à part ; retour arrière dans `prisma/rollback/` |
+| La pièce                     | le XML était déjà juste (48 sans BG-18, BT-115 = TTC) ; le PDF ajoute au bloc « Règlement » la phrase `CARD_LINK_TEXT`, sans lien imprimé                                                                                                                                                                                           |
+| Le sujet                     | `invoicing/invoice/application/card-link/` : `InvoiceLinkableSubject`, `InvoiceSubjectSettlement`, la cloche (`invoice.card_overpaid`, `invoice.card_underpaid`, `invoice.card_refund`) ; type de sujet `INVOICE_PAYMENT_SUBJECT` (`invoice`, la valeur du virement reçu)                                                           |
+| Un second paiement           | une facture déjà réglée par un autre paiement : rien n'est écrit (une facture, un règlement), la cloche le dit trop-perçu en entier, `applied`                                                                                                                                                                                      |
+| Un lien vers une autre pièce | `quote` lève `InvoiceNotPayableByCardError` (409) pour un avoir ou une facture d'un autre moyen                                                                                                                                                                                                                                     |
+| Le verrou de l'avoir         | `StandaloneCreditNoteIssuer` prend le `FOR UPDATE` de la facture avant toute lecture et avant le compteur. `InvoiceIssuer.credit` ne le prend pas : il refuse une facture non acquittée (`credit_not_prepaid`) avant toute écriture, et une facture à payer par carte ne l'est jamais                                               |
+| Le récap                     | `InvoiceRecapUnpaidReason` gagne `card_unpaid` (contrat étendu, le front le dit « Impayée ») ; le dernier geste du staff reste prioritaire                                                                                                                                                                                          |
+| La clôture                   | une facture `card` réglée par son lien se range `settled`, sinon `to_check` (compté au manque)                                                                                                                                                                                                                                      |
+| Le remboursement             | `card-refunds` est générique : tout sujet rangé dans `SubjectSettlements` est remboursable, `invoice` compris. Aucune route staff ne rembourse encore en partie un paiement nommé d'un sujet `invoice`                                                                                                                              |
 
 ## 5. I2 — le payeur choisit la carte par lien
 
@@ -195,7 +215,7 @@ ne passe pas en `card_link` (il paie par mandat administratif) — décidé par 
 
 Tests : unitaires (`invoicePaymentMeansOf` pour `card_link`), application
 (l'émission ouvre un lien, une seule fois), e2e
-card-link-billing.e2e-spec.ts (à créer) : payeur hebdomadaire en `card_link`, clôture,
+card-link-billing.e2e-spec.ts (à créer, I2) : payeur hebdomadaire en `card_link`, clôture,
 facture 48, lien ouvert, paiement simulé, facture réglée, rien dans le lot de
 prélèvement.
 
@@ -299,7 +319,7 @@ cloche, la facture reste à payer.
   payeur `card_link`). `switch` exhaustifs là aussi.
 - **S7 — le récap.** Une facture 48 **à payer** est **impayée tant que
   `invoice_card_settlement` ne la règle pas**, à l'inverse du virement tenu
-  pour reçu. La lecture invoice-card-settlements.ts (à créer) (I1) le dit ;
+  pour reçu. La lecture `invoice-card-settlements.ts` (I1) le dit ;
   `invoice-recap-support.ts` et la clôture la lisent.
 - **S8 — le verdict du lot** : décidé, un `kind: "card"` **à part** ; la
   forme `bank_transfer` servie aujourd'hui ne bouge pas. `InvoiceCollectionMeans`

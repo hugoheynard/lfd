@@ -1,5 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
+import { InvoiceSubjectSettlement } from "../invoicing/invoice/application/card-link/invoice-subject-settlement.js";
+import { INVOICE_PAYMENT_SUBJECT } from "../invoicing/invoice/domain/entities/invoice.types.js";
 import { OrdersModule } from "../lafoliecoffee/orders/orders.module.js";
 import { FreeChargeSettlement } from "../lafoliecoffee/payments/application/free-charge/free-charge-settlement.js";
 import { FREE_CHARGE_SUBJECT_TYPE } from "../lafoliecoffee/payments/application/free-charge/free-charge-subject.js";
@@ -29,13 +31,15 @@ import {
  * - `CardAccountDefaults` — **la seule ligne du dépôt qui connaisse à la fois
  *   un type de sujet et un compte** : `order → lfc-stripe`, `free_charge →
  *   lfc-stripe` (la demande de paiement libre), `payment_test → lfc-stripe`
- *   (l'essai du paiement par lien). Un bloc métier
+ *   (l'essai du paiement par lien), `invoice → lfc-stripe` (la facture à
+ *   payer par carte, par son lien). Un bloc métier
  *   ne nomme jamais un compte (§3.2), et `card-payment` ne sait pas ce
  *   qu'est une commande ;
  * - `SubjectSettlements` — les implémenteurs du canal retour, un par type de
  *   sujet : `order` (l'instance d'`OrdersModule`), `free_charge` (celle de
- *   `PaymentsModule`) et `payment_test` (celle de `PayLinkTestModule`, le
- *   seul sujet que le bloc `payment` possède).
+ *   `PaymentsModule`), `payment_test` (celle de `PayLinkTestModule`, le
+ *   seul sujet que le bloc `payment` possède) et `invoice` (celle du bloc
+ *   `invoicing`, global).
  *
  * `@Global` pour la raison du fil du fournil : le consommateur est
  * `payment/`, qui ne peut pas importer le commerce.
@@ -50,6 +54,7 @@ import {
         [ORDER_CARD_SUBJECT_TYPE]: "lfc-stripe",
         [FREE_CHARGE_SUBJECT_TYPE]: "lfc-stripe",
         [PAY_LINK_TEST_SUBJECT_TYPE]: "lfc-stripe",
+        [INVOICE_PAYMENT_SUBJECT]: "lfc-stripe",
       }),
     },
     {
@@ -58,8 +63,14 @@ import {
         order: OrderSubjectSettlement,
         freeCharge: FreeChargeSettlement,
         test: PayLinkTestSettlement,
-      ): SubjectSettlements => new RegisteredSubjectSettlements([order, freeCharge, test]),
-      inject: [OrderSubjectSettlement, FreeChargeSettlement, PayLinkTestSettlement],
+        invoice: InvoiceSubjectSettlement,
+      ): SubjectSettlements => new RegisteredSubjectSettlements([order, freeCharge, test, invoice]),
+      inject: [
+        OrderSubjectSettlement,
+        FreeChargeSettlement,
+        PayLinkTestSettlement,
+        InvoiceSubjectSettlement,
+      ],
     },
   ],
   exports: [CardAccountDefaults, SubjectSettlements],

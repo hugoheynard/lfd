@@ -41,12 +41,19 @@ export interface RecapSettlementFacts {
   readonly unresolvedReturn: boolean;
   /** Le dernier geste du staff ; `null` sans geste. */
   readonly declared: "unpaid" | "paid" | null;
+  /**
+   * Une facture à payer par carte (48 sans déjà payé) que son lien n'a pas
+   * réglée : aucune ligne `invoice_card_settlement` (`InvoiceCardSettlements`).
+   */
+  readonly awaitingCard: boolean;
 }
 
 /**
  * Réglée sauf signal contraire — un virement est tenu pour reçu (Hugo,
- * 2026-12-02). Le dernier geste du staff fait foi ; sans geste, un rejet
- * bancaire non résolu la dit impayée.
+ * 2026-12-02). Le dernier geste du staff fait foi ; sans geste, une facture à
+ * payer par carte que son lien n'a pas réglée est impayée (le règlement carte
+ * est un fait bancaire qu'on lit, pas un virement qu'on présume), puis un
+ * rejet bancaire non résolu la dit impayée.
  */
 export function settlementOf(
   isCreditNote: boolean,
@@ -63,6 +70,9 @@ export function settlementOf(
   }
   if (facts.declared === "paid") {
     return { settlement: "paid", unpaidReason: null };
+  }
+  if (facts.awaitingCard) {
+    return { settlement: "unpaid", unpaidReason: "card_unpaid" };
   }
   if (facts.unresolvedReturn) {
     return { settlement: "unpaid", unpaidReason: "bank_return" };

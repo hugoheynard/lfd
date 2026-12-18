@@ -16,6 +16,7 @@ import {
   CreditableInvoiceReader,
   type CreditableInvoice,
 } from "../domain/ports/creditable-invoice.reader.js";
+import { InvoiceLock } from "../domain/ports/invoice-lock.js";
 import { InvoiceRepository } from "../domain/ports/invoice.repository.js";
 import { standaloneCreditNoteBodyOf } from "../domain/services/standalone-credit-note.js";
 
@@ -28,6 +29,11 @@ import { standaloneCreditNoteBodyOf } from "../domain/services/standalone-credit
  * le compteur de l'entité jusqu'à la fin de la transaction : un second avoir
  * concurrent attend, puis relit le reste que le premier a laissé. Un refus
  * à la seconde lecture défait la transaction, numéro compris.
+ *
+ * Le verrou de la facture corrigée est pris EN PREMIER, avant toute lecture
+ * et avant le compteur : l'encaissement par carte de la même facture prend le
+ * même (`InvoiceSubjectSettlement`), et un avoir et un paiement concurrents
+ * ne lisent jamais le même reste dû.
  */
 @Injectable()
 export class StandaloneCreditNoteIssuer extends StandaloneCreditNotes {
@@ -39,6 +45,7 @@ export class StandaloneCreditNoteIssuer extends StandaloneCreditNotes {
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly durable: DurablePublisher,
+    private readonly lock: InvoiceLock,
   ) {
     super();
   }
@@ -50,6 +57,7 @@ export class StandaloneCreditNoteIssuer extends StandaloneCreditNotes {
   async credit(request: StandaloneCreditNoteRequest): Promise<Invoice> {
     const at = this.clock.now();
     return this.uow.run(async () => {
+      await this.lock.lock(request.correctedInvoiceId);
       const judged = await this.load(request.correctedInvoiceId);
       this.draft(judged, request, trialNumberOf(judged.invoice, request.issuedOn));
       const entityId = judged.invoice.toState().legalEntityId;

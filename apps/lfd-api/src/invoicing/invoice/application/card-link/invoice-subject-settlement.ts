@@ -5,6 +5,7 @@ import {
   type SubjectClaim,
   type SubjectDescription,
   type SubjectPaidOutcome,
+  type SubjectPaymentRole,
   type SubjectReference,
   type SubjectRefundOutcome,
   SubjectSettlement,
@@ -72,6 +73,9 @@ export class InvoiceSubjectSettlement extends SubjectSettlement {
     subject: CardSubject,
     paymentId: string,
     amountCents: number,
+    // Un premier paiement comme un complément : la facture n'a qu'un
+    // règlement, et la ligne existante décide.
+    _role: SubjectPaymentRole,
   ): Promise<SubjectPaidOutcome> {
     await this.lockSubject(subject);
     const position = await this.reading.positionOf(subject.id);

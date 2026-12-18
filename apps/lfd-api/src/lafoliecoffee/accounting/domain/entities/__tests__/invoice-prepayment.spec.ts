@@ -16,8 +16,8 @@ import {
 /**
  * **La facture carte, acquittée** (lot E5a, plan
  * `facture-carte-et-remboursements.md`) : le moyen « carte »
- * (UNTDID 4461 code 48) et le déjà payé (BT-113) vont ensemble ; le reste dû
- * est nul. Les dates ne sont comparées qu'entre elles.
+ * (UNTDID 4461 code 48) porte le déjà payé (BT-113), qui ne vient qu'avec
+ * lui ; le reste dû est nul. Les dates ne sont comparées qu'entre elles.
  */
 
 const TTC = breakdownOf(LINES).totalCents;
@@ -46,8 +46,9 @@ describe("Invoice — la facture carte acquittée", () => {
     expect(Invoice.restore(invoice.toState()).toState()).toEqual(invoice.toState());
   });
 
-  it("refuse la carte sans montant payé, et le montant payé sans la carte", () => {
-    expect(() => Invoice.issue(cardInput({ prepayment: null }))).toThrow(InvalidInvoiceError);
+  it("refuse le montant payé sans la carte", () => {
+    // La carte sans montant payé est la facture à payer par son lien,
+    // éprouvée par `invoice-card-to-pay.spec.ts`.
     expect(() => Invoice.issue(cardInput({ paymentMeans: null }))).toThrow(InvalidInvoiceError);
     expect(() =>
       Invoice.issue(cardInput({ paymentMeans: { code: "59", mandateReference: "RUM-1" } })),

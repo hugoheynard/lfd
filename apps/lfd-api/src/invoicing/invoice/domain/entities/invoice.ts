@@ -22,7 +22,7 @@ import {
   assertTotals,
   assertWithinCorrected,
 } from "./invoice-invariants.js";
-import { amountDueCents, assertPrepayment } from "./invoice-prepayment.js";
+import { amountDueCents, assertCardToPayDue, assertPrepayment } from "./invoice-prepayment.js";
 import {
   assertCorrectable,
   assertDates,
@@ -108,6 +108,7 @@ export class Invoice {
     assertPaymentMeans(input.paymentMeans);
     assertTransferPayee(input.paymentMeans, input.seller.creditorIban);
     assertPrepayment(number, input.issuedOn, input.paymentMeans, input.prepayment, input.vat);
+    assertCardToPayDue(number, input);
     return new Invoice(
       {
         bodyVersion: INVOICE_BODY_V2,
@@ -220,6 +221,7 @@ export class Invoice {
     assertPaymentMeans(state.paymentMeans);
     assertNothingDueShape(state.number, state, state.vat);
     assertPrepayment(state.number, state.issuedOn, state.paymentMeans, state.prepayment, state.vat);
+    assertCardToPayDue(state.number, state);
     if (state.documentSha256 !== null) {
       assertSha256(state.documentSha256);
     }

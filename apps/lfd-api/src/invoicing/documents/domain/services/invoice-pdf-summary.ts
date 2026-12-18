@@ -7,6 +7,7 @@ import {
 } from "../../../invoice/domain/entities/invoice.types.js";
 import {
   amountDueCents,
+  isCardToPay,
   roundingCentsOf,
 } from "../../../invoice/domain/entities/invoice-prepayment.js";
 import {
@@ -14,6 +15,7 @@ import {
   latePenaltiesText,
   operationText,
   settledText,
+  CARD_LINK_TEXT,
   NOTHING_DUE_TEXT,
   recoveryIndemnityText,
 } from "./facturx-mentions.js";
@@ -166,7 +168,8 @@ export function drawMentions(sheet: InvoiceSheet, state: InvoiceHead): void {
 }
 
 /**
- * Le règlement figé (BG-16) : prélèvement, RUM, ICS ; la carte : acquittée ;
+ * Le règlement figé (BG-16) : prélèvement, RUM, ICS ; la carte : acquittée,
+ * ou à payer par son lien ;
  * le virement : le compte à créditer et la référence ; `null` quand seule
  * l'échéance de l'en-tête parle.
  */
@@ -184,6 +187,7 @@ function settlementBlock(state: InvoiceHead): MentionBlock | null {
       ? []
       : [settledText(state), `Reste à payer : ${euros(amountDueCents(state))}.`]),
     ...(state.nothingDue ? [NOTHING_DUE_TEXT] : []),
+    ...(isCardToPay(state) ? [CARD_LINK_TEXT] : []),
   ];
   if (state.paymentMeans?.code === SEPA_CREDIT_TRANSFER) {
     return {

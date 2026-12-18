@@ -6,6 +6,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceCardSettlements } from "../../../../invoicing/channels/readings/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { InvoiceOrderStatesReader } from "../../domain/ports/invoice-order-states.reader.js";
 import { InvoiceSettlementFactsReader } from "../../domain/ports/invoice-settlement-facts.reader.js";
@@ -17,8 +18,8 @@ import { judgedCollection } from "./judged-collection.js";
 
 /**
  * **Ce que le bilan d'une clôture lit**, en plus de ses factures : leurs
- * prélèvements et leurs virements, l'état de leurs bons, et ce que le fichier
- * en ferait aujourd'hui. Rien de plus tant qu'aucune facture n'est émise : la
+ * prélèvements, leurs virements et leurs règlements par carte, l'état de leurs
+ * bons, et ce que le fichier en ferait aujourd'hui. Rien de plus tant qu'aucune facture n'est émise : la
  * prévision se lit sur les lignes à venir.
  */
 @Injectable()
@@ -28,6 +29,7 @@ export class ClosureBalanceReading {
     private readonly orders: InvoiceOrderStatesReader,
     private readonly readers: CollectionAssemblyReaders,
     private readonly clock: Clock,
+    private readonly cardSettlements: InvoiceCardSettlements,
   ) {}
 
   async read(
@@ -40,10 +42,11 @@ export class ClosureBalanceReading {
       return closureBalance([], rows, null, parisDay(now));
     }
     const ids = issued.map((invoice) => invoice.invoiceId);
-    const [facts, states, judged] = await Promise.all([
+    const [facts, states, judged, cardSettled] = await Promise.all([
       this.settlements.factsOf(ids),
       this.orders.statesOf(ids),
       judgedCollection(this.readers, legalEntityId, now),
+      this.cardSettlements.of(ids),
     ]);
     const names = new Map(rows.map((row) => [row.payerCompanyId, clientNameOf(row)]));
     const invoices = issued.map((invoice) => ({
@@ -56,6 +59,7 @@ export class ClosureBalanceReading {
       means: invoice.collectionMeans ?? "sepa_debit",
       facts: facts.get(invoice.invoiceId),
       orderStates: states.get(invoice.invoiceId) ?? [],
+      cardSettled: cardSettled.has(invoice.invoiceId),
     }));
     return closureBalance(
       invoices,

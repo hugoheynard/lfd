@@ -32,12 +32,13 @@ export function amountDueCents(head: Pick<InvoiceHead, "prepayment" | "vat">): n
 }
 
 /**
- * **La facture acquittée** (BT-113, lot E5a) : la carte et le « déjà payé »
- * vont ensemble — une carte sans encaissement, ou un encaissement sans la
- * carte, n'existe pas ici. Le déjà payé est un entier positif qui ne
- * dépasse pas le TTC augmenté de l'arrondi, payé au plus tard le jour de
- * l'émission. L'arrondi est un entier borné (`MAX_INVOICE_ROUNDING_CENTS`) ;
- * hors facture acquittée, il ne peut pas s'écrire.
+ * **Le « déjà payé » (BT-113) d'une facture carte.** Il ne vient qu'avec la
+ * carte (code 48) : un encaissement sans la carte n'existe pas ici. La carte
+ * sans déjà payé est la facture **à payer par carte**, par son lien — son
+ * échéance est jugée par {@link assertCardToPayDue}. Le déjà payé est un
+ * entier positif qui ne dépasse pas le TTC augmenté de l'arrondi, payé au
+ * plus tard le jour de l'émission. L'arrondi est un entier borné
+ * (`MAX_INVOICE_ROUNDING_CENTS`) ; sans déjà payé, il ne peut pas s'écrire.
  *
  * @throws {InvalidInvoiceError}
  */
@@ -49,11 +50,11 @@ export function assertPrepayment(
   vat: InvoiceVatBreakdown,
 ): void {
   const field = `déjà payé de ${number}`;
-  if ((means?.code === BANK_CARD) !== (prepayment !== null)) {
-    throw new InvalidInvoiceError(field, "la carte et le montant déjà payé vont ensemble");
-  }
   if (prepayment === null) {
     return;
+  }
+  if (means?.code !== BANK_CARD) {
+    throw new InvalidInvoiceError(field, "un montant déjà payé ne vient qu'avec le moyen carte");
   }
   if (!Number.isSafeInteger(prepayment.amountCents) || prepayment.amountCents <= 0) {
     throw new InvalidInvoiceError(field, "un montant entier positif est attendu");
@@ -73,6 +74,35 @@ export function assertPrepayment(
       `payée le ${prepayment.paidOn}, après l'émission du ${issuedOn}`,
     );
   }
+}
+
+/**
+ * **La facture à payer par carte porte son échéance** : au moyen carte sans
+ * déjà payé, rien n'est encore encaissé — sans échéance, elle se lirait comme
+ * un avoir. Le `CHECK invoice_card_to_pay_has_due_on` le tient en base ;
+ * jugé à l'émission et relu au chargement.
+ *
+ * @throws {InvalidInvoiceError}
+ */
+export function assertCardToPayDue(
+  number: string,
+  head: Pick<InvoiceHead, "paymentMeans" | "prepayment" | "dueOn">,
+): void {
+  if (head.paymentMeans?.code === BANK_CARD && head.prepayment === null && head.dueOn === null) {
+    throw new InvalidInvoiceError(
+      "date d'échéance",
+      `la facture ${number} est à payer par carte et n'a pas d'échéance : ` +
+        "une facture carte sans montant déjà payé porte l'échéance de son règlement",
+    );
+  }
+}
+
+/**
+ * **À payer par carte** : le moyen carte (48) sans déjà payé — la facture
+ * qu'un lien de paiement règle. Une carte avec déjà payé est acquittée (E5a).
+ */
+export function isCardToPay(head: Pick<InvoiceHead, "paymentMeans" | "prepayment">): boolean {
+  return head.paymentMeans?.code === BANK_CARD && head.prepayment === null;
 }
 
 function assertRounding(number: string, roundingCents: number): void {
