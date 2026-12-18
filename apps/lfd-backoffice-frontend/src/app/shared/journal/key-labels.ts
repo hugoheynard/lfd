@@ -244,6 +244,10 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   ticketTypes: 'Tarifs',
   updatedDates: 'Dates mises à jour',
   setAsideDates: 'Dates sorties du calendrier',
+  // Les billets offerts d'un événement, et l'annulation d'un billet.
+  offerQuota: 'Plafond de billets offerts',
+  valueCents: 'Valeur offerte',
+  seatReturned: 'Place remise en vente',
   archived: 'Retirés',
   venue: 'Lieu',
   theme: 'Thème',
