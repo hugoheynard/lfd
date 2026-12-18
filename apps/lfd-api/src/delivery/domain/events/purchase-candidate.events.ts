@@ -17,6 +17,7 @@ export const PURCHASE_VEHICLE_CANDIDATE_FACTS = {
   corrected: "delivery_purchase_vehicle_candidate.corrected",
   archived: "delivery_purchase_vehicle_candidate.archived",
   reactivated: "delivery_purchase_vehicle_candidate.reactivated",
+  purchased: "delivery_purchase_vehicle_candidate.purchased",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 export const PURCHASE_BIN_CANDIDATE_FACTS = {
@@ -24,6 +25,7 @@ export const PURCHASE_BIN_CANDIDATE_FACTS = {
   corrected: "delivery_purchase_bin_candidate.corrected",
   archived: "delivery_purchase_bin_candidate.archived",
   reactivated: "delivery_purchase_bin_candidate.reactivated",
+  purchased: "delivery_purchase_bin_candidate.purchased",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 /** Ce qu'un candidat, de l'une ou l'autre sorte, offre au journal. */
@@ -36,7 +38,7 @@ interface JournaledCandidate {
 const VEHICLE_SUBJECT = "delivery_purchase_vehicle_candidate";
 const BIN_SUBJECT = "delivery_purchase_bin_candidate";
 
-/** Un geste nommé sur un candidat : déclaré, archivé, réactivé — la fiche entière. */
+/** Un geste nommé sur un candidat : déclaré, archivé, réactivé, acheté — la fiche entière. */
 abstract class PurchaseCandidateGestureEvent<
   C extends JournaledCandidate,
 > implements JournaledEvent {
@@ -97,6 +99,11 @@ export class PurchaseVehicleCandidateReactivatedEvent extends PurchaseCandidateG
   protected readonly subjectType = VEHICLE_SUBJECT;
   protected readonly type = PURCHASE_VEHICLE_CANDIDATE_FACTS.reactivated;
 }
+/** Ajouté à la flotte : le véhicule créé a son propre fait (`delivery_vehicle.added`). */
+export class PurchaseVehicleCandidatePurchasedEvent extends PurchaseCandidateGestureEvent<PurchaseVehicleCandidate> {
+  protected readonly subjectType = VEHICLE_SUBJECT;
+  protected readonly type = PURCHASE_VEHICLE_CANDIDATE_FACTS.purchased;
+}
 
 export class PurchaseBinCandidateDeclaredEvent extends PurchaseCandidateGestureEvent<PurchaseBinCandidate> {
   protected readonly subjectType = BIN_SUBJECT;
@@ -113,4 +120,9 @@ export class PurchaseBinCandidateArchivedEvent extends PurchaseCandidateGestureE
 export class PurchaseBinCandidateReactivatedEvent extends PurchaseCandidateGestureEvent<PurchaseBinCandidate> {
   protected readonly subjectType = BIN_SUBJECT;
   protected readonly type = PURCHASE_BIN_CANDIDATE_FACTS.reactivated;
+}
+/** Mis en service : le type de bac créé a son propre fait (`delivery_bin_type.added`). */
+export class PurchaseBinCandidatePurchasedEvent extends PurchaseCandidateGestureEvent<PurchaseBinCandidate> {
+  protected readonly subjectType = BIN_SUBJECT;
+  protected readonly type = PURCHASE_BIN_CANDIDATE_FACTS.purchased;
 }

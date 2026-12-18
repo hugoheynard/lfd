@@ -3,7 +3,12 @@ import { applyDecorators, SetMetadata, UseGuards } from "@nestjs/common";
 
 import { AdminAuthGuard } from "./admin-auth.guard.js";
 import { Public } from "./public.decorator.js";
-import { ADMIN_PERMISSION_KEY, ADMIN_RESOURCE_KEY, ADMIN_SELF_KEY } from "./admin-surface.keys.js";
+import {
+  ADMIN_ALSO_PERMISSION_KEY,
+  ADMIN_PERMISSION_KEY,
+  ADMIN_RESOURCE_KEY,
+  ADMIN_SELF_KEY,
+} from "./admin-surface.keys.js";
 import { StaffAccessGuard } from "./staff-access.guard.js";
 
 // Ré-exportées pour que les appelants historiques gardent leur chemin d'import ;
@@ -72,6 +77,22 @@ export function RequireAnyPermission(
   ...others: readonly StaffPermission[]
 ): MethodDecorator {
   return SetMetadata(ADMIN_PERMISSION_KEY, [first, ...others]);
+}
+
+/**
+ * Exige **en plus** de ce que la route demande déjà (le verbe, ou une
+ * déclaration explicite) chacune des permissions listées — toutes, pas l'une.
+ *
+ * Pour un geste qui écrit chez deux métiers : acheter un candidat de la
+ * bibliothèque d'achat (`delivery_rounds:write`, déduit du verbe) crée un
+ * véhicule de la flotte, qui demande aussi `delivery_settings:write` — un droit
+ * de simulateur ne crée pas un véhicule (`plan-bibliotheque-d-achat.md`, B-D6).
+ */
+export function RequireAlsoPermission(
+  first: StaffPermission,
+  ...others: readonly StaffPermission[]
+): MethodDecorator {
+  return SetMetadata(ADMIN_ALSO_PERMISSION_KEY, [first, ...others]);
 }
 
 /**

@@ -24,6 +24,8 @@ export interface PurchaseVehicleCandidateRow {
   readonly updatedByName: string;
   readonly updatedByRole: string;
   readonly archivedAt: Date | null;
+  readonly purchasedAt: Date | null;
+  readonly purchasedVehicleId: string | null;
 }
 
 /** Ligne → état de l'agrégat (que `restore` revalide). Le CHECK garantit « les quatre ou aucune ». */
@@ -57,6 +59,11 @@ export function vehicleCandidateStateOf(
       role: row.updatedByRole,
     },
     archivedAt: row.archivedAt,
+    // Le CHECK garantit « les deux ou aucun ».
+    purchase:
+      row.purchasedAt === null || row.purchasedVehicleId === null
+        ? null
+        : { at: row.purchasedAt, realId: row.purchasedVehicleId },
   };
 }
 
@@ -84,6 +91,8 @@ export function vehicleCandidateRowOf(
     updatedByName: state.updatedBy.name,
     updatedByRole: state.updatedBy.role,
     archivedAt: state.archivedAt,
+    purchasedAt: state.purchase?.at ?? null,
+    purchasedVehicleId: state.purchase?.realId ?? null,
   };
 }
 
@@ -104,5 +113,7 @@ export function vehicleCandidateViewOf(
     updatedAt: state.updatedAt.toISOString(),
     updatedBy: state.updatedBy,
     archivedAt: state.archivedAt?.toISOString() ?? null,
+    purchasedAt: state.purchase?.at.toISOString() ?? null,
+    purchasedVehicleId: state.purchase?.realId ?? null,
   };
 }

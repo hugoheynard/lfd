@@ -5,6 +5,8 @@ import {
   type PurchaseLibraryListQuery,
   purchaseLibraryListQuerySchema,
   type PurchaseBinCandidatesView,
+  type BinTypePayload,
+  binTypePayloadSchema,
 } from "@lfd/backoffice-contracts";
 import {
   Body,
@@ -19,9 +21,14 @@ import {
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
-import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
+import {
+  AdminSurface,
+  RequireAlsoPermission,
+} from "../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../platform/auth/staff.decorator.js";
+import { IntentKey } from "../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../platform/shared/http/zod-body.pipe.js";
+import { PutPurchaseBinCandidateIntoServiceCommand } from "../application/commands/put-purchase-bin-candidate-into-service.command.js";
 import { ArchivePurchaseBinCandidateCommand } from "../application/commands/archive-purchase-bin-candidate.command.js";
 import { CorrectPurchaseBinCandidateCommand } from "../application/commands/correct-purchase-bin-candidate.command.js";
 import { DeclarePurchaseBinCandidateCommand } from "../application/commands/declare-purchase-bin-candidate.command.js";
@@ -106,5 +113,25 @@ export class PurchaseBinCandidatesController {
     await this.commands.execute<ReactivatePurchaseBinCandidateCommand, void>(
       new ReactivatePurchaseBinCandidateCommand(id, staffUserId),
     );
+  }
+
+  /**
+   * « Mettre en service » (B-D2) : le corps est la fiche COMPLÈTE du type de
+   * bac réel. B-D6 : le droit du simulateur ET celui du catalogue des bacs.
+   */
+  @Post(":id/put-into-service")
+  @RequireAlsoPermission("delivery_settings:write")
+  @HttpCode(HttpStatus.CREATED)
+  async putIntoService(
+    @Param("id") id: string,
+    @Body(new ZodBody(binTypePayloadSchema)) payload: BinTypePayload,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    const binTypeId = await this.commands.execute<
+      PutPurchaseBinCandidateIntoServiceCommand,
+      string
+    >(new PutPurchaseBinCandidateIntoServiceCommand(id, payload, staffUserId, intentKey));
+    return { id: binTypeId };
   }
 }

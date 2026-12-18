@@ -193,6 +193,6 @@
     [loading]="saving()"
     (click)="submit()"
   >
-    {{ isCreate() ? 'Ajouter' : 'Enregistrer' }}
+    {{ isPurchase() ? 'Ajouter à la flotte' : isCreate() ? 'Ajouter' : 'Enregistrer' }}
   </button>
 </fold-panel-footer>

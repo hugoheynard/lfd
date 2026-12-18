@@ -82,7 +82,11 @@ function draftOfMm(dimensions: BinTypeDimensions): DimensionsDraft {
 }
 
 /** Le formulaire prérempli par un type existant, ou vide. */
-export function binDraftOf(bin: BinTypeView | undefined): BinTypeDraft {
+export function binDraftOf(
+  bin:
+    | Pick<BinTypeView, 'name' | 'outer' | 'inner' | 'isotherm' | 'maxStack' | 'divisible'>
+    | undefined,
+): BinTypeDraft {
   if (bin === undefined) {
     return {
       name: '',

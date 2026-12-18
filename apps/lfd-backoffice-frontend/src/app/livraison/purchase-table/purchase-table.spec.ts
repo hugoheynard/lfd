@@ -37,6 +37,8 @@ function candidateVehicle(index: number): PurchaseVehicleCandidateView {
     cargo: { lengthCm: 250, widthCm: 170, heightCm: 130, volumeLiters: 5525 },
     wheelArches: null,
     priceCentsExclVat: null,
+    purchasedAt: null,
+    purchasedVehicleId: null,
   };
 }
 
@@ -86,6 +88,8 @@ const BIN_CANDIDATE: PurchaseBinCandidateView = {
   maxStack: 5,
   supplier: null,
   unitPriceCentsExclVat: 1250,
+  purchasedAt: null,
+  purchasedBinTypeId: null,
 };
 
 const BIN_TYPE: BinTypeView = {

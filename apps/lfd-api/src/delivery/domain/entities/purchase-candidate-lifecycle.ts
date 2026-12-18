@@ -1,5 +1,7 @@
 import {
   PurchaseCandidateAlreadyArchivedError,
+  PurchaseCandidateAlreadyPurchasedError,
+  PurchaseCandidateArchivedNotPurchasableError,
   type PurchaseCandidateKind,
   PurchaseCandidateNotArchivedError,
 } from "../errors/delivery-purchase-errors.js";
@@ -12,6 +14,17 @@ export interface PurchaseCandidateLifecycleState {
   readonly updatedAt: Date;
   readonly updatedBy: DeliveryAuthor;
   readonly archivedAt: Date | null;
+  readonly purchase: PurchaseCandidatePurchase | null;
+}
+
+/**
+ * L'achat d'un candidat (B-D2) : l'instant, et l'identifiant du réel qu'il est
+ * devenu — gardé pour mémoire, pas comme un lien. Un seul objet : la date sans
+ * le réel, ou l'inverse, est inexprimable.
+ */
+export interface PurchaseCandidatePurchase {
+  readonly at: Date;
+  readonly realId: string;
 }
 
 /**
@@ -28,6 +41,7 @@ export class PurchaseCandidateLifecycle {
     private currentUpdatedAt: Date,
     private currentUpdatedBy: DeliveryAuthor,
     private currentArchivedAt: Date | null,
+    private currentPurchase: PurchaseCandidatePurchase | null,
   ) {}
 
   static begin(
@@ -35,7 +49,7 @@ export class PurchaseCandidateLifecycle {
     at: Date,
     author: DeliveryAuthor,
   ): PurchaseCandidateLifecycle {
-    return new PurchaseCandidateLifecycle(kind, at, author.staffUserId, at, author, null);
+    return new PurchaseCandidateLifecycle(kind, at, author.staffUserId, at, author, null, null);
   }
 
   static restore(
@@ -49,6 +63,7 @@ export class PurchaseCandidateLifecycle {
       state.updatedAt,
       state.updatedBy,
       state.archivedAt,
+      state.purchase,
     );
   }
 
@@ -58,6 +73,10 @@ export class PurchaseCandidateLifecycle {
 
   get inLibrary(): boolean {
     return this.currentArchivedAt === null;
+  }
+
+  get purchase(): PurchaseCandidatePurchase | null {
+    return this.currentPurchase;
   }
 
   touch(at: Date, author: DeliveryAuthor): void {
@@ -83,6 +102,25 @@ export class PurchaseCandidateLifecycle {
     this.touch(at, author);
   }
 
+  /**
+   * Le candidat est acheté : il devient le réel `realId`, et reste dans la
+   * bibliothèque. Un candidat archivé n'est plus envisagé ; un candidat acheté
+   * l'est une fois — la date d'achat ne se réécrit pas.
+   *
+   * @throws {PurchaseCandidateAlreadyPurchasedError}
+   * @throws {PurchaseCandidateArchivedNotPurchasableError}
+   */
+  markPurchased(name: string, at: Date, author: DeliveryAuthor, realId: string): void {
+    if (this.currentPurchase !== null) {
+      throw new PurchaseCandidateAlreadyPurchasedError(this.kind, name);
+    }
+    if (this.currentArchivedAt !== null) {
+      throw new PurchaseCandidateArchivedNotPurchasableError(this.kind, name);
+    }
+    this.currentPurchase = { at, realId };
+    this.touch(at, author);
+  }
+
   toState(): PurchaseCandidateLifecycleState {
     return {
       createdAt: this.createdAt,
@@ -90,6 +128,7 @@ export class PurchaseCandidateLifecycle {
       updatedAt: this.currentUpdatedAt,
       updatedBy: this.currentUpdatedBy,
       archivedAt: this.currentArchivedAt,
+      purchase: this.currentPurchase,
     };
   }
 }

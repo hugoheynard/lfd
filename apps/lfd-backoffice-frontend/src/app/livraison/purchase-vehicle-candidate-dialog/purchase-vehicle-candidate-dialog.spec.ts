@@ -34,6 +34,8 @@ const TRAFIC: PurchaseVehicleCandidateView = {
   cargo: { lengthCm: 250, widthCm: 170, heightCm: 130, volumeLiters: 5525 },
   wheelArches: null,
   priceCentsExclVat: 1250,
+  purchasedAt: null,
+  purchasedVehicleId: null,
 };
 
 function write(): Promise<void> {

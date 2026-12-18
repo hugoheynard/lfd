@@ -176,6 +176,7 @@ export const DELIVERY_PURCHASE_LIBRARY_PHRASES = {
   'delivery_purchase_vehicle_candidate.corrected': corrected(VEHICLE),
   'delivery_purchase_vehicle_candidate.archived': onCandidate(VEHICLE, 'a archivé'),
   'delivery_purchase_vehicle_candidate.reactivated': onCandidate(VEHICLE, 'a réactivé'),
+  'delivery_purchase_vehicle_candidate.purchased': onCandidate(VEHICLE, 'a ajouté à la flotte'),
   'delivery_purchase_bin_candidate.declared': onCandidate(
     BIN,
     'a ajouté à la bibliothèque d’achat',
@@ -183,4 +184,5 @@ export const DELIVERY_PURCHASE_LIBRARY_PHRASES = {
   'delivery_purchase_bin_candidate.corrected': corrected(BIN),
   'delivery_purchase_bin_candidate.archived': onCandidate(BIN, 'a archivé'),
   'delivery_purchase_bin_candidate.reactivated': onCandidate(BIN, 'a réactivé'),
+  'delivery_purchase_bin_candidate.purchased': onCandidate(BIN, 'a mis en service'),
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

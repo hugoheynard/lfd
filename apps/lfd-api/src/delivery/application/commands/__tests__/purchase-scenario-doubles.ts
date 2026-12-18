@@ -168,6 +168,8 @@ export const vehicleCandidateView = (
   cargo: { lengthCm: 100, widthCm: 100, heightCm: 50, volumeLiters: 500 },
   wheelArches: null,
   priceCentsExclVat: null,
+  purchasedAt: null,
+  purchasedVehicleId: null,
 });
 
 const FORMAT = {
@@ -190,6 +192,8 @@ export const binCandidateView = (
   archivedAt,
   supplier: null,
   unitPriceCentsExclVat: null,
+  purchasedAt: null,
+  purchasedBinTypeId: null,
 });
 
 /** Le même format, en type de bac : au millimètre. */

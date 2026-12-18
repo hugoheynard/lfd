@@ -59,7 +59,9 @@ export type VehicleLoadReading =
   | { readonly ok: false; readonly issue: string };
 
 /** Le brouillon d'un véhicule existant — ou vide pour un ajout. */
-export function loadDraftOf(vehicle: VehicleView | undefined): VehicleLoadDraft {
+export function loadDraftOf<V extends Pick<VehicleView, 'cargo' | 'wheelArches' | 'refrigeration'>>(
+  vehicle: V | undefined,
+): VehicleLoadDraft {
   const cargo = vehicle?.cargo ?? null;
   const cold = vehicle?.refrigeration ?? null;
   const arches = vehicle?.wheelArches ?? null;

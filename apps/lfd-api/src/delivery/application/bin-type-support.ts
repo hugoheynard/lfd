@@ -1,4 +1,6 @@
-import type { BinType } from "../domain/entities/bin-type.js";
+import type { BinTypePayload } from "@lfd/backoffice-contracts";
+
+import { BinType } from "../domain/entities/bin-type.js";
 import {
   BinTypeNameTakenError,
   BinTypeNotFoundError,
@@ -35,4 +37,26 @@ export async function ensureBinTypeNameFree(
   if (await types.activeNameTaken(binType.name, binType.id)) {
     throw new BinTypeNameTakenError(binType.name);
   }
+}
+
+/**
+ * Un type de bac neuf, en service — la même construction pour l'ajout direct
+ * et pour un format candidat mis en service (B-D2).
+ *
+ * @throws {InvalidBinTypeNameError} @throws {InvalidBinDimensionsError}
+ * @throws {BinInnerExceedsOuterError} @throws {InvalidBinMaxStackError}
+ */
+export function declareBinType(payload: BinTypePayload, id: string, at: Date): BinType {
+  return BinType.declare({ ...payload, id, at });
+}
+
+/**
+ * Fait entrer le type au catalogue : nom libre, puis écriture. À appeler DANS
+ * l'unité de travail de l'appelant, qui publie ensuite `BinTypeAddedEvent`.
+ *
+ * @throws {BinTypeNameTakenError}
+ */
+export async function enterBinCatalogue(types: BinTypeRepository, binType: BinType): Promise<void> {
+  await ensureBinTypeNameFree(types, binType);
+  await types.save(binType);
 }

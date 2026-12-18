@@ -29,6 +29,23 @@ async function site(ctx: E2eContext): Promise<string> {
   return jsonBody<{ id: string }>(response).id;
 }
 
+/** Un candidat de la bibliothèque d'achat, déclaré par la route. */
+async function candidate(
+  ctx: E2eContext,
+  kind: "vehicles" | "bins",
+  body: object,
+): Promise<string> {
+  const response = await ctx
+    .asSub(STAFF)
+    .post(`/admin/delivery/library/${kind}`)
+    .send(body)
+    .expect(201);
+  return jsonBody<{ id: string }>(response).id;
+}
+
+const DIMENSIONS = { lengthMm: 600, widthMm: 400, heightMm: 300 };
+const INNER = { lengthMm: 560, widthMm: 360, heightMm: 270 };
+
 /** Les réglages du staff : zones, points, sites, promotions, suggestions, notes, véhicules. */
 export const SETTINGS_SCENARIOS: ScenarioSet = {
   [routeKey(`${COMMERCE}/delivery-zones/http/admin-delivery-zones.controller.ts`, "create")]: () =>
@@ -150,6 +167,42 @@ export const SETTINGS_SCENARIOS: ScenarioSet = {
       path: "/admin/delivery/vehicles",
       body: { name: "Kangoo gris", plate: "AB-101-CD" },
     }),
+
+  [routeKey("delivery/http/purchase-vehicle-candidates.controller.ts", "addToFleet")]: async ({
+    ctx,
+  }) => {
+    const cargo = { lengthCm: 220, widthCm: 150, heightCm: 125 };
+    const id = await candidate(ctx, "vehicles", { name: "Kangoo L2", cargo });
+    return {
+      sub: STAFF,
+      path: `/admin/delivery/library/vehicles/${id}/add-to-fleet`,
+      body: { name: "Kangoo blanc", plate: "AB-202-CD", cargo },
+    };
+  },
+
+  [routeKey("delivery/http/purchase-bin-candidates.controller.ts", "putIntoService")]: async ({
+    ctx,
+  }) => {
+    const id = await candidate(ctx, "bins", {
+      name: "Caisse Dupont 50",
+      outer: DIMENSIONS,
+      inner: INNER,
+      isotherm: false,
+      maxStack: 5,
+    });
+    return {
+      sub: STAFF,
+      path: `/admin/delivery/library/bins/${id}/put-into-service`,
+      body: {
+        name: "Dupont 50",
+        outer: DIMENSIONS,
+        inner: INNER,
+        isotherm: false,
+        maxStack: 5,
+        divisible: false,
+      },
+    };
+  },
 
   [routeKey("staff/directory/http/admin-staff-users.controller.ts", "create")]: () =>
     Promise.resolve({

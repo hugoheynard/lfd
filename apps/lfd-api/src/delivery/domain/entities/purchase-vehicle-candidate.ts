@@ -13,6 +13,7 @@ import type { DeliveryAuthor } from "./departure-choice.js";
 import {
   PurchaseCandidateLifecycle,
   type PurchaseCandidateLifecycleState,
+  type PurchaseCandidatePurchase,
 } from "./purchase-candidate-lifecycle.js";
 
 /** La borne du contrat (`PURCHASE_CANDIDATE_NAME_MAX_LENGTH`), reprise ici. */
@@ -116,6 +117,11 @@ export class PurchaseVehicleCandidate {
     return this.lifecycle.inLibrary;
   }
 
+  /** Acheté le, et le réel qu'il est devenu ; `null` tant qu'il n'est qu'envisagé. */
+  get purchase(): PurchaseCandidatePurchase | null {
+    return this.lifecycle.purchase;
+  }
+
   /** La fiche entière, explicite — l'« avant » et l'« après » du journal. */
   get specification(): PurchaseVehicleCandidateSheet {
     const { floor } = this.sheet;
@@ -154,6 +160,18 @@ export class PurchaseVehicleCandidate {
   /** @throws {PurchaseCandidateNotArchivedError} */
   reactivate(at: Date, author: DeliveryAuthor): void {
     this.lifecycle.reactivate(this.sheet.name, at, author);
+  }
+
+  /**
+   * Il est acheté et devient le véhicule de la flotte `realId` (B-D2). Il reste
+   * dans la bibliothèque, sa fiche intacte : une copie de ce qu'on croyait en
+   * l'achetant, que la correction du réel ne touche pas.
+   *
+   * @throws {PurchaseCandidateAlreadyPurchasedError}
+   * @throws {PurchaseCandidateArchivedNotPurchasableError}
+   */
+  markPurchased(at: Date, author: DeliveryAuthor, realId: string): void {
+    this.lifecycle.markPurchased(this.sheet.name, at, author, realId);
   }
 
   toState(): PurchaseVehicleCandidateState {

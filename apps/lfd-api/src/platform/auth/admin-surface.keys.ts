@@ -17,5 +17,8 @@ export const ADMIN_RESOURCE_KEY = "admin:resource";
 /** Clé des permissions explicitement exigées par une route — l'une suffit. */
 export const ADMIN_PERMISSION_KEY = "admin:permission";
 
+/** Clé des permissions exigées EN PLUS de celle de la route — toutes. */
+export const ADMIN_ALSO_PERMISSION_KEY = "admin:also-permission";
+
 /** Clé d'une surface qui ne parle que de **soi**. */
 export const ADMIN_SELF_KEY = "admin:self";

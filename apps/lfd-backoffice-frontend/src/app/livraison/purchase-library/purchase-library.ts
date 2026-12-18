@@ -18,19 +18,21 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { BinTypeDialog, type BinTypeDialogData } from '../bin-type-dialog/bin-type-dialog';
 import { NotifyService } from '../../notify.service';
 import {
   PurchaseBinCandidateDialog,
   type PurchaseBinCandidateDialogData,
 } from '../purchase-bin-candidate-dialog/purchase-bin-candidate-dialog';
 import { dimensionsLabel } from '../delivery-bins';
-import { archivedOnLabel } from '../purchase-library';
+import { candidateLifeLabel } from '../purchase-library';
 import { PurchaseLibraryService } from '../purchase-library.service';
 import { priceLabel } from '../purchase-price';
 import {
   PurchaseVehicleCandidateDialog,
   type PurchaseVehicleCandidateDialogData,
 } from '../purchase-vehicle-candidate-dialog/purchase-vehicle-candidate-dialog';
+import { VehicleDialog, type VehicleDialogData } from '../vehicle-dialog/vehicle-dialog';
 import { cargoLabel, wheelArchesLabel } from '../vehicle-load';
 
 type ListState<T> =
@@ -53,6 +55,10 @@ interface Named {
  * demande (`?archives=inclure`). Ajouter, corriger, archiver et réactiver
  * n'apparaissent qu'avec `delivery_rounds:write` (B-D6) ; le serveur refuse de
  * toute façon, et son refus s'affiche tel quel, la liste restant à l'écran.
+ *
+ * « Ajouter à la flotte » et « Mettre en service » (B-D2) ouvrent le formulaire
+ * de création du réel, pré-rempli du candidat ; ils demandent EN PLUS
+ * `delivery_settings:write`, et disparaissent d'un candidat archivé ou acheté.
  */
 @Component({
   selector: 'app-purchase-library',
@@ -88,9 +94,13 @@ export class PurchaseLibrary {
   protected readonly busyId = signal<string | null>(null);
 
   protected readonly canWrite = computed(() => this.permissions.can('delivery_rounds:write'));
+  /** Acheter crée un réel : le droit du simulateur ne suffit pas (B-D6). */
+  protected readonly canBuy = computed(
+    () => this.canWrite() && this.permissions.can('delivery_settings:write'),
+  );
 
   protected readonly price = priceLabel;
-  protected readonly archivedOn = archivedOnLabel;
+  protected readonly life = candidateLifeLabel;
   /** « 66,5 × 46 × 71,5 cm » — un candidat se mesure au millimètre. */
   protected readonly cm = dimensionsLabel;
   protected readonly cargo = cargoLabel;
@@ -134,6 +144,32 @@ export class PurchaseLibrary {
         data,
       }).closed;
     void this.edit(opened, candidate === undefined, () => this.loadBins());
+  }
+
+  /** « Ajouter à la flotte » : le formulaire du véhicule, pré-rempli du candidat. */
+  protected addToFleet(candidate: PurchaseVehicleCandidateView): void {
+    const data: VehicleDialogData = {
+      purchase: {
+        prefill: { ...candidate, refrigeration: null },
+        send: (payload, intentKey) => this.api.addVehicleToFleet(candidate.id, payload, intentKey),
+      },
+    };
+    const opened = () =>
+      this.panels.open<VehicleDialogData, boolean>(VehicleDialog, { data }).closed;
+    void this.buy(opened, `« ${candidate.name} » ajouté à la flotte.`, () => this.loadVehicles());
+  }
+
+  /** « Mettre en service » : le formulaire du type de bac, pré-rempli du candidat. */
+  protected putIntoService(candidate: PurchaseBinCandidateView): void {
+    const data: BinTypeDialogData = {
+      purchase: {
+        prefill: { ...candidate, divisible: false },
+        send: (payload, intentKey) => this.api.putBinIntoService(candidate.id, payload, intentKey),
+      },
+    };
+    const opened = () =>
+      this.panels.open<BinTypeDialogData, boolean>(BinTypeDialog, { data }).closed;
+    void this.buy(opened, `« ${candidate.name} » mis en service.`, () => this.loadBins());
   }
 
   protected archiveVehicle(candidate: Named): Promise<void> {
@@ -182,6 +218,19 @@ export class PurchaseLibrary {
       return;
     }
     this.notify.success(isCreate ? 'Candidat ajouté.' : 'Candidat mis à jour.');
+    await reload();
+  }
+
+  private async buy(
+    opened: () => Promise<boolean | undefined>,
+    done: string,
+    reload: () => Promise<void>,
+  ): Promise<void> {
+    this.refusal.set(null);
+    if ((await opened()) !== true) {
+      return;
+    }
+    this.notify.success(done);
     await reload();
   }
 

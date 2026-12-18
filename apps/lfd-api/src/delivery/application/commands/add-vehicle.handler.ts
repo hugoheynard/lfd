@@ -6,10 +6,9 @@ import { IdGenerator } from "../../../platform/id/id-generator.js";
 import { CREATED_ID_REPLAY, OncePerIntent } from "../../../platform/intent/once-per-intent.js";
 import { intentSubject } from "../../../platform/intent/intent-subject.js";
 import { Clock } from "../../../platform/time/clock.js";
-import { Vehicle } from "../../domain/entities/vehicle.js";
 import { VehicleAddedEvent } from "../../domain/events/vehicle.events.js";
 import { VehicleRepository } from "../../domain/ports/vehicle.repository.js";
-import { ensurePlateFree } from "../vehicle-support.js";
+import { enterFleet, registerVehicle } from "../vehicle-support.js";
 import { AddVehicleCommand } from "./add-vehicle.command.js";
 
 /**
@@ -55,20 +54,9 @@ export class AddVehicleHandler implements ICommandHandler<AddVehicleCommand, str
     command: AddVehicleCommand,
     seal: (id: string) => Promise<void>,
   ): Promise<string> {
-    const vehicle = Vehicle.register({
-      id: this.ids.next(),
-      name: command.payload.name,
-      plate: command.payload.plate,
-      cargo: command.payload.cargo,
-      wheelArches: command.payload.wheelArches,
-      refrigeration: command.payload.refrigeration,
-      energy: command.payload.energy,
-      allowedZoneIds: command.payload.allowedZoneIds,
-      at: this.clock.now(),
-    });
+    const vehicle = registerVehicle(command.payload, this.ids.next(), this.clock.now());
     await this.uow.run(async () => {
-      await ensurePlateFree(this.vehicles, vehicle);
-      await this.vehicles.save(vehicle);
+      await enterFleet(this.vehicles, vehicle);
       await this.events.publishTraced(new VehicleAddedEvent(vehicle));
       await seal(vehicle.id);
     });

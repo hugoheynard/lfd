@@ -14,7 +14,12 @@ import {
 import { Reflector } from "@nestjs/core";
 
 import { attachActor } from "../context/request-context.store.js";
-import { ADMIN_PERMISSION_KEY, ADMIN_RESOURCE_KEY, ADMIN_SELF_KEY } from "./admin-surface.keys.js";
+import {
+  ADMIN_ALSO_PERMISSION_KEY,
+  ADMIN_PERMISSION_KEY,
+  ADMIN_RESOURCE_KEY,
+  ADMIN_SELF_KEY,
+} from "./admin-surface.keys.js";
 import { StaffAccessResolver } from "./staff-access.resolver.js";
 import type { AuthenticatedStaffRequest } from "./staff-principal.js";
 import { takeVerifiedStaff } from "./verified-staff-identity.js";
@@ -73,6 +78,9 @@ export class StaffAccessGuard implements CanActivate {
     if (required !== null && !required.some((p) => hasStaffPermission(access.permissions, p))) {
       throw new ForbiddenException("Accès refusé.");
     }
+    if (!this.alsoRequired(context).every((p) => hasStaffPermission(access.permissions, p))) {
+      throw new ForbiddenException("Accès refusé.");
+    }
     request.access = access;
     attachActor({ type: "staff", id: access.staffUserId });
     return true;
@@ -93,6 +101,16 @@ export class StaffAccessGuard implements CanActivate {
     return this.reflector.getAllAndOverride<readonly StaffPermission[] | undefined>(
       ADMIN_PERMISSION_KEY,
       [context.getHandler(), context.getClass()],
+    );
+  }
+
+  /** Les permissions exigées EN PLUS (`@RequireAlsoPermission`) — toutes. */
+  private alsoRequired(context: ExecutionContext): readonly StaffPermission[] {
+    return (
+      this.reflector.getAllAndOverride<readonly StaffPermission[] | undefined>(
+        ADMIN_ALSO_PERMISSION_KEY,
+        [context.getHandler(), context.getClass()],
+      ) ?? []
     );
   }
 

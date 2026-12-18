@@ -127,4 +127,27 @@ describe('la bibliothèque d’achat (delivery_purchase_*_candidate.*)', () => {
       ),
     ).toContain('Colette Martin a réactivé le format candidat « Caisse Dupont 50 »');
   });
+
+  it('dit un candidat acheté : ajouté à la flotte, mis en service (lot B6)', () => {
+    expect(
+      sentence(
+        fact(
+          'delivery_purchase_vehicle_candidate.purchased',
+          'delivery_purchase_vehicle_candidate',
+          {
+            subjectLabel: 'Kangoo L2',
+            candidate: KANGOO,
+          },
+        ),
+      ),
+    ).toContain('Colette Martin a ajouté à la flotte le véhicule candidat « Kangoo L2 »');
+    expect(
+      sentence(
+        fact('delivery_purchase_bin_candidate.purchased', 'delivery_purchase_bin_candidate', {
+          subjectLabel: 'Caisse Dupont 50',
+          candidate: CAISSE,
+        }),
+      ),
+    ).toContain('Colette Martin a mis en service le format candidat « Caisse Dupont 50 »');
+  });
 });

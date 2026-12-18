@@ -29,6 +29,8 @@ export interface PurchaseBinCandidateRow {
   readonly updatedByName: string;
   readonly updatedByRole: string;
   readonly archivedAt: Date | null;
+  readonly purchasedAt: Date | null;
+  readonly purchasedBinTypeId: string | null;
 }
 
 /** Ligne → état de l'agrégat (que `restore` revalide). */
@@ -53,6 +55,11 @@ export function binCandidateStateOf(row: PurchaseBinCandidateRow): PurchaseBinCa
       role: row.updatedByRole,
     },
     archivedAt: row.archivedAt,
+    // Le CHECK garantit « les deux ou aucun ».
+    purchase:
+      row.purchasedAt === null || row.purchasedBinTypeId === null
+        ? null
+        : { at: row.purchasedAt, realId: row.purchasedBinTypeId },
   };
 }
 
@@ -80,6 +87,8 @@ export function binCandidateRowOf(state: PurchaseBinCandidateState): PurchaseBin
     updatedByName: state.updatedBy.name,
     updatedByRole: state.updatedBy.role,
     archivedAt: state.archivedAt,
+    purchasedAt: state.purchase?.at ?? null,
+    purchasedBinTypeId: state.purchase?.realId ?? null,
   };
 }
 
@@ -102,5 +111,7 @@ export function binCandidateViewOf(row: PurchaseBinCandidateRow): PurchaseBinCan
     updatedAt: state.updatedAt.toISOString(),
     updatedBy: state.updatedBy,
     archivedAt: state.archivedAt?.toISOString() ?? null,
+    purchasedAt: state.purchase?.at.toISOString() ?? null,
+    purchasedBinTypeId: state.purchase?.realId ?? null,
   };
 }

@@ -8,7 +8,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { BIN_MAX_STACK_MAX, BIN_MAX_STACK_MIN, type BinTypeView } from '@lfd/backoffice-contracts';
+import {
+  BIN_MAX_STACK_MAX,
+  BIN_MAX_STACK_MIN,
+  type BinTypePayload,
+  type BinTypeView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,
@@ -37,11 +42,27 @@ import {
   type BinTypeDraft,
   type DimensionsDraft,
 } from '../delivery-bins';
+import { GestureIntents } from '../../shared/gesture-intents';
 import { DeliveryBinsService } from '../delivery-bins.service';
 
-/** Créer (`bin` absent) ou corriger un type de bac. */
+/**
+ * Un format candidat de la bibliothèque d'achat qu'on met en service
+ * (`plan-bibliotheque-d-achat.md`, B-D2) : le formulaire de création, pré-rempli
+ * de sa fiche, et l'envoi par la bibliothèque — qui crée le type ET marque le
+ * candidat acheté.
+ */
+export interface BinTypePurchase {
+  readonly prefill: Pick<
+    BinTypeView,
+    'name' | 'outer' | 'inner' | 'isotherm' | 'maxStack' | 'divisible'
+  >;
+  readonly send: (payload: BinTypePayload, intentKey: string) => Promise<void>;
+}
+
+/** Créer (`bin` absent), mettre en service un candidat (`purchase`) ou corriger un type de bac. */
 export interface BinTypeDialogData {
   readonly bin?: BinTypeView;
+  readonly purchase?: BinTypePurchase;
 }
 
 type Side = 'outer' | 'inner';
@@ -80,6 +101,8 @@ export class BinTypeDialog implements FoldPanelContent<BinTypeDialogData> {
 
   private readonly api = inject(DeliveryBinsService);
   private readonly panel = inject(FoldPanelRef);
+  /** La mise en service est une intention : un double clic ne crée qu'un type. */
+  private readonly intents = new GestureIntents();
 
   protected readonly draft = signal<BinTypeDraft>(binDraftOf(undefined));
   protected readonly saving = signal(false);
@@ -125,9 +148,11 @@ export class BinTypeDialog implements FoldPanelContent<BinTypeDialogData> {
   });
 
   protected readonly isCreate = computed(() => this.data().bin === undefined);
-  protected readonly title = computed(() =>
-    this.isCreate() ? 'Ajouter un type de bac' : 'Corriger le type de bac',
-  );
+  protected readonly isPurchase = computed(() => this.data().purchase !== undefined);
+  protected readonly title = computed(() => {
+    if (this.isPurchase()) return 'Mettre en service';
+    return this.isCreate() ? 'Ajouter un type de bac' : 'Corriger le type de bac';
+  });
 
   /** En correction, rien n'a changé : Enregistrer n'a rien à écrire. */
   private readonly unchanged = computed(() => {
@@ -143,8 +168,8 @@ export class BinTypeDialog implements FoldPanelContent<BinTypeDialogData> {
   constructor() {
     // Une entrée requise n'est pas posée quand le constructeur tourne.
     effect(() => {
-      const bin = this.data().bin;
-      untracked(() => this.draft.set(binDraftOf(bin)));
+      const { bin, purchase } = this.data();
+      untracked(() => this.draft.set(binDraftOf(bin ?? purchase?.prefill)));
     });
   }
 
@@ -174,11 +199,14 @@ export class BinTypeDialog implements FoldPanelContent<BinTypeDialogData> {
     if (!this.canSubmit() || !reading.ok) {
       return;
     }
-    const bin = this.data().bin;
+    const { bin, purchase } = this.data();
     this.saving.set(true);
     this.refusal.set(null);
     try {
-      if (bin === undefined) {
+      if (purchase !== undefined) {
+        await purchase.send(reading.payload, this.intents.keyFor('put-into-service'));
+        this.intents.done('put-into-service');
+      } else if (bin === undefined) {
         await this.api.addBinType(reading.payload);
       } else {
         await this.api.updateBinType(bin.id, reading.payload);

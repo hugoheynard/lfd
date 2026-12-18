@@ -1,16 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  BinTypePayload,
   PurchaseBinCandidatePayload,
   PurchaseBinCandidatesView,
   PurchaseTablePayload,
   PurchaseTableView,
   PurchaseVehicleCandidatePayload,
   PurchaseVehicleCandidatesView,
+  VehiclePayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';
+import { intentOptions } from '../shared/gesture-intents';
 
 const LIBRARY = `${B2B_API_BASE}/admin/delivery/library`;
 const VEHICLES = `${LIBRARY}/vehicles`;
@@ -57,6 +60,20 @@ export class PurchaseLibraryService {
     );
   }
 
+  /**
+   * « Ajouter à la flotte » (B-D2) : la fiche COMPLÈTE du véhicule réel. Exige
+   * aussi `delivery_settings:write` (B-D6).
+   */
+  async addVehicleToFleet(id: string, payload: VehiclePayload, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${VEHICLES}/${encodeURIComponent(id)}/add-to-fleet`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
   binCandidates(includeArchived: boolean): Promise<PurchaseBinCandidatesView> {
     return firstValueFrom(
       this.http.get<PurchaseBinCandidatesView>(BINS, { params: archives(includeArchived) }),
@@ -77,6 +94,20 @@ export class PurchaseLibraryService {
 
   async reactivateBinCandidate(id: string): Promise<void> {
     await firstValueFrom(this.http.post<void>(`${BINS}/${encodeURIComponent(id)}/reactivate`, {}));
+  }
+
+  /**
+   * « Mettre en service » (B-D2) : la fiche COMPLÈTE du type de bac réel. Exige
+   * aussi `delivery_settings:write` (B-D6).
+   */
+  async putBinIntoService(id: string, payload: BinTypePayload, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${BINS}/${encodeURIComponent(id)}/put-into-service`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
   }
 
   /** Un POST parce que la sélection est un corps, mais une LECTURE : rien n'est écrit. */

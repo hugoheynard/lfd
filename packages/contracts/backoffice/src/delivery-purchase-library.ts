@@ -108,6 +108,10 @@ export interface PurchaseVehicleCandidateView extends PurchaseCandidateCommonVie
   readonly cargo: VehicleCargoView;
   readonly wheelArches: VehicleWheelArchesView | null;
   readonly priceCentsExclVat: number | null;
+  /** Ajouté à la flotte le, ou `null` tant qu'il n'est qu'envisagé (B-D2). */
+  readonly purchasedAt: string | null;
+  /** Le véhicule de la flotte qu'il est devenu — gardé pour mémoire, pas un lien vivant. */
+  readonly purchasedVehicleId: string | null;
 }
 
 /** Un format de bac candidat : sa géométrie (volume intérieur DÉRIVÉ) et son prix unitaire HT. */
@@ -119,6 +123,10 @@ export interface PurchaseBinCandidateView extends PurchaseCandidateCommonView {
   readonly maxStack: number;
   readonly supplier: string | null;
   readonly unitPriceCentsExclVat: number | null;
+  /** Mis en service le, ou `null` tant qu'il n'est qu'envisagé (B-D2). */
+  readonly purchasedAt: string | null;
+  /** Le type de bac qu'il est devenu — gardé pour mémoire, pas un lien vivant. */
+  readonly purchasedBinTypeId: string | null;
 }
 
 export interface PurchaseVehicleCandidatesView {

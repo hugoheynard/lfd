@@ -748,6 +748,12 @@ model DeliveryPurchaseVehicleCandidate {
   updatedByRole    String    @map("updated_by_role")
   archivedAt       DateTime? @map("archived_at")
 
+  /// Acheté le, et le véhicule de la flotte qu'il est devenu (B-D2, lot B6) :
+  /// les deux ou aucun, CHECK dans `20261226150000_l_achat_d_un_candidat`.
+  /// Une copie, pas un lien : aucune clé étrangère.
+  purchasedAt        DateTime? @map("purchased_at")
+  purchasedVehicleId String?   @map("purchased_vehicle_id")
+
   @@map("delivery_purchase_vehicle_candidate")
   @@schema("delivery")
 }
@@ -798,6 +804,11 @@ model DeliveryPurchaseBinCandidate {
   updatedByName    String    @map("updated_by_name")
   updatedByRole    String    @map("updated_by_role")
   archivedAt       DateTime? @map("archived_at")
+
+  /// Mis en service le, et le type de bac qu'il est devenu (B-D2, lot B6) :
+  /// les deux ou aucun, CHECK. Une copie, pas un lien : aucune clé étrangère.
+  purchasedAt        DateTime? @map("purchased_at")
+  purchasedBinTypeId String?   @map("purchased_bin_type_id")
 
   @@map("delivery_purchase_bin_candidate")
   @@schema("delivery")
