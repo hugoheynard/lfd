@@ -382,6 +382,11 @@ model FolieEventTicket {
   cancellationReason   String?                 @map("cancellation_reason")
   /// Le motif écrit par l'équipe qui l'annule ; seulement sur un billet annulé.
   cancellationNote     String?                 @map("cancellation_note")
+  /// Le numéro du dernier changement du billet pour la porte (plan-e3, § 6.4) :
+  /// posé au commit par un déclencheur différé, à l'émission et à chaque
+  /// changement d'état, jamais écrit à la main. 0 : pas encore numéroté,
+  /// transaction en cours — jamais commité.
+  doorRev              BigInt                  @default(0) @map("door_rev")
   registration         FolieEventRegistration? @relation(fields: [registrationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   offer                FolieEventTicketOffer?  @relation(fields: [offerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   session              FolieEventSession       @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -391,6 +396,7 @@ model FolieEventTicket {
   @@index([sessionId, holderEmail])
   @@index([registrationId])
   @@index([ticketTypeId])
+  @@index([sessionId, doorRev])
   @@map("ticket")
   @@schema("folie_event")
 }
@@ -446,5 +452,18 @@ model FolieEventDoorAccess {
 
   @@index([legalEntityId, sessionId])
   @@map("door_access")
+  @@schema("folie_event")
+}
+
+/// **Le curseur de la porte d'une séance** (plan-e3, § 6.4) — la billetterie :
+/// chaque changement d'un billet prend `rev + 1` au commit de sa transaction,
+/// par le déclencheur différé de `ticket`. La ligne verrouillée jusqu'au commit rend les
+/// changements visibles dans l'ordre de leurs numéros. Ne se supprime pas.
+model FolieEventDoorSessionRev {
+  sessionId     String @id @map("session_id")
+  legalEntityId String @map("legal_entity_id")
+  rev           BigInt
+
+  @@map("door_session_rev")
   @@schema("folie_event")
 }

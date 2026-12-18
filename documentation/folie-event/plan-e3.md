@@ -182,20 +182,25 @@ jusqu'au commit, donc deux changements d'une séance deviennent visibles **dans 
 de leurs numéros** : un téléphone ne saute jamais un changement. Une séquence Postgres
 ne le garantit pas (un numéro plus petit peut devenir visible après un plus grand).
 
-**Rien n'est oublié, parce que rien ne s'écrit à la main.** Un déclencheur
-`BEFORE INSERT OR UPDATE OF state` sur `ticket` prend le numéro et le pose dans
+**Rien n'est oublié, parce que rien ne s'écrit à la main.** Un déclencheur de
+contrainte **différé** (`DEFERRABLE INITIALLY DEFERRED`), après chaque billet émis et
+chaque changement de `state`, prend le numéro **au commit** et l'écrit dans
 `ticket.door_rev`, quel que soit le chemin : inscription, offre, rendu, annulation par
 l'équipe, annulation de la soirée, entrée. Chaque passage prend aussi le sien. La
-migration numérote les billets existants, séance par séance, pour qu'aucun ne reste à
-`NULL`.
+migration numérote les billets existants, séance par séance. `door_rev = 0` veut dire
+« transaction en cours » : un 0 n'est jamais commité, `changes` ne le voit pas.
 
-Le prix : une écriture de plus, et un passage obligé par séance. Une séance de mille
-inscriptions à la minute l'éprouvera (E7).
+**Pourquoi au commit : l'ordre des verrous.** La ligne du curseur est le **dernier**
+verrou de toute transaction : la jauge, puis les billets (dans l'ordre de leur
+identifiant, `SELECT … ORDER BY id FOR UPDATE` dans `saveCancellations`), puis le
+curseur. Pris à l'écriture du billet, il se croisait avec la jauge (rendre un billet :
+billet → curseur → jauge ; s'inscrire : jauge → curseur) : un interblocage, vu en e2e.
+Au commit, toute écriture future est tenue sans discipline de l'application.
+L'annulation d'une soirée, seule à toucher plusieurs séances, tient l'événement en
+exclusif.
 
-**L'ordre des verrous**, pour ne jamais se bloquer : d'abord les billets, **dans l'ordre
-de leur identifiant** (`SELECT … ORDER BY id FOR UPDATE`, ajouté à `saveCancellations`),
-puis la ligne de la séance (par le déclencheur). L'annulation d'une soirée, seule à
-toucher plusieurs séances, tient déjà l'événement en exclusif.
+Le prix : une écriture de plus sur le billet, et un passage obligé par séance. Une
+séance de mille inscriptions à la minute l'éprouvera (E7).
 
 ### 6.5 `door_presence` — le compteur
 
@@ -233,6 +238,10 @@ pose l'accès dans le contexte de la requête.
 | `GET search?q=`      | scanner | la recherche par nom ou par code, en ligne                                                                                                                      |
 | `POST passages`      | déposer | un lot de 500 passages au plus ; rend le classement de chacun et les changements depuis le curseur envoyé                                                       |
 
+Les **tarifs** de `session` sont ceux que portent les billets, sous le nom copié à
+l'émission : c'est ce que le téléphone affiche, et la billetterie ne lit pas le
+programme pour ça. Un tarif sans billet n'y paraît pas.
+
 🔴 **Le mur, sans `Principal`** : chaque requête de la porte filtre sur le
 `legal_entity_id` et le `session_id` **lus sur l'accès**, jamais reçus du téléphone. Les
 QR sont signés par une clé commune à toutes les sociétés : la signature ne prouve pas la
@@ -257,7 +266,8 @@ se verrouillent **dans l'ordre de leur identifiant**, comme la jauge.
 
 Les noms partent sur le téléphone (§ 3, question 1). Le registre RGPD reçoit une entrée
 « porte » : noms des porteurs, sur l'appareil, le temps du service. Les passages ne
-portent aucun nom.
+portent aucun nom. Le registre (`documentation/legal/rgpd-registre.json`) étant indexé
+par colonne de base, l'entrée « noms sur l'appareil » s'écrira avec FE4.
 
 ## 10. Les tests
 

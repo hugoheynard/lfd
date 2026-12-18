@@ -18,6 +18,7 @@
     "FolieEventRegistration": "ticketing",
     "FolieEventTicket": "ticketing",
     "FolieEventTicketOffer": "ticketing",
-    "FolieEventDoorAccess": "ticketing"
+    "FolieEventDoorAccess": "ticketing",
+    "FolieEventDoorSessionRev": "ticketing"
   }
 }

@@ -2,6 +2,9 @@ import { Module } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
 import { ProgrammeReadingsModule } from "../programme/channels/programme-readings.module.js";
+import { ListDoorChangesHandler } from "./door/application/list-door-changes.js";
+import { LoadDoorSessionHandler } from "./door/application/load-door-session.js";
+import { SearchDoorTicketsHandler } from "./door/application/search-door-tickets.js";
 import { IssueDoorAccessHandler } from "./door/application/issue-door-access.js";
 import { ListDoorAccessesHandler } from "./door/application/list-door-accesses.js";
 import { OpenDoorAccessHandler } from "./door/application/open-door-access.js";
@@ -9,20 +12,29 @@ import { ResolveDoorPassHandler } from "./door/application/resolve-door-pass.js"
 import { RevokeDoorAccessHandler } from "./door/application/revoke-door-access.js";
 import { DoorAccessReader } from "./door/domain/ports/door-access.reader.js";
 import { DoorAccessRepository } from "./door/domain/ports/door-access.repository.js";
+import { DoorChangesReader, DoorRosterReader } from "./door/domain/ports/door-roster.reader.js";
 import { DoorSecrets } from "./door/domain/ports/door-secrets.js";
+import { DoorTicketSearch } from "./door/domain/ports/door-ticket-search.js";
 import { AdminDoorAccessesController } from "./door/http/admin-door-accesses.controller.js";
 import { DoorAccessGuard } from "./door/http/door-access.guard.js";
 import { PublicDoorController } from "./door/http/public-door.controller.js";
 import { CryptoDoorSecrets } from "./door/infrastructure/crypto-door-secrets.js";
 import { PrismaDoorAccessReader } from "./door/infrastructure/prisma-door-access.reader.js";
 import { PrismaDoorAccessRepository } from "./door/infrastructure/prisma-door-access.repository.js";
+import {
+  PrismaDoorChangesReader,
+  PrismaDoorRosterReader,
+} from "./door/infrastructure/prisma-door-roster.js";
+import { PrismaDoorTicketSearch } from "./door/infrastructure/prisma-door-ticket-search.js";
 import { ListEventGuestsHandler } from "./guests/application/list-event-guests.js";
 import { GuestListReader } from "./guests/domain/ports/guest-list.reader.js";
 import { AdminEventGuestsController } from "./guests/http/admin-event-guests.controller.js";
 import { PrismaGuestListReader } from "./guests/infrastructure/prisma-guest-list.reader.js";
 import { AccessTokens } from "./keys/domain/access-tokens.js";
 import { TicketSigner } from "./keys/domain/ticket-signer.js";
+import { TicketVerificationKeys } from "./keys/domain/ticket-verification-keys.js";
 import { Ed25519TicketSigner } from "./keys/infrastructure/ed25519-ticket-signer.js";
+import { Ed25519VerificationKeys } from "./keys/infrastructure/ed25519-verification-keys.js";
 import { HmacAccessTokens } from "./keys/infrastructure/hmac-access-tokens.js";
 import { GetOfferReportHandler } from "./offers/application/get-offer-report.js";
 import { OfferTicketsHandler } from "./offers/application/offer-tickets.js";
@@ -101,6 +113,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     { provide: DoorAccessRepository, useClass: PrismaDoorAccessRepository },
     { provide: DoorAccessReader, useClass: PrismaDoorAccessReader },
     { provide: DoorSecrets, useClass: CryptoDoorSecrets },
+    { provide: DoorRosterReader, useClass: PrismaDoorRosterReader },
+    { provide: DoorChangesReader, useClass: PrismaDoorChangesReader },
+    { provide: DoorTicketSearch, useClass: PrismaDoorTicketSearch },
     {
       provide: AccessTokens,
       useFactory: (config: AppConfig) => new HmacAccessTokens(config.folieEventAccessKey()),
@@ -109,6 +124,11 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     {
       provide: TicketSigner,
       useFactory: (config: AppConfig) => new Ed25519TicketSigner(config.folieEventTicketKeys()),
+      inject: [AppConfig],
+    },
+    {
+      provide: TicketVerificationKeys,
+      useFactory: (config: AppConfig) => new Ed25519VerificationKeys(config.folieEventTicketKeys()),
       inject: [AppConfig],
     },
     SeatedRegistration,
@@ -127,6 +147,9 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     OpenDoorAccessHandler,
     ResolveDoorPassHandler,
     DoorAccessGuard,
+    LoadDoorSessionHandler,
+    ListDoorChangesHandler,
+    SearchDoorTicketsHandler,
   ],
 })
 export class FolieEventTicketingModule {}

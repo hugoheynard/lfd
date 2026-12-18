@@ -2,6 +2,11 @@ import type {
   FolieEventDoorOpenedView,
   FolieEventDoorPassView,
 } from "../application/door-access.views.js";
+import type {
+  FolieEventDoorChangesView,
+  FolieEventDoorSessionView,
+  FolieEventDoorTicketView,
+} from "../application/door-session.views.js";
 import {
   Body,
   Controller,
@@ -10,18 +15,32 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Query,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
-import { CommandBus } from "@nestjs/cqrs";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
 
 import { Public } from "../../../../platform/auth/public.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
-import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { TicketingKeysMissingInterceptor } from "../../keys/http/keys-missing.interceptor.js";
+import { ListDoorChangesQuery } from "../application/list-door-changes.js";
+import { LoadDoorSessionQuery } from "../application/load-door-session.js";
 import { OpenDoorAccessCommand } from "../application/open-door-access.js";
 import type { DoorPass } from "../application/resolve-door-pass.js";
-import { CurrentDoorPass, DoorAccessGuard } from "./door-access.guard.js";
-import { openDoorSchema, type OpenDoorBody } from "./door-payloads.js";
+import { SearchDoorTicketsQuery } from "../application/search-door-tickets.js";
+import type { DoorScope } from "../domain/door-roster.js";
+import { CurrentDoorPass, DoorAccessGuard, DoorRight } from "./door-access.guard.js";
+import {
+  doorChangesQuerySchema,
+  doorSearchQuerySchema,
+  openDoorSchema,
+  type DoorChangesQuery,
+  type DoorSearchQuery,
+  type OpenDoorBody,
+} from "./door-payloads.js";
 
 /** Par IP : de quoi ouvrir les téléphones d'une entrée, pas de quoi essayer des codes. */
 const OPENINGS_PER_IP = 10;
@@ -39,7 +58,10 @@ const MINUTE_MS = 60_000;
 @Controller("door")
 @Public()
 export class PublicDoorController {
-  constructor(private readonly commands: CommandBus) {}
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
 
   /** Un code faux, déjà lu ou expiré répond le même 404. */
   @Post("open")
@@ -69,4 +91,55 @@ export class PublicDoorController {
       depositUntil: pass.depositUntil.toISOString(),
     };
   }
+
+  /**
+   * La séance chargée sur le téléphone : billets sans e-mail, clés publiques,
+   * curseur. 503 tant que les clés du QR ne sont pas posées.
+   */
+  @Get("session")
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
+  @UseGuards(DoorAccessGuard)
+  @DoorRight("scan")
+  @UseInterceptors(TicketingKeysMissingInterceptor)
+  session(@CurrentDoorPass() pass: DoorPass): Promise<FolieEventDoorSessionView> {
+    return this.queries.execute<LoadDoorSessionQuery, FolieEventDoorSessionView>(
+      new LoadDoorSessionQuery(scopeOf(pass)),
+    );
+  }
+
+  /** Les billets changés depuis le curseur, par page. */
+  @Get("changes")
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
+  @UseGuards(DoorAccessGuard)
+  @DoorRight("scan")
+  changes(
+    @CurrentDoorPass() pass: DoorPass,
+    @Query(new ZodQuery(doorChangesQuerySchema)) query: DoorChangesQuery,
+  ): Promise<FolieEventDoorChangesView> {
+    return this.queries.execute<ListDoorChangesQuery, FolieEventDoorChangesView>(
+      new ListDoorChangesQuery(scopeOf(pass), query.since),
+    );
+  }
+
+  /** Un billet par son code ou par une partie du nom, en ligne. */
+  @Get("search")
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: REQUESTS_PER_IP, ttl: MINUTE_MS } })
+  @UseGuards(DoorAccessGuard)
+  @DoorRight("scan")
+  search(
+    @CurrentDoorPass() pass: DoorPass,
+    @Query(new ZodQuery(doorSearchQuerySchema)) query: DoorSearchQuery,
+  ): Promise<readonly FolieEventDoorTicketView[]> {
+    return this.queries.execute<SearchDoorTicketsQuery, readonly FolieEventDoorTicketView[]>(
+      new SearchDoorTicketsQuery(scopeOf(pass), query.q),
+    );
+  }
+}
+
+/** Le mur : la société et la séance de l'accès, jamais celles de la requête. */
+function scopeOf({ legalEntityId, sessionId }: DoorPass): DoorScope {
+  return { legalEntityId, sessionId };
 }

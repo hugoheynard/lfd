@@ -12,7 +12,8 @@ import {
   type TicketState,
 } from "../domain/ticket.js";
 
-const STATES: readonly TicketState[] = ["valid", "cancelled"];
+/** Les états qu'un billet relu peut porter ; tout autre est une corruption. */
+export const TICKET_STATES: readonly TicketState[] = ["valid", "cancelled"];
 const MENTIONS: readonly TicketMention[] = ["free", "invitation"];
 const REASONS: readonly TicketCancellationReason[] = [
   "returned_by_holder",
@@ -20,7 +21,8 @@ const REASONS: readonly TicketCancellationReason[] = [
   "event_cancelled",
 ];
 
-function oneOf<T extends string>(values: readonly T[], value: string, field: string): T {
+/** La valeur relue, si elle est l'une de celles-ci ; sinon la ligne est corrompue. */
+export function oneOf<T extends string>(values: readonly T[], value: string, field: string): T {
   const found = values.find((candidate) => candidate === value);
   if (found === undefined) {
     throw new CorruptedRecordError(field);
@@ -58,7 +60,7 @@ export function ticketSnapshotOf(row: TicketRow): TicketSnapshot {
       priceCents: row.printPriceCents,
       mention: oneOf(MENTIONS, row.printMention, "folie_event.ticket.print_mention"),
     },
-    state: oneOf(STATES, row.state, "folie_event.ticket.state"),
+    state: oneOf(TICKET_STATES, row.state, "folie_event.ticket.state"),
     issuedAt: row.issuedAt,
     cancelledAt: row.cancelledAt,
     cancellationReason:

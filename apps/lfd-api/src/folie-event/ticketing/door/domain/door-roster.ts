@@ -1,0 +1,62 @@
+import type { TicketState, TicketText } from "../../tickets/domain/ticket.js";
+
+/**
+ * Le mur de la porte : la société et la séance **lues sur l'accès**, jamais
+ * reçues du téléphone (`plan-e3.md`, § 7.2).
+ */
+export interface DoorScope {
+  readonly legalEntityId: string;
+  readonly sessionId: string;
+}
+
+/**
+ * Un billet tel que le téléphone le garde (`plan-e3.md`, § 3, question 1) :
+ * le nom de qui le tient, **jamais son e-mail**.
+ */
+export interface DoorTicket {
+  readonly id: string;
+  readonly code: string;
+  readonly ticketTypeId: string;
+  /** Le nom du tarif, tel que le billet le copie à son émission. */
+  readonly ticketTypeName: TicketText;
+  readonly state: TicketState;
+  readonly holderName: string;
+}
+
+/**
+ * Le numéro du dernier changement d'une séance que le téléphone connaît
+ * (`plan-e3.md`, § 6.4). Un entier qui ne fait que croître ; `0n` : rien n'a
+ * encore changé.
+ */
+export type DoorCursor = bigint;
+
+/** Les billets d'une séance, et le curseur lu **dans le même instantané**. */
+export interface DoorRoster {
+  readonly tickets: readonly DoorTicket[];
+  readonly cursor: DoorCursor;
+}
+
+/**
+ * Une page de changements. `complete` : la page dit tout jusqu'au curseur
+ * courant ; sinon le téléphone redemande depuis `cursor`.
+ */
+export interface DoorChanges extends DoorRoster {
+  readonly complete: boolean;
+}
+
+/** Un tarif de la séance, tel que ses billets le copient. */
+export interface DoorTicketType {
+  readonly id: string;
+  readonly name: TicketText;
+}
+
+/** Les tarifs que portent ces billets, un par identifiant, dans l'ordre où ils paraissent. */
+export function ticketTypesOf(tickets: readonly DoorTicket[]): readonly DoorTicketType[] {
+  const seen = new Map<string, DoorTicketType>();
+  for (const { ticketTypeId, ticketTypeName } of tickets) {
+    if (!seen.has(ticketTypeId)) {
+      seen.set(ticketTypeId, { id: ticketTypeId, name: ticketTypeName });
+    }
+  }
+  return [...seen.values()];
+}

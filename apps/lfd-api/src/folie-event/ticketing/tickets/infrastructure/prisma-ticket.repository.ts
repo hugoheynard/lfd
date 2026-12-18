@@ -61,6 +61,7 @@ export class PrismaTicketRepository extends TicketRepository {
       const key = cancellationKey(snapshot);
       groups.set(key, [...(groups.get(key) ?? []), snapshot]);
     }
+    await this.lockInIdOrder(tickets.map((ticket) => ticket.snapshot()));
     const cancelled = new Set<string>();
     for (const [first, ...others] of groups.values()) {
       if (first === undefined) {
@@ -79,5 +80,24 @@ export class PrismaTicketRepository extends TicketRepository {
       }
     }
     return cancelled;
+  }
+
+  /**
+   * Les billets dans l'ordre de leur identifiant : deux annulations croisées
+   * attendent l'une l'autre sur le même billet, jamais en cercle. La ligne du
+   * curseur de la porte se prend au commit, en dernier (`plan-e3.md`, § 6.4). Sans effet hors d'une
+   * transaction : le verrou tombe avec l'instruction.
+   */
+  private async lockInIdOrder(tickets: readonly TicketSnapshot[]): Promise<void> {
+    if (tickets.length === 0) {
+      return;
+    }
+    const ids = tickets.map(({ id }) => id);
+    const legalEntityIds = [...new Set(tickets.map(({ legalEntityId }) => legalEntityId))];
+    await this.prisma.$queryRaw<readonly { id: string }[]>`
+      SELECT "id" FROM "folie_event"."ticket"
+       WHERE "id" = ANY(${ids}) AND "legal_entity_id" = ANY(${legalEntityIds})
+       ORDER BY "id"
+         FOR UPDATE`;
   }
 }
