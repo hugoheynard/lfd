@@ -84,7 +84,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **La matrice des allergènes** — la lire et l'exporter (JSON, tableur,
    * PDF), en lecture seule (Hugo, 2026-10-20,
-   * `documentation/pim/plan-matrice-des-allergenes.md` §2). Un droit à elle,
+   * `documentation/pim/la-matrice-des-allergenes.md`). Un droit à elle,
    * et pas `pim_catalog` : afficher la matrice au comptoir n'est pas rédiger
    * une fiche. Il s'accorde à l'écran ; la graine ne le donne qu'à
    * l'administrateur.
@@ -444,7 +444,7 @@ export const staffResourceSchema = z.enum([
    * pour tester en production.
    *
    * Une ressource à elle, et pas `b2b_settings` (décidé le 2026-09-14, plan
-   * `documentation/auth-inscription/plan-inscription-pro-seule.md` §2.4) : ouvrir ou couper
+   * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ») : ouvrir ou couper
    * la vente en ligne pèse plus que corriger une zone de livraison. L'un change
    * un frais pour un secteur ; l'autre décide si quelqu'un peut commander.
    */

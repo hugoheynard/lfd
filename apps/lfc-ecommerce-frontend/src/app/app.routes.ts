@@ -122,7 +122,7 @@ export const routes: Routes = [
     path: '',
     component: ClientShell,
     // ⚠️ Chaque enfant dit ce que la BOUTIQUE doit permettre pour s'ouvrir
-    // (plan `plan-inscription-pro-seule.md` §4). Sans garde : joignable à tous
+    // (`le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro »). Sans garde : joignable à tous
     // les niveaux — l'entrée, le dossier, et les commandes EXISTANTES (suivi,
     // QR, règlement, confirmation), que le serveur ne ferme pas non plus. Les
     // anciennes adresses en fin de liste n'ont pas de garde à elles : une
@@ -181,7 +181,7 @@ export const routes: Routes = [
       },
       {
         // LA PORTE PRO : le lien que donne la commerciale (plan
-        // `plan-inscription-pro-seule.md` §3). Sans garde : on ouvre son compte
+        // `le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro »). Sans garde : on ouvre son compte
         // à tous les niveaux de la boutique, c'est même tout l'intérêt quand
         // elle est fermée.
         //
@@ -291,7 +291,7 @@ export const routes: Routes = [
         // LA PAGE DE LA PERSONNE. `authenticatedGuard` et RIEN D'AUTRE : aucune
         // garde de société, parce que ce sujet — qui je suis, comment j'entre —
         // existe pour tout le monde, avec ou sans entreprise (plan
-        // `plan-page-mon-profil.md` §1). Lui poser `companyWorkspaceGuard`
+        // `le-profil-et-l-ouverture-de-compte-pro.md`, « La page `/mon-profil` »). Lui poser `companyWorkspaceGuard`
         // reproduirait le défaut qu'elle corrige : « Mon compte » répondait par
         // un formulaire de SIRET à qui demandait son compte.
         path: 'mon-profil',

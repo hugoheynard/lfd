@@ -5,8 +5,7 @@
 
 ## 0. Ce qui existe
 
-**La porte pro** (`documentation/auth-inscription/plan-inscription-pro-seule.md`
-§ 3.1) : `/ouverture-compte-pro` → prénom, nom, e-mail, téléphone, enseigne →
+**La porte pro** (`documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro ») : `/ouverture-compte-pro` → prénom, nom, e-mail, téléphone, enseigne →
 inscription chez Auth0 → au retour, `POST /me/establishment` déclare la
 société `pending` (fait `company.declared`, `via: self`) → pièces (TVA, KBIS,
 facturation, livraison, `company.step_reached`) → `company.activated`.

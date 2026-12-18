@@ -1,7 +1,6 @@
 /**
  * Contrat de fil de la **matrice des allergènes** — `GET /pim/allergen-matrix`
- * et son export tableur (`documentation/pim/plan-matrice-des-allergenes.md`,
- * lot AM1).
+ * et son export tableur (`documentation/pim/la-matrice-des-allergenes.md`).
  *
  * La matrice est une LECTURE : seul le schéma de la demande est validé, la vue
  * reste plain. Elle dit trois choses par case et quatre par ligne, et c'est

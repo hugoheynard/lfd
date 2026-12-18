@@ -52,7 +52,7 @@ enum StaffResource {
   pim_tax
   /// LA MATRICE DES ALLERGÈNES — la lire et l'exporter (JSON, tableur, PDF),
   /// sans ouvrir les fiches (Hugo, 2026-10-20,
-  /// `documentation/pim/plan-matrice-des-allergenes.md` §2). Accordée à l'écran.
+  /// `documentation/pim/la-matrice-des-allergenes.md`). Accordée à l'écran.
   allergen_matrix
 
   /// La MÉDIATHÈQUE. Détachée de `pim_catalog` le 2026-09-23 : la bibliothèque

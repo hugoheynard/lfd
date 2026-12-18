@@ -3,7 +3,7 @@
 > **État : bâti et en production.** Demandé par Hugo le 2026-10-21 : « voir la
 > page mes commandes avec les sites ». C'est la part COMMANDES du côté client
 > des [sous-comptes](sous-comptes.md) ; la règle du rôle effectif est décrite
-> dans [`plan-entrer-dans-ses-sites.md`](plan-entrer-dans-ses-sites.md) (R1).
+> dans [`entrer-dans-ses-sites.md`](entrer-dans-ses-sites.md), « Une seule requête de rôle effectif ».
 
 ## Partie 1 — l'explication simple
 

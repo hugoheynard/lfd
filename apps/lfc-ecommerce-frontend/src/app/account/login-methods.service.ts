@@ -33,7 +33,7 @@ const PASSWORD_LINK = `${AUTH_CONFIG.apiBaseUrl}/me/password-link`;
  * Elles ne vivent pas dans `AccountService`, et ce n'est pas un rangement : la
  * liste est tenue par le fournisseur d'identité, donc `GET /me/identities` est
  * un appel réseau sortant que seul le profil déclenche (plan
- * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, R6).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  * La mettre dans le compte l'aurait posée sur le chemin d'amorçage de toutes
  * les pages.
  *

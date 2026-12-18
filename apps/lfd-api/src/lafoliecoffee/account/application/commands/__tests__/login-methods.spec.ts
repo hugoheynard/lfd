@@ -33,7 +33,7 @@ import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-mem
 
 /**
  * **Rattacher, lister, retirer une méthode de connexion** (plan
- * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, lot B).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  *
  * Ce qui est éprouvé ici est l'ORCHESTRATION, et elle a un seul endroit
  * dangereux : la fenêtre entre la lecture qui refuse (chez nous) et

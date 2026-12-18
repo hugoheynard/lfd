@@ -38,7 +38,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * **Accès aux fonctionnalités** — ce qu'on peut faire de la boutique, réglé
- * sans redéployer. Plan : `documentation/auth-inscription/plan-inscription-pro-seule.md` §5.
+ * sans redéployer. Doc : `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ».
  *
  * ## Le serveur décide, l'écran relit
  *

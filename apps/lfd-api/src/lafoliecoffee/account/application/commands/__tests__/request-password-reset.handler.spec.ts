@@ -13,7 +13,7 @@ import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-mem
 
 /**
  * **« Changer mon mot de passe », depuis son profil** (plan
- * `documentation/auth-inscription/plan-page-mon-profil.md`, §3).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe »).
  *
  * Trois choses s'éprouvent ici, et elles sont toutes d'orchestration :
  * le refus posé AVANT le premier appel sortant, l'ordre journal → envoi, et le

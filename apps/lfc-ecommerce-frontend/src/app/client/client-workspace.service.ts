@@ -16,7 +16,7 @@ export interface WorkspaceOption {
   readonly company: CompanyView | null;
   /**
    * Le nom du principal par lequel on atteint ce SITE, `null` pour le perso
-   * et pour une société propre (S6, `plan-entrer-dans-ses-sites.md` R5).
+   * et pour une société propre (S6, `entrer-dans-ses-sites.md`).
    */
   readonly via: string | null;
   /** L'identifiant de ce principal — la clé qui range le site sous son établissement. */

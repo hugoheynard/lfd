@@ -24,7 +24,7 @@ export type CompanyService = "pro" | "public" | "closed";
  *   P1/P3 est abandonnée (Hugo, 2026-11-05, `pros-en-cours-d-inscription.md`,
  *   Partie 1 — seul « au compte » attend la validation).
  * - `suspended` → pro, son tarif à elle : une suspension ne touche plus qu'au
- *   crédit (Hugo, 2026-11-03, `plan-suspendue-au-prix-pro.md` § 5 — révise
+ *   crédit (Hugo, 2026-11-03, `pros-en-cours-d-inscription.md`, « La société suspendue » — révise
  *   Q9 du P0, qui disait public ; P1 abandonné pour la suspension).
  * - `counter_opened` → pro : le compte ouvert au comptoir se sert au prix pro,
  *   de manière optimiste (`plan-comptes-du-comptoir.md` § 3.1).

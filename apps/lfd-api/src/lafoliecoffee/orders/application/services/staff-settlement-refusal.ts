@@ -33,7 +33,7 @@ export interface StaffSettlementPorts {
  * deux, pour que le panier n'annonce pas un crédit que la validation refuse.
  *
  * - `account` est refusé à une société suspendue (É18) — elle, ou son PAYEUR
- *   (décision 2 de `plan-suspendue-au-prix-pro.md`, 2026-11-03) — puis exige
+ *   (décision 2 de `pros-en-cours-d-inscription.md`, 2026-11-03) — puis exige
  *   un crédit réellement accordé, celui du payeur (T44) ;
  * - `link` sur la vitrine suit le réglage du pro sans crédit (Q7) ;
  * - `offered` n'a rien à encaisser : ni crédit, ni statut, ni payeur à juger.

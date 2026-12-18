@@ -114,7 +114,7 @@ export class CounterLinkSettlementRefusedError extends DomainError {
  * son payeur n'a aucun délai de paiement accordé, ou le prélèvement du payeur
  * est suspendu par la comptabilité. La société SUSPENDUE se nomme à part
  * (É18, Hugo, 2026-11-03) : comme dans son espace, elle commande à son tarif
- * (`documentation/comptes-client/plan-suspendue-au-prix-pro.md`), réglée
+ * (`documentation/comptes-client/pros-en-cours-d-inscription.md`), réglée
  * immédiatement — et le comptoir n'a pas de lien (E4). Un payeur suspendu
  * fait le même refus (décision 2 du même plan).
  */

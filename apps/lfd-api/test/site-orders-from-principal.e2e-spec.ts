@@ -294,7 +294,7 @@ describe("la liste agrégée du principal (§2, §7.5, §7.6)", () => {
 
 /**
  * Ce bloc disait « commander pour un site reste fermé (§7.1, R8) » jusqu'au
- * 2026-10-23 : S6 l'ouvre (`plan-entrer-dans-ses-sites.md`, R1, R5) — une
+ * 2026-10-23 : S6 l'ouvre (`entrer-dans-ses-sites.md`, « Une seule requête de rôle effectif ») — une
  * commande passée depuis un site est la commande du site. Les deux tests
  * sont retournés, pas affaiblis : ils prouvent désormais l'ouverture.
  */

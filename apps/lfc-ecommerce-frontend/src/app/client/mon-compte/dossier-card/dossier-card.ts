@@ -41,7 +41,7 @@ const NO_ERRORS: readonly ServerFieldError[] = [];
 
 /**
  * « Compléter mon dossier » — la déclaration de l'établissement, depuis Mon
- * compte (plan `plan-inscription-pro-seule.md` §3.3).
+ * compte (`le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro »).
  *
  * Elle rattrape trois cas : le retour d'Auth0 a échoué, un inscrit d'avant la
  * porte pro dont le profil est vide, un particulier qui devient pro.

@@ -174,8 +174,7 @@ export interface AccountCopy {
    * « Méthodes de connexion » — la seconde section de `/mon-profil`. Elle AGIT
    * tout de suite, là où l'identité au-dessus est un brouillon qu'on
    * enregistre : c'est pour que les deux puissent le dire sans mentir qu'elles
-   * vivent sur une page et non dans un dialogue (plan `plan-page-mon-profil.md`
-   * §0).
+   * vivent sur une page et non dans un dialogue (`le-profil-et-l-ouverture-de-compte-pro.md`).
    */
   readonly loginMethodsTitle: string;
   readonly loginMethodsSubtitle: string;

@@ -146,7 +146,7 @@ async function coldOperationsOf(run: () => Promise<unknown>): Promise<number> {
  * règles, et une route publique n'a pas de personne dont lire l'exemption.
  * Elle n'est pas mise en cache, délibérément : un cache laissait passer des
  * devis et des commandes pendant sa durée après une fermeture posée en admin
- * (plan `plan-inscription-pro-seule.md` §2.1).
+ * (`le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités »).
  *
  * 🔴 **Il est passé de 6 à 7 le 2026-09-24, et voici laquelle.** Le devis
  * applique le garde des opérations datées (`SaleOperations.boundItems`, lot 3

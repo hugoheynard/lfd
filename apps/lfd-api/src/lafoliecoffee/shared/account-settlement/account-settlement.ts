@@ -55,7 +55,7 @@ export function creditStandingOf(
  * pas au compte de qui que ce soit — PUIS celui du payeur
  * ({@link settlingStatusOf}) : un principal suspendu après la passation ne
  * règle plus au compte (Hugo, 2026-11-03,
- * `documentation/comptes-client/plan-suspendue-au-prix-pro.md` § 5, décision 2).
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`, « La société suspendue »).
  *
  * Sans entreprise, ou entreprise non activée : jamais. Le crédit se négocie
  * avec une société cliente, pas avec un panier.
@@ -79,8 +79,8 @@ export async function accountStanding(
 
 /**
  * **Le statut qui juge le crédit** : celui de la société qui commande, déjà
- * lu par l'appelant, puis celui du PAYEUR quand c'en est un autre (décision
- * 2 du plan `plan-suspendue-au-prix-pro.md`, 2026-11-03). Une suspension ne
+ * lu par l'appelant, puis celui du PAYEUR quand c'en est un autre (Hugo,
+ * 2026-11-03, `pros-en-cours-d-inscription.md`, « La société suspendue »). Une suspension ne
  * touche plus qu'au crédit, et le crédit est celui du payeur : un site actif
  * dont le principal payeur est suspendu ne règle plus au compte.
  *

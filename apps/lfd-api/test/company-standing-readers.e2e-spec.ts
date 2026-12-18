@@ -1,6 +1,6 @@
 /**
  * E2E de **non-fuite** des lecteurs de rôle (plan
- * `documentation/comptes-client/plan-entrer-dans-ses-sites.md`, §3) — une
+ * `documentation/comptes-client/entrer-dans-ses-sites.md`) — une
  * frontière de sécurité : le mur tenant.
  *
  * Pour chaque lecteur branché sur la requête partagée (`readCompanyStanding`) :

@@ -10,7 +10,7 @@ describe("companyServiceOf — la décision « pro ou pas » (plan pros en cours
   });
 
   /**
-   * Révisé le 2026-11-03 (Hugo, `plan-suspendue-au-prix-pro.md` § 5) : la
+   * Révisé le 2026-11-03 (Hugo, `pros-en-cours-d-inscription.md`, « La société suspendue ») : la
    * suspension ne touche plus qu'au crédit, le prix reste le sien.
    */
   it("sert une société suspendue en pro, à son tarif", () => {

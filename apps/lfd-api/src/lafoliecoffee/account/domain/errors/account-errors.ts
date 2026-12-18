@@ -539,7 +539,7 @@ export class AccountExistsUnderAnotherSignInError extends BusinessError {
 /**
  * **Le compte tiers présenté ouvre déjà un AUTRE compte chez nous.**
  *
- * 🔴 Le refus qui compte (plan `plan-rattachement-depuis-le-profil.md`, R3).
+ * 🔴 Le refus qui compte (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  * Sans lui, rattacher absorberait l'identité secondaire dans ce compte-ci : le
  * `sub` de l'autre compte ne produirait plus jamais de jeton, sa ligne
  * deviendrait inatteignable — avec ses commandes et son historique — et

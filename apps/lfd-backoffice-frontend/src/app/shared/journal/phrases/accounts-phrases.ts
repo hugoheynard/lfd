@@ -1072,7 +1072,7 @@ export const ACCOUNTS_PHRASES = {
     ),
   // La personne agit sur elle-même : la phrase ne nomme donc pas de tiers, et
   // ne dit RIEN de ce qu'il advient de son mot de passe actuel — rien ne
-  // l'atteste chez nous (plan `plan-page-mon-profil.md`, §7.2).
+  // l'atteste chez nous (`le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe »).
   'user.password_reset_requested': (fact) =>
     byActor(fact, [text('a demandé à changer son mot de passe')], selfLabel(fact)),
   // Personne n'a agi : la personne a été refusée à l'entrée (2026-10-10,

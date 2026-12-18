@@ -1,6 +1,6 @@
 /**
  * E2E de l'**accès aux fonctionnalités** — plan
- * `documentation/auth-inscription/plan-inscription-pro-seule.md`, lot 1.
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ».
  *
  * Ce que seul le vrai SQL prouve :
  * - « revenir au défaut » SUPPRIME la ligne, et la trace reste au journal ;

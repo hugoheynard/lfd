@@ -4,7 +4,7 @@
 > en connexion rapide, via auth0 ? »
 >
 > Google est bâti et rattachable depuis `/mon-profil`
-> ([`plan-rattachement-depuis-le-profil.md`](plan-rattachement-depuis-le-profil.md)) ;
+> ([`le-profil-et-l-ouverture-de-compte-pro.md`](le-profil-et-l-ouverture-de-compte-pro.md)) ;
 > Facebook est **reporté**, faute d'avoir confirmé la connexion dans le tenant.
 
 ---

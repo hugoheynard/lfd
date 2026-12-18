@@ -55,7 +55,7 @@ const LINK_GESTURE = "account.link-login-method";
  * nous ») se lit dans NOTRE base, le rattachement s'écrit chez un TIERS : rien
  * ne tient la fenêtre entre les deux, et son peupleur est automatique — la
  * résolution du principal crée une ligne à la première requête d'un `sub`
- * inconnu. D'où (plan `plan-rattachement-depuis-le-profil.md`, §9.4) :
+ * inconnu. D'où (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion ») :
  *
  * 1. **avant** — refus immédiat si le sujet prouvé ouvre déjà un autre compte.
  *    Ferme le cas courant, sans coût ;

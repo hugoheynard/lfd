@@ -32,7 +32,7 @@ export const SEND_LOGIN_METHOD_LINKED_MAIL = "account.send-login-method-linked-m
  *
  * 🔴 C'est la **seule alerte** si la preuve exigée au rattachement était un
  * jour contournée : rien d'autre ne dirait à quelqu'un qu'une porte de plus
- * ouvre chez lui (plan `plan-rattachement-depuis-le-profil.md`, R7). Il part
+ * ouvre chez lui (`le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »). Il part
  * donc aussi quand le geste est parfaitement normal.
  *
  * Hors de la requête, comme tous les courriels du dépôt : le rattachement est

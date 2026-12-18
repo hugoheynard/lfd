@@ -11,7 +11,7 @@ export type CustomerAudience = "b2b" | "b2c";
 /**
  * **B2B pour toute société qui n'est pas close** : `active`, `suspended`
  * (Q3, 2026-11-03 — une suspension ne touche qu'au crédit,
- * `documentation/comptes-client/plan-suspendue-au-prix-pro.md` § 5) et
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`, « La société suspendue ») et
  * `pending` depuis le 2026-11-05 (Hugo : « le seul truc qu'on ne peut pas
  * faire sur un pending, c'est au compte » —
  * `documentation/comptes-client/pros-en-cours-d-inscription.md`, Partie 1).

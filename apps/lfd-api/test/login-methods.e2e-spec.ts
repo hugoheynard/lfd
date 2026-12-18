@@ -1,7 +1,7 @@
 /**
  * E2E des **méthodes de connexion** — `GET`/`POST /me/identities` et
  * `DELETE /me/identities/:provider` (plan
- * `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md`, lot B).
+ * `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  *
  * Deux frontières **sortantes** sont doublées, et elles seules : la
  * vérification du jeton de preuve (un tenant distant et des clés privées) et le

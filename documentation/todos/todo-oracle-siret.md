@@ -26,7 +26,7 @@ et par jour, et une alerte dans la Santé sur les refus répétés.
 Le geste « décliner une ouverture » (`pending → declined`) a de la valeur hors
 de l'oracle — fermer une ouverture abandonnée, impossible aujourd'hui — et
 peut sortir seul, avec son statut (plan v4, § 2.2).
-**Origine** : `documentation/auth-inscription/plan-inscription-pro-seule.md` §1.7 et §3.4.
+**Origine** : `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro ».
 
 ## Le constat
 

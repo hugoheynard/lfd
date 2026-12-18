@@ -1252,7 +1252,7 @@ référentiel dérive n'est visitée par rien (D5).
 - **Étendre l'annexe II.** Voir plus haut : c'est un semis, pas une saisie.
 - **Traduire les libellés officiels au-delà de `fr`/`en`/`it`.** L'italien
   est posé depuis le 2026-10-20 (AM0 de
-  [`plan-matrice-des-allergenes.md`](../plan-matrice-des-allergenes.md)) ; une
+  [`la-matrice-des-allergenes.md`](../la-matrice-des-allergenes.md)) ; une
   quatrième langue demanderait le même démontage du verrou.
 - **Changer la forme de `may_contain`.** Il suit le même référentiel et le même
   chemin. Ce que D5 tranche est son **poids** face à la composition — il

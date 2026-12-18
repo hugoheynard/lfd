@@ -138,7 +138,7 @@ function drawBody(sheet: Sheet, logo: Buffer): void {
 
 /**
  * **La matrice des allergènes en PDF** — A4 paysage, ENTIER dans sa langue
- * (plan `documentation/pim/plan-matrice-des-allergenes.md`, lot AM2, Q4).
+ * (`documentation/pim/la-matrice-des-allergenes.md`).
  *
  * Pure : le logo est passé (port `BrandLogoSource`), l'instant aussi — mêmes
  * entrées, mêmes octets. Une famille par page au moins, triées par ordre

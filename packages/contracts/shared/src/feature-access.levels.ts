@@ -15,7 +15,7 @@
  * pour la boutique, retirée. Le sous-chemin reste, pour qu'une valeur ajoutée
  * ici ne repasse jamais par le baril et zod.
  *
- * Plan et décisions : `documentation/auth-inscription/plan-inscription-pro-seule.md` §2.
+ * Doc : `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités ».
  */
 
 /**

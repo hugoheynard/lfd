@@ -31,8 +31,7 @@ const FALLBACK_FILE_NAMES: Readonly<Record<MatrixExportKind, string>> = {
 
 /**
  * **L'état de la page « Matrice des allergènes »** — les filtres, la matrice
- * lue, et les exports (plan `documentation/pim/plan-matrice-des-allergenes.md`,
- * AM3).
+ * lue, et les exports (`documentation/pim/la-matrice-des-allergenes.md`).
  *
  * Fourni par la page, pas à la racine : les filtres sont ceux d'une visite, et
  * revenir sur l'écran repart du défaut du plan (publiés, toutes familles, non

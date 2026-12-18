@@ -124,7 +124,7 @@ describe('grantGroups', () => {
    * 62 encore le même jour : `lfd_webhooks` entre, `shop_vitrine` est retiré
    * (webhooks/vitrine.md) — comme `b2b_catalog`, il ne compte plus. 63 le
    * 2026-10-20 : `allergen_matrix`, la matrice des allergènes et ses exports
-   * (pim/plan-matrice-des-allergenes.md, AM2). 64 le 2026-10-21 :
+   * (pim/la-matrice-des-allergenes.md, AM2). 64 le 2026-10-21 :
    * `production_resupply`, le réassort envoyé par le fournil
    * (reassort-boutiques/README.md, R1d). 65 le 2026-10-22 :
    * `collection_test`, le prélèvement d'essai

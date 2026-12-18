@@ -16,7 +16,7 @@ export const adminRoutes: Routes = [
     //
     // ⚠️ Depuis le 2026-09-14, « Accès aux fonctionnalités » s'y ajoute alors
     // qu'il porte sur le commerce : il répond à la même question, pour tout le
-    // monde à la fois (plan `plan-inscription-pro-seule.md`).
+    // monde à la fois (`le-profil-et-l-ouverture-de-compte-pro.md`).
     //
     // Le garde du parent laisse entrer qui lit AU MOINS UNE vue, et chaque vue
     // porte le sien (Hugo, 2026-10-19). Il exigeait `b2b_companies:read` alors
@@ -82,7 +82,7 @@ export const adminRoutes: Routes = [
       {
         // Sa PROPRE ressource, pas `b2b_settings` ni le `companies:read` du
         // parent : ouvrir ou couper la vente en ligne pèse plus qu'une zone de
-        // livraison (plan `documentation/auth-inscription/plan-inscription-pro-seule.md` §2.4).
+        // livraison (`documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « L'accès aux fonctionnalités »).
         // Le commercial la lit, seul l'administrateur l'écrit — l'écran le suit.
         path: 'feature-access',
         canActivate: [permissionGuard('b2b_feature_access:read')],

@@ -578,7 +578,7 @@
       "script": "dev-toolbox/gates/company-role-readers.mjs",
       "holds": "Le rôle d'une personne dans une société ne se lit que par `readCompanyStanding`.",
       "since": "2026-10-23",
-      "doc": "documentation/comptes-client/plan-entrer-dans-ses-sites.md",
+      "doc": "documentation/comptes-client/entrer-dans-ses-sites.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {

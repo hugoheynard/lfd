@@ -431,14 +431,14 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SubscribeMyMarketingHandler,
     UnsubscribeMyMarketingHandler,
     AcceptMarketingPartnersHandler,
-    // Les méthodes de connexion (plan `plan-rattachement-depuis-le-profil.md`,
-    // lot B) : la liste et les deux gestes, plus l'alerte à l'adresse du compte.
+    // Les méthodes de connexion (`le-profil-et-l-ouverture-de-compte-pro.md`,
+    // « Les méthodes de connexion ») : la liste et les deux gestes, plus l'alerte à l'adresse du compte.
     ListMyLoginMethodsHandler,
     LinkLoginMethodHandler,
     RevokeLoginMethodHandler,
     SendLoginMethodLinkedMail,
     // « Changer mon mot de passe », depuis son profil (plan
-    // `plan-page-mon-profil.md`, §3) : chemin NEUF, et pas le geste staff
+    // `le-profil-et-l-ouverture-de-compte-pro.md`, « Le lien de mot de passe ») : chemin NEUF, et pas le geste staff
     // rebranché — celui-ci rend le lien à son appelant, ce qui est exactement
     // ce qu'il ne faut pas ici.
     RequestPasswordResetHandler,

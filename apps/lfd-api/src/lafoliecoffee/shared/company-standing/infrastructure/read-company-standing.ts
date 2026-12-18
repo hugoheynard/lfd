@@ -47,7 +47,7 @@ export function inheritedSiteWhere(userId: string): Prisma.CompanyWhereInput {
 
 /**
  * **LA requête du rôle effectif d'une personne dans une société** (plan
- * `documentation/comptes-client/plan-entrer-dans-ses-sites.md`, R1). Tout
+ * `documentation/comptes-client/entrer-dans-ses-sites.md`, « Une seule requête de rôle effectif »). Tout
  * lecteur de rôle du bloc commerce la lit — `lint:company-role-readers`
  * refuse les autres.
  *

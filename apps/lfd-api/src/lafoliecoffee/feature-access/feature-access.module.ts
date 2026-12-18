@@ -31,7 +31,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
 
 /**
  * **Accès aux fonctionnalités** — le catalogue du code, ses écarts en base, et
- * leur pilotage staff. Plan : `documentation/auth-inscription/plan-inscription-pro-seule.md`.
+ * leur pilotage staff. Doc : `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`.
  *
  * Importe `AccountModule` pour le seul `StaffDirectory` : l'auteur d'un écart
  * est figé comme celui d'une certification de KBIS, par le même port.

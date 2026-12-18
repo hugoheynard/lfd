@@ -346,7 +346,7 @@ export const routes: Routes = [
   {
     // **La matrice des allergènes** — premier niveau, HORS de `pim/` : ce
     // parent est gardé par `pim_catalog:read`, et la matrice a SON droit
-    // (plan-matrice-des-allergenes.md, Q6) — afficher la matrice au comptoir
+    // (la-matrice-des-allergenes.md, Q6) — afficher la matrice au comptoir
     // n'est pas rédiger une fiche. `allergen_matrix:read` est le mur que les
     // trois routes serveur opposent (`@AdminSurface("allergen_matrix")`).
     path: 'matrice-allergenes',

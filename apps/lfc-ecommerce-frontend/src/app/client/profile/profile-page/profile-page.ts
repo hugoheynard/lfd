@@ -30,7 +30,7 @@ type ProfileView = 'loading' | 'failed' | 'ready';
  * Ce qui vit ici n'est pas un geste rapide, c'est un **sujet** : qui je suis, et
  * comment j'entre. L'emplacement d'un écran affirme le modèle, et le modèle
  * précédent était faux — `/mon-compte` est le dossier de la **société**, et la
- * personne n'avait aucun écran à elle (plan `plan-page-mon-profil.md` §0).
+ * personne n'avait aucun écran à elle (`le-profil-et-l-ouverture-de-compte-pro.md`, « La page `/mon-profil` »).
  *
  * La page règle aussi un bricolage : un brouillon qu'on **enregistre**
  * (l'identité) et des gestes qui **agissent tout de suite** (les méthodes de

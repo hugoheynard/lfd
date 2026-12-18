@@ -1,6 +1,6 @@
 # Plan — se connecter avec Google, Facebook ou Apple, et garder son compte
 
-> **État (vérifié le 2026-12-18)** : le lot 0 (le staff n'entre plus par son adresse) est bâti et commité ; le registre `user_identities` et la résolution (lots A, B, D) ne sont pas bâtis. Le rattachement explicite (lot C) est bâti autrement, par [`plan-rattachement-depuis-le-profil.md`](plan-rattachement-depuis-le-profil.md) sur les identités Auth0. Plan v2 du 2026-09-17 ; déplace une **frontière de sécurité**.
+> **État (vérifié le 2026-12-18)** : le lot 0 (le staff n'entre plus par son adresse) est bâti et commité ; le registre `user_identities` et la résolution (lots A, B, D) ne sont pas bâtis. Le rattachement explicite (lot C) est bâti autrement, par [`le-profil-et-l-ouverture-de-compte-pro.md`](le-profil-et-l-ouverture-de-compte-pro.md) sur les identités Auth0. Plan v2 du 2026-09-17 ; déplace une **frontière de sécurité**.
 
 La version 1 (rattachement automatique par adresse, sans condition sur le
 compte cible) a été **contredite par `vitruve` : 4 BLOQUANT, 11 SÉRIEUX**. Cette

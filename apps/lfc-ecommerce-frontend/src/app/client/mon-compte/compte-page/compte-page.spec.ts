@@ -261,7 +261,7 @@ describe('ComptePage', () => {
   });
 
   /**
-   * Plan `plan-inscription-pro-seule.md` §4 : sous le niveau où l'on commande,
+   * `le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro » : sous le niveau où l'on commande,
    * règlement et préférences disparaissent — et le sommaire se renumérote sur
    * ce qui reste, sans trou ni ancre morte.
    */

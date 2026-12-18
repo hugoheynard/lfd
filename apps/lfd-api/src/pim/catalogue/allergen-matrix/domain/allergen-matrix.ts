@@ -68,7 +68,7 @@ export interface MatrixInput {
 
 /**
  * **La matrice des allergènes** — déclinaisons × catégories de l'annexe II,
- * pure (plan `documentation/pim/plan-matrice-des-allergenes.md`, lot AM1).
+ * pure (`documentation/pim/la-matrice-des-allergenes.md`).
  *
  * Les colonnes sont les catégories que le référentiel ADMINISTRABLE range dans
  * l'annexe II, dans son ordre (`position`) — jamais la table figée. Les

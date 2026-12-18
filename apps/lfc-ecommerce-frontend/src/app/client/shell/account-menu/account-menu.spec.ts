@@ -331,7 +331,7 @@ describe('AccountMenu — le pied', () => {
   /**
    * 🔴 « Mon profil » MÈNE À UNE PAGE, et n'ouvre plus de dialogue : deux façons
    * d'éditer la même chose, ce sont deux vérités à tenir d'accord (plan
-   * `plan-page-mon-profil.md` §1). Plus rien à attendre de `/me` non plus — la
+   * `le-profil-et-l-ouverture-de-compte-pro.md`, « La page `/mon-profil` »). Plus rien à attendre de `/me` non plus — la
    * page porte son propre chargement, donc l'entrée n'est jamais désactivée.
    */
   it('« Mon profil » est un lien vers `/mon-profil`, qui referme le menu', async () => {

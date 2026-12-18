@@ -52,7 +52,7 @@ export const SIGN_IN_FAILURE_PATH = '/connexion/erreur';
  *   popup fermée ou refusée laissait la boutique demander « c'est qui ? » et
  *   recevoir l'identité Google — donc un compte vide créé, ou la personne
  *   éjectée de son propre compte (plan
- *   `documentation/auth-inscription/plan-rattachement-depuis-le-profil.md` §8.1).
+ *   `documentation/auth-inscription/le-profil-et-l-ouverture-de-compte-pro.md`, « Les méthodes de connexion »).
  *
  * ⚠️ **`offline_access` est ce qui autorise le jeton de rafraîchissement.** Le
  * SDK ne le demande pas tout seul : sans lui dans le `scope`, `useRefreshTokens`

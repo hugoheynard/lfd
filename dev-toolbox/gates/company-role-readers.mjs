@@ -8,7 +8,7 @@
  * rôle par contexte, chacun avec sa copie de la condition (« membership qui
  * ouvre », « acceptée, principal actif »). Le jour où les sous-comptes ont
  * ouvert leurs sites au détenteur du principal (S6,
- * `documentation/comptes-client/plan-entrer-dans-ses-sites.md`, R1), chaque
+ * `documentation/comptes-client/entrer-dans-ses-sites.md`, « Une seule requête de rôle effectif »), chaque
  * copie oubliée devenait soit une porte fermée au légitime, soit une fuite
  * entre frères. Hugo, 2026-10-23 : « on doit verrouiller ça avec un lint ».
  *
@@ -220,7 +220,7 @@ if (offenders.length + stale.length > 0) {
     `\n  Le rôle effectif — propre, ou hérité du principal — se lit par ${QUERY},\n` +
       "  avec `standingRole` (les gestes) ou `billingReadingRole` (la lecture de la facturation),\n" +
       "  et une liste de sites par `inheritedSiteWhere`. Recopier la condition, c'est ouvrir\n" +
-      "  un site à un frère ou le fermer à son principal (plan-entrer-dans-ses-sites.md, R1).\n" +
+      "  un site à un frère ou le fermer à son principal (entrer-dans-ses-sites.md).\n" +
       "  Si la lecture ne décide d'AUCUN accès, ajoutez le fichier à ADMITTED avec sa raison.\n",
   );
   process.exit(1);

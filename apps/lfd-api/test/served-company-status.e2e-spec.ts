@@ -13,7 +13,7 @@
  * carte seule ; terminée → commande et devis refusés par leur nom.
  *
  * Révisé le 2026-11-03 (Hugo, lot S1 de
- * `documentation/comptes-client/plan-suspendue-au-prix-pro.md`) : une
+ * `documentation/comptes-client/pros-en-cours-d-inscription.md`) : une
  * suspendue est servie comme une active, à son tarif (mercuriale comprise),
  * et seul le crédit lui est retiré — carte seule.
  */
@@ -188,7 +188,7 @@ describe("société en attente — inchangé au lot P0", () => {
 
 /**
  * Était « public, carte seule » au lot P0 (Q9) ; pro depuis le 2026-11-03 —
- * une suspension ne touche plus qu'au crédit (`plan-suspendue-au-prix-pro.md` § 5).
+ * une suspension ne touche plus qu'au crédit (`pros-en-cours-d-inscription.md`, « La société suspendue »).
  */
 describe("société suspendue — pro, carte seule", () => {
   it("rayon à sa mercuriale", async () => {

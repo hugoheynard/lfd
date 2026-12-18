@@ -2,9 +2,8 @@
 
 > **État : bâti et en production.** Décidé par Hugo le 2026-11-05 : « le seul
 > truc qu'on ne peut pas faire sur un pending, c'est au compte ». La société
-> suspendue a sa propre doc :
-> [`plan-suspendue-au-prix-pro.md`](plan-suspendue-au-prix-pro.md) (une
-> suspendue est toujours servie au prix pro).
+> suspendue suit la même règle (Hugo, 2026-11-03) : voir
+> [« La société suspendue »](#la-société-suspendue).
 
 ## Partie 1 — l'explication simple
 
@@ -96,6 +95,34 @@ calculée pour une société active, et lui lire `b2b` annoncerait une remise
 « pros actifs » que la caisse ne retire pas. La boutique choisit l'annonce par
 `pickupAnnouncementOf(statut)`.
 
+### La société suspendue
+
+Décidé par Hugo le 2026-11-03 : **une société suspendue est traitée
+exactement comme une société active, pour tout, sauf le crédit.** Prix (son
+tarif à elle : mercuriale, paliers, promotions pros), clientèle, CGV, remise
+de retrait et annonce de la boutique sont ceux d'une active ; le règlement est
+immédiat seulement — carte dans son espace, lien dans la saisie de l'équipe
+hors comptoir, refusé au comptoir. Une suspension ne touche jamais au prix,
+fraude ou abus de tarif compris : il n'existe pas de tarif « de suspension ».
+
+- Les deux règles « qui est pro » disent pro : `companyServiceOf`
+  (`case "suspended"`) et `audienceOf` ; `pickupAnnouncementOf` et
+  `servedAsPro` en dérivent.
+- `pros_active` et `everyone_but_active_pros` admettent la suspendue partout
+  où ils admettent l'active (`promotion-targeting.ts`).
+- **Le refus du compte lit le statut du PAYEUR**, pas seulement celui de la
+  société qui commande : `settlingStatusOf`
+  (`orders/application/services/order-settlement.ts`), lu par
+  `accountStanding` et par `staffSettlementRefusal`
+  (`orders/application/services/staff-settlement-refusal.ts`), et par
+  `lafoliecoffee/shared/account-settlement/account-settlement.ts`.
+- Les commandes passées pendant la suspension gardent leur prix figé ; en
+  révision, les lignes gardées restent au prix figé, les lignes ajoutées
+  suivent le tarif du jour (pro).
+- Golden master du prix : seule l'entrée `refusal-order/suspended.only`
+  dépend de la suspension (`apps/lfd-api/test/pricing-golden-master-refusals.ts`).
+- e2e : `apps/lfd-api/test/served-company-status.e2e-spec.ts`.
+
 ### Outillage
 
 `dev-toolbox/audits/suspended-companies.mjs` liste les sociétés suspendues.
@@ -107,6 +134,17 @@ calculée pour une société active, et lui lire `b2b` annoncerait une remise
   et le serveur la refuse.
 
 ## Questions ouvertes
+
+- **Un site actif dont le principal payeur est suspendu** : la règle du payeur
+  ci-dessus suppose qu'il commande encore, réglé immédiatement. Or
+  `orderPayerOf` (`orders/domain/services/order-payer.ts`, Q4 de
+  [`sous-comptes.md`](sous-comptes.md)) refuse toute passation d'un tel site
+  (`OrderPayerNotActiveError`) : le refus du compte par le payeur est posé,
+  mais aucun chemin de passation ne l'atteint. De même, un principal suspendu
+  n'ouvre ni ses articles réservés ni l'héritage des droits à ses sites
+  (`reservationHoldersOf`, `inheritedSiteWhere`). À trancher par Hugo.
+- Les abonnements ne génèrent pas encore de commande ; le jour où ils le
+  feront, ils suivront la même règle.
 
 - Il n'existe pas de refus d'une inscription : `activate` exige `pending`,
   `terminate` exige `active`, `suspended` ou `counter_opened`

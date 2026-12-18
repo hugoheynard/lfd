@@ -30,7 +30,7 @@ describe("CustomerAudiences", () => {
     expect(reader.reads).toBe(0);
   });
 
-  /** Une suspendue est servie comme une active, sauf le crédit (Hugo, 2026-11-03, `plan-suspendue-au-prix-pro.md`). */
+  /** Une suspendue est servie comme une active, sauf le crédit (Hugo, 2026-11-03, `pros-en-cours-d-inscription.md`). */
   it.each<OrderCompanyStatus>(["active", "suspended"])("une société %s est B2B", async (status) => {
     expect(await new CustomerAudiences(new StatusReader(status)).of("co_1")).toBe("b2b");
   });

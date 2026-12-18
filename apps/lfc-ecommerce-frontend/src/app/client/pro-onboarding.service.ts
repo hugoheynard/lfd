@@ -7,7 +7,7 @@ import { AuthFacade, type ProRegistration } from '../auth/auth.facade';
 /**
  * Le raccord entre la porte pro et le dossier réel : au retour d'Auth0, la
  * déclaration saisie sur `/ouverture-compte-pro` part par
- * `POST /me/establishment` (plan `plan-inscription-pro-seule.md` §3.1).
+ * `POST /me/establishment` (`le-profil-et-l-ouverture-de-compte-pro.md`, « La porte pro »).
  *
  * **Point d'injection prévu : le shell client**, pour son EFFET et non pour son
  * API — exactement comme `ClientOnboarding`. Un service `providedIn: 'root'`

@@ -16,7 +16,7 @@ export interface StandingPrincipal {
 
 /**
  * **La place d'une personne dans une société** — ce que la requête partagée
- * rend (plan `plan-entrer-dans-ses-sites.md`, R1). Les deux sources restent
+ * rend (`entrer-dans-ses-sites.md`, « Une seule requête de rôle effectif »). Les deux sources restent
  * séparées : le rôle effectif se calcule à partir d'elles
  * ({@link standingRole}), et la lecture de la facturation n'en lit pas la même
  * chose ({@link billingReadingRole}, Q1).

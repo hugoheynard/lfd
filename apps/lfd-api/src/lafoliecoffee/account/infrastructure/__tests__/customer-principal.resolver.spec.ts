@@ -533,7 +533,7 @@ describe("CustomerPrincipalResolver", () => {
   });
 
   /**
-   * S6 (`plan-entrer-dans-ses-sites.md`, R4) : les sites atteints par
+   * S6 (`entrer-dans-ses-sites.md`) : les sites atteints par
    * héritage sont portés À CÔTÉ des rattachements, jamais parmi eux — sans
    * quoi « le seul rattachement sert d'office » compterait un site.
    */
