@@ -2,6 +2,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { sameBillingAddress } from "../../domain/services/billing-address.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { BillingAddressSavedByMemberEvent } from "../../domain/events/member-acts.event.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { CompanyStepReachedEvent } from "../../domain/events/company-step-reached.event.js";
@@ -25,6 +26,7 @@ export class SaveBillingAddressHandler implements ICommandHandler<SaveBillingAdd
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly names: AccountJournalNames,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: SaveBillingAddressCommand): Promise<void> {
@@ -42,8 +44,10 @@ export class SaveBillingAddressHandler implements ICommandHandler<SaveBillingAdd
       await this.events.publishTraced(
         new BillingAddressSavedByMemberEvent(company, command.payload),
       );
+      // Pièce d'activation « facturation » franchie (une fois par société et étape).
+      await this.durable.publish(
+        new CompanyStepReachedEvent(company.id, company.name, "billing").durableFact(),
+      );
     });
-    // Pièce d'activation « facturation » franchie (journal idempotent par étape).
-    this.events.publish(new CompanyStepReachedEvent(company.id, company.name, "billing"));
   }
 }

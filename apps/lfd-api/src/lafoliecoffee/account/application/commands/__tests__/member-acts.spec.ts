@@ -60,6 +60,7 @@ import { silentGestures } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -104,9 +105,14 @@ describe("les adresses, par le client", () => {
   it("facturation, ajout, correction, défaut, archivage : un fait chacun, la ville et le code postal sans la rue", async () => {
     const { events, uow, member, addresses, companies, clock, names } = build();
 
-    await new SaveBillingAddressHandler(member, addresses, events, uow, names).execute(
-      new SaveBillingAddressCommand("u1", "c1", BILLING),
-    );
+    await new SaveBillingAddressHandler(
+      member,
+      addresses,
+      events,
+      uow,
+      names,
+      new RecordingDurable(),
+    ).execute(new SaveBillingAddressCommand("u1", "c1", BILLING));
     const added = await new AddDeliveryAddressHandler(
       member,
       addresses,
@@ -117,6 +123,7 @@ describe("les adresses, par le client", () => {
       names,
       silentGestures(),
       inMemoryIntents(),
+      new RecordingDurable(),
     ).execute(new AddDeliveryAddressCommand("u1", "c1", DELIVERY, randomUUID()));
     await new UpdateDeliveryAddressHandler(
       member,
@@ -290,6 +297,7 @@ describe("l'identité et le délai, par le client", () => {
       new FixedNatureNeighbours(),
       NATURE_CLOCK,
       new KnownInHousePayers(),
+      new RecordingDurable(),
     ).execute(new UpdateCompanyIdentityCommand("u1", "c1", IDENTITY));
 
     expect(events.factTypes()).toEqual(["company.identity_edited"]);
@@ -310,6 +318,7 @@ describe("l'identité et le délai, par le client", () => {
       new FixedNatureNeighbours(),
       NATURE_CLOCK,
       new KnownInHousePayers(),
+      new RecordingDurable(),
     );
     await handler.execute(new UpdateCompanyIdentityCommand("u1", "c1", IDENTITY));
 

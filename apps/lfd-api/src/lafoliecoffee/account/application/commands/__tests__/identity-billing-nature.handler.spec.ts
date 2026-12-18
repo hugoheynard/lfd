@@ -8,6 +8,7 @@ import type { BillingNatureNeighbours } from "../../../domain/ports/billing-natu
 import { UpdateIdentityByStaffCommand } from "../update-identity-by-staff.command.js";
 import { UpdateIdentityByStaffHandler } from "../update-identity-by-staff.handler.js";
 import { CallLog, FixedNatureNeighbours, InMemoryCompanies } from "./hierarchy-doubles.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /** L'instant des voisins : relu tel quel, jamais comparé. */
 const clock = new FixedClock(new Date(0));
@@ -22,6 +23,7 @@ function correct(formeJuridique: string, neighbours: BillingNatureNeighbours) {
     new FixedNatureNeighbours(neighbours),
     clock,
     new KnownInHousePayers(),
+    new RecordingDurable(),
   );
   const run = () =>
     handler.execute(

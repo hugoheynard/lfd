@@ -4,7 +4,7 @@
 > changer la manière dont on journalise ? est-ce qu'il y a une refacto à
 > faire ? » État : **inventaire fait ; E1 bâti (§6), E2 bâti (§7), E3 bâti
 > le 2026-10-06 par le lot DD1 de la livraison (§7 bis), E4a et E4b bâtis le
-> 2026-10-10 (§7 ter), E5 bâti le même jour (§7 quater)** ; E6 reste.
+> 2026-10-10 (§7 ter), E5 bâti le même jour (§7 quater)** ; E6 est coupé en deux (§ 7 quinquies) : **E6a bâti le 2026-12-18** (quatre faits ; `company.declared` et `order.ready` laissés de côté, § 7 quinquies), puis E6b.
 > Suite de [`la-boite-d-envoi.md`](la-boite-d-envoi.md).
 
 ## 1. Ce qui ne change pas : le journal
@@ -352,6 +352,67 @@ fait durable et bascule l'abonné qui compte.
 - Éprouvé : specs des trois faits neufs et des cinq abonnés ; 16 suites e2e,
   266 tests (`production-batch`, `shop-catalogue`, `login-methods`,
   `storefront*`, `pim-media-library`, courriels de passation…).
+
+## 7 quinquies. E6 — la croissance, en deux lots (conception du 2026-12-18)
+
+La croissance (cockpit commercial, score des leads) écoute neuf faits par le
+bus en mémoire. Un redémarrage entre le fait et l'abonné les perd sans trace :
+le cockpit rate une inscription, un panier abandonné, une demande d'aide.
+Relevé dans le code le 2026-12-18 : aucun de ces neuf faits n'est durable.
+
+Trois d'entre eux sont aussi écoutés hors de la croissance, et c'est ce qui
+coupe le lot en deux :
+
+| Fait                       | Autres abonnés                                                              | Lot     |
+| -------------------------- | --------------------------------------------------------------------------- | ------- |
+| `CompanyDeclaredEvent`     | aucun                                                                       | **E6a** |
+| `CompanyStepReachedEvent`  | aucun                                                                       | **E6a** |
+| `OrderAbandonedEvent`      | aucun                                                                       | **E6a** |
+| `OrderReadyEvent`          | aucun                                                                       | **E6a** |
+| `SupportHandledEvent`      | aucun                                                                       | **E6a** |
+| `SupportRequestedEvent`    | aucun                                                                       | **E6a** |
+| `UserRegisteredEvent`      | la fidélité (bonus de bienvenue) : **de l'argent**                          | E6b     |
+| `GuestAccountClaimedEvent` | la fidélité (bonus de bienvenue, reprise des points) : **de l'argent**      | E6b     |
+| `OrderPlacedEvent`         | les alertes, et le remplacement des commandes boutique non réglées (métier) | E6b     |
+
+**E6a — six faits sans argent.** Chaque fait devient un `DurableEvent` (type
+stable `<sujet>.<geste>`, comme `order.fulfilled` ; `fromPayload` qui
+revalide), écrit dans la boîte d'envoi **dans la transaction** de l'état
+qu'il annonce ; son abonné de la croissance devient un `@DurableHandler`
+nommé `lfc.growth.<geste>`, comme `lfc.growth.record-order-offered`, sa
+logique inchangée.
+L'idempotence se relève abonné par abonné : un abonné de la croissance
+rejoué ne doit ni compter deux fois une étape ni dupliquer une ligne du
+cockpit. Là où sa table ne tient pas déjà l'unicité, une clé par fait
+(l'identifiant du message) la tient. La porte `events-tracked` couvre les
+nouveaux abonnés.
+
+**E6a ✅ bâti le 2026-12-18, pour quatre des six faits.** `company.step_reached`
+(clé `…:<companyId>:<step>`, sept émetteurs, dont `ingestKbis` partagé par les deux dépôts de KBIS),
+`order.abandoned`, `support.requested`, `support.handled` partent par la boîte
+d'envoi dans l'unité de travail de leur état ; leurs abonnés sont
+`lfc.growth.record-company-step-reached`, `lfc.growth.record-order-abandoned`,
+`lfc.growth.record-support-requested`, `lfc.growth.record-support-handled`.
+L'idempotence d'un message rejoué est tenue par la clé d'idempotence que
+chaque abonné passait déjà au journal (unique en base) : aucune migration.
+Deux faits restent en mémoire, le tableau ci-dessus était faux pour eux
+(relevé le 2026-12-18) :
+
+- `CompanyDeclaredEvent` a un second abonné hors de la croissance,
+  `on-company-declared-resolve-naf.handler.ts` (le code NAF), qui écoute aussi
+  `CompanySiretSetEvent` ;
+- `OrderReadyEvent` a déjà un jumeau durable, `OrderReadyFact`
+  (`order.ready`, clé `order.ready:<orderId>[:r<rang>]`, abonné : le courriel
+  « prête »). Un second fait durable du même nom et de la même clé ne s'écrirait
+  pas (`ON CONFLICT (key) DO NOTHING`) ; il faut décider d'enrichir la charge
+  de `OrderReadyFact` et d'y abonner la croissance, ou d'un autre nom.
+
+**E6b — les trois faits partagés, plus tard.** Un fait ne peut pas être à la
+fois durable pour la croissance et en mémoire pour la fidélité sans deux
+émissions qui divergeraient. Passer `UserRegistered` et `GuestAccountClaimed`
+en durables change le crédit de points : relevé d'idempotence de la fidélité
+et `vitruve` avant le bâti (argent). `OrderPlaced` a six émetteurs et un
+abonné métier : même exigence.
 
 ## 8. Les ports entre blocs — inventaire (2026-10-04)
 

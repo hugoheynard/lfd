@@ -3,7 +3,6 @@ import { CommerceOrderCancelledFact } from "../../../../delivery/channels/commer
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
-import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { CardPaymentCancellation } from "../../../../payment/channels/requests/index.js";
@@ -74,7 +73,6 @@ export class AbandonOrderHandler implements ICommandHandler<AbandonOrderCommand,
     private readonly orders: OrderReader,
     private readonly repository: OrderRepository,
     private readonly cards: OrderCardCancellation,
-    private readonly events: DomainEventPublisher,
     private readonly unitOfWork: UnitOfWork,
     private readonly vouchers: LoyaltyVoucherRedemption,
     private readonly clock: Clock,
@@ -95,37 +93,31 @@ export class AbandonOrderHandler implements ICommandHandler<AbandonOrderCommand,
       this.ensureIntentDead(outcome, command.orderId);
     }
 
-    const written = await this.abandon(command.orderId, owned.loyaltyVoucherId);
-    if (written === null) {
-      return;
-    }
-    this.events.publish(
-      new OrderAbandonedEvent(
-        command.orderId,
-        owned.view.orderNumber,
-        owned.placedByUserId,
-        written,
-      ),
-    );
+    await this.abandon(command.orderId, owned);
   }
 
   /**
-   * L'écriture, la libération du bon si elle a annulé, et le fait durable
-   * `order.payment_failed` (cause `abandoned`) — ensemble ou pas du tout.
-   * Le fait partait en mémoire après la transaction jusqu'au 2026-10-10
-   * (lot E4b) : un redémarrage entre les deux perdait la cloche du pro.
+   * L'écriture, la libération du bon si elle a annulé, et les faits durables
+   * `order.payment_failed` (cause `abandoned`) et `order.abandoned` (le témoin
+   * du journal) — ensemble ou pas du tout : un redémarrage entre l'écriture et
+   * ses faits ne perd ni la cloche du pro, ni la trace de l'abandon.
    */
-  private async abandon(
-    orderId: string,
-    voucherId: string | null,
-  ): Promise<AbandonedSettlement | null> {
+  private async abandon(orderId: string, owned: OwnedOrder): Promise<AbandonedSettlement | null> {
     return this.unitOfWork.run(async () => {
       const written = await this.repository.markAbandoned(orderId);
-      if (written === "cancelled" && voucherId !== null) {
-        await this.vouchers.release(voucherId, this.clock.now());
+      if (written === "cancelled" && owned.loyaltyVoucherId !== null) {
+        await this.vouchers.release(owned.loyaltyVoucherId, this.clock.now());
       }
       if (written !== null) {
         await this.durable.publish(new OrderPaymentFailedEvent(orderId, "abandoned").durableFact());
+        await this.durable.publish(
+          new OrderAbandonedEvent(
+            orderId,
+            owned.view.orderNumber,
+            owned.placedByUserId,
+            written,
+          ).durableFact(),
+        );
       }
       if (written === "cancelled") {
         // La livraison sort la commande de son transfert prévu (lot T2) : même transaction.

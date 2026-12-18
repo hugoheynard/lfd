@@ -55,6 +55,7 @@ import {
 } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -145,7 +146,14 @@ describe("rejouer un geste du client qui ne change rien", () => {
 
   it("l'adresse de facturation (ni fait, ni étape d'activation)", async () => {
     const b = build();
-    const handler = new SaveBillingAddressHandler(b.member, b.addresses, b.events, b.uow, b.names);
+    const handler = new SaveBillingAddressHandler(
+      b.member,
+      b.addresses,
+      b.events,
+      b.uow,
+      b.names,
+      new RecordingDurable(),
+    );
     await expectReplayIsNoop(b, () =>
       handler.execute(new SaveBillingAddressCommand("u1", "c1", BILLING)),
     );
@@ -234,7 +242,13 @@ describe("rejouer un geste du staff qui ne change rien", () => {
 
   it("la facturation, une adresse de livraison, l'adresse par défaut", async () => {
     const b = build();
-    const billing = new SaveBillingAddressByStaffHandler(b.addresses, b.events, b.uow, b.names);
+    const billing = new SaveBillingAddressByStaffHandler(
+      b.addresses,
+      b.events,
+      b.uow,
+      b.names,
+      new RecordingDurable(),
+    );
     await expectReplayIsNoop(b, () =>
       billing.execute(new SaveBillingAddressByStaffCommand("c1", BILLING)),
     );
@@ -268,6 +282,7 @@ describe("rejouer un geste du staff qui ne change rien", () => {
       new FixedNatureNeighbours(),
       NATURE_CLOCK,
       new KnownInHousePayers(),
+      new RecordingDurable(),
     );
     const payload = {
       enseigne: "Marais Café",

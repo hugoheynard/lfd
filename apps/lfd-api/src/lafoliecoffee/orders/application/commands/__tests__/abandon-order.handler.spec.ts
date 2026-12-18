@@ -1,6 +1,5 @@
 import type { OrderStatus, PaymentStatus } from "@lfd/contracts";
 
-import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import type { CardPaymentCancellation } from "../../../../../payment/channels/requests/index.js";
 import {
   OrderAbandonNotAuthorError,
@@ -100,7 +99,6 @@ function build(scenario: Scenario = {}) {
   const repository = new AbandonRepository(
     scenario.written === undefined ? "cancelled" : scenario.written,
   );
-  const events = new RecordingPublisher();
   const reader = new OneOrderReader({
     view: orderView(scenario.status ?? "placed", scenario.payment ?? "pending"),
     companyId: scenario.companyId ?? null,
@@ -120,24 +118,22 @@ function build(scenario: Scenario = {}) {
     reader,
     repository,
     gateway,
-    events,
     new DirectUnitOfWork(),
     vouchers,
     new FixedClock(new Date(0)),
     durable,
   );
   const abandon = (actor = "u1") => handler.execute(new AbandonOrderCommand(actor, "order_1"));
-  return { abandon, gateway, repository, events, vouchers, durable };
+  return { abandon, gateway, repository, vouchers, durable };
 }
 
 describe("AbandonOrderHandler — l'ordre des gestes", () => {
   /**
-   * Lot E4b (2026-10-10) : le règlement mort s'écrit DURABLE dans l'unité de
-   * travail de l'abandon ; seul l'acte (journal, croissance) part encore en
-   * mémoire.
+   * Le règlement mort et l'acte (le témoin du journal) s'écrivent DURABLES
+   * dans l'unité de travail de l'abandon.
    */
-  it("annule l'intention chez Stripe, PUIS écrit avec le fait durable, puis publie l'acte", async () => {
-    const { abandon, gateway, repository, events, durable } = build();
+  it("annule l'intention chez Stripe, PUIS écrit avec ses faits durables", async () => {
+    const { abandon, gateway, repository, durable } = build();
 
     await abandon();
 
@@ -150,15 +146,13 @@ describe("AbandonOrderHandler — l'ordre des gestes", () => {
         key: "order.payment_failed:order_1:abandoned",
         payload: { orderId: "order_1", cause: "abandoned" },
       },
+      new OrderAbandonedEvent("order_1", "ORD-4812", "u1", "cancelled").durableFact(),
       // Annulée : la livraison la sort de son transfert prévu (lot T2).
       {
         type: "commerce.order_cancelled",
         key: "commerce.order_cancelled:order_1",
         payload: { orderId: "order_1" },
       },
-    ]);
-    expect(events.published).toEqual([
-      new OrderAbandonedEvent("order_1", "ORD-4812", "u1", "cancelled"),
     ]);
   });
 
@@ -171,7 +165,7 @@ describe("AbandonOrderHandler — l'ordre des gestes", () => {
   });
 
   it("rapporte ce que la base a écrit — un pro garde sa commande, son règlement tombe", async () => {
-    const { abandon, events, durable } = build({
+    const { abandon, durable } = build({
       written: "failed",
       companyId: "cmp_1",
       role: "orders",
@@ -182,18 +176,15 @@ describe("AbandonOrderHandler — l'ordre des gestes", () => {
 
     expect(durable.facts).toEqual([
       new OrderPaymentFailedEvent("order_1", "abandoned").durableFact(),
-    ]);
-    expect(events.published).toEqual([
-      new OrderAbandonedEvent("order_1", "ORD-4812", "u1", "failed"),
+      new OrderAbandonedEvent("order_1", "ORD-4812", "u1", "failed").durableFact(),
     ]);
   });
 
   it("ne publie rien quand la base n'a rien franchi (second clic d'un pro)", async () => {
-    const { abandon, events, durable } = build({ written: null, payment: "failed" });
+    const { abandon, durable } = build({ written: null, payment: "failed" });
 
     await abandon();
 
-    expect(events.published).toEqual([]);
     expect(durable.facts).toEqual([]);
   });
 
@@ -243,11 +234,10 @@ describe("AbandonOrderHandler — les issues de Stripe qui interdisent d'écrire
     [{ kind: "in_progress" } as const, OrderPaymentInProgressError],
     [{ kind: "unavailable", reason: "ECONNRESET" } as const, OrderAbandonUnavailableError],
   ])("%o → refus nommé, rien d'écrit, rien de publié", async (outcome, error) => {
-    const { abandon, repository, events, durable } = build({ outcome });
+    const { abandon, repository, durable } = build({ outcome });
 
     await expect(abandon()).rejects.toBeInstanceOf(error);
     expect(repository.abandoned).toEqual([]);
-    expect(events.published).toEqual([]);
     expect(durable.facts).toEqual([]);
   });
 });

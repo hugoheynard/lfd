@@ -22,6 +22,7 @@ import { StaffDirectory, type StaffIdentity } from "../../../domain/ports/staff-
 import { randomUUID } from "node:crypto";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 const PDF = Buffer.from("%PDF-1.4\nx", "latin1");
 const DEPOSITED_AT = new Date("2026-02-03T10:00:00Z");
@@ -97,6 +98,7 @@ describe("UploadKbisHandler", () => {
         new FixedIdGenerator("deposit"),
         new DirectUnitOfWork(),
         inMemoryIntents(),
+        new RecordingDurable(),
       ),
       saved,
       company,

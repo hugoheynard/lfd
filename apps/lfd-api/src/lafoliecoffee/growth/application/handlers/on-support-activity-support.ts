@@ -12,9 +12,6 @@
  * différents, le délai ne se reconstituerait plus.
  */
 
-/** Le libellé de suivi des deux abonnés auprès du travail de fond. */
-export const SUPPORT_ACTIVITY_WORK = "on-support-activity";
-
 /** Sur quoi porte l'entrée de journal : la société, ou à défaut la personne. */
 export function subjectOf(
   companyId: string | null,

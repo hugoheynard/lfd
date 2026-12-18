@@ -1,5 +1,5 @@
-import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
-import type { JournaledEvent } from "../../../../../platform/journal/journal-fact.js";
+import type { DurableFact } from "../../../../../platform/outbox/durable-event.js";
+import { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
 import type { ActivationSupportPayload } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -54,22 +54,19 @@ function supportRepo(hasOpen: boolean, recorder?: { recorded: number }): Support
   } satisfies SupportRequestRepository;
 }
 
-/** Publieur doublé : on capture ce qui est publié best-effort ; la trace n'est pas attendue. */
-class CapturingPublisher extends DomainEventPublisher {
+/** La boîte d'envoi doublée : on relit chaque fait comme l'abonné le relira. */
+class CapturingPublisher extends DurablePublisher {
   constructor(private readonly published: unknown[]) {
     super();
   }
 
-  publish(event: object): void {
-    this.published.push(event);
-  }
-
-  publishTraced(_event: JournaledEvent): Promise<void> {
-    return Promise.reject(new Error("non appelé : la demande de support est best-effort"));
+  publish(fact: DurableFact): Promise<void> {
+    this.published.push(SupportRequestedEvent.fromPayload(fact.payload));
+    return Promise.resolve();
   }
 }
 
-function eventBus(published: unknown[]): DomainEventPublisher {
+function eventBus(published: unknown[]): DurablePublisher {
   return new CapturingPublisher(published);
 }
 

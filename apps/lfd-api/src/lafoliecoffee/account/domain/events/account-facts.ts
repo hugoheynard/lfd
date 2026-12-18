@@ -25,9 +25,10 @@ import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
  * §3, décision 1) — sans coordonnées (`member-acts.event.ts`).
  *
  * **Les faits du parcours** (`declared`, `step_reached`) décrivent l'entonnoir
- * d'inscription. Ils restent best-effort, via leurs abonnés : les perdre
- * dégrade une statistique d'entonnoir, bloquer une inscription sur un hoquet
- * d'`INSERT` dégraderait le service.
+ * d'inscription. Ils s'écrivent par leurs abonnés : une table analytique
+ * indisponible ne bloque pas une inscription. `step_reached` part par la boîte
+ * d'envoi, dans la transaction de la pièce : il n'est pas perdu au redémarrage ;
+ * `declared` part encore en mémoire.
  */
 export const ACCOUNT_FACTS = {
   /** Le client s'est déclaré (`via` dit par qui : lui-même, ou le staff). */

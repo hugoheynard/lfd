@@ -1,30 +1,33 @@
-import { EventsHandler, type IEventHandler } from "@nestjs/cqrs";
+import { Injectable } from "@nestjs/common";
 
-import { SupportRequestedEvent } from "../../../account/domain/events/support-requested.event.js";
+import type { DurableDelivery } from "../../../../platform/outbox/durable-event.js";
+import {
+  DurableHandler,
+  type DurableSubscriber,
+} from "../../../../platform/outbox/durable-handler.js";
+import {
+  SUPPORT_REQUESTED,
+  SupportRequestedEvent,
+} from "../../../account/domain/events/support-requested.event.js";
 import { ACTIVITY_TYPES } from "../../domain/activity-event.js";
 import { ActivityRecorder } from "../../domain/ports/activity-recorder.js";
-import { BackgroundWork } from "../../../../platform/events/background-work.js";
-import { labelOf, SUPPORT_ACTIVITY_WORK, subjectOf } from "./on-support-activity-support.js";
+import { labelOf, subjectOf } from "./on-support-activity-support.js";
+
+/** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */
+export const RECORD_SUPPORT_REQUESTED = "lfc.growth.record-support-requested";
 
 /**
  * Journalise le **dépôt** d'une demande de contact — le premier des deux
  * instants dont l'écart fait le délai de traitement (voir
- * `on-support-activity-support.ts`).
+ * `on-support-activity-support.ts`). La clé par demande tient un message rejoué.
  */
-@EventsHandler(SupportRequestedEvent)
-export class OnSupportRequested implements IEventHandler<SupportRequestedEvent> {
-  constructor(
-    private readonly recorder: ActivityRecorder,
-    private readonly work: BackgroundWork,
-  ) {}
+@Injectable()
+@DurableHandler({ type: SUPPORT_REQUESTED, subscriber: RECORD_SUPPORT_REQUESTED })
+export class OnSupportRequested implements DurableSubscriber {
+  constructor(private readonly recorder: ActivityRecorder) {}
 
-  handle(event: SupportRequestedEvent): void {
-    // **Suivi** : cet abonné tourne hors de la requête HTTP. Sans cette
-    // inscription, personne — ni la prod, ni un test — ne sait quand il a fini.
-    void this.work.track(this.run(event), SUPPORT_ACTIVITY_WORK);
-  }
-
-  private async run(event: SupportRequestedEvent): Promise<void> {
+  async handle(delivery: DurableDelivery): Promise<void> {
+    const event = SupportRequestedEvent.fromPayload(delivery.payload);
     await this.recorder.record({
       type: ACTIVITY_TYPES.supportRequested,
       ...subjectOf(event.companyId, event.requestedByUserId),

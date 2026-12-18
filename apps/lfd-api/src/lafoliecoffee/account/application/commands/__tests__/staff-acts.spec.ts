@@ -26,6 +26,7 @@ import { COMPANY_LABEL, journalNames } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /**
  * **Ce que le staff inscrit quand il touche au compte d'un client.**
@@ -156,21 +157,25 @@ describe("Les actes du staff au journal", () => {
 
   /**
    * Deux natures dans le même geste : l'acte du staff est TRACÉ (bloquant), la
-   * pièce d'activation reste un fait d'entonnoir publié best-effort. Les
-   * confondre ferait échouer une saisie d'adresse sur une statistique.
+   * pièce d'activation part par la boîte d'envoi, que son abonné de la
+   * croissance écrit ensuite. Les confondre ferait échouer une saisie
+   * d'adresse sur une statistique.
    */
-  it("sépare l'acte tracé de la pièce d'activation, qui reste best-effort", async () => {
+  it("sépare l'acte tracé de la pièce d'activation, écrite dans la boîte d'envoi", async () => {
     const events = new RecordingPublisher();
+    const durable = new RecordingDurable();
 
     await new SaveBillingAddressByStaffHandler(
       addresses(),
       events,
       new DirectUnitOfWork(),
       journalNames(companies(), addresses()),
+      durable,
     ).execute(new SaveBillingAddressByStaffCommand("c1", BILLING));
 
     expect(events.factTypes()).toEqual(["company.billing_address_saved"]);
-    expect(events.published).toHaveLength(2);
+    expect(events.published).toHaveLength(1);
+    expect(durable.facts.map((fact) => fact.key)).toEqual(["company.step_reached:c1:billing"]);
   });
 
   /** Régression : un double clic ajoutait deux adresses de livraison, deux faits. */
@@ -186,6 +191,7 @@ describe("Les actes du staff au journal", () => {
       journalNames(companies(), book),
       silentGestures(),
       inMemoryIntents(),
+      new RecordingDurable(),
     );
     const key = randomUUID();
 
@@ -213,6 +219,7 @@ describe("Les actes du staff au journal", () => {
       journalNames(companies(), book),
       silentGestures(),
       inMemoryIntents(),
+      new RecordingDurable(),
     ).execute(new AddDeliveryAddressByStaffCommand("c1", DELIVERY, "staff_1", randomUUID()));
 
     // L'identifiant rendu est bien celui qui part au journal : sans lui, on

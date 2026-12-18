@@ -1,6 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { DeliveryAddressAddedByMemberEvent } from "../../domain/events/member-acts.event.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
@@ -54,6 +55,7 @@ export class AddDeliveryAddressHandler implements ICommandHandler<
     private readonly names: AccountJournalNames,
     private readonly gestures: SiteGesturePublisher,
     private readonly intents: OncePerIntent,
+    private readonly durable: DurablePublisher,
   ) {}
 
   async execute(command: AddDeliveryAddressCommand): Promise<string> {
@@ -107,11 +109,12 @@ export class AddDeliveryAddressHandler implements ICommandHandler<
           command.payload,
         ),
       );
+      // Pièce d'activation « livraison » franchie (une fois par société et étape).
+      await this.durable.publish(
+        new CompanyStepReachedEvent(company.id, company.name, "delivery").durableFact(),
+      );
       await seal(addressId);
     });
-
-    // Pièce d'activation « livraison » franchie (journal idempotent par étape).
-    this.events.publish(new CompanyStepReachedEvent(company.id, company.name, "delivery"));
     return addressId;
   }
 }

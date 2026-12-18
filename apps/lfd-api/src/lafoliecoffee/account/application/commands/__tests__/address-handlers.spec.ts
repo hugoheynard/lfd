@@ -40,6 +40,7 @@ import { withSlotList } from "../../../domain/services/delivery-slot-list.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /** Publisher doublé : ignore (les étapes d'activation ne sont pas l'objet de ce spec). */
 /** Fabrique un publisher doublé frais. */
@@ -188,6 +189,7 @@ describe("handlers d'adresses — les murs member / admin", () => {
       events(),
       new DirectUnitOfWork(),
       journalNames(companiesReturningSample()),
+      new RecordingDurable(),
     ).execute(new SaveBillingAddressCommand("u1", "c1", BILLING));
     expect(recorder.writes).toEqual(["billing"]);
   });
@@ -205,6 +207,7 @@ describe("handlers d'adresses — les murs member / admin", () => {
       journalNames(companiesReturningSample()),
       silentGestures(),
       inMemoryIntents(),
+      new RecordingDurable(),
     );
     const key = randomUUID();
 
@@ -230,6 +233,7 @@ describe("handlers d'adresses — les murs member / admin", () => {
         journalNames(companiesReturningSample()),
         silentGestures(),
         inMemoryIntents(),
+        new RecordingDurable(),
       ).execute(new AddDeliveryAddressCommand("u1", "c1", DELIVERY, randomUUID())),
     ).rejects.toBeInstanceOf(CompanyNotFoundError);
     expect(recorder.writes).toEqual([]);
@@ -250,6 +254,7 @@ describe("handlers d'adresses — les murs member / admin", () => {
       journalNames(companiesReturningSample()),
       silentGestures(),
       inMemoryIntents(),
+      new RecordingDurable(),
     );
   }
 
@@ -319,6 +324,7 @@ describe("handlers d'adresses — les murs member / admin", () => {
       names,
       silentGestures(),
       inMemoryIntents(),
+      new RecordingDurable(),
     ).execute(new AddDeliveryAddressCommand("u1", "c1", DELIVERY, randomUUID()));
     await new UpdateDeliveryAddressHandler(
       admin,

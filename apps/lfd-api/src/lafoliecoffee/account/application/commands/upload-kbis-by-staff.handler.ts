@@ -3,6 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { Clock } from "../../../../platform/time/clock.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { KbisUploadedByStaffEvent } from "../../domain/events/staff-acts.event.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { DocumentStore } from "../../../../platform/storage/document-store.js";
@@ -45,6 +46,7 @@ export class UploadKbisByStaffHandler implements ICommandHandler<UploadKbisBySta
     private readonly ids: IdGenerator,
     private readonly uow: UnitOfWork,
     private readonly intents: OncePerIntent,
+    private readonly durable: DurablePublisher,
   ) {}
 
   execute(command: UploadKbisByStaffCommand): Promise<void> {
@@ -68,7 +70,7 @@ export class UploadKbisByStaffHandler implements ICommandHandler<UploadKbisBySta
     return {
       store: this.store,
       companies: this.companies,
-      events: this.events,
+      durable: this.durable,
       clock: this.clock,
       ids: this.ids,
       uow: this.uow,

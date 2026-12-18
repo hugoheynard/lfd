@@ -1,7 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
-import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { SupportRequestedEvent } from "../../domain/events/support-requested.event.js";
 
@@ -27,10 +27,9 @@ const SUPPORT_GESTURE = "account.request-activation-support";
  * prospect qui n'a rien encore déclaré, et c'est précisément qui on veut capter.
  *
  * `@sans-journal` le fait existe déjà, et il n'a qu'un seul auteur :
- * `support.requested`, écrit par son abonné (`on-support-activity`) avec le
- * canal demandé, jamais la coordonnée.
- * Ce fait-là reste best-effort, hors de la transaction, comme les faits de
- * commande (plan du journal, lot 1 ; décidé le 2026-09-19).
+ * `support.requested`, écrit par son abonné de la croissance avec le canal
+ * demandé, jamais la coordonnée. Le fait part dans la boîte d'envoi, dans la
+ * transaction du dépôt : la demande et sa trace tombent ensemble.
  *
  * **Une fois par intention** : la clé de l'écran est réclamée avant
  * l'écriture et scellée dans sa transaction ; un double envoi rend la demande déjà déposée, sans en déposer une seconde ni écrire deux fois à l'équipe — y compris deux clics simultanés, que la seule lecture « une demande ouverte ? » ne sépare pas.
@@ -47,7 +46,7 @@ export class RequestActivationSupportHandler implements ICommandHandler<
   constructor(
     private readonly memberships: MembershipReader,
     private readonly support: SupportRequestRepository,
-    private readonly events: DomainEventPublisher,
+    private readonly durable: DurablePublisher,
     private readonly clock: Clock,
     private readonly names: AccountJournalNames,
     private readonly uow: UnitOfWork,
@@ -87,27 +86,26 @@ export class RequestActivationSupportHandler implements ICommandHandler<
     }
 
     const subjectLabel = await this.names.supportSubject(companyId, command.actorUserId);
-    // La demande de contact et le courriel à l'équipe tombent ensemble (S2b,
-    // `plan-service-e-mails.md`) : l'e-mail part après la validation, par le
-    // bloc `mail`, et un échec de la demande d'e-mail annule le dépôt.
+    // La demande de contact, le courriel à l'équipe et le fait du journal
+    // tombent ensemble (S2b, `plan-service-e-mails.md`) : l'e-mail part après
+    // la validation, par le bloc `mail`, et un échec de la demande d'e-mail
+    // annule le dépôt.
     const id = await this.uow.run(async () => {
       const recorded = await this.support.record(command.actorUserId, command.payload);
       await this.mail.request(recorded, subjectLabel);
+      await this.durable.publish(
+        new SupportRequestedEvent(
+          recorded,
+          companyId,
+          command.actorUserId,
+          subjectLabel,
+          command.payload.channel,
+          this.clock.now(),
+        ).durableFact(),
+      );
       await seal(recorded);
       return recorded;
     });
-    // Publié APRÈS l'écriture : le journal est une projection, jamais une
-    // condition de la transaction métier.
-    this.events.publish(
-      new SupportRequestedEvent(
-        id,
-        companyId,
-        command.actorUserId,
-        subjectLabel,
-        command.payload.channel,
-        this.clock.now(),
-      ),
-    );
     return id;
   }
 }

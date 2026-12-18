@@ -17,6 +17,7 @@ import { UpdatePrimaryContactByStaffHandler } from "../update-primary-contact-by
 import { AddressReaderWithA1, InMemoryCompanies } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
+import { RecordingDurable } from "./durable-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -66,6 +67,7 @@ function build() {
         new FixedNatureNeighbours(),
         NATURE_CLOCK,
         new KnownInHousePayers(),
+        new RecordingDurable(),
       ).execute(new UpdateIdentityByStaffCommand("c1", IDENTITY, revision)),
     contact: (revision) =>
       new UpdatePrimaryContactByStaffHandler(

@@ -1,6 +1,6 @@
 import type { Clock } from "../../../../platform/time/clock.js";
 import type { IdGenerator } from "../../../../platform/id/id-generator.js";
-import type { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
+import type { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import type { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
 import { CompanyStepReachedEvent } from "../../domain/events/company-step-reached.event.js";
@@ -13,7 +13,7 @@ import { ScannedDocument } from "../../../../platform/shared/documents/scanned-d
 export interface KbisIngestionPorts {
   readonly store: DocumentStore;
   readonly companies: CompanyRepository;
-  readonly events: DomainEventPublisher;
+  readonly durable: DurablePublisher;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly uow: UnitOfWork;
@@ -33,7 +33,8 @@ export interface KbisUpload {
  *
  * Extrait pour être partagé par le chemin **client** (mur membre) et le chemin
  * **staff** (Porte B) : la séquence — et son invariant d'ordre — n'est écrite
- * qu'une fois. Publie la pièce d'activation « KBIS » (journal idempotent par étape).
+ * qu'une fois. Publie la pièce d'activation « KBIS » dans la même transaction
+ * (une fois par société et étape).
  *
  * `record` reçoit la société **nommée**, DANS la transaction des métadonnées :
  * l'appelant y trace le dépôt sous son nom du moment et y scelle son
@@ -61,7 +62,7 @@ export async function ingestKbis(
     bytes: file.bytes,
     contentType: file.contentType,
   });
-  const displayName = await ports.uow.run(async () => {
+  await ports.uow.run(async () => {
     const company = await ports.companies.load(companyId);
     if (company === null) {
       throw new CompanyNotFoundError(companyId);
@@ -77,10 +78,10 @@ export async function ingestKbis(
     });
     await ports.companies.save(company);
     await record(companyNamed(companyId, company));
-    return company.displayName();
+    await ports.durable.publish(
+      new CompanyStepReachedEvent(companyId, company.displayName(), "kbis").durableFact(),
+    );
   });
-
-  ports.events.publish(new CompanyStepReachedEvent(companyId, displayName, "kbis"));
 }
 
 /**
