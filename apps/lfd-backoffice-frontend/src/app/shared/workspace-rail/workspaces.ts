@@ -438,6 +438,15 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     needs: 'lfc_order_settings:read',
   },
   {
+    // La liste que propose la saisie particulier au comptoir (`plan-modes-de-reglement-particulier.md`, § 2).
+    key: 'commandes-applications-tierces',
+    label: 'Applications tierces',
+    link: '/reglages/commandes/applications-tierces',
+    icon: 'phone',
+    section: 'Commandes',
+    needs: 'lfc_order_settings:read',
+  },
+  {
     key: 'commandes-annulation',
     label: 'Annulation de commande',
     link: '/reglages/commandes/annulation',
@@ -1018,7 +1027,7 @@ export const ANALYTICS_VIEWS: readonly WorkspaceView[] = [
   },
   {
     key: 'a-regler-en-boutique',
-    label: 'À régler en boutique',
+    label: 'Réglées hors système',
     link: '/analytics/a-regler-en-boutique',
     icon: 'store',
     needs: 'b2b_growth:read',

@@ -89,6 +89,7 @@ import {
   settlementRefundOf,
   settlementRefusalOf,
 } from '../revision-refusals';
+import { outsideSettlementGapOf } from '../outside-settlement-gap';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -335,6 +336,15 @@ export class ModifierCommandePage {
   protected readonly settlementRefusal = computed(() => {
     const quote = this.quote();
     return quote === null ? null : settlementRefusalOf(quote);
+  });
+
+  /** Une commande prépayée hors système : l'écart se règle ailleurs, rien n'est noté ici. */
+  protected readonly outsideSettlementGap = computed(() => {
+    const quote = this.quote();
+    const order = this.order();
+    return quote === null || order === null
+      ? null
+      : outsideSettlementGapOf(order.settlement, quote.differenceCents);
   });
 
   /** Une baisse carte : ce qui sera remboursé au client, à valider quand même (plan S1). */

@@ -30,6 +30,14 @@ describe('placedByLines', () => {
     const anonymous = { ...PRO, customer: { ...PRO.customer, firstName: '', lastName: ' ' } };
     expect(placedByLines({ placedBy: anonymous }).person).toBe('chef@halles.fr');
   });
+
+  it('sans adresse, l’e-mail vaut `null` et la personne n’est jamais vide', () => {
+    const bare = { ...PRO, customer: { ...PRO.customer, firstName: '', lastName: '', email: '' } };
+    expect(placedByLines({ placedBy: bare })).toMatchObject({
+      person: 'Sans nom ni adresse',
+      email: null,
+    });
+  });
 });
 
 describe('entryStepOf — qui a pris la commande', () => {
@@ -98,6 +106,27 @@ describe('OrderPlacedByComponent — la carte Contact', () => {
     expect(el.textContent).not.toContain('Les Halles');
     expect(el.textContent).not.toContain('saisie par');
     expect(el.textContent).not.toContain('Prise par');
+  });
+
+  it('dit « pas d’adresse » pour une fiche sans e-mail, sans lien vide', () => {
+    const el = render(
+      adminOrder({ placedBy: { ...PRO, customer: { ...PRO.customer, email: '' } } }),
+    );
+    expect(el.querySelector('[data-placed-by-email] a')).toBeNull();
+    expect(el.querySelector('[data-placed-by-no-email]')?.textContent).toContain('Pas d’adresse');
+  });
+
+  it('dit que l’application tierce prévient le client, et seulement pour elle', () => {
+    expect(
+      render(adminOrder({ settlement: 'third_party_app' })).querySelector(
+        '[data-placed-by-third-party]',
+      )?.textContent,
+    ).toContain('L’application tierce prévient le client');
+    expect(
+      render(adminOrder({ settlement: 'shop_till_prepaid' })).querySelector(
+        '[data-placed-by-third-party]',
+      ),
+    ).toBeNull();
   });
 
   it('ne dit rien du téléphone quand il manque', () => {

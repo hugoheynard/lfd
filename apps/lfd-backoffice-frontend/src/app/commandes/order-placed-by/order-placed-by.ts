@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { AdminOrderView } from '@lfd/contracts';
-import { FoldCardComponent, FoldIconComponent, FoldLinkComponent } from 'fold-ng';
+import {
+  FoldCalloutComponent,
+  FoldCardComponent,
+  FoldIconComponent,
+  FoldLinkComponent,
+} from 'fold-ng';
 import { SectionTitle } from '@lfd/b2b-ui/order';
 
 import type { OrderEntryStep } from '@lfd/b2b-ui/order';
@@ -11,20 +16,25 @@ import { customerActorLine } from '../order-trail';
 export interface PlacedByLines {
   /** « Prénom Nom » du client, ou son e-mail s'il n'a pas de nom. */
   readonly person: string;
-  readonly email: string;
+  /**
+   * `null` : une fiche particulier ouverte au comptoir sans adresse (la chaîne
+   * vide, `plan-modes-de-reglement-particulier.md`, § 5) — la carte dit alors
+   * « pas d'adresse » plutôt qu'un lien vide.
+   */
+  readonly email: string | null;
   readonly phone: string | null;
 }
+
+/** Ce qu'on lit d'une personne sans nom ni adresse : jamais un vide. */
+const NO_ADDRESS = 'Sans nom ni adresse';
 
 /** Met en mots le contact. Sans nom, la personne se dit par son e-mail. */
 export function placedByLines(order: Pick<AdminOrderView, 'placedBy'>): PlacedByLines {
   const { customer } = order.placedBy;
+  const email = customer.email.trim() === '' ? null : customer.email;
   const name = `${customer.firstName} ${customer.lastName}`.trim();
-  const person = name === '' ? customer.email : name;
-  return {
-    person,
-    email: customer.email,
-    phone: customer.phone,
-  };
+  const person = name === '' ? (email ?? NO_ADDRESS) : name;
+  return { person, email, phone: customer.phone };
 }
 
 /**
@@ -60,7 +70,13 @@ export function entryStepOf(
 @Component({
   selector: 'app-order-placed-by',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionTitle, FoldCardComponent, FoldIconComponent, FoldLinkComponent],
+  imports: [
+    SectionTitle,
+    FoldCalloutComponent,
+    FoldCardComponent,
+    FoldIconComponent,
+    FoldLinkComponent,
+  ],
   templateUrl: './order-placed-by.html',
   styleUrl: './order-placed-by.scss',
 })
@@ -68,4 +84,12 @@ export class OrderPlacedByComponent {
   readonly order = input.required<AdminOrderView>();
 
   protected readonly lines = computed(() => placedByLines(this.order()));
+  /**
+   * Réglée par une application tierce : c'est elle qui tient la relation, et
+   * aucun e-mail ne part de chez nous vers le client
+   * (`plan-modes-de-reglement-particulier.md`, § 6 bis).
+   */
+  protected readonly thirdPartyTellsCustomer = computed(
+    () => this.order().settlement === 'third_party_app',
+  );
 }

@@ -61,7 +61,7 @@ export const analyticsRoutes: Routes = [
         // Un suivi À PART du CA web
         // (`commande-particulier-reglee-en-boutique.md`, § 4.2).
         path: 'a-regler-en-boutique',
-        title: 'À régler en boutique — LFC B2B admin',
+        title: 'Commandes réglées hors système — LFC B2B admin',
         loadComponent: () =>
           import('./a-regler-en-boutique/shop-till-orders-page/shop-till-orders-page').then(
             (m) => m.ShopTillOrdersPage,

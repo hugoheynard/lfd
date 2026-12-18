@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { instantToLocal } from '@lfd/contracts';
-import { type ShopTillOrdersReportView } from '@lfd/backoffice-contracts';
+import {
+  type OutsideSettlementGroup,
+  type ShopTillOrdersReportView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
@@ -15,19 +18,25 @@ import {
 } from 'fold-ng';
 
 import { currentMonthPeriod } from '../../sur-mesure/made-to-order-format';
-import { SHOP_TILL_COLUMNS, shopTillRowKey } from '../shop-till-orders-format';
+import {
+  outsideGroupKey,
+  outsideGroupTitle,
+  SHOP_TILL_COLUMNS,
+  shopTillRowKey,
+} from '../shop-till-orders-format';
 import { ShopTillOrdersService } from '../shop-till-orders.service';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
- * **Analytics › À régler en boutique** — les commandes notées au comptoir,
- * réglées à la caisse de la boutique (`commande-particulier-reglee-en-boutique.md`,
- * § 4.2), sous `b2b_growth:read`.
+ * **Analytics › Commandes réglées hors système** — les commandes notées au
+ * comptoir et réglées ailleurs que chez nous (`commande-particulier-reglee-en-boutique.md`,
+ * § 4.2 ; `plan-modes-de-reglement-particulier.md`, § 1), sous `b2b_growth:read`.
+ * Une carte par groupe que le serveur ventile : un mode, puis une application.
  *
  * Un suivi À PART : le CA web ne les compte pas, et aucun total d'ici ne s'y
  * ajoute. Les montants sont commandés et remis, jamais encaissés — la caisse
- * de la boutique encaisse, notre système ne le sait pas.
+ * de la boutique ou l'application encaisse, notre système ne le sait pas.
  */
 @Component({
   selector: 'app-shop-till-orders-page',
@@ -51,10 +60,15 @@ export class ShopTillOrdersPage {
 
   protected readonly columns = SHOP_TILL_COLUMNS;
   protected readonly rowKey = shopTillRowKey;
+  protected readonly groupKey = outsideGroupKey;
+  protected readonly groupTitle = outsideGroupTitle;
   protected readonly from = signal('');
   protected readonly to = signal('');
   protected readonly state = signal<LoadState>('loading');
   protected readonly report = signal<ShopTillOrdersReportView | null>(null);
+  protected readonly groups = computed<readonly OutsideSettlementGroup[]>(
+    () => this.report()?.groups ?? [],
+  );
   /** Le refus du serveur sur la période (400), dit tel quel ; le dernier rapport reste. */
   protected readonly refusal = signal<string | null>(null);
 

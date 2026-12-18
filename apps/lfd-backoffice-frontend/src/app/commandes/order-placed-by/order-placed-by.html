@@ -5,13 +5,22 @@
     <p class="person" data-placed-by-person>{{ l.person }}</p>
     <p class="reach" data-placed-by-email>
       <fold-icon name="mail" size="sm" tone="muted" aria-hidden="true" />
-      <fold-link [href]="'mailto:' + l.email">{{ l.email }}</fold-link>
+      @if (l.email; as email) {
+        <fold-link [href]="'mailto:' + email">{{ email }}</fold-link>
+      } @else {
+        <span data-placed-by-no-email>Pas d’adresse — aucun e-mail envoyé</span>
+      }
     </p>
     @if (l.phone; as phone) {
       <p class="reach" data-placed-by-phone>
         <fold-icon name="phone" size="sm" tone="muted" aria-hidden="true" />
         <fold-link [href]="'tel:' + phone">{{ phone }}</fold-link>
       </p>
+    }
+    @if (thirdPartyTellsCustomer()) {
+      <fold-callout appearance="inset" variant="info" data-placed-by-third-party>
+        L’application tierce prévient le client : aucun e-mail ne part de chez nous.
+      </fold-callout>
     }
   </div>
 </fold-card>
