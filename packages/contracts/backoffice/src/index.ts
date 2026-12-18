@@ -652,11 +652,13 @@ export {
   packingAllReadyBodySchema,
   packingFoundBodySchema,
   packingProblemBodySchema,
+  packingShortfallBodySchema,
 } from "./packing-simple-gestures.js";
 export type {
   PackingAllReadyBody,
   PackingFoundBody,
   PackingProblemBody,
+  PackingShortfallBody,
 } from "./packing-simple-gestures.js";
 export type { WorkshopWaitingOrders } from "./production-worksheet.js";
 export type { WorkshopLineProblem } from "./production-worksheet.js";

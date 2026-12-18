@@ -147,3 +147,32 @@ describe("OrderShortfall.reportForDecision — le signal posé au comptoir (2026
     expect(() => none().reportForDecision(T1, [])).toThrow(EmptyShortfallError);
   });
 });
+
+describe("OrderShortfall — les options dites par le coliseur", () => {
+  const SAID = [{ groupName: "Tranchage", choiceLabel: "tranché", quantity: 1 }];
+
+  function reported(): OrderShortfall {
+    const shortfall = OrderShortfall.fromSnapshot({
+      orderId: "ord_1",
+      rank: 1,
+      reference: "ORD-0001",
+      reportedAt: null,
+      lines: null,
+      clearedAt: null,
+    });
+    shortfall.report(new Date(1_000), [{ sku: "PAI", due: 4, packed: 3, missingOptions: SAID }]);
+    return shortfall;
+  }
+
+  it("le comptoir relit le même bac : ce que le coliseur a dit reste", () => {
+    const shortfall = reported();
+    shortfall.reportForDecision(new Date(2_000), [{ sku: "PAI", due: 4, packed: 3 }]);
+    expect(shortfall.pending?.lines[0]?.missingOptions).toEqual(SAID);
+  });
+
+  it("le bac a changé : ce qui avait été dit ne vaut plus", () => {
+    const shortfall = reported();
+    shortfall.reportForDecision(new Date(2_000), [{ sku: "PAI", due: 4, packed: 2 }]);
+    expect(shortfall.pending?.lines[0]).toEqual({ sku: "PAI", due: 4, packed: 2 });
+  });
+});

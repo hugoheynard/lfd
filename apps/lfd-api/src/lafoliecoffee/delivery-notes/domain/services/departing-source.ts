@@ -7,7 +7,7 @@ import { DecisionOutsideOrderError } from "../errors/delivery-note-errors.js";
 import type { DeliveryNoteSourceLine } from "../value-objects/delivery-note-line.js";
 import { DeliveryNoteTerms } from "../value-objects/delivery-note-terms.js";
 import { ensureGesturesHold, wordingOf } from "./departing-gestures.js";
-import { departingOptionChoices } from "./departing-options.js";
+import { departingOptionChoices, withoutMissingOptions } from "./departing-options.js";
 import { exactDepartureOf } from "./exact-departure.js";
 import { gesturedLinesOf } from "./gestured-lines.js";
 
@@ -57,12 +57,13 @@ export function departingSourceOf<T extends DeliveryNoteSource>(
     throw new DecisionOutsideOrderError(order.orderNumber, over[0]);
   }
   const { adjustments, gestures = [] } = decision;
+  const ordered = order.lines.map((line) => withoutMissingOptions(line, decision.departing));
   ensureGesturesHold(order.orderNumber, decision.departing, gestures, wordingOf(order));
   if (adjustments.exact !== null) {
     if (gestures.length > 0) {
       throw new GestureOnTaxIncludedOrderError(order.orderNumber);
     }
-    const departing = order.lines.map((line, i) => withDepartingOptions(line, quantities[i] ?? 0));
+    const departing = ordered.map((line, i) => withDepartingOptions(line, quantities[i] ?? 0));
     const exact = exactDepartureOf({
       orderNumber: order.orderNumber,
       lines: departing,
@@ -71,7 +72,7 @@ export function departingSourceOf<T extends DeliveryNoteSource>(
     });
     return { ...order, lines: exact.lines, terms: exact.terms, departureDecided: true };
   }
-  const lines = gesturedLinesOf(order.lines, quantities, decision.departing, gestures, reducedLine);
+  const lines = gesturedLinesOf(ordered, quantities, decision.departing, gestures, reducedLine);
   const terms = DeliveryNoteTerms.composePartial({
     orderNumber: order.orderNumber,
     lines,

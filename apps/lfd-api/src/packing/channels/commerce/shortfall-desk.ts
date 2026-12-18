@@ -1,7 +1,11 @@
+import type { MissingLineOption } from "./packing-shortfall-reported.event.js";
+
 /** Une quantité qui part, par article — ce que le commerce a décidé. */
 export interface DepartingLine {
   readonly sku: string;
   readonly quantity: number;
+  /** Les options des pièces manquantes, rendues telles que le signal les disait. */
+  readonly missingOptions?: readonly MissingLineOption[] | undefined;
 }
 
 /**

@@ -33,6 +33,7 @@
   <span class="wl-name">{{ line().productName }}</span>
   <span class="wl-tags">
     <span class="wl-container">{{ container() }}</span>
+    <app-option-mention [line]="line()" />
     @if (late()) {
       <fold-badge class="wl-late" variant="alert" radius="square" [content]="lateLabel()" />
     }

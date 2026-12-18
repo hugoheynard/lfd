@@ -24,6 +24,7 @@ import {
 import type { LinePending } from '../outbox/workshop-outbox';
 import { SaleQuantityPipe } from '../../../shared/sale-quantity/sale-quantity.pipe';
 import { WorkshopKeypadOpener } from '../openers/workshop-keypad-opener';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /** Paliers par rangée de la barre, au plus. */
 const STEPS_PER_ROW = 2;
@@ -61,6 +62,7 @@ const SEGMENT_SCALE = 100;
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldMeterComponent,
+    OptionMention,
   ],
   templateUrl: './worksheet-line.html',
   styleUrl: './worksheet-line.scss',

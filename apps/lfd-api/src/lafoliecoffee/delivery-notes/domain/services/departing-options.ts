@@ -1,3 +1,4 @@
+import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { carriedOptionChoices } from "../../../orders/revision/domain/services/carried-option-choices.js";
 import type {
   DeliveryNoteLineOption,
@@ -26,6 +27,34 @@ export function departingOptionChoices(
   return quantity === 0
     ? []
     : carriedOptionChoices({ saleUnit: line.saleUnit, optionChoices: options }, quantity);
+}
+
+/**
+ * **La ligne sans les options des pièces restées** — quand le coliseur les a
+ * dites (§ 3.5) : le bon porte alors exactement le complément du reliquat, et
+ * le plafond de {@link departingOptionChoices} n'a plus rien à retirer.
+ *
+ * Une ligne qui part entière ne change pas : la règle, appliquée à un bon déjà
+ * réduit, ne retire rien une seconde fois.
+ */
+export function withoutMissingOptions(
+  line: DeliveryNoteSourceLine,
+  departing: readonly DepartingQuantity[],
+): DeliveryNoteSourceLine {
+  const decided = departing.find((candidate) => candidate.sku === line.sku);
+  const missing = decided?.missingOptions;
+  if (decided === undefined || missing === undefined || decided.quantity >= line.quantity) {
+    return line;
+  }
+  const left = (line.optionChoices ?? [])
+    .map((option) => {
+      const gone = missing.find(
+        (said) => said.groupName === option.groupName && said.choiceLabel === option.choiceLabel,
+      );
+      return { ...option, quantity: option.quantity - (gone?.quantity ?? 0) };
+    })
+    .filter((option) => option.quantity > 0);
+  return line.optionChoices === undefined ? line : { ...line, optionChoices: left };
 }
 
 /** Les mêmes options, dans le même ordre : clés et quantités. */

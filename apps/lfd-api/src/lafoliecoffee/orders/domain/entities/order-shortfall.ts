@@ -4,11 +4,20 @@ import {
   ShortfallSignalOutrunError,
 } from "../errors/order-shortfall-errors.js";
 
+/** Combien des pièces manquantes portent ce choix, par ses libellés figés. */
+export interface MissingOption {
+  readonly groupName: string;
+  readonly choiceLabel: string;
+  readonly quantity: number;
+}
+
 /** Une ligne de la commande au signalement : la quantité due et ce qui est au bac. */
 export interface ShortfallQuantity {
   readonly sku: string;
   readonly due: number;
   readonly packed: number;
+  /** Les options des pièces manquantes, dites par le coliseur ; absent : rien de dit. */
+  readonly missingOptions?: readonly MissingOption[];
 }
 
 /** L'état tel que l'adaptateur l'écrit et le relit. */
@@ -157,13 +166,31 @@ export class OrderShortfall {
    * e2e, deux requêtes dans la même ms en vrai), la comparaison stricte
    * renvoyait `signal_outrun` selon que le fait du poste était déjà livré.
    *
+   * Le comptoir ne dit rien des options : ce que le coliseur en avait dit
+   * reste, sur une ligne dont les quantités n'ont pas bougé.
+   *
    * @throws {EmptyShortfallError} @throws {ShortfallSignalOutrunError} un fait
    * plus récent est déjà connu, ou la décision est déjà prise.
    */
   reportForDecision(at: Date, lines: readonly ShortfallQuantity[]): void {
-    if (!this.place(at, lines, true)) {
+    if (
+      !this.place(
+        at,
+        lines.map((line) => this.withSaidOptions(line)),
+        true,
+      )
+    ) {
       throw new ShortfallSignalOutrunError(this.reference);
     }
+  }
+
+  private withSaidOptions(line: ShortfallQuantity): ShortfallQuantity {
+    const known = this.linesValue?.find(
+      (said) => said.sku === line.sku && said.due === line.due && said.packed === line.packed,
+    );
+    return line.missingOptions !== undefined || known?.missingOptions === undefined
+      ? line
+      : { ...line, missingOptions: known.missingOptions };
   }
 
   /**

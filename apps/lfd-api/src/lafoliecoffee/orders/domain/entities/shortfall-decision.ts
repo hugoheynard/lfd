@@ -11,12 +11,18 @@ import {
   departingOf,
   shipmentLabelOf,
 } from "../services/shortfall-decidability.js";
-import type { OrderShortfall } from "./order-shortfall.js";
+import type { MissingOption, OrderShortfall } from "./order-shortfall.js";
 
 /** Ce qui part, par article : la quantité au bac au signal décidé. */
 export interface DepartingQuantity {
   readonly sku: string;
   readonly quantity: number;
+  /**
+   * Les options des pièces qui ne partent PAS, dites par le coliseur : le bon
+   * les retire, le reliquat les reprend. Absent : la règle d'office (« sans »
+   * d'abord).
+   */
+  readonly missingOptions?: readonly MissingOption[];
 }
 
 /** Un terme d'argent de la commande, et si la règle qui l'a produit est figée. */

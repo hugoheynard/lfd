@@ -94,12 +94,16 @@ export class PackingSimpleClose {
       confirmLabel: 'Prévenir le superviseur',
       needsOne: false,
       lines: this.linesOf(sheet, 'ordered'),
-      submit: (quantities) =>
+      submit: (quantities, missingOptions) =>
         this.gestures.reportProblem(sheet, {
-          lines: sheet.lines.map((line) => ({
-            sku: line.sku,
-            present: quantities.get(line.sku) ?? 0,
-          })),
+          lines: sheet.lines.map((line) => {
+            const options = missingOptions?.get(line.sku);
+            return {
+              sku: line.sku,
+              present: quantities.get(line.sku) ?? 0,
+              ...(options === undefined ? {} : { missingOptions: options }),
+            };
+          }),
         }),
     });
   }
@@ -128,6 +132,8 @@ export class PackingSimpleClose {
       saleUnit: line.saleUnit,
       max: line.quantity,
       initial: start === 'ordered' ? line.quantity : 0,
+      // « Pièces retrouvées » ne parle pas d'options : seule l'absence en pose la question.
+      ...(start === 'ordered' ? { options: line.options } : {}),
     }));
   }
 

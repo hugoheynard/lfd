@@ -1,0 +1,19 @@
+<fieldset class="mof-group">
+  <legend class="mof-question">{{ question() }}</legend>
+  @for (option of options(); track option.groupName + '|' + option.choiceLabel) {
+    <fold-number-input
+      [attr.data-missing-option]="option.choiceLabel"
+      [label]="option.groupName + ' : ' + option.choiceLabel"
+      spinner="plusminus"
+      controls="outside"
+      [min]="0"
+      [max]="option.max"
+      [integer]="true"
+      [value]="option.quantity"
+      (valueChange)="answers().set(line(), option, $event)"
+    />
+  }
+  @if (problem(); as said) {
+    <fold-callout variant="warning" data-missing-options-problem>{{ said }}</fold-callout>
+  }
+</fieldset>

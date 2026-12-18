@@ -1,0 +1,4 @@
+/* Sans option, l'hôte ne prend aucune place dans la rangée qui le porte. */
+:host {
+  display: contents;
+}

@@ -2,6 +2,10 @@ import type { Prisma } from "../../../../platform/database/client/client.js";
 import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 import { Backorder, type BackorderState } from "../domain/entities/backorder.js";
 import { BackorderLine } from "../domain/value-objects/backorder-line.js";
+import {
+  missingOptionsField,
+  missingOptionsRead,
+} from "../../infrastructure/missing-options.json.js";
 
 /** Les colonnes que l'agrégat relit. */
 export const BACKORDER_SELECT = {
@@ -67,17 +71,24 @@ function linesOf(id: string, raw: Prisma.JsonValue): BackorderLine[] {
         "une ligne n'a pas d'article, de quantité ou d'unité",
       );
     }
-    return BackorderLine.of({ sku, quantity, saleUnit });
+    const said = missingOptionsRead(item["missingOptions"]);
+    if (said === null) {
+      throw new BackorderRowUnreadableError(id, "les options d'une ligne sont illisibles");
+    }
+    return BackorderLine.of({ sku, quantity, saleUnit, options: said.missingOptions });
   });
 }
 
 /** Les lignes → le `jsonb`, dans les clés de la colonne. */
 export function backorderLinesJson(
   lines: readonly BackorderLine[],
-): { sku: string; quantity: number; sale_unit: string }[] {
+): ({ sku: string; quantity: number; sale_unit: string } & ReturnType<
+  typeof missingOptionsField
+>)[] {
   return lines.map((line) => ({
     sku: line.sku,
     quantity: line.quantity,
     sale_unit: line.saleUnit,
+    ...missingOptionsField(line.options),
   }));
 }

@@ -10,6 +10,7 @@ import {
   type DecidedDeparture,
 } from "../domain/ports/shortfall-decision.reader.js";
 import { FROZEN_ADJUSTMENT_SELECT, frozenAdjustmentsOf } from "./order-money-columns.js";
+import { missingOptionsRead } from "./missing-options.json.js";
 
 /** La colonne `departing` n'a pas la forme que l'adaptateur de la décision écrit. */
 export class DepartingUnreadableError extends TechnicalError {
@@ -22,7 +23,7 @@ export class DepartingUnreadableError extends TechnicalError {
   }
 }
 
-/** Relit `[{ sku, quantity }]`. @throws {DepartingUnreadableError} */
+/** Relit `[{ sku, quantity, missingOptions? }]`. @throws {DepartingUnreadableError} */
 export function departingOf(
   orderId: string,
   value: Prisma.JsonValue,
@@ -38,7 +39,11 @@ export function departingOf(
     if (typeof sku !== "string" || typeof quantity !== "number") {
       throw new DepartingUnreadableError(orderId);
     }
-    return { sku, quantity };
+    const options = missingOptionsRead(entry["missingOptions"]);
+    if (options === null) {
+      throw new DepartingUnreadableError(orderId);
+    }
+    return { sku, quantity, ...options };
   });
 }
 

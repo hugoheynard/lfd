@@ -18,6 +18,13 @@
         [value]="quantityOf(line.sku)"
         (valueChange)="setQuantity(line.sku, $event)"
       />
+      @if (askedOf(line.sku); as short) {
+        <app-missing-options-fields
+          [line]="short"
+          [answers]="answers"
+          [attr.data-missing-options]="line.sku"
+        />
+      }
     }
   </form>
 </fold-panel-body>

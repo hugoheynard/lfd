@@ -1,6 +1,9 @@
 # Plan — les options de commande (« tranché »), gratuites d'abord
 
-> ✅ **G1→G4 bâtis le 2026-11-27, sur `dev`, pas en production.** Demandé
+> ✅ **G1→G4 bâtis le 2026-11-27, en production** (vérifié le 2026-12-16 :
+> les quatre commits sont dans `main`, déploiement vert). **G5 bâti le
+> 2026-12-16, sur `dev`** : les options aux écrans des postes, et celles des
+> pièces manquantes dites par le coliseur (§ 3.5). Demandé
 > par Hugo le 2026-11-19 : « ajouter des options du produit, par exemple
 > tranché pour le pain ». Hugo a décidé le 2026-11-19 : **les options
 > gratuites d'abord** ; aucun montant ne bouge, le payant aura sa propre
@@ -87,6 +90,9 @@ lecture.
   `production/channels/commerce/`, colonne `options` (jsonb) sur
   `ProductionOrderLine`. La fiche d'atelier : « 4 pains de campagne, dont
   2 tranchés ». Le compte à produire ne change pas.
+- **Le dossier du jour** additionne les options au récapitulatif (« dont 12
+  tranché ») et dans chaque case du tableau par heure : les seuils du commerce
+  (`DueThresholdsReader`) portent les options de leur quantité.
 - **Le colisage** reçoit la même mention dans sa liste ; ses clés ne
   changent pas.
 - **Le bon de livraison** porte la mention ; un départ partiel la plafonne à
@@ -94,8 +100,44 @@ lecture.
   poids, la mention suit la ligne entière.
 - **La facture** ne change pas.
 
+### 3.5 Aux écrans des postes, et quand une pièce manque (G5)
+
+La fiche d'atelier et le colisage affichent la mention sous le nom du produit
+(`app-option-mention`), avec les mots des papiers (`staffOptionMention`,
+`@lfd/b2b-ui/line-options`).
+
+**4 pains dont 2 tranchés, 1 manque : était-il tranché ?** Seul le coliseur le
+voit. « Problème » (colisage simple) et « Manque des produits » (colisage en
+contenants) lui posent la question quand la réponse ne se devine pas, avec la
+règle d'office pour proposition. Quand toutes les pièces portent l'option, ou
+qu'aucune n'est là, rien n'est demandé.
+
+```mermaid
+flowchart LR
+  K["Colisage<br/>3 au bac, 1 manque<br/>le manquant était tranché"] -->|packing.shortfall_reported| S["Commerce<br/>signal, puis décision"]
+  S --> B["Bon de livraison<br/>3 pains, dont 1 tranché"]
+  S --> R["Reliquat<br/>1 pain tranché"]
+  S --> F["Feuille de colisage<br/>réduite à ce qui part"]
+```
+
+- `missingOptions` (`{ groupName, choiceLabel, quantity }`, le compte **des
+  pièces manquantes**) suit la ligne dans le fait, `order_shortfall.lines`,
+  `order_shortfall_decision.departing` et `backorder.lines` : des `jsonb`,
+  aucune migration. Absent = rien n'a été dit, la règle d'office s'applique
+  (le « sans » d'abord) ; `[]` = aucune pièce manquante n'avait d'option.
+- `missingOptionsOf` (`apps/lfd-api/src/packing/domain/services/missing-options.ts`) tient
+  l'invariant : le manque et le bac se partagent exactement les options de la
+  commande. Au poids, rien n'est demandé.
+- Le colisage ne connaît que les libellés figés : le commerce retrouve le
+  choix par eux.
+- Le départ décidé au comptoir ne pose pas la question : il garde ce que le
+  coliseur avait dit si les quantités n'ont pas bougé, sinon la règle d'office.
+
 ## 4. Les décisions
 
+- **Hugo, 2026-12-16** : un reliquat garde la règle d'office, et le coliseur
+  peut la corriger (§ 3.5) ; la mention reste « Tranchage : 2 × tranché » pour
+  l'équipe, aux écrans comme sur les papiers.
 - **Hugo, 2026-11-19** : options gratuites d'abord ; le supplément payant
   plus tard, avec sa propre conception (§ 7).
 - **Hugo, 2026-11-19** : une déclinaison vendue au poids accepte les
@@ -132,6 +174,9 @@ lecture.
   la pièce, un compteur « Dont tranché » par choix, borné par ce que le groupe
   laisse ; au poids, une case qui vaut pour toute la ligne. Diminuer la
   quantité réduit d'abord le « sans ».
+- **Demandé par Hugo le 2026-12-16** : la **fiche produit** de la boutique les
+  propose aussi, sous « Options disponibles », avec le même sélecteur. Elles
+  sont du même brouillon que la quantité : le bouton du pied pose les deux.
 - **Décidé au lot G4, 2026-11-27** : les écrans lisent les options par une
   route à part du rayon (`GET /shop/catalogue/options`, sans jeton,
   `?audience=pro` pour la visite pro ; `GET /shop/catalogue/options/mine`,
@@ -144,38 +189,44 @@ lecture.
 
 ## 5. Les lots
 
-| Lot | Ce qu'il fait                                                                                                      | État                    |
-| --- | ------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| G1  | Référentiel : groupes, choix, activation par fiche (au poids comme à la pièce) ; écrans du référentiel ; fait v19. | ✅ `ace43cac8` + écrans |
-| G2  | Commerce : miroir par audience ; options sur la ligne, `order_line_option`, empreinte, révision.                   | ✅ `ccf716ff0`          |
-| G3  | Fournil, colisage, bon de livraison : la mention ; le reliquat recopie les options.                                | ✅ `94d211b74`          |
-| G4  | Écrans : boutique et saisie par l'équipe (sur la ligne), panier enregistré, détail de commande.                    | ✅ `f65cd66d5`          |
+| Lot | Ce qu'il fait                                                                                                         | État                    |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| G1  | Référentiel : groupes, choix, activation par fiche (au poids comme à la pièce) ; écrans du référentiel ; fait v19.    | ✅ `ace43cac8` + écrans |
+| G2  | Commerce : miroir par audience ; options sur la ligne, `order_line_option`, empreinte, révision.                      | ✅ `ccf716ff0`          |
+| G3  | Fournil, colisage, bon de livraison : la mention ; le reliquat recopie les options.                                   | ✅ `94d211b74`          |
+| G4  | Écrans : boutique et saisie par l'équipe (sur la ligne), panier enregistré, détail de commande.                       | ✅ `f65cd66d5`          |
+| G5  | Écrans du fournil et du colisage : la mention ; les options des pièces manquantes, du colisage au bon et au reliquat. | 🟦 sur `dev`            |
 
 Trois migrations additives (`20261127100000`, `20261127120000`,
-`20261127150000`) ; `lecteur-de-migrations` avant `main`.
+`20261127150000`) ; G5 n'en a pas.
 
 ## 6. Ce qui reste
 
-- **Non vérifié** : `pnpm test` à la racine et `lint:gates` en entier n'ont
-  pas tourné (choix de Hugo, 2026-11-27) ; chaque lot a passé ses tests
-  ciblés, ses e2e et ses portes.
 - **À trancher** :
-  - un reliquat ne sait pas quelles pièces manquaient : il retire d'abord le
-    « sans », comme le bon (4 pains dont 2 tranchés, 1 manquant → « dont 1
-    tranché ») ;
-  - un départ incomplet au colisage ne plafonne pas les options de la
-    feuille, quand le bon les plafonne ;
-  - la mention s'écrit « Tranchage : 2 × tranché », pas « dont 2 tranchés » ;
+  - un départ incomplet décidé sans que le coliseur ait parlé des options (au
+    comptoir) ne les plafonne pas sur la feuille de colisage, quand le bon les
+    plafonne ;
+  - un livré corrigé après la remise (`delivered_correction`) redit les
+    quantités sans les options manquantes : le bon corrigé revient à la règle
+    d'office ;
   - aucun verrou entre l'archive d'un groupe et son activation (au pire, une
     activation sur un groupe archivé, que le fait n'émet pas) ; aucune
     unicité du nom d'un groupe.
-- **Pas fait** : le pro ne voit pas les options de ses commandes passées dans
-  la boutique (l'écran ne montre pas les lignes d'un pro) ; pas de choix sur
-  la fiche produit ni à la saisie du comptoir pour un particulier ; une
-  lecture des options en échec laisse la ligne partir sans option, sans
-  message ; la réception d'un réassort reste sans option.
+- **Pas fait** :
+  - l'écran « Modifier une commande » ne propose pas les options (le serveur
+    sait les changer ; celles de la commande sont gardées) ;
+  - les paniers récurrents et le planificateur ne gardent que l'article et la
+    quantité : leurs commandes partent sans option ;
+  - « Recommander » (accueil de la boutique) reprend les articles sans leurs
+    options ;
+  - le bon de commande n'imprime pas les options ;
+  - le pro ne voit pas les options de ses commandes passées dans la boutique
+    (l'écran ne montre pas les lignes d'un pro) ; pas de choix
+    à la saisie du comptoir pour un particulier ; une lecture des
+    options en échec laisse la ligne partir sans option, sans message ; la
+    réception d'un réassort reste sans option.
 - **Doc** : ce plan reste cité par une centaine de commentaires ; il deviendra
-  une doc d'état au présent quand le chantier sera déployé.
+  une doc d'état au présent quand le chantier sera fini.
 
 ## 7. Le supplément payant, pour plus tard
 

@@ -10,11 +10,23 @@ import {
 /** Nom stable du fait, clé de routage vers `@DurableHandler`. */
 export const PACKING_SHORTFALL_REPORTED = "packing.shortfall_reported";
 
+/** Combien des pièces manquantes portent ce choix (« 1 × tranché »). */
+export interface MissingLineOption {
+  readonly groupName: string;
+  readonly choiceLabel: string;
+  readonly quantity: number;
+}
+
 /** Une ligne de la commande au signalement : due, et réellement au bac. */
 export interface ShortfallReportedLine {
   readonly sku: string;
   readonly due: number;
   readonly packed: number;
+  /**
+   * Les options des pièces manquantes, dites par le coliseur ; `[]` = aucune.
+   * Absent : il n'en a rien dit (ou le fait est d'avant le champ).
+   */
+  readonly missingOptions?: readonly MissingLineOption[];
 }
 
 /**
@@ -58,7 +70,7 @@ export class PackingShortfallReportedEvent implements DurableEvent {
         reference: this.reference,
         reportedAt: this.reportedAt.toISOString(),
         reportedBy: this.reportedBy,
-        lines: this.lines.map((line) => ({ sku: line.sku, due: line.due, packed: line.packed })),
+        lines: this.lines.map(reportedLineOf),
       },
     };
   }
@@ -96,6 +108,24 @@ export class PackingShortfallReportedEvent implements DurableEvent {
   }
 }
 
+/** Une ligne réduite aux champs du fait ; sans options dites, le champ n'y est pas. */
+export function reportedLineOf(line: ShortfallReportedLine): ShortfallReportedLine {
+  return {
+    sku: line.sku,
+    due: line.due,
+    packed: line.packed,
+    ...(line.missingOptions === undefined
+      ? {}
+      : {
+          missingOptions: line.missingOptions.map(({ groupName, choiceLabel, quantity }) => ({
+            groupName,
+            choiceLabel,
+            quantity,
+          })),
+        }),
+  };
+}
+
 function countOf(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
 }
@@ -108,7 +138,29 @@ function lineOf(value: unknown): ShortfallReportedLine | null {
   const sku = textOf(record["sku"]);
   const due = countOf(record["due"]);
   const packed = countOf(record["packed"]);
-  return sku === null || due === null || packed === null ? null : { sku, due, packed };
+  const raw = record["missingOptions"];
+  const missingOptions = raw === undefined ? undefined : missingOptionsFrom(raw);
+  if (sku === null || due === null || packed === null || missingOptions === null) {
+    return null;
+  }
+  return { sku, due, packed, ...(missingOptions === undefined ? {} : { missingOptions }) };
+}
+
+/** Relit des options de pièces manquantes ; `null` : la forme n'est pas la bonne. */
+export function missingOptionsFrom(value: unknown): readonly MissingLineOption[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const options = value.flatMap((item: unknown): MissingLineOption[] => {
+    const record = recordOf(item);
+    const groupName = textOf(record?.["groupName"]);
+    const choiceLabel = textOf(record?.["choiceLabel"]);
+    const quantity = countOf(record?.["quantity"]);
+    return groupName === null || choiceLabel === null || quantity === null
+      ? []
+      : [{ groupName, choiceLabel, quantity }];
+  });
+  return options.length === value.length ? options : null;
 }
 
 function linesOf(value: unknown): readonly ShortfallReportedLine[] | null {

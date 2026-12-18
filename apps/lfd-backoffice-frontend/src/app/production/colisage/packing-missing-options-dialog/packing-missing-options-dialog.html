@@ -1,0 +1,36 @@
+<fold-panel-header
+  title="Manque des produits"
+  subtitle="Dites les options des pièces qui manquent : le bon et le reliquat les suivront."
+  closeLabel="Fermer"
+/>
+
+<fold-panel-body>
+  <form class="pmo-form" (submit)="$event.preventDefault(); confirm()">
+    @if (refusal(); as refusal) {
+      <fold-callout variant="alert" data-missing-options-refusal>{{ refusal }}</fold-callout>
+    }
+    @for (line of asked(); track line.sku) {
+      <app-missing-options-fields
+        [line]="line"
+        [answers]="answers"
+        [attr.data-missing-options]="line.sku"
+      />
+    }
+  </form>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    [disabled]="data().busy() || !confirmable()"
+    [loading]="data().busy()"
+    (click)="confirm()"
+    data-confirm-missing-options
+  >
+    Demander une décision
+  </button>
+</fold-panel-footer>

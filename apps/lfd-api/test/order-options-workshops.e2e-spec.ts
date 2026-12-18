@@ -1,4 +1,5 @@
 import type { AdminPlacedOrderResponse } from "@lfd/contracts";
+import { ulid } from "ulid";
 
 import {
   CompanyStatus,
@@ -190,6 +191,44 @@ describe("les options aux ateliers (G3)", () => {
       select: { quantity: true },
     });
     expect(count.quantity).toBe(4);
+  });
+
+  it("un pain manque : le coliseur dit s'il était tranché, le bon et le reliquat suivent", async () => {
+    const at = await scene();
+    const orderId = await placedFor(at, [{ sku: SKU, quantity: 4, optionChoices: [SLICED(2)] }]);
+    await closePlan();
+    await staff()
+      .put(`/admin/production/worksheet/${DAY}/lines/${SKU}/batches/${ulid()}`)
+      .send({ quantity: 4, initials: "KA" })
+      .expect(204);
+    await ctx.drain();
+    const path = `/admin/packing/${DAY}/orders/${orderId}`;
+    const problem = (quantity: number) =>
+      staff()
+        .post(`${path}/problem`)
+        .set(INTENT_KEY, freshIntent())
+        .send({ lines: [{ sku: SKU, present: 3, missingOptions: [MENTION(quantity)] }] });
+    // Deux pains tranchés ne peuvent pas manquer quand il n'en manque qu'un.
+    await problem(2).expect(409);
+    await problem(1).expect(204);
+    await ctx.drain();
+
+    await staff()
+      .post(`/admin/orders/${orderId}/shortfall-decision`)
+      .send({ remainder: "abandoned" })
+      .expect(204);
+    await ctx.drain();
+
+    const written = await workshopOptions(orderId);
+    expect(written.packing).toEqual([MENTION(1)]);
+    expect(written.note).toMatchObject([{ choice: "sliced", quantity: 1 }]);
+    const backorder = await ctx.prisma.backorder.findFirstOrThrow({
+      where: { originOrderId: orderId },
+      select: { lines: true },
+    });
+    expect(backorder.lines).toEqual([
+      { sku: SKU, quantity: 1, sale_unit: "piece", missingOptions: [MENTION(1)] },
+    ]);
   });
 
   it("une ligne sans option : `[]` partout, comme avant", async () => {

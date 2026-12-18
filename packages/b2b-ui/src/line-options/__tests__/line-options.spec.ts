@@ -1,6 +1,7 @@
 import {
   choiceCeilingOf,
   lineOptionMentions,
+  staffOptionMention,
   offeredChoicesOnly,
   optionChoicesField,
   settleLineOptions,
@@ -84,6 +85,27 @@ describe('les options d’une ligne — « dont N tranchés »', () => {
     expect(optionChoicesField([{ ...SLICED, quantity: 2 }])).toEqual({
       optionChoices: [{ ...SLICED, quantity: 2 }],
     });
+  });
+
+  it('dit à l’équipe « Tranchage : 2 × tranché », comme les papiers', () => {
+    const frozen = (quantity: number, choiceLabel = 'tranché', groupName = 'Tranchage') => ({
+      groupName,
+      choiceLabel,
+      quantity,
+    });
+    expect(staffOptionMention({ quantity: 4 }, [frozen(2)])).toBe('Tranchage : 2 × tranché');
+    expect(staffOptionMention({ quantity: 4 }, [frozen(4)])).toBe('Tranchage : tranché');
+    expect(staffOptionMention({ quantity: 1200, saleUnit: 'weight' }, [frozen(1200)])).toBe(
+      'Tranchage : tranché',
+    );
+    expect(
+      staffOptionMention({ quantity: 4 }, [
+        frozen(2),
+        frozen(1, 'en dés'),
+        frozen(1, 'sachet', 'Emballage'),
+      ]),
+    ).toBe('Tranchage : 2 × tranché, 1 × en dés · Emballage : 1 × sachet');
+    expect(staffOptionMention({ quantity: 4 })).toBe('');
   });
 
   it('dit « dont 2 tranché », et le libellé seul quand il vaut pour toute la ligne', () => {

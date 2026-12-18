@@ -259,6 +259,24 @@ describe("departingSourceOf — les options, plafonnées à ce qui part", () => 
     expect(none.lines[0]?.optionChoices).toEqual([]);
   });
 
+  it("le coliseur dit les options du pain manquant : le bon porte le complément, une seule fois", () => {
+    const order = { ...ORDER, lines: [{ ...line("PAIN", 4), optionChoices: [sliced(2)] }] };
+    const { groupName, choiceLabel } = sliced(1);
+    const leaving = (missing: number) =>
+      decided([
+        {
+          sku: "PAIN",
+          quantity: 3,
+          missingOptions: missing === 0 ? [] : [{ groupName, choiceLabel, quantity: missing }],
+        },
+      ]);
+
+    const wasSliced = departingSourceOf(order, leaving(1));
+    expect(wasSliced.lines[0]?.optionChoices).toEqual([sliced(1)]);
+    expect(departingSourceOf(wasSliced, leaving(1)).lines[0]?.optionChoices).toEqual([sliced(1)]);
+    expect(departingSourceOf(order, leaving(0)).lines[0]?.optionChoices).toEqual([sliced(2)]);
+  });
+
   it("au poids, la mention suit la ligne entière", () => {
     const byWeight = {
       ...line("SEIGLE", 1200),

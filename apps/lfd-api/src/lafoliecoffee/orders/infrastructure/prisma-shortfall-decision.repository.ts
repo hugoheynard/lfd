@@ -18,6 +18,7 @@ import {
   SHORTFALL_STATE_SELECT,
   shortfallSnapshotOf,
 } from "./prisma-order-shortfall.repository.js";
+import { missingOptionsField } from "./missing-options.json.js";
 
 const SUBJECT_SELECT = {
   id: true,
@@ -120,7 +121,11 @@ export class PrismaShortfallDecisionRepository extends ShortfallDecisionReposito
         decidedAt: state.decidedAt,
         decidedByStaffId: state.decidedBy,
         remainder: state.remainder,
-        departing: state.departing.map((line) => ({ sku: line.sku, quantity: line.quantity })),
+        departing: state.departing.map((line) => ({
+          sku: line.sku,
+          quantity: line.quantity,
+          ...missingOptionsField(line.missingOptions),
+        })),
         signalReportedAt: state.signalReportedAt,
       },
     });

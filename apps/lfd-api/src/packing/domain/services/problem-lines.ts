@@ -1,11 +1,21 @@
 import { PresentBeyondDueError } from "../errors/packing-problem-errors.js";
 import { PackingLineNotFoundError } from "../errors/packing-station-errors.js";
-import type { SheetLine } from "../entities/packing-sheet.snapshot.js";
+import type { SheetLine, SheetLineOption } from "../entities/packing-sheet.snapshot.js";
+import type { SaidMissingOptions } from "./missing-options.js";
 
 /** Ce que « Problème » dit d'un article : combien est vraiment là. */
 export interface PresentQuantity {
   readonly sku: string;
   readonly present: number;
+  /** Les options des pièces absentes, quand le coliseur les dit ; `[]` = aucune. */
+  readonly missingOptions?: readonly SheetLineOption[] | undefined;
+}
+
+/** Ce que « Problème » dit des options des pièces absentes, par article qui en parle. */
+export function saidOptionsOf(said: readonly PresentQuantity[]): readonly SaidMissingOptions[] {
+  return said.flatMap(({ sku, missingOptions }) =>
+    missingOptions === undefined ? [] : [{ sku, options: missingOptions }],
+  );
 }
 
 /** Une ligne due et ce qui en est vraiment là. */

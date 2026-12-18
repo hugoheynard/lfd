@@ -128,7 +128,7 @@
                           corrected
                         }}</span>
                       }
-                      @for (mention of optionMentions(line); track $index) {
+                      @if (optionMention(line); as mention) {
                         <span class="od-article-option" data-line-option>{{ mention }}</span>
                       }
                       <!-- **Pourquoi ce prix**, figé à la passation. Les étages qui

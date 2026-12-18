@@ -6,6 +6,7 @@ import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { LineProblemNote } from '../line-problem-note/line-problem-note';
 import { beforeLabel, steps, type TrancheLabels } from '../rules/workshop-deadlines';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /** Un palier de la ligne, dit en une pastille. */
 interface StepBadge {
@@ -24,7 +25,7 @@ interface StepBadge {
 @Component({
   selector: 'app-line-always-green',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldBadgeComponent, FoldButtonComponent, LineProblemNote],
+  imports: [FoldBadgeComponent, FoldButtonComponent, LineProblemNote, OptionMention],
   templateUrl: './line-always-green.html',
   styleUrl: './line-always-green.scss',
   host: { '[class.is-problem]': '(line().problem ?? null) !== null' },

@@ -5,6 +5,7 @@ import type { PackingLine as PackingLineView } from '@lfd/contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { AwaitingBadge } from '../../../shared/awaiting-badge/awaiting-badge';
+import { OptionMention } from '../../option-mention/option-mention';
 
 /**
  * **Une ligne de commande au colisage** — case, quantité, produit, initiales.
@@ -26,7 +27,7 @@ import { AwaitingBadge } from '../../../shared/awaiting-badge/awaiting-badge';
 @Component({
   selector: 'app-packing-line',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AwaitingBadge, FoldCheckboxComponent],
+  imports: [AwaitingBadge, FoldCheckboxComponent, OptionMention],
   templateUrl: './packing-line.html',
   styleUrl: './packing-line.scss',
   host: {

@@ -26,6 +26,7 @@ import {
   PackingSheetWithdrawnError,
 } from "../errors/packing-withdrawal-errors.js";
 import { FIRST_SHIPMENT_RANK } from "../../../production/channels/packing/index.js";
+import { missingOptionsOf, type SaidMissingOptions } from "../services/missing-options.js";
 import {
   type ShortfallRefusal,
   shortfallRefusalError,
@@ -197,16 +198,27 @@ export class PackingSheet {
    * premier ; le bac reste ouvert, mais ne se ferme plus incomplet tant que le
    * commerce n'a pas décidé (`seal`, Hugo, 2026-10-25).
    *
+   * `said` : les options des pièces manquantes, quand le coliseur les dit.
+   *
    * @throws {PackedOrderSealedError} @throws {ContainersCountedError}
+   * @throws {PackingLineNotFoundError} @throws {MissingOptionsRefusedError}
    * @throws {NothingShortError} chaque ligne due est entièrement répartie.
    */
-  reportShortfall(at: Date): readonly ShortfallLine[] {
+  reportShortfall(at: Date, said: readonly SaidMissingOptions[] = []): readonly ShortfallLine[] {
     const standing = this.shortfallStanding;
     if (standing.kind === "refused") {
       throw shortfallRefusalError(standing.refusal, this.reference);
     }
+    const missing = missingOptionsOf(
+      this.reference,
+      this.linesValue.map((line) => ({ line, packed: this.contents.allocatedOf(line.sku) })),
+      said,
+    );
     this.shortfallValue = at;
-    return standing.lines;
+    return standing.lines.map((line) => {
+      const options = missing.get(line.sku);
+      return options === undefined ? line : { ...line, missingOptions: options };
+    });
   }
 
   /**

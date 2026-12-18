@@ -3,8 +3,10 @@ import { CommandBus } from "@nestjs/cqrs";
 import {
   packingFoundBodySchema,
   packingProblemBodySchema,
+  packingShortfallBodySchema,
   type PackingFoundBody,
   type PackingProblemBody,
+  type PackingShortfallBody,
 } from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
@@ -77,10 +79,17 @@ export class PackingOrdersController {
   async reportShortfall(
     @Param("date") date: string,
     @Param("orderId") orderId: string,
+    @Body(new ZodBody(packingShortfallBodySchema)) body: PackingShortfallBody,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<ReportPackingShortfallCommand, void>(
-      new ReportPackingShortfallCommand(packingDayOf(date), orderId, staffUserId),
+      new ReportPackingShortfallCommand(
+        packingDayOf(date),
+        orderId,
+        staffUserId,
+        undefined,
+        body.missingOptions,
+      ),
     );
   }
 
