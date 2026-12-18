@@ -114,6 +114,7 @@ function toHandoverView(
     rank,
     reference: shipmentReference(subject.orderNumber, rank),
     settleAtShopTill: subject.settleAtShopTill,
+    settledOutside: subject.settledOutside,
   };
 }
 

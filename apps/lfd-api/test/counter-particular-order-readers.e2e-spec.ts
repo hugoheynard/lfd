@@ -121,6 +121,7 @@ describe("ce que l'équipe lit", () => {
     const page = jsonBody<AdminOrdersPage>(await staff().get("/admin/orders").expect(200));
 
     expect(detail.settlement).toBe("shop_till");
+    expect(detail.settledOutside).toEqual({ venue: "shop_till" });
     expect(page.rows.find((row) => row.id === orderId)?.settlement).toBe("shop_till");
   });
 
@@ -137,6 +138,7 @@ describe("ce que l'équipe lit", () => {
 
     expect(totalCents).toBeGreaterThan(0);
     expect(view.settleAtShopTill).toEqual({ totalCents });
+    expect(view.settledOutside).toEqual({ venue: "shop_till" });
     expect(view.blockedReason ?? "").not.toMatch(/pas réglée/u);
   });
 });

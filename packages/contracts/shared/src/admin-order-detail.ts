@@ -10,7 +10,7 @@ import type { OrderOfferNature } from "./admin-order.js";
 import type { AdminOrderReviewState } from "./order-review.js";
 import type { CompanyMemberRole } from "./company-member.js";
 import type { OrderSaleUnit, OrderView } from "./order.js";
-import type { OrderClientele } from "./order-handover.js";
+import type { OrderClientele, OutsideSettlementView } from "./order-handover.js";
 import type { AdminOrderRevisability } from "./order-revision.values.js";
 
 /**
@@ -161,6 +161,13 @@ export interface AdminOrderView extends OrderView {
    * ouvert. Absent d'une réponse d'avant ce champ.
    */
   readonly adjustmentTrail?: readonly AdminAdjustmentTrailEntry[];
+  /**
+   * **Réglée hors de notre système** : le mode, et pour une application
+   * tierce son nom et sa référence (`null` = « non notée ») ; `null` pour
+   * une commande réglée chez nous ou au compte. Facultatif : un serveur plus
+   * ancien ne le sert pas.
+   */
+  readonly settledOutside?: OutsideSettlementView | null;
 }
 
 /** Une commande déclarée non retirée, telle que la fiche la raconte. */

@@ -20,6 +20,7 @@ import {
 } from "@lfd/contracts";
 import type { OrderOfferReason } from "../domain/value-objects/order-offer.js";
 import { offerReasonOfRow } from "./order-offer.columns.js";
+import { outsideSettlementOf } from "./outside-settlement.view.js";
 import { orderPretaxCents } from "@lfd/money";
 import { Injectable } from "@nestjs/common";
 import { z } from "zod";
@@ -249,6 +250,9 @@ const OWNED_ORDER_SELECT = {
   clientele: true,
   entryOrigin: true,
   entryShortcut: true,
+  // `settlementVenue` est déjà dans la sélection commune.
+  thirdPartyAppName: true,
+  thirdPartyOrderReference: true,
   loyaltyVoucherId: true,
   revision: true,
   revisedAt: true,
@@ -279,6 +283,7 @@ function ownedOrderOf(row: OwnedOrderRow, reading: OrderRefundsReading): OwnedOr
     // Une commande payée prévient toujours ; une offerte, si l'équipe l'a choisi.
     customerNotified: row.offerNature === null || row.offerNotifiesCustomer === true,
     settlementVenue: row.settlementVenue,
+    settledOutside: outsideSettlementOf(row),
     ...offerOfRow(row),
     clientele: row.clientele,
     entryOrigin: orderEntryOriginOf(row),

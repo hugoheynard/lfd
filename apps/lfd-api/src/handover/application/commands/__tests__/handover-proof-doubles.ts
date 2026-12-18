@@ -130,6 +130,7 @@ export class NumberedSubjects extends HandoverSubjectReader {
             settled: true,
             awaitingShortfallDecision: false,
             settleAtShopTill: null,
+            settledOutside: null,
             fulfillmentMethod: "delivery",
             note: "",
             lines: [],

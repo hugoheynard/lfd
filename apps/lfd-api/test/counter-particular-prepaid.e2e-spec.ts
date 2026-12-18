@@ -10,7 +10,7 @@
  * référence complétée une fois sous le vrai déclencheur. Jours relatifs
  * (`serviceDay`).
  */
-import type { CreatedPickupResponse, OrderHandoverView } from "@lfd/contracts";
+import type { AdminOrderView, CreatedPickupResponse, OrderHandoverView } from "@lfd/contracts";
 import type {
   AdminOrderEstimateView,
   CounterParticularPlacedOrderResponse,
@@ -203,6 +203,39 @@ describe("le retrait", () => {
 
     expect(view.settleAtShopTill).toBeNull();
     expect(view.blockedReason ?? "").not.toMatch(/pas réglée/u);
+  });
+});
+
+describe("ce que le comptoir et la fiche disent du règlement", () => {
+  const read = async (orderId: string) => ({
+    handover: jsonBody<OrderHandoverView>(
+      await staff().get(`/admin/handover/order/${orderId}`).expect(200),
+    ),
+    detail: jsonBody<AdminOrderView>(await staff().get(`/admin/orders/${orderId}`).expect(200)),
+  });
+
+  it("prépayée en boutique : « déjà réglé en boutique »", async () => {
+    const { handover, detail } = await read(await placedAtCounter(PREPAID));
+
+    expect(handover.settledOutside).toEqual({ venue: "shop_till_prepaid" });
+    expect(detail.settledOutside).toEqual({ venue: "shop_till_prepaid" });
+  });
+
+  it("réglée par une application : son nom, la référence « non notée » puis notée", async () => {
+    const orderId = await placedAtCounter(THIRD_PARTY);
+    const before = await read(orderId);
+    await staff()
+      .post(`${ROUTE}/${orderId}/third-party-reference`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ orderReference: "UE-4471" })
+      .expect(204);
+    const after = await read(orderId);
+
+    const unnoted = { venue: "third_party_app", appName: "Uber Eats", orderReference: null };
+    expect(before.handover.settledOutside).toEqual(unnoted);
+    expect(before.detail.settledOutside).toEqual(unnoted);
+    expect(after.handover.settledOutside).toEqual({ ...unnoted, orderReference: "UE-4471" });
+    expect(after.detail.settledOutside).toEqual({ ...unnoted, orderReference: "UE-4471" });
   });
 });
 

@@ -29,6 +29,7 @@ function subject(overrides: Partial<HandoverSubject> = {}): HandoverSubject {
     settled: true,
     awaitingShortfallDecision: false,
     settleAtShopTill: null,
+    settledOutside: null,
     fulfillmentMethod: "pickup",
     note: "",
     lines: [{ sku: "VIE-001", productName: "Croissant", quantity: 2, saleUnit: "piece" }],

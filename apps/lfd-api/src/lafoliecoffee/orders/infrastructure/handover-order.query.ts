@@ -1,5 +1,10 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
-import { billingAddressPayloadSchema, isSettled, type BillingAddressPayload } from "@lfd/contracts";
+import {
+  billingAddressPayloadSchema,
+  isSettled,
+  type BillingAddressPayload,
+  type OutsideSettlementView,
+} from "@lfd/contracts";
 import { pieceTally, saleQuantity, type SaleUnit } from "@lfd/money";
 
 import { FIRST_SHIPMENT_RANK } from "../../../production/channels/commerce/index.js";
@@ -9,6 +14,7 @@ import { collectsAtHandover } from "../domain/value-objects/settlement-venue.js"
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 import { siteIdOf } from "./pickup-site.parse.js";
+import { OUTSIDE_SETTLEMENT_SELECT, outsideSettlementOf } from "./outside-settlement.view.js";
 import { abandonedOf, decisionMarkOf } from "./prisma-shortfall-aftermath.reader.js";
 import { departingOf } from "./prisma-shortfall-decision.reader.js";
 import { shortfallLinesOf } from "./prisma-order-shortfall.repository.js";
@@ -170,8 +176,9 @@ export const HANDOVER_SELECT = {
   status: true,
   // Le comptoir refuse une commande non réglée (`isSettled`, 2026-10-09).
   paymentStatus: true,
-  // Une commande à régler en boutique : le comptoir dit le TTC à encaisser.
-  settlementVenue: true,
+  // Réglée hors système : le comptoir dit le TTC à encaisser, ou qu'elle est
+  // déjà réglée — en boutique, ou par une application tierce.
+  ...OUTSIDE_SETTLEMENT_SELECT,
   totalCents: true,
   fulfillmentMethod: true,
   requestedDeliveryDate: true,
@@ -222,6 +229,7 @@ export function toHandoverSubject(row: HandoverRow): {
   readonly fulfillmentMethod: HandoverRow["fulfillmentMethod"];
   readonly note: string;
   readonly settleAtShopTill: { readonly totalCents: number } | null;
+  readonly settledOutside: OutsideSettlementView | null;
   readonly lines: readonly DepartureLine[];
 } {
   return {
@@ -243,6 +251,7 @@ export function toHandoverSubject(row: HandoverRow): {
     settleAtShopTill: collectsAtHandover(row.settlementVenue)
       ? { totalCents: row.totalCents }
       : null,
+    settledOutside: outsideSettlementOf(row),
     lines: departureOf(row).lines,
   };
 }

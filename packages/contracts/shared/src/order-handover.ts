@@ -138,12 +138,40 @@ export interface OrderHandoverView {
    * § 4.2). `null` pour toute autre commande.
    */
   readonly settleAtShopTill: ShopTillSettlementView | null;
+  /**
+   * **Réglée hors de notre système** : le mode, et pour une application tierce
+   * son nom et sa référence — le comptoir dit « déjà réglé en boutique » ou
+   * « réglé par {appli}, réf. … ». `null` : réglée chez nous ou au compte.
+   * Facultatif : additif ; le serveur le rend toujours.
+   */
+  readonly settledOutside?: OutsideSettlementView | null | undefined;
 }
 
 /** Ce que le comptoir encaissera sur la caisse de la boutique : le TTC de la commande. */
 export interface ShopTillSettlementView {
   readonly totalCents: number;
 }
+
+/**
+ * **Une commande réglée hors de notre système**, par mode
+ * (`documentation/commandes/passation/plan-modes-de-reglement-particulier.md`, § 4) :
+ *
+ * - `shop_till` — à encaisser à la caisse de la boutique, au retrait ;
+ * - `shop_till_prepaid` — déjà réglée à la caisse de la boutique ;
+ * - `third_party_app` — réglée par une application tierce : son nom figé à la
+ *   passation, et sa référence, `null` tant qu'elle n'est pas notée.
+ *
+ * Une union discriminée : un écran qui la lit par `switch` sur `venue`
+ * apprend à la compilation qu'un mode de plus existe.
+ */
+export type OutsideSettlementView =
+  | { readonly venue: "shop_till" }
+  | { readonly venue: "shop_till_prepaid" }
+  | {
+      readonly venue: "third_party_app";
+      readonly appName: string;
+      readonly orderReference: string | null;
+    };
 
 /**
  * **La file du comptoir**, pour un jour de service.

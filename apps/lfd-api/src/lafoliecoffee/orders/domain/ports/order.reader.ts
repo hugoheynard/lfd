@@ -3,6 +3,7 @@ import type {
   OrderHandoverLine,
   OrderStatus,
   OrderView,
+  OutsideSettlementView,
   AtelierSheet,
   SheetCustomer,
 } from "@lfd/contracts";
@@ -45,6 +46,12 @@ export interface OwnedOrder {
    * tierce tient la relation avec son client. Absent : `null`.
    */
   readonly settlementVenue?: SettlementVenue | null;
+  /**
+   * Le règlement hors système, dans la forme du contrat : le mode, et pour une
+   * application tierce son nom et sa référence. Hors `OrderView` : seule la
+   * fiche du back-office le lit. Absent : `null`.
+   */
+  readonly settledOutside?: OutsideSettlementView | null;
   /**
    * Le motif d'une commande offerte, absent sinon. Hors `OrderView` : seule
    * la fiche du back-office le lit, le client ne le voit jamais (le texte peut

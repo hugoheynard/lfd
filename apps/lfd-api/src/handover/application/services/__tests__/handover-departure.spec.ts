@@ -28,6 +28,7 @@ function subjectOf(orderId: string, requestedDeliveryDate: Date | null): Handove
     settled: true,
     awaitingShortfallDecision: false,
     settleAtShopTill: null,
+    settledOutside: null,
     fulfillmentMethod: "delivery",
     note: "",
     lines: [],

@@ -887,6 +887,7 @@ export type {
   OrderClientele,
   OrderHandoverLine,
   OrderHandoverView,
+  OutsideSettlementView,
   ShopTillSettlementView,
 } from "./order-handover.js";
 export {

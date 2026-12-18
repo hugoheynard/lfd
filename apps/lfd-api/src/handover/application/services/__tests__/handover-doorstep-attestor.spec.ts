@@ -48,6 +48,7 @@ function subjectOf(orderId: string, status: HandoverSubject["status"] = "ready")
     settled: true,
     awaitingShortfallDecision: false,
     settleAtShopTill: null,
+    settledOutside: null,
     fulfillmentMethod: "delivery",
     note: "",
     lines: [],
