@@ -1,6 +1,9 @@
 # Folie Event — plan du lot E2 : ouvrir les inscriptions d'un événement gratuit
 
-> 📝 **Plan, 2026-12-18. Rien n'est bâti.** Contredit par `vitruve` le 2026-12-18 ; ses
+> 🟨 **Plan, 2026-12-18. Bâti en partie sur la branche `feat/folie-event`, rien n'est
+> déployé** (2026-12-18) : E2.0 `f40e45f3b2`, E2.1 `ad19f7d17f`, E2.2 `cbeae17872`, E2.4
+> `b9d4bf9220`, E2.5 `32be29ef3b` et `11020f501f`. **Reste E2.3**, les e-mails, qui attend le
+> domaine d'envoi (§ 3, question 1), et le renvoi des billets d'E2.5. Contredit par `vitruve` le 2026-12-18 ; ses
 > objections sont traitées dans le texte. Il met en œuvre le lot E2 du
 > [`concept.md`](concept.md) (§ 13) pour le **serveur** et le back-office. La page
 > publique elle-même est le lot FE3 du plan des écrans, pas encore versé au dépôt : ce plan lui

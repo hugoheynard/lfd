@@ -1,6 +1,8 @@
 # Folie Event — plan du lot E3 : la porte
 
-> 📝 **Plan, 2026-12-18. Rien n'est bâti.** Il suit [`concept.md`](concept.md) (§ 4.4,
+> 🟨 **Plan, 2026-12-18. Bâti sur la branche `feat/folie-event`, rien n'est déployé**
+> (2026-12-18) : E3.0 `89cdbd842d`, E3.1 `aa987abe15`, E3.2 `fcf7a81b3a`, E3.3a `5c45eb7995`,
+> E3.3b `7b5c3b81ed`, E3.4 `8da923cb1a`. Il deviendra une doc d'état au passage sur `dev`. Il suit [`concept.md`](concept.md) (§ 4.4,
 > § 9, § 10) et [`plan-e2.md`](plan-e2.md). Côté **serveur et back-office** seulement :
 > l'application de scan elle-même est le lot FE4 du plan des écrans, qui la décrit
 > (§ 5). E3 se prouve par ses e2e, comme E2. Contredit par `vitruve` le 2026-12-18 :
