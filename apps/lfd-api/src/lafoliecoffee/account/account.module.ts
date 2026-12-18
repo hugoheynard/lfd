@@ -106,6 +106,11 @@ import { CounterOpenedAccountsReader } from "./domain/ports/counter-opened-accou
 import { PrismaCounterOpenedAccountsReader } from "./infrastructure/prisma-counter-opened-accounts.reader.js";
 import { SearchCounterParticularsHandler } from "./application/queries/search-counter-particulars.handler.js";
 import { RegisterCounterParticularHandler } from "./application/commands/register-counter-particular.handler.js";
+import { AddCounterParticularEmailHandler } from "./application/commands/add-counter-particular-email.handler.js";
+import { CounterParticularFileRepository } from "./domain/ports/counter-particular-file.repository.js";
+import { EmailAddressHolders } from "./domain/ports/email-address-holders.js";
+import { PrismaCounterParticularFileRepository } from "./infrastructure/prisma-counter-particular-file.repository.js";
+import { PrismaEmailAddressHolders } from "./infrastructure/prisma-email-address-holders.js";
 import { ParticularFinder } from "./domain/ports/particular-finder.js";
 import { ParticularRegistry } from "./domain/ports/particular-registry.js";
 import { PrismaParticularFinder } from "./infrastructure/prisma-particular.finder.js";
@@ -562,6 +567,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     ListCounterCustomersHandler,
     SearchCounterParticularsHandler,
     RegisterCounterParticularHandler,
+    AddCounterParticularEmailHandler,
     OpenCounterAccountHandler,
     ListCounterOpenedAccountsHandler,
     ConvertCounterAccountHandler,
@@ -575,6 +581,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CounterCustomerReader, useClass: PrismaCounterCustomerReader },
     { provide: ParticularFinder, useClass: PrismaParticularFinder },
     { provide: ParticularRegistry, useClass: PrismaParticularRegistry },
+    { provide: CounterParticularFileRepository, useClass: PrismaCounterParticularFileRepository },
+    { provide: EmailAddressHolders, useClass: PrismaEmailAddressHolders },
     // La fiche choisie est-elle un particulier ? Lu par la commande notée au comptoir.
     { provide: ParticularStandingReader, useClass: PrismaParticularStandingReader },
     { provide: PendingAccessReader, useClass: PrismaPendingAccessReader },

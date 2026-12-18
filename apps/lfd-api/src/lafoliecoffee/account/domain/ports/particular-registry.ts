@@ -19,8 +19,9 @@ export interface ParticularHolder {
  */
 export abstract class ParticularRegistry {
   /**
-   * Le particulier dont l'adresse (casse et blancs ignorés) ou le téléphone
-   * (clé de rapprochement) est déjà celui de `identity`, ou `null`.
+   * Le particulier dont l'adresse (casse et blancs ignorés, comparée seulement
+   * si `identity` en porte une) ou le téléphone (clé de rapprochement) est
+   * déjà celui de `identity`, ou `null`.
    */
   abstract holderOf(identity: ParticularIdentity): Promise<ParticularHolder | null>;
 

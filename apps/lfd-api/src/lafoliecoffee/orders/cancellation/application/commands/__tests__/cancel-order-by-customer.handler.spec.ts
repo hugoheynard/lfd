@@ -157,6 +157,42 @@ describe("CancelOrderByCustomerHandler — le délai P2 (C6.3)", () => {
   });
 });
 
+describe("CancelOrderByCustomerHandler — réglée ailleurs, annulée par la boutique", () => {
+  it("prépayée à la caisse de la boutique : refusée, la phrase renvoie à la boutique", async () => {
+    const scene = handlerOf({
+      customer: { serviceDay: SERVICE_DAY, settlementVenue: "shop_till_prepaid" },
+    });
+
+    const refusal = scene.handler.execute(by("usr_1"));
+    await expect(refusal).rejects.toBeInstanceOf(CustomerCancellationRefusedError);
+    await expect(refusal).rejects.toMatchObject({
+      message: "Cette commande a été réglée à la boutique : l'annulation se demande à la boutique.",
+    });
+    expect(scene.trace).toEqual([]);
+  });
+
+  it("prépayée par une application : refusée, sans toucher au noyau", async () => {
+    const scene = handlerOf({
+      customer: { serviceDay: SERVICE_DAY, settlementVenue: "third_party_app" },
+    });
+
+    await expect(scene.handler.execute(by("usr_1"))).rejects.toMatchObject({
+      message: expect.stringContaining("par une application") as unknown,
+    });
+    expect(scene.trace).toEqual([]);
+  });
+
+  it("à régler en boutique au retrait : le client annule lui-même", async () => {
+    const scene = handlerOf({
+      customer: { serviceDay: SERVICE_DAY, settlementVenue: "shop_till" },
+    });
+
+    await scene.handler.execute(by("usr_1"));
+
+    expect(factOf(scene).cancelledByUserId).toBe("usr_1");
+  });
+});
+
 describe("CancelOrderByCustomerHandler — les refus du noyau, traduits (C6.7)", () => {
   it("inscrite au fournil → `in_preparation`, sans nommer le fournil", async () => {
     const scene = handlerOf({ desk: "inscribed" });

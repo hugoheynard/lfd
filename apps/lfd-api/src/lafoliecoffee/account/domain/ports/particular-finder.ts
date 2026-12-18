@@ -8,7 +8,8 @@ export interface ParticularRecord {
   readonly id: string;
   readonly firstName: string;
   readonly lastName: string;
-  readonly email: string;
+  /** `null` : une fiche ouverte au comptoir sans adresse. */
+  readonly email: string | null;
   readonly phone: string;
   readonly connectable: boolean;
 }

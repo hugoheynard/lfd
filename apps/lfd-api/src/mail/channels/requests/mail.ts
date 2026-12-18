@@ -187,8 +187,12 @@ export interface DeferredMailDemand<K extends DeferrableMailTemplate> extends Om
  * (modèle, destinataire, données), pas son étape.
  */
 export interface MailRequested {
-  /** La demande — celle qui existait déjà pour une clé d'idempotence connue. */
-  readonly requestId: string;
+  /**
+   * La demande — celle qui existait déjà pour une clé d'idempotence connue.
+   * `null` : le destinataire était vide (une fiche sans adresse), rien n'a
+   * été demandé.
+   */
+  readonly requestId: string | null;
 }
 
 /**

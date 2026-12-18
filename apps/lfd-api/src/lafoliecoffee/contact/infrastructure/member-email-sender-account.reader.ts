@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { AccountEmailAmbiguousError } from "../../account/domain/errors/account-errors.js";
+import {
+  AccountEmailAmbiguousError,
+  InvalidEmailError,
+} from "../../account/domain/errors/account-errors.js";
 import { CompanyMemberRepository } from "../../account/domain/ports/company-member.repository.js";
+import { EmailAddress } from "../../account/domain/value-objects/email-address.js";
 import {
   EmailSenderAccountReader,
   type PresumedAccount,
@@ -21,10 +25,11 @@ export class MemberEmailSenderAccountReader extends EmailSenderAccountReader {
 
   async presumedOf(email: string): Promise<PresumedAccount | null> {
     try {
-      const account = await this.members.findAccountByEmail(email);
+      const account = await this.members.findAccountByEmail(EmailAddress.create(email));
       return account === null ? null : { userId: account.userId };
     } catch (error) {
-      if (error instanceof AccountEmailAmbiguousError) {
+      // Une adresse illisible (ou vide) ne désigne personne, comme une ambiguë.
+      if (error instanceof AccountEmailAmbiguousError || error instanceof InvalidEmailError) {
         return null;
       }
       throw error;

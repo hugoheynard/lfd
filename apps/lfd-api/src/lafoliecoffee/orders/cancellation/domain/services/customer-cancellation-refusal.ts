@@ -1,5 +1,6 @@
 import type { CustomerCancellationRefusal } from "@lfd/contracts";
 
+import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 import type { CancellationBlock } from "./order-cancellation.js";
 
 /**
@@ -34,6 +35,25 @@ export const CUSTOMER_REFUSAL_PHRASES: Readonly<Record<CustomerCancellationRefus
   not_allowed:
     "Cette commande ne peut pas être annulée depuis votre compte. Contactez la boutique.",
 };
+
+/**
+ * **Réglée ailleurs, annulée par la boutique** (décidé par Hugo le
+ * 2026-12-18) : une commande prépayée à la caisse de la boutique ou par une
+ * application tierce ne s'annule pas depuis l'espace du client — le
+ * remboursement se fait là où l'argent a été pris, et seule l'équipe sait le
+ * dire. La phrase du refus, ou `null` si le client peut annuler lui-même.
+ */
+export function settledElsewherePhraseOf(venue: SettlementVenue | null): string | null {
+  switch (venue) {
+    case "shop_till_prepaid":
+      return "Cette commande a été réglée à la boutique : l'annulation se demande à la boutique.";
+    case "third_party_app":
+      return "Cette commande a été réglée par une application : l'annulation se demande à la boutique.";
+    case "shop_till":
+    case null:
+      return null;
+  }
+}
 
 const SHORT_DAY = new Intl.DateTimeFormat("fr-FR", {
   day: "2-digit",

@@ -37,7 +37,11 @@ export class PrismaGuestOrderNoticeReader extends GuestOrderNoticeReader {
       // `not: null` — on ne cherche QUE des comptes connectables. Un second
       // invité sous la même adresse n'est pas un propriétaire à prévenir : c'est
       // une ligne d'avant D8, et lui écrire n'apprendrait rien à personne.
-      where: { auth0Sub: { not: null }, email: { equals: buyer.email, mode: "insensitive" } },
+      // `not: ""` : un acheteur du comptoir sans adresse n'a pas de propriétaire.
+      where: {
+        auth0Sub: { not: null },
+        email: { equals: buyer.email, mode: "insensitive", not: "" },
+      },
       select: { email: true, firstName: true },
       // Le plus ancien : celui qui porte le plus d'histoire sous cette adresse.
       orderBy: { createdAt: "asc" },

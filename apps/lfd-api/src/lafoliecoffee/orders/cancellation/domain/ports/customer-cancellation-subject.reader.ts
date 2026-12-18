@@ -1,3 +1,4 @@
+import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 import type { FixedCustomerCancellation } from "../services/customer-cancellation-window.js";
 
 /**
@@ -28,6 +29,8 @@ export interface CustomerCancellationSubject {
   readonly placedAt: Date;
   /** La fiche de qui a commandé : un compte connectable, et active ou non (S3). */
   readonly buyer: { readonly hasAccount: boolean; readonly active: boolean };
+  /** Où la commande se règle hors de chez nous ; `null` : chez nous. */
+  readonly settlementVenue: SettlementVenue | null;
 }
 
 /** Port de **lecture**, sans verrou ni mur : le mur est la décision de l'appelant. */

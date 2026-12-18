@@ -35,6 +35,7 @@ export function customerSubject(
     customerCancellableUntil: null,
     customerCancellation: { kind: "not_fixed" },
     buyer: { hasAccount: true, active: true },
+    settlementVenue: null,
     ...overrides,
   };
 }

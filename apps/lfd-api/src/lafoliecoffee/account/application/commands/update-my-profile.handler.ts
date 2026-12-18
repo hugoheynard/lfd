@@ -1,4 +1,5 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import type { EmailAddress } from "../../domain/value-objects/email-address.js";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
@@ -51,7 +52,7 @@ export class UpdateMyProfileHandler implements ICommandHandler<UpdateMyProfileCo
     const profile = UserProfile.revise(current.email, command);
 
     if (profile.emailChanged) {
-      await this.ensureEmailIsFree(profile.email.value, command.userId);
+      await this.ensureEmailIsFree(profile.email, command.userId);
       await this.identity.changeEmail(command.subject, profile.email.value);
     }
 
@@ -83,10 +84,10 @@ export class UpdateMyProfileHandler implements ICommandHandler<UpdateMyProfileCo
    * Refuse une adresse déjà rattachée à un **autre** compte. La retrouver sur le
    * compte courant n'est pas un conflit : c'est le cas où seul le nom change.
    */
-  private async ensureEmailIsFree(email: string, userId: string): Promise<void> {
+  private async ensureEmailIsFree(email: EmailAddress, userId: string): Promise<void> {
     const owner = await this.profiles.findIdByEmail(email);
     if (owner !== null && owner !== userId) {
-      throw new EmailAlreadyUsedError(email);
+      throw new EmailAlreadyUsedError(email.value);
     }
   }
 }

@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { EmailAddress } from "../../domain/value-objects/email-address.js";
 
 import {
   CompanyNotFoundError,
@@ -45,7 +46,7 @@ export class CompanyContactBook {
   /** Ajoute un interlocuteur, et rend son identifiant. */
   async add(companyId: string, details: ContactDetails, role: AssignableRole): Promise<string> {
     await this.ensureNotTheHolder(companyId, details.email.value);
-    const account = await this.accountToAlign(companyId, details.email.value, role);
+    const account = await this.accountToAlign(companyId, details.email, role);
     const contactId = await this.contacts.add(companyId, details, role);
     await this.alignAccess(account, companyId, role);
     return contactId;
@@ -64,7 +65,7 @@ export class CompanyContactBook {
     role: AssignableRole,
   ): Promise<boolean> {
     await this.ensureNotTheHolder(companyId, details.email.value);
-    const account = await this.accountToAlign(companyId, details.email.value, role);
+    const account = await this.accountToAlign(companyId, details.email, role);
     const stored = await this.contacts.find(companyId, contactId);
     if (
       stored !== null &&
@@ -108,7 +109,7 @@ export class CompanyContactBook {
    */
   private async accountToAlign(
     companyId: string,
-    email: string,
+    email: EmailAddress,
     role: AssignableRole,
   ): Promise<KnownAccount | null> {
     const account = await this.members.findAccountByEmail(email);

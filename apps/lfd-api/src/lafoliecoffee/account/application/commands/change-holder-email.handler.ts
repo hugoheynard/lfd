@@ -108,7 +108,7 @@ export class ChangeHolderEmailHandler implements ICommandHandler<
     if (owner === null) {
       throw new CompanyHasNoHolderAccountError(command.companyId);
     }
-    const target = await this.members.findAccountByEmail(contact.email.value);
+    const target = await this.members.findAccountByEmail(contact.email);
     if (target?.userId === owner.userId) {
       return UNCHANGED;
     }

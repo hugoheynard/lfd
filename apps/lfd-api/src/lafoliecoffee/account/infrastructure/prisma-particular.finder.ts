@@ -52,7 +52,8 @@ export class PrismaParticularFinder extends ParticularFinder {
       id: row.id,
       firstName: row.first_name,
       lastName: row.last_name,
-      email: row.email,
+      // `users.email` dit l'absence par la chaîne vide.
+      email: row.email === "" ? null : row.email,
       phone: row.phone,
       connectable: row.connectable,
     }));

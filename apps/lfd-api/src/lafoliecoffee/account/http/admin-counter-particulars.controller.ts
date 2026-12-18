@@ -1,18 +1,21 @@
 import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   counterParticularCreatePayloadSchema,
+  counterParticularEmailPayloadSchema,
   counterParticularSearchQuerySchema,
   type CounterParticularCard,
   type CounterParticularCreatePayload,
+  type CounterParticularEmailPayload,
   type CounterParticularSearchQuery,
 } from "@lfd/backoffice-contracts";
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
+import { AddCounterParticularEmailCommand } from "../application/commands/add-counter-particular-email.command.js";
 import { RegisterCounterParticularCommand } from "../application/commands/register-counter-particular.command.js";
 import { SearchCounterParticularsQuery } from "../application/queries/search-counter-particulars.query.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
@@ -63,5 +66,23 @@ export class AdminCounterParticularsController {
       new RegisterCounterParticularCommand(staffUserId, payload, intentKey),
     );
     return { id };
+  }
+
+  /**
+   * Ajoute l'adresse d'une fiche particulier qui n'en a pas — 409 si une autre
+   * fiche la porte, ou si la fiche a déjà une adresse. Une fois par intention.
+   */
+  @Post(":userId/email")
+  @RequirePermission("b2b_place_order:write")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  addEmail(
+    @Param("userId") userId: string,
+    @Body(new ZodBody(counterParticularEmailPayloadSchema)) payload: CounterParticularEmailPayload,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    return this.commands.execute<AddCounterParticularEmailCommand, void>(
+      new AddCounterParticularEmailCommand(staffUserId, userId, payload.email, intentKey),
+    );
   }
 }

@@ -12,11 +12,18 @@ describe("contrat de la saisie particulier au comptoir", () => {
     );
   });
 
-  it("exige les trois champs de la création", () => {
+  it("exige le prénom et le téléphone de la création", () => {
     expect(
       counterParticularCreatePayloadSchema.safeParse({ firstName: "Jean", email: "j@x.fr" })
         .success,
     ).toBe(false);
+  });
+
+  it("admet une création sans adresse ni nom de famille", () => {
+    expect(
+      counterParticularCreatePayloadSchema.safeParse({ firstName: "Jean", phone: "0612345678" })
+        .success,
+    ).toBe(true);
   });
 
   it("porte l'indicateur de compte connectable sur la carte", () => {

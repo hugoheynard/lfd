@@ -91,8 +91,13 @@ export class GuestAccountClaim {
    * 2026-09-14, Prisma 7.8).
    */
   private async guestFilesOf(email: string): Promise<readonly GuestFile[]> {
+    // Un jeton sans adresse ne reprend rien : la fiche sans adresse d'un
+    // particulier du comptoir (`''`) lui répondrait sinon.
+    if (normalizeEmail(email) === "") {
+      return [];
+    }
     const candidates = await this.prisma.user.findMany({
-      where: { auth0Sub: null, email: { equals: email.trim(), mode: "insensitive" } },
+      where: { auth0Sub: null, email: { equals: email.trim(), mode: "insensitive", not: "" } },
       select: { id: true, email: true },
     });
     const target = normalizeEmail(email);

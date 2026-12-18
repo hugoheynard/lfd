@@ -93,6 +93,13 @@ function firstBodyLine(csv: string): string {
 }
 
 describe("customersCsv", () => {
+  it("écrit « sans e-mail » pour une fiche sans adresse, plutôt qu'une case vide", () => {
+    const csv = customersCsv([
+      company({ primaryContact: { ...company().primaryContact, email: "" } }),
+    ]);
+    expect(cell(csv, "E-mail")).toBe("sans e-mail");
+  });
+
   it("🔴 met le SIRET entre guillemets — sans quoi le tableur en fait 8,12457E+13", () => {
     // La panne la plus courante d'un CSV, et la plus silencieuse : le fichier
     // s'ouvre, la colonne est là, et le numéro est faux.

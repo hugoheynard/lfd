@@ -1505,11 +1505,13 @@ export {
   COUNTER_PARTICULAR_SEARCH_MIN_LENGTH,
   counterParticularCardSchema,
   counterParticularCreatePayloadSchema,
+  counterParticularEmailPayloadSchema,
   counterParticularSearchQuerySchema,
 } from "./counter-particular.js";
 export type {
   CounterParticularCard,
   CounterParticularCreatePayload,
+  CounterParticularEmailPayload,
   CounterParticularSearchQuery,
 } from "./counter-particular.js";
 export {

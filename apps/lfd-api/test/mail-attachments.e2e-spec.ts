@@ -86,6 +86,10 @@ async function request(key: string): Promise<string> {
   const requested = await ctx.app
     .get(UnitOfWork)
     .run(() => ctx.app.get(Mail).send(placedDemand(key)));
+  // Un destinataire posé : la demande existe toujours.
+  if (requested.requestId === null) {
+    throw new Error("la demande a été sautée : le destinataire était vide");
+  }
   return requested.requestId;
 }
 

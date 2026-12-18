@@ -97,7 +97,8 @@ export class PrismaGuestBuyerRegistrar extends GuestBuyerRegistrar {
    */
   private async guestFor(email: string): Promise<string | null> {
     const candidates = await this.prisma.user.findMany({
-      where: { auth0Sub: null, email: { equals: email, mode: "insensitive" } },
+      // `''` est l'absence d'adresse d'une fiche du comptoir : elle ne répond jamais.
+      where: { auth0Sub: null, email: { equals: email, mode: "insensitive", not: "" } },
       select: { id: true, email: true },
       orderBy: { createdAt: "asc" },
     });

@@ -8,6 +8,9 @@ import type { CompanyOrderActivity } from "../../../orders/domain/ports/company-
 import type { CompanyDeliveryTiming } from "../ports/delivery-timings.reader.js";
 import { deliveryHoursWording, deliveryModeWording } from "./delivery-timing-wording.js";
 
+/** Ce que dit la colonne « E-mail » d'une fiche sans adresse. */
+const NO_EMAIL = "sans e-mail";
+
 /**
  * Le portefeuille client, **en CSV** : qui est le client, ce qu'il commande,
  * comment il est livré, où en est son KBIS, et de quel compte il dépend.
@@ -159,7 +162,9 @@ function identityCells(company: AdminCompanyView): readonly string[] {
     // mot dans une case vide se filtre mal dans un tableur.
     csvQuoted(company.grantedTerms.map((term) => TERMS[term] ?? term).join(" + ")),
     csvQuoted(`${company.primaryContact.firstName} ${company.primaryContact.lastName}`.trim()),
-    csvQuoted(company.primaryContact.email),
+    // « sans e-mail » plutôt qu'une case vide : une fiche du comptoir peut
+    // n'avoir pas d'adresse, et une case vide se lirait comme un oubli.
+    csvQuoted(company.primaryContact.email.trim() === "" ? NO_EMAIL : company.primaryContact.email),
     // Entre guillemets : sans eux, un tableur perd le zéro de tête.
     csvQuoted(holderPhoneOf(company)),
     day(company.createdAt),

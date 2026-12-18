@@ -133,9 +133,10 @@ export class GrantAccountAccess extends AccountAccessGranter implements AccountA
     //
     // Normalisée au passage : c'est cette forme-là qui sert de clé, et non ce
     // qu'un commercial a tapé avec une majuscule ou un espace de copier-coller.
-    const input: AccessToGrant = { ...raw, email: EmailAddress.create(raw.email).value };
+    const address = EmailAddress.create(raw.email);
+    const input: AccessToGrant = { ...raw, email: address.value };
 
-    const known = await this.members.findAccountByEmail(input.email);
+    const known = await this.members.findAccountByEmail(address);
     if (known === null) {
       return this.openNewAccess(input);
     }

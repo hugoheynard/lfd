@@ -21,7 +21,11 @@ export async function counterBuyerGuestFile(
 ): Promise<string> {
   const target = contact.email.trim().toLowerCase();
   const candidates = await prisma.user.findMany({
-    where: { auth0Sub: null, email: { equals: contact.email.trim(), mode: "insensitive" } },
+    // `''` est l'absence d'adresse d'une fiche du comptoir : elle ne répond jamais.
+    where: {
+      auth0Sub: null,
+      email: { equals: contact.email.trim(), mode: "insensitive", not: "" },
+    },
     select: { id: true, email: true },
     orderBy: { createdAt: "asc" },
   });

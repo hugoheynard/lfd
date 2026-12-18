@@ -1,4 +1,5 @@
 import type { UserProfile } from "../entities/user-profile.js";
+import type { EmailAddress } from "../value-objects/email-address.js";
 
 /**
  * Le profil tel que la persistance le rend. Aucune colonne système : le domaine
@@ -26,9 +27,10 @@ export abstract class UserProfileRepository {
   /**
    * Identifiant du compte portant cet e-mail, `null` si libre. Sert à refuser un
    * changement d'e-mail vers une adresse déjà prise — l'unicité `auth0_sub` ne
-   * couvre pas l'e-mail.
+   * couvre pas l'e-mail. Une `EmailAddress` refuse le vide : une fiche sans
+   * adresse (`''`) ne répond jamais.
    */
-  abstract findIdByEmail(email: string): Promise<string | null>;
+  abstract findIdByEmail(email: EmailAddress): Promise<string | null>;
 
   /**
    * Persiste le profil.

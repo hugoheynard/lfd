@@ -11,7 +11,10 @@ import {
   type CancellationSubject,
 } from "../../domain/ports/cancellation-subject.reader.js";
 import type { CustomerCancellationSubject } from "../../domain/ports/customer-cancellation-subject.reader.js";
-import { customerRefusalOf } from "../../domain/services/customer-cancellation-refusal.js";
+import {
+  customerRefusalOf,
+  settledElsewherePhraseOf,
+} from "../../domain/services/customer-cancellation-refusal.js";
 import type { CancellableRegime } from "../../domain/services/order-cancellation.js";
 import { CancellationPreview } from "./cancellation-preview.js";
 import { CustomerCancellationPolicyGate } from "./customer-cancellation-policy.js";
@@ -62,7 +65,12 @@ export class CustomerCancellability {
     // Prépayée à la caisse de la boutique : le contrat de l'espace client n'a
     // pas de mot pour « remboursée à la caisse » — l'annulation se demande à
     // l'équipe, qui sait la dire.
-    if (decision.regime === "shop_till_prepaid") {
+    // Une application tierce aussi : elle rembourse elle-même, et c'est la
+    // boutique qui annule (`settledElsewherePhraseOf`, la même règle que le geste).
+    if (
+      decision.regime === "shop_till_prepaid" ||
+      settledElsewherePhraseOf(subject.settlementVenue) !== null
+    ) {
       return refused("not_allowed");
     }
     const applied = await this.policy.windowOf(subject, now);
