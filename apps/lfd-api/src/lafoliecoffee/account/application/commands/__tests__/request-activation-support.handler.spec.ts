@@ -1,6 +1,6 @@
 import type { DurableFact } from "../../../../../platform/outbox/durable-event.js";
 import { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
-import type { ActivationSupportPayload } from "@lfd/contracts";
+import type { ActivationSupportPayload } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { SupportRequestedEvent } from "../../../domain/events/support-requested.event.js";

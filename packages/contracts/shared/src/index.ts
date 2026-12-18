@@ -174,8 +174,6 @@ export type {
   IssuedInvoicesView,
   OrderInvoicesView,
 } from "./issued-invoices.js";
-export { revokeInvoiceCardLinkPayloadSchema } from "./invoice-card-link.js";
-export type { InvoiceCardLinkView, RevokeInvoiceCardLinkPayload } from "./invoice-card-link.js";
 export {
   adjustLoyaltyPointsPayloadSchema,
   cancelLoyaltyVoucherPayloadSchema,
@@ -353,17 +351,6 @@ export type {
   CustomerSearchView,
   CustomerCompanyRef,
 } from "./company-member.js";
-export {
-  supportChannelSchema,
-  supportSlotSchema,
-  activationSupportPayloadSchema,
-} from "./support.js";
-export type {
-  SupportChannel,
-  SupportSlot,
-  ActivationSupportPayload,
-  SupportRequestView,
-} from "./support.js";
 export {
   availabilityRulePayloadSchema,
   availabilityExceptionPayloadSchema,

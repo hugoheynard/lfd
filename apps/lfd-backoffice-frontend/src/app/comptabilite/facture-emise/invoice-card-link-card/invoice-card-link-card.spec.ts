@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { InvoiceCardLinkView } from '@lfd/contracts';
+import type { InvoiceCardLinkView } from '@lfd/backoffice-contracts';
 import { FoldInlineConfirmComponent } from 'fold-ng';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';

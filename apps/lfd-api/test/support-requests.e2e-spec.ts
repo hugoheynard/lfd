@@ -6,7 +6,7 @@
  * client restait **définitivement** verrouillé par `OpenSupportRequestExistsError`,
  * puisque aucune demande ne se fermait. On prouve ici que le cycle boucle.
  */
-import type { ActivationSupportPayload, SupportRequestView } from "@lfd/contracts";
+import type { ActivationSupportPayload, SupportRequestView } from "@lfd/backoffice-contracts";
 import { CustomerRole } from "../src/platform/database/client/client.js";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

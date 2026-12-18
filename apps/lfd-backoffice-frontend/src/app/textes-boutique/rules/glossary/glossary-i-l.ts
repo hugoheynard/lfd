@@ -93,6 +93,7 @@ export const GLOSSARY_I_L: Readonly<Record<string, string>> = {
   latitude: 'Latitude',
   latitudePlaceholder: 'Latitude — exemple',
   legal: 'Mentions légales',
+  legalMentions: 'Lien — mentions légales',
   legend: 'Légende',
   ligne1: 'Adresse',
   ligne1Placeholder: 'Adresse — exemple',

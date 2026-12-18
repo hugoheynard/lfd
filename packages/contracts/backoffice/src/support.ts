@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { appointmentPurposeSchema, purposeNeedsMessage } from "./appointment.js";
-import type { AppointmentPurpose } from "./appointment.js";
+import { appointmentPurposeSchema, purposeNeedsMessage } from "@lfd/contracts";
+import type { AppointmentPurpose } from "@lfd/contracts";
 
 /**
  * Contrat de fil d'une **demande de support à l'activation** : le client demande

@@ -1,4 +1,4 @@
-import type { SupportRequestView } from "@lfd/contracts";
+import type { SupportRequestView } from "@lfd/backoffice-contracts";
 
 import { AppConfig, type MailerConfig } from "../../../../../platform/config/app-config.js";
 import { SupportRequestReader } from "../../../domain/ports/support-request.reader.js";

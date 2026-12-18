@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FoldButtonComponent, FoldEmptyStateComponent, FoldIconComponent } from 'fold-ng';
 import { purposeShort } from '@lfd/b2b-ui/appointment';
-import type { SupportRequestView } from '@lfd/contracts';
+import type { SupportRequestView } from '@lfd/backoffice-contracts';
 
 import { availabilityLabel, isLate, waitingLabel } from '../support-format';
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { InvoiceCardLinkView, RevokeInvoiceCardLinkPayload } from '@lfd/contracts';
+import type { InvoiceCardLinkView, RevokeInvoiceCardLinkPayload } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';

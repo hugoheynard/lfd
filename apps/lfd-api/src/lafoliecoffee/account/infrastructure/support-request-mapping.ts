@@ -1,5 +1,6 @@
 import { appointmentPurposeSchema } from "@lfd/contracts";
-import type { AppointmentPurpose, SupportRequestView, SupportSlot } from "@lfd/contracts";
+import type { AppointmentPurpose } from "@lfd/contracts";
+import type { SupportRequestView, SupportSlot } from "@lfd/backoffice-contracts";
 
 /**
  * Le motif relu de la base. Colonne texte (pas d'enum Postgres) : on **renarrow**

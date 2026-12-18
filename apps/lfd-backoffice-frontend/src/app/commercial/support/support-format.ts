@@ -1,4 +1,4 @@
-import type { SupportRequestView } from '@lfd/contracts';
+import type { SupportRequestView } from '@lfd/backoffice-contracts';
 
 /**
  * Mise en forme d'une **demande de contact** pour la file du commercial.

@@ -1,4 +1,4 @@
-import type { ActivationSupportPayload, SupportRequestView } from "@lfd/contracts";
+import type { ActivationSupportPayload, SupportRequestView } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";

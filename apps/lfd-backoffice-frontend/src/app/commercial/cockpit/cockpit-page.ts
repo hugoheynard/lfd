@@ -26,7 +26,7 @@ import type {
   PortfolioMetricsView,
   ProductionForecastView,
 } from '@lfd/backoffice-contracts';
-import type { SupportRequestView } from '@lfd/contracts';
+import type { SupportRequestView } from '@lfd/backoffice-contracts';
 import type { CockpitHandoversView } from '@lfd/backoffice-contracts';
 
 import type { AdminCompany } from '../../comptes-clients/admin-company';

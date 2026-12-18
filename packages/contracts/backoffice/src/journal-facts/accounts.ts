@@ -13,7 +13,7 @@ import { ADDRESS_POINT_KINDS } from "../delivery-address-suggestions.js";
 import { companyMemberRoleSchema } from "@lfd/contracts";
 import { fulfillmentMethodSchema } from "@lfd/contracts";
 import { recurrenceSchema, subscriptionStatusSchema } from "@lfd/contracts";
-import { supportChannelSchema } from "@lfd/contracts";
+import { supportChannelSchema } from "../support.js";
 import { companyContactModeSchema } from "../company-contact-note.js";
 import { COMMITMENT_TIMINGS } from "@lfd/contracts";
 import {

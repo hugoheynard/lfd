@@ -2873,3 +2873,17 @@ export {
   type ThirdPartyAppsView,
   type ThirdPartyAppView,
 } from "./third-party-apps.js";
+export {
+  supportChannelSchema,
+  supportSlotSchema,
+  activationSupportPayloadSchema,
+  type SupportChannel,
+  type SupportSlot,
+  type ActivationSupportPayload,
+  type SupportRequestView,
+} from "./support.js";
+export {
+  revokeInvoiceCardLinkPayloadSchema,
+  type InvoiceCardLinkView,
+  type RevokeInvoiceCardLinkPayload,
+} from "./invoice-card-link.js";

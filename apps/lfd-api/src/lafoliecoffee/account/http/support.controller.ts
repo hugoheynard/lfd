@@ -1,4 +1,7 @@
-import { type ActivationSupportPayload, activationSupportPayloadSchema } from "@lfd/contracts";
+import {
+  type ActivationSupportPayload,
+  activationSupportPayloadSchema,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

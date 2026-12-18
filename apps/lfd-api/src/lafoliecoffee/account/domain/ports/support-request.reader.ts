@@ -1,4 +1,4 @@
-import type { SupportRequestView } from "@lfd/contracts";
+import type { SupportRequestView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** d'une demande de contact, par son identifiant.
