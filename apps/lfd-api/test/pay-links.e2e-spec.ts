@@ -183,6 +183,7 @@ describe("la page : POST /pay-links/view", () => {
       payerName: "Café des Arts",
       reference: "REG-0001",
       dueOn: null,
+      overdue: false,
     });
   });
 
