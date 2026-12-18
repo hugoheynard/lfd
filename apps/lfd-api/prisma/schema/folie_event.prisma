@@ -284,3 +284,30 @@ model FolieEventRecurringTicketType {
   @@map("recurring_ticket_type")
   @@schema("folie_event")
 }
+
+/// **Les places prises d'une séance** (plan-e2, § 5.1) — la billetterie. La
+/// capacité n'y est pas : le programme la donne à chaque prise. `taken >= 0`
+/// (`seat_stock_taken_not_negative`, en SQL).
+model FolieEventSeatStock {
+  sessionId     String @id @map("session_id")
+  legalEntityId String @map("legal_entity_id")
+  eventId       String @map("event_id")
+  taken         Int    @default(0)
+
+  @@index([legalEntityId, eventId])
+  @@map("seat_stock")
+  @@schema("folie_event")
+}
+
+/// **Les places prises d'un tarif**, toutes séances comprises. Le quota n'y est
+/// pas. `taken >= 0` (`ticket_type_stock_taken_not_negative`, en SQL).
+model FolieEventTicketTypeStock {
+  ticketTypeId  String @id @map("ticket_type_id")
+  legalEntityId String @map("legal_entity_id")
+  eventId       String @map("event_id")
+  taken         Int    @default(0)
+
+  @@index([legalEntityId, eventId])
+  @@map("ticket_type_stock")
+  @@schema("folie_event")
+}

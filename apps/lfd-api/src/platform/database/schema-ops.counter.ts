@@ -444,9 +444,11 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   FolieEventRecurringEventDay: "folie_event",
   FolieEventRecurringEventTheme: "folie_event",
   FolieEventRecurringTicketType: "folie_event",
+  FolieEventSeatStock: "folie_event",
   FolieEventSession: "folie_event",
   FolieEventTheme: "folie_event",
   FolieEventTicketType: "folie_event",
+  FolieEventTicketTypeStock: "folie_event",
   FolieEventVenue: "folie_event",
   // Le catalogue de la Folie Shop, dans son bloc `src/folie-shop/`.
   FolieShopCategory: "folie_shop",

@@ -10,6 +10,7 @@ import {
 import { Event, type EventSnapshot } from "../event.js";
 import type { EventStatus, EventTransition } from "../event-lifecycle.js";
 import type { PublicationConditions } from "../publishability.js";
+import { NO_SEATS_IN_USE } from "../seats-in-use.js";
 
 // Les dates sont le sujet : elles ne se comparent qu'entre elles, jamais à l'horloge.
 const BEFORE = new Date("2026-03-01T10:00:00.000Z");
@@ -63,7 +64,7 @@ const INPUT = {
 
 const GESTURES: Readonly<Record<EventTransition, (target: Event, seen: number) => unknown>> = {
   publish: (target, seen) => target.publish(READY, seen),
-  withdraw: (target, seen) => target.withdraw(seen),
+  withdraw: (target, seen) => target.withdraw(seen, NO_SEATS_IN_USE),
   pause: (target, seen) => target.pause(seen),
   resume: (target, seen) => target.resume(READY, seen),
   cancel: (target, seen) => target.cancel("Tempête", seen),
@@ -208,8 +209,12 @@ describe("Event — ce qu'il faut pour être en ligne", () => {
       const target = event(status);
       const next = () => "n";
       const paid = [{ ...TICKET_INPUT, priceCents: 2500 }];
-      expect(() => target.setTicketTypes(paid, next, SEEN)).toThrow(EventMustStayPublishableError);
-      expect(() => target.setTicketTypes([], next, SEEN)).toThrow(EventMustStayPublishableError);
+      expect(() => target.setTicketTypes(paid, next, SEEN, NO_SEATS_IN_USE)).toThrow(
+        EventMustStayPublishableError,
+      );
+      expect(() => target.setTicketTypes([], next, SEEN, NO_SEATS_IN_USE)).toThrow(
+        EventMustStayPublishableError,
+      );
       const choices = { venue: VENUE, theme: null };
       expect(() => target.correct({ ...INPUT, posterUrl: null }, choices, SEEN)).toThrow(
         EventMustStayPublishableError,
@@ -223,18 +228,20 @@ describe("Event — ce qu'il faut pour être en ligne", () => {
     const choices = { venue: VENUE, theme: null };
     expect(target.correct({ ...INPUT, text: { fr: "Venez" } }, choices, SEEN)).not.toBeNull();
     const quota = [{ ...TICKET_INPUT, quota: 200 }];
-    expect(target.setTicketTypes(quota, () => "n", SEEN + 1)).not.toBeNull();
+    expect(target.setTicketTypes(quota, () => "n", SEEN + 1, NO_SEATS_IN_USE)).not.toBeNull();
     const seen = SEEN + 2;
     const moved = { venue: { ...VENUE, id: "v2" }, theme: null };
     expect(() => target.correct({ ...INPUT, text: { fr: "Venez" } }, moved, seen)).toThrow(
       DraftRequiredError,
     );
-    expect(() => target.setSessions([], () => "n", seen)).toThrow(DraftRequiredError);
+    expect(() => target.setSessions([], () => "n", seen, NO_SEATS_IN_USE)).toThrow(
+      DraftRequiredError,
+    );
   });
 
   it("annulé ou archivé, plus rien ne change", () => {
     for (const status of ["cancelled", "archived"] as const) {
-      expect(() => event(status).setTicketTypes([], () => "n", SEEN)).toThrow(
+      expect(() => event(status).setTicketTypes([], () => "n", SEEN, NO_SEATS_IN_USE)).toThrow(
         EventNotEditableError,
       );
     }

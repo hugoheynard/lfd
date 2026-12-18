@@ -6,6 +6,7 @@ import {
 import { Event } from "../event.js";
 import type { EventContent } from "../event-content.js";
 import type { EventStatus } from "../event-lifecycle.js";
+import { NO_SEATS_IN_USE } from "../seats-in-use.js";
 
 /**
  * Les cases du tableau 5.5 (`plan-e1.md`) qui se jouent sur la date. Les dates
@@ -69,7 +70,7 @@ describe("Event — une date de rendez-vous", () => {
     expect(event.toPersistence().origin?.handEdited).toBe(false);
     expect(edited().toPersistence().origin?.handEdited).toBe(true);
     const lines = date();
-    lines.setTicketTypes([], () => "n", 1);
+    lines.setTicketTypes([], () => "n", 1, NO_SEATS_IN_USE);
     expect(lines.toPersistence().origin?.handEdited).toBe(true);
   });
 

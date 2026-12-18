@@ -223,3 +223,54 @@ export class CopyDayRequiredError extends DomainError {
     );
   }
 }
+
+/** « 1 place prise », « 12 places prises ». */
+function places(count: number): string {
+  return count === 1 ? "1 place prise" : `${String(count)} places prises`;
+}
+
+/** Des places sont prises : le public y compte, la fiche ne redevient pas un brouillon. */
+export class EventHasTakenSeatsError extends BusinessError {
+  constructor(title: string, taken: number) {
+    super(
+      "folie_event.event.seats_taken",
+      `« ${title} » a déjà ${places(taken)} : il ne repasse plus en brouillon. Suspendez-le pour arrêter les inscriptions, ou annulez-le.`,
+    );
+  }
+}
+
+export class TicketTypeHasTakenSeatsError extends BusinessError {
+  constructor(ticketType: string, taken: number) {
+    super(
+      "folie_event.event.ticket_type_seats_taken",
+      `Le tarif « ${ticketType} » a déjà ${places(taken)} : il ne s'enlève plus. Pour arrêter sa vente, fermez-la par sa date de fin, ou baissez son quota à ${String(taken)}.`,
+    );
+  }
+}
+
+export class QuotaBelowTakenError extends BusinessError {
+  constructor(ticketType: string, quota: number, taken: number) {
+    super(
+      "folie_event.event.quota_below_taken",
+      `Le tarif « ${ticketType} » a déjà ${places(taken)} : son quota ne descend pas à ${String(quota)}. Donnez-lui au moins ${String(taken)}.`,
+    );
+  }
+}
+
+export class SessionHasTakenSeatsError extends BusinessError {
+  constructor(session: string, taken: number) {
+    super(
+      "folie_event.event.session_seats_taken",
+      `La séance du ${session} a déjà ${places(taken)} : elle ne s'enlève plus. Suspendez ou annulez l'événement.`,
+    );
+  }
+}
+
+export class CapacityBelowTakenError extends BusinessError {
+  constructor(session: string, capacity: number, taken: number) {
+    super(
+      "folie_event.event.capacity_below_taken",
+      `La séance du ${session} a déjà ${places(taken)} : sa capacité ne descend pas à ${String(capacity)}. Donnez-lui au moins ${String(taken)} places.`,
+    );
+  }
+}

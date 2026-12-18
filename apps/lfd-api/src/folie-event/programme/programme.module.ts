@@ -87,6 +87,12 @@ import { EventNumbers } from "./event/domain/ports/event-numbers.js";
 import { PrismaEventNumbers } from "./event/infrastructure/prisma-event-numbers.js";
 import { EventSlugs } from "./event/domain/ports/event-slugs.js";
 import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
+import { TicketingReadingsModule } from "../ticketing/channels/ticketing-readings.module.js";
+import { ProgrammeReadingsModule } from "./channels/programme-readings.module.js";
+import { GetPublicAvailabilityHandler } from "./public/application/get-public-availability.js";
+import { GetPublicEventHandler } from "./public/application/get-public-event.js";
+import { ListPublicEventsHandler } from "./public/application/list-public-events.js";
+import { PublicEventsController } from "./public/http/public-events.controller.js";
 
 /**
  * **Le programme** — ce qui se prépare avant de vendre : lieux, thèmes,
@@ -94,10 +100,13 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
  * mur entre sociétés qu'ils portent tous (§ 6).
  *
  * Les noms des sociétés et de l'équipe viennent des lectures publiées par
- * `legal-entities` et `staff`, dont les modules sont globaux.
+ * `legal-entities` et `staff`, dont les modules sont globaux ; les places
+ * prises, de celles de la billetterie.
  */
 @Module({
+  imports: [TicketingReadingsModule, ProgrammeReadingsModule],
   controllers: [
+    PublicEventsController,
     AdminCompanyAccessController,
     AdminManagedCompaniesController,
     AdminEventVenuesController,
@@ -172,6 +181,9 @@ import { PrismaEventSlugs } from "./event/infrastructure/prisma-event-slugs.js";
     RestoreVenueHandler,
     { provide: VenueReader, useClass: PrismaVenueReader },
     { provide: VenueRepository, useClass: PrismaVenueRepository },
+    ListPublicEventsHandler,
+    GetPublicEventHandler,
+    GetPublicAvailabilityHandler,
   ],
   // Le journal d'activité suit le même mur, et la médiathèque demande qui
   // montre une image : `appBootstrap/` les relie.

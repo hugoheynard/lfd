@@ -2,6 +2,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { TakenSeats } from "../../../ticketing/channels/index.js";
 import { ProgrammeDesk } from "../../shared/application/programme-desk.js";
 import type { TicketTypeInput } from "../domain/entities/ticket-type-list.js";
 import { EVENT_FACTS } from "../domain/event-facts.js";
@@ -28,14 +29,18 @@ export class SetEventTicketTypesHandler implements ICommandHandler<
     private readonly events: EventRepository,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly taken: TakenSeats,
   ) {}
 
   execute(command: SetEventTicketTypesCommand): Promise<void> {
     return changeEvent(
       { desk: this.desk, events: this.events, clock: this.clock },
       command,
-      (event) => {
-        const changes = event.setTicketTypes(command.lines, () => this.ids.next(), command.version);
+      async (event) => {
+        // Sous le verrou de l'événement : rien ne se prend pendant que la liste change.
+        const inUse = await this.taken.of([event.id], [event.legalEntityId]);
+        const next = () => this.ids.next();
+        const changes = event.setTicketTypes(command.lines, next, command.version, inUse);
         return changes === null
           ? null
           : eventFact(event, EVENT_FACTS.ticketTypesChanged, { ...changes });

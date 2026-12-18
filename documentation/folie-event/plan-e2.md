@@ -288,6 +288,7 @@ laisser un brouillon avec des billets.
 | `POST ticket-links`               | « retrouver mes billets » ; 202 toujours                                                  | par IP et par adresse |
 
 - Un événement inconnu, en brouillon ou archivé répond **404**, sans dire lequel.
+- **`availability` lit la base à chaque appel** (E2.1, 2026-12-18) : la porte `cache-stamps` refuse une mémoire à durée de vie hors de `platform/cache/`. La garder demandera un sujet sous estampille sur les tables de la jauge et du programme, à bâtir avec FE3 si la charge le demande.
 - Les réponses publiques ne portent **rien de personnel** sauf `GET tickets`, qui ne
   rend que ce que le jeton ouvre. Elles ne portent ni numéro `EV-…`, ni identifiant de
   société, ni version.

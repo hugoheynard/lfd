@@ -251,7 +251,21 @@
       "watch": [
         "apps/lfd-api/src/folie-shop/**",
         "apps/lfd-api/prisma/schema/folie_shop.prisma",
-        "dev-toolbox/gates/folie-shop-subcontexts*"
+        "dev-toolbox/gates/folie-shop-subcontexts*",
+        "dev-toolbox/gates/lib/block-subcontexts.mjs"
+      ]
+    },
+    {
+      "name": "folie-event-subcontexts",
+      "script": "dev-toolbox/gates/folie-event-subcontexts.mjs",
+      "holds": "Folie Event est fait de sous-contextes (programme, billetterie) qui ne s'atteignent que par leur channels/ (ou de module Nest à module Nest), et chaque modèle FolieEvent* n'est lu ou écrit, en Prisma ou en SQL, que par son sous-contexte propriétaire.",
+      "since": "2026-12-18",
+      "doc": "documentation/folie-event/plan-e2.md",
+      "watch": [
+        "apps/lfd-api/src/folie-event/**",
+        "apps/lfd-api/prisma/schema/folie_event.prisma",
+        "dev-toolbox/gates/folie-event-subcontexts*",
+        "dev-toolbox/gates/lib/block-subcontexts.mjs"
       ]
     },
     {

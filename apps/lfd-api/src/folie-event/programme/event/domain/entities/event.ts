@@ -43,6 +43,12 @@ import {
   type EvenIfEdited,
 } from "./recurring-date.js";
 import type { LineChanges } from "./line-changes.js";
+import {
+  assertNoSeatsTaken,
+  assertSessionsHoldTaken,
+  assertTicketTypesHoldTaken,
+  type SeatsInUse,
+} from "./seats-in-use.js";
 import { missingContent, missingToPublish, type PublicationConditions } from "./publishability.js";
 import { sessionsEdit, ticketTypesEdit, type LinesEdit } from "./event-edits.js";
 import type { Session, SessionInput } from "./session-list.js";
@@ -180,24 +186,37 @@ export class Event {
     return changes;
   }
 
-  /** Remplace la liste des séances, en brouillon seulement ; celle qui manque est archivée. `null` : rien ne change. */
+  /**
+   * Remplace la liste des séances, en brouillon seulement ; celle qui manque est
+   * archivée. Une séance qui a des places prises reste, à sa capacité au moins.
+   * `null` : rien ne change.
+   */
   setSessions(
     inputs: readonly SessionInput[],
     nextId: () => string,
     seenVersion: number,
+    inUse: SeatsInUse,
   ): LineChanges | null {
     const edit = sessionsEdit(this.state.content, inputs, nextId);
-    return this.replaceLines(seenVersion, { draftOnly: true }, edit);
+    return this.replaceLines(seenVersion, { draftOnly: true }, edit, (before, next) =>
+      assertSessionsHoldTaken(before, next, inUse),
+    );
   }
 
-  /** Remplace la liste des tarifs, dans l'ordre donné. `null` : rien ne change. */
+  /**
+   * Remplace la liste des tarifs, dans l'ordre donné. Un tarif qui a des places
+   * prises reste, à son quota au moins. `null` : rien ne change.
+   */
   setTicketTypes(
     inputs: readonly TicketTypeInput[],
     nextId: () => string,
     seenVersion: number,
+    inUse: SeatsInUse,
   ): LineChanges | null {
     const edit = ticketTypesEdit(this.state.content, inputs, nextId);
-    return this.replaceLines(seenVersion, { draftOnly: false }, edit);
+    return this.replaceLines(seenVersion, { draftOnly: false }, edit, (before, next) =>
+      assertTicketTypesHoldTaken(before, next, inUse),
+    );
   }
 
   /** Suit une image remplacée à la médiathèque, quel que soit l'état. */
@@ -220,9 +239,11 @@ export class Event {
     return this.goOnline("resume", conditions, seenVersion);
   }
 
-  /** Repasse en brouillon, pour tout corriger. */
-  withdraw(seenVersion: number): boolean {
-    return this.move("withdraw", seenVersion);
+  /** Repasse en brouillon, pour tout corriger ; jamais avec des places prises. */
+  withdraw(seenVersion: number, inUse: SeatsInUse): boolean {
+    return this.move("withdraw", seenVersion, () =>
+      assertNoSeatsTaken(this.state.content, inUse, this.title),
+    );
   }
 
   pause(seenVersion: number): boolean {
@@ -336,11 +357,13 @@ export class Event {
     seenVersion: number,
     scope: { readonly draftOnly: boolean },
     { next, changes, replayed }: LinesEdit,
+    holdTaken: (before: EventContent, next: EventContent) => void,
   ): LineChanges | null {
     if (changes === null || (replayed && seenVersion < this.state.version)) {
       return null;
     }
     this.assertEditable(seenVersion, scope);
+    holdTaken(this.state.content, next);
     assertQuotasHold(next);
     this.write(next, { byHand: true });
     return changes;

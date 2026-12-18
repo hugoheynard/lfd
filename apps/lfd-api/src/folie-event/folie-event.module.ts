@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";
 
 import { FolieEventProgrammeModule } from "./programme/programme.module.js";
+import { FolieEventTicketingModule } from "./ticketing/ticketing.module.js";
 
 /**
  * **Folie Event** — la billetterie événementielle
@@ -17,7 +18,13 @@ import { FolieEventProgrammeModule } from "./programme/programme.module.js";
 @Module({
   imports: [
     FolieEventProgrammeModule,
-    RouterModule.register([{ path: "folie-event", children: [FolieEventProgrammeModule] }]),
+    FolieEventTicketingModule,
+    RouterModule.register([
+      {
+        path: "folie-event",
+        children: [FolieEventProgrammeModule, FolieEventTicketingModule],
+      },
+    ]),
   ],
 })
 export class FolieEventModule {}
