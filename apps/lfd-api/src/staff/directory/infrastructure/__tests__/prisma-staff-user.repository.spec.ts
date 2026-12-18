@@ -113,7 +113,7 @@ describe("PrismaStaffUserRepository — attribuer une CLÉ de rôle (plan roles-
 
     const edit = await repo.update("u1", payload({ role: "support" }), ACTOR);
 
-    expect(updated[0]?.data).toMatchObject({ roleKey: "support", role: "support" });
+    expect(updated[0]?.data).toMatchObject({ roleKey: "support", role: null });
     expect(edit.roleLabels).toEqual({ before: "Commercial", after: "Support" });
   });
 
@@ -186,7 +186,7 @@ describe("PrismaStaffUserRepository — la fiche de secours montre son rôle EFF
 
     expect(updated[0]?.data).toMatchObject({
       roleKey: "admin",
-      role: "admin",
+      role: null,
       phone: "0600000000",
     });
   });
