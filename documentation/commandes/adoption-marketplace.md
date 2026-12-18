@@ -1,6 +1,6 @@
 # L'adoption de la marketplace
 
-> 🟦 **Sur `dev`** (demandé par Hugo le 2026-12-15). Pas encore en production.
+> ✅ **En production** depuis le 2026-12-17 (demandé par Hugo le 2026-12-15).
 
 ## Partie 1 — l'idée, simplement
 
