@@ -144,7 +144,9 @@ export function cacheCreations(source) {
 
 /** Vrai si ce source est un cache fait main : une mémoire et une durée de vie. */
 export function handMadeCache(source) {
-  return /new\s+(?:Map|LRUCache)\b/u.test(source) && /TTL|expiresAt|LIFETIME/u.test(source);
+  return (
+    /new\s+(?:Map|LRUCache)\b/u.test(source) && /(?<![A-Za-z])TTL|expiresAt|LIFETIME/u.test(source)
+  );
 }
 
 function selfCheck() {
@@ -173,7 +175,10 @@ function selfCheck() {
     creations[1].subject === null &&
     !creations[1].audience;
   const okHand =
-    handMadeCache("const m = new Map(); const TTL_MS = 3;") && !handMadeCache("new Map()");
+    handMadeCache("const m = new Map(); const TTL_MS = 3;") &&
+    !handMadeCache("new Map()") &&
+    // « SETTLEMENT » contient « TTL » : un mot qui l'enferme n'est pas une durée de vie.
+    !handMadeCache("const m = new Map(); OUTSIDE_SETTLEMENT_MODES;");
   if (!(okRegistry && okSql && okCreate && okHand)) {
     console.error("✗ cache-stamps : le détecteur se trompe sur un cas témoin.");
     process.exit(1);
