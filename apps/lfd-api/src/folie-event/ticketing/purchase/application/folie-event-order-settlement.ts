@@ -13,6 +13,7 @@ import {
 import { OrderRefundOutcomes } from "../../refunds/application/order-refund-outcomes.js";
 import { WholePurchaseRefunds } from "../../refunds/domain/ports/whole-purchase-refunds.reader.js";
 import { PurchaseReader } from "../domain/ports/purchase.reader.js";
+import { PurchaseRepository } from "../domain/ports/purchase.repository.js";
 import { PurchaseNotFoundError } from "../domain/purchase-errors.js";
 import type { PurchaseSnapshot } from "../domain/purchase.js";
 import { PurchaseFulfilment } from "./purchase-fulfilment.js";
@@ -32,7 +33,8 @@ import { FOLIE_EVENT_ORDER_SUBJECT_TYPE } from "./purchase-subject.js";
  *   paiement sur la même intention, jusqu'à son échéance : on réessaie dessus.
  *   Le parcours d'achat compte le refus ({@link PurchaseFunnel}).
  * - **Un remboursement** : sa position (encaissé, remboursé) se recopie dans
- *   la projection de la commande ({@link OrderRefundOutcomes}).
+ *   la projection de la commande ({@link OrderRefundOutcomes}) ; tout
+ *   l'encaissé rendu, la commande passe `refunded`.
  * - **Annulée** : payée sans place à donner, ou remboursée en entier par une
  *   décision de l'équipe (`plan-e5.md`, § 6.1). Un remboursement partiel
  *   n'annule pas la commande : ses autres billets restent payés.
@@ -53,6 +55,7 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
     private readonly funnel: PurchaseFunnel,
     private readonly refundOutcomes: OrderRefundOutcomes,
     private readonly wholeRefunds: WholePurchaseRefunds,
+    private readonly purchaseRepository: PurchaseRepository,
   ) {
     super();
   }
@@ -75,15 +78,20 @@ export class FolieEventOrderSettlement extends SubjectSettlement {
     return this.funnel.failed(subject.id);
   }
 
+  /** La position recopiée ; tout l'encaissé rendu, la commande passe `refunded`. */
   async onRefundOutcome(subject: CardSubject, outcome: SubjectRefundOutcome): Promise<void> {
-    const { id, legalEntityId } = await this.loaded(subject);
+    const { purchase } = await this.locks.lock(subject.id);
+    const { id, legalEntityId } = purchase.snapshot();
     const { chargedCents, refundedCents } = outcome.position;
-    await this.refundOutcomes.record({
+    const complete = await this.refundOutcomes.record({
       purchaseId: id,
       legalEntityId,
       paidCents: chargedCents,
       refundedCents,
     });
+    if (complete && purchase.markRefunded()) {
+      await this.purchaseRepository.save(purchase);
+    }
   }
 
   /** Payée sans place à donner, ou remboursée en entier par décision : l'argent est à rendre. */

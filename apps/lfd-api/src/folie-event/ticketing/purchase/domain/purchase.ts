@@ -11,9 +11,6 @@ import {
  * l'équipe l'a remboursée dans le tableau de bord du prestataire ; `refunded` :
  * tout l'encaissé est rendu par `payment` (`plan-e5.md`, § 6.1).
  *
- * `refunded` se LIT avant de s'écrire : aucun geste ne le pose encore, et
- * `purchase_state` (SQL) ne l'admet qu'avec le remboursement. Une API qui le
- * lit relit ce que la suivante écrira.
  */
 export type PurchaseState = "open" | "paid" | "paid_unfulfilled" | "refunded_by_hand" | "refunded";
 
@@ -67,9 +64,10 @@ export interface OpenPurchaseInput {
  * `folie_event_order` que `payment` encaisse. Elle naît d'une sélection au
  * moment de payer, avec son total et son compte, et n'a qu'un paiement.
  *
- * `open → paid | paid_unfulfilled → refunded_by_hand`. Payée une fois : un
- * encaissement rejoué ne change rien. Remboursée à la main seulement quand il
- * y a quelque chose à rendre (§ 13, point 5).
+ * `open → paid | paid_unfulfilled → refunded_by_hand | refunded`. Payée une
+ * fois : un encaissement rejoué ne change rien. Remboursée à la main seulement
+ * quand il y a quelque chose à rendre (§ 13, point 5) ; `refunded` quand
+ * `payment` a rendu tout l'encaissé (`plan-e5.md`, § 6.1).
  */
 export class Purchase {
   private constructor(private state: PurchaseSnapshot) {}
@@ -200,6 +198,21 @@ export class Purchase {
       refundedByHandBy: staffUserId,
       refundedByHandAt: at,
     };
+    return true;
+  }
+
+  /**
+   * `payment` a rendu tout l'encaissé : la commande est remboursée. Une
+   * commande remboursée à la main le reste — c'est l'équipe qui l'a dit, et
+   * la projection de `payment` garde l'argent rendu.
+   *
+   * @returns `false` : rien ne change (pas encore payée, déjà remboursée).
+   */
+  markRefunded(): boolean {
+    if (this.state.state !== "paid" && this.state.state !== "paid_unfulfilled") {
+      return false;
+    }
+    this.state = { ...this.state, state: "refunded" };
     return true;
   }
 

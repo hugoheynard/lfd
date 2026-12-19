@@ -264,6 +264,23 @@ export class Ticket {
     return true;
   }
 
+  /**
+   * L'équipe rembourse le billet (`plan-e5.md`, § 6.2) : un billet remboursé
+   * est un billet annulé. La place revient à la vente avant la séance
+   * seulement, comme pour une annulation par l'équipe.
+   *
+   * @returns `null` : déjà annulé — par l'équipe ou avec sa soirée ; l'argent se rend sans le toucher.
+   * @throws {TicketAlreadyUsedError} le billet est entré.
+   */
+  refund(at: Date, startsAt: Date): { readonly seatReturns: boolean } | null {
+    this.refuseIfUsed();
+    if (!this.isValid) {
+      return null;
+    }
+    this.cancel(at, "refunded", null);
+    return { seatReturns: at.getTime() < startsAt.getTime() };
+  }
+
   snapshot(): TicketSnapshot {
     return this.state;
   }

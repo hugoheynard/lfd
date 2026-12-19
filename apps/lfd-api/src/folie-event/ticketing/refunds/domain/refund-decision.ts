@@ -1,0 +1,237 @@
+import type { PurchaseState } from "../../purchase/domain/purchase.js";
+import { TicketAlreadyUsedError } from "../../tickets/domain/ticket-errors.js";
+import type { TicketCancellationReason, TicketState } from "../../tickets/domain/ticket.js";
+import {
+  InvalidRefundDecisionError,
+  PurchaseNotRefundableError,
+  RefundTicketNotInPurchaseError,
+  TicketAlreadyRefundedError,
+} from "./refund-errors.js";
+
+/**
+ * Pourquoi l'équipe rend l'argent (`plan-e5.md`, § 6.1). Des valeurs écrites :
+ * elles gardent leur nom. Seuls `team_gesture` et `paid_unfulfilled` naissent
+ * ici ; l'annulation d'une soirée et le report viennent avec leurs gestes.
+ */
+export type RefundReason =
+  "team_gesture" | "event_cancelled" | "rescheduled_refund" | "paid_unfulfilled";
+
+/** Des billets de la commande, ou la commande entière. */
+export type RefundScope = "tickets" | "whole_purchase";
+
+/** Un billet rendu : son prix payé (remise comprise) et son taux, recopiés du billet. */
+export interface RefundDecisionLine {
+  readonly ticketId: string;
+  readonly amountCents: number;
+  readonly vatRatePercent: number | null;
+}
+
+export interface RefundDecisionSnapshot {
+  readonly id: string;
+  readonly purchaseId: string;
+  readonly legalEntityId: string;
+  readonly eventId: string;
+  readonly reason: RefundReason;
+  readonly scope: RefundScope;
+  readonly decidedBy: string;
+  readonly decidedAt: Date;
+  readonly eventCancellationId: string | null;
+  readonly paymentRequestIds: readonly string[];
+  readonly lines: readonly RefundDecisionLine[];
+}
+
+/** Un billet de la commande, tel que la décision le juge. */
+export interface PurchasedTicket {
+  readonly id: string;
+  readonly state: TicketState;
+  readonly cancellationReason: TicketCancellationReason | null;
+  readonly priceCents: number;
+  readonly vatRatePercent: number | null;
+  /** Une décision l'a déjà rendu (`refund_decision_line_ticket_key`). */
+  readonly refunded: boolean;
+}
+
+/** La commande telle que la décision la lit, sous son verrou. */
+export interface RefundedPurchase {
+  readonly id: string;
+  readonly legalEntityId: string;
+  readonly eventId: string;
+  readonly state: PurchaseState;
+  /** Une décision précédente l'a déjà rendue en entier. */
+  readonly wholeRefunded: boolean;
+}
+
+export interface TeamRefundInput {
+  readonly id: string;
+  readonly purchase: RefundedPurchase;
+  /** TOUS les billets de la commande, payés par elle. */
+  readonly tickets: readonly PurchasedTicket[];
+  /** Les billets que l'équipe rend ; vide pour une commande payée sans billets. */
+  readonly ticketIds: readonly string[];
+  readonly decidedBy: string;
+  readonly at: Date;
+}
+
+/** Un billet annulé qui laisse son argent encaissé : il se rend sans être touché. */
+const MONEY_KEPT: readonly TicketCancellationReason[] = ["cancelled_by_team", "event_cancelled"];
+
+/**
+ * **Une décision de remboursement** (`plan-e5.md`, § 6.1) — ce que l'équipe
+ * décide de rendre sur une commande, écrit avant que `payment` rende l'argent.
+ * Une pièce : écrite une fois, jamais modifiée.
+ *
+ * L'invariant est structurel : la portée `whole_purchase` n'est pas demandée,
+ * elle se DÉDUIT — tous les billets payés de la commande sont visés, ou elle
+ * n'en a aucun (payée sans place). Une commande dont on rend un billet sur
+ * trois n'est donc jamais « annulée » pour `payment` (`isCancelled`).
+ */
+export class RefundDecision {
+  private constructor(private state: RefundDecisionSnapshot) {}
+
+  /**
+   * L'équipe rembourse des billets d'une commande payée, ou une commande payée
+   * sans billets (le reste entier).
+   *
+   * @throws {PurchaseNotRefundableError} la commande n'est pas payée, ou déjà remboursée
+   *   (à la main, par `payment`, ou par une décision sur toute la commande).
+   * @throws {RefundTicketNotInPurchaseError} un billet demandé n'est pas de la commande.
+   * @throws {TicketAlreadyRefundedError} un billet demandé est déjà remboursé.
+   * @throws {TicketAlreadyUsedError} un billet demandé est entré.
+   */
+  static decide(input: TeamRefundInput): RefundDecision {
+    const state = input.purchase.state;
+    if (input.purchase.wholeRefunded) {
+      throw new PurchaseNotRefundableError(
+        "Cette commande est déjà remboursée en entier par une décision précédente : rien ne repart. Suivez le remboursement en cours dans la liste « À rembourser » ou chez le prestataire.",
+      );
+    }
+    if (state === "paid_unfulfilled") {
+      return RefundDecision.unfulfilled(input);
+    }
+    refuseUnlessPaid(state);
+    const lines = linesOf(input.tickets, input.ticketIds);
+    const whole = input.tickets.every((ticket) => input.ticketIds.includes(ticket.id));
+    return new RefundDecision({
+      ...headerOf(input),
+      reason: "team_gesture",
+      scope: whole ? "whole_purchase" : "tickets",
+      lines,
+    });
+  }
+
+  private static unfulfilled(input: TeamRefundInput): RefundDecision {
+    if (input.ticketIds.length > 0 || input.tickets.length > 0) {
+      throw new InvalidRefundDecisionError(
+        "Une commande payée sans place n'a aucun billet : elle se rembourse entière.",
+      );
+    }
+    return new RefundDecision({
+      ...headerOf(input),
+      reason: "paid_unfulfilled",
+      scope: "whole_purchase",
+      lines: [],
+    });
+  }
+
+  get id(): string {
+    return this.state.id;
+  }
+
+  /** Ce que les billets rendus ont payé ; `0` sans billet (le reste entier se rend). */
+  get amountCents(): number {
+    return this.state.lines.reduce((sum, line) => sum + line.amountCents, 0);
+  }
+
+  /** Sans billet : tout l'encaissé est dû, `payment` rend le reste. */
+  get rendersRemainder(): boolean {
+    return this.state.reason === "paid_unfulfilled";
+  }
+
+  /** Les billets rendus. */
+  get ticketIds(): readonly string[] {
+    return this.state.lines.map((line) => line.ticketId);
+  }
+
+  /**
+   * Les demandes que `payment` vient de créer pour cette décision, avant de
+   * l'écrire : une pièce ne se complète pas après coup.
+   *
+   * @throws {InvalidRefundDecisionError} déjà posées.
+   */
+  recordRequests(paymentRequestIds: readonly string[]): void {
+    if (this.state.paymentRequestIds.length > 0) {
+      throw new InvalidRefundDecisionError("Les demandes de cette décision sont déjà posées.");
+    }
+    this.state = { ...this.state, paymentRequestIds: [...paymentRequestIds] };
+  }
+
+  snapshot(): RefundDecisionSnapshot {
+    return this.state;
+  }
+}
+
+function headerOf({ id, purchase, decidedBy, at }: TeamRefundInput) {
+  return {
+    id,
+    purchaseId: purchase.id,
+    legalEntityId: purchase.legalEntityId,
+    eventId: purchase.eventId,
+    decidedBy,
+    decidedAt: at,
+    eventCancellationId: null,
+    paymentRequestIds: [],
+  };
+}
+
+/** @throws {PurchaseNotRefundableError} la commande n'est pas payée, ou déjà remboursée. */
+function refuseUnlessPaid(state: Exclude<PurchaseState, "paid_unfulfilled">): void {
+  if (state === "paid") {
+    return;
+  }
+  const reasons: Readonly<Record<Exclude<PurchaseState, "paid" | "paid_unfulfilled">, string>> = {
+    open: "Cette commande n'est pas payée : il n'y a rien à rembourser.",
+    refunded_by_hand:
+      "Cette commande est marquée remboursée à la main : l'argent est déjà rendu dans le tableau de bord du prestataire, rien ne repart.",
+    refunded: "Cette commande est déjà remboursée en entier : rien ne repart.",
+  };
+  throw new PurchaseNotRefundableError(reasons[state]);
+}
+
+/** Une ligne par billet demandé, dans l'ordre des identifiants. */
+function linesOf(
+  tickets: readonly PurchasedTicket[],
+  ticketIds: readonly string[],
+): readonly RefundDecisionLine[] {
+  if (ticketIds.length === 0) {
+    throw new PurchaseNotRefundableError(
+      "Choisissez au moins un billet à rembourser : une commande payée se rembourse billet par billet.",
+    );
+  }
+  if (new Set(ticketIds).size !== ticketIds.length) {
+    throw new InvalidRefundDecisionError("Un billet n'est demandé qu'une fois par remboursement.");
+  }
+  return [...ticketIds].sort().map((ticketId) => {
+    const ticket = tickets.find(({ id }) => id === ticketId);
+    if (ticket === undefined) {
+      throw new RefundTicketNotInPurchaseError(ticketId);
+    }
+    refuseUnlessRefundable(ticket);
+    return { ticketId, amountCents: ticket.priceCents, vatRatePercent: ticket.vatRatePercent };
+  });
+}
+
+function refuseUnlessRefundable(ticket: PurchasedTicket): void {
+  if (ticket.refunded) {
+    throw new TicketAlreadyRefundedError(ticket.id);
+  }
+  if (ticket.state === "used") {
+    throw new TicketAlreadyUsedError();
+  }
+  const reason = ticket.cancellationReason;
+  if (ticket.state === "cancelled" && (reason === null || !MONEY_KEPT.includes(reason))) {
+    throw new TicketAlreadyRefundedError(ticket.id);
+  }
+  if (!Number.isSafeInteger(ticket.priceCents) || ticket.priceCents < 0) {
+    throw new InvalidRefundDecisionError("Le prix d'un billet est un nombre entier de centimes.");
+  }
+}

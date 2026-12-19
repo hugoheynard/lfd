@@ -163,4 +163,22 @@ export const FOLIE_EVENT_SCENARIOS: ScenarioSet = {
       await settled(ctx, buyer);
       return { sub: STAFF, path: `${ROOT}/purchases/${buyer.purchaseId}/resend` };
     },
+  [routeKey("folie-event/ticketing/refunds/http/admin-purchase-refunds.controller.ts", "refund")]:
+    async ({ ctx }) => {
+      const legalEntityId = await managedCompany(ctx, "552100554");
+      await linkAccount(ctx, legalEntityId);
+      const event = await sellingEvent(ctx, legalEntityId, await poster(ctx, 944), {
+        capacity: 10,
+      });
+      const buyer = await paying(ctx, event, 1);
+      await settled(ctx, buyer);
+      const tickets = await ctx.prisma.folieEventTicket.findMany({
+        where: { purchaseId: buyer.purchaseId },
+      });
+      return {
+        sub: STAFF,
+        path: `${ROOT}/purchases/${buyer.purchaseId}/refunds`,
+        body: { ticketIds: tickets.map(({ id }) => id) },
+      };
+    },
 };

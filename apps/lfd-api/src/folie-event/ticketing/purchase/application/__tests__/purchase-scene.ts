@@ -96,6 +96,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     funnel,
     new OrderRefundOutcomes(refunds, clock),
     wholeRefunds,
+    purchases,
   );
   const accounts = new ReadyAccounts();
   const start = new PurchasePaymentStart(
@@ -142,6 +143,7 @@ export function purchaseScene(open: Partial<OpenSession> = PAID_SESSION) {
     ...scene,
     tickets,
     mail,
+    mails,
     paid,
     notifier,
     journal,

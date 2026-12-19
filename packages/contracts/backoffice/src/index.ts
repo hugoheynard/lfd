@@ -2889,6 +2889,7 @@ export type {
   FolieEventTicketState,
   FolieEventTicketTypeSeatsView,
   OfferFolieEventTicketsPayload,
+  RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,
 } from "./folie-event/ticketing.js";
 export type {

@@ -1,4 +1,4 @@
-import { DomainError } from "../../../../platform/shared/errors/app-error.js";
+import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Une position de remboursement incohérente : c'est `payment` ou le code qui
@@ -8,5 +8,49 @@ import { DomainError } from "../../../../platform/shared/errors/app-error.js";
 export class InvalidOrderRefundError extends DomainError {
   constructor(reason: string) {
     super("folie_event.order_refund.invalid", reason);
+  }
+}
+
+/** Une décision mal formée : c'est le code qui se trompe, pas la personne. */
+export class InvalidRefundDecisionError extends DomainError {
+  constructor(reason: string) {
+    super("folie_event.refund_decision.invalid", reason);
+  }
+}
+
+/** Rembourser une commande qui n'a rien à rendre par ce geste. */
+export class PurchaseNotRefundableError extends BusinessError {
+  constructor(reason: string) {
+    super("folie_event.refund.purchase_not_refundable", reason);
+  }
+}
+
+/** Un billet demandé qui n'est pas un billet de cette commande. */
+export class RefundTicketNotInPurchaseError extends BusinessError {
+  constructor(ticketId: string) {
+    super(
+      "folie_event.refund.ticket_not_in_purchase",
+      `Le billet ${ticketId} n'appartient pas à cette commande : rechargez la commande et choisissez parmi ses billets.`,
+    );
+  }
+}
+
+/** Un billet déjà remboursé : l'argent est déjà demandé à `payment`. */
+export class TicketAlreadyRefundedError extends BusinessError {
+  constructor(ticketId: string) {
+    super(
+      "folie_event.refund.ticket_already_refunded",
+      `Le billet ${ticketId} est déjà remboursé : rien n'est reparti. Rechargez la commande pour voir ce qui reste à rembourser.`,
+    );
+  }
+}
+
+/** Un billet a changé pendant le geste (entré à la porte, annulé ailleurs) : rien n'est fait. */
+export class RefundTicketsChangedError extends BusinessError {
+  constructor() {
+    super(
+      "folie_event.refund.tickets_changed",
+      "Un billet de cette commande vient de changer (entré à la porte ou annulé par quelqu'un d'autre) : rien n'est remboursé. Rechargez la commande et recommencez.",
+    );
   }
 }

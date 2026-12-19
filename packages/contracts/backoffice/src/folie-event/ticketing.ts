@@ -103,6 +103,14 @@ export interface CancelFolieEventTicketPayload {
   readonly reason: string;
 }
 
+/**
+ * Rembourser une commande (`plan-e5.md`, § 6.2) : les billets rendus, billet
+ * par billet ; vide pour une commande payée sans place, qui se rend entière.
+ */
+export interface RefundFolieEventPurchasePayload {
+  readonly ticketIds: readonly string[];
+}
+
 export interface SetFolieEventOfferQuotaPayload {
   readonly version: number;
   /** `null` : sans quota. */

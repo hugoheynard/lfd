@@ -22,6 +22,7 @@ import type {
 import type {
   CancelFolieEventTicketPayload,
   OfferFolieEventTicketsPayload,
+  RefundFolieEventPurchasePayload,
   SetFolieEventOfferQuotaPayload,
 } from "./ticketing.js";
 import type { IssueFolieEventDoorAccessPayload } from "./door.js";
@@ -191,6 +192,7 @@ export type FolieEventRequestBody =
   | ChooseFolieEventDayThemePayload
   | OfferFolieEventTicketsPayload
   | CancelFolieEventTicketPayload
+  | RefundFolieEventPurchasePayload
   | SetFolieEventOfferQuotaPayload
   | IssueFolieEventDoorAccessPayload
   /** Les poses d'accès, sans corps. */

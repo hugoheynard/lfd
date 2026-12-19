@@ -1,0 +1,138 @@
+import { Injectable } from "@nestjs/common";
+
+import { IdGenerator } from "../../../../platform/id/id-generator.js";
+import { CardRefunds } from "../../../../payment/channels/requests/index.js";
+import { PurchaseLocks } from "../../purchase/application/purchase-locks.js";
+import type { Purchase } from "../../purchase/domain/purchase.js";
+import type { Ticket } from "../../tickets/domain/ticket.js";
+import { PurchaseTicketsReader } from "../domain/ports/purchase-tickets.reader.js";
+import { RefundDecisionRepository } from "../domain/ports/refund-decision.repository.js";
+import { WholePurchaseRefunds } from "../domain/ports/whole-purchase-refunds.reader.js";
+import { RefundDecision, type PurchasedTicket } from "../domain/refund-decision.js";
+import { InvalidRefundDecisionError } from "../domain/refund-errors.js";
+import { RefundedTickets } from "./refunded-tickets.js";
+
+/** Ce que l'équipe demande : des billets d'une commande, ou rien pour une commande sans billets. */
+export interface RefundOrder {
+  readonly purchaseId: string;
+  readonly ticketIds: readonly string[];
+  readonly staffUserId: string;
+  readonly at: Date;
+}
+
+/** La décision écrite, et le repère de son événement pour le journal. */
+export interface RefundMade {
+  readonly decision: RefundDecision;
+  readonly eventNumber: string;
+}
+
+/** La nature d'un remboursement de billets chez `payment` : la vente n'a pas lieu. */
+const RETURN = "return";
+
+/**
+ * **Rembourser une commande** (`plan-e5.md`, § 6.2 et § 12.5), dans la
+ * transaction de l'appelant. L'ordre des verrous est celui du § 6.0 :
+ * l'événement en partage, la commande, puis les billets et la jauge, enfin
+ * `payment`, qui reprend le sujet (idempotent) et verrouille son paiement.
+ *
+ * Billets annulés → demande à `payment` → décision écrite avec ses demandes.
+ * Un refus à n'importe quelle étape défait tout : rien n'est annulé, rien
+ * ne part. L'argent ne part qu'après le commit (l'exécuteur de `payment`).
+ *
+ * - Des billets : `requestAmount`, du montant exact des billets rendus — jamais
+ *   le reste, qui rendrait aussi les billets encore valides. `payment` déduit
+ *   les demandes ouvertes : deux gestes ne rendent jamais deux fois le même euro.
+ * - Une commande payée sans place : `requestRemainder`, tout l'encaissé est dû.
+ */
+@Injectable()
+export class PurchaseRefunds {
+  constructor(
+    private readonly locks: PurchaseLocks,
+    private readonly purchaseTickets: PurchaseTicketsReader,
+    private readonly refundedTickets: RefundedTickets,
+    private readonly refunds: CardRefunds,
+    private readonly decisions: RefundDecisionRepository,
+    private readonly wholeRefunds: WholePurchaseRefunds,
+    private readonly ids: IdGenerator,
+  ) {}
+
+  /**
+   * @throws {PurchaseNotFoundError} la commande n'existe pas.
+   * @throws {PurchaseNotRefundableError} rien à rendre par ce geste.
+   * @throws {RefundTicketNotInPurchaseError} un billet demandé n'est pas de la commande.
+   * @throws {TicketAlreadyRefundedError} un billet est déjà remboursé.
+   * @throws {TicketAlreadyUsedError} un billet est entré.
+   * @throws {RefundTicketsChangedError} un billet a changé pendant le geste.
+   */
+  async refund({ purchaseId, ticketIds, staffUserId, at }: RefundOrder): Promise<RefundMade> {
+    const { purchase, event } = await this.locks.lock(purchaseId);
+    const { legalEntityId, eventId, state } = purchase.snapshot();
+    const { tickets, refunded } = await this.purchaseTickets.ofPurchase(purchaseId, legalEntityId);
+    const decision = RefundDecision.decide({
+      id: this.ids.next(),
+      purchase: {
+        id: purchaseId,
+        legalEntityId,
+        eventId,
+        state,
+        wholeRefunded: await this.wholeRefunds.isWholePurchaseRefunded(purchaseId),
+      },
+      tickets: tickets.map((ticket) => purchasedTicketOf(ticket, refunded)),
+      ticketIds,
+      decidedBy: staffUserId,
+      at,
+    });
+    const rendered = new Set(decision.ticketIds);
+    await this.refundedTickets.cancel(
+      tickets.filter(({ id }) => rendered.has(id)),
+      at,
+    );
+    decision.recordRequests(await this.requestMoney(purchase, decision, staffUserId));
+    await this.decisions.add(decision);
+    return { decision, eventNumber: event.number };
+  }
+
+  /** Les demandes créées chez `payment` ; aucune pour des billets rendus à zéro euro. */
+  private async requestMoney(
+    purchase: Purchase,
+    decision: RefundDecision,
+    staffUserId: string,
+  ): Promise<readonly string[]> {
+    const { cardPaymentId: paymentId } = purchase.snapshot();
+    if (paymentId === null) {
+      throw new InvalidRefundDecisionError("Une commande payée a son paiement rattaché.");
+    }
+    const reason = decision.snapshot().reason;
+    if (decision.rendersRemainder) {
+      const made = await this.refunds.requestRemainder(
+        { paymentId },
+        { nature: RETURN, reason, schedule: "now", requestedBy: staffUserId },
+      );
+      return made.map(({ requestId }) => requestId);
+    }
+    if (decision.amountCents === 0) {
+      return [];
+    }
+    const made = await this.refunds.requestAmount({
+      paymentId,
+      amountCents: decision.amountCents,
+      nature: RETURN,
+      reason,
+      requestedBy: staffUserId,
+    });
+    return [made.requestId];
+  }
+}
+
+/** Le billet tel que la décision le juge : son prix payé et son taux, imprimés. */
+function purchasedTicketOf(ticket: Ticket, refunded: ReadonlySet<string>): PurchasedTicket {
+  const { id, state, cancellationReason, print } = ticket.snapshot();
+  return {
+    id,
+    state,
+    cancellationReason,
+    priceCents: print.priceCents,
+    vatRatePercent: print.vatRatePercent ?? null,
+    refunded: refunded.has(id),
+  };
+}

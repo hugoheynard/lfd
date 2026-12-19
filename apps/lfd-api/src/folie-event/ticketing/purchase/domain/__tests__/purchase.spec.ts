@@ -84,6 +84,23 @@ describe("Purchase (plan-e4 § 5.3)", () => {
     expect(() => paid.refundByHand("marie", LATER, 0)).toThrow(NothingToRefundError);
   });
 
+  it("passe remboursée quand payment a tout rendu, une fois ; ni ouverte, ni remboursée à la main", () => {
+    const paid = opened();
+    paid.settle(PAID, "fulfilled");
+    expect(paid.markRefunded()).toBe(true);
+    expect(paid.markRefunded()).toBe(false);
+    expect(paid.snapshot().state).toBe("refunded");
+    const unfulfilled = opened();
+    unfulfilled.settle(PAID, "unfulfilled");
+    expect(unfulfilled.markRefunded()).toBe(true);
+    expect(opened().markRefunded()).toBe(false);
+    const byHand = opened();
+    byHand.settle(PAID, "unfulfilled");
+    byHand.refundByHand("marie", LATER, 0);
+    expect(byHand.markRefunded()).toBe(false);
+    expect(byHand.snapshot().state).toBe("refunded_by_hand");
+  });
+
   it("reprend son total et son compte tant qu'aucun paiement n'y est rattaché", () => {
     const purchase = opened();
     expect(purchase.reprice(4500, "lfc-other")).toBe(true);

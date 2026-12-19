@@ -7,9 +7,16 @@ import { purchaseSnapshotOf } from "./purchase.mapper.js";
 /** Les billets annulés qui laissent de l'argent encaissé : par l'équipe, ou avec la soirée. */
 const REFUNDABLE_CANCELLATIONS = ["cancelled_by_team", "event_cancelled"];
 
+/** Un billet annulé dont l'argent reste encaissé : aucune décision ne l'a encore rendu. */
+const MONEY_STILL_KEPT = {
+  cancellationReason: { in: REFUNDABLE_CANCELLATIONS },
+  refundLine: { is: null },
+};
+
 /**
  * Une requête par lecture, le mur dans le `where` : les commandes de
- * l'événement payées sans place, et celles qui ont un billet annulé.
+ * l'événement payées sans place, et celles qui ont un billet annulé — tant
+ * qu'aucune décision de remboursement ne les a rendus (`plan-e5.md`, § 6.2).
  */
 @Injectable()
 export class PrismaRefundsDueReader extends RefundsDueReader {
@@ -23,16 +30,13 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
         eventId,
         legalEntityId,
         OR: [
-          { state: "paid_unfulfilled" },
-          {
-            state: "paid",
-            tickets: { some: { cancellationReason: { in: REFUNDABLE_CANCELLATIONS } } },
-          },
+          { state: "paid_unfulfilled", refundDecisions: { none: {} } },
+          { state: "paid", tickets: { some: MONEY_STILL_KEPT } },
         ],
       },
       include: {
         _count: {
-          select: { tickets: { where: { cancellationReason: { in: REFUNDABLE_CANCELLATIONS } } } },
+          select: { tickets: { where: MONEY_STILL_KEPT } },
         },
       },
       orderBy: [{ paidAt: "asc" }, { id: "asc" }],
@@ -61,7 +65,7 @@ export class PrismaRefundsDueReader extends RefundsDueReader {
 
   cancelledTicketsOf(purchaseId: string, legalEntityId: string): Promise<number> {
     return this.prisma.folieEventTicket.count({
-      where: { purchaseId, legalEntityId, cancellationReason: { in: REFUNDABLE_CANCELLATIONS } },
+      where: { purchaseId, legalEntityId, ...MONEY_STILL_KEPT },
     });
   }
 }

@@ -245,6 +245,9 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   themes: 'Thèmes, dans l’ordre',
   ticketTypes: 'Tarifs',
   ticketTypeIds: 'Tarifs visés',
+  tickets: 'Billets',
+  decisionId: 'Décision de remboursement',
+  amountCents: 'Montant',
   updatedDates: 'Dates mises à jour',
   setAsideDates: 'Dates sorties du calendrier',
   // Les billets offerts d'un événement, et l'annulation d'un billet.

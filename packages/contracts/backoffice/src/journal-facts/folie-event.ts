@@ -214,6 +214,19 @@ export const FOLIE_EVENT_FACTS = {
     totalCents: cents(),
   }),
   /**
+   * L'équipe a remboursé (`plan-e5.md`, § 6.2) : des billets d'une commande,
+   * ou une commande payée sans place. La décision écrite, sa portée et le
+   * montant demandé à `payment` — `null` quand `payment` rend tout le reste.
+   */
+  "folie_event_purchase.refunded": onRecord({
+    eventId: z.string().min(1),
+    decisionId: z.string().min(1),
+    reason: z.enum(["team_gesture", "paid_unfulfilled"]),
+    scope: z.enum(["tickets", "whole_purchase"]),
+    tickets: count(),
+    amountCents: cents().nullable(),
+  }),
+  /**
    * Un code promo d'un événement (`plan-e4.md`, § 5.6), cité par ses lettres :
    * sa remise (pourcentage OU centimes), ses tarifs visés, son maximum et sa
    * fenêtre, tels qu'ils sont après le geste.

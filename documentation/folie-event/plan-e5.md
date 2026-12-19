@@ -1,7 +1,8 @@
 # Folie Event — plan du lot E5 : rembourser, annuler, reporter, justifier
 
-> 🏗️ **E5.0, E5.1a bâtis, pas commités** (2026-12-19) ; ce qui a été tranché en
-> bâtissant est au § 12.6.
+> 🏗️ **E5.0, E5.1a bâtis et commités** (`3ef0842374`) ; **E5.1b bâti, pas commité**
+> (2026-12-19), sans la demande de l'acheteur (q3) ni l'aperçu. Ce qui a été tranché
+> en bâtissant est au § 12.6.
 >
 > 🔁 **Repris le 2026-12-19, E4 bâti (jusqu'à `cb58d4eabf`) et les réponses de Hugo
 > connues (§ 3 bis)** : le § 12 dit ce qui change et **l'emporte sur le reste du texte**.
@@ -685,3 +686,48 @@ code sous `ticketing/refunds/`) :
   domaine et par le `CHECK` ; elle défait la transaction de `payment`, ce qui est le
   comportement voulu par le plan (« en SQL »), à surveiller si `payment` constate un
   jour un remboursé hors plateforme au-delà de l'encaissé.
+
+**E5.1b** (migration `20270101110000_le_remboursement_des_commandes_de_folie_event`,
+code sous `ticketing/refunds/`, route `POST /folie-event/admin/purchases/:id/refunds`,
+corps `{ ticketIds }`, droit `folie_event_refunds` seul, clé d'intention) :
+
+- **La portée se déduit, elle ne se demande pas.** `RefundDecision.decide` pose
+  `whole_purchase` quand les billets rendus sont TOUS ceux de la commande (ou qu'elle
+  n'en a aucun, `paid_unfulfilled`) ; la règle ne peut donc pas être violée. Elle se
+  lit au pied de la lettre : une commande rendue en deux gestes garde deux décisions
+  `tickets`, et `isCancelled` reste faux — la commande passe quand même `refunded`
+  quand `payment` a tout rendu (ci-dessous).
+- **L'avoir n'est pas dans la transaction** : aucune facture de Folie Event n'existe
+  avant E5.6, et `folie-event → invoicing` n'est pas ouvert. « Sans facture, pas
+  d'avoir » (§ 6.6). E5.6 place `StandaloneCreditNotes.credit` après la demande à
+  `payment`, dans `PurchaseRefunds.refund`, avant l'écriture de la décision.
+- **L'ordre dans la transaction** : verrous (événement en partage, commande), billets
+  annulés et places rendues, demande à `payment`, puis la décision **avec** ses
+  demandes — le déclencheur refuse toute mise à jour d'une décision, ses
+  `payment_request_ids` s'écrivent donc à l'insertion. Un refus à n'importe quelle
+  étape défait tout (e2e : `payment` refuse au-delà du reste, aucun billet n'a bougé).
+- **`sold` redescend, `high_water` non** : un billet remboursé rend sa place comme un
+  billet annulé par l'équipe (`cancel-ticket-by-team.ts`, `paid: 1`). Le § 6.2 dit
+  « `sold` ne bouge pas » ; la question 8 (le prix ne redescend jamais) est tenue par
+  `high_water`, et garder deux comptes de places payées divergents pour le même geste
+  ferait mentir `sold`. La place ne revient qu'avant la séance.
+- **Un billet déjà annulé** par l'équipe ou avec sa soirée se rend sans être touché
+  (son motif reste) ; un billet entré est refusé (`TicketAlreadyUsedError`) ; un
+  billet déjà dans une décision, refusé. Un billet rendu à 0 € (remise totale) a sa
+  ligne, sans demande à `payment`.
+- **Une seconde décision sur une commande déjà rendue en entier est refusée**
+  (`WholePurchaseRefunds`, sous le verrou de la commande) : sans quoi une commande
+  `paid_unfulfilled`, encore dans cet état tant que `payment` n'a pas rendu, aurait
+  une décision par clic.
+- **La commande passe `refunded`** dans `onRefundOutcome`, quand la projection dit
+  rendu = encaissé ; une commande `refunded_by_hand` le reste. `purchase_state`
+  admet `refunded` (contrainte élargie).
+- **« À rembourser »** ne montre plus une commande `paid_unfulfilled` qui a sa
+  décision, ni un billet annulé qu'une décision a rendu ; « remboursé à la main »
+  compte les mêmes billets. Les deux routes restent sous `folie_event_guests`.
+- **Le détenteur** reçoit l'e-mail « billet annulé » (variante équipe, « le
+  remboursement suit ») pour chaque billet que le geste annule.
+- **Pas encore bâti** : la demande de l'acheteur (q3 : `buyer_refund_hours_before`
+  sur l'événement, `refund_wish`, route publique, validation en lot) — elle touche le
+  programme et une table neuve, assez pour un sous-lot à part (proposé : E5.1c) ; et
+  l'aperçu `GET …/purchases/:id/refund-preview` du § 7.

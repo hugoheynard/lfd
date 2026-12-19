@@ -198,6 +198,18 @@ describe("Les issues de remboursement (plan-e5 § 6.1)", () => {
     ]);
   });
 
+  it("tout l'encaissé rendu, la commande passe remboursée ; un rendu partiel la laisse payée", async () => {
+    const scene = purchaseScene();
+    const { opened, subject } = await paying(scene);
+    await scene.settlement.onPaid(subject, "pay", 3000, "first");
+
+    await scene.settlement.onRefundOutcome(subject, succeeded(subject, 1500));
+    expect(scene.purchaseOf(opened.id).state).toBe("paid");
+
+    await scene.settlement.onRefundOutcome(subject, succeeded(subject, 3000));
+    expect(scene.purchaseOf(opened.id).state).toBe("refunded");
+  });
+
   it("un remboursement partiel n'annule pas la commande ; une décision sur toute la commande, si", async () => {
     const scene = purchaseScene();
     const { subject } = await paying(scene);

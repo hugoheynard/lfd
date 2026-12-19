@@ -30,10 +30,8 @@ export type TicketMention = "free" | "invitation" | "paid";
  * l'équipe, avec sa soirée, ou remboursé (`plan-e5.md`, § 6.2 : un billet
  * remboursé est un billet annulé). Des valeurs écrites : elles gardent leur nom.
  *
- * `refunded` se LIT avant de s'écrire : aucun geste ne le pose encore. Une API
- * qui le lit sait relire ce que la suivante écrira ; une plus ancienne y verrait
- * une ligne corrompue. Aucune contrainte SQL ne borne ces valeurs : le relecteur
- * (`ticket.mapper.ts`) est la seule garde.
+ * Aucune contrainte SQL ne borne ces valeurs : le relecteur (`ticket.mapper.ts`)
+ * est la seule garde.
  */
 export type TicketCancellationReason =
   "returned_by_holder" | "cancelled_by_team" | "event_cancelled" | "refunded";

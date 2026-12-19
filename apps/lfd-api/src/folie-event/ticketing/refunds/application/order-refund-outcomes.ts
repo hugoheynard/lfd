@@ -25,8 +25,13 @@ export class OrderRefundOutcomes {
     private readonly clock: Clock,
   ) {}
 
-  /** @throws {InvalidOrderRefundError} une position incohérente. */
-  async record(issue: OrderRefundIssue): Promise<void> {
-    await this.projection.record(OrderRefund.project({ ...issue, at: this.clock.now() }));
+  /**
+   * @returns `true` : tout l'encaissé est rendu, la commande est remboursée.
+   * @throws {InvalidOrderRefundError} une position incohérente.
+   */
+  async record(issue: OrderRefundIssue): Promise<boolean> {
+    const refund = OrderRefund.project({ ...issue, at: this.clock.now() });
+    await this.projection.record(refund);
+    return refund.isComplete;
   }
 }

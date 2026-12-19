@@ -13,20 +13,21 @@ export interface RefundDue {
   readonly state: PurchaseState;
   readonly paidAt: Date;
   readonly reason: RefundDueReason;
-  /** Les billets payés de la commande déjà annulés, par l'équipe ou avec la soirée. */
+  /** Les billets payés de la commande annulés, par l'équipe ou avec la soirée, que rien n'a encore rendus. */
   readonly cancelledTickets: number;
   readonly overbooked: boolean;
 }
 
 /**
  * **« À rembourser »** (`plan-e4.md`, § 13, point 5) : les commandes payées sans
- * place à donner, et celles dont un billet payé a été annulé. Le mur est dans
+ * place à donner, et celles dont un billet payé a été annulé — tant qu'aucune
+ * décision de remboursement ne les a rendus (`plan-e5.md`, § 6.2). Le mur est dans
  * la requête : la société de l'événement.
  */
 export abstract class RefundsDueReader {
   /** Les plus anciennes d'abord. */
   abstract ofEvent(eventId: string, legalEntityId: string): Promise<readonly RefundDue[]>;
 
-  /** Les billets de cette commande déjà annulés. */
+  /** Les billets de cette commande annulés, que rien n'a encore rendus. */
   abstract cancelledTicketsOf(purchaseId: string, legalEntityId: string): Promise<number>;
 }

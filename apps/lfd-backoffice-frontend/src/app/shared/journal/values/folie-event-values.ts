@@ -24,6 +24,24 @@ export const TICKET_HOLDER_KIND = domain('détenteur de billets', {
   purchase: 'Une commande',
 });
 
+/** Pourquoi l'équipe rembourse (`folie_event_purchase.refunded`). */
+export const REFUND_REASON = domain('motif d’un remboursement', {
+  team_gesture: 'Geste de l’équipe',
+  paid_unfulfilled: 'Payée sans billets',
+});
+
+/** Ce qu'un remboursement rend (`folie_event_purchase.refunded`). */
+export const REFUND_SCOPE = domain('portée d’un remboursement', {
+  tickets: 'Des billets',
+  whole_purchase: 'Toute la commande',
+});
+
 export const FOLIE_EVENT_VALUES: ValueFamily = {
-  enums: [TICKET_OFFER_REASON, PURCHASE_UNFULFILLED_REASON, TICKET_HOLDER_KIND],
+  enums: [
+    TICKET_OFFER_REASON,
+    PURCHASE_UNFULFILLED_REASON,
+    TICKET_HOLDER_KIND,
+    REFUND_REASON,
+    REFUND_SCOPE,
+  ],
 };

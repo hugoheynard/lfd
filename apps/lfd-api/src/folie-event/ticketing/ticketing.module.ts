@@ -94,7 +94,7 @@ import { FUNNEL_CONTROLLERS, FUNNEL_PROVIDERS } from "./funnel/funnel-providers.
 import { MAIL_CONTROLLERS, MAIL_PROVIDERS, TICKET_MAIL_PROVIDERS } from "./mails/mail-providers.js";
 import { PROMO_CONTROLLERS, PROMO_PROVIDERS } from "./promo/promo-providers.js";
 import { PURCHASE_CONTROLLERS, PURCHASE_PROVIDERS } from "./purchase/purchase-providers.js";
-import { REFUND_PROVIDERS } from "./refunds/refund-providers.js";
+import { REFUND_CONTROLLERS, REFUND_PROVIDERS } from "./refunds/refund-providers.js";
 import { GuestDesk } from "./shared/application/guest-desk.js";
 import { CancelTicketByTeamHandler } from "./tickets/application/cancel-ticket-by-team.js";
 import { ListMyTicketsHandler } from "./tickets/application/list-my-tickets.js";
@@ -147,6 +147,7 @@ import { RandomTicketCodes } from "./tickets/infrastructure/random-ticket-codes.
     PublicSelectionsController,
     SelectionSweepController,
     ...PURCHASE_CONTROLLERS,
+    ...REFUND_CONTROLLERS,
     ...PROMO_CONTROLLERS,
     ...FUNNEL_CONTROLLERS,
     ...MAIL_CONTROLLERS,
